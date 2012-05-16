@@ -362,15 +362,19 @@ class Contract extends BaseModel
       $terms = $this->db->where($conditions)->order_by('date','DESC')->get('fr_contract_terms')->result();
       $last_user_id = null;
       $revisions = array();
+      $this->load->model('HTW_user', 'htw_user');
 
       foreach( $terms as $term )
       {
         if($last_user_id === null || $term->user_id !== $last_user_id)
         {
+          $this->htw_user->read($term->user_id);
+
           $revisions[] = array(
             'id'    => $term->id,
             'date'  => $term->date,
-            'side'  => ($term->user_id == $this->employer_id) ? 'employer' : 'freelancer'
+            'side'  => ($term->user_id == $this->employer_id) ? 'employer' : 'freelancer',
+            'name'  => $this->htw_user->_html->displayName(false)
             );
         }
 

@@ -66,6 +66,7 @@ $(function()
 
       $('input[name="project_timeline"]').val(0);
       $('.timeline-row').slideUp('fast');
+      $('.interval-row').slideUp('fast');
 
       $('.upfront-percent-container').show();
       calculate_upfront();
@@ -77,8 +78,16 @@ $(function()
       $('.bid-row').find('#unit-div').remove();
       $('.bid-row').find("#bid").after('<span id="unit-div"> /hr</span>');
 
+      if( $('input[name="project_timeline"]').val() == 0 )
+      {
+        $('#timeline_0').attr('checked', false);
+        $('#timeline_1').attr('checked', true);
+        $('input[name="interval"]').val(10);
+      }
+
       $('.timeline-row').slideDown('fast');
       $('.workload-row').slideDown('fast');
+      $('.interval-row').slideDown('fast');
 
       $('.upfront-percent-container').hide();
       $('.upfront_percent').val(0);
@@ -90,6 +99,7 @@ $(function()
 
       $('input[name="project_timeline"]').val(0);
       $('.timeline-row').slideUp('fast');
+      $('.interval-row').slideUp('fast');
 
   		var unit_div = $('.bid-row').find('#unit-div');
   		if( unit_div.length <= 0 )

@@ -84,6 +84,7 @@
           </div>
         <? elseif( !$hired ) : ?>
           <div class="offer-status">
+            <? /*
             <div class="current-status">
               <? if( !$expired ) : ?>
                 <div class="offer-title">contract will start right away if accepted within</div>
@@ -98,7 +99,8 @@
                 </div>
               <? endif ?>
             </div>
-
+            */
+            ?>
             <? // EMPTY DIV TO LOAD HEADER FOR AN OLDER CONTRACT TERM REVISION // ?>
             <div class="older-status"></div>
 
@@ -131,19 +133,32 @@
           $comments = $this->comment->application( $application );
 
           if (count($comments) != 0)
+          {
             $this->load->view('chat/comment-thread');
+          }
 
-          elseif (!$message)
+          if (!$message)
+          {
             if ($this->auth_user->id == $application->provider_id)
+            {
               echo '<b>If the Employer decides to initiate contact, their message will show here.</b>';
+            }
             elseif ($this->auth_user->isAdministrator())
+            {
               echo '<b>The freelancer\'s application status has been changed, and they cannot currently send messages</b>';
-
+            }
+          }
           elseif (!$application->is(array('hired', 'completed', 'finalized')))
+          {
             if ($this->auth_user->id == $application->provider_id)
+            {
               echo '<b>You have not sent any messages. Enter your message below to initiate a conversation.</b>';
+            }
             elseif ($this->auth_user->isAdministrator())
+            {
               echo '<b>There has been no messages sent</b>';
+            }
+          }
         ?>
 
         <? if( $application->is(array('hired', 'completed', 'finalized')) ): ?>
@@ -277,7 +292,7 @@
                     <? // Add to the revision list ?>
                     <li class="<?= $count == 2 ? 'first' : '' ?> <?= ($count == count($revisions) ? 'last' : '') ?>" >
                       <?= form_hidden('terms_id', $revision['id']) ?>
-                      <a href="#" class="load-revision"><?= $revision['side']?> - <?= date('M d', strtotime($revision['date'])) ?></a>
+                      <a href="#" class="load-revision"><?= $revision['name']?> - <?= date('M d', strtotime($revision['date'])) ?></a>
                     </li>
                   <? endforeach ?>
                 </ul>

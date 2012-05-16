@@ -163,11 +163,6 @@
             <?= form_label('What is your '.$pricing_text, 'budget_general', array('class'=>'lite')) ?>
             <span class="dollar">$</span>&nbsp;<?= form_input('budget_general', format_number($job->budget, 2), 'id="budget_general" class="currency price required"') ?> <span>USD</span>
           </div>
-
-          <div class="hourly job_type hidden">
-            <?= form_label('Do you want to activate Auto billing?', 'autobill', array('class'=>'lite not-required')) ?>
-            <?= form_checkbox('autobill', 1, ($job->project_timeline != 0), 'class="nosave"'); ?>
-          </div>
         </div>
 
         <ul class="span-7 append-bottom">
@@ -242,22 +237,25 @@
             </div>
           </div>
 
-          <div class="prepend-top span-12 append-10 <?= ($job->project_timeline == 0) ? 'hidden' : '' ?>"  id="autobilling-settings">
+          <div class="prepend-top span-12 append-10 <?= ($job->project_timeline == 0) ? 'hidden' : '' ?>"  id="autobilling-container">
             <h3>Auto-Billing</h3>
             <div class="span-12 append-bottom">
-
-              <div class="clear">
-                <? foreach( contract_terms::$_TIMELINE_SETTINGS as $setting=>$title) : ?>
-                  <? if( $setting != 0 ) : ?>
-                    <? $checked = ( ($job->project_timeline == 0 && $setting == 1) || $job->project_timeline == $setting) ?>
-                    <?= form_radio( array('id' => 'timeline_' . $setting, 'name'=>'project_timeline', 'value'=>$setting, 'checked'=> $checked) ); ?>
-                    <?= form_label($title, 'timeline_' . $setting) ?>
-                  <? endif ?>
-                <? endforeach ?>
+              <?= form_label('Do you want to activate Auto billing?', 'autobill', array('class'=>'lite not-required')) ?>
+              <?= form_checkbox('autobill', 1, true, 'class="nosave"'); ?>
+              <div id="autobilling-settings">
+                <div class="clear">
+                  <? foreach( contract_terms::$_TIMELINE_SETTINGS as $setting=>$title) : ?>
+                    <? if( $setting != 0 ) : ?>
+                      <? $checked = ( ($job->project_timeline == 0 && $setting == 1) || $job->project_timeline == $setting) ?>
+                      <?= form_radio( array('id' => 'timeline_' . $setting, 'name'=>'project_timeline', 'value'=>$setting, 'checked'=> $checked) ); ?>
+                      <?= form_label($title, 'timeline_' . $setting) ?>
+                    <? endif ?>
+                  <? endforeach ?>
+                </div>
+                <?= form_label('Interval (minutes)', 'interval', array('class'=> 'lite')) ?>
+                <?= form_input('interval', '10', 'maxlength = 3') ?>
+                <?= zenhelp(false, 'Frequency of updates required.') ?>
               </div>
-              <?= form_label('Interval (minutes)', 'interval', array('class'=> 'lite')) ?>
-              <?= form_input('interval', '10', 'maxlength = 3') ?>
-              <?= zenhelp(false, 'Frequency of updates required.') ?>
             </div>
           </div>
         </div>

@@ -805,8 +805,8 @@ function get_assets($path)
 
       /* assets for applications controller */
     case 'freelance/applications/form':
-      $assets['style_sheets'] = array_merge($viewCSS, array('freelance/job-brief-expander.css'));
-      $assets['scripts'] = array('HTW/form-helper.js', 'HTW/expander.js', 'HTW/validate.js', 'HTW/ip-auto-fill.js', 'freelance/applications/create.js', 'jquery/modal.js');
+      $assets['style_sheets'] = array_merge($viewCSS, array('freelance/job-brief-expander.css', 'freelance/negotiation.css'));
+      $assets['scripts'] = array('HTW/form-helper.js', 'HTW/expander.js', 'HTW/validate.js',  'jquery/jquery.ui.datepicker.validation.min.js', 'HTW/ip-auto-fill.js', 'freelance/applications/create.js', 'jquery/modal.js');
       $ci = &get_instance();
       if( !$ci->auth_user->hasCompleted('contact') )
       {
@@ -846,7 +846,7 @@ function get_assets($path)
       break;
     case 'freelance/assignments/discussion':
       $assets['style_sheets'] = array_merge($viewCSS, array('HTW/sidebar.css', 'HTW/message-counter.css', 'freelance/assignment.css', 'freelance/message-box.css', 'freelance/interview.css'));
-      $assets['scripts'] = array('jquery/modal.js', 'freelance/assignments/discussion.js','freelance/assignments/message-box.js');
+      $assets['scripts'] = array('jquery/modal.js', 'jquery/jquery.htwscroll.js',  'freelance/assignments/discussion.js','freelance/assignments/message-box.js');
       break;
     case 'freelance/assignments/files':
       $assets['style_sheets'] = array_merge($viewCSS, array('HTW/sidebar.css', 'HTW/message-counter.css', 'freelance/assignment.css', 'freelance/files.css', 'freelance/message-box.css'));

@@ -23,6 +23,9 @@
   $initial_bid = (!empty($latest_terms->bid)) ? $latest_terms->bid : $job->budget;
 ?>
 
+<? // Who is on this page for JS // ?>
+<?= form_hidden('who', $who); ?>
+
 <div id="content" class="container negotiation">
   <h1 class="heading span-24">Contract Proposal</h1>
   <p class="contract-note span-24">
@@ -180,7 +183,7 @@
           <div class="term-value">
             <? if( $editting ) : ?>
               <? foreach( contract_terms::$_TIMELINE_SETTINGS as $val=>$name ) : ?>
-                <input type="radio" class="not-required" value="<?= $val ?>" <?= $latest_terms->project_timeline == $val ? 'checked="checked"' : '' ?> id="<?= $val?>" name="project_timeline" /><label for="<?= $val ?>"><?= $name ?></label><br />
+                <input type="radio" class="not-required" value="<?= $val ?>" <?= $latest_terms->project_timeline == $val ? 'checked="checked"' : '' ?> id="timeline_<?= $val?>" name="project_timeline" /><label for="timeline_<?= $val ?>"><?= $name ?></label><br />
               <? endforeach ?>
             <? else : ?>
               <?= contract_terms::$_TIMELINE_SETTINGS[$latest_terms->project_timeline] ?>
@@ -188,19 +191,19 @@
           </div>
           <?= $changed['project_timeline'] ? $changed_text : '' ?>
         </div>
-        <? if( $latest_terms->project_timeline != 0 ) : ?>
-          <div id="interval-row" class="term-row <?= $changed['interval'] ? $changed_by : '' ?>">
-            <div class="term-title">Update Interval <?= $editting ? ' (in minutes):' : ':' ?></div>
-            <div class="term-value">
-              <? if( $editting ) : ?>
-                <input type="text" name="interval" id="interval" maxlength="3" value="<?= round($latest_terms->interval / 60000, 0) ?>" />
-              <? else : ?>
-                <?= round($latest_terms->interval / 60000, 0) ?> minutes
-              <? endif ?>
-            </div>
-            <?= $changed['interval'] ? $changed_text : '' ?>
+
+        <div class="term-row interval-row <?= $changed['interval'] ? $changed_by : '' ?> <?= !$latest_terms->isHourly() ? 'hidden' : '' ?>">
+          <div class="term-title">Update Interval <?= $editting ? ' (in minutes):' : ':' ?></div>
+          <div class="term-value">
+            <? if( $editting ) : ?>
+              <input type="text" name="interval" id="interval" maxlength="3" value="<?= round($latest_terms->interval / 60000, 0) ?>" />
+            <? else : ?>
+              <?= round($latest_terms->interval / 60000, 0) ?> minutes
+            <? endif ?>
           </div>
-        <? endif ?>
+          <?= $changed['interval'] ? $changed_text : '' ?>
+        </div>
+
         <div class="term-row">
           <div class="term-title">Job Description:</div>
           <div class="term-value job-description"><?= $job->_html->description ?></div>
@@ -210,6 +213,7 @@
           <div class="term-value job-deliverables"><?= $job->_html->deliverables ?></div>
         </div>
         <? if( $editting ) : ?>
+          <? /*
           <div class="term-row">
             <div class="term-title">Make Offer Good for:</div>
             <div class="term-value">
@@ -224,6 +228,10 @@
               *Contract will begin automatically if the <?= $who ?> accepts within this time
             </span>
           </div>
+          */ ?>
+          <span class="expiry-note span-16">
+            *Contract will begin automatically if the <?= $who ?> accepts this offer.
+          </span>
         <? endif ?>
       </div>
   <? if( $editting ) : ?>

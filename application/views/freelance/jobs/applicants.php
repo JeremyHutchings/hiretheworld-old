@@ -89,24 +89,27 @@
         <? // Current application status ?>
         <? if( $acceptable and !$pending and !$hired ) : ?>
           <div class="offer-status">
+          <?
+            /*
             <div class="current-status">
-              <? if ( !$expired ) : ?>
-                <div class="offer-title">contract will start right away if accepted within</div>
-                <div class="offer-expiry">
-                  <? if( $time_diff->days > 0) : ?>
-                    <?= $time_diff->format('%a days') ?>
-                  <? elseif( $time_diff->h > 0 ) : ?>
-                    <?= $time_diff->format('%h hours') ?>
-                  <? elseif( $time_diff->i > 0 ) : ?>
-                    <?= $time_diff->format('%i minutes') ?>
-                  <? endif ?>
-                </div>
-              <? endif ?>
+                <? if ( !$expired ) : ?>
+                  <div class="offer-title">contract will start right away if accepted within</div>
+                  <div class="offer-expiry">
+                    <? if( $time_diff->days > 0) : ?>
+                      <?= $time_diff->format('%a days') ?>
+                    <? elseif( $time_diff->h > 0 ) : ?>
+                      <?= $time_diff->format('%h hours') ?>
+                    <? elseif( $time_diff->i > 0 ) : ?>
+                      <?= $time_diff->format('%i minutes') ?>
+                    <? endif ?>
+                  </div>
+                <? endif ?>
             </div>
+            */
+            ?>
 
             <? // EMPTY DIV TO LOAD HEADER FOR AN OLDER CONTRACT TERM REVISION // ?>
             <div class="older-status"></div>
-
           </div>
         <? else: ?>
         <div class = "span-7 right">
@@ -186,12 +189,21 @@
           <div class="interview-thread">
         <?
           if( count($comments) != 0 )
+          {
             $this->load->view('chat/comment-thread');
-          elseif( !$hired )
+          }
+
+          if( !$hired && !$application->allowMessage($application->provider()) )
+          {
             if( $this->auth_user->owns($job) )
+            {
               echo '<b>You have not sent any messages. Enter your message below to initiate a conversation.</b>';
+            }
             elseif( $this->auth_user->isAdministrator() )
+            {
               echo '<b>There has been no messages sent</b>';
+            }
+          }
         ?>
 
         <? if( $hired ): ?>
@@ -311,7 +323,7 @@
                     <? // Add to the revision list ?>
                     <li class="<?= $count == 2 ? 'first' : '' ?> <?= ($count == count($revisions) ? 'last' : '') ?>" >
                       <?= form_hidden('terms_id', $revision['id']) ?>
-                      <a href="#" class="load-revision"><?= $revision['side']?> - <?= date('M d', strtotime($revision['date'])) ?></a>
+                      <a href="#" class="load-revision"><?= $revision['name']?> - <?= date('M d', strtotime($revision['date'])) ?></a>
                     </li>
                   <? endforeach ?>
                 </ul>

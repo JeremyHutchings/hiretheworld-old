@@ -323,14 +323,10 @@ $(function() {
     if( $(this).is(':checked') )
     {
       $('#autobilling-settings').show();
-      $('#advanced_options').show();
-      $('#advanced_options').parent().next('hr').show();
     }
     else
     {
       $('#autobilling-settings').hide();
-      $('#advanced_options').hide();
-      $('#advanced_options').parent().next('hr').hide();
     }
   });
 
@@ -421,18 +417,19 @@ $(function() {
         element = $('div.hourly');
         list_element = $('li.hourly');
         pricing_text = 'rate per hour?';
+        $('#autobilling-container').show();
         break;
       case 'f':
         element = $('div.fixed');
         list_element = $('li.fixed');
         pricing_text = 'total budget?';
-        $('input[name="autobill"]').attr('checked', false).change();
+        $('#autobilling-container').hide();
         break;
       case 'p':
         element = $('div.per_unit');
         list_element = $('li.per_unit');
         pricing_text = 'per-unit price?';
-        $('input[name="autobill"]').attr('checked', false).change();
+        $('#autobilling-container').hide();
         break;
       default:
         $('div.price').hide();

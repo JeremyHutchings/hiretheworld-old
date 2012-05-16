@@ -247,9 +247,8 @@ class Applications extends CI_Controller
         $terms['delivery'] = $this->job->duration;
       $coverLetter = ( $this->input->post('cover_letter') !== false ) ? $this->input->post('cover_letter') : '';
 
-
-      $terms['expiry_date']        = ( $this->input->post('expiry_date') !== false )        ? $this->input->post('expiry_date') : date('Y-m-d H:i:s', strtotime('+7 days'));
-      $terms['expiry_date']        = ( $this->input->post('offer') !== false )              ? date('0000-00-00 00:00:00') : $terms['expiry_date'];
+      // default to 10 years. for user testing (or until Evan gets angry calls)
+      $terms['expiry_date']        = ( $this->input->post('expiry_date') !== false )        ? $this->input->post('expiry_date') : date('Y-m-d H:i:s', strtotime('+10 years'));
       $terms['job_type']           = ( $this->input->post('job_type') !== false )           ? $this->input->post('job_type') : $this->job->type;
       $terms['workload']           = ( $this->input->post('workload') !== false )           ? $this->input->post('workload') : $this->job->workload;
       $terms['project_timeline']   = ( $this->input->post('project_timeline') !== false )   ? $this->input->post('project_timeline') : $this->job->project_timeline;
@@ -269,8 +268,16 @@ class Applications extends CI_Controller
       }
       else
       {
-        $estimated_end_date = $this->input->post('estimated_end_date');
-        $terms['estimated_end_date'] = ( !empty($estimated_end_date) ) ? $this->input->post('estimated_end_date') : $this->job->estimated_end_date;
+        $input_estimated_end_date = $this->input->post('estimated_end_date');
+        if( !empty($input_estimated_end_date) )
+        {
+          $estimated_end_date = $this->input->post('estimated_end_date');
+          $terms['estimated_end_date'] = ( !empty($estimated_end_date) ) ? $this->input->post('estimated_end_date') : $this->job->estimated_end_date;
+        }
+        else
+        {
+          $terms['estimated_end_date'] = $this->input->post('deadline');
+        }
       }
 
       // Save draft application. If the file upload fails, the application will remain draft
@@ -1240,7 +1247,12 @@ class Applications extends CI_Controller
       {
         $this->load->model('contract_terms');
         $terms = $this->input->post();
-        $terms['expiry_date'] = date('Y-m-d H:i:s', strtotime('+' . $this->input->post('good_for') . ' days'));
+
+        // Default to ~10 years if not set.
+        $good_for = $this->input->post('good_for');
+        $good_for = empty($good_for) || $good_for <= 0 ? '3650' : $good_for;
+
+        $terms['expiry_date'] = date('Y-m-d H:i:s', strtotime('+' . $good_for . ' days'));
         $terms['user_id'] = $this->auth_user->id;
         $terms['estimated_end_date'] = date('Y-m-d H:i:s', strtotime($this->input->post('deadline')));
 

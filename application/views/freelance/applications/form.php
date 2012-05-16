@@ -12,7 +12,7 @@
     $upfront_percent = ($upfront_payment / $initial_bid);
   }
 ?>
-<div id="content" class="container">
+<div id="content" class="container application negotiation">
   <? $this->applying = true ?>
   <? $this->load->view('freelance/jobs/header'); ?>
 
@@ -101,143 +101,215 @@
   </div>
 </div>
 
-<div id="form">
-
-  <div id="application" class="span-22 header-xlg">
-    <h3>Your Application:</h3>
-  </div>
-
-  <form id="application" name="application" action="<?= site_url('freelance/applications/save/') ?>" method="post" enctype="multipart/form-data">
-    <div id="job-type" class="hidden"><?= $job->type ?></div>
-    <?= form_hidden('draft', 0) ?>
-    <?= form_hidden('job_id', $job->id) ?>
-    <?= form_hidden('application_id', $application->id) ?>
-    <?= form_hidden('initial_bid', $initial_bid) ?>
-    <?= form_hidden('htw-fee-percent', contract_terms::feeRate()) ?>
-    <?= form_hidden('contact-complete', (int)$this->auth_user->hasCompleted('contact')) ?>
-    <?= form_hidden('job-payment-tail', (!$job->isFixed() ? ' / '.$increment : '')) ?>
-
-    <div class="span-24 last prepend-top append-bottom">
-      <div class="span-6 align-right header-xlg">
-        <?= form_label('Your Bid:', 'bid') ?>
-      </div>
-      <div class="span-7 last">
-        <div class="dollar-sign">$</div><?= form_input('bid', format_number($initial_bid, 2), 'class="span-3 required currency"') ?><?= !$job->isFixed() ? '<span style="position: relative; top: 5px; left: -7px;"> per '.$increment.'</span>' : '' ?><span style = "color: red;"> *</span>
-        <?= zenhelp('bid', 'Payment for jobs is open to negotiation. Feel free to bid an amount that makes sense for you.') ?>
-      </div>
-    </div>
-
-    <div class="span-24 last">
-      <strong class="span-6 align-right header-sm">- 10% HiretheWorld fee:</strong>
-      <div class="span-6" id="htw-fee"><?= money(0)?></div>
-    </div>
-    <div class="span-20 prepend-2">
-      <hr class="span-9"/>
-    </div>
-    <div class="span-24 last append-bottom">
-      <strong class="span-6 align-right header-sm">Paid to you:</strong>
-      <div class="span-6" id="paid-to-contractor"><?= money(0)?></div>
-    </div>
-    <div class="span-24 last prepend-top append-bottom">
-      <div class="span-6 align-right header-xlg">
-        <?= form_label('Initial Escrow Deposit:', 'upfront_percent') ?><br/>
-      </div>
-      <div class="span-12 last" >
-        <? if ($job->isFixed()): ?>
-          <?= form_input('upfront_percent', round($upfront_percent * 100), 'class="span-2 digits flipIt"') ?>
-          <span class="span-1 header-xlg">%</span>
-          <span class="span-1 header-xlg">or</span>
-        <? else: ?>
-          <? form_hidden('upfront_percent', 0) ?>
-        <? endif ?>
-        <span class="dollar-sign">$</span>
-        <?= form_input('upfront_payment', format_number($upfront_payment, 2), 'class="span-3 currency"') ?><span style = "color: red;"> *</span>
-        <?= zenhelp('deposit', 'Note: The deposit includes the 10% HTW fee. (A $10 deposit will make $9 available to you.)') ?>
-
-        <span class="span-11 last hint">
-          <? if ($job->isFixed()): ?>
-            To help protect our community, all applications require a 10% (minimum $10) initial escrow deposit, though we recommend asking for up to 50% in escrow.
-          <? else: ?>
-            To help protect our community, all applications require a minimum $10 initial escrow deposit.
-          <? endif ?>
-          <a href="http://hiretheworld.zendesk.com/entries/20891853-what-is-an-upfront-escrow-deposit" target="_blank" class="noDecor">What is an initial escrow deposit?</a>
-        </span>
-      </div>
-    </div>
-    <div class="span-24 last prepend-top append-bottom">
-      <div class="span-6 align-right header-xlg">
-        <?= form_label('Estimated Delivery:', 'delivery') ?>
-      </div>
-      <div class="span-10 last htw-delivery">
-        <?= form_dropdown('delivery', $deliveries, $application->terms()->delivery, 'class="span-7 required"') ?><span style = "color: red;"> *</span>
-        <?= zenhelp('delivery', 'Consider the scope of this project as well as your commitments to other projects when selecting your estimated delivery timeline.') ?>
-      </div>
-    </div>
-
-    <div class="span-24 last prepend-top">
-      <div class="span-6 align-right header-xlg ">
-        <?= form_label('Include a note:<br/><span class="char-count header-sm">1500</span><span class="header-sm"> characters left</span>', 'cover_letter') ?><br/>
-      </div>
-      <div class="span-11 last">
-        <?= form_textarea('cover_letter', $application->cover_letter, 'id="cover_letter" class="char-count" maxlength="1500"') ?>
-      </div>
-      <? //<?= zenhelp(false, 'Your cover letter is the first thing the employer will see so it\'s important to spend some quality time on it. Click <a href="http://hiretheworld.zendesk.com/entries/20693347-the-application">here</a> for additional tips on writing a cover letter.') ?>
-      <br />
-    </div>
-    <div class="span-24 last">
-      <div class="span-18 last right">
-        Important: <span class="red" >Do not</span> post contact information in your cover letter.
-        <?= zenhelp(false, 'To ensure a fair playing field for the rest of our community, please wait until the interview stage before sharing contact information. For more information, please check out our <a target="_blank" href="https://hiretheworld.zendesk.com/entries/20247661-contractor-code-of-conduct" rel="guidelines">guidelines</a>.') ?>
-      </div>
-    </div>
-
-    <div class="span-24 last prepend-top">
-      <div class="files prepend-6 span-11 last">
-        <?= form_label('Attached File(s):') ?>
-        <?= zenhelp('attachment', 'Be sure to attach any documents, designs, or other files that demonstrate your abilities. Our employers are used to looking at applicant profiles, so there is no need to send a resume.') ?>
-        <br/>
-        <div id="files-container">
-        <? foreach($application->files() as $file): ?>
-          <div class="span-11 last file">
-            <a href="<?= site_url('files/get/').$file->id ?>" class="file" target="_blank"><?= $file->name ?></a>&nbsp;
-            <a href="#" class="file-remover" id="<?= $file->id?>">(-) Remove file</a>
+  <div id="form">
+    <h1 class="heading span-24 left">Your Application:</h1>
+    <p class="contract-note span-24">
+    </p>
+    <div class="span-24">
+      <div id="contract" class="container span-20">
+        <div class = "span-20 last contract-header">
+          <div class = "span-20 last top">
+            <div class="span-1 align-center" id = "avatar-container">
+              <a href="<?= site_url('profile/') . $job->owner()->_uri->user_name ?>" class="font-blue">
+                <img src="<?= $job->owner()->avatar(68) ?>" class="avatar"  alt ="<?= $job->owner()->_html->displayName() ?>"/>
+              </a>
+            </div>
+            <div class="span-15 last contract-employer">
+              Employer: <br />
+              <h2><?= $job->owner()->_html->displayName(false) ?></h2>
+            </div>
+            <div class="span-8 last">
+              <div class="span-1 last">
+                <? $country = $job->owner()->address()->country(); ?>
+                <img src="<?= site_url('application/images/flags/' . $country->_uri->flag()) ?>" alt="flag of <?= $country->_html->name ?>" title="<?= $country->_html->name ?>" />
+              </div>
+              <div class="left"><?= $country->_html->name ?></div>
+              <div class="divider"></div>
+            </div>
           </div>
-        <? endforeach  ?>
         </div>
-        <?= form_upload('attachment', '', 'class="nosave prepend-top"') ?><br />
-        <span class="hint span-11">
-          File size should be less than 50MB. Include any documents of samples that will support your application. Do not attach your resume as your profile is automatically forwarded to your potential employer.
-        </span>
-      </div>
-    </div>
+      <? // Contract Body // ?>
+      <form id="application" name="application" action="<?= site_url('freelance/applications/save/') ?>" method="post" enctype="multipart/form-data">
+        <?= form_hidden('draft', 0) ?>
+        <?= form_hidden('job_id', $job->id) ?>
+        <?= form_hidden('application_id', $application->id) ?>
+        <?= form_hidden('initial_bid', $initial_bid) ?>
+        <?= form_hidden('htw-fee-percent', contract_terms::feeRate()) ?>
+        <?= form_hidden('contact-complete', (int)$this->auth_user->hasCompleted('contact')) ?>
+        <?= form_hidden('job-payment-tail', (!$job->isFixed() ? ' / '.$increment : '')) ?>
 
-    <? if( !$this->auth_user->hasCompleted('contact') ): ?>
-      <div id="account-info" class="span-24 last prepend-top frame grey align-center">
-        <div class="prepend-1 span-18">
-          <h3>We need a little extra information since this is your first project application.</h3>
-          <? if( !$this->auth_user->loggedIn() ): ?>
-            <br/><h3>Already have a HiretheWorld account? <a href="<?= site_url('/users/login') ?>">Login here.</a></h3>
+        <div class="contract-body span-20">
+          <div class="term-row">
+            <div class="term-title header-xlg">Position Title:</div>
+            <div class="term-value">
+              <input type="text" value="<?= $job->title ?>" name="position_title" id="position_title" class="required" />
+            </div>
+          </div>
+          <div class="term-row">
+            <div class="term-title header-xlg">Job Type:</div>
+            <div class="term-value">
+              <select name="job_type"  class="required">
+                <? foreach( contract_terms::$_JOB_TYPES as $val=>$type ) : ?>
+                  <option <?= $job->type == $val ? 'selected' : ''?> value="<?=$val?>"><?= $type ?></option>
+                <? endforeach ?>
+              </select>
+            </div>
+          </div>
+          <div class="term-row workload-row <?= !$job->isHourly() ? 'hidden' : '' ?>">
+            <div class="term-title header-xlg">Hours per week:</div>
+            <div class="term-value">
+              <?= form_dropdown('workload', job::$_WORK_LOADS, $job->workload, 'id="workload" class="required"') ?>
+            </div>
+          </div>
+          <? if( $job->isHourly() ) : ?>
+            <div class="term-row bid-row">
+              <div class="term-title header-xlg">Rate:</div>
+              <div class="term-value">
+                $ <input type="text" value="<?= $initial_bid ?>" name="bid" id="bid" class="required currency"/> <span id="unit-div">/hr</span>
+              </div>
+            </div>
+          <? elseif ( $job->isPerUnit() ) : ?>
+            <div class="term-row bid-row">
+              <div class="term-title header-xlg">Rate:</div>
+              <div class="term-value">
+                  $ <input type="text" value="<?= $initial_bid ?>" name="bid" id="bid" class="required currency"/><span id="unit-div"> / <input type="text" value="<?= $job->unit_name ?>" name="unit_name" id="unit_name"/></span>
+              </div>
+              <?= $changed['bid'] ? $changed_text : '' ?>
+            </div>
+          <? else : ?>
+            <div class="term-row bid-row">
+              <div class="term-title header-xlg">Budget:</div>
+              <div class="term-value">
+                $ <input type="text" value="<?= $initial_bid ?>" name="bid" id="bid" class="required currency"/>
+              </div>
+            </div>
+          <? endif ?>
+          <div class="span-13 last prepend-3 prepend-top">
+            <strong class="span-6 header-sm">- 10% HiretheWorld fee:</strong>
+            <div class="span-6" id="htw-fee"><?= money(0)?></div>
+          </div>
+          <div class="span-10 prepend-2">
+            <hr class="span-9"/>
+          </div>
+          <div class="span-13 last prepend-3 append-bottom">
+            <strong class="span-6 header-sm">Paid to you:</strong>
+            <div class="span-6" id="paid-to-contractor"><?= money(0)?></div>
+          </div>
+          <div class="term-row">
+            <div class="term-title header-xlg">Initial Escrow Deposit:</div>
+            <div class="term-value">
+              $ <input type="text" value="<?= format_number($upfront_payment, 2) ?>" name="upfront_payment" id="upfront_payment"/>
+              <span class="upfront-percent-container <?= $job->isFixed() ? '' : 'hidden' ?>">
+                or % <input type="text" value="<?= $job->isFixed() ? round($upfront_percent * 100) : 0 ?>" name="upfront_percent" id="upfront_percent" class="digits flipIt"/>
+              </span>
+              <?= zenhelp('deposit', 'Note: The deposit includes the 10% HTW fee. (A $10 deposit will make $9 available to you.)') ?>
+            </div>
+          </div>
+          <span class="span-8 prepend-8 append-top hint">
+            <div class="fixed-escrow-hint  <?= $job->isFixed() ? '' : 'hidden' ?>">
+              To help protect our community, all applications require a 10% (minimum $10) initial escrow deposit, though we recommend asking for up to 50% in escrow.
+            </div>
+            <div class="non-fixed-escrow-hint <?= $job->isFixed() ? 'hidden' : '' ?>">
+              To help protect our community, all applications require a minimum $10 initial escrow deposit.
+            </div>
+            <a href="http://hiretheworld.zendesk.com/entries/20891853-what-is-an-upfront-escrow-deposit" target="_blank" class="noDecor">What is an initial escrow deposit?</a>
+          </span>
+          <div class="term-row">
+            <div class="term-title header-xlg">Deadline:</div>
+            <div class="term-value">
+              <? $current_date = !empty($job->estimated_end_date) ? strtotime($job->estimated_end_date) : strtotime('+2 weeks'); ?>
+              <?= form_hidden('min_date', date('M j,Y', strtotime('+1 day'))) ?>
+              <?= form_hidden('current_date', date('M j,Y', $current_date)) ?>
+              <? $deadline = date('M j,Y', $current_date) ?>
+              <input type="text" name="deadline" id="deadline" value="<?= $deadline ?>"  class="required" />
+              <?= zenhelp('delivery', 'Consider the scope of this project as well as your commitments to other projects when selecting your estimated delivery timeline.') ?>
+            </div>
+          </div>
+          <div class="term-row">
+            <div class="term-title header-xlg">
+              <?= form_label('Include a note:<br/><span class="char-count header-sm">1500</span><span class="header-sm"> characters left</span>', 'cover_letter') ?><br/>
+            </div>
+            <div class="term-value not-bold">
+              <?= form_textarea('cover_letter', $application->cover_letter, 'id="cover_letter" class="char-count" maxlength="1500"') ?>
+              <div class="span-18 last">
+                Important: <span class="red" >Do not</span> post contact information in your note.
+                <?= zenhelp(false, 'To ensure a fair playing field for the rest of our community, please wait until the interview stage before sharing contact information. For more information, please check out our <a target="_blank" href="https://hiretheworld.zendesk.com/entries/20247661-contractor-code-of-conduct" rel="guidelines">guidelines</a>.') ?>
+              </div>
+              <div class="last prepend-top">
+                <div class="files span-11 last prepend-top">
+                  <?= form_label('Attached File(s):') ?>
+                  <?= zenhelp('attachment', 'Be sure to attach any documents, designs, or other files that demonstrate your abilities. Our employers are used to looking at applicant profiles, so there is no need to send a resume.') ?>
+                  <br/>
+                  <div id="files-container">
+                  <? foreach($application->files() as $file): ?>
+                    <div class="span-11 last file">
+                      <a href="<?= site_url('files/get/').$file->id ?>" class="file" target="_blank"><?= $file->name ?></a>&nbsp;
+                      <a href="#" class="file-remover" id="<?= $file->id?>">(-) Remove file</a>
+                    </div>
+                  <? endforeach  ?>
+                  </div>
+                  <?= form_upload('attachment', '', 'class="nosave prepend-top"') ?><br />
+                  <span class="hint span-11">
+                    File size should be less than 50MB. Include any documents of samples that will support your application. Do not attach your resume as your profile is automatically forwarded to your potential employer.
+                  </span>
+                </div>
+              </div>
+            </div>
+            <br />
+          </div>
+          <div class="span-18 prepend-1">
+            <a href="#" class="billing-btn <?= !$job->isHourly() ? 'hidden' : '' ?>">Auto billing options</a>
+          </div>
+          <div id="autobilling-container" class="hidden">
+            <div class="prepend-1">
+              <hr class="span-18"/>
+            </div>
+            <div class="term-row timeline-row">
+              <div class="term-title header-xlg">Auto-billing:</div>
+              <div class="term-value">
+                <? foreach( contract_terms::$_TIMELINE_SETTINGS as $val=>$name ) : ?>
+                  <input type="radio" class="not-required" value="<?= $val ?>" <?= $job->project_timeline == $val ? 'checked="checked"' : '' ?> id="timeline_<?= $val?>" name="project_timeline" /><label for="timeline_<?= $val ?>"><?= $name ?></label><br />
+                <? endforeach ?>
+              </div>
+            </div>
+            <div id="interval-row" class="term-row">
+              <div class="term-title header-xlg">Update Interval (in minutes):</div>
+              <div class="term-value">
+                <input type="text" name="interval" id="interval" maxlength="3" value="<?= round($job->interval / 60000, 0) ?>" />
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <? // CONTACT INFO // ?>
+        <? if( !$this->auth_user->hasCompleted('contact') ): ?>
+          <div id="account-info" class="span-18 last prepend-top frame grey align-center">
+            <div class="prepend-1 span-17">
+              <h3>We need a little extra information since this is your first project application.</h3>
+              <? if( !$this->auth_user->loggedIn() ): ?>
+                <br/><h3>Already have a HiretheWorld account? <a href="<?= site_url('/users/login') ?>">Login here.</a></h3>
+              <? endif ?>
+            </div>
+            <div class="span-18 right prepend-top align-center">
+              <? $this->load->view('forms/registration'); ?>
+            </div>
+            <div class="hint span-16 append-bottom">
+              This information will only be used by HiretheWorld staff and will not be shared with third parties. Click to view our <a href="http://hiretheworld.zendesk.com/entries/20691726-what-is-hiretheworld-s-privacy-policy" target="_blank">Privacy Policy</a>.
+            </div>
+          </div>
+        <? endif ?>
+
+        <span class="expiry-note span-16 prepend-top">
+          *Contract will begin automatically if the employer accepts your application.
+        </span>
+        <div class="right span-11 align-left prepend-top append-bottom">
+          <a href="#" class="btn-submit action right confirm" id="submit">Apply</a>
+          <? if( $this->auth_user->loggedIn() ): ?>
+           <a href="#" class="action multi-click right save silver" id="save-for-later">Save for later</a>
           <? endif ?>
         </div>
-        <div class="span-20 right prepend-top align-center">
-          <? $this->load->view('forms/registration'); ?>
-        </div>
-        <div class="hint prepend-2 span-16 append-bottom">
-          This information will only be used by HiretheWorld staff and will not be shared with third parties. Click to view our <a href="http://hiretheworld.zendesk.com/entries/20691726-what-is-hiretheworld-s-privacy-policy" target="_blank">Privacy Policy</a>.
-        </div>
+      </form>
       </div>
-    <? endif ?>
-    <? if( $application->is('draft') ): ?>
-    <div class="prepend-4 span-13 align-left prepend-top append-bottom">
-      <a href="<?= site_url('freelance/applications/deleteDraft/'.$job->id) ?>" class="action link withdraw small span-3">Delete Draft</a>
-    <? else: ?>
-    <div class="prepend-8 span-9 align-left prepend-top append-bottom">
-    <? endif ?>
-      <a href="#" class="btn-submit action right confirm" id="submit">Apply</a>
-      <? if( $this->auth_user->loggedIn() ): ?>
-       <a href="#" class="action multi-click right save silver" id="save-for-later">Save for later</a>
-      <? endif ?>
     </div>
-  </form>
-</div>
+  </div>
 </div>
