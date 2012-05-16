@@ -581,16 +581,15 @@
     </div>
     <? endif ?>
   </div>
-  <div class="span-5 last">
-    <?
-      if( $this->auth_user->isClient() )
-      {
-        $this->load->view('announcements/escrow');
-      }
-      if( $this->auth_user->isProvider() )
-      {
-        $this->load->view('announcements/new-withdrawals');
-      }
-    ?>
+  <div class="span-5 last widgets">
+    <? if( $this->auth_user->isClient() ): ?>
+      <? $this->load->view('announcements/escrow') ?>
+    <? elseif( $this->auth_user->isProvider() ): ?>
+      <? $this->load->view('announcements/new-withdrawals') ?>
+      <!--check if freelancer has downloaded software here-->
+      <div class="span-5 last virtual-office">
+        Downlaod the HiretheWorld<br/><a href="<?=site_url('tools') ?>">Virtual Office</a> application
+      </div>
+    <? endif ?>
   </div>
 </div>
