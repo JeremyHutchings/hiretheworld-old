@@ -1535,7 +1535,7 @@ class Projects extends CI_Controller {
     $config['total_rows'] = floor($this->project->numberOfPaidProjects($this->projectType->id, $status, $data['category_type']) / 15 + 1);
     $this->pagination->initialize($config);
 
-    $data['page_description'] = 'World&#8217;s best logo, website, T-shirt and other creative contests. HiretheWorld for all your design needs!';
+    $data['page_description'] = 'World&#8217;s best logo, website, T-shirt and other creative contests. Hire the World for all your design needs!';
 
     $this->load->view('includes/main', $data);
   }

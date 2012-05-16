@@ -219,12 +219,12 @@ class Scalable_content extends CI_Controller {
     $freelancer_title = (!empty($data['freelancer_title']) ? $data['freelancer_title'] : ucwords($keyword->text).' Freelancers');
 
     $data['current'] = 'freelance';
-    $data['title'] = (isset($keyword->custom_title) ? $keyword->custom_title : 'HiretheWorld\'s Best<br/> '.$freelancer_title);
+    $data['title'] = (isset($keyword->custom_title) ? $keyword->custom_title : 'Hire the World\'s Best<br/> '.$freelancer_title);
     $data['content'] = (isset($keyword->custom_content) ? $keyword->custom_content : '');
     $data['assets'] = get_assets('scalable-content/createPage');
 
-    $data['page_title'] = (isset($keyword->custom_title) ? $keyword->custom_title : 'HiretheWorld\'s Best '.$freelancer_title);
-    $data['page_description'] = 'HiretheWorld\'s Best '.$freelancer_title.', or find '.$keyword->text.' work on HiretheWorld.com.';
+    $data['page_title'] = (isset($keyword->custom_title) ? $keyword->custom_title : 'Hire the World\'s Best '.$freelancer_title);
+    $data['page_description'] = 'Hire the World\'s Best '.$freelancer_title.', or find '.$keyword->text.' work on HiretheWorld.com.';
 
     $data['jobObject'] = $this->job;
     $data['userObject'] = $this->user;
