@@ -72,8 +72,8 @@ class Scripts extends CI_Controller {
       $comment_start = mt_rand(0, $lorem_len-140);
       $comment_length = mt_rand(0, 100);
 
-      $workdiary->comment = trim(substr($lorem, $comment_start, $comment_length)); 
-      
+      $workdiary->comment = trim(substr($lorem, $comment_start, $comment_length));
+
       $rand_timestamp = mt_rand(strtotime('2012-04-02 00:00:00'),strtotime('+2 days'));
       if( $last_end != -1 )
       {
@@ -132,7 +132,7 @@ class Scripts extends CI_Controller {
         $workdiary->clear();
 
         $workdiary->assignment_id = $assignment_id;
-        $workdiary->comment = 'AUTO GENERATED UPDATE'; 
+        $workdiary->comment = 'AUTO GENERATED UPDATE';
         $workdiary->start_timestamp = date('Y-m-d H:i:s', $start_time);
         $workdiary->end_timestamp = date('Y-m-d H:i:s', $last_end);
         $workdiary->timestamp = date('Y-m-d H:i:s', mt_rand($start_time, $last_end));
@@ -287,5 +287,32 @@ class Scripts extends CI_Controller {
     $this->db->query('UPDATE fr_jobs SET subcategory_id = NULL WHERE subcategory_id NOT IN (SELECT id FROM skills_and_subcategories)');
     echo "done";
     exit;
+  }
+
+  function replaceBRs()
+  {
+    ini_set('memory_limit', '256M');
+
+    $this->load->model('entry');
+
+    $query = $this->db->query('SELECT COUNT(*) AS c FROM dt_entries');
+    $count = $query->result()[0]->c;
+    $count = 1000;
+    $i = 0;
+
+    while($i < $count)
+    {
+      $this->db->limit(1000, $i * 1000);
+      $entry = $this->db->get('dt_entries')->result();
+      foreach ($entry as $data)
+      {
+        $this->entry->load($data);
+
+        $this->entry->description = preg_replace('/<br\s*?\/?>/i', "\n", $this->entry->description);
+        $this->entry->save();
+      }
+      $i = $i + 1;
+    }
+    echo 'done';
   }
 }
