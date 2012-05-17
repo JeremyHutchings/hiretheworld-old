@@ -180,7 +180,7 @@
           </div>
         </div>
         <div class="span-13 prepend-top">
-          <div class="span-3 v-divider">
+          <div class="span-3-5 v-divider">
             <div class="small">
               <img src="<?= site_url('application/images/browse-icons-prize.png') ?>" alt="" />
               Prize
@@ -215,7 +215,7 @@
             </div>
             <div class="giant"><?= $remainingTime ?></div>
           </div>
-          <div class="span-3 last">
+          <div class="span-2-5 last">
             <div class="small">
               <img src="<?= site_url('application/images/browse-icons-entries.png') ?>" alt="" />
               Entries
@@ -247,7 +247,7 @@
           </div>
         </div>
         <div class="span-13 prepend-top">
-          <div class="span-3 v-divider">
+          <div class="span-3-5 v-divider">
             <div class="small">
               <img src="<?= site_url('application/images/browse-icons-prize.png') ?>" alt="" />Budget
             </div>
@@ -261,7 +261,7 @@
                 <? elseif ($proj->obj->isPerUnit() ): ?>
                   <span class="hourly">/unit</span> <!-- has hourly class so it has the same visual style as /hr -->
                 <? endif ?>
-                <img src="<?= site_url('application/images/badges/PV-badge.png') ?>" alt="Verified" title="Verified" class="payment-verified-icon" />
+                <img src="<?= site_url('application/images/badges/PV-badge.png') ?>" alt="Verified" title="Payment Method Verified" class="payment-verified-icon" />
             <? else: ?>
               <div class="giant">
                 <?= money($proj->obj->budget, true) ?>
@@ -279,7 +279,7 @@
             </div>
             <div class="giant"><?= date('M j, Y', strtotime($proj->project_date)) ?></div>
           </div>
-          <div class="span-3 last">
+          <div class="span-2-5 last">
             <div class="small">
               <img src="<?= site_url('application/images/browse-icons-entries.png') ?>" alt="" />Applicants
             </div>

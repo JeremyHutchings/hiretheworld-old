@@ -33,6 +33,18 @@
                   <? endif ?>
                 <? endif ?>
               </div>
+            </div>
+             <div class="span-13 absolute" id="country_span">
+              <span class="span-5 last" style="height: 25px">
+              <? if( $user->primaryPaymentMethod()->is('active') ): ?>
+                <img src="<?= site_url('application/images/badges/PV-badge.png') ?>" alt="Verified" title="Payment Method Verified" style="padding-right: 5px; vertical-align: middle" class="payment-verified-icon" />
+                <span class="green">Verified payment method</span>
+              <? elseif( $user->primaryPaymentMethod()->is('inProgress') ): ?>
+                <span class="blue">Payment verification in progress</span>
+              <? else: ?>
+                <span class="red">No payment method</span>
+              <? endif ?>
+             </span>
               <?= $this->load->view('profile/hourly-rate-section'); ?>
             </div>
             <hr id="country_span_spacer">
