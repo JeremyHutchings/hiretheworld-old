@@ -3,13 +3,13 @@
   <div class="span-19">
     <div class="frame grey <?= $hidden ?>" id="help-content">
       <h3>Why Connect?</h3>
-      <p>We put a lot of emphasis on showcasing the work of our talented community. Here is your chance to contribute to this movement, and help out.</p>
-      <p>Marketing for your services is hard, yet extremely important. Let us do that for you, and get you more jobs. Really, you can get <a href="<?= site_url('blog/company/announcements/the-hire-me-button-streamlining-the-hiring-process') ?>" title="Hire Me" />Hired, by taking advantage of your social networks</a></p>
-      <p>The more socially active you are, the higher you get ranked in our <a href="<?= site_url('contractors/browse-by-category') ?>" title="browse people">search results</a>, and our <a href="<?= site_url('skills') ?>" title="browse skills">skills pages</a>. We call this the HiretheWorld Social Score!</p>
+      <p>Sharing all the cool stuff that happens on HTW helps us bring in more projects and contests to our community. This is your chance to contribute to the movement, and help out!</p>
+      <p>Showing off the projects you're working on is a great way to remind your network that you are super talented. You're going to be the first choice when new jobs come in.</p>
+      <p>The more socially active you are, the higher you get ranked in our <a href="<?= site_url('contractors/browse-by-category') ?>" title="browse people">search results</a>, and our <a href="<?= site_url('skills') ?>" title="browse skills">skills pages</a>, so more employers will see your profile. We call this the HiretheWorld Social Score!</p>
       <hr />
       <h3>Why Facebook Offline Access?</h3>
       <p>
-        We care about your privacy. We understand that flooding your facebook wall with information from us is unpleasant and destructive to your social image. Therefore, we will only publish to your connected networks once a day, for each of the categories that you choose. This means, when our robots attempt to do this, you may be sleeping. Therefore, Facebook wants us to know you're fine with this. We will never harm your social image, by publishing without your permission.
+        We only publish to your social networks once a day for each action that you pick from the list below. This means that you may not be logged into HiretheWorld when this happens, therefore facebook requires you to grant offline access to us. We won't publish to your social networks anything outside of what you specify below.
       </p>
       <a href="#" class="open-close-btn collapse">collapse</a>
     </div>

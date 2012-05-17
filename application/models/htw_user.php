@@ -3519,7 +3519,6 @@ class HTW_User extends BaseModel
       {
         $this->removeToken('facebook');
         $token = config_item('facebook');
-        $token = 'fb_'.$token['appId'].'_access_token';
         $ret = false;
       }
       else
