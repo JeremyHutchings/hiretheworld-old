@@ -441,6 +441,14 @@ class PaymentMethod extends BaseModel
   } // isVerified
 
   /**
+   * is the number of tries at _VERIFICATION_TRIES_LIMIT?
+   */
+  public function isTriesExceeded()
+  {
+    return ($this->tried >= self::$_VERIFICATION_TRIES_LIMIT);
+  }
+
+  /**
    * canVerifyRatio
    *
    * Return true if ratio verification can start.  If $amount is
