@@ -1017,6 +1017,30 @@ class HTW_User extends BaseModel
   }
 
   /**
+   * return an array of available payment methods
+   *
+   *
+   * @param boolean
+   * @return array (of objects)
+   */
+  public function getAvailablePaymentMethods($include_locked = false)
+  {
+    $ci = &get_instance();
+    $payment_method = $ci->load->model_temp('paymentmethod', true);
+
+    $status = array(PaymentMethod::$_STATUSES['unverified'],PaymentMethod::$_STATUSES['inProgress'],PaymentMethod::$_STATUSES['active']);
+
+    if($include_locked)
+      $status[] = PaymentMethod::$_STATUSES['locked'];
+
+    $results = $ci->db->where('user_id', $this->id)->where('deleted', 0)
+                      ->where_in('status',$status)
+                      ->get('payment_methods')->result();
+
+    return $result;
+  }
+
+  /**
    * clear project_has_unverified_funds
    */
   public function clear_project_has_unverified_funds()

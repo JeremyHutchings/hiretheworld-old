@@ -868,7 +868,7 @@ class Applications extends CI_Controller
       $amounts = $this->operation->rawFRAmountParts($assignment, $amount);
 
       if ( ($should_fund && (Ledger::fundUser_toAmt($amounts->total, $employer->id, $payment_info) === false))
-            || (!$employer->hasVerifiedPaymentMethod() && Ledger::userBalance($employer->id) < Ledger::roundExternal($amounts->total)) )
+            || (count($employer->getAvailablePaymentMethods()) == 0 && !$employer->canVerifyBalance($amounts->total)) )
       {
         // not enough funds means we shouldn't proceed with creating
         // the assignment record
