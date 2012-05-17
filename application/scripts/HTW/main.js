@@ -314,7 +314,7 @@ $(function() {
   displayNotificationMessage();
   displaySystemMessage();
   displayFallr();
-  closeWindow( 'fb_login|li_import' );
+  closeWindow( 'fb_login|li_import|social_connect' );
   replaceDummyButtons();
 
   $('a#confirm-email').live('click', function(ev) {

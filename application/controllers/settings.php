@@ -37,42 +37,6 @@ class Settings extends CI_Controller {
 
     $this->load->model('country', 'country', true);
     $this->load->library( array('facebook', 'twitter') );
-    if( $this->input->get('twitter_logout') )
-    {
-      $this->twitter->logout();
-      $this->auth_user->removeToken('twitter_oauth');
-      $this->auth_user->removeToken('twitter_secret');
-      unset($this->session->userdata['twitter_oauth_tokens']);
-      $this->session->set_usermsg(2, 'You have successfully disconnected your Twitter account from your HiretheWorld account.');
-    }
-    if( $this->input->get('facebook_logout') )
-    {
-      $this->auth_user->removeToken('facebook');
-      $token = config_item('facebook');
-      $token = 'fb_'.$token['appId'].'_access_token';
-      unset($this->session->userdata[$token]);
-      $this->session->set_usermsg(2, 'You have successfully disconnected your Facebook account from your HiretheWorld account.');
-    }
-    if( $this->twitter->isConnected() and !$this->auth_user->hasToken('twitter'))
-    {
-      $this->auth_user->saveToken( $this->twitter->oauth_token(), 'twitter_oauth' );
-      $this->auth_user->saveToken( $this->twitter->oauth_secret(), 'twitter_secret' );
-      $this->session->set_usermsg(2, 'You have successfully connected your HiretheWorld account with your Twitter account.');
-      redirect('settings');
-      exit;
-      // @todo: add save_token to the redirect uri to allow faster process
-    }
-    if( $this->input->get('save_token') and !$this->auth_user->hasToken('facebook') and $this->facebook->logged_in() )
-    {
-      $this->auth_user->saveToken( $this->facebook->getAccessToken(), 'facebook' );
-      $this->session->set_usermsg(2, 'You have successfully connected your HiretheWorld account with your Facebook account.');
-    }
-
-    if( $this->input->get('save_token') or $this->input->get('facebook_logout') or $this->input->get('twitter_logout') )
-    {
-      redirect('settings');
-      exit;
-    }
 
     $data['filter_tab'] = 'settings';
     $data['assets'] = get_assets('settings/settings');
@@ -87,13 +51,6 @@ class Settings extends CI_Controller {
       $data['provinces'] = prepare_for_dropdown($data['provinces'], 'name', 'code');
     }
     $this->load->model('notification', 'notification', true);
-
-    $data['notifications'] = array();
-    foreach (notification::$_SUB_GROUPS as $key => $value)
-    {
-      if (!key_exists('shareable', $value)) continue;
-      $data['notifications'][$key] = $value;
-    }
     $this->load->view('includes/main', $data);
   }
 
@@ -154,9 +111,6 @@ class Settings extends CI_Controller {
 
     if( trim($_FILES['image']['name']) != '' )
       $this->changeAvatar();
-
-    if($this->input->post('sharings'))
-      $this->auth_user->updateSetting($this->input->post('sharings'), 'wants_sharing');
 
     redirect('settings');
   }
@@ -255,7 +209,7 @@ class Settings extends CI_Controller {
     }
 
 
-    $this->auth_user->updateSetting($notifications, 'wants_email');
+    $this->auth_user->updateSetting($notifications);
 
     $this->htw_user->saveNotifications();
     $this->session->set_usermsg(2, 'Your notifications settings have been saved.');
@@ -423,6 +377,191 @@ class Settings extends CI_Controller {
       $this->session->set_usermsg(9, 'Please log in before changing your password.');
       redirect('users/login');
     }
+  }
+
+  /**
+  * Displays the social settings page
+  */
+  public function social()
+  {
+    $this->checkLogged('Please log in to setup you social settings');
+
+    $this->load->library( array('facebook', 'twitter', 'linkedin') );
+    $data['filter_tab'] = 'social';
+    $data['assets'] = get_assets('settings/social');
+    $data['view'] = 'settings/view';
+    $data['page_title'] = 'Social Settings - Connect with the world!';
+    $data['page_description'] = '';
+    $this->load->view('includes/main', $data);
+  }
+
+  /**
+  * Connects a user to facebook and saves
+  * The access token for future use
+  */
+  public function FBConnect()
+  {
+    if( !$this->auth_user->loggedIn() )
+    {
+      redirect('home/blank?social_connect=true', true);
+      return;
+    }
+
+    $this->load->library('facebook');
+    // We've got stuff from facebook. let's get a token
+    if( $this->input->get('state') && $this->input->get('code') )
+    {
+      $token = $this->facebook->getAccessToken();
+      $this->auth_user->saveToken($token, 'facebook');
+      $this->auth_user->fb_id = $this->facebook->id();
+      $this->auth_user->save();
+      if( count($this->auth_user->autoShares()) > 0 )
+        $this->session->set_usermsg(2, 'Awesome! We will begin sharing your work on Facebook.');
+      else
+        $this->session->set_usermsg(2, 'Connected to Facebook! Don\'t forget to tell us what you want shared' );
+
+      // Record that we don't need to see the connect explanation
+      if( $this->auth_user->mustSee('social_connect_help') )
+        $this->auth_user->recordSystemMessageAction('social_connect_help', 'relevant_action');
+      redirect('home/blank?social_connect=true', true);
+      return;
+    }
+    // Redirect to the authorization url
+    else
+    {
+      redirect( $this->facebook->login_url(current_url()) );
+      return;
+    }
+  }
+
+  /**
+  * Connects a user to twitter and saves
+  * The access token for future use
+  */
+  public function TWConnect()
+  {
+    if( !$this->auth_user->loggedIn() )
+    {
+      redirect('home/blank?social_connect=true', true);
+      return;
+    }
+    $this->load->library('twitter');
+    if( $this->input->get('oauth_verifier') )
+    {
+      $tokens = $this->twitter->access_token();
+      $this->auth_user->tw_id = $tokens['user_id'];
+      $this->auth_user->save();
+      $this->auth_user->saveToken($tokens['oauth_token'], 'twitter_oauth');
+      $this->auth_user->saveToken($tokens['oauth_token_secret'], 'twitter_secret');
+      if( count($this->auth_user->autoShares()) > 0 )
+        $this->session->set_usermsg(2, 'Awesome! We will begin sharing your work on Twitter.');
+      else
+        $this->session->set_usermsg(2, 'Connected to Twitter! Don\'t forget to tell us what you want shared' );
+
+      // Record that we don't need to see the connect explanation
+      if( $this->auth_user->mustSee('social_connect_help') )
+        $this->auth_user->recordSystemMessageAction('social_connect_help', 'relevant_action');
+      redirect('home/blank?social_connect=true', true);
+      return;
+    }
+    else
+    {
+      redirect( $this->twitter->login_url() );
+      return;
+    }
+  }
+
+  /**
+  * Connects a user to linkedin and saves
+  * the access token for future use
+  */
+  public function LIConnect()
+  {
+    if( !$this->auth_user->loggedIn() )
+    {
+      redirect('home/blank?social_connect=true', true);
+      return;
+    }
+
+    $config['callback_url'] = current_url();
+    $this->load->library('linkedin', $config);
+
+    if( !$this->input->get('oauth_token') )
+    {
+      $tokens = $this->linkedin->get_request_token();
+      $this->session->set_userdata('oauth_request_token', $tokens['oauth_token']);
+      $this->session->set_userdata('oauth_request_token_secret', $tokens['oauth_token_secret']);
+      $request_link = $this->linkedin->get_authorize_URL($tokens);
+      redirect( $request_link );
+      return;
+    }
+    elseif( $this->input->get('oauth_verifier') )
+    {
+      $config['oauth_token'] = $this->session->userdata('oauth_request_token');
+      $config['oauth_token_secret'] = $this->session->userdata('oauth_request_token_secret');
+      $this->linkedin->initialize( $config );
+      $tokens = $this->linkedin->get_access_token( $this->input->get('oauth_verifier') );
+      $this->auth_user->saveToken($tokens['oauth_token'], 'linkedin_oauth');
+      $this->auth_user->saveToken($tokens['oauth_token_secret'], 'linkedin_secret');
+      if( count($this->auth_user->autoShares()) > 0 )
+        $this->session->set_usermsg(2, 'Awesome! We will begin sharing your work on your LinkedIn.');
+      else
+        $this->session->set_usermsg(2, 'Connected to LinkedIn! Don\'t forget to tell us what you want shared' );
+
+      // Record that we don't need to see the connect explanation
+      if( $this->auth_user->mustSee('social_connect_help') )
+        $this->auth_user->recordSystemMessageAction('social_connect_help', 'relevant_action');
+      redirect('home/blank?social_connect=true', true);
+      return;
+    }
+  }
+
+  /**
+  * Save user's social sharing settings
+  */
+  public function saveSocialSettings()
+  {
+    $this->checkLogged('Please log in to setup you social settings');
+
+    $this->load->model('subscription');
+    $this->load->model_only('systemlog');
+    $input_actions = $this->input->post('share_actions');
+    // If they're not sharing anything, set the input actions to an empty array
+    if( empty($input_actions) )
+      $input_actions = array();
+
+    foreach( htw_user::$_SHARE_ACTIONS as $share_action )
+    {
+      $this->subscription->clear();
+      $action = (object) $share_action;
+
+      if( in_array($action->id, $input_actions) )
+      {
+        // if subscription doesn't already exist, then write it
+        if( !$this->auth_user->isSharing($action) )
+        {
+          $today = date('Y-m-d H:i:s', strtotime('today'));
+          $this->subscription->add( $this->auth_user->id, 'HTW_User', SystemLog::getMessageOffset('HTW_User', htw_user::$_LOG_TYPES[$action->log_index]), $this->auth_user->id, 1, $today );
+        }
+      }
+      else
+      {
+        // if the subscription exists, delete it
+        if( $subscription = $this->auth_user->isSharing($action) )
+          $subscription->remove( $subscription->id, $this->auth_user->id );
+      }
+    }
+    if( $this->auth_user->isConnected() )
+    {
+      if( count($this->auth_user->autoShares()) > 0 )
+        $this->session->set_usermsg(2, 'Awesome! We will begin sharing your work with the world.');
+      else
+        $this->session->set_usermsg(2, 'You\'re not sharing anything with the world anymore :(');
+    }
+    else
+      $this->session->set_usermsg(3, 'you don\'t seem to be connected to any networks. Make sure you do that, so we can start sharing your work with the world!');
+    redirect('settings/social');
+    return;
   }
 }
 ?>

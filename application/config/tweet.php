@@ -19,3 +19,7 @@ $config['tweet_dev_consumer_key'] = "lol7Dk2TKO0sUiwMOLqA";
 $config['tweet_dev_consumer_secret'] = "bOlZSHGuDjVyOKVQ415MsMAtGr7lF7zfwyI70W3Ic";
 $config['tweet_dev_access_token'] = "460528141-CqJWlaT6xalJYAqXYCZdMJ6NUJdOt4t9KsxKjkmu";
 $config['tweet_dev_token_secret'] = "SNqookSC1JEEALzXlP2nAGFSGbHdU9594yb69bTL0";
+
+// Twitter settings for main HTW account
+$config['tweet_htw_consumer_key'] = "S3krz7uZjkhFUgTppQcaOg";
+$config['tweet_htw_consumer_secret'] = "YvNxCoLp2W7QjATXYFtBxtKV3wunURUlnLhNlPGLY";
