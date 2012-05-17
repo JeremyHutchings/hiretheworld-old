@@ -156,6 +156,8 @@ class HTW_User extends BaseModel
     'payment_method_missing'        => 104, //User doesn't have a payment method. New email in message text
     'payment_method_unverified'     => 107, //User doesn't hasn't verified their payment method
     'payment_method_verified'       => 108, //User has verified their payment method
+    'virtual_office_login'          => 200, // The user logins into Virtual Office
+    'virtual_office_status_change'  => 201  // The user changes the assignment on which they are working
   );
 
   static $_PROFILE_SECTIONS = array(
@@ -541,6 +543,8 @@ class HTW_User extends BaseModel
 
     $this->last_checkin = date('Y-m-d H:i:s');
     $this->save();
+
+    $this->logClassMessage(HTW_User::$_LOG_TYPES['virtual_office_status_change']);
   }
 
   /**
