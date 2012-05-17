@@ -35,9 +35,9 @@
               </div>
             <?
             $CI = &get_instance();
-            $freel = $CI->load->model_temp('fr_user');
-            $freel->read($user->id);
-            if ($freel->numberOfJobs()):
+            $freelancer = $CI->load->model_temp('fr_user');
+            $freelancer->read($user->id);
+            if ($freelancer->numberOfJobs()):
             ?>
               </div>
               <div class="span-13 absolute" id="country_span">

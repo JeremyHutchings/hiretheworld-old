@@ -251,9 +251,11 @@
             <div class="small">
               <img src="<?= site_url('application/images/browse-icons-prize.png') ?>" alt="" />Budget
             </div>
-            <? $owner = $this->load->model_temp('htw_user', true);
-            $owner->read($proj->obj->owner_id);
-            if ($owner->hasVerifiedPaymentMethod()) :?>
+            <? 
+              $owner = $this->load->model_temp('htw_user', true);
+              $owner->read($proj->obj->owner_id); 
+            ?>
+            <? if ($owner->hasVerifiedPaymentMethod()): ?>
               <div class="green giant">
                 <?= money($proj->obj->budget, true) ?>
                 <? if ( $proj->obj->isHourly() ): ?>
