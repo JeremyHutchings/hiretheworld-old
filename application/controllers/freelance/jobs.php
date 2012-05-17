@@ -331,7 +331,11 @@ class Jobs extends CI_Controller {
     if( $total < 0 )
       $total = 0;
 
-    if (($this->budgetType->deposit > $total) && (count($this->auth_user->paymentMethods('active')) === 0) && (count($this->auth_user->paymentMethods('inProgress')) === 0))
+    if (
+      ($this->budgetType->deposit > $total) &&
+      (count($this->auth_user->paymentMethods('active')) === 0) &&
+      (count($this->auth_user->paymentMethods('inProgress')) === 0) &&
+      !$this->auth_user->canVerifyBalance($total) )
     {
       $total = $this->budgetType->deposit;
     }

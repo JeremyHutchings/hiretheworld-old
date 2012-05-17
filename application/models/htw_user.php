@@ -694,6 +694,9 @@ class HTW_User extends BaseModel
    */
   public function primaryPaymentMethod()
   {
+    if( !$this->exists() )
+      return false;
+
     $index = 'primaryPaymentMethod_'.$this->id;
     $CI = &get_instance();
     $CI->load->model('paymentmethod', $index, true);
@@ -756,6 +759,9 @@ class HTW_User extends BaseModel
    */
   public function getVerifiedBalance($project_id = null)
   {
+    if( !$this->exists() )
+      return 0;
+
     $ci = &get_instance();
     $ci->load->model_only('Ledger');
 
@@ -780,6 +786,9 @@ class HTW_User extends BaseModel
    */
   public function canVerifyBalance($amount, $project_id = null)
   {
+    if( !$this->exists() )
+      return false;
+
     $paymentMethod = $this->primaryPaymentMethod();
     if
     (

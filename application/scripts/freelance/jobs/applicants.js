@@ -76,18 +76,23 @@ $(function()
                       + job
                     +'</div>';
 
-          var escrow = '<div class="offer-row clearfix ">'
-                        + '<div class="term">'
-                          + '<div class="term-title">Escrow:</div>'
-                          + '<div class="term-value">' + data.upfront + '</div>'
-                        + '</div>'
-                      +'</div>';
+          if( data.job_type != 'h' )
+          {
+            var escrow = '<div class="offer-row clearfix ">'
+                          + '<div class="term">'
+                            + '<div class="term-title">Escrow:</div>'
+                            + '<div class="term-value">' + data.upfront + '</div>'
+                          + '</div>'
+                        +'</div>';
+          }
+
           var deadline = '<div class="offer-row clearfix ">'
                         + '<div class="term">'
                           + '<div class="term-title">Deadline:</div>'
                           + '<div class="term-value">' + data.deadline + '</div>'
                         + '</div>'
                       +'</div>';
+
           if( data.job_type == 'h' )
           {
             var timeline = '<div class="offer-row clearfix ">'
@@ -124,7 +129,8 @@ $(function()
           contract.find('.action-list').hide();
 
           // Show the back button
-          contract.find('.contract-actions').append('<a href="#" class="back-to-contract">Back to Current Offer</a>');
+          if( !contract.find('.back-to-contract').length )
+            contract.find('.contract-actions').append('<a href="#" class="back-to-contract">Back to Current Offer</a>');
 
           // hide action buttons
           contract.find('.accept-btn').hide();

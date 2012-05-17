@@ -262,6 +262,7 @@
             <? endif ?>
 
             <? if( $total > 0 ) : ?>
+              <?= form_hidden('total', $total); ?>
               <?= $this->load->view('forms/payment_methods') ?>
               <br />
               <div class="append-top left span-15">

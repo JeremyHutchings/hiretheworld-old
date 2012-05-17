@@ -22,6 +22,8 @@ function changeTerm(el)
 	}
 }
 
+
+
 $(function()
 {
 	$('input').each(function()

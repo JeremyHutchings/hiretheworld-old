@@ -122,7 +122,8 @@ $(function(){
           contract.find('.action-list').hide();
 
           // Show the back button
-          contract.find('.contract-actions').append('<a href="#" class="back-to-contract">Back to Current Offer</a>');
+          if( !contract.find('.back-to-contract').length )
+            contract.find('.contract-actions').append('<a href="#" class="back-to-contract">Back to Current Offer</a>');
 
           // hide action buttons
           contract.find('.accept-btn').hide();

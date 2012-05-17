@@ -16,6 +16,25 @@ $(function(){
     return 10;
   }
 
+  function getPaymentTail()
+  {
+    var job_type = $('select[name="job_type"]');
+    job_type = (job_type.length) ? job_type.val() : false;
+
+    if(job_type == 'h')
+    {
+      return ' / hour';
+    }
+    else if(job_type == 'f')
+    {
+      return '';
+    }
+    else
+    {
+      return ' / ' + $('input[name="unit_name"]').val();
+    }
+  }
+
   /* Form validation rules should inherit from the registration widget validator if it exists on the page */
   var formValidator = (typeof registrationValidator === 'object') ? registrationValidator : {rules:{}, messages:{}};
   formValidator.rules.bid = {
@@ -103,9 +122,8 @@ $(function(){
     var fee_rate = $('input[name="htw-fee-percent"]').val() * 1;
     var paid = bid * ( 1 - fee_rate );
     var htw_fee = bid *  fee_rate;
-    var paymentTail = $('input[name="job-payment-tail"]').val();
-    $('div#htw-fee').html('$'+htw_fee.toFixed(2)+paymentTail);
-    $('div#paid-to-contractor').html('$'+paid.toFixed(2)+paymentTail);
+    $('div#htw-fee').html('$'+htw_fee.toFixed(2)+getPaymentTail());
+    $('div#paid-to-contractor').html('$'+paid.toFixed(2)+getPaymentTail());
   }).change(function(ev) {
     var bid = parseFloat($('input[name="bid"]').val().replace(/,/g, ''));
     $('input[name="bid"]').val(bid.toFixed(2));
@@ -116,6 +134,11 @@ $(function(){
     }
 
   }).keyup();
+
+  $('input[name="unit_name"]').live('keyup', function()
+  {
+    $('input[name="bid"]').keyup();
+  });
 
   $('input[name="upfront_percent"]').keyup(function(ev) {
     var bid = parseFloat($('input[name="bid"]').val().replace(/,/g, ''));
@@ -275,6 +298,9 @@ $('select[name="job_type"]').change(function()
 
       calculate_upfront();
     }
+
+    // reset fees
+    $('input[name="bid"]').keyup();
   });
 
   $('input[name="auto-billing"]').click(function(ev)
