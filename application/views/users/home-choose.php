@@ -32,7 +32,7 @@
         <h3 class="bold">I'm an Employer</h3>
         <hr class="space" />
         <hr class="space" />
-        <a class="action" href="<?= $employerURL ?>" title="Get Work Done">Start Hiring</a>
+        <a class="action" href="<?= $employerURL ?>" title="Get Work Done" id="btn_start_hiring">Start Hiring</a>
         <hr class="space" />
       </div>
 
@@ -41,14 +41,14 @@
         <h3 class="bold">I'm a Freelancer</h3>
         <hr class="space" />
         <hr class="space" />
-        <a class="action" href="<?= $freelancerURL ?>" title="Start Working">Start Working</a>
+        <a class="action" href="<?= $freelancerURL ?>" title="Start Working" id="btn_start_working">Start Working</a>
         <hr class="space" />
       </div>
     </div>
 
-    <hr class="space" />
-    <hr class="space" />
-    <h3 class="align-center bold">Yes, you can do both!</h3><br/>
-    <h3 class="align-center">This is just to get you started, but anyone on HiretheWorld <br/>can earn money by working and hiring people to get things done.</h3>
+      <hr class="space" />
+      <hr class="space" />
+      <h3 class="align-center bold">Yes, you can do both!</h3><br/>
+      <h3 class="align-center">This is just to get you started, but don't worry - you can both earn money by working, or hire people to get things done, anytime.</h3>
   </div>
 </div>
