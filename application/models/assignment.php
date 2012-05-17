@@ -897,9 +897,12 @@ class Assignment extends BaseProject
   public function totalLoggedHours()
   {
     $this->load->model('workdiary');
+
     $conditions = array(
-      'assignment_id' => $this->id ,
-      'deleted  != '  => 1
+      'assignment_id' => $this->id,
+      'deleted !='    => 1,
+      'type'          => array(WorkDiary::$_TYPES['auto'],WorkDiary::$_TYPES['time']),
+      'status'        => WorkDiary::$_STATUS['locked'],
     );
 
     $times = $this->workdiary->get($conditions, array('timestamp' => 'desc'));
@@ -907,7 +910,8 @@ class Assignment extends BaseProject
     $total = 0;
     foreach( $times as $time )
     {
-      $total += strtotime($time->end_timestamp) - strtotime($time->start_timestamp);
+      if( strtotime($time->end_timestamp) > strtotime($time->start_timestamp) )
+        $total += strtotime($time->end_timestamp) - strtotime($time->start_timestamp);
     }
 
     $total = ( $total < 0 ) ? 0 : $total;

@@ -195,7 +195,7 @@
             <strong class="span-6 header-sm">Paid to you:</strong>
             <div class="span-6" id="paid-to-contractor"><?= money(0)?></div>
           </div>
-          <div class="term-row">
+          <div class="term-row escrow-row <?= $job->isHourly() ? 'hidden' : '' ?>">
             <div class="term-title header-xlg">Initial Escrow Deposit:</div>
             <div class="term-value">
               $ <input type="text" value="<?= format_number($upfront_payment, 2) ?>" name="upfront_payment" id="upfront_payment"/>
@@ -205,7 +205,7 @@
               <?= zenhelp('deposit', 'Note: The deposit includes the 10% HTW fee. (A $10 deposit will make $9 available to you.)') ?>
             </div>
           </div>
-          <span class="span-8 prepend-8 append-top hint">
+          <span class="span-8 prepend-8 append-top hint escrow-hint">
             <div class="fixed-escrow-hint  <?= $job->isFixed() ? '' : 'hidden' ?>">
               To help protect our community, all applications require a 10% (minimum $10) initial escrow deposit, though we recommend asking for up to 50% in escrow.
             </div>

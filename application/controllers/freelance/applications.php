@@ -246,13 +246,14 @@ class Applications extends CI_Controller
       else
         $terms['delivery'] = $this->job->duration;
       $coverLetter = ( $this->input->post('cover_letter') !== false ) ? $this->input->post('cover_letter') : '';
+      $coverLetter = trim($coverLetter);
 
       // default to 10 years. for user testing (or until Evan gets angry calls)
       $terms['expiry_date']        = ( $this->input->post('expiry_date') !== false )        ? $this->input->post('expiry_date') : date('Y-m-d H:i:s', strtotime('+10 years'));
       $terms['job_type']           = ( $this->input->post('job_type') !== false )           ? $this->input->post('job_type') : $this->job->type;
       $terms['workload']           = ( $this->input->post('workload') !== false )           ? $this->input->post('workload') : $this->job->workload;
       $terms['project_timeline']   = ( $this->input->post('project_timeline') !== false )   ? $this->input->post('project_timeline') : $this->job->project_timeline;
-	    $terms['interval']           = ( $this->input->post('interval') !== false )           ? $this->input->post('interval') : $this->job->interval;
+	    $terms['interval']           = ( $this->input->post('interval') !== false )           ? $this->input->post('interval') * 60000 : $this->job->interval;
       $terms['position_title']     = ( $this->input->post('provider_title') !== false )     ? $this->input->post('provider_title') : $this->job->title;
 
       if( isset($terms['delivery']) )
@@ -276,7 +277,7 @@ class Applications extends CI_Controller
         }
         else
         {
-          $terms['estimated_end_date'] = $this->input->post('deadline');
+          $terms['estimated_end_date'] = date('Y-m-d', strtotime($this->input->post('deadline')));
         }
       }
 
@@ -292,7 +293,7 @@ class Applications extends CI_Controller
 
 
       // Save a comment only if there is something to upload or there is a text
-      $save_comment = ( !empty($coverLetter) || (!empty( $_FILES ) and !empty($_FILES['attachment']['name'])) );
+      $save_comment = ( !empty($coverLetter)  || (!empty( $_FILES ) and !empty($_FILES['attachment']['name'])) );
 
       // Get latest comment
       $comments = $this->comment->application($this->application, array('comments.date'=>'desc'), array('comments.user_id'=> $this->application->provider_id), 1);
@@ -304,7 +305,9 @@ class Applications extends CI_Controller
       {
         $this->comment->clear();
         $this->comment->user_id = $this->application->provider_id;
-        $this->comment->toApplication($this->application);
+
+        if($save_comment)
+          $this->comment->toApplication($this->application);
       }
 
       $this->comment->date = date('Y-m-d H:i:s');
@@ -838,100 +841,124 @@ class Applications extends CI_Controller
       $this->job->openPosting();
 
       $hire_ok = true;
-      if( $this->application->terms()->upfront_payment > 0 )
+      // $assignment will not exist, but we will pre-initialize if
+      // so that the start date will be valid so that we can
+      // calculate the fee and tax rates.  Do NOT save $assignment!
+      $assignment = $this->application->assignment();
+      $assignment->job_id = $this->application->job_id;
+      $assignment->provider_id = $this->application->provider_id;
+      $assignment->application_id = $this->application->id;
+      $assignment->start_date = date('Y-m-d H:i:s');
+      $assignment->end_date = null;
+
+      $should_fund = false;
+      if( $this->application->terms()->isHourly() )
       {
-        // $assignment will not exist, but we will pre-initialize if
-        // so that the start date will be valid so that we can
-        // calculate the fee and tax rates.  Do NOT save $assignment!
-        $assignment = $this->application->assignment();
-        $assignment->job_id = $this->application->job_id;
-        $assignment->provider_id = $this->auth_user->id;
-        $assignment->application_id = $this->application->id;
-        $assignment->start_date = date('Y-m-d H:i:s');
-        $assignment->end_date = null;
-
+        // If payment info is an array then charge the verification amount
+        $amount = 10;
+      }
+      else
+      {
         $amount = $this->application->terms()->upfront_payment;
-        $amounts = $this->operation->rawFRAmountParts($assignment, $amount);
+        $should_fund = Ledger::ge($amount, Operation::$_MIN_IMMEDIATE_AMOUNT);
+      }
 
-        if (Ledger::ge($amount, Operation::$_MIN_IMMEDIATE_AMOUNT) && (Ledger::fundUser_toAmt($amounts->total, $employer->id, $payment_info) === false))
-        {
-          // not enough funds means we shouldn't proceed with creating
-          // the assignment record
-          $hire_ok = false;
-        }
+      $should_fund |= $amount > 0 && is_array($payment_info);
 
-        if( $hire_ok )
+      $amounts = $this->operation->rawFRAmountParts($assignment, $amount);
+
+      if ( ($should_fund && (Ledger::fundUser_toAmt($amounts->total, $employer->id, $payment_info) === false))
+            || (!$employer->hasVerifiedPaymentMethod() && Ledger::userBalance($employer->id) < Ledger::roundExternal($amounts->total)) )
+      {
+        // not enough funds means we shouldn't proceed with creating
+        // the assignment record
+        $hire_ok = false;
+      }
+
+      if( $hire_ok )
+      {
+        $this->application->acceptJobOffer();
+
+        $this->load->model('notification', 'notification', true);
+        $this->notification->assignmentStarted($this->application->assignment());
+        $this->notification->assignmentStartedOwner($this->application->assignment());
+
+        if ($this->application->terms()->upfront_payment > 0 && !$this->application->terms()->isHourly())
         {
-          $this->application->acceptJobOffer();
+          $this->load->model_only('Ledger');
+
+          $assignment = $this->application->assignment();
+          $amount = $this->application->terms()->upfront_payment;
+          $note = null;
+
+          $this->load->model('invoice', 'invoice', true);
+          $this->invoice->clear();
+          $this->invoice->setRawAmount($assignment, $amount);
+          $this->invoice->action = Invoice::$_ACTION['fr_f_escrow'];
+          $this->invoice->note = $note;
+          $this->invoice->status = Ledger::$_STATUS['pending'];
+          $this->invoice->save();
+
+          $amounts = $this->operation->rawFRAmountParts($assignment, $amount);
+          $this->operation->addFREscrowFunds($escrow_ok, $assignment, $this->invoice->amountParts(), $note, $this->invoice->id);
+
+          // update invoice to reflect escrow status
+          $status = ($escrow_ok) ? Ledger::$_STATUS['completed'] : Ledger::$_STATUS['pending'];
+          $this->invoice->setStatus($status);
+          $this->invoice->save();
+
+          $this->session->set_usermsg(2, 'Escrow has been successfully funded with ' . money($amounts->raw));
 
           $this->load->model('notification', 'notification', true);
-          $this->notification->assignmentStarted($this->application->assignment());
-          $this->notification->assignmentStartedOwner($this->application->assignment());
+          $this->notification->fundEscrow($assignment, $amounts->total);
+        }
 
-          if ($this->application->terms()->upfront_payment > 0)
-          {
-            $this->load->model_only('Ledger');
+        // Check to see if there are enough available funds in the
+        // contract.  Flag the contract if there are not enough
+        // funds.
+        $systemProject = $this->application->assignment()->systemProject();
+        if ($this->application->assignment()->client()->hasUnverifiedPaymentMethods() || (!$this->application->assignment()->client()->canVerifyBalance($amounts->total, $systemProject->project_id)))
+        {
+          $systemProject->project_has_unverified_funds = $this->application->assignment()->client()->id;
 
-            $assignment = $this->application->assignment();
-            $amount = $this->application->terms()->upfront_payment;
-            $note = null;
+          // calling save_project directly to manually set the
+          // project_has_unverified_funds flag
+          $systemProject->save_project();
+        }
 
-            $this->load->model('invoice', 'invoice', true);
-            $this->invoice->clear();
-            $this->invoice->setRawAmount($assignment, $amount);
-            $this->invoice->action = Invoice::$_ACTION['fr_f_escrow'];
-            $this->invoice->note = $note;
-            $this->invoice->status = Ledger::$_STATUS['pending'];
-            $this->invoice->save();
+        $this->application->terms_id = $this->application->terms()->id;
+        $this->application->save();
 
-            $amounts = $this->operation->rawFRAmountParts($assignment, $amount);
-            $this->operation->addFREscrowFunds($escrow_ok, $assignment, $this->invoice->amountParts(), $note, $this->invoice->id);
-
-            // update invoice to reflect escrow status
-            $status = ($escrow_ok) ? Ledger::$_STATUS['completed'] : Ledger::$_STATUS['pending'];
-            $this->invoice->setStatus($status);
-            $this->invoice->save();
-
-            $this->session->set_usermsg(2, 'Escrow has been successfully funded with ' . money($amounts->raw));
-
-            $this->load->model('notification', 'notification', true);
-            $this->notification->fundEscrow($assignment, $amounts->total);
-          }
-
-          $this->application->terms_id = $this->application->terms()->id;
-          $this->application->save();
-
-          if( $this->auth_user->owns($this->application->job()) )
-          {
-            $this->session->set_usermsg(2, 'You have successfully hired ' . $this->application->provider()->displayName() . '!');
-          }
-          else
-          {
-            $this->session->set_usermsg(2, 'Success! You are now hired for the project!');
-          }
-          redirect('freelance/assignments/view/'.$this->application->assignment()->id);
-          return;
+        if( $this->auth_user->owns($this->application->job()) )
+        {
+          $this->session->set_usermsg(2, 'You have successfully hired ' . $this->application->provider()->displayName() . '!');
         }
         else
         {
-          // If this is the freelancer and payment failed
-          if( !$this->auth_user->owns($this->application->job()) )
-          {
-            // Duplicate the contract terms and send it back to the employer
-            $new_terms = $this->application->terms();
-            $new_terms->id = '(null)';
-            $new_terms->user_id = $this->application->provider_id;
-            $new_terms->date = date('Y-m-d H:i:s');
-            $new_terms->save();
-            $this->session->set_usermsg(2, 'You have successfully accepted the job offer!');
-            redirect('freelance/applications/view/' . $this->application->job()->id );
-          }
-          else
-          {
-            $this->session->set_usermsg(4, 'Escrow could not be successfully funded at this time.');
-            redirect('freelance/jobs/view/'.$job_id);
-            return;
-          }
+          $this->session->set_usermsg(2, 'Success! You are now hired for the project!');
+        }
+        redirect('freelance/assignments/view/'.$this->application->assignment()->id);
+        return;
+      }
+      else
+      {
+        // If this is the freelancer and payment failed
+        if( !$this->auth_user->owns($this->application->job()) )
+        {
+          // Duplicate the contract terms and send it back to the employer
+          $new_terms = $this->application->terms();
+          $new_terms->id = '(null)';
+          $new_terms->user_id = $this->application->provider_id;
+          $new_terms->date = date('Y-m-d H:i:s');
+          $new_terms->save();
+          $this->session->set_usermsg(2, 'You have successfully accepted the job offer!');
+          redirect('freelance/applications/view/' . $this->application->job()->id );
+        }
+        else
+        {
+          $this->session->set_usermsg(4, 'Escrow could not be successfully funded at this time.');
+          redirect('freelance/jobs/view/'.$job_id);
+          return;
         }
       }
     }
@@ -1264,6 +1291,13 @@ class Applications extends CI_Controller
         $terms['expiry_date'] = date('Y-m-d H:i:s', strtotime('+' . $good_for . ' days'));
         $terms['user_id'] = $this->auth_user->id;
         $terms['estimated_end_date'] = date('Y-m-d H:i:s', strtotime($this->input->post('deadline')));
+
+        // Standard settings
+        if( $this->input->post('auto-billing') == 's' )
+        {
+          $terms['interval'] = 10;
+          $terms['project_timeline'] = 1;
+        }
 
         // convert minutes into miliseconds
         $terms['interval'] = (empty($terms['interval']) || !is_numeric($terms['interval']) || $terms['interval'] <= 0 || $terms['interval'] > 1000 ) ? 600000 : $terms['interval'] * 60000;

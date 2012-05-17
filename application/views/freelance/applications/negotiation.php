@@ -150,11 +150,11 @@
             <?= $changed['bid'] ? $changed_text : '' ?>
           </div>
         <? endif ?>
-        <div class="term-row <?= $changed['upfront_payment'] ? $changed_by : '' ?>">
+        <div class="term-row escrow-row <?= $changed['upfront_payment'] ? $changed_by : '' ?> <?= $latest_terms->isHourly() ? 'hidden' : '' ?>">
           <div class="term-title">Initial Escrow Deposit:</div>
           <div class="term-value">
             <? if( $editting ) : ?>
-                $ <input type="text" value="<?= $latest_terms->upfront_payment ?>" name="upfront_payment" id="upfront_payment"/>
+                $ <input type="text" value="<?= $latest_terms->isHourly() ? 0 : $latest_terms->upfront_payment ?>" name="upfront_payment" id="upfront_payment"/>
                 <span class="upfront-percent-container <?= $latest_terms->isFixed() ? '' : 'hidden' ?>">
                   or % <input type="text" value="<?= $latest_terms->isFixed() ? $latest_terms->upfrontPaymentPercent() : 0 ?>" name="upfront_percent" id="upfront_percent"/>
                 </span>
@@ -179,7 +179,7 @@
           </div>
           <?= $changed['estimated_end_date'] ? $changed_text : '' ?>
         </div>
-        <div class="term-row timeline-row billing-btn <?= !$job->isHourly() ? 'hidden' : '' ?>">
+        <div class="term-row timeline-row billing-btn <?= !$latest_terms->isHourly() || !$editting ? 'hidden' : '' ?>">
           <div class="term-title">Auto-billing options:</div>
           <div class="term-value">
             <input type="radio" name="auto-billing" id="standard" value="s" checked="checked" /><label for="standard">Standard Settings</label>
@@ -187,8 +187,8 @@
           </div>
         </div>
 
-        <div id="autobilling-container" class="hidden">
-          <div class="term-row timeline-row <?= $changed['project_timeline'] ? $changed_by : '' ?> hidden">
+        <div id="autobilling-container" class="<?= $editting ? 'hidden' : '' ?>">
+          <div class="term-row timeline-row <?= $changed['project_timeline'] ? $changed_by : '' ?>">
             <div class="term-title">Auto-billing:</div>
             <div class="term-value">
               <? if( $editting ) : ?>
@@ -254,6 +254,11 @@
       <div class="confirm span-16">
         <form action="<?= site_url('freelance/applications/hire') ?>" method="post" id="payment-form">
           <? if( $this->auth_user->owns($job) ) : ?>
+            <? // IF HOURLY AND NO UPFRONT PAYMENT AND EMPLOYER HAS NO PAYMENT METHODS // ?>
+            <? if( $total == 0 && $latest_terms->isHourly() && count($employer->paymentMethods()) <= 0 ) : ?>
+              <? $total = 10 ?>
+            <? endif ?>
+
             <? if( $total > 0 ) : ?>
               <?= $this->load->view('forms/payment_methods') ?>
               <br />

@@ -253,7 +253,7 @@
             </div>
           <? endif ?>
         </div>
-        <div class="offer-row <?= $changed['upfront_payment'] ? $changed_by : '' ?> clearfix">
+        <div class="offer-row <?= $changed['upfront_payment'] ? $changed_by : '' ?> <?= $latest_terms->isHourly() ? 'hidden' : '' ?> clearfix">
           <div class="term-title">Escrow:</div>
           <div class="term-value"><?= $latest_terms->upfrontPayment() ?></div>
           <?= $changed['upfront_payment'] ? $changed_text : '' ?>

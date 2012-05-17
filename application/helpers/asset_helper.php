@@ -820,7 +820,7 @@ function get_assets($path)
       break;
     case 'freelance/applications/negotiation':
       $assets['style_sheets'] = array_merge($viewCSS, array('freelance/negotiation.css', 'forms/new_credit_card.css'));
-      $assets['scripts'] = array('jquery/jquery.ui.datepicker.validation.min', 'freelance/applications/negotiation.js', 'HTW/form-helper.js', 'HTW/ip-auto-fill.js', 'jquery/jquery.maskedinput.js', 'forms/new_credit_card.js');
+      $assets['scripts'] = array('jquery/jquery.ui.datepicker.validation.min.js', 'freelance/applications/negotiation.js', 'HTW/form-helper.js', 'HTW/ip-auto-fill.js', 'jquery/jquery.maskedinput.js', 'forms/new_credit_card.js', 'forms/payment_verification.js');
       break;
 
       /* assets for jobs controller */

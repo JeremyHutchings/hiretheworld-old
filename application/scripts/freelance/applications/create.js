@@ -212,6 +212,8 @@ $('select[name="job_type"]').change(function()
       $('.fixed-escrow-hint').show();
       $('.non-fixed-escrow-hint').hide();
 
+      $('.escrow-row').show();
+      $('.escrow-hint').show();
       $('.upfront-percent-container').show();
       calculate_upfront();
     }
@@ -225,8 +227,15 @@ $('select[name="job_type"]').change(function()
       $('.workload-row').slideDown('fast');
       $('.billing-btn').show();
 
+      $('.escrow-row').hide();
+      $('.escrow-hint').hide();
+      $('input[name="upfront_payment"]').val(0);
+
       $('.fixed-escrow-hint').hide();
       $('.non-fixed-escrow-hint').show();
+
+      $('.upfront-percent-container').hide();
+      $('.upfront_percent').val(0);
 
       if( $('input[name="project_timeline"]').val() == 0 )
       {
@@ -234,9 +243,6 @@ $('select[name="job_type"]').change(function()
         $('#timeline_1').attr('checked', true);
         $('input[name="interval"]').val(10);
       }
-
-      $('.upfront-percent-container').hide();
-      $('.upfront_percent').val(0);
     }
     else
     {
@@ -261,8 +267,13 @@ $('select[name="job_type"]').change(function()
         unit_div.html('<span id="unit-div"> / <input id="unit_name" class="required" type="text" name="unit_name" value="unit"></span>');
       }
 
+      $('.escrow-row').show();
+      $('.escrow-hint').show();
+
       $('.upfront-percent-container').hide();
       $('.upfront_percent').val(0);
+
+      calculate_upfront();
     }
   });
 
