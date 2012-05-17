@@ -261,7 +261,8 @@
                 <div class="term-title">Hours/week:</div>
                 <div class="term-value"><?= contract_terms::$_WORK_LOADS[$latest_terms->workload] ?></div>
               </div>
-              <? if( $latest_terms->project_timeline != 0 ) : ?>
+              <? // TURNING THIS OFF UNTIL WEEKLY CAP IS IMPLEMENTED // ?>
+              <? if( $latest_terms->project_timeline != 0 && false ) : ?>
                 <div class="term last">
                   <div class="term-title">Preapproved hourly increments:</div>
                   <div class="term-value"><?= $latest_terms->interval / 60000 ?></div>
@@ -280,12 +281,14 @@
               </div>
             <? endif ?>
           </div>
-          <? $escrow_changed = ($prev_terms->upfront_payment !== null and $latest_terms->upfront_payment !== $prev_terms->upfront_payment) ? true : false ?>
-          <div class="offer-row <?= $escrow_changed ? $changed_by : '' ?> clearfix">
-            <div class="term-title">Escrow:</div>
-            <div class="term-value"><?= $latest_terms->upfrontPayment() ?></div>
-            <?= $escrow_changed ? $change_text : '' ?>
-          </div>
+          <? if( !$latest_terms->isHourly() ) : ?>
+            <? $escrow_changed = ($prev_terms->upfront_payment !== null and $latest_terms->upfront_payment !== $prev_terms->upfront_payment) ? true : false ?>
+            <div class="offer-row <?= $escrow_changed ? $changed_by : '' ?> clearfix">
+              <div class="term-title">Escrow:</div>
+              <div class="term-value"><?= $latest_terms->upfrontPayment() ?></div>
+              <?= $escrow_changed ? $change_text : '' ?>
+            </div>
+          <? endif ?>
           <? $deadline_changed = ($prev_terms->estimated_end_date !== null and $latest_terms->estimated_end_date !== $prev_terms->estimated_end_date) ? true : false ?>
           <div class="offer-row <?= $deadline_changed ? $changed_by : '' ?> clearfix">
             <div class="term-title">Deadline:</div>

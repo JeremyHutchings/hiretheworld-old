@@ -512,17 +512,18 @@ class Jobs extends CI_Controller {
       $this->job->interval = $this->job->interval * 60000;
     }
 
-    if( isset($this->job->duration) )
+    if( !empty($this->job->duration) )
     {
+
       $this->load->model_only('contract_terms');
 
       $start = date('Y-m-d');
 
       // if we have a start date set, then use that
-      if( isset($this->job->estimated_start_date) )
+      if( !empty($this->job->estimated_start_date) )
         $start = $this->job->estimated_start_date;
 
-      $this->job->estimated_end_date = date('Y-m-d', strtotime('+' . contract_terms::$_DELIVERY_DAYS[$this->job->duration] . ' days', strtotime($start)));
+      $this->job->estimated_end_date = date('Y-m-d H:i:s', strtotime('+' . contract_terms::$_DELIVERY_DAYS[$this->job->duration] . ' days', strtotime($start)));
     }
 
     // If the job doesn't exist yet, set the budget type
@@ -610,6 +611,7 @@ class Jobs extends CI_Controller {
           $job_cookie_name = $this->input->post('cookie_name');
 
         $job_cookie_expire = 5 * 365 * 24 * 60 * 60;
+        $cookie_object = new stdClass();
         $cookie_object->id = $this->job->id;
         $cookie_object->step = 1;
         $job_cookie = pre_ci_encode_encrypt_object( $cookie_object );

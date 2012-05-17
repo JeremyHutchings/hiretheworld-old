@@ -696,6 +696,7 @@ class Assignments extends CI_Controller
       $data['page'] = 'timeline';
       $data['view'] = 'assignments/view';
       $data['page_title'] = 'Contract &raquo; ' .$this->assignment->application()->_html->title();
+      $data['tab_header'] = 'Project Timeline';
       $data['page_description'] = '';
 
       $this->load->view('includes/main', $data);

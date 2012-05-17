@@ -142,7 +142,7 @@
     }
     else if( $financial->isAction('subsystem_fr') && $financial->isAction('fr_autobill') )
     {
-      return 'Autobill credit transfer for assignment "<a href="' . site_url('freelance/assignments/view/' . $source->id) . '" title="go to assignment">'.$source->application()->_html->title().'</a>"'; 
+      return 'Autobill credit transfer for assignment "<a href="' . site_url('freelance/assignments/view/' . $source->id) . '" title="go to assignment">'.$source->application()->_html->title().'</a>"';
     }
 
     return '';
@@ -152,7 +152,7 @@
   /**
    * Converts miliseconds into hours/minutes
    *   and constructs a string to view
-   *   
+   *
    * @param  integer $m time in seconds
    * @return object [hours,mins,string]
    */
@@ -164,7 +164,7 @@
     //interval is seconds
     $hours = (int)($t / 3600);
     $mins = round(((($t / 3600) - $hours) * 60), 0);
- 
+
     $str = '';
     if ( $hours > 0 )
       $str = ($hours == 1) ? $hours . ' hour' : $hours . ' hours';
@@ -175,13 +175,16 @@
     if( $mins > 0 )
       $str .= ($long_mins) ? $mins . ' minutes' : $mins . ' mins';
 
+    if( $mins <= 0 and $hours <= 0)
+      $str = ($long_mins) ? '0 minutes' : '0 mins';
+
     return (object)array('hours' => $hours, 'mins'=> $mins, 'string' => $str);
   }
 
   /**
    * Converts miliseconds into hours/minutes
    *   and constructs a string to view
-   *   
+   *
    * @param  integer $m time in miliseconds
    * @return object [hours,mins,string]
    */
@@ -193,7 +196,7 @@
     //interval is miliseconds
     $hours = (int)($m / 3600000);
     $mins = round((($m % 3600000) / 60000), 1);
- 
+
     $str = '';
     if ( $hours > 0 )
       $str = ($hours == 1) ? $hours . ' hour' : $hours . ' hours';

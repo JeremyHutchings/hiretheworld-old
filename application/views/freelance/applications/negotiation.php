@@ -59,7 +59,8 @@
             <div class="left"><?= $country->_html->name ?></div>
             <div class="divider"></div>
           </div>
-          <? if( !$editting ) : ?>
+          <? // NOT SHOWING STATUS FOR NOW // ?>
+          <? if( !$editting && false ) : ?>
             <div class="offer-status">
               <? if( !$expired ) : ?>
                 <div class="offer-title">contract will start right away if accepted within</div>
@@ -149,11 +150,11 @@
             <?= $changed['bid'] ? $changed_text : '' ?>
           </div>
         <? endif ?>
-        <div class="term-row <?= $changed['upfront_payment'] ? $changed_by : '' ?>">
+        <div class="term-row escrow-row <?= $changed['upfront_payment'] ? $changed_by : '' ?> <?= $latest_terms->isHourly() ? 'hidden' : '' ?>">
           <div class="term-title">Initial Escrow Deposit:</div>
           <div class="term-value">
             <? if( $editting ) : ?>
-                $ <input type="text" value="<?= $latest_terms->upfront_payment ?>" name="upfront_payment" id="upfront_payment"/>
+                $ <input type="text" value="<?= $latest_terms->isHourly() ? 0 : $latest_terms->upfront_payment ?>" name="upfront_payment" id="upfront_payment"/>
                 <span class="upfront-percent-container <?= $latest_terms->isFixed() ? '' : 'hidden' ?>">
                   or % <input type="text" value="<?= $latest_terms->isFixed() ? $latest_terms->upfrontPaymentPercent() : 0 ?>" name="upfront_percent" id="upfront_percent"/>
                 </span>
@@ -178,30 +179,40 @@
           </div>
           <?= $changed['estimated_end_date'] ? $changed_text : '' ?>
         </div>
-        <div class="term-row timeline-row <?= $changed['project_timeline'] ? $changed_by : '' ?> <?= !$latest_terms->isHourly() ? 'hidden' : '' ?>">
-          <div class="term-title">Auto-billing:</div>
+        <div class="term-row timeline-row billing-btn <?= !$latest_terms->isHourly() || !$editting ? 'hidden' : '' ?>">
+          <div class="term-title">Auto-billing options:</div>
           <div class="term-value">
-            <? if( $editting ) : ?>
-              <? foreach( contract_terms::$_TIMELINE_SETTINGS as $val=>$name ) : ?>
-                <input type="radio" class="not-required" value="<?= $val ?>" <?= $latest_terms->project_timeline == $val ? 'checked="checked"' : '' ?> id="timeline_<?= $val?>" name="project_timeline" /><label for="timeline_<?= $val ?>"><?= $name ?></label><br />
-              <? endforeach ?>
-            <? else : ?>
-              <?= contract_terms::$_TIMELINE_SETTINGS[$latest_terms->project_timeline] ?>
-            <? endif ?>
+            <input type="radio" name="auto-billing" id="standard" value="s" checked="checked" /><label for="standard">Standard Settings</label>
+            <input type="radio" name="auto-billing" id="custom" value="c" /><label for="custom">Custom Settings</label>
           </div>
-          <?= $changed['project_timeline'] ? $changed_text : '' ?>
         </div>
 
-        <div class="term-row interval-row <?= $changed['interval'] ? $changed_by : '' ?> <?= !$latest_terms->isHourly() ? 'hidden' : '' ?>">
-          <div class="term-title">Update Interval <?= $editting ? ' (in minutes):' : ':' ?></div>
-          <div class="term-value">
-            <? if( $editting ) : ?>
-              <input type="text" name="interval" id="interval" maxlength="3" value="<?= round($latest_terms->interval / 60000, 0) ?>" />
-            <? else : ?>
-              <?= round($latest_terms->interval / 60000, 0) ?> minutes
-            <? endif ?>
+        <div id="autobilling-container" class="<?= $editting ? 'hidden' : '' ?>">
+          <div class="term-row timeline-row <?= $changed['project_timeline'] ? $changed_by : '' ?>">
+            <div class="term-title">Auto-billing:</div>
+            <div class="term-value">
+              <? if( $editting ) : ?>
+                <? foreach( contract_terms::$_TIMELINE_SETTINGS as $val=>$name ) : ?>
+                  <input type="radio" class="not-required" value="<?= $val ?>" <?= $latest_terms->project_timeline == $val ? 'checked="checked"' : '' ?> id="timeline_<?= $val?>" name="project_timeline" /><label for="timeline_<?= $val ?>"><?= $name ?></label><br />
+                <? endforeach ?>
+              <? else : ?>
+                <?= contract_terms::$_TIMELINE_SETTINGS[$latest_terms->project_timeline] ?>
+              <? endif ?>
+            </div>
+            <?= $changed['project_timeline'] ? $changed_text : '' ?>
           </div>
-          <?= $changed['interval'] ? $changed_text : '' ?>
+
+          <div class="term-row interval-row <?= $changed['interval'] ? $changed_by : '' ?> <?= !$latest_terms->isHourly() ? 'hidden' : '' ?>">
+            <div class="term-title">Update Interval <?= $editting ? ' (in minutes):' : ':' ?></div>
+            <div class="term-value">
+              <? if( $editting ) : ?>
+                <input type="text" name="interval" id="interval" maxlength="3" value="<?= round($latest_terms->interval / 60000, 0) ?>" />
+              <? else : ?>
+                <?= round($latest_terms->interval / 60000, 0) ?> minutes
+              <? endif ?>
+            </div>
+            <?= $changed['interval'] ? $changed_text : '' ?>
+          </div>
         </div>
 
         <div class="term-row">
@@ -243,6 +254,11 @@
       <div class="confirm span-16">
         <form action="<?= site_url('freelance/applications/hire') ?>" method="post" id="payment-form">
           <? if( $this->auth_user->owns($job) ) : ?>
+            <? // IF HOURLY AND NO UPFRONT PAYMENT AND EMPLOYER HAS NO PAYMENT METHODS // ?>
+            <? if( $total == 0 && $latest_terms->isHourly() && count($employer->paymentMethods()) <= 0 ) : ?>
+              <? $total = 10 ?>
+            <? endif ?>
+
             <? if( $total > 0 ) : ?>
               <?= $this->load->view('forms/payment_methods') ?>
               <br />

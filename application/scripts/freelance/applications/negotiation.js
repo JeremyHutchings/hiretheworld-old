@@ -68,6 +68,7 @@ $(function()
       $('.timeline-row').slideUp('fast');
       $('.interval-row').slideUp('fast');
 
+      $('.escrow-row').show();
       $('.upfront-percent-container').show();
       calculate_upfront();
   	}
@@ -89,7 +90,9 @@ $(function()
       $('.workload-row').slideDown('fast');
       $('.interval-row').slideDown('fast');
 
+      $('.escrow-row').hide();
       $('.upfront-percent-container').hide();
+      $('input[name="upfront_payment"]').val(0);
       $('.upfront_percent').val(0);
   	}
   	else
@@ -107,9 +110,28 @@ $(function()
   			$('.bid-row').find('.term-value').append('<span id="unit-div"> / <input id="unit_name" class="required" type="text" name="unit_name" value="unit"></span>');
   		}
 
+      $('.escrow-row').show();
       $('.upfront-percent-container').hide();
       $('.upfront_percent').val(0);
+
+      calculate_upfront();
   	}
+  });
+
+  $('input[name="auto-billing"]').change(function(ev)
+  {
+    if( $(this).val() == 's' )
+    {
+      // Default Settings
+      $('#autobilling-container').hide();
+      $('#timeline_0').attr('checked', false);
+      $('#timeline_1').attr('checked', true);
+      $('input[name="interval"]').val(10);
+    }
+    else
+    {
+      $('#autobilling-container').show();
+    }
   });
 
   var max_bid = 50000;
@@ -152,14 +174,14 @@ $(function()
   };
 
   formValidator.rules.interval = {
-    min: 1,
+    min: 10,
     max: 1000
   };
 
   formValidator.rules.deadline = {
     date: true,
     dpDate: true
-  }
+  };
 
   $('form#contract-form').validate(formValidator);
 

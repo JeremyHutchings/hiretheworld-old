@@ -242,7 +242,8 @@
             <div class="span-12 append-bottom">
               <?= form_label('Do you want to activate Auto billing?', 'autobill', array('class'=>'lite not-required')) ?>
               <?= form_checkbox('autobill', 1, true, 'class="nosave"'); ?>
-              <div id="autobilling-settings">
+              <? // HIDING AUTO-BILLING SETTINGS FOR NOW // ?>
+              <div id="autobilling-settings" class="hidden">
                 <div class="clear">
                   <? foreach( contract_terms::$_TIMELINE_SETTINGS as $setting=>$title) : ?>
                     <? if( $setting != 0 ) : ?>
