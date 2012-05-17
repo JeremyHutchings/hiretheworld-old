@@ -193,6 +193,8 @@
             <div class="term-value">
               <? if( $editting ) : ?>
                 <? foreach( contract_terms::$_TIMELINE_SETTINGS as $val=>$name ) : ?>
+                  <? // CANNOT TURN AUTOBILLING OFF FOR HOURLY JOBS // ?>
+                  <? if($val == 0) continue; ?>
                   <input type="radio" class="not-required" value="<?= $val ?>" <?= $latest_terms->project_timeline == $val ? 'checked="checked"' : '' ?> id="timeline_<?= $val?>" name="project_timeline" /><label for="timeline_<?= $val ?>"><?= $name ?></label><br />
                 <? endforeach ?>
               <? else : ?>

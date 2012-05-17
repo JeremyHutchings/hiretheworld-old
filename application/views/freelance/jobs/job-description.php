@@ -236,7 +236,10 @@
               <?= zenhelp(false, 'Private projects do not appear in the browse page and are only visible to freelancers you personally invite to apply to your posting.') ?>
             </div>
           </div>
-
+          <?
+          /*
+           * Forcing Autobilling to standard settings for hourly jobs
+           *
           <div class="prepend-top span-12 append-10 <?= ($job->project_timeline == 0) ? 'hidden' : '' ?>"  id="autobilling-container">
             <h3>Auto-Billing</h3>
             <div class="span-12 append-bottom">
@@ -259,6 +262,7 @@
               </div>
             </div>
           </div>
+          */ ?>
         </div>
       </div>
       <hr class="hidden" />

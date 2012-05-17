@@ -256,6 +256,13 @@ class Applications extends CI_Controller
 	    $terms['interval']           = ( $this->input->post('interval') !== false )           ? $this->input->post('interval') * 60000 : $this->job->interval;
       $terms['position_title']     = ( $this->input->post('provider_title') !== false )     ? $this->input->post('provider_title') : $this->job->title;
 
+      // Forcing standard settings
+      if($this->input->post('auto-billing') == 's')
+      {
+        $terms['project_timeline'] = 1;
+        $terms['interval'] = 10 * 60000;
+      }
+
       if( isset($terms['delivery']) )
       {
         $start = date('Y-m-d');
@@ -867,12 +874,15 @@ class Applications extends CI_Controller
 
       $amounts = $this->operation->rawFRAmountParts($assignment, $amount);
 
-      if ( ($should_fund && (Ledger::fundUser_toAmt($amounts->total, $employer->id, $payment_info) === false))
-            || (count($employer->getAvailablePaymentMethods()) == 0 && !$employer->canVerifyBalance($amounts->total)) )
+      if ( ($should_fund && (Ledger::fundUser_toAmt($amounts->total, $employer->id, $payment_info) === false)) )
       {
-        // not enough funds means we shouldn't proceed with creating
-        // the assignment record
-        $hire_ok = false;
+        // Doing this inside for cases when a new payment method is added by fundUser_toAmt(). Could be a timing issue.
+        if( (count($employer->getAvailablePaymentMethods()) == 0 && !$employer->canVerifyBalance($amounts->total)) )
+        {
+          // not enough funds means we shouldn't proceed with creating
+          // the assignment record
+          $hire_ok = false;
+        }
       }
 
       if( $hire_ok )

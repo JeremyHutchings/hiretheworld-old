@@ -489,28 +489,40 @@ class Jobs extends CI_Controller {
       $this->job->unit_name = '(null)';
     }
 
-    // If auto bill is not selected disable it
+    //
+    // COMMENTING THIS BECAUSE WE ARE FORCING AUTOBILLING NOW
+    //
+    /*If auto bill is not selected disable it
     if ( $this->input->post('project_timeline') )
     {
-      if( $this->input->post('autobill') != 1)
-        $this->job->project_timeline = 0;
-    }
+     if( $this->input->post('autobill') != 1)
+       $this->job->project_timeline = 0;
+    }*/
 
     // Only hourly jobs can have project timeline
     if( $this->job->type != 'h' )
     {
       $this->job->project_timeline = 0;
     }
+    else
+    {
+      // FORCING RANDOM 10 MINS AUTOBILLING FOR HOURLY JOBS
+      $this->job->project_timeline = 1;
+      $this->job->interval = 10 * 60000;
+    }
 
+    //
+    // COMMENTING THIS BECAUSE WE ARE FORCING AUTOBILLING NOW
+    //
     // Change minutes to miliseconds
-    if( $this->input->post('interval') )
+    /*if( $this->input->post('interval') )
     {
       // default to 10 minutes if a bad value is sent
       if( !is_numeric($this->job->interval) || $this->job->interval > 1000 )
         $this->job->interval = 10;
 
       $this->job->interval = $this->job->interval * 60000;
-    }
+    }*/
 
     if( !empty($this->job->duration) )
     {
