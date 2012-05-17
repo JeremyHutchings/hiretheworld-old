@@ -79,6 +79,12 @@ class Jobs extends CI_Controller {
         exit;
       }
 
+      if ( $this->auth_user->loggedIn() and $this->auth_user->owns($this->job))
+      {
+        // when owner views the job, run conversion; we think google will not convert repeat views
+        $data['assets']['head_top_code'] .= self::getConversionCode('p2h-completion');
+      }
+
       $data['keywords'] = $this->job->getKeywords();
 
       $this->load->model('file');
@@ -90,7 +96,6 @@ class Jobs extends CI_Controller {
 
       $data['canonical'] = current_url();
       $data['assets'] = get_assets('freelance/jobs/view');
-
       $data['job_comments'] = $this->job->comments($this->auth_user->isModerator());
       $data['job_commentObject'] = $this->comment;
       $data['job_parentObject'] = $this->parent;
@@ -353,6 +358,7 @@ class Jobs extends CI_Controller {
     // google conversion code in
     if( $step == 1 )
       $data['assets']['head_top_code'] .= self::getConversionCode('home-to-post-a-job');
+
     $this->load->view('includes/main', $data);
   }
 
@@ -1093,10 +1099,44 @@ class Jobs extends CI_Controller {
             })();
           </script>";
       break;
+
+      // Google Adwords PPC Conversion
+    switch ($type) {
+      case 'p2h-completion':
+        if
+          (
+             ENVIRONMENT == 'production' and
+             $this->job->published() 
+          ) {
+              return "
+                <!-- Google Code for Purchase Conversion Page -->
+                <script type=\"text/javascript\">
+                /* <![CDATA[ */
+                var google_conversion_id = 1025899625;
+                var google_conversion_language = 'en';
+                var google_conversion_format = 3;
+                var google_conversion_color = 'ffffff';
+                var google_conversion_label = 'TNebCInEsgEQ6fiX6QM';
+                var google_conversion_value = \"$this->job->budget()\";
+                /* ]]> */
+                </script>
+                <script type=\"text/javascript\" src='https://www.googleadservices.com/pagead/conversion.js'>
+                </script>
+                <noscript>
+                <div style='display:inline;'>
+                <img height=1 width=1 style='border-style:none;'' alt='' src='https://www.googleadservices.com/pagead/conversion/1025899625/?label=TNebCInEsgEQ6fiX6QM&amp;guid=ON&amp;script=0'/>
+                </div>
+                </noscript>
+              return";
+            }
+      }
+      return '';
+      break;
+
       default:
         return '';
-      break;
+        break;
+      }
     }
-  }
-
 }
+
