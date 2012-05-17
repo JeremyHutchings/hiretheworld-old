@@ -215,6 +215,7 @@ class Api extends CI_Controller
         {
           $this->file->createThumb(120);
           $res = true;
+          $this->file->release();
         }
         else $res = false;
       }
