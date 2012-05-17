@@ -3732,6 +3732,7 @@ class Admin extends CI_Controller {
     {
       $user->email_address = $matches[1];
     }
+    $user->exclude_from_analytics = 1;
 
     $user->save();
 
