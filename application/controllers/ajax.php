@@ -487,5 +487,17 @@ Email='.$this->auth_user->email_address;
     delete_cookie($name);
   }
 
+  /*
+  * Save that a user decided to close
+  * the social connect help
+  */
+  public function closeSocialHelp()
+  {
+    if( $this->auth_user->mustSee('social_connect_help') )
+    {
+      $this->auth_user->recordSystemMessageAction('social_connect_help', 'close');
+    }
+  }
+
 }
 ?>

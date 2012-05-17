@@ -4,5 +4,5 @@ $(function(){
     ev.preventDefault();
     var id = $(this).attr('data-toggle');
     $('#'+id).toggle();
-  })
+  });
 });
