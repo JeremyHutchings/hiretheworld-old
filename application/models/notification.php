@@ -686,7 +686,7 @@ class Notification extends BaseModel
       'email'  => 'emails/escrow-requested'
     ),
     '63' => array(
-      'label' => 'Escrow Release Requested',
+      'label' => 'Payment Requested',
       'parent'  => '2',
       'email'  => 'emails/payment-requested'
     ),
@@ -696,7 +696,7 @@ class Notification extends BaseModel
       'email'  => 'emails/escrow-request-accepted'
     ),
     '65' => array(
-      'label' => 'Escrow Release Request Accepted',
+      'label' => 'Payment Request Accepted',
       'parent'  => '2',
       'email'  => 'emails/payment-request-accepted'
     ),
@@ -706,7 +706,7 @@ class Notification extends BaseModel
       'email'  => 'emails/escrow-funded'
     ),
     '67' => array(
-      'label' => 'Escrow Funds Released',
+      'label' => 'Funds Released',
       'parent'  => '2',
       'email'  => 'emails/payment-released'
     ),
