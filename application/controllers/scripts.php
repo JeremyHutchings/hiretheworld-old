@@ -388,9 +388,7 @@ class Scripts extends CI_Controller {
       $em_data['subject'] = 'Congratulations! You are now connected to '.$value;
       $em_data['accounts'] = $value;
       $em_data['view'] = 'emails/connected';
-      //sendEmail( $em_data, false );
-
-      echo 'sending<br />';
+      sendEmail( $em_data, false );
     }
   }
 
