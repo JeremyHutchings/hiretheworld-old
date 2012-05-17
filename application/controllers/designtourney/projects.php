@@ -2016,17 +2016,22 @@ class Projects extends CI_Controller {
     $this->project->initializeProject( $this->project->project_type_id, $this->project->budget_type_id );
 
     $contest_cookie_name = 'htw_design_contest';
+
     if( $this->input->get('clear_old_contest') )
       $contest_cookie_expire = 0;
     else
       $contest_cookie_expire = 5 * 365 * 24 * 60 * 60;
+
+    $cookie_object = new stdClass();
     $cookie_object->id = $this->project->id;
+
     if( $this->input->get('step') )
       $cookie_object->step = $this->input->get('step');
     elseif( isset( $contest_cookie ) and $contest_cookie !== false )
       $cookie_object->step = $contest_cookie->step;
     else
       $cookie_object->step = 2;
+
     $contest_cookie = pre_ci_encode_encrypt_object( $cookie_object );
     setcookie($contest_cookie_name, $contest_cookie, time() + $contest_cookie_expire, '/');
 

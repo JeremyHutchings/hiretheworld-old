@@ -125,7 +125,7 @@ class WorkDiary extends BaseModel
 
       $this->save();
 
-      $this->logClassMessage(WorkDiary::$_LOG_TYPES['update'], $this->type);
+      $this->logClassMessage(self::$_LOG_TYPES['update'], $this->type);
 
       // Update assignment's current percent completed
       if( $assignment->percent_complete != $this->percent_complete )

@@ -38,7 +38,6 @@
 
     <? if(!empty($entry->disclaimer)): ?>
       <h5>Disclaimer:</h5>
-      <? $entry->disclaimer = preg_replace('/<br\/>/', "\n", $entry->disclaimer); ?>
       <p><?= nl2br(auto_link($entry->_html->disclaimer, 'both', true)) ?></p>
     <? endif ?>
 
