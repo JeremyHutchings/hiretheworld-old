@@ -40,3 +40,5 @@ MAILTO=""
 30 3 * * * wget -O /dev/null https://www.hiretheworld.com/freelance/tasks/processReferralPayments/6810006839/
 25 */12 * * * wget -O /dev/null https://www.hiretheworld.com/freelance/tasks/processContestReferrals/6810006839/
 35 */12 * * * wget -O /dev/null https://www.hiretheworld.com/freelance/tasks/processJobReferrals/6810006839/
+# Auto sharing crons
+*/15 * * * * wget -O /dev/null https://www.hiretheworld.com/tasks/processAutoShares/6810006839/

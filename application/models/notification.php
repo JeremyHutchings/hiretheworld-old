@@ -133,7 +133,6 @@ class Notification extends BaseModel
         'user'         => 'p',
         'default'      => true,
         'display'      => true,
-        'shareable'    => 'I got hired for a project',
         'tip'          => 'You have accepted a project offer'
       ),
       '9' => array(
@@ -187,7 +186,6 @@ class Notification extends BaseModel
         'group'         => '3',
         'user'         => 'c',
         'default'      => true,
-        'shareable'    => 'I hired somebody',
         'email_forced' => true
       ),
       '15' => array(
@@ -213,7 +211,6 @@ class Notification extends BaseModel
         'group'         => '4',
         'user'         => 'p',
         'default'      => true,
-        'shareable'    => 'My entry won a contest',
         'email_forced' => true
       ),
       '18' => array(
@@ -307,7 +304,6 @@ class Notification extends BaseModel
         'label'         => 'I picked a winner for my contest',
         'user'          => 'c',
         'default'       => true,
-        'shareable'     => 'I picked a winner for my contest'
       ),
       // This one is for all VC notifications. We're forcing all VC related notifications for now
       '31' => array(
@@ -350,7 +346,6 @@ class Notification extends BaseModel
         'user'         => 'c',
         'default'      => true,
         'display'      => true,
-        'shareable'    => 'I posted a project',
         'email_forced' => true,
         'tip'          => 'A freelancer accepts your project offer.'
       ),
@@ -806,7 +801,7 @@ class Notification extends BaseModel
   function createDefaultSetting($user_id)
   {
     foreach (self::$_SUB_GROUPS as $id => $val)
-      $this->db->insert('users_settings', array( 'user_id'=>$user_id, 'event_id'=>$id, 'wants_email'=>array_key_exists('default', $val), 'wants_sharing'=>'0' ));
+      $this->db->insert('users_settings', array( 'user_id'=>$user_id, 'event_id'=>$id, 'wants_email'=>array_key_exists('default', $val) ));
   }
 
   /**
@@ -820,20 +815,6 @@ class Notification extends BaseModel
     {
       if( array_key_exists('email_forced', $val) ) continue;
       $this->db->update('users_settings', array('wants_email'=>in_array($id, $notifications)?1:0), array('user_id'=>$user_id, 'event_id'=>$id));
-    }
-  }
-
-  /**
-  * update the users_setting table wants_email field
-  * @param {array}  $notification: the new notifications
-  */
-  function updateSharingSetting($user_id, $sharings)
-  {
-
-    foreach( self::$_SUB_GROUPS as $id => $val )
-    {
-      if( !array_key_exists('shareable', $val) ) continue;
-      $this->db->update('users_settings', array('wants_sharing'=>in_array($id, $sharings)?1:0), array('user_id'=>$user_id, 'event_id'=>$id));
     }
   }
 
@@ -919,19 +900,6 @@ class Notification extends BaseModel
       return false;
   }
 
-  public function userWantsShare($user_id, $preferenceCode)
-  {
-    // if the code does not exist in the array or the item is not shareable, return false
-    if ( !isset(self::$_SUB_GROUPS[$preferenceCode]) or !array_key_exists('shareable', self::$_SUB_GROUPS[$preferenceCode]) ) return false;
-
-    $res = $this->db->where(array('user_id'=>$user_id, 'event_id'=>$preferenceCode))->get('users_settings')->result();
-
-    if( count($res) > 0 and $res[0]->wants_sharing == 1 )
-      return true;
-    else
-      return false;
-  }
-
   /**
    * Generates a notification for a certain event based on the given description.
    * If the reciever is signed up for email regarding this notification - the email will be sent.
@@ -971,32 +939,6 @@ class Notification extends BaseModel
     }
 
     $parent = self::$_NOTIFICATIONS[$type]['parent'];
-
-    // @todo: need to store the messages somewhere
-    // Post a news on the user facebook or/and twitter if the user wants to share this event
-    if( array_key_exists('shareable', self::$_SUB_GROUPS[$parent]) and $this->userWantsShare($userId, $parent) )
-    {
-      $this->load->library( array('facebook', 'tweet') );
-
-      if($data['user']->isConnected('twitter'))
-      {
-        $this->tweet->set_tokens( array('oauth_token' => $data['user']->token('twitter_oauth'), 'oauth_token_secret' => $data['user']->token('twitter_secret')) );
-        $this->tweet->call('post', 'statuses/update', array('status' => $this->postSharing($parent, $data)) );
-        $this->tweet->logout();
-      }
-
-      if($data['user']->isConnected('facebook'))
-      {
-        $attachment = array
-        (
-          'message' => $this->postSharing($parent, $data),
-          'access_token' => $data['user']->token('facebook')
-        );
-        $result = $this->facebook->postNewsFeed('/me/feed/', 'post', $attachment);
-
-      // @todo: do something if $result is false
-      }
-    }
 
     // Sending an email to the user if hf is wants to get email notifications about this event
     if (array_key_exists('email', self::$_NOTIFICATIONS[$type]) and $this->userWantsEmail($userId, $parent) )
@@ -1371,12 +1313,22 @@ class Notification extends BaseModel
   public function newCandidate($application)
   {
     $job = $application->job();
-    $number = $job->numberOfCandidates('applied');
+    $number = $job->numberOfCandidates('active');
     $data['user'] = $job->owner();
     $data['job'] = $job;
     $data['candidate'] = $application->provider();
     $data['source_id'] = $job->id;
-    $data['body'] = 'You have '.$number.' candidates for "'.$job->title.'"';
+
+    if ($number = 1)
+    {
+      $data['body'] = 'You have '.$number.' candidate for "'.$job->title.'"';
+    }
+
+    else
+    {
+      $data['body'] = 'You have '.$number.' candidates for "'.$job->title.'"';
+    }
+
     $data['subject'] = 'New Candidate for "'.$job->title.'"';
     $application->logClassMessage(Contract::$_LOG_TYPES['new_candidate'], json_encode(array('job_id' => $data['job']->project_get_project_id())));
     $this->event('2', 'freelance', $data, true);
@@ -1465,7 +1417,14 @@ class Notification extends BaseModel
     $data['body'] = 'Contract '.$assignment->application()->provider_title.' has started';
     $data['subject'] = 'Project Started';
     $assignment->logClassMessage(Assignment::$_LOG_TYPES['job_offer_accepted'], json_encode(array('job_id' => $assignment->application()->job()->project_get_project_id())));
+
     $this->event('13', 'freelance', $data);
+
+    // Log that the user is hired
+    $ci = &get_instance();
+    $ci->load->model_only('systemlog');
+    $user = $assignment->provider();
+    systemlog::log( $user->logGetGlobalClass(), 0, 'HTW_User', $user->id, htw_user::$_LOG_TYPES['user_hired'], json_encode(array('assignment_id'=>$assignment->id, 'job_id'=>$assignment->job()->id, 'job_private'=>$assignment->job()->has('sej'),'job_type'=>$assignment->job()->subcategory()->name)), false, true );
   }
 
   // notify the job owner the assignment has started
@@ -2017,6 +1976,12 @@ class Notification extends BaseModel
     $data['subject'] = 'Funds released for ' . $assignment->application()->provider_title;
     $data['user'] = $assignment->provider();
     $this->event('65', 'freelance', $data);
+
+    // Log that the user is paid
+    $ci = &get_instance();
+    $ci->load->model_only('systemlog');
+    $user = $this->assignment->provider();
+    systemlog::log( $user->logGetGlobalClass(), 0, 'HTW_User', $user->id, htw_user::$_LOG_TYPES['user_got_paid'], json_encode(array('assignment_id'=>$assignment->id,'job_id'=>$assignment->job()->id, 'job_private'=>$assignment->job()->has('sej'), 'job_type'=>$assignment->job()->subcategory()->name)), false, true );
   }
 
   public function fundEscrow($assignment, $amount)
@@ -2042,6 +2007,12 @@ class Notification extends BaseModel
     $data['subject'] = 'Funds released for ' . $assignment->application()->provider_title;
     $data['user'] = $assignment->provider();
     $this->event('67', 'freelance', $data);
+
+    // Log that the user is paid
+    $ci = &get_instance();
+    $ci->load->model_only('systemlog');
+    $user = $this->assignment->provider();
+    systemlog::log( $user->logGetGlobalClass(), 0, 'HTW_User', $user->id, htw_user::$_LOG_TYPES['user_got_paid'], json_encode(array('assignment_id'=>$assignment->id,'job_id'=>$assignment->job()->id, 'job_private'=>$assignment->job()->has('sej'), 'job_type'=>$assignment->job()->subcategory()->name)), false, true );
   }
 
   public function newEntries($project)
@@ -2049,29 +2020,6 @@ class Notification extends BaseModel
     $project->logClassMessage(Project::$_LOG_TYPES['new_entries']);
     if($project->numberOfEntries() == 1)
       $project->logClassMessage(Project::$_LOG_TYPES['first_entry']);
-  }
-
-  private function postSharing($parent, $data)
-  {
-    $this->load->library('bitly');
-    $message = '';
-    switch($parent)
-    {
-      case '8':
-      case '14':
-        if( !$data['user']->owns($data['assignment']->job()) )
-          $message = 'I just got hired for "'.$data['assignment']->job()->_html->title.'" @HiretheWorld. Check out my profile: '.$this->bitly->shorten(site_url('profile/'.$data['user']->_html->user_name));
-        else
-          $message = 'I just hired a freelancer on @HiretheWorld. Take a look at their profile:'.shorten(site_url('profile/'.$data['assignment']->provider()->_html->user_name));
-        break;
-      case '17':
-        $message = 'I just won a design contest @HiretheWorld. Check out my winning design: '.shorten(createProjectURL($data['project']->id));
-        break;
-      case '30':
-        $message = 'I just picked a winner for my design contest @HiretheWorld; take a look and let me know what you think! '.shorten(createProjectURL($data['project']->id));
-        break;
-    }
-    return $message;
   }
 
   public function validateChild()
