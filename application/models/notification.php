@@ -1758,11 +1758,21 @@ class Notification extends BaseModel
     $data['projectWinner'] = $projectWinner;
     $data['body'] = 'Files Confirmed for your "' .$projectWinner->project()->name. '" Contest';
     $data['subject'] = 'Files Confirmed for your "' .$projectWinner->project()->name. '" Contest';
-    $ci->load->library('s3');
-    $contract = $ci->s3->getObject($projectWinner->entry()->contract()->hashed_name, $projectWinner->entry()->contract()->type()->bucket);
+
     $contract_name = time().'.'.$ci->auth_user->id.'.pdf';
-    file_put_contents('./application/tmp/'.$contract_name, $contract);
-    $data['attachment'] = './application/tmp/'.$contract_name;
+    $ci->load->model('file');
+    $this->file->read( array('source_id' => $projectWinner->entry()->id, 'type' => $this->file->type('dt-contract')->id) );
+    if($this->file->is('confirmed'))
+    {
+      $ci->load->library('s3');
+      $contract = $ci->s3->getObject($projectWinner->entry()->contract()->hashed_name, $projectWinner->entry()->contract()->type()->bucket);
+      file_put_contents('./application/tmp/'.$contract_name, $contract);
+    }
+    else
+    {
+      copy($this->file->link(), './application/tmp/'.$contract_name);
+    }
+
     $projectWinner->logClassMessage(ProjectWinner::$_LOG_TYPES['wrapup_files_confirmed'], json_encode(array('contest_id' => $data['project']->id, 'entry_id' => $data['entry']->id)));
     $this->event('23', $projectWinner->project()->site(), $data);
     unlink('./application/tmp/'.$contract_name);
@@ -1783,10 +1793,20 @@ class Notification extends BaseModel
     $data['signature'] = notification::$_CUSTOM_SIGNATURE;
     $data['exclude_footer'] = true;
     $data['exclude_header'] = true;
-    $ci->load->library('s3');
-    $contract = $ci->s3->getObject($projectWinner->entry()->contract()->hashed_name, $projectWinner->entry()->contract()->type()->bucket);
+
     $contract_name = time().'.'.$ci->auth_user->id.'.pdf';
-    file_put_contents('./application/tmp/'.$contract_name, $contract);
+    $ci->load->model('file');
+    $this->file->read( array('source_id' => $projectWinner->entry()->id, 'type' => $this->file->type('dt-contract')->id) );
+    if($this->file->is('confirmed'))
+    {
+      $ci->load->library('s3');
+      $contract = $ci->s3->getObject($projectWinner->entry()->contract()->hashed_name, $projectWinner->entry()->contract()->type()->bucket);
+      file_put_contents('./application/tmp/'.$contract_name, $contract);
+    }
+    else
+    {
+      copy($this->file->link(), './application/tmp/'.$contract_name);
+    }
     $data['attachment'] = './application/tmp/'.$contract_name;
 
     //Pre-event log is handled in controller, as there are two events which can trigger this
