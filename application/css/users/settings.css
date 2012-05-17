@@ -158,11 +158,13 @@
 }
 #social-settings-page #gbox p.head{
   font-size: 130%;
+  font-weight: bold;
   color: #0266c8;
   text-decoration: underline;
 }
 #social-settings-page #gbox p.sub{
   color: #00933b;
+  font-weight: bold;
 }
 #social-settings-page #gbox p.author{
   color: #0266c8;

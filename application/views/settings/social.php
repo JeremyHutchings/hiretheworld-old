@@ -19,11 +19,11 @@
       </p>
       <div id="gbox" class="prepend-half span-15">
         <div>
-          <p class="head">Profile</p>
-          <p class="sub">address</p>
+          <p class="head">Profile of <? echo($this->auth_user->first_name.' '.$this->auth_user->last_name.' ('.$this->auth_user->user_name.') | HiretheWorld') ?></p>
+          <p class="sub">https://www.hiretheworld.com/profile/<? echo($this->auth_user->user_name).'/' ?></p>
           <img class="avatar" src = "<?= $this->auth_user->avatar() ?>" />
-          <p class="author">by</p>
-          <p>description</p>
+          <p class="author">by <? echo($this->auth_user->first_name.' '.$this->auth_user->last_name) ?></p>
+          <p>Browse <? echo($this->auth_user->first_name.' '.$this->auth_user->last_name.'\'s profile and view their logo design, website design, stationary design and other design entries.') ?></p>
         </div>
       </div>
       <a href="#" class="open-close-btn collapse">collapse</a>      
