@@ -1120,6 +1120,13 @@ class Assignments extends CI_Controller
     {
       $this->assignment->read($id);
 
+      if (!empty($this->assignment->end_date))
+      {
+        $this->session->set_usermsg(4, 'This assignment has already been ended.');
+        redirect('freelance/assignments/payments/' . $this->assignment->id);
+        return;
+      }
+
       if ($this->auth_user->owns($this->assignment->job()))
       {
         $this->load->model('reason', 'reason', true);
@@ -2228,6 +2235,13 @@ class Assignments extends CI_Controller
     $this->load->model('comment', 'comment', true);
     $this->load->model('reason', 'reason', true);
     $this->assignment->read($id);
+
+    if (!empty($this->assignment->end_date))
+    {
+      $this->session->set_usermsg(4, 'This assignment has already been ended.');
+      redirect('freelance/assignments/payments/' . $this->assignment->id);
+      return;
+    }
 
     if ($this->auth_user->owns($this->assignment->job()))
     {
