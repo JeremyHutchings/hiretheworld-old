@@ -158,10 +158,10 @@ $(function(){
         $('#portfolio-sidebar-container').show();
       }
 
-      if ($('#profile-tabs-' + name).length == 0)
-      {
-        name = $('#active-profile-tab').html();
-      }
+      //if ($('#profile-tabs-' + name).length == 0)
+      //{
+      //  name = $('#active-profile-tab').html();
+      //}
 
       $('div.page-container').hide();
       $('div#tabs-container').nextAll('div.page-container#'+name).show();
