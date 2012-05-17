@@ -1168,6 +1168,7 @@ class Tasks extends CI_Controller {
         $subs_processed++;
       }
     }
-
+    $this->load->helper('email');
+    sendCronEmail(__FUNCTION__, $subs_processed);
   }
 }
