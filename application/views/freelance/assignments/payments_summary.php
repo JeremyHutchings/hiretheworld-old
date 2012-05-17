@@ -115,15 +115,17 @@
     </div>
     <? if ($show_escrow_buttons): ?>
       <? if ($this->auth_user->owns($job)): ?>
-        <a href="#" id="manage-escrow">Manage Escrow</a>
-        <div class="withdraw-escrow-container hidden">
-          <a href="<?= site_url('freelance/assignments/fundEscrow/' . $assignment->id) ?>" class="action tiny">Fund Escrow</a>
-          <? if ($in_escrow): ?>
-            <a href="<?= site_url("freelance/assignments/dispute_escrow/{$assignment->id}") ?>" class="action tiny silver">Withdraw Escrow</a>
-          <? else: ?>
-            <a href="#" class="action tiny disabled">Withdraw Escrow</a>
-          <? endif ?>
-        </div>
+        <? if (!$job->isHourly()): ?>
+          <a href="#" id="manage-escrow">Manage Escrow</a>
+          <div class="withdraw-escrow-container hidden">
+            <a href="<?= site_url('freelance/assignments/fundEscrow/' . $assignment->id) ?>" class="action tiny">Fund Escrow</a>
+            <? if ($in_escrow): ?>
+              <a href="<?= site_url("freelance/assignments/dispute_escrow/{$assignment->id}") ?>" class="action tiny silver">Withdraw Escrow</a>
+            <? else: ?>
+              <a href="#" class="action tiny disabled">Withdraw Escrow</a>
+            <? endif ?>
+          </div>
+        <? endif ?>
       <? elseif (!$assignment->client()->canVerifyBalance($ledger->summary->total, $assignment->project_get_project_id())): ?>
         Escrow Deposit Unverified! <?= zenhelp(false, 'The escrow deposit for this project is currently unverified and may not be withdrawn.  Please remind your employer to verify his or her funds.') ?>
       <? endif ?>
@@ -146,7 +148,7 @@
       <? endif ?>
     </div>
     <div class="escrow-button-container">
-      <? if (!$this->auth_user->owns($job)): ?>
+      <? if ((!$this->auth_user->owns($job)) && (!$job->isHourly())): ?>
         <a href="<?= site_url('freelance/assignments/requestEscrow/' . $assignment->id) ?>" class="span-3 action small silver last">Request Escrow</a>
       <? elseif ($this->auth_user->hasAdmin()): ?>
         <a href="<?= site_url('freelance/assignments/refundEscrow/' . $assignment->id) ?>" class="span-3 action small silver last">Refund Escrow</a>
