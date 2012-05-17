@@ -34,7 +34,7 @@ update fr_contract_terms
     select fr_jobs.type from fr_candidates
       join fr_jobs on fr_jobs.id = fr_candidates.job_id
       where fr_candidates.id = fr_contract_terms.application_id
-  )
+  );
 
 update fr_contract_terms
   set fr_contract_terms.workload =
@@ -42,4 +42,4 @@ update fr_contract_terms
     select fr_jobs.workload from fr_candidates
       join fr_jobs on fr_jobs.id = fr_candidates.job_id
       where fr_candidates.id = fr_contract_terms.application_id
-  )
+  );
