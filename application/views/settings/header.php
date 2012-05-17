@@ -8,8 +8,11 @@
     <li class="<?= ($filter_tab == 'password') ? 'current' : '' ?>">
       <a href="<?= site_url('settings/password') ?>" title="Password">Password</a>
     </li>
-    <li class="last <?= ($filter_tab == 'notifications') ? 'current' : '' ?>">
+    <li class="<?= ($filter_tab == 'notifications') ? 'current' : '' ?>">
       <a href="<?= site_url('settings/notifications') ?>" title="Email Notifications">Email Notifications</a>
+    </li>
+    <li class="last <?= ($filter_tab == 'social') ? 'current' : '' ?>">
+      <a href="<?= site_url('settings/social') ?>" title="Social Settings">Social Settings</a>
     </li>
   </ul>
 </div>
