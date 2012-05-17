@@ -75,6 +75,9 @@
           <?= form_input( array('name'=>'registration_state', 'value' => set_value('registration_state'), 'class'=>'account-info') ) ?>
         <? endif ?>
       </div>
+    <? else: ?>
+      <?= form_hidden( 'registration_countryCode', $this->auth_user->address()->country()->code) ?>
+      <?= form_hidden('registration_state', $this->auth_user->address()->state) ?>
     <? endif ?>
 
     <? if(empty($this->auth_user->address()->phone_number)): ?>
