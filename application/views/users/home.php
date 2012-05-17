@@ -586,10 +586,11 @@
       <? $this->load->view('announcements/escrow') ?>
     <? elseif( $this->auth_user->isProvider() ): ?>
       <? $this->load->view('announcements/new-withdrawals') ?>
-      <!--check if freelancer has downloaded software here-->
-      <div class="span-5 last virtual-office">
-        Downlaod the HiretheWorld<br/><a href="<?=site_url('tools') ?>">Virtual Office</a> application
-      </div>
+      <? if( empty($this->auth_user->vo_last_update) ): ?>
+        <div class="span-5 last virtual-office">
+          Downlaod the HiretheWorld<br/><a href="<?=site_url('tools') ?>">Virtual Office</a> application
+        </div>
+      <? endif ?>
     <? endif ?>
   </div>
 </div>
