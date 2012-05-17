@@ -158,7 +158,7 @@ $(function(){
         $('#portfolio-sidebar-container').show();
       }
 
-      if ($('#profile-tabs-' + name).length == 0)
+      if ((name != 'hire-me') && ($('#profile-tabs-' + name).length == 0))
       {
         name = $('#active-profile-tab').html();
       }
