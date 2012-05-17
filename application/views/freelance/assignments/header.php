@@ -69,7 +69,7 @@
 
     <? if ($this->auth_user->owns($job)): ?>
       <? if ($assignment->isActive()): ?>
-        <? if (($in_escrow > 0) && (!$job->isHourly())): ?>
+        <? if (($in_escrow > 0) || $assignment->contract_terms()->isHourly()): ?>
           <li><a href="<?= site_url('freelance/assignments/makePayment/' . $assignment->id) ?>" class="icon-payments">Make Payment</a></li>
         <? else: ?>
           <li><a href="<?= site_url('freelance/assignments/fundEscrow/' . $assignment->id) ?>" class="icon-payments">Fund Escrow</a></li>
@@ -86,7 +86,7 @@
       <? endif ?>
     <? else: ?>
       <? if ($assignment->isActive()): ?>
-        <? if (!$job->isHourly()): ?>
+        <? if (!$assignment->contract_terms()->isHourly()): ?>
           <li><a href="<?= site_url('freelance/assignments/requestEscrow/' . $assignment->id) ?>" class="icon-payments">Request Escrow</a></li>
         <? endif ?>
         <li><a href="<?= site_url('freelance/assignments/requestPayment/' . $assignment->id) ?>" class="icon-payments">Request Payment</a></li>
