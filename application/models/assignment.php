@@ -937,6 +937,11 @@ class Assignment extends BaseProject
    */
   public function timeBillable($period = null)
   {
+    $index = $this->createIndex( $this->id, $period, 'time_billable' );
+
+    if( isset($this->_custom_vars[$index]) )
+      return $this->_custom_vars[$index];
+
     if( !$this->exists() )
       return 0;
 
@@ -946,14 +951,14 @@ class Assignment extends BaseProject
     $this->load->model('workdiary');
 
     $conditions = array(
-      'assignment_id' => $this->id,
-      'deleted'       => 0,
-      'type'          => array(WorkDiary::$_TYPES['auto'],WorkDiary::$_TYPES['manual'],WorkDiary::$_TYPES['time']),
-      'status'        => WorkDiary::$_STATUS['approved'],
-      'pay_period'    => $period
+      'work_diary.assignment_id' => $this->id,
+      'work_diary.deleted'       => 0,
+      'work_diary.type'          => array(WorkDiary::$_TYPES['auto'],WorkDiary::$_TYPES['manual'],WorkDiary::$_TYPES['time']),
+      'work_diary.status'        => WorkDiary::$_STATUS['approved'],
+      'work_diary.pay_period'    => $period
     );
 
-    $updates = $this->workdiary->get($conditions, array('timestamp' => 'desc'));
+    $updates = $this->workdiary->updates($conditions, array('timestamp' => 'desc'));
     $terms = $this->application()->terms();
 
     // Should not autobill hourly jobs
@@ -964,22 +969,22 @@ class Assignment extends BaseProject
 
     if( $terms->project_timeline == 2 || $terms->project_timeline == 3 )
     {
-      foreach( $updates as $update1 )
+      foreach( $updates as $first_key => $update1 )
       {
         if( $update1->type == workdiary::$_TYPES['time'] )
         {
-          foreach( $updates as $update2 )
+          foreach( $updates as $second_key => $update2 )
           {
-            $this->workdiary->load($update2);
+            //$this->workdiary->load($update2);
 
             $should_include = false;
             switch( $terms->project_timeline )
             {
               case 2:
-                $should_include = ($this->workdiary->file()->exists() && isset($this->workdiary->comment) && strlen($this->workdiary->comment) > 0);
+                $should_include = ($update2->has_file && isset($update2->comment) && strlen($update2->comment) > 0);
                 break;
               case 3:
-                $should_include = (isset($this->workdiary->comment) && strlen($this->workdiary->comment) > 0);
+                $should_include = (isset($update2->comment) && strlen($update2->comment) > 0);
                 break;
             }
 
@@ -988,6 +993,8 @@ class Assignment extends BaseProject
                 && strtotime($update2->timestamp) <= strtotime($update1->end_timestamp) )
             {
               $total += strtotime($update1->end_timestamp) - strtotime($update1->start_timestamp);
+              unset( $updates[$second_key] );
+              unset( $updates[$first_key] );
               continue 2;
             }
           }
@@ -1010,7 +1017,8 @@ class Assignment extends BaseProject
 
     $total = ( $total < 0 ) ? 0 : $total;
 
-    return $total;
+    $this->_custom_vars[$index] = $total;
+    return $this->_custom_vars[$index];
   }
 
   /**
