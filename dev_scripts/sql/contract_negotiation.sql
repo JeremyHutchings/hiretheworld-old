@@ -53,3 +53,5 @@ update fr_contract_terms
   );
 
 ALTER TABLE `fr_assignments` ADD COLUMN `warn_unverified` TINYINT(1)  NOT NULL DEFAULT 1 AFTER `percent_complete`;
+
+update `fr_candidates` set status = 7 where status = 8;
