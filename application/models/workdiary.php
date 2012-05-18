@@ -130,6 +130,9 @@ class WorkDiary extends BaseModel
         $assignment->save();
       }
 
+      //Update users last update
+      $user->updateVOLastUpdate();
+
       return true;
     }
     else

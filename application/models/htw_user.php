@@ -4503,6 +4503,18 @@ class HTW_User extends BaseModel
     return $totals;
   }
 
+  /**
+  * updateVOLastUpdate
+  * updates the users last use update sent date for Virtual Office to now
+  *
+  * @return true if save was successful
+  **/
+  public function updateVOLastUpdate()
+  {
+    $this->vo_last_update = date('Y-m-d H:i:s');
+    return $this->save();
+  }
+
   /**********************************************
    * FORM VALIDATION FUNCTIONALITY
    **********************************************/
