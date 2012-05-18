@@ -40,7 +40,8 @@ class Ajax extends CI_Controller {
 
     if($this->auth_user->exists())
     {
-      $time_off = strtotime($this->input->get('time')) - time();
+      $servertime = DateTime::createFromFormat('Y/n/j G:i:s', $this->input->get('time'), new DateTimeZone('UTC'));
+      $time_off = $servertime->getTimestamp() - time();
       $this->auth_user->time_offset = $time_off;
       $tz = $this->input->get('timezone');
       $tz /= 60;
