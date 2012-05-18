@@ -23,6 +23,18 @@
     </span>
   </div>
 
+  <? if( $assignment->application()->terms()->job_type == 'h' ) : ?>
+    <div class="span-17 prepend-top">
+      <span class="span-2 last header-normal">Auto-Billing:</span>
+      <span class="span-5 prepend-quarter last header-lg">
+        <?= contract_terms::$_TIMELINE_SETTINGS[$assignment->application()->terms()->project_timeline] ?>
+        <? if ($assignment->application()->terms()->project_timeline != 0) : ?>
+         every <?= milisecondsToString($assignment->application()->terms()->interval, true)->string ?>
+        <? endif ?>
+      </span>
+    </div>
+  <? endif ?>
+
   <div class="span-17 prepend-top">
     <span class="span-2 last header-normal">Budget:</span>
     <span class="span-5 prepend-quarter last header-lg">
