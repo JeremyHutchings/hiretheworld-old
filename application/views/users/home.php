@@ -584,7 +584,8 @@
   <div class="span-5 last widgets">
     <? if( $this->auth_user->isClient() ): ?>
       <? $this->load->view('announcements/escrow') ?>
-    <? elseif( $this->auth_user->isProvider() ): ?>
+    <? endif ?>
+    <? if( $this->auth_user->isProvider() ): ?>
       <? $this->load->view('announcements/new-withdrawals') ?>
       <? if( empty($this->auth_user->vo_last_update) ): ?>
         <div class="span-5 last virtual-office">
