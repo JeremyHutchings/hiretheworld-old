@@ -262,7 +262,8 @@
         </div>
         <div class="offer-row <?= $changed['estimated_end_date'] ? $changed_by : '' ?> clearfix">
           <div class="term-title">Deadline:</div>
-          <div class="term-value"><?= date('M j, Y g:ia', strtotime($latest_terms->estimated_end_date)) ?></div>
+          <? $deadline = empty($latest_terms->estimated_end_date) ? 'Not specified' :  date('M j, Y g:ia', strtotime($latest_terms->estimated_end_date)) ; ?>
+          <div class="term-value"><?= $deadline ?></div>
           <?= $changed['estimated_end_date'] ? $changed_text : '' ?>
         </div>
         <? if( $latest_terms->isHourly() ) : ?>

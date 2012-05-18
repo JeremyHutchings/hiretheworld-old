@@ -43,3 +43,11 @@ update fr_contract_terms
       join fr_jobs on fr_jobs.id = fr_candidates.job_id
       where fr_candidates.id = fr_contract_terms.application_id
   );
+
+update fr_contract_terms
+  set fr_contract_terms.unit_name =
+  (
+    select fr_jobs.unit_name from fr_candidates
+      join fr_jobs on fr_jobs.id = fr_candidates.job_id
+      where fr_candidates.id = fr_contract_terms.application_id
+  );
