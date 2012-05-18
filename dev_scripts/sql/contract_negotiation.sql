@@ -51,3 +51,5 @@ update fr_contract_terms
       join fr_jobs on fr_jobs.id = fr_candidates.job_id
       where fr_candidates.id = fr_contract_terms.application_id
   );
+
+ALTER TABLE `fr_assignments` ADD COLUMN `warn_unverified` TINYINT(1)  NOT NULL DEFAULT 1 AFTER `percent_complete`;

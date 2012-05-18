@@ -22,6 +22,16 @@ $(function()
     // bind the continue button
     $('.continue-btn').live('click',function()
     {
+      // signal that we shouldn't show the unverified warning again
+      var uri = unescape($('#current_url').val());
+      var assignment_id = uri.match(/\/(\d+)\/$/);
+      if (assignment_id.length)
+      {
+        assignment_id = assignment_id[1];
+        var confirmUrl = baseURL + 'freelance/assignments/confirmUnverifiedWarning/' + assignment_id + '/';
+        $.get(confirmUrl);
+      }
+
       $.fallr('hide');
     });
   }

@@ -9,7 +9,7 @@ $(window).unload(function() {});
 function checkUserMsgs() {
   var d = new Date();
   var timezone = d.getTimezoneOffset();
-  var time = d.getFullYear() + "/" + (d.getMonth()+1) + "/" + d.getDate() + " " + d.getHours() + ":" + d.getMinutes() + ":" + d.getSeconds();
+  var time = d.getFullYear() + "/" + (d.getMonth()+1) + "/" + d.getDate() + " " + d.getHours() + ":" + ("0" + d.getMinutes()).slice(-2) + ":" + ("0" + d.getSeconds()).slice(-2);
 
   $.getJSON('/ajax/pollMsgs/', {'time': time, 'timezone':timezone}, function(data) {
     if (data.loggedIn !== false) {
