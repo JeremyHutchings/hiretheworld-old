@@ -243,7 +243,7 @@ class Assignments extends CI_Controller
     $this->load->model('paymentmethod', 'paymentMethod', true);
 
     $unverified_payment_methods = $assignment->client()->getUnverifiedPaymentMethods();
-    if ($assignment->application()->job()->type == 'h')
+    if ($assignment->application()->terms()->isHourly())
     {
       $should_verify = (count($unverified_payment_methods) > 0);
     }

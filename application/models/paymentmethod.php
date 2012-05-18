@@ -1190,10 +1190,10 @@ class PaymentMethod extends BaseModel
     }
     else
     {
-    // Try to charge the queued amount.  If the charge goes through
+      // Try to charge the queued amount.  If the charge goes through
       // successfully, any outstanding queued payments will be
       // processed.
-    // - fundUser will eventually call chargeProfile
+      // - fundUser will eventually call chargeProfile
       $ci->load->model_only('Ledger');
       $transaction_ids = Ledger::fundUser(0, $owner->id, $this->id, null, 'Funding queued payments');
 

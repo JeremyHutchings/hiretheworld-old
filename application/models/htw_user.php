@@ -3985,11 +3985,7 @@ class HTW_User extends BaseModel
    */
   public function showEmailVerify()
   {
-    if (!$this->hasCompleted('email') && strtotime(date("Y-m-d G:i:s")) > strtotime($this->registration_date) + 86400)
-    {
-      return true;
-    }
-    return false;
+    return ( !$this->hasCompleted('email') && time() > strtotime('+24 hours', strtotime($this->registration_date)) );
   }
 
   /**
