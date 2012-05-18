@@ -350,8 +350,8 @@ class Jobs extends CI_Controller {
 
     // If we are on step 1, then put the
     // google conversion code in
-    if( $step == 1 )
-      $this->session->set_flashdata('head_top_code', self::getConversionCode('home-to-post-a-job'));
+//    if( $step == 1 )
+//      $this->session->set_flashdata('head_top_code', self::getConversionCode('home-to-post-a-job'));
 
     $this->load->view('includes/main', $data);
   }
