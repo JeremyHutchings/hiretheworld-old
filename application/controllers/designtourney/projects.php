@@ -2040,6 +2040,7 @@ class Projects extends CI_Controller {
 
     $step = $this->input->get('step');
 
+
     if( $step == null || $step == 1 || $step == 2 ) {
       // Put the google conversion code in.
       $this->session->set_flashdata('head_top_code', self::getConversionCode('home-to-start-a-contest'));
