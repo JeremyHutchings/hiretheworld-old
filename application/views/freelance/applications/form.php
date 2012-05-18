@@ -76,7 +76,8 @@
         <div class="span-6 last">
           <strong>
           <? if( $job->owner()->primaryPaymentMethod()->is('active') ): ?>
-            <span class="green">Verified payment method</span>
+            <img src="<?= site_url('application/images/badges/PV-badge.png') ?>" alt="Verified" title="Payment Method Verified" style="padding-right: 5px; position: absolute" class="payment-verified-icon" />
+            <span class="green" style="padding-left: 35px">Verified payment method</span>
           <? elseif( $job->owner()->primaryPaymentMethod()->is('inProgress') ): ?>
             <span class="blue">Payment method verification in progress</span>
           <? else: ?>

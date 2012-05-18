@@ -47,8 +47,10 @@
       <a href="<?= site_url('profile/'.$user->_uri->user_name.'/') ?>">View Profile</a>
 
       <? if ($this->auth_user->owns($job)): ?>
-        <span class="divider">&nbsp;</span>
-        <a href = "<?= site_url('profile/'.$user->_uri->user_name).'#portfolio' ?>">View Portfolio</a>
+        <? if( count($candidate->portfolio()) > 0 ): ?>
+          <span class="divider">&nbsp;</span>
+          <a href = "<?= site_url('profile/'.$user->_uri->user_name).'#portfolio' ?>">View Portfolio</a>
+        <? endif ?>
         <? if ($application->invited): ?>
           <span class="divider">&nbsp;</span>
           <span class = "icon-invitation-applied">Invited Freelancer</span>
@@ -69,7 +71,7 @@
 
     <? if ($this->auth_user->owns($job)): ?>
       <? if ($assignment->isActive()): ?>
-        <? if ($in_escrow > 0): ?>
+        <? if (($in_escrow > 0) || $assignment->contract_terms()->isHourly()): ?>
           <li><a href="<?= site_url('freelance/assignments/makePayment/' . $assignment->id) ?>" class="icon-payments">Make Payment</a></li>
         <? else: ?>
           <li><a href="<?= site_url('freelance/assignments/fundEscrow/' . $assignment->id) ?>" class="icon-payments">Fund Escrow</a></li>
@@ -86,10 +88,10 @@
       <? endif ?>
     <? else: ?>
       <? if ($assignment->isActive()): ?>
-        <li><a href="<?= site_url('freelance/assignments/requestEscrow/' . $assignment->id) ?>" class="icon-payments">Request Escrow</a></li>
-        <? if ($in_escrow > 0): ?>
-          <li><a href="<?= site_url('freelance/assignments/requestPayment/' . $assignment->id) ?>" class="icon-payments">Request Payment</a></li>
+        <? if (!$assignment->contract_terms()->isHourly()): ?>
+          <li><a href="<?= site_url('freelance/assignments/requestEscrow/' . $assignment->id) ?>" class="icon-payments">Request Escrow</a></li>
         <? endif ?>
+        <li><a href="<?= site_url('freelance/assignments/requestPayment/' . $assignment->id) ?>" class="icon-payments">Request Payment</a></li>
       <? elseif ($application->is('completed')): ?>
         <li><a href="<?= site_url('freelance/assignments/feedback/' . $assignment->id) ?>" class="icon-colleagues">Provide Feedback</a></li>
       <? endif ?>

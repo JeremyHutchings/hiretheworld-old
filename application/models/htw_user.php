@@ -106,6 +106,8 @@ class HTW_User extends BaseModel
   public $auto_post;
   /** $var bool */
   var $banned;
+ /** $var bool */
+  var $exclude_from_analytics;
 
   // Any NON-DB Attribute MUST start with _
   /** @var string table name */
@@ -4024,11 +4026,7 @@ class HTW_User extends BaseModel
    */
   public function showEmailVerify()
   {
-    if (!$this->hasCompleted('email') && strtotime(date("Y-m-d G:i:s")) > strtotime($this->registration_date) + 86400)
-    {
-      return true;
-    }
-    return false;
+    return ( !$this->hasCompleted('email') && time() > strtotime('+24 hours', strtotime($this->registration_date)) );
   }
 
   /**

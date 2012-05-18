@@ -243,7 +243,7 @@ class Assignments extends CI_Controller
     $this->load->model('paymentmethod', 'paymentMethod', true);
 
     $unverified_payment_methods = $assignment->client()->getUnverifiedPaymentMethods();
-    if ($assignment->application()->job()->type == 'h')
+    if ($assignment->application()->terms()->isHourly())
     {
       $should_verify = (count($unverified_payment_methods) > 0);
     }
@@ -1120,6 +1120,13 @@ class Assignments extends CI_Controller
     if ( $this->auth_user->loggedIn() ) // check for logged in
     {
       $this->assignment->read($id);
+
+      if (!empty($this->assignment->end_date))
+      {
+        $this->session->set_usermsg(4, 'This assignment has already been ended.');
+        redirect('freelance/assignments/payments/' . $this->assignment->id);
+        return;
+      }
 
       if ($this->auth_user->owns($this->assignment->job()))
       {
@@ -2229,6 +2236,13 @@ class Assignments extends CI_Controller
     $this->load->model('comment', 'comment', true);
     $this->load->model('reason', 'reason', true);
     $this->assignment->read($id);
+
+    if (!empty($this->assignment->end_date))
+    {
+      $this->session->set_usermsg(4, 'This assignment has already been ended.');
+      redirect('freelance/assignments/payments/' . $this->assignment->id);
+      return;
+    }
 
     if ($this->auth_user->owns($this->assignment->job()))
     {

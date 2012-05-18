@@ -286,6 +286,16 @@ class Assignment extends BaseProject
   }
 
   /**
+   * returns contract terms for this assignment
+   *
+   * @return object
+   */
+  public function contract_terms()
+  {
+    return $this->application()->terms();
+  }
+
+  /**
    * returns an instance of the fr_user model object for the assignment's provider
    *
    * @return object
@@ -1014,7 +1024,7 @@ class Assignment extends BaseProject
     $total_time = $this->timeBillable($period);
     $hours = $total_time / 3600;
 
-	//@TODO
+  //@TODO
     $amount = $this->application()->bid() * $hours;
     return $amount;
   }
