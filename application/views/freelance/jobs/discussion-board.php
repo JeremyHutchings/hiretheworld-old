@@ -2,13 +2,18 @@
   <hr />
     <div class="span-24">
       <div class="span-16">
-        <strong class="font-dark board-title">Clarification Board</strong>
+        <strong class="font-dark board-title">Question Clarification Board</strong>
         <? if(!$this->auth_user->owns($job)) : ?>
           <?= zenhelp('filter', '<strong>Do:</strong> Ask questions about the details of the project <br /><strong>Don\'t:</strong> Post bids or Contact Information.<br/>Click <a target="_blank" href="https://hiretheworld.zendesk.com/entries/20946367-clarification-board-guildelines" rel="info">here</a> for more about the Clarification Board.') ?>
         <? else : ?>
           <?= zenhelp('filter', 'The Clarification Board is for prospective applicants to ask questions about your project before applying.') ?>
         <? endif ?>
       </div>
+    </div>
+    <div>
+    <? if(!$this->auth_user->owns($job)) : ?>
+      <p>Use the Question Clarification Board to post questions to the employer about this job.&nbsp;  <strong>Do not post bids or contact information.</strong></p>
+    <? endif ?>
     </div>
   <? if( $this->auth_user->loggedIn() && $job->isVisible($this->auth_user) && $job->is('open') ): ?>
     <div class="span-24">
