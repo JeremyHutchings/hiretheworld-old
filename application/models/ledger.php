@@ -3957,7 +3957,7 @@ class Ledger extends BaseModel
 
       if( !$payment_method->exists() )
       {
-        $payment_methods = $payment_method->get(array('status' => 'inProgress'), 'date desc', 1);
+        $payment_methods = $payment_method->get(array('status' => 'inProgress'), array('date' =>'desc'), 1);
 
         if (count($payment_methods))
           $payment_method->load($payment_methods[0]);
