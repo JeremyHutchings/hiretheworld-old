@@ -180,22 +180,30 @@
           <?= $changed['estimated_end_date'] ? $changed_text : '' ?>
         </div>
         <div class="term-row timeline-row billing-btn <?= !$latest_terms->isHourly() || !$editting ? 'hidden' : '' ?>">
-          <div class="term-title">Auto-billing options:</div>
+          <div class="term-title">
+            Project Timeline:
+            <? if( $this->auth_user->owns($job) ) : ?>
+              <?= zenhelp(false, 'This will allow you to review your freelancer\'s work through regular screen-shots and text updates. Learn more about <a href="https://hiretheworld.zendesk.com/entries/21429471-paying-hourly-virtual-office-step-by-step-guide">Project Timeline</a>.') ?>
+            <? else : ?>
+              <?= zenhelp(false, 'Project Timeline requires that applicants <a href="' . site_url('tools') . '" alt="Download Virtual Office">download</a> and install the Virtual Office application. Learn more about <a href="https://hiretheworld.zendesk.com/entries/21429471-paying-hourly-virtual-office-step-by-step-guide">Project Timeline</a>.') ?>
+            <? endif ?>
+          </div>
           <div class="term-value">
-            <input type="radio" name="auto-billing" id="standard" value="s" checked="checked" /><label for="standard">Standard Settings</label>
+            <input type="radio" name="auto-billing" id="standard" value="s" checked="checked" /><label for="standard">Standard Settings</label><?= zenhelp(false, contract_terms::$_TIMELINE_SETTINGS[1] . ' every 10 minutes.') ?>
             <input type="radio" name="auto-billing" id="custom" value="c" /><label for="custom">Custom Settings</label>
           </div>
         </div>
 
         <div id="autobilling-container" class="<?= $editting ? 'hidden' : '' ?>">
           <div class="term-row timeline-row <?= $changed['project_timeline'] ? $changed_by : '' ?>">
-            <div class="term-title">Auto-billing:</div>
+            <div class="term-title"></div>
             <div class="term-value">
               <? if( $editting ) : ?>
+                <? $descriptions = $this->auth_user->owns($job) ? contract_terms::$_TIMELINE_DESCRIPTIONS_EMPLOYER : contract_terms:: $_TIMELINE_DESCRIPTIONS_FREELANCER ?>
                 <? foreach( contract_terms::$_TIMELINE_SETTINGS as $val=>$name ) : ?>
                   <? // CANNOT TURN AUTOBILLING OFF FOR HOURLY JOBS // ?>
                   <? if($val == 0) continue; ?>
-                  <input type="radio" class="not-required" value="<?= $val ?>" <?= $latest_terms->project_timeline == $val ? 'checked="checked"' : '' ?> id="timeline_<?= $val?>" name="project_timeline" /><label for="timeline_<?= $val ?>"><?= $name ?></label><br />
+                  <input type="radio" class="not-required" value="<?= $val ?>" <?= $latest_terms->project_timeline == $val ? 'checked="checked"' : '' ?> id="timeline_<?= $val?>" name="project_timeline" /><label for="timeline_<?= $val ?>"><?= $name ?></label><?= zenhelp(false, $descriptions[$val]) ?><br />
                 <? endforeach ?>
               <? else : ?>
                 <?= contract_terms::$_TIMELINE_SETTINGS[$latest_terms->project_timeline] ?>
@@ -269,7 +277,7 @@
                 <h2>Total: <span class="total"><?= money( $total ) ?></span></h2>
                 If the freelancer accepts the contract, your credit card will be charged <span class="total"><?= money( $total ) ?></span> to put
                 into the Escrow deposit. <br /><br />
-                By clicking Confirm, you agree to the HiretheWorld <a href="#">terms of service</a>.
+                By clicking "Confirm", you agree to the HiretheWorld <a href="#">terms of service</a>.
               </div>
             <? endif ?>
           <? endif ?>

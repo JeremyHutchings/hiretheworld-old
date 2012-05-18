@@ -311,7 +311,7 @@
               <a class="action right accept-btn" href="<?= site_url('freelance/applications/negotiation/' . $application->id) ?>">Accept</a>
             <? else : ?>
               <? if( ( !$no_change || !$prev_terms->exists() ) &&  !$withdrawn && !$rejected  ) : ?>
-                <a class="action right resend-btn" href="<?= site_url('freelance/applications/negotiation/' . $application->id . '/1') ?>">Re-send Offer</a>
+                <a class="action right resend-btn" href="<?= site_url('freelance/applications/negotiation/' . $application->id . '/1') ?>">Modify Offer</a>
               <? elseif( !$withdrawn && !$rejected ) : ?>
                 <span class="waiting right">Waiting for employer payment.</span>
               <? endif ?>
