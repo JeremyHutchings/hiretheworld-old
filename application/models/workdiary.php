@@ -25,11 +25,11 @@ class WorkDiary extends BaseModel
   /** @var boolean */
   public $deleted;
   /** @var datetime */
-  public $timestamp;
+  protected $timestamp;
   /** @var datetime */
-  public $start_timestamp;
+  protected $start_timestamp;
   /** @var datetime */
-  public $end_timestamp;
+  protected $end_timestamp;
   /** @var interval */
   public $interval;
   /** @var pay_period */
@@ -65,6 +65,26 @@ class WorkDiary extends BaseModel
     $this->_table = 'work_diary';
   }
 
+  public function __get($value)
+  {
+    $ci = &get_instance();
+    $ci->load->helper('date_helper');
+    switch ($value)
+    {
+      case 'timestamp':
+        return convertUTCtoLocalString($this->timestamp);
+        break;
+      case 'start_timestamp':
+        return convertUTCtoLocalString($this->start_timestamp);
+        break;
+      case 'end_timestamp':
+        return convertUTCtoLocalString($this->end_timestamp);
+        break;
+      default:
+        return parent::__get($value);
+    }
+  }
+
   /**
    * updates a work diary record with data posted via API.
    *
@@ -84,6 +104,17 @@ class WorkDiary extends BaseModel
     if( !$userId ) return false;
 
     $id = isset($postData['id']) ? $postData['id'] : 0;
+
+    // Prepare timestamps for insertion into the db
+    if(isset($postData['timestamp']))
+      $postData['timestamp'] = date("Y-m-d H:i:s", $postData['timestamp']);
+
+    if(isset($postData['start_timestamp']))
+      $postData['start_timestamp'] = date("Y-m-d H:i:s", $postData['start_timestamp']);
+
+    if(isset($postData['end_timestamp']))
+      $postData['end_timestamp'] = date("Y-m-d H:i:s", $postData['end_timestamp']);
+
 
     if( !$id )
     {

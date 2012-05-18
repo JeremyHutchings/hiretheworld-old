@@ -81,6 +81,11 @@ class HTW_User extends BaseModel
   var $unread_blog_posts;
   /** @var integer */
   var $new_projects;
+  /** @var string */
+  var $timezone;
+  /** @var int */
+  var $time_offset;
+
   /**#@-*/
   /**
    * @var {date} date and tame of the last status update for this user
