@@ -436,7 +436,7 @@ class Subscription extends BaseModel
    *
    * @return array
    */
-  public static function getSubscribedUsers($message_types = null)
+  public static function getSubscribedUsers($message_types = null, $order_by = null)
   {
     $obj = new self();
     $table = $obj->_table;
@@ -450,6 +450,11 @@ class Subscription extends BaseModel
     if (!empty($message_types))
     {
       $ci->db->where_in('message_type', $message_types);
+    }
+
+    if( !empty($order_by) )
+    {
+      $ci->db->order_by( $order_by );
     }
 
     return extract_subelements_from_array($ci->db->get($table)->result(), 'user_id');
@@ -633,14 +638,16 @@ class Subscription extends BaseModel
 
     $this->setModified();
 
-    if($set_processed_to_now)
+    if($set_processed_to_now === true)
     {
       $this->processed = $this->modified;
     }
-    else
+    elseif( $set_processed_to_now === false )
     {
       $this->processed = date('Y-m-d H:i:s', strtotime('-14 day'));
     }
+    else
+      $this->processed = $set_processed_to_now;
     return $this->save();
   }
 
@@ -764,6 +771,25 @@ class Subscription extends BaseModel
   public static function generateTrigger($days)
   {
     return date('Y-m-d H:i:s', strtotime("+$days day"));
+  }
+
+  /*
+  * Returns all subscriptions of
+  * The given message type for the
+  * given user_id.
+  */
+  public function getSubscriptions( $user_id, $message_types )
+  {
+    $ci = &get_instance();
+    $subs = $ci->load->model_temp('subscription', true);
+    $table = $subs->_table;
+
+    if( empty($user_id) || empty($message_types) )
+      return false;
+    if( !is_array($message_types) )
+      $message_types = (array) $message_types;
+
+    return $ci->db->where_in('message_type', $message_types)->where('user_id', $user_id)->get($table)->result();
   }
 
 }
