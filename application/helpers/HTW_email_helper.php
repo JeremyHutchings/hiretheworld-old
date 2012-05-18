@@ -29,7 +29,7 @@
     else
       $ci->email->from('support@hiretheworld.com','HiretheWorld Team');
 
-    if( $bcc === TRUE )
+    if( $bcc === true )
       $ci->email->bcc('noreply@hiretheworld.com');
     elseif( $bcc )
       $ci->email->bcc( $bcc );

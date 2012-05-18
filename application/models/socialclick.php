@@ -39,9 +39,9 @@ class SocialClick extends BaseModel
 
   static $_PAGES = array(
     array('id'=>1, 'code'=>'pr', 'name'=>'profile', 'ref'=>array('contractor-browse', 'profile-page')),
-    array('id'=>2, 'code'=>'dc', 'name'=>'design contest', 'ref'=>array('contest-gallery')),
-    array('id'=>3, 'code'=>'fp', 'name'=>'project', 'ref'=>array('project-description')),
-    array('id'=>4, 'code'=>'de', 'name'=>'design entry', 'ref'=>array('single-entry', 'contest-gallery', 'graphic-design-jury')),
+    array('id'=>2, 'code'=>'dc', 'name'=>'design contest', 'ref'=>array('contest-gallery', 'auto-share')),
+    array('id'=>3, 'code'=>'fp', 'name'=>'project', 'ref'=>array('project-description', 'auto-share')),
+    array('id'=>4, 'code'=>'de', 'name'=>'design entry', 'ref'=>array('single-entry', 'contest-gallery', 'graphic-design-jury', 'auto-share')),
     array('id'=>5, 'code'=>'bl', 'name'=>'blog article', 'ref'=>array('single-article', 'article-list')),
     array('id'=>6, 'code'=>'rf', 'name'=>'referrals', 'ref'=>array('invite-your-friends')),
     array('id'=>7, 'code'=>'dj', 'name'=>'design jury', 'ref'=>array('graphic-design-jury')),
