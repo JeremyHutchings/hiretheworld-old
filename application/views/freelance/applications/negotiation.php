@@ -194,9 +194,9 @@
           </div>
         </div>
 
-        <div id="autobilling-container" class="<?= $editting ? 'hidden' : '' ?>">
+        <div id="autobilling-container" class="<?= $editting || !$latest_terms->isHourly() ? 'hidden' : '' ?>">
           <div class="term-row timeline-row <?= $changed['project_timeline'] ? $changed_by : '' ?>">
-            <div class="term-title"></div>
+            <div class="term-title">Project Timeline Preference:</div>
             <div class="term-value">
               <? if( $editting ) : ?>
                 <? $descriptions = $this->auth_user->owns($job) ? contract_terms::$_TIMELINE_DESCRIPTIONS_EMPLOYER : contract_terms:: $_TIMELINE_DESCRIPTIONS_FREELANCER ?>

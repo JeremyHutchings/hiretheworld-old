@@ -7,7 +7,11 @@ var emailValidator;
 $(window).unload(function() {});
 
 function checkUserMsgs() {
-  $.getJSON('/ajax/pollMsgs/', function(data) {
+  var d = new Date();
+  var timezone = d.getTimezoneOffset();
+  var time = d.getFullYear() + "/" + (d.getMonth()+1) + "/" + d.getDate() + " " + d.getHours() + ":" + d.getMinutes() + ":" + d.getSeconds();
+
+  $.getJSON('/ajax/pollMsgs/', {'time': time, 'timezone':timezone}, function(data) {
     if (data.loggedIn !== false) {
       unreadMessages = parseInt(data.newMessages, 10);
       unreadMessages = isNaN(unreadMessages) ? 0 : unreadMessages;

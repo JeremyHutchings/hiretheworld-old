@@ -454,6 +454,7 @@ class Assignments extends CI_Controller
 
   public function timeline_ajax($id, $start_date, $time_scale, $page)
   {
+    $start_date = convertLocaltoUTCString($start_date, 'F j,Y');
     if( $this->auth_user->inContract($id) or $this->auth_user->isAdministrator() )
     {
       $this->assignment->read($id);

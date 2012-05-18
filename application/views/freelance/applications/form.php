@@ -174,9 +174,8 @@
             <div class="term-row bid-row">
               <div class="term-title header-xlg">Rate:</div>
               <div class="term-value">
-                  $ <input type="text" value="<?= $initial_bid ?>" name="bid" id="bid" class="required currency"/><span id="unit-div"> / <input type="text" value="<?= $job->unit_name ?>" name="unit_name" id="unit_name"/></span>
+                $ <input type="text" value="<?= $initial_bid ?>" name="bid" id="bid" class="required currency"/><span id="unit-div"> / <input type="text" value="<?= $job->unit_name ?>" name="unit_name" id="unit_name"/></span>
               </div>
-              <?= $changed['bid'] ? $changed_text : '' ?>
             </div>
           <? else : ?>
             <div class="term-row bid-row">
@@ -233,7 +232,7 @@
               <?= zenhelp(false, 'Project Timeline requires that applicants <a href="' . site_url('tools') . '" alt="Download Virtual Office">download</a> and install the Virtual Office application. Learn more about <a href="https://hiretheworld.zendesk.com/entries/21429471-paying-hourly-virtual-office-step-by-step-guide">Project Timeline</a>.') ?>
             </div>
             <div class="term-value">
-              <input type="radio" name="auto-billing" id="standard" value="s" checked="checked" /><label for="standard">Standard Settings</label><?= zenhelp(false, 'Unscheduled Screen-shots every 10 minutes.') ?>
+              <input type="radio" name="auto-billing" id="standard" value="s" checked="checked" /><label for="standard">Standard Settings</label><?= zenhelp(false, contract_terms::$_TIMELINE_SETTINGS[1] . ' every 10 minutes.') ?>
               <input type="radio" name="auto-billing" id="custom" value="c" /><label for="custom">Custom Settings</label>
             </div>
           </div>

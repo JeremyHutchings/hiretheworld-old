@@ -276,3 +276,35 @@
       break;
     }
   }
+
+  function convertUTCtoLocalString($time, $format = 'Y-m-d H:i:s')
+  {
+    if(empty($time))
+      return null;
+
+    $date = DateTime::createFromFormat($format, $time, new DateTimeZone('UTC'));
+
+    $ci = &get_instance();
+    if($ci->auth_user->exists() && is_numeric($ci->auth_user->time_offset))
+      $date->add(DateInterval::createFromDateString($ci->auth_user->time_offset.' seconds'));
+    else
+      $date->setTimeZone(new DateTimeZone('America/Vancouver'));
+
+    return $date->format($format);
+  }
+
+  function convertLocaltoUTCString($time, $format = 'Y-m-d H:i:s')
+  {
+    if(empty($time))
+      return null;
+
+    $date = DateTime::createFromFormat($format, $time, new DateTimeZone('America/Vancouver'));
+
+    $ci = &get_instance();
+    if($ci->auth_user->exists() && is_numeric($ci->auth_user->time_offset))
+      $date->sub(DateInterval::createFromDateString($ci->auth_user->time_offset.' seconds'));
+    else
+      $date->setTimeZone(new DateTimeZone('UTC'));
+
+    return $date->format($format);
+  }

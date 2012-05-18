@@ -85,6 +85,11 @@ class HTW_User extends BaseModel
   var $vo_version;
   /** $var_datetime */
   var $vo_last_update;
+  /** @var string */
+  var $timezone;
+  /** @var int */
+  var $time_offset;
+
   /**#@-*/
   /**
    * @var {date} date and tame of the last status update for this user
@@ -110,8 +115,6 @@ class HTW_User extends BaseModel
   public $auto_post;
   /** $var bool */
   var $banned;
- /** $var bool */
-  var $exclude_from_analytics;
 
   // Any NON-DB Attribute MUST start with _
   /** @var string table name */
@@ -1069,7 +1072,7 @@ class HTW_User extends BaseModel
                       ->where_in('status',$status)
                       ->get('payment_methods')->result();
 
-    return $result;
+    return $results;
   }
 
   /**
