@@ -609,7 +609,7 @@
       <? $this->load->view('announcements/new-withdrawals') ?>
       <? if( empty($this->auth_user->vo_last_update) ): ?>
         <div class="span-5 last virtual-office">
-          Downlaod the HiretheWorld<br/><a href="<?=site_url('tools') ?>">Virtual Office</a> application
+          Download the HiretheWorld<br/><a href="<?=site_url('tools') ?>">Virtual Office</a> application
         </div>
       <? endif ?>
     <? endif ?>
