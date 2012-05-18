@@ -47,8 +47,10 @@
       <a href="<?= site_url('profile/'.$user->_uri->user_name.'/') ?>">View Profile</a>
 
       <? if ($this->auth_user->owns($job)): ?>
-        <span class="divider">&nbsp;</span>
-        <a href = "<?= site_url('profile/'.$user->_uri->user_name).'#portfolio' ?>">View Portfolio</a>
+        <? if( count($candidate->portfolio()) > 0 ): ?>
+          <span class="divider">&nbsp;</span>
+          <a href = "<?= site_url('profile/'.$user->_uri->user_name).'#portfolio' ?>">View Portfolio</a>
+        <? endif ?>
         <? if ($application->invited): ?>
           <span class="divider">&nbsp;</span>
           <span class = "icon-invitation-applied">Invited Freelancer</span>

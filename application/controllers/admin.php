@@ -3804,11 +3804,16 @@ class Admin extends CI_Controller {
     if ($user->banned && (!preg_match('/\.disabled$/', $user->email_address)))
     {
       $user->email_address .= '.disabled';
+      foreach( htw_user::$_TOKEN_TYPES as $key => $value )
+      {
+        $user->removeToken( $key );
+      }
     }
     else if ((!$user->banned) && (preg_match('/^(.+?)\.disabled$/', $user->email_address, $matches)))
     {
       $user->email_address = $matches[1];
     }
+    $user->exclude_from_analytics = 1;
 
     $user->save();
 
