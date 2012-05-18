@@ -507,6 +507,7 @@ class Jobs extends CI_Controller {
     if( $this->job->type != 'h' )
     {
       $this->job->project_timeline = 0;
+      $this->job->interval = 0;
     }
     else
     {

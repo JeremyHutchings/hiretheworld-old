@@ -140,7 +140,7 @@ $(function(){
     $('input[name="bid"]').keyup();
   });
 
-  $('input[name="upfront_percent"]').keyup(function(ev) {
+  $('input[name="upfront_percent"]').change(function(ev) {
     var bid = parseFloat($('input[name="bid"]').val().replace(/,/g, ''));
     var percent = parseFloat($('input[name="upfront_percent"]').val().replace(/,/g, ''));
 
@@ -180,6 +180,11 @@ $(function(){
     });
     $('input[name="draft"]').val(0);
     $('form#application').submit();
+  });
+
+  $('#timeline_2').click(function()
+  {
+    $('#interval').val(60);
   });
 
   $('a#save-for-later').click(function(ev){

@@ -81,6 +81,10 @@ class HTW_User extends BaseModel
   var $unread_blog_posts;
   /** @var integer */
   var $new_projects;
+  /** $var_string */
+  var $vo_version;
+  /** $var_datetime */
+  var $vo_last_update;
   /** @var string */
   var $timezone;
   /** @var int */
@@ -1068,7 +1072,7 @@ class HTW_User extends BaseModel
                       ->where_in('status',$status)
                       ->get('payment_methods')->result();
 
-    return $result;
+    return $results;
   }
 
   /**
@@ -4029,11 +4033,7 @@ class HTW_User extends BaseModel
    */
   public function showEmailVerify()
   {
-    if (!$this->hasCompleted('email') && strtotime(date("Y-m-d G:i:s")) > strtotime($this->registration_date) + 86400)
-    {
-      return true;
-    }
-    return false;
+    return ( !$this->hasCompleted('email') && time() > strtotime('+24 hours', strtotime($this->registration_date)) );
   }
 
   /**
@@ -4590,6 +4590,18 @@ class HTW_User extends BaseModel
       }
     }
     return $totals;
+  }
+
+  /**
+  * updateVOLastUpdate
+  * updates the users last use update sent date for Virtual Office to now
+  *
+  * @return true if save was successful
+  **/
+  public function updateVOLastUpdate()
+  {
+    $this->vo_last_update = date('Y-m-d H:i:s');
+    return $this->save();
   }
 
   /**********************************************

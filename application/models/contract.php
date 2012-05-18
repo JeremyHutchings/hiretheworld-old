@@ -297,6 +297,19 @@ class Contract extends BaseModel
   }
 
   /**
+   * Returns the position title for this freelancer from the terms
+   *
+   * @return string
+   */
+  public function provider_title()
+  {
+    if( !$this->exists() )
+      return '';
+
+    return $this->terms()->position_title;
+  }
+
+  /**
    * returns an instance of the job model object for the candidate's job
    *
    * @return object

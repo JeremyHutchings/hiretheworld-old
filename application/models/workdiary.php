@@ -165,6 +165,9 @@ class WorkDiary extends BaseModel
         $assignment->save();
       }
 
+      //Update users last update
+      $user->updateVOLastUpdate();
+
       return true;
     }
     else
@@ -200,6 +203,18 @@ class WorkDiary extends BaseModel
     }
 
     return parent::get( $conditions, $order_by );
+  }
+
+  /**
+  * This function gets all the updates from the database
+  * and joins on the files table for a specific assignment
+  */
+  public function updates( $conditions, $order_by )
+  {
+    $ci = & get_instance();
+    $file = $ci->load->model_temp('file');
+    $this->db->select('files.id as has_file')->join('files', 'files.source_id = work_diary.id', 'left')->where('files.type', $file->type('wdf')->id)->where('files.deleted', 0);
+    return $this->get($conditions, $order_by);
   }
 
   /**

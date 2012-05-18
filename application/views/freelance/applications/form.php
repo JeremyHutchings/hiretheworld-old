@@ -42,7 +42,8 @@
         <hr/>
       <? endif ?>
       <? if( $job->project_timeline != 0 ): ?>
-        <h3>Auto Billing Requirements</h3>
+        <h3>Project Timeline Preference</h3>
+        <?= zenhelp(false, 'To be hired for this position, applicants must have <a href="' . site_url('tools') . '" alt="Download Virtual Office">downloaded</a> and installed the Virtual Office application. Learn more about <a href="https://hiretheworld.zendesk.com/entries/21429471-paying-hourly-virtual-office-step-by-step-guide" alt="Project Timeline">Project Timeline</a>.'); ?>
         <p><?= contract_terms::$_TIMELINE_SETTINGS[$job->project_timeline] ?> every <?= milisecondsToString($job->interval, true)->string ?></p>
         <hr/>
       <? endif ?>
@@ -75,7 +76,8 @@
         <div class="span-6 last">
           <strong>
           <? if( $job->owner()->primaryPaymentMethod()->is('active') ): ?>
-            <span class="green">Verified payment method</span>
+            <img src="<?= site_url('application/images/badges/PV-badge.png') ?>" alt="Verified" title="Payment Method Verified" style="padding-right: 5px; position: absolute" class="payment-verified-icon" />
+            <span class="green" style="padding-left: 35px">Verified payment method</span>
           <? elseif( $job->owner()->primaryPaymentMethod()->is('inProgress') ): ?>
             <span class="blue">Payment method verification in progress</span>
           <? else: ?>
@@ -198,7 +200,7 @@
           <div class="term-row escrow-row <?= $job->isHourly() ? 'hidden' : '' ?>">
             <div class="term-title header-xlg">Initial Escrow Deposit:</div>
             <div class="term-value">
-              $ <input type="text" value="<?= format_number($upfront_payment, 2) ?>" name="upfront_payment" id="upfront_payment"/>
+              $ <input type="text" value="<?= $job->isHourly() ? 0 : format_number($upfront_payment, 2) ?>" name="upfront_payment" id="upfront_payment" class="currency"/>
               <span class="upfront-percent-container <?= $job->isFixed() ? '' : 'hidden' ?>">
                 or % <input type="text" value="<?= $job->isFixed() ? round($upfront_percent * 100) : 0 ?>" name="upfront_percent" id="upfront_percent" class="digits flipIt"/>
               </span>
@@ -226,9 +228,12 @@
             </div>
           </div>
           <div class="term-row timeline-row billing-btn <?= !$job->isHourly() ? 'hidden' : '' ?>">
-            <div class="term-title header-xlg">Auto-billing options:</div>
+            <div class="term-title header-xlg">
+              Project Timeline:
+              <?= zenhelp(false, 'Project Timeline requires that applicants <a href="' . site_url('tools') . '" alt="Download Virtual Office">download</a> and install the Virtual Office application. Learn more about <a href="https://hiretheworld.zendesk.com/entries/21429471-paying-hourly-virtual-office-step-by-step-guide">Project Timeline</a>.') ?>
+            </div>
             <div class="term-value">
-              <input type="radio" name="auto-billing" id="standard" value="s" checked="checked" /><label for="standard">Standard Settings</label>
+              <input type="radio" name="auto-billing" id="standard" value="s" checked="checked" /><label for="standard">Standard Settings</label><?= zenhelp(false, contract_terms::$_TIMELINE_SETTINGS[1] . ' every 10 minutes.') ?>
               <input type="radio" name="auto-billing" id="custom" value="c" /><label for="custom">Custom Settings</label>
             </div>
           </div>
@@ -238,12 +243,12 @@
               <hr class="span-18"/>
             </div>
             <div class="term-row timeline-row">
-              <div class="term-title header-lg prepend-1">Auto-billing:</div>
+              <div class="term-title header-lg prepend-1"></div>
               <div class="term-value">
                 <? foreach( contract_terms::$_TIMELINE_SETTINGS as $val=>$name ) : ?>
                   <? // CANNOT TURN AUTOBILLING OFF FOR HOURLY JOBS // ?>
                   <? if( $val == 0 ) continue; ?>
-                  <input type="radio" class="not-required" value="<?= $val ?>" <?= $job->project_timeline == $val ? 'checked="checked"' : '' ?> id="timeline_<?= $val?>" name="project_timeline" /><label for="timeline_<?= $val ?>"><?= $name ?></label><br />
+                  <input type="radio" class="not-required" value="<?= $val ?>" <?= $job->project_timeline == $val ? 'checked="checked"' : '' ?> id="timeline_<?= $val?>" name="project_timeline" /><label for="timeline_<?= $val ?>"><?= $name ?></label><?= zenhelp(false, contract_terms::$_TIMELINE_DESCRIPTIONS_FREELANCER[$val]) ?><br />
                 <? endforeach ?>
               </div>
             </div>

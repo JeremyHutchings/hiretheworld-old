@@ -162,10 +162,27 @@ class contract_terms extends BaseModel
   /** @var static array */
   static $_TIMELINE_SETTINGS = array(
     0 => 'None',
-    1 => 'Random Screen-shots',
-    2 => 'Controlled Screen-shots',
-    3 => 'Text Updates'
+    1 => 'System Controlled Screen-shots',
+    2 => 'Freelancer Controlled Screen-shots',
+    3 => 'Text Updates Only'
   );
+
+  /** @var static array */
+  static $_TIMELINE_DESCRIPTIONS_FREELANCER = array(
+    0 => 'No screen-shots or text updates. Hours worked are manually reported. Employer must approve work before paying.',
+    1 => 'Screenshots are taken randomly in each interval. Autobilling is active.',
+    2 => 'The freelancer controls when the screenshot is taken in each interval. Autobilling is active.',
+    3 => 'No screen-shots. The freelancer enters regular text updates which appear in your Timeline. Autobilling is active.'
+  );
+
+  /** @var static array */
+  static $_TIMELINE_DESCRIPTIONS_EMPLOYER = array(
+    0 => 'No screen-shots or text updates. Hours worked are manually reported.',
+    1 => 'Screenshots are taken randomly in each interval.',
+    2 => 'The freelancer controls when the screenshot is taken in each interval.',
+    3 => 'No screen-shots. The freelancer enters regular text updates which appear in your Timeline'
+  );
+
 
   /** @var static array */
   static $_WORK_LOADS = array(

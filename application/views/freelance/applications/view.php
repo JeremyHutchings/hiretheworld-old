@@ -6,7 +6,7 @@
     $freelancer_terms = $application->terms(0,'freelancer');
     $employer_terms = $application->terms(0,'employer');
     $hired = ($application->is('hired') or $application->is('completed') or $application->is('finalized'));
-    $withdrawn = $application->is('withdrawn');
+    $withdrawn = $application->is('withdrawn') || $application->is('invitation_declined');
     $rejected = $application->is('rejected');
 
     if ( isset($employer_terms) && strtotime($freelancer_terms->date) < strtotime($employer_terms->date) )
@@ -74,38 +74,40 @@
           <div class="left"><?= $country->_html->name ?></div>
           <div class="divider"></div>
         </div>
-        <? if( $withdrawn ) : ?>
-          <div class="offer-status">
-            <div class="header-term-side">application withdrawn</div>
-          </div>
-        <? elseif( $rejected ) : ?>
-          <div class="offer-status">
-            <div class="header-term-side">offer declined</div>
-          </div>
-        <? elseif( !$hired ) : ?>
-          <div class="offer-status">
-            <? /*
-            <div class="current-status">
-              <? if( !$expired ) : ?>
-                <div class="offer-title">contract will start right away if accepted within</div>
-                <div class="offer-expiry">
-                  <? if( $time_diff->days > 0) : ?>
-                    <?= $time_diff->format('%a days') ?>
-                  <? elseif( $time_diff->h > 0 ) : ?>
-                    <?= $time_diff->format('%h hours') ?>
-                  <? elseif( $time_diff->i > 0 ) : ?>
-                    <?= $time_diff->format('%i minutes') ?>
-                  <? endif ?>
-                </div>
-              <? endif ?>
-            </div>
-            */
-            ?>
-            <? // EMPTY DIV TO LOAD HEADER FOR AN OLDER CONTRACT TERM REVISION // ?>
-            <div class="older-status"></div>
 
-          </div>
-        <? endif ?>
+        <div class="offer-status">
+          <? if( $withdrawn ) : ?>
+            <div class="header-term-side">application withdrawn</div>
+          <? elseif( $rejected ) : ?>
+            <div class="header-term-side">offer declined</div>
+          <? elseif( $hired ) : ?>
+            <div class="header-term-side">
+              Hired<br />
+              <a class="small" href="<?= site_url('freelance/assignments/view/' . $application->assignment()->id) ?>" alt="Workroom">Go to your Workroom</a>
+            </div>
+          <? elseif( !$hired ) : ?>
+              <? /*
+              <div class="current-status">
+                <? if( !$expired ) : ?>
+                  <div class="offer-title">contract will start right away if accepted within</div>
+                  <div class="offer-expiry">
+                    <? if( $time_diff->days > 0) : ?>
+                      <?= $time_diff->format('%a days') ?>
+                    <? elseif( $time_diff->h > 0 ) : ?>
+                      <?= $time_diff->format('%h hours') ?>
+                    <? elseif( $time_diff->i > 0 ) : ?>
+                      <?= $time_diff->format('%i minutes') ?>
+                    <? endif ?>
+                  </div>
+                <? endif ?>
+              </div>
+              */
+              ?>
+          <? endif ?>
+
+          <? // EMPTY DIV TO LOAD HEADER FOR AN OLDER CONTRACT TERM REVISION // ?>
+          <div class="older-status"></div>
+        </div>
       </div>
     </div>
 
@@ -147,16 +149,16 @@
             {
               echo '<b>The freelancer\'s application status has been changed, and they cannot currently send messages</b>';
             }
-          }
-          elseif (!$application->is(array('hired', 'completed', 'finalized')))
-          {
-            if ($this->auth_user->id == $application->provider_id)
+            elseif (!$application->is(array('hired', 'completed', 'finalized')))
             {
-              echo '<b>You have not sent any messages. Enter your message below to initiate a conversation.</b>';
-            }
-            elseif ($this->auth_user->isAdministrator())
-            {
-              echo '<b>There has been no messages sent</b>';
+              if ($this->auth_user->id == $application->provider_id)
+              {
+                echo '<b>You have not sent any messages. Enter your message below to initiate a conversation.</b>';
+              }
+              elseif ($this->auth_user->isAdministrator())
+              {
+                echo '<b>There has been no messages sent</b>';
+              }
             }
           }
         ?>
@@ -227,7 +229,7 @@
           <? if( $latest_terms->job_type == 'h' ) : ?>
             <div class="term">
               <div class="term-title">Rate:</div>
-              <div class="term-value"><?= money($latest_terms->bid(), true) . '<span class="small">/hr</span>' ?></div>
+              <div class="term-value"><?= money($latest_terms->bid(), false) . '<span class="small">/hr</span>' ?></div>
             </div>
             <div class="term">
               <div class="term-title">Hours/week:</div>
@@ -244,12 +246,12 @@
             <? $increment = '/' . $latest_terms->getUnitName() ?>
             <div class="term">
               <div class="term-title">Rate:</div>
-              <div class="term-value"><?= money($latest_terms->bid(), true) . '<span class="small">' .$increment . '</span>' ?></div>
+              <div class="term-value"><?= money($latest_terms->bid(), false) . '<span class="small">' .$increment . '</span>' ?></div>
             </div>
           <? else : ?>
             <div class="term">
               <div class="term-title">Budget:</div>
-              <div class="term-value"><?= money($latest_terms->bid(), true) ?></div>
+              <div class="term-value"><?= money($latest_terms->bid(), false) ?></div>
             </div>
           <? endif ?>
         </div>
@@ -260,7 +262,8 @@
         </div>
         <div class="offer-row <?= $changed['estimated_end_date'] ? $changed_by : '' ?> clearfix">
           <div class="term-title">Deadline:</div>
-          <div class="term-value"><?= date('M j, Y g:ia', strtotime($latest_terms->estimated_end_date)) ?></div>
+          <? $deadline = empty($latest_terms->estimated_end_date) ? 'Not specified' :  date('M j, Y g:ia', strtotime($latest_terms->estimated_end_date)) ; ?>
+          <div class="term-value"><?= $deadline ?></div>
           <?= $changed['estimated_end_date'] ? $changed_text : '' ?>
         </div>
         <? if( $latest_terms->isHourly() ) : ?>
@@ -309,7 +312,7 @@
               <a class="action right accept-btn" href="<?= site_url('freelance/applications/negotiation/' . $application->id) ?>">Accept</a>
             <? else : ?>
               <? if( ( !$no_change || !$prev_terms->exists() ) &&  !$withdrawn && !$rejected  ) : ?>
-                <a class="action right resend-btn" href="<?= site_url('freelance/applications/negotiation/' . $application->id . '/1') ?>">Re-send Offer</a>
+                <a class="action right resend-btn" href="<?= site_url('freelance/applications/negotiation/' . $application->id . '/1') ?>">Modify Offer</a>
               <? elseif( !$withdrawn && !$rejected ) : ?>
                 <span class="waiting right">Waiting for employer payment.</span>
               <? endif ?>

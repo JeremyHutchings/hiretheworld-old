@@ -173,7 +173,7 @@
 
           <li class="job_type hourly span-7 prepend-top">
             <?= form_label('Hourly Pricing', 'hourly', array('class'=>'not-required')) ?>
-            <p class="hint">Perfect for ongoing work and projects with an evolving scope.</p>
+            <p class="hint">Allows you to review regular screenshots of your freelancer's work. Perfect for ongoing work and projects with an evolving scope.</p>
           </li>
 
           <li class="job_type per_unit span-7 prepend-top">
