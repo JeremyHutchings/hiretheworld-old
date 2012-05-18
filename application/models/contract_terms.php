@@ -168,6 +168,14 @@ class contract_terms extends BaseModel
   );
 
   /** @var static array */
+  static $_TIMELINE_DESCRIPTIONS = array(
+    0 => '',
+    1 => 'Screenshots are taken randomly in each interval.',
+    2 => 'The freelancer controls when the screenshot is taken in each interval.',
+    3 => 'No screen-shots. The freelancer enters regular text updates which appear in your Timeline.'
+  );
+
+  /** @var static array */
   static $_WORK_LOADS = array(
     1 => '< 10',
     2 => '10 to 30 ',

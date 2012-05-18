@@ -4,7 +4,7 @@ $(function(){
   {
     ev.preventDefault();
 
-    $('.revision-list').toggle();
+    $(this).siblings('.revision-list').toggle();
     if( $(this).hasClass('open') )
     {
       $(this).removeClass('open');
@@ -75,12 +75,17 @@ $(function(){
                       + job
                     +'</div>';
 
-          var escrow = '<div class="offer-row clearfix ">'
+          var escrow = '';
+          if( data.job_type != 'h' )
+          {
+            escrow = '<div class="offer-row clearfix ">'
                         + '<div class="term">'
                           + '<div class="term-title">Escrow:</div>'
                           + '<div class="term-value">' + data.upfront + '</div>'
                         + '</div>'
                       +'</div>';
+          }
+
           var deadline = '<div class="offer-row clearfix ">'
                         + '<div class="term">'
                           + '<div class="term-title">Deadline:</div>'

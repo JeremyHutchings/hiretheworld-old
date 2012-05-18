@@ -26,7 +26,7 @@ function changeTerm(el)
 
 $(function()
 {
-	$('input').each(function()
+	$('.contract-body input').each(function()
 	{
 		$(this).keydown(function()
 		{
@@ -136,17 +136,30 @@ $(function()
     }
   });
 
+  function getMinBid()
+  {
+    var job_type = $('select[name="job_type"]');
+    job_type = (job_type.length) ? job_type.val() : false;
+
+    if(job_type == 'h')
+    {
+      return 5;
+    }
+
+    return 10;
+  }
+
   var max_bid = 50000;
-  var min_bid = 10;
   var min_percent = 10;
   var min_payment= 10;
-
-  min_bid = $('select[name="job_type"]').val() != 'f' ? 5 : min_bid;
 
   /* Form validation rules should inherit from the registration widget validator if it exists on the page */
   var formValidator = (typeof registrationValidator === 'object') ? registrationValidator : {rules:{}, messages:{}};
   formValidator.rules.bid = {
-    currencyMin: min_bid,
+    currencyMin: function(element)
+    {
+      return getMinBid()
+    },
     currencyMax: max_bid
   };
   formValidator.rules.upfront_percent = {
@@ -155,9 +168,10 @@ $(function()
   };
   formValidator.rules.upfront_payment = {
     currencyMin: min_payment,
-    currencyMax: function(element) {
-      var job_type = $('#job-type');
-      job_type = (job_type.length) ? job_type.html() : false;
+    currencyMax: function(element)
+    {
+      var job_type = $('select[name="job_type"]');
+      job_type = (job_type.length) ? job_type.val() : false;
 
       if ($('#job_type').val() == 'f')
       {
@@ -193,7 +207,7 @@ $(function()
     var percent = parseFloat($('input[name="upfront_percent"]').val().replace(/,/g, ''));
     var payment = parseFloat($('input[name="upfront_payment"]').val().replace(/,/g, ''));
 
-    bid = (isNaN(bid) || (bid < min_bid)) ? min_bid : bid;
+    bid = (isNaN(bid) || (bid < getMinBid())) ? getMinBid() : bid;
     percent = (isNaN(percent) || (percent < min_percent)) ? min_percent : percent;
     payment = (percent / 100) * bid;
 
@@ -219,18 +233,18 @@ $(function()
     var bid = parseFloat($('input[name="bid"]').val().replace(/,/g, ''));
     $('input[name="bid"]').val(bid.toFixed(2));
 
-    if (bid >= min_bid)
+    if (bid >= getMinBid())
     {
       calculate_upfront();
     }
 
   }).keyup();
 
-  $('input[name="upfront_percent"]').keyup(function(ev) {
+  $('input[name="upfront_percent"]').change(function(ev) {
     var bid = parseFloat($('input[name="bid"]').val().replace(/,/g, ''));
     var percent = parseFloat($('input[name="upfront_percent"]').val().replace(/,/g, ''));
 
-    if ((bid >= min_bid) && (percent >= min_percent) && (percent <= 100))
+    if ((bid >= getMinBid()) && (percent >= min_percent) && (percent <= 100))
     {
       calculate_upfront();
     }
@@ -241,10 +255,10 @@ $(function()
     var bid = parseFloat($('input[name="bid"]').val().replace(/,/g, ''));
     var payment = parseFloat($('input[name="upfront_payment"]').val().replace(/,/g, ''));
 
-    bid = (isNaN(bid) || (bid < min_bid)) ? min_bid : bid;
+    bid = (isNaN(bid) || (bid < getMinBid())) ? getMinBid() : bid;
     payment = (isNaN(payment)) ? min_payment : payment;
 
-    if ((bid >= min_bid) && (payment >= min_payment) && (payment <= bid))
+    if ((bid >= getMinBid()) && (payment >= min_payment) && (payment <= bid))
     {
       var percent = (payment / bid) * 100;
       $('input[name="upfront_percent"]').val(Math.round(percent));
@@ -253,6 +267,21 @@ $(function()
   }).change(function(ev) {
     var payment = parseFloat($('input[name="upfront_payment"]').val().replace(/,/g, ''));
     $('input[name="upfront_payment"]').val(payment.toFixed(2));
+  });
+
+  $('.send-btn').click(function(ev){
+    ev.preventDefault();
+    var value = '';
+    $('input.currency').each(function(index, element) {
+      value = $(element).val().replace(/\,/g,'');
+      $(element).val( value );
+    });
+    $('form#contract-form').submit();
+  });
+
+  $('#timeline_2').click(function()
+  {
+    $('#interval').val(60);
   });
 
   $('input[name="project_timeline"]').change(function()

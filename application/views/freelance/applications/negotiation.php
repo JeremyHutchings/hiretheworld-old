@@ -124,7 +124,7 @@
           <div class="term-row bid-row <?= $changed['bid'] ? $changed_by : '' ?>">
             <div class="term-title">Rate:</div>
             <div class="term-value">
-              <?= $editting ? '$ <input type="text" value="' . $latest_terms->bid() . '" name="bid" id="bid"/> <span id="unit-div">/hr</span>' : money($latest_terms->bid(), true) ?>
+              <?= $editting ? '$ <input type="text" value="' . $latest_terms->bid() . '" name="bid" id="bid" class="required currency"/> <span id="unit-div">/hr</span>' : money($latest_terms->bid(), false) ?>
             </div>
             <?= $changed['bid'] ? $changed_text : '' ?>
           </div>
@@ -134,9 +134,9 @@
             <div class="term-value">
               <? $unit = isset($latest_terms->unit_name) ? $latest_terms->unit_name : 'unit' ?>
               <? if( $editting ) : ?>
-                $ <input type="text" value="<?= $latest_terms->bid() ?>" name="bid" id="bid"/><span id="unit-div"> / <input type="text" value="<?= $unit ?>" name="unit_name" id="unit_name"/></span>
+                $ <input type="text" value="<?= $latest_terms->bid() ?>" name="bid" id="bid" class="required currency"/><span id="unit-div"> / <input type="text" value="<?= $unit ?>" name="unit_name" id="unit_name"/></span>
               <? else : ?>
-               <?= money($latest_terms->bid(), true) ?>/<?=$unit ?>
+               <?= money($latest_terms->bid(), false) ?>/<?=$unit ?>
               <? endif ?>
             </div>
             <?= $changed['bid'] ? $changed_text : '' ?>
@@ -145,7 +145,7 @@
           <div class="term-row bid-row <?= $changed['bid'] ? $changed_by : '' ?>">
             <div class="term-title">Budget:</div>
             <div class="term-value">
-              <?= $editting ? '$ <input type="text" value="' . $latest_terms->bid() . '" name="bid" id="bid"/>' : money($latest_terms->bid(), true) ?>
+              <?= $editting ? '$ <input type="text" value="' . $latest_terms->bid() . '" name="bid" id="bid" class="required currency" />' : money($latest_terms->bid(), false) ?>
             </div>
             <?= $changed['bid'] ? $changed_text : '' ?>
           </div>
@@ -154,9 +154,9 @@
           <div class="term-title">Initial Escrow Deposit:</div>
           <div class="term-value">
             <? if( $editting ) : ?>
-                $ <input type="text" value="<?= $latest_terms->isHourly() ? 0 : $latest_terms->upfront_payment ?>" name="upfront_payment" id="upfront_payment"/>
+                $ <input type="text" value="<?= $latest_terms->isHourly() ? 0 : $latest_terms->upfront_payment ?>" class="currency" name="upfront_payment" id="upfront_payment"/>
                 <span class="upfront-percent-container <?= $latest_terms->isFixed() ? '' : 'hidden' ?>">
-                  or % <input type="text" value="<?= $latest_terms->isFixed() ? $latest_terms->upfrontPaymentPercent() : 0 ?>" name="upfront_percent" id="upfront_percent"/>
+                  or % <input type="text" value="<?= $latest_terms->isFixed() ? $latest_terms->upfrontPaymentPercent() : 0 ?>" name="upfront_percent" id="upfront_percent" class="digits flipIt"/>
                 </span>
             <? else : ?>
              <?= $latest_terms->upfrontPayment() ?>

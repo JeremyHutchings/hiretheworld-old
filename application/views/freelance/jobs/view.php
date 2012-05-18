@@ -20,7 +20,8 @@
         <hr/>
       <? endif ?>
       <? if( $job->project_timeline != 0 ): ?>
-        <h3>Auto Billing Requirements</h3>
+        <h3>Project Timeline Preference</h3>
+        <?= zenhelp(false, 'To be hired for this position, applicants must have downloaded and installed the Virtual Office application. Learn more about Project Timeline.'); ?>
         <p><?= contract_terms::$_TIMELINE_SETTINGS[$job->project_timeline] ?> every <?= milisecondsToString($job->interval, true)->string ?></p>
         <hr/>
       <? endif ?>

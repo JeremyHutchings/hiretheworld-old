@@ -859,6 +859,9 @@ class Applications extends CI_Controller
       $assignment->start_date = date('Y-m-d H:i:s');
       $assignment->end_date = null;
 
+      // Save the provider title
+      $this->application->provider_title = $this->application->terms()->position_title;
+
       $should_fund = false;
       if( $this->application->terms()->isHourly() )
       {
@@ -968,7 +971,7 @@ class Applications extends CI_Controller
         else
         {
           $this->session->set_usermsg(4, 'Escrow could not be successfully funded at this time.');
-          redirect('freelance/jobs/view/'.$job_id);
+          redirect('freelance/negotiation/' . $this->application->id);
           return;
         }
       }
@@ -979,67 +982,6 @@ class Applications extends CI_Controller
       redirect('freelance/jobs/applicants/' . $job_id);
     else
       redirect('freelance/applications/view/' . $job_id);
-  }
-
-  public function hireSubmit()
-  {
-    $job_id = $this->input->post('job_id');
-    $application_id = $this->input->post('application_id');
-    if ((!$this->job->read($job_id)) || (!$this->application->read($application_id)))
-    {
-      // invalid job or application
-      $this->session->set_usermsg(4, 'This job does not exist.');
-      redirect();
-      return;
-    }
-
-    if($this->input->post('contract_terms_id') != $this->application->terms_id)
-    {
-      $this->session->set_usermsg(9, 'The freelancer has changed the terms of their application. Please review the new terms before hiring them.');
-    }
-    else if( $this->auth_user->owns($this->job) )
-    {
-      $this->load->model_only('Ledger');
-
-      // Allow the client to hire freelancers if he has a enough
-      // verified funds for the initial escrow deposit OR has a payment
-      // method at least in progress.
-      $upfrontPayment = floatval($this->application->terms()->upfront_payment);
-      $upfrontPayment += $upfrontPayment * $this->application->terms()->feeRate() * $this->application->terms()->taxRate();
-      $paymentMethod = $this->auth_user->primaryPaymentMethod();
-
-      $title = $this->input->post('provider_title');
-
-      if( $title ) $this->application->provider_title = $title;
-      $this->application->makeJobOffer();
-
-      if( $this->input->post('accept_applications') ) $this->job->openPosting();
-      else $this->job->closePosting();
-
-      $this->load->model('notification', 'notification', true);
-      $this->notification->jobOffer($this->job, $this->application);
-      //TODO Should be using functions in user model - Going to be superseded by CN
-      $payArray = array_merge($this->auth_user->paymentMethods(1), $this->auth_user->paymentMethods(2), $this->auth_user->paymentMethods(4), $this->auth_user->paymentMethods(32));
-
-      if (empty($payArray))
-      {
-        $a = '<a href="' . site_url('/financials/payments/') . '">';
-        $this->session->set_usermsg(2, 'You have successfully sent a project offer to '.$this->application->provider()->displayName().'.  Please add and verify a '.$a.'payment method</a>, otherwise your freelancer will not be able to accept your offer.');
-      }
-
-      else if (!$this->auth_user->hasVerifiedPaymentMethod())
-      {
-        $a = '<a href="' . site_url('/financials/payments/') . '">';
-        $this->session->set_usermsg(2, 'You have successfully sent a project offer to '.$this->application->provider()->displayName().'.  Please verify a '.$a.'payment method</a>, otherwise your freelancer may not accept your offer.');
-      }
-
-      else
-      {
-        $this->session->set_usermsg(2, 'You have successfully sent a project offer to '.$this->application->provider()->displayName().'.');
-      }
-    }
-
-    redirect('freelance/jobs/applicants/'.$job_id);
   }
 
   public function declineJobOffer($job_id)
@@ -1066,118 +1008,6 @@ class Applications extends CI_Controller
     else
     {
       $this->session->set_usermsg(9, 'Please log in as a freelancer before declining this project offer.');
-      redirect('users/login');  // checked message and aware of problems
-    }
-  }
-
-  public function hireConfirm($job_id)
-  {
-    $this->job->read($job_id);
-    $this->application = $this->job->candidate( $this->auth_user->id );
-
-    if( $this->auth_user->owns($this->application) )
-    {
-      if( $this->application->is('pending') )
-      {
-        $this->load->model_only('Ledger');
-
-        $hire_ok = true;
-        if( $this->application->terms()->upfront_payment > 0 )
-        {
-          // $assignment will not exist, but we will pre-initialize if
-          // so that the start date will be valid so that we can
-          // calculate the fee and tax rates.  Do NOT save $assignment!
-          $assignment = $this->application->assignment();
-          $assignment->job_id = $this->application->job_id;
-          $assignment->provider_id = $this->auth_user->id;
-          $assignment->application_id = $this->application->id;
-          $assignment->start_date = date('Y-m-d H:i:s');
-          $assignment->end_date = null;
-
-          $amount = $this->application->terms()->upfront_payment;
-          $amounts = $this->operation->rawFRAmountParts($assignment, $amount);
-
-          if (Ledger::ge($amount, Operation::$_MIN_IMMEDIATE_AMOUNT) && (Ledger::fundUser_toAmt($amounts->total, $this->job->owner()->id) === false))
-          {
-            // not enough funds means we shouldn't proceed with creating
-            // the assignment record
-            $hire_ok = false;
-          }
-
-        }
-
-        if( $hire_ok )
-        {
-          $this->application->acceptJobOffer();
-          //add to job owners my freelancers page
-          $this->job->owner()->addMyFreelancer($this->application->provider_id);
-
-          $this->load->model('notification', 'notification', true);
-          $this->notification->assignmentStarted($this->application->assignment());
-          $this->notification->assignmentStartedOwner($this->application->assignment());
-
-          if ($this->application->terms()->upfront_payment > 0)
-          {
-            $this->load->model_only('Ledger');
-
-            $assignment = $this->application->assignment();
-            $amount = $this->application->terms()->upfront_payment;
-            $note = null;
-
-            $this->load->model('invoice', 'invoice', true);
-            $this->invoice->clear();
-            $this->invoice->setRawAmount($assignment, $amount);
-            $this->invoice->action = Invoice::$_ACTION['fr_f_escrow'];
-            $this->invoice->note = $note;
-            $this->invoice->status = Ledger::$_STATUS['pending'];
-            $this->invoice->save();
-
-            $amounts = $this->operation->rawFRAmountParts($assignment, $amount);
-            $this->operation->addFREscrowFunds($escrow_ok, $assignment, $this->invoice->amountParts(), $note, $this->invoice->id);
-
-            // update invoice to reflect escrow status
-            $status = ($escrow_ok) ? Ledger::$_STATUS['completed'] : Ledger::$_STATUS['pending'];
-            $this->invoice->setStatus($status);
-            $this->invoice->save();
-
-            // Check to see if there are enough available funds in the
-            // contract.  Flag the contract if there are not enough
-            // funds.
-            $systemProject = $this->application->assignment()->systemProject();
-            if ($this->application->assignment()->client()->hasUnverifiedPaymentMethods() || (!$this->application->assignment()->client()->canVerifyBalance($amounts->total, $systemProject->project_id)))
-            {
-              $systemProject->project_has_unverified_funds = $this->application->assignment()->client()->id;
-
-              // calling save_project directly to manually set the
-              // project_has_unverified_funds flag
-              $systemProject->save_project();
-            }
-
-            $this->session->set_usermsg(2, 'Escrow has been successfully funded with ' . money($amounts->raw));
-
-            $this->load->model('notification', 'notification', true);
-            $this->notification->fundEscrow($assignment, $amounts->total);
-          }
-
-          $this->session->set_usermsg(2, 'Success! You are now hired for the project!');
-          redirect('freelance/assignments/view/'.$this->application->assignment()->id);
-        }
-        else
-        {
-          $this->session->set_usermsg(4, 'Escrow could not be successfully funded at this time.');
-          redirect(createFreelanceJobURL($this->job));
-        }
-
-      }
-      else
-      {
-        $this->session->set_usermsg(9, 'Invalid application status');
-        redirect();
-      }
-    }
-    else
-    {
-      $this->session->set_usermsg(9, 'Please log in as a freelancer before accepting this project offer.');
       redirect('users/login');  // checked message and aware of problems
     }
   }
@@ -1308,6 +1138,13 @@ class Applications extends CI_Controller
         {
           $terms['interval'] = 10;
           $terms['project_timeline'] = 1;
+        }
+
+        // Force no timeline for fixed/perunit jobs
+        if( $this->input->post('job_type')  != 'h' )
+        {
+          $terms['interval'] = 0;
+          $terms['project_timeline'] = 0;
         }
 
         // convert minutes into miliseconds

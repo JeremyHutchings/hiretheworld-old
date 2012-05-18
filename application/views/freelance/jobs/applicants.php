@@ -255,7 +255,7 @@
             <? if( $latest_terms->job_type == 'h' ) : ?>
               <div class="term">
                 <div class="term-title">Rate:</div>
-                <div class="term-value"><?= money($latest_terms->bid(), true) . '<span class="small">/hr</span>' ?></div>
+                <div class="term-value"><?= money($latest_terms->bid(), false) . '<span class="small">/hr</span>' ?></div>
               </div>
               <div class="term">
                 <div class="term-title">Hours/week:</div>
@@ -272,12 +272,12 @@
               <? $increment = '/' . $latest_terms->getUnitName() ?>
               <div class="term">
                 <div class="term-title">Rate:</div>
-                <div class="term-value"><?= money($latest_terms->bid(), true) . '<span class="small">' . $increment . '</span>' ?></div>
+                <div class="term-value"><?= money($latest_terms->bid(), false) . '<span class="small">' . $increment . '</span>' ?></div>
               </div>
             <? else : ?>
               <div class="term">
                 <div class="term-title">Budget:</div>
-                <div class="term-value"><?= money($latest_terms->bid(), true) ?></div>
+                <div class="term-value"><?= money($latest_terms->bid(), false) ?></div>
               </div>
             <? endif ?>
           </div>
