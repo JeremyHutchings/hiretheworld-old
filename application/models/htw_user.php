@@ -81,6 +81,10 @@ class HTW_User extends BaseModel
   var $unread_blog_posts;
   /** @var integer */
   var $new_projects;
+  /** $var_string */
+  var $vo_version;
+  /** $var_datetime */
+  var $vo_last_update;
   /**#@-*/
   /**
    * @var {date} date and tame of the last status update for this user
@@ -4583,6 +4587,18 @@ class HTW_User extends BaseModel
       }
     }
     return $totals;
+  }
+
+  /**
+  * updateVOLastUpdate
+  * updates the users last use update sent date for Virtual Office to now
+  *
+  * @return true if save was successful
+  **/
+  public function updateVOLastUpdate()
+  {
+    $this->vo_last_update = date('Y-m-d H:i:s');
+    return $this->save();
   }
 
   /**********************************************
