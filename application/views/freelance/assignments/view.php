@@ -2,7 +2,7 @@
   <? if ($should_verify): ?>
     <? if ($this->auth_user->owns($job)): ?>
       <? $data['in_workroom'] = true; ?>
-      <?= $this->load->view('forms/payment_verification.php', $data) ?>
+      <?= $this->load->view('forms/payment_verification', $data) ?>
     <? elseif ($assignment->warn_unverified): ?>
       <?= $this->load->view('freelance/assignments/unverified-warning.php') ?>
     <? endif ?>
