@@ -187,9 +187,9 @@
       <div class="span-24 align-left append-bottom">
         <a href="#" class="action multi-click save silver cancel">Save for Later</a>
         <? if( $balance_credit < $project->amount() ): ?>
-          <a href="#" id="from-start-contest" class="action confirm last">Pay and Start Your Contest!</a>
+          <a href="#" id="form-start-contest" class="action confirm last">Pay and Start Your Contest!</a>
         <? else: ?>
-          <a href="#" id="from-start-contest" class="action confirm last">Start Your Contest!</a>
+          <a href="#" id="form-start-contest" class="action confirm last">Start Your Contest!</a>
         <? endif ?>
       </div>
     </div>
