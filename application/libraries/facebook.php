@@ -104,9 +104,12 @@ class Facebook extends BaseFacebook
     try
     {
       if( !empty($token) )
-        $profile = $this->api('/me?fields=id,first_name,last_name,email,username,location', array('access_token'=>$token));
+      {
+        $this->setAccessToken($token);
+        $profile = $this->api( '/me?fields=id,first_name,last_name,email,username,location', array('access_token'=>$token) );
+      }
       elseif( $this->getUser() )
-        $profile = $this->api('/me?fields=id,first_name,last_name,email,username,location&access_token='.$this->getAccessToken());
+        $profile = $this->api( '/me?fields=id,first_name,last_name,email,username,location', array('access_token'=>$this->getAccessToken()) );
       else
         return false;
     }
@@ -115,7 +118,6 @@ class Facebook extends BaseFacebook
       error_log($e);
       return false;
     }
-
     // if we successfully connect to facebook, stick the user info
     $fb_data = array(
       'me' => $profile,
@@ -125,14 +127,30 @@ class Facebook extends BaseFacebook
     return true;
   }
 
-  public function validUser()
+  public function hasPermissions($token, $perms = 'email,publish_stream,offline_access')
   {
-
+    $this->setAccessToken($token);
+    try
+    {
+      $current_perms = $this->api( '/me/permissions');
+      $current_perms = $current_perms['data'][0];
+      $perms = explode(',', $perms);
+      foreach( $perms as $perm )
+      {
+        if( !array_key_exists($perm, $current_perms) )
+          return false;
+      }
+      return true;
+    }
+    catch (FacebookApiException $e)
+    {
+      return false;
+    }
   }
 
-  public function login_url()
+  public function login_url( $redirect = null )
   {
-    return $this->getLoginUrl(array('scope'=>'email,publish_stream,offline_access'));
+    return $this->getLoginUrl(array('scope'=>'email,publish_stream,offline_access'), $redirect);
   }
 
   public function logout_url()
@@ -158,14 +176,21 @@ class Facebook extends BaseFacebook
     return "https://graph.facebook.com/".$fb_data['me']['id']."/picture";
   }
 
-  public function postNewsFeed($action, $method, $message)
+  public function id()
+  {
+    $fb_data = $this->ci->session->userdata('fb_data');
+    return $fb_data['me']['id'];
+  }
+
+  public function publish($info)
   {
     try
     {
-      $this->api($action, $method, $message);
+      $this->api('/me/feed', 'POST', array('link'=>$info['link'], 'message'=>$info['message'], 'picture'=>$info['picture'], 'description'=>$info['og_description']) );
     }
     catch(Exception $e)
     {
+      error_log($e);
       return false;
     }
     return true;

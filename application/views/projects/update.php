@@ -270,7 +270,7 @@
             <div class="small">
               <img src="<?= site_url('application/images/browse-icons-entries.png') ?>" alt="" />Applicants
             </div>
-            <div class="giant"><?= $proj->obj->numberOfCandidates('applied') ?></div>
+            <div class="giant"><?= $proj->obj->numberOfCandidates('active') ?></div>
           </div>
           <div class="span-2 last">
           <? if( !$this->auth_user->owns($proj->obj) ): ?>

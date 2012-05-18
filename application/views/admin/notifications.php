@@ -16,7 +16,6 @@
       </tr>
       <tr>
         <th colspan="2">Email</th>
-        <th colspan="2">Sharing</th>
       </tr>
     </thead>
     <tbody>
@@ -27,8 +26,6 @@
         <td><?= $cur->event_name ?></td>
         <td><?= $cur->subscribed_users ?></td>
         <td><?= round(100*$cur->subscribed_users/$cur->total_users,0) ?>%</td>
-        <td><?= $cur->sharing_users ?></td>
-        <td><?= round(100*$cur->sharing_users/$cur->total_users,0) ?>%</td>
       </tr>
     <? endforeach ?>
     </tbody>
