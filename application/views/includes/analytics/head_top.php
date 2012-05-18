@@ -13,14 +13,15 @@
   // Is set here in head_top & is used by all the other analytics includes.
   $output_analytics = ($_SERVER['REMOTE_ADDR'] != '24.84.201.210' && ENVIRONMENT == 'production' );
   // debug
-  // $output_analytics = true;
+  $output_analytics = true;
   // echo $assets['site'];
   // echo $assets['path'];
 
   if ($output_analytics) {
     // Output any conversion codes or events set by controllers
-    if ($assets['head_top_code']) {
-      echo $assets['head_top_code'];
+    $head_top_code = $this->session->flashdata('head_top_code');
+    if ($head_top_code) {
+      echo $head_top_code;
     }
 
     // Output the default head top code which is output on every page

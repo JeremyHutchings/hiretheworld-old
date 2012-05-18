@@ -79,12 +79,6 @@ class Jobs extends CI_Controller {
         exit;
       }
 
-      if ( $this->auth_user->loggedIn() and $this->auth_user->owns($this->job))
-      {
-        // when owner views the job, run conversion; we think google will not convert repeat views
-        $data['assets']['head_top_code'] .= self::getConversionCode('p2h-completion');
-      }
-
       $data['keywords'] = $this->job->getKeywords();
 
       $this->load->model('file');
@@ -357,7 +351,7 @@ class Jobs extends CI_Controller {
     // If we are on step 1, then put the
     // google conversion code in
     if( $step == 1 )
-      $data['assets']['head_top_code'] .= self::getConversionCode('home-to-post-a-job');
+      $this->session->set_flashdata('head_top_code', self::getConversionCode('home-to-post-a-job'));
 
     $this->load->view('includes/main', $data);
   }
@@ -699,6 +693,8 @@ class Jobs extends CI_Controller {
             $this->session->set_usermsg(2, 'Congratulations on posting your new job! We will be reviewing your project over the next little while to ensure it meets our <a href="http://hiretheworld.zendesk.com/entries/20704772-the-job-moderation-process" target="HiretheWorld Help Centre">quality standards</a>. Once it is approved, it will be broadcast to thousands of potential candidates! In the meantime, be sure to confirm your email address and add a payment method to show candidates you\'re ready to start hiring!');
           else
             $this->session->set_usermsg(2, 'Congratulations on posting a new project!');
+
+          $this->session->set_flashdata('body_bottom_code', self::getConversionCode('p2h-completion', $this->job));
 
           $this->session->add_event('Post Project', array('Category' => $this->job->subcategory()->category()->name, 'Subcategory' => $this->job->subcategory()->name, 'Job Type' => $this->job->type(), 'Amount' => $this->job->budget ) );
         }
@@ -1081,7 +1077,7 @@ class Jobs extends CI_Controller {
     }
   }
 
-  private static function getConversionCode( $type )
+  private static function getConversionCode( $type, $job_object = null )
   {
     switch( $type )
     {
@@ -1101,36 +1097,35 @@ class Jobs extends CI_Controller {
       break;
 
       // Google Adwords PPC Conversion
-    switch ($type) {
       case 'p2h-completion':
-        if
+        /*if
           (
-             ENVIRONMENT == 'production' and
+             ENVIRONMENT == 'local' and
              $this->job->published() 
           ) {
-              return "
+          */    return "
                 <!-- Google Code for Purchase Conversion Page -->
                 <script type=\"text/javascript\">
                 /* <![CDATA[ */
-                var google_conversion_id = 1025899625;
+                var google_conversion_id = ____1025899625;
                 var google_conversion_language = 'en';
                 var google_conversion_format = 3;
                 var google_conversion_color = 'ffffff';
                 var google_conversion_label = 'TNebCInEsgEQ6fiX6QM';
-                var google_conversion_value = \"$this->job->budget()\";
+                if ($job_object->budget) {
+                  var google_conversion_value = $job_object->budget;
+                }
                 /* ]]> */
                 </script>
-                <script type=\"text/javascript\" src='https://www.googleadservices.com/pagead/conversion.js'>
+                <script type=\"text/javascript\" src=\"https://www.googleadservices.com/pagead/conversion.js\">
                 </script>
                 <noscript>
-                <div style='display:inline;'>
-                <img height=1 width=1 style='border-style:none;'' alt='' src='https://www.googleadservices.com/pagead/conversion/1025899625/?label=TNebCInEsgEQ6fiX6QM&amp;guid=ON&amp;script=0'/>
+                <div style=\"display:inline;\">
+                <img height=\"1\" width=\"1\" style=\"border-style:none;\" alt=\"\" src=\"https://www.googleadservices.com/pagead/conversion/1025899625/?value=$job_object->budget&label=TNebCInEsgEQ6fiX6QM&amp;guid=ON&amp;script=0\"/>
                 </div>
-                </noscript>
-              return";
-            }
-      }
-      return '';
+                </noscript>";
+            //}
+
       break;
 
       default:

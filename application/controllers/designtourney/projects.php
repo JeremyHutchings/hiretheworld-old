@@ -782,7 +782,8 @@ class Projects extends CI_Controller {
         $data['rel_prev'] = $rel_links['prev'];
 
         $data['assets'] = get_assets('projects/view');
-        $data['assets']['body_bottom_code'] .= self::getConversionCode('p2p-completion');
+        $this->session->set_flashdata('body_bottom_code', self::getConversionCode('p2p-completion'));
+
         $data['page_title'] = $this->project->projectType()->name.' Design Contests &raquo; '.$this->project->name.' &raquo; Page '.$page_number;
         $data['page_description'] = 'Number of entries: ' . $this->project->numberOfEntries() . '. Contest type: ' . $this->project->projectType()->_html->name . '. Entries page '.$page_number . '. Description: ' . $this->project->_html->public_description;
         set_OG_data($this->project, $data);
@@ -2041,7 +2042,7 @@ class Projects extends CI_Controller {
 
     if( $step == null || $step == 1 || $step == 2 ) {
       // Put the google conversion code in.
-      $data['assets']['head_top_code'] .= self::getConversionCode('home-to-start-a-contest');
+      $this->session->set_flashdata('head_top_code', self::getConversionCode('home-to-start-a-contest'));
     }
 
     if( $step == 2 )

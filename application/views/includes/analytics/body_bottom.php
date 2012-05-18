@@ -11,8 +11,9 @@
 
   if ($output_analytics) {
     // Output any conversion codes or events set by controllers
-    if ($assets['body_bottom_code']) {
-      echo $assets['body_bottom_code'];
+    $body_bottom_code = $this->session->flashdata('body_bottom_code');
+    if ($body_bottom_code) {
+      echo $body_bottom_code;
     }
 
     // Output the default body bottom code which is output on every page
