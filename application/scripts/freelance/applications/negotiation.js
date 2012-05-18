@@ -22,6 +22,23 @@ function changeTerm(el)
 	}
 }
 
+function getTotalCreditCardCharge(){
+  var url = $('#base_url').val() + 'ajax/estimateTax/0/'+ $('input[name=total]').val();
+    $('div.add-credit-card-form').parents('form').ajaxSubmit(
+    {
+      url: url,
+      dataType: 'json',
+      success: function(data)
+      {
+        if( data.success === true && data.total)
+        {
+          $('span.total').html(data.total);
+          $('div#total span.total').html(data.total);
+        }
+      }
+    });
+}
+
 
 
 $(function()

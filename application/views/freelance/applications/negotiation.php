@@ -266,8 +266,8 @@
               <?= $this->load->view('forms/payment_methods') ?>
               <br />
               <div class="append-top left span-15">
-                <h2>Total: <?= money( $total ) ?></h2>
-                If the freelancer accepts the contract withing the time frame you proposed, your credit card will be charged <?= money( $total ) ?> to put
+                <h2>Total: <span class="total"><?= money( $total ) ?></span></h2>
+                If the freelancer accepts the contract, your credit card will be charged <span class="total"><?= money( $total ) ?></span> to put
                 into the Escrow deposit. <br /><br />
                 By clicking Confirm, you agree to the HiretheWorld <a href="#">terms of service</a>.
               </div>
