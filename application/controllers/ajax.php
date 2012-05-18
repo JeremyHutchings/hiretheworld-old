@@ -24,6 +24,7 @@ class Ajax extends CI_Controller {
    */
   public function pollMsgs()
   {
+    $data = new stdClass();
     $data->loggedIn = (bool)$this->auth_user->loggedIn();
     if ($data->loggedIn)
     {
@@ -35,6 +36,20 @@ class Ajax extends CI_Controller {
       // separated here to save some queries if we're not logged in
       $data->newMessages = 0;
       $data->newNotifications = 0;
+    }
+
+    if($this->auth_user->exists())
+    {
+      $time_off = strtotime($this->input->get('time')) - time();
+      $this->auth_user->time_offset = $time_off;
+      $tz = $this->input->get('timezone');
+      $tz /= 60;
+      if($tz >= 0)
+        $this->auth_user->timezone = 'UTC-'.$tz;
+      else
+        $this->auth_user->timezone = 'UTC+'.$tz;
+
+      $this->auth_user->save();
     }
 
     // simple enough not to load a view
