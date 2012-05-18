@@ -255,7 +255,7 @@
             <? if( $latest_terms->job_type == 'h' ) : ?>
               <div class="term">
                 <div class="term-title">Rate:</div>
-                <div class="term-value"><?= money($latest_terms->bid(), true) . '<span class="small">/hr</span>' ?></div>
+                <div class="term-value"><?= money($latest_terms->bid(), false) . '<span class="small">/hr</span>' ?></div>
               </div>
               <div class="term">
                 <div class="term-title">Hours/week:</div>
@@ -272,12 +272,12 @@
               <? $increment = '/' . $latest_terms->getUnitName() ?>
               <div class="term">
                 <div class="term-title">Rate:</div>
-                <div class="term-value"><?= money($latest_terms->bid(), true) . '<span class="small">' . $increment . '</span>' ?></div>
+                <div class="term-value"><?= money($latest_terms->bid(), false) . '<span class="small">' . $increment . '</span>' ?></div>
               </div>
             <? else : ?>
               <div class="term">
                 <div class="term-title">Budget:</div>
-                <div class="term-value"><?= money($latest_terms->bid(), true) ?></div>
+                <div class="term-value"><?= money($latest_terms->bid(), false) ?></div>
               </div>
             <? endif ?>
           </div>
@@ -292,7 +292,8 @@
           <? $deadline_changed = ($prev_terms->estimated_end_date !== null and $latest_terms->estimated_end_date !== $prev_terms->estimated_end_date) ? true : false ?>
           <div class="offer-row <?= $deadline_changed ? $changed_by : '' ?> clearfix">
             <div class="term-title">Deadline:</div>
-            <div class="term-value"><?= date('M j, Y g:ia', strtotime($latest_terms->estimated_end_date)) ?></div>
+            <? $deadline = empty($latest_terms->estimated_end_date) ? 'Not specified' :  date('M j, Y g:ia', strtotime($latest_terms->estimated_end_date)) ; ?>
+            <div class="term-value"><?= $deadline ?></div>
             <?= $deadline_changed ? $change_text : '' ?>
           </div>
           <? if( $latest_terms->isHourly() ) : ?>
@@ -352,7 +353,7 @@
                 <a class="action right accept-btn last" href="<?= site_url('freelance/applications/negotiation/' . $application->id) ?>"><?= $action ?></a>
               <? endif ?>
             <? else : ?>
-              <a class="action right resend-btn last" href="<?= site_url('freelance/applications/negotiation/' . $application->id . '/1') ?>">Re-send Offer</a>
+              <a class="action right resend-btn last" href="<?= site_url('freelance/applications/negotiation/' . $application->id . '/1') ?>">Modify Offer</a>
             <? endif ?>
           <? endif ?>
         </div>

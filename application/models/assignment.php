@@ -988,9 +988,9 @@ class Assignment extends BaseProject
                 break;
             }
 
-            if( $should_include && $update2->type == 1
-                && strtotime($update2->timestamp) >= strtotime($update1->start_timestamp)
-                && strtotime($update2->timestamp) <= strtotime($update1->end_timestamp) )
+            if( $should_include &&
+                strtotime($update2->timestamp) >= strtotime($update1->start_timestamp) &&
+                strtotime($update2->timestamp) <= strtotime($update1->end_timestamp) )
             {
               $total += strtotime($update1->end_timestamp) - strtotime($update1->start_timestamp);
               unset( $updates[$second_key] );

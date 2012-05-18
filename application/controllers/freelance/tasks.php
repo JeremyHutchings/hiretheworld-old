@@ -670,7 +670,8 @@ class Tasks extends CI_Controller {
                             ->group_by('id')
                             ->get('fr_assignments')->result();
 
-    $period = date('YW') - 1;
+    $period = strtotime( '-1 week ');
+    $period = date('YW', $period);
     $processed_objects = 0;
 
     foreach( $assignments as $assignment )
