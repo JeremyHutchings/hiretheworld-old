@@ -118,7 +118,9 @@ class Ledger_email extends Ledger
 
     $data['user_name'] = $this->_user->user_name;
     $data['amount'] = $amount;
+
     $data['method'] = $payment_method->cardType();
+
     $data['currency'] = $currency;
     $data['invoice_id'] = $invoice_id;
     $data['note'] = $note;

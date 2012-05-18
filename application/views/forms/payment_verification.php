@@ -45,6 +45,8 @@
       <a class="action medium pmi-fallr-submit-btn" href="#">Submit</a>
       <? if( !isset($in_workroom) ) : ?>
         <a class="action medium pmi-fallr-close-btn" href="#">Cancel</a>
+      <? else: ?>
+        <a class="action medium" href="<?= site_url() ?>">Back to Dashboard</a>
       <? endif ?>
     </div>
   </div>

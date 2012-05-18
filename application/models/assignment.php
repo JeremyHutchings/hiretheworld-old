@@ -74,6 +74,12 @@ class Assignment extends BaseProject
    */
   public $percent_complete;
 
+  /**
+   * @var {boolean} do we show the unverified warning? (defaults to 1)
+   * @access public
+   */
+  public $warn_unverified;
+
   // Any NON-DB Attribute MUST start with _
   static $_LOG_TYPES = array (
     'job_offer_accepted'      => 160,   //A job offer has been accepted and the assignment has started. Check message text for job id.
@@ -111,6 +117,9 @@ class Assignment extends BaseProject
   {
     parent::__construct();
     $this->_table = 'fr_assignments';
+
+    // warn_unverified defaults to 1
+    $this->warn_unverified = 1;
 
     $this->_project_type = 101; // arbitrary number
     $this->_project_field_status = '';
