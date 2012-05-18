@@ -89,6 +89,30 @@ class Assignments extends CI_Controller
     $this->mine();
   }
 
+  /**
+   * confirm unverified warning (for freelancer)
+   *
+   * $id is the assignment id
+   *
+   * @param integer
+   */
+  public function confirmUnverifiedWarning($id)
+  {
+    if (!$this->auth_user->exists())
+    {
+      return;
+    }
+
+    $this->assignment->read($id);
+    if ((!$this->assignment->exists()) || ($this->auth_user->id != $this->assignment->provider()->id))
+    {
+      return;
+    }
+
+    $this->assignment->warn_unverified = 0;
+    $this->assignment->save();
+  }
+
   public function view($id)
   {
     if( $this->auth_user->inContract($id) or $this->auth_user->isAdministrator() )
@@ -668,7 +692,6 @@ class Assignments extends CI_Controller
 
   public function timeline($id, $date = null, $scale = 'day')
   {
-
     if( $this->auth_user->inContract($id) or $this->auth_user->isAdministrator() )
     {
       $this->assignment->read($id);

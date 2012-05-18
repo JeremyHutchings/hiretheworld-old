@@ -3,7 +3,7 @@
     <? if ($this->auth_user->owns($job)): ?>
       <? $data['in_workroom'] = true; ?>
       <?= $this->load->view('forms/payment_verification.php', $data) ?>
-    <? else: ?>
+    <? elseif ($assignment->warn_unverified): ?>
       <?= $this->load->view('freelance/assignments/unverified-warning.php') ?>
     <? endif ?>
   <? endif ?>
