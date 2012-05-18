@@ -1069,7 +1069,7 @@ class HTW_User extends BaseModel
                       ->where_in('status',$status)
                       ->get('payment_methods')->result();
 
-    return $result;
+    return $results;
   }
 
   /**
