@@ -29,7 +29,7 @@
     $no_change = true;
     foreach( contract_terms::$_TERMS_FIELDS as $field )
     {
-      if( $prev_terms->$field !== null && $latest_terms->$field !== $prev_terms->$field && !$hired )
+      if( $prev_terms->$field !== null && $latest_terms->$field !== $prev_terms->$field )
       {
         $changed[$field] = true;
 
@@ -229,7 +229,7 @@
           <? if( $latest_terms->job_type == 'h' ) : ?>
             <div class="term">
               <div class="term-title">Rate:</div>
-              <div class="term-value"><?= money($latest_terms->bid(), true) . '<span class="small">/hr</span>' ?></div>
+              <div class="term-value"><?= money($latest_terms->bid(), false) . '<span class="small">/hr</span>' ?></div>
             </div>
             <div class="term">
               <div class="term-title">Hours/week:</div>
@@ -246,12 +246,12 @@
             <? $increment = '/' . $latest_terms->getUnitName() ?>
             <div class="term">
               <div class="term-title">Rate:</div>
-              <div class="term-value"><?= money($latest_terms->bid(), true) . '<span class="small">' .$increment . '</span>' ?></div>
+              <div class="term-value"><?= money($latest_terms->bid(), false) . '<span class="small">' .$increment . '</span>' ?></div>
             </div>
           <? else : ?>
             <div class="term">
               <div class="term-title">Budget:</div>
-              <div class="term-value"><?= money($latest_terms->bid(), true) ?></div>
+              <div class="term-value"><?= money($latest_terms->bid(), false) ?></div>
             </div>
           <? endif ?>
         </div>

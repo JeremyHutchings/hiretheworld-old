@@ -162,8 +162,8 @@ class contract_terms extends BaseModel
   /** @var static array */
   static $_TIMELINE_SETTINGS = array(
     0 => 'None',
-    1 => 'Unscheduled Screen-shots',
-    2 => 'Freelance Controlled',
+    1 => 'System Controlled Screen-shots',
+    2 => 'Freelancer Controlled Screen-shots',
     3 => 'Text Updates Only'
   );
 
