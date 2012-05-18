@@ -860,7 +860,8 @@ class Applications extends CI_Controller
       $assignment->end_date = null;
 
       // Save the provider title
-      $this->application->provider_title = $this->application->terms()->position_title;
+      $this->application->provider_title = isset($this->application->terms()->position_title) ? $this->application->terms()->position_title : $this->application->job()->title;
+      $this->application->save();
 
       $should_fund = false;
       if( $this->application->terms()->isHourly() )
@@ -874,11 +875,11 @@ class Applications extends CI_Controller
         $should_fund = Ledger::ge($amount, Operation::$_MIN_IMMEDIATE_AMOUNT);
       }
 
-      $should_fund |= $amount > 0 && is_array($payment_info);
+      $should_fund = $should_fund || ($amount > 0 && (is_array($payment_info) || $this->auth_user->id != $employer->id));
 
       $amounts = $this->operation->rawFRAmountParts($assignment, $amount);
 
-      if ( ($should_fund && (Ledger::fundUser_toAmt($amounts->total, $employer->id, $payment_info) === false)) )
+      if ( $should_fund && (Ledger::fundUser_toAmt($amounts->total, $employer->id, $payment_info) === false) )
       {
         // Doing this inside for cases when a new payment method is added by fundUser_toAmt(). Could be a timing issue.
         if( (count($employer->getAvailablePaymentMethods()) == 0 && !$employer->canVerifyBalance($amounts->total)) )

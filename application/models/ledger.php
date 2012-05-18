@@ -1613,6 +1613,7 @@ class Ledger extends BaseModel
       // send failure email to admin
       if ($amount > 0)
       {
+
         $ci->ledger_email->failure($amount, $user_id, $payment_method, $currency, $note, $invoice_id, $parent_id);
       }
 
@@ -3953,6 +3954,15 @@ class Ledger extends BaseModel
     if ($user->exists())
     {
       $payment_method = $user->primaryPaymentMethod();
+
+      if( !$payment_method->exists() )
+      {
+        $payment_methods = $payment_method->get(array('status' => 'inProgress'), 'date desc', 1);
+
+        if (count($payment_methods))
+          $payment_method->load($payment_methods[0]);
+      }
+
       self::$_PAYMENT_METHOD_ID_CACHE[$user_id] = ($payment_method->exists()) ? $payment_method->id : null;
 
       return self::$_PAYMENT_METHOD_ID_CACHE[$user_id];
