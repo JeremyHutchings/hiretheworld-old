@@ -19,8 +19,9 @@
 
   if ($output_analytics) {
     // Output any conversion codes or events set by controllers
-    if ($assets['head_top_code']) {
-      echo $assets['head_top_code'];
+    $head_top_code = $this->session->flashdata('head_top_code');
+    if ($head_top_code) {
+      echo $head_top_code;
     }
 
     // Output the default head top code which is output on every page
