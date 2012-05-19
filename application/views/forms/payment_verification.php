@@ -46,7 +46,7 @@
       <? if( !isset($in_workroom) ) : ?>
         <a class="action medium pmi-fallr-close-btn" href="#">Cancel</a>
       <? else: ?>
-        <a class="action medium" href="<?= site_url() ?>">Back to Dashboard</a>
+        <a class="action silver medium" href="<?= site_url() ?>">Back to Dashboard</a>
       <? endif ?>
     </div>
   </div>

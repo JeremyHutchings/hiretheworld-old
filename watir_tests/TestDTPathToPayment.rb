@@ -186,7 +186,7 @@ class TestDTPathToPayment < Test::Unit::TestCase
     $b.link(:id, 'from-contest-details').click
     wait_for_ajax
     # Blank info
-    $b.link(:id, 'from-start-contest').click
+    $b.link(:id, 'form-start-contest').click
     assert_true $b.text_field(:name, 'cardOwner').class_name.include? "notok"
     assert_true $b.text_field(:name, 'cardNumber').class_name.include? "notok"
     assert_true $b.text_field(:name, 'CVDNumber').class_name.include? "notok"
@@ -195,7 +195,7 @@ class TestDTPathToPayment < Test::Unit::TestCase
     assert_true $b.text_field(:name, 'email_address').class_name.include? "notok"
 
     form_fill_third_page 'bad_name'
-    $b.link(:id, 'from-start-contest').click
+    $b.link(:id, 'form-start-contest').click
 
     #assert_true $b.text_field(:name, 'name').class_name.include? "notok"
     #assert_true $b.text_field(:name, 'public_description').class_name.include? "notok"
@@ -226,7 +226,7 @@ class TestDTPathToPayment < Test::Unit::TestCase
     wait_for_ajax
 
     form_fill_third_page
-    $b.link(:id, 'from-start-contest').click
+    $b.link(:id, 'form-start-contest').click
     wait_for_ajax
 
     assert $b.text.include? 'Congratulations'
@@ -264,7 +264,7 @@ class TestDTPathToPayment < Test::Unit::TestCase
     wait_for_ajax
 
     form_fill_third_page
-    $b.link(:id, 'from-start-contest').click
+    $b.link(:id, 'form-start-contest').click
     wait_for_ajax
 
     assert $b.text.include? 'Congratulations'
@@ -289,7 +289,7 @@ class TestDTPathToPayment < Test::Unit::TestCase
     wait_for_ajax
 
     form_fill_third_page
-    $b.link(:id, 'from-start-contest').click
+    $b.link(:id, 'form-start-contest').click
     wait_for_ajax
 
     assert $b.text.include? 'Congratulations'
@@ -314,7 +314,7 @@ class TestDTPathToPayment < Test::Unit::TestCase
     wait_for_ajax
 
     form_fill_third_page 'good autofill'
-    $b.link(:id, 'from-start-contest').click
+    $b.link(:id, 'form-start-contest').click
     wait_for_ajax
 
     assert $b.text.include? 'Congratulations'
@@ -423,7 +423,7 @@ class TestDTPathToPayment < Test::Unit::TestCase
 
     $b.link(:id, 'ok-promo').click
 
-    $b.link(:id, 'from-start-contest').click
+    $b.link(:id, 'form-start-contest').click
     wait_for_ajax
 
     assert $b.text.include? 'Congratulations'
@@ -469,17 +469,17 @@ class TestDTPathToPayment < Test::Unit::TestCase
 
     form_fill_third_page 'good US'
     $b.text_field(:name, 'email_address').set('wtf@somedomainthatdoesntexist.com')
-    $b.link(:id, 'from-start-contest').click
+    $b.link(:id, 'form-start-contest').click
     wait_for_ajax
     assert_true $b.text_field(:name, 'email_address').class_name.include? "notok"
 
     $b.text_field(:name, 'email_address').set('wtf')
-    $b.link(:id, 'from-start-contest').click
+    $b.link(:id, 'form-start-contest').click
     wait_for_ajax
     assert_true $b.text_field(:name, 'email_address').class_name.include? "notok"
 
     $b.text_field(:name, 'email_address').set('han_solo@mailinator.com')
-    $b.link(:id, 'from-start-contest').click
+    $b.link(:id, 'form-start-contest').click
     wait_for_ajax
 
     assert $b.text.include? 'Congratulations'
@@ -503,7 +503,7 @@ class TestDTPathToPayment < Test::Unit::TestCase
 
     $b.radio(:id, 'pay-with-paypal').set
     form_fill_third_page 'paypal'
-    $b.link(:id, 'from-start-contest').click
+    $b.link(:id, 'form-start-contest').click
 
     wait_for_ajax
     assert_true $b.text.include? "PayPal"
@@ -523,7 +523,7 @@ class TestDTPathToPayment < Test::Unit::TestCase
 
     $b.radio(:id, 'pay-with-paypal').set
     form_fill_third_page 'paypal autofill'
-    $b.link(:id, 'from-start-contest').click
+    $b.link(:id, 'form-start-contest').click
 
     wait_for_ajax
     assert_true $b.text.include? "PayPal"

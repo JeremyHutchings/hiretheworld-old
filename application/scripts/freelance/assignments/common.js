@@ -35,4 +35,24 @@ $(function()
       $.fallr('hide');
     });
   }
+
+  if( $('#virtual-office-download-fallr').length )
+  {
+    $.fallr('show',
+    {
+      icon: 'warning',
+      content: $('#virtual-office-download-fallr').html(),
+      position: 'center',
+      width: '650px',
+      zIndex: 90,
+      buttons: null
+    },function() {
+      // Make sure the fallr doesn't disable the footer
+      $('.nav-footer').css(
+      {
+        zIndex: 91,
+        position: 'relative'
+      });
+    });
+  }
 });
