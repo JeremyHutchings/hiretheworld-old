@@ -109,10 +109,17 @@
 ?>
 <div class="span-18 prepend-1">
   <div class="escrow-amount-container">
-    <div class="escrow-amount">
-      In Escrow: <?= money($in_escrow) ?>
-      <?= zenhelp('escrow-protected', 'To learn more about how to use escrow to stay protected, click <a href="http://hiretheworld.zendesk.com/entries/20957086-how-to-use-escrow-step-by-step-guide" target="_blank">here</a>.') ?>
-    </div>
+    <? if (!$assignment->contract_terms()->isHourly()): ?>
+      <div class="escrow-amount">
+        <? if ($this->auth_user->owns($job) || $assignment->client()->canVerifyBalance($ledger->summary->total, $assignment->project_get_project_id())): ?>
+          In Escrow: <?= money($in_escrow) ?>
+          <?= zenhelp('escrow-protected', 'To learn more about how to use escrow to stay protected, click <a href="http://hiretheworld.zendesk.com/entries/20957086-how-to-use-escrow-step-by-step-guide" target="_blank">here</a>.') ?>
+        <? else: ?>
+          In Escrow: <span class="warning"><?= money($in_escrow) ?> Unverified!</span>
+          <?= zenhelp(false, 'The escrow deposit for this project is currently unverified and may not be withdrawn.  Please remind your employer to verify his or her funds.') ?>
+        <? endif ?>
+      </div>
+    <? endif ?>
     <? if ($show_escrow_buttons): ?>
       <? if ($this->auth_user->owns($job)): ?>
         <? if (!$assignment->contract_terms()->isHourly()): ?>
@@ -126,8 +133,6 @@
             <? endif ?>
           </div>
         <? endif ?>
-      <? elseif (!$assignment->client()->canVerifyBalance($ledger->summary->total, $assignment->project_get_project_id())): ?>
-        Escrow Deposit Unverified! <?= zenhelp(false, 'The escrow deposit for this project is currently unverified and may not be withdrawn.  Please remind your employer to verify his or her funds.') ?>
       <? endif ?>
     <? elseif ($assignment->isEnded() && ($in_escrow)): ?>
       <div class="withdraw-escrow-container">
