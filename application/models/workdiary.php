@@ -107,13 +107,13 @@ class WorkDiary extends BaseModel
 
     // Prepare timestamps for insertion into the db
     if(isset($postData['timestamp']))
-      $postData['timestamp'] = date("Y-m-d H:i:s", $postData['timestamp']);
+      $postData['timestamp'] = gmdate("Y-m-d H:i:s", $postData['timestamp']/1000);
 
     if(isset($postData['start_timestamp']))
-      $postData['start_timestamp'] = date("Y-m-d H:i:s", $postData['start_timestamp']);
+      $postData['start_timestamp'] = gmdate("Y-m-d H:i:s", $postData['start_timestamp']/1000);
 
     if(isset($postData['end_timestamp']))
-      $postData['end_timestamp'] = date("Y-m-d H:i:s", $postData['end_timestamp']);
+      $postData['end_timestamp'] = gmdate("Y-m-d H:i:s", $postData['end_timestamp']/1000);
 
 
     if( !$id )
