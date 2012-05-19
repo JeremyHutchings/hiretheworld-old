@@ -256,7 +256,7 @@
         <? endif ?>
       </div>
   <? if( $editting ) : ?>
-      <input type="submit" class="action right send-btn" value="Send Offer" />
+      <a class="action right send-btn" href="#">Send Offer</a>
     </form>
   <? else : ?>
     <? // Cannot cofirm your own offer // ?>
@@ -284,7 +284,7 @@
           <?= form_hidden('job_id', $job->id); ?>
           <?= form_hidden('application_id', $application->id); ?>
           <?= form_hidden('terms_id', $latest_terms->id); ?>
-          <input type="submit" class="action confirm-btn" value="Confirm" />
+          <a class="action confirm-btn" href="#">Confirm</a>
         </form>
       </div>
     <? endif ?>

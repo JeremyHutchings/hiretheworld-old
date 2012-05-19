@@ -296,6 +296,12 @@ $(function()
     $('form#contract-form').submit();
   });
 
+  $('.confirm-btn').click(function(ev)
+  {
+    ev.preventDefault();
+    $('form#payment-form').submit();
+  });
+
   $('#timeline_2').click(function()
   {
     $('#interval').val(60);
