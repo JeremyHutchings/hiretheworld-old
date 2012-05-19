@@ -131,6 +131,7 @@ $(function(){
     if (bid >= getMinBid())
     {
       calculate_upfront();
+      $(this).keyup();
     }
 
   }).keyup();
