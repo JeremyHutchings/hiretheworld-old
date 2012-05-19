@@ -1,10 +1,17 @@
 <div id="content" class="container prepend-top workroom">
-  <? if ($should_verify): ?>
-    <? if ($this->auth_user->owns($job)): ?>
-      <? $data['in_workroom'] = true; ?>
-      <?= $this->load->view('forms/payment_verification', $data) ?>
-    <? elseif ($assignment->warn_unverified): ?>
-      <?= $this->load->view('freelance/assignments/unverified-warning.php') ?>
+  <? if( $assignment->contract_terms()->isHourly() &&
+        $assignment->contract_terms()->project_timeline != 0 &&
+        empty($this->auth_user->vo_last_update) &&
+        !$this->auth_user->owns($assignment) ) : ?>
+    <?= $this->load->view('freelance/assignments/virtual-office-download-fallr') ?>
+  <? else : ?>
+    <? if ($should_verify): ?>
+      <? if ($this->auth_user->owns($job)): ?>
+        <? $data['in_workroom'] = true; ?>
+        <?= $this->load->view('forms/payment_verification', $data) ?>
+      <? elseif ($assignment->warn_unverified): ?>
+        <?= $this->load->view('freelance/assignments/unverified-warning.php') ?>
+      <? endif ?>
     <? endif ?>
   <? endif ?>
 
