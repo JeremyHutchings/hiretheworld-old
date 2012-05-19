@@ -2884,6 +2884,22 @@ class Users extends CI_Controller {
   }
 
 
+  /*
+  * Update the user's vo_last_update
+  * field and redirect to tools
+  */
+  public function downloadVOA()
+  {
+    if( !$this->auth_user->loggedIn() )
+    {
+      redirect('home');
+    }
+    $this->auth_user->vo_last_update = date('Y-m-d H:i:s');
+    $this->auth_user->save();
+    redirect('tools');
+  }
+
+
   /**********************************************************
     PRIVATE FUNCTIONS
    ***********************************************************/
