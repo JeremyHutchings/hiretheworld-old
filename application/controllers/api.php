@@ -292,12 +292,12 @@ class Api extends CI_Controller
       $id = $query[0]->id;
 
       $this->load->model('file');
-      $programLink = $this->file->get( array('source_id' => $id, 'type' => $this->file->type('client-software-windows')->id, 'mime_type' => 'application/zip') );
+      $programLink = $this->file->get( array('source_id' => $id, 'deleted' => 0, 'type' => $this->file->type('client-software-windows')->id, 'mime_type' => 'application/zip') );
       $programLink = $this->file->load($programLink[0]);
       $programLinkName = $programLink->name;
       $programLink = $programLink->link();
 
-      $programSigLink = $this->file->get( array('source_id' => $id, 'type' => $this->file->type('client-software-windows')->id, 'mime_type' => 'text/plain') );
+      $programSigLink = $this->file->get( array('source_id' => $id, 'deleted' => 0, 'type' => $this->file->type('client-software-windows')->id, 'mime_type' => 'text/plain') );
       $programSigLink = $this->file->load($programSigLink[0]);
       $programSigLinkName = $programSigLink->name;
       $programSigLink = $programSigLink->link();
@@ -309,8 +309,8 @@ class Api extends CI_Controller
 
       if($updateUpdater)
       {
-        $updaterLink = $this->file->get( array('source_id' => $updaterID, 'type' => $this->file->type('client-updater-'.$bucket)->id, 'mime_type' => 'application/zip') );
-        $updaterSigLink = $this->file->get( array('source_id' => $updaterID, 'type' => $this->file->type('client-updater-'.$bucket)->id, 'mime_type' => 'text/plain') );
+        $updaterLink = $this->file->get( array('source_id' => $updaterID, 'deleted' => 0, 'type' => $this->file->type('client-updater-'.$bucket)->id, 'mime_type' => 'application/zip') );
+        $updaterSigLink = $this->file->get( array('source_id' => $updaterID, 'deleted' => 0, 'type' => $this->file->type('client-updater-'.$bucket)->id, 'mime_type' => 'text/plain') );
 
         if(count($updaterLink) > 0 && count($updaterSigLink) > 0)
         {
