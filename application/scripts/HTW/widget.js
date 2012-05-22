@@ -10,6 +10,11 @@
         $(this).parents('#heard-about-us-message').css('display', 'none');
         $.post($('#base_url').val()+'users/closeSystemMessage/8');
       }
+
+      else if ($(this).parents('#email-verify-message').length == 1)
+      {
+        $(this).parents('#email-verify-message').css('display', 'none');
+      }
     }
   );
 
@@ -27,7 +32,7 @@
       }
   });
 
-  // Heard About Us Message
+  // Yellow Box Messages ("How did you hear about us?")
   $('form#heard-system-message').find('select[name=heard_id]').live('change', function(ev)
     {
       if($(this).val() != "")
@@ -57,9 +62,26 @@
           {
             $('form#heard-system-message').parent().parent().hide();
           }
-        }
-      );
-    }
-  );
+        });
+    });
 
+    $('#email-verify-yes').live('click', function(ev)
+    {
+      ev.preventDefault();
+
+      $.post($('#base_url').val()+'ajax/verifyEmail', function(response)
+      {
+        if (response.success)
+        {
+          $('#email-verify-yes').closest('.widget').hide();
+        }
+      }, 'json');
+
+    });
+
+    $('#email-verify-no').live('click', function(ev)
+    {
+      ev.preventDefault();
+      confirmEmail();
+    });
 });

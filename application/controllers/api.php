@@ -95,6 +95,10 @@ class Api extends CI_Controller
 
   protected function authenticate()
   {
+
+    $loginLog = $this->api_user->logClassMessage(HTW_User::$_LOG_TYPES['virtual_office_login']);
+    $this->api_user->logSetClassSuccessor($loginLog->id, HTW_User::$_LOG_TYPES['virtual_office_login']);
+
     return new response(array(
       'success'   => true,
       'global_id' => $this->api_user->id
@@ -194,6 +198,7 @@ class Api extends CI_Controller
     return $ret;
   }
 
+
   protected function post()
   {
     $className = $this->input->post('class');
@@ -201,6 +206,20 @@ class Api extends CI_Controller
 
     if( $ret->success )
     {
+      // this part is a hack because it modifies $_POST, but it
+      // shouldn't run unless the inuts client is giving us the wrong
+      // timestamp format
+      if (isset($_POST['timestamp']))
+      {
+        $timestamp = $_POST['timestamp'];
+        if (preg_match('/^\d+-\d+-\d+\s+\d+:\d+:\d+/', $timestamp, $matches))
+        {
+          $timestamp = strtotime($matches[0] . ' UTC') - $this->api_user->time_offset;
+          $_POST['timestamp'] = $timestamp * 1000;
+        }
+
+      }
+
       $res = $this->$className->apiPost($this->api_user, $this->input->post());
 
       // Save files if necessary
@@ -212,8 +231,9 @@ class Api extends CI_Controller
         $res = $this->file->upload('attachment', $this->$className, 'wdf', '*', false);
         if( $res['success'] and $this->file->isImage() )
         {
-          $this->file->createThumb(120);
+          $this->file->createThumb(120, 75);
           $res = true;
+          $this->file->release();
         }
         else $res = false;
       }
@@ -233,6 +253,16 @@ class Api extends CI_Controller
   public function check_client_version()
   {
     $client_version = $this->input->post('version');
+
+    $windows = 'Virtual Office Updater/Windows';
+    $osx = 'Virtual Office Updater/Mac OS X';
+
+    if(substr($_SERVER['HTTP_USER_AGENT'], 0, strlen($windows)) == $windows) // Windows
+      $bucket = 'windows';
+    else if(substr($_SERVER['HTTP_USER_AGENT'], 0, strlen($osx)) == $osx) // Mac OS X
+      $bucket = 'osx';
+    else // X11 (Linux, BSD, Solaris, etc.) or non updater
+      $bucket = 'x11';
 
     $this->db->select('id')->where('updater_change > 0')->where('version > ', $client_version)->order_by('version', 'DESC')->limit(1);
     $query = $this->db->get('client_software_versions');
@@ -262,32 +292,36 @@ class Api extends CI_Controller
       $id = $query[0]->id;
 
       $this->load->model('file');
-      $programLink = $this->file->get( array('source_id' => $id, 'type' => $this->file->type('client-software')->id, 'mime_type' => 'application/zip') );
+      $programLink = $this->file->get( array('source_id' => $id, 'type' => $this->file->type('client-software-windows')->id, 'mime_type' => 'application/zip') );
       $programLink = $this->file->load($programLink[0]);
       $programLinkName = $programLink->name;
       $programLink = $programLink->link();
 
-      $programSigLink = $this->file->get( array('source_id' => $id, 'type' => $this->file->type('client-software')->id, 'mime_type' => 'text/plain') );
+      $programSigLink = $this->file->get( array('source_id' => $id, 'type' => $this->file->type('client-software-windows')->id, 'mime_type' => 'text/plain') );
       $programSigLink = $this->file->load($programSigLink[0]);
       $programSigLinkName = $programSigLink->name;
       $programSigLink = $programSigLink->link();
 
+      $updaterLink = '';
+      $updaterSigLink = '';
+      $updaterLinkName = '';
+      $updaterSigLinkName = '';
+
       if($updateUpdater)
       {
-        $updaterLink = $this->file->get( array('source_id' => $updaterID, 'type' => $this->file->type('client-updater')->id, 'mime_type' => 'application/zip') );
-        $updaterLink = $this->file->load($updaterLink[0]);
-        $updaterLinkName = $updaterLink->name;
-        $updaterLink = $updaterLink->link();
+        $updaterLink = $this->file->get( array('source_id' => $updaterID, 'type' => $this->file->type('client-updater-'.$bucket)->id, 'mime_type' => 'application/zip') );
+        $updaterSigLink = $this->file->get( array('source_id' => $updaterID, 'type' => $this->file->type('client-updater-'.$bucket)->id, 'mime_type' => 'text/plain') );
 
-        $updaterSigLink = $this->file->get( array('source_id' => $updaterID, 'type' => $this->file->type('client-updater')->id, 'mime_type' => 'text/plain') );
-        $updaterSigLink = $this->file->load($updaterSigLink[0]);
-        $updaterSigLinkName = $updaterSigLink->name;
-        $updaterSigLink = $updaterSigLink->link();
-      }
-      else
-      {
-        $updaterLink = '';
-        $updaterSigLink = '';
+        if(count($updaterLink) > 0 && count($updaterSigLink) > 0)
+        {
+          $updaterLink = $this->file->load($updaterLink[0]);
+          $updaterLinkName = $updaterLink->name;
+          $updaterLink = $updaterLink->link();
+
+          $updaterSigLink = $this->file->load($updaterSigLink[0]);
+          $updaterSigLinkName = $updaterSigLink->name;
+          $updaterSigLink = $updaterSigLink->link();
+        }
       }
 
       $ret = new response
@@ -322,8 +356,6 @@ class Api extends CI_Controller
 
     $this->load->view('api/response-json', array('data' => $ret->toJSON()));
   }
-
-
   public function post_error()
   {
     if($this->input->post('error'))

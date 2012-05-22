@@ -181,6 +181,13 @@ div#filters-sidebar {
   float: left;
 }
 
+#results .payment-verified-icon
+{
+  float: right;
+  padding-right: 5px;
+  padding-top: 3px;
+}
+
 #browse .filter-form
 {
   background-color: #c6e5ff;

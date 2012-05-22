@@ -1,0 +1,318 @@
+<?
+  $who = ( $this->auth_user->owns($job) ) ? 'freelancer' : 'employer';
+  $header_title = ( $this->auth_user->owns($job) ) ? 'Freelancer' : 'Employer';
+  $header_user = ( $this->auth_user->owns($job) ) ? $application->provider() : $job->owner();
+
+  $employer = $job->owner();
+  $now = new DateTime(date('Y-m-d H:i:s'));
+  $expiry = new DateTime($latest_terms->expiry_date);
+  $time_diff = $expiry->diff($now);
+  $expired = $latest_terms->isExpired();
+
+  if( $latest_terms->user_id == $this->auth_user->id )
+  {
+    $changed_by = 'my-change';
+    $changed_text = '<div class="changed-by">Your change</div>';
+  }
+  else
+  {
+    $changed_by = 'their-change';
+    $changed_text = '<div class="changed-by">Their change</div>';
+  }
+
+  $initial_bid = (!empty($latest_terms->bid)) ? $latest_terms->bid : $job->budget;
+?>
+
+<? // Who is on this page for JS // ?>
+<?= form_hidden('who', $who); ?>
+
+<div id="content" class="container negotiation">
+  <h1 class="heading span-24">Contract Proposal</h1>
+  <p class="contract-note span-24">
+    <? if( $editting ) : ?>
+      By clicking Send Offer, you agree to the terms and the contract will be sent to the <?= $who ?> to review. <br />
+      If they accept within the time frame you propose, the contract will begin immediately.
+    <? else : ?>
+      <? if( !$this->auth_user->owns($latest_terms) ) : ?>
+        By clicking confirm, you agree to the terms and the contract will begin.
+      <? endif ?>
+    <? endif ?>
+  </p>
+  <div class="span-24">
+    <div id="contract" class="container span-17">
+      <div class = "span-17 last contract-header">
+        <div class = "span-17 last top">
+          <div class="span-1 align-center" id = "avatar-container">
+            <a href="<?= site_url('profile/').$header_user->_uri->user_name ?>" class="font-blue">
+              <img src="<?= $header_user->avatar(68) ?>" class="avatar"  alt ="&nbsp"/>
+            </a>
+          </div>
+          <div class="span-8 last contract-employer">
+            <?= $header_title ?>: <br />
+            <h2><?= $header_user->_html->displayName(false) ?></h2>
+          </div>
+          <div class="span-8 last">
+            <div class="span-1 last">
+              <? $country = $header_user->address()->country(); ?>
+              <img src="<?= site_url('application/images/flags/' . $country->_uri->flag()) ?>" alt="flag of <?= $country->_html->name ?>" title="<?= $country->_html->name ?>" />
+            </div>
+            <div class="left"><?= $country->_html->name ?></div>
+            <div class="divider"></div>
+          </div>
+          <? // NOT SHOWING STATUS FOR NOW // ?>
+          <? if( !$editting && false ) : ?>
+            <div class="offer-status">
+              <? if( !$expired ) : ?>
+                <div class="offer-title">contract will start right away if accepted within</div>
+                <div class="offer-expiry">
+                  <? if( $time_diff->days > 0) : ?>
+                    <?= $time_diff->format('%a days') ?>
+                  <? elseif( $time_diff->h > 0 ) : ?>
+                    <?= $time_diff->format('%h hours') ?>
+                  <? elseif( $time_diff->i > 0 ) : ?>
+                    <?= $time_diff->format('%i minutes') ?>
+                  <? endif ?>
+                </div>
+              <? endif ?>
+            </div>
+          <? endif ?>
+        </div>
+      </div>
+  <? // Contract Body // ?>
+  <? if( $editting ) : ?>
+    <form action="<?= site_url('freelance/applications/createOffer') ?>" method="post" id="contract-form" >
+      <?= form_hidden('application_id', $application->id) ?>
+      <?= form_hidden('job_id', $job->id) ?>
+      <?= form_hidden('initial_bid', $initial_bid) ?>
+    <? endif ?>
+      <div class="contract-body span-17">
+        <div class="term-row <?= $changed['position_title'] ? $changed_by : '' ?>">
+          <div class="term-title">Position Title:</div>
+          <div class="term-value">
+            <? $position_title = isset($latest_terms->position_title) ? $latest_terms->position_title : $job->title ?>
+            <?= $editting ? '<input type="text" value="' . $position_title . '" name="position_title" id="position_title"/>' : $position_title ?>
+          </div>
+          <?= $changed['position_title'] ? $changed_text : '' ?>
+        </div>
+        <div class="term-row <?= $changed['job_type'] ? $changed_by : '' ?>">
+          <div class="term-title">Job Type:</div>
+          <div class="term-value">
+            <? if( $editting ) : ?>
+              <select name="job_type">
+                <? foreach( contract_terms::$_JOB_TYPES as $val=>$type ) : ?>
+                  <option <?= $latest_terms->job_type == $val ? 'selected' : ''?> value="<?=$val?>"><?= $type ?></option>
+                <? endforeach ?>
+              </select>
+            <? else : ?>
+              <?= $latest_terms->type() ?>
+            <? endif ?>
+          </div>
+          <?= $changed['job_type'] ? $changed_text : '' ?>
+        </div>
+        <div class="term-row workload-row <?= $changed['workload'] ? $changed_by : '' ?> <?= !$latest_terms->isHourly() ? 'hidden' : '' ?>">
+          <div class="term-title">Hours per week:</div>
+          <div class="term-value">
+            <? if( $editting ) : ?>
+              <?= form_dropdown('workload', job::$_WORK_LOADS, $latest_terms->workload, 'id="workload" class="required"') ?>
+            <? else : ?>
+              <?= job::$_WORK_LOADS[$latest_terms->workload] ?>
+            <? endif ?>
+          </div>
+          <?= $changed['workload'] ? $changed_text : '' ?>
+        </div>
+        <? if( $latest_terms->isHourly() ) : ?>
+          <div class="term-row bid-row <?= $changed['bid'] ? $changed_by : '' ?>">
+            <div class="term-title">Rate:</div>
+            <div class="term-value">
+              <?= $editting ? '$ <input type="text" value="' . $latest_terms->bid() . '" name="bid" id="bid" class="required currency"/> <span id="unit-div">/hr</span>' : money($latest_terms->bid(), false) ?>
+            </div>
+            <?= $changed['bid'] ? $changed_text : '' ?>
+          </div>
+        <? elseif ( $latest_terms->isPerUnit() ) : ?>
+          <div class="term-row bid-row <?= ($changed['bid'] || $changed['unit_name']) ? $changed_by : '' ?>">
+            <div class="term-title">Rate:</div>
+            <div class="term-value">
+              <? $unit = isset($latest_terms->unit_name) ? $latest_terms->unit_name : 'unit' ?>
+              <? if( $editting ) : ?>
+                $ <input type="text" value="<?= $latest_terms->bid() ?>" name="bid" id="bid" class="required currency"/><span id="unit-div"> / <input type="text" value="<?= $unit ?>" name="unit_name" id="unit_name"/></span>
+              <? else : ?>
+               <?= money($latest_terms->bid(), false) ?>/<?=$unit ?>
+              <? endif ?>
+            </div>
+            <?= $changed['bid'] ? $changed_text : '' ?>
+          </div>
+        <? else : ?>
+          <div class="term-row bid-row <?= $changed['bid'] ? $changed_by : '' ?>">
+            <div class="term-title">Budget:</div>
+            <div class="term-value">
+              <?= $editting ? '$ <input type="text" value="' . $latest_terms->bid() . '" name="bid" id="bid" class="required currency" />' : money($latest_terms->bid(), false) ?>
+            </div>
+            <?= $changed['bid'] ? $changed_text : '' ?>
+          </div>
+        <? endif ?>
+        <div class="term-row escrow-row <?= $changed['upfront_payment'] ? $changed_by : '' ?> <?= $latest_terms->isHourly() ? 'hidden' : '' ?>">
+          <div class="term-title">Initial Escrow Deposit:</div>
+          <div class="term-value">
+            <? if( $editting ) : ?>
+                $ <input type="text" value="<?= $latest_terms->isHourly() ? 0 : $latest_terms->upfront_payment ?>" class="currency" name="upfront_payment" id="upfront_payment"/>
+                <span class="upfront-percent-container <?= $latest_terms->isFixed() ? '' : 'hidden' ?>">
+                  or % <input type="text" value="<?= $latest_terms->isFixed() ? $latest_terms->upfrontPaymentPercent() : 0 ?>" name="upfront_percent" id="upfront_percent" class="digits flipIt"/>
+                </span>
+            <? else : ?>
+             <?= $latest_terms->upfrontPayment() ?>
+            <? endif ?>
+            <?= zenhelp(false, 'This escrow deposit will be funded immediately upon being hired. <a href="http://hiretheworld.zendesk.com/entries/20957086-how-to-use-escrow-step-by-step-guide" target="_blank">More about escrow</a>.') ?>
+          </div>
+          <?= $changed['upfront_payment'] ? $changed_text : '' ?>
+        </div>
+        <div class="term-row <?= $changed['estimated_end_date'] ? $changed_by : '' ?>">
+          <div class="term-title">Deadline:</div>
+          <div class="term-value">
+            <?= form_hidden('min_date', date('M j,Y', strtotime('+1 day'))) ?>
+            <?= form_hidden('current_date', date('M j,Y', strtotime($latest_terms->estimated_end_date))) ?>
+            <? $deadline = date('M j,Y', strtotime($latest_terms->estimated_end_date)) ?>
+            <? if( $editting ) : ?>
+              <input type="text" name="deadline" id="deadline" value="<?= $deadline ?>" />
+            <? else : ?>
+              <?=  $deadline ?>
+            <? endif ?>
+          </div>
+          <?= $changed['estimated_end_date'] ? $changed_text : '' ?>
+        </div>
+        <div class="term-row timeline-row billing-btn <?= !$latest_terms->isHourly() || !$editting ? 'hidden' : '' ?>">
+          <div class="term-title">
+            Project Timeline:
+            <? if( $this->auth_user->owns($job) ) : ?>
+              <?= zenhelp(false, 'This will allow you to review your freelancer\'s work through regular screen-shots and text updates. Learn more about <a href="https://hiretheworld.zendesk.com/entries/21429471-paying-hourly-virtual-office-step-by-step-guide">Project Timeline</a>.') ?>
+            <? else : ?>
+              <?= zenhelp(false, 'Project Timeline requires that applicants <a href="' . site_url('tools') . '" alt="Download Virtual Office">download</a> and install the Virtual Office application. Learn more about <a href="https://hiretheworld.zendesk.com/entries/21429471-paying-hourly-virtual-office-step-by-step-guide">Project Timeline</a>.') ?>
+            <? endif ?>
+          </div>
+          <div class="term-value">
+            <input type="radio" name="auto-billing" id="standard" value="s" checked="checked" /><label for="standard">Standard Settings</label><?= zenhelp(false, contract_terms::$_TIMELINE_SETTINGS[1] . ' every 10 minutes.') ?>
+            <input type="radio" name="auto-billing" id="custom" value="c" /><label for="custom">Custom Settings</label>
+          </div>
+        </div>
+
+        <div id="autobilling-container" class="<?= $editting || !$latest_terms->isHourly() ? 'hidden' : '' ?>">
+          <div class="term-row timeline-row <?= $changed['project_timeline'] ? $changed_by : '' ?>">
+            <div class="term-title">Project Timeline Preference:</div>
+            <div class="term-value">
+              <? if( $editting ) : ?>
+                <? $descriptions = $this->auth_user->owns($job) ? contract_terms::$_TIMELINE_DESCRIPTIONS_EMPLOYER : contract_terms:: $_TIMELINE_DESCRIPTIONS_FREELANCER ?>
+                <? foreach( contract_terms::$_TIMELINE_SETTINGS as $val=>$name ) : ?>
+                  <? // CANNOT TURN AUTOBILLING OFF FOR HOURLY JOBS // ?>
+                  <? if($val == 0) continue; ?>
+                  <input type="radio" class="not-required" value="<?= $val ?>" <?= $latest_terms->project_timeline == $val ? 'checked="checked"' : '' ?> id="timeline_<?= $val?>" name="project_timeline" /><label for="timeline_<?= $val ?>"><?= $name ?></label><?= zenhelp(false, $descriptions[$val]) ?><br />
+                <? endforeach ?>
+              <? else : ?>
+                <?= contract_terms::$_TIMELINE_SETTINGS[$latest_terms->project_timeline] ?>
+              <? endif ?>
+            </div>
+            <?= $changed['project_timeline'] ? $changed_text : '' ?>
+          </div>
+
+          <div class="term-row interval-row <?= $changed['interval'] ? $changed_by : '' ?> <?= !$latest_terms->isHourly() ? 'hidden' : '' ?>">
+            <div class="term-title">Update Interval <?= $editting ? ' (in minutes):' : ':' ?></div>
+            <div class="term-value">
+              <? if( $editting ) : ?>
+                <input type="text" name="interval" id="interval" maxlength="3" value="<?= round($latest_terms->interval / 60000, 0) ?>" />
+              <? else : ?>
+                <?= round($latest_terms->interval / 60000, 0) ?> minutes
+              <? endif ?>
+            </div>
+            <?= $changed['interval'] ? $changed_text : '' ?>
+          </div>
+        </div>
+
+        <div class="term-row">
+          <div class="term-title">Job Description:</div>
+          <div class="term-value job-description"><?= $job->_html->description ?></div>
+        </div>
+        <div class="term-row">
+          <div class="term-title">Deliverables:</div>
+          <div class="term-value job-deliverables"><?= $job->_html->deliverables ?></div>
+        </div>
+        <? if( $editting ) : ?>
+          <? /*
+          <div class="term-row">
+            <div class="term-title">Make Offer Good for:</div>
+            <div class="term-value">
+              <select name="good_for" id="good_for">
+                <option value="7">7 days</option>
+                <option value="14">2 weeks</option>
+                <option value="21">3 weeks</option>
+                <option value="30">1 month</option>
+              </select>
+            </div>
+            <span class="expiry-note span-16">
+              *Contract will begin automatically if the <?= $who ?> accepts within this time
+            </span>
+          </div>
+          */ ?>
+          <span class="expiry-note span-16">
+            *Contract will begin automatically if the <?= $who ?> accepts this offer.
+          </span>
+        <? endif ?>
+      </div>
+  <? if( $editting ) : ?>
+      <a class="action right send-btn" href="#">Send Offer</a>
+    </form>
+  <? else : ?>
+    <? // Cannot cofirm your own offer // ?>
+    <? if( $latest_terms->user_id != $this->auth_user->id ) : ?>
+      <div class="confirm span-16">
+        <form action="<?= site_url('freelance/applications/hire') ?>" method="post" id="payment-form">
+          <? if( $this->auth_user->owns($job) ) : ?>
+            <? // IF HOURLY AND NO UPFRONT PAYMENT AND EMPLOYER HAS NO PAYMENT METHODS // ?>
+            <? if( $total == 0 && $latest_terms->isHourly() && count($employer->paymentMethods()) <= 0 ) : ?>
+              <? $total = 10 ?>
+            <? endif ?>
+
+            <? if( $total > 0 ) : ?>
+              <?= form_hidden('total', $total); ?>
+              <?= $this->load->view('forms/payment_methods') ?>
+              <br />
+              <div class="append-top left span-15">
+                <h2>Total: <span class="total"><?= money( $total ) ?></span></h2>
+                If the freelancer accepts the contract, your credit card will be charged <span class="total"><?= money( $total ) ?></span> to put
+                into the Escrow deposit. <br /><br />
+                By clicking "Confirm", you agree to the HiretheWorld <a href="#">terms of service</a>.
+              </div>
+            <? endif ?>
+          <? endif ?>
+          <?= form_hidden('job_id', $job->id); ?>
+          <?= form_hidden('application_id', $application->id); ?>
+          <?= form_hidden('terms_id', $latest_terms->id); ?>
+          <a class="action confirm-btn" href="#">Confirm</a>
+        </form>
+      </div>
+    <? endif ?>
+  <? endif ?>
+    </div>
+    <div class="span-20 contract-actions">
+      <? if( $editting ) : ?>
+        <? if( $this->auth_user->owns($job) ) : ?>
+          <a href="<?= site_url('freelance/jobs/applicants/' . $job->id) ?>">Cancel</a>
+        <? else : ?>
+          <a href="<?= site_url('freelance/applications/view/' . $job->id ) ?>">Cancel</a>
+        <? endif ?>
+      <? else : ?>
+        <? if( $latest_terms->user_id != $this->auth_user->id ) : ?>
+          <? if( $this->auth_user->owns($job) ) : ?>
+            <a href="<?= site_url('freelance/applications/reject/' . $application->id) ?>">Decline Offer</a>
+          <? else : ?>
+            <a href="<?= site_url('freelance/applications/declineJobOffer/' . $job->id) ?>">Decline Offer</a>
+          <? endif ?>
+          &nbsp;|&nbsp;<a href="<?= site_url('freelance/applications/negotiation/' . $application->id . '/1') ?>" >Counter Offer</a>
+          &nbsp;|&nbsp;
+          <? if( $this->auth_user->owns($job) ) : ?>
+            <a href="<?= site_url('freelance/jobs/applicants/' . $job->id) ?>">Cancel</a>
+          <? else : ?>
+            <a href="<?= site_url('freelance/applications/view/' . $job->id ) ?>">Cancel</a>
+          <? endif ?>
+        <? endif ?>
+      <? endif?>
+    </div>
+  </div>
+</div>

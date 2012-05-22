@@ -1,0 +1,1 @@
+cat dt_entries.sql | perl -pe "s/<br\s*\/?>/\n/ig" > out

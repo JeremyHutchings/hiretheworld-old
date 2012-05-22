@@ -104,22 +104,22 @@
               <? endif ?>
 
               <?= ( $hours > 0 && $mins > 1 ) ? ' and ' : '' ?>
-              
+
               <? if( $mins > 1) : ?>
                 <?= $mins ?> mins
               <? endif ?>
             </span>
             <span class="update-single-time hidden">
-              <? $time =  $updateObject->getTimeLogged() ?> 
+              <? $time =  $updateObject->getTimeLogged() ?>
               <? if( $time['hours'] > 0 ) : ?>
-                <?= $time['hours'] ?> hours and 
+                <?= $time['hours'] ?> hours and
               <? endif ?>
               <?= $time['mins'] ?> mins
             </span>
           </div>
         <? endif ?>
         <div class="update-date">
-            <span class="start-time"><?= date('g:ia', strtotime($updates[count($updates) - 1]->timestamp)) ?>+</span><span class="update-time hidden"><?= date('g:ia', strtotime($updateObject->timestamp)) ?></span>,&nbsp;<span class="update-type"><?= $updateObject->typeName() ?></span>
+            <span class="start-time"><?= date('g:ia', strtotime(convertUTCtoLocalString($updates[count($updates) - 1]->timestamp))) ?>+</span><span class="update-time hidden"><?= date('g:ia', strtotime($updateObject->timestamp)) ?></span>,&nbsp;<span class="update-type"><?= $updateObject->typeName() ?></span>
             <? if( $updateObject->is('delayed') ) : ?>
               <br />
               <em>Delayed</em>
@@ -133,7 +133,7 @@
         </div>
         <a class="open-close-btn expand">expand</a>
       </div>
-    </div> 
+    </div>
   <? else : ?>
     <div class="hidden collapse">
       <?= $this->load->view('assignments/update', array('collapsed'=>true)) ?>

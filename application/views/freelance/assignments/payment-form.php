@@ -2,7 +2,7 @@
 <? $in_escrow = Invoice::getRawEscrowAmount($assignment->project_get_project_id()) ?>
 <div class="span-17 prepend-1 append-1">
   <form id="payment-form" action="<?= site_url('freelance/assignments/processPayment') ?>" method="post">
-    <div id="job-type" class="hidden"><?= $assignment->job()->type ?></div>
+    <div id="job-type" class="hidden"><?= $assignment->type() ?></div>
     <?= form_hidden('source_id', $assignment->id, 'class="forget"') ?>
     <?= form_hidden('receiver', '', 'class="forget"') ?>
     <?= form_hidden('inescrow', $in_escrow) ?>
