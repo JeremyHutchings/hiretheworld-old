@@ -84,6 +84,7 @@ class Jobs extends CI_Controller {
       $this->load->model('file');
       $this->load->model('comment', 'comment', true);
       $this->load->model('comment', 'parent', true);
+      $this->load->helper('string_helper');
 
       $data['job'] = $this->job;
       $data['fileObj'] = $this->file;
@@ -108,50 +109,87 @@ class Jobs extends CI_Controller {
     }
   }
 
-  public function applicants($id)
+  public function load_terms()
+  {
+    $this->load->model('contract_terms', 'terms', true);
+    $this->terms->read($this->input->post('term_id'));
+
+    $data['success'] = false;
+    if( $this->terms->exists() && $this->terms->application()->canView($this->auth_user->id) )
+    {
+      $application = $this->terms->application();
+      //$data['terms'] = $this->terms;
+      $data['term_id'] = $this->terms->id;
+      $data['icon'] = $this->terms->getTypeIcon();
+      $data['job_type'] = $this->terms->job_type;
+      $data['upfront'] = $this->terms->upfrontPayment();
+      $data['bid'] = money($this->terms->bid(), true);
+      $data['workload'] = (isset($this->terms->workload) && $this->terms->workload != 0 ) ? contract_terms::$_WORK_LOADS[$this->terms->workload] : '';
+      $data['unit_name'] = $this->terms->getUnitName();
+      $data['interval'] = $this->terms->interval;
+      $data['deadline'] = date('M j, Y g:ia', strtotime($this->terms->estimated_end_date));
+      $data['timeline'] = contract_terms::$_TIMELINE_SETTINGS[$this->terms->project_timeline];
+      $data['side'] = ($this->terms->user_id == $application->employer_id) ? 'employer' : 'freelancer';
+      $data['date'] = date('M j, g:ia', strtotime($this->terms->date));
+      $data['success'] = true;
+    }
+
+    $data['data'] = json_encode($data);
+    $this->load->view('ajax-response', $data);
+  }
+
+  public function applicants($id = null)
   {
     $this->job->read($id);
 
-    if( $this->job->deleted and !$this->auth_user->isAdministrator() )
+    if( $this->job->exists() )
     {
-      $this->session->set_usermsg(9, 'The project posting you are trying to access has been deleted.');
-      redirect();
-    }
-    elseif( $this->auth_user->isAdministrator() or $this->auth_user->owns($this->job) )
-    {
-      // If the user is trying to view his own draft job posting - redirect him to the job editor page instead
-      if( $this->auth_user->owns($this->job) and $this->job->is('draft') )
+      if( $this->job->deleted and !$this->auth_user->isAdministrator() )
       {
-        $this->view($id);
-        return;
+        $this->session->set_usermsg(9, 'The project posting you are trying to access has been deleted.');
+        redirect();
       }
+      elseif( $this->auth_user->isAdministrator() or $this->auth_user->owns($this->job) )
+      {
+        // If the user is trying to view his own draft job posting - redirect him to the job editor page instead
+        if( $this->auth_user->owns($this->job) and $this->job->is('draft') )
+        {
+          $this->view($id);
+          return;
+        }
 
-      $this->load->model('file');
-      $this->load->model('comment', 'comment', true);
-      $this->load->model('contract', 'application', true);
-      $this->load->model('dt_user', 'dt_user', true);
-      $data['job'] = $this->job;
-      $data['fileObj'] = $this->file;
-      $data['dtUserObj'] = $this->dt_user;//for contests won
-      $data['commentObject'] = $this->comment;
-      $data['application'] = $this->application;
-      $data['deliveries'] = $this->durations();
-      $data['candidates'] = $this->job->candidates('active');
-      $data['invited_candidates'] = $this->job->candidates(array('queued', 'invited', 'invitation_declined'));
-      $data['rejected_candidates'] = $this->job->candidates(array('rejected', 'withdrawn'));
-      // View fileneme, assets and titles
-      $data['assets'] = get_assets('freelance/jobs/applicants');
-      $data['view'] = 'jobs/applicants';
-      $data['page'] = 'applicants';
-      $data['page_title'] = $this->job->title;
-      $data['page_description'] = '';
+        $this->load->model('file');
+        $this->load->model('comment', 'comment', true);
+        $this->load->model('contract', 'application', true);
+        $this->load->model('dt_user', 'dt_user', true);
+        $data['job'] = $this->job;
+        $data['fileObj'] = $this->file;
+        $data['dtUserObj'] = $this->dt_user;//for contests won
+        $data['commentObject'] = $this->comment;
+        $data['application'] = $this->application;
+        $data['deliveries'] = $this->durations();
+        $data['candidates'] = $this->job->candidates('active');
+        $data['invited_candidates'] = $this->job->candidates(array('queued', 'invited', 'invitation_declined'));
+        $data['rejected_candidates'] = $this->job->candidates(array('rejected', 'withdrawn'));
+        // View fileneme, assets and titles
+        $data['assets'] = get_assets('freelance/jobs/applicants');
+        $data['view'] = 'jobs/applicants';
+        $data['page'] = 'applicants';
+        $data['page_title'] = $this->job->title;
+        $data['page_description'] = '';
 
-      $this->load->view('includes/main', $data);
+        $this->load->view('includes/main', $data);
+      }
+      else
+      {
+        $this->session->set_usermsg(4, 'Please log in as this project\'s employer before viewing it.');
+        $this->view($id);
+      }
     }
     else
     {
-      $this->session->set_usermsg(4, 'Please log in as this project\'s employer before viewing it.');
-      $this->view($id);
+      $this->session->set_usermsg(9, 'The project posting you are trying to access does not exist.');
+      redirect('home');
     }
   }
 
@@ -292,7 +330,11 @@ class Jobs extends CI_Controller {
     if( $total < 0 )
       $total = 0;
 
-    if (($this->budgetType->deposit > $total) && (count($this->auth_user->paymentMethods('active')) === 0) && (count($this->auth_user->paymentMethods('inProgress')) === 0))
+    if (
+      ($this->budgetType->deposit > $total) &&
+      (count($this->auth_user->paymentMethods('active')) === 0) &&
+      (count($this->auth_user->paymentMethods('inProgress')) === 0) &&
+      !$this->auth_user->canVerifyBalance($total) )
     {
       $total = $this->budgetType->deposit;
     }
@@ -451,6 +493,56 @@ class Jobs extends CI_Controller {
       $this->job->unit_name = '(null)';
     }
 
+    //
+    // COMMENTING THIS BECAUSE WE ARE FORCING AUTOBILLING NOW
+    //
+    /*If auto bill is not selected disable it
+    if ( $this->input->post('project_timeline') )
+    {
+     if( $this->input->post('autobill') != 1)
+       $this->job->project_timeline = 0;
+    }*/
+
+    // Only hourly jobs can have project timeline
+    if( $this->job->type != 'h' )
+    {
+      $this->job->project_timeline = 0;
+      $this->job->interval = 0;
+    }
+    else
+    {
+      // FORCING RANDOM 10 MINS AUTOBILLING FOR HOURLY JOBS
+      $this->job->project_timeline = 1;
+      $this->job->interval = 10 * 60000;
+    }
+
+    //
+    // COMMENTING THIS BECAUSE WE ARE FORCING AUTOBILLING NOW
+    //
+    // Change minutes to miliseconds
+    /*if( $this->input->post('interval') )
+    {
+      // default to 10 minutes if a bad value is sent
+      if( !is_numeric($this->job->interval) || $this->job->interval > 1000 )
+        $this->job->interval = 10;
+
+      $this->job->interval = $this->job->interval * 60000;
+    }*/
+
+    if( !empty($this->job->duration) )
+    {
+
+      $this->load->model_only('contract_terms');
+
+      $start = date('Y-m-d');
+
+      // if we have a start date set, then use that
+      if( !empty($this->job->estimated_start_date) )
+        $start = $this->job->estimated_start_date;
+
+      $this->job->estimated_end_date = date('Y-m-d H:i:s', strtotime('+' . contract_terms::$_DELIVERY_DAYS[$this->job->duration] . ' days', strtotime($start)));
+    }
+
     // If the job doesn't exist yet, set the budget type
     // to basic
 
@@ -536,6 +628,7 @@ class Jobs extends CI_Controller {
           $job_cookie_name = $this->input->post('cookie_name');
 
         $job_cookie_expire = 5 * 365 * 24 * 60 * 60;
+        $cookie_object = new stdClass();
         $cookie_object->id = $this->job->id;
         $cookie_object->step = 1;
         $job_cookie = pre_ci_encode_encrypt_object( $cookie_object );
@@ -690,9 +783,22 @@ class Jobs extends CI_Controller {
           }
 
           if($moderation)
-            $this->session->set_usermsg(2, 'Congratulations on posting your new job! We will be reviewing your project over the next little while to ensure it meets our <a href="http://hiretheworld.zendesk.com/entries/20704772-the-job-moderation-process" target="HiretheWorld Help Centre">quality standards</a>. Once it is approved, it will be broadcast to thousands of potential candidates! In the meantime, be sure to confirm your email address and add a payment method to show candidates you\'re ready to start hiring!');
+          {
+            if ($this->job->deposit() == 0)  //if a basic job
+            {
+              $this->session->set_usermsg(2, 'Congratulations on posting your new job! We will be reviewing your project over the next little while to ensure it meets our <a href="http://hiretheworld.zendesk.com/entries/20704772-the-job-moderation-process" target="HiretheWorld Help Centre">quality standards</a>. Once it is approved, it will be broadcast to thousands of potential candidates!');
+            }
+
+            else
+            {
+              $this->session->set_usermsg(2, 'Congratulations on posting your new job! We will be reviewing your project over the next little while to ensure it meets our <a href="http://hiretheworld.zendesk.com/entries/20704772-the-job-moderation-process" target="HiretheWorld Help Centre">quality standards</a>. Once it is approved, it will be broadcast to thousands of potential candidates! In the meantime, be sure to add a payment method to show candidates you\'re ready to start hiring!');
+            }
+          }
+
           else
+          {
             $this->session->set_usermsg(2, 'Congratulations on posting a new project!');
+          }
 
           $this->session->set_flashdata('body_bottom_code', self::getConversionCode('p2h-completion', $this->job));
 

@@ -38,7 +38,7 @@
 
     <? if(!empty($entry->disclaimer)): ?>
       <h5>Disclaimer:</h5>
-      <p><?= nl2br($entry->_html->disclaimer) ?></p>
+      <p><?= nl2br(auto_link($entry->_html->disclaimer, 'both', true)) ?></p>
     <? endif ?>
 
     <? if( !$entry->project()->winnersSelected() or $this->auth_user->isAdministrator() ): ?>

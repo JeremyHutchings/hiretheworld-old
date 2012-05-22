@@ -144,6 +144,9 @@ function saveJob( params ) {
 }
 
 $(function() {
+
+  setRequired();
+
   $('form#job-form').validate({
     rules: {
       budget_general: {
@@ -152,6 +155,10 @@ $(function() {
           return (job_type == 'f') ? 10 : 5;
         },
         currencyMax: 50000
+      },
+      interval: {
+        min: 1,
+        max: 1000
       },
       user_name: {
         remote: $('#base_url').val() + 'validate/username'
@@ -397,16 +404,19 @@ $(function() {
         element = $('div.hourly');
         list_element = $('li.hourly');
         pricing_text = 'rate per hour?';
+        $('#autobilling-container').show();
         break;
       case 'f':
         element = $('div.fixed');
         list_element = $('li.fixed');
         pricing_text = 'total budget?';
+        $('#autobilling-container').hide();
         break;
       case 'p':
         element = $('div.per_unit');
         list_element = $('li.per_unit');
         pricing_text = 'per-unit price?';
+        $('#autobilling-container').hide();
         break;
       default:
         $('div.price').hide();
@@ -423,6 +433,8 @@ $(function() {
     $('li.job_type').children('label').addClass('hint');
     list_element.children('label').removeClass('hint');
     element.show();
+
+    setRequired();
 
   });
 
@@ -577,4 +589,5 @@ $(function() {
   });
 
   $('textarea').autoResize();
+
 });

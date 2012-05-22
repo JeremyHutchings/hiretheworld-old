@@ -588,6 +588,17 @@ img.badge {
  * escrow pages layout
  *
  ----------------------------------------*/
+.workroom span.warning {
+  color: red;
+  font-weight: bold;
+}
+
+.workroom .payment-verified-icon {
+  padding-right: 5px;
+  vertical-align: middle;
+  height: 17px;
+}
+
 .workroom span.required {
   color: red;
 }

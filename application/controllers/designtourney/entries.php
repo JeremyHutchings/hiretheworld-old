@@ -165,7 +165,7 @@ class Entries extends CI_Controller {
           else
             $disclaimer .= ' ( Must be Purchased - Amount not specified )';
         }
-        $br = "\n";
+        $br = '<br/>';
       }
     }
 

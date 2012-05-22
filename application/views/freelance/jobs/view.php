@@ -19,6 +19,12 @@
         <p><?= $job->workload() ?></p>
         <hr/>
       <? endif ?>
+      <? if( $job->project_timeline != 0 ): ?>
+        <h3>Project Timeline Preference</h3>
+        <?= zenhelp(false, 'To be hired for this position, applicants must have <a href="' . site_url('tools') . '" alt="Download Virtual Office">downloaded</a> and installed the Virtual Office application. Learn more about <a href="https://hiretheworld.zendesk.com/entries/21429471-paying-hourly-virtual-office-step-by-step-guide" alt="Project Timeline">Project Timeline</a>.'); ?>
+        <p><?= contract_terms::$_TIMELINE_SETTINGS[$job->project_timeline] ?> every <?= milisecondsToString($job->interval, true)->string ?></p>
+        <hr/>
+      <? endif ?>
       <? if( count( $job->files() ) ): ?>
         <h3>Files</h3>
         <ol>
@@ -48,7 +54,8 @@
         <div class="span-6 last">
           <strong>
           <? if( $job->owner()->primaryPaymentMethod()->is('active') ): ?>
-            <span class="green">Verified payment method</span>
+            <img src="<?= site_url('application/images/badges/PV-badge.png') ?>" alt="Verified" title="Payment Method Verified" style="padding-right: 5px; position: absolute" class="payment-verified-icon" />
+            <span class="green" style="padding-left: 35px">Verified payment method</span>
           <? elseif( $job->owner()->primaryPaymentMethod()->is('inProgress') ): ?>
             <span class="blue">Payment method verification in progress</span>
           <? else: ?>
