@@ -322,9 +322,29 @@ class Api extends CI_Controller
           $updaterSigLinkName = $updaterSigLink->name;
           $updaterSigLink = $updaterSigLink->link();
         }
-      }
 
-      $ret = new response
+        $ret = new response
+        (
+          array
+          (
+            'success' => true,
+            'version' => $version,
+            'updateUpdater' => $updateUpdater,
+            'forceReinstall' => $forceReinstall,
+            'link' => $programLink,
+            'signatureLink' => $programSigLink,
+            'updaterLink' => $updaterLink,
+            'updaterSignatureLink' => $updaterSigLink,
+            'name' => $programLinkName,
+            'signatureName' => $programSigLinkName,
+            'updaterName' => $updaterLinkName,
+            'updaterSignatureName' => $updaterSigLinkName
+          )
+        );
+      }
+      else
+      {
+              $ret = new response
       (
         array
         (
@@ -334,14 +354,11 @@ class Api extends CI_Controller
           'forceReinstall' => $forceReinstall,
           'link' => $programLink,
           'signatureLink' => $programSigLink,
-          'updaterLink' => $updaterLink,
-          'updaterSignatureLink' => $updaterSigLink,
           'name' => $programLinkName,
           'signatureName' => $programSigLinkName,
-          'updaterName' => $updaterLinkName,
-          'updaterSignatureName' => $updaterSigLinkName
         )
       );
+      }
     }
     else
     {
