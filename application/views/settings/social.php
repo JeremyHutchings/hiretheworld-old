@@ -123,7 +123,7 @@
       </strong>
         <ol>
           <li>Click 'Edit Profile'</li>
-          <li>Under the About Page 'Contributor To:'' section, paste your URL in the 'Add Custom Link' field</li>
+          <li>Under the About Page 'Contributor To:' section, paste your URL in the 'Add Custom Link' field</li>
           <li>Click Save.</li>
         </ul>
     </div>
