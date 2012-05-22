@@ -195,7 +195,17 @@ $(function(){
     ev.preventDefault();
     if( $.trim( $(this).parent().siblings('textarea[name="body"]').val() ) !== '' )
     {
-      $(this).parents('form').submit();
+      if( $(this).parent().siblings("#anonymous-checkbox").children('span[id="notapp"]').children('input[name="notapp"]').is(':checked') )
+      {
+        $(this).parents('form').submit();
+      }
+
+      else
+      {
+        alert('Please check the required checkbox.');
+        replaceDummyButtons();
+      }
+
     }
     else
     {

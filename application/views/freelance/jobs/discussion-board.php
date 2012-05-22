@@ -2,7 +2,7 @@
   <hr />
     <div class="span-24">
       <div class="span-16">
-        <strong class="font-dark board-title">Question Clarification Board</strong>
+        <strong class="font-dark board-title">Clarification Board</strong>
         <? if(!$this->auth_user->owns($job)) : ?>
           <?= zenhelp('filter', '<strong>Do:</strong> Ask questions about the details of the project <br /><strong>Don\'t:</strong> Post bids or Contact Information.<br/>Click <a target="_blank" href="https://hiretheworld.zendesk.com/entries/20946367-clarification-board-guildelines" rel="info">here</a> for more about the Clarification Board.') ?>
         <? else : ?>
@@ -12,7 +12,7 @@
     </div>
     <div>
     <? if(!$this->auth_user->owns($job)) : ?>
-      <p>Use the Question Clarification Board to post questions to the employer about this job.&nbsp;  <strong>Do not post bids or contact information.</strong></p>
+      <p>Use the Clarification Board to post questions to the employer about this job.&nbsp;  <strong>Do not post bids or contact information.</strong></p>
     <? endif ?>
     </div>
   <? if( $this->auth_user->loggedIn() && $job->isVisible($this->auth_user) && $job->is('open') ): ?>
@@ -22,10 +22,15 @@
         <?= form_hidden('job_id',$job->id) ?>
         <?= form_hidden('user_id',$this->auth_user->id) ?>
       <? if( !$this->auth_user->owns($job) or $this->auth_user->isAdministrator() ) : ?>
-        <div id="anonymous-checkbox" class="span-12">
-          <?= form_label('Post anonymously?','anonymous') ?>
+        <div id="anonymous-checkbox" class="span-21">
           <?= form_checkbox('anonymous','yes', FALSE, 'id="anonymous"') ?>
+          <?= form_label('Post anonymously?','anonymous') ?>
           <?= zenhelp('anonymous', 'Ask questions without revealing who you are to the employer. These comments will pass through a moderation process to ensure they follow <a target="_blank" href="https://hiretheworld.zendesk.com/entries/20946367-clarification-board-guildelines" rel="guidelines">HiretheWorld guidelines</a>.') ?>
+          <span id="notapp">
+            <?= form_checkbox('notapp','yes', FALSE, 'id="notapp"') ?>
+            <?= form_label('This is not an application, this is a general question about this job. [REQUIRED] ','notapp', FALSE, 'class="red"') ?>
+            <?= zenhelp('notapp', 'The intent of the Clarification Board is to be able to ask questions about the job to the employer, not to send in or inquire about an application.') ?>
+          </span>
         </div>
       <? endif ?>
       <div id="discussion_rules" class="span-20">
