@@ -3,7 +3,7 @@
         $hidden = ( $this->auth_user->mustSee('social_connect_help') )? '' : 'show';
   ?>
   <div class="span-19">
-    <div class="frame grey <?= $hidden ?>" id="help-content">
+    <div class="frame grey clear <?= $hidden ?>" id="help-content">
       <h3>Why Connect?</h3>
       <p>We should talk about hire me, and how this is good for freelancers.</p>
       <p>We should talk about how it's hard to get jobs as freelancers and how it's costly to advertise, so we'll do it fo them here.</p>
@@ -15,7 +15,7 @@
       </p>
       <h3>Why Google+ Integration</h3>
       <p>
-        Setting up your Hiretheworld account to play nice with Google+ adds a new layer of personalization to Google Search. In two simple steps, your Hiretheworld portfolio will display in Google search results in like fashion and worldly acclaim to those of professional bloggers and designers:
+        Setting up your Hiretheworld account to play nice with Google+ adds a new layer of personalization to Google Search. In a few simple steps, your Hiretheworld portfolio will display in Google search results in like fashion and worldly acclaim to those of professional bloggers and designers:
       </p>
       <div id="gbox" class="prepend-half span-15">
         <div>
@@ -26,7 +26,15 @@
           <p>Browse <? echo($this->auth_user->first_name.' '.$this->auth_user->last_name.'\'s profile and view their logo design, website design, stationary design and other design entries.') ?></p>
         </div>
       </div>
-      <a href="#" class="open-close-btn collapse">collapse</a>      
+      <br />
+      <br />
+      <br />
+      <br />
+      <br />
+      <br />
+      <br />
+      <br />
+      <a href="#" class="open-close-btn collapse">collapse</a>
     </div>
     <div class="span-19 prepend-top">
       <h3 class="span-16 step">Step 1: Connect Your Account</h3>
@@ -94,5 +102,30 @@
       <? endforeach ?>
       <input type="submit" class="action right medium" value="Save Settings" />
     </form>
+    <div id="step3" class="prepend-top span-19">
+      <h3 class="span-18 step">Step 3: Integrate with Google+ and Google Search Results</h3>
+      <hr />
+      <p>
+        Follow these <strong><em>simple steps</em></strong> to add your Hiretheworld activity as an <strong><em>authorship search result</em></strong> in Google's search engine:
+      </p>
+      <form>
+        <strong>
+          <span class="large left append-quarter">1. Paste your google+ profile page address:
+            <input type="text" name="url" value="" maxlength="250" class="span-8" placeholder="http://plus.google.com/<your-user-profile-number>" />
+          </span>
+        </strong>
+      </form>
+      <div class="left"><a name="url" href=""></a>
+      </div>
+      <strong>
+      <span class="clear left large append-quarter"><br />2. Copy your current browser URL, then click the generated link above: 
+      </span>
+      </strong>
+        <ol>
+          <li>Click 'Edit Profile'</li>
+          <li>Under the About Page "Contributor To:" section, paste your URL in the "Add Custom Link" field</li>
+          <li>Click Save.</li>
+        </ul>
+    </div>
   </div>
 </div>

@@ -176,3 +176,11 @@
   padding-right: 5px;
   float: left;
 }
+#social-settings-page #step3 input, #social-settings-page #step3 a{
+  margin-left: 1.3em;
+}
+#social-settings-page #step3 ol{
+  float: left;
+  margin-left: 1.3em;
+  list-style-type: lower-alpha;
+}
