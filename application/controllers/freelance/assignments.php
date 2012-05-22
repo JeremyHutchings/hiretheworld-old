@@ -531,13 +531,13 @@ class Assignments extends CI_Controller
       }
 
       // @TODO check for more system messages.
-      $file_uploads = $application->logMessageList(SystemLog::getMessageOffset('Contract', Contract::$_LOG_TYPES['file_uploaded']), null, array('object_key'=> $application->id, 'modified >=' => $today_start, 'modified <=' => $today_end));
+      // $file_uploads = $application->logMessageList(SystemLog::getMessageOffset('Contract', Contract::$_LOG_TYPES['file_uploaded']), null, array('object_key'=> $application->id, 'modified >=' => $today_start, 'modified <=' => $today_end));
 
-      if( $file_uploads )
-      {
-        $messages = array_merge($messages, $file_uploads);
-        uasort($messages, array($this, 'sort_updates'));
-      }
+      // if( $file_uploads )
+      // {
+      //   $messages = array_merge($messages, $file_uploads);
+      //   uasort($messages, array($this, 'sort_updates'));
+      // }
 
       // Check if updates belong in the same group
       // timetotals contains total time for each working period
@@ -567,7 +567,7 @@ class Assignments extends CI_Controller
           $timeTotals[] = strtotime($stop->timestamp);
         }
 
-        if( abs(strtotime($message->end_timestamp) - strtotime($last_start_timestamp)) > 30 && $last_start_timestamp != null && $message->end_timestamp != null)
+        if( isset($message->end_timestamp) && abs(strtotime($message->end_timestamp) - strtotime($last_start_timestamp)) > 30 && $last_start_timestamp != null && $message->end_timestamp != null)
         {
           //create stop/start records
           $start = (object)array(

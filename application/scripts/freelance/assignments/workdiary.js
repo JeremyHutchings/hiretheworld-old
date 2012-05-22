@@ -14,6 +14,8 @@ function fetchWorkdiary(id, start_date, time_scale, clear, options, callback)
 
   current_page++;
   var url = base_url + 'freelance/assignments/timeline_ajax';
+  var load_more = false;
+
   loading = true;
 
   $('#update-loading').show();
@@ -29,6 +31,15 @@ function fetchWorkdiary(id, start_date, time_scale, clear, options, callback)
       {
         $('#updates').html(data['workdiary']);
         $('#updates').resetScroll();
+
+        // Does the current list fit in the page? load more
+        var bar_height = $('#updates').barHeight();
+        var updates_height = $('#updates').height();
+
+        if( bar_height >= updates_height )
+        {
+          load_more = true;
+        }
       }
       else
       {
@@ -68,6 +79,11 @@ function fetchWorkdiary(id, start_date, time_scale, clear, options, callback)
 
     // We are done.
     loading = false;
+
+    if( load_more )
+    {
+      fetchWorkdiary(id, current_date, time_scale, false);
+    }
   }, 'json');
 }
 
@@ -128,11 +144,11 @@ $(function()
   current_date = $('input[name=start_date]').val();
 
   var assignment_id = $('input[name=assignment_id]').val();
-  
+
   $('.today-btn').click(function(ev)
   {
     ev.preventDefault();
-    
+
     var date = new Date();
     current_date = monthNames[date.getMonth()] + ' ' + date.getDate() + ',' + date.getFullYear();
     current_page = 0;
@@ -151,7 +167,7 @@ $(function()
 
     fetchWorkdiary(assignment_id, current_date, current_scale, true);
   });
-  
+
   $('.next-day').click(function(ev)
   {
     ev.preventDefault();
@@ -230,7 +246,7 @@ $(function()
 
     $('.' + current_scale + '-btn').parent().removeClass('current');
     $(this).parent().addClass('current');
-    
+
     current_scale = 'week';
     current_page = 0;
 
@@ -245,7 +261,7 @@ $(function()
 
     $('.' + current_scale + '-btn').parent().removeClass('current');
     $(this).parent().addClass('current');
-    
+
     current_scale = 'day';
     current_page = 0;
 
@@ -260,7 +276,7 @@ $(function()
 
     $('.' + current_scale + '-btn').parent().removeClass('current');
     $(this).parent().addClass('current');
-    
+
     current_scale = 'month';
     current_page = 0;
 
@@ -278,8 +294,8 @@ $(function()
 
     $.ajax(
     {
-      url: base_url + 'freelance/assignments/deleteUpdate/' + assignment_id + '/true', 
-      data: form.serialize(), 
+      url: base_url + 'freelance/assignments/deleteUpdate/' + assignment_id + '/true',
+      data: form.serialize(),
       type: 'post',
       dataType: 'json',
       success: function(data)
@@ -342,8 +358,8 @@ $(function()
 
     $.ajax(
     {
-      url: base_url + 'freelance/assignments/editUpdate/' + assignment_id + '/true', 
-      data: form.serialize(), 
+      url: base_url + 'freelance/assignments/editUpdate/' + assignment_id + '/true',
+      data: form.serialize(),
       type: 'post',
       dataType: 'json',
       context: update,
@@ -393,15 +409,15 @@ $(function()
   $('.send-btn').live('click',function(ev)
   {
     ev.preventDefault();
-    
+
     var update = $(this).parents('.update');
     var updates_div = $(this).parents('#updates');
     var form = $(this).siblings('.action-form');
 
     $.ajax(
     {
-      url: base_url + 'freelance/assignments/sendUpdate/' + assignment_id + '/true', 
-      data: form.serialize(), 
+      url: base_url + 'freelance/assignments/sendUpdate/' + assignment_id + '/true',
+      data: form.serialize(),
       type: 'post',
       dataType: 'json',
       success: function(data)
@@ -420,16 +436,13 @@ $(function()
   // Get current updates
   fetchWorkdiary(assignment_id, current_date, current_scale, true);
 
-  var original_document_height = $(document).height();
-  var original_window_height = $(window).height();
-  
   $('.date-picker').datepicker(
-  {     
+  {
       dateFormat: 'MM dd,yy'
    });
 
   $('.date-picker').change(function()
-  {     
+  {
       current_date = $(this).val();
       current_page = 0;
 
@@ -482,7 +495,7 @@ $(function()
 
     if($(this).html() == 'expand')
     {
-      $(this).html('collapse').addClass('collapse').removeClass('expand');  
+      $(this).html('collapse').addClass('collapse').removeClass('expand');
       interval_div.find('.update-total-time').hide();
       interval_div.find('.update-single-time').show();
 
@@ -498,7 +511,7 @@ $(function()
     }
     else
     {
-      $(this).html('expand').addClass('expand').removeClass('collapse');  
+      $(this).html('expand').addClass('expand').removeClass('collapse');
       interval_div.find('.update-total-time').show();
       interval_div.find('.update-single-time').hide();
       update_div.find('.screenshot-2').animate({top: 4, left: 4, opacity: 1}, 200);
