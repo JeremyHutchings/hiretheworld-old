@@ -10,35 +10,45 @@
  */
 class htw_debug
 {
-	protected $_debugging;
+  protected $_debugging;
 
-	public function __construct()
-	{
-		$this->_debugging = true;
-	}
+  public function __construct()
+  {
+    $this->_debugging = true;
+  }
 
-	public function dump($v, $t='')
-	{
-		if( $this->_debugging )
-		{
-			echo $t . '<pre>';
-			print_r($v);
-			echo '</pre>';
-		}
-	}
+  public function dump($v, $t='')
+  {
+    if( $this->_debugging )
+    {
+      echo $t . '<pre>';
+      if(is_bool($v))
+      {
+        if($v)
+          echo 'true';
+        else
+          echo 'false';
+      }
+      else
+      {
+        print_r($v);
+      }
+      echo '</pre>';
+    }
+  }
 
-	public function profile()
-	{
-		if( $this->_debugging )
-		{
-			$ci = &get_instance();
-			$ci->output->enable_profiler(TRUE);
-		}
-	}
+  public function profile()
+  {
+    if( $this->_debugging )
+    {
+      $ci = &get_instance();
+      $ci->output->enable_profiler(TRUE);
+    }
+  }
 
 
-	public function off()
-	{
-		$this->_debugging = false;
-	}
+  public function off()
+  {
+    $this->_debugging = false;
+  }
 }

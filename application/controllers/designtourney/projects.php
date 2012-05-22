@@ -793,7 +793,8 @@ class Projects extends CI_Controller {
         $data['rel_prev'] = $rel_links['prev'];
 
         $data['assets'] = get_assets('projects/view');
-        $data['assets']['body_bottom_code'] .= self::getConversionCode('p2p-completion');
+        $this->session->set_flashdata('body_bottom_code', self::getConversionCode('p2p-completion'));
+
         $data['page_title'] = $this->project->projectType()->name.' Design Contests &raquo; '.$this->project->name.' &raquo; Page '.$page_number;
         $data['page_description'] = 'Number of entries: ' . $this->project->numberOfEntries() . '. Contest type: ' . $this->project->projectType()->_html->name . '. Entries page '.$page_number . '. Description: ' . $this->project->_html->public_description;
         set_OG_data($this->project, $data);
@@ -1065,7 +1066,6 @@ class Projects extends CI_Controller {
         {
           $this->load->library('paypal_lib');
           if( $this->paypal_lib->validate_ipn() )
-          //if( true ) # @TODO REMOVE TEST LINE
           {
             $amount_paid = to_number( $this->paypal_lib->ipn_data['mc_gross'] );
 
@@ -2016,17 +2016,22 @@ class Projects extends CI_Controller {
     $this->project->initializeProject( $this->project->project_type_id, $this->project->budget_type_id );
 
     $contest_cookie_name = 'htw_design_contest';
+
     if( $this->input->get('clear_old_contest') )
       $contest_cookie_expire = 0;
     else
       $contest_cookie_expire = 5 * 365 * 24 * 60 * 60;
+
+    $cookie_object = new stdClass();
     $cookie_object->id = $this->project->id;
+
     if( $this->input->get('step') )
       $cookie_object->step = $this->input->get('step');
     elseif( isset( $contest_cookie ) and $contest_cookie !== false )
       $cookie_object->step = $contest_cookie->step;
     else
       $cookie_object->step = 2;
+
     $contest_cookie = pre_ci_encode_encrypt_object( $cookie_object );
     setcookie($contest_cookie_name, $contest_cookie, time() + $contest_cookie_expire, '/');
 
@@ -2050,11 +2055,12 @@ class Projects extends CI_Controller {
 
     $step = $this->input->get('step');
 
-    if( $step == null || $step == 1 || $step == 2 ) {
+// stopping ab test
+ /*   if( $step == null || $step == 1 || $step == 2 ) {
       // Put the google conversion code in.
-      $data['assets']['head_top_code'] .= self::getConversionCode('home-to-start-a-contest');
+      $this->session->set_flashdata('head_top_code', self::getConversionCode('home-to-start-a-contest'));
     }
-
+*/
     if( $step == 2 )
     {
       $data['mandatoryQuestions'] = $this->project->questions('mandatory');

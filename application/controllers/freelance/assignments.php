@@ -89,6 +89,30 @@ class Assignments extends CI_Controller
     $this->mine();
   }
 
+  /**
+   * confirm unverified warning (for freelancer)
+   *
+   * $id is the assignment id
+   *
+   * @param integer
+   */
+  public function confirmUnverifiedWarning($id)
+  {
+    if (!$this->auth_user->exists())
+    {
+      return;
+    }
+
+    $this->assignment->read($id);
+    if ((!$this->assignment->exists()) || ($this->auth_user->id != $this->assignment->provider()->id))
+    {
+      return;
+    }
+
+    $this->assignment->warn_unverified = 0;
+    $this->assignment->save();
+  }
+
   public function view($id)
   {
     if( $this->auth_user->inContract($id) or $this->auth_user->isAdministrator() )
@@ -240,6 +264,18 @@ class Assignments extends CI_Controller
         break;
     }
 
+    $this->load->model('paymentmethod', 'paymentMethod', true);
+
+    $unverified_payment_methods = $assignment->client()->getUnverifiedPaymentMethods();
+    if ($assignment->application()->terms()->isHourly())
+    {
+      $should_verify = (count($unverified_payment_methods) > 0);
+    }
+    else
+    {
+      $should_verify = ($assignment->systemProject()->project_has_unverified_funds != 0);
+    }
+
     $data['employer_id'] = $employer_id;
     $data['freelancer_id'] = $freelancer_id;
     $data['project_id'] = $project_id;
@@ -247,6 +283,9 @@ class Assignments extends CI_Controller
     $data['ledger'] = $ledger;
     $data['fixed_bid'] = $fixed_bid;
     $data['terms'] = $terms;
+
+    $data['should_verify'] = $should_verify;
+    $data['unverified_payment_methods'] = ($this->auth_user->id == $employer_id) ? $unverified_payment_methods : array();
 
     $data['invoice'] = $this->invoice;
     $data['invoices'] = Invoice::projectInvoices($project_id);
@@ -415,6 +454,7 @@ class Assignments extends CI_Controller
 
   public function timeline_ajax($id, $start_date, $time_scale, $page)
   {
+    $start_date = convertLocaltoUTCString($start_date, 'F j,Y');
     if( $this->auth_user->inContract($id) or $this->auth_user->isAdministrator() )
     {
       $this->assignment->read($id);
@@ -653,7 +693,6 @@ class Assignments extends CI_Controller
 
   public function timeline($id, $date = null, $scale = 'day')
   {
-
     if( $this->auth_user->inContract($id) or $this->auth_user->isAdministrator() )
     {
       $this->assignment->read($id);
@@ -681,6 +720,7 @@ class Assignments extends CI_Controller
       $data['page'] = 'timeline';
       $data['view'] = 'assignments/view';
       $data['page_title'] = 'Contract &raquo; ' .$this->assignment->application()->_html->title();
+      $data['tab_header'] = 'Project Timeline';
       $data['page_description'] = '';
 
       $this->load->view('includes/main', $data);
@@ -1105,6 +1145,13 @@ class Assignments extends CI_Controller
     {
       $this->assignment->read($id);
 
+      if (!empty($this->assignment->end_date))
+      {
+        $this->session->set_usermsg(4, 'This assignment has already been ended.');
+        redirect('freelance/assignments/payments/' . $this->assignment->id);
+        return;
+      }
+
       if ($this->auth_user->owns($this->assignment->job()))
       {
         $this->load->model('reason', 'reason', true);
@@ -1414,7 +1461,7 @@ class Assignments extends CI_Controller
           if (($escrow_ok === false) && Ledger::ge($this->invoice->rawTotal(), Operation::$_MIN_IMMEDIATE_AMOUNT))
           {
             // payment failed
-            $this->invoice->setStatus(Ledger::$_STATUS['cancelled']);
+            $this->invoice->setStatus('cancelled');
             $this->invoice->action |= Invoice::$_ACTION['flag_fail'] | Invoice::$_ACTION['rel_system'];
             $this->invoice->save();
 
@@ -1425,7 +1472,7 @@ class Assignments extends CI_Controller
             if ($escrow_ok)
             {
               // payment completed
-              $this->invoice->setStatus(Ledger::$_STATUS['completed']);
+              $this->invoice->setStatus('completed');
               $this->invoice->save();
             }
 
@@ -1510,7 +1557,7 @@ class Assignments extends CI_Controller
           if (($escrow_ok === false) && Ledger::ge($this->invoice->rawTotal(), Operation::$_MIN_IMMEDIATE_AMOUNT))
           {
             // escrow funding failed
-            $this->invoice->setStatus(Ledger::$_STATUS['cancelled']);
+            $this->invoice->setStatus('cancelled');
             $this->invoice->action |= Invoice::$_ACTION['flag_fail'] | Invoice::$_ACTION['rel_system'];
             $this->invoice->save();
 
@@ -1521,7 +1568,7 @@ class Assignments extends CI_Controller
             if ($escrow_ok)
             {
               // escrow funding completed
-              $this->invoice->setStatus(Ledger::$_STATUS['completed']);
+              $this->invoice->setStatus('completed');
               $this->invoice->save();
             }
 
@@ -1755,7 +1802,7 @@ class Assignments extends CI_Controller
               $this->auth_user->hasAdmin()
             )
           {
-            $this->invoice->setStatus(Ledger::$_STATUS['cancelled']);
+            $this->invoice->setStatus('cancelled');
 
             if ($this->auth_user->owns($this->assignment->job()))
             {
@@ -2213,6 +2260,13 @@ class Assignments extends CI_Controller
     $this->load->model('comment', 'comment', true);
     $this->load->model('reason', 'reason', true);
     $this->assignment->read($id);
+
+    if (!empty($this->assignment->end_date))
+    {
+      $this->session->set_usermsg(4, 'This assignment has already been ended.');
+      redirect('freelance/assignments/payments/' . $this->assignment->id);
+      return;
+    }
 
     if ($this->auth_user->owns($this->assignment->job()))
     {

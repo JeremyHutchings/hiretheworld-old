@@ -67,6 +67,11 @@ class Job extends BaseProject
   public $close_date;
   /** @var integer */
   public $hire_me_user_to_invite;
+  /** @var integer */
+  public $project_timeline;
+  /** @var ingeger */
+  public $interval;
+
 
   // Any NON-DB Attribute MUST start with _
   /** @var string table name */
@@ -1275,10 +1280,6 @@ class Job extends BaseProject
    */
   public function save()
   {
-    if( $this->type != self::$_FIXED_BUDGET_TYPE )
-    {
-      $this->estimated_end_date = '(null)';
-    }
     if( $this->type != self::$_HOURLY_TYPE )
     {
       $this->duration = '(null)';
@@ -1291,8 +1292,6 @@ class Job extends BaseProject
 
     if( $this->estimated_start_date and $this->estimated_start_date != '(null)' )
       $this->estimated_start_date = date('Y-m-d', strtotime($this->estimated_start_date));
-    if( $this->estimated_end_date )
-      $this->estimated_end_date = date('Y-m-d', strtotime($this->estimated_end_date));
 
     // Last change date is now
     $this->last_change_date = date('Y-m-d H:i:s');
@@ -1707,12 +1706,12 @@ class Job extends BaseProject
    */
   public function deposit()
   {
-    if(count( $this->auth_user->paymentMethods('active') ) > 0 || count( $this->auth_user->paymentMethods('inProgress') ) > 0)
+    if(count( $this->owner()->paymentMethods('active') ) > 0 || count( $this->owner()->paymentMethods('inProgress') ) > 0)
       return 0;
 
-    $this->load->model('budget_types', 'budgetType', true);
-    $this->budgetType->read( $this->job->budget_type_id );
-    return $this->budgetType->deposit;
+    $budgetType = $this->load->model_temp('budget_types', true);
+    $budgetType->read( $this->budget_type_id );
+    return $budgetType->deposit;
   }
 
   /**

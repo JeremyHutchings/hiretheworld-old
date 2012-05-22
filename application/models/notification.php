@@ -377,7 +377,23 @@ class Notification extends BaseModel
         'default'      => true,
         'display'      => true,
         'tip'          => 'Your project requires your attention after a period of inactivity'
-      )
+      ),
+      '41' => array(
+        'label'        => 'Counter Offer',
+        'group'         => '3',
+        'user'         => 'c',
+        'default'      => true,
+        'display'      => true,
+        'tip'          => 'A freelancer has made a new offer for your job'
+      ),
+      '42' => array(
+        'label'        => 'Counter Offer',
+        'group'         => '2',
+        'user'         => 'p',
+        'default'      => true,
+        'display'      => true,
+        'tip'          => 'An employer has made a new offer for your job application'
+      ),
 
     );
   /** @var static array Notification events description */
@@ -781,7 +797,17 @@ class Notification extends BaseModel
       'label' => 'You got paid',
       'parent'  => '',
       'email'  => 'emails/first-time-paid'
-    )
+    ),
+    '83' => array(
+      'parent'  => '41',
+      'email' => 'emails/employer-counter-offer',
+      'label' => 'Counter Offer for Job'
+    ),
+    '84' => array(
+      'parent'  => '42',
+      'email' => 'emails/freelancer-counter-offer',
+      'label' => 'Counter Offer for Job Application'
+    ),
   );
 
   /** @var static array */
@@ -1025,6 +1051,7 @@ class Notification extends BaseModel
       break;
       case '18':  // Application Declined
       case '59':  // Application Restored
+      case '84':  // Application Counter offer for freelancer
         return site_url('freelance/applications/view/'.$this->source_id);
       break;
       case '19': // Comments on Contract
@@ -1475,6 +1502,42 @@ class Notification extends BaseModel
     $this->event('19', 'freelance', $data);
   }
 
+  public function counterOffer($application)
+  {
+    $latest_terms = $application->terms();
+
+    if ($latest_terms->user_id == $application->provider_id)
+    {
+      $receiver = $application->job()->owner();
+      $sender = $application->provider();
+      $event = '83';
+    }
+    else
+    {
+      $sender = $application->job()->owner();
+      $receiver = $application->provider();
+      $event = '84';
+    }
+
+    $now = new DateTime(date('Y-m-d H:i:s'));
+    $expiry = new DateTime($latest_terms->expiry_date);
+    $time_diff = $expiry->diff($now);
+
+    if( $time_diff->days > 0)
+      $time_limit = $time_diff->format('%a days');
+
+    $data['body'] = $sender->displayName().' has sent a new offer for '.$application->job()->title;
+    $data['subject'] = 'New Offer for "'.$application->job()->title.'"';
+    $data['application'] = $application;
+    $data['author'] = $receiver;
+    $data['source_id'] = $application->job()->id;
+    $data['user'] = $receiver;
+    $data['time_limit'] = $time_limit;
+
+    $application->logClassMessage(contract::$_LOG_TYPES['counter_offer'], json_encode(array('job_id' => $application->job()->project_get_project_id(), 'application_id' => $application->id, 'sender_id' => $author->id)));
+    $this->event($event, 'freelance', $data);
+  }
+
   public function contestEnded($project)
   {
     $data['user'] = $project->owner();
@@ -1654,11 +1717,21 @@ class Notification extends BaseModel
     $data['projectWinner'] = $projectWinner;
     $data['body'] = 'Files Confirmed for your "' .$projectWinner->project()->name. '" Contest';
     $data['subject'] = 'Files Confirmed for your "' .$projectWinner->project()->name. '" Contest';
-    $ci->load->library('s3');
-    $contract = $ci->s3->getObject($projectWinner->entry()->contract()->hashed_name, $projectWinner->entry()->contract()->type()->bucket);
+
     $contract_name = time().'.'.$ci->auth_user->id.'.pdf';
-    file_put_contents('./application/tmp/'.$contract_name, $contract);
-    $data['attachment'] = './application/tmp/'.$contract_name;
+    $ci->load->model('file');
+    $this->file->read( array('source_id' => $projectWinner->entry()->id, 'type' => $this->file->type('dt-contract')->id) );
+    if($this->file->is('confirmed'))
+    {
+      $ci->load->library('s3');
+      $contract = $ci->s3->getObject($projectWinner->entry()->contract()->hashed_name, $projectWinner->entry()->contract()->type()->bucket);
+      file_put_contents('./application/tmp/'.$contract_name, $contract);
+    }
+    else
+    {
+      copy($this->file->link(), './application/tmp/'.$contract_name);
+    }
+
     $projectWinner->logClassMessage(ProjectWinner::$_LOG_TYPES['wrapup_files_confirmed'], json_encode(array('contest_id' => $data['project']->id, 'entry_id' => $data['entry']->id)));
     $this->event('23', $projectWinner->project()->site(), $data);
     unlink('./application/tmp/'.$contract_name);
@@ -1679,10 +1752,20 @@ class Notification extends BaseModel
     $data['signature'] = notification::$_CUSTOM_SIGNATURE;
     $data['exclude_footer'] = true;
     $data['exclude_header'] = true;
-    $ci->load->library('s3');
-    $contract = $ci->s3->getObject($projectWinner->entry()->contract()->hashed_name, $projectWinner->entry()->contract()->type()->bucket);
+
     $contract_name = time().'.'.$ci->auth_user->id.'.pdf';
-    file_put_contents('./application/tmp/'.$contract_name, $contract);
+    $ci->load->model('file');
+    $this->file->read( array('source_id' => $projectWinner->entry()->id, 'type' => $this->file->type('dt-contract')->id) );
+    if($this->file->is('confirmed'))
+    {
+      $ci->load->library('s3');
+      $contract = $ci->s3->getObject($projectWinner->entry()->contract()->hashed_name, $projectWinner->entry()->contract()->type()->bucket);
+      file_put_contents('./application/tmp/'.$contract_name, $contract);
+    }
+    else
+    {
+      copy($this->file->link(), './application/tmp/'.$contract_name);
+    }
     $data['attachment'] = './application/tmp/'.$contract_name;
 
     //Pre-event log is handled in controller, as there are two events which can trigger this

@@ -81,6 +81,15 @@ class HTW_User extends BaseModel
   var $unread_blog_posts;
   /** @var integer */
   var $new_projects;
+  /** $var_string */
+  var $vo_version;
+  /** $var_datetime */
+  var $vo_last_update;
+  /** @var string */
+  var $timezone;
+  /** @var int */
+  var $time_offset;
+
   /**#@-*/
   /**
    * @var {date} date and tame of the last status update for this user
@@ -106,8 +115,6 @@ class HTW_User extends BaseModel
   public $auto_post;
   /** $var bool */
   var $banned;
- /** $var bool */
-  var $exclude_from_analytics;
 
   // Any NON-DB Attribute MUST start with _
   /** @var string table name */
@@ -169,6 +176,10 @@ class HTW_User extends BaseModel
     'new_dc_entry'                  => 106, //User submitted a new design contest entry
     'dc_entry_deleted'              => 107, //User deleted a design contest entry
     'dc_entry_withdrawn'            => 108, //User withdrew a design contest entry
+    'payment_method_unverified'     => 109, //User doesn't hasn't verified their payment method
+    'payment_method_verified'       => 110, //User has verified their payment method
+    'virtual_office_login'          => 200, // The user logins into Virtual Office
+    'virtual_office_status_change'  => 201  // The user changes the assignment on which they are working
   );
 
   static $_PROFILE_SECTIONS = array(
@@ -554,6 +565,8 @@ class HTW_User extends BaseModel
 
     $this->last_checkin = date('Y-m-d H:i:s');
     $this->save();
+
+    $this->logClassMessage(HTW_User::$_LOG_TYPES['virtual_office_status_change']);
   }
 
   /**
@@ -690,6 +703,9 @@ class HTW_User extends BaseModel
    */
   public function primaryPaymentMethod()
   {
+    if( !$this->exists() )
+      return false;
+
     $index = 'primaryPaymentMethod_'.$this->id;
     $CI = &get_instance();
     $CI->load->model('paymentmethod', $index, true);
@@ -752,6 +768,9 @@ class HTW_User extends BaseModel
    */
   public function getVerifiedBalance($project_id = null)
   {
+    if( !$this->exists() )
+      return 0;
+
     $ci = &get_instance();
     $ci->load->model_only('Ledger');
 
@@ -776,6 +795,9 @@ class HTW_User extends BaseModel
    */
   public function canVerifyBalance($amount, $project_id = null)
   {
+    if( !$this->exists() )
+      return false;
+
     $paymentMethod = $this->primaryPaymentMethod();
     if
     (
@@ -783,6 +805,7 @@ class HTW_User extends BaseModel
       (!$paymentMethod->deleted) &&
       (!$paymentMethod->external) &&
       $paymentMethod->is('active') &&
+      ($paymentMethod->queued == 0) &&
       (!$paymentMethod->isExpired())
     )
     {
@@ -905,6 +928,7 @@ class HTW_User extends BaseModel
     $ci->beanstream->amount = $amount1;
 
     $result = $ci->beanstream->chargeCard();
+
     if (array_key_exists('trnApproved', $result) && ($result['trnApproved'] == 1))
     {
       $profileOk = $paymentmethod->add($this->id, $params);
@@ -976,28 +1000,79 @@ class HTW_User extends BaseModel
 
   /**
    * Return true if the user has unverified payment methods
+   *
+   * This includes expired (and optionally preRatio) payment methods
+   * that have not yet been verified, but does not include deleted
+   * payment methods.
    */
-  public function hasUnverifiedPaymentMethods()
+  public function hasUnverifiedPaymentMethods($includePreRatio = false)
+  {
+    return (count($this->getUnverifiedPaymentMethods($includePreRatio)) > 0);
+  }
+
+  /**
+   * return an array of unverified payment methods
+   *
+   * An unverified payment method is a payment method that has a non-
+   * null or a non-empty ratio_amt_* field.
+   *
+   * This includes expired (and optionally preRatio) payment methods
+   * that have not yet been verified, but does not include deleted
+   * payment methods.
+   *
+   * @param boolean
+   * @return array (of objects)
+   */
+  public function getUnverifiedPaymentMethods($includePreRatio = false)
   {
     $ci = &get_instance();
     $payment_method = $ci->load->model_temp('paymentmethod', true);
 
-    $results = $ci->db->where('user_id', $this->id)->get('payment_methods')->result();
+    $buf = array();
+
+    $results = $ci->db->where('user_id', $this->id)->where('deleted', 0)->get('payment_methods')->result();
     foreach ($results as $row)
     {
       $payment_method->load($row);
       if
       (
-        ((!empty($payment_method->ratio_amt_1)) && ($payment_method->ratio_amt_1 > 0)) ||
-        ((!empty($payment_method->ratio_amt_2)) && ($payment_method->ratio_amt_2 > 0))
+        ($includePreRatio || ($payment_method->status != PaymentMethod::$_STATUSES['preRatio'])) &&
+        (
+          ((!empty($payment_method->ratio_amt_1)) && ($payment_method->ratio_amt_1 > 0)) ||
+          ((!empty($payment_method->ratio_amt_2)) && ($payment_method->ratio_amt_2 > 0))
+        )
       )
       {
-        return true;
+        $buf[] = $row;
       }
 
     }
 
-    return false;
+    return $buf;
+  }
+
+  /**
+   * return an array of available payment methods
+   *
+   *
+   * @param boolean
+   * @return array (of objects)
+   */
+  public function getAvailablePaymentMethods($include_locked = false)
+  {
+    $ci = &get_instance();
+    $payment_method = $ci->load->model_temp('paymentmethod', true);
+
+    $status = array(PaymentMethod::$_STATUSES['unverified'],PaymentMethod::$_STATUSES['inProgress'],PaymentMethod::$_STATUSES['active']);
+
+    if($include_locked)
+      $status[] = PaymentMethod::$_STATUSES['locked'];
+
+    $results = $ci->db->where('user_id', $this->id)->where('deleted', 0)
+                      ->where_in('status',$status)
+                      ->get('payment_methods')->result();
+
+    return $results;
   }
 
   /**
@@ -1008,6 +1083,17 @@ class HTW_User extends BaseModel
     $ci = &get_instance();
     $ci->load->model_only('SystemProject');
     SystemProject::clear_project_has_unverified_funds($this->id);
+  }
+
+  /**
+   * Return true if the user has payment methods with queued amounts
+   */
+  public function hasQueuedPaymentMethods()
+  {
+    $ci = &get_instance();
+
+    $ci->db->select('count(*) AS cnt')->where('user_id', $this->id)->where('queued >', 0);
+    return ($ci->db->get('payment_methods')->row()->cnt > 0);
   }
 
   /**
@@ -2946,34 +3032,12 @@ class HTW_User extends BaseModel
   {
     $ci = &get_instance();
     $ci->load->model('SystemMessage');
-
     $system_msgs = '';
 
-    // Hardcoded to return just email and payment method verfs for now
-    // Check the database for all system/admin messages in the future
-
-    if( !$this->hasCompleted('email') )
-    {
-      // add email verification sticky to queue
-      $system_msgs[] = SystemMessage::$_TYPES['email'];
-    }
-
-    if( !$this->hasVerifiedPaymentMethod() && count( $this->paymentMethods( 'inProgress' ) ) == 0 )
-    {
-      if( $this->childModel('fr_user')->numberOfJobs('active') > 0 )
-      {
-        // add payment method sticky
-        $system_msgs[] = SystemMessage::$_TYPES['payment_method'];
-      }
-    }
-    elseif( count( $this->paymentMethods( 'inProgress' ) ) > 0 )
-    {
-      // add payment method needs verification sticky
-        $system_msgs[] = SystemMessage::$_TYPES['verify_payment_method'];
-    }
-
     if( !$this->minProfileCompleteness() and $this->mustSee('complete_profile') and $this->isProvider() )
+    {
       $system_msgs[] = SystemMessage::$_TYPES['complete_profile'];
+    }
 
     return $system_msgs;
   }
@@ -3284,6 +3348,9 @@ class HTW_User extends BaseModel
       break;
     case 'Contract':
       return ( $object->provider_id == $this->id );
+      break;
+    case 'contract_terms' :
+      return ( $object->user_id == $this->id );
       break;
     case 'VT_Contest':
       return ( $this->id == $object->user_id ) or (!$strict && $this->isAdministrator() );
@@ -3960,6 +4027,16 @@ class HTW_User extends BaseModel
       }
 
   /**
+   * returns whether or not we should show this user the Email Verification message on the dashboard
+   *
+   * @param int $source_id: the id of the drop down selection
+   */
+  public function showEmailVerify()
+  {
+    return ( !$this->hasCompleted('email') && time() > strtotime('+24 hours', strtotime($this->registration_date)) );
+  }
+
+  /**
    * gets all the user filters for the currently logged in user
    *
    * @return array of stdClass objects with user_filter member vars
@@ -4513,6 +4590,18 @@ class HTW_User extends BaseModel
       }
     }
     return $totals;
+  }
+
+  /**
+  * updateVOLastUpdate
+  * updates the users last use update sent date for Virtual Office to now
+  *
+  * @return true if save was successful
+  **/
+  public function updateVOLastUpdate()
+  {
+    $this->vo_last_update = date('Y-m-d H:i:s');
+    return $this->save();
   }
 
   /**********************************************

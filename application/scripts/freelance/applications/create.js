@@ -1,20 +1,47 @@
 $(function(){
-  // check job type on load
-  var job_type = $('#job-type');
-  job_type = (job_type.length) ? job_type.html() : false;
-
   var max_bid = 50000;
-  var min_bid = 10;
   var min_percent = 10;
   var min_payment= 10;
 
-  // if we have a payment tail, the job type is not fixed
-  var min_bid = ($('input[name="job-payment-tail"]').val() != '') ? 5 : min_bid;
+  function getMinBid()
+  {
+    var job_type = $('select[name="job_type"]');
+    job_type = (job_type.length) ? job_type.val() : false;
+
+    if(job_type == 'h')
+    {
+      return 5;
+    }
+
+    return 10;
+  }
+
+  function getPaymentTail()
+  {
+    var job_type = $('select[name="job_type"]');
+    job_type = (job_type.length) ? job_type.val() : false;
+
+    if(job_type == 'h')
+    {
+      return ' / hour';
+    }
+    else if(job_type == 'f')
+    {
+      return '';
+    }
+    else
+    {
+      return ' / ' + $('input[name="unit_name"]').val();
+    }
+  }
 
   /* Form validation rules should inherit from the registration widget validator if it exists on the page */
   var formValidator = (typeof registrationValidator === 'object') ? registrationValidator : {rules:{}, messages:{}};
   formValidator.rules.bid = {
-    currencyMin: min_bid,
+    currencyMin: function(element)
+    {
+      return getMinBid();
+    },
     currencyMax: max_bid
   };
   formValidator.rules.upfront_percent = {
@@ -24,6 +51,9 @@ $(function(){
   formValidator.rules.upfront_payment = {
     currencyMin: min_payment,
     currencyMax: function(element) {
+
+      var job_type = $('select[name="job_type"]');
+      job_type = (job_type.length) ? job_type.val() : false;
       if (job_type == 'f')
       {
         var val = parseFloat($('input[name="bid"]').val().replace(/,/g, ''));
@@ -40,6 +70,24 @@ $(function(){
     max: 'Please enter a valid percentage'
   };
 
+  formValidator.rules.interval = {
+    min: 10,
+    max: 1000
+  };
+
+  formValidator.rules.deadline = {
+    date: true,
+    dpDate: true
+  };
+
+  $('#deadline').datepicker(
+  {
+    minDate: $('input[name="min_date"]').val(),
+    maxDate: '+5Y',
+    dateFormat: 'M dd,yy',
+    defaultDate : $('input[name="current_date"]').val()
+  });
+
   $('form#application').validate(formValidator);
 
   function calculate_upfront()
@@ -48,7 +96,7 @@ $(function(){
     var percent = parseFloat($('input[name="upfront_percent"]').val().replace(/,/g, ''));
     var payment = parseFloat($('input[name="upfront_payment"]').val().replace(/,/g, ''));
 
-    bid = (isNaN(bid) || (bid < min_bid)) ? min_bid : bid;
+    bid = (isNaN(bid) || (bid < getMinBid())) ? getMinBid() : bid;
     percent = (isNaN(percent) || (percent < min_percent)) ? min_percent : percent;
     payment = (percent / 100) * bid;
 
@@ -74,25 +122,30 @@ $(function(){
     var fee_rate = $('input[name="htw-fee-percent"]').val() * 1;
     var paid = bid * ( 1 - fee_rate );
     var htw_fee = bid *  fee_rate;
-    var paymentTail = $('input[name="job-payment-tail"]').val();
-    $('div#htw-fee').html('$'+htw_fee.toFixed(2)+paymentTail);
-    $('div#paid-to-contractor').html('$'+paid.toFixed(2)+paymentTail);
+    $('div#htw-fee').html('$'+htw_fee.toFixed(2)+getPaymentTail());
+    $('div#paid-to-contractor').html('$'+paid.toFixed(2)+getPaymentTail());
   }).change(function(ev) {
     var bid = parseFloat($('input[name="bid"]').val().replace(/,/g, ''));
     $('input[name="bid"]').val(bid.toFixed(2));
 
-    if (bid >= min_bid)
+    if (bid >= getMinBid())
     {
       calculate_upfront();
+      $(this).keyup();
     }
 
   }).keyup();
 
-  $('input[name="upfront_percent"]').keyup(function(ev) {
+  $('input[name="unit_name"]').live('keyup', function()
+  {
+    $('input[name="bid"]').keyup();
+  });
+
+  $('input[name="upfront_percent"]').change(function(ev) {
     var bid = parseFloat($('input[name="bid"]').val().replace(/,/g, ''));
     var percent = parseFloat($('input[name="upfront_percent"]').val().replace(/,/g, ''));
 
-    if ((bid >= min_bid) && (percent >= min_percent) && (percent <= 100))
+    if ((bid >= getMinBid()) && (percent >= min_percent) && (percent <= 100))
     {
       calculate_upfront();
     }
@@ -103,10 +156,10 @@ $(function(){
     var bid = parseFloat($('input[name="bid"]').val().replace(/,/g, ''));
     var payment = parseFloat($('input[name="upfront_payment"]').val().replace(/,/g, ''));
 
-    bid = (isNaN(bid) || (bid < min_bid)) ? min_bid : bid;
+    bid = (isNaN(bid) || (bid < getMinBid())) ? getMinBid() : bid;
     payment = (isNaN(payment)) ? min_payment : payment;
 
-    if ((bid >= min_bid) && (payment >= min_payment) && (payment <= bid))
+    if ((bid >= getMinBid()) && (payment >= min_payment) && (payment <= bid))
     {
       var percent = (payment / bid) * 100;
       $('input[name="upfront_percent"]').val(Math.round(percent));
@@ -128,6 +181,11 @@ $(function(){
     });
     $('input[name="draft"]').val(0);
     $('form#application').submit();
+  });
+
+  $('#timeline_2').click(function()
+  {
+    $('#interval').val(60);
   });
 
   $('a#save-for-later').click(function(ev){
@@ -165,6 +223,106 @@ $(function(){
         else showMessage(data.message);
       }
     });
+  });
+
+$('select[name="job_type"]').change(function()
+  {
+    if( $(this).val() == 'f' )
+    {
+      $('.bid-row').find('.term-title').html('Budget:');
+      $('.bid-row').find('#unit-div').remove();
+      $('.workload-row').slideUp('fast');
+
+      $('input[name="project_timeline"]').val(0);
+
+      $('.billing-btn').hide();
+      $('#autobilling-container').slideUp('fast');
+
+      $('.fixed-escrow-hint').show();
+      $('.non-fixed-escrow-hint').hide();
+
+      $('.escrow-row').show();
+      $('.escrow-hint').show();
+      $('.upfront-percent-container').show();
+      calculate_upfront();
+    }
+    else if( $(this).val() == 'h' )
+    {
+      $('.bid-row').find('.term-title').html('Rate:');
+
+      $('.bid-row').find('#unit-div').remove();
+      $('.bid-row').find("#bid").after('<span id="unit-div"> /hr</span>');
+
+      $('.workload-row').slideDown('fast');
+      $('.billing-btn').show();
+
+      $('.escrow-row').hide();
+      $('.escrow-hint').hide();
+      $('input[name="upfront_payment"]').val(0);
+
+      $('.fixed-escrow-hint').hide();
+      $('.non-fixed-escrow-hint').show();
+
+      $('.upfront-percent-container').hide();
+      $('.upfront_percent').val(0);
+
+      if( $('input[name="project_timeline"]').val() == 0 )
+      {
+        $('#timeline_0').attr('checked', false);
+        $('#timeline_1').attr('checked', true);
+        $('input[name="interval"]').val(10);
+      }
+    }
+    else
+    {
+      $('.bid-row').find('.term-title').html('Rate:');
+      $('.workload-row').slideUp('fast');
+
+      $('input[name="project_timeline"]').val(0);
+
+      $('.billing-btn').hide();
+      $('#autobilling-container').slideUp('fast');
+
+      $('.fixed-escrow-hint').hide();
+      $('.non-fixed-escrow-hint').show();
+
+      var unit_div = $('.bid-row').find('#unit-div');
+      if( unit_div.length <= 0 )
+      {
+        $('.bid-row').find('.term-value').append('<span id="unit-div"> / <input id="unit_name" class="required" type="text" name="unit_name" value="unit"></span>');
+      }
+      else
+      {
+        unit_div.html('<span id="unit-div"> / <input id="unit_name" class="required" type="text" name="unit_name" value="unit"></span>');
+      }
+
+      $('.escrow-row').show();
+      $('.escrow-hint').show();
+
+      $('.upfront-percent-container').hide();
+      $('.upfront_percent').val(0);
+
+      calculate_upfront();
+    }
+
+    // reset fees
+    $('input[name="bid"]').keyup();
+  });
+
+  $('input[name="auto-billing"]').click(function(ev)
+  {
+    if( $(this).val() == 's' )
+    {
+      // Default Settings
+      $('#autobilling-container').hide();
+      $('#timeline_0').attr('checked', false);
+      $('#timeline_1').attr('checked', true);
+      $('input[name="interval"]').val(10);
+    }
+    else
+    {
+      $('#autobilling-container').show();
+    }
   });
 
   //Expander code
