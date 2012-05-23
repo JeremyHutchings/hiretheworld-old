@@ -37,7 +37,7 @@
                 <? endif ?>
                 <? if( $feature['code']=='nda' ): ?>
                   <div class="prepend-1">
-                  <? echo("note: non-disclosure includes search engine exclusion") ?>
+                  <? echo("Note: Non-Disclosure includes Search Engine Exclusion") ?>
                   </div>
                 <? endif ?>
               <? endforeach ?>
