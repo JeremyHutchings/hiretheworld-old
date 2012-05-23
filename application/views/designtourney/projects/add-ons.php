@@ -35,6 +35,11 @@
                     </div>
                   </div>
                 <? endif ?>
+                <? if( $feature['code']=='nda' ): ?>
+                  <div class="prepend-1">
+                  <? echo("note: non-disclosure includes search engine exclusion") ?>
+                  </div>
+                <? endif ?>
               <? endforeach ?>
               <? if( !$project->extended ): ?>
                 <div class="span-12 append-bottom">
