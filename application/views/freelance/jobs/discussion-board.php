@@ -12,7 +12,7 @@
     </div>
     <div>
     <? if(!$this->auth_user->owns($job)) : ?>
-      <p>Use the Clarification Board to post questions to the employer about this job.&nbsp;  <strong>Do not post bids or contact information.</strong></p>
+      <p>Use the Clarification Board to post questions to the employer about this project.&nbsp;  <strong>Do not post bids or contact information.</strong></p>
     <? endif ?>
     </div>
   <? if( $this->auth_user->loggedIn() && $job->isVisible($this->auth_user) && $job->is('open') ): ?>
@@ -28,8 +28,8 @@
           <?= zenhelp('anonymous', 'Ask questions without revealing who you are to the employer. These comments will pass through a moderation process to ensure they follow <a target="_blank" href="https://hiretheworld.zendesk.com/entries/20946367-clarification-board-guildelines" rel="guidelines">HiretheWorld guidelines</a>.') ?>
           <br />
           <?= form_checkbox('notapp','yes', false, 'id="notapp" class="checkbox required"') ?>
-          <?= form_label('This is not an application, this is a general question about this job.','notapp', false, 'class="red"') ?>
-          <?= zenhelp('notapp', 'The intent of the Clarification Board is to be able to ask questions about the job to the employer, not to send in or inquire about an application.') ?>
+          <?= form_label('My message is not promotional, I need more information about the project.','notapp', false, 'class="red"') ?>
+          <?= zenhelp('notapp', 'The intent of the Clarification Board is to be able to ask questions about the project to the employer, not to send in or inquire about an application.') ?>
         </div>
       <? endif ?>
       <div id="discussion_rules" class="span-20">
