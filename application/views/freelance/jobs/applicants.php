@@ -301,7 +301,8 @@
             <div class="offer-row <?= $timeline_changed ? $changed_by : '' ?> clearfix">
               <div class="term-title">
                 Project Timeline Settings:
-                <?= zenhelp(false, contract_terms::$_TIMELINE_DESCRIPTIONS_FREELANCER[$latest_terms->project_timeline]) ?>
+                <? $text = contract_terms::$_TIMELINE_DESCRIPTIONS_EMPLOYER[$latest_terms->project_timeline]." If you would like to know how payment works for employers, click <a href='https://hiretheworld.zendesk.com/entries/21448273-autobilling-for-employers'>here</a>." ?>
+                <?= zenhelp(false, $text) ?>
               </div>
               <div class="term-value span-8"><?= contract_terms::$_TIMELINE_SETTINGS[$latest_terms->project_timeline] ?>
                 <? if ($latest_terms->project_timeline != 0) : ?>
@@ -355,7 +356,7 @@
                 <? $action = $no_change && $prev_terms->exists() ? 'Confirm Payment' : 'Accept' ?>
                 <div class="span-5 right">
                   <a class="action right accept-btn last" href="<?= site_url('freelance/applications/negotiation/' . $application->id) ?>"><?= $action ?></a>
-                  <div class="right small align-right"> Contract will be confirmed next.</div>
+                  <div class="right align-right"> Contract will be confirmed next.</div>
                 </div>
               <? endif ?>
             <? else : ?>
