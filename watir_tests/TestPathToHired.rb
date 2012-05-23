@@ -83,7 +83,7 @@ class TestPathToHired < Test::Unit::TestCase
     $b.driver.save_screenshot(File.dirname(__FILE__) + '/screenshots/' + @method_name + '_' + time.strftime('%Y%m%d_%H%M%S') + '.png');
 
     $b.close
-    if $headless
+    if $browser == 'headless'
         $headless.destroy
     end
     $dbh.close if $dbh
