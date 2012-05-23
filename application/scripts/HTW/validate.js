@@ -70,13 +70,14 @@ function feedbackPlacement(error, element, style) {
   }
 
   var elem = $(element);
+    console.log(elem);
 
   // Try to use the label for a checkbox
   if(elem.is('input:checkbox'))
   {
     if(elem.next('label[for="'+elem.attr('name')+'"]').length == 1)
     {
-        elem = elem.next('label[for="'+elem.attr('name')+'"]').length == 1
+        elem = elem.next('label[for="'+elem.attr('name')+'"]');
     }
     else if(elem.siblings().length == 0 && elem.parent().siblings().find('label[for="'+elem.attr('name')+'"]').length == 1)
     {
@@ -85,6 +86,10 @@ function feedbackPlacement(error, element, style) {
   }
 
   // Check for error_placment override
+  console.log(error);
+    console.log(element);
+      console.log(style);
+  console.log(elem);
   if(elem.next('.error_placement').length == 1)
   {
     elem = elem.next('.error_placement');
@@ -147,7 +152,7 @@ function error_delete_qtip(error_htmlfor, element)
   {
     if(elem.next('label[for="'+elem.attr('name')+'"]').length == 1)
     {
-        elem = elem.next('label[for="'+elem.attr('name')+'"]').length == 1
+        elem = elem.next('label[for="'+elem.attr('name')+'"]')
     }
     else if(elem.siblings().length == 0 && elem.parent().siblings().find('label[for="'+elem.attr('name')+'"]').length == 1)
     {

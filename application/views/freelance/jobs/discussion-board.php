@@ -23,14 +23,13 @@
         <?= form_hidden('user_id',$this->auth_user->id) ?>
       <? if( !$this->auth_user->owns($job) or $this->auth_user->isAdministrator() ) : ?>
         <div id="anonymous-checkbox" class="span-21">
-          <?= form_checkbox('anonymous','yes', FALSE, 'id="anonymous"') ?>
+          <?= form_checkbox('anonymous','yes', false, 'id="anonymous"') ?>
           <?= form_label('Post anonymously?','anonymous') ?>
           <?= zenhelp('anonymous', 'Ask questions without revealing who you are to the employer. These comments will pass through a moderation process to ensure they follow <a target="_blank" href="https://hiretheworld.zendesk.com/entries/20946367-clarification-board-guildelines" rel="guidelines">HiretheWorld guidelines</a>.') ?>
-          <span id="notapp">
-            <?= form_checkbox('notapp','yes', FALSE, 'id="notapp" class="checkbox required"') ?>
-            <?= form_label('This is not an application, this is a general question about this job. [REQUIRED] ','notapp', FALSE, 'class="red"') ?>
-            <?= zenhelp('notapp', 'The intent of the Clarification Board is to be able to ask questions about the job to the employer, not to send in or inquire about an application.') ?>
-          </span>
+          <br />
+          <?= form_checkbox('notapp','yes', false, 'id="notapp" class="checkbox required"') ?>
+          <?= form_label('This is not an application, this is a general question about this job.','notapp', false, 'class="red"') ?>
+          <?= zenhelp('notapp', 'The intent of the Clarification Board is to be able to ask questions about the job to the employer, not to send in or inquire about an application.') ?>
         </div>
       <? endif ?>
       <div id="discussion_rules" class="span-20">

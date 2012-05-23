@@ -1,30 +1,7 @@
 $(function(){
   var base_url = $('#base_url').val();
 
-  $('form#formcomment-form').validate({
-    rules:
-    {
-      body:
-      {
-        required: true
-      },
-      notapp:
-      {
-        required: true
-      }
-    },
-    messages:
-    {
-      body:
-      {
-        required: 'Please enter a message.'
-      },
-      notapp:
-      {
-        required: 'This field is required.'
-      }
-    }
-  });
+  $('form#formcomment-form').validate();
 
   $('form#hire-page').validate();
 
