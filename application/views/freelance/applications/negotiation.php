@@ -278,6 +278,21 @@
                 If the freelancer accepts the contract, your credit card will be charged <span class="total"><?= money( $total ) ?></span> to put
                 into the Escrow deposit. <br /><br />
                 By clicking "Confirm", you agree to the HiretheWorld <a href="#">terms of service</a>.
+                <br /><br />
+                <div class="first left">
+                  <?= form_label('I understand that my account will be autobilled.', "autobillok") ?>
+                </div>
+                <div class="last">
+                <?= form_checkbox('autobillok', '', false, 'class="required"') ?>
+                </div>
+              </div>
+            <? else: ?>
+              <br />
+              <div class="first left">
+                <?= form_label('I understand that my account will be autobilled.', "autobillok") ?>
+              </div>
+              <div class="last">
+              <?= form_checkbox('autobillok', '', false, 'class="required"') ?>
               </div>
             <? endif ?>
           <? endif ?>
