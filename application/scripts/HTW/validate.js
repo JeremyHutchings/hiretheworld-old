@@ -70,7 +70,6 @@ function feedbackPlacement(error, element, style) {
   }
 
   var elem = $(element);
-    console.log(elem);
 
   // Try to use the label for a checkbox
   if(elem.is('input:checkbox'))
@@ -86,10 +85,6 @@ function feedbackPlacement(error, element, style) {
   }
 
   // Check for error_placment override
-  console.log(error);
-    console.log(element);
-      console.log(style);
-  console.log(elem);
   if(elem.next('.error_placement').length == 1)
   {
     elem = elem.next('.error_placement');
