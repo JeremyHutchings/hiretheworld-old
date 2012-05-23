@@ -74,3 +74,28 @@ div.add-credit-card-form div.checkbox input[type=checkbox]
   padding:0;
   margin:0;
 }
+
+#fallr .pmi-fallr-error-container.error,
+#fallr .pmi-fallr-card-locked.error
+{
+  background: #FBE3E4 url("/application/images/validation-notok-sm.png") no-repeat left center;
+  color: #8A1F11;
+  font-weight: bold;
+  padding: 8px 4px 8px 22px;
+  border: 1px solid #FBC2C4;
+  line-height: 15px;
+}
+
+#fallr .pmi-fallr-success-container.success
+{
+  background: #E6EFC2 url("/application/images/icon/ok-small.png") no-repeat left center;
+  border: 1px solid #264409;
+  line-height: 15px;
+  font-weight: bold;
+  padding: 8px 4px 8px 22px;
+}
+
+#fallr .pmi-fallr-amount-fields .pmi-fallr-ratio-field
+{
+  width: 35%;
+}

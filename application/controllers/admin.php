@@ -1904,9 +1904,8 @@ class Admin extends CI_Controller {
   }
 
   /**
-  * Approve a paymentmethod
-  *
-  */
+   * Approve a paymentmethod
+   */
   function approvePaymentMethod($id)
   {
     if ($this->auth_user->isAdministrator())
@@ -1929,6 +1928,53 @@ class Admin extends CI_Controller {
       $this->session->set_usermsg(4, 'Sorry, only administrators and Yoda can see this page.');
       redirect('users/login');
     }
+  }
+
+  /**
+   * reset verification tries field in payment method
+   */
+  function resetPaymentMethod($id)
+  {
+    if ($this->auth_user->isAdministrator())
+    {
+      $this->load->model('paymentmethod', 'paymentMethod');
+      $this->paymentMethod->read($id);
+      $this->paymentMethod->tried = 0;
+      $this->paymentMethod->save();
+
+      $this->session->set_usermsg(2, 'The payment method has been reset');
+
+      redirect($_SERVER['HTTP_REFERER']);
+    }
+    else
+    {
+      $this->session->set_usermsg(4, 'Sorry, only administrators and Yoda can see this page.');
+      redirect('users/login');
+    }
+
+  }
+
+  /**
+   * unlock payment method
+   */
+  function unlockPaymentMethod($id)
+  {
+    if ($this->auth_user->isAdministrator())
+    {
+      $this->load->model('paymentmethod', 'paymentMethod');
+      $this->paymentMethod->read($id);
+      $this->paymentMethod->unlock();
+
+      $this->session->set_usermsg(2, 'The payment method has been unlocked');
+
+      redirect($_SERVER['HTTP_REFERER']);
+    }
+    else
+    {
+      $this->session->set_usermsg(4, 'Sorry, only administrators and Yoda can see this page.');
+      redirect('users/login');
+    }
+
   }
 
   function affiliates()
@@ -3518,8 +3564,11 @@ class Admin extends CI_Controller {
         $reinstall = 0;
 
         // Check for updater updates
-        if(!empty($_FILES['updater']['name']))
-          $updater = 1;
+        if(
+          (!empty($_FILES['updaterWindows']['name']) || !empty($_FILES['updaterSigWindows']['name']) ||
+          !empty($_FILES['updaterOSX']['name']) || !empty($_FILES['updaterSigOSX']['name']) ||
+          !empty($_FILES['updaterX11']['name']) || !empty($_FILES['updaterSigX11']['name'])))
+          $updater = true;
 
         // Check for reinstall
         if($this->input->post('reinstall'))
@@ -3533,9 +3582,9 @@ class Admin extends CI_Controller {
           exit();
         }
 
-        if($updater && empty($_FILES['updaterSig']['name']))
+        if($updater && (empty($_FILES['updaterSigWindows']['name']) || empty($_FILES['updaterSigOSX']['name']) || empty($_FILES['updaterSigX11']['name'])))
         {
-          $this->session->set_usermsg('1', 'No signature file found for the updater jar');
+          $this->session->set_usermsg('1', 'A signature file was missing.');
           redirect('admin/client_software_updates');
           exit();
         }
@@ -3574,14 +3623,14 @@ class Admin extends CI_Controller {
 
         // Upload Main Files
         $this->load->model('file');
-        $ret = $this->file->upload('main', $id, 'client-software');
+        $ret = $this->file->upload('main', $id, 'client-software-windows');
         if( !$ret['success'] )
         {
           $error = true;
           $this->session->set_usermsg('1', 'Upload Error - Main Jar: '.$ret['message']);
         }
 
-        $ret = $this->file->upload('mainSig', $id, 'client-software');
+        $ret = $this->file->upload('mainSig', $id, 'client-software-windows');
         if( !$ret['success'] )
         {
           $error = true;
@@ -3590,18 +3639,46 @@ class Admin extends CI_Controller {
 
         if($updater)
         {
-          $ret = $this->file->upload('updater', $id, 'client-updater');
+          $ret = $this->file->upload('updaterWindows', $id, 'client-updater-windows');
           if( !$ret['success'] )
           {
             $error = true;
-            $this->session->set_usermsg('1', 'Upload Error - Updater Jar: '.$ret['message']);
+            $this->session->set_usermsg('1', 'Upload Error - Windows Updater: '.$ret['message']);
           }
 
-          $ret = $this->file->upload('updaterSig', $id, 'client-updater');
+          $ret = $this->file->upload('updaterSigWindows', $id, 'client-updater-windows');
           if( !$ret['success'] )
           {
             $error = true;
-            $this->session->set_usermsg('1', 'Upload Error - Updater Jar Signature: '.$ret['message']);
+            $this->session->set_usermsg('1', 'Upload Error - Windows Updater Signature: '.$ret['message']);
+          }
+
+          $ret = $this->file->upload('updaterOSX', $id, 'client-updater-osx');
+          if( !$ret['success'] )
+          {
+            $error = true;
+            $this->session->set_usermsg('1', 'Upload Error - OS X Updater: '.$ret['message']);
+          }
+
+          $ret = $this->file->upload('updaterSigOSX', $id, 'client-updater-osx');
+          if( !$ret['success'] )
+          {
+            $error = true;
+            $this->session->set_usermsg('1', 'Upload Error - OS X Updater Signature: '.$ret['message']);
+          }
+
+          $ret = $this->file->upload('updaterX11', $id, 'client-updater-x11');
+          if( !$ret['success'] )
+          {
+            $error = true;
+            $this->session->set_usermsg('1', 'Upload Error - X11 Updater: '.$ret['message']);
+          }
+
+          $ret = $this->file->upload('updaterSigX11', $id, 'client-updater-x11');
+          if( !$ret['success'] )
+          {
+            $error = true;
+            $this->session->set_usermsg('1', 'Upload Error - X11 Updater Signature: '.$ret['message']);
           }
         }
 
@@ -3717,6 +3794,7 @@ class Admin extends CI_Controller {
     {
       $this->session->set_usermsg(4, 'Sorry, only administrators and Darth Vader can see this page.');
       redirect('users/login');
+      return;
     }
 
     $user = $this->load->model_temp('htw_user', true);
@@ -3726,16 +3804,69 @@ class Admin extends CI_Controller {
     if ($user->banned && (!preg_match('/\.disabled$/', $user->email_address)))
     {
       $user->email_address .= '.disabled';
+      foreach( htw_user::$_TOKEN_TYPES as $key => $value )
+      {
+        $user->removeToken( $key );
+      }
     }
     else if ((!$user->banned) && (preg_match('/^(.+?)\.disabled$/', $user->email_address, $matches)))
     {
       $user->email_address = $matches[1];
     }
+    $user->exclude_from_analytics = 1;
 
     $user->save();
 
     $this->history->push();
     redirect($this->history->pop());
+  }
+
+  /**
+  * Display stats on social clicks
+  */
+  public function social()
+  {
+    if( !$this->auth_user->isAdministrator() )
+    {
+      $this->session->set_usermsg(4, 'Sorry, only administrators and Darth Vader can see this page.');
+      redirect('users/login');
+      return;
+    }
+    $this->load->model('socialclick', 'social');
+
+    // If we are displaying the breakdown for a single clicker
+    if( $clicker_id = $this->input->get('clicker_id') )
+    {
+      $data['clicker_'.$clicker_id] = socialclick::clicks(array('clicker_id'=>$clicker_id));
+    }
+    // If we are displaying the breakdown for a single type of content
+    if( $page = $this->input->get('page') )
+    {
+      $data['page_'.$page] = socialclick::clicks( array('page'=>$page) );
+      $data['content_clickers'] = socialclick::totals('clickers', array('page'=>$page));
+    }
+    // If we are displaying the breakdown for a single content owner
+    if( $this->input->get('receiver_id') !== false )
+    {
+      $receiver_id = $this->input->get('receiver_id');
+      $data['receiver_'.$receiver_id] = socialclick::clicks(array('receiver_id'=>$receiver_id));
+    }
+    $data['content_clicks'] = socialclick::clicks( array('by_page'=>true) );
+    $data['clicker_clicks'] = socialclick::clicks( array('clicker'=>true) );
+    $data['receiver_clicks'] = socialclick::clicks( array('receiver'=>true) );
+    $data['total_clickers'] = socialclick::totals('clickers');
+    $data['total_clicks'] = socialclick::totals('clicks');
+    // Information about this view
+    $data['view_page'] = 'admin/social-clicks';
+    $data['page'] = 'social_clicks';
+    $data['assets'] = get_assets('admin/social');
+    $data['page_title'] = 'Social Click Stats';
+    $data['page_description'] = '';
+
+    // Default admin panel view information
+    $data['view'] = 'admin/wrapper';
+    $this->load->view('includes/main', $data);
+
   }
 
 }

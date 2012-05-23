@@ -718,7 +718,7 @@ class Tasks extends CI_Controller {
     file_put_contents('./mkt/static/includes/credibility_numbers/entries.txt', number_format($row->total));
 
     file_put_contents('./mkt/static/includes/credibility_numbers/entries-per-contest.txt', $this->project->averageEntryCount(true));
-    
+
     file_put_contents('./mkt/static/includes/credibility_numbers/designers-per-contest.txt', $this->project->averageDesignerCount(true));
   }
 
@@ -976,7 +976,7 @@ class Tasks extends CI_Controller {
 
     //CONTESTS
     $contestReferrals = $this->db->select('i.id AS invoice_id, i.amt_htw, i.project_id, users_referral_connections.*')
-                        ->join('users_referral_connections', 'i.user_id = invitee_id')
+                        ->join('users_referral_connections', 'i.user_id = invitee_id AND deleted = 0')
                         ->join('invoices AS i2', 'i.id = i2.parent_invoice AND (i2.action & ' . (invoice::$_ACTION['enumeration_mask'] | invoice::$_ACTION['referral_payment'] | invoice::$_ACTION['flag_fail'] ) .')= ' . (invoice::$_ACTION['subsystem_referral'] | invoice::$_ACTION['referral_payment']), 'left')
                         ->where('i2.parent_invoice IS NULL')->where('i.status', 1)
                         ->where('(i.action & ' . (invoice::$_ACTION['enumeration_mask'] | invoice::$_ACTION['dc_payment'] | invoice::$_ACTION['flag_fail'] ) .')=', invoice::$_ACTION['subsystem_dc'] | invoice::$_ACTION['dc_payment'])
@@ -986,7 +986,7 @@ class Tasks extends CI_Controller {
       $invitee = $this->user->read($referral->invitee_id);
       if(strtotime("+3 months", strtotime($invitee->registration_date)) < strtotime("now"))
       {
-        $this->db->delete('users_referral_connections', array('invitee_id' => $referral->invitee_id));
+        $this->db->where('invitee_id', $referral->invitee_id)->update('users_referral_connections', array('deleted' => 1));
       }
       else
       {
@@ -1016,14 +1016,14 @@ class Tasks extends CI_Controller {
     $jobReferrals = $this->db->select('i.id AS invoice_id, i.amt_htw, i.project_id, i.user_id, i.secondary_user_id, users_referral_connections.*')
                     ->join('users_referral_connections', 'i.user_id = invitee_id OR i.secondary_user_id = invitee_id')
                     ->join('invoices AS i2', 'i.id = i2.parent_invoice AND (i2.action & ' . (invoice::$_ACTION['enumeration_mask'] | invoice::$_ACTION['referral_payment'] | invoice::$_ACTION['flag_fail'] ) .')= ' . (invoice::$_ACTION['subsystem_referral'] | invoice::$_ACTION['referral_payment']), 'left')
-                    ->where('i2.parent_invoice IS NULL')->where('i.status', 1)
+                    ->where('i2.parent_invoice IS NULL')->where(array('i.status' => 1, 'users_referral_connections.deleted' => 0))
                     ->where('(i.action & ' . (invoice::$_ACTION['enumeration_mask'] | invoice::$_ACTION['fr_payment'] | invoice::$_ACTION['flag_fail'] ) .')=', invoice::$_ACTION['subsystem_fr'] | invoice::$_ACTION['fr_payment'])
                     ->get('invoices AS i')->result();
     foreach ($jobReferrals as $referral) {
       $invitee = $this->user->read($referral->invitee_id);
       if(strtotime("+3 months", strtotime($invitee->registration_date)) < strtotime("now"))
       {
-        $this->db->delete('users_referral_connections', array('invitee_id' => $referral->invitee_id));
+        $this->db->where('invitee_id', $referral->invitee_id)->update('users_referral_connections', array('deleted' => 1));
       }
       else
       {
@@ -1078,4 +1078,144 @@ class Tasks extends CI_Controller {
     }
 
   }
+
+  /**
+   * Process social auto sharing
+   * subscriptions once a day
+   */
+  public function processAutoShares( $verification =  null )
+  {
+    // UPC code of crystal light.
+    if( $verification != '6810006839' )
+      return;
+
+    // Process only 5 subscriptions at a time
+    $limit = 5;
+
+    $this->load->model( array('subscription', 'systemlog', 'project', 'job', 'entry') );
+    $this->load->model('htw_user', 'user');
+    $this->load->library('bitly');
+    foreach( htw_user::$_SHARE_ACTIONS as $action )
+    {
+      $action = (object) $action;
+      $message_types[] = SystemLog::getMessageOffset('HTW_User', htw_user::$_LOG_TYPES[$action->log_index]);
+    }
+
+    $user_ids = subscription::getSubscribedUsers( $message_types, 'processed ASC' );
+
+    $subs_processed = 0;
+
+    foreach( $user_ids as $user_id )
+    {
+      // If we've reached our limit then return
+      if( $subs_processed >= $limit )
+        return;
+      // Get all the autoshare subscriptions for this user
+      $subscriptions = subscription::getSubscriptions( $user_id, $message_types );
+
+      // Loop over the subscriptions, identify the type and share on the
+      // appropriate network, if the user is still connected
+      foreach( $subscriptions as $subs )
+      {
+        // If 24 hours hasn't passed since the last time
+        // we shared on behalf of this guy, then skip him
+        $eligible_time = empty( $subs->processed ) ? 0 : strtotime( '+24 hours', strtotime($subs->processed) );
+        if( $eligible_time > time() )
+          continue;
+
+        $auto_share_data = array();
+        $this->subscription->clear();
+        $this->subscription->load( $subs );
+
+        $this->user->read( $user_id );
+        if( !$this->user->exists() )
+          break;
+
+        $options['processed'] = $this->subscription->processed;
+        $log_entries = $this->subscription->getLogEntries();
+        //If there has been activity since the last time we ran this subscription
+        if( count($log_entries->data) > 0 )
+        {
+          $auto_share_data = $this->auth_user->autoShareData( $log_entries, $subs->message_type );
+
+          if( count($auto_share_data) && $this->user->isConnected('facebook') )
+          {
+            // Publish to facebook and save a social click
+            if( $this->facebook->publish($auto_share_data['fb']) !== false )
+              $this->user->autoShared('facebook', $auto_share_data['fb']['link']);
+          }
+          if( count($auto_share_data) && $this->user->isConnected('twitter') )
+          {
+            if( $this->twitter->tweet($auto_share_data['tw']) !== false )
+            {
+            // Publish to twitter and save a social click
+              $this->user->autoShared('twitter_oauth', $auto_share_data['tw']['link']);
+              $this->user->autoShared('twitter_secret', $auto_share_data['tw']['link']);
+            }
+          }
+          if( count($auto_share_data) && $this->user->isConnected('linkedin') )
+          {
+            if( $this->linkedin->publish($auto_share_data['li']) !== false )
+            {
+            // Publish to linkedin and save a social click
+              $this->user->autoShared('linkedin_oauth', $auto_share_data['li']['link']);
+              $this->user->autoShared('linkedin_secret', $auto_share_data['li']['link']);
+            }
+          }
+        }
+        // Set the processed time
+        $this->subscription->setProcessed(true);
+        $subs_processed++;
+      }
+    }
+    $this->load->helper('email');
+    sendCronEmail(__FUNCTION__, $subs_processed);
+  }
+
+  /**
+   * processPaymentVerificationEmail
+   *
+   * Sends an email to people who have unverified payment methods that haven't verified them after 24 hours.
+   */
+  function processPaymentVerificationEmail ($verification = null)
+  {
+    // UPC code of crystal light.
+    if( $verification != '6810006839' )
+    {
+      return;
+    }
+
+    $this->load->helper('email');
+    $this->load->model('htw_user', 'user', true);
+    $this->load->model('paymentmethod', 'paymentmethod');
+    $this->load->model('subscription', 'subscription');
+    $this->load->model('notification');
+    $this->load->model('systemlog');
+
+    $subscriptions = Subscription::getPendingSubscriptions(null, 10, SystemLog::getMessageOffset('HTW_User', htw_user::$_LOG_TYPES['payment_method_unverified']));
+    $numProcessed = 0;
+
+    foreach($subscriptions as $subscription)
+    {
+      $this->subscription->load($subscription);
+      $this->user->read($this->subscription->user_id);
+
+      $data['user'] = $this->user;
+      $data['recipients'] = $this->user->email_address;
+      $data['subject'] = 'Please Verify Your Payment Method!';
+      $data['paymentMethod'] = $this->paymentmethod->read($this->subscription->object_key);
+      $data['from']['email_address']  = notification::$_CUSTOM_EMAIL;
+      $data['from']['name'] = notification::$_CUSTOM_EMAIL_NAME;
+      $data['reply_to']['email_address']  = 'support@hiretheworld.com';
+      $data['reply_to']['name'] = 'HiretheWorld Team';
+      $data['signature'] = notification::$_CUSTOM_SIGNATURE;
+
+      sendMassEmail('emails/payment-method-added', $data);
+      $numProcessed++;
+      $this->subscription->remove($this->subscription->id);
+    }
+
+    sendCronEmail(__FUNCTION__, $numProcessed);
+  }
+
 }

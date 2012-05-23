@@ -1,14 +1,10 @@
 <? if(!empty($keywords)): ?>
-<div id="keywords" class="span-24 prepend-top append-bottom">
-  <h2>See Other, Similar &amp; Related Projects:</h2>
-  <table>
+<div id="keywords" class="span-24 prepend-top">
+  <h2>See related projects:</h2>
+  <ul class="tagcloud">
     <? foreach ($keywords as $index => $word): ?>
-      <?= ($index % 3 == 0 ? '<tr>' : '') ?>
-        <td>
-          <a href="<?= site_url('freelance/related/'.str_replace(' ', '-',str_replace('-', '_', $word->text))) ?>"><?= $word->text ?></a>
-        </td>
-      <?= ($index % 3 == 2 ? '</tr>' : '') ?>
+      <li><a class="taglink" href="<?= site_url('freelance/related/'.str_replace(' ', '-',str_replace('-', '_', $word->text))) ?>"><?= $word->text ?></a></li>
     <? endforeach ?>
-  </table>
+  </ul>
 </div>
 <? endif ?>

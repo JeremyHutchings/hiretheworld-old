@@ -28,7 +28,6 @@ function getTotalCreditCardCharge()
 // if we are past the first step or
 // if there exists text for at least one required field
 function saveJob( params ) {
-
   var url = $('#job-form').attr('action');
   var save = false;
 
@@ -145,6 +144,9 @@ function saveJob( params ) {
 }
 
 $(function() {
+
+  setRequired();
+
   $('form#job-form').validate({
     rules: {
       budget_general: {
@@ -153,6 +155,10 @@ $(function() {
           return (job_type == 'f') ? 10 : 5;
         },
         currencyMax: 50000
+      },
+      interval: {
+        min: 1,
+        max: 1000
       },
       user_name: {
         remote: $('#base_url').val() + 'validate/username'
@@ -392,22 +398,25 @@ $(function() {
   // When the radio button is checked
   $('select[id="choose_job_type"]').change(function(ev) {
     var element = $('ul.job_type');
-        $('div.price').show();
+    $('div.price').show();
     switch ($(this).val()) {
       case 'h':
         element = $('div.hourly');
         list_element = $('li.hourly');
         pricing_text = 'rate per hour?';
+        $('#autobilling-container').show();
         break;
       case 'f':
         element = $('div.fixed');
         list_element = $('li.fixed');
         pricing_text = 'total budget?';
+        $('#autobilling-container').hide();
         break;
       case 'p':
         element = $('div.per_unit');
         list_element = $('li.per_unit');
         pricing_text = 'per-unit price?';
+        $('#autobilling-container').hide();
         break;
       default:
         $('div.price').hide();
@@ -415,6 +424,7 @@ $(function() {
         pricing_text = 'budget?';
         break;
     }
+
     $('.job_type select').removeClass('required').qtip('destroy');
     $('div.job_type').hide();
     element.find('select.job_type').addClass('required');
@@ -423,6 +433,9 @@ $(function() {
     $('li.job_type').children('label').addClass('hint');
     list_element.children('label').removeClass('hint');
     element.show();
+
+    setRequired();
+
   });
 
   $('select[id="choose_job_type"]').change();
@@ -576,4 +589,5 @@ $(function() {
   });
 
   $('textarea').autoResize();
+
 });

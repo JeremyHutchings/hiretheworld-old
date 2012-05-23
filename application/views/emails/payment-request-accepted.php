@@ -1,8 +1,8 @@
 <? $min_ammount = 10; ?>
-<h3>Escrow Funds Released</h3>
+<h3>Payment Released</h3>
 <hr style="border: 0; color:#dfdfdf; background-color:#dfdfdf; height:3px; margin-top:0" />
 <p>Hello <?= $user->_html->first_name ?>,</p>
-<p>Your employer has released the funds you requested from escrow for "<a href="<?= site_url('freelance/assignments/view/' . $assignment->id, true) ?>"><?= $assignment->application()->provider_title ?></a>".</p>
+<p>Your employer has released the funds you requested for "<a href="<?= email_url($email_address, 'freelance/assignments/view/' . $assignment->id, true) ?>"><?= $assignment->application()->provider_title ?></a>".</p>
 <? if( $amount < $min_ammount): ?>
   <p>The funds will be avaliable to you within 24 hours.</p>
 <? endif ?>

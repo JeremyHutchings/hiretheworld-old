@@ -7,7 +7,11 @@ var emailValidator;
 $(window).unload(function() {});
 
 function checkUserMsgs() {
-  $.getJSON('/ajax/pollMsgs/', function(data) {
+  var d = new Date();
+  var timezone = d.getTimezoneOffset();
+  var time = d.getFullYear() + "/" + (d.getMonth()+1) + "/" + d.getDate() + " " + d.getHours() + ":" + ("0" + d.getMinutes()).slice(-2) + ":" + ("0" + d.getSeconds()).slice(-2);
+
+  $.getJSON('/ajax/pollMsgs/', {'time': time, 'timezone':timezone}, function(data) {
     if (data.loggedIn !== false) {
       unreadMessages = parseInt(data.newMessages, 10);
       unreadMessages = isNaN(unreadMessages) ? 0 : unreadMessages;
@@ -78,6 +82,9 @@ function getTopMessages(ev) {
   }
 }
 
+/*
+ * Displays the email confirmation fallr.
+ */
 function confirmEmail() {
   $.get('/ajax/form', {
       form_name: 'users/confirm-email'
@@ -297,6 +304,15 @@ function replaceDummyButtons()
   }
 }
 
+/**
+ * This function makes sure that the field in question contains only
+ * numeric data, and if it doesn't, erases all non-numeric characters.
+ */
+function validateNumericEntries()
+{
+  var value = $(this).val();
+  $(this).val(value.replace(/[^\d]/g,''));
+}
 
 /*
  * Here lies the on-document-ready function.  Abandon hope all ye who enter here
@@ -305,7 +321,7 @@ $(function() {
   displayNotificationMessage();
   displaySystemMessage();
   displayFallr();
-  closeWindow( 'fb_login|li_import' );
+  closeWindow( 'fb_login|li_import|social_connect' );
   replaceDummyButtons();
 
   $('a#confirm-email').live('click', function(ev) {
@@ -497,8 +513,14 @@ $(function() {
     return false;
   });
 
+  // prevent default for no-click
+  $('a.action.no-click').click(function(ev) {
+    ev.preventDefault();
+    return false;
+  });
+
   //disable clicking buttons multiple times.
-  $('a.action:not(.multi-click, .disabled)').click(function(ev){
+  $('a.action:not(.multi-click, .disabled, .no-click)').click(function(ev){
     var dummyButton = $('<a href="#" class="'+$(this).attr('class')+' current dummy-button"></a>');
     dummyButton.html($(this).html());
     $(this).before(dummyButton);

@@ -17,6 +17,7 @@
     <li <?= ($page == 'heard_about_us')? 'class="current"' : '' ?>><a href="<?= site_url('admin/heard_about_us') ?>">Heard About Us</a></li>
     <li <?= ($page == 'landing_pages')? 'class=" current"' : '' ?>><a href="<?= site_url('admin/landing_pages') ?>">Landing Pages</a></li>
     <li <?= ($page == 'client_software_updates')? 'class="current"' : '' ?>><a href="<?= site_url('admin/client_software_updates') ?>">Client Software Updates</a></li>
-    <li <?= ($page == 'client_software_errors')? 'class="last current"' : 'class="last"' ?>><a href="<?= site_url('admin/client_software_errors') ?>">Client Software Errors</a></li>
+    <li <?= ($page == 'client_software_errors')? 'class="current"' : '' ?>><a href="<?= site_url('admin/client_software_errors') ?>">Client Software Errors</a></li>
+    <li <?= ($page == 'social_clicks')? 'class="last current"' : 'class="last"' ?>><a href="<?= site_url('admin/social') ?>">Social Stats</a></li>
   </ul>
 </div>

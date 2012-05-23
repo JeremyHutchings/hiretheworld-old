@@ -670,7 +670,8 @@ class Tasks extends CI_Controller {
                             ->group_by('id')
                             ->get('fr_assignments')->result();
 
-    $period = date('YW') - 1;
+    $period = strtotime( '-1 week ');
+    $period = date('YW', $period);
     $processed_objects = 0;
 
     foreach( $assignments as $assignment )
@@ -678,9 +679,8 @@ class Tasks extends CI_Controller {
       $this->assignment->clear();
       $this->assignment->load($assignment);
 
-      // @TODO uncomment when contract negotiation is merged
-      // if( $this->assignment->application()->terms()->job_type != 'h' )
-      //  continue;
+      if( $this->assignment->application()->terms()->job_type != 'h' )
+        continue;
 
       $seconds_worked = $this->assignment->timeBillable($period);
       $bill_amount = $this->assignment->amountBillable($period);

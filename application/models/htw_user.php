@@ -19,6 +19,8 @@ class HTW_User extends BaseModel
   var $fb_id;
   /** @var integer li_id */
   var $li_id;
+  /** @var integer tw_id */
+  var $tw_id;
   /** @var string */
   var $first_name;
   /** @var string */
@@ -79,6 +81,15 @@ class HTW_User extends BaseModel
   var $unread_blog_posts;
   /** @var integer */
   var $new_projects;
+  /** $var_string */
+  var $vo_version;
+  /** $var_datetime */
+  var $vo_last_update;
+  /** @var string */
+  var $timezone;
+  /** @var int */
+  var $time_offset;
+
   /**#@-*/
   /**
    * @var {date} date and tame of the last status update for this user
@@ -134,6 +145,12 @@ class HTW_User extends BaseModel
 
   static $_TOKEN_TYPES = array('facebook'=>1, 'twitter_oauth'=>2, 'twitter_secret'=>3, 'linkedin_oauth'=>4, 'linkedin_secret'=>5);
 
+  static $_SHARE_ACTIONS = array(
+    array('id'=>1, 'label'=>'Share when I submit entries to a design contest', 'help'=>'We only post about your submitted entries once a day', 'code'=>'submitted-entry', 'log_index'=>'new_dc_entry'),
+    array('id'=>2, 'label'=>'Share when I get hired for a project', 'help'=>'We only post about projects you get hired for once a day', 'code'=>'got-hired', 'log_index'=>'user_hired'),
+    array('id'=>3, 'label'=>'Share when I get paid', 'help'=>'We only post about your earnings once a day and will never disclose the amount', 'code'=>'got-paid', 'log_index'=>'user_got_paid'),
+    );
+
   /** @var static array */
   static $_STATUS = array(
     'none'                => 0,  // Invisible?
@@ -147,6 +164,7 @@ class HTW_User extends BaseModel
     'new_user'                      => 10,  //New user account has been created
     'user_confirmed'                => 11,  //User account confirmed
     'new_user_fb'                   => 12,  //New user account from facebook created
+    'user_hired'                    => 15,  //User gets hired for a project
     'new_private_message'           => 20,  //User has received a new private message
     'password_changed'              => 50,  //Password Changed
     'password_reset'                => 51,  //Password Reset
@@ -154,6 +172,14 @@ class HTW_User extends BaseModel
     'email_changed'                 => 56,  //User has successfully changed their email. New email in message text
     'email_changed_preconfirm'      => 57,  //User has changed their email before confirmation. New email in message text
     'payment_method_missing'        => 104, //User doesn't have a payment method. New email in message text
+    'user_got_paid'                 => 105, //User gets paid for a project or a contest
+    'new_dc_entry'                  => 106, //User submitted a new design contest entry
+    'dc_entry_deleted'              => 107, //User deleted a design contest entry
+    'dc_entry_withdrawn'            => 108, //User withdrew a design contest entry
+    'payment_method_unverified'     => 109, //User doesn't hasn't verified their payment method
+    'payment_method_verified'       => 110, //User has verified their payment method
+    'virtual_office_login'          => 200, // The user logins into Virtual Office
+    'virtual_office_status_change'  => 201  // The user changes the assignment on which they are working
   );
 
   static $_PROFILE_SECTIONS = array(
@@ -539,6 +565,8 @@ class HTW_User extends BaseModel
 
     $this->last_checkin = date('Y-m-d H:i:s');
     $this->save();
+
+    $this->logClassMessage(HTW_User::$_LOG_TYPES['virtual_office_status_change']);
   }
 
   /**
@@ -675,6 +703,9 @@ class HTW_User extends BaseModel
    */
   public function primaryPaymentMethod()
   {
+    if( !$this->exists() )
+      return false;
+
     $index = 'primaryPaymentMethod_'.$this->id;
     $CI = &get_instance();
     $CI->load->model('paymentmethod', $index, true);
@@ -737,6 +768,9 @@ class HTW_User extends BaseModel
    */
   public function getVerifiedBalance($project_id = null)
   {
+    if( !$this->exists() )
+      return 0;
+
     $ci = &get_instance();
     $ci->load->model_only('Ledger');
 
@@ -761,6 +795,9 @@ class HTW_User extends BaseModel
    */
   public function canVerifyBalance($amount, $project_id = null)
   {
+    if( !$this->exists() )
+      return false;
+
     $paymentMethod = $this->primaryPaymentMethod();
     if
     (
@@ -768,6 +805,7 @@ class HTW_User extends BaseModel
       (!$paymentMethod->deleted) &&
       (!$paymentMethod->external) &&
       $paymentMethod->is('active') &&
+      ($paymentMethod->queued == 0) &&
       (!$paymentMethod->isExpired())
     )
     {
@@ -890,6 +928,7 @@ class HTW_User extends BaseModel
     $ci->beanstream->amount = $amount1;
 
     $result = $ci->beanstream->chargeCard();
+
     if (array_key_exists('trnApproved', $result) && ($result['trnApproved'] == 1))
     {
       $profileOk = $paymentmethod->add($this->id, $params);
@@ -961,28 +1000,79 @@ class HTW_User extends BaseModel
 
   /**
    * Return true if the user has unverified payment methods
+   *
+   * This includes expired (and optionally preRatio) payment methods
+   * that have not yet been verified, but does not include deleted
+   * payment methods.
    */
-  public function hasUnverifiedPaymentMethods()
+  public function hasUnverifiedPaymentMethods($includePreRatio = false)
+  {
+    return (count($this->getUnverifiedPaymentMethods($includePreRatio)) > 0);
+  }
+
+  /**
+   * return an array of unverified payment methods
+   *
+   * An unverified payment method is a payment method that has a non-
+   * null or a non-empty ratio_amt_* field.
+   *
+   * This includes expired (and optionally preRatio) payment methods
+   * that have not yet been verified, but does not include deleted
+   * payment methods.
+   *
+   * @param boolean
+   * @return array (of objects)
+   */
+  public function getUnverifiedPaymentMethods($includePreRatio = false)
   {
     $ci = &get_instance();
     $payment_method = $ci->load->model_temp('paymentmethod', true);
 
-    $results = $ci->db->where('user_id', $this->id)->get('payment_methods')->result();
+    $buf = array();
+
+    $results = $ci->db->where('user_id', $this->id)->where('deleted', 0)->get('payment_methods')->result();
     foreach ($results as $row)
     {
       $payment_method->load($row);
       if
       (
-        ((!empty($payment_method->ratio_amt_1)) && ($payment_method->ratio_amt_1 > 0)) ||
-        ((!empty($payment_method->ratio_amt_2)) && ($payment_method->ratio_amt_2 > 0))
+        ($includePreRatio || ($payment_method->status != PaymentMethod::$_STATUSES['preRatio'])) &&
+        (
+          ((!empty($payment_method->ratio_amt_1)) && ($payment_method->ratio_amt_1 > 0)) ||
+          ((!empty($payment_method->ratio_amt_2)) && ($payment_method->ratio_amt_2 > 0))
+        )
       )
       {
-        return true;
+        $buf[] = $row;
       }
 
     }
 
-    return false;
+    return $buf;
+  }
+
+  /**
+   * return an array of available payment methods
+   *
+   *
+   * @param boolean
+   * @return array (of objects)
+   */
+  public function getAvailablePaymentMethods($include_locked = false)
+  {
+    $ci = &get_instance();
+    $payment_method = $ci->load->model_temp('paymentmethod', true);
+
+    $status = array(PaymentMethod::$_STATUSES['unverified'],PaymentMethod::$_STATUSES['inProgress'],PaymentMethod::$_STATUSES['active']);
+
+    if($include_locked)
+      $status[] = PaymentMethod::$_STATUSES['locked'];
+
+    $results = $ci->db->where('user_id', $this->id)->where('deleted', 0)
+                      ->where_in('status',$status)
+                      ->get('payment_methods')->result();
+
+    return $results;
   }
 
   /**
@@ -993,6 +1083,17 @@ class HTW_User extends BaseModel
     $ci = &get_instance();
     $ci->load->model_only('SystemProject');
     SystemProject::clear_project_has_unverified_funds($this->id);
+  }
+
+  /**
+   * Return true if the user has payment methods with queued amounts
+   */
+  public function hasQueuedPaymentMethods()
+  {
+    $ci = &get_instance();
+
+    $ci->db->select('count(*) AS cnt')->where('user_id', $this->id)->where('queued >', 0);
+    return ($ci->db->get('payment_methods')->row()->cnt > 0);
   }
 
   /**
@@ -1076,7 +1177,7 @@ class HTW_User extends BaseModel
     if ( $this->exists() )
     {
       $this->removeToken($type);
-      $this->db->insert( 'users_tokens', array('user_id'=>$this->id, 'token'=>$token, 'type'=>self::$_TOKEN_TYPES[$type]) );
+      $this->db->insert( 'users_tokens', array('user_id'=>$this->id, 'token'=>$token, 'type'=>self::$_TOKEN_TYPES[$type], 'created'=>date('Y-m-d H:i:s')) );
     }
   }
 
@@ -1087,7 +1188,8 @@ class HTW_User extends BaseModel
   {
     if( $this->exists() )
     {
-      $this->db->delete('users_tokens', array('user_id'=>$this->id, 'type'=>self::$_TOKEN_TYPES[$type]));
+      $this->db->where( 'user_id', $this->id )->where( 'type', self::$_TOKEN_TYPES[$type] );
+      $this->db->update( 'users_tokens', array('deleted'=>1, 'date_deleted'=>date('Y-m-d H:i:s')) );
     }
   }
 
@@ -1117,17 +1219,14 @@ class HTW_User extends BaseModel
   }
 
   /**
-   * @param {string} $column_name: which column to update -> wants_email, wants_sharing
-   * update the user setting of $column_name(wants_email, wants_sharing) column in the datebase
+   * @param {string} $column_name: which column to update -> wants_email
+   * update the user setting of $column_name(wants_email,) column in the datebase
    */
-  function updateSetting($notifications, $column_name)
+  function updateSetting($notifications)
   {
     $CI = &get_instance();
     $CI->load->model('notification', 'notification', true);
-    if( $column_name == 'wants_email' )
-      $CI->notification->updateEmailSetting($this->id, $notifications);
-    else
-      $CI->notification->updateSharingSetting($this->id, $notifications);
+    $CI->notification->updateEmailSetting($this->id, $notifications);
   }
 
   /**
@@ -1292,14 +1391,6 @@ class HTW_User extends BaseModel
     $CI->load->model('notification', 'notification', true);
     return $CI->notification->userWantsEmail($this->id, $preference);
   }
-
-  public function shares($preference)
-  {
-    $CI = &get_instance();
-    $CI->load->model('notification', 'notification', true);
-    return $CI->notification->userWantsShare($this->id, $preference);
-  }
-
   /**
    * Returns an array of days a user wants to get notified about for a specific
    * notification type.
@@ -2941,34 +3032,12 @@ class HTW_User extends BaseModel
   {
     $ci = &get_instance();
     $ci->load->model('SystemMessage');
-
     $system_msgs = '';
 
-    // Hardcoded to return just email and payment method verfs for now
-    // Check the database for all system/admin messages in the future
-
-    if( !$this->hasCompleted('email') )
-    {
-      // add email verification sticky to queue
-      $system_msgs[] = SystemMessage::$_TYPES['email'];
-    }
-
-    if( !$this->hasVerifiedPaymentMethod() && count( $this->paymentMethods( 'inProgress' ) ) == 0 )
-    {
-      if( $this->childModel('fr_user')->numberOfJobs('active') > 0 )
-      {
-        // add payment method sticky
-        $system_msgs[] = SystemMessage::$_TYPES['payment_method'];
-      }
-    }
-    elseif( count( $this->paymentMethods( 'inProgress' ) ) > 0 )
-    {
-      // add payment method needs verification sticky
-        $system_msgs[] = SystemMessage::$_TYPES['verify_payment_method'];
-    }
-
     if( !$this->minProfileCompleteness() and $this->mustSee('complete_profile') and $this->isProvider() )
+    {
       $system_msgs[] = SystemMessage::$_TYPES['complete_profile'];
+    }
 
     return $system_msgs;
   }
@@ -2986,7 +3055,7 @@ class HTW_User extends BaseModel
       $ci->load->model('SystemMessage');
       $message_id = SystemMessage::$_TYPES[$message]['id'];
     }
-    else 
+    else
       $message_id = $message;
 
     $cnt = $this->db->select('count(*) cnt')->where(array('message_id' => $message_id, 'user_id' => $this->id, 'action_id > ' => 0))->get('users_system_messages')->row()->cnt;
@@ -3034,7 +3103,7 @@ class HTW_User extends BaseModel
       $ci->load->model('SystemMessage');
       $message_id = SystemMessage::$_TYPES[$message]['id'];
     }
-    else 
+    else
       $message_id = $message;
 
     return $this->db->select('*')->where(array('message_id' => $message_id, 'user_id' => $this->id))->limit(1)->order_by('id DESC')->get('users_system_messages')->row();
@@ -3280,6 +3349,9 @@ class HTW_User extends BaseModel
     case 'Contract':
       return ( $object->provider_id == $this->id );
       break;
+    case 'contract_terms' :
+      return ( $object->user_id == $this->id );
+      break;
     case 'VT_Contest':
       return ( $this->id == $object->user_id ) or (!$strict && $this->isAdministrator() );
       break;
@@ -3474,6 +3546,7 @@ class HTW_User extends BaseModel
       $ret = $this->db->select('*')
         ->where( 'user_id', $this->id )
         ->where( 'type', $type )
+        ->where( 'deleted', 0 )
         ->get('users_tokens')
         ->result();
       if( count($ret) > 0 )
@@ -3484,53 +3557,63 @@ class HTW_User extends BaseModel
     return $this->_custom_vars[$index];
   }
 
-  /** Returns true if the user has a token for facebook or twitter.
-    * @param string $type
-    * @return boolean
-    */
-  function hasToken($type)
-  {
-    if( $type == 'twitter' )
-    {
-      $type = 'twitter_oauth';
-    }
-    $token = $this->token($type);
-    return !empty( $token );
-  }
-
   /** Returns true if the user is connected to facebook or twitter
-    * @param string $type
+    * @param string $type : if the type is one, check to see if they're
+    * at least connected to one network
     * @return boolean
     */
-  function isConnected($type)
+  function isConnected($type = 'one')
   {
     $ci = &get_instance();
-    if( $type == 'twitter')
+    $ret = false;
+    if( $type == 'twitter' || $type == 'one' )
     {
       $ci->load->library( 'twitter' );
-      if ($ci->twitter->isConnected($this->token('twitter_oauth'), $this->token('twitter_secret')))
+      $tw_oauth = $this->token('twitter_oauth');
+      $tw_secret = $this->token('twitter_secret');
+
+      if( empty($tw_oauth) || empty($tw_secret) || !$ci->twitter->isConnected($tw_oauth, $tw_secret) )
       {
-        return true;
+        $this->removeToken('twitter_oauth');
+        $this->removeToken('twitter_secret');
+        $ret = false;
       }
-      $this->removeToken('twitter_oauth');
-      $this->removeToken('twitter_secret');
-      unset($ci->session->userdata['twitter_oauth_tokens']);
-      return false;
+      else
+        return true;
     }
-    else
+    if( $type == 'facebook' || $type == 'one' )
     {
-      $ci->load->library( 'facebook' );
       $token = $this->token('facebook');
-      if( !$ci->facebook->logged_in($token) )
+      if( empty($token) || !$ci->facebook->hasPermissions($token) )
       {
         $this->removeToken('facebook');
         $token = config_item('facebook');
-        $token = 'fb_'.$token['appId'].'_access_token';
-        unset($this->session->userdata[$token]);
-        return false;
+        $ret = false;
       }
-      return true;
+      else
+      {
+        $ci->facebook->logged_in();
+        return true;
+      }
     }
+    if( $type == 'linkedin' || $type == 'one' )
+    {
+      $li_oauth = $this->token('linkedin_oauth');
+      $li_secret = $this->token('linkedin_secret');
+      $config['oauth_token'] = $li_oauth;
+      $config['oauth_token_secret'] = $li_secret;
+      $ci->load->library( 'linkedin' );
+      $ci->linkedin->initialize( $config );
+      if( empty($li_oauth) || empty($li_secret) || !$ci->linkedin->getProfile( null, 'first-name,last-name,picture-url' ) )
+      {
+        $this->removeToken('linkedin_oauth');
+        $this->removeToken('linkedin_secret');
+        $ret = false;
+      }
+      else
+        return true;
+    }
+    return $ret;
   }
 
   /**
@@ -3833,10 +3916,10 @@ class HTW_User extends BaseModel
           $this->setType(1);
 
         // Default notification settings
-        $this->notifications = $this->defaultSettings();
+        $this->defaultSettings();
 
         // Default profile sections
-        $this->notifications = $this->defaultProfileOrder();
+        $this->defaultProfileOrder();
 
         if( !is_numeric( $this->fb_id ) )
         {
@@ -3873,8 +3956,14 @@ class HTW_User extends BaseModel
         {
           if($this->db->where('id', $inviter)->get('users')->num_rows > 0)
           {
-            $this->db->query('INSERT IGNORE INTO users_referral_connections (inviter_id, invitee_id) VALUES('.$inviter.', '.$this->id.')');
-            $this->db->query('INSERT IGNORE INTO users_connections (primary_user_id, secondary_user_id, medium) VALUES('.$inviter.', '.$this->id.', 1)');
+            $this->db->query('INSERT IGNORE INTO users_referral_connections (inviter_id, invitee_id, created) VALUES('.$inviter.', '.$this->id.', NOW())');
+
+            $this->load->model('UserConnection', 'userconnection', true);
+            $this->userconnection->primary_user_id = $inviter;
+            $this->userconnection->secondary_user_id = $this->id;
+            $this->userconnection->medium = UserConnection::$_MEDIA['referred'];
+            $this->userconnection->setCreated();
+            $this->userconnection->save();
           }
           $this->load->helper('cookie');
           delete_cookie('referral');
@@ -3936,6 +4025,16 @@ class HTW_User extends BaseModel
     if ( $this->db->where('user_id', $this->id)->get('users_heard_about_us')->num_rows == 0 )
       $this->db->insert('users_heard_about_us', array('user_id'=>$this->id, 'heard_id'=>$source_id, 'description'=>$description ) );
       }
+
+  /**
+   * returns whether or not we should show this user the Email Verification message on the dashboard
+   *
+   * @param int $source_id: the id of the drop down selection
+   */
+  public function showEmailVerify()
+  {
+    return ( !$this->hasCompleted('email') && time() > strtotime('+24 hours', strtotime($this->registration_date)) );
+  }
 
   /**
    * gets all the user filters for the currently logged in user
@@ -4126,7 +4225,7 @@ class HTW_User extends BaseModel
       $conditions['message_type'] = $messageType;
 
       $subscription->read( $conditions );
-      $this->_custom_vars[$index] = $subscription->exists();
+      $this->_custom_vars[$index] = $subscription->exists() ? $subscription : false;
     }
     return $this->_custom_vars[$index];
   }
@@ -4493,6 +4592,18 @@ class HTW_User extends BaseModel
     return $totals;
   }
 
+  /**
+  * updateVOLastUpdate
+  * updates the users last use update sent date for Virtual Office to now
+  *
+  * @return true if save was successful
+  **/
+  public function updateVOLastUpdate()
+  {
+    $this->vo_last_update = date('Y-m-d H:i:s');
+    return $this->save();
+  }
+
   /**********************************************
    * FORM VALIDATION FUNCTIONALITY
    **********************************************/
@@ -4730,5 +4841,349 @@ class HTW_User extends BaseModel
             $skills
             .'</div>
           </div>';
+  }
+
+  /**
+  * Returns true if the user
+  * has decided to share this particular
+  * action
+  */
+  public function isSharing( $action )
+  {
+    // If we have an action id, then get the action object
+    if( is_numeric($action) )
+    {
+      $action = self::shareAction( $action );
+    }
+    $ci = & get_instance();
+    $ci->load->model_only('systemlog');
+    $messageType = SystemLog::getMessageOffset( 'HTW_User', htw_user::$_LOG_TYPES[$action->log_index] );
+    return $this->hasSubscription('HTW_User', $this->id, $messageType );
+  }
+
+  /**
+  * Returns all the auto share
+  * Actions the user has saved in database
+  */
+  public function autoShares()
+  {
+    $index = '_shares_'.$this->id;
+    if( !isset($this->_custom_vars[$index]) )
+    {
+      $ci = & get_instance();
+      $ci->load->model_only('systemlog');
+      $ci->load->model_only('subscription');
+      foreach ( self::$_SHARE_ACTIONS as $action )
+      {
+        $action = (object) $action;
+        $message_types[] = SystemLog::getMessageOffset('HTW_User', htw_user::$_LOG_TYPES[$action->log_index]);
+      }
+      $this->_custom_vars[$index] = subscription::getSubscriptions( $this->id, $message_types );
+    }
+    return $this->_custom_vars[$index];
+  }
+
+  /**
+  * Set the last_published_date
+  * on the user_token given the
+  * token type
+  */
+  public function autoShared( $type, $url )
+  {
+    if( !$this->exists() )
+      return false;
+    $token = $this->token( $type );
+    $this->db->where( 'user_id', $this->id )->where( 'type', self::$_TOKEN_TYPES[$type] )->where( 'deleted', 0 );
+    $this->db->update( 'users_tokens', array('date_last_published'=>date('Y-m-d H:i:s')) );
+
+    // Save this as a social click
+    $ci = &get_instance();
+    $sc = $ci->load->model_temp('socialclick', true);
+    $ci->load->library('bitly');
+    if( $type == 'facebook' )
+      $type = 'fb';
+    elseif( $type == 'twitter_oauth' )
+      $type = 'tw';
+    elseif( $type == 'linkedin_oauth' )
+      $type = 'li';
+    // If the token type is not one of the above
+    // just exit;
+    else
+      return;
+    $url = $ci->bitly->expand( array($url) );
+    $sc->type = socialclick::getType($type)->id;
+    $sc->clicker_id = $this->id;
+    $sc->page = socialclick::getPageByUrl( $url )->id;
+    $sc->receiver_id = socialclick::getReceiver( $url, $sc->page )->id;
+    $sc->ref = 'auto-share';
+    $sc->link = $url;
+    $sc->created = date('Y-m-d H:i:s');
+    $sc->save();
+  }
+
+  /**
+  * Returns an array of information that are
+  * required for social networks to share
+  * the proper message, given an array of
+  * log entries
+  */
+  public function autoShareData( $log_entries, $message_type )
+  {
+    $action = self::shareAction( $message_type, 'message_type' );
+    $ci = & get_instance();
+    $ret = array();
+    switch( $action->id )
+    {
+      // Share submitted entries
+      case 1:
+        $project_types = array();
+        $num_entries = count($log_entries->data);
+        $ci->load->model( array('project', 'entry') );
+        $ci->load->library('bitly');
+        foreach( $log_entries->data as $data )
+        {
+          $data = json_decode($data->message_text);
+
+          if( !$data->entry_private )
+          {
+            if( !$ci->project->exists() )
+              $ci->project->read( $data->project_id );
+            if( !$ci->entry->exists() )
+              $ci->entry->read( $data->entry_id );
+
+            if( !in_array($data->project_type, $project_types) )
+              $project_types[] = $data->project_type;
+          }
+          else
+            $num_entries--;
+        }
+        if( $num_entries > 0 )
+        {
+          $project_types = strtolower( str_ireplace('other', '', implode($project_types, ' and ')) );
+          $project_types - str_ireplace( 'contest', '', $project_types );
+          if( $num_entries == 1 )
+          {
+            $entries = 'entry';
+            $contests = 'a design contest';
+          }
+          else
+          {
+            $entries = 'entries';
+            $contests = 'design contests';
+          }
+
+          $message_fb = 'Checkout the '.$project_types.' design '.$entries.' I submitted to '.$contests.' on HiretheWorld.com';
+          $message_tw = 'Checkout the '.$project_types.' design '.$entries.' I submitted to '.$contests.' on @hiretheworld';
+          $message_li = 'Checkout the '.$project_types.' design '.$entries.' I submitted to '.$contests.' on HiretheWorld.com';
+          $link = $ci->bitly->shorten( share_url($ci->entry) );
+          $ret['fb']['link'] = $link;
+          $ret['fb']['message'] = $message_fb;
+          $ret['fb']['picture'] = $ci->entry->file()->thumb();
+          set_OG_data($ci->entry, $ret['fb']);
+
+          $ret['tw']['message'] = $message_tw;
+          $ret['tw']['link'] = $link;
+
+          $ret['li']['message'] = $message_li;
+          $ret['li']['link'] = $link;
+        }
+        return $ret;
+      break;
+
+      // Share When I get Hired
+      case 2:
+        $job_types = array();
+        $num_jobs = count($log_entries->data);
+        $ci->load->model( array('job') );
+        $ci->load->library('bitly');
+        foreach( $log_entries->data as $data )
+        {
+          $data = json_decode($data->message_text);
+          if( !$data->job_private )
+          {
+            if( !$ci->job->exists() )
+              $ci->job->read( $data->job_id );
+
+            if( !in_array($data->job_type, $job_types) )
+              $job_types[] = $data->job_type;
+          }
+          else
+            $num_jobs--;
+        }
+        if( $num_jobs > 0 )
+        {
+          $job_types = strtolower( str_ireplace('other', '', implode($job_types, ' and ')) );
+          $job_types = str_ireplace( 'project', '', $job_types );
+          if( $num_jobs == 1 )
+          {
+            $jobs = 'project';
+            $num_jobs = '';
+          }
+          else
+            $jobs = 'projects';
+
+          $message_fb = 'Checkout the '.$job_types.' '.$jobs.' I got hired for on HiretheWorld.com';
+          $message_tw = 'Checkout the '.$job_types.' '.$jobs.' I got hired for on @hiretheworld';
+          $message_li = 'Checkout the '.$job_types.' '.$jobs.' I got hired for on HiretheWorld.com';
+          $link = $ci->bitly->shorten( share_url($ci->job) );
+          $ret['fb']['link'] = $link;
+          $ret['fb']['message'] = $message_fb;
+          $ret['fb']['picture'] = share_img_url();
+          set_OG_data($ci->job, $ret['fb']);
+
+          $ret['tw']['message'] = $message_tw;
+          $ret['tw']['link'] = $link;
+
+          $ret['li']['message'] = $message_li;
+          $ret['li']['link'] = $link;
+        }
+        return $ret;
+      break;
+
+      // Share When I get paid
+      case 3:
+        $job_types = array();
+        $project_types = array();
+        $num_jobs = 0;
+        $num_contests = 0;
+        $ci->load->model( array('job', 'project', 'entry') );
+        $ci->load->library('bitly');
+        foreach( $log_entries->data as $data )
+        {
+          $data = json_decode($data->message_text);
+          // This is a project that they got paid for
+          if( property_exists($data, 'job_private') )
+          {
+            if( !$data->job_private )
+            {
+              if( !$ci->job->exists() )
+                $ci->job->read( $data->job_id );
+
+              if( !in_array($data->job_type, $job_types) )
+                $job_types[] = $data->job_type;
+              $num_jobs++;
+            }
+          }
+          elseif( property_exists($data, 'project_private'))
+          {
+            if( !$data->project_private )
+            {
+              if( !$ci->project->exists() )
+              {
+                $ci->project->read( $data->project_id );
+                $ci->entry->read( $data->entry_id );
+              }
+
+              if( !in_array($data->project_type, $project_types) )
+                $project_types[] = $data->project_type;
+              $num_contests++;
+            }
+          }
+        }
+
+        $message_fb = 'Checkout the ';
+        $message_tw = 'Checkout the ';
+        $message_li = 'Checkout the ';
+
+        if( $num_jobs > 0 )
+        {
+          $job_types = strtolower( str_ireplace('other', '', implode($job_types, ' and ')) );
+          $job_types = str_ireplace( 'project', '', $job_types );
+          if( $num_jobs == 1 )
+            $jobs = 'project';
+          else
+            $jobs = 'projects';
+
+          $message_fb .= $job_types.' '.$jobs;
+          $message_tw .= $job_types.' '.$jobs;
+          $message_li .= $job_types.' '.$jobs;
+        }
+        if( $num_contests > 0 )
+        {
+          $project_types = strtolower( str_ireplace('other', '', implode($project_types, ' and ')) );
+          $project_types - str_ireplace( 'contest', '', $project_types );
+          if( $num_contests == 1 )
+            $contests = 'contest';
+          else
+            $contests = 'contests';
+
+          $message_fb .= ( ($num_jobs > 0) ? ' and the ' : '' ).$project_types.' '.$contests;
+          $message_tw .= ( ($num_jobs > 0) ? ' and the ' : '' ).$project_types.' '.$contests;
+          $message_li .= ( ($num_jobs > 0) ? ' and the ' : '' ).$project_types.' '.$contests;
+        }
+
+        $message_fb .=' I got paid for today on HiretheWorld.com';
+        $message_tw .=' I got paid for today on @HireTheWorld';
+        $message_li .=' I got paid for today on HiretheWorld.com';
+
+        if( $num_jobs > 0 || $num_contests > 0 )
+        {
+          if( $ci->project->exists() )
+          {
+            $link = $ci->bitly->shorten( share_url($ci->project) );
+            set_OG_data($ci->project, $ret['fb']);
+            $ret['fb']['picture'] = $ci->entry->file()->thumb();
+          }
+          else
+          {
+            $link = $ci->bitly->shorten( share_url($ci->job) );
+            set_OG_data($ci->job, $ret['fb']);
+            $ret['fb']['picture'] = share_img_url();
+          }
+          $ret['fb']['link'] = $link;
+          $ret['fb']['message'] = $message_fb;
+
+
+          $ret['tw']['message'] = $message_tw;
+          $ret['tw']['link'] = $link;
+
+          $ret['li']['message'] = $message_li;
+          $ret['li']['link'] = $link;
+        }
+        return $ret;
+      break;
+    }
+  }
+
+  /**
+  * Returns an stdClass object
+  * of a share action, given the
+  * parameter
+  */
+  public static function shareAction( $param, $type = null )
+  {
+    // If a message type parameter
+    // is provided, extract the action
+    // out of the parameter
+    if( $type == 'message_type' )
+    {
+      $ci = &get_instance();
+      $ci->load->model_only('systemlog');
+      foreach( self::$_SHARE_ACTIONS as $action )
+      {
+        $action = (object) $action;
+        if( $param == SystemLog::getMessageOffset( 'HTW_User', htw_user::$_LOG_TYPES[$action->log_index] ) )
+          return $action;
+      }
+      return false;
+    }
+    // If it's numeric, then look up by id
+    if( is_numeric($param) )
+    {
+      foreach( self::$_SHARE_ACTIONS as $action )
+      {
+        if( $action['id'] == $param )
+          return (object) $action;
+      }
+    }
+    // Otherwise, lookup by code
+    else
+    {
+      foreach( self::$_SHARE_ACTIONS as $action )
+      {
+        if( $action['code'] == $param )
+          return (object) $action;
+      }
+    }
   }
 }

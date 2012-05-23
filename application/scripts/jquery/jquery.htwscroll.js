@@ -261,8 +261,20 @@
 			var me = $(this);
 			me.scrollTop(0);
 			this.update();
-		}
-	});
+		},
+    scrollToEnd: function()
+    {
+      var me = $(this);
+      this.update();
+
+      // Move the scroller to the bottom
+      var scroller = me.parent().find('.htwScrollBar');
+      var maxTop = me.outerHeight() - scroller.outerHeight();
+      scroller.css({top: maxTop + 'px'});
+      d = (me[0].scrollHeight - me.outerHeight());
+      me.scrollTop(d);
+    }
+  });
 
 	jQuery.fn.extend(
 	{

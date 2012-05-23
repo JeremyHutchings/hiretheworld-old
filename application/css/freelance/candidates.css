@@ -3,7 +3,7 @@
  * Employer's Candidate
  *
  ----------------------------------------*/
-#content.applicants .candidate {  
+#content.applicants .candidate {
   border: 1px solid #E6E6E6;
   display: block;
   float: left;
@@ -14,7 +14,7 @@
   min-height: 65px;
   vertical-align: middle;
   padding-top: 5px;
-  padding-right: 6px;
+  padding-right: 0;
   padding-left: 6px;
 }
 
@@ -25,7 +25,7 @@
 
 #content.applicants .candidate-header .top,
 #content.applicants .candidate-header.top {
-  height: 70px;
+  height: 55px;
 }
 
 #content.applicants .candidate-header .right {
@@ -35,16 +35,21 @@
 
 #content.applicants .candidate-header .right a,
 #content.applicants .candidate-header .right a:visited  {
-  font-size: 14px;
+  font-size: 13px;
   text-decoration: none;
   white-space: nowrap;
 }
 
 #content.applicants .candidate-header .left-links a,
 #content.applicants .candidate-header .left-links a:visited {
-  font-size: 14px;
+  font-size: 13px;
   text-decoration: none;
   white-space: nowrap;
+}
+
+#content.applicants .candidate.not-interested .left-links
+{
+  margin-top: -20px;
 }
 
 #content.applicants .candidate-header .icon-invitation-applied {
@@ -53,7 +58,7 @@
 
 #content.applicants .candidate-header hr {
   margin: 0px 0px 0px;
-  border-top: 1px solid #b6b6b6; 
+  border-top: 1px solid #b6b6b6;
   border-bottom: 1px solid #fff;
 }
 
@@ -61,8 +66,16 @@
   padding: 5px 0px;
 }
 
-#content.applicants .candidate-header #avatar-container {
-  min-height: 60px;
+#content.applicants .candidate-header #avatar-container
+{
+  min-height: 40px;
+  margin: 6px 15px 0 6px;
+  width: 40px;
+  float: left;
+}
+#content.applicants .candidate-header #avatar-container img.avatar
+{
+  width: 40px;
 }
 
 #content.applicants .candidate span#divider {
@@ -80,9 +93,23 @@
   float: left;
 }
 
-#content.applicants .candidate .header-xxlg {
-  height: 38px;
+#content.applicants .candidate .header-32
+{
+  line-height: 25px;
 }
+
+#content.applicants .candidate .header-xxlg
+{
+  line-height: 30px;
+  font-weight: normal;
+}
+
+#content.applicants .header-xxlg a,
+#content.applicants .header-xxlg a:visited
+{
+  text-decoration: none;
+}
+
 
 #content.applicants .header-lg h2
 {
@@ -93,11 +120,90 @@
 {
   text-decoration: none;
 }
-#content.applicants .restore-btn 
+#content.applicants .restore-btn
 {
   font-size: 12px;
   clear: both;
   font-weight: normal;
+}
+
+#content.applicants .candidate .offer-status
+{
+  z-index: 2;
+  float: right;
+  height: 90px;
+  background: #fcfcfc;
+  margin-top: -5px;
+  width: 165px;
+  position: relative;
+  text-align: left;
+}
+
+#content.applicants .candidate .offer-status:before
+{
+  z-index: 2;
+  float: left;
+  position: relative;
+  content: "";
+  left: -23px;
+  top: 0;
+  width: 0;
+  height: 0;
+  border-color: transparent #fcfcfc #fcfcfc transparent;
+  border-width: 45px 12px 45px 12px;
+  border-style: outset solid solid solid;
+}
+
+#content.applicants .candidate .offer-title
+{
+  color: #767676;
+  text-align: left;
+  font-size: 12px;
+  float: left;
+  position: absolute;
+  top: 20px;
+  left: 5px;
+  width: 130px;
+  line-height: 13px;
+  text-align: right;
+}
+
+#content.applicants .candidate .offer-title:after
+{
+  content: "";
+  background: url('/application/images/icon/toolbars-icons-time.png') no-repeat;
+  width: 17px;
+  height: 16px;
+  position: absolute;
+  top: 5px;
+  margin-left: 5px;
+}
+#content.applicants .candidate .offer-expiry
+{
+  font-size: 22px;
+  font-weight: bold;
+  top: 50px;
+  right: 10px;
+  padding: 0;
+  text-align: center;
+  float: left;
+  position: absolute;
+}
+
+#content.applicants .candidate .header-term-side
+{
+  color: #767676;
+  font-weight: bold;
+  float: left;
+  font-size: 16px;
+  margin-top: 15px;
+}
+#content.applicants .candidate .header-term-date
+{
+  color: #a8a8a8;
+  font-style: italic;
+  font-size: 14px;
+  float: left;
 }
 
 #content.applicants .candidate #hire-button {
@@ -110,18 +216,22 @@
   text-align: center;
 }
 
-#content.applicants .candidate .left-col {
+#content.applicants .candidate .left-col
+{
+  position: relative;
+  z-index: 3;
+}
+#content.applicants .candidate .right-col {
   height: 365px;
-  float: left;
-  display: block;
-  overflow-x: hidden;
-  border-right: 1px solid #E6E6E6;;
-  background-color: #FAFAFA;
-  overflow-y: auto;
+  float: right;
+  border-left: 1px solid #E5E6E6;
+  background-color: #fcfcfc;
+  position: relative;
 }
 
 #content.applicants .candidate .interview {
   height: 220px;
+  padding-right: 5px;
 }
 
 #content.applicants .candidate .interview.tall {
@@ -144,7 +254,7 @@
 }
 
 #content.applicants .candidate .message-box {
-  padding: 5px 10px 10px 10px;
+  padding: 5px 10px 10px 5px;
 }
 
 #content.applicants .candidate .money {
@@ -172,6 +282,159 @@
 #content.applicants img.badge {
   position: relative;
   z-index: 10;
-  left: 27px;
-  top: -21px;
+  left: 17px;
+  top: -20px;
+}
+
+#content.applicants .offer-row
+{
+  border-top: 1px solid #eaeaea;
+  padding: 12px 10px 12px 41px;
+}
+
+#content.applicants .offer-row.my-change
+{
+  background: #d5eed8;
+}
+
+#content.applicants .offer-row.their-change
+{
+  background: #f9cedc;
+}
+
+#content.applicants .offer-row:first-child
+{
+  border: 0;
+}
+
+#content.applicants .offer-row .job-icon,
+#content.applicants .term
+{
+  float: left;
+}
+
+#content.applicants .term
+{
+  margin-right: 25px;
+}
+
+#content.applicants .term-title,
+#content.applicants .term-value
+{
+  float: left;
+  clear: left;
+}
+#content.applicants .term-value
+{
+  font-size: 14px;
+  font-weight: bold;
+}
+#content.applicants .changed-by
+{
+  float: right;
+  margin-top: -10px;
+  font-style: italic;
+}
+
+#content.applicants .contract-actions
+{
+  left: 25px;
+  bottom: 10px;
+  position: absolute;
+}
+
+#content.applicants .contract-actions ul.action-list
+{
+  margin: 12px 0 0 0;
+  float: left;
+  padding: 0;
+  list-style-type: none;
+}
+
+#content.applicants .contract-actions ul.action-list > li
+{
+  float: left;
+  margin: 0 5px 0 0;
+  padding: 0 0 0 5px;
+  border-left: 1px solid #000;
+  line-height: 10px;
+}
+
+#content.applicants .contract-actions ul.action-list > li:first-child
+{
+  border: 0;
+}
+
+#content.applicants .contract-actions ul.revision-list
+{
+  position: absolute;
+  margin-left: -18px;
+  margin-top: 13px;
+  z-index: 10;
+  list-style-type: none;
+}
+#content.applicants .contract-actions ul.revision-list a
+{
+  background: #494848;
+  color: #FFFFFF;
+  margin: 0;
+  display: block;
+  width: auto;
+  border-radius: 0;
+  padding: 10px 13px 10px 11px;
+  border: 1px solid #3a3130;
+  border-bottom: 1px solid #282727;
+  border-top: 1px solid #626161;
+  text-decoration: none;
+}
+
+#content.applicants ul.revision-list a:hover
+{
+  background: #efefef;
+  color: #494848;
+  border-radius: 0;
+  -moz-border-radius: 0;
+  -webkit-border-radius: 0;
+  padding: 10px 13px 10px 11px;
+}
+
+#content.applicants ul.revision-list .first a,
+#content.applicants ul.revision-list .first a:hover
+{
+  border-top-right-radius: 5px;
+  -moz-border-top-right-radius: 5px;
+  -webkit-border-top-right-radius: 5px;
+}
+
+#content.applicants ul.revision-list .last a,
+#content.applicants ul.revision-list .last a:hover
+{
+  border-bottom-left-radius: 5px;
+  -moz-border-bottom-left-radius: 5px;
+  -webkit-border-bottom-left-radius: 5px;
+  border-bottom-right-radius: 5px;
+  -moz-border-bottom-right-radius: 5px;
+  -webkit-border-bottom-right-radius: 5px;
+}
+
+#content.applicants .view-older-btn.open
+{
+  text-decoration: none;
+  padding: 8px 8px 10px 8px;
+  border: 1px solid transparent;
+
+  background: #494848;
+  color: #FFFFFF;
+  border: 1px solid #3a3130;
+  border-bottom: 1px solid #282727;
+  border-top: 1px solid #626161;
+  border-top-left-radius: 5px;
+  border-top-right-radius: 5px;
+  border-bottom-right-radius: 0;
+  border-bottom-left-radius: 0;
+  -moz-border-radius: 5px 5px 0 0;
+  -webkit-border-top-left-radius: 5px;
+  -webkit-border-top-right-radius: 5px;
+  -webkit-border-bottom-right-radius: 0;
+  -webkit-border-bottom-left-radius: 0;
 }

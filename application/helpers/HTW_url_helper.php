@@ -3,7 +3,19 @@
 function site_url($uri = '',$has_anchor = false)
 {
   $CI =& get_instance();
-  return $CI->config->site_url($uri,$has_anchor);
+  $buffer = $CI->config->site_url($uri,$has_anchor);
+  $position = strpos($uri, '?');
+
+  if ($position !== false)
+  {
+    $filename = substr($uri, 0, $position);
+    if ($has_anchor == false && !is_file($filename))
+    {
+      $buffer = preg_replace('/([^\/])\?/', '$1/?', $buffer);
+      $buffer = trim($buffer, '/');
+    }
+  }
+  return $buffer;
 }
 
 /**
@@ -103,6 +115,42 @@ function createProjectURL($projInput)
 
   $url = "$type_name/contests/$contest_name/$project_id";
   return site_url($url);
+}
+
+/**
+ * creates url for emails
+ *
+ * Function takes in either a complete URL, or a partial one,
+ * a boolean for adding the forward slash at the end that gets
+ * passed to site_url, and the email address to md5 to append to
+ * the link.
+ *
+ * Returns URL with confirmation info appended.
+ *
+ * @param string
+ * @param string
+ * @param boolean
+ * @return string
+ */
+function email_url($email, $url, $has_anchor = false)
+{
+  $CI = &get_instance();
+  $user = $CI->load->model_temp('htw_user', true);
+  $user->readFromEmail($email);
+
+  if (empty($email))  // if no email given
+  {
+    $em='';
+  }
+  else
+  {
+    $char = (strpos($url, '?') === false) ? "?" : "&";
+    $em = ($user->confirmed) ? "" : $char."em=".substr(hash_hmac('md5', $email, 'HireTheWorld'), 0, 6);
+  }
+
+  // if url has already been site_url'd
+  return (substr($url, 0, 4) == 'http') ? $url.$em : site_url($url,$has_anchor).$em;
+
 }
 
 function redirect($uri = '', $has_anchor = false, $method = 'location', $http_response_code = 302)
@@ -347,6 +395,16 @@ function username_urls($comment, $users)
   }
 
   return str_replace(array_keys($md5), array_values($md5), $comment);
+}
+
+/**
+* Return the url to the main
+* HTW logo that's used for
+* og data
+*/
+function share_img_url()
+{
+  return site_url('/application/images/og_logo.png');
 }
 
 ?>

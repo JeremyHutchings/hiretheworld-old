@@ -5,7 +5,9 @@
     $province = set_value('provinceCode', $this->auth_user->address()->state);
 
   if(!empty($country))
+  {
     $provinces = $this->province->getByCountryCode($country);
+  }
   else
     $provinces = array();
 
@@ -50,7 +52,7 @@
       <?= form_label('Card Number', 'cardNumber') ?>
     </div>
     <div class="span-8 last">
-      <?= form_input( array('name'=>'cardNumber', 'spellcheck' => 'false', 'class'=>'limitedcreditcard required needed nosave cc-info forget creditcard', 'maxlength'=>'19') ) ?>
+      <?= form_input( array('name'=>'cardNumber', 'spellcheck' => 'false', 'class'=>'limitedcreditcard required needed nosave cc-info forget creditcard digits', 'maxlength'=>'16') ) ?>
     </div>
     <div class="span-1 last">
       <?= zenhelp(false, 'Enter the card number without spaces') ?>
