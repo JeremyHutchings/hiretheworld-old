@@ -445,7 +445,9 @@ class WorkDiary extends BaseModel
     $ci->load->model_only(array('SystemLog', 'Contract'));
     if( isset($log->message_type) && $log->message_type == SystemLog::getMessageOffset('Contract', Contract::$_LOG_TYPES['file_uploaded']) )
     {
-      return 'File uploaded.';
+      $message_data = json_decode($log->message_text);
+
+      return '<a titl="View files" href="' . site_url('freelance/assignments/files/' . $message_data->assignment_id) . '">File uploaded.</a>';
     }
   }
 

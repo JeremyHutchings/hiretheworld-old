@@ -531,13 +531,19 @@ class Assignments extends CI_Controller
       }
 
       // @TODO check for more system messages.
-      // $file_uploads = $application->logMessageList(SystemLog::getMessageOffset('Contract', Contract::$_LOG_TYPES['file_uploaded']), null, array('object_key'=> $application->id, 'modified >=' => $today_start, 'modified <=' => $today_end));
+      $messages_start = count($messages) > 1 ? $messages[count($messages) - 1]->timestamp : $today_start;
+      $messages_end = count($messages) ? $messages[0]->timestamp : $today_end;
 
-      // if( $file_uploads )
-      // {
-      //   $messages = array_merge($messages, $file_uploads);
-      //   uasort($messages, array($this, 'sort_updates'));
-      // }
+      $file_uploads = $application->logMessageList(
+        SystemLog::getMessageOffset('Contract', Contract::$_LOG_TYPES['file_uploaded']),
+        null,
+        array('object_key'=> $application->id, 'modified >=' => convertUTCtoLocalString($messages_start, 'Y-m-d H:i:s', true), 'modified <=' => convertUTCtoLocalString($today_end, 'Y-m-d H:i:s', true)));
+
+      if( $file_uploads )
+      {
+        $messages = array_merge($messages, $file_uploads);
+        uasort($messages, array($this, 'sort_updates'));
+      }
 
       // Check if updates belong in the same group
       // timetotals contains total time for each working period
@@ -546,7 +552,6 @@ class Assignments extends CI_Controller
       $last_start_timestamp = null;
 
       //grouped_updates is in descending order and contains all the records
-      //working_hours is in ascending order and contains only the generated start/stop records
       $grouped_updates = array();
 
       // We will add the last end record to working_hours at the end of this for each
@@ -554,6 +559,22 @@ class Assignments extends CI_Controller
 
       foreach( $messages  as $key => $message)
       {
+        // this is a system message
+        //  make it into a workdiary object
+        if( isset($message->object_key) )
+        {
+          $message = (object)array(
+            'status'       => 3,
+            'type'         => workdiary::$_TYPES['system'],
+            'timestamp'    => convertLocaltoUTCString($message->modified, 'Y-m-d H:i:s', true),
+            'message_type' => $message->message_type,
+            'object_key'   => $message->object_key,
+            'object_type'  => $message->object_type,
+            'message_text' => $message->message_text);
+
+          $messages[$key] = $message;
+        }
+
         // if this is the first record add the end time
         if( count($grouped_updates) == 0 && isset($message->end_timestamp) )
         {
@@ -646,6 +667,21 @@ class Assignments extends CI_Controller
             $last_end = end($timeTotals);
             $timeTotals[key($timeTotals)] = $last_end - strtotime($start->timestamp);
           }
+          elseif( $message->type == workdiary::$_TYPES['system'] )
+          {
+            $start = (object)array(
+                'interval'  => 0,
+                'status'    => 3,
+                'comment'   => null,
+                'type'      => workdiary::$_TYPES['start'],
+                'timestamp' => $last_start_timestamp);
+
+            $grouped_updates[count($grouped_updates) - 1] = $start;
+            $grouped_updates[] = $message;
+
+            $last_end = end($timeTotals);
+            $timeTotals[key($timeTotals)] = $last_end - strtotime($start->timestamp);
+          }
         }
       }
 
@@ -677,8 +713,8 @@ class Assignments extends CI_Controller
    */
   private function sort_updates($a, $b)
   {
-    $a_compare = ( isset($a->modified) ) ? strtotime($a->modified) : strtotime($a->timestamp);
-    $b_compare = ( isset($b->modified) ) ? strtotime($b->modified) : strtotime($b->timestamp);
+    $a_compare = ( isset($a->modified) ) ? strtotime(convertLocaltoUTCString($a->modified, 'Y-m-d H:i:s', true)) : strtotime($a->timestamp);
+    $b_compare = ( isset($b->modified) ) ? strtotime(convertLocaltoUTCString($b->modified, 'Y-m-d H:i:s', true)) : strtotime($b->timestamp);
 
     if( $a_compare == $b_compare )
     {

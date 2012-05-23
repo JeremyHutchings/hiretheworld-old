@@ -27,7 +27,7 @@
         <div class="span-15 ">
           <? $total_time_paid = secondsToString($total_time_logged, true) ?>
           <? $total_amount_paid = $ledger->total->raw; ?>
-          <strong>Total billed to date:</strong> <?= money($total_amount_paid) ?> (<?= $total_time_paid->string; ?>)
+          <strong>Total billed to date:</strong> <?= money($total_amount_paid) ?>
         </div>
       </div>
       <hr />
