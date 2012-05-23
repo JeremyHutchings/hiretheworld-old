@@ -38,7 +38,7 @@ class Ajax extends CI_Controller {
       $data->newNotifications = 0;
     }
 
-    if($this->auth_user->exists())
+    if($this->auth_user->exists() && !$this->auth_user->isHacked())
     {
       $servertime = DateTime::createFromFormat('Y/n/j G:i:s', $this->input->get('time'), new DateTimeZone('UTC'));
       $time_off = $servertime->getTimestamp() - time();
