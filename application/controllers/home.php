@@ -63,6 +63,7 @@ class Home extends CI_Controller {
       $this->load->model('assignment', 'assignment', true);
       $this->load->model('projectWinner', 'projectWinner', true);
       $this->load->model_only('Ledger');
+      $this->load->model('ad', 'ad', true);
 
       $data['jobs'] = array();
       $data['applications'] = array();
@@ -82,6 +83,13 @@ class Home extends CI_Controller {
 
       $data['pr_jobs'] = $this->fr_user->jobsApplied( 'hired', 5 );
       $data['pr_applications'] = $this->fr_user->jobsApplied( 'open', 5 );
+
+      if($this->auth_user->isProvider() && $this->auth_user->isClient())
+        $data['announcements'] = $this->ad->get();
+      elseif($this->auth_user->isProvider())
+        $data['announcements'] = $this->ad->get(Ad::$_TARGET['freelancer']);
+      elseif($this->auth_user->isClient())
+        $data['announcements'] = $this->ad->get(Ad::$_TARGET['employer']);
 
       $data['htw_user'] = $this->auth_user;
       $data['dt_user'] = $this->dt_user;
