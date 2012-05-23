@@ -36,6 +36,7 @@
                   </div>
                 <? endif ?>
               <? endforeach ?>
+
               <? if( !$project->extended ): ?>
                 <div class="span-12 append-bottom">
                   <div class="span-1">
@@ -48,7 +49,56 @@
                 </div>
               <? endif ?>
             </div>
+
+            <!-- Added Features: lists the already upgraded items when employer revisits the upgrade page -->
+            <div class="span-12">
+              <h3>Added features</h3>
+            </div>
+            <div class="span-12">
+              You have already added the following feature upgrades to your contest:
+            </div>
+            <div class="span-12 prepend-top">
+
+              <? foreach( $project->features('not-existing') as $feature ): ?>
+                <? if( $project->has($feature) ): ?>
+                  <div class="span-12">
+                    <div class="span-1">
+                      <?= form_checkbox(array('name'=>'features['.$feature['id'].']', 'id'=>$feature['code'], 'value'=>$feature['id'], 'checked'=>true,'disabled'=>true )) ?>
+                    </div>
+                    <div class="span-11 last">
+                      <?= form_label($feature['name'].' ( '.money($feature['price'],true).' )', $feature['code']) ?>
+                      <?= zenhelp(false, $feature['description']) ?>
+                    </div>
+                  </div>
+                <? endif ?>
+
+                <? if( $project->has('nda') and $feature['code'] == 'see'  ): ?>
+                  <div class="span-12">
+                    <div class="span-1">
+                      <?= form_checkbox(array('name'=>'features['.$feature['id'].']', 'id'=>$feature['code'], 'value'=>$feature['id'], 'checked'=>true,'disabled'=>true )) ?>
+                    </div>
+                    <div class="span-11 last">
+                      <?= form_label($feature['name'].' ( '.money($feature['price'],true).' )', $feature['code']) ?>
+                      <?= zenhelp(false, $feature['description']) ?>
+                    </div>
+                  </div>
+                <? endif ?>
+              <? endforeach ?>
+
+              <? if( $project->extended ): ?>
+                <div class="span-12 append-bottom">
+                  <div class="span-1">
+                    <?= form_checkbox(array('name'=>'extend','id'=>'extend','value'=>1,'checked'=>true,'disabled'=>true)) ?>
+                  </div>
+                  <div class="span-11 last">
+                    <?= form_label('Extend your contest'.' ( '.money(project::$_EXTENSION_FEE,true).' )','extend') ?>
+                    <?= zenhelp(false, 'Extend your contest for ' . project::$_EXTENSION_LENGTH . ' days if you need more time to pick a winner or you want to see more entries come in.') ?>
+                  </div>
+                </div>
+              <? endif ?>
+            </div>
           </div>
+
           <div class="span-11 prepend-1 last">
             <div class="span-11 last">
               <h3>
