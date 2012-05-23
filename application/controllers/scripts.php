@@ -287,21 +287,51 @@ class Scripts extends CI_Controller {
     }
   }
 
+  /**
+   * Add all cover letters as the first comment in the application
+   */
   public function fixCoverletters()
   {
     $this->load->model('contract','application', true);
+    $this->load->model('comment', 'comment', true);
+    $this->load->model('file', 'file', true);
 
     $applications = $this->application->get(null, array('activity_date' => 'DESC'));
-
-    $count = 0;
-    $count_files = 0;
 
     foreach($applications as $application)
     {
       $this->application->load($application);
-      if( $this->application->files() || !empty($this->application->coverletter) )
-      {
 
+      $files = $this->application->files();
+      $cover_letter = trim($this->application->cover_letter);
+
+      if( !empty($files) || !empty($cover_letter) )
+      {
+        $first_terms = $this->application->terms(-1);
+
+        $this->comment->clear();
+        $this->comment->user_id = $this->application->provider_id;
+        $this->comment->body = $cover_letter;
+        $this->comment->date = $first_terms->date;
+        $this->comment->save();
+
+        // Attach the comment to the application
+        $this->db->insert( 'fr_candidates_comments', array(
+          'comment_id'  => $this->comment->id,
+          'job_id'      => $this->application->job_id,
+          'provider_id' => $this->application->provider_id));
+
+        // Attach the files to the comment
+        foreach( $files as $file )
+        {
+          $this->file->clear();
+          $this->file->load($file);
+          $this->file->type = 9;
+          $this->file->source_id = $this->comment->id;
+          $this->file->save();
+        }
+
+        echo 'Fixed application ' . $this->application->id . '<br />';
       }
     }
   }
