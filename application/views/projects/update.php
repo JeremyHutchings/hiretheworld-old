@@ -412,7 +412,7 @@
         ?>
       </div>
       <div class="span-4 prepend-top">
-        <? $this->load->view('announcements/escrow'); ?>
+        <? $this->load->view('announcements/announcement-widget') ?>
       </div>
       <div id="user-filters-rename" class="span-4 last hidden">
         <?= form_input('filter_name', '', 'class="span-4" maxlength="60"') ?>
@@ -433,7 +433,7 @@
     <div class="span-4 prepend-top last" id="user-filters">
       <a class="action wrap span-3" href="<?= site_url("freelance/jobs/create") ?>">Post Your<br>Project Now</a>
       <div class="span-4 prepend-top">
-        <? $this->load->view('announcements/escrow'); ?>
+        <? $this->load->view('announcements/announcement-widget') ?>
       </div>
     </div>
   <? endif ?>

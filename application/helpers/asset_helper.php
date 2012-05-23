@@ -540,12 +540,15 @@ function get_assets($path)
     case 'projects/browse':
       $assets['scripts']=
         array(
+          'jquery/jquery.cycle.all.js', 
+          'users/announcement-widget.js',
           'jquery/jquery.ui.slider.js',
           'jquery/modal.js',
           'projects/browse.js'
         );
       $assets['style_sheets']=
         array(
+          'users/announcement-widget.css',
           'HTW/portal.css',
           'HTW/slider.css',
           'HTW/modal.css',
