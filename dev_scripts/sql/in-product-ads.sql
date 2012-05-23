@@ -12,7 +12,7 @@ DROP TABLE IF EXISTS in_product_ads_interactions;
 CREATE TABLE `in_product_ads_interactions` (
   `id` INT(11) NOT NULL AUTO_INCREMENT,
   `ad_id` INT(11) NOT NULL,
-  `user_id` INT(11) NOT NULL,
+  `user_id` INT(11) DEFAULT NULL,
   `type` SMALLINT(6) NOT NULL,
   `date` DATETIME NULL,
   PRIMARY KEY (`id`)
