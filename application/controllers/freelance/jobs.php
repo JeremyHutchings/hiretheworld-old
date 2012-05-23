@@ -775,6 +775,7 @@ class Jobs extends CI_Controller {
           $this->load->model(array('Subscription','SystemLog'));
           $this->Subscription->add($this->job->owner()->id, 'Job', SystemLog::getMessageOffset('Job', Job::$_LOG_TYPES['new_job']), $this->job->id, 1, true, Subscription::generateTrigger(2));
           $this->job->logClassMessage(Job::$_LOG_TYPES['new_job']);
+          $this->auth_user->logClassMessage(htw_user::$_LOG_TYPES['created_job'], json_encode(array('job_id' => $this->job->id)));
 
 
           if( $payment_confidence == false )
@@ -1044,6 +1045,7 @@ class Jobs extends CI_Controller {
     if( $this->auth_user->isAdministrator())
     {
       $this->job->restore();
+      $this->job->logClassMessage(job::$_LOG_TYPES['job_outof_moderation']);
       $this->session->set_usermsg(2, "You have successfully restored ".$this->job->title.".");
       redirect('admin/jobs');
     }
@@ -1073,6 +1075,8 @@ class Jobs extends CI_Controller {
 
     $this->session->set_usermsg(2, "You have successfully put {$this->job->title} into moderation.");
     redirect('admin/jobs');
+
+    $this->job->logClassMessage(job::$_LOG_TYPES['job_into_moderation']);
   }
 
   public function invite($candidate_id, $job_id)
@@ -1207,7 +1211,7 @@ class Jobs extends CI_Controller {
         /*if
           (
              ENVIRONMENT == 'local' and
-             $this->job->published() 
+             $this->job->published()
           ) {
           */    return "
                 <!-- Google Code for Purchase Conversion Page -->

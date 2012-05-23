@@ -1925,6 +1925,9 @@ class Notification extends BaseModel
     $data['attachment'] = './application/files/How_to_get_more_Designs.pdf';
     $project->logClassMessage(Project::$_STATUS['Draft']);
     $this->event('51', $project->site(), $data );
+    $this->load->model('htw_user');
+    $this->htw_user->read($project->owner());
+    $this->htw_user->logClassMessage(htw_user::$_LOG_TYPES['created_draft_contest']);
   }
 
   public function savedJobDraft($job)
@@ -1942,7 +1945,7 @@ class Notification extends BaseModel
       {
         $job->logClassMessage(Job::$_LOG_TYPES['first_draft_job']);
       }
-
+      $this->auth_user->logClassMessage(htw_user::$_LOG_TYPES['created_draft_job'], json_encode(array('job_id' => $job->id)));
     }
 
   }

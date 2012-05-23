@@ -297,6 +297,8 @@ class Applications extends CI_Controller
         'message' => 'Your application draft has been saved.'
       );
 
+      $this->auth_user->logClassMessage(htw_user::$_LOG_TYPES['draft_application']);
+
       $this->load->model('comment');
 
 
@@ -432,6 +434,7 @@ class Applications extends CI_Controller
       // If there were no errors, release the application
       $this->application->apply();
       $this->session->set_usermsg(2, 'Success! You have submitted your application.');
+      $this->auth_user->logClassMessage(htw_user::$_LOG_TYPES['applied_to_job'], json_encode(array('job_id' => $this->job->id)));
       redirect('freelance/applications/view/'.$this->job->id);
     }
     else
@@ -450,6 +453,7 @@ class Applications extends CI_Controller
       if( $application->allowWithdraw() )
       {
         $application->withdraw();
+        $this->auth_user->logClassMessage(htw_user::$_LOG_TYPES['withdrew_from_job'], json_encode(array('job_id' => $this->job->id)));
         $this->session->set_usermsg(2, 'You have successfully withdrawn your application.');
       }
       else
@@ -674,6 +678,9 @@ class Applications extends CI_Controller
         }
       }
       $empty_files = !empty($_FILES['attachment']['name']);
+      $this->load->model('assignment');
+      $this->assignment->read($this->application->assignment());
+      $this->assignment->logClassMessage(assignment::$_LOG_TYPES['assignment_files_upld']);
     }
     else
     {
