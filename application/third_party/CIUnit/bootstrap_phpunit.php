@@ -20,9 +20,9 @@
  * This variable must contain the name of your "system" folder.
  * Include the path if the folder is not in the same  directory
  * as this file.
- * 
+ *
  * NO TRAILING SLASH!
- * 
+ *
  * The test should be run from inside the tests folder.  The assumption
  * is that the tests folder is in the same directory path as system.  If
  * it is not, update the paths appropriately.
@@ -41,7 +41,7 @@
  * http://codeigniter.com/user_guide/general/managing_apps.html
  *
  * NO TRAILING SLASH!
- * 
+ *
  * The tests should be run from inside the tests folder.  The assumption
  * is that the tests folder is in the same directory as the application
  * folder.  If it is not, update the path accordingly.
@@ -52,7 +52,7 @@
  * --------------------------------------------------------------
  * CIUNIT FOLDER NAME
  * --------------------------------------------------------------
- * 
+ *
  * Typically this folder will be within the application's third-party
  * folder.  However, you can place the folder in any directory.  Just
  * be sure to update this path.
@@ -61,7 +61,7 @@
  *
  */
     $ciunit_folder = "../application/third_party/CIUnit";
- 
+
 /**
  * --------------------------------------------------------------
  * UNIT TESTS FOLDER NAME
@@ -88,7 +88,7 @@
 
     // ensure there's a trailing slash
     $system_path = rtrim($system_path, '/').'/';
-    
+
     // Is the system path correct?
     if ( ! is_dir($system_path))
     {
@@ -130,7 +130,7 @@
 
         define('APPPATH', BASEPATH.$application_folder.'/');
     }
-    
+
     // The path to CIUnit
     if (is_dir($ciunit_folder))
     {
@@ -142,11 +142,11 @@
         {
             exit("Your CIUnit folder path does not appear to be set correctly. Please open the following file and correct this: ".SELF);
         }
-        
+
         define ('CIUPATH', APPPATH . 'third-party/' . $ciunit_folder);
     }
-    
-    
+
+
     // The path to the Tests folder
     define('TESTSPATH', $tests_folder . '/');
 
@@ -171,6 +171,6 @@ require_once CIUPATH. 'libraries/CIUnit.php';
  * --------------------------------------------------------------------
  */
 require_once 'Mockery/Loader.php';
-require_once 'Hamcrest/hamcrest.php';
+require_once 'Hamcrest/Hamcrest.php';
 $loader = new \Mockery\Loader;
 $loader->register();

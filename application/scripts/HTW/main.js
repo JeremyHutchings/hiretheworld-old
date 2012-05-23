@@ -7,7 +7,11 @@ var emailValidator;
 $(window).unload(function() {});
 
 function checkUserMsgs() {
-  $.getJSON('/ajax/pollMsgs/', function(data) {
+  var d = new Date();
+  var timezone = d.getTimezoneOffset();
+  var time = d.getFullYear() + "/" + (d.getMonth()+1) + "/" + d.getDate() + " " + d.getHours() + ":" + ("0" + d.getMinutes()).slice(-2) + ":" + ("0" + d.getSeconds()).slice(-2);
+
+  $.getJSON('/ajax/pollMsgs/', {'time': time, 'timezone':timezone}, function(data) {
     if (data.loggedIn !== false) {
       unreadMessages = parseInt(data.newMessages, 10);
       unreadMessages = isNaN(unreadMessages) ? 0 : unreadMessages;
@@ -78,6 +82,9 @@ function getTopMessages(ev) {
   }
 }
 
+/*
+ * Displays the email confirmation fallr.
+ */
 function confirmEmail() {
   $.get('/ajax/form', {
       form_name: 'users/confirm-email'
@@ -314,7 +321,7 @@ $(function() {
   displayNotificationMessage();
   displaySystemMessage();
   displayFallr();
-  closeWindow( 'fb_login|li_import' );
+  closeWindow( 'fb_login|li_import|social_connect' );
   replaceDummyButtons();
 
   $('a#confirm-email').live('click', function(ev) {
