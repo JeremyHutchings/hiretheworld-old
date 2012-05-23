@@ -72,7 +72,7 @@ function feedbackPlacement(error, element, style) {
   var elem = $(element);
 
   // Try to use the label for a checkbox
-  if(elem.is('input .checkbox'))
+  if(elem.is('input .checkbox') || elem.is('input:checkbox'))
   {
     if(elem.next('label[for="'+elem.attr('name')+'"]').length == 1)
     {

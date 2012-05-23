@@ -301,7 +301,7 @@
             <div class="offer-row <?= $timeline_changed ? $changed_by : '' ?> clearfix">
               <div class="term-title">
                 Project Timeline Settings:
-                <?= zenhelp(false, contract_terms::$_TIMELINE_DESCRIPTIONS_FREELANCER[array_search(contract_terms::$_TIMELINE_SETTINGS[$latest_terms->project_timeline], contract_terms::$_TIMELINE_SETTINGS)]) ?>
+                <?= zenhelp(false, contract_terms::$_TIMELINE_DESCRIPTIONS_FREELANCER[$latest_terms->project_timeline]) ?>
               </div>
               <div class="term-value span-8"><?= contract_terms::$_TIMELINE_SETTINGS[$latest_terms->project_timeline] ?>
                 <? if ($latest_terms->project_timeline != 0) : ?>
@@ -353,9 +353,9 @@
                 <a class="action right resend-btn last" href="<?= site_url('freelance/applications/negotiation/' . $application->id . '/1') ?>">Send Offer</a>
               <? else : ?>
                 <? $action = $no_change && $prev_terms->exists() ? 'Confirm Payment' : 'Accept' ?>
-                <div class="span-3-5 right">
-                  <div> <a class="action right accept-btn last" href="<?= site_url('freelance/applications/negotiation/' . $application->id) ?>"><?= $action ?></a> </div>
-                  <div class="right small align-right " style="line-height: 100%"><br /> Job details will be confirmed on next screen</div>
+                <div class="span-5 right">
+                  <a class="action right accept-btn last" href="<?= site_url('freelance/applications/negotiation/' . $application->id) ?>"><?= $action ?></a>
+                  <div class="right small align-right"> Contract will be confirmed next.</div>
                 </div>
               <? endif ?>
             <? else : ?>

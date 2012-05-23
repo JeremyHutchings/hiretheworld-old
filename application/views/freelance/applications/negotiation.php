@@ -268,7 +268,6 @@
             <? if( $total == 0 && $latest_terms->isHourly() && count($employer->paymentMethods()) <= 0 ) : ?>
               <? $total = 10 ?>
             <? endif ?>
-
             <? if( $total > 0 ) : ?>
               <?= form_hidden('total', $total); ?>
               <?= $this->load->view('forms/payment_methods') ?>
@@ -278,24 +277,13 @@
                 If the freelancer accepts the contract, your credit card will be charged <span class="total"><?= money( $total ) ?></span> to put
                 into the Escrow deposit. <br /><br />
                 By clicking "Confirm", you agree to the HiretheWorld <a href="#">terms of service</a>.
-                <br /><br />
-                <div class="first left">
-                  <?= form_label('I understand that my account will be autobilled.', "autobillok") ?>
-                </div>
-                <div class="last">
-                <?= form_checkbox('autobillok', '', false, 'class="required"') ?>
-                </div>
-              </div>
-            <? else: ?>
-              <br />
-              <div class="first left">
-                <?= form_label('I understand that my account will be autobilled.', "autobillok") ?>
-              </div>
-              <div class="last">
-              <?= form_checkbox('autobillok', '', false, 'class="required"') ?>
               </div>
             <? endif ?>
           <? endif ?>
+          <div class="first left prepend-top">
+            <?= form_label('I understand that my account will be autobilled.', "autobillok") ?>
+            <?= form_checkbox('autobillok', '', false, 'class="required"') ?>
+          </div>
           <?= form_hidden('job_id', $job->id); ?>
           <?= form_hidden('application_id', $application->id); ?>
           <?= form_hidden('terms_id', $latest_terms->id); ?>
