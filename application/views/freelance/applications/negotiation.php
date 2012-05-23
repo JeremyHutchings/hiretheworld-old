@@ -281,8 +281,9 @@
             <? endif ?>
           <? endif ?>
           <div class="first left prepend-top">
-            <?= form_label('I understand that my account will be autobilled.', 'autobillok', "style='vertical-align: top'") ?>
-            <?= form_checkbox('autobillok', '', false, 'class="required valign-bottom"') ?>
+
+            <div class="left"><?= form_label('I understand I have a 4 day period to review work done on this project before any payment is processed.', 'autobillok') ?></div>
+            <div class="left"><?= form_checkbox('autobillok', '', false, 'class="required valign-bottom"') ?></div>
           </div>
           <?= form_hidden('job_id', $job->id); ?>
           <?= form_hidden('application_id', $application->id); ?>
