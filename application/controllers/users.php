@@ -1327,6 +1327,15 @@ class Users extends CI_Controller {
       redirect('home');
       return;
     }
+
+    // check to see if the user is private
+    if ((!$this->auth_user->loggedIn()) && $this->user->private)
+    {
+      // private profiles should be 'not found'
+      show_404();
+      return;
+    }
+
     if ($this->auth_user->id === $this->user->id)
     {
       if($viewPublic)
@@ -2140,6 +2149,41 @@ class Users extends CI_Controller {
 
   }
 
+
+  /**
+   *  AJAX function to read a payment method.
+   *
+   * @param  integer $id
+   */
+  public function pullPaymentMethod($id)
+  {
+    $success = false;
+
+    if( $this->auth_user->loggedIn() )
+    {
+      $this->load->model('paymentmethod', 'paymentMethod', true);
+      if ($this->paymentMethod->read($id) && $this->paymentMethod->exists() && ($this->paymentMethod->user_id == $this->auth_user->id))
+      {
+        $success = true;
+
+        $data['card_type'] = $this->paymentMethod->cardType();
+        $data['card_tries'] = paymentMethod::$_VERIFICATION_TRIES_LIMIT - $this->paymentMethod->tried;
+        $data['card_identifier'] = $this->paymentMethod->identifier;
+        $data['payment_id'] = $this->paymentMethod->id;
+
+        if( ENVIRONMENT != 'production' )
+        {
+          $data['ratio_1'] = $this->paymentMethod->ratio_amt_1;
+          $data['ratio_2'] = $this->paymentMethod->ratio_amt_2;
+        }
+      }
+    }
+
+    $data['success'] = $success;
+    $data['data'] = json_encode($data);
+    $this->load->view('ajax-response', $data);
+  }
+
   /**
    * process verification amounts
    *
@@ -2149,8 +2193,10 @@ class Users extends CI_Controller {
    *
    * @param integer
    */
-  public function processVerifyPaymentMethod($id)
+  public function processVerifyPaymentMethod($id, $isAjax = false)
   {
+    $success = false;
+
     if( $this->auth_user->loggedIn() )
     {
       $this->load->model('paymentmethod', 'paymentMethod', true);
@@ -2163,61 +2209,125 @@ class Users extends CI_Controller {
         {
           $this->paymentMethod->verifyRatioSuccess();
 
-          $this->session->set_usermsg(2, 'This payment method has been verified.');
-          redirect('financials/payments');
-          return;
+          if (!$isAjax)
+          {
+            $this->session->set_usermsg(2, 'This payment method has been verified.');
+            redirect('financials/payments');
+            return;
+          }
+
+          $success = true;
         }
         else
         {
+          $this->paymentMethod->logBadVerificationAttempt($this->input->post('amt1'), $this->input->post('amt2'));
+
           $this->paymentMethod->tried++;
           $this->paymentMethod->save();
 
-          $tries_left = 3 - $this->paymentMethod->tried;
+          $tries_left = PaymentMethod::$_VERIFICATION_TRIES_LIMIT - $this->paymentMethod->tried;
           $tries_left_string = ($tries_left > 1) ? "$tries_left tries" : "1 try";
+
+          $uname = $this->auth_user->user_name;
 
           if ($tries_left > 0)
           {
-            $this->session->set_usermsg(4, "You have provided incorrect verification amounts.  You have $tries_left_string left.");
+            if (!$isAjax)
+            {
+              $this->session->set_usermsg(4, "You have provided incorrect verification amounts.  You have $tries_left_string left.");
+            }
 
-            $uname = $this->auth_user->user_name;
-
-            $this->load->helper('email');
-            $data['user']->email_address = (ENVIRONMENT == 'production') ? 'moderation@hiretheworld.com' : 'htw-mod@mailinator.com';
             $data['subject'] = 'Payment Verification Failure for user ' . $uname;
-            $data['uname'] = $uname;
-            $data['tries_left'] = "$tries_left";
             $data['locked'] = 'They are not locked out.';
-            $data['view'] = 'emails/admin/payment-verification-failure';
-            $data['cending'] = $this->paymentMethod->identifier;
-            $data['exclude_footer'] = true;
-            sendEmail($data, false);
           }
-
-          else {
-
-            $uname = $this->auth_user->user_name;
-
-            $this->load->helper('email');
-            $data['user']->email_address = (ENVIRONMENT == 'production') ? 'moderation@hiretheworld.com' : 'htw-mod@mailinator.com';
+          else
+          {
             $data['subject'] = 'Payment Verification Lock for user ' . $uname;
-            $data['uname'] = $uname;
-            $data['tries_left'] = '0';
             $data['locked'] = 'They are LOCKED OUT.';
-            $data['view'] = 'emails/admin/payment-verification-failure';
-            $data['cending'] = $this->paymentMethod->identifier;
-            $data['exclude_footer'] = true;
-            sendEmail($data, false);
           }
 
+          $data['user']->email_address = (ENVIRONMENT == 'production') ? 'moderation@hiretheworld.com' : 'htw-mod@mailinator.com';
+          $data['uname'] = $uname;
+          $data['tries_left'] = $tries_left;
+          $data['view'] = 'emails/admin/payment-verification-failure';
+          $data['cending'] = $this->paymentMethod->identifier;
+          $data['exclude_footer'] = true;
+
+          if ($isAjax)
+          {
+            $ajax_data['tries_left'] = $tries_left;
+            $ajax_data['locked'] = $data['locked'];
+          }
+
+          $this->load->helper('email');
+          sendEmail($data, false);
+        }
+
+      }
+      elseif (!$isAjax)
+      {
+        $this->session->set_usermsg(4, 'This payment method can not be verified.');
+      }
+
+      if (!$isAjax)
+      {
+        redirect('users/verifyPaymentMethod/' . $id);
+      }
+
+    }
+    elseif (!$isAjax)
+    {
+      $this->session->set_usermsg(9, 'Please log in before viewing your payment methods.');
+      redirect('users/login');
+    }
+
+    // redirects don't return, so we need to check $isAjax
+    if ($isAjax)
+    {
+      $ajax_data['success'] = $success;
+      $ajax_data['data'] = json_encode($ajax_data);
+      $this->load->view('ajax-response', $ajax_data);
+    }
+
+  }
+
+  /**
+   * process payment method queue
+   *
+   * $id is the id of the payment method to proces.  This payment method
+   * must belong to $this->id.
+   *
+   * @param integer
+   */
+  public function processPaymentMethodQueue($id)
+  {
+    if( $this->auth_user->loggedIn() )
+    {
+      $this->load->model('paymentmethod', 'paymentMethod', true);
+      if ($this->paymentMethod->read($id) && $this->paymentMethod->exists() && ($this->paymentMethod->user_id == $this->auth_user->id) && ($this->paymentMethod->queued > 0))
+      {
+        // clear the payment method queue by doing a fundUser with an
+        // amount of 0
+        // - fundUser will eventually call chargeProfile
+        $this->load->model_only('Ledger');
+        $transaction_ids = Ledger::fundUser(0, $this->paymentMethod->owner()->id, $this->paymentMethod->id, null, 'Funding queued payments');
+
+        if (empty($transaction_ids))
+        {
+          $this->session->set_usermsg(4, 'The attempt to clear the queued amount on this payment method failed.');
+        }
+        else
+        {
+          $this->session->set_usermsg(2, 'The queued amount on this payment method has been cleared.  This payment method is now fully active.');
         }
 
       }
       else
       {
-        $this->session->set_usermsg(4, 'This payment method can not be verified.');
+        $this->session->set_usermsg(4, 'This payment method can not be cleared.');
       }
 
-      redirect('users/verifyPaymentMethod/' . $id);
+      redirect('financials/payments/');
     }
     else
     {
@@ -2771,6 +2881,22 @@ class Users extends CI_Controller {
     $this->auth_user->updateProfileCompleteness();
     $this->session->set_usermsg(2, 'Congratulations - you just imported your LinkedIn profile to HiretheWorld! You can do this again anytime you update your LinkedIn profile.');
     redirect('home/blank?li_import=true', true);
+  }
+
+
+  /*
+  * Update the user's vo_last_update
+  * field and redirect to tools
+  */
+  public function downloadVOA()
+  {
+    if( !$this->auth_user->loggedIn() )
+    {
+      redirect('home');
+    }
+    $this->auth_user->vo_last_update = date('Y-m-d H:i:s');
+    $this->auth_user->save();
+    redirect('tools');
   }
 
 

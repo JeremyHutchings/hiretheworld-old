@@ -35,7 +35,7 @@ class Comment extends BaseModel
   static $_LOG_TYPES = array (
     'comment_to_designer'         => 51,    //Comment made to designer. Project id and entry id in message text
     'comment_to_owner'            => 52,    //Comment made to contest owner. Project id and entry id in message text
-    'comment_reply'               => 53,    //Comment Reply. 
+    'comment_reply'               => 53,    //Comment Reply.
     'wrapup_comment_to_designer'  => 61,    //Comment made to winning designer during wrapup. Project id and entry id in message text
     'wrapup_comment_to_owner'     => 62,    //Comment made to owner during wrapup. Project id and entry id in message text
     'comment_on_contest'          => 120,   //Contest has a public comment (not used yet)
@@ -111,10 +111,23 @@ class Comment extends BaseModel
    * @param array $order_by ascending order of dates by default
    * @return array: stdObject
    */
-  public function application($candidate, $order_by = array('comments.date'=>'asc'))
+  public function application($candidate, $order_by = array('comments.date'=>'asc'), $conditions = null, $limit = null)
   {
+    $get_conditions = array(
+      'fr_candidates_comments.job_id' => $candidate->job_id,
+      'fr_candidates_comments.provider_id' => $candidate->provider_id,
+      'deleted'=>0
+    );
+
+    // add any extra conditions
+    if( is_array($conditions) )
+      $get_conditions += $conditions;
+
+    if( !empty($limit) )
+      $this->db->limit($limit);
+
     $this->db->join('fr_candidates_comments', 'comment_id=comments.id');
-    return $this->get( array('fr_candidates_comments.job_id'=>$candidate->job_id, 'fr_candidates_comments.provider_id'=>$candidate->provider_id, 'deleted'=>0), $order_by );
+    return $this->get( $get_conditions , $order_by );
   }
 
   public function newApplicationMessages($candidate, $user_id)
@@ -261,7 +274,7 @@ class Comment extends BaseModel
     }
     else
     {
-      $values['anonymous'] = self::$_ANONYMOUS_COMMENT_STATUS['not_anonymous']; 
+      $values['anonymous'] = self::$_ANONYMOUS_COMMENT_STATUS['not_anonymous'];
     }
 
     $this->db->insert( 'fr_job_comments', $values );

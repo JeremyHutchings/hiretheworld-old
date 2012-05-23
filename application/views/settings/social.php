@@ -5,13 +5,13 @@
   <div class="span-19">
     <div class="frame grey clear <?= $hidden ?>" id="help-content">
       <h3>Why Connect?</h3>
-      <p>We should talk about hire me, and how this is good for freelancers.</p>
-      <p>We should talk about how it's hard to get jobs as freelancers and how it's costly to advertise, so we'll do it fo them here.</p>
-      <p>We should talka bout the social scoring system and how it will affect their rankings in search, featured skills page etc.</p>
+      <p>Sharing all the cool stuff that happens on HTW helps us bring in more projects and contests to our community. This is your chance to contribute to the movement, and help out!</p>
+      <p>Showing off the projects you're working on is a great way to remind your network that you are super talented. You're going to be the first choice when new jobs come in.</p>
+      <p>The more socially active you are, the higher you get ranked in our <a href="<?= site_url('contractors/browse-by-category') ?>" title="browse people">search results</a>, and our <a href="<?= site_url('skills') ?>" title="browse skills">skills pages</a>, so more employers will see your profile. We call this the HiretheWorld Social Score!</p>
       <hr />
-      <h3>Why Facebook Offline Access</h3>
+      <h3>Why Facebook Offline Access?</h3>
       <p>
-        We should let them know that we don't want to fill their profiles every time they do something on hiretheworld. We only want to do it once a day per specific action, therefore when are robots in the background sort through their daily activities, they may not be online.
+        We only publish to your social networks once a day for each action that you pick from the list below. This means that you may not be logged into HiretheWorld when this happens, therefore facebook requires you to grant offline access to us. We won't publish to your social networks anything outside of what you specify below.
       </p>
       <h3>Why Google+ Integration</h3>
       <p>

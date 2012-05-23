@@ -147,7 +147,7 @@ class Entries extends CI_Controller {
     if( $this->input->post('originality') == 'clip-stock' and $this->input->post('url') )
     {
       $price = 0;
-      $disclaimer = 'I have used Clip Art and Stock images in my design.<br/>Source URLs are:<br/>';
+      $disclaimer = "I have used Clip Art and Stock images in my design. \nSource URLs are: \n";
 
       $urls = $this->input->post('url');
       $prices = $this->input->post('price');
@@ -282,8 +282,23 @@ class Entries extends CI_Controller {
     }
     else
     {
-      $this->load->model('paymentmethod', 'paymentMethod', true);
       $this->project = $this->entry->project();
+
+      // If a redirect from closed has been requested, do that instead
+      if
+      (
+        !$this->auth_user->isAdministrator() &&
+        !empty($this->project->owner_url) &&
+        $this->project->owner_url_page_redirect &&
+        (
+          (!$this->auth_user->loggedIn()) ||
+          $this->project->winnersSelected()
+        )
+      )
+      {
+        redirect($this->project->owner_url, false, false, 301);
+      }
+
       $this->load->helper('s3_auth');
       $this->load->model('comment', 'comment', true);
 

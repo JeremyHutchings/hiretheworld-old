@@ -121,7 +121,7 @@
 
   $params = (object)$params;
 
-  echo "using environment $environment$alt\n";
+  echo "using environment $environment $alt\n";
 
   // sql directory
   $sql_dir = 'sql';

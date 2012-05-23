@@ -115,6 +115,7 @@ class Facebook extends BaseFacebook
     }
     catch (FacebookApiException $e)
     {
+      error_log($e);
       return false;
     }
     // if we successfully connect to facebook, stick the user info
