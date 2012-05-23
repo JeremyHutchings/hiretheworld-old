@@ -10,7 +10,6 @@ class File extends BaseModel
 {
   // db attributes;
   public $id;
-  public $project_id;
   public $name;
   public $hashed_name;
   public $type;
