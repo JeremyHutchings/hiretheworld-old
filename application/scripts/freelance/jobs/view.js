@@ -1,6 +1,31 @@
 $(function(){
   var base_url = $('#base_url').val();
 
+  $('form#formcomment-form').validate({
+    rules:
+    {
+      body:
+      {
+        required: true
+      },
+      notapp:
+      {
+        required: true
+      }
+    },
+    messages:
+    {
+      body:
+      {
+        required: 'Please enter a message.'
+      },
+      notapp:
+      {
+        required: 'This field is required.'
+      }
+    }
+  });
+
   $('form#hire-page').validate();
 
   $('a.reject').click(function(ev){
@@ -208,25 +233,7 @@ $(function(){
   {
     //Proper Validation
     ev.preventDefault();
-    if( $.trim( $(this).parent().siblings('textarea[name="body"]').val() ) !== '' )
-    {
-      if( $(this).parent().siblings("#anonymous-checkbox").children('span[id="notapp"]').children('input[name="notapp"]').is(':checked') )
-      {
-        $(this).parents('form').submit();
-      }
-
-      else
-      {
-        alert('Please check the required checkbox.');
-        replaceDummyButtons();
-      }
-
-    }
-    else
-    {
-      alert('Did you forget to type your comment?');
-      replaceDummyButtons();
-    }
+    $(this).parents('form').submit();
   });
 
   $('a.icon-reply').each(function()
