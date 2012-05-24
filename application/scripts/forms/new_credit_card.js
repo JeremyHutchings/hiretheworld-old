@@ -132,7 +132,7 @@ $(function()
 
         select.autoFill( { type: 'province', callChange : true } );
         select.change();
-        $('select[name="provinceCode"]').autoFill( { type: 'province', callChange : true } );
+        $('select[name="provinceCode"]').val(select.val());
         $('select[name="provinceCode"]').change();
       }
       else
@@ -170,11 +170,9 @@ $(function()
 
   $('select[name="countryCode"], select[name="paypal-country"]').live('change', function(ev) {
     $('select[name="countryCode"], select[name="paypal-country"]').val( $(this).val() );
-    $('select[name="provinceCode"], select[name="paypal-province"]').change();
   });
 
-  $('select[name="provinceCode"], select[name="paypal-province"]').live('change', function(ev) {
-    console.log($(this).val());
+  $('select[name="countryCode"], select[name="paypal-country"], select[name="provinceCode"], select[name="paypal-province"]').live('change', function(ev) {
     $('select[name="provinceCode"], select[name="paypal-province"]').val( $(this).val() );
   });
 
