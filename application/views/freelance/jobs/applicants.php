@@ -299,7 +299,11 @@
           <? if( $latest_terms->isHourly() ) : ?>
             <? $timeline_changed = ($changed['project_timeline'] || $changed['interval']) ?>
             <div class="offer-row <?= $timeline_changed ? $changed_by : '' ?> clearfix">
-              <div class="term-title">Project Timeline Settings:</div>
+              <div class="term-title">
+                Project Timeline Settings:
+                <? $text = contract_terms::$_TIMELINE_DESCRIPTIONS_EMPLOYER[$latest_terms->project_timeline]." To learn more about the project timeline, click <a href='https://hiretheworld.zendesk.com/entries/21429471-paying-hourly-project-timeline-step-by-step-guide'>here</a>." ?>
+                <?= zenhelp(false, $text) ?>
+              </div>
               <div class="term-value span-8"><?= contract_terms::$_TIMELINE_SETTINGS[$latest_terms->project_timeline] ?>
                 <? if ($latest_terms->project_timeline != 0) : ?>
                  every <?= milisecondsToString($latest_terms->interval, true)->string ?>
@@ -350,7 +354,10 @@
                 <a class="action right resend-btn last" href="<?= site_url('freelance/applications/negotiation/' . $application->id . '/1') ?>">Send Offer</a>
               <? else : ?>
                 <? $action = $no_change && $prev_terms->exists() ? 'Confirm Payment' : 'Accept' ?>
-                <a class="action right accept-btn last" href="<?= site_url('freelance/applications/negotiation/' . $application->id) ?>"><?= $action ?></a>
+                <div class="span-5 right">
+                  <a class="action right accept-btn last" href="<?= site_url('freelance/applications/negotiation/' . $application->id) ?>"><?= $action ?></a>
+                  <div class="right align-right"> Next screen allows final review.</div>
+                </div>
               <? endif ?>
             <? else : ?>
               <a class="action right resend-btn last" href="<?= site_url('freelance/applications/negotiation/' . $application->id . '/1') ?>">Modify Offer</a>
