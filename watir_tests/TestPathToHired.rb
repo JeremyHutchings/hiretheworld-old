@@ -83,7 +83,7 @@ class TestPathToHired < Test::Unit::TestCase
     $b.driver.save_screenshot(File.dirname(__FILE__) + '/screenshots/' + @method_name + '_' + time.strftime('%Y%m%d_%H%M%S') + '.png');
 
     $b.close
-    if $browser == 'headless'
+    if $headless
         $headless.destroy
     end
     $dbh.close if $dbh
@@ -500,6 +500,7 @@ class TestPathToHired < Test::Unit::TestCase
     $b.link(:id, 'save-for-later').click
     wait_for_ajax
 
+    $b.div(:id, 'fallr').wait_until_present
     assert_true $b.div(:id, 'fallr').visible?
 
     browse_to_new_job
@@ -523,7 +524,8 @@ class TestPathToHired < Test::Unit::TestCase
     $b.link(:id, 'save-for-later').click
     wait_for_ajax
 
-    assert_true $b.div(:id, 'fallr-overlay').visible?
+    $b.div(:id, 'fallr').wait_until_present
+    assert_true $b.div(:id, 'fallr').visible?
 
     browse_to_new_job
 
