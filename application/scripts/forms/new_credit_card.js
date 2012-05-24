@@ -132,6 +132,8 @@ $(function()
 
         select.autoFill( { type: 'province', callChange : true } );
         select.change();
+        $('select[name="provinceCode"]').val(select.val());
+        $('select[name="provinceCode"]').change();
       }
       else
       {

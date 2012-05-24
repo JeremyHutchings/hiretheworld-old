@@ -72,8 +72,8 @@ class Scripts extends CI_Controller {
       $comment_start = mt_rand(0, $lorem_len-140);
       $comment_length = mt_rand(0, 100);
 
-      $workdiary->comment = trim(substr($lorem, $comment_start, $comment_length)); 
-      
+      $workdiary->comment = trim(substr($lorem, $comment_start, $comment_length));
+
       $rand_timestamp = mt_rand(strtotime('2012-04-02 00:00:00'),strtotime('+2 days'));
       if( $last_end != -1 )
       {
@@ -132,7 +132,7 @@ class Scripts extends CI_Controller {
         $workdiary->clear();
 
         $workdiary->assignment_id = $assignment_id;
-        $workdiary->comment = 'AUTO GENERATED UPDATE'; 
+        $workdiary->comment = 'AUTO GENERATED UPDATE';
         $workdiary->start_timestamp = date('Y-m-d H:i:s', $start_time);
         $workdiary->end_timestamp = date('Y-m-d H:i:s', $last_end);
         $workdiary->timestamp = date('Y-m-d H:i:s', mt_rand($start_time, $last_end));
@@ -219,32 +219,6 @@ class Scripts extends CI_Controller {
     }
   }
 
-  function fixMensHealth($pass)
-  {
-    if( $pass !== '6810006839' )
-      return;
-
-    // FIX SHARINGS
-    $this->db->delete('vt_prizes', array('type'=>4, 'contest_id' => 1));
-    $this->db->insert('vt_prizes', array(
-      'contest_id' => 1,
-      'amount'=>100,
-      'type' =>4
-      ));
-
-    // EARLY BIRD
-    $this->db->insert('vt_prizes', array(
-      'contest_id'=> 1,
-      'amount'=> 400,
-      'type' => 2,
-      'award_date' => '2012-03-31 23:59:59'
-      ));
-
-    // FIX TITLE
-    $this->db->where(array('id'=> 1));
-    $this->db->update('vt_contests', array('name', '$5000 Man Up <br />Viral Video Contest'));
-  }
-
   // Run once to update date columns which have not been set on older items
   // Need for lastmod date for sitemap
   function updateDatabaseDates()
@@ -311,6 +285,54 @@ class Scripts extends CI_Controller {
     {
       var_dump($this->db->query('UPDATE ledger AS L INNER JOIN invoices AS I ON L.invoice_id = I.id SET I.action = I.action | 0x00008000, I.status = 2 WHERE L.transaction_id IN ('. join(',', $txids) .')'));
     }
+  }
 
+  /**
+   * Add all cover letters as the first comment in the application
+   */
+  public function fixCoverletters()
+  {
+    $this->load->model('contract','application', true);
+    $this->load->model('comment', 'comment', true);
+    $this->load->model('file', 'file', true);
+
+    $applications = $this->application->get(null, array('activity_date' => 'DESC'));
+
+    foreach($applications as $application)
+    {
+      $this->application->load($application);
+
+      $files = $this->application->files();
+      $cover_letter = trim($this->application->cover_letter);
+
+      if( !empty($files) || !empty($cover_letter) )
+      {
+        $first_terms = $this->application->terms(-1);
+
+        $this->comment->clear();
+        $this->comment->user_id = $this->application->provider_id;
+        $this->comment->body = $cover_letter;
+        $this->comment->date = $first_terms->date;
+        $this->comment->save();
+
+        // Attach the comment to the application
+        $this->db->insert( 'fr_candidates_comments', array(
+          'comment_id'  => $this->comment->id,
+          'job_id'      => $this->application->job_id,
+          'provider_id' => $this->application->provider_id));
+
+        // Attach the files to the comment
+        foreach( $files as $file )
+        {
+          $this->file->clear();
+          $this->file->load($file);
+          $this->file->type = 9;
+          $this->file->source_id = $this->comment->id;
+          $this->file->save();
+        }
+
+        echo 'Fixed application ' . $this->application->id . '<br />';
+      }
+    }
   }
 }
