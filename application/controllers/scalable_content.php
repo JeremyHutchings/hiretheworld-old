@@ -70,6 +70,8 @@ class Scalable_content extends CI_Controller {
       $id = $this->db->select('id')->where('text', str_replace('_', '-',str_replace('-', ' ', $name)))->get('seo_keywords')->row();
     elseif($type === 'skill')
       $id = $this->db->select('id')->where('skill_url', $name)->get('skills_and_subcategories')->row();
+    elseif($type === 'niche')
+      $id = $this->db->select('id')->where('niche_name', $name)->get('mkt_metadata_niches')->row();
 
     if(empty($id)) {
       redirect('skills');
@@ -83,7 +85,9 @@ class Scalable_content extends CI_Controller {
 
     if($type === 'skill') {
       $jobs = $this->db->select('DISTINCT fr_jobs.id, fr_jobs.subcategory_id', false)->where('fr_jobs.id IN (SELECT job_id FROM fr_jobs_skills WHERE skill_id = '.$id.')')->where($jobWhere)->order_by($jobOrder)->get('fr_jobs')->result();
-    } else {
+    } elseif($type === 'niche') {
+      $jobs = $this->db->select('DISTINCT fr_jobs.id, fr_jobs.subcategory_id', false)->join('fr_jobs', 'mkt_metadata_source_id = fr_jobs.id')->where(array('mkt_metadata_type_id' => 2, 'mkt_metadata_niche_id' => $id))->where($jobWhere)->order_by($jobOrder)->get('mkt_metadata_all_niches')->result();
+    } else{
       $jobs = $this->db->select('DISTINCT fr_jobs.id, fr_jobs.subcategory_id', false)->join('fr_jobs', 'parent_id = fr_jobs.id')->where(array('parent_type' => 3, 'keyword_id' => $id))->where($jobWhere)->order_by($jobOrder)->get('seo_parents')->result();
     }
 
@@ -140,7 +144,7 @@ class Scalable_content extends CI_Controller {
 
     // get users who have this skill(if it is a skill page), if there is less than 9 users, get the users who applied for the jobs on this page.
     $users = array();
-    if($type == 'skill')
+    if($type === 'skill')
     {
       $users = $this->db->select('DISTINCT users.id, users_skills.level', false)
       ->join('users_skills', 'users_skills.user_id = users.id AND skill_id = '.$id)
@@ -162,6 +166,10 @@ class Scalable_content extends CI_Controller {
           $users = array_merge($users, $this->db->select('DISTINCT users.id', false)->join('users_skills', 'user_id = users.id')->join('skills_and_subcategories', 'users_skills.skill_id = skills_and_subcategories.id AND skills_and_subcategories.category_id = '.$category_id)->where('users.rating_provider != 0 AND ((users.about IS NOT NULL AND LENGTH(TRIM(users.about)) !=0) OR (users.keyword_description IS NOT NULL AND LENGTH(TRIM(users.keyword_description)) != 0)) AND users.avatar_type = 2')->order_by('users.rating_provider desc, users.profile_completeness desc')->limit(9-count($users))->get('users')->result());
         }
       }
+    }
+    elseif($type === 'niche')
+    {
+      $users = array_merge($users, $this->db->select('DISTINCT users.id', false)->join('users', 'mkt_metadata_source_id = users.id')->where(array('mkt_metadata_type_id' => 3, 'mkt_metadata_niche_id' => $id))->where('users.rating_provider != 0 AND users.about IS NOT NULL AND LENGTH(TRIM(users.about)) !=0 AND users.avatar_type = 2')->order_by('users.rating_provider desc, profile_completeness desc')->get('mkt_metadata_all_niches')->result());
     }
     // get users from the jobs displayed, order by those who got hired first
     if(count($users) <9)
@@ -209,6 +217,11 @@ class Scalable_content extends CI_Controller {
       $keyword->text = $skill->name;
       $keyword->custom_content = $skill->description;
       $data['freelancer_title'] = $skill->freelancer_description;
+    }
+    elseif($type == 'niche')
+    {
+      $niche = $this->db->where('id', $id)->get('mkt_metadata_niches')->row();
+      $keyword->text = $niche->niche_name;
     }
     else
     {
