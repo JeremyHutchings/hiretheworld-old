@@ -40,6 +40,7 @@ class Comment extends BaseModel
     'wrapup_comment_to_owner'     => 62,    //Comment made to owner during wrapup. Project id and entry id in message text
     'comment_on_contest'          => 120,   //Contest has a public comment (not used yet)
     'chat_message'                => 140,   //A chat message has been sent. Check message text for job id, application id and sender id.
+    'file_comment'                => 150,   //A comment with a file has been left
     'assignment_comment'          => 170,   //A comment has been left on a contract. Job id, Assignment id and sender id in message text
     );
 

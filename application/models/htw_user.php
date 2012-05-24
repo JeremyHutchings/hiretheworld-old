@@ -171,10 +171,6 @@ class HTW_User extends BaseModel
     'change_email_attempt'          => 55,  //User is attempting to change their email. New email in message text
     'email_changed'                 => 56,  //User has successfully changed their email. New email in message text
     'email_changed_preconfirm'      => 57,  //User has changed their email before confirmation. New email in message text
-    'created_draft_project'         => 60,  //User has created a draft project
-    'created_project'               => 61,  //User has created a project
-    'created_draft_job'             => 62,  //User has created a draft job
-    'created_job'                   => 63,  //User has created a job
     'draft_application'             => 64,  //User has made a draft application for a job
     'applied_to_job'                => 65,  //User has applied to a job
     'withdrew_from_job'             => 66,  //User has withdrawn from a job

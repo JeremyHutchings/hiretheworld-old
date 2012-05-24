@@ -609,6 +609,7 @@ class Applications extends CI_Controller
 
       if( $success and $has_files )
       {
+        $this->comment->logClassMessage(comment::$_LOG_TYPES['file_comment']);
         $this->application->logClassMessage(Contract::$_LOG_TYPES['file_uploaded'],
           json_encode(array(
             'job_id'        => $this->application->job_id,
@@ -678,9 +679,6 @@ class Applications extends CI_Controller
         }
       }
       $empty_files = !empty($_FILES['attachment']['name']);
-      $this->load->model('assignment');
-      $this->assignment->read($this->application->assignment());
-      $this->assignment->logClassMessage(assignment::$_LOG_TYPES['assignment_files_upld']);
     }
     else
     {

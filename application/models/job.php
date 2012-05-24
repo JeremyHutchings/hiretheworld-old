@@ -119,6 +119,8 @@ class Job extends BaseProject
     'first_draft_job'             => 50,    //User creates their first draft job
     'job_into_moderation'         => 60,    //Job is put into moderation
     'job_outof_moderation'        => 61,    //Job is taken out of moderation
+    'created_draft_job'           => 62,    //User has created a draft job
+    'created_job'                 => 63,    //User has created a job
     'job_criteria_changed'        => 101,   //The job has been edited
     'job_clarification_activity'  => 103,   //Type for when there has been an activity on the job clarification board
     'job_first_comment'           => 104,

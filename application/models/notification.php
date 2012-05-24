@@ -1443,7 +1443,7 @@ class Notification extends BaseModel
     $data['source_id'] = $assignment->id;
     $data['body'] = 'Contract '.$assignment->application()->provider_title.' has started';
     $data['subject'] = 'Project Started';
-    $assignment->logClassMessage(Assignment::$_LOG_TYPES['job_offer_accepted'], json_encode(array('job_id' => $assignment->application()->job()->project_get_project_id())));
+    $assignment->logClassMessage(Assignment::$_LOG_TYPES['job_offer_accepted'], json_encode(array('job_id' => $assignment->job()->id)));
 
     $this->event('13', 'freelance', $data);
 
@@ -1925,9 +1925,6 @@ class Notification extends BaseModel
     $data['attachment'] = './application/files/How_to_get_more_Designs.pdf';
     $project->logClassMessage(Project::$_STATUS['Draft']);
     $this->event('51', $project->site(), $data );
-    $this->load->model('htw_user');
-    $this->htw_user->read($project->owner());
-    $this->htw_user->logClassMessage(htw_user::$_LOG_TYPES['created_draft_contest']);
   }
 
   public function savedJobDraft($job)
@@ -1945,9 +1942,7 @@ class Notification extends BaseModel
       {
         $job->logClassMessage(Job::$_LOG_TYPES['first_draft_job']);
       }
-      $this->auth_user->logClassMessage(htw_user::$_LOG_TYPES['created_draft_job'], json_encode(array('job_id' => $job->id)));
     }
-
   }
 
   public function adminDelete($job, $user, $toOwner = true)

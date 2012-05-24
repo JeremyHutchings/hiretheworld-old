@@ -164,6 +164,7 @@ class Projects extends CI_Controller {
       if( $this->input->post('step') == 2 and isset($org_desc) )
         $this->project->public_description = $org_desc;
       $this->project->save();
+      $this->project->logMessage(project::$_LOG_TYPES['created_draft_project']);
       if( !$this->auth_user->loggedIn() )
         $this->session->set_userdata('project_id', $this->project->id);
       $data['project']['name'] = $this->project->name;
@@ -273,8 +274,8 @@ class Projects extends CI_Controller {
       $data['live_contest'] = createProjectURL($this->project);
     }
 
+
     $data['data'] = json_encode ( $data );
-    $this->auth_user->logClassMessage(htw_user::$_LOG_TYPES['created_draft_project'], json_encode(array('project_id' => $this->project->id)));
     $this->load->view('ajax-response', $data);
   }
 
@@ -333,7 +334,7 @@ class Projects extends CI_Controller {
           $this->project->logClassMessage(Project::$_LOG_TYPES['first_project']);
         }
 
-      $this->auth_user->logClassMessage(htw_user::$_LOG_TYPES['created_project'], json_encode(array('project_id' => $this->project->id)));
+      $this->project->logMessage(project::$_LOG_TYPES['created_project']);
 
       // send approved email to contest owner
       if (ENVIRONMENT == 'production')
@@ -1332,7 +1333,7 @@ class Projects extends CI_Controller {
           $this->Subscription->add($this->project->owner_id, 'Project', SystemLog::getMessageOffset('Project', Project::$_LOG_TYPES['first_project']), $this->project->id, 1, true, Subscription::generateTrigger($this->project->length-1));
           $this->project->logClassMessage(Project::$_LOG_TYPES['first_project']);
         }
-        $this->auth_user->logClassMessage(htw_user::$_LOG_TYPES['created_project'], json_encode(array('project_id' => $this->project->id)));
+        $this->project->logMessage(project::$_LOG_TYPES['created_project']);
         redirect(createProjectURL($this->project));
         exit;
       }

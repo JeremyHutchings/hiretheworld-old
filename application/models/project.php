@@ -126,6 +126,8 @@ class Project extends BaseProject
     'feature_upgrade'             => 100,   //Contest owner has bought some feature upgrades. Fallback message type for feature upgrades
     'paid_extension'              => 101,   //Contest owner has bought an extension (succeeds feature_upgrade)
     'higher_total_prizes'         => 102,   //Contest owner has bought a prize increase (succeed feature_upgrade)
+    'created_draft_project'       => 108,   //User has created a draft project
+    'created_project'             => 109,   //User has created a project
     'new_entries'                 => 110,   //Contest has received new entries
     'first_entry'                 => 111,   //Contest has received its first entry
     'feedback_reminder'           => 115,   //Contest has more than 15 entries after 48 hours and no feedback is given
@@ -136,6 +138,7 @@ class Project extends BaseProject
     'files_uploaded'              => 220,   //The first files have been uploaded
     'contest_complete'            => 240,   //Contest Complete.
     'hot_or_not_unlocked'         => 260    //Hot Or Not is unlocked.
+
   );
 
   static $_REFUND_PRIZE_PCT = 0.05;
