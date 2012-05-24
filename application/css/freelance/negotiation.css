@@ -261,3 +261,8 @@
 {
   margin-left: 25px;
 }
+
+#content.negotiation .valign-bottom
+{
+  vertical-align: bottom;
+}

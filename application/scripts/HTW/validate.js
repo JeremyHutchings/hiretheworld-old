@@ -72,15 +72,15 @@ function feedbackPlacement(error, element, style) {
   var elem = $(element);
 
   // Try to use the label for a checkbox
-  if(elem.is('input:checkbox'))
+  if(elem.is('input .checkbox') || elem.is('input:checkbox'))
   {
     if(elem.next('label[for="'+elem.attr('name')+'"]').length == 1)
     {
-        elem = elem.next('label[for="'+elem.attr('name')+'"]').length == 1
+      elem = elem.next('label[for="'+elem.attr('name')+'"]');
     }
-    else if(elem.siblings().length == 0 && elem.parent().siblings().find('label[for="'+elem.attr('name')+'"]').length == 1)
+    else if(elem.siblings().length == 0 && elem.parent().siblings().find('label[for="'+elem.attr('name')+'"]').length == 1 && !elem.is(".noqtip"))
     {
-        elem = elem.parent().siblings().find('label[for="'+elem.attr('name')+'"]');
+      elem = elem.parent().siblings().find('label[for="'+elem.attr('name')+'"]');
     }
   }
 
@@ -147,7 +147,7 @@ function error_delete_qtip(error_htmlfor, element)
   {
     if(elem.next('label[for="'+elem.attr('name')+'"]').length == 1)
     {
-        elem = elem.next('label[for="'+elem.attr('name')+'"]').length == 1
+        elem = elem.next('label[for="'+elem.attr('name')+'"]');
     }
     else if(elem.siblings().length == 0 && elem.parent().siblings().find('label[for="'+elem.attr('name')+'"]').length == 1)
     {
