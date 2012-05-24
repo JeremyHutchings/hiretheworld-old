@@ -71,7 +71,7 @@ class Scalable_content extends CI_Controller {
     elseif($type === 'skill')
       $id = $this->db->select('id')->where('skill_url', $name)->get('skills_and_subcategories')->row();
     elseif($type === 'niche')
-      $id = $this->db->select('id')->where('niche_name', $name)->get('mkt_metadata_niches')->row();
+      $id = $this->db->select('id')->where('niche_url', $name)->get('mkt_metadata_niches')->row();
 
     if(empty($id)) {
       redirect('skills');
@@ -248,6 +248,24 @@ class Scalable_content extends CI_Controller {
 
     $this->load->view('includes/main', $data);
 
+  }
+
+  public function makeNichePageURL($name)
+  {
+    $niche_url = pre_ci_run_db_routing_helper_url_segment($name, true);
+
+    if($this->db->where('niche_url', $niche_url)->get('mkt_metadata_niches')->num_rows() == 0)
+    {
+      $data['success'] = true;
+      $data['name'] = $niche_url;
+    }
+    else
+    {
+      $data['success'] = false;
+      $data['error'] = 'Niche url already exists!';
+    }
+    $data['data'] = json_encode( $data );
+    $this->load->view('ajax-response', $data);
   }
 }
 ?>

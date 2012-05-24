@@ -1230,11 +1230,13 @@ class Admin extends CI_Controller {
     if( $this->auth_user->isAdministrator() )
     {
       $name = $this->input->post('name');
+      $nicheUrl = $this->input->post('niche_url');
+      $nicheType = $this->input->post('niche_type');
       $url = $this->input->post('url');
 
       if(strlen(trim($name))>0)
       {
-        $this->db->insert('mkt_metadata_niches', array('niche_name' => $name));
+        $this->db->insert('mkt_metadata_niches', array('niche_name' => $name, 'niche_url' => $nicheUrl, 'niche_type' => $nicheType));
       }
       redirect($url);
     }
@@ -1548,6 +1550,11 @@ class Admin extends CI_Controller {
         $niches = $this->db->query('SELECT id, niche_name FROM mkt_metadata_niches')->result();
         foreach ($niches as $value) {
           $data['niches'][$value->id] = $value->niche_name;
+        }
+
+        $nicheTypes = $this->db->get('mkt_metadata_niches_types')->result();
+        foreach ($nicheTypes as $nicheType) {
+          $data['nicheTypes'][$nicheType->id] = $nicheType->mkt_metadata_niche_type;
         }
 
         $data['assets'] = get_assets('admin/mkt');

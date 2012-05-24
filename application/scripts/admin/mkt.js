@@ -1,3 +1,16 @@
+function setNicheURL() {
+  $.getJSON($('#base_url').val() + 'scalable_content/makeNichePageURL/' + $('#name').val() + '/', function (data) {
+    $('#niche_url').val(data.name);
+    if(!data.success) {
+      $('.niche-error').html(data.error).addClass('error');
+      $('#niche_add').attr('disabled', 'disabled');
+    } else {
+      $('.niche-error').html('').removeClass('error');
+      $('#niche_add').removeAttr('disabled');
+    }
+  });
+}
+
 $(document).ready(function() {
   $('.thumb').each(function() {
      $(this).qtip({
@@ -28,6 +41,13 @@ $(document).ready(function() {
     } else {
       $("div.niche-input").slideUp();
     }
+  });
+
+  $('#name').change(function (ev) {
+    setNicheURL();
+  });
+  $('#name').keyup(function (ev){
+    setNicheURL();
   });
 
   $('#selected').live('change', function()
