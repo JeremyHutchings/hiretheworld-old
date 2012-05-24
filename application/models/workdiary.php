@@ -34,6 +34,9 @@ class WorkDiary extends BaseModel
   public $interval;
   /** @var pay_period */
   public $pay_period;
+  /** @var client_guid */
+  public $client_guid;
+
 
   public static $_TYPES = array(
     'manual'    => 1,   // Freelancer manualy sent this update
@@ -115,6 +118,8 @@ class WorkDiary extends BaseModel
     if(isset($postData['end_timestamp']))
       $postData['end_timestamp'] = gmdate("Y-m-d H:i:s", $postData['end_timestamp']/1000);
 
+    if(isset($postData['guid']))
+      $postData['client_guid'] = $postData['guid'];
 
     if( !$id )
     {
