@@ -282,8 +282,8 @@
           <? endif ?>
           <div class="first left prepend-top">
 
-            <div class="left"><?= form_label('I understand I have a 4 day period to review work done on this project before any payment is processed.', 'autobillok') ?></div>
-            <div class="left"><?= form_checkbox('autobillok', '', false, 'class="required valign-bottom"') ?></div>
+            <div class="left"><?= form_label('I agree to the <a href="https://hiretheworld.zendesk.com/entries/21448273-payment-for-employers-using-project-timeline" title="Payment for Employers Using Project Timeline">Project timeline payment process</a>.', 'autobillok') ?></div>
+            <div class="left"><?= form_checkbox('autobillok', '', false, 'class="required valign-bottom noqtip"') ?></div>
           </div>
           <?= form_hidden('job_id', $job->id); ?>
           <?= form_hidden('application_id', $application->id); ?>
