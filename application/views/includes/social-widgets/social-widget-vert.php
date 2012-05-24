@@ -9,18 +9,27 @@
 
   if( empty( $og_title) )
     $og_title = '';
+  if( empty( $incentives_class ) )
+    $incentives_class = 'span-24';
 ?>
-<div class="social-widget pending social-sharing-widget-vert span-24 append-bottom">
-  <span class="data-holder hidden" data-url="<?= $share_link ?>" data-count-tw="vertical" data-text-tw="<?= $og_title ?>" data-counter-li="top" data-onsuccess-li="linkedInClicks"></span>
-  <a href="#" class="share share-icon-ie large">Share</a>
-  <div class="fb-like-box">
-    <div class="fb-like" data-send="false" data-layout="box_count" data-show-face="false" data-href="<?= $share_link ?>" data-ref="<?= $share_ref ?>"></div>
-  </div>
-  <div class="g-plus-box">
-    <div class="g-plusone" data-size="tall" data-href="<?= $share_link ?>" data-callback="googleClicks"></div>
-  </div>
-  <div class="linkedin-share-box">
-  </div>
-  <div class="tweet-box">
+<div class="span-24 append-bottom">
+  <div class="social-widget pending social-sharing-widget-vert <?= $incentives_class ?>">
+    <? if( !empty($incentives_html) ): ?>
+      <div class="incentives-msg">
+        <?= $incentives_html ?>
+      </div>
+    <? endif ?>
+    <span class="data-holder hidden" data-url="<?= $share_link ?>" data-count-tw="vertical" data-text-tw="<?= $og_title ?>" data-counter-li="top" data-onsuccess-li="linkedInClicks"></span>
+    <a href="#" class="share share-icon-ie large">Share</a>
+    <div class="fb-like-box">
+      <div class="fb-like" data-send="false" data-layout="box_count" data-show-face="false" data-href="<?= $share_link ?>" data-ref="<?= $share_ref ?>"></div>
+    </div>
+    <div class="g-plus-box">
+      <div class="g-plusone" data-size="tall" data-href="<?= $share_link ?>" data-callback="googleClicks"></div>
+    </div>
+    <div class="linkedin-share-box">
+    </div>
+    <div class="tweet-box">
+    </div>
   </div>
 </div>

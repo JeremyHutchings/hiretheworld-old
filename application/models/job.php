@@ -1982,6 +1982,27 @@ class Job extends BaseProject
   }
 
   /**
+  * Return social clicks for this
+  * job given the parameters
+  */
+  public function socialClicks( $params = array() )
+  {
+    $ci = &get_instance();
+    $sc = $ci->load->model_temp('socialClick');
+    $sc_params = array();
+    $sc_params['clicker_id'] = $this->owner_id;
+    if( !empty($params['by_network']) )
+    {
+      $sc_params['group_by_network'] = true;
+    }
+    if( !empty($params['start_date']) )
+    {
+      $sc_params['start_date'] = $params['start_date'];
+    }
+    return socialclick::clicks( $sc_params );
+  }
+
+  /**
    * Returns the html for a project posting for this job
    * Todo: load view instead of outputting html
    *

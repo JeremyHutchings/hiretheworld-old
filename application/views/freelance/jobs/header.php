@@ -129,11 +129,18 @@
   <? endif ?>
 
   <?
-    if( !$job->has('sej') and !$job->private )
+    if( !$job->has('sej') and !$job->private and $job->published() )
     {
       $data['assets']['share_ref'] = 'project-description';
       $data['assets']['share_link'] = share_url( $job );
       $this->session->set_userdata('social_ref', 'project-description');
+      // If the employer has not shared on two networks, then set incentives message
+      if( $this->auth_user->owns($job) && count($job->socialClicks(array('by_network'=>true, 'start_date'=>$job->publish_date))) == 0 )
+      {
+        $data['incentives_class'] = 'incentives-start';
+        $data['incentives_html'] = '<a href="#" class="incentives-link"><strong>Share your project and get free upgrades.</strong> <br />Click here for details</a>';
+        echo '<span class="hidden incentives-start-content">'
+      }
       $this->load->view('includes/social-widgets/social-widget-vert', $data);
     }
   ?>
