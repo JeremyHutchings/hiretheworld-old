@@ -609,7 +609,6 @@ class Applications extends CI_Controller
 
       if( $success and $has_files )
       {
-        $this->comment->logClassMessage(comment::$_LOG_TYPES['file_comment']);
         $this->application->logClassMessage(Contract::$_LOG_TYPES['file_uploaded'],
           json_encode(array(
             'job_id'        => $this->application->job_id,
@@ -652,6 +651,10 @@ class Applications extends CI_Controller
 
       if( $ret['success'] === true )
       {
+        if (trim($_FILES['attachment']['name']) != '')
+        {
+          $this->comment->logClassMessage(comment::$_LOG_TYPES['file_comment']);
+        }
         // Update last activity date of the application object and change application status to 'interviewing' if necessary
         $this->application->interview();
         $this->load->model('notification', 'notification', true);
@@ -667,9 +670,10 @@ class Applications extends CI_Controller
 
   public function contractCommentSubmit($id)
   {
-    //if array, trim array
+    // If it's an array, we have multiple files.  Otherwise, we probably just have one file.
     if( is_array($_FILES['attachment']['name']) )
     {
+      //These loops cycle through the files array and removes files without names.
       foreach ($_FILES['attachment'] as $key => $value) {
         foreach ($value as $key2 => $value2) {
           if(trim($value2) == ''){
@@ -678,19 +682,27 @@ class Applications extends CI_Controller
           }
         }
       }
-      $empty_files = !empty($_FILES['attachment']['name']);
+
+      // if still have files left, set to true.  Otherwise, set to false.
+      $has_files = !empty($_FILES['attachment']['name']);
     }
     else
     {
-      $empty_files = trim($_FILES['attachment']['name']) != '';
+      // If we have an array of strings, if the first string of the array isn't blank, set to true.
+      // Otherwise false.
+      $has_files = trim($_FILES['attachment']['name']) != '';
     }
 
-    if( trim($this->input->post('body')) != '' or $empty_files)
+    if( trim($this->input->post('body')) != '' or $has_files)
     {
       $ret = $this->saveComment();
 
       if( $ret['success'] === true )
       {
+        if ($has_files)
+          {
+            $this->comment->logClassMessage(comment::$_LOG_TYPES['file_comment_workroom']);
+          }
         $this->load->model('notification', 'notification', true);
         $this->notification->commentOnContract($this->comment, $this->application->assignment());
       }

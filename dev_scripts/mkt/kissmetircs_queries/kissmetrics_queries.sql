@@ -125,6 +125,7 @@ FROM system_log
 inner join fr_jobs on system_log.object_key = fr_jobs.id
 inner join users on fr_jobs.owner_id = users.id
 WHERE
+users.exclude_from_analytics = 0 AND
 system_log.id > $KM_LAST_RAN_FOR_THIS_QUERY AND
 system_log.message_type = 3001
 
@@ -139,6 +140,7 @@ FROM system_log
 inner join dt_projects on system_log.object_key = dt_projects.id
 inner join users on dt_projects.owner_id = users.id
 WHERE
+users.exclude_from_analytics = 0 AND
 system_log.id > $KM_LAST_RAN_FOR_THIS_QUERY AND
 system_log.object_type = 2 AND system_log.message_type = 109
 ;
@@ -152,6 +154,7 @@ unix_timestamp(convert_tz(system_log.`modified`, 'America/Vancouver', 'UTC')) AS
 FROM system_log
 inner join users on system_log.object_key = users.id
 WHERE
+users.exclude_from_analytics = 0 AND
 system_log.id > $KM_LAST_RAN_FOR_THIS_QUERY AND
 system_log.message_type IN (12065, 10106)
 ;
@@ -166,9 +169,9 @@ FROM system_log
 inner join fr_jobs on system_log.object_key = fr_jobs.id
 inner join users on fr_jobs.owner_id = users.id
 WHERE
+users.exclude_from_analytics = 0 AND
 system_log.id > $KM_LAST_RAN_FOR_THIS_QUERY AND
 system_log.object_type = 3 AND system_log.message_type = 62
-GROUP BY system_log.object_key
 ;
 
 -- Job Going into Moderation
@@ -181,6 +184,7 @@ FROM system_log
 inner join fr_jobs on system_log.object_key = fr_jobs.id
 inner join users on fr_jobs.owner_id = users.id
 WHERE
+users.exclude_from_analytics = 0 AND
 system_log.id > $KM_LAST_RAN_FOR_THIS_QUERY AND
 system_log.object_type = 3 AND system_log.message_type = 60
 ;
@@ -195,6 +199,7 @@ FROM system_log
 inner join fr_jobs on system_log.object_key = fr_jobs.id
 inner join users on fr_jobs.owner_id = users.id
 WHERE
+users.exclude_from_analytics = 0 AND
 system_log.id > $KM_LAST_RAN_FOR_THIS_QUERY AND
 system_log.object_type = 3 AND system_log.message_type = 61
 ;
@@ -209,6 +214,7 @@ FROM system_log
 inner join fr_jobs on system_log.object_key = fr_jobs.id
 inner join users on fr_jobs.owner_id = users.id
 WHERE
+users.exclude_from_analytics = 0 AND
 system_log.id > $KM_LAST_RAN_FOR_THIS_QUERY AND
 system_log.message_type = 3001
 ;
@@ -222,6 +228,7 @@ unix_timestamp(convert_tz(system_log.`modified`, 'America/Vancouver', 'UTC')) AS
 FROM system_log
 inner join users on system_log.object_key = users.id
 WHERE
+users.exclude_from_analytics = 0 AND
 system_log.id > $KM_LAST_RAN_FOR_THIS_QUERY AND
 system_log.message_type = 12064
 ;
@@ -235,6 +242,7 @@ unix_timestamp(convert_tz(system_log.`modified`, 'America/Vancouver', 'UTC')) AS
 FROM system_log
 inner join users on system_log.object_key = users.id
 WHERE
+users.exclude_from_analytics = 0 AND
 system_log.id > $KM_LAST_RAN_FOR_THIS_QUERY AND
 system_log.message_type = 12065
 ;
@@ -248,6 +256,7 @@ unix_timestamp(convert_tz(system_log.`modified`, 'America/Vancouver', 'UTC')) AS
 FROM system_log
 inner join users on system_log.object_key = users.id
 WHERE
+users.exclude_from_analytics = 0 AND
 system_log.id > $KM_LAST_RAN_FOR_THIS_QUERY AND
 system_log.message_type = 12066
 ;
@@ -262,6 +271,7 @@ FROM system_log
 inner join dt_projects on system_log.object_key = dt_projects.id
 inner join users on dt_projects.owner_id = users.id
 WHERE
+users.exclude_from_analytics = 0 AND
 system_log.id > $KM_LAST_RAN_FOR_THIS_QUERY AND
 system_log.object_type = 2 AND system_log.message_type = 108
 GROUP BY system_log.object_key
@@ -277,8 +287,9 @@ FROM system_log
 inner join fr_jobs on system_log.object_key = dt_projects.id
 inner join users on dt_projects.owner_id = users.id
 WHERE
+users.exclude_from_analytics = 0 AND
 system_log.id > $KM_LAST_RAN_FOR_THIS_QUERY AND
-system_log.message_type = 2010
+system_log.object_type = 2 AND system_log.message_type = 10
 ;
 
 -- Message Sent
@@ -291,6 +302,7 @@ FROM system_log
 inner join comments on system_log.object_key = comments.id
 inner join users on comments.user_id = users.id
 WHERE
+users.exclude_from_analytics = 0 AND
 system_log.id > $KM_LAST_RAN_FOR_THIS_QUERY AND
 system_log.message_type = 70140
 ;
@@ -306,6 +318,7 @@ inner join fr_assignments on system_log.object_key = fr_assignments.id
 inner join fr_candidates on fr_assignments.application_id = fr_candidates.id
 inner join users on fr_candidates.provider_id = users.id
 WHERE
+users.exclude_from_analytics = 0 AND
 system_log.id > $KM_LAST_RAN_FOR_THIS_QUERY AND
 system_log.message_type = 31160
 ;
@@ -319,11 +332,12 @@ FROM system_log
 inner join comments on system_log.object_key = comments.id
 inner join users on comments.user_id = users.id
 WHERE
+users.exclude_from_analytics = 0 AND
 system_log.id > $KM_LAST_RAN_FOR_THIS_QUERY AND
 system_log.message_type = 70170
 ;
 
--- File Uploaded
+-- File Uploaded outside of Workroom by Employer
 SELECT
 system_log.id AS KM_LAST_RAN,
 users.user_name AS KM_PERSON,
@@ -332,8 +346,23 @@ FROM system_log
 inner join comments on system_log.object_key = comments.id
 inner join users on comments.user_id = users.id
 WHERE
+users.exclude_from_analytics = 0 AND
 system_log.id > $KM_LAST_RAN_FOR_THIS_QUERY AND
 system_log.message_type = 70150
+;
+
+-- File Uploaded In Workroom
+SELECT
+system_log.id AS KM_LAST_RAN,
+users.user_name AS KM_PERSON,
+unix_timestamp(convert_tz(system_log.`modified`, 'America/Vancouver', 'UTC')) AS KM_TIME
+FROM system_log
+inner join comments on system_log.object_key = comments.id
+inner join users on comments.user_id = users.id
+WHERE
+users.exclude_from_analytics = 0 AND
+system_log.id > $KM_LAST_RAN_FOR_THIS_QUERY AND
+system_log.message_type = 70160
 ;
 
 -- Job Completed
@@ -347,6 +376,7 @@ inner join fr_assignments on system_log.object_key = fr_assignments.id
 inner join fr_candidates on fr_assignments.application_id = fr_candidates.id
 inner join users on fr_candidates.provider_id = users.id
 WHERE
+users.exclude_from_analytics = 0 AND
 system_log.id > $KM_LAST_RAN_FOR_THIS_QUERY AND
 system_log.message_type = 31180
 ;
