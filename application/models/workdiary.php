@@ -130,6 +130,9 @@ class WorkDiary extends BaseModel
       // Get assignment object for this update
       $assignment = $this->assignment();
 
+      if( $assignment->provider_id != $userId || !$assignment->application()->is('hired') )
+        return true;
+
       if( $this->interval == NULL)
         $this->interval = $assignment->application()->terms()->interval;
 
