@@ -137,7 +137,11 @@
 
       // Hot or not public is set whenever unlock is set
       $dt_user->load($this->auth_user);
-      $show_hon = ( $proj->obj->isHoNUnlocked() && ($proj->obj->hot_or_not_public != NULL || ($proj->obj->hot_or_not_designers != NULL && $dt_user->designedFor($proj->obj))));
+
+      if($proj->project_type != $this->config->item('sites')->freelance)
+        $show_hon = ( $proj->obj->isHoNUnlocked() && ($proj->obj->hot_or_not_public != NULL || ($proj->obj->hot_or_not_designers != NULL && $dt_user->designedFor($proj->obj))));
+      else
+        $show_hon = false;
 
       $isOpen = $user_filter->inStatusGroup('OPEN', $proj->project_global_status);
       $icon_alt = ($isOpen ? 'Open ' : 'Close ') . $icon_alt;
