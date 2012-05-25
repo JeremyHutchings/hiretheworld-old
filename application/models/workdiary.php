@@ -201,7 +201,21 @@ class WorkDiary extends BaseModel
         if(strtotime($this->timestamp) > strtotime(convertLocaltoUTCString($now))
         {
           // Attach this update to the latest.
+          $result = $this->get(array('assignment_id'=> $this->assignment_id), array('timestamp'=>'desc'), 1);
+          if($result)
+          {
+            $latest = $result[0];
 
+            $offset = 0;
+            if( isset($latest->end_timestamp) )
+            {
+              $offset = strtotime($this->start_timestamp) - strtotime($latest->end_timestamp);
+            }
+
+            $this->timestamp = date('Y-m-d H:i:s', strtotime($this->timestamp) + $offset);
+            $this->start_timestamp = date('Y-m-d H:i:s', strtotime($this->start_timestamp) + $offset);
+            $this->end_timestamp = date('Y-m-d H:i:s', strtotime($this->end_timestamp) + $offset);
+          }
         }
         else
         {
