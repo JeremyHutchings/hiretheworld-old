@@ -577,6 +577,27 @@ class Invoice extends BaseModel
   }
 
   /**
+   * get a list of all autobill invoices for a project
+   * @param  integer  $project_id
+   * @param  boolean $order_by_date
+   * @return array
+   */
+  public static function projectAutobillInvoices($project_id, $order_by_date = true)
+  {
+    $self = new self;
+    $ci = &get_instance();
+    $ci->db->where('project_id', $project_id);
+    $ci->db->where('(action & 0x7F400008) = 0x02400008');
+
+    if ($order_by_date)
+    {
+      $ci->db->order_by('modified DESC, created DESC, id DESC');
+    }
+
+    return $ci->db->get($self->_table)->result();
+  }
+
+  /**
    * get a list of all temporary invoices
    *
    * So far, all the temporary invoices we're interested in have the
@@ -1032,9 +1053,7 @@ class Invoice extends BaseModel
         $self->setActionFlag('rel_system');
         $self->save();
       }
-
     }
-
   }
 
   /**
