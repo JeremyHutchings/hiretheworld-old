@@ -142,7 +142,7 @@ class WorkDiary extends BaseModel
 
       // Doesn't belong to this assignment or not hired any more.
       if( $assignment->provider_id != $userId || !$assignment->application()->is('hired') )
-        return false;
+        return true;
 
       if( $this->interval == NULL)
         $this->interval = $assignment->application()->terms()->interval;

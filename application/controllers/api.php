@@ -103,8 +103,12 @@ class Api extends CI_Controller
     return $ret;
   }
 
-  protected function authenticate($guid = null)
+  protected function authenticate()
   {
+    $guid = $this->input->post('guid');
+
+    if(!$guid || $guid == 'null')
+      $guid = null;
 
     $loginLog = $this->api_user->logClassMessage(HTW_User::$_LOG_TYPES['virtual_office_login']);
     $this->api_user->logSetClassSuccessor($loginLog->id, HTW_User::$_LOG_TYPES['virtual_office_login']);

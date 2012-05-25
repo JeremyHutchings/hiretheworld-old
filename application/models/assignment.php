@@ -84,7 +84,7 @@ class Assignment extends BaseProject
   static $_LOG_TYPES = array (
     'job_offer_accepted'      => 160,   //A job offer has been accepted and the assignment has started. Check message text for job id.
     'assignment_comment'      => 170,   //A comment has been left on the contract
-    'assignment_ended'        => 180    //An assignment related to this job has ended. Check message text for job id.
+    'assignment_ended'        => 180   //An assignment related to this job has ended. Check message text for job id.
   );
 
   // API metadata
