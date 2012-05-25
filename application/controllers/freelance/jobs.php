@@ -557,6 +557,7 @@ class Jobs extends CI_Controller {
       if($this->job->status == Job::$_STATUS['draft'])
       {
         $this->load->model('notification');
+        $this->job->logMessage(Job::$_LOG_TYPES['created_draft_job']);
         if( $this->auth_user->numberOfJobs() == 1 )
           $this->notification->savedJobDraft($this->job);
       }
@@ -775,7 +776,6 @@ class Jobs extends CI_Controller {
           $this->load->model(array('Subscription','SystemLog'));
           $this->Subscription->add($this->job->owner()->id, 'Job', SystemLog::getMessageOffset('Job', Job::$_LOG_TYPES['new_job']), $this->job->id, 1, true, Subscription::generateTrigger(2));
           $this->job->logClassMessage(Job::$_LOG_TYPES['new_job']);
-
 
           if( $payment_confidence == false )
           {
@@ -996,6 +996,7 @@ class Jobs extends CI_Controller {
       }
 
       $this->job->approve();
+      $this->job->logMessage(Job::$_LOG_TYPES['job_outof_moderation']);
       $this->session->set_usermsg(2, "You have approved ".$this->job->title.".");
 
       redirect('admin/jobs');
@@ -1073,6 +1074,8 @@ class Jobs extends CI_Controller {
 
     $this->session->set_usermsg(2, "You have successfully put {$this->job->title} into moderation.");
     redirect('admin/jobs');
+
+    $this->job->logMessage(Job::$_LOG_TYPES['job_into_moderation']);
   }
 
   public function invite($candidate_id, $job_id)
@@ -1207,7 +1210,7 @@ class Jobs extends CI_Controller {
         /*if
           (
              ENVIRONMENT == 'local' and
-             $this->job->published() 
+             $this->job->published()
           ) {
           */    return "
                 <!-- Google Code for Purchase Conversion Page -->
