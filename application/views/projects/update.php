@@ -135,6 +135,10 @@
 
       }
 
+      // Hot or not public is set whenever unlock is set
+      $dt_user->load($this->auth_user);
+      $show_hon = ( $proj->obj->isHoNUnlocked() && ($proj->obj->hot_or_not_public != NULL || ($proj->obj->hot_or_not_designers != NULL && $dt_user->designedFor($proj->obj))));
+
       $isOpen = $user_filter->inStatusGroup('OPEN', $proj->project_global_status);
       $icon_alt = ($isOpen ? 'Open ' : 'Close ') . $icon_alt;
 
@@ -151,6 +155,11 @@
       if ($proj->project_display & SystemProject::$_DISPLAY_OPTIONS['highlight'] and $isOpen)
       {
         $resultClasses[] = 'highlight';
+      }
+
+      if( $show_hon )
+      {
+        $resultClasses[] = 'has-dj';
       }
     ?>
     <div class="<?= implode(' ', $resultClasses) ?>"><?= $featuredOverlay ?>
@@ -204,10 +213,6 @@
                 $remainingLabel = 'Date Ended';
                 $remainingTime = date('M j, Y', strtotime($proj->obj->end_date()));
               }
-
-              // Hot or not public is set whenever unlock is set
-              $dt_user->load($this->auth_user);
-              $show_hon = ( $proj->obj->isHoNUnlocked() && ($proj->obj->hot_or_not_public != NULL || ($proj->obj->hot_or_not_designers != NULL && $dt_user->designedFor($proj->obj))));
             ?>
             <div class="small">
               <img src="<?= site_url('application/images/browse-icons-time.png') ?>" alt="" />
@@ -251,9 +256,9 @@
             <div class="small">
               <img src="<?= site_url('application/images/browse-icons-prize.png') ?>" alt="" />Budget
             </div>
-            <? 
+            <?
               $owner = $this->load->model_temp('htw_user', true);
-              $owner->read($proj->obj->owner_id); 
+              $owner->read($proj->obj->owner_id);
             ?>
             <? if ($owner->hasVerifiedPaymentMethod()): ?>
               <div class="green giant">
