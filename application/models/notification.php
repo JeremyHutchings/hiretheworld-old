@@ -1443,7 +1443,7 @@ class Notification extends BaseModel
     $data['source_id'] = $assignment->id;
     $data['body'] = 'Contract '.$assignment->application()->provider_title.' has started';
     $data['subject'] = 'Project Started';
-    $assignment->logClassMessage(Assignment::$_LOG_TYPES['job_offer_accepted'], json_encode(array('job_id' => $assignment->job()->id)));
+    $assignment->logClassMessage(Assignment::$_LOG_TYPES['job_offer_accepted'], json_encode(array('job_id' => $assignment->application()->job()->project_get_project_id())));
 
     $this->event('13', 'freelance', $data);
 
