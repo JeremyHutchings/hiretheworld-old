@@ -19,28 +19,15 @@
           </div>
         </div>
         <div class="span-15 time-logged">
-          <? $total_hours = (int)($total_time_logged / 3600) ?>
-          <? $total_minutes = ((($total_time_logged / 3600) - $total_hours) * 60)?>
-          <strong>Total Time Logged:</strong> 
-          <? if( $total_hours > 0 ) : ?>
-            <?= $total_hours ?> hours and 
-          <? endif ?>
-          <?= round($total_minutes,0)?> mins
-        </div>
-        <div class="span-9">
-          <? $total_billable = $assignment->timeBillable() ?>
-          <? $hours = (int)($total_billable / 3600) ?>
-          <? $minutes = ((($total_billable / 3600) - $hours) * 60)?>
-          <strong>Total Time Billable:</strong> 
-          <? if( $hours > 0 ) : ?>
-            <?= $hours ?> hours and 
-          <? endif ?>
-          <?= round($minutes,0)?> mins
+          <? $total_billable = $assignment->amountBillable() ?>
+          <? $total_time = secondsToString($assignment->timeBillable()) ?>
+          <strong>Total Amount Billable for this pay period:</strong> <?= money(round($total_billable, 2)) ?> (<?=  $total_time->string ?>)
         </div>
 
-        <div class="span-9">
-          <? $total_billable = $assignment->amountBillable() ?>
-          <strong>Total Amount Billable:</strong> <?= money(round($total_billable, 2)) ?>
+        <div class="span-15 ">
+          <? $total_time_paid = secondsToString($total_time_logged, true) ?>
+          <? $total_amount_paid = $ledger->total->raw; ?>
+          <strong>Total billed to date:</strong> <?= money($total_amount_paid) ?>
         </div>
       </div>
       <hr />
@@ -75,7 +62,6 @@
             <option selected="selected">All</option>
             <option>Auto</option>
             <option>Manual</option>
-            <option>System</option>
           </select>
         </div>
         <div id="graph" class="span-18">

@@ -1,6 +1,8 @@
 $(function(){
   var base_url = $('#base_url').val();
 
+  $('form#formcomment-form').validate();
+
   $('form#hire-page').validate();
 
   $('a.reject').click(function(ev){
@@ -35,7 +37,7 @@ $(function(){
       $(this).removeClass('icon-expand-right').addClass('icon-collapse-right');
       page.show('fast');
       var c = $(this).parents('div.candidate');
-      c.find('div.interview').scrollTop(c.find('div.interview-thread').height());
+      c.find('div.interview').scrollToEnd();
     }
   });
 
@@ -105,8 +107,9 @@ $(function(){
         inProgress = false;
         if(data.success == true) {
           var ts = new Date().getTime();
-          $.get(base_url+'freelance/applications/interviewThread/'+job_id+'/'+application_id, {NoCache: ts}, function(data){
-            msgs.find('div.interview-thread').html(data).change();
+          $.get(base_url+'freelance/applications/interviewThread/'+job_id+'/'+application_id+'/', {NoCache: ts}, function(data){
+            msgs.find('div.interview-thread').html(data);
+            msgs.find('div.interview-thread').scrollToEnd();
             form.find('.body').val('');
           });
           form.find('input[name="attachment"]').val('');
@@ -138,14 +141,14 @@ $(function(){
     ev.preventDefault();
     var leftCol = $(this).parents('div.candidate').find('div.left-col');
     var rightCol = $(this).parents('div.candidate').find('div.right-col');
-    var coverletter = $(this).parents('div.candidate').find('div.left-col').find('div.coverletter');
-    var hire = $(this).parents('div.candidate').find('div.left-col').find('form#hire-page');
+    var coverletter = $(this).parents('div.candidate').find('div.right-col').find('div.coverletter');
+    var hire = $(this).parents('div.candidate').find('div.right-col').find('form#hire-page');
 
     $(this).hide();
     coverletter.hide();
     hire.show();
-    leftCol.find('div#hire-action').show();
-    rightCol.find('a.btn-submit').hide();
+    rightCol.find('div#hire-action').show();
+    leftCol.find('a.btn-submit').hide();
   });
 
   $('a.cancel-hire-button').click(function(ev)
@@ -153,8 +156,8 @@ $(function(){
     ev.preventDefault();
     var leftCol = $(this).parents('div.candidate').find('div.left-col');
     var rightCol = $(this).parents('div.candidate').find('div.right-col');
-    var coverletter = $(this).parents('div.candidate').find('div.left-col').find('div.coverletter');
-    var hire = $(this).parents('div.candidate').find('div.left-col').find('form#hire-page');
+    var coverletter = $(this).parents('div.candidate').find('div.right-col').find('div.coverletter');
+    var hire = $(this).parents('div.candidate').find('div.right-col').find('form#hire-page');
 
     $(this).parent().hide();
     coverletter.show();
@@ -162,13 +165,27 @@ $(function(){
     // change the left column height, show hire action button
     // change interview
 
-    rightCol.parents('div.candidate').find('a#hire-button').show();
-    rightCol.find('a.btn-submit').show();
+    leftCol.parents('div.candidate').find('a#hire-button').show();
+    leftCol.find('a.btn-submit').show();
   });
 
-  $('div.interview').change(function(ev){
-    $(this).scrollTop($(this).find('div.interview-thread').height()+30);
-  }).change();
+  // Change the height of the interview thread
+  $('.candidate').each(function()
+  {
+    var height = 360;
+    if( $(this).find('.message-box').length )
+    {
+      height = 220;
+    }
+    var interview_thread = $(this).find('.interview-thread');
+
+    // Rejected/withdrawn/declined applicant's dont have an interview box
+    if( interview_thread.length )
+    {
+      interview_thread.htwScroll({height: height + 'px', width: '475px'});
+      interview_thread.scrollToEnd();
+    }
+  });
 
   $('input[name = "attachment"]').change(function(ev){
     var fileinputs = $(this).parents('div.fileinputs');
@@ -193,15 +210,7 @@ $(function(){
   {
     //Proper Validation
     ev.preventDefault();
-    if( $.trim( $(this).parent().siblings('textarea[name="body"]').val() ) !== '' )
-    {
-      $(this).parents('form').submit();
-    }
-    else
-    {
-      alert('Did you forget to type your comment?');
-      replaceDummyButtons();
-    }
+    $(this).parents('form').submit();
   });
 
   $('a.icon-reply').each(function()

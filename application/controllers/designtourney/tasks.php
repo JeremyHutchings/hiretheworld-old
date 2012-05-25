@@ -88,53 +88,6 @@ class Tasks extends CI_Controller {
     sendCronEmail(__FUNCTION__, $processed_objects);
   }
 
-  /**
-   * Process subscriptions for contest upgrades
-   */
-  function processSubscriptions($verification = null, $user_id = null)
-  {
-    // UPC code of crystal light.
-    if( $verification != '6810006839' )
-      return;
-
-    $this->load->helper('email');
-    $this->load->model(array('DT_User', 'Subscription', 'SystemLog', 'Project'));
-
-    $number_of_users = 0;
-
-    $user_ids = (is_null($user_id)) ? $this->Subscription->getSubscribedUsers(2101) : array((int)$user_id);
-    foreach ($user_ids as $user_id)
-    {
-      $logEntries = $this->Subscription->runPendingSubscriptions($user_id, 2, 2101); //This is the object_type and message_type for contest extension upgrade subscriptions
-
-      foreach($logEntries as $logEntry)
-      {
-        // load each user individually
-        $this->SystemLog->load($logEntry->data, true, true);
-        $proj = $this->SystemLog->_logged_object;
-        $this->DT_User->read($user_id);
-
-        if($this->DT_User->designedFor($proj))
-        {
-          // emit email through paid extension email view
-          $data['subject'] = 'A contest you are competing in has been extended!';
-          $data['recipients'] = $this->DT_User->email_address;
-          $data['reply-to'] = 'evan@hiretheworld.com';
-
-          $data['contest_name'] = $proj->name;
-          $data['contest_url'] = createProjectURL($proj->id);
-          $data['extension_length'] = Project::$_EXTENSION_LENGTH;
-          $data['user'] = $this->DT_User;
-
-          sendMassEmail('emails/batch-paid-extension', $data);
-          $number_of_users++;
-        }
-      }
-    }
-
-    sendCronEmail(__FUNCTION__, $number_of_users);
-  }
-
   //////////////////////////////////////////////////////////////////////
   //
   //  New Entries Functions

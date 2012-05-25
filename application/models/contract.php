@@ -79,6 +79,12 @@ class Contract extends BaseModel
    */
   public $status;
 
+  /**
+   * @var {datetime} contract expiry date
+   * @access  public
+   */
+  public $expiry_date;
+
   /** @var {array} all the possible application statuses */
   static $_STATUS = array(
     'draft'          => 1,  // A draft application visible only for the freelancer
@@ -106,6 +112,7 @@ class Contract extends BaseModel
     'application_restored'    => 152,   //An application has been restored. Check message text for job id.
     'job_offer_declined'      => 161,   //A job offer has been declined. Check message text for job id.
     'file_uploaded'           => 170,   //A new file has been uploaded.
+    'counter_offer'           => 180,   //A counter Offer to the latest contract terms has been made
   );
 
   // API metadata
@@ -290,6 +297,19 @@ class Contract extends BaseModel
   }
 
   /**
+   * Returns the position title for this freelancer from the terms
+   *
+   * @return string
+   */
+  public function provider_title()
+  {
+    if( !$this->exists() )
+      return '';
+
+    return $this->terms()->position_title;
+  }
+
+  /**
    * returns an instance of the job model object for the candidate's job
    *
    * @return object
@@ -300,13 +320,94 @@ class Contract extends BaseModel
   }
 
   /**
-   * returns the latest version of the contract_terms model for this application
    *
-   * @return object
+   * @param  {integer} $revision how many revisions to look for
+   * @param  {string}  $side     which side of the contract {'all', 'freelacner', 'employer'}
+   * @return {object}
    */
-  public function terms()
+  public function terms($revision = 0, $side = 'all')
   {
-    return $this->getRelatedModel('contract_terms', 'terms_id');
+    $conditions = array();
+
+    if( $side == 'freelancer' )
+    {
+      $conditions['user_id'] = $this->provider_id;
+    }
+    else if( $side == 'employer' )
+    {
+      $conditions['user_id'] = $this->employer_id;
+    }
+
+    $conditions['application_id'] = $this->id;
+    $order_by = array('date'=>'DESC');
+
+    $index = $this->createIndex($conditions, $order_by, $revision, $side);
+    if( !isset( $this->_custom_vars[$index] ) )
+    {
+      $this->db->where($conditions);
+
+      if( $revision >= 0)
+      {
+        $this->db->limit(1, $revision);
+        $this->db->order_by('date', 'DESC');
+      }
+      else if( $revision == -1 || $revision === false)
+      {
+        $this->db->limit(1);
+        $this->db->order_by('date', 'ASC');
+      }
+
+      $terms = $this->db->get('fr_contract_terms');
+
+      // Create a new contract term object and load it
+      $contract_terms = $this->load->model_temp('contract_terms', true);
+      $result = ( $terms->num_rows() > 0 ) ? current($terms->result()) : null;
+      $contract_terms->load($result);
+
+      $this->_custom_vars[$index] = $contract_terms;
+    }
+
+    return $this->_custom_vars[$index];
+  }
+
+  /**
+   * Returns an array with date and term id
+   * @return [type] [description]
+   */
+  public function getTermsRevisions()
+  {
+    $conditions = array();
+    $conditions['application_id'] = $this->id;
+
+    $index = $this->createIndex('revisions', $conditions, 'DESC');
+    if( !isset( $this->_custom_vars[$index] ) )
+    {
+      $terms = $this->db->where($conditions)->order_by('date','DESC')->get('fr_contract_terms')->result();
+      $last_user_id = null;
+      $revisions = array();
+      $this->load->model('HTW_user', 'htw_user');
+
+      foreach( $terms as $term )
+      {
+        if($last_user_id === null || $term->user_id !== $last_user_id)
+        {
+          $this->htw_user->read($term->user_id);
+
+          $revisions[] = array(
+            'id'    => $term->id,
+            'date'  => $term->date,
+            'side'  => ($term->user_id == $this->employer_id) ? 'employer' : 'freelancer',
+            'name'  => $this->htw_user->_html->displayName(false)
+            );
+        }
+
+        $last_user_id = $term->user_id;
+      }
+
+      $this->_custom_vars[$index] = $revisions;
+    }
+
+    return $this->_custom_vars[$index];
   }
 
   /**
@@ -359,6 +460,7 @@ class Contract extends BaseModel
     return $this->invite_msg;
   }
 
+
   /**
    * returns the delivery time if the key exists, otherwise an empty string
    *
@@ -398,8 +500,7 @@ class Contract extends BaseModel
    */
   public function upfrontPayment()
   {
-    $type = $this->job()->type;
-    return $this->terms()->upfrontPayment($type);
+    return $this->terms()->upfrontPayment();
   }
 
   /**
@@ -534,6 +635,17 @@ class Contract extends BaseModel
     }
 
     return false;
+  }
+
+  public function canView($user)
+  {
+    if( !$this->exists() ) return false;
+
+    $user_id = self::checkId($user);
+
+    if( !$user_id ) return false;
+
+    return ( $this->provider_id == $user_id || $this->employer_id == $user_id );
   }
 
   /**
@@ -689,6 +801,7 @@ class Contract extends BaseModel
 
     // If any contract terms were proposed - save them.
     // This will also save current record once again.
+    $terms['user_id'] = $userId;
     if( count($terms) > 0 ) $this->changeTerms($terms);
 
     return $this;

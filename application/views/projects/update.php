@@ -135,6 +135,14 @@
 
       }
 
+      // Hot or not public is set whenever unlock is set
+      $dt_user->load($this->auth_user);
+
+      if($proj->project_type != $this->config->item('sites')->freelance)
+        $show_hon = ( $proj->obj->isHoNUnlocked() && ($proj->obj->hot_or_not_public != NULL || ($proj->obj->hot_or_not_designers != NULL && $dt_user->designedFor($proj->obj))));
+      else
+        $show_hon = false;
+
       $isOpen = $user_filter->inStatusGroup('OPEN', $proj->project_global_status);
       $icon_alt = ($isOpen ? 'Open ' : 'Close ') . $icon_alt;
 
@@ -151,6 +159,11 @@
       if ($proj->project_display & SystemProject::$_DISPLAY_OPTIONS['highlight'] and $isOpen)
       {
         $resultClasses[] = 'highlight';
+      }
+
+      if( $show_hon )
+      {
+        $resultClasses[] = 'has-dj';
       }
     ?>
     <div class="<?= implode(' ', $resultClasses) ?>"><?= $featuredOverlay ?>
@@ -180,13 +193,13 @@
           </div>
         </div>
         <div class="span-13 prepend-top">
-          <div class="span-3 v-divider">
+          <div class="span-3-5 v-divider">
             <div class="small">
               <img src="<?= site_url('application/images/browse-icons-prize.png') ?>" alt="" />
               Prize
             </div>
             <div class="giant"><?= money($proj->project_total, true) ?></div>
-          </div>
+            </div>
           <div class="span-4 v-divider">
             <?
               // only use the first bit of remaining time
@@ -204,10 +217,6 @@
                 $remainingLabel = 'Date Ended';
                 $remainingTime = date('M j, Y', strtotime($proj->obj->end_date()));
               }
-
-              // Hot or not public is set whenever unlock is set
-              $dt_user->load($this->auth_user);
-              $show_hon = ( $proj->obj->isHoNUnlocked() && ($proj->obj->hot_or_not_public != NULL || ($proj->obj->hot_or_not_designers != NULL && $dt_user->designedFor($proj->obj))));
             ?>
             <div class="small">
               <img src="<?= site_url('application/images/browse-icons-time.png') ?>" alt="" />
@@ -215,7 +224,7 @@
             </div>
             <div class="giant"><?= $remainingTime ?></div>
           </div>
-          <div class="span-3 last">
+          <div class="span-2-5 last">
             <div class="small">
               <img src="<?= site_url('application/images/browse-icons-entries.png') ?>" alt="" />
               Entries
@@ -247,18 +256,33 @@
           </div>
         </div>
         <div class="span-13 prepend-top">
-          <div class="span-3 v-divider">
+          <div class="span-3-5 v-divider">
             <div class="small">
               <img src="<?= site_url('application/images/browse-icons-prize.png') ?>" alt="" />Budget
             </div>
-            <div class="giant">
-              <?= money($proj->obj->budget, true) ?>
-              <? if ( $proj->obj->isHourly() ): ?>
-                <span class="hourly">/hr</span>
-              <? elseif ($proj->obj->isPerUnit() ): ?>
-                <span class="hourly">/unit</span> <!-- has hourly class so it has the same visual style as /hr -->
-              <? endif ?>
-            </div>
+            <?
+              $owner = $this->load->model_temp('htw_user', true);
+              $owner->read($proj->obj->owner_id);
+            ?>
+            <? if ($owner->hasVerifiedPaymentMethod()): ?>
+              <div class="green giant">
+                <?= money($proj->obj->budget, true) ?>
+                <? if ( $proj->obj->isHourly() ): ?>
+                  <span class="hourly">/hr</span>
+                <? elseif ($proj->obj->isPerUnit() ): ?>
+                  <span class="hourly">/unit</span> <!-- has hourly class so it has the same visual style as /hr -->
+                <? endif ?>
+                <img src="<?= site_url('application/images/badges/PV-badge.png') ?>" alt="Verified" title="Payment Method Verified" class="payment-verified-icon" />
+            <? else: ?>
+              <div class="giant">
+                <?= money($proj->obj->budget, true) ?>
+                <? if ( $proj->obj->isHourly() ): ?>
+                  <span class="hourly">/hr</span>
+                <? elseif ($proj->obj->isPerUnit() ): ?>
+                  <span class="hourly">/unit</span> <!-- has hourly class so it has the same visual style as /hr -->
+                <? endif ?>
+            <? endif ?>
+              </div>
           </div>
           <div class="span-4 v-divider">
             <div class="small">
@@ -266,11 +290,11 @@
             </div>
             <div class="giant"><?= date('M j, Y', strtotime($proj->project_date)) ?></div>
           </div>
-          <div class="span-3 last">
+          <div class="span-2-5 last">
             <div class="small">
               <img src="<?= site_url('application/images/browse-icons-entries.png') ?>" alt="" />Applicants
             </div>
-            <div class="giant"><?= $proj->obj->numberOfCandidates('applied') ?></div>
+            <div class="giant"><?= $proj->obj->numberOfCandidates('active') ?></div>
           </div>
           <div class="span-2 last">
           <? if( !$this->auth_user->owns($proj->obj) ): ?>

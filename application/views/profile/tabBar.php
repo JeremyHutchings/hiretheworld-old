@@ -20,11 +20,16 @@
         else
           echo '<li class="" id = "' . $tabs[$i] . '">';
         if($tabs[$i]=='overview')
-          echo '<h2><a href="#" title="Overview">Overview</a></h2>';
+          echo '<h2><a href="#" id="profile-tabs-' . $tabs[$i] . '" title="Overview">Overview</a></h2>';
         elseif($tabs[$i]=='feedback')
-          echo '<h2><a href="#" title="Feedback & History">Feedback &#38; History</a></h2>';
+          echo '<h2><a href="#" id="profile-tabs-' . $tabs[$i] . '" title="Feedback & History">Feedback &#38; History</a></h2>';
         elseif($tabs[$i]=='portfolio')
-          echo '<h2><a href="#" title="Portfolio">Portfolio</a></h2>';
+          echo '<h2><a href="#" id="profile-tabs-' . $tabs[$i] . '" title="Portfolio">Portfolio</a></h2>';
+      }
+
+      if (count($tabs))
+      {
+        echo '<div id="active-profile-tab" class="hidden">' . $tabs[0] . '</div>';
       }
     ?>
   </ul>

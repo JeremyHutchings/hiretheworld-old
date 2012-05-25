@@ -4,7 +4,7 @@
  *
  * This class manages the table of assignments.
  * An assignment is a chunk of work for a contractor on a freelance job (contract).
- * 
+ *
  * For now we assume that every contract can has only one assignment,
  * but this is going to change when we implement milestones and re-hiring.
  *
@@ -18,67 +18,73 @@ $CI->load->model_only('BaseProject');
 
 class Assignment extends BaseProject
 {
-  /** 
+  /**
    * @var {integer} unique assignment id
    * @access public
    */
   public $id;
 
-  /** 
+  /**
    * @var {string} assignment title. Reserved
    * @access public
    */
   public $title;
 
-  /** 
+  /**
    * @var {integer} job id (refers to a job posting this assignment is based on)
    * @access public
    */
   public $job_id;
 
-  /** 
+  /**
    * @var {integer} contract id
    * @access public
    * @todo  rename to contract_id
    */
   public $application_id;
 
-  /** 
+  /**
    * @var {integer} contractor id
    * @access public
    */
   public $provider_id;
 
-  /** 
+  /**
    * @todo we probably should have conventional 'status' field instead
-   * @var {integer} id of the reason why this assignment was ended. 
+   * @var {integer} id of the reason why this assignment was ended.
    * @access public
    */
   public $reason_id;
 
-  /** 
+  /**
    * @var {date} assignment start date
    * @access public
    */
   public $start_date;
 
-  /** 
+  /**
    * @var {date} assignment end date
    * @access public
    */
   public $end_date;
 
-  /** 
+  /**
    * @var {integer} current percent of completion
    * @access public
    */
   public $percent_complete;
 
+  /**
+   * @var {boolean} do we show the unverified warning? (defaults to 1)
+   * @access public
+   */
+  public $warn_unverified;
+
   // Any NON-DB Attribute MUST start with _
   static $_LOG_TYPES = array (
     'job_offer_accepted'      => 160,   //A job offer has been accepted and the assignment has started. Check message text for job id.
     'assignment_comment'      => 170,   //A comment has been left on the contract
-    'assignment_ended'        => 180    //An assignment related to this job has ended. Check message text for job id.
+    'assignment_ended'        => 180   //An assignment related to this job has ended. Check message text for job id.
   );
 
   // API metadata
@@ -112,6 +118,9 @@ class Assignment extends BaseProject
     parent::__construct();
     $this->_table = 'fr_assignments';
 
+    // warn_unverified defaults to 1
+    $this->warn_unverified = 1;
+
     $this->_project_type = 101; // arbitrary number
     $this->_project_field_status = '';
     $this->_project_field_deleted = '';
@@ -131,7 +140,7 @@ class Assignment extends BaseProject
   {
     $userId = self::checkId($user);
     if( !$userId ) return array();
-    
+
     $conditions = array('provider_id' => $userId);
     if( $id ) $conditions['id'] = $id;
     $ret = $this->get($conditions, null, null, null, 'array', self::$_API_FIELDS);
@@ -190,10 +199,10 @@ class Assignment extends BaseProject
     $conditions = self::parseConditions($conditions);
 
     $this->db->group_by($this->_table.'.id');
-    if( is_null($order_by) ) 
-      $order_by = array( 
-        'fr_assignments.end_date'   => 'DESC', 
-        'fr_assignments.start_date' => 'DESC' 
+    if( is_null($order_by) )
+      $order_by = array(
+        'fr_assignments.end_date'   => 'DESC',
+        'fr_assignments.start_date' => 'DESC'
       );
 
     if( !is_null($limit) )
@@ -286,6 +295,16 @@ class Assignment extends BaseProject
   }
 
   /**
+   * returns contract terms for this assignment
+   *
+   * @return object
+   */
+  public function contract_terms()
+  {
+    return $this->application()->terms();
+  }
+
+  /**
    * returns an instance of the fr_user model object for the assignment's provider
    *
    * @return object
@@ -363,7 +382,7 @@ class Assignment extends BaseProject
       else
         $this->_custom_vars[$index] = false;
     }
-    
+
     return $this->_custom_vars[$index];
   }
 
@@ -509,7 +528,7 @@ class Assignment extends BaseProject
 
   public function type()
   {
-    return $this->job()->type();
+    return $this->application()->terms()->job_type;
   }
 
   /**
@@ -687,18 +706,18 @@ class Assignment extends BaseProject
     {
       $result[$i] = 0;
 
-      // End of this interval is 
+      // End of this interval is
       //  +1 hours later in day view
       //  +6 hours in week view
       //  +12 hours in month view
       $end = strtotime('+' . $increments, $start);
-    
+
       foreach($working_hours as $index=>$working_hour)
       {
         $time = strtotime($working_hour->timestamp);
-    
-        // If we have a stop work record and we are working 
-        // from some time in the past    
+
+        // If we have a stop work record and we are working
+        // from some time in the past
         if( $working_hour->type == WorkDiary::$_TYPES['stop'] )
         {
           // If the end time is after this interval then mark this
@@ -752,8 +771,8 @@ class Assignment extends BaseProject
 
     $this->load->model('workdiary');
     $conditions = array(
-      'assignment_id' => $this->id , 
-      'timestamp >='  => $start_time, 
+      'assignment_id' => $this->id ,
+      'timestamp >='  => $start_time,
       'timestamp <='  => $end_time,
       'deleted !='    => 1
     );
@@ -775,7 +794,7 @@ class Assignment extends BaseProject
           );
           $working_hours[] = $stop;
         }
-        
+
         $start = (object)array(
             'type'      => workdiary::$_TYPES['start'],
             'timestamp' => $message->start_timestamp
@@ -794,7 +813,7 @@ class Assignment extends BaseProject
       }
 
       $last_end_timestamp = $message->end_timestamp;
-      
+
     }
 
     if( isset($end_record) )
@@ -828,8 +847,8 @@ class Assignment extends BaseProject
   {
     $this->load->model('workdiary');
     $conditions = array(
-      'assignment_id' => $this->id , 
-      'timestamp >='  => $start_date, 
+      'assignment_id' => $this->id ,
+      'timestamp >='  => $start_date,
       'timestamp <='  => $end_date,
       'deleted'       => 0
     );
@@ -841,7 +860,7 @@ class Assignment extends BaseProject
   /**
    * Gets closest updates based on date and direction
    * @param  {datetime}  $date : Y-m-d H:i:s
-   * @param  {string} $direction : back or forward 
+   * @param  {string} $direction : back or forward
    */
   public function getClosestUpdate($date, $direction = 'back')
   {
@@ -861,17 +880,25 @@ class Assignment extends BaseProject
       return array('result' => array(), 'new_date' => $date);
     }
 
+    // We convert to local time to see what day in local time we need to find.
+    $new_day = convertUTCtoLocalString($new_date);
+
+    // Convert back to UTC to get the full range for the day
+    $day_start = convertLocaltoUTCString(date('Y-m-d 00:00:00', strtotime($new_day)));
+    $day_end = convertLocaltoUTCString(date('Y-m-d 23:59:59', strtotime($new_day)));
 
     $conditions = array(
-      'assignment_id' =>  $this->id, 
-      'timestamp >='  =>  $new_date . ' 00:00:00',
-      'timestamp <='  =>  $new_date . ' 23:59:59',
+      'assignment_id' =>  $this->id,
+      'timestamp >='  =>  $day_start,
+      'timestamp <='  =>  $day_end,
       'deleted'       => 0
       );
 
     return array(
-      'result' => $this->workdiary->get($conditions, array('timestamp' => 'desc', 'type'=> 'asc'), 20, 0),
-      'new_date' => $new_date
+      'result'    => $this->workdiary->get($conditions, array('timestamp' => 'desc', 'type'=> 'asc'), 20, 0),
+      'day_start' => $day_start,
+      'day_end'   => $day_end,
+      'new_date'  => $new_day
     );
   }
 
@@ -891,15 +918,18 @@ class Assignment extends BaseProject
   }
 
   /**
-   * 
+   *
    * @return {integer}
    */
   public function totalLoggedHours()
   {
     $this->load->model('workdiary');
+
     $conditions = array(
-      'assignment_id' => $this->id , 
-      'deleted  != '  => 1
+      'assignment_id' => $this->id,
+      'deleted !='    => 1,
+      'type'          => array(WorkDiary::$_TYPES['auto'],WorkDiary::$_TYPES['time']),
+      'status'        => WorkDiary::$_STATUS['locked'],
     );
 
     $times = $this->workdiary->get($conditions, array('timestamp' => 'desc'));
@@ -907,7 +937,8 @@ class Assignment extends BaseProject
     $total = 0;
     foreach( $times as $time )
     {
-      $total += strtotime($time->end_timestamp) - strtotime($time->start_timestamp);
+      if( strtotime($time->end_timestamp) > strtotime($time->start_timestamp) )
+        $total += strtotime($time->end_timestamp) - strtotime($time->start_timestamp);
     }
 
     $total = ( $total < 0 ) ? 0 : $total;
@@ -917,12 +948,17 @@ class Assignment extends BaseProject
   /**
    * Amount of time billable for the provided pay period
    *   defaults to current pay period
-   * 
+   *
    * @param  {string} $period YYYYWW
    * @return {integer} total seconds
    */
   public function timeBillable($period = null)
   {
+    $index = $this->createIndex( $this->id, $period, 'time_billable' );
+
+    if( isset($this->_custom_vars[$index]) )
+      return $this->_custom_vars[$index];
+
     if( !$this->exists() )
       return 0;
 
@@ -932,71 +968,100 @@ class Assignment extends BaseProject
     $this->load->model('workdiary');
 
     $conditions = array(
-      'assignment_id' => $this->id,
-      'deleted'       => 0,
-      'type'          => array(WorkDiary::$_TYPES['auto'],WorkDiary::$_TYPES['manual'],WorkDiary::$_TYPES['time']),
-      'status'        => WorkDiary::$_STATUS['approved'],
-      'pay_period'    => $period
+      'work_diary.assignment_id' => $this->id,
+      'work_diary.deleted'       => 0,
+      'work_diary.type'          => array(WorkDiary::$_TYPES['auto'],WorkDiary::$_TYPES['manual'],WorkDiary::$_TYPES['time']),
+      'work_diary.status'        => WorkDiary::$_STATUS['approved'],
+      'work_diary.pay_period'    => $period
     );
 
-    $updates = $this->workdiary->get($conditions, array('timestamp' => 'desc'));
+    $updates = $this->workdiary->updates($conditions, array('timestamp' => 'desc'));
     $terms = $this->application()->terms();
+
+    // Should not autobill hourly jobs
+    if( $terms->job_type != 'h' )
+      return 0;
+
     $total = 0;
 
     if( $terms->project_timeline == 2 || $terms->project_timeline == 3 )
     {
-      foreach( $updates as $update1 )
+      $last_update = null;
+      foreach( $updates as $first_key => $update1 )
       {
         if( $update1->type == workdiary::$_TYPES['time'] )
         {
-          foreach( $updates as $update2 )
+          foreach( $updates as $second_key => $update2 )
           {
-            $this->workdiary->load($update2);
+            //$this->workdiary->load($update2);
 
             $should_include = false;
             switch( $terms->project_timeline )
             {
               case 2:
-                $should_include = ($this->workdiary->file()->exists() && isset($this->workdiary->comment) && strlen($this->workdiary->comment) > 0);
+                $should_include = ($update2->has_file && isset($update2->comment) && strlen($update2->comment) > 0);
                 break;
               case 3:
-                $should_include = (isset($this->workdiary->comment) && strlen($this->workdiary->comment) > 0);
+                $should_include = (isset($update2->comment) && strlen($update2->comment) > 0);
                 break;
             }
 
-            if( $should_include && $update2->type == 1 
-                && strtotime($update2->timestamp) >= strtotime($update1->start_timestamp)
-                && strtotime($update2->timestamp) <= strtotime($update1->end_timestamp) )
+            if( $should_include &&
+                strtotime($update2->timestamp) >= strtotime($update1->start_timestamp) &&
+                strtotime($update2->timestamp) <= strtotime($update1->end_timestamp) )
             {
               $total += strtotime($update1->end_timestamp) - strtotime($update1->start_timestamp);
+              if( $last_update != null )
+              {
+                $diff = strtotime($update1->end_timestamp) - strtotime($last_update->start_timestamp);
+                if( $diff > 0 )
+                {
+                  $total -= $diff;
+                }
+              }
+              $last_update = $update1;
+
+              unset( $updates[$second_key] );
+              unset( $updates[$first_key] );
               continue 2;
             }
-          } 
+          }
         }
       }
     }
     else if ($terms->project_timeline == 1)
     {
+      $last_update = null;
       foreach( $updates as $update )
       {
-        $this->workdiary->load($update);
-        $should_include = ($this->workdiary->file()->exists() && isset($this->workdiary->comment) && strlen($this->workdiary->comment) > 0);
+        $should_include = ( $update->has_file && isset($update->comment) && strlen($update->comment) > 0);
 
-        if( $should_include && $this->workdiary->isType('auto') && strtotime($this->workdiary->end_timestamp) > strtotime($this->workdiary->start_timestamp) )
+        if( $should_include && $update->type == WorkDiary::$_TYPES['auto'] && strtotime($update->end_timestamp) > strtotime($update->start_timestamp) )
         {
-          $total += strtotime($this->workdiary->end_timestamp) - strtotime($this->workdiary->start_timestamp);
+          $total += strtotime($update->end_timestamp) - strtotime($update->start_timestamp);
+
+          if( $last_update != null )
+          {
+            $diff = strtotime($update->end_timestamp) - strtotime($last_update->start_timestamp);
+            if( $diff > 0 )
+            {
+              $total -= $diff;
+            }
+          }
+          $last_update = $update;
         }
       }
     }
 
     $total = ( $total < 0 ) ? 0 : $total;
 
-    return $total;
+    $this->_custom_vars[$index] = $total;
+    return $this->_custom_vars[$index];
   }
 
   /**
    * Total amount billable for given pay period
-   * 
+   *
    * @param  {string} $period YYYYWW
    * @return {integer} total dollar value
    */
@@ -1005,7 +1070,7 @@ class Assignment extends BaseProject
     $total_time = $this->timeBillable($period);
     $hours = $total_time / 3600;
 
-	//@TODO 
+  //@TODO
     $amount = $this->application()->bid() * $hours;
     return $amount;
   }
@@ -1214,7 +1279,7 @@ class Assignment extends BaseProject
   }
 
   /****************************************************************
-   * BaseProject FUNCTIONALITY 
+   * BaseProject FUNCTIONALITY
    ****************************************************************/
   /**
    * See superclass documentation.
@@ -1248,7 +1313,7 @@ class Assignment extends BaseProject
 
   /**
    * See superclass documentation.
-   * 
+   *
    * @return  int
    */
   public function project_get_owner_id()
