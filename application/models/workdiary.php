@@ -34,6 +34,14 @@ class WorkDiary extends BaseModel
   public $interval;
   /** @var pay_period */
   public $pay_period;
+  /** @var client_guid */
+  public $client_guid;
+  /** @var datetime */
+  public $old_offset;
+  /** @var datetime */
+  public $new_offset;
+  /** @var datetime */
+  public $created_date;
 
   public static $_TYPES = array(
     'manual'    => 1,   // Freelancer manualy sent this update
@@ -115,6 +123,8 @@ class WorkDiary extends BaseModel
     if(isset($postData['end_timestamp']))
       $postData['end_timestamp'] = gmdate("Y-m-d H:i:s", $postData['end_timestamp']/1000);
 
+    if(isset($postData['guid']))
+      $postData['client_guid'] = $postData['guid'];
 
     if( !$id )
     {
@@ -130,6 +140,10 @@ class WorkDiary extends BaseModel
       // Get assignment object for this update
       $assignment = $this->assignment();
 
+      // Doesn't belong to this assignment or not hired any more.
+      if( $assignment->provider_id != $userId || !$assignment->application()->is('hired') )
+        return true;
+
       if( $this->interval == NULL)
         $this->interval = $assignment->application()->terms()->interval;
 
@@ -138,23 +152,71 @@ class WorkDiary extends BaseModel
 
       // Generate proper status for the new records:
       if( $this->type == self::$_TYPES['auto'] )
+      {
         if( $user->auto_post )
+        {
           $this->status = self::$_STATUS['approved'];
+        }
         else
+        {
           $this->status = self::$_STATUS['delayed'];
-
+        }
+      }
       elseif( $this->type == self::$_TYPES['manual'] )
+      {
         if( $user->auto_post )
+        {
           $this->status = self::$_STATUS['approved'];
+        }
         else
+        {
           $this->status = self::$_STATUS['delayed'];
-
-      elseif( $this->type == self::$_TYPES['start']
-              or $this->type == self::$_TYPES['stop']
-              or $this->type == self::$_TYPES['time'] )
+        }
+      }
+      elseif( $this->type == self::$_TYPES['start'] or $this->type == self::$_TYPES['stop'] or $this->type == self::$_TYPES['time'] )
+      {
         $this->status = self::$_STATUS['approved'];
+      }
+      // Set the current server date
+      $this->created_date = date('Y-m-d H:i:s');
+
+      // For old clients that do not send these.
+      $this->new_offset = empty($this->new_offset) ? 0 : $this->new_offset;
+      $this->old_offset = empty($this->old_offset) ? 0 : $this->old_offset;
+      $this->client_guid = empty($this->client_guid) ? 0 : $this->client_guid;
 
       $this->save();
+
+      /*
+      // Fix the timestamps
+      // vo_last_update
+
+      $this->load->helper('date_helper');
+      $now = date('Y-m-d H:i:s');
+
+      $this->timestamp = shiftByOffset($this->timestamp, $this->old_offset);
+      if(strtotime($this->timestamp) > strtotime(convertLocaltoUTCString($now))
+      {
+        $this->timestamp = shiftByOffset($this->timestamp, $this->new_offset);
+        if(strtotime($this->timestamp) > strtotime(convertLocaltoUTCString($now))
+        {
+          // Attach this update to the latest.
+
+        }
+        else
+        {
+          $this->start_timestamp = shiftByOffset($this->start_timestamp, $this->old_offset);
+          $this->end_timestamp = shiftByOffset($this->end_timestamp, $this->old_offset);
+        }
+      }
+      else
+      {
+          $this->start_timestamp = shiftByOffset($this->start_timestamp, $this->new_offset);
+          $this->end_timestamp = shiftByOffset($this->end_timestamp, $this->new_offset);
+      }
+
+      $this->save();
+      */
 
       $this->logClassMessage(self::$_LOG_TYPES['update'], $this->type);
 
@@ -281,7 +343,7 @@ class WorkDiary extends BaseModel
     {
       $conditions['timestamp >='] = $start_date;
       $ret = $this->db->where($conditions)
-               ->select('DATE_FORMAT(timestamp, \'%Y-%m-%d\') as maximum_date', false)
+               ->select('timestamp as maximum_date', false)
                ->limit(1)
                ->order_by('timestamp', 'asc')
                ->get($this->_table);
@@ -292,7 +354,7 @@ class WorkDiary extends BaseModel
     {
       $conditions['timestamp <='] = $end_date;
       $ret = $this->db->where($conditions)
-               ->select('DATE_FORMAT(MAX(timestamp), \'%Y-%m-%d\') as maximum_date', false)
+               ->select('MAX(timestamp) as maximum_date', false)
                ->limit(1)
                ->order_by('timestamp', 'desc')
                ->get($this->_table);
@@ -445,7 +507,9 @@ class WorkDiary extends BaseModel
     $ci->load->model_only(array('SystemLog', 'Contract'));
     if( isset($log->message_type) && $log->message_type == SystemLog::getMessageOffset('Contract', Contract::$_LOG_TYPES['file_uploaded']) )
     {
-      return 'File uploaded.';
+      $message_data = json_decode($log->message_text);
+
+      return '<a titl="View files" href="' . site_url('freelance/assignments/files/' . $message_data->assignment_id) . '">File uploaded.</a>';
     }
   }
 
@@ -459,20 +523,12 @@ class WorkDiary extends BaseModel
     if( $this->start_timestamp != null && $this->end_timestamp != null)
     {
       $interval = (strtotime($this->end_timestamp) - strtotime($this->start_timestamp));
-
-      // interval is seconds
-      $hours = (int)($interval / 3600);
-      $mins = round(((($interval / 3600) - $hours) * 60), 0);
+      return secondsToString($interval);
     }
     else
     {
-
-      //interval is miliseconds
-      $hours = (int)($this->interval / 3600000);
-      $mins = round((($this->interval % 3600000) / 60000), 0);
+      return milisecondsToString($this->interval);
     }
-
-    return array('hours' => $hours, 'mins'=> $mins);
   }
 
   public function validateChild()
