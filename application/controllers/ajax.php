@@ -48,7 +48,7 @@ class Ajax extends CI_Controller {
       if($tz >= 0)
         $this->auth_user->timezone = 'UTC-'.$tz;
       else
-        $this->auth_user->timezone = 'UTC+'.$tz;
+        $this->auth_user->timezone = 'UTC+'.abs($tz);
 
       $this->auth_user->save();
     }
