@@ -23,6 +23,7 @@
       $box_span = 'span-20';
       $header_span =  'span-18';
       $reply_box_span = 'span-19';
+      $text_span = 'span-19';
       $parent = $job_parentObject->read($comment->parent_id);
       $parent_anonymous = $job->isCommentAnonymous($parent->id);
     }
@@ -32,6 +33,7 @@
       $box_span = 'span-22';
       $header_span =  'span-20';
       $reply_box_span = 'span-21';
+      $text_span = 'span-21';
     }
   ?>
 
@@ -118,7 +120,7 @@
         </div>
       <? endif ?>
       <hr />
-      <div class="span-21">
+      <div class="<?= $text_span ?>">
         <?= nl2br(auto_link($comment->_html->body,'url',true)) ?>
       </div>
       <? if (($anonymous == Comment::$_ANONYMOUS_COMMENT_STATUS['not_anonymous'] || $anonymous == Comment::$_ANONYMOUS_COMMENT_STATUS['approved'])

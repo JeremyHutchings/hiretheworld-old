@@ -1942,9 +1942,7 @@ class Notification extends BaseModel
       {
         $job->logClassMessage(Job::$_LOG_TYPES['first_draft_job']);
       }
-
     }
-
   }
 
   public function adminDelete($job, $user, $toOwner = true)

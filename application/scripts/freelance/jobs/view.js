@@ -1,6 +1,8 @@
 $(function(){
   var base_url = $('#base_url').val();
 
+  $('form#formcomment-form').validate();
+
   $('form#hire-page').validate();
 
   $('a.reject').click(function(ev){
@@ -208,15 +210,7 @@ $(function(){
   {
     //Proper Validation
     ev.preventDefault();
-    if( $.trim( $(this).parent().siblings('textarea[name="body"]').val() ) !== '' )
-    {
-      $(this).parents('form').submit();
-    }
-    else
-    {
-      alert('Did you forget to type your comment?');
-      replaceDummyButtons();
-    }
+    $(this).parents('form').submit();
   });
 
   $('a.icon-reply').each(function()

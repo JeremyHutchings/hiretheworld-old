@@ -10,17 +10,26 @@
         <? endif ?>
       </div>
     </div>
+    <div>
+    <? if(!$this->auth_user->owns($job)) : ?>
+      <p>Use the Clarification Board to post questions to the employer about this project.&nbsp;  <strong>Do not post bids or contact information.</strong></p>
+    <? endif ?>
+    </div>
   <? if( $this->auth_user->loggedIn() && $job->isVisible($this->auth_user) && $job->is('open') ): ?>
     <div class="span-24">
       <form id="formcomment-form" action="<?= site_url('freelance/comments/add') ?>" method="post">
-        <?= form_textarea('body', '', 'class="span-24 chat box"') ?>
+        <?= form_textarea('body', '', 'class="span-24 chat box required"') ?>
         <?= form_hidden('job_id',$job->id) ?>
         <?= form_hidden('user_id',$this->auth_user->id) ?>
       <? if( !$this->auth_user->owns($job) or $this->auth_user->isAdministrator() ) : ?>
-        <div id="anonymous-checkbox" class="span-12">
+        <div id="anonymous-checkbox" class="span-21">
+          <?= form_checkbox('anonymous','yes', false, 'id="anonymous"') ?>
           <?= form_label('Post anonymously?','anonymous') ?>
-          <?= form_checkbox('anonymous','yes', FALSE, 'id="anonymous"') ?>
           <?= zenhelp('anonymous', 'Ask questions without revealing who you are to the employer. These comments will pass through a moderation process to ensure they follow <a target="_blank" href="https://hiretheworld.zendesk.com/entries/20946367-clarification-board-guildelines" rel="guidelines">HiretheWorld guidelines</a>.') ?>
+          <br />
+          <?= form_checkbox('notapp','yes', false, 'id="notapp" class="checkbox required"') ?>
+          <?= form_label('My message is not promotional, I need more information about the project.','notapp', false, 'class="red"') ?>
+          <?= zenhelp('notapp', 'The intent of the Clarification Board is to be able to ask questions about the project to the employer, not to send in or inquire about an application.') ?>
         </div>
       <? endif ?>
       <div id="discussion_rules" class="span-20">
