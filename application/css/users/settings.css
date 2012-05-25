@@ -176,7 +176,10 @@
   padding-right: 5px;
   float: left;
 }
-#social-settings-page #step3 input, #social-settings-page #step3 a{
+#social-settings-page #step3 code {
+  background-color: #ffffcc;
+}
+#social-settings-page #step3 input {
   margin-left: 1.3em;
 }
 #social-settings-page #step3 ol{

@@ -100,8 +100,7 @@
           </a>
         </div>
       <? endforeach ?>
-      <input type="submit" class="action right medium" value="Save Settings" />
-    </form>
+
     <div id="step3" class="prepend-top span-19">
       <h3 class="span-18 step">Step 3: Integrate with Google+ and Google Search Results</h3>
       <hr />
@@ -109,23 +108,32 @@
         Follow these <strong><em>simple steps</em></strong> to add your Hiretheworld activity as an <strong><em>authorship search result</em></strong> in Google's search engine:
       </p>
         <strong>
-          <span class="large left append-quarter">1. Paste your google+ profile page address:
-            <form>
+          <span class="large left append-quarter">1. Paste your google+ profile page address: user_id: <? echo($this->auth_user->id); ?>
             <input type="text" name="url" value="" maxlength="250" class="span-8" placeholder="http://plus.google.com/<your-user-profile-number>" />
-            </form>
           </span>
         </strong>
-      <div class="clear left"><a name="url" href=""></a>
-      </div>
-      <strong>
-      <span class="clear left large append-quarter"><br />2. Copy your current browser URL, then click the generated link above: 
-      </span>
-      </strong>
+
+      <span class="clear left large append-quarter">
+        <strong><br />2. Link your HTW profile page to your Google+ profile: </strong>
+
         <ol>
-          <li>Click 'Edit Profile'</li>
-          <li>Under the About Page 'Contributor To:' section, paste your URL in the 'Add Custom Link' field</li>
-          <li>Click Save.</li>
-        </ul>
+          <li>Copy your HTW link:
+            <code>https://www.hiretheworld.com/profile/<? echo ($this->auth_user->user_name); ?>/?overview</code>
+          </li>
+          <li>Go to your Google+ profile <a name="url" href=""></a></li>
+          <li>Edit your Profile and under 'Contributor To' field, paste your HTW link under 'Add custom link'</li>
+          <li>Save your changes.</li>                    
+        </ol>
+      </span>
+
+      <span class="clear left large append-quarter">
+        <strong><br />3. Need more help?</strong>
+        View the full documentation <a href="http://support.google.com/webmasters/bin/answer.py?hl=en&answer=1408986">here</a>
+      </span>
+
     </div>
+    <input type="submit" class="action right medium" value="Save Settings" />
+    </form>
+    
   </div>
 </div>
