@@ -12,12 +12,24 @@
     //If a campaign cookie is found then make sure it's not expired. If the campaign is
     //still valid then associate the user with the campaign, and send out any related
     //emails if they exist.
-    if( $ci->input->cookie('campaign') and $campaign = (array) pre_ci_decode_decrypt_object( $ci->input->cookie('campaign') ) )
+    if($ci->input->cookie('campaign') and $campaign = pre_ci_decode_decrypt_object($ci->input->cookie('campaign')))
     {
       $ci->load->model('campaign', 'campaign', true);
 
-      foreach ($campaign as $value) {
-        $ci->campaign->readByCode($value);
+      // If using new style of campaign code (stored in an array)
+      // read in multiple values.
+      if (isset($campaign->codearray))
+      {
+        foreach ($campaign->codearray as $value)
+        {
+          $ci->campaign->readByCode($value);
+          $ci->campaign->addUser($user);
+        }
+      }
+      // If using old style of campaign code (string) read in one value.
+      else
+      {
+        $ci->campaign->readByCode($campaign->code);
         $ci->campaign->addUser($user);
       }
 

@@ -71,24 +71,39 @@
     {
       if (isset($_COOKIE[$campaign_cookie_name]))
       {
+        // If there is a campaign cookie set, get the data and add it to the existing cookie.
         $data = trim($_GET[$campaign_get_trigger]);
-        if ($data != '')
+        if (!empty($data))
         {
-          $campaign = (array) pre_ci_decode_decrypt_object($_COOKIE['campaign']);
-          $campaign[count($campaign)] = $data;
-          $cookie = pre_ci_encode_encrypt_object($campaign);
-          setcookie($campaign_cookie_name, $cookie, time() + $campaign_cookie_expire, '/');
+          $campaign = pre_ci_decode_decrypt_object($_COOKIE['campaign']);
+
+          // If using old style of campaign cookie (string), convert to new style (array)
+          // and add the new campaign code on top of it.
+          if (!isset($campaign->codearray) && isset($campaign->code))
+          {
+            $campaign->codearray[] = $campaign->code;
+            $campaign->codearray[] = $data;
+            $cookie = pre_ci_encode_encrypt_object($campaign);
+            setcookie($campaign_cookie_name, $cookie, time() + $campaign_cookie_expire, '/');
+          }
+
+          // If using new style, just add the new code.
+          else if (isset($campaign->codearray) && !in_array($data, $campaign->codearray))
+          {
+            $campaign->codearray[] = $data;
+            $cookie = pre_ci_encode_encrypt_object($campaign);
+            setcookie($campaign_cookie_name, $cookie, time() + $campaign_cookie_expire, '/');
+          }
         }
       }
+
       else
       {
-        // decrypt get value and make it available in the global $campaign
-        // object, and send the campaign cookie back to the browser
+        // If there isn't a campaign cookie set, create the cookie using the data given.
         $data = trim($_GET[$campaign_get_trigger]);
         if ($data != '')
         {
-          //set the campaign code to what gets passed through from the $_GET
-          $campaign = array(0 => $data);
+          $campaign->codearray = array($data);
           $cookie = pre_ci_encode_encrypt_object($campaign);
           setcookie($campaign_cookie_name, $cookie, time() + $campaign_cookie_expire, '/');
         }
