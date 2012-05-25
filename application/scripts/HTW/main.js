@@ -106,7 +106,7 @@ function confirmEmail() {
  * Hide the top nav header notifications dropdown
  */
 function hideTopNotifications(ev) {
-  $('#notificationsDropdown').unbind('hover').hide();
+  $('#notificationsDropdown').hide();
 }
 /*
  * Show the top nav header notifications dropdown, if

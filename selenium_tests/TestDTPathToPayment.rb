@@ -141,6 +141,7 @@ class TestDTPathToPayment < Test::Unit::TestCase
 
     form_fill_second_page 'below_minimum'
     assert_true $driver[:id => 'prize_1'].attribute('class').include? "notok"
+    assert_true $driver[:id => 'prize_2'].attribute('class').include? "notok"
   end
 
   def test_bad_inputs_third_page

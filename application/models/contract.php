@@ -344,10 +344,20 @@ class Contract extends BaseModel
     $index = $this->createIndex($conditions, $order_by, $revision, $side);
     if( !isset( $this->_custom_vars[$index] ) )
     {
-      $terms = $this->db->where($conditions)
-                         ->order_by('date','DESC')
-                         ->limit(1, $revision)
-                         ->get('fr_contract_terms');
+      $this->db->where($conditions);
+
+      if( $revision >= 0)
+      {
+        $this->db->limit(1, $revision);
+        $this->db->order_by('date', 'DESC');
+      }
+      else if( $revision == -1 || $revision === false)
+      {
+        $this->db->limit(1);
+        $this->db->order_by('date', 'ASC');
+      }
+
+      $terms = $this->db->get('fr_contract_terms');
 
       // Create a new contract term object and load it
       $contract_terms = $this->load->model_temp('contract_terms', true);

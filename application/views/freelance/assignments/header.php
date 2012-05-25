@@ -60,7 +60,7 @@
         <? if (!$assignment->client()->canVerifyBalance($ledger->summary->total, $assignment->project_get_project_id())): ?>
           <span class="warning">Unverified payment method</span>
         <? else: ?>
-          <img src="https://localhost/application/images/badges/PV-badge.png" alt="Verified" title="Payment Method Verified" class="payment-verified-icon">
+          <img src="<?= site_url('application/images/badges/PV-badge.png') ?>" alt="Verified" title="Payment Method Verified" class="payment-verified-icon">
           <span class="green">Verified payment method</span>
         <? endif ?>
       <? endif ?>

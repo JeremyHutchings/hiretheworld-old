@@ -38,7 +38,7 @@ class Ajax extends CI_Controller {
       $data->newNotifications = 0;
     }
 
-    if($this->auth_user->exists())
+    if($this->auth_user->exists() && !$this->auth_user->isHacked())
     {
       $servertime = DateTime::createFromFormat('Y/n/j G:i:s', $this->input->get('time'), new DateTimeZone('UTC'));
       $time_off = $servertime->getTimestamp() - time();
@@ -48,7 +48,7 @@ class Ajax extends CI_Controller {
       if($tz >= 0)
         $this->auth_user->timezone = 'UTC-'.$tz;
       else
-        $this->auth_user->timezone = 'UTC+'.$tz;
+        $this->auth_user->timezone = 'UTC+'.abs($tz);
 
       $this->auth_user->save();
     }

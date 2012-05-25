@@ -253,7 +253,7 @@ class Applications extends CI_Controller
       $terms['job_type']           = ( $this->input->post('job_type') !== false )           ? $this->input->post('job_type') : $this->job->type;
       $terms['workload']           = ( $this->input->post('workload') !== false )           ? $this->input->post('workload') : $this->job->workload;
       $terms['project_timeline']   = ( $this->input->post('project_timeline') !== false )   ? $this->input->post('project_timeline') : $this->job->project_timeline;
-	    $terms['interval']           = ( $this->input->post('interval') !== false )           ? $this->input->post('interval') * 60000 : $this->job->interval;
+      $terms['interval']           = ( $this->input->post('interval') !== false )           ? $this->input->post('interval') * 60000 : $this->job->interval;
       $terms['position_title']     = ( $this->input->post('provider_title') !== false )     ? $this->input->post('provider_title') : $this->job->title;
       $terms['unit_name']          = ( $this->input->post('unit_name') !== false )          ? $this->input->post('unit_name') : $this->job->unit_name;
 
@@ -296,6 +296,8 @@ class Applications extends CI_Controller
         'success' => true,
         'message' => 'Your application draft has been saved.'
       );
+
+      $this->auth_user->logClassMessage(htw_user::$_LOG_TYPES['draft_application']);
 
       $this->load->model('comment');
 
@@ -432,6 +434,7 @@ class Applications extends CI_Controller
       // If there were no errors, release the application
       $this->application->apply();
       $this->session->set_usermsg(2, 'Success! You have submitted your application.');
+      $this->auth_user->logClassMessage(htw_user::$_LOG_TYPES['applied_to_job'], json_encode(array('job_id' => $this->job->id)));
       redirect('freelance/applications/view/'.$this->job->id);
     }
     else
@@ -450,6 +453,7 @@ class Applications extends CI_Controller
       if( $application->allowWithdraw() )
       {
         $application->withdraw();
+        $this->auth_user->logClassMessage(htw_user::$_LOG_TYPES['withdrew_from_job'], json_encode(array('job_id' => $this->job->id)));
         $this->session->set_usermsg(2, 'You have successfully withdrawn your application.');
       }
       else
@@ -647,6 +651,10 @@ class Applications extends CI_Controller
 
       if( $ret['success'] === true )
       {
+        if (trim($_FILES['attachment']['name']) != '')
+        {
+          $this->comment->logClassMessage(comment::$_LOG_TYPES['file_comment']);
+        }
         // Update last activity date of the application object and change application status to 'interviewing' if necessary
         $this->application->interview();
         $this->load->model('notification', 'notification', true);
@@ -662,9 +670,10 @@ class Applications extends CI_Controller
 
   public function contractCommentSubmit($id)
   {
-    //if array, trim array
+    // If it's an array, we have multiple files.  Otherwise, we probably just have one file.
     if( is_array($_FILES['attachment']['name']) )
     {
+      //These loops cycle through the files array and removes files without names.
       foreach ($_FILES['attachment'] as $key => $value) {
         foreach ($value as $key2 => $value2) {
           if(trim($value2) == ''){
@@ -673,19 +682,27 @@ class Applications extends CI_Controller
           }
         }
       }
-      $empty_files = !empty($_FILES['attachment']['name']);
+
+      // if still have files left, set to true.  Otherwise, set to false.
+      $has_files = !empty($_FILES['attachment']['name']);
     }
     else
     {
-      $empty_files = trim($_FILES['attachment']['name']) != '';
+      // If we have an array of strings, if the first string of the array isn't blank, set to true.
+      // Otherwise false.
+      $has_files = trim($_FILES['attachment']['name']) != '';
     }
 
-    if( trim($this->input->post('body')) != '' or $empty_files)
+    if( trim($this->input->post('body')) != '' or $has_files)
     {
       $ret = $this->saveComment();
 
       if( $ret['success'] === true )
       {
+        if ($has_files)
+          {
+            $this->comment->logClassMessage(comment::$_LOG_TYPES['file_comment_workroom']);
+          }
         $this->load->model('notification', 'notification', true);
         $this->notification->commentOnContract($this->comment, $this->application->assignment());
       }
