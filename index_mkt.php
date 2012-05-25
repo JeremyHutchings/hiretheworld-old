@@ -53,31 +53,47 @@
    *
    * Look for the campaign 'get' code and turn it into a cookie (to be
    * sent out to the user's browser immediately).
-   * Otherwise, if you find a cookie named campaign, just include the pre_ci
-   * file ( so that the decryption functions can then easily be used in the
-   * registration function of the CI App)
+   * Otherwise, if you find a cookie named campaign, add that value to
+   * the value array.
    */
   function index_mkt_handle_campaign()
   {
+
     $campaign_get_trigger = 'c';
     $campaign_cookie_name = 'campaign';
     $campaign_cookie_expire = 5 * 365 * 24 * 60 * 60;
 
+    /** If the campaign trigger is set in the URL, see if there's a cookie already.
+     *  If so, append the campaign code to the list.  If not, create a cookie and
+     *  add the value.
+     */
     if (isset($_GET[$campaign_get_trigger]))
     {
-      // decrypt get value and make it available in the global $campaign
-      // object, and send the campaign cookie back to the browser
-      $data = trim($_GET[$campaign_get_trigger]);
-      if ($data != '')
+      if (isset($_COOKIE[$campaign_cookie_name]))
       {
-        //set the campaign code to what gets passed through from the $_GET
-        $campaign->code = $data;
-        $cookie = pre_ci_encode_encrypt_object($campaign);
-        setcookie($campaign_cookie_name, $cookie, time() + $campaign_cookie_expire, '/');
+        $data = trim($_GET[$campaign_get_trigger]);
+        if ($data != '')
+        {
+          $campaign = (array) pre_ci_decode_decrypt_object($_COOKIE['campaign']);
+          $campaign[count($campaign)] = $data;
+          $cookie = pre_ci_encode_encrypt_object($campaign);
+          setcookie($campaign_cookie_name, $cookie, time() + $campaign_cookie_expire, '/');
+        }
       }
-
+      else
+      {
+        // decrypt get value and make it available in the global $campaign
+        // object, and send the campaign cookie back to the browser
+        $data = trim($_GET[$campaign_get_trigger]);
+        if ($data != '')
+        {
+          //set the campaign code to what gets passed through from the $_GET
+          $campaign = array(0 => $data);
+          $cookie = pre_ci_encode_encrypt_object($campaign);
+          setcookie($campaign_cookie_name, $cookie, time() + $campaign_cookie_expire, '/');
+        }
+      }
     }
-
   }
 
   /**
