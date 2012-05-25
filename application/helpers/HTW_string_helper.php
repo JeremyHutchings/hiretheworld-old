@@ -156,7 +156,7 @@
    * @param  integer $m time in seconds
    * @return object [hours,mins,string]
    */
-  function secondsToString( $t, $long_mins = false)
+  function secondsToString($t, $long_mins = false, $include_seconds = false)
   {
     if( !is_numeric($t) )
       return null;
@@ -164,6 +164,7 @@
     //interval is seconds
     $hours = (int)($t / 3600);
     $mins = round(((($t / 3600) - $hours) * 60), 0);
+    $seconds = $t % 60;
 
     $str = '';
     if ( $hours > 0 )
@@ -175,10 +176,20 @@
     if( $mins > 0 )
       $str .= ($long_mins) ? $mins . ' minutes' : $mins . ' mins';
 
-    if( $mins <= 0 and $hours <= 0)
+    if( $include_seconds )
+    {
+      if( $mins > 0 && $seconds > 0)
+        $str .= ' and ';
+
+      if( $seconds > 0)
+        $str .= $seconds . ' seconds';
+    }
+
+
+    if( $mins <= 0 and $hours <= 0 and (!$include_seconds or $seconds <= 0) )
       $str = ($long_mins) ? '0 minutes' : '0 mins';
 
-    return (object)array('hours' => $hours, 'mins'=> $mins, 'string' => $str);
+    return (object)array('hours' => $hours, 'mins'=> $mins, 'secs' => $seconds, 'string' => $str);
   }
 
   /**
@@ -195,7 +206,7 @@
 
     //interval is miliseconds
     $hours = (int)($m / 3600000);
-    $mins = round((($m % 3600000) / 60000), 1);
+    $mins = round((($m % 3600000) / 60000), 0);
 
     $str = '';
     if ( $hours > 0 )

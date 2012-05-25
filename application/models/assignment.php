@@ -880,17 +880,25 @@ class Assignment extends BaseProject
       return array('result' => array(), 'new_date' => $date);
     }
 
+    // We convert to local time to see what day in local time we need to find.
+    $new_day = convertUTCtoLocalString($new_date);
+
+    // Convert back to UTC to get the full range for the day
+    $day_start = convertLocaltoUTCString(date('Y-m-d 00:00:00', strtotime($new_day)));
+    $day_end = convertLocaltoUTCString(date('Y-m-d 23:59:59', strtotime($new_day)));
 
     $conditions = array(
       'assignment_id' =>  $this->id,
-      'timestamp >='  =>  $new_date . ' 00:00:00',
-      'timestamp <='  =>  $new_date . ' 23:59:59',
+      'timestamp >='  =>  $day_start,
+      'timestamp <='  =>  $day_end,
       'deleted'       => 0
       );
 
     return array(
-      'result' => $this->workdiary->get($conditions, array('timestamp' => 'desc', 'type'=> 'asc'), 20, 0),
-      'new_date' => $new_date
+      'result'    => $this->workdiary->get($conditions, array('timestamp' => 'desc', 'type'=> 'asc'), 20, 0),
+      'day_start' => $day_start,
+      'day_end'   => $day_end,
+      'new_date'  => $new_day
     );
   }
 
@@ -978,6 +986,7 @@ class Assignment extends BaseProject
 
     if( $terms->project_timeline == 2 || $terms->project_timeline == 3 )
     {
+      $last_update = null;
       foreach( $updates as $first_key => $update1 )
       {
         if( $update1->type == workdiary::$_TYPES['time'] )
@@ -1002,6 +1011,16 @@ class Assignment extends BaseProject
                 strtotime($update2->timestamp) <= strtotime($update1->end_timestamp) )
             {
               $total += strtotime($update1->end_timestamp) - strtotime($update1->start_timestamp);
+              if( $last_update != null )
+              {
+                $diff = strtotime($update1->end_timestamp) - strtotime($last_update->start_timestamp);
+                if( $diff > 0 )
+                {
+                  $total -= $diff;
+                }
+              }
+              $last_update = $update1;
+
               unset( $updates[$second_key] );
               unset( $updates[$first_key] );
               continue 2;
@@ -1012,14 +1031,24 @@ class Assignment extends BaseProject
     }
     else if ($terms->project_timeline == 1)
     {
+      $last_update = null;
       foreach( $updates as $update )
       {
-        $this->workdiary->load($update);
-        $should_include = ($this->workdiary->file()->exists() && isset($this->workdiary->comment) && strlen($this->workdiary->comment) > 0);
+        $should_include = ($update->has_file && isset($update->comment) && strlen($update->comment) > 0);
 
-        if( $should_include && $this->workdiary->isType('auto') && strtotime($this->workdiary->end_timestamp) > strtotime($this->workdiary->start_timestamp) )
+        if( $should_include && $update->type == WorkDiary::$_TYPES['auto'] && strtotime($update->end_timestamp) > strtotime($update->start_timestamp) )
         {
-          $total += strtotime($this->workdiary->end_timestamp) - strtotime($this->workdiary->start_timestamp);
+          $total += strtotime($update->end_timestamp) - strtotime($update->start_timestamp);
+
+          if( $last_update != null )
+          {
+            $diff = strtotime($update->end_timestamp) - strtotime($last_update->start_timestamp);
+            if( $diff > 0 )
+            {
+              $total -= $diff;
+            }
+          }
+          $last_update = $update;
         }
       }
     }

@@ -325,3 +325,15 @@
 
     return $date->format($format);
   }
+
+  function shiftByOffset($time, $offset, $format = 'Y-m-d H:i:s')
+  {
+    if( empty($time) || empty($offset) )
+      return null;
+
+    $date = DateTime::createFromFormat($format, $time, new DateTimeZone('America/Vancouver'));
+
+    $ci = &get_instance();
+    $date->add(DateInterval::createFromDateString($offset . ' seconds'));
+    return $date->format($format);
+  }

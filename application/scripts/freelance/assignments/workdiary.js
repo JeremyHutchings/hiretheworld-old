@@ -6,13 +6,16 @@ var current_date;
 var current_scale;
 var loading = false;
 
-function fetchWorkdiary(id, start_date, time_scale, clear, options, callback)
+function fetchWorkdiary(id, start_date, time_scale, clear, options, callback, keep_selected_date)
 {
   // safty check
   if( loading )
     return;
 
   current_page++;
+
+  // default to false
+  keep_selected_date = typeof keep_selected_date !== 'undefined' ? keep_selected_date : false;
   var url = base_url + 'freelance/assignments/timeline_ajax';
   var load_more = false;
 
@@ -20,71 +23,87 @@ function fetchWorkdiary(id, start_date, time_scale, clear, options, callback)
 
   $('#update-loading').show();
 
-  $.get(url+'/' + id + '/' + start_date + '/' + time_scale + '/' + current_page + '/', options, function(data)
+  $.ajax(
   {
-    //got a response.
-    $('#update-loading').hide();
-
-    if( data['workdiary'] )
+    url: url+'/' + id + '/' + start_date + '/' + time_scale + '/' + current_page + '/',
+    data: options,
+    success: function(data)
     {
-      if( clear )
+      //got a response.
+      $('#update-loading').hide();
+
+      if( data['workdiary'] )
       {
-        $('#updates').html(data['workdiary']);
-        $('#updates').resetScroll();
-
-        // Does the current list fit in the page? load more
-        var bar_height = $('#updates').barHeight();
-        var updates_height = $('#updates').height();
-
-        if( bar_height >= updates_height )
+        if( clear )
         {
-          load_more = true;
+          $('#updates').html(data['workdiary']);
+          $('#updates').resetScroll();
+
+          // Does the current list fit in the page? load more
+          var bar_height = $('#updates').barHeight();
+          var updates_height = $('#updates').height();
+
+          if( bar_height >= updates_height )
+          {
+            load_more = true;
+          }
         }
+        else
+        {
+          // Check for grouping?
+          $('#updates').append(data['workdiary']);
+        }
+
+        addSliders();
       }
       else
       {
-        // Check for grouping?
-        $('#updates').append(data['workdiary']);
+        if( clear )
+        {
+          $('#updates').html('<p class="error">No records for this date.</p>');
+        }
       }
 
-      addSliders();
-    }
-    else
-    {
-      if( clear )
+      if( data['new_date'] )
       {
-        $('#updates').html('<p class="error">No records for this date.</p>');
+        current_date = data['new_date'];
+        current_page = 1;
       }
-    }
 
-    if( data['new_date'] )
-    {
-      current_date = data['new_date'];
-      current_page = 1;
-    }
-    if( data['graph'] )
-    {
-      $('#time').html(data['graph']);
-    }
-    $('.date-picker').val(current_date);
+      if( data['graph'] )
+      {
+        $('#time').html(data['graph']);
+      }
 
-    window.history.replaceState({state: 'new_date'}, null, '/freelance/assignments/timeline/' + id + '/' + current_date + '/' + current_scale);
-    // call the callback
-    // This is used to make sure we update the scrollbar AFTER the new records are appended
-    if( typeof callback == 'function' )
-    {
-      var loaded_data = (data['workdiary'].length > 0);
-      callback.call(undefined, loaded_data);
-    }
+      if( !keep_selected_date )
+      {
+        $('.date-picker').val(current_date);
+      }
 
-    // We are done.
-    loading = false;
+      window.history.replaceState({state: 'new_date'}, null, '/freelance/assignments/timeline/' + id + '/' + current_date + '/' + current_scale);
 
-    if( load_more )
+      // call the callback
+      // This is used to make sure we update the scrollbar AFTER the new records are appended
+      if( typeof callback == 'function' )
+      {
+        var loaded_data = (data['workdiary'].length > 0);
+        callback.call(undefined, loaded_data);
+      }
+
+      // We are done.
+      loading = false;
+
+      if( load_more )
+      {
+        fetchWorkdiary(id, current_date, time_scale, false, {no_graph: true}, null, true);
+      }
+    },
+    error: function(a,b,c)
     {
-      fetchWorkdiary(id, current_date, time_scale, false);
-    }
-  }, 'json');
+      loading = false;
+    },
+    dataType: 'json'
+  });
 }
 
 
@@ -430,11 +449,7 @@ $(function()
         }
       }
     });
-
   });
-
-  // Get current updates
-  fetchWorkdiary(assignment_id, current_date, current_scale, true);
 
   $('.date-picker').datepicker(
   {
@@ -563,4 +578,7 @@ $(function()
 
     div_scrollTop = $(this).scrollTop();
   });
+
+  // Get current updates
+  fetchWorkdiary(assignment_id, current_date, current_scale, true);
 });

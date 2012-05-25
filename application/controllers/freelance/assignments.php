@@ -434,9 +434,8 @@ class Assignments extends CI_Controller
   private function getWeek($date)
   {
     $date = strtotime($date);
-    $day_of_week = date('w', $date);
-    $start_time = date('Y-m-d 00:00:00', strtotime('-' . $day_of_week . 'days', $date));
-    $end_time = date('Y-m-d 23:59:59', strtotime('+' . 7-$day_of_week . 'days', $date));
+    $start_time = date('Y-m-d 00:00:00', strtotime('monday this week', $date));
+    $end_time = date('Y-m-d 23:59:59', strtotime('sunday this week', $date));
     return array('start'=> $start_time, 'end'=> $end_time);
   }
 
@@ -454,7 +453,6 @@ class Assignments extends CI_Controller
 
   public function timeline_ajax($id, $start_date, $time_scale, $page)
   {
-    $start_date = convertLocaltoUTCString($start_date, 'F j,Y');
     if( $this->auth_user->inContract($id) or $this->auth_user->isAdministrator() )
     {
       $this->assignment->read($id);
@@ -490,6 +488,15 @@ class Assignments extends CI_Controller
       $today_start = date('Y-m-d 00:00:00', strtotime($start_date));
       $today_end = date('Y-m-d 23:59:59', strtotime($start_date));
 
+      // Convert everything to UTC
+      $start_date = convertLocaltoUTCString($start_date, 'F j,Y');
+
+      $today_start = convertLocaltoUTCString($today_start);
+      $today_end = convertLocaltoUTCString($today_end);
+
+      $start_time = convertLocaltoUTCString($start_time);
+      $end_time = convertLocaltoUTCString($end_time);
+
       $this->load->model_temp('systemlog');
 
       $messages = $this->assignment->getWorkdiary($today_start, $today_end, $page);
@@ -500,6 +507,7 @@ class Assignments extends CI_Controller
       {
         $updates = $this->assignment->getClosestUpdate($today_start, $this->input->get('direction'));
 
+
         if( count($updates['result']) > 0 )
         {
           $messages = $updates['result'];
@@ -507,8 +515,8 @@ class Assignments extends CI_Controller
 
           $output['new_date'] = date('F d,Y', strtotime($updates['new_date']));
 
-          $today_start = date('Y-m-d 00:00:00', strtotime($output['new_date']));
-          $today_end = date('Y-m-d 23:59:59', strtotime($output['new_date']));
+          $today_start = $updates['day_start'];
+          $today_end = $updates['day_end'];
 
           if( $time_scale == 'day' )
           {
@@ -588,7 +596,12 @@ class Assignments extends CI_Controller
           $timeTotals[] = strtotime($stop->timestamp);
         }
 
-        if( isset($message->end_timestamp) && abs(strtotime($message->end_timestamp) - strtotime($last_start_timestamp)) > 30 && $last_start_timestamp != null && $message->end_timestamp != null)
+        // Puts the start/end timestamps if there is a gap between the updates
+        if( isset($message->end_timestamp)
+            && abs(strtotime($message->end_timestamp) - strtotime($last_start_timestamp)) > 30
+            && $last_start_timestamp != null && $message->end_timestamp != null
+            && strtotime($message->end_timestamp) < strtotime($last_start_timestamp)
+          )
         {
           //create stop/start records
           $start = (object)array(
@@ -667,7 +680,7 @@ class Assignments extends CI_Controller
             $last_end = end($timeTotals);
             $timeTotals[key($timeTotals)] = $last_end - strtotime($start->timestamp);
           }
-          elseif( $message->type == workdiary::$_TYPES['system'] )
+          elseif( $message->type == workdiary::$_TYPES['system'] || $message->type == workdiary::$_TYPES['manual'] )
           {
             $start = (object)array(
                 'interval'  => 0,
@@ -687,7 +700,7 @@ class Assignments extends CI_Controller
 
       $data['work_diary'] = $grouped_updates;
       $data['end_time_totals'] = $timeTotals;
-      $data['selected_date'] = ( isset($output['new_date']) ) ? $output['new_date'] : $start_date;
+      $data['selected_date'] = ( isset($output['new_date']) ) ? convertUTCtoLocalString($output['new_date'], 'F j, Y') : convertUTCtoLocalString($start_date, 'F j, Y');
       $data['start_date'] = $start_time;
       $data['end_date'] = $end_time;
       $data['working_times'] = $this->assignment->calculateWorkingPercents($start_time, $end_time, $time_scale);
@@ -699,7 +712,9 @@ class Assignments extends CI_Controller
 
 
       $output['workdiary'] = $this->load->view('freelance/assignments/timeline_ajax', $data, true);
-      $output['graph'] = $this->load->view('freelance/assignments/timeline_graph', $data, true);
+
+      if( !$this->input->get('no_graph')  )
+        $output['graph'] = $this->load->view('freelance/assignments/timeline_graph', $data, true);
 
       $view_data['data'] = json_encode($output);
       $this->load->view('ajax-response', $view_data);
@@ -813,8 +828,6 @@ class Assignments extends CI_Controller
         $this->assignment->percent_complete = $this->workdiary->percent_complete;
         $this->assignment->save();
       }
-
-
 
       if( $isAjax )
       {
