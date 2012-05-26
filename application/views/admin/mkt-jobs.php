@@ -13,7 +13,7 @@
       <tr>
         <th class="first span-1" rowspan=2><a href="#" class="sort" id="id">Id</a></th>
         <th class="span-5" rowspan=2><a href="#" class="sort" id="title">Job</a></th>
-        <th class="span-1" rowspan=2><a href="#" class="sort" id="type">Payment</a></th>
+        <th class="span-1" rowspan=2><a href="#" class="sort" id="type">Status</a></th>
         <th class="span-4" rowspan=2>Posted By</th>
         <th class="span-1" rowspan=2>Candidates</th>
         <th class="span-1" rowspan=2>Niche</th>
@@ -23,13 +23,17 @@
     <tbody>
     <? $jobTotal= count($jobs) ?>
     <? for($i=0; $i<$jobTotal; $i++): $job = $jobObject->load($jobs[$i]) ?>
-      <? $candidates = array($jobs[$i]->user_name.'|'.$jobs[$i]->total_paid => $jobs[$i]->user_name.' - $'.$jobs[$i]->total_paid);
-        $skip =$i;
-        while($skip+1<$jobTotal && $jobs[$skip+1]->id == $job->id){
-         $candidates[$jobs[$skip+1]->user_name.'|'.$jobs[$skip+1]->total_paid] = $jobs[$skip+1]->user_name.' - $'.$jobs[$skip+1]->total_paid;
-          $skip++;
-        }
-        $i=$skip; ?>
+      <? 
+        if(!empty($jobs[$i]->user_name))
+        {
+          $candidates = array($jobs[$i]->user_name.'|'.$jobs[$i]->total_paid => $jobs[$i]->user_name.' - $'.$jobs[$i]->total_paid);
+          $skip =$i;
+          while($skip+1<$jobTotal && $jobs[$skip+1]->id == $job->id){
+           $candidates[$jobs[$skip+1]->user_name.'|'.$jobs[$skip+1]->total_paid] = $jobs[$skip+1]->user_name.' - $'.$jobs[$skip+1]->total_paid;
+            $skip++;
+          }
+          $i=$skip; 
+        }?>
       <tr>
         <td class="first">
           <a href="<?= site_url('/freelance/jobs/'.$job->id) ?>" title="View Job"><?= $job->_html->id ?></a>
@@ -39,6 +43,7 @@
           Category: <?= $job->subcategory()->category()->_html->name ?> &raquo; <?= $job->subcategory()->_html->name ?><br />
         </td>
         <td>
+          <?= $job->status() ?><br />
           <?= $job->type() ?><br />
           <nobr>( <?=money($job->budget) ?> )</nobr>
         </td>
@@ -52,7 +57,11 @@
         </td>
         <td>
           <?= form_open('admin/updateMktMaterial/') ?>
-          <?= form_dropdown('candidates',$candidates) ?>
+          <? if(!empty($jobs[$i]->user_name)): ?>
+            <?= form_dropdown('candidates',$candidates) ?>
+          <? else: ?>
+            No one hired.
+          <? endif ?>
         </td>
         <td>
             <?= form_multiselect('niches[]',$niches, $job->getNiches()) ?>

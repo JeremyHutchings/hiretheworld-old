@@ -108,7 +108,7 @@ class Scalable_content extends CI_Controller {
             }
             $this->db->where_in('fr_jobs.id NOT', $jobList);
           }
-          $jobs = array_merge($jobs, $jobs = $this->db->select('id')->where('start_date IS NOT NULL')->where('subcategory_id IS NOT NULL')->where($jobWhere)->where('subcategory_id', $jobs[0]->subcategory_id)->order_by($jobOrder)->get('fr_jobs')->result());
+          $jobs = array_merge($jobs, $jobs = $this->db->select('id')->where('subcategory_id IS NOT NULL')->where($jobWhere)->where('subcategory_id', $jobs[0]->subcategory_id)->order_by($jobOrder)->get('fr_jobs')->result());
           break;
         case 1:
           $category_id = $this->subcategory->read($jobs[0]->subcategory_id)->category()->id;
@@ -119,7 +119,7 @@ class Scalable_content extends CI_Controller {
             }
             $this->db->where_in('fr_jobs.id NOT', $jobList);
           }
-          $jobs = array_merge($jobs, $jobs = $this->db->select('id')->where('start_date IS NOT NULL')->where('subcategory_id IS NOT NULL')->where($jobWhere)->where('subcategory_id IN (SELECT id FROM subcategories WHERE category_id = '.$category_id.')')->order_by($jobOrder)->get('fr_jobs')->result());
+          $jobs = array_merge($jobs, $jobs = $this->db->select('id')->where('subcategory_id IS NOT NULL')->where($jobWhere)->where('subcategory_id IN (SELECT id FROM subcategories WHERE category_id = '.$category_id.')')->order_by($jobOrder)->get('fr_jobs')->result());
           break;
         case 2:
           if(!empty($jobs))
@@ -129,7 +129,7 @@ class Scalable_content extends CI_Controller {
             }
             $this->db->where_in('fr_jobs.id NOT', $jobList);
           }
-          $jobs = array_merge($jobs, $this->db->select('id')->where('start_date IS NOT NULL')->where('subcategory_id IS NOT NULL')->where($jobWhere)->order_by($jobOrder)->get('fr_jobs')->result());
+          $jobs = array_merge($jobs, $this->db->select('id')->where('subcategory_id IS NOT NULL')->where($jobWhere)->order_by($jobOrder)->get('fr_jobs')->result());
           break;
         default:
           break 2;
@@ -148,7 +148,7 @@ class Scalable_content extends CI_Controller {
     {
       $users = $this->db->select('DISTINCT users.id, users_skills.level', false)
       ->join('users_skills', 'users_skills.user_id = users.id AND skill_id = '.$id)
-      ->where('users.rating_provider != 0 AND users.about IS NOT NULL AND LENGTH(TRIM(users.about)) !=0 AND users.avatar_type = 2')->order_by('users.rating_provider desc, users_skills.featured desc, users_skills.level desc, users.profile_completeness desc')->limit(9)->get('users')->result();
+      ->where('users.rating_provider != 0 AND ((users.about IS NOT NULL AND LENGTH(TRIM(users.about)) !=0) OR (users.keyword_description IS NOT NULL AND LENGTH(TRIM(users.keyword_description)) != 0)) AND users.avatar_type = 2')->order_by('users.rating_provider desc, users_skills.featured desc, users_skills.level desc, users.profile_completeness desc')->limit(9)->get('users')->result();
 
       // if there isn't enough users with that skill, get more with skills in the same category
       if(count($users) <9)
@@ -169,7 +169,7 @@ class Scalable_content extends CI_Controller {
     }
     elseif($type === 'niche')
     {
-      $users = array_merge($users, $this->db->select('DISTINCT users.id', false)->join('users', 'mkt_metadata_source_id = users.id')->where(array('mkt_metadata_type_id' => 3, 'mkt_metadata_niche_id' => $id))->where('users.rating_provider != 0 AND users.about IS NOT NULL AND LENGTH(TRIM(users.about)) !=0 AND users.avatar_type = 2')->order_by('users.rating_provider desc, profile_completeness desc')->get('mkt_metadata_all_niches')->result());
+      $users = array_merge($users, $this->db->select('DISTINCT users.id', false)->join('users', 'mkt_metadata_source_id = users.id')->where(array('mkt_metadata_type_id' => 3, 'mkt_metadata_niche_id' => $id))->where('users.rating_provider != 0 AND ((users.about IS NOT NULL AND LENGTH(TRIM(users.about)) !=0) OR (users.keyword_description IS NOT NULL AND LENGTH(TRIM(users.keyword_description)) != 0)) AND users.avatar_type = 2')->order_by('users.rating_provider desc, profile_completeness desc')->limit(9-count($users))->get('mkt_metadata_all_niches')->result());
     }
     // get users from the jobs displayed, order by those who got hired first
     if(count($users) <9)
@@ -181,7 +181,7 @@ class Scalable_content extends CI_Controller {
         }
         $this->db->where_in('users.id NOT', $user_ids);
       }
-      $users = array_merge($users, $this->db->select('DISTINCT users.id', false)->join('users', 'users.id = provider_id')->where_in('job_id',$jobList)->where('users.rating_provider != 0 AND users.about IS NOT NULL AND LENGTH(TRIM(users.about)) !=0 AND users.avatar_type = 2')->order_by('fr_candidates.status desc, users.rating_provider desc, profile_completeness desc')->limit(9-count($users))->get('fr_candidates')->result());
+      $users = array_merge($users, $this->db->select('DISTINCT users.id', false)->join('users', 'users.id = provider_id')->where_in('job_id',$jobList)->where('users.rating_provider != 0 AND ((users.about IS NOT NULL AND LENGTH(TRIM(users.about)) !=0) OR (users.keyword_description IS NOT NULL AND LENGTH(TRIM(users.keyword_description)) != 0)) AND users.avatar_type = 2')->order_by('fr_candidates.status desc, users.rating_provider desc, profile_completeness desc')->limit(9-count($users))->get('fr_candidates')->result());
     }
 
     // get keywords related to the keyword for this page(if it is a keyword page), if there is less than 12, get keywords from the jobs

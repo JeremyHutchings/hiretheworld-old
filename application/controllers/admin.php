@@ -1308,7 +1308,10 @@ class Admin extends CI_Controller {
 
         if( $add )
         {
-          $this->db->query('INSERT INTO `mkt_metadata_job`(job_id, user_name, total_earned) VALUES('.$jobId.',"'.$candidate[0].'",'.$candidate[1].')');
+          if(!empty($candidate[1]))
+            $this->db->query('INSERT INTO `mkt_metadata_job`(job_id, user_name, total_earned) VALUES('.$jobId.',"'.$candidate[0].'",'.$candidate[1].')');
+          else
+            $this->db->query('INSERT INTO `mkt_metadata_job`(job_id) VALUES('.$jobId.')');
           if(!empty($niches))
           {
             foreach( $niches as $niche_id )
@@ -1488,13 +1491,12 @@ class Admin extends CI_Controller {
           }
           elseif($selected == 'rejected')
             $this->db->where('fr_jobs.id NOT IN (SELECT job_id FROM mkt_metadata_job)');
+          $data['jobs'] = $this->db->get('fr_jobs')->result();
         }
         else
         {
           $this->db->where('fr_jobs.mkt_material_checked', 0);
-        }
-
-        $data['jobs'] = $this->db
+          $data['jobs'] = array_merge( $this->db->where(array('status' => 4, 'deleted' => 0, 'fr_jobs.private' => 0))->get('fr_jobs')->result(),$this->db
           ->select('users.user_name,
             (SELECT SUM(amt_total) FROM invoices
             JOIN projects ON invoices.project_id= projects.project_id
@@ -1509,7 +1511,8 @@ class Admin extends CI_Controller {
             JOIN fr_assignments ON projects.project_job_id = fr_assignments.id
             WHERE fr_assignments.job_id = fr_jobs.id AND (invoices.action & 0xFF000000) = 0x02000000 AND secondary_user_id IS NOT NULL)')
           ->order_by('fr_jobs.publish_date', 'desc')
-          ->get('fr_jobs')->result();
+          ->get('fr_jobs')->result());
+        }
 
         $data['jobObject'] = $this->job;
       }
