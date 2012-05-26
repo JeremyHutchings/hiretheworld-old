@@ -357,9 +357,10 @@ class reports {
       SELECT count(distinct j.id) cnt from fr_jobs j
         JOIN fr_candidates a ON a.job_id = j.id
         LEFT JOIN fr_candidates_comments cc ON cc.job_id = j.id
+        LEFT JOIN comments c ON cc.comment_id = c.id
       where j.status IN (2,4)
         and a.status NOT IN (1,5,9,10,11,12)
-        and cc.provider_id IS NULL
+        and cc.provider_id IS NULL and c.id != a.provider_id
         and j.deleted = 0
         and j.publish_date >= date_sub(curdate(), interval 30 day)
     ")->row()->cnt;
@@ -372,16 +373,8 @@ class reports {
       where j.status IN (2,4)
         and a.status NOT IN (1,5,9,10,11,12)
         and cc.provider_id IS NOT NULL
+        and c.user_id != a.provider_id
         and date(c.date) >= date_sub(curdate(), interval 30 day)
-        and j.deleted = 0
-    ")->row()->cnt;
-
-    $realtime['pending'] = $ci->db->query("
-      SELECT count(distinct j.id) cnt from fr_jobs j
-        JOIN fr_candidates a ON a.job_id = j.id
-      where j.status IN (2,4)
-        and a.status = 8
-        and date(a.activity_date) >= date_sub(curdate(), interval 30 day)
         and j.deleted = 0
     ")->row()->cnt;
 
