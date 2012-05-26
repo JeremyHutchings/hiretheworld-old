@@ -64,45 +64,43 @@
     $campaign_cookie_expire = 5 * 365 * 24 * 60 * 60;
 
     /** If the campaign trigger is set in the URL, see if there's a cookie already.
-     *  If so, append the campaign code to the list.  If not, create a cookie and
-     *  add the value.
+     *  If so, check if the cookie is old-style (string) or new-style (array).  Convert
+     *  old-style to new, and append the campaign code to the list.  If not, create a
+     *  cookie and add the value.
      */
+
     if (isset($_GET[$campaign_get_trigger]))
     {
-      if (isset($_COOKIE[$campaign_cookie_name]))
+      $data = trim($_GET[$campaign_get_trigger]);
+      if (!empty($data))
       {
-        // If there is a campaign cookie set, get the data and add it to the existing cookie.
-        $data = trim($_GET[$campaign_get_trigger]);
-        if (!empty($data))
+        if (isset($_COOKIE[$campaign_cookie_name]))
         {
           $campaign = pre_ci_decode_decrypt_object($_COOKIE['campaign']);
+          $code = isset($campaign->code);
+          $codearray = isset($campaign->codearray);
 
-          // If using old style of campaign cookie (string), convert to new style (array)
-          // and add the new campaign code on top of it.
-          if (!isset($campaign->codearray) && isset($campaign->code))
+          // If using old style of campaign cookie (string), convert to new style (array).
+          if ($code)
           {
-            $campaign->codearray[] = $campaign->code;
-            $campaign->codearray[] = $data;
-            $cookie = pre_ci_encode_encrypt_object($campaign);
-            setcookie($campaign_cookie_name, $cookie, time() + $campaign_cookie_expire, '/');
+            $campaign->codearray = array($campaign->code);
+            $campaign->code = '';
           }
 
-          // If using new style, just add the new code.
-          else if (isset($campaign->codearray) && !in_array($data, $campaign->codearray))
+          // If using new style, just add the new data as long as it isn't already in the array.
+          if ($codearray && !in_array($data, $campaign->codearray))
           {
             $campaign->codearray[] = $data;
-            $cookie = pre_ci_encode_encrypt_object($campaign);
-            setcookie($campaign_cookie_name, $cookie, time() + $campaign_cookie_expire, '/');
           }
+
+          // Re-encrypt the cookie and set it.
+          $cookie = pre_ci_encode_encrypt_object($campaign);
+          setcookie($campaign_cookie_name, $cookie, time() + $campaign_cookie_expire, '/');
         }
-      }
 
-      else
-      {
-        // If there isn't a campaign cookie set, create the cookie using the data given.
-        $data = trim($_GET[$campaign_get_trigger]);
-        if ($data != '')
+        else
         {
+          // If there isn't a campaign cookie set, create the cookie using the data given.
           $campaign->codearray = array($data);
           $cookie = pre_ci_encode_encrypt_object($campaign);
           setcookie($campaign_cookie_name, $cookie, time() + $campaign_cookie_expire, '/');
