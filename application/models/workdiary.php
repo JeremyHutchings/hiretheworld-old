@@ -126,6 +126,12 @@ class WorkDiary extends BaseModel
     if(isset($postData['guid']))
       $postData['client_guid'] = $postData['guid'];
 
+    if(isset($postData['localUTC']))
+      $postData['new_offset'] = $postData['localUTC']/1000 - time();
+
+    if(isset($postData['offset']))
+      $postData['old_offset'] = $postData['offset']/1000;
+
     if( !$id )
     {
       $this->populate($postData);
@@ -186,8 +192,7 @@ class WorkDiary extends BaseModel
       $this->client_guid = empty($this->client_guid) ? 0 : $this->client_guid;
 
       $this->save();
-
-      /*
+     
       // Fix the timestamps
       // vo_last_update
 
@@ -195,10 +200,10 @@ class WorkDiary extends BaseModel
       $now = date('Y-m-d H:i:s');
 
       $this->timestamp = shiftByOffset($this->timestamp, $this->old_offset);
-      if(strtotime($this->timestamp) > strtotime(convertLocaltoUTCString($now))
+      if(strtotime($this->timestamp) > strtotime(convertLocaltoUTCString($now)))
       {
         $this->timestamp = shiftByOffset($this->timestamp, $this->new_offset);
-        if(strtotime($this->timestamp) > strtotime(convertLocaltoUTCString($now))
+        if(strtotime($this->timestamp) > strtotime(convertLocaltoUTCString($now)))
         {
           // Attach this update to the latest.
           $result = $this->get(array('assignment_id'=> $this->assignment_id), array('timestamp'=>'desc'), 1);
@@ -230,7 +235,6 @@ class WorkDiary extends BaseModel
       }
 
       $this->save();
-      */
 
       $this->logClassMessage(self::$_LOG_TYPES['update'], $this->type);
 

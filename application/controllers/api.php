@@ -47,7 +47,7 @@ class Api extends CI_Controller
 
     // Special case: a dummy function
     if( $action == 'ping' )
-      $ret = new response(array('success' => true));
+      $ret = new response(array('success' => true, 'serverUTC' => time()*1000));
     else
       $ret = $this->doAction($action);
 
@@ -56,7 +56,8 @@ class Api extends CI_Controller
 
   protected function doAction($action)
   {
-    $ret = new response();
+    //Send the current UTC time on the server to the client so the client can recompute its offset
+    $ret = new response(array('serverUTC' => time()*1000));
 
     // Check if the request is signed with username and password
     $username = $this->input->post('user_name');
