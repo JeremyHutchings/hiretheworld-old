@@ -51,7 +51,7 @@
           <? $feedbackScore = round($frUserObject->feedbackScore('provider'),0) ?>
           <div class="freelancer-info span-18 last">
             <div class="freelancer-avatar span-2">
-              <a href="<?= site_url('profile/'.$frUserObject->user_name) ?>">
+              <a href="<?= profileLink($frUserObject) ?>">
                 <img src="<?= $frUserObject->avatar(60) ?>" alt="<?=$frUserObject->user_name ?>" class="freelancer-avatar"/>
               </a>
               <? if( $badge ): ?>
@@ -61,7 +61,7 @@
             </div>
             <div class="span-11 last freelancer-name-container">
               <img src="<?= site_url('application/images/flags/'.$frUserObject->address()->country()->_uri->flag()) ?>"  title="<?= $frUserObject->address()->country()->_html->name ?>" />
-              <a href="<?= site_url('profile/'.$frUserObject->user_name) ?>" class="freelancer-name"><?= $frUserObject->_html->displayName(false) ?></a>
+              <a href="<?= profileLink($frUserObject) ?>" class="freelancer-name"><?= $frUserObject->_html->displayName(false) ?></a>
               <span class="<?=($feedbackScore ? 'stars' : 'stars0') ?>"><?=starRating($feedbackScore) ?>(<?=number_format($frUserObject->rating_provider,1) ?>)</span>
               <? if($feedbackScore): ?>
                 <div class="feedback-summary hidden">
@@ -77,9 +77,9 @@
             <div class="span-5 last right hire-button align-right">
             <? if($user->active_projects): ?>
               <strong class="working">Currently Working</strong>
-              <a href="<?= site_url('profile/'.$frUserObject->user_name).'#hire-me' ?>" class="right hire-another">Hire for another project?</a>
+              <a href="<?= profileLink($frUserObject, '#hire-me') ?>" class="right hire-another">Hire for another project?</a>
             <? else: ?>
-                <a href="<?= site_url('profile/'.$frUserObject->user_name).'#hire-me' ?>" class="action align-right">Hire</a>
+                <a href="<?= profileLink($frUserObject, '#hire-me') ?>" class="action align-right">Hire</a>
             <? endif ?>
             </div>
 

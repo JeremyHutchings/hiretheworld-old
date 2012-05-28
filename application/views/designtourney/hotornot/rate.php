@@ -33,7 +33,7 @@
   </div>
 <? endif ?>
 <div id="container" class="container hot-or-not-rating">
-  <h1>Help rate the entries in <a href="/profile/<?= $project->owner()->user_name ?>"><?= $project->owner()->displayName(false) ?></a>'s logo design contest!</h1>
+  <h1>Help rate the entries in <a href="<?= profileLink($project->owner()) ?>"><?= $project->owner()->displayName(false) ?></a>'s logo design contest!</h1>
   <div id="header-buttons">
     <ul id="tabs" class="buttons append-bottom dark-grey light-grey expander">
         <li class="first last" id="entries-button">
@@ -97,7 +97,7 @@
         $this->load->view('includes/social-widgets/social-widget-gallery', $data);
       ?>
       <br /><br />
-      <a href="<?= site_url('profile/' . $entry->designer()->user_name) . '?portfolio' ?>" class="multi-click action small silver">More From This Designer</a><a href="<?= site_url('profile/' . $entry->designer()->user_name) . '#hire-me' ?>" class="multi-click action small">Hire this Designer</a>
+      <a href="<?= profileLink($entry->designer(), '?portfolio') ?>" class="multi-click action small silver">More From This Designer</a><a href="<?= profileLink($entry->designer(), '#hire-me') ?>" class="multi-click action small">Hire this Designer</a>
     </div>
   </div>
 
