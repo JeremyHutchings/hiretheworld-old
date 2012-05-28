@@ -4,8 +4,6 @@
  *
  * Controller that is ONLY used to regenerate bp_* tables.
  *
- * Access control to the entire class is done in the constructor.
- *
  * @package HTW
  */
 class Regenerate_BP extends CI_Controller
@@ -17,28 +15,8 @@ class Regenerate_BP extends CI_Controller
   {
     parent::__construct();
 
-    // allow local access
-    $SERVER_ADDR = $_SERVER['SERVER_ADDR'];
-    $REMOTE_ADDR = $_SERVER['REMOTE_ADDR'];
-    if ($SERVER_ADDR != $REMOTE_ADDR)
-    {
-      // allow keyed access to UPC code of crystal light.
-      for ($i = 1; $i <= $this->uri->total_segments(); $i++)
-      {
-        $verification = $this->uri->segment($i);
-        if ($verification === '6810006839')
-        {
-          // if we don't return, we'll eventually need to call exit()
-          // inside the parent conditional
-          return;
-        }
-
-      }
-
-      // verification not found
-      exit();
-    }
-
+    $this->load->helper('script_auth');
+    script_auth();
   }
 
   public function index()
