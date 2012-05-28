@@ -2418,8 +2418,20 @@ class Assignments extends CI_Controller
         Ledger::reverseTransactionIds($proposed_ids);
         Invoice::cancelByTransactionId($proposed_ids);
 
-        // decline any proposed payment requests
+        // decline any proposed payment requests excluding any autobill invoices
+        $this->load->helper('array');
+        $autobill_invoices = Invoice::projectAutobillInvoices($project_id);
+        $autobill_invoice_ids = extract_subelements_from_array($autobill_invoices, 'id');
+
+        // If we pass an empty array it will get all transaction ids in the table.
+        if( count($autobill_invoice_ids) )
+          $autobill_transactions = Ledger::listTransactionIds(false, false, false, false, false, false, $autobill_invoice_ids, false, null);
+        else
+          $autobill_transactions = array();
+
         $proposed_ids = Ledger::listTransactionIds(array($data['employer_id'], $data['freelancer_id']), $data['project_id'], false, Ledger::$_STATUS['proposed'], null, false, false, false, Ledger::$_ATTR['cancelled'] | Ledger::$_ATTR['completed'] | Ledger::$_ATTR['reversed']);
+        $proposed_ids = array_diff($proposed_ids, $autobill_transactions);
+
         Ledger::rejectTransfer($proposed_ids);
         Invoice::cancelByTransactionId($proposed_ids);
 
