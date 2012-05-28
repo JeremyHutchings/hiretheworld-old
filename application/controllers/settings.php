@@ -577,5 +577,20 @@ class Settings extends CI_Controller {
     redirect('settings/social');
     return;
   }
+
+  /**
+  * Clear a user's Google+ linked profile
+  */
+  public function clearGoogle()
+  {
+    $this->load->model('users_links');
+    
+    if ($this->db->where(array('user_id' => $this->auth_user->id, 'link_name' => 'Google+'))->get('users_links')->num_rows() == 1) {
+      $this->db->delete('users_links', array('user_id' => $this->auth_user->id));
+    }
+    redirect('profile/'.$auth_user->user_name);
+    return;
+  }
+
 }
 ?>
