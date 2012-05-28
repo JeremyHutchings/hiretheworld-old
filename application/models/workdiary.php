@@ -212,9 +212,9 @@ class WorkDiary extends BaseModel
               $offset = strtotime($this->start_timestamp) - strtotime($latest->end_timestamp);
             }
 
-            $this->timestamp = date('Y-m-d H:i:s', strtotime($this->timestamp) + $offset);
-            $this->start_timestamp = date('Y-m-d H:i:s', strtotime($this->start_timestamp) + $offset);
-            $this->end_timestamp = date('Y-m-d H:i:s', strtotime($this->end_timestamp) + $offset);
+            $this->timestamp = date('Y-m-d H:i:s', strtotime($this->timestamp) - $offset);
+            $this->start_timestamp = date('Y-m-d H:i:s', strtotime($this->start_timestamp) - $offset);
+            $this->end_timestamp = date('Y-m-d H:i:s', strtotime($this->end_timestamp) - $offset);
           }
         }
         else
