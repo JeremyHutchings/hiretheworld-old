@@ -26,6 +26,10 @@
   {
     $CI =& get_instance();
 
+    // if user is private and isn't the current user, return a
+    // blank anchor tag.  Otherwise, provide the link to their
+    // profile.
+
     if ($user->isPrivate() && ($user->id != $CI->auth_user->id))
     {
       return "#";
