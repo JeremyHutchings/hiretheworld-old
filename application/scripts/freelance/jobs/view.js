@@ -230,3 +230,10 @@ $('.notification-message-x').live('click',function(ev)
   ev.preventDefault();
   $(this).parent().hide();
 });
+
+// Display the fallr for incentives sharing
+$('.incentives-link').live('click', function(ev) {
+  ev.preventDefault();
+  var content = $(this).next('.fallr-incentives-content').html();
+  $.fallr('show', { content: content, width: 400 } );
+})

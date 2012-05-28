@@ -78,6 +78,11 @@
   padding: 10px 0 10px 10px;
   width: 550px;
 }
+.social-widget.incentives-inprogress {
+  background: url('/application/images/incentives-white.png') no-repeat;
+  padding: 10px 0 10px 10px;
+  width: 550px;
+}
 .social-widget .incentives-msg {
   float: right;
   margin-right: 55px;
@@ -85,7 +90,8 @@
   width: 200px;
   margin-top: -3px;
 }
-.social-widget .incentives-msg a {
+.social-widget a.incentives-link {
   color: #222;
   text-decoration: none;
+  display: block;
 }

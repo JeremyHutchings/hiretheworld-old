@@ -17,6 +17,11 @@
     <? if( !empty($incentives_html) ): ?>
       <div class="incentives-msg">
         <?= $incentives_html ?>
+        <? if( !empty($incentives_fallr_content) ): ?>
+          <div class="hidden fallr-incentives-content">
+            <?= $incentives_fallr_content ?>
+          </div>
+        <? endif ?>
       </div>
     <? endif ?>
     <span class="data-holder hidden" data-url="<?= $share_link ?>" data-count-tw="vertical" data-text-tw="<?= $og_title ?>" data-counter-li="top" data-onsuccess-li="linkedInClicks"></span>
