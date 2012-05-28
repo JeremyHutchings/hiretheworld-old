@@ -665,13 +665,17 @@ class Tasks extends CI_Controller {
     $this->load->model('ledger');
     $this->load->library('operation');
 
-    $assignments = $this->db->where('end_date IS NULL')
-                            ->order_by('start_date DESC')
-                            ->group_by('id')
-                            ->get('fr_assignments')->result();
-
     $period = strtotime( '-1 week ');
     $period = date('YW', $period);
+
+    // Get assignments that have a work diary update for the last pay period
+    $assignments = $this->db->select('fr_assignments.*')
+                            ->join('work_diary w', 'w.assignment_id = fr_assignments.id')
+                            ->where('w.pay_period', $period)
+                            ->order_by('start_date DESC')
+                            ->group_by('fr_assignments.id')
+                            ->get('fr_assignments')->result();
+
     $processed_objects = 0;
 
     foreach( $assignments as $assignment )
@@ -764,7 +768,6 @@ class Tasks extends CI_Controller {
     // LOCK ALL THE UPDATES FROM PREVIOUS WEEK
     //
     ///////////////////////////////////////////////
-    $LOCK_DELAY = 1;
 
     // what assignments to lock?
     if( count($billed_invoice_projects) )
@@ -775,7 +778,8 @@ class Tasks extends CI_Controller {
 
       $assignment_ids = extract_subelements_from_array($assignments, 'project_job_id');
 
-      $current_pay_period = date('YW');
+      $period = strtotime( '-1 week ');
+      $period = date('YW', $period);
 
       if( count($assignment_ids) )
       {
@@ -788,7 +792,7 @@ class Tasks extends CI_Controller {
 
         foreach($updates as $update)
         {
-          if( $update->pay_period <= ($current_pay_period - $LOCK_DELAY) )
+          if( $update->pay_period <= $period )
           {
             $this->workdiary->clear();
             $this->workdiary->load($update);
