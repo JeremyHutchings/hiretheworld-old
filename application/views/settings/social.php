@@ -108,7 +108,7 @@
         Follow these <strong><em>simple steps</em></strong> to add your Hiretheworld activity as an <strong><em>authorship search result</em></strong> in Google's search engine:
       </p>
         <strong>
-          <span class="large left append-quarter">1. Paste your google+ profile page address: user_id: <? echo($this->auth_user->id); ?>
+          <span class="large left append-quarter">1. Paste your google+ profile page address:
             <input type="text" name="url" value="" maxlength="250" class="span-8" placeholder="http://plus.google.com/<your-user-profile-number>" />
           </span>
         </strong>
