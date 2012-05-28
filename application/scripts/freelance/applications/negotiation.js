@@ -160,7 +160,7 @@ $(function()
 
     if(job_type == 'h')
     {
-      return 5;
+      return 1;
     }
 
     return 10;
