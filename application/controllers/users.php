@@ -470,6 +470,10 @@ class Users extends CI_Controller {
       // set auth_user_name for pre_ci
       $this->session->set_userdata('auth_user_name', $this->auth_user->displayName());
 
+      // Register User to Stacked Campaigns
+      $this->load->helper('user');
+      register_user_to_campaign($this->auth_user);
+
       // If there is a job or a contest floating in the session, assign it to the new user
       $this->load->helper('session');
       assignFloatingProjects();

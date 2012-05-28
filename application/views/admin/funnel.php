@@ -31,11 +31,6 @@
       'help'    => '<b>Progress:</b> Employer sends offer <br /><b>Exit:</b> After 30 days',
       'filters' => array('funnel[stage]=message')
     ),
-    'pending'   => array(
-      'title'   => 'Projects With Offer sent',
-      'help'    => '<b>Progress:</b> Offer is accepted and escrow is funded <br /><b>Exit:</b> After 30 days',
-      'filters' => array('funnel[stage]=pending')
-    ),
     'projects_only_escrow'  => array(
       'title'   => 'Projects With Escrow (no payments)',
       'help'    => '<b>Progress:</b> Payment is released <br /><b>Exit:</b> Never',
