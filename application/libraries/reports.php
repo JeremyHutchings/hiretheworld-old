@@ -353,36 +353,41 @@ class reports {
         and a.provider_id IS NULL
     ")->row()->cnt;
 
+    // we are assuming the very first comment is the coverletter sent by the freelancer
     $realtime['applicants'] = $ci->db->query("
-      SELECT count(distinct j.id) cnt from fr_jobs j
-        JOIN fr_candidates a ON a.job_id = j.id
-        LEFT JOIN fr_candidates_comments cc ON cc.job_id = j.id
-      where j.status IN (2,4)
-        and a.status NOT IN (1,5,9,10,11,12)
-        and cc.provider_id IS NULL
-        and j.deleted = 0
-        and j.publish_date >= date_sub(curdate(), interval 30 day)
-    ")->row()->cnt;
-
-    $realtime['message'] = $ci->db->query("
-      SELECT count(distinct j.id) cnt from fr_jobs j
+      SELECT count(distinct jj.id) as cnt from fr_jobs jj
+      join (
+        SELECT count(c.id) as c_cnt, j.id from fr_jobs j
         JOIN fr_candidates a ON a.job_id = j.id
         JOIN fr_candidates_comments cc ON cc.job_id = j.id
         JOIN comments c ON cc.comment_id = c.id
-      where j.status IN (2,4)
-        and a.status NOT IN (1,5,9,10,11,12)
-        and cc.provider_id IS NOT NULL
-        and date(c.date) >= date_sub(curdate(), interval 30 day)
+        where j.status IN (2,4)
+        and a.status IN (6,8)
+        and c.user_id = a.provider_id
         and j.deleted = 0
+        and j.publish_date >= date_sub(curdate(), interval 30 day)
+        group by j.id
+      ) as i on jj.id = i.id
+      where i.c_cnt = 1
     ")->row()->cnt;
 
-    $realtime['pending'] = $ci->db->query("
-      SELECT count(distinct j.id) cnt from fr_jobs j
+    // We are counting applications with employer messages
+    $realtime['message'] = $ci->db->query("
+      SELECT count(distinct jj.id) as cnt from fr_jobs jj
+      join (
+        SELECT count(c.id) as c_cnt, j.id from fr_jobs j
         JOIN fr_candidates a ON a.job_id = j.id
-      where j.status IN (2,4)
-        and a.status = 8
-        and date(a.activity_date) >= date_sub(curdate(), interval 30 day)
+        JOIN fr_candidates_comments cc ON cc.job_id = j.id
+        JOIN comments c ON cc.comment_id = c.id
+        where j.status IN (2,4)
+        and a.status IN (6,8)
+        and c.user_id != a.provider_id
         and j.deleted = 0
+        and j.publish_date >= date_sub(curdate(), interval 30 day)
+        group by j.id
+        order by j.id desc
+      ) as i on jj.id = i.id
+      where i.c_cnt >= 1
     ")->row()->cnt;
 
     /********************************************
