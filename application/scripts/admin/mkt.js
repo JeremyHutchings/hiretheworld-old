@@ -46,9 +46,6 @@ $(document).ready(function() {
   $('#name').change(function (ev) {
     setNicheURL();
   });
-  $('#name').keyup(function (ev){
-    setNicheURL();
-  });
 
   $('#selected').live('change', function()
   {
