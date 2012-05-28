@@ -283,12 +283,12 @@ class Job extends BaseProject
         }
         case 'applicants':
         {
-          $query = '(exists ( SELECT jj.id from fr_jobs jj join ( SELECT count(c.id) as c_cnt, j.id from fr_jobs j JOIN fr_candidates a ON a.job_id = j.id LEFT JOIN fr_candidates_comments cc ON cc.job_id = j.id JOIN comments c ON cc.comment_id = c.id where j.status IN (2,4) and a.status IN (6,8) and (cc.provider_id IS NULL or c.user_id = a.provider_id) and j.deleted = 0 and j.publish_date >= date_sub(curdate(), interval 30 day) group by j.id order by j.id desc ) as i on jj.id = i.id where i.c_cnt = 1 and jj.id = fr_jobs.id ))';
+          $query = '(exists ( SELECT jj.id from fr_jobs jj join ( SELECT count(c.id) as c_cnt, j.id from fr_jobs j JOIN fr_candidates a ON a.job_id = j.id JOIN fr_candidates_comments cc ON cc.job_id = j.id JOIN comments c ON cc.comment_id = c.id where j.status IN (2,4) and a.status IN (6,8) and c.user_id = a.provider_id and j.deleted = 0 and j.publish_date >= date_sub(curdate(), interval 30 day) group by j.id ) as i on jj.id = i.id where i.c_cnt = 1 and jj.id = fr_jobs.id ))';
           break;
         }
         case 'message':
         {
-          $query = '(exists ( SELECT jj.id from fr_jobs jj join ( SELECT count(c.id) as c_cnt, j.id from fr_jobs j JOIN fr_candidates a ON a.job_id = j.id JOIN fr_candidates_comments cc ON cc.job_id = j.id JOIN comments c ON cc.comment_id = c.id where j.status IN (2,4) and a.status IN (6,8) and j.deleted = 0 and j.publish_date >= date_sub(curdate(), interval 30 day) group by j.id order by j.id desc ) as i on jj.id = i.id where i.c_cnt > 1 and jj.id = fr_jobs.id ))';
+          $query = '(exists ( SELECT jj.id from fr_jobs jj join ( SELECT count(c.id) as c_cnt, j.id from fr_jobs j JOIN fr_candidates a ON a.job_id = j.id JOIN fr_candidates_comments cc ON cc.job_id = j.id JOIN comments c ON cc.comment_id = c.id where j.status IN (2,4) and a.status IN (6,8) and c.user_id != a.provider_id and j.deleted = 0 and j.publish_date >= date_sub(curdate(), interval 30 day) group by j.id ) as i on jj.id = i.id where i.c_cnt >= 1 and jj.id = fr_jobs.id ))';
           break;
         }
         case 'projects_only_escrow':
