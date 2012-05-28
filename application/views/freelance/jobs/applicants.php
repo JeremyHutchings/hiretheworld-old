@@ -186,34 +186,35 @@
         <? // INTERVIEW  ?>
         <div class = "span-12 last interview <?= ($acceptable and !$hired) ? '':'tall'?>">
         <? $comments = $this->comment->application( $application ) ?>
-          <div class="interview-thread">
-        <?
-          if( count($comments) != 0 )
-          {
-            $this->load->view('chat/comment-thread');
-          }
-
-          if( !$hired && !$application->allowMessage($application->provider()) )
-          {
-            if( $this->auth_user->owns($job) )
+        <?= form_hidden('comment_count', count($comments) ); ?>
+        <div class="interview-thread">
+          <?
+            if( count($comments) != 0 )
             {
-              echo '<b>You have not sent any messages. Enter your message below to initiate a conversation.</b>';
+              $this->load->view('chat/comment-thread');
             }
-            elseif( $this->auth_user->isAdministrator() )
-            {
-              echo '<b>There has been no messages sent</b>';
-            }
-          }
-        ?>
 
-        <? if( $hired ): ?>
-          <? if( $this->auth_user->owns($job) ): ?>
-            <b>You can continue to send messages in the <a href = "<?= site_url('freelance/assignments/discussion/'.$application->assignment()->id.'/') ?>">workroom</a></b>
-          <? elseif( $this->auth_user->isAdministrator() ): ?>
-            <b><a href = "<?= site_url('freelance/assignments/discussion/'.$application->assignment()->id.'/') ?>">View workroom</a></b>
+            if( !$hired && !$application->allowMessage($application->provider()) )
+            {
+              if( $this->auth_user->owns($job) )
+              {
+                echo '<b>You have not sent any messages. Enter your message below to initiate a conversation.</b>';
+              }
+              elseif( $this->auth_user->isAdministrator() )
+              {
+                echo '<b>There has been no messages sent</b>';
+              }
+            }
+          ?>
+
+          <? if( $hired ): ?>
+            <? if( $this->auth_user->owns($job) ): ?>
+              <b>You can continue to send messages in the <a href = "<?= site_url('freelance/assignments/discussion/'.$application->assignment()->id.'/') ?>">workroom</a></b>
+            <? elseif( $this->auth_user->isAdministrator() ): ?>
+              <b><a href = "<?= site_url('freelance/assignments/discussion/'.$application->assignment()->id.'/') ?>">View workroom</a></b>
+            <? endif ?>
           <? endif ?>
-        <? endif ?>
-          </div>
+        </div>
 
           <div id="ajax-loader-local" class="noprint hidden">
             <img src="<?= site_url('application/images/ajax.gif?vers=1.0', true) ?>" alt="ajax-loader" />
