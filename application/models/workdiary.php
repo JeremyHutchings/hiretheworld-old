@@ -218,19 +218,29 @@ class WorkDiary extends BaseModel
             }
 
             $this->timestamp = date('Y-m-d H:i:s', strtotime($this->timestamp) - $offset);
-            $this->start_timestamp = date('Y-m-d H:i:s', strtotime($this->start_timestamp) - $offset);
-            $this->end_timestamp = date('Y-m-d H:i:s', strtotime($this->end_timestamp) - $offset);
+
+            if( isset($this->start_timestamp) )
+              $this->start_timestamp = date('Y-m-d H:i:s', strtotime($this->start_timestamp) - $offset);
+
+            if( isset($this->end_timestamp) )
+              $this->end_timestamp = date('Y-m-d H:i:s', strtotime($this->end_timestamp) - $offset);
           }
         }
         else
         {
-          $this->start_timestamp = shiftByOffset($this->start_timestamp, $this->old_offset);
-          $this->end_timestamp = shiftByOffset($this->end_timestamp, $this->old_offset);
+          if( isset($this->start_timestamp) )
+            $this->start_timestamp = shiftByOffset($this->start_timestamp, $this->old_offset);
+
+          if( isset($this->end_timestamp) )
+            $this->end_timestamp = shiftByOffset($this->end_timestamp, $this->old_offset);
         }
       }
       else
       {
+        if( isset($this->start_timestamp) )
           $this->start_timestamp = shiftByOffset($this->start_timestamp, $this->new_offset);
+
+        if( isset($this->end_timestamp) )
           $this->end_timestamp = shiftByOffset($this->end_timestamp, $this->new_offset);
       }
 
