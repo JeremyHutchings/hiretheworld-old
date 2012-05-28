@@ -154,5 +154,14 @@ SELECT job_id, @sales_and_marketing, 2 FROM fr_jobs_skills
 JOIN skills_and_subcategories ON skill_id = skills_and_subcategories.id 
 WHERE id = 1967 OR id = 1961 OR id = 1963 OR id = 1959 OR id = 1964;
 
+ALTER TABLE `htw`.`mkt_metadata_job` DROP INDEX `idx_jobs`, ADD UNIQUE INDEX `idx_jobs` (`job_id`);
+ALTER TABLE `htw`.`mkt_metadata_users` DROP INDEX `idx_users`, ADD UNIQUE INDEX `idx_users` (`user_id`);
+
+INSERT IGNORE INTO mkt_metadata_job (job_id)
+SELECT mkt_metadata_source_id FROM mkt_metadata_all_niches WHERE mkt_metadata_type_id = 2;
+
+INSERT IGNORE INTO mkt_metadata_users (user_id, last_checked_date)
+SELECT mkt_metadata_source_id, NOW() FROM mkt_metadata_all_niches WHERE mkt_metadata_type_id = 3;
+
 UPDATE fr_jobs SET mkt_material_checked = 1 WHERE id IN (SELECT mkt_metadata_source_id FROM mkt_metadata_all_niches WHERE mkt_metadata_type_id = 2);
 UPDATE users SET mkt_material_checked = 1 WHERE id IN (SELECT mkt_metadata_source_id FROM mkt_metadata_all_niches WHERE mkt_metadata_type_id = 3);
