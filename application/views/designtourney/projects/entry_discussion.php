@@ -44,7 +44,7 @@
             <div class="span-24 comment">
           <? endif ?>
             <div class="comment-avatar">
-              <?= contestAvatar($comment->author()) ?>
+              <a rel="author" href="<?= profileLink($comment->author()) ?>"><img src="<?= $comment->author()->avatar(35) ?>" alt="Avatar of <?= $comment->author()->_html->user_name ?>" /></a>
               <? $badge = $comment->author()->getBadge('htw-approved'); ?>
               <? if( $badge ): ?>
                 <img src="<?= $badge->small_url(); ?>" class="badge">
@@ -72,7 +72,8 @@
                   <? $highlight = 'commenter-highlight' ?>
                   <? $label_text = 'YOU' ?>
                 <? endif ?>
-                <?= contestProfileLink($comment->author(), $highlight) ?>
+
+                <a  rel="author" href="<?= profileLink($comment->author()) ?>" class="<?= $highlight ?>"><?= $comment->author()->_html->user_name ?></a>
                 <? if ($label_text != ''): ?>
                   <span id="<?= $label ?>"><?= $label_text ?></span>
                 <? endif ?>

@@ -44,7 +44,7 @@
   <? endif ?>
     <div class="comment-avatar">
       <? if($anonymous == Comment::$_ANONYMOUS_COMMENT_STATUS['not_anonymous'] || $this->auth_user->isModerator()) : ?>
-        <?= jobAvatar($comment->author()) ?>
+        <a rel="author" href="<?= profileLink($comment->author()) ?>"><img src="<?= $comment->author()->avatar() ?>" alt="Avatar of <?= $comment->author()->_html->displayName(false) ?>" /></a>
         <? $badge = $comment->author()->getBadge('htw-approved'); ?>
         <? if( $badge ): ?>
           <img src="<?= $badge->small_url(); ?>" class="badge">
@@ -87,7 +87,7 @@
         <? endif ?>
 
         <? if($anonymous != Comment::$_ANONYMOUS_COMMENT_STATUS['approved'] || $this->auth_user->isModerator()) : ?>
-          <?= jobProfileLink($comment->author(), $highlight) ?>
+          <a  rel="author" href="<?= profileLink($comment->author()) ?>" class="<?= $highlight ?>"><?= $comment->author()->_html->displayName(false) ?></a>
         <? else : ?>
           Anonymous
         <? endif ?>
