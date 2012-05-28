@@ -28,7 +28,7 @@ AND users.exclude_from_analytics = 0
 ;
 
 -- Event Name: Entered a Contest
-select 
+select
 dt_entries.id AS KM_LAST_RAN,
 users.user_name AS KM_PERSON,
 unix_timestamp(convert_tz(dt_entries.`date`, 'America/Vancouver', 'UTC')) as KM_TIME
@@ -53,7 +53,7 @@ WHERE
 
 
 -- Event Name: Created a Draft Contest
-select 
+select
 dt_projects.id AS KM_LAST_RAN,
 users.user_name AS KM_PERSON,
 dt_project_types.name as 'Contest Type',
@@ -71,7 +71,7 @@ where
 
 
 -- Event Name: Created a Draft Project
-select 
+select
 fr_jobs.id AS KM_LAST_RAN,
 users.user_name AS KM_PERSON,
 unix_timestamp(convert_tz(last_change_date, 'America/Vancouver', 'UTC')) as KM_TIME,
@@ -101,7 +101,7 @@ where
 ;
 
 -- Event Name: Project In Moderation
-select 
+select
 fr_jobs.id AS KM_LAST_RAN,
 users.user_name AS KM_PERSON,
 unix_timestamp(convert_tz(last_change_date, 'America/Vancouver', 'UTC')) as KM_TIME,
@@ -131,7 +131,7 @@ where
 ;
 
 -- Event Name: Project Published
-select 
+select
 fr_jobs.id AS KM_LAST_RAN,
 users.user_name AS KM_PERSON,
 unix_timestamp(convert_tz(last_change_date, 'America/Vancouver', 'UTC')) as KM_TIME,
@@ -235,40 +235,43 @@ where `Is Freelancer` = 1 and `Is Employer` = 1
 
 
 -- Choosing to be an employer (Starting a job or contest)
-SELECT
-system_log.id AS KM_LAST_RAN,
-users.user_name AS KM_PERSON,
-1 AS "Is Employer",
-unix_timestamp(convert_tz(system_log.`modified`, 'America/Vancouver', 'UTC')) AS KM_TIME
-FROM system_log
-inner join fr_jobs on system_log.object_key = fr_jobs.id
-inner join users on fr_jobs.owner_id = users.id
-WHERE
-users.exclude_from_analytics = 0 AND
-system_log.id > $KM_LAST_RAN_FOR_THIS_QUERY AND
-system_log.message_type = 3001
+select KM_LAST_RAN, KM_PERSON, `Is Employer`, KM_TIME from
+(
+  SELECT
+  system_log.id AS KM_LAST_RAN,
+  users.user_name AS KM_PERSON,
+  1 AS `Is Employer`,
+  unix_timestamp(convert_tz(system_log.`modified`, 'America/Vancouver', 'UTC')) AS KM_TIME
+  FROM system_log
+  inner join fr_jobs on system_log.object_key = fr_jobs.id
+  inner join users on fr_jobs.owner_id = users.id
+  WHERE
+  users.exclude_from_analytics = 0 AND
+  -- system_log.id > $KM_LAST_RAN_FOR_THIS_QUERY AND
+  system_log.message_type = 3001
 
-UNION ALL
+  UNION ALL
 
-SELECT
-system_log.id AS KM_LAST_RAN,
-users.user_name AS KM_PERSON,
-1 AS "Is Employer",
-unix_timestamp(convert_tz(system_log.`modified`, 'America/Vancouver', 'UTC')) AS KM_TIME
-FROM system_log
-inner join dt_projects on system_log.object_key = dt_projects.id
-inner join users on dt_projects.owner_id = users.id
-WHERE
-users.exclude_from_analytics = 0 AND
-system_log.id > $KM_LAST_RAN_FOR_THIS_QUERY AND
-system_log.object_type = 2 AND system_log.message_type = 109
+  SELECT
+  system_log.id AS KM_LAST_RAN,
+  users.user_name AS KM_PERSON,
+  1 AS `Is Employer`,
+  unix_timestamp(convert_tz(system_log.`modified`, 'America/Vancouver', 'UTC')) AS KM_TIME
+  FROM system_log
+  inner join dt_projects on system_log.object_key = dt_projects.id
+  inner join users on dt_projects.owner_id = users.id
+  WHERE
+  users.exclude_from_analytics = 0 AND
+  -- system_log.id > $KM_LAST_RAN_FOR_THIS_QUERY AND
+  system_log.object_type = 2 AND system_log.message_type = 109
+) as a
 ;
 
 -- Choosing to be a Freelancer (Applying to a job or contest)
 SELECT
 system_log.id AS KM_LAST_RAN,
 users.user_name AS KM_PERSON,
-1 AS "Is Freelancer",
+1 AS `Is Freelancer`,
 unix_timestamp(convert_tz(system_log.`modified`, 'America/Vancouver', 'UTC')) AS KM_TIME
 FROM system_log
 inner join users on system_log.object_key = users.id
@@ -278,7 +281,7 @@ system_log.id > $KM_LAST_RAN_FOR_THIS_QUERY AND
 system_log.message_type IN (12065, 10106)
 ;
 
--- Creating a draft project
+-- Event Name: Created a Draft Project
 
 SELECT
 system_log.id AS KM_LAST_RAN,
@@ -293,7 +296,7 @@ system_log.id > $KM_LAST_RAN_FOR_THIS_QUERY AND
 system_log.object_type = 3 AND system_log.message_type = 62
 ;
 
--- Job Going into Moderation
+-- Event Name: Job Into Moderation
 
 SELECT
 system_log.id AS KM_LAST_RAN,
@@ -308,7 +311,7 @@ system_log.id > $KM_LAST_RAN_FOR_THIS_QUERY AND
 system_log.object_type = 3 AND system_log.message_type = 60
 ;
 
--- Job Getting Out of Moderation
+-- Event Name: Job Passed Moderation
 
 SELECT
 system_log.id AS KM_LAST_RAN,
@@ -338,7 +341,7 @@ system_log.id > $KM_LAST_RAN_FOR_THIS_QUERY AND
 system_log.message_type = 3001
 ;
 
--- Creating a draft application
+-- Event Name: Created a Draft Application
 
 SELECT
 system_log.id AS KM_LAST_RAN,
@@ -352,7 +355,7 @@ system_log.id > $KM_LAST_RAN_FOR_THIS_QUERY AND
 system_log.message_type = 12064
 ;
 
--- Submitting an application
+-- Event Name: Submitted an Application
 
 SELECT
 system_log.id AS KM_LAST_RAN,
@@ -366,7 +369,7 @@ system_log.id > $KM_LAST_RAN_FOR_THIS_QUERY AND
 system_log.message_type = 12065
 ;
 
--- Withdrew an application
+-- Event Name: Withdrew an Application
 
 SELECT
 system_log.id AS KM_LAST_RAN,
@@ -380,15 +383,17 @@ system_log.id > $KM_LAST_RAN_FOR_THIS_QUERY AND
 system_log.message_type = 12066
 ;
 
--- Creating a draft contest
+-- Event Name: Created a Draft Contest
 
 SELECT
 system_log.id AS KM_LAST_RAN,
 users.user_name AS KM_PERSON,
-unix_timestamp(convert_tz(system_log.`modified`, 'America/Vancouver', 'UTC')) AS KM_TIME
+unix_timestamp(convert_tz(system_log.`modified`, 'America/Vancouver', 'UTC')) AS KM_TIME,
+dt_project_types.name as 'Contest Type'
 FROM system_log
 inner join dt_projects on system_log.object_key = dt_projects.id
 inner join users on dt_projects.owner_id = users.id
+inner join dt_project_types on dt_projects.project_type_id = dt_project_types.id
 WHERE
 users.exclude_from_analytics = 0 AND
 system_log.id > $KM_LAST_RAN_FOR_THIS_QUERY AND
@@ -396,22 +401,24 @@ system_log.object_type = 2 AND system_log.message_type = 108
 GROUP BY system_log.object_key
 ;
 
--- Contest goes live on the site
+-- Event Name: Contest Went Live
 
 SELECT
 system_log.id AS KM_LAST_RAN,
 users.user_name AS KM_PERSON,
-unix_timestamp(convert_tz(system_log.`modified`, 'America/Vancouver', 'UTC')) AS KM_TIME
+unix_timestamp(convert_tz(system_log.`modified`, 'America/Vancouver', 'UTC')) AS KM_TIME,
+dt_project_types.name as 'Contest Type'
 FROM system_log
-inner join fr_jobs on system_log.object_key = dt_projects.id
+inner join dt_projects on system_log.object_key = dt_projects.id
 inner join users on dt_projects.owner_id = users.id
+inner join dt_project_types on dt_projects.project_type_id = dt_project_types.id
 WHERE
 users.exclude_from_analytics = 0 AND
 system_log.id > $KM_LAST_RAN_FOR_THIS_QUERY AND
 system_log.object_type = 2 AND system_log.message_type = 10
 ;
 
--- Message Sent
+-- Event Name: Message Sent During Negotiation
 
 SELECT
 system_log.id AS KM_LAST_RAN,
@@ -426,7 +433,7 @@ system_log.id > $KM_LAST_RAN_FOR_THIS_QUERY AND
 system_log.message_type = 70140
 ;
 
--- Assignment Starts
+-- Event Name: Assignment Started
 
 SELECT
 system_log.id AS KM_LAST_RAN,
@@ -442,7 +449,7 @@ system_log.id > $KM_LAST_RAN_FOR_THIS_QUERY AND
 system_log.message_type = 31160
 ;
 
--- Workroom Message Sent
+-- Event Name: Workroom Message Sent
 SELECT
 system_log.id AS KM_LAST_RAN,
 users.user_name AS KM_PERSON,
@@ -456,7 +463,7 @@ system_log.id > $KM_LAST_RAN_FOR_THIS_QUERY AND
 system_log.message_type = 70170
 ;
 
--- File Uploaded outside of Workroom by Employer
+-- Event Name: Uploaded File Outside Workroom
 SELECT
 system_log.id AS KM_LAST_RAN,
 users.user_name AS KM_PERSON,
@@ -470,7 +477,7 @@ system_log.id > $KM_LAST_RAN_FOR_THIS_QUERY AND
 system_log.message_type = 70150
 ;
 
--- File Uploaded In Workroom
+-- Event Name: Uploaded File Inside Workroom
 SELECT
 system_log.id AS KM_LAST_RAN,
 users.user_name AS KM_PERSON,
@@ -484,7 +491,7 @@ system_log.id > $KM_LAST_RAN_FOR_THIS_QUERY AND
 system_log.message_type = 70160
 ;
 
--- Job Completed
+-- Event Name: Freelance Project Completed
 
 SELECT
 system_log.id AS KM_LAST_RAN,
