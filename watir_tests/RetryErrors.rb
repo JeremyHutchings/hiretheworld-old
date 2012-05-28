@@ -7,7 +7,6 @@ f.each_line {|line|
 }
 if errors.length > 0
 	puts 'Attempting to resolve errors'
-	puts 'Note: This script does not retry failures'
 	try = 1
 	while try <= 3
 		puts "Try number: "+try.to_s

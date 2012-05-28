@@ -76,6 +76,26 @@
       </div>
     <? endif ?>
 
+    <? /****************** Email Verification Notification *****************/ ?>
+    <? if( $this->auth_user->showEmailVerify() ): ?>
+      <div class="widget" id="email-verify-message">
+      <div class="widget-header prepend-quarter">
+        <h4>We've been sending you emails!</h4>
+        <div class="close-x">X</div>
+        <span class="down-arrow"></span>
+      </div>
+      <div class="widget-dropdown">
+        <div>
+          Have you been getting them?
+          <div>
+            <a href="#" class="action small" id="email-verify-yes">Yes</a>
+            <a href="#" class="action small multi-click" id="email-verify-no">No</a>
+          </div>
+        </div>
+      </div>
+      </div>
+    <? endif ?>
+
     <? /****************** Widget *****************/ ?>
     <? if ( count($cl_contests) > 0 or count($cl_jobs) > 0 or $this->auth_user->hasRole('client') ): ?>
 
@@ -581,16 +601,17 @@
     </div>
     <? endif ?>
   </div>
-  <div class="span-5 last">
-    <?
-      if( $this->auth_user->isClient() )
-      {
-        $this->load->view('announcements/escrow');
-      }
-      if( $this->auth_user->isProvider() )
-      {
-        $this->load->view('announcements/new-withdrawals');
-      }
-    ?>
+  <div class="span-5 last widgets">
+    <? if( $this->auth_user->isClient() ): ?>
+      <? $this->load->view('announcements/escrow') ?>
+    <? endif ?>
+    <? if( $this->auth_user->isProvider() ): ?>
+      <? $this->load->view('announcements/new-withdrawals') ?>
+      <? if( empty($this->auth_user->vo_last_update) ): ?>
+        <div class="span-5 last virtual-office">
+          Download the HiretheWorld<br/><a href="<?=site_url('tools') ?>">Virtual Office</a> application
+        </div>
+      <? endif ?>
+    <? endif ?>
   </div>
 </div>

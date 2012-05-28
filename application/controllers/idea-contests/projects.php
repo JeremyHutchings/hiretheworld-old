@@ -1445,7 +1445,7 @@ class Projects extends CI_Controller
         // Now if the payment method is unverified and the user does not have
         // another verified primary payment methods, then let's mark this one
         // as a primary verified payment method and notify them.
-        if( $paymentMethod->is('unverified') and !$paymentMethod->owner()->hasVerifiedPaymentMethod() )
+        if( !$paymentMethod->is('active') and !$paymentMethod->owner()->hasVerifiedPaymentMethod() )
         {
           $paymentMethod->markPrimaryVerified();
           $this->load->model('notification', 'notification', true);

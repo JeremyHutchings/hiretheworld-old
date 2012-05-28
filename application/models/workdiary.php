@@ -25,15 +25,23 @@ class WorkDiary extends BaseModel
   /** @var boolean */
   public $deleted;
   /** @var datetime */
-  public $timestamp;
+  protected $timestamp;
   /** @var datetime */
-  public $start_timestamp;
+  protected $start_timestamp;
   /** @var datetime */
-  public $end_timestamp;
+  protected $end_timestamp;
   /** @var interval */
   public $interval;
   /** @var pay_period */
   public $pay_period;
+  /** @var client_guid */
+  public $client_guid;
+  /** @var datetime */
+  public $old_offset;
+  /** @var datetime */
+  public $new_offset;
+  /** @var datetime */
+  public $created_date;
 
   public static $_TYPES = array(
     'manual'    => 1,   // Freelancer manualy sent this update
@@ -52,6 +60,10 @@ class WorkDiary extends BaseModel
     'rejected'  => 5    // Update has been rejected by the employer
   );
 
+  static $_LOG_TYPES = array(
+    'update'                      => 10,  // A new update has been made in the work diary
+  );
+
   /**
    * calls parent constructor to construct a table named countries
    */
@@ -59,6 +71,26 @@ class WorkDiary extends BaseModel
   {
     parent::__construct();
     $this->_table = 'work_diary';
+  }
+
+  public function __get($value)
+  {
+    $ci = &get_instance();
+    $ci->load->helper('date_helper');
+    switch ($value)
+    {
+      case 'timestamp':
+        return convertUTCtoLocalString($this->timestamp);
+        break;
+      case 'start_timestamp':
+        return convertUTCtoLocalString($this->start_timestamp);
+        break;
+      case 'end_timestamp':
+        return convertUTCtoLocalString($this->end_timestamp);
+        break;
+      default:
+        return parent::__get($value);
+    }
   }
 
   /**
@@ -81,6 +113,19 @@ class WorkDiary extends BaseModel
 
     $id = isset($postData['id']) ? $postData['id'] : 0;
 
+    // Prepare timestamps for insertion into the db
+    if(isset($postData['timestamp']))
+      $postData['timestamp'] = gmdate("Y-m-d H:i:s", $postData['timestamp']/1000);
+
+    if(isset($postData['start_timestamp']))
+      $postData['start_timestamp'] = gmdate("Y-m-d H:i:s", $postData['start_timestamp']/1000);
+
+    if(isset($postData['end_timestamp']))
+      $postData['end_timestamp'] = gmdate("Y-m-d H:i:s", $postData['end_timestamp']/1000);
+
+    if(isset($postData['guid']))
+      $postData['client_guid'] = $postData['guid'];
+
     if( !$id )
     {
       $this->populate($postData);
@@ -95,6 +140,10 @@ class WorkDiary extends BaseModel
       // Get assignment object for this update
       $assignment = $this->assignment();
 
+      // Doesn't belong to this assignment or not hired any more.
+      if( $assignment->provider_id != $userId || !$assignment->application()->is('hired') )
+        return true;
+
       if( $this->interval == NULL)
         $this->interval = $assignment->application()->terms()->interval;
 
@@ -103,25 +152,73 @@ class WorkDiary extends BaseModel
 
       // Generate proper status for the new records:
       if( $this->type == self::$_TYPES['auto'] )
+      {
         if( $user->auto_post )
+        {
           $this->status = self::$_STATUS['approved'];
+        }
         else
+        {
           $this->status = self::$_STATUS['delayed'];
-
+        }
+      }
       elseif( $this->type == self::$_TYPES['manual'] )
+      {
         if( $user->auto_post )
+        {
           $this->status = self::$_STATUS['approved'];
+        }
         else
+        {
           $this->status = self::$_STATUS['delayed'];
-
-      elseif( $this->type == self::$_TYPES['start']
-              or $this->type == self::$_TYPES['stop']
-              or $this->type == self::$_TYPES['time'] )
+        }
+      }
+      elseif( $this->type == self::$_TYPES['start'] or $this->type == self::$_TYPES['stop'] or $this->type == self::$_TYPES['time'] )
+      {
         $this->status = self::$_STATUS['approved'];
+      }
+      // Set the current server date
+      $this->created_date = date('Y-m-d H:i:s');
+
+      // For old clients that do not send these.
+      $this->new_offset = empty($this->new_offset) ? 0 : $this->new_offset;
+      $this->old_offset = empty($this->old_offset) ? 0 : $this->old_offset;
+      $this->client_guid = empty($this->client_guid) ? 0 : $this->client_guid;
 
       $this->save();
 
+      /*
+      // Fix the timestamps
+      // vo_last_update
 
+      $this->load->helper('date_helper');
+      $now = date('Y-m-d H:i:s');
+
+      $this->timestamp = shiftByOffset($this->timestamp, $this->old_offset);
+      if(strtotime($this->timestamp) > strtotime(convertLocaltoUTCString($now))
+      {
+        $this->timestamp = shiftByOffset($this->timestamp, $this->new_offset);
+        if(strtotime($this->timestamp) > strtotime(convertLocaltoUTCString($now))
+        {
+          // Attach this update to the latest.
+
+        }
+        else
+        {
+          $this->start_timestamp = shiftByOffset($this->start_timestamp, $this->old_offset);
+          $this->end_timestamp = shiftByOffset($this->end_timestamp, $this->old_offset);
+        }
+      }
+      else
+      {
+          $this->start_timestamp = shiftByOffset($this->start_timestamp, $this->new_offset);
+          $this->end_timestamp = shiftByOffset($this->end_timestamp, $this->new_offset);
+      }
+
+      $this->save();
+      */
+
+      $this->logClassMessage(self::$_LOG_TYPES['update'], $this->type);
 
       // Update assignment's current percent completed
       if( $assignment->percent_complete != $this->percent_complete )
@@ -129,6 +226,9 @@ class WorkDiary extends BaseModel
         $assignment->percent_complete = $this->percent_complete;
         $assignment->save();
       }
+
+      //Update users last update
+      $user->updateVOLastUpdate();
 
       return true;
     }
@@ -165,6 +265,18 @@ class WorkDiary extends BaseModel
     }
 
     return parent::get( $conditions, $order_by );
+  }
+
+  /**
+  * This function gets all the updates from the database
+  * and joins on the files table for a specific assignment
+  */
+  public function updates( $conditions, $order_by )
+  {
+    $ci = & get_instance();
+    $file = $ci->load->model_temp('file');
+    $this->db->select('files.id as has_file')->join('files', 'files.source_id = work_diary.id', 'left')->where('files.type', $file->type('wdf')->id)->where('files.deleted', 0);
+    return $this->get($conditions, $order_by);
   }
 
   /**
@@ -231,7 +343,7 @@ class WorkDiary extends BaseModel
     {
       $conditions['timestamp >='] = $start_date;
       $ret = $this->db->where($conditions)
-               ->select('DATE_FORMAT(timestamp, \'%Y-%m-%d\') as maximum_date', false)
+               ->select('timestamp as maximum_date', false)
                ->limit(1)
                ->order_by('timestamp', 'asc')
                ->get($this->_table);
@@ -242,7 +354,7 @@ class WorkDiary extends BaseModel
     {
       $conditions['timestamp <='] = $end_date;
       $ret = $this->db->where($conditions)
-               ->select('DATE_FORMAT(MAX(timestamp), \'%Y-%m-%d\') as maximum_date', false)
+               ->select('MAX(timestamp) as maximum_date', false)
                ->limit(1)
                ->order_by('timestamp', 'desc')
                ->get($this->_table);
@@ -395,7 +507,9 @@ class WorkDiary extends BaseModel
     $ci->load->model_only(array('SystemLog', 'Contract'));
     if( isset($log->message_type) && $log->message_type == SystemLog::getMessageOffset('Contract', Contract::$_LOG_TYPES['file_uploaded']) )
     {
-      return 'File uploaded.';
+      $message_data = json_decode($log->message_text);
+
+      return '<a titl="View files" href="' . site_url('freelance/assignments/files/' . $message_data->assignment_id) . '">File uploaded.</a>';
     }
   }
 
@@ -409,20 +523,12 @@ class WorkDiary extends BaseModel
     if( $this->start_timestamp != null && $this->end_timestamp != null)
     {
       $interval = (strtotime($this->end_timestamp) - strtotime($this->start_timestamp));
-
-      // interval is seconds
-      $hours = (int)($interval / 3600);
-      $mins = round(((($interval / 3600) - $hours) * 60), 0);
+      return secondsToString($interval);
     }
     else
     {
-
-      //interval is miliseconds
-      $hours = (int)($this->interval / 3600000);
-      $mins = round((($this->interval % 3600000) / 60000), 0);
+      return milisecondsToString($this->interval);
     }
-
-    return array('hours' => $hours, 'mins'=> $mins);
   }
 
   public function validateChild()

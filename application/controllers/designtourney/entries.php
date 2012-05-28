@@ -147,7 +147,7 @@ class Entries extends CI_Controller {
     if( $this->input->post('originality') == 'clip-stock' and $this->input->post('url') )
     {
       $price = 0;
-      $disclaimer = 'I have used Clip Art and Stock images in my design.<br/>Source URLs are:<br/>';
+      $disclaimer = "I have used Clip Art and Stock images in my design. \nSource URLs are: \n";
 
       $urls = $this->input->post('url');
       $prices = $this->input->post('price');
@@ -228,14 +228,6 @@ class Entries extends CI_Controller {
 
         $this->session->set_usermsg(2, 'Your entry has been successfully submitted. Good luck!');
         $this->history->push(createProjectURL($this->project));
-
-    //send email if the after 15 entries the contest owner has given no feedback
-        if($this->project->numberOfEntries()==15)
-        {
-          $this->load->model(array('Subscription','SystemLog'));
-          $this->Subscription->add($this->project->owner_id, 'Project', SystemLog::getMessageOffset('Project', Project::$_LOG_TYPES['feedback_reminder']), $this->project->id, 1, true, Subscription::generateTrigger(1));
-          $this->project->logClassMessage(Project::$_LOG_TYPES['feedback_reminder']);
-        }
       }
       else
       {
@@ -244,6 +236,20 @@ class Entries extends CI_Controller {
         $this->history->push('designtourney/entries/add/'.$this->input->post('project_id'));
       }
       $this->file->release();
+
+      // Log that we successfully submitted a logo
+      $ci = &get_instance();
+      $ci->load->model_only('systemlog');
+      $message_text = json_encode( array('entry_id'=>$this->entry->id, 'project_id'=>$this->project->id, 'project_type'=>$this->project->projectType()->name, 'entry_private'=>$this->entry->private) );
+      systemlog::log( $this->auth_user->logGetGlobalClass(), 0, 'HTW_User', $this->auth_user->id, htw_user::$_LOG_TYPES['new_dc_entry'], $message_text, false, true );
+
+      //send email if the after 15 entries the contest owner has given no feedback
+      if($this->project->numberOfEntries() == 15)
+      {
+        $this->load->model(array('Subscription','SystemLog'));
+        $this->Subscription->add($this->project->owner_id, 'Project', SystemLog::getMessageOffset('Project', Project::$_LOG_TYPES['feedback_reminder']), $this->project->id, 1, true, Subscription::generateTrigger(1));
+        $this->project->logClassMessage(Project::$_LOG_TYPES['feedback_reminder']);
+      }
     }
     else
     {
@@ -491,11 +497,15 @@ class Entries extends CI_Controller {
     }
     else
     {
+      $ci = &get_instance();
+      $ci->load->model_only('systemlog');
+
       $diff = diff('now', $this->entry->date);
       if (($diff->days > 0) || ($diff->hours > 0))
       {
         $this->entry->withdrawn = 1;
         $action = 'withdrawn';
+        $log_message = htw_user::$_LOG_TYPES['dc_entry_withdrawn'];
 
         $this->entry->file()->watermark('withdrawn', 'thumb');
       }
@@ -503,14 +513,19 @@ class Entries extends CI_Controller {
       {
         $this->entry->deleted = 1;
         $action = 'deleted';
+        $log_message = htw_user::$_LOG_TYPES['dc_entry_deleted'];
       }
 
       $this->entry->save();
 
+      // Log that the entry was withdrawn or deleted
+      $latest_log = systemlog::log( $this->auth_user->logGetGlobalClass(), 0, 'HTW_User', $this->auth_user->id, $log_message, json_encode(array('entry'=>$this->entry->id)), false, true );
+
+      // Set the successor for the new_entry log message to the deleted or withdrawn one
+      SystemLog::setSuccessor($latest_log->id, 'HTW_User', $this->auth_user->id, SystemLog::getMessageOffset('HTW_User', htw_user::$_LOG_TYPES['new_dc_entry']));
       $this->session->set_usermsg(2, "You have successfully $action your entry.");
       redirect(createProjectURL($this->entry->project_id));
     }
-
   }
 
   public function generatePDF()

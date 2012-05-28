@@ -219,32 +219,6 @@ class Scripts extends CI_Controller {
     }
   }
 
-  function fixMensHealth($pass)
-  {
-    if( $pass !== '6810006839' )
-      return;
-
-    // FIX SHARINGS
-    $this->db->delete('vt_prizes', array('type'=>4, 'contest_id' => 1));
-    $this->db->insert('vt_prizes', array(
-      'contest_id' => 1,
-      'amount'=>100,
-      'type' =>4
-      ));
-
-    // EARLY BIRD
-    $this->db->insert('vt_prizes', array(
-      'contest_id'=> 1,
-      'amount'=> 400,
-      'type' => 2,
-      'award_date' => '2012-03-31 23:59:59'
-      ));
-
-    // FIX TITLE
-    $this->db->where(array('id'=> 1));
-    $this->db->update('vt_contests', array('name', '$5000 Man Up <br />Viral Video Contest'));
-  }
-
   // Run once to update date columns which have not been set on older items
   // Need for lastmod date for sitemap
   function updateDatabaseDates()
@@ -311,7 +285,42 @@ class Scripts extends CI_Controller {
     {
       var_dump($this->db->query('UPDATE ledger AS L INNER JOIN invoices AS I ON L.invoice_id = I.id SET I.action = I.action | 0x00008000, I.status = 2 WHERE L.transaction_id IN ('. join(',', $txids) .')'));
     }
-
   }
 
+  /**
+   * Add all cover letters as the first comment in the application
+   */
+  public function fixWD()
+  {
+    $bad_recs = $this->db->query("SELECT `work_diary`.*, `files`.`id` AS has_file FROM `work_diary` LEFT JOIN `files` ON `files`.`source_id` = `work_diary`.`id` AND `files`.`type` = 16 WHERE `work_diary`.`deleted` = 0 and `work_diary`.`type` = 2 ORDER BY has_file ASC")->result();
+
+    $this->load->model('workdiary');
+    $this->load->model('file');
+    foreach( $bad_recs as $rec )
+    {
+      if( !is_null($rec->has_file) )
+        break;
+
+
+      $this->workdiary->clear();
+      $this->workdiary->load( $rec );
+
+      $valid_wd_ids = "SELECT MAX(`id`) FROM `work_diary` WHERE `assignment_id` = ".$this->workdiary->assignment_id." AND `id` < ". $this->workdiary->id;
+      $last_file = "SELECT `files`.* FROM `files` WHERE `type` = 16 AND `source_id` IN (".$valid_wd_ids.") ORDER BY `date` DESC LIMIT 1";
+
+      $last_file = $this->db->query( $last_file );
+      echo $this->db->last_query().' : '.$last_file->num_rows.'<br />';
+
+      if( $last_file->num_rows == 1 )
+      {
+        $this->file->clear();
+        $this->file->load( $last_file->row() );
+        $this->file->source_id = $this->workdiary->id;
+        $this->file->id = null;
+        $this->file->save();
+      }
+      else
+        echo 'NO RECORDS FOUND FOR '. $this->workdiary->id.' that belongs to '.$this->workdiary->assignment()->provider()->displayName().'<br />';
+    }
+  }
 }
