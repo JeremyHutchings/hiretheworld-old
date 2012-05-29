@@ -185,7 +185,7 @@ $(function(){
       interview_thread.htwScroll({height: height + 'px', width: '475px'});
 
       // Scroll to the end only if we have more than 1 comment
-      if( parseInt($(this).find('input[name="comment_count"]').val()) > 1 )
+      if( $('.comment', this).length > 1 )
         interview_thread.scrollToEnd();
     }
   });

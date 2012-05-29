@@ -186,7 +186,6 @@
         <? // INTERVIEW  ?>
         <div class = "span-12 last interview <?= ($acceptable and !$hired) ? '':'tall'?>">
         <? $comments = $this->comment->application( $application ) ?>
-        <?= form_hidden('comment_count', count($comments) ); ?>
         <div class="interview-thread">
           <?
             if( count($comments) != 0 )
