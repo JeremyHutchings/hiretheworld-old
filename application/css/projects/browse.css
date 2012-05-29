@@ -137,6 +137,10 @@
   width: 82px;
   height: 30px;
 }
+#browse .featured.has-dj .overlay
+{
+  margin-top: 6px;
+}
 #browse .highlight
 {
   background-color: #FFFFCC;

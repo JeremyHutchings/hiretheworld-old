@@ -1034,7 +1034,7 @@ class Assignment extends BaseProject
       $last_update = null;
       foreach( $updates as $update )
       {
-        $should_include = ($update->has_file && isset($update->comment) && strlen($update->comment) > 0);
+        $should_include = ( $update->has_file && isset($update->comment) && strlen($update->comment) > 0);
 
         if( $should_include && $update->type == WorkDiary::$_TYPES['auto'] && strtotime($update->end_timestamp) > strtotime($update->start_timestamp) )
         {

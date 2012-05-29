@@ -73,6 +73,10 @@ class WorkDiary extends BaseModel
     $this->_table = 'work_diary';
   }
 
+  /**
+   * all timestamps are stored as UTC in the data base.
+   * overwriting so we get correct time in the views
+   */
   public function __get($value)
   {
     $ci = &get_instance();
