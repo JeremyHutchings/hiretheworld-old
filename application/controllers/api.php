@@ -93,6 +93,7 @@ class Api extends CI_Controller
     if( $action != 'checkModelAPI' and method_exists($this, $action) )
     {
       $ret = $this->$action();
+      $ret->serverUTC = time()*1000;
     }
     else
     {
