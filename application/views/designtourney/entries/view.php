@@ -4,7 +4,7 @@
     <? if( $this->auth_user->loggedIn() || empty( $og_title ) ): ?>
       <h2>
         <span itemprop="genre"><?= $entry->project()->projectType()->_html->name ?> Design </span> by
-        <a rel="author" href="<?= site_url('profile/'.$entry->designer()->_uri->user_name) ?>">
+        <a rel="author" href="<?= profileLink($entry->designer()) ?>">
           <span itemprop="author"><?= $entry->designer()->_html->user_name ?></span>
         </a>
         - Entry No. <?= $entry->number ?>
