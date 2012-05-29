@@ -8,7 +8,7 @@
       <div class="span-16">
         Held by:
         <span itemprop="performers" itemscope="itemscope" itemtype="http://schema.org/Person">
-          <a itemprop="url" rel="author" href="<?= site_url( 'profile/'.$contest->owner()->user_name ) ?>">
+          <a itemprop="url" rel="author" href="<?= profileLink($contest->owner()) ?>">
             <span itemprop="name"><?= $contest->owner()->displayName() ?></span>
           </a>
         </span>
@@ -102,7 +102,7 @@
             <? $width = $contest->contestProgress()->days/$contest->contestLength() > 1 ? 1 : $contest->contestProgress()->days/$contest->contestLength() ?>
             <td class="progress-bar" style="width: <?= $width*949 ?>px"></td>
 
-            <? //--- DISABLED FOR MENSHEALTH ------------?> 
+            <? //--- DISABLED FOR MENSHEALTH ------------?>
             <?/* foreach($contest->earlyPrizes() as $prize):?>
               <td class="prize" style="margin-left: <?= $prize->days/$contest->contestLength()*947 ?>px;">
                 <div class="prize-desription">
@@ -113,7 +113,7 @@
               </td>
             <? endforeach; */?>
             <? //-------------- END -----------------?>
-            
+
           </tr>
           <tr class="start-dates">
             <? foreach ( vt_contest::$_PERIODS as $period ): ?>
@@ -137,7 +137,7 @@
         <div class="prepend-half append-bottom">
           <?= nl2br($contest->description) ?>
         </div>
-		<? //--- DISABLED FOR MENSHEALTH ------------?> 
+		<? //--- DISABLED FOR MENSHEALTH ------------?>
         <? /*
         <div class="span-4 prepend-half">Prizes:
           <div class="giant">
@@ -178,7 +178,7 @@
             </div>
           <? endif ?>
         <? else: ?>
-		  <? //--- DISABLED FOR MENSHEALTH ------------?> 
+		  <? //--- DISABLED FOR MENSHEALTH ------------?>
           <? /*
           <? if ( $this->auth_user->hasJoined( $contest ) ): ?>
             <? if ( $contest->allowEntries() ): ?>

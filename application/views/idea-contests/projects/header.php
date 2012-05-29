@@ -33,7 +33,7 @@
           </a>
         <? endif ?>
         <ul class="project-info">
-          <li>Held by: <a href="<?= site_url('profile/'.$project->owner()->_uri->user_name.'/') ?>"><?= $project->owner()->_html->displayName() ?></a>
+          <li>Held by: <a href="<?= profileLink($project->owner()) ?>"><?= $project->owner()->_html->displayName() ?></a>
             <? if( $this->auth_user->canMessage($project->owner()) ): ?>
             ( <a href="#" id="send-message">Send Message</a> )
             <? endif ?>
