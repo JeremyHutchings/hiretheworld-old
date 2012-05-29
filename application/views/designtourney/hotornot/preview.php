@@ -6,7 +6,7 @@
 <?= form_hidden('code', $code); ?>
 <?= form_hidden('is_preview', true); ?>
 <div id="container" class="container hot-or-not-preview">
-  <h1>Help rate the entries in <a href="/profile/<?= $project->owner()->user_name ?>"><?= $project->owner()->displayName(false) ?></a>'s <?= strtolower($project->getContestTypeName()) ?> design contest!</h1>
+  <h1>Help rate the entries in <a href="profileLink($project->owner())"><?= $project->owner()->displayName(false) ?></a>'s <?= strtolower($project->getContestTypeName()) ?> design contest!</h1>
   <h2>Preview the <?= $project->numberOfEntries($entry_rating, array('dt_entries.deleted' => 0, 'dt_entries.withdrawn' => 0), true) ?> entries and then <a class="js-start-rating-btn" href="<?= $rate_link ?>">start rating</a></h2>
   <?
     if( $project->hot_or_not_public != NULL )

@@ -183,7 +183,10 @@ $(function(){
     if( interview_thread.length )
     {
       interview_thread.htwScroll({height: height + 'px', width: '475px'});
-      interview_thread.scrollToEnd();
+
+      // Scroll to the end only if we have more than 1 comment
+      if( $('.comment', this).length > 1 )
+        interview_thread.scrollToEnd();
     }
   });
 

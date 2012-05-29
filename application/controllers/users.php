@@ -1304,6 +1304,15 @@ class Users extends CI_Controller {
     $this->load->view('ajax-response', $data);
   }
 
+  function privateProfile()
+  {
+    $data['view'] = 'profile/private-header';
+    $data['page_title'] = 'Private Profile';
+    $data['page_description'] = 'This user has a private profile.';
+    $data['assets'] = get_assets('users/privateProfile');
+    $this->load->view('includes/main', $data);
+  }
+
   function profile($username = '', $viewPublic = null)
   {
     if( !$username and !$this->auth_user->loggedIn() )

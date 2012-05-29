@@ -16,7 +16,7 @@
 
     <div class = "span-24 last bg-dark-grey candidate-header top append-bottom">
       <div class="span-2 last align-center" id = "avatar-container">
-        <a href="<?= site_url('profile/'.$candidate->_uri->user_name.'/') ?>" class="font-blue">
+        <a href="<?= profileLink($candidate) ?>" class="font-blue">
           <img width = "60px" src="<?= $candidate->avatar(60) ?>" />
         </a>
         <? $badge = $candidate->getBadge('htw-approved'); ?>
@@ -28,7 +28,7 @@
 
       <div class="span-22 last">
         <div class = "span-22 header-lg last">
-          <a href="<?= site_url('profile/'.$candidate->user_name) ?>" title="view candidate"><strong><?= $candidate->_html->displayName(false) ?></strong></a>,
+          <a href="<?= profileLink($candidate) ?>" title="view candidate"><strong><?= $candidate->_html->displayName(false) ?></strong></a>,
           <?= $candidate->_html->title ?>
 
         <? if( $application->is('rejected') ): ?>
