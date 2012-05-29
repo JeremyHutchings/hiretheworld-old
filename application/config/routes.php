@@ -74,6 +74,7 @@ $route['users/contact-information/(:any)'] = 'settings';
 $route['profile'] = 'users/profile';
 $route['profile/(:any)/(:any)'] = 'users/profile/$1/$2';
 $route['profile/(:any)'] = 'users/profile/$1';
+$route['profile/privateProfile'] = 'users/privateProfile';
 
 // FOR NOW WE ARE GOING TO SEND PEOPLE DIRECTLY TO THE BROWSE PAGE
 // WHERE THEY SEE A LIST OF PEOPLE. IF WE WANT TO GO BACK TO THE

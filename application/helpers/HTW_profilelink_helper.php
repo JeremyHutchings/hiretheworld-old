@@ -32,7 +32,7 @@
 
     if ($user->isPrivate() && ($user->id != $CI->auth_user->id))
     {
-      return "#";
+      return site_url('profile/privateProfile');
     }
     else
     {
