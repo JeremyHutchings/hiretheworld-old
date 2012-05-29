@@ -654,7 +654,7 @@ class Tasks extends CI_Controller {
    * Runs at the BEGINNING of Security period
    *  creates invoices with billable amounts
    */
-  public function autoBillAssignments($verification = null)
+  public function autoBillAssignments($verification = null, $assignment_id = null)
   {
     // UPC code of crystal light.
     if( $verification != '6810006839' )
@@ -669,12 +669,17 @@ class Tasks extends CI_Controller {
     $period = date('YW', $period);
 
     // Get assignments that have a work diary update for the last pay period
-    $assignments = $this->db->select('fr_assignments.*')
-                            ->join('work_diary w', 'w.assignment_id = fr_assignments.id')
-                            ->where('w.pay_period', $period)
-                            ->order_by('start_date DESC')
-                            ->group_by('fr_assignments.id')
-                            ->get('fr_assignments')->result();
+    $this->db->select('fr_assignments.*')
+             ->join('work_diary w', 'w.assignment_id = fr_assignments.id')
+             ->where('w.pay_period', $period)
+             ->order_by('start_date DESC')
+             ->group_by('fr_assignments.id');
+
+    // Run for a specific assignment
+    if( $assignment_id != null )
+      $this->db->where('w.assignment_id', $assignment_id);
+
+    $assignments =  $this->db->get('fr_assignments')->result();
 
     $processed_objects = 0;
 
