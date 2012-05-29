@@ -42,6 +42,13 @@ class WorkDiary extends BaseModel
   public $new_offset;
   /** @var datetime */
   public $created_date;
+  /** @var long */
+  protected $original_timestamp;
+  /** @var long */
+  protected $original_start_timestamp;
+  /** @var long */
+  protected $original_end_timestamp;
+
 
   public static $_TYPES = array(
     'manual'    => 1,   // Freelancer manualy sent this update
@@ -113,6 +120,11 @@ class WorkDiary extends BaseModel
 
     $id = isset($postData['id']) ? $postData['id'] : 0;
 
+    // Save the client posted timestamps in the db so we can troubleshoot the offset adjustments if necessary
+    $postData['original_timestamp'] = $postData['timestamp'];
+    $postData['original_start_timestamp'] = $postData['start_timestamp'];
+    $postData['original_end_timestamp'] = $postData['end_timestamp'];
+
     // Java does timestamps in milliseconds while PHP uses seconds
     if(isset($postData['timestamp']))
       $postData['timestamp'] = round($postData['timestamp']/1000);
@@ -164,7 +176,7 @@ class WorkDiary extends BaseModel
     {
       // Attach this update to the last update
       $result = $this->get(array('assignment_id'=> $postData['assignment_id']), array('timestamp'=>'desc'), 1);
-      if($result)
+      if(count($result))
       {
         $latest = $result[0];
 
@@ -175,9 +187,9 @@ class WorkDiary extends BaseModel
           $offset = $postData['start_timestamp'] - $last_end->getTimestamp();
         }
 
-        $postData['timestamp'] = $postData['timestamp'] + $offset;
-        $postData['start_timestamp'] = $postData['start_timestamp'] + $offset;
-        $postData['end_timestamp'] = $postData['end_timestamp'] + $offset;
+        $postData['timestamp'] = $postData['timestamp'] - $offset;
+        $postData['start_timestamp'] = $postData['start_timestamp'] - $offset;
+        $postData['end_timestamp'] = $postData['end_timestamp'] - $offset;
       }
     }
 
