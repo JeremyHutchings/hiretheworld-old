@@ -296,7 +296,7 @@ system_log.id > $KM_LAST_RAN_FOR_THIS_QUERY AND
 system_log.object_type = 3 AND system_log.message_type = 62
 ;
 
--- Job Going into Moderation
+-- Event Name: Job Into Moderation
 
 SELECT
 system_log.id AS KM_LAST_RAN,
@@ -311,7 +311,7 @@ system_log.id > $KM_LAST_RAN_FOR_THIS_QUERY AND
 system_log.object_type = 3 AND system_log.message_type = 60
 ;
 
--- Job Getting Out of Moderation
+-- Event Name: Job Passed Moderation
 
 SELECT
 system_log.id AS KM_LAST_RAN,
@@ -383,15 +383,17 @@ system_log.id > $KM_LAST_RAN_FOR_THIS_QUERY AND
 system_log.message_type = 12066
 ;
 
--- Creating a draft contest
+-- Event Name: Created a Draft Contest
 
 SELECT
 system_log.id AS KM_LAST_RAN,
 users.user_name AS KM_PERSON,
-unix_timestamp(convert_tz(system_log.`modified`, 'America/Vancouver', 'UTC')) AS KM_TIME
+unix_timestamp(convert_tz(system_log.`modified`, 'America/Vancouver', 'UTC')) AS KM_TIME,
+dt_project_types.name as 'Contest Type'
 FROM system_log
 inner join dt_projects on system_log.object_key = dt_projects.id
 inner join users on dt_projects.owner_id = users.id
+inner join dt_project_types on dt_projects.project_type_id = dt_project_types.id
 WHERE
 users.exclude_from_analytics = 0 AND
 system_log.id > $KM_LAST_RAN_FOR_THIS_QUERY AND
@@ -399,15 +401,17 @@ system_log.object_type = 2 AND system_log.message_type = 108
 GROUP BY system_log.object_key
 ;
 
--- Contest goes live on the site
+-- Event Name: Contest Went Live
 
 SELECT
 system_log.id AS KM_LAST_RAN,
 users.user_name AS KM_PERSON,
-unix_timestamp(convert_tz(system_log.`modified`, 'America/Vancouver', 'UTC')) AS KM_TIME
+unix_timestamp(convert_tz(system_log.`modified`, 'America/Vancouver', 'UTC')) AS KM_TIME,
+dt_project_types.name as 'Contest Type'
 FROM system_log
 inner join dt_projects on system_log.object_key = dt_projects.id
 inner join users on dt_projects.owner_id = users.id
+inner join dt_project_types on dt_projects.project_type_id = dt_project_types.id
 WHERE
 users.exclude_from_analytics = 0 AND
 system_log.id > $KM_LAST_RAN_FOR_THIS_QUERY AND
@@ -473,7 +477,7 @@ system_log.id > $KM_LAST_RAN_FOR_THIS_QUERY AND
 system_log.message_type = 70150
 ;
 
--- Event Name: Uploaded File In Workroom
+-- Event Name: Uploaded File Inside Workroom
 SELECT
 system_log.id AS KM_LAST_RAN,
 users.user_name AS KM_PERSON,

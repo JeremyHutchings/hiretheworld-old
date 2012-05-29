@@ -163,8 +163,12 @@
 
     //interval is seconds
     $hours = (int)($t / 3600);
-    $mins = round(((($t / 3600) - $hours) * 60), 0);
+    $mins = ($t / 60) % 60;
     $seconds = $t % 60;
+
+    // Round up if we are not showing the seconds
+    if($seconds > 30 && !$include_seconds)
+      $mins += 1;
 
     $str = '';
     if ( $hours > 0 )
