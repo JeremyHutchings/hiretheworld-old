@@ -1,4 +1,4 @@
-CREATE ALGORITHM=UNDEFINED DEFINER=`root`@`localhost` SQL SECURITY DEFINER VIEW `fr_combined_payments` AS
+CREATE  OR REPLACE ALGORITHM=UNDEFINED DEFINER=`root`@`localhost` SQL SECURITY DEFINER VIEW `fr_combined_payments` AS
 select
 if((`a`.`id` is not null),`a`.`job_id`,`p`.`project_job_id`) AS `source_id`,
 sum((if((`l`.`attr` = 4),-(1),1) * `l`.`debit`)) AS `amount`,
@@ -12,4 +12,4 @@ where ((`l`.`project_id` is not null)
 	and (`l`.`project_id` = `l`.`x_project_id`)
 	and (`l`.`user_id` = `l`.`x_user_id`)) or ((isnull(`l`.`x_user_id`) or (`l`.`user_id` <> `l`.`x_user_id`))
 	and (`l`.`x_project_id` is not null))) and ((`l`.`attr` & 32768) = 0))
-group by if((`a`.`id` is not null),`a`.`job_id`,`p`.`project_job_id`)
+group by if((`a`.`id` is not null),`a`.`job_id`,`p`.`project_job_id`);
