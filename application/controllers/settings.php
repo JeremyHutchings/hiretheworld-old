@@ -553,26 +553,33 @@ class Settings extends CI_Controller {
       }
     }
 
-    if( $this->auth_user->isConnected() )
-    {
+    if( $this->auth_user->isConnected() ) {
       if( count($this->auth_user->autoShares()) > 0 )
         $this->session->set_usermsg(2, 'Awesome! We will begin sharing your work with the world.');
       else
         $this->session->set_usermsg(2, 'You\'re not sharing anything with the world anymore :(');
-    }
-    else
+    } else {
       $this->session->set_usermsg(3, 'You don\'t seem to be connected to any networks. Make sure you do that, so we can start sharing your work with the world!');
+    }
 
-    if ($this->db->where(array('user_id' => $this->auth_user->id, 'link_name' => 'Google+'))->get('users_links')->num_rows() == 0) {
-        $this->users_links->user_id = $this->auth_user->id;
-        $this->users_links->link_name = "Google+";
-        $this->users_links->url = $_POST[url];
-        $this->users_links->about_me = 1;
-        $this->users_links->save();
+    /**
+    *  If user has a Google+ record in users_links table, select and read the record; always populate the record with link name and user's url value
+    */
+    $u_links = $this->db->where(array('user_id' => $this->auth_user->id, 'link_name' => 'Google+'))->get('users_links')->result();
+
+    if (count($u_links) > 0) {
+      $this->users_links->read($u_links[0]->id);
+    }
+
+    if (count($u_links) == 0) {
         $this->session->set_usermsg(2, 'Success! Your Google+ account information has been updated');
     }
-    else 
-        $this->session->set_usermsg(3, 'Unsuccessful. Your Google+ account information is already added');
+
+    $this->users_links->user_id = $this->auth_user->id;
+    $this->users_links->link_name = "Google+";
+    $this->users_links->url = $_POST[url];
+    $this->users_links->about_me = 1;
+    $this->users_links->save();
 
     redirect('settings/social');
     return;

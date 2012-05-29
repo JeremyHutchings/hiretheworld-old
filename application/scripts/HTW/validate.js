@@ -298,6 +298,7 @@ jQuery.validator.addMethod("alpha", function(value, element) {
 }, "Please use letters only"
 );
 
+
 // Beanstream accepts MasterCard (International Diners?), Visa (Visa Electron?), American Express, Discover
 // We accept MasterCard, Visa ?
 // MasterCard /5[1-5]\d{14}/, 54* and 55* are Canada/US Diners Club cards and are treated as MasterCards Worldwide
