@@ -1,4 +1,5 @@
 ALTER TABLE mkt_metadata_niches ADD COLUMN niche_url VARCHAR(50);
+ALTER TABLE mkt_metadata_niches ADD COLUMN category_id INT(11) NULL;
 ALTER TABLE `mkt_metadata_niches` ADD UNIQUE INDEX (`niche_url`); 
 INSERT INTO mkt_metadata_niches (niche_name, niche_type) 
 VALUES  ('Blog Design', 1),
@@ -12,6 +13,12 @@ VALUES  ('Blog Design', 1),
 	('Sales And Marketing', 1);
 UPDATE mkt_metadata_niches SET niche_url = LOWER(REPLACE(TRIM(niche_name), ' ', '-'));
 UPDATE mkt_metadata_niches SET niche_url = 'realtors-and-realty' WHERE niche_name = "Realtors &amp; Realty";
+UPDATE mkt_metadata_niches SET niche_type = 1 WHERE niche_type IS NULL;
+
+UPDATE mkt_metadata_niches SET category_id = 25 WHERE id IN (1, 3, 5, 8, 10, 11, 12, 13, 14, 18, 19, 20, 24);
+UPDATE mkt_metadata_niches SET category_id = 5 WHERE id IN (2, 7, 9, 21, 21, 22, 25);
+UPDATE mkt_metadata_niches SET category_id = 8 WHERE id IN (15, 16, 17, 26, 27);
+UPDATE mkt_metadata_niches SET category_id = 6 WHERE id IN (23);
 
 /* web development */
 UPDATE skills_and_subcategories SET category_id = 1 WHERE id = 2487;

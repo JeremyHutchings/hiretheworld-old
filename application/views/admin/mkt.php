@@ -13,7 +13,8 @@
 </div>
 
 <div class="niche-box">
-  <a href="#" id="niche-button" class="action small multi-click">Add Niche</a>
+  <a href="#" id="niche-button" class="action small right multi-click">Add Niche</a>
+  <hr class="space"/>
   <div class="niche-error"> </div>
   <div class="niche-input hidden">
     <?= form_open('admin/addNiche') ?>
@@ -21,6 +22,8 @@
     <?= form_input(array('name' => 'name', 'id' => 'name')) ?>
     <?= form_label('Niche URL:', 'niche_url') ?><br/>
     <?= form_input(array('name' => 'niche_url', 'id' => 'niche_url')) ?>
+    <?= form_label('Niche Category:', 'niche_category') ?>
+    <?= form_dropdown('niche_category', $nicheCategories) ?>
     <?= form_label('Niche Type:', 'niche_type') ?>
     <?= form_dropdown('niche_type', $nicheTypes) ?>
     <?= form_hidden('url', $url) ?>

@@ -1232,11 +1232,12 @@ class Admin extends CI_Controller {
       $name = $this->input->post('name');
       $nicheUrl = $this->input->post('niche_url');
       $nicheType = $this->input->post('niche_type');
+      $nicheCategory = $this->input->post('niche_category');
       $url = $this->input->post('url');
 
       if(strlen(trim($name))>0)
       {
-        $this->db->insert('mkt_metadata_niches', array('niche_name' => $name, 'niche_url' => $nicheUrl, 'niche_type' => $nicheType));
+        $this->db->insert('mkt_metadata_niches', array('niche_name' => $name, 'niche_url' => $nicheUrl, 'niche_type' => $nicheType, 'category_id' => $nicheCategory));
       }
       redirect($url);
     }
@@ -1557,6 +1558,11 @@ class Admin extends CI_Controller {
         $nicheTypes = $this->db->get('mkt_metadata_niches_types')->result();
         foreach ($nicheTypes as $nicheType) {
           $data['nicheTypes'][$nicheType->id] = $nicheType->mkt_metadata_niche_type;
+        }
+
+        $nicheCategories = $this->db->where('fr_ready', 1)->order_by('display_order')->get('categories')->result();
+        foreach ($nicheCategories as $nicheCategory) {
+          $data['nicheCategories'][$nicheCategory->id] = $nicheCategory->name;
         }
 
         $data['assets'] = get_assets('admin/mkt');
