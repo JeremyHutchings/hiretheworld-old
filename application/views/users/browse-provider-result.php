@@ -26,7 +26,7 @@
         <div class="span-11 header-lg">
           <a rel="author" href="<?= site_url('profile/'.$contractor->_uri->user_name) ?>" title="view complete profile"><?= $contractor->_html->displayName(false) ?></a>
         </div>
-        <a class="action span-2 right" href="<?= site_url('profile/'.$contractor->user_name.'#hire-me', true) ?>" title="Hire <?= $contractor->displayName(false) ?> for a project">Hire</a>
+        <a class="action span-2 right" href="<?= site_url('profile/'.$contractor->user_name.'#hire-me', true) ?>" title="Hire <?= $contractor->displayName(false) ?> for a project">Invite</a>
         <? if ($this->auth_user->childModel('fr_user')->numberOfJobs('active', true) > 0): ?>
           <?
             // manually create the dropdown list here because we want to exclude users who have withdrawn
