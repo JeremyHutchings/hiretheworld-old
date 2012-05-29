@@ -787,11 +787,13 @@ class Jobs extends CI_Controller {
             if ($this->job->deposit() == 0)  //if a basic job
             {
               $this->session->set_usermsg(2, 'Congratulations on posting your new job! We will be reviewing your project over the next little while to ensure it meets our <a href="http://hiretheworld.zendesk.com/entries/20704772-the-job-moderation-process" target="HiretheWorld Help Centre">quality standards</a>. Once it is approved, it will be broadcast to thousands of potential candidates!');
+              $this->job->logMessage(Job::$_LOG_TYPES['job_into_moderation']);
             }
 
             else
             {
               $this->session->set_usermsg(2, 'Congratulations on posting your new job! We will be reviewing your project over the next little while to ensure it meets our <a href="http://hiretheworld.zendesk.com/entries/20704772-the-job-moderation-process" target="HiretheWorld Help Centre">quality standards</a>. Once it is approved, it will be broadcast to thousands of potential candidates! In the meantime, be sure to add a payment method to show candidates you\'re ready to start hiring!');
+              $this->job->logMessage(Job::$_LOG_TYPES['job_into_moderation']);
             }
           }
 
