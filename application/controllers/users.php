@@ -1304,6 +1304,15 @@ class Users extends CI_Controller {
     $this->load->view('ajax-response', $data);
   }
 
+  function privateProfile()
+  {
+    $data['view'] = 'profile/private-header';
+    $data['page_title'] = 'Private Profile';
+    $data['page_description'] = 'This user has a private profile.';
+    $data['assets'] = get_assets('users/privateProfile');
+    $this->load->view('includes/main', $data);
+  }
+
   function profile($username = '', $viewPublic = null)
   {
     if( !$username and !$this->auth_user->loggedIn() )
@@ -1858,7 +1867,6 @@ class Users extends CI_Controller {
 
         $html = $this->load->view('users/designtourney-invoice', $data, true);
       }
-      // @TODO what is payment type 'assignment' ?
       elseif ( $this->invoice->isAction('subsystem_fr') && ( $this->invoice->isAction('fr_payment') || $this->invoice->isAction('fr_autobill') ) )
       {
         $html = $this->load->view('users/freelance-invoice', $data, true);

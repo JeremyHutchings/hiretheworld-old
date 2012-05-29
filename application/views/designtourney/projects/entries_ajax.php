@@ -241,7 +241,7 @@
                     </a>
                   </li>
                   <li class="name <?= $project->winnersSelected() ? 'closed-contest' : '' ?>">
-                    <a rel="author" href="<?= site_url('profile/'.$entry->designer()->_uri->user_name) ?>" title="view <?= $entry->designer()->_html->user_name ?>'s profile" class="<?= $entry->isWinner() ? 'action small narrow' : '' ?>">
+                    <a rel="author" href="<?= profileLink($entry->designer()) ?>" title="view <?= $entry->designer()->_html->user_name ?>'s profile" class="<?= $entry->isWinner() ? 'action small narrow' : '' ?>">
                       <span itemprop="author"><?=  $entry->designer()->_html->user_name ?></span>
                     </a>
                   </li>

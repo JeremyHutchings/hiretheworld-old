@@ -37,7 +37,7 @@
                 <?= $entry->date("F j, Y") ?>
                 <br/>
                 <span class="bold">Submitted by:</span>
-                <a href="<?= site_url('profile/'.$entry->user()->_uri->user_name) ?>" target="_blank"><?= $entry->user()->_html->user_name ?></a>
+                <a href="<?= profileLink($entry->user()) ?>" target="_blank"><?= $entry->user()->_html->user_name ?></a>
               </div>
             </div>
             <div class="span-7 last hidden video_right">

@@ -86,7 +86,7 @@
           </strong>
         </div>
         <div class="span-6 last prepend-top">
-          <a href="<?= site_url('profile/'.$job->owner()->_uri->user_name) ?>" title="View Full Profile">View Full Profile</a>
+          <a href="<?= profileLink($job->owner()) ?>" title="View Full Profile">View Full Profile</a>
         </div>
       </div>
     </div>
@@ -112,7 +112,7 @@
         <div class = "span-20 last contract-header">
           <div class = "span-20 last top">
             <div class="span-1 align-center" id = "avatar-container">
-              <a href="<?= site_url('profile/') . $job->owner()->_uri->user_name ?>" class="font-blue">
+              <a href="<?= profileLink($job->owner()) ?>" class="font-blue">
                 <img src="<?= $job->owner()->avatar(68) ?>" class="avatar"  alt ="<?= $job->owner()->_html->displayName() ?>"/>
               </a>
             </div>
