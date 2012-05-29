@@ -64,7 +64,7 @@
           </strong>
         </div>
         <div class="span-6 last prepend-top">
-          <a href="<?= site_url('profile/'.$job->owner()->_uri->user_name) ?>" title="View Full Profile">View Full Profile</a>
+          <a href="<?= profileLink($job->owner()) ?>" title="View Full Profile">View Full Profile</a>
         </div>
       </div>
     </div>

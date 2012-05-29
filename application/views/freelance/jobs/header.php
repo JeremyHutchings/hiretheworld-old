@@ -5,7 +5,7 @@
       <div class="notification-message-content">
         <strong>Congratulations!</strong><br />
         <div class="span-17">
-          <a href="<?= site_url('profile/'.$job->owner()->_uri->user_name) ?>"><strong><? echo $job->owner()->_html->displayName(); ?></strong></a> wants to hire you for this project. Do you wish to accept this project?
+          <a href="<?= profileLink($job->owner()) ?>"><strong><? echo $job->owner()->_html->displayName(); ?></strong></a> wants to hire you for this project. Do you wish to accept this project?
           <? if ($job->owner()->hasUnverifiedPaymentMethods() || (!$job->owner()->canVerifyBalance($job->candidate($this->auth_user)->terms()->upfrontPaymentTotal()))): ?>
             <div>
               Warning: This employer does not have enough funds to cover the initial escrow deposit.  No funds will be released from this project until they are verified.
@@ -42,7 +42,7 @@
     </h1>
     <div class = "span-20">Posted by:
       <span itemprop="performers" itemscope="itemscope" itemType="http://schema.org/Person">
-        <a itemprop="url" rel="author" href="<?= site_url('profile/'.$job->owner()->_uri->user_name) ?>">
+        <a itemprop="url" rel="author" href="<?= profileLink($job->owner()) ?>">
           <span itemprop="name"><?= $job->owner()->_html->displayName() ?></span></a>
       </span>
       <? if( $this->auth_user->canMessage($job->owner()) ): ?>
