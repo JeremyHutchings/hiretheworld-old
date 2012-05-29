@@ -11,6 +11,8 @@
     $og_title = '';
   if( empty( $incentives_class ) )
     $incentives_class = 'span-24';
+  if( empty($object_type) )
+    $object_type = '';
 ?>
 <div class="span-24 append-bottom">
   <div class="social-widget pending social-sharing-widget-vert <?= $incentives_class ?>">
@@ -37,4 +39,9 @@
     <div class="tweet-box">
     </div>
   </div>
+  <?= form_hidden('share_ref', $share_ref) ?>
+  <?= form_hidden('share_link', $share_link) ?>
+  <?= form_hidden('og_title', $og_title) ?>
+  <?= form_hidden('objectType', $object_type) ?>
+  <?= form_hidden('objectId', $object_id) ?>
 </div>
