@@ -1,0 +1,1 @@
+<p><?=$user_name ?>(<?=$user_id ?>) has reached their <?=($daily ? 'daily' : 'weekly') ?> referral email limit.</p>

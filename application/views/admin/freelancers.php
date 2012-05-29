@@ -14,6 +14,7 @@
           }
           while( $period->next() );
           ?>
+          <th>Total</th>
         </tr>
       </thead>
       <tbody>
@@ -25,17 +26,20 @@
           <? foreach( $period as $key=>$name ) : ?>
             <td><?= ( isset($total_users_key[$key]) ) ? $total_users_key[$key] : ' ' ?></td>
           <? endforeach ?>
+          <td>&nbsp;</td>
         </tr>
 
         <? // NEW INACTIVE FREELANCERS // ?>
         <tr>
           <td><strong>New Prospective Freelancers</strong></td>
           <? $period->set($start_date) ?>
+          <? $total = 0; ?>
           <? do { ?>
             <? $num = 0 ?>
             <? foreach ( $new_inactive_freelancers as $index=>$cur ) : ?>
               <? if( $cur->array_key == $period->key() ) : ?>
                 <? $num = $cur->cnt ?>
+                <? $total += $num ?>
                 <? unset($new_inactive_freelancers[$index]) ?>
                 <? break ?>
               <? endif ?>
@@ -49,6 +53,14 @@
               <a href="<?= site_url('admin/listUsers').'?'.implode('&',$filter) ?>"><?= $num ?></a>
             </td>
           <? } while( $period->next() ) ; ?>
+          <td>
+              <?
+              $filter = array(
+                'prospective_freelancer[min]='.$period->startDate(),
+                'prospective_freelancer[max]='.$period->endDate());
+               ?>
+            <a href="<?= site_url('admin/listUsers').'?'.implode('&',$filter) ?>"><?= $total ?></a>
+          </td>
         </tr>
 
         <? // TOTAL FREELANCERS // ?>
@@ -58,22 +70,24 @@
           <? foreach( $period as $key=>$name ) : ?>
             <td>
               <? if( isset($total_freelancers_key[$key]) ): ?>
-              <?
-              $filter = array(
-                'activity[entries]=on',
-                'activity[applications]=on');
-               ?>
-              <a href="<?= site_url('admin/listUsers').'?'.implode('&',$filter) ?>">
-                <?= $total_freelancers_key[$key] ?>
-              </a>
-            <? else: ?>
-              &nbsp;
-            <? endif; ?>
+                <?
+                $filter = array(
+                  'activity[entries]=on',
+                  'activity[applications]=on');
+                 ?>
+                <a href="<?= site_url('admin/listUsers').'?'.implode('&',$filter) ?>">
+                  <?= $total_freelancers_key[$key] ?>
+                </a>
+              <? else: ?>
+                &nbsp;
+              <? endif; ?>
             </td>
           <? endforeach ; ?>
+          <td>&nbsp;</td>
         </tr>
 
         <? foreach($skills as $skill) : ?>
+          <? $total = 0 ?>
           <? if($skill == 'total') : ?>
             <tr class="clickable total details-skills">
               <td class="top-line"><strong>Skills Breakdown</strong></td>
@@ -85,14 +99,15 @@
             <? foreach( $period as $key=>$name ) : ?>
               <td class="<?= $skill == 'total' ? 'top-line' : '' ?>">
                 <? if( isset($freelancer_skill_breakdown[$key][$skill]) ) : ?>
-                <?
-                $filter = array(
-                  'registration_date[min]='.$period->firstDate(),
-                  'registration_date[max]='.$period->lastDate(),
-                  'skill='. urlencode($skill),
-                  'freelancers_only=on');
-                 ?>
+                  <?
+                  $filter = array(
+                    'registration_date[min]='.$period->firstDate(),
+                    'registration_date[max]='.$period->lastDate(),
+                    'skill='. urlencode($skill),
+                    'freelancers_only=on');
+                  ?>
                   <? if($skill != 'total') : ?>
+                    <? $total += $freelancer_skill_breakdown[$key][$skill] ?>
                     <a title="<?= $skill ?>" href="<?= site_url('admin/listUsers') . '?' . implode('&', $filter) ?>"><?= $freelancer_skill_breakdown[$key][$skill] ?></a>
                   <? else : ?>
                     <?= $freelancer_skill_breakdown[$key][$skill] ?>
@@ -102,6 +117,20 @@
                 <? endif ?>
               </td>
             <? endforeach ?>
+            <td class="<?= $skill == 'total' ? 'top-line' : '' ?>">
+              <? if( $total > 0 ) : ?>
+                <?
+                $filter = array(
+                  'registration_date[min]='.$period->startDate(),
+                  'registration_date[max]='.$period->endDate(),
+                  'skill='. urlencode($skill),
+                  'freelancers_only=on');
+                ?>
+                <a title="<?= $skill ?>" href="<?= site_url('admin/listUsers') . '?' . implode('&', $filter) ?>"><?= $total ?></a>
+              <? else : ?>
+                &nbsp;
+              <? endif ?>
+            </td>
           </tr>
         <? endforeach ?>
 
@@ -118,17 +147,20 @@
               <? endif ?>
             </td>
           <? endforeach ?>
+          <td class="top-line">&nbsp;</td>
         </tr>
 
         <? // ACTIVE FREELANCERS // ?>
         <tr>
           <td><strong>&nbsp;&nbsp;Active</strong></td>
           <? $period->set($start_date) ?>
+          <? $total = 0 ?>
           <? do { ?>
             <? $num = 0 ?>
             <? foreach ( $active_freelancers as $index=>$cur ) : ?>
               <? if( $cur->array_key == $period->key() ) : ?>
                 <? $num = $cur->cnt ?>
+                <? $total += $num ?>
                 <? unset($active_freelancers[$index]) ?>
                 <? break ?>
               <? endif ?>
@@ -142,17 +174,27 @@
               <a href="<?= site_url('admin/listUsers').'?'.implode('&',$filter) ?>"><?= $num ?></a>
             </td>
           <? } while( $period->next() ) ; ?>
+          <td>
+            <?
+            $filter = array(
+              'active_freelancer[min]='.$period->startDate(),
+              'active_freelancer[max]='.$period->endDate());
+             ?>
+            <a href="<?= site_url('admin/listUsers').'?'.implode('&',$filter) ?>"><?= $total ?></a>
+          </td>
         </tr>
 
         <? // NEW FREELANCERS // ?>
         <tr>
           <td><strong>&nbsp;&nbsp;New</strong></td>
           <? $period->set($start_date) ?>
+          <? $total = 0 ?>
           <? do { ?>
             <? $num = 0 ?>
             <? foreach ( $new_freelancers as $index=>$cur ) : ?>
               <? if( $cur->array_key == $period->key() ) : ?>
                 <? $num = $cur->cnt ?>
+                <? $total += $num ?>
                 <? unset($new_freelancers[$index]) ?>
                 <? break ?>
               <? endif ?>
@@ -167,17 +209,28 @@
               <a href="<?= site_url('admin/listUsers').'?'.implode('&',$filter) ?>"><?= $num ?></a>
             </td>
           <? } while( $period->next() ) ; ?>
+          <td>
+            <?
+            $filter = array(
+              'active_freelancer[min]='.$period->startDate(),
+              'active_freelancer[max]='.$period->endDate(),
+              'active_freelancer[new]=on');
+            ?>
+            <a href="<?= site_url('admin/listUsers').'?'.implode('&',$filter) ?>"><?= $total ?></a>
+          </td>
         </tr>
 
         <? // REPEAT FREELANCERS // ?>
         <tr>
           <td><strong>&nbsp;&nbsp;Repeat</strong></td>
           <? $period->set($start_date) ?>
+          <? $total = 0 ?>
           <? do { ?>
             <? $num = 0 ?>
             <? foreach ( $repeat_freelancers as $index=>$cur ) : ?>
               <? if( $cur->array_key == $period->key() ) : ?>
                 <? $num = $cur->cnt ?>
+                <? $total += $num ?>
                 <? unset($repeat_freelancers[$index]) ?>
                 <? break ?>
               <? endif ?>
@@ -192,6 +245,16 @@
               <a href="<?= site_url('admin/listUsers').'?'.implode('&',$filter) ?>"><?= $num ?></a>
             </td>
           <? } while( $period->next() ) ; ?>
+
+          <td>
+            <?
+            $filter = array(
+              'active_freelancer[min]='.$period->startDate(),
+              'active_freelancer[max]='.$period->endDate(),
+              'active_freelancer[repeat]=on');
+            ?>
+            <a href="<?= site_url('admin/listUsers').'?'.implode('&',$filter) ?>"><?= $total ?></a>
+          </td>
         </tr>
 
       </tbody>

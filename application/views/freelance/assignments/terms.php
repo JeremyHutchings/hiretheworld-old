@@ -7,8 +7,8 @@
 
   <span class="span-17 last header-lg">
     Contract between
-    <a href="<?= site_url('profile/'.$assignment->client()->_uri->user_name.'/') ?>"><?= $assignment->client()->_html->displayName(false) ?></a> (employer) and
-    <a href="<?= site_url('profile/'.$assignment->provider()->_uri->user_name.'/') ?>"><?= $assignment->provider()->_html->displayName(false) ?></a> (freelancer)
+    <a href="<?= profileLink($assignment->client()) ?>"><?= $assignment->client()->_html->displayName(false) ?></a> (employer) and
+    <a href="<?= profileLink($assignment->provider()) ?>"><?= $assignment->provider()->_html->displayName(false) ?></a> (freelancer)
   </span>
 
   <div class="span-17 prepend-top">
