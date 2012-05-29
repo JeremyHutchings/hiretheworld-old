@@ -1858,7 +1858,6 @@ class Users extends CI_Controller {
 
         $html = $this->load->view('users/designtourney-invoice', $data, true);
       }
-      // @TODO what is payment type 'assignment' ?
       elseif ( $this->invoice->isAction('subsystem_fr') && ( $this->invoice->isAction('fr_payment') || $this->invoice->isAction('fr_autobill') ) )
       {
         $html = $this->load->view('users/freelance-invoice', $data, true);
