@@ -26,10 +26,10 @@
       <? 
         if(!empty($jobs[$i]->user_name))
         {
-          $candidates = array($jobs[$i]->user_name.'|'.$jobs[$i]->total_paid => $jobs[$i]->user_name.' - $'.$jobs[$i]->total_paid);
+          $candidates = array($jobs[$i]->user_name.'|'.$jobs[$i]->total_earned => $jobs[$i]->user_name.' - $'.$jobs[$i]->total_earned);
           $skip =$i;
           while($skip+1<$jobTotal && $jobs[$skip+1]->id == $job->id){
-           $candidates[$jobs[$skip+1]->user_name.'|'.$jobs[$skip+1]->total_paid] = $jobs[$skip+1]->user_name.' - $'.$jobs[$skip+1]->total_paid;
+           $candidates[$jobs[$skip+1]->user_name.'|'.$jobs[$skip+1]->total_earned] = $jobs[$skip+1]->user_name.' - $'.$jobs[$skip+1]->total_earned;
             $skip++;
           }
           $i=$skip; 
@@ -60,7 +60,7 @@
           <? if(!empty($jobs[$i]->user_name)): ?>
             <?= form_dropdown('candidates',$candidates) ?>
           <? else: ?>
-            No one hired.
+            No applicants available.
           <? endif ?>
         </td>
         <td>

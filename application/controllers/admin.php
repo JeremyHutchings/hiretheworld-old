@@ -1481,17 +1481,16 @@ class Admin extends CI_Controller {
 
         if($selected == 'selected' || $selected == 'rejected')
         {
-          $this->db->where('fr_jobs.mkt_material_checked', 1);
           if($selected == 'selected')
           {
             if(!empty($niche))
-              $this->db->where('fr_jobs.id IN (SELECT `mkt_metadata_source_id` AS id FROM `mkt_metadata_all_niches` WHERE `mkt_metadata_niche_id` = '.$niche.' AND mkt_metadata_type_id = 2)');
-            else
-              $this->db->where('fr_jobs.id IN (SELECT job_id FROM mkt_metadata_job)');
+              $this->db->where('job_id IN (SELECT `mkt_metadata_source_id` AS id FROM `mkt_metadata_all_niches` WHERE `mkt_metadata_niche_id` = '.$niche.' AND mkt_metadata_type_id = 2)');
+            $data['jobs'] = $this->db->join('fr_jobs', 'fr_jobs.id = job_id')->get('mkt_metadata_job')->result();
           }
           elseif($selected == 'rejected')
-            $this->db->where('fr_jobs.id NOT IN (SELECT job_id FROM mkt_metadata_job)');
-          $data['jobs'] = $this->db->get('fr_jobs')->result();
+          {
+            $data['jobs'] = $this->db->where('fr_jobs.id NOT IN (SELECT job_id FROM mkt_metadata_job) AND fr_jobs.mkt_material_checked = 1')->get('fr_jobs')->result();
+          }
         }
         else
         {
@@ -1501,7 +1500,7 @@ class Admin extends CI_Controller {
             (SELECT SUM(amt_total) FROM invoices
             JOIN projects ON invoices.project_id= projects.project_id
             JOIN fr_assignments ON projects.project_job_id = fr_assignments.id
-            WHERE fr_assignments.job_id = fr_jobs.id AND (invoices.action & 0xFF000000) = 0x02000000 AND secondary_user_id IS NOT NULL) AS total_paid,
+            WHERE fr_assignments.job_id = fr_jobs.id AND (invoices.action & 0xFF000000) = 0x02000000 AND secondary_user_id IS NOT NULL) AS total_earned,
             fr_jobs.*', false)
           ->join('fr_candidates', 'fr_candidates.job_id = fr_jobs.id')
           ->join('users', 'fr_candidates.provider_id = users.id')
