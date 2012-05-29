@@ -89,6 +89,9 @@ class Api extends CI_Controller
       return $ret;
     }
 
+    // Update user's virtual office version
+    $this->api_user->updateVOLastUpdate($this->input->post('version'));
+
     // Parse requested action
     if( $action != 'checkModelAPI' and method_exists($this, $action) )
     {
