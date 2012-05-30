@@ -25,9 +25,12 @@ class Regenerate_BP extends CI_Controller
   }
 
   /**
-   * this is the last public function in this controller: all subsequent
+   * This is the last public function in this controller: all subsequent
    * functions should be protected or private, and should be run from
-   * this function
+   * this function.
+   *
+   * Remember to refer to bp_* tables as tmp_bp_* because these tables
+   * have not been renamed yet.
    */
   public function process($verification = null)
   {
@@ -111,6 +114,67 @@ class Regenerate_BP extends CI_Controller
       INNER JOIN addresses AS a ON f.user_id = a.user_id
       WHERE a.change_date = (SELECT MAX(change_date) FROM addresses AS a2 WHERE f.user_id = a2.user_id)
       GROUP BY f.user_id;
+    ', 'PRIMARY KEY (user_id)');
+
+    // total earned per contract
+    $this->createTable('bp_fr_earned', '
+      SELECT p.project_owner_id AS employer_id, a.provider_id AS freelancer_id, p.project_id, SUM(IF(l.attr = 4, -1, 1) * l.debit) AS amount, MAX(l.modified) AS date
+      FROM ledger AS l
+      INNER JOIN projects AS p ON l.project_id = p.project_id
+      INNER JOIN fr_assignments AS a ON p.project_job_id = a.id
+      INNER JOIN tmp_bp_freelancers AS f ON a.provider_id = f.user_id
+      WHERE (l.attr & 32768 = 0)
+        AND l.status = 1
+        AND ((l.attr = 4 AND l.project_id = l.x_project_id AND l.user_id = l.x_user_id) OR ((l.x_user_id IS NULL OR l.user_id != l.x_user_id) AND l.x_project_id IS NOT NULL))
+        AND p.project_id = l.project_id
+        AND p.project_type = 101
+        AND l.type IN (0, 1056)
+      GROUP BY p.project_id, a.provider_id;
+    ', 'KEY (employer_id), KEY (freelancer_id), KEY (project_id)');
+
+    // total earned per contest
+    $this->createTable('bp_dt_earned', '
+      SELECT d.owner_id AS employer_id, e.designer_id AS freelancer_id, p.project_id, MAX(w.confirmed) AS date, SUM(z.amount) AS amount
+      FROM dt_projects_winners AS w
+      INNER JOIN dt_projects AS d ON w.project_id = d.id
+      INNER JOIN dt_entries AS e ON w.entry_id = e.id
+      INNER JOIN dt_prizes AS z ON w.project_id = z.project_id AND w.prize_rank = z.prize_rank
+      INNER JOIN projects AS p ON w.project_id = p.project_job_id AND p.project_type = 2
+      INNER JOIN tmp_bp_freelancers AS f ON e.designer_id = f.user_id
+      WHERE w.confirmed IS NOT NULL
+      GROUP BY d.id, d.owner_id, e.designer_id;
+    ', 'KEY (employer_id), KEY (freelancer_id), KEY (project_id)');
+
+    // total earned by freelancer
+    $this->createTable('bp_earned', '
+      SELECT
+        a.user_id,
+        tf.date AS fr_date,
+        tf.amount AS fr_amount,
+        td.date AS dt_date,
+        td.amount AS dt_amount,
+        IF(tf.date > td.date, tf.date, td.date) AS earned_date,
+        IF(tf.amount IS NULL, 0, tf.amount) + IF(td.amount IS NULL, 0, td.amount) AS earned_amount
+
+      FROM tmp_bp_freelancers AS a
+
+      LEFT JOIN
+
+      (
+        SELECT freelancer_id AS user_id, MAX(date) AS date, SUM(amount) AS amount
+        FROM tmp_bp_fr_earned
+        GROUP BY freelancer_id
+      ) AS tf ON a.user_id = tf.user_id
+
+      LEFT JOIN
+
+      (
+        SELECT freelancer_id AS user_id, MAX(date) AS date, SUM(amount) AS amount
+        FROM tmp_bp_dt_earned
+        GROUP BY freelancer_id
+      ) AS td ON a.user_id = td.user_id
+
+      WHERE tf.user_id IS NOT NULL OR td.user_id IS NOT NULL
     ', 'PRIMARY KEY (user_id)');
 
     // bulk rename temporary tables into real tables
