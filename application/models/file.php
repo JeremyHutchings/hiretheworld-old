@@ -553,6 +553,13 @@ class File extends BaseModel
     {
       $content = $CI->s3->getObject($this->hashed_name, $this->type()->bucket);
       $location = self::$_UPLOAD_PATH.$this->hashed_name;
+      $dirpos = strpos($this->hashed_name, '/', 0);
+      $path = self::$_UPLOAD_PATH.substr($this->hashed_name, 0, $dirpos);
+      var_dump($path);
+      if ($dirpos)
+      {
+        mkdir($path);
+      }
       file_put_contents($location, $content);
     }
     else
@@ -584,7 +591,7 @@ class File extends BaseModel
     }
 
     if(!empty($thumbBucketName))
-      $bucketname = $this->type()->$thumbBucketName;
+      $bucketname = $thumbBucketName;
     else
       $bucketname = $this->type()->thumb_bucket;
 
@@ -610,7 +617,13 @@ class File extends BaseModel
       unlink($thumb);
 
     if( $this->is('confirmed') )
-        unlink($location);
+    {
+      unlink($location);
+      if(isset($dirpos))
+      {
+        rmdir($path);
+      }
+    }
 
     return $success;
     // @todo: create a small thumbnail for sidebar portfolio section
@@ -920,7 +933,7 @@ class File extends BaseModel
    * Return true if the rename succeeded.
    *
    * @param string
-   * @param bool
+   * @return bool
    */
   public function renameToS3($target)
   {
