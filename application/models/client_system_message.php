@@ -124,7 +124,7 @@ class Client_System_Message extends BaseModel
 
     if(isset($conditions['user_id']))
     {
-      $this->db->where('(users IS NULL OR users LIKE '.$this->db->escape_like_str('%'.$conditions['user_id'].'%').')');
+      $this->db->where('(users IS NULL OR users LIKE '.$this->db->escape_like_str("'%".$conditions['user_id']."'%").')');
       unset($conditions['user_id']);
     }
 

@@ -125,9 +125,17 @@ class WorkDiary extends BaseModel
     $id = isset($postData['id']) ? $postData['id'] : 0;
 
     // Save the client posted timestamps in the db so we can troubleshoot the offset adjustments if necessary
+    $id = isset($postData['id']) ? $postData['id'] : 0;
+    $id = isset($postData['id']) ? $postData['id'] : 0;
+    $id = isset($postData['id']) ? $postData['id'] : 0;
+
     $postData['original_timestamp'] = $postData['timestamp'];
-    $postData['original_start_timestamp'] = $postData['start_timestamp'];
-    $postData['original_end_timestamp'] = $postData['end_timestamp'];
+
+    if(isset($postData['start_timestamp']))
+      $postData['original_start_timestamp'] = $postData['start_timestamp'];
+
+    if(isset($postData['end_timestamp']))
+      $postData['original_end_timestamp'] = $postData['end_timestamp'];
 
     // Java does timestamps in milliseconds while PHP uses seconds
     if(isset($postData['timestamp']))
@@ -154,27 +162,42 @@ class WorkDiary extends BaseModel
     $this->load->helper('date_helper');
 
     $o_timestamp = $postData['timestamp'] - $postData['old_offset'];
-    $o_start_timestamp = $postData['start_timestamp'] - $postData['old_offset'];
-    $o_end_timestamp = $postData['end_timestamp'] - $postData['old_offset'];
+
+    if(isset($postData['start_timestamp']))
+      $o_start_timestamp = $postData['start_timestamp'] - $postData['old_offset'];
+
+    if(isset($postData['end_timestamp']))
+      $o_end_timestamp = $postData['end_timestamp'] - $postData['old_offset'];
 
     $n_timestamp = $postData['timestamp'] - $postData['new_offset'];
-    $n_start_timestamp = $postData['start_timestamp'] - $postData['new_offset'];
-    $n_end_timestamp = $postData['end_timestamp'] - $postData['new_offset'];
+
+    if(isset($postData['start_timestamp']))
+      $n_start_timestamp = $postData['start_timestamp'] - $postData['new_offset'];
+
+    if(isset($postData['end_timestamp']))
+      $n_end_timestamp = $postData['end_timestamp'] - $postData['new_offset'];
 
     // Try to use the offset calculated at the beginning of the interval. If the datetimes are in the future try with new_offset
-    if($o_timestamp <= time() && $o_start_timestamp <= time() && $o_end_timestamp <= time())
+    if($o_timestamp <= time() && (!isset($postData['start_timestamp']) || $o_start_timestamp <= time()) && (!isset($postData['end_timestamp']) || $o_end_timestamp <= time()))
     {
       // Use Old Offset
       $postData['timestamp'] = $o_timestamp;
-      $postData['start_timestamp'] = $o_start_timestamp;
-      $postData['end_timestamp'] = $o_end_timestamp;
+
+      if(isset($postData['start_timestamp']))
+        $postData['start_timestamp'] = $o_start_timestamp;
+      if(isset($postData['end_timestamp']))
+        $postData['end_timestamp'] = $o_end_timestamp;
     }
-    else if($n_timestamp <= time() && $n_start_timestamp <= time() && $n_end_timestamp <= time())
+    else if($n_timestamp <= time() && (!isset($postData['start_timestamp']) || $n_start_timestamp <= time()) && (!isset($postData['end_timestamp']) || $n_end_timestamp <= time()))
     {
       // Use New Offset
       $postData['timestamp'] = $n_timestamp;
-      $postData['start_timestamp'] = $n_start_timestamp;
-      $postData['end_timestamp'] = $n_end_timestamp;
+
+      if(isset($postData['start_timestamp']))
+        $postData['start_timestamp'] = $n_start_timestamp;
+
+      if(isset($postData['end_timestamp']))
+        $postData['end_timestamp'] = $n_end_timestamp;
     }
     else
     {
@@ -192,8 +215,12 @@ class WorkDiary extends BaseModel
         }
 
         $postData['timestamp'] = $postData['timestamp'] - $offset;
-        $postData['start_timestamp'] = $postData['start_timestamp'] - $offset;
-        $postData['end_timestamp'] = $postData['end_timestamp'] - $offset;
+
+        if(isset($postData['start_timestamp']))
+          $postData['start_timestamp'] = $postData['start_timestamp'] - $offset;
+
+        if(isset($postData['end_timestamp']))
+          $postData['end_timestamp'] = $postData['end_timestamp'] - $offset;
       }
     }
 
