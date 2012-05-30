@@ -83,6 +83,28 @@ class Client_System_Message extends BaseModel
   }
 
   /**
+   * returns the id of the latest message in the db
+   *
+   * @return {integer}
+   */
+  public function apiCount()
+  {
+    $this->db->select_max('id');
+    $query = $this->db->get($this->_table);
+    return $query->row()->id;
+  }
+
+  /**
+   * returns the name of the class on the client side
+   *
+   * @return {string}
+   */
+  public function apiClassName()
+  {
+    return 'SystemMessage';
+  }
+
+  /**
    * reads messages based on the conditions if the user can access it:
    * the user must be in the list of users or the users field must be null
    *
@@ -97,6 +119,13 @@ class Client_System_Message extends BaseModel
     if( !$userId ) return array();
 
     $condition = array('user_id' => $userId);
+
+    if(isset($conditions['lastMessageID']))
+    {
+      $condition['id >'] =  $conditions['lastMessageID'];
+      unset($conditions['lastMessageID']);
+    }
+
     $conditions = array_merge($conditions, $condition);
 
     $ret = $this->get($conditions, null, null, null, 'array', self::$_API_FIELDS);
@@ -118,13 +147,17 @@ class Client_System_Message extends BaseModel
   {
     if(isset($conditions['version']))
     {
-      $this->db->where('('.$this->db->escape_str($conditions['version']).' >= minimum_version OR minimum_version IS NULL) AND ('.$this->db->escape_str($conditions['version']).' <= maximum_version OR maximum_version IS NULL)');
+      $this->db->where('("'.$this->db->escape_str($conditions['version']).'" >= minimum_version OR minimum_version IS NULL) AND ("'.$this->db->escape_str($conditions['version']).'" <= maximum_version OR maximum_version IS NULL)');
       unset($conditions['version']);
+    }
+    else
+    {
+      $this->db->where('minimum_version IS NULL AND maximum_version IS NULL');
     }
 
     if(isset($conditions['user_id']))
     {
-      $this->db->where('(users IS NULL OR users LIKE '.$this->db->escape_like_str("'%".$conditions['user_id']."'%").')');
+      $this->db->where('(users IS NULL OR users LIKE "%'.$this->db->escape_like_str($conditions['user_id']).'%")');
       unset($conditions['user_id']);
     }
 

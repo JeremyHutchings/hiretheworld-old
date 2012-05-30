@@ -189,8 +189,15 @@ class Api extends CI_Controller
     if( $ret->success )
     {
       $list = $this->$className->apiGet($this->api_user, $conditions);
-      $ret->data_class = $className;
       $ret->data = $list;
+
+      if(method_exists($this->$className, 'apiClassName'))
+        $ret->data_class = $this->$className->apiClassName();
+      else
+        $ret->data_class = $className;
+
+      if(method_exists($this->$className, 'apiCount'))
+        $ret->count = $this->$className->apiCount();
     }
 
     return $ret;
