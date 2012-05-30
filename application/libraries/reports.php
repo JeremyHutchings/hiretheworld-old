@@ -228,7 +228,6 @@ class reports {
              sum(ifnull(contests.budget,0))+sum(ifnull(jobs.budget,0)) total_budget,
              sum(ifnull(contests.paid,0))+sum(ifnull(jobs.paid,0)) total_paid,
              sum(ifnull(jobs.paid,0)) * 0.10 client_value
-             -- (sum(ifnull(contests.paid,0))+sum(ifnull(jobs.paid,0)))/(count(distinct contests.owner_id)+count(distinct jobs.owner_id)) client_value
       from campaigns c
       left outer join users_campaigns uc on uc.campaign_id=c.id
       left outer join dt_combined_projects contests on uc.user_id=contests.owner_id $contestDate
