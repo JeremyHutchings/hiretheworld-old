@@ -249,7 +249,7 @@
       <? // CONTRACT ?>
       <div class = "right-col span-12 last">
         <div class="current-version">
-          <? $job_changed = ($changed['bid'] || $changed['job_type'] || $changed['interval'] || $changed['workload']) ?>
+          <? $job_changed = ($changed['bid'] || $changed['job_type'] || $changed['workload']) ?>
           <div class="offer-row clearfix <?= $job_changed ? $changed_by : '' ?>">
             <div class="job-icon <?= $latest_terms->getTypeIcon() ?>"></div>
             <? if( $latest_terms->job_type == 'h' ) : ?>
