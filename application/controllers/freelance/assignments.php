@@ -564,7 +564,7 @@ class Assignments extends CI_Controller
       $grouped_updates = array();
 
       // We will add the last end record to working_hours at the end of this for each
-      $end_record = null;
+      $added_end_record = false;
 
       foreach( $messages  as $key => $message)
       {
@@ -585,7 +585,7 @@ class Assignments extends CI_Controller
         }
 
         // if this is the first record add the end time
-        if( count($grouped_updates) == 0 && isset($message->end_timestamp) )
+        if( (!$added_end_record || count($grouped_updates) == 0) && isset($message->end_timestamp) )
         {
           //create stop record
           $stop = (object)array(
@@ -593,8 +593,11 @@ class Assignments extends CI_Controller
               'type'      => workdiary::$_TYPES['stop'],
               'timestamp' => $message->end_timestamp);
 
-          $grouped_updates[] = $stop;
+          // Push stop timestamp to the front of the array
+          array_unshift($grouped_updates, $stop);
           $timeTotals[] = strtotime($stop->timestamp);
+
+          $added_end_record = true;
         }
 
         // Puts the start/end timestamps if there is a gap between the updates
@@ -683,18 +686,21 @@ class Assignments extends CI_Controller
           }
           elseif( $message->type == workdiary::$_TYPES['system'] || $message->type == workdiary::$_TYPES['manual'] )
           {
-            $start = (object)array(
-                'interval'  => 0,
-                'status'    => 3,
-                'comment'   => null,
-                'type'      => workdiary::$_TYPES['start'],
-                'timestamp' => $last_start_timestamp);
+            if( isset($last_start_timestamp) )
+            {
+              $start = (object)array(
+                  'interval'  => 0,
+                  'status'    => 3,
+                  'comment'   => null,
+                  'type'      => workdiary::$_TYPES['start'],
+                  'timestamp' => $last_start_timestamp);
 
-            $grouped_updates[count($grouped_updates) - 1] = $start;
-            $grouped_updates[] = $message;
+              $grouped_updates[count($grouped_updates) - 1] = $start;
+              $grouped_updates[] = $message;
 
-            $last_end = end($timeTotals);
-            $timeTotals[key($timeTotals)] = $last_end - strtotime($start->timestamp);
+              $last_end = end($timeTotals);
+              $timeTotals[key($timeTotals)] = $last_end - strtotime($start->timestamp);
+            }
           }
         }
       }
