@@ -489,7 +489,8 @@ class Assignments extends CI_Controller
       $today_end = date('Y-m-d 23:59:59', strtotime($start_date));
 
       // Convert everything to UTC
-      $start_date = convertLocaltoUTCString($start_date, 'F j,Y');
+      $start_date = date('Y-m-d H:i:s', strtotime($start_date));
+      $start_date = convertLocaltoUTCString($start_date);
 
       $today_start = convertLocaltoUTCString($today_start);
       $today_end = convertLocaltoUTCString($today_end);
@@ -700,7 +701,7 @@ class Assignments extends CI_Controller
 
       $data['work_diary'] = $grouped_updates;
       $data['end_time_totals'] = $timeTotals;
-      $data['selected_date'] = ( isset($output['new_date']) ) ? convertUTCtoLocalString($output['new_date'], 'F j, Y') : convertUTCtoLocalString($start_date, 'F j, Y');
+      $data['selected_date'] = ( isset($output['new_date']) ) ? convertUTCtoLocalString($output['new_date'], 'F j, Y') : convertUTCtoLocalString($start_date);
       $data['start_date'] = $start_time;
       $data['end_date'] = $end_time;
       $data['working_times'] = $this->assignment->calculateWorkingPercents($start_time, $end_time, $time_scale);
