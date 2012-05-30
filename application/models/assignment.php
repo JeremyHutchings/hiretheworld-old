@@ -136,13 +136,14 @@ class Assignment extends BaseProject
    *
    * @return {array} : a list of assignments (an empty array in case of an error)
    */
-  public function apiGet( $user, $id = 0 )
+  public function apiGet( $user, $conditions = array() )
   {
     $userId = self::checkId($user);
     if( !$userId ) return array();
 
-    $conditions = array('provider_id' => $userId);
-    if( $id ) $conditions['id'] = $id;
+    $condition = array('provider_id' => $userId);
+    $conditions = array_merge($conditions, $condition);
+
     $ret = $this->get($conditions, null, null, null, 'array', self::$_API_FIELDS);
 
     // For now: assignments list only works for contractors
