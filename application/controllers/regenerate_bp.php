@@ -281,7 +281,6 @@ class Regenerate_BP extends CI_Controller
       WHERE a.change_date = (SELECT MAX(change_date) FROM addresses AS a2 WHERE f.user_id = a2.user_id)
       GROUP BY f.user_id;
     ', 'PRIMARY KEY (user_id)');
-
   }
 
   /**
