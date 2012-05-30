@@ -360,6 +360,7 @@ class Contract extends BaseModel
         $this->db->order_by('date', 'ASC');
       }
 
+      $this->db->order_by('id', 'desc');
       $terms = $this->db->get('fr_contract_terms');
 
       // Create a new contract term object and load it
@@ -385,7 +386,7 @@ class Contract extends BaseModel
     $index = $this->createIndex('revisions', $conditions, 'DESC');
     if( !isset( $this->_custom_vars[$index] ) )
     {
-      $terms = $this->db->where($conditions)->order_by('date','DESC')->get('fr_contract_terms')->result();
+      $terms = $this->db->where($conditions)->order_by('date','DESC')->order_by('id', 'desc')->get('fr_contract_terms')->result();
       $last_user_id = null;
       $revisions = array();
       $this->load->model('HTW_user', 'htw_user');
@@ -802,6 +803,27 @@ class Contract extends BaseModel
     $this->status = self::$_STATUS['draft'];
     $this->save();
 
+    // If this is the first time saving the terms
+    // create an initial term with job specifications
+    if( !$this->terms(false)->exists() )
+    {
+      $job = $this->job();
+      $this->terms()->set(array(
+        'user_id'         => $job->owner_id,
+        'bid'             => $job->budget,
+        'upfront_payment' => $terms['upfront_payment'], // employer does not set an upfront payment value
+        'delivery'        => $job->duration,
+        'expiry_date'     => date('Y-m-d H:i:s', strtotime('+10 years')),
+        'interval'        => $job->interval,
+        'job_type'        => $job->type,
+        'workload'        => $job->workload,
+        'project_timeline' => $job->project_timeline,
+        'estimated_end_date' => $job->estimated_end_date,
+        'position_title'  => $job->title,
+        'unit_name'       => $job->unit_name
+      ), $this->id, null);
+    }
+
     // If any contract terms were proposed - save them.
     // This will also save current record once again.
     $terms['user_id'] = $userId;
@@ -1010,7 +1032,6 @@ class Contract extends BaseModel
     // Last activity date is now
     $this->activity_date = date('Y-m-d H:i:s');
 
-    // @TODO: this is a temporary hack until 'Hire-me-now' button is ready
     $this->employer_id = $this->job()->owner_id;
 
     // Save the record

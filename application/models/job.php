@@ -1988,19 +1988,19 @@ class Job extends BaseProject
    *
    * @return  html string
    */
-  public function getPosting()
+  public function getPosting($showStatus = true)
   {
     $subcategory = $this->subcategory();
     $category = $subcategory->category();
     if($this->type == self::$_FIXED_BUDGET_TYPE)
-      $this_type = '<img src="'.site_url('application/images').'icon-jobs-fixed.png" alt="'.($this->status == self::$_STATUS['open'] ? 'Open' : 'Closed' ).'Fixed Freelance Project" title="'.($this->status == self::$_STATUS['open'] ? 'Open' : 'Closed' ).'Fixed Freelance Project" class="project-icon">';
+      $this_type = '<img src="'.site_url('application/images').'icon-jobs-fixed.png" alt="'.($showStatus ? ($this->status == self::$_STATUS['open'] ? 'Open' : 'Closed' ): '').' Fixed Freelance Project" title="'.($showStatus ? ($this->status == self::$_STATUS['open'] ? 'Open' : 'Closed' ): '').' Fixed Freelance Project" class="project-icon">';
     elseif($this->type == self::$_HOURLY_TYPE)
-      $this_type = '<img src="'.site_url('application/images').'icon-jobs-hourly.png" alt="'.($this->status == self::$_STATUS['open'] ? 'Open' : 'Closed' ).'Hourly Freelance Project" title="'.($this->status == self::$_STATUS['open'] ? 'Open' : 'Closed' ).'Hourly Freelance Project" class="project-icon">';
+      $this_type = '<img src="'.site_url('application/images').'icon-jobs-hourly.png" alt="'.($showStatus ? ($this->status == self::$_STATUS['open'] ? 'Open' : 'Closed' ): '').' Hourly Freelance Project" title="'.($showStatus ? ($this->status == self::$_STATUS['open'] ? 'Open' : 'Closed' ): '').' Hourly Freelance Project" class="project-icon">';
     else
-      $this_type = '<img src="'.site_url('application/images').'icon-jobs-perunit.png" alt="'.($this->status == self::$_STATUS['open'] ? 'Open' : 'Closed' ).'Per Unit Freelance Project" title="'.($this->status == self::$_STATUS['open'] ? 'Open' : 'Closed' ).'Per Unit Freelance Project" class="project-icon">';
+      $this_type = '<img src="'.site_url('application/images').'icon-jobs-perunit.png" alt="'.($showStatus ? ($this->status == self::$_STATUS['open'] ? 'Open' : 'Closed' ): '').' Per Unit Freelance Project" title="'.($showStatus ? ($this->status == self::$_STATUS['open'] ? 'Open' : 'Closed' ): '').' Per Unit Freelance Project" class="project-icon">';
 
     return
-    '<div class="project-posting '.($this->status == self::$_STATUS['open'] ? 'open' : 'closed' ).($this->project_get_display() ? ' highlight' : '' ).'">
+    '<div class="project-posting '.($showStatus ? ($this->status == self::$_STATUS['open'] ? 'open' : 'closed' ) : '').($this->project_get_display() ? ' highlight' : '' ).'">
             <div class="title-box">'
               .$this_type.
               '<a href="'.createFreelanceJobURL($this).'" class="large">'.$this->title.'</a>
@@ -2030,9 +2030,9 @@ class Job extends BaseProject
                 <div class="giant">'.$this->numberOfCandidates('all').' </div>
               </div>
               <div class="span-2 last">
-                '.($this->status == self::$_STATUS['open'] ? '
+                '.($showStatus ? ($this->status == self::$_STATUS['open'] ? '
                   <a href="'.site_url('freelance/applications/create').$this->id.'" class="small action-right">Apply</a>
-                ' : '').'
+                ' : ''): '').'
               </div>
               <div class="prepend-top span-11 last"></div>
               <div class="prepend-top span-11 last hidden public-description" style="display: none; ">

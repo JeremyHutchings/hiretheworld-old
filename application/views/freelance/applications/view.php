@@ -58,7 +58,7 @@
     <div class = "span-24 last contract-header">
        <div class = "span-24 last top">
         <div class="span-1 align-center" id = "avatar-container">
-          <a href="<?= site_url('profile/').$employer->_uri->user_name ?>" class="font-blue">
+          <a href="<?= profileLink($employer) ?>" class="font-blue">
             <img src="<?= $employer->avatar(68) ?>" class="avatar"  alt ="&nbsp"/>
           </a>
         </div>

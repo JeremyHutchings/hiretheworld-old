@@ -301,10 +301,25 @@ system_log.object_type = 3 AND system_log.message_type = 62
 SELECT
 system_log.id AS KM_LAST_RAN,
 users.user_name AS KM_PERSON,
-unix_timestamp(convert_tz(system_log.`modified`, 'America/Vancouver', 'UTC')) AS KM_TIME
+unix_timestamp(convert_tz(system_log.`modified`, 'America/Vancouver', 'UTC')) AS KM_TIME,
+CASE ifnull(hire_me_user_to_invite, -1)
+  WHEN -1 THEN 'Post a Project'
+  ELSE 'Hire Me'
+END as 'Project Creation Method',
+categories.name as 'Project Category',
+budget_types.name as 'Budget Type',
+CASE fr_jobs.type
+  WHEN 'f' THEN 'Fixed'
+  WHEN 'h' THEN 'Hourly'
+  WHEN 'p' THEN 'Per Unit'
+  ELSE 'Unknown'
+END as 'Payment Type'
 FROM system_log
 inner join fr_jobs on system_log.object_key = fr_jobs.id
 inner join users on fr_jobs.owner_id = users.id
+inner join skills_and_subcategories on fr_jobs.subcategory_id = skills_and_subcategories.id and skills_and_subcategories.is_subcategory = 1
+inner join categories on skills_and_subcategories.category_id = categories.id
+inner join budget_types on fr_jobs.budget_type_id = budget_types.id
 WHERE
 users.exclude_from_analytics = 0 AND
 system_log.id > $KM_LAST_RAN_FOR_THIS_QUERY AND
@@ -505,4 +520,59 @@ WHERE
 users.exclude_from_analytics = 0 AND
 system_log.id > $KM_LAST_RAN_FOR_THIS_QUERY AND
 system_log.message_type = 31180
+;
+
+
+/*
+
+  Back to Dunc, extra meta events
+
+*/
+
+-- Event Name: Chose their Destiny
+
+-- Doing one of these three things makes you 'Activated'
+select KM_LAST_RAN, KM_PERSON, KM_TIME from
+(
+-- Choosing to be an employer (Starting a job or contest)
+SELECT
+system_log.id AS KM_LAST_RAN,
+users.user_name AS KM_PERSON,
+unix_timestamp(convert_tz(system_log.`modified`, 'America/Vancouver', 'UTC')) AS KM_TIME
+FROM system_log
+inner join fr_jobs on system_log.object_key = fr_jobs.id
+inner join users on fr_jobs.owner_id = users.id
+WHERE
+users.exclude_from_analytics = 0 AND
+-- system_log.id > $KM_LAST_RAN_FOR_THIS_QUERY AND
+system_log.message_type = 3001
+
+UNION ALL
+
+SELECT
+system_log.id AS KM_LAST_RAN,
+users.user_name AS KM_PERSON,
+unix_timestamp(convert_tz(system_log.`modified`, 'America/Vancouver', 'UTC')) AS KM_TIME
+FROM system_log
+inner join dt_projects on system_log.object_key = dt_projects.id
+inner join users on dt_projects.owner_id = users.id
+WHERE
+users.exclude_from_analytics = 0 AND
+-- system_log.id > $KM_LAST_RAN_FOR_THIS_QUERY AND
+system_log.object_type = 2 AND system_log.message_type = 109
+
+UNION ALL
+
+-- Choosing to be a Freelancer (Applying to a job or contest)
+SELECT
+system_log.id AS KM_LAST_RAN,
+users.user_name AS KM_PERSON,
+unix_timestamp(convert_tz(system_log.`modified`, 'America/Vancouver', 'UTC')) AS KM_TIME
+FROM system_log
+inner join users on system_log.object_key = users.id
+WHERE
+users.exclude_from_analytics = 0 AND
+-- system_log.id > $KM_LAST_RAN_FOR_THIS_QUERY AND
+system_log.message_type IN (12065, 10106)
+) as a
 ;
