@@ -34,8 +34,30 @@ class Regenerate_BP extends CI_Controller
    */
   public function process($verification = null)
   {
+    // create tables
+    $this->process_counters();
+    $this->process_earned();
+    $this->process_comments();
+    $this->process_misc();
+
+    // bulk rename temporary tables into real tables
+    if (!$this->bulkRename())
+    {
+      // show grant
+      $this->showGrant();
+    }
+
+  }
+
+  /**
+   * counters
+   * - must be run first because this is where we create the list of all
+   *   freelancers in the system
+   */
+  protected function process_counters()
+  {
     $this->createTable('bp_winners', '
-      SELECT e.designer_id AS user_id, MAX(IF(w.confirmed IS null, e.date, w.confirmed)) AS date, COUNT(e.designer_id) AS count
+      SELECT e.designer_id AS user_id, MAX(COALESCE(w.confirmed, e.date)) AS date, COUNT(e.designer_id) AS count
       FROM dt_projects_winners AS w
       INNER JOIN dt_entries AS e ON w.entry_id = e.id
       INNER JOIN users AS u ON e.designer_id = u.id AND u.private = 0 AND u.banned = 0
@@ -43,7 +65,7 @@ class Regenerate_BP extends CI_Controller
     ', 'PRIMARY KEY (user_id)');
 
     $this->createTable('bp_entered', '
-      SELECT e.designer_id AS user_id, MAX(IF(e.date = 0, p.start_date, e.date)) AS date, COUNT(e.designer_id) AS count
+      SELECT e.designer_id AS user_id, MAX(GREATEST(e.date, p.start_date)) AS date, COUNT(e.designer_id) AS count
       FROM dt_entries AS e
       INNER JOIN dt_projects AS p ON e.project_id = p.id
       INNER JOIN users AS u ON e.designer_id = u.id AND u.private = 0 AND u.banned = 0
@@ -60,7 +82,7 @@ class Regenerate_BP extends CI_Controller
     ', 'PRIMARY KEY (user_id)');
 
     $this->createTable('bp_worked', '
-      SELECT provider_id AS user_id, MAX(IF(end_date IS NULL, start_date, end_date)) AS date, COUNT(provider_id) AS count
+      SELECT provider_id AS user_id, MAX(COALESCE(end_date, start_date)) AS date, COUNT(provider_id) AS count
       FROM fr_assignments AS f
       INNER JOIN users AS u ON f.provider_id = u.id AND u.private = 0 AND u.banned = 0
       GROUP BY provider_id;
@@ -97,25 +119,22 @@ class Regenerate_BP extends CI_Controller
         applicants.count AS applicants_count,
         worked.date AS worked_date,
         worked.count AS worked_count,
-        freelancer.date AS freelancer_date,
-        freelancer.count AS freelancer_count
+        freelancer.last_active AS last_active_date,
+        freelancer.registration_date AS registration_date
       FROM tmp_bp_freelancers AS freelancers
       LEFT JOIN tmp_bp_winners AS winners ON freelancers.user_id = winners.user_id
       LEFT JOIN tmp_bp_entered AS entered ON freelancers.user_id = entered.user_id
       LEFT JOIN tmp_bp_applicants AS applicants ON freelancers.user_id = applicants.user_id
       LEFT JOIN tmp_bp_worked AS worked ON freelancers.user_id = worked.user_id
-      LEFT JOIN tmp_bp_freelancer AS freelancer ON freelancers.user_id = freelancer.user_id;
+      LEFT JOIN users AS freelancer ON freelancers.user_id = freelancer.id;
     ', 'PRIMARY KEY (user_id)');
+  }
 
-    // most recent addresses
-    $this->createTable('bp_addresses', '
-      SELECT a.user_id, a.city, a.state, a.country_id
-      FROM tmp_bp_freelancers AS f
-      INNER JOIN addresses AS a ON f.user_id = a.user_id
-      WHERE a.change_date = (SELECT MAX(change_date) FROM addresses AS a2 WHERE f.user_id = a2.user_id)
-      GROUP BY f.user_id;
-    ', 'PRIMARY KEY (user_id)');
-
+  /**
+   * earned
+   */
+  protected function process_earned()
+  {
     // total earned per contract
     $this->createTable('bp_fr_earned', '
       SELECT p.project_owner_id AS employer_id, a.provider_id AS freelancer_id, p.project_id, SUM(IF(l.attr = 4, -1, 1) * l.debit) AS amount, MAX(l.modified) AS date
@@ -153,8 +172,8 @@ class Regenerate_BP extends CI_Controller
         tf.amount AS fr_amount,
         td.date AS dt_date,
         td.amount AS dt_amount,
-        IF(tf.date > td.date, tf.date, td.date) AS earned_date,
-        IF(tf.amount IS NULL, 0, tf.amount) + IF(td.amount IS NULL, 0, td.amount) AS earned_amount
+        GREATEST(tf.date, td.date) AS earned_date,
+        COALESCE(tf.amount, 0) + COALESCE(td.amount, 0) AS earned_amount
 
       FROM tmp_bp_freelancers AS a
 
@@ -176,13 +195,92 @@ class Regenerate_BP extends CI_Controller
 
       WHERE tf.user_id IS NOT NULL OR td.user_id IS NOT NULL
     ', 'PRIMARY KEY (user_id)');
+  }
 
-    // bulk rename temporary tables into real tables
-    if (!$this->bulkRename())
-    {
-      // show grant
-      $this->showGrant();
-    }
+  /**
+   * comments
+   */
+  protected function process_comments()
+  {
+    // freelance comments per job
+    $this->createTable('bp_fr_comments', '
+      SELECT f.user_id, t.job_id, COUNT(*) AS count, MAX(c.date) AS date
+      FROM fr_candidates_comments AS t
+      INNER JOIN comments AS c ON t.comment_id = c.id
+      INNER JOIN tmp_bp_freelancers AS f ON c.user_id = f.user_id
+      WHERE c.deleted = 0
+      GROUP BY f.user_id, t.job_id;
+    ', 'KEY (user_id)');
+
+    $this->createTable('bp_fr_comment_stats', '
+      SELECT user_id, COUNT(*) AS count, SUM(count) AS total, MAX(date) AS date
+      FROM tmp_bp_fr_comments AS c
+      GROUP BY user_id;
+    ', 'PRIMARY KEY (user_id)');
+
+    // design contest public comments
+    $this->createTable('bp_dt_pub_comments', '
+      SELECT f.user_id, t.project_id, COUNT(*) AS count, MAX(c.date) AS date
+      FROM dt_projects_comments AS t
+      INNER JOIN comments AS c ON t.comment_id = c.id
+      INNER JOIN tmp_bp_freelancers AS f ON c.user_id = f.user_id
+      WHERE c.deleted = 0
+      GROUP BY f.user_id, t.project_id;
+    ', 'KEY (user_id)');
+
+    $this->createTable('bp_dt_pub_comment_stats', '
+      SELECT user_id, COUNT(*) AS count, SUM(count) AS total, MAX(date) AS date
+      FROM tmp_bp_dt_pub_comments AS c
+      GROUP BY user_id;
+    ', 'PRIMARY KEY (user_id)');
+
+    // design contest private comments
+    $this->createTable('bp_dt_pri_comments', '
+      SELECT f.user_id, t.project_id, COUNT(*) AS count, MAX(c.date) AS date
+      FROM dt_designs_comments AS t
+      INNER JOIN comments AS c ON t.comment_id = c.id
+      INNER JOIN tmp_bp_freelancers AS f ON c.user_id = f.user_id
+      WHERE c.deleted = 0
+      GROUP BY f.user_id, t.project_id;
+    ', 'KEY (user_id)');
+
+    $this->createTable('bp_dt_pri_comment_stats', '
+      SELECT user_id, COUNT(*) AS count, SUM(count) AS total, MAX(date) AS date
+      FROM tmp_bp_dt_pri_comments AS c
+      GROUP BY user_id;
+    ', 'PRIMARY KEY (user_id)');
+
+    // summary table for comments
+    $this->createTable('bp_comments', '
+      SELECT
+        a.user_id,
+        fr.count AS fr_count, fr.total AS fr_total, fr.date AS fr_date,
+        dtpub.count AS dtpub_count, dtpub.total AS dtpub_total, dtpub.date AS dtpub_date,
+        dtpri.count AS dtpri_count, dtpri.total AS dtpri_total, dtpri.date AS dtpri_date,
+        COALESCE(fr.count, 0) + COALESCE(dtpub.count, 0) + COALESCE(dtpri.count, 0) AS comment_count,
+        COALESCE(fr.total, 0) + COALESCE(dtpub.total, 0) + COALESCE(dtpri.total, 0) AS comment_total,
+        GREATEST(COALESCE(fr.date, 0), COALESCE(dtpub.date, 0), COALESCE(dtpri.date, 0)) AS comment_date
+      FROM tmp_bp_freelancers AS a
+      LEFT JOIN tmp_bp_fr_comment_stats AS fr ON a.user_id = fr.user_id
+      LEFT JOIN tmp_bp_dt_pub_comment_stats AS dtpub ON a.user_id = dtpub.user_id
+      LEFT JOIN tmp_bp_dt_pri_comment_stats AS dtpri ON a.user_id = dtpri.user_id
+      WHERE fr.user_id IS NOT NULL OR dtpub.user_id IS NOT NULL OR dtpri.user_id IS NOT NULL
+    ', 'PRIMARY KEY (user_id)');
+  }
+
+  /**
+   * misc
+   */
+  protected function process_misc()
+  {
+    // most recent addresses
+    $this->createTable('bp_addresses', '
+      SELECT a.user_id, a.city, a.state, a.country_id
+      FROM tmp_bp_freelancers AS f
+      INNER JOIN addresses AS a ON f.user_id = a.user_id
+      WHERE a.change_date = (SELECT MAX(change_date) FROM addresses AS a2 WHERE f.user_id = a2.user_id)
+      GROUP BY f.user_id;
+    ', 'PRIMARY KEY (user_id)');
 
   }
 
