@@ -1678,6 +1678,19 @@ class Users extends CI_Controller {
     }
   }
 
+  public function newBrowse()
+  {
+    $data['users'] = $this->db->where('users.rating_provider != 0 AND ((users.about IS NOT NULL AND LENGTH(TRIM(users.about)) !=0) OR (users.keyword_description IS NOT NULL AND LENGTH(TRIM(users.keyword_description)) != 0)) AND users.avatar_type = 2 AND users.private = 0')->limit('10')->get('users')->result();
+    $data['userObject'] = $this->user;
+
+    $data['assets'] = get_assets('users/newBrowse');
+    $data['page_title'] = 'Browse People';
+    $data['page_description'] = 'World&#8217;s best freelancers for your creative needs! Post a project for free and hire professionals from all over the globe.';
+    $data['view'] = 'users/browse/browse-view';
+
+    $this->load->view('includes/main', $data);
+  }
+
   public function browse($type = null, $id = null, $page_number = 1, $ajax = null)
   {
     $this->load->helper('array');
