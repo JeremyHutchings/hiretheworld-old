@@ -282,9 +282,39 @@ class Referrals extends CI_Controller {
       $message = strip_tags($message);
 
       $emailsSent = 0;
+      $dailyEmailCount = $this->db->select('count(*) as cnt')->where(array('user_id' => $this->auth_user->id, 'created >' => date('Y-m-d H:i:s', strtotime("-1 day"))))->get('users_email_referrals')->row()->cnt;
+      $weeklyEmailCount = $this->db->select('count(*) as cnt')->where(array('user_id' => $this->auth_user->id, 'created >' => date('Y-m-d H:i:s', strtotime("-1 week"))))->get('users_email_referrals')->row()->cnt;
+      
       if(is_array(($emails)) && !empty($emails))
       {
         foreach ($emails as $email) {
+          if($dailyEmailCount + $emailsSent >= 200) 
+          {
+            $data['user']->email_address = (ENVIRONMENT == 'production') ? 'arash@hiretheworld.com' : 'htw-moderation@mailinator.com';
+            $data['subject'] = $user->user_name.'('.$user->id.') Has reached their daily email limit';
+            $data['user_name'] = $user->user_name;
+            $data['user_id'] = $user->id;
+            $data['daily'] = true;
+            $data['view'] = 'emails/referral-limit';
+            sendEmail($data);
+
+            $this->load->view('ajax-response', array('data' => json_encode(array('success' => false, 'error' => 'You have exceeded your daily email limit.', 'emailsSent' => $emailsSent))));
+            return;
+          }
+          elseif ($weeklyEmailCount + $emailsSent >= 800)
+          {
+            $data['user']->email_address = (ENVIRONMENT == 'production') ? 'arash@hiretheworld.com' : 'htw-moderation@mailinator.com';
+            $data['subject'] = $user->user_name.'('.$user->id.') Has reached their weekly email limit';
+            $data['user_name'] = $user->user_name;
+            $data['user_id'] = $user->id;
+            $data['daily'] = false;
+            $data['view'] = 'emails/referral-limit';
+            sendEmail($data);
+
+            $this->load->view('ajax-response', array('data' => json_encode(array('success' => false, 'error' => 'You have exceeded your weekly email limit.', 'emailsSent' => $emailsSent))));
+            return;
+          }
+
           $this->db->query('INSERT IGNORE INTO users_email_referrals (user_id, email_address, created) VALUES('.$user->id.', "'.mysql_real_escape_string($email).'", NOW())');
           $data['recipients'] = $email;
           $data['pending'] = true;
@@ -300,11 +330,11 @@ class Referrals extends CI_Controller {
       }
       else
       {
-        $this->load->view('ajax-response', array('data' => json_encode(array('success' => false, 'emails-sent' => $emailsSent))));
+        $this->load->view('ajax-response', array('data' => json_encode(array('success' => false, 'emailsSent' => $emailsSent))));
         return;
       }
 
-      $this->load->view('ajax-response', array('data' => json_encode(array('success' => true, 'emails-sent' => $emailsSent))));
+      $this->load->view('ajax-response', array('data' => json_encode(array('success' => true, 'emailsSent' => $emailsSent))));
       return;
     }
     else
