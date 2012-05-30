@@ -78,7 +78,7 @@
       <h2>Recent <?=ucwords($keyword) ?> Projects:</h2>
       <? foreach ($jobs as $index => $job): $job = $jobObject->read($job->id)?>
         <div class="span-12<?=($index % 2 == 0 ? '' : ' last') ?>">
-          <?=$job->getPosting() ?>
+          <?=$job->getPosting(($type == 'niche' ? false : true)) ?>
         </div>
       <? endforeach ?>
     </div>

@@ -1230,11 +1230,14 @@ class Admin extends CI_Controller {
     if( $this->auth_user->isAdministrator() )
     {
       $name = $this->input->post('name');
+      $nicheUrl = $this->input->post('niche_url');
+      $nicheType = $this->input->post('niche_type');
+      $nicheCategory = $this->input->post('niche_category');
       $url = $this->input->post('url');
 
       if(strlen(trim($name))>0)
       {
-        $this->db->insert('mkt_metadata_niches', array('niche_name' => $name));
+        $this->db->insert('mkt_metadata_niches', array('niche_name' => $name, 'niche_url' => $nicheUrl, 'niche_type' => $nicheType, 'category_id' => $nicheCategory));
       }
       redirect($url);
     }
@@ -1306,7 +1309,10 @@ class Admin extends CI_Controller {
 
         if( $add )
         {
-          $this->db->query('INSERT INTO `mkt_metadata_job`(job_id, user_name, total_earned) VALUES('.$jobId.',"'.$candidate[0].'",'.$candidate[1].')');
+          if(!empty($candidate[1]))
+            $this->db->query('INSERT INTO `mkt_metadata_job`(job_id, user_name, total_earned) VALUES('.$jobId.',"'.$candidate[0].'",'.$candidate[1].')');
+          else
+            $this->db->query('INSERT INTO `mkt_metadata_job`(job_id) VALUES('.$jobId.')');
           if(!empty($niches))
           {
             foreach( $niches as $niche_id )
@@ -1476,28 +1482,26 @@ class Admin extends CI_Controller {
 
         if($selected == 'selected' || $selected == 'rejected')
         {
-          $this->db->where('fr_jobs.mkt_material_checked', 1);
           if($selected == 'selected')
           {
             if(!empty($niche))
-              $this->db->where('fr_jobs.id IN (SELECT `mkt_metadata_source_id` AS id FROM `mkt_metadata_all_niches` WHERE `mkt_metadata_niche_id` = '.$niche.' AND mkt_metadata_type_id = 2)');
-            else
-              $this->db->where('fr_jobs.id IN (SELECT job_id FROM mkt_metadata_job)');
+              $this->db->where('job_id IN (SELECT `mkt_metadata_source_id` AS id FROM `mkt_metadata_all_niches` WHERE `mkt_metadata_niche_id` = '.$niche.' AND mkt_metadata_type_id = 2)');
+            $data['jobs'] = $this->db->join('fr_jobs', 'fr_jobs.id = job_id')->get('mkt_metadata_job')->result();
           }
           elseif($selected == 'rejected')
-            $this->db->where('fr_jobs.id NOT IN (SELECT job_id FROM mkt_metadata_job)');
+          {
+            $data['jobs'] = $this->db->where('fr_jobs.id NOT IN (SELECT job_id FROM mkt_metadata_job) AND fr_jobs.mkt_material_checked = 1')->get('fr_jobs')->result();
+          }
         }
         else
         {
           $this->db->where('fr_jobs.mkt_material_checked', 0);
-        }
-
-        $data['jobs'] = $this->db
+          $data['jobs'] = array_merge( $this->db->where(array('status' => 4, 'deleted' => 0, 'fr_jobs.private' => 0))->get('fr_jobs')->result(),$this->db
           ->select('users.user_name,
             (SELECT SUM(amt_total) FROM invoices
             JOIN projects ON invoices.project_id= projects.project_id
             JOIN fr_assignments ON projects.project_job_id = fr_assignments.id
-            WHERE fr_assignments.job_id = fr_jobs.id AND (invoices.action & 0xFF000000) = 0x02000000 AND secondary_user_id IS NOT NULL) AS total_paid,
+            WHERE fr_assignments.job_id = fr_jobs.id AND (invoices.action & 0xFF000000) = 0x02000000 AND secondary_user_id IS NOT NULL) AS total_earned,
             fr_jobs.*', false)
           ->join('fr_candidates', 'fr_candidates.job_id = fr_jobs.id')
           ->join('users', 'fr_candidates.provider_id = users.id')
@@ -1507,7 +1511,8 @@ class Admin extends CI_Controller {
             JOIN fr_assignments ON projects.project_job_id = fr_assignments.id
             WHERE fr_assignments.job_id = fr_jobs.id AND (invoices.action & 0xFF000000) = 0x02000000 AND secondary_user_id IS NOT NULL)')
           ->order_by('fr_jobs.publish_date', 'desc')
-          ->get('fr_jobs')->result();
+          ->get('fr_jobs')->result());
+        }
 
         $data['jobObject'] = $this->job;
       }
@@ -1548,6 +1553,16 @@ class Admin extends CI_Controller {
         $niches = $this->db->query('SELECT id, niche_name FROM mkt_metadata_niches')->result();
         foreach ($niches as $value) {
           $data['niches'][$value->id] = $value->niche_name;
+        }
+
+        $nicheTypes = $this->db->get('mkt_metadata_niches_types')->result();
+        foreach ($nicheTypes as $nicheType) {
+          $data['nicheTypes'][$nicheType->id] = $nicheType->mkt_metadata_niche_type;
+        }
+
+        $nicheCategories = $this->db->where('fr_ready', 1)->order_by('display_order')->get('categories')->result();
+        foreach ($nicheCategories as $nicheCategory) {
+          $data['nicheCategories'][$nicheCategory->id] = $nicheCategory->name;
         }
 
         $data['assets'] = get_assets('admin/mkt');
