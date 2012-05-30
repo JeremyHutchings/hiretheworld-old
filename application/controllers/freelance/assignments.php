@@ -684,18 +684,25 @@ class Assignments extends CI_Controller
             $last_end = end($timeTotals);
             $timeTotals[key($timeTotals)] = $last_end - strtotime($start->timestamp);
           }
-          elseif( $message->type == workdiary::$_TYPES['system'] || $message->type == workdiary::$_TYPES['manual'] )
+          elseif( isset($last_start_timestamp) )
           {
-            if( isset($last_start_timestamp) )
+            $start = (object)array(
+                'interval'  => 0,
+                'status'    => 3,
+                'comment'   => null,
+                'type'      => workdiary::$_TYPES['start'],
+                'timestamp' => $last_start_timestamp);
+            if( $message->type == workdiary::$_TYPES['system'] )
             {
-              $start = (object)array(
-                  'interval'  => 0,
-                  'status'    => 3,
-                  'comment'   => null,
-                  'type'      => workdiary::$_TYPES['start'],
-                  'timestamp' => $last_start_timestamp);
-
               $grouped_updates[count($grouped_updates) - 1] = $start;
+              $grouped_updates[] = $message;
+
+              $last_end = end($timeTotals);
+              $timeTotals[key($timeTotals)] = $last_end - strtotime($start->timestamp);
+            }
+            else
+            {
+              $grouped_updates[] = $start;
               $grouped_updates[] = $message;
 
               $last_end = end($timeTotals);
