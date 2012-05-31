@@ -179,7 +179,7 @@ class Comment extends BaseModel
    * @param {mixed} $source : either the id or the projectwinner object
    * @param string $user_type : Must be set to 'provider' or 'client'
    */
-  public function feedbackComments($source, $user_type = 'client')
+  public function feedbackComments($source, $site, $user_type = 'client')
   {
     if (!isset($source)) return null;
 
@@ -187,7 +187,9 @@ class Comment extends BaseModel
     else $source_id = $source;
 
     return $this->db->join($user_type.'_comments', $user_type.'_comments.comment_id = comments.id')
-                ->where($user_type.'_comments.source_id = '.$source_id)->get('comments')->row();
+                ->where($user_type.'_comments.source_id', $source_id)
+                ->where($user_type.'_comments.site', $site)
+                ->get('comments')->row();
   }
 
   /**
