@@ -38,6 +38,7 @@ class Regenerate_BP extends CI_Controller
     $this->process_counters();
     $this->process_earned();
     $this->process_comments();
+    $this->process_ratings();
     $this->process_misc();
 
     // bulk rename temporary tables into real tables
@@ -266,6 +267,35 @@ class Regenerate_BP extends CI_Controller
       LEFT JOIN tmp_bp_dt_pri_comment_stats AS dtpri ON a.user_id = dtpri.user_id
       WHERE fr.user_id IS NOT NULL OR dtpub.user_id IS NOT NULL OR dtpri.user_id IS NOT NULL
     ', 'PRIMARY KEY (user_id)');
+  }
+
+  /**
+   * ratings
+   */
+  protected function process_ratings()
+  {
+    // freelancer ratings
+    $this->createTable('bp_fr_ratings', '
+      SELECT a.user_id, p.project_id, r.rating_id, r.value, r.date, e.amount
+      FROM provider_ratings AS r
+      INNER JOIN fr_assignments AS j ON r.source_id = j.id
+      INNER JOIN projects AS p ON j.id = p.project_job_id
+      INNER JOIN tmp_bp_fr_earned AS e ON p.project_id = e.project_id
+      INNER JOIN tmp_bp_freelancers AS a ON j.provider_id = a.user_id
+      WHERE r.site = 3 AND p.project_type = 101;
+    ', 'KEY (user_id)');
+
+    // design contest ratings
+    $this->createTable('bp_fr_ratings', '
+      SELECT a.user_id, p.project_id, r.rating_id, r.value, r.date, e.amount
+      FROM provider_ratings AS r
+      INNER JOIN dt_projects_winners AS w ON r.source_id = w.id
+      INNER JOIN dt_entries AS d ON w.entry_id = d.id
+      INNER JOIN projects AS p ON w.project_id = p.project_job_id
+      INNER JOIN tmp_bp_dt_earned AS e ON p.project_id = e.project_id
+      INNER JOIN tmp_bp_freelancers AS a ON d.designer_id = a.user_id
+      WHERE r.site = 2 AND p.project_type = 2;
+    ', 'KEY (user_id)');
   }
 
   /**
