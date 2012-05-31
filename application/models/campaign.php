@@ -232,7 +232,7 @@ class Campaign extends BaseModel
     if( $this->exists() and !$this->expired() )
     {
       // Update DB
-      $this->db->insert('users_campaigns', array('date'=>date('Y-m-d H:i:s'), 'user_id'=>$user->id, 'campaign_id'=>$this->id));
+      $this->db->insert('users_campaigns', array('date_added'=>date('Y-m-d H:i:s'), 'user_id'=>$user->id, 'campaign_id'=>$this->id));
 
       // Send out an related email if it exists.
       if( $this->hasEmail() )
