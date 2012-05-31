@@ -108,6 +108,12 @@ class contract_terms extends BaseModel
    */
   public $unit_name;
 
+  /**
+   * @var bool Is the term system generated?
+   * @access  public
+   */
+  public $auto;
+
 
   // Any NON-DB Attribute MUST start with _
 
@@ -131,7 +137,8 @@ class contract_terms extends BaseModel
     'project_timeline',
     'estimated_end_date',
     'position_title',
-    'unit_name'
+    'unit_name',
+    'auto'
   );
 
   /** @var {array} job types */
