@@ -174,6 +174,7 @@ class HTW_User extends BaseModel
     'draft_application'             => 64,  //User has made a draft application for a job
     'applied_to_job'                => 65,  //User has applied to a job
     'withdrew_from_job'             => 66,  //User has withdrawn from a job
+    'got_an_application'            => 67,  //An employer has received an application from a freelancer
     'payment_method_missing'        => 104, //User doesn't have a payment method. New email in message text
     'user_got_paid'                 => 105, //User gets paid for a project or a contest
     'new_dc_entry'                  => 106, //User submitted a new design contest entry
@@ -182,7 +183,9 @@ class HTW_User extends BaseModel
     'payment_method_unverified'     => 109, //User doesn't hasn't verified their payment method
     'payment_method_verified'       => 110, //User has verified their payment method
     'virtual_office_login'          => 200, // The user logins into Virtual Office
-    'virtual_office_status_change'  => 201  // The user changes the assignment on which they are working
+    'virtual_office_status_change'  => 201, // The user changes the assignment on which they are working
+    'employer_sent_counter_offer'   => 300, // An employer has sent an offer during contract negotiation
+    'employer_hires_freelancer'     => 301  // An employer has hired a freelancer during contract negotiation
   );
 
   static $_PROFILE_SECTIONS = array(
@@ -2255,6 +2258,146 @@ class HTW_User extends BaseModel
     else
       $this->db->update( 'users_skills', array('skill_id'=>$skill->id, 'level'=>$data['level'], 'featured'=>$data['featured'], 'li_id'=>$li_id), array('skill_id'=>$data['skill_id'], 'user_id'=>$this->id) );
     return $ret;
+  }
+
+  /**
+   * Gets the page description for user profiles.
+   *
+   * In order to make page descriptions more dynamic, this function
+   * derives the page description from whether each user is a freelancer
+   * or employer, and the skills they have or require.
+   *
+   * @param void
+   * @return string : the final page description
+   */
+  public function getPageDescription()
+  {
+    $CI =& get_instance();
+    $CI->load->model(array('skill', 'job'));
+    $skills = array(); //Init. of skills array for printing at the end
+
+    // Check whether the user is an employer or freelancer by using the views in the DB.
+    $onFileEmployer = $this->hasRole(self::$_USER_TYPES['Client']);
+    $onFileFreelancer = $this->hasRole(self::$_USER_TYPES['Provider']);
+
+    // True if an employer, false if not.
+    $isEmployer = false;
+
+    // If user is both employer or freelancer, determine whether they are one or the other
+    // by using how much the user has spent vs. how much the user has earned.  If this ties,
+    // they are a freelancer.
+    if ($onFileEmployer && $onFileFreelancer)
+    {
+      $isEmployer = ($this->totalSpent() > $this->totalEarned() ? true : false);
+    }
+    else if ($onFileEmployer)
+    {
+      // If user is on file as an Employer, then set $isEmployer to true.  Otherwise, they are
+      // a freelancer and it remains false.
+      $isEmployer = true;
+    }
+
+    // If user is an employer, we get the list of skills they require from their list of jobs,
+    // starting with the most recent one and working backwards.  We only include skills that are
+    // HireTheWorld "approved" (i.e. they have a category ID).
+    if ($isEmployer)
+    {
+      $joblist = $this->db->select('id')->where(array('owner_id' => $this->id, 'private' => '0', 'deleted' => '0'))->where('status IN (2, 4)')->order_by('id', 'asc')->get('fr_jobs');
+
+      foreach ($joblist->result() as $item)
+      {
+        $CI->job->read($item->id);
+        $result = $CI->job->skills();
+        foreach ($result as $result)
+        {
+          if (count($skills) < 3 && !in_array($result->name, $skills) && $result->category_id)
+          {
+            $skills[] = $result->name;
+          }
+        }
+      }
+    }
+
+    // If user is a freelancer, we get the list of skills they have from, first, their featured
+    // skills, and then from their regular list of skills in order of aptitude.  Again, we only
+    // include skills that are HireTheWorld "approved" (i.e. they have a category ID).
+    else
+    {
+      $featuredSkills = $this->getFeaturedSkills();
+      $regularSkills = $this->skills(null, 'desc');
+
+      foreach ($featuredSkills as $item)
+      {
+        if (count($skills) < 3)
+        {
+          $CI->skill->read($item->id);
+          if (!in_array($item->name, $skills) && $CI->skill->category_id)
+          {
+            $skills[]=$item->name;
+          }
+        }
+      }
+
+      foreach ($regularSkills as $item)
+      {
+        if (count($skills) < 3 && !in_array($item->name, $skills) && $item->category_id)
+        {
+          $skills[]=$item->name;
+        }
+      }
+    }
+
+    // These switches determine whether a person is an employer or freelancer, and then creates
+    // a string based off of the number of skills we've been able to find, and the skills array
+    // itself.
+
+    $emp_desc = ' Employer on HiretheWorld. Check out their profile & view their history, feedback and portfolio.';
+    $free_desc = ' Freelancer on HiretheWorld. Check out their profile & view their history, feedback and portfolio.';
+    $isa = ' is a ';
+    if (count($skills) > 0 && preg_match('/^a|^e|^i|^o|^u|^h/i', substr($skills[0], 0, 1)))
+    {
+      $isa = ' is an ';
+    }
+
+    if ($isEmployer)
+    {
+      switch(count($skills))
+      {
+        case 0:
+          $string = $this->displayName(false) . ' is an' . $emp_desc;
+          break;
+        case 1:
+          $string = $this->displayName(false) . $isa . $skills[0] . $emp_desc;
+          break;
+        case 2:
+          $string = $this->displayName(false) . $isa . $skills[0] ." & ". $skills[1] . $emp_desc;
+          break;
+        case 3:
+          $string = $this->displayName(false) . $isa . $skills[0] .", ". $skills[1] ." & ". $skills[2] . $emp_desc;
+          break;
+      }
+    }
+
+    else
+    {
+      switch(count($skills))
+      {
+        case 0:
+          $string = $this->displayName(false) . ' is a' . $free_desc;
+          break;
+        case 1:
+          $string = $this->displayName(false) . $isa . $skills[0] . $free_desc;
+          break;
+        case 2:
+          $string = $this->displayName(false) . $isa . $skills[0] ." & ". $skills[1] . $free_desc;
+          break;
+        case 3:
+          $string = $this->displayName(false) . $isa . $skills[0] .", ". $skills[1] ." & ". $skills[2] . $free_desc;
+          break;
+      }
+    }
+
+    return $string;  //return the completed string
   }
 
   /**

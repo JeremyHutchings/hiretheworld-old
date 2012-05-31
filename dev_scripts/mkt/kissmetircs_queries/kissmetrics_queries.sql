@@ -546,6 +546,50 @@ system_log.id > $KM_LAST_RAN_FOR_THIS_QUERY AND
 system_log.message_type = 31180
 ;
 
+-- Event Name: Employer Receives Application
+
+SELECT
+system_log.id AS KM_LAST_RAN,
+users.user_name AS KM_PERSON,
+unix_timestamp(convert_tz(system_log.`modified`, 'America/Vancouver', 'UTC')) AS KM_TIME
+FROM system_log
+inner join users on system_log.object_key = users.id
+WHERE
+users.exclude_from_analytics = 0 AND
+system_log.id > $KM_LAST_RAN_FOR_THIS_QUERY AND
+system_log.message_type = 12067
+;
+
+-- Event Name: Employer Hires A Freelancer
+
+SELECT
+system_log.id AS KM_LAST_RAN,
+users.user_name AS KM_PERSON,
+unix_timestamp(convert_tz(system_log.`modified`, 'America/Vancouver', 'UTC')) AS KM_TIME
+FROM system_log
+inner join users on system_log.object_key = users.id
+WHERE
+users.exclude_from_analytics = 0 AND
+system_log.id > $KM_LAST_RAN_FOR_THIS_QUERY AND
+system_log.message_type = 12301
+;
+
+-- Event Name: Employer Sends A Counteroffer
+
+SELECT
+system_log.id AS KM_LAST_RAN,
+users.user_name AS KM_PERSON,
+unix_timestamp(convert_tz(system_log.`modified`, 'America/Vancouver', 'UTC')) AS KM_TIME
+FROM system_log
+inner join users on system_log.object_key = users.id
+WHERE
+users.exclude_from_analytics = 0 AND
+system_log.id > $KM_LAST_RAN_FOR_THIS_QUERY AND
+system_log.message_type = 12300
+;
+
+
+
 
 /*
 
