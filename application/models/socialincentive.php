@@ -48,6 +48,30 @@ class SocialIncentive extends BaseModel
   }
 
   /**
+  * Save the social incentive object
+  * and also save the proper reward
+  * for the incentive
+  */
+  public function saveForJob( $job )
+  {
+    switch( $this->incentive_id )
+    {
+      // Award a 5 dollar credt
+      case 1:
+
+      break;
+      // Feature job for free
+      case 2:
+        // Get the feature as an object
+        $features[] = $job->feature('f', true)->id;
+        $job->saveFeatures( null, $features, date('Y-m-d H:i:s') );
+        $job->save();
+        $this->save();
+      break;
+    }
+  }
+
+  /**
   * Returns the social incentives
   * recorded for a job
   */
@@ -80,6 +104,33 @@ class SocialIncentive extends BaseModel
       {
         if( $type['code'] == $param )
           return (object) $type;
+      }
+    }
+  }
+
+  /**
+  * Returns a stdClass object
+  * of the incentive given the parameter
+  */
+  public static function incentive( $param )
+  {
+    // If we're passing in a number, then try
+    // to look up the type by id
+    if( is_numeric($param) )
+    {
+      foreach( self::$_INCENTIVES as $incentive )
+      {
+        if( $incentive['id'] == $param )
+          return (object) $incentive;
+      }
+    }
+    // Otherwise, look by code
+    else
+    {
+      foreach( self::$_INCENTIVES as $incentive )
+      {
+        if( $incentive['code'] == $param )
+          return (object) $incentive;
       }
     }
   }
