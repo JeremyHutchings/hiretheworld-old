@@ -179,7 +179,6 @@ class Regenerate_BP extends CI_Controller
       FROM bp_freelancers AS a
 
       LEFT JOIN
-
       (
         SELECT freelancer_id AS user_id, MAX(date) AS date, SUM(amount) AS amount
         FROM bp_fr_earned
@@ -187,7 +186,6 @@ class Regenerate_BP extends CI_Controller
       ) AS tf ON a.user_id = tf.user_id
 
       LEFT JOIN
-
       (
         SELECT freelancer_id AS user_id, MAX(date) AS date, SUM(amount) AS amount
         FROM bp_dt_earned
@@ -274,28 +272,174 @@ class Regenerate_BP extends CI_Controller
    */
   protected function process_ratings()
   {
-    // freelancer ratings
-    $this->createTable('bp_fr_ratings', '
-      SELECT a.user_id, p.project_id, r.rating_id, r.value, r.date, e.amount
+    // freelance and contest ratings
+    $this->createTable('bp_ratings', '
+      SELECT a.user_id, p.project_id, r.rating_id, r.value, r.date, e.amount, "f" AS type
       FROM provider_ratings AS r
       INNER JOIN fr_assignments AS j ON r.source_id = j.id
       INNER JOIN projects AS p ON j.id = p.project_job_id
-      INNER JOIN bp_fr_earned AS e ON p.project_id = e.project_id
+      INNER JOIN bp_fr_earned AS e ON j.provider_id = e.freelancer_id AND p.project_id = e.project_id
       INNER JOIN bp_freelancers AS a ON j.provider_id = a.user_id
-      WHERE r.site = 3 AND p.project_type = 101;
-    ', 'KEY (user_id)');
+      WHERE r.site = 3 AND p.project_type = 101
 
-    // design contest ratings
-    $this->createTable('bp_fr_ratings', '
-      SELECT a.user_id, p.project_id, r.rating_id, r.value, r.date, e.amount
+      UNION
+
+      SELECT a.user_id, p.project_id, r.rating_id, r.value, r.date, e.amount, "d" AS type
       FROM provider_ratings AS r
       INNER JOIN dt_projects_winners AS w ON r.source_id = w.id
       INNER JOIN dt_entries AS d ON w.entry_id = d.id
       INNER JOIN projects AS p ON w.project_id = p.project_job_id
-      INNER JOIN bp_dt_earned AS e ON p.project_id = e.project_id
+      INNER JOIN bp_dt_earned AS e ON d.designer_id = e.freelancer_id AND p.project_id = e.project_id
       INNER JOIN bp_freelancers AS a ON d.designer_id = a.user_id
       WHERE r.site = 2 AND p.project_type = 2;
-    ', 'KEY (user_id)');
+    ', 'KEY (user_id, project_id)');
+
+    // transposed ratings
+    $this->createTable('bp_ratings_transpose', '
+      SELECT
+        sa.user_id,
+        sa.project_id,
+        s1.value AS r1,
+        s2.value AS r2,
+        s3.value AS r3,
+        s4.value AS r4,
+        s5.value AS r5,
+        sa.value AS ra,
+        sa.date,
+        sa.amount,
+        sa.type
+
+      FROM
+      (
+        SELECT r.user_id, r.project_id, AVG(value) AS value, MAX(date) AS date, MAX(amount) AS amount, MAX(type) AS type
+        FROM bp_ratings AS r
+        GROUP BY user_id, project_id
+      ) AS sa
+
+      LEFT JOIN
+      (
+        SELECT r.user_id, r.project_id, r.value
+        FROM bp_ratings AS r
+        WHERE rating_id = 1
+      ) AS s1 ON sa.user_id = s1.user_id AND sa.project_id = s1.project_id
+
+      LEFT JOIN
+      (
+        SELECT r.user_id, r.project_id, r.value
+        FROM bp_ratings AS r
+        WHERE rating_id = 2
+      ) AS s2 ON sa.user_id = s2.user_id AND sa.project_id = s2.project_id
+
+      LEFT JOIN
+      (
+        SELECT r.user_id, r.project_id, r.value
+        FROM bp_ratings AS r
+        WHERE rating_id = 3
+      ) AS s3 ON sa.user_id = s3.user_id AND sa.project_id = s3.project_id
+
+      LEFT JOIN
+      (
+        SELECT r.user_id, r.project_id, r.value
+        FROM bp_ratings AS r
+        WHERE rating_id = 4
+      ) AS s4 ON sa.user_id = s4.user_id AND sa.project_id = s4.project_id
+
+      LEFT JOIN
+      (
+        SELECT r.user_id, r.project_id, r.value
+        FROM bp_ratings AS r
+        WHERE rating_id = 5
+      ) AS s5 ON sa.user_id = s5.user_id AND sa.project_id = s5.project_id
+    ', 'PRIMARY KEY (user_id, project_id)');
+
+    // rating summaries
+    $this->createTable('bp_ratings_summary', '
+      SELECT
+        sa.user_id,
+        fr.count AS fr_count,
+        fr.ra AS fr_ra,
+        fr.r1 AS fr_r1,
+        fr.r2 AS fr_r2,
+        fr.r3 AS fr_r3,
+        fr.r4 AS fr_r4,
+        fr.r5 AS fr_r5,
+        fr.date AS fr_date,
+        fr.amount AS fr_amount,
+        dt.count AS dt_count,
+        dt.ra AS dt_ra,
+        dt.r1 AS dt_r1,
+        dt.r2 AS dt_r2,
+        dt.r3 AS dt_r3,
+        dt.r4 AS dt_r4,
+        dt.r5 AS dt_r5,
+        dt.date AS dt_date,
+        dt.amount AS dt_amount,
+        sa.count AS count,
+        sa.ra AS ra,
+        sa.r1 AS r1,
+        sa.r2 AS r2,
+        sa.r3 AS r3,
+        sa.r4 AS r4,
+        sa.r5 AS r5,
+        sa.date AS date,
+        sa.amount AS amount
+
+      FROM
+      (
+        SELECT
+          t.user_id,
+          COUNT(*) AS count,
+          AVG(t.ra) AS ra,
+          AVG(t.r1) AS r1,
+          AVG(t.r2) AS r2,
+          AVG(t.r3) AS r3,
+          AVG(t.r4) AS r4,
+          AVG(t.r5) AS r5,
+          MAX(t.date) AS date,
+          SUM(t.amount) AS amount
+
+        FROM bp_ratings_transpose AS t
+        GROUP BY t.user_id
+      ) AS sa
+
+      LEFT JOIN
+      (
+        SELECT
+          t.user_id,
+          COUNT(*) AS count,
+          AVG(t.ra) AS ra,
+          AVG(t.r1) AS r1,
+          AVG(t.r2) AS r2,
+          AVG(t.r3) AS r3,
+          AVG(t.r4) AS r4,
+          AVG(t.r5) AS r5,
+          MAX(t.date) AS date,
+          SUM(t.amount) AS amount
+
+        FROM bp_ratings_transpose AS t
+        WHERE t.type = "f"
+        GROUP BY t.user_id
+      ) AS fr ON sa.user_id = fr.user_id
+
+      LEFT JOIN
+      (
+        SELECT
+          t.user_id,
+          COUNT(*) AS count,
+          AVG(t.ra) AS ra,
+          AVG(t.r1) AS r1,
+          AVG(t.r2) AS r2,
+          AVG(t.r3) AS r3,
+          AVG(t.r4) AS r4,
+          AVG(t.r5) AS r5,
+          MAX(t.date) AS date,
+          SUM(t.amount) AS amount
+
+        FROM bp_ratings_transpose AS t
+        WHERE t.type = "d"
+        GROUP BY t.user_id
+      ) AS dt ON sa.user_id = dt.user_id
+    ', 'PRIMARY KEY (user_id)');
   }
 
   /**
