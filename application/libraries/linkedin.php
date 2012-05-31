@@ -130,7 +130,7 @@ class LinkedIn
       $auth_header = $request->to_header("https://api.linkedin.com");
       self::$_USER_INFO = json_decode( $this->httpRequest($profile_url, $auth_header, "GET") );
       // In case our token didn't work
-      if( property_exists(self::$_USER_INFO, 'status') )
+      if( empty( self::$_USER_INFO ) || property_exists(self::$_USER_INFO, 'status') )
         self::$_USER_INFO = false;
     }
     return self::$_USER_INFO;
@@ -171,7 +171,7 @@ class LinkedIn
   */
   public function picture()
   {
-    if( $this->getProfile() !== false )
+    if( $this->getProfile() !== false && property_exists(self::$_USER_INFO, 'pictureUrl') )
       return self::$_USER_INFO->pictureUrl;
   }
 
@@ -181,7 +181,7 @@ class LinkedIn
   */
   public function name()
   {
-    if( $this->getProfile() !== false )
+    if( $this->getProfile() !== false && property_exists(self::$_USER_INFO, 'firstName') && property_exists(self::$_USER_INFO, 'lastName') )
       return self::$_USER_INFO->firstName.' '.self::$_USER_INFO->lastName;
   }
 
