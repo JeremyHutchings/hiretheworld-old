@@ -1,0 +1,1 @@
+CREATE TABLE `social_incentives`(     `id` INT NOT NULL AUTO_INCREMENT ,     `source_id` INT NOT NULL ,     `source_type` SMALLINT NOT NULL ,     `incentive_id` INT NOT NULL ,     `created` DATETIME NOT NULL ,     `deleted` TINYINT(1) NOT NULL DEFAULT '0' ,     PRIMARY KEY (`id`)  );

@@ -2002,6 +2002,21 @@ class Job extends BaseProject
   }
 
   /**
+  * Returns true if this job has
+  * already received a social
+  * incentive
+  */
+  public function hasIncentive()
+  {
+    // If job doesn't exist return false
+    if( !$this->exists() )
+      return false;
+    $ci = &get_instance();
+    $ci->load->model_only('socialincentive');
+    return count( socialincentive::forJob($this) ) > 0;
+  }
+
+  /**
    * Returns the html for a project posting for this job
    * Todo: load view instead of outputting html
    *
