@@ -244,7 +244,7 @@ if( $('#incentives-form').length ) {
     var content = $(this).next('.fallr-incentives-content').html();
     $.fallr('show', {
       content: content,
-      width: 400,
+      width: 450,
       closeKey: true,
       closeOverlay: true,
       buttons: {
@@ -252,13 +252,21 @@ if( $('#incentives-form').length ) {
          button2: { text: 'Cancel' }
       }
     });
+
+    // I have to force a click on the labels to
+    // select the radio button , because fallr
+    // copies the content of the div and we now
+    // have to ids on the page
+    $('#fallr-wrapper label').live('click', function(ev) {
+      $(this).prev('input[type="radio"]').attr('checked', true);
+    })
   });
 }
 else {
   $('.incentives-link').live('click', function(ev) {
     ev.preventDefault();
     var content = $(this).next('.fallr-incentives-content').html();
-    $.fallr('show', { content: content, width: 400, closeKey: true, closeOverlay: true } );
+    $.fallr('show', { content: content, width: 450, closeKey: true, closeOverlay: true } );
   });
 }
 
