@@ -1414,6 +1414,7 @@ class Notification extends BaseModel
 
   public function jobOffer($job, $application)
   {
+    $jowner = $application->job()->owner();
     $data['user'] = $application->provider();
     $data['job'] = $job;
     $data['sender'] = $application->job()->owner();
@@ -1444,7 +1445,7 @@ class Notification extends BaseModel
     $data['body'] = 'Contract '.$assignment->application()->provider_title.' has started';
     $data['subject'] = 'Project Started';
     $assignment->logClassMessage(Assignment::$_LOG_TYPES['job_offer_accepted'], json_encode(array('job_id' => $assignment->application()->job()->project_get_project_id())));
-
+    $assignment->application()->job()->owner()->logClassMessage(HTW_User::$_LOG_TYPES['employer_hires_freelancer'], json_encode(array('job_id' => $assignment->application()->job()->project_get_project_id())));
     $this->event('13', 'freelance', $data);
 
     // Log that the user is hired
@@ -1517,6 +1518,7 @@ class Notification extends BaseModel
       $sender = $application->job()->owner();
       $receiver = $application->provider();
       $event = '84';
+      $sender->logClassMessage(HTW_User::$_LOG_TYPES['employer_sent_counter_offer'], json_encode(array('job_id' => $data['job']->project_get_project_id())));
     }
 
     $now = new DateTime(date('Y-m-d H:i:s'));

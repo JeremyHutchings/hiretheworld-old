@@ -174,6 +174,7 @@ class HTW_User extends BaseModel
     'draft_application'             => 64,  //User has made a draft application for a job
     'applied_to_job'                => 65,  //User has applied to a job
     'withdrew_from_job'             => 66,  //User has withdrawn from a job
+    'got_an_application'            => 67,  //An employer has received an application from a freelancer
     'payment_method_missing'        => 104, //User doesn't have a payment method. New email in message text
     'user_got_paid'                 => 105, //User gets paid for a project or a contest
     'new_dc_entry'                  => 106, //User submitted a new design contest entry
@@ -182,7 +183,9 @@ class HTW_User extends BaseModel
     'payment_method_unverified'     => 109, //User doesn't hasn't verified their payment method
     'payment_method_verified'       => 110, //User has verified their payment method
     'virtual_office_login'          => 200, // The user logins into Virtual Office
-    'virtual_office_status_change'  => 201  // The user changes the assignment on which they are working
+    'virtual_office_status_change'  => 201, // The user changes the assignment on which they are working
+    'employer_sent_counter_offer'   => 300, // An employer has sent an offer during contract negotiation
+    'employer_hires_freelancer'     => 301  // An employer has hired a freelancer during contract negotiation
   );
 
   static $_PROFILE_SECTIONS = array(
