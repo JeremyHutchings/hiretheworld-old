@@ -1518,7 +1518,7 @@ class Notification extends BaseModel
       $receiver = $application->provider();
       $event = '84';
       // SystemLog a message that an employer sent a counter offer.
-      $sender->logClassMessage(HTW_User::$_LOG_TYPES['employer_sent_counter_offer'], json_encode(array('job_id' => $data['job']->project_get_project_id())));
+      $sender->logClassMessage(HTW_User::$_LOG_TYPES['employer_sent_counter_offer'], json_encode(array('job_id' => $application->job()->id)));
     }
 
     $now = new DateTime(date('Y-m-d H:i:s'));
