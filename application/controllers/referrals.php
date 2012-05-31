@@ -38,7 +38,9 @@ class Referrals extends CI_Controller {
         if($this->user->exists() && strcasecmp($user->user_name, $username) == 0)
         {
           setcookie("referral", $userId, time()+60*60*24*30, '/');
-          $this->session->set_usermsg(2, $user->displayName().' has invited you to HiretheWorld!');
+          $this->session->set_usermsg(1, '<img src='.$this->auth_user->avatar().' class="usermsg left append-quarter" /><p class="tagline">'
+                                                                                  .$user->displayName().' thinks you should use HiretheWorld to help you work smarter!</p>
+                                                                                  <div class="bubble"><p>Test</p></div>');
         }
         else
         {
