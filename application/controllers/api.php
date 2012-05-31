@@ -17,6 +17,7 @@ class Api extends CI_Controller
     1002 => 'Incorrect username',
     1003 => 'Incorrect password',
     1004 => 'Incorrect username or password',
+    1005 => 'Client version is not supported',
     1010 => 'Requested action is not supported'
   );
 
@@ -45,11 +46,22 @@ class Api extends CI_Controller
   {
     $action = strtolower($action);
 
-    // Special case: a dummy function
-    if( $action == 'ping' )
-      $ret = new response(array('success' => true, 'serverUTC' => time()*1000));
+    // Check that we support this version of the client
+    if(!check_supported_client($version))
+    {
+      $ret = new response(array('serverUTC' => time()*1000));
+      $ret->success = false;
+      $ret->error_code = 1005;
+      $ret->message = self::$_ERROR_CODES[1005];
+    }
     else
-      $ret = $this->doAction($action);
+    {
+      // Special case: a dummy function
+      if( $action == 'ping' )
+        $ret = new response(array('success' => true, 'serverUTC' => time()*1000));
+      else
+        $ret = $this->doAction($action);
+    }
 
     $this->load->view('api/response-json', array('data' => $ret->toJSON()));
   }
@@ -277,6 +289,16 @@ class Api extends CI_Controller
     }
 
     return $ret;
+  }
+
+  /**
+   *  Check that we support the version of the client that is connecting
+   *
+   *  @return bool true if we support the client
+   */
+  protected function check_supported_client($version)
+  {
+    return true;
   }
 
   /**

@@ -69,8 +69,8 @@ class Client_System_Message extends BaseModel
     'messageTitle'    => 'messageTitle',
     'message'         => 'message',
     'interval'        => '`interval`',
-    'startTime'       => 'startTime',
-    'endTime'         => 'endTime'
+    'UNIX_TIMESTAMP(startTime)*1000'       => 'startTime',
+    'UNIX_TIMESTAMP(endTime)*1000'         => 'endTime'
   );
 
   /**
