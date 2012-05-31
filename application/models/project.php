@@ -1967,7 +1967,7 @@ class Project extends BaseProject
         $CI->user->read($rating->designer_id);
         $rating->user_name = $CI->user->user_name;
         $rating->score = rating::average(false, $user_id, null, $this->projectwinner->id, $this->id);
-        $rating->comment = $CI->comment->feedbackComments($this->projectwinner->id, $this->project_get_type(), $user_type);
+        $rating->comment = $CI->comment->feedbackComments($this->projectwinner->id, config_item('sites')->designtourney, $user_type);
         if (is_object($rating->comment)) $rating->comment = $rating->comment->body; // extracting the comment string from the comment object
         else $rating->comment = null; // if it is not an object, then there is no comments for this rating, so return null
         /*
