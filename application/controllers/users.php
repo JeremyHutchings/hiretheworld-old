@@ -23,6 +23,14 @@ class Users extends CI_Controller {
     $this->login();
   }
 
+  public function zohoTest()
+  {
+    if ($this->auth_user->loggedIn())
+    {
+      $this->auth_user->addZohoLead(array('Description' => 'http://localhost/writing-and-research/projects/collectibles-where-to-begin/view/2532/'));
+    }
+  }
+
   public function toggleName()
   {
     $this->history->push($_SERVER['HTTP_REFERER']);
