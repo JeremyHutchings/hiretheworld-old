@@ -1235,7 +1235,7 @@ class Job extends BaseProject
 
     $rating->score = rating::average(false, $user_id, null, $assignment_id, $this->id);
 
-    $rating->comment = $CI->comment->feedbackComments($assignment_id, $user_type);
+    $rating->comment = $CI->comment->feedbackComments($assignment_id, $this->project_get_type(), $user_type);
     if (is_object($rating->comment))
       $rating->comment = $rating->comment->body; // extracting the comment string from the comment object
     else $rating->comment = null;
