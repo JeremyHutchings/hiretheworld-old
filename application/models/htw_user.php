@@ -2274,8 +2274,8 @@ class HTW_User extends BaseModel
     $skills = array(); //Init. of skills array for printing at the end
 
     // Check whether the user is an employer or freelancer by using the views in the DB.
-    $onFileEmployer = $this->db->where('user_id', $this->id)->get('employers');
-    $onFileFreelancer = $this->db->where('user_id', $this->id)->get('contractors');
+    $onFileEmployer = $this->hasRole(self::$_USER_TYPES['Client']);
+    $onFileFreelancer = $this->hasRole(self::$_USER_TYPES['Provider']);
 
     // True if an employer, false if not.
     $isEmployer = false;
@@ -2283,15 +2283,14 @@ class HTW_User extends BaseModel
     // If user is both employer or freelancer, determine whether they are one or the other
     // by using how much the user has spent vs. how much the user has earned.  If this ties,
     // they are a freelancer.
-    if ($onFileEmployer->result() && $onFileFreelancer->result())
+    if ($onFileEmployer && $onFileFreelancer)
     {
       $isEmployer = ($this->totalSpent() > $this->totalEarned() ? true : false);
     }
-
-    // If user is on file as an Employer, then set $isEmployer to true.  Otherwise, they are
-    // a freelancer and it remains false.
-    else if ($onFileEmployer->result())
+    else if ($onFileEmployer)
     {
+      // If user is on file as an Employer, then set $isEmployer to true.  Otherwise, they are
+      // a freelancer and it remains false.
       $isEmployer = true;
     }
 
@@ -2300,7 +2299,7 @@ class HTW_User extends BaseModel
     // HireTheWorld "approved" (i.e. they have a category ID).
     if ($isEmployer)
     {
-      $joblist = $this->db->select('id')->where('owner_id', $this->id)->order_by('id', 'asc')->get('fr_jobs');
+      $joblist = $this->db->select('id')->where(array('owner_id' => $this->id, 'private' => '0', 'deleted' => '0'))->where('status IN (2, 4)')->order_by('id', 'asc')->get('fr_jobs');
 
       foreach ($joblist->result() as $item)
       {
@@ -2348,21 +2347,30 @@ class HTW_User extends BaseModel
     // These switches determine whether a person is an employer or freelancer, and then creates
     // a string based off of the number of skills we've been able to find, and the skills array
     // itself.
+
+    $emp_desc = ' Employer on HiretheWorld. Check out their profile & view their history, feedback and portfolio.';
+    $free_desc = ' Freelancer on HiretheWorld. Check out their profile & view their history, feedback and portfolio.';
+    $isa = ' is a ';
+    if (count($skills) > 0 && preg_match('/^a|^e|^i|^o|^u|^h/i', substr($skills[0], 0, 1)))
+    {
+      $isa = ' is an ';
+    }
+
     if ($isEmployer)
     {
       switch(count($skills))
       {
         case 0:
-          $string = $this->user_name . " is an Employer on HiretheWorld. Check out their profile & view their history, feedback and portfolio.";
+          $string = $this->displayName(false) . ' is an' . $emp_desc;
           break;
         case 1:
-          $string = $this->user_name . " is a ". $skills[0] ." Employer on HiretheWorld. Check out their profile & view their history, feedback and portfolio.";
+          $string = $this->displayName(false) . $isa . $skills[0] . $emp_desc;
           break;
         case 2:
-          $string = $this->user_name . " is a ". $skills[0] ." & ". $skills[1] ." Employer on HiretheWorld. Check out their profile & view their history, feedback and portfolio.";
+          $string = $this->displayName(false) . $isa . $skills[0] ." & ". $skills[1] . $emp_desc;
           break;
         case 3:
-          $string = $this->user_name . " is a ". $skills[0] .", ". $skills[1] ." & ". $skills[2] ." Employer on HiretheWorld. Check out their profile & view their history, feedback and portfolio.";
+          $string = $this->displayName(false) . $isa . $skills[0] .", ". $skills[1] ." & ". $skills[2] . $emp_desc;
           break;
       }
     }
@@ -2372,16 +2380,16 @@ class HTW_User extends BaseModel
       switch(count($skills))
       {
         case 0:
-          $string = $this->user_name . " is a Freelancer on HiretheWorld. Check out their profile & view their history, feedback and portfolio.";
+          $string = $this->displayName(false) . ' is a' . $free_desc;
           break;
         case 1:
-          $string = $this->user_name . " is a ". $skills[0] ." Freelancer on HiretheWorld. Check out their profile & view their history, feedback and portfolio.";
+          $string = $this->displayName(false) . $isa . $skills[0] . $free_desc;
           break;
         case 2:
-          $string = $this->user_name . " is a ". $skills[0] ." & ". $skills[1] ." Freelancer on HiretheWorld. Check out their profile & view their history, feedback and portfolio.";
+          $string = $this->displayName(false) . $isa . $skills[0] ." & ". $skills[1] . $free_desc;
           break;
         case 3:
-          $string = $this->user_name . " is a ". $skills[0] .", ". $skills[1] ." & ". $skills[2] ." Freelancer on HiretheWorld. Check out their profile & view their history, feedback and portfolio.";
+          $string = $this->displayName(false) . $isa . $skills[0] .", ". $skills[1] ." & ". $skills[2] . $free_desc;
           break;
       }
     }
