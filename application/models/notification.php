@@ -1414,7 +1414,6 @@ class Notification extends BaseModel
 
   public function jobOffer($job, $application)
   {
-    $jowner = $application->job()->owner();
     $data['user'] = $application->provider();
     $data['job'] = $job;
     $data['sender'] = $application->job()->owner();
@@ -1518,6 +1517,7 @@ class Notification extends BaseModel
       $sender = $application->job()->owner();
       $receiver = $application->provider();
       $event = '84';
+      // SystemLog a message that an employer sent a counter offer.
       $sender->logClassMessage(HTW_User::$_LOG_TYPES['employer_sent_counter_offer'], json_encode(array('job_id' => $data['job']->project_get_project_id())));
     }
 
