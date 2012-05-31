@@ -97,15 +97,15 @@ class Regenerate_BP extends CI_Controller
 
     // list of all freelancers
     $this->createTable('bp_freelancers', '
-      SELECT user_id FROM tmp_bp_winners
+      SELECT user_id FROM bp_winners
       UNION
-      SELECT user_id FROM tmp_bp_entered
+      SELECT user_id FROM bp_entered
       UNION
-      SELECT user_id FROM tmp_bp_applicants
+      SELECT user_id FROM bp_applicants
       UNION
-      SELECT user_id FROM tmp_bp_worked
+      SELECT user_id FROM bp_worked
       UNION
-      SELECT user_id FROM tmp_bp_freelancer;
+      SELECT user_id FROM bp_freelancer;
     ', 'PRIMARY KEY (user_id)');
 
     // freelancer stats
@@ -122,11 +122,11 @@ class Regenerate_BP extends CI_Controller
         worked.count AS worked_count,
         freelancer.last_active AS last_active_date,
         freelancer.registration_date AS registration_date
-      FROM tmp_bp_freelancers AS freelancers
-      LEFT JOIN tmp_bp_winners AS winners ON freelancers.user_id = winners.user_id
-      LEFT JOIN tmp_bp_entered AS entered ON freelancers.user_id = entered.user_id
-      LEFT JOIN tmp_bp_applicants AS applicants ON freelancers.user_id = applicants.user_id
-      LEFT JOIN tmp_bp_worked AS worked ON freelancers.user_id = worked.user_id
+      FROM bp_freelancers AS freelancers
+      LEFT JOIN bp_winners AS winners ON freelancers.user_id = winners.user_id
+      LEFT JOIN bp_entered AS entered ON freelancers.user_id = entered.user_id
+      LEFT JOIN bp_applicants AS applicants ON freelancers.user_id = applicants.user_id
+      LEFT JOIN bp_worked AS worked ON freelancers.user_id = worked.user_id
       LEFT JOIN users AS freelancer ON freelancers.user_id = freelancer.id;
     ', 'PRIMARY KEY (user_id)');
   }
@@ -142,7 +142,7 @@ class Regenerate_BP extends CI_Controller
       FROM ledger AS l
       INNER JOIN projects AS p ON l.project_id = p.project_id
       INNER JOIN fr_assignments AS a ON p.project_job_id = a.id
-      INNER JOIN tmp_bp_freelancers AS f ON a.provider_id = f.user_id
+      INNER JOIN bp_freelancers AS f ON a.provider_id = f.user_id
       WHERE (l.attr & 32768 = 0)
         AND l.status = 1
         AND ((l.attr = 4 AND l.project_id = l.x_project_id AND l.user_id = l.x_user_id) OR ((l.x_user_id IS NULL OR l.user_id != l.x_user_id) AND l.x_project_id IS NOT NULL))
@@ -160,7 +160,7 @@ class Regenerate_BP extends CI_Controller
       INNER JOIN dt_entries AS e ON w.entry_id = e.id
       INNER JOIN dt_prizes AS z ON w.project_id = z.project_id AND w.prize_rank = z.prize_rank
       INNER JOIN projects AS p ON w.project_id = p.project_job_id AND p.project_type = 2
-      INNER JOIN tmp_bp_freelancers AS f ON e.designer_id = f.user_id
+      INNER JOIN bp_freelancers AS f ON e.designer_id = f.user_id
       WHERE w.confirmed IS NOT NULL
       GROUP BY d.id, d.owner_id, e.designer_id;
     ', 'KEY (employer_id), KEY (freelancer_id), KEY (project_id)');
@@ -176,13 +176,13 @@ class Regenerate_BP extends CI_Controller
         GREATEST(tf.date, td.date) AS earned_date,
         COALESCE(tf.amount, 0) + COALESCE(td.amount, 0) AS earned_amount
 
-      FROM tmp_bp_freelancers AS a
+      FROM bp_freelancers AS a
 
       LEFT JOIN
 
       (
         SELECT freelancer_id AS user_id, MAX(date) AS date, SUM(amount) AS amount
-        FROM tmp_bp_fr_earned
+        FROM bp_fr_earned
         GROUP BY freelancer_id
       ) AS tf ON a.user_id = tf.user_id
 
@@ -190,7 +190,7 @@ class Regenerate_BP extends CI_Controller
 
       (
         SELECT freelancer_id AS user_id, MAX(date) AS date, SUM(amount) AS amount
-        FROM tmp_bp_dt_earned
+        FROM bp_dt_earned
         GROUP BY freelancer_id
       ) AS td ON a.user_id = td.user_id
 
@@ -208,14 +208,14 @@ class Regenerate_BP extends CI_Controller
       SELECT f.user_id, t.job_id, COUNT(*) AS count, MAX(c.date) AS date
       FROM fr_candidates_comments AS t
       INNER JOIN comments AS c ON t.comment_id = c.id
-      INNER JOIN tmp_bp_freelancers AS f ON c.user_id = f.user_id
+      INNER JOIN bp_freelancers AS f ON c.user_id = f.user_id
       WHERE c.deleted = 0
       GROUP BY f.user_id, t.job_id;
     ', 'KEY (user_id)');
 
     $this->createTable('bp_fr_comment_stats', '
       SELECT user_id, COUNT(*) AS count, SUM(count) AS total, MAX(date) AS date
-      FROM tmp_bp_fr_comments AS c
+      FROM bp_fr_comments AS c
       GROUP BY user_id;
     ', 'PRIMARY KEY (user_id)');
 
@@ -224,14 +224,14 @@ class Regenerate_BP extends CI_Controller
       SELECT f.user_id, t.project_id, COUNT(*) AS count, MAX(c.date) AS date
       FROM dt_projects_comments AS t
       INNER JOIN comments AS c ON t.comment_id = c.id
-      INNER JOIN tmp_bp_freelancers AS f ON c.user_id = f.user_id
+      INNER JOIN bp_freelancers AS f ON c.user_id = f.user_id
       WHERE c.deleted = 0
       GROUP BY f.user_id, t.project_id;
     ', 'KEY (user_id)');
 
     $this->createTable('bp_dt_pub_comment_stats', '
       SELECT user_id, COUNT(*) AS count, SUM(count) AS total, MAX(date) AS date
-      FROM tmp_bp_dt_pub_comments AS c
+      FROM bp_dt_pub_comments AS c
       GROUP BY user_id;
     ', 'PRIMARY KEY (user_id)');
 
@@ -240,14 +240,14 @@ class Regenerate_BP extends CI_Controller
       SELECT f.user_id, t.project_id, COUNT(*) AS count, MAX(c.date) AS date
       FROM dt_designs_comments AS t
       INNER JOIN comments AS c ON t.comment_id = c.id
-      INNER JOIN tmp_bp_freelancers AS f ON c.user_id = f.user_id
+      INNER JOIN bp_freelancers AS f ON c.user_id = f.user_id
       WHERE c.deleted = 0
       GROUP BY f.user_id, t.project_id;
     ', 'KEY (user_id)');
 
     $this->createTable('bp_dt_pri_comment_stats', '
       SELECT user_id, COUNT(*) AS count, SUM(count) AS total, MAX(date) AS date
-      FROM tmp_bp_dt_pri_comments AS c
+      FROM bp_dt_pri_comments AS c
       GROUP BY user_id;
     ', 'PRIMARY KEY (user_id)');
 
@@ -261,10 +261,10 @@ class Regenerate_BP extends CI_Controller
         COALESCE(fr.count, 0) + COALESCE(dtpub.count, 0) + COALESCE(dtpri.count, 0) AS comment_count,
         COALESCE(fr.total, 0) + COALESCE(dtpub.total, 0) + COALESCE(dtpri.total, 0) AS comment_total,
         GREATEST(COALESCE(fr.date, 0), COALESCE(dtpub.date, 0), COALESCE(dtpri.date, 0)) AS comment_date
-      FROM tmp_bp_freelancers AS a
-      LEFT JOIN tmp_bp_fr_comment_stats AS fr ON a.user_id = fr.user_id
-      LEFT JOIN tmp_bp_dt_pub_comment_stats AS dtpub ON a.user_id = dtpub.user_id
-      LEFT JOIN tmp_bp_dt_pri_comment_stats AS dtpri ON a.user_id = dtpri.user_id
+      FROM bp_freelancers AS a
+      LEFT JOIN bp_fr_comment_stats AS fr ON a.user_id = fr.user_id
+      LEFT JOIN bp_dt_pub_comment_stats AS dtpub ON a.user_id = dtpub.user_id
+      LEFT JOIN bp_dt_pri_comment_stats AS dtpri ON a.user_id = dtpri.user_id
       WHERE fr.user_id IS NOT NULL OR dtpub.user_id IS NOT NULL OR dtpri.user_id IS NOT NULL
     ', 'PRIMARY KEY (user_id)');
   }
@@ -280,8 +280,8 @@ class Regenerate_BP extends CI_Controller
       FROM provider_ratings AS r
       INNER JOIN fr_assignments AS j ON r.source_id = j.id
       INNER JOIN projects AS p ON j.id = p.project_job_id
-      INNER JOIN tmp_bp_fr_earned AS e ON p.project_id = e.project_id
-      INNER JOIN tmp_bp_freelancers AS a ON j.provider_id = a.user_id
+      INNER JOIN bp_fr_earned AS e ON p.project_id = e.project_id
+      INNER JOIN bp_freelancers AS a ON j.provider_id = a.user_id
       WHERE r.site = 3 AND p.project_type = 101;
     ', 'KEY (user_id)');
 
@@ -292,8 +292,8 @@ class Regenerate_BP extends CI_Controller
       INNER JOIN dt_projects_winners AS w ON r.source_id = w.id
       INNER JOIN dt_entries AS d ON w.entry_id = d.id
       INNER JOIN projects AS p ON w.project_id = p.project_job_id
-      INNER JOIN tmp_bp_dt_earned AS e ON p.project_id = e.project_id
-      INNER JOIN tmp_bp_freelancers AS a ON d.designer_id = a.user_id
+      INNER JOIN bp_dt_earned AS e ON p.project_id = e.project_id
+      INNER JOIN bp_freelancers AS a ON d.designer_id = a.user_id
       WHERE r.site = 2 AND p.project_type = 2;
     ', 'KEY (user_id)');
   }
@@ -306,7 +306,7 @@ class Regenerate_BP extends CI_Controller
     // most recent addresses
     $this->createTable('bp_addresses', '
       SELECT a.user_id, a.city, a.state, a.country_id
-      FROM tmp_bp_freelancers AS f
+      FROM bp_freelancers AS f
       INNER JOIN addresses AS a ON f.user_id = a.user_id
       WHERE a.change_date = (SELECT MAX(change_date) FROM addresses AS a2 WHERE f.user_id = a2.user_id)
       GROUP BY f.user_id;
@@ -318,6 +318,11 @@ class Regenerate_BP extends CI_Controller
    *
    * Creates a temporary version of table $name from $sql.  $sql is a
    * standard SELECT statement.
+   *
+   * Replace all instances of [space]bp_[character] in $sql with
+   * tmp_bp_* to make it easier to transfer constructed queries into
+   * this class.  All bp_* tables should be constructed as tmp_bp_*
+   * tables until the rename phase.
    *
    * If $options is not null, insert that AFTER the CREATE TABLE part of
    * the statement.  This should normally be used to specify the primary
@@ -341,6 +346,7 @@ class Regenerate_BP extends CI_Controller
     $options = trim($options);
 
     $sql = preg_replace('/([^;])\s*$/', '$1;', $sql);
+    $sql = preg_replace('/(\s)(bp_\w)/', '$1tmp_$2', $sql);
 
     // drop table needs to be run separately from create table because
     // query() can only run one command at a time
