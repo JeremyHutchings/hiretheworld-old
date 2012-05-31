@@ -58,7 +58,34 @@ class SocialIncentive extends BaseModel
     {
       // Award a 5 dollar credt
       case 1:
+      $ci = &get_instance();
+      // add credits to ledger/invoice
+      $ci->load->model_only('ledger');
+      $invoice = $ci->load->model_temp('invoice', true);
 
+      $amount = 5;
+      $type = 'credits';
+      $note = 'HiretheWorld Credits for Social Sharing';
+      $user_id = $job->owner_id;
+
+      $ledger_type = 'htwcredit';
+      $ledger_attr = 'htwcredit';
+
+      $invoice->systemInvoice($amount, $user_id, null, $type, $note);
+      $invoice->save();
+
+      $status = Ledger::transfer($amount, null, null, Ledger::$_TYPE[$ledger_type], Ledger::$_ATTR[$ledger_attr], $user_id, null, Ledger::$_TYPE['default'], null, null, $invoice->note, $invoice->id);
+
+      if ($status === false)
+      {
+        $invoice->action |= Invoice::$_ACTION['flag_fail'];
+      }
+      else
+      {
+        $invoice->status = Ledger::$_STATUS['completed'];
+      }
+
+      $invoice->save();
       break;
       // Feature job for free
       case 2:
@@ -66,9 +93,11 @@ class SocialIncentive extends BaseModel
         $features[] = $job->feature('f', true)->id;
         $job->saveFeatures( null, $features, date('Y-m-d H:i:s') );
         $job->save();
-        $this->save();
       break;
     }
+    // Record that the user received their incentive
+    $this->save();
+
   }
 
   /**

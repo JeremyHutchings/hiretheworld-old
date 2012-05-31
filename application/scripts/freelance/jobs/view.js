@@ -237,11 +237,11 @@ $('.notification-message-x').live('click',function(ev)
 // Display the fallr for incentives sharing
 // If there is a incentives-form element present
 // then display a slightly different fallr
-if( $('#incentives-form').length ) {
-  $('.incentives-link').live('click', function(ev) {
+$('.incentives-link').live('click', function(ev) {
+  var content = $(this).next('.fallr-incentives-content').html();
+  if( $('#incentives-form').length ) {
     $('#fallr-wrapper #incentives-form').validate();
     ev.preventDefault();
-    var content = $(this).next('.fallr-incentives-content').html();
     $.fallr('show', {
       content: content,
       width: 450,
@@ -259,17 +259,12 @@ if( $('#incentives-form').length ) {
     // have to ids on the page
     $('#fallr-wrapper label').live('click', function(ev) {
       $(this).prev('input[type="radio"]').attr('checked', true);
-    })
-  });
-}
-else {
-  $('.incentives-link').live('click', function(ev) {
-    ev.preventDefault();
-    var content = $(this).next('.fallr-incentives-content').html();
+    });
+  }
+  else {
     $.fallr('show', { content: content, width: 450, closeKey: true, closeOverlay: true } );
-  });
-}
-
+  }
+});
 var submitIncentivesForm = function() {
   if( $('#fallr-wrapper #incentives-form').valid() )
     $('#fallr-wrapper #incentives-form').submit();

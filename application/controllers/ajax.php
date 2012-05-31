@@ -521,6 +521,7 @@ Email='.$this->auth_user->email_address;
   */
   public function getSocialWidget()
   {
+    $this->history->exclude();
     $objectType = $this->input->get('objectType');
     switch( strtolower($objectType) )
     {

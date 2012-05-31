@@ -1138,7 +1138,7 @@ class Jobs extends CI_Controller {
     $this->job->initialize( $this->job->budget_type_id );
     if( !$this->job->exists() || !$this->auth_user->owns($this->job) || $this->job->hasIncentive() )
     {
-      redirect( $this->input->post('redirect') );
+      redirect( $this->history->pop() );
       return;
     }
     $this->load->model('socialincentive', 'si');
@@ -1148,7 +1148,7 @@ class Jobs extends CI_Controller {
     $this->si->created = date('Y-m-d H:i:s');
     $this->si->saveForJob( $this->job );
     $this->session->set_usermsg(2, 'Your project has been upgraded! Thanks for sharing');
-    redirect( $this->input->post('redirect') );
+    redirect( $this->history->pop() );
 
   }
 
