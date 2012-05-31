@@ -5332,6 +5332,36 @@ class HTW_User extends BaseModel
 
 
   /**
+  * Return log entries according to the options
+  * refer to basemodel for better documentation
+  */
+  public function logMessageList($messageType, $lastProcessed = null, $options = null)
+  {
+    // If we don't have a populated object, we will exit
+    // This is to make sure that we are only getting
+    // log entries that belong to this user
+    if( !$this->exists() )
+      return array();
+    $ci = & get_instance();
+    $obj = $ci->load->model_temp('systemlog');
+    $table = $obj->_table;
+
+    $objType = SystemLog::getObjectType(get_class($this));
+
+    $conditions['successor'] = null;
+    $conditions['object_type'] = $objType;
+    $conditions['message_type'] = $messageType;
+    $conditions['object_key'] = $this->id;
+    if (!is_null($lastProcessed))
+    {
+      $conditions['modified >='] = $lastProcessed;
+    }
+
+    return $ci->db->where($conditions)->get($table)->result();
+  }
+
+
+  /**
    * Creates a new GUID for client software and returns it.
    *
    * Use /dev/urandom for random data if possible for security reasons
