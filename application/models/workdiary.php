@@ -125,10 +125,6 @@ class WorkDiary extends BaseModel
     $id = isset($postData['id']) ? $postData['id'] : 0;
 
     // Save the client posted timestamps in the db so we can troubleshoot the offset adjustments if necessary
-    $id = isset($postData['id']) ? $postData['id'] : 0;
-    $id = isset($postData['id']) ? $postData['id'] : 0;
-    $id = isset($postData['id']) ? $postData['id'] : 0;
-
     $postData['original_timestamp'] = $postData['timestamp'];
 
     if(isset($postData['start_timestamp']))
