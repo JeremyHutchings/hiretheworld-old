@@ -332,4 +332,27 @@ class Scripts extends CI_Controller {
         echo 'NO RECORDS FOUND FOR '. $this->workdiary->id.' that belongs to '.$this->workdiary->assignment()->provider()->displayName().'<br />';
     }
   }
+
+  /**
+   * populate social_clicks.source_id
+   */
+  public function populateSCSourceId()
+  {
+    $ci = &get_instance();
+    $sc = $ci->load->model_temp('socialclick', true);
+
+    $data = $this->db->get('social_clicks')->result();
+    foreach ($data as $row)
+    {
+      $sc->load($row);
+      if (preg_match('/^http/', $sc->link))
+      {
+        $sc->source_id = socialclick::getSourceId($sc->link, $sc->page);
+        $sc->save();
+      }
+
+    }
+
+  }
+
 }
