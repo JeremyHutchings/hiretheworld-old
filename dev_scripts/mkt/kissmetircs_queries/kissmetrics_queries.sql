@@ -331,7 +331,19 @@ system_log.object_type = 3 AND system_log.message_type = 60
 SELECT
 system_log.id AS KM_LAST_RAN,
 users.user_name AS KM_PERSON,
-unix_timestamp(convert_tz(system_log.`modified`, 'America/Vancouver', 'UTC')) AS KM_TIME
+unix_timestamp(convert_tz(system_log.`modified`, 'America/Vancouver', 'UTC')) AS KM_TIME,
+CASE ifnull(hire_me_user_to_invite, -1)
+  WHEN -1 THEN 'Post a Project'
+  ELSE 'Hire Me'
+END as 'Project Creation Method',
+categories.name as 'Project Category',
+budget_types.name as 'Budget Type',
+CASE fr_jobs.type
+  WHEN 'f' THEN 'Fixed'
+  WHEN 'h' THEN 'Hourly'
+  WHEN 'p' THEN 'Per Unit'
+  ELSE 'Unknown'
+END as 'Payment Type'
 FROM system_log
 inner join fr_jobs on system_log.object_key = fr_jobs.id
 inner join users on fr_jobs.owner_id = users.id
@@ -346,7 +358,19 @@ system_log.object_type = 3 AND system_log.message_type = 61
 SELECT
 system_log.id AS KM_LAST_RAN,
 users.user_name AS KM_PERSON,
-unix_timestamp(convert_tz(system_log.`modified`, 'America/Vancouver', 'UTC')) AS KM_TIME
+unix_timestamp(convert_tz(system_log.`modified`, 'America/Vancouver', 'UTC')) AS KM_TIME,
+CASE ifnull(hire_me_user_to_invite, -1)
+  WHEN -1 THEN 'Post a Project'
+  ELSE 'Hire Me'
+END as 'Project Creation Method',
+categories.name as 'Project Category',
+budget_types.name as 'Budget Type',
+CASE fr_jobs.type
+  WHEN 'f' THEN 'Fixed'
+  WHEN 'h' THEN 'Hourly'
+  WHEN 'p' THEN 'Per Unit'
+  ELSE 'Unknown'
+END as 'Payment Type'
 FROM system_log
 inner join fr_jobs on system_log.object_key = fr_jobs.id
 inner join users on fr_jobs.owner_id = users.id
@@ -601,8 +625,8 @@ FROM system_log
 inner join dt_projects on system_log.object_key = dt_projects.id
 inner join users on dt_projects.owner_id = users.id
 WHERE
-users.exclude_from_analytics = 0 AND
 -- system_log.id > $KM_LAST_RAN_FOR_THIS_QUERY AND
+users.exclude_from_analytics = 0 AND
 system_log.object_type = 2 AND system_log.message_type = 109
 
 UNION ALL
@@ -615,8 +639,174 @@ unix_timestamp(convert_tz(system_log.`modified`, 'America/Vancouver', 'UTC')) AS
 FROM system_log
 inner join users on system_log.object_key = users.id
 WHERE
-users.exclude_from_analytics = 0 AND
 -- system_log.id > $KM_LAST_RAN_FOR_THIS_QUERY AND
+users.exclude_from_analytics = 0 AND
 system_log.message_type IN (12065, 10106)
 ) as a
+;
+
+
+
+-- Event Name: Social Action: Shared
+SELECT
+social_clicks.id AS KM_LAST_RAN,
+users.user_name AS KM_PERSON,
+unix_timestamp(convert_tz(social_clicks.created, 'America/Vancouver', 'UTC')) AS KM_TIME,
+CASE social_clicks.page
+  WHEN 1 THEN 'Profile'
+  WHEN 2 THEN 'Design Contest'
+  WHEN 3 THEN 'Project'
+  WHEN 4 THEN 'Design Contest Entry'
+  WHEN 5 THEN 'Blog Article'
+  WHEN 6 THEN 'Referral'
+  WHEN 7 THEN 'Design Jury'
+  ELSE 'Unknown'
+END as 'Shared Thing',
+social_clicks.ref as 'Shared From',
+CASE social_clicks.type
+  WHEN 1 THEN 'Facebook'
+  WHEN 2 THEN 'Google+'
+  WHEN 3 THEN 'Twitter'
+  WHEN 4 THEN 'LinkedIn'
+  ELSE 'Unknown'
+END as 'Shared On'
+FROM social_clicks
+inner join users on social_clicks.clicker_id = users.id
+WHERE
+-- social_clicks.id > $KM_LAST_RAN_FOR_THIS_QUERY AND
+users.exclude_from_analytics = 0 AND
+social_clicks.deleted = 0 AND
+social_clicks.clicker_id is not null
+;
+
+-- Event Name: Social Action: Google +1
+SELECT
+social_clicks.id AS KM_LAST_RAN,
+users.user_name AS KM_PERSON,
+unix_timestamp(convert_tz(social_clicks.created, 'America/Vancouver', 'UTC')) AS KM_TIME,
+CASE social_clicks.page
+  WHEN 1 THEN 'Profile'
+  WHEN 2 THEN 'Design Contest'
+  WHEN 3 THEN 'Project'
+  WHEN 4 THEN 'Design Contest Entry'
+  WHEN 5 THEN 'Blog Article'
+  WHEN 6 THEN 'Referral'
+  WHEN 7 THEN 'Design Jury'
+  ELSE 'Unknown'
+END as 'Shared Thing',
+social_clicks.ref as 'Shared From',
+CASE social_clicks.type
+  WHEN 1 THEN 'Facebook'
+  WHEN 2 THEN 'Google+'
+  WHEN 3 THEN 'Twitter'
+  WHEN 4 THEN 'LinkedIn'
+  ELSE 'Unknown'
+END as 'Shared On'
+FROM social_clicks
+inner join users on social_clicks.clicker_id = users.id
+WHERE
+-- social_clicks.id > $KM_LAST_RAN_FOR_THIS_QUERY AND
+users.exclude_from_analytics = 0 AND
+social_clicks.deleted = 0 AND
+social_clicks.clicker_id is not null AND
+social_clicks.type = 2
+;
+
+-- Event Name: Social Action: Facebook Like
+SELECT
+social_clicks.id AS KM_LAST_RAN,
+users.user_name AS KM_PERSON,
+unix_timestamp(convert_tz(social_clicks.created, 'America/Vancouver', 'UTC')) AS KM_TIME,
+CASE social_clicks.page
+  WHEN 1 THEN 'Profile'
+  WHEN 2 THEN 'Design Contest'
+  WHEN 3 THEN 'Project'
+  WHEN 4 THEN 'Design Contest Entry'
+  WHEN 5 THEN 'Blog Article'
+  WHEN 6 THEN 'Referral'
+  WHEN 7 THEN 'Design Jury'
+  ELSE 'Unknown'
+END as 'Shared Thing',
+social_clicks.ref as 'Shared From',
+CASE social_clicks.type
+  WHEN 1 THEN 'Facebook'
+  WHEN 2 THEN 'Google+'
+  WHEN 3 THEN 'Twitter'
+  WHEN 4 THEN 'LinkedIn'
+  ELSE 'Unknown'
+END as 'Shared On'
+FROM social_clicks
+inner join users on social_clicks.clicker_id = users.id
+WHERE
+-- social_clicks.id > $KM_LAST_RAN_FOR_THIS_QUERY AND
+users.exclude_from_analytics = 0 AND
+social_clicks.deleted = 0 AND
+social_clicks.clicker_id is not null AND
+social_clicks.type = 1
+;
+
+-- Event Name: Social Action: Tweet
+SELECT
+social_clicks.id AS KM_LAST_RAN,
+users.user_name AS KM_PERSON,
+unix_timestamp(convert_tz(social_clicks.created, 'America/Vancouver', 'UTC')) AS KM_TIME,
+CASE social_clicks.page
+  WHEN 1 THEN 'Profile'
+  WHEN 2 THEN 'Design Contest'
+  WHEN 3 THEN 'Project'
+  WHEN 4 THEN 'Design Contest Entry'
+  WHEN 5 THEN 'Blog Article'
+  WHEN 6 THEN 'Referral'
+  WHEN 7 THEN 'Design Jury'
+  ELSE 'Unknown'
+END as 'Shared Thing',
+social_clicks.ref as 'Shared From',
+CASE social_clicks.type
+  WHEN 1 THEN 'Facebook'
+  WHEN 2 THEN 'Google+'
+  WHEN 3 THEN 'Twitter'
+  WHEN 4 THEN 'LinkedIn'
+  ELSE 'Unknown'
+END as 'Shared On'
+FROM social_clicks
+inner join users on social_clicks.clicker_id = users.id
+WHERE
+-- social_clicks.id > $KM_LAST_RAN_FOR_THIS_QUERY AND
+users.exclude_from_analytics = 0 AND
+social_clicks.deleted = 0 AND
+clicker_id is not null AND
+social_clicks.type = 3
+;
+
+-- Event Name: Social Action: LinkedIn Share
+SELECT
+social_clicks.id AS KM_LAST_RAN,
+users.user_name AS KM_PERSON,
+unix_timestamp(convert_tz(social_clicks.created, 'America/Vancouver', 'UTC')) AS KM_TIME,
+CASE social_clicks.page
+  WHEN 1 THEN 'Profile'
+  WHEN 2 THEN 'Design Contest'
+  WHEN 3 THEN 'Project'
+  WHEN 4 THEN 'Design Contest Entry'
+  WHEN 5 THEN 'Blog Article'
+  WHEN 6 THEN 'Referral'
+  WHEN 7 THEN 'Design Jury'
+  ELSE 'Unknown'
+END as 'Shared Thing',
+social_clicks.ref as 'Shared From',
+CASE social_clicks.type
+  WHEN 1 THEN 'Facebook'
+  WHEN 2 THEN 'Google+'
+  WHEN 3 THEN 'Twitter'
+  WHEN 4 THEN 'LinkedIn'
+  ELSE 'Unknown'
+END as 'Shared On'
+FROM social_clicks
+inner join users on social_clicks.clicker_id = users.id
+WHERE
+-- social_clicks.id > $KM_LAST_RAN_FOR_THIS_QUERY AND
+users.exclude_from_analytics = 0 AND
+social_clicks.deleted = 0 AND
+social_clicks.clicker_id is not null AND
+social_clicks.type = 4
 ;

@@ -325,6 +325,29 @@ class Scripts extends CI_Controller {
   }
 
   /**
+   * populate social_clicks.source_id
+   */
+  public function populateSCSourceId()
+  {
+    $ci = &get_instance();
+    $sc = $ci->load->model_temp('socialclick', true);
+
+    $data = $this->db->get('social_clicks')->result();
+    foreach ($data as $row)
+    {
+      $sc->load($row);
+      if (preg_match('/^http/', $sc->link))
+      {
+        $sc->source_id = socialclick::getSourceId($sc->link, $sc->page);
+        $sc->save();
+      }
+
+    }
+
+  }
+
+
+  /**
    * Move all images in a particular type over to the new naming convention for S3.
    */
   function moveImagesToFolders($start, $end, $in)
