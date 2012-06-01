@@ -39,6 +39,7 @@ class Regenerate_BP extends CI_Controller
     $this->process_earned();
     $this->process_comments();
     $this->process_ratings();
+    $this->process_social();
     $this->process_misc();
 
     // bulk rename temporary tables into real tables
@@ -439,6 +440,60 @@ class Regenerate_BP extends CI_Controller
         WHERE t.type = "d"
         GROUP BY t.user_id
       ) AS dt ON sa.user_id = dt.user_id
+    ', 'PRIMARY KEY (user_id)');
+  }
+
+  /**
+   * social
+   */
+  protected function process_social()
+  {
+    // social clicks (both clicker and receiver)
+    $this->createTable('bp_social', '
+      SELECT
+        s.clicker_id AS user_id,
+        s.page,
+        s.source_id,
+        MAX(created) AS date,
+        COUNT(*) AS count,
+        "c" AS type
+      FROM social_clicks AS s
+      WHERE s.deleted = 0 AND s.clicker_id IS NOT NULL AND s.clicker_id != 0
+      GROUP BY s.clicker_id, s.page, s.source_id
+
+      UNION
+
+      SELECT
+        s.receiver_id AS user_id,
+        s.page,
+        s.source_id,
+        MAX(created) AS date,
+        COUNT(*) AS count,
+        "r" AS type
+      FROM social_clicks AS s
+      WHERE s.deleted = 0 AND s.receiver_id IS NOT NULL AND s.receiver_id != 0
+      GROUP BY s.receiver_id, s.page, s.source_id;
+    ', 'KEY (user_id, page, source_id)');
+
+    // social clicks by page type
+    $this->createTable('bp_social_pages', '
+      SELECT s.user_id, s.page, MAX(date) AS date, COUNT(*) AS count, SUM(count) AS total_clicks, s.type
+      FROM bp_social AS s
+      GROUP BY s.user_id, s.page, s.type;
+    ', 'KEY (user_id, page)');
+
+    // social clicks by type
+    $this->createTable('bp_social_page_types', '
+      SELECT s.user_id, MAX(date) AS date, COUNT(*) AS count, SUM(count) AS total_pages, SUM(total_clicks) AS total_clicks, s.type
+      FROM bp_social_pages AS s
+      GROUP BY s.user_id, s.type;
+    ', 'KEY (user_id)');
+
+    // social clicks summary
+    $this->createTable('bp_social_summary', '
+      SELECT s.user_id, MAX(date) AS date, count(*) AS count, SUM(count) AS total_types, SUM(total_pages) AS total_pages, SUM(total_clicks) AS total_clicks
+      FROM bp_social_page_types AS s
+      GROUP BY s.user_id
     ', 'PRIMARY KEY (user_id)');
   }
 
