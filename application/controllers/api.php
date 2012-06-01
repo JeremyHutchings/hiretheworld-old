@@ -47,7 +47,8 @@ class Api extends CI_Controller
     $action = strtolower($action);
 
     // Check that we support this version of the client
-    if(!check_supported_client($version))
+    $version = $this->input->get_post('version');
+    if(!$this->check_supported_client($version))
     {
       $ret = new response(array('serverUTC' => time()*1000));
       $ret->success = false;
@@ -298,7 +299,8 @@ class Api extends CI_Controller
    */
   protected function check_supported_client($version)
   {
-    return true;
+    $res = $this->db->query('SELECT `value` FROM `config_properties` WHERE `key`="virtual_office_minimum_version";');
+    return $version >= $res->row()->value;
   }
 
   /**
