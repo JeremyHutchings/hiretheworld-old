@@ -1,0 +1,41 @@
+#browse .portalContent .filters .filterHead {
+	font: bold 18px/30px Arial;
+	color:black;
+	margin: 0;
+	background: url('/application/images/navigation/nav-profile-active.png') right center no-repeat;
+	cursor: pointer;
+}
+
+#browse .portalHeader {
+	background: #E5E6E6;
+}
+
+#browse .portalHeader h3 {
+	color: black;
+	font: bold 24px/30px Arial;
+	font-size: 13pt;
+	margin: 0 0 10px 15px;
+}
+
+#browse .portalContent .filters h3 {
+	font: bold 14px/28px Arial;
+	margin: 0;
+}
+
+#browse div.rating-cancel, div.star-rating {
+	float:right;
+}
+
+#browse .filter {
+	margin-bottom:20px;
+	padding-top: 0;
+}
+
+#browse div.slider {
+	margin:10px;
+}
+
+#browse .graphic-skills,
+#browse .website-skills {
+	margin-left:20px;
+}

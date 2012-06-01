@@ -1680,8 +1680,21 @@ class Users extends CI_Controller {
 
   public function newBrowse()
   {
+    $this->load->model('rating', 'rating', true);
+    $this->load->model('country');
+    $this->load->model('job');
+    $this->load->model('skill', 'skill', true);
+    $this->load->helper('array_helper');
+
+    $data['graphicSkills'] = extract_subelements_from_array( $this->skill->categorySkills(25), 'name');
+    $data['webSkills'] = extract_subelements_from_array( $this->skill->categorySkills(1), 'name');
+
+    $data['regions'] = array(0 => 'Select One ...', 1 => 'North America', 2 => 'South America', 3 => 'Europe', 4 => 'Asia', 5 => 'Africa');
+    $data['countries'] = prepare_for_dropdown( $this->country->all(), 'code', 'code' );
+
     $data['users'] = $this->db->where('users.rating_provider != 0 AND ((users.about IS NOT NULL AND LENGTH(TRIM(users.about)) !=0) OR (users.keyword_description IS NOT NULL AND LENGTH(TRIM(users.keyword_description)) != 0)) AND users.avatar_type = 2 AND users.private = 0')->limit('10')->get('users')->result();
     $data['userObject'] = $this->user;
+    $data['client_ratings'] = $this->rating->client();
 
     $data['assets'] = get_assets('users/newBrowse');
     $data['page_title'] = 'Browse People';
