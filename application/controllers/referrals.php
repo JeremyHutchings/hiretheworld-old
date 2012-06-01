@@ -38,9 +38,9 @@ class Referrals extends CI_Controller {
         if($this->user->exists() && strcasecmp($user->user_name, $username) == 0)
         {
           setcookie("referral", $userId, time()+60*60*24*30, '/');
-          $this->session->set_usermsg(1, '<img src='.$this->auth_user->avatar().' class="usermsg left append-quarter" /><p class="tagline">'
-                                                                                  .$user->displayName().' thinks you should use HiretheWorld to help you work smarter!</p>
-                                                                                  <div class="bubble"><p>Test</p></div>');
+          $this->session->set_usermsg(1, '<img src='.$user->avatar().' class="usermsg left append-quarter" /><p class="tagline">'
+                                                                                  .$user->displayName().' thinks you should use HiretheWorld to help you work smarter!</p>'
+                                                                                  );
         }
         else
         {
@@ -317,7 +317,11 @@ class Referrals extends CI_Controller {
             return;
           }
 
-          $this->db->query('INSERT IGNORE INTO users_email_referrals (user_id, email_address, created) VALUES('.$user->id.', "'.mysql_real_escape_string($email).'", NOW())');
+          $this->db->insert('users_referral_messages',array('user_id' => $user->id, 'message' => $message));
+
+          $message_id = $this->db->insert_id();
+
+          $this->db->query('INSERT IGNORE INTO users_email_referrals (user_id, email_address, created, message_id) VALUES('.$user->id.', "'.mysql_real_escape_string($email).'", NOW(),"'.$message_id.'")');
           $data['recipients'] = $email;
           $data['pending'] = true;
           $data['subject'] = $user->displayName(false).' has invited you to HiretheWorld!';
