@@ -323,4 +323,5 @@ class Scripts extends CI_Controller {
         echo 'NO RECORDS FOUND FOR '. $this->workdiary->id.' that belongs to '.$this->workdiary->assignment()->provider()->displayName().'<br />';
     }
   }
+
 }
