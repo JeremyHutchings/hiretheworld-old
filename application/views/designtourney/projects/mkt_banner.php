@@ -17,7 +17,7 @@
         </a>
       <? endif ?>
       <p class="align-center">
-        Winning <?= $name ?> design by <a href="<?= site_url('profile/'.$winning_entry->designer()->_uri->user_name) ?>" class="action small narrow"><?= $winning_entry->designer()->_html->user_name ?></a>
+        Winning <?= $name ?> design by <a href="<?= profileLink($winning_entry->designer()) ?>" class="action small narrow"><?= $winning_entry->designer()->_html->user_name ?></a>
       </p>
     </div>
     <div class="span-14 prepend-half last blurb">

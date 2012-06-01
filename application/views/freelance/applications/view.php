@@ -58,7 +58,7 @@
     <div class = "span-24 last contract-header">
        <div class = "span-24 last top">
         <div class="span-1 align-center" id = "avatar-container">
-          <a href="<?= site_url('profile/').$employer->_uri->user_name ?>" class="font-blue">
+          <a href="<?= profileLink($employer) ?>" class="font-blue">
             <img src="<?= $employer->avatar(68) ?>" class="avatar"  alt ="&nbsp"/>
           </a>
         </div>
@@ -269,7 +269,11 @@
         <? if( $latest_terms->isHourly() ) : ?>
           <? $timeline_changed = ($changed['project_timeline'] || $changed['interval']) ?>
           <div class="offer-row <?= $timeline_changed ? $changed_by : '' ?> clearfix">
-            <div class="term-title">Project Timeline Settings:</div>
+            <div class="term-title">
+              Project Timeline Settings:
+              <? $text = contract_terms::$_TIMELINE_DESCRIPTIONS_FREELANCER[$latest_terms->project_timeline]." To learn more about autobilling and the project timeline, click <a href='https://hiretheworld.zendesk.com/entries/21439182-autobilling-for-freelancers'>here</a>." ?>
+              <?= zenhelp(false, $text) ?>
+            </div>
             <div class="term-value span-8"><?= contract_terms::$_TIMELINE_SETTINGS[$latest_terms->project_timeline] ?>
               <? if ($latest_terms->project_timeline != 0) : ?>
                every <?= milisecondsToString($latest_terms->interval, true)->string ?>

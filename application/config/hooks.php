@@ -6,7 +6,7 @@
 | This file lets you define "hooks" to extend CI without hacking the core
 | files.  Please see the user guide for info:
 |
-|	http://codeigniter.com/user_guide/general/hooks.html
+| http://codeigniter.com/user_guide/general/hooks.html
 |
 */
 
@@ -19,6 +19,12 @@ $hook['post_controller_constructor'][] = array(
 $hook['post_controller_constructor'][] = array(
                                 'function' => 'verifyUserEmail',
                                 'filename' => 'auth.php',
+                                'filepath' => 'hooks',
+                                );
+
+$hook['post_controller_constructor'][] = array(
+                                'function' => 'checkFileUploadsComplete',
+                                'filename' => 'upload.php',
                                 'filepath' => 'hooks',
                                 );
 /* End of file hooks.php */

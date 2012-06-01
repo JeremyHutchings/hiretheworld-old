@@ -10,11 +10,16 @@ $(function () {
 	    pause:   1,
 	    after:  processImpression,
 	    pagerAnchorBuilder: function(idx, slide) {
-        return '<a href="#">●</a>';
+	    	if (idx == 1) { 
+        	return '<a href="#" class="activeSlide">●</a><a href="#">●</a>' 
+		    }
+		    else if (idx > 1) { 
+		      return '<a href="#">●</a>' 
+		    }
       }  
 	});
 
-	function processImpression() {
+	function processImpression(curr, next, opts) {
 		currentAd = this.id;
 		if ($.inArray(this.id, seenAds) < 0 ) {
 			seenAds.push(this.id);

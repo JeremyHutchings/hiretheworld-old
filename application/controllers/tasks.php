@@ -1102,9 +1102,7 @@ class Tasks extends CI_Controller {
     }
 
     $user_ids = subscription::getSubscribedUsers( $message_types, 'processed ASC' );
-
     $subs_processed = 0;
-
     foreach( $user_ids as $user_id )
     {
       // If we've reached our limit then return
@@ -1122,7 +1120,6 @@ class Tasks extends CI_Controller {
         $eligible_time = empty( $subs->processed ) ? 0 : strtotime( '+24 hours', strtotime($subs->processed) );
         if( $eligible_time > time() )
           continue;
-
         $auto_share_data = array();
         $this->subscription->clear();
         $this->subscription->load( $subs );
@@ -1132,7 +1129,7 @@ class Tasks extends CI_Controller {
           break;
 
         $options['processed'] = $this->subscription->processed;
-        $log_entries = $this->subscription->getLogEntries();
+        $log_entries = $this->subscription->getLogEntries( $options );
         //If there has been activity since the last time we ran this subscription
         if( count($log_entries->data) > 0 )
         {
@@ -1142,7 +1139,9 @@ class Tasks extends CI_Controller {
           {
             // Publish to facebook and save a social click
             if( $this->facebook->publish($auto_share_data['fb']) !== false )
+            {
               $this->user->autoShared('facebook', $auto_share_data['fb']['link']);
+            }
           }
           if( count($auto_share_data) && $this->user->isConnected('twitter') )
           {

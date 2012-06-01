@@ -117,6 +117,10 @@ class Job extends BaseProject
     'job_has_expired'             => 12,    //Type for when job has expired
     'admin_delete'                => 25,    //Admin deleted this job
     'first_draft_job'             => 50,    //User creates their first draft job
+    'job_into_moderation'         => 60,    //Job is put into moderation
+    'job_outof_moderation'        => 61,    //Job is taken out of moderation
+    'created_draft_job'           => 62,    //User has created a draft job
+    'created_job'                 => 63,    //User has created a job
     'job_criteria_changed'        => 101,   //The job has been edited
     'job_clarification_activity'  => 103,   //Type for when there has been an activity on the job clarification board
     'job_first_comment'           => 104,
@@ -279,17 +283,12 @@ class Job extends BaseProject
         }
         case 'applicants':
         {
-          $query = '(exists ( SELECT j.id from fr_jobs j JOIN fr_candidates a ON a.job_id = j.id LEFT JOIN fr_candidates_comments cc ON cc.job_id = j.id where j.status IN (2,4) and a.status NOT IN (1,5,9,10,11,12) and cc.provider_id IS NULL and j.deleted = 0 and j.publish_date >= date_sub(curdate(), interval 30 day) and j.id = fr_jobs.id ))';
+          $query = '(exists ( SELECT jj.id from fr_jobs jj join ( SELECT count(c.id) as c_cnt, j.id from fr_jobs j JOIN fr_candidates a ON a.job_id = j.id JOIN fr_candidates_comments cc ON cc.job_id = j.id JOIN comments c ON cc.comment_id = c.id where j.status IN (2,4) and a.status IN (6,8) and c.user_id = a.provider_id and j.deleted = 0 and j.publish_date >= date_sub(curdate(), interval 30 day) group by j.id ) as i on jj.id = i.id where i.c_cnt = 1 and jj.id = fr_jobs.id ))';
           break;
         }
         case 'message':
         {
-          $query = '(exists ( SELECT j.id cnt from fr_jobs j JOIN fr_candidates a ON a.job_id = j.id JOIN fr_candidates_comments cc ON cc.job_id = j.id JOIN comments c ON cc.comment_id = c.id where j.status IN (2,4) and a.status NOT IN (1,5,9,10,11,12) and cc.provider_id IS NOT NULL and date(c.date) >= date_sub(curdate(), interval 30 day) and j.deleted = 0 and j.id = fr_jobs.id ))';
-          break;
-        }
-        case 'pending':
-        {
-          $query = '(exists ( SELECT j.id cnt from fr_jobs j JOIN fr_candidates a ON a.job_id = j.id where j.status IN (2,4) and a.status = 8 and date(a.activity_date) >= date_sub(curdate(), interval 30 day) and j.deleted = 0 and j.id = fr_jobs.id ))';
+          $query = '(exists ( SELECT jj.id from fr_jobs jj join ( SELECT count(c.id) as c_cnt, j.id from fr_jobs j JOIN fr_candidates a ON a.job_id = j.id JOIN fr_candidates_comments cc ON cc.job_id = j.id JOIN comments c ON cc.comment_id = c.id where j.status IN (2,4) and a.status IN (6,8) and c.user_id != a.provider_id and j.deleted = 0 and j.publish_date >= date_sub(curdate(), interval 30 day) group by j.id ) as i on jj.id = i.id where i.c_cnt >= 1 and jj.id = fr_jobs.id ))';
           break;
         }
         case 'projects_only_escrow':
@@ -1236,7 +1235,7 @@ class Job extends BaseProject
 
     $rating->score = rating::average(false, $user_id, null, $assignment_id, $this->id);
 
-    $rating->comment = $CI->comment->feedbackComments($assignment_id, $user_type);
+    $rating->comment = $CI->comment->feedbackComments($assignment_id, config_item('sites')->freelance, $user_type);
     if (is_object($rating->comment))
       $rating->comment = $rating->comment->body; // extracting the comment string from the comment object
     else $rating->comment = null;
@@ -1987,19 +1986,19 @@ class Job extends BaseProject
    *
    * @return  html string
    */
-  public function getPosting()
+  public function getPosting($showStatus = true)
   {
     $subcategory = $this->subcategory();
     $category = $subcategory->category();
     if($this->type == self::$_FIXED_BUDGET_TYPE)
-      $this_type = '<img src="'.site_url('application/images').'icon-jobs-fixed.png" alt="'.($this->status == self::$_STATUS['open'] ? 'Open' : 'Closed' ).'Fixed Freelance Project" title="'.($this->status == self::$_STATUS['open'] ? 'Open' : 'Closed' ).'Fixed Freelance Project" class="project-icon">';
+      $this_type = '<img src="'.site_url('application/images').'icon-jobs-fixed.png" alt="'.($showStatus ? ($this->status == self::$_STATUS['open'] ? 'Open' : 'Closed' ): '').' Fixed Freelance Project" title="'.($showStatus ? ($this->status == self::$_STATUS['open'] ? 'Open' : 'Closed' ): '').' Fixed Freelance Project" class="project-icon">';
     elseif($this->type == self::$_HOURLY_TYPE)
-      $this_type = '<img src="'.site_url('application/images').'icon-jobs-hourly.png" alt="'.($this->status == self::$_STATUS['open'] ? 'Open' : 'Closed' ).'Hourly Freelance Project" title="'.($this->status == self::$_STATUS['open'] ? 'Open' : 'Closed' ).'Hourly Freelance Project" class="project-icon">';
+      $this_type = '<img src="'.site_url('application/images').'icon-jobs-hourly.png" alt="'.($showStatus ? ($this->status == self::$_STATUS['open'] ? 'Open' : 'Closed' ): '').' Hourly Freelance Project" title="'.($showStatus ? ($this->status == self::$_STATUS['open'] ? 'Open' : 'Closed' ): '').' Hourly Freelance Project" class="project-icon">';
     else
-      $this_type = '<img src="'.site_url('application/images').'icon-jobs-perunit.png" alt="'.($this->status == self::$_STATUS['open'] ? 'Open' : 'Closed' ).'Per Unit Freelance Project" title="'.($this->status == self::$_STATUS['open'] ? 'Open' : 'Closed' ).'Per Unit Freelance Project" class="project-icon">';
+      $this_type = '<img src="'.site_url('application/images').'icon-jobs-perunit.png" alt="'.($showStatus ? ($this->status == self::$_STATUS['open'] ? 'Open' : 'Closed' ): '').' Per Unit Freelance Project" title="'.($showStatus ? ($this->status == self::$_STATUS['open'] ? 'Open' : 'Closed' ): '').' Per Unit Freelance Project" class="project-icon">';
 
     return
-    '<div class="project-posting '.($this->status == self::$_STATUS['open'] ? 'open' : 'closed' ).($this->project_get_display() ? ' highlight' : '' ).'">
+    '<div class="project-posting '.($showStatus ? ($this->status == self::$_STATUS['open'] ? 'open' : 'closed' ) : '').($this->project_get_display() ? ' highlight' : '' ).'">
             <div class="title-box">'
               .$this_type.
               '<a href="'.createFreelanceJobURL($this).'" class="large">'.$this->title.'</a>
@@ -2029,9 +2028,9 @@ class Job extends BaseProject
                 <div class="giant">'.$this->numberOfCandidates('all').' </div>
               </div>
               <div class="span-2 last">
-                '.($this->status == self::$_STATUS['open'] ? '
+                '.($showStatus ? ($this->status == self::$_STATUS['open'] ? '
                   <a href="'.site_url('freelance/applications/create').$this->id.'" class="small action-right">Apply</a>
-                ' : '').'
+                ' : ''): '').'
               </div>
               <div class="prepend-top span-11 last"></div>
               <div class="prepend-top span-11 last hidden public-description" style="display: none; ">

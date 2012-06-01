@@ -9,7 +9,7 @@
     $background = '';
 ?>
 <? $collapsed_class = (isset($collapsed) && $collapsed === true) ? 'no-border' : '';
-   $narrow_class = (!$updateObject->file()->exists() && !$updateObject->is('delayed')) ? 'narrow' : ''; 
+   $narrow_class = (!$updateObject->file()->exists() && !$updateObject->is('delayed')) ? 'narrow' : '';
 ?>
 <? $red_text = ( $updateObject->is('overtime') || $updateObject->is('pending') || $updateObject->is('delayed') ) ? 'urgent' : '' ?>
 <div class="update <?= $background ?> <?=$collapsed_class?> <?=$narrow_class?> ">
@@ -35,15 +35,15 @@
       </a>
     </div>
   <? endif ?>
-  <div class="update-comment span-10">
+  <div class="update-comment span-9">
     <? if( !$updateObject->is('delayed') || ($updateObject->is('delayed') && !$this->auth_user->owns($assignment) ) ) : ?>
       <? if( isset($updateObject->comment) ) : ?>
-        <div class="comment-text span-10">
+        <div class="comment-text span-9">
           <?= $updateObject->_html->comment ?>
         </div>
         <? if( !$updateObject->is('locked') && $assignment->provider_id == $this->auth_user->id ) : ?>
           <form id="edit-form" class="hidden" action="<?= site_url('freelance/assignments/editUpdate/' . $assignment->id) ?>" method="post">
-            <textarea id="edit-comment" name="comment"><?= $updateObject->comment ?></textarea>
+            <textarea id="edit-comment" class="span-9" name="comment"><?= $updateObject->comment ?></textarea>
             <?= form_hidden('update_id', $updateObject->id) ?>
             <span>Percent Completed: </span>
             <div class="percent-complete value-slider" maxval="100" value="<?= ($updateObject->percent_complete) ? $updateObject->percent_complete : 0 ?>"></div>
@@ -62,25 +62,16 @@
         </div>
       <? endif ?>
     <? else : ?>
-      <div class="comment-text span-10">
+      <div class="comment-text span-9">
         Update
       </div>
     <? endif ?>
   </div>
-  <div class="update-info span-4">
+  <div class="update-info span-5">
     <? if( $updateObject->isType('auto') ) : ?>
       <div class="update-interval">
         <img src="/application/images/icon/timeline-clock-segments.png" />
-        <? $time =  $updateObject->getTimeLogged() ?> 
-        <? if( $time['hours'] > 0 ) : ?>
-          <?= $time['hours'] ?> <?= ($time['hours'] == 1) ? 'hour' : 'hour' ?>
-        <? endif ?>
-
-        <?= ( $time['hours'] > 0 && $time['mins'] > 1 ) ? ' and ' : '' ?>
-        
-        <? if( $time['mins'] > 1) : ?>
-          <?= $time['mins'] ?> mins
-        <? endif ?>
+        <?=  $updateObject->getTimeLogged()->string ?>
       </div>
     <? endif ?>
     <div class="update-date">
@@ -99,4 +90,4 @@
         <? endif ?>
     </div>
   </div>
-</div> 
+</div>

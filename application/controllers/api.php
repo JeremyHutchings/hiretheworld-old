@@ -10,6 +10,16 @@
 class Api extends CI_Controller
 {
 
+  private static $_ERROR_CODES = array
+  (
+    1000 => 'Requested action is not supported',
+    1001 => 'User name and password are required',
+    1002 => 'Incorrect username',
+    1003 => 'Incorrect password',
+    1004 => 'Incorrect username or password',
+    1010 => 'Requested action is not supported'
+  );
+
   public function __construct()
   {
     parent::__construct();
@@ -55,7 +65,7 @@ class Api extends CI_Controller
     {
       $ret->success = false;
       $ret->error_code = 1001;
-      $ret->message = 'User name and password are required';
+      $ret->message = self::$_ERROR_CODES[1001];
       return $ret;
     }
 
@@ -64,8 +74,8 @@ class Api extends CI_Controller
     if( !$this->api_user->readFromUsernameOrEmail($username) )
     {
       $ret->success = false;
-      $ret->error_code = 1002;
-      $ret->message = 'Incorrect username';
+      $ret->error_code = 1004;
+      $ret->message = self::$_ERROR_CODES[1004];
       return $ret;
     }
 
@@ -73,8 +83,8 @@ class Api extends CI_Controller
     if( !$this->api_user->checkPassword($password) )
     {
       $ret->success = false;
-      $ret->error_code = 1003;
-      $ret->message = 'Incorrect password';
+      $ret->error_code = 1004;
+      $ret->message = self::$_ERROR_CODES[1004];
       return $ret;
     }
 
@@ -87,7 +97,7 @@ class Api extends CI_Controller
     {
       $ret->success = false;
       $ret->error_code = 1000;
-      $ret->message = 'Requested action is not supported';
+      $ret->message = self::$_ERROR_CODES[1000];
     }
 
     return $ret;
@@ -95,13 +105,21 @@ class Api extends CI_Controller
 
   protected function authenticate()
   {
+    $guid = $this->input->post('guid');
+
+    if(!$guid || $guid == 'null')
+      $guid = null;
 
     $loginLog = $this->api_user->logClassMessage(HTW_User::$_LOG_TYPES['virtual_office_login']);
     $this->api_user->logSetClassSuccessor($loginLog->id, HTW_User::$_LOG_TYPES['virtual_office_login']);
 
+    if(empty($guid))
+      $guid = $this->api_user->generateClientGUID();
+
     return new response(array(
       'success'   => true,
-      'global_id' => $this->api_user->id
+      'global_id' => $this->api_user->id,
+      'guid' => $guid
     ));
   }
 
@@ -143,7 +161,7 @@ class Api extends CI_Controller
     {
       $ret->success = false;
       $ret->error_code = 1010;
-      $ret->message = 'Requested action is not supported';
+      $ret->message = self::$_ERROR_CODES[1010];
     }
 
     return $ret;

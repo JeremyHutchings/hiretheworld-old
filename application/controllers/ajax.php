@@ -48,7 +48,7 @@ class Ajax extends CI_Controller {
       if($tz >= 0)
         $this->auth_user->timezone = 'UTC-'.$tz;
       else
-        $this->auth_user->timezone = 'UTC+'.$tz;
+        $this->auth_user->timezone = 'UTC+'.abs($tz);
 
       $this->auth_user->save();
     }
@@ -388,7 +388,10 @@ Email='.$this->auth_user->email_address;
       $this->load->view('ajax-response', $data);
     }
     if( ($receiver = socialclick::getReceiver( $url, $this->sc->page )) !== false )
+    {
       $this->sc->receiver_id = $receiver->id;
+      $this->sc->source_id = socialclick::getSourceId($url, $this->sc->page);
+    }
     else
     {
       $data['ret'] = false;

@@ -8,15 +8,30 @@
    */
   function register_user_to_campaign($user)
   {
-    $ci = & get_instance();
+    $ci = &get_instance();
     //If a campaign cookie is found then make sure it's not expired. If the campaign is
     //still valid then associate the user with the campaign, and send out any related
     //emails if they exist.
-    if( $ci->input->cookie('campaign') and $campaign = pre_ci_decode_decrypt_object( $ci->input->cookie('campaign') ) )
+    if($ci->input->cookie('campaign') and $campaign = pre_ci_decode_decrypt_object($ci->input->cookie('campaign')))
     {
       $ci->load->model('campaign', 'campaign', true);
-      $ci->campaign->readByCode($campaign->code);
-      $ci->campaign->addUser($user);
+
+      // If using new style of campaign code (stored in an array)
+      // read in multiple values.
+      if (isset($campaign->codearray))
+      {
+        foreach ($campaign->codearray as $value)
+        {
+          $ci->campaign->readByCode($value);
+          $ci->campaign->addUser($user);
+        }
+      }
+      // If using old style of campaign code (string) read in one value.
+      else
+      {
+        $ci->campaign->readByCode($campaign->code);
+        $ci->campaign->addUser($user);
+      }
 
       //unset the cookie, because it's already been saved into the database now
       $cookie = array('name'=>'campaign', 'value'=>$ci->campaign->id, 'expire'=>'');
@@ -52,12 +67,27 @@
     if($input->post('first_name') || $input->post('last_name'))
       $user->save();
 
-    if($input->post('registration_countryCode') && (!$input->post('countryCode') || $input->post('different_billing')))
+    if(!$input->post('countryCode') || $input->post('different_billing'))
     {
-      $ci->load->model('country');
-      $ci->country->readByCode( $input->post('registration_countryCode') );
+      $countryCode = $input->post('registration_countryCode');
+      $state = $input->post('registration_state');
 
-      if( ($state = $input->post('registration_state')) !== false )
+      if(empty($countryCode))
+      {
+        $countryCode = $user->address()->country()->code;
+      }
+      if(empty($state))
+      {
+        $state = $user->address()->state;
+      }
+	  //cancel saving address if country is empty
+      if(empty($countryCode))
+        return true;
+
+      $ci->load->model('country');
+      $ci->country->readByCode($countryCode);
+
+      if(!empty($state))
         $user->address()->state = $state;
       else if( ($state = $input->post('registration_provinceCode')) !== false )
         $user->address()->state = $state;

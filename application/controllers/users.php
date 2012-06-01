@@ -470,6 +470,10 @@ class Users extends CI_Controller {
       // set auth_user_name for pre_ci
       $this->session->set_userdata('auth_user_name', $this->auth_user->displayName());
 
+      // Register User to Stacked Campaigns
+      $this->load->helper('user');
+      register_user_to_campaign($this->auth_user);
+
       // If there is a job or a contest floating in the session, assign it to the new user
       $this->load->helper('session');
       assignFloatingProjects();
@@ -1300,6 +1304,15 @@ class Users extends CI_Controller {
     $this->load->view('ajax-response', $data);
   }
 
+  function privateProfile()
+  {
+    $data['view'] = 'profile/private-header';
+    $data['page_title'] = 'Private Profile';
+    $data['page_description'] = 'This user has a private profile.';
+    $data['assets'] = get_assets('users/privateProfile');
+    $this->load->view('includes/main', $data);
+  }
+
   function profile($username = '', $viewPublic = null)
   {
     if( !$username and !$this->auth_user->loggedIn() )
@@ -1410,7 +1423,7 @@ class Users extends CI_Controller {
     $data = array_merge($data, $this->getUserFeedback($this->user));
 
     $data['page_title'] = 'Profile of '.$this->user->displayName(true);
-    $data['page_description'] = 'Browse '.$this->user->user_name.'\'s profile and view their logo design, website design, stationery design and other design entries.';
+    $data['page_description'] = $this->user->getPageDescription();
 
     $data['keyword_description_html'] = add_html_tag($this->user->_html->keyword_description, '<strong>', '</strong>');
     $data['keyword_description'] = remove_symbol($this->user->keyword_description);
@@ -1854,7 +1867,6 @@ class Users extends CI_Controller {
 
         $html = $this->load->view('users/designtourney-invoice', $data, true);
       }
-      // @TODO what is payment type 'assignment' ?
       elseif ( $this->invoice->isAction('subsystem_fr') && ( $this->invoice->isAction('fr_payment') || $this->invoice->isAction('fr_autobill') ) )
       {
         $html = $this->load->view('users/freelance-invoice', $data, true);

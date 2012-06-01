@@ -99,3 +99,8 @@ div.add-credit-card-form div.checkbox input[type=checkbox]
 {
   width: 35%;
 }
+
+.add-credit-card-form .valign-bottom
+{
+  vertical-align: text-bottom;
+}

@@ -1,6 +1,8 @@
 $(function(){
   var base_url = $('#base_url').val();
 
+  $('form#formcomment-form').validate();
+
   $('form#hire-page').validate();
 
   $('a.reject').click(function(ev){
@@ -181,7 +183,10 @@ $(function(){
     if( interview_thread.length )
     {
       interview_thread.htwScroll({height: height + 'px', width: '475px'});
-      interview_thread.scrollToEnd();
+
+      // Scroll to the end only if we have more than 1 comment
+      if( $('.comment', this).length > 1 )
+        interview_thread.scrollToEnd();
     }
   });
 
@@ -208,15 +213,7 @@ $(function(){
   {
     //Proper Validation
     ev.preventDefault();
-    if( $.trim( $(this).parent().siblings('textarea[name="body"]').val() ) !== '' )
-    {
-      $(this).parents('form').submit();
-    }
-    else
-    {
-      alert('Did you forget to type your comment?');
-      replaceDummyButtons();
-    }
+    $(this).parents('form').submit();
   });
 
   $('a.icon-reply').each(function()

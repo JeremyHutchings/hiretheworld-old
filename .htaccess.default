@@ -167,6 +167,8 @@ RewriteRule ^index.php/designtou/?$ /designtourney/project/Winnipeg-Jets-Logo/en
 RewriteRule ^index.php/viraltourney/? / [R=301,L]
 # Redirect any links to old homepage A/B test variants
 RewriteRule mkthome2.php / [R=301,L]
+RewriteRule mkthome3.php / [R=301,L]
+RewriteRule mkthome4.php / [R=301,L]
 
 # Fixes for Webmaster Tools - Crawl errors - Unreachable (500s)
 # 1. index.html in profile urls is a baddie

@@ -21,7 +21,7 @@
 <div id="status-bar" class="frame toolbar grey span-24 last append-bottom">
   <? // Avatar and badges ?>
   <div id="avatar-container" class="span-2 last container align-center">
-    <a href="<?= site_url('profile/'.$user->_uri->user_name.'/') ?>" class="font-blue">
+    <a href="<?= profileLink($user) ?>" class="font-blue">
       <img src="<?= $user->avatar(60) ?>" width = '60px' id = "<?= $job->title . $application->id ?>"/>
     </a>
     <? $badge = $user->getBadge('htw-approved'); ?>
@@ -44,12 +44,12 @@
       <span class="header-sm"><?= $user->address()->country()->_html->name ?></span>
 
       <span class="divider">&nbsp;</span>
-      <a href="<?= site_url('profile/'.$user->_uri->user_name.'/') ?>">View Profile</a>
+      <a href="<?= profileLink($user) ?>">View Profile</a>
 
       <? if ($this->auth_user->owns($job)): ?>
         <? if( count($candidate->portfolio()) > 0 ): ?>
           <span class="divider">&nbsp;</span>
-          <a href = "<?= site_url('profile/'.$user->_uri->user_name).'#portfolio' ?>">View Portfolio</a>
+          <a href = "<?= profileLink($user,'#portfolio') ?>">View Portfolio</a>
         <? endif ?>
         <? if ($application->invited): ?>
           <span class="divider">&nbsp;</span>
@@ -60,7 +60,7 @@
         <? if (!$assignment->client()->canVerifyBalance($ledger->summary->total, $assignment->project_get_project_id())): ?>
           <span class="warning">Unverified payment method</span>
         <? else: ?>
-          <img src="https://localhost/application/images/badges/PV-badge.png" alt="Verified" title="Payment Method Verified" class="payment-verified-icon">
+          <img src="<?= site_url('application/images/badges/PV-badge.png') ?>" alt="Verified" title="Payment Method Verified" class="payment-verified-icon">
           <span class="green">Verified payment method</span>
         <? endif ?>
       <? endif ?>

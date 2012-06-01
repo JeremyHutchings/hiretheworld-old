@@ -277,7 +277,15 @@ $(function () {
             $('.share .right-side').html('<h2>Congratulations! Your invitations are being sent. As soon as your friends begin working and hiring, you\'ll begin earning!</h2>');
             cleanUp();
           } else {
-            $('.share .right-side').html('<h2>There was an error, please try again.</h2>');
+            if(data.error) {
+              if(data.emailsSent > 0) {
+                $('.share .right-side').html('<h2>'+data.emailsSent+' emails were sent.<br/>'+data.error+'</h2>');
+              } else {
+                $('.share .right-side').html('<h2>'+data.error+'</h2>');
+              }
+            } else{
+              $('.share .right-side').html('<h2>There was an error, please try again.</h2>');
+            }
             cleanUp();
           }
         },

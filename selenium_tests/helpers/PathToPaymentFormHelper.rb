@@ -165,7 +165,6 @@ module PathToPaymentFormHelper
 
       sendKeys $driver[:name => 'postalCode'], 'V7H 9J9'
 
-
       sendKeys $driver[:name => 'area_code'], '778'
       sendKeys $driver[:name => 'number'], '1234567'
 

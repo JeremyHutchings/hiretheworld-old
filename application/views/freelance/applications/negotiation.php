@@ -43,7 +43,7 @@
       <div class = "span-17 last contract-header">
         <div class = "span-17 last top">
           <div class="span-1 align-center" id = "avatar-container">
-            <a href="<?= site_url('profile/').$header_user->_uri->user_name ?>" class="font-blue">
+            <a href="<?= profileLink($header_user) ?>" class="font-blue">
               <img src="<?= $header_user->avatar(68) ?>" class="avatar"  alt ="&nbsp"/>
             </a>
           </div>
@@ -268,7 +268,6 @@
             <? if( $total == 0 && $latest_terms->isHourly() && count($employer->paymentMethods()) <= 0 ) : ?>
               <? $total = 10 ?>
             <? endif ?>
-
             <? if( $total > 0 ) : ?>
               <?= form_hidden('total', $total); ?>
               <?= $this->load->view('forms/payment_methods') ?>
@@ -281,6 +280,11 @@
               </div>
             <? endif ?>
           <? endif ?>
+          <div class="first left prepend-top">
+
+            <div class="left"><?= form_label('I agree to the <a href="https://hiretheworld.zendesk.com/entries/21448273-payment-for-employers-using-project-timeline" title="Payment for Employers Using Project Timeline">Project timeline payment process</a>.', 'autobillok') ?></div>
+            <div class="left"><?= form_checkbox('autobillok', '', false, 'class="required valign-bottom noqtip"') ?></div>
+          </div>
           <?= form_hidden('job_id', $job->id); ?>
           <?= form_hidden('application_id', $application->id); ?>
           <?= form_hidden('terms_id', $latest_terms->id); ?>

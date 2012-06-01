@@ -557,6 +557,7 @@ class Jobs extends CI_Controller {
       if($this->job->status == Job::$_STATUS['draft'])
       {
         $this->load->model('notification');
+        $this->job->logMessage(Job::$_LOG_TYPES['created_draft_job']);
         if( $this->auth_user->numberOfJobs() == 1 )
           $this->notification->savedJobDraft($this->job);
       }
@@ -776,7 +777,6 @@ class Jobs extends CI_Controller {
           $this->Subscription->add($this->job->owner()->id, 'Job', SystemLog::getMessageOffset('Job', Job::$_LOG_TYPES['new_job']), $this->job->id, 1, true, Subscription::generateTrigger(2));
           $this->job->logClassMessage(Job::$_LOG_TYPES['new_job']);
 
-
           if( $payment_confidence == false )
           {
             $this->session->set_usermsg(3, 'Your payment was received, but has not been verified. Please visit your <a href="' . site_url('financials/payments') . '">financials</a> page and verify your payment method.');
@@ -787,11 +787,13 @@ class Jobs extends CI_Controller {
             if ($this->job->deposit() == 0)  //if a basic job
             {
               $this->session->set_usermsg(2, 'Congratulations on posting your new job! We will be reviewing your project over the next little while to ensure it meets our <a href="http://hiretheworld.zendesk.com/entries/20704772-the-job-moderation-process" target="HiretheWorld Help Centre">quality standards</a>. Once it is approved, it will be broadcast to thousands of potential candidates!');
+              $this->job->logMessage(Job::$_LOG_TYPES['job_into_moderation']);
             }
 
             else
             {
               $this->session->set_usermsg(2, 'Congratulations on posting your new job! We will be reviewing your project over the next little while to ensure it meets our <a href="http://hiretheworld.zendesk.com/entries/20704772-the-job-moderation-process" target="HiretheWorld Help Centre">quality standards</a>. Once it is approved, it will be broadcast to thousands of potential candidates! In the meantime, be sure to add a payment method to show candidates you\'re ready to start hiring!');
+              $this->job->logMessage(Job::$_LOG_TYPES['job_into_moderation']);
             }
           }
 
@@ -996,6 +998,7 @@ class Jobs extends CI_Controller {
       }
 
       $this->job->approve();
+      $this->job->logMessage(Job::$_LOG_TYPES['job_outof_moderation']);
       $this->session->set_usermsg(2, "You have approved ".$this->job->title.".");
 
       redirect('admin/jobs');
@@ -1073,6 +1076,8 @@ class Jobs extends CI_Controller {
 
     $this->session->set_usermsg(2, "You have successfully put {$this->job->title} into moderation.");
     redirect('admin/jobs');
+
+    $this->job->logMessage(Job::$_LOG_TYPES['job_into_moderation']);
   }
 
   public function invite($candidate_id, $job_id)
@@ -1207,7 +1212,7 @@ class Jobs extends CI_Controller {
         /*if
           (
              ENVIRONMENT == 'local' and
-             $this->job->published() 
+             $this->job->published()
           ) {
           */    return "
                 <!-- Google Code for Purchase Conversion Page -->
