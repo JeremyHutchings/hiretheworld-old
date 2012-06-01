@@ -65,6 +65,8 @@ abstract class BaseProject extends BaseModel
   protected $_project_fr_workload;
   /** @var integer */
   protected $_project_has_unverified_funds;
+  /** @var integer */
+  protected $_project_zoho_id;
 
   // Any NON-DB Attribute MUST start with _
 
@@ -851,6 +853,59 @@ abstract class BaseProject extends BaseModel
   {
     parent::clear();
     $this->_project_id = null;
+  }
+
+  public function project_get_zoho_id()
+  {
+    return $this->_project_zoho_id;
+  }
+
+  public function createZohoPotential()
+  {
+    if(!$this->exists())
+      return false;
+
+    $this->synchronize();
+    if(empty($this->_project_zoho_id))
+      {
+        if(!empty($this->_project_name)) $options["Potential Name"] = $this->_project_name;
+        if(!empty($this->_project_owner_id)) $options["Account Name"] = $this->db->where('id', $this->_project_owner_id)->get('users')->row()->user_name;
+        if(!empty($this->_project_date)) $options["Closing Date"] = $this->_project_date;
+        if(!empty($this->_project_status)) $options["Stage"] = $this->_project_status;
+        if(!empty($this->_project_amount)) $options["Amount"] = $this->_project_amount;
+
+        $ci = &get_instance();
+        $ci->load->library('zoho'); 
+        $zoho_id = $ci->zoho->insert_potential($options);
+        
+        if(!empty($zoho_id))
+        {
+          $this->_project_zoho_id = $zoho_id;
+          return $this->save();
+        }
+      }
+      return false;
+  }
+
+  public function updateZohoPotential()
+  {
+    if(!$this->exists())
+      return false;
+
+    $systemproject = $this->systemProject();
+
+    if(empty($systemproject->project_zoho_id))
+      return false;
+
+    if(!empty($systemproject->project_name)) $options["Potential Name"] = $systemproject->project_name;
+    if(!empty($systemproject->project_owner_id)) $options["Account Name"] = $this->db->where('id', $systemproject->_project_owner_id)->get('users')->row()->user_name;
+    if(!empty($systemproject->project_date)) $options["Closing Date"] = $systemproject->project_date;
+    if(!empty($systemproject->project_status)) $options["Stage"] = $systemproject->project_status;
+    if(!empty($systemproject->project_amount)) $options["Amount"] = $systemproject->project_amount;
+
+    $ci = &get_instance();
+    $ci->load->library('zoho'); 
+    $zoho_id = $ci->zoho->update_potential($systemproject->project_zoho_id, $options);     
   }
 
 }

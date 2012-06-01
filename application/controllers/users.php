@@ -27,7 +27,12 @@ class Users extends CI_Controller {
   {
     if ($this->auth_user->loggedIn())
     {
-      $this->auth_user->addZohoLead(array('Description' => 'http://localhost/writing-and-research/projects/collectibles-where-to-begin/view/2532/'));
+      echo '<pre>';
+      //var_dump($this->auth_user->addZohoLead());
+      //var_dump($this->auth_user->updateZoho(array('Description' => 'test description')));
+      var_dump($this->auth_user->addZohoNote('Test Zoho Note4', 'This is a test note4: http://hiretheworld.com'));
+      //var_dump($this->auth_user->convertToZohoAccount());
+      echo '</pre>';
     }
   }
 

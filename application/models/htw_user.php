@@ -92,7 +92,7 @@ class HTW_User extends BaseModel
   /** @var int */
   var $zoho_id;
   /** @var int */
-  var $zoho_status;
+  var $zoho_account_id;
 
   /**#@-*/
   /**
@@ -5257,46 +5257,113 @@ class HTW_User extends BaseModel
       if(empty($this->zoho_id))
       {
         $address = $this->address();
-        $xml ='<Leads><row no="1">';
-        if(!empty($this->first_name)) $xml .= '<FL val="First Name">'.$this->first_name.'</FL>';
-        if(!empty($this->last_name)) $xml .= '<FL val="Last Name">'.$this->last_name.'</FL>';
-        if(!empty($this->email_address)) $xml .= '<FL val="Email">'.$this->email_address.'</FL>';
-        if(!empty($this->company_name)) $xml .= '<FL val="Company">'.$this->company_name.'</FL>';
-        if(!empty($address->phone_number)) $xml .= '<FL val="Phone">'.$address->phone_number.'</FL>';
-        if(!empty($address->country()->name)) $xml .= '<FL val="Country">'.$address->country()->name.'</FL>';
-        if(!empty($address->state)) $xml .= '<FL val="State">'.$address->state.'</FL>';
-        if(!empty($address->street)) $xml .= '<FL val="Street">'.$address->street.'</FL>';
-        if(!empty($address->zip_code)) $xml .= '<FL val="Zip Code">'.$address->zip_code.'</FL>';
-        if(!empty($address->city)) $xml .= '<FL val="City">'.$address->city.'</FL>';
 
-        if(!empty($additional_data))
-        {
-          foreach ($additional_data as $field => $value) {
-            if(!empty($address->city)) $xml .= '<FL val="'.$field.'">'.$value.'</FL>';
-          }
-        }
-
-        $xml .= '<FL val="Lead Status">Contact in Future</FL>';
-        $xml .='</row></Leads>';
+        $options = $additional_data;
+        if(!empty($this->first_name)) $options["First Name"] = $this->first_name;
+        if(!empty($this->last_name))  $options["Last Name"] = $this->last_name;
+        if(!empty($this->email_address))  $options["Email"] = $this->email_address;
+        if(!empty($this->company_name))  $options["Company"] = $this->user_name;
+        if(!empty($address->phone_number))  $options["Phone"] = $address->phone_number;
+        if(!empty($address->country()->name))  $options["Country"] = $address->country()->name;
+        if(!empty($address->state))  $options["State"] = $address->state;
+        if(!empty($address->street))  $options["Street"] = $address->street;
+        if(!empty($address->zip_code))  $options["Zip Code"] = $address->zip_code;
+        if(!empty($address->city))  $options["City"] = $address->city;
 
         $ci = &get_instance();
         $ci->load->library('zoho'); 
-        $response = $ci->zoho->insert_record($xml);
-        //check if response was successful, and assign zoho_id if it was
-        return true;
+        $zoho_id = $ci->zoho->insert_lead($options);
+        
+        if(!empty($zoho_id))
+        {
+          $this->zoho_id = $zoho_id;
+          return $this->save();
+        }
       }
       return false;
    }
 
-   public function addZohoNote($note)
+   public function updateZoho($additional_data = null)
+   {
+      if(!empty($this->zoho_id))
+      {
+        $address = $this->address();
+
+        $options = $additional_data;
+
+        $ci = &get_instance();
+        $ci->load->library('zoho');
+        if(empty($this->zoho_account_id))
+        { 
+          if(!empty($this->first_name)) $options["First Name"] = $this->first_name;
+          if(!empty($this->last_name))  $options["Last Name"] = $this->last_name;
+          if(!empty($this->email_address))  $options["Email"] = $this->email_address;
+          if(!empty($this->company_name))  $options["Company"] =  $this->user_name;
+          if(!empty($address->phone_number))  $options["Phone"] = $address->phone_number;
+          if(!empty($address->country()->name))  $options["Country"] = $address->country()->name;
+          if(!empty($address->state))  $options["State"] = $address->state;
+          if(!empty($address->street))  $options["Street"] = $address->street;
+          if(!empty($address->zip_code))  $options["Zip Code"] = $address->zip_code;
+          if(!empty($address->city))  $options["City"] = $address->city;
+
+
+          return $ci->zoho->update_lead($this->zoho_id, $options);
+        }
+        else
+        {
+
+          if(!empty($this->email_address))  $options["Email"] = $this->email_address;
+          if(!empty($this->company_name))  $options["Account Name"] = $this->user_name;
+          if(!empty($address->phone_number))  $options["Phone"] = $address->phone_number;
+          if(!empty($address->country()->name))  $options["Mailing Country"] = $address->country()->name;
+          if(!empty($address->state))  $options["Mailing State"] = $address->state;
+          if(!empty($address->street))  $options["Mailing Street"] = $address->street;
+          if(!empty($address->zip_code))  $options["Mailing Zip Code"] = $address->zip_code;
+          if(!empty($address->city))  $options["Mailing City"] = $address->city;
+          if(!empty($address->country()->name))  $options["Billing Country"] = $address->country()->name;
+          if(!empty($address->state))  $options["Billing State"] = $address->state;
+          if(!empty($address->street))  $options["Billing Street"] = $address->street;
+          if(!empty($address->zip_code))  $options["Billing Zip Code"] = $address->zip_code;
+          if(!empty($address->city))  $options["Billing City"] = $address->city;
+
+          $contact_success = $ci->zoho->update_contact($this->zoho_id, $options);
+          return $contact_success && $ci->zoho->update_account($this->zoho_account_id, $options);
+        }
+      }
+      return false;
+   }
+
+   public function addZohoNote($title, $note)
    {
       if(empty($this->zoho_id))
         return false;
+      if(empty($note))
+        return false;
+      if(empty($title))
+        return false;
+
+      $ci = &get_instance();
+      $ci->load->library('zoho'); 
+      
+      return $ci->zoho->insert_note($this->zoho_id, $title, $note);
    }
 
    public function convertToZohoAccount()
    {
-      if(empty($this->zoho_id) || $this->zoho_status = 2)
+      if(empty($this->zoho_id) || !empty($this->zoho_account_id))
         return false;
+
+      $ci = &get_instance();
+      $ci->load->library('zoho'); 
+      
+      $zoho_ids = $ci->zoho->convert_lead($this->zoho_id);
+
+      if(!empty($zoho_ids))
+      {
+        $this->zoho_id = $zoho_ids['contact'];
+        $this->zoho_account_id = $zoho_ids['account'];
+        return $this->save();
+      }
+      return false;
    }
 }
