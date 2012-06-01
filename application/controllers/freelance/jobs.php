@@ -123,8 +123,8 @@ class Jobs extends CI_Controller {
       $data['icon'] = $this->terms->getTypeIcon();
       $data['job_type'] = $this->terms->job_type;
       $data['upfront'] = $this->terms->upfrontPayment();
-      $data['bid'] = money($this->terms->bid(), true);
-      $data['workload'] = (isset($this->terms->workload) && $this->terms->workload != 0 ) ? contract_terms::$_WORK_LOADS[$this->terms->workload] : '';
+      $data['bid'] = money($this->terms->bid(), false);
+      $data['workload'] = (isset($this->terms->workload) && $this->terms->workload != 0 ) ? $this->terms->workload : 'Unlimited';
       $data['unit_name'] = $this->terms->getUnitName();
       $data['interval'] = $this->terms->interval;
       $data['deadline'] = date('M j, Y g:ia', strtotime($this->terms->estimated_end_date));

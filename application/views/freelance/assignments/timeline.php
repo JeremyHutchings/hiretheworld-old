@@ -2,18 +2,27 @@
   <?= form_hidden('scale', $scale) ?>
   <?= form_hidden('start_date', $start_date) ?>
   <?= form_hidden('assignment_id', $assignment->id) ?>
+  <? var_dump(secondsToString($assignment->timeWorked(201220)->total,true,true)) ?>
   <div class="fixed span-19">
     <div id="tab-header" class="span-18 prepend-top prepend-1 append-1">
       <div class="header-xlg span-13">Project Status:</div>
-      <div class="span-4 right"><a href="#" class="action small">Change hourly cap</a></div>
-      <div class="span-17 hourly-cap">
-        <?= form_radio('workload_setting', 1, true, 'id="workload_unlimited" class="not-required"') ?>
-        <?= form_label('Unlimited', 'workload_unlimited', array('class'=>'radio not-required')) ?>
-        <br />
-        <?= form_radio('workload_setting', 2, false, 'id="workload_limited" class="not-required"') ?>
-        <?= form_label('Limited', 'workload_limited', array('class'=>'radio not-required')) ?>
-        <input type="text" name="workload" class="workload_hours" id="workload_hours" /><?= form_label('hours/week', 'workload_hours', array('class'=>'radio not-required')) ?>
-      </div>
+      <? if( $this->auth_user->owns($job) ) : ?>
+        <form id="workload-form" method="post" action="<?= site_url('freelance/assignments/changeCap/' . $assignment->id) ?>">
+          <? $terms = $assignment->contract_terms() ?>
+          <?= form_hidden('min_cap', secondsToString($assignment->timeWorked()->total + ($terms->interval / 1000))->hours) ?>
+          <div class="span-4 right"><a href="#" class="cap-btn">Change working hours cap</a></div>
+          <div class="span-17 hourly-cap hidden">
+            <?= form_radio('workload_setting', 'u', true, 'id="workload_unlimited" class="not-required" ' . ($terms->workload == 0 || empty($terms->workload) ? 'checked' : '')) ?>
+            <?= form_label('Unlimited', 'workload_unlimited', array('class'=>'radio not-required')) ?>
+            <br />
+            <?= form_radio('workload_setting', 'l', false, 'id="workload_limited" class="not-required" ' .  ($terms->workload > 0 ? 'checked' : '') ) ?>
+            <?= form_label('Limited', 'workload_limited', array('class'=>'radio not-required')) ?>
+            <input type="text" name="workload" value="<?= $terms->workload > 0 ? $terms->workload : '' ?>" class="workload_hours" id="workload_hours" /><?= form_label('hours/week', 'workload_hours', array('class'=>'radio not-required')) ?>
+            <br />
+            <input type="submit" value="change" class="action tiny">
+          </div>
+        </form>
+      <? endif ?>
       <div class="span-18">
         <div class="delivery-date span-9 last">
           <strong>Estimated Delivery Date:</strong> <?= $assignment->application()->delivery() ?>
@@ -28,8 +37,8 @@
           </div>
         </div>
         <div class="span-15 time-logged">
-          <? $total_billable = $assignment->amountBillable() ?>
-          <? $total_time = secondsToString($assignment->timeBillable()) ?>
+          <? $total_billable = $assignment->amountBillable()->total ?>
+          <? $total_time = secondsToString($assignment->timeBillable()->total) ?>
           <strong>Total Amount Billable for this pay period:</strong> <?= money(round($total_billable, 2)) ?> (<?=  $total_time->string ?>)
         </div>
 

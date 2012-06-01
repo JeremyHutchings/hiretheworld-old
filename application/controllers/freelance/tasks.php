@@ -691,8 +691,8 @@ class Tasks extends CI_Controller {
       if( $this->assignment->application()->terms()->job_type != 'h' )
         continue;
 
-      $seconds_worked = $this->assignment->timeBillable($period);
-      $bill_amount = $this->assignment->amountBillable($period);
+      $seconds_worked = $this->assignment->timeBillable($period)->total;
+      $bill_amount = $this->assignment->amountBillable($period)->total;
       $bill_time = secondsToString($seconds_worked, true);
 
       $note = 'Auto Bill for ' . $bill_time->string;

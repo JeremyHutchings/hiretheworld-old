@@ -353,6 +353,13 @@
   line-height: 12px;
 }
 
+#post-a-job div#advanced_options .workload_hours
+{
+  width: 25px;
+  margin: 0 5px;
+}
+
+
 #post-a-job div#job_types label.hint {
   margin: 0 0 0 30px;
   line-height: 1.5em;
@@ -367,15 +374,6 @@
 #post-a-job div#job_types label.radio{
   margin-left: 0;
   font-weight: normal;
-}
-
-#post-a-job div#job_types .workload_hours{
-  width: 20px;
-  margin: 0 5px;
-}
-
-#post-a-job div#job_types .hourly.workload{
-  margin: 20px 0;
 }
 
 #post-a-job div#job_types span.dollar,

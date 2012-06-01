@@ -25,11 +25,11 @@ class WorkDiary extends BaseModel
   /** @var boolean */
   public $deleted;
   /** @var datetime */
-  protected $timestamp;
+  public $timestamp;
   /** @var datetime */
-  protected $start_timestamp;
+  public $start_timestamp;
   /** @var datetime */
-  protected $end_timestamp;
+  public $end_timestamp;
   /** @var interval */
   public $interval;
   /** @var pay_period */
@@ -191,6 +191,17 @@ class WorkDiary extends BaseModel
       $this->old_offset = empty($this->old_offset) ? 0 : $this->old_offset;
       $this->client_guid = empty($this->client_guid) ? 0 : $this->client_guid;
 
+      // are we overtime?
+      // we dont check for manual updates here because hoursWorked() takes care
+      // of updates with no start/end timestamps.
+      $terms = $assignment->contract_terms();
+      $new_time = $assignment->timeWorked(null,$this) ;
+
+      if( (secondsToString($new_time->sum)->hours > $terms->workload) && $terms->workload != 0 )
+      {
+        $this->overtime = '1';
+      }
+
       $this->save();
 
       /*
@@ -281,7 +292,7 @@ class WorkDiary extends BaseModel
   {
     $ci = & get_instance();
     $file = $ci->load->model_temp('file');
-    $this->db->select('files.id as has_file')->join('files', 'files.source_id = work_diary.id', 'left')->where('files.type', $file->type('wdf')->id)->where('files.deleted', 0);
+    $this->db->select('files.id as has_file')->join('files', 'files.source_id = work_diary.id and files.type = ' . $file->type('wdf')->id . ' and files.deleted = 0', 'left');
     return $this->get($conditions, $order_by);
   }
 
@@ -313,7 +324,7 @@ class WorkDiary extends BaseModel
     }
     else if( $status ==  'overtime' )
     {
-      // @TODO
+      return ($this->overtime == 1);
     }
   }
 
@@ -430,8 +441,8 @@ class WorkDiary extends BaseModel
         //reverse transactions for the previous bill
         Ledger::reverseTransactions(false, false, false, false, false, false, $this->invoice->id , false, null);
 
-        $new_bill_amount = $assignment->amountBillable($this->pay_period);
-        $seconds_worked = $assignment->timeBillable($this->pay_period);
+        $new_bill_amount = $assignment->amountBillable($this->pay_period)->total;
+        $seconds_worked = $assignment->timeBillable($this->pay_period)->total;
         $bill_time = secondsToString($seconds_worked, true);
 
         $this->invoice->note = 'Auto Bill for ' . $bill_time->string;

@@ -946,43 +946,92 @@ class Assignment extends BaseProject
   }
 
   /**
-   * Amount of time billable for the provided pay period
-   *   defaults to current pay period
+   * Returns number of seconds the freelancer has worked for this assignment
+   * Uses the timeBillable() function
    *
-   * @param  {string} $period YYYYWW
-   * @return {integer} total seconds
+   * if a workdiary object is passed as for $include_extra_update it will be
+   * included in the calculation. This is used when a new workdiary is received
+   * so that we can tell if it is an overtime update or not, before actually
+   * saving the update into the database.
+   *
+   * @param string $period
+   * @param WorkDiary $include_extra_update
+   * @return integer total seconds
    */
-  public function timeBillable($period = null)
+  public function timeWorked($period = null, $include_extra_update = null)
   {
-    $index = $this->createIndex( $this->id, $period, 'time_billable' );
-
-    if( isset($this->_custom_vars[$index]) )
-      return $this->_custom_vars[$index];
-
     if( !$this->exists() )
       return 0;
 
     if( $period === null )
       $period = date('YW');
 
+
+    // using the same timeBillable rules here
+    // but forcing the function to inlclude all updates instead of only approved
+    // updates
+    $time = $this->timeBillable($period, true, $include_extra_update);
+
+    return $time;
+  }
+
+  /**
+   * Amount of time billable for the provided pay period
+   *   defaults to current pay period
+   *
+   * @param  string    $period    YYYYWW
+   * @return {integer}            total seconds
+   */
+  public function timeBillable($period = null, $include_all = false, $include_extra_update = null)
+  {
+    if( !$this->exists() )
+      return 0;
+
+    if( $period === null )
+      $period = date('YW');
+
+    $extra = !empty($include_extra_update) && isset($include_extra_update->timestamp) ? $include_extra_update->timestamp : '0';
+    $index = $this->createIndex( $this->id, $period, ($include_all ? 'include_all': ''), $extra, 'time_billable' );
+
+    if( isset($this->_custom_vars[$index]) )
+      return $this->_custom_vars[$index];
+
     $this->load->model('workdiary');
+
+    $status = array();
+    $status[] = WorkDiary::$_STATUS['approved'];
+
+    if($include_all)
+    {
+      $status[] = WorkDiary::$_STATUS['locked'];
+      $status[] = WorkDiary::$_STATUS['delayed'];
+    }
 
     $conditions = array(
       'work_diary.assignment_id' => $this->id,
       'work_diary.deleted'       => 0,
       'work_diary.type'          => array(WorkDiary::$_TYPES['auto'],WorkDiary::$_TYPES['manual'],WorkDiary::$_TYPES['time']),
-      'work_diary.status'        => WorkDiary::$_STATUS['approved'],
+      'work_diary.status'        => $status,
       'work_diary.pay_period'    => $period
     );
 
     $updates = $this->workdiary->updates($conditions, array('timestamp' => 'desc'));
+
+    echo $this->db->last_query();
+
     $terms = $this->application()->terms();
+
+    // We may want to include an extra update that does not exist in the
+    // database. This is used when we first receive an update.
+    if($extra = !empty($include_extra_update))
+      $updates[] = $include_extra_update;
 
     // Should not autobill hourly jobs
     if( $terms->job_type != 'h' )
       return 0;
 
     $total = 0;
+    $overtime = 0;
 
     if( $terms->project_timeline == 2 || $terms->project_timeline == 3 )
     {
@@ -993,30 +1042,40 @@ class Assignment extends BaseProject
         {
           foreach( $updates as $second_key => $update2 )
           {
-            //$this->workdiary->load($update2);
-
-            $should_include = false;
-            switch( $terms->project_timeline )
+            if( !$include_all )
             {
-              case 2:
-                $should_include = ($update2->has_file && isset($update2->comment) && strlen($update2->comment) > 0);
-                break;
-              case 3:
-                $should_include = (isset($update2->comment) && strlen($update2->comment) > 0);
-                break;
+              $should_include = false;
+              switch( $terms->project_timeline )
+              {
+                case 2:
+                  $should_include = ($update2->has_file && isset($update2->comment) && strlen($update2->comment) > 0);
+                  break;
+                case 3:
+                  $should_include = (isset($update2->comment) && strlen($update2->comment) > 0);
+                  break;
+              }
             }
 
-            if( $should_include &&
+            if( ($should_include || $include_all) &&
                 strtotime($update2->timestamp) >= strtotime($update1->start_timestamp) &&
                 strtotime($update2->timestamp) <= strtotime($update1->end_timestamp) )
             {
-              $total += strtotime($update1->end_timestamp) - strtotime($update1->start_timestamp);
+              $diff = strtotime($update1->end_timestamp) - strtotime($update1->start_timestamp);
+
+              if( $update1->overtime == 1 )
+                $overtime += $diff;
+              else
+                $total += $diff;
+
               if( $last_update != null )
               {
                 $diff = strtotime($update1->end_timestamp) - strtotime($last_update->start_timestamp);
                 if( $diff > 0 )
                 {
-                  $total -= $diff;
+                  if( $update1->overtime == 1 )
+                    $overtime -= $diff;
+                  else
+                    $total -= $diff;
                 }
               }
               $last_update = $update1;
@@ -1034,18 +1093,29 @@ class Assignment extends BaseProject
       $last_update = null;
       foreach( $updates as $update )
       {
-        $should_include = ( $update->has_file && isset($update->comment) && strlen($update->comment) > 0);
+        $should_include = ($update->has_file && isset($update->comment) && strlen($update->comment) > 0);
 
-        if( $should_include && $update->type == WorkDiary::$_TYPES['auto'] && strtotime($update->end_timestamp) > strtotime($update->start_timestamp) )
+        if( (($should_include && $update->type == WorkDiary::$_TYPES['auto']) || $include_all)
+          && isset($update->start_timestamp) && isset($update->end_timestamp)
+          && strtotime($update->end_timestamp) > strtotime($update->start_timestamp) )
         {
-          $total += strtotime($update->end_timestamp) - strtotime($update->start_timestamp);
+
+          $diff = strtotime($update->end_timestamp) - strtotime($update->start_timestamp);
+
+          if( $update->overtime == 1 )
+            $overtime += $diff;
+          else
+            $total += $diff;
 
           if( $last_update != null )
           {
             $diff = strtotime($update->end_timestamp) - strtotime($last_update->start_timestamp);
             if( $diff > 0 )
             {
-              $total -= $diff;
+              if( $update->overtime == 1 )
+                $overtime -= $diff;
+              else
+                $total -= $diff;
             }
           }
           $last_update = $update;
@@ -1054,8 +1124,11 @@ class Assignment extends BaseProject
     }
 
     $total = ( $total < 0 ) ? 0 : $total;
+    $overtime = ( $overtime < 0 ) ? 0 : $overtime;
+    $sum = $total + $overtime;
+    $ret = (object)array('total' => $total, 'overtime' => $overtime, 'sum' => $sum);
 
-    $this->_custom_vars[$index] = $total;
+    $this->_custom_vars[$index] = $ret;
     return $this->_custom_vars[$index];
   }
 
@@ -1067,10 +1140,19 @@ class Assignment extends BaseProject
    */
   public function amountBillable($period = null)
   {
-    $total_time = $this->timeBillable($period);
-    $hours = $total_time / 3600;
+    $time = $this->timeBillable($period);
 
-    $amount = $this->application()->bid() * $hours;
+    $total_hours = $time->total / 3600;
+    $overtime_hours = $time->overtime / 3600;
+
+    $bid = $this->application()->bid();
+
+    $amount = (object)array(
+      'total'=> $total_hours * $bid,
+      'overtime' => $overtime_hours * $bid,
+      'sum' => ($total_hours + $overtime_hours) * $bid
+    );
+
     return $amount;
   }
 
@@ -1120,7 +1202,8 @@ class Assignment extends BaseProject
   }
 
   /**
-   * returns the user's feedback score for an assignment if it has been scored, otherwise returns a message stating it's awaiting feedback
+   * returns the user's feedback score for an assignment if it has been scored,
+   * otherwise returns a message stating it's awaiting feedback
    *
    * @param {string} $userType : 'client' or 'provider'
    *
@@ -1223,7 +1306,8 @@ class Assignment extends BaseProject
   }
 
   /**
-   * returns feedback comments for the user, who is a provider or client, of a particular source
+   * returns feedback comments for the user, who is a provider or client, of a
+   * particular source
    *
    * @param object $user
    * @return string
@@ -1246,7 +1330,8 @@ class Assignment extends BaseProject
   }
 
   /**
-   * adds a rating's data for a site into the site_ratings table according to the user type
+   * adds a rating's data for a site into the site_ratings table according to
+   * the user type
    *
    * @param array $ratings
    * @param string $user_type 'client' or 'provider'

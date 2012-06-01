@@ -39,10 +39,9 @@ function getTotalCreditCardCharge(){
     });
 }
 
-
-
 $(function()
 {
+
 	$('.contract-body input').each(function()
 	{
 		$(this).keydown(function()
@@ -55,7 +54,8 @@ $(function()
       changeTerm($(this));
     });
 
-		$(this).addClass('required');
+    if( !$(this).hasClass('not-required') )
+		  $(this).addClass('required');
 	});
 
 	$('select').change(function()
@@ -216,6 +216,12 @@ $(function()
     dpDate: true
   };
 
+  formValidator.rules.workload =
+  {
+    min: 1,
+    max: 168
+  };
+
   $('form#contract-form').validate(formValidator);
 
 	function calculate_upfront()
@@ -293,6 +299,7 @@ $(function()
       value = $(element).val().replace(/\,/g,'');
       $(element).val( value );
     });
+
     $('form#contract-form').submit();
   });
 

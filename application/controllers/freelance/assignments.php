@@ -783,6 +783,42 @@ class Assignments extends CI_Controller
     }
   }
 
+  public function changeCap($assignment_id, $isAjax = false)
+  {
+    $this->assignment->read($assignment_id);
+
+    $success = false;
+    if($this->assignment->exists() && ($this->auth_user->owns($this->assignment->job()) or $this->auth_user->isAdministrator()) )
+    {
+      $terms = $this->assignment->contract_terms();
+
+      $workload = $this->input->post('workload');
+      $min_hours = secondsToString($this->assignment->timeBillable() + ($terms->interval / 1000))->hours;
+      $workload = $workload > $min_hours ? $workload : $terms->workload;
+
+      $terms->workload = $workload;
+      $terms->save();
+
+      $success = true;
+      $data['workload'] = $workload;
+    }
+
+    if( $isAjax )
+    {
+      $data['success'] = $success;
+      $data['data'] = json_encode($data);
+      $this->load->view('ajax-response', $data);
+    }
+    else
+    {
+      if($success)
+        $this->session->set_usermsg(2, 'You have successfully change the maximum hourly limit for this contract.');
+      else
+        $this->session->set_usermsg(9, 'There was an error when changing the hourly cap, please try again.');
+      redirect('freelance/assignments/timeline/' . $this->assignment->id);
+    }
+  }
+
   public function editUpdate($assignment_id, $isAjax = false)
   {
     $this->assignment->read($assignment_id);
