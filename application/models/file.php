@@ -552,14 +552,9 @@ class File extends BaseModel
     if( $this->is('confirmed') )
     {
       $content = $CI->s3->getObject($this->hashed_name, $this->type()->bucket);
-      $location = self::$_UPLOAD_PATH.$this->hashed_name;
-      $dirpos = strpos($this->hashed_name, '/', 0);
-      $path = self::$_UPLOAD_PATH.substr($this->hashed_name, 0, $dirpos);
-      var_dump($path);
-      if ($dirpos)
-      {
-        mkdir($path);
-      }
+      $dirpos = strpos($this->hashed_name, '/') + 1;
+      $location = self::$_UPLOAD_PATH.substr($this->hashed_name, $dirpos, strlen($this->hashed_name));
+
       file_put_contents($location, $content);
     }
     else
@@ -619,10 +614,6 @@ class File extends BaseModel
     if( $this->is('confirmed') )
     {
       unlink($location);
-      if(isset($dirpos))
-      {
-        rmdir($path);
-      }
     }
 
     return $success;
