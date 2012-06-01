@@ -614,10 +614,6 @@ img.badge {
   width: 10px;
 }
 
-.workroom .unpaid-warning span {
-  background-color: #ffff00;
-}
-
 .workroom .unpaid-warning-amount {
   font-weight: bold
 }
