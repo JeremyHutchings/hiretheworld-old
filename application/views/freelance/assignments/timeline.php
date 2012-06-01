@@ -1,8 +1,6 @@
 <div id="work-diary">
   <?= form_hidden('scale', $scale) ?>
   <?= form_hidden('start_date', $start_date) ?>
-  <?= form_hidden('assignment_id', $assignment->id) ?>
-  <? var_dump(secondsToString($assignment->timeWorked(201220)->total,true,true)) ?>
   <div class="fixed span-19">
     <div id="tab-header" class="span-18 prepend-top prepend-1 append-1">
       <div class="header-xlg span-13">Project Status:</div>

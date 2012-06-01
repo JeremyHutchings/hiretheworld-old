@@ -793,8 +793,15 @@ class Assignments extends CI_Controller
       $terms = $this->assignment->contract_terms();
 
       $workload = $this->input->post('workload');
-      $min_hours = secondsToString($this->assignment->timeBillable() + ($terms->interval / 1000))->hours;
-      $workload = $workload > $min_hours ? $workload : $terms->workload;
+      if( $this->input->post('workload_setting') == 'u' )
+      {
+        $workload = 0;
+      }
+      else
+      {
+        $min_hours = secondsToString($this->assignment->timeWorked()->sum + ($terms->interval / 1000))->hours;
+        $workload = $workload > $min_hours  ? $workload : $terms->workload;
+      }
 
       $terms->workload = $workload;
       $terms->save();

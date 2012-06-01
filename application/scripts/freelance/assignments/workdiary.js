@@ -579,51 +579,6 @@ $(function()
     div_scrollTop = $(this).scrollTop();
   });
 
-  $('.cap-btn').click(function(ev)
-  {
-    $('.hourly-cap').slideToggle();
-  });
-
-  $('#workload-form').validate({
-    rules:
-    {
-      workload:
-      {
-        min: $('input[name="min_cap"]').val(),
-        max: 168
-      }
-    }
-  });
-
-  $('#workload-form').submit(function(ev)
-  {
-    ev.preventDefault();
-    $.ajax(
-    {
-      url: base_url + 'freelance/assignments/changeCap/' + assignment_id + '/true',
-      type: 'post',
-      dataType: 'json',
-      data: $(this).serialize(),
-      success: function(data)
-      {
-        if( data && data.success )
-        {
-          $('input[name="workload"]').val(data.workload);
-          $('#workload_limited').attr('checked', true);
-
-          $('.hourly-cap').slideUp('fast');
-        }
-      }
-    });
-  });
-
-  // Select "limtited" workload if not selected
-  $('input[name="workload"]').keyup(function()
-  {
-    $(this).siblings('#workload_limited').attr('checked', true);
-  });
-
-
   // Get current updates
   fetchWorkdiary(assignment_id, current_date, current_scale, true);
 });

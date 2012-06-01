@@ -89,20 +89,26 @@
     </div>
   <? endif ?>
   <div class="span-17  prepend-top">
-    <span class="span-2 last header-normal">Hourly cap:</span>
-    <span class="span-5 prepend-quarter last tax">
-      15 Hours/week <a class="action tiny" href="#">change</a>
+    <span class="span-5 last header-normal">Maximum hours per week:</span>
+    <span class="span-5 prepend-quarter last header-lg">
+      <span class="workload-hours"><?= $terms->workload ?></span> Hours/week <a class="cap-btn" href="#">change</a>
     </span>
   </div>
-  <div class="span-17 hourly-cap">
-    <?= form_radio('workload_setting', 1, true, 'id="workload_unlimited" class="not-required"') ?>
-    <?= form_label('Unlimited', 'workload_unlimited', array('class'=>'radio not-required')) ?>
-    <br />
-    <?= form_radio('workload_setting', 2, false, 'id="workload_limited" class="not-required"') ?>
-    <?= form_label('Limited', 'workload_limited', array('class'=>'radio not-required')) ?>
-    <input type="text" name="workload" class="workload_hours" id="workload_hours" /><?= form_label('hours/week', 'workload_hours', array('class'=>'radio not-required')) ?>
-    <br /><br />
-    <a class="action small">Submit</a>
+  <div class="span-17 hourly-cap hidden">
+    <? if( $this->auth_user->owns($job) ) : ?>
+      <form id="workload-form" method="post" action="<?= site_url('freelance/assignments/changeCap/' . $assignment->id) ?>">
+        <? $terms = $assignment->contract_terms() ?>
+        <?= form_hidden('min_cap', secondsToString($assignment->timeWorked()->total + ($terms->interval / 1000))->hours) ?>
+        <?= form_radio('workload_setting', 'u', true, 'id="workload_unlimited" class="not-required" ' . ($terms->workload == 0 || empty($terms->workload) ? 'checked' : '')) ?>
+        <?= form_label('Unlimited', 'workload_unlimited', array('class'=>'radio not-required')) ?>
+        <br />
+        <?= form_radio('workload_setting', 'l', false, 'id="workload_limited" class="not-required" ' .  ($terms->workload > 0 ? 'checked' : '') ) ?>
+        <?= form_label('Limited', 'workload_limited', array('class'=>'radio not-required')) ?>
+        <input type="text" name="workload" value="<?= $terms->workload > 0 ? $terms->workload : '' ?>" class="workload_hours" id="workload_hours" /><?= form_label('hours/week', 'workload_hours', array('class'=>'radio not-required')) ?>
+        <br />
+        <input type="submit" value="change" class="action tiny">
+      </form>
+    <? endif ?>
   </div>
 </div>
 

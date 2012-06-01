@@ -422,6 +422,10 @@
   font-size: 110%;
   clear: both;
 }
+#work-diary .update-interval.overtime
+{
+  color: #ed1c24;
+}
 #work-diary a.open-close-btn
 {
   float: right;

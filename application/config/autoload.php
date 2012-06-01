@@ -54,6 +54,9 @@ $autoload['packages'] = array();
 
 $autoload['libraries'] = array('session','history','database','facebook','config','carabiner');
 
+if(ENVIRONMENT != 'production')
+  $autoload['libraries'][] = 'HTW_Debug';
+
 /*
 | -------------------------------------------------------------------
 |  Auto-load Helper Files

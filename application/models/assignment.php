@@ -1016,9 +1016,6 @@ class Assignment extends BaseProject
     );
 
     $updates = $this->workdiary->updates($conditions, array('timestamp' => 'desc'));
-
-    echo $this->db->last_query();
-
     $terms = $this->application()->terms();
 
     // We may want to include an extra update that does not exist in the

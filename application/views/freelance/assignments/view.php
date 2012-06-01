@@ -1,3 +1,6 @@
+<? // assignment_id used in common.js so include it in every page ?>
+<?= form_hidden('assignment_id', $assignment->id) ?>
+
 <div id="content" class="container prepend-top workroom">
   <? if( $assignment->contract_terms()->isHourly() &&
         $assignment->contract_terms()->project_timeline != 0 &&

@@ -20,14 +20,14 @@
   <? $updateObject->load($update) ?>
   <? if( $number == 0 ) : ?>
     <? $type_class = strtolower($updateObject->typeName()); ?>
-    <? if( $updateObject->is('delayed') )
+    <?
+      $background = '';
+      if( $updateObject->is('delayed') )
         $background = 'back-grey';
-      else if ( $updateObject->is('pending') )
+      if ( $updateObject->is('pending') )
         $background = 'back-yellow';
-      else if ( $updateObject->is('overtime') || $updateObject->is('rejected') )
+      if ( $updateObject->is('overtime') || $updateObject->is('rejected') )
         $background = 'back-red';
-      else
-        $background = '';
     ?>
     <? $narrow_class = (!$updateObject->file()->exists() ||  ($updateObject->is('delayed') && $this->auth_user->owns($assignment))) ? 'narrow' : ''; ?>
     <? $red_text = ( $updateObject->is('overtime') || $updateObject->is('pending') || $updateObject->is('delayed') ) ? 'urgent' : '' ?>
@@ -95,13 +95,17 @@
       </div>
       <div class="update-info span-5">
         <? if( $updateObject->isType('auto') ) : ?>
-          <div class="update-interval">
-            <span class="update-total-time">
+          <div class="update-interval <?= $updateObject->is('overtime') ? 'overtime' : '' ?>">
+            <? if( $updateObject->is('overtime') ) : ?>
+              <img src="/application/images/icon/timeline-clock-overtime.png" />
+            <? else : ?>
               <img src="/application/images/icon/timeline-clock-segments.png" />
+            <? endif ?>
+
+            <span class="update-total-time">
               <?= secondsToString($total_mins)->string ?>
             </span>
             <span class="update-single-time hidden">
-              <img src="/application/images/icon/timeline-clock-segments.png" />
               <?= $time =  $updateObject->getTimeLogged()->string ?>
             </span>
           </div>
