@@ -87,9 +87,9 @@ class Home extends CI_Controller {
       if($this->auth_user->isProvider() && $this->auth_user->isClient())
         $data['announcements'] = $this->ad->get();
       elseif($this->auth_user->isProvider())
-        $data['announcements'] = $this->ad->get(Ad::$_TARGET['freelancer']);
+        $data['announcements'] = $this->ad->get('freelancer');
       elseif($this->auth_user->isClient())
-        $data['announcements'] = $this->ad->get(Ad::$_TARGET['employer']);
+        $data['announcements'] = $this->ad->get('employer');
 
       $data['htw_user'] = $this->auth_user;
       $data['dt_user'] = $this->dt_user;

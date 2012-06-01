@@ -49,14 +49,14 @@ class Ad extends BaseModel
    * @param string $target : the type of ads to get
    * @return {array} : a list of jobs satisfying giving filters
    */
-  public function get($target = 0)
+  public function get($target = null)
   {
   	switch ($target) {
-  		case Ad::$_TARGET['employer']:
+  		case 'employer':
   			$this->db->where('target = '.Ad::$_TARGET['employer'].' OR '.'target = '.Ad::$_TARGET['all']);
   			break;
 
-  		case Ad::$_TARGET['freelancer']:
+  		case 'freelancer':
   			$this->db->where('target = '.Ad::$_TARGET['freelancer'].' OR '.'target = '.Ad::$_TARGET['all']);
   			break;
   		
