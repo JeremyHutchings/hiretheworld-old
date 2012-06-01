@@ -291,12 +291,12 @@ FROM system_log
 inner join fr_jobs on system_log.object_key = fr_jobs.id
 inner join users on fr_jobs.owner_id = users.id
 WHERE
-users.exclude_from_analytics = 0 AND
 system_log.id > $KM_LAST_RAN_FOR_THIS_QUERY AND
+users.exclude_from_analytics = 0 AND
 system_log.object_type = 3 AND system_log.message_type = 62
 ;
 
--- Event Name: Job Into Moderation
+-- Event Name: Job into Moderation
 
 SELECT
 system_log.id AS KM_LAST_RAN,
@@ -313,7 +313,8 @@ CASE fr_jobs.type
   WHEN 'h' THEN 'Hourly'
   WHEN 'p' THEN 'Per Unit'
   ELSE 'Unknown'
-END as 'Payment Type'
+END as 'Payment Type',
+fr_jobs.id as 'fr_jobs.id'
 FROM system_log
 inner join fr_jobs on system_log.object_key = fr_jobs.id
 inner join users on fr_jobs.owner_id = users.id
@@ -321,8 +322,8 @@ inner join skills_and_subcategories on fr_jobs.subcategory_id = skills_and_subca
 inner join categories on skills_and_subcategories.category_id = categories.id
 inner join budget_types on fr_jobs.budget_type_id = budget_types.id
 WHERE
+-- system_log.id > $KM_LAST_RAN_FOR_THIS_QUERY AND
 users.exclude_from_analytics = 0 AND
-system_log.id > $KM_LAST_RAN_FOR_THIS_QUERY AND
 system_log.object_type = 3 AND system_log.message_type = 60
 ;
 
@@ -343,17 +344,21 @@ CASE fr_jobs.type
   WHEN 'h' THEN 'Hourly'
   WHEN 'p' THEN 'Per Unit'
   ELSE 'Unknown'
-END as 'Payment Type'
+END as 'Payment Type',
+fr_jobs.id as 'fr_jobs.id'
 FROM system_log
 inner join fr_jobs on system_log.object_key = fr_jobs.id
 inner join users on fr_jobs.owner_id = users.id
+inner join skills_and_subcategories on fr_jobs.subcategory_id = skills_and_subcategories.id and skills_and_subcategories.is_subcategory = 1
+inner join categories on skills_and_subcategories.category_id = categories.id
+inner join budget_types on fr_jobs.budget_type_id = budget_types.id
 WHERE
+-- system_log.id > $KM_LAST_RAN_FOR_THIS_QUERY AND
 users.exclude_from_analytics = 0 AND
-system_log.id > $KM_LAST_RAN_FOR_THIS_QUERY AND
 system_log.object_type = 3 AND system_log.message_type = 61
 ;
 
--- Job Posting going Live on Site
+-- Event Name: Job Posting went Live
 
 SELECT
 system_log.id AS KM_LAST_RAN,
@@ -370,13 +375,17 @@ CASE fr_jobs.type
   WHEN 'h' THEN 'Hourly'
   WHEN 'p' THEN 'Per Unit'
   ELSE 'Unknown'
-END as 'Payment Type'
+END as 'Payment Type',
+fr_jobs.id as 'fr_jobs.id'
 FROM system_log
 inner join fr_jobs on system_log.object_key = fr_jobs.id
 inner join users on fr_jobs.owner_id = users.id
+inner join skills_and_subcategories on fr_jobs.subcategory_id = skills_and_subcategories.id and skills_and_subcategories.is_subcategory = 1
+inner join categories on skills_and_subcategories.category_id = categories.id
+inner join budget_types on fr_jobs.budget_type_id = budget_types.id
 WHERE
+-- system_log.id > $KM_LAST_RAN_FOR_THIS_QUERY AND
 users.exclude_from_analytics = 0 AND
-system_log.id > $KM_LAST_RAN_FOR_THIS_QUERY AND
 system_log.message_type = 3001
 ;
 
@@ -774,7 +783,7 @@ WHERE
 -- social_clicks.id > $KM_LAST_RAN_FOR_THIS_QUERY AND
 users.exclude_from_analytics = 0 AND
 social_clicks.deleted = 0 AND
-clicker_id is not null AND
+social_clicks.clicker_id is not null AND
 social_clicks.type = 3
 ;
 
