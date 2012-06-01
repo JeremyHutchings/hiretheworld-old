@@ -1620,7 +1620,7 @@ class Operation
    * @param  object $assignment
    * @param  integer $amount
    */
-  public function createFRAutobill($assignment, $amount, $note = 'Auto Bill')
+  public function createFRAutobill($assignment, $amount, $note = 'Auto Bill', $isOvertime = false)
   {
     $invoice = $this->ci->load->model_temp('invoice');
 
@@ -1628,7 +1628,7 @@ class Operation
     $invoice->setRawAmount($assignment, $amount);
     $invoice->origin_user_id = $assignment->job()->owner_id;
     $invoice->secondary_user_id = null;
-    $invoice->action = Invoice::$_ACTION['fr_autobill_in_review'];
+    $invoice->action =  ($isOvertime) ? Invoice::$_ACTION['fr_autobill_ot_in_review'] : Invoice::$_ACTION['fr_autobill_in_review'];
     $invoice->note = $note;
     $invoice->status = Ledger::$_STATUS['proposed'];
     $invoice->trigger_date = date('Y-m-d 00:00:00', strtotime('+' . self::$_REVIEW_PERIOD_LENGTH . ' days'));

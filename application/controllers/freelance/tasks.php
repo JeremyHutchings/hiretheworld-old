@@ -691,31 +691,41 @@ class Tasks extends CI_Controller {
       if( $this->assignment->application()->terms()->job_type != 'h' )
         continue;
 
-      $seconds_worked = $this->assignment->timeBillable($period)->total;
-      $bill_amount = $this->assignment->amountBillable($period)->total;
-      $bill_time = secondsToString($seconds_worked, true);
+      $seconds_worked = $this->assignment->timeBillable($period);
+      $bill_amount = $this->assignment->amountBillable($period);
+
+      $bill_time = secondsToString($seconds_worked->total, true);
+      $overtime_bill_time = secondsToString($seconds_worked->overtime, true);
+
+      $this->htw_debug->dump($seconds_worked);
+      $this->htw_debug->dump($bill_amount);
 
       $note = 'Auto Bill for ' . $bill_time->string;
+      $overtime_note = 'Overtime Auto Bill for ' . $overtime_bill_time->string;
 
-      if( $bill_amount > 0 )
+      if( $bill_amount->sum > 0 )
       {
-        $this->operation->createFRAutobill($this->assignment, $bill_amount, $note);
+        if($bill_amount->total > 0)
+          $this->operation->createFRAutobill($this->assignment, $bill_amount->total, $note);
 
-        // EMAIL THE EMPLOYER
-        $data['recipients'] = $this->assignment->owner()->email_address;
-        $data['subject'] = 'You have been auto billed for your job "'. $this->assignment->job()->_html->title.'"';
-        $data['assignment'] = $this->assignment;
-        $data['bill_amount'] = $bill_amount;
-        $data['bill_time'] = $bill_time;
-        sendMassEmail('emails/freelance-auto-bill-employer', $data);
+        if($bill_amount->overtime > 0)
+          $this->operation->createFRAutobill($this->assignment, $bill_amount->overtime, $overtime_note, true);
 
-        // EMAIL THE FREELANCER
-        $data['recipients'] = $this->assignment->provider()->email_address;
-        $data['subject'] = 'Review period for job "'. $this->assignment->job()->_html->title.'" has started';
-        $data['assignment'] = $this->assignment;
-        $data['bill_amount'] = $bill_amount;
-        $data['bill_time'] = $bill_time;
-        sendMassEmail('emails/freelance-auto-bill-freelancer', $data);
+        // // EMAIL THE EMPLOYER
+        // $data['recipients'] = $this->assignment->owner()->email_address;
+        // $data['subject'] = 'You have been auto billed for your job "'. $this->assignment->job()->_html->title.'"';
+        // $data['assignment'] = $this->assignment;
+        // $data['bill_amount'] = $bill_amount;
+        // $data['bill_time'] = $bill_time;
+        // sendMassEmail('emails/freelance-auto-bill-employer', $data);
+
+        // // EMAIL THE FREELANCER
+        // $data['recipients'] = $this->assignment->provider()->email_address;
+        // $data['subject'] = 'Review period for job "'. $this->assignment->job()->_html->title.'" has started';
+        // $data['assignment'] = $this->assignment;
+        // $data['bill_amount'] = $bill_amount;
+        // $data['bill_time'] = $bill_time;
+        // sendMassEmail('emails/freelance-auto-bill-freelancer', $data);
 
         $processed_objects++;
       }
