@@ -550,8 +550,8 @@ inner join fr_assignments on system_log.object_key = fr_assignments.id
 inner join fr_candidates on fr_assignments.application_id = fr_candidates.id
 inner join users on fr_candidates.provider_id = users.id
 WHERE
-users.exclude_from_analytics = 0 AND
 system_log.id > $KM_LAST_RAN_FOR_THIS_QUERY AND
+users.exclude_from_analytics = 0 AND
 system_log.message_type = 31180
 ;
 
@@ -564,8 +564,8 @@ unix_timestamp(convert_tz(system_log.`modified`, 'America/Vancouver', 'UTC')) AS
 FROM system_log
 inner join users on system_log.object_key = users.id
 WHERE
-users.exclude_from_analytics = 0 AND
 system_log.id > $KM_LAST_RAN_FOR_THIS_QUERY AND
+users.exclude_from_analytics = 0 AND
 system_log.message_type = 12067
 ;
 
@@ -578,8 +578,8 @@ unix_timestamp(convert_tz(system_log.`modified`, 'America/Vancouver', 'UTC')) AS
 FROM system_log
 inner join users on system_log.object_key = users.id
 WHERE
-users.exclude_from_analytics = 0 AND
 system_log.id > $KM_LAST_RAN_FOR_THIS_QUERY AND
+users.exclude_from_analytics = 0 AND
 system_log.message_type = 12301
 ;
 
@@ -592,13 +592,40 @@ unix_timestamp(convert_tz(system_log.`modified`, 'America/Vancouver', 'UTC')) AS
 FROM system_log
 inner join users on system_log.object_key = users.id
 WHERE
-users.exclude_from_analytics = 0 AND
 system_log.id > $KM_LAST_RAN_FOR_THIS_QUERY AND
+users.exclude_from_analytics = 0 AND
 system_log.message_type = 12300
 ;
 
 
+-- Event Name: Campaign Code
+SELECT
+users_campaigns.id AS KM_LAST_RAN,
+users.user_name AS KM_PERSON,
+campaigns.code AS Campaign,
+unix_timestamp(convert_tz(users_campaigns.date_added, 'America/Vancouver', 'UTC')) AS KM_TIME
+FROM users_campaigns
+inner join users on users_campaigns.user_id = users.id
+inner join campaigns on users_campaigns.campaign_id = campaigns.id
+WHERE
+-- users_campaigns.id > $KM_LAST_RAN_FOR_THIS_QUERY AND
+users.exclude_from_analytics = 0
+;
 
+-- Event Name: Campaign Code: Wordpress
+SELECT
+users_campaigns.id AS KM_LAST_RAN,
+users.user_name AS KM_PERSON,
+campaigns.code AS Campaign,
+unix_timestamp(convert_tz(users_campaigns.date_added, 'America/Vancouver', 'UTC')) AS KM_TIME
+FROM users_campaigns
+inner join users on users_campaigns.user_id = users.id
+inner join campaigns on users_campaigns.campaign_id = campaigns.id
+WHERE
+-- users_campaigns.id > $KM_LAST_RAN_FOR_THIS_QUERY AND
+campaigns.code = 'word' AND
+users.exclude_from_analytics = 0
+;
 
 /*
 
