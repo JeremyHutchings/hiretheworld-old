@@ -5058,6 +5058,7 @@ class HTW_User extends BaseModel
     $sc->clicker_id = $this->id;
     $sc->page = socialclick::getPageByUrl( $url )->id;
     $sc->receiver_id = socialclick::getReceiver( $url, $sc->page )->id;
+    $sc->source_id = socialclick::getSourceId($url, $sc->page);
     $sc->ref = 'auto-share';
     $sc->link = $url;
     $sc->created = date('Y-m-d H:i:s');
