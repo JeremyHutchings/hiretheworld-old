@@ -1,23 +1,20 @@
 $(function () {
 	var seenAds = new Array();
 	var currentAd;
-	$('.announcement-widget').after('<div id="nav" class="span-5 align-center">') 
+	$('.announcement-widget').after('<div id="announce-nav" class="span-5 align-center">') 
 	.cycle({ 
 	    fx:     'fade', 
 	    speed:  'fast', 
 	    timeout: 5000, 
-	    pager:  '#nav',
+	    pager:  '#announce-nav',
 	    pause:   1,
 	    after:  processImpression,
 	    pagerAnchorBuilder: function(idx, slide) {
-	    	if (idx == 1) { 
-        	return '<a href="#" class="activeSlide">●</a><a href="#">●</a>' 
-		    }
-		    else if (idx > 1) { 
-		      return '<a href="#">●</a>' 
-		    }
+		    return '<a href="#">●</a>' 
       }  
 	});
+
+	$('#announce-nav a:only-child' ).hide();
 
 	function processImpression(curr, next, opts) {
 		currentAd = this.id;

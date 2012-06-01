@@ -2,14 +2,14 @@
 	height:450px;
 }
 
-#nav a {
+#announce-nav a {
 	text-decoration: none;
 	color: #84BBDE;
 	font-size:170%;
 }
 
-#nav a.activeSlide,
-#nav a:hover {
+#announce-nav a.activeSlide,
+#announce-nav a:hover {
 	color: #0978BE;
 }
 
