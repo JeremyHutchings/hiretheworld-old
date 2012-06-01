@@ -623,7 +623,8 @@ class Assignments extends CI_Controller
           $grouped_updates[] = $start;
           $grouped_updates[] = $stop;
 
-          // start a new total time tracker
+          // A new start time has been created we need to create a new total
+          // time tracker for this interval.
           $timeTotals[] = (object)array(
             'total' => 0,
             'overtime' => 0
@@ -667,6 +668,8 @@ class Assignments extends CI_Controller
         if( isset($message->start_timestamp) )
           $last_start_timestamp = $message->start_timestamp;
 
+        // If the message has start/end timestamp we add the time difference to
+        // the total time for this interval.
         if(isset($message->end_timestamp) && isset($message->start_timestamp))
         {
           $interval = strtotime($message->end_timestamp) - strtotime($message->start_timestamp);
@@ -720,7 +723,6 @@ class Assignments extends CI_Controller
       $data['scale'] = $time_scale;
       $data['updateObject'] = $this->workdiary;
       $data['page'] = $page;
-
 
       $output['workdiary'] = $this->load->view('freelance/assignments/timeline_ajax', $data, true);
 
