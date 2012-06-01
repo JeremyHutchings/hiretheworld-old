@@ -3069,6 +3069,28 @@ class HTW_User extends BaseModel
     return $this->_portfolio;
   }
 
+    /**
+   * Returns the number of portfolio records of the user.
+   *
+   * If $this->id is not currently available, return 0.
+   *
+   * @return int
+   */
+  public function countPortfolio()
+  {
+    if (empty($this->id))
+    {
+      return 0;
+    }
+
+    if( !isset($this->_custom_vars['_portfolio_count']) )
+    {
+      $this->_portfolio_count = $this->db->select('count(*) AS cnt')->where('user_id = '.$this->id)->get('portfolio_item')->row()->cnt;
+      $this->_custom_vars['_portfolio_count'] = true;
+    }
+    return $this->_portfolio_count;
+  }
+
   /**
    * Deletes $skill from the list of skills the user has.
    *
