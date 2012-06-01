@@ -555,7 +555,8 @@ class Assignments extends CI_Controller
 
       // Check if updates belong in the same group
       // timetotals contains total time for each working period
-      $timeTotals = array();
+      // first record is defaulted to 0
+      $timeTotals = array(0=>0);
       $last_message = null;
       $last_start_timestamp = null;
 
@@ -593,7 +594,8 @@ class Assignments extends CI_Controller
               'timestamp' => $message->end_timestamp);
 
           $grouped_updates[] = $stop;
-          $timeTotals[] = strtotime($stop->timestamp);
+
+          // $timeTotals[] = (object)array('total' => strtotime($stop->timestamp);
         }
 
         // Puts the start/end timestamps if there is a gap between the updates
@@ -619,11 +621,14 @@ class Assignments extends CI_Controller
           $grouped_updates[] = $stop;
 
           // calculate the total time now that we have a start record
-          $last_end = end($timeTotals);
-          $timeTotals[key($timeTotals)] = $last_end - strtotime($start->timestamp);
+          // $last_end = end($timeTotals);
+          // $timeTotals[key($timeTotals)] = $last_end - strtotime($start->timestamp);
 
-          // add the new end time to our timeTotal list
-          $timeTotals[] = strtotime($stop->timestamp);
+          // // add the new end time to our timeTotal list
+          // $timeTotals[] = strtotime($stop->timestamp);
+
+          // new total
+          $timeTotals[] = 0;
         }
 
         // We have to check for isset() because $message could be a systemlog not a workdiary object
@@ -663,6 +668,14 @@ class Assignments extends CI_Controller
         if( isset($message->start_timestamp) )
           $last_start_timestamp = $message->start_timestamp;
 
+        if(isset($message->end_timestamp) && isset($message->start_timestamp))
+        {
+          $interval = strtotime($message->end_timestamp) - strtotime($message->start_timestamp);
+
+          if($interval > 0)
+            $timeTotals[count($timeTotals) - 1] += $interval;
+        }
+
         // this is the last message assume that the start time is now
         if( $message == end($messages) )
         {
@@ -677,8 +690,8 @@ class Assignments extends CI_Controller
 
             $grouped_updates[] = $start;
 
-            $last_end = end($timeTotals);
-            $timeTotals[key($timeTotals)] = $last_end - strtotime($start->timestamp);
+            //$last_end = end($timeTotals);
+            //$timeTotals[key($timeTotals)] = $last_end - strtotime($start->timestamp);
           }
           elseif( $message->type == workdiary::$_TYPES['system'] || $message->type == workdiary::$_TYPES['manual'] )
           {
@@ -692,11 +705,13 @@ class Assignments extends CI_Controller
             $grouped_updates[count($grouped_updates) - 1] = $start;
             $grouped_updates[] = $message;
 
-            $last_end = end($timeTotals);
-            $timeTotals[key($timeTotals)] = $last_end - strtotime($start->timestamp);
+            //$last_end = end($timeTotals);
+            //$timeTotals[key($timeTotals)] = $last_end - strtotime($start->timestamp);
           }
         }
       }
+
+      $this->htw_debug->error($timeTotals);
 
       $data['work_diary'] = $grouped_updates;
       $data['end_time_totals'] = $timeTotals;

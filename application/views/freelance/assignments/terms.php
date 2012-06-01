@@ -91,7 +91,7 @@
   <div class="span-17  prepend-top">
     <span class="span-5 last header-normal">Maximum hours per week:</span>
     <span class="span-5 prepend-quarter last header-lg">
-      <span class="workload-hours"><?= $terms->workload ?></span> Hours/week <a class="cap-btn" href="#">change</a>
+      <span class="workload-hours"><?= $terms->workload ?></span> Hours/week <?= $this->auth_user->owns($job) ? '<a class="cap-btn" href="#">change</a>' : '' ?>
     </span>
   </div>
   <div class="span-17 hourly-cap hidden">
