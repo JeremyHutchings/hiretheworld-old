@@ -82,7 +82,7 @@ class TestPathToHired < Test::Unit::TestCase
     time = Time.new
     $b.driver.save_screenshot(File.dirname(__FILE__) + '/screenshots/' + @method_name + '_' + time.strftime('%Y%m%d_%H%M%S') + '.png');
 
-    $b.close
+    #$b.close
     if $headless
         $headless.destroy
     end
@@ -486,6 +486,7 @@ class TestPathToHired < Test::Unit::TestCase
     p2hform_fill_first_page
     p2hfirst_page_asserts
     $b.link(:id, 'from-job-description').click
+    wait_for_ajax
 
     browse_to_register
     register_form_fill_lando

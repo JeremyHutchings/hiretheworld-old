@@ -34,6 +34,12 @@ class Ad extends BaseModel
     'click'  => 2
   );
 
+  /** @var static array */
+  static $_LOCATION = array(
+    'dashboard' => 1,
+    'browse-projects' => 2
+  );
+
   /**
    * calls parent constructor to construct a table named in_product_ads
    */
@@ -49,8 +55,18 @@ class Ad extends BaseModel
    * @param string $target : the type of ads to get
    * @return {array} : a list of jobs satisfying giving filters
    */
-  public function get($target = null)
+  public function get()
   {
+
+    if($this->auth_user->isProvider() && $this->auth_user->isClient())
+      $data['announcements'] = $this->ad->get();
+    elseif($this->auth_user->isProvider())
+      $data['announcements'] = $this->ad->get('freelancer');
+    elseif($this->auth_user->isClient())
+      $data['announcements'] = $this->ad->get('employer');
+
+
+    $this->db->where('disabled', 0);
   	switch ($target) {
   		case 'employer':
   			$this->db->where('target = '.Ad::$_TARGET['employer'].' OR '.'target = '.Ad::$_TARGET['all']);
