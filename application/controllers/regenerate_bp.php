@@ -90,6 +90,23 @@ class Regenerate_BP extends CI_Controller
       GROUP BY provider_id;
     ', 'PRIMARY KEY (user_id)');
 
+    // list of invited users
+    $this->createTable('bp_invited', '
+      SELECT t.freelancer_id AS user_id, COUNT(*) AS count, SUM(t.count) AS total_invites, MAX(t.date) AS date
+
+      FROM
+      (
+        SELECT c.provider_id AS freelancer_id, j.owner_id AS employer_id, COUNT(*) AS count, MAX(activity_date) AS date
+        FROM fr_jobs AS j
+        INNER JOIN fr_candidates AS c ON j.id = c.job_id
+        INNER JOIN users AS u ON c.provider_id = u.id
+        WHERE c.invited != 0 AND u.private = 0 AND u.banned = 0
+        GROUP BY c.provider_id, j.owner_id
+      ) AS t
+
+      GROUP BY t.freelancer_id;
+    ', 'PRIMARY KEY (user_id)');
+
     $this->createTable('bp_freelancer', '
       SELECT id AS user_id, last_active AS date, 1 AS count
       FROM users
@@ -106,6 +123,8 @@ class Regenerate_BP extends CI_Controller
       UNION
       SELECT user_id FROM bp_worked
       UNION
+      SELECT user_id FROM bp_invited
+      UNION
       SELECT user_id FROM bp_freelancer;
     ', 'PRIMARY KEY (user_id)');
 
@@ -121,6 +140,9 @@ class Regenerate_BP extends CI_Controller
         applicants.count AS applicants_count,
         worked.date AS worked_date,
         worked.count AS worked_count,
+        invited.date AS invited_date,
+        invited.count AS invited_count,
+        invited.total_invites AS invited_total,
         freelancer.last_active AS last_active_date,
         freelancer.registration_date AS registration_date
       FROM bp_freelancers AS freelancers
@@ -128,6 +150,7 @@ class Regenerate_BP extends CI_Controller
       LEFT JOIN bp_entered AS entered ON freelancers.user_id = entered.user_id
       LEFT JOIN bp_applicants AS applicants ON freelancers.user_id = applicants.user_id
       LEFT JOIN bp_worked AS worked ON freelancers.user_id = worked.user_id
+      LEFT JOIN bp_invited AS invited ON freelancers.user_id = invited.user_id
       LEFT JOIN users AS freelancer ON freelancers.user_id = freelancer.id;
     ', 'PRIMARY KEY (user_id)');
   }
