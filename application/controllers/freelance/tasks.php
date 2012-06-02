@@ -697,6 +697,8 @@ class Tasks extends CI_Controller {
       $bill_time = secondsToString($seconds_worked->total, true);
       $overtime_bill_time = secondsToString($seconds_worked->overtime, true);
 
+      echo $this->assignment->id;
+
       $this->htw_debug->dump($seconds_worked);
       $this->htw_debug->dump($bill_amount);
 
