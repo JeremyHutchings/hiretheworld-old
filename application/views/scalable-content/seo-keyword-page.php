@@ -47,6 +47,25 @@
       <? $this->load->view('scalable-content/keyword-list') ?>
     <? endif ?>
 
+    <?
+      /*
+      * The credibility bar is for purposes of AB testing
+      * it only goes on pages with query string of v=b
+      * where the keyword DOES NOT equal to wordpress
+      */
+    ?>
+    <div id="credibility-bar">
+      <?
+        if( $this->input->get('v') && $this->input->get('v') == 'b' && strtolower($keyword) != 'wordpress' )
+        {
+          // Path to cloudfront images
+          $img_path = 'https://ddx0up2kmekjw.cloudfront.net/images';
+          include('mkt/static/includes/widgets/video.php');
+          include('mkt/static/includes/widgets/workers-countries-top.php');
+          include('mkt/static/includes/widgets/get-started.php');
+        }
+      ?>
+    </div>
     <div id="freelancers" class="span-24 prepend-top append-bottom">
       <div class="span-24">
         <div class="span-17"><h2>Top 9 <?=(isset($freelancer_title) ? '<strong>'.$freelancer_title.'</strong>' : '<strong>'.ucwords($keyword).'</strong> Freelancers' ) ?> <span class="total hint">(<?= $userCount ?> total)</span></h2></div>
