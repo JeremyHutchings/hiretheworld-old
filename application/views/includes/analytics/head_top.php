@@ -13,7 +13,7 @@
   // Is set here in head_top & is used by all the other analytics includes.
   $output_analytics = ($_SERVER['REMOTE_ADDR'] != '24.84.201.210' && ENVIRONMENT == 'production' );
   // debug
-  $output_analytics = true;
+  // $output_analytics = true;
   // echo $assets['site'];
   // echo $assets['path'];
 
