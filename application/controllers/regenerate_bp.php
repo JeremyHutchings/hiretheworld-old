@@ -155,7 +155,7 @@ class Regenerate_BP extends CI_Controller
 
     // total earned per contest
     $this->createTable('bp_dt_earned', '
-      SELECT d.owner_id AS employer_id, e.designer_id AS freelancer_id, p.project_id, MAX(w.confirmed) AS date, SUM(z.amount) AS amount
+      SELECT d.owner_id AS employer_id, e.designer_id AS freelancer_id, p.project_id, SUM(z.amount) AS amount, MAX(w.confirmed) AS date
       FROM dt_projects_winners AS w
       INNER JOIN dt_projects AS d ON w.project_id = d.id
       INNER JOIN dt_entries AS e ON w.entry_id = e.id
@@ -166,34 +166,73 @@ class Regenerate_BP extends CI_Controller
       GROUP BY d.id, d.owner_id, e.designer_id;
     ', 'KEY (employer_id), KEY (freelancer_id), KEY (project_id)');
 
+    // total earned per contest
+    $this->createTable('bp_earned_employer', '
+      SELECT e.freelancer_id, e.employer_id, COUNT(*) AS count, SUM(e.amount) AS amount, MAX(e.date) AS date, MAX(e.type) AS type
+      FROM
+      (
+        SELECT *, "f" AS type FROM bp_fr_earned
+        UNION
+        SELECT *, "d" AS type FROM bp_dt_earned
+      ) AS e
+      GROUP BY e.freelancer_id, e.employer_id
+    ', 'KEY (employer_id), KEY (freelancer_id)');
+
     // total earned by freelancer
     $this->createTable('bp_earned', '
       SELECT
         a.user_id,
         tf.date AS fr_date,
+        tf.count AS fr_count,
         tf.amount AS fr_amount,
         td.date AS dt_date,
+        td.count AS dt_count,
         td.amount AS dt_amount,
-        GREATEST(tf.date, td.date) AS earned_date,
-        COALESCE(tf.amount, 0) + COALESCE(td.amount, 0) AS earned_amount
+        single.date AS single_date,
+        single.count AS single_count,
+        single.amount AS single_amount,
+        multiple.date AS multiple_date,
+        multiple.count AS multiple_count,
+        multiple.amount AS multiple_amount,
+        GREATEST(COALESCE(tf.date, 0), COALESCE(td.date, 0)) AS earned_date,
+        COALESCE(tf.count, 0) + COALESCE(td.count, 0) AS earned_count,
+        COALESCE(tf.amount, 0) + COALESCE(td.amount, 0) AS earned_amount,
+        IF(multiple.count IS NULL, NULL, multiple.count / (COALESCE(single.count, 0) + multiple.count)) AS repeats,
+        IF(multiple.count IS NULL, NULL, (multiple.count * multiple.amount) / (IF(single.count IS NULL, 0, single.count * single.amount) + (multiple.count * multiple.amount))) AS weighted_repeats
 
       FROM bp_freelancers AS a
 
       LEFT JOIN
       (
-        SELECT freelancer_id AS user_id, MAX(date) AS date, SUM(amount) AS amount
+        SELECT freelancer_id AS user_id, MAX(date) AS date, COUNT(*) AS count, SUM(amount) AS amount
         FROM bp_fr_earned
         GROUP BY freelancer_id
       ) AS tf ON a.user_id = tf.user_id
 
       LEFT JOIN
       (
-        SELECT freelancer_id AS user_id, MAX(date) AS date, SUM(amount) AS amount
+        SELECT freelancer_id AS user_id, MAX(date) AS date, COUNT(*) AS count, SUM(amount) AS amount
         FROM bp_dt_earned
         GROUP BY freelancer_id
       ) AS td ON a.user_id = td.user_id
 
-      WHERE tf.user_id IS NOT NULL OR td.user_id IS NOT NULL
+      LEFT JOIN
+      (
+        SELECT freelancer_id AS user_id, MAX(date) AS date, COUNT(*) AS count, SUM(amount) AS amount
+        FROM bp_earned_employer
+        WHERE count = 1
+        GROUP BY freelancer_id
+      ) AS single ON a.user_id = single.user_id
+
+      LEFT JOIN
+      (
+        SELECT freelancer_id AS user_id, MAX(date) AS date, COUNT(*) AS count, SUM(amount) AS amount
+        FROM bp_earned_employer
+        WHERE count > 1
+        GROUP BY freelancer_id
+      ) AS multiple ON a.user_id = multiple.user_id
+
+      WHERE tf.user_id IS NOT NULL OR td.user_id IS NOT NULL;
     ', 'PRIMARY KEY (user_id)');
   }
 
@@ -491,9 +530,46 @@ class Regenerate_BP extends CI_Controller
 
     // social clicks summary
     $this->createTable('bp_social_summary', '
-      SELECT s.user_id, MAX(date) AS date, count(*) AS count, SUM(count) AS total_types, SUM(total_pages) AS total_pages, SUM(total_clicks) AS total_clicks
-      FROM bp_social_page_types AS s
-      GROUP BY s.user_id
+      SELECT
+        s.user_id,
+        c.date AS c_date,
+        c.count AS c_count,
+        c.total_types AS c_total_types,
+        c.total_pages AS c_total_pages,
+        c.total_clicks AS c_total_clicks,
+        r.date AS r_date,
+        r.count AS r_count,
+        r.total_types AS r_total_types,
+        r.total_pages AS r_total_pages,
+        r.total_clicks AS r_total_clicks,
+        s.date AS date,
+        s.count AS count,
+        s.total_types AS total_types,
+        s.total_pages AS total_pages,
+        s.total_clicks AS total_clicks
+
+      FROM
+      (
+        SELECT s.user_id, MAX(date) AS date, count(*) AS count, SUM(count) AS total_types, SUM(total_pages) AS total_pages, SUM(total_clicks) AS total_clicks
+        FROM bp_social_page_types AS s
+        GROUP BY s.user_id
+      ) AS s
+
+      LEFT JOIN
+      (
+        SELECT s.user_id, MAX(date) AS date, count(*) AS count, SUM(count) AS total_types, SUM(total_pages) AS total_pages, SUM(total_clicks) AS total_clicks
+        FROM bp_social_page_types AS s
+        WHERE s.type = "c"
+        GROUP BY s.user_id
+      ) AS c ON s.user_id = c.user_id
+
+      LEFT JOIN
+      (
+        SELECT s.user_id, MAX(date) AS date, count(*) AS count, SUM(count) AS total_types, SUM(total_pages) AS total_pages, SUM(total_clicks) AS total_clicks
+        FROM bp_social_page_types AS s
+        WHERE s.type = "r"
+        GROUP BY s.user_id
+      ) AS r ON s.user_id = r.user_id
     ', 'PRIMARY KEY (user_id)');
   }
 
@@ -510,6 +586,87 @@ class Regenerate_BP extends CI_Controller
       WHERE a.change_date = (SELECT MAX(change_date) FROM addresses AS a2 WHERE f.user_id = a2.user_id)
       GROUP BY f.user_id;
     ', 'PRIMARY KEY (user_id)');
+
+    // different types of employer counts per user
+    $this->createTable('bp_employer_count', '
+      SELECT
+        a.user_id,
+        my.count AS my,
+        fr_single.count AS fr_single,
+        fr_multiple.count AS fr_multiple,
+        dt_single.count AS dt_single,
+        fr_multiple.count AS dt_multiple,
+        single.count AS single,
+        multiple.count AS multiple
+
+      FROM bp_freelancers AS a
+
+      LEFT JOIN
+      (
+        SELECT u.freelancer_id AS user_id, COUNT(*) AS count
+        FROM users_my_freelancers AS u
+        WHERE u.deleted = 0
+        GROUP BY u.freelancer_id
+      ) AS my ON a.user_id = my.user_id
+
+      LEFT JOIN
+      (
+        SELECT freelancer_id AS user_id, COUNT(*) AS count
+        FROM bp_earned_employer
+        WHERE count = 1 AND type = "f"
+        GROUP BY freelancer_id
+      ) AS fr_single ON a.user_id = fr_single.user_id
+
+      LEFT JOIN
+      (
+        SELECT freelancer_id AS user_id, COUNT(*) AS count
+        FROM bp_earned_employer
+        WHERE count > 1 AND type = "f"
+        GROUP BY freelancer_id
+      ) AS fr_multiple ON a.user_id = fr_multiple.user_id
+
+      LEFT JOIN
+      (
+        SELECT freelancer_id AS user_id, COUNT(*) AS count
+        FROM bp_earned_employer
+        WHERE count = 1 AND type = "d"
+        GROUP BY freelancer_id
+      ) AS dt_single ON a.user_id = dt_single.user_id
+
+      LEFT JOIN
+      (
+        SELECT freelancer_id AS user_id, COUNT(*) AS count
+        FROM bp_earned_employer
+        WHERE count > 1 AND type = "d"
+        GROUP BY freelancer_id
+      ) AS dt_multiple ON a.user_id = dt_multiple.user_id
+
+      LEFT JOIN
+      (
+        SELECT freelancer_id AS user_id, COUNT(*) AS count
+        FROM bp_earned_employer
+        WHERE count = 1
+        GROUP BY freelancer_id
+      ) AS single ON a.user_id = single.user_id
+
+      LEFT JOIN
+      (
+        SELECT freelancer_id AS user_id, COUNT(*) AS count
+        FROM bp_earned_employer
+        WHERE count > 1
+        GROUP BY freelancer_id
+      ) AS multiple ON a.user_id = multiple.user_id
+
+      WHERE
+        my.user_id IS NOT NULL OR
+        fr_single.user_id IS NOT NULL OR
+        fr_multiple.user_id IS NOT NULL OR
+        dt_single.user_id IS NOT NULL OR
+        dt_multiple.user_id IS NOT NULL OR
+        single.user_id IS NOT NULL OR
+        multiple.user_id IS NOT NULL
+    ', 'PRIMARY KEY (user_id)');
+
   }
 
   /**
