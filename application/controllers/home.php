@@ -84,6 +84,7 @@ class Home extends CI_Controller {
       $data['pr_jobs'] = $this->fr_user->jobsApplied( 'hired', 5 );
       $data['pr_applications'] = $this->fr_user->jobsApplied( 'open', 5 );
       $data['announcements'] = $this->ad->get();
+      $data['ad_location'] = Ad::$_LOCATION['dashboard'];
 
       $data['htw_user'] = $this->auth_user;
       $data['dt_user'] = $this->dt_user;

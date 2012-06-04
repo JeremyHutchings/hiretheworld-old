@@ -152,6 +152,7 @@ class Projects extends CI_Controller
     }
     
     $data['announcements'] = $this->ad->get();
+    $data['ad_location'] = Ad::$_LOCATION['browse-projects'];
 
     $data['assets'] = get_assets('projects/browse');
     $data['page_title'] = 'Find Work';

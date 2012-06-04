@@ -14,6 +14,7 @@ CREATE TABLE `in_product_ads_interactions` (
   `ad_id` INT(11) NOT NULL,
   `user_id` INT(11) DEFAULT NULL,
   `type` SMALLINT(6) NOT NULL,
+  `location` SMALLINT(6) DEFAULT NULL,
   `date` DATETIME NULL,
   PRIMARY KEY (`id`)
 );

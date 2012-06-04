@@ -50,41 +50,28 @@ class Ad extends BaseModel
   }
 
   /**
-   * returns a list of all jobs filtered by given parameters
+   * returns a list of all ads depending on the currently logged in user
    *
-   * @param string $target : the type of ads to get
-   * @return {array} : a list of jobs satisfying giving filters
+   * @return {array} : a list of ads for this user
    */
   public function get()
   {
+    if($this->auth_user->loggedIn())
+    {
+      if($this->auth_user->isProvider() && !$this->auth_user->isClient())
+       $this->db->where('target = '.Ad::$_TARGET['freelancer'].' OR '.'target = '.Ad::$_TARGET['all']);
+      elseif($this->auth_user->isClient() && !$this->auth_user->isProvider())
+        $this->db->where('target = '.Ad::$_TARGET['employer'].' OR '.'target = '.Ad::$_TARGET['all']);
+    }
 
-    if(!$this->auth_user->loggedIn() || ($this->auth_user->isProvider() && $this->auth_user->isClient()))
-      $data['announcements'] = $this->ad->get();
-    elseif($this->auth_user->isProvider())
-      $data['announcements'] = $this->ad->get('freelancer');
-    elseif($this->auth_user->isClient())
-      $data['announcements'] = $this->ad->get('employer');
-
-
-    $this->db->where('disabled', 0);
-  	switch ($target) {
-  		case 'employer':
-  			$this->db->where('target = '.Ad::$_TARGET['employer'].' OR '.'target = '.Ad::$_TARGET['all']);
-  			break;
-
-  		case 'freelancer':
-  			$this->db->where('target = '.Ad::$_TARGET['freelancer'].' OR '.'target = '.Ad::$_TARGET['all']);
-  			break;
-  		
-  		default:
-  		  //no filtering
-  			break;
-  	}
   	return $this->db->where('disabled', 0)->get($this->_table)->result();
   }
 
-  public function processInteraction($user_id, $type)
+  public function processInteraction($user_id, $type, $location)
   {
-  	$this->db->insert('in_product_ads_interactions', array('ad_id' => $this->id, 'user_id' => $user_id, 'type' => $type, 'date' => date('Y-m-d H:i:s')));
+    if(empty($location))
+  	  $this->db->insert('in_product_ads_interactions', array('ad_id' => $this->id, 'user_id' => $user_id, 'type' => $type, 'date' => date('Y-m-d H:i:s')));
+    else
+      $this->db->insert('in_product_ads_interactions', array('ad_id' => $this->id, 'user_id' => $user_id, 'type' => $type, 'location' => $location, 'date' => date('Y-m-d H:i:s')));
   }
 }

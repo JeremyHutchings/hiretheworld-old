@@ -20,13 +20,13 @@ $(function () {
 		currentAd = this.id;
 		if ($.inArray(this.id, seenAds) < 0 ) {
 			seenAds.push(this.id);
-			$(this).children('form').ajaxSubmit({url: $('#base_url').val()+'tasks/processAdImpression/', type: 'post'});
+			$(this).children('form').ajaxSubmit({url: $('#base_url').val()+'ajax/processAdImpression/', type: 'post'});
 		}
 	}
 
 	$('.announcement-widget .announcement a').click(function (ev){
 		ev.preventDefault();
 		var href = $(this).attr('href');
-		$(this).parents('.announcement').children('form').ajaxSubmit({url: $('#base_url').val()+'tasks/processAdClick/', type: 'post', success: function (){ window.location = href }});
+		$(this).parents('.announcement').children('form').ajaxSubmit({url: $('#base_url').val()+'ajax/processAdClick/', type: 'post', success: function (){ window.location = href }});
 	});
 });
