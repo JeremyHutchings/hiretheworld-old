@@ -248,7 +248,10 @@ class Projects extends CI_Controller {
         if(empty($this->project->budget_type_id))
           $min_prize = round($this->project->budgetType('standard')->prize_multiplier * $this->project->minimumPrize());
         else
-          $min_prize = round($this->project->budgetType()['prize_multiplier'] * $this->project->minimumPrize());
+        {
+          $budget_type = $this->project->budgetType();
+          $min_prize = round($budget_type['prize_multiplier'] * $this->project->minimumPrize());
+        }
 
         if( is_null( $this->project->prize(1)->amount ) or $this->project->prize(1)->amount < $min_prize )
           $this->project->savePrizes( array( $min_prize  ) );
