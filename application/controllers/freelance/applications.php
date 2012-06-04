@@ -258,10 +258,18 @@ class Applications extends CI_Controller
       $terms['unit_name']          = ( $this->input->post('unit_name') !== false )          ? $this->input->post('unit_name') : $this->job->unit_name;
 
       // Forcing standard settings
-      if($this->input->post('auto-billing') == 's')
+      if($terms['job_type'] == 'h')
       {
-        $terms['project_timeline'] = 1;
-        $terms['interval'] = 10 * 60000;
+        if($this->input->post('auto-billing') == 's')
+        {
+          $terms['project_timeline'] = 1;
+          $terms['interval'] = 10 * 60000;
+        }
+      }
+      else
+      {
+        $terms['project_timeline'] = 0;
+        $terms['interval'] = 0;
       }
 
       if( isset($terms['delivery']) )
