@@ -262,7 +262,7 @@ class Home extends CI_Controller {
   {
     $this->load->helper('email');
     $user = new stdClass();
-    $user->email_address = 'jared.daley@hiretheworld.com';
+    $user->email_address = 'support@hiretheworld.com';
     $data['user'] = $user;
     $data['subject'] = "A Quick Note from our Learn More page!";
     $data['message'] = $this->input->post('message');
