@@ -58,7 +58,7 @@ class Ad extends BaseModel
   public function get()
   {
 
-    if($this->auth_user->isProvider() && $this->auth_user->isClient())
+    if(!$this->auth_user->loggedIn() || ($this->auth_user->isProvider() && $this->auth_user->isClient()))
       $data['announcements'] = $this->ad->get();
     elseif($this->auth_user->isProvider())
       $data['announcements'] = $this->ad->get('freelancer');

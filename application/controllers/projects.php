@@ -149,18 +149,9 @@ class Projects extends CI_Controller
       //set new_projects to zero when viewing projects
       $this->auth_user->new_projects = 0;
       $this->auth_user->save();
-
-      if($this->auth_user->isProvider() && $this->auth_user->isClient())
-        $data['announcements'] = $this->ad->get();
-      elseif($this->auth_user->isProvider())
-        $data['announcements'] = $this->ad->get('freelancer');
-      elseif($this->auth_user->isClient())
-        $data['announcements'] = $this->ad->get('employer');
     }
-    else
-    {
-      $data['announcements'] = $this->ad->get();
-    }
+    
+    $data['announcements'] = $this->ad->get();
 
     $data['assets'] = get_assets('projects/browse');
     $data['page_title'] = 'Find Work';

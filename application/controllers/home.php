@@ -83,13 +83,7 @@ class Home extends CI_Controller {
 
       $data['pr_jobs'] = $this->fr_user->jobsApplied( 'hired', 5 );
       $data['pr_applications'] = $this->fr_user->jobsApplied( 'open', 5 );
-
-      if($this->auth_user->isProvider() && $this->auth_user->isClient())
-        $data['announcements'] = $this->ad->get();
-      elseif($this->auth_user->isProvider())
-        $data['announcements'] = $this->ad->get('freelancer');
-      elseif($this->auth_user->isClient())
-        $data['announcements'] = $this->ad->get('employer');
+      $data['announcements'] = $this->ad->get();
 
       $data['htw_user'] = $this->auth_user;
       $data['dt_user'] = $this->dt_user;
