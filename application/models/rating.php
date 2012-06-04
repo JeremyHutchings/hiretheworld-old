@@ -227,12 +227,12 @@ class Rating extends BaseModel
     else $user_id = $user;
 
     if (isset(self::$_SITES[$site])) $site = self::$_SITES[$site];
-    
+
     $CI = &get_instance();
     $CI->db->select('count(*) cnt')->where('rated_by = '.$user_id);
-    
+
     if (is_object($source))
-    {      
+    {
       switch( get_class($source) )
       {
         case 'Assignment':
@@ -241,14 +241,14 @@ class Rating extends BaseModel
         case 'ProjectWinner':
           $CI->db->where(array('source_id' => $source->getPK(), 'site' => self::$_SITES['designtourney']));
           break;
-        case 'Project':  
-          $CI->db->where(array('project_id' => $source->getPK(), 'site' => self::$_SITES['designtourney']));      
+        case 'Project':
+          $CI->db->where(array('project_id' => $source->getPK(), 'site' => self::$_SITES['designtourney']));
           break;
       }
     }
     else
       $CI->db->where(array('source_id' => $source, 'site' => $site));
-    
+
     $ret = $CI->db->get('summary_rating')->row()->cnt;
 
     return $ret>0;
@@ -320,12 +320,24 @@ class Rating extends BaseModel
    */
   public function rateProvider($source_id, $user_id, $site, $ratings)
   {
-    foreach($ratings as $key=>$value)
-      $this->db->insert( 'provider_ratings', array( 'source_id'=>$source_id, 'rating_id'=>$key, 'value'=>$value, 'date'=>date('Y-m-d H:i:s'), 'site'=>$site ) );
+    $res = $this->db->get_where('provider_ratings', array('source_id'=>$source_id, 'site'=>$site));
+    $resarray = $res->result();
 
-    $wr = self::ratingWeight($user_id, 'pr');
-    $this->db->where('id ='.$user_id);
-    $this->db->update('users', array('rating_weight_provider'=>$wr['weight'], 'rating_provider'=>$wr['rating']));
+    if (empty($resarray))
+    {
+      foreach($ratings as $key=>$value)
+        $this->db->insert( 'provider_ratings', array( 'source_id'=>$source_id, 'rating_id'=>$key, 'value'=>$value, 'date'=>date('Y-m-d H:i:s'), 'site'=>$site ) );
+
+      $wr = self::ratingWeight($user_id, 'pr');
+      $this->db->where('id ='.$user_id);
+      $this->db->update('users', array('rating_weight_provider'=>$wr['weight'], 'rating_provider'=>$wr['rating']));
+    }
+
+    else {
+      $this->session->set_usermsg(4, 'You have already completed this project!');
+      redirect('home/dashboard');
+    }
+
  }
 
   /**
@@ -335,12 +347,23 @@ class Rating extends BaseModel
    */
   public function rateClient($source_id, $user_id, $site, $ratings)
   {
-    foreach($ratings as $key=>$value)
-      $this->db->insert( 'client_ratings', array( 'source_id'=>$source_id, 'rating_id'=>$key, 'value'=>$value, 'date'=>date('Y-m-d H:i:s'), 'site'=>$site ) );
+    $res = $this->db->get_where('client_ratings', array('source_id'=>$source_id, 'site'=>$site));
+    $resarray = $res->result();
 
-    $wr = self::ratingWeight($user_id, 'cl');
-    $this->db->where('id ='.$user_id);
-    $this->db->update('users', array('rating_weight_client'=>$wr['weight'], 'rating_client'=>$wr['rating']));
+    if (empty($resarray))
+    {
+      foreach($ratings as $key=>$value)
+        $this->db->insert( 'client_ratings', array( 'source_id'=>$source_id, 'rating_id'=>$key, 'value'=>$value, 'date'=>date('Y-m-d H:i:s'), 'site'=>$site ) );
+
+      $wr = self::ratingWeight($user_id, 'cl');
+      $this->db->where('id ='.$user_id);
+      $this->db->update('users', array('rating_weight_client'=>$wr['weight'], 'rating_client'=>$wr['rating']));
+    }
+
+    else {
+      $this->session->set_usermsg(4, 'You have already completed this project!');
+      redirect('home/dashboard');
+    }
   }
 
   /**
@@ -414,7 +437,7 @@ class Rating extends BaseModel
     }
   }
 
-  /* 
+  /*
   * Returns the number of projects a user has been rated for
   *
   */
