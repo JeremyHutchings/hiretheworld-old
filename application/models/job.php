@@ -438,7 +438,6 @@ class Job extends BaseProject
   public function soonExpiring()
   {
     $this->load->model_only('systemlog');
-    $this->load->helper('array');
 
     $message_type = SystemLog::getMessageOffset(get_class($this), self::$_LOG_TYPES['pending_expiry_message']);
     $pending_job_expiry = $this->db->select('system_log.object_key')->from('system_log')->where('message_type', $message_type)->where('successor', null)->get()->result_array(); //Figure out which jobs have had notifications sent already
@@ -459,7 +458,6 @@ class Job extends BaseProject
   public function hasExpired()
   {
     $this->load->model_only('systemlog');
-    $this->load->helper('array');
 
     $message_type = SystemLog::getMessageOffset(get_class($this), self::$_LOG_TYPES['job_has_expired']);
     $pending_job_expiry = $this->db->select('system_log.object_key')->from('system_log')->where('message_type', $message_type)->where('successor', null)->get()->result_array(); //Figure out which jobs have had notifications sent already
