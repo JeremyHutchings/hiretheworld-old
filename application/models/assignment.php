@@ -1029,6 +1029,7 @@ class Assignment extends BaseProject
 
     $total = 0;
     $overtime = 0;
+    $update_ids = array();
 
     if( $terms->project_timeline == 2 || $terms->project_timeline == 3 )
     {
@@ -1075,7 +1076,9 @@ class Assignment extends BaseProject
                     $total -= $diff;
                 }
               }
+
               $last_update = $update1;
+              $update_ids[] = $update1->id;
 
               unset( $updates[$second_key] );
               unset( $updates[$first_key] );
@@ -1115,7 +1118,9 @@ class Assignment extends BaseProject
                 $total -= $diff;
             }
           }
+
           $last_update = $update;
+          $update_ids[] = $update->id;
         }
       }
     }
@@ -1123,7 +1128,11 @@ class Assignment extends BaseProject
     $total = ( $total < 0 ) ? 0 : $total;
     $overtime = ( $overtime < 0 ) ? 0 : $overtime;
     $sum = $total + $overtime;
-    $ret = (object)array('total' => $total, 'overtime' => $overtime, 'sum' => $sum);
+    $ret = (object)array(
+      'total' => $total,
+      'overtime' => $overtime,
+      'sum' => $sum,
+      'update_ids' => $update_ids);
 
     $this->_custom_vars[$index] = $ret;
     return $this->_custom_vars[$index];

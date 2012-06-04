@@ -1639,6 +1639,8 @@ class Operation
     $freelancer_id = $assignment->application()->provider_id;
 
     Ledger::proposeTransfer($invoice->amt_total, $employer_id, $project_id, Ledger::$_TYPE['default'], $freelancer_id, $project_id, Ledger::$_TYPE['default'], null, $note, $invoice->id);
+
+    return $invoice->id;
   }
 
   /**

@@ -30,11 +30,11 @@ class WorkDiary extends BaseModel
   public $start_timestamp;
   /** @var datetime */
   public $end_timestamp;
-  /** @var interval */
+  /** @var integer */
   public $interval;
-  /** @var pay_period */
+  /** @var integer */
   public $pay_period;
-  /** @var client_guid */
+  /** @var varchar */
   public $client_guid;
   /** @var datetime */
   public $old_offset;
@@ -44,6 +44,9 @@ class WorkDiary extends BaseModel
   public $created_date;
   /** @var tinyint */
   public $overtime;
+  /** @var integer */
+  public $invoice_id;
+
 
   public static $_TYPES = array(
     'manual'    => 1,   // Freelancer manualy sent this update
@@ -409,6 +412,7 @@ class WorkDiary extends BaseModel
       $this->save();
     }
   }
+
   /**
    * Delete the update
    */
@@ -427,44 +431,57 @@ class WorkDiary extends BaseModel
       $assignment = $this->assignment();
       $project_id = $assignment->project_get_project_id();
 
+      $period = strtotime( '+1 week ', $this->pay_period);
+      $period = date('YW', $this->pay_period);
+
       $invoice_pay_period = $this->pay_period + 1;
-      $invoice = $this->db->where('status', Ledger::$_STATUS['proposed'])
-                          ->where('(action & 0x7F400018) = 0x02400018')
-                          ->where('DATE_FORMAT(created, \'%Y%u\') = ' . $invoice_pay_period)
-                          ->where('project_id', $project_id)
-                          ->limit(1)->get('invoices')->row();
 
-      if( $invoice )
+
+      // We only have to recalculate the overtime invoice not the other invoice
+      if( $this->is('overtime') )
       {
-        $this->invoice->load($invoice);
 
-        //reverse transactions for the previous bill
-        Ledger::reverseTransactions(false, false, false, false, false, false, $this->invoice->id , false, null);
+      }
+      else
+      {
+        $invoice = $this->db->where('status', Ledger::$_STATUS['proposed'])
+                            ->where('(action & 0x7F400018) = 0x02400018')
+                            ->where('DATE_FORMAT(created, \'%Y%u\') = ' . $invoice_pay_period)
+                            ->where('project_id', $project_id)
+                            ->limit(1)->get('invoices')->row();
 
-        $new_bill_amount = $assignment->amountBillable($this->pay_period)->total;
-        $seconds_worked = $assignment->timeBillable($this->pay_period)->total;
-        $bill_time = secondsToString($seconds_worked, true);
-
-        $this->invoice->note = 'Auto Bill for ' . $bill_time->string;
-
-
-        // Cancel the invoice if new amount is 0
-        if( $new_bill_amount <= 0)
+        if( $invoice )
         {
-          $this->invoice->setRawAmount($assignment, $new_bill_amount);
-          $this->invoice->status = Ledger::$_STATUS['cancelled'];
-          $this->invoice->save();
-        }
-        else
-        {
-          $this->invoice->setRawAmount($assignment, $new_bill_amount);
-          $this->invoice->save();
+          $this->invoice->load($invoice);
 
-          $employer_id = $assignment->client()->id;
-          $project_id = $assignment->project_get_project_id();
-          $freelancer_id = $assignment->application()->provider_id;
+          //reverse transactions for the previous bill
+          Ledger::reverseTransactions(false, false, false, false, false, false, $this->invoice->id , false, null);
 
-          Ledger::proposeTransfer($this->invoice->amt_total, $employer_id, $project_id, Ledger::$_TYPE['default'], $freelancer_id, $project_id, Ledger::$_TYPE['default'], null, $this->invoice->note, $this->invoice->id);
+          $new_bill_amount = $assignment->amountBillable($this->pay_period)->total;
+          $seconds_worked = $assignment->timeBillable($this->pay_period)->total;
+          $bill_time = secondsToString($seconds_worked, true);
+
+          $this->invoice->note = 'Auto Bill for ' . $bill_time->string;
+
+
+          // Cancel the invoice if new amount is 0
+          if( $new_bill_amount <= 0)
+          {
+            $this->invoice->setRawAmount($assignment, $new_bill_amount);
+            $this->invoice->status = Ledger::$_STATUS['cancelled'];
+            $this->invoice->save();
+          }
+          else
+          {
+            $this->invoice->setRawAmount($assignment, $new_bill_amount);
+            $this->invoice->save();
+
+            $employer_id = $assignment->client()->id;
+            $project_id = $assignment->project_get_project_id();
+            $freelancer_id = $assignment->application()->provider_id;
+
+            Ledger::proposeTransfer($this->invoice->amt_total, $employer_id, $project_id, Ledger::$_TYPE['default'], $freelancer_id, $project_id, Ledger::$_TYPE['default'], null, $this->invoice->note, $this->invoice->id);
+          }
         }
       }
     }

@@ -691,27 +691,45 @@ class Tasks extends CI_Controller {
       if( $this->assignment->application()->terms()->job_type != 'h' )
         continue;
 
-      $seconds_worked = $this->assignment->timeBillable($period);
+      $billable_time = $this->assignment->timeBillable($period);
       $bill_amount = $this->assignment->amountBillable($period);
 
-      $bill_time = secondsToString($seconds_worked->total, true);
-      $overtime_bill_time = secondsToString($seconds_worked->overtime, true);
+      $invoice_time = secondsToString($billable_time->total, true);
+      $overtime_invoice_time = secondsToString($billable_time->overtime, true);
 
       echo $this->assignment->id;
 
-      $this->htw_debug->dump($seconds_worked);
+      $this->htw_debug->dump($billable_time);
       $this->htw_debug->dump($bill_amount);
 
-      $note = 'Auto Bill for ' . $bill_time->string;
-      $overtime_note = 'Overtime Auto Bill for ' . $overtime_bill_time->string;
+      $note = 'Auto Bill for ' . $invoice_time->string;
+      $overtime_note = 'Overtime Auto Bill for ' . $overtime_invoice_time->string;
 
       if( $bill_amount->sum > 0 )
       {
         if($bill_amount->total > 0)
-          $this->operation->createFRAutobill($this->assignment, $bill_amount->total, $note);
+        {
+          $invoice_id = $this->operation->createFRAutobill($this->assignment, $bill_amount->total, $note);
+
+          $this->db->set('invoice_id',  $invoice_id)
+                   ->where('assignment_id', $this->assignment->id)
+                   ->where('pay_period', $period)
+                   ->where('overtime', 0)
+                   ->where_in('id', $billable_time->update_ids)
+                   ->update('work_diary');
+        }
 
         if($bill_amount->overtime > 0)
-          $this->operation->createFRAutobill($this->assignment, $bill_amount->overtime, $overtime_note, true);
+        {
+          $invoice_id = $this->operation->createFRAutobill($this->assignment, $bill_amount->overtime, $overtime_note, true);
+
+          $this->db->set('invoice_id',  $invoice_id)
+                   ->where('assignment_id', $this->assignment->id)
+                   ->where('pay_period', $period)
+                   ->where('overtime', 1)
+                   ->where_in('id', $billable_time->update_ids)
+                   ->update('work_diary');
+        }
 
         // // EMAIL THE EMPLOYER
         // $data['recipients'] = $this->assignment->owner()->email_address;
