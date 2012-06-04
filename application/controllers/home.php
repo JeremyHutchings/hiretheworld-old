@@ -259,4 +259,20 @@ class Home extends CI_Controller {
 
     $this->load->view('includes/main', $data);
   }
+
+  function quickNoteSubmit()
+  {
+    $this->load->helper('email');
+    $user = new stdClass();
+    $user->email_address = 'jared.daley@hiretheworld.com';
+    $data['user'] = $user;
+    $data['subject'] = "A Quick Note from our Learn More page!";
+    $data['message'] = $this->input->post('message');
+    $data['email'] = $this->input->post('email_address');
+    $data['from'] = $this->input->post('email_address');
+    $data['reply_to'] = $this->input->post('email_address');
+    $data['view'] = 'emails/quick-note';
+    $data['exclude_footer'] = true;
+    sendEmail($data, false);
+  }
 }
