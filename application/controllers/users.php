@@ -1423,7 +1423,7 @@ class Users extends CI_Controller {
     $data = array_merge($data, $this->getUserFeedback($this->user));
 
     $data['page_title'] = 'Profile of '.$this->user->displayName(true);
-    $data['page_description'] = 'Browse '.$this->user->user_name.'\'s profile and view their logo design, website design, stationery design and other design entries.';
+    $data['page_description'] = $this->user->getPageDescription();
 
     $data['keyword_description_html'] = add_html_tag($this->user->_html->keyword_description, '<strong>', '</strong>');
     $data['keyword_description'] = remove_symbol($this->user->keyword_description);

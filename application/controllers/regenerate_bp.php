@@ -34,8 +34,32 @@ class Regenerate_BP extends CI_Controller
    */
   public function process($verification = null)
   {
+    // create tables
+    $this->process_counters();
+    $this->process_earned();
+    $this->process_comments();
+    $this->process_ratings();
+    $this->process_social();
+    $this->process_misc();
+
+    // bulk rename temporary tables into real tables
+    if (!$this->bulkRename())
+    {
+      // show grant
+      $this->showGrant();
+    }
+
+  }
+
+  /**
+   * counters
+   * - must be run first because this is where we create the list of all
+   *   freelancers in the system
+   */
+  protected function process_counters()
+  {
     $this->createTable('bp_winners', '
-      SELECT e.designer_id AS user_id, MAX(IF(w.confirmed IS null, e.date, w.confirmed)) AS date, COUNT(e.designer_id) AS count
+      SELECT e.designer_id AS user_id, MAX(COALESCE(w.confirmed, e.date)) AS date, COUNT(e.designer_id) AS count
       FROM dt_projects_winners AS w
       INNER JOIN dt_entries AS e ON w.entry_id = e.id
       INNER JOIN users AS u ON e.designer_id = u.id AND u.private = 0 AND u.banned = 0
@@ -43,7 +67,7 @@ class Regenerate_BP extends CI_Controller
     ', 'PRIMARY KEY (user_id)');
 
     $this->createTable('bp_entered', '
-      SELECT e.designer_id AS user_id, MAX(IF(e.date = 0, p.start_date, e.date)) AS date, COUNT(e.designer_id) AS count
+      SELECT e.designer_id AS user_id, MAX(GREATEST(e.date, p.start_date)) AS date, COUNT(e.designer_id) AS count
       FROM dt_entries AS e
       INNER JOIN dt_projects AS p ON e.project_id = p.id
       INNER JOIN users AS u ON e.designer_id = u.id AND u.private = 0 AND u.banned = 0
@@ -60,10 +84,27 @@ class Regenerate_BP extends CI_Controller
     ', 'PRIMARY KEY (user_id)');
 
     $this->createTable('bp_worked', '
-      SELECT provider_id AS user_id, MAX(IF(end_date IS NULL, start_date, end_date)) AS date, COUNT(provider_id) AS count
+      SELECT provider_id AS user_id, MAX(COALESCE(end_date, start_date)) AS date, COUNT(provider_id) AS count
       FROM fr_assignments AS f
       INNER JOIN users AS u ON f.provider_id = u.id AND u.private = 0 AND u.banned = 0
       GROUP BY provider_id;
+    ', 'PRIMARY KEY (user_id)');
+
+    // list of invited users
+    $this->createTable('bp_invited', '
+      SELECT t.freelancer_id AS user_id, COUNT(*) AS count, SUM(t.count) AS total_invites, MAX(t.date) AS date
+
+      FROM
+      (
+        SELECT c.provider_id AS freelancer_id, j.owner_id AS employer_id, COUNT(*) AS count, MAX(activity_date) AS date
+        FROM fr_jobs AS j
+        INNER JOIN fr_candidates AS c ON j.id = c.job_id
+        INNER JOIN users AS u ON c.provider_id = u.id
+        WHERE c.invited != 0 AND u.private = 0 AND u.banned = 0
+        GROUP BY c.provider_id, j.owner_id
+      ) AS t
+
+      GROUP BY t.freelancer_id;
     ', 'PRIMARY KEY (user_id)');
 
     $this->createTable('bp_freelancer', '
@@ -74,15 +115,17 @@ class Regenerate_BP extends CI_Controller
 
     // list of all freelancers
     $this->createTable('bp_freelancers', '
-      SELECT user_id FROM tmp_bp_winners
+      SELECT user_id FROM bp_winners
       UNION
-      SELECT user_id FROM tmp_bp_entered
+      SELECT user_id FROM bp_entered
       UNION
-      SELECT user_id FROM tmp_bp_applicants
+      SELECT user_id FROM bp_applicants
       UNION
-      SELECT user_id FROM tmp_bp_worked
+      SELECT user_id FROM bp_worked
       UNION
-      SELECT user_id FROM tmp_bp_freelancer;
+      SELECT user_id FROM bp_invited
+      UNION
+      SELECT user_id FROM bp_freelancer;
     ', 'PRIMARY KEY (user_id)');
 
     // freelancer stats
@@ -97,32 +140,33 @@ class Regenerate_BP extends CI_Controller
         applicants.count AS applicants_count,
         worked.date AS worked_date,
         worked.count AS worked_count,
-        freelancer.date AS freelancer_date,
-        freelancer.count AS freelancer_count
-      FROM tmp_bp_freelancers AS freelancers
-      LEFT JOIN tmp_bp_winners AS winners ON freelancers.user_id = winners.user_id
-      LEFT JOIN tmp_bp_entered AS entered ON freelancers.user_id = entered.user_id
-      LEFT JOIN tmp_bp_applicants AS applicants ON freelancers.user_id = applicants.user_id
-      LEFT JOIN tmp_bp_worked AS worked ON freelancers.user_id = worked.user_id
-      LEFT JOIN tmp_bp_freelancer AS freelancer ON freelancers.user_id = freelancer.user_id;
+        invited.date AS invited_date,
+        invited.count AS invited_count,
+        invited.total_invites AS invited_total,
+        freelancer.last_active AS last_active_date,
+        freelancer.registration_date AS registration_date
+      FROM bp_freelancers AS freelancers
+      LEFT JOIN bp_winners AS winners ON freelancers.user_id = winners.user_id
+      LEFT JOIN bp_entered AS entered ON freelancers.user_id = entered.user_id
+      LEFT JOIN bp_applicants AS applicants ON freelancers.user_id = applicants.user_id
+      LEFT JOIN bp_worked AS worked ON freelancers.user_id = worked.user_id
+      LEFT JOIN bp_invited AS invited ON freelancers.user_id = invited.user_id
+      LEFT JOIN users AS freelancer ON freelancers.user_id = freelancer.id;
     ', 'PRIMARY KEY (user_id)');
+  }
 
-    // most recent addresses
-    $this->createTable('bp_addresses', '
-      SELECT a.user_id, a.city, a.state, a.country_id
-      FROM tmp_bp_freelancers AS f
-      INNER JOIN addresses AS a ON f.user_id = a.user_id
-      WHERE a.change_date = (SELECT MAX(change_date) FROM addresses AS a2 WHERE f.user_id = a2.user_id)
-      GROUP BY f.user_id;
-    ', 'PRIMARY KEY (user_id)');
-
+  /**
+   * earned
+   */
+  protected function process_earned()
+  {
     // total earned per contract
     $this->createTable('bp_fr_earned', '
       SELECT p.project_owner_id AS employer_id, a.provider_id AS freelancer_id, p.project_id, SUM(IF(l.attr = 4, -1, 1) * l.debit) AS amount, MAX(l.modified) AS date
       FROM ledger AS l
       INNER JOIN projects AS p ON l.project_id = p.project_id
       INNER JOIN fr_assignments AS a ON p.project_job_id = a.id
-      INNER JOIN tmp_bp_freelancers AS f ON a.provider_id = f.user_id
+      INNER JOIN bp_freelancers AS f ON a.provider_id = f.user_id
       WHERE (l.attr & 32768 = 0)
         AND l.status = 1
         AND ((l.attr = 4 AND l.project_id = l.x_project_id AND l.user_id = l.x_user_id) OR ((l.x_user_id IS NULL OR l.user_id != l.x_user_id) AND l.x_project_id IS NOT NULL))
@@ -134,55 +178,517 @@ class Regenerate_BP extends CI_Controller
 
     // total earned per contest
     $this->createTable('bp_dt_earned', '
-      SELECT d.owner_id AS employer_id, e.designer_id AS freelancer_id, p.project_id, MAX(w.confirmed) AS date, SUM(z.amount) AS amount
+      SELECT d.owner_id AS employer_id, e.designer_id AS freelancer_id, p.project_id, SUM(z.amount) AS amount, MAX(w.confirmed) AS date
       FROM dt_projects_winners AS w
       INNER JOIN dt_projects AS d ON w.project_id = d.id
       INNER JOIN dt_entries AS e ON w.entry_id = e.id
       INNER JOIN dt_prizes AS z ON w.project_id = z.project_id AND w.prize_rank = z.prize_rank
       INNER JOIN projects AS p ON w.project_id = p.project_job_id AND p.project_type = 2
-      INNER JOIN tmp_bp_freelancers AS f ON e.designer_id = f.user_id
+      INNER JOIN bp_freelancers AS f ON e.designer_id = f.user_id
       WHERE w.confirmed IS NOT NULL
       GROUP BY d.id, d.owner_id, e.designer_id;
     ', 'KEY (employer_id), KEY (freelancer_id), KEY (project_id)');
+
+    // total earned per contest
+    $this->createTable('bp_earned_employer', '
+      SELECT e.freelancer_id, e.employer_id, COUNT(*) AS count, SUM(e.amount) AS amount, MAX(e.date) AS date, MAX(e.type) AS type
+      FROM
+      (
+        SELECT *, "f" AS type FROM bp_fr_earned
+        UNION
+        SELECT *, "d" AS type FROM bp_dt_earned
+      ) AS e
+      GROUP BY e.freelancer_id, e.employer_id
+    ', 'KEY (employer_id), KEY (freelancer_id)');
 
     // total earned by freelancer
     $this->createTable('bp_earned', '
       SELECT
         a.user_id,
         tf.date AS fr_date,
+        tf.count AS fr_count,
         tf.amount AS fr_amount,
         td.date AS dt_date,
+        td.count AS dt_count,
         td.amount AS dt_amount,
-        IF(tf.date > td.date, tf.date, td.date) AS earned_date,
-        IF(tf.amount IS NULL, 0, tf.amount) + IF(td.amount IS NULL, 0, td.amount) AS earned_amount
+        single.date AS single_date,
+        single.count AS single_count,
+        single.amount AS single_amount,
+        multiple.date AS multiple_date,
+        multiple.count AS multiple_count,
+        multiple.amount AS multiple_amount,
+        GREATEST(COALESCE(tf.date, 0), COALESCE(td.date, 0)) AS earned_date,
+        COALESCE(tf.count, 0) + COALESCE(td.count, 0) AS earned_count,
+        COALESCE(tf.amount, 0) + COALESCE(td.amount, 0) AS earned_amount,
+        IF(multiple.count IS NULL, NULL, multiple.count / (COALESCE(single.count, 0) + multiple.count)) AS repeats,
+        IF(multiple.count IS NULL, NULL, (multiple.count * multiple.amount) / (IF(single.count IS NULL, 0, single.count * single.amount) + (multiple.count * multiple.amount))) AS weighted_repeats
 
-      FROM tmp_bp_freelancers AS a
+      FROM bp_freelancers AS a
 
       LEFT JOIN
-
       (
-        SELECT freelancer_id AS user_id, MAX(date) AS date, SUM(amount) AS amount
-        FROM tmp_bp_fr_earned
+        SELECT freelancer_id AS user_id, MAX(date) AS date, COUNT(*) AS count, SUM(amount) AS amount
+        FROM bp_fr_earned
         GROUP BY freelancer_id
       ) AS tf ON a.user_id = tf.user_id
 
       LEFT JOIN
-
       (
-        SELECT freelancer_id AS user_id, MAX(date) AS date, SUM(amount) AS amount
-        FROM tmp_bp_dt_earned
+        SELECT freelancer_id AS user_id, MAX(date) AS date, COUNT(*) AS count, SUM(amount) AS amount
+        FROM bp_dt_earned
         GROUP BY freelancer_id
       ) AS td ON a.user_id = td.user_id
 
-      WHERE tf.user_id IS NOT NULL OR td.user_id IS NOT NULL
+      LEFT JOIN
+      (
+        SELECT freelancer_id AS user_id, MAX(date) AS date, COUNT(*) AS count, SUM(amount) AS amount
+        FROM bp_earned_employer
+        WHERE count = 1
+        GROUP BY freelancer_id
+      ) AS single ON a.user_id = single.user_id
+
+      LEFT JOIN
+      (
+        SELECT freelancer_id AS user_id, MAX(date) AS date, COUNT(*) AS count, SUM(amount) AS amount
+        FROM bp_earned_employer
+        WHERE count > 1
+        GROUP BY freelancer_id
+      ) AS multiple ON a.user_id = multiple.user_id
+
+      WHERE tf.user_id IS NOT NULL OR td.user_id IS NOT NULL;
+    ', 'PRIMARY KEY (user_id)');
+  }
+
+  /**
+   * comments
+   */
+  protected function process_comments()
+  {
+    // freelance comments per job
+    $this->createTable('bp_fr_comments', '
+      SELECT f.user_id, t.job_id, COUNT(*) AS count, MAX(c.date) AS date
+      FROM fr_candidates_comments AS t
+      INNER JOIN comments AS c ON t.comment_id = c.id
+      INNER JOIN bp_freelancers AS f ON c.user_id = f.user_id
+      WHERE c.deleted = 0
+      GROUP BY f.user_id, t.job_id;
+    ', 'KEY (user_id)');
+
+    $this->createTable('bp_fr_comment_stats', '
+      SELECT user_id, COUNT(*) AS count, SUM(count) AS total, MAX(date) AS date
+      FROM bp_fr_comments AS c
+      GROUP BY user_id;
     ', 'PRIMARY KEY (user_id)');
 
-    // bulk rename temporary tables into real tables
-    if (!$this->bulkRename())
-    {
-      // show grant
-      $this->showGrant();
-    }
+    // design contest public comments
+    $this->createTable('bp_dt_pub_comments', '
+      SELECT f.user_id, t.project_id, COUNT(*) AS count, MAX(c.date) AS date
+      FROM dt_projects_comments AS t
+      INNER JOIN comments AS c ON t.comment_id = c.id
+      INNER JOIN bp_freelancers AS f ON c.user_id = f.user_id
+      WHERE c.deleted = 0
+      GROUP BY f.user_id, t.project_id;
+    ', 'KEY (user_id)');
+
+    $this->createTable('bp_dt_pub_comment_stats', '
+      SELECT user_id, COUNT(*) AS count, SUM(count) AS total, MAX(date) AS date
+      FROM bp_dt_pub_comments AS c
+      GROUP BY user_id;
+    ', 'PRIMARY KEY (user_id)');
+
+    // design contest private comments
+    $this->createTable('bp_dt_pri_comments', '
+      SELECT f.user_id, t.project_id, COUNT(*) AS count, MAX(c.date) AS date
+      FROM dt_designs_comments AS t
+      INNER JOIN comments AS c ON t.comment_id = c.id
+      INNER JOIN bp_freelancers AS f ON c.user_id = f.user_id
+      WHERE c.deleted = 0
+      GROUP BY f.user_id, t.project_id;
+    ', 'KEY (user_id)');
+
+    $this->createTable('bp_dt_pri_comment_stats', '
+      SELECT user_id, COUNT(*) AS count, SUM(count) AS total, MAX(date) AS date
+      FROM bp_dt_pri_comments AS c
+      GROUP BY user_id;
+    ', 'PRIMARY KEY (user_id)');
+
+    // summary table for comments
+    $this->createTable('bp_comments', '
+      SELECT
+        a.user_id,
+        fr.count AS fr_count, fr.total AS fr_total, fr.date AS fr_date,
+        dtpub.count AS dtpub_count, dtpub.total AS dtpub_total, dtpub.date AS dtpub_date,
+        dtpri.count AS dtpri_count, dtpri.total AS dtpri_total, dtpri.date AS dtpri_date,
+        COALESCE(fr.count, 0) + COALESCE(dtpub.count, 0) + COALESCE(dtpri.count, 0) AS comment_count,
+        COALESCE(fr.total, 0) + COALESCE(dtpub.total, 0) + COALESCE(dtpri.total, 0) AS comment_total,
+        GREATEST(COALESCE(fr.date, 0), COALESCE(dtpub.date, 0), COALESCE(dtpri.date, 0)) AS comment_date
+      FROM bp_freelancers AS a
+      LEFT JOIN bp_fr_comment_stats AS fr ON a.user_id = fr.user_id
+      LEFT JOIN bp_dt_pub_comment_stats AS dtpub ON a.user_id = dtpub.user_id
+      LEFT JOIN bp_dt_pri_comment_stats AS dtpri ON a.user_id = dtpri.user_id
+      WHERE fr.user_id IS NOT NULL OR dtpub.user_id IS NOT NULL OR dtpri.user_id IS NOT NULL
+    ', 'PRIMARY KEY (user_id)');
+  }
+
+  /**
+   * ratings
+   */
+  protected function process_ratings()
+  {
+    // freelance and contest ratings
+    $this->createTable('bp_ratings', '
+      SELECT a.user_id, p.project_id, r.rating_id, r.value, r.date, e.amount, "f" AS type
+      FROM provider_ratings AS r
+      INNER JOIN fr_assignments AS j ON r.source_id = j.id
+      INNER JOIN projects AS p ON j.id = p.project_job_id
+      INNER JOIN bp_fr_earned AS e ON j.provider_id = e.freelancer_id AND p.project_id = e.project_id
+      INNER JOIN bp_freelancers AS a ON j.provider_id = a.user_id
+      WHERE r.site = 3 AND p.project_type = 101
+
+      UNION
+
+      SELECT a.user_id, p.project_id, r.rating_id, r.value, r.date, e.amount, "d" AS type
+      FROM provider_ratings AS r
+      INNER JOIN dt_projects_winners AS w ON r.source_id = w.id
+      INNER JOIN dt_entries AS d ON w.entry_id = d.id
+      INNER JOIN projects AS p ON w.project_id = p.project_job_id
+      INNER JOIN bp_dt_earned AS e ON d.designer_id = e.freelancer_id AND p.project_id = e.project_id
+      INNER JOIN bp_freelancers AS a ON d.designer_id = a.user_id
+      WHERE r.site = 2 AND p.project_type = 2;
+    ', 'KEY (user_id, project_id)');
+
+    // transposed ratings
+    $this->createTable('bp_ratings_transpose', '
+      SELECT
+        sa.user_id,
+        sa.project_id,
+        s1.value AS r1,
+        s2.value AS r2,
+        s3.value AS r3,
+        s4.value AS r4,
+        s5.value AS r5,
+        sa.value AS ra,
+        sa.date,
+        sa.amount,
+        sa.type
+
+      FROM
+      (
+        SELECT r.user_id, r.project_id, AVG(value) AS value, MAX(date) AS date, MAX(amount) AS amount, MAX(type) AS type
+        FROM bp_ratings AS r
+        GROUP BY user_id, project_id
+      ) AS sa
+
+      LEFT JOIN
+      (
+        SELECT r.user_id, r.project_id, r.value
+        FROM bp_ratings AS r
+        WHERE rating_id = 1
+      ) AS s1 ON sa.user_id = s1.user_id AND sa.project_id = s1.project_id
+
+      LEFT JOIN
+      (
+        SELECT r.user_id, r.project_id, r.value
+        FROM bp_ratings AS r
+        WHERE rating_id = 2
+      ) AS s2 ON sa.user_id = s2.user_id AND sa.project_id = s2.project_id
+
+      LEFT JOIN
+      (
+        SELECT r.user_id, r.project_id, r.value
+        FROM bp_ratings AS r
+        WHERE rating_id = 3
+      ) AS s3 ON sa.user_id = s3.user_id AND sa.project_id = s3.project_id
+
+      LEFT JOIN
+      (
+        SELECT r.user_id, r.project_id, r.value
+        FROM bp_ratings AS r
+        WHERE rating_id = 4
+      ) AS s4 ON sa.user_id = s4.user_id AND sa.project_id = s4.project_id
+
+      LEFT JOIN
+      (
+        SELECT r.user_id, r.project_id, r.value
+        FROM bp_ratings AS r
+        WHERE rating_id = 5
+      ) AS s5 ON sa.user_id = s5.user_id AND sa.project_id = s5.project_id
+    ', 'PRIMARY KEY (user_id, project_id)');
+
+    // rating summaries
+    $this->createTable('bp_ratings_summary', '
+      SELECT
+        sa.user_id,
+        fr.count AS fr_count,
+        fr.ra AS fr_ra,
+        fr.r1 AS fr_r1,
+        fr.r2 AS fr_r2,
+        fr.r3 AS fr_r3,
+        fr.r4 AS fr_r4,
+        fr.r5 AS fr_r5,
+        fr.date AS fr_date,
+        fr.amount AS fr_amount,
+        dt.count AS dt_count,
+        dt.ra AS dt_ra,
+        dt.r1 AS dt_r1,
+        dt.r2 AS dt_r2,
+        dt.r3 AS dt_r3,
+        dt.r4 AS dt_r4,
+        dt.r5 AS dt_r5,
+        dt.date AS dt_date,
+        dt.amount AS dt_amount,
+        sa.count AS count,
+        sa.ra AS ra,
+        sa.r1 AS r1,
+        sa.r2 AS r2,
+        sa.r3 AS r3,
+        sa.r4 AS r4,
+        sa.r5 AS r5,
+        sa.date AS date,
+        sa.amount AS amount
+
+      FROM
+      (
+        SELECT
+          t.user_id,
+          COUNT(*) AS count,
+          AVG(t.ra) AS ra,
+          AVG(t.r1) AS r1,
+          AVG(t.r2) AS r2,
+          AVG(t.r3) AS r3,
+          AVG(t.r4) AS r4,
+          AVG(t.r5) AS r5,
+          MAX(t.date) AS date,
+          SUM(t.amount) AS amount
+
+        FROM bp_ratings_transpose AS t
+        GROUP BY t.user_id
+      ) AS sa
+
+      LEFT JOIN
+      (
+        SELECT
+          t.user_id,
+          COUNT(*) AS count,
+          AVG(t.ra) AS ra,
+          AVG(t.r1) AS r1,
+          AVG(t.r2) AS r2,
+          AVG(t.r3) AS r3,
+          AVG(t.r4) AS r4,
+          AVG(t.r5) AS r5,
+          MAX(t.date) AS date,
+          SUM(t.amount) AS amount
+
+        FROM bp_ratings_transpose AS t
+        WHERE t.type = "f"
+        GROUP BY t.user_id
+      ) AS fr ON sa.user_id = fr.user_id
+
+      LEFT JOIN
+      (
+        SELECT
+          t.user_id,
+          COUNT(*) AS count,
+          AVG(t.ra) AS ra,
+          AVG(t.r1) AS r1,
+          AVG(t.r2) AS r2,
+          AVG(t.r3) AS r3,
+          AVG(t.r4) AS r4,
+          AVG(t.r5) AS r5,
+          MAX(t.date) AS date,
+          SUM(t.amount) AS amount
+
+        FROM bp_ratings_transpose AS t
+        WHERE t.type = "d"
+        GROUP BY t.user_id
+      ) AS dt ON sa.user_id = dt.user_id
+    ', 'PRIMARY KEY (user_id)');
+  }
+
+  /**
+   * social
+   */
+  protected function process_social()
+  {
+    // social clicks (both clicker and receiver)
+    $this->createTable('bp_social', '
+      SELECT
+        s.clicker_id AS user_id,
+        s.page,
+        s.source_id,
+        MAX(created) AS date,
+        COUNT(*) AS count,
+        "c" AS type
+      FROM social_clicks AS s
+      WHERE s.deleted = 0 AND s.clicker_id IS NOT NULL AND s.clicker_id != 0
+      GROUP BY s.clicker_id, s.page, s.source_id
+
+      UNION
+
+      SELECT
+        s.receiver_id AS user_id,
+        s.page,
+        s.source_id,
+        MAX(created) AS date,
+        COUNT(*) AS count,
+        "r" AS type
+      FROM social_clicks AS s
+      WHERE s.deleted = 0 AND s.receiver_id IS NOT NULL AND s.receiver_id != 0
+      GROUP BY s.receiver_id, s.page, s.source_id;
+    ', 'KEY (user_id, page, source_id)');
+
+    // social clicks by page type
+    $this->createTable('bp_social_pages', '
+      SELECT s.user_id, s.page, MAX(date) AS date, COUNT(*) AS count, SUM(count) AS total_clicks, s.type
+      FROM bp_social AS s
+      GROUP BY s.user_id, s.page, s.type;
+    ', 'KEY (user_id, page)');
+
+    // social clicks by type
+    $this->createTable('bp_social_page_types', '
+      SELECT s.user_id, MAX(date) AS date, COUNT(*) AS count, SUM(count) AS total_pages, SUM(total_clicks) AS total_clicks, s.type
+      FROM bp_social_pages AS s
+      GROUP BY s.user_id, s.type;
+    ', 'KEY (user_id)');
+
+    // social clicks summary
+    $this->createTable('bp_social_summary', '
+      SELECT
+        s.user_id,
+        c.date AS c_date,
+        c.count AS c_count,
+        c.total_types AS c_total_types,
+        c.total_pages AS c_total_pages,
+        c.total_clicks AS c_total_clicks,
+        r.date AS r_date,
+        r.count AS r_count,
+        r.total_types AS r_total_types,
+        r.total_pages AS r_total_pages,
+        r.total_clicks AS r_total_clicks,
+        s.date AS date,
+        s.count AS count,
+        s.total_types AS total_types,
+        s.total_pages AS total_pages,
+        s.total_clicks AS total_clicks
+
+      FROM
+      (
+        SELECT s.user_id, MAX(date) AS date, count(*) AS count, SUM(count) AS total_types, SUM(total_pages) AS total_pages, SUM(total_clicks) AS total_clicks
+        FROM bp_social_page_types AS s
+        GROUP BY s.user_id
+      ) AS s
+
+      LEFT JOIN
+      (
+        SELECT s.user_id, MAX(date) AS date, count(*) AS count, SUM(count) AS total_types, SUM(total_pages) AS total_pages, SUM(total_clicks) AS total_clicks
+        FROM bp_social_page_types AS s
+        WHERE s.type = "c"
+        GROUP BY s.user_id
+      ) AS c ON s.user_id = c.user_id
+
+      LEFT JOIN
+      (
+        SELECT s.user_id, MAX(date) AS date, count(*) AS count, SUM(count) AS total_types, SUM(total_pages) AS total_pages, SUM(total_clicks) AS total_clicks
+        FROM bp_social_page_types AS s
+        WHERE s.type = "r"
+        GROUP BY s.user_id
+      ) AS r ON s.user_id = r.user_id
+    ', 'PRIMARY KEY (user_id)');
+  }
+
+  /**
+   * misc
+   */
+  protected function process_misc()
+  {
+    // most recent addresses
+    $this->createTable('bp_addresses', '
+      SELECT a.user_id, a.city, a.state, a.country_id
+      FROM bp_freelancers AS f
+      INNER JOIN addresses AS a ON f.user_id = a.user_id
+      WHERE a.change_date = (SELECT MAX(change_date) FROM addresses AS a2 WHERE f.user_id = a2.user_id)
+      GROUP BY f.user_id;
+    ', 'PRIMARY KEY (user_id)');
+
+    // different types of employer counts per user
+    $this->createTable('bp_employer_count', '
+      SELECT
+        a.user_id,
+        my.count AS my,
+        fr_single.count AS fr_single,
+        fr_multiple.count AS fr_multiple,
+        dt_single.count AS dt_single,
+        fr_multiple.count AS dt_multiple,
+        single.count AS single,
+        multiple.count AS multiple
+
+      FROM bp_freelancers AS a
+
+      LEFT JOIN
+      (
+        SELECT u.freelancer_id AS user_id, COUNT(*) AS count
+        FROM users_my_freelancers AS u
+        WHERE u.deleted = 0
+        GROUP BY u.freelancer_id
+      ) AS my ON a.user_id = my.user_id
+
+      LEFT JOIN
+      (
+        SELECT freelancer_id AS user_id, COUNT(*) AS count
+        FROM bp_earned_employer
+        WHERE count = 1 AND type = "f"
+        GROUP BY freelancer_id
+      ) AS fr_single ON a.user_id = fr_single.user_id
+
+      LEFT JOIN
+      (
+        SELECT freelancer_id AS user_id, COUNT(*) AS count
+        FROM bp_earned_employer
+        WHERE count > 1 AND type = "f"
+        GROUP BY freelancer_id
+      ) AS fr_multiple ON a.user_id = fr_multiple.user_id
+
+      LEFT JOIN
+      (
+        SELECT freelancer_id AS user_id, COUNT(*) AS count
+        FROM bp_earned_employer
+        WHERE count = 1 AND type = "d"
+        GROUP BY freelancer_id
+      ) AS dt_single ON a.user_id = dt_single.user_id
+
+      LEFT JOIN
+      (
+        SELECT freelancer_id AS user_id, COUNT(*) AS count
+        FROM bp_earned_employer
+        WHERE count > 1 AND type = "d"
+        GROUP BY freelancer_id
+      ) AS dt_multiple ON a.user_id = dt_multiple.user_id
+
+      LEFT JOIN
+      (
+        SELECT freelancer_id AS user_id, COUNT(*) AS count
+        FROM bp_earned_employer
+        WHERE count = 1
+        GROUP BY freelancer_id
+      ) AS single ON a.user_id = single.user_id
+
+      LEFT JOIN
+      (
+        SELECT freelancer_id AS user_id, COUNT(*) AS count
+        FROM bp_earned_employer
+        WHERE count > 1
+        GROUP BY freelancer_id
+      ) AS multiple ON a.user_id = multiple.user_id
+
+      WHERE
+        my.user_id IS NOT NULL OR
+        fr_single.user_id IS NOT NULL OR
+        fr_multiple.user_id IS NOT NULL OR
+        dt_single.user_id IS NOT NULL OR
+        dt_multiple.user_id IS NOT NULL OR
+        single.user_id IS NOT NULL OR
+        multiple.user_id IS NOT NULL
+    ', 'PRIMARY KEY (user_id)');
 
   }
 
@@ -191,6 +697,11 @@ class Regenerate_BP extends CI_Controller
    *
    * Creates a temporary version of table $name from $sql.  $sql is a
    * standard SELECT statement.
+   *
+   * Replace all instances of [space]bp_[character] in $sql with
+   * tmp_bp_* to make it easier to transfer constructed queries into
+   * this class.  All bp_* tables should be constructed as tmp_bp_*
+   * tables until the rename phase.
    *
    * If $options is not null, insert that AFTER the CREATE TABLE part of
    * the statement.  This should normally be used to specify the primary
@@ -214,6 +725,7 @@ class Regenerate_BP extends CI_Controller
     $options = trim($options);
 
     $sql = preg_replace('/([^;])\s*$/', '$1;', $sql);
+    $sql = preg_replace('/(\s)(bp_\w)/', '$1tmp_$2', $sql);
 
     // drop table needs to be run separately from create table because
     // query() can only run one command at a time

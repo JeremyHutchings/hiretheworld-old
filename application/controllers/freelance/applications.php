@@ -435,6 +435,7 @@ class Applications extends CI_Controller
       $this->application->apply();
       $this->session->set_usermsg(2, 'Success! You have submitted your application.');
       $this->auth_user->logClassMessage(htw_user::$_LOG_TYPES['applied_to_job'], json_encode(array('job_id' => $this->job->id)));
+      $this->job->owner()->logClassMessage(htw_user::$_LOG_TYPES['got_an_application'], json_encode(array('job_id' => $this->job->id)));
       redirect('freelance/applications/view/'.$this->job->id);
     }
     else
