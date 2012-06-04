@@ -67,6 +67,13 @@ class Ad extends BaseModel
   	return $this->db->where('disabled', 0)->get($this->_table)->result();
   }
 
+  /**
+  * Inserts an interaction record into the database
+  *
+  * @param $user_id the user who interacted with the ad, may be null if user is not logged in
+  * @param $type the type of interaction, see $_INTERACTION_TYPES
+  * @param $location the location of the ad, see $_LOCATION
+  */
   public function processInteraction($user_id, $type, $location)
   {
     if(empty($location))
