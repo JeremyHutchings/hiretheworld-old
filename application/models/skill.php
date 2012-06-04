@@ -79,10 +79,14 @@ class Skill extends BaseModel
     return $this->db->where('category_id IS NOT null')->group_by('name')->get($this->_table)->result();
   }
 
-  public function categorySkills($category_id)
+  public function categorySkills($category_id, $includeOthers = true)
   {
-    return $this->db->where('category_id IS NOT null')
-      ->order_by('category_id = '.$category_id, 'desc')
+    if($includeOthers)
+      $this->db->where('category_id IS NOT null');
+    else
+      $this->db->where('category_id', $category_id);
+
+    return $this->db->order_by('category_id = '.$category_id, 'desc')
       ->order_by('name', 'asc')
       ->group_by('name')
       ->get($this->_table)->result();

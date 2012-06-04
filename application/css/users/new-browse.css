@@ -6,6 +6,14 @@
 	cursor: pointer;
 }
 
+#browse .portalContent .filters .filterHead.up {
+  background: url('/application/images/navigation/nav-profile-active-up.png') right no-repeat;
+}
+
+#browse .portalContent {
+	padding-bottom: 0;
+}
+
 #browse .portalHeader {
 	background: #E5E6E6;
 }
@@ -22,8 +30,9 @@
 	margin: 0;
 }
 
-#browse div.rating-cancel, div.star-rating {
+#browse .stars {
 	float:right;
+	padding-top: 7px;
 }
 
 #browse .filter {
@@ -35,7 +44,10 @@
 	margin:10px;
 }
 
-#browse .graphic-skills,
-#browse .website-skills {
+#browse .skills-select {
 	margin-left:20px;
 }
+
+#browse .category-label {
+	font-weight: normal;
+} 
