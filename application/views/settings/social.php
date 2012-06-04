@@ -109,7 +109,7 @@
       </p>
         <strong>
           <span class="large left append-quarter">1. Paste your google+ profile page address:
-            <input type="text" name="url" value="" maxlength="250" class="span-8" placeholder="http://plus.google.com/<your-user-profile-number>" />
+            <input type="text" name="url" value="" maxlength="250" class="span-8" placeholder="https://plus.google.com/<your-user-profile-number>" />
           </span>
         </strong>
 

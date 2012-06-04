@@ -3,7 +3,7 @@ $input = $('input[name=url]');
 
 $input.change( function() {
 
-	if (($input.val()).match(/^https:\/\/plus.google.com/)) {
+	if (($input.val()).match(/^https:\/\/plus.google.com\/[0-9]/)) {
 		$input.removeClass('notok');
 		$input.addClass('ok');
 		$link_address.text('here');
