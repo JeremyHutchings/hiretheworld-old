@@ -46,4 +46,28 @@ class PeopleFilter extends BaseModel
     $ci->load->model_only(array('Category'));
     $ci->load->helper(array('array', 'encoding'));
   }
+
+  /**
+   * automatically create a filter based on category/skills
+   *
+   *
+   * @return boolean true if automatic filter was applied
+   */
+  private function autoFilter($name)
+  {
+
+  }
+
+  /**
+   * load default filter settings
+   *
+   * Default filters can be embedded inside longer strings.  In that
+   * case, the default filter name will be enclosed inside parentheses.
+   *
+   * @param string name of default setting
+   */
+  public function defaultFilter($name = null)
+  {
+
+  }
 }

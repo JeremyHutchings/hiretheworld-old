@@ -89,6 +89,8 @@ class HTW_User extends BaseModel
   var $timezone;
   /** @var int */
   var $time_offset;
+  /** @var int */
+  var $referral_limit;
 
   /**#@-*/
   /**
@@ -2273,7 +2275,8 @@ class HTW_User extends BaseModel
   public function getPageDescription()
   {
     $CI =& get_instance();
-    $CI->load->model(array('skill', 'job'));
+    $skill = $CI->load->model_temp('skill', true);
+    $job = $CI->load->model_temp('job', true);
     $skills = array(); //Init. of skills array for printing at the end
 
     // Check whether the user is an employer or freelancer by using the views in the DB.
@@ -2306,8 +2309,8 @@ class HTW_User extends BaseModel
 
       foreach ($joblist->result() as $item)
       {
-        $CI->job->read($item->id);
-        $result = $CI->job->skills();
+        $job->read($item->id);
+        $result = $job->skills();
         foreach ($result as $result)
         {
           if (count($skills) < 3 && !in_array($result->name, $skills) && $result->category_id)
@@ -2330,8 +2333,8 @@ class HTW_User extends BaseModel
       {
         if (count($skills) < 3)
         {
-          $CI->skill->read($item->id);
-          if (!in_array($item->name, $skills) && $CI->skill->category_id)
+          $skill->read($item->id);
+          if (!in_array($item->name, $skills) && $skill->category_id)
           {
             $skills[]=$item->name;
           }
@@ -3067,6 +3070,28 @@ class HTW_User extends BaseModel
       $this->_custom_vars['_portfolio'] = true;
     }
     return $this->_portfolio;
+  }
+
+    /**
+   * Returns the number of portfolio records of the user.
+   *
+   * If $this->id is not currently available, return 0.
+   *
+   * @return int
+   */
+  public function countPortfolio()
+  {
+    if (empty($this->id))
+    {
+      return 0;
+    }
+
+    if( !isset($this->_custom_vars['_portfolio_count']) )
+    {
+      $this->_portfolio_count = $this->db->select('count(*) AS cnt')->where('user_id = '.$this->id)->get('portfolio_item')->row()->cnt;
+      $this->_custom_vars['_portfolio_count'] = true;
+    }
+    return $this->_portfolio_count;
   }
 
   /**
@@ -4964,7 +4989,7 @@ class HTW_User extends BaseModel
       $skills.='<a href="'.($scalable_content ? site_url('skill/'.$skill->skill_url) : site_url('contractors/browse-by-category/featured_skill/'.$skill->id)).'" class="action yellow small'.($index == $skillsCount-1 ? ' last' : '').'">'.$skill->name.'</a> ';
     }
     return '<div class="mini-profile frame grey" itemscope itemtype="http://schema.org/Person">
-            <a href="'.site_url('profile').$this->user_name.'/#hire-me" itemprop="url"'.(!empty($target) ? ' target="'.$target.'" ' : '').'>
+            <a href="'.site_url('profile').$this->user_name.'/?hire=true#hire-me" itemprop="url"'.(!empty($target) ? ' target="'.$target.'" ' : '').'>
               <div class="hire-me"></div>
               <div class="avatar span-3">
                 <img src="'.$this->avatar(70).'" alt="" class="left" itemprop="image" />
