@@ -1,4 +1,4 @@
-ALTER TABLE users ADD referral_limit SMALLINT(4) DEFAULT 10;
+ALTER TABLE users ADD referral_limit INT DEFAULT 10;
 
 /* up people who are hired or won a contest or hired someone or posted a contest with that had a winner to max limit */
 UPDATE users 
