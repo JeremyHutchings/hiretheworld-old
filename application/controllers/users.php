@@ -1680,21 +1680,15 @@ class Users extends CI_Controller {
 
   public function newBrowse()
   {
-    $this->load->model('rating', 'rating', true);
-    $this->load->model('country');
-    $this->load->model('category');
-    $this->load->model('skill', 'skill', true);
+    $this->load->model(array('rating', 'country', 'category', 'skill'));
     $this->load->helper('array_helper');
-
-    $data['graphicSkills'] = extract_subelements_from_array( $this->skill->categorySkills(25, false), 'name');
-    $data['webSkills'] = extract_subelements_from_array( $this->skill->categorySkills(1, false), 'name');
 
     $data['categories'] = $this->category->all(category::$_TYPES['category'], true);
     $data['countries'] = $this->country->countryDropDownList(false);
+    $data['userObject'] = $this->user;
+    $data['skillObject'] = $this->skill;
 
     $data['users'] = $this->db->where('users.rating_provider != 0 AND ((users.about IS NOT NULL AND LENGTH(TRIM(users.about)) !=0) OR (users.keyword_description IS NOT NULL AND LENGTH(TRIM(users.keyword_description)) != 0)) AND users.avatar_type = 2 AND users.private = 0')->limit('10')->get('users')->result();
-    $data['userObject'] = $this->user;
-    $data['client_ratings'] = $this->rating->client();
 
     $data['assets'] = get_assets('users/newBrowse');
     $data['page_title'] = 'Browse People';

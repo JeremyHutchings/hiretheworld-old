@@ -1,8 +1,21 @@
+function update() {
+	$('.filter-form').ajaxSubmit({
+	    url: $('#base_url').val() + 'ajax/viewPost/',
+	    type: 'POST',
+	    dataType: 'json',
+	    success: function(data)
+	    {
+	      console.log(data);
+	    }
+	  });
+}
+
 $(function () {
 	$('input.rating').rating({
 	    callback: function(value, link) {
 	      var lastStarRating = $('.star-rating', $(this).siblings('.star-rating-control')).last();
 	      notsuck(lastStarRating);
+	      update();
 	    }
 	  });
 
@@ -13,35 +26,40 @@ $(function () {
 
 	$('#rate').slider();
 
-	$('#budget-range').data('updateUi', function() {
-	  var ui = { values : $('#budget-range').slider('values') };
-	  $('input[name="budget_range"]').val(ui.values[0] + ',' + ui.values[1]);
-
+	$('#hourly-range').data('updateUi', function() {
+	  var ui = { values : $('#hourly-range').slider('values') };
 	  minlbl = ui.values[0];
 	  maxlbl = ui.values[1];
 
-	  minlbl = (minlbl > 1) ? '$' + minlbl : '$1';
+	  minlbl = (minlbl > 0) ? '$' + minlbl : '$0';
 	  maxlbl = (maxlbl < 200) ? '$' + maxlbl : 'unlimited';
 
-	  $('#budget-range-values').html(minlbl + ' - ' + maxlbl);
+	  $('input[name="hourly_range"]').val(ui.values[0] + ',' + ui.values[1]);
+	  $('#hourly-range-values').html(minlbl + ' - ' + maxlbl);
 	});
-	$('#budget-range').slider({
+
+	$('#hourly-range').slider({
 	  range: true,
 	  min: 0,
 	  max: 201,
-	  values: [$('#budget-range').attr('minval'), $('#budget-range').attr('maxval')],
+	  values: [$('#hourly-range').attr('minval'), $('#hourly-range').attr('maxval')],
 	  slide: function(event, ui) {
 	    $(this).data('updateUi')();
+	  },
+	  change: function() {
+	  	$('input[name="hourly_range"]').change();
 	  }
 	});
 
 
-	$('.category-list').click(function () {
+	$('input[name="categories\\[\\]"]').click(function () {
+		$('input[name="all_categories"]').prop("checked", false);
+		$('input[name="all_categories"]').siblings('.skills-select').hide();
 	  $(this).siblings('.skills-select').toggle(this.checked);
 	});
 
 	$('input[name="all_categories"]').click(function () {
-		$.each($(".category-list"), function() {
+		$.each($('input[name="categories\\[\\]"]'), function() {
 	      $(this).prop("checked", false);
 	      $(this).siblings('.skills-select').hide();
 	  });
@@ -50,4 +68,9 @@ $(function () {
 
 	$('.skills-dropdown').chosen();
 	$('#countries-list').chosen();
+
+	$('input, select').live('change', function (ev) {
+		update();
+	});
+
 });

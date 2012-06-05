@@ -518,5 +518,11 @@ Email='.$this->auth_user->email_address;
     }
   }
 
+  public function viewPost()
+  {
+    $data['data'] = json_encode($this->input->post());
+    $this->load->view('ajax-response', $data);
+  }
+
 }
 ?>
