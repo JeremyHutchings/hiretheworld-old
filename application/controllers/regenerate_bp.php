@@ -264,6 +264,21 @@ class Regenerate_BP extends CI_Controller
    */
   protected function process_comments()
   {
+    // temporary (partially digested) comments
+    $this->createTable('bp_hash_comments', '
+      SELECT id, user_id, MD5(body) AS hash, date
+      FROM comments
+      WHERE user_id > 0 AND deleted = 0 AND body != "";
+    ', 'PRIMARY KEY (id), KEY (hash)');
+
+    // duplicate comments
+    $this->createTable('bp_duplicate_comments', '
+      SELECT hash, COUNT(*) AS count
+      FROM bp_hash_comments
+      GROUP BY hash
+      HAVING count > 1;
+    ', 'PRIMARY KEY (hash)');
+
     // freelance comments per job
     $this->createTable('bp_fr_comments', '
       SELECT f.user_id, t.job_id, COUNT(*) AS count, MAX(c.date) AS date
@@ -275,9 +290,31 @@ class Regenerate_BP extends CI_Controller
     ', 'KEY (user_id)');
 
     $this->createTable('bp_fr_comment_stats', '
-      SELECT user_id, COUNT(*) AS count, SUM(count) AS total, MAX(date) AS date
-      FROM bp_fr_comments AS c
-      GROUP BY user_id;
+      SELECT
+        t.user_id,
+        t.count,
+        t.total,
+        t.date,
+        d.count AS dcount,
+        d.total AS dtotal,
+        d.date AS ddate
+
+      FROM
+      (
+        SELECT user_id, COUNT(*) AS count, SUM(count) AS total, MAX(date) AS date
+        FROM bp_fr_comments AS c
+        GROUP BY user_id
+      ) AS t
+
+      LEFT JOIN
+      (
+        SELECT f.user_id, COUNT(*) AS count, SUM(dup.count) - COUNT(dup.count) AS total, MAX(c.date) AS date
+        FROM fr_candidates_comments AS t
+        INNER JOIN bp_hash_comments AS c ON t.comment_id = c.id
+        INNER JOIN bp_freelancers AS f ON c.user_id = f.user_id
+        INNER JOIN bp_duplicate_comments AS dup ON c.hash = dup.hash
+        GROUP BY f.user_id
+      ) AS d ON t.user_id = d.user_id;
     ', 'PRIMARY KEY (user_id)');
 
     // design contest public comments
@@ -291,9 +328,31 @@ class Regenerate_BP extends CI_Controller
     ', 'KEY (user_id)');
 
     $this->createTable('bp_dt_pub_comment_stats', '
-      SELECT user_id, COUNT(*) AS count, SUM(count) AS total, MAX(date) AS date
-      FROM bp_dt_pub_comments AS c
-      GROUP BY user_id;
+      SELECT
+        t.user_id,
+        t.count,
+        t.total,
+        t.date,
+        d.count AS dcount,
+        d.total AS dtotal,
+        d.date AS ddate
+
+      FROM
+      (
+        SELECT user_id, COUNT(*) AS count, SUM(count) AS total, MAX(date) AS date
+        FROM bp_dt_pub_comments AS c
+        GROUP BY user_id
+      ) AS t
+
+      LEFT JOIN
+      (
+        SELECT f.user_id, COUNT(*) AS count, SUM(dup.count) - COUNT(dup.count) AS total, MAX(c.date) AS date
+        FROM dt_projects_comments AS t
+        INNER JOIN bp_hash_comments AS c ON t.comment_id = c.id
+        INNER JOIN bp_freelancers AS f ON c.user_id = f.user_id
+        INNER JOIN bp_duplicate_comments AS dup ON c.hash = dup.hash
+        GROUP BY f.user_id
+      ) AS d ON t.user_id = d.user_id;
     ', 'PRIMARY KEY (user_id)');
 
     // design contest private comments
@@ -307,21 +366,46 @@ class Regenerate_BP extends CI_Controller
     ', 'KEY (user_id)');
 
     $this->createTable('bp_dt_pri_comment_stats', '
-      SELECT user_id, COUNT(*) AS count, SUM(count) AS total, MAX(date) AS date
-      FROM bp_dt_pri_comments AS c
-      GROUP BY user_id;
+      SELECT
+        t.user_id,
+        t.count,
+        t.total,
+        t.date,
+        d.count AS dcount,
+        d.total AS dtotal,
+        d.date AS ddate
+
+      FROM
+      (
+        SELECT user_id, COUNT(*) AS count, SUM(count) AS total, MAX(date) AS date
+        FROM bp_dt_pri_comments AS c
+        GROUP BY user_id
+      ) AS t
+
+      LEFT JOIN
+      (
+        SELECT f.user_id, COUNT(*) AS count, SUM(dup.count) - COUNT(dup.count) AS total, MAX(c.date) AS date
+        FROM dt_designs_comments AS t
+        INNER JOIN bp_hash_comments AS c ON t.comment_id = c.id
+        INNER JOIN bp_freelancers AS f ON c.user_id = f.user_id
+        INNER JOIN bp_duplicate_comments AS dup ON c.hash = dup.hash
+        GROUP BY f.user_id
+      ) AS d ON t.user_id = d.user_id;
     ', 'PRIMARY KEY (user_id)');
 
     // summary table for comments
     $this->createTable('bp_comments', '
       SELECT
         a.user_id,
-        fr.count AS fr_count, fr.total AS fr_total, fr.date AS fr_date,
-        dtpub.count AS dtpub_count, dtpub.total AS dtpub_total, dtpub.date AS dtpub_date,
-        dtpri.count AS dtpri_count, dtpri.total AS dtpri_total, dtpri.date AS dtpri_date,
+        fr.count AS fr_count, fr.total AS fr_total, fr.date AS fr_date, fr.dcount AS fr_dcount, fr.dtotal AS fr_dtotal, fr.ddate AS fr_ddate,
+        dtpub.count AS dtpub_count, dtpub.total AS dtpub_total, dtpub.date AS dtpub_date, dtpub.dcount AS dtpub_dcount, dtpub.dtotal AS dtpub_dtotal, dtpub.ddate AS dtpub_ddate,
+        dtpri.count AS dtpri_count, dtpri.total AS dtpri_total, dtpri.date AS dtpri_date, dtpri.dcount AS dtpri_dcount, dtpri.dtotal AS dtpri_dtotal, dtpri.ddate AS dtpri_ddate,
         COALESCE(fr.count, 0) + COALESCE(dtpub.count, 0) + COALESCE(dtpri.count, 0) AS comment_count,
         COALESCE(fr.total, 0) + COALESCE(dtpub.total, 0) + COALESCE(dtpri.total, 0) AS comment_total,
-        GREATEST(COALESCE(fr.date, 0), COALESCE(dtpub.date, 0), COALESCE(dtpri.date, 0)) AS comment_date
+        GREATEST(COALESCE(fr.date, 0), COALESCE(dtpub.date, 0), COALESCE(dtpri.date, 0)) AS comment_date,
+        COALESCE(fr.dcount, 0) + COALESCE(dtpub.dcount, 0) + COALESCE(dtpri.dcount, 0) AS comment_dcount,
+        COALESCE(fr.dtotal, 0) + COALESCE(dtpub.dtotal, 0) + COALESCE(dtpri.dtotal, 0) AS comment_dtotal,
+        GREATEST(COALESCE(fr.ddate, 0), COALESCE(dtpub.ddate, 0), COALESCE(dtpri.ddate, 0)) AS comment_ddate
       FROM bp_freelancers AS a
       LEFT JOIN bp_fr_comment_stats AS fr ON a.user_id = fr.user_id
       LEFT JOIN bp_dt_pub_comment_stats AS dtpub ON a.user_id = dtpub.user_id
