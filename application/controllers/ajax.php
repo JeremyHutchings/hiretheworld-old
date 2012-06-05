@@ -524,5 +524,58 @@ Email='.$this->auth_user->email_address;
     $this->load->view('ajax-response', $data);
   }
 
+  public function makePeopleFilter()
+  {
+    $this->load->model('peoplefilter');
+    $filter = $this->peoplefilter;
+    $post = $this->input->post();
+
+    if(!empty($post['all_categories']))
+    {
+      $filter->categories = json_encode(array('all'));
+      if(!empty($post['all_skills']))
+      {
+        $filter->skills = json_encode(array('all' => $post['all_skills']));
+      }
+    } 
+    elseif(!empty($post['categories']))
+    {
+      $filter->categories = json_encode($post['categories']);
+
+      if(!empty($post['skills']))
+      {
+        foreach ($post['categories'] as $category_id) {
+          if(!empty($post['skills'][$category_id]))
+          {
+            $skills[$category_id] = $post['skills'][$category_id];
+          }
+        }
+        if(!empty($skills))
+        {
+          $filter->skills = json_encode($skills);
+        }
+      }
+    } 
+
+    if(!empty($post['hourly_range']))
+    {
+      $range = explode(',', $post['hourly_range']);
+      $filter->min_hourly = $range[0];
+      $filter->max_hourly = $range[1];
+    }
+
+    if(!empty($post['rating']))
+    {
+      $filter->rating = $post['rating'];
+    }
+
+    if(!empty($post['countries']))
+    {
+      $filter->countries = json_encode($post['countries']);
+    }
+
+    $filter->save();
+  }
+
 }
 ?>

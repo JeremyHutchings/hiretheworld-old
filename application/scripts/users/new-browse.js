@@ -1,6 +1,6 @@
 function update() {
 	$('.filter-form').ajaxSubmit({
-	    url: $('#base_url').val() + 'ajax/viewPost/',
+	    url: $('#base_url').val() + 'ajax/makePeopleFilter/',
 	    type: 'POST',
 	    dataType: 'json',
 	    success: function(data)
