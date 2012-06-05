@@ -1,6 +1,6 @@
 <? if( $owns and $edit ): ?>
   <a href="#" class="hidden action-tab span-7 append-bottom portfolio-upload last">Upload Items</a>
-<? elseif(!$owns && $user->isProvider() || (!$user->isProvider() && !$user->isClient())): ?>
+<? elseif(!$owns && ($user->isProvider() || (!$user->isProvider() && !$user->isClient()))): ?>
   <a href="#" id="hire-me" class="action-tab span-7 append-bottom last">Hire Me</a>
 <? endif ?>
 
