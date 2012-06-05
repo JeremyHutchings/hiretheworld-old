@@ -47,15 +47,15 @@ $(function () {
 	    $(this).data('updateUi')();
 	  },
 	  change: function() {
-	  	$('input[name="hourly_range"]').change();
+	  	update();
 	  }
 	});
-
 
 	$('input[name="categories\\[\\]"]').click(function () {
 		$('input[name="all_categories"]').prop("checked", false);
 		$('input[name="all_categories"]').siblings('.skills-select').hide();
 	  $(this).siblings('.skills-select').toggle(this.checked);
+	  update();
 	});
 
 	$('input[name="all_categories"]').click(function () {
@@ -64,12 +64,13 @@ $(function () {
 	      $(this).siblings('.skills-select').hide();
 	  });
 	  $(this).siblings('.skills-select').toggle(this.checked);
+	  update();
 	});
 
 	$('.skills-dropdown').chosen();
 	$('#countries-list').chosen();
 
-	$('input, select').live('change', function (ev) {
+	$('select').live('change', function (ev) {
 		update();
 	});
 
