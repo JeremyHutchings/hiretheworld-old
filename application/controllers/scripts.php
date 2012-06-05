@@ -280,14 +280,14 @@ class Scripts extends CI_Controller {
   function reverseTransactions()
   {
     $this->load->model('ledger', 'ledger', true);
-    $txids = array(32359);
+    $txids = array(34085);
 
     if (empty($txids))
     {
       return;
     }
 
-    $count = Ledger::reverseTransactionIds(32359);
+    $count = Ledger::reverseTransactionIds($txids);
     var_dump($count);
 
     if ($count)
