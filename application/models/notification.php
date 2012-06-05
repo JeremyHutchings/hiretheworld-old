@@ -1536,7 +1536,7 @@ class Notification extends BaseModel
     $data['user'] = $receiver;
     $data['time_limit'] = $time_limit;
 
-    $application->logClassMessage(contract::$_LOG_TYPES['counter_offer'], json_encode(array('job_id' => $application->job()->project_get_project_id(), 'application_id' => $application->id, 'sender_id' => $author->id)));
+    $application->logClassMessage(contract::$_LOG_TYPES['counter_offer'], json_encode(array('job_id' => $application->job()->project_get_project_id(), 'application_id' => $application->id, 'sender_id' => $sender->id)));
     $this->event($event, 'freelance', $data);
   }
 
