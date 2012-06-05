@@ -20,7 +20,7 @@
             <? $this->load->view('profile/portfolio') ?>
           </div>
         <? endif ?>
-        <? if(!$owns && ($user->isProvider() || (!$user->isProvider() && !$user->isClient()))): ?>
+        <? if(!$owns): ?>
           <div class = "span-17 page-container container <?= !$user->overviewEmpty() && $numberOfActivities != 0 && empty($portfolio) ? '' : 'hidden' ?>" id = "hire-me">
             <? $this->load->view('profile/hire-me') ?>
           </div>
