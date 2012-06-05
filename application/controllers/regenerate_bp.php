@@ -39,6 +39,7 @@ class Regenerate_BP extends CI_Controller
     $this->process_earned();
     $this->process_comments();
     $this->process_ratings();
+    $this->process_entries();
     $this->process_social();
     $this->process_misc();
 
@@ -590,6 +591,63 @@ class Regenerate_BP extends CI_Controller
   }
 
   /**
+   * contest entries
+   */
+  protected function process_entries()
+  {
+    // hot or not summary
+    $this->createTable('bp_hn_summary', '
+      SELECT t.user_id, COUNT(*) AS project_count, SUM(t.entry_count) AS entry_count, SUM(t.rating_count) AS rating_count, SUM(t.rating_count * t.rating) / SUM(t.rating_count) AS rating, MAX(t.date) AS date
+      FROM
+      (
+        SELECT t.user_id, t.project_id, COUNT(*) AS entry_count, SUM(t.count) AS rating_count, SUM(t.count * t.rating) / SUM(t.count) AS rating, MAX(t.date) AS date
+        FROM
+        (
+          SELECT e.designer_id AS user_id, e.project_id, e.id AS entry_id, COUNT(*) AS count, AVG(h.rating) AS rating, MAX(modified) AS date
+          FROM dt_hot_or_not AS h
+          INNER JOIN dt_entries AS e ON h.entry_id = e.id
+          WHERE e.deleted = 0 AND e.withdrawn = 0 AND e.old_withdrawn = 0 AND e.private = 0 AND e.rating > 0
+          GROUP BY e.designer_id, e.project_id, e.id
+        ) AS t
+        GROUP BY t.user_id, t.project_id
+      ) AS t
+      GROUP BY t.user_id;
+    ', 'PRIMARY KEY (user_id)');
+
+    // entries summary (from contest holder)
+    $this->createTable('bp_ch_summary', '
+      SELECT t.user_id, COUNT(*) AS project_count, SUM(t.entry_count) AS entry_count, SUM(t.entry_count * t.rating) / SUM(t.entry_count) AS rating, MAX(t.date) AS date
+      FROM
+      (
+        SELECT e.designer_id AS user_id, e.project_id, COUNT(*) AS entry_count, AVG(e.rating) AS rating, MAX(e.date) AS date
+        FROM dt_entries AS e
+        WHERE e.rating > 0
+        GROUP BY e.designer_id, e.project_id
+      ) AS t
+      GROUP BY t.user_id;
+    ', 'PRIMARY KEY (user_id)');
+
+    // combined summary from hot-or-not and contest holder
+    $this->createTable('bp_de_summary', '
+      SELECT
+        ch.user_id,
+        ch.project_count AS ch_project_count,
+        ch.entry_count AS ch_entry_count,
+        ch.rating AS ch_rating,
+        ch.date AS ch_date,
+        hn.project_count AS hn_project_count,
+        hn.entry_count AS hn_entry_count,
+        hn.rating_count AS hn_rating_count,
+        hn.rating AS hn_rating,
+        hn.date AS hn_date
+
+      FROM bp_ch_summary AS ch
+      LEFT JOIN bp_hn_summary AS hn ON ch.user_id = hn.user_id;
+    ', 'PRIMARY KEY (user_id)');
+
+  }
+
+  /**
    * social
    */
   protected function process_social()
@@ -774,6 +832,19 @@ class Regenerate_BP extends CI_Controller
         multiple.user_id IS NOT NULL
     ', 'PRIMARY KEY (user_id)');
 
+    // user profile
+    $this->createTable('bp_user_stats', '
+      SELECT
+        u.id AS user_id,
+        COALESCE(u.hourly_rate, 0) AS hourly_rate,
+        COALESCE(u.availability, 0) AS availability,
+        u.profile_completeness,
+        IF(b1.badge_id IS NULL, 0, 1) AS b1
+
+      FROM users AS u
+      INNER JOIN bp_freelancers AS a ON u.id = a.user_id
+      LEFT JOIN users_badges AS b1 ON a.user_id = b1.user_id AND b1.badge_id = 1;
+    ', 'PRIMARY KEY (user_id)');
   }
 
   /**
