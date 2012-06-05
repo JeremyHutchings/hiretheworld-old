@@ -518,5 +518,29 @@ Email='.$this->auth_user->email_address;
     }
   }
 
+  /**
+   * processAdImpression
+   *
+   * Processes an ad impression for in product ads, requires a posted ad_id
+   */
+  function processAdImpression()
+  {
+    $this->load->model('ad', 'ad', true);
+    $this->ad->read($this->input->post('ad_id'));
+    $this->ad->processInteraction($this->auth_user->id, Ad::$_INTERACTION_TYPES['impression'], $this->input->post('ad_location'));
+  }
+
+  /**
+   * processAdClick
+   *
+   * Processes an ad click for in product ads, requires a posted ad_id
+   */
+  function processAdClick()
+  {
+    $this->load->model('ad', 'ad', true);
+    $this->ad->read($this->input->post('ad_id'));
+    $this->ad->processInteraction($this->auth_user->id, Ad::$_INTERACTION_TYPES['click'], $this->input->post('ad_location'));
+  }
+
 }
 ?>

@@ -158,8 +158,8 @@
   float: left;
   margin-top: 5px;
   margin-right: 6px;
-  padding-right: 6px;
-  border-right: 1px #666 solid;
+  padding-left: 6px;
+  border-left: 1px #666 solid;
 }
 
 #content .provider-result-box-top-content .facts span.star-rating {
@@ -167,9 +167,9 @@
   border: none;
   padding-right: 0;
 }
-#content .provider-result-box-top-content .facts span.portfolio-link {
+#content .provider-result-box-top-content .facts span.feedback-score {
   font-weight: bold;
-  padding-right: 0;
+  padding-left: 0;
   border: none;
 }
 #content .provider-result-box-top-content a.more-link {
