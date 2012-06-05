@@ -825,6 +825,7 @@ class Contract extends BaseModel
     // If any contract terms were proposed - save them.
     // This will also save current record once again.
     $terms['user_id'] = $userId;
+    $terms['auto'] = 0;
     if( count($terms) > 0 ) $this->changeTerms($terms);
 
     return $this;

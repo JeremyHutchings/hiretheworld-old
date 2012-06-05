@@ -72,6 +72,7 @@ class Applications extends CI_Controller
   public function view($job_id)
   {
     $this->job->read($job_id);
+
     $this->application = $this->job->candidate($this->auth_user);
 
     // Redirect invited contractors to the job view page
