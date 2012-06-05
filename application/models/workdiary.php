@@ -478,25 +478,30 @@ class WorkDiary extends BaseModel
 
         if( $new_bill_amount->overtime > 0 )
         {
-          $updates = $this->get(array(
+          $overtime_updates = $this->get(array(
             'deleted'       => 0,
             'assignment_id' => $this->assignment_id,
             'pay_period'    => $this->pay_period,
             'status'        => self::$_STATUS['approved'],
             'type'          => array(self::$_TYPES['auto'], self::$_TYPES['time']),
             'overtime'      => '1'
-          ), array('timestamp' => 'asc'), 1);
+          ), array('timestamp' => 'asc'));
 
-
-          $overtime_update->load($updates[0]);
 
           $time_worked = $assignment->timeWorked($this->pay_period);
-          $new_time_worked = $time_worked->total + ($overtime_update->end_timestamp - $overtime_update->start_timestamp);
+          $new_time_worked = $time_worked->total;
 
-          if( secondsToString($new_time_worked)->hours  <= $assignment->contract_terms()->workload )
+          foreach($overtime_updates as $update)
           {
-            $overtime_update->overtime = 0;
-            $overtime_update->save();
+            $overtime_update->load($update);
+
+            $new_time_worked += ($overtime_update->end_timestamp - $overtime_update->start_timestamp);
+
+            if( secondsToString($new_time_worked)->hours  <= $assignment->contract_terms()->workload )
+            {
+              $overtime_update->overtime = 0;
+              $overtime_update->save();
+            }
           }
 
           // Re-Calcualte the new values.
