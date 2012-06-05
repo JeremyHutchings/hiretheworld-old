@@ -332,12 +332,6 @@ class Rating extends BaseModel
       $this->db->where('id ='.$user_id);
       $this->db->update('users', array('rating_weight_provider'=>$wr['weight'], 'rating_provider'=>$wr['rating']));
     }
-
-    else {
-      $this->session->set_usermsg(4, 'You have already completed this project!');
-      redirect('home/dashboard');
-    }
-
  }
 
   /**
@@ -358,11 +352,6 @@ class Rating extends BaseModel
       $wr = self::ratingWeight($user_id, 'cl');
       $this->db->where('id ='.$user_id);
       $this->db->update('users', array('rating_weight_client'=>$wr['weight'], 'rating_client'=>$wr['rating']));
-    }
-
-    else {
-      $this->session->set_usermsg(4, 'You have already completed this project!');
-      redirect('home/dashboard');
     }
   }
 
