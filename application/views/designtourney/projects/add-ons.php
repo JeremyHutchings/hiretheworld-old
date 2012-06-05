@@ -54,7 +54,7 @@
               <? endif ?>
             </div>
           </div>
-          <div class="span-11 prepend-1 last">
+          <div class="span-11 last">
             <div class="span-11 last">
               <h3>
                 Add prizes
@@ -70,14 +70,16 @@
               ?>
               <?= form_hidden('min_prize_amount', $min_prize); ?>
               <strong>Ownership:</strong> For your <?= $budgetType['name'].' '.( $projectType->name == 'Web Page' ? $project->getAnswer( $project->question('number_of_pages')->id ).' page ' : '' ).$projectType->name ?> Design Contest, you will automatically obtain ownership of a second design if you offer a secondary prize equal to or greater than <?= money( $min_prize, true ) ?>.
-
             </div>
+
+            <div class="span-10 right"><strong><p class="hint">The prize 1 amount was invoiced when you first started the contest. All additions here will be invoiced separately.</p></strong></div>
+
             <? foreach( $project->prizes() as $prize ): ?>
               <div class="span-11 append-bottom last prize">
                 <div class="span-2">
                   <?= form_label('Prize '.$prize->prize_rank) ?>
                 </div>
-                <div class="span-4 last">
+                <div class="span-4">
                   <?= form_input('prize['.$prize->prize_rank.']',$prize->amount,'class="required span-3 number" id="prize_' . $prize->prize_rank . '" min="'.$prize->amount.'"') ?>
                 </div>
                 <div class="span-5 last hidden">
@@ -89,7 +91,7 @@
               <a href="#" id="add-prizes">( + ) Add prize</a>
             </div>
           </div>
-          <div class="span-24 prepend-top append-bottom align-right">
+          <div class="span-23 prepend-top append-bottom align-right">
             <?= form_hidden('feature_selected','') ?>
             <a href="#" class="action" id="continue">Continue</a>
           </div>
