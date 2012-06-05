@@ -36,7 +36,7 @@
     }
     else
     {
-      return site_url('profile/'.$user->_uri->user_name.'/') . $append;
+      return site_url('profile/'.$user->_uri->user_name) . $append;
     }
   }
 

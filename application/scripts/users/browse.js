@@ -47,6 +47,7 @@ $(function(){
   $('div.pagination a').live('click',function(ev)
   {
     ev.preventDefault();
+    $(window).scrollTop(0);
     var page_number = '';
     if( $(this).parent('span').hasClass('next-link') )
       page_number = $('div.pagination:first span.current-link').text() * 1 + 1;

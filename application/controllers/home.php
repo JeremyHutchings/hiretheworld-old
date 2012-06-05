@@ -63,6 +63,7 @@ class Home extends CI_Controller {
       $this->load->model('assignment', 'assignment', true);
       $this->load->model('projectWinner', 'projectWinner', true);
       $this->load->model_only('Ledger');
+      $this->load->model('ad', 'ad', true);
 
       $data['jobs'] = array();
       $data['applications'] = array();
@@ -82,6 +83,8 @@ class Home extends CI_Controller {
 
       $data['pr_jobs'] = $this->fr_user->jobsApplied( 'hired', 5 );
       $data['pr_applications'] = $this->fr_user->jobsApplied( 'open', 5 );
+      $data['announcements'] = $this->ad->get($this->auth_user);
+      $data['ad_location'] = Ad::$_LOCATION['dashboard'];
 
       $data['htw_user'] = $this->auth_user;
       $data['dt_user'] = $this->dt_user;
@@ -262,7 +265,7 @@ class Home extends CI_Controller {
   {
     $this->load->helper('email');
     $user = new stdClass();
-    $user->email_address = 'jared.daley@hiretheworld.com';
+    $user->email_address = 'support@hiretheworld.com';
     $data['user'] = $user;
     $data['subject'] = "A Quick Note from our Learn More page!";
     $data['message'] = $this->input->post('message');
