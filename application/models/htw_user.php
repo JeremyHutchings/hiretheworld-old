@@ -174,6 +174,7 @@ class HTW_User extends BaseModel
     'draft_application'             => 64,  //User has made a draft application for a job
     'applied_to_job'                => 65,  //User has applied to a job
     'withdrew_from_job'             => 66,  //User has withdrawn from a job
+    'got_an_application'            => 67,  //An employer has received an application from a freelancer
     'payment_method_missing'        => 104, //User doesn't have a payment method. New email in message text
     'user_got_paid'                 => 105, //User gets paid for a project or a contest
     'new_dc_entry'                  => 106, //User submitted a new design contest entry
@@ -182,7 +183,9 @@ class HTW_User extends BaseModel
     'payment_method_unverified'     => 109, //User doesn't hasn't verified their payment method
     'payment_method_verified'       => 110, //User has verified their payment method
     'virtual_office_login'          => 200, // The user logins into Virtual Office
-    'virtual_office_status_change'  => 201  // The user changes the assignment on which they are working
+    'virtual_office_status_change'  => 201, // The user changes the assignment on which they are working
+    'employer_sent_counter_offer'   => 300, // An employer has sent an offer during contract negotiation
+    'employer_hires_freelancer'     => 301  // An employer has hired a freelancer during contract negotiation
   );
 
   static $_PROFILE_SECTIONS = array(
@@ -2258,6 +2261,147 @@ class HTW_User extends BaseModel
   }
 
   /**
+   * Gets the page description for user profiles.
+   *
+   * In order to make page descriptions more dynamic, this function
+   * derives the page description from whether each user is a freelancer
+   * or employer, and the skills they have or require.
+   *
+   * @param void
+   * @return string : the final page description
+   */
+  public function getPageDescription()
+  {
+    $CI =& get_instance();
+    $skill = $CI->load->model_temp('skill', true);
+    $job = $CI->load->model_temp('job', true);
+    $skills = array(); //Init. of skills array for printing at the end
+
+    // Check whether the user is an employer or freelancer by using the views in the DB.
+    $onFileEmployer = $this->hasRole(self::$_USER_TYPES['Client']);
+    $onFileFreelancer = $this->hasRole(self::$_USER_TYPES['Provider']);
+
+    // True if an employer, false if not.
+    $isEmployer = false;
+
+    // If user is both employer or freelancer, determine whether they are one or the other
+    // by using how much the user has spent vs. how much the user has earned.  If this ties,
+    // they are a freelancer.
+    if ($onFileEmployer && $onFileFreelancer)
+    {
+      $isEmployer = ($this->totalSpent() > $this->totalEarned() ? true : false);
+    }
+    else if ($onFileEmployer)
+    {
+      // If user is on file as an Employer, then set $isEmployer to true.  Otherwise, they are
+      // a freelancer and it remains false.
+      $isEmployer = true;
+    }
+
+    // If user is an employer, we get the list of skills they require from their list of jobs,
+    // starting with the most recent one and working backwards.  We only include skills that are
+    // HireTheWorld "approved" (i.e. they have a category ID).
+    if ($isEmployer)
+    {
+      $joblist = $this->db->select('id')->where(array('owner_id' => $this->id, 'private' => '0', 'deleted' => '0'))->where('status IN (2, 4)')->order_by('id', 'asc')->get('fr_jobs');
+
+      foreach ($joblist->result() as $item)
+      {
+        $job->read($item->id);
+        $result = $job->skills();
+        foreach ($result as $result)
+        {
+          if (count($skills) < 3 && !in_array($result->name, $skills) && $result->category_id)
+          {
+            $skills[] = $result->name;
+          }
+        }
+      }
+    }
+
+    // If user is a freelancer, we get the list of skills they have from, first, their featured
+    // skills, and then from their regular list of skills in order of aptitude.  Again, we only
+    // include skills that are HireTheWorld "approved" (i.e. they have a category ID).
+    else
+    {
+      $featuredSkills = $this->getFeaturedSkills();
+      $regularSkills = $this->skills(null, 'desc');
+
+      foreach ($featuredSkills as $item)
+      {
+        if (count($skills) < 3)
+        {
+          $skill->read($item->id);
+          if (!in_array($item->name, $skills) && $skill->category_id)
+          {
+            $skills[]=$item->name;
+          }
+        }
+      }
+
+      foreach ($regularSkills as $item)
+      {
+        if (count($skills) < 3 && !in_array($item->name, $skills) && $item->category_id)
+        {
+          $skills[]=$item->name;
+        }
+      }
+    }
+
+    // These switches determine whether a person is an employer or freelancer, and then creates
+    // a string based off of the number of skills we've been able to find, and the skills array
+    // itself.
+
+    $emp_desc = ' Employer on HiretheWorld. Check out their profile & view their history, feedback and portfolio.';
+    $free_desc = ' Freelancer on HiretheWorld. Check out their profile & view their history, feedback and portfolio.';
+    $isa = ' is a ';
+    if (count($skills) > 0 && preg_match('/^a|^e|^i|^o|^u|^h/i', substr($skills[0], 0, 1)))
+    {
+      $isa = ' is an ';
+    }
+
+    if ($isEmployer)
+    {
+      switch(count($skills))
+      {
+        case 0:
+          $string = $this->displayName(false) . ' is an' . $emp_desc;
+          break;
+        case 1:
+          $string = $this->displayName(false) . $isa . $skills[0] . $emp_desc;
+          break;
+        case 2:
+          $string = $this->displayName(false) . $isa . $skills[0] ." & ". $skills[1] . $emp_desc;
+          break;
+        case 3:
+          $string = $this->displayName(false) . $isa . $skills[0] .", ". $skills[1] ." & ". $skills[2] . $emp_desc;
+          break;
+      }
+    }
+
+    else
+    {
+      switch(count($skills))
+      {
+        case 0:
+          $string = $this->displayName(false) . ' is a' . $free_desc;
+          break;
+        case 1:
+          $string = $this->displayName(false) . $isa . $skills[0] . $free_desc;
+          break;
+        case 2:
+          $string = $this->displayName(false) . $isa . $skills[0] ." & ". $skills[1] . $free_desc;
+          break;
+        case 3:
+          $string = $this->displayName(false) . $isa . $skills[0] .", ". $skills[1] ." & ". $skills[2] . $free_desc;
+          break;
+      }
+    }
+
+    return $string;  //return the completed string
+  }
+
+  /**
    * searches user's keywords description area text for known skill names,
    * adds found skills to the user's profile and saves it
    *
@@ -2924,6 +3068,28 @@ class HTW_User extends BaseModel
       $this->_custom_vars['_portfolio'] = true;
     }
     return $this->_portfolio;
+  }
+
+    /**
+   * Returns the number of portfolio records of the user.
+   *
+   * If $this->id is not currently available, return 0.
+   *
+   * @return int
+   */
+  public function countPortfolio()
+  {
+    if (empty($this->id))
+    {
+      return 0;
+    }
+
+    if( !isset($this->_custom_vars['_portfolio_count']) )
+    {
+      $this->_portfolio_count = $this->db->select('count(*) AS cnt')->where('user_id = '.$this->id)->get('portfolio_item')->row()->cnt;
+      $this->_custom_vars['_portfolio_count'] = true;
+    }
+    return $this->_portfolio_count;
   }
 
   /**
@@ -4826,7 +4992,7 @@ class HTW_User extends BaseModel
       $skills.='<a href="'.($scalable_content ? site_url('skill/'.$skill->skill_url) : site_url('contractors/browse-by-category/featured_skill/'.$skill->id)).'" class="action yellow small'.($index == $skillsCount-1 ? ' last' : '').'">'.$skill->name.'</a> ';
     }
     return '<div class="mini-profile frame grey" itemscope itemtype="http://schema.org/Person">
-            <a href="'.site_url('profile').$this->user_name.'/#hire-me" itemprop="url"'.(!empty($target) ? ' target="'.$target.'" ' : '').'>
+            <a href="'.site_url('profile').$this->user_name.'/?hire=true#hire-me" itemprop="url"'.(!empty($target) ? ' target="'.$target.'" ' : '').'>
               <div class="hire-me"></div>
               <div class="avatar span-3">
                 <img src="'.$this->avatar(70).'" alt="" class="left" itemprop="image" />
@@ -4923,6 +5089,7 @@ class HTW_User extends BaseModel
     $sc->clicker_id = $this->id;
     $sc->page = socialclick::getPageByUrl( $url )->id;
     $sc->receiver_id = socialclick::getReceiver( $url, $sc->page )->id;
+    $sc->source_id = socialclick::getSourceId($url, $sc->page);
     $sc->ref = 'auto-share';
     $sc->link = $url;
     $sc->created = date('Y-m-d H:i:s');
@@ -5193,6 +5360,36 @@ class HTW_User extends BaseModel
           return (object) $action;
       }
     }
+  }
+
+
+  /**
+  * Return log entries according to the options
+  * refer to basemodel for better documentation
+  */
+  public function logMessageList($messageType, $lastProcessed = null, $options = null)
+  {
+    // If we don't have a populated object, we will exit
+    // This is to make sure that we are only getting
+    // log entries that belong to this user
+    if( !$this->exists() )
+      return array();
+    $ci = & get_instance();
+    $obj = $ci->load->model_temp('systemlog');
+    $table = $obj->_table;
+
+    $objType = SystemLog::getObjectType(get_class($this));
+
+    $conditions['successor'] = null;
+    $conditions['object_type'] = $objType;
+    $conditions['message_type'] = $messageType;
+    $conditions['object_key'] = $this->id;
+    if (!is_null($lastProcessed))
+    {
+      $conditions['modified >='] = $lastProcessed;
+    }
+
+    return $ci->db->where($conditions)->get($table)->result();
   }
 
 
