@@ -17,6 +17,7 @@ class Api extends CI_Controller
     1002 => 'Incorrect username',
     1003 => 'Incorrect password',
     1004 => 'Incorrect username or password',
+    1005 => 'Client version is not supported',
     1010 => 'Requested action is not supported'
   );
 
@@ -45,18 +46,31 @@ class Api extends CI_Controller
   {
     $action = strtolower($action);
 
-    // Special case: a dummy function
-    if( $action == 'ping' )
-      $ret = new response(array('success' => true));
+    // Check that we support this version of the client
+    $version = $this->input->get_post('version');
+    if(!$this->check_supported_client($version))
+    {
+      $ret = new response(array('serverUTC' => time()*1000));
+      $ret->success = false;
+      $ret->error_code = 1005;
+      $ret->message = self::$_ERROR_CODES[1005];
+    }
     else
-      $ret = $this->doAction($action);
+    {
+      // Special case: a dummy function
+      if( $action == 'ping' )
+        $ret = new response(array('success' => true, 'serverUTC' => time()*1000));
+      else
+        $ret = $this->doAction($action);
+    }
 
     $this->load->view('api/response-json', array('data' => $ret->toJSON()));
   }
 
   protected function doAction($action)
   {
-    $ret = new response();
+    //Send the current UTC time on the server to the client so the client can recompute its offset
+    $ret = new response(array('serverUTC' => time()*1000));
 
     // Check if the request is signed with username and password
     $username = $this->input->post('user_name');
@@ -88,10 +102,14 @@ class Api extends CI_Controller
       return $ret;
     }
 
+    // Update user's virtual office version
+    $this->api_user->updateVOLastUpdate($this->input->post('version'));
+
     // Parse requested action
     if( $action != 'checkModelAPI' and method_exists($this, $action) )
     {
       $ret = $this->$action();
+      $ret->serverUTC = time()*1000;
     }
     else
     {
@@ -177,11 +195,22 @@ class Api extends CI_Controller
     $className = $this->input->post('class');
     $ret = $this->checkModelAPI($className, 'apiGet');
 
+    $conditions = $this->input->post('conditions');
+    if(empty($conditions))
+      $conditions = array();
+
     if( $ret->success )
     {
-      $list = $this->$className->apiGet($this->api_user);
-      $ret->data_class = $className;
+      $list = $this->$className->apiGet($this->api_user, $conditions);
       $ret->data = $list;
+
+      if(method_exists($this->$className, 'apiClassName'))
+        $ret->data_class = $this->$className->apiClassName();
+      else
+        $ret->data_class = $className;
+
+      if(method_exists($this->$className, 'apiLastID'))
+        $ret->lastID = $this->$className->apiLastID();
     }
 
     return $ret;
@@ -199,11 +228,11 @@ class Api extends CI_Controller
 
     if( $ret->success )
     {
-      $id = $this->input->post('id');
+      $conditions['id'] = $this->input->post('id');
       $ret->success = false;
       if( $id )
       {
-        $list = $this->$className->apiGet($this->api_user, $id);
+        $list = $this->$className->apiGet($this->api_user, $conditions);
         if( count($list) > 0 )
         {
           $ret->success = true;
@@ -261,6 +290,17 @@ class Api extends CI_Controller
     }
 
     return $ret;
+  }
+
+  /**
+   *  Check that we support the version of the client that is connecting
+   *
+   *  @return bool true if we support the client
+   */
+  protected function check_supported_client($version)
+  {
+    $res = $this->db->query('SELECT `value` FROM `config_properties` WHERE `key`="virtual_office_minimum_version";');
+    return $version >= $res->row()->value;
   }
 
   /**

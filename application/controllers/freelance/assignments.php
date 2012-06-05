@@ -489,7 +489,8 @@ class Assignments extends CI_Controller
       $today_end = date('Y-m-d 23:59:59', strtotime($start_date));
 
       // Convert everything to UTC
-      $start_date = convertLocaltoUTCString($start_date, 'F j,Y');
+      $start_date = date('Y-m-d H:i:s', strtotime($start_date));
+      $start_date = convertLocaltoUTCString($start_date);
 
       $today_start = convertLocaltoUTCString($today_start);
       $today_end = convertLocaltoUTCString($today_end);
@@ -569,7 +570,7 @@ class Assignments extends CI_Controller
       $grouped_updates = array();
 
       // We will add the last end record to working_hours at the end of this for each
-      $end_record = null;
+      $added_end_record = false;
 
       foreach( $messages  as $key => $message)
       {
@@ -590,7 +591,7 @@ class Assignments extends CI_Controller
         }
 
         // if this is the first record add the end time
-        if( count($grouped_updates) == 0 && isset($message->end_timestamp) )
+        if( (!$added_end_record || count($grouped_updates) == 0) && isset($message->end_timestamp) )
         {
           //create stop record
           $stop = (object)array(
@@ -598,7 +599,11 @@ class Assignments extends CI_Controller
               'type'      => workdiary::$_TYPES['stop'],
               'timestamp' => $message->end_timestamp);
 
-          $grouped_updates[] = $stop;
+          // Push stop timestamp to the front of the array
+          array_unshift($grouped_updates, $stop);
+          // $timeTotals[] = strtotime($stop->timestamp);
+
+          $added_end_record = true;
         }
 
         // Puts the start/end timestamps if there is a gap between the updates
@@ -697,7 +702,7 @@ class Assignments extends CI_Controller
 
             $grouped_updates[] = $start;
           }
-          elseif( $message->type == workdiary::$_TYPES['system'] || $message->type == workdiary::$_TYPES['manual'] )
+          elseif( isset($last_start_timestamp) )
           {
             $start = (object)array(
                 'interval'  => 0,
@@ -705,16 +710,23 @@ class Assignments extends CI_Controller
                 'comment'   => null,
                 'type'      => workdiary::$_TYPES['start'],
                 'timestamp' => $last_start_timestamp);
-
-            $grouped_updates[count($grouped_updates) - 1] = $start;
-            $grouped_updates[] = $message;
+            if( $message->type == workdiary::$_TYPES['system'] )
+            {
+              $grouped_updates[count($grouped_updates) - 1] = $start;
+              $grouped_updates[] = $message;
+            }
+            else
+            {
+              $grouped_updates[] = $start;
+              $grouped_updates[] = $message;
+            }
           }
         }
       }
 
       $data['work_diary'] = $grouped_updates;
       $data['end_time_totals'] = $timeTotals;
-      $data['selected_date'] = ( isset($output['new_date']) ) ? convertUTCtoLocalString($output['new_date'], 'F j, Y') : convertUTCtoLocalString($start_date, 'F j, Y');
+      $data['selected_date'] = ( isset($output['new_date']) ) ? convertUTCtoLocalString($output['new_date'], 'F j, Y') : convertUTCtoLocalString($start_date);
       $data['start_date'] = $start_time;
       $data['end_date'] = $end_time;
       $data['working_times'] = $this->assignment->calculateWorkingPercents($start_time, $end_time, $time_scale);

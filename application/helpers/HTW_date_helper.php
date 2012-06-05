@@ -331,7 +331,7 @@
     if( empty($time) || empty($offset) )
       return null;
 
-    $date = DateTime::createFromFormat($format, $time, new DateTimeZone('America/Vancouver'));
+    $date = DateTime::createFromFormat($format, $time, new DateTimeZone('UTC'));
 
     $ci = &get_instance();
     $date->add(DateInterval::createFromDateString($offset . ' seconds'));

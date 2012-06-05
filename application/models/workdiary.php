@@ -46,6 +46,12 @@ class WorkDiary extends BaseModel
   public $overtime;
   /** @var integer */
   public $invoice_id;
+  /** @var long */
+  protected $original_timestamp;
+  /** @var long */
+  protected $original_start_timestamp;
+  /** @var long */
+  protected $original_end_timestamp;
 
 
   public static $_TYPES = array(
@@ -122,18 +128,117 @@ class WorkDiary extends BaseModel
 
     $id = isset($postData['id']) ? $postData['id'] : 0;
 
-    // Prepare timestamps for insertion into the db
-    if(isset($postData['timestamp']))
-      $postData['timestamp'] = gmdate("Y-m-d H:i:s", $postData['timestamp']/1000);
+    // Save the client posted timestamps in the db so we can troubleshoot the offset adjustments if necessary
+    $postData['original_timestamp'] = $postData['timestamp'];
 
     if(isset($postData['start_timestamp']))
-      $postData['start_timestamp'] = gmdate("Y-m-d H:i:s", $postData['start_timestamp']/1000);
+      $postData['original_start_timestamp'] = $postData['start_timestamp'];
 
     if(isset($postData['end_timestamp']))
-      $postData['end_timestamp'] = gmdate("Y-m-d H:i:s", $postData['end_timestamp']/1000);
+      $postData['original_end_timestamp'] = $postData['end_timestamp'];
 
+    // Java does timestamps in milliseconds while PHP uses seconds
+    if(isset($postData['timestamp']))
+      $postData['timestamp'] = round($postData['timestamp']/1000);
+
+    if(isset($postData['start_timestamp']))
+      $postData['start_timestamp'] = round($postData['start_timestamp']/1000);
+
+    if(isset($postData['end_timestamp']))
+      $postData['end_timestamp'] = round($postData['end_timestamp']/1000);
+
+    if(isset($postData['localUTC']))
+      $postData['new_offset'] = round($postData['localUTC']/1000) - $_SERVER['REQUEST_TIME'];
+    else
+      $postData['new_offset'] = 0;
+
+    if(isset($postData['offset']))
+      $postData['old_offset'] = round($postData['offset']/1000);
+    else
+      $postData['old_offset'] = 0;
+
+    // Fix the timestamps
+    // vo_last_update
+    $this->load->helper('date_helper');
+
+    $o_timestamp = $postData['timestamp'] - $postData['old_offset'];
+
+    if(isset($postData['start_timestamp']))
+      $o_start_timestamp = $postData['start_timestamp'] - $postData['old_offset'];
+
+    if(isset($postData['end_timestamp']))
+      $o_end_timestamp = $postData['end_timestamp'] - $postData['old_offset'];
+
+    $n_timestamp = $postData['timestamp'] - $postData['new_offset'];
+
+    if(isset($postData['start_timestamp']))
+      $n_start_timestamp = $postData['start_timestamp'] - $postData['new_offset'];
+
+    if(isset($postData['end_timestamp']))
+      $n_end_timestamp = $postData['end_timestamp'] - $postData['new_offset'];
+
+    // Try to use the offset calculated at the beginning of the interval. If the datetimes are in the future try with new_offset
+    if($o_timestamp <= time() && (!isset($postData['start_timestamp']) || $o_start_timestamp <= time()) && (!isset($postData['end_timestamp']) || $o_end_timestamp <= time()))
+    {
+      // Use Old Offset
+      $postData['timestamp'] = $o_timestamp;
+
+      if(isset($postData['start_timestamp']))
+        $postData['start_timestamp'] = $o_start_timestamp;
+      if(isset($postData['end_timestamp']))
+        $postData['end_timestamp'] = $o_end_timestamp;
+    }
+    else if($n_timestamp <= time() && (!isset($postData['start_timestamp']) || $n_start_timestamp <= time()) && (!isset($postData['end_timestamp']) || $n_end_timestamp <= time()))
+    {
+      // Use New Offset
+      $postData['timestamp'] = $n_timestamp;
+
+      if(isset($postData['start_timestamp']))
+        $postData['start_timestamp'] = $n_start_timestamp;
+
+      if(isset($postData['end_timestamp']))
+        $postData['end_timestamp'] = $n_end_timestamp;
+    }
+    else
+    {
+      // Attach this update to the last update
+      $result = $this->get(array('assignment_id'=> $postData['assignment_id']), array('timestamp'=>'desc'), 1);
+      if(count($result))
+      {
+        $latest = $result[0];
+
+        $offset = 0;
+        if( isset($latest->end_timestamp) )
+        {
+          $last_end = new DateTime($latest->end_timestamp, new DateTimeZone('UTC'));
+          $offset = $postData['start_timestamp'] - $last_end->getTimestamp();
+        }
+
+        $postData['timestamp'] = $postData['timestamp'] - $offset;
+
+        if(isset($postData['start_timestamp']))
+          $postData['start_timestamp'] = $postData['start_timestamp'] - $offset;
+
+        if(isset($postData['end_timestamp']))
+          $postData['end_timestamp'] = $postData['end_timestamp'] - $offset;
+      }
+    }
+
+    // Prepare timestamps for insertion into the db
+    if(isset($postData['timestamp']))
+      $postData['timestamp'] = gmdate("Y-m-d H:i:s", $postData['timestamp']);
+
+    if(isset($postData['start_timestamp']))
+      $postData['start_timestamp'] = gmdate("Y-m-d H:i:s", $postData['start_timestamp']);
+
+    if(isset($postData['end_timestamp']))
+      $postData['end_timestamp'] = gmdate("Y-m-d H:i:s", $postData['end_timestamp']);
+
+    // Map guid to client_guid for insertion into the db
     if(isset($postData['guid']))
       $postData['client_guid'] = $postData['guid'];
+    else
+      $postData['client_guid'] = 0;
 
     if( !$id )
     {
@@ -189,11 +294,6 @@ class WorkDiary extends BaseModel
       // Set the current server date
       $this->created_date = date('Y-m-d H:i:s');
 
-      // For old clients that do not send these.
-      $this->new_offset = empty($this->new_offset) ? 0 : $this->new_offset;
-      $this->old_offset = empty($this->old_offset) ? 0 : $this->old_offset;
-      $this->client_guid = empty($this->client_guid) ? 0 : $this->client_guid;
-
       // are we overtime?
       // we dont check for manual updates here because hoursWorked() takes care
       // of updates with no start/end timestamps.
@@ -206,37 +306,6 @@ class WorkDiary extends BaseModel
       }
 
       $this->save();
-
-      /*
-      // Fix the timestamps
-      // vo_last_update
-
-      $this->load->helper('date_helper');
-      $now = date('Y-m-d H:i:s');
-
-      $this->timestamp = shiftByOffset($this->timestamp, $this->old_offset);
-      if(strtotime($this->timestamp) > strtotime(convertLocaltoUTCString($now))
-      {
-        $this->timestamp = shiftByOffset($this->timestamp, $this->new_offset);
-        if(strtotime($this->timestamp) > strtotime(convertLocaltoUTCString($now))
-        {
-          // Attach this update to the latest.
-
-        }
-        else
-        {
-          $this->start_timestamp = shiftByOffset($this->start_timestamp, $this->old_offset);
-          $this->end_timestamp = shiftByOffset($this->end_timestamp, $this->old_offset);
-        }
-      }
-      else
-      {
-          $this->start_timestamp = shiftByOffset($this->start_timestamp, $this->new_offset);
-          $this->end_timestamp = shiftByOffset($this->end_timestamp, $this->new_offset);
-      }
-
-      $this->save();
-      */
 
       $this->logClassMessage(self::$_LOG_TYPES['update'], $this->type);
 
