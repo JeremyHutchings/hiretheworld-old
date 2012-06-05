@@ -427,7 +427,7 @@ class WorkDiary extends BaseModel
       // Need to recalculate the invoice if it exists
       // What if there are more than one invoices pending
       $this->load->model('ledger');
-      $this->load->model('invoice');
+      $invoice = $this->load->model_temp('invoice', true);
 
       $assignment = $this->assignment();
       $project_id = $assignment->project_get_project_id();
@@ -445,27 +445,27 @@ class WorkDiary extends BaseModel
       {
         if( !empty($this->invoice_id) )
         {
-          $this->invoice->read($this->invoice_id);
-          if( $this->invoice->exists() )
+          $invoice->read($this->invoice_id);
+          if( $invoice->exists() )
           {
             //reverse transactions for the previous bill
-            Ledger::reverseTransactions(false, false, false, false, false, false, $this->invoice->id , false, null);
+            Ledger::reverseTransactions(false, false, false, false, false, false, $invoice->id , false, null);
 
-            $this->invoice->note = 'Overtime Auto Bill for ' . secondsToString($billable_time->overtime, true)->string;
+            $invoice->note = 'Overtime Auto Bill for ' . secondsToString($billable_time->overtime, true)->string;
 
             // Cancel the overtime invoice if amount is < 0
             if( $new_bill_amount->overtime <= 0)
             {
-              $this->invoice->setRawAmount($assignment, $new_bill_amount->overtime);
-              $this->invoice->status = Ledger::$_STATUS['cancelled'];
-              $this->invoice->save();
+              $invoice->setRawAmount($assignment, $new_bill_amount->overtime);
+              $invoice->status = Ledger::$_STATUS['cancelled'];
+              $invoice->save();
             }
             else
             {
-              $this->invoice->setRawAmount($assignment, $new_bill_amount->overtime);
-              $this->invoice->save();
+              $invoice->setRawAmount($assignment, $new_bill_amount->overtime);
+              $invoice->save();
 
-              Ledger::proposeTransfer($this->invoice->amt_total, $employer_id, $project_id, Ledger::$_TYPE['default'], $freelancer_id, $project_id, Ledger::$_TYPE['default'], null, $this->invoice->note, $this->invoice->id);
+              Ledger::proposeTransfer($invoice->amt_total, $employer_id, $project_id, Ledger::$_TYPE['default'], $freelancer_id, $project_id, Ledger::$_TYPE['default'], null, $invoice->note, $invoice->id);
             }
           }
         }
@@ -473,6 +473,9 @@ class WorkDiary extends BaseModel
       else
       {
         // If we have overtime
+        $ci = &get_instance();
+        $overtime_update = $ci->load->model_temp('workdiary', true);
+
         if( $new_bill_amount->overtime > 0 )
         {
           $updates = $this->get(array(
@@ -484,13 +487,14 @@ class WorkDiary extends BaseModel
             'overtime'      => '1'
           ), array('timestamp' => 'asc'), 1);
 
+
+          $overtime_update->load($updates[0]);
+
           $time_worked = $assignment->timeWorked($this->pay_period);
-          $new_time_worked = $time_worked->total + ($updates[0]->end_timestamp - $updates[0]->start_timestamp);
+          $new_time_worked = $time_worked->total + ($overtime_update->end_timestamp - $overtime_update->start_timestamp);
 
           if( secondsToString($new_time_worked)->hours  <= $assignment->contract_terms()->workload )
           {
-            $overtime_update = new self();
-            $overtime_update->load($updates[0]);
             $overtime_update->overtime = 0;
             $overtime_update->save();
           }
@@ -502,33 +506,73 @@ class WorkDiary extends BaseModel
 
         if( !empty($this->invoice_id) )
         {
-          $this->invoice->read($this->invoice_id);
+          $invoice->read($this->invoice_id);
 
-          if( $this->invoice->exists() )
+          if( $invoice->exists() )
           {
             //reverse transactions for the previous bill
-            Ledger::reverseTransactions(false, false, false, false, false, false, $this->invoice->id , false, null);
+            Ledger::reverseTransactions(false, false, false, false, false, false, $invoice->id , false, null);
 
-            $this->invoice->note = 'Auto Bill for ' . secondsToString($billable_time->total, true)->string;
+            $invoice->note = 'Auto Bill for ' . secondsToString($billable_time->total, true)->string;
 
             // Cancel the invoice if new amount is 0
             if( $new_bill_amount->total <= 0)
             {
-              $this->invoice->setRawAmount($assignment, $new_bill_amount->total);
-              $this->invoice->status = Ledger::$_STATUS['cancelled'];
-              $this->invoice->save();
+              $invoice->setRawAmount($assignment, $new_bill_amount->total);
+              $invoice->status = Ledger::$_STATUS['cancelled'];
+              $invoice->save();
             }
             else
             {
-              $this->invoice->setRawAmount($assignment, $new_bill_amount->total);
-              $this->invoice->save();
+              $invoice->setRawAmount($assignment, $new_bill_amount->total);
+              $invoice->save();
 
-              Ledger::proposeTransfer($this->invoice->amt_total, $employer_id, $project_id, Ledger::$_TYPE['default'], $freelancer_id, $project_id, Ledger::$_TYPE['default'], null, $this->invoice->note, $this->invoice->id);
+              Ledger::proposeTransfer($invoice->amt_total, $employer_id, $project_id, Ledger::$_TYPE['default'], $freelancer_id, $project_id, Ledger::$_TYPE['default'], null, $invoice->note, $invoice->id);
             }
           }
         }
+
+        // Update the over time invoice
+        if( $overtime_update->exists() && !empty($overtime_update->invoice_id) )
+        {
+          $invoice->clear();
+          $invoice->read($overtime_update->invoice_id);
+
+          if( $invoice->exists() )
+          {
+            //reverse transactions for the previous bill
+            Ledger::reverseTransactions(false, false, false, false, false, false, $invoice->id , false, null);
+
+            $invoice->note = 'Overtime Auto Bill for ' . secondsToString($billable_time->overtime, true)->string;
+
+            // Cancel the invoice if new amount is 0
+            if( $new_bill_amount->overtime <= 0)
+            {
+              $invoice->setRawAmount($assignment, $new_bill_amount->overtime);
+              $invoice->status = Ledger::$_STATUS['cancelled'];
+              $invoice->save();
+            }
+            else
+            {
+              $invoice->setRawAmount($assignment, $new_bill_amount->overtime);
+              $invoice->save();
+
+              Ledger::proposeTransfer($invoice->amt_total, $employer_id, $project_id, Ledger::$_TYPE['default'], $freelancer_id, $project_id, Ledger::$_TYPE['default'], null, $invoice->note, $invoice->id);
+            }
+          }
+        }
+
+        // Update the invoice ids
+        $this->db->set('invoice_id',  $invoice_id)
+                 ->where('assignment_id', $this->assignment->id)
+                 ->where_in('id', $billable_time->update_ids)
+                 ->update('work_diary');
       }
     }
+
+    // Take this update out of the invoice
+    $this->invoice_id = null;
+    $this->save();
   }
 
   /**
