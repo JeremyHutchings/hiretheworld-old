@@ -2273,7 +2273,8 @@ class HTW_User extends BaseModel
   public function getPageDescription()
   {
     $CI =& get_instance();
-    $CI->load->model(array('skill', 'job'));
+    $skill = $CI->load->model_temp('skill', true);
+    $job = $CI->load->model_temp('job', true);
     $skills = array(); //Init. of skills array for printing at the end
 
     // Check whether the user is an employer or freelancer by using the views in the DB.
@@ -2306,8 +2307,8 @@ class HTW_User extends BaseModel
 
       foreach ($joblist->result() as $item)
       {
-        $CI->job->read($item->id);
-        $result = $CI->job->skills();
+        $job->read($item->id);
+        $result = $job->skills();
         foreach ($result as $result)
         {
           if (count($skills) < 3 && !in_array($result->name, $skills) && $result->category_id)
@@ -2330,8 +2331,8 @@ class HTW_User extends BaseModel
       {
         if (count($skills) < 3)
         {
-          $CI->skill->read($item->id);
-          if (!in_array($item->name, $skills) && $CI->skill->category_id)
+          $skill->read($item->id);
+          if (!in_array($item->name, $skills) && $skill->category_id)
           {
             $skills[]=$item->name;
           }
