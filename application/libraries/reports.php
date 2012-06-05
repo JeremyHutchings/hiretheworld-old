@@ -186,26 +186,23 @@ class reports {
     }
 
     // Apply date filters if necessary
-    $jobDate = '';
-    $contestDate = '';
-    $userDate = '';
-
-    $period = new reportPeriod($startDate, $endDate);
-
+    $jobDate = ' and jobs.project_date IS NOT NULL';
+    $contestDate = ' and contests.project_date IS NOT NULL';
+    $userDate = ' and u.registration_date IS NOT NULL';
     if( $startDate )
     {
-      $startDate = date('Y-m-d', strtotime($startDate));
-      $jobDate .= " and jobs.project_date >= '{$period->startDate()}'";
-      $contestDate .= " and contests.project_date >= '{$period->startDate()}'";
-      $userDate .= " and u.registration_date >= '{$period->startDate()}'";
+      $startDate = date('Y-m-d 00:00:00', strtotime($startDate));
+      $jobDate .= " and jobs.project_date >= '$startDate'";
+      $contestDate .= " and contests.project_date >= '$startDate'";
+      $userDate .= " and u.registration_date >= '$startDate'";
     }
 
     if( $endDate )
     {
-      $endDate = date('Y-m-d', strtotime($endDate));
-      $jobDate .= " and jobs.project_date <= '{$period->endDate()}'";
-      $contestDate .= " and contests.project_date <= '{$period->endDate()}'";
-      $userDate .= " and u.registration_date <= '{$period->endDate()}'";
+      $endDate = date('Y-m-d 23:59:59', strtotime($endDate));
+      $jobDate .= " and jobs.project_date <= '$endDate'";
+      $contestDate .= " and contests.project_date <= '$endDate'";
+      $userDate .= " and u.registration_date <= '$endDate'";
     }
 
     if( $userDate ) $userDate = ' where exists (select * from users u where u.id=uc.user_id'.$userDate.')';
