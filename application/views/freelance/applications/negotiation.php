@@ -280,11 +280,12 @@
               </div>
             <? endif ?>
           <? endif ?>
-          <div class="first left prepend-top">
-
-            <div class="left"><?= form_label('I agree to the <a href="https://hiretheworld.zendesk.com/entries/21448273-payment-for-employers-using-project-timeline" title="Payment for Employers Using Project Timeline">Project timeline payment process</a>.', 'autobillok') ?></div>
-            <div class="left"><?= form_checkbox('autobillok', '', false, 'class="required valign-bottom noqtip"') ?></div>
-          </div>
+          <? if ($latest_terms->isHourly()) : ?>
+            <div class="first left prepend-top">
+              <div class="left"><?= form_label('I agree to the <a href="https://hiretheworld.zendesk.com/entries/21448273-payment-for-employers-using-project-timeline" title="Payment for Employers Using Project Timeline">Project timeline payment process</a>.', 'autobillok') ?></div>
+              <div class="left"><?= form_checkbox('autobillok', '', false, 'class="required valign-bottom noqtip"') ?></div>
+            </div>
+          <? endif ?>
           <?= form_hidden('job_id', $job->id); ?>
           <?= form_hidden('application_id', $application->id); ?>
           <?= form_hidden('terms_id', $latest_terms->id); ?>
