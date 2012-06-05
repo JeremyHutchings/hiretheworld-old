@@ -54,13 +54,16 @@ class Ad extends BaseModel
    *
    * @return {array} : a list of ads for this user
    */
-  public function get()
+  public function get($user)
   {
-    if($this->auth_user->loggedIn())
+    if(empty($user))
+      return false;
+    
+    if($user->loggedIn())
     {
-      if($this->auth_user->isProvider() && !$this->auth_user->isClient())
+      if($user->isProvider() && !$user->isClient())
        $this->db->where('target = '.Ad::$_TARGET['freelancer'].' OR '.'target = '.Ad::$_TARGET['all']);
-      elseif($this->auth_user->isClient() && !$this->auth_user->isProvider())
+      elseif($user->isClient() && !$user->isProvider())
         $this->db->where('target = '.Ad::$_TARGET['employer'].' OR '.'target = '.Ad::$_TARGET['all']);
     }
 

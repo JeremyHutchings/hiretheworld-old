@@ -151,7 +151,7 @@ class Projects extends CI_Controller
       $this->auth_user->save();
     }
     
-    $data['announcements'] = $this->ad->get();
+    $data['announcements'] = $this->ad->get($this->auth_user);
     $data['ad_location'] = Ad::$_LOCATION['browse-projects'];
 
     $data['assets'] = get_assets('projects/browse');
