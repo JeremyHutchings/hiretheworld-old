@@ -59,7 +59,9 @@
         <span class="num-of-projects"><?= $contractor->numberOfAssignments('completed') ?> Projects</span>
         <span class="num-of-projects"><?= $contractor->numberOfTourneysWon() ?> Contests</span>
         <span class="flag"><img src="<?= site_url('application/images/flags/'.$contractor->address()->country()->_uri->flag()) ?>"  title="<?= $contractor->address()->country()->_html->name ?>" /></span>
-        <span class="portfolio-link"><a href="<?= profileLink($contractor, '?portfolio') ?>">View Portfolio</a></span>
+        <? if($contractor->countPortfolio() > 0): ?>
+          <span class="portfolio-link"><a href="<?= profileLink($contractor, '#portfolio') ?>">View Portfolio</a></span>
+        <? endif ?>
       </div>
       <div class="span-14 about">
        <?= nl2br( $contractor->_html->about ) ?>

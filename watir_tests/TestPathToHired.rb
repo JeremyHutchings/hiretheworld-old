@@ -486,6 +486,7 @@ class TestPathToHired < Test::Unit::TestCase
     p2hform_fill_first_page
     p2hfirst_page_asserts
     $b.link(:id, 'from-job-description').click
+    wait_for_ajax
 
     browse_to_register
     register_form_fill_lando

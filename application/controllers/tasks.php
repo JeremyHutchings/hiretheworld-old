@@ -1216,5 +1216,5 @@ class Tasks extends CI_Controller {
 
     sendCronEmail(__FUNCTION__, $numProcessed);
   }
-
+  
 }
