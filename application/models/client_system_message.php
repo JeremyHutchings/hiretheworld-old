@@ -87,7 +87,7 @@ class Client_System_Message extends BaseModel
    *
    * @return {integer}
    */
-  public function apiCount()
+  public function apiLastID()
   {
     $this->db->select_max('id');
     $query = $this->db->get($this->_table);
