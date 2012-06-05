@@ -72,6 +72,7 @@ class Applications extends CI_Controller
   public function view($job_id)
   {
     $this->job->read($job_id);
+
     $this->application = $this->job->candidate($this->auth_user);
 
     // Redirect invited contractors to the job view page
@@ -258,10 +259,18 @@ class Applications extends CI_Controller
       $terms['unit_name']          = ( $this->input->post('unit_name') !== false )          ? $this->input->post('unit_name') : $this->job->unit_name;
 
       // Forcing standard settings
-      if($this->input->post('auto-billing') == 's')
+      if($terms['job_type'] == 'h')
       {
-        $terms['project_timeline'] = 1;
-        $terms['interval'] = 10 * 60000;
+        if($this->input->post('auto-billing') == 's')
+        {
+          $terms['project_timeline'] = 1;
+          $terms['interval'] = 10 * 60000;
+        }
+      }
+      else
+      {
+        $terms['project_timeline'] = 0;
+        $terms['interval'] = 0;
       }
 
       if( isset($terms['delivery']) )
@@ -435,6 +444,7 @@ class Applications extends CI_Controller
       $this->application->apply();
       $this->session->set_usermsg(2, 'Success! You have submitted your application.');
       $this->auth_user->logClassMessage(htw_user::$_LOG_TYPES['applied_to_job'], json_encode(array('job_id' => $this->job->id)));
+      $this->job->owner()->logClassMessage(htw_user::$_LOG_TYPES['got_an_application'], json_encode(array('job_id' => $this->job->id)));
       redirect('freelance/applications/view/'.$this->job->id);
     }
     else

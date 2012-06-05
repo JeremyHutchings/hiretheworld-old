@@ -1,4 +1,4 @@
-<div id="escrow-announcement" class="widget announcement escrow">
+<div id="escrow-announcement" class="ad escrow">
   <h2>3 Fun Facts</h2>
   <h3>Free for Employers:</h3>
   <div class="free">

@@ -34,7 +34,7 @@
         <span class="span-6-5 prepend-3 last header-lg align-right">Freelancer:</span>
         <span class="required-spacer">&nbsp;</span>
         <div class="span-10 header-lg blue">
-          <a href="<?= site_url('profile/').$assignment->provider()->_uri->user_name ?>"><?= $assignment->provider()->_html->displayName() ?></a>
+          <a href="<?= profileLink($assignment->provider()) ?>"><?= $assignment->provider()->_html->displayName() ?></a>
         </div>
       </div>
 

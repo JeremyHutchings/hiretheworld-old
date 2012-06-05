@@ -570,11 +570,14 @@ function get_assets($path)
     case 'projects/browse':
       $assets['scripts']=
         array(
+          'users/announcement-widget.js',
+          'jquery/jquery.cycle.all.js',
           'jquery/modal.js',
           'projects/browse.js'
         );
       $assets['style_sheets']=
         array(
+          'users/announcement-widget.css',
           'HTW/portal.css',
           'HTW/slider.css',
           'HTW/modal.css',
@@ -715,9 +718,9 @@ function get_assets($path)
 
       /* assets for users controller */
     case 'users/home':
-      $assets['style_sheets'] = array('HTW/widget.css', 'HTW/completeness-bar.css', 'HTW/icons.css', 'HTW/sidebar.css', 'HTW/frames.css', 'users/home.css', 'HTW/tri-state-checkbox.css');
+      $assets['style_sheets'] = array('users/announcement-widget.css', 'HTW/widget.css', 'HTW/completeness-bar.css', 'HTW/icons.css', 'HTW/sidebar.css', 'HTW/frames.css', 'users/home.css', 'HTW/tri-state-checkbox.css');
       $assets['category'] = 'home';
-      $assets['scripts'] = array('HTW/widget.js', 'users/path-freelance.js', 'jquery/tristatecheck.min.js');
+      $assets['scripts'] = array('users/announcement-widget.js', 'jquery/jquery.cycle.all.js', 'HTW/widget.js', 'users/path-freelance.js', 'jquery/tristatecheck.min.js');
       break;
     case 'users/home-freelance':
       $assets['style_sheets'] = array('HTW/completeness-bar.css', 'HTW/icons.css', 'HTW/sidebar.css', 'users/path-freelance.css', 'HTW/tri-state-checkbox.css');
@@ -748,6 +751,11 @@ function get_assets($path)
     case 'users/profile':
       $assets['style_sheets'] = array('HTW/frames.css', 'HTW/chosen.css', 'HTW/icons.css', 'HTW/headers.css', 'HTW/button-tabs.css','HTW/modal.css', 'HTW/portal.css', 'HTW/tooltip.css', 'users/profile.css', 'users/relationship.css', 'users/profile-approval.css', 'HTW/pagination.css', 'path-to-x.css', 'freelance/posting-level.css', 'forms/new_credit_card.css', 'forms/registration.css', 'forms/login.css');
       $assets['scripts'] = array('jquery/chosen.jquery.js',  'jquery/modal.js', 'HTW/ip-auto-fill.js', 'HTW/form-helper.js', 'users/profile.js', 'users/activity-list.js', 'jquery/jquery.maskedinput.js', 'forms/payment_verification.js', 'forms/new_credit_card.js', 'forms/registration.js', 'forms/login.js', 'freelance/jobs/create.js', 'users/hire-me.js', 'jquery/jquery.history.js');
+      $assets['category'] = 'settings';
+      break;
+    case 'users/privateProfile':
+      $assets['style_sheets'] = array('HTW/frames.css', 'HTW/icons.css', 'HTW/headers.css', 'users/profile.css');
+      $assets['scripts'] = array();
       $assets['category'] = 'settings';
       break;
     case 'users/profileEdit':
@@ -914,8 +922,12 @@ function get_assets($path)
 
     /*assets for scalable content controller */
     case 'scalable-content/createPage':
-      $assets['style_sheets'] = array_merge($viewCSS, array('scalable-content/mkt.css', 'HTW/featured-in.css', 'HTW/frames.css','HTW/mini-profiles.css','HTW/project-posting.css','scalable-content/keyword-page.css', 'scalable-content/skills-lists.css'));
-      $assets['scripts'] = array('HTW/project-posting.js','scalable-content/keyword-page.js');
+      $assets['style_sheets'] = array_merge($viewCSS, array('HTW/credibility-bar.css', 'scalable-content/mkt.css', 'HTW/featured-in.css', 'HTW/frames.css','HTW/mini-profiles.css','HTW/project-posting.css','scalable-content/keyword-page.css', 'scalable-content/skills-lists.css'));
+      $assets['scripts'] = array('jquery/modal.js', 'HTW/how-it-works.js', 'HTW/project-posting.js','scalable-content/keyword-page.js');
+      $assets['external_scripts']=
+        array(
+          'https://www.youtube.com/player_api'
+        );
       break;
     case 'scalable-content/skills':
       $assets['style_sheets'] = array_merge($viewCSS, array('scalable-content/mkt.css', 'scalable-content/skills-lists.css'));

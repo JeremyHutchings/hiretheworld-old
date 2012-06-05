@@ -1070,7 +1070,6 @@ class Assignment extends BaseProject
     $total_time = $this->timeBillable($period);
     $hours = $total_time / 3600;
 
-  //@TODO
     $amount = $this->application()->bid() * $hours;
     return $amount;
   }

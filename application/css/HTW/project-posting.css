@@ -8,8 +8,9 @@
   float: left;
   position: relative;
   min-height:115px;
+  background-color: #f5f6f7;
 }
-.project-posting.open.highlight
+.project-posting.highlight
 {
   background-color: #FFFFCC;
   border-color: #FFE442;

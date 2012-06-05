@@ -21,7 +21,7 @@
         {
           $invoice->load($invoice_data);
 
-          if ( $invoice->isAction('flag_fail') 
+          if ( $invoice->isAction('flag_fail')
             or ( $this->auth_user->owns($job) && $invoice->isAction('fr_autobill_locked') )
             or ( !$this->auth_user->owns($job) && $invoice->isAction('fr_autobill_review') && $invoice->status == Ledger::$_STATUS['completed'] )
           )
@@ -78,10 +78,10 @@
             $action_approve = 'Make Payment';
             $action_cancel = '';
             $action_final = 'Payment';
-            
+
             if( isset($invoice->project_id) )
             {
-              $pay_week = strtotime('sunday 1 weeks ago', strtotime($created));
+              $pay_week = strtotime('monday last week', strtotime($created));
               $note = '<a href="' . site_url('freelance/assignments/timeline/' . $assignment->id . '/' . date('M d,Y', $pay_week) . '/week'  ) . '">' . $note . '</a>';
             }
           }
