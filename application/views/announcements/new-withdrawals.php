@@ -1,4 +1,4 @@
-<div class="widget announcement" id="withdrawal">
+<div class="ad" id="withdrawal">
   <h2>Two <em>New</em> ways to withdraw earnings</h2>
   <ul>
     <h3><strong>Canadian Residents: </strong></h3>
