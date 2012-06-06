@@ -104,12 +104,16 @@
   // should we show escrow action butons?
   $show_escrow_buttons = (isset($show_escrow_buttons) && $show_escrow_buttons && ($assignment->isActive() || ($this->auth_user->owns($assignment) && $this->auth_user->isHacked())));
 
+  // is the escrow container populated?  Used for display only
+  $escrow_populated = false;
+
   // in escrow amount
   $in_escrow = Invoice::getRawEscrowAmount($assignment->project_get_project_id());
 ?>
 <div class="span-18 prepend-1">
   <div class="escrow-amount-container">
     <? if (!$assignment->contract_terms()->isHourly()): ?>
+      <? $escrow_populated = true ?>
       <div class="escrow-amount">
         <? if ($this->auth_user->owns($job) || $assignment->client()->canVerifyBalance($ledger->summary->total, $assignment->project_get_project_id())): ?>
           In Escrow: <?= money($in_escrow) ?>
@@ -121,6 +125,7 @@
       </div>
     <? endif ?>
     <? if ($show_escrow_buttons): ?>
+      <? $escrow_populated = true ?>
       <? if ($this->auth_user->owns($job)): ?>
         <? if (!$assignment->contract_terms()->isHourly()): ?>
           <a href="#" id="manage-escrow">Manage Escrow</a>
@@ -135,6 +140,7 @@
         <? endif ?>
       <? endif ?>
     <? elseif ($assignment->isEnded() && ($in_escrow)): ?>
+      <? $escrow_populated = true ?>
       <div class="withdraw-escrow-container">
         <? if ($this->auth_user->owns($job)): ?>
           <a href="<?= site_url("freelance/assignments/dispute_escrow/{$assignment->id}") ?>" class="action tiny silver">Withdraw Escrow</a>
@@ -161,7 +167,7 @@
     </div>
   <? elseif ($assignment->isEnded() && ($in_escrow)): ?>
     <? // don't need to do anything here: condition exists for consistency with previous escrow button container condition block ?>
-  <? else: ?>
+  <? elseif ($escrow_populated): ?>
     <hr />
   <? endif ?>
 </div>

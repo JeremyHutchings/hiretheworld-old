@@ -869,10 +869,10 @@ abstract class BaseProject extends BaseModel
     if(empty($this->_project_zoho_id))
       {
         if(!empty($this->_project_name)) $options["Potential Name"] = $this->_project_name;
-        if(!empty($this->_project_owner_id)) $options["Account Name"] = $this->db->where('id', $this->_project_owner_id)->get('users')->row()->user_name;
-        if(!empty($this->_project_date)) $options["Closing Date"] = $this->_project_date;
-        if(!empty($this->_project_status)) $options["Stage"] = $this->_project_status;
-        if(!empty($this->_project_amount)) $options["Amount"] = $this->_project_amount;
+        if(!empty($this->_project_owner_id)) $options["CONTACTID"] = 599778000000086003;
+        if(!empty($this->_project_date)) $options["Closing Date"] = $this->_project_date; //add 7 days
+        if(!empty($this->_project_status)) $options["Stage"] = $this->_project_status; //add proper stage
+        if(!empty($this->_project_amount)) $options["Amount"] = $this->_project_amount*0.1;
 
         $ci = &get_instance();
         $ci->load->library('zoho'); 
@@ -898,7 +898,7 @@ abstract class BaseProject extends BaseModel
       return false;
 
     if(!empty($systemproject->project_name)) $options["Potential Name"] = $systemproject->project_name;
-    if(!empty($systemproject->project_owner_id)) $options["Account Name"] = $this->db->where('id', $systemproject->_project_owner_id)->get('users')->row()->user_name;
+    if(!empty($systemproject->project_owner_id)) $options["Contact Name"] = $this->db->where('id', $systemproject->_project_owner_id)->get('users')->row()->user_name;
     if(!empty($systemproject->project_date)) $options["Closing Date"] = $systemproject->project_date;
     if(!empty($systemproject->project_status)) $options["Stage"] = $systemproject->project_status;
     if(!empty($systemproject->project_amount)) $options["Amount"] = $systemproject->project_amount;
@@ -906,6 +906,27 @@ abstract class BaseProject extends BaseModel
     $ci = &get_instance();
     $ci->load->library('zoho'); 
     $zoho_id = $ci->zoho->update_potential($systemproject->project_zoho_id, $options);     
+  }
+
+  public function addZohoNote($title, $note)
+  {
+
+    if(!$this->exists())
+    return false;
+
+    $systemproject = $this->systemProject();
+
+    if(empty($systemproject->project_zoho_id))
+      return false;
+    if(empty($note))
+      return false;
+    if(empty($title))
+      return false;
+
+    $ci = &get_instance();
+    $ci->load->library('zoho'); 
+    
+    return $ci->zoho->insert_note($systemproject->project_zoho_id, $title, $note);
   }
 
 }

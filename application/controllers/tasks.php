@@ -1102,9 +1102,7 @@ class Tasks extends CI_Controller {
     }
 
     $user_ids = subscription::getSubscribedUsers( $message_types, 'processed ASC' );
-
     $subs_processed = 0;
-
     foreach( $user_ids as $user_id )
     {
       // If we've reached our limit then return
@@ -1122,7 +1120,6 @@ class Tasks extends CI_Controller {
         $eligible_time = empty( $subs->processed ) ? 0 : strtotime( '+24 hours', strtotime($subs->processed) );
         if( $eligible_time > time() )
           continue;
-
         $auto_share_data = array();
         $this->subscription->clear();
         $this->subscription->load( $subs );
@@ -1132,7 +1129,7 @@ class Tasks extends CI_Controller {
           break;
 
         $options['processed'] = $this->subscription->processed;
-        $log_entries = $this->subscription->getLogEntries();
+        $log_entries = $this->subscription->getLogEntries( $options );
         //If there has been activity since the last time we ran this subscription
         if( count($log_entries->data) > 0 )
         {
@@ -1142,7 +1139,9 @@ class Tasks extends CI_Controller {
           {
             // Publish to facebook and save a social click
             if( $this->facebook->publish($auto_share_data['fb']) !== false )
+            {
               $this->user->autoShared('facebook', $auto_share_data['fb']['link']);
+            }
           }
           if( count($auto_share_data) && $this->user->isConnected('twitter') )
           {
@@ -1218,4 +1217,56 @@ class Tasks extends CI_Controller {
     sendCronEmail(__FUNCTION__, $numProcessed);
   }
 
+
+  function increaseEmailLimit ($verification = null)
+  {
+    // UPC code of crystal light.
+    if( $verification != '6810006839' )
+    {
+      return;
+    }
+
+    /* up people who are hired or won a contest or hired someone or posted a contest with that had a winner to max limit */
+    $this->db->query('UPDATE users 
+    JOIN fr_candidates ON users.id = fr_candidates.provider_id AND fr_candidates.status >= 9
+    SET referral_limit = 200
+    WHERE referral_limit < 200');
+
+    $this->db->query('UPDATE users 
+    JOIN fr_jobs ON users.id = fr_jobs.owner_id
+    JOIN fr_candidates ON fr_jobs.id = fr_candidates.job_id AND fr_candidates.status >= 9
+    SET referral_limit = 200
+    WHERE referral_limit < 200');
+
+    $this->db->query('UPDATE users 
+    JOIN dt_entries ON users.id = dt_entries.designer_id
+    JOIN dt_projects_winners ON dt_projects_winners.entry_id = dt_entries.id
+    SET referral_limit = 200
+    WHERE referral_limit < 200');
+
+    $this->db->query('UPDATE users 
+    JOIN dt_projects ON users.id = dt_projects.owner_id
+    JOIN dt_projects_winners ON dt_projects_winners.project_id = dt_projects.id
+    SET referral_limit = 200
+    WHERE referral_limit < 200');
+
+    /* up people who have applied to a job or contest or posted a job to tier 2 */
+    $this->db->query('UPDATE users
+    JOIN fr_candidates ON users.id = fr_candidates.provider_id AND fr_candidates.status < 9
+    JOIN fr_jobs ON fr_candidates.job_id = fr_jobs.id AND fr_jobs.deleted = 0 AND (fr_jobs.status = 4 OR fr_jobs.status = 2)
+    SET referral_limit = 50
+    WHERE referral_limit = 10');
+
+    $this->db->query('UPDATE users
+    JOIN dt_entries ON users.id = dt_entries.designer_id
+    SET referral_limit = 50
+    WHERE referral_limit = 10');
+
+    $this->db->query('UPDATE users 
+    JOIN fr_jobs ON users.id = fr_jobs.owner_id AND deleted = 0 AND (fr_jobs.status = 4 OR fr_jobs.status = 2)
+    SET referral_limit = 50
+    WHERE referral_limit = 10');
+
+  }
+  
 }

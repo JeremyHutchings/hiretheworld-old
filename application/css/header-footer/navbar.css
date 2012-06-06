@@ -79,6 +79,7 @@ ul.dropdown li.hover a.aTop {
   display: block;
   padding-left: 12px;
   padding-right: 20px;
+  height: 48px;
 }
 
 /* Image properties and properties for the logo */

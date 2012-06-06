@@ -602,16 +602,11 @@
     <? endif ?>
   </div>
   <div class="span-5 last widgets">
-    <? if( $this->auth_user->isClient() ): ?>
-      <? $this->load->view('announcements/escrow') ?>
-    <? endif ?>
-    <? if( $this->auth_user->isProvider() ): ?>
-      <? $this->load->view('announcements/new-withdrawals') ?>
-      <? if( empty($this->auth_user->vo_last_update) ): ?>
-        <div class="span-5 last virtual-office">
-          Download the HiretheWorld<br/><a href="<?=site_url('tools') ?>">Virtual Office</a> application
-        </div>
-      <? endif ?>
+    <? $this->load->view('announcements/announcement-widget') ?>
+    <? if( $this->auth_user->isProvider() && empty($this->auth_user->vo_last_update) ): ?>
+      <div class="span-5 last virtual-office">
+        Download the HiretheWorld<br/><a href="<?=site_url('tools') ?>">Virtual Office</a> application
+      </div>
     <? endif ?>
   </div>
 </div>

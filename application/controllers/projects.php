@@ -113,6 +113,7 @@ class Projects extends CI_Controller
    */
   public function browse($username = null, $filter = null)
   {
+    $this->load->model('ad', 'ad', true);
     // If we are searching, then return search results
     if( $username === 'search-projects' )
     {
@@ -149,6 +150,9 @@ class Projects extends CI_Controller
       $this->auth_user->new_projects = 0;
       $this->auth_user->save();
     }
+    
+    $data['announcements'] = $this->ad->get($this->auth_user);
+    $data['ad_location'] = Ad::$_LOCATION['browse-projects'];
 
     $data['assets'] = get_assets('projects/browse');
     $data['page_title'] = 'Find Work';

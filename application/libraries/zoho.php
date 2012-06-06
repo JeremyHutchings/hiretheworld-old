@@ -28,6 +28,46 @@ class zoho
 		return false;
 	}
 
+	function insert_contact($options)
+	{
+		$CI =& get_instance();
+		$CI->load->library('simplexml');
+
+	  $xml ='<?xml version="1.0" encoding="UTF-8" ?><Contacts><row no="1">';
+	  $xml .= $this->makeXML($options);
+	  $xml .='</row></Contacts>';
+
+	  $response = $this->sendRequest('https://crm.zoho.com/crm/private/xml/Contacts/insertRecords', "newFormat=1&duplicateCheck=1&authtoken={$this->auth}&scope=crmapi&xmlData={$xml}");
+	  $response = $CI->simplexml->xml_parse($response);
+
+	  if(!empty($response['result']) && strpos($response['result']['message'], 'successfully') !== false)
+	  {
+			$zoho_id = intval($response['result']['recorddetail']['FL'][0]['@content']);
+			return (!empty($zoho_id) ? $zoho_id : false);
+		}
+		return false;
+	}
+
+	function insert_account($options)
+	{
+		$CI =& get_instance();
+		$CI->load->library('simplexml');
+
+	  $xml ='<?xml version="1.0" encoding="UTF-8" ?><Account><row no="1">';
+	  $xml .= $this->makeXML($options);
+	  $xml .='</row></Account>';
+
+	  $response = $this->sendRequest('https://crm.zoho.com/crm/private/xml/Account/insertRecords', "newFormat=1&duplicateCheck=1&authtoken={$this->auth}&scope=crmapi&xmlData={$xml}");
+	  $response = $CI->simplexml->xml_parse($response);
+
+	  if(!empty($response['result']) && strpos($response['result']['message'], 'successfully') !== false)
+	  {
+			$zoho_id = intval($response['result']['recorddetail']['FL'][0]['@content']);
+			return (!empty($zoho_id) ? $zoho_id : false);
+		}
+		return false;
+	}
+
 	function insert_potential($options)
 	{
 		$CI =& get_instance();

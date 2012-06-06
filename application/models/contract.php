@@ -817,13 +817,15 @@ class Contract extends BaseModel
         'project_timeline' => $job->project_timeline,
         'estimated_end_date' => $job->estimated_end_date,
         'position_title'  => $job->title,
-        'unit_name'       => $job->unit_name
+        'unit_name'       => $job->unit_name,
+        'auto'            => '1'
       ), $this->id, null);
     }
 
     // If any contract terms were proposed - save them.
     // This will also save current record once again.
     $terms['user_id'] = $userId;
+    $terms['auto'] = 0;
     if( count($terms) > 0 ) $this->changeTerms($terms);
 
     return $this;
