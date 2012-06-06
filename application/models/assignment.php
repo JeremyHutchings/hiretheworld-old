@@ -1099,7 +1099,7 @@ class Assignment extends BaseProject
         if (!property_exists($update, 'has_file'))
           $should_include = false;
         else
-          $should_include = ($update->has_file && isset($update->comment) && strlen($update->comment) > 0);
+        $should_include = ($update->has_file && isset($update->comment) && strlen($update->comment) > 0);
 
         if( (($should_include && $update->type == WorkDiary::$_TYPES['auto']) || $include_all)
           && isset($update->start_timestamp) && isset($update->end_timestamp)

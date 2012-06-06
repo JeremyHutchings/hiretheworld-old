@@ -22,12 +22,12 @@
     <? $type_class = strtolower($updateObject->typeName()); ?>
     <?
       $background = '';
+      if ( $updateObject->is('rejected') )
+        $background = 'back-red';
       if( $updateObject->is('delayed') )
         $background = 'back-grey';
       if ( $updateObject->is('pending') )
         $background = 'back-yellow';
-      if ( $updateObject->is('overtime') || $updateObject->is('rejected') )
-        $background = 'back-red';
     ?>
     <? $narrow_class = (!$updateObject->file()->exists() ||  ($updateObject->is('delayed') && $this->auth_user->owns($assignment))) ? 'narrow' : ''; ?>
     <? $red_text = ( $updateObject->is('overtime') || $updateObject->is('pending') || $updateObject->is('delayed') ) ? 'urgent' : '' ?>

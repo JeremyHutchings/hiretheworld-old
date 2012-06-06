@@ -294,12 +294,14 @@ class WorkDiary extends BaseModel
       // Set the current server date
       $this->created_date = date('Y-m-d H:i:s');
 
+
       // are we overtime?
       // we dont check for manual updates here because hoursWorked() takes care
       // of updates with no start/end timestamps.
       $terms = $assignment->contract_terms();
       $new_time = $assignment->timeWorked(null,$this) ;
-      if( ($new_time->sum > ($terms->workload * 60 * 60)) && $terms->workload != 0 )
+
+      if( $new_time->sum > ($terms->workload* 60 * 60)) && $terms->workload != 0 )
       {
         $this->overtime = '1';
       }

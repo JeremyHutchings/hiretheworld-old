@@ -89,6 +89,8 @@ class HTW_User extends BaseModel
   var $timezone;
   /** @var int */
   var $time_offset;
+  /** @var int */
+  var $referral_limit;
 
   /**#@-*/
   /**

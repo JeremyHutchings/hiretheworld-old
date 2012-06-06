@@ -5,7 +5,7 @@
     $background = 'back-grey';
   if ( $updateObject->is('pending') )
     $background = 'back-yellow';
-  if ( $updateObject->is('overtime') || $updateObject->is('rejected') )
+  if ( $updateObject->is('rejected') )
     $background = 'back-red';
 ?>
 <? $collapsed_class = (isset($collapsed) && $collapsed === true) ? 'no-border' : '';

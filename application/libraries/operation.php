@@ -1636,7 +1636,7 @@ class Operation
 
     // OT invoices will never get auto triggered.
     if( !$isOvertime )
-      $invoice->trigger_date = date('Y-m-d 00:00:00', strtotime('next ' . self::$_REVIEW_PERIOD_START_DAY . ' + ' . self::$_REVIEW_PERIOD_LENGTH . ' days'));
+      $invoice->trigger_date = date('Y-m-d 00:00:00', strtotime('this ' . self::$_REVIEW_PERIOD_START_DAY . ' + ' . self::$_REVIEW_PERIOD_LENGTH . ' days'));
 
     $invoice->save();
 
@@ -1702,7 +1702,7 @@ class Operation
     $invoice->secondary_user_id = $assignment->provider_id;
     $invoice->action = Invoice::$_ACTION['fr_autobill_paid'];
     $invoice->status = Ledger::$_STATUS['proposed'];
-    $invoice->trigger_date = date('Y-m-d 00:00:00', strtotime('next '. self::$_SECURITY_PERIOD_START_DAY . ' + ' . self::$_SECURITY_PERIOD_LENGTH . ' days'));
+    $invoice->trigger_date = date('Y-m-d 00:00:00', strtotime('this '. self::$_SECURITY_PERIOD_START_DAY . ' + ' . self::$_SECURITY_PERIOD_LENGTH . ' days'));
 
     $invoice->save();
 
