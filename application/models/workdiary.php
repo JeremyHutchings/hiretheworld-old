@@ -303,6 +303,10 @@ class WorkDiary extends BaseModel
       {
         $this->overtime = '1';
       }
+      else
+      {
+        $this->overtime = '0';
+      }
 
       $this->save();
 
@@ -513,6 +517,7 @@ class WorkDiary extends BaseModel
       {
         if( !empty($this->invoice_id) )
         {
+          $invoice->clear();
           $invoice->read($this->invoice_id);
           if( $invoice->exists() )
           {
@@ -540,40 +545,21 @@ class WorkDiary extends BaseModel
       }
       else
       {
-        // If we have overtime
-        $ci = &get_instance();
-        $overtime_update = $ci->load->model_temp('workdiary', true);
-
+        // If there is OT to be billed we need to find all OT updates and try to
+        // relace the currently deleted update with a OT update(s) that fit.
         if( $new_bill_amount->overtime > 0 )
         {
-          $updates = $this->get(array(
-            'deleted'       => 0,
-            'assignment_id' => $this->assignment_id,
-            'pay_period'    => $this->pay_period,
-            'status'        => self::$_STATUS['approved'],
-            'type'          => array(self::$_TYPES['auto'], self::$_TYPES['time']),
-            'overtime'      => '1'
-          ), array('timestamp' => 'asc'), 1);
 
-
-          $overtime_update->load($updates[0]);
-
-          $time_worked = $assignment->timeWorked($this->pay_period);
-          $new_time_worked = $time_worked->total + ($overtime_update->end_timestamp - $overtime_update->start_timestamp);
-
-          if( secondsToString($new_time_worked)->hours  <= $assignment->contract_terms()->workload )
-          {
-            $overtime_update->overtime = 0;
-            $overtime_update->save();
-          }
+          $ot_invoice = $assignment->adjustUpdates($this->pay_period);
 
           // Re-Calcualte the new values.
-          $billable_time = $assignment->timeBillable($this->pay_period);
-          $new_bill_amount = $assignment->amountBillable($this->pay_period);
+          $billable_time = $assignment->timeBillable($this->pay_period, false, null, true);
+          $new_bill_amount = $assignment->amountBillable($this->pay_period, true);
         }
 
         if( !empty($this->invoice_id) )
         {
+          $invoice->clear();
           $invoice->read($this->invoice_id);
 
           if( $invoice->exists() )
@@ -600,8 +586,8 @@ class WorkDiary extends BaseModel
           }
         }
 
-        // Update the over time invoice
-        if( $overtime_update->exists() && !empty($overtime_update->invoice_id) )
+        // Update the over time invoice if it is set
+        if( $ot_invoice )
         {
           $invoice->clear();
           $invoice->read($overtime_update->invoice_id);
@@ -631,8 +617,8 @@ class WorkDiary extends BaseModel
         }
 
         // Update the invoice ids
-        $this->db->set('invoice_id',  $invoice_id)
-                 ->where('assignment_id', $this->assignment->id)
+        $this->db->set('invoice_id',  $this->invoice_id)
+                 ->where('assignment_id', $this->assignment_id)
                  ->where_in('id', $billable_time->update_ids)
                  ->update('work_diary');
       }

@@ -111,7 +111,7 @@
           </div>
         <? endif ?>
         <div class="update-date">
-            <span class="start-time"><?= date('g:ia', strtotime(convertUTCtoLocalString($updates[count($updates) - 1]->timestamp))) ?>+</span><span class="update-time hidden"><?= date('g:ia', strtotime($updateObject->timestamp)) ?></span>,&nbsp;<span class="update-type"><?= $updateObject->typeName() ?></span>
+            <span class="start-time"><?= date('g:ia', strtotime($updates[count($updates) - 1]->timestamp)) ?>+</span><span class="update-time hidden"><?= date('g:ia', strtotime($updateObject->timestamp)) ?></span>,&nbsp;<span class="update-type"><?= $updateObject->typeName() ?></span>
             <? if( $updateObject->is('delayed') ) : ?>
               <br />
               <em>Delayed</em>

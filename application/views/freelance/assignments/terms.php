@@ -91,7 +91,10 @@
   <div class="span-17  prepend-top">
     <span class="span-5 last header-normal">Maximum hours per week:</span>
     <span class="span-5 prepend-quarter last header-lg">
-      <span class="workload-hours"><?= $terms->workload ?></span> Hours/week <?= $this->auth_user->owns($job) ? '<a class="cap-btn" href="#">change</a>' : '' ?>
+      <span class="workload-hours"><?= $terms->workload == 0 ? 'Unlimited' : $terms->workload ?></span> Hours/week
+      <? if( $this->auth_user->owns($job) ) : ?>
+        <a class="cap-btn" href="#">change</a> <?= zenhelp(false, 'The new hourly limit will not be applied to the previous working weeks. Go to the <a href="' . site_url('freelance/assignments/payments/' . $assignment->id) . '" alt="Payments">payments</a> tab to approve previous overtime invoices.') ?>
+      <? endif ?>
     </span>
   </div>
   <div class="span-17 hourly-cap hidden">
