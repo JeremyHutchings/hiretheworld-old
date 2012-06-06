@@ -193,7 +193,7 @@ class Contract extends BaseModel
     $userId = self::checkId($user);
     if( !$userId ) return array();
 
-    $this->db->join('fr_contract_terms', 'fr_candidates.id = fr_contract_terms.application_id');
+    $this->db->join('fr_contract_terms', 'fr_candidates.terms_id = fr_contract_terms.id');
 
     $condition = array('provider_id' => $userId);
     $conditions = array_merge($conditions, $condition);
