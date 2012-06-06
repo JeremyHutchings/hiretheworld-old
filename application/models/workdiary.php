@@ -299,7 +299,6 @@ class WorkDiary extends BaseModel
       // of updates with no start/end timestamps.
       $terms = $assignment->contract_terms();
       $new_time = $assignment->timeWorked(null,$this) ;
-
       if( (secondsToString($new_time->sum)->hours > $terms->workload) && $terms->workload != 0 )
       {
         $this->overtime = '1';
