@@ -782,8 +782,14 @@ class Contract extends BaseModel
    */
   public function saveDraft($jobId, $user, $coverLetter, $terms)
   {
+    if( empty($jobId) )
+      return false;
+
     if( is_object($user) ) $userId = $user->getPK();
     else $userId = $user;
+
+    if( empty($userId) )
+      return false;
 
     // We don't support multiple applications for the same contractor for now,
     // so whenever a new application  is created, if there is a previous
