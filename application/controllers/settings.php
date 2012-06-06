@@ -569,6 +569,8 @@ class Settings extends CI_Controller {
 
     if (count($u_links) > 0) {
       $this->users_links->read($u_links[0]->id);
+      redirect('settings/social');
+      return;
     }
 
     if (count($u_links) == 0) {

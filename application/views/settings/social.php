@@ -23,7 +23,7 @@
           <p class="sub">https://www.hiretheworld.com/profile/<? echo($this->auth_user->user_name).'/' ?></p>
           <img class="avatar" src = "<?= $this->auth_user->avatar() ?>" />
           <p class="author">by <? echo($this->auth_user->first_name.' '.$this->auth_user->last_name) ?></p>
-          <p>Browse <? echo($this->auth_user->first_name.' '.$this->auth_user->last_name.'\'s profile and view their logo design, website design, stationary design and other design entries.') ?></p>
+          <p><?= $this->auth_user->getPageDescription(); ?></p>
         </div>
       </div>
       <br />
@@ -104,12 +104,13 @@
     <div id="step3" class="prepend-top span-19">
       <h3 class="span-18 step">Step 3: Integrate with Google+ and Google Search Results</h3>
       <hr />
+      <img src="<?= site_url('application/images/google-plus/gplusST.jpg') ?>" alt="link googleplus with HiretheWorld" />
       <p>
         Follow these <strong><em>simple steps</em></strong> to add your Hiretheworld activity as an <strong><em>authorship search result</em></strong> in Google's search engine:
       </p>
         <strong>
           <span class="large left append-quarter">1. Paste your google+ profile page address:
-            <input type="text" name="url" value="" maxlength="250" class="span-8" placeholder="https://plus.google.com/<your-user-profile-number>" />
+            <input type="text" name="url" value="" id="url" maxlength="250" class="span-8 gplus" placeholder="https://plus.google.com/<your-user-profile-number>" />
           </span>
         </strong>
 
