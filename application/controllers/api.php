@@ -210,7 +210,11 @@ class Api extends CI_Controller
         $ret->data_class = $className;
 
       if(method_exists($this->$className, 'apiLastID'))
+      {
         $ret->lastID = $this->$className->apiLastID();
+        if(empty($ret->lastID))
+          $ret->lastID = 0;
+      }
     }
 
     return $ret;
