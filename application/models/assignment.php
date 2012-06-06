@@ -963,9 +963,6 @@ class Assignment extends BaseProject
     if( !$this->exists() )
       return 0;
 
-    if( $period === null )
-      $period = date('YW');
-
 
     // using the same timeBillable rules here
     // but forcing the function to inlclude all updates instead of only approved
@@ -1022,8 +1019,8 @@ class Assignment extends BaseProject
 
     // We may want to include an extra update that does not exist in the
     // database. This is used when we first receive an update.
-    if($extra = !empty($include_extra_update))
-      $updates[] = $include_extra_update;
+    if(!empty($include_extra_update))
+      array_unshift($updates, $include_extra_update);
 
     // Should not autobill hourly jobs
     if( $terms->job_type != 'h' )

@@ -118,7 +118,7 @@
                 elseif ( $invoice->isAction('fr_autobill_overtime') )
                 {
                   $action_href = 'href="' . site_url("freelance/assignments/cancelEscrowRequest/{$assignment->id}/{$transaction_id}") . '"';
-                  $action_field .= " <a $action_class $action_href>Cancel</a>";
+                  $action_field .= " <a $action_class $action_href>Decline</a>";
                 }
                 else
                 {

@@ -737,21 +737,21 @@ class Tasks extends CI_Controller {
                    ->update('work_diary');
         }
 
-        // // EMAIL THE EMPLOYER
-        // $data['recipients'] = $this->assignment->owner()->email_address;
-        // $data['subject'] = 'You have been auto billed for your job "'. $this->assignment->job()->_html->title.'"';
-        // $data['assignment'] = $this->assignment;
-        // $data['bill_amount'] = $bill_amount;
-        // $data['bill_time'] = $bill_time;
-        // sendMassEmail('emails/freelance-auto-bill-employer', $data);
+        // EMAIL THE EMPLOYER
+        $data['recipients'] = $this->assignment->owner()->email_address;
+        $data['subject'] = 'You have been auto billed for your job "'. $this->assignment->job()->_html->title.'"';
+        $data['assignment'] = $this->assignment;
+        $data['bill_amount'] = $bill_amount;
+        $data['bill_time'] = $bill_time;
+        sendMassEmail('emails/freelance-auto-bill-employer', $data);
 
-        // // EMAIL THE FREELANCER
-        // $data['recipients'] = $this->assignment->provider()->email_address;
-        // $data['subject'] = 'Review period for job "'. $this->assignment->job()->_html->title.'" has started';
-        // $data['assignment'] = $this->assignment;
-        // $data['bill_amount'] = $bill_amount;
-        // $data['bill_time'] = $bill_time;
-        // sendMassEmail('emails/freelance-auto-bill-freelancer', $data);
+        // EMAIL THE FREELANCER
+        $data['recipients'] = $this->assignment->provider()->email_address;
+        $data['subject'] = 'Review period for job "'. $this->assignment->job()->_html->title.'" has started';
+        $data['assignment'] = $this->assignment;
+        $data['bill_amount'] = $bill_amount;
+        $data['bill_time'] = $bill_time;
+        sendMassEmail('emails/freelance-auto-bill-freelancer', $data);
 
         $processed_objects++;
       }
