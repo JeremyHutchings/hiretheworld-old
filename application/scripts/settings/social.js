@@ -26,6 +26,9 @@ $(function(){
     $(this).submit();
   });
 
+  // Run google plus url validation
+  $("#social-sharing").validate();
+
   // expanding and collapsing the
   // help for social connect
   $('.open-close-btn').click(function(ev) {

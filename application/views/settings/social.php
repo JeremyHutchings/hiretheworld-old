@@ -88,7 +88,7 @@
         We will <strong><em>Never Ever</em></strong> post to your Facebook, Twitter or LinkedIn account <strong><em>without your permission</em></strong>. You can set your permissions here:
       </p>
     </div>
-    <form id="social-sharing" method="post" action="<?= site_url('settings/saveSocialSettings') ?>">
+    <form id="social-sharing" name="social-sharing" method="post" action="<?= site_url('settings/saveSocialSettings') ?>">
       <? foreach( htw_user::$_SHARE_ACTIONS as $action ): $action = (object) $action ?>
         <div class="prepend-top">
           <a href="#" class="checkbox span-19 append-bottom <?= $this->auth_user->isSharing($action)? 'checked' : '' ?>" data-action="<?= $action->id ?>">
@@ -110,7 +110,7 @@
       </p>
         <strong>
           <span class="large left append-quarter">1. Paste your google+ profile page address:
-            <input type="text" name="url" value="" id="url" maxlength="250" class="span-8 gplus" placeholder="https://plus.google.com/<your-user-profile-number>" />
+            <input type="text" name="url" id="url" maxlength="250" class="span-8 gplus" placeholder="https://plus.google.com/<your-user-profile-number>" />
           </span>
         </strong>
 

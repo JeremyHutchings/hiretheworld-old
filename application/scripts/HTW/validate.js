@@ -314,6 +314,11 @@ jQuery.validator.addMethod("limitedcreditcard", function(value, element) {
 }, "Please enter a valid Visa or MasterCard number"
 );
 
+// validate url on google plus social tabs
+jQuery.validator.addMethod("gplus", function(value, element) {
+  return this.optional(element) ||  /^https:\/\/plus.google.com\/[0-9]/.test(value);
+}, "The address should be similar to: https://plus.google.com/1234567890");
+
 // setting defaults for le validator
 jQuery.validator.setDefaults({
   errorClass: 'error-message',
