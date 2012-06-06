@@ -958,7 +958,7 @@ class Assignment extends BaseProject
    * @param WorkDiary $include_extra_update
    * @return integer total seconds
    */
-  public function timeWorked($period = null, $include_extra_update = null)
+  public function timeWorked($period = null, $include_extra_update = null, $recalculate = false)
   {
     if( !$this->exists() )
       return 0;
@@ -970,7 +970,7 @@ class Assignment extends BaseProject
     // using the same timeBillable rules here
     // but forcing the function to inlclude all updates instead of only approved
     // updates
-    $time = $this->timeBillable($period, true, $include_extra_update);
+    $time = $this->timeBillable($period, true, $include_extra_update, $recalculate);
 
     return $time;
   }
@@ -979,10 +979,12 @@ class Assignment extends BaseProject
    * Amount of time billable for the provided pay period
    *   defaults to current pay period
    *
+   * recalculate forces a re calculate ignoring the indexed values.
+   *
    * @param  string    $period    YYYYWW
    * @return {integer}            total seconds
    */
-  public function timeBillable($period = null, $include_all = false, $include_extra_update = null)
+  public function timeBillable($period = null, $include_all = false, $include_extra_update = null, $recalculate = false)
   {
     if( !$this->exists() )
       return 0;
@@ -993,7 +995,7 @@ class Assignment extends BaseProject
     $extra = !empty($include_extra_update) && isset($include_extra_update->timestamp) ? $include_extra_update->timestamp : '0';
     $index = $this->createIndex( $this->id, $period, ($include_all ? 'include_all': ''), $extra, 'time_billable' );
 
-    if( isset($this->_custom_vars[$index]) )
+    if( isset($this->_custom_vars[$index]) && !$recalculate )
       return $this->_custom_vars[$index];
 
     $this->load->model('workdiary');
@@ -1144,9 +1146,9 @@ class Assignment extends BaseProject
    * @param  {string} $period YYYYWW
    * @return {integer} total dollar value
    */
-  public function amountBillable($period = null)
+  public function amountBillable($period = null, $recalculate = false)
   {
-    $time = $this->timeBillable($period);
+    $time = $this->timeBillable($period, false, null, $recalculate);
 
     $total_hours = $time->total / 3600;
     $overtime_hours = $time->overtime / 3600;
@@ -1160,6 +1162,71 @@ class Assignment extends BaseProject
     );
 
     return $amount;
+  }
+
+  /**
+   * Will go through all OT updates for a pay period to see if they are still
+   * in overtime. if not it, will set overtime on the update to 0 and return
+   * the invoice id set on the update.
+   *
+   * used when an updates is deleted, or when hourly cap is changed by the
+   * employer
+   *
+   * @param  integer $period YYYYWW
+   */
+  public function adjustUpdates($period = null)
+  {
+    if( !$this->exists() )
+      return 0;
+
+    if( $period === null )
+      $period = date('YW');
+
+    $ci = &get_instance();
+    $overtime_update = $ci->load->model_temp('workdiary', true);
+
+    $overtime_updates = $overtime_update->get(array(
+      'deleted'       => 0,
+      'assignment_id' => $this->id,
+      'pay_period'    => $period,
+      'status'        => WorkDiary::$_STATUS['approved'],
+      'type'          => array(WorkDiary::$_TYPES['auto'], WorkDiary::$_TYPES['time']),
+      'overtime'      => '1'
+    ), array('timestamp' => 'asc'));
+
+
+    $time_worked = $this->timeWorked($period, null, true);
+    $new_time_worked = $time_worked->total;
+
+    $terms = $this->contract_terms();
+
+    foreach($overtime_updates as $update)
+    {
+      $overtime_update->load($update);
+
+      $new_time_worked += ($overtime_update->end_timestamp - $overtime_update->start_timestamp);
+
+      if( (secondsToString($new_time_worked)->hours  <= $terms->workload) || $terms->workload == 0 )
+      {
+        $overtime_update->overtime = 0;
+        $overtime_update->save();
+      }
+      else
+      {
+        // As soon as we have an update that makes time worked more than
+        // workload stop the loop
+        break;
+      }
+    }
+
+    if( $overtime_update->exists() && !empty($overtime_update->invoice_id) )
+    {
+      return $overtime_update->invoice_id;
+    }
+    else
+    {
+      return null;
+    }
   }
 
   /**

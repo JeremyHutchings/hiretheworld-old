@@ -819,6 +819,8 @@ class Assignments extends CI_Controller
       $terms->workload = $workload;
       $terms->save();
 
+      $this->assignment->adjustUpdates();
+
       $success = true;
       $data['workload'] = $workload;
     }

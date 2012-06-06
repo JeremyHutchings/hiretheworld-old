@@ -8,7 +8,7 @@
         <form id="workload-form" method="post" action="<?= site_url('freelance/assignments/changeCap/' . $assignment->id) ?>">
           <? $terms = $assignment->contract_terms() ?>
           <?= form_hidden('min_cap', secondsToString($assignment->timeWorked()->total + ($terms->interval / 1000))->hours) ?>
-          <div class="span-4 right"><a href="#" class="cap-btn">Change working hours cap</a></div>
+          <div class="span-4 right"><a href="#" class="cap-btn">Change maximum hours limit</a> <?= zenhelp(false, 'The new hourly limit will not be applied to the previous working weeks. Go to the <a href="' . site_url('freelance/assignments/payments/' . $assignment->id) . '" alt="Payments">payments</a> tab to approve previous overtime invoices.') ?></div>
           <div class="span-17 hourly-cap hidden">
             <?= form_radio('workload_setting', 'u', true, 'id="workload_unlimited" class="not-required" ' . ($terms->workload == 0 || empty($terms->workload) ? 'checked' : '')) ?>
             <?= form_label('Unlimited', 'workload_unlimited', array('class'=>'radio not-required')) ?>

@@ -17,9 +17,11 @@ class Operation
 
   // review period for auto billing
   public static $_REVIEW_PERIOD_LENGTH = 4;
+  public static $_REVIEW_PERIOD_START_DAY = 'monday';
 
   // security period for auto billing
   public static $_SECURITY_PERIOD_LENGTH = 6;
+  public static $_SECURITY_PERIOD_START_DAY = 'friday';
 
   /**
    * Constructor
@@ -1631,7 +1633,11 @@ class Operation
     $invoice->action =  ($isOvertime) ? Invoice::$_ACTION['fr_autobill_ot_in_review'] : Invoice::$_ACTION['fr_autobill_in_review'];
     $invoice->note = $note;
     $invoice->status = Ledger::$_STATUS['proposed'];
-    $invoice->trigger_date = date('Y-m-d 00:00:00', strtotime('+' . self::$_REVIEW_PERIOD_LENGTH . ' days'));
+
+    // OT invoices will never get auto triggered.
+    if( !$isOvertime )
+      $invoice->trigger_date = date('Y-m-d 00:00:00', strtotime('next ' . self::$_REVIEW_PERIOD_START_DAY . ' + ' . self::$_REVIEW_PERIOD_LENGTH . ' days'));
+
     $invoice->save();
 
     $employer_id = $assignment->client()->id;
@@ -1696,7 +1702,7 @@ class Operation
     $invoice->secondary_user_id = $assignment->provider_id;
     $invoice->action = Invoice::$_ACTION['fr_autobill_paid'];
     $invoice->status = Ledger::$_STATUS['proposed'];
-    $invoice->trigger_date = date('Y-m-d 00:00:00', strtotime('+' . self::$_SECURITY_PERIOD_LENGTH . ' days'));
+    $invoice->trigger_date = date('Y-m-d 00:00:00', strtotime('next '. self::$_SECURITY_PERIOD_START_DAY . ' + ' . self::$_SECURITY_PERIOD_LENGTH . ' days'));
 
     $invoice->save();
 

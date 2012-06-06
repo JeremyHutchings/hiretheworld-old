@@ -135,7 +135,7 @@ class Invoice extends BaseModel
     'fr_posting_payment'      => 0x02200004,
     'fr_autobill_in_review'   => 0x02400018,  // system autobill pending
     'fr_autobill_paid'        => 0x02400028,  // system autobill released
-    'fr_autobill_ot_in_review'=> 0x02400048,  // system autobill pending
+    'fr_autobill_ot_in_review'=> 0x02400058,  // system autobill pending
 
     // design contest constants
     'dc_payment'              => 0x00000001,
