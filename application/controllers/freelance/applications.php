@@ -299,7 +299,7 @@ class Applications extends CI_Controller
       }
 
       // Save draft application. If the file upload fails, the application will remain draft
-      $this->application->saveDraft( $this->job->id, $this->auth_user->id, $coverLetter, $terms );
+      $this->application = $this->application->saveDraft( $this->job->id, $this->auth_user->id, $coverLetter, $terms );
 
       $ret = array(
         'success' => true,
@@ -315,7 +315,7 @@ class Applications extends CI_Controller
       $save_comment = ( !empty($coverLetter)  || (!empty( $_FILES ) and !empty($_FILES['attachment']['name'])) );
 
       // Get latest comment
-      $comments = $this->comment->application($this->application, array('comments.date'=>'desc'), array('comments.user_id'=> $this->application->provider_id), 1);
+      $comments = $this->comment->application($this->application, array('comments.date'=>'desc'), array('comments.user_id'=> $this->auth_user->id), 1);
       if(count($comments) > 0)
       {
         $this->comment->load($comments[0]);
@@ -323,7 +323,7 @@ class Applications extends CI_Controller
       else
       {
         $this->comment->clear();
-        $this->comment->user_id = $this->application->provider_id;
+        $this->comment->user_id = $this->auth_user->id;
 
         if($save_comment)
           $this->comment->toApplication($this->application);
