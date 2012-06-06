@@ -1998,7 +1998,7 @@ class Job extends BaseProject
       $this_type = '<img src="'.site_url('application/images').'icon-jobs-perunit.png" alt="'.($showStatus ? ($this->status == self::$_STATUS['open'] ? 'Open' : 'Closed' ): '').' Per Unit Freelance Project" title="'.($showStatus ? ($this->status == self::$_STATUS['open'] ? 'Open' : 'Closed' ): '').' Per Unit Freelance Project" class="project-icon">';
 
     return
-    '<div class="project-posting '.($showStatus ? ($this->status == self::$_STATUS['open'] ? 'open' : 'closed' ) : '').($this->project_get_display() ? ' highlight' : '' ).'">
+    '<div class="project-posting '.($showStatus ? ($this->status == self::$_STATUS['open'] ? 'open' : 'closed' ) : '').($this->project_get_display() && $this->status == self::$_STATUS['open'] ? ' highlight' : '' ).'">
             <div class="title-box">'
               .$this_type.
               '<a href="'.createFreelanceJobURL($this).'" class="large">'.$this->title.'</a>
