@@ -706,11 +706,6 @@ class Tasks extends CI_Controller {
       $invoice_time = secondsToString($billable_time->total, true);
       $overtime_invoice_time = secondsToString($billable_time->overtime, true);
 
-      echo $this->assignment->id;
-
-      $this->htw_debug->dump($billable_time);
-      $this->htw_debug->dump($bill_amount);
-
       $note = 'Auto Bill for ' . $invoice_time->string;
       $overtime_note = 'Overtime Auto Bill for ' . $overtime_invoice_time->string;
 

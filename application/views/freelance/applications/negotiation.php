@@ -122,7 +122,7 @@
                 <?= form_label('Limited', 'workload_limited', array('class'=>'radio not-required')) ?>
                 <input type="text" name="workload" value="<?= $latest_terms->workload > 0 ? $latest_terms->workload : '' ?>" class="workload_hours" id="workload_hours" /><?= form_label('hours/week', 'workload_hours', array('class'=>'radio not-required')) ?>
               <? else : ?>
-                <?= $latest_terms->workload ?>
+                <?= $latest_terms->workload == 0 ? 'Unlimited' : $latest_terms->workload ?>
               <? endif ?>
             </div>
             <?= $changed['workload'] ? $changed_text : '' ?>
