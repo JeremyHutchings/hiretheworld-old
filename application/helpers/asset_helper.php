@@ -739,6 +739,10 @@ function get_assets($path)
       $assets['style_sheets'] = array();
       $assets['scripts'] = array('users/forgot.js');
       break;
+    case 'users/expectations-page':
+      $assets['style_sheets'] = array('users/expectations-page.css');
+      $assets['scripts'] = array('users/expectations-page.js');
+      break;
     case 'users/browse':
       $assets['style_sheets'] = array('users/browse.css', 'HTW/portal.css', 'HTW/tooltip.css', 'HTW/rating.css', 'users/relationship.css', 'HTW/pagination.css', 'HTW/modal.css');
       $assets['scripts'] = array('jquery/modal.js', 'jquery/rating.js', 'users/browse.js', 'users/relationship.js');
