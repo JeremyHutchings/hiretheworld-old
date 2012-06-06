@@ -123,7 +123,8 @@ class Contract extends BaseModel
     'fr_candidates.provider_title'  => 'name',
     'fr_candidates.terms_id'        => 'terms_id',
     'fr_contract_terms.interval'    => 'update_interval',
-    'fr_contract_terms.project_timeline'    => 'project_timeline'
+    'fr_contract_terms.project_timeline'    => 'project_timeline',
+    'fr_contract_terms.workload'    => 'workload'
   );
 
   /**
