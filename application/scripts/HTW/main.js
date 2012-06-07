@@ -2,6 +2,7 @@ var unreadMessages = 0;
 var unreadNotifications = 0;
 var checkTimeout = 60000;
 var emailValidator;
+var login_status;
 
 //make firefox reload on back
 $(window).unload(function() {});
@@ -45,12 +46,20 @@ function checkUserMsgs() {
 /* This function spits out the value of a query string parameter, given its name */
 function getParameterByName(name) {
   var match = RegExp('[?&](?:' + name + ')=([^&]*)').exec(window.location.search);
+  if( match )
+    window.opener.$('#login-status').val( match[1] );
   return match && decodeURIComponent(match[1].replace(/\+/g, ' '));
 }
 
 function checkLoginStatus( popup, p_window ) {
   if( popup.closed ) {
-    p_window.location.reload();
+    // If we have a specific login-redirect url, and we know that we have
+    // successfully logged in, then redirect to that url
+    // otherwise, just reload the page
+    if( $('#login-status').val() === 'true' && $('#login-redirect').length )
+      p_window.location.href = $('#login-redirect').val();
+    else
+      p_window.location.reload();
   }
   else
     setTimeout(function(){ checkLoginStatus(popup, p_window); }, 500);
