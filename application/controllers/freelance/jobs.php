@@ -85,6 +85,7 @@ class Jobs extends CI_Controller {
       $this->load->model('comment', 'comment', true);
       $this->load->model('comment', 'parent', true);
       $this->load->helper('string_helper');
+      $this->load->helper('text');
 
       $data['job'] = $this->job;
       $data['fileObj'] = $this->file;
@@ -97,7 +98,8 @@ class Jobs extends CI_Controller {
       $data['view'] = 'jobs/view';
       $data['page'] = 'description';
       $data['page_title'] = $this->job->title;
-      $data['page_description'] = '';
+      $data['common_description'] = false;
+      $data['page_description'] = 'HiretheWorld Freelance Project: '.character_limiter($this->job->description, 125);
       set_OG_data($this->job, $data);
 
       $this->load->view('includes/main', $data);
