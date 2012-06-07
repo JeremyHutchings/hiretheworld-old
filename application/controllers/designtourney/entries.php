@@ -280,13 +280,9 @@ class Entries extends CI_Controller {
     // If a redirect from closed has been requested, do that instead
     if
     (
-      !$this->auth_user->isAdministrator() &&
       !empty($this->project->owner_url) &&
       $this->project->owner_url_page_redirect &&
-      (
-        (!$this->auth_user->loggedIn()) ||
-        $this->project->winnersSelected()
-      )
+      !$this->auth_user->loggedIn()
     )
     {
       redirect($this->project->owner_url, false, false, 301);
