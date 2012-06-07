@@ -193,11 +193,12 @@ class zoho
 	* Helper Functions
 	****************/
 
+	//for zoho only, may fail on unescaped special characters like & zoho does not like &, must encode as %26
 	function makeXML($options)
 	{
 		$xml = '';
 		foreach ($options as $field => $value) {
-			$xml .= '<FL val="'.$field.'"><![CDATA['.$value.']]></FL>';
+			$xml .= '<FL val="'.$field.'"><![CDATA['.urlencode($value).']]></FL>';
 		}
 		return $xml;
 		 

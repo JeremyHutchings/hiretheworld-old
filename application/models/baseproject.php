@@ -869,80 +869,48 @@ abstract class BaseProject extends BaseModel
     $systemproject = $this->systemProject();
 
     if(empty($systemproject->project_zoho_id))
+    {
+      $ci = &get_instance();
+      $owner = $ci->load->model_temp('htw_user', true);
+      $owner->read($systemproject->project_owner_id);
+
+      if(empty($owner->zoho_id))
       {
-        $ci = &get_instance();
-        $owner = $ci->load->model_temp('htw_user', true);
-        $owner->read($systemproject->project_owner_id);
+        if(!$owner->createZohoContact())
+          return false;
+      }
 
-        if(empty($owner->zoho_id))
+      $options["CONTACTID"] = $owner->zoho_id;
+      //str_replace(array('%', '&', '<', '>'), array('%25', '%26', '%3C', '%3E'), 
+      if(!empty($systemproject->project_name)) $options["Potential Name"] = $systemproject->project_name;
+      if(!empty($systemproject->project_date)) $options["Closing Date"] = $systemproject->project_date;
+
+      if(!empty($systemproject->project_type))
+      {
+        if($systemproject->project_type == config_item('sites')->freelance)
         {
-          if(!$owner->createZohoContact())
-            return false;
+          $options["Project URL"] = site_url('freelance/jobs/'.$systemproject->project_job_id);
+          $options["Payment Type"] = $systemproject->project_factory()->type();
         }
-
-        $options["CONTACTID"] = $owner->zoho_id;
-        if(!empty($systemproject->project_name)) $options["Potential Name"] = str_replace(array('%', '&', '<', '>'), array('%25', '%26', '%3C', '%3E'), $systemproject->project_name);
-        if(!empty($systemproject->project_date)) $options["Closing Date"] = $systemproject->project_date;
-
-        if(!empty($systemproject->project_type))
+        elseif($systemproject->project_type == config_item('sites')->designtourney)
         {
-          if($systemproject->project_type == 3)
-          {
-            $options["Project URL"] = site_url('freelance/jobs/'.$systemproject->project_job_id);
-            $jobType = $this->db->select('type')->where('id', $systemproject->project_job_id)->get('fr_jobs')->row()->type;
-
-            switch ($jobType) {
-              case 'f':
-                $options["Payment Type"] = "Fixed";
-                break;
-              case 'h':
-                $options["Payment Type"] = "Hourly";
-                break;
-              case 'p':
-                $options["Payment Type"] = "Per Unit";
-                break;
-            }
-          }
-          elseif($systemproject->project_type == 2)
-          {
-            $options["Project URL"] = site_url('designtourney/projects/view/'.$systemproject->project_job_id);
-          }
-        }
-
-        switch ($systemproject->project_global_status) {
-          case 1:
-            $options["Status"] = 'Draft';
-            break;
-          case 2:
-            $options["Status"] = 'Moderation';
-            break;
-          case 4:
-            $options["Status"] = 'Open';
-            break;
-          case 8:
-            $options["Status"] = 'Closed';
-            break;
-          case 16:
-            $options["Status"] = 'Archive';
-            break;
-          default:
-            $options["Status"] = 'Unknown';
-            break;
-        }
-
-        $options["Amount"] = $systemproject->project_amount*0.1;
-
-        $ci = &get_instance();
-        $ci->load->library('zoho'); 
-        $zoho_id = $ci->zoho->insert_potential($options);
-        
-        if(!empty($zoho_id))
-        {
-          $systemproject->project_zoho_id = $zoho_id;
-          return $systemproject->save_project();
+          $options["Project URL"] = site_url('designtourney/projects/view/'.$systemproject->project_job_id);
         }
       }
-      return false;
+
+      $options["Status"] = $systemproject->getGlobalStatus();
+      $options["Amount"] = $systemproject->project_amount*0.1;
+
+      $ci->load->library('zoho'); 
+      $zoho_id = $ci->zoho->insert_potential($options);
+      
+      if(!empty($zoho_id))
+      {
+        $systemproject->project_zoho_id = $zoho_id;
+        return $systemproject->save_project();
+      }
+    }
+    return false;
   }
 
 }

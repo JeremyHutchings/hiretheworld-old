@@ -786,4 +786,33 @@ class SystemProject extends BaseModel
       WHERE project_type = 2 AND project_global_status = 4 AND project_visible = 1 AND project_deleted = 0 AND project_date IS NOT NULL')->row();
   }
 
+  /**
+  * Returns a string of the global project status
+  *
+  * @return string
+  */
+  public function getGlobalStatus()
+  {
+    switch ($this->project_global_status) {
+      case 1:
+        return 'Draft';
+        break;
+      case 2:
+        return 'Moderation';
+        break;
+      case 4:
+        return 'Open';
+        break;
+      case 8:
+        return 'Closed';
+        break;
+      case 16:
+        return 'Archive';
+        break;
+      default:
+        return 'Unknown';
+        break;
+    }
+  }
+
 }
