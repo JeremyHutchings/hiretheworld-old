@@ -4,6 +4,9 @@
  *
  * Controller that is ONLY used to regenerate bp_* tables.
  *
+ * See google doc 'browse people scope document' for documentation on
+ * each table.
+ *
  * @package HTW
  */
 class Regenerate_BP extends CI_Controller
@@ -41,6 +44,7 @@ class Regenerate_BP extends CI_Controller
     $this->process_ratings();
     $this->process_entries();
     $this->process_social();
+    $this->process_skills();
     $this->process_misc();
 
     // bulk rename temporary tables into real tables
@@ -735,6 +739,88 @@ class Regenerate_BP extends CI_Controller
         WHERE s.type = "r"
         GROUP BY s.user_id
       ) AS r ON s.user_id = r.user_id
+    ', 'PRIMARY KEY (user_id)');
+  }
+
+  /**
+   * skills
+   */
+  protected function process_skills()
+  {
+    // users skills and categories
+    $this->createTable('bp_skills', '
+      SELECT a.user_id, s.category_id, COUNT(*) AS count
+      FROM bp_freelancers AS a
+      INNER JOIN users_skills AS u ON a.user_id = u.user_id
+      INNER JOIN skills_and_subcategories AS s ON u.skill_id = s.id
+      WHERE s.fr_ready = 1
+      GROUP BY a.user_id, s.category_id;
+    ', 'KEY (user_id), KEY (category_id)');
+
+    // users by skills
+    $this->createTable('bp_skill_summary', '
+      SELECT
+        a.user_id,
+        c1.count AS c1,
+        c4.count AS c4,
+        c5.count AS c5,
+        c6.count AS c6,
+        c8.count AS c8,
+        c9.count AS c9,
+        c25.count AS c25,
+        c41.count AS c41,
+        t.total AS total,
+        t.count AS count
+
+      FROM
+        bp_freelancers AS a
+
+      LEFT JOIN
+      (
+        SELECT user_id, count FROM bp_skills WHERE category_id = 1 GROUP BY user_id
+      ) AS c1 ON a.user_id = c1.user_id
+
+      LEFT JOIN
+      (
+        SELECT user_id, count FROM bp_skills WHERE category_id = 4 GROUP BY user_id
+      ) AS c4 ON a.user_id = c4.user_id
+
+      LEFT JOIN
+      (
+        SELECT user_id, count FROM bp_skills WHERE category_id = 5 GROUP BY user_id
+      ) AS c5 ON a.user_id = c5.user_id
+
+      LEFT JOIN
+      (
+        SELECT user_id, count FROM bp_skills WHERE category_id = 6 GROUP BY user_id
+      ) AS c6 ON a.user_id = c6.user_id
+
+      LEFT JOIN
+      (
+        SELECT user_id, count FROM bp_skills WHERE category_id = 8 GROUP BY user_id
+      ) AS c8 ON a.user_id = c8.user_id
+
+      LEFT JOIN
+      (
+        SELECT user_id, count FROM bp_skills WHERE category_id = 9 GROUP BY user_id
+      ) AS c9 ON a.user_id = c9.user_id
+
+      LEFT JOIN
+      (
+        SELECT user_id, count FROM bp_skills WHERE category_id = 25 GROUP BY user_id
+      ) AS c25 ON a.user_id = c25.user_id
+
+      LEFT JOIN
+      (
+        SELECT user_id, count FROM bp_skills WHERE category_id = 41 GROUP BY user_id
+      ) AS c41 ON a.user_id = c41.user_id
+
+      LEFT JOIN
+      (
+        SELECT user_id, SUM(count) AS total, COUNT(*) AS count FROM bp_skills GROUP BY user_id
+      ) AS t ON a.user_id = t.user_id
+
+      WHERE t.user_id IS NOT NULL;
     ', 'PRIMARY KEY (user_id)');
   }
 
