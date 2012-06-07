@@ -5449,6 +5449,12 @@ class HTW_User extends BaseModel
       return strtoupper(sprintf('%08s-%04s-%04x-%04x-%012s', $time_low, $time_mid, $time_hi_and_version, $clock_seq_hi_and_reserved, $node));
    }
 
+   /**
+   * Uploads the users to zoho as a contact and assigns the zoho id.  If the record exists in zoho, the id will be assigned as well.
+   *
+   * @param  array additional data you want to send, the key of the array will be the field name in zoho and the value will be the value of the field
+   * @return boolean true if successful, false if not
+   */
    public function createZohoContact($additional_data = null)
    {
       if(empty($this->zoho_id))

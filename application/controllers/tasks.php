@@ -10,17 +10,21 @@ class Tasks extends CI_Controller {
     ini_set('memory_limit', '256M');
   }
 
-  function sendEmails( $verification = null )
+  function sendEmails($verification = null)
   {
     // UPC code of crystal light.
     if( $verification != '6810006839' )
       return;
+
     if ( ENVIRONMENT == 'production' )
+    {
       $config = array(
         'mailtype' => 'html',
         'newline'  => "\r\n"
       );
+    }
     else
+    {
       $config = array(
         'protocol' => 'smtp',
         'smtp_host' => 'ssl://edge27.inmotionhosting.com',
@@ -30,42 +34,106 @@ class Tasks extends CI_Controller {
         'mailtype'=>'html',
         'newline' => "\r\n"
       );
+    }
 
     $this->email->initialize($config);
     $time = time();
-    $this->db->update('email_queue', array('in_process' => $time), array('in_process <' => $time - 60 * 60));
-    $emails = $this->db->from('email_queue')->where('in_process', $time)->get()->result();
-    $processed_email_ids = array();
 
-    foreach( $emails as $key => $email )
+    // Set the in_process time to now for all the queue entries we'll
+    // be trying to process.  If we don't end up processing the message,
+    // the in_process value will be reset to 0.
+    // - limit the number of emails processed per call to this function
+    // - disable retries (failed > 0) for now until we sort out the
+    //   email problem
+    $this->db->update('email_queue', array('in_process' => $time), array('in_process <' => $time - (60 * 60), 'failed' => 0));
+    $emails = $this->db->from('email_queue')->where('in_process', $time)->limit(10000)->get()->result();
+
+    $processed_email_ids = array();
+    $failed_email_ids = array();
+
+    foreach ($emails as $key => $email)
     {
       if (preg_match('/\.disabled$/', $email->to))
       {
         continue;
       }
 
-      // for every 500 emails, extend the execution time limit by 30 seconds
-      if( $key % 500 == 0 )
+      // for every 500 emails, extend the execution time limit by 30
+      // seconds
+      if ($key % 500 == 0)
+      {
         set_time_limit(30);
+
+        // Do database processing in chunks in case we run out of
+        // memory before we reach the end of the function.  The rest of
+        // this condition body is
+
+        // delete all processed emails
+        if (count($processed_email_ids))
+        {
+          $this->db->where_in('id', $processed_email_ids);
+          $this->db->delete('email_queue');
+
+          // reset list
+          $processed_email_ids = array();
+        }
+
+        // increment fail counter for failed emails
+        if (count($failed_email_ids))
+        {
+          $this->db->where_in('id', $failed_email_ids);
+          $this->db->set('failed', 'failed + 1', false);
+          $this->db->update('email_queue');
+
+          // reset list
+          $failed_email_ids = array();
+        }
+
+      }
+
       $this->email->clear(true);
       $this->email->from($email->from, $email->from_label);
       $this->email->to($email->to, $email->to_label);
       $this->email->reply_to($email->reply_to, $email->reply_to_label);
       $this->email->subject($email->subject);
       $this->email->message($email->body);
-      if( !is_null($email->attachment) )
+
+      if (!is_null($email->attachment))
+      {
         $this->email->attach($email->attachment);
-      if( $this->email->send() )
+      }
+
+      if ($this->email->send())
+      {
+        // eventually remove all processed emails from the queue
         $processed_email_ids[] = $email->id;
+      }
+      else
+      {
+        // log failure
+        $failed_email_ids[] = $email->id;
+      }
+
     }
 
-    if( count( $processed_email_ids ) )
+    // delete all processed emails
+    if (count($processed_email_ids))
     {
       $this->db->where_in('id', $processed_email_ids);
       $this->db->delete('email_queue');
     }
 
-    $this->db->update('email_queue', array('in_process'=>0), array('in_process'=>$time));
+    // increment fail counter for failed emails
+    if (count($failed_email_ids))
+    {
+      $this->db->where_in('id', $failed_email_ids);
+      $this->db->set('failed', 'failed + 1', false);
+      $this->db->update('email_queue');
+    }
+
+    // reset in_process to 0 for all remaining emails (excluding failed
+    // emails
+    $this->db->update('email_queue', array('in_process' => 0), array('in_process' => $time, 'failed' => 0));
   }
 
   /**
@@ -1227,24 +1295,24 @@ class Tasks extends CI_Controller {
     }
 
     /* up people who are hired or won a contest or hired someone or posted a contest with that had a winner to max limit */
-    $this->db->query('UPDATE users 
+    $this->db->query('UPDATE users
     JOIN fr_candidates ON users.id = fr_candidates.provider_id AND fr_candidates.status >= 9
     SET referral_limit = 200
     WHERE referral_limit < 200');
 
-    $this->db->query('UPDATE users 
+    $this->db->query('UPDATE users
     JOIN fr_jobs ON users.id = fr_jobs.owner_id
     JOIN fr_candidates ON fr_jobs.id = fr_candidates.job_id AND fr_candidates.status >= 9
     SET referral_limit = 200
     WHERE referral_limit < 200');
 
-    $this->db->query('UPDATE users 
+    $this->db->query('UPDATE users
     JOIN dt_entries ON users.id = dt_entries.designer_id
     JOIN dt_projects_winners ON dt_projects_winners.entry_id = dt_entries.id
     SET referral_limit = 200
     WHERE referral_limit < 200');
 
-    $this->db->query('UPDATE users 
+    $this->db->query('UPDATE users
     JOIN dt_projects ON users.id = dt_projects.owner_id
     JOIN dt_projects_winners ON dt_projects_winners.project_id = dt_projects.id
     SET referral_limit = 200
@@ -1262,13 +1330,16 @@ class Tasks extends CI_Controller {
     SET referral_limit = 50
     WHERE referral_limit = 10');
 
-    $this->db->query('UPDATE users 
+    $this->db->query('UPDATE users
     JOIN fr_jobs ON users.id = fr_jobs.owner_id AND deleted = 0 AND (fr_jobs.status = 4 OR fr_jobs.status = 2)
     SET referral_limit = 50
     WHERE referral_limit = 10');
 
   }
 
+  /**
+   * Uploads any new jobs from the current day and their corresponding users to zoho
+   */
   function updateZoho ($verification = null)
   {
     // UPC code of crystal light.

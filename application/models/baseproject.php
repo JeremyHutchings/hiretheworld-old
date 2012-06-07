@@ -856,6 +856,11 @@ abstract class BaseProject extends BaseModel
     $this->_project_id = null;
   }
 
+  /**
+   * Uploads the project to zoho as a potential and assigns the zoho id.
+   *
+   * @return boolean true if successful, false if not
+   */
   public function createZohoPotential()
   {
     if(!$this->exists())
@@ -884,6 +889,19 @@ abstract class BaseProject extends BaseModel
           if($systemproject->project_type == 3)
           {
             $options["Project URL"] = site_url('freelance/jobs/'.$systemproject->project_job_id);
+            $jobType = $this->db->select('type')->where('id', $systemproject->project_job_id)->get('fr_jobs')->row()->type;
+
+            switch ($jobType) {
+              case 'f':
+                $options["Payment Type"] = "Fixed";
+                break;
+              case 'h':
+                $options["Payment Type"] = "Hourly";
+                break;
+              case 'p':
+                $options["Payment Type"] = "Per Unit";
+                break;
+            }
           }
           elseif($systemproject->project_type == 2)
           {
@@ -913,19 +931,6 @@ abstract class BaseProject extends BaseModel
         }
 
         $options["Amount"] = $systemproject->project_amount*0.1;
-        $jobType = $this->db->select('type')->where('id', $systemproject->project_job_id)->get('fr_jobs')->row()->type;
-
-        switch ($jobType) {
-          case 'f':
-            $options["Payment Type"] = "Fixed";
-            break;
-          case 'h':
-            $options["Payment Type"] = "Hourly";
-            break;
-          case 'p':
-            $options["Payment Type"] = "Per Unit";
-            break;
-        }
 
         $ci = &get_instance();
         $ci->load->library('zoho'); 
