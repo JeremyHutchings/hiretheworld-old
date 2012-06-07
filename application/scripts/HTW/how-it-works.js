@@ -5,7 +5,7 @@ function createPlayer() {
   player = new YT.Player('player', {
     height: '576',
     width: '1024',
-    videoId: 'maUstlyG1N4',
+    videoId: '1XAyQ436I0k',
     playerVars: {'rel': 0, 'autoplay': 1},
     events: {
       'onReady': onPlayerReady,
