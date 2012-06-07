@@ -23,18 +23,6 @@ class Users extends CI_Controller {
     $this->login();
   }
 
-  public function zohoTest()
-  {
-    if ($this->auth_user->loggedIn())
-    {
-      echo '<pre>';
-      var_dump($this->auth_user->createZohoContact());
-      //var_dump($this->auth_user->updateZohoContact(array('Description' => 'test description')));
-      //var_dump($this->auth_user->addZohoNote('Test Zoho Note4', 'This is a test note4: http://hiretheworld.com'));
-      echo '</pre>';
-    }
-  }
-
   public function toggleName()
   {
     $this->history->push($_SERVER['HTTP_REFERER']);

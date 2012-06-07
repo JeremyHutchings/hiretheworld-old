@@ -1278,19 +1278,12 @@ class Tasks extends CI_Controller {
     }
     $this->load->model('job');
 
-    $projects = $this->db->select('project_job_id, project_zoho_id')->where(array('project_type' => 3, 'project_zoho_needs_update' => 1))->get('projects')->result();
+    $jobs = $this->db->select('project_job_id')->where('project_zoho_id IS NULL')->where(array('project_type' => 3, 'project_modified >=' =>  date('Y-m-d', strtotime("-1 day")), 'project_deleted' => 0, 'project_global_status' => 4))->limit(250)->get('projects')->result();
 
-    foreach ($projects as $project) {
-      $job = $this->job->read($project->project_job_id);
-
-      if(empty($project->project_zoho_id))
-        $job->createZohoPotential();
-      else
-        $job->updateZohoPotential();
-
-      $job->setZohoNeedsUpdate(false);
+    foreach ($jobs as $job) {
+      $job = $this->job->read($job->project_job_id);
+      $job->createZohoPotential();
     }
-
   }
   
 }

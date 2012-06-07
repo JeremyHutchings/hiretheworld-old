@@ -67,8 +67,6 @@ abstract class BaseProject extends BaseModel
   protected $_project_has_unverified_funds;
   /** @var integer */
   protected $_project_zoho_id;
-  /** @var integer */
-  protected $_project_zoho_needs_update;
 
 
   // Any NON-DB Attribute MUST start with _
@@ -858,21 +856,6 @@ abstract class BaseProject extends BaseModel
     $this->_project_id = null;
   }
 
-  public function setZohoNeedsUpdate($value = true)
-  {
-    if(!$this->exists())
-      return false;
-
-    $systemproject = $this->systemProject();
-
-    if(empty($systemproject->project_zoho_id))
-      return false;
-
-    $systemproject->project_zoho_needs_update = $value;
-
-    return $systemproject->save_project();
-  }
-
   public function createZohoPotential()
   {
     if(!$this->exists())
@@ -908,7 +891,41 @@ abstract class BaseProject extends BaseModel
           }
         }
 
-        $options = array_merge($options, $this->getZohoStatus());
+        switch ($systemproject->project_global_status) {
+          case 1:
+            $options["Status"] = 'Draft';
+            break;
+          case 2:
+            $options["Status"] = 'Moderation';
+            break;
+          case 4:
+            $options["Status"] = 'Open';
+            break;
+          case 8:
+            $options["Status"] = 'Closed';
+            break;
+          case 16:
+            $options["Status"] = 'Archive';
+            break;
+          default:
+            $options["Status"] = 'Unknown';
+            break;
+        }
+
+        $options["Amount"] = $systemproject->project_amount*0.1;
+        $jobType = $this->db->select('type')->where('id', $systemproject->project_job_id)->get('fr_jobs')->row()->type;
+
+        switch ($jobType) {
+          case 'f':
+            $options["Payment Type"] = "Fixed";
+            break;
+          case 'h':
+            $options["Payment Type"] = "Hourly";
+            break;
+          case 'p':
+            $options["Payment Type"] = "Per Unit";
+            break;
+        }
 
         $ci = &get_instance();
         $ci->load->library('zoho'); 
@@ -921,149 +938,6 @@ abstract class BaseProject extends BaseModel
         }
       }
       return false;
-  }
-
-  public function updateZohoPotential()
-  {
-    if(!$this->exists())
-      return false;
-
-    $systemproject = $this->systemProject();
-
-    if(empty($systemproject->project_zoho_id))
-      return false;
-
-    $ci = &get_instance();
-    $ci->load->library('zoho'); 
-    return $ci->zoho->update_potential($systemproject->project_zoho_id, $this->getZohoStatus());     
-  }
-
-  public function addZohoNote($title, $note)
-  {
-
-    if(!$this->exists())
-    return false;
-
-    $systemproject = $this->systemProject();
-
-    if(empty($systemproject->project_zoho_id))
-      return false;
-    if(empty($note))
-      return false;
-    if(empty($title))
-      return false;
-
-    $ci = &get_instance();
-    $ci->load->library('zoho'); 
-    
-    return $ci->zoho->insert_note($systemproject->project_zoho_id, $title, $note);
-  }
-
-  private function getZohoStatus()
-  {
-    if(!$this->exists())
-    return false;
-
-    $systemproject = $this->systemProject();
-
-    switch ($systemproject->project_global_status) {
-      case 1:
-        $options["Status"] = 'Draft';
-        break;
-      case 2:
-        $options["Status"] = 'Moderation';
-        break;
-      case 4:
-        $options["Status"] = 'Open';
-        break;
-      case 8:
-        $options["Status"] = 'Closed';
-        break;
-      case 16:
-        $options["Status"] = 'Archive';
-        break;
-      default:
-        $options["Status"] = 'Unknown';
-        break;
-    }
-
-    if(!empty($systemproject->project_type))
-    {
-      if($systemproject->project_type == 3)
-      {
-        if($systemproject->project_entries > 0)
-        {
-          $assignments = $this->db->select('fr_assignments.end_date as ended, fr_contract_terms.bid as budget, fr_contract_terms.job_type')->join('fr_candidates','fr_assignments.application_id = fr_candidates.id')->join('fr_contract_terms', 'fr_candidates.terms_id = fr_contract_terms.id')->where('fr_assignments.job_id', $systemproject->project_job_id)->get('fr_assignments')->result();
-          if(!empty($assignments))
-          {
-            $complete = true;
-            $amount = 0;
-            foreach ($assignments as $assignment) {
-              $amount += (empty($assignment->budget) ? $systemproject->project_amount : $assignment->budget);
-              if(empty($assignment->ended))
-                $complete = false;
-            }
-            $options["Amount"] = $amount*0.1;
-            switch ($assignments[0]->job_type) {
-              case 'f':
-                $options["Payment Type"] = "Fixed";
-                break;
-              case 'h':
-                $options["Payment Type"] = "Hourly";
-                break;
-              case 'p':
-                $options["Payment Type"] = "Per Unit";
-                break;
-            }
-            if($complete)
-            {
-              $options["Stage"] = 'All Contracts Complete';
-              $options["Probability"] = 100;
-            }
-            else
-            {
-              $options["Stage"] = 'Hired Ongoing';
-              $options["Probability"] = 100;
-            }
-          }
-          else
-          {
-            $options["Amount"] = $systemproject->project_amount*0.1;
-            $jobType = $this->db->select('type')->where('id', $systemproject->project_job_id)->get('fr_jobs')->row()->type;
-
-            switch ($jobType) {
-              case 'f':
-                $options["Payment Type"] = "Fixed";
-                break;
-              case 'h':
-                $options["Payment Type"] = "Hourly";
-                break;
-              case 'p':
-                $options["Payment Type"] = "Per Unit";
-                break;
-            }
-
-            $messages = $this->db->select('count(*) as cnt')->join('comments', 'fr_candidates_comments.comment_id = comments.id')->where('comments.user_id', $systemproject->project_owner_id)->get('fr_candidates_comments')->row()->cnt;
-            if($messages > 0)
-            {
-              $options["Stage"] = 'Applicants(messages)';
-              $options["Probability"] = 60;
-            }
-            else
-            {
-              $options["Stage"] = 'Applicants(no messages)';
-              $options["Probability"] = 40;
-            }
-          }
-        }
-        else
-        {
-          $options["Stage"] = 'No Applicants';
-          $options["Probability"] = 20;
-        }
-      }
-    }
-    return $options;
   }
 
 }
