@@ -687,6 +687,8 @@ class Projects extends CI_Controller {
     $this->load->model_only('entry');
     $this->project->read( $id );
 
+    var_dump($this->project->createZohoPotential());
+
     $this->checkDeleted();
     $this->checkModeration();
 

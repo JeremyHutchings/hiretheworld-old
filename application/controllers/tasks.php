@@ -1268,5 +1268,29 @@ class Tasks extends CI_Controller {
     WHERE referral_limit = 10');
 
   }
+
+  function updateZoho ($verification = null)
+  {
+    // UPC code of crystal light.
+    if( $verification != '6810006839' )
+    {
+      return;
+    }
+    $this->load->model('job');
+
+    $projects = $this->db->select('project_job_id, project_zoho_id')->where(array('project_type' => 3, 'project_zoho_needs_update' => 1))->get('projects')->result();
+
+    foreach ($projects as $project) {
+      $job = $this->job->read($project->project_job_id);
+
+      if(empty($project->project_zoho_id))
+        $job->createZohoPotential();
+      else
+        $job->updateZohoPotential();
+
+      $job->setZohoNeedsUpdate(false);
+    }
+
+  }
   
 }

@@ -58,7 +58,8 @@ class Jobs extends CI_Controller {
   public function view($id, $filter = 'description')
   {
     $this->job->read($id);
-    $this->job->createZohoPotential();
+    if(!$this->job->createZohoPotential())
+      var_dump($this->job->updateZohoPotential());
 
     if( $this->job->deleted and !$this->auth_user->isAdministrator() )
     {

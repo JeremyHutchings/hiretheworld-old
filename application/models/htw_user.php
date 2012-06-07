@@ -5472,7 +5472,7 @@ class HTW_User extends BaseModel
 
         $ci = &get_instance();
         $ci->load->library('zoho'); 
-        $zoho_id = $ci->zoho->insert_lead($options);
+        $zoho_id = $ci->zoho->insert_contact($options);
         
         if(!empty($zoho_id))
         {

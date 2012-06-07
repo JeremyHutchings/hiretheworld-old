@@ -65,6 +65,8 @@ class SystemProject extends BaseModel
   var $project_has_unverified_funds;
   /** @var integer */
   var $project_zoho_id;
+  /** @var integer */
+  var $project_zoho_needs_update;
 
   // Any NON-DB Attribute MUST start with _
   /** @var string table name */

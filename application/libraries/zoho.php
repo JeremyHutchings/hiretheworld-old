@@ -2,7 +2,8 @@
 
 class zoho
 {
-	var $auth = 'b1ef7361ba0c39f483af210850a74c3a';
+	//var $auth = 'b1ef7361ba0c39f483af210850a74c3a';
+	var $auth = 'fbcde5548ffd194e7f9bae343d8cd610';
 
 	/***************
 	* Insert Functions
@@ -20,7 +21,7 @@ class zoho
 	  $response = $this->sendRequest('https://crm.zoho.com/crm/private/xml/Leads/insertRecords', "newFormat=1&duplicateCheck=1&authtoken={$this->auth}&scope=crmapi&xmlData={$xml}");
 	  $response = $CI->simplexml->xml_parse($response);
 
-	  if(!empty($response['result']) && strpos($response['result']['message'], 'successfully') !== false)
+	  if(!empty($response['result']) && ((strpos($response['result']['message'], 'successfully') !== false) || (strpos($response['result']['message'], 'exists') !== false)))
 	  {
 			$zoho_id = intval($response['result']['recorddetail']['FL'][0]['@content']);
 			return (!empty($zoho_id) ? $zoho_id : false);
@@ -40,7 +41,7 @@ class zoho
 	  $response = $this->sendRequest('https://crm.zoho.com/crm/private/xml/Contacts/insertRecords', "newFormat=1&duplicateCheck=1&authtoken={$this->auth}&scope=crmapi&xmlData={$xml}");
 	  $response = $CI->simplexml->xml_parse($response);
 
-	  if(!empty($response['result']) && strpos($response['result']['message'], 'successfully') !== false)
+	  if(!empty($response['result']) && ((strpos($response['result']['message'], 'successfully') !== false) || (strpos($response['result']['message'], 'exists') !== false)))
 	  {
 			$zoho_id = intval($response['result']['recorddetail']['FL'][0]['@content']);
 			return (!empty($zoho_id) ? $zoho_id : false);
@@ -165,6 +166,7 @@ class zoho
 
 	  $response = $this->sendRequest('https://crm.zoho.com/crm/private/xml/Potentials/updateRecords', "newFormat=1&authtoken={$this->auth}&scope=crmapi&id={$potential_id}&xmlData={$xml}");
 	  $response = $CI->simplexml->xml_parse($response);
+	  var_dump($response);
 	  
 		return (!empty($response['result']) && strpos($response['result']['message'], 'successfully') !== false);
 	}
