@@ -650,7 +650,26 @@ class Regenerate_BP extends CI_Controller
     ', 'PRIMARY KEY (user_id)');
 
     // add columns to summary rating table
-    $this->addRatingColumns('bp_hn_summary', 'wilson_rating, bays_rating');
+    $this->addRatingColumns('bp_hn_summary', 'wilson_rating, bayes_rating');
+
+    // update with wilson and bayesian ratings
+    $z = self::pnormaldist_z();
+    $z2 = $z * $z;
+    $mul = 10;
+
+    $row = $this->select('
+      SELECT
+        AVG(rating_count) AS C,
+        SUM(rating_count * rating) / SUM(rating_count) AS m
+      FROM bp_hn_summary;
+    ')->row();
+    $C = $row->C;
+    $m = $row->m;
+
+    $this->updateColumns('bp_hn_summary', array(
+      'wilson_rating' => "$mul * ( (rating / $mul) + ($z2 / (2 * rating_count)) - ($z * sqrt( ( ((rating / $mul) * (1 - (rating / $mul))) + ($z2 / (4 * rating_count)) ) / rating_count )) ) / (1 + ($z2 / rating_count))",
+      'bayes_rating' => "(($C * $m) + (rating_count * rating)) / ($C + rating_count)"
+    ));
   }
 
   /**
@@ -1038,7 +1057,7 @@ class Regenerate_BP extends CI_Controller
       $columns = preg_split('/[\s,]+/', $columns);
     }
 
-    if (!is_array($columns))
+    if (!is_array($columns) || empty($columns))
     {
       return false;
     }
@@ -1050,6 +1069,55 @@ class Regenerate_BP extends CI_Controller
     }
 
     return $this->alterTable($name, implode(',', $buf));
+  }
+
+  /**
+   * update columns
+   *
+   * Do an sql update on table tmp_$name (where name is handled the same
+   * way as alterTable()).  $sql is an array of column_name => sql
+   * expression.
+   *
+   * @param string
+   * @param array
+   * @return boolean
+   */
+  protected function updateColumns($name, $sql)
+  {
+    if (!is_array($sql) || empty($sql))
+    {
+      return false;
+    }
+
+    $name = trim($name);
+    $name =  (isset($this->rename_list[$name])) ? 'tmp_' . $name : $name;
+
+    $buf = array();
+    foreach ($sql AS $column => $expr)
+    {
+      $buf[] = "`{$column}` = ({$expr})\n";
+    }
+
+    return $this->db->query("UPDATE `{$name}` SET\n" . implode(",\n", $buf) . ';');
+  }
+
+  /**
+   * standard select
+   *
+   * Runs $sql as a query ($sql is expected to be a SELECT), and remap
+   * table names if necessary.
+   *
+   * Returns codeigniter query object.
+   *
+   * @param string
+   * @return object
+   */
+  protected function select($sql)
+  {
+    $sql = preg_replace('/([^;])\s*$/', '$1;', $sql);
+    $sql = preg_replace('/(\s)(bp_\w)/', '$1tmp_$2', $sql);
+
+    return $this->db->query($sql);
   }
 
   /**
@@ -1116,6 +1184,53 @@ class Regenerate_BP extends CI_Controller
       echo "GRANT CREATE, DROP, ALTER ON `{$database}`.`{$key}` TO '{$username}'@'localhost';\n";
     }
     echo "</pre>\n";
+  }
+
+  /**
+   * copied from the rating model
+   *
+   * which copied it from:
+   * http://www.derivante.com/2009/09/01/php-content-rating-confidence/
+   */
+  public static function pnormaldist($qn)
+  {
+    $b = array(
+      1.570796288, 0.03706987906, -0.8364353589e-3,
+      -0.2250947176e-3, 0.6841218299e-5, 0.5824238515e-5,
+      -0.104527497e-5, 0.8360937017e-7, -0.3231081277e-8,
+      0.3657763036e-10, 0.6936233982e-12);
+
+    if ($qn < 0.0 || 1.0 < $qn)
+      return 0.0;
+
+    if ($qn == 0.5)
+      return 0.0;
+
+    $w1 = $qn;
+
+    if ($qn > 0.5)
+      $w1 = 1.0 - $w1;
+
+    $w3 = - log(4.0 * $w1 * (1.0 - $w1));
+    $w1 = $b[0];
+
+    for ($i = 1;$i <= 10; $i++)
+      $w1 += $b[$i] * pow($w3, $i);
+
+    if ($qn > 0.5)
+      return sqrt($w1 * $w3);
+
+    return - sqrt($w1 * $w3);
+  }
+
+  /**
+   * return the z value of the pnormal distribution with parameter power
+   *
+   * Default to 0.25 for now.
+   */
+  public static function pnormaldist_z($power = 0.25)
+  {
+    return self::pnormaldist(1 - ($power / 2));
   }
 
 }
