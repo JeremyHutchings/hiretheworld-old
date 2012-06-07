@@ -397,7 +397,7 @@ class Settings extends CI_Controller {
 
     $u_links = $this->db->where(array('user_id' => $this->auth_user->id, 'link_name' => 'Google+'))->get('users_links')->row();
     if (!empty($u_links))
-      $data['url'] = $u_links->url.'/posts';     // on load: populate url field with google link if in database, add back '/posts'
+      $data['url'] = $u_links->url;     // on load: populate url field with google link if in database
     
     $this->load->view('includes/main', $data);
   }
@@ -582,11 +582,11 @@ class Settings extends CI_Controller {
     }
 
     /* when new user puts in a correct google link, add record */
-    if ((count($u_links) == 0)  && (!empty($_POST[url]))) {
+    if ((count($u_links) == 0)  && (preg_match('/^https:\/\/plus.google.com\/[0-9]+/', $_POST[url], $matches))) {
         $this->session->set_usermsg(2, 'Success! Your Google+ account information has been updated');
         $this->users_links->user_id = $this->auth_user->id;
         $this->users_links->link_name = "Google+";
-        $this->users_links->url = substr($_POST[url], 0, -6);   // trim off '/posts' from the supplied url to save database info
+        $this->users_links->url = $matches[0];
         $this->users_links->about_me = 1;
         $this->users_links->save();
     }

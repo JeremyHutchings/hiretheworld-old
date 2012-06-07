@@ -48,16 +48,18 @@ $(function(){
   $("#social-sharing").validate();
 
   // Generate google plus link with ?rel=author
-  $link_address = $('a[name=url]');
-  $input = $('input[name=url]');
-  $input.change( function() {                                                     // on value change, regex match for google plus link
-  if (($input.val()).match(/^https:\/\/plus.google.com\/[0-9]+\/posts$/)) {
-      $link_address.text('here');
-      $link_address.attr('href',($(this).val().substring(0, $(this).val().length - 6)) +'?rel=author');
+  var link_address = $('a[name=url]');
+  var input = $('input[name=url]');
+  input.change( function() {                                                     // on value change, regex match for google plus link
+
+  var stuff = (input.val()).match(/^https:\/\/plus.google.com\/[0-9]+/);
+
+  if (stuff) {
+      link_address.text('here');
+      link_address.attr('href',stuff +'?rel=author');
   }
   else
-      $link_address.text("");
-          
+      link_address.text("");
   });
 });
 

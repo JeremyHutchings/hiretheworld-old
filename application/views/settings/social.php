@@ -26,14 +26,7 @@
           <p><?= $this->auth_user->getPageDescription(); ?></p>
         </div>
       </div>
-      <br />
-      <br />
-      <br />
-      <br />
-      <br />
-      <br />
-      <br />
-      <br />
+      <br class="clear" />
       <a href="#" class="open-close-btn collapse">collapse</a>
     </div>
     <div class="span-19 prepend-top">
@@ -110,7 +103,7 @@
       </p>
         <strong>
           <span class="large left">1. Paste your google+ profile page address:</span>
-            <input type="text" name="url" id="url" value="<?= $url ?>" maxlength="250" class="span-10 gplus" placeholder="https://plus.google.com/<your-user-profile-number>/posts" />
+            <input type="text" name="url" id="url" value="<?= $url ?>" maxlength="250" class="span-10 gplus" placeholder="https://plus.google.com/<your-user-profile-number>" />
         </strong><p class="prepend-third hint">note: leave blank to remove already added profiles</p>
 
       <span class="clear left large append-quarter">
@@ -122,7 +115,7 @@
           </li>
           <li>Go to your Google+ profile <a name="url" href=""></a></li>
           <li>Edit your Profile and under 'Contributor To' field, paste your HTW link under 'Add custom link'</li>
-          <li>Save your changes.</li>                    
+          <li>Save your changes.</li>
         </ol>
       </span>
 
