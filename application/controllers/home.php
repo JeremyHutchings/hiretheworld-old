@@ -43,6 +43,12 @@ class Home extends CI_Controller {
         exit;
       }
 
+      if ( !$this->auth_user->has_agreed )
+      {
+        redirect('home/expPage');
+        return;
+      }
+
       if( $this->auth_user->hasRole('provider')
        and !$this->auth_user->hasRole('client')
        and $this->auth_user->mustSee('complete_subscription') )
@@ -96,10 +102,15 @@ class Home extends CI_Controller {
       $data['jobObject'] = $this->job;
       $data['assignmentObject'] = $this->assignment;
 
-      if( !$this->auth_user->hasRole('provider') and !$this->auth_user->hasRole('client') )
+      if ( !$this->auth_user->hasRole('provider') and !$this->auth_user->hasRole('client') )
+      {
         $data['view'] = 'users/home-choose';
+      }
       else
+      {
         $data['view'] = 'users/home';
+
+      }
 
       $data['assets'] = get_assets('users/home');
       $data['page_title'] ='My Home';
@@ -133,6 +144,17 @@ class Home extends CI_Controller {
     $data['sidebar'] = '';
 
     $this->load->view('includes/main', $data);
+  }
+
+  public function expPage()
+  {
+    $data['view'] = '/users/expectations-page';
+    $data['assets'] = get_assets('users/expectations-page');
+    $data['page_title'] ='Expectations of HireTheWorld';
+    $data['page_description'] = '';
+    $data['sidebar'] = '';
+
+    $this->load->view('includes/main-light', $data);
   }
 
   public function freelance()

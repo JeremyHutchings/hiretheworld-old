@@ -91,6 +91,8 @@ class HTW_User extends BaseModel
   var $time_offset;
   /** @var int */
   var $referral_limit;
+  /** @var int */
+  var $has_agreed;
 
   /**#@-*/
   /**
@@ -5446,4 +5448,18 @@ class HTW_User extends BaseModel
 
       return strtoupper(sprintf('%08s-%04s-%04x-%04x-%012s', $time_low, $time_mid, $time_hi_and_version, $clock_seq_hi_and_reserved, $node));
    }
+
+  function setTermsTrue()
+  {
+    $this->has_agreed = 1;
+    $suc = $this->save();
+    return $suc;
+  }
+
+  function setTermsFalse()
+  {
+    $this->banned = 1;
+    $suc = $this->save();
+    return $suc;
+  }
 }

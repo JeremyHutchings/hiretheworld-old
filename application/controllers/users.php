@@ -3023,5 +3023,51 @@ class Users extends CI_Controller {
     }
     return false;
   }
+
+  function agreeToTerms()
+  {
+
+    $suc = true;
+
+    if (!$this->auth_user->has_agreed)
+    {
+      $suc = $this->auth_user->setTermsTrue();
+    }
+
+    if ($suc)
+    {
+      redirect('home/dashboard');
+    }
+    else
+    {
+      $this->session->set_usermsg(4, 'There was an error.  Please try again.');
+      redirect('home/dashboard');
+    }
+
+    return $suc;
+  }
+
+  function disagreeToTerms()
+  {
+
+    $suc = true;
+
+    if (!$this->auth_user->has_agreed)
+    {
+      $suc = $this->auth_user->setTermsFalse();
+    }
+
+    if ($suc)
+    {
+      $this->logout();
+    }
+    else
+    {
+      $this->session->set_usermsg(4, 'There was an error.  Please try again.');
+      redirect('home/dashboard');
+    }
+    return $suc;
+  }
+
 }
 ?>
