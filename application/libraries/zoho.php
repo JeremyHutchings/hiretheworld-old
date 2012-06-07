@@ -40,6 +40,9 @@ class zoho
 
 	  $response = $this->sendRequest('https://crm.zoho.com/crm/private/xml/Contacts/insertRecords', "newFormat=1&duplicateCheck=1&authtoken={$this->auth}&scope=crmapi&xmlData={$xml}");
 	  $response = $CI->simplexml->xml_parse($response);
+	  echo '<br/><pre>';
+	  var_dump($response);
+	  echo '</pre>';
 
 	  if(!empty($response['result']) && ((strpos($response['result']['message'], 'successfully') !== false) || (strpos($response['result']['message'], 'exists') !== false)))
 	  {
@@ -80,6 +83,9 @@ class zoho
 
 	  $response = $this->sendRequest('https://crm.zoho.com/crm/private/xml/Potentials/insertRecords', "newFormat=1&duplicateCheck=1&authtoken={$this->auth}&scope=crmapi&xmlData={$xml}"); 
 	  $response = $CI->simplexml->xml_parse($response);
+	  echo '<br/><pre>';
+	  var_dump($response);
+	  echo '</pre>';
 
 		if(!empty($response['result']) && strpos($response['result']['message'], 'successfully') !== false)
 	  {
