@@ -97,7 +97,7 @@
     <div id="step3" class="prepend-top span-19">
       <h3 class="span-18 step">Step 3: Integrate with Google+ and Google Search Results</h3>
       <hr />
-      <img src="<?= site_url('application/images/google-plus/gplusST.jpg') ?>" alt="link googleplus with HiretheWorld" />
+      <img src="<?= site_url('application/images/google-plus/gplusST.jpg') ?>" class="center" alt="link googleplus with HiretheWorld" />
       <p>
         Follow these <strong><em>simple steps</em></strong> to add your Hiretheworld activity as an <strong><em>authorship search result</em></strong> in Google's search engine:
       </p>
