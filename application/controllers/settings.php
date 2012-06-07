@@ -387,11 +387,18 @@ class Settings extends CI_Controller {
     $this->checkLogged('Please log in to setup you social settings');
 
     $this->load->library( array('facebook', 'twitter', 'linkedin') );
+    $this->load->model('users_links');
     $data['filter_tab'] = 'social';
     $data['assets'] = get_assets('settings/social');
     $data['view'] = 'settings/view';
     $data['page_title'] = 'Social Settings - Connect with the world!';
     $data['page_description'] = '';
+    $data['url'] = "";
+
+    $u_links = $this->db->where(array('user_id' => $this->auth_user->id, 'link_name' => 'Google+'))->get('users_links')->row();
+    if (!empty($u_links))
+      $data['url'] = $u_links->url.'/posts';     // on load: populate url field with google link if in database, add back '/posts'
+    
     $this->load->view('includes/main', $data);
   }
 
@@ -563,25 +570,26 @@ class Settings extends CI_Controller {
     }
 
     /**
-    *  If user has a Google+ record in users_links table, select and read the record; always populate the record with link name and user's url value
+    *  If user has a Google+ record in users_links table, populate the url field with their profile link on page load and remove record if url field is cleared
     */
     $u_links = $this->db->where(array('user_id' => $this->auth_user->id, 'link_name' => 'Google+'))->get('users_links')->result();
 
     if (count($u_links) > 0) {
-      $this->users_links->read($u_links[0]->id);
-      redirect('settings/social');
-      return;
+        if (empty($_POST[url])) { // if profile link is removed from field, remove the user's record
+           $this->db->delete('users_links', array('user_id' => $this->auth_user->id));
+           $this->session->set_usermsg(2, 'Success! Your Google+ account information has been removed');
+         }
     }
 
-    if (count($u_links) == 0) {
+    /* when new user puts in a correct google link, add record */
+    if ((count($u_links) == 0)  && (!empty($_POST[url]))) {
         $this->session->set_usermsg(2, 'Success! Your Google+ account information has been updated');
+        $this->users_links->user_id = $this->auth_user->id;
+        $this->users_links->link_name = "Google+";
+        $this->users_links->url = substr($_POST[url], 0, -6);   // trim off '/posts' from the supplied url to save database info
+        $this->users_links->about_me = 1;
+        $this->users_links->save();
     }
-
-    $this->users_links->user_id = $this->auth_user->id;
-    $this->users_links->link_name = "Google+";
-    $this->users_links->url = $_POST[url];
-    $this->users_links->about_me = 1;
-    $this->users_links->save();
 
     redirect('settings/social');
     return;
@@ -596,6 +604,7 @@ class Settings extends CI_Controller {
     
     if ($this->db->where(array('user_id' => $this->auth_user->id, 'link_name' => 'Google+'))->get('users_links')->num_rows() == 1) {
       $this->db->delete('users_links', array('user_id' => $this->auth_user->id));
+      $this->session->set_usermsg(2, 'Success! Your Google+ account information has been removed');
     }
     redirect('profile/'.$auth_user->user_name);
     return;

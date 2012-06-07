@@ -109,13 +109,12 @@
         Follow these <strong><em>simple steps</em></strong> to add your Hiretheworld activity as an <strong><em>authorship search result</em></strong> in Google's search engine:
       </p>
         <strong>
-          <span class="large left append-quarter">1. Paste your google+ profile page address:
-            <input type="text" name="url" id="url" maxlength="250" class="span-8 gplus" placeholder="https://plus.google.com/<your-user-profile-number>" />
-          </span>
-        </strong>
+          <span class="large left">1. Paste your google+ profile page address:</span>
+            <input type="text" name="url" id="url" value="<?= $url ?>" maxlength="250" class="span-10 gplus" placeholder="https://plus.google.com/<your-user-profile-number>/posts" />
+        </strong><p class="prepend-third hint">note: leave blank to remove already added profiles</p>
 
       <span class="clear left large append-quarter">
-        <strong><br />2. Link your HTW profile page to your Google+ profile: </strong>
+        <strong>2. Link your HTW profile page to your Google+ profile: </strong>
 
         <ol>
           <li>Copy your HTW link:

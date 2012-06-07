@@ -26,9 +26,6 @@ $(function(){
     $(this).submit();
   });
 
-  // Run google plus url validation
-  $("#social-sharing").validate();
-
   // expanding and collapsing the
   // help for social connect
   $('.open-close-btn').click(function(ev) {
@@ -46,6 +43,22 @@ $(function(){
     $('#help-content').show('slow');
     $(this).hide();
   })
+
+  // Run google plus url validation
+  $("#social-sharing").validate();
+
+  // Generate google plus link with ?rel=author
+  $link_address = $('a[name=url]');
+  $input = $('input[name=url]');
+  $input.change( function() {                                                     // on value change, regex match for google plus link
+  if (($input.val()).match(/^https:\/\/plus.google.com\/[0-9]+\/posts$/)) {
+      $link_address.text('here');
+      $link_address.attr('href',($(this).val().substring(0, $(this).val().length - 6)) +'?rel=author');
+  }
+  else
+      $link_address.text("");
+          
+  });
 });
 
 /*

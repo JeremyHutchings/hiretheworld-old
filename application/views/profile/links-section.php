@@ -12,9 +12,9 @@
 
   <? if( !empty($users_links) ): ?>
     <? foreach ($users_links as $link): ?>
-      <div class="span-15 last">
+      <div class="span-16 last">
         <div class="span-10 last"><a href="<?= correct_url($link['url']).(($link['about_me'])? '?rel=author' : '') ?>" ><?= $link['link_name']; ?></a></div>
-        <div class="right span-5 last"><a href="<?= site_url('settings/clearGoogle') ?>" >remove</a></div>
+        <div class="span-6 last"><a href="<?= site_url('settings/clearGoogle') ?>" class="right">remove</a></div>
       </div>
     <? endforeach ?>
   <? elseif($edit): ?>
