@@ -103,8 +103,7 @@ class Tasks extends CI_Controller {
         $this->email->attach($email->attachment);
       }
 
-      //if ($this->email->send())
-      if ($key % 2)
+      if ($this->email->send())
       {
         // eventually remove all processed emails from the queue
         $processed_email_ids[] = $email->id;
