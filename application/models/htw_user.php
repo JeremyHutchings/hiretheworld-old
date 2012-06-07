@@ -5464,7 +5464,7 @@ class HTW_User extends BaseModel
         $options = $additional_data;
         if(!empty($this->first_name)) $options["First Name"] = $this->first_name;
         if(!empty($this->last_name))  $options["Last Name"] = $this->last_name;
-        if(!empty($this->user_name))  $options["User Name"] = $this->user_name;
+        if(!empty($this->user_name))  $options["Username"] = $this->user_name;
         if(!empty($this->email_address))  $options["Email"] = $this->email_address;
         if(!empty($this->company_name))  $options["Account Name"] = $this->company_name;
         if(!empty($address->phone_number))  $options["Phone"] = $address->phone_number;

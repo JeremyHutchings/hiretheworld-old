@@ -898,7 +898,7 @@ abstract class BaseProject extends BaseModel
         }
       }
 
-      $options["Status"] = $systemproject->getGlobalStatus();
+      $options["Project Status"] = $systemproject->getGlobalStatus();
       $options["Amount"] = $systemproject->project_amount*0.1;
 
       $ci->load->library('zoho'); 
