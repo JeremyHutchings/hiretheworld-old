@@ -52,8 +52,12 @@
 
     $ci->email->subject($data['subject']);
     $ci->email->message( $ci->load->view('emails/email',$data,true) );
-    if (array_key_exists('attachment', $data)) $ci->email->attach($data['attachment']);
-      $ci->email->send();
+    if (array_key_exists('attachment', $data))
+    {
+      $ci->email->attach($data['attachment']);
+    }
+
+    $ci->email->send();
   }
 
   function sendMassEmail($view, $data)
