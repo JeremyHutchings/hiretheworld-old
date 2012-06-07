@@ -24,12 +24,13 @@ class WorkDiary extends BaseModel
   public $status;
   /** @var boolean */
   public $deleted;
+  // Do NOT make these variables public. The __get function will only be called as long as these variables are protected
   /** @var datetime */
-  public $timestamp;
+  protected $timestamp;
   /** @var datetime */
-  public $start_timestamp;
+  protected $start_timestamp;
   /** @var datetime */
-  public $end_timestamp;
+  protected $end_timestamp;
   /** @var integer */
   public $interval;
   /** @var integer */
