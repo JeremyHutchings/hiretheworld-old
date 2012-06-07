@@ -649,6 +649,8 @@ class Regenerate_BP extends CI_Controller
       LEFT JOIN bp_hn_summary AS hn ON ch.user_id = hn.user_id;
     ', 'PRIMARY KEY (user_id)');
 
+    // add columns to summary rating table
+    $this->addRatingColumns('bp_hn_summary', 'wilson_rating, bays_rating');
   }
 
   /**
@@ -990,6 +992,64 @@ class Regenerate_BP extends CI_Controller
     }
 
     return false;
+  }
+
+  /**
+   * run alter table queries
+   *
+   * We could use codeigniter's dbforge, but since we're doing so much
+   * raw sql in this class already, we may as well do alter table
+   * directly.
+   *
+   * $name is changed to tmp_$name if it exists in the $rename_list.
+   *
+   * @param string
+   * @param string
+   * @return boolean
+   */
+  protected function alterTable($name, $sql)
+  {
+    $name = trim($name);
+    $sql = preg_replace('/([^;])\s*$/', '$1;', $sql);
+
+    $name =  (isset($this->rename_list[$name])) ? 'tmp_' . $name : $name;
+
+    $buf = "ALTER TABLE `{$name}`\n";
+    $buf .= $sql;
+
+    return $this->db->query($buf);
+  }
+
+  /**
+   * add ratings columns
+   *
+   * Ratings columns are always DOUBLE DEFAULT NULL, so we only need to
+   * specify their names.  $columns is either an array or a comma-
+   * delimited string.
+   *
+   * @param string
+   * @param string|array
+   * @return boolean
+   */
+  protected function addRatingColumns($name, $columns)
+  {
+    if (is_string($columns))
+    {
+      $columns = preg_split('/[\s,]+/', $columns);
+    }
+
+    if (!is_array($columns))
+    {
+      return false;
+    }
+
+    $buf = array();
+    foreach ($columns as $column)
+    {
+      $buf[] = "ADD COLUMN `{$column}` DOUBLE DEFAULT NULL";
+    }
+
+    return $this->alterTable($name, implode(',', $buf));
   }
 
   /**
