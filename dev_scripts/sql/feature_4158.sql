@@ -1,0 +1,2 @@
+ALTER TABLE users
+ADD has_agreed TINYINT(1) DEFAULT 0
