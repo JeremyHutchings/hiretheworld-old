@@ -42,10 +42,11 @@ class Tasks extends CI_Controller {
     // Set the in_process time to now for all the queue entries we'll
     // be trying to process.  If we don't end up processing the message,
     // the in_process value will be reset to 0.
+    // - limit the number of emails processed per call to this function
     // - disable retries (failed > 0) for now until we sort out the
     //   email problem
     $this->db->update('email_queue', array('in_process' => $time), array('in_process <' => $time - (60 * 60), 'failed' => 0));
-    $emails = $this->db->from('email_queue')->where('in_process', $time)->get()->result();
+    $emails = $this->db->from('email_queue')->where('in_process', $time)->limit(10000)->get()->result();
 
     $processed_email_ids = array();
     $failed_email_ids = array();
@@ -62,6 +63,32 @@ class Tasks extends CI_Controller {
       if ($key % 500 == 0)
       {
         set_time_limit(30);
+
+        // Do database processing in chunks in case we run out of
+        // memory before we reach the end of the function.  The rest of
+        // this condition body is
+
+        // delete all processed emails
+        if (count($processed_email_ids))
+        {
+          $this->db->where_in('id', $processed_email_ids);
+          $this->db->delete('email_queue');
+
+          // reset list
+          $processed_email_ids = array();
+        }
+
+        // increment fail counter for failed emails
+        if (count($failed_email_ids))
+        {
+          $this->db->where_in('id', $failed_email_ids);
+          $this->db->set('failed', 'failed + 1', false);
+          $this->db->update('email_queue');
+
+          // reset list
+          $failed_email_ids = array();
+        }
+
       }
 
       $this->email->clear(true);
@@ -76,7 +103,8 @@ class Tasks extends CI_Controller {
         $this->email->attach($email->attachment);
       }
 
-      if ($this->email->send())
+      //if ($this->email->send())
+      if ($key % 2)
       {
         // eventually remove all processed emails from the queue
         $processed_email_ids[] = $email->id;
