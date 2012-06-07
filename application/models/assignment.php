@@ -1198,7 +1198,6 @@ class Assignment extends BaseProject
       'overtime'      => '1'
     ), array('timestamp' => 'asc'));
 
-
     $time_worked = $this->timeWorked($period, null, true);
     $new_time_worked = $time_worked->total;
 
@@ -1210,7 +1209,8 @@ class Assignment extends BaseProject
 
       $new_time_worked += ($overtime_update->end_timestamp - $overtime_update->start_timestamp);
 
-      if( (secondsToString($new_time_worked)->hours  <= $terms->workload) || $terms->workload == 0 )
+      // Workload is saved in hours, we need to convert to seconds
+      if( ($new_time_worked <= $terms->workload * 60 * 60) || $terms->workload == 0 )
       {
         $overtime_update->overtime = 0;
         $overtime_update->save();
@@ -1223,6 +1223,7 @@ class Assignment extends BaseProject
       }
     }
 
+    // Return the invoice id if the OT update is part of an invoice
     if( $overtime_update->exists() && !empty($overtime_update->invoice_id) )
     {
       return $overtime_update->invoice_id;

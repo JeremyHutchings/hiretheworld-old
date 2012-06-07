@@ -808,6 +808,15 @@ class Assignments extends CI_Controller
     }
   }
 
+  /**
+   * changeCap
+   *
+   * Changes the hourly cap for a specific assignment. Cap value is is passed in
+   * hours.
+   *
+   * @param  integer  $assignment_id [description]
+   * @param  boolean $isAjax        [description]
+   */
   public function changeCap($assignment_id, $isAjax = false)
   {
     $this->assignment->read($assignment_id);

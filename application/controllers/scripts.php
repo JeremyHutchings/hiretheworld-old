@@ -333,4 +333,12 @@ class Scripts extends CI_Controller {
     }
   }
 
+  /**
+   * Sets all caps to unlimited.
+   */
+  public function fixHourlyCap()
+  {
+    $this->db->set('workload', 0)
+             ->update('fr_contract_terms');
+  }
 }
