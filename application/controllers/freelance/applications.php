@@ -463,6 +463,14 @@ class Applications extends CI_Controller
         sendEmail($data, false);
       }
 
+      // If the user hasn't agreed to the expectations page, make them.
+      if (!$this->auth_user->has_agreed)
+      {
+        $this->load->model_only('contract');
+        $this->application->setStatusNotAgreed();
+        redirect('home/expPage');
+        return;
+      }
 
       // If there were no errors, release the application
       $this->application->apply();
@@ -478,6 +486,20 @@ class Applications extends CI_Controller
 
     }
   } // save
+
+  public function finishApplication($applicationid)
+  {
+      $this->application->clear();
+      $this->application->read($applicationid);
+      $this->job->clear();
+      $this->job->read($this->application->job_id);
+
+      $this->application->apply();
+      $this->session->set_usermsg(2, 'Success! You have submitted your application.');
+      $this->auth_user->logClassMessage(htw_user::$_LOG_TYPES['applied_to_job'], json_encode(array('job_id' => $this->job->id)));
+      $this->job->owner()->logClassMessage(htw_user::$_LOG_TYPES['got_an_application'], json_encode(array('job_id' => $this->job->id)));
+      redirect('freelance/applications/view/'.$this->job->id);
+  }
 
   public function withdraw($job_id)
   {

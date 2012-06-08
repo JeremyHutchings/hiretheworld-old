@@ -5449,17 +5449,49 @@ class HTW_User extends BaseModel
       return strtoupper(sprintf('%08s-%04s-%04x-%04x-%012s', $time_low, $time_mid, $time_hi_and_version, $clock_seq_hi_and_reserved, $node));
    }
 
-  function setTermsTrue()
-  {
-    $this->has_agreed = 1;
-    $suc = $this->save();
-    return $suc;
-  }
+  /**
+   * Sets the flag for the expectations page, as well as activates (or deactivates)
+   * a job based on the results from that page.
+   *
+   * @param string $agree
+   */
 
-  function setTermsFalse()
+  function setTerms($agree = 'yes')
   {
-    $this->banned = 1;
-    $suc = $this->save();
-    return $suc;
+    $CI =& get_instance();
+    $id = $this->id;
+    $contract = $CI->load->model_temp('contract');
+    $dbr = $this->db->where("provider_id = $id")->where("status = 13")->get('fr_candidates');
+    $databaseres = $dbr->result();
+
+    // If they have agreed to the terms, set the has_agreed flag, and complete any applications
+    // they may have created during the agreement process.
+    if ($agree == 'yes')
+    {
+      $this->has_agreed = 1;
+      $suc = $this->save();
+
+      if (!empty($databaseres))
+      {
+        redirect('/freelance/applications/finishApplication/' . $databaseres[0]->id);
+        return;
+      }
+    }
+
+    // If they have disagreed, take them back to the application and tell them that they must
+    // agree to apply for a job.
+    else
+    {
+      if (!empty($databaseres))
+      {
+        $contract->read($databaseres[0]->id);
+        $suc = $contract->setStatusDraft();
+        redirect('/freelance/applications/view/' . $databaseres[0]->job_id);
+        $this->session->set_usermsg(3, 'You must agree to the terms in order to apply to projects.');
+        return;
+      }
+    }
+    redirect('/freelance/applications/view/' . $databaseres[0]->job_id);
+    $this->session->set_usermsg(3, 'You must agree to the terms in order to apply to projects.');
   }
 }

@@ -12,9 +12,9 @@
 
 .expectations b
 {
-    font-size: 120%;
-    vertical-align: bottom;
+    font-size: 150%;
     margin-left: 5px;
+    margin-bottom: 10px;
 }
 
 .expectations h1
@@ -31,4 +31,9 @@
 {
   margin-top: 20px;
   margin-bottom: 20px;
+}
+
+.expectations .insidehr
+{
+  width: 650px;
 }

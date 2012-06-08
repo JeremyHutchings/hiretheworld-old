@@ -98,7 +98,8 @@ class Contract extends BaseModel
     'hired'          => 9,  // Job offer was accepted, contract started
     'completed'      => 10, // The contract is completed. A freelancer needs to provide feedback
     'finalized'      => 11,  // Feedback is provided by both sides
-    'invitation_declined' => 12 // Freelancer declined the invitation
+    'invitation_declined' => 12, // Freelancer declined the invitation
+    'not_agreed'     => 13  // User has not agreed to the expectations page.
   );
 
   static $_LOG_TYPES = array(
@@ -1101,4 +1102,20 @@ class Contract extends BaseModel
     }
     return $valid;
   }
+
+  // Set the status as draft.
+  public function setStatusDraft()
+  {
+    $this->status = self::$_STATUS['draft'];
+    $this->save();
+  }
+
+  // Set the status as Not Agreed.
+  public function setStatusNotAgreed()
+  {
+    $this->status = self::$_STATUS['not_agreed'];
+    $this->save();
+  }
+
+
 }

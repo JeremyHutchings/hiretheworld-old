@@ -3024,49 +3024,30 @@ class Users extends CI_Controller {
     return false;
   }
 
+  // Called when a user agrees to the expectations page.
   function agreeToTerms()
   {
-
-    $suc = true;
-
     if (!$this->auth_user->has_agreed)
     {
-      $suc = $this->auth_user->setTermsTrue();
-    }
-
-    if ($suc)
-    {
-      redirect('home/dashboard');
+      $this->auth_user->setTerms('yes');
     }
     else
     {
-      $this->session->set_usermsg(4, 'There was an error.  Please try again.');
-      redirect('home/dashboard');
+      redirect('/home/dashboard');
     }
-
-    return $suc;
   }
 
+  // Called when a user disagrees to the expectations page.
   function disagreeToTerms()
   {
-
-    $suc = true;
-
     if (!$this->auth_user->has_agreed)
     {
-      $suc = $this->auth_user->setTermsFalse();
-    }
-
-    if ($suc)
-    {
-      $this->logout();
+      $this->auth_user->setTerms('no');
     }
     else
     {
-      $this->session->set_usermsg(4, 'There was an error.  Please try again.');
-      redirect('home/dashboard');
+      redirect('/home/dashboard');
     }
-    return $suc;
   }
 
 }

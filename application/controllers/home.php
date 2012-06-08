@@ -43,17 +43,17 @@ class Home extends CI_Controller {
         exit;
       }
 
-      if ( !$this->auth_user->has_agreed )
-      {
-        redirect('home/expPage');
-        return;
-      }
-
       if( $this->auth_user->hasRole('provider')
        and !$this->auth_user->hasRole('client')
        and $this->auth_user->mustSee('complete_subscription') )
       {
         $this->showFreelanceSubscription();
+        return;
+      }
+
+      if ( !$this->auth_user->has_agreed && $this->auth_user->hasRole('provider') && $this->auth_user->mustSee('expectations') )
+      {
+        redirect('home/expPage');
         return;
       }
 
@@ -148,13 +148,14 @@ class Home extends CI_Controller {
 
   public function expPage()
   {
+    $this->auth_user->recordSystemMessageAction('expectations','relevant_action');
     $data['view'] = '/users/expectations-page';
     $data['assets'] = get_assets('users/expectations-page');
     $data['page_title'] ='Expectations of HireTheWorld';
     $data['page_description'] = '';
     $data['sidebar'] = '';
 
-    $this->load->view('includes/main-light', $data);
+    $this->load->view('includes/main', $data);
   }
 
   public function freelance()
