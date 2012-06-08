@@ -1736,6 +1736,48 @@ class Operation
   }
 
   /**
+   * Takes an assignment and an invoice to readjust. reverses the previous transactions
+   * attached to the invoice and re-writes the new values. then re proposes the
+   * transaction
+   *
+   * @param  assignment $assignment
+   * @param  integer $invoice_id
+   * @param  double $new_amount
+   * @param  string $new_note
+   */
+  public function adjustFRAutobillInvoice($assignment, $invoice_id, $new_amount, $new_note)
+  {
+    $employer_id = $assignment->client()->id;
+    $project_id = $assignment->project_get_project_id();
+    $freelancer_id = $assignment->application()->provider_id;
+
+    $invoice = $this->ci->load->model_temp('invoice', true);
+    $invoice->clear();
+    $invoice->read($invoice_id);
+
+    if( $invoice->exists() )
+    {
+      //reverse transactions for the previous bill
+      Ledger::reverseTransactions(false, false, false, false, false, false, $invoice->id , false, null);
+
+      $invoice->note = $new_note;
+      $invoice->setRawAmount($assignment, $new_amount);
+
+      // Cancel the invoice if new amount is 0
+      if( $new_amount <= 0)
+      {
+        $invoice->status = Ledger::$_STATUS['cancelled'];
+        $invoice->save();
+      }
+      else
+      {
+        $invoice->save();
+        Ledger::proposeTransfer($invoice->amt_total, $employer_id, $project_id, Ledger::$_TYPE['default'], $freelancer_id, $project_id, Ledger::$_TYPE['default'], null, $invoice->note, $invoice->id);
+      }
+    }
+  }
+
+  /**
    * release all escrow funds to the freelancer
    *
    * @param object
