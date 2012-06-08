@@ -567,7 +567,7 @@ class WorkDiary extends BaseModel
       $this->invoice_id = null;
       $this->save();
 
-      $operation = $this->load->model_temp('operation', true);
+      $this->load->library('operation', true);
       $assignment = $this->assignment();
 
       // Adjust all updates
@@ -582,14 +582,14 @@ class WorkDiary extends BaseModel
         if( !empty($update_invoice) )
         {
           $note = 'Auto Bill for ' . secondsToString($billable_time->billable, true)->string;
-          $operation->adjustFRAutobillInvoice($assignment, $update_invoice, $new_bill_amount->billable, $note);
+          $this->operation->adjustFRAutobillInvoice($assignment, $update_invoice, $new_bill_amount->billable, $note);
         }
 
         // Update the over time invoice if it is set
         if( $ot_invoice )
         {
           $note = 'Overtime Auto Bill for ' . secondsToString($billable_time->overtime, true)->string;
-          $operation->adjustFRAutobillInvoice($assignment, $ot_invoice, $new_bill_amount->overtime, $note);
+          $this->operation->adjustFRAutobillInvoice($assignment, $ot_invoice, $new_bill_amount->overtime, $note);
         }
 
         // Update the invoice ids
@@ -603,7 +603,7 @@ class WorkDiary extends BaseModel
       else
       {
         $note = 'Overtime Auto Bill for ' . secondsToString($billable_time->overtime, true)->string;
-        $operation->adjustFRAutobillInvoice($assignment, $update_invoice, $new_bill_amount->overtime, $note);
+        $this->operation->adjustFRAutobillInvoice($assignment, $update_invoice, $new_bill_amount->overtime, $note);
 
         // we are out of overtime find a normal update that is attached to an
         // invoice in this pay period and update that invoice
@@ -618,7 +618,7 @@ class WorkDiary extends BaseModel
                            ->limit(1)->get('work_diary')->row();
 
           $note = 'Auto Bill for ' . secondsToString($billable_time->billable, true)->string;
-          $operation->adjustFRAutobillInvoice($assignment, $update->invoice_id, $new_bill_amount->billable, $note);
+          $this->operation->adjustFRAutobillInvoice($assignment, $update->invoice_id, $new_bill_amount->billable, $note);
         }
       }
     }
