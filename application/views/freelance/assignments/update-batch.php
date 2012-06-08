@@ -97,7 +97,7 @@
         <? if( $updateObject->isType('auto') ) : ?>
           <? $total_time = secondsToString($total_mins) ?>
           <div class="update-interval <?= $updateObject->is('overtime') ? 'overtime' : '' ?>">
-            <? if( $updateObject->is('overtime') ($total_time->mins > 0 || $total_time->hours > 0) ) : ?>
+            <? if( $updateObject->is('overtime') && ($total_time->mins > 0 || $total_time->hours > 0) ) : ?>
               <img src="/application/images/icon/timeline-clock-overtime.png" />
             <? elseif ($total_time->mins > 0 || $total_time->hours > 0) : ?>
               <img src="/application/images/icon/timeline-clock-segments.png" />
