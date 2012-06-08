@@ -273,22 +273,6 @@ class Api extends CI_Controller
 
       $res = $this->$className->apiPost($this->api_user, $this->input->post());
 
-      // Save files if necessary
-      if( $res and !empty( $_FILES ) and !empty($_FILES['attachment']['name']) )
-      {
-        $this->load->model('file');
-        // @todo : IMPORTANT! Here we have to handle any type of models.
-        // Currently the file type is hardcoded to 'wdf' - 'work_diary_files'
-        $res = $this->file->upload('attachment', $this->$className, 'wdf', '*', false);
-        if( $res['success'] and $this->file->isImage() )
-        {
-          $this->file->createThumb(120, 75);
-          $res = true;
-          $this->file->release();
-        }
-        else $res = false;
-      }
-
       $ret->success = $res;
       if( $res ) $ret->global_id = $this->$className->id;
     }

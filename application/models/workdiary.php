@@ -43,9 +43,9 @@ class WorkDiary extends BaseModel
   public $new_offset;
   /** @var datetime */
   public $created_date;
-  /** @var tinyint */
-  public $overtime;
   /** @var integer */
+  public $overtime;
+  /** @var integer **/
   public $invoice_id;
   /** @var long */
   protected $original_timestamp;
@@ -294,24 +294,21 @@ class WorkDiary extends BaseModel
       }
       // Set the current server date
       $this->created_date = date('Y-m-d H:i:s');
+      $this->overtime = 0;
 
+      $this->save();
 
       // are we overtime?
       // we dont check for manual updates here because hoursWorked() takes care
       // of updates with no start/end timestamps.
       $terms = $assignment->contract_terms();
-      $new_time = $assignment->timeWorked(null,$this) ;
+      $new_time = $assignment->timeWorked(null);
 
-      if( $new_time->sum > ($terms->workload* 60 * 60) && $terms->workload != 0 )
+      if( $new_time->sum > ($terms->workload * 60 * 60) && $terms->workload != 0 )
       {
         $this->overtime = '1';
+        $this->save();
       }
-      else
-      {
-        $this->overtime = '0';
-      }
-
-      $this->save();
 
       $this->logClassMessage(self::$_LOG_TYPES['update'], $this->type);
 
@@ -325,7 +322,27 @@ class WorkDiary extends BaseModel
       //Update users last update
       $user->updateVOLastUpdate();
 
-      return true;
+
+      // Save files if necessary
+      $res = true;
+      if( !empty( $_FILES ) and !empty($_FILES['attachment']['name']) )
+      {
+        $file = $this->load->model_temp('file', true);
+
+        $res = $file->upload('attachment', $this, 'wdf', '*', false);
+        if( $res['success'] and $file->isImage() )
+        {
+          $file->createThumb(120, 75);
+          $file->release();
+          $res = true;
+        }
+        else
+        {
+          $res = false;
+        }
+      }
+
+      return $res;
     }
     else
     {
@@ -363,15 +380,62 @@ class WorkDiary extends BaseModel
   }
 
   /**
+   * Checks to see if we should count this update as billable
+   *
+   * @param  boolean $has_file if set to null tries to fetch the file
+   */
+  public function isBillable($has_file = null)
+  {
+    if($has_file === null)
+    {
+      $has_file = $this->file()->exists();
+    }
+
+    $terms = $this->assignment()->contract_terms();
+
+    if ($terms->project_timeline == 1)
+    {
+      $comment = trim($this->comment);
+      return ($has_file && !empty($comments));
+    }
+    else
+    {
+      if( $this->type == self::$_TYPES['time'] && isset($this->start_timestamp) && isset($this->end_timestamp) )
+      {
+        $ci = &get_instance();
+        $file = $ci->load->model_temp('file', true);
+
+        $ci->db
+        ->where('work_diary.timestamp <= ', $this->end_timestamp)
+        ->where('work_diary.timestamp >=', $this->start_timestamp)
+        ->where('work_diary.type', self::$_TYPES['manual'])
+        ->where('work_diary.deleted', 0)->where('work_diary.comment IS NOT NULL')->limit(1);
+
+        // make sure the update has a file if controlled screenshot is set
+        if($terms->project_timeline == 2)
+        {
+          $ci->db
+          ->join('files', 'files.source_id = work_diary.id')
+          ->where('files.deleted', 0)
+          ->where('files.type', $file->type('wdf')->id);
+        }
+
+        $update = $ci->db->get('work_diary');
+        return $update->num_rows() > 0;
+      }
+    }
+  }
+
+  /**
   * This function gets all the updates from the database
   * and joins on the files table for a specific assignment
   */
-  public function updates( $conditions, $order_by )
+  public function updates( $conditions, $order_by, $limit = null, $start = null )
   {
     $ci = & get_instance();
-    $file = $ci->load->model_temp('file');
+    $file = $ci->load->model_temp('file', true);
     $this->db->select('files.id as has_file')->join('files', 'files.source_id = work_diary.id and files.type = ' . $file->type('wdf')->id . ' and files.deleted = 0', 'left');
-    return $this->get($conditions, $order_by);
+    return $this->get($conditions, $order_by, $limit, $start);
   }
 
   /**
@@ -556,8 +620,12 @@ class WorkDiary extends BaseModel
           $ot_invoice = $assignment->adjustUpdates($this->pay_period);
 
           // Re-Calcualte the new values.
-          $billable_time = $assignment->timeBillable($this->pay_period, false, null, true);
+          $billable_time = $assignment->timeBillable($this->pay_period, false, true);
           $new_bill_amount = $assignment->amountBillable($this->pay_period, true);
+        }
+        else
+        {
+          $ot_invoice = null;
         }
 
         if( !empty($this->invoice_id) )
@@ -570,18 +638,18 @@ class WorkDiary extends BaseModel
             //reverse transactions for the previous bill
             Ledger::reverseTransactions(false, false, false, false, false, false, $invoice->id , false, null);
 
-            $invoice->note = 'Auto Bill for ' . secondsToString($billable_time->total, true)->string;
+            $invoice->note = 'Auto Bill for ' . secondsToString($billable_time->billable, true)->string;
 
             // Cancel the invoice if new amount is 0
-            if( $new_bill_amount->total <= 0)
+            if( $new_bill_amount->billable <= 0)
             {
-              $invoice->setRawAmount($assignment, $new_bill_amount->total);
+              $invoice->setRawAmount($assignment, $new_bill_amount->billable);
               $invoice->status = Ledger::$_STATUS['cancelled'];
               $invoice->save();
             }
             else
             {
-              $invoice->setRawAmount($assignment, $new_bill_amount->total);
+              $invoice->setRawAmount($assignment, $new_bill_amount->billable);
               $invoice->save();
 
               Ledger::proposeTransfer($invoice->amt_total, $employer_id, $project_id, Ledger::$_TYPE['default'], $freelancer_id, $project_id, Ledger::$_TYPE['default'], null, $invoice->note, $invoice->id);

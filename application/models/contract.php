@@ -194,10 +194,8 @@ class Contract extends BaseModel
     if( !$userId ) return array();
 
     $this->db->join('fr_contract_terms', 'fr_candidates.terms_id = fr_contract_terms.id');
-
     $condition = array('provider_id' => $userId);
     $conditions = array_merge($conditions, $condition);
-
     $ret = $this->get($conditions, null, null, null, 'array', self::$_API_FIELDS);
 
     return $ret;

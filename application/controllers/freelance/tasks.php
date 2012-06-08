@@ -703,7 +703,7 @@ class Tasks extends CI_Controller {
       $billable_time = $this->assignment->timeBillable($period);
       $bill_amount = $this->assignment->amountBillable($period);
 
-      $invoice_time = secondsToString($billable_time->total, true);
+      $invoice_time = secondsToString($billable_time->billable, true);
       $overtime_invoice_time = secondsToString($billable_time->overtime, true);
 
       $note = 'Auto Bill for ' . $invoice_time->string;
@@ -713,9 +713,9 @@ class Tasks extends CI_Controller {
       {
         // Create an invoice for amount billable and attach all the updates for
         // that amount to the created invoice
-        if($bill_amount->total > 0)
+        if($bill_amount->billable > 0)
         {
-          $invoice_id = $this->operation->createFRAutobill($this->assignment, $bill_amount->total, $note);
+          $invoice_id = $this->operation->createFRAutobill($this->assignment, $bill_amount->billable, $note);
 
           $this->db->set('invoice_id',  $invoice_id)
                    ->where('assignment_id', $this->assignment->id)
@@ -788,7 +788,7 @@ class Tasks extends CI_Controller {
                          ->get('invoices')->result();
 
     $failed_invoices = array();
-    $billed_invoice_projects = array();
+    $invoice_projects = array();
 
     $processed_objects = 0;
     foreach( $invoices as $invoice )
@@ -797,12 +797,13 @@ class Tasks extends CI_Controller {
       if( $this->operation->transferFRAutobill($this->invoice) )
       {
         $processed_objects++;
-        $billed_invoice_projects[] = $this->invoice->project_id;
       }
       else
       {
         $failed_invoices[] = $this->invoice->id;
       }
+
+      $invoice_projects[] = $this->invoice->project_id;
     }
 
     ///////////////////////////////////////////////
@@ -812,10 +813,10 @@ class Tasks extends CI_Controller {
     ///////////////////////////////////////////////
 
     // what assignments to lock?
-    if( count($billed_invoice_projects) )
+    if( count($invoice_projects) )
     {
       $assignments =  $this->db->select('project_job_id')
-                            ->where_in('project_id', $billed_invoice_projects)
+                            ->where_in('project_id', $invoice_projects)
                             ->get('projects')->result();
 
       $assignment_ids = extract_subelements_from_array($assignments, 'project_job_id');
@@ -828,8 +829,9 @@ class Tasks extends CI_Controller {
         $this->load->model('workdiary');
         $updates = $this->workdiary->get(array(
           'assignment_id' => $assignment_ids,
-          'status != ' => workdiary::$_STATUS['locked'],
-          'type'   => array(workdiary::$_TYPES['auto'], workdiary::$_TYPES['manual'], workdiary::$_TYPES['time'])
+          'status != '    => workdiary::$_STATUS['locked'],
+          'type'          => array(workdiary::$_TYPES['auto'], workdiary::$_TYPES['manual'], workdiary::$_TYPES['time'],
+          'pay_period'    => $period)
         ));
 
         foreach($updates as $update)
