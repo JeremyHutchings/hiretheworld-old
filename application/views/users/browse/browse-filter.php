@@ -1,4 +1,12 @@
 <div class="portalBlock span-6">
+	<? $categoriesFilter = json_decode($filter->categories, true) ?>
+	<? $skillsFilter = json_decode($filter->skills, true) ?>
+	<? $countriesFilter = json_decode($filter->countries, true) ?>
+	<? var_dump($categoriesFilter); ?>
+	<br/>
+	<? var_dump($skillsFilter); ?>
+	<br/>
+	<? var_dump($countriesFilter); ?>
   <div class="portalHeader">
     <h3>Filters</h3>
   </div>
@@ -11,9 +19,9 @@
 	  		</div>
 	  		<div class="filterOptions">
 	  			<div class="all-categories">
-		  			<?= form_checkbox('all_categories', true) ?>
+		  			<?= form_checkbox('all_categories', true, !empty($categoriesFilter['all'])) ?>
 		  			<?= form_label('All Categories', 'all-categories') ?>
-		  			<div class="skills-select hidden">
+		  			<div class="skills-select<?=(empty($categoriesFilter['all']) ? ' hidden' : '')?>">
 		          <select class="skills-dropdown" multiple="multiple" name="all_skills[]" data-placeholder="Choose Skills" style="width:170px;">
 		            <? foreach($skillObject->all() as $skill): ?>
 		              <option value="<?= $skill->id ?>"><?= $skill->name ?></option>
@@ -23,9 +31,9 @@
 		      </div>
 	  			<? foreach ($categories as $category): ?>
 	  				<div class="category-select">
-		  				<?= form_checkbox('categories[]', $category->id) ?>
-		  				<?= form_label($category->name, 'categories[]') ?>
-		  				<div class="skills-select hidden">
+		  				<?= form_checkbox(array('name' => 'categories['.$category->id.']', 'value' => true, 'class' => 'category-checkbox', 'checked' => !empty($categoriesFilter[$category->id]))) ?>
+		  				<?= form_label($category->name, 'categories['.$category->id.']', array('class' => 'category-label')) ?>
+		  				<div class="skills-select<?=(empty($categoriesFilter[$category->id]) ? ' hidden' : '')?>">
 			          <select class="skills-dropdown" multiple="multiple" name="<?= 'skills['.$category->id.'][]' ?>" data-placeholder="Choose Skills" style="width:170px;">
 			            <? foreach($this->skill->categorySkills($category->id, false) as $skill): ?>
 			              <option value="<?= $skill->id ?>"><?= $skill->name ?></option>

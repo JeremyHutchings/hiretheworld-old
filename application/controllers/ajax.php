@@ -556,7 +556,7 @@ Email='.$this->auth_user->email_address;
 
     if(!empty($post['all_categories']))
     {
-      $filter->categories = json_encode(array('all'));
+      $filter->categories = json_encode(array('all' => 1));
       if(!empty($post['all_skills']))
       {
         $filter->skills = json_encode(array('all' => $post['all_skills']));
@@ -568,7 +568,7 @@ Email='.$this->auth_user->email_address;
 
       if(!empty($post['skills']))
       {
-        foreach ($post['categories'] as $category_id) {
+        foreach ($post['categories'] as $category_id => $value) {
           if(!empty($post['skills'][$category_id]))
           {
             $skills[$category_id] = $post['skills'][$category_id];

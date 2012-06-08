@@ -48,6 +48,6 @@
 	margin-left:20px;
 }
 
-#browse label[for="categories[]"] {
+#browse label.category-label {
 	font-weight: normal;
 } 

@@ -1678,11 +1678,13 @@ class Users extends CI_Controller {
     }
   }
 
-  public function newBrowse()
+  public function newBrowse($filter = null)
   {
-    $this->load->model(array('rating', 'country', 'category', 'skill'));
+    $this->load->model(array('rating', 'country', 'category', 'skill', 'peoplefilter'));
     $this->load->helper('array_helper');
 
+    $this->peoplefilter->defaultFilter();
+    $data['filter'] = $this->peoplefilter;
     $data['categories'] = $this->category->all(category::$_TYPES['category'], true);
     $data['countries'] = $this->country->countryDropDownList(false);
     $data['userObject'] = $this->user;

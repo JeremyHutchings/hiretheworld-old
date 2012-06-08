@@ -51,7 +51,7 @@ $(function () {
 	  }
 	});
 
-	$('input[name="categories\\[\\]"]').click(function () {
+	$('.category-checkbox').click(function () {
 		$('input[name="all_categories"]').prop("checked", false);
 		$('input[name="all_categories"]').siblings('.skills-select').hide();
 	  $(this).siblings('.skills-select').toggle(this.checked);
@@ -59,7 +59,7 @@ $(function () {
 	});
 
 	$('input[name="all_categories"]').click(function () {
-		$.each($('input[name="categories\\[\\]"]'), function() {
+		$.each($('.category-checkbox'), function() {
 	      $(this).prop("checked", false);
 	      $(this).siblings('.skills-select').hide();
 	  });

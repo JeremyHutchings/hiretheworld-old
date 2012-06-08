@@ -68,6 +68,9 @@ class PeopleFilter extends BaseModel
    */
   public function defaultFilter($name = null)
   {
-
+    $this->name = 'ALL';
+    $this->categories = json_encode(array('all' => 1));
+    $this->min_hourly = 0;
+    $this->max_hourly = 200;
   }
 }
