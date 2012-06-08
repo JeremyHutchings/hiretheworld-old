@@ -94,6 +94,7 @@ class HTW_User extends BaseModel
   /** @var int */
   var $zoho_id;
 
+
   /**#@-*/
   /**
    * @var {date} date and tame of the last status update for this user
@@ -5488,7 +5489,7 @@ class HTW_User extends BaseModel
         if(!empty($this->last_active))  $options["Last Activity"] = $this->last_active;
 
         $ci = &get_instance();
-        $ci->load->library('zoho');
+        $ci->load->library('zoho'); 
         $zoho_id = $ci->zoho->insert_contact($options);
         if(!empty($zoho_id))
         {
