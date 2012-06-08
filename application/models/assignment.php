@@ -1235,8 +1235,6 @@ class Assignment extends BaseProject
     $time_worked = $this->timeWorked($period, true);
     $new_time_worked = $time_worked->billable;
 
-    print_r($time_worked);
-
     $terms = $this->contract_terms();
     $ot_invoice = null;
 
@@ -1244,7 +1242,7 @@ class Assignment extends BaseProject
     {
       $overtime_update->load($update);
 
-      $new_time_worked += ($overtime_update->end_timestamp - $overtime_update->start_timestamp);
+      $new_time_worked += (strtotime($overtime_update->end_timestamp) - strtotime($overtime_update->start_timestamp));
 
       // Workload is saved in hours, we need to convert to seconds
       if( ($new_time_worked <= $terms->workload * 60 * 60) || $terms->workload == 0 )
@@ -1252,7 +1250,7 @@ class Assignment extends BaseProject
         if( $ot_invoice == null && isset($overtime_update->invoice_id) )
           $ot_invoice = $overtime_update->invoice_id;
 
-        $overtime_update->overtime = 0;
+         $overtime_update->overtime = 0;
         $overtime_update->save();
       }
       else

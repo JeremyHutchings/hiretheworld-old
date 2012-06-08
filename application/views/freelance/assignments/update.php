@@ -92,7 +92,7 @@
       </div>
     <? endif ?>
     <div class="update-date">
-        <span class="<?= $updateObject->is('overtime') ? 'overtime' : '' ?>"><?= date('g:ia', strtotime($updateObject->timestamp)) ?>,&nbsp;<span class="update-type"><?= $updateObject->typeName() ?></span><</span>
+        <span class="<?= $updateObject->is('overtime') ? 'overtime' : '' ?>"><?= date('g:ia', strtotime($updateObject->timestamp)) ?>,&nbsp;<span class="update-type"><?= $updateObject->typeName() ?></span></span>
         <? if( $updateObject->is('delayed') ) : ?>
           <span class="delayed-text">
             <br />
