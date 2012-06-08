@@ -290,7 +290,7 @@ class Regenerate_BP extends CI_Controller
 
       FROM
       (
-        SELECT user_id, date, max(id) AS id
+        SELECT user_id, date, MAX(id) AS id
         FROM bp_hash_comments
         GROUP BY user_id, date
       ) AS m
@@ -300,7 +300,7 @@ class Regenerate_BP extends CI_Controller
         SELECT t.user_id
         FROM
         (
-          SELECT user_id, date, max(id) AS id
+          SELECT user_id, date, MAX(id) AS id
           FROM bp_hash_comments
           GROUP BY user_id, date
         ) AS t
