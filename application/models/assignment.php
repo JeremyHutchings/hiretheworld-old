@@ -1037,11 +1037,11 @@ class Assignment extends BaseProject
       {
         if( $update1->type == workdiary::$_TYPES['time'] )
         {
+          $should_include = false;
           foreach( $updates as $second_key => $update2 )
           {
             if( !$include_all )
             {
-              $should_include = false;
               switch( $terms->project_timeline )
               {
                 case 2:
