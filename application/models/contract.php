@@ -50,6 +50,12 @@ class Contract extends BaseModel
   public $cover_letter;
 
   /**
+   * @var {datetime} date the application was submitted
+   * @access  public
+   */
+  public $application_date;
+
+  /**
    * @var {string} employer's invitation message
    * @access public
    */
@@ -841,12 +847,13 @@ class Contract extends BaseModel
   } // saveDraft
 
   /**
-   * sets the application status to 'applied'.
+   * Sets the application status to 'applied'.
    * Subscribes the applicant to clarification board notification emails for this job.
    */
   public function apply()
   {
     $this->status = self::$_STATUS['applied'];
+    $this->application_date = date('Y-m-d H:i:s');
     $this->save();
 
     // Trigger the 'new applicant' event
