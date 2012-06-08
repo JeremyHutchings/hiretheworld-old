@@ -103,7 +103,10 @@
             <? endif ?>
 
             <span class="update-total-time">
-              <?= secondsToString($total_mins)->string ?>
+              <? $total_time = secondsToString($total_mins) ?>
+              <? if( $total_time->mins > 0 || $total_time->hours > 0) : ?>
+                <?= secondsToString($total_mins)->string ?>
+              <? endif ?>
             </span>
             <span class="update-single-time hidden">
               <?= $time =  $updateObject->getTimeLogged()->string ?>
