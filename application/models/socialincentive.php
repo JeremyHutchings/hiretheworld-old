@@ -1,8 +1,8 @@
 <?php if( ! defined('BASEPATH') ) exit('No direct script access allowed');
 /**
- * the country model
+ * the SocialIncentive model
  *
- * This class manages the table of countries.
+ * This class manages the social_incentives table
  *
  * @package HTW
  * @todo verification of documentation

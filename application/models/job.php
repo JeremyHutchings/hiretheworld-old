@@ -1992,12 +1992,12 @@ class Job extends BaseProject
     $sc_params = array();
     $sc_params['clicker_id'] = $this->owner_id;
     
-	// Do we need to group by network ( i.e. facebook, twitter etc )?
+    // Do we need to group by network ( i.e. facebook, twitter etc )?
     if( !empty($params['by_network']) )
     {
       $sc_params['group_by_network'] = true;
     }
-	// Do we to get clicks after a certain date?
+    // Do we to get clicks after a certain date?
     if( !empty($params['start_date']) )
     {
       $sc_params['start_date'] = $params['start_date'];

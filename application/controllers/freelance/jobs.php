@@ -1141,8 +1141,8 @@ class Jobs extends CI_Controller {
     $this->job->read( $this->input->post('job_id') );
     $this->job->initialize( $this->job->budget_type_id );
 	
-	// If the job doesn't exists or I'm not the owner
-	// I've already claimed my incentive, then I should not be here
+    // If the job doesn't exists or I'm not the owner
+    // I've already claimed my incentive, then I should not be here
     if( !$this->job->exists() || !$this->auth_user->owns($this->job) || $this->job->hasIncentive() )
     {
       redirect( $this->history->pop() );
@@ -1156,7 +1156,6 @@ class Jobs extends CI_Controller {
     $this->si->saveForJob( $this->job );
     $this->session->set_usermsg(2, 'Your project has been upgraded! Thanks for sharing');
     redirect( $this->history->pop() );
-
   }
 
   /*****************************************************************

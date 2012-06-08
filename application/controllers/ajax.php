@@ -550,9 +550,9 @@ Email='.$this->auth_user->email_address;
   {
     $this->history->exclude();
 
-	// For now, we're only dealing with jobs
-	// but the objectType parameter could be
-	// entry, project, job or user
+    // For now, we're only dealing with jobs
+    // but the objectType parameter could be
+    // entry, project, job or user
     $objectType = $this->input->get('objectType');
     switch( strtolower($objectType) )
     {
