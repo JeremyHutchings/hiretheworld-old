@@ -743,7 +743,7 @@ class Assignments extends CI_Controller
             {
               if( strtotime($start->timestamp) < strtotime($message->timestamp) )
               {
-                $grouped_updates[count($grouped_updates) - 1] = $start;
+                $grouped_updates[] = $start;
               }
               else
               {
