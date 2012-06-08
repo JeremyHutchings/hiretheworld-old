@@ -51,7 +51,7 @@ class Home extends CI_Controller {
         return;
       }
 
-      if ( $this->auth_user->mustSee('expectations','confirm') && $this->auth_user->hasRole('provider') && $this->auth_user->mustSee('expectations') )
+      if ( $this->auth_user->hasRole('provider') && $this->auth_user->mustSee('expectations') )
       {
         redirect('home/expPage');
         return;
@@ -146,19 +146,21 @@ class Home extends CI_Controller {
     $this->load->view('includes/main', $data);
   }
 
-  public function expPage($jobid = NULL)
+  public function expPage($jobid = null, $application_id = null)
   {
-    $this->auth_user->recordSystemMessageAction('expectations','relevant_action');
     $data['view'] = '/users/expectations-page';
     $data['assets'] = get_assets('users/expectations-page');
-    if (isset($jobid))
+    $data['job_id'] = '';
+    $data['application_id'] = '';
+
+    if (!empty($jobid))
     {
       $data['job_id'] = $jobid;
     }
 
-    else
+    if (!empty($application_id))
     {
-      $data['job_id'] = '';
+      $data['application_id'] = $application_id;
     }
 
     $data['page_title'] ='Expectations of HireTheWorld';

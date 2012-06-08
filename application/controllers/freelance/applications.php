@@ -321,7 +321,8 @@ class Applications extends CI_Controller
 
         $ret = array(
           'success' => true,
-          'message' => 'Your application draft has been saved.'
+          'message' => 'Your application draft has been saved.',
+          'application_id' => $this->application->id
         );
 
         $this->auth_user->logClassMessage(htw_user::$_LOG_TYPES['draft_application']);
@@ -436,16 +437,19 @@ class Applications extends CI_Controller
     // Saving the application
     $ret = $this->saveDraft();
 
-    // If the user hasn't agreed to the expectations page, make them.
-    if ($this->auth_user->mustSee('expectations','confirm'))
-    {
-      $this->load->model_only('contract');
-      redirect('home/expPage/'. $this->job->id);
-      return;
-    }
-
     if( $ret['success'] )
     {
+      // If the user hasn't agreed to the expectations page, make them.
+      if ($this->auth_user->mustSee('expectations','confirm'))
+      {
+        if( array_key_exists('application_id', $ret) and !empty($ret['application_id']) )
+          $application_id = $ret['application_id'];
+        else
+          $application_id = null;
+        redirect('home/expPage/' . $this->job->id . '/' . $application_id);
+        return;
+      }
+
       //if this is the users first application set up email incase they don't get hired
       if($this->fr_user->numberOfJobsApplied('all')==1)
       {

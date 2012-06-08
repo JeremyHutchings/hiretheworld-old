@@ -3224,7 +3224,7 @@ class HTW_User extends BaseModel
    * @param string
    * @return bool
    */
-  public function mustSee($message, $type = NULL)
+  public function mustSee($message, $type = null)
   {
     if( !$this->exists() or $this->isAdministrator() )  { return false; }
 
@@ -5459,38 +5459,6 @@ class HTW_User extends BaseModel
 
       return strtoupper(sprintf('%08s-%04s-%04x-%04x-%012s', $time_low, $time_mid, $time_hi_and_version, $clock_seq_hi_and_reserved, $node));
    }
-  /**
-   * Sets the flag for the expectations page, as well as activates (or deactivates)
-   * a job based on the results from that page.
-   *
-   * @param string $agree
-   */
-
-  function setTerms($jobid = NULL)
-  {
-    $CI =& get_instance();
-    $id = $this->id;
-    $contract = $CI->load->model_temp('contract');
-    $this->auth_user->recordSystemMessageAction('expectations','confirm');
-
-    if (isset($jobid))
-    {
-      $dbr = $this->db->where("provider_id = $id")->where("status = 1")->where("job_id = $jobid")->get('fr_candidates');
-      $databaseres = $dbr->result();
-
-      if (!empty($databaseres))
-      {
-        redirect('/freelance/applications/finishApplication/' . $databaseres[0]->id);
-        return;
-      }
-    }
-
-    else
-    {
-      redirect('home/dashboard');
-      return;
-    }
-  }
 
    /**
    * Uploads the users to zoho as a contact and assigns the zoho id.  If the record exists in zoho, the id will be assigned as well.
@@ -5522,7 +5490,6 @@ class HTW_User extends BaseModel
         $ci = &get_instance();
         $ci->load->library('zoho');
         $zoho_id = $ci->zoho->insert_contact($options);
-
         if(!empty($zoho_id))
         {
           $this->zoho_id = $zoho_id;
