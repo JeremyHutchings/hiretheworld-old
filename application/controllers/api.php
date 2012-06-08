@@ -310,7 +310,7 @@ class Api extends CI_Controller
     else // X11 (Linux, BSD, Solaris, etc.) or non updater
       $bucket = 'x11';
 
-    $this->db->select('id')->where('updater_change > 0')->where('version > ', $client_version)->order_by('version', 'DESC')->limit(1);
+    $this->db->select('id')->where($bucket.'_updater_change > 0')->where('version > ', $client_version)->order_by('version', 'DESC')->limit(1);
     $query = $this->db->get('client_software_versions');
     $query = $query->result();
     if(count($query) > 0)
