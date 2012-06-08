@@ -5,6 +5,9 @@ class zoho
 	//evans account
 	var $auth = '5a70b99f622f9b058f2acc9b1db0225f';
 
+	//for testing: account: testasaurus0192@gmail.com pass: qw12er34
+	//var $auth = '24425f30b089af2e3e21e8ca19127b7f';
+
 	/***************
 	* Insert Functions
 	****************/

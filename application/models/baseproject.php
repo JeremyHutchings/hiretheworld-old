@@ -881,8 +881,7 @@ abstract class BaseProject extends BaseModel
       }
 
       $options["CONTACTID"] = $owner->zoho_id;
-      $options["Potential Owner"] = 'Andrew King';
-      //str_replace(array('%', '&', '<', '>'), array('%25', '%26', '%3C', '%3E'), 
+      $options["Potential Owner"] = 'andrew.king@hiretheworld.com';
       if(!empty($systemproject->project_name)) $options["Potential Name"] = $systemproject->project_name;
       if(!empty($systemproject->project_date)) $options["Closing Date"] = $systemproject->project_date;
 
