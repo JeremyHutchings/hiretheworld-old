@@ -698,7 +698,7 @@ class Assignments extends CI_Controller
               }
 
               $ot_times[$message->id] = (object)array(
-                'normal' => $normal,
+                'normal'   => $normal,
                 'overtime' => $ot
               );
 
@@ -715,10 +715,8 @@ class Assignments extends CI_Controller
         // this is the last message assume that the start time is now
         if( $message == end($messages) )
         {
-
           if( isset($message->start_timestamp) )
           {
-
             $start = (object)array(
                 'interval'  => 0,
                 'status'    => 3,
@@ -739,13 +737,11 @@ class Assignments extends CI_Controller
 
             if( $message->type == workdiary::$_TYPES['system'] )
             {
-
               $grouped_updates[count($grouped_updates) - 1] = $start;
               $grouped_updates[] = $message;
             }
             else
             {
-
               if( strtotime($start->timestamp) <= strtotime($message->timestamp) )
               {
                 $grouped_updates[] = $start;
