@@ -7,7 +7,7 @@
       <? if( $this->auth_user->owns($job) ) : ?>
         <form id="workload-form" method="post" action="<?= site_url('freelance/assignments/changeCap/' . $assignment->id) ?>">
           <? $terms = $assignment->contract_terms() ?>
-          <?= form_hidden('min_cap', secondsToString($assignment->timeWorked()->total + ($terms->interval / 1000))->hours) ?>
+          <?= form_hidden('min_cap', secondsToString($assignment->timeWorked()->billable + ($terms->interval / 1000))->hours) ?>
           <div class="span-4 right"><a href="#" class="cap-btn">Change maximum hours limit</a> <?= zenhelp(false, 'The new hourly limit will not be applied to the previous working weeks. Go to the <a href="' . site_url('freelance/assignments/payments/' . $assignment->id) . '" alt="Payments">payments</a> tab to approve previous overtime invoices.') ?></div>
           <div class="span-17 hourly-cap hidden">
             <?= form_radio('workload_setting', 'u', true, 'id="workload_unlimited" class="not-required" ' . ($terms->workload == 0 || empty($terms->workload) ? 'checked' : '')) ?>
@@ -35,8 +35,8 @@
           </div>
         </div>
         <div class="span-15 time-logged">
-          <? $total_billable = $assignment->amountBillable()->total ?>
-          <? $total_time = secondsToString($assignment->timeBillable()->total) ?>
+          <? $total_billable = $assignment->amountBillable()->billable ?>
+          <? $total_time = secondsToString($assignment->timeBillable()->billable) ?>
           <strong>Total Amount Billable for this pay period:</strong> <?= money(round($total_billable, 2)) ?> (<?=  $total_time->string ?>)
         </div>
 

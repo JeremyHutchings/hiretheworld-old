@@ -563,6 +563,8 @@ class Assignments extends CI_Controller
         'overtime' => 0
       );
 
+      $ot_times = array();
+
       $last_message = null;
       $last_start_timestamp = null;
 
@@ -571,6 +573,10 @@ class Assignments extends CI_Controller
 
       // We will add the last end record to working_hours at the end of this for each
       $added_end_record = false;
+
+      $time_worked = $this->assignment->timeWorked(null, false, $today_end, $page);
+      $running_total = $time_worked->sum;
+      $cap = $this->assignment->contract_terms()->workload * 60 * 60;
 
       foreach( $messages  as $key => $message)
       {
@@ -601,7 +607,6 @@ class Assignments extends CI_Controller
 
           // Push stop timestamp to the front of the array
           array_unshift($grouped_updates, $stop);
-          // $timeTotals[] = strtotime($stop->timestamp);
 
           $added_end_record = true;
         }
@@ -678,13 +683,32 @@ class Assignments extends CI_Controller
         if(isset($message->end_timestamp) && isset($message->start_timestamp))
         {
           $interval = strtotime($message->end_timestamp) - strtotime($message->start_timestamp);
-
           if($interval > 0)
           {
+            $running_total -= $interval;
+
             if($message->overtime == 1)
-              $timeTotals[count($timeTotals) - 1]->overtime += $interval;
+            {
+              $normal = 0;
+              $ot = $interval;
+              if( $running_total < $cap && $cap - $running_total < $interval )
+              {
+                $normal = $cap - $running_total;
+                $ot = $interval - $normal;
+              }
+
+              $ot_times[$message->id] = (object)array(
+                'normal' => $normal,
+                'overtime' => $ot
+              );
+
+              $timeTotals[count($timeTotals) - 1]->overtime += $ot;
+              $timeTotals[count($timeTotals) - 1]->total += $normal;
+            }
             else
+            {
               $timeTotals[count($timeTotals) - 1]->total += $interval;
+            }
           }
         }
 
@@ -717,7 +741,7 @@ class Assignments extends CI_Controller
             }
             else
             {
-              $grouped_updates[] = $start;
+              $grouped_updates[count($grouped_updates) - 1] = $start;
               $grouped_updates[] = $message;
             }
           }
@@ -733,8 +757,11 @@ class Assignments extends CI_Controller
       $data['assignment'] = $this->assignment;
       $data['job'] = $application->job();
       $data['scale'] = $time_scale;
-      $data['updateObject'] = $this->workdiary;
+      $data['updateObject'] = $this->load->model_temp('workdiary', true);
       $data['page'] = $page;
+      $data['time_worked'] = $time_worked;
+      $data['ot_times'] = $ot_times;
+      $data['cap'] = $cap;
 
       $output['workdiary'] = $this->load->view('freelance/assignments/timeline_ajax', $data, true);
 

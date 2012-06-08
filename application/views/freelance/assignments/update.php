@@ -69,13 +69,23 @@
   </div>
   <div class="update-info span-5">
     <? if( $updateObject->isType('auto') ) : ?>
-      <div class="update-interval <?= $updateObject->is('overtime') ? 'overtime' : '' ?>">
+      <div class="update-interval">
         <? if( $updateObject->is('overtime') ) : ?>
-          <img src="/application/images/icon/timeline-clock-overtime.png" />
+          <? if( $ot_times[$updateObject->id]->normal > 30 ) : ?>
+          <img src="/application/images/icon/timeline-clock-segments.png" />
+            <?= secondsToString($ot_times[$updateObject->id]->normal)->string ?>
+          <? endif ?>
+
+          <? if( $ot_times[$updateObject->id]->overtime > 30 ) : ?>
+            <span class="overtime">
+              <img src="/application/images/icon/timeline-clock-overtime.png" />
+              <?= secondsToString($ot_times[$updateObject->id]->overtime)->string ?>
+            </span>
+          <? endif ?>
         <? else : ?>
           <img src="/application/images/icon/timeline-clock-segments.png" />
+          <?=  $updateObject->getTimeLogged()->string ?>
         <? endif ?>
-        <?=  $updateObject->getTimeLogged()->string ?>
       </div>
     <? endif ?>
     <div class="update-date">
