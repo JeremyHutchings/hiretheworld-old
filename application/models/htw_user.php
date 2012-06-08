@@ -658,14 +658,7 @@ class HTW_User extends BaseModel
           return ucfirst( $this->first_name ).' '.ucfirst( $this->last_name );
         }
       }
-
-      else
-      {
-        if ( $this->isPrivate() && ($this->id != $CI->auth_user->id) && !$CI->auth_user->loggedIn())
-        return $this->user_name;
-      }
     }
-
   }
 
   /**
