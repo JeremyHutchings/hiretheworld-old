@@ -1232,8 +1232,10 @@ class Assignment extends BaseProject
       'overtime'      => '1'
     ), array('timestamp' => 'asc'));
 
-    $time_worked = $this->timeWorked($period, null, true);
-    $new_time_worked = $time_worked->total;
+    $time_worked = $this->timeWorked($period, true);
+    $new_time_worked = $time_worked->billable;
+
+    print_r($time_worked);
 
     $terms = $this->contract_terms();
     $ot_invoice = null;
