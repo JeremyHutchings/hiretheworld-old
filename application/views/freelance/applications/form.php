@@ -260,7 +260,7 @@
           </div>
           <div class="term-row">
             <div class="term-title header-xlg">
-              <?= form_label('Include a note:<br/><span class="char-count header-sm">1500</span><span class="header-sm"> characters left</span>', 'cover_letter') ?><br/>
+              <?= form_label('Include a cover letter:<br/><span class="char-count header-sm">1500</span><span class="header-sm"> characters left</span>', 'cover_letter') ?><br/>
             </div>
             <div class="term-value not-bold">
               <?= form_textarea('cover_letter', $application->cover_letter, 'id="cover_letter" class="char-count" maxlength="1500"') ?>
