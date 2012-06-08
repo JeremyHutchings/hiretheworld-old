@@ -83,8 +83,11 @@
             </span>
           <? endif ?>
         <? else : ?>
-          <img src="/application/images/icon/timeline-clock-segments.png" />
-          <?=  $updateObject->getTimeLogged()->string ?>
+          <? $total_time = $updateObject->getTimeLogged() ?>
+          <? if( $total_time->mins > 0 || $total_time->hours > 0 ) : ?>
+            <img src="/application/images/icon/timeline-clock-segments.png" />
+            <?=  $total_time->string ?>
+          <? endif ?>
         <? endif ?>
       </div>
     <? endif ?>
