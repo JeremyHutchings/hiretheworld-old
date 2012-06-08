@@ -272,6 +272,15 @@ class Api extends CI_Controller
       }
 
       $res = $this->$className->apiPost($this->api_user, $this->input->post());
+      if(is_array($res))
+      {
+        for($res as $key => $value)
+        {
+          $ret->$key = $value;
+        }
+        $res = true;
+      }
+
 
       $ret->success = $res;
       if( $res ) $ret->global_id = $this->$className->id;

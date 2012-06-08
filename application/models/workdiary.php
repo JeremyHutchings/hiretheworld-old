@@ -342,7 +342,7 @@ class WorkDiary extends BaseModel
         }
       }
 
-      return $res;
+      return array('time_worked_this_week' => $new_time->sum, 'workload' => $terms->workload);
     }
     else
     {
