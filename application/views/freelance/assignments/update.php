@@ -70,7 +70,7 @@
   <div class="update-info span-5">
     <? if( $updateObject->isType('auto') ) : ?>
       <div class="update-interval">
-        <? if( $updateObject->is('overtime') ) : ?>
+        <? if( $updateObject->is('overtime') && isset($ot_times[$updateObject->id]) ) : ?>
           <? if( $ot_times[$updateObject->id]->normal > 30 ) : ?>
           <img src="/application/images/icon/timeline-clock-segments.png" />
             <?= secondsToString($ot_times[$updateObject->id]->normal)->string ?>

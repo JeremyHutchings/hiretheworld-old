@@ -668,7 +668,7 @@ class Assignments extends CI_Controller
               $grouped_updates[] = $message;
           }
         }
-        else
+        elseif ($message->type != workdiary::$_TYPES['time'])
         {
           $grouped_updates[] = $message;
         }
@@ -698,7 +698,7 @@ class Assignments extends CI_Controller
               }
 
               $ot_times[$message->id] = (object)array(
-                'normal' => $normal,
+                'normal'   => $normal,
                 'overtime' => $ot
               );
 
@@ -734,14 +734,15 @@ class Assignments extends CI_Controller
                 'comment'   => null,
                 'type'      => workdiary::$_TYPES['start'],
                 'timestamp' => $last_start_timestamp);
+
             if( $message->type == workdiary::$_TYPES['system'] )
             {
               $grouped_updates[count($grouped_updates) - 1] = $start;
               $grouped_updates[] = $message;
             }
-            elseif( $message->type == workdiary::$_TYPES['manual'] )
+            else
             {
-              if( strtotime($start->timestamp) < strtotime($message->timestamp) )
+              if( strtotime($start->timestamp) <= strtotime($message->timestamp) )
               {
                 $grouped_updates[] = $start;
               }
