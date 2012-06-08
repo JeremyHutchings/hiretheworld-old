@@ -284,6 +284,47 @@ class Regenerate_BP extends CI_Controller
       HAVING count > 1;
     ', 'PRIMARY KEY (hash)');
 
+    // comment times for each user
+    $this->createTable('bp_comment_time', '
+      SELECT m.*
+
+      FROM
+      (
+        SELECT user_id, date, max(id) AS id
+        FROM bp_hash_comments
+        GROUP BY user_id, date
+      ) AS m
+
+      INNER JOIN
+      (
+        SELECT t.user_id
+        FROM
+        (
+          SELECT user_id, date, max(id) AS id
+          FROM bp_hash_comments
+          GROUP BY user_id, date
+        ) AS t
+        GROUP BY t.user_id
+        HAVING COUNT(*) > 1
+      ) AS t ON m.user_id = t.user_id
+    ', 'KEY (user_id), KEY (date)');
+
+    // comment time differences
+    $this->createTable('bp_comment_time_diff', '
+      SELECT
+        a.user_id,
+        a.date AS date1, MIN(b.date) AS date2
+      FROM bp_comment_time AS a
+      INNER JOIN bp_comment_time b ON a.user_id = b.user_id AND a.date < b.date
+      GROUP BY a.user_id, a.date;
+    ', 'KEY (user_id)');
+
+    $this->addRatingColumns('bp_comment_time_diff', 'seconds');
+
+    $this->updateColumns('bp_comment_time_diff', array(
+      'seconds' => 'TIMESTAMPDIFF(SECOND, date1, date2)'
+    ));
+
     // freelance comments per job
     $this->createTable('bp_fr_comments', '
       SELECT f.user_id, t.job_id, COUNT(*) AS count, MAX(c.date) AS date
