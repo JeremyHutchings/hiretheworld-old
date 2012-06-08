@@ -92,6 +92,8 @@ class HTW_User extends BaseModel
   /** @var int */
   var $referral_limit;
   /** @var int */
+  var $zoho_id;
+  /** @var int */
   var $has_agreed;
 
   /**#@-*/
@@ -5449,6 +5451,7 @@ class HTW_User extends BaseModel
       return strtoupper(sprintf('%08s-%04s-%04x-%04x-%012s', $time_low, $time_mid, $time_hi_and_version, $clock_seq_hi_and_reserved, $node));
    }
 
+<<<<<<< HEAD
   /**
    * Sets the flag for the expectations page, as well as activates (or deactivates)
    * a job based on the results from that page.
@@ -5494,4 +5497,45 @@ class HTW_User extends BaseModel
     redirect('/freelance/applications/view/' . $databaseres[0]->job_id);
     $this->session->set_usermsg(3, 'You must agree to the terms in order to apply to projects.');
   }
+=======
+   /**
+   * Uploads the users to zoho as a contact and assigns the zoho id.  If the record exists in zoho, the id will be assigned as well.
+   *
+   * @param  array additional data you want to send, the key of the array will be the field name in zoho and the value will be the value of the field
+   * @return boolean true if successful, false if not
+   */
+   public function createZohoContact($additional_data = null)
+   {
+      if(empty($this->zoho_id))
+      {
+        $address = $this->address();
+
+        $options = $additional_data;
+        if(!empty($this->first_name)) $options["First Name"] = $this->first_name;
+        if(!empty($this->last_name))  $options["Last Name"] = $this->last_name;
+        if(!empty($this->user_name))  $options["Username"] = $this->user_name;
+        if(!empty($this->email_address))  $options["Email"] = $this->email_address;
+        if(!empty($this->company_name))  $options["Account Name"] = $this->company_name;
+        if(!empty($address->phone_number))  $options["Phone"] = $address->phone_number;
+        if(!empty($address->country()->name))  $options["Mailing Country"] = $address->country()->name;
+        if(!empty($address->state))  $options["Mailing State"] = $address->state;
+        if(!empty($address->street))  $options["Mailing Street"] = $address->street;
+        if(!empty($address->zip_code))  $options["Mailing Zip Code"] = $address->zip_code;
+        if(!empty($address->city))  $options["Mailing City"] = $address->city;
+        if(!empty($this->timezone))  $options["Time Zone"] = $this->timezone;
+        if(!empty($this->last_active))  $options["Last Activity"] = $this->last_active;
+
+        $ci = &get_instance();
+        $ci->load->library('zoho'); 
+        $zoho_id = $ci->zoho->insert_contact($options);
+        
+        if(!empty($zoho_id))
+        {
+          $this->zoho_id = $zoho_id;
+          return $this->save();
+        }
+      }
+      return false;
+   }
+>>>>>>> master
 }
