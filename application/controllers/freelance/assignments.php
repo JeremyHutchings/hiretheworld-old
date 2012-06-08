@@ -739,10 +739,17 @@ class Assignments extends CI_Controller
               $grouped_updates[count($grouped_updates) - 1] = $start;
               $grouped_updates[] = $message;
             }
-            else
+            elseif( $message->type == workdiary::$_TYPES['manual'] )
             {
-              $grouped_updates[count($grouped_updates) - 1] = $start;
-              $grouped_updates[] = $message;
+              if( strtotime($start->timestamp) < strtotime($message->timestamp) )
+              {
+                $grouped_updates[count($grouped_updates) - 1] = $start;
+              }
+              else
+              {
+                $grouped_updates[count($grouped_updates) - 1] = $start;
+                $grouped_updates[] = $message;
+              }
             }
           }
         }

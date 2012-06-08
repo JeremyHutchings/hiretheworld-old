@@ -559,145 +559,46 @@ class WorkDiary extends BaseModel
   {
     if( $this->exists() && !$this->is('locked') )
     {
+      // save the invoice id before deleting.
+      $update_invoice = $this->invoice_id;
+
       // Delete
       $this->deleted = 1;
+      $this->invoice_id = null;
       $this->save();
 
       // Need to recalculate the invoice if it exists
       // What if there are more than one invoices pending
-      $this->load->model('ledger');
-      $invoice = $this->load->model_temp('invoice', true);
+      $operation = $this->load->model_temp('operation', true);
 
       $assignment = $this->assignment();
-      $project_id = $assignment->project_get_project_id();
 
-      // Calcualte the new values.
-      $billable_time = $assignment->timeBillable($this->pay_period);
-      $new_bill_amount = $assignment->amountBillable($this->pay_period);
+      // Adjust all updates
+      $ot_invoice = $assignment->adjustUpdates($this->pay_period);
 
-      $employer_id = $assignment->client()->id;
-      $project_id = $assignment->project_get_project_id();
-      $freelancer_id = $assignment->application()->provider_id;
+      // Re-Calcualte the new values.
+      $billable_time = $assignment->timeBillable($this->pay_period, false, true);
+      $new_bill_amount = $assignment->amountBillable($this->pay_period, true);
 
-      // We only have to recalculate the overtime invoice not the other invoice
-      if( $this->is('overtime') )
+      if( !empty($update_invoice) )
       {
-        if( !empty($this->invoice_id) )
-        {
-          $invoice->clear();
-          $invoice->read($this->invoice_id);
-          if( $invoice->exists() )
-          {
-            //reverse transactions for the previous bill
-            Ledger::reverseTransactions(false, false, false, false, false, false, $invoice->id , false, null);
-
-            $invoice->note = 'Overtime Auto Bill for ' . secondsToString($billable_time->overtime, true)->string;
-
-            // Cancel the overtime invoice if amount is < 0
-            if( $new_bill_amount->overtime <= 0)
-            {
-              $invoice->setRawAmount($assignment, $new_bill_amount->overtime);
-              $invoice->status = Ledger::$_STATUS['cancelled'];
-              $invoice->save();
-            }
-            else
-            {
-              $invoice->setRawAmount($assignment, $new_bill_amount->overtime);
-              $invoice->save();
-
-              Ledger::proposeTransfer($invoice->amt_total, $employer_id, $project_id, Ledger::$_TYPE['default'], $freelancer_id, $project_id, Ledger::$_TYPE['default'], null, $invoice->note, $invoice->id);
-            }
-          }
-        }
+        $note = 'Auto Bill for ' . secondsToString($billable_time->billable, true)->string;
+        $operation->adjustFRAutobillInvoice($assignment, $update_invoice, $new_bill_amount->billable, $note);
       }
-      else
+
+      // Update the over time invoice if it is set
+      if( $ot_invoice )
       {
-        // If there is OT to be billed we need to find all OT updates and try to
-        // relace the currently deleted update with a OT update(s) that fit.
-        if( $new_bill_amount->overtime > 0 )
-        {
-
-          $ot_invoice = $assignment->adjustUpdates($this->pay_period);
-
-          // Re-Calcualte the new values.
-          $billable_time = $assignment->timeBillable($this->pay_period, false, true);
-          $new_bill_amount = $assignment->amountBillable($this->pay_period, true);
-        }
-        else
-        {
-          $ot_invoice = null;
-        }
-
-        if( !empty($this->invoice_id) )
-        {
-          $invoice->clear();
-          $invoice->read($this->invoice_id);
-
-          if( $invoice->exists() )
-          {
-            //reverse transactions for the previous bill
-            Ledger::reverseTransactions(false, false, false, false, false, false, $invoice->id , false, null);
-
-            $invoice->note = 'Auto Bill for ' . secondsToString($billable_time->billable, true)->string;
-
-            // Cancel the invoice if new amount is 0
-            if( $new_bill_amount->billable <= 0)
-            {
-              $invoice->setRawAmount($assignment, $new_bill_amount->billable);
-              $invoice->status = Ledger::$_STATUS['cancelled'];
-              $invoice->save();
-            }
-            else
-            {
-              $invoice->setRawAmount($assignment, $new_bill_amount->billable);
-              $invoice->save();
-
-              Ledger::proposeTransfer($invoice->amt_total, $employer_id, $project_id, Ledger::$_TYPE['default'], $freelancer_id, $project_id, Ledger::$_TYPE['default'], null, $invoice->note, $invoice->id);
-            }
-          }
-        }
-
-        // Update the over time invoice if it is set
-        if( $ot_invoice )
-        {
-          $invoice->clear();
-          $invoice->read($overtime_update->invoice_id);
-
-          if( $invoice->exists() )
-          {
-            //reverse transactions for the previous bill
-            Ledger::reverseTransactions(false, false, false, false, false, false, $invoice->id , false, null);
-
-            $invoice->note = 'Overtime Auto Bill for ' . secondsToString($billable_time->overtime, true)->string;
-
-            // Cancel the invoice if new amount is 0
-            if( $new_bill_amount->overtime <= 0)
-            {
-              $invoice->setRawAmount($assignment, $new_bill_amount->overtime);
-              $invoice->status = Ledger::$_STATUS['cancelled'];
-              $invoice->save();
-            }
-            else
-            {
-              $invoice->setRawAmount($assignment, $new_bill_amount->overtime);
-              $invoice->save();
-
-              Ledger::proposeTransfer($invoice->amt_total, $employer_id, $project_id, Ledger::$_TYPE['default'], $freelancer_id, $project_id, Ledger::$_TYPE['default'], null, $invoice->note, $invoice->id);
-            }
-          }
-        }
-
-        // Update the invoice ids
-        $this->db->set('invoice_id',  $this->invoice_id)
-                 ->where('assignment_id', $this->assignment_id)
-                 ->where_in('id', $billable_time->update_ids)
-                 ->update('work_diary');
+        $note = 'Overtime Auto Bill for ' . secondsToString($billable_time->overtime, true)->string;
+        $operation->adjustFRAutobillInvoice($assignment, $ot_invoice, $new_bill_amount->overtime, $note);
       }
+
+      // Update the invoice ids
+      $this->db->set('invoice_id',  $update_invoice)
+               ->where('assignment_id', $this->assignment_id)
+               ->where_in('id', $billable_time->update_ids)
+               ->where('overtime' , 0)->update('work_diary');
     }
-
-    // Take this update out of the invoice
-    $this->invoice_id = null;
-    $this->save();
   }
 
   /**
