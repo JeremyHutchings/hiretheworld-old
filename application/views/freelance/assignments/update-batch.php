@@ -95,16 +95,16 @@
       </div>
       <div class="update-info span-5">
         <? if( $updateObject->isType('auto') ) : ?>
+          <? $total_time = secondsToString($total_mins) ?>
           <div class="update-interval <?= $updateObject->is('overtime') ? 'overtime' : '' ?>">
-            <? if( $updateObject->is('overtime') ) : ?>
+            <? if( $updateObject->is('overtime') ($total_time->mins > 0 || $total_time->hours > 0) ) : ?>
               <img src="/application/images/icon/timeline-clock-overtime.png" />
-            <? else : ?>
+            <? elseif ($total_time->mins > 0 || $total_time->hours > 0) : ?>
               <img src="/application/images/icon/timeline-clock-segments.png" />
             <? endif ?>
 
             <span class="update-total-time">
-              <? $total_time = secondsToString($total_mins) ?>
-              <? if( $total_time->mins > 0 || $total_time->hours > 0) : ?>
+              <? if( $total_time->mins > 0 || $total_time->hours > 0 ) : ?>
                 <?= secondsToString($total_mins)->string ?>
               <? endif ?>
             </span>
@@ -114,7 +114,7 @@
           </div>
         <? endif ?>
         <div class="update-date">
-            <span class="start-time"><?= convertUTCtoLocalString(date('g:ia', strtotime($updates[count($updates) - 1]->timestamp)), 'g:ia') ?>+</span><span class="update-time hidden"><?= date('g:ia', strtotime($updateObject->timestamp)) ?></span>,&nbsp;<span class="update-type"><?= $updateObject->typeName() ?></span>
+            <span class="start-time"><?= convertUTCtoLocalString(date('g:ia', strtotime($updates[count($updates) - 1]->timestamp)), 'g:ia') ?>+</span><span class="update-time hidden <?= $updateObject->is('overtime') ? 'overtime' : '' ?>"><?= date('g:ia', strtotime($updateObject->timestamp)) ?></span>,&nbsp;<span class="update-type"><?= $updateObject->typeName() ?></span>
             <? if( $updateObject->is('delayed') ) : ?>
               <br />
               <em>Delayed</em>
