@@ -1337,4 +1337,24 @@ class Tasks extends CI_Controller {
 
   }
 
+  /**
+   * Uploads any new jobs from the current day and their corresponding users to zoho
+   */
+  function updateZoho ($verification = null)
+  {
+    // UPC code of crystal light.
+    if( $verification != '6810006839' )
+    {
+      return;
+    }
+    $this->load->model('job');
+
+    //2012-06-07 is the date this feature launched, we did not want to add everything to zoho, just new things
+    $jobs = $this->db->select('project_job_id')->where('project_zoho_id IS NULL')->where(array('project_type' => 3, 'project_modified >=' =>  '2012-06-07', 'project_deleted' => 0, 'project_global_status' => 4))->limit(250)->get('projects')->result();
+    foreach ($jobs as $job) {
+      $job = $this->job->read($job->project_job_id);
+      $job->createZohoPotential();
+    }
+  }
+  
 }
