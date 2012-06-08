@@ -573,31 +573,34 @@ class WorkDiary extends BaseModel
 
       $assignment = $this->assignment();
 
-      // Adjust all updates
-      $ot_invoice = $assignment->adjustUpdates($this->pay_period);
-
-      // Re-Calcualte the new values.
-      $billable_time = $assignment->timeBillable($this->pay_period, false, true);
-      $new_bill_amount = $assignment->amountBillable($this->pay_period, true);
-
-      if( !empty($update_invoice) )
+      if( !$this->is('overtime') )
       {
-        $note = 'Auto Bill for ' . secondsToString($billable_time->billable, true)->string;
-        $operation->adjustFRAutobillInvoice($assignment, $update_invoice, $new_bill_amount->billable, $note);
-      }
+        // Adjust all updates
+        $ot_invoice = $assignment->adjustUpdates($this->pay_period);
 
-      // Update the over time invoice if it is set
-      if( $ot_invoice )
-      {
-        $note = 'Overtime Auto Bill for ' . secondsToString($billable_time->overtime, true)->string;
-        $operation->adjustFRAutobillInvoice($assignment, $ot_invoice, $new_bill_amount->overtime, $note);
-      }
+        // Re-Calcualte the new values.
+        $billable_time = $assignment->timeBillable($this->pay_period, false, true);
+        $new_bill_amount = $assignment->amountBillable($this->pay_period, true);
 
-      // Update the invoice ids
-      $this->db->set('invoice_id',  $update_invoice)
-               ->where('assignment_id', $this->assignment_id)
-               ->where_in('id', $billable_time->update_ids)
-               ->where('overtime' , 0)->update('work_diary');
+        if( !empty($update_invoice) )
+        {
+          $note = 'Auto Bill for ' . secondsToString($billable_time->billable, true)->string;
+          $operation->adjustFRAutobillInvoice($assignment, $update_invoice, $new_bill_amount->billable, $note);
+        }
+
+        // Update the over time invoice if it is set
+        if( $ot_invoice )
+        {
+          $note = 'Overtime Auto Bill for ' . secondsToString($billable_time->overtime, true)->string;
+          $operation->adjustFRAutobillInvoice($assignment, $ot_invoice, $new_bill_amount->overtime, $note);
+        }
+
+        // Update the invoice ids
+        $this->db->set('invoice_id',  $update_invoice)
+                 ->where('assignment_id', $this->assignment_id)
+                 ->where_in('id', $billable_time->update_ids)
+                 ->where('overtime' , 0)->update('work_diary');
+      }
     }
   }
 

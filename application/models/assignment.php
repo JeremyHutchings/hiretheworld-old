@@ -996,6 +996,7 @@ class Assignment extends BaseProject
       return $this->_custom_vars[$index];
 
     $terms = $this->application()->terms();
+    $cap = $terms->workload * 60 * 60;
 
     $workdiary = $this->load->model_temp('workdiary', true);
 
@@ -1068,7 +1069,9 @@ class Assignment extends BaseProject
         $diff = strtotime($update->end_timestamp) - strtotime($update->start_timestamp);
         if( $diff > 0 )
         {
-          if( $update->overtime == 1 )
+          $is_overtime = $update->overtime == 1 || ($total + $overtime) > $cap;
+
+          if( $is_overtime )
             $overtime += $diff;
           else
             $total += $diff;
@@ -1078,7 +1081,7 @@ class Assignment extends BaseProject
             $diff = strtotime($update->end_timestamp) - strtotime($last_update->start_timestamp);
             if( $diff > 0 )
             {
-              if( $update->overtime == 1 )
+              if( $is_overtime )
                 $overtime -= $diff;
               else
                 $total -= $diff;
@@ -1130,8 +1133,9 @@ class Assignment extends BaseProject
         {
 
           $diff = strtotime($update->end_timestamp) - strtotime($update->start_timestamp);
+          $is_overtime = $update->overtime == 1 || ($total + $overtime) > $cap;
 
-          if( $update->overtime == 1 )
+          if( $is_overtime )
             $overtime += $diff;
           else
             $total += $diff;
@@ -1141,7 +1145,7 @@ class Assignment extends BaseProject
             $diff = strtotime($update->end_timestamp) - strtotime($last_update->start_timestamp);
             if( $diff > 0 )
             {
-              if( $update->overtime == 1 )
+              if( $is_overtime )
                 $overtime -= $diff;
               else
                 $total -= $diff;
