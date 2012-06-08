@@ -868,8 +868,8 @@ class Assignments extends CI_Controller
       }
       else
       {
-        $min_hours = secondsToString($this->assignment->timeWorked()->sum + ($terms->interval / 1000))->hours;
-        $workload = $workload > $min_hours  ? $workload : $terms->workload;
+        $min = $this->assignment->timeWorked()->sum + ($terms->interval / 1000);
+        $workload = $workload * 60 * 60 > $min  ? $workload : $terms->workload;
       }
 
       $terms->workload = $workload;
