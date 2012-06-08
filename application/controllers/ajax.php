@@ -559,7 +559,9 @@ Email='.$this->auth_user->email_address;
       $filter->categories = json_encode(array('all' => 1));
       if(!empty($post['all_skills']))
       {
-        $filter->skills = json_encode(array('all' => $post['all_skills']));
+        foreach ($post['all_skills'] as $skill_id) {
+          $skills['all'][$skill_id] = 1;
+        }
       }
     } 
     elseif(!empty($post['categories']))
@@ -571,14 +573,17 @@ Email='.$this->auth_user->email_address;
         foreach ($post['categories'] as $category_id => $value) {
           if(!empty($post['skills'][$category_id]))
           {
-            $skills[$category_id] = $post['skills'][$category_id];
+            foreach ($post['skills'][$category_id] as $skill_id) {
+              $skills[$category_id][$skill_id] = 1;
+            }
           }
         }
-        if(!empty($skills))
-        {
-          $filter->skills = json_encode($skills);
-        }
       }
+    }
+
+    if(!empty($skills))
+    {
+      $filter->skills = json_encode($skills);
     } 
 
     if(!empty($post['hourly_range']))
@@ -595,7 +600,10 @@ Email='.$this->auth_user->email_address;
 
     if(!empty($post['countries']))
     {
-      $filter->countries = json_encode($post['countries']);
+      foreach ($post['countries'] as $country_id) {
+        $countries[$country_id] = 1;
+      }
+      $filter->countries = json_encode($countries);
     }
 
     $filter->save();

@@ -55,7 +55,13 @@ class PeopleFilter extends BaseModel
    */
   private function autoFilter($name)
   {
-
+    $this->name = 'test';
+    $this->categories = json_encode(array(1 => 1, 9 => 1));
+    $this->skills = json_encode(array(1 => array(2 => 1, 2372 => 1), 9 => array(1969 => 1, 2313 => 1)));
+    $this->countries = json_encode(array(3 => 1, 10 => 1));
+    $this->rating = 2;
+    $this->min_hourly = 50;
+    $this->max_hourly = 100;
   }
 
   /**
@@ -68,6 +74,8 @@ class PeopleFilter extends BaseModel
    */
   public function defaultFilter($name = null)
   {
+    if(!empty($name))
+      return $this->autoFilter($name);
     $this->name = 'ALL';
     $this->categories = json_encode(array('all' => 1));
     $this->min_hourly = 0;

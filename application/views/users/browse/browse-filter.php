@@ -2,11 +2,7 @@
 	<? $categoriesFilter = json_decode($filter->categories, true) ?>
 	<? $skillsFilter = json_decode($filter->skills, true) ?>
 	<? $countriesFilter = json_decode($filter->countries, true) ?>
-	<? var_dump($categoriesFilter); ?>
-	<br/>
-	<? var_dump($skillsFilter); ?>
-	<br/>
-	<? var_dump($countriesFilter); ?>
+	<? $showMore = (!empty($filter->rating) || !empty($countriesFilter) || $filter->min_hourly > 0 || $filter->max_hourly < 200) ?>
   <div class="portalHeader">
     <h3>Filters</h3>
   </div>
@@ -24,7 +20,7 @@
 		  			<div class="skills-select<?=(empty($categoriesFilter['all']) ? ' hidden' : '')?>">
 		          <select class="skills-dropdown" multiple="multiple" name="all_skills[]" data-placeholder="Choose Skills" style="width:170px;">
 		            <? foreach($skillObject->all() as $skill): ?>
-		              <option value="<?= $skill->id ?>"><?= $skill->name ?></option>
+		              <option value="<?= $skill->id ?>"<?=(empty($skillsFilter['all'][$skill->id]) ? '' : ' selected="selected"') ?> ><?= $skill->name ?></option>
 		            <? endforeach ?>
 		          </select>
 		        </div>
@@ -36,7 +32,7 @@
 		  				<div class="skills-select<?=(empty($categoriesFilter[$category->id]) ? ' hidden' : '')?>">
 			          <select class="skills-dropdown" multiple="multiple" name="<?= 'skills['.$category->id.'][]' ?>" data-placeholder="Choose Skills" style="width:170px;">
 			            <? foreach($this->skill->categorySkills($category->id, false) as $skill): ?>
-			              <option value="<?= $skill->id ?>"><?= $skill->name ?></option>
+			              <option value="<?= $skill->id ?>"<?=(empty($skillsFilter[$category->id][$skill->id]) ? '' : ' selected="selected"') ?> ><?= $skill->name ?></option>
 			            <? endforeach ?>
 			          </select>
 			        </div>
@@ -46,22 +42,22 @@
 	  	</div>
 
 	  	<div class="filter">
-	  		<div class="filterHead up">
+	  		<div class="filterHead<?=($showMore ? '' : ' up') ?>">
 	  			More Options
 	  		</div>
-	  		<div class="filterOptions hidden">
+	  		<div class="filterOptions<?=($showMore ? '' : ' hidden') ?>">
 	  			<div class="ratingsHead">
 	  				<h3>Rating</h3>
 	  				<span class="stars">
 		          <? for( $i=1; $i<=5; $i++ ): ?>
-		            <?= form_radio('rating', $i, false, 'class="rating"') ?>
+		            <?= form_radio('rating', $i, (!empty($filter->rating) && $filter->rating >= $i ? true : false), 'class="rating"') ?>
 		          <? endfor ?>
 		        </span>
           </div>
     			<div class="options">
             <?
-              $default_low = 0;
-              $default_high = 200;
+              $default_low = $filter->min_hourly;
+              $default_high = $filter->max_hourly;
               $minlbl = ($default_low > 0) ? '$' . $default_low : '$0';
               $maxlbl = ($default_high < 200) ? '$' . $default_high : 'unlimited';
             ?>
@@ -74,7 +70,7 @@
     			<div class="countries">
 	          <select id="countries-list" class="countries-dropdown" multiple="multiple" name="countries[]" data-placeholder="Choose Countries" style="width:170px;">
 	            <? foreach($countries as $id => $country) : ?>
-	              <option value="<?= $id ?>"><?= $country ?></option>
+	              <option value="<?= $id ?>"<?=(empty($countriesFilter[$id]) ? '' : ' selected="selected"') ?>><?= $country ?></option>
 	            <? endforeach ?>
 	          </select>
 	        </div>
