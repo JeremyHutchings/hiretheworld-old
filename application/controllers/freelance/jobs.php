@@ -1133,11 +1133,16 @@ class Jobs extends CI_Controller {
   /**
   * Record the chosen social incentive
   * for a job and also apply the reward
+  * Users get to pick what they want applied
+  * to their project. 
   */
   public function addIncentive()
   {
     $this->job->read( $this->input->post('job_id') );
     $this->job->initialize( $this->job->budget_type_id );
+	
+	// If the job doesn't exists or I'm not the owner
+	// I've already claimed my incentive, then I should not be here
     if( !$this->job->exists() || !$this->auth_user->owns($this->job) || $this->job->hasIncentive() )
     {
       redirect( $this->history->pop() );

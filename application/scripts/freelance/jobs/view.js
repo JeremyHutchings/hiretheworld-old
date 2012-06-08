@@ -256,7 +256,7 @@ $('.incentives-link').live('click', function(ev) {
     // I have to force a click on the labels to
     // select the radio button , because fallr
     // copies the content of the div and we now
-    // have to ids on the page
+    // have two ids on the page
     $('#fallr-wrapper label').live('click', function(ev) {
       $(this).prev('input[type="radio"]').attr('checked', true);
     });

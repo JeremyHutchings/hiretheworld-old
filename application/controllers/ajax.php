@@ -549,6 +549,10 @@ Email='.$this->auth_user->email_address;
   public function getSocialWidget()
   {
     $this->history->exclude();
+
+	// For now, we're only dealing with jobs
+	// but the objectType parameter could be
+	// entry, project, job or user
     $objectType = $this->input->get('objectType');
     switch( strtolower($objectType) )
     {

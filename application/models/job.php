@@ -1982,7 +1982,8 @@ class Job extends BaseProject
 
   /**
   * Return social clicks for this
-  * job given the parameters
+  * job given the parameters. parameters
+  * could be an optional array of option.
   */
   public function socialClicks( $params = array() )
   {
@@ -1990,10 +1991,13 @@ class Job extends BaseProject
     $sc = $ci->load->model_temp('socialClick');
     $sc_params = array();
     $sc_params['clicker_id'] = $this->owner_id;
+    
+	// Do we need to group by network ( i.e. facebook, twitter etc )?
     if( !empty($params['by_network']) )
     {
       $sc_params['group_by_network'] = true;
     }
+	// Do we to get clicks after a certain date?
     if( !empty($params['start_date']) )
     {
       $sc_params['start_date'] = $params['start_date'];
