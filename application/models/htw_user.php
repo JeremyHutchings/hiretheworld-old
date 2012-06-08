@@ -5462,6 +5462,7 @@ class HTW_User extends BaseModel
         $address = $this->address();
 
         $options = $additional_data;
+        $options["Contact Owner"] = 'Andrew King';
         if(!empty($this->first_name)) $options["First Name"] = $this->first_name;
         if(!empty($this->last_name))  $options["Last Name"] = $this->last_name;
         if(!empty($this->user_name))  $options["Username"] = $this->user_name;

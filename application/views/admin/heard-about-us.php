@@ -10,11 +10,18 @@
       <?= form_hidden('filter', implode('&', $filter)) ?>
       <?= form_submit('submit', 'Add'); ?>
       <?= form_close() ?>
+      <br/>
+      <?= form_label('User Role', 'role') ?>
+      <?= form_dropdown('role', array('both' => 'Both', 'freelancer' => 'Freelancer', 'employer' => 'Employer'), 'both') ?>
     </div>
   <? endif ?>
   <div class="append-bottom">
     <a href="<?= site_url('admin/heard_about_us') ?>">
       <h3>Clear Filters</h3>
+    </a>
+    <br/>
+    <a href="#summary">
+      <h3>Summary</h3>
     </a>
   </div>
   <table class="span-24">
@@ -44,9 +51,13 @@
         }
 
         $role = ($role == 1) ? 'Employer' : ($role == 2 ? 'Freelancer' : 'unknown');
+        if(empty($summary[$user->category][$role]))
+          $summary[$user->category][$role] = 1;
+        else
+          $summary[$user->category][$role] += 1;
        ?>
 
-      <tr>
+      <tr class="<?=strtolower($role) ?>">
         <td class="row-<?= strtolower($role) ?>"><strong><?= $role ?></strong></td>
         <td class="first"><?= $user->user_name ?></td>
         <td>
@@ -68,4 +79,24 @@
     <? endforeach ?>
     </tbody>
   </table>
+  <table class="span-24" id="summary">
+    <thead>
+      <tr>
+        <th>Category</th>
+        <th>Freelancers</th>
+        <th>Employers</th>
+        <th>Both</th>
+      </tr>
+    </thead>
+    <tbody>
+      <? foreach ($summary as $category => $totals): ?>
+        <? $freelancer = (empty($totals['Freelancer']) ? 0 : $totals['Freelancer']) ?>
+        <? $employer = (empty($totals['Employer']) ? 0 : $totals['Employer']) ?>
+        <tr><td><?=$category ?></td><td><?= $freelancer ?></td><td><?= $employer ?></td><td><?=$freelancer+$employer ?></td></tr>
+      <? endforeach ?>
+    </tbody>
+  </table>
+  <a href="#">
+    <h3>Back To Top</h3>
+  </a>
 </div>
