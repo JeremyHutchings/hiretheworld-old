@@ -3231,26 +3231,11 @@ class HTW_User extends BaseModel
     $ci = &get_instance();
     $ci->load->model_only('SystemMessage');
 
-    if( !is_numeric($message) )
-    {
-      $message_id = SystemMessage::$_TYPES[$message]['id'];
-    }
-    else
-    {
-      $message_id = $message;
-    }
+    $message_id = (!is_numeric($message)) ? SystemMessage::$_TYPES[$message]['id'] : $message;
 
     if (isset($type))
     {
-      if( !is_numeric($type) )
-      {
-        $action = SystemMessage::$_ACTIONS[$type];
-      }
-      else
-      {
-        $action = $type;
-      }
-
+      $action = (!is_numeric($type)) ? SystemMessage::$_ACTIONS[$type] : $type;
       $cnt = $this->db->select('count(*) cnt')->where(array('message_id' => $message_id, 'user_id' => $this->id, 'action_id' => $action))->get('users_system_messages')->row()->cnt;
       return ($cnt == 0);
     }
@@ -5535,9 +5520,9 @@ class HTW_User extends BaseModel
         if(!empty($this->last_active))  $options["Last Activity"] = $this->last_active;
 
         $ci = &get_instance();
-        $ci->load->library('zoho'); 
+        $ci->load->library('zoho');
         $zoho_id = $ci->zoho->insert_contact($options);
-        
+
         if(!empty($zoho_id))
         {
           $this->zoho_id = $zoho_id;

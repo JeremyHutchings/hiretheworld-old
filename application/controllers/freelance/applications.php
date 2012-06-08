@@ -486,6 +486,7 @@ class Applications extends CI_Controller
     }
   } // save
 
+  // This function just finishes an application after agreeing to terms.  It's the last half of the save function.
   public function finishApplication($applicationid)
   {
 
