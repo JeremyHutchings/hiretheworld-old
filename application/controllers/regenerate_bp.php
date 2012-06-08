@@ -4,6 +4,9 @@
  *
  * Controller that is ONLY used to regenerate bp_* tables.
  *
+ * See google doc 'browse people scope document' for documentation on
+ * each table.
+ *
  * @package HTW
  */
 class Regenerate_BP extends CI_Controller
@@ -39,7 +42,9 @@ class Regenerate_BP extends CI_Controller
     $this->process_earned();
     $this->process_comments();
     $this->process_ratings();
+    $this->process_entries();
     $this->process_social();
+    $this->process_skills();
     $this->process_misc();
 
     // bulk rename temporary tables into real tables
@@ -264,6 +269,21 @@ class Regenerate_BP extends CI_Controller
    */
   protected function process_comments()
   {
+    // temporary (partially digested) comments
+    $this->createTable('bp_hash_comments', '
+      SELECT id, user_id, MD5(body) AS hash, date
+      FROM comments
+      WHERE user_id > 0 AND deleted = 0 AND body != "";
+    ', 'PRIMARY KEY (id), KEY (hash)');
+
+    // duplicate comments
+    $this->createTable('bp_duplicate_comments', '
+      SELECT hash, COUNT(*) AS count
+      FROM bp_hash_comments
+      GROUP BY hash
+      HAVING count > 1;
+    ', 'PRIMARY KEY (hash)');
+
     // freelance comments per job
     $this->createTable('bp_fr_comments', '
       SELECT f.user_id, t.job_id, COUNT(*) AS count, MAX(c.date) AS date
@@ -275,9 +295,31 @@ class Regenerate_BP extends CI_Controller
     ', 'KEY (user_id)');
 
     $this->createTable('bp_fr_comment_stats', '
-      SELECT user_id, COUNT(*) AS count, SUM(count) AS total, MAX(date) AS date
-      FROM bp_fr_comments AS c
-      GROUP BY user_id;
+      SELECT
+        t.user_id,
+        t.count,
+        t.total,
+        t.date,
+        d.count AS dcount,
+        d.total AS dtotal,
+        d.date AS ddate
+
+      FROM
+      (
+        SELECT user_id, COUNT(*) AS count, SUM(count) AS total, MAX(date) AS date
+        FROM bp_fr_comments AS c
+        GROUP BY user_id
+      ) AS t
+
+      LEFT JOIN
+      (
+        SELECT f.user_id, COUNT(*) AS count, SUM(dup.count) - COUNT(dup.count) AS total, MAX(c.date) AS date
+        FROM fr_candidates_comments AS t
+        INNER JOIN bp_hash_comments AS c ON t.comment_id = c.id
+        INNER JOIN bp_freelancers AS f ON c.user_id = f.user_id
+        INNER JOIN bp_duplicate_comments AS dup ON c.hash = dup.hash
+        GROUP BY f.user_id
+      ) AS d ON t.user_id = d.user_id;
     ', 'PRIMARY KEY (user_id)');
 
     // design contest public comments
@@ -291,9 +333,31 @@ class Regenerate_BP extends CI_Controller
     ', 'KEY (user_id)');
 
     $this->createTable('bp_dt_pub_comment_stats', '
-      SELECT user_id, COUNT(*) AS count, SUM(count) AS total, MAX(date) AS date
-      FROM bp_dt_pub_comments AS c
-      GROUP BY user_id;
+      SELECT
+        t.user_id,
+        t.count,
+        t.total,
+        t.date,
+        d.count AS dcount,
+        d.total AS dtotal,
+        d.date AS ddate
+
+      FROM
+      (
+        SELECT user_id, COUNT(*) AS count, SUM(count) AS total, MAX(date) AS date
+        FROM bp_dt_pub_comments AS c
+        GROUP BY user_id
+      ) AS t
+
+      LEFT JOIN
+      (
+        SELECT f.user_id, COUNT(*) AS count, SUM(dup.count) - COUNT(dup.count) AS total, MAX(c.date) AS date
+        FROM dt_projects_comments AS t
+        INNER JOIN bp_hash_comments AS c ON t.comment_id = c.id
+        INNER JOIN bp_freelancers AS f ON c.user_id = f.user_id
+        INNER JOIN bp_duplicate_comments AS dup ON c.hash = dup.hash
+        GROUP BY f.user_id
+      ) AS d ON t.user_id = d.user_id;
     ', 'PRIMARY KEY (user_id)');
 
     // design contest private comments
@@ -307,21 +371,46 @@ class Regenerate_BP extends CI_Controller
     ', 'KEY (user_id)');
 
     $this->createTable('bp_dt_pri_comment_stats', '
-      SELECT user_id, COUNT(*) AS count, SUM(count) AS total, MAX(date) AS date
-      FROM bp_dt_pri_comments AS c
-      GROUP BY user_id;
+      SELECT
+        t.user_id,
+        t.count,
+        t.total,
+        t.date,
+        d.count AS dcount,
+        d.total AS dtotal,
+        d.date AS ddate
+
+      FROM
+      (
+        SELECT user_id, COUNT(*) AS count, SUM(count) AS total, MAX(date) AS date
+        FROM bp_dt_pri_comments AS c
+        GROUP BY user_id
+      ) AS t
+
+      LEFT JOIN
+      (
+        SELECT f.user_id, COUNT(*) AS count, SUM(dup.count) - COUNT(dup.count) AS total, MAX(c.date) AS date
+        FROM dt_designs_comments AS t
+        INNER JOIN bp_hash_comments AS c ON t.comment_id = c.id
+        INNER JOIN bp_freelancers AS f ON c.user_id = f.user_id
+        INNER JOIN bp_duplicate_comments AS dup ON c.hash = dup.hash
+        GROUP BY f.user_id
+      ) AS d ON t.user_id = d.user_id;
     ', 'PRIMARY KEY (user_id)');
 
     // summary table for comments
     $this->createTable('bp_comments', '
       SELECT
         a.user_id,
-        fr.count AS fr_count, fr.total AS fr_total, fr.date AS fr_date,
-        dtpub.count AS dtpub_count, dtpub.total AS dtpub_total, dtpub.date AS dtpub_date,
-        dtpri.count AS dtpri_count, dtpri.total AS dtpri_total, dtpri.date AS dtpri_date,
+        fr.count AS fr_count, fr.total AS fr_total, fr.date AS fr_date, fr.dcount AS fr_dcount, fr.dtotal AS fr_dtotal, fr.ddate AS fr_ddate,
+        dtpub.count AS dtpub_count, dtpub.total AS dtpub_total, dtpub.date AS dtpub_date, dtpub.dcount AS dtpub_dcount, dtpub.dtotal AS dtpub_dtotal, dtpub.ddate AS dtpub_ddate,
+        dtpri.count AS dtpri_count, dtpri.total AS dtpri_total, dtpri.date AS dtpri_date, dtpri.dcount AS dtpri_dcount, dtpri.dtotal AS dtpri_dtotal, dtpri.ddate AS dtpri_ddate,
         COALESCE(fr.count, 0) + COALESCE(dtpub.count, 0) + COALESCE(dtpri.count, 0) AS comment_count,
         COALESCE(fr.total, 0) + COALESCE(dtpub.total, 0) + COALESCE(dtpri.total, 0) AS comment_total,
-        GREATEST(COALESCE(fr.date, 0), COALESCE(dtpub.date, 0), COALESCE(dtpri.date, 0)) AS comment_date
+        GREATEST(COALESCE(fr.date, 0), COALESCE(dtpub.date, 0), COALESCE(dtpri.date, 0)) AS comment_date,
+        COALESCE(fr.dcount, 0) + COALESCE(dtpub.dcount, 0) + COALESCE(dtpri.dcount, 0) AS comment_dcount,
+        COALESCE(fr.dtotal, 0) + COALESCE(dtpub.dtotal, 0) + COALESCE(dtpri.dtotal, 0) AS comment_dtotal,
+        GREATEST(COALESCE(fr.ddate, 0), COALESCE(dtpub.ddate, 0), COALESCE(dtpri.ddate, 0)) AS comment_ddate
       FROM bp_freelancers AS a
       LEFT JOIN bp_fr_comment_stats AS fr ON a.user_id = fr.user_id
       LEFT JOIN bp_dt_pub_comment_stats AS dtpub ON a.user_id = dtpub.user_id
@@ -506,6 +595,84 @@ class Regenerate_BP extends CI_Controller
   }
 
   /**
+   * contest entries
+   */
+  protected function process_entries()
+  {
+    // hot or not summary
+    $this->createTable('bp_hn_summary', '
+      SELECT t.user_id, COUNT(*) AS project_count, SUM(t.entry_count) AS entry_count, SUM(t.rating_count) AS rating_count, SUM(t.rating_count * t.rating) / SUM(t.rating_count) AS rating, MAX(t.date) AS date
+      FROM
+      (
+        SELECT t.user_id, t.project_id, COUNT(*) AS entry_count, SUM(t.count) AS rating_count, SUM(t.count * t.rating) / SUM(t.count) AS rating, MAX(t.date) AS date
+        FROM
+        (
+          SELECT e.designer_id AS user_id, e.project_id, e.id AS entry_id, COUNT(*) AS count, AVG(h.rating) AS rating, MAX(modified) AS date
+          FROM dt_hot_or_not AS h
+          INNER JOIN dt_entries AS e ON h.entry_id = e.id
+          WHERE e.deleted = 0 AND e.withdrawn = 0 AND e.old_withdrawn = 0 AND e.private = 0 AND e.rating > 0
+          GROUP BY e.designer_id, e.project_id, e.id
+        ) AS t
+        GROUP BY t.user_id, t.project_id
+      ) AS t
+      GROUP BY t.user_id;
+    ', 'PRIMARY KEY (user_id)');
+
+    // entries summary (from contest holder)
+    $this->createTable('bp_ch_summary', '
+      SELECT t.user_id, COUNT(*) AS project_count, SUM(t.entry_count) AS entry_count, SUM(t.entry_count * t.rating) / SUM(t.entry_count) AS rating, MAX(t.date) AS date
+      FROM
+      (
+        SELECT e.designer_id AS user_id, e.project_id, COUNT(*) AS entry_count, AVG(e.rating) AS rating, MAX(e.date) AS date
+        FROM dt_entries AS e
+        WHERE e.rating > 0
+        GROUP BY e.designer_id, e.project_id
+      ) AS t
+      GROUP BY t.user_id;
+    ', 'PRIMARY KEY (user_id)');
+
+    // combined summary from hot-or-not and contest holder
+    $this->createTable('bp_de_summary', '
+      SELECT
+        ch.user_id,
+        ch.project_count AS ch_project_count,
+        ch.entry_count AS ch_entry_count,
+        ch.rating AS ch_rating,
+        ch.date AS ch_date,
+        hn.project_count AS hn_project_count,
+        hn.entry_count AS hn_entry_count,
+        hn.rating_count AS hn_rating_count,
+        hn.rating AS hn_rating,
+        hn.date AS hn_date
+
+      FROM bp_ch_summary AS ch
+      LEFT JOIN bp_hn_summary AS hn ON ch.user_id = hn.user_id;
+    ', 'PRIMARY KEY (user_id)');
+
+    // add columns to summary rating table
+    $this->addRatingColumns('bp_hn_summary', 'wilson_rating, bayes_rating');
+
+    // update with wilson and bayesian ratings
+    $z = self::pnormaldist_z();
+    $z2 = $z * $z;
+    $mul = 10;
+
+    $row = $this->select('
+      SELECT
+        AVG(rating_count) AS C,
+        SUM(rating_count * rating) / SUM(rating_count) AS m
+      FROM bp_hn_summary;
+    ')->row();
+    $C = $row->C;
+    $m = $row->m;
+
+    $this->updateColumns('bp_hn_summary', array(
+      'wilson_rating' => "$mul * ( (rating / $mul) + ($z2 / (2 * rating_count)) - ($z * sqrt( ( ((rating / $mul) * (1 - (rating / $mul))) + ($z2 / (4 * rating_count)) ) / rating_count )) ) / (1 + ($z2 / rating_count))",
+      'bayes_rating' => "(($C * $m) + (rating_count * rating)) / ($C + rating_count)"
+    ));
+  }
+
+  /**
    * social
    */
   protected function process_social()
@@ -593,6 +760,88 @@ class Regenerate_BP extends CI_Controller
         WHERE s.type = "r"
         GROUP BY s.user_id
       ) AS r ON s.user_id = r.user_id
+    ', 'PRIMARY KEY (user_id)');
+  }
+
+  /**
+   * skills
+   */
+  protected function process_skills()
+  {
+    // users skills and categories
+    $this->createTable('bp_skills', '
+      SELECT a.user_id, s.category_id, COUNT(*) AS count
+      FROM bp_freelancers AS a
+      INNER JOIN users_skills AS u ON a.user_id = u.user_id
+      INNER JOIN skills_and_subcategories AS s ON u.skill_id = s.id
+      WHERE s.fr_ready = 1
+      GROUP BY a.user_id, s.category_id;
+    ', 'KEY (user_id), KEY (category_id)');
+
+    // users by skills
+    $this->createTable('bp_skill_summary', '
+      SELECT
+        a.user_id,
+        c1.count AS c1,
+        c4.count AS c4,
+        c5.count AS c5,
+        c6.count AS c6,
+        c8.count AS c8,
+        c9.count AS c9,
+        c25.count AS c25,
+        c41.count AS c41,
+        t.total AS total,
+        t.count AS count
+
+      FROM
+        bp_freelancers AS a
+
+      LEFT JOIN
+      (
+        SELECT user_id, count FROM bp_skills WHERE category_id = 1 GROUP BY user_id
+      ) AS c1 ON a.user_id = c1.user_id
+
+      LEFT JOIN
+      (
+        SELECT user_id, count FROM bp_skills WHERE category_id = 4 GROUP BY user_id
+      ) AS c4 ON a.user_id = c4.user_id
+
+      LEFT JOIN
+      (
+        SELECT user_id, count FROM bp_skills WHERE category_id = 5 GROUP BY user_id
+      ) AS c5 ON a.user_id = c5.user_id
+
+      LEFT JOIN
+      (
+        SELECT user_id, count FROM bp_skills WHERE category_id = 6 GROUP BY user_id
+      ) AS c6 ON a.user_id = c6.user_id
+
+      LEFT JOIN
+      (
+        SELECT user_id, count FROM bp_skills WHERE category_id = 8 GROUP BY user_id
+      ) AS c8 ON a.user_id = c8.user_id
+
+      LEFT JOIN
+      (
+        SELECT user_id, count FROM bp_skills WHERE category_id = 9 GROUP BY user_id
+      ) AS c9 ON a.user_id = c9.user_id
+
+      LEFT JOIN
+      (
+        SELECT user_id, count FROM bp_skills WHERE category_id = 25 GROUP BY user_id
+      ) AS c25 ON a.user_id = c25.user_id
+
+      LEFT JOIN
+      (
+        SELECT user_id, count FROM bp_skills WHERE category_id = 41 GROUP BY user_id
+      ) AS c41 ON a.user_id = c41.user_id
+
+      LEFT JOIN
+      (
+        SELECT user_id, SUM(count) AS total, COUNT(*) AS count FROM bp_skills GROUP BY user_id
+      ) AS t ON a.user_id = t.user_id
+
+      WHERE t.user_id IS NOT NULL;
     ', 'PRIMARY KEY (user_id)');
   }
 
@@ -690,6 +939,19 @@ class Regenerate_BP extends CI_Controller
         multiple.user_id IS NOT NULL
     ', 'PRIMARY KEY (user_id)');
 
+    // user profile
+    $this->createTable('bp_user_stats', '
+      SELECT
+        u.id AS user_id,
+        COALESCE(u.hourly_rate, 0) AS hourly_rate,
+        COALESCE(u.availability, 0) AS availability,
+        u.profile_completeness,
+        IF(b1.badge_id IS NULL, 0, 1) AS b1
+
+      FROM users AS u
+      INNER JOIN bp_freelancers AS a ON u.id = a.user_id
+      LEFT JOIN users_badges AS b1 ON a.user_id = b1.user_id AND b1.badge_id = 1;
+    ', 'PRIMARY KEY (user_id)');
   }
 
   /**
@@ -749,6 +1011,113 @@ class Regenerate_BP extends CI_Controller
     }
 
     return false;
+  }
+
+  /**
+   * run alter table queries
+   *
+   * We could use codeigniter's dbforge, but since we're doing so much
+   * raw sql in this class already, we may as well do alter table
+   * directly.
+   *
+   * $name is changed to tmp_$name if it exists in the $rename_list.
+   *
+   * @param string
+   * @param string
+   * @return boolean
+   */
+  protected function alterTable($name, $sql)
+  {
+    $name = trim($name);
+    $sql = preg_replace('/([^;])\s*$/', '$1;', $sql);
+
+    $name =  (isset($this->rename_list[$name])) ? 'tmp_' . $name : $name;
+
+    $buf = "ALTER TABLE `{$name}`\n";
+    $buf .= $sql;
+
+    return $this->db->query($buf);
+  }
+
+  /**
+   * add ratings columns
+   *
+   * Ratings columns are always DOUBLE DEFAULT NULL, so we only need to
+   * specify their names.  $columns is either an array or a comma-
+   * delimited string.
+   *
+   * @param string
+   * @param string|array
+   * @return boolean
+   */
+  protected function addRatingColumns($name, $columns)
+  {
+    if (is_string($columns))
+    {
+      $columns = preg_split('/[\s,]+/', $columns);
+    }
+
+    if (!is_array($columns) || empty($columns))
+    {
+      return false;
+    }
+
+    $buf = array();
+    foreach ($columns as $column)
+    {
+      $buf[] = "ADD COLUMN `{$column}` DOUBLE DEFAULT NULL";
+    }
+
+    return $this->alterTable($name, implode(',', $buf));
+  }
+
+  /**
+   * update columns
+   *
+   * Do an sql update on table tmp_$name (where name is handled the same
+   * way as alterTable()).  $sql is an array of column_name => sql
+   * expression.
+   *
+   * @param string
+   * @param array
+   * @return boolean
+   */
+  protected function updateColumns($name, $sql)
+  {
+    if (!is_array($sql) || empty($sql))
+    {
+      return false;
+    }
+
+    $name = trim($name);
+    $name =  (isset($this->rename_list[$name])) ? 'tmp_' . $name : $name;
+
+    $buf = array();
+    foreach ($sql AS $column => $expr)
+    {
+      $buf[] = "`{$column}` = ({$expr})\n";
+    }
+
+    return $this->db->query("UPDATE `{$name}` SET\n" . implode(",\n", $buf) . ';');
+  }
+
+  /**
+   * standard select
+   *
+   * Runs $sql as a query ($sql is expected to be a SELECT), and remap
+   * table names if necessary.
+   *
+   * Returns codeigniter query object.
+   *
+   * @param string
+   * @return object
+   */
+  protected function select($sql)
+  {
+    $sql = preg_replace('/([^;])\s*$/', '$1;', $sql);
+    $sql = preg_replace('/(\s)(bp_\w)/', '$1tmp_$2', $sql);
+
+    return $this->db->query($sql);
   }
 
   /**
@@ -815,6 +1184,53 @@ class Regenerate_BP extends CI_Controller
       echo "GRANT CREATE, DROP, ALTER ON `{$database}`.`{$key}` TO '{$username}'@'localhost';\n";
     }
     echo "</pre>\n";
+  }
+
+  /**
+   * copied from the rating model
+   *
+   * which copied it from:
+   * http://www.derivante.com/2009/09/01/php-content-rating-confidence/
+   */
+  public static function pnormaldist($qn)
+  {
+    $b = array(
+      1.570796288, 0.03706987906, -0.8364353589e-3,
+      -0.2250947176e-3, 0.6841218299e-5, 0.5824238515e-5,
+      -0.104527497e-5, 0.8360937017e-7, -0.3231081277e-8,
+      0.3657763036e-10, 0.6936233982e-12);
+
+    if ($qn < 0.0 || 1.0 < $qn)
+      return 0.0;
+
+    if ($qn == 0.5)
+      return 0.0;
+
+    $w1 = $qn;
+
+    if ($qn > 0.5)
+      $w1 = 1.0 - $w1;
+
+    $w3 = - log(4.0 * $w1 * (1.0 - $w1));
+    $w1 = $b[0];
+
+    for ($i = 1;$i <= 10; $i++)
+      $w1 += $b[$i] * pow($w3, $i);
+
+    if ($qn > 0.5)
+      return sqrt($w1 * $w3);
+
+    return - sqrt($w1 * $w3);
+  }
+
+  /**
+   * return the z value of the pnormal distribution with parameter power
+   *
+   * Default to 0.25 for now.
+   */
+  public static function pnormaldist_z($power = 0.25)
+  {
+    return self::pnormaldist(1 - ($power / 2));
   }
 
 }
