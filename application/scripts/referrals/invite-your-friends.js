@@ -82,12 +82,16 @@ function getContacts() {
 //checks the if emails are selected and enables/disables the send email button
 function checkSelected() {
   var checked = false;
-  $('input[name = "email\\[\\]"]').each(function () {
-    if ($(this).is(':checked')) {
-      checked = true;
-      return false;
-    }
-  });
+  if($('.send-emails').hasClass('over-limit')) {
+    checked = false;
+  } else {
+    $('input[name = "email\\[\\]"]').each(function () {
+      if ($(this).is(':checked')) {
+        checked = true;
+        return false;
+      }
+    });
+  }
   if (checked) {
     $('.send-emails').removeClass('disabled');
   } else {

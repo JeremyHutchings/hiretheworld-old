@@ -788,16 +788,25 @@ class Contract extends BaseModel
    */
   public function saveDraft($jobId, $user, $coverLetter, $terms)
   {
+    if( empty($jobId) )
+      return false;
+
     if( is_object($user) ) $userId = $user->getPK();
     else $userId = $user;
+
+    if( empty($userId) )
+      return false;
 
     // We don't support multiple applications for the same contractor for now,
     // so whenever a new application  is created, if there is a previous
     // application for the same user and the same job,  we use that one
     // and rewrite it's content.
     $currentApplication = $this->db->where( array('provider_id' => $userId, 'job_id' => $jobId) )->get($this->_table);
-    if( $currentApplication->num_rows() == 1 )
-      $this->read($currentApplication->row()->id);
+    if( $currentApplication->num_rows >= 1 )
+    {
+      $app_id = $currentApplication->row()->id;
+      $this->read($app_id);
+    }
 
     // IDs should be set explicitly. No real reason, though... Just in case
     $this->job_id = $jobId;
@@ -831,6 +840,7 @@ class Contract extends BaseModel
     // If any contract terms were proposed - save them.
     // This will also save current record once again.
     $terms['user_id'] = $userId;
+    $terms['auto'] = 0;
     if( count($terms) > 0 ) $this->changeTerms($terms);
 
     return $this;

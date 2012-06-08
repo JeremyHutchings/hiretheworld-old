@@ -72,6 +72,7 @@ class Applications extends CI_Controller
   public function view($job_id)
   {
     $this->job->read($job_id);
+
     $this->application = $this->job->candidate($this->auth_user);
 
     // Redirect invited contractors to the job view page
@@ -225,12 +226,23 @@ class Applications extends CI_Controller
     $this->job->read($this->input->post('job_id'));
 
     // Ownership check
-    if( $this->auth_user->id == $this->job->owner_id )
+    if($this->auth_user->id == $this->job->owner_id )
     {
       $ret = array(
         'success' => false,
         'message' => 'You cannot apply to a project you have created.'
       );
+    }
+    elseif(!$this->job->exists())
+    {
+      $ret = array(
+        'success' => false,
+        'message' => 'This project does not exist.'
+      );
+    }
+    elseif( !$this->auth_user->loggedIn() )
+    {
+      $ret = array( 'success' => false );
     }
     else
     {
@@ -258,10 +270,18 @@ class Applications extends CI_Controller
       $terms['unit_name']          = ( $this->input->post('unit_name') !== false )          ? $this->input->post('unit_name') : $this->job->unit_name;
 
       // Forcing standard settings
-      if($this->input->post('auto-billing') == 's')
+      if($terms['job_type'] == 'h')
       {
-        $terms['project_timeline'] = 1;
-        $terms['interval'] = 10 * 60000;
+        if($this->input->post('auto-billing') == 's')
+        {
+          $terms['project_timeline'] = 1;
+          $terms['interval'] = 10 * 60000;
+        }
+      }
+      else
+      {
+        $terms['project_timeline'] = 0;
+        $terms['interval'] = 0;
       }
 
       if( isset($terms['delivery']) )
@@ -290,49 +310,55 @@ class Applications extends CI_Controller
       }
 
       // Save draft application. If the file upload fails, the application will remain draft
-      $this->application->saveDraft( $this->job->id, $this->auth_user->id, $coverLetter, $terms );
+      $this->application = $this->application->saveDraft( $this->job->id, $this->auth_user->id, $coverLetter, $terms );
 
-      $ret = array(
-        'success' => true,
-        'message' => 'Your application draft has been saved.'
-      );
-
-      $this->auth_user->logClassMessage(htw_user::$_LOG_TYPES['draft_application']);
-
-      $this->load->model('comment');
-
-
-      // Save a comment only if there is something to upload or there is a text
-      $save_comment = ( !empty($coverLetter)  || (!empty( $_FILES ) and !empty($_FILES['attachment']['name'])) );
-
-      // Get latest comment
-      $comments = $this->comment->application($this->application, array('comments.date'=>'desc'), array('comments.user_id'=> $this->application->provider_id), 1);
-      if(count($comments) > 0)
+      if($this->application === false)
       {
-        $this->comment->load($comments[0]);
+        $ret = array( 'success' => false );
       }
       else
       {
-        $this->comment->clear();
-        $this->comment->user_id = $this->application->provider_id;
 
-        if($save_comment)
-          $this->comment->toApplication($this->application);
+        $ret = array(
+          'success' => true,
+          'message' => 'Your application draft has been saved.'
+        );
+
+        $this->auth_user->logClassMessage(htw_user::$_LOG_TYPES['draft_application']);
+
+        $this->load->model('comment');
+
+        // Save a comment only if there is something to upload or there is a text
+        $save_comment = ( !empty($coverLetter)  || (!empty( $_FILES ) and !empty($_FILES['attachment']['name'])) );
+
+        // Get latest comment
+        $comments = $this->comment->application($this->application, array('comments.date'=>'desc'), array('comments.user_id'=> $this->auth_user->id), 1);
+        if(count($comments) > 0)
+        {
+          $this->comment->load($comments[0]);
+        }
+        else
+        {
+          $this->comment->clear();
+          $this->comment->user_id = $this->auth_user->id;
+
+          if($save_comment)
+            $this->comment->toApplication($this->application);
+        }
+
+        $this->comment->date = date('Y-m-d H:i:s');
+        $this->comment->body = $coverLetter;
+
+        if( $save_comment )
+          $this->comment->save();
+
+        // Save file if necessary
+        if( !empty( $_FILES ) and !empty($_FILES['attachment']['name']) )
+        {
+          $this->load->model('file');
+          $ret = $this->file->upload('attachment', $this->comment, 'cf');
+        }
       }
-
-      $this->comment->date = date('Y-m-d H:i:s');
-      $this->comment->body = $coverLetter;
-
-      if( $save_comment )
-        $this->comment->save();
-
-      // Save file if necessary
-      if( !empty( $_FILES ) and !empty($_FILES['attachment']['name']) )
-      {
-        $this->load->model('file');
-        $ret = $this->file->upload('attachment', $this->comment, 'cf');
-      }
-
     }
 
     return $ret;
@@ -363,6 +389,13 @@ class Applications extends CI_Controller
   public function save()
   {
     $this->job->read($this->input->post('job_id'));
+
+    if( !$this->job->exists() )
+    {
+      $this->session->set_usermsg(4, 'This project does not exist.');
+      redirect();
+      return;
+    }
 
     // Ownership check
     if( $this->auth_user->id == $this->job->owner_id )
@@ -442,6 +475,7 @@ class Applications extends CI_Controller
     {
       $this->session->set_usermsg(2, $ret['message']);
       redirect('freelance/applications/create/'.$this->job->id);
+
     }
   } // save
 
