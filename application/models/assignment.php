@@ -1032,8 +1032,8 @@ class Assignment extends BaseProject
 
       if( $limit_date != null )
       {
-        $limit_date_query =  ' and w.timestamp <= ' . $limit_date;
-        $limit_date_query .= ' and w_x.timestamp <= ' . $limit_date;
+        $limit_date_query =  " and w.timestamp <= '$limit_date'";
+        $limit_date_query .= " and w_x.timestamp <= '$limit_date'";
       }
 
       if( $page != null )
