@@ -104,8 +104,7 @@ class Contract extends BaseModel
     'hired'          => 9,  // Job offer was accepted, contract started
     'completed'      => 10, // The contract is completed. A freelancer needs to provide feedback
     'finalized'      => 11,  // Feedback is provided by both sides
-    'invitation_declined' => 12, // Freelancer declined the invitation
-    'not_agreed'     => 13  // User has not agreed to the expectations page.
+    'invitation_declined' => 12 // Freelancer declined the invitation
   );
 
   static $_LOG_TYPES = array(
