@@ -2,7 +2,7 @@
 	<? $categoriesFilter = json_decode($filter->categories, true) ?>
 	<? $skillsFilter = json_decode($filter->skills, true) ?>
 	<? $countriesFilter = json_decode($filter->countries, true) ?>
-	<? $showMore = (!empty($filter->rating) || !empty($countriesFilter) || $filter->min_hourly > 0 || $filter->max_hourly < 200) ?>
+	<? $showMore = (!empty($filter->rating) || !empty($countriesFilter) || (!empty($filter->min_hourly) && $filter->min_hourly > 0) || (!empty($filter->max_hourly) && $filter->max_hourly < 200)) ?>
   <div class="portalHeader">
     <h3>Filters</h3>
   </div>
@@ -56,8 +56,8 @@
           </div>
     			<div class="options">
             <?
-              $default_low = $filter->min_hourly;
-              $default_high = $filter->max_hourly;
+              $default_low = (empty($filter->min_hourly) ? 0 : $filter->min_hourly);
+              $default_high = (empty($filter->max_hourly) ? 200 : $filter->max_hourly);
               $minlbl = ($default_low > 0) ? '$' . $default_low : '$0';
               $maxlbl = ($default_high < 200) ? '$' . $default_high : 'unlimited';
             ?>

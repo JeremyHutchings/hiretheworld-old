@@ -1683,7 +1683,7 @@ class Users extends CI_Controller {
     $this->load->model(array('rating', 'country', 'category', 'skill', 'peoplefilter'));
     $this->load->helper('array_helper');
 
-    $this->peoplefilter->defaultFilter('test');
+    $this->peoplefilter->defaultFilter($filter);
     $data['filter'] = $this->peoplefilter;
     $data['categories'] = $this->category->all(category::$_TYPES['category'], true);
     $data['countries'] = $this->country->countryDropDownList(false);

@@ -12,3 +12,15 @@ CREATE TABLE `people_filters` (
   PRIMARY KEY (`id`),
   KEY `user_id` (`user_id`)
 );
+
+ALTER TABLE categories ADD COLUMN category_url VARCHAR(50) DEFAULT NULL;
+ALTER TABLE categories ADD UNIQUE INDEX `idx_category_url_unique` (`category_url`); 
+
+UPDATE categories SET category_url = 'websites-it-software' WHERE id = 1;
+UPDATE categories SET category_url = 'writing-research' WHERE id = 4;
+UPDATE categories SET category_url = 'office-admin-support' WHERE id = 5;
+UPDATE categories SET category_url = 'video-multimedia' WHERE id = 6;
+UPDATE categories SET category_url = 'sales-marketing' WHERE id = 8;
+UPDATE categories SET category_url = 'business-accounting-legal' WHERE id = 9;
+UPDATE categories SET category_url = 'other' WHERE id = 41;
+UPDATE categories SET category_url = 'graphic-design' WHERE id = 25;

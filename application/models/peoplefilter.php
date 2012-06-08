@@ -55,13 +55,39 @@ class PeopleFilter extends BaseModel
    */
   private function autoFilter($name)
   {
-    $this->name = 'test';
-    $this->categories = json_encode(array(1 => 1, 9 => 1));
-    $this->skills = json_encode(array(1 => array(2 => 1, 2372 => 1), 9 => array(1969 => 1, 2313 => 1)));
-    $this->countries = json_encode(array(3 => 1, 10 => 1));
-    $this->rating = 2;
-    $this->min_hourly = 50;
-    $this->max_hourly = 100;
+    $this->name = $name;
+    $ci = &get_instance();
+
+    $tempCategory = $ci->load->model_temp('Category', true);
+    $category = $tempCategory->get(array('category_url' => $name));
+    if(!empty($category))
+    {
+      $this->categories = json_encode(array($category[0]->id => 1));
+      return true;
+    }
+
+    $tempCountry = $ci->load->model_temp('Country', true);
+    $country = $tempCountry->get(array('name' => str_replace(array('-', '[', ']'), array(' ', '(', ')'), $name)));
+    if(!empty($country))
+    {
+      $this->countries = json_encode(array($country[0]->id => 1));
+      return true;
+    }
+
+    $tempSkill = $ci->load->model_temp('Skill', true);
+    $skill = $tempSkill->get(array('skill_url' => $name));
+    if(!empty($skill) && !empty($skill[0]->category_id))
+    {
+      $this->categories = json_encode(array($skill[0]->category_id => 1));
+      $this->skills = json_encode(array($skill[0]->category_id => array($skill[0]->id => 1)));
+      return true;
+    }
+    else 
+    {
+      $this->name = 'ALL';
+      $this->categories = json_encode(array('all' => 1));
+      return false;
+    }
   }
 
   /**
@@ -74,11 +100,9 @@ class PeopleFilter extends BaseModel
    */
   public function defaultFilter($name = null)
   {
-    if(!empty($name))
+    if(!empty($name) && strtoupper($name) != $name)
       return $this->autoFilter($name);
     $this->name = 'ALL';
     $this->categories = json_encode(array('all' => 1));
-    $this->min_hourly = 0;
-    $this->max_hourly = 200;
   }
 }
