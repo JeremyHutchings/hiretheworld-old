@@ -3216,24 +3216,50 @@ class HTW_User extends BaseModel
   }
 
   /**
-   * checks if the user has done any action on the given system message
+   * mustSee : checks whether a user has done any action on a particular message.
+   * If $type is set, it checks whether they have done a particular type of action on a
+   * particular message.
+   *
+   * @param string
+   * @param string
+   * @return bool
    */
-  public function mustSee($message)
+  public function mustSee($message, $type = NULL)
   {
-    if( !$this->exists() or $this->isAdministrator() ) return false;
+    if( !$this->exists() or $this->isAdministrator() )  { return false; }
+
+    $ci = &get_instance();
+    $ci->load->model_only('SystemMessage');
 
     if( !is_numeric($message) )
     {
-      $ci = &get_instance();
-      $ci->load->model('SystemMessage');
       $message_id = SystemMessage::$_TYPES[$message]['id'];
     }
     else
+    {
       $message_id = $message;
+    }
 
-    $cnt = $this->db->select('count(*) cnt')->where(array('message_id' => $message_id, 'user_id' => $this->id, 'action_id > ' => 0))->get('users_system_messages')->row()->cnt;
+    if (isset($type))
+    {
+      if( !is_numeric($type) )
+      {
+        $action = SystemMessage::$_ACTIONS[$type];
+      }
+      else
+      {
+        $action = $type;
+      }
 
-    return ($cnt == 0);
+      $cnt = $this->db->select('count(*) cnt')->where(array('message_id' => $message_id, 'user_id' => $this->id, 'action_id' => $action))->get('users_system_messages')->row()->cnt;
+      return ($cnt == 0);
+    }
+
+    else
+    {
+      $cnt = $this->db->select('count(*) cnt')->where(array('message_id' => $message_id, 'user_id' => $this->id, 'action_id > ' => 0))->get('users_system_messages')->row()->cnt;
+      return ($cnt == 0);
+    }
   }
 
   /**
@@ -5456,20 +5482,17 @@ class HTW_User extends BaseModel
    * @param string $agree
    */
 
-  function setTerms($agree = 'yes')
+  function setTerms($jobid = NULL)
   {
     $CI =& get_instance();
     $id = $this->id;
     $contract = $CI->load->model_temp('contract');
-    $dbr = $this->db->where("provider_id = $id")->where("status = 13")->get('fr_candidates');
-    $databaseres = $dbr->result();
+    $this->auth_user->recordSystemMessageAction('expectations','confirm');
 
-    // If they have agreed to the terms, set the has_agreed flag, and complete any applications
-    // they may have created during the agreement process.
-    if ($agree == 'yes')
+    if (isset($jobid))
     {
-      $this->has_agreed = 1;
-      $suc = $this->save();
+      $dbr = $this->db->where("provider_id = $id")->where("status = 1")->where("job_id = $jobid")->get('fr_candidates');
+      $databaseres = $dbr->result();
 
       if (!empty($databaseres))
       {
@@ -5478,20 +5501,10 @@ class HTW_User extends BaseModel
       }
     }
 
-    // If they have disagreed, take them back to the application and tell them that they must
-    // agree to apply for a job.
     else
     {
-      if (!empty($databaseres))
-      {
-        $contract->read($databaseres[0]->id);
-        $suc = $contract->setStatusDraft();
-        redirect('/freelance/applications/view/' . $databaseres[0]->job_id);
-        $this->session->set_usermsg(3, 'You must agree to the terms in order to apply to projects.');
-        return;
-      }
+      redirect('home/dashboard');
+      return;
     }
-    redirect('/freelance/applications/view/' . $databaseres[0]->job_id);
-    $this->session->set_usermsg(3, 'You must agree to the terms in order to apply to projects.');
   }
 }

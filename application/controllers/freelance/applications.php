@@ -436,6 +436,14 @@ class Applications extends CI_Controller
     // Saving the application
     $ret = $this->saveDraft();
 
+    // If the user hasn't agreed to the expectations page, make them.
+    if ($this->auth_user->mustSee('expectations','confirm'))
+    {
+      $this->load->model_only('contract');
+      redirect('home/expPage/'. $this->job->id);
+      return;
+    }
+
     if( $ret['success'] )
     {
       //if this is the users first application set up email incase they don't get hired
@@ -463,15 +471,6 @@ class Applications extends CI_Controller
         sendEmail($data, false);
       }
 
-      // If the user hasn't agreed to the expectations page, make them.
-      if (!$this->auth_user->has_agreed)
-      {
-        $this->load->model_only('contract');
-        $this->application->setStatusNotAgreed();
-        redirect('home/expPage');
-        return;
-      }
-
       // If there were no errors, release the application
       $this->application->apply();
       $this->session->set_usermsg(2, 'Success! You have submitted your application.');
@@ -489,10 +488,38 @@ class Applications extends CI_Controller
 
   public function finishApplication($applicationid)
   {
+
       $this->application->clear();
       $this->application->read($applicationid);
       $this->job->clear();
       $this->job->read($this->application->job_id);
+      $this->load->model('fr_user', 'fr_user', true);
+      $this->fr_user->read($this->auth_user->id);
+
+      //if this is the users first application set up email incase they don't get hired
+      if($this->fr_user->numberOfJobsApplied('all')==1)
+      {
+        $this->load->model(array('Subscription','SystemLog'));
+        $this->Subscription->add($this->application->provider_id, 'Contract', SystemLog::getMessageOffset('Contract', Contract::$_LOG_TYPES['first_application']), $this->application->id, 1, true, Subscription::generateTrigger(2));
+        $this->application->logClassMessage(Contract::$_LOG_TYPES['first_application']);
+      }
+
+      //If this is the first applicant of the users first job, send an email
+      if($this->job->numberOfCandidates()==0 && $this->job->owner()->numberOfJobs()==1)
+      {
+        $this->load->model('notification', 'notification', true);
+        $this->load->helper('email');
+        $data['user'] = $this->job->owner();
+        $data['subject'] = 'You’ve Received Your First Applicant!';
+        $data['view'] = 'emails/job-first-applicant';
+        $data['from'] = notification::$_CUSTOM_EMAIL;
+        $data['from_name'] = notification::$_CUSTOM_EMAIL_NAME;
+        $data['signature'] = notification::$_CUSTOM_SIGNATURE;
+        $data['exclude_footer'] = true;
+        $data['exclude_header'] = true;
+        $data['job'] = $this->job;
+        sendEmail($data, false);
+      }
 
       $this->application->apply();
       $this->session->set_usermsg(2, 'Success! You have submitted your application.');

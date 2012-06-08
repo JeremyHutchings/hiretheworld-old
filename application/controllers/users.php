@@ -3025,11 +3025,11 @@ class Users extends CI_Controller {
   }
 
   // Called when a user agrees to the expectations page.
-  function agreeToTerms()
+  function agreeToTerms($jobid = NULL)
   {
-    if (!$this->auth_user->has_agreed)
+    if ($this->auth_user->mustSee('expectations','confirm'))
     {
-      $this->auth_user->setTerms('yes');
+      $this->auth_user->setTerms($jobid);
     }
     else
     {
@@ -3038,17 +3038,29 @@ class Users extends CI_Controller {
   }
 
   // Called when a user disagrees to the expectations page.
-  function disagreeToTerms()
+  function disagreeToTerms($jobid = NULL)
   {
-    if (!$this->auth_user->has_agreed)
+    if ($this->auth_user->mustSee('expectations','confirm'))
     {
-      $this->auth_user->setTerms('no');
+      // If there's a jobid set, send them to the job page, otherwise, the dashboard.
+      if (isset($jobid))
+      {
+        redirect('/freelance/applications/view/' . $jobid);
+        $this->session->set_usermsg(4, 'You must agree to the terms in order to apply to projects.');
+        return;
+      }
+
+      else
+      {
+        redirect('home/dashboard');
+        return;
+      }
     }
+
     else
     {
       redirect('/home/dashboard');
     }
   }
-
 }
 ?>

@@ -1110,12 +1110,4 @@ class Contract extends BaseModel
     $this->save();
   }
 
-  // Set the status as Not Agreed.
-  public function setStatusNotAgreed()
-  {
-    $this->status = self::$_STATUS['not_agreed'];
-    $this->save();
-  }
-
-
 }

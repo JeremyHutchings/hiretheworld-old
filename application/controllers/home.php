@@ -146,11 +146,21 @@ class Home extends CI_Controller {
     $this->load->view('includes/main', $data);
   }
 
-  public function expPage()
+  public function expPage($jobid = NULL)
   {
     $this->auth_user->recordSystemMessageAction('expectations','relevant_action');
     $data['view'] = '/users/expectations-page';
     $data['assets'] = get_assets('users/expectations-page');
+    if (isset($jobid))
+    {
+      $data['job_id'] = $jobid;
+    }
+
+    else
+    {
+      $data['job_id'] = '';
+    }
+
     $data['page_title'] ='Expectations of HireTheWorld';
     $data['page_description'] = '';
     $data['sidebar'] = '';

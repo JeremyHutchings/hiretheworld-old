@@ -4,7 +4,7 @@
         <p>Awesome people make an awesome community. We just want to make sure we're all on the same page:</p>
         <hr />
         <div class="insidehr">
-            <form id="expectations-form" action="<?= site_url('users/agreeToTerms') ?>" method="post">
+            <form id="expectations-form" action="<?= site_url("users/agreeToTerms/$job_id") ?>" method="post">
 
             <div class="heading">
                 <? $this->load->helper('form'); ?>
@@ -44,7 +44,7 @@
             </div>
             </form>
 
-            <form id="disagree" action="<?= site_url('users/disagreeToTerms') ?>"> </form>
+            <form id="disagree" action="<?= site_url("users/disagreeToTerms/$job_id") ?>"> </form>
             <div class="pgraph">
                 <ul>
                     <li>Our members need to be able to trust each other.</li>
