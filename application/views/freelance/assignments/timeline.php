@@ -1,3 +1,4 @@
+<? print_r($assignment->timeWorked()) ?>
 <div id="work-diary">
   <?= form_hidden('scale', $scale) ?>
   <?= form_hidden('start_date', $start_date) ?>

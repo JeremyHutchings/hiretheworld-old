@@ -691,10 +691,18 @@ class Assignments extends CI_Controller
             {
               $normal = 0;
               $ot = $interval;
-              if( $running_total < $cap && $cap - $running_total < $interval )
+              if( $running_total < $cap )
               {
-                $normal = $cap - $running_total;
-                $ot = $interval - $normal;
+                if( $cap - $running_total < $interval )
+                {
+                  $normal = $cap - $running_total;
+                  $ot = $interval - $normal;
+                }
+                else
+                {
+                  $normal = $interval;
+                  $ot = 0;
+                }
               }
 
               $ot_times[$message->id] = (object)array(

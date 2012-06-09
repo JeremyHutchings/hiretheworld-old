@@ -72,7 +72,7 @@
       <div class="update-interval">
         <? if( $updateObject->is('overtime') && isset($ot_times[$updateObject->id]) ) : ?>
           <? if( $ot_times[$updateObject->id]->normal > 30 ) : ?>
-          <img src="/application/images/icon/timeline-clock-segments.png" />
+            <img src="/application/images/icon/timeline-clock-segments.png" />
             <?= secondsToString($ot_times[$updateObject->id]->normal)->string ?>
           <? endif ?>
 
@@ -92,7 +92,8 @@
       </div>
     <? endif ?>
     <div class="update-date">
-        <span class="<?= $updateObject->is('overtime') ? 'overtime' : '' ?>"><?= date('g:ia', strtotime($updateObject->timestamp)) ?>,&nbsp;<span class="update-type"><?= $updateObject->typeName() ?></span></span>
+        <? $no_overtime = !isset($ot_times[$updateObject->id]) || $ot_times[$updateObject->id]->overtime < 30  ?>
+        <span class="<?= $updateObject->is('overtime') && !$no_overtime ? 'overtime' : '' ?>"><?= date('g:ia', strtotime($updateObject->timestamp)) ?>,&nbsp;<span class="update-type"><?= $updateObject->typeName() ?></span></span>
         <? if( $updateObject->is('delayed') ) : ?>
           <span class="delayed-text">
             <br />
