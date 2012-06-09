@@ -582,7 +582,7 @@ class Settings extends CI_Controller {
     }
 
     /* when new user puts in a correct google link, add record */
-    if ((count($u_links) == 0)  && (preg_match('/^https:\/\/plus.google.com\/[0-9]+/', $_POST[url], $matches))) {
+    if ((count($u_links) == 0)  && (preg_match('/^https:\/\/plus.google.com\/\d+/', $this->input->post("url"), $matches))) {
         $this->session->set_usermsg(2, 'Success! Your Google+ account information has been updated');
         $this->users_links->user_id = $this->auth_user->id;
         $this->users_links->link_name = "Google+";
@@ -592,7 +592,6 @@ class Settings extends CI_Controller {
     }
 
     redirect('settings/social');
-    return;
   }
 
   /**
@@ -603,11 +602,10 @@ class Settings extends CI_Controller {
     $this->load->model('users_links');
     
     if ($this->db->where(array('user_id' => $this->auth_user->id, 'link_name' => 'Google+'))->get('users_links')->num_rows() == 1) {
-      $this->db->delete('users_links', array('user_id' => $this->auth_user->id));
+      $this->db->delete('users_links', array('user_id' => $this->auth_user->id, 'link_name' => 'Google+'));
       $this->session->set_usermsg(2, 'Success! Your Google+ account information has been removed');
     }
     redirect('profile/'.$auth_user->user_name);
-    return;
   }
 
 }

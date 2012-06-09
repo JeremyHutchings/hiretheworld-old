@@ -316,7 +316,7 @@ jQuery.validator.addMethod("limitedcreditcard", function(value, element) {
 
 // validate url on google plus social tabs
 jQuery.validator.addMethod("gplus", function(value, element) {
-  return this.optional(element) ||  /^https:\/\/plus.google.com\/[0-9]+/.test(value);
+  return this.optional(element) ||  /^https:\/\/plus.google.com\/\d+/.test(value);
 }, "The address should look something like this: https://plus.google.com/1234567890/");
 
 // setting defaults for le validator

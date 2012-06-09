@@ -19,10 +19,10 @@
       </p>
       <div id="gbox" class="prepend-half span-15">
         <div>
-          <p class="head">Profile of <? echo($this->auth_user->first_name.' '.$this->auth_user->last_name.' ('.$this->auth_user->user_name.') | HiretheWorld') ?></p>
-          <p class="sub">https://www.hiretheworld.com/profile/<? echo($this->auth_user->user_name).'/' ?></p>
+          <p class="head">Profile of <?= $this->auth_user->displayLegalName().' | HiretheWorld' ?></p>
+          <p class="sub"><?= site_url('profile/'.$this->auth_user->user_name) ?></p>
           <img class="avatar" src = "<?= $this->auth_user->avatar() ?>" />
-          <p class="author">by <? echo($this->auth_user->first_name.' '.$this->auth_user->last_name) ?></p>
+          <p class="author">by <?= $this->auth_user->displayLegalName(false) ?></p>
           <p><?= $this->auth_user->getPageDescription(); ?></p>
         </div>
       </div>
@@ -34,7 +34,7 @@
       <?
         // if the user closes the social help , then
         // provide a way to get it back
-          $hidden = ( $this->auth_user->mustSee('social_connect_help') )? : 'hidden';
+        $hidden = ( $this->auth_user->mustSee('social_connect_help') )? : 'hidden';
       ?>
       <a href="#" id="why-connect" class="right <?= $hidden ?>">Why Connect?</a>
       <hr />
@@ -111,7 +111,7 @@
 
         <ol>
           <li>Copy your HTW link:
-            <code>https://www.hiretheworld.com/profile/<? echo ($this->auth_user->user_name); ?>/?overview</code>
+            <code>https://www.hiretheworld.com/profile/<?= ($this->auth_user->user_name) ?>/?overview</code>
           </li>
           <li>Go to your Google+ profile <a name="url" href=""></a></li>
           <li>Edit your Profile and under 'Contributor To' field, paste your HTW link under 'Add custom link'</li>
