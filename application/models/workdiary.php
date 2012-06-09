@@ -559,6 +559,9 @@ class WorkDiary extends BaseModel
   {
     if( $this->exists() && !$this->is('locked') )
     {
+      $this->load->library('operation', true);
+      $assignment = $this->assignment();
+
       // save the invoice id before deleting.
       $update_invoice = $this->invoice_id;
 
@@ -566,9 +569,6 @@ class WorkDiary extends BaseModel
       $this->deleted = 1;
       $this->invoice_id = null;
       $this->save();
-
-      $this->load->library('operation', true);
-      $assignment = $this->assignment();
 
       // Adjust all updates
       $ot_invoice = $assignment->adjustUpdates($this->pay_period);
@@ -592,13 +592,16 @@ class WorkDiary extends BaseModel
           $this->operation->adjustFRAutobillInvoice($assignment, $ot_invoice, $new_bill_amount->overtime, $note);
         }
 
-        // Update the invoice ids
-        $ci = &get_instance();
-        $ci->db->set('invoice_id',  $update_invoice)
-                 ->where('assignment_id', $this->assignment_id)
-                 ->where_in('id', $billable_time->update_ids)
-                 ->where('pay_period', $this->pay_period)
-                 ->where('overtime' , 0)->update('work_diary');
+        if( !empty($update_invoice) )
+        {
+          // Update the invoice ids
+          $this->db->set('invoice_id',  $update_invoice)
+                   ->where('assignment_id', $this->assignment_id)
+                   ->where_in('id', $billable_time->update_ids)
+                   ->where('pay_period', $this->pay_period)
+                   ->where('overtime' , 0)
+                   ->update('work_diary');
+        }
       }
       else
       {
@@ -610,7 +613,7 @@ class WorkDiary extends BaseModel
         if( $new_bill_amount->overtime <= 0 )
         {
           $ci = &get_instance();
-          $update = $ci->db->where('assignment_id', $this->assignment_id)
+          $update = $this->db->where('assignment_id', $this->assignment_id)
                            ->where('invoice_id IS NOT NULL')
                            ->where('pay_period', $this->pay_period)
                            ->where_in('id', $billable_time->update_ids)

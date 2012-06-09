@@ -1069,7 +1069,7 @@ class Assignment extends BaseProject
         $diff = strtotime($update->end_timestamp) - strtotime($update->start_timestamp);
         if( $diff > 0 )
         {
-          $is_overtime = $update->overtime == 1 || ($total + $overtime) > $cap;
+          $is_overtime = $update->overtime == 1;
 
           if( $is_overtime )
             $overtime += $diff;
@@ -1133,7 +1133,7 @@ class Assignment extends BaseProject
         {
 
           $diff = strtotime($update->end_timestamp) - strtotime($update->start_timestamp);
-          $is_overtime = $update->overtime == 1 || ($total + $overtime) > $cap;
+          $is_overtime = $update->overtime == 1;
 
           if( $is_overtime )
             $overtime += $diff;
@@ -1168,7 +1168,7 @@ class Assignment extends BaseProject
     $ret = (object)array(
       'total' => $total,
       'billable' => $billable,
-      'overtime' => $overtime,
+      'overtime' => $overtime + $total - $billable,
       'sum' => $sum,
       'update_ids' => $update_ids);
 
@@ -1220,10 +1220,39 @@ class Assignment extends BaseProject
     if( $period === null )
       $period = date('YW');
 
-    $ci = &get_instance();
-    $overtime_update = $ci->load->model_temp('workdiary', true);
+    $workdiary = $this->load->model_temp('workdiary', true);
 
-    $overtime_updates = $overtime_update->get(array(
+    // Delete any time updates that have nothing in the range
+    $delete_updates = $this->db->query("
+      select * from work_diary w
+      where w.id not in
+      (
+        select b.id from work_diary a join work_diary b
+        on a.assignment_id = b.assignment_id
+          and a.assignment_id = {$this->id}
+          and a.timestamp >= b.start_timestamp
+          and a.timestamp <= b.end_timestamp
+          and a.client_guid = b.client_guid
+        where a.type in (1,2)
+        and a.deleted = 0
+        group by b.id
+        having count(*) >= 1
+      )
+      and w.assignment_id= {$this->id} and w.type = " . WorkDiary::$_TYPES['time'] . "
+      and w.deleted = 0
+      and w.pay_period = {$period}
+    ")->result();
+
+
+    foreach($delete_updates as $update)
+    {
+      $workdiary->load($update);
+      $workdiary->deleted = 1;
+      $workdiary->save();
+    }
+
+    // Adjust OT now
+    $overtime_updates = $workdiary->get(array(
       'deleted'       => 0,
       'assignment_id' => $this->id,
       'pay_period'    => $period,
@@ -1233,25 +1262,25 @@ class Assignment extends BaseProject
     ), array('timestamp' => 'asc'));
 
     $time_worked = $this->timeWorked($period, true);
-    $new_time_worked = $time_worked->billable;
+    $new_time_worked = $time_worked->total;
 
     $terms = $this->contract_terms();
     $ot_invoice = null;
 
     foreach($overtime_updates as $update)
     {
-      $overtime_update->load($update);
+      $workdiary->load($update);
 
-      $new_time_worked += (strtotime($overtime_update->end_timestamp) - strtotime($overtime_update->start_timestamp));
+      $new_time_worked += (strtotime($workdiary->end_timestamp) - strtotime($workdiary->start_timestamp));
 
       // Workload is saved in hours, we need to convert to seconds
       if( ($new_time_worked <= $terms->workload * 60 * 60) || $terms->workload == 0 )
       {
-        if( $ot_invoice == null && isset($overtime_update->invoice_id) )
-          $ot_invoice = $overtime_update->invoice_id;
+        if( $ot_invoice == null && isset($workdiary->invoice_id) )
+          $ot_invoice = $workdiary->invoice_id;
 
-         $overtime_update->overtime = 0;
-        $overtime_update->save();
+        $workdiary->overtime = 0;
+        $workdiary->save();
       }
       else
       {
