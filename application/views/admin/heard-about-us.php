@@ -85,7 +85,7 @@
         <th>Category</th>
         <th>Freelancers</th>
         <th>Employers</th>
-        <th>Both</th>
+        <th>Total</th>
       </tr>
     </thead>
     <tbody>

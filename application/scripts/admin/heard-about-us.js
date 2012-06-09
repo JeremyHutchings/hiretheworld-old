@@ -1,5 +1,6 @@
 $(function()
 {
+	//filters the results on the page by role
 	$('select[name="role"]').change(function (ev) {
 		switch($(this).val())
 		{
