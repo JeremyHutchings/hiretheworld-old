@@ -620,8 +620,11 @@ class WorkDiary extends BaseModel
                            ->where('overtime' , 0)
                            ->limit(1)->get('work_diary')->row();
 
-          $note = 'Auto Bill for ' . secondsToString($billable_time->billable, true)->string;
-          $this->operation->adjustFRAutobillInvoice($assignment, $update->invoice_id, $new_bill_amount->billable, $note);
+          if( $update && isset($update->invoice_id) )
+          {
+            $note = 'Auto Bill for ' . secondsToString($billable_time->billable, true)->string;
+            $this->operation->adjustFRAutobillInvoice($assignment, $update->invoice_id, $new_bill_amount->billable, $note);
+          }
         }
       }
     }
