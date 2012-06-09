@@ -47,8 +47,10 @@ function checkUserMsgs() {
 function getParameterByName(name) {
   var match = RegExp('[?&](?:' + name + ')=([^&]*)').exec(window.location.search);
   if( match )
-    window.opener.$('#login-status').val( match[1] );
-  return match && decodeURIComponent(match[1].replace(/\+/g, ' '));
+    return decodeURIComponent(match[1].replace(/\+/g, ' '));
+  else
+    return false;
+
 }
 
 function checkLoginStatus( popup, p_window ) {
@@ -66,8 +68,12 @@ function checkLoginStatus( popup, p_window ) {
 }
 
 function closeWindow( param ) {
- if( getParameterByName( param ) )
-   window.close();
+  var status = getParameterByName( param );
+  if( status !== false )
+  {
+    window.opener.$('#login-status').val( status );
+    window.close();
+  }
 }
 
 /*
