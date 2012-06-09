@@ -275,6 +275,20 @@ class Entries extends CI_Controller {
       return;
     }
 
+    $this->project = $this->entry->project();
+
+    // If a redirect from closed has been requested, do that instead
+    if
+    (
+      !empty($this->project->owner_url) &&
+      $this->project->owner_url_page_redirect &&
+      !$this->auth_user->loggedIn()
+    )
+    {
+      redirect($this->project->owner_url, false, false, 301);
+      return;
+    }
+
     if( !$this->auth_user->canView($this->entry) )
     {
       $this->session->set_usermsg(9, 'Sorry, you do not have access to view this entry.');
@@ -282,23 +296,6 @@ class Entries extends CI_Controller {
     }
     else
     {
-      $this->project = $this->entry->project();
-
-      // If a redirect from closed has been requested, do that instead
-      if
-      (
-        !$this->auth_user->isAdministrator() &&
-        !empty($this->project->owner_url) &&
-        $this->project->owner_url_page_redirect &&
-        (
-          (!$this->auth_user->loggedIn()) ||
-          $this->project->winnersSelected()
-        )
-      )
-      {
-        redirect($this->project->owner_url, false, false, 301);
-      }
-
       $this->load->helper('s3_auth');
       $this->load->model('comment', 'comment', true);
 
