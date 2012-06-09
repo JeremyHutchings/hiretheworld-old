@@ -658,6 +658,11 @@ class HTW_User extends BaseModel
           return ucfirst( $this->first_name ).' '.ucfirst( $this->last_name );
         }
       }
+
+      else
+      {
+        return $this->user_name;
+      }
     }
   }
 
@@ -5488,9 +5493,9 @@ class HTW_User extends BaseModel
         if(!empty($this->last_active))  $options["Last Activity"] = $this->last_active;
 
         $ci = &get_instance();
-        $ci->load->library('zoho'); 
+        $ci->load->library('zoho');
         $zoho_id = $ci->zoho->insert_contact($options);
-        
+
         if(!empty($zoho_id))
         {
           $this->zoho_id = $zoho_id;
