@@ -1364,8 +1364,14 @@ class Tasks extends CI_Controller {
    *
    * Only supports gravatar for now.
    */
-  function checkAvatars()
+  function checkAvatars($verification = null)
   {
+    // UPC code of crystal light.
+    if( $verification != '6810006839' )
+    {
+      return;
+    }
+
     // check users who have been active in the last n days
     $last_active_days = 1;
 
