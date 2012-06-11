@@ -257,20 +257,6 @@ class Api extends CI_Controller
 
     if( $ret->success )
     {
-      // this part is a hack because it modifies $_POST, but it
-      // shouldn't run unless the inuts client is giving us the wrong
-      // timestamp format
-      if (isset($_POST['timestamp']))
-      {
-        $timestamp = $_POST['timestamp'];
-        if (preg_match('/^\d+-\d+-\d+\s+\d+:\d+:\d+/', $timestamp, $matches))
-        {
-          $timestamp = strtotime($matches[0] . ' UTC') - $this->api_user->time_offset;
-          $_POST['timestamp'] = $timestamp * 1000;
-        }
-
-      }
-
       $res = $this->$className->apiPost($this->api_user, $this->input->post());
       if(is_array($res))
       {

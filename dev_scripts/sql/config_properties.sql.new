@@ -6,4 +6,4 @@ CREATE  TABLE `config_properties` (
   INDEX `KEY` USING HASH (`key` ASC) ,
   UNIQUE INDEX `key_UNIQUE` (`key` ASC) );
 
-INSERT INTO `config_properties` VALUES (1,'virtual_office_minimum_version','01.000.0000.00000');
+INSERT INTO `config_properties` VALUES (1,'virtual_office_minimum_version','01.001.0000.00000');
