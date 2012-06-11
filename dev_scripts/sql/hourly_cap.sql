@@ -4,5 +4,4 @@
 ALTER TABLE `work_diary` ADD COLUMN `overtime` TINYINT NOT NULL DEFAULT 0 AFTER `created_date`;
 ALTER TABLE `work_diary` ADD COLUMN `invoice_id` INT NULL AFTER `created_date`;
 
-ALTER TABLE `work_diary` ADD COLUMN `overtime` INT NOT NULL DEFAULT 0 AFTER `created_date`;
-ALTER TABLE `work_diary` ADD COLUMN `billabletime` INT NOT NULL DEFAULT 0 AFTER `created_date`;
+ALTER TABLE `projects` CHANGE COLUMN `project_fr_workload` `project_fr_workload` INT(3) NULL DEFAULT NULL COMMENT '(freelance) estimated workload'  ;

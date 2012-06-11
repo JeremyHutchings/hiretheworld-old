@@ -97,19 +97,36 @@
         <? if( $updateObject->isType('auto') ) : ?>
           <? $total_time = secondsToString($total_mins) ?>
           <div class="update-interval <?= $updateObject->is('overtime') ? 'overtime' : '' ?>">
-            <? if( $updateObject->is('overtime') && ($total_time->mins > 0 || $total_time->hours > 0) ) : ?>
-              <img src="/application/images/icon/timeline-clock-overtime.png" />
-            <? elseif ($total_time->mins > 0 || $total_time->hours > 0) : ?>
-              <img src="/application/images/icon/timeline-clock-segments.png" />
-            <? endif ?>
-
             <span class="update-total-time">
+              <? if( $updateObject->is('overtime') && ($total_time->mins > 0 || $total_time->hours > 0) ) : ?>
+                <img src="/application/images/icon/timeline-clock-overtime.png" />
+              <? elseif ($total_time->mins > 0 || $total_time->hours > 0) : ?>
+                <img src="/application/images/icon/timeline-clock-segments.png" />
+              <? endif ?>
               <? if( $total_time->mins > 0 || $total_time->hours > 0 ) : ?>
                 <?= secondsToString($total_mins)->string ?>
               <? endif ?>
             </span>
             <span class="update-single-time hidden">
-              <?= $time =  $updateObject->getTimeLogged()->string ?>
+              <? if( $updateObject->is('overtime') && isset($ot_times[$updateObject->id]) ) : ?>
+                <? if( $ot_times[$updateObject->id]->normal > 30 ) : ?>
+                  <img src="/application/images/icon/timeline-clock-segments.png" />
+                  <?= secondsToString($ot_times[$updateObject->id]->normal)->string ?>
+                <? endif ?>
+
+                <? if( $ot_times[$updateObject->id]->overtime > 30 ) : ?>
+                  <span class="overtime">
+                    <img src="/application/images/icon/timeline-clock-overtime.png" />
+                    <?= secondsToString($ot_times[$updateObject->id]->overtime)->string ?>
+                  </span>
+                <? endif ?>
+              <? else : ?>
+                <? $total_time = $updateObject->getTimeLogged() ?>
+                <? if( $total_time->mins > 0 || $total_time->hours > 0 ) : ?>
+                  <img src="/application/images/icon/timeline-clock-segments.png" />
+                  <?=  $total_time->string ?>
+                <? endif ?>
+              <? endif ?>
             </span>
           </div>
         <? endif ?>
