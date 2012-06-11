@@ -1373,7 +1373,7 @@ class Tasks extends CI_Controller {
     }
 
     // check users who have been active in the last n days
-    $last_active_days = 1;
+    $last_active_days = 30;
 
     // check users who have not been checked in the last n days
     $last_check_days = 3;
@@ -1382,7 +1382,7 @@ class Tasks extends CI_Controller {
     $rate_limit = 1;
 
     // number of users to check per run
-    $db_limit = 60;
+    $db_limit = 300;
 
     $this->load->model('htw_user', 'user', true);
 
