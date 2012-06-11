@@ -668,7 +668,7 @@ function get_assets($path)
       break;
     case 'admin/heard_about_us':
       $assets['style_sheets'] = array('HTW/button-tabs.css', 'HTW/pagination.css', 'admin/admin-header.css', 'admin/report.css');
-      $assets['scripts'] = array();
+      $assets['scripts'] = array('admin/heard-about-us.js');
       break;
     case 'admin/landing_pages':
       $assets['style_sheets'] = array('HTW/frames.css', 'HTW/button-tabs.css','admin/admin-header.css', 'admin/landing_pages.css', 'HTW/modal.css');
@@ -782,7 +782,7 @@ function get_assets($path)
       break;
       case 'settings/social':
       $assets['style_sheets'] = array_merge($listCSS, array('users/settings.css', 'HTW/frames.css'));
-      $assets['scripts'] = array('settings/social.js');
+      $assets['scripts'] = array('HTW/validate.js', 'settings/social.js');
       $assets['category'] = 'settings';
       break;
 
