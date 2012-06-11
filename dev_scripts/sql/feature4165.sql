@@ -1,0 +1,3 @@
+ALTER TABLE `users` ADD COLUMN `custom_gravatar` TINYINT(1) NOT NULL DEFAULT 0 AFTER `avatar_type`;
+ALTER TABLE `users` MODIFY COLUMN `avatar_type` TINYINT(1) NOT NULL DEFAULT 1;
+
