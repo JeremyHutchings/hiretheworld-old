@@ -1163,7 +1163,7 @@ class Assignment extends BaseProject
     $sum = $total + $overtime;
 
     // if we have overtime then we should bill the whole cap.
-    $billable = ( $overtime > 0 ) ? ($terms->workload * 60 * 60) : $total;
+    $billable = ( $overtime > 0 && $terms->workload != 0) ? ($terms->workload * 60 * 60) : $total;
 
     $ret = (object)array(
       'total' => $total,
