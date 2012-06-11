@@ -674,8 +674,7 @@ class Tasks extends CI_Controller {
     $this->load->model('ledger');
     $this->load->library('operation');
 
-    //$period = strtotime( '-1 week ');
-    $period = strtotime( ' today ');
+    $period = strtotime( '-1 week ');
     $period = date('YW', $period);
 
     // Get assignments that have a work diary update for the last pay period
@@ -726,7 +725,7 @@ class Tasks extends CI_Controller {
                    ->update('work_diary');
         }
 
-        if($bill_amount->overtime > 0)
+        if($bill_amount->overtime > 0.50)
         {
           $invoice_id = $this->operation->createFRAutobill($this->assignment, $bill_amount->overtime, $overtime_note, true);
 
@@ -739,20 +738,20 @@ class Tasks extends CI_Controller {
         }
 
         // EMAIL THE EMPLOYER
-        // $data['recipients'] = $this->assignment->owner()->email_address;
-        // $data['subject'] = 'You have been auto billed for your job "'. $this->assignment->job()->_html->title.'"';
-        // $data['assignment'] = $this->assignment;
-        // $data['bill_amount'] = $bill_amount->billable;
-        // $data['bill_time'] = $invoice_time;
-        // sendMassEmail('emails/freelance-auto-bill-employer', $data);
+        $data['recipients'] = $this->assignment->owner()->email_address;
+        $data['subject'] = 'You have been auto billed for your job "'. $this->assignment->job()->_html->title.'"';
+        $data['assignment'] = $this->assignment;
+        $data['bill_amount'] = $bill_amount->billable;
+        $data['bill_time'] = $invoice_time;
+        sendMassEmail('emails/freelance-auto-bill-employer', $data);
 
-        // // EMAIL THE FREELANCER
-        // $data['recipients'] = $this->assignment->provider()->email_address;
-        // $data['subject'] = 'Review period for job "'. $this->assignment->job()->_html->title.'" has started';
-        // $data['assignment'] = $this->assignment;
-        // $data['bill_amount'] = $bill_amount->billable;
-        // $data['bill_time'] = $invoice_time;
-        // sendMassEmail('emails/freelance-auto-bill-freelancer', $data);
+        // EMAIL THE FREELANCER
+        $data['recipients'] = $this->assignment->provider()->email_address;
+        $data['subject'] = 'Review period for job "'. $this->assignment->job()->_html->title.'" has started';
+        $data['assignment'] = $this->assignment;
+        $data['bill_amount'] = $bill_amount->billable;
+        $data['bill_time'] = $invoice_time;
+        sendMassEmail('emails/freelance-auto-bill-freelancer', $data);
 
         $processed_objects++;
       }
@@ -832,7 +831,8 @@ class Tasks extends CI_Controller {
           'assignment_id' => $assignment_ids,
           'status != '    => workdiary::$_STATUS['locked'],
           'type'          => array(workdiary::$_TYPES['auto'], workdiary::$_TYPES['manual'], workdiary::$_TYPES['time'],
-          'pay_period'    => $period)
+          'pay_period'    => $period,
+          'overtime'      => 0)
         ));
 
         foreach($updates as $update)
