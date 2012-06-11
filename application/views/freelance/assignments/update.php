@@ -92,8 +92,8 @@
       </div>
     <? endif ?>
     <div class="update-date">
-        <? $no_overtime = !isset($ot_times[$updateObject->id]) || $ot_times[$updateObject->id]->overtime < 30  ?>
-        <span class="<?= $updateObject->is('overtime') && !$no_overtime ? 'overtime' : '' ?>"><?= date('g:ia', strtotime($updateObject->timestamp)) ?>,&nbsp;<span class="update-type"><?= $updateObject->typeName() ?></span></span>
+        <? $has_overtime = isset($ot_times[$updateObject->id]) && $ot_times[$updateObject->id]->overtime > 30 ?>
+        <span class="<?= $updateObject->is('overtime') && $has_overtime ? 'overtime' : '' ?>"><?= date('g:ia', strtotime($updateObject->timestamp)) ?>,&nbsp;<span class="update-type"><?= $updateObject->typeName() ?></span></span>
         <? if( $updateObject->is('delayed') ) : ?>
           <span class="delayed-text">
             <br />
