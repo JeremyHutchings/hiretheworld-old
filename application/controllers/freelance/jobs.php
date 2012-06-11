@@ -829,6 +829,25 @@ class Jobs extends CI_Controller {
             exit;
           }
         }
+
+         // Let moderation know there is a new job
+        if( ENVIRONMENT == 'production' )
+        {
+          $this->load->helper('email');
+          $email_data['user']->email_address = 'moderation@hiretheworld.com';
+          $email_data['job'] = $this->job;
+          // If a payment method with a confidence level lower than 1 is used
+          // then include that in the email
+          if( !$payment_confidence )
+            $email_data['subject'] = 'URGENT: New Project Posted + Unverified payment method';
+          else
+            $email_data['subject'] = 'New Project Posted';
+          $email_data['paymentMethod'] = $this->paymentMethod;
+          $email_data['paymentConfident'] = $payment_confidence;
+          $email_data['view'] = 'emails/admin/new-job-posted';
+          $this->job->logClassMessage($this->job->status, 'No payment method');
+          sendEmail($email_data, false);
+        }
       }
       else
       {
@@ -839,25 +858,6 @@ class Jobs extends CI_Controller {
 
       // Save the date for the features
       $this->job->saveFeatures(null, null, $date);
-
-      // Let moderation know there is a new job
-      if( ENVIRONMENT == 'production' )
-      {
-        $this->load->helper('email');
-        $email_data['user']->email_address = 'moderation@hiretheworld.com';
-        $email_data['job'] = $this->job;
-        // If a payment method with a confidence level lower than 1 is used
-        // then include that in the email
-        if( !$payment_confidence )
-          $email_data['subject'] = 'URGENT: New Project Posted + Unverified payment method';
-        else
-          $email_data['subject'] = 'New Project Posted';
-        $email_data['paymentMethod'] = $this->paymentMethod;
-        $email_data['paymentConfident'] = $payment_confidence;
-        $email_data['view'] = 'emails/admin/new-job-posted';
-        $this->job->logClassMessage($this->job->status, 'No payment method');
-        sendEmail($email_data, false);
-      }
 
       $data['response'] = true;
       $data['rejected'] = false;
