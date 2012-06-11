@@ -48,8 +48,8 @@ $(function(){
   $("#social-sharing").validate();
 
   // Generate google plus link with ?rel=author
-  var link_address = $('a[name=url]');
-  var input = $('input[name=url]');
+  var link_address = $('a[id=url]');
+  var input = $('input[id=url]');
 
   // on value change, regex match for google plus link
   input.change( function() {

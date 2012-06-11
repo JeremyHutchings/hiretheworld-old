@@ -605,7 +605,7 @@ class Settings extends CI_Controller {
       $this->db->delete('users_links', array('user_id' => $this->auth_user->id, 'link_name' => 'Google+'));
       $this->session->set_usermsg(2, 'Success! Your Google+ account information has been removed');
     }
-    redirect('profile/'.$auth_user->user_name);
+    redirect('profile/'.$this->auth_user->user_name);
   }
 
 }

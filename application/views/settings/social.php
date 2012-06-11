@@ -113,7 +113,7 @@
           <li>Copy your HTW link:
             <code>https://www.hiretheworld.com/profile/<?= ($this->auth_user->user_name) ?>/?overview</code>
           </li>
-          <li>Go to your Google+ profile <a name="url" href=""></a></li>
+          <li>Go to your Google+ profile <a id="url" href=""></a></li>
           <li>Edit your Profile and under 'Contributor To' field, paste your HTW link under 'Add custom link'</li>
           <li>Save your changes.</li>
         </ol>
