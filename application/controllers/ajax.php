@@ -551,62 +551,7 @@ Email='.$this->auth_user->email_address;
   public function makePeopleFilter()
   {
     $this->load->model('peoplefilter');
-    $filter = $this->peoplefilter;
-    $post = $this->input->post();
-
-    if(!empty($post['all_categories']))
-    {
-      $filter->categories = json_encode(array('all' => 1));
-      if(!empty($post['all_skills']))
-      {
-        foreach ($post['all_skills'] as $skill_id) {
-          $skills['all'][$skill_id] = 1;
-        }
-      }
-    } 
-    elseif(!empty($post['categories']))
-    {
-      $filter->categories = json_encode($post['categories']);
-
-      if(!empty($post['skills']))
-      {
-        foreach ($post['categories'] as $category_id => $value) {
-          if(!empty($post['skills'][$category_id]))
-          {
-            foreach ($post['skills'][$category_id] as $skill_id) {
-              $skills[$category_id][$skill_id] = 1;
-            }
-          }
-        }
-      }
-    }
-
-    if(!empty($skills))
-    {
-      $filter->skills = json_encode($skills);
-    } 
-
-    if(!empty($post['hourly_range']))
-    {
-      $range = explode(',', $post['hourly_range']);
-      $filter->min_hourly = $range[0];
-      $filter->max_hourly = $range[1];
-    }
-
-    if(!empty($post['rating']))
-    {
-      $filter->rating = $post['rating'];
-    }
-
-    if(!empty($post['countries']))
-    {
-      foreach ($post['countries'] as $country_id) {
-        $countries[$country_id] = 1;
-      }
-      $filter->countries = json_encode($countries);
-    }
-
-    $filter->save();
+    $this->peoplefilter->makeFilterFromPost($this->input->post());
   }
 
 }

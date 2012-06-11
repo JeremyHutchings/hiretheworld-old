@@ -105,4 +105,61 @@ class PeopleFilter extends BaseModel
     $this->name = 'ALL';
     $this->categories = json_encode(array('all' => 1));
   }
+
+  public function makeFilterFromPost($post)
+  {
+    if(!empty($post['all_categories']))
+    {
+      $this->categories = json_encode(array('all' => 1));
+      if(!empty($post['all_skills']))
+      {
+        foreach ($post['all_skills'] as $skill_id) {
+          $skills['all'][$skill_id] = 1;
+        }
+      }
+    } 
+    elseif(!empty($post['categories']))
+    {
+      $this->categories = json_encode($post['categories']);
+
+      if(!empty($post['skills']))
+      {
+        foreach ($post['categories'] as $category_id => $value) {
+          if(!empty($post['skills'][$category_id]))
+          {
+            foreach ($post['skills'][$category_id] as $skill_id) {
+              $skills[$category_id][$skill_id] = 1;
+            }
+          }
+        }
+      }
+    }
+
+    if(!empty($skills))
+    {
+      $this->skills = json_encode($skills);
+    } 
+
+    if(!empty($post['hourly_range']))
+    {
+      $range = explode(',', $post['hourly_range']);
+      $this->min_hourly = $range[0];
+      $this->max_hourly = $range[1];
+    }
+
+    if(!empty($post['rating']))
+    {
+      $this->rating = $post['rating'];
+    }
+
+    if(!empty($post['countries']))
+    {
+      foreach ($post['countries'] as $country_id) {
+        $countries[$country_id] = 1;
+      }
+      $this->countries = json_encode($countries);
+    }
+    
+    $this->save();
+  }
 }
