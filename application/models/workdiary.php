@@ -380,53 +380,6 @@ class WorkDiary extends BaseModel
   }
 
   /**
-   * Checks to see if we should count this update as billable
-   *
-   * @param  boolean $has_file if set to null tries to fetch the file
-   */
-  public function isBillable($has_file = null)
-  {
-    if($has_file === null)
-    {
-      $has_file = $this->file()->exists();
-    }
-
-    $terms = $this->assignment()->contract_terms();
-
-    if ($terms->project_timeline == 1)
-    {
-      $comment = trim($this->comment);
-      return ($has_file && !empty($comments));
-    }
-    else
-    {
-      if( $this->type == self::$_TYPES['time'] && isset($this->start_timestamp) && isset($this->end_timestamp) )
-      {
-        $ci = &get_instance();
-        $file = $ci->load->model_temp('file', true);
-
-        $ci->db
-        ->where('work_diary.timestamp <= ', $this->end_timestamp)
-        ->where('work_diary.timestamp >=', $this->start_timestamp)
-        ->where('work_diary.type', self::$_TYPES['manual'])
-        ->where('work_diary.deleted', 0)->where('work_diary.comment IS NOT NULL')->limit(1);
-
-        // make sure the update has a file if controlled screenshot is set
-        if($terms->project_timeline == 2)
-        {
-          $ci->db
-          ->join('files', 'files.source_id = work_diary.id')
-          ->where('files.deleted', 0)
-          ->where('files.type', $file->type('wdf')->id);
-        }
-
-        $update = $ci->db->get('work_diary');
-        return $update->num_rows() > 0;
-      }
-    }
-  }
-
-  /**
   * This function gets all the updates from the database
   * and joins on the files table for a specific assignment
   */
