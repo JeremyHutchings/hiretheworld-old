@@ -2,6 +2,7 @@
 <? $thumbs = array(); ?>
 <? $total_mins = 0; ?>
 <? $update_ids = array(); ?>
+<? $has_overtime = false; ?>
 <? foreach( $updates as $update ) :
     $updateObject->load($update);
 
@@ -11,6 +12,9 @@
     {
       $thumbs[] = $updateObject->file()->thumb();
     }
+
+    if( isset($ot_times[$update->id]) && $ot_times[$update->id]->overtime > 30 )
+      $has_overtime = true;
 
     $total_mins += (strtotime($updateObject->end_timestamp) - strtotime($updateObject->start_timestamp));
   endforeach;
@@ -96,9 +100,9 @@
       <div class="update-info span-5">
         <? if( $updateObject->isType('auto') ) : ?>
           <? $total_time = secondsToString($total_mins) ?>
-          <div class="update-interval <?= $updateObject->is('overtime') ? 'overtime' : '' ?>">
-            <span class="update-total-time">
-              <? if( $updateObject->is('overtime') && ($total_time->mins > 0 || $total_time->hours > 0) ) : ?>
+          <div class="update-interval">
+            <span class="update-total-time <?= $has_overtime ? 'overtime' : '' ?>">
+              <? if( $has_overtime && ($total_time->mins > 0 || $total_time->hours > 0) ) : ?>
                 <img src="/application/images/icon/timeline-clock-overtime.png" />
               <? elseif ($total_time->mins > 0 || $total_time->hours > 0) : ?>
                 <img src="/application/images/icon/timeline-clock-segments.png" />
@@ -131,7 +135,8 @@
           </div>
         <? endif ?>
         <div class="update-date">
-            <span class="start-time"><?= convertUTCtoLocalString(date('g:ia', strtotime($updates[count($updates) - 1]->timestamp)), 'g:ia') ?>+</span><span class="update-time hidden <?= $updateObject->is('overtime') ? 'overtime' : '' ?>"><?= date('g:ia', strtotime($updateObject->timestamp)) ?></span>,&nbsp;<span class="update-type"><?= $updateObject->typeName() ?></span>
+            <? $update_has_overtime = isset($ot_times[$updateObject->id]) && $ot_times[$updateObject->id]->overtime > 30 ?>
+            <span class="start-time"><?= convertUTCtoLocalString(date('g:ia', strtotime($updates[count($updates) - 1]->timestamp)), 'g:ia') ?>+</span><span class="update-time hidden <?= $updateObject->is('overtime') && $update_has_overtime ? 'overtime' : '' ?>"><?= date('g:ia', strtotime($updateObject->timestamp)) ?></span>,&nbsp;<span class="update-type"><?= $updateObject->typeName() ?></span>
             <? if( $updateObject->is('delayed') ) : ?>
               <br />
               <em>Delayed</em>
