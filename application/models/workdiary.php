@@ -535,6 +535,16 @@ class WorkDiary extends BaseModel
     }
   }
 
+  public function setStartTimestamp($s)
+  {
+    $this->start_timestamp = $s;
+  }
+
+  public function setEndTimestamp($e)
+  {
+    $this->end_timestamp = $e;
+  }
+
   public function validateChild()
   {
     $valid = true;
