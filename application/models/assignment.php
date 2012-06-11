@@ -998,7 +998,8 @@ class Assignment extends BaseProject
     $terms = $this->application()->terms();
     $cap = $terms->workload * 60 * 60;
 
-    $workdiary = $this->load->model_temp('workdiary', true);
+    $ci = &get_instance();
+    $workdiary = $ci->load->model_temp('workdiary', true);
 
     // Should not autobill non hourly jobs
     if( $terms->job_type != 'h' )
