@@ -1360,7 +1360,9 @@ class Tasks extends CI_Controller {
   /**
    * check avatars
    *
-   * Check external avatars to see if they are non-default.
+   * Check external avatars to see if they are non-default.  Recommended
+   * check frequency is once every 15 minutes.  If the check period is
+   * changed, rate_limit and db_limit should also be changed.
    *
    * Only supports gravatar for now.
    */
