@@ -787,7 +787,7 @@ function get_assets($path)
       break;
       case 'settings/social':
       $assets['style_sheets'] = array_merge($listCSS, array('users/settings.css', 'HTW/frames.css'));
-      $assets['scripts'] = array('settings/social.js');
+      $assets['scripts'] = array('HTW/validate.js', 'settings/social.js');
       $assets['category'] = 'settings';
       break;
 
