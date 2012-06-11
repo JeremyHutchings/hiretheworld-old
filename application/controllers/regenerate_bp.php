@@ -1013,6 +1013,14 @@ class Regenerate_BP extends CI_Controller
         COALESCE(u.hourly_rate, 0) AS hourly_rate,
         COALESCE(u.availability, 0) AS availability,
         u.profile_completeness,
+        u.avatar_type,
+        CASE
+          WHEN u.about IS NULL THEN 0
+          WHEN TRIM(u.about) = "" THEN 0
+          WHEN u.keyword_description IS NULL THEN 0
+          WHEN TRIM(u.keyword_description) = "" THEN 0
+          ELSE 1
+        END AS has_blurb,
         IF(b1.badge_id IS NULL, 0, 1) AS b1
 
       FROM users AS u
