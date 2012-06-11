@@ -592,7 +592,7 @@ class WorkDiary extends BaseModel
           $this->operation->adjustFRAutobillInvoice($assignment, $ot_invoice, $new_bill_amount->overtime, $note);
         }
 
-        if( !empty($update_invoice) )
+        if( !empty($update_invoice) && count($billable_time->update_ids) )
         {
           // Update the invoice ids
           $this->db->set('invoice_id',  $update_invoice)
