@@ -4,7 +4,7 @@
 			<? $this->load->view('users/browse/browse-filter') ?>
 		</div>
 		<div class="span-18 last">
-			<? foreach ($users as $index => $user): $user = $userObject->read($user->id) ?>
+			<? foreach ($users as $user): $user = $userObject->read($user->user_id) ?>
 	      <div class="span-18">
 	        <?= $user->getMiniProfile(true, false) ?>
 	      </div>

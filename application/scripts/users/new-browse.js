@@ -74,4 +74,13 @@ $(function () {
 		update();
 	});
 
+	$('.category-checkbox').each(function (ev) {
+		if(this.checked) {
+			$('input[name="all_categories"]').prop("checked", false);
+			$('input[name="all_categories"]').siblings('.skills-select').hide();
+		  $(this).siblings('.skills-select').toggle(this.checked);
+		}
+	});
+	update();
+
 });

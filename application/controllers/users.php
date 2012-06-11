@@ -1690,7 +1690,8 @@ class Users extends CI_Controller {
     $data['userObject'] = $this->user;
     $data['skillObject'] = $this->skill;
 
-    $data['users'] = $this->db->where('users.rating_provider != 0 AND ((users.about IS NOT NULL AND LENGTH(TRIM(users.about)) !=0) OR (users.keyword_description IS NOT NULL AND LENGTH(TRIM(users.keyword_description)) != 0)) AND users.avatar_type = 2 AND users.private = 0')->limit('10')->get('users')->result();
+    $data['users'] = $this->peoplefilter->getUsers();
+    echo $this->db->last_query();
 
     $data['assets'] = get_assets('users/newBrowse');
     $data['page_title'] = 'Browse People';

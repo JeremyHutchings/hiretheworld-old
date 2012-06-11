@@ -47,6 +47,41 @@ class PeopleFilter extends BaseModel
     $ci->load->helper(array('array', 'encoding'));
   }
 
+  public function getUsers()
+  {
+    if(!empty($this->categories))
+    {
+      $categories = array_keys(json_decode($this->categories));
+      if(!empty($categories['all']))
+      {
+        if(!empty($this->skills))
+        {
+          $skills;
+        }
+      }
+    }
+
+    if(!empty($this->rating))
+    {
+      //do rating stuff here
+    }
+
+    if(!empty($this->min_hourly) && $this->min_hourly > 0)
+      $this->db->where('hourly_rate >=', $this->min_hourly);
+
+    if(!empty($this->max_hourly) && $this->max_hourly < 200)
+      $this->db->where('hourly_rate <=', $this->max_hourly);
+
+    if(!empty($this->countries))
+      $this->db->where_in('country_id', array_keys(json_decode($this->countries, true)));
+
+    return $this->db->select('DISTINCT bp_user_stats.user_id', false)
+                    ->join('bp_addresses', 'bp_user_stats.user_id = bp_addresses.user_id', 'left')
+                    ->join('bp_skill_summary', 'bp_user_stats.user_id = bp_skill_summary.user_id', 'left')
+                    ->join('users_skills', 'bp_user_stats.user_id = users_skills.user_id', 'left')
+                    ->limit(10)->get('bp_user_stats')->result();
+  }
+
   /**
    * automatically create a filter based on category/skills
    *
@@ -104,6 +139,7 @@ class PeopleFilter extends BaseModel
       return $this->autoFilter($name);
     $this->name = 'ALL';
     $this->categories = json_encode(array('all' => 1));
+    $this->countries = json_encode(array(1 => 1, 39 => 1, 233 =>1));
   }
 
   public function makeFilterFromPost($post)
