@@ -1381,6 +1381,9 @@ class Tasks extends CI_Controller {
     // rate limit requests: sleep for n seconds after request
     $rate_limit = 1;
 
+    // number of users to check per run
+    $db_limit = 60;
+
     $this->load->model('htw_user', 'user', true);
 
     // get a list of users who we haven't recently checked for the
@@ -1392,7 +1395,7 @@ class Tasks extends CI_Controller {
       ->where('(avatar_check_time IS NULL OR avatar_check_time < \'' . date('Y-m-d H:i:s', strtotime("-$last_check_days day")) . '\')')
       ->order_by('avatar_check_time') // null will be ordered before times
       ->order_by('last_active', 'DESC')
-      ->limit(10)
+      ->limit($db_limit)
       ->get('users')->result();
 
     foreach ($users as $user)
