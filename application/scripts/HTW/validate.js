@@ -85,9 +85,9 @@ function feedbackPlacement(error, element, style) {
   }
 
   // Check for error_placment override
-  if(elem.next('.error_placement').length == 1)
+  if(elem.siblings('.error_placement').length == 1)
   {
-    elem = elem.next('.error_placement');
+    elem = elem.siblings('.error_placement');
   }
   else if(elem.siblings().length == 0 && elem.parent().siblings().find('.error_placement').length == 1)
   {
@@ -156,9 +156,9 @@ function error_delete_qtip(error_htmlfor, element)
   }
 
   // Check for error_placment override
-  if(elem.next('.error_placement').length == 1)
+  if(elem.siblings('.error_placement').length == 1)
   {
-    elem = elem.next('.error_placement');
+    elem = elem.siblings('.error_placement');
   }
   else if(elem.siblings().length == 0 && elem.parent().siblings().find('.error_placement').length == 1)
   {

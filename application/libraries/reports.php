@@ -333,7 +333,6 @@ class reports {
   {
     $realtime = array();
     $ci = &get_instance();
-    $ci->load->helper('array_helper');
 
     $realtime['drafts'] = $ci->db->query("
       select count(*) cnt

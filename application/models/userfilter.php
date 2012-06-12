@@ -62,7 +62,7 @@ class UserFilter extends BaseModel
     // need constants from the SystemProject class
     $ci = &get_instance();
     $ci->load->model_only(array('Category', 'SystemProject'));
-    $ci->load->helper(array('array', 'encoding'));
+    $ci->load->helper('encoding');
   }
 
   /**

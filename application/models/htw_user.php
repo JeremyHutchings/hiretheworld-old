@@ -2058,7 +2058,11 @@ class HTW_User extends BaseModel
    */
   public function contractors($condition, $subcategory, $page = null)
   {
-    $index = '_contractors_'.$condition.'_'.$page;
+    if(is_array($condition))
+      $index = '_contractors_'.arrayToUniqueString($condition).'_'.$page;
+    else
+      $index = '_contractors_'.$condition.'_'.$page;
+
     if( !isset($this->_custom_vars[$index]) )
     {
       if( is_numeric($page) )
@@ -2105,7 +2109,11 @@ class HTW_User extends BaseModel
    */
   public function numberOfContractors($condition)
   {
-    $index = '_number_of_contractors_'.$condition;
+    if(is_array($condition))
+      $index = '_number_of_contractors_'.arrayToUniqueString($condition);
+    else
+      $index = '_number_of_contractors_'.$condition;
+
     if( !isset($this->_custom_vars[$index]) )
     {
       if( !isNull($condition) )

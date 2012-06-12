@@ -718,6 +718,7 @@ class Jobs extends CI_Controller {
         $job_cookie_name = $this->input->post('cookie_name');
 
       $job_cookie_expire = 0;
+      $cookie_object = new stdClass();
       $cookie_object->id = 0;
       $job_cookie = pre_ci_encode_encrypt_object( $cookie_object );
       $res = setcookie($job_cookie_name, $job_cookie, time() + $job_cookie_expire, '/');
