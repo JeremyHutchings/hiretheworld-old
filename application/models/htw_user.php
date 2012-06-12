@@ -439,7 +439,7 @@ class HTW_User extends BaseModel
       if( !empty($keyword) )
         $conditions['skill_search'] = array('sql' => "(
           exists (
-            select * from users_skills us, skills ss where us.skill_id=ss.id and us.user_id=users.id and ss.name like '%$keyword%'
+            select * from users_skills us, skills_and_subcategories ss where us.skill_id=ss.id and us.user_id=users.id and ss.name like '%$keyword%'
           )
         )");
       unset($conditions['skill']);
