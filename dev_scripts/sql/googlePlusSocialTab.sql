@@ -1,1 +1,0 @@
-ALTER TABLE `users_links` ADD UNIQUE `idx_users_links_linkpair` (`user_id`, `link_name`);
