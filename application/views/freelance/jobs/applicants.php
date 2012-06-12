@@ -259,7 +259,11 @@
               </div>
               <div class="term">
                 <div class="term-title">Maximum hours per week:</div>
-                <div class="term-value"><?= ($latest_terms->workload > 0) ? $latest_terms->workload : 'Not set' ?></div>
+                <div class="term-value"><?= ($latest_terms->workload > 0) ? $latest_terms->workload : 'Not set' ?>
+                  <? if( !$hired && !$latest_terms->isExpired() && (!$no_change || !$prev_terms->exists()) ) : ?>
+                    <?= zenhelp(false, 'You change this value by proposing a <a href="' . site_url('freelance/applications/negotiation/' . $application->id . '/1') . '" alt="Counter Offer">counter offer</a>.') ?>
+                  <? endif ?>
+                </div>
               </div>
               <? // TURNING THIS OFF UNTIL WEEKLY CAP IS IMPLEMENTED // ?>
               <? if( $latest_terms->project_timeline != 0 && false ) : ?>

@@ -105,7 +105,7 @@ $(function()
 
           if( $('.workload-hours').length )
           {
-            var workload_text = data.workload == 0 ? 'Not set' : data.workload + ' Hours/week';
+            var workload_text = data.workload == 0 ? 'Not set. ' : data.workload + ' Hours/week';
             $('.workload-hours').html(workload_text);
           }
 
