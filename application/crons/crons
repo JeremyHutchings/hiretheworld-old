@@ -45,4 +45,5 @@ MAILTO=""
 0 6 * * * wget -O /dev/null https://www.hiretheworld.com/tasks/increaseEmailLimit/6810006839/
 # periodically check for non-default gravatars
 */15 * * * * wget -O /dev/null https://www.hiretheworld.com/tasks/checkAvatars/6810006839/
-
+#update zoho
+*/15 * * * * wget -O /dev/null https://www.hiretheworld.com/tasks/updateZoho/6810006839/
