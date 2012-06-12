@@ -1120,13 +1120,7 @@ class Regenerate_BP extends CI_Controller
           WHEN u.avatar_custom = 1 THEN 1
           ELSE 0
         END AS has_avatar,
-        CASE
-          WHEN u.about IS NULL THEN 0
-          WHEN TRIM(u.about) = "" THEN 0
-          WHEN u.keyword_description IS NULL THEN 0
-          WHEN TRIM(u.keyword_description) = "" THEN 0
-          ELSE 1
-        END AS has_blurb,
+        IF((u.about IS NULL OR TRIM(u.about) = "") AND (u.keyword_description IS NULL OR TRIM(u.keyword_description) = ""), 0, 1) AS has_blurb,
         IF(b1.badge_id IS NULL, 0, 1) AS b1
 
       FROM users AS u
