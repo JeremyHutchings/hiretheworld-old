@@ -4975,68 +4975,15 @@ class HTW_User extends BaseModel
   public function getMiniProfile($scalable_content = false, $earned = true, $target = '')
   {
 
-    $this->load->helper('text');
+    $this->load->helper('miniprofile');
+    getMiniProfile($this, $scalable_content, $earned, $target);
 
-    $featuredSkills = $this->getFeaturedSkills();
-    $skillsCount = count($featuredSkills);
-    $data['skills'] = '';
-    foreach ($featuredSkills as $index => $skill)
-    {
-      $data['skills'] .='<a href="'.($scalable_content ? site_url('skill/'.$skill->skill_url) : site_url('contractors/browse-by-category/featured_skill/'.$skill->id)).'" class="action yellow small'.($index == $skillsCount-1 ? ' last' : '').'">'.$skill->name.'</a> ';
-    }
-
-    $data['stats']['Hourly Rate'] = money($this->hourly_rate);
-    if($earned)
-      $data['stats']['Total Earned'] = money($this->totalEarned());
-
-    $data['miniDescription'] = (!empty($this->keyword_description) ? $this->keyword_description : $this->about);
-    $data['miniDescription'] = character_limiter($data['miniDescription'], 128);
-    $data['country'] = $this->address()->country();
-    $data['badge'] = $this->getBadge('htw-approved');
-    $data['user_name'] = $this->user_name;
-    $data['target'] = $target;
-    $data['avatar'] = $this->avatar(70);
-    $data['displayName'] = $this->displayName(false);
-    $data['feedbackScore'] = $this->feedbackScore('provider');
-
-    $this->load->view('users/mini-profile', $data);
   }
 
   public function getBrowseProfile()
   {
-    $this->load->helper('text');
-
-    $featuredSkills = $this->getFeaturedSkills();
-    $skillsCount = count($featuredSkills);
-    $data['skills'] = '';
-    foreach ($featuredSkills as $index => $skill)
-    {
-      $data['skills'] .='<a href="'.site_url('contractors/browse-by-category/featured_skill/'.$skill->id).'" class="action yellow small'.($index == $skillsCount-1 ? ' last' : '').'">'.$skill->name.'</a> ';
-    }
-    $fr_user = $this->getRelatedModel('fr_user', 'id');
-
-    $data['stats']['Hourly Rate'] = money($this->hourly_rate);
-    $data['stats']['Total Earned'] = money($this->totalEarned());
-    $data['stats']['Projects Completed'] = $fr_user->numberOfAssignments('completed');
-    $data['stats']['Contests Won'] = $this->numberOfTourneysWon();
-
-    if($this->countPortfolio() > 0)
-      $data['portfolio'] = profileLink($this, '#portfolio');
-
-    $data['social']['assets']['share_link'] = share_url( $this );
-    $data['social']['assets']['share_ref'] = 'contractor-browse';
-    set_OG_data($this, $social);
-
-    $data['miniDescription'] = (!empty($this->keyword_description) ? $this->keyword_description : $this->about);
-    $data['miniDescription'] = character_limiter($data['miniDescription'], 300);
-    $data['country'] = $this->address()->country();
-    $data['badge'] = $this->getBadge('htw-approved');
-    $data['user_name'] = $this->user_name;
-    $data['avatar'] = $this->avatar(70);
-    $data['displayName'] = $this->displayName(false);
-    $data['feedbackScore'] = $this->feedbackScore('provider');
-
-    $this->load->view('users/mini-profile', $data);
+    $this->load->helper('miniprofile');
+    getBrowseProfile($this);
   }
 
   /**
