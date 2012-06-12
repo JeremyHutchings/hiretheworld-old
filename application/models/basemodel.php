@@ -74,6 +74,13 @@ class BaseModel extends CI_Model
         $this->load->helper('encoding');
         $this->$name = new Readonly_js($this);
         break;
+      default: // Auto escape when in a view
+        /*if(!empty($this->in_view))
+        {
+          $this->load->helper('encoding');
+          $this->$name = new Readonly_htmlentities($this, null, true, ENT_QUOTES, $this->config->item('charset'));
+        }*/
+        break;
     }
 
     // pass through the __get function
@@ -342,7 +349,7 @@ class BaseModel extends CI_Model
    *   table name
    *   primary key value
    *   and provided arguments
-   *   
+   *
    * @return {string] unique index
    */
   public function createIndex()
@@ -402,7 +409,7 @@ class BaseModel extends CI_Model
       }
 
       // Generate comma-separated list of fields
-      if( empty($fields) ) 
+      if( empty($fields) )
         $fields = $this->_table.'.*';
       elseif( is_array($fields) )
       {

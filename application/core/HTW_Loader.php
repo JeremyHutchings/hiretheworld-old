@@ -28,16 +28,32 @@
  */
 class HTW_Loader extends CI_Loader {
 
+
+  /**
+   * Extend the default load view function so that we can track if we are in a view currently
+   * and escape output from the db if we are in a view
+   *
+   * @see system/core/Loader
+   */
   function view($view, $vars = array(), $return = false)
   {
     $CI = &get_instance();
+
+    // Clean vars
+    $vars = clean_array($vars);
+
     $folder = $CI->config->getSiteFolder();
     if ($folder != '')
     {
       if ( file_exists(APPPATH.'views/'.$folder.'/'.$view.EXT) )
         $view = $folder.'/'.$view;
     }
-    return $this->_ci_load(array('_ci_view' => $view, '_ci_vars' => $this->_ci_object_to_array($vars), '_ci_return' => $return));
+
+    $CI->in_view = true;
+    $ret = $this->_ci_load(array('_ci_view' => $view, '_ci_vars' => $this->_ci_object_to_array($vars), '_ci_return' => $return));
+    $CI->in_view = false;
+
+    return $ret;
   }
 
   // --------------------------------------------------------------------

@@ -169,4 +169,90 @@
   {
     return md5(print_r($array, true));
   }
+
+  /**
+   * Takes an array and escapes all values for display as html
+   *
+   * @param array The array to clean
+   * @param boolean Should we escape objects which derive from BaseModel
+   */
+  function clean_array($array, $exclude_basemodel = false)
+  {
+    $temp = array();
+    $CI = &get_instance();
+    $CI->load->helper('encoding');
+    $CI->load->model('BaseModel');
+
+    if(!$exclude_basemodel && $array instanceof BaseModel)
+      return $array;
+    else if (is_object($array))
+      return clean_object($array, $exclude_basemodel);
+
+    foreach($array as $key => $value)
+    {
+      if(!$exclude_basemodel && $value instanceof BaseModel)
+        continue;
+      else if(empty($value))
+        continue;
+      else if(is_array($value))
+      {
+        $array[$key] = clean_array($value, $exclude_basemodel);
+      }
+      else if(is_object($value))
+      {
+        $array[$key] = clean_object($value, $exclude_basemodel);
+      }
+      else
+        if(defined('ENT_SUBSTITUTE')) // PHP 5.4
+          $array[$key] = htmlentities($value, ENT_SUBSTITUTE|ENT_QUOTES, "UTF-8", false);
+        else
+          $array[$key] = htmlentities($value, ENT_QUOTES, "UTF-8", false);
+    }
+    return $array;
+  }
+
+  /**
+   * Takes an object and escapes all properties for display as html
+   *
+   * @param object The object to clean
+   * @param boolean Should we escape objects which derive from BaseModel
+   */
+  function clean_object($object, $exclude_basemodel = false)
+  {
+    $CI = &get_instance();
+    $CI->load->helper('encoding');
+    $CI->load->model('BaseModel');
+
+    if(!$exclude_basemodel && $object instanceof BaseModel)
+      return $object;
+    else if (is_array($object))
+      return clean_array($object, $exclude_basemodel);
+
+    $array = get_object_vars($object);
+    foreach($array as $key => $value)
+    {
+      if(!$exclude_basemodel && $value instanceof BaseModel)
+        continue;
+      else if(empty($value))
+        continue;
+      else if(is_array($value))
+      {
+        $object->$key = clean_array($value, $exclude_basemodel);
+      }
+      else if(is_object($value))
+      {
+        $object->$key = clean_object($value, $exclude_basemodel);
+      }
+      else
+      {
+        if(defined('ENT_SUBSTITUTE')) // PHP 5.4
+          $object->$key = htmlentities($value, ENT_SUBSTITUTE|ENT_QUOTES, "UTF-8", false);
+        else
+          $object->$key = htmlentities($value, ENT_QUOTES, "UTF-8", false);
+
+      }
+    }
+
+    return $object;
+  }
 ?>
