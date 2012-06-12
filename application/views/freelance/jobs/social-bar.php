@@ -34,7 +34,7 @@ if( !$job->has('sej') and !$job->private and $job->published() )
         $data['incentives_html'] = '<a href="#" class="incentives-link"><strong>Click here to claim your free upgrade!</a></strong>';
       }
       if( count($sc) < 2 )
-        $data['incentives_fallr_content'] = '<p>Sharing your project with your network benefits you and our community of freelancers. Share your project on two social networks and get one of the following upgrades for free</p><ul><li><strong>Feature your project posting</strong></li><li><strong>A $5 credit towards your next payment</strong></li></ul>';
+        $data['incentives_fallr_content'] = '<p>Share your project to get more applicants and earn free upgrades! Share your project on any 2 social networks and earn your choice of:</p><ul><li><strong>"Featured" status for your posting ($20 value)</strong></li><li><strong>A $5 credit to put toward your next payment</strong></li></ul>';
       else
         $data['incentives_fallr_content'] = '<form id="incentives-form" method="post" action="'.site_url('freelance/jobs/addIncentive').'"><p>I would like to: </p><p><input type="radio" id="ff" value="ff" name="incentive_id" class="required" /><label for="ff">Feature my project for free</label></p><p><input type="radio" id="c5" value="c5" name="incentive_id" class="required" /><label for="c5">Receive a $5 credit in my HiretheWorld Account</label></p><input type="hidden" name="job_id" value="'.$job->id.'" /></form>';
     }
