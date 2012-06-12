@@ -92,6 +92,11 @@ function saveJob( params ) {
       unitnameField.val(unitnameGeneralField.val());
     }
 
+    if( $('#workload_unlimited').attr('checked') )
+    {
+      $('input[name="workload"]').val(0);
+    }
+
     // save disabled attribute
     ($(':input[disabled]')).each(function() {
       $(this).data('old-disabled', $(this).attr('disabled'));
@@ -159,6 +164,10 @@ $(function() {
       interval: {
         min: 1,
         max: 1000
+      },
+      workload: {
+        min: 1,
+        max: 168
       },
       user_name: {
         remote: $('#base_url').val() + 'validate/username'
@@ -238,6 +247,12 @@ $(function() {
   $('#skills').chosen({add_new_options: true}).change( function()
   {
     saveJob();
+  });
+
+  // Select "limtited" workload if not selected
+  $('input[name="workload"]').keyup(function()
+  {
+    $(this).siblings('#workload_limited').attr('checked', true);
   });
 
   // setting up the smart dropdowns and skills autocomplete

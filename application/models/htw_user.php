@@ -2058,7 +2058,11 @@ class HTW_User extends BaseModel
    */
   public function contractors($condition, $subcategory, $page = null)
   {
-    $index = '_contractors_'.$condition.'_'.$page;
+    if(is_array($condition))
+      $index = '_contractors_'.arrayToUniqueString($condition).'_'.$page;
+    else
+      $index = '_contractors_'.$condition.'_'.$page;
+
     if( !isset($this->_custom_vars[$index]) )
     {
       if( is_numeric($page) )
@@ -2105,7 +2109,11 @@ class HTW_User extends BaseModel
    */
   public function numberOfContractors($condition)
   {
-    $index = '_number_of_contractors_'.$condition;
+    if(is_array($condition))
+      $index = '_number_of_contractors_'.arrayToUniqueString($condition);
+    else
+      $index = '_number_of_contractors_'.$condition;
+
     if( !isset($this->_custom_vars[$index]) )
     {
       if( !isNull($condition) )
@@ -4816,10 +4824,15 @@ class HTW_User extends BaseModel
   * updateVOLastUpdate
   * updates the users last use update sent date for Virtual Office to now
   *
+  * @param string version The string representation of the version as passed by the client
+  *
   * @return true if save was successful
   **/
-  public function updateVOLastUpdate()
+  public function updateVOLastUpdate($version = false)
   {
+    if(!empty($version))
+      $this->vo_version = $version;
+
     $this->vo_last_update = date('Y-m-d H:i:s');
     return $this->save();
   }

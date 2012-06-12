@@ -2,6 +2,12 @@
   $bar = new stdClass;
   $bar_px = array();
   $bar_labels = new stdClass;
+  $bar_labels->todate = new stdClass;
+  $bar_labels->escrow = new stdClass;
+  $bar_labels->pending = new stdClass;
+  $bar_labels->eproposed = new stdClass;
+  $bar_labels->nproposed = new stdClass;
+  $bar_labels->remaining = new stdClass;
 
   // get raw numbers for bar (order that elements are inserted into the
   // object will determine the bar rendering order)

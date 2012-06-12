@@ -159,4 +159,14 @@
     return $default;
   }
 
+  /**
+   * Converts an array to a string and then takes the hash of it to generate a unique string
+   *
+   * @param mixed (array)
+   * @return string
+   */
+  function arrayToUniqueString($array)
+  {
+    return md5(print_r($array, true));
+  }
 ?>
