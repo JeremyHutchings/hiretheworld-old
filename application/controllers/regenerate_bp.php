@@ -698,6 +698,52 @@ class Regenerate_BP extends CI_Controller
         GROUP BY t.user_id
       ) AS dt ON sa.user_id = dt.user_id
     ', 'PRIMARY KEY (user_id)');
+
+    // update with wilson and bayesian ratings
+    $z = self::pnormaldist_z();
+    $z2 = $z * $z;
+    $mul = 5;
+
+    $fbuf = array();
+    $dbuf = array();
+    $ubuf = array();
+    for ($i = 0; $i <= 5; $i++)
+    {
+      $x = ($i == 0) ? 'a' : $i;
+
+      $fbuf[] = "SUM(fr_count * fr_r$x) / SUM(fr_count) AS mf$x";
+      $dbuf[] = "SUM(dt_count * dt_r$x) / SUM(dt_count) AS md$x";
+      $ubuf[] = "SUM(count * r$x) / SUM(count) AS m$x";
+    }
+
+    $row = $this->select('
+      SELECT
+        AVG(fr_count) AS Cf,
+        ' . implode(',', $fbuf) . ',
+        AVG(dt_count) AS Cd,
+        ' . implode(',', $dbuf) . ',
+        AVG(count) AS C,
+        ' . implode(',', $ubuf) . '
+      FROM bp_ratings_summary;
+    ')->row();
+
+    // add columns to summary rating table
+    $buf = array();
+    for ($i = 0; $i <= 5; $i++)
+    {
+      $x = ($i == 0) ? 'a' : $i;
+
+      $buf["fr_w$x"] = "$mul * ( (fr_r$x / $mul) + ($z2 / (2 * fr_count)) - ($z * sqrt( ( ((fr_r$x / $mul) * (1 - (fr_r$x / $mul))) + ($z2 / (4 * fr_count)) ) / fr_count )) ) / (1 + ($z2 / fr_count))";
+      $buf["dt_w$x"] = "$mul * ( (dt_r$x / $mul) + ($z2 / (2 * dt_count)) - ($z * sqrt( ( ((dt_r$x / $mul) * (1 - (dt_r$x / $mul))) + ($z2 / (4 * dt_count)) ) / dt_count )) ) / (1 + ($z2 / dt_count))";
+      $buf["w$x"] = "$mul * ( (dt_r$x / $mul) + ($z2 / (2 * count)) - ($z * sqrt( ( ((dt_r$x / $mul) * (1 - (dt_r$x / $mul))) + ($z2 / (4 * count)) ) / count )) ) / (1 + ($z2 / count))";
+
+      $buf["fr_b$x"] = "(({$row->Cf} * {$row->{"mf$x"}}) + (fr_count * fr_r$x)) / ({$row->Cf} + fr_count)";
+      $buf["dt_b$x"] = "(({$row->Cd} * {$row->{"md$x"}}) + (dt_count * dt_r$x)) / ({$row->Cd} + dt_count)";
+      $buf["b$x"] = "(({$row->C} * {$row->{"m$x"}}) + (count * r$x)) / ({$row->C} + count)";
+    }
+
+    $this->addRatingColumns('bp_ratings_summary', array_keys($buf));
+    $this->updateColumns('bp_ratings_summary', $buf);
   }
 
   /**
