@@ -1,3 +1,6 @@
+.social-widget {
+  float: left;
+}
 /* SOCIAL BUTTONS HORIZONTAL */
 .social-sharing-widget-hor .g-plus-box {
   float:left;
@@ -70,4 +73,25 @@
 .social-widget a.share-icon-ie.large:hover {
   text-decoration: none;
 }
-
+.social-widget.incentives-start {
+  background: url('/application/images/incentives-yellow.png') no-repeat;
+  padding: 10px 0 10px 10px;
+  width: 550px;
+}
+.social-widget.incentives-inprogress {
+  background: url('/application/images/incentives-white.png') no-repeat;
+  padding: 10px 0 10px 10px;
+  width: 550px;
+}
+.social-widget .incentives-msg {
+  float: right;
+  margin-right: 55px;
+  font-size: 15px;
+  width: 210px;
+  margin-top: -3px;
+}
+.social-widget a.incentives-link {
+  color: #222;
+  text-decoration: none;
+  display: block;
+}
