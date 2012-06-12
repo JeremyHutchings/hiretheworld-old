@@ -294,6 +294,10 @@ jQuery.validator.addMethod("alphanumeric", function(value, element) {
 );
 
 jQuery.validator.addMethod("alpha", function(value, element) {
+  // Replace all spaces/dashes because we do not allow them
+  value = value.replace(/[ \-]/g,'');
+  $(element).val(value);
+
   return this.optional(element) || /^[A-Za-z]*$/.test(value);
 }, "Please use letters only"
 );
