@@ -259,7 +259,7 @@
               </div>
               <div class="term">
                 <div class="term-title">Maximum hours per week:</div>
-                <div class="term-value"><?= ($latest_terms->workload > 0) ? $latest_terms->workload : 'Unlimited' ?></div>
+                <div class="term-value"><?= ($latest_terms->workload > 0) ? $latest_terms->workload : 'Not set' ?></div>
               </div>
               <? // TURNING THIS OFF UNTIL WEEKLY CAP IS IMPLEMENTED // ?>
               <? if( $latest_terms->project_timeline != 0 && false ) : ?>
