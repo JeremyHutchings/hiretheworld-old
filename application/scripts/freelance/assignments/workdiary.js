@@ -101,6 +101,7 @@ function fetchWorkdiary(id, start_date, time_scale, clear, options, callback, ke
     error: function(a,b,c)
     {
       loading = false;
+      $('#update-loading').hide();
     },
     dataType: 'json'
   });
@@ -311,6 +312,8 @@ $(function()
     var updates_div = $(this).parents('#updates');
     var form = $(this).siblings('.action-form');
 
+    $('#update-loading').show();
+
     $.ajax(
     {
       url: base_url + 'freelance/assignments/deleteUpdate/' + assignment_id + '/true',
@@ -330,12 +333,18 @@ $(function()
             prev.hide();
           }
 
+          $('#update-loading').hide();
+
           update.fadeOut('fast', function()
           {
             //update the scrollbar
             updates_div.update();
           });
         }
+      },
+      error: function(a,b,c)
+      {
+        $('#update-loading').hide();
       }
     });
   });
