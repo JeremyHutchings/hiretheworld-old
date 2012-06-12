@@ -129,8 +129,8 @@ class Jobs extends CI_Controller {
       $data['icon'] = $this->terms->getTypeIcon();
       $data['job_type'] = $this->terms->job_type;
       $data['upfront'] = $this->terms->upfrontPayment();
-      $data['bid'] = money($this->terms->bid(), true);
-      $data['workload'] = (isset($this->terms->workload) && $this->terms->workload != 0 ) ? contract_terms::$_WORK_LOADS[$this->terms->workload] : '';
+      $data['bid'] = money($this->terms->bid(), false);
+      $data['workload'] = (isset($this->terms->workload) && $this->terms->workload != 0 ) ? $this->terms->workload : 'Not set';
       $data['unit_name'] = $this->terms->getUnitName();
       $data['interval'] = $this->terms->interval;
       $data['deadline'] = date('M j, Y g:ia', strtotime($this->terms->estimated_end_date));
@@ -722,6 +722,7 @@ class Jobs extends CI_Controller {
         $job_cookie_name = $this->input->post('cookie_name');
 
       $job_cookie_expire = 0;
+      $cookie_object = new stdClass();
       $cookie_object->id = 0;
       $job_cookie = pre_ci_encode_encrypt_object( $cookie_object );
       $res = setcookie($job_cookie_name, $job_cookie, time() + $job_cookie_expire, '/');
