@@ -214,29 +214,45 @@
 
         var _highlight = function()
         {
-          var sel = window.getSelection();
-          if (sel.rangeCount > 0)
+          var has_selection = false;
+
+          if( typeof window.getSelection != 'undefined' )
           {
-            var range = sel.getRangeAt(0);
-            if (range.toString())
+            var sel = window.getSelection();
+            if (sel.rangeCount > 0)
             {
-              //console.log(range.toString());
-
-              offset = me.offset();
-              height = me.height();
-              width = me.width();
-
-              //console.log('X -> ' + mouse_x + ' : ' + parseInt(me.offset().left + width));
-              //console.log('Y -> ' + mouse_y + ' : ' + parseInt(me.offset().top + height));
-              
-              if( mouse_y < offset.top )
+              var range = sel.getRangeAt(0);
+              if (range.toString())
               {
-                scroll(0, -1 * options.text_highlight_sensitivity, true);
+                has_selection = true;
               }
-              else if ( mouse_y > offset.top + height )
+            }
+          }
+          else if (typeof document.selection != "undefined")
+          {
+            var sel = document.selection;
+            if (sel.type == "Text")
+            {
+              var textRange = sel.createRange();
+              if (textRange.text != "")
               {
-                scroll(0, options.text_highlight_sensitivity, true); 
+                has_selection = true;
               }
+            }
+          }
+
+          if( has_selection )
+          {
+            offset = me.offset();
+            height = me.height();
+
+            if( mouse_y < offset.top )
+            {
+              scroll(0, -1 * options.text_highlight_sensitivity, true);
+            }
+            else if ( mouse_y > offset.top + height )
+            {
+              scroll(0, options.text_highlight_sensitivity, true); 
             }
           }
         }
