@@ -100,10 +100,8 @@ function saveBrief( onsuccess ) {
 }
 
 function updateViews( data ) {
-  if (!$('#file_input_container').length) {
-    // only one file input per page
-    $('input[type="file"]').wrap('<div id="file_input_container"></div>');
-  }
+  // only one file input per page
+  $('input[type="file"').replaceWith( $('input[type="file"]').clone(true) );
 
   if (data.file) {
     $('input[type="file"]:first').before( '<a class="file" href="'+data.file.link+'" name="'+data.file.id+'" target="_blank">'+data.file.name+'</a><a class="file-remover" href="#" name="'+data.file.id+'">(-) Remove file</a><hr />' );
