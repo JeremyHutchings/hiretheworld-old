@@ -1015,6 +1015,11 @@ class Regenerate_BP extends CI_Controller
         u.profile_completeness,
         u.avatar_type,
         CASE
+          WHEN u.avatar_type = 2 THEN 1
+          WHEN u.avatar_custom = 1 THEN 1
+          ELSE 0
+        END AS has_avatar,
+        CASE
           WHEN u.about IS NULL THEN 0
           WHEN TRIM(u.about) = "" THEN 0
           WHEN u.keyword_description IS NULL THEN 0
