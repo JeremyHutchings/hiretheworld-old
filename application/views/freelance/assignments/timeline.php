@@ -90,10 +90,11 @@
       </div>
     </div>
   </div>
-  <div id="updates" class="HTW-scroll">
+  <div id="updates-wrapper">
+    <div id="update-loading" class="hidden">
+      <img src="<?= site_url('application/images/ajax.gif') ?>" alt="loading..." />
+    </div>
     <!-- AJAX FROM WORKDIARY_AJAX.php -->
-  </div>
-  <div id="update-loading">
-    <img src="<?= site_url('application/images/ajax.gif') ?>" alt="loading..." />
+    <div id="updates" class="HTW-scroll"></div>
   </div>
 </div>
