@@ -520,6 +520,11 @@ a.extra-large {
   margin-bottom: 10px;
 }
 
+#fallr label {
+  font-weight: bold;
+  margin-left: 10px;
+}
+
 .required-star {
   color: red;
   display: inline-block;
