@@ -1,6 +1,12 @@
 $(function(){
   var base_url = $('#base_url').val();
 
+  $('.links .locked').attr('href', '#');
+
+  $('.links .locked').click(function(ev){
+      ev.preventDefault();
+  });
+
   $('form#formcomment-form').validate();
 
   $('form#hire-page').validate();
