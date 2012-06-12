@@ -87,6 +87,10 @@ class Jobs extends CI_Controller {
       $this->load->helper('string_helper');
       $this->load->helper('text');
 
+      $cat = ($this->job->subcategory()->category()->id == 41) ? 'Other Custom' : $this->job->subcategory()->category()->name;
+      $title = $this->job->title;
+      $string = $title . ' - ' . $cat . ' Projects';
+
       $data['job'] = $this->job;
       $data['fileObj'] = $this->file;
 
@@ -97,7 +101,7 @@ class Jobs extends CI_Controller {
       $data['job_parentObject'] = $this->parent;
       $data['view'] = 'jobs/view';
       $data['page'] = 'description';
-      $data['page_title'] = $this->job->title;
+      $data['page_title'] = $string;
       $data['common_description'] = false;
       $data['page_description'] = 'HiretheWorld Freelance Project: '.character_limiter($this->job->description, 125);
       set_OG_data($this->job, $data);
