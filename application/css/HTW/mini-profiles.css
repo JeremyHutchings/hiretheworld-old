@@ -7,8 +7,25 @@
 
 div.mini-profile {
   margin-bottom: 10px;
-  padding:13px;
+  padding:0;
   position: relative;
+}
+
+div.mini-profile.related {
+  border-color:#A7AACA;
+  background-color: #E7EAFA;
+}
+
+div.mini-profile .top {
+  padding:13px 13px 0 13px;
+}
+
+div.mini-profile .skills {
+  padding:0 13px 8px 13px;
+}
+
+.span-8 div.mini-profile .skills {
+  padding-bottom: 20px;
 }
 
 .mini-profile h2 {
@@ -17,8 +34,8 @@ div.mini-profile {
 }
 
 
-.mini-profile a,
-.mini-profile a:hover {
+.mini-profile .name,
+.mini-profile .name:hover {
   text-decoration: none;
   color: #000;
 }
@@ -149,6 +166,12 @@ div.mini-profile {
   transition: background linear 0.2s;
 }
 
-.mini-profile .social {
-  min-height: 25px;
+.mini-profile .social .social-widget {
+  padding-top:0;
+  margin-top:0;
+}
+
+.mini-profile .invite-button {
+  position:absolute;
+  right:0;
 }

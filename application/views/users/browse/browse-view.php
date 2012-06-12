@@ -5,12 +5,20 @@
 				<? $this->load->view('users/browse/browse-filter') ?>
 			<? endif ?>
 		</div>
+		<h1>Browse Freelancers</h1>
 		<div class="span-18 last" id="user-list">
+			<? if($this->pagination->total_rows > 1): ?>
+				<div class="pagination right"><?= $this->pagination->create_links(); ?></div>
+			<? endif ?>
+			<?= form_hidden('page_number',$page_number) ?>
 			<? foreach ($users as $user): $user = $userObject->read($user->user_id) ?>
-	      <div class="span-18">
-	        <?= $user->getBrowseProfile() ?>
-	      </div>
-	    <? endforeach ?>
+		      <div class="span-18">
+		        <?=getBrowseProfile($user) ?>
+		      </div>
+		    <? endforeach ?>
+		    <? if($this->pagination->total_rows > 1): ?>
+		    	<div class="pagination right"><?= $this->pagination->create_links(); ?></div>
+		    <? endif ?>
 		</div>
 	</div>
 </div>

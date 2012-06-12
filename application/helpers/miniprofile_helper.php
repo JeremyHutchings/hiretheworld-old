@@ -13,6 +13,8 @@
   	$ci = &get_instance();
     $ci->load->helper('text');
 
+    $data['scalable_content'] = $scalable_content;
+    $data['target'] = $target;
     $data['stats']['Hourly Rate'] = money($user->hourly_rate);
     if($earned)
       $data['stats']['Total Earned'] = money($user->totalEarned());
@@ -39,6 +41,9 @@
 
     $data['social']['assets']['share_link'] = share_url( $user );
     $data['social']['assets']['share_ref'] = 'contractor-browse';
+
+    if($user->hasRelationship())
+      $data['relationship'] = $user->relationship();
 
     $data['limit'] = 300;
     $data['user'] = $user;

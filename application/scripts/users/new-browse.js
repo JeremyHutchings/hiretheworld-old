@@ -1,16 +1,26 @@
-function update() {
+var base_url = $('#base_url').val() + 'users/newBrowse/all/';
+
+function update(page_url) {
 	$('#ajax-loader').modal({
     close: false,
     maxHeight: 70,
     maxWidth: 120
   });
-	$.post($('#base_url').val() + 'users/newBrowse/all/true/', $("#filter-form").serialize(), function(data) {
+	$.post(page_url + 'true/', $("#filter-form").serialize(), function(data) {
 	  $('#user-list').html($(data).find('#user-list').html());
 	  $.modal.close();
+	  setupSocialHandlers();
+	  relationshipTooltips();
 	});
 }
 
 $(function () {
+
+	$('.pagination a').live('click', function (ev) {
+		ev.preventDefault();
+		update($(this).attr('href'));
+	});
+
 	$('.filterHead').click(function (ev) {
 		$(this).siblings('.filterOptions').slideToggle();
 		$(this).toggleClass('up');
@@ -39,7 +49,7 @@ $(function () {
 	    $(this).data('updateUi')();
 	  },
 	  change: function() {
-	  	update();
+	  	update(base_url + '1/');
 	  }
 	});
 
@@ -47,7 +57,7 @@ $(function () {
 		$('input[name="all_categories"]').prop("checked", false);
 		$('input[name="all_categories"]').siblings('.skills-select').hide();
 	  $(this).siblings('.skills-select').toggle(this.checked);
-	  update();
+	  update(base_url + '1/');
 	});
 
 	$('input[name="all_categories"]').click(function () {
@@ -56,14 +66,14 @@ $(function () {
 	      $(this).siblings('.skills-select').hide();
 	  });
 	  $(this).siblings('.skills-select').toggle(this.checked);
-	  update();
+	  update(base_url + '1/');
 	});
 
 	$('.skills-dropdown').chosen();
 	$('#countries-list').chosen();
 
 	$('select').live('change', function (ev) {
-		update();
+		update(base_url + '1/');
 	});
 
 	$('.category-checkbox').each(function (ev) {
@@ -73,6 +83,6 @@ $(function () {
 		  $(this).siblings('.skills-select').toggle(this.checked);
 		}
 	});
-	update();
+	update(base_url + $('input[name="page_number"]').val() + '/');
 
 });

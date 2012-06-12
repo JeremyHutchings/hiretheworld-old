@@ -424,6 +424,7 @@ class Api extends CI_Controller
       return;
 
     $this->load->model( 'htw_user', 'user', true );
+    $this->load->helper('miniprofile');
     $this->user->readFromUsernameOrEmail($username);
 
     if(empty($this->user->user_name))
@@ -447,12 +448,12 @@ class Api extends CI_Controller
       echo '<link rel="canonical" href="'.site_url('profile').$username.'/" />';
       echo '</head>';
       echo '<body style="margin: 6px 6px 0 0;">';
-      echo $this->user->getMiniProfile($scalable_content, $earned, '_parent');
+      echo getMiniProfile($this->user, $scalable_content, $earned, '_parent');
       echo '</body>';
       echo '</html>';
     } else {
       // Expect to be inside a page on the HTW site, so just output a fragment. All required CSS must be loaded by the page doing the calling.
-      echo $this->user->getMiniProfile($scalable_content, $earned);
+      echo getMiniProfile($this->user, $scalable_content, $earned);
     }
   }
 

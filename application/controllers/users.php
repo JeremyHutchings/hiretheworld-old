@@ -1678,10 +1678,12 @@ class Users extends CI_Controller {
     }
   }
 
-  public function newBrowse($filter = null, $ajax = false)
+  public function newBrowse($filter = 'ALL', $page_number = 1, $ajax = false)
   {
     $this->load->model(array('rating', 'country', 'category', 'skill', 'peoplefilter'));
     $this->load->helper('array_helper');
+    $this->load->helper('miniprofile');
+    $this->load->library('pagination');
 
     if($ajax)
       $filter = $this->peoplefilter->makeFilterFromPost($this->input->post());
@@ -1689,13 +1691,26 @@ class Users extends CI_Controller {
       $filter = $this->peoplefilter->defaultFilter($filter);
 
     $data['filter'] = $filter;
+    $data['invite'] = $this->input->post('invite');
     $data['categories'] = $this->category->all(category::$_TYPES['category'], true);
     $data['countries'] = $this->db->select('DISTINCT country_id, countries.name, count(user_id) as num', false)->join('countries', 'bp_addresses.country_id = countries.id')->group_by('country_id')->order_by('num', 'DESC')->get('bp_addresses')->result();
     $data['userObject'] = $this->user;
     $data['skillObject'] = $this->skill;
 
-    $data['users'] = $filter->getUsers();
+    $data['users'] = $filter->getUsers(($page_number-1)*10);
 
+    $projPerPage = 10;
+
+    $config['per_page'] = 1;
+    $config['uri_segment'] = 4;
+    $config['total_rows'] = ceil($filter->countUsers()/$projPerPage);
+    $config['base_url'] = site_url('users/newBrowse/ALL');
+    $this->pagination->initialize($config);
+
+    if($page_number>$config['total_rows'])
+      $page_number=$config['total_rows'];
+
+    $data['page_number'] = $page_number;
     $data['assets'] = get_assets('users/newBrowse');
     $data['page_title'] = 'Browse People';
     $data['page_description'] = 'World&#8217;s best freelancers for your creative needs! Post a project for free and hire professionals from all over the globe.';

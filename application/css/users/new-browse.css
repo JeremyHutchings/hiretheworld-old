@@ -1,3 +1,11 @@
+#browse h1 {
+	color: 
+	black;
+	font: bold 24px/30px Arial;
+	font-size: 13pt;
+	margin: 0 0 10px 15px;
+}
+
 #browse .portalContent .filters .filterHead {
 	font: bold 18px/30px Arial;
 	color:black;
@@ -50,4 +58,8 @@
 
 #browse label.category-label {
 	font-weight: normal;
+}
+
+#browse .pagination {
+	margin-bottom: 10px;
 } 

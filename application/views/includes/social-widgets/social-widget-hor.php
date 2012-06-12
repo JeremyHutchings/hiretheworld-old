@@ -10,7 +10,7 @@
   if( empty( $og_title) )
     $og_title = '';
 ?>
-<div class="social-widget pending social-sharing-widget-hor left" style="clear:left">
+<div class="social-widget pending social-sharing-widget-hor left prepend-top" style="clear:left">
   <span class="data-holder hidden" data-url="<?= $share_link ?>" data-count-tw="horizontal" data-text-tw="<?= $og_title ?>" data-counter-li="right" data-onsuccess-li="linkedInClicks"></span>
   <a href="#" class="share share-icon-ie small">Share</a>
   <div class="g-plus-box">

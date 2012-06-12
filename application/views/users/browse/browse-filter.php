@@ -8,6 +8,7 @@
   <div class="portalContent">
   	<div class="filters">
   		<?= form_open('#',array('id' => 'filter-form')) ?>
+  		<?= form_hidden('invite', $invite) ?>
 	  	<div class="filter top">
 	  		<div class="filterHead">
 	  			Skills and Categories

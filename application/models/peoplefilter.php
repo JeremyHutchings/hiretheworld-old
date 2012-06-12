@@ -45,7 +45,7 @@ class PeopleFilter extends BaseModel
     $ci->load->helper(array('array', 'encoding'));
   }
 
-  public function getUsers()
+  private function filterDB()
   {
     if(!empty($this->categories))
     {
@@ -90,13 +90,30 @@ class PeopleFilter extends BaseModel
 
     if(!empty($this->countries))
       $this->db->where_in('country_id', array_keys(json_decode($this->countries, true)));
+  }
+
+  public function getUsers($offset = null)
+  {
+    $this->filterDB();    
 
     return $this->db->select('DISTINCT bp_user_stats.user_id', false)
                     ->join('bp_addresses', 'bp_user_stats.user_id = bp_addresses.user_id', 'left')
                     ->join('bp_skills', 'bp_user_stats.user_id = bp_skills.user_id', 'left')
                     ->join('users_skills', 'bp_user_stats.user_id = users_skills.user_id', 'left')
                     ->where(array('has_avatar' => 1, 'has_blurb' => 1))
-                    ->limit(10)->get('bp_user_stats')->result();
+                    ->limit(10, $offset)->get('bp_user_stats')->result();
+  }
+
+  public function countUsers()
+  {
+    $this->filterDB();
+
+    return $this->db->select('count(DISTINCT bp_user_stats.user_id) AS cnt', false)
+                    ->join('bp_addresses', 'bp_user_stats.user_id = bp_addresses.user_id', 'left')
+                    ->join('bp_skills', 'bp_user_stats.user_id = bp_skills.user_id', 'left')
+                    ->join('users_skills', 'bp_user_stats.user_id = users_skills.user_id', 'left')
+                    ->where(array('has_avatar' => 1, 'has_blurb' => 1))
+                    ->get('bp_user_stats')->row()->cnt;
   }
 
   /**
@@ -122,6 +139,7 @@ class PeopleFilter extends BaseModel
     $country = $tempCountry->get(array('name' => str_replace(array('-', '[', ']'), array(' ', '(', ')'), $name)));
     if(!empty($country))
     {
+      $this->categories = json_encode(array('all' => 1));
       $this->countries = json_encode(array($country[0]->id => 1));
       return true;
     }

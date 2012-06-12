@@ -88,7 +88,7 @@
       <div class="span-24">
         <? foreach ($users as $index => $user): $user = $userObject->read($user->id) ?>
           <div class="span-8 <?=($index % 3 == 2 ? ' last' : '') ?>">
-            <?= $user->getMiniProfile(true, false) ?>
+            <?= getMiniProfile($user, true, false) ?>
           </div>
         <? endforeach ?>
       </div>
