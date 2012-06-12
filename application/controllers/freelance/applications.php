@@ -618,6 +618,9 @@ class Applications extends CI_Controller
       $this->comment->date = date('Y-m-d H:i:s');
       $this->comment->toApplication($this->application);
 
+      // Update the activity date.
+      $this->application->saveActivity();
+
       if( !empty( $_FILES ) and !empty($_FILES['attachment']['name']) )
       {
         $has_files = true;
