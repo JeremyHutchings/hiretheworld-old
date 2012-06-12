@@ -299,6 +299,15 @@ class SocialClick extends BaseModel
               ->order_by('clicks DESC')
               ->get('social_clicks')
               ->result();
+
+    if( array_key_exists('start_date', $params) )
+    {
+      $ci->db->where('created >=', $params['start_date']);
+    }
+    if( array_key_exists('group_by_network', $params) )
+    {
+      $ci->db->group_by('type');
+    }
     if( array_key_exists('clicker_id', $params) )
     {
       if( $params['clicker_id'] == 'logged_out')
