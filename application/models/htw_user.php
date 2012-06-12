@@ -2058,7 +2058,11 @@ class HTW_User extends BaseModel
    */
   public function contractors($condition, $subcategory, $page = null)
   {
-    $index = '_contractors_'.$condition.'_'.$page;
+    if(is_array($condition))
+      $index = '_contractors_'.arrayToUniqueString($condition).'_'.$page;
+    else
+      $index = '_contractors_'.$condition.'_'.$page;
+
     if( !isset($this->_custom_vars[$index]) )
     {
       if( is_numeric($page) )
@@ -2105,7 +2109,11 @@ class HTW_User extends BaseModel
    */
   public function numberOfContractors($condition)
   {
-    $index = '_number_of_contractors_'.$condition;
+    if(is_array($condition))
+      $index = '_number_of_contractors_'.arrayToUniqueString($condition);
+    else
+      $index = '_number_of_contractors_'.$condition;
+
     if( !isset($this->_custom_vars[$index]) )
     {
       if( !isNull($condition) )
@@ -4667,6 +4675,49 @@ class HTW_User extends BaseModel
 
     $this->last_active = date('Y-m-d H:i:s');
     $this->save();
+
+    $this->recordSessionLength();
+  }
+
+  /**
+   * record session length
+   *
+   * Called from recordActivity.  Table session_length does not have an
+   * associated model and is only used for analysis.
+   */
+  protected function recordSessionLength()
+  {
+    // session timeout is how many minutes the user is inactive before
+    // we consider the session inactive (and start a new session)
+    $session_timeout = 30 * 60;
+
+    $now = time();
+    $now_str = date('Y-m-d H:i:s', $now);
+
+    // get the last user session time if it exists
+    $row = $this->db
+      ->where('user_id', $this->id)
+      ->order_by('modified', 'DESC')
+      ->limit(1)
+      ->get('session_length')->row();
+
+    if (empty($row) || (strtotime($row->modified) + $session_timeout < $now))
+    {
+      // session doesn't exist or is expired
+      $this->db->insert('session_length', array(
+        'user_id' => $this->id,
+        'time_begin' => $now_str,
+        'modified' => $now_str
+      ));
+    }
+    else
+    {
+      // session exists: update current session
+      $row->modified = $now_str;
+      $row->update_count++;
+      $this->db->where('id', $row->id)->update('session_length', $row);
+    }
+
   }
 
   /**
@@ -4773,10 +4824,15 @@ class HTW_User extends BaseModel
   * updateVOLastUpdate
   * updates the users last use update sent date for Virtual Office to now
   *
+  * @param string version The string representation of the version as passed by the client
+  *
   * @return true if save was successful
   **/
-  public function updateVOLastUpdate()
+  public function updateVOLastUpdate($version = false)
   {
+    if(!empty($version))
+      $this->vo_version = $version;
+
     $this->vo_last_update = date('Y-m-d H:i:s');
     return $this->save();
   }

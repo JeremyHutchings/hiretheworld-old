@@ -3575,15 +3575,12 @@ class Admin extends CI_Controller {
 
       if( !empty( $_FILES ) and !empty($_FILES['main']['name']) )
       {
-        $updater = 0;
         $reinstall = 0;
 
         // Check for updater updates
-        if(
-          (!empty($_FILES['updaterWindows']['name']) || !empty($_FILES['updaterSigWindows']['name']) ||
-          !empty($_FILES['updaterOSX']['name']) || !empty($_FILES['updaterSigOSX']['name']) ||
-          !empty($_FILES['updaterX11']['name']) || !empty($_FILES['updaterSigX11']['name'])))
-          $updater = true;
+        $windows_updater = !empty($_FILES['updaterWindows']['name']) && !empty($_FILES['updaterSigWindows']['name']);
+        $osx_updater = !empty($_FILES['updaterOSX']['name']) && !empty($_FILES['updaterSigOSX']['name']);
+        $x11_updater = !empty($_FILES['updaterX11']['name']) && !empty($_FILES['updaterSigX11']['name']);
 
         // Check for reinstall
         if($this->input->post('reinstall'))
@@ -3597,11 +3594,25 @@ class Admin extends CI_Controller {
           exit();
         }
 
-        if($updater && (empty($_FILES['updaterSigWindows']['name']) || empty($_FILES['updaterSigOSX']['name']) || empty($_FILES['updaterSigX11']['name'])))
+        if($windows_updater && empty($_FILES['updaterSigWindows']['name']))
         {
-          $this->session->set_usermsg('1', 'A signature file was missing.');
+          $this->session->set_usermsg('1', 'The Windows signature file was missing.');
           redirect('admin/client_software_updates');
-          exit();
+          return;
+        }
+
+        if($osx_updater && empty($_FILES['updaterSigOSX']['name']))
+        {
+          $this->session->set_usermsg('1', 'The OS X signature file was missing.');
+          redirect('admin/client_software_updates');
+          return;
+        }
+
+        if($x11_updater && empty($_FILES['updaterSigX11']['name']))
+        {
+          $this->session->set_usermsg('1', 'The X11 signature file was missing.');
+          redirect('admin/client_software_updates');
+          return;
         }
 
         // Get Version
@@ -3630,7 +3641,9 @@ class Admin extends CI_Controller {
         // Create entry in DB
         $this->db->set('client_software', 'virtualoffice');
         $this->db->set('version', $version);
-        $this->db->set('updater_change', $updater);
+        $this->db->set('windows_updater_change', $windows_updater);
+        $this->db->set('osx_updater_change', $osx_updater);
+        $this->db->set('x11_updater_change', $x11_updater);
         $this->db->set('force_reinstall', $reinstall);
         $this->db->insert('client_software_versions');
 
@@ -3652,7 +3665,7 @@ class Admin extends CI_Controller {
           $this->session->set_usermsg('1', 'Upload Error - Main Jar Signature: '.$ret['message']);
         }
 
-        if($updater)
+        if($windows_updater)
         {
           $ret = $this->file->upload('updaterWindows', $id, 'client-updater-windows');
           if( !$ret['success'] )
@@ -3667,7 +3680,10 @@ class Admin extends CI_Controller {
             $error = true;
             $this->session->set_usermsg('1', 'Upload Error - Windows Updater Signature: '.$ret['message']);
           }
+        }
 
+        if($osx_updater)
+        {
           $ret = $this->file->upload('updaterOSX', $id, 'client-updater-osx');
           if( !$ret['success'] )
           {
@@ -3681,7 +3697,10 @@ class Admin extends CI_Controller {
             $error = true;
             $this->session->set_usermsg('1', 'Upload Error - OS X Updater Signature: '.$ret['message']);
           }
+        }
 
+        if($x11_updater)
+        {
           $ret = $this->file->upload('updaterX11', $id, 'client-updater-x11');
           if( !$ret['success'] )
           {

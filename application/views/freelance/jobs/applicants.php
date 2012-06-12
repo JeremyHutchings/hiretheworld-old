@@ -258,8 +258,12 @@
                 <div class="term-value"><?= money($latest_terms->bid(), false) . '<span class="small">/hr</span>' ?></div>
               </div>
               <div class="term">
-                <div class="term-title">Hours/week:</div>
-                <div class="term-value"><?= contract_terms::$_WORK_LOADS[$latest_terms->workload] ?></div>
+                <div class="term-title">Maximum hours per week:</div>
+                <div class="term-value"><?= ($latest_terms->workload > 0) ? $latest_terms->workload : 'Not set' ?>
+                  <? if( !$hired && !$latest_terms->isExpired() && (!$no_change || !$prev_terms->exists()) ) : ?>
+                    <?= zenhelp(false, 'You change this value by proposing a <a href="' . site_url('freelance/applications/negotiation/' . $application->id . '/1') . '" alt="Counter Offer">counter offer</a>.') ?>
+                  <? endif ?>
+                </div>
               </div>
               <? // TURNING THIS OFF UNTIL WEEKLY CAP IS IMPLEMENTED // ?>
               <? if( $latest_terms->project_timeline != 0 && false ) : ?>
@@ -280,6 +284,7 @@
                 <div class="term-value"><?= money($latest_terms->bid(), false) ?></div>
               </div>
             <? endif ?>
+            <?= $job_changed ? $change_text : '' ?>
           </div>
           <? if( !$latest_terms->isHourly() ) : ?>
             <? $escrow_changed = ($prev_terms->upfront_payment !== null and $latest_terms->upfront_payment !== $prev_terms->upfront_payment) ? true : false ?>
