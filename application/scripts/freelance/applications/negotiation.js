@@ -326,6 +326,12 @@ $(function()
     }
   });
 
+  // Select "limtited" workload if not selected
+  $('input[name="workload"]').keyup(function()
+  {
+    $(this).siblings('#workload_limited').attr('checked', true);
+  });
+
   $('input[type="radio"][name="payment_method_id"]').change(function(ev)
   {
     if( $(this).val() == '' )

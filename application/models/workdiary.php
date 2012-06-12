@@ -565,18 +565,21 @@ class WorkDiary extends BaseModel
         // invoice in this pay period and update that invoice
         if( $new_bill_amount->overtime <= 0 )
         {
-          $ci = &get_instance();
-          $update = $this->db->where('assignment_id', $this->assignment_id)
-                           ->where('invoice_id IS NOT NULL')
-                           ->where('pay_period', $this->pay_period)
-                           ->where_in('id', $billable_time->update_ids)
-                           ->where('overtime' , 0)
-                           ->limit(1)->get('work_diary')->row();
-
-          if( $update && isset($update->invoice_id) )
+          // Make sure there is something to update.
+          if( count($billable_time->update_ids) )
           {
-            $note = 'Auto Bill for ' . secondsToString($billable_time->billable, true)->string;
-            $this->operation->adjustFRAutobillInvoice($assignment, $update->invoice_id, $new_bill_amount->billable, $note);
+            $ci = &get_instance();
+            $update = $this->db->where('assignment_id', $this->assignment_id)
+                             ->where('invoice_id IS NOT NULL')
+                             ->where('pay_period', $this->pay_period)
+                             ->where_in('id', $billable_time->update_ids)
+                             ->where('overtime' , 0)
+                             ->limit(1)->get('work_diary')->row();
+            if( $update && isset($update->invoice_id) )
+            {
+              $note = 'Auto Bill for ' . secondsToString($billable_time->billable, true)->string;
+              $this->operation->adjustFRAutobillInvoice($assignment, $update->invoice_id, $new_bill_amount->billable, $note);
+            }
           }
         }
       }

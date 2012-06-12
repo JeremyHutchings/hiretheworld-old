@@ -126,7 +126,7 @@ class Jobs extends CI_Controller {
       $data['job_type'] = $this->terms->job_type;
       $data['upfront'] = $this->terms->upfrontPayment();
       $data['bid'] = money($this->terms->bid(), false);
-      $data['workload'] = (isset($this->terms->workload) && $this->terms->workload != 0 ) ? $this->terms->workload : 'Unlimited';
+      $data['workload'] = (isset($this->terms->workload) && $this->terms->workload != 0 ) ? $this->terms->workload : 'Not set';
       $data['unit_name'] = $this->terms->getUnitName();
       $data['interval'] = $this->terms->interval;
       $data['deadline'] = date('M j, Y g:ia', strtotime($this->terms->estimated_end_date));
@@ -1128,6 +1128,34 @@ class Jobs extends CI_Controller {
     $return = $this->skill->categorySkills($category_id);
     $data['data'] = json_encode($return);
     $this->load->view('ajax-response', $data);
+  }
+
+  /**
+  * Record the chosen social incentive
+  * for a job and also apply the reward
+  * Users get to pick what they want applied
+  * to their project. 
+  */
+  public function addIncentive()
+  {
+    $this->job->read( $this->input->post('job_id') );
+    $this->job->initialize( $this->job->budget_type_id );
+	
+    // If the job doesn't exists or I'm not the owner
+    // I've already claimed my incentive, then I should not be here
+    if( !$this->job->exists() || !$this->auth_user->owns($this->job) || $this->job->hasIncentive() )
+    {
+      redirect( $this->history->pop() );
+      return;
+    }
+    $this->load->model('socialincentive', 'si');
+    $this->si->source_id = $this->job->id;
+    $this->si->source_type = socialincentive::sourceType('job')->id;
+    $this->si->incentive_id = socialincentive::incentive( $this->input->post('incentive_id') )->id;
+    $this->si->created = date('Y-m-d H:i:s');
+    $this->si->saveForJob( $this->job );
+    $this->session->set_usermsg(2, 'Your project has been upgraded! Thanks for sharing');
+    redirect( $this->history->pop() );
   }
 
   /*****************************************************************

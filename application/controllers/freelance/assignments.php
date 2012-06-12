@@ -884,7 +884,7 @@ class Assignments extends CI_Controller
       else
       {
         $min = $this->assignment->timeWorked()->sum + ($terms->interval / 1000);
-        $workload = $workload * 60 * 60 > $min  ? $workload : $terms->workload;
+        $workload = ($workload * 60 * 60 > $min || empty($workload))  ? $workload : $terms->workload;
       }
 
       $terms->workload = $workload;
