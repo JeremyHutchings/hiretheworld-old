@@ -88,7 +88,31 @@
       </span>
     </div>
   <? endif ?>
-
+  <div class="span-17  prepend-top">
+    <span class="span-5 last header-normal">Maximum hours per week:</span>
+    <span class="span-5 prepend-quarter last header-lg">
+      <span class="workload-hours"><?= $terms->workload == 0 ? 'Not set. ' : $terms->workload . ' Hours/week'?></span>
+      <? if( $this->auth_user->owns($job) ) : ?>
+        <a class="cap-btn" href="#">change</a> <?= zenhelp(false, 'The new hourly limit will not be applied to the previous working weeks. Go to the <a href="' . site_url('freelance/assignments/payments/' . $assignment->id) . '" alt="Payments">payments</a> tab to approve previous overtime invoices.') ?>
+      <? endif ?>
+    </span>
+  </div>
+  <div class="span-17 hourly-cap hidden">
+    <? if( $this->auth_user->owns($job) ) : ?>
+      <form id="workload-form" method="post" action="<?= site_url('freelance/assignments/changeCap/' . $assignment->id) ?>">
+        <? $terms = $assignment->contract_terms() ?>
+        <?= form_hidden('min_cap', secondsToString($assignment->timeWorked()->total + ($terms->interval / 1000))->hours) ?>
+        <?= form_radio('workload_setting', 'u', true, 'id="workload_unlimited" class="not-required" ' . ($terms->workload == 0 || empty($terms->workload) ? 'checked' : '')) ?>
+        <?= form_label('Unlimited', 'workload_unlimited', array('class'=>'radio not-required')) ?>
+        <br />
+        <?= form_radio('workload_setting', 'l', false, 'id="workload_limited" class="not-required" ' .  ($terms->workload > 0 ? 'checked' : '') ) ?>
+        <?= form_label('Limited', 'workload_limited', array('class'=>'radio not-required')) ?>
+        <input type="text" name="workload" value="<?= $terms->workload > 0 ? $terms->workload : '' ?>" class="workload_hours" id="workload_hours" /><?= form_label('hours/week', 'workload_hours', array('class'=>'radio not-required')) ?>
+        <br />
+        <input type="submit" value="change" class="action tiny">
+      </form>
+    <? endif ?>
+  </div>
 </div>
 
 <? if ($assignment->isEnded()): ?>

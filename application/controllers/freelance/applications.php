@@ -1254,10 +1254,18 @@ class Applications extends CI_Controller
           $terms['project_timeline'] = 0;
         }
 
+        // If unlimited is selected for the limit to 0
+        $workload = $terms['workload'];
+        $workload_setting = $this->input->post('workload_setting');
+        if( !empty($workload_setting) )
+        {
+          $workload = $workload_setting == 'u' ? 0 : $workload;
+        }
+
         // convert minutes into miliseconds
         $terms['interval'] = (empty($terms['interval']) || !is_numeric($terms['interval']) || $terms['interval'] <= 0 || $terms['interval'] > 1000 ) ? 600000 : $terms['interval'] * 60000;
         $terms['delivery'] = empty($terms['delivery']) ? $this->application->job()->duration : $terms['delivery'];
-        $terms['workload'] = empty($terms['workload']) ? $this->application->job()->workload : $terms['workload'];
+        $terms['workload'] = ($workload < 0 || $workload || empty($workload)) > 168 ? $this->application->job()->workload : $workload;
 
         $this->contract_terms->set($terms, $this->input->post('application_id'));
 

@@ -153,6 +153,12 @@
   background: #f9cedc;
 }
 
+#content.negotiation .workload_hours
+{
+  width: 25px;
+  margin: 0 5px;
+}
+
 #content.negotiation .term-title
 {
   float: left;
