@@ -5,7 +5,7 @@
   if( empty($share_ref) )
     $share_ref = 'unspecified';
   if( empty( $share_link ) )
-    $share_link = current_url();
+    $share_link = current_page();
 
   if( empty( $og_title) )
     $og_title = '';

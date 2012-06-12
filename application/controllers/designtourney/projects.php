@@ -797,7 +797,7 @@ class Projects extends CI_Controller {
         $data['view'] = 'projects/view';
 
         $rel_links = $this->pagination->prev_next_links();
-        $data['canonical'] = current_url();
+        $data['canonical'] = current_page();
         $data['rel_next'] = $rel_links['next'];
         $data['rel_prev'] = $rel_links['prev'];
 
