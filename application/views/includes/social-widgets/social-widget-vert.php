@@ -42,6 +42,8 @@
   <?= form_hidden('share_ref', $share_ref) ?>
   <?= form_hidden('share_link', $share_link) ?>
   <?= form_hidden('og_title', $og_title) ?>
-  <?= form_hidden('objectType', $object_type) ?>
-  <?= form_hidden('objectId', $object_id) ?>
+  <? if( !empty($objectType) && !empty($objectId) ): ?>
+    <?= form_hidden('objectType', $object_type) ?>
+    <?= form_hidden('objectId', $object_id) ?>
+  <? endif ?>
 </div>
