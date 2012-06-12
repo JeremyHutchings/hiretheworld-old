@@ -4686,6 +4686,7 @@ class HTW_User extends BaseModel
     $now = time();
     $now_str = date('Y-m-d H:i:s', $now);
 
+    // get the last user session time if it exists
     $row = $this->db
       ->where('user_id', $this->id)
       ->order_by('modified', 'DESC')
