@@ -2,7 +2,6 @@
 	<? $categoriesFilter = json_decode($filter->categories, true) ?>
 	<? $skillsFilter = json_decode($filter->skills, true) ?>
 	<? $countriesFilter = json_decode($filter->countries, true) ?>
-	<? $showMore = (!empty($filter->rating) || !empty($countriesFilter) || (!empty($filter->min_hourly) && $filter->min_hourly > 0) || (!empty($filter->max_hourly) && $filter->max_hourly < 200)) ?>
   <div class="portalHeader">
     <h3>Filters</h3>
   </div>
@@ -38,23 +37,7 @@
 			        </div>
 			      </div>
 	  			<? endforeach ?>
-	  		</div>
-	  	</div>
-
-	  	<div class="filter">
-	  		<div class="filterHead<?=($showMore ? '' : ' up') ?>">
-	  			More Options
-	  		</div>
-	  		<div class="filterOptions<?=($showMore ? '' : ' hidden') ?>">
-	  			<div class="ratingsHead">
-	  				<h3>Rating</h3>
-	  				<span class="stars">
-		          <? for( $i=1; $i<=5; $i++ ): ?>
-		            <?= form_radio('rating', $i, (!empty($filter->rating) && $filter->rating >= $i ? true : false), 'class="rating"') ?>
-		          <? endfor ?>
-		        </span>
-          </div>
-    			<div class="options">
+	  			<div class="options">
             <?
               $default_low = (empty($filter->min_hourly) ? 0 : $filter->min_hourly);
               $default_high = (empty($filter->max_hourly) ? 200 : $filter->max_hourly);
@@ -66,6 +49,14 @@
             <span id="hourly-range-values"><?= $minlbl ?> - <?= $maxlbl ?></span>
             <?= form_hidden('hourly_range', $default_low.','.$default_high) ?>
           </div>
+	  		</div>
+	  	</div>
+
+	  	<div class="filter">
+	  		<div class="filterHead<?=(empty($countriesFilter) ? ' up' : '') ?>">
+	  			More Options
+	  		</div>
+	  		<div class="filterOptions<?=(empty($countriesFilter) ? ' hidden' : '') ?>">
           <h3>Country</h3><br/>
     			<div class="countries">
 	          <select id="countries-list" class="countries-dropdown" multiple="multiple" name="countries[]" data-placeholder="Choose Countries" style="width:170px;">

@@ -11,14 +11,6 @@ function update() {
 }
 
 $(function () {
-	$('input.rating').rating({
-	    callback: function(value, link) {
-	      var lastStarRating = $('.star-rating', $(this).siblings('.star-rating-control')).last();
-	      notsuck(lastStarRating);
-	      update();
-	    }
-	  });
-
 	$('.filterHead').click(function (ev) {
 		$(this).siblings('.filterOptions').slideToggle();
 		$(this).toggleClass('up');

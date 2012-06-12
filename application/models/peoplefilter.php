@@ -23,8 +23,6 @@ class PeopleFilter extends BaseModel
   /** @var string - json object */
   var $countries;
   /** @var integer */
-  var $rating;
-  /** @var integer */
   var $min_hourly;
   /** @var integer */
   var $max_hourly;
@@ -84,11 +82,6 @@ class PeopleFilter extends BaseModel
       }
     }
 
-    if(!empty($this->rating))
-    {
-      //do rating stuff here
-    }
-
     if(!empty($this->min_hourly) && $this->min_hourly > 0)
       $this->db->where('hourly_rate >=', $this->min_hourly);
 
@@ -102,7 +95,7 @@ class PeopleFilter extends BaseModel
                     ->join('bp_addresses', 'bp_user_stats.user_id = bp_addresses.user_id', 'left')
                     ->join('bp_skills', 'bp_user_stats.user_id = bp_skills.user_id', 'left')
                     ->join('users_skills', 'bp_user_stats.user_id = users_skills.user_id', 'left')
-                    ->where(array('avatar_type' => 2, 'has_blurb' => 1))//change avatar_type to has_avatar
+                    ->where(array('has_avatar' => 1, 'has_blurb' => 1))
                     ->limit(10)->get('bp_user_stats')->result();
   }
 
@@ -210,11 +203,6 @@ class PeopleFilter extends BaseModel
       $range = explode(',', $post['hourly_range']);
       $this->min_hourly = $range[0];
       $this->max_hourly = $range[1];
-    }
-
-    if(!empty($post['rating']))
-    {
-      $this->rating = $post['rating'];
     }
 
     if(!empty($post['countries']))
