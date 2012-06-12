@@ -1471,8 +1471,6 @@ class Users extends CI_Controller {
     $this->load->library('recaptcha');
     $this->lang->load('recaptcha');
 
-    $this->load->helper('array_helper');
-
     $this->load->model_only('ledger');
     $this->load->model_only('contract_terms');
     $this->load->model('skill');
@@ -1680,7 +1678,6 @@ class Users extends CI_Controller {
 
   public function browse($type = null, $id = null, $page_number = 1, $ajax = null)
   {
-    $this->load->helper('array');
     $data['filter_parameters']['search'] = null;
     if( $this->input->post('page_number') )
       $page_number = $this->input->post('page_number');

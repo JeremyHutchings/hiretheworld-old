@@ -22,7 +22,9 @@
             End time - <?= date('g:ia', strtotime($updateObject->timestamp)) ?>
           </div>
           <div class="total">
-            <img src="/application/images/icon/timeline-clock-total.png" class="endtime-clock-icon" />Total: <?= secondsToString($end_time_totals[$end_time_number])->string ?>
+            <img src="/application/images/icon/timeline-clock-total.png" class="endtime-clock-icon" />Total:
+            <? $total_time = $end_time_totals[$end_time_number]; ?>
+            <?= secondsToString($total_time->total)->string ?><? if( $total_time->overtime > 30) : ?>, <span class="overtime"><?= secondsToString($total_time->overtime)->string ?> overtime</span><? endif ?>
           </div>
         </div>
         <? $end_time_number++; ?>
