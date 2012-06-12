@@ -51,12 +51,35 @@ class PeopleFilter extends BaseModel
   {
     if(!empty($this->categories))
     {
-      $categories = array_keys(json_decode($this->categories));
-      if(!empty($categories['all']))
+      $categories = json_decode($this->categories, true);
+      if(!empty($this->skills))
       {
-        if(!empty($this->skills))
+        $skills = json_decode($this->skills, true);
+      }
+      if(!empty($categories['all']) && !empty($skills['all']))
+      {
+        $skill_ids = array_keys($skills['all']);
+        $this->db->where_in('users_skills.skill_id', $skill_ids);
+      }
+      elseif(empty($categories['all']))
+      {
+        $skill_ids = array();
+        foreach($categories as $category_id => $value) {
+          if(empty($skills[$category_id]))
+            $category_ids[] = $category_id;
+          else
+            $skill_ids = array_merge($skill_ids, array_keys($skills[$category_id]));
+        }
+        if(empty($skill_ids))
         {
-          $skills;
+          $this->db->where_in('bp_skills.category_id', $category_ids);
+        }
+        else
+        {
+          if(empty($category_ids))
+            $this->db->where_in('users_skills.skill_id', $skill_ids);
+          else
+            $this->db->where('(bp_skills.category_id IN ('.implode(',', $category_ids).') OR users_skills.skill_id IN ('.implode(',', $skill_ids).'))');
         }
       }
     }
@@ -77,8 +100,9 @@ class PeopleFilter extends BaseModel
 
     return $this->db->select('DISTINCT bp_user_stats.user_id', false)
                     ->join('bp_addresses', 'bp_user_stats.user_id = bp_addresses.user_id', 'left')
-                    ->join('bp_skill_summary', 'bp_user_stats.user_id = bp_skill_summary.user_id', 'left')
+                    ->join('bp_skills', 'bp_user_stats.user_id = bp_skills.user_id', 'left')
                     ->join('users_skills', 'bp_user_stats.user_id = users_skills.user_id', 'left')
+                    ->where(array('avatar_type' => 2, 'has_blurb' => 1))//change avatar_type to has_avatar
                     ->limit(10)->get('bp_user_stats')->result();
   }
 
@@ -136,10 +160,15 @@ class PeopleFilter extends BaseModel
   public function defaultFilter($name = null)
   {
     if(!empty($name) && strtoupper($name) != $name)
-      return $this->autoFilter($name);
-    $this->name = 'ALL';
-    $this->categories = json_encode(array('all' => 1));
-    $this->countries = json_encode(array(1 => 1, 39 => 1, 233 =>1));
+    {
+      $this->autoFilter($name);
+    }
+    else
+    {
+      $this->name = 'ALL';
+      $this->categories = json_encode(array('all' => 1));
+    }
+    return $this;
   }
 
   public function makeFilterFromPost($post)
@@ -195,7 +224,7 @@ class PeopleFilter extends BaseModel
       }
       $this->countries = json_encode($countries);
     }
-    
-    $this->save();
+
+    return $this;
   }
 }

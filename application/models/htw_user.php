@@ -4977,43 +4977,66 @@ class HTW_User extends BaseModel
 
     $this->load->helper('text');
 
-    $country = $this->address()->country();
-    $skills = '';
-    $badge = $this->getBadge('htw-approved');
     $featuredSkills = $this->getFeaturedSkills();
     $skillsCount = count($featuredSkills);
-
-    $miniDescription = (!empty($this->keyword_description) ? $this->keyword_description : $this->about);
-    $miniDescription = character_limiter($miniDescription, 128);
-
+    $data['skills'] = '';
     foreach ($featuredSkills as $index => $skill)
     {
-      $skills.='<a href="'.($scalable_content ? site_url('skill/'.$skill->skill_url) : site_url('contractors/browse-by-category/featured_skill/'.$skill->id)).'" class="action yellow small'.($index == $skillsCount-1 ? ' last' : '').'">'.$skill->name.'</a> ';
+      $data['skills'] .='<a href="'.($scalable_content ? site_url('skill/'.$skill->skill_url) : site_url('contractors/browse-by-category/featured_skill/'.$skill->id)).'" class="action yellow small'.($index == $skillsCount-1 ? ' last' : '').'">'.$skill->name.'</a> ';
     }
-    return '<div class="mini-profile frame grey" itemscope itemtype="http://schema.org/Person">
-            <a href="'.site_url('profile').$this->user_name.'/?hire=true#hire-me" itemprop="url"'.(!empty($target) ? ' target="'.$target.'" ' : '').'>
-              <div class="hire-me"></div>
-              <div class="avatar span-3">
-                <img src="'.$this->avatar(70).'" alt="" class="left" itemprop="image" />
-                '.($badge ? '<img src="'.$badge->url().'" class="badge" />
-                  <div class="help-content hidden">'.$badge->_html->description.'</div>' : '').
-              '</div>
-              <div class="left">
-                <h3 itemprop="name">'.$this->displayName(false).'</h3><br class="clear"/>
-                <span itemprop="address" itemscope="" itemtype="http://schema.org/PostalAddress">
-                  <img src="'.site_url('application/images/flags').$country->flag().'" alt="" class="flag" />
-                  <span itemprop="addressCountry">'.$country->name.'</span>
-                  <p>Hourly Rate: '.money($this->hourly_rate).($earned ? '&nbsp;|&nbsp;Total Earned: '.money($this->totalEarned()) : '').'</p>
-                </span>
-                '.starRating(round($this->feedbackScore('provider'),0)).'
-              </div>
-              <p class="about left">'.$miniDescription.'</p>
-              <hr>
-            </a>
-            <div class="skills">'.
-            $skills
-            .'</div>
-          </div>';
+
+    $data['stats']['Hourly Rate'] = money($this->hourly_rate);
+    if($earned)
+      $data['stats']['Total Earned'] = money($this->totalEarned());
+
+    $data['miniDescription'] = (!empty($this->keyword_description) ? $this->keyword_description : $this->about);
+    $data['miniDescription'] = character_limiter($data['miniDescription'], 128);
+    $data['country'] = $this->address()->country();
+    $data['badge'] = $this->getBadge('htw-approved');
+    $data['user_name'] = $this->user_name;
+    $data['target'] = $target;
+    $data['avatar'] = $this->avatar(70);
+    $data['displayName'] = $this->displayName(false);
+    $data['feedbackScore'] = $this->feedbackScore('provider');
+
+    $this->load->view('users/mini-profile', $data);
+  }
+
+  public function getBrowseProfile()
+  {
+    $this->load->helper('text');
+
+    $featuredSkills = $this->getFeaturedSkills();
+    $skillsCount = count($featuredSkills);
+    $data['skills'] = '';
+    foreach ($featuredSkills as $index => $skill)
+    {
+      $data['skills'] .='<a href="'.site_url('contractors/browse-by-category/featured_skill/'.$skill->id).'" class="action yellow small'.($index == $skillsCount-1 ? ' last' : '').'">'.$skill->name.'</a> ';
+    }
+    $fr_user = $this->getRelatedModel('fr_user', 'id');
+
+    $data['stats']['Hourly Rate'] = money($this->hourly_rate);
+    $data['stats']['Total Earned'] = money($this->totalEarned());
+    $data['stats']['Projects Completed'] = $fr_user->numberOfAssignments('completed');
+    $data['stats']['Contests Won'] = $this->numberOfTourneysWon();
+
+    if($this->countPortfolio() > 0)
+      $data['portfolio'] = profileLink($this, '#portfolio');
+
+    $data['social']['assets']['share_link'] = share_url( $this );
+    $data['social']['assets']['share_ref'] = 'contractor-browse';
+    set_OG_data($this, $social);
+
+    $data['miniDescription'] = (!empty($this->keyword_description) ? $this->keyword_description : $this->about);
+    $data['miniDescription'] = character_limiter($data['miniDescription'], 300);
+    $data['country'] = $this->address()->country();
+    $data['badge'] = $this->getBadge('htw-approved');
+    $data['user_name'] = $this->user_name;
+    $data['avatar'] = $this->avatar(70);
+    $data['displayName'] = $this->displayName(false);
+    $data['feedbackScore'] = $this->feedbackScore('provider');
+
+    $this->load->view('users/mini-profile', $data);
   }
 
   /**

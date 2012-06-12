@@ -8,7 +8,7 @@
   </div>
   <div class="portalContent">
   	<div class="filters">
-  		<?= form_open('#',array('class' => 'filter-form')) ?>
+  		<?= form_open('#',array('id' => 'filter-form')) ?>
 	  	<div class="filter top">
 	  		<div class="filterHead">
 	  			Skills and Categories
@@ -69,8 +69,8 @@
           <h3>Country</h3><br/>
     			<div class="countries">
 	          <select id="countries-list" class="countries-dropdown" multiple="multiple" name="countries[]" data-placeholder="Choose Countries" style="width:170px;">
-	            <? foreach($countries as $id => $country) : ?>
-	              <option value="<?= $id ?>"<?=(empty($countriesFilter[$id]) ? '' : ' selected="selected"') ?>><?= $country ?></option>
+	            <? foreach($countries as $country) : ?>
+	              <option value="<?= $country->country_id ?>"<?=(empty($countriesFilter[$country->country_id]) ? '' : ' selected="selected"') ?>><?= $country->name ?></option>
 	            <? endforeach ?>
 	          </select>
 	        </div>

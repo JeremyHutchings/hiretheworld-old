@@ -1678,27 +1678,34 @@ class Users extends CI_Controller {
     }
   }
 
-  public function newBrowse($filter = null)
+  public function newBrowse($filter = null, $ajax = false)
   {
     $this->load->model(array('rating', 'country', 'category', 'skill', 'peoplefilter'));
     $this->load->helper('array_helper');
 
-    $this->peoplefilter->defaultFilter($filter);
-    $data['filter'] = $this->peoplefilter;
+    if($ajax)
+      $filter = $this->peoplefilter->makeFilterFromPost($this->input->post());
+    else
+      $filter = $this->peoplefilter->defaultFilter($filter);
+
+    $data['filter'] = $filter;
     $data['categories'] = $this->category->all(category::$_TYPES['category'], true);
-    $data['countries'] = $this->country->countryDropDownList(false);
+    $data['countries'] = $this->db->select('DISTINCT country_id, countries.name, count(user_id) as num', false)->join('countries', 'bp_addresses.country_id = countries.id')->group_by('country_id')->order_by('num', 'DESC')->get('bp_addresses')->result();
     $data['userObject'] = $this->user;
     $data['skillObject'] = $this->skill;
 
-    $data['users'] = $this->peoplefilter->getUsers();
-    echo $this->db->last_query();
+    $data['users'] = $filter->getUsers();
 
     $data['assets'] = get_assets('users/newBrowse');
     $data['page_title'] = 'Browse People';
     $data['page_description'] = 'World&#8217;s best freelancers for your creative needs! Post a project for free and hire professionals from all over the globe.';
     $data['view'] = 'users/browse/browse-view';
+    $data['ajax'] = $ajax;
 
-    $this->load->view('includes/main', $data);
+    if($ajax)
+      $this->load->view($data['view'], $data);
+    else
+      $this->load->view('includes/main', $data);
   }
 
   public function browse($type = null, $id = null, $page_number = 1, $ajax = null)

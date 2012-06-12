@@ -542,17 +542,5 @@ Email='.$this->auth_user->email_address;
     $this->ad->processInteraction($this->auth_user->id, Ad::$_INTERACTION_TYPES['click'], $this->input->post('ad_location'));
   }
 
-  public function viewPost()
-  {
-    $data['data'] = json_encode($this->input->post());
-    $this->load->view('ajax-response', $data);
-  }
-
-  public function makePeopleFilter()
-  {
-    $this->load->model('peoplefilter');
-    $this->peoplefilter->makeFilterFromPost($this->input->post());
-  }
-
 }
 ?>

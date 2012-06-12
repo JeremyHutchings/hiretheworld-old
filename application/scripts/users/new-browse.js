@@ -1,13 +1,13 @@
 function update() {
-	$('.filter-form').ajaxSubmit({
-	    url: $('#base_url').val() + 'ajax/makePeopleFilter/',
-	    type: 'POST',
-	    dataType: 'json',
-	    success: function(data)
-	    {
-	      console.log(data);
-	    }
-	  });
+	$('#ajax-loader').modal({
+    close: false,
+    maxHeight: 70,
+    maxWidth: 120
+  });
+	$.post($('#base_url').val() + 'users/newBrowse/all/true/', $("#filter-form").serialize(), function(data) {
+	  $('#user-list').html($(data).find('#user-list').html());
+	  $.modal.close();
+	});
 }
 
 $(function () {

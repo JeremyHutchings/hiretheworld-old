@@ -745,8 +745,8 @@ function get_assets($path)
       $assets['category'] = 'browse';
       break;
     case 'users/newBrowse':
-      $assets['style_sheets'] = array('HTW/chosen.css', 'HTW/slider.css', 'HTW/rating.css', 'HTW/frames.css', 'HTW/mini-profiles.css', 'users/new-browse.css', 'HTW/portal.css', 'HTW/pagination.css');
-      $assets['scripts'] = array('jquery/chosen.jquery.js', 'jquery/rating.js', 'users/new-browse.js');
+      $assets['style_sheets'] = array('HTW/modal.css', 'HTW/chosen.css', 'HTW/slider.css', 'HTW/rating.css', 'HTW/frames.css', 'HTW/mini-profiles.css', 'users/new-browse.css', 'HTW/portal.css', 'HTW/pagination.css');
+      $assets['scripts'] = array('jquery/modal.js', 'jquery/chosen.jquery.js', 'jquery/rating.js', 'users/new-browse.js');
       $assets['category'] = 'browse';
       break;
     case 'users/myFreelancers':
