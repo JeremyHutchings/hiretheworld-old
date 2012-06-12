@@ -101,7 +101,7 @@ function getTopMessages(ev) {
  * Displays the email confirmation fallr.
  */
 function confirmEmail() {
-  $.get('/ajax/form', {
+  $.get('/ajax/form/', {
       form_name: 'users/confirm-email'
     }, function(data) {
     $.fallr('show', {

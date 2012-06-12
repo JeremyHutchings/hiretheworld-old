@@ -16,7 +16,7 @@ function countChars(ev) {
 }
 
 function fillCountryCode(oSel, input) {
-  var url = $('#base_url').val() + 'ajax/countryCode/' + oSel;
+  var url = $('#base_url').val() + 'ajax/countryCode/' + oSel + '/';
 
   if(typeof input == 'undefined')
     input = $('input[name="country_code"]');
@@ -97,7 +97,7 @@ function showMessage(message) {
 function fileRemover(ev){
   var link = $(this);
   ev.preventDefault();
-  var url = $('#base_url').val() + 'files/delete/' + $(this).attr('id');
+  var url = $('#base_url').val() + 'files/delete/' + $(this).attr('id') + '/';
   var ts = new Date().getTime();
   $.getJSON(url, {NoCache: ts}, function(data) {
     if( data.success ) link.parent().remove();

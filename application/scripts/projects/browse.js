@@ -120,7 +120,7 @@ $(function(){
         },
         Ok: function() {
           $.getJSON(
-            $('#base_url').val() + 'projects/deleteFilter', {
+            $('#base_url').val() + 'projects/deleteFilter/', {
               id: id
             },
             function(data) {
@@ -200,7 +200,7 @@ $(function(){
     var input = $('#user-filters-rename input[type=text]');
 
     if ( form.valid() ) {
-      $.getJSON($('#base_url').val() + 'projects/renameFilter', {
+      $.getJSON($('#base_url').val() + 'projects/renameFilter/', {
         id: id,
         name: input.val()
       },
