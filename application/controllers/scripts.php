@@ -107,6 +107,11 @@ class Scripts extends CI_Controller {
       $workdiary->deleted = mt_rand(0,1);
       $workdiary->interval = 100000;
       $workdiary->pay_period = date('YW', $start_timestamp);
+      $workdiary->client_guid = 'SYSTEM';
+      $workdiary->new_offset = 0;
+      $workdiary->old_offset = 0;
+      $workdiary->created_date = date('Y-m-d H:i:s');
+
 
       $workdiary->save();
 
@@ -142,6 +147,10 @@ class Scripts extends CI_Controller {
         $workdiary->deleted = 0;
         $workdiary->interval = 100000;
         $workdiary->pay_period = date('YW', $start_time);
+        $workdiary->client_guid = 'SYSTEM';
+        $workdiary->new_offset = 0;
+        $workdiary->old_offset = 0;
+        $workdiary->created_date = date('Y-m-d H:i:s');
 
         $workdiary->save();
 
@@ -271,14 +280,14 @@ class Scripts extends CI_Controller {
   function reverseTransactions()
   {
     $this->load->model('ledger', 'ledger', true);
-    $txids = array(32359);
+    $txids = array(34085);
 
     if (empty($txids))
     {
       return;
     }
 
-    $count = Ledger::reverseTransactionIds(32359);
+    $count = Ledger::reverseTransactionIds($txids);
     var_dump($count);
 
     if ($count)
@@ -324,4 +333,80 @@ class Scripts extends CI_Controller {
     }
   }
 
+  /**
+   * To Fix assignment timings
+   *
+   * @param  [type] $assignment_id [description]
+   * @return [type]                [description]
+   */
+  public function fixAutoBillAssignment()
+  {
+    $assignment = $this->load->model_temp('assignment', true);
+    $workdiary = $this->load->model_temp('workdiary', true);
+
+    $this->load->model_only('ledger');
+    $this->load->model('invoice');
+    $assignment->read(191);
+
+    // FIXING TIMINGS
+    $workdiary->clear();
+    $workdiary->read(389);
+    $workdiary->setStartTimestamp('2012-06-10 15:09:23');
+    $workdiary->setEndTimestamp('2012-06-10 15:19:23');
+    $workdiary->save();
+
+    $workdiary->clear();
+    $workdiary->read(390);
+    $workdiary->setStartTimestamp('2012-06-10 15:19:23');
+    $workdiary->setEndTimestamp('2012-06-10 15:24:29');
+    $workdiary->save();
+
+
+    $workdiary->clear();
+    $workdiary->read(400);
+    $workdiary->setStartTimestamp('2012-06-11 14:44:37');
+    $workdiary->setEndTimestamp('2012-06-11 14:54:37');
+    $workdiary->save();
+
+    $workdiary->clear();
+    $workdiary->read(401);
+    $workdiary->setStartTimestamp('2012-06-11 14:54:42');
+    $workdiary->setEndTimestamp('2012-06-11 15:04:42');
+    $workdiary->save();
+
+
+    $workdiary->clear();
+    $workdiary->read(402);
+    $workdiary->setStartTimestamp('2012-06-11 15:04:38');
+    $workdiary->setEndTimestamp('2012-06-11 15:09:26');
+    $workdiary->save();
+
+    $project_id = $assignment->project_get_project_id();
+
+    $this->invoice->read(2881);
+    Ledger::reverseTransactions(false, false, false, false, false, false, $this->invoice->id , false, null);
+
+    $new_bill_amount = $assignment->amountBillable(201223);
+    $seconds_worked = $assignment->timeBillable(201223);
+    $bill_time = secondsToString($seconds_worked, true);
+
+    $this->invoice->note = 'Auto Bill for ' . $bill_time->string;
+    $this->invoice->setRawAmount($assignment, $new_bill_amount);
+    $this->invoice->save();
+
+    $employer_id = $assignment->client()->id;
+    $project_id = $assignment->project_get_project_id();
+    $freelancer_id = $assignment->application()->provider_id;
+
+    Ledger::proposeTransfer($this->invoice->amt_total, $employer_id, $project_id, Ledger::$_TYPE['default'], $freelancer_id, $project_id, Ledger::$_TYPE['default'], null, $this->invoice->note, $this->invoice->id);
+  }
+
+  /**
+   * Sets all caps to unlimited.
+   */
+  public function fixHourlyCap()
+  {
+    $this->db->set('workload', 0)
+             ->update('fr_contract_terms');
+  }
 }

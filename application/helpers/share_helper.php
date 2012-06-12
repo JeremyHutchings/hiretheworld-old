@@ -37,7 +37,7 @@ function hot_or_not_share( $project, $hon_code )
 }
 
 /*
-* Sets open grap data to be used
+* Sets open graph data to be used
 * in the main template
 */
 function set_OG_data( $object, &$data )

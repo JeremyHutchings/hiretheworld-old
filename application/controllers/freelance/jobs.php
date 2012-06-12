@@ -85,6 +85,7 @@ class Jobs extends CI_Controller {
       $this->load->model('comment', 'comment', true);
       $this->load->model('comment', 'parent', true);
       $this->load->helper('string_helper');
+      $this->load->helper('text');
 
       $data['job'] = $this->job;
       $data['fileObj'] = $this->file;
@@ -97,7 +98,8 @@ class Jobs extends CI_Controller {
       $data['view'] = 'jobs/view';
       $data['page'] = 'description';
       $data['page_title'] = $this->job->title;
-      $data['page_description'] = '';
+      $data['common_description'] = false;
+      $data['page_description'] = 'HiretheWorld Freelance Project: '.character_limiter($this->job->description, 125);
       set_OG_data($this->job, $data);
 
       $this->load->view('includes/main', $data);
@@ -123,8 +125,8 @@ class Jobs extends CI_Controller {
       $data['icon'] = $this->terms->getTypeIcon();
       $data['job_type'] = $this->terms->job_type;
       $data['upfront'] = $this->terms->upfrontPayment();
-      $data['bid'] = money($this->terms->bid(), true);
-      $data['workload'] = (isset($this->terms->workload) && $this->terms->workload != 0 ) ? contract_terms::$_WORK_LOADS[$this->terms->workload] : '';
+      $data['bid'] = money($this->terms->bid(), false);
+      $data['workload'] = (isset($this->terms->workload) && $this->terms->workload != 0 ) ? $this->terms->workload : 'Not set';
       $data['unit_name'] = $this->terms->getUnitName();
       $data['interval'] = $this->terms->interval;
       $data['deadline'] = date('M j, Y g:ia', strtotime($this->terms->estimated_end_date));
@@ -828,6 +830,25 @@ class Jobs extends CI_Controller {
             exit;
           }
         }
+
+         // Let moderation know there is a new job
+        if( ENVIRONMENT == 'production' )
+        {
+          $this->load->helper('email');
+          $email_data['user']->email_address = 'moderation@hiretheworld.com';
+          $email_data['job'] = $this->job;
+          // If a payment method with a confidence level lower than 1 is used
+          // then include that in the email
+          if( !$payment_confidence )
+            $email_data['subject'] = 'URGENT: New Project Posted + Unverified payment method';
+          else
+            $email_data['subject'] = 'New Project Posted';
+          $email_data['paymentMethod'] = $this->paymentMethod;
+          $email_data['paymentConfident'] = $payment_confidence;
+          $email_data['view'] = 'emails/admin/new-job-posted';
+          $this->job->logClassMessage($this->job->status, 'No payment method');
+          sendEmail($email_data, false);
+        }
       }
       else
       {
@@ -838,25 +859,6 @@ class Jobs extends CI_Controller {
 
       // Save the date for the features
       $this->job->saveFeatures(null, null, $date);
-
-      // Let moderation know there is a new job
-      if( ENVIRONMENT == 'production' )
-      {
-        $this->load->helper('email');
-        $email_data['user']->email_address = 'moderation@hiretheworld.com';
-        $email_data['job'] = $this->job;
-        // If a payment method with a confidence level lower than 1 is used
-        // then include that in the email
-        if( !$payment_confidence )
-          $email_data['subject'] = 'URGENT: New Project Posted + Unverified payment method';
-        else
-          $email_data['subject'] = 'New Project Posted';
-        $email_data['paymentMethod'] = $this->paymentMethod;
-        $email_data['paymentConfident'] = $payment_confidence;
-        $email_data['view'] = 'emails/admin/new-job-posted';
-        $this->job->logClassMessage($this->job->status, 'No payment method');
-        sendEmail($email_data, false);
-      }
 
       $data['response'] = true;
       $data['rejected'] = false;
@@ -1127,6 +1129,34 @@ class Jobs extends CI_Controller {
     $return = $this->skill->categorySkills($category_id);
     $data['data'] = json_encode($return);
     $this->load->view('ajax-response', $data);
+  }
+
+  /**
+  * Record the chosen social incentive
+  * for a job and also apply the reward
+  * Users get to pick what they want applied
+  * to their project. 
+  */
+  public function addIncentive()
+  {
+    $this->job->read( $this->input->post('job_id') );
+    $this->job->initialize( $this->job->budget_type_id );
+	
+    // If the job doesn't exists or I'm not the owner
+    // I've already claimed my incentive, then I should not be here
+    if( !$this->job->exists() || !$this->auth_user->owns($this->job) || $this->job->hasIncentive() )
+    {
+      redirect( $this->history->pop() );
+      return;
+    }
+    $this->load->model('socialincentive', 'si');
+    $this->si->source_id = $this->job->id;
+    $this->si->source_type = socialincentive::sourceType('job')->id;
+    $this->si->incentive_id = socialincentive::incentive( $this->input->post('incentive_id') )->id;
+    $this->si->created = date('Y-m-d H:i:s');
+    $this->si->saveForJob( $this->job );
+    $this->session->set_usermsg(2, 'Your project has been upgraded! Thanks for sharing');
+    redirect( $this->history->pop() );
   }
 
   /*****************************************************************

@@ -180,7 +180,7 @@ class Users extends CI_Controller {
         $info['user_name'] = $fb_user->username;
 
       // If there is already an account here with the same email address or facebook id, then continue.
-      if( $this->auth_user->read(array('email_address'=>$fb_user->email)) or $this->auth_user->read( array('fb_id'=>$fb_user->id) ) )
+      if( !empty($fb_user->email) && $this->auth_user->read(array('email_address'=>$fb_user->email)) || $this->auth_user->read( array('fb_id'=>$fb_user->id) ) )
       {
         $this->auth_user->fb_id = $fb_user->id;
         if( empty($this->auth_user->first_name) )
@@ -210,7 +210,7 @@ class Users extends CI_Controller {
           $info['user_name'] = $this->auth_user->generateUsername();
         }
       }
-      if( !$this->auth_user->exists() and $this->user->createNew($fb_user->email, $info) )
+      if( !$this->auth_user->exists() && !empty($fb_user->email) && $this->user->createNew($fb_user->email, $info) )
       {
         $result = $this->addressFromFB( $fb_user );
         if( $result !== false )
@@ -251,13 +251,13 @@ class Users extends CI_Controller {
       else
       {
         $this->session->set_usermsg(4, 'Could not acquire proper permissions from facebook');
-        redirect('home/blank?fb_login=true', true);
+        redirect('home/blank?fb_login=false', true);
       }
     }
     else
     {
       $this->session->set_usermsg(4, 'Could not acquire proper permissions from facebook');
-      redirect('home/blank?fb_login=true', true);
+      redirect('home/blank?fb_login=false', true);
     }
   }
 
