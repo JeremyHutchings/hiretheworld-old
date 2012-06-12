@@ -351,6 +351,45 @@ class Regenerate_BP extends CI_Controller
     //  'seconds' => 'TIMESTAMPDIFF(SECOND, date1, date2)'
     //));
 
+    // comment time stats
+    $this->createTable('bp_comment_time_stats', '
+      SELECT
+        user_id,
+        COUNT(*) AS count,
+        AVG(seconds) AS average,
+        MAX(date2) AS date
+      FROM bp_comment_time_diff
+      GROUP BY user_id
+    ', 'PRIMARY KEY (user_id)');
+
+    // add columns to comment time stats table
+    $this->addRatingColumns('bp_comment_time_stats', 'bayes');
+
+    // update with bayesian average
+    $row = $this->select('
+      SELECT
+        AVG(count) AS C,
+        SUM(count * average) / SUM(count) AS m
+      FROM bp_comment_time_stats;
+    ')->row();
+    $C = $row->C;
+    $m = $row->m;
+
+    $this->updateColumns('bp_comment_time_stats', array(
+      'bayes' => "(($C * $m) + (count * average)) / ($C + count)"
+    ));
+
+    // add columns to comment time stats table
+    $this->addRatingColumns('bp_comment_time_stats', 'bayes_next');
+
+    // calculate expected wait time from now until next comment is
+    // posted
+    // - this is the absolute value of the difference between now and
+    //   the last comment time + the bayesian average
+    $this->updateColumns('bp_comment_time_stats', array(
+      'bayes_next' => "ABS(TIMESTAMPDIFF(SECOND, ADDTIME(date, SEC_TO_TIME(bayes)), NOW()))"
+    ));
+
     // freelance comments per job
     $this->createTable('bp_fr_comments', '
       SELECT f.user_id, t.job_id, COUNT(*) AS count, MAX(c.date) AS date
@@ -685,37 +724,6 @@ class Regenerate_BP extends CI_Controller
       GROUP BY t.user_id;
     ', 'PRIMARY KEY (user_id)');
 
-    // entries summary (from contest holder)
-    $this->createTable('bp_ch_summary', '
-      SELECT t.user_id, COUNT(*) AS project_count, SUM(t.entry_count) AS entry_count, SUM(t.entry_count * t.rating) / SUM(t.entry_count) AS rating, MAX(t.date) AS date
-      FROM
-      (
-        SELECT e.designer_id AS user_id, e.project_id, COUNT(*) AS entry_count, AVG(e.rating) AS rating, MAX(e.date) AS date
-        FROM dt_entries AS e
-        WHERE e.rating > 0
-        GROUP BY e.designer_id, e.project_id
-      ) AS t
-      GROUP BY t.user_id;
-    ', 'PRIMARY KEY (user_id)');
-
-    // combined summary from hot-or-not and contest holder
-    $this->createTable('bp_de_summary', '
-      SELECT
-        ch.user_id,
-        ch.project_count AS ch_project_count,
-        ch.entry_count AS ch_entry_count,
-        ch.rating AS ch_rating,
-        ch.date AS ch_date,
-        hn.project_count AS hn_project_count,
-        hn.entry_count AS hn_entry_count,
-        hn.rating_count AS hn_rating_count,
-        hn.rating AS hn_rating,
-        hn.date AS hn_date
-
-      FROM bp_ch_summary AS ch
-      LEFT JOIN bp_hn_summary AS hn ON ch.user_id = hn.user_id;
-    ', 'PRIMARY KEY (user_id)');
-
     // add columns to summary rating table
     $this->addRatingColumns('bp_hn_summary', 'wilson_rating, bayes_rating');
 
@@ -737,6 +745,63 @@ class Regenerate_BP extends CI_Controller
       'wilson_rating' => "$mul * ( (rating / $mul) + ($z2 / (2 * rating_count)) - ($z * sqrt( ( ((rating / $mul) * (1 - (rating / $mul))) + ($z2 / (4 * rating_count)) ) / rating_count )) ) / (1 + ($z2 / rating_count))",
       'bayes_rating' => "(($C * $m) + (rating_count * rating)) / ($C + rating_count)"
     ));
+
+    // entries summary (from contest holder)
+    $this->createTable('bp_ch_summary', '
+      SELECT t.user_id, COUNT(*) AS project_count, SUM(t.entry_count) AS entry_count, SUM(t.entry_count * t.rating) / SUM(t.entry_count) AS rating, MAX(t.date) AS date
+      FROM
+      (
+        SELECT e.designer_id AS user_id, e.project_id, COUNT(*) AS entry_count, AVG(e.rating) AS rating, MAX(e.date) AS date
+        FROM dt_entries AS e
+        WHERE e.rating > 0
+        GROUP BY e.designer_id, e.project_id
+      ) AS t
+      GROUP BY t.user_id;
+    ', 'PRIMARY KEY (user_id)');
+
+    // add columns to summary rating table
+    $this->addRatingColumns('bp_ch_summary', 'wilson_rating, bayes_rating');
+
+    // update with wilson and bayesian ratings
+    $z = self::pnormaldist_z();
+    $z2 = $z * $z;
+    $mul = 5;
+
+    $row = $this->select('
+      SELECT
+        AVG(entry_count) AS C,
+        SUM(entry_count * rating) / SUM(entry_count) AS m
+      FROM bp_ch_summary;
+    ')->row();
+    $C = $row->C;
+    $m = $row->m;
+
+    $this->updateColumns('bp_ch_summary', array(
+      'wilson_rating' => "$mul * ( (rating / $mul) + ($z2 / (2 * entry_count)) - ($z * sqrt( ( ((rating / $mul) * (1 - (rating / $mul))) + ($z2 / (4 * entry_count)) ) / entry_count )) ) / (1 + ($z2 / entry_count))",
+      'bayes_rating' => "(($C * $m) + (entry_count * rating)) / ($C + entry_count)"
+    ));
+
+    // combined summary from hot-or-not and contest holder
+    $this->createTable('bp_de_summary', '
+      SELECT
+        ch.user_id,
+        ch.project_count AS ch_project_count,
+        ch.entry_count AS ch_entry_count,
+        ch.rating AS ch_rating,
+        ch.date AS ch_date,
+        ch.wilson_rating as ch_wilson,
+        ch.bayes_rating as ch_bayes,
+        hn.project_count AS hn_project_count,
+        hn.entry_count AS hn_entry_count,
+        hn.rating_count AS hn_rating_count,
+        hn.rating AS hn_rating,
+        hn.date AS hn_date,
+        hn.wilson_rating as hn_wilson,
+        hn.bayes_rating as hn_bayes
+
+      FROM bp_ch_summary AS ch
+      LEFT JOIN bp_hn_summary AS hn ON ch.user_id = hn.user_id;
+    ', 'PRIMARY KEY (user_id)');
   }
 
   /**
