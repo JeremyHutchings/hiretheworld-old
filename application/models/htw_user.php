@@ -37,6 +37,10 @@ class HTW_User extends BaseModel
   var $user_type_id;
   /** @var integer */
   var $avatar_type;
+  /** @var integer - user has a custom external avatar? undefined if avatar_type is hiretheworld */
+  var $avatar_custom;
+  /** @var date - last time we checked for an external avatar (don't want to get gravatar mad at us) */
+  var $avatar_check_time;
   /** @var date */
   var $registration_date;
   /** @var integer */
@@ -5483,9 +5487,9 @@ class HTW_User extends BaseModel
         if(!empty($this->last_active))  $options["Last Activity"] = $this->last_active;
 
         $ci = &get_instance();
-        $ci->load->library('zoho'); 
+        $ci->load->library('zoho');
         $zoho_id = $ci->zoho->insert_contact($options);
-        
+
         if(!empty($zoho_id))
         {
           $this->zoho_id = $zoho_id;
