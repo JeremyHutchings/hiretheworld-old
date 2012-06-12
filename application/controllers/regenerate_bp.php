@@ -362,9 +362,6 @@ class Regenerate_BP extends CI_Controller
       GROUP BY user_id
     ', 'PRIMARY KEY (user_id)');
 
-    // add columns to comment time stats table
-    $this->addRatingColumns('bp_comment_time_stats', 'bayes');
-
     // update with bayesian average
     $row = $this->select('
       SELECT
@@ -375,20 +372,25 @@ class Regenerate_BP extends CI_Controller
     $C = $row->C;
     $m = $row->m;
 
-    $this->updateColumns('bp_comment_time_stats', array(
-      'bayes' => "(($C * $m) + (count * average)) / ($C + count)"
-    ));
-
     // add columns to comment time stats table
-    $this->addRatingColumns('bp_comment_time_stats', 'bayes_next');
+    $buf = array(
+      'bayes' => "(($C * $m) + (count * average)) / ($C + count)"
+    );
+
+    $this->addRatingColumns('bp_comment_time_stats', array_keys($buf));
+    $this->updateColumns('bp_comment_time_stats', $buf);
 
     // calculate expected wait time from now until next comment is
     // posted
     // - this is the absolute value of the difference between now and
     //   the last comment time + the bayesian average
-    $this->updateColumns('bp_comment_time_stats', array(
+    $buf = array(
       'bayes_next' => "ABS(TIMESTAMPDIFF(SECOND, ADDTIME(date, SEC_TO_TIME(bayes)), NOW()))"
-    ));
+    );
+
+    // add columns to comment time stats table
+    $this->addRatingColumns('bp_comment_time_stats', array_keys($buf));
+    $this->updateColumns('bp_comment_time_stats', $buf);
 
     // freelance comments per job
     $this->createTable('bp_fr_comments', '
@@ -770,9 +772,6 @@ class Regenerate_BP extends CI_Controller
       GROUP BY t.user_id;
     ', 'PRIMARY KEY (user_id)');
 
-    // add columns to summary rating table
-    $this->addRatingColumns('bp_hn_summary', 'wilson_rating, bayes_rating');
-
     // update with wilson and bayesian ratings
     $z = self::pnormaldist_z();
     $z2 = $z * $z;
@@ -787,10 +786,14 @@ class Regenerate_BP extends CI_Controller
     $C = $row->C;
     $m = $row->m;
 
-    $this->updateColumns('bp_hn_summary', array(
+    // add columns to summary rating table
+    $buf = array(
       'wilson_rating' => "$mul * ( (rating / $mul) + ($z2 / (2 * rating_count)) - ($z * sqrt( ( ((rating / $mul) * (1 - (rating / $mul))) + ($z2 / (4 * rating_count)) ) / rating_count )) ) / (1 + ($z2 / rating_count))",
       'bayes_rating' => "(($C * $m) + (rating_count * rating)) / ($C + rating_count)"
-    ));
+    );
+
+    $this->addRatingColumns('bp_hn_summary', array_keys($buf));
+    $this->updateColumns('bp_hn_summary', $buf);
 
     // entries summary (from contest holder)
     $this->createTable('bp_ch_summary', '
@@ -804,9 +807,6 @@ class Regenerate_BP extends CI_Controller
       ) AS t
       GROUP BY t.user_id;
     ', 'PRIMARY KEY (user_id)');
-
-    // add columns to summary rating table
-    $this->addRatingColumns('bp_ch_summary', 'wilson_rating, bayes_rating');
 
     // update with wilson and bayesian ratings
     $z = self::pnormaldist_z();
@@ -822,10 +822,14 @@ class Regenerate_BP extends CI_Controller
     $C = $row->C;
     $m = $row->m;
 
-    $this->updateColumns('bp_ch_summary', array(
+    // add columns to summary rating table
+    $buf = array(
       'wilson_rating' => "$mul * ( (rating / $mul) + ($z2 / (2 * entry_count)) - ($z * sqrt( ( ((rating / $mul) * (1 - (rating / $mul))) + ($z2 / (4 * entry_count)) ) / entry_count )) ) / (1 + ($z2 / entry_count))",
       'bayes_rating' => "(($C * $m) + (entry_count * rating)) / ($C + entry_count)"
-    ));
+    );
+
+    $this->addRatingColumns('bp_ch_summary', array_keys($buf));
+    $this->updateColumns('bp_ch_summary', $buf);
 
     // combined summary from hot-or-not and contest holder
     $this->createTable('bp_de_summary', '
