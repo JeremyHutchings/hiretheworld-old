@@ -542,5 +542,27 @@ Email='.$this->auth_user->email_address;
     $this->ad->processInteraction($this->auth_user->id, Ad::$_INTERACTION_TYPES['click'], $this->input->post('ad_location'));
   }
 
+  /**
+  * This function sends back a social widget
+  * in html format
+  */
+  public function getSocialWidget()
+  {
+    $this->history->exclude();
+
+    // For now, we're only dealing with jobs
+    // but the objectType parameter could be
+    // entry, project, job or user
+    $objectType = $this->input->get('objectType');
+    switch( strtolower($objectType) )
+    {
+      case 'job':
+        $this->load->model( 'job' );
+        $this->job->read( $this->input->get('objectId') );
+        $data['job'] = $this->job;
+        $this->load->view('freelance/jobs/social-bar', $data);
+      break;
+    }
+  }
 }
 ?>
