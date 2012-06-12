@@ -1143,6 +1143,34 @@ class Jobs extends CI_Controller {
     $this->load->view('ajax-response', $data);
   }
 
+  /**
+  * Record the chosen social incentive
+  * for a job and also apply the reward
+  * Users get to pick what they want applied
+  * to their project. 
+  */
+  public function addIncentive()
+  {
+    $this->job->read( $this->input->post('job_id') );
+    $this->job->initialize( $this->job->budget_type_id );
+	
+    // If the job doesn't exists or I'm not the owner
+    // I've already claimed my incentive, then I should not be here
+    if( !$this->job->exists() || !$this->auth_user->owns($this->job) || $this->job->hasIncentive() )
+    {
+      redirect( $this->history->pop() );
+      return;
+    }
+    $this->load->model('socialincentive', 'si');
+    $this->si->source_id = $this->job->id;
+    $this->si->source_type = socialincentive::sourceType('job')->id;
+    $this->si->incentive_id = socialincentive::incentive( $this->input->post('incentive_id') )->id;
+    $this->si->created = date('Y-m-d H:i:s');
+    $this->si->saveForJob( $this->job );
+    $this->session->set_usermsg(2, 'Your project has been upgraded! Thanks for sharing');
+    redirect( $this->history->pop() );
+  }
+
   /*****************************************************************
    * PRIVATE FUNCTIONS
    *****************************************************************/

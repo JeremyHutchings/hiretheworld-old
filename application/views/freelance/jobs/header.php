@@ -137,15 +137,9 @@
   <? endif ?>
 
   <?
-    if( !$job->has('sej') and !$job->private )
-    {
-      $data['assets']['share_ref'] = 'project-description';
-      $data['assets']['share_link'] = share_url( $job );
-      $this->session->set_userdata('social_ref', 'project-description');
-      $this->load->view('includes/social-widgets/social-widget-vert', $data);
-    }
+    $data['job'] = $job;
+    $this->load->view('jobs/social-bar', $data);
   ?>
-
   <? // SUBNAVIGATION ?>
 <? if( $this->auth_user->owns($job) or ($this->auth_user->hasApplied($job) and !isset($this->applying)) ): ?>
   <ul id="tabs" class="buttons dark-grey">
