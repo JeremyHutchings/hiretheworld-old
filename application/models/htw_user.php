@@ -37,6 +37,10 @@ class HTW_User extends BaseModel
   var $user_type_id;
   /** @var integer */
   var $avatar_type;
+  /** @var integer - user has a custom external avatar? undefined if avatar_type is hiretheworld */
+  var $avatar_custom;
+  /** @var date - last time we checked for an external avatar (don't want to get gravatar mad at us) */
+  var $avatar_check_time;
   /** @var date */
   var $registration_date;
   /** @var integer */
@@ -4663,6 +4667,48 @@ class HTW_User extends BaseModel
 
     $this->last_active = date('Y-m-d H:i:s');
     $this->save();
+
+    $this->recordSessionLength();
+  }
+
+  /**
+   * record session length
+   *
+   * Called from recordActivity.  Table session_length does not have an
+   * associated model and is only used for analysis.
+   */
+  protected function recordSessionLength()
+  {
+    // session timeout is how many minutes the user is inactive before
+    // we consider the session inactive (and start a new session)
+    $session_timeout = 30 * 60;
+
+    $now = time();
+    $now_str = date('Y-m-d H:i:s', $now);
+
+    $row = $this->db
+      ->where('user_id', $this->id)
+      ->order_by('modified', 'DESC')
+      ->limit(1)
+      ->get('session_length')->row();
+
+    if (empty($row) || (strtotime($row->modified) + $session_timeout < $now))
+    {
+      // session doesn't exist or is expired
+      $this->db->insert('session_length', array(
+        'user_id' => $this->id,
+        'time_begin' => $now_str,
+        'modified' => $now_str
+      ));
+    }
+    else
+    {
+      // session exists: update current session
+      $row->modified = $now_str;
+      $row->update_count++;
+      $this->db->where('id', $row->id)->update('session_length', $row);
+    }
+
   }
 
   /**
@@ -5448,9 +5494,9 @@ class HTW_User extends BaseModel
         if(!empty($this->last_active))  $options["Last Activity"] = $this->last_active;
 
         $ci = &get_instance();
-        $ci->load->library('zoho'); 
+        $ci->load->library('zoho');
         $zoho_id = $ci->zoho->insert_contact($options);
-        
+
         if(!empty($zoho_id))
         {
           $this->zoho_id = $zoho_id;
