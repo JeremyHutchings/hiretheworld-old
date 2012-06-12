@@ -1356,5 +1356,92 @@ class Tasks extends CI_Controller {
       $job->createZohoPotential();
     }
   }
-  
+
+  /**
+   * check avatars
+   *
+   * Check external avatars to see if they are non-default.  Recommended
+   * check frequency is once every 15 minutes.  If the check period is
+   * changed, rate_limit and db_limit should also be changed.
+   *
+   * Only supports gravatar for now.
+   */
+  function checkAvatars($verification = null)
+  {
+    // UPC code of crystal light.
+    if( $verification != '6810006839' )
+    {
+      return;
+    }
+
+    // check users who have been active in the last n days
+    $last_active_days = 30;
+
+    // check users who have not been checked in the last n days
+    $last_check_days = 3;
+
+    // rate limit requests: sleep for n seconds after request
+    $rate_limit = 1;
+
+    // number of users to check per run
+    $db_limit = 300;
+
+    $this->load->model('htw_user', 'user', true);
+
+    // get a list of users who we haven't recently checked for the
+    // existence of non-default external avatars
+    $users = $this->db
+      ->where('avatar_type', 1) // only handle gravatar for now
+      ->where('avatar_custom', 0)
+      ->where('last_active >', date('Y-m-d H:i:s', strtotime("-$last_active_days day")))
+      ->where('(avatar_check_time IS NULL OR avatar_check_time < \'' . date('Y-m-d H:i:s', strtotime("-$last_check_days day")) . '\')')
+      ->order_by('avatar_check_time') // null will be ordered before times
+      ->order_by('last_active', 'DESC')
+      ->limit($db_limit)
+      ->get('users')->result();
+
+    foreach ($users as $user)
+    {
+      $this->user->load($user);
+
+      // check the avatar_check_time again to make sure another process
+      // isn't trying to check the avatar at the same time
+      if ((!empty($this->avatar_check_time)) && ($this->avatar_check_time > date('Y-m-d H:i:s', strtotime("-$last_check_days day"))))
+      {
+        continue;
+      }
+
+      // bump the avatar_check_time to 'lock' this check
+      $this->user->avatar_check_time = date('Y-m-d H:i:s');
+      $this->user->save();
+
+      $url = 'http://www.gravatar.com/avatar/' . md5(strtolower($this->user->email_address)) . '?d=404';
+
+      $ch = curl_init($url);
+      curl_setopt($ch, CURLOPT_HEADER, true);
+      curl_setopt($ch, CURLOPT_NOBODY, true);
+      curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
+      curl_exec($ch);
+
+      $error = curl_getinfo($ch, CURLINFO_HTTP_CODE);
+      curl_close($ch);
+
+      // if gravatar returns a 200, the user has a valid non-default
+      // gravatar; if the user doesn't have a non-default gravatar,
+      // gravatar.com will return 404
+      if ($error == 200)
+      {
+        $this->user->avatar_custom = 1;
+        $this->user->save();
+      }
+
+      // rate limiting to be nice to gravatar
+      sleep($rate_limit);
+
+      // reset time limit because this may be a long running task
+      set_time_limit(30);
+    }
+
+  }
+
 }
