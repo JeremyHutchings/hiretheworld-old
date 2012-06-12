@@ -14,6 +14,7 @@
         scroller_color: '#000',
         scroller_opacity: 0.4,
         scroller_border_radius: '5px',
+        text_highlight_sensitivity: 1.0,
         z_index: '19'
       };
 
@@ -27,6 +28,9 @@
             queueHide,
             barHeight,
             wheel_step = 15,
+            highlightInterval,
+            mouse_x,
+            mouse_y,
             me = $(this);
 
         htw_scroll.delta = 0;
@@ -207,6 +211,54 @@
         }
 
         attachWheel();
+
+        var _highlight = function()
+        {
+          var sel = window.getSelection();
+          if (sel.rangeCount > 0)
+          {
+            var range = sel.getRangeAt(0);
+            if (range.toString())
+            {
+              //console.log(range.toString());
+
+              offset = me.offset();
+              height = me.height();
+              width = me.width();
+
+              //console.log('X -> ' + mouse_x + ' : ' + parseInt(me.offset().left + width));
+              //console.log('Y -> ' + mouse_y + ' : ' + parseInt(me.offset().top + height));
+              
+              if( mouse_y < offset.top )
+              {
+                scroll(0, -1 * options.text_highlight_sensitivity, true);
+              }
+              else if ( mouse_y > offset.top + height )
+              {
+                scroll(0, options.text_highlight_sensitivity, true); 
+              }
+            }
+          }
+        }
+
+        me.mousedown(function(ev)
+        {
+          highlightInterval = setInterval(function(){_highlight()}, 100);
+        });
+
+        me.mouseup(function()
+        {
+          clearInterval(highlightInterval);
+        });
+
+        me.mousemove(function(ev)
+        {
+          if( highlightInterval )
+          {
+            mouse_x = ev.pageX;
+            mouse_y = ev.pageY;
+          }
+        });
 
         var showBar = function()
         {
