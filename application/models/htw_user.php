@@ -5567,17 +5567,23 @@ class HTW_User extends BaseModel
    }
 
   /**
-   * Returns the time of the latest contest entry from this user
+   * Returns the time of the last contest entry for this user from the bp_entered table
    *
    * @return string The time of the last entry from this user
    */
   public function lastContestEntry()
   {
-    $this->db->select('date')->where('designer_id', $this->id)->limit(1);
-    $query = $this->db->get('dt_entries');
+    if($this->private)
+      return 'Private';
+    if($this->banned)
+      return 'Banned';
+
+    $this->db->select('date')->where('user_id', $this->id)->limit(1);
+    $query = $this->db->get('bp_entered');
     $result = $query->result();
-    if(!empty($result) && !empty($result->date))
-      return $result->date;
+    
+    if(!empty($result) && !empty($result[0]->date))
+      return $result[0]->date;
 
     return 'Never';
   }
@@ -5586,13 +5592,26 @@ class HTW_User extends BaseModel
    * Returns the last time the user did freelance work calculated as the maximum of:
    *    Last Virtual Office Update
    *    Last Started Project
-   *    Last Finisued Project
+   *    Last Finished Project
+   *  From the bp_worked table
    *
    * @return string The time of the last freelance work from this user
    */
   public function lastFreelanceWork()
   {
+    if($this->private)
+      return 'Private';
 
+    if($this->banned)
+      return 'Banned';
+
+    $this->db->select('date')->where('user_id', $this->id)->limit(1);
+    $query = $this->db->get('bp_worked');
+    $result = $query->result();
+    if(!empty($result) && !empty($result->date))
+      return $result->date;
+
+    return 'Never';
   }
 
   /**
@@ -5602,8 +5621,14 @@ class HTW_User extends BaseModel
    */
   public function lastWorked()
   {
-    $contestTime = lastContestEntry();
-    $freelanceTime = lastFreelanceWork();
+    if($this->private)
+      return 'Private';
+
+    if($this->banned)
+      return 'Banned';
+
+    $contestTime = $this->lastContestEntry();
+    $freelanceTime = $this->lastFreelanceWork();
 
     if($contestTime == 'Never')
       return $freelanceTime;
