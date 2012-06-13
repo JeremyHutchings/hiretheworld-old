@@ -1,11 +1,29 @@
 $(function(){
   var base_url = $('#base_url').val();
 
+  // For if making a job private is locked.
   $('.links .locked').attr('href', '#');
+
+  $('.links .locked').qtip({
+    style: {
+      classes: 'ui-tooltip-dark ui-tooltip-tipsy'
+    },
+    position: {
+      my: 'top center',
+      at: 'bottom center',
+      adjust: {x : -2, y: 0}
+    },
+    show: 'mouseover',
+    hide: {
+      event: 'mouseout'
+    }
+  });
 
   $('.links .locked').click(function(ev){
       ev.preventDefault();
   });
+
+
 
   $('form#formcomment-form').validate();
 
