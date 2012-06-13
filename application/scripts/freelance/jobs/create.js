@@ -352,6 +352,12 @@ $(function() {
       $('input[name="estimated_start_date"]').val('(null)');
   });
 
+  $('#choose_job_type').change(function(ev) {
+    if ( $('#budget_general').is(':visible') ) {
+      $('#budget_general').valid();
+    }
+  });
+
   $('#choose').change(function(ev) {
     if( $(this).is(':checked') )
       $('input[name="estimated_start_date"]').val( $('#chosen_start_date').val() );
