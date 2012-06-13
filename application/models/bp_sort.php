@@ -45,8 +45,38 @@ class bp_sort extends BaseModel
   var $n_03;
   var $u_03;
 
+  var $f_04;
+  var $w_04;
+  var $m_04;
+  var $n_04;
+  var $u_04;
+
+  var $f_05;
+  var $w_05;
+  var $m_05;
+  var $n_05;
+  var $u_05;
+
+  var $f_06;
+  var $w_06;
+  var $m_06;
+  var $n_06;
+  var $u_06;
+
+  var $f_07;
+  var $w_07;
+  var $m_07;
+  var $n_07;
+  var $u_07;
+
+  var $f_08;
+  var $w_08;
+  var $m_08;
+  var $n_08;
+  var $u_08;
+
   // maximum number of weighting fields
-  static $_WFIELDS = 3;
+  static $_WFIELDS = 8;
 
   // Any NON-DB Attribute MUST start with _
   /** @var string table name */
