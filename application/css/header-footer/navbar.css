@@ -8,6 +8,7 @@
   width: 100%;
   height: 50px;
   background: #000 url("/application/images/nav-bg.png") repeat-x 50% 100%;
+  min-width: 960px;
 }
 #header-nav {
   height: 61px;
@@ -80,6 +81,7 @@ ul.dropdown li.hover a.aTop {
   padding-left: 12px;
   padding-right: 20px;
   height: 48px;
+  min-width: 970px;
 }
 
 /* Image properties and properties for the logo */
