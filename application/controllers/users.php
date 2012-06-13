@@ -1773,9 +1773,8 @@ class Users extends CI_Controller {
     $this->load->library('pagination', $pagination);
     $data['pagination'] = $this->pagination;
 
-    $rel_links = $this->pagination->prev_next_links();
-    $data['rel_next'] = $rel_links['next'];
-    $data['rel_prev'] = $rel_links['prev'];
+    $data['rel_next'] = true;
+    $data['rel_prev'] = true;
 
     if( count($data['contractors']) == 0 )
       $data['error'] = 'No freelancers matched your search criteria.';

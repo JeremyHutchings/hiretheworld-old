@@ -174,33 +174,33 @@
    * Takes an array and escapes all values for display as html
    *
    * @param array The array to clean
-   * @param boolean Should we escape objects which derive from BaseModel
+   * @param boolean Should we escape objects which aren't stdClass
    */
-  function clean_array($array, $exclude_basemodel = false)
+  function clean_array($array, $exclude_non_stdclass = true)
   {
     $temp = array();
     $CI = &get_instance();
     $CI->load->helper('encoding');
     $CI->load->model('BaseModel');
 
-    if(!$exclude_basemodel && $array instanceof BaseModel)
+    if(!$exclude_non_stdclass && get_class($array) != 'stdClass')
       return $array;
     else if (is_object($array))
-      return clean_object($array, $exclude_basemodel);
+      return clean_object($array, $exclude_non_stdclass);
 
     foreach($array as $key => $value)
     {
-      if(!$exclude_basemodel && $value instanceof BaseModel)
+      if($exclude_non_stdclass && $value instanceof BaseModel)
         continue;
       else if(empty($value))
         continue;
       else if(is_array($value))
       {
-        $array[$key] = clean_array($value, $exclude_basemodel);
+        $array[$key] = clean_array($value, $exclude_non_stdclass);
       }
       else if(is_object($value))
       {
-        $array[$key] = clean_object($value, $exclude_basemodel);
+        $array[$key] = clean_object($value, $exclude_non_stdclass);
       }
       else
         if(defined('ENT_SUBSTITUTE')) // PHP 5.4
@@ -215,33 +215,33 @@
    * Takes an object and escapes all properties for display as html
    *
    * @param object The object to clean
-   * @param boolean Should we escape objects which derive from BaseModel
+   * @param boolean Should we escape objects which aren't stdClass
    */
-  function clean_object($object, $exclude_basemodel = false)
+  function clean_object($object, $exclude_non_stdclass = true)
   {
     $CI = &get_instance();
     $CI->load->helper('encoding');
     $CI->load->model('BaseModel');
 
-    if(!$exclude_basemodel && $object instanceof BaseModel)
+    if($exclude_non_stdclass && get_class($object) != 'stdClass')
       return $object;
     else if (is_array($object))
-      return clean_array($object, $exclude_basemodel);
+      return clean_array($object, $exclude_non_stdclass);
 
     $array = get_object_vars($object);
     foreach($array as $key => $value)
     {
-      if(!$exclude_basemodel && $value instanceof BaseModel)
+      if(!$exclude_non_stdclass && $value instanceof BaseModel)
         continue;
       else if(empty($value))
         continue;
       else if(is_array($value))
       {
-        $object->$key = clean_array($value, $exclude_basemodel);
+        $object->$key = clean_array($value, $exclude_non_stdclass);
       }
       else if(is_object($value))
       {
-        $object->$key = clean_object($value, $exclude_basemodel);
+        $object->$key = clean_object($value, $exclude_non_stdclass);
       }
       else
       {
