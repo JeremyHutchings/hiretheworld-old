@@ -385,7 +385,7 @@ class bp_sort extends BaseModel
         // employer ratings
 
         $this->f_01 = 'rs.wa';
-        $this->w_01 = -5;
+        $this->w_01 = -1;
         $this->m_01 = 'c';
         $this->n_01 = 0;
 
