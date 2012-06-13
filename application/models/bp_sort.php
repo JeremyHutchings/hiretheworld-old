@@ -110,9 +110,10 @@ class bp_sort extends BaseModel
    * array, delete the temporary table.
    *
    * This model is also expected to have a sort criteria loaded before
-   * runSort is called.  This means that the table name and limits
-   * should not be embedded inside the 'get', but should be set by
-   * calls to db->from() and db->limit().
+   * runSort is called.  This means that the table name should not be
+   * embedded inside the 'get', but should be set by a calls to
+   * db->from().  Apply limit and offset statements directly to the
+   * final query string.
    *
    * If $sql is set, use $sql instead of $this->db.  If $sql is an
    * array, use that to populate the temporary table.  If $sql is an
@@ -124,11 +125,13 @@ class bp_sort extends BaseModel
    * If $return_array is true, run the return array through
    * extract_subelements_from_array.
    *
+   * @param integer
+   * @param integer
    * @param string|array
    * @param return_array boolean
    * @return array
    */
-  public function runSort($sql = null, $return_array = false)
+  public function runSort($offset = false, $limit = false, $sql = null, $return_array = false)
   {
     if (empty($sql))
     {
@@ -187,6 +190,22 @@ class bp_sort extends BaseModel
     $buf .= ($this->_debug) ? " INNER JOIN users AS u ON t.user_id = u.id" : '';
     $buf .= $this->createJoins();
     $buf .= $this->getSortExpr();
+
+    // apply limit and offset
+    $offset = (int)$offset;
+    $limit = (int)$limit;
+    if (empty($limit))
+    {
+      // no limit and offset needs to be generated
+    }
+    elseif (empty($offset))
+    {
+      $buf .= " LIMIT $limit";
+    }
+    else
+    {
+      $buf .= " LIMIT $limit OFFSET $offset";
+    }
 
     $result = $this->db->query($buf)->result();
     $this->_last_query = $buf;
