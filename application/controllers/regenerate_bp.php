@@ -820,6 +820,30 @@ class Regenerate_BP extends CI_Controller
     }
 
     $this->createRatingColumns('bp_ratings_summary', $buf);
+
+    $this->createAbsTimeDiff('bp_ratings_summary', array(
+      'fr_date',
+      'dt_date',
+      'date',
+    ));
+
+    $this->createNormalizedFields('bp_ratings_summary', array(
+      'fr_count',
+      'fr_ra',
+      'fr_amount',
+      'fr_wa',
+      'fr_ba',
+      'dt_count',
+      'dt_ra',
+      'dt_amount',
+      'dt_wa',
+      'dt_ba',
+      'count',
+      'ra',
+      'amount',
+      'wa',
+      'ba',
+    ));
   }
 
   /**
