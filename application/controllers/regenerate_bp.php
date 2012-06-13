@@ -158,6 +158,26 @@ class Regenerate_BP extends CI_Controller
       LEFT JOIN bp_invited AS invited ON freelancers.user_id = invited.user_id
       LEFT JOIN users AS freelancer ON freelancers.user_id = freelancer.id;
     ', 'PRIMARY KEY (user_id)');
+
+    // add abs time diff fields
+    $this->createAbsTimeDiff('bp_freelancer_stats', array(
+      'winners_date',
+      'entered_date',
+      'applicants_date',
+      'worked_date',
+      'invited_date',
+      'last_active_date',
+      'registration_date',
+    ));
+
+    // add normalized fields
+    $this->createNormalizedFields('bp_freelancer_stats', array(
+      'winners_count',
+      'entered_count',
+      'applicants_count',
+      'worked_count',
+      'invited_count',
+    ));
   }
 
   /**
