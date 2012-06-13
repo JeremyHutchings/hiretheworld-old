@@ -1295,6 +1295,12 @@ class Regenerate_BP extends CI_Controller
       INNER JOIN bp_freelancers AS a ON u.id = a.user_id
       LEFT JOIN users_badges AS b1 ON a.user_id = b1.user_id AND b1.badge_id = 1;
     ', 'PRIMARY KEY (user_id)');
+
+    $this->createNormalizedFields('bp_user_stats', array(
+      'hourly_rate',
+      'availability',
+      'profile_completeness',
+    ));
   }
 
   /**
