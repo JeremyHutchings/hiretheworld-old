@@ -71,6 +71,9 @@
           <div class="posting-level-top">
               $30
               <p class="fine-print">$10 is credited towards your project</p>
+              <? if ($job->private): ?>
+              <p class="fine-print smalltext">Note: Choosing this option will make your project public.</p>
+            <? endif ?>
             </div>
           <? else: ?>
             <div class="posting-type">
@@ -79,6 +82,9 @@
             </div>
             <div class="posting-level-top">
               $20
+              <? if ($job->private): ?>
+              <p class="fine-print smalltext">Note: Choosing this option will make your project public.</p>
+            <? endif ?>
             </div>
           <? endif ?>
           <div class="posting-level-bottom"></div>

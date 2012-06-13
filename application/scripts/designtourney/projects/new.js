@@ -340,12 +340,22 @@ function changeBudgetType(type)
   // also uncheck relevant options
   $('#nda, #see, #ps').attr('checked', false).change();
 
-  // reset length back to 7
-  var length = 7;
+  // reset length back to 7 or 11, depending on type.
+
+  if (type == 'pro')
+  {
+    var length = 11;
+  }
+  else
+  {
+    var length = 7;
+  }
+
   $('#length').slider('value', length);
   $('input[name="length"]').val(length);
   $('#contest-timeline-length-days').html(length);
   $('#contest-timeline-length-value').html((length == 7) ? 'Included' : '$19');
+  $('#contest-timeline-length-value').html('Included');
 
   // reset prize amounts
   //var min_prize = $('input[name=budget_type_id]:checked').next('input[name=prize_amount]').val();
