@@ -452,7 +452,7 @@ class bp_sort extends BaseModel
         $this->u_03 = 'LOG10(cm.comment_total / LOG10(ABS(TIMESTAMPDIFF(SECOND, NOW(), cm.comment_date))))';
 
         // jobs completed
-        $this->f_04 = 'rs.fr_count';
+        $this->f_04 = 'fs.worked_count';
         $this->w_04 = -1;
         $this->m_04 = 'c';
         $this->n_04 = 0;
