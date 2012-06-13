@@ -44,3 +44,9 @@
 .project-posting .title-box {
   height:40px;
 }
+
+.project-posting span.hourly {
+  margin-left: 0.2em;
+  font-size: 60%;
+  color: #808080;
+}
