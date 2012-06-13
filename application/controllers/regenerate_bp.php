@@ -944,6 +944,24 @@ class Regenerate_BP extends CI_Controller
       FROM bp_ch_summary AS ch
       LEFT JOIN bp_hn_summary AS hn ON ch.user_id = hn.user_id;
     ', 'PRIMARY KEY (user_id)');
+
+    $this->createAbsTimeDiff('bp_de_summary', array(
+      'ch_date',
+      'hn_date',
+    ));
+
+    $this->createNormalizedFields('bp_de_summary', array(
+      'ch_project_count',
+      'ch_entry_count',
+      'ch_rating',
+      'ch_wilson',
+      'ch_bayes',
+      'hn_project_count',
+      'hn_entry_count',
+      'hn_rating',
+      'hn_wilson',
+      'hn_bayes',
+    ));
   }
 
   /**
