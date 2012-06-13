@@ -263,6 +263,15 @@ class Regenerate_BP extends CI_Controller
       WHERE tf.user_id IS NOT NULL OR td.user_id IS NOT NULL;
     ', 'PRIMARY KEY (user_id)');
 
+    // add abs time diff fields
+    $this->createAbsTimeDiff('bp_earned', array(
+      'fr_date',
+      'dt_date',
+      'single_date',
+      'multiple_date',
+      'earned_date',
+    ));
+
     // add normalized fields
     $this->createNormalizedFields('bp_earned', array(
       'fr_count',
@@ -1332,6 +1341,37 @@ class Regenerate_BP extends CI_Controller
   }
 
   /**
+   * add the absolute time difference between now and a date field
+   *
+   * Difference is in seconds.  Adds a new field prefixed with atdf_.
+   * If $normalize is true, also create normalized fields.
+   *
+   * @param string
+   * @param string|array
+   * @param bool
+   */
+  protected function createAbsTimeDiff($table, $field, $normalize = true)
+  {
+    // array adapter
+    if (is_array($field))
+    {
+      foreach ($field AS $f)
+      {
+        $this->{__FUNCTION__}($table, $f);
+      }
+
+      return;
+    }
+
+    // normal function start
+    $this->createRatingColumns($table, array(
+      "atdf_$field" => "ABS(TIMESTAMPDIFF(SECOND, NOW(), $field))"
+    ));
+
+    $this->createNormalizedFields($table, "atdf_$field");
+  }
+
+  /**
    * add normalized fields to table
    *
    * Only works with numeric fields (not dates).  For date support, we
@@ -1348,7 +1388,7 @@ class Regenerate_BP extends CI_Controller
    * calculate percentile.
    *
    * @param string
-   * @param string
+   * @param string|array
    */
   protected function createNormalizedFields($table, $field)
   {
@@ -1357,7 +1397,7 @@ class Regenerate_BP extends CI_Controller
     {
       foreach ($field AS $f)
       {
-        $this->createNormalizedFields($table, $f);
+        $this->{__FUNCTION__}($table, $f);
       }
 
       return;
