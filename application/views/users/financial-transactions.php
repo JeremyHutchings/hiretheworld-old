@@ -204,7 +204,7 @@
         </tr>
         <tr>
           <th>Debits</th>
-          <td>- <?= money($total_debits) ?></td>
+          <td>- <span class="costalign"><?= money($total_debits) ?></span></td>
         </tr>
         <tr>
           <th>Balance</th>
