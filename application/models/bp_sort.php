@@ -15,42 +15,26 @@ class bp_sort extends BaseModel
   // db attributes
   /** @var integer */
   var $id;
-  /** @var boolean */
-  var $t_fs; // freelancer stats
-  /** @var boolean */
-  var $t_ea; // earned
-   /** @var boolean */
-  var $t_cts; // comment time stats
-  /** @var boolean */
-  var $t_cm; // comments
-  /** @var boolean */
-  var $t_rs; // ratings summary
-  /** @var boolean */
-  var $t_sos; // social summary
-  /** @var boolean */
-  var $t_des; // design entry summary
-  /** @var boolean */
-  var $t_sks; // skill summary
-  /** @var boolean */
-  var $t_ad; // addresses
-  /** @var boolean */
-  var $t_ec; // employer count
-  /** @var boolean */
-  var $t_us; // user stats
+  /** @var char sorting direction 'a' or 'd' */
+  var $dir;
 
   // sort factor configuration
-  // - sf: field: must be prefixed with table alias
-  // - sw: weight: series is skipped if weight is 0, null, or otherwise
-  //       empty
-  // - sm: null handling mode
-  //       - empty: leave nulls as-is
-  //       - c: convert null to sn value
-  // - sn: value of null
-  var $sf_01;
-  var $sw_01;
-  var $sm_01;
-  var $sn_01;
+  // - f: field: must be prefixed with table alias
+  // - w: weight: series is skipped if weight is 0, null, or otherwise
+  //      empty
+  // - m: null handling mode
+  //      - empty: leave nulls as-is
+  //      - c: convert null to sn value
+  // - n: value of null
+  // - u: user (sql) function
+  var $f_01;
+  var $w_01;
+  var $m_01;
+  var $n_01;
+  var $u_01;
 
+  // maximum number of weighting fields
+  static $_WFIELDS = 1;
 
   // Any NON-DB Attribute MUST start with _
   /** @var string table name */
@@ -171,6 +155,7 @@ class bp_sort extends BaseModel
     $buf = '';
     $buf .= "SELECT t.user_id FROM $temp_table AS t";
     $buf .= $this->createJoins();
+    $buf .= $this->getSortExpr();
 echo $buf;
     $result = $this->db->query($buf)->result();
 
@@ -186,18 +171,6 @@ echo $buf;
   }
 
   /**
-   * initialize default sorting profile
-   *
-   * If $name is null, load the default sorting profile.
-   *
-   * @param string
-   */
-  public function initProfile($name = null)
-  {
-    $this->t_ea = true;
-  }
-
-  /**
    * create left joins for runSort
    *
    * Assume that the temporary master join table is aliased as 't'.
@@ -208,10 +181,13 @@ echo $buf;
   {
     $temp_table = 't';
 
+    // get join tables
+    $join_tables = $this->getJoinTables();
+
     $buf = '';
     foreach (self::$_T_ALIAS as $alias => $table)
     {
-      if ($this->{"t_$alias"})
+      if (isset($join_tables[$alias]))
       {
         $buf .= " LEFT JOIN $table AS $alias ON $temp_table.user_id = $alias.user_id";
       }
@@ -219,6 +195,129 @@ echo $buf;
     }
 
     return $buf;
+  }
+
+  /**
+   * get join tables from weighting fields
+   *
+   * Return array of aliases ($table alias => 1).
+   *
+   * @return array
+   */
+  protected function getJoinTables()
+  {
+    $buf = array();
+    for ($i = 1; $i <= self::$_WFIELDS; $i++)
+    {
+      $num = sprintf("%02d", $i);
+
+      // only accept non-empty fields
+      if (empty($this->{"f_$num"}) || empty($this->{"w_$num"}))
+      {
+        continue;
+      }
+
+      // extract alias
+      if (preg_match('/^(\w+)\.(\w+)/', $this->{"f_$num"}, $matches))
+      {
+        $buf[$matches[1]] = 1;
+      }
+
+    }
+
+    return $buf;
+  }
+
+  /**
+   * get sorting expression
+   *
+   * @return string
+   */
+  protected function getSortExpr()
+  {
+    $buf = array();
+    for ($i = 1; $i <= self::$_WFIELDS; $i++)
+    {
+      $num = sprintf("%02d", $i);
+
+      // only accept non-empty fields
+      if (empty($this->{"f_$num"}) || empty($this->{"w_$num"}))
+      {
+        continue;
+      }
+
+      // confirm valid alias
+      if (preg_match('/^(\w+)\.(\w+)/', $this->{"f_$num"}, $matches))
+      {
+        // must be a valid field
+        if (!isset(self::$_T_ALIAS[$matches[1]]))
+        {
+          continue;
+        }
+
+      }
+      else
+      {
+        continue;
+      }
+
+      // add to sorting expression
+      $f = $this->{"f_$num"};
+      $w = $this->{"w_$num"};
+      $m = $this->{"m_$num"};
+      $n = $this->{"n_$num"};
+      $u = $this->{"u_$num"};
+
+      if (empty($u))
+      {
+        switch ($m)
+        {
+          case 'c' :
+            $expr = "COALESCE($f, $n)";
+            break;
+          default :
+            $expr = $f;
+        }
+
+      }
+      else
+      {
+        $expr = $u;
+      }
+
+      $expr = '(' . $expr . ')' . '*' . $w;
+
+      $buf[] = '(' . $expr . ')';
+    }
+
+    // finally handle global ordering
+    $sql = ' ORDER BY ';
+    if (!empty($buf))
+    {
+      $sql .= implode('+', $buf) . ' ';
+      $sql .= (empty($this->dir) || (strtolower($this->dir) == 'a')) ? 'ASC' : 'DESC';
+      $sql .= ', ';
+    }
+
+    // default ordering is by user_id
+    $sql .= 't.user_id ASC ';
+
+    return $sql;
+  }
+
+  /**
+   * initialize default sorting profile
+   *
+   * If $name is null, load the default sorting profile.
+   *
+   * @param string
+   */
+  public function initProfile($name = null)
+  {
+    $this->f_01 = 'rs.wa';
+    $this->w_01 = -1;
+    $this->m_01 = 'c';
+    $this->n_01 = 0;
   }
 
 }
