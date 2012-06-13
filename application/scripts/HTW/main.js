@@ -448,6 +448,12 @@ $(function() {
   //   window.open("http://hiretheworld.zendesk.com/search?query=" + encodeURIComponent(searchTxt));
   // });
 
+  positionFooter();
+  $(window).resize(function()
+  {
+    positionFooter();
+  });
+
   // toggle image in profile
   $("div.toggleBtn").hover(function() {
     $(this).addClass("hover");
@@ -548,6 +554,29 @@ $(function() {
   });
 
 });
+
+/**
+ * positionFooter
+ *
+ * will create a dummy div before the footer to push the footer to the bottom of 
+ * the page
+ */
+function positionFooter()
+{
+  var footer = $('#sticky-footer');
+  var docHeight = $(document.body).height() - footer.height();
+  
+  if(docHeight < $(window).height())
+  {
+    var diff = $(window).height() - docHeight;
+    if(!$("#sticky-footer").length > 0)
+    {
+      $(".nav-footer").before('<div id="sticky-footer"></div>');
+    }
+    
+    $('#sticky-footer').height(diff);
+  }
+}
 
 $(window).load(function() {
   // this adds an ID to the "Copyright" spiel at the bottom of the page to
