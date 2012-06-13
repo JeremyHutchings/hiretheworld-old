@@ -10,6 +10,11 @@
     margin-left:30px;
 }
 
+#expectations ul
+{
+    margin-left:30px;
+}
+
 #expectations b
 {
     font-size: 150%;
@@ -31,9 +36,4 @@
 {
   margin-top: 20px;
   margin-bottom: 20px;
-}
-
-#expectations .insidehr
-{
-  width: 650px;
 }
