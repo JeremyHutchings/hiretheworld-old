@@ -1,9 +1,0 @@
-CREATE  TABLE `config_properties` (
-  `id` INT NOT NULL AUTO_INCREMENT ,
-  `key` VARCHAR(255) NULL ,
-  `value` VARCHAR(255) NULL ,
-  PRIMARY KEY (`id`) ,
-  INDEX `KEY` USING HASH (`key` ASC) ,
-  UNIQUE INDEX `key_UNIQUE` (`key` ASC) );
-
-INSERT INTO `config_properties` VALUES (1,'virtual_office_minimum_version','01.001.0000.00000');
