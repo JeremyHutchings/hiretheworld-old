@@ -1,3 +1,4 @@
+<? $terms = $assignment->application()->terms(); ?>
 <div id="contract-terms" class="span-18 prepend-1 append-bottom">
   <? if( $this->assignment->isEnded() ): ?>
     <span class="header-lg span-11 append-bottom">
@@ -19,7 +20,7 @@
 
     <span class="span-3-5 last header-normal">Estimated Delivery:</span>
     <span class="span-5 last header-lg">
-      <?= $assignment->application()->delivery() ?>
+      <?= $terms->delivery() ?>
     </span>
   </div>
 
@@ -41,12 +42,12 @@
       <?= $assignment->application()->bid('short') ?>
     </span>
 
-    <? if( $job->isFixed() ): ?>
+    <? if( $assignment->application()->terms()->isFixed() ): ?>
       <span class="span-3-5 last header-normal">
         Initial Escrow Deposit:
       </span>
       <span class="span-5 last header-lg">
-        <?= $assignment->application()->upfrontPayment() ?>
+        <?= $terms->upfrontPayment() ?>
       </span>
     <? else: ?>
       &nbsp;
@@ -58,7 +59,6 @@
       <span class="span-2 last header-normal">Tax:</span>
       <span class="span-5 prepend-quarter last tax">
         <?
-          $terms = $assignment->application()->terms();
           $increment = $terms->isHourly() ? 'hour' : ($terms->isPerUnit() ? $terms->getUnitName() : '');
           $tail = ($terms->isFixed()) ? '' : '/' . $increment;
         ?>
