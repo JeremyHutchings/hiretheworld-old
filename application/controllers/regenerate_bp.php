@@ -1156,6 +1156,19 @@ class Regenerate_BP extends CI_Controller
 
       WHERE t.user_id IS NOT NULL;
     ', 'PRIMARY KEY (user_id)');
+
+    $this->createNormalizedFields('bp_skill_summary', array(
+      'c1',
+      'c4',
+      'c5',
+      'c6',
+      'c8',
+      'c9',
+      'c25',
+      'c41',
+      'total',
+      'count',
+    ));
   }
 
   /**
@@ -1570,6 +1583,15 @@ class Regenerate_BP extends CI_Controller
     ")->row();
     $count = $row->count;
     $max = $row->max;
+
+    // no data in this field
+    if (($count == 0) || ($max == 0))
+    {
+      // clean up - should be unnecessary, but it doesn't hurt
+      $this->db->query("DROP TEMPORARY TABLE IF EXISTS $temp_table;");
+
+      return;
+    }
 
     // update table with normalized values
     $this->db->query("
