@@ -1265,6 +1265,16 @@ class Regenerate_BP extends CI_Controller
         multiple.user_id IS NOT NULL
     ', 'PRIMARY KEY (user_id)');
 
+    $this->createNormalizedFields('bp_employer_count', array(
+      'my',
+      'fr_single',
+      'fr_multiple',
+      'dt_single',
+      'dt_multiple',
+      'single',
+      'multiple',
+    ));
+
     // user profile
     $this->createTable('bp_user_stats', '
       SELECT
