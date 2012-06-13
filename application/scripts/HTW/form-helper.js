@@ -4,10 +4,14 @@ var baseURL = $('#base_url').val();
 function countChars(ev) {
   var current_length = $(this).val().length;
   var max_length = $(this).attr('maxlength');
-  var length_remaining = max_length - current_length;
+  var value = (current_length - $(this).val().replace(/(\r\n|\n|\r)/g,"").length);
+  console.log(value);
+  var length_remaining = max_length - current_length - value;
   var name = $(this).attr('name');
   var span = $('.char-count', 'label[for="'+name+'"]');
-  span.text(max_length - current_length);
+  span.text(length_remaining);
+
+  $(this).val($(this).val().substring(0,(max_length - value)));
 
   if( length_remaining < 10 && !span.hasClass('error') )
     span.addClass('error');
