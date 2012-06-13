@@ -1707,7 +1707,7 @@ class Users extends CI_Controller {
     $config['base_url'] = site_url('contractors/browse-by-category/ALL');
     $this->pagination->initialize($config);
 
-    if($page_number>$config['total_rows'])
+    if($page_number>$config['total_rows'] && $config['total_rows'] > 0)
       $page_number=$config['total_rows'];
 
     $data['page_number'] = $page_number;

@@ -26,17 +26,19 @@
 		        </div>
 		      </div>
 	  			<? foreach ($categories as $category): ?>
-	  				<div class="category-select">
-		  				<?= form_checkbox(array('name' => 'categories['.$category->id.']', 'value' => true, 'class' => 'category-checkbox', 'checked' => !empty($categoriesFilter[$category->id]))) ?>
-		  				<?= form_label($category->name, 'categories['.$category->id.']', array('class' => 'category-label')) ?>
-		  				<div class="skills-select<?=(empty($categoriesFilter[$category->id]) ? ' hidden' : '')?>">
-			          <select class="skills-dropdown" multiple="multiple" name="<?= 'skills['.$category->id.'][]' ?>" data-placeholder="Choose Skills" style="width:170px;">
-			            <? foreach($this->skill->categorySkills($category->id, false) as $skill): ?>
-			              <option value="<?= $skill->id ?>"<?=(empty($skillsFilter[$category->id][$skill->id]) ? '' : ' selected="selected"') ?> ><?= $skill->name ?></option>
-			            <? endforeach ?>
-			          </select>
-			        </div>
-			      </div>
+	  				<? if($category->id != 41): //exclude other ?>
+		  				<div class="category-select">
+			  				<?= form_checkbox(array('name' => 'categories['.$category->id.']', 'value' => true, 'class' => 'category-checkbox', 'checked' => !empty($categoriesFilter[$category->id]))) ?>
+			  				<?= form_label($category->name, 'categories['.$category->id.']', array('class' => 'category-label')) ?>
+			  				<div class="skills-select<?=(empty($categoriesFilter[$category->id]) ? ' hidden' : '')?>">
+				          <select class="skills-dropdown" multiple="multiple" name="<?= 'skills['.$category->id.'][]' ?>" data-placeholder="Choose Skills" style="width:170px;">
+				            <? foreach($this->skill->categorySkills($category->id, false) as $skill): ?>
+				              <option value="<?= $skill->id ?>"<?=(empty($skillsFilter[$category->id][$skill->id]) ? '' : ' selected="selected"') ?> ><?= $skill->name ?></option>
+				            <? endforeach ?>
+				          </select>
+				        </div>
+				      </div>
+				    <? endif ?>
 	  			<? endforeach ?>
 	  			<div class="options">
             <?
