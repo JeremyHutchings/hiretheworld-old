@@ -444,11 +444,11 @@ class bp_sort extends BaseModel
         $this->n_01 = 0;
 
         // last active date
-        $this->f_02 = 'fs.last_active_date';
-        $this->w_02 = -0.05;
+        $this->f_02 = 'fs.nl_atdf_last_active_date';
+        $this->w_02 = -1;
         $this->m_02 = 'c';
         $this->n_02 = 0;
-        $this->u_02 = 'LOG10(ABS(TIMESTAMPDIFF(SECOND, NOW(), fs.last_active_date)))';
+        $this->u_02 = '1 - fs.nl_atdf_last_active_date';
 
         // comment activity
         $this->f_03 = 'cm.comment_date';
@@ -458,8 +458,8 @@ class bp_sort extends BaseModel
         $this->u_03 = 'LOG10(cm.comment_total / LOG10(ABS(TIMESTAMPDIFF(SECOND, NOW(), cm.comment_date))))';
 
         // jobs completed
-        $this->f_04 = 'fs.worked_count';
-        $this->w_04 = -1;
+        $this->f_04 = 'fs.nl_worked_count';
+        $this->w_04 = -10;
         $this->m_04 = 'c';
         $this->n_04 = 0;
 
