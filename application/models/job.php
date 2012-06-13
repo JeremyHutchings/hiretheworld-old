@@ -511,15 +511,17 @@ class Job extends BaseProject
    *
    * @return {boolean}
    */
-  public function apiGet( $user, $id = 0 )
+  public function apiGet( $user, $conditions = array() )
   {
     $userId = self::checkId($user);
     if( !$userId ) return array();
 
-    $conditions = array(
+    $condition = array(
       'provider_' => array('sql' => '(exists (select * from fr_assignments where fr_assignments.job_id = fr_jobs.id and fr_assignments.provider_id = '.$userId.'))')
     );
-    if( $id ) $conditions['id'] = $id;
+
+    $conditions = array_merge($conditions, $condition);
+
     $ret = $this->get($conditions, null, null, null, 'array', self::$_API_FIELDS);
 
     return $ret;

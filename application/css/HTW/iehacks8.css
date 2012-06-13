@@ -15,3 +15,9 @@
 #start-a-contest textarea {
   background: none;
 }
+
+#post-a-job div.features a.action {
+  width: 184px;
+  margin-left: 5px;
+  font-size: 120%;
+}

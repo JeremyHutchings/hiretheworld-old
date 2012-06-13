@@ -439,7 +439,7 @@ class HTW_User extends BaseModel
       if( !empty($keyword) )
         $conditions['skill_search'] = array('sql' => "(
           exists (
-            select * from users_skills us, skills ss where us.skill_id=ss.id and us.user_id=users.id and ss.name like '%$keyword%'
+            select * from users_skills us, skills_and_subcategories ss where us.skill_id=ss.id and us.user_id=users.id and ss.name like '%$keyword%'
           )
         )");
       unset($conditions['skill']);
@@ -451,7 +451,7 @@ class HTW_User extends BaseModel
     {
       $keyword = $conditions['skill'];
       if( !empty($keyword) )
-        $conditions['search'] = array('sql' => "(concat(first_name, ' ', last_name, ' ', user_name) like '%$keyword%' or exists (select * from users_skills us, skills ss where us.skill_id=ss.id and us.user_id=users.id ss.name like '%$keyword%'))");
+        $conditions['search'] = array('sql' => "(concat(first_name, ' ', last_name, ' ', user_name) like '%$keyword%' or exists (select * from users_skills us, skills_and_subcategories ss where us.skill_id=ss.id and us.user_id=users.id ss.name like '%$keyword%'))");
       unset($conditions['search']);
     }
 
@@ -642,20 +642,31 @@ class HTW_User extends BaseModel
    */
   public function displayName($showUsername = true)
   {
-    if( $this->show_name )
+    $CI = &get_instance();
+    if ( $this->isPrivate() && ($this->id != $CI->auth_user->id) && !$CI->auth_user->loggedIn())
     {
-      if ($showUsername)
-      {
-        return ucfirst( $this->first_name ).' '.ucfirst( $this->last_name ).' ('.$this->user_name.')';
-      }
-      else
-      {
-        return ucfirst( $this->first_name ).' '.ucfirst( $this->last_name );
-      }
+      return 'Private User';
     }
+
     else
     {
-      return $this->user_name;
+      if( $this->show_name )
+      {
+        if ($showUsername)
+        {
+          return ucfirst( $this->first_name ).' '.ucfirst( $this->last_name ).' ('.$this->user_name.')';
+        }
+
+        else
+        {
+          return ucfirst( $this->first_name ).' '.ucfirst( $this->last_name );
+        }
+      }
+
+      else
+      {
+        return $this->user_name;
+      }
     }
   }
 
@@ -2736,6 +2747,11 @@ class HTW_User extends BaseModel
   public function avatar($size = 120, $avatar_type = null)
   {
     $CI = &get_instance();
+    if ( $this->isPrivate() && ($this->id != $CI->auth_user->id) && !$CI->auth_user->loggedIn())
+    {
+      return site_url('/application/images/privateuser.png');
+    }
+
     if( is_null($avatar_type) ) $avatar_type = $this->avatar_type;
 
     if( $avatar_type == self::$_AVATAR_TYPES['Hiretheworld'] )
@@ -4675,6 +4691,49 @@ class HTW_User extends BaseModel
 
     $this->last_active = date('Y-m-d H:i:s');
     $this->save();
+
+    $this->recordSessionLength();
+  }
+
+  /**
+   * record session length
+   *
+   * Called from recordActivity.  Table session_length does not have an
+   * associated model and is only used for analysis.
+   */
+  protected function recordSessionLength()
+  {
+    // session timeout is how many minutes the user is inactive before
+    // we consider the session inactive (and start a new session)
+    $session_timeout = 30 * 60;
+
+    $now = time();
+    $now_str = date('Y-m-d H:i:s', $now);
+
+    // get the last user session time if it exists
+    $row = $this->db
+      ->where('user_id', $this->id)
+      ->order_by('modified', 'DESC')
+      ->limit(1)
+      ->get('session_length')->row();
+
+    if (empty($row) || (strtotime($row->modified) + $session_timeout < $now))
+    {
+      // session doesn't exist or is expired
+      $this->db->insert('session_length', array(
+        'user_id' => $this->id,
+        'time_begin' => $now_str,
+        'modified' => $now_str
+      ));
+    }
+    else
+    {
+      // session exists: update current session
+      $row->modified = $now_str;
+      $row->update_count++;
+      $this->db->where('id', $row->id)->update('session_length', $row);
+    }
+
   }
 
   /**
@@ -4781,10 +4840,15 @@ class HTW_User extends BaseModel
   * updateVOLastUpdate
   * updates the users last use update sent date for Virtual Office to now
   *
+  * @param string version The string representation of the version as passed by the client
+  *
   * @return true if save was successful
   **/
-  public function updateVOLastUpdate()
+  public function updateVOLastUpdate($version = false)
   {
+    if(!empty($version))
+      $this->vo_version = $version;
+
     $this->vo_last_update = date('Y-m-d H:i:s');
     return $this->save();
   }

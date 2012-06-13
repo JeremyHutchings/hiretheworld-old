@@ -87,17 +87,21 @@ class Jobs extends CI_Controller {
       $this->load->helper('string_helper');
       $this->load->helper('text');
 
+      $cat = ($this->job->subcategory()->category()->id == 41) ? 'Other Custom' : $this->job->subcategory()->category()->name;
+      $title = $this->job->title;
+      $string = $title . ' - ' . $cat . ' Projects';
+
       $data['job'] = $this->job;
       $data['fileObj'] = $this->file;
 
-      $data['canonical'] = current_url();
+      $data['canonical'] = current_page();
       $data['assets'] = get_assets('freelance/jobs/view');
       $data['job_comments'] = $this->job->comments($this->auth_user->isModerator());
       $data['job_commentObject'] = $this->comment;
       $data['job_parentObject'] = $this->parent;
       $data['view'] = 'jobs/view';
       $data['page'] = 'description';
-      $data['page_title'] = $this->job->title;
+      $data['page_title'] = $string;
       $data['common_description'] = false;
       $data['page_description'] = 'HiretheWorld Freelance Project: '.character_limiter($this->job->description, 125);
       set_OG_data($this->job, $data);
@@ -125,8 +129,8 @@ class Jobs extends CI_Controller {
       $data['icon'] = $this->terms->getTypeIcon();
       $data['job_type'] = $this->terms->job_type;
       $data['upfront'] = $this->terms->upfrontPayment();
-      $data['bid'] = money($this->terms->bid(), true);
-      $data['workload'] = (isset($this->terms->workload) && $this->terms->workload != 0 ) ? contract_terms::$_WORK_LOADS[$this->terms->workload] : '';
+      $data['bid'] = money($this->terms->bid(), false);
+      $data['workload'] = (isset($this->terms->workload) && $this->terms->workload != 0 ) ? $this->terms->workload : 'Not set';
       $data['unit_name'] = $this->terms->getUnitName();
       $data['interval'] = $this->terms->interval;
       $data['deadline'] = date('M j, Y g:ia', strtotime($this->terms->estimated_end_date));
@@ -269,6 +273,8 @@ class Jobs extends CI_Controller {
 
       if( $this->job->deleted )
         $this->job->clear();
+
+
 
       // If there actually is a job that corresponds to their cookies, then display a message ...
       if( $this->job->exists() and !$step and !$clear_cookie )
@@ -473,7 +479,7 @@ class Jobs extends CI_Controller {
 
     $this->job->populate( $this->input );
 
-    if( $this->auth_user->loggedIn() and !$this->job->owner()->exists() )
+    if( $this->auth_user->loggedIn() and !$this->job->owner()->exists() and !$this->auth_user->isHacked() )
       $this->job->owner_id = $this->auth_user->id;
 
     // Let's setup the features and budget types for this job
@@ -578,6 +584,11 @@ class Jobs extends CI_Controller {
       $budgetType = $this->job->budgetType();
       if( $budgetType['name'] == 'Highlighted' )
       {
+        if ($this->job->private)
+        {
+          $this->job->private = 0;
+          $this->job->save();
+        }
         foreach( $this->job->features('existing') as $feature )
         {
           if( $this->job->inBudgetType($feature, true) )
@@ -902,9 +913,17 @@ class Jobs extends CI_Controller {
   public function changeVisibility($id)
   {
     $this->job->read($id);
+    $budgetType = $this->job->budgetType();
 
     if( $this->auth_user->owns($this->job) )
     {
+      if( $budgetType['name'] == 'Highlighted' )
+      {
+        $this->session->set_usermsg(4, 'Highlighted postings must remain public.');
+        redirect('freelance/jobs/'.$this->job->id);
+        return;
+      }
+
       $this->job->private = !$this->job->private;
       $this->job->save();
 

@@ -6,7 +6,7 @@
           <div class="table-cell first header-cell last span-22">
             <div class = "append-bottom"  itemscope="itemscope" itemtype="http://schema.org/Person">
               <div class = "span-2 relative" id = "avatar-container">
-                  <img itemprop="image" class="avatar" src="<?= site_url('application/images/home/profile.jpg') ?>" alt =""/>
+                  <img itemprop="image" class="avatar" src="<?= site_url('application/images/privateuser.png') ?>" alt =""/>
               </div>
               <div class ="span-18 prepend-quarter last">
                 <h1 class = "span-18 last header-xlg left" itemprop="name">This user has a private profile.</h1>

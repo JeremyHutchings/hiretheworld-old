@@ -19,6 +19,7 @@ class htw_debug
 
   public function dump($v, $t='')
   {
+
     if( $this->_debugging )
     {
       echo $t . '<pre>';
@@ -50,5 +51,17 @@ class htw_debug
   public function off()
   {
     $this->_debugging = false;
+  }
+
+  public function error($v, $t = '')
+  {
+    ob_start();
+    $this->dump($v,$t);
+    $err = ob_get_contents();
+    ob_end_clean();
+
+    $err = str_replace('\n', "\r\n", $err);
+
+    error_log($err);
   }
 }

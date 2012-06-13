@@ -797,7 +797,7 @@ class Projects extends CI_Controller {
         $data['view'] = 'projects/view';
 
         $rel_links = $this->pagination->prev_next_links();
-        $data['canonical'] = current_url();
+        $data['canonical'] = current_page();
         $data['rel_next'] = $rel_links['next'];
         $data['rel_prev'] = $rel_links['prev'];
 
@@ -1455,6 +1455,7 @@ class Projects extends CI_Controller {
       {
         $this->project->length += project::$_EXTEND_FREE_LENGTH;
         $this->project->extend_type .= project::$_EXTEND_FREE_CHAR;
+        $this->project->changeStatus(project::$_STATUS['Open']);
 
         $this->project->save();
         $this->session->set_usermsg(2, 'Your contest has been extended by 1 day!');
