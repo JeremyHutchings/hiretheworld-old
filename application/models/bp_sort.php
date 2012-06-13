@@ -179,7 +179,7 @@ class bp_sort extends BaseModel
     // Create a name for the temporary table we'll be using.  The name
     // doesn't really matter too much as long as two tables of the same
     // name do not exist for the same instance.
-    $temp_table = 'tmp_bp_sort_' . substr(md5(microtime()), 0, 8);
+    $temp_table = 'bp_tmp_sort_' . substr(md5(microtime()), 0, 8);
 
     // drop table if it exists - too bad for anyone we collided with...
     $this->db->query("DROP TEMPORARY TABLE IF EXISTS $temp_table;");
@@ -241,7 +241,7 @@ class bp_sort extends BaseModel
     $this->_last_query = $buf;
     if ($this->_debug)
     {
-      $this->_last_query = preg_replace('/tmp_bp_sort_\w+/', 'bp_freelancers', $this->_last_query);
+      $this->_last_query = preg_replace('/bp_tmp_sort_\w+/', 'bp_freelancers', $this->_last_query);
     }
 
     // clean up - should be unnecessary, but it doesn't hurt
@@ -355,6 +355,12 @@ class bp_sort extends BaseModel
       $n = $this->{"n_$num"};
       $u = $this->{"u_$num"};
 
+      // n should not be null
+      if (($n !== 0) && empty($n))
+      {
+        $n = 0;
+      }
+
       if (empty($u))
       {
         switch ($m)
@@ -432,7 +438,6 @@ class bp_sort extends BaseModel
     {
       case 'overall':
         // employer ratings
-
         $this->f_01 = 'rs.wa';
         $this->w_01 = -1;
         $this->m_01 = 'c';
@@ -447,10 +452,23 @@ class bp_sort extends BaseModel
 
         // comment activity
         $this->f_03 = 'cm.comment_date';
-        $this->w_03 = -5;
+        $this->w_03 = -0.1;
         $this->m_03 = 'c';
         $this->n_03 = 0;
-        $this->u_03 = 'LOG10(10 - LOG10(ABS(TIMESTAMPDIFF(SECOND, NOW(), cm.comment_date))) * cm.comment_total)';
+        $this->u_03 = 'LOG10(cm.comment_total / LOG10(ABS(TIMESTAMPDIFF(SECOND, NOW(), cm.comment_date))))';
+
+        // jobs completed
+        $this->f_04 = 'rs.fr_count';
+        $this->w_04 = -1;
+        $this->m_04 = 'c';
+        $this->n_04 = 0;
+
+        // social clicks
+        $this->f_05 = 'sos.date';
+        $this->w_05 = -1;
+        $this->m_05 = 'c';
+        $this->n_05 = 0;
+        $this->u_05 = 'sos.total_clicks / LOG10(ABS(TIMESTAMPDIFF(SECOND, NOW(), sos.date)))';
 
         break;
       default:

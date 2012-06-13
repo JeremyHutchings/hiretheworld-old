@@ -158,6 +158,26 @@ class Regenerate_BP extends CI_Controller
       LEFT JOIN bp_invited AS invited ON freelancers.user_id = invited.user_id
       LEFT JOIN users AS freelancer ON freelancers.user_id = freelancer.id;
     ', 'PRIMARY KEY (user_id)');
+
+    // add abs time diff fields
+    $this->createAbsTimeDiff('bp_freelancer_stats', array(
+      'winners_date',
+      'entered_date',
+      'applicants_date',
+      'worked_date',
+      'invited_date',
+      'last_active_date',
+      'registration_date',
+    ));
+
+    // add normalized fields
+    $this->createNormalizedFields('bp_freelancer_stats', array(
+      'winners_count',
+      'entered_count',
+      'applicants_count',
+      'worked_count',
+      'invited_count',
+    ));
   }
 
   /**
@@ -262,6 +282,31 @@ class Regenerate_BP extends CI_Controller
 
       WHERE tf.user_id IS NOT NULL OR td.user_id IS NOT NULL;
     ', 'PRIMARY KEY (user_id)');
+
+    // add abs time diff fields
+    $this->createAbsTimeDiff('bp_earned', array(
+      'fr_date',
+      'dt_date',
+      'single_date',
+      'multiple_date',
+      'earned_date',
+    ));
+
+    // add normalized fields
+    $this->createNormalizedFields('bp_earned', array(
+      'fr_count',
+      'fr_amount',
+      'dt_count',
+      'dt_amount',
+      'single_count',
+      'single_amount',
+      'multiple_count',
+      'multiple_amount',
+      'earned_count',
+      'earned_amount',
+      'repeats',
+      'weighted_repeats'
+    ));
   }
 
   /**
@@ -1313,6 +1358,139 @@ class Regenerate_BP extends CI_Controller
     $sql = preg_replace('/(\s)(bp_\w)/', '$1tmp_$2', $sql);
 
     return $this->db->query($sql);
+  }
+
+  /**
+   * add the absolute time difference between now and a date field
+   *
+   * Difference is in seconds.  Adds a new field prefixed with atdf_.
+   * If $normalize is true, also create normalized fields.
+   *
+   * @param string
+   * @param string|array
+   * @param bool
+   */
+  protected function createAbsTimeDiff($table, $field, $normalize = true)
+  {
+    // array adapter
+    if (is_array($field))
+    {
+      foreach ($field AS $f)
+      {
+        $this->{__FUNCTION__}($table, $f);
+      }
+
+      return;
+    }
+
+    // normal function start
+    $this->createRatingColumns($table, array(
+      "atdf_$field" => "ABS(TIMESTAMPDIFF(SECOND, NOW(), $field))"
+    ));
+
+    $this->createNormalizedFields($table, "atdf_$field");
+  }
+
+  /**
+   * add normalized fields to table
+   *
+   * Only works with numeric fields (not dates).  For date support, we
+   * need to convert date columns into numerics first.
+   *
+   * prefix with
+   * - nl: normalize linear
+   * - np: normalize percentile
+   *
+   * Percentile is based on the sort order which uses user_id as the
+   * final arbiter.
+   *
+   * Use the auto-increment id in the generated temporary table to
+   * calculate percentile.
+   *
+   * @param string
+   * @param string|array
+   */
+  protected function createNormalizedFields($table, $field)
+  {
+    // array adapter
+    if (is_array($field))
+    {
+      foreach ($field AS $f)
+      {
+        $this->{__FUNCTION__}($table, $f);
+      }
+
+      return;
+    }
+
+    // normal function start
+    $table = trim($table);
+    $tmp_bp_table =  (isset($this->rename_list[$table])) ? 'tmp_' . $table : $table;
+
+    // Create a name for the temporary table we'll be using.  The name
+    // doesn't really matter too much as long as two tables of the same
+    // name do not exist for the same instance.
+    $temp_table = 'bp_tmp_calc_' . substr(md5($table . $field . microtime()), 0, 8);
+
+    // drop table if it exists - too bad for anyone we collided with...
+    $this->db->query("DROP TEMPORARY TABLE IF EXISTS $temp_table;");
+
+    // create temporary table
+    $buf = "
+      CREATE TEMPORARY TABLE $temp_table
+      (
+        tmp_id INTEGER NOT NULL AUTO_INCREMENT,
+        user_id INTEGER NOT NULL,
+        amt DOUBLE NOT NULL,
+        tmp_nl DOUBLE NOT NULL DEFAULT 0,
+        tmp_np DOUBLE NOT NULL DEFAULT 0,
+        PRIMARY KEY (tmp_id),
+        UNIQUE KEY user_id (user_id)
+      ) ENGINE=MyISAM";
+    $buf .= ' ';
+
+    // extract $field from $table into $temp_table
+    $buf .= "
+      SELECT
+        NULL AS tmp_id,
+        user_id,
+        $field AS amt
+      FROM $tmp_bp_table
+      WHERE $field IS NOT NULL
+      ORDER BY $field";
+
+    $this->db->query($buf);
+
+    // get max and count of $field
+    $row = $this->db->query("
+      SELECT
+        COUNT(amt) AS count,
+        MAX(amt) AS max
+      FROM $temp_table;
+    ")->row();
+    $count = $row->count;
+    $max = $row->max;
+
+    // update table with normalized values
+    $this->db->query("
+      UPDATE $temp_table
+      SET
+        tmp_nl = amt / $max,
+        tmp_np = tmp_id / $count;
+    ");
+
+    // join the results back into the source table
+    $this->addRatingColumns($table, "nl_$field, np_$field");
+    $this->db->query("
+      UPDATE $tmp_bp_table AS b
+      INNER JOIN $temp_table AS t ON b.user_id = t.user_id
+      SET
+        b.nl_$field = t.tmp_nl,
+        b.np_$field = t.tmp_np
+    ");
+
+    // clean up - should be unnecessary, but it doesn't hurt
+    $this->db->query("DROP TEMPORARY TABLE IF EXISTS $temp_table;");
   }
 
   /**
