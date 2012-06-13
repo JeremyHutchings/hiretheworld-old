@@ -70,7 +70,7 @@
                 <? foreach($featuredSkills as $skill): ?>
                   <div class="featured-skill" id = "body">
                     <?= form_hidden('skill_id', $skill->id) ?>
-                    <a <? if (!$edit): ?>href="<?= site_url('contractors/browse-by-category/featured_skill/'.$skill->id) ?>"<? endif ?> class = "action yellow narrow small append-bottom1"><?= htmlentities($skill->name) ?></a>
+                    <a <? if (!$edit): ?>href="<?= site_url('contractors/browse-by-category/'.$skill->skill_url) ?>"<? endif ?> class = "action yellow narrow small append-bottom1"><?= htmlentities($skill->name) ?></a>
                   </div>
                 <? endforeach ?>
               <? endif ?>

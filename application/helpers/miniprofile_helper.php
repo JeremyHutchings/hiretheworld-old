@@ -1,12 +1,12 @@
 <?php  if ( ! defined('BASEPATH')) exit('No direct script access allowed');
 
   /**
-   * Returns an HTML fragment containing the mini-profile for this user.
+   * Load a view with a users mini profile
    *
-   * @param  boolean $scalable_content If true, featured skills will link to scalable content pages, if not, they link to freelancer search by skill
-   * @param  boolean $earned           Do you want to display the Total Earned?
-   * @param  string  $target           Applies the target attribute to the links in the mini-profile
-   * @return string                    HTML fragment containing the mini-profile
+   * @param  htw_user $user             The user whose miniprofile this is 
+   * @param  boolean  $scalable_content If true, featured skills will link to scalable content pages, if not, they link to freelancer search by skill
+   * @param  boolean  $earned           Do you want to display the Total Earned?
+   * @param  string   $target           Applies the target attribute to the links in the mini-profile
    */
   function getMiniProfile($user, $scalable_content = false, $earned = true, $target = '')
   {
@@ -25,6 +25,11 @@
     $ci->load->view('users/mini-profile', $data);
   }
 
+  /**
+   * Load a view with a users mini profile for the browse people page
+   *
+   * @param  htw_user $user             The user whose miniprofile this is 
+   */
   function getBrowseProfile($user)
   {
   	$ci = &get_instance();

@@ -82,8 +82,9 @@ $route['profile/privateProfile'] = 'users/privateProfile';
 // /THE LINE BELOW
 //$route['contractors/browse-by-category'] = 'users/browseCategories';
 $route['contractors/browse-by-category'] = 'users/browse';
-$route['contractors/browse-by-category/search'] = 'users/browse/search';
-$route['contractors/browse-by-category/(:any)/(:num)'] = 'users/browse/$1/$2';
+$route['contractors/browse-by-category/(:any)'] = 'users/browse/$1';
+// $route['contractors/browse-by-category/search'] = 'users/browse/search';
+// $route['contractors/browse-by-category/(:any)/(:num)'] = 'users/browse/$1/$2';
 $route['contractors/search/(:any)/(:num)'] = 'users/searchContractors/$1/$2';
 $route['contractors/search'] = 'users/searchContractors';
 

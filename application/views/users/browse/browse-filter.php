@@ -52,7 +52,6 @@
           </div>
 	  		</div>
 	  	</div>
-
 	  	<div class="filter">
 	  		<div class="filterHead<?=(empty($countriesFilter) ? ' up' : '') ?>">
 	  			More Options

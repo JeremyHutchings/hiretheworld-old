@@ -45,6 +45,10 @@ class PeopleFilter extends BaseModel
     $ci->load->helper(array('array', 'encoding'));
   }
 
+  /**
+  * Creates db where statements based on the current filter
+  *
+  */
   private function filterDB()
   {
     if(!empty($this->categories))
@@ -92,7 +96,14 @@ class PeopleFilter extends BaseModel
       $this->db->where_in('country_id', array_keys(json_decode($this->countries, true)));
   }
 
-  public function getUsers($offset = null)
+  /**
+  * Gets a list of users based on this filter
+  * @param int  the offset of the list for pagination
+  * @param int  the limit of the list for pagination
+  *
+  * @return array  returns an array of user ids 
+  */
+  public function getUsers($offset = null, $limit = 10)
   {
     $this->filterDB();    
 
@@ -101,9 +112,14 @@ class PeopleFilter extends BaseModel
                     ->join('bp_skills', 'bp_user_stats.user_id = bp_skills.user_id', 'left')
                     ->join('users_skills', 'bp_user_stats.user_id = users_skills.user_id', 'left')
                     ->where(array('has_avatar' => 1, 'has_blurb' => 1))
-                    ->limit(10, $offset)->get('bp_user_stats')->result();
+                    ->limit($limit, $offset)->get('bp_user_stats')->result();
   }
 
+  /**
+  * Counts the number of users who fit under this filter
+  *
+  * @return int  the number of users who are in this filter
+  */
   public function countUsers()
   {
     $this->filterDB();
@@ -117,7 +133,7 @@ class PeopleFilter extends BaseModel
   }
 
   /**
-   * automatically create a filter based on category/skills
+   * automatically create a filter based on category, skills or country
    *
    *
    * @return boolean true if automatic filter was applied
@@ -161,12 +177,13 @@ class PeopleFilter extends BaseModel
   }
 
   /**
-   * load default filter settings
+   * load default filter settings, attempts to load and autofilter first.
+   * If we want to add more default filters, switch off name into names that are all uppercase to distinguish from autofilters
+   * returns the resulting filter
    *
-   * Default filters can be embedded inside longer strings.  In that
-   * case, the default filter name will be enclosed inside parentheses.
+   * @param string  name of default setting
    *
-   * @param string name of default setting
+   * @return peoplefilter  This filter
    */
   public function defaultFilter($name = null)
   {
@@ -182,6 +199,14 @@ class PeopleFilter extends BaseModel
     return $this;
   }
 
+  /**
+  * Makes a filter based on the post data from the browse people page
+  * Returns the resulting filter
+  *
+  * @param array  The post data from the browse people page
+  *
+  * @return peoplefilter  This filter
+  */
   public function makeFilterFromPost($post)
   {
     if(!empty($post['all_categories']))

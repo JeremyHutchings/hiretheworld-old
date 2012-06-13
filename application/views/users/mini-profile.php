@@ -36,9 +36,8 @@
       </span>
       <?= starRating(round($user->feedbackScore('provider'))) ?>
     </div>
-    <? $miniDescription = (!empty($user->keyword_description) ? $user->keyword_description : $user->about);
-    $miniDescription = character_limiter($miniDescription, $limit); ?>
-    <p class="about left"><?=$miniDescription ?></p>
+    <? $miniDescription = (!empty($user->keyword_description) ? $user->keyword_description : $user->about)?>
+    <p class="about left"><?=character_limiter($miniDescription, $limit) ?></p>
     <? if(!empty($social)): ?>
       <div class="social">
         <? set_OG_data($user, $social) ?>
@@ -47,15 +46,13 @@
     <? endif ?>
     <hr>
   </div>
-  <? $featuredSkills = $user->getFeaturedSkills();
-    $skillsCount = count($featuredSkills);
-    $skills = '';
-    foreach ($featuredSkills as $index => $skill)
-    {
-      $skills.='<a href="'.(!empty($scalable_content) ? site_url('skill/'.$skill->skill_url) : site_url('users/newBrowse/'.$skill->skill_url)).'" class="action yellow small'.($index == $skillsCount-1 ? ' last' : '').'">'.$skill->name.'</a> ';
-    } ?>
-  <div class="skills"><?=$skills ?></div>
-
+  <? $featuredSkills = $user->getFeaturedSkills() ?>
+  <? $skillsCount = count($featuredSkills) ?>
+  <div class="skills">
+    <? foreach ($featuredSkills as $index => $skill): ?>
+      <a href="<?=(!empty($scalable_content) ? site_url('skill/'.$skill->skill_url) : site_url('users/newBrowse/'.$skill->skill_url)) ?>" class="action yellow small<?=($index == $skillsCount-1 ? ' last' : '') ?>"><?=$skill->name ?></a>
+    <? endforeach ?>
+  </div>
   <? if (!empty($relationship)):?>
     <div class="browse-provider-relationship container">
       <div class="provider-relationship-header">Your relationship with <?= $user->_html->displayName() ?>:</div>
@@ -127,5 +124,4 @@
       </div>
     </div>
   <? endif ?>
-
 </div>

@@ -1,4 +1,4 @@
-var base_url = $('#base_url').val() + 'users/newBrowse/all/';
+var base_url = $('#base_url').val() + 'contractors/browse-by-category/ALL/';
 
 function update(page_url) {
 	$('#ajax-loader').modal({
@@ -10,12 +10,10 @@ function update(page_url) {
 	  $('#user-list').html($(data).find('#user-list').html());
 	  $.modal.close();
 	  setupSocialHandlers();
-	  relationshipTooltips();
 	});
 }
 
 $(function () {
-
 	$('.pagination a').live('click', function (ev) {
 		ev.preventDefault();
 		update($(this).attr('href'));
