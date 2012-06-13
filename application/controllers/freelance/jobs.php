@@ -582,6 +582,11 @@ class Jobs extends CI_Controller {
       $budgetType = $this->job->budgetType();
       if( $budgetType['name'] == 'Highlighted' )
       {
+        if ($this->job->private)
+        {
+          $this->job->private = 0;
+          $this->job->save();
+        }
         foreach( $this->job->features('existing') as $feature )
         {
           if( $this->job->inBudgetType($feature, true) )
@@ -906,9 +911,17 @@ class Jobs extends CI_Controller {
   public function changeVisibility($id)
   {
     $this->job->read($id);
+    $budgetType = $this->job->budgetType();
 
     if( $this->auth_user->owns($this->job) )
     {
+      if( $budgetType['name'] == 'Highlighted' )
+      {
+        $this->session->set_usermsg(4, 'Highlighted postings must remain public.');
+        redirect('freelance/jobs/'.$this->job->id);
+        return;
+      }
+
       $this->job->private = !$this->job->private;
       $this->job->save();
 
