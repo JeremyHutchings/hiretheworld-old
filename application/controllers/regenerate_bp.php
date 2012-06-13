@@ -1457,7 +1457,7 @@ class Regenerate_BP extends CI_Controller
         $field AS amt
       FROM $tmp_bp_table
       WHERE $field IS NOT NULL
-      ORDER BY $field";
+      ORDER BY $field, user_id";
 
     $this->db->query($buf);
 
