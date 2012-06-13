@@ -409,4 +409,42 @@ class Scripts extends CI_Controller {
     $this->db->set('workload', 0)
              ->update('fr_contract_terms');
   }
+
+  /**
+  * Go throught all jobs, grab their category_id
+  * and save it in the db
+  */
+  public function addCategoryIds()
+  {
+    $this->load->model( array('job', 'assignment') );
+    $jobs = $this->db->where('subcategory_id IS NOT NULL', null)->get('fr_jobs')->result();
+    foreach( $jobs as $job )
+    {
+      $this->job->clear();
+      $this->job->load( $job );
+      $cat_id = $this->job->subcategory()->category()->id;
+
+      // Do an sql update, because I don't want to update the dates
+      // on the job
+      if( !empty( $cat_id ) )
+      {
+        $this->db->update('fr_jobs', array('category_id'=>$cat_id), array('id'=>$job->id) );
+        $this->db->update('projects', array('project_subcategory_id'=>$cat_id), array('project_job_id'=>$job->id, 'project_type'=>3) );
+      }
+    }
+
+    // Now do the same for assignments
+    $assignments = $this->db->where('project_type', 101)->get('projects')->result();
+    foreach( $assignments as $assignment )
+    {
+      $this->assignment->clear();
+      $this->assignment->read( $assignment->project_job_id );
+      $cat_id = $this->assignment->job()->subcategory()->category()->id;
+
+      if( !empty($cat_id) )
+      {
+        $this->db->update('projects', array('project_subcategory_id'=>$cat_id), array('project_job_id'=>$assignment->project_job_id, 'project_type'=>101) );
+      }
+    }
+  }
 }

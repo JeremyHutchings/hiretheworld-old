@@ -27,6 +27,8 @@ class Job extends BaseProject
   public $deliverables;
   /** @var integer */
   public $subcategory_id;
+  /** @var integer */
+  public $category_id;
   /** @var string : hourly / fixed budget type */
   public $type;
   /** @var integer */

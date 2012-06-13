@@ -1,0 +1,1 @@
+ALTER TABLE `fr_jobs`     ADD COLUMN `category_id` INT NULL AFTER `subcategory_id`;
