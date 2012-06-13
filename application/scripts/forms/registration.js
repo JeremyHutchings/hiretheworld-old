@@ -89,6 +89,7 @@ var registrationValidator = {
 
 $(function()
 {
+  var ipcon="";
 
   if($('div.add-credit-card-form').length > 0 && $('div#profile.container').length == 0)
   {
@@ -128,7 +129,10 @@ $(function()
         $('#registration_province_input_div').append(label);
         $('#registration_province_input_div').find('label').append('<span style="color: red;"> *</span>');
         $('#registration_province_input_div').append(select);
-        $('select[name="registration_provinceCode"]').autoFill( { type : 'province' } );
+        if( ipcon == $('select[name="registration_countryCode"]').val() )
+        {
+          $('select[name="registration_provinceCode"]').autoFill( { type : 'province' } );
+        }
       }
       else
       {
@@ -141,7 +145,11 @@ $(function()
         $('#registration_province_input_div').append(label);
         $('#registration_province_input_div').append(input);
         $('#registration_province_input_div').append(provinceCode);
-        $('input[name="registration_state"]').autoFill( { type : 'province' } );
+
+        if( ipcon == $('select[name="registration_countryCode"]').val() )
+        {
+          $('input[name="registration_state"]').autoFill( { type : 'province' } );
+        }
       }
       $('#registration_province_input_div').removeClass('hidden');
     });
@@ -150,6 +158,12 @@ $(function()
   $('select[name="registration_countryCode"]').change(function(ev)
   {
     ev.preventDefault();
+
+    if (ipcon == '')
+    {
+      ipcon = $('select[name="registration_countryCode"]').val();
+    }
+
     fillCountryCode($('select[name="registration_countryCode"]').val(), $('input[name="registration_country_code"]'));
   });
 

@@ -68,6 +68,7 @@ function validateNewCreditCardForm(f)
 
 $(function()
 {
+  var ipcon="";
   setRequired();
 
   $('input[name="cardNumber"]').keyup(validateNumericEntries);
@@ -130,10 +131,13 @@ $(function()
         $('#paypal_province_input_div').find('label').append('<span style="color: red;"> *</span>');
         $('#paypal_province_input_div').append(select);
 
-        select.autoFill( { type: 'province', callChange : true } );
-        select.change();
-        $('select[name="provinceCode"]').val(select.val());
-        $('select[name="provinceCode"]').change();
+        if( ipcon == $('select[name="countryCode"]').val() )
+        {
+          select.autoFill( { type: 'province', callChange : true } );
+          select.change();
+          $('select[name="provinceCode"]').val(select.val());
+          $('select[name="provinceCode"]').change();
+        }
       }
       else
       {
@@ -152,8 +156,11 @@ $(function()
         $('#paypal_province_input_div').append(label);
         $('#paypal_province_input_div').append(input);
 
-        $('input[name="state"]').autoFill( { type: 'province', callChange : true } );
-        $('input[name="state"]', input).change();
+        if( ipcon == $('select[name="countryCode"]').val() )
+        {
+          $('input[name="state"]').autoFill( { type: 'province', callChange : true } );
+          $('input[name="state"]', input).change();
+        }
       }
 
       if($('#province_input_div').length > 0)
@@ -178,6 +185,12 @@ $(function()
 
   $('select[name="countryCode"]').change(function(ev) {
     ev.preventDefault();
+
+    if (ipcon == '')
+    {
+      ipcon = $('select[name="countryCode"]').val();
+    }
+
     fillCountryCode($('select[name="countryCode"]').val());
   });
 
