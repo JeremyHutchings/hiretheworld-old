@@ -1,6 +1,6 @@
 <div id="content" class="container">
     <div id="expectations">
-        <h1>Welcome to HiretheWorld!</h1>
+        <h1>HiretheWorld's Community Expectations</h1>
         <p>To keep our community fair and competitive, we need to ensure all of our members understand what is expected of them:</p>
         <hr />
         <div class="insidehr">
@@ -18,7 +18,7 @@
                     <li>Accepting or encouraging payment outside of HiretheWorld.</li>
                     <li>Failing to report any attempt by another member to pay or accept payment outside of HiretheWorld.</li>
                 </ul>
-                <p>Your commitment to keeping payments going through HiretheWorld continues for the length of your relationship with clients found on HTW.</p>
+                <p><strong>Note:</strong> Your commitment to keeping payments going through HiretheWorld continues for the length of your relationship with clients found on HTW.</p>
             </div>
 
             <div class="heading">
@@ -35,7 +35,7 @@
                     <li>Contact information in any uploaded files</li>
                     <li>External links to other sites</li>
                 </ul>
-                <p>Note: Sharing this information after receiving a message from the employer is welcome.</p>
+                <p><strong>Note:</strong> Sharing this information after receiving a message from the employer is welcome.</p>
             </div>
 
             <div class="heading">
@@ -47,7 +47,7 @@
             <form id="disagree" action="<?= site_url("users/disagreeToTerms/$job_id") ?>"> </form>
             <div class="pgraph">
                 <ul>
-                    <li>Don't be shy, tell us what we can do to help build the world's best online work community.</li>
+                    <li>Don't be shy, tell us what we can do to help build the world's best online work community!</li>
                     <li>Feel free to call (1-888-771-9675), skype (evan.hiretheworld), or email (support@hiretheworld.com).</li>
                 </ul>
             </div>
