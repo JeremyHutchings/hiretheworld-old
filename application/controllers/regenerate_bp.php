@@ -159,7 +159,6 @@ class Regenerate_BP extends CI_Controller
       LEFT JOIN users AS freelancer ON freelancers.user_id = freelancer.id;
     ', 'PRIMARY KEY (user_id)');
 
-    // add abs time diff fields
     $this->createAbsTimeDiff('bp_freelancer_stats', array(
       'winners_date',
       'entered_date',
@@ -170,7 +169,6 @@ class Regenerate_BP extends CI_Controller
       'registration_date',
     ));
 
-    // add normalized fields
     $this->createNormalizedFields('bp_freelancer_stats', array(
       'winners_count',
       'entered_count',
@@ -283,7 +281,6 @@ class Regenerate_BP extends CI_Controller
       WHERE tf.user_id IS NOT NULL OR td.user_id IS NOT NULL;
     ', 'PRIMARY KEY (user_id)');
 
-    // add abs time diff fields
     $this->createAbsTimeDiff('bp_earned', array(
       'fr_date',
       'dt_date',
@@ -292,7 +289,6 @@ class Regenerate_BP extends CI_Controller
       'earned_date',
     ));
 
-    // add normalized fields
     $this->createNormalizedFields('bp_earned', array(
       'fr_count',
       'fr_amount',
@@ -430,6 +426,17 @@ class Regenerate_BP extends CI_Controller
       'bayes_next' => "ABS(TIMESTAMPDIFF(SECOND, ADDTIME(date, SEC_TO_TIME(bayes)), NOW()))"
     ));
 
+    $this->createAbsTimeDiff('bp_comment_time_stats', array(
+      'date',
+    ));
+
+    $this->createNormalizedFields('bp_comment_time_stats', array(
+      'count',
+      'average',
+      'bayes',
+      'bayes_next',
+    ));
+
     // freelance comments per job
     $this->createTable('bp_fr_comments', '
       SELECT f.user_id, t.job_id, COUNT(*) AS count, MAX(c.date) AS date
@@ -553,16 +560,46 @@ class Regenerate_BP extends CI_Controller
         dtpri.count AS dtpri_count, dtpri.total AS dtpri_total, dtpri.date AS dtpri_date, dtpri.dcount AS dtpri_dcount, dtpri.dtotal AS dtpri_dtotal, dtpri.ddate AS dtpri_ddate,
         COALESCE(fr.count, 0) + COALESCE(dtpub.count, 0) + COALESCE(dtpri.count, 0) AS comment_count,
         COALESCE(fr.total, 0) + COALESCE(dtpub.total, 0) + COALESCE(dtpri.total, 0) AS comment_total,
-        GREATEST(COALESCE(fr.date, 0), COALESCE(dtpub.date, 0), COALESCE(dtpri.date, 0)) AS comment_date,
+        CAST(GREATEST(COALESCE(fr.date, 0), COALESCE(dtpub.date, 0), COALESCE(dtpri.date, 0)) AS DATETIME) AS comment_date,
         COALESCE(fr.dcount, 0) + COALESCE(dtpub.dcount, 0) + COALESCE(dtpri.dcount, 0) AS comment_dcount,
         COALESCE(fr.dtotal, 0) + COALESCE(dtpub.dtotal, 0) + COALESCE(dtpri.dtotal, 0) AS comment_dtotal,
-        GREATEST(COALESCE(fr.ddate, 0), COALESCE(dtpub.ddate, 0), COALESCE(dtpri.ddate, 0)) AS comment_ddate
+        CAST(IF(fr.ddate IS NULL AND dtpub.ddate IS NULL AND dtpri.ddate IS NULL, NULL, GREATEST(COALESCE(fr.ddate, 0), COALESCE(dtpub.ddate, 0), COALESCE(dtpri.ddate, 0))) AS DATETIME) AS comment_ddate
       FROM bp_freelancers AS a
       LEFT JOIN bp_fr_comment_stats AS fr ON a.user_id = fr.user_id
       LEFT JOIN bp_dt_pub_comment_stats AS dtpub ON a.user_id = dtpub.user_id
       LEFT JOIN bp_dt_pri_comment_stats AS dtpri ON a.user_id = dtpri.user_id
       WHERE fr.user_id IS NOT NULL OR dtpub.user_id IS NOT NULL OR dtpri.user_id IS NOT NULL
     ', 'PRIMARY KEY (user_id)');
+
+    $this->createAbsTimeDiff('bp_comments', array(
+      'fr_date',
+      'fr_ddate',
+      'dtpub_date',
+      'dtpub_ddate',
+      'dtpri_date',
+      'dtpri_ddate',
+      'comment_date',
+      'comment_ddate',
+    ));
+
+    $this->createNormalizedFields('bp_comments', array(
+      'fr_count',
+      'fr_total',
+      'fr_dcount',
+      'fr_dtotal',
+      'dtpub_count',
+      'dtpub_total',
+      'dtpub_dcount',
+      'dtpub_dtotal',
+      'dtpri_count',
+      'dtpri_total',
+      'dtpri_dcount',
+      'dtpri_dtotal',
+      'comment_count',
+      'comment_total',
+      'comment_dcount',
+      'comment_dtotal',
+    ));
   }
 
   /**
@@ -783,6 +820,30 @@ class Regenerate_BP extends CI_Controller
     }
 
     $this->createRatingColumns('bp_ratings_summary', $buf);
+
+    $this->createAbsTimeDiff('bp_ratings_summary', array(
+      'fr_date',
+      'dt_date',
+      'date',
+    ));
+
+    $this->createNormalizedFields('bp_ratings_summary', array(
+      'fr_count',
+      'fr_ra',
+      'fr_amount',
+      'fr_wa',
+      'fr_ba',
+      'dt_count',
+      'dt_ra',
+      'dt_amount',
+      'dt_wa',
+      'dt_ba',
+      'count',
+      'ra',
+      'amount',
+      'wa',
+      'ba',
+    ));
   }
 
   /**
@@ -883,6 +944,24 @@ class Regenerate_BP extends CI_Controller
       FROM bp_ch_summary AS ch
       LEFT JOIN bp_hn_summary AS hn ON ch.user_id = hn.user_id;
     ', 'PRIMARY KEY (user_id)');
+
+    $this->createAbsTimeDiff('bp_de_summary', array(
+      'ch_date',
+      'hn_date',
+    ));
+
+    $this->createNormalizedFields('bp_de_summary', array(
+      'ch_project_count',
+      'ch_entry_count',
+      'ch_rating',
+      'ch_wilson',
+      'ch_bayes',
+      'hn_project_count',
+      'hn_entry_count',
+      'hn_rating',
+      'hn_wilson',
+      'hn_bayes',
+    ));
   }
 
   /**
@@ -974,6 +1053,27 @@ class Regenerate_BP extends CI_Controller
         GROUP BY s.user_id
       ) AS r ON s.user_id = r.user_id
     ', 'PRIMARY KEY (user_id)');
+
+    $this->createAbsTimeDiff('bp_social_summary', array(
+      'c_date',
+      'r_date',
+      'date',
+    ));
+
+    $this->createNormalizedFields('bp_social_summary', array(
+      'c_count',
+      'c_total_types',
+      'c_total_pages',
+      'c_total_clicks',
+      'r_count',
+      'r_total_types',
+      'r_total_pages',
+      'r_total_clicks',
+      'count',
+      'total_types',
+      'total_pages',
+      'total_clicks',
+    ));
   }
 
   /**
@@ -1056,6 +1156,19 @@ class Regenerate_BP extends CI_Controller
 
       WHERE t.user_id IS NOT NULL;
     ', 'PRIMARY KEY (user_id)');
+
+    $this->createNormalizedFields('bp_skill_summary', array(
+      'c1',
+      'c4',
+      'c5',
+      'c6',
+      'c8',
+      'c9',
+      'c25',
+      'c41',
+      'total',
+      'count',
+    ));
   }
 
   /**
@@ -1152,6 +1265,16 @@ class Regenerate_BP extends CI_Controller
         multiple.user_id IS NOT NULL
     ', 'PRIMARY KEY (user_id)');
 
+    $this->createNormalizedFields('bp_employer_count', array(
+      'my',
+      'fr_single',
+      'fr_multiple',
+      'dt_single',
+      'dt_multiple',
+      'single',
+      'multiple',
+    ));
+
     // user profile
     $this->createTable('bp_user_stats', '
       SELECT
@@ -1172,6 +1295,12 @@ class Regenerate_BP extends CI_Controller
       INNER JOIN bp_freelancers AS a ON u.id = a.user_id
       LEFT JOIN users_badges AS b1 ON a.user_id = b1.user_id AND b1.badge_id = 1;
     ', 'PRIMARY KEY (user_id)');
+
+    $this->createNormalizedFields('bp_user_stats', array(
+      'hourly_rate',
+      'availability',
+      'profile_completeness',
+    ));
   }
 
   /**
@@ -1457,7 +1586,7 @@ class Regenerate_BP extends CI_Controller
         $field AS amt
       FROM $tmp_bp_table
       WHERE $field IS NOT NULL
-      ORDER BY $field";
+      ORDER BY $field, user_id";
 
     $this->db->query($buf);
 
@@ -1470,6 +1599,15 @@ class Regenerate_BP extends CI_Controller
     ")->row();
     $count = $row->count;
     $max = $row->max;
+
+    // no data in this field
+    if (($count == 0) || ($max == 0))
+    {
+      // clean up - should be unnecessary, but it doesn't hurt
+      $this->db->query("DROP TEMPORARY TABLE IF EXISTS $temp_table;");
+
+      return;
+    }
 
     // update table with normalized values
     $this->db->query("
