@@ -1035,6 +1035,27 @@ class Regenerate_BP extends CI_Controller
         GROUP BY s.user_id
       ) AS r ON s.user_id = r.user_id
     ', 'PRIMARY KEY (user_id)');
+
+    $this->createAbsTimeDiff('bp_social_summary', array(
+      'c_date',
+      'r_date',
+      'date',
+    ));
+
+    $this->createNormalizedFields('bp_social_summary', array(
+      'c_count',
+      'c_total_types',
+      'c_total_pages',
+      'c_total_clicks',
+      'r_count',
+      'r_total_types',
+      'r_total_pages',
+      'r_total_clicks',
+      'count',
+      'total_types',
+      'total_pages',
+      'total_clicks',
+    ));
   }
 
   /**
