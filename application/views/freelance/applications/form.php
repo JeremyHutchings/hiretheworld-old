@@ -157,12 +157,6 @@
               </select>
             </div>
           </div>
-          <div class="term-row workload-row <?= !$job->isHourly() ? 'hidden' : '' ?>">
-            <div class="term-title header-xlg">Hours per week:</div>
-            <div class="term-value">
-              <?= form_dropdown('workload', job::$_WORK_LOADS, $job->workload, 'id="workload" class="required"') ?>
-            </div>
-          </div>
           <? if( $job->isHourly() ) : ?>
             <div class="term-row bid-row">
               <div class="term-title header-xlg">Rate:</div>

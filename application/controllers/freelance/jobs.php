@@ -87,6 +87,10 @@ class Jobs extends CI_Controller {
       $this->load->helper('string_helper');
       $this->load->helper('text');
 
+      $cat = ($this->job->subcategory()->category()->id == 41) ? 'Other Custom' : $this->job->subcategory()->category()->name;
+      $title = $this->job->title;
+      $string = $title . ' - ' . $cat . ' Projects';
+
       $data['job'] = $this->job;
       $data['fileObj'] = $this->file;
 
@@ -97,7 +101,7 @@ class Jobs extends CI_Controller {
       $data['job_parentObject'] = $this->parent;
       $data['view'] = 'jobs/view';
       $data['page'] = 'description';
-      $data['page_title'] = $this->job->title;
+      $data['page_title'] = $string;
       $data['common_description'] = false;
       $data['page_description'] = 'HiretheWorld Freelance Project: '.character_limiter($this->job->description, 125);
       set_OG_data($this->job, $data);
@@ -125,8 +129,8 @@ class Jobs extends CI_Controller {
       $data['icon'] = $this->terms->getTypeIcon();
       $data['job_type'] = $this->terms->job_type;
       $data['upfront'] = $this->terms->upfrontPayment();
-      $data['bid'] = money($this->terms->bid(), true);
-      $data['workload'] = (isset($this->terms->workload) && $this->terms->workload != 0 ) ? contract_terms::$_WORK_LOADS[$this->terms->workload] : '';
+      $data['bid'] = money($this->terms->bid(), false);
+      $data['workload'] = (isset($this->terms->workload) && $this->terms->workload != 0 ) ? $this->terms->workload : 'Not set';
       $data['unit_name'] = $this->terms->getUnitName();
       $data['interval'] = $this->terms->interval;
       $data['deadline'] = date('M j, Y g:ia', strtotime($this->terms->estimated_end_date));
@@ -578,6 +582,11 @@ class Jobs extends CI_Controller {
       $budgetType = $this->job->budgetType();
       if( $budgetType['name'] == 'Highlighted' )
       {
+        if ($this->job->private)
+        {
+          $this->job->private = 0;
+          $this->job->save();
+        }
         foreach( $this->job->features('existing') as $feature )
         {
           if( $this->job->inBudgetType($feature, true) )
@@ -718,6 +727,7 @@ class Jobs extends CI_Controller {
         $job_cookie_name = $this->input->post('cookie_name');
 
       $job_cookie_expire = 0;
+      $cookie_object = new stdClass();
       $cookie_object->id = 0;
       $job_cookie = pre_ci_encode_encrypt_object( $cookie_object );
       $res = setcookie($job_cookie_name, $job_cookie, time() + $job_cookie_expire, '/');
@@ -901,9 +911,17 @@ class Jobs extends CI_Controller {
   public function changeVisibility($id)
   {
     $this->job->read($id);
+    $budgetType = $this->job->budgetType();
 
     if( $this->auth_user->owns($this->job) )
     {
+      if( $budgetType['name'] == 'Highlighted' )
+      {
+        $this->session->set_usermsg(4, 'Highlighted postings must remain public.');
+        redirect('freelance/jobs/'.$this->job->id);
+        return;
+      }
+
       $this->job->private = !$this->job->private;
       $this->job->save();
 
@@ -1128,6 +1146,34 @@ class Jobs extends CI_Controller {
     $return = $this->skill->categorySkills($category_id);
     $data['data'] = json_encode($return);
     $this->load->view('ajax-response', $data);
+  }
+
+  /**
+  * Record the chosen social incentive
+  * for a job and also apply the reward
+  * Users get to pick what they want applied
+  * to their project. 
+  */
+  public function addIncentive()
+  {
+    $this->job->read( $this->input->post('job_id') );
+    $this->job->initialize( $this->job->budget_type_id );
+	
+    // If the job doesn't exists or I'm not the owner
+    // I've already claimed my incentive, then I should not be here
+    if( !$this->job->exists() || !$this->auth_user->owns($this->job) || $this->job->hasIncentive() )
+    {
+      redirect( $this->history->pop() );
+      return;
+    }
+    $this->load->model('socialincentive', 'si');
+    $this->si->source_id = $this->job->id;
+    $this->si->source_type = socialincentive::sourceType('job')->id;
+    $this->si->incentive_id = socialincentive::incentive( $this->input->post('incentive_id') )->id;
+    $this->si->created = date('Y-m-d H:i:s');
+    $this->si->saveForJob( $this->job );
+    $this->session->set_usermsg(2, 'Your project has been upgraded! Thanks for sharing');
+    redirect( $this->history->pop() );
   }
 
   /*****************************************************************

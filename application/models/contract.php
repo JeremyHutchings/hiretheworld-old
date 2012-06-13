@@ -125,10 +125,12 @@ class Contract extends BaseModel
   // Map model's fields to API request's fields
   public static $_API_FIELDS = array(
     'fr_candidates.id'              => 'id',
+    'fr_candidates.job_id'          => 'job_id',
     'fr_candidates.provider_title'  => 'name',
     'fr_candidates.terms_id'        => 'terms_id',
     'fr_contract_terms.interval'    => 'update_interval',
-    'fr_contract_terms.project_timeline'    => 'project_timeline'
+    'fr_contract_terms.project_timeline'    => 'project_timeline',
+    'fr_contract_terms.workload'    => 'workload'
   );
 
   /**
@@ -192,14 +194,14 @@ class Contract extends BaseModel
    *
    * @return {boolean}
    */
-  public function apiGet( $user, $id = 0 )
+  public function apiGet( $user, $conditions = array() )
   {
     $userId = self::checkId($user);
     if( !$userId ) return array();
 
-    $this->db->join('fr_contract_terms', 'fr_candidates.id = fr_contract_terms.application_id');
-    $conditions = array('provider_id' => $userId);
-    if( $id ) $conditions['id'] = $id;
+    $this->db->join('fr_contract_terms', 'fr_candidates.terms_id = fr_contract_terms.id');
+    $condition = array('provider_id' => $userId);
+    $conditions = array_merge($conditions, $condition);
     $ret = $this->get($conditions, null, null, null, 'array', self::$_API_FIELDS);
 
     return $ret;

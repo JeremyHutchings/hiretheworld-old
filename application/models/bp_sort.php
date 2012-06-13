@@ -1,0 +1,416 @@
+<?php if( ! defined('BASEPATH') ) exit('No direct script access allowed');
+/**
+ * sorting support for bp_* tables
+ *
+ * Database fields represent different sorting criteria and weighting.
+ *
+ * @package Application
+ * @subpackage Models
+ */
+class bp_sort extends BaseModel
+{
+  // $t_* fields correspond to main aggregate tables to join on
+  // - see browse people technical document
+
+  // db attributes
+  /** @var integer */
+  var $id;
+  /** @var char sorting direction 'a' or 'd' */
+  var $dir;
+
+  // sort factor configuration
+  // - f: field: must be prefixed with table alias
+  // - w: weight: series is skipped if weight is 0, null, or otherwise
+  //      empty
+  // - m: null handling mode
+  //      - empty: leave nulls as-is
+  //      - c: convert null to sn value
+  // - n: value of null
+  // - u: user (sql) function
+  var $f_01;
+  var $w_01;
+  var $m_01;
+  var $n_01;
+  var $u_01;
+
+  var $f_02;
+  var $w_02;
+  var $m_02;
+  var $n_02;
+  var $u_02;
+
+  var $f_03;
+  var $w_03;
+  var $m_03;
+  var $n_03;
+  var $u_03;
+
+  // maximum number of weighting fields
+  static $_WFIELDS = 3;
+
+  // Any NON-DB Attribute MUST start with _
+  /** @var string table name */
+  var $_table;
+
+  // keep track of last query
+  var $_last_query;
+
+  // debug flag
+  var $_debug = false;
+
+  // map of alias to table names
+  static $_T_ALIAS = array(
+    'fs'  => 'bp_freelancer_stats',
+    'ea'  => 'bp_earned',
+    'cts' => 'bp_comment_time_stats',
+    'cm'  => 'bp_comments',
+    'rs'  => 'bp_ratings_summary',
+    'sos' => 'bp_social_summary',
+    'des' => 'bp_de_summary',
+    'sks' => 'bp_skill_summary',
+    'ad'  => 'bp_addresses',
+    'ec'  => 'bp_employer_count',
+    'us'  => 'bp_user_stats',
+  );
+
+  /**
+   * calls parent constructor
+   */
+  function __construct()
+  {
+    parent::__construct();
+    $this->_table = '';
+  }
+
+  /**
+   * return $this->_last_query
+   *
+   * @return string
+   */
+  public function last_query()
+  {
+    return $this->_last_query;
+  }
+
+  /**
+   * intercept a codeigniter query and puts the query into a temporary
+   * table
+   *
+   * Expects $this->db to be properly populated.  Calls the functions
+   * db->_compile_select and db->_reset_select.  These may be protected
+   * in future versions of CodeIgniter, and we'll have to deal with it
+   * then (probably by making the functions public).
+   *
+   * The pre-populated state of $this->db is required to select a single
+   * field as `user_id`.  This field will be dumped into a temporary
+   * table with primary key on user_id so user_id must be unique.
+   *
+   * Runs the extracted query through CREATE TEMPORARY TABLE, and join
+   * the result into the sorting tables.  After extracting the result
+   * array, delete the temporary table.
+   *
+   * This model is also expected to have a sort criteria loaded before
+   * runSort is called.  This means that the table name and limits
+   * should not be embedded inside the 'get', but should be set by
+   * calls to db->from() and db->limit().
+   *
+   * If $sql is set, use $sql instead of $this->db.  If $sql is an
+   * array, use that to populate the temporary table.  If $sql is an
+   * array, the array will be bulk inserted as a single sql statement.
+   * This statement is subject to sql's maximum packet size (currently
+   * 16MB).  This array will be passed into CodeIgniter's insert_batch
+   * (which will be slower).
+   *
+   * If $return_array is true, run the return array through
+   * extract_subelements_from_array.
+   *
+   * @param string|array
+   * @param return_array boolean
+   * @return array
+   */
+  public function runSort($sql = null, $return_array = false)
+  {
+    if (empty($sql))
+    {
+      $sql = $this->db->_compile_select();
+      $this->db->_reset_select();
+    }
+
+    // just in case codeigniter decides to insert a trailing semi-colon
+    // for some reason...
+    if (is_string($sql))
+    {
+      $sql = preg_replace('/([^;])\s*$/', '$1;', $sql);
+    }
+
+    // Create a name for the temporary table we'll be using.  The name
+    // doesn't really matter too much as long as two tables of the same
+    // name do not exist for the same instance.
+    $temp_table = 'tmp_bp_sort_' . substr(md5(microtime()), 0, 8);
+
+    // drop table if it exists - too bad for anyone we collided with...
+    $this->db->query("DROP TEMPORARY TABLE IF EXISTS $temp_table;");
+
+    // create temporary table
+    $buf = '';
+    $buf .= "CREATE TEMPORARY TABLE $temp_table";
+    $buf .= "(PRIMARY KEY (user_id))";
+    $buf .= "ENGINE=MyISAM";
+    $buf .= ' ';
+
+    if (is_string($sql))
+    {
+      $buf .= $sql;
+      $this->db->query($buf);
+    }
+    elseif (is_array($sql))
+    {
+      // run create table query first
+      $this->db->query($buf);
+
+      // insert array through code igniter's bulk insert
+      $this->db->insert_batch($temp_table, $sql);
+    }
+    else
+    {
+      // unsupported
+      return array();
+    }
+
+    // join temp table with sort tables
+    // - we're doing non-standard stuff, so we're not going to use
+    //   active record
+    $buf = '';
+    $buf .= "SELECT t.user_id";
+    $buf .= ($this->_debug) ? ', u.user_name, ' . $this->getSortExpr(true) : '';
+    $buf .= " FROM $temp_table AS t";
+    $buf .= ($this->_debug) ? " INNER JOIN users AS u ON t.user_id = u.id" : '';
+    $buf .= $this->createJoins();
+    $buf .= $this->getSortExpr();
+
+    $result = $this->db->query($buf)->result();
+    $this->_last_query = $buf;
+    if ($this->_debug)
+    {
+      $this->_last_query = preg_replace('/tmp_bp_sort_\w+/', 'bp_freelancers', $this->_last_query);
+    }
+
+    // clean up - should be unnecessary, but it doesn't hurt
+    $this->db->query("DROP TEMPORARY TABLE IF EXISTS $temp_table;");
+
+    if ($return_array)
+    {
+      $result = extract_subelements_from_array($result, 'user_id');
+    }
+
+    return $result;
+  }
+
+  /**
+   * create left joins for runSort
+   *
+   * Assume that the temporary master join table is aliased as 't'.
+   *
+   * @return string
+   */
+  protected function createJoins()
+  {
+    $temp_table = 't';
+
+    // get join tables
+    $join_tables = $this->getJoinTables();
+
+    $buf = '';
+    foreach (self::$_T_ALIAS as $alias => $table)
+    {
+      if (isset($join_tables[$alias]))
+      {
+        $buf .= " LEFT JOIN $table AS $alias ON $temp_table.user_id = $alias.user_id";
+      }
+
+    }
+
+    return $buf;
+  }
+
+  /**
+   * get join tables from weighting fields
+   *
+   * Return array of aliases ($table alias => 1).
+   *
+   * @return array
+   */
+  protected function getJoinTables()
+  {
+    $buf = array();
+    for ($i = 1; $i <= self::$_WFIELDS; $i++)
+    {
+      $num = sprintf("%02d", $i);
+
+      // only accept non-empty fields
+      if (empty($this->{"f_$num"}) || empty($this->{"w_$num"}))
+      {
+        continue;
+      }
+
+      // extract alias
+      if (preg_match('/^(\w+)\.(\w+)/', $this->{"f_$num"}, $matches))
+      {
+        $buf[$matches[1]] = 1;
+      }
+
+    }
+
+    return $buf;
+  }
+
+  /**
+   * get sorting expression
+   *
+   * If $debug is true, generate expressions as fields.
+   *
+   * @return string
+   */
+  protected function getSortExpr($debug = false)
+  {
+    $buf = array();
+    for ($i = 1; $i <= self::$_WFIELDS; $i++)
+    {
+      $num = sprintf("%02d", $i);
+
+      // only accept non-empty fields
+      if (empty($this->{"f_$num"}) || empty($this->{"w_$num"}))
+      {
+        continue;
+      }
+
+      // confirm valid alias
+      if (preg_match('/^(\w+)\.(\w+)/', $this->{"f_$num"}, $matches))
+      {
+        // must be a valid field
+        if (!isset(self::$_T_ALIAS[$matches[1]]))
+        {
+          continue;
+        }
+
+      }
+      else
+      {
+        continue;
+      }
+
+      // add to sorting expression
+      $f = $this->{"f_$num"};
+      $w = $this->{"w_$num"};
+      $m = $this->{"m_$num"};
+      $n = $this->{"n_$num"};
+      $u = $this->{"u_$num"};
+
+      if (empty($u))
+      {
+        switch ($m)
+        {
+          case 'c' :
+            $expr = "COALESCE($f, $n)";
+            break;
+          default :
+            $expr = $f;
+        }
+
+      }
+      else
+      {
+        switch ($m)
+        {
+          case 'c' :
+            $expr = "COALESCE($u, $n)";
+            break;
+          default :
+            $expr = $u;
+        }
+
+      }
+
+      $expr = '(' . $expr . ')' . '*' . $w;
+
+      $buf[] = '(' . $expr . ')';
+    }
+
+    // intercept expression buffer for debug
+    if ($debug)
+    {
+      $sql = '';
+      $i = 1;
+      foreach ($buf as $expr)
+      {
+        $num = sprintf("%02d", $i);
+        $i++;
+
+        $sql .= (empty($sql)) ? '' : ', ';
+        $sql .= $expr . " AS dbg_$num";
+      }
+
+      return ' ' . $sql . ', ' . implode('+', $buf) . ' AS dbg_total';
+    }
+
+    // finally handle global ordering
+    $sql = ' ORDER BY ';
+    if (!empty($buf))
+    {
+      $sql .= implode('+', $buf) . ' ';
+      $sql .= (empty($this->dir) || (strtolower($this->dir) == 'a')) ? 'ASC' : 'DESC';
+      $sql .= ', ';
+    }
+
+    // default ordering is by user_id
+    $sql .= 't.user_id ASC ';
+
+    return $sql;
+  }
+
+  /**
+   * initialize default sorting profile
+   *
+   * If $name is null, load the default sorting profile.
+   *
+   * @param string
+   */
+  public function initProfile($name = null)
+  {
+    $this->clear();
+
+    switch ($name)
+    {
+      case 'overall':
+        // employer ratings
+
+        $this->f_01 = 'rs.wa';
+        $this->w_01 = -1;
+        $this->m_01 = 'c';
+        $this->n_01 = 0;
+
+        // last active date
+        $this->f_02 = 'fs.last_active_date';
+        $this->w_02 = -0.05;
+        $this->m_02 = 'c';
+        $this->n_02 = 0;
+        $this->u_02 = 'LOG10(ABS(TIMESTAMPDIFF(SECOND, NOW(), fs.last_active_date)))';
+
+        // comment activity
+        $this->f_03 = 'cm.comment_date';
+        $this->w_03 = -5;
+        $this->m_03 = 'c';
+        $this->n_03 = 0;
+        $this->u_03 = 'LOG10(10 - LOG10(ABS(TIMESTAMPDIFF(SECOND, NOW(), cm.comment_date))) * cm.comment_total)';
+
+        break;
+      default:
+        $this->f_01 = 'rs.wa';
+        $this->w_01 = -1;
+        $this->m_01 = 'c';
+        $this->n_01 = 0;
+    }
+
+  }
+
+}
