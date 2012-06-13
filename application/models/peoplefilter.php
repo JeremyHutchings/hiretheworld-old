@@ -9,7 +9,7 @@
  */
 class PeopleFilter extends BaseModel
 {
-	// db attributes;
+  // db attributes;
   /** @var integer */
   var $id;
   /** @var integer */
@@ -101,18 +101,25 @@ class PeopleFilter extends BaseModel
   * @param int  the offset of the list for pagination
   * @param int  the limit of the list for pagination
   *
-  * @return array  returns an array of user ids 
+  * @return array  returns an array of user ids
   */
   public function getUsers($offset = null, $limit = 10)
   {
-    $this->filterDB();    
+    $this->filterDB();
 
-    return $this->db->select('DISTINCT bp_user_stats.user_id', false)
-                    ->join('bp_addresses', 'bp_user_stats.user_id = bp_addresses.user_id', 'left')
-                    ->join('bp_skills', 'bp_user_stats.user_id = bp_skills.user_id', 'left')
-                    ->join('users_skills', 'bp_user_stats.user_id = users_skills.user_id', 'left')
-                    ->where(array('has_avatar' => 1, 'has_blurb' => 1))
-                    ->limit($limit, $offset)->get('bp_user_stats')->result();
+    $this->db->select('DISTINCT bp_user_stats.user_id', false)
+      ->join('bp_addresses', 'bp_user_stats.user_id = bp_addresses.user_id', 'left')
+      ->join('bp_skills', 'bp_user_stats.user_id = bp_skills.user_id', 'left')
+      ->join('users_skills', 'bp_user_stats.user_id = users_skills.user_id', 'left')
+      ->where(array('has_avatar' => 1, 'has_blurb' => 1))
+      ->from('bp_user_stats');
+
+    $ci = &get_instance();
+    $bp_sort = $ci->load->model_temp('bp_sort', true);
+    $bp_sort->initProfile('overall');
+
+    $result = $bp_sort->runSort();
+    return $result;
   }
 
   /**
@@ -168,7 +175,7 @@ class PeopleFilter extends BaseModel
       $this->skills = json_encode(array($skill[0]->category_id => array($skill[0]->id => 1)));
       return true;
     }
-    else 
+    else
     {
       $this->name = 'ALL';
       $this->categories = json_encode(array('all' => 1));
@@ -218,7 +225,7 @@ class PeopleFilter extends BaseModel
           $skills['all'][$skill_id] = 1;
         }
       }
-    } 
+    }
     elseif(!empty($post['categories']))
     {
       $this->categories = json_encode($post['categories']);
@@ -239,7 +246,7 @@ class PeopleFilter extends BaseModel
     if(!empty($skills))
     {
       $this->skills = json_encode($skills);
-    } 
+    }
 
     if(!empty($post['hourly_range']))
     {
