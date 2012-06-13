@@ -5565,4 +5565,53 @@ class HTW_User extends BaseModel
       }
       return false;
    }
+
+  /**
+   * Returns the time of the latest contest entry from this user
+   *
+   * @return string The time of the last entry from this user
+   */
+  public function lastContestEntry()
+  {
+    $this->db->select('date')->where('designer_id', $this->id)->limit(1);
+    $query = $this->db->get('dt_entries');
+    $result = $query->result();
+    if(!empty($result) && !empty($result->date))
+      return $result->date;
+
+    return 'Never';
+  }
+
+  /**
+   * Returns the last time the user did freelance work calculated as the maximum of:
+   *    Last Virtual Office Update
+   *    Last Started Project
+   *    Last Finisued Project
+   *
+   * @return string The time of the last freelance work from this user
+   */
+  public function lastFreelanceWork()
+  {
+
+  }
+
+  /**
+   * Gets the time of the last contest entry from the user and the last time they did freelancer work.
+   *
+   * @return string Returns the most recent of the two times
+   */
+  public function lastWorked()
+  {
+    $contestTime = lastContestEntry();
+    $freelanceTime = lastFreelanceWork();
+
+    if($contestTime == 'Never')
+      return $freelanceTime;
+    else if($freelanceTime == 'Never')
+      return $contestTime;
+    if($contestTime >= $freelanceTime)
+      return $contestTime;
+    else
+      return $freelanceTime;
+  }
 }
