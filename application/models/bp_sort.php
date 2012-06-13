@@ -179,7 +179,7 @@ class bp_sort extends BaseModel
     // Create a name for the temporary table we'll be using.  The name
     // doesn't really matter too much as long as two tables of the same
     // name do not exist for the same instance.
-    $temp_table = 'tmp_bp_sort_' . substr(md5(microtime()), 0, 8);
+    $temp_table = 'bp_tmp_sort_' . substr(md5(microtime()), 0, 8);
 
     // drop table if it exists - too bad for anyone we collided with...
     $this->db->query("DROP TEMPORARY TABLE IF EXISTS $temp_table;");
@@ -241,7 +241,7 @@ class bp_sort extends BaseModel
     $this->_last_query = $buf;
     if ($this->_debug)
     {
-      $this->_last_query = preg_replace('/tmp_bp_sort_\w+/', 'bp_freelancers', $this->_last_query);
+      $this->_last_query = preg_replace('/bp_tmp_sort_\w+/', 'bp_freelancers', $this->_last_query);
     }
 
     // clean up - should be unnecessary, but it doesn't hurt
