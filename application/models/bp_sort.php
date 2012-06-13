@@ -355,6 +355,12 @@ class bp_sort extends BaseModel
       $n = $this->{"n_$num"};
       $u = $this->{"u_$num"};
 
+      // n should not be null
+      if (($n !== 0) && empty($n))
+      {
+        $n = 0;
+      }
+
       if (empty($u))
       {
         switch ($m)
