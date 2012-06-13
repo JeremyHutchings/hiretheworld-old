@@ -1593,31 +1593,6 @@ class Users extends CI_Controller {
     }
   }
 
-  public function browseCategories()
-  {
-    $this->load->model('category', 'category', true);
-    $this->load->model('contract', 'candidate', true);
-    $this->load->model('subcategory', 'subcategory', true);
-    $data['categories'] = $this->category->all(category::$_TYPES['category'], true);
-    $data['contractors'] = array();
-    $data['searching'] = false;
-    $data['filter_parameters']['search'] = null;
-
-    $data['categoryObject'] = $this->category;
-    $data['subcategoryObject'] = $this->subcategory;
-    $data['contractorObject'] = $this->fr_user;
-
-    $data['assets'] = get_assets('users/browse');
-    $data['view'] = 'users/browse-view';
-    $data['view_tab'] = 'users/browse-provider-category';
-    $data['page'] = 'provider-category';
-    $data['page_title'] = 'Browse People';
-    $data['page_subtitle'] = ' ';
-    $data['page_description'] = 'World&#8217;s best freelancers for your creative needs! Post a project for free and hire professionals from all over the globe.';
-
-    $this->load->view('includes/main', $data);
-  }
-
   public function inviteContractor($job_id)
   {
     $this->load->model('job', 'job', true);
@@ -1711,10 +1686,10 @@ class Users extends CI_Controller {
       $page_number=$config['total_rows'];
 
     $data['page_number'] = $page_number;
-    $data['assets'] = get_assets('users/newBrowse');
+    $data['assets'] = get_assets('users/browse');
     $data['page_title'] = 'Browse People';
     $data['page_description'] = 'World&#8217;s best freelancers for your creative needs! Post a project for free and hire professionals from all over the globe.';
-    $data['view'] = 'users/browse/browse-view';
+    $data['view'] = 'users/browse-view';
     $data['ajax'] = $ajax;
 
     if($ajax)
@@ -1722,139 +1697,6 @@ class Users extends CI_Controller {
     else
       $this->load->view('includes/main', $data);
   }
-
-  // public function browse($type = null, $id = null, $page_number = 1, $ajax = null)
-  // {
-  //   $this->load->helper('array');
-  //   $data['filter_parameters']['search'] = null;
-  //   if( $this->input->post('page_number') )
-  //     $page_number = $this->input->post('page_number');
-
-  //   // if there is post content, that means we are using the filters on the page
-  //   if( !is_array($id) )
-  //     if( isNull($id) ) $id = array();
-  //     else $id = array($id);
-
-  //   // categories_all should override subcategories
-  //   if( $this->input->post('subcategories') and !($this->input->post('categories_all')) )
-  //   {
-  //     $type = 'subcategories';
-  //     foreach( $this->input->post('subcategories') as $subcategory_id )
-  //       $id[] = $subcategory_id;
-  //   }
-  //   elseif( $this->input->post('categories') or $this->input->post('categories_all') )
-  //   {
-  //     $type = 'categories';
-  //     if( $this->input->post('categories') )
-  //     {
-  //       foreach( $this->input->post('categories') as $category_id )
-  //         $id[] = $category_id;
-  //     }
-  //   }
-
-  //   $conditions = array();
-  //   $subcategories = '';
-  //   $pagination['base_url'] = site_url('users/browse/(NULL)/(NULL)/');
-
-  //   switch( $type )
-  //   {
-  //     case 'categories':
-  //       if( count($id) > 0 )
-  //       {
-  //         $id = (int)$id[0];
-  //         $data['filter_parameters']['categories'] = array($id);
-  //         $conditions[] = '`categories`.`id` = '.$id;
-  //       }
-  //       $pagination['base_url'] = site_url('contractors/browse-by-category/categories/'.$id);
-  //       break;
-  //     case 'subcategories':
-  //       $this->load->model('subcategory', 'subcategory', true);
-  //       $this->subcategory->read(is_array($id)?$id[0]:$id);
-  //       $data['filter_parameters']['categories'] = array($this->subcategory->category_id);
-  //       $data['filter_parameters']['subcategories'] = $id;
-  //       $conditions[] = '`categories`.`id` = '.$this->subcategory->category_id;
-  //       $subcategories = $id;
-  //       $pagination['base_url'] = site_url('contractors/browse-by-category/subcategories/'.$id[0]);
-  //       break;
-  //     case 'featured_skill':
-  //       if( count($id) > 0 )
-  //       {
-  //         $id = $id[0];
-  //         $data['filter_parameters']['featured_skill'] = array($id);
-  //         $conditions[] = '`users`.id IN (SELECT `user_id` FROM `users_skills` WHERE `featured`=1 && `skill_id`='.$id.')';
-  //       }
-  //       $pagination['base_url'] = site_url('contractors/browse-by-category/featured_skill/'.$id);
-  //   }
-  //   if( !isNull($this->input->post('search'), true) or $type == 'search' )
-  //   {
-  //     $keyword = $this->input->post('search');
-  //     $data['filter_parameters']['search'] = $keyword;
-  //     $keyword = $this->db->escape_like_str($keyword);
-  //     $conditions[] = "
-  //     (
-  //      users.title like '%$keyword%'
-  //      OR users.user_name like '%$keyword%'
-  //      OR ( users.first_name like '%$keyword%' AND users.show_name = 1 )
-  //      OR ( users.last_name like '%$keyword%' AND users.show_name = 1 )
-  //      OR skills.name like '%$keyword%'
-  //     )";
-  //   }
-  //   if( $ratings = $this->input->post('rate') )
-  //   {
-  //     foreach( $ratings as $rating )
-  //       $ratings_conditions[] = fr_user::optionValue('rate', $rating);
-  //     $data['filter_parameters']['rate'] = $ratings;
-  //     $conditions[] = '( '.implode(' OR ', $ratings_conditions).' )';
-  //   }
-
-  //   if( count( $conditions ) > 0 )
-  //     $conditions = implode(' AND ', $conditions);
-
-  //   $data['contractors'] = $this->htw_user->contractors( $conditions, $subcategories, $page_number );
-  //   $data['contractorObject'] = $this->fr_user;
-  //   $data['resultCount'] = $this->htw_user->numberOfContractors($conditions);
-
-  //   $pagination['uri_segment'] = 5;
-  //   $pagination['total_rows'] = ceil( $data['resultCount'] / 20 );
-  //   $pagination['per_page'] = 1;
-  //   $pagination['cur_page'] = $page_number;
-  //   $this->load->library('pagination', $pagination);
-  //   $data['pagination'] = $this->pagination;
-
-  //   $rel_links = $this->pagination->prev_next_links();
-  //   $data['rel_next'] = $rel_links['next'];
-  //   $data['rel_prev'] = $rel_links['prev'];
-
-  //   if( count($data['contractors']) == 0 )
-  //     $data['error'] = 'No freelancers matched your search criteria.';
-
-  //   $data['openJobs'] = array();
-  //   if( $this->auth_user->childModel('fr_user')->numberOfJobs('open', true) > 0 )
-  //   {
-  //     $openJobs = $this->auth_user->childModel('fr_user')->jobs('open', true);
-  //     $data['openJobs'] = prepare_for_dropdown($openJobs, 'title', 'id');
-  //     $data['openRestrictedJobs'] = $this->job->open_restricted($this->auth_user);
-  //   }
-
-  //   $this->load->model('job', 'job', true);
-  //   $data['jobObject'] = $this->job;
-
-  //   $data['page_number'] = $page_number;
-
-  //   $data['assets'] = get_assets('users/browse');
-  //   $data['page_title'] = 'Browse People';
-  //   $data['page_subtitle'] = ' ';
-  //   $data['page_description'] = 'World&#8217;s best freelancers for your creative needs! Post a project for free and hire professionals from all over the globe.';
-  //   $data['view'] = 'users/browse-view';
-  //   $data['view_tab'] = 'users/browse-provider-list';
-  //   $data['page'] = 'provider-category';
-  //   $data['ajax'] = $ajax;
-
-  //   if( $ajax )
-  //     $this->load->view('users/browse-provider-list', $data);
-  //   else
-  //     $this->load->view('includes/main', $data);
-  // }
 
   public function invoice($id)
   {

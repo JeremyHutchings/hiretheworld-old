@@ -1,14 +1,24 @@
-<div id="browse-contractor-header">
-  <div id="content" class="container">
-    <div class="white-background span-24 prepend-top last">
-      <div class="span-17 prepend-6 prepend-top append-bottom">
-        <? $this->load->view('users/search-by-keyword') ?>
-      </div>
-      <div class="span-24">
-        <h1 class="left"><a href="<?= site_url('contractors/browse-by-category') ?>"><?= $page_title ?></a></h1>
-        <a href="<?= site_url('freelance/jobs/create') ?>" class="action-right right medium wide">Start a Project</a>
-      </div>
-      <? $this->load->view($view_tab) ?>
-    </div>
-  </div>
+<div id="browse">
+	<div id="content" class="container prepend-top">
+		<div class="span-6">
+			<? if(!$ajax): ?>
+				<? $this->load->view('users/browse-filter') ?>
+			<? endif ?>
+		</div>
+		<h1>Browse Freelancers</h1>
+		<div class="span-18 last" id="user-list">
+			<? if($this->pagination->total_rows > 1): ?>
+				<div class="pagination right"><?= $this->pagination->create_links(); ?></div>
+			<? endif ?>
+			<?= form_hidden('page_number',$page_number) ?>
+			<? foreach ($users as $user): $user = $userObject->read($user->user_id) ?>
+		      <div class="span-18">
+		        <?=getBrowseProfile($user) ?>
+		      </div>
+		    <? endforeach ?>
+		    <? if($this->pagination->total_rows > 1): ?>
+		    	<div class="pagination right"><?= $this->pagination->create_links(); ?></div>
+		    <? endif ?>
+		</div>
+	</div>
 </div>
