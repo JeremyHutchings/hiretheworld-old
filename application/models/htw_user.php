@@ -440,7 +440,7 @@ class HTW_User extends BaseModel
       if( !empty($keyword) )
         $conditions['skill_search'] = array('sql' => "(
           exists (
-            select * from users_skills us, skills ss where us.skill_id=ss.id and us.user_id=users.id and ss.name like '%$keyword%'
+            select * from users_skills us, skills_and_subcategories ss where us.skill_id=ss.id and us.user_id=users.id and ss.name like '%$keyword%'
           )
         )");
       unset($conditions['skill']);
@@ -452,7 +452,7 @@ class HTW_User extends BaseModel
     {
       $keyword = $conditions['skill'];
       if( !empty($keyword) )
-        $conditions['search'] = array('sql' => "(concat(first_name, ' ', last_name, ' ', user_name) like '%$keyword%' or exists (select * from users_skills us, skills ss where us.skill_id=ss.id and us.user_id=users.id ss.name like '%$keyword%'))");
+        $conditions['search'] = array('sql' => "(concat(first_name, ' ', last_name, ' ', user_name) like '%$keyword%' or exists (select * from users_skills us, skills_and_subcategories ss where us.skill_id=ss.id and us.user_id=users.id ss.name like '%$keyword%'))");
       unset($conditions['search']);
     }
 
@@ -643,20 +643,31 @@ class HTW_User extends BaseModel
    */
   public function displayName($showUsername = true)
   {
-    if( $this->show_name )
+    $CI = &get_instance();
+    if ( $this->isPrivate() && ($this->id != $CI->auth_user->id) && !$CI->auth_user->loggedIn())
     {
-      if ($showUsername)
-      {
-        return ucfirst( $this->first_name ).' '.ucfirst( $this->last_name ).' ('.$this->user_name.')';
-      }
-      else
-      {
-        return ucfirst( $this->first_name ).' '.ucfirst( $this->last_name );
-      }
+      return 'Private User';
     }
+
     else
     {
-      return $this->user_name;
+      if( $this->show_name )
+      {
+        if ($showUsername)
+        {
+          return ucfirst( $this->first_name ).' '.ucfirst( $this->last_name ).' ('.$this->user_name.')';
+        }
+
+        else
+        {
+          return ucfirst( $this->first_name ).' '.ucfirst( $this->last_name );
+        }
+      }
+
+      else
+      {
+        return $this->user_name;
+      }
     }
   }
 
@@ -2059,7 +2070,11 @@ class HTW_User extends BaseModel
    */
   public function contractors($condition, $subcategory, $page = null)
   {
-    $index = '_contractors_'.$condition.'_'.$page;
+    if(is_array($condition))
+      $index = '_contractors_'.arrayToUniqueString($condition).'_'.$page;
+    else
+      $index = '_contractors_'.$condition.'_'.$page;
+
     if( !isset($this->_custom_vars[$index]) )
     {
       if( is_numeric($page) )
@@ -2106,7 +2121,11 @@ class HTW_User extends BaseModel
    */
   public function numberOfContractors($condition)
   {
-    $index = '_number_of_contractors_'.$condition;
+    if(is_array($condition))
+      $index = '_number_of_contractors_'.arrayToUniqueString($condition);
+    else
+      $index = '_number_of_contractors_'.$condition;
+
     if( !isset($this->_custom_vars[$index]) )
     {
       if( !isNull($condition) )
@@ -2729,6 +2748,11 @@ class HTW_User extends BaseModel
   public function avatar($size = 120, $avatar_type = null)
   {
     $CI = &get_instance();
+    if ( $this->isPrivate() && ($this->id != $CI->auth_user->id) && !$CI->auth_user->loggedIn())
+    {
+      return site_url('/application/images/privateuser.png');
+    }
+
     if( is_null($avatar_type) ) $avatar_type = $this->avatar_type;
 
     if( $avatar_type == self::$_AVATAR_TYPES['Hiretheworld'] )
@@ -4828,10 +4852,15 @@ class HTW_User extends BaseModel
   * updateVOLastUpdate
   * updates the users last use update sent date for Virtual Office to now
   *
+  * @param string version The string representation of the version as passed by the client
+  *
   * @return true if save was successful
   **/
-  public function updateVOLastUpdate()
+  public function updateVOLastUpdate($version = false)
   {
+    if(!empty($version))
+      $this->vo_version = $version;
+
     $this->vo_last_update = date('Y-m-d H:i:s');
     return $this->save();
   }

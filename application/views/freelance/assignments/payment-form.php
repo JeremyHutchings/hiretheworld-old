@@ -33,7 +33,7 @@
       <div class="span-10">
         <?= form_input('amount','','class="required number" autocomplete=off') ?>
         <div class="unpaid-warning hidden"><span><b>Warning</b>: This amount exceeds the remaining budget for this project.</span></div>
-        <div class="hint">minimum payment amount is $1.00</div>
+        <div class="hint">Minimum payment amount is $1.00.</div>
         <span class="unpaid-warning-amount hidden" id="unpaid-warning-amount"><?= money($ledger->diff_todate->raw - $ledger->pending->raw - $ledger->escrow_payment_overlap->raw - $ledger->proposed_employer->raw) ?></span>
       </div>
     </div>
@@ -45,7 +45,7 @@
     </div>
 
     <div class="span-12 prepend-5 last escrow-inuse hidden">
-      <span class="hint">note: We recommend leaving your funds in escrow until your final payment. If you pay out of escrow the freelancer may request you to redeposit funds prior to continuing to work.</span>
+      <span class="hint">Note: We recommend leaving your funds in escrow until your final payment. If you pay out of escrow the freelancer may request you to redeposit funds prior to continuing to work.</span>
     </div>
 
     <div class="span-15 prepend-top escrow-inuse hidden">
@@ -110,7 +110,7 @@
         <?= form_checkbox('agree', '', false, 'class="required" id="agree"') ?>
         <span class="required">*</span>
         <?= form_label('I understand my account will be charged', 'agree') ?>
-        <?= zenhelp('contract', 'For more information about how your account will be charged, click <a href="http://hiretheworld.zendesk.com/entries/20892126-how-does-hiretheworld-charge-my-account" target="_blank">here</a>.') ?>
+        <div class="error_placement"><?= zenhelp('contract', 'For more information about how your account will be charged, click <a href="http://hiretheworld.zendesk.com/entries/20892126-how-does-hiretheworld-charge-my-account" target="_blank">here</a>.') ?></div>
       </div>
     <? endif ?>
 
