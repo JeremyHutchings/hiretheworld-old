@@ -385,7 +385,7 @@ class bp_sort extends BaseModel
         // employer ratings
 
         $this->f_01 = 'rs.wa';
-        $this->w_01 = -1;
+        $this->w_01 = -5;
         $this->m_01 = 'c';
         $this->n_01 = 0;
 
@@ -403,6 +403,7 @@ class bp_sort extends BaseModel
         $this->n_03 = 0;
         $this->u_03 = 'LOG10(10 - LOG10(ABS(TIMESTAMPDIFF(SECOND, NOW(), cm.comment_date))) * cm.comment_total)';
 
+        break;
       default:
         $this->f_01 = 'rs.wa';
         $this->w_01 = -1;
