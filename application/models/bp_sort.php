@@ -438,42 +438,68 @@ class bp_sort extends BaseModel
     {
       case 'overall':
         // employer ratings
-        $this->f_01 = 'rs.wa';
-        $this->w_01 = -1;
+        $this->f_01 = 'rs.nl_wa';
+        $this->w_01 = -25;
         $this->m_01 = 'c';
         $this->n_01 = 0;
 
         // last active date
-        $this->f_02 = 'fs.last_active_date';
-        $this->w_02 = -0.05;
+        $this->f_02 = 'fs.nl_atdf_last_active_date';
+        $this->w_02 = -5;
         $this->m_02 = 'c';
         $this->n_02 = 0;
-        $this->u_02 = 'LOG10(ABS(TIMESTAMPDIFF(SECOND, NOW(), fs.last_active_date)))';
+        $this->u_02 = '1 - fs.nl_atdf_last_active_date';
 
         // comment activity
-        $this->f_03 = 'cm.comment_date';
-        $this->w_03 = -0.1;
+        $this->f_03 = 'cm.nl_atdf_comment_date';
+        $this->w_03 = -5;
         $this->m_03 = 'c';
         $this->n_03 = 0;
-        $this->u_03 = 'LOG10(cm.comment_total / LOG10(ABS(TIMESTAMPDIFF(SECOND, NOW(), cm.comment_date))))';
+        $this->u_03 = 'cm.nl_comment_total * (1-cm.nl_atdf_comment_date)';
 
         // jobs completed
-        $this->f_04 = 'rs.fr_count';
-        $this->w_04 = -1;
+        $this->f_04 = 'fs.nl_worked_count';
+        $this->w_04 = -50;
         $this->m_04 = 'c';
         $this->n_04 = 0;
 
         // social clicks
-        $this->f_05 = 'sos.date';
-        $this->w_05 = -1;
+        $this->f_05 = 'sos.nl_atdf_date';
+        $this->w_05 = -15;
         $this->m_05 = 'c';
         $this->n_05 = 0;
-        $this->u_05 = 'sos.total_clicks / LOG10(ABS(TIMESTAMPDIFF(SECOND, NOW(), sos.date)))';
+        $this->u_05 = 'sos.nl_total_clicks * (1-sos.nl_atdf_date)';
 
+        break;
+      case 'jobs':
+        // employer ratings
+        $this->f_01 = 'rs.nl_wa';
+        $this->w_01 = -50;
+        $this->m_01 = 'c';
+        $this->n_01 = 0;
+
+        // jobs completed
+        $this->f_02 = 'fs.nl_worked_count';
+        $this->w_02 = -50;
+        $this->m_02 = 'c';
+        $this->n_02 = 0;
+        break;
+      case 'contests':
+        // employer ratings
+        $this->f_01 = 'rs.nl_wa';
+        $this->w_01 = -50;
+        $this->m_01 = 'c';
+        $this->n_01 = 0;
+
+        // jobs completed
+        $this->f_02 = 'fs.nl_winners_count';
+        $this->w_02 = -50;
+        $this->m_02 = 'c';
+        $this->n_02 = 0;
         break;
       default:
         $this->f_01 = 'rs.wa';
-        $this->w_01 = -1;
+        $this->w_01 = -100;
         $this->m_01 = 'c';
         $this->n_01 = 0;
     }
