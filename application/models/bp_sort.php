@@ -33,12 +33,30 @@ class bp_sort extends BaseModel
   var $n_01;
   var $u_01;
 
+  var $f_02;
+  var $w_02;
+  var $m_02;
+  var $n_02;
+  var $u_02;
+
+  var $f_03;
+  var $w_03;
+  var $m_03;
+  var $n_03;
+  var $u_03;
+
   // maximum number of weighting fields
-  static $_WFIELDS = 1;
+  static $_WFIELDS = 3;
 
   // Any NON-DB Attribute MUST start with _
   /** @var string table name */
   var $_table;
+
+  // keep track of last query
+  var $_last_query;
+
+  // debug flag
+  var $_debug = false;
 
   // map of alias to table names
   static $_T_ALIAS = array(
@@ -62,6 +80,16 @@ class bp_sort extends BaseModel
   {
     parent::__construct();
     $this->_table = '';
+  }
+
+  /**
+   * return $this->_last_query
+   *
+   * @return string
+   */
+  public function last_query()
+  {
+    return $this->_last_query;
   }
 
   /**
@@ -153,11 +181,19 @@ class bp_sort extends BaseModel
     // - we're doing non-standard stuff, so we're not going to use
     //   active record
     $buf = '';
-    $buf .= "SELECT t.user_id FROM $temp_table AS t";
+    $buf .= "SELECT t.user_id";
+    $buf .= ($this->_debug) ? ', u.user_name, ' . $this->getSortExpr(true) : '';
+    $buf .= " FROM $temp_table AS t";
+    $buf .= ($this->_debug) ? " INNER JOIN users AS u ON t.user_id = u.id" : '';
     $buf .= $this->createJoins();
     $buf .= $this->getSortExpr();
-echo $buf;
+
     $result = $this->db->query($buf)->result();
+    $this->_last_query = $buf;
+    if ($this->_debug)
+    {
+      $this->_last_query = preg_replace('/tmp_bp_sort_\w+/', 'bp_freelancers', $this->_last_query);
+    }
 
     // clean up - should be unnecessary, but it doesn't hurt
     $this->db->query("DROP TEMPORARY TABLE IF EXISTS $temp_table;");
@@ -231,9 +267,11 @@ echo $buf;
   /**
    * get sorting expression
    *
+   * If $debug is true, generate expressions as fields.
+   *
    * @return string
    */
-  protected function getSortExpr()
+  protected function getSortExpr($debug = false)
   {
     $buf = array();
     for ($i = 1; $i <= self::$_WFIELDS; $i++)
@@ -282,12 +320,37 @@ echo $buf;
       }
       else
       {
-        $expr = $u;
+        switch ($m)
+        {
+          case 'c' :
+            $expr = "COALESCE($u, $n)";
+            break;
+          default :
+            $expr = $u;
+        }
+
       }
 
       $expr = '(' . $expr . ')' . '*' . $w;
 
       $buf[] = '(' . $expr . ')';
+    }
+
+    // intercept expression buffer for debug
+    if ($debug)
+    {
+      $sql = '';
+      $i = 1;
+      foreach ($buf as $expr)
+      {
+        $num = sprintf("%02d", $i);
+        $i++;
+
+        $sql .= (empty($sql)) ? '' : ', ';
+        $sql .= $expr . " AS dbg_$num";
+      }
+
+      return ' ' . $sql . ', ' . implode('+', $buf) . ' AS dbg_total';
     }
 
     // finally handle global ordering
@@ -314,10 +377,39 @@ echo $buf;
    */
   public function initProfile($name = null)
   {
-    $this->f_01 = 'rs.wa';
-    $this->w_01 = -1;
-    $this->m_01 = 'c';
-    $this->n_01 = 0;
+    $this->clear();
+
+    switch ($name)
+    {
+      case 'overall':
+        // employer ratings
+
+        $this->f_01 = 'rs.wa';
+        $this->w_01 = -1;
+        $this->m_01 = 'c';
+        $this->n_01 = 0;
+
+        // last active date
+        $this->f_02 = 'fs.last_active_date';
+        $this->w_02 = -0.05;
+        $this->m_02 = 'c';
+        $this->n_02 = 0;
+        $this->u_02 = 'LOG10(ABS(TIMESTAMPDIFF(SECOND, NOW(), fs.last_active_date)))';
+
+        // comment activity
+        $this->f_03 = 'cm.comment_date';
+        $this->w_03 = -5;
+        $this->m_03 = 'c';
+        $this->n_03 = 0;
+        $this->u_03 = 'LOG10(10 - LOG10(ABS(TIMESTAMPDIFF(SECOND, NOW(), cm.comment_date))) * cm.comment_total)';
+
+      default:
+        $this->f_01 = 'rs.wa';
+        $this->w_01 = -1;
+        $this->m_01 = 'c';
+        $this->n_01 = 0;
+    }
+
   }
 
 }
