@@ -442,6 +442,169 @@ class Jobs extends CI_Controller {
     }
   }
 
+  /**
+   * New version of Path to Hired
+   *
+   * @param  numneric $id           If we're editing a job, this is the job id
+   * @param  numberic $category_id  TODO
+   *
+   */
+  public function new_job( $id = null, $category_id = null)
+  {
+    $step = $this->input->get('step');
+    $clear_cookie = $this->input->get('clear_old_job');
+
+    // If the id is numeric, then we're editing
+    // If current user is undefined, then we are posting a new project
+    if( $this->auth_user->exists() and is_numeric( $id ) )
+    {
+      $this->job->read( $id );
+      if( !$this->auth_user->owns($this->job) )
+      {
+        $this->session->set_usermsg(4, 'Please log in as this project\'s employer before editing it.');
+        redirect('freelance/jobs/'.$this->job->id, true);
+        return;
+      }
+    }
+
+    // Retrieve cookie information, if you can find it
+    $cookie = $this->input->cookie('htw_freelance_job');
+    if( !$this->job->exists() and $cookie and $cookie_job = pre_ci_decode_decrypt_object( $cookie ) )
+    {
+      $this->job->read( $cookie_job->id );
+
+      if( $this->job->deleted )
+        $this->job->clear();
+
+      // If there actually is a job that corresponds to their cookies, then display a message ...
+      if( $this->job->exists() and !$step and !$clear_cookie )
+      {
+        $message = "<strong>We've saved the last project description you were working on. Would you like to continue editing it?</strong>";
+        $buttons = json_encode
+        (
+          array
+          (
+            'no' => array('text' => 'No thanks!', 'onclick' => 'window.location="'.site_url('freelance/jobs/create/?clear_old_job=1', true).'"'),
+            'yes' => array('text' => 'YES, that\'s awesome!', 'onclick' => 'window.location="'.site_url('freelance/jobs/create/?step='.$cookie_job->step, true).'"')
+          )
+        );
+        $this->session->set_fallr('info', $message, $buttons);
+      }
+    }
+
+    // If we're starting with no step get parameter, then assume it's the first step.
+    // Also make sure the job object is blank. Also clear the job, if we're clearing
+    // an old cookie, and set the expiry of the cookie to 0.
+    if( $step === false or $clear_cookie )
+    {
+      $this->job->clear();
+      $step = 1;
+      if( $clear_cookie )
+      {
+        $job_cookie_name = 'htw_freelance_job';
+        $job_cookie_expire = 0;
+        $cookie_object->id = 0;
+        $job_cookie = pre_ci_encode_encrypt_object( $cookie_object );
+        $res = setcookie($job_cookie_name, $job_cookie, time() + $job_cookie_expire, '/');
+        redirect('freelance/jobs/create');
+      }
+    }
+
+    // Initialize the budget types and the features
+    $this->job->initialize( $this->job->budget_type_id );
+
+    // Calculate the user's existing credits, if user is logged in
+    if( $this->auth_user->loggedIn() )
+    {
+      $this->load->model_only('ledger');
+      $balance_credit = Ledger::userBalance($this->auth_user->id);
+      if ( $balance_credit <= 0 )
+        $balance_credit = 0; // if balance_credit is over 0, that means there are credits to be applied.
+    }
+    else
+      $balance_credit = 0;
+
+    $total = $this->job->amount() - $balance_credit;
+
+    // If we have to also charge for the deposit, then add it
+    // to the amount
+    $this->load->model('budget_types', 'budgetType', true);
+    $this->budgetType->read( $this->job->budget_type_id );
+    if( $this->budgetType->amount() > $this->job->adminFee() )
+      $total += $this->budgetType->deposit;
+
+    // If the total falls below zero, because we have too
+    // many HTW credits, then just set the total to zero
+    if( $total < 0 )
+      $total = 0;
+
+    if (
+      ($this->budgetType->deposit > $total) &&
+      (count($this->auth_user->paymentMethods('active')) === 0) &&
+      (count($this->auth_user->paymentMethods('inProgress')) === 0) &&
+      !$this->auth_user->canVerifyBalance($total) )
+    {
+      $total = $this->budgetType->deposit;
+    }
+
+    $this->load->model('file');
+    $this->load->model('budget_types');
+    $this->load->model('paymentmethod');
+
+    if ( is_null($category_id) and is_numeric($this->job->subcategory()->category_id) )
+      $category_id = $this->job->subcategory()->category_id;
+
+    $data['balance_credits'] = $balance_credit;
+    $data['total'] = $total;
+    $data['fileObj'] = $this->file;
+    $data['paymentMethodObj'] = $this->paymentmethod;
+    $data['budgetTypeObj'] = $this->budget_types;
+    $data['step'] = $step;
+    $data['heard_about_us'] = prepare_for_dropdown( htw_user::heardAboutSources(), 'name', 'id' );
+    $data['categories'] = $this->categories();
+    $data['category_id'] = $category_id;
+    $data['durations'] = $this->durations();
+    $data['workloads'] = $this->workloads();
+    $data['skills'] = $this->skills();
+    $data['job'] = $this->job;
+    $data['job_types'] = $this->job_types();
+    $this->load->model_only('paymentmethod');
+    $data['months'] = prepare_for_dropdown(paymentmethod::$_MONTHS);
+    $data['years'] = array();
+    $data['years'][''] = 'Select One ...';
+    for( $i = 0; $i <= 10; $i++ )
+    {
+      $year = date('y') + $i;
+      $data['years'][$year] = date('Y') + $i;
+    }
+
+    $this->load->model_only('contract');
+    $this->load->model('country');
+    $this->load->model('province');
+    $data['countries'] = prepare_for_dropdown( $this->country->all('object', array('name'=>'ASC')), 'name', 'code' );
+
+    $data['duration_types'] = $this->durations();
+    $data['workload_types'] = $this->workloads();
+    $data['view'] = 'jobs/form';
+
+    $data['assets'] = get_assets('freelance/jobs/new_job');
+    $data['page_title'] ='Post a New Project' ;
+    $data['page_description'] = '';
+
+    $this->load->library('recaptcha');
+    $this->lang->load('recaptcha');
+
+    // If we're on production use the secure connection
+    //$data['captcha'] = $this->recaptcha->get_html('en', $this->input->server('HTTPS'));
+
+    // If we are on step 1, then put the
+    // google conversion code in
+//    if( $step == 1 )
+//      $this->session->set_flashdata('head_top_code', self::getConversionCode('home-to-post-a-job'));
+
+    $this->load->view('includes/main', $data);
+  }
+
   public function save()
   {
     /*
