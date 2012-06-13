@@ -118,7 +118,7 @@ class PeopleFilter extends BaseModel
     $bp_sort = $ci->load->model_temp('bp_sort', true);
     $bp_sort->initProfile('overall');
 
-    $result = $bp_sort->runSort();
+    $result = $bp_sort->runSort($offset, $limit);
     return $result;
   }
 
