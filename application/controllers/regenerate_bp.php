@@ -159,7 +159,6 @@ class Regenerate_BP extends CI_Controller
       LEFT JOIN users AS freelancer ON freelancers.user_id = freelancer.id;
     ', 'PRIMARY KEY (user_id)');
 
-    // add abs time diff fields
     $this->createAbsTimeDiff('bp_freelancer_stats', array(
       'winners_date',
       'entered_date',
@@ -170,7 +169,6 @@ class Regenerate_BP extends CI_Controller
       'registration_date',
     ));
 
-    // add normalized fields
     $this->createNormalizedFields('bp_freelancer_stats', array(
       'winners_count',
       'entered_count',
@@ -283,7 +281,6 @@ class Regenerate_BP extends CI_Controller
       WHERE tf.user_id IS NOT NULL OR td.user_id IS NOT NULL;
     ', 'PRIMARY KEY (user_id)');
 
-    // add abs time diff fields
     $this->createAbsTimeDiff('bp_earned', array(
       'fr_date',
       'dt_date',
@@ -292,7 +289,6 @@ class Regenerate_BP extends CI_Controller
       'earned_date',
     ));
 
-    // add normalized fields
     $this->createNormalizedFields('bp_earned', array(
       'fr_count',
       'fr_amount',
@@ -430,6 +426,17 @@ class Regenerate_BP extends CI_Controller
       'bayes_next' => "ABS(TIMESTAMPDIFF(SECOND, ADDTIME(date, SEC_TO_TIME(bayes)), NOW()))"
     ));
 
+    $this->createAbsTimeDiff('bp_comment_time_stats', array(
+      'date',
+    ));
+
+    $this->createNormalizedFields('bp_comment_time_stats', array(
+      'count',
+      'average',
+      'bayes',
+      'bayes_next',
+    ));
+
     // freelance comments per job
     $this->createTable('bp_fr_comments', '
       SELECT f.user_id, t.job_id, COUNT(*) AS count, MAX(c.date) AS date
@@ -553,16 +560,46 @@ class Regenerate_BP extends CI_Controller
         dtpri.count AS dtpri_count, dtpri.total AS dtpri_total, dtpri.date AS dtpri_date, dtpri.dcount AS dtpri_dcount, dtpri.dtotal AS dtpri_dtotal, dtpri.ddate AS dtpri_ddate,
         COALESCE(fr.count, 0) + COALESCE(dtpub.count, 0) + COALESCE(dtpri.count, 0) AS comment_count,
         COALESCE(fr.total, 0) + COALESCE(dtpub.total, 0) + COALESCE(dtpri.total, 0) AS comment_total,
-        GREATEST(COALESCE(fr.date, 0), COALESCE(dtpub.date, 0), COALESCE(dtpri.date, 0)) AS comment_date,
+        CAST(GREATEST(COALESCE(fr.date, 0), COALESCE(dtpub.date, 0), COALESCE(dtpri.date, 0)) AS DATETIME) AS comment_date,
         COALESCE(fr.dcount, 0) + COALESCE(dtpub.dcount, 0) + COALESCE(dtpri.dcount, 0) AS comment_dcount,
         COALESCE(fr.dtotal, 0) + COALESCE(dtpub.dtotal, 0) + COALESCE(dtpri.dtotal, 0) AS comment_dtotal,
-        GREATEST(COALESCE(fr.ddate, 0), COALESCE(dtpub.ddate, 0), COALESCE(dtpri.ddate, 0)) AS comment_ddate
+        CAST(IF(fr.ddate IS NULL AND dtpub.ddate IS NULL AND dtpri.ddate IS NULL, NULL, GREATEST(COALESCE(fr.ddate, 0), COALESCE(dtpub.ddate, 0), COALESCE(dtpri.ddate, 0))) AS DATETIME) AS comment_ddate
       FROM bp_freelancers AS a
       LEFT JOIN bp_fr_comment_stats AS fr ON a.user_id = fr.user_id
       LEFT JOIN bp_dt_pub_comment_stats AS dtpub ON a.user_id = dtpub.user_id
       LEFT JOIN bp_dt_pri_comment_stats AS dtpri ON a.user_id = dtpri.user_id
       WHERE fr.user_id IS NOT NULL OR dtpub.user_id IS NOT NULL OR dtpri.user_id IS NOT NULL
     ', 'PRIMARY KEY (user_id)');
+
+    $this->createAbsTimeDiff('bp_comments', array(
+      'fr_date',
+      'fr_ddate',
+      'dtpub_date',
+      'dtpub_ddate',
+      'dtpri_date',
+      'dtpri_ddate',
+      'comment_date',
+      'comment_ddate',
+    ));
+
+    $this->createNormalizedFields('bp_comments', array(
+      'fr_count',
+      'fr_total',
+      'fr_dcount',
+      'fr_dtotal',
+      'dtpub_count',
+      'dtpub_total',
+      'dtpub_dcount',
+      'dtpub_dtotal',
+      'dtpri_count',
+      'dtpri_total',
+      'dtpri_dcount',
+      'dtpri_dtotal',
+      'comment_count',
+      'comment_total',
+      'comment_dcount',
+      'comment_dtotal',
+    ));
   }
 
   /**
