@@ -29,6 +29,7 @@
   <div id="projects">
   <div class="pagination right"><?= $this->pagination->create_links(); ?></div>
     <? foreach($projects as $project): $numEntries = $project->entryCount; $project = $projectObject->load($project) ?>
+      <? $winner = null; ?>
         <div class="span-24">
         <? $entries = $project->getUniqueEntries(); ?>
         <? if(count($entries)<4): ?>
@@ -39,25 +40,26 @@
           <? $entries = array_merge($entries, $project->getMoreEntries($filter, 4-count($entries))) ?>
         <? endif ?>
         <? foreach ($entries as $key => $value): ?>
-        <? $entry = $entryObject->load($value);
-            if($value->is_winner)
-            {
-              $place='winner';
-              $winner = $value->user_name;
-            }
-            else
-              $place='runner-up';
-        ?>
-        <? $image = $entry->file()->thumb(); ?>
-        <div id="thumbnail" class="thumb span-5">
-          <a class="image_preview" href="<?= createProjectURL($project) ?>">
-            <img src="<?= $image ?>" alt="#<?= $key ?>"/>
-            <div class="<?= $place ?>"></div>
-          </a>
-          <div class="image-tip hidden">
-            <img src="<?= $image ?>" alt="#<?= $entry->number ?>" />
+          <? $entry = $entryObject->load($value);
+              if($value->is_winner)
+              {
+                $place='winner';
+                if(empty($winner))
+                  $winner = $value->user_name;
+              }
+              else
+                $place='runner-up';
+          ?>
+          <? $image = $entry->file()->thumb(); ?>
+          <div id="thumbnail" class="thumb span-5">
+            <a class="image_preview" href="<?= createProjectURL($project) ?>">
+              <img src="<?= $image ?>" alt="#<?= $key ?>"/>
+              <div class="<?= $place ?>"></div>
+            </a>
+            <div class="image-tip hidden">
+              <img src="<?= $image ?>" alt="#<?= $entry->number ?>" />
+            </div>
           </div>
-        </div>
         <? endforeach ?>
         <div class="right info-box span-4 last">
           Contest Type: <?= $project->projectType()->name ?><br/>

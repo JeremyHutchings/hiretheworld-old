@@ -16,7 +16,8 @@ class Tasks extends CI_Controller {
 	}
 
   /**
-   * Run through all jobs and put log entries in for all jobs that will expire within the next 3 days
+   * Run through all jobs and put log entries in for all jobs that will expire
+   * within the next 3 days
    */
   public function processUpcomingJobExpiry($verification = null)
   {
@@ -33,7 +34,7 @@ class Tasks extends CI_Controller {
       $this->job->load($job);
       $job_class = get_class($this->job);
 
-	  //send email when users job is about to expire
+	    //send email when users job is about to expire
       $this->load->model('Subscription','Subscription', true);
       $this->Subscription->add($this->job->owner()->id, 'Job', SystemLog::getMessageOffset('Job', Job::$_LOG_TYPES['pending_expiry_message']), $this->job->id, 1, true, Subscription::generateTrigger(2));
 
@@ -45,7 +46,8 @@ class Tasks extends CI_Controller {
   }
 
   /**
-   * Run through all jobs and put log entries in for all jobs that have expired, and expire them
+   * Run through all jobs and put log entries in for all jobs that have expired,
+   * and expire them
    */
  public function processJobsExpired($verification = null)
   {
@@ -64,14 +66,16 @@ class Tasks extends CI_Controller {
 
       $job_class = get_class($this->job);
       $this->job->initialize( $this->job->budget_type_id );
-	  //send weekly email if users job is expired
+
+	    //send weekly email if users job is expired
       $this->load->model('Subscription','Subscription', true);
       $this->Subscription->add($this->job->owner()->id, 'Job', SystemLog::getMessageOffset('Job', Job::$_LOG_TYPES['job_has_expired']), $this->job->id, 1, true, Subscription::generateTrigger(2));
 
       $messageType = SystemLog::getMessageOffset($job_class, job::$_LOG_TYPES['job_has_expired']);
       $expired_log = SystemLog::log(1, 0, $job_class, $this->job->id, $messageType);
 
-      //Set all related "pending expiry" messages with this "has expired" message as their successor
+      //Set all related "pending expiry" messages with this "has expired" message
+      //as their successor
       SystemLog::setSuccessor($expired_log->id, $job_class, $this->job->id, SystemLog::getMessageOffset($job_class, job::$_LOG_TYPES['pending_expiry_message']));
 
       $this->job->closePosting();
@@ -85,7 +89,8 @@ class Tasks extends CI_Controller {
    *
    * Processes all the users that are subscribed to clarification board for a job
    * checks to see if the user wants emails for clarification board activity
-   * counts number of comments made on a job from the previous process time of the subscription
+   * counts number of comments made on a job from the previous process time of
+   * the subscription
    * sneds an email to each user if there is any activity on the board.
    *
    * @param  int $verification
@@ -180,7 +185,8 @@ class Tasks extends CI_Controller {
    * For each user goes through all the comments they are subscribed to
    * and sends an email if there has been a reply available.
    *
-   * checks only comments that have been made after the last process time of subscription
+   * checks only comments that have been made after the last process time of
+   * subscription
    *
    * @param  int $verification
    * @param  int $user_id
@@ -201,7 +207,8 @@ class Tasks extends CI_Controller {
       return;
     }
 
-    // We get the first subscription because the subscriptions are ordered by processed time
+    // We get the first subscription because the subscriptions are ordered by
+    // processed time
     $logEntries = $this->Subscription->load($subscriptions[0])->getLogEntries();
     $logs_array = array();
 
@@ -374,7 +381,8 @@ class Tasks extends CI_Controller {
   }
 
   /**
-   * Sends an email if a new contractor submits their first application and doesnt get hired in 48 hours
+   * Sends an email if a new contractor submits their first application and
+   * doesnt get hired in 48 hours
    *
    * @param  int $verification
    */
@@ -543,7 +551,8 @@ class Tasks extends CI_Controller {
   }
 
   /**
-   * Sends an email After a job has been expired for 7 days and every 7 after that if no action is taken (hasn’t been closed, reposted, or hired)
+   * Sends an email After a job has been expired for 7 days and every 7 after
+   * that if no action is taken (hasn’t been closed, reposted, or hired)
    *
    * @param  int $verification
    */
@@ -691,30 +700,57 @@ class Tasks extends CI_Controller {
       if( $this->assignment->application()->terms()->job_type != 'h' )
         continue;
 
-      $seconds_worked = $this->assignment->timeBillable($period);
+      $billable_time = $this->assignment->timeBillable($period);
       $bill_amount = $this->assignment->amountBillable($period);
-      $bill_time = secondsToString($seconds_worked, true);
 
-      $note = 'Auto Bill for ' . $bill_time->string;
+      $invoice_time = secondsToString($billable_time->billable, true);
+      $overtime_invoice_time = secondsToString($billable_time->overtime, true);
 
-      if( $bill_amount > 0 )
+      $note = 'Auto Bill for ' . $invoice_time->string;
+      $overtime_note = 'Overtime Auto Bill for ' . $overtime_invoice_time->string;
+
+      if( $bill_amount->sum > 0 )
       {
-        $this->operation->createFRAutobill($this->assignment, $bill_amount, $note);
+        // Create an invoice for amount billable and attach all the updates for
+        // that amount to the created invoice
+        if($bill_amount->billable > 0)
+        {
+          $invoice_id = $this->operation->createFRAutobill($this->assignment, $bill_amount->billable, $note);
+
+          $this->db->set('invoice_id',  $invoice_id)
+                   ->where('assignment_id', $this->assignment->id)
+                   ->where('pay_period', $period)
+                   ->where('overtime', 0)
+                   ->where_in('id', $billable_time->update_ids)
+                   ->update('work_diary');
+        }
+
+        if($bill_amount->overtime > 0.50)
+        {
+          $invoice_id = $this->operation->createFRAutobill($this->assignment, $bill_amount->overtime, $overtime_note, true);
+
+          $this->db->set('invoice_id',  $invoice_id)
+                   ->where('assignment_id', $this->assignment->id)
+                   ->where('pay_period', $period)
+                   ->where('overtime', 1)
+                   ->where_in('id', $billable_time->update_ids)
+                   ->update('work_diary');
+        }
 
         // EMAIL THE EMPLOYER
         $data['recipients'] = $this->assignment->owner()->email_address;
         $data['subject'] = 'You have been auto billed for your job "'. $this->assignment->job()->_html->title.'"';
         $data['assignment'] = $this->assignment;
-        $data['bill_amount'] = $bill_amount;
-        $data['bill_time'] = $bill_time;
+        $data['bill_amount'] = $bill_amount->billable;
+        $data['bill_time'] = $invoice_time;
         sendMassEmail('emails/freelance-auto-bill-employer', $data);
 
         // EMAIL THE FREELANCER
         $data['recipients'] = $this->assignment->provider()->email_address;
         $data['subject'] = 'Review period for job "'. $this->assignment->job()->_html->title.'" has started';
         $data['assignment'] = $this->assignment;
-        $data['bill_amount'] = $bill_amount;
-        $data['bill_time'] = $bill_time;
+        $data['bill_amount'] = $bill_amount->billable;
+        $data['bill_time'] = $invoice_time;
         sendMassEmail('emails/freelance-auto-bill-freelancer', $data);
 
         $processed_objects++;
@@ -745,13 +781,14 @@ class Tasks extends CI_Controller {
     $this->load->library('operation');
 
     // Getting auto bill pending invoices
-    $invoices = $this->db->where('(action & 0x7F410018) = 0x02400018')
+    $invoices = $this->db->where('(action & 0x7F410058) = 0x02400018')
                          ->where('status', Ledger::$_STATUS['proposed'])
                          ->where('trigger_date <=', date('Y-m-d H:i:s'))
+                         ->where('trigger_date IS NOT NULL')
                          ->get('invoices')->result();
 
     $failed_invoices = array();
-    $billed_invoice_projects = array();
+    $invoice_projects = array();
 
     $processed_objects = 0;
     foreach( $invoices as $invoice )
@@ -760,12 +797,13 @@ class Tasks extends CI_Controller {
       if( $this->operation->transferFRAutobill($this->invoice) )
       {
         $processed_objects++;
-        $billed_invoice_projects[] = $this->invoice->project_id;
       }
       else
       {
         $failed_invoices[] = $this->invoice->id;
       }
+
+      $invoice_projects[] = $this->invoice->project_id;
     }
 
     ///////////////////////////////////////////////
@@ -775,10 +813,10 @@ class Tasks extends CI_Controller {
     ///////////////////////////////////////////////
 
     // what assignments to lock?
-    if( count($billed_invoice_projects) )
+    if( count($invoice_projects) )
     {
       $assignments =  $this->db->select('project_job_id')
-                            ->where_in('project_id', $billed_invoice_projects)
+                            ->where_in('project_id', $invoice_projects)
                             ->get('projects')->result();
 
       $assignment_ids = extract_subelements_from_array($assignments, 'project_job_id');
@@ -791,8 +829,10 @@ class Tasks extends CI_Controller {
         $this->load->model('workdiary');
         $updates = $this->workdiary->get(array(
           'assignment_id' => $assignment_ids,
-          'status != ' => workdiary::$_STATUS['locked'],
-          'type'   => array(workdiary::$_TYPES['auto'], workdiary::$_TYPES['manual'], workdiary::$_TYPES['time'])
+          'status != '    => workdiary::$_STATUS['locked'],
+          'type'          => array(workdiary::$_TYPES['auto'], workdiary::$_TYPES['manual'], workdiary::$_TYPES['time'],
+          'pay_period'    => $period,
+          'overtime'      => 0)
         ));
 
         foreach($updates as $update)
@@ -841,6 +881,7 @@ class Tasks extends CI_Controller {
     $invoices = $this->db->where('(action & 0x7F410028) = 0x02400028')
                          ->where('status', Ledger::$_STATUS['proposed'])
                          ->where('trigger_date <=', date('Y-m-d H:i:s'))
+                         ->where('trigger_date IS NOT NULL')
                          ->get('invoices')->result();
 
     $failed_invoices = array();
@@ -872,7 +913,8 @@ class Tasks extends CI_Controller {
     sendCronEmail(__FUNCTION__, $processed_objects);
   }
   /**
-   * Generates adwords keywords for a list of jobs and inserts them into the database
+   * Generates adwords keywords for a list of jobs and inserts them into the
+   * database
    *
    * @param  int $verification
    *
