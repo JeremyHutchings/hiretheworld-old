@@ -1991,7 +1991,7 @@ class Job extends BaseProject
     $sc = $ci->load->model_temp('socialClick');
     $sc_params = array();
     $sc_params['clicker_id'] = $this->owner_id;
-    
+
     // Do we need to group by network ( i.e. facebook, twitter etc )?
     if( !empty($params['by_network']) )
     {
