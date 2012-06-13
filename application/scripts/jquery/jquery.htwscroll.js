@@ -14,7 +14,7 @@
         scroller_color: '#000',
         scroller_opacity: 0.4,
         scroller_border_radius: '5px',
-        text_highlight_sensitivity: 1.0,
+        text_highlight_sensitivity: 1.5,
         z_index: '19'
       };
 
@@ -28,13 +28,12 @@
             queueHide,
             barHeight,
             wheel_step = 15,
-            highlightInterval,
+            highlightInterval = null,
             mouse_x,
             mouse_y,
             me = $(this);
 
         htw_scroll.delta = 0;
-
 
         var scrollWrapper = $('<div></div>').css(
         {
@@ -216,6 +215,7 @@
         {
           var has_selection = false;
 
+
           if( typeof window.getSelection != 'undefined' )
           {
             var sel = window.getSelection();
@@ -243,29 +243,52 @@
 
           if( has_selection )
           {
-            offset = me.offset();
-            height = me.height();
+            var offset = me.offset();
+            var height = me.height();
 
-            if( mouse_y < offset.top )
+            if( mouse_y < (offset.top + 5) )
             {
               scroll(0, -1 * options.text_highlight_sensitivity, true);
             }
-            else if ( mouse_y > offset.top + height )
+            else if ( mouse_y > (offset.top + height - 5) )
             {
               scroll(0, options.text_highlight_sensitivity, true); 
             }
           }
         }
 
+        var _mouseup = function()
+        {
+          if( highlightInterval )
+          {
+            clearInterval(highlightInterval);
+            highlightInterval = null;
+          }
+        };
+
         me.mousedown(function(ev)
         {
+          // Make sure we don't recreate the interval
+          _mouseup();
           highlightInterval = setInterval(function(){_highlight()}, 100);
         });
 
-        me.mouseup(function()
+        // We need to attach the mouseup event to the document becasue IE does not
+        // fire mouse up even if mouse is moved out of the box and then released
+        var attachMouseUp = function()
         {
-          clearInterval(highlightInterval);
-        });
+          if( window.addEventListener )
+          {
+            this.addEventListener('DOMMouseUp', _mouseup, false);
+            this.addEventListener('mouseup', _mouseup, false);
+          }
+          else
+          {
+            document.attachEvent("onmouseup", _mouseup);
+          }
+        }
+
+        attachMouseUp();
 
         me.mousemove(function(ev)
         {
