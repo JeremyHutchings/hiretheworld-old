@@ -25,7 +25,9 @@
 
 
 #post-a-job fieldset {
-  padding-top: 0.5em;
+  padding-top: 1em;
+  margin: 0 0 0 0;
+  width: 75%;
 }
 #post-a-job fieldset legend {
   font-size: 2.4em;
@@ -41,6 +43,7 @@
 .zenhelp {
   /*TODO: fix these*/
   float: right;
+  margin-right: 4px;
 }
 
 /**
@@ -70,9 +73,17 @@
 
 
 /* Form labels on step one */
+
+#skills_field p.hint {
+  margin-left: 180px;
+  width: 70%;
+}
+
+
+
 #category_field label { width: 160px; }
 #skills_field   label { width: 160px; }
-#job_types      label { width: 160px; }
+#job_types      label { width: 150px; }
 
 #job_types label {
   margin-right: 0;
@@ -81,7 +92,7 @@
   float: right;
   color: #aaa;
   font-weight: bold;
-  padding-left: 1em;
+  padding-left: 0.5em;
   text-align: right;
 }
 
@@ -254,13 +265,13 @@
 }
 
 #post-a-job input.description_field {
-  width: 600px;
-  /*display: block;*/
+  /*width: 600px;*/
+  width: 85%;
 }
 
 #post-a-job select{
   width: 210px;
-  /*display: block;*/
+  width: 80%;
 }
 
 #start-contest #paypal-section select {
@@ -268,28 +279,30 @@
 }
 
 #post-a-job select.description_field {
-  width: 465px;
+  /*width: 465px;*/
+  width: 65%;
 }
 
 #post-a-job textarea {
   height: 200px;
-  width: 600px;
+  /*width: 600px;*/
+  width: 85%;
 }
 
-#post-a-job div#job_types li {
+#post-a-job #job_types li {
   list-style-type: none;
 }
 
-#post-a-job div#job_types input,
+#post-a-job #job_types input,
 #post-a-job div#advanced_options input {
   width: auto;
 }
 
-#post-a-job div#job_types label{
+#post-a-job #job_types label{
   margin-left: 30px;
 }
 
-#post-a-job div#job_types .hint {
+#post-a-job #job_types .hint {
   margin-left: 52px;
 }
 
@@ -300,23 +313,12 @@
 }
 
 
-#post-a-job div#job_types label.hint {
+#post-a-job #job_types label.hint {
   margin: 0 0 0 30px;
   line-height: 1.5em;
 }
 
-#post-a-job div#job_types label.lite {
-  margin: 12px 0 0 0;
-  font-weight: normal;
-  display: block;
-}
-
-#post-a-job div#job_types label.radio{
-  margin-left: 0;
-  font-weight: normal;
-}
-
-#post-a-job div#job_types span.dollar,
+#post-a-job #job_types span.dollar,
 #post-a-job input#unit_name {
   float: left;
 }
@@ -324,15 +326,12 @@
 #post-a-job label#no_search{
   padding-left:30px;
 }
-#post-a-job div#job_types input.price {
+#post-a-job #job_types input.price {
   width: 50px;
   margin-left: 5px;
 }
 
-#post-a-job h2 a#advanced_options_toggle {
-  font-size: 12px;
-  display: inline;
-}
+
 
 #post-a-job #chosen_start_date {
   display: block;

@@ -506,7 +506,7 @@ class Jobs extends CI_Controller {
         $cookie_object->id = 0;
         $job_cookie = pre_ci_encode_encrypt_object( $cookie_object );
         $res = setcookie($job_cookie_name, $job_cookie, time() + $job_cookie_expire, '/');
-        redirect('freelance/jobs/create');
+        redirect('freelance/projects/new/');
       }
     }
 
@@ -1316,13 +1316,13 @@ class Jobs extends CI_Controller {
   * Record the chosen social incentive
   * for a job and also apply the reward
   * Users get to pick what they want applied
-  * to their project. 
+  * to their project.
   */
   public function addIncentive()
   {
     $this->job->read( $this->input->post('job_id') );
     $this->job->initialize( $this->job->budget_type_id );
-	
+
     // If the job doesn't exists or I'm not the owner
     // I've already claimed my incentive, then I should not be here
     if( !$this->job->exists() || !$this->auth_user->owns($this->job) || $this->job->hasIncentive() )

@@ -196,7 +196,7 @@ form fieldset li.fieldrow p.hint {
   font-size: 100%;
   font-style: italic;
   line-height: 1.1;
-  width: 90%;
+  width: 80%;
 }
 form fieldset li.fieldrow p.hint.active {
   color: #444;

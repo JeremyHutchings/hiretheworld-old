@@ -2,103 +2,99 @@
   <div class="span-24 frame border container">
     <div class="boxContent">
 
-      <div class="span-19">
-        <fieldset>
-          <legend>1. Describe your project</legend>
+      <fieldset id="job_description_field">
+        <legend>1. Describe your project</legend>
 
-          <ul>
-            <li class="fieldrow">
-              <?= zenhelp('title', 'The project title is the first thing that freelancers see when looking at your posting. Try to be as specific as possible.') ?>
-              <?= form_input( array(
-                'id' => 'title',
-                'name' => 'title',
-                'class' => 'required description_field jesusbig has_counter',
-                'maxlength' => 60,
-                'placeholder' => 'Project Name'
-              ), $job->title ) ?>
-            </li>
+        <ul>
+          <li class="fieldrow">
+            <?= zenhelp('title', 'The project title is the first thing that freelancers see when looking at your posting. Try to be as specific as possible.') ?>
+            <?= form_input( array(
+              'id' => 'title',
+              'name' => 'title',
+              'class' => 'required description_field jesusbig has_counter',
+              'maxlength' => 60,
+              'placeholder' => 'Project Name'
+            ), $job->title ) ?>
+          </li>
 
-            <li class="fieldrow">
-              <?= zenhelp('description', 'What does the task involve? Describe:
-                <ul><li>Detailed project responsibilities and requirements</li>
-                    <li>Your expected timeline</li>
-                    <li>What portfolio items or work samples you\'re looking for</li></ul>
-                <p>Click <a href="http://hiretheworld.zendesk.com/entries/20296186-writing-an-effective-job-title">here</a> for more information</p>
-                <p>Note: To protect you from spam we ask that project postings not include any form of contact information</p>') ?>
-              <?= form_textarea( array(
-                'id' => 'description',
-                'name' => 'description',
-                'class' => 'required jesusbig',
-                'placeholder' => 'Specify the detailed project requirements. Be clear and concise about what kind of help you\'re looking for.'
-              ), $job->description ) ?>
-            </li>
+          <li class="fieldrow">
+            <?= zenhelp('description', 'What does the task involve? Describe:
+              <ul><li>Detailed project responsibilities and requirements</li>
+                  <li>Your expected timeline</li>
+                  <li>What portfolio items or work samples you\'re looking for</li></ul>
+              <p>Click <a href="http://hiretheworld.zendesk.com/entries/20296186-writing-an-effective-job-title">here</a> for more information</p>
+              <p>Note: To protect you from spam we ask that project postings not include any form of contact information</p>') ?>
+            <?= form_textarea( array(
+              'id' => 'description',
+              'name' => 'description',
+              'class' => 'required jesusbig',
+              'placeholder' => 'Specify the detailed project requirements. Be clear and concise about what kind of help you\'re looking for.'
+            ), $job->description ) ?>
+          </li>
 
-            <li class="fieldrow flip">
-              <?= form_checkbox( array('id' => 'private', 'name'=>'private', 'value'=>1, 'checked'=> $job->private) ); ?>
-              <?= form_label('My Project is Private', 'private' ) ?>
-              <?= zenhelp('private', 'Private projects do not appear in the browse page and are only visible to freelancers you personally invite to apply to your posting.') ?>
-            </li>
+          <li class="fieldrow flip">
+            <?= form_checkbox( array('id' => 'private', 'name'=>'private', 'value'=>1, 'checked'=> $job->private) ); ?>
+            <?= form_label('My Project is Private', 'private' ) ?>
+            <?= zenhelp('private', 'Private projects do not appear in the browse page and are only visible to freelancers you personally invite to apply to your posting.') ?>
+          </li>
 
-            <li class="fieldrow" id="category_field">
-              <?= form_label('Project Category:', 'category_id') ?>
-              <?= zenhelp('category', 'Choosing the proper category allows freelancers to find your project more easily.') ?>
-              <?= form_dropdown('category_id', $categories, $category_id, 'id="category_id" class="required description_field jesusbig"') ?>
-              <? if( $job->published() ): ?>
-                <strong><a href="/designtourney/projects/new/" id="consider-contest" >Consider creating a Design Contest!</a></strong>
-              <? endif ?>
-            </li>
+          <li class="fieldrow" id="category_field">
+            <?= form_label('Project Category:', 'category_id') ?>
+            <?= zenhelp('category', 'Choosing the proper category allows freelancers to find your project more easily.') ?>
+            <?= form_dropdown('category_id', $categories, $category_id, 'id="category_id" class="required description_field jesusbig"') ?>
+            <? if( $job->published() ): ?>
+              <strong><a href="/designtourney/projects/new/" id="consider-contest" >Consider creating a Design Contest!</a></strong>
+            <? endif ?>
+          </li>
 
-            <li class="fieldrow" id="skills_field">
-              <?= form_label('Skills Required:', 'skills') ?>
-              <?= zenhelp('skills', 'Describe the skills you\'re looking for in a successful applicant.') ?>
-              <? $job_skills = extract_subelements_from_array($job->skills(), 'name') ?>
-              <?= form_hidden('job_skills', json_encode($job_skills)) ?>
-              <? $skills = extract_subelements_from_array($skills, 'name') ?>
-              <? $skills = array_unique(array_merge($skills, $job_skills)) ?>
-              <select id="skills" class="skills-dropdown jesusbig" multiple="multiple" name="skills[]" data-placeholder="Choose Skills">
-                <? foreach($skills as $skill) : ?>
-                  <option value="<?= $skill ?>" <?= ( in_array($skill, $job_skills) ) ? 'selected' : '' ?> ><?= $skill ?></option>
-                <? endforeach ?>
-              </select>
-              <p class="hint">E.g. Programming, Photoshop, HTML</p>
-            </li>
-          </ul>
-        </fieldset>
-      </div>
+          <li class="fieldrow" id="skills_field">
+            <?= form_label('Skills Required:', 'skills') ?>
+            <?= zenhelp('skills', 'Choose the skills you\'re looking for in a successful applicant.') ?>
+            <? $job_skills = extract_subelements_from_array($job->skills(), 'name') ?>
+            <?= form_hidden('job_skills', json_encode($job_skills)) ?>
+            <? $skills = extract_subelements_from_array($skills, 'name') ?>
+            <? $skills = array_unique(array_merge($skills, $job_skills)) ?>
+            <select id="skills" class="skills-dropdown jesusbig" multiple="multiple" name="skills[]" data-placeholder="Choose Skills">
+              <? foreach($skills as $skill) : ?>
+                <option value="<?= $skill ?>" <?= ( in_array($skill, $job_skills) ) ? 'selected' : '' ?> ><?= $skill ?></option>
+              <? endforeach ?>
+            </select>
+            <p class="hint">E.g. Programming, Photoshop, HTML</p>
+          </li>
+        </ul>
+      </fieldset>
 
-      <div id="job_types" class="span-19">
-        <fieldset>
-          <legend>2. How would you like to pay?</legend>
-          <ul>
-            <li class="fieldrow flip" id="job_type_hourly_field">
-              <?= form_radio( array('id' => 'job_type_hourly', 'name'=>'job_type', 'value'=>1, 'checked'=> $job->type == Job::$_HOURLY_TYPE) ); ?>
-              <?= form_label('Pay by the hour <span>$</span>', 'job_type_hourly', array('class'=>'')); ?>
-              <?= form_input( array(
-                'id' => 'hourly_rate',
-                'name' => 'hourly_rate',
-                'class' => 'price currency jesusbig',
-                'maxlength' => 5,
-                'placeholder' => '0'
-              ), $job->budget ) ?>
-              <?= '<p class="hint">Allows you to review regular screenshots of your freelancer\'s work. Perfect for ongoing work and projects with an evolving scope.</p>'; ?>
-            </li>
+      <fieldset id="job_types">
+        <legend>2. How would you like to pay?</legend>
+        <ul>
+          <li class="fieldrow flip" id="job_type_hourly_field">
+            <?= form_radio( array('id' => 'job_type_hourly', 'name'=>'job_type', 'value'=>1, 'checked'=> $job->type == Job::$_HOURLY_TYPE) ); ?>
+            <?= form_label('Pay by the hour <span>$</span>', 'job_type_hourly', array('class'=>'')); ?>
+            <?= form_input( array(
+              'id' => 'hourly_rate',
+              'name' => 'hourly_rate',
+              'class' => 'price currency jesusbig',
+              'maxlength' => 5,
+              'placeholder' => '0'
+            ), $job->budget ) ?>
+            <?= '<p class="hint">Allows you to review regular screenshots of your freelancer\'s work. Perfect for ongoing work and projects with an evolving scope.</p>'; ?>
+          </li>
 
-            <li class="fieldrow flip">
-              <?= form_radio( array('id' => 'job_type_fixed', 'name'=>'job_type', 'value'=>1, 'checked'=> $job->type == Job::$_FIXED_BUDGET_TYPE) ); ?>
-              <?= form_label('Fixed budget <span>$</span>', 'job_type_fixed', array('class'=>'')); ?>
-              <?= form_input( array(
-                'id' => 'fixed_budget',
-                'name' => 'fixed_budget',
-                'class' => 'price currency jesusbig',
-                'maxlength' => 5,
-                'placeholder' => '0'
-              ), $job->budget ) ?>
-              <p class="hint">Works best if you have a well defined project. Pay in a lump sum or use milestone payments to set a compensation schedule.</p>
-              <p class="hint"><strong>Note: </strong>All fixed budget projects must be a minimum of $10.  Hourly and per-unit rates must be a minimum of $5.</p>
-            </li>
-          </ul>
-        </fieldset>
-      </div>
+          <li class="fieldrow flip">
+            <?= form_radio( array('id' => 'job_type_fixed', 'name'=>'job_type', 'value'=>1, 'checked'=> $job->type == Job::$_FIXED_BUDGET_TYPE) ); ?>
+            <?= form_label('Fixed budget <span>$</span>', 'job_type_fixed', array('class'=>'')); ?>
+            <?= form_input( array(
+              'id' => 'fixed_budget',
+              'name' => 'fixed_budget',
+              'class' => 'price currency jesusbig',
+              'maxlength' => 5,
+              'placeholder' => '0'
+            ), $job->budget ) ?>
+            <p class="hint">Works best if you have a well defined project. Pay in a lump sum or use milestone payments to set a compensation schedule.</p>
+            <p class="hint"><strong>Note: </strong>All fixed budget projects must be a minimum of $10.  Hourly and per-unit rates must be a minimum of $5.</p>
+          </li>
+        </ul>
+      </fieldset>
 
       <? $this->load->view('freelance/jobs/new_job_posting-type'); ?>
 
