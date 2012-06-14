@@ -1296,6 +1296,7 @@ class Regenerate_BP extends CI_Controller
       'bayes_updates',
       'bayes_duration',
       'bayes_diff',
+      'bayes_next',
     ));
   }
 
