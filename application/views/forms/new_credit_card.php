@@ -133,9 +133,9 @@
       <?= form_label('Phone Number', 'country_code') ?></th>
     </div>
     <div class="span-8 left last">
-      <?= form_input('country_code', set_value('country_code', $phone_country), 'class="required needed country-code digits" id="country_code"') ?>
-      <?= form_input('area_code', set_value('area_code', $phone_area), 'class="required needed area-code digits" id="area_code"') ?>
-      <?= form_input('number', set_value('number', $phone_local), 'class="required needed local-number digits" id="number"') ?>
+      <?= form_input('country_code', set_value('country_code', $phone_country), 'class="required needed partialphone country-code digits" id="country_code"') ?>
+      <?= form_input('area_code', set_value('area_code', $phone_area), 'class="required needed partialphone area-code digits" id="area_code"') ?>
+      <?= form_input('number', set_value('number', $phone_local), 'class="required needed partialphone local-number digits" id="number"') ?>
       <div class="country-code hint">(Country Code)</div>
       <div class="area-code hint">(Area Code)</div>
       <div class="local-number hint">(Dialing Number)</div>

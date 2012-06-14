@@ -326,6 +326,15 @@ jQuery.validator.addMethod("limitedcreditcard", function(value, element) {
 }, "Please enter a valid Visa or MasterCard number"
 );
 
+// Ensure the maximum length of the phone number is 15 digits
+jQuery.validator.addMethod("partialphone", function(value, element) 
+{
+  var phone = $(element).val();
+  $(element).siblings('.partialphone').each(function() { phone += $(this).val(); } );
+  return this.optional(element) || phone.length <= 15;
+}, "Your Phone Number May Not Be Longer Than 15 Digits"
+);
+
 // validate url on google plus social tabs
 jQuery.validator.addMethod("gplus", function(value, element) {
   return this.optional(element) ||  /^https:\/\/plus.google.com\/\d+/.test(value);
