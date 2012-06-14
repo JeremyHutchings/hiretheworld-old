@@ -110,10 +110,8 @@ function saveJob( params ) {
         if( data.response === true ) {
           updateView( data );
 
-          if (!$('#file_input_container').length) {
-            // only one file input per page
-            $('input[type="file"]').wrap('<div id="file_input_container"></div>');
-          }
+          // only one file input per page
+          $('input[type="file"').replaceWith( $('input[type="file"]').clone(true) );
 
           if (onSuccess) {
             onSuccess();
