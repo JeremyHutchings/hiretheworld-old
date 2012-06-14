@@ -141,7 +141,13 @@
     include('mkt/static/includes/common_variables.php');
 ?>
     <div id="mkt-in-app">
-      <? include('mkt/static/includes/header.php'); ?>
+      <? 
+        if (isset($light_header_footer) && $light_header_footer == true)  {
+          include('mkt/static/includes/header-light.php');
+        } else {
+          include('mkt/static/includes/header.php');
+        }
+      ?>
     </div>
 <?
   }

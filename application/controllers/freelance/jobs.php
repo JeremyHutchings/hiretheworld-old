@@ -484,8 +484,8 @@ class Jobs extends CI_Controller {
         (
           array
           (
-            'no' => array('text' => 'No thanks!', 'onclick' => 'window.location="'.site_url('freelance/jobs/create/?clear_old_job=1', true).'"'),
-            'yes' => array('text' => 'YES, that\'s awesome!', 'onclick' => 'window.location="'.site_url('freelance/jobs/create/?step='.$cookie_job->step, true).'"')
+            'no' => array('text' => 'No thanks!', 'onclick' => 'window.location="'.site_url('freelance/projects/new/?clear_old_job=1', true).'"'),
+            'yes' => array('text' => 'YES, that\'s awesome!', 'onclick' => 'window.location="'.site_url('freelance/projects/new/?step='.$cookie_job->step, true).'"')
           )
         );
         $this->session->set_fallr('info', $message, $buttons);
@@ -585,11 +585,12 @@ class Jobs extends CI_Controller {
 
     $data['duration_types'] = $this->durations();
     $data['workload_types'] = $this->workloads();
-    $data['view'] = 'jobs/form';
+    $data['view'] = 'jobs/new_job_form';
 
     $data['assets'] = get_assets('freelance/jobs/new_job');
     $data['page_title'] ='Post a New Project' ;
     $data['page_description'] = '';
+    $data['light_header_footer'] = true;
 
     $this->load->library('recaptcha');
     $this->lang->load('recaptcha');

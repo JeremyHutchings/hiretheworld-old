@@ -1,5 +1,6 @@
 <!-- Styles  -->
     <?
+      //  NB: If you add new site wide files here, please add it to the comment at the top of asset_helper.php as a reminder.
       $base_styles = array(
         'header-footer/menu.css',
         'header-footer/list.css',
@@ -30,8 +31,9 @@
       {
         $style_sheets = array_merge($base_styles, $assets['style_sheets']);
         foreach( $style_sheets as $sheet )
-        echo '<link rel="stylesheet" type="text/css" href="'.site_url('application/css/'.$sheet).'" media="all" />';
-        echo '<link rel="stylesheet" type="text/css" href="'.site_url('application/css/HTW/print.css').'" media="print" />';
+          echo '<link rel="stylesheet" type="text/css" href="'.site_url('application/css/'.$sheet).'" media="all" />';
+
+        // echo '<link rel="stylesheet" type="text/css" href="'.site_url('application/css/HTW/print.css').'" media="print" />';
       }
     ?>
     <!--[if IE 7]><link rel="stylesheet" type="text/css" href="<?= site_url('application/css/HTW/iehacks.css') ?>" />
