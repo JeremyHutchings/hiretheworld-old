@@ -70,8 +70,9 @@ $(function()
 {
   setRequired();
 
-  $('input[name="cardNumber"]').keyup(validateNumericEntries);
-  $('input[name="CVDNumber"]').keyup(validateNumericEntries);
+  $('input[name="cardNumber"]').keyup(function() { validateInputCharacters($('input[name="cardNumber"]'), /[^\d]/g) });
+  $('input[name="CVDNumber"]').keyup(function() { validateInputCharacters($('input[name="CVDNumber"]'), /[^\d]/g) });
+  $('input[name="postalCode"]').keyup(function() { validateInputCharacters($('input[name="postalCode"]'), /[^\da-zA-Z\- ]/g) });
 
   // Get the estimated charge with tax
   $('select[name="countryCode"], select[name="paypal-country"], select[name="provinceCode"], select[name="paypal-province"]').live('change', function(ev) {

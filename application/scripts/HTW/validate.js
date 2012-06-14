@@ -1,6 +1,18 @@
 var i;
 var baseURL = $('#base_url').val();
 
+
+/**
+ * This function removes the characters specifed by the regex
+ *
+ * @param field The input on which to check/change the value
+ * @param regex The regex epression matching the characters which are invalid for this field
+ */
+function validateInputCharacters(field, regex)
+{
+  $(field).val($(field).val().replace(regex,''));
+}
+
 /**
  * functions for the default validator callbacks.  See the style guide for
  * more detailed comments on how to use/when they're fired.

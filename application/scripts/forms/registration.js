@@ -89,7 +89,8 @@ var registrationValidator = {
 
 $(function()
 {
-
+  $('input[name="registration_provinceCode"]').keyup(function() { validateInputCharacters($('input[name="registration_provinceCode"]'), /[^\da-zA-Z\- ]/g) });
+  
   if($('div.add-credit-card-form').length > 0 && $('div#profile.container').length == 0)
   {
     $('div.registration-form .add-credit-card-info').hide();
