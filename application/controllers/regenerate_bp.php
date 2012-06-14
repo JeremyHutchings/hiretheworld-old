@@ -424,7 +424,7 @@ class Regenerate_BP extends CI_Controller
 
     // add columns to comment time stats table
     $this->createRatingColumns('bp_comment_time_stats', array(
-      'bayes_next' => "ABS(TIMESTAMPDIFF(SECOND, ADDTIME(date, SEC_TO_TIME(bayes)), NOW()))"
+      'bayes_next' => "ABS(TIMESTAMPDIFF(SECOND, TIMESTAMPADD(SECOND, bayes, date), NOW()))"
     ));
 
     $this->createAbsTimeDiff('bp_comment_time_stats', array(
@@ -1276,7 +1276,7 @@ class Regenerate_BP extends CI_Controller
 
     // add columns to comment time stats table
     $this->createRatingColumns('bp_session_stats', array(
-      'bayes_next' => "IF((bayes_diff IS NULL) OR (TIMESTAMPDIFF(SECOND, modified, NOW()) < ABS(TIMESTAMPDIFF(SECOND, ADDTIME(modified, SEC_TO_TIME(bayes_diff)), NOW()))), TIMESTAMPDIFF(SECOND, modified, NOW()), ABS(TIMESTAMPDIFF(SECOND, ADDTIME(modified, SEC_TO_TIME(bayes_diff)), NOW())))"
+      'bayes_next' => "IF((bayes_diff IS NULL) OR (TIMESTAMPDIFF(SECOND, modified, NOW()) < ABS(TIMESTAMPDIFF(SECOND, TIMESTAMPADD(SECOND, bayes_diff, modified), NOW()))), TIMESTAMPDIFF(SECOND, modified, NOW()), ABS(TIMESTAMPDIFF(SECOND, TIMESTAMPADD(SECOND, bayes_diff, modified), NOW())))"
     ));
 
     $this->createAbsTimeDiff('bp_session_stats', array(
@@ -1407,7 +1407,7 @@ class Regenerate_BP extends CI_Controller
     $this->createTable('bp_user_stats', '
       SELECT
         u.id AS user_id,
-        u.hourly_rate AS hourly_rate,
+        IF(u.hourly_rate > 0, u.hourly_rate, NULL) AS hourly_rate,
         COALESCE(u.availability, 0) AS availability,
         u.profile_completeness,
         u.avatar_type,
