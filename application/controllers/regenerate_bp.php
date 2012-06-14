@@ -68,7 +68,7 @@ class Regenerate_BP extends CI_Controller
       SELECT e.designer_id AS user_id, MAX(COALESCE(w.confirmed, e.date)) AS date, COUNT(e.designer_id) AS count
       FROM dt_projects_winners AS w
       INNER JOIN dt_entries AS e ON w.entry_id = e.id
-      INNER JOIN users AS u ON e.designer_id = u.id AND u.private = 0 AND u.banned = 0
+      INNER JOIN users AS u ON e.designer_id = u.id AND u.private = 0 AND u.banned = 0 AND u.exclude_from_analytics = 0
       GROUP BY user_id;
     ', 'PRIMARY KEY (user_id)');
 
@@ -76,7 +76,7 @@ class Regenerate_BP extends CI_Controller
       SELECT e.designer_id AS user_id, MAX(GREATEST(e.date, p.start_date)) AS date, COUNT(e.designer_id) AS count
       FROM dt_entries AS e
       INNER JOIN dt_projects AS p ON e.project_id = p.id
-      INNER JOIN users AS u ON e.designer_id = u.id AND u.private = 0 AND u.banned = 0
+      INNER JOIN users AS u ON e.designer_id = u.id AND u.private = 0 AND u.banned = 0 AND u.exclude_from_analytics = 0
       WHERE e.deleted = 0 AND e.withdrawn = 0 AND e.private = 0
       GROUP BY user_id;
     ', 'PRIMARY KEY (user_id)');
@@ -84,7 +84,7 @@ class Regenerate_BP extends CI_Controller
     $this->createTable('bp_applicants', '
       SELECT user_id, MAX(date) AS date, COUNT(user_id) AS count
       FROM fr_contract_terms AS t
-      INNER JOIN users AS u ON t.user_id = u.id AND u.private = 0 AND u.banned = 0
+      INNER JOIN users AS u ON t.user_id = u.id AND u.private = 0 AND u.banned = 0 AND u.exclude_from_analytics = 0
       WHERE user_id > 0
       GROUP BY user_id;
     ', 'PRIMARY KEY (user_id)');
@@ -92,7 +92,7 @@ class Regenerate_BP extends CI_Controller
     $this->createTable('bp_worked', '
       SELECT provider_id AS user_id, MAX(COALESCE(end_date, start_date)) AS date, COUNT(provider_id) AS count
       FROM fr_assignments AS f
-      INNER JOIN users AS u ON f.provider_id = u.id AND u.private = 0 AND u.banned = 0
+      INNER JOIN users AS u ON f.provider_id = u.id AND u.private = 0 AND u.banned = 0 AND u.exclude_from_analytics = 0
       GROUP BY provider_id;
     ', 'PRIMARY KEY (user_id)');
 
@@ -106,7 +106,7 @@ class Regenerate_BP extends CI_Controller
         FROM fr_jobs AS j
         INNER JOIN fr_candidates AS c ON j.id = c.job_id
         INNER JOIN users AS u ON c.provider_id = u.id
-        WHERE c.invited != 0 AND u.private = 0 AND u.banned = 0
+        WHERE c.invited != 0 AND u.private = 0 AND u.banned = 0 AND u.exclude_from_analytics = 0
         GROUP BY c.provider_id, j.owner_id
       ) AS t
 
@@ -116,7 +116,7 @@ class Regenerate_BP extends CI_Controller
     $this->createTable('bp_freelancer', '
       SELECT id AS user_id, last_active AS date, 1 AS count
       FROM users
-      WHERE user_type_id = 2 AND private = 0 AND banned = 0;
+      WHERE user_type_id = 2 AND private = 0 AND banned = 0 AND exclude_from_analytics = 0;
     ', 'PRIMARY KEY (user_id)');
 
     // list of all freelancers
