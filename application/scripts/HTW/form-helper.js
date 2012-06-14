@@ -5,7 +5,6 @@ function countChars(ev) {
   var current_length = $(this).val().length;
   var max_length = $(this).attr('maxlength');
   var value = (current_length - $(this).val().replace(/(\r\n|\n|\r)/g,"").length);
-  console.log(value);
   var length_remaining = max_length - current_length - value;
   var name = $(this).attr('name');
   var span = $('.char-count', 'label[for="'+name+'"]');
