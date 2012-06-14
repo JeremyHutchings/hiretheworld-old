@@ -198,6 +198,10 @@ $(function() {
       hourly_rate: {
         min: 5,
         max: 1000
+      },
+      fixed_budget: {
+        min: 10,
+        max: 50000
       }
     },
     messages: {
@@ -218,7 +222,12 @@ $(function() {
         remote: 'This username already exists'
       },
       hourly_rate: {
-        min: 'Hourly projects must be posted for a minimum of $5/hour. However, our freelance community may bid below that amount when they apply for your project.'
+        min: 'Hourly projects must start from at least $5/hour - however, our freelance community <em>may</em> bid lower when they apply for your project.',
+        max: 'Too High!'
+      },
+      fixed_budget: {
+        min: 'Fixed budget projects must start from at least $10 - however, our freelance community <em>may</em> bid lower when they apply for your project.',
+        max: 'Whoah! 50K max, or call us.'
       }
     },
     errorPlacement: function(error, element) {

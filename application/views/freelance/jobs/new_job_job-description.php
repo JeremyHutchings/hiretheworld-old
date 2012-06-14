@@ -28,7 +28,7 @@
               'id' => 'description',
               'name' => 'description',
               'class' => 'required jesusbig',
-              'placeholder' => 'Specify the detailed project requirements. Be clear and concise about what kind of help you\'re looking for.'
+              'placeholder' => 'Tell our freelance community what you need. Specify the detailed project requirements. Be clear and concise about what kind of help you\'re looking for.'
             ), $job->description ) ?>
           </li>
 
@@ -54,7 +54,7 @@
             <?= form_hidden('job_skills', json_encode($job_skills)) ?>
             <? $skills = extract_subelements_from_array($skills, 'name') ?>
             <? $skills = array_unique(array_merge($skills, $job_skills)) ?>
-            <select id="skills" class="skills-dropdown jesusbig" multiple="multiple" name="skills[]" data-placeholder="Choose Skills" style="width: 451px;">
+            <select id="skills" class="skills-dropdown jesusbig" multiple="multiple" name="skills[]" data-placeholder="Choose skills, so the right people find your project" style="width: 451px;">
               <? foreach($skills as $skill) : ?>
                 <option value="<?= $skill ?>" <?= ( in_array($skill, $job_skills) ) ? 'selected' : '' ?> ><?= $skill ?></option>
               <? endforeach ?>
@@ -65,7 +65,7 @@
       </fieldset>
 
       <fieldset id="job_types">
-        <legend>2. How would you like to pay?</legend>
+        <legend>2. Choose a fixed budget, or pay hourly</legend>
         <ul>
           <li class="fieldrow flip" id="job_type_hourly_field">
             <?= form_radio( array('id' => 'job_type_hourly', 'name'=>'job_type', 'value'=>1, 'checked'=> $job->type == Job::$_HOURLY_TYPE) ); ?>
@@ -91,8 +91,6 @@
               'placeholder' => '0'
             ), $job->budget ) ?>
             <p class="hint">Works best if you have a well defined project. Pay in a lump sum or use milestone payments to set a compensation schedule.</p>
-            <p class="hint"><strong>Note: </strong>All fixed budget projects must be a minimum of $10.  Hourly rates must be a minimum of $5.</p>
-            <p class="hint">Hourly projects must be posted for a minimum of $5/hour. Note: Our freelance community may bid below that amount when they apply for your project.</p>
           </li>
         </ul>
       </fieldset>
