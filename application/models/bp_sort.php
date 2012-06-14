@@ -439,7 +439,7 @@ class bp_sort extends BaseModel
       case 'overall':
         // employer ratings
         $this->f_01 = 'rs.nl_wa';
-        $this->w_01 = -25;
+        $this->w_01 = -40;
         $this->m_01 = 'c';
         $this->n_01 = 0;
 
@@ -459,13 +459,13 @@ class bp_sort extends BaseModel
 
         // jobs completed
         $this->f_04 = 'fs.nl_worked_count';
-        $this->w_04 = -50;
+        $this->w_04 = -30;
         $this->m_04 = 'c';
         $this->n_04 = 0;
 
         // social clicks
         $this->f_05 = 'sos.nl_atdf_date';
-        $this->w_05 = -15;
+        $this->w_05 = -20;
         $this->m_05 = 'c';
         $this->n_05 = 0;
         $this->u_05 = 'sos.nl_total_clicks * (1-sos.nl_atdf_date)';
@@ -497,13 +497,49 @@ class bp_sort extends BaseModel
         $this->m_02 = 'c';
         $this->n_02 = 0;
         break;
+      case 'responsiveness':
+        // next comment
+        $this->f_01 = 'cts.nl_bayes_next';
+        $this->w_01 = -100;
+        $this->m_01 = 'c';
+        $this->n_01 = 0;
+        $this->u_01= 'cts.nl_count * (1-cts.nl_bayes_next)';
+        break;
+      case 'popularity':
+        //invited
+        $this->f_01 = 'fs.nl_invited_count';
+        $this->w_01 = -60;
+        $this->m_01 = 'c';
+        $this->n_01 = 0;
+
+        //hired
+        $this->f_02 = 'fs.nl_worked_count';
+        $this->w_02 = -40;
+        $this->m_02 = 'c';
+        $this->n_02 = 0;
+        break;
+      case 'social':
+        // social clicks
+        $this->f_01 = 'sos.nl_atdf_date';
+        $this->w_01 = -100;
+        $this->m_01 = 'c';
+        $this->n_01 = 0;
+        $this->u_01 = 'sos.nl_total_clicks * (1-sos.nl_atdf_date)';
+        break;
+      case 'cost':
+        // freelance earned
+        $this->f_01 = 'ea.nl_fr_amount';
+        $this->w_01 = -50;
+        $this->m_01 = 'c';
+        $this->n_01 = 0;
+        $this->u_01 = '(1-ea.nl_fr_amount) / ea.fr_count';
+        break;
       default:
         $this->f_01 = 'rs.wa';
         $this->w_01 = -100;
         $this->m_01 = 'c';
         $this->n_01 = 0;
     }
-
   }
 
 }
