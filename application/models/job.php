@@ -1991,7 +1991,7 @@ class Job extends BaseProject
     $sc = $ci->load->model_temp('socialClick');
     $sc_params = array();
     $sc_params['clicker_id'] = $this->owner_id;
-    
+
     // Do we need to group by network ( i.e. facebook, twitter etc )?
     if( !empty($params['by_network']) )
     {
@@ -2052,7 +2052,7 @@ class Job extends BaseProject
                   <img src="'.site_url('application/images').'browse-icons-prize.png'.'" alt="">Budget
                 </div>
                 <div class="giant">
-                  '.money($this->budget, true).'
+                  '.money($this->budget, true).($this->type == self::$_HOURLY_TYPE ? '<span class="hourly">/hr</span>' : '' ).($this->type == self::$_PER_UNIT_TYPE ? '<span class="hourly">/unit</span>' : '' ).'
                 </div>
               </div>
               <div class="span-4 v-divider">
