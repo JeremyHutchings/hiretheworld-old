@@ -41,9 +41,8 @@
     <link rel="stylesheet" type="text/css" href="<?= site_url('application/css/header-footer/footer-ie8.css') ?>" /><![endif]-->
 
     <?
-      foreach( $assets['style_sheets_conditional'] as $sheet ) {
-        echo $sheet;
-      }
+      foreach( $assets['style_sheets_conditional'] as $sheet )
+        echo '<!--['.$sheet[0].']><link rel="stylesheet" type="text/css" href="'.site_url('application/css/'.$sheet[1]).'/><![endif]-->';
     ?>
 <?
   // if we're not logged in, emit the style sheets specific for marketing as well

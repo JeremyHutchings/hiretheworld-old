@@ -180,10 +180,10 @@
     $CI = &get_instance();
     $CI->load->helper('encoding');
     $CI->load->model('BaseModel');
-    $CI->load->model('HTML_Escape_Wrapper');
+    $CI->load->model('HTMLEscapeWrapper');
 
     if (is_object($array) && $array instanceof BaseModel)
-      return new HTML_Escape_Wrapper($array);
+      return new HTMLEscapeWrapper($array);
 
     if (is_object($array) && get_class($array) == 'stdClass')
       return prepare_object_for_view($array);
@@ -217,10 +217,10 @@
     $CI = &get_instance();
     $CI->load->helper('encoding');
     $CI->load->model('BaseModel');
-    $CI->load->model('HTML_Escape_Wrapper');
+    $CI->load->model('HTMLEscapeWrapper');
 
     if (is_object($object) && $object instanceof BaseModel)
-      return new HTML_Escape_Wrapper($object);
+      return new HTMLEscapeWrapper($object);
 
     if (is_array($object))
       return prepare_array_for_view($object);

@@ -40,7 +40,8 @@ class HTW_Loader extends CI_Loader {
     $CI = &get_instance();
 
     // Clean vars
-    $vars = prepare_array_for_view($vars);
+    if($view != 'ajax-response')
+      $vars = prepare_array_for_view($vars);
 
     $folder = $CI->config->getSiteFolder();
     if ($folder != '')
@@ -48,12 +49,7 @@ class HTW_Loader extends CI_Loader {
       if ( file_exists(APPPATH.'views/'.$folder.'/'.$view.EXT) )
         $view = $folder.'/'.$view;
     }
-
-    $CI->in_view = true;
-    $ret = $this->_ci_load(array('_ci_view' => $view, '_ci_vars' => $this->_ci_object_to_array($vars), '_ci_return' => $return));
-    $CI->in_view = false;
-
-    return $ret;
+    return $this->_ci_load(array('_ci_view' => $view, '_ci_vars' => $this->_ci_object_to_array($vars), '_ci_return' => $return));
   }
 
   // --------------------------------------------------------------------

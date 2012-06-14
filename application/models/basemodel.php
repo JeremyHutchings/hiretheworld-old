@@ -74,13 +74,6 @@ class BaseModel extends CI_Model
         $this->load->helper('encoding');
         $this->$name = new Readonly_js($this);
         break;
-      default: // Auto escape when in a view
-        /*if(!empty($this->in_view))
-        {
-          $this->load->helper('encoding');
-          $this->$name = new Readonly_htmlentities($this, null, true, ENT_QUOTES, $this->config->item('charset'));
-        }*/
-        break;
     }
 
     // pass through the __get function
@@ -107,7 +100,7 @@ class BaseModel extends CI_Model
    */
   protected static function checkId( $object )
   {
-    if( $object instanceof BaseModel )
+    if( $object instanceof BaseModel || $object instanceof HTMLEscapeWrapper )
     {
       if( $object->exists() )
         return $object->getPK();
