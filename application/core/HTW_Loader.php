@@ -40,7 +40,7 @@ class HTW_Loader extends CI_Loader {
     $CI = &get_instance();
 
     // Clean vars
-    $vars = clean_array($vars);
+    $vars = prepare_array_for_view($vars);
 
     $folder = $CI->config->getSiteFolder();
     if ($folder != '')

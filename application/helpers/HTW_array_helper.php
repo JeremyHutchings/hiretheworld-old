@@ -174,34 +174,30 @@
    * Takes an array and escapes all values for display as html
    *
    * @param array The array to clean
-   * @param boolean Should we escape objects which aren't stdClass
    */
-  function clean_array($array, $exclude_non_stdclass = true)
+  function prepare_array_for_view($array)
   {
-    $temp = array();
     $CI = &get_instance();
     $CI->load->helper('encoding');
     $CI->load->model('BaseModel');
+    $CI->load->model('HTML_Escape_Wrapper');
 
-    if(!$exclude_non_stdclass && get_class($array) != 'stdClass')
-      return $array;
+    if (is_object($array) && $array instanceof BaseModel)
+      return new HTML_Escape_Wrapper($array);
+
+    if (is_object($array) && get_class($array) == 'stdClass')
+      return prepare_object_for_view($array);
     else if (is_object($array))
-      return clean_object($array, $exclude_non_stdclass);
+      return $array;
 
     foreach($array as $key => $value)
     {
-      if($exclude_non_stdclass && $value instanceof BaseModel)
-        continue;
-      else if(empty($value))
+      if(empty($value))
         continue;
       else if(is_array($value))
-      {
-        $array[$key] = clean_array($value, $exclude_non_stdclass);
-      }
+        $array[$key] = prepare_array_for_view($value);
       else if(is_object($value))
-      {
-        $array[$key] = clean_object($value, $exclude_non_stdclass);
-      }
+        $array[$key] = prepare_object_for_view($value);
       else
         if(defined('ENT_SUBSTITUTE')) // PHP 5.4
           $array[$key] = htmlentities($value, ENT_SUBSTITUTE|ENT_QUOTES, "UTF-8", false);
@@ -215,41 +211,38 @@
    * Takes an object and escapes all properties for display as html
    *
    * @param object The object to clean
-   * @param boolean Should we escape objects which aren't stdClass
    */
-  function clean_object($object, $exclude_non_stdclass = true)
+  function prepare_object_for_view($object)
   {
     $CI = &get_instance();
     $CI->load->helper('encoding');
     $CI->load->model('BaseModel');
+    $CI->load->model('HTML_Escape_Wrapper');
 
-    if($exclude_non_stdclass && get_class($object) != 'stdClass')
+    if (is_object($object) && $object instanceof BaseModel)
+      return new HTML_Escape_Wrapper($object);
+
+    if (is_array($object))
+      return prepare_array_for_view($object);
+
+    if (is_object($object) && get_class($object) != 'stdClass')
       return $object;
-    else if (is_array($object))
-      return clean_array($object, $exclude_non_stdclass);
 
     $array = get_object_vars($object);
     foreach($array as $key => $value)
     {
-      if(!$exclude_non_stdclass && $value instanceof BaseModel)
-        continue;
-      else if(empty($value))
+      if(empty($value))
         continue;
       else if(is_array($value))
-      {
-        $object->$key = clean_array($value, $exclude_non_stdclass);
-      }
+        $object->$key = prepare_array_for_view($value);
       else if(is_object($value))
-      {
-        $object->$key = clean_object($value, $exclude_non_stdclass);
-      }
+        $object->$key = prepare_object_for_view($value);
       else
       {
         if(defined('ENT_SUBSTITUTE')) // PHP 5.4
           $object->$key = htmlentities($value, ENT_SUBSTITUTE|ENT_QUOTES, "UTF-8", false);
         else
           $object->$key = htmlentities($value, ENT_QUOTES, "UTF-8", false);
-
       }
     }
 
