@@ -316,7 +316,7 @@ $(function()
 
     $.ajax(
     {
-      url: base_url + 'freelance/assignments/deleteUpdate/' + assignment_id + '/true',
+      url: base_url + 'freelance/assignments/deleteUpdate/' + assignment_id + '/true/',
       data: form.serialize(),
       type: 'post',
       dataType: 'json',
@@ -386,7 +386,7 @@ $(function()
 
     $.ajax(
     {
-      url: base_url + 'freelance/assignments/editUpdate/' + assignment_id + '/true',
+      url: base_url + 'freelance/assignments/editUpdate/' + assignment_id + '/true/',
       data: form.serialize(),
       type: 'post',
       dataType: 'json',
@@ -444,7 +444,7 @@ $(function()
 
     $.ajax(
     {
-      url: base_url + 'freelance/assignments/sendUpdate/' + assignment_id + '/true',
+      url: base_url + 'freelance/assignments/sendUpdate/' + assignment_id + '/true/',
       data: form.serialize(),
       type: 'post',
       dataType: 'json',

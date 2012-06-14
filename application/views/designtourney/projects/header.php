@@ -96,7 +96,7 @@
       <? if( $project->published() ): ?> <!--  and $project->has('gt') -->
         <? if( !$project->refunded ): ?>
           <? if( !$project->ended() ): ?>
-          <li><a href="#" class="close icon-delete">Close Contest Early</a></li>
+          <li><a href="#" class="close icon-delete close-btn <?= $project->numberOfEntries(null, array('dt_entries.deleted' => 0)) == 0 ? 'locked' : '' ?>">Close Contest Early</a></li>
           <div id="close_div" class="hidden">
           <h5>End Contest</h5>
             Are you sure you want to end your contest early?  Notifications will be sent out to all participants.

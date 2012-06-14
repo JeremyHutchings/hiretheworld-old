@@ -925,6 +925,15 @@ class Contract extends BaseModel
     $this->save();
   }
 
+  /**
+   * Will update the activity date of the application. Only calls the save function
+   * because the save is overwritten and updates the dates.
+   */
+  public function saveActivity()
+  {
+    $this->save();
+  }
+
   public function restore()
   {
     $ci = &get_instance();
