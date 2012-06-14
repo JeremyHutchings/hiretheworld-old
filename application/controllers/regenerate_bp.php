@@ -1407,7 +1407,7 @@ class Regenerate_BP extends CI_Controller
     $this->createTable('bp_user_stats', '
       SELECT
         u.id AS user_id,
-        COALESCE(u.hourly_rate, 0) AS hourly_rate,
+        u.hourly_rate AS hourly_rate,
         COALESCE(u.availability, 0) AS availability,
         u.profile_completeness,
         u.avatar_type,

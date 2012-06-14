@@ -444,32 +444,32 @@ class bp_sort extends BaseModel
         $this->m_01 = 'c';
         $this->n_01 = 0;
 
-        // last active date
-        $this->f_02 = 'fs.nl_atdf_last_active_date';
-        $this->w_02 = -5;
+        // jobs completed
+        $this->f_02 = 'fs.nl_worked_count';
+        $this->w_02 = -30;
         $this->m_02 = 'c';
         $this->n_02 = 0;
-        $this->u_02 = '1 - fs.nl_atdf_last_active_date';
-
-        // comment activity
-        $this->f_03 = 'cm.nl_atdf_comment_date';
-        $this->w_03 = -5;
-        $this->m_03 = 'c';
-        $this->n_03 = 0;
-        $this->u_03 = 'cm.nl_comment_total * (1-cm.nl_atdf_comment_date)';
-
-        // jobs completed
-        $this->f_04 = 'fs.nl_worked_count';
-        $this->w_04 = -30;
-        $this->m_04 = 'c';
-        $this->n_04 = 0;
 
         // social clicks
-        $this->f_05 = 'sos.nl_atdf_date';
-        $this->w_05 = -20;
+        $this->f_03 = 'sos.nl_atdf_date';
+        $this->w_03 = -20;
+        $this->m_03 = 'c';
+        $this->n_03 = 0;
+        $this->u_03 = 'sos.nl_total_clicks * (1-sos.nl_atdf_date)';
+
+        // last active date
+        $this->f_04 = 'fs.nl_atdf_last_active_date';
+        $this->w_04 = -5;
+        $this->m_04 = 'c';
+        $this->n_04 = 0;
+        $this->u_04 = '1 - fs.nl_atdf_last_active_date';
+
+        // comment activity
+        $this->f_05 = 'cm.nl_atdf_comment_date';
+        $this->w_05 = -5;
         $this->m_05 = 'c';
         $this->n_05 = 0;
-        $this->u_05 = 'sos.nl_total_clicks * (1-sos.nl_atdf_date)';
+        $this->u_05 = 'cm.nl_comment_total * (1-cm.nl_atdf_comment_date)';
 
         break;
       case 'jobs':
@@ -534,6 +534,12 @@ class bp_sort extends BaseModel
         $this->m_01 = 'c';
         $this->n_01 = 0;
         $this->u_01 = '(1-ea.nl_fr_amount) / ea.fr_count';
+
+        $this->f_02 = 'us.nl_hourly_rate';
+        $this->w_02 = -50;
+        $this->m_02 = 'c';
+        $this->n_02 = 0;
+        $this->u_02 = '1-us.nl_hourly_rate';
         break;
       default:
         $this->f_01 = 'rs.wa';
