@@ -7,7 +7,6 @@ $(function(){
   $('.dropdown').click(function(ev){
     $('.dropdown').removeClass('hover');
     $(this).addClass('hover');
-    ev.stopPropagation();
   });
 
   $(document).click(function(){
