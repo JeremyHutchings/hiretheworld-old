@@ -294,7 +294,14 @@ jQuery.validator.addMethod("alphanumeric", function(value, element) {
 );
 
 jQuery.validator.addMethod("alpha", function(value, element) {
+  return this.optional(element) || /^[A-Za-z\u00A0-\uD7FF\uF900-\uFDCF\uFDF0-\uFFEF]*$/.test(value);
+}, "Please use letters only"
+);
 
+/**
+ * Allows space,dash,alpha,unicode
+ */
+jQuery.validator.addMethod("name", function(value, element) {
   return this.optional(element) || /^[ \-A-Za-z\u00A0-\uD7FF\uF900-\uFDCF\uFDF0-\uFFEF]*$/.test(value);
 }, "Please use letters only"
 );

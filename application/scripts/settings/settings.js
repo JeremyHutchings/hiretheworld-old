@@ -6,12 +6,12 @@ $(function()
       first_name: {
         required: true,
         minlength: 2,
-        alpha: true
+        name: true
       },
       last_name: {
         required: true,
         minlength: 2,
-        alpha: true
+        name: true
       },
       number: {
         minlength: 4,

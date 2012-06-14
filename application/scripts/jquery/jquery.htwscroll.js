@@ -211,10 +211,13 @@
 
         attachWheel();
 
+        /**
+         * Checks to see if user has highligted something.
+         * if so checks the mouse position to see which direction to scroll to.
+         */
         var _highlight = function()
         {
           var has_selection = false;
-
 
           if( typeof window.getSelection != 'undefined' )
           {
@@ -257,6 +260,9 @@
           }
         }
 
+        /**
+         * If we have a interval remove it on mouseup
+         */
         var _mouseup = function()
         {
           if( highlightInterval )
@@ -290,6 +296,9 @@
 
         attachMouseUp();
 
+        /**
+         * Need to keep track of the mouse position when highlighting
+         */
         me.mousemove(function(ev)
         {
           if( highlightInterval )
