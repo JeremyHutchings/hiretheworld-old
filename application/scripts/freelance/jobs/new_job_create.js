@@ -194,6 +194,10 @@ $(function() {
       },
       area_code: {
         maxlength: 6
+      },
+      hourly_rate: {
+        min: 5,
+        max: 1000
       }
     },
     messages: {
@@ -212,6 +216,9 @@ $(function() {
       },
       user_name: {
         remote: 'This username already exists'
+      },
+      hourly_rate: {
+        min: 'Hourly projects must be posted for a minimum of $5/hour. However, our freelance community may bid below that amount when they apply for your project.'
       }
     },
     errorPlacement: function(error, element) {
