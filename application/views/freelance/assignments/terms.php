@@ -42,7 +42,7 @@
       <?= $assignment->application()->bid('short') ?>
     </span>
 
-    <? if( $assignment->application()->terms()->isFixed() ): ?>
+    <? if( $terms->isFixed() ): ?>
       <span class="span-3-5 last header-normal">
         Initial Escrow Deposit:
       </span>
