@@ -646,8 +646,17 @@ class Projects extends CI_Controller {
 
       if($this->auth_user->canViewRatings($this->project) || $this->session->userdata('canVote'.$this->project->id))
       {
-        $data['entries'] = $this->project->entries($filter, $page_number, $conditions, null, null, $order);
-        $data['canViewRatings'] = true;
+        if ($this->project->has('ps'))
+        {
+          $data['entries'] = $this->project->entries($filter, $page_number, $conditions, null, $this->auth_user, $order);
+          $data['canViewRatings'] = true;
+        }
+        else
+        {
+          $data['entries'] = $this->project->entries($filter, $page_number, $conditions, null, null, $order);
+          $data['canViewRatings'] = true;
+        }
+
       }
       else
       {
