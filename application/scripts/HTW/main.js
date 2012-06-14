@@ -449,6 +449,7 @@ $(function() {
   // });
 
   positionFooter();
+
   $(window).resize(function()
   {
     positionFooter();
@@ -563,12 +564,18 @@ $(function() {
  */
 function positionFooter()
 {
-  var footer = $('#sticky-footer');
-  var docHeight = $(document.body).height() - footer.height();
+  var  footer = $('#sticky-footer')
+      ,footer_height = 0;
+
+  if(footer.length)
+    footer_height = footer.outerHeight(true);
+
+  var docHeight = $(document.body).outerHeight(true) - footer_height;
   
-  if(docHeight < $(window).height())
+  if( docHeight < $(window).outerHeight(true) + footer_height )
   {
-    var diff = $(window).height() - docHeight;
+    var diff = Math.max($(window).outerHeight(true) - docHeight,0);
+  
     if(!$("#sticky-footer").length > 0)
     {
       $(".nav-footer").before('<div id="sticky-footer"></div>');
