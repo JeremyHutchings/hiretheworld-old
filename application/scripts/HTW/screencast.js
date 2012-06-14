@@ -62,7 +62,7 @@ $('.play-video').click(function (ev){
       overlayClose:true,
       overlayCss: {cursor:"default"},
       opacity:90,
-      position:["5%","60%"],
+      position:["30%","30%"],
       onOpen: function (dialog) {
         dialog.data.show();
         dialog.container.show();
