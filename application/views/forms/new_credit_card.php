@@ -15,11 +15,18 @@
     $provinces = prepare_for_dropdown($provinces, 'name', 'code');
 
   $phone = explode('-', $this->auth_user->address()->phone_number);
+  $phone_extension = '';
   if(count($phone) == 3)
   {
     $phone_country = $phone[0];
     $phone_area = $phone[1];
     $phone_local = $phone[2];
+    $ext = explode('x', $phone_local);
+    if(count($ext) > 1)
+    {
+      $phone_local = $ext[0];
+      $phone_extension = $ext[1];
+    }
   }
   else
   {
@@ -32,7 +39,7 @@
   $name = trim($name);
 ?>
 
-<div class="add-credit-card-form span-12">
+<div class="add-credit-card-form span-13">
   <div class="append-bottom">
     <h2> New Credit Card:</h2>
   </div>
@@ -128,19 +135,29 @@
       <?= form_input( array('name'=>'postalCode', 'id'=>'postalCode', 'value' => set_value('postalCode', $this->auth_user->address()->zip_code), 'class'=>'required needed nosave account-info cc-info') ) ?>
     </div>
   </div>
-  <div class="span-12 append-bottom">
+  <div class="span-13 append-bottom">
     <div class="span-4 left first">
       <?= form_label('Phone Number', 'country_code') ?></th>
     </div>
-    <div class="span-8 left last">
+    <div class="span-9 left last">
       <?= form_input('country_code', set_value('country_code', $phone_country), 'class="required needed partialphone country-code digits" id="country_code"') ?>
       <?= form_input('area_code', set_value('area_code', $phone_area), 'class="required needed partialphone area-code digits" id="area_code"') ?>
       <?= form_input('number', set_value('number', $phone_local), 'class="required needed partialphone local-number digits" id="number"') ?>
+      <?= form_input( array('name'=>'extension', 'value' => set_value('extension', $phone_extension), 'class'=>'error_placement extension digits account-info') ) ?>
       <div class="country-code hint">(Country Code)</div>
       <div class="area-code hint">(Area Code)</div>
       <div class="local-number hint">(Dialing Number)</div>
+      <div class="extension hint">(Extension)</div>
     </div>
     <?= form_hidden('phone', '') ?>
+  </div>
+  <div class="span-12 append-bottom">
+    <div class="span-4 left first">
+      <?= form_label('Extension', 'extension') ?></th>
+    </div>
+    <div class="span-5 left last">
+      
+    </div>
   </div>
   <? if( $this->auth_user->needsPassword() ): ?>
     <div class="span-13 append-bottom">

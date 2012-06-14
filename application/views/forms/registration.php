@@ -13,7 +13,7 @@
     $provinces = prepare_for_dropdown($provinces, 'name', 'code');
 ?>
 
-<div class="registration-form span-12 container">
+<div class="registration-form span-13 container">
   <? if( !$this->auth_user->loggedIn() || !$this->auth_user->address()->country()->exists() || empty($this->auth_user->address()->phone_number) || empty($this->auth_user->first_name) || empty($this->auth_user->last_name)): ?>
     <? if(!isset($captcha)): ?>
       <div class="append-bottom">
@@ -78,17 +78,19 @@
     <? endif ?>
 
     <? if(empty($this->auth_user->address()->phone_number)): ?>
-      <div class="span-12 append-bottom add-credit-card-info">
+      <div class="span-13 append-bottom add-credit-card-info">
         <div class="span-4 left first">
           <?= form_label('Phone Number', 'country_code') ?></th>
         </div>
-        <div class="span-8 left last">
+        <div class="span-9 left last">
           <?= form_input('registration_country_code', set_value('registration_country_code'), 'class="needed partialphone country-code digits" id="country_code"') ?>
           <?= form_input('registration_area_code', set_value('registration_area_code'), 'class="needed partialphone area-code digits" id="area_code"') ?>
-          <?= form_input('registration_number', set_value('registration_phone_number'), 'class="error_placement needed partialphone local-number digits" id="number"') ?>
+          <?= form_input('registration_number', set_value('registration_phone_number'), 'class="needed partialphone local-number digits" id="number"') ?>
+          <?= form_input( array('name'=>'registration_extension', 'value' => set_value('registration_extension'), 'class'=>'error_placement digits extension account-info') ) ?>
           <div class="country-code hint">(Country Code)</div>
           <div class="area-code hint">(Area Code)</div>
           <div class="local-number hint">(Dialing Number)</div>
+          <div class="extension hint">(Extension)</div>
         </div>
         <?= form_hidden('registration_phone', '') ?>
       </div>

@@ -209,6 +209,8 @@ $(function()
   $('input[name="phone"]').val( number );
   $('input[name="country_code"], input[name="area_code"], input[name="number"]').change(function(ev) {
     var number = $('input[name="country_code"]').val() + '-' + $('input[name="area_code"]').val() + '-' + $('input[name="number"]').val();
+    if($('input[name="extension"]').val() != '')
+      number += "x" + $('input[name="extension"]').val();
     $('input[name="phone"]').val( number );
   });
 

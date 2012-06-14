@@ -51,12 +51,14 @@
     <?= form_input('country_code', $this->auth_user->address()->countryCode(), 'class="country-code required digits"') ?>
     <?= form_input('area_code', $this->auth_user->address()->areaCode(), 'class="area-code required digits"') ?>
     <?= form_input('number', $this->auth_user->address()->phoneNumber(), 'class="local-number required digits"') ?>
+    <?= form_input('number', $this->auth_user->address()->phoneExtension(), 'class="extension digits"') ?>
     <?= form_hidden('phone_number', $this->auth_user->address()->phone_number) ?>
   </div>
   <div class = "span-14 last prepend-5">
     <span class="hint" id = "tooltip">(Country Code)</span>
     <span class="hint" id = "tooltip">(Area Code)</span>
     <span class="hint prepend-quarter" id = "tooltip">(Dialing Number)</span>
+    <span class="hint prepend-half" id = "tooltip">(Extension)</span>
   </div>
 
   <div class = "span-19 last prepend-top">

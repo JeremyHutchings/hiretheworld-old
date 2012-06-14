@@ -17,6 +17,13 @@ div.add-credit-card-form input
   width: 266px;
 }
 
+div.add-credit-card-form .country-code,
+div.add-credit-card-form .area-code,
+div.add-credit-card-form .local-number,
+div.add-credit-card-form .extension
+{
+    padding: 2px;
+}
 
 div.add-credit-card-form .country-code
 {
@@ -33,12 +40,18 @@ div.add-credit-card-form .local-number
   width: 118px;
 }
 
+div.add-credit-card-form .extension
+{
+  width: 60px;
+}
+
 div.add-credit-card-form div.country-code,
 div.add-credit-card-form div.area-code,
-div.add-credit-card-form div.local-number
+div.add-credit-card-form div.local-number,
+div.add-credit-card-form div.extension
 {
   font-size: 9px;
-  margin: 1px 5px 1px 30px;
+  margin: 1px 5px 1px 5px;
   float: left;
 }
 

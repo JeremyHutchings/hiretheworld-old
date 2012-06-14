@@ -158,7 +158,31 @@ class Address extends BaseModel
       $number = explode('-', $this->phone_number);
       if ( array_key_exists(2, $number) )
       {
-        $ret = $number[2];
+        $number = explode('x', $number[2]);
+        $ret = $number[0];
+      }
+    }
+    return $ret;
+  }
+
+  /**
+   * returns a extension from the current phone number
+   *
+   * @return null|string null if the phone number is null or there is no extension, otherwise string for the extension
+   */
+  public function phoneExtension()
+  {
+    $ret = null;
+    if( ! is_null($this->phone_number) )
+    {
+      $number = explode('-', $this->phone_number);
+      if ( array_key_exists(2, $number) )
+      {
+        $number = explode('x', $number[2]);
+        if ( array_key_exists(1, $number) )
+        {
+          $ret = $number[1];
+        }
       }
     }
     return $ret;
