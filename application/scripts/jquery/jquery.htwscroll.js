@@ -223,7 +223,9 @@
           scroller.stop(true, true).fadeIn('fast');
         }
 
-        var hideBar = function()
+        showBar();
+
+/*        var hideBar = function()
         {
             queueHide = setTimeout(function()
             {
@@ -233,7 +235,7 @@
                 }
             }, 200);
         }
-      });
+*/      });
 
       return this;
     },
