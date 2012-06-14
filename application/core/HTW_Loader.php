@@ -40,7 +40,7 @@ class HTW_Loader extends CI_Loader {
     $CI = &get_instance();
 
     // Clean vars
-    if($view != 'ajax-response')
+    if($view != 'ajax-response' && $view != 'api/response-json')
       $vars = prepare_array_for_view($vars);
 
     $folder = $CI->config->getSiteFolder();
