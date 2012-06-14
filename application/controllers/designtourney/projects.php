@@ -672,7 +672,7 @@ class Projects extends CI_Controller {
 
     $this->checkDeleted();
 
-    if( $this->auth_user->owns($this->project) )
+    if( $this->auth_user->owns($this->project) && $this->project->numberOfEntries(null, array('dt_entries.deleted' => 0)) > 0 )
     {
       $this->project->endContest();
       $this->load->model('notification', 'notification', true);
