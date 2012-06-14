@@ -86,7 +86,7 @@ class PeopleFilter extends BaseModel
       }
     }
 
-    if(!empty($this->min_hourly) && $this->min_hourly > 0)
+    if(!empty($this->min_hourly) && $this->min_hourly > 1)
       $this->db->where('hourly_rate >=', $this->min_hourly);
 
     if(!empty($this->max_hourly) && $this->max_hourly < 200)
