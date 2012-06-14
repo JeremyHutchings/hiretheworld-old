@@ -1651,24 +1651,30 @@ class Users extends CI_Controller {
     }
   }
 
-  public function browse($filter = 'ALL', $page_number = 1, $ajax = false)
+  public function browse($filter_name = 'ALL', $page_number = 1)
   {
     $this->load->model(array('rating', 'country', 'category', 'skill', 'peoplefilter'));
     $this->load->helper('array_helper');
     $this->load->helper('miniprofile');
     $this->load->library('pagination');
 
-    if($ajax)
-      $filter = $this->peoplefilter->makeFilterFromPost($this->input->post());
-    else
-      $filter = $this->peoplefilter->defaultFilter($filter);
+    //assume posted data implies an ajax call
+    $ajax = $this->input->post('hourly_range');
+
+    $filter = $this->peoplefilter->defaultFilter($filter_name);
+    $filter = $this->peoplefilter->makeFilterFromPost($this->input->post());
 
     //if you post a value in invite, than the hire-me buttons will say invite instead, for the invite freelancers button
     $data['invite'] = $this->input->post('invite');
 
     $data['filter'] = $filter;
+    $data['filter_name'] = $filter_name;
     $data['categories'] = $this->category->all(category::$_TYPES['category'], true);
-    $data['countries'] = $this->db->select('DISTINCT country_id, countries.name, count(user_id) as num', false)->join('countries', 'bp_addresses.country_id = countries.id')->group_by('country_id')->order_by('num', 'DESC')->get('bp_addresses')->result();
+    $data['countries'] = $this->db->select('DISTINCT country_id, countries.name, count(bp_addresses.user_id) as num', false)
+                                  ->join('countries', 'bp_addresses.country_id = countries.id')
+                                  ->join('bp_user_stats', 'bp_addresses.user_id = bp_user_stats.user_id')
+                                  ->where(array('has_avatar' => 1, 'has_blurb' => 1))
+                                  ->group_by('country_id')->order_by('num', 'DESC')->get('bp_addresses')->result();
     $data['userObject'] = $this->user;
     $data['skillObject'] = $this->skill;
 
@@ -1677,9 +1683,9 @@ class Users extends CI_Controller {
     $projPerPage = 10;
 
     $config['per_page'] = 1;
-    $config['uri_segment'] = 4;
+    $config['uri_segment'] = 3;
     $config['total_rows'] = ceil($filter->countUsers()/$projPerPage);
-    $config['base_url'] = site_url('contractors/browse-by-category/ALL');
+    $config['base_url'] = site_url('contractors/browse-by-category/'.$filter_name);
     $this->pagination->initialize($config);
 
     if($page_number>$config['total_rows'] && $config['total_rows'] > 0)

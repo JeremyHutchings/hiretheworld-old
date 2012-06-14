@@ -51,6 +51,7 @@ class PeopleFilter extends BaseModel
   */
   private function filterDB()
   {
+    //explain!
     if(!empty($this->categories))
     {
       $categories = json_decode($this->categories, true);
@@ -97,6 +98,20 @@ class PeopleFilter extends BaseModel
   }
 
   /**
+  * Joins needed for the filterDB function
+  *
+  * @return Object ci db obj
+  **/
+  protected function filterJoins()
+  {
+    return $this->db->join('bp_addresses', 'bp_user_stats.user_id = bp_addresses.user_id', 'left')
+      ->join('bp_skills', 'bp_user_stats.user_id = bp_skills.user_id', 'left')
+      ->join('users_skills', 'bp_user_stats.user_id = users_skills.user_id', 'left')
+      ->where(array('has_avatar' => 1, 'has_blurb' => 1))
+      ->from('bp_user_stats');
+  }
+
+  /**
   * Gets a list of users based on this filter
   * @param int  the offset of the list for pagination
   * @param int  the limit of the list for pagination
@@ -106,13 +121,7 @@ class PeopleFilter extends BaseModel
   public function getUsers($offset = null, $limit = 10)
   {
     $this->filterDB();
-
-    $this->db->select('DISTINCT bp_user_stats.user_id', false)
-      ->join('bp_addresses', 'bp_user_stats.user_id = bp_addresses.user_id', 'left')
-      ->join('bp_skills', 'bp_user_stats.user_id = bp_skills.user_id', 'left')
-      ->join('users_skills', 'bp_user_stats.user_id = users_skills.user_id', 'left')
-      ->where(array('has_avatar' => 1, 'has_blurb' => 1))
-      ->from('bp_user_stats');
+    $this->filterJoins()->select('DISTINCT bp_user_stats.user_id', false);
 
     $ci = &get_instance();
     $bp_sort = $ci->load->model_temp('bp_sort', true);
@@ -130,13 +139,7 @@ class PeopleFilter extends BaseModel
   public function countUsers()
   {
     $this->filterDB();
-
-    return $this->db->select('count(DISTINCT bp_user_stats.user_id) AS cnt', false)
-                    ->join('bp_addresses', 'bp_user_stats.user_id = bp_addresses.user_id', 'left')
-                    ->join('bp_skills', 'bp_user_stats.user_id = bp_skills.user_id', 'left')
-                    ->join('users_skills', 'bp_user_stats.user_id = users_skills.user_id', 'left')
-                    ->where(array('has_avatar' => 1, 'has_blurb' => 1))
-                    ->get('bp_user_stats')->row()->cnt;
+    return $this->filterJoins()->select('count(DISTINCT bp_user_stats.user_id) AS cnt', false)->get()->row()->cnt;
   }
 
   /**
@@ -150,20 +153,20 @@ class PeopleFilter extends BaseModel
     $this->name = $name;
     $ci = &get_instance();
 
-    $tempCategory = $ci->load->model_temp('Category', true);
-    $category = $tempCategory->get(array('category_url' => $name));
-    if(!empty($category))
-    {
-      $this->categories = json_encode(array($category[0]->id => 1));
-      return true;
-    }
-
     $tempCountry = $ci->load->model_temp('Country', true);
     $country = $tempCountry->get(array('name' => str_replace(array('-', '[', ']'), array(' ', '(', ')'), $name)));
     if(!empty($country))
     {
       $this->categories = json_encode(array('all' => 1));
       $this->countries = json_encode(array($country[0]->id => 1));
+      return true;
+    }
+
+    $tempCategory = $ci->load->model_temp('Category', true);
+    $category = $tempCategory->get(array('category_url' => $name));
+    if(!empty($category))
+    {
+      $this->categories = json_encode(array($category[0]->id => 1));
       return true;
     }
 

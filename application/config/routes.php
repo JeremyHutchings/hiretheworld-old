@@ -78,7 +78,6 @@ $route['profile/privateProfile'] = 'users/privateProfile';
 
 $route['contractors/browse-by-category'] = 'users/browse';
 $route['contractors/browse-by-category/(:any)'] = 'users/browse/$1';
-// $route['contractors/browse-by-category/search'] = 'users/browse/search';
 
 $route['admin/revenue/exportToExcel/(:any)/(:any)'] = 'admin/exportToExcel/$1/$2';
 

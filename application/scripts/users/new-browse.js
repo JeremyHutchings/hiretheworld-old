@@ -1,4 +1,4 @@
-var base_url = $('#base_url').val() + 'contractors/browse-by-category/ALL/';
+var base_url = $('#base_url').val() + 'contractors/browse-by-category/' + $('input[name="filter_name"]').val() +'/';
 
 function update(page_url) {
 	$('#ajax-loader').modal({
@@ -6,7 +6,7 @@ function update(page_url) {
     maxHeight: 70,
     maxWidth: 120
   });
-	$.post(page_url + 'true/', $("#filter-form").serialize(), function(data) {
+	$.post(page_url, $("#filter-form").serialize(), function(data) {
 	  $('#user-list').html($(data).find('#user-list').html());
 	  $.modal.close();
 	  setupSocialHandlers();

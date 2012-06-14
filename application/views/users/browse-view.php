@@ -11,6 +11,7 @@
 				<div class="pagination right"><?= $this->pagination->create_links(); ?></div>
 			<? endif ?>
 			<?= form_hidden('page_number',$page_number) ?>
+			<?= form_hidden('filter_name',$filter_name) ?>
 			<? foreach ($users as $user): $user = $userObject->read($user->user_id) ?>
 		      <div class="span-18">
 		        <?=getBrowseProfile($user) ?>
