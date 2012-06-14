@@ -436,7 +436,7 @@ class bp_sort extends BaseModel
     $this->clear();
 
     switch ($name)
-    {
+        {
       case 'overall':
         // employer ratings
         $this->f_01 = 'rs.nl_wa';
@@ -501,45 +501,76 @@ class bp_sort extends BaseModel
       case 'responsiveness':
         // next comment
         $this->f_01 = 'cts.nl_bayes_next';
-        $this->w_01 = -100;
+        $this->w_01 = -90;
         $this->m_01 = 'c';
         $this->n_01 = 0;
         $this->u_01= 'cts.nl_count * (1-cts.nl_bayes_next)';
+
+        // employer ratings
+        $this->f_03 = 'rs.nl_wa';
+        $this->w_03 = -10;
+        $this->m_03 = 'c';
+        $this->n_03 = 0;
         break;
       case 'popularity':
         //invited
         $this->f_01 = 'fs.nl_invited_count';
-        $this->w_01 = -60;
+        $this->w_01 = -40;
         $this->m_01 = 'c';
         $this->n_01 = 0;
 
         //hired
         $this->f_02 = 'fs.nl_worked_count';
-        $this->w_02 = -40;
+        $this->w_02 = -35;
         $this->m_02 = 'c';
         $this->n_02 = 0;
+
+        // social clicks
+        $this->f_03 = 'sos.nl_atdf_date';
+        $this->w_03 = -20;
+        $this->m_03 = 'c';
+        $this->n_03 = 0;
+        $this->u_03 = 'sos.nl_total_clicks * (1-sos.nl_atdf_date)';
+
+        // employer ratings
+        $this->f_04 = 'rs.nl_wa';
+        $this->w_04 = -5;
+        $this->m_04 = 'c';
+        $this->n_04 = 0;
         break;
       case 'social':
         // social clicks
         $this->f_01 = 'sos.nl_atdf_date';
-        $this->w_01 = -100;
+        $this->w_01 = -90;
         $this->m_01 = 'c';
         $this->n_01 = 0;
         $this->u_01 = 'sos.nl_total_clicks * (1-sos.nl_atdf_date)';
+
+        // employer ratings
+        $this->f_02 = 'rs.nl_wa';
+        $this->w_02 = -10;
+        $this->m_02 = 'c';
+        $this->n_02 = 0;
         break;
       case 'cost':
         // freelance earned
         $this->f_01 = 'ea.nl_fr_amount';
-        $this->w_01 = -50;
+        $this->w_01 = -45;
         $this->m_01 = 'c';
         $this->n_01 = 0;
         $this->u_01 = '(1-ea.nl_fr_amount) / ea.fr_count';
 
         $this->f_02 = 'us.nl_hourly_rate';
-        $this->w_02 = -50;
+        $this->w_02 = -45;
         $this->m_02 = 'c';
         $this->n_02 = 0;
         $this->u_02 = '1-us.nl_hourly_rate';
+
+        // employer ratings
+        $this->f_03 = 'rs.nl_wa';
+        $this->w_03 = -10;
+        $this->m_03 = 'c';
+        $this->n_03 = 0;
         break;
       default:
         $this->f_01 = 'rs.wa';
