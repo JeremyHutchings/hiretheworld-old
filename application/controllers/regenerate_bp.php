@@ -45,6 +45,7 @@ class Regenerate_BP extends CI_Controller
     $this->process_entries();
     $this->process_social();
     $this->process_skills();
+    $this->process_session();
     $this->process_misc();
 
     // bulk rename temporary tables into real tables
@@ -355,7 +356,7 @@ class Regenerate_BP extends CI_Controller
     // - WARNING! This query depends on mysql NOT re-ordering the
     //   assignment of @prev, and @curr
     // - if we have problems with this method, try adding an auto-
-    //   increment primary keye to bp_comment_time to use in place of
+    //   increment primary key to bp_comment_time to use in place of
     //   @curr and @prev (using a join on a.pk_id = b.pk_id + 1)
     $this->createTable('bp_comment_time_tmp', '
       SELECT
@@ -1172,6 +1173,133 @@ class Regenerate_BP extends CI_Controller
   }
 
   /**
+   * user session lengths
+   */
+  protected function process_session()
+  {
+    // session time for each user
+    $this->createTable('bp_session_time', '
+      SELECT s.*, TIMESTAMPDIFF(SECOND, time_begin, s.modified) AS duration
+      FROM session_length AS s;
+    ', 'PRIMARY KEY (id), KEY (user_id)');
+
+    // session time for each user
+    $this->createTable('bp_session_length', '
+      SELECT
+        NULL AS id,
+        s.user_id,
+        s.time_begin,
+        s.modified
+
+      FROM session_length AS s
+
+      INNER JOIN
+      (
+        SELECT user_id
+        FROM session_length
+        GROUP BY user_id
+        HAVING COUNT(*) > 1
+      ) AS t ON s.user_id = t.user_id
+
+      ORDER BY s.user_id, s.time_begin;
+    ', 'id INTEGER NOT NULL AUTO_INCREMENT, PRIMARY KEY (id), KEY (user_id)');
+
+    // session time diff (between sessions)
+    $this->createTable('bp_session_diff', '
+      SELECT a.user_id, a.time_begin, a.modified, TIMESTAMPDIFF(SECOND, a.modified, b.time_begin) AS seconds
+      FROM bp_session_length AS a
+      INNER JOIN bp_session_length AS b ON a.user_id = b.user_id AND a.id = b.id - 1;
+    ', 'KEY (user_id)');
+
+    // session time diff (between sessions)
+    $this->createTable('bp_session_stats', '
+      SELECT
+        t.*,
+        d.count AS dcount,
+        d.average AS daverage,
+        d.max AS dmax
+
+      FROM
+      (
+        SELECT
+          t.user_id,
+          MAX(t.time_begin) AS time_begin,
+          MAX(t.modified) AS modified,
+          AVG(t.update_count) AS avg_updates,
+          MAX(t.update_count) AS max_updates,
+          AVG(t.duration) AS avg_duration,
+          MAX(t.duration) AS max_duration,
+          COUNT(*) AS count
+        FROM bp_session_time AS t
+        GROUP BY t.user_id
+      ) AS t
+
+      LEFT JOIN
+      (
+        SELECT
+          d.user_id,
+          COUNT(*) AS count,
+          AVG(seconds) AS average,
+          MAX(seconds) AS max
+        FROM bp_session_diff AS d
+        GROUP BY d.user_id
+      ) AS d ON t.user_id = d.user_id
+    ', 'PRIMARY KEY (user_id)');
+
+    // update with bayesian average
+    $row = $this->select('
+      SELECT
+        AVG(count) AS C,
+        SUM(count * avg_updates) / SUM(count) AS m_updates,
+        SUM(count * avg_duration) / SUM(count) AS m_duration,
+        AVG(dcount) AS Cd,
+        SUM(dcount * daverage) / SUM(dcount) AS md
+      FROM bp_session_stats;
+    ')->row();
+    $C = $row->C;
+    $m_updates = $row->m_updates;
+    $m_duration = $row->m_duration;
+    $Cd = $row->Cd;
+    $md = $row->md;
+
+    // add columns to comment time stats table
+    $this->createRatingColumns('bp_session_stats', array(
+      'bayes_updates' => "(($C * $m_updates) + (count * avg_updates)) / ($C + count)",
+      'bayes_duration' => "(($C * $m_duration) + (count * avg_duration)) / ($C + count)",
+      'bayes_diff' => "(($Cd * $md) + (dcount * daverage)) / ($Cd + dcount)",
+    ));
+
+    // calculate expected wait time from now until next login
+    // - this is the absolute value of the difference between now and
+    //   the last modified time + the bayesian average, unless the
+    //   difference between now and modified is less
+
+    // add columns to comment time stats table
+    $this->createRatingColumns('bp_session_stats', array(
+      'bayes_next' => "IF((bayes_diff IS NULL) OR (TIMESTAMPDIFF(SECOND, modified, NOW()) < ABS(TIMESTAMPDIFF(SECOND, ADDTIME(modified, SEC_TO_TIME(bayes_diff)), NOW()))), TIMESTAMPDIFF(SECOND, modified, NOW()), ABS(TIMESTAMPDIFF(SECOND, ADDTIME(modified, SEC_TO_TIME(bayes_diff)), NOW())))"
+    ));
+
+    $this->createAbsTimeDiff('bp_session_stats', array(
+      'time_begin',
+      'modified',
+    ));
+
+    $this->createNormalizedFields('bp_session_stats', array(
+      'avg_updates',
+      'max_updates',
+      'avg_duration',
+      'max_duration',
+      'count',
+      'dcount',
+      'daverage',
+      'dmax',
+      'bayes_updates',
+      'bayes_duration',
+      'bayes_diff',
+    ));
+  }
+
+  /**
    * misc
    */
   protected function process_misc()
@@ -1279,7 +1407,7 @@ class Regenerate_BP extends CI_Controller
     $this->createTable('bp_user_stats', '
       SELECT
         u.id AS user_id,
-        COALESCE(u.hourly_rate, 0) AS hourly_rate,
+        u.hourly_rate AS hourly_rate,
         COALESCE(u.availability, 0) AS availability,
         u.profile_completeness,
         u.avatar_type,
