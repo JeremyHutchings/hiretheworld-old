@@ -23,7 +23,23 @@
 #post-a-job .counter.warning  { color: #800;}
 #post-a-job .counter.exceeded { color: #d00;}
 
+
+#post-a-job fieldset {
+  padding-top: 0.5em;
+}
+#post-a-job fieldset legend {
+  font-size: 2.4em;
+  color: #3A3130;
+  border-bottom: 1px solid #ccc;
+  width: 100%;
+}
+#post-a-job fieldset ul {
+  /*overflow: visible;*/
+}
+
+
 .zenhelp {
+  /*TODO: fix these*/
   float: right;
 }
 
@@ -43,10 +59,33 @@
   font-size: 1.1em;
   padding: 0.4em 1.9em 0.4em 0.4em;
 }
-.chzn-container-multi .chzn-choices .search-choice {
+#post-a-job .chzn-container-multi .chzn-choices {
+  /*override the above fieldset overflow thing*/
+  /*overflow: hidden;*/
+}
+#post-a-job .chzn-container-multi .chzn-choices .search-choice {
   padding: 3px 20px 3px 5px;
   padding: 0.4em 1.9em 0.4em 0.4em;
 }
+
+
+/* Form labels on step one */
+#category_field label { width: 160px; }
+#skills_field   label { width: 160px; }
+#job_types      label { width: 160px; }
+
+#job_types label {
+  margin-right: 0;
+}
+#job_types label span {
+  float: right;
+  color: #aaa;
+  font-weight: bold;
+  padding-left: 1em;
+  text-align: right;
+}
+
+
 
 /* Styles for colouring hovered options on step one */
 #post-a-job div.tabContent,
@@ -229,7 +268,7 @@
 }
 
 #post-a-job select.description_field {
-  width: 365px;
+  width: 465px;
 }
 
 #post-a-job textarea {
@@ -250,11 +289,8 @@
   margin-left: 30px;
 }
 
-#post-a-job div#job_types .hint,
-#post-a-job div#advanced_options .hint {
-  margin: 4px 0 4px 30px;
-  font-size: 12px;
-  line-height: 12px;
+#post-a-job div#job_types .hint {
+  margin-left: 52px;
 }
 
 #post-a-job div#advanced_options .workload_hours

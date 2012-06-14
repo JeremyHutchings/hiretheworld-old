@@ -128,6 +128,10 @@ input[type=password].jesusbig {
   padding: 0.4em 1.9em 0.4em 0.4em;
   font-size: 1.5em;
 }
+select.jesusbig {
+  font-size: 1.5em;
+  padding: 0.4em 1.8em 0.4em 0.4em;
+}
 
 textarea.jesusbig {
   padding: 0.4em 1.8em 0.4em 0.4em;
@@ -148,7 +152,7 @@ textarea.jesusbig.ok {
 form fieldset ul {
   list-style-type: none;
   margin: 0;
-  overflow: auto;
+  /*overflow: auto;*/
 }
 form fieldset li.fieldrow {
   margin: 0.6em 0;
@@ -164,17 +168,35 @@ form fieldset li.fieldrow label {
   float: left;
   text-align: right;
 }
+
+/*
+ Intended for fieldrows that look like this:
+
+    [x] Label goes here
+
+  i.e control followed by label, rather than the other way around,
+  which is the default.
+
+ */
+form fieldset li.fieldrow.flip label {
+  margin: 0.2em 1em 0 0;
+  float: none;
+  display: inline-block;
+  text-align: left;
+}
+
 form fieldset li.fieldrow button {
   font-size: 15px;
   padding: 0.3em 0.2em;
 }
 form fieldset li.fieldrow p.hint {
-  color: #ccc;
+  color: #999;
   padding: 0.3em 0.2em;
   margin: 0 0 0 165px;
   font-size: 100%;
   font-style: italic;
   line-height: 1.1;
+  width: 90%;
 }
 form fieldset li.fieldrow p.hint.active {
   color: #444;
