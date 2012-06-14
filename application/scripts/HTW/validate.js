@@ -298,6 +298,12 @@ jQuery.validator.addMethod("alpha", function(value, element) {
 }, "Please use letters only"
 );
 
+jQuery.validator.addMethod("notEqual", function(value, element, param) {
+  return this.optional(element) || value != $(param).val();
+}, "These values must not be equal."
+);
+
+
 
 // Beanstream accepts MasterCard (International Diners?), Visa (Visa Electron?), American Express, Discover
 // We accept MasterCard, Visa ?

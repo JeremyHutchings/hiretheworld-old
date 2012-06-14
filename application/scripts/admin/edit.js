@@ -1,9 +1,5 @@
 $(function()
 {
-  $.validator.addMethod("notEqual", function(value, element, param) {
-    return this.optional(element) || value != $(param).val();
-    }, "The public and internal URLs must be different.");
-
   $('.help').each(function(){ $(this).qtip({ content: { text: $(this).next('div.tooltip').html() }, position: { my: 'left center', at: 'right center', adjust: { method: "flip flip" }, viewport: $(window) }, style: { classes: 'ui-tooltip-light ui-tooltip-rounded' } }); });
   $('input.date').datepicker({dateFormat: 'yy-mm-dd', minDate: new Date()});
   $('form#edit-form').validate({
@@ -24,6 +20,10 @@ $(function()
       {
         remote: 'This code has already been used'
       },
+      redirect:
+      {
+        notEqual: "The public and internal URLs must be different."
+      }
     }
   });
   $('a.action').click(function(ev){
