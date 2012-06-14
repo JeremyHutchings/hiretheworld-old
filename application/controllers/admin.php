@@ -179,16 +179,30 @@ class Admin extends CI_Controller {
     ")->result();
 
     $repeat_employers = $this->db->query("
-      select  date_format(e1.date, '{$period->SQLkeyFormat}') array_key, count(distinct e1.user_id) cnt
-        from reports_employers e1, reports_employers e2
-       WHERE e1.user_id = e2.user_id
-         and date(e1.date) >= '{$dates->start_date}' and date(e1.date) <= '{$dates->end_date}'
-         and (
-          ( MONTH(date(e2.date)) < MONTH(date(e1.date)) AND YEAR(date(e2.date)) = YEAR(date(e1.date)) )
-          OR YEAR(date(e2.date)) < YEAR(date(e1.date))
-         )
-       GROUP BY date_format(e1.date, '{$period->SQLkeyFormat}') ASC
-    ")->result();
+      select date_format(l.modified, '{$period->SQLkeyFormat}') array_key, count(distinct l.user_id) cnt
+        from ledger l
+      where l.credit = 0
+        and l.status = 1
+        and l.type IN (0, 16)
+        and (l.x_user_id is null or l.user_id != l.x_user_id) and l.x_project_id is not null
+        and l.user_id IS NOT NULL
+        and (l.attr & 32768 = 0)
+        and date(l.modified) >= '{$dates->start_date}' and date(l.modified) <= '{$dates->end_date}'
+        and exists
+        (
+          select l2.user_id
+          from ledger l2
+          where l2.credit = 0
+            and l2.status = 1
+            and l2.type IN (0, 16)
+            and (l2.x_user_id is null or l2.user_id!=l2.x_user_id) and l2.x_project_id is not null
+            and l2.user_id IS NOT NULL
+            and l2.user_id = l.user_id
+            and (l2.attr & 32768 = 0)
+            and l2.modified < '{$dates->start_date}'
+        )
+        GROUP BY date_format(l.modified, '{$period->SQLkeyFormat}') ASC
+     ")->result();
 
     $new_inactive_employers = $this->db->query("
       SELECT date_format(date, '{$period->SQLkeyFormat}') array_key, count(*) cnt
