@@ -25,7 +25,7 @@
           Are you using the World's BEST <?= $project->projectType()->_html->name ?> Design Process?
       </h2>
       <p>
-        <?= $project->owner()->_html->displayName() ?> ran a successful <strong><?= $project->projectType()->_html->name ?> design contest</strong> for only <strong>$<?= $project->combinedPrizeAmounts() ?></strong>
+        <?= $project->owner()->_html->displayName() ?> ran a successful <strong><?= $project->projectType()->_html->name ?> design contest</strong> for only <strong>$<?= $project->combinedPrizeAmounts() + $project->adminFee() ?></strong>
         and received <strong><?= $project->numberOfEntries(null, array('dt_entries.deleted' => 0)) ?> custom <?= ($name=='custom' ? '' : $name) ?> designs</strong> from <strong><?= $project->designersCount() ?> designers</strong>
         in <strong><?= $project->length ?> days</strong>!
       </p>

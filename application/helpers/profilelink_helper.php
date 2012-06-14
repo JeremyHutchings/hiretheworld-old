@@ -30,7 +30,7 @@
     // blank anchor tag.  Otherwise, provide the link to their
     // profile.
 
-    if ($user->isPrivate() && ($user->id != $CI->auth_user->id))
+    if ($user->isPrivate() && ($user->id != $CI->auth_user->id) && !$CI->auth_user->loggedIn())
     {
       return site_url('profile/privateProfile');
     }
@@ -39,4 +39,5 @@
       return site_url('profile/'.$user->_uri->user_name) . $append;
     }
   }
+
 
