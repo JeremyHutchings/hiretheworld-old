@@ -37,7 +37,7 @@ function pushEvent(event, param)
     // Post a Project
     case "Post Project":
       //alert(JSON.stringify(param));
-      _gaq.push(['_trackEvent', 'Project', 'Start', param["Category"] + " - " + param["Subcategory"] + " - " + param["Job Type"], param["Amount"] ]);
+      _gaq.push(['_trackEvent', 'Project', 'Start', param["Category"] + " - " + param["Job Type"], param["Amount"] ]);
       _kmq.push(['record', 'Post Project', JSON.stringify(param)]);
       break;
 

@@ -28,7 +28,7 @@
         </td>
         <td>
           <a href="<?= site_url('/freelance/jobs/'.$job->id) ?>" title="View Job"><?= $job->_html->title ?></a><br />
-          Category: <?= $job->subcategory()->category()->_html->name ?> &raquo; <?= $job->subcategory()->_html->name ?><br />
+          Category: <?= $job->category()->_html->name ?><br />
         </td>
         <td>
           <? if( $job->deleted ): ?>

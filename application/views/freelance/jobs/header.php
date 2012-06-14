@@ -23,7 +23,7 @@
 
 <?
   // freelance => 3
-  $breadcrumbs = UserFilter::subcategoryBreadcrumbs(3, $this->job->subcategory_id);
+  $breadcrumbs = UserFilter::subcategoryBreadcrumbs(3, $this->job->category_id);
 
   $breadcrumbStr = '';
   foreach ($breadcrumbs as $breadcrumb)
@@ -159,7 +159,7 @@
   </ul>
 
   <? if( $this->auth_user->owns($job) ): ?>
-    <a href = "<?= site_url('contractors/browse-by-category/categories/'.$job->subcategory()->category()->id) ?>" class = "action-tab invite'?>">Invite Freelancers</a>
+    <a href = "<?= site_url('contractors/browse-by-category/categories/'.$job->category_id) ?>" class = "action-tab invite'?>">Invite Freelancers</a>
   <? endif ?>
 
 <? elseif( !isset($this->applying) and $this->job->allowApplication($this->auth_user) ): ?>

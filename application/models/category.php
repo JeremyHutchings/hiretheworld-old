@@ -46,18 +46,6 @@ class Category extends BaseModel
 	}
 
 	/**
-	 * returns subcategories based on the category
-	 *
-	 * @return array: stdObject
-	 */
-	public function subCategories($freelanceReadyOnly = false)
-	{
-    $CI = &get_instance();
-    $CI->load->model('subcategory', 'subcategory', true);
-    return $CI->subcategory->get( $this->id, $freelanceReadyOnly );
-	}
-
-	/**
 	 * returns skills based on the category
 	 *
 	 * @return array: stdObject

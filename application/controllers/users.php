@@ -567,39 +567,6 @@ class Users extends CI_Controller {
     redirect();
   }
 
-  /*
-   * Called by AJAX when you click the edit button under job categories in user profile.
-   *
-   */
-  function editCategories()
-  {
-    if( $this->auth_user->loggedIn() )
-    {
-      $this->load->model('category', 'category', true);
-      $this->load->model('subcategory', 'subcategory', true);
-      $this->load->model('fr_user', 'fr_user', true);
-      $this->fr_user->read($this->auth_user->id);
-
-      $this->auth_user = $this->fr_user;
-
-      $data['categories'] = $this->category->all(category::$_TYPES['category'], false);
-      $data['categoryObject'] = $this->category;
-      $data['subcategoryObject'] = $this->subcategory;
-
-      $data['page_title'] = 'Complete Your HiretheWorld profile';
-      $data['page_description'] = '';
-      $data['page'] = 'profile-provider-categories-edit';
-      $data['view'] = 'users/profile-provider-categories-edit';
-
-      $this->load->view($data['view'], $data);
-    }
-    else
-    {
-      $this->session->set_usermsg(4, 'Please log in as a freelancer before selecting your project categories.');
-      redirect('users/login');
-    }
-  }
-
   function changePrivacyLevel($section, $level)
   {
     if( $this->auth_user->loggedIn() )
@@ -1374,7 +1341,6 @@ class Users extends CI_Controller {
     $this->load->model('skill', 'skill', true);
     $this->load->model('assignment', 'assignment', true);
     $this->load->model('projectwinner', 'projectwinner', true);
-    $this->load->model('subcategory', 'subcategory', true);
     $this->load->model('employment', 'employment', true);
     $this->load->model('education', 'education', true);
     $this->load->model('users_links', 'users_links', true);
@@ -1390,7 +1356,6 @@ class Users extends CI_Controller {
     set_OG_data( $this->user, $data );
     // Passing models to the view
     $data['categoryObject'] = $this->category;
-    $data['subcategoryObject'] = $this->subcategory;
     $data['skillObject'] = $this->skill;
     $data['employmentObject'] = $this->employment;
     $data['educationObject'] = $this->education;
@@ -1479,8 +1444,8 @@ class Users extends CI_Controller {
     $this->load->model('paymentMethod');
 
     $category_id = null;
-    if ( is_numeric($this->job->subcategory()->category_id) )
-      $category_id = $this->job->subcategory()->category_id;
+    if ( is_numeric($this->job->category_id) )
+      $category_id = $this->job->category_id;
 
     $data['category_id'] = $category_id;
     $data['cookie_name'] = $cookie_name;
@@ -1597,14 +1562,11 @@ class Users extends CI_Controller {
   {
     $this->load->model('category', 'category', true);
     $this->load->model('contract', 'candidate', true);
-    $this->load->model('subcategory', 'subcategory', true);
-    $data['categories'] = $this->category->all(category::$_TYPES['category'], true);
     $data['contractors'] = array();
     $data['searching'] = false;
     $data['filter_parameters']['search'] = null;
 
     $data['categoryObject'] = $this->category;
-    $data['subcategoryObject'] = $this->subcategory;
     $data['contractorObject'] = $this->fr_user;
 
     $data['assets'] = get_assets('users/browse');
@@ -1687,14 +1649,7 @@ class Users extends CI_Controller {
       if( isNull($id) ) $id = array();
       else $id = array($id);
 
-    // categories_all should override subcategories
-    if( $this->input->post('subcategories') and !($this->input->post('categories_all')) )
-    {
-      $type = 'subcategories';
-      foreach( $this->input->post('subcategories') as $subcategory_id )
-        $id[] = $subcategory_id;
-    }
-    elseif( $this->input->post('categories') or $this->input->post('categories_all') )
+    if( $this->input->post('categories') or $this->input->post('categories_all') )
     {
       $type = 'categories';
       if( $this->input->post('categories') )
@@ -1719,15 +1674,6 @@ class Users extends CI_Controller {
         }
         $pagination['base_url'] = site_url('contractors/browse-by-category/categories/'.$id);
         break;
-      case 'subcategories':
-        $this->load->model('subcategory', 'subcategory', true);
-        $this->subcategory->read(is_array($id)?$id[0]:$id);
-        $data['filter_parameters']['categories'] = array($this->subcategory->category_id);
-        $data['filter_parameters']['subcategories'] = $id;
-        $conditions[] = '`categories`.`id` = '.$this->subcategory->category_id;
-        $subcategories = $id;
-        $pagination['base_url'] = site_url('contractors/browse-by-category/subcategories/'.$id[0]);
-        break;
       case 'featured_skill':
         if( count($id) > 0 )
         {
@@ -1736,6 +1682,7 @@ class Users extends CI_Controller {
           $conditions[] = '`users`.id IN (SELECT `user_id` FROM `users_skills` WHERE `featured`=1 && `skill_id`='.$id.')';
         }
         $pagination['base_url'] = site_url('contractors/browse-by-category/featured_skill/'.$id);
+        break;
     }
     if( !isNull($this->input->post('search'), true) or $type == 'search' )
     {
@@ -1762,7 +1709,7 @@ class Users extends CI_Controller {
     if( count( $conditions ) > 0 )
       $conditions = implode(' AND ', $conditions);
 
-    $data['contractors'] = $this->htw_user->contractors( $conditions, $subcategories, $page_number );
+    $data['contractors'] = $this->htw_user->contractors( $conditions, $page_number );
     $data['contractorObject'] = $this->fr_user;
     $data['resultCount'] = $this->htw_user->numberOfContractors($conditions);
 
