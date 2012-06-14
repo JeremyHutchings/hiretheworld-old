@@ -98,6 +98,7 @@ class bp_sort extends BaseModel
     'sos' => 'bp_social_summary',
     'des' => 'bp_de_summary',
     'sks' => 'bp_skill_summary',
+    'ss'  => 'bp_session_stats',
     'ad'  => 'bp_addresses',
     'ec'  => 'bp_employer_count',
     'us'  => 'bp_user_stats',
