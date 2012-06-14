@@ -289,7 +289,7 @@ jQuery.validator.addMethod("currency", function(value, element) {
 );
 
 jQuery.validator.addMethod("alphanumeric", function(value, element) {
-  return this.optional(element) || /^[0-9A-Za-z]*$/.test(value);
+  return this.optional(element) || /^[0-9A-Za-z\u00A0-\uD7FF\uF900-\uFDCF\uFDF0-\uFFEF]*$/.test(value);
 }, "Please use letters and numbers only"
 );
 
@@ -298,7 +298,7 @@ jQuery.validator.addMethod("alpha", function(value, element) {
   value = value.replace(/[ \-]/g,'');
   $(element).val(value);
 
-  return this.optional(element) || /^[A-Za-z]*$/.test(value);
+  return this.optional(element) || /^[A-Za-z\u00A0-\uD7FF\uF900-\uFDCF\uFDF0-\uFFEF]*$/.test(value);
 }, "Please use letters only"
 );
 
