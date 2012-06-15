@@ -26,8 +26,9 @@ $(function () {
 
 	$('#rate').slider();
 
-	$('#hourly-range').data('updateUi', function() {
-	  var ui = { values : $('#hourly-range').slider('values') };
+	$('#hourly-range').data('updateUi', function(ui) {
+		if( typeof ui == 'undefined' )
+	  	var ui = { values : $('#hourly-range').slider('values') };
 	  minlbl = ui.values[0];
 	  maxlbl = ui.values[1];
 
@@ -44,7 +45,7 @@ $(function () {
 	  max: 201,
 	  values: [$('#hourly-range').attr('minval'), $('#hourly-range').attr('maxval')],
 	  slide: function(event, ui) {
-	    $(this).data('updateUi')();
+	    $(this).data('updateUi')(ui);
 	  },
 	  change: function() {
 	  	update(base_url + '1/');
