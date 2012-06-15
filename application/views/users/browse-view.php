@@ -7,19 +7,42 @@
 		</div>
 		<h1>Browse Freelancers</h1>
 		<div class="span-18 last" id="user-list">
-			<? if($this->pagination->total_rows > 1): ?>
+			<? if($this->pagination->total_rows > 0): ?>
 				<div class="pagination right"><?= $this->pagination->create_links(); ?></div>
-			<? endif ?>
-			<?= form_hidden('page_number',$page_number) ?>
-			<?= form_hidden('filter_name',$filter_name) ?>
-			<? foreach ($users as $user): $user = $userObject->read($user->user_id) ?>
+				<?= form_hidden('page_number',$page_number) ?>
+				<?= form_hidden('filter_name',$filter_name) ?>
+				<? foreach ($users as $user): $user = $userObject->read($user->user_id) ?>
 		      <div class="span-18">
 		        <?=getBrowseProfile($user) ?>
 		      </div>
-		    <? endforeach ?>
-		    <? if($this->pagination->total_rows > 1): ?>
-		    	<div class="pagination right"><?= $this->pagination->create_links(); ?></div>
-		    <? endif ?>
+			  <? endforeach ?>
+		    <div class="pagination right"><?= $this->pagination->create_links(); ?></div>
+		  <? else: ?>
+		  	<b>No matches found</b>
+		  	<hr class="space"/>
+		  	<h2>Don't worry! Our outsourcing experts can help you find the perfect freelancer!</h2>
+		  	<hr class="space"/>
+				<div class="cta-widget double span-18 last">
+				  <div class="span-8 append-half">
+				    <h4>Talk it over with the Experts:</h4>
+				    <p><img src="/mkt/images/team-pics/evan_duxbury_100x100.jpg" alt="" class="avatar" />Have a free, no obligation chat with one of our friendly outsourcing experts:<br /><br /></p>
+				    <p title="Call us anytime. We're around from 9am - 5pm PST, but you can leave a message anytime and we'll get right back to you ;)">1-888-771-9675</p>
+				    <p><a href="mailto:evan@hiretheworld.com">evan@hiretheworld.com</a></p>
+				  </div>
+				  <div class="span-2 divider">
+				    <span>or</span>
+				  </div>
+				  <div class="span-7 last">
+				    <h4>Get this party started!</h4>
+				    <p>If you're ready to get going now, that's great! Go ahead &amp; get started:</p>
+				    <div class="button-container center">
+				      <a href="<?=site_url('freelance/jobs/create')?>" class="action medium">Start a Project</a>
+				    </div>
+				    <p>Remember, we'll be here to help, every step of the way.</p>
+				  </div>
+				  <br class="clear" />
+				</div>
+		  <? endif ?>
 		</div>
 	</div>
 </div>
