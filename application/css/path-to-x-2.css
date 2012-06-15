@@ -95,7 +95,15 @@
   padding-left: 0.5em;
   text-align: right;
 }
+#job_types #choose_job_type {
+  /*width: 30%;*/
+}
 
+#post-a-job #job_types #hourly_budget_hint,
+#post-a-job #job_types #fixed_budget_hint {
+  margin-left: 0;
+  width: 100%;
+}
 
 
 /* Styles for colouring hovered options on step one */

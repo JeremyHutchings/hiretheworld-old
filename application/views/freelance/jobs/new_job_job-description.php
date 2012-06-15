@@ -13,7 +13,7 @@
               'name' => 'title',
               'class' => 'required description_field jesusbig has_counter',
               'maxlength' => 60,
-              'placeholder' => 'Project Name'
+              'placeholder' => 'Give your project a name'
             ), $job->title ) ?>
           </li>
 
@@ -67,7 +67,7 @@
       <fieldset id="job_types">
         <legend>2. Choose a fixed budget, or pay hourly</legend>
         <ul>
-          <li class="fieldrow flip" id="job_type_hourly_field">
+          <li class="hidden fieldrow flip" id="job_type_hourly_field">
             <?= form_radio( array('id' => 'job_type_hourly', 'name'=>'job_type', 'value'=>1, 'checked'=> $job->type == Job::$_HOURLY_TYPE) ); ?>
             <?= form_label('Pay by the hour <span>$</span>', 'job_type_hourly', array('class'=>'')); ?>
             <?= form_input( array(
@@ -77,10 +77,10 @@
               'maxlength' => 5,
               'placeholder' => '0'
             ), $job->budget ) ?>
-            <?= '<p class="hint">Allows you to review regular screenshots of your freelancer\'s work. Perfect for ongoing work and projects with an evolving scope.</p>'; ?>
+            <p class="hint">Allows you to review regular screenshots of your freelancer's work. Perfect for ongoing work and projects with an evolving scope.</p>
           </li>
 
-          <li class="fieldrow flip">
+          <li class="hidden fieldrow flip">
             <?= form_radio( array('id' => 'job_type_fixed', 'name'=>'job_type', 'value'=>1, 'checked'=> $job->type == Job::$_FIXED_BUDGET_TYPE) ); ?>
             <?= form_label('Fixed budget <span>$</span>', 'job_type_fixed', array('class'=>'')); ?>
             <?= form_input( array(
@@ -91,6 +91,21 @@
               'placeholder' => '0'
             ), $job->budget ) ?>
             <p class="hint">Works best if you have a well defined project. Pay in a lump sum or use milestone payments to set a compensation schedule.</p>
+          </li>
+          <li class="fieldrow">
+            <div style="float: left; width: 40%;">
+              <select name="type" id="choose_job_type" class="required jesusbig ok">
+                <option value="h" selected="selected">Pay by the Hour</option>
+                <option value="f">Fixed Budget</option>
+              </select>
+            </div>
+            <div style="float: left; width: 60%;">
+              <p>I'm willing to pay:</p>
+              <div id="slider"></div>
+              <p id="job-amount"></p>
+            </div>
+            <p id="fixed_budget_hint" class="hint hidden">Works best if you have a well defined project. Pay in a lump sum or use milestone payments to set a compensation schedule.</p>
+            <p id="hourly_budget_hint" class="hint hidden">Allows you to review regular screenshots of your freelancer's work. Perfect for ongoing work and projects with an evolving scope.</p>
           </li>
         </ul>
       </fieldset>
