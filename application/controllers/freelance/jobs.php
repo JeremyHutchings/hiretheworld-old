@@ -1194,6 +1194,25 @@ class Jobs extends CI_Controller {
     }
   }
 
+  public function adminReview($id)
+  {
+    if( $this->auth_user->isAdministrator())
+    {
+      $this->job->read($id);
+
+      $this->job->reviewed();
+      $this->job->logMessage(Job::$_LOG_TYPES['job_reviewed']);
+      $this->session->set_usermsg(2, "You have reviewed ".$this->job->title.".");
+
+      redirect('admin/jobs');
+    }
+    else
+    {
+      $this->session->set_usermsg(9, 'Sorry, only administrators and Captain Sisko can use this function.');
+      redirect('users/login');
+    }
+  }
+
   public function adminDelete($id)
   {
     $this->job->read($id);
