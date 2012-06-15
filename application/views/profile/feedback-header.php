@@ -47,7 +47,7 @@
       <? if(strtotime($user->lastWorked()) > 0) :?>
         <?= dateShort($user->lastWorked()) ?>
       <? else : ?>
-        <?= $user->lastWorked() ?>
+        -
       <? endif ?>
     </div>
     <hr>
