@@ -60,7 +60,7 @@ $('.play-video').click(function (ev){
   ev.preventDefault();
   $.modal('<div id="player"></div>', {
       overlayClose:true,
-      overlayCss: {cursor:"default"},
+      overlayCss: {backgroundColor:"#000",cursor:"default"},
       opacity:90,
       position:["30%","30%"],
       onOpen: function (dialog) {
