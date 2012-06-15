@@ -549,6 +549,7 @@ Email='.$this->auth_user->email_address;
   public function getSocialWidget()
   {
     $this->history->exclude();
+    $this->load->helper('form');
 
     // For now, we're only dealing with jobs
     // but the objectType parameter could be

@@ -42,7 +42,7 @@
   <?= form_hidden('share_ref', $share_ref) ?>
   <?= form_hidden('share_link', $share_link) ?>
   <?= form_hidden('og_title', $og_title) ?>
-  <? if( !empty($objectType) && !empty($objectId) ): ?>
+  <? if( !empty($object_type) && !empty($object_id) ): ?>
     <?= form_hidden('objectType', $object_type) ?>
     <?= form_hidden('objectId', $object_id) ?>
   <? endif ?>
