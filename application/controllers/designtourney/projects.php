@@ -139,6 +139,7 @@ class Projects extends CI_Controller {
 
       $contest_cookie_name = 'htw_design_contest';
       $contest_cookie_expire = 5 * 365 * 24 * 60 * 60;
+      $cookie_object = new stdClass;
       $cookie_object->id = $this->project->id;
       $cookie_object->step = 2;
       $contest_cookie = pre_ci_encode_encrypt_object( $cookie_object );
