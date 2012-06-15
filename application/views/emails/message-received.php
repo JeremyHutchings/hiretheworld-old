@@ -9,5 +9,5 @@
 <p>
   To reply to this message, follow the link below:
   <br />
-  <a href="<?= site_url($redirect_link) ?>"><?= site_url($redirect_link) ?></a>
+  <a href="<?= email_url($email_address, $redirect_link) ?>"><?= site_url($redirect_link) ?></a>
 </p>

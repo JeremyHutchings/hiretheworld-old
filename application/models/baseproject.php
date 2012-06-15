@@ -65,6 +65,9 @@ abstract class BaseProject extends BaseModel
   protected $_project_fr_workload;
   /** @var integer */
   protected $_project_has_unverified_funds;
+  /** @var integer */
+  protected $_project_zoho_id;
+
 
   // Any NON-DB Attribute MUST start with _
 
@@ -851,6 +854,63 @@ abstract class BaseProject extends BaseModel
   {
     parent::clear();
     $this->_project_id = null;
+  }
+
+  /**
+   * Uploads the project to zoho as a potential and assigns the zoho id.
+   *
+   * @return boolean true if successful, false if not
+   */
+  public function createZohoPotential()
+  {
+    if(!$this->exists())
+      return false;
+
+    $systemproject = $this->systemProject();
+
+    if(empty($systemproject->project_zoho_id))
+    {
+      $ci = &get_instance();
+      $owner = $ci->load->model_temp('htw_user', true);
+      $owner->read($systemproject->project_owner_id);
+
+      if(empty($owner->zoho_id))
+      {
+        if(!$owner->createZohoContact())
+          return false;
+      }
+
+      $options["CONTACTID"] = $owner->zoho_id;
+      $options["Potential Owner"] = 'andrew.king@hiretheworld.com';
+      if(!empty($systemproject->project_name)) $options["Potential Name"] = $systemproject->project_name;
+      if(!empty($systemproject->project_date)) $options["Closing Date"] = $systemproject->project_date;
+
+      if(!empty($systemproject->project_type))
+      {
+        if($systemproject->project_type == config_item('sites')->freelance)
+        {
+          $options["Project URL"] = site_url('freelance/jobs/'.$systemproject->project_job_id);
+          $options["Payment Type"] = $systemproject->project_factory()->type();
+        }
+        elseif($systemproject->project_type == config_item('sites')->designtourney)
+        {
+          $options["Project URL"] = site_url('designtourney/projects/view/'.$systemproject->project_job_id);
+        }
+      }
+
+      $options["Project Status"] = $systemproject->getGlobalStatus();
+      $options["Amount"] = $systemproject->project_amount*0.1;
+
+      $ci->load->library('zoho'); 
+      $zoho_id = $ci->zoho->insert_potential($options);
+      
+      if(!empty($zoho_id))
+      {
+        $systemproject->project_zoho_id = $zoho_id;
+        return $systemproject->save_project();
+      }
+    }
+    return false;
   }
 
 }

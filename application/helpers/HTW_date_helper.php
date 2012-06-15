@@ -37,6 +37,7 @@
    */
   function diff( $end, $start='now' )
   {
+    $date = new stdClass();
     $date->days    = 0;
     $date->hours   = 0;
     $date->minutes = 0;
@@ -107,7 +108,7 @@
   {
     return array('Monday'=>1, 'Tuesday'=>2, 'Wednesday'=>3, 'Thursday'=>4, 'Friday'=>5, 'Saturday'=>6, 'Sunday'=>7);
   }
-  
+
   function months()
   {
     return array('01'=>'January','02'=>'February','03'=>'March','04'=>'April','05'=>'May','06'=>'June','07'=>'July','08'=>'August','09'=>'September','10'=>'October','11'=>'November','12'=>'December');
@@ -274,4 +275,65 @@
         return($t1 == $t2);
       break;
     }
+  }
+
+  /**
+   * Converts a local timestamp to UTC timestamp
+   *  defualts to loggedin user's time offset
+   * @param  string  $time
+   * @param  string  $format            $time format
+   * @param  boolean $use_server_offset
+   */
+  function convertUTCtoLocalString($time, $format = 'Y-m-d H:i:s', $use_server_offset = false)
+  {
+    if(empty($time))
+      return null;
+
+    $date = DateTime::createFromFormat($format, $time, new DateTimeZone('UTC'));
+
+    // Server timezone offset
+    $_DATE_HELPER_SERVER_TIME_OFFSET = 7;
+
+    $ci = &get_instance();
+    if($use_server_offset === false && $ci->auth_user->exists() && is_numeric($ci->auth_user->time_offset))
+      $date->add(DateInterval::createFromDateString($ci->auth_user->time_offset.' seconds'));
+    elseif($use_server_offset !== false)
+      $date->add(DateInterval::createFromDateString(-1 * $_DATE_HELPER_SERVER_TIME_OFFSET * 3600 . ' seconds'));
+    else
+      $date->setTimeZone(new DateTimeZone('America/Vancouver'));
+
+    return $date->format($format);
+  }
+
+  function convertLocaltoUTCString($time, $format = 'Y-m-d H:i:s', $use_server_offset = false)
+  {
+    if(empty($time))
+      return null;
+
+    $date = DateTime::createFromFormat($format, $time, new DateTimeZone('America/Vancouver'));
+
+    // Server timezone offset
+    $_DATE_HELPER_SERVER_TIME_OFFSET = 7;
+
+    $ci = &get_instance();
+    if($use_server_offset === false && $ci->auth_user->exists() && is_numeric($ci->auth_user->time_offset))
+      $date->sub(DateInterval::createFromDateString($ci->auth_user->time_offset.' seconds'));
+    elseif($use_server_offset !== false)
+      $date->sub(DateInterval::createFromDateString(-1 * $_DATE_HELPER_SERVER_TIME_OFFSET * 3600 . ' seconds'));
+    else
+      $date->setTimeZone(new DateTimeZone('UTC'));
+
+    return $date->format($format);
+  }
+
+  function shiftByOffset($time, $offset, $format = 'Y-m-d H:i:s')
+  {
+    if( empty($time) || empty($offset) )
+      return null;
+
+    $date = DateTime::createFromFormat($format, $time, new DateTimeZone('UTC'));
+
+    $ci = &get_instance();
+    $date->add(DateInterval::createFromDateString($offset . ' seconds'));
+    return $date->format($format);
   }

@@ -1,7 +1,7 @@
 <? $this->load->view('freelance/assignments/payments_summary'); ?>
 <div class="span-17 prepend-1 append-1">
   <form id="payment-form" action="<?= site_url("freelance/assignments/processEscrowApproval/{$assignment->id}/$transaction_id") ?>" method="post">
-    <div id="job-type" class="hidden"><?= $assignment->job()->type ?></div>
+    <div id="job-type" class="hidden"><?= $assignment->type() ?></div>
     <?= form_hidden('tax-rate', $assignment->taxRateNow()) ?>
     <?= form_hidden('fee-rate', $assignment->feeRateNow()) ?>
 
@@ -56,7 +56,7 @@
         <?= form_checkbox('agree', '', false, 'class="required" id="agree"') ?>
         <span class="required">*</span>
         <?= form_label('I understand my account will be charged', 'agree') ?>
-        <?= zenhelp('contract', 'For more information about how your account will be charged, click <a href="http://hiretheworld.zendesk.com/entries/20892126-how-does-hiretheworld-charge-my-account" target="_blank">here</a>.') ?>
+        <div class="error_placement"><?= zenhelp('contract', 'For more information about how your account will be charged, click <a href="http://hiretheworld.zendesk.com/entries/20892126-how-does-hiretheworld-charge-my-account" target="_blank">here</a>.') ?></div>
       </div>
     <? endif ?>
 

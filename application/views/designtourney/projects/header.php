@@ -63,7 +63,7 @@
     <h1 itemprop="name"><?= $project->_html->name ?></h1>
     <div class = "span-16">Held by:
     <span itemprop="performers" itemscope="itemscope" itemType="http://schema.org/Person">
-      <a itemprop="url" rel="author" href="<?= site_url('profile/'.$project->owner()->_uri->user_name) ?>">
+      <a itemprop="url" rel="author" href="<?= profileLink($project->owner()) ?>">
         <span itemprop="name"><?= $project->owner()->_html->displayName() ?></span></a>
     </span>
     </div>
@@ -83,7 +83,9 @@
     <ul>
     <? if( $project->published() ): ?>
       <li><a href="#" id="showStats" class="icon-statistics statistics">Show Statistics</a></li>
-      <? if ( !$this->auth_user->owns($project) && $project->hot_or_not_public == 1 && $project->isHoNUnlocked() ) : ?>
+      <? if ( !$this->auth_user->owns($project) && $project->isHoNUnlocked() &&
+                (($project->hot_or_not_designers != NULL && $this->auth_user->designedFor($project)) || $project->hot_or_not_public != NULL)
+            ) : ?>
         <a href="<?= hot_or_not_share($project, '') ?>" class="action yellow small design-jury-btn">
           Design Jury Open <br/>
           <span class="small">help rate the entries</span>

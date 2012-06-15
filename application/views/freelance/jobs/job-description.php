@@ -128,13 +128,10 @@
           <div class="hourly job_type hidden">
             <?= form_label('How long will your project last?', 'duration', array('class'=>'lite')) ?>
             <?= form_dropdown('duration', $duration_types, ($job->isHourly() ? $job->duration : ''), 'id="duration" class="job_type '.($job->isHourly() ? 'required' : '').'"') ?>
-
-            <?= form_label('How many hours a week?', 'workload', array('class'=>'lite')) ?>
-            <?= form_dropdown('workload', $workload_types, ($job->isHourly() ? $job->workload : ''), 'id="workload" class="job_type '.($job->isHourly() ? 'required' : '').'"') ?>
           </div>
           <div class="per_unit job_type hidden">
             <?= form_label('Please provide a brief definition of your unit:', 'unit_name', array('class'=>'lite')) ?>
-            <?= form_input('unit_name_general', $job->unit_name, 'id="unit_name" maxlength="10"') ?>
+            <?= form_input('unit_name_general', $job->unit_name, 'id="unit_name" maxlength="30"') ?>
           <br />
           </div>
 
@@ -166,17 +163,17 @@
 
         <ul class="span-7 append-bottom">
           <li class="job_type fixed span-7">
-            <?= form_label('Fixed Budget', 'fixed') ?>
+            <?= form_label('Fixed Budget', 'fixed', array('class'=>'not-required')) ?>
             <p class="hint">Works best if you have a well defined project. Pay in a lump sum or use milestone payments to set a compensation schedule.</p>
           </li>
 
           <li class="job_type hourly span-7 prepend-top">
-            <?= form_label('Hourly Pricing', 'hourly') ?>
-            <p class="hint">Perfect for ongoing work and projects with an evolving scope.</p>
+            <?= form_label('Hourly Pricing', 'hourly', array('class'=>'not-required')) ?>
+            <p class="hint">Allows you to review regular screenshots of your freelancer's work. Perfect for ongoing work and projects with an evolving scope.</p>
           </li>
 
           <li class="job_type per_unit span-7 prepend-top">
-            <?= form_label('Per Unit', 'per_unit') ?>
+            <?= form_label('Per Unit', 'per_unit', array('class'=>'not-required')) ?>
             <p class="hint">If you have a large amount of repetitive work and want it done fast, this is for you!</p>
           </li>
         </ul>
@@ -236,6 +233,44 @@
             </div>
           </div>
 
+          <div class="hourly job_type workload hidden prepend-top span-12 append-10">
+            <h3>Maximum hours per week:</h3>
+              <div class="span-12 append-bottom">
+              <?= form_radio('workload_setting', 1, true, 'id="workload_unlimited" class="not-required" ' . ($job->workload == 0 || empty($job->workload) ? 'checked' : '')) ?>
+              <?= form_label('Unlimited', 'workload_unlimited', array('class'=>'radio not-required')) ?>
+              <br />
+              <?= form_radio('workload_setting', 2, false, 'id="workload_limited" class="not-required" ' .  ($job->workload > 0 ? 'checked' : '') ) ?>
+              <?= form_label('Limited', 'workload_limited', array('class'=>'radio not-required')) ?>
+              <input type="text" name="workload" value="<?= $job->workload > 0 ? $job->workload : '' ?>" class="workload_hours" id="workload_hours" /><?= form_label('hours/week', 'workload_hours', array('class'=>'radio not-required')) ?>
+            </div>
+          </div>
+          <?
+          /*
+           * Forcing Autobilling to standard settings for hourly jobs
+           *
+          <div class="prepend-top span-12 append-10 <?= ($job->project_timeline == 0) ? 'hidden' : '' ?>"  id="autobilling-container">
+            <h3>Auto-Billing</h3>
+            <div class="span-12 append-bottom">
+              <?= form_label('Do you want to activate Auto billing?', 'autobill', array('class'=>'lite not-required')) ?>
+              <?= form_checkbox('autobill', 1, true, 'class="nosave"'); ?>
+              <? // HIDING AUTO-BILLING SETTINGS FOR NOW // ?>
+              <div id="autobilling-settings" class="hidden">
+                <div class="clear">
+                  <? foreach( contract_terms::$_TIMELINE_SETTINGS as $setting=>$title) : ?>
+                    <? if( $setting != 0 ) : ?>
+                      <? $checked = ( ($job->project_timeline == 0 && $setting == 1) || $job->project_timeline == $setting) ?>
+                      <?= form_radio( array('id' => 'timeline_' . $setting, 'name'=>'project_timeline', 'value'=>$setting, 'checked'=> $checked) ); ?>
+                      <?= form_label($title, 'timeline_' . $setting) ?>
+                    <? endif ?>
+                  <? endforeach ?>
+                </div>
+                <?= form_label('Interval (minutes)', 'interval', array('class'=> 'lite')) ?>
+                <?= form_input('interval', '10', 'maxlength = 3') ?>
+                <?= zenhelp(false, 'Frequency of updates required.') ?>
+              </div>
+            </div>
+          </div>
+          */ ?>
         </div>
       </div>
       <hr class="hidden" />

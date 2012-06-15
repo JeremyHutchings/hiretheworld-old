@@ -401,6 +401,11 @@
     $row = (object)$row;
     $request_uri = preg_replace('/^\/?(.+?)\/?$/', '$1', $request_uri);
 
+    if ((!empty($row->uri)) && (!empty($row->mode) && empty($row->key) && empty($row->target) && ($row->uri != $request_uri)))
+    {
+      return false;
+    }
+
     $key = (is_null($row->key)) ? $row->uri : $row->key;
     $target = pre_ci_run_db_routing_helper_regex($key, $row->target, $request_uri);
     if ($target === false)

@@ -19,6 +19,7 @@
 <div id="header">
   <input type="hidden" id="base_url" value="<?= base_url() ?>" />
   <input type="hidden" id="current_url" value="<?= current_page() ?>" />
+  <input type="hidden" id="login-status" value="" />
   <!--[if IE 7]>
   <input type="hidden" id="want_no_standards" value="<?= $this->input->cookie('no_standards') ?>" />
   <![endif]-->
@@ -76,6 +77,7 @@
             <li><a href="<?= site_url('how-it-works/contests-employers') ?>">How Design Contests Work</a></li>
             <li><a href="http://hiretheworld.zendesk.com" target="_blank">Help Center</a></li>
             <li><a href="<?= site_url('forum') ?>">Forum</a></li>
+            <li><a href="<?= site_url('tools') ?>">Tools</a></li>
             <li class="last-element"><a href="<?= site_url('contact-us') ?>">Contact Us</a></li>
           </ul>
         </div>

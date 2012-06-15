@@ -100,10 +100,8 @@ function saveBrief( onsuccess ) {
 }
 
 function updateViews( data ) {
-  if (!$('#file_input_container').length) {
-    // only one file input per page
-    $('input[type="file"]').wrap('<div id="file_input_container"></div>');
-  }
+  // only one file input per page
+  $('input[type="file"').replaceWith( $('input[type="file"]').clone(true) );
 
   if (data.file) {
     $('input[type="file"]:first').before( '<a class="file" href="'+data.file.link+'" name="'+data.file.id+'" target="_blank">'+data.file.name+'</a><a class="file-remover" href="#" name="'+data.file.id+'">(-) Remove file</a><hr />' );
@@ -340,12 +338,22 @@ function changeBudgetType(type)
   // also uncheck relevant options
   $('#nda, #see, #ps').attr('checked', false).change();
 
-  // reset length back to 7
-  var length = 7;
+  // reset length back to 7 or 11, depending on type.
+
+  if (type == 'pro')
+  {
+    var length = 11;
+  }
+  else
+  {
+    var length = 7;
+  }
+
   $('#length').slider('value', length);
   $('input[name="length"]').val(length);
   $('#contest-timeline-length-days').html(length);
   $('#contest-timeline-length-value').html((length == 7) ? 'Included' : '$19');
+  $('#contest-timeline-length-value').html('Included');
 
   // reset prize amounts
   //var min_prize = $('input[name=budget_type_id]:checked').next('input[name=prize_amount]').val();
@@ -527,7 +535,8 @@ $(function()
       registration_form = $('<form id="registration-form" method="post" action="'+reg_url+type+'"></form>')
       payment_form = $('<form id="payment-form" method="post" action="'+pay_url+'"></form>');
 
-      if( $('input[name="payment_method_id"]:checked').val() == '' ) {
+      var checked_payment_method_id = $('input[name="payment_method_id"]:checked');
+      if ((checked_payment_method_id.length == 0) || (checked_payment_method_id.val() == '')) {
         collection = $('input, select','div.payment-details');
         for( i = 0; i < collection.length; i++ ) {
           new_element = $(collection[i]).clone(true, true);

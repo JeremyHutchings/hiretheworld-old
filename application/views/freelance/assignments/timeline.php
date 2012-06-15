@@ -1,10 +1,26 @@
 <div id="work-diary">
   <?= form_hidden('scale', $scale) ?>
   <?= form_hidden('start_date', $start_date) ?>
-  <?= form_hidden('assignment_id', $assignment->id) ?>
   <div class="fixed span-19">
     <div id="tab-header" class="span-18 prepend-top prepend-1 append-1">
-      <div class="header-xlg span-12">Project Status:</div>
+      <div class="header-xlg span-13">Project Status:</div>
+      <? if( $this->auth_user->owns($job) ) : ?>
+        <form id="workload-form" method="post" action="<?= site_url('freelance/assignments/changeCap/' . $assignment->id) ?>">
+          <? $terms = $assignment->contract_terms() ?>
+          <?= form_hidden('min_cap', secondsToString($assignment->timeWorked()->billable + ($terms->interval / 1000))->hours) ?>
+          <div class="span-4 right"><a href="#" class="cap-btn">Change maximum hours limit</a> <?= zenhelp(false, 'The new hourly limit will not be applied to the previous working weeks. Go to the <a href="' . site_url('freelance/assignments/payments/' . $assignment->id) . '" alt="Payments">payments</a> tab to approve previous overtime invoices.') ?></div>
+          <div class="span-17 hourly-cap hidden">
+            <?= form_radio('workload_setting', 'u', true, 'id="workload_unlimited" class="not-required" ' . ($terms->workload == 0 || empty($terms->workload) ? 'checked' : '')) ?>
+            <?= form_label('Unlimited', 'workload_unlimited', array('class'=>'radio not-required')) ?>
+            <br />
+            <?= form_radio('workload_setting', 'l', false, 'id="workload_limited" class="not-required" ' .  ($terms->workload > 0 ? 'checked' : '') ) ?>
+            <?= form_label('Limited', 'workload_limited', array('class'=>'radio not-required')) ?>
+            <input type="text" name="workload" value="<?= $terms->workload > 0 ? $terms->workload : '' ?>" class="workload_hours" id="workload_hours" /><?= form_label('hours/week', 'workload_hours', array('class'=>'radio not-required')) ?>
+            <br />
+            <input type="submit" value="change" class="action tiny">
+          </div>
+        </form>
+      <? endif ?>
       <div class="span-18">
         <div class="delivery-date span-9 last">
           <strong>Estimated Delivery Date:</strong> <?= $assignment->application()->delivery() ?>
@@ -19,28 +35,15 @@
           </div>
         </div>
         <div class="span-15 time-logged">
-          <? $total_hours = (int)($total_time_logged / 3600) ?>
-          <? $total_minutes = ((($total_time_logged / 3600) - $total_hours) * 60)?>
-          <strong>Total Time Logged:</strong> 
-          <? if( $total_hours > 0 ) : ?>
-            <?= $total_hours ?> hours and 
-          <? endif ?>
-          <?= round($total_minutes,0)?> mins
-        </div>
-        <div class="span-9">
-          <? $total_billable = $assignment->timeBillable() ?>
-          <? $hours = (int)($total_billable / 3600) ?>
-          <? $minutes = ((($total_billable / 3600) - $hours) * 60)?>
-          <strong>Total Time Billable:</strong> 
-          <? if( $hours > 0 ) : ?>
-            <?= $hours ?> hours and 
-          <? endif ?>
-          <?= round($minutes,0)?> mins
+          <? $total_billable = $assignment->amountBillable()->billable ?>
+          <? $total_time = secondsToString($assignment->timeBillable()->billable) ?>
+          <strong>Total Amount Billable for this pay period:</strong> <?= money(round($total_billable, 2)) ?> (<?=  $total_time->string ?>)
         </div>
 
-        <div class="span-9">
-          <? $total_billable = $assignment->amountBillable() ?>
-          <strong>Total Amount Billable:</strong> <?= money(round($total_billable, 2)) ?>
+        <div class="span-15 ">
+          <? $total_time_paid = secondsToString($total_time_logged, true) ?>
+          <? $total_amount_paid = $ledger->total->raw; ?>
+          <strong>Total billed to date:</strong> <?= money($total_amount_paid) ?>
         </div>
       </div>
       <hr />
@@ -75,7 +78,6 @@
             <option selected="selected">All</option>
             <option>Auto</option>
             <option>Manual</option>
-            <option>System</option>
           </select>
         </div>
         <div id="graph" class="span-18">
@@ -88,10 +90,11 @@
       </div>
     </div>
   </div>
-  <div id="updates" class="HTW-scroll">
+  <div id="updates-wrapper">
+    <div id="update-loading" class="hidden">
+      <img src="<?= site_url('application/images/ajax.gif') ?>" alt="loading..." />
+    </div>
     <!-- AJAX FROM WORKDIARY_AJAX.php -->
-  </div>
-  <div id="update-loading">
-    <img src="<?= site_url('application/images/ajax.gif') ?>" alt="loading..." />
+    <div id="updates" class="HTW-scroll"></div>
   </div>
 </div>

@@ -160,6 +160,7 @@ $(document).ready(function() {
       width:400,
       modal: true,
       draggable: true,
+      resizable: false,
       hide: 'slide',
       title: 'Select a winner',
       buttons:

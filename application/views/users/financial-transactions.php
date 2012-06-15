@@ -25,10 +25,13 @@
       <th class="span-3">Credit</th>
       <th class="span-3">Debit</th>
     </tr>
-    <? $invoice_ids = array(); ?>
     <?
-       $total_credits = 0;
-       $total_debits = 0;
+      $ci = &get_instance();
+      $paymentMethod = $ci->load->model_temp('PaymentMethod', true);
+
+      $invoice_ids = array();
+      $total_credits = 0;
+      $total_debits = 0;
     ?>
 
     <? foreach( $financials as $financial ): $financial = $financialObject->load($financial); ?>
@@ -46,6 +49,12 @@
           or ( ($financial->isAction('subsystem_fr') or $financial->isAction('subsystem_dc')) && $financial->isAction('flag_final')  && !$financial->isAction('flag_final_released') && $financial->secondary_user_id == $this->auth_user->id )
           or ( $financial->isAction('rel_system') && $financial->isAction('flag_final') && $financial->isAction('subsystem_payment') )
           )
+        {
+          continue;
+        }
+
+        // skip cleared queued charges
+        if ($financial->isAction('flag_unverified_cleared'))
         {
           continue;
         }
@@ -114,6 +123,36 @@
           }
 
         }
+        elseif ($financial->isAction('subsystem_payment') && $financial->isAction('flag_unverified'))
+        {
+          if ($financial->isAction('flag_unverified_cleared'))
+          {
+            // this condition is not displayed any more...
+            $description = '(CLEARED) ' . $financial->note;
+            $description .= ' ' . zenhelp(false, 'This amount was formerly queued, but has now been cleared by another charge to your credit card.  This amount will not appear on your statement.');
+          }
+          else
+          {
+            $description = '(QUEUED) ' . $financial->note;
+
+            $payment_method_id = $financial->paymentMethodId();
+            if ($payment_method_id)
+            {
+              $paymentMethod->read($payment_method_id);
+              if ($paymentMethod->is('active'))
+              {
+                $description .= ' ' . zenhelp(false, 'This amount will be charged to your credit card the next time you use it.');
+              }
+              elseif ($paymentMethod->is('inProgress'))
+              {
+                $description .= ' ' . zenhelp(false, 'This amount will be charged to your credit card when you <a href="' . site_url('users/verifyPaymentMethod/' . $payment_method_id) . '">verify</a> it.');
+              }
+
+            }
+
+          }
+
+        }
         else
         {
           // Use the note field for design contests
@@ -151,7 +190,8 @@
   <div class="span-18 last">
     <div class="span-8 prepend-10 last text-right">
       <h4 class="alt">Statement Period <?= format($start_date,'M j, Y') ?> to <?= format($end_date,'M j, Y') ?></h4>
-      <? $balance = ledger::userBalance( $this->auth_user->id, false, null, null, $invoice_ids); ?>
+      <? $balance = (empty($invoice_ids)) ? 0 : ledger::userBalance( $this->auth_user->id, false, null, null, $invoice_ids); ?>
+      <? $current_balance = ledger::userBalance( $this->auth_user->id, false, null, null); ?>
       <? $prev_summary = ledger::summaryByDate($this->auth_user->id, $this->auth_user->registration_date, $start_date); ?>
       <table class="statement">
         <tr>
@@ -164,11 +204,19 @@
         </tr>
         <tr>
           <th>Debits</th>
-          <td>- <?= money($total_debits) ?></td>
+          <td>- <span class="costalign"><?= money($total_debits) ?></span></td>
         </tr>
         <tr>
           <th>Balance</th>
-          <td><?= money($balance + Invoice::totalTempInvoices($this->auth_user->id)->total) ?></td>
+          <td><?= money($balance) ?></td>
+        </tr>
+        <tr>
+          <th>&nbsp;</th>
+          <td><br /><br />&nbsp;</td>
+        </tr>
+        <tr>
+          <th>Current Balance</th>
+          <td><?= money($current_balance + Invoice::totalTempInvoices($this->auth_user->id)->total) ?></td>
         </tr>
         <tr>
           <th>Withdrawable Balance</th>

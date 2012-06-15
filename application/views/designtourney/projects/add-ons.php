@@ -3,21 +3,21 @@
     <div class="container">
       <div class="span-24 prepend-top append-bottom">
         <form id="addons-form" method="post" action="<?= site_url('designtourney/projects/payment/'.$project->id.'/true') ?>">
-          <div class="span-12">
-            <div class="span-12">
+          <div class="span-13">
+            <div class="span-13">
               <h3>Add features</h3>
             </div>
-            <div class="span-12">
+            <div class="span-13">
               Add any of these features to ensure a great contest with maximized results!
             </div>
-            <div class="span-12 prepend-top">
+            <div class="span-13 prepend-top">
               <? foreach( $project->features('existing') as $feature ): ?>
                 <? if( !$project->has($feature) ): ?>
-                  <div class="span-12">
+                  <div class="span-13">
                     <div class="span-1">
                       <?= form_checkbox(array('name'=>'features['.$feature['id'].']', 'id'=>'features['.$feature['id'].']','value'=>$feature['id'],'checked'=>false)) ?>
                     </div>
-                    <div class="span-11 last">
+                    <div class="span-12 last">
                       <?= form_label($feature['name'].' ( free )', 'features['.$feature['id'].']') ?>
                     </div>
                   </div>
@@ -25,23 +25,35 @@
               <? endforeach ?>
               <? foreach( $project->features('not-existing') as $feature ): ?>
                 <? if( !$project->has($feature) and !( $project->has('nda') and $feature['code'] == 'see' ) and ($feature['can_edit'] || $this->auth_user->isHacked()) ): ?>
-                  <div class="span-12">
+                  <div class="span-13">
                     <div class="span-1">
                       <?= form_checkbox(array('name'=>'features['.$feature['id'].']', 'id'=>$feature['code'], 'value'=>$feature['id'], 'checked'=>false )) ?>
                     </div>
-                    <div class="span-11 last">
-                      <?= form_label($feature['name'].' ( '.money($feature['price'],true).' )', $feature['code']) ?>
+                    <div class="span-12 last">
+                      <? if( $feature['code'] == 'nda' ): ?>
+                        <?= form_label('Stealth Mode ( '.money($feature['price'],true).' )', $feature['code']) ?>
+                      <? else: ?>
+                        <?= form_label($feature['name'].' ( '.money($feature['price'],true).' )', $feature['code']) ?>
+                      <? endif ?>
                       <?= zenhelp(false, $feature['description']) ?>
+                      <? if( $feature['code'] == 'see' ): ?>
+                        <?
+                          // If we're looking at SEE, then display a note about
+                          // inclusion in stealth mode
+                        ?>
+                        <br />
+                        Search Engine Exlusion is included in Stealth Mode, or available separately for <?= money($feature['price'],true) ?>
+                      <? endif ?>
                     </div>
                   </div>
                 <? endif ?>
               <? endforeach ?>
               <? if( !$project->extended ): ?>
-                <div class="span-12 append-bottom">
+                <div class="span-13 append-bottom">
                   <div class="span-1">
                     <?= form_checkbox(array('name'=>'extend','id'=>'extend','value'=>1,'checked'=>false)) ?>
                   </div>
-                  <div class="span-11 last">
+                  <div class="span-12 last">
                     <?= form_label('Extend your contest'.' ( '.money(project::$_EXTENSION_FEE,true).' )','extend') ?>
                     <?= zenhelp(false, 'Extend your contest for ' . project::$_EXTENSION_LENGTH . ' days if you need more time to pick a winner or you want to see more entries come in.') ?>
                   </div>
@@ -49,15 +61,15 @@
               <? endif ?>
             </div>
           </div>
-          <div class="span-11 prepend-1 last">
-            <div class="span-11 last">
+          <div class="span-10 prepend-1 last">
+            <div class="span-10 last">
               <h3>
                 Add prizes
                 <?= zenhelp(false, 'Larger prizes will attract a higher quality and quantity of designers. You can increase the 1st place prize or award additional prizes of any size to encourage participation.') ?>
               </h3>
             </div>
 
-            <div class="span-11 append-bottom last">
+            <div class="span-10 append-bottom last">
               <?
                 $budgetType = $project->budgetType();
                 $projectType = $project->projectType();
@@ -68,7 +80,7 @@
 
             </div>
             <? foreach( $project->prizes() as $prize ): ?>
-              <div class="span-11 append-bottom last prize">
+              <div class="span-10 append-bottom last prize">
                 <div class="span-2">
                   <?= form_label('Prize '.$prize->prize_rank) ?>
                 </div>
@@ -80,7 +92,7 @@
                 </div>
               </div>
             <? endforeach ?>
-            <div class="span-11 last">
+            <div class="span-10 last">
               <a href="#" id="add-prizes">( + ) Add prize</a>
             </div>
           </div>

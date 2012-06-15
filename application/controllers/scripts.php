@@ -72,8 +72,8 @@ class Scripts extends CI_Controller {
       $comment_start = mt_rand(0, $lorem_len-140);
       $comment_length = mt_rand(0, 100);
 
-      $workdiary->comment = trim(substr($lorem, $comment_start, $comment_length)); 
-      
+      $workdiary->comment = trim(substr($lorem, $comment_start, $comment_length));
+
       $rand_timestamp = mt_rand(strtotime('2012-04-02 00:00:00'),strtotime('+2 days'));
       if( $last_end != -1 )
       {
@@ -107,6 +107,11 @@ class Scripts extends CI_Controller {
       $workdiary->deleted = mt_rand(0,1);
       $workdiary->interval = 100000;
       $workdiary->pay_period = date('YW', $start_timestamp);
+      $workdiary->client_guid = 'SYSTEM';
+      $workdiary->new_offset = 0;
+      $workdiary->old_offset = 0;
+      $workdiary->created_date = date('Y-m-d H:i:s');
+
 
       $workdiary->save();
 
@@ -132,7 +137,7 @@ class Scripts extends CI_Controller {
         $workdiary->clear();
 
         $workdiary->assignment_id = $assignment_id;
-        $workdiary->comment = 'AUTO GENERATED UPDATE'; 
+        $workdiary->comment = 'AUTO GENERATED UPDATE';
         $workdiary->start_timestamp = date('Y-m-d H:i:s', $start_time);
         $workdiary->end_timestamp = date('Y-m-d H:i:s', $last_end);
         $workdiary->timestamp = date('Y-m-d H:i:s', mt_rand($start_time, $last_end));
@@ -142,6 +147,10 @@ class Scripts extends CI_Controller {
         $workdiary->deleted = 0;
         $workdiary->interval = 100000;
         $workdiary->pay_period = date('YW', $start_time);
+        $workdiary->client_guid = 'SYSTEM';
+        $workdiary->new_offset = 0;
+        $workdiary->old_offset = 0;
+        $workdiary->created_date = date('Y-m-d H:i:s');
 
         $workdiary->save();
 
@@ -219,32 +228,6 @@ class Scripts extends CI_Controller {
     }
   }
 
-  function fixMensHealth($pass)
-  {
-    if( $pass !== '6810006839' )
-      return;
-
-    // FIX SHARINGS
-    $this->db->delete('vt_prizes', array('type'=>4, 'contest_id' => 1));
-    $this->db->insert('vt_prizes', array(
-      'contest_id' => 1,
-      'amount'=>100,
-      'type' =>4
-      ));
-
-    // EARLY BIRD
-    $this->db->insert('vt_prizes', array(
-      'contest_id'=> 1,
-      'amount'=> 400,
-      'type' => 2,
-      'award_date' => '2012-03-31 23:59:59'
-      ));
-
-    // FIX TITLE
-    $this->db->where(array('id'=> 1));
-    $this->db->update('vt_contests', array('name', '$5000 Man Up <br />Viral Video Contest'));
-  }
-
   // Run once to update date columns which have not been set on older items
   // Need for lastmod date for sitemap
   function updateDatabaseDates()
@@ -287,5 +270,75 @@ class Scripts extends CI_Controller {
     $this->db->query('UPDATE fr_jobs SET subcategory_id = NULL WHERE subcategory_id NOT IN (SELECT id FROM skills_and_subcategories)');
     echo "done";
     exit;
+  }
+
+  /**
+   * reverse a list of transaction ids
+   *
+   * manually populate elements inside $txids
+   */
+  function reverseTransactions()
+  {
+    $this->load->model('ledger', 'ledger', true);
+    $txids = array(34085);
+
+    if (empty($txids))
+    {
+      return;
+    }
+
+    $count = Ledger::reverseTransactionIds($txids);
+    var_dump($count);
+
+    if ($count)
+    {
+      var_dump($this->db->query('UPDATE ledger AS L INNER JOIN invoices AS I ON L.invoice_id = I.id SET I.action = I.action | 0x00008000, I.status = 2 WHERE L.transaction_id IN ('. join(',', $txids) .')'));
+    }
+  }
+
+  /**
+   * Add all cover letters as the first comment in the application
+   */
+  public function fixWD()
+  {
+    $bad_recs = $this->db->query("SELECT `work_diary`.*, `files`.`id` AS has_file FROM `work_diary` LEFT JOIN `files` ON `files`.`source_id` = `work_diary`.`id` AND `files`.`type` = 16 WHERE `work_diary`.`deleted` = 0 and `work_diary`.`type` = 2 ORDER BY has_file ASC")->result();
+
+    $this->load->model('workdiary');
+    $this->load->model('file');
+    foreach( $bad_recs as $rec )
+    {
+      if( !is_null($rec->has_file) )
+        break;
+
+
+      $this->workdiary->clear();
+      $this->workdiary->load( $rec );
+
+      $valid_wd_ids = "SELECT MAX(`id`) FROM `work_diary` WHERE `assignment_id` = ".$this->workdiary->assignment_id." AND `id` < ". $this->workdiary->id;
+      $last_file = "SELECT `files`.* FROM `files` WHERE `type` = 16 AND `source_id` IN (".$valid_wd_ids.") ORDER BY `date` DESC LIMIT 1";
+
+      $last_file = $this->db->query( $last_file );
+      echo $this->db->last_query().' : '.$last_file->num_rows.'<br />';
+
+      if( $last_file->num_rows == 1 )
+      {
+        $this->file->clear();
+        $this->file->load( $last_file->row() );
+        $this->file->source_id = $this->workdiary->id;
+        $this->file->id = null;
+        $this->file->save();
+      }
+      else
+        echo 'NO RECORDS FOUND FOR '. $this->workdiary->id.' that belongs to '.$this->workdiary->assignment()->provider()->displayName().'<br />';
+    }
+  }
+
+  /**
+   * Sets all caps to unlimited.
+   */
+  public function fixHourlyCap()
+  {
+    $this->db->set('workload', 0)
+             ->update('fr_contract_terms');
   }
 }

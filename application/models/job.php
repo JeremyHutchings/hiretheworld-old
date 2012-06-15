@@ -67,6 +67,12 @@ class Job extends BaseProject
   public $close_date;
   /** @var integer */
   public $hire_me_user_to_invite;
+  /** @var integer */
+  public $project_timeline;
+  /** @var ingeger */
+  public $interval;
+  /** @var integer */
+  public $reviewed;
 
   // Any NON-DB Attribute MUST start with _
   /** @var string table name */
@@ -112,6 +118,11 @@ class Job extends BaseProject
     'job_has_expired'             => 12,    //Type for when job has expired
     'admin_delete'                => 25,    //Admin deleted this job
     'first_draft_job'             => 50,    //User creates their first draft job
+    'job_into_moderation'         => 60,    //Job is put into moderation
+    'job_outof_moderation'        => 61,    //Job is taken out of moderation
+    'created_draft_job'           => 62,    //User has created a draft job
+    'created_job'                 => 63,    //User has created a job
+    'job_reviewed'                => 70,    //An admin reviews a job
     'job_criteria_changed'        => 101,   //The job has been edited
     'job_clarification_activity'  => 103,   //Type for when there has been an activity on the job clarification board
     'job_first_comment'           => 104,
@@ -169,10 +180,15 @@ class Job extends BaseProject
     return array();
   }
 
-  /**    * prepares an array of filters for get/count functions    *    *
-@param {array} $conditions : filters    *    * @return {array} : a prepared
-list of filters    */   protected static function parseConditions($conditions
-= null)   {     if ( !is_array($conditions) ) $conditions = array();
+  /**
+  * prepares an array of filters for get/count functions
+  *
+  * @param {array} $conditions : filters
+  * @return {array} : a prepared list of filters
+  */
+  protected static function parseConditions($conditions = null)
+  {
+    if ( !is_array($conditions) ) $conditions = array();
 
     $ci = &get_instance();
 
@@ -269,17 +285,12 @@ list of filters    */   protected static function parseConditions($conditions
         }
         case 'applicants':
         {
-          $query = '(exists ( SELECT j.id from fr_jobs j JOIN fr_candidates a ON a.job_id = j.id LEFT JOIN fr_candidates_comments cc ON cc.job_id = j.id where j.status IN (2,4) and a.status NOT IN (1,5,9,10,11,12) and cc.provider_id IS NULL and j.deleted = 0 and j.publish_date >= date_sub(curdate(), interval 30 day) and j.id = fr_jobs.id ))';
+          $query = '(exists ( SELECT jj.id from fr_jobs jj join ( SELECT count(c.id) as c_cnt, j.id from fr_jobs j JOIN fr_candidates a ON a.job_id = j.id JOIN fr_candidates_comments cc ON cc.job_id = j.id JOIN comments c ON cc.comment_id = c.id where j.status IN (2,4) and a.status IN (6,8) and c.user_id = a.provider_id and j.deleted = 0 and j.publish_date >= date_sub(curdate(), interval 30 day) group by j.id ) as i on jj.id = i.id where i.c_cnt = 1 and jj.id = fr_jobs.id ))';
           break;
         }
         case 'message':
         {
-          $query = '(exists ( SELECT j.id cnt from fr_jobs j JOIN fr_candidates a ON a.job_id = j.id JOIN fr_candidates_comments cc ON cc.job_id = j.id JOIN comments c ON cc.comment_id = c.id where j.status IN (2,4) and a.status NOT IN (1,5,9,10,11,12) and cc.provider_id IS NOT NULL and date(c.date) >= date_sub(curdate(), interval 30 day) and j.deleted = 0 and j.id = fr_jobs.id ))';
-          break;
-        }
-        case 'pending':
-        {
-          $query = '(exists ( SELECT j.id cnt from fr_jobs j JOIN fr_candidates a ON a.job_id = j.id where j.status IN (2,4) and a.status = 8 and date(a.activity_date) >= date_sub(curdate(), interval 30 day) and j.deleted = 0 and j.id = fr_jobs.id ))';
+          $query = '(exists ( SELECT jj.id from fr_jobs jj join ( SELECT count(c.id) as c_cnt, j.id from fr_jobs j JOIN fr_candidates a ON a.job_id = j.id JOIN fr_candidates_comments cc ON cc.job_id = j.id JOIN comments c ON cc.comment_id = c.id where j.status IN (2,4) and a.status IN (6,8) and c.user_id != a.provider_id and j.deleted = 0 and j.publish_date >= date_sub(curdate(), interval 30 day) group by j.id ) as i on jj.id = i.id where i.c_cnt >= 1 and jj.id = fr_jobs.id ))';
           break;
         }
         case 'projects_only_escrow':
@@ -429,7 +440,6 @@ list of filters    */   protected static function parseConditions($conditions
   public function soonExpiring()
   {
     $this->load->model_only('systemlog');
-    $this->load->helper('array');
 
     $message_type = SystemLog::getMessageOffset(get_class($this), self::$_LOG_TYPES['pending_expiry_message']);
     $pending_job_expiry = $this->db->select('system_log.object_key')->from('system_log')->where('message_type', $message_type)->where('successor', null)->get()->result_array(); //Figure out which jobs have had notifications sent already
@@ -450,7 +460,6 @@ list of filters    */   protected static function parseConditions($conditions
   public function hasExpired()
   {
     $this->load->model_only('systemlog');
-    $this->load->helper('array');
 
     $message_type = SystemLog::getMessageOffset(get_class($this), self::$_LOG_TYPES['job_has_expired']);
     $pending_job_expiry = $this->db->select('system_log.object_key')->from('system_log')->where('message_type', $message_type)->where('successor', null)->get()->result_array(); //Figure out which jobs have had notifications sent already
@@ -504,15 +513,17 @@ list of filters    */   protected static function parseConditions($conditions
    *
    * @return {boolean}
    */
-  public function apiGet( $user, $id = 0 )
+  public function apiGet( $user, $conditions = array() )
   {
     $userId = self::checkId($user);
     if( !$userId ) return array();
 
-    $conditions = array(
+    $condition = array(
       'provider_' => array('sql' => '(exists (select * from fr_assignments where fr_assignments.job_id = fr_jobs.id and fr_assignments.provider_id = '.$userId.'))')
     );
-    if( $id ) $conditions['id'] = $id;
+
+    $conditions = array_merge($conditions, $condition);
+
     $ret = $this->get($conditions, null, null, null, 'array', self::$_API_FIELDS);
 
     return $ret;
@@ -699,7 +710,7 @@ list of filters    */   protected static function parseConditions($conditions
   {
     if( !$this->exists() ) return array();
 
-    $index = '_assignments_'.$this->id;
+    $index = '_assignments_'.$this->id . '_' . $status;
     if( !isset($this->_custom_vars[$index]) )
     {
       $CI = &get_instance();
@@ -721,7 +732,7 @@ list of filters    */   protected static function parseConditions($conditions
   {
     if( !$this->exists() ) return 0;
 
-    $index = '_number_of_assignments_'.$this->id;
+    $index = '_number_of_assignments_'.$this->id . '_' . $status;
     if( !isset($this->_custom_vars[$index]) )
     {
       $CI = &get_instance();
@@ -1226,7 +1237,7 @@ list of filters    */   protected static function parseConditions($conditions
 
     $rating->score = rating::average(false, $user_id, null, $assignment_id, $this->id);
 
-    $rating->comment = $CI->comment->feedbackComments($assignment_id, $user_type);
+    $rating->comment = $CI->comment->feedbackComments($assignment_id, config_item('sites')->freelance, $user_type);
     if (is_object($rating->comment))
       $rating->comment = $rating->comment->body; // extracting the comment string from the comment object
     else $rating->comment = null;
@@ -1270,10 +1281,6 @@ list of filters    */   protected static function parseConditions($conditions
    */
   public function save()
   {
-    if( $this->type != self::$_FIXED_BUDGET_TYPE )
-    {
-      $this->estimated_end_date = '(null)';
-    }
     if( $this->type != self::$_HOURLY_TYPE )
     {
       $this->duration = '(null)';
@@ -1286,8 +1293,6 @@ list of filters    */   protected static function parseConditions($conditions
 
     if( $this->estimated_start_date and $this->estimated_start_date != '(null)' )
       $this->estimated_start_date = date('Y-m-d', strtotime($this->estimated_start_date));
-    if( $this->estimated_end_date )
-      $this->estimated_end_date = date('Y-m-d', strtotime($this->estimated_end_date));
 
     // Last change date is now
     $this->last_change_date = date('Y-m-d H:i:s');
@@ -1355,6 +1360,7 @@ list of filters    */   protected static function parseConditions($conditions
     if( $this->is('pending') )
     {
       $this->status = self::$_STATUS['open'];
+      $this->reviewed =  1;
       // Reset the publish and expiry dates to make up for moderation time
       $this->expiry_date = date( 'Y-m-d H:i:s', strtotime('+'.self::$_EXPIRY_PERIOD.' days') );
       $this->publish_date = date( 'Y-m-d H:i:s' );
@@ -1391,6 +1397,17 @@ list of filters    */   protected static function parseConditions($conditions
       }
     }
     return false;
+  }
+
+  /**
+   * Changes the job reviewed status to 1
+   *
+   * @return {boolean}
+   */
+  public function reviewed()
+  {
+      $this->reviewed =  1;
+      return $this->save();
   }
 
   /**
@@ -1702,12 +1719,12 @@ list of filters    */   protected static function parseConditions($conditions
    */
   public function deposit()
   {
-    if(count( $this->auth_user->paymentMethods('active') ) > 0 || count( $this->auth_user->paymentMethods('inProgress') ) > 0)
+    if(count( $this->owner()->paymentMethods('active') ) > 0 || count( $this->owner()->paymentMethods('inProgress') ) > 0)
       return 0;
 
-    $this->load->model('budget_types', 'budgetType', true);
-    $this->budgetType->read( $this->job->budget_type_id );
-    return $this->budgetType->deposit;
+    $budgetType = $this->load->model_temp('budget_types', true);
+    $budgetType->read( $this->budget_type_id );
+    return $budgetType->deposit;
   }
 
   /**
@@ -1978,24 +1995,64 @@ list of filters    */   protected static function parseConditions($conditions
   }
 
   /**
+  * Return social clicks for this
+  * job given the parameters. parameters
+  * could be an optional array of option.
+  */
+  public function socialClicks( $params = array() )
+  {
+    $ci = &get_instance();
+    $sc = $ci->load->model_temp('socialClick');
+    $sc_params = array();
+    $sc_params['clicker_id'] = $this->owner_id;
+
+    // Do we need to group by network ( i.e. facebook, twitter etc )?
+    if( !empty($params['by_network']) )
+    {
+      $sc_params['group_by_network'] = true;
+    }
+    // Do we to get clicks after a certain date?
+    if( !empty($params['start_date']) )
+    {
+      $sc_params['start_date'] = $params['start_date'];
+    }
+    return socialclick::clicks( $sc_params );
+  }
+
+  /**
+  * Returns true if this job has
+  * already received a social
+  * incentive
+  */
+  public function hasIncentive()
+  {
+    // If job doesn't exist return false
+    if( !$this->exists() )
+      return false;
+    $ci = &get_instance();
+    $ci->load->model_only('socialincentive');
+    return count( socialincentive::forJob($this) ) > 0;
+  }
+
+  /**
    * Returns the html for a project posting for this job
    * Todo: load view instead of outputting html
    *
    * @return  html string
    */
-  public function getPosting()
+  public function getPosting($showStatus = true)
   {
     $subcategory = $this->subcategory();
     $category = $subcategory->category();
     if($this->type == self::$_FIXED_BUDGET_TYPE)
-      $this_type = '<img src="'.site_url('application/images').'icon-jobs-fixed.png" alt="'.($this->status == self::$_STATUS['open'] ? 'Open' : 'Closed' ).'Fixed Freelance Project" title="'.($this->status == self::$_STATUS['open'] ? 'Open' : 'Closed' ).'Fixed Freelance Project" class="project-icon">';
+      $this_type = '<img src="'.site_url('application/images').'icon-jobs-fixed.png" alt="'.($showStatus ? ($this->status == self::$_STATUS['open'] ? 'Open' : 'Closed' ): '').' Fixed Freelance Project" title="'.($showStatus ? ($this->status == self::$_STATUS['open'] ? 'Open' : 'Closed' ): '').' Fixed Freelance Project" class="project-icon">';
     elseif($this->type == self::$_HOURLY_TYPE)
-      $this_type = '<img src="'.site_url('application/images').'icon-jobs-hourly.png" alt="'.($this->status == self::$_STATUS['open'] ? 'Open' : 'Closed' ).'Hourly Freelance Project" title="'.($this->status == self::$_STATUS['open'] ? 'Open' : 'Closed' ).'Hourly Freelance Project" class="project-icon">';
+      $this_type = '<img src="'.site_url('application/images').'icon-jobs-hourly.png" alt="'.($showStatus ? ($this->status == self::$_STATUS['open'] ? 'Open' : 'Closed' ): '').' Hourly Freelance Project" title="'.($showStatus ? ($this->status == self::$_STATUS['open'] ? 'Open' : 'Closed' ): '').' Hourly Freelance Project" class="project-icon">';
     else
-      $this_type = '<img src="'.site_url('application/images').'icon-jobs-perunit.png" alt="'.($this->status == self::$_STATUS['open'] ? 'Open' : 'Closed' ).'Per Unit Freelance Project" title="'.($this->status == self::$_STATUS['open'] ? 'Open' : 'Closed' ).'Per Unit Freelance Project" class="project-icon">';
+      $this_type = '<img src="'.site_url('application/images').'icon-jobs-perunit.png" alt="'.($showStatus ? ($this->status == self::$_STATUS['open'] ? 'Open' : 'Closed' ): '').' Per Unit Freelance Project" title="'.($showStatus ? ($this->status == self::$_STATUS['open'] ? 'Open' : 'Closed' ): '').' Per Unit Freelance Project" class="project-icon">';
 
     return
-    '<div class="project-posting '.($this->status == self::$_STATUS['open'] ? 'open' : 'closed' ).($this->project_get_display() ? ' highlight' : '' ).'">
+    '<div class="project-posting '.($showStatus ? ($this->status == self::$_STATUS['open'] ? 'open' : 'closed' ) : '').($this->project_get_display() && $this->status == self::$_STATUS['open'] ? ' highlight' : '' ).'">
             <div class="title-box">'
               .$this_type.
               '<a href="'.createFreelanceJobURL($this).'" class="large">'.$this->title.'</a>
@@ -2009,7 +2066,7 @@ list of filters    */   protected static function parseConditions($conditions
                   <img src="'.site_url('application/images').'browse-icons-prize.png'.'" alt="">Budget
                 </div>
                 <div class="giant">
-                  '.money($this->budget, true).'
+                  '.money($this->budget, true).($this->type == self::$_HOURLY_TYPE ? '<span class="hourly">/hr</span>' : '' ).($this->type == self::$_PER_UNIT_TYPE ? '<span class="hourly">/unit</span>' : '' ).'
                 </div>
               </div>
               <div class="span-4 v-divider">
@@ -2025,9 +2082,9 @@ list of filters    */   protected static function parseConditions($conditions
                 <div class="giant">'.$this->numberOfCandidates('all').' </div>
               </div>
               <div class="span-2 last">
-                '.($this->status == self::$_STATUS['open'] ? '
+                '.($showStatus ? ($this->status == self::$_STATUS['open'] ? '
                   <a href="'.site_url('freelance/applications/create').$this->id.'" class="small action-right">Apply</a>
-                ' : '').'
+                ' : ''): '').'
               </div>
               <div class="prepend-top span-11 last"></div>
               <div class="prepend-top span-11 last hidden public-description" style="display: none; ">

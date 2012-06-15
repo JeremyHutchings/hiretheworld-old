@@ -24,16 +24,36 @@ class WorkDiary extends BaseModel
   public $status;
   /** @var boolean */
   public $deleted;
+  // Do NOT make these variables public. The __get function will only be called as long as these variables are protected
   /** @var datetime */
-  public $timestamp;
+  protected $timestamp;
   /** @var datetime */
-  public $start_timestamp;
+  protected $start_timestamp;
   /** @var datetime */
-  public $end_timestamp;
-  /** @var interval */
+  protected $end_timestamp;
+  /** @var integer */
   public $interval;
-  /** @var pay_period */
+  /** @var integer */
   public $pay_period;
+  /** @var varchar */
+  public $client_guid;
+  /** @var datetime */
+  public $old_offset;
+  /** @var datetime */
+  public $new_offset;
+  /** @var datetime */
+  public $created_date;
+  /** @var integer */
+  public $overtime;
+  /** @var integer **/
+  public $invoice_id;
+  /** @var long */
+  protected $original_timestamp;
+  /** @var long */
+  protected $original_start_timestamp;
+  /** @var long */
+  protected $original_end_timestamp;
+
 
   public static $_TYPES = array(
     'manual'    => 1,   // Freelancer manualy sent this update
@@ -52,6 +72,10 @@ class WorkDiary extends BaseModel
     'rejected'  => 5    // Update has been rejected by the employer
   );
 
+  static $_LOG_TYPES = array(
+    'update'                      => 10,  // A new update has been made in the work diary
+  );
+
   /**
    * calls parent constructor to construct a table named countries
    */
@@ -59,6 +83,30 @@ class WorkDiary extends BaseModel
   {
     parent::__construct();
     $this->_table = 'work_diary';
+  }
+
+  /**
+   * all timestamps are stored as UTC in the data base.
+   * overwriting so we get correct time in the views
+   */
+  public function __get($value)
+  {
+    $ci = &get_instance();
+    $ci->load->helper('date_helper');
+    switch ($value)
+    {
+      case 'timestamp':
+        return convertUTCtoLocalString($this->timestamp);
+        break;
+      case 'start_timestamp':
+        return convertUTCtoLocalString($this->start_timestamp);
+        break;
+      case 'end_timestamp':
+        return convertUTCtoLocalString($this->end_timestamp);
+        break;
+      default:
+        return parent::__get($value);
+    }
   }
 
   /**
@@ -81,6 +129,118 @@ class WorkDiary extends BaseModel
 
     $id = isset($postData['id']) ? $postData['id'] : 0;
 
+    // Save the client posted timestamps in the db so we can troubleshoot the offset adjustments if necessary
+    $postData['original_timestamp'] = $postData['timestamp'];
+
+    if(isset($postData['start_timestamp']))
+      $postData['original_start_timestamp'] = $postData['start_timestamp'];
+
+    if(isset($postData['end_timestamp']))
+      $postData['original_end_timestamp'] = $postData['end_timestamp'];
+
+    // Java does timestamps in milliseconds while PHP uses seconds
+    if(isset($postData['timestamp']))
+      $postData['timestamp'] = round($postData['timestamp']/1000);
+
+    if(isset($postData['start_timestamp']))
+      $postData['start_timestamp'] = round($postData['start_timestamp']/1000);
+
+    if(isset($postData['end_timestamp']))
+      $postData['end_timestamp'] = round($postData['end_timestamp']/1000);
+
+    if(isset($postData['localUTC']))
+      $postData['new_offset'] = round($postData['localUTC']/1000) - $_SERVER['REQUEST_TIME'];
+    else
+      $postData['new_offset'] = 0;
+
+    if(isset($postData['offset']))
+      $postData['old_offset'] = round($postData['offset']/1000);
+    else
+      $postData['old_offset'] = 0;
+
+    // Fix the timestamps
+    // vo_last_update
+    $this->load->helper('date_helper');
+
+    $o_timestamp = $postData['timestamp'] - $postData['old_offset'];
+
+    if(isset($postData['start_timestamp']))
+      $o_start_timestamp = $postData['start_timestamp'] - $postData['old_offset'];
+
+    if(isset($postData['end_timestamp']))
+      $o_end_timestamp = $postData['end_timestamp'] - $postData['old_offset'];
+
+    $n_timestamp = $postData['timestamp'] - $postData['new_offset'];
+
+    if(isset($postData['start_timestamp']))
+      $n_start_timestamp = $postData['start_timestamp'] - $postData['new_offset'];
+
+    if(isset($postData['end_timestamp']))
+      $n_end_timestamp = $postData['end_timestamp'] - $postData['new_offset'];
+
+    // Try to use the offset calculated at the beginning of the interval. If the datetimes are in the future try with new_offset
+    if($o_timestamp <= time() && (!isset($postData['start_timestamp']) || $o_start_timestamp <= time()) && (!isset($postData['end_timestamp']) || $o_end_timestamp <= time()))
+    {
+      // Use Old Offset
+      $postData['timestamp'] = $o_timestamp;
+
+      if(isset($postData['start_timestamp']))
+        $postData['start_timestamp'] = $o_start_timestamp;
+      if(isset($postData['end_timestamp']))
+        $postData['end_timestamp'] = $o_end_timestamp;
+    }
+    else if($n_timestamp <= time() && (!isset($postData['start_timestamp']) || $n_start_timestamp <= time()) && (!isset($postData['end_timestamp']) || $n_end_timestamp <= time()))
+    {
+      // Use New Offset
+      $postData['timestamp'] = $n_timestamp;
+
+      if(isset($postData['start_timestamp']))
+        $postData['start_timestamp'] = $n_start_timestamp;
+
+      if(isset($postData['end_timestamp']))
+        $postData['end_timestamp'] = $n_end_timestamp;
+    }
+    else
+    {
+      // Attach this update to the last update
+      $result = $this->get(array('assignment_id'=> $postData['assignment_id']), array('timestamp'=>'desc'), 1);
+      if(count($result))
+      {
+        $latest = $result[0];
+
+        $offset = 0;
+        if( isset($latest->end_timestamp) )
+        {
+          $last_end = new DateTime($latest->end_timestamp, new DateTimeZone('UTC'));
+          $offset = $postData['start_timestamp'] - $last_end->getTimestamp();
+        }
+
+        $postData['timestamp'] = $postData['timestamp'] - $offset;
+
+        if(isset($postData['start_timestamp']))
+          $postData['start_timestamp'] = $postData['start_timestamp'] - $offset;
+
+        if(isset($postData['end_timestamp']))
+          $postData['end_timestamp'] = $postData['end_timestamp'] - $offset;
+      }
+    }
+
+    // Prepare timestamps for insertion into the db
+    if(isset($postData['timestamp']))
+      $postData['timestamp'] = gmdate("Y-m-d H:i:s", $postData['timestamp']);
+
+    if(isset($postData['start_timestamp']))
+      $postData['start_timestamp'] = gmdate("Y-m-d H:i:s", $postData['start_timestamp']);
+
+    if(isset($postData['end_timestamp']))
+      $postData['end_timestamp'] = gmdate("Y-m-d H:i:s", $postData['end_timestamp']);
+
+    // Map guid to client_guid for insertion into the db
+    if(isset($postData['guid']))
+      $postData['client_guid'] = $postData['guid'];
+    else
+      $postData['client_guid'] = 0;
+
     if( !$id )
     {
       $this->populate($postData);
@@ -95,6 +255,10 @@ class WorkDiary extends BaseModel
       // Get assignment object for this update
       $assignment = $this->assignment();
 
+      // Doesn't belong to this assignment or not hired any more.
+      if( $assignment->provider_id != $userId || !$assignment->application()->is('hired') )
+        return true;
+
       if( $this->interval == NULL)
         $this->interval = $assignment->application()->terms()->interval;
 
@@ -103,25 +267,50 @@ class WorkDiary extends BaseModel
 
       // Generate proper status for the new records:
       if( $this->type == self::$_TYPES['auto'] )
+      {
         if( $user->auto_post )
+        {
           $this->status = self::$_STATUS['approved'];
+        }
         else
+        {
           $this->status = self::$_STATUS['delayed'];
-
+        }
+      }
       elseif( $this->type == self::$_TYPES['manual'] )
+      {
         if( $user->auto_post )
+        {
           $this->status = self::$_STATUS['approved'];
+        }
         else
+        {
           $this->status = self::$_STATUS['delayed'];
-
-      elseif( $this->type == self::$_TYPES['start']
-              or $this->type == self::$_TYPES['stop']
-              or $this->type == self::$_TYPES['time'] )
+        }
+      }
+      elseif( $this->type == self::$_TYPES['start'] or $this->type == self::$_TYPES['stop'] or $this->type == self::$_TYPES['time'] )
+      {
         $this->status = self::$_STATUS['approved'];
+      }
+      // Set the current server date
+      $this->created_date = date('Y-m-d H:i:s');
+      $this->overtime = 0;
 
       $this->save();
 
+      // are we overtime?
+      // we dont check for manual updates here because hoursWorked() takes care
+      // of updates with no start/end timestamps.
+      $terms = $assignment->contract_terms();
+      $new_time = $assignment->timeWorked(null);
 
+      if( $new_time->sum > ($terms->workload * 60 * 60) && $terms->workload != 0 )
+      {
+        $this->overtime = '1';
+        $this->save();
+      }
+
+      $this->logClassMessage(self::$_LOG_TYPES['update'], $this->type);
 
       // Update assignment's current percent completed
       if( $assignment->percent_complete != $this->percent_complete )
@@ -130,7 +319,30 @@ class WorkDiary extends BaseModel
         $assignment->save();
       }
 
-      return true;
+      //Update users last update
+      $user->updateVOLastUpdate();
+
+
+      // Save files if necessary
+      $res = true;
+      if( !empty( $_FILES ) and !empty($_FILES['attachment']['name']) )
+      {
+        $file = $this->load->model_temp('file', true);
+
+        $res = $file->upload('attachment', $this, 'wdf', '*', false);
+        if( $res['success'] and $file->isImage() )
+        {
+          $file->createThumb(120, 75);
+          $file->release();
+          $res = true;
+        }
+        else
+        {
+          $res = false;
+        }
+      }
+
+      return array('time_worked_this_week' => $new_time->sum, 'workload' => $terms->workload);
     }
     else
     {
@@ -168,6 +380,18 @@ class WorkDiary extends BaseModel
   }
 
   /**
+  * This function gets all the updates from the database
+  * and joins on the files table for a specific assignment
+  */
+  public function updates( $conditions, $order_by, $limit = null, $start = null )
+  {
+    $ci = & get_instance();
+    $file = $ci->load->model_temp('file', true);
+    $this->db->select('files.id as has_file')->join('files', 'files.source_id = work_diary.id and files.type = ' . $file->type('wdf')->id . ' and files.deleted = 0', 'left');
+    return $this->get($conditions, $order_by, $limit, $start);
+  }
+
+  /**
    * returns an instance of the fr_assignments model object for this work diary update
    *
    * @return object
@@ -195,7 +419,7 @@ class WorkDiary extends BaseModel
     }
     else if( $status ==  'overtime' )
     {
-      // @TODO
+      return ($this->overtime == 1);
     }
   }
 
@@ -231,7 +455,7 @@ class WorkDiary extends BaseModel
     {
       $conditions['timestamp >='] = $start_date;
       $ret = $this->db->where($conditions)
-               ->select('DATE_FORMAT(timestamp, \'%Y-%m-%d\') as maximum_date', false)
+               ->select('timestamp as maximum_date', false)
                ->limit(1)
                ->order_by('timestamp', 'asc')
                ->get($this->_table);
@@ -242,7 +466,7 @@ class WorkDiary extends BaseModel
     {
       $conditions['timestamp <='] = $end_date;
       $ret = $this->db->where($conditions)
-               ->select('DATE_FORMAT(MAX(timestamp), \'%Y-%m-%d\') as maximum_date', false)
+               ->select('MAX(timestamp) as maximum_date', false)
                ->limit(1)
                ->order_by('timestamp', 'desc')
                ->get($this->_table);
@@ -280,6 +504,7 @@ class WorkDiary extends BaseModel
       $this->save();
     }
   }
+
   /**
    * Delete the update
    */
@@ -287,55 +512,75 @@ class WorkDiary extends BaseModel
   {
     if( $this->exists() && !$this->is('locked') )
     {
+      $this->load->library('operation', true);
+      $assignment = $this->assignment();
+
+      // save the invoice id before deleting.
+      $update_invoice = $this->invoice_id;
+
+      // Delete
       $this->deleted = 1;
+      $this->invoice_id = null;
       $this->save();
 
-      // Need to recalculate the invoice if it exists
-      // What if there are more than one invoices pending
-      $this->load->model('ledger');
-      $this->load->model('invoice');
+      // Adjust all updates
+      $ot_invoice = $assignment->adjustUpdates($this->pay_period);
 
-      $assignment = $this->assignment();
-      $project_id = $assignment->project_get_project_id();
+      // Re-Calcualte the new values.
+      $billable_time = $assignment->timeBillable($this->pay_period, false, true);
+      $new_bill_amount = $assignment->amountBillable($this->pay_period, true);
 
-      $invoice_pay_period = $this->pay_period + 1;
-      $invoice = $this->db->where('status', Ledger::$_STATUS['proposed'])
-                          ->where('(action & 0x7F400018) = 0x02400018')
-                          ->where('DATE_FORMAT(created, \'%Y%u\') = ' . $invoice_pay_period)
-                          ->where('project_id', $project_id)
-                          ->limit(1)->get('invoices')->row();
-
-      if( $invoice )
+      if( !$this->is('overtime') )
       {
-        $this->invoice->load($invoice);
-
-        //reverse transactions for the previous bill
-        Ledger::reverseTransactions(false, false, false, false, false, false, $this->invoice->id , false, null);
-
-        $new_bill_amount = $assignment->amountBillable($this->pay_period);
-        $seconds_worked = $assignment->timeBillable($this->pay_period);
-        $bill_time = secondsToString($seconds_worked, true);
-
-        $this->invoice->note = 'Auto Bill for ' . $bill_time->string;
-
-
-        // Cancel the invoice if new amount is 0
-        if( $new_bill_amount <= 0)
+        if( !empty($update_invoice) )
         {
-          $this->invoice->setRawAmount($assignment, $new_bill_amount);
-          $this->invoice->status = Ledger::$_STATUS['cancelled'];
-          $this->invoice->save();
+          $note = 'Auto Bill for ' . secondsToString($billable_time->billable, true)->string;
+          $this->operation->adjustFRAutobillInvoice($assignment, $update_invoice, $new_bill_amount->billable, $note);
         }
-        else
+
+        // Update the over time invoice if it is set
+        if( $ot_invoice )
         {
-          $this->invoice->setRawAmount($assignment, $new_bill_amount);
-          $this->invoice->save();
+          $note = 'Overtime Auto Bill for ' . secondsToString($billable_time->overtime, true)->string;
+          $this->operation->adjustFRAutobillInvoice($assignment, $ot_invoice, $new_bill_amount->overtime, $note);
+        }
 
-          $employer_id = $assignment->client()->id;
-          $project_id = $assignment->project_get_project_id();
-          $freelancer_id = $assignment->application()->provider_id;
+        if( !empty($update_invoice) && count($billable_time->update_ids) )
+        {
+          // Update the invoice ids
+          $this->db->set('invoice_id',  $update_invoice)
+                   ->where('assignment_id', $this->assignment_id)
+                   ->where_in('id', $billable_time->update_ids)
+                   ->where('pay_period', $this->pay_period)
+                   ->where('overtime' , 0)
+                   ->update('work_diary');
+        }
+      }
+      else
+      {
+        $note = 'Overtime Auto Bill for ' . secondsToString($billable_time->overtime, true)->string;
+        $this->operation->adjustFRAutobillInvoice($assignment, $update_invoice, $new_bill_amount->overtime, $note);
 
-          Ledger::proposeTransfer($this->invoice->amt_total, $employer_id, $project_id, Ledger::$_TYPE['default'], $freelancer_id, $project_id, Ledger::$_TYPE['default'], null, $this->invoice->note, $this->invoice->id);
+        // we are out of overtime find a normal update that is attached to an
+        // invoice in this pay period and update that invoice
+        if( $new_bill_amount->overtime <= 0 )
+        {
+          // Make sure there is something to update.
+          if( count($billable_time->update_ids) )
+          {
+            $ci = &get_instance();
+            $update = $this->db->where('assignment_id', $this->assignment_id)
+                             ->where('invoice_id IS NOT NULL')
+                             ->where('pay_period', $this->pay_period)
+                             ->where_in('id', $billable_time->update_ids)
+                             ->where('overtime' , 0)
+                             ->limit(1)->get('work_diary')->row();
+            if( $update && isset($update->invoice_id) )
+            {
+              $note = 'Auto Bill for ' . secondsToString($billable_time->billable, true)->string;
+              $this->operation->adjustFRAutobillInvoice($assignment, $update->invoice_id, $new_bill_amount->billable, $note);
+            }
+          }
         }
       }
     }
@@ -395,7 +640,9 @@ class WorkDiary extends BaseModel
     $ci->load->model_only(array('SystemLog', 'Contract'));
     if( isset($log->message_type) && $log->message_type == SystemLog::getMessageOffset('Contract', Contract::$_LOG_TYPES['file_uploaded']) )
     {
-      return 'File uploaded.';
+      $message_data = json_decode($log->message_text);
+
+      return '<a titl="View files" href="' . site_url('freelance/assignments/files/' . $message_data->assignment_id) . '">File uploaded.</a>';
     }
   }
 
@@ -409,20 +656,22 @@ class WorkDiary extends BaseModel
     if( $this->start_timestamp != null && $this->end_timestamp != null)
     {
       $interval = (strtotime($this->end_timestamp) - strtotime($this->start_timestamp));
-
-      // interval is seconds
-      $hours = (int)($interval / 3600);
-      $mins = round(((($interval / 3600) - $hours) * 60), 0);
+      return secondsToString($interval);
     }
     else
     {
-
-      //interval is miliseconds
-      $hours = (int)($this->interval / 3600000);
-      $mins = round((($this->interval % 3600000) / 60000), 0);
+      return milisecondsToString($this->interval);
     }
+  }
 
-    return array('hours' => $hours, 'mins'=> $mins);
+  public function setStartTimestamp($s)
+  {
+    $this->start_timestamp = $s;
+  }
+
+  public function setEndTimestamp($e)
+  {
+    $this->end_timestamp = $e;
   }
 
   public function validateChild()

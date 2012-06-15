@@ -156,16 +156,21 @@ class Referrals extends CI_Controller {
           $this->db->insert_batch('tmp_emails', $emailList);
           $data['emails'] = $this->db->select('DISTINCT tmp_emails.email_address, name, users.id as registered, if(users_email_referrals.id IS NOT NULL, 1, 0) as emailed', false)->join('users', 'tmp_emails.email_address = users.email_address', 'left')->join('users_email_referrals', 'tmp_emails.email_address = users_email_referrals.email_address AND users_email_referrals.user_id = '.$invitee_id, 'left')->where_not_in('tmp_emails.email_address', $ownerEmail)->order_by('registered, emailed, name, email_address')->get('tmp_emails')->result();
           $this->db->query('DROP TABLE tmp_emails');
-          foreach ($data['emails'] as $user) 
+          foreach ($data['emails'] as $user)
           {
             if($user->registered)
             {
-              $this->db->query('INSERT IGNORE INTO users_connections (primary_user_id, secondary_user_id, medium) VALUES('.$this->auth_user->id.', '.$user->registered.', 2)');
+              $this->load->model('UserConnection', 'userconnection', true);
+              $this->userconnection->primary_user_id = $this->auth_user->id;
+              $this->userconnection->secondary_user_id = $user->registered;
+              $this->userconnection->medium = UserConnection::$_MEDIA['email_contact'];
+              $this->userconnection->setCreated();
+              $this->userconnection->save();
             }
           }
         }
       }
-      else 
+      else
       {
         if(is_string($contactList))
           $data['error'] = $contactList;
@@ -176,6 +181,11 @@ class Referrals extends CI_Controller {
       if(empty($data['emails']))
         $data['emails'] = array();
 
+      $data['daily_count'] = $this->db->select('count(*) as cnt')->where(array('user_id' => $this->auth_user->id, 'created >' => date('Y-m-d H:i:s', strtotime("-1 day"))))->get('users_email_referrals')->row()->cnt;
+      $data['weekly_count'] = $this->db->select('count(*) as cnt')->where(array('user_id' => $this->auth_user->id, 'created >' => date('Y-m-d H:i:s', strtotime("-1 week"))))->get('users_email_referrals')->row()->cnt;
+      $data['daily_limit'] = $this->auth_user->referral_limit;
+      $data['weekly_limit'] =$this->auth_user->referral_limit*4;
+      $data['over_limit'] = ($data['daily_count'] >= $data['daily_limit'] ? ($data['weekly_count'] >= $data['weekly_limit'] ? 'weekly' :'daily') : false);
       $data['page_title'] = 'Invite Your Friends';
       $data['page_description'] = '';
       $this->load->view('referrals/invite-your-friends-email', $data);
@@ -256,6 +266,11 @@ class Referrals extends CI_Controller {
     $data['emails'] = array();
     $data['page_title'] = 'Invite Your Friends';
     $data['page_description'] = '';
+    $data['daily_count'] = $this->db->select('count(*) as cnt')->where(array('user_id' => $this->auth_user->id, 'created >' => date('Y-m-d H:i:s', strtotime("-1 day"))))->get('users_email_referrals')->row()->cnt;
+    $data['weekly_count'] = $this->db->select('count(*) as cnt')->where(array('user_id' => $this->auth_user->id, 'created >' => date('Y-m-d H:i:s', strtotime("-1 week"))))->get('users_email_referrals')->row()->cnt;
+    $data['daily_limit'] = $this->auth_user->referral_limit;
+    $data['weekly_limit'] = $this->auth_user->referral_limit*4;
+    $data['over_limit'] = ($data['daily_count'] >= $data['daily_limit'] ? ($data['weekly_count'] >= $data['weekly_limit'] ? 'weekly' :'daily') : false);
     $this->load->view('referrals/invite-your-friends-email', $data);
   }
 
@@ -277,10 +292,40 @@ class Referrals extends CI_Controller {
       $message = strip_tags($message);
 
       $emailsSent = 0;
+      $dailyEmailCount = $this->db->select('count(*) as cnt')->where(array('user_id' => $this->auth_user->id, 'created >' => date('Y-m-d H:i:s', strtotime("-1 day"))))->get('users_email_referrals')->row()->cnt;
+      $weeklyEmailCount = $this->db->select('count(*) as cnt')->where(array('user_id' => $this->auth_user->id, 'created >' => date('Y-m-d H:i:s', strtotime("-1 week"))))->get('users_email_referrals')->row()->cnt;
+      $weeklyLimit = $user->referral_limit*4;
       if(is_array(($emails)) && !empty($emails))
       {
         foreach ($emails as $email) {
-          $this->db->query('INSERT IGNORE INTO users_email_referrals (user_id, email_address) VALUES('.$user->id.', "'.mysql_real_escape_string($email).'")');
+          if($dailyEmailCount + $emailsSent >= $user->referral_limit) 
+          {
+            $data['user']->email_address = (ENVIRONMENT == 'production') ? 'arash@hiretheworld.com' : 'htw-moderation@mailinator.com';
+            $data['subject'] = $user->user_name.'('.$user->id.') Has reached their daily email limit';
+            $data['user_name'] = $user->user_name;
+            $data['user_id'] = $user->id;
+            $data['daily'] = true;
+            $data['view'] = 'emails/referral-limit';
+            sendEmail($data);
+
+            $this->load->view('ajax-response', array('data' => json_encode(array('success' => false, 'error' => 'You have exceeded your daily email limit.', 'emailsSent' => $emailsSent))));
+            return;
+          }
+          elseif ($weeklyEmailCount + $emailsSent >= $weeklyLimit)
+          {
+            $data['user']->email_address = (ENVIRONMENT == 'production') ? 'arash@hiretheworld.com' : 'htw-moderation@mailinator.com';
+            $data['subject'] = $user->user_name.'('.$user->id.') Has reached their weekly email limit';
+            $data['user_name'] = $user->user_name;
+            $data['user_id'] = $user->id;
+            $data['daily'] = false;
+            $data['view'] = 'emails/referral-limit';
+            sendEmail($data);
+
+            $this->load->view('ajax-response', array('data' => json_encode(array('success' => false, 'error' => 'You have exceeded your weekly email limit.', 'emailsSent' => $emailsSent))));
+            return;
+          }
+
+          $this->db->query('INSERT IGNORE INTO users_email_referrals (user_id, email_address, created) VALUES('.$user->id.', "'.mysql_real_escape_string($email).'", NOW())');
           $data['recipients'] = $email;
           $data['pending'] = true;
           $data['subject'] = $user->displayName(false).' has invited you to HiretheWorld!';
@@ -295,11 +340,11 @@ class Referrals extends CI_Controller {
       }
       else
       {
-        $this->load->view('ajax-response', array('data' => json_encode(array('success' => false, 'emails-sent' => $emailsSent))));
+        $this->load->view('ajax-response', array('data' => json_encode(array('success' => false, 'emailsSent' => $emailsSent))));
         return;
       }
 
-      $this->load->view('ajax-response', array('data' => json_encode(array('success' => true, 'emails-sent' => $emailsSent))));
+      $this->load->view('ajax-response', array('data' => json_encode(array('success' => true, 'emailsSent' => $emailsSent))));
       return;
     }
     else

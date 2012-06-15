@@ -64,7 +64,7 @@
               <? // CURRENT JOB STATUS BAR ?>
               <span class="<?= $job->getStatusIcon() ?> icon-right status">Project is <?= $job->status() ?>
               <? if( $job->is('draft') ):  ?>
-              <a href = "<?= site_url('freelance/jobs/delete/'.$job->id) ?>">[delete]</a>
+                <a href = "<?= site_url('freelance/jobs/delete/'.$job->id) ?>">[delete]</a>
               <? endif ?>
               </span>
               <table class="statusbar small">
@@ -78,7 +78,7 @@
                 <tbody>
                   <tr>
                     <td><?= $job->terms('short') ?></td>
-                    <td><?= $job->numberOfCandidates('applied') ?></td>
+                    <td><?= $job->numberOfCandidates('active') ?></td>
                     <td class = "last-child"><?= $job->lastActivity() ?></td>
                   </tr>
                 </tbody>

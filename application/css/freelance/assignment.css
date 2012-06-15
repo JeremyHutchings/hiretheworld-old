@@ -90,7 +90,7 @@ img.badge {
   margin-right: 10px;
 }
 
-.workroom #tab-header a {
+.workroom #tab-header a.link {
   text-decoration: none;
   height: 15px;
   display: inline-block;
@@ -588,6 +588,17 @@ img.badge {
  * escrow pages layout
  *
  ----------------------------------------*/
+.workroom span.warning {
+  color: red;
+  font-weight: bold;
+}
+
+.workroom .payment-verified-icon {
+  padding-right: 5px;
+  vertical-align: middle;
+  height: 17px;
+}
+
 .workroom span.required {
   color: red;
 }
@@ -601,10 +612,6 @@ img.badge {
 
 .workroom span.required-spacer-dollar-sign {
   width: 10px;
-}
-
-.workroom .unpaid-warning span {
-  background-color: #ffff00;
 }
 
 .workroom .unpaid-warning-amount {
@@ -621,3 +628,22 @@ img.badge {
 }
 
 .pwordfield {height: 20px; line-height: 1;}
+
+
+
+#work-diary .hourly-cap,
+#contract-terms .hourly-cap
+{
+  padding: 10px;
+  border-width: 1px 0;
+  border-color: #DDDDDD;
+  border-style: solid;
+  margin: 10px 0;
+}
+
+#work-diary .hourly-cap input[type="text"],
+#contract-terms .hourly-cap input[type="text"]
+{
+  width: 20px;
+  margin: 0 5px;
+}
