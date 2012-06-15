@@ -29,7 +29,7 @@ class HTMLEscapeWrapper
       case '_js' :
         return $this->_object->$name;
       default:
-        if(property_exists($this->_object, $name)
+        if(property_exists($this->_object, $name))
         {
           if(is_string($this->_object->$name))
           {

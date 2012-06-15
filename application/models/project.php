@@ -1963,6 +1963,7 @@ class Project extends BaseProject
       $CI->projectwinner->read($winner->id);
       if ( $user_type == 'client' or $user_id == $this->projectwinner->entry()->designer_id ) // This is to filter out entries that do not belong to the provider from showing up
       {
+        $rating = new stdClass;
         $rating->designer_id = $CI->projectwinner->entry()->designer_id;
         $CI->user->read($rating->designer_id);
         $rating->user_name = $CI->user->user_name;

@@ -195,7 +195,7 @@
       elseif(is_object($value))
         $array[$key] = prepare_object_for_view($value);
       else
-        $array[$key] = _htmltransform($value):
+        $array[$key] = _htmltransform($value);
     }
     return $array;
   }
@@ -231,7 +231,7 @@
       elseif(is_object($value))
         $object->$key = prepare_object_for_view($value);
       else
-        $object->$key = _htmltransform($value):
+        $object->$key = _htmltransform($value);
     }
 
     return $object;
