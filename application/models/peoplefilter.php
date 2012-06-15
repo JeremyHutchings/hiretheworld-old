@@ -51,7 +51,10 @@ class PeopleFilter extends BaseModel
   */
   private function filterDB()
   {
-    //explain!
+    /*Checks if all categories is checked, and if it is, loads the skills, if any, in the all categories skill box
+    * Otherwise, iterates through list of categories selected and if they have skills selected, add the skills to the skill list
+    * and if no skills are selected, add the category to the category list. Then do a where category in category list OR skills in skill list. 
+    * This is so, when you select a category box and pick skills, it no longer adds every user with skills in that category anymore */
     if(!empty($this->categories))
     {
       $categories = json_decode($this->categories, true);
@@ -95,6 +98,7 @@ class PeopleFilter extends BaseModel
 
     if(!empty($this->countries))
       $this->db->where_in('country_id', array_keys(json_decode($this->countries, true)));
+
   }
 
   /**
@@ -154,7 +158,10 @@ class PeopleFilter extends BaseModel
     $ci = &get_instance();
 
     $tempCountry = $ci->load->model_temp('Country', true);
-    $country = $tempCountry->get(array('name' => str_replace(array('-', '[', ']'), array(' ', '(', ')'), $name)));
+
+    $name = html_entity_decode($name);
+
+    $country = $tempCountry->get(array('name' => str_replace('-', ' ', $name)));
     if(!empty($country))
     {
       $this->categories = json_encode(array('all' => 1));

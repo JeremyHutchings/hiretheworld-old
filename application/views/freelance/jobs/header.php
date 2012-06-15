@@ -159,7 +159,7 @@
   </ul>
 
   <? if( $this->auth_user->owns($job) ): ?>
-    <?=form_open('contractors/browse-by-category/'.$job->subcategory()->category()->category_url.'/') ?>
+    <?=form_open('browse/people/'.$job->subcategory()->category()->category_url.'/') ?>
       <?= form_hidden('invite',true) ?>
       <a href = "#" class = "action-tab invite">Invite Freelancers</a>
     <?=form_close() ?>

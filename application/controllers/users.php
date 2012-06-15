@@ -1657,12 +1657,15 @@ class Users extends CI_Controller {
     $this->load->helper('array_helper');
     $this->load->helper('miniprofile');
     $this->load->library('pagination');
-
+    
     //assume posted data implies an ajax call
     $ajax = $this->input->post('hourly_range');
 
-    $filter = $this->peoplefilter->defaultFilter($filter_name);
-    $filter = $this->peoplefilter->makeFilterFromPost($this->input->post());
+    if($ajax)
+      $filter = $this->peoplefilter->makeFilterFromPost($this->input->post());
+    else
+      $filter = $this->peoplefilter->defaultFilter($filter_name);
+    
 
     //if you post a value in invite, than the hire-me buttons will say invite instead, for the invite freelancers button
     $data['invite'] = $this->input->post('invite');
@@ -1683,9 +1686,9 @@ class Users extends CI_Controller {
     $projPerPage = 10;
 
     $config['per_page'] = 1;
-    $config['uri_segment'] = 3;
+    $config['uri_segment'] = 4;
     $config['total_rows'] = ceil($filter->countUsers()/$projPerPage);
-    $config['base_url'] = site_url('contractors/browse-by-category/'.$filter_name);
+    $config['base_url'] = site_url('browse/people/'.$filter_name);
     $this->pagination->initialize($config);
 
     if($page_number>$config['total_rows'] && $config['total_rows'] > 0)

@@ -21,7 +21,7 @@
       <br class="clear"/>
       <span itemprop="address" itemscope="" itemtype="http://schema.org/PostalAddress">
         <? $country = $user->address()->country() ?>
-        <a href="<?=site_url('contractors/browse-by-category/'.str_replace(array(' ', '(', ')'), array('-', '[', ']'), $country->name)) ?>" class="name">
+        <a href="<?=site_url('browse/people/'.str_replace(array(' ', '(', ')'), array('-', '[', ']'), $country->name)) ?>" class="name">
         <img src="<?=site_url('application/images/flags').$country->flag() ?>" alt="" class="flag" />
         <span itemprop="addressCountry"><?=$country->name ?></span></a>
         <p>
@@ -50,7 +50,7 @@
   <? $skillsCount = count($featuredSkills) ?>
   <div class="skills">
     <? foreach ($featuredSkills as $index => $skill): ?>
-      <a href="<?=(!empty($scalable_content) ? site_url('skill/'.$skill->skill_url) : site_url('contractors/browse-by-category/'.$skill->skill_url)) ?>" class="action yellow small<?=($index == $skillsCount-1 ? ' last' : '') ?>"><?=$skill->name ?></a>
+      <a href="<?=(!empty($scalable_content) ? site_url('skill/'.$skill->skill_url) : site_url('browse/people/'.$skill->skill_url)) ?>" class="action yellow small<?=($index == $skillsCount-1 ? ' last' : '') ?>"><?=$skill->name ?></a>
     <? endforeach ?>
   </div>
   <? if (!empty($relationship)):?>
