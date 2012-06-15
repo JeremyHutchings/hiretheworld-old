@@ -1430,6 +1430,48 @@ class Regenerate_BP extends CI_Controller
       'availability',
       'profile_completeness',
     ));
+
+    // how many users per skill
+    $this->createTable('bp_skill_user_count', '
+      SELECT
+        f.skill_id,
+        f.count AS count,
+        a.count AS avatar_count,
+        b.count AS blurb_count,
+        c.count AS avatar_blurb_count
+
+      FROM
+      (
+        SELECT s.skill_id, COUNT(*) AS count
+        FROM users_skills AS s
+        INNER JOIN bp_user_stats AS u ON s.user_id = u.user_id
+        GROUP BY s.skill_id
+      ) AS f
+
+      LEFT JOIN
+      (
+        SELECT s.skill_id, COUNT(*) AS count
+        FROM users_skills AS s
+        INNER JOIN bp_user_stats AS u ON s.user_id = u.user_id AND u.has_avatar = 1
+        GROUP BY s.skill_id
+      ) AS a ON f.skill_id = a.skill_id
+
+      LEFT JOIN
+      (
+        SELECT s.skill_id, COUNT(*) AS count
+        FROM users_skills AS s
+        INNER JOIN bp_user_stats AS u ON s.user_id = u.user_id AND u.has_blurb = 1
+        GROUP BY s.skill_id
+      ) AS b ON f.skill_id = b.skill_id
+
+      LEFT JOIN
+      (
+        SELECT s.skill_id, COUNT(*) AS count
+        FROM users_skills AS s
+        INNER JOIN bp_user_stats AS u ON s.user_id = u.user_id AND u.has_avatar = 1 AND u.has_blurb = 1
+        GROUP BY s.skill_id
+      ) AS c ON f.skill_id = c.skill_id
+    ', 'PRIMARY KEY (skill_id)');
   }
 
   /**
