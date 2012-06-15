@@ -334,68 +334,6 @@ class Scripts extends CI_Controller {
   }
 
   /**
-   * To Fix assignment timings
-   *
-   * @param  [type] $assignment_id [description]
-   * @return [type]                [description]
-   */
-  public function fixAutoBillAssignment()
-  {
-    $workdiary = $this->load->model_temp('workdiary', true);
-
-    // FIXING TIMINGS
-    $workdiary->clear();
-    $workdiary->read(408);
-    $workdiary->setStartTimestamp('2012-06-12 05:58:21');
-    $workdiary->setEndTimestamp('2012-06-12 06:08:22');
-    $workdiary->save();
-
-    $workdiary->clear();
-    $workdiary->read(409);
-    $workdiary->setStartTimestamp('2012-06-12 06:08:22');
-    $workdiary->setEndTimestamp('2012-06-12 06:18:22');
-    $workdiary->save();
-
-
-    $workdiary->clear();
-    $workdiary->read(410);
-    $workdiary->setStartTimestamp('2012-06-12 06:18:22');
-    $workdiary->setEndTimestamp('2012-06-12 06:28:22');
-    $workdiary->save();
-
-    $workdiary->clear();
-    $workdiary->read(411);
-    $workdiary->setStartTimestamp('2012-06-12 06:28:22');
-    $workdiary->setEndTimestamp('2012-06-12 06:38:22');
-    $workdiary->save();
-
-    $workdiary->clear();
-    $workdiary->read(412);
-    $workdiary->setStartTimestamp('2012-06-12 06:38:22');
-    $workdiary->setEndTimestamp('2012-06-12 06:48:22');
-    $workdiary->save();
-
-    $workdiary->clear();
-    $workdiary->read(413);
-    $workdiary->setStartTimestamp('2012-06-12 06:48:22');
-    $workdiary->setEndTimestamp('2012-06-12 06:58:22');
-    $workdiary->save();
-
-    $this->load->library('operation');
-    $this->load->model('invoice');
-    $this->load->model('ledger');
-
-    $this->invoice->read(2881);
-    $this->invoice->setStatus('cancelled');
-    $this->invoice->action |= Invoice::$_ACTION['rel_system'];
-    $this->invoice->save();
-
-    Ledger::rejectTransfer(34781);
-
-    $this->db->set('status', 1)->where('assignment_id', 191)->update('work_diary');
-  }
-
-  /**
    * Sets all caps to unlimited.
    */
   public function fixHourlyCap()
