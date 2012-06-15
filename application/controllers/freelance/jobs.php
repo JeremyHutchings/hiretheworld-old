@@ -87,7 +87,7 @@ class Jobs extends CI_Controller {
       $this->load->helper('string_helper');
       $this->load->helper('text');
 
-      $cat = ($this->job->category_id == 41) ? 'Other Custom' : $this->job->category_name;
+      $cat = ($this->job->category_id == 41) ? 'Other Custom' : $this->job->category()->name;
       $title = $this->job->title;
       $string = $title . ' - ' . $cat . ' Projects';
 
