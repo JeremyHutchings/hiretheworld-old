@@ -75,7 +75,7 @@
           <div class="divider"></div>
         </div>
 
-        <div class="offer-status">
+        <!--<div class="offer-status">-->
           <? if( $withdrawn ) : ?>
             <div class="header-term-side">application withdrawn</div>
           <? elseif( $rejected ) : ?>
@@ -107,7 +107,7 @@
 
           <? // EMPTY DIV TO LOAD HEADER FOR AN OLDER CONTRACT TERM REVISION // ?>
           <div class="older-status"></div>
-        </div>
+        <!--</div>-->
       </div>
     </div>
 
