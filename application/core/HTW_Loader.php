@@ -35,7 +35,7 @@ class HTW_Loader extends CI_Loader {
    *
    * @see system/core/Loader
    */
-  function view($view, $vars = array(), $return = false)
+  function view_escaped($view, $vars = array(), $return = false)
   {
     $CI = &get_instance();
 
@@ -43,6 +43,12 @@ class HTW_Loader extends CI_Loader {
     if($view != 'ajax-response' && $view != 'api/response-json')
       $vars = prepare_array_for_view($vars);
 
+    $this->view($view, $vars, $return);
+  }
+
+  function view($view, $vars = array(), $return = false)
+  {
+    $CI = &get_instance();
     $folder = $CI->config->getSiteFolder();
     if ($folder != '')
     {

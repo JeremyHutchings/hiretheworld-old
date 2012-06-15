@@ -179,30 +179,23 @@
   {
     $CI = &get_instance();
     $CI->load->helper('encoding');
-    $CI->load->model('BaseModel');
-    $CI->load->model('HTMLEscapeWrapper');
 
-    if (is_object($array) && $array instanceof BaseModel)
-      return new HTMLEscapeWrapper($array);
-
-    if (is_object($array) && get_class($array) == 'stdClass')
-      return prepare_object_for_view($array);
-    else if (is_object($array))
-      return $array;
+    if (is_object($array))
+    {
+      echo 'You passed in an object to prepare_array_for_view(). Please use prepare_object_for_view()';
+      exit();
+    }
 
     foreach($array as $key => $value)
     {
       if(empty($value))
         continue;
-      else if(is_array($value))
+      elseif(is_array($value))
         $array[$key] = prepare_array_for_view($value);
-      else if(is_object($value))
+      elseif(is_object($value))
         $array[$key] = prepare_object_for_view($value);
       else
-        if(defined('ENT_SUBSTITUTE')) // PHP 5.4
-          $array[$key] = htmlentities($value, ENT_SUBSTITUTE|ENT_QUOTES, "UTF-8", false);
-        else
-          $array[$key] = htmlentities($value, ENT_QUOTES, "UTF-8", false);
+        $array[$key] = _htmltransform($value):
     }
     return $array;
   }
@@ -216,34 +209,29 @@
   {
     $CI = &get_instance();
     $CI->load->helper('encoding');
-    $CI->load->model('BaseModel');
     $CI->load->model('HTMLEscapeWrapper');
 
     if (is_object($object) && $object instanceof BaseModel)
       return new HTMLEscapeWrapper($object);
-
-    if (is_array($object))
-      return prepare_array_for_view($object);
-
-    if (is_object($object) && get_class($object) != 'stdClass')
+    elseif(is_object($object) && get_class($object) != 'stdClass')
       return $object;
+    elseif(is_array($object))
+    {
+      echo 'You passed in an array to prepare_object_for_view(). Please use prepare_array_for_view()';
+      exit();
+    }
 
     $array = get_object_vars($object);
     foreach($array as $key => $value)
     {
       if(empty($value))
         continue;
-      else if(is_array($value))
+      elseif(is_array($value))
         $object->$key = prepare_array_for_view($value);
-      else if(is_object($value))
+      elseif(is_object($value))
         $object->$key = prepare_object_for_view($value);
       else
-      {
-        if(defined('ENT_SUBSTITUTE')) // PHP 5.4
-          $object->$key = htmlentities($value, ENT_SUBSTITUTE|ENT_QUOTES, "UTF-8", false);
-        else
-          $object->$key = htmlentities($value, ENT_QUOTES, "UTF-8", false);
-      }
+        $object->$key = _htmltransform($value):
     }
 
     return $object;
