@@ -110,10 +110,8 @@ function saveJob( params ) {
         if( data.response === true ) {
           updateView( data );
 
-          if (!$('#file_input_container').length) {
-            // only one file input per page
-            $('input[type="file"]').wrap('<div id="file_input_container"></div>');
-          }
+          // only one file input per page
+          $('input[type="file"').replaceWith( $('input[type="file"]').clone(true) );
 
           if (onSuccess) {
             onSuccess();
@@ -350,6 +348,12 @@ $(function() {
   $('#immediate').change(function(ev) {
     if( $(this).is(':checked') )
       $('input[name="estimated_start_date"]').val('(null)');
+  });
+
+  $('#choose_job_type').change(function(ev) {
+    if ( $('#budget_general').is(':visible') ) {
+      $('#budget_general').valid();
+    }
   });
 
   $('#choose').change(function(ev) {

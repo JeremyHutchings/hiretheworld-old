@@ -60,7 +60,7 @@
             <hr id="country_span_spacer">
             <?= $this->load->view('profile/keywords-section'); ?>
           </div>
-          <? if($edit or !empty($featuredSkills)): ?>
+          <? if($edit or (!empty($featuredSkills) and $user->sectionVisible('skills')) ): ?>
             <h3 class = "span-15 header-lg">FEATURED SKILLS &#38; SERVICES</h3>
             <div id="featured-skills-container">
               <input type="hidden" name="section_name" value="featured_skills" />
