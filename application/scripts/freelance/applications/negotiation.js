@@ -63,6 +63,8 @@ $(function()
 		changeTerm($(this));
 	});
 
+  $('input.char-count , textarea.char-count').keyup(countChars).keyup();
+
 	$('#deadline').datepicker(
 	{
 		minDate: $('input[name="min_date"]').val(),

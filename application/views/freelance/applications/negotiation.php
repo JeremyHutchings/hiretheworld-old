@@ -187,6 +187,24 @@
           </div>
           <?= $changed['estimated_end_date'] ? $changed_text : '' ?>
         </div>
+
+        <? $hired = ($application->is('hired') or $application->is('completed') or $application->is('finalized')); ?>
+        <? if (!($application->allowMessage($this->auth_user) && !$hired) && ($application->provider_id == $this->auth_user->id)): ?>
+          <div class="term-row">
+            <div class="term-title">
+                <?= form_label('Include a note:<br/><span class="char-count header-sm">1500</span><span class="header-sm"> characters left</span>', 'cover_letter') ?><br/>
+            </div>
+            <div class="term-value not-bold">
+              <?= form_textarea('cover_letter', $application->cover_letter, 'id="cover_letter" class="char-count" maxlength="1500"') ?>
+              <div class="span-9 last">
+                Important: <span class="red" >Do not</span> post contact information in your note.
+                <?= zenhelp(false, 'To ensure a fair playing field for the rest of our community, please wait until the interview stage before sharing contact information. For more information, please check out our <a target="_blank" href="https://hiretheworld.zendesk.com/entries/20247661-contractor-code-of-conduct" rel="guidelines">guidelines</a>.') ?>
+              </div>
+            </div>
+            <br />
+          </div>
+        <? endif ?>
+
         <div class="term-row timeline-row billing-btn <?= !$latest_terms->isHourly() || !$editting ? 'hidden' : '' ?>">
           <div class="term-title">
             Project Timeline:
@@ -201,6 +219,7 @@
             <input type="radio" name="auto-billing" id="custom" value="c" /><label for="custom">Custom Settings</label>
           </div>
         </div>
+
 
         <div id="autobilling-container" class="<?= $editting || !$latest_terms->isHourly() ? 'hidden' : '' ?>">
           <div class="term-row timeline-row <?= $changed['project_timeline'] ? $changed_by : '' ?>">

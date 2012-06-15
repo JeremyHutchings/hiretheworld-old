@@ -459,6 +459,12 @@ class Contract extends BaseModel
     return substr($this->cover_letter, 0, 300).' ...';
   }
 
+  public function saveCoverLetter($coverletter)
+  {
+    $this->cover_letter = $coverletter;
+    $this->save();
+  }
+
   /**
    * returns the employer's additional message when s/he invited the freelancer
    *
