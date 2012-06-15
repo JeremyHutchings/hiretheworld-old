@@ -5551,19 +5551,36 @@ class HTW_User extends BaseModel
 
         $options = $additional_data;
         $options["Contact Owner"] = 'andrew.king@hiretheworld.com';
-        if(!empty($this->first_name)) $options["First Name"] = $this->first_name;
-        if(!empty($this->last_name))  $options["Last Name"] = $this->last_name;
-        if(!empty($this->user_name))  $options["Username"] = $this->user_name;
-        if(!empty($this->email_address))  $options["Email"] = $this->email_address;
-        if(!empty($this->company_name))  $options["Account Name"] = $this->company_name;
-        if(!empty($address->phone_number))  $options["Phone"] = $address->phone_number;
-        if(!empty($address->country()->name))  $options["Mailing Country"] = $address->country()->name;
-        if(!empty($address->state))  $options["Mailing State"] = $address->state;
-        if(!empty($address->street))  $options["Mailing Street"] = $address->street;
-        if(!empty($address->zip_code))  $options["Mailing Zip Code"] = $address->zip_code;
-        if(!empty($address->city))  $options["Mailing City"] = $address->city;
-        if(!empty($this->timezone))  $options["Time Zone"] = $this->timezone;
-        if(!empty($this->last_active))  $options["Last Activity"] = $this->last_active;
+
+        if(!empty($this->last_name))
+          $options["Last Name"] = $this->last_name;
+        else //zoho forces you to have last name as a required field
+          $options["Last Name"] = '*';
+
+        if(!empty($this->first_name))
+          $options["First Name"] = $this->first_name;
+        if(!empty($this->user_name))
+          $options["Username"] = $this->user_name;
+        if(!empty($this->email_address))
+          $options["Email"] = $this->email_address;
+        if(!empty($this->company_name))
+          $options["Account Name"] = $this->company_name;
+        if(!empty($address->phone_number))
+          $options["Phone"] = $address->phone_number;
+        if(!empty($address->country()->name))
+          $options["Mailing Country"] = $address->country()->name;
+        if(!empty($address->state))
+          $options["Mailing State"] = $address->state;
+        if(!empty($address->street))
+          $options["Mailing Street"] = $address->street;
+        if(!empty($address->zip_code))
+          $options["Mailing Zip Code"] = $address->zip_code;
+        if(!empty($address->city))
+          $options["Mailing City"] = $address->city;
+        if(!empty($this->timezone))
+          $options["Time Zone"] = $this->timezone;
+        if(!empty($this->last_active))
+          $options["Last Activity"] = $this->last_active;
 
         $ci = &get_instance();
         $ci->load->library('zoho');
@@ -5576,4 +5593,78 @@ class HTW_User extends BaseModel
       }
       return false;
    }
+
+  /**
+   * Returns the time of the last contest entry for this user from the bp_entered table
+   *
+   * @return string The time of the last entry from this user
+   */
+  public function lastContestEntry()
+  {
+    if($this->private)
+      return 'Private';
+    if($this->banned)
+      return 'Banned';
+
+    $this->db->select('date')->where('user_id', $this->id)->limit(1);
+    $query = $this->db->get('bp_entered');
+    $result = $query->result();
+    
+    if(!empty($result) && !empty($result[0]->date))
+      return $result[0]->date;
+
+    return 'Never';
+  }
+
+  /**
+   * Returns the last time the user did freelance work calculated as the maximum of:
+   *    Last Virtual Office Update
+   *    Last Started Project
+   *    Last Finished Project
+   *  From the bp_worked table
+   *
+   * @return string The time of the last freelance work from this user
+   */
+  public function lastFreelanceWork()
+  {
+    if($this->private)
+      return 'Private';
+
+    if($this->banned)
+      return 'Banned';
+
+    $this->db->select('date')->where('user_id', $this->id)->limit(1);
+    $query = $this->db->get('bp_worked');
+    $result = $query->result();
+    if(!empty($result) && !empty($result->date))
+      return $result->date;
+
+    return 'Never';
+  }
+
+  /**
+   * Gets the time of the last contest entry from the user and the last time they did freelancer work.
+   *
+   * @return string Returns the most recent of the two times
+   */
+  public function lastWorked()
+  {
+    if($this->private)
+      return 'Private';
+
+    if($this->banned)
+      return 'Banned';
+
+    $contestTime = $this->lastContestEntry();
+    $freelanceTime = $this->lastFreelanceWork();
+
+    if($contestTime == 'Never')
+      return $freelanceTime;
+    else if($freelanceTime == 'Never')
+      return $contestTime;
+    if($contestTime >= $freelanceTime)
+      return $contestTime;
+    else
+      return $freelanceTime;
+  }
 }
