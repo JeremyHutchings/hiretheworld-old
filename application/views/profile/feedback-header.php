@@ -44,8 +44,8 @@
     <hr>
     <div class="span-3 last">Last Worked</div>
     <div class="span-3 last align-right">
-      <? if(strtotime($user->last_active) > 0) :?>
-        <?= dateShort($user->last_active) ?>
+      <? if(strtotime($user->lastWorked()) > 0) :?>
+        <?= dateShort($user->lastWorked()) ?>
       <? else : ?>
         -
       <? endif ?>
