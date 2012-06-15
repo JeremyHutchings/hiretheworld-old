@@ -71,8 +71,21 @@ $(function()
   var ipcon="";
   setRequired();
 
-  $('input[name="cardNumber"]').keyup(validateNumericEntries);
-  $('input[name="CVDNumber"]').keyup(validateNumericEntries);
+  $('input[name="cardNumber"]').keyup(function() { validateInputCharacters($('input[name="cardNumber"]'), /[^\d]/g) });
+  $('input[name="CVDNumber"]').keyup(function() { validateInputCharacters($('input[name="CVDNumber"]'), /[^\d]/g) });
+  $('input[name="postalCode"]').keyup(function() { validateInputCharacters($('input[name="postalCode"]'), /[^\da-zA-Z\- ]/g) });
+
+  $('.partialphone').live('change', function() 
+    {
+      if(!($(this).attr('name') == 'registration_country_code' && $('input[name="registration_area_code"]').val() == '' && $('input[name="registration_number"]').val() == '')
+        && !($(this).attr('name') == 'country_code' && $('input[name="area_code"]').val() == '' && $('input[name="number"]').val() == ''))
+      {
+        $('.partialphone:visible').valid(); 
+      }
+    });
+  $('input[name="country_code"]').keyup(function() { validateInputCharacters($('input[name="country_code"]'), /[^\d]/g) });
+  $('input[name="area_code"]').keyup(function() { validateInputCharacters($('input[name="area_code"]'), /[^\d]/g) });
+  $('input[name="number"]').keyup(function() { validateInputCharacters($('input[name="number"]'), /[^\d]/g) });
 
   // Get the estimated charge with tax
   $('select[name="countryCode"], select[name="paypal-country"], select[name="provinceCode"], select[name="paypal-province"]').live('change', function(ev) {
