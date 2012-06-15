@@ -89,6 +89,19 @@ var registrationValidator = {
 
 $(function()
 {
+  $('.partialphone').live('change', function() 
+    {
+      if(!($(this).attr('name') == 'registration_country_code' && $('input[name="registration_area_code"]').val() == '' && $('input[name="registration_number"]').val() == '')
+        && !($(this).attr('name') == 'country_code' && $('input[name="area_code"]').val() == '' && $('input[name="number"]').val() == ''))
+      {
+        $('.partialphone:visible').valid(); 
+      }
+    });
+  $('input[name="registration_country_code"]').keyup(function() { validateInputCharacters($('input[name="registration_country_code"]'), /[^\d]/g) });
+  $('input[name="registration_area_code"]').keyup(function() { validateInputCharacters($('input[name="registration_area_code"]'), /[^\d]/g) });
+  $('input[name="registration_number"]').keyup(function() { validateInputCharacters($('input[name="registration_number"]'), /[^\d]/g) });
+  $('input[name="registration_provinceCode"]').keyup(function() { validateInputCharacters($('input[name="registration_provinceCode"]'), /[^\da-zA-Z\- ]/g) });
+
   var ipcon="";
 
   if($('div.add-credit-card-form').length > 0 && $('div#profile.container').length == 0)

@@ -191,9 +191,13 @@ function redirect($uri = '', $has_anchor = false, $method = 'location', $http_re
   }
 }
 
+// Encode URLs
+// Exclude the http(s):// from encoding and don't encode /'s
 function current_page()
 {
-  return urlencode(current_url());
+  $url = current_url();
+  preg_match('/(https?:\/\/)(.*)/', $url, $matches);
+  return $matches[1] . htmlspecialchars(implode('/', array_map('rawurlencode', explode('/', $matches[2]))));
 }
 
   /**
