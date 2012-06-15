@@ -17,14 +17,6 @@ div.registration-form input
   width: 266px;
 }
 
-div.registration-form .country-code,
-div.registration-form .area-code,
-div.registration-form .local-number,
-div.registration-form .extension
-{
-    padding: 2px;
-}
-
 div.registration-form .country-code
 {
   width: 43px;
@@ -40,18 +32,12 @@ div.registration-form .local-number
   width: 118px;
 }
 
-div.registration-form .extension
-{
-  width: 60px;
-}
-
 div.registration-form div.country-code,
 div.registration-form div.area-code,
-div.registration-form div.local-number,
-div.registration-form div.extension
+div.registration-form div.local-number
 {
   font-size: 9px;
-  margin: 1px 5px 1px 5px;
+  margin: 1px 5px 1px 30px;
   float: left;
 }
 

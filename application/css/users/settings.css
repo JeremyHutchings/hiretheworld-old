@@ -14,10 +14,6 @@
   width: 130px;
 }
 
-.extension{
-  width: 60px;
-}
-
 #tooltip {
   width: 88px;
 }
@@ -86,10 +82,6 @@
 
 #setting-form input[type="text"].local-number {
   width: 102px;
-}
-
-#setting-form input[type="text"].extension {
-  width: 60px;
 }
 
 #setting-form #email-address {
