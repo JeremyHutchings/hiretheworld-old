@@ -77,13 +77,19 @@
 
         <!--<div class="offer-status">-->
           <? if( $withdrawn ) : ?>
-            <div class="header-term-side">application withdrawn</div>
+            <div class="offer-status">
+              <div class="header-term-side">application withdrawn</div>
+            </div>
           <? elseif( $rejected ) : ?>
-            <div class="header-term-side">offer declined</div>
+            <div class="offer-status">
+              <div class="header-term-side">offer declined</div>
+            </div>
           <? elseif( $hired ) : ?>
-            <div class="header-term-side">
-              Hired<br />
-              <a class="small" href="<?= site_url('freelance/assignments/view/' . $application->assignment()->id) ?>" alt="Workroom">Go to your Workroom</a>
+            <div class="offer-status">
+              <div class="header-term-side">
+                Hired<br />
+                <a class="small" href="<?= site_url('freelance/assignments/view/' . $application->assignment()->id) ?>" alt="Workroom">Go to your Workroom</a>
+              </div>
             </div>
           <? elseif( !$hired ) : ?>
               <? /*
