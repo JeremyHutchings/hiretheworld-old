@@ -21,7 +21,7 @@
       <br class="clear"/>
       <span itemprop="address" itemscope="" itemtype="http://schema.org/PostalAddress">
         <? $country = $user->address()->country() ?>
-        <a href="<?=site_url('browse/people/'.str_replace(array(' ', '(', ')'), array('-', '[', ']'), $country->name)) ?>" class="name">
+        <a href="<?=site_url('browse/people/'.str_replace(' ', '-', $country->name)) ?>" class="name">
         <img src="<?=site_url('application/images/flags').$country->flag() ?>" alt="" class="flag" />
         <span itemprop="addressCountry"><?=$country->name ?></span></a>
         <p>

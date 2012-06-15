@@ -26,7 +26,7 @@
                   <? if($edit): ?>
                     <a id="settings-link" href="<?= site_url('settings') ?>">
                   <? else: ?>
-                    <a id="country-link" href="<?= site_url('browse/people/'.str_replace(array(' ', '(', ')'), array('-', '[', ']'), $user->address()->country()->name)) ?>">
+                    <a id="country-link" href="<?= site_url('browse/people/'.str_replace(' ', '-', $user->address()->country()->name)) ?>">
                   <? endif ?>
                     <img itemprop="image" class="flag" src="<?= site_url('application/images/flags/'.$user->address()->country()->_uri->flag()) ?>" alt="" title="<?= $user->address()->country()->_html->name ?>" />
                     <span itemprop="name"><?= $user->address()->country()->_html->name ?></span>
