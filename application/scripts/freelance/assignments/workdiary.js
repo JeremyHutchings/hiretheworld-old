@@ -520,6 +520,7 @@ $(function()
     if($(this).html() == 'expand')
     {
       $(this).html('collapse').addClass('collapse').removeClass('expand');
+      
       interval_div.find('.update-total-time').hide();
       interval_div.find('.update-single-time').show();
 
@@ -529,6 +530,8 @@ $(function()
 
       update_div.find('.start-time').hide();
       update_div.find('.update-time').show();
+
+      update_div.find('.batch-screenshot').addClass('expanded');
 
       // It is expanded don't update the whole batch
       update_div.find('input[name="batch_update"]').val('0');
@@ -543,6 +546,7 @@ $(function()
       update_div.find('.update-count').fadeIn('fast');
       update_div.find('.start-time').show();
       update_div.find('.update-time').hide();
+      update_div.find('.batch-screenshot').removeClass('expanded');
 
       // In collapse mode update the whole batch
       update_div.find('input[name="batch_update"]').val('1');
@@ -565,6 +569,15 @@ $(function()
     $(this).find('.update-number').stop(true, true).fadeOut('fast');
   });
 
+  $('.batch-screenshot').live('click', function(ev)
+  {
+    if( !$(this).hasClass('expanded') )
+    {
+      // Click on the exapnd button
+      ev.preventDefault();
+      $(this).parents('.parent').find('.open-close-btn').click();
+    }
+  });
 
   $('.HTW-scroll').htwScroll().change(function(ev, y)
   {
