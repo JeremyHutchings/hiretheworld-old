@@ -75,22 +75,16 @@
           <div class="divider"></div>
         </div>
 
-        <!--<div class="offer-status">-->
+        <div class="offer-status hidden">
           <? if( $withdrawn ) : ?>
-            <div class="offer-status">
               <div class="header-term-side">application withdrawn</div>
-            </div>
           <? elseif( $rejected ) : ?>
-            <div class="offer-status">
               <div class="header-term-side">offer declined</div>
-            </div>
           <? elseif( $hired ) : ?>
-            <div class="offer-status">
               <div class="header-term-side">
                 Hired<br />
                 <a class="small" href="<?= site_url('freelance/assignments/view/' . $application->assignment()->id) ?>" alt="Workroom">Go to your Workroom</a>
               </div>
-            </div>
           <? elseif( !$hired ) : ?>
               <? /*
               <div class="current-status">
@@ -113,7 +107,7 @@
 
           <? // EMPTY DIV TO LOAD HEADER FOR AN OLDER CONTRACT TERM REVISION // ?>
           <div class="older-status"></div>
-        <!--</div>-->
+        </div>
       </div>
     </div>
 

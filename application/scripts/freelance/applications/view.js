@@ -119,6 +119,7 @@ $(function(){
           contract.find('.older-version').html(contract_html).slideDown(350);
 
           // Header
+          header.find('.offer-status').show();
           header.find('.current-status').hide();
           header.find('.older-status').html(contract_header_html).show();
 
@@ -147,6 +148,7 @@ $(function(){
 
     contract.find('.older-version').slideUp(350);
     contract.find('.current-version').slideDown(350);
+    header.find('.offer-status').hide();
     header.find('.older-status').hide();
     header.find('.current-status').show();
     contract.find('.action-list').show();

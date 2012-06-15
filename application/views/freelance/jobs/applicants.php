@@ -88,7 +88,7 @@
 
         <? // Current application status ?>
         <? if( $acceptable and !$pending and !$hired ) : ?>
-          <!--<div class="offer-status">
+          <div class="offer-status hidden">
           <?
             /*
             <div class="current-status">
@@ -110,7 +110,7 @@
 
             <? // EMPTY DIV TO LOAD HEADER FOR AN OLDER CONTRACT TERM REVISION // ?>
             <div class="older-status"></div>
-          </div>-->
+          </div>
         <? else: ?>
           <div class="offer-status">
             <div class = "span-7 right">
