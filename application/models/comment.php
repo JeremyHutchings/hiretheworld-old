@@ -40,6 +40,8 @@ class Comment extends BaseModel
     'wrapup_comment_to_owner'     => 62,    //Comment made to owner during wrapup. Project id and entry id in message text
     'comment_on_contest'          => 120,   //Contest has a public comment (not used yet)
     'chat_message'                => 140,   //A chat message has been sent. Check message text for job id, application id and sender id.
+    'file_comment'                => 150,   //A comment with a file has been left outside of the workroom
+    'file_comment_workroom'       => 160,   //A comment with a file has been left
     'assignment_comment'          => 170,   //A comment has been left on a contract. Job id, Assignment id and sender id in message text
     );
 
@@ -177,7 +179,7 @@ class Comment extends BaseModel
    * @param {mixed} $source : either the id or the projectwinner object
    * @param string $user_type : Must be set to 'provider' or 'client'
    */
-  public function feedbackComments($source, $user_type = 'client')
+  public function feedbackComments($source, $site, $user_type = 'client')
   {
     if (!isset($source)) return null;
 
@@ -185,7 +187,9 @@ class Comment extends BaseModel
     else $source_id = $source;
 
     return $this->db->join($user_type.'_comments', $user_type.'_comments.comment_id = comments.id')
-                ->where($user_type.'_comments.source_id = '.$source_id)->get('comments')->row();
+                ->where($user_type.'_comments.source_id', $source_id)
+                ->where($user_type.'_comments.site', $site)
+                ->get('comments')->row();
   }
 
   /**
@@ -205,7 +209,7 @@ class Comment extends BaseModel
     {
       $ci = & get_instance();
       $file = $ci->load->model_temp('file');
-      $files = $file->get( array('source_id' => $this->id, 'type' => $file->type('cf')->id) );
+      $files = $file->get( array('source_id' => $this->id, 'type' => $file->type('cf')->id, 'deleted'=>0) );
       $this->_custom_vars[$index] = $files;
     }
     return $this->_custom_vars[$index];

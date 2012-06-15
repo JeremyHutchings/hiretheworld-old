@@ -107,6 +107,11 @@ class Scripts extends CI_Controller {
       $workdiary->deleted = mt_rand(0,1);
       $workdiary->interval = 100000;
       $workdiary->pay_period = date('YW', $start_timestamp);
+      $workdiary->client_guid = 'SYSTEM';
+      $workdiary->new_offset = 0;
+      $workdiary->old_offset = 0;
+      $workdiary->created_date = date('Y-m-d H:i:s');
+
 
       $workdiary->save();
 
@@ -142,6 +147,10 @@ class Scripts extends CI_Controller {
         $workdiary->deleted = 0;
         $workdiary->interval = 100000;
         $workdiary->pay_period = date('YW', $start_time);
+        $workdiary->client_guid = 'SYSTEM';
+        $workdiary->new_offset = 0;
+        $workdiary->old_offset = 0;
+        $workdiary->created_date = date('Y-m-d H:i:s');
 
         $workdiary->save();
 
@@ -271,14 +280,14 @@ class Scripts extends CI_Controller {
   function reverseTransactions()
   {
     $this->load->model('ledger', 'ledger', true);
-    $txids = array(32359);
+    $txids = array(34085);
 
     if (empty($txids))
     {
       return;
     }
 
-    $count = Ledger::reverseTransactionIds(32359);
+    $count = Ledger::reverseTransactionIds($txids);
     var_dump($count);
 
     if ($count)
@@ -290,49 +299,46 @@ class Scripts extends CI_Controller {
   /**
    * Add all cover letters as the first comment in the application
    */
-  public function fixCoverletters()
+  public function fixWD()
   {
-    $this->load->model('contract','application', true);
-    $this->load->model('comment', 'comment', true);
-    $this->load->model('file', 'file', true);
+    $bad_recs = $this->db->query("SELECT `work_diary`.*, `files`.`id` AS has_file FROM `work_diary` LEFT JOIN `files` ON `files`.`source_id` = `work_diary`.`id` AND `files`.`type` = 16 WHERE `work_diary`.`deleted` = 0 and `work_diary`.`type` = 2 ORDER BY has_file ASC")->result();
 
-    $applications = $this->application->get(null, array('activity_date' => 'DESC'));
-
-    foreach($applications as $application)
+    $this->load->model('workdiary');
+    $this->load->model('file');
+    foreach( $bad_recs as $rec )
     {
-      $this->application->load($application);
+      if( !is_null($rec->has_file) )
+        break;
 
-      $files = $this->application->files();
-      $cover_letter = trim($this->application->cover_letter);
 
-      if( !empty($files) || !empty($cover_letter) )
+      $this->workdiary->clear();
+      $this->workdiary->load( $rec );
+
+      $valid_wd_ids = "SELECT MAX(`id`) FROM `work_diary` WHERE `assignment_id` = ".$this->workdiary->assignment_id." AND `id` < ". $this->workdiary->id;
+      $last_file = "SELECT `files`.* FROM `files` WHERE `type` = 16 AND `source_id` IN (".$valid_wd_ids.") ORDER BY `date` DESC LIMIT 1";
+
+      $last_file = $this->db->query( $last_file );
+      echo $this->db->last_query().' : '.$last_file->num_rows.'<br />';
+
+      if( $last_file->num_rows == 1 )
       {
-        $first_terms = $this->application->terms(-1);
-
-        $this->comment->clear();
-        $this->comment->user_id = $this->application->provider_id;
-        $this->comment->body = $cover_letter;
-        $this->comment->date = $first_terms->date;
-        $this->comment->save();
-
-        // Attach the comment to the application
-        $this->db->insert( 'fr_candidates_comments', array(
-          'comment_id'  => $this->comment->id,
-          'job_id'      => $this->application->job_id,
-          'provider_id' => $this->application->provider_id));
-
-        // Attach the files to the comment
-        foreach( $files as $file )
-        {
-          $this->file->clear();
-          $this->file->load($file);
-          $this->file->type = 9;
-          $this->file->source_id = $this->comment->id;
-          $this->file->save();
-        }
-
-        echo 'Fixed application ' . $this->application->id . '<br />';
+        $this->file->clear();
+        $this->file->load( $last_file->row() );
+        $this->file->source_id = $this->workdiary->id;
+        $this->file->id = null;
+        $this->file->save();
       }
+      else
+        echo 'NO RECORDS FOUND FOR '. $this->workdiary->id.' that belongs to '.$this->workdiary->assignment()->provider()->displayName().'<br />';
     }
+  }
+
+  /**
+   * Sets all caps to unlimited.
+   */
+  public function fixHourlyCap()
+  {
+    $this->db->set('workload', 0)
+             ->update('fr_contract_terms');
   }
 }

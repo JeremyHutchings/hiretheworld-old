@@ -1,6 +1,32 @@
 $(function(){
   var base_url = $('#base_url').val();
 
+  // For if making a job private is locked.
+  $('.links .locked').attr('href', '#');
+
+  $('.links .locked').qtip({
+    style: {
+      classes: 'ui-tooltip-dark ui-tooltip-tipsy'
+    },
+    position: {
+      my: 'top center',
+      at: 'bottom center',
+      adjust: {x : -2, y: 0}
+    },
+    show: 'mouseover',
+    hide: {
+      event: 'mouseout'
+    }
+  });
+
+  $('.links .locked').click(function(ev){
+      ev.preventDefault();
+  });
+
+
+
+  $('form#formcomment-form').validate();
+
   $('form#hire-page').validate();
 
   $('a.reject').click(function(ev){
@@ -181,7 +207,10 @@ $(function(){
     if( interview_thread.length )
     {
       interview_thread.htwScroll({height: height + 'px', width: '475px'});
-      interview_thread.scrollToEnd();
+
+      // Scroll to the end only if we have more than 1 comment
+      if( $('.comment', this).length > 1 )
+        interview_thread.scrollToEnd();
     }
   });
 
@@ -208,15 +237,7 @@ $(function(){
   {
     //Proper Validation
     ev.preventDefault();
-    if( $.trim( $(this).parent().siblings('textarea[name="body"]').val() ) !== '' )
-    {
-      $(this).parents('form').submit();
-    }
-    else
-    {
-      alert('Did you forget to type your comment?');
-      replaceDummyButtons();
-    }
+    $(this).parents('form').submit();
   });
 
   $('a.icon-reply').each(function()
@@ -236,3 +257,41 @@ $('.notification-message-x').live('click',function(ev)
   ev.preventDefault();
   $(this).parent().hide();
 });
+
+// Display the fallr for incentives sharing
+// If there is a incentives-form element present
+// then display a slightly different fallr
+$('.incentives-link').live('click', function(ev) {
+  var content = $(this).next('.fallr-incentives-content').html();
+  if( $('#incentives-form').length ) {
+    $('#fallr-wrapper #incentives-form').validate();
+    ev.preventDefault();
+    $.fallr('show', {
+      content: content,
+      width: 450,
+      closeKey: true,
+      closeOverlay: true,
+      buttons: {
+         button1: { text: 'Submit', onclick: submitIncentivesForm },
+         button2: { text: 'Cancel' }
+      }
+    });
+
+    // I have to force a click on the labels to
+    // select the radio button , because fallr
+    // copies the content of the div and we now
+    // have two ids on the page
+    $('#fallr-wrapper label').live('click', function(ev) {
+      $(this).prev('input[type="radio"]').attr('checked', true);
+    });
+  }
+  else {
+    $.fallr('show', { content: content, width: 450, closeKey: true, closeOverlay: true } );
+  }
+});
+var submitIncentivesForm = function() {
+  if( $('#fallr-wrapper #incentives-form').valid() )
+    $('#fallr-wrapper #incentives-form').submit();
+};
+
+

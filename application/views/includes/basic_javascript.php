@@ -1,18 +1,16 @@
 <script type="text/javascript">var switchTo5x=false;</script>
 <?
   $base_external_scripts = array(
-    'https://ajax.googleapis.com/ajax/libs/jquery/1.6.4/jquery.min.js',
-    'https://ajax.googleapis.com/ajax/libs/jqueryui/1.8.16/jquery-ui.js'
+    'https://ajax.googleapis.com/ajax/libs/jquery/1.7.2/jquery.min.js',
+    'https://ajax.googleapis.com/ajax/libs/jqueryui/1.8.19/jquery-ui.min.js'
   );
   $base_scripts = array(
-    'jquery/jquery.ui.widget.js',
-    'jquery/jquery.ui.position.js',
-    'jquery/jquery.ui.dialog.js',
     'jquery/jquery.validate.js',
     'jquery/jquery.qtip.js',
     'jquery/dropdown.js',
     'jquery/fallr.js',
     'jquery/form.js',
+    'jquery/singleClickReset.form.js',
     'jquery/jquery.autoresize.js',
     'jquery/json2.js',
     'jquery/viewport.js',
@@ -21,7 +19,7 @@
     'HTW/navbar.js',
     'HTW/validate.js',
     'HTW/analytics.js',
-    'HTW/zenhelp.js'
+    'HTW/zenhelp.js',
   );
 
   $scripts = array_merge($base_scripts, $assets['scripts']);

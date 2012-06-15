@@ -37,6 +37,10 @@ class HTW_User extends BaseModel
   var $user_type_id;
   /** @var integer */
   var $avatar_type;
+  /** @var integer - user has a custom external avatar? undefined if avatar_type is hiretheworld */
+  var $avatar_custom;
+  /** @var date - last time we checked for an external avatar (don't want to get gravatar mad at us) */
+  var $avatar_check_time;
   /** @var date */
   var $registration_date;
   /** @var integer */
@@ -89,6 +93,10 @@ class HTW_User extends BaseModel
   var $timezone;
   /** @var int */
   var $time_offset;
+  /** @var int */
+  var $referral_limit;
+  /** @var int */
+  var $zoho_id;
 
   /**#@-*/
   /**
@@ -171,6 +179,10 @@ class HTW_User extends BaseModel
     'change_email_attempt'          => 55,  //User is attempting to change their email. New email in message text
     'email_changed'                 => 56,  //User has successfully changed their email. New email in message text
     'email_changed_preconfirm'      => 57,  //User has changed their email before confirmation. New email in message text
+    'draft_application'             => 64,  //User has made a draft application for a job
+    'applied_to_job'                => 65,  //User has applied to a job
+    'withdrew_from_job'             => 66,  //User has withdrawn from a job
+    'got_an_application'            => 67,  //An employer has received an application from a freelancer
     'payment_method_missing'        => 104, //User doesn't have a payment method. New email in message text
     'user_got_paid'                 => 105, //User gets paid for a project or a contest
     'new_dc_entry'                  => 106, //User submitted a new design contest entry
@@ -179,7 +191,9 @@ class HTW_User extends BaseModel
     'payment_method_unverified'     => 109, //User doesn't hasn't verified their payment method
     'payment_method_verified'       => 110, //User has verified their payment method
     'virtual_office_login'          => 200, // The user logins into Virtual Office
-    'virtual_office_status_change'  => 201  // The user changes the assignment on which they are working
+    'virtual_office_status_change'  => 201, // The user changes the assignment on which they are working
+    'employer_sent_counter_offer'   => 300, // An employer has sent an offer during contract negotiation
+    'employer_hires_freelancer'     => 301  // An employer has hired a freelancer during contract negotiation
   );
 
   static $_PROFILE_SECTIONS = array(
@@ -425,7 +439,7 @@ class HTW_User extends BaseModel
       if( !empty($keyword) )
         $conditions['skill_search'] = array('sql' => "(
           exists (
-            select * from users_skills us, skills ss where us.skill_id=ss.id and us.user_id=users.id and ss.name like '%$keyword%'
+            select * from users_skills us, skills_and_subcategories ss where us.skill_id=ss.id and us.user_id=users.id and ss.name like '%$keyword%'
           )
         )");
       unset($conditions['skill']);
@@ -437,7 +451,7 @@ class HTW_User extends BaseModel
     {
       $keyword = $conditions['skill'];
       if( !empty($keyword) )
-        $conditions['search'] = array('sql' => "(concat(first_name, ' ', last_name, ' ', user_name) like '%$keyword%' or exists (select * from users_skills us, skills ss where us.skill_id=ss.id and us.user_id=users.id ss.name like '%$keyword%'))");
+        $conditions['search'] = array('sql' => "(concat(first_name, ' ', last_name, ' ', user_name) like '%$keyword%' or exists (select * from users_skills us, skills_and_subcategories ss where us.skill_id=ss.id and us.user_id=users.id ss.name like '%$keyword%'))");
       unset($conditions['search']);
     }
 
@@ -628,20 +642,31 @@ class HTW_User extends BaseModel
    */
   public function displayName($showUsername = true)
   {
-    if( $this->show_name )
+    $CI = &get_instance();
+    if ( $this->isPrivate() && ($this->id != $CI->auth_user->id) && !$CI->auth_user->loggedIn())
     {
-      if ($showUsername)
-      {
-        return ucfirst( $this->first_name ).' '.ucfirst( $this->last_name ).' ('.$this->user_name.')';
-      }
-      else
-      {
-        return ucfirst( $this->first_name ).' '.ucfirst( $this->last_name );
-      }
+      return 'Private User';
     }
+
     else
     {
-      return $this->user_name;
+      if( $this->show_name )
+      {
+        if ($showUsername)
+        {
+          return ucfirst( $this->first_name ).' '.ucfirst( $this->last_name ).' ('.$this->user_name.')';
+        }
+
+        else
+        {
+          return ucfirst( $this->first_name ).' '.ucfirst( $this->last_name );
+        }
+      }
+
+      else
+      {
+        return $this->user_name;
+      }
     }
   }
 
@@ -2044,7 +2069,11 @@ class HTW_User extends BaseModel
    */
   public function contractors($condition, $subcategory, $page = null)
   {
-    $index = '_contractors_'.$condition.'_'.$page;
+    if(is_array($condition))
+      $index = '_contractors_'.arrayToUniqueString($condition).'_'.$page;
+    else
+      $index = '_contractors_'.$condition.'_'.$page;
+
     if( !isset($this->_custom_vars[$index]) )
     {
       if( is_numeric($page) )
@@ -2091,7 +2120,11 @@ class HTW_User extends BaseModel
    */
   public function numberOfContractors($condition)
   {
-    $index = '_number_of_contractors_'.$condition;
+    if(is_array($condition))
+      $index = '_number_of_contractors_'.arrayToUniqueString($condition);
+    else
+      $index = '_number_of_contractors_'.$condition;
+
     if( !isset($this->_custom_vars[$index]) )
     {
       if( !isNull($condition) )
@@ -2252,6 +2285,147 @@ class HTW_User extends BaseModel
     else
       $this->db->update( 'users_skills', array('skill_id'=>$skill->id, 'level'=>$data['level'], 'featured'=>$data['featured'], 'li_id'=>$li_id), array('skill_id'=>$data['skill_id'], 'user_id'=>$this->id) );
     return $ret;
+  }
+
+  /**
+   * Gets the page description for user profiles.
+   *
+   * In order to make page descriptions more dynamic, this function
+   * derives the page description from whether each user is a freelancer
+   * or employer, and the skills they have or require.
+   *
+   * @param void
+   * @return string : the final page description
+   */
+  public function getPageDescription()
+  {
+    $CI =& get_instance();
+    $skill = $CI->load->model_temp('skill', true);
+    $job = $CI->load->model_temp('job', true);
+    $skills = array(); //Init. of skills array for printing at the end
+
+    // Check whether the user is an employer or freelancer by using the views in the DB.
+    $onFileEmployer = $this->hasRole(self::$_USER_TYPES['Client']);
+    $onFileFreelancer = $this->hasRole(self::$_USER_TYPES['Provider']);
+
+    // True if an employer, false if not.
+    $isEmployer = false;
+
+    // If user is both employer or freelancer, determine whether they are one or the other
+    // by using how much the user has spent vs. how much the user has earned.  If this ties,
+    // they are a freelancer.
+    if ($onFileEmployer && $onFileFreelancer)
+    {
+      $isEmployer = ($this->totalSpent() > $this->totalEarned() ? true : false);
+    }
+    else if ($onFileEmployer)
+    {
+      // If user is on file as an Employer, then set $isEmployer to true.  Otherwise, they are
+      // a freelancer and it remains false.
+      $isEmployer = true;
+    }
+
+    // If user is an employer, we get the list of skills they require from their list of jobs,
+    // starting with the most recent one and working backwards.  We only include skills that are
+    // HireTheWorld "approved" (i.e. they have a category ID).
+    if ($isEmployer)
+    {
+      $joblist = $this->db->select('id')->where(array('owner_id' => $this->id, 'private' => '0', 'deleted' => '0'))->where('status IN (2, 4)')->order_by('id', 'asc')->get('fr_jobs');
+
+      foreach ($joblist->result() as $item)
+      {
+        $job->read($item->id);
+        $result = $job->skills();
+        foreach ($result as $result)
+        {
+          if (count($skills) < 3 && !in_array($result->name, $skills) && $result->category_id)
+          {
+            $skills[] = $result->name;
+          }
+        }
+      }
+    }
+
+    // If user is a freelancer, we get the list of skills they have from, first, their featured
+    // skills, and then from their regular list of skills in order of aptitude.  Again, we only
+    // include skills that are HireTheWorld "approved" (i.e. they have a category ID).
+    else
+    {
+      $featuredSkills = $this->getFeaturedSkills();
+      $regularSkills = $this->skills(null, 'desc');
+
+      foreach ($featuredSkills as $item)
+      {
+        if (count($skills) < 3)
+        {
+          $skill->read($item->id);
+          if (!in_array($item->name, $skills) && $skill->category_id)
+          {
+            $skills[]=$item->name;
+          }
+        }
+      }
+
+      foreach ($regularSkills as $item)
+      {
+        if (count($skills) < 3 && !in_array($item->name, $skills) && $item->category_id)
+        {
+          $skills[]=$item->name;
+        }
+      }
+    }
+
+    // These switches determine whether a person is an employer or freelancer, and then creates
+    // a string based off of the number of skills we've been able to find, and the skills array
+    // itself.
+
+    $emp_desc = ' Employer on HiretheWorld. Check out their profile & view their history, feedback and portfolio.';
+    $free_desc = ' Freelancer on HiretheWorld. Check out their profile & view their history, feedback and portfolio.';
+    $isa = ' is a ';
+    if (count($skills) > 0 && preg_match('/^a|^e|^i|^o|^u|^h/i', substr($skills[0], 0, 1)))
+    {
+      $isa = ' is an ';
+    }
+
+    if ($isEmployer)
+    {
+      switch(count($skills))
+      {
+        case 0:
+          $string = $this->displayName(false) . ' is an' . $emp_desc;
+          break;
+        case 1:
+          $string = $this->displayName(false) . $isa . $skills[0] . $emp_desc;
+          break;
+        case 2:
+          $string = $this->displayName(false) . $isa . $skills[0] ." & ". $skills[1] . $emp_desc;
+          break;
+        case 3:
+          $string = $this->displayName(false) . $isa . $skills[0] .", ". $skills[1] ." & ". $skills[2] . $emp_desc;
+          break;
+      }
+    }
+
+    else
+    {
+      switch(count($skills))
+      {
+        case 0:
+          $string = $this->displayName(false) . ' is a' . $free_desc;
+          break;
+        case 1:
+          $string = $this->displayName(false) . $isa . $skills[0] . $free_desc;
+          break;
+        case 2:
+          $string = $this->displayName(false) . $isa . $skills[0] ." & ". $skills[1] . $free_desc;
+          break;
+        case 3:
+          $string = $this->displayName(false) . $isa . $skills[0] .", ". $skills[1] ." & ". $skills[2] . $free_desc;
+          break;
+      }
+    }
+
+    return $string;  //return the completed string
   }
 
   /**
@@ -2573,6 +2747,11 @@ class HTW_User extends BaseModel
   public function avatar($size = 120, $avatar_type = null)
   {
     $CI = &get_instance();
+    if ( $this->isPrivate() && ($this->id != $CI->auth_user->id) && !$CI->auth_user->loggedIn())
+    {
+      return site_url('/application/images/privateuser.png');
+    }
+
     if( is_null($avatar_type) ) $avatar_type = $this->avatar_type;
 
     if( $avatar_type == self::$_AVATAR_TYPES['Hiretheworld'] )
@@ -2921,6 +3100,28 @@ class HTW_User extends BaseModel
       $this->_custom_vars['_portfolio'] = true;
     }
     return $this->_portfolio;
+  }
+
+    /**
+   * Returns the number of portfolio records of the user.
+   *
+   * If $this->id is not currently available, return 0.
+   *
+   * @return int
+   */
+  public function countPortfolio()
+  {
+    if (empty($this->id))
+    {
+      return 0;
+    }
+
+    if( !isset($this->_custom_vars['_portfolio_count']) )
+    {
+      $this->_portfolio_count = $this->db->select('count(*) AS cnt')->where('user_id = '.$this->id)->get('portfolio_item')->row()->cnt;
+      $this->_custom_vars['_portfolio_count'] = true;
+    }
+    return $this->_portfolio_count;
   }
 
   /**
@@ -4490,6 +4691,49 @@ class HTW_User extends BaseModel
 
     $this->last_active = date('Y-m-d H:i:s');
     $this->save();
+
+    $this->recordSessionLength();
+  }
+
+  /**
+   * record session length
+   *
+   * Called from recordActivity.  Table session_length does not have an
+   * associated model and is only used for analysis.
+   */
+  protected function recordSessionLength()
+  {
+    // session timeout is how many minutes the user is inactive before
+    // we consider the session inactive (and start a new session)
+    $session_timeout = 30 * 60;
+
+    $now = time();
+    $now_str = date('Y-m-d H:i:s', $now);
+
+    // get the last user session time if it exists
+    $row = $this->db
+      ->where('user_id', $this->id)
+      ->order_by('modified', 'DESC')
+      ->limit(1)
+      ->get('session_length')->row();
+
+    if (empty($row) || (strtotime($row->modified) + $session_timeout < $now))
+    {
+      // session doesn't exist or is expired
+      $this->db->insert('session_length', array(
+        'user_id' => $this->id,
+        'time_begin' => $now_str,
+        'modified' => $now_str
+      ));
+    }
+    else
+    {
+      // session exists: update current session
+      $row->modified = $now_str;
+      $row->update_count++;
+      $this->db->where('id', $row->id)->update('session_length', $row);
+    }
+
   }
 
   /**
@@ -4596,10 +4840,15 @@ class HTW_User extends BaseModel
   * updateVOLastUpdate
   * updates the users last use update sent date for Virtual Office to now
   *
+  * @param string version The string representation of the version as passed by the client
+  *
   * @return true if save was successful
   **/
-  public function updateVOLastUpdate()
+  public function updateVOLastUpdate($version = false)
   {
+    if(!empty($version))
+      $this->vo_version = $version;
+
     $this->vo_last_update = date('Y-m-d H:i:s');
     return $this->save();
   }
@@ -4818,7 +5067,7 @@ class HTW_User extends BaseModel
       $skills.='<a href="'.($scalable_content ? site_url('skill/'.$skill->skill_url) : site_url('contractors/browse-by-category/featured_skill/'.$skill->id)).'" class="action yellow small'.($index == $skillsCount-1 ? ' last' : '').'">'.$skill->name.'</a> ';
     }
     return '<div class="mini-profile frame grey" itemscope itemtype="http://schema.org/Person">
-            <a href="'.site_url('profile').$this->user_name.'/#hire-me" itemprop="url"'.(!empty($target) ? ' target="'.$target.'" ' : '').'>
+            <a href="'.site_url('profile').$this->user_name.'/?hire=true#hire-me" itemprop="url"'.(!empty($target) ? ' target="'.$target.'" ' : '').'>
               <div class="hire-me"></div>
               <div class="avatar span-3">
                 <img src="'.$this->avatar(70).'" alt="" class="left" itemprop="image" />
@@ -4915,6 +5164,7 @@ class HTW_User extends BaseModel
     $sc->clicker_id = $this->id;
     $sc->page = socialclick::getPageByUrl( $url )->id;
     $sc->receiver_id = socialclick::getReceiver( $url, $sc->page )->id;
+    $sc->source_id = socialclick::getSourceId($url, $sc->page);
     $sc->ref = 'auto-share';
     $sc->link = $url;
     $sc->created = date('Y-m-d H:i:s');
@@ -5185,5 +5435,225 @@ class HTW_User extends BaseModel
           return (object) $action;
       }
     }
+  }
+
+
+  /**
+  * Return log entries according to the options
+  * refer to basemodel for better documentation
+  */
+  public function logMessageList($messageType, $lastProcessed = null, $options = null)
+  {
+    // If we don't have a populated object, we will exit
+    // This is to make sure that we are only getting
+    // log entries that belong to this user
+    if( !$this->exists() )
+      return array();
+    $ci = & get_instance();
+    $obj = $ci->load->model_temp('systemlog');
+    $table = $obj->_table;
+
+    $objType = SystemLog::getObjectType(get_class($this));
+
+    $conditions['successor'] = null;
+    $conditions['object_type'] = $objType;
+    $conditions['message_type'] = $messageType;
+    $conditions['object_key'] = $this->id;
+    if (!is_null($lastProcessed))
+    {
+      $conditions['modified >='] = $lastProcessed;
+    }
+
+    return $ci->db->where($conditions)->get($table)->result();
+  }
+
+
+  /**
+   * Creates a new GUID for client software and returns it.
+   *
+   * Use /dev/urandom for random data if possible for security reasons
+   *
+   * Generated version 4 UUID's
+   * http://tools.ietf.org/html/rfc4122#section-4.4
+   *
+   * Based on code from http://php.net/manual/en/function.uniqid.php - Comment sean at seancolombo dot com 06-Jan-2009 07:56
+   *
+   * @return string $guid
+   */
+   public function generateClientGUID()
+   {
+      $rdata = null;
+      $urandom = @fopen('/dev/urandom', 'rb');
+      if($urandom == false)
+      {
+        $rdata = "";
+        for($i = 0; $i < 16; $i++)
+        {
+            $rdata .= chr(mt_rand(0, 255));
+        }
+      }
+      else
+      {
+        $rdata .= @fread($urandom, 16);
+        @fclose($urandom);
+      }
+
+      $time_low = bin2hex(substr($rdata,0, 4));
+      $time_mid = bin2hex(substr($rdata,4, 2));
+      $time_hi_and_version = bin2hex(substr($rdata,6, 2));
+      $clock_seq_hi_and_reserved = bin2hex(substr($rdata,8, 2));
+      $node = bin2hex(substr($rdata,10, 6));
+
+      /**
+       * Set the four most significant bits (bits 12 through 15) of the
+       * time_hi_and_version field to the 4-bit version number from
+       * Section 4.1.3.
+       * @see http://tools.ietf.org/html/rfc4122#section-4.1.3
+       */
+      $time_hi_and_version = hexdec($time_hi_and_version);
+      $time_hi_and_version = $time_hi_and_version >> 4;
+      $time_hi_and_version = $time_hi_and_version | 0x4000;
+
+      /**
+       * Set the two most significant bits (bits 6 and 7) of the
+       * clock_seq_hi_and_reserved to zero and one, respectively.
+       */
+      $clock_seq_hi_and_reserved = hexdec($clock_seq_hi_and_reserved);
+      $clock_seq_hi_and_reserved = $clock_seq_hi_and_reserved >> 2;
+      $clock_seq_hi_and_reserved = $clock_seq_hi_and_reserved | 0x8000;
+
+      return strtoupper(sprintf('%08s-%04s-%04x-%04x-%012s', $time_low, $time_mid, $time_hi_and_version, $clock_seq_hi_and_reserved, $node));
+   }
+
+   /**
+   * Uploads the users to zoho as a contact and assigns the zoho id.  If the record exists in zoho, the id will be assigned as well.
+   *
+   * @param  array additional data you want to send, the key of the array will be the field name in zoho and the value will be the value of the field
+   * @return boolean true if successful, false if not
+   */
+   public function createZohoContact($additional_data = null)
+   {
+      if(empty($this->zoho_id))
+      {
+        $address = $this->address();
+
+        $options = $additional_data;
+        $options["Contact Owner"] = 'andrew.king@hiretheworld.com';
+
+        if(!empty($this->last_name))
+          $options["Last Name"] = $this->last_name;
+        else //zoho forces you to have last name as a required field
+          $options["Last Name"] = '*';
+
+        if(!empty($this->first_name))
+          $options["First Name"] = $this->first_name;
+        if(!empty($this->user_name))
+          $options["Username"] = $this->user_name;
+        if(!empty($this->email_address))
+          $options["Email"] = $this->email_address;
+        if(!empty($this->company_name))
+          $options["Account Name"] = $this->company_name;
+        if(!empty($address->phone_number))
+          $options["Phone"] = $address->phone_number;
+        if(!empty($address->country()->name))
+          $options["Mailing Country"] = $address->country()->name;
+        if(!empty($address->state))
+          $options["Mailing State"] = $address->state;
+        if(!empty($address->street))
+          $options["Mailing Street"] = $address->street;
+        if(!empty($address->zip_code))
+          $options["Mailing Zip Code"] = $address->zip_code;
+        if(!empty($address->city))
+          $options["Mailing City"] = $address->city;
+        if(!empty($this->timezone))
+          $options["Time Zone"] = $this->timezone;
+        if(!empty($this->last_active))
+          $options["Last Activity"] = $this->last_active;
+
+        $ci = &get_instance();
+        $ci->load->library('zoho');
+        $zoho_id = $ci->zoho->insert_contact($options);
+
+        if(!empty($zoho_id))
+        {
+          $this->zoho_id = $zoho_id;
+          return $this->save();
+        }
+      }
+      return false;
+   }
+
+  /**
+   * Returns the time of the last contest entry for this user from the bp_entered table
+   *
+   * @return string The time of the last entry from this user
+   */
+  public function lastContestEntry()
+  {
+    if($this->private)
+      return 'Private';
+    if($this->banned)
+      return 'Banned';
+
+    $this->db->select('date')->where('user_id', $this->id)->limit(1);
+    $query = $this->db->get('bp_entered');
+    $result = $query->result();
+    
+    if(!empty($result) && !empty($result[0]->date))
+      return $result[0]->date;
+
+    return 'Never';
+  }
+
+  /**
+   * Returns the last time the user did freelance work calculated as the maximum of:
+   *    Last Virtual Office Update
+   *    Last Started Project
+   *    Last Finished Project
+   *  From the bp_worked table
+   *
+   * @return string The time of the last freelance work from this user
+   */
+  public function lastFreelanceWork()
+  {
+    if($this->private)
+      return 'Private';
+
+    if($this->banned)
+      return 'Banned';
+
+    $this->db->select('date')->where('user_id', $this->id)->limit(1);
+    $query = $this->db->get('bp_worked');
+    $result = $query->result();
+    if(!empty($result) && !empty($result->date))
+      return $result->date;
+
+    return 'Never';
+  }
+
+  /**
+   * Gets the time of the last contest entry from the user and the last time they did freelancer work.
+   *
+   * @return string Returns the most recent of the two times
+   */
+  public function lastWorked()
+  {
+    if($this->private)
+      return 'Private';
+
+    if($this->banned)
+      return 'Banned';
+
+    $contestTime = $this->lastContestEntry();
+    $freelanceTime = $this->lastFreelanceWork();
+
+    if($contestTime == 'Never')
+      return $freelanceTime;
+    else if($freelanceTime == 'Never')
+      return $contestTime;
+    if($contestTime >= $freelanceTime)
+      return $contestTime;
+    else
+      return $freelanceTime;
   }
 }

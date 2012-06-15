@@ -72,22 +72,22 @@ function feedbackPlacement(error, element, style) {
   var elem = $(element);
 
   // Try to use the label for a checkbox
-  if(elem.is('input:checkbox'))
+  if(elem.is('input .checkbox') || elem.is('input:checkbox'))
   {
     if(elem.next('label[for="'+elem.attr('name')+'"]').length == 1)
     {
-        elem = elem.next('label[for="'+elem.attr('name')+'"]').length == 1
+      elem = elem.next('label[for="'+elem.attr('name')+'"]');
     }
-    else if(elem.siblings().length == 0 && elem.parent().siblings().find('label[for="'+elem.attr('name')+'"]').length == 1)
+    else if(elem.siblings().length == 0 && elem.parent().siblings().find('label[for="'+elem.attr('name')+'"]').length == 1 && !elem.is(".noqtip"))
     {
-        elem = elem.parent().siblings().find('label[for="'+elem.attr('name')+'"]');
+      elem = elem.parent().siblings().find('label[for="'+elem.attr('name')+'"]');
     }
   }
 
   // Check for error_placment override
-  if(elem.next('.error_placement').length == 1)
+  if(elem.siblings('.error_placement').length == 1)
   {
-    elem = elem.next('.error_placement');
+    elem = elem.siblings('.error_placement');
   }
   else if(elem.siblings().length == 0 && elem.parent().siblings().find('.error_placement').length == 1)
   {
@@ -147,7 +147,7 @@ function error_delete_qtip(error_htmlfor, element)
   {
     if(elem.next('label[for="'+elem.attr('name')+'"]').length == 1)
     {
-        elem = elem.next('label[for="'+elem.attr('name')+'"]').length == 1
+        elem = elem.next('label[for="'+elem.attr('name')+'"]');
     }
     else if(elem.siblings().length == 0 && elem.parent().siblings().find('label[for="'+elem.attr('name')+'"]').length == 1)
     {
@@ -156,9 +156,9 @@ function error_delete_qtip(error_htmlfor, element)
   }
 
   // Check for error_placment override
-  if(elem.next('.error_placement').length == 1)
+  if(elem.siblings('.error_placement').length == 1)
   {
-    elem = elem.next('.error_placement');
+    elem = elem.siblings('.error_placement');
   }
   else if(elem.siblings().length == 0 && elem.parent().siblings().find('.error_placement').length == 1)
   {
@@ -298,6 +298,7 @@ jQuery.validator.addMethod("alpha", function(value, element) {
 }, "Please use letters only"
 );
 
+
 // Beanstream accepts MasterCard (International Diners?), Visa (Visa Electron?), American Express, Discover
 // We accept MasterCard, Visa ?
 // MasterCard /5[1-5]\d{14}/, 54* and 55* are Canada/US Diners Club cards and are treated as MasterCards Worldwide
@@ -312,6 +313,11 @@ jQuery.validator.addMethod("limitedcreditcard", function(value, element) {
   return this.optional(element) || /5[1-5]\d{14}/.test(value) || /4\d{1}/.test(value);
 }, "Please enter a valid Visa or MasterCard number"
 );
+
+// validate url on google plus social tabs
+jQuery.validator.addMethod("gplus", function(value, element) {
+  return this.optional(element) ||  /^https:\/\/plus.google.com\/\d+/.test(value);
+}, "The address should look something like this: https://plus.google.com/1234567890/");
 
 // setting defaults for le validator
 jQuery.validator.setDefaults({

@@ -82,12 +82,16 @@ function getContacts() {
 //checks the if emails are selected and enables/disables the send email button
 function checkSelected() {
   var checked = false;
-  $('input[name = "email\\[\\]"]').each(function () {
-    if ($(this).is(':checked')) {
-      checked = true;
-      return false;
-    }
-  });
+  if($('.send-emails').hasClass('over-limit')) {
+    checked = false;
+  } else {
+    $('input[name = "email\\[\\]"]').each(function () {
+      if ($(this).is(':checked')) {
+        checked = true;
+        return false;
+      }
+    });
+  }
   if (checked) {
     $('.send-emails').removeClass('disabled');
   } else {
@@ -277,7 +281,15 @@ $(function () {
             $('.share .right-side').html('<h2>Congratulations! Your invitations are being sent. As soon as your friends begin working and hiring, you\'ll begin earning!</h2>');
             cleanUp();
           } else {
-            $('.share .right-side').html('<h2>There was an error, please try again.</h2>');
+            if(data.error) {
+              if(data.emailsSent > 0) {
+                $('.share .right-side').html('<h2>'+data.emailsSent+' emails were sent.<br/>'+data.error+'</h2>');
+              } else {
+                $('.share .right-side').html('<h2>'+data.error+'</h2>');
+              }
+            } else{
+              $('.share .right-side').html('<h2>There was an error, please try again.</h2>');
+            }
             cleanUp();
           }
         },

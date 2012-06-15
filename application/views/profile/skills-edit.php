@@ -5,7 +5,6 @@
     <?= form_label('Skill', 'skill', array('class'=>'span-2 last prepend-top1')) ?>
     <?= form_input('skill_id', empty($skillData)?'':$skillData->id, 'class="hidden"') ?>
     <? if( isset($skillData) ) { $skills[] = $skillData; } ?>
-    <? $this->load->helper('array_helper') ?>
     <? $skill_names = array_unique(extract_subelements_from_array($skills, 'name')) ?>
     <select id="skill" class="skill-dropdown required span-4" maxlength="50" name="skill" data-placeholder="Choose">
       <? foreach($skill_names as $skill) : ?>

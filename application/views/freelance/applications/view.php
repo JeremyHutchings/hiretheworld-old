@@ -58,7 +58,7 @@
     <div class = "span-24 last contract-header">
        <div class = "span-24 last top">
         <div class="span-1 align-center" id = "avatar-container">
-          <a href="<?= site_url('profile/').$employer->_uri->user_name ?>" class="font-blue">
+          <a href="<?= profileLink($employer) ?>" class="font-blue">
             <img src="<?= $employer->avatar(68) ?>" class="avatar"  alt ="&nbsp"/>
           </a>
         </div>
@@ -232,16 +232,9 @@
               <div class="term-value"><?= money($latest_terms->bid(), false) . '<span class="small">/hr</span>' ?></div>
             </div>
             <div class="term">
-              <div class="term-title">Hours/week:</div>
-              <div class="term-value"><?= contract_terms::$_WORK_LOADS[$latest_terms->workload] ?></div>
+              <div class="term-title">Maximum hours per week:</div>
+              <div class="term-value"><?= $latest_terms->workload > 0 ? $latest_terms->workload : 'Unlimited' ?></div>
             </div>
-            <? // TURNING THIS OFF UNTIL WEEKLY CAP IS IMPLEMENTED // ?>
-            <? if( $latest_terms->project_timeline != 0 && false) : ?>
-              <div class="term last">
-                <div class="term-title">Preapproved hourly increments:</div>
-                <div class="term-value"><?= $latest_terms->interval / 60000 ?></div>
-              </div>
-            <? endif ?>
           <? elseif ( $latest_terms->job_type == 'p' ) : ?>
             <? $increment = '/' . $latest_terms->getUnitName() ?>
             <div class="term">
@@ -269,7 +262,11 @@
         <? if( $latest_terms->isHourly() ) : ?>
           <? $timeline_changed = ($changed['project_timeline'] || $changed['interval']) ?>
           <div class="offer-row <?= $timeline_changed ? $changed_by : '' ?> clearfix">
-            <div class="term-title">Project Timeline Settings:</div>
+            <div class="term-title">
+              Project Timeline Settings:
+              <? $text = contract_terms::$_TIMELINE_DESCRIPTIONS_FREELANCER[$latest_terms->project_timeline]." To learn more about autobilling and the project timeline, click <a href='https://hiretheworld.zendesk.com/entries/21439182-autobilling-for-freelancers'>here</a>." ?>
+              <?= zenhelp(false, $text) ?>
+            </div>
             <div class="term-value span-8"><?= contract_terms::$_TIMELINE_SETTINGS[$latest_terms->project_timeline] ?>
               <? if ($latest_terms->project_timeline != 0) : ?>
                every <?= milisecondsToString($latest_terms->interval, true)->string ?>
@@ -356,5 +353,5 @@
       */ ?>
     </div>
   </div>
-  <?= $this->load->view('jobs/discussion-board') ?>
+  <? //$this->load->view('jobs/discussion-board') ?>
 </div>

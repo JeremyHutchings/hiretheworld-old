@@ -21,7 +21,7 @@
         {
           $invoice->load($invoice_data);
 
-          if ( $invoice->isAction('flag_fail') 
+          if ( $invoice->isAction('flag_fail')
             or ( $this->auth_user->owns($job) && $invoice->isAction('fr_autobill_locked') )
             or ( !$this->auth_user->owns($job) && $invoice->isAction('fr_autobill_review') && $invoice->status == Ledger::$_STATUS['completed'] )
           )
@@ -78,10 +78,10 @@
             $action_approve = 'Make Payment';
             $action_cancel = '';
             $action_final = 'Payment';
-            
+
             if( isset($invoice->project_id) )
             {
-              $pay_week = strtotime('sunday 1 weeks ago', strtotime($created));
+              $pay_week = strtotime('monday last week', strtotime($created));
               $note = '<a href="' . site_url('freelance/assignments/timeline/' . $assignment->id . '/' . date('M d,Y', $pay_week) . '/week'  ) . '">' . $note . '</a>';
             }
           }
@@ -115,6 +115,11 @@
                   $action = 'Dispute Raised';
                   $action_icon = 'pending';
                 }
+                elseif ( $invoice->isAction('fr_autobill_overtime') )
+                {
+                  $action_href = 'href="' . site_url("freelance/assignments/cancelEscrowRequest/{$assignment->id}/{$transaction_id}") . '"';
+                  $action_field .= " <a $action_class $action_href>Decline</a>";
+                }
                 else
                 {
                   $action_href = 'href="' . site_url("freelance/assignments/dispute_payment_request/{$assignment->id}/{$transaction_id}") . '"';
@@ -144,6 +149,14 @@
                   $action = 'Payment being reviewed';
                   $action_icon = 'pending';
                 }
+                elseif ($invoice->isAction('fr_autobill_overtime'))
+                {
+                  $action2_field = $action_field;
+                  $action_field = '';
+
+                  $action = 'Overtime payment being reviewed';
+                  $action_icon = 'pending';
+                }
                 elseif ($invoice->isAction('fr_autobill_locked'))
                 {
                   $action2_field = $action_field;
@@ -152,7 +165,7 @@
                   $escrow_amount = $invoice->rawTotal();
 
                   $action = 'Payment Locked';
-                  $action2 = 'Relaese date: ' . date('m/d/Y', strtotime($invoice->trigger_date));
+                  $action2 = 'Relaese date: ' . date('M d, Y', strtotime($invoice->trigger_date));
                   $action_icon = 'pending';
                 }
               }
