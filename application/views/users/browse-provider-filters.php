@@ -1,5 +1,4 @@
 <? foreach (fr_user::$_FILTERS as $filter): $type = $filter['type']  ?>
-  <? if ($filter['name'] != 'rate'): ?>
   <div class="portalContent span-5 append-bottom">
     <div class="span-5 last header-lg"><strong><?= $filter['label'] ?></strong></div>
     <div class="span-5 last header-sm">
@@ -36,5 +35,4 @@
     </div>
     <? endforeach ?>
   </div>
-  <? endif ?>
 <? endforeach ?>

@@ -564,12 +564,12 @@ class Admin extends CI_Controller {
       $contest_types[$type->id] = $type->name;
     }
 
-    $this->load->model('subcategory', 'subcategory', true);
-    $subcategories = $this->subcategory->get();
+    $this->load->model('category', 'category', true);
+    $categories = $this->category->get();
     $job_types = array();
-    foreach($subcategories as $subcategory)
+    foreach($categories as $category)
     {
-      $job_types[$subcategory->id] = $subcategory->name;
+      $job_types[$category->id] = $category->name;
     }
 
     $data['contest_types'] = $contest_types;

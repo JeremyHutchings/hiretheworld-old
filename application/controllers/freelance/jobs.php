@@ -1149,16 +1149,6 @@ class Jobs extends CI_Controller {
     $this->load->view('ajax-response', $data);
   }
 
-  public function subCategories($category_id)
-  {
-    $this->load->model('category', 'category', true);
-    $this->category->read($category_id);
-    $subcategories = $this->category->subcategories(true);
-    $return = array_merge(array( array('id'=>'', 'name'=>'Select One', 'category_id'=>$category_id) ), $subcategories);
-    $data['data'] = json_encode($return);
-    $this->load->view('ajax-response', $data);
-  }
-
   public function categorySkills($category_id)
   {
     $this->load->model('skill', 'skill', true);
