@@ -5,12 +5,12 @@ var registrationValidator = {
     first_name: {
       required: true,
       minlength: 2,
-      name: true
+      names: true
     },
     last_name: {
       required: true,
       minlength: 2,
-      name: true
+      names: true
     },
     user_name: {
       required: true,

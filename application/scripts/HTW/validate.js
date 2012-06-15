@@ -301,8 +301,8 @@ jQuery.validator.addMethod("alpha", function(value, element) {
 /**
  * Allows space,dash,alpha,unicode
  */
-jQuery.validator.addMethod("name", function(value, element) {
-  return this.optional(element) || /^[ \-A-Za-z\u00A0-\uD7FF\uF900-\uFDCF\uFDF0-\uFFEF]*$/.test(value);
+jQuery.validator.addMethod("names", function(value, element) {
+  return this.optional(element) || /^[A-Za-z\u00A0-\uD7FF\uF900-\uFDCF\uFDF0-\uFFEF \-]*$/.test(value);
 }, "Please use letters only"
 );
 

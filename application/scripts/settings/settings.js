@@ -8,12 +8,12 @@ $(function()
       first_name: {
         required: true,
         minlength: 2,
-        name: true
+        names: true
       },
       last_name: {
         required: true,
         minlength: 2,
-        name: true
+        names: true
       },
       number: {
         minlength: 4,
