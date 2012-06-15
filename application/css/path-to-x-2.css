@@ -39,6 +39,18 @@
   /*overflow: visible;*/
 }
 
+/**
+ * Buttons CSS overrides
+ * - Should be merged into buttons.css when finalized
+ */
+.action.wrap, .action-right.wrap {
+  /*padding: 0.4em 1em;*/
+  font-size: 1.2em;
+}
+.action.wrap span, .action-right.wrap span {
+  display: block;
+  font-size: 1.6em;
+}
 
 .zenhelp {
   /*TODO: fix these*/

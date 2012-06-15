@@ -40,7 +40,8 @@ div .value-slider.ui-slider.ui-slider-horizontal.ui-widget.ui-widget-content.ui-
 
 /* Color between tick marks for range sliders */
 .ui-slider-range {
-  background: black;
+  background: #808080;
+  border-radius: 6px;
 }
 
 /*----------------------------------------

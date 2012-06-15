@@ -189,6 +189,7 @@ $(function() {
     max: valMap.length - 1,
     value: valMap.length,
     min: 0,
+    range: 'min',
     slide: function(event, ui) {
       setBudgetSliderText(valMap[ui.value]);
     }
