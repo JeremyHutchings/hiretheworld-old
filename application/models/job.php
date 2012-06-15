@@ -2055,7 +2055,7 @@ class Job extends BaseProject
               .$this_type.
               '<a href="'.createFreelanceJobURL($this).'" class="large">'.$this->title.'</a>
               <div class="small">
-                <a href="'.site_url('browse/Freelance-Jobs~(FREELANCE)').'">Projects</a> &raquo; <a href="'.site_url('browse/'.url_title($category->name).'~(F'.$category->id.')').'">'.$category->name.'</a>';
+                <a href="'.site_url('browse/Freelance-Jobs~(FREELANCE)').'">Projects</a> &raquo; <a href="'.site_url('browse/'.url_title($category->name).'~(F'.$category->id.')').'">'.$category->name.'</a>
               </div>
             </div>
             <div class="prepend-top">

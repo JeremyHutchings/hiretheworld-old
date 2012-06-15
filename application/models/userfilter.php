@@ -813,7 +813,8 @@ class UserFilter extends BaseModel
     {
       // handle subcategories
       $tempCategory->read($category->id);
-      $subdata = $tempCategory->subCategories(true);
+      //$subdata = $tempCategory->subCategories(true);
+      $subdata = array();
 
       $subcategories = array();
       foreach ($subdata as $subcategory)
@@ -1053,7 +1054,8 @@ class UserFilter extends BaseModel
       {
         // handle subcategories
         $tempCategory->read($category_id);
-        $subdata = $tempCategory->subCategories(true);
+        //$subdata = $tempCategory->subCategories(true);
+        $subdata = array();
 
         foreach ($subdata as $subcategory)
         {
