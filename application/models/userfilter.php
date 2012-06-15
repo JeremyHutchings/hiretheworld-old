@@ -1172,25 +1172,16 @@ class UserFilter extends BaseModel
         );
 
         $tempCategory = $ci->load->model_temp('Category', true);
-        $tempSubcategory = $ci->load->model_temp('SubCategory', true);
 
-        if ($tempSubcategory->read(array('id' => $subcategory_id, 'fr_ready' => 1)))
+        if ( $tempCategory->read($subcategory_id) )
         {
-          if ($tempCategory->read(array('id' => $tempSubcategory->category_id, 'fr_ready' => 1)))
-          {
-            $data[] = (object)array(
-              'text' => $tempCategory->_html->name,
-              'auto' => url_title($tempCategory->name) . "~(F{$tempCategory->id})"
-            );
-
-            $data[] = (object)array(
-              'text' => $tempSubcategory->_html->name,
-              'auto' => url_title($tempSubcategory->name) . "~(f{$tempSubcategory->id})"
-            );
-
-          }
+          $data[] = (object)array(
+            'text' => $tempCategory->_html->name,
+            'auto' => url_title($tempCategory->name) . "~(F{$tempCategory->id})"
+          );
 
         }
+
 
       };
       break;
