@@ -188,6 +188,7 @@
           <?= $changed['estimated_end_date'] ? $changed_text : '' ?>
         </div>
 
+		<? // THIS IS FOR INCLUDING THE COVER LETTER FORM IF EMPLOYER CONTACT HAS NOT BEEN MADE ?>
         <? $hired = ($application->is('hired') or $application->is('completed') or $application->is('finalized')); ?>
         <? if (!($application->allowMessage($this->auth_user) && !$hired) && ($application->provider_id == $this->auth_user->id)): ?>
           <div class="term-row">

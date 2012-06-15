@@ -1186,7 +1186,6 @@ class Applications extends CI_Controller
         $terms['user_id'] = $this->auth_user->id;
         $terms['estimated_end_date'] = date('Y-m-d H:i:s', strtotime($this->input->post('deadline')));
 
-
         // Standard settings
         if( $this->input->post('auto-billing') == 's' )
         {
@@ -1209,6 +1208,7 @@ class Applications extends CI_Controller
           $workload = $workload_setting == 'u' ? 0 : $workload;
         }
 
+        // This saves a cover letter if it is included.
         $hired = ($this->application->is('hired') or $this->application->is('completed') or $this->application->is('finalized'));
         if (!($this->application->allowMessage($this->auth_user)) && !$hired)
         {
@@ -1218,7 +1218,7 @@ class Applications extends CI_Controller
           $this->load->model('comment');
 
           // Save a comment only if there is something to upload or there is a text
-          $save_comment = ( !empty($coverLetter)  || (!empty( $_FILES ) and !empty($_FILES['attachment']['name'])) );
+          $save_comment = ( !empty($coverLetter) );
 
           // Get latest comment
           $comments = $this->comment->application($this->application, array('comments.date'=>'desc'), array('comments.user_id'=> $this->auth_user->id), 1);
@@ -1241,16 +1241,7 @@ class Applications extends CI_Controller
           if( $save_comment )
             $this->application->saveCoverLetter($coverLetter);
             $this->comment->save();
-
-          // Save file if necessary
-          if( !empty( $_FILES ) and !empty($_FILES['attachment']['name']) )
-          {
-            $this->load->model('file');
-            $ret = $this->file->upload('attachment', $this->comment, 'cf');
-          }
         }
-
-
 
         // convert minutes into miliseconds
         $terms['interval'] = (empty($terms['interval']) || !is_numeric($terms['interval']) || $terms['interval'] <= 0 || $terms['interval'] > 1000 ) ? 600000 : $terms['interval'] * 60000;
