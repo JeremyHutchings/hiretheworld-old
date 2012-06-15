@@ -840,7 +840,7 @@ function get_assets($path)
 
       /* assets for applications controller */
     case 'freelance/applications/form':
-      $assets['style_sheets'] = array_merge($viewCSS, array('freelance/job-brief-expander.css', 'freelance/negotiation.css'));
+      $assets['style_sheets'] = array_merge($viewCSS, array('freelance/header.css', 'freelance/job-brief-expander.css', 'freelance/negotiation.css'));
       $assets['scripts'] = array('HTW/form-helper.js', 'HTW/expander.js', 'HTW/validate.js',  'jquery/jquery.ui.datepicker.validation.min.js', 'HTW/ip-auto-fill.js', 'freelance/applications/create.js', 'jquery/modal.js');
       $ci = &get_instance();
       if( !$ci->auth_user->hasCompleted('contact') )
@@ -850,11 +850,11 @@ function get_assets($path)
       }
       break;
     case 'freelance/applications/view':
-      $assets['style_sheets'] = array_merge($viewCSS, array('freelance/application.css', 'freelance/interview.css', 'freelance/message-box.css', 'freelance/discussion-board.css'));
+      $assets['style_sheets'] = array_merge($viewCSS, array('freelance/header.css', 'freelance/application.css', 'freelance/interview.css', 'freelance/message-box.css', 'freelance/discussion-board.css'));
       $assets['scripts'] = array('jquery/jquery.htwscroll.js', 'freelance/applications/view.js');
       break;
     case 'freelance/applications/negotiation':
-      $assets['style_sheets'] = array_merge($viewCSS, array('freelance/negotiation.css', 'forms/new_credit_card.css'));
+      $assets['style_sheets'] = array_merge($viewCSS, array('freelance/header.css', 'freelance/negotiation.css', 'forms/new_credit_card.css'));
       $assets['scripts'] = array('jquery/jquery.ui.datepicker.validation.min.js', 'freelance/applications/negotiation.js', 'HTW/form-helper.js', 'HTW/ip-auto-fill.js', 'jquery/jquery.maskedinput.js', 'forms/new_credit_card.js', 'forms/payment_verification.js');
       break;
 
@@ -866,11 +866,11 @@ function get_assets($path)
       $assets['style_sheets_conditional'] = array('<!--[if IE 7]><link rel="stylesheet" type="text/css" href="'.site_url('application/css/path-to-x-ie7.css').'" /><![endif]-->');
       break;
     case 'freelance/jobs/view':
-      $assets['style_sheets'] = array_merge($viewCSS, array('freelance/view.css', 'freelance/discussion-board.css', 'scalable-content/skills-lists.css'));
+      $assets['style_sheets'] = array_merge($viewCSS, array('freelance/header.css', 'freelance/view.css', 'freelance/discussion-board.css', 'scalable-content/skills-lists.css'));
       $assets['scripts'] = array('freelance/jobs/view.js');
       break;
     case 'freelance/jobs/applicants':
-      $assets['style_sheets'] = array_merge($viewCSS, array('freelance/candidates.css', 'freelance/interview.css', 'freelance/message-box.css', 'freelance/discussion-board.css' ));
+      $assets['style_sheets'] = array_merge($viewCSS, array('freelance/header.css', 'freelance/candidates.css', 'freelance/interview.css', 'freelance/message-box.css', 'freelance/discussion-board.css' ));
       $assets['scripts'] = array('jquery/jquery.htwscroll.js', 'freelance/jobs/view.js', 'freelance/jobs/applicants.js');
       break;
 

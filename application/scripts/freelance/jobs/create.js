@@ -356,6 +356,33 @@ $(function() {
     }
   });
 
+  $('#budget_general').keydown(function()
+  {
+    $('input[name="flexible"][value="n"]').attr('checked', true);
+  });
+
+  var checkFlexible = function()
+  {
+    if( $('input[name="flexible"]:checked').val() == 'y' )
+    {
+      $('#budget_general').val('').attr('disabled', true);
+
+      // Remove any validation on the budget field
+      notsuck($('#budget_general'));
+    }
+    else
+    {
+      $('#budget_general').attr('disabled', false);
+    }
+  }
+
+  $('input[name="flexible"]').click(function()
+  {
+    checkFlexible();
+  });
+
+  checkFlexible();
+
   $('#choose').change(function(ev) {
     if( $(this).is(':checked') )
       $('input[name="estimated_start_date"]').val( $('#chosen_start_date').val() );

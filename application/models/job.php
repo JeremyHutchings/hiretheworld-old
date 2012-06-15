@@ -956,19 +956,20 @@ class Job extends BaseProject
    *
    * @return string
    */
-  public function terms()
+  public function terms($include_budget = true)
   {
     if( $this->isFixed() )
-      return 'Fixed - '.money($this->budget);
+      return 'Fixed' . ($include_budget ? ' - ' . money($this->budget) : '');
 
     elseif( $this->isHourly() )
-      return money($this->budget).' / hr';
+      return ($include_budget ? money($this->budget) : '' ) . ' / hr';
 
     elseif( $this->isPerUnit() )
-      return money( $this->budget ).' / '. (empty($this->unit_name) ? 'Unit' : $this->unit_name);
+      return ($include_budget ? money($this->budget) : '' ) . ' / '. (empty($this->unit_name) ? 'Unit' : $this->unit_name);
 
     else
       return '';
+   
   }
 
   /**

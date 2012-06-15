@@ -549,6 +549,12 @@ class Jobs extends CI_Controller {
       $this->job->estimated_end_date = date('Y-m-d H:i:s', strtotime('+' . contract_terms::$_DELIVERY_DAYS[$this->job->duration] . ' days', strtotime($start)));
     }
 
+    $flexible = $this->input->post('flexible');
+    if( $flexible == 'y' )
+    {
+      $job->budget = null;
+    }
+
     // If the job doesn't exist yet, set the budget type
     // to basic
 

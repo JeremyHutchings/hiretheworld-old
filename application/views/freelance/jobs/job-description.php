@@ -157,7 +157,12 @@
 
           <div class="price hidden">
             <?= form_label('What is your '.$pricing_text, 'budget_general', array('class'=>'lite')) ?>
-            <span class="dollar">$</span>&nbsp;<?= form_input('budget_general', format_number($job->budget, 2), 'id="budget_general" class="currency price required"') ?> <span>USD</span>
+            <div class="clear">
+              <?= form_radio('flexible', 'n', $job->budget != null || empty($job->id), 'class="left"') ?><span class="dollar">$</span>&nbsp;<?= form_input('budget_general', format_number($job->budget, 2), 'id="budget_general" class="currency price required left"') ?> <span class="left">USD</span>
+            </div>
+            <div class="clear">
+              <?= form_radio('flexible', 'y', $job->budget == null && !empty($job->id) , 'class="left not-required"') ?><?= form_label("I'm flexible", 'flexible', array('class'=>'left not-required radio')) ?>
+            </div>
           </div>
         </div>
 
