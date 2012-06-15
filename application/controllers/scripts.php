@@ -380,6 +380,19 @@ class Scripts extends CI_Controller {
     $workdiary->setStartTimestamp('2012-06-12 06:48:22');
     $workdiary->setEndTimestamp('2012-06-12 06:58:22');
     $workdiary->save();
+
+    $this->load->library('operation');
+    $this->load->model('invoice');
+    $this->load->model('ledger');
+
+    $this->invoice->read(2881);
+    $this->invoice->setStatus('cancelled');
+    $this->invoice->action |= Invoice::$_ACTION['rel_system'];
+    $this->invoice->save();
+
+    Ledger::rejectTransfer(34781);
+
+    $this->db->set('status', 1)->where('assignment_id', 191)->update('work_diary');
   }
 
   /**
