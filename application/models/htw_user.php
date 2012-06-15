@@ -5582,4 +5582,78 @@ class HTW_User extends BaseModel
       }
       return false;
    }
+
+  /**
+   * Returns the time of the last contest entry for this user from the bp_entered table
+   *
+   * @return string The time of the last entry from this user
+   */
+  public function lastContestEntry()
+  {
+    if($this->private)
+      return 'Private';
+    if($this->banned)
+      return 'Banned';
+
+    $this->db->select('date')->where('user_id', $this->id)->limit(1);
+    $query = $this->db->get('bp_entered');
+    $result = $query->result();
+    
+    if(!empty($result) && !empty($result[0]->date))
+      return $result[0]->date;
+
+    return 'Never';
+  }
+
+  /**
+   * Returns the last time the user did freelance work calculated as the maximum of:
+   *    Last Virtual Office Update
+   *    Last Started Project
+   *    Last Finished Project
+   *  From the bp_worked table
+   *
+   * @return string The time of the last freelance work from this user
+   */
+  public function lastFreelanceWork()
+  {
+    if($this->private)
+      return 'Private';
+
+    if($this->banned)
+      return 'Banned';
+
+    $this->db->select('date')->where('user_id', $this->id)->limit(1);
+    $query = $this->db->get('bp_worked');
+    $result = $query->result();
+    if(!empty($result) && !empty($result->date))
+      return $result->date;
+
+    return 'Never';
+  }
+
+  /**
+   * Gets the time of the last contest entry from the user and the last time they did freelancer work.
+   *
+   * @return string Returns the most recent of the two times
+   */
+  public function lastWorked()
+  {
+    if($this->private)
+      return 'Private';
+
+    if($this->banned)
+      return 'Banned';
+
+    $contestTime = $this->lastContestEntry();
+    $freelanceTime = $this->lastFreelanceWork();
+
+    if($contestTime == 'Never')
+      return $freelanceTime;
+    else if($freelanceTime == 'Never')
+      return $contestTime;
+    if($contestTime >= $freelanceTime)
+      return $contestTime;
+    else
+      return $freelanceTime;
+  }
 }
