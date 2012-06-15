@@ -70,8 +70,8 @@ class Invoice extends BaseModel
   //   9  -
   //   A  -
   //   B  -
-  //   C  -
-  //   D  -
+  //   C  - unverified
+  //   D  - unverified cleared
   //   E  - direct payment
   //   F  - failed
   //   0  - disputed
@@ -106,6 +106,8 @@ class Invoice extends BaseModel
     'rel_system'              => 0x00400000,  // system
 
     // flags
+    'flag_unverified'         => 0x00001000,  // an unverified payment method was used to fund this invoice
+    'flag_unverified_cleared' => 0x00002000,  // 'cleared' counterpart to flag_unverified
     'flag_direct_payment'     => 0x00004000,  // direct payment (vs. queued)
     'flag_fail'               => 0x00008000,  // invoice failed
     'flag_disputed'           => 0x00010000,  // disputed payment requests
@@ -121,6 +123,7 @@ class Invoice extends BaseModel
     'fr_autobill'             => 0x00000008,  // autobill
     'fr_autobill_review'      => 0x00000010,  // auto bill invoice in review period
     'fr_autobill_locked'      => 0x00000020,  // auto bill paid to the freelancer
+    'fr_autobill_overtime'    => 0x00000040,  // invoice is for autobilled overtime
 
     // freelance combined constants
     'fr_f_escrow'             => 0x02100001,  // freelancer created escrow request
@@ -132,6 +135,7 @@ class Invoice extends BaseModel
     'fr_posting_payment'      => 0x02200004,
     'fr_autobill_in_review'   => 0x02400018,  // system autobill pending
     'fr_autobill_paid'        => 0x02400028,  // system autobill released
+    'fr_autobill_ot_in_review'=> 0x02400058,  // system autobill pending
 
     // design contest constants
     'dc_payment'              => 0x00000001,
@@ -366,24 +370,58 @@ class Invoice extends BaseModel
 
   /**
    * set status and modified at the same time
+   *
+   * @param integer|string
+   * @param bool
+   * @return integer
    */
   public function setStatus($status, $save = false)
   {
     $this->setModified();
-    $this->status = $status;
-    if( $save )
+
+    if (is_numeric($status))
+    {
+      $this->status = $status;
+    }
+    elseif (isset(Ledger::$_STATUS[$status]))
+    {
+      $this->status = Ledger::$_STATUS[$status];
+    }
+
+    if ($save)
+    {
       $this->save();
+    }
+
+    return $this->status;
   }
 
   /**
    * set action and modified at the same time
+   *
+   * @param integer|string
+   * @param bool
+   * @return integer
    */
   public function setActionFlag($action, $save = false)
   {
     $this->setModified();
-    $this->action |= $action;
-    if( $save )
+
+    if (is_numeric($action))
+    {
+      $this->action |= $action;
+    }
+    elseif (isset(self::$_ACTION[$action]))
+    {
+      $this->action |= self::$_ACTION[$action];
+    }
+
+    if ($save)
+    {
       $this->save();
+    }
+
+    return $this->action;
   }
 
   /**
@@ -531,6 +569,27 @@ class Invoice extends BaseModel
     $ci = &get_instance();
 
     $ci->db->where('project_id', $project_id);
+
+    if ($order_by_date)
+    {
+      $ci->db->order_by('modified DESC, created DESC, id DESC');
+    }
+
+    return $ci->db->get($self->_table)->result();
+  }
+
+  /**
+   * get a list of all autobill invoices for a project
+   * @param  integer  $project_id
+   * @param  boolean $order_by_date
+   * @return array
+   */
+  public static function projectAutobillInvoices($project_id, $order_by_date = true)
+  {
+    $self = new self;
+    $ci = &get_instance();
+    $ci->db->where('project_id', $project_id);
+    $ci->db->where('(action & 0x7F400008) = 0x02400008');
 
     if ($order_by_date)
     {
@@ -969,8 +1028,8 @@ class Invoice extends BaseModel
     {
       if ($self->read($invoice_id))
       {
-        $self->setStatus(Ledger::$_STATUS['completed']);
-        $self->action |= self::$_ACTION['rel_system'];
+        $self->setStatus('completed');
+        $self->setActionFlag('rel_system');
         $self->save();
       }
 
@@ -992,13 +1051,11 @@ class Invoice extends BaseModel
     {
       if ($self->read($invoice_id))
       {
-        $self->setStatus(Ledger::$_STATUS['cancelled']);
-        $self->action |= self::$_ACTION['rel_system'];
+        $self->setStatus('cancelled');
+        $self->setActionFlag('rel_system');
         $self->save();
       }
-
     }
-
   }
 
   /**
@@ -1040,7 +1097,7 @@ class Invoice extends BaseModel
       {
         if ($self->read($invoice->id))
         {
-          $self->setStatus(Ledger::$_STATUS['completed']);
+          $self->setStatus('completed');
           $self->save();
         }
 

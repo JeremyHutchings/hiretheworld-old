@@ -475,9 +475,12 @@ abstract class BaseFacebook
    * @param array $params Provide custom parameters
    * @return string The URL for the login flow
    */
-  public function getLoginUrl($params=array()) {
+  public function getLoginUrl($params=array(), $redirect = null) {
     $this->establishCSRFTokenState();
-    $redirect_url = site_url('users/addFacebook');
+    if( empty($redirect) )
+      $redirect_url = site_url('users/addFacebook');
+    else
+      $redirect_url = $redirect;
 
     // if 'scope' is passed as an array, convert to comma separated list
     $scopeParams = isset($params['scope']) ? $params['scope'] : array('email');
@@ -672,7 +675,6 @@ abstract class BaseFacebook
       // In any event, we don't have an access token, so say so.
       return false;
     }
-
     if (empty($access_token_response)) {
       return false;
     }
@@ -733,7 +735,6 @@ abstract class BaseFacebook
       $method = 'GET';
     }
     $params['method'] = $method; // method override as we always do a POST
-
     $result = json_decode($this->_oauthRequest(
       $this->getUrl('graph', $path),
       $params
@@ -767,7 +768,6 @@ abstract class BaseFacebook
         $params[$key] = json_encode($value);
       }
     }
-
     return $this->makeRequest($url, $params);
   }
 

@@ -1,7 +1,7 @@
 <? $this->load->view('freelance/assignments/payments_summary'); ?>
 <div class="span-17 prepend-1 append-1">
   <form id="payment-form" action="<?= site_url('freelance/assignments/processPaymentRequest') ?>" method="post">
-    <div id="job-type" class="hidden"><?= $assignment->job()->type ?></div>
+    <div id="job-type" class="hidden"><?= $assignment->type() ?></div>
     <?= form_hidden('source_id', $assignment->id, 'class="forget"') ?>
     <?= form_hidden('receiver', '', 'class="forget"') ?>
     <?= form_hidden('tax-rate', $assignment->taxRateNow()) ?>
@@ -14,7 +14,7 @@
       <div class="span-10">
         <?= form_input('amount','','class="required number" autocomplete=off') ?>
         <div class="unpaid-warning hidden"><span><b>Warning</b>: This amount exceeds the remaining budget for this project.</span></div>
-        <div class="hint">minimum payment amount is $1.00</div>
+        <div class="hint">Minimum payment amount is $1.00.</div>
         <span class="unpaid-warning-amount hidden" id="unpaid-warning-amount"><?= money($ledger->diff_todate->raw - $ledger->pending->raw - $ledger->escrow_payment_overlap->raw - $ledger->proposed_employer->raw) ?></span>
         </div>
     </div>

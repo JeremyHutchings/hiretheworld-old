@@ -32,7 +32,7 @@
               <div class="section-header">
                   <img src=<?= $projectWinner->entry()->file()->thumb('small_thumb_bucket') ?> alt="Winning entry" />
                   <h1><strong>Prize <?= $winner->prize_rank ?> : <?= money($project->prize($winner->prize_rank)->amount, true) ?></strong></h1>
-                  <p>Winner: <a href="<?= site_url('profile/'.$projectWinner->entry()->designer()->_uri->user_name.'/') ?>" title="profile"><?= $projectWinner->entry()->designer()->_html->displayName() ?></a></p>
+                  <p>Winner: <a href="<?= profileLink($projectWinner->entry()->designer()) ?>" title="profile"><?= $projectWinner->entry()->designer()->_html->displayName() ?></a></p>
               </div>
               <div class="span-24">
                 <div class="section-progress-bar">
@@ -94,10 +94,10 @@
                       <div class="span-11 last">
                         <form class="confirm-form" method="post" action="<?= site_url('designtourney/projects/confirm/'.$project->id.'/'.$winner->prize_rank) ?>">
                           <div class="span-1 prepend-6">
-                            <?= form_checkbox(array('name'=>'approve','id'=>'approve','value'=>1,'checked'=>false,'class'=>'required')) ?>
+                            <?= form_checkbox(array('name'=>'approve','id'=>'approve-' . $winner->prize_rank,'value'=>1,'checked'=>false,'class'=>'required')) ?>
                           </div>
                           <div class="span-4 last">
-                            <?= form_label("I'm happy with these files", 'approve') ?>
+                            <?= form_label("I'm happy with these files", 'approve-' . $winner->prize_rank) ?>
                           </div>
                           <div class="span-11 align-right prepend-top last">
                             <a href="#" class="action confirm-files">Continue to next step</a>
@@ -118,10 +118,10 @@
                           </div>
                           <div class="span-11 prepend-top">
                             <div class="span-1">
-                              <?= form_checkbox(array('name'=>'accept','id'=>'accept','value'=>'1','checked'=>false,'class'=>'required')) ?>
+                              <?= form_checkbox(array('name'=>'accept','id'=>'accept-' . $winner->prize_rank,'value'=>'1','checked'=>false,'class'=>'required')) ?>
                             </div>
                             <div class="span-10 last">
-                              <?= form_label('Accept the transfer of rights <a href="'.$projectWinner->entry()->contract()->link().'">contract</a>','accept') ?>
+                              <?= form_label('Accept the transfer of rights <a href="'.$projectWinner->entry()->contract()->link().'" target="_blank">contract</a>','accept-' . $winner->prize_rank) ?>
                             </div>
                           </div>
                           <div class="span-11 align-right prepend-top">
@@ -325,7 +325,7 @@
                       <? $deleted = ($comment->deleted) ? 'deleted' : '' ?>
                     <div class="comment clear">
                       <div class="comment-avatar">
-                        <a rel="author" href="<?= site_url('profile/'.$comment->author()->_uri->user_name.'/') ?>"><img src="<?= $comment->author(35)->avatar() ?>" alt="Avatar of <?= $comment->author()->_html->user_name ?>" /></a>
+                        <a rel="author" href="<?= profileLink($comment->author()) ?>"><img src="<?= $comment->author(35)->avatar() ?>" alt="Avatar of <?= $comment->author()->_html->user_name ?>" /></a>
                         <? $badge = $comment->author()->getBadge('htw-approved'); ?>
                         <? if( $badge ): ?>
                           <img src="<?= $badge->small_url(); ?>" class="badge">
@@ -353,7 +353,7 @@
                             <? $label_text = 'YOU' ?>
                           <? endif ?>
 
-                          <a  rel="author" href="<?= site_url('profile/'.$comment->author()->_uri->user_name.'/') ?>" class="<?= $highlight ?>"><?= $comment->author()->_html->user_name ?></a>
+                          <a  rel="author" href="<?= profileLink($comment->author()) ?>" class="<?= $highlight ?>"><?= $comment->author()->_html->user_name ?></a>
                           <? if ($label_text != ''): ?>
                             <span id="<?= $label ?>"><?= $label_text ?></span>
                           <? endif ?>

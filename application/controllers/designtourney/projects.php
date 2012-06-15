@@ -164,6 +164,7 @@ class Projects extends CI_Controller {
       if( $this->input->post('step') == 2 and isset($org_desc) )
         $this->project->public_description = $org_desc;
       $this->project->save();
+      $this->project->logMessage(project::$_LOG_TYPES['created_draft_project']);
       if( !$this->auth_user->loggedIn() )
         $this->session->set_userdata('project_id', $this->project->id);
       $data['project']['name'] = $this->project->name;
@@ -243,7 +244,15 @@ class Projects extends CI_Controller {
       {
         $this->project->saveAnswers();
         $this->project->saveStyles( $this->input->post('style_id') );
-        $min_prize = round($this->project->budgetType('standard')->prize_multiplier * $this->project->minimumPrize());
+
+        if(empty($this->project->budget_type_id))
+          $min_prize = round($this->project->budgetType('standard')->prize_multiplier * $this->project->minimumPrize());
+        else
+        {
+          $budget_type = $this->project->budgetType();
+          $min_prize = round($budget_type['prize_multiplier'] * $this->project->minimumPrize());
+        }
+
         if( is_null( $this->project->prize(1)->amount ) or $this->project->prize(1)->amount < $min_prize )
           $this->project->savePrizes( array( $min_prize  ) );
         elseif( $this->input->post('prize') )
@@ -272,6 +281,7 @@ class Projects extends CI_Controller {
       // live contest
       $data['live_contest'] = createProjectURL($this->project);
     }
+
 
     $data['data'] = json_encode ( $data );
     $this->load->view('ajax-response', $data);
@@ -331,6 +341,8 @@ class Projects extends CI_Controller {
           $this->Subscription->add($this->project->owner_id, 'Project', SystemLog::getMessageOffset('Project', Project::$_LOG_TYPES['first_project']), $this->project->id, 1, true, Subscription::generateTrigger($this->project->length-1));
           $this->project->logClassMessage(Project::$_LOG_TYPES['first_project']);
         }
+
+      $this->project->logMessage(project::$_LOG_TYPES['created_project']);
 
       // send approved email to contest owner
       if (ENVIRONMENT == 'production')
@@ -683,6 +695,18 @@ class Projects extends CI_Controller {
     $this->load->model_only('entry');
     $this->project->read( $id );
 
+    // If a redirect from closed has been requested, do that instead
+    if
+    (
+      !empty($this->project->owner_url) &&
+      $this->project->owner_url_page_redirect &&
+      !$this->auth_user->loggedIn()
+    )
+    {
+      redirect($this->project->owner_url, false, false, 301);
+      return;
+    }
+
     $this->checkDeleted();
     $this->checkModeration();
 
@@ -694,7 +718,7 @@ class Projects extends CI_Controller {
     }
     else
     {
-      if( !$this->auth_user->canView($this->project)and !$this->auth_user->loggedIn() and !$this->session->userdata('canVote'.$this->project->id) )
+      if( !$this->auth_user->canView($this->project) and !$this->auth_user->loggedIn() and !$this->session->userdata('canVote'.$this->project->id) )
       {
         $this->session->set_usermsg(9, 'You must be logged in to view the brief. If you have not signed up, please sign up.');
         redirect('users/login');  // checked message and aware of problems
@@ -707,10 +731,6 @@ class Projects extends CI_Controller {
         {
           $this->project->changeStatus(project::$_STATUS['Wrap Up']);
         }
-
-        //If a redirect from closed has been requested, do that instead
-        if($this->project->winnersSelected() and !empty($this->project->owner_url) and $this->project->owner_url_page_redirect and !$this->auth_user->isAdministrator())
-          redirect($this->project->owner_url, 302);
 
         // administrators should see deleted
         $conditions = ($this->auth_user->isAdministrator()) ? null : array('dt_entries.deleted' => 0);
@@ -782,7 +802,8 @@ class Projects extends CI_Controller {
         $data['rel_prev'] = $rel_links['prev'];
 
         $data['assets'] = get_assets('projects/view');
-        $data['assets']['body_bottom_code'] .= self::getConversionCode('p2p-completion');
+        $this->session->set_flashdata('body_bottom_code', self::getConversionCode('p2p-completion'));
+
         $data['page_title'] = $this->project->projectType()->name.' Design Contests &raquo; '.$this->project->name.' &raquo; Page '.$page_number;
         $data['page_description'] = 'Number of entries: ' . $this->project->numberOfEntries() . '. Contest type: ' . $this->project->projectType()->_html->name . '. Entries page '.$page_number . '. Description: ' . $this->project->_html->public_description;
         set_OG_data($this->project, $data);
@@ -1054,7 +1075,6 @@ class Projects extends CI_Controller {
         {
           $this->load->library('paypal_lib');
           if( $this->paypal_lib->validate_ipn() )
-          //if( true ) # @TODO REMOVE TEST LINE
           {
             $amount_paid = to_number( $this->paypal_lib->ipn_data['mc_gross'] );
 
@@ -1318,7 +1338,7 @@ class Projects extends CI_Controller {
           $this->Subscription->add($this->project->owner_id, 'Project', SystemLog::getMessageOffset('Project', Project::$_LOG_TYPES['first_project']), $this->project->id, 1, true, Subscription::generateTrigger($this->project->length-1));
           $this->project->logClassMessage(Project::$_LOG_TYPES['first_project']);
         }
-
+        $this->project->logMessage(project::$_LOG_TYPES['new_project']);
         redirect(createProjectURL($this->project));
         exit;
       }
@@ -2005,17 +2025,22 @@ class Projects extends CI_Controller {
     $this->project->initializeProject( $this->project->project_type_id, $this->project->budget_type_id );
 
     $contest_cookie_name = 'htw_design_contest';
+
     if( $this->input->get('clear_old_contest') )
       $contest_cookie_expire = 0;
     else
       $contest_cookie_expire = 5 * 365 * 24 * 60 * 60;
+
+    $cookie_object = new stdClass();
     $cookie_object->id = $this->project->id;
+
     if( $this->input->get('step') )
       $cookie_object->step = $this->input->get('step');
     elseif( isset( $contest_cookie ) and $contest_cookie !== false )
       $cookie_object->step = $contest_cookie->step;
     else
       $cookie_object->step = 2;
+
     $contest_cookie = pre_ci_encode_encrypt_object( $cookie_object );
     setcookie($contest_cookie_name, $contest_cookie, time() + $contest_cookie_expire, '/');
 
@@ -2039,11 +2064,12 @@ class Projects extends CI_Controller {
 
     $step = $this->input->get('step');
 
-    if( $step == null || $step == 1 || $step == 2 ) {
+// stopping ab test
+ /*   if( $step == null || $step == 1 || $step == 2 ) {
       // Put the google conversion code in.
-      $data['assets']['head_top_code'] .= self::getConversionCode('home-to-start-a-contest');
+      $this->session->set_flashdata('head_top_code', self::getConversionCode('home-to-start-a-contest'));
     }
-
+*/
     if( $step == 2 )
     {
       $data['mandatoryQuestions'] = $this->project->questions('mandatory');
@@ -2054,6 +2080,12 @@ class Projects extends CI_Controller {
 
     if( $step == 4 )
     {
+      if( !$this->project->exists() )
+      {
+        redirect('home');
+        exit;
+      }
+
       // #3333 reverted
       $data['countries'] = prepare_for_dropdown( $this->country->all('object', array('name'=>'ASC')), 'name', 'code' );
       $data['months'] = prepare_for_dropdown(paymentMethod::$_MONTHS);

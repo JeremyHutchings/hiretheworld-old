@@ -180,7 +180,7 @@ class Users extends CI_Controller {
         $info['user_name'] = $fb_user->username;
 
       // If there is already an account here with the same email address or facebook id, then continue.
-      if( $this->auth_user->read(array('email_address'=>$fb_user->email)) or $this->auth_user->read( array('fb_id'=>$fb_user->id) ) )
+      if( !empty($fb_user->email) && $this->auth_user->read(array('email_address'=>$fb_user->email)) || $this->auth_user->read( array('fb_id'=>$fb_user->id) ) )
       {
         $this->auth_user->fb_id = $fb_user->id;
         if( empty($this->auth_user->first_name) )
@@ -210,7 +210,7 @@ class Users extends CI_Controller {
           $info['user_name'] = $this->auth_user->generateUsername();
         }
       }
-      if( !$this->auth_user->exists() and $this->user->createNew($fb_user->email, $info) )
+      if( !$this->auth_user->exists() && !empty($fb_user->email) && $this->user->createNew($fb_user->email, $info) )
       {
         $result = $this->addressFromFB( $fb_user );
         if( $result !== false )
@@ -251,13 +251,13 @@ class Users extends CI_Controller {
       else
       {
         $this->session->set_usermsg(4, 'Could not acquire proper permissions from facebook');
-        redirect('home/blank?fb_login=true', true);
+        redirect('home/blank?fb_login=false', true);
       }
     }
     else
     {
       $this->session->set_usermsg(4, 'Could not acquire proper permissions from facebook');
-      redirect('home/blank?fb_login=true', true);
+      redirect('home/blank?fb_login=false', true);
     }
   }
 
@@ -469,6 +469,10 @@ class Users extends CI_Controller {
 
       // set auth_user_name for pre_ci
       $this->session->set_userdata('auth_user_name', $this->auth_user->displayName());
+
+      // Register User to Stacked Campaigns
+      $this->load->helper('user');
+      register_user_to_campaign($this->auth_user);
 
       // If there is a job or a contest floating in the session, assign it to the new user
       $this->load->helper('session');
@@ -1300,6 +1304,15 @@ class Users extends CI_Controller {
     $this->load->view('ajax-response', $data);
   }
 
+  function privateProfile()
+  {
+    $data['view'] = 'profile/private-header';
+    $data['page_title'] = 'Private Profile';
+    $data['page_description'] = 'This user has a private profile.';
+    $data['assets'] = get_assets('users/privateProfile');
+    $this->load->view('includes/main', $data);
+  }
+
   function profile($username = '', $viewPublic = null)
   {
     if( !$username and !$this->auth_user->loggedIn() )
@@ -1327,6 +1340,15 @@ class Users extends CI_Controller {
       redirect('home');
       return;
     }
+
+    // check to see if the user is private
+    if ((!$this->auth_user->loggedIn()) && $this->user->private)
+    {
+      // private profiles should be 'not found'
+      show_404();
+      return;
+    }
+
     if ($this->auth_user->id === $this->user->id)
     {
       if($viewPublic)
@@ -1401,7 +1423,7 @@ class Users extends CI_Controller {
     $data = array_merge($data, $this->getUserFeedback($this->user));
 
     $data['page_title'] = 'Profile of '.$this->user->displayName(true);
-    $data['page_description'] = 'Browse '.$this->user->user_name.'\'s profile and view their logo design, website design, stationery design and other design entries.';
+    $data['page_description'] = $this->user->getPageDescription();
 
     $data['keyword_description_html'] = add_html_tag($this->user->_html->keyword_description, '<strong>', '</strong>');
     $data['keyword_description'] = remove_symbol($this->user->keyword_description);
@@ -1448,8 +1470,6 @@ class Users extends CI_Controller {
 
     $this->load->library('recaptcha');
     $this->lang->load('recaptcha');
-
-    $this->load->helper('array_helper');
 
     $this->load->model_only('ledger');
     $this->load->model_only('contract_terms');
@@ -1658,7 +1678,6 @@ class Users extends CI_Controller {
 
   public function browse($type = null, $id = null, $page_number = 1, $ajax = null)
   {
-    $this->load->helper('array');
     $data['filter_parameters']['search'] = null;
     if( $this->input->post('page_number') )
       $page_number = $this->input->post('page_number');
@@ -1845,7 +1864,6 @@ class Users extends CI_Controller {
 
         $html = $this->load->view('users/designtourney-invoice', $data, true);
       }
-      // @TODO what is payment type 'assignment' ?
       elseif ( $this->invoice->isAction('subsystem_fr') && ( $this->invoice->isAction('fr_payment') || $this->invoice->isAction('fr_autobill') ) )
       {
         $html = $this->load->view('users/freelance-invoice', $data, true);
@@ -2140,6 +2158,41 @@ class Users extends CI_Controller {
 
   }
 
+
+  /**
+   *  AJAX function to read a payment method.
+   *
+   * @param  integer $id
+   */
+  public function pullPaymentMethod($id)
+  {
+    $success = false;
+
+    if( $this->auth_user->loggedIn() )
+    {
+      $this->load->model('paymentmethod', 'paymentMethod', true);
+      if ($this->paymentMethod->read($id) && $this->paymentMethod->exists() && ($this->paymentMethod->user_id == $this->auth_user->id))
+      {
+        $success = true;
+
+        $data['card_type'] = $this->paymentMethod->cardType();
+        $data['card_tries'] = paymentMethod::$_VERIFICATION_TRIES_LIMIT - $this->paymentMethod->tried;
+        $data['card_identifier'] = $this->paymentMethod->identifier;
+        $data['payment_id'] = $this->paymentMethod->id;
+
+        if( ENVIRONMENT != 'production' )
+        {
+          $data['ratio_1'] = $this->paymentMethod->ratio_amt_1;
+          $data['ratio_2'] = $this->paymentMethod->ratio_amt_2;
+        }
+      }
+    }
+
+    $data['success'] = $success;
+    $data['data'] = json_encode($data);
+    $this->load->view('ajax-response', $data);
+  }
+
   /**
    * process verification amounts
    *
@@ -2149,8 +2202,10 @@ class Users extends CI_Controller {
    *
    * @param integer
    */
-  public function processVerifyPaymentMethod($id)
+  public function processVerifyPaymentMethod($id, $isAjax = false)
   {
+    $success = false;
+
     if( $this->auth_user->loggedIn() )
     {
       $this->load->model('paymentmethod', 'paymentMethod', true);
@@ -2163,61 +2218,125 @@ class Users extends CI_Controller {
         {
           $this->paymentMethod->verifyRatioSuccess();
 
-          $this->session->set_usermsg(2, 'This payment method has been verified.');
-          redirect('financials/payments');
-          return;
+          if (!$isAjax)
+          {
+            $this->session->set_usermsg(2, 'This payment method has been verified.');
+            redirect('financials/payments');
+            return;
+          }
+
+          $success = true;
         }
         else
         {
+          $this->paymentMethod->logBadVerificationAttempt($this->input->post('amt1'), $this->input->post('amt2'));
+
           $this->paymentMethod->tried++;
           $this->paymentMethod->save();
 
-          $tries_left = 3 - $this->paymentMethod->tried;
+          $tries_left = PaymentMethod::$_VERIFICATION_TRIES_LIMIT - $this->paymentMethod->tried;
           $tries_left_string = ($tries_left > 1) ? "$tries_left tries" : "1 try";
+
+          $uname = $this->auth_user->user_name;
 
           if ($tries_left > 0)
           {
-            $this->session->set_usermsg(4, "You have provided incorrect verification amounts.  You have $tries_left_string left.");
+            if (!$isAjax)
+            {
+              $this->session->set_usermsg(4, "You have provided incorrect verification amounts.  You have $tries_left_string left.");
+            }
 
-            $uname = $this->auth_user->user_name;
-
-            $this->load->helper('email');
-            $data['user']->email_address = (ENVIRONMENT == 'production') ? 'moderation@hiretheworld.com' : 'htw-mod@mailinator.com';
             $data['subject'] = 'Payment Verification Failure for user ' . $uname;
-            $data['uname'] = $uname;
-            $data['tries_left'] = "$tries_left";
             $data['locked'] = 'They are not locked out.';
-            $data['view'] = 'emails/admin/payment-verification-failure';
-            $data['cending'] = $this->paymentMethod->identifier;
-            $data['exclude_footer'] = true;
-            sendEmail($data, false);
           }
-
-          else {
-
-            $uname = $this->auth_user->user_name;
-
-            $this->load->helper('email');
-            $data['user']->email_address = (ENVIRONMENT == 'production') ? 'moderation@hiretheworld.com' : 'htw-mod@mailinator.com';
+          else
+          {
             $data['subject'] = 'Payment Verification Lock for user ' . $uname;
-            $data['uname'] = $uname;
-            $data['tries_left'] = '0';
             $data['locked'] = 'They are LOCKED OUT.';
-            $data['view'] = 'emails/admin/payment-verification-failure';
-            $data['cending'] = $this->paymentMethod->identifier;
-            $data['exclude_footer'] = true;
-            sendEmail($data, false);
           }
 
+          $data['user']->email_address = (ENVIRONMENT == 'production') ? 'moderation@hiretheworld.com' : 'htw-mod@mailinator.com';
+          $data['uname'] = $uname;
+          $data['tries_left'] = $tries_left;
+          $data['view'] = 'emails/admin/payment-verification-failure';
+          $data['cending'] = $this->paymentMethod->identifier;
+          $data['exclude_footer'] = true;
+
+          if ($isAjax)
+          {
+            $ajax_data['tries_left'] = $tries_left;
+            $ajax_data['locked'] = $data['locked'];
+          }
+
+          $this->load->helper('email');
+          sendEmail($data, false);
+        }
+
+      }
+      elseif (!$isAjax)
+      {
+        $this->session->set_usermsg(4, 'This payment method can not be verified.');
+      }
+
+      if (!$isAjax)
+      {
+        redirect('users/verifyPaymentMethod/' . $id);
+      }
+
+    }
+    elseif (!$isAjax)
+    {
+      $this->session->set_usermsg(9, 'Please log in before viewing your payment methods.');
+      redirect('users/login');
+    }
+
+    // redirects don't return, so we need to check $isAjax
+    if ($isAjax)
+    {
+      $ajax_data['success'] = $success;
+      $ajax_data['data'] = json_encode($ajax_data);
+      $this->load->view('ajax-response', $ajax_data);
+    }
+
+  }
+
+  /**
+   * process payment method queue
+   *
+   * $id is the id of the payment method to proces.  This payment method
+   * must belong to $this->id.
+   *
+   * @param integer
+   */
+  public function processPaymentMethodQueue($id)
+  {
+    if( $this->auth_user->loggedIn() )
+    {
+      $this->load->model('paymentmethod', 'paymentMethod', true);
+      if ($this->paymentMethod->read($id) && $this->paymentMethod->exists() && ($this->paymentMethod->user_id == $this->auth_user->id) && ($this->paymentMethod->queued > 0))
+      {
+        // clear the payment method queue by doing a fundUser with an
+        // amount of 0
+        // - fundUser will eventually call chargeProfile
+        $this->load->model_only('Ledger');
+        $transaction_ids = Ledger::fundUser(0, $this->paymentMethod->owner()->id, $this->paymentMethod->id, null, 'Funding queued payments');
+
+        if (empty($transaction_ids))
+        {
+          $this->session->set_usermsg(4, 'The attempt to clear the queued amount on this payment method failed.');
+        }
+        else
+        {
+          $this->session->set_usermsg(2, 'The queued amount on this payment method has been cleared.  This payment method is now fully active.');
         }
 
       }
       else
       {
-        $this->session->set_usermsg(4, 'This payment method can not be verified.');
+        $this->session->set_usermsg(4, 'This payment method can not be cleared.');
       }
 
-      redirect('users/verifyPaymentMethod/' . $id);
+      redirect('financials/payments/');
     }
     else
     {
@@ -2351,7 +2470,7 @@ class Users extends CI_Controller {
       {
         $data = $this->ip_validation->data_ipgeo();
 
-        $this->withdrawalMethod->ip_addr = ip2long($ip_addr);
+        $this->withdrawalMethod->ip_addr = ip2long_u32($ip_addr);
         $this->withdrawalMethod->ip_lat = $data->lat;
         $this->withdrawalMethod->ip_long = $data->long;
       }
@@ -2608,166 +2727,185 @@ class Users extends CI_Controller {
 
   public function addLinkedIn()
   {
+    $tokens['oauth_token'] = $this->auth_user->token('linkedin_oauth');
+    $tokens['oauth_token_secret'] = $this->auth_user->token('linkedin_secret');
+    $config = array();
+    $this->load->library('linkedin');
 
-    if( !$this->input->get('oauth_token') )
+    if( !$this->input->get('oauth_token') && ( empty($tokens['oauth_token']) || empty($tokens['oauth_token_secret']) ) )
     {
-      $this->load->library('linkedin');
       $tokens = $this->linkedin->get_request_token();
       $this->session->set_userdata('oauth_request_token', $tokens['oauth_token']);
       $this->session->set_userdata('oauth_request_token_secret', $tokens['oauth_token_secret']);
       $request_link = $this->linkedin->get_authorize_URL($tokens);
       redirect( $request_link );
+      return;
     }
-    else
+    elseif( $this->input->get('oauth_verifier') )
     {
-      $config = array();
       $config['oauth_token'] = $this->session->userdata('oauth_request_token');
       $config['oauth_token_secret'] = $this->session->userdata('oauth_request_token_secret');
-      $this->load->library('linkedin', $config);
-      $tokens = $this->linkedin->get_access_token( $this->input->get('oauth_verifier') );
-      $config['oauth_token'] = $tokens['oauth_token'];
-      $config['oauth_token_secret'] = $tokens['oauth_token_secret'];
       $this->linkedin->initialize( $config );
-      //echo $this->input->get('oauth_token');exit;
-      $profile = $this->linkedin->getProfile($this->linkedin->token);
-      $results = json_decode($profile);
-
-      // get Education records
-      if( isset( $results->educations ) and isset( $results->educations->values ) and count( $results->educations->values ) )
-      {
-        $this->load->model('education');
-
-        $educations = $results->educations->values;
-        foreach ( $educations as $education )
-        {
-          $this->education->clear();
-          if( !empty($education->id) )
-          {
-            $this->education->read( array('li_id'=>$education->id, 'user_id'=>$this->auth_user->id) );
-            $this->education->li_id = $education->id;
-          }
-          $this->education->user_id = $this->auth_user->id;
-          if( !empty($education->schoolName) )
-            $this->education->school =  $education->schoolName;
-          if( !empty($education->fieldOfStudy) )
-            $this->education->area_of_study =  $education->fieldOfStudy;
-          if( !empty($education->degree) )
-            $this->education->degree =  $education->degree;
-          if( !empty($education->startDate->year) )
-            $this->education->start_date =  $education->startDate->year.'-01-01';
-          if( !empty($education->endDate->year) )
-            $this->education->end_date =  $education->endDate->year.'-12-01';
-          if( !empty($education->note) )
-            $this->education->description =  $education->note;
-          if( !empty($education->activities) )
-            $this->education->description .=  ' - '.$education->activities;
-          $this->education->save();
-        }
-      }
-
-      // get Employment records
-      if( isset( $results->positions ) and isset( $results->positions->values ) and count( $results->positions->values ) )
-      {
-        $this->load->model('employment');
-
-        $positions = $results->positions->values;
-        foreach ( $positions as $position )
-        {
-          $this->employment->clear();
-          if( !empty($position->id) )
-          {
-            $this->employment->read( array('li_id'=>$position->id, 'user_id'=>$this->auth_user->id) );
-            $this->employment->li_id = $position->id;
-          }
-          $this->employment->user_id = $this->auth_user->id;
-          if( !empty($position->title) )
-            $this->employment->position =  $position->title;
-          if( !empty($position->summary) )
-            $this->employment->description =  $position->summary ;
-          if( !empty($position->startDate->year) && !empty($position->startDate->month) )
-            $this->employment->start_date =  $position->startDate->year.'-'.$position->startDate->month.'-01';
-          if( !empty($position->endDate->year) && !empty($position->endDate->month) )
-            $this->employment->end_date =  $position->endDate->year.'-'.$position->endDate->month.'-01';
-          if( !empty($position->company) && !empty($position->company->name) )
-            $this->employment->company =  $position->company->name;
-          $this->employment->save();
-        }
-      }
-
-      // get Skills records
-      if( isset( $results->skills ) and isset( $results->skills->values ) and count( $results->skills->values ) )
-      {
-        $this->load->model('skill');
-        $skills = $results->skills->values;
-        $featured_skills = 5 - count( $this->auth_user->getFeaturedSkills() );
-        foreach ( $skills as $skill )
-        {
-          if( $featured_skills > 0 )
-            $featured = 1;
-          else
-            $featured = null;
-          $skill_data = array('featured'=>$featured);
-          $skill_name = null;
-          if( !empty($skill->id) )
-            $skill_data['li_id'] = $skill->id;
-
-          if( !empty($skill->skill) && !empty($skill->skill->name) )
-            $skill_name = $skill->skill->name;
-          if( !empty($skill->skill) && !empty($skill->skill->proficiency) )
-            $skill_data['level'] = array_search($skill->skill->proficiency, skill::$_LEVELS);
-          if( !empty( $skill_name ) && !empty( $skill_data ) )
-          {
-            $this->auth_user->saveSkill($skill_name, $skill_data);
-            $featured_skills--;
-          }
-        }
-      }
-
-      // Update picture
-      if( !empty($results->pictureUrl) && !$this->auth_user->avatarFile()->exists() )
-      {
-        $this->load->model('file');
-        $ret = $this->file->fromUrl( $results->pictureUrl, 'linkedin-profile-picture-'.$this->auth_user->user_name, $this->auth_user, 'avatar', false );
-        if( $ret['success'] == true )
-        {
-          // Clear the user to get rid of cached data
-          $user_id = $this->auth_user->id;
-          $this->auth_user->clear();
-          $this->auth_user->read( $user_id );
-          if($this->auth_user->avatarFile()->isImage())
-          {
-            $this->auth_user->avatarFile()->createThumb(120, './application/files/avatar.png');
-            $this->auth_user->avatarFile()->release();
-            $this->auth_user->avatar_type = htw_user::$_AVATAR_TYPES['Hiretheworld'];
-          }
-        }
-      }
-
-      // Update user's keywrod_descriptions list
-      if( !empty($results->headline) && !empty( $results->specialties) )
-        $this->auth_user->keyword_description = $results->headline.': '.$results->specialties;
-      elseif( !empty($results->headline) )
-        $this->auth_user->keyword_description = $results->headline;
-      elseif( !empty($results->specialties) )
-        $this->auth_user->keyword_description = $results->specialties;
-
-      // Update user's about
-      if( !empty($results->summary) )
-        $this->auth_user->about = $results->summary;
-      elseif( !empty($results->headline) && !empty( $results->specialties) )
-        $this->auth_user->about = $results->headline.': '.$results->specialties;
-      elseif( !empty($results->headline) )
-        $this->auth_user->about = $results->headline;
-      elseif( !empty($results->specialties) )
-        $this->auth_user->about = $results->specialties;
-
-      if( !empty($results->id) )
-        $this->auth_user->li_id = $results->id;
-      $this->auth_user->save();
-      $this->auth_user->updateProfileCompleteness();
-      $this->session->set_usermsg(2, 'Congratulations - you just imported your LinkedIn profile to HiretheWorld! You can do this again anytime you update your LinkedIn profile.');
-      redirect('home/blank?li_import=true', true);
+      $tokens = $this->linkedin->get_access_token( $this->input->get('oauth_verifier') );
+      $this->auth_user->saveToken($tokens['oauth_token'], 'linkedin_oauth');
+      $this->auth_user->saveToken($tokens['oauth_token_secret'], 'linkedin_secret');
     }
+    $config['oauth_token'] = $tokens['oauth_token'];
+    $config['oauth_token_secret'] = $tokens['oauth_token_secret'];;
+    $this->linkedin->initialize( $config );
+    $results = $this->linkedin->getProfile($this->linkedin->token);
+
+    // get Education records
+    if( isset( $results->educations ) and isset( $results->educations->values ) and count( $results->educations->values ) )
+    {
+      $this->load->model('education');
+
+      $educations = $results->educations->values;
+      foreach ( $educations as $education )
+      {
+        $this->education->clear();
+        if( !empty($education->id) )
+        {
+          $this->education->read( array('li_id'=>$education->id, 'user_id'=>$this->auth_user->id) );
+          $this->education->li_id = $education->id;
+        }
+        $this->education->user_id = $this->auth_user->id;
+        if( !empty($education->schoolName) )
+          $this->education->school =  $education->schoolName;
+        if( !empty($education->fieldOfStudy) )
+          $this->education->area_of_study =  $education->fieldOfStudy;
+        if( !empty($education->degree) )
+          $this->education->degree =  $education->degree;
+        if( !empty($education->startDate->year) )
+          $this->education->start_date =  $education->startDate->year.'-01-01';
+        if( !empty($education->endDate->year) )
+          $this->education->end_date =  $education->endDate->year.'-12-01';
+        if( !empty($education->note) )
+          $this->education->description =  $education->note;
+        if( !empty($education->activities) )
+          $this->education->description .=  ' - '.$education->activities;
+        $this->education->save();
+      }
+    }
+
+    // get Employment records
+    if( isset( $results->positions ) and isset( $results->positions->values ) and count( $results->positions->values ) )
+    {
+      $this->load->model('employment');
+
+      $positions = $results->positions->values;
+      foreach ( $positions as $position )
+      {
+        $this->employment->clear();
+        if( !empty($position->id) )
+        {
+          $this->employment->read( array('li_id'=>$position->id, 'user_id'=>$this->auth_user->id) );
+          $this->employment->li_id = $position->id;
+        }
+        $this->employment->user_id = $this->auth_user->id;
+        if( !empty($position->title) )
+          $this->employment->position =  $position->title;
+        if( !empty($position->summary) )
+          $this->employment->description =  $position->summary ;
+        if( !empty($position->startDate->year) && !empty($position->startDate->month) )
+          $this->employment->start_date =  $position->startDate->year.'-'.$position->startDate->month.'-01';
+        if( !empty($position->endDate->year) && !empty($position->endDate->month) )
+          $this->employment->end_date =  $position->endDate->year.'-'.$position->endDate->month.'-01';
+        if( !empty($position->company) && !empty($position->company->name) )
+          $this->employment->company =  $position->company->name;
+        $this->employment->save();
+      }
+    }
+
+    // get Skills records
+    if( isset( $results->skills ) and isset( $results->skills->values ) and count( $results->skills->values ) )
+    {
+      $this->load->model('skill');
+      $skills = $results->skills->values;
+      $featured_skills = 5 - count( $this->auth_user->getFeaturedSkills() );
+      foreach ( $skills as $skill )
+      {
+        if( $featured_skills > 0 )
+          $featured = 1;
+        else
+          $featured = null;
+        $skill_data = array('featured'=>$featured);
+        $skill_name = null;
+        if( !empty($skill->id) )
+          $skill_data['li_id'] = $skill->id;
+
+        if( !empty($skill->skill) && !empty($skill->skill->name) )
+          $skill_name = $skill->skill->name;
+        if( !empty($skill->skill) && !empty($skill->skill->proficiency) )
+          $skill_data['level'] = array_search($skill->skill->proficiency, skill::$_LEVELS);
+        if( !empty( $skill_name ) && !empty( $skill_data ) )
+        {
+          $this->auth_user->saveSkill($skill_name, $skill_data);
+          $featured_skills--;
+        }
+      }
+    }
+
+    // Update picture
+    if( !empty($results->pictureUrl) && !$this->auth_user->avatarFile()->exists() )
+    {
+      $this->load->model('file');
+      $ret = $this->file->fromUrl( $results->pictureUrl, 'linkedin-profile-picture-'.$this->auth_user->user_name, $this->auth_user, 'avatar', false );
+      if( $ret['success'] == true )
+      {
+        // Clear the user to get rid of cached data
+        $user_id = $this->auth_user->id;
+        $this->auth_user->clear();
+        $this->auth_user->read( $user_id );
+        if($this->auth_user->avatarFile()->isImage())
+        {
+          $this->auth_user->avatarFile()->createThumb(120, './application/files/avatar.png');
+          $this->auth_user->avatarFile()->release();
+          $this->auth_user->avatar_type = htw_user::$_AVATAR_TYPES['Hiretheworld'];
+        }
+      }
+    }
+
+    // Update user's keywrod_descriptions list
+    if( !empty($results->headline) && !empty( $results->specialties) )
+      $this->auth_user->keyword_description = $results->headline.': '.$results->specialties;
+    elseif( !empty($results->headline) )
+      $this->auth_user->keyword_description = $results->headline;
+    elseif( !empty($results->specialties) )
+      $this->auth_user->keyword_description = $results->specialties;
+
+    // Update user's about
+    if( !empty($results->summary) )
+      $this->auth_user->about = $results->summary;
+    elseif( !empty($results->headline) && !empty( $results->specialties) )
+      $this->auth_user->about = $results->headline.': '.$results->specialties;
+    elseif( !empty($results->headline) )
+      $this->auth_user->about = $results->headline;
+    elseif( !empty($results->specialties) )
+      $this->auth_user->about = $results->specialties;
+
+    if( !empty($results->id) )
+      $this->auth_user->li_id = $results->id;
+    $this->auth_user->save();
+    $this->auth_user->updateProfileCompleteness();
+    $this->session->set_usermsg(2, 'Congratulations - you just imported your LinkedIn profile to HiretheWorld! You can do this again anytime you update your LinkedIn profile.');
+    redirect('home/blank?li_import=true', true);
+  }
+
+
+  /*
+  * Update the user's vo_last_update
+  * field and redirect to tools
+  */
+  public function downloadVOA()
+  {
+    if( !$this->auth_user->loggedIn() )
+    {
+      redirect('home');
+    }
+    $this->auth_user->vo_last_update = date('Y-m-d H:i:s');
+    $this->auth_user->save();
+    redirect('tools');
   }
 
 

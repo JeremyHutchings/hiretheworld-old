@@ -24,6 +24,7 @@ class Ajax extends CI_Controller {
    */
   public function pollMsgs()
   {
+    $data = new stdClass();
     $data->loggedIn = (bool)$this->auth_user->loggedIn();
     if ($data->loggedIn)
     {
@@ -35,6 +36,21 @@ class Ajax extends CI_Controller {
       // separated here to save some queries if we're not logged in
       $data->newMessages = 0;
       $data->newNotifications = 0;
+    }
+
+    if($this->auth_user->exists() && !$this->auth_user->isHacked())
+    {
+      $servertime = DateTime::createFromFormat('Y/n/j G:i:s', $this->input->get('time'), new DateTimeZone('UTC'));
+      $time_off = $servertime->getTimestamp() - time();
+      $this->auth_user->time_offset = $time_off;
+      $tz = $this->input->get('timezone');
+      $tz /= 60;
+      if($tz >= 0)
+        $this->auth_user->timezone = 'UTC-'.$tz;
+      else
+        $this->auth_user->timezone = 'UTC+'.abs($tz);
+
+      $this->auth_user->save();
     }
 
     // simple enough not to load a view
@@ -312,8 +328,23 @@ Email='.$this->auth_user->email_address;
 
   }
 
+  // Verifies the user if "yes" is clicked on the "Have you been
+  // receiving our emails" dialogue.
+  public function verifyEmail()
+  {
+    if (!$this->auth_user->exists())
+    {
+      return;
+    }
+
+    $this->auth_user->activate(implode('.', array(md5($this->auth_user->user_name), $this->auth_user->id)));
+    $data['success'] = true;
+    $data['data'] = json_encode($data);
+    $this->load->view('ajax-response', $data);
+  }
+
   // Returns a json object of current location
-  // based on the current iplocation of the suer
+  // based on the current iplocation of the user
   public function getLocationByIP()
   {
     $this->load->library('ip_validation');
@@ -357,7 +388,10 @@ Email='.$this->auth_user->email_address;
       $this->load->view('ajax-response', $data);
     }
     if( ($receiver = socialclick::getReceiver( $url, $this->sc->page )) !== false )
+    {
       $this->sc->receiver_id = $receiver->id;
+      $this->sc->source_id = socialclick::getSourceId($url, $this->sc->page);
+    }
     else
     {
       $data['ret'] = false;
@@ -472,5 +506,64 @@ Email='.$this->auth_user->email_address;
     delete_cookie($name);
   }
 
+  /*
+  * Save that a user decided to close
+  * the social connect help
+  */
+  public function closeSocialHelp()
+  {
+    if( $this->auth_user->mustSee('social_connect_help') )
+    {
+      $this->auth_user->recordSystemMessageAction('social_connect_help', 'close');
+    }
+  }
+
+  /**
+   * processAdImpression
+   *
+   * Processes an ad impression for in product ads, requires a posted ad_id
+   */
+  function processAdImpression()
+  {
+    $this->load->model('ad', 'ad', true);
+    $this->ad->read($this->input->post('ad_id'));
+    $this->ad->processInteraction($this->auth_user->id, Ad::$_INTERACTION_TYPES['impression'], $this->input->post('ad_location'));
+  }
+
+  /**
+   * processAdClick
+   *
+   * Processes an ad click for in product ads, requires a posted ad_id
+   */
+  function processAdClick()
+  {
+    $this->load->model('ad', 'ad', true);
+    $this->ad->read($this->input->post('ad_id'));
+    $this->ad->processInteraction($this->auth_user->id, Ad::$_INTERACTION_TYPES['click'], $this->input->post('ad_location'));
+  }
+
+  /**
+  * This function sends back a social widget
+  * in html format
+  */
+  public function getSocialWidget()
+  {
+    $this->history->exclude();
+    $this->load->helper('form');
+
+    // For now, we're only dealing with jobs
+    // but the objectType parameter could be
+    // entry, project, job or user
+    $objectType = $this->input->get('objectType');
+    switch( strtolower($objectType) )
+    {
+      case 'job':
+        $this->load->model( 'job' );
+        $this->job->read( $this->input->get('objectId') );
+        $data['job'] = $this->job;
+        $this->load->view('freelance/jobs/social-bar', $data);
+      break;
+    }
+  }
 }
 ?>

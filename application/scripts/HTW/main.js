@@ -2,12 +2,17 @@ var unreadMessages = 0;
 var unreadNotifications = 0;
 var checkTimeout = 60000;
 var emailValidator;
+var login_status;
 
 //make firefox reload on back
 $(window).unload(function() {});
 
 function checkUserMsgs() {
-  $.getJSON('/ajax/pollMsgs/', function(data) {
+  var d = new Date();
+  var timezone = d.getTimezoneOffset();
+  var time = d.getFullYear() + "/" + (d.getMonth()+1) + "/" + d.getDate() + " " + d.getHours() + ":" + ("0" + d.getMinutes()).slice(-2) + ":" + ("0" + d.getSeconds()).slice(-2);
+
+  $.getJSON('/ajax/pollMsgs/', {'time': time, 'timezone':timezone}, function(data) {
     if (data.loggedIn !== false) {
       unreadMessages = parseInt(data.newMessages, 10);
       unreadMessages = isNaN(unreadMessages) ? 0 : unreadMessages;
@@ -41,20 +46,34 @@ function checkUserMsgs() {
 /* This function spits out the value of a query string parameter, given its name */
 function getParameterByName(name) {
   var match = RegExp('[?&](?:' + name + ')=([^&]*)').exec(window.location.search);
-  return match && decodeURIComponent(match[1].replace(/\+/g, ' '));
+  if( match )
+    return decodeURIComponent(match[1].replace(/\+/g, ' '));
+  else
+    return false;
+
 }
 
 function checkLoginStatus( popup, p_window ) {
   if( popup.closed ) {
-    p_window.location.reload();
+    // If we have a specific login-redirect url, and we know that we have
+    // successfully logged in, then redirect to that url
+    // otherwise, just reload the page
+    if( $('#login-status').val() === 'true' && $('#login-redirect').length )
+      p_window.location.href = $('#login-redirect').val();
+    else
+      p_window.location.reload();
   }
   else
     setTimeout(function(){ checkLoginStatus(popup, p_window); }, 500);
 }
 
 function closeWindow( param ) {
- if( getParameterByName( param ) )
-   window.close();
+  var status = getParameterByName( param );
+  if( status !== false )
+  {
+    window.opener.$('#login-status').val( status );
+    window.close();
+  }
 }
 
 /*
@@ -70,7 +89,7 @@ function hideTopMessages(ev) {
 function getTopMessages(ev) {
   var dd = $('#messagesDropdown');
   if (dd.is(':hidden')) {
-    dd.load('/messages/showUnread')
+    dd.load('/messages/showUnread/')
       .hover(function() {
         dd.show();
       }, hideTopMessages)
@@ -78,6 +97,9 @@ function getTopMessages(ev) {
   }
 }
 
+/*
+ * Displays the email confirmation fallr.
+ */
 function confirmEmail() {
   $.get('/ajax/form', {
       form_name: 'users/confirm-email'
@@ -99,7 +121,7 @@ function confirmEmail() {
  * Hide the top nav header notifications dropdown
  */
 function hideTopNotifications(ev) {
-  $('#notificationsDropdown').unbind('hover').hide();
+  $('#notificationsDropdown').hide();
 }
 /*
  * Show the top nav header notifications dropdown, if
@@ -108,7 +130,7 @@ function hideTopNotifications(ev) {
 function getTopNotifications(ev) {
   var dd = $('#notificationsDropdown');
   if (dd.is(':hidden')) {
-    dd.load('/notifications/showUnread')
+    dd.load('/notifications/showUnread/')
       .hover(function() {
         dd.show();
       }, hideTopNotifications)
@@ -314,7 +336,7 @@ $(function() {
   displayNotificationMessage();
   displaySystemMessage();
   displayFallr();
-  closeWindow( 'fb_login|li_import' );
+  closeWindow( 'fb_login|li_import|social_connect' );
   replaceDummyButtons();
 
   $('a#confirm-email').live('click', function(ev) {
@@ -506,8 +528,14 @@ $(function() {
     return false;
   });
 
+  // prevent default for no-click
+  $('a.action.no-click').click(function(ev) {
+    ev.preventDefault();
+    return false;
+  });
+
   //disable clicking buttons multiple times.
-  $('a.action:not(.multi-click, .disabled)').click(function(ev){
+  $('a.action:not(.multi-click, .disabled, .no-click)').click(function(ev){
     var dummyButton = $('<a href="#" class="'+$(this).attr('class')+' current dummy-button"></a>');
     dummyButton.html($(this).html());
     $(this).before(dummyButton);

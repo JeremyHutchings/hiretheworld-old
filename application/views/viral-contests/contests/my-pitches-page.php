@@ -201,7 +201,7 @@
         <div class="portalContent">
           <div class="span-16 pitch_left">
             <strong>Posted by: </strong>
-              <a href="<?= site_url('profile/'.$pitch->user()->_html->user_name) ?>" title="view profile">
+              <a href="<?= profileLink($pitch->user()) ?>" title="view profile">
                 <?= $pitch->user()->_html->user_name ?>
               </a>
             <strong class="prepend-2">Submitted on: </strong>

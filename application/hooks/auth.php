@@ -30,10 +30,12 @@ function load_user()
 
     if(!$ci->input->is_ajax_request())
       $ci->session->add_event('Log in', array());
+
     // If we're logged in as Admin ( admin_id is set in the session ),
-    // but we're looking into someone else's account
-    // Then do not update the auth_users' last_active date.
-    if( !$ci->auth_user->isHacked() )
+    // but we're looking into someone else's account, then do not update
+    // the auth_users' last_active date.  Also don't update the last
+    // active date if this is an ajax request.
+    if ((!$ci->auth_user->isHacked()) && (!$ci->input->is_ajax_request()))
     {
       $ci->auth_user->recordActivity();
     }
@@ -44,5 +46,49 @@ function load_user()
       redirect('/users/logout/');
     }
 
+  }
+}
+
+/**
+ * mechanism for automatically verifying emails
+ *
+ * Function checks if the 'em' and 'ce' fields are available
+ * in the query string.  If so, it uses these fields to try and
+ * auto-verify the active user's email.
+ *
+ * @param void
+ * @return void
+ */
+function verifyUserEmail()
+{
+  $ci = & get_instance();
+  $get = $ci->input->get('em');
+  $sess = $ci->session->userdata('em');
+
+  if ($ci->auth_user->exists())
+  {
+    $em = "";
+
+    if (!empty($get))
+    {
+      $em = $get;
+    }
+    elseif (!empty($sess))
+    {
+      $em = $sess;
+      $ci->session->unset_userdata('em');
+    }
+
+    if (!$ci->auth_user->confirmed && $em === substr(hash_hmac('md5', $ci->auth_user->email_address, 'HireTheWorld'), 0, 6))
+    {
+      $array = array(md5($ci->auth_user->user_name), $ci->auth_user->id);
+      $data = implode('.', $array);
+      $ci->auth_user->activate($data);
+    }
+  }
+
+  elseif (!empty($get))
+  {
+    $ci->session->set_userdata('em', $get);
   }
 }

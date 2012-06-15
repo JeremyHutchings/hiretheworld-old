@@ -89,6 +89,30 @@ class Assignments extends CI_Controller
     $this->mine();
   }
 
+  /**
+   * confirm unverified warning (for freelancer)
+   *
+   * $id is the assignment id
+   *
+   * @param integer
+   */
+  public function confirmUnverifiedWarning($id)
+  {
+    if (!$this->auth_user->exists())
+    {
+      return;
+    }
+
+    $this->assignment->read($id);
+    if ((!$this->assignment->exists()) || ($this->auth_user->id != $this->assignment->provider()->id))
+    {
+      return;
+    }
+
+    $this->assignment->warn_unverified = 0;
+    $this->assignment->save();
+  }
+
   public function view($id)
   {
     if( $this->auth_user->inContract($id) or $this->auth_user->isAdministrator() )
@@ -240,6 +264,18 @@ class Assignments extends CI_Controller
         break;
     }
 
+    $this->load->model('paymentmethod', 'paymentMethod', true);
+
+    $unverified_payment_methods = $assignment->client()->getUnverifiedPaymentMethods();
+    if ($assignment->application()->terms()->isHourly())
+    {
+      $should_verify = (count($unverified_payment_methods) > 0);
+    }
+    else
+    {
+      $should_verify = ($assignment->systemProject()->project_has_unverified_funds != 0);
+    }
+
     $data['employer_id'] = $employer_id;
     $data['freelancer_id'] = $freelancer_id;
     $data['project_id'] = $project_id;
@@ -247,6 +283,9 @@ class Assignments extends CI_Controller
     $data['ledger'] = $ledger;
     $data['fixed_bid'] = $fixed_bid;
     $data['terms'] = $terms;
+
+    $data['should_verify'] = $should_verify;
+    $data['unverified_payment_methods'] = ($this->auth_user->id == $employer_id) ? $unverified_payment_methods : array();
 
     $data['invoice'] = $this->invoice;
     $data['invoices'] = Invoice::projectInvoices($project_id);
@@ -395,9 +434,8 @@ class Assignments extends CI_Controller
   private function getWeek($date)
   {
     $date = strtotime($date);
-    $day_of_week = date('w', $date);
-    $start_time = date('Y-m-d 00:00:00', strtotime('-' . $day_of_week . 'days', $date));
-    $end_time = date('Y-m-d 23:59:59', strtotime('+' . 7-$day_of_week . 'days', $date));
+    $start_time = date('Y-m-d 00:00:00', strtotime('monday this week', $date));
+    $end_time = date('Y-m-d 23:59:59', strtotime('sunday this week', $date));
     return array('start'=> $start_time, 'end'=> $end_time);
   }
 
@@ -450,6 +488,16 @@ class Assignments extends CI_Controller
       $today_start = date('Y-m-d 00:00:00', strtotime($start_date));
       $today_end = date('Y-m-d 23:59:59', strtotime($start_date));
 
+      // Convert everything to UTC
+      $start_date = date('Y-m-d H:i:s', strtotime($start_date));
+      $start_date = convertLocaltoUTCString($start_date);
+
+      $today_start = convertLocaltoUTCString($today_start);
+      $today_end = convertLocaltoUTCString($today_end);
+
+      $start_time = convertLocaltoUTCString($start_time);
+      $end_time = convertLocaltoUTCString($end_time);
+
       $this->load->model_temp('systemlog');
 
       $messages = $this->assignment->getWorkdiary($today_start, $today_end, $page);
@@ -460,6 +508,7 @@ class Assignments extends CI_Controller
       {
         $updates = $this->assignment->getClosestUpdate($today_start, $this->input->get('direction'));
 
+
         if( count($updates['result']) > 0 )
         {
           $messages = $updates['result'];
@@ -467,8 +516,8 @@ class Assignments extends CI_Controller
 
           $output['new_date'] = date('F d,Y', strtotime($updates['new_date']));
 
-          $today_start = date('Y-m-d 00:00:00', strtotime($output['new_date']));
-          $today_end = date('Y-m-d 23:59:59', strtotime($output['new_date']));
+          $today_start = $updates['day_start'];
+          $today_end = $updates['day_end'];
 
           if( $time_scale == 'day' )
           {
@@ -491,7 +540,13 @@ class Assignments extends CI_Controller
       }
 
       // @TODO check for more system messages.
-      $file_uploads = $application->logMessageList(SystemLog::getMessageOffset('Contract', Contract::$_LOG_TYPES['file_uploaded']), null, array('object_key'=> $application->id, 'modified >=' => $today_start, 'modified <=' => $today_end));
+      $messages_start = count($messages) > 1 ? $messages[count($messages) - 1]->timestamp : $today_start;
+      $messages_end = count($messages) ? $messages[0]->timestamp : $today_end;
+
+      $file_uploads = $application->logMessageList(
+        SystemLog::getMessageOffset('Contract', Contract::$_LOG_TYPES['file_uploaded']),
+        null,
+        array('object_key'=> $application->id, 'modified >=' => convertUTCtoLocalString($messages_start, 'Y-m-d H:i:s', true), 'modified <=' => convertUTCtoLocalString($today_end, 'Y-m-d H:i:s', true)));
 
       if( $file_uploads )
       {
@@ -501,21 +556,48 @@ class Assignments extends CI_Controller
 
       // Check if updates belong in the same group
       // timetotals contains total time for each working period
+      // first record is defaulted to 0
       $timeTotals = array();
+      $timeTotals[] = (object)array(
+        'total' => 0,
+        'overtime' => 0
+      );
+
+      $ot_times = array();
+
       $last_message = null;
       $last_start_timestamp = null;
 
       //grouped_updates is in descending order and contains all the records
-      //working_hours is in ascending order and contains only the generated start/stop records
       $grouped_updates = array();
 
       // We will add the last end record to working_hours at the end of this for each
-      $end_record = null;
+      $added_end_record = false;
+
+      $time_worked = $this->assignment->timeWorked(null, false, $today_end, $page);
+      $running_total = $time_worked->sum;
+      $cap = $this->assignment->contract_terms()->workload * 60 * 60;
 
       foreach( $messages  as $key => $message)
       {
+        // this is a system message
+        //  make it into a workdiary object
+        if( isset($message->object_key) )
+        {
+          $message = (object)array(
+            'status'       => 3,
+            'type'         => workdiary::$_TYPES['system'],
+            'timestamp'    => convertLocaltoUTCString($message->modified, 'Y-m-d H:i:s', true),
+            'message_type' => $message->message_type,
+            'object_key'   => $message->object_key,
+            'object_type'  => $message->object_type,
+            'message_text' => $message->message_text);
+
+          $messages[$key] = $message;
+        }
+
         // if this is the first record add the end time
-        if( count($grouped_updates) == 0 && isset($message->end_timestamp) )
+        if( (!$added_end_record || count($grouped_updates) == 0) && isset($message->end_timestamp) )
         {
           //create stop record
           $stop = (object)array(
@@ -523,11 +605,18 @@ class Assignments extends CI_Controller
               'type'      => workdiary::$_TYPES['stop'],
               'timestamp' => $message->end_timestamp);
 
-          $grouped_updates[] = $stop;
-          $timeTotals[] = strtotime($stop->timestamp);
+          // Push stop timestamp to the front of the array
+          array_unshift($grouped_updates, $stop);
+
+          $added_end_record = true;
         }
 
-        if( abs(strtotime($message->end_timestamp) - strtotime($last_start_timestamp)) > 30 && $last_start_timestamp != null && $message->end_timestamp != null)
+        // Puts the start/end timestamps if there is a gap between the updates
+        if( isset($message->end_timestamp)
+            && abs(strtotime($message->end_timestamp) - strtotime($last_start_timestamp)) > 30
+            && $last_start_timestamp != null && $message->end_timestamp != null
+            && strtotime($message->end_timestamp) < strtotime($last_start_timestamp)
+          )
         {
           //create stop/start records
           $start = (object)array(
@@ -544,12 +633,12 @@ class Assignments extends CI_Controller
           $grouped_updates[] = $start;
           $grouped_updates[] = $stop;
 
-          // calculate the total time now that we have a start record
-          $last_end = end($timeTotals);
-          $timeTotals[key($timeTotals)] = $last_end - strtotime($start->timestamp);
-
-          // add the new end time to our timeTotal list
-          $timeTotals[] = strtotime($stop->timestamp);
+          // A new start time has been created we need to create a new total
+          // time tracker for this interval.
+          $timeTotals[] = (object)array(
+            'total' => 0,
+            'overtime' => 0
+          );
         }
 
         // We have to check for isset() because $message could be a systemlog not a workdiary object
@@ -579,7 +668,7 @@ class Assignments extends CI_Controller
               $grouped_updates[] = $message;
           }
         }
-        else
+        elseif ($message->type != workdiary::$_TYPES['time'])
         {
           $grouped_updates[] = $message;
         }
@@ -588,6 +677,55 @@ class Assignments extends CI_Controller
 
         if( isset($message->start_timestamp) )
           $last_start_timestamp = $message->start_timestamp;
+
+        // If the message has start/end timestamp we add the time difference to
+        // the total time for this interval.
+        if( (isset($message->end_timestamp) && isset($message->start_timestamp)) || $message->type == WorkDiary::$_TYPES['auto'] )
+        {
+          // If the message is an auto update with no start/end timestamp we use 
+          // the recorded interval for that update [Controller screenshot settings
+          //but freelance did not take a screenshot]
+          if( $message->type == WorkDiary::$_TYPES['auto'] && !isset($message->start_timestamp) )
+            $interval = $message->interval / 1000;
+          else
+            $interval = strtotime($message->end_timestamp) - strtotime($message->start_timestamp);
+
+          if($interval > 0)
+          {
+            $running_total -= $interval;
+
+            if($message->overtime == 1)
+            {
+              $normal = 0;
+              $ot = $interval;
+              if( $running_total < $cap )
+              {
+                if( $cap - $running_total < $interval )
+                {
+                  $normal = $cap - $running_total;
+                  $ot = $interval - $normal;
+                }
+                else
+                {
+                  $normal = $interval;
+                  $ot = 0;
+                }
+              }
+
+              $ot_times[$message->id] = (object)array(
+                'normal'   => $normal,
+                'overtime' => $ot
+              );
+
+              $timeTotals[count($timeTotals) - 1]->overtime += $ot;
+              $timeTotals[count($timeTotals) - 1]->total += $normal;
+            }
+            else
+            {
+              $timeTotals[count($timeTotals) - 1]->total += $interval;
+            }
+          }
+        }
 
         // this is the last message assume that the start time is now
         if( $message == end($messages) )
@@ -602,28 +740,56 @@ class Assignments extends CI_Controller
                 'timestamp' => $message->start_timestamp);
 
             $grouped_updates[] = $start;
+          }
+          elseif( isset($last_start_timestamp) )
+          {
+            $start = (object)array(
+                'interval'  => 0,
+                'status'    => 3,
+                'comment'   => null,
+                'type'      => workdiary::$_TYPES['start'],
+                'timestamp' => $last_start_timestamp);
 
-            $last_end = end($timeTotals);
-            $timeTotals[key($timeTotals)] = $last_end - strtotime($start->timestamp);
+            if( $message->type == workdiary::$_TYPES['system'] )
+            {
+              $grouped_updates[count($grouped_updates) - 1] = $start;
+              $grouped_updates[] = $message;
+            }
+            else
+            {
+              if( strtotime($start->timestamp) <= strtotime($message->timestamp) )
+              {
+                $grouped_updates[] = $start;
+              }
+              else
+              {
+                $grouped_updates[count($grouped_updates) - 1] = $start;
+                $grouped_updates[] = $message;
+              }
+            }
           }
         }
       }
 
       $data['work_diary'] = $grouped_updates;
       $data['end_time_totals'] = $timeTotals;
-      $data['selected_date'] = ( isset($output['new_date']) ) ? $output['new_date'] : $start_date;
+      $data['selected_date'] = ( isset($output['new_date']) ) ? convertUTCtoLocalString($output['new_date'], 'F j, Y') : convertUTCtoLocalString($start_date);
       $data['start_date'] = $start_time;
       $data['end_date'] = $end_time;
       $data['working_times'] = $this->assignment->calculateWorkingPercents($start_time, $end_time, $time_scale);
       $data['assignment'] = $this->assignment;
       $data['job'] = $application->job();
       $data['scale'] = $time_scale;
-      $data['updateObject'] = $this->workdiary;
+      $data['updateObject'] = $this->load->model_temp('workdiary', true);
       $data['page'] = $page;
-
+      $data['time_worked'] = $time_worked;
+      $data['ot_times'] = $ot_times;
+      $data['cap'] = $cap;
 
       $output['workdiary'] = $this->load->view('freelance/assignments/timeline_ajax', $data, true);
-      $output['graph'] = $this->load->view('freelance/assignments/timeline_graph', $data, true);
+
+      if( !$this->input->get('no_graph')  )
+        $output['graph'] = $this->load->view('freelance/assignments/timeline_graph', $data, true);
 
       $view_data['data'] = json_encode($output);
       $this->load->view('ajax-response', $view_data);
@@ -637,8 +803,8 @@ class Assignments extends CI_Controller
    */
   private function sort_updates($a, $b)
   {
-    $a_compare = ( isset($a->modified) ) ? strtotime($a->modified) : strtotime($a->timestamp);
-    $b_compare = ( isset($b->modified) ) ? strtotime($b->modified) : strtotime($b->timestamp);
+    $a_compare = ( isset($a->modified) ) ? strtotime(convertLocaltoUTCString($a->modified, 'Y-m-d H:i:s', true)) : strtotime($a->timestamp);
+    $b_compare = ( isset($b->modified) ) ? strtotime(convertLocaltoUTCString($b->modified, 'Y-m-d H:i:s', true)) : strtotime($b->timestamp);
 
     if( $a_compare == $b_compare )
     {
@@ -653,7 +819,6 @@ class Assignments extends CI_Controller
 
   public function timeline($id, $date = null, $scale = 'day')
   {
-
     if( $this->auth_user->inContract($id) or $this->auth_user->isAdministrator() )
     {
       $this->assignment->read($id);
@@ -681,6 +846,7 @@ class Assignments extends CI_Controller
       $data['page'] = 'timeline';
       $data['view'] = 'assignments/view';
       $data['page_title'] = 'Contract &raquo; ' .$this->assignment->application()->_html->title();
+      $data['tab_header'] = 'Project Timeline';
       $data['page_description'] = '';
 
       $this->load->view('includes/main', $data);
@@ -689,6 +855,60 @@ class Assignments extends CI_Controller
     {
       $this->session->set_usermsg(9, 'Please log in as this job\'s employer or freelancer before viewing this page.');
       redirect('users/login');
+    }
+  }
+
+  /**
+   * changeCap
+   *
+   * Changes the hourly cap for a specific assignment. Cap value is is passed in
+   * hours.
+   *
+   * @param  integer  $assignment_id [description]
+   * @param  boolean $isAjax        [description]
+   */
+  public function changeCap($assignment_id, $isAjax = false)
+  {
+    $this->assignment->read($assignment_id);
+
+    $success = false;
+    if($this->assignment->exists() && ($this->auth_user->owns($this->assignment->job()) or $this->auth_user->isAdministrator()) )
+    {
+      $terms = $this->assignment->contract_terms();
+
+      $workload = $this->input->post('workload');
+      if( $this->input->post('workload_setting') == 'u' )
+      {
+        $workload = 0;
+      }
+      else
+      {
+        $min = $this->assignment->timeWorked()->sum + ($terms->interval / 1000);
+        $workload = ($workload * 60 * 60 > $min || empty($workload))  ? $workload : $terms->workload;
+      }
+
+      $terms->workload = $workload;
+      $terms->save();
+
+      $this->assignment->adjustUpdates();
+
+      $success = true;
+      $data['workload'] = $workload;
+    }
+
+    if( $isAjax )
+    {
+      $data['success'] = $success;
+      $data['data'] = json_encode($data);
+      $this->load->view('ajax-response', $data);
+    }
+    else
+    {
+      if($success)
+        $this->session->set_usermsg(2, 'You have successfully change the maximum hourly limit for this contract.');
+      else
+        $this->session->set_usermsg(9, 'There was an error when changing the hourly cap, please try again.');
+      redirect('freelance/assignments/timeline/' . $this->assignment->id);
     }
   }
 
@@ -737,8 +957,6 @@ class Assignments extends CI_Controller
         $this->assignment->percent_complete = $this->workdiary->percent_complete;
         $this->assignment->save();
       }
-
-
 
       if( $isAjax )
       {
@@ -1105,6 +1323,13 @@ class Assignments extends CI_Controller
     {
       $this->assignment->read($id);
 
+      if (!empty($this->assignment->end_date))
+      {
+        $this->session->set_usermsg(4, 'This assignment has already been ended.');
+        redirect('freelance/assignments/payments/' . $this->assignment->id);
+        return;
+      }
+
       if ($this->auth_user->owns($this->assignment->job()))
       {
         $this->load->model('reason', 'reason', true);
@@ -1414,7 +1639,7 @@ class Assignments extends CI_Controller
           if (($escrow_ok === false) && Ledger::ge($this->invoice->rawTotal(), Operation::$_MIN_IMMEDIATE_AMOUNT))
           {
             // payment failed
-            $this->invoice->setStatus(Ledger::$_STATUS['cancelled']);
+            $this->invoice->setStatus('cancelled');
             $this->invoice->action |= Invoice::$_ACTION['flag_fail'] | Invoice::$_ACTION['rel_system'];
             $this->invoice->save();
 
@@ -1425,7 +1650,7 @@ class Assignments extends CI_Controller
             if ($escrow_ok)
             {
               // payment completed
-              $this->invoice->setStatus(Ledger::$_STATUS['completed']);
+              $this->invoice->setStatus('completed');
               $this->invoice->save();
             }
 
@@ -1510,7 +1735,7 @@ class Assignments extends CI_Controller
           if (($escrow_ok === false) && Ledger::ge($this->invoice->rawTotal(), Operation::$_MIN_IMMEDIATE_AMOUNT))
           {
             // escrow funding failed
-            $this->invoice->setStatus(Ledger::$_STATUS['cancelled']);
+            $this->invoice->setStatus('cancelled');
             $this->invoice->action |= Invoice::$_ACTION['flag_fail'] | Invoice::$_ACTION['rel_system'];
             $this->invoice->save();
 
@@ -1521,7 +1746,7 @@ class Assignments extends CI_Controller
             if ($escrow_ok)
             {
               // escrow funding completed
-              $this->invoice->setStatus(Ledger::$_STATUS['completed']);
+              $this->invoice->setStatus('completed');
               $this->invoice->save();
             }
 
@@ -1755,7 +1980,7 @@ class Assignments extends CI_Controller
               $this->auth_user->hasAdmin()
             )
           {
-            $this->invoice->setStatus(Ledger::$_STATUS['cancelled']);
+            $this->invoice->setStatus('cancelled');
 
             if ($this->auth_user->owns($this->assignment->job()))
             {
@@ -2214,6 +2439,13 @@ class Assignments extends CI_Controller
     $this->load->model('reason', 'reason', true);
     $this->assignment->read($id);
 
+    if (!empty($this->assignment->end_date))
+    {
+      $this->session->set_usermsg(4, 'This assignment has already been ended.');
+      redirect('freelance/assignments/payments/' . $this->assignment->id);
+      return;
+    }
+
     if ($this->auth_user->owns($this->assignment->job()))
     {
       // sanitize payment amount
@@ -2315,8 +2547,20 @@ class Assignments extends CI_Controller
         Ledger::reverseTransactionIds($proposed_ids);
         Invoice::cancelByTransactionId($proposed_ids);
 
-        // decline any proposed payment requests
+        // decline any proposed payment requests excluding any autobill invoices
+        $this->load->helper('array');
+        $autobill_invoices = Invoice::projectAutobillInvoices($project_id);
+        $autobill_invoice_ids = extract_subelements_from_array($autobill_invoices, 'id');
+
+        // If we pass an empty array it will get all transaction ids in the table.
+        if( count($autobill_invoice_ids) )
+          $autobill_transactions = Ledger::listTransactionIds(false, false, false, false, false, false, $autobill_invoice_ids, false, null);
+        else
+          $autobill_transactions = array();
+
         $proposed_ids = Ledger::listTransactionIds(array($data['employer_id'], $data['freelancer_id']), $data['project_id'], false, Ledger::$_STATUS['proposed'], null, false, false, false, Ledger::$_ATTR['cancelled'] | Ledger::$_ATTR['completed'] | Ledger::$_ATTR['reversed']);
+        $proposed_ids = array_diff($proposed_ids, $autobill_transactions);
+
         Ledger::rejectTransfer($proposed_ids);
         Invoice::cancelByTransactionId($proposed_ids);
 

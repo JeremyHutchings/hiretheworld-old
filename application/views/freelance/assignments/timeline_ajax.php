@@ -22,11 +22,9 @@
             End time - <?= date('g:ia', strtotime($updateObject->timestamp)) ?>
           </div>
           <div class="total">
-            <? $hours = (int)($end_time_totals[$end_time_number] / 3600) ?>
-            <? $minutes = ((($end_time_totals[$end_time_number] / 3600) - $hours) * 60)?>
-            <? if( $hours < 24 ) : ?>
-              <img src="/application/images/icon/timeline-clock-total.png" class="endtime-clock-icon" />Total: <?= ($hours == 1) ? $hours . ' hour' : (($hours > 1 ) ? $hours . ' hours' : '') ?> <?= ($hours > 0 && $minutes > 0) ? ' and ' : '' ?> <?= ($minutes > 0) ? round($minutes) . ' mins' : '' ?>
-            <? endif ?>
+            <img src="/application/images/icon/timeline-clock-total.png" class="endtime-clock-icon" />Total:
+            <? $total_time = $end_time_totals[$end_time_number]; ?>
+            <?= secondsToString($total_time->total)->string ?><? if( $total_time->overtime > 30) : ?>, <span class="overtime"><?= secondsToString($total_time->overtime)->string ?> overtime</span><? endif ?>
           </div>
         </div>
         <? $end_time_number++; ?>

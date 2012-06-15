@@ -9,13 +9,13 @@
  */
 class contract_terms extends BaseModel
 {
-  /** 
-   * @var {integer} unique record id 
+  /**
+   * @var {integer} unique record id
    * @access public
    */
   public $id;
 
-  /** 
+  /**
    * @var {integer} contract id.
    * @access public
    * @todo  rename to contract_id
@@ -23,16 +23,16 @@ class contract_terms extends BaseModel
   public $application_id;
 
   /**
-   * @var {date} the date the contract terms were proposed 
+   * @var {date} the date the contract terms were proposed
    * @access public
    */
   public $date;
 
   /**
    * @var {integer} an id of the comment that was posted with this contract proposal
-   * @access public 
+   * @access public
    */
-  public $comment_id;
+  //public $comment_id;
 
   /****** Contract terms *******/
   /**
@@ -48,10 +48,40 @@ class contract_terms extends BaseModel
   public $upfront_payment;
 
   /**
-   * @var {integer} delivery 
+   * @var {integer} delivery
    * @access public
    */
   public $delivery;
+
+  /**
+   * @var {integer} iNUTS auto-update interval
+   * @access public
+   */
+  public $interval;
+
+  /**
+   * @var datetime How long is this contract good for
+   * @access public
+   */
+  public $expiry_date;
+
+  /**
+   * @var {integer} Person who offered this contract
+   * @access public
+   */
+  public $user_id;
+
+  /**
+   * @var {character} Job type for this contract
+   * @access public
+   */
+  public $job_type;
+
+  /**
+   * @var  {integer} Hours/week for an hourly job
+   * @access  public
+   */
+  public $workload;
 
   /**
    * @var  {integer} Project Timeline settings
@@ -60,19 +90,62 @@ class contract_terms extends BaseModel
   public $project_timeline;
 
   /**
-   * @var {integer} iNUTS auto-update interval
-   * @access public
+   * @var  {datetime} Estimated end date
+   * @access  public
    */
-  public $interval;
+  public $estimated_end_date;
+
+  /**
+   * @var  {string} Position Title
+   * @access  public
+   */
+  public $position_title;
+
+
+  /**
+   * @var  {string} Definition of unit
+   * @access  public
+   */
+  public $unit_name;
+
+  /**
+   * @var bool Is the term system generated?
+   * @access  public
+   */
+  public $auto;
+
 
   // Any NON-DB Attribute MUST start with _
 
+  /** @var static string */
+  static $_HOURLY_TYPE = 'h';
+  /** @var static string */
+  static $_FIXED_BUDGET_TYPE = 'f';
+  /** @var static string */
+  static $_PER_UNIT_TYPE = 'p';
+
   /** @var {array} a list of all fields considered as contract terms. Is being used for loop checks instead of copy-pasted if statements */
   static $_TERMS_FIELDS = array(
-    'bid', 
-    'upfront_payment', 
+    'bid',
+    'upfront_payment',
     'delivery',
-    'project_timeline'
+    'expiry_date',
+    'user_id',
+    'interval',
+    'job_type',
+    'workload',
+    'project_timeline',
+    'estimated_end_date',
+    'position_title',
+    'unit_name',
+    'auto'
+  );
+
+  /** @var {array} job types */
+  static $_JOB_TYPES = array(
+    'h' => 'Hourly Rate',
+    'f' => 'Fixed Budget',
+    'p' => 'Per Unit'
   );
 
   /** @var {array} delivery options */
@@ -83,13 +156,46 @@ class contract_terms extends BaseModel
     4 => '3 to 6 months',
     5 => 'More than 6 months'
   );
-  
+
+  /** @var {array} delivery option in days */
+  static $_DELIVERY_DAYS = array(
+    1 => 7,
+    2 => 30,
+    3 => 90,
+    4 => 180,
+    5 => 360 // more than 6 months, 1 year?
+  );
+
   /** @var static array */
   static $_TIMELINE_SETTINGS = array(
     0 => 'None',
-    1 => 'Random Screen-shots',
-    2 => 'Controlled Screen-shots',
-    3 => 'Text Updates'
+    1 => 'System Controlled Screen-shots',
+    2 => 'Freelancer Controlled Screen-shots',
+    3 => 'Text Updates Only'
+  );
+
+  /** @var static array */
+  static $_TIMELINE_DESCRIPTIONS_FREELANCER = array(
+    0 => 'No screen-shots or text updates. Hours worked are manually reported. Employer must approve work before paying.',
+    1 => 'Screenshots are taken randomly in each interval. Autobilling is active.',
+    2 => 'The freelancer controls when the screenshot is taken in each interval. Autobilling is active.',
+    3 => 'No screen-shots. The freelancer enters regular text updates which appear in your Timeline. Autobilling is active.'
+  );
+
+  /** @var static array */
+  static $_TIMELINE_DESCRIPTIONS_EMPLOYER = array(
+    0 => 'No screen-shots or text updates. Hours worked are manually reported.',
+    1 => 'Screenshots are taken randomly in each interval.',
+    2 => 'The freelancer controls when the screenshot is taken in each interval.',
+    3 => 'No screen-shots. The freelancer enters regular text updates which appear in your Timeline'
+  );
+
+
+  /** @var static array */
+  static $_WORK_LOADS = array(
+    1 => '< 10',
+    2 => '10 to 30 ',
+    3 => '> 30'
   );
 
   /** @var array */
@@ -119,6 +225,17 @@ class contract_terms extends BaseModel
   {
     parent::__construct();
     $this->_table = 'fr_contract_terms';
+  }
+
+
+  public function get( $conditions = null, $order_by = null, $limit = null )
+  {
+    if( !is_null($limit) )
+    {
+      $this->db->limit( $limit );
+    }
+
+    return parent::get( $conditions, $order_by );
   }
 
   /**
@@ -236,6 +353,45 @@ class contract_terms extends BaseModel
     return self::$_DELIVERY[$this->delivery];
   }
 
+  public function isExpired()
+  {
+    if( !$this->exists() )
+      return false;
+
+    return (strtotime($this->expiry_date) < strtotime('now'));
+  }
+
+  /**
+   * Returns 'true' if the job is paid at an hourly rate.
+   *
+   * @return {boolean}
+   */
+  public function isHourly()
+  {
+    return( $this->job_type == self:: $_HOURLY_TYPE );
+  }
+
+  /**
+   * Returns 'true' if the job is paid by a fixed price.
+   *
+   * @return {boolean}
+   */
+  public function isFixed()
+  {
+    return( $this->job_type == self:: $_FIXED_BUDGET_TYPE );
+  }
+
+
+  /**
+   * Returns 'true' if the job is paid per unit.
+   *
+   * @return {boolean}
+   */
+  public function isPerUnit()
+  {
+    return( $this->job_type == self:: $_PER_UNIT_TYPE );
+  }
+
   /**
    * returns the bid description.
    *
@@ -248,23 +404,41 @@ class contract_terms extends BaseModel
     switch($type)
     {
       case 'short':
-        if( $this->job()->isFixed() )
+        if( $this->isFixed() )
+        {
           return 'Fixed - '.money($this->bid);
-        elseif ($this->job()->isHourly() )
+        }
+        elseif ($this->isHourly() )
+        {
           return 'Hourly - '.money($this->bid).'/hour';
-        elseif ($this->job()->isPerUnit() )
-          return 'Per Unit - '.money($this->bid).' / '.(empty($this->job()->unit_name) ? 'unit' : $this->job()->unit_name) ;
+        }
+        elseif ($this->isPerUnit() )
+        {
+          $unit = (isset($this->unit_name)) ? $this->unit_name : (empty($this->job()->unit_name) ? 'unit' : $this->job()->unit_name);
+          return 'Per Unit - '.money($this->bid).' / '. $unit ;
+        }
         else
+        {
           return money($this->bid);
+        }
       case 'full':
-        if( $this->job()->isFixed() )
+        if( $this->isFixed() )
+        {
           return 'Fixed '.money($this->bid).' USD ( '.money(abs($this->upfront_payment)).' Upfront, Delivery in '.$this->delivery().')';
-        elseif ($this->job()->isHourly() )
+        }
+        elseif ($this->isHourly() )
+        {
           return 'Hourly '.money($this->bid).' USD / hour ( Delivery in '.$this->delivery().')';
-        elseif ($this->job()->isPerUnit() )
-          return 'Per Unit - '.money($this->bid).' USD / '.(empty($this->job()->unit_name) ? 'unit' : $this->job()->unit_name).' ( Delivery in '.$this->delivery().')';
+        }
+        elseif ($this->isPerUnit() )
+        {
+          $unit = (isset($this->unit_name)) ? $this->unit_name : (empty($this->job()->unit_name) ? 'unit' : $this->job()->unit_name);
+          return 'Per Unit - ' . money($this->bid) . ' USD / ' . $unit . ' ( Delivery in ' . $this->delivery() . ')';
+        }
         else
+        {
           return money($this->bid).' USD (Delivery in '.$this->delivery().')';
+        }
       default:
         return number_format($this->bid, 2, '.', '');
     }
@@ -288,9 +462,9 @@ class contract_terms extends BaseModel
    *
    * @return {float}
    */
-  public function upfrontPayment($type)
+  public function upfrontPayment()
   {
-    switch ($type)
+    switch ($this->job_type)
     {
       case 'f' :
         if ($this->upfront_payment)
@@ -340,6 +514,48 @@ class contract_terms extends BaseModel
       return 0;
   }
 
+
+  /**
+   * Returns the unit name of the job
+   */
+  public function getUnitName()
+  {
+    $unit = (isset($this->unit_name)) ? $this->unit_name : (empty($this->job()->unit_name) ? 'unit' : $this->job()->unit_name);
+    return $unit;
+  }
+
+ /**
+   * Returns the job budget type (fixed/hourly/per unit).
+   *
+   * @return string
+   */
+  public function type()
+  {
+    if( $this->job_type == self::$_FIXED_BUDGET_TYPE )
+      return 'Fixed Budget';
+    elseif( $this->job_type == self::$_PER_UNIT_TYPE )
+      return 'Per Unit';
+    elseif( $this->job_type == self::$_HOURLY_TYPE )
+      return 'Hourly Rate';
+    else
+      return 'Undefined';
+  }
+
+  /**
+   * returns a CSS class with a background icon indicating this job's type
+   *
+   * @return {string}
+   */
+  public function getTypeIcon()
+  {
+    if( $this->job_type == 'p' )
+      return 'icon-job-per-unit';
+    elseif( $this->job_type == 'h' )
+      return 'icon-job-hourly';
+    else
+      return 'icon-job-fixed';
+  }
+
   /**
    * creates a record in the contract_terms table
    *
@@ -368,8 +584,8 @@ class contract_terms extends BaseModel
       // Additional information and foreign keys
       $this->application_id = $applicationId;
       $this->date = ( is_null($date) ) ? date('Y-m-d H:i:s') : date('Y-m-d H:i:s', strtotime($date));
-      if( is_object($comment) ) $this->comment_id = $comment->getPK();
-      else $this->comment_id = $comment;
+      //if( is_object($comment) ) $this->comment_id = $comment->getPK();
+      //else $this->comment_id = $comment;
 
       // We need a new record
       $this->id = null;

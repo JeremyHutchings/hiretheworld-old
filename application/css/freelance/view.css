@@ -9,3 +9,15 @@
 #facts a:hover {
 	text-decoration: underline;
 }
+
+#page-title
+{
+	margin-top: 10px;
+}
+
+.locked
+{
+  zoom: 1;
+  filter: alpha(opacity=50);
+  opacity: 0.5;
+}

@@ -33,12 +33,34 @@
                   <? endif ?>
                 <? endif ?>
               </div>
+            <?
+              $ci = &get_instance();
+              $freelancer = $ci->load->model_temp('fr_user');
+              $freelancer->read($user->id);
+            ?>
+            <? if ($freelancer->numberOfJobs()): ?>
+              </div>
+              <div class="span-13 absolute" id="country_span">
+                <span class="span-5 last">
+                  <? if( $user->primaryPaymentMethod()->is('active') ): ?>
+                    <img src="<?= site_url('application/images/badges/PV-badge.png') ?>" alt="Verified" title="Payment Method Verified" style="padding-right: 5px; vertical-align: middle; height: 17px" class="payment-verified-icon" />
+                    <span class="green" style="vertical-align: middle">Verified payment method</span>
+                  <? elseif( $user->primaryPaymentMethod()->is('inProgress') ): ?>
+                    <span class="blue">Payment verification in progress</span>
+                  <? else: ?>
+                    <span class="red">No payment method</span>
+                  <? endif ?>
+                </span>
+                <?= $this->load->view('profile/hourly-rate-section'); ?>
+              </div>
+            <? else: ?>
               <?= $this->load->view('profile/hourly-rate-section'); ?>
-            </div>
+              </div>
+            <? endif ?>
             <hr id="country_span_spacer">
             <?= $this->load->view('profile/keywords-section'); ?>
           </div>
-          <? if($edit or !empty($featuredSkills)): ?>
+          <? if($edit or (!empty($featuredSkills) and $user->sectionVisible('skills')) ): ?>
             <h3 class = "span-15 header-lg">FEATURED SKILLS &#38; SERVICES</h3>
             <div id="featured-skills-container">
               <input type="hidden" name="section_name" value="featured_skills" />

@@ -126,6 +126,7 @@ class Project extends BaseProject
     'feature_upgrade'             => 100,   //Contest owner has bought some feature upgrades. Fallback message type for feature upgrades
     'paid_extension'              => 101,   //Contest owner has bought an extension (succeeds feature_upgrade)
     'higher_total_prizes'         => 102,   //Contest owner has bought a prize increase (succeed feature_upgrade)
+    'created_draft_project'       => 108,   //User has created a draft project
     'new_entries'                 => 110,   //Contest has received new entries
     'first_entry'                 => 111,   //Contest has received its first entry
     'feedback_reminder'           => 115,   //Contest has more than 15 entries after 48 hours and no feedback is given
@@ -136,6 +137,7 @@ class Project extends BaseProject
     'files_uploaded'              => 220,   //The first files have been uploaded
     'contest_complete'            => 240,   //Contest Complete.
     'hot_or_not_unlocked'         => 260    //Hot Or Not is unlocked.
+
   );
 
   static $_REFUND_PRIZE_PCT = 0.05;
@@ -1519,6 +1521,9 @@ class Project extends BaseProject
    */
   public function tax($item=null, $state = null)
   {
+    if( !$this->exists() )
+      return false;
+
     $tourney_tax = 0;
     $feature_tax = 0;
     $extension_tax = 0;
@@ -1962,7 +1967,7 @@ class Project extends BaseProject
         $CI->user->read($rating->designer_id);
         $rating->user_name = $CI->user->user_name;
         $rating->score = rating::average(false, $user_id, null, $this->projectwinner->id, $this->id);
-        $rating->comment = $CI->comment->feedbackComments($this->projectwinner->id, $user_type);
+        $rating->comment = $CI->comment->feedbackComments($this->projectwinner->id, config_item('sites')->designtourney, $user_type);
         if (is_object($rating->comment)) $rating->comment = $rating->comment->body; // extracting the comment string from the comment object
         else $rating->comment = null; // if it is not an object, then there is no comments for this rating, so return null
         /*
@@ -2290,6 +2295,9 @@ class Project extends BaseProject
    */
   public function getContestType()
   {
+    if( !$this->exists() )
+      return false;
+
     $query = 'SELECT `type` FROM categories c
         INNER JOIN dt_project_types pt ON pt.category_id = c.id
         INNER JOIN dt_projects p ON p.project_type_id = pt.id
@@ -2306,6 +2314,9 @@ class Project extends BaseProject
    */
   public function getContestTypeName()
   {
+    if( !$this->exists() )
+      return false;
+
     $query = 'SELECT pt.`name` FROM categories c
         INNER JOIN dt_project_types pt ON pt.category_id = c.id
         INNER JOIN dt_projects p ON p.project_type_id = pt.id
@@ -2751,20 +2762,37 @@ class Project extends BaseProject
   }
 
   /**
-  * Set the project featured status to true if the budget type is Pro
-  *
-  * @return bool
-  */
+   * See superclass documentation.
+   *
+   * @return int
+   */
+  public function project_get_visible()
+  {
+    // if an owner url page redirect exists, then we should not show the
+    // contest in browse
+    if (!empty($this->owner_url_page_redirect))
+    {
+      return 0;
+    }
+
+    return parent::project_get_visible();
+  }
+
+  /**
+   * Set the project featured status to true if the budget type is Pro
+   *
+   * @return bool
+   */
   public function project_get_featured()
   {
     return $this->getBudgetNameFromID()->name == 'Pro';
   }
 
   /**
-  * Set the project highlight status to true if the budget type is Pro
-  *
-  * @return bool
-  */
+   * Set the project highlight status to true if the budget type is Pro
+   *
+   * @return bool
+   */
   public function project_get_display()
   {
     return $this->getBudgetNameFromID()->name == 'Pro';

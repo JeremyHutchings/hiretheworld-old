@@ -10,17 +10,21 @@ class Tasks extends CI_Controller {
     ini_set('memory_limit', '256M');
   }
 
-  function sendEmails( $verification = null )
+  function sendEmails($verification = null)
   {
     // UPC code of crystal light.
     if( $verification != '6810006839' )
       return;
+
     if ( ENVIRONMENT == 'production' )
+    {
       $config = array(
         'mailtype' => 'html',
         'newline'  => "\r\n"
       );
+    }
     else
+    {
       $config = array(
         'protocol' => 'smtp',
         'smtp_host' => 'ssl://edge27.inmotionhosting.com',
@@ -30,42 +34,106 @@ class Tasks extends CI_Controller {
         'mailtype'=>'html',
         'newline' => "\r\n"
       );
+    }
 
     $this->email->initialize($config);
     $time = time();
-    $this->db->update('email_queue', array('in_process' => $time), array('in_process <' => $time - 60 * 60));
-    $emails = $this->db->from('email_queue')->where('in_process', $time)->get()->result();
-    $processed_email_ids = array();
 
-    foreach( $emails as $key => $email )
+    // Set the in_process time to now for all the queue entries we'll
+    // be trying to process.  If we don't end up processing the message,
+    // the in_process value will be reset to 0.
+    // - limit the number of emails processed per call to this function
+    // - disable retries (failed > 0) for now until we sort out the
+    //   email problem
+    $this->db->update('email_queue', array('in_process' => $time), array('in_process <' => $time - (60 * 60), 'failed' => 0));
+    $emails = $this->db->from('email_queue')->where('in_process', $time)->limit(10000)->get()->result();
+
+    $processed_email_ids = array();
+    $failed_email_ids = array();
+
+    foreach ($emails as $key => $email)
     {
       if (preg_match('/\.disabled$/', $email->to))
       {
         continue;
       }
 
-      // for every 500 emails, extend the execution time limit by 30 seconds
-      if( $key % 500 == 0 )
+      // for every 500 emails, extend the execution time limit by 30
+      // seconds
+      if ($key % 500 == 0)
+      {
         set_time_limit(30);
+
+        // Do database processing in chunks in case we run out of
+        // memory before we reach the end of the function.  The rest of
+        // this condition body is
+
+        // delete all processed emails
+        if (count($processed_email_ids))
+        {
+          $this->db->where_in('id', $processed_email_ids);
+          $this->db->delete('email_queue');
+
+          // reset list
+          $processed_email_ids = array();
+        }
+
+        // increment fail counter for failed emails
+        if (count($failed_email_ids))
+        {
+          $this->db->where_in('id', $failed_email_ids);
+          $this->db->set('failed', 'failed + 1', false);
+          $this->db->update('email_queue');
+
+          // reset list
+          $failed_email_ids = array();
+        }
+
+      }
+
       $this->email->clear(true);
       $this->email->from($email->from, $email->from_label);
       $this->email->to($email->to, $email->to_label);
       $this->email->reply_to($email->reply_to, $email->reply_to_label);
       $this->email->subject($email->subject);
       $this->email->message($email->body);
-      if( !is_null($email->attachment) )
+
+      if (!is_null($email->attachment))
+      {
         $this->email->attach($email->attachment);
-      if( $this->email->send() )
+      }
+
+      if ($this->email->send())
+      {
+        // eventually remove all processed emails from the queue
         $processed_email_ids[] = $email->id;
+      }
+      else
+      {
+        // log failure
+        $failed_email_ids[] = $email->id;
+      }
+
     }
 
-    if( count( $processed_email_ids ) )
+    // delete all processed emails
+    if (count($processed_email_ids))
     {
       $this->db->where_in('id', $processed_email_ids);
       $this->db->delete('email_queue');
     }
 
-    $this->db->update('email_queue', array('in_process'=>0), array('in_process'=>$time));
+    // increment fail counter for failed emails
+    if (count($failed_email_ids))
+    {
+      $this->db->where_in('id', $failed_email_ids);
+      $this->db->set('failed', 'failed + 1', false);
+      $this->db->update('email_queue');
+    }
+
+    // reset in_process to 0 for all remaining emails (excluding failed
+    // emails
+    $this->db->update('email_queue', array('in_process' => 0), array('in_process' => $time, 'failed' => 0));
   }
 
   /**
@@ -718,7 +786,7 @@ class Tasks extends CI_Controller {
     file_put_contents('./mkt/static/includes/credibility_numbers/entries.txt', number_format($row->total));
 
     file_put_contents('./mkt/static/includes/credibility_numbers/entries-per-contest.txt', $this->project->averageEntryCount(true));
-    
+
     file_put_contents('./mkt/static/includes/credibility_numbers/designers-per-contest.txt', $this->project->averageDesignerCount(true));
   }
 
@@ -976,7 +1044,7 @@ class Tasks extends CI_Controller {
 
     //CONTESTS
     $contestReferrals = $this->db->select('i.id AS invoice_id, i.amt_htw, i.project_id, users_referral_connections.*')
-                        ->join('users_referral_connections', 'i.user_id = invitee_id')
+                        ->join('users_referral_connections', 'i.user_id = invitee_id AND deleted = 0')
                         ->join('invoices AS i2', 'i.id = i2.parent_invoice AND (i2.action & ' . (invoice::$_ACTION['enumeration_mask'] | invoice::$_ACTION['referral_payment'] | invoice::$_ACTION['flag_fail'] ) .')= ' . (invoice::$_ACTION['subsystem_referral'] | invoice::$_ACTION['referral_payment']), 'left')
                         ->where('i2.parent_invoice IS NULL')->where('i.status', 1)
                         ->where('(i.action & ' . (invoice::$_ACTION['enumeration_mask'] | invoice::$_ACTION['dc_payment'] | invoice::$_ACTION['flag_fail'] ) .')=', invoice::$_ACTION['subsystem_dc'] | invoice::$_ACTION['dc_payment'])
@@ -986,7 +1054,7 @@ class Tasks extends CI_Controller {
       $invitee = $this->user->read($referral->invitee_id);
       if(strtotime("+3 months", strtotime($invitee->registration_date)) < strtotime("now"))
       {
-        $this->db->delete('users_referral_connections', array('invitee_id' => $referral->invitee_id));
+        $this->db->where('invitee_id', $referral->invitee_id)->update('users_referral_connections', array('deleted' => 1));
       }
       else
       {
@@ -1016,14 +1084,14 @@ class Tasks extends CI_Controller {
     $jobReferrals = $this->db->select('i.id AS invoice_id, i.amt_htw, i.project_id, i.user_id, i.secondary_user_id, users_referral_connections.*')
                     ->join('users_referral_connections', 'i.user_id = invitee_id OR i.secondary_user_id = invitee_id')
                     ->join('invoices AS i2', 'i.id = i2.parent_invoice AND (i2.action & ' . (invoice::$_ACTION['enumeration_mask'] | invoice::$_ACTION['referral_payment'] | invoice::$_ACTION['flag_fail'] ) .')= ' . (invoice::$_ACTION['subsystem_referral'] | invoice::$_ACTION['referral_payment']), 'left')
-                    ->where('i2.parent_invoice IS NULL')->where('i.status', 1)
+                    ->where('i2.parent_invoice IS NULL')->where(array('i.status' => 1, 'users_referral_connections.deleted' => 0))
                     ->where('(i.action & ' . (invoice::$_ACTION['enumeration_mask'] | invoice::$_ACTION['fr_payment'] | invoice::$_ACTION['flag_fail'] ) .')=', invoice::$_ACTION['subsystem_fr'] | invoice::$_ACTION['fr_payment'])
                     ->get('invoices AS i')->result();
     foreach ($jobReferrals as $referral) {
       $invitee = $this->user->read($referral->invitee_id);
       if(strtotime("+3 months", strtotime($invitee->registration_date)) < strtotime("now"))
       {
-        $this->db->delete('users_referral_connections', array('invitee_id' => $referral->invitee_id));
+        $this->db->where('invitee_id', $referral->invitee_id)->update('users_referral_connections', array('deleted' => 1));
       }
       else
       {
@@ -1078,4 +1146,302 @@ class Tasks extends CI_Controller {
     }
 
   }
+
+  /**
+   * Process social auto sharing
+   * subscriptions once a day
+   */
+  public function processAutoShares( $verification =  null )
+  {
+    // UPC code of crystal light.
+    if( $verification != '6810006839' )
+      return;
+
+    // Process only 5 subscriptions at a time
+    $limit = 5;
+
+    $this->load->model( array('subscription', 'systemlog', 'project', 'job', 'entry') );
+    $this->load->model('htw_user', 'user');
+    $this->load->library('bitly');
+    foreach( htw_user::$_SHARE_ACTIONS as $action )
+    {
+      $action = (object) $action;
+      $message_types[] = SystemLog::getMessageOffset('HTW_User', htw_user::$_LOG_TYPES[$action->log_index]);
+    }
+
+    $user_ids = subscription::getSubscribedUsers( $message_types, 'processed ASC' );
+    $subs_processed = 0;
+    foreach( $user_ids as $user_id )
+    {
+      // If we've reached our limit then return
+      if( $subs_processed >= $limit )
+        return;
+      // Get all the autoshare subscriptions for this user
+      $subscriptions = subscription::getSubscriptions( $user_id, $message_types );
+
+      // Loop over the subscriptions, identify the type and share on the
+      // appropriate network, if the user is still connected
+      foreach( $subscriptions as $subs )
+      {
+        // If 24 hours hasn't passed since the last time
+        // we shared on behalf of this guy, then skip him
+        $eligible_time = empty( $subs->processed ) ? 0 : strtotime( '+24 hours', strtotime($subs->processed) );
+        if( $eligible_time > time() )
+          continue;
+        $auto_share_data = array();
+        $this->subscription->clear();
+        $this->subscription->load( $subs );
+
+        $this->user->read( $user_id );
+        if( !$this->user->exists() )
+          break;
+
+        $options['processed'] = $this->subscription->processed;
+        $log_entries = $this->subscription->getLogEntries( $options );
+        //If there has been activity since the last time we ran this subscription
+        if( count($log_entries->data) > 0 )
+        {
+          $auto_share_data = $this->auth_user->autoShareData( $log_entries, $subs->message_type );
+
+          if( count($auto_share_data) && $this->user->isConnected('facebook') )
+          {
+            // Publish to facebook and save a social click
+            if( $this->facebook->publish($auto_share_data['fb']) !== false )
+            {
+              $this->user->autoShared('facebook', $auto_share_data['fb']['link']);
+            }
+          }
+          if( count($auto_share_data) && $this->user->isConnected('twitter') )
+          {
+            if( $this->twitter->tweet($auto_share_data['tw']) !== false )
+            {
+            // Publish to twitter and save a social click
+              $this->user->autoShared('twitter_oauth', $auto_share_data['tw']['link']);
+              $this->user->autoShared('twitter_secret', $auto_share_data['tw']['link']);
+            }
+          }
+          if( count($auto_share_data) && $this->user->isConnected('linkedin') )
+          {
+            if( $this->linkedin->publish($auto_share_data['li']) !== false )
+            {
+            // Publish to linkedin and save a social click
+              $this->user->autoShared('linkedin_oauth', $auto_share_data['li']['link']);
+              $this->user->autoShared('linkedin_secret', $auto_share_data['li']['link']);
+            }
+          }
+        }
+        // Set the processed time
+        $this->subscription->setProcessed(true);
+        $subs_processed++;
+      }
+    }
+    $this->load->helper('email');
+    sendCronEmail(__FUNCTION__, $subs_processed);
+  }
+
+  /**
+   * processPaymentVerificationEmail
+   *
+   * Sends an email to people who have unverified payment methods that haven't verified them after 24 hours.
+   */
+  function processPaymentVerificationEmail ($verification = null)
+  {
+    // UPC code of crystal light.
+    if( $verification != '6810006839' )
+    {
+      return;
+    }
+
+    $this->load->helper('email');
+    $this->load->model('htw_user', 'user', true);
+    $this->load->model('paymentmethod', 'paymentmethod');
+    $this->load->model('subscription', 'subscription');
+    $this->load->model('notification');
+    $this->load->model('systemlog');
+
+    $subscriptions = Subscription::getPendingSubscriptions(null, 10, SystemLog::getMessageOffset('HTW_User', htw_user::$_LOG_TYPES['payment_method_unverified']));
+    $numProcessed = 0;
+
+    foreach($subscriptions as $subscription)
+    {
+      $this->subscription->load($subscription);
+      $this->user->read($this->subscription->user_id);
+
+      $data['user'] = $this->user;
+      $data['recipients'] = $this->user->email_address;
+      $data['subject'] = 'Please Verify Your Payment Method!';
+      $data['paymentMethod'] = $this->paymentmethod->read($this->subscription->object_key);
+      $data['from']['email_address']  = notification::$_CUSTOM_EMAIL;
+      $data['from']['name'] = notification::$_CUSTOM_EMAIL_NAME;
+      $data['reply_to']['email_address']  = 'support@hiretheworld.com';
+      $data['reply_to']['name'] = 'HiretheWorld Team';
+      $data['signature'] = notification::$_CUSTOM_SIGNATURE;
+
+      sendMassEmail('emails/payment-method-added', $data);
+      $numProcessed++;
+      $this->subscription->remove($this->subscription->id);
+    }
+
+    sendCronEmail(__FUNCTION__, $numProcessed);
+  }
+
+
+  function increaseEmailLimit ($verification = null)
+  {
+    // UPC code of crystal light.
+    if( $verification != '6810006839' )
+    {
+      return;
+    }
+
+    /* up people who are hired or won a contest or hired someone or posted a contest with that had a winner to max limit */
+    $this->db->query('UPDATE users
+    JOIN fr_candidates ON users.id = fr_candidates.provider_id AND fr_candidates.status >= 9
+    SET referral_limit = 200
+    WHERE referral_limit < 200');
+
+    $this->db->query('UPDATE users
+    JOIN fr_jobs ON users.id = fr_jobs.owner_id
+    JOIN fr_candidates ON fr_jobs.id = fr_candidates.job_id AND fr_candidates.status >= 9
+    SET referral_limit = 200
+    WHERE referral_limit < 200');
+
+    $this->db->query('UPDATE users
+    JOIN dt_entries ON users.id = dt_entries.designer_id
+    JOIN dt_projects_winners ON dt_projects_winners.entry_id = dt_entries.id
+    SET referral_limit = 200
+    WHERE referral_limit < 200');
+
+    $this->db->query('UPDATE users
+    JOIN dt_projects ON users.id = dt_projects.owner_id
+    JOIN dt_projects_winners ON dt_projects_winners.project_id = dt_projects.id
+    SET referral_limit = 200
+    WHERE referral_limit < 200');
+
+    /* up people who have applied to a job or contest or posted a job to tier 2 */
+    $this->db->query('UPDATE users
+    JOIN fr_candidates ON users.id = fr_candidates.provider_id AND fr_candidates.status < 9
+    JOIN fr_jobs ON fr_candidates.job_id = fr_jobs.id AND fr_jobs.deleted = 0 AND (fr_jobs.status = 4 OR fr_jobs.status = 2)
+    SET referral_limit = 50
+    WHERE referral_limit = 10');
+
+    $this->db->query('UPDATE users
+    JOIN dt_entries ON users.id = dt_entries.designer_id
+    SET referral_limit = 50
+    WHERE referral_limit = 10');
+
+    $this->db->query('UPDATE users
+    JOIN fr_jobs ON users.id = fr_jobs.owner_id AND deleted = 0 AND (fr_jobs.status = 4 OR fr_jobs.status = 2)
+    SET referral_limit = 50
+    WHERE referral_limit = 10');
+
+  }
+
+  /**
+   * Uploads any new jobs from the current day and their corresponding users to zoho
+   */
+  function updateZoho ($verification = null)
+  {
+    // UPC code of crystal light.
+    if( $verification != '6810006839' )
+    {
+      return;
+    }
+    $this->load->model('job');
+
+    //2012-06-07 is the date this feature launched, we did not want to add everything to zoho, just new things
+    $jobs = $this->db->select('project_job_id')->where('project_zoho_id IS NULL')->where(array('project_type' => 3, 'project_modified >=' =>  '2012-06-07', 'project_deleted' => 0, 'project_global_status' => 4))->limit(250)->get('projects')->result();
+    foreach ($jobs as $job) {
+      $job = $this->job->read($job->project_job_id);
+      $job->createZohoPotential();
+    }
+  }
+
+  /**
+   * check avatars
+   *
+   * Check external avatars to see if they are non-default.  Recommended
+   * check frequency is once every 15 minutes.  If the check period is
+   * changed, rate_limit and db_limit should also be changed.
+   *
+   * Only supports gravatar for now.
+   */
+  function checkAvatars($verification = null)
+  {
+    // UPC code of crystal light.
+    if( $verification != '6810006839' )
+    {
+      return;
+    }
+
+    // check users who have been active in the last n days
+    $last_active_days = 30;
+
+    // check users who have not been checked in the last n days
+    $last_check_days = 3;
+
+    // rate limit requests: sleep for n seconds after request
+    $rate_limit = 1;
+
+    // number of users to check per run
+    $db_limit = 300;
+
+    $this->load->model('htw_user', 'user', true);
+
+    // get a list of users who we haven't recently checked for the
+    // existence of non-default external avatars
+    $users = $this->db
+      ->where('avatar_type', 1) // only handle gravatar for now
+      ->where('avatar_custom', 0)
+      ->where('last_active >', date('Y-m-d H:i:s', strtotime("-$last_active_days day")))
+      ->where('(avatar_check_time IS NULL OR avatar_check_time < \'' . date('Y-m-d H:i:s', strtotime("-$last_check_days day")) . '\')')
+      ->order_by('avatar_check_time') // null will be ordered before times
+      ->order_by('last_active', 'DESC')
+      ->limit($db_limit)
+      ->get('users')->result();
+
+    foreach ($users as $user)
+    {
+      $this->user->load($user);
+
+      // check the avatar_check_time again to make sure another process
+      // isn't trying to check the avatar at the same time
+      if ((!empty($this->avatar_check_time)) && ($this->avatar_check_time > date('Y-m-d H:i:s', strtotime("-$last_check_days day"))))
+      {
+        continue;
+      }
+
+      // bump the avatar_check_time to 'lock' this check
+      $this->user->avatar_check_time = date('Y-m-d H:i:s');
+      $this->user->save();
+
+      $url = 'http://www.gravatar.com/avatar/' . md5(strtolower($this->user->email_address)) . '?d=404';
+
+      $ch = curl_init($url);
+      curl_setopt($ch, CURLOPT_HEADER, true);
+      curl_setopt($ch, CURLOPT_NOBODY, true);
+      curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
+      curl_exec($ch);
+
+      $error = curl_getinfo($ch, CURLINFO_HTTP_CODE);
+      curl_close($ch);
+
+      // if gravatar returns a 200, the user has a valid non-default
+      // gravatar; if the user doesn't have a non-default gravatar,
+      // gravatar.com will return 404
+      if ($error == 200)
+      {
+        $this->user->avatar_custom = 1;
+        $this->user->save();
+      }
+
+      // rate limiting to be nice to gravatar
+      sleep($rate_limit);
+
+      // reset time limit because this may be a long running task
+      set_time_limit(30);
+    }
+
+  }
+
 }

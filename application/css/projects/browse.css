@@ -137,6 +137,10 @@
   width: 82px;
   height: 30px;
 }
+#browse .featured.has-dj .overlay
+{
+  margin-top: 6px;
+}
 #browse .highlight
 {
   background-color: #FFFFCC;
@@ -179,6 +183,13 @@ div#filters-sidebar {
 {
   width: 280px;
   float: left;
+}
+
+#results .payment-verified-icon
+{
+  float: right;
+  padding-right: 5px;
+  padding-top: 3px;
 }
 
 #browse .filter-form
