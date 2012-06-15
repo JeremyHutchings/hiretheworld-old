@@ -179,16 +179,30 @@ class Admin extends CI_Controller {
     ")->result();
 
     $repeat_employers = $this->db->query("
-      select  date_format(e1.date, '{$period->SQLkeyFormat}') array_key, count(distinct e1.user_id) cnt
-        from reports_employers e1, reports_employers e2
-       WHERE e1.user_id = e2.user_id
-         and date(e1.date) >= '{$dates->start_date}' and date(e1.date) <= '{$dates->end_date}'
-         and (
-          ( MONTH(date(e2.date)) < MONTH(date(e1.date)) AND YEAR(date(e2.date)) = YEAR(date(e1.date)) )
-          OR YEAR(date(e2.date)) < YEAR(date(e1.date))
-         )
-       GROUP BY date_format(e1.date, '{$period->SQLkeyFormat}') ASC
-    ")->result();
+      select date_format(l.modified, '{$period->SQLkeyFormat}') array_key, count(distinct l.user_id) cnt
+        from ledger l
+      where l.credit = 0
+        and l.status = 1
+        and l.type IN (0, 16)
+        and (l.x_user_id is null or l.user_id != l.x_user_id) and l.x_project_id is not null
+        and l.user_id IS NOT NULL
+        and (l.attr & 32768 = 0)
+        and date(l.modified) >= '{$dates->start_date}' and date(l.modified) <= '{$dates->end_date}'
+        and exists
+        (
+          select l2.user_id
+          from ledger l2
+          where l2.credit = 0
+            and l2.status = 1
+            and l2.type IN (0, 16)
+            and (l2.x_user_id is null or l2.user_id!=l2.x_user_id) and l2.x_project_id is not null
+            and l2.user_id IS NOT NULL
+            and l2.user_id = l.user_id
+            and (l2.attr & 32768 = 0)
+            and l2.modified < '{$dates->start_date}'
+        )
+        GROUP BY array_key ASC
+     ")->result();
 
     $new_inactive_employers = $this->db->query("
       SELECT date_format(date, '{$period->SQLkeyFormat}') array_key, count(*) cnt
@@ -1230,11 +1244,14 @@ class Admin extends CI_Controller {
     if( $this->auth_user->isAdministrator() )
     {
       $name = $this->input->post('name');
+      $nicheUrl = $this->input->post('niche_url');
+      $nicheType = $this->input->post('niche_type');
+      $nicheCategory = $this->input->post('niche_category');
       $url = $this->input->post('url');
 
       if(strlen(trim($name))>0)
       {
-        $this->db->insert('mkt_metadata_niches', array('niche_name' => $name));
+        $this->db->insert('mkt_metadata_niches', array('niche_name' => $name, 'niche_url' => $nicheUrl, 'niche_type' => $nicheType, 'category_id' => $nicheCategory));
       }
       redirect($url);
     }
@@ -1306,7 +1323,10 @@ class Admin extends CI_Controller {
 
         if( $add )
         {
-          $this->db->query('INSERT INTO `mkt_metadata_job`(job_id, user_name, total_earned) VALUES('.$jobId.',"'.$candidate[0].'",'.$candidate[1].')');
+          if(!empty($candidate[1]))
+            $this->db->query('INSERT INTO `mkt_metadata_job`(job_id, user_name, total_earned) VALUES('.$jobId.',"'.$candidate[0].'",'.$candidate[1].')');
+          else
+            $this->db->query('INSERT INTO `mkt_metadata_job`(job_id) VALUES('.$jobId.')');
           if(!empty($niches))
           {
             foreach( $niches as $niche_id )
@@ -1476,28 +1496,26 @@ class Admin extends CI_Controller {
 
         if($selected == 'selected' || $selected == 'rejected')
         {
-          $this->db->where('fr_jobs.mkt_material_checked', 1);
           if($selected == 'selected')
           {
             if(!empty($niche))
-              $this->db->where('fr_jobs.id IN (SELECT `mkt_metadata_source_id` AS id FROM `mkt_metadata_all_niches` WHERE `mkt_metadata_niche_id` = '.$niche.' AND mkt_metadata_type_id = 2)');
-            else
-              $this->db->where('fr_jobs.id IN (SELECT job_id FROM mkt_metadata_job)');
+              $this->db->where('job_id IN (SELECT `mkt_metadata_source_id` AS id FROM `mkt_metadata_all_niches` WHERE `mkt_metadata_niche_id` = '.$niche.' AND mkt_metadata_type_id = 2)');
+            $data['jobs'] = $this->db->join('fr_jobs', 'fr_jobs.id = job_id')->get('mkt_metadata_job')->result();
           }
           elseif($selected == 'rejected')
-            $this->db->where('fr_jobs.id NOT IN (SELECT job_id FROM mkt_metadata_job)');
+          {
+            $data['jobs'] = $this->db->where('fr_jobs.id NOT IN (SELECT job_id FROM mkt_metadata_job) AND fr_jobs.mkt_material_checked = 1')->get('fr_jobs')->result();
+          }
         }
         else
         {
           $this->db->where('fr_jobs.mkt_material_checked', 0);
-        }
-
-        $data['jobs'] = $this->db
+          $data['jobs'] = array_merge( $this->db->where(array('status' => 4, 'deleted' => 0, 'fr_jobs.private' => 0))->get('fr_jobs')->result(),$this->db
           ->select('users.user_name,
             (SELECT SUM(amt_total) FROM invoices
             JOIN projects ON invoices.project_id= projects.project_id
             JOIN fr_assignments ON projects.project_job_id = fr_assignments.id
-            WHERE fr_assignments.job_id = fr_jobs.id AND (invoices.action & 0xFF000000) = 0x02000000 AND secondary_user_id IS NOT NULL) AS total_paid,
+            WHERE fr_assignments.job_id = fr_jobs.id AND (invoices.action & 0xFF000000) = 0x02000000 AND secondary_user_id IS NOT NULL) AS total_earned,
             fr_jobs.*', false)
           ->join('fr_candidates', 'fr_candidates.job_id = fr_jobs.id')
           ->join('users', 'fr_candidates.provider_id = users.id')
@@ -1507,7 +1525,8 @@ class Admin extends CI_Controller {
             JOIN fr_assignments ON projects.project_job_id = fr_assignments.id
             WHERE fr_assignments.job_id = fr_jobs.id AND (invoices.action & 0xFF000000) = 0x02000000 AND secondary_user_id IS NOT NULL)')
           ->order_by('fr_jobs.publish_date', 'desc')
-          ->get('fr_jobs')->result();
+          ->get('fr_jobs')->result());
+        }
 
         $data['jobObject'] = $this->job;
       }
@@ -1548,6 +1567,16 @@ class Admin extends CI_Controller {
         $niches = $this->db->query('SELECT id, niche_name FROM mkt_metadata_niches')->result();
         foreach ($niches as $value) {
           $data['niches'][$value->id] = $value->niche_name;
+        }
+
+        $nicheTypes = $this->db->get('mkt_metadata_niches_types')->result();
+        foreach ($nicheTypes as $nicheType) {
+          $data['nicheTypes'][$nicheType->id] = $nicheType->mkt_metadata_niche_type;
+        }
+
+        $nicheCategories = $this->db->where('fr_ready', 1)->order_by('display_order')->get('categories')->result();
+        foreach ($nicheCategories as $nicheCategory) {
+          $data['nicheCategories'][$nicheCategory->id] = $nicheCategory->name;
         }
 
         $data['assets'] = get_assets('admin/mkt');
@@ -1904,9 +1933,8 @@ class Admin extends CI_Controller {
   }
 
   /**
-  * Approve a paymentmethod
-  *
-  */
+   * Approve a paymentmethod
+   */
   function approvePaymentMethod($id)
   {
     if ($this->auth_user->isAdministrator())
@@ -1929,6 +1957,53 @@ class Admin extends CI_Controller {
       $this->session->set_usermsg(4, 'Sorry, only administrators and Yoda can see this page.');
       redirect('users/login');
     }
+  }
+
+  /**
+   * reset verification tries field in payment method
+   */
+  function resetPaymentMethod($id)
+  {
+    if ($this->auth_user->isAdministrator())
+    {
+      $this->load->model('paymentmethod', 'paymentMethod');
+      $this->paymentMethod->read($id);
+      $this->paymentMethod->tried = 0;
+      $this->paymentMethod->save();
+
+      $this->session->set_usermsg(2, 'The payment method has been reset');
+
+      redirect($_SERVER['HTTP_REFERER']);
+    }
+    else
+    {
+      $this->session->set_usermsg(4, 'Sorry, only administrators and Yoda can see this page.');
+      redirect('users/login');
+    }
+
+  }
+
+  /**
+   * unlock payment method
+   */
+  function unlockPaymentMethod($id)
+  {
+    if ($this->auth_user->isAdministrator())
+    {
+      $this->load->model('paymentmethod', 'paymentMethod');
+      $this->paymentMethod->read($id);
+      $this->paymentMethod->unlock();
+
+      $this->session->set_usermsg(2, 'The payment method has been unlocked');
+
+      redirect($_SERVER['HTTP_REFERER']);
+    }
+    else
+    {
+      $this->session->set_usermsg(4, 'Sorry, only administrators and Yoda can see this page.');
+      redirect('users/login');
+    }
+
   }
 
   function affiliates()
@@ -3514,12 +3589,12 @@ class Admin extends CI_Controller {
 
       if( !empty( $_FILES ) and !empty($_FILES['main']['name']) )
       {
-        $updater = 0;
         $reinstall = 0;
 
         // Check for updater updates
-        if(!empty($_FILES['updater']['name']))
-          $updater = 1;
+        $windows_updater = !empty($_FILES['updaterWindows']['name']) && !empty($_FILES['updaterSigWindows']['name']);
+        $osx_updater = !empty($_FILES['updaterOSX']['name']) && !empty($_FILES['updaterSigOSX']['name']);
+        $x11_updater = !empty($_FILES['updaterX11']['name']) && !empty($_FILES['updaterSigX11']['name']);
 
         // Check for reinstall
         if($this->input->post('reinstall'))
@@ -3533,11 +3608,25 @@ class Admin extends CI_Controller {
           exit();
         }
 
-        if($updater && empty($_FILES['updaterSig']['name']))
+        if($windows_updater && empty($_FILES['updaterSigWindows']['name']))
         {
-          $this->session->set_usermsg('1', 'No signature file found for the updater jar');
+          $this->session->set_usermsg('1', 'The Windows signature file was missing.');
           redirect('admin/client_software_updates');
-          exit();
+          return;
+        }
+
+        if($osx_updater && empty($_FILES['updaterSigOSX']['name']))
+        {
+          $this->session->set_usermsg('1', 'The OS X signature file was missing.');
+          redirect('admin/client_software_updates');
+          return;
+        }
+
+        if($x11_updater && empty($_FILES['updaterSigX11']['name']))
+        {
+          $this->session->set_usermsg('1', 'The X11 signature file was missing.');
+          redirect('admin/client_software_updates');
+          return;
         }
 
         // Get Version
@@ -3566,7 +3655,9 @@ class Admin extends CI_Controller {
         // Create entry in DB
         $this->db->set('client_software', 'virtualoffice');
         $this->db->set('version', $version);
-        $this->db->set('updater_change', $updater);
+        $this->db->set('windows_updater_change', $windows_updater);
+        $this->db->set('osx_updater_change', $osx_updater);
+        $this->db->set('x11_updater_change', $x11_updater);
         $this->db->set('force_reinstall', $reinstall);
         $this->db->insert('client_software_versions');
 
@@ -3574,34 +3665,68 @@ class Admin extends CI_Controller {
 
         // Upload Main Files
         $this->load->model('file');
-        $ret = $this->file->upload('main', $id, 'client-software');
+        $ret = $this->file->upload('main', $id, 'client-software-windows');
         if( !$ret['success'] )
         {
           $error = true;
           $this->session->set_usermsg('1', 'Upload Error - Main Jar: '.$ret['message']);
         }
 
-        $ret = $this->file->upload('mainSig', $id, 'client-software');
+        $ret = $this->file->upload('mainSig', $id, 'client-software-windows');
         if( !$ret['success'] )
         {
           $error = true;
           $this->session->set_usermsg('1', 'Upload Error - Main Jar Signature: '.$ret['message']);
         }
 
-        if($updater)
+        if($windows_updater)
         {
-          $ret = $this->file->upload('updater', $id, 'client-updater');
+          $ret = $this->file->upload('updaterWindows', $id, 'client-updater-windows');
           if( !$ret['success'] )
           {
             $error = true;
-            $this->session->set_usermsg('1', 'Upload Error - Updater Jar: '.$ret['message']);
+            $this->session->set_usermsg('1', 'Upload Error - Windows Updater: '.$ret['message']);
           }
 
-          $ret = $this->file->upload('updaterSig', $id, 'client-updater');
+          $ret = $this->file->upload('updaterSigWindows', $id, 'client-updater-windows');
           if( !$ret['success'] )
           {
             $error = true;
-            $this->session->set_usermsg('1', 'Upload Error - Updater Jar Signature: '.$ret['message']);
+            $this->session->set_usermsg('1', 'Upload Error - Windows Updater Signature: '.$ret['message']);
+          }
+        }
+
+        if($osx_updater)
+        {
+          $ret = $this->file->upload('updaterOSX', $id, 'client-updater-osx');
+          if( !$ret['success'] )
+          {
+            $error = true;
+            $this->session->set_usermsg('1', 'Upload Error - OS X Updater: '.$ret['message']);
+          }
+
+          $ret = $this->file->upload('updaterSigOSX', $id, 'client-updater-osx');
+          if( !$ret['success'] )
+          {
+            $error = true;
+            $this->session->set_usermsg('1', 'Upload Error - OS X Updater Signature: '.$ret['message']);
+          }
+        }
+
+        if($x11_updater)
+        {
+          $ret = $this->file->upload('updaterX11', $id, 'client-updater-x11');
+          if( !$ret['success'] )
+          {
+            $error = true;
+            $this->session->set_usermsg('1', 'Upload Error - X11 Updater: '.$ret['message']);
+          }
+
+          $ret = $this->file->upload('updaterSigX11', $id, 'client-updater-x11');
+          if( !$ret['success'] )
+          {
+            $error = true;
+            $this->session->set_usermsg('1', 'Upload Error - X11 Updater Signature: '.$ret['message']);
           }
         }
 
@@ -3727,11 +3852,16 @@ class Admin extends CI_Controller {
     if ($user->banned && (!preg_match('/\.disabled$/', $user->email_address)))
     {
       $user->email_address .= '.disabled';
+      foreach( htw_user::$_TOKEN_TYPES as $key => $value )
+      {
+        $user->removeToken( $key );
+      }
     }
     else if ((!$user->banned) && (preg_match('/^(.+?)\.disabled$/', $user->email_address, $matches)))
     {
       $user->email_address = $matches[1];
     }
+    $user->exclude_from_analytics = 1;
 
     $user->save();
 

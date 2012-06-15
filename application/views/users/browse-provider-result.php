@@ -11,7 +11,7 @@
   <div class="provider-result-box-top-content container">
     <div class="span-3 last container">
       <div class="span-3 last">
-        <a rel="author" href="<?= site_url('profile/'.$contractor->_uri->user_name) ?>" title="view complete profile">
+        <a rel="author" href="<?= profileLink($contractor) ?>" title="view complete profile">
           <img src="<?= $contractor->avatar(80) ?>" class="profile_avatar" />
         </a>
         <? $badge = $contractor->getBadge('htw-approved'); ?>
@@ -24,9 +24,9 @@
     <div class="span-15 last container">
       <div class="span-15 last">
         <div class="span-11 header-lg">
-          <a rel="author" href="<?= site_url('profile/'.$contractor->_uri->user_name) ?>" title="view complete profile"><?= $contractor->_html->displayName(false) ?></a>
+          <a rel="author" href="<?= profileLink($contractor) ?>" title="view complete profile"><?= $contractor->_html->displayName(false) ?></a>
         </div>
-        <a class="action span-2 right" href="<?= site_url('profile/'.$contractor->user_name.'#hire-me', true) ?>" title="Hire <?= $contractor->displayName(false) ?> for a project">Hire</a>
+        <a class="action span-2 right" href="<?= profileLink($contractor,'#hire-me') ?>" title="Hire <?= $contractor->displayName(false) ?> for a project">Hire</a>
         <? if ($this->auth_user->childModel('fr_user')->numberOfJobs('active', true) > 0): ?>
           <?
             // manually create the dropdown list here because we want to exclude users who have withdrawn
@@ -59,7 +59,9 @@
         <span class="num-of-projects"><?= $contractor->numberOfAssignments('completed') ?> Projects</span>
         <span class="num-of-projects"><?= $contractor->numberOfTourneysWon() ?> Contests</span>
         <span class="flag"><img src="<?= site_url('application/images/flags/'.$contractor->address()->country()->_uri->flag()) ?>"  title="<?= $contractor->address()->country()->_html->name ?>" /></span>
-        <span class="portfolio-link"><a href="<?= site_url('profile/'.$contractor->user_name.'/?portfolio', true) ?>">View Portfolio</a></span>
+        <? if($contractor->countPortfolio() > 0): ?>
+          <span class="portfolio-link"><a href="<?= profileLink($contractor, '#portfolio') ?>">View Portfolio</a></span>
+        <? endif ?>
       </div>
       <div class="span-14 about">
        <?= nl2br( $contractor->_html->about ) ?>

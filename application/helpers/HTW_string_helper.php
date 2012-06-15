@@ -142,7 +142,7 @@
     }
     else if( $financial->isAction('subsystem_fr') && $financial->isAction('fr_autobill') )
     {
-      return 'Autobill credit transfer for assignment "<a href="' . site_url('freelance/assignments/view/' . $source->id) . '" title="go to assignment">'.$source->application()->_html->title().'</a>"'; 
+      return 'Autobill credit transfer for assignment "<a href="' . site_url('freelance/assignments/view/' . $source->id) . '" title="go to assignment">'.$source->application()->_html->title().'</a>"';
     }
 
     return '';
@@ -152,19 +152,66 @@
   /**
    * Converts miliseconds into hours/minutes
    *   and constructs a string to view
-   *   
+   *
    * @param  integer $m time in seconds
    * @return object [hours,mins,string]
    */
-  function secondsToString( $t, $long_mins = false)
+  function secondsToString($t, $long_mins = false, $include_seconds = false)
   {
     if( !is_numeric($t) )
       return null;
 
     //interval is seconds
     $hours = (int)($t / 3600);
-    $mins = round(((($t / 3600) - $hours) * 60), 0);
- 
+    $mins = ($t / 60) % 60;
+    $seconds = $t % 60;
+
+    // Round up if we are not showing the seconds
+    if($seconds > 30 && !$include_seconds)
+      $mins += 1;
+
+    $str = '';
+    if ( $hours > 0 )
+      $str = ($hours == 1) ? $hours . ' hour' : $hours . ' hours';
+
+    if( $hours > 0 && $mins > 0 )
+      $str .= ' and ';
+
+    if( $mins > 0 )
+      $str .= ($long_mins) ? $mins . ' minutes' : $mins . ' mins';
+
+    if( $include_seconds )
+    {
+      if( $mins > 0 && $seconds > 0)
+        $str .= ' and ';
+
+      if( $seconds > 0)
+        $str .= $seconds . ' seconds';
+    }
+
+
+    if( $mins <= 0 and $hours <= 0 and (!$include_seconds or $seconds <= 0) )
+      $str = ($long_mins) ? '0 minutes' : '0 mins';
+
+    return (object)array('raw' => $t, 'hours' => $hours, 'mins'=> $mins, 'secs' => $seconds, 'string' => $str);
+  }
+
+  /**
+   * Converts miliseconds into hours/minutes
+   *   and constructs a string to view
+   *
+   * @param  integer $m time in miliseconds
+   * @return object [hours,mins,string]
+   */
+  function milisecondsToString( $m, $long_mins = false)
+  {
+    if( !is_numeric($m) )
+      return null;
+
+    //interval is miliseconds
+    $hours = (int)($m / 3600000);
+    $mins = round((($m % 3600000) / 60000), 0);
+
     $str = '';
     if ( $hours > 0 )
       $str = ($hours == 1) ? $hours . ' hour' : $hours . ' hours';

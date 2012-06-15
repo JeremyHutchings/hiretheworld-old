@@ -1,6 +1,32 @@
 $(function(){
   var base_url = $('#base_url').val();
 
+  // For if making a job private is locked.
+  $('.links .locked').attr('href', '#');
+
+  $('.links .locked').qtip({
+    style: {
+      classes: 'ui-tooltip-dark ui-tooltip-tipsy'
+    },
+    position: {
+      my: 'top center',
+      at: 'bottom center',
+      adjust: {x : -2, y: 0}
+    },
+    show: 'mouseover',
+    hide: {
+      event: 'mouseout'
+    }
+  });
+
+  $('.links .locked').click(function(ev){
+      ev.preventDefault();
+  });
+
+
+
+  $('form#formcomment-form').validate();
+
   $('form#hire-page').validate();
 
   $('a.reject').click(function(ev){
@@ -35,7 +61,7 @@ $(function(){
       $(this).removeClass('icon-expand-right').addClass('icon-collapse-right');
       page.show('fast');
       var c = $(this).parents('div.candidate');
-      c.find('div.interview').scrollTop(c.find('div.interview-thread').height());
+      c.find('div.interview').scrollToEnd();
     }
   });
 
@@ -105,8 +131,9 @@ $(function(){
         inProgress = false;
         if(data.success == true) {
           var ts = new Date().getTime();
-          $.get(base_url+'freelance/applications/interviewThread/'+job_id+'/'+application_id, {NoCache: ts}, function(data){
-            msgs.find('div.interview-thread').html(data).change();
+          $.get(base_url+'freelance/applications/interviewThread/'+job_id+'/'+application_id+'/', {NoCache: ts}, function(data){
+            msgs.find('div.interview-thread').html(data);
+            msgs.find('div.interview-thread').scrollToEnd();
             form.find('.body').val('');
           });
           form.find('input[name="attachment"]').val('');
@@ -138,14 +165,14 @@ $(function(){
     ev.preventDefault();
     var leftCol = $(this).parents('div.candidate').find('div.left-col');
     var rightCol = $(this).parents('div.candidate').find('div.right-col');
-    var coverletter = $(this).parents('div.candidate').find('div.left-col').find('div.coverletter');
-    var hire = $(this).parents('div.candidate').find('div.left-col').find('form#hire-page');
+    var coverletter = $(this).parents('div.candidate').find('div.right-col').find('div.coverletter');
+    var hire = $(this).parents('div.candidate').find('div.right-col').find('form#hire-page');
 
     $(this).hide();
     coverletter.hide();
     hire.show();
-    leftCol.find('div#hire-action').show();
-    rightCol.find('a.btn-submit').hide();
+    rightCol.find('div#hire-action').show();
+    leftCol.find('a.btn-submit').hide();
   });
 
   $('a.cancel-hire-button').click(function(ev)
@@ -153,8 +180,8 @@ $(function(){
     ev.preventDefault();
     var leftCol = $(this).parents('div.candidate').find('div.left-col');
     var rightCol = $(this).parents('div.candidate').find('div.right-col');
-    var coverletter = $(this).parents('div.candidate').find('div.left-col').find('div.coverletter');
-    var hire = $(this).parents('div.candidate').find('div.left-col').find('form#hire-page');
+    var coverletter = $(this).parents('div.candidate').find('div.right-col').find('div.coverletter');
+    var hire = $(this).parents('div.candidate').find('div.right-col').find('form#hire-page');
 
     $(this).parent().hide();
     coverletter.show();
@@ -162,13 +189,30 @@ $(function(){
     // change the left column height, show hire action button
     // change interview
 
-    rightCol.parents('div.candidate').find('a#hire-button').show();
-    rightCol.find('a.btn-submit').show();
+    leftCol.parents('div.candidate').find('a#hire-button').show();
+    leftCol.find('a.btn-submit').show();
   });
 
-  $('div.interview').change(function(ev){
-    $(this).scrollTop($(this).find('div.interview-thread').height()+30);
-  }).change();
+  // Change the height of the interview thread
+  $('.candidate').each(function()
+  {
+    var height = 360;
+    if( $(this).find('.message-box').length )
+    {
+      height = 220;
+    }
+    var interview_thread = $(this).find('.interview-thread');
+
+    // Rejected/withdrawn/declined applicant's dont have an interview box
+    if( interview_thread.length )
+    {
+      interview_thread.htwScroll({height: height + 'px', width: '475px'});
+
+      // Scroll to the end only if we have more than 1 comment
+      if( $('.comment', this).length > 1 )
+        interview_thread.scrollToEnd();
+    }
+  });
 
   $('input[name = "attachment"]').change(function(ev){
     var fileinputs = $(this).parents('div.fileinputs');
@@ -193,15 +237,7 @@ $(function(){
   {
     //Proper Validation
     ev.preventDefault();
-    if( $.trim( $(this).parent().siblings('textarea[name="body"]').val() ) !== '' )
-    {
-      $(this).parents('form').submit();
-    }
-    else
-    {
-      alert('Did you forget to type your comment?');
-      replaceDummyButtons();
-    }
+    $(this).parents('form').submit();
   });
 
   $('a.icon-reply').each(function()
@@ -221,3 +257,41 @@ $('.notification-message-x').live('click',function(ev)
   ev.preventDefault();
   $(this).parent().hide();
 });
+
+// Display the fallr for incentives sharing
+// If there is a incentives-form element present
+// then display a slightly different fallr
+$('.incentives-link').live('click', function(ev) {
+  var content = $(this).next('.fallr-incentives-content').html();
+  if( $('#incentives-form').length ) {
+    $('#fallr-wrapper #incentives-form').validate();
+    ev.preventDefault();
+    $.fallr('show', {
+      content: content,
+      width: 450,
+      closeKey: true,
+      closeOverlay: true,
+      buttons: {
+         button1: { text: 'Submit', onclick: submitIncentivesForm },
+         button2: { text: 'Cancel' }
+      }
+    });
+
+    // I have to force a click on the labels to
+    // select the radio button , because fallr
+    // copies the content of the div and we now
+    // have two ids on the page
+    $('#fallr-wrapper label').live('click', function(ev) {
+      $(this).prev('input[type="radio"]').attr('checked', true);
+    });
+  }
+  else {
+    $.fallr('show', { content: content, width: 450, closeKey: true, closeOverlay: true } );
+  }
+});
+var submitIncentivesForm = function() {
+  if( $('#fallr-wrapper #incentives-form').valid() )
+    $('#fallr-wrapper #incentives-form').submit();
+};
+
+

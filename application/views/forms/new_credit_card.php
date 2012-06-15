@@ -5,7 +5,9 @@
     $province = set_value('provinceCode', $this->auth_user->address()->state);
 
   if(!empty($country))
+  {
     $provinces = $this->province->getByCountryCode($country);
+  }
   else
     $provinces = array();
 
@@ -166,7 +168,7 @@
       <?= form_label('I understand my payment method will be charged <span class="bold total">$10</span>', 'agree') ?>
     </div>
     <div class="span-1 last">
-      <?= form_checkbox('agree', '', false, 'class="required" id="agree"') ?>
+      <?= form_checkbox('agree', '', false, 'class="required valign-bottom noqtip" id="agree"') ?>
     </div>
     <div class="span-1 last">
         <?= zenhelp(false, 'Learn more about <a href="https://hiretheworld.zendesk.com/entries/21134383-payment-method-verification">verification</a>') ?>

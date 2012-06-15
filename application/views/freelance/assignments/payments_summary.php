@@ -2,6 +2,12 @@
   $bar = new stdClass;
   $bar_px = array();
   $bar_labels = new stdClass;
+  $bar_labels->todate = new stdClass;
+  $bar_labels->escrow = new stdClass;
+  $bar_labels->pending = new stdClass;
+  $bar_labels->eproposed = new stdClass;
+  $bar_labels->nproposed = new stdClass;
+  $bar_labels->remaining = new stdClass;
 
   // get raw numbers for bar (order that elements are inserted into the
   // object will determine the bar rendering order)
@@ -104,30 +110,43 @@
   // should we show escrow action butons?
   $show_escrow_buttons = (isset($show_escrow_buttons) && $show_escrow_buttons && ($assignment->isActive() || ($this->auth_user->owns($assignment) && $this->auth_user->isHacked())));
 
+  // is the escrow container populated?  Used for display only
+  $escrow_populated = false;
+
   // in escrow amount
   $in_escrow = Invoice::getRawEscrowAmount($assignment->project_get_project_id());
 ?>
 <div class="span-18 prepend-1">
   <div class="escrow-amount-container">
-    <div class="escrow-amount">
-      In Escrow: <?= money($in_escrow) ?>
-      <?= zenhelp('escrow-protected', 'To learn more about how to use escrow to stay protected, click <a href="http://hiretheworld.zendesk.com/entries/20957086-how-to-use-escrow-step-by-step-guide" target="_blank">here</a>.') ?>
-    </div>
+    <? if (!$assignment->contract_terms()->isHourly()): ?>
+      <? $escrow_populated = true ?>
+      <div class="escrow-amount">
+        <? if ($this->auth_user->owns($job) || $assignment->client()->canVerifyBalance($ledger->summary->total, $assignment->project_get_project_id())): ?>
+          In Escrow: <?= money($in_escrow) ?>
+          <?= zenhelp('escrow-protected', 'To learn more about how to use escrow to stay protected, click <a href="http://hiretheworld.zendesk.com/entries/20957086-how-to-use-escrow-step-by-step-guide" target="_blank">here</a>.') ?>
+        <? else: ?>
+          In Escrow: <span class="warning"><?= money($in_escrow) ?> Unverified!</span>
+          <?= zenhelp(false, 'The escrow deposit for this project is currently unverified and may not be withdrawn.  Please remind your employer to verify his or her funds.') ?>
+        <? endif ?>
+      </div>
+    <? endif ?>
     <? if ($show_escrow_buttons): ?>
+      <? $escrow_populated = true ?>
       <? if ($this->auth_user->owns($job)): ?>
-        <a href="#" id="manage-escrow">Manage Escrow</a>
-        <div class="withdraw-escrow-container hidden">
-          <a href="<?= site_url('freelance/assignments/fundEscrow/' . $assignment->id) ?>" class="action tiny">Fund Escrow</a>
-          <? if ($in_escrow): ?>
-            <a href="<?= site_url("freelance/assignments/dispute_escrow/{$assignment->id}") ?>" class="action tiny silver">Withdraw Escrow</a>
-          <? else: ?>
-            <a href="#" class="action tiny disabled">Withdraw Escrow</a>
-          <? endif ?>
-        </div>
-      <? elseif (!$assignment->client()->canVerifyBalance($ledger->summary->total, $assignment->project_get_project_id())): ?>
-        Escrow Deposit Unverified! <?= zenhelp(false, 'The escrow deposit for this project is currently unverified and may not be withdrawn.  Please remind your employer to verify his or her funds.') ?>
+        <? if (!$assignment->contract_terms()->isHourly()): ?>
+          <a href="#" id="manage-escrow">Manage Escrow</a>
+          <div class="withdraw-escrow-container hidden">
+            <a href="<?= site_url('freelance/assignments/fundEscrow/' . $assignment->id) ?>" class="action tiny">Fund Escrow</a>
+            <? if ($in_escrow): ?>
+              <a href="<?= site_url("freelance/assignments/dispute_escrow/{$assignment->id}") ?>" class="action tiny silver">Withdraw Escrow</a>
+            <? else: ?>
+              <a href="#" class="action tiny disabled">Withdraw Escrow</a>
+            <? endif ?>
+          </div>
+        <? endif ?>
       <? endif ?>
     <? elseif ($assignment->isEnded() && ($in_escrow)): ?>
+      <? $escrow_populated = true ?>
       <div class="withdraw-escrow-container">
         <? if ($this->auth_user->owns($job)): ?>
           <a href="<?= site_url("freelance/assignments/dispute_escrow/{$assignment->id}") ?>" class="action tiny silver">Withdraw Escrow</a>
@@ -146,7 +165,7 @@
       <? endif ?>
     </div>
     <div class="escrow-button-container">
-      <? if (!$this->auth_user->owns($job)): ?>
+      <? if ((!$this->auth_user->owns($job)) && (!$assignment->contract_terms()->isHourly())): ?>
         <a href="<?= site_url('freelance/assignments/requestEscrow/' . $assignment->id) ?>" class="span-3 action small silver last">Request Escrow</a>
       <? elseif ($this->auth_user->hasAdmin()): ?>
         <a href="<?= site_url('freelance/assignments/refundEscrow/' . $assignment->id) ?>" class="span-3 action small silver last">Refund Escrow</a>
@@ -154,7 +173,7 @@
     </div>
   <? elseif ($assignment->isEnded() && ($in_escrow)): ?>
     <? // don't need to do anything here: condition exists for consistency with previous escrow button container condition block ?>
-  <? else: ?>
+  <? elseif ($escrow_populated): ?>
     <hr />
   <? endif ?>
 </div>

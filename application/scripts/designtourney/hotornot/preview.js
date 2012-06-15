@@ -20,10 +20,10 @@ $(function()
       }
     });
 
-	$('.js-start-rating-btn').live('click', function(ev)
-	{
-		if( $('input[name="islogged"]').val() == 0 )
-		{
+  $('.js-start-rating-btn').live('click', function(ev)
+  {
+    if( $('input[name="islogged"]').val() == 0 )
+    {
       ev.preventDefault();
       href = $('input[name="rate_link"]').val();
 
@@ -87,7 +87,6 @@ $(function()
                   },
                   error: function(xhr, options, err)
                   {
-                    console.log(xhr);
                     if( err.length )
                     {
                       $('#register-error').html(err);
@@ -114,8 +113,8 @@ $(function()
           }
         }
       });
-		}
-	});
+    }
+  });
 
   $('.login-btn').live('click', function()
   {

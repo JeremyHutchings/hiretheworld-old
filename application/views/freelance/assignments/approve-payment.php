@@ -2,8 +2,7 @@
 <? $in_escrow = Invoice::getRawEscrowAmount($assignment->project_get_project_id()) ?>
 <div class="span-17 prepend-1 append-1">
   <form id="payment-form" action="<?= site_url("freelance/assignments/processPaymentApproval/{$assignment->id}/$transaction_id") ?>" method="post">
-    <div id="job-type" class="hidden"><?= $assignment->job()->type ?></div>
-    <?= form_hidden('inescrow', $in_escrow) ?>
+    <div id="job-type" class="hidden"><?= $assignment->type() ?></div>
     <?= form_hidden('tax-rate', $assignment->taxRateNow()) ?>
     <?= form_hidden('fee-rate', $assignment->feeRateNow()) ?>
 
@@ -39,7 +38,7 @@
     </div>
 
     <div class="span-12 prepend-5 last escrow-inuse hidden">
-      <span class="hint">note: We recommend leaving your funds in escrow until your final payment. If you pay out of escrow the freelancer may request you to redeposit funds prior to continuing to work.</span>
+      <span class="hint">Note: We recommend leaving your funds in escrow until your final payment. If you pay out of escrow the freelancer may request you to redeposit funds prior to continuing to work.</span>
     </div>
 
     <div class="span-15 prepend-top escrow-inuse hidden">
@@ -95,7 +94,7 @@
         <?= form_checkbox('agree', '', false, 'class="required" id="agree"') ?>
         <span class="required">*</span>
         <?= form_label('I understand my account will be charged', 'agree') ?>
-        <?= zenhelp('contract', 'For more information about how your account will be charged, click <a href="http://hiretheworld.zendesk.com/entries/20892126-how-does-hiretheworld-charge-my-account" target="_blank">here</a>.') ?>
+        <div class="error_placement"><?= zenhelp('contract', 'For more information about how your account will be charged, click <a href="http://hiretheworld.zendesk.com/entries/20892126-how-does-hiretheworld-charge-my-account" target="_blank">here</a>.') ?></div>
       </div>
     <? endif ?>
 

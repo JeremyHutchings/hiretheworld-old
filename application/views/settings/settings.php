@@ -11,7 +11,7 @@
       <?= form_input('company_name', $this->auth_user->company_name, 'maxlength = "50"') ?>
     </div>
   <? endif ?>
-  <? if ((!$this->auth_user->hasRole('Client')) && (!$this->auth_user->hasRole('Provider')) && ($this->auth_user->countAliases() <= 1)): ?>
+  <? if ($this->auth_user->hasAdmin() || ((!$this->auth_user->hasRole('Client')) && (!$this->auth_user->hasRole('Provider')) && ($this->auth_user->countAliases() <= 1))): ?>
     <div class = "span-19 last prepend-top ">
       <?= form_label('Username:', 'user_name') ?>
       <?= form_input('user_name', $this->auth_user->user_name, 'maxlength = "25"') ?>
@@ -88,7 +88,7 @@
   <div class = "span-19 last">
     <?= form_label('Private Profle:', 'private') ?>
     <?= form_checkbox(array( 'id' => 'private', 'name' => 'private', 'checked' => (bool)$this->auth_user->isPrivate(), 'value' => '1' )) ?>
-    <span id="private-profile">Don't show my profile in Browse</span>
+    <span id="private-profile">Hide my profile from Browse People, logged out users and<br/> search engines (like Google).</span>
   </div>
 
   <hr class="span-14 prepend-1 prepend-top" />

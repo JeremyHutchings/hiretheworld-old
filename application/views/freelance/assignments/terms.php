@@ -7,8 +7,8 @@
 
   <span class="span-17 last header-lg">
     Contract between
-    <a href="<?= site_url('profile/'.$assignment->client()->_uri->user_name.'/') ?>"><?= $assignment->client()->_html->displayName(false) ?></a> (employer) and
-    <a href="<?= site_url('profile/'.$assignment->provider()->_uri->user_name.'/') ?>"><?= $assignment->provider()->_html->displayName(false) ?></a> (freelancer)
+    <a href="<?= profileLink($assignment->client()) ?>"><?= $assignment->client()->_html->displayName(false) ?></a> (employer) and
+    <a href="<?= profileLink($assignment->provider()) ?>"><?= $assignment->provider()->_html->displayName(false) ?></a> (freelancer)
   </span>
 
   <div class="span-17 prepend-top">
@@ -22,6 +22,18 @@
       <?= $assignment->application()->delivery() ?>
     </span>
   </div>
+
+  <? if( $assignment->application()->terms()->job_type == 'h' ) : ?>
+    <div class="span-17 prepend-top">
+      <span class="span-2 last header-normal">Auto-Billing:</span>
+      <span class="span-5 prepend-quarter last header-lg">
+        <?= contract_terms::$_TIMELINE_SETTINGS[$assignment->application()->terms()->project_timeline] ?>
+        <? if ($assignment->application()->terms()->project_timeline != 0) : ?>
+         every <?= milisecondsToString($assignment->application()->terms()->interval, true)->string ?>
+        <? endif ?>
+      </span>
+    </div>
+  <? endif ?>
 
   <div class="span-17 prepend-top">
     <span class="span-2 last header-normal">Budget:</span>
@@ -46,8 +58,9 @@
       <span class="span-2 last header-normal">Tax:</span>
       <span class="span-5 prepend-quarter last tax">
         <?
-          $increment = $job->isHourly() ? 'hour' : ($job->isPerUnit() ? (is_null($job->unit_name) ? 'unit' : $job->unit_name) : '');
-          $tail = ($job->isFixed()) ? '' : '/' . $increment;
+          $terms = $assignment->application()->terms();
+          $increment = $terms->isHourly() ? 'hour' : ($terms->isPerUnit() ? $terms->getUnitName() : '');
+          $tail = ($terms->isFixed()) ? '' : '/' . $increment;
         ?>
         <?= money($amounts->tax) . $tail ?> (on budget amount)
       </span>
@@ -75,7 +88,33 @@
       </span>
     </div>
   <? endif ?>
-
+  <? if( $terms->isHourly() ): ?>
+    <div class="span-17 prepend-top">
+      <span class="span-5 last header-normal">Maximum hours per week:</span>
+      <span class="span-5 prepend-quarter last header-lg">
+        <span class="workload-hours"><?= $terms->workload == 0 ? 'Not set. ' : $terms->workload . ' Hours/week'?></span>
+        <? if( $this->auth_user->owns($job) ) : ?>
+          <a class="cap-btn" href="#">change</a> <?= zenhelp(false, 'The new hourly limit will not be applied to the previous working weeks. Go to the <a href="' . site_url('freelance/assignments/payments/' . $assignment->id) . '" alt="Payments">payments</a> tab to approve previous overtime invoices.') ?>
+        <? endif ?>
+      </span>
+    </div>
+    <div class="span-17 hourly-cap hidden">
+      <? if( $this->auth_user->owns($job) ) : ?>
+        <form id="workload-form" method="post" action="<?= site_url('freelance/assignments/changeCap/' . $assignment->id) ?>">
+          <? $terms = $assignment->contract_terms() ?>
+          <?= form_hidden('min_cap', secondsToString($assignment->timeWorked()->total + ($terms->interval / 1000))->hours) ?>
+          <?= form_radio('workload_setting', 'u', true, 'id="workload_unlimited" class="not-required" ' . ($terms->workload == 0 || empty($terms->workload) ? 'checked' : '')) ?>
+          <?= form_label('Unlimited', 'workload_unlimited', array('class'=>'radio not-required')) ?>
+          <br />
+          <?= form_radio('workload_setting', 'l', false, 'id="workload_limited" class="not-required" ' .  ($terms->workload > 0 ? 'checked' : '') ) ?>
+          <?= form_label('Limited', 'workload_limited', array('class'=>'radio not-required')) ?>
+          <input type="text" name="workload" value="<?= $terms->workload > 0 ? $terms->workload : '' ?>" class="workload_hours" id="workload_hours" /><?= form_label('hours/week', 'workload_hours', array('class'=>'radio not-required')) ?>
+          <br />
+          <input type="submit" value="change" class="action tiny">
+        </form>
+      <? endif ?>
+    </div>
+  <? endif ?>
 </div>
 
 <? if ($assignment->isEnded()): ?>
