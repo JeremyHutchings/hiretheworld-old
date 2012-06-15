@@ -105,6 +105,30 @@
   width: 100%;
 }
 
+#post-a-job #job_types #job_type_budget_label {
+  font-weight: bold;
+  font-size: 1.2em;
+  margin-bottom: 0.8em;
+}
+#post-a-job #job_types #job_type_budget_label span {
+  font-weight: normal;
+}
+
+
+/*
+
+  Cusomtize the slider a bit for p2h
+
+*/
+
+/* Slider Thumb/handle */
+#post-a-job .ui-slider-horizontal .ui-slider-handle {
+  margin-top: -3px;
+}
+#post-a-job .ui-slider-horizontal {
+  background: #efefef;
+  border-color: #ccc;
+}
 
 /* Styles for colouring hovered options on step one */
 #post-a-job div.tabContent,

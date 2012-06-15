@@ -100,9 +100,10 @@
               </select>
             </div>
             <div style="float: left; width: 60%;">
-              <p>I'm willing to pay:</p>
+              <p id="job_type_budget_label">What's your maximum budget?<span id="job-amount" style="float: right;"></span></p>
+
               <div id="slider"></div>
-              <p id="job-amount"></p>
+              <br />
             </div>
             <p id="fixed_budget_hint" class="hint hidden">Works best if you have a well defined project. Pay in a lump sum or use milestone payments to set a compensation schedule.</p>
             <p id="hourly_budget_hint" class="hint hidden">Allows you to review regular screenshots of your freelancer's work. Perfect for ongoing work and projects with an evolving scope.</p>

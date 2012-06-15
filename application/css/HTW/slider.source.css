@@ -24,6 +24,8 @@ fieldset .value-slider-container:last-of-type {
   -webkit-border-radius: 0;
   -moz-border-radius: 0;
   border-radius: 0;
+
+  cursor: pointer;
 }
 
 /* Slider Track */
