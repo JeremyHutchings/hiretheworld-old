@@ -45,8 +45,38 @@ class bp_sort extends BaseModel
   var $n_03;
   var $u_03;
 
+  var $f_04;
+  var $w_04;
+  var $m_04;
+  var $n_04;
+  var $u_04;
+
+  var $f_05;
+  var $w_05;
+  var $m_05;
+  var $n_05;
+  var $u_05;
+
+  var $f_06;
+  var $w_06;
+  var $m_06;
+  var $n_06;
+  var $u_06;
+
+  var $f_07;
+  var $w_07;
+  var $m_07;
+  var $n_07;
+  var $u_07;
+
+  var $f_08;
+  var $w_08;
+  var $m_08;
+  var $n_08;
+  var $u_08;
+
   // maximum number of weighting fields
-  static $_WFIELDS = 3;
+  static $_WFIELDS = 8;
 
   // Any NON-DB Attribute MUST start with _
   /** @var string table name */
@@ -68,6 +98,7 @@ class bp_sort extends BaseModel
     'sos' => 'bp_social_summary',
     'des' => 'bp_de_summary',
     'sks' => 'bp_skill_summary',
+    'ss'  => 'bp_session_stats',
     'ad'  => 'bp_addresses',
     'ec'  => 'bp_employer_count',
     'us'  => 'bp_user_stats',
@@ -110,9 +141,10 @@ class bp_sort extends BaseModel
    * array, delete the temporary table.
    *
    * This model is also expected to have a sort criteria loaded before
-   * runSort is called.  This means that the table name and limits
-   * should not be embedded inside the 'get', but should be set by
-   * calls to db->from() and db->limit().
+   * runSort is called.  This means that the table name should not be
+   * embedded inside the 'get', but should be set by a calls to
+   * db->from().  Apply limit and offset statements directly to the
+   * final query string.
    *
    * If $sql is set, use $sql instead of $this->db.  If $sql is an
    * array, use that to populate the temporary table.  If $sql is an
@@ -124,11 +156,13 @@ class bp_sort extends BaseModel
    * If $return_array is true, run the return array through
    * extract_subelements_from_array.
    *
+   * @param integer
+   * @param integer
    * @param string|array
    * @param return_array boolean
    * @return array
    */
-  public function runSort($sql = null, $return_array = false)
+  public function runSort($offset = false, $limit = false, $sql = null, $return_array = false)
   {
     if (empty($sql))
     {
@@ -146,7 +180,7 @@ class bp_sort extends BaseModel
     // Create a name for the temporary table we'll be using.  The name
     // doesn't really matter too much as long as two tables of the same
     // name do not exist for the same instance.
-    $temp_table = 'tmp_bp_sort_' . substr(md5(microtime()), 0, 8);
+    $temp_table = 'bp_tmp_sort_' . substr(md5(microtime()), 0, 8);
 
     // drop table if it exists - too bad for anyone we collided with...
     $this->db->query("DROP TEMPORARY TABLE IF EXISTS $temp_table;");
@@ -188,11 +222,27 @@ class bp_sort extends BaseModel
     $buf .= $this->createJoins();
     $buf .= $this->getSortExpr();
 
+    // apply limit and offset
+    $offset = (int)$offset;
+    $limit = (int)$limit;
+    if (empty($limit))
+    {
+      // no limit and offset needs to be generated
+    }
+    elseif (empty($offset))
+    {
+      $buf .= " LIMIT $limit";
+    }
+    else
+    {
+      $buf .= " LIMIT $limit OFFSET $offset";
+    }
+
     $result = $this->db->query($buf)->result();
     $this->_last_query = $buf;
     if ($this->_debug)
     {
-      $this->_last_query = preg_replace('/tmp_bp_sort_\w+/', 'bp_freelancers', $this->_last_query);
+      $this->_last_query = preg_replace('/bp_tmp_sort_\w+/', 'bp_freelancers', $this->_last_query);
     }
 
     // clean up - should be unnecessary, but it doesn't hurt
@@ -306,6 +356,12 @@ class bp_sort extends BaseModel
       $n = $this->{"n_$num"};
       $u = $this->{"u_$num"};
 
+      // n should not be null
+      if (($n !== 0) && empty($n))
+      {
+        $n = 0;
+      }
+
       if (empty($u))
       {
         switch ($m)
@@ -380,37 +436,148 @@ class bp_sort extends BaseModel
     $this->clear();
 
     switch ($name)
-    {
+        {
       case 'overall':
         // employer ratings
-
-        $this->f_01 = 'rs.wa';
-        $this->w_01 = -1;
+        $this->f_01 = 'rs.nl_wa';
+        $this->w_01 = -40;
         $this->m_01 = 'c';
         $this->n_01 = 0;
 
-        // last active date
-        $this->f_02 = 'fs.last_active_date';
-        $this->w_02 = -0.05;
+        // jobs completed
+        $this->f_02 = 'fs.nl_worked_count';
+        $this->w_02 = -30;
         $this->m_02 = 'c';
         $this->n_02 = 0;
-        $this->u_02 = 'LOG10(ABS(TIMESTAMPDIFF(SECOND, NOW(), fs.last_active_date)))';
 
-        // comment activity
-        $this->f_03 = 'cm.comment_date';
-        $this->w_03 = -5;
+        // social clicks
+        $this->f_03 = 'sos.nl_atdf_date';
+        $this->w_03 = -20;
         $this->m_03 = 'c';
         $this->n_03 = 0;
-        $this->u_03 = 'LOG10(10 - LOG10(ABS(TIMESTAMPDIFF(SECOND, NOW(), cm.comment_date))) * cm.comment_total)';
+        $this->u_03 = 'sos.nl_total_clicks * (1-sos.nl_atdf_date)';
 
+        // last active date
+        $this->f_04 = 'fs.nl_atdf_last_active_date';
+        $this->w_04 = -5;
+        $this->m_04 = 'c';
+        $this->n_04 = 0;
+        $this->u_04 = '1 - fs.nl_atdf_last_active_date';
+
+        // comment activity
+        $this->f_05 = 'cm.nl_atdf_comment_date';
+        $this->w_05 = -5;
+        $this->m_05 = 'c';
+        $this->n_05 = 0;
+        $this->u_05 = 'cm.nl_comment_total * (1-cm.nl_atdf_comment_date)';
+
+        break;
+      case 'jobs':
+        // employer ratings
+        $this->f_01 = 'rs.nl_wa';
+        $this->w_01 = -50;
+        $this->m_01 = 'c';
+        $this->n_01 = 0;
+
+        // jobs completed
+        $this->f_02 = 'fs.nl_worked_count';
+        $this->w_02 = -50;
+        $this->m_02 = 'c';
+        $this->n_02 = 0;
+        break;
+      case 'contests':
+        // employer ratings
+        $this->f_01 = 'rs.nl_wa';
+        $this->w_01 = -50;
+        $this->m_01 = 'c';
+        $this->n_01 = 0;
+
+        // jobs completed
+        $this->f_02 = 'fs.nl_winners_count';
+        $this->w_02 = -50;
+        $this->m_02 = 'c';
+        $this->n_02 = 0;
+        break;
+      case 'responsiveness':
+        // next comment
+        $this->f_01 = 'cts.nl_bayes_next';
+        $this->w_01 = -90;
+        $this->m_01 = 'c';
+        $this->n_01 = 0;
+        $this->u_01= 'cts.nl_count * (1-cts.nl_bayes_next)';
+
+        // employer ratings
+        $this->f_03 = 'rs.nl_wa';
+        $this->w_03 = -10;
+        $this->m_03 = 'c';
+        $this->n_03 = 0;
+        break;
+      case 'popularity':
+        //invited
+        $this->f_01 = 'fs.nl_invited_count';
+        $this->w_01 = -40;
+        $this->m_01 = 'c';
+        $this->n_01 = 0;
+
+        //hired
+        $this->f_02 = 'fs.nl_worked_count';
+        $this->w_02 = -35;
+        $this->m_02 = 'c';
+        $this->n_02 = 0;
+
+        // social clicks
+        $this->f_03 = 'sos.nl_atdf_date';
+        $this->w_03 = -20;
+        $this->m_03 = 'c';
+        $this->n_03 = 0;
+        $this->u_03 = 'sos.nl_total_clicks * (1-sos.nl_atdf_date)';
+
+        // employer ratings
+        $this->f_04 = 'rs.nl_wa';
+        $this->w_04 = -5;
+        $this->m_04 = 'c';
+        $this->n_04 = 0;
+        break;
+      case 'social':
+        // social clicks
+        $this->f_01 = 'sos.nl_atdf_date';
+        $this->w_01 = -90;
+        $this->m_01 = 'c';
+        $this->n_01 = 0;
+        $this->u_01 = 'sos.nl_total_clicks * (1-sos.nl_atdf_date)';
+
+        // employer ratings
+        $this->f_02 = 'rs.nl_wa';
+        $this->w_02 = -10;
+        $this->m_02 = 'c';
+        $this->n_02 = 0;
+        break;
+      case 'cost':
+        // freelance earned
+        $this->f_01 = 'ea.nl_fr_amount';
+        $this->w_01 = -45;
+        $this->m_01 = 'c';
+        $this->n_01 = 0;
+        $this->u_01 = '(1-ea.nl_fr_amount) / ea.fr_count';
+
+        $this->f_02 = 'us.nl_hourly_rate';
+        $this->w_02 = -45;
+        $this->m_02 = 'c';
+        $this->n_02 = 0;
+        $this->u_02 = '1-us.nl_hourly_rate';
+
+        // employer ratings
+        $this->f_03 = 'rs.nl_wa';
+        $this->w_03 = -10;
+        $this->m_03 = 'c';
+        $this->n_03 = 0;
         break;
       default:
         $this->f_01 = 'rs.wa';
-        $this->w_01 = -1;
+        $this->w_01 = -100;
         $this->m_01 = 'c';
         $this->n_01 = 0;
     }
-
   }
 
 }

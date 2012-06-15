@@ -45,6 +45,7 @@ class Regenerate_BP extends CI_Controller
     $this->process_entries();
     $this->process_social();
     $this->process_skills();
+    $this->process_session();
     $this->process_misc();
 
     // bulk rename temporary tables into real tables
@@ -67,7 +68,7 @@ class Regenerate_BP extends CI_Controller
       SELECT e.designer_id AS user_id, MAX(COALESCE(w.confirmed, e.date)) AS date, COUNT(e.designer_id) AS count
       FROM dt_projects_winners AS w
       INNER JOIN dt_entries AS e ON w.entry_id = e.id
-      INNER JOIN users AS u ON e.designer_id = u.id AND u.private = 0 AND u.banned = 0
+      INNER JOIN users AS u ON e.designer_id = u.id AND u.private = 0 AND u.banned = 0 AND u.exclude_from_analytics = 0
       GROUP BY user_id;
     ', 'PRIMARY KEY (user_id)');
 
@@ -75,7 +76,7 @@ class Regenerate_BP extends CI_Controller
       SELECT e.designer_id AS user_id, MAX(GREATEST(e.date, p.start_date)) AS date, COUNT(e.designer_id) AS count
       FROM dt_entries AS e
       INNER JOIN dt_projects AS p ON e.project_id = p.id
-      INNER JOIN users AS u ON e.designer_id = u.id AND u.private = 0 AND u.banned = 0
+      INNER JOIN users AS u ON e.designer_id = u.id AND u.private = 0 AND u.banned = 0 AND u.exclude_from_analytics = 0
       WHERE e.deleted = 0 AND e.withdrawn = 0 AND e.private = 0
       GROUP BY user_id;
     ', 'PRIMARY KEY (user_id)');
@@ -83,7 +84,7 @@ class Regenerate_BP extends CI_Controller
     $this->createTable('bp_applicants', '
       SELECT user_id, MAX(date) AS date, COUNT(user_id) AS count
       FROM fr_contract_terms AS t
-      INNER JOIN users AS u ON t.user_id = u.id AND u.private = 0 AND u.banned = 0
+      INNER JOIN users AS u ON t.user_id = u.id AND u.private = 0 AND u.banned = 0 AND u.exclude_from_analytics = 0
       WHERE user_id > 0
       GROUP BY user_id;
     ', 'PRIMARY KEY (user_id)');
@@ -93,7 +94,7 @@ class Regenerate_BP extends CI_Controller
         IF(u.vo_last_update IS NULL, MAX(COALESCE(end_date, start_date)), GREATEST(MAX(COALESCE(end_date, start_date)), u.vo_last_update)) AS date,
         COUNT(provider_id) AS count
       FROM fr_assignments AS f
-      INNER JOIN users AS u ON f.provider_id = u.id AND u.private = 0 AND u.banned = 0
+      INNER JOIN users AS u ON f.provider_id = u.id AND u.private = 0 AND u.banned = 0 AND u.exclude_from_analytics = 0
       GROUP BY provider_id;
     ', 'PRIMARY KEY (user_id)');
 
@@ -107,7 +108,7 @@ class Regenerate_BP extends CI_Controller
         FROM fr_jobs AS j
         INNER JOIN fr_candidates AS c ON j.id = c.job_id
         INNER JOIN users AS u ON c.provider_id = u.id
-        WHERE c.invited != 0 AND u.private = 0 AND u.banned = 0
+        WHERE c.invited != 0 AND u.private = 0 AND u.banned = 0 AND u.exclude_from_analytics = 0
         GROUP BY c.provider_id, j.owner_id
       ) AS t
 
@@ -117,7 +118,7 @@ class Regenerate_BP extends CI_Controller
     $this->createTable('bp_freelancer', '
       SELECT id AS user_id, last_active AS date, 1 AS count
       FROM users
-      WHERE user_type_id = 2 AND private = 0 AND banned = 0;
+      WHERE user_type_id = 2 AND private = 0 AND banned = 0 AND exclude_from_analytics = 0;
     ', 'PRIMARY KEY (user_id)');
 
     // list of all freelancers
@@ -160,6 +161,24 @@ class Regenerate_BP extends CI_Controller
       LEFT JOIN bp_invited AS invited ON freelancers.user_id = invited.user_id
       LEFT JOIN users AS freelancer ON freelancers.user_id = freelancer.id;
     ', 'PRIMARY KEY (user_id)');
+
+    $this->createAbsTimeDiff('bp_freelancer_stats', array(
+      'winners_date',
+      'entered_date',
+      'applicants_date',
+      'worked_date',
+      'invited_date',
+      'last_active_date',
+      'registration_date',
+    ));
+
+    $this->createNormalizedFields('bp_freelancer_stats', array(
+      'winners_count',
+      'entered_count',
+      'applicants_count',
+      'worked_count',
+      'invited_count',
+    ));
   }
 
   /**
@@ -264,6 +283,29 @@ class Regenerate_BP extends CI_Controller
 
       WHERE tf.user_id IS NOT NULL OR td.user_id IS NOT NULL;
     ', 'PRIMARY KEY (user_id)');
+
+    $this->createAbsTimeDiff('bp_earned', array(
+      'fr_date',
+      'dt_date',
+      'single_date',
+      'multiple_date',
+      'earned_date',
+    ));
+
+    $this->createNormalizedFields('bp_earned', array(
+      'fr_count',
+      'fr_amount',
+      'dt_count',
+      'dt_amount',
+      'single_count',
+      'single_amount',
+      'multiple_count',
+      'multiple_amount',
+      'earned_count',
+      'earned_amount',
+      'repeats',
+      'weighted_repeats'
+    ));
   }
 
   /**
@@ -316,7 +358,7 @@ class Regenerate_BP extends CI_Controller
     // - WARNING! This query depends on mysql NOT re-ordering the
     //   assignment of @prev, and @curr
     // - if we have problems with this method, try adding an auto-
-    //   increment primary keye to bp_comment_time to use in place of
+    //   increment primary key to bp_comment_time to use in place of
     //   @curr and @prev (using a join on a.pk_id = b.pk_id + 1)
     $this->createTable('bp_comment_time_tmp', '
       SELECT
@@ -384,7 +426,18 @@ class Regenerate_BP extends CI_Controller
 
     // add columns to comment time stats table
     $this->createRatingColumns('bp_comment_time_stats', array(
-      'bayes_next' => "ABS(TIMESTAMPDIFF(SECOND, ADDTIME(date, SEC_TO_TIME(bayes)), NOW()))"
+      'bayes_next' => "ABS(TIMESTAMPDIFF(SECOND, TIMESTAMPADD(SECOND, bayes, date), NOW()))"
+    ));
+
+    $this->createAbsTimeDiff('bp_comment_time_stats', array(
+      'date',
+    ));
+
+    $this->createNormalizedFields('bp_comment_time_stats', array(
+      'count',
+      'average',
+      'bayes',
+      'bayes_next',
     ));
 
     // freelance comments per job
@@ -510,16 +563,46 @@ class Regenerate_BP extends CI_Controller
         dtpri.count AS dtpri_count, dtpri.total AS dtpri_total, dtpri.date AS dtpri_date, dtpri.dcount AS dtpri_dcount, dtpri.dtotal AS dtpri_dtotal, dtpri.ddate AS dtpri_ddate,
         COALESCE(fr.count, 0) + COALESCE(dtpub.count, 0) + COALESCE(dtpri.count, 0) AS comment_count,
         COALESCE(fr.total, 0) + COALESCE(dtpub.total, 0) + COALESCE(dtpri.total, 0) AS comment_total,
-        GREATEST(COALESCE(fr.date, 0), COALESCE(dtpub.date, 0), COALESCE(dtpri.date, 0)) AS comment_date,
+        CAST(GREATEST(COALESCE(fr.date, 0), COALESCE(dtpub.date, 0), COALESCE(dtpri.date, 0)) AS DATETIME) AS comment_date,
         COALESCE(fr.dcount, 0) + COALESCE(dtpub.dcount, 0) + COALESCE(dtpri.dcount, 0) AS comment_dcount,
         COALESCE(fr.dtotal, 0) + COALESCE(dtpub.dtotal, 0) + COALESCE(dtpri.dtotal, 0) AS comment_dtotal,
-        GREATEST(COALESCE(fr.ddate, 0), COALESCE(dtpub.ddate, 0), COALESCE(dtpri.ddate, 0)) AS comment_ddate
+        CAST(IF(fr.ddate IS NULL AND dtpub.ddate IS NULL AND dtpri.ddate IS NULL, NULL, GREATEST(COALESCE(fr.ddate, 0), COALESCE(dtpub.ddate, 0), COALESCE(dtpri.ddate, 0))) AS DATETIME) AS comment_ddate
       FROM bp_freelancers AS a
       LEFT JOIN bp_fr_comment_stats AS fr ON a.user_id = fr.user_id
       LEFT JOIN bp_dt_pub_comment_stats AS dtpub ON a.user_id = dtpub.user_id
       LEFT JOIN bp_dt_pri_comment_stats AS dtpri ON a.user_id = dtpri.user_id
       WHERE fr.user_id IS NOT NULL OR dtpub.user_id IS NOT NULL OR dtpri.user_id IS NOT NULL
     ', 'PRIMARY KEY (user_id)');
+
+    $this->createAbsTimeDiff('bp_comments', array(
+      'fr_date',
+      'fr_ddate',
+      'dtpub_date',
+      'dtpub_ddate',
+      'dtpri_date',
+      'dtpri_ddate',
+      'comment_date',
+      'comment_ddate',
+    ));
+
+    $this->createNormalizedFields('bp_comments', array(
+      'fr_count',
+      'fr_total',
+      'fr_dcount',
+      'fr_dtotal',
+      'dtpub_count',
+      'dtpub_total',
+      'dtpub_dcount',
+      'dtpub_dtotal',
+      'dtpri_count',
+      'dtpri_total',
+      'dtpri_dcount',
+      'dtpri_dtotal',
+      'comment_count',
+      'comment_total',
+      'comment_dcount',
+      'comment_dtotal',
+    ));
   }
 
   /**
@@ -740,6 +823,30 @@ class Regenerate_BP extends CI_Controller
     }
 
     $this->createRatingColumns('bp_ratings_summary', $buf);
+
+    $this->createAbsTimeDiff('bp_ratings_summary', array(
+      'fr_date',
+      'dt_date',
+      'date',
+    ));
+
+    $this->createNormalizedFields('bp_ratings_summary', array(
+      'fr_count',
+      'fr_ra',
+      'fr_amount',
+      'fr_wa',
+      'fr_ba',
+      'dt_count',
+      'dt_ra',
+      'dt_amount',
+      'dt_wa',
+      'dt_ba',
+      'count',
+      'ra',
+      'amount',
+      'wa',
+      'ba',
+    ));
   }
 
   /**
@@ -840,6 +947,24 @@ class Regenerate_BP extends CI_Controller
       FROM bp_ch_summary AS ch
       LEFT JOIN bp_hn_summary AS hn ON ch.user_id = hn.user_id;
     ', 'PRIMARY KEY (user_id)');
+
+    $this->createAbsTimeDiff('bp_de_summary', array(
+      'ch_date',
+      'hn_date',
+    ));
+
+    $this->createNormalizedFields('bp_de_summary', array(
+      'ch_project_count',
+      'ch_entry_count',
+      'ch_rating',
+      'ch_wilson',
+      'ch_bayes',
+      'hn_project_count',
+      'hn_entry_count',
+      'hn_rating',
+      'hn_wilson',
+      'hn_bayes',
+    ));
   }
 
   /**
@@ -931,6 +1056,27 @@ class Regenerate_BP extends CI_Controller
         GROUP BY s.user_id
       ) AS r ON s.user_id = r.user_id
     ', 'PRIMARY KEY (user_id)');
+
+    $this->createAbsTimeDiff('bp_social_summary', array(
+      'c_date',
+      'r_date',
+      'date',
+    ));
+
+    $this->createNormalizedFields('bp_social_summary', array(
+      'c_count',
+      'c_total_types',
+      'c_total_pages',
+      'c_total_clicks',
+      'r_count',
+      'r_total_types',
+      'r_total_pages',
+      'r_total_clicks',
+      'count',
+      'total_types',
+      'total_pages',
+      'total_clicks',
+    ));
   }
 
   /**
@@ -1013,6 +1159,147 @@ class Regenerate_BP extends CI_Controller
 
       WHERE t.user_id IS NOT NULL;
     ', 'PRIMARY KEY (user_id)');
+
+    $this->createNormalizedFields('bp_skill_summary', array(
+      'c1',
+      'c4',
+      'c5',
+      'c6',
+      'c8',
+      'c9',
+      'c25',
+      'c41',
+      'total',
+      'count',
+    ));
+  }
+
+  /**
+   * user session lengths
+   */
+  protected function process_session()
+  {
+    // session time for each user
+    $this->createTable('bp_session_time', '
+      SELECT s.*, TIMESTAMPDIFF(SECOND, time_begin, s.modified) AS duration
+      FROM session_length AS s;
+    ', 'PRIMARY KEY (id), KEY (user_id)');
+
+    // session time for each user
+    $this->createTable('bp_session_length', '
+      SELECT
+        NULL AS id,
+        s.user_id,
+        s.time_begin,
+        s.modified
+
+      FROM session_length AS s
+
+      INNER JOIN
+      (
+        SELECT user_id
+        FROM session_length
+        GROUP BY user_id
+        HAVING COUNT(*) > 1
+      ) AS t ON s.user_id = t.user_id
+
+      ORDER BY s.user_id, s.time_begin;
+    ', 'id INTEGER NOT NULL AUTO_INCREMENT, PRIMARY KEY (id), KEY (user_id)');
+
+    // session time diff (between sessions)
+    $this->createTable('bp_session_diff', '
+      SELECT a.user_id, a.time_begin, a.modified, TIMESTAMPDIFF(SECOND, a.modified, b.time_begin) AS seconds
+      FROM bp_session_length AS a
+      INNER JOIN bp_session_length AS b ON a.user_id = b.user_id AND a.id = b.id - 1;
+    ', 'KEY (user_id)');
+
+    // session time diff (between sessions)
+    $this->createTable('bp_session_stats', '
+      SELECT
+        t.*,
+        d.count AS dcount,
+        d.average AS daverage,
+        d.max AS dmax
+
+      FROM
+      (
+        SELECT
+          t.user_id,
+          MAX(t.time_begin) AS time_begin,
+          MAX(t.modified) AS modified,
+          AVG(t.update_count) AS avg_updates,
+          MAX(t.update_count) AS max_updates,
+          AVG(t.duration) AS avg_duration,
+          MAX(t.duration) AS max_duration,
+          COUNT(*) AS count
+        FROM bp_session_time AS t
+        GROUP BY t.user_id
+      ) AS t
+
+      LEFT JOIN
+      (
+        SELECT
+          d.user_id,
+          COUNT(*) AS count,
+          AVG(seconds) AS average,
+          MAX(seconds) AS max
+        FROM bp_session_diff AS d
+        GROUP BY d.user_id
+      ) AS d ON t.user_id = d.user_id
+    ', 'PRIMARY KEY (user_id)');
+
+    // update with bayesian average
+    $row = $this->select('
+      SELECT
+        AVG(count) AS C,
+        SUM(count * avg_updates) / SUM(count) AS m_updates,
+        SUM(count * avg_duration) / SUM(count) AS m_duration,
+        AVG(dcount) AS Cd,
+        SUM(dcount * daverage) / SUM(dcount) AS md
+      FROM bp_session_stats;
+    ')->row();
+    $C = $row->C;
+    $m_updates = $row->m_updates;
+    $m_duration = $row->m_duration;
+    $Cd = $row->Cd;
+    $md = $row->md;
+
+    // add columns to comment time stats table
+    $this->createRatingColumns('bp_session_stats', array(
+      'bayes_updates' => "(($C * $m_updates) + (count * avg_updates)) / ($C + count)",
+      'bayes_duration' => "(($C * $m_duration) + (count * avg_duration)) / ($C + count)",
+      'bayes_diff' => "(($Cd * $md) + (dcount * daverage)) / ($Cd + dcount)",
+    ));
+
+    // calculate expected wait time from now until next login
+    // - this is the absolute value of the difference between now and
+    //   the last modified time + the bayesian average, unless the
+    //   difference between now and modified is less
+
+    // add columns to comment time stats table
+    $this->createRatingColumns('bp_session_stats', array(
+      'bayes_next' => "IF((bayes_diff IS NULL) OR (TIMESTAMPDIFF(SECOND, modified, NOW()) < ABS(TIMESTAMPDIFF(SECOND, TIMESTAMPADD(SECOND, bayes_diff, modified), NOW()))), TIMESTAMPDIFF(SECOND, modified, NOW()), ABS(TIMESTAMPDIFF(SECOND, TIMESTAMPADD(SECOND, bayes_diff, modified), NOW())))"
+    ));
+
+    $this->createAbsTimeDiff('bp_session_stats', array(
+      'time_begin',
+      'modified',
+    ));
+
+    $this->createNormalizedFields('bp_session_stats', array(
+      'avg_updates',
+      'max_updates',
+      'avg_duration',
+      'max_duration',
+      'count',
+      'dcount',
+      'daverage',
+      'dmax',
+      'bayes_updates',
+      'bayes_duration',
+      'bayes_diff',
+      'bayes_next',
+    ));
   }
 
   /**
@@ -1109,11 +1396,21 @@ class Regenerate_BP extends CI_Controller
         multiple.user_id IS NOT NULL
     ', 'PRIMARY KEY (user_id)');
 
+    $this->createNormalizedFields('bp_employer_count', array(
+      'my',
+      'fr_single',
+      'fr_multiple',
+      'dt_single',
+      'dt_multiple',
+      'single',
+      'multiple',
+    ));
+
     // user profile
     $this->createTable('bp_user_stats', '
       SELECT
         u.id AS user_id,
-        COALESCE(u.hourly_rate, 0) AS hourly_rate,
+        IF(u.hourly_rate < 1, NULL, u.hourly_rate) AS hourly_rate,
         COALESCE(u.availability, 0) AS availability,
         u.profile_completeness,
         u.avatar_type,
@@ -1129,6 +1426,54 @@ class Regenerate_BP extends CI_Controller
       INNER JOIN bp_freelancers AS a ON u.id = a.user_id
       LEFT JOIN users_badges AS b1 ON a.user_id = b1.user_id AND b1.badge_id = 1;
     ', 'PRIMARY KEY (user_id)');
+
+    $this->createNormalizedFields('bp_user_stats', array(
+      'hourly_rate',
+      'availability',
+      'profile_completeness',
+    ));
+
+    // how many users per skill
+    $this->createTable('bp_skill_user_count', '
+      SELECT
+        f.skill_id,
+        f.count AS count,
+        a.count AS avatar_count,
+        b.count AS blurb_count,
+        c.count AS avatar_blurb_count
+
+      FROM
+      (
+        SELECT s.skill_id, COUNT(*) AS count
+        FROM users_skills AS s
+        INNER JOIN bp_user_stats AS u ON s.user_id = u.user_id
+        GROUP BY s.skill_id
+      ) AS f
+
+      LEFT JOIN
+      (
+        SELECT s.skill_id, COUNT(*) AS count
+        FROM users_skills AS s
+        INNER JOIN bp_user_stats AS u ON s.user_id = u.user_id AND u.has_avatar = 1
+        GROUP BY s.skill_id
+      ) AS a ON f.skill_id = a.skill_id
+
+      LEFT JOIN
+      (
+        SELECT s.skill_id, COUNT(*) AS count
+        FROM users_skills AS s
+        INNER JOIN bp_user_stats AS u ON s.user_id = u.user_id AND u.has_blurb = 1
+        GROUP BY s.skill_id
+      ) AS b ON f.skill_id = b.skill_id
+
+      LEFT JOIN
+      (
+        SELECT s.skill_id, COUNT(*) AS count
+        FROM users_skills AS s
+        INNER JOIN bp_user_stats AS u ON s.user_id = u.user_id AND u.has_avatar = 1 AND u.has_blurb = 1
+        GROUP BY s.skill_id
+      ) AS c ON f.skill_id = c.skill_id
+    ', 'PRIMARY KEY (skill_id)');
   }
 
   /**
@@ -1315,6 +1660,148 @@ class Regenerate_BP extends CI_Controller
     $sql = preg_replace('/(\s)(bp_\w)/', '$1tmp_$2', $sql);
 
     return $this->db->query($sql);
+  }
+
+  /**
+   * add the absolute time difference between now and a date field
+   *
+   * Difference is in seconds.  Adds a new field prefixed with atdf_.
+   * If $normalize is true, also create normalized fields.
+   *
+   * @param string
+   * @param string|array
+   * @param bool
+   */
+  protected function createAbsTimeDiff($table, $field, $normalize = true)
+  {
+    // array adapter
+    if (is_array($field))
+    {
+      foreach ($field AS $f)
+      {
+        $this->{__FUNCTION__}($table, $f);
+      }
+
+      return;
+    }
+
+    // normal function start
+    $this->createRatingColumns($table, array(
+      "atdf_$field" => "ABS(TIMESTAMPDIFF(SECOND, NOW(), $field))"
+    ));
+
+    $this->createNormalizedFields($table, "atdf_$field");
+  }
+
+  /**
+   * add normalized fields to table
+   *
+   * Only works with numeric fields (not dates).  For date support, we
+   * need to convert date columns into numerics first.
+   *
+   * prefix with
+   * - nl: normalize linear
+   * - np: normalize percentile
+   *
+   * Percentile is based on the sort order which uses user_id as the
+   * final arbiter.
+   *
+   * Use the auto-increment id in the generated temporary table to
+   * calculate percentile.
+   *
+   * @param string
+   * @param string|array
+   */
+  protected function createNormalizedFields($table, $field)
+  {
+    // array adapter
+    if (is_array($field))
+    {
+      foreach ($field AS $f)
+      {
+        $this->{__FUNCTION__}($table, $f);
+      }
+
+      return;
+    }
+
+    // normal function start
+    $table = trim($table);
+    $tmp_bp_table =  (isset($this->rename_list[$table])) ? 'tmp_' . $table : $table;
+
+    // Create a name for the temporary table we'll be using.  The name
+    // doesn't really matter too much as long as two tables of the same
+    // name do not exist for the same instance.
+    $temp_table = 'bp_tmp_calc_' . substr(md5($table . $field . microtime()), 0, 8);
+
+    // drop table if it exists - too bad for anyone we collided with...
+    $this->db->query("DROP TEMPORARY TABLE IF EXISTS $temp_table;");
+
+    // create temporary table
+    $buf = "
+      CREATE TEMPORARY TABLE $temp_table
+      (
+        tmp_id INTEGER NOT NULL AUTO_INCREMENT,
+        user_id INTEGER NOT NULL,
+        amt DOUBLE NOT NULL,
+        tmp_nl DOUBLE NOT NULL DEFAULT 0,
+        tmp_np DOUBLE NOT NULL DEFAULT 0,
+        PRIMARY KEY (tmp_id),
+        UNIQUE KEY user_id (user_id)
+      ) ENGINE=MyISAM";
+    $buf .= ' ';
+
+    // extract $field from $table into $temp_table
+    $buf .= "
+      SELECT
+        NULL AS tmp_id,
+        user_id,
+        $field AS amt
+      FROM $tmp_bp_table
+      WHERE $field IS NOT NULL
+      ORDER BY $field, user_id";
+
+    $this->db->query($buf);
+
+    // get max and count of $field
+    $row = $this->db->query("
+      SELECT
+        COUNT(amt) AS count,
+        MAX(amt) AS max
+      FROM $temp_table;
+    ")->row();
+    $count = $row->count;
+    $max = $row->max;
+
+    // no data in this field
+    if (($count == 0) || ($max == 0))
+    {
+      // clean up - should be unnecessary, but it doesn't hurt
+      $this->db->query("DROP TEMPORARY TABLE IF EXISTS $temp_table;");
+
+      return;
+    }
+
+    // update table with normalized values
+    $this->db->query("
+      UPDATE $temp_table
+      SET
+        tmp_nl = amt / $max,
+        tmp_np = tmp_id / $count;
+    ");
+
+    // join the results back into the source table
+    $this->addRatingColumns($table, "nl_$field, np_$field");
+    $this->db->query("
+      UPDATE $tmp_bp_table AS b
+      INNER JOIN $temp_table AS t ON b.user_id = t.user_id
+      SET
+        b.nl_$field = t.tmp_nl,
+        b.np_$field = t.tmp_np
+    ");
+
+    // clean up - should be unnecessary, but it doesn't hurt
+    $this->db->query("DROP TEMPORARY TABLE IF EXISTS $temp_table;");
   }
 
   /**
