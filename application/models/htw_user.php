@@ -98,6 +98,7 @@ class HTW_User extends BaseModel
   /** @var int */
   var $zoho_id;
 
+
   /**#@-*/
   /**
    * @var {date} date and tame of the last status update for this user
@@ -3244,24 +3245,35 @@ class HTW_User extends BaseModel
   }
 
   /**
-   * checks if the user has done any action on the given system message
+   * mustSee : checks whether a user has done any action on a particular message.
+   * If $type is set, it checks whether they have done a particular type of action on a
+   * particular message.
+   *
+   * @param string
+   * @param string
+   * @return bool
    */
-  public function mustSee($message)
+  public function mustSee($message, $type = null)
   {
-    if( !$this->exists() or $this->isAdministrator() ) return false;
+    if( !$this->exists() or $this->isAdministrator() )  { return false; }
 
-    if( !is_numeric($message) )
+    $ci = &get_instance();
+    $ci->load->model_only('SystemMessage');
+
+    $message_id = (!is_numeric($message)) ? SystemMessage::$_TYPES[$message]['id'] : $message;
+
+    if (isset($type))
     {
-      $ci = &get_instance();
-      $ci->load->model('SystemMessage');
-      $message_id = SystemMessage::$_TYPES[$message]['id'];
+      $action = (!is_numeric($type)) ? SystemMessage::$_ACTIONS[$type] : $type;
+      $cnt = $this->db->select('count(*) cnt')->where(array('message_id' => $message_id, 'user_id' => $this->id, 'action_id' => $action))->get('users_system_messages')->row()->cnt;
+      return ($cnt == 0);
     }
+
     else
-      $message_id = $message;
-
-    $cnt = $this->db->select('count(*) cnt')->where(array('message_id' => $message_id, 'user_id' => $this->id, 'action_id > ' => 0))->get('users_system_messages')->row()->cnt;
-
-    return ($cnt == 0);
+    {
+      $cnt = $this->db->select('count(*) cnt')->where(array('message_id' => $message_id, 'user_id' => $this->id, 'action_id > ' => 0))->get('users_system_messages')->row()->cnt;
+      return ($cnt == 0);
+    }
   }
 
   /**
@@ -5593,7 +5605,6 @@ class HTW_User extends BaseModel
         $ci = &get_instance();
         $ci->load->library('zoho');
         $zoho_id = $ci->zoho->insert_contact($options);
-
         if(!empty($zoho_id))
         {
           $this->zoho_id = $zoho_id;

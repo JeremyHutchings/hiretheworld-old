@@ -321,7 +321,8 @@ class Applications extends CI_Controller
 
         $ret = array(
           'success' => true,
-          'message' => 'Your application draft has been saved.'
+          'message' => 'Your application draft has been saved.',
+          'application_id' => $this->application->id
         );
 
         $this->auth_user->logClassMessage(htw_user::$_LOG_TYPES['draft_application']);
@@ -438,6 +439,17 @@ class Applications extends CI_Controller
 
     if( $ret['success'] )
     {
+      // If the user hasn't agreed to the expectations page, make them.
+      if ($this->auth_user->mustSee('expectations','confirm'))
+      {
+        if( array_key_exists('application_id', $ret) and !empty($ret['application_id']) )
+          $application_id = $ret['application_id'];
+        else
+          $application_id = null;
+        redirect('home/expPage/' . $this->job->id . '/' . $application_id);
+        return;
+      }
+
       //if this is the users first application set up email incase they don't get hired
       if($this->fr_user->numberOfJobsApplied('all')==1)
       {
@@ -463,7 +475,6 @@ class Applications extends CI_Controller
         sendEmail($data, false);
       }
 
-
       // If there were no errors, release the application
       $this->application->apply();
       $this->session->set_usermsg(2, 'Success! You have submitted your application.');
@@ -478,6 +489,49 @@ class Applications extends CI_Controller
 
     }
   } // save
+
+  // This function just finishes an application after agreeing to terms.  It's the last half of the save function.
+  public function finishApplication($applicationid)
+  {
+
+      $this->application->clear();
+      $this->application->read($applicationid);
+      $this->job->clear();
+      $this->job->read($this->application->job_id);
+      $this->load->model('fr_user', 'fr_user', true);
+      $this->fr_user->read($this->auth_user->id);
+
+      //if this is the users first application set up email incase they don't get hired
+      if($this->fr_user->numberOfJobsApplied('all')==1)
+      {
+        $this->load->model(array('Subscription','SystemLog'));
+        $this->Subscription->add($this->application->provider_id, 'Contract', SystemLog::getMessageOffset('Contract', Contract::$_LOG_TYPES['first_application']), $this->application->id, 1, true, Subscription::generateTrigger(2));
+        $this->application->logClassMessage(Contract::$_LOG_TYPES['first_application']);
+      }
+
+      //If this is the first applicant of the users first job, send an email
+      if($this->job->numberOfCandidates()==0 && $this->job->owner()->numberOfJobs()==1)
+      {
+        $this->load->model('notification', 'notification', true);
+        $this->load->helper('email');
+        $data['user'] = $this->job->owner();
+        $data['subject'] = 'You’ve Received Your First Applicant!';
+        $data['view'] = 'emails/job-first-applicant';
+        $data['from'] = notification::$_CUSTOM_EMAIL;
+        $data['from_name'] = notification::$_CUSTOM_EMAIL_NAME;
+        $data['signature'] = notification::$_CUSTOM_SIGNATURE;
+        $data['exclude_footer'] = true;
+        $data['exclude_header'] = true;
+        $data['job'] = $this->job;
+        sendEmail($data, false);
+      }
+
+      $this->application->apply();
+      $this->session->set_usermsg(2, 'Success! You have submitted your application.');
+      $this->auth_user->logClassMessage(htw_user::$_LOG_TYPES['applied_to_job'], json_encode(array('job_id' => $this->job->id)));
+      $this->job->owner()->logClassMessage(htw_user::$_LOG_TYPES['got_an_application'], json_encode(array('job_id' => $this->job->id)));
+      redirect('freelance/applications/view/'.$this->job->id);
+  }
 
   public function withdraw($job_id)
   {
