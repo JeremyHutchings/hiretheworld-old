@@ -9,6 +9,7 @@ var currentForm = {
 
 function updateSection(section, name, id) {
   id = id || '';
+  var idslash = (id != '') ? id + '/' : '';
 
   currentForm.name = name;
   currentForm.section = section;
@@ -16,7 +17,7 @@ function updateSection(section, name, id) {
 
   section.parents('div#section-container').find('div#add-message').hide();
 
-  $.get($('#base_url').val()+'users/edit_'+name+'/'+id+'/', function(data)
+  $.get($('#base_url').val()+'users/edit_'+name+'/'+idslash, function(data)
   {
     section.removeClass('hidden').show().html(data);
 
@@ -67,7 +68,8 @@ function updateSection(section, name, id) {
 
 function deleteSection(name, section, id) {
   loader();
-  $.getJSON($('#base_url').val()+'users/delete_'+name+'/'+id+'/', function(data){
+  var idslash = (id != '') ? id + '/' : '';
+  $.getJSON($('#base_url').val()+'users/delete_'+name+'/'+idslash, function(data){
     if(data.success == true)
     {
       if(name == 'skills')
