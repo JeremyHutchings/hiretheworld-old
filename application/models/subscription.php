@@ -442,8 +442,6 @@ class Subscription extends BaseModel
     $table = $obj->_table;
 
     $ci = &get_instance();
-    $ci->load->helper('array');
-
 
     $ci->db->select('user_id')->distinct();
 

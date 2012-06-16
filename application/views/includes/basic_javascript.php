@@ -10,6 +10,7 @@
     'jquery/dropdown.js',
     'jquery/fallr.js',
     'jquery/form.js',
+    'jquery/singleClickReset.form.js',
     'jquery/jquery.autoresize.js',
     'jquery/json2.js',
     'jquery/viewport.js',

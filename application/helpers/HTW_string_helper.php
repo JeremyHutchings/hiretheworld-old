@@ -163,8 +163,12 @@
 
     //interval is seconds
     $hours = (int)($t / 3600);
-    $mins = round(((($t / 3600) - $hours) * 60), 0);
+    $mins = ($t / 60) % 60;
     $seconds = $t % 60;
+
+    // Round up if we are not showing the seconds
+    if($seconds > 30 && !$include_seconds)
+      $mins += 1;
 
     $str = '';
     if ( $hours > 0 )
@@ -189,7 +193,7 @@
     if( $mins <= 0 and $hours <= 0 and (!$include_seconds or $seconds <= 0) )
       $str = ($long_mins) ? '0 minutes' : '0 mins';
 
-    return (object)array('hours' => $hours, 'mins'=> $mins, 'secs' => $seconds, 'string' => $str);
+    return (object)array('raw' => $t, 'hours' => $hours, 'mins'=> $mins, 'secs' => $seconds, 'string' => $str);
   }
 
   /**

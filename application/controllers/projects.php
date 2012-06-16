@@ -58,8 +58,6 @@ class Projects extends CI_Controller
     // keep track of the page we're on to handle the 'back' button
     $this->session->set_userdata('current_filter_page', $per_page);
 
-    $data['filters'] = $this->auth_user->filters();
-
     // load data by page, but reset to first page if there are no results
     $data['projects'] = $this->SystemProject->loadJobsByFilter($this->UserFilter, 10, $begin_page * 10, $search_term);
     if (empty($data['projects']) && ($begin_page > 0))
@@ -113,6 +111,7 @@ class Projects extends CI_Controller
    */
   public function browse($username = null, $filter = null)
   {
+    $this->load->model('ad', 'ad', true);
     // If we are searching, then return search results
     if( $username === 'search-projects' )
     {
@@ -149,7 +148,11 @@ class Projects extends CI_Controller
       $this->auth_user->new_projects = 0;
       $this->auth_user->save();
     }
+    
+    $data['announcements'] = $this->ad->get($this->auth_user);
+    $data['ad_location'] = Ad::$_LOCATION['browse-projects'];
 
+    $data['filters'] = $this->auth_user->filters();
     $data['assets'] = get_assets('projects/browse');
     $data['page_title'] = 'Find Work';
     $data['page_description'] = 'Find Work';

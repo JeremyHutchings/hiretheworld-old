@@ -1,4 +1,4 @@
-<div class="widget announcement">
+<div class="ad">
   <h4>HiretheWorld fees have dropped!</h4>
   <ul>
   <li>Freelance work fee <br/>now only 10%</li>

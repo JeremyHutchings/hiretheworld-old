@@ -1,12 +1,12 @@
 <? $type_class = strtolower($updateObject->typeName()); ?>
-<? if( $updateObject->is('delayed') )
+<?
+  $background = '';
+  if( $updateObject->is('delayed') )
     $background = 'back-grey';
-  else if ( $updateObject->is('pending') )
+  if ( $updateObject->is('pending') )
     $background = 'back-yellow';
-  else if ( $updateObject->is('overtime') || $updateObject->is('rejected') )
+  if ( $updateObject->is('rejected') )
     $background = 'back-red';
-  else
-    $background = '';
 ?>
 <? $collapsed_class = (isset($collapsed) && $collapsed === true) ? 'no-border' : '';
    $narrow_class = (!$updateObject->file()->exists() && !$updateObject->is('delayed')) ? 'narrow' : '';
@@ -35,15 +35,15 @@
       </a>
     </div>
   <? endif ?>
-  <div class="update-comment span-10">
+  <div class="update-comment span-9">
     <? if( !$updateObject->is('delayed') || ($updateObject->is('delayed') && !$this->auth_user->owns($assignment) ) ) : ?>
       <? if( isset($updateObject->comment) ) : ?>
-        <div class="comment-text span-10">
+        <div class="comment-text span-9">
           <?= $updateObject->_html->comment ?>
         </div>
         <? if( !$updateObject->is('locked') && $assignment->provider_id == $this->auth_user->id ) : ?>
           <form id="edit-form" class="hidden" action="<?= site_url('freelance/assignments/editUpdate/' . $assignment->id) ?>" method="post">
-            <textarea id="edit-comment" name="comment"><?= $updateObject->comment ?></textarea>
+            <textarea id="edit-comment" class="span-9" name="comment"><?= $updateObject->comment ?></textarea>
             <?= form_hidden('update_id', $updateObject->id) ?>
             <span>Percent Completed: </span>
             <div class="percent-complete value-slider" maxval="100" value="<?= ($updateObject->percent_complete) ? $updateObject->percent_complete : 0 ?>"></div>
@@ -62,20 +62,38 @@
         </div>
       <? endif ?>
     <? else : ?>
-      <div class="comment-text span-10">
+      <div class="comment-text span-9">
         Update
       </div>
     <? endif ?>
   </div>
-  <div class="update-info span-4">
+  <div class="update-info span-5">
     <? if( $updateObject->isType('auto') ) : ?>
       <div class="update-interval">
-        <img src="/application/images/icon/timeline-clock-segments.png" />
-        <?=  $updateObject->getTimeLogged()->string ?>
+        <? if( $updateObject->is('overtime') && isset($ot_times[$updateObject->id]) ) : ?>
+          <? if( $ot_times[$updateObject->id]->normal > 30 ) : ?>
+            <img src="/application/images/icon/timeline-clock-segments.png" />
+            <?= secondsToString($ot_times[$updateObject->id]->normal)->string ?>
+          <? endif ?>
+
+          <? if( $ot_times[$updateObject->id]->overtime > 30 ) : ?>
+            <span class="overtime">
+              <img src="/application/images/icon/timeline-clock-overtime.png" />
+              <?= secondsToString($ot_times[$updateObject->id]->overtime)->string ?>
+            </span>
+          <? endif ?>
+        <? else : ?>
+          <? $total_time = $updateObject->getTimeLogged() ?>
+          <? if( $total_time->mins > 0 || $total_time->hours > 0 ) : ?>
+            <img src="/application/images/icon/timeline-clock-segments.png" />
+            <?=  $total_time->string ?>
+          <? endif ?>
+        <? endif ?>
       </div>
     <? endif ?>
     <div class="update-date">
-        <?= date('g:ia', strtotime($updateObject->timestamp)) ?>,&nbsp;<span class="update-type"><?= $updateObject->typeName() ?></span>
+        <? $has_overtime = isset($ot_times[$updateObject->id]) && $ot_times[$updateObject->id]->overtime > 30 ?>
+        <span class="<?= $updateObject->is('overtime') && $has_overtime ? 'overtime' : '' ?>"><?= date('g:ia', strtotime($updateObject->timestamp)) ?>,&nbsp;<span class="update-type"><?= $updateObject->typeName() ?></span></span>
         <? if( $updateObject->is('delayed') ) : ?>
           <span class="delayed-text">
             <br />

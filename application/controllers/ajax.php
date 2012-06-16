@@ -388,7 +388,10 @@ Email='.$this->auth_user->email_address;
       $this->load->view('ajax-response', $data);
     }
     if( ($receiver = socialclick::getReceiver( $url, $this->sc->page )) !== false )
+    {
       $this->sc->receiver_id = $receiver->id;
+      $this->sc->source_id = socialclick::getSourceId($url, $this->sc->page);
+    }
     else
     {
       $data['ret'] = false;
@@ -515,5 +518,52 @@ Email='.$this->auth_user->email_address;
     }
   }
 
+  /**
+   * processAdImpression
+   *
+   * Processes an ad impression for in product ads, requires a posted ad_id
+   */
+  function processAdImpression()
+  {
+    $this->load->model('ad', 'ad', true);
+    $this->ad->read($this->input->post('ad_id'));
+    $this->ad->processInteraction($this->auth_user->id, Ad::$_INTERACTION_TYPES['impression'], $this->input->post('ad_location'));
+  }
+
+  /**
+   * processAdClick
+   *
+   * Processes an ad click for in product ads, requires a posted ad_id
+   */
+  function processAdClick()
+  {
+    $this->load->model('ad', 'ad', true);
+    $this->ad->read($this->input->post('ad_id'));
+    $this->ad->processInteraction($this->auth_user->id, Ad::$_INTERACTION_TYPES['click'], $this->input->post('ad_location'));
+  }
+
+  /**
+  * This function sends back a social widget
+  * in html format
+  */
+  public function getSocialWidget()
+  {
+    $this->history->exclude();
+    $this->load->helper('form');
+
+    // For now, we're only dealing with jobs
+    // but the objectType parameter could be
+    // entry, project, job or user
+    $objectType = $this->input->get('objectType');
+    switch( strtolower($objectType) )
+    {
+      case 'job':
+        $this->load->model( 'job' );
+        $this->job->read( $this->input->get('objectId') );
+        $data['job'] = $this->job;
+        $this->load->view('freelance/jobs/social-bar', $data);
+      break;
+    }
+  }
 }
 ?>
