@@ -27,7 +27,8 @@
 #post-a-job fieldset {
   padding-top: 1em;
   margin: 0 0 0 0;
-  width: 75%;
+  /*width: 75%;*/
+  width: 95%;
 }
 #post-a-job fieldset legend {
   font-size: 2.4em;
@@ -324,7 +325,8 @@
 
 #post-a-job select.description_field {
   /*width: 465px;*/
-  width: 65%;
+  /*width: 65%;*/
+  width: 69%;
 }
 
 #post-a-job textarea {

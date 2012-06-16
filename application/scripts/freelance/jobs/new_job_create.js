@@ -159,7 +159,12 @@ Number.prototype.formatMoney = function(decPlaces, thouSeparator, decSeparator) 
 
 function setBudgetSliderText (amount) {
   if (amount != 'NULL') {
-    $('#job-amount').html('I\'m can pay up to <span>$</span>' + amount.formatMoney(0, ',', '.'));
+    // console.log($('#choose_job_type').val());
+    if ($('#choose_job_type').val() === 'h') {
+      $('#job-amount').html('up to <span>$</span>' + amount.formatMoney(0, ',', '.') + ' /hr');
+    } else {
+      $('#job-amount').html('up to <span>$</span>' + amount.formatMoney(0, ',', '.'));
+    }
   } else {
     $('#job-amount').html('I\'m flexible');
   };
