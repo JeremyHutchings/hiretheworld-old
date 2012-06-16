@@ -1682,12 +1682,13 @@ class Users extends CI_Controller {
     $data['skillObject'] = $this->skill;
 
     $data['users'] = $filter->getUsers(($page_number-1)*10);
+    $data['userCount'] = $filter->countUsers();
 
     $projPerPage = 10;
 
     $config['per_page'] = 1;
     $config['uri_segment'] = 4;
-    $config['total_rows'] = ceil($filter->countUsers()/$projPerPage);
+    $config['total_rows'] = ceil($data['userCount']/$projPerPage);
     $config['base_url'] = site_url('browse/people/'.$filter_name);
     $this->pagination->initialize($config);
 
