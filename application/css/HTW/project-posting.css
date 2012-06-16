@@ -10,7 +10,7 @@
   min-height:115px;
   background-color: #f5f6f7;
 }
-.project-posting.open.highlight
+.project-posting.highlight
 {
   background-color: #FFFFCC;
   border-color: #FFE442;
@@ -43,4 +43,10 @@
 }
 .project-posting .title-box {
   height:40px;
+}
+
+.project-posting span.hourly {
+  margin-left: 0.2em;
+  font-size: 60%;
+  color: #808080;
 }

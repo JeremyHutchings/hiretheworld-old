@@ -50,6 +50,12 @@ class Contract extends BaseModel
   public $cover_letter;
 
   /**
+   * @var {datetime} date the application was submitted
+   * @access  public
+   */
+  public $application_date;
+
+  /**
    * @var {string} employer's invitation message
    * @access public
    */
@@ -119,10 +125,12 @@ class Contract extends BaseModel
   // Map model's fields to API request's fields
   public static $_API_FIELDS = array(
     'fr_candidates.id'              => 'id',
+    'fr_candidates.job_id'          => 'job_id',
     'fr_candidates.provider_title'  => 'name',
     'fr_candidates.terms_id'        => 'terms_id',
     'fr_contract_terms.interval'    => 'update_interval',
-    'fr_contract_terms.project_timeline'    => 'project_timeline'
+    'fr_contract_terms.project_timeline'    => 'project_timeline',
+    'fr_contract_terms.workload'    => 'workload'
   );
 
   /**
@@ -186,14 +194,14 @@ class Contract extends BaseModel
    *
    * @return {boolean}
    */
-  public function apiGet( $user, $id = 0 )
+  public function apiGet( $user, $conditions = array() )
   {
     $userId = self::checkId($user);
     if( !$userId ) return array();
 
-    $this->db->join('fr_contract_terms', 'fr_candidates.id = fr_contract_terms.application_id');
-    $conditions = array('provider_id' => $userId);
-    if( $id ) $conditions['id'] = $id;
+    $this->db->join('fr_contract_terms', 'fr_candidates.terms_id = fr_contract_terms.id');
+    $condition = array('provider_id' => $userId);
+    $conditions = array_merge($conditions, $condition);
     $ret = $this->get($conditions, null, null, null, 'array', self::$_API_FIELDS);
 
     return $ret;
@@ -782,16 +790,25 @@ class Contract extends BaseModel
    */
   public function saveDraft($jobId, $user, $coverLetter, $terms)
   {
+    if( empty($jobId) )
+      return false;
+
     if( is_object($user) ) $userId = $user->getPK();
     else $userId = $user;
+
+    if( empty($userId) )
+      return false;
 
     // We don't support multiple applications for the same contractor for now,
     // so whenever a new application  is created, if there is a previous
     // application for the same user and the same job,  we use that one
     // and rewrite it's content.
     $currentApplication = $this->db->where( array('provider_id' => $userId, 'job_id' => $jobId) )->get($this->_table);
-    if( $currentApplication->num_rows() == 1 )
-      $this->read($currentApplication->row()->id);
+    if( $currentApplication->num_rows >= 1 )
+    {
+      $app_id = $currentApplication->row()->id;
+      $this->read($app_id);
+    }
 
     // IDs should be set explicitly. No real reason, though... Just in case
     $this->job_id = $jobId;
@@ -817,25 +834,28 @@ class Contract extends BaseModel
         'project_timeline' => $job->project_timeline,
         'estimated_end_date' => $job->estimated_end_date,
         'position_title'  => $job->title,
-        'unit_name'       => $job->unit_name
+        'unit_name'       => $job->unit_name,
+        'auto'            => '1'
       ), $this->id, null);
     }
 
     // If any contract terms were proposed - save them.
     // This will also save current record once again.
     $terms['user_id'] = $userId;
+    $terms['auto'] = 0;
     if( count($terms) > 0 ) $this->changeTerms($terms);
 
     return $this;
   } // saveDraft
 
   /**
-   * sets the application status to 'applied'.
+   * Sets the application status to 'applied'.
    * Subscribes the applicant to clarification board notification emails for this job.
    */
   public function apply()
   {
     $this->status = self::$_STATUS['applied'];
+    $this->application_date = date('Y-m-d H:i:s');
     $this->save();
 
     // Trigger the 'new applicant' event

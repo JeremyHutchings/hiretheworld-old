@@ -186,12 +186,12 @@ class reports {
     }
 
     // Apply date filters if necessary
-    $jobDate = '';
-    $contestDate = '';
-    $userDate = '';
+    $jobDate = ' and jobs.project_date IS NOT NULL';
+    $contestDate = ' and contests.project_date IS NOT NULL';
+    $userDate = ' and u.registration_date IS NOT NULL';
     if( $startDate )
     {
-      $startDate = date('Y-m-d', strtotime($startDate));
+      $startDate = date('Y-m-d 00:00:00', strtotime($startDate));
       $jobDate .= " and jobs.project_date >= '$startDate'";
       $contestDate .= " and contests.project_date >= '$startDate'";
       $userDate .= " and u.registration_date >= '$startDate'";
@@ -199,7 +199,7 @@ class reports {
 
     if( $endDate )
     {
-      $endDate = date('Y-m-d', strtotime($endDate));
+      $endDate = date('Y-m-d 23:59:59', strtotime($endDate));
       $jobDate .= " and jobs.project_date <= '$endDate'";
       $contestDate .= " and contests.project_date <= '$endDate'";
       $userDate .= " and u.registration_date <= '$endDate'";
@@ -333,7 +333,6 @@ class reports {
   {
     $realtime = array();
     $ci = &get_instance();
-    $ci->load->helper('array_helper');
 
     $realtime['drafts'] = $ci->db->query("
       select count(*) cnt

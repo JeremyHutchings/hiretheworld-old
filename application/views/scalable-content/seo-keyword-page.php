@@ -47,6 +47,33 @@
       <? $this->load->view('scalable-content/keyword-list') ?>
     <? endif ?>
 
+    <?
+      /*
+      * The credibility bar is being used fo MV testing and
+      * it only goes on every page except for wordpress.
+      * The piece of JS that wraps the bar is used for
+      * google to do Multivariant testing
+      */
+    ?>
+    <? if( strtolower($keyword) != 'wordpress' ): ?>
+      <!-- google mv testing code -->
+      <script>utmx_section("credibility-bar")</script>
+        <script type="text/javascript">
+          if(typeof _kmq != "undefined") {
+            _kmq.push(['record', 'Skillpage-with-bar']);
+          }
+        </script>
+        <div id="credibility-bar">
+          <?
+            // Path to cloudfront images
+            $img_path = 'https://ddx0up2kmekjw.cloudfront.net/images';
+            include('mkt/static/includes/widgets/video.php');
+            include('mkt/static/includes/widgets/workers-countries-top.php');
+            include('mkt/static/includes/widgets/get-started.php');
+          ?>
+        </div>
+      </noscript>
+    <? endif ?>
     <div id="freelancers" class="span-24 prepend-top append-bottom">
       <div class="span-24">
         <div class="span-17"><h2>Top 9 <?=(isset($freelancer_title) ? '<strong>'.$freelancer_title.'</strong>' : '<strong>'.ucwords($keyword).'</strong> Freelancers' ) ?> <span class="total hint">(<?= $userCount ?> total)</span></h2></div>

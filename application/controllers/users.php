@@ -180,7 +180,7 @@ class Users extends CI_Controller {
         $info['user_name'] = $fb_user->username;
 
       // If there is already an account here with the same email address or facebook id, then continue.
-      if( $this->auth_user->read(array('email_address'=>$fb_user->email)) or $this->auth_user->read( array('fb_id'=>$fb_user->id) ) )
+      if( !empty($fb_user->email) && $this->auth_user->read(array('email_address'=>$fb_user->email)) || $this->auth_user->read( array('fb_id'=>$fb_user->id) ) )
       {
         $this->auth_user->fb_id = $fb_user->id;
         if( empty($this->auth_user->first_name) )
@@ -210,7 +210,7 @@ class Users extends CI_Controller {
           $info['user_name'] = $this->auth_user->generateUsername();
         }
       }
-      if( !$this->auth_user->exists() and $this->user->createNew($fb_user->email, $info) )
+      if( !$this->auth_user->exists() && !empty($fb_user->email) && $this->user->createNew($fb_user->email, $info) )
       {
         $result = $this->addressFromFB( $fb_user );
         if( $result !== false )
@@ -251,13 +251,13 @@ class Users extends CI_Controller {
       else
       {
         $this->session->set_usermsg(4, 'Could not acquire proper permissions from facebook');
-        redirect('home/blank?fb_login=true', true);
+        redirect('home/blank?fb_login=false', true);
       }
     }
     else
     {
       $this->session->set_usermsg(4, 'Could not acquire proper permissions from facebook');
-      redirect('home/blank?fb_login=true', true);
+      redirect('home/blank?fb_login=false', true);
     }
   }
 
@@ -1423,7 +1423,7 @@ class Users extends CI_Controller {
     $data = array_merge($data, $this->getUserFeedback($this->user));
 
     $data['page_title'] = 'Profile of '.$this->user->displayName(true);
-    $data['page_description'] = 'Browse '.$this->user->user_name.'\'s profile and view their logo design, website design, stationery design and other design entries.';
+    $data['page_description'] = $this->user->getPageDescription();
 
     $data['keyword_description_html'] = add_html_tag($this->user->_html->keyword_description, '<strong>', '</strong>');
     $data['keyword_description'] = remove_symbol($this->user->keyword_description);
@@ -1470,8 +1470,6 @@ class Users extends CI_Controller {
 
     $this->load->library('recaptcha');
     $this->lang->load('recaptcha');
-
-    $this->load->helper('array_helper');
 
     $this->load->model_only('ledger');
     $this->load->model_only('contract_terms');
@@ -1680,7 +1678,6 @@ class Users extends CI_Controller {
 
   public function browse($type = null, $id = null, $page_number = 1, $ajax = null)
   {
-    $this->load->helper('array');
     $data['filter_parameters']['search'] = null;
     if( $this->input->post('page_number') )
       $page_number = $this->input->post('page_number');
