@@ -2016,7 +2016,7 @@ class HTW_User extends BaseModel
           $owner_id = $this->auth_user->id;
           $provider_id = $this->id;
         }
-        else if ($role == 'client')
+        elseif ($role == 'client')
         {
           $owner_id = $this->id;
           $provider_id = $this->auth_user->id;
@@ -2319,7 +2319,7 @@ class HTW_User extends BaseModel
     {
       $isEmployer = ($this->totalSpent() > $this->totalEarned() ? true : false);
     }
-    else if ($onFileEmployer)
+    elseif ($onFileEmployer)
     {
       // If user is on file as an Employer, then set $isEmployer to true.  Otherwise, they are
       // a freelancer and it remains false.
@@ -2568,7 +2568,7 @@ class HTW_User extends BaseModel
       {
         $this->_login_error = self::$_LOGIN_ERRORS['invalid password'];
       }
-      else if( $query->num_rows() == 0 )
+      elseif( $query->num_rows() == 0 )
       {
         $this->_login_error = self::$_LOGIN_ERRORS['invalid username'];
       }
@@ -2874,7 +2874,7 @@ class HTW_User extends BaseModel
 
     if($skillsCount == 1)
       $rate += 0.10;
-    else if($skillsCount > 1)
+    elseif($skillsCount > 1)
       $rate += 0.15;
 
     //$rate += pivotNumber(0.20, $skillsCount, 0.05);
@@ -3609,7 +3609,7 @@ class HTW_User extends BaseModel
     case 'avatar':
       if($this->avatar_type != self::$_AVATAR_TYPES['Gravatar.com'])
         return true;
-      else if(!isset($this->email_address))
+      elseif(!isset($this->email_address))
         return false;
       else
       {
@@ -3843,7 +3843,7 @@ class HTW_User extends BaseModel
 
       if($order_by == "asc")
         $this->db->order_by('date', 'asc');
-      else if($order_by == "desc")
+      elseif($order_by == "desc")
         $this->db->order_by('date', 'desc');
 
       if( !empty($conditions) )
@@ -5610,8 +5610,8 @@ class HTW_User extends BaseModel
     $query = $this->db->get('bp_entered');
     $result = $query->row();
 
-    if(!empty($result) && !empty($result[0]->date))
-      return $result[0]->date;
+    if(!empty($result) && !empty($result->date))
+      return $result->date;
 
     return 'Never';
   }
@@ -5659,7 +5659,7 @@ class HTW_User extends BaseModel
     $freelanceTime = $this->lastFreelanceWork();
     if($contestTime == 'Never')
       return $freelanceTime;
-    else if($freelanceTime == 'Never')
+    elseif($freelanceTime == 'Never')
       return $contestTime;
     if($contestTime >= $freelanceTime)
       return $contestTime;
