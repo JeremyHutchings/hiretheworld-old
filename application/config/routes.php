@@ -74,6 +74,7 @@ $route['users/contact-information/(:any)'] = 'settings';
 $route['profile'] = 'users/profile';
 $route['profile/(:any)/(:any)'] = 'users/profile/$1/$2';
 $route['profile/(:any)'] = 'users/profile/$1';
+$route['profile/privateProfile'] = 'users/privateProfile';
 
 // FOR NOW WE ARE GOING TO SEND PEOPLE DIRECTLY TO THE BROWSE PAGE
 // WHERE THEY SEE A LIST OF PEOPLE. IF WE WANT TO GO BACK TO THE
@@ -151,6 +152,7 @@ $route['users/notify/all/(:num)'] = "users/notifyAll/$1";
 
 $route['skill/(:any)'] = "scalable_content/createPage/skill/$1";
 $route['freelance/related/(:any)'] = "scalable_content/createPage/keyword/$1";
+$route['freelancers/(:any)'] = "scalable_content/createPage/niche/$1";
 $route['skills'] = "scalable_content";
 
 $route['referrals/(:num)/(:any)'] = 'referrals/referralLink/$1/$2';

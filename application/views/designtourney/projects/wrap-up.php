@@ -32,7 +32,7 @@
               <div class="section-header">
                   <img src=<?= $projectWinner->entry()->file()->thumb('small_thumb_bucket') ?> alt="Winning entry" />
                   <h1><strong>Prize <?= $winner->prize_rank ?> : <?= money($project->prize($winner->prize_rank)->amount, true) ?></strong></h1>
-                  <p>Winner: <a href="<?= site_url('profile/'.$projectWinner->entry()->designer()->_uri->user_name.'/') ?>" title="profile"><?= $projectWinner->entry()->designer()->_html->displayName() ?></a></p>
+                  <p>Winner: <a href="<?= profileLink($projectWinner->entry()->designer()) ?>" title="profile"><?= $projectWinner->entry()->designer()->_html->displayName() ?></a></p>
               </div>
               <div class="span-24">
                 <div class="section-progress-bar">
@@ -124,7 +124,7 @@
                               <?= form_label('Accept the transfer of rights <a href="'.$projectWinner->entry()->contract()->link().'" target="_blank">contract</a>','accept-' . $winner->prize_rank) ?>
                             </div>
                           </div>
-                          <div class="span-11 align-right prepend-top">
+                          <div>
                             <a href="#" class="action upload-file">Upload Final Files</a>
                           </div>
                           <?= form_hidden('entry_id',$projectWinner->entry()->id) ?>
@@ -305,7 +305,7 @@
                     <div class="span-22 last">
                       <?= form_textarea('body','','class="span-21 box required"') ?>
                     </div>
-                    <div class="span-18 prepend-top">
+                    <div class="span-17 prepend-top">
                       <? if( $this->auth_user->owns($project)): ?>
                         Did you know that HiretheWorld makes it easy to hire your designers for ongoing work? Our hiring tools, like our escrow system, are 100% free to use.
                         <?= zenhelp(false, 'No fees for employers, ever. HiretheWorld makes money by charging our community of freelancers a small fee for using our site and having access to our job board. If you\'d like to learn more about hiring individual workers, click <a target="_blank" href="' . site_url('how-it-works/projects-employers') . '">here</a>.') ?>
@@ -314,7 +314,7 @@
                       <? endif ?>
                     </div>
                     <div class="span-3 prepend-small align-right prepend-top last">
-                      <a href="#" class="action submit-comment">Submit</a>
+                      <a href="#" class="action silver submit-comment">Add Comment</a>
                     </div>
                     <?= form_hidden('entry_id',$projectWinner->entry()->id) ?>
                     <?= form_hidden('user_id',$this->auth_user->id) ?>
@@ -325,7 +325,7 @@
                       <? $deleted = ($comment->deleted) ? 'deleted' : '' ?>
                     <div class="comment clear">
                       <div class="comment-avatar">
-                        <a rel="author" href="<?= site_url('profile/'.$comment->author()->_uri->user_name.'/') ?>"><img src="<?= $comment->author(35)->avatar() ?>" alt="Avatar of <?= $comment->author()->_html->user_name ?>" /></a>
+                        <a rel="author" href="<?= profileLink($comment->author()) ?>"><img src="<?= $comment->author(35)->avatar() ?>" alt="Avatar of <?= $comment->author()->_html->user_name ?>" /></a>
                         <? $badge = $comment->author()->getBadge('htw-approved'); ?>
                         <? if( $badge ): ?>
                           <img src="<?= $badge->small_url(); ?>" class="badge">
@@ -353,7 +353,7 @@
                             <? $label_text = 'YOU' ?>
                           <? endif ?>
 
-                          <a  rel="author" href="<?= site_url('profile/'.$comment->author()->_uri->user_name.'/') ?>" class="<?= $highlight ?>"><?= $comment->author()->_html->user_name ?></a>
+                          <a  rel="author" href="<?= profileLink($comment->author()) ?>" class="<?= $highlight ?>"><?= $comment->author()->_html->user_name ?></a>
                           <? if ($label_text != ''): ?>
                             <span id="<?= $label ?>"><?= $label_text ?></span>
                           <? endif ?>

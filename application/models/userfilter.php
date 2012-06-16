@@ -62,7 +62,7 @@ class UserFilter extends BaseModel
     // need constants from the SystemProject class
     $ci = &get_instance();
     $ci->load->model_only(array('Category', 'SystemProject'));
-    $ci->load->helper(array('array', 'encoding'));
+    $ci->load->helper('encoding');
   }
 
   /**
@@ -244,6 +244,22 @@ class UserFilter extends BaseModel
               return true;
             }
 
+          }
+
+        };
+        break;
+
+        // add autofilter for default show closed jobs from mkthome4 browse by category links
+        // note: does not need subcategories
+        case 'M' :
+        {
+          if ($tempCategory->read(array('id' => $number, 'fr_ready' => 1)))
+          {
+            $this->name = $tempCategory->name;
+            $this->global_status_mask = self::getStatusGroup('OPEN') | self::getStatusGroup('CLOSE');
+            $this->subcategory_list_freelance = json_encode(array($number => $number));
+
+            return true;
           }
 
         };
