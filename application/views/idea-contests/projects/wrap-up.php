@@ -41,7 +41,7 @@
               <div class="section-header">
                   <img src=<?= get_link($container,$bucket.'/'.$projectWinner->entry()->name()) ?> alt="Winning entry" />
                   <h1><strong>Prize <?= $winner->prize_rank ?> : <?= money($project->prize($winner->prize_rank)->amount,true) ?></strong></h1>
-                  <p>Winner: <a href="<?= site_url('profile/'.$projectWinner->entry()->designer()->_uri->user_name.'/') ?>" title="profile"><?= $projectWinner->entry()->designer()->_html->displayName() ?></a></p>
+                  <p>Winner: <a href="<?= profileLink($projectWinner->entry()->designer()) ?>" title="profile"><?= $projectWinner->entry()->designer()->_html->displayName() ?></a></p>
               </div>
               <div class="span-24">
                 <div class="section-progress-bar">
@@ -321,10 +321,10 @@
                     <div class="span-21 box comment last">
                       <div class="span-5 comment-profile-box">
                         <div class="span-5">
-                          <a href="<?= site_url('profile/'.$comment->author()->_uri->user_name.'/') ?>" ><?= $comment->author()->_html->user_name ?></a>
+                          <a href="<?= profileLink($comment->author()) ?>" ><?= $comment->author()->_html->user_name ?></a>
                         </div>
                         <div class="span-5">
-                          <a href="<?= site_url('profile/'.$comment->author()->_uri->user_name.'/') ?>" >
+                          <a href="<?= profileLink($comment->author()) ?>" >
                             <img src="<?= $comment->author()->avatar() ?>" alt="avatar of <?= $comment->author()->_html->displayName() ?>" />
                           </a>
                           <? $badge = $comment->author()->getBadge('htw-approved'); ?>

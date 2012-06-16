@@ -23,6 +23,7 @@
       $box_span = 'span-20';
       $header_span =  'span-18';
       $reply_box_span = 'span-19';
+      $text_span = 'span-19';
       $parent = $job_parentObject->read($comment->parent_id);
       $parent_anonymous = $job->isCommentAnonymous($parent->id);
     }
@@ -32,6 +33,7 @@
       $box_span = 'span-22';
       $header_span =  'span-20';
       $reply_box_span = 'span-21';
+      $text_span = 'span-21';
     }
   ?>
 
@@ -42,7 +44,7 @@
   <? endif ?>
     <div class="comment-avatar">
       <? if($anonymous == Comment::$_ANONYMOUS_COMMENT_STATUS['not_anonymous'] || $this->auth_user->isModerator()) : ?>
-        <a rel="author" href="<?= site_url('profile/' . $comment->author()->_uri->user_name . '/') ?>"><img src="<?= $comment->author()->avatar() ?>" alt="Avatar of <?= $comment->author()->_html->displayName(false) ?>" /></a>
+        <a rel="author" href="<?= profileLink($comment->author()) ?>"><img src="<?= $comment->author()->avatar() ?>" alt="Avatar of <?= $comment->author()->_html->displayName(false) ?>" /></a>
         <? $badge = $comment->author()->getBadge('htw-approved'); ?>
         <? if( $badge ): ?>
           <img src="<?= $badge->small_url(); ?>" class="badge">
@@ -85,7 +87,7 @@
         <? endif ?>
 
         <? if($anonymous != Comment::$_ANONYMOUS_COMMENT_STATUS['approved'] || $this->auth_user->isModerator()) : ?>
-          <a  rel="author" href="<?= site_url('profile/' . $comment->author()->_uri->user_name . '/') ?>" class="<?= $highlight ?>"><?= $comment->author()->_html->displayName(false) ?></a>
+          <a  rel="author" href="<?= profileLink($comment->author()) ?>" class="<?= $highlight ?>"><?= $comment->author()->_html->displayName(false) ?></a>
         <? else : ?>
           Anonymous
         <? endif ?>
@@ -95,7 +97,7 @@
         <p class="comment-time"><?= dateTime($comment->date)?> </p>
         <? if(isset($reply) && $reply == true) : ?>
           <? if( $parent_anonymous == Comment::$_ANONYMOUS_COMMENT_STATUS['not_anonymous'] ) : ?>
-            <p class="comment-reply">in reply to <a href="<?= site_url('profile/' . $parent->author()->_uri->user_name . '/') ?>" rel="author"><?= $parent->author()->_html->displayName(false) ?></a></p>
+            <p class="comment-reply">in reply to <a href="<?= profileLink($parent->author()) ?>" rel="author"><?= $parent->author()->_html->displayName(false) ?></a></p>
           <? else : ?>
             <p class="comment-reply">in reply to anonymous</p>
           <? endif ?>
@@ -118,7 +120,7 @@
         </div>
       <? endif ?>
       <hr />
-      <div class="span-21">
+      <div class="<?= $text_span ?>">
         <?= nl2br(auto_link($comment->_html->body,'url',true)) ?>
       </div>
       <? if (($anonymous == Comment::$_ANONYMOUS_COMMENT_STATUS['not_anonymous'] || $anonymous == Comment::$_ANONYMOUS_COMMENT_STATUS['approved'])

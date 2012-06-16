@@ -195,7 +195,22 @@ if (defined('ENVIRONMENT'))
   else
   {
     $protocol = (isset($_SERVER['HTTPS']) && (strtolower($_SERVER['HTTPS']) == 'on')) ? 'https' : 'http';
-    define('HTW', $protocol . '://' . $_SERVER['HTTP_HOST'] . '/');
+    $httphost = $_SERVER['HTTP_HOST'];
+
+    if (preg_match('/^(.+?):(\d+)$/', $httphost, $matches))
+    {
+      $port = $matches[2];
+      if
+      (
+        (($port == 80) && ($protocol == 'http')) ||
+        (($port == 443) && ($protocol == 'https'))
+      )
+      {
+        $httphost = $matches[1];
+      }
+    }
+
+    define('HTW', $protocol . '://' . $httphost . '/');
   }
 
 

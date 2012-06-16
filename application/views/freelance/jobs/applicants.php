@@ -71,7 +71,7 @@
       <div class = "span-24 last top">
         <? // HEADER > AVATAR ?>
         <div class="span-1 align-center" id = "avatar-container">
-          <a href="<?= site_url('profile/').$candidate->_uri->user_name ?>" class="font-blue">
+          <a href="<?= profileLink($candidate) ?>" class="font-blue">
             <img src="<?= $candidate->avatar(40) ?>" class="avatar" id = "<?= $job->title . $application->id ?>" alt ="&nbsp"/>
           </a>
           <? $badge = $candidate->getBadge('htw-approved'); ?>
@@ -83,7 +83,7 @@
 
         <? // Name and title ?>
         <div class = "span-15 last header-xxlg">
-          <a href="<?= site_url('profile/'.$candidate->user_name) ?>" title="view candidate"><?= $candidate->_html->displayName(false) ?></a>
+          <a href="<?= profileLink($candidate) ?>" title="view candidate"><?= $candidate->_html->displayName(false) ?></a>
         </div>
 
         <? // Current application status ?>
@@ -116,7 +116,7 @@
           <? if( $application->is('pending') ): ?>
             <span class="header-25">Pending</span>
             <div class = "span-13 last right">
-              Your offer has been sent, please wait for <a href="<?= site_url('profile/'.$candidate->user_name) ?>" title="view candidate"><?= $candidate->_html->displayName(false) ?></a> to respond
+              Your offer has been sent, please wait for <a href="<?= profileLink($candidate) ?>" title="view candidate"><?= $candidate->_html->displayName(false) ?></a> to respond
             </div>
           <? elseif( $hired ): ?>
             <span class="header-32">
@@ -134,10 +134,10 @@
         <? // Country and accepted invitation indicator - if applicable ?>
         <div class = "span-10">
           <div class = "span-10 left-links">
-            <a href = "<?= site_url('profile/'.$candidate->user_name) ?>">View Profile</a>
+            <a href = "<?= profileLink($candidate) ?>">View Profile</a>
               <? if( count($candidate->portfolio()) > 0 ): ?>
                 <span id = "divider"></span>
-                <a href = "<?= site_url('profile/'.$candidate->user_name).'#portfolio' ?>">View Portfolio</a>
+                <a href = "<?= profileLink($candidate, '#portfolio') ?>">View Portfolio</a>
               <? endif ?>
             <? if( $application->invited ): ?>
             <span id = "divider"></span>
@@ -186,34 +186,34 @@
         <? // INTERVIEW  ?>
         <div class = "span-12 last interview <?= ($acceptable and !$hired) ? '':'tall'?>">
         <? $comments = $this->comment->application( $application ) ?>
-          <div class="interview-thread">
-        <?
-          if( count($comments) != 0 )
-          {
-            $this->load->view('chat/comment-thread');
-          }
-
-          if( !$hired && !$application->allowMessage($application->provider()) )
-          {
-            if( $this->auth_user->owns($job) )
+        <div class="interview-thread">
+          <?
+            if( count($comments) != 0 )
             {
-              echo '<b>You have not sent any messages. Enter your message below to initiate a conversation.</b>';
+              $this->load->view('chat/comment-thread');
             }
-            elseif( $this->auth_user->isAdministrator() )
-            {
-              echo '<b>There has been no messages sent</b>';
-            }
-          }
-        ?>
 
-        <? if( $hired ): ?>
-          <? if( $this->auth_user->owns($job) ): ?>
-            <b>You can continue to send messages in the <a href = "<?= site_url('freelance/assignments/discussion/'.$application->assignment()->id.'/') ?>">workroom</a></b>
-          <? elseif( $this->auth_user->isAdministrator() ): ?>
-            <b><a href = "<?= site_url('freelance/assignments/discussion/'.$application->assignment()->id.'/') ?>">View workroom</a></b>
+            if( !$hired && !$application->allowMessage($application->provider()) )
+            {
+              if( $this->auth_user->owns($job) )
+              {
+                echo '<b>You have not sent any messages. Enter your message below to initiate a conversation.</b>';
+              }
+              elseif( $this->auth_user->isAdministrator() )
+              {
+                echo '<b>There has been no messages sent</b>';
+              }
+            }
+          ?>
+
+          <? if( $hired ): ?>
+            <? if( $this->auth_user->owns($job) ): ?>
+              <b>You can continue to send messages in the <a href = "<?= site_url('freelance/assignments/discussion/'.$application->assignment()->id.'/') ?>">workroom</a></b>
+            <? elseif( $this->auth_user->isAdministrator() ): ?>
+              <b><a href = "<?= site_url('freelance/assignments/discussion/'.$application->assignment()->id.'/') ?>">View workroom</a></b>
+            <? endif ?>
           <? endif ?>
-        <? endif ?>
-          </div>
+        </div>
 
           <div id="ajax-loader-local" class="noprint hidden">
             <img src="<?= site_url('application/images/ajax.gif?vers=1.0', true) ?>" alt="ajax-loader" />
@@ -249,7 +249,7 @@
       <? // CONTRACT ?>
       <div class = "right-col span-12 last">
         <div class="current-version">
-          <? $job_changed = ($changed['bid'] || $changed['job_type'] || $changed['interval'] || $changed['workload']) ?>
+          <? $job_changed = ($changed['bid'] || $changed['job_type'] || $changed['workload']) ?>
           <div class="offer-row clearfix <?= $job_changed ? $changed_by : '' ?>">
             <div class="job-icon <?= $latest_terms->getTypeIcon() ?>"></div>
             <? if( $latest_terms->job_type == 'h' ) : ?>
@@ -258,8 +258,12 @@
                 <div class="term-value"><?= money($latest_terms->bid(), false) . '<span class="small">/hr</span>' ?></div>
               </div>
               <div class="term">
-                <div class="term-title">Hours/week:</div>
-                <div class="term-value"><?= contract_terms::$_WORK_LOADS[$latest_terms->workload] ?></div>
+                <div class="term-title">Maximum hours per week:</div>
+                <div class="term-value"><?= ($latest_terms->workload > 0) ? $latest_terms->workload : 'Not set' ?>
+                  <? if( !$hired && !$latest_terms->isExpired() && (!$no_change || !$prev_terms->exists()) ) : ?>
+                    <?= zenhelp(false, 'You change this value by proposing a <a href="' . site_url('freelance/applications/negotiation/' . $application->id . '/1') . '" alt="Counter Offer">counter offer</a>.') ?>
+                  <? endif ?>
+                </div>
               </div>
               <? // TURNING THIS OFF UNTIL WEEKLY CAP IS IMPLEMENTED // ?>
               <? if( $latest_terms->project_timeline != 0 && false ) : ?>
@@ -280,6 +284,7 @@
                 <div class="term-value"><?= money($latest_terms->bid(), false) ?></div>
               </div>
             <? endif ?>
+            <?= $job_changed ? $change_text : '' ?>
           </div>
           <? if( !$latest_terms->isHourly() ) : ?>
             <? $escrow_changed = ($prev_terms->upfront_payment !== null and $latest_terms->upfront_payment !== $prev_terms->upfront_payment) ? true : false ?>
@@ -299,7 +304,11 @@
           <? if( $latest_terms->isHourly() ) : ?>
             <? $timeline_changed = ($changed['project_timeline'] || $changed['interval']) ?>
             <div class="offer-row <?= $timeline_changed ? $changed_by : '' ?> clearfix">
-              <div class="term-title">Project Timeline Settings:</div>
+              <div class="term-title">
+                Project Timeline Settings:
+                <? $text = contract_terms::$_TIMELINE_DESCRIPTIONS_EMPLOYER[$latest_terms->project_timeline]." To learn more about the project timeline, click <a href='https://hiretheworld.zendesk.com/entries/21429471-paying-hourly-project-timeline-step-by-step-guide'>here</a>." ?>
+                <?= zenhelp(false, $text) ?>
+              </div>
               <div class="term-value span-8"><?= contract_terms::$_TIMELINE_SETTINGS[$latest_terms->project_timeline] ?>
                 <? if ($latest_terms->project_timeline != 0) : ?>
                  every <?= milisecondsToString($latest_terms->interval, true)->string ?>
@@ -350,7 +359,10 @@
                 <a class="action right resend-btn last" href="<?= site_url('freelance/applications/negotiation/' . $application->id . '/1') ?>">Send Offer</a>
               <? else : ?>
                 <? $action = $no_change && $prev_terms->exists() ? 'Confirm Payment' : 'Accept' ?>
-                <a class="action right accept-btn last" href="<?= site_url('freelance/applications/negotiation/' . $application->id) ?>"><?= $action ?></a>
+                <div class="span-5 right">
+                  <a class="action right accept-btn last" href="<?= site_url('freelance/applications/negotiation/' . $application->id) ?>"><?= $action ?></a>
+                  <div class="right align-right"> Next screen allows final review.</div>
+                </div>
               <? endif ?>
             <? else : ?>
               <a class="action right resend-btn last" href="<?= site_url('freelance/applications/negotiation/' . $application->id . '/1') ?>">Modify Offer</a>
@@ -371,7 +383,7 @@
     <div class = "span-24 last bg-dark-grey candidate-header top append-bottom">
       <div class="span-24 last top">
         <div class="span-2 align-center" id = "avatar-container">
-          <a href="<?= site_url('profile/'.$candidate->_uri->user_name.'/') ?>" class="font-blue">
+          <a href="<?= profileLink($candidate) ?>" class="font-blue">
             <img width = "40" src="<?= $candidate->avatar(40) ?>" />
           </a>
           <? $badge = $candidate->getBadge('htw-approved'); ?>
@@ -382,7 +394,7 @@
         </div>
 
         <div class = "span-22 header-lg last">
-          <a href="<?= site_url('profile/'.$candidate->user_name) ?>" title="view candidate"><strong><?= $candidate->_html->displayName(false) ?></strong></a>,
+          <a href="<?= profileLink($candidate) ?>" title="view candidate"><strong><?= $candidate->_html->displayName(false) ?></strong></a>,
           <?= $candidate->_html->title ?>
           <h2 class="span-5 right">Invited</h2>
         </div>
@@ -414,7 +426,7 @@
       <div class = "span-24 last candidate-header bg-dark-grey">
         <div class = "span-24 last top">
           <div class="span-2 align-center" id = "avatar-container">
-            <a href="<?= site_url('profile/').$candidate->_uri->user_name ?>" class="font-blue">
+            <a href="<?= profileLink($candidate) ?>" class="font-blue">
               <img src="<?= $candidate->avatar(40) ?>" width ="40" id = "<?= $job->title . $application->id ?>" alt =""/>
             </a>
             <? $badge = $candidate->getBadge('htw-approved'); ?>
@@ -425,7 +437,7 @@
           </div>
 
           <div class = "span-22 header-lg last">
-            <a href="<?= site_url('profile/'.$candidate->user_name) ?>" title="view candidate"><strong><?= $candidate->_html->displayName(false) ?></strong></a>
+            <a href="<?= profileLink($candidate) ?>" title="view candidate"><strong><?= $candidate->_html->displayName(false) ?></strong></a>
               <? if( $application->is('rejected') ): ?>
                 <h2 class="span-5 right last">Not Interested</h2>
                 <a href="<?= site_url('freelance/applications/restore/'.$application->id) ?>" class="restore-btn right">Restore applicant?</a>
@@ -436,10 +448,10 @@
 
           <div class = "span-10">
             <div class = "span-10 left-links">
-              <a href = "<?= site_url('profile/'.$candidate->user_name) ?>">View Profile</a>
+              <a href = "<?= profileLink($candidate) ?>">View Profile</a>
               <? if( count($candidate->portfolio()) > 0 ): ?>
                 <span id = "divider"></span>
-                <a href = "<?= site_url('profile/'.$candidate->user_name).'#portfolio' ?>">View Portfolio</a>
+                <a href = "<?= profileLink($candidate, '#portfolio') ?>">View Portfolio</a>
               <? endif ?>
               <? if( $application->invited ): ?>
                 <span id = "divider"></span>

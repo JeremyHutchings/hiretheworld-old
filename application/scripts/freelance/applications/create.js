@@ -10,7 +10,7 @@ $(function(){
 
     if(job_type == 'h')
     {
-      return 5;
+      return 1;
     }
 
     return 10;
@@ -200,7 +200,9 @@ $(function(){
       url: baseURL+'freelance/applications/ajaxSave',
       dataType: 'json',
       success: function(data) {
-        showMessage(data.message);
+
+        if( data.message )
+          showMessage(data.message);
       }
     });
   });
@@ -219,8 +221,15 @@ $(function(){
       url: baseURL+'freelance/applications/ajaxSave',
       dataType: 'json',
       success: function(data) {
-        if(data.success) fileAdder(data);
-        else showMessage(data.message);
+        if(data.success)
+        {
+          fileAdder(data);
+        }
+        else
+        {
+          if( data.message )
+            showMessage(data.message);
+        }
       }
     });
   });

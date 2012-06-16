@@ -2,6 +2,7 @@
 <? $thumbs = array(); ?>
 <? $total_mins = 0; ?>
 <? $update_ids = array(); ?>
+<? $has_overtime = false; ?>
 <? foreach( $updates as $update ) :
     $updateObject->load($update);
 
@@ -12,6 +13,9 @@
       $thumbs[] = $updateObject->file()->thumb();
     }
 
+    if( isset($ot_times[$update->id]) && $ot_times[$update->id]->overtime > 30 )
+      $has_overtime = true;
+
     $total_mins += (strtotime($updateObject->end_timestamp) - strtotime($updateObject->start_timestamp));
   endforeach;
 ?>
@@ -20,14 +24,14 @@
   <? $updateObject->load($update) ?>
   <? if( $number == 0 ) : ?>
     <? $type_class = strtolower($updateObject->typeName()); ?>
-    <? if( $updateObject->is('delayed') )
-        $background = 'back-grey';
-      else if ( $updateObject->is('pending') )
-        $background = 'back-yellow';
-      else if ( $updateObject->is('overtime') || $updateObject->is('rejected') )
+    <?
+      $background = '';
+      if ( $updateObject->is('rejected') )
         $background = 'back-red';
-      else
-        $background = '';
+      if( $updateObject->is('delayed') )
+        $background = 'back-grey';
+      if ( $updateObject->is('pending') )
+        $background = 'back-yellow';
     ?>
     <? $narrow_class = (!$updateObject->file()->exists() ||  ($updateObject->is('delayed') && $this->auth_user->owns($assignment))) ? 'narrow' : ''; ?>
     <? $red_text = ( $updateObject->is('overtime') || $updateObject->is('pending') || $updateObject->is('delayed') ) ? 'urgent' : '' ?>
@@ -58,15 +62,15 @@
           <div class="update-count">(<?=count($updates)?> screenshots)</div>
         </div>
       <? endif ?>
-      <div class="update-comment span-10">
+      <div class="update-comment span-9">
         <? if( !$updateObject->is('delayed') || ($updateObject->is('delayed') && !$this->auth_user->owns($assignment) ) ) : ?>
           <? if( isset($updateObject->comment) ) : ?>
-            <div class="comment-text span-10 last">
+            <div class="comment-text span-9 last">
               <?= $updateObject->_html->comment ?>
             </div>
             <? if( !$updateObject->is('locked') && $assignment->provider_id == $this->auth_user->id ) : ?>
               <form id="edit-form" class="hidden" action="<?= site_url('freelance/assignments/editUpdate/' . $assignment->id) ?>" method="post">
-                <textarea id="edit-comment" name="comment"><?= $updateObject->comment ?></textarea>
+                <textarea id="edit-comment" class="span-9" name="comment"><?= $updateObject->comment ?></textarea>
                 <?= form_hidden('batch_update', true) ?>
                 <?= form_hidden('update_ids', json_encode($update_ids)) ?>
                 <?= form_hidden('update_id', $updateObject->id) ?>
@@ -88,38 +92,51 @@
             </div>
           <? endif ?>
         <? else : ?>
-          <div class="comment-text span-10">
+          <div class="comment-text span-9">
             Update
           </div>
         <? endif ?>
       </div>
-      <div class="update-info span-4">
+      <div class="update-info span-5">
         <? if( $updateObject->isType('auto') ) : ?>
+          <? $total_time = secondsToString($total_mins) ?>
           <div class="update-interval">
-            <? $hours = (int)($total_mins / 3600); ?>
-            <? $mins = round(((($total_mins / 3600) - $hours) * 60), 0); ?>
-            <span class="update-total-time">
-              <? if( $hours > 0 ) : ?>
-                <?= $hours ?> <?= ($hours == 1) ? 'hour' : 'hour' ?>
+            <span class="update-total-time <?= $has_overtime ? 'overtime' : '' ?>">
+              <? if( $has_overtime && ($total_time->mins > 0 || $total_time->hours > 0) ) : ?>
+                <img src="/application/images/icon/timeline-clock-overtime.png" />
+              <? elseif ($total_time->mins > 0 || $total_time->hours > 0) : ?>
+                <img src="/application/images/icon/timeline-clock-segments.png" />
               <? endif ?>
-
-              <?= ( $hours > 0 && $mins > 1 ) ? ' and ' : '' ?>
-
-              <? if( $mins > 1) : ?>
-                <?= $mins ?> mins
+              <? if( $total_time->mins > 0 || $total_time->hours > 0 ) : ?>
+                <?= secondsToString($total_mins)->string ?>
               <? endif ?>
             </span>
             <span class="update-single-time hidden">
-              <? $time =  $updateObject->getTimeLogged() ?>
-              <? if( $time['hours'] > 0 ) : ?>
-                <?= $time['hours'] ?> hours and
+              <? if( $updateObject->is('overtime') && isset($ot_times[$updateObject->id]) ) : ?>
+                <? if( $ot_times[$updateObject->id]->normal > 30 ) : ?>
+                  <img src="/application/images/icon/timeline-clock-segments.png" />
+                  <?= secondsToString($ot_times[$updateObject->id]->normal)->string ?>
+                <? endif ?>
+
+                <? if( $ot_times[$updateObject->id]->overtime > 30 ) : ?>
+                  <span class="overtime">
+                    <img src="/application/images/icon/timeline-clock-overtime.png" />
+                    <?= secondsToString($ot_times[$updateObject->id]->overtime)->string ?>
+                  </span>
+                <? endif ?>
+              <? else : ?>
+                <? $total_time = $updateObject->getTimeLogged() ?>
+                <? if( $total_time->mins > 0 || $total_time->hours > 0 ) : ?>
+                  <img src="/application/images/icon/timeline-clock-segments.png" />
+                  <?=  $total_time->string ?>
+                <? endif ?>
               <? endif ?>
-              <?= $time['mins'] ?> mins
             </span>
           </div>
         <? endif ?>
         <div class="update-date">
-            <span class="start-time"><?= date('g:ia', strtotime(convertUTCtoLocalString($updates[count($updates) - 1]->timestamp))) ?>+</span><span class="update-time hidden"><?= date('g:ia', strtotime($updateObject->timestamp)) ?></span>,&nbsp;<span class="update-type"><?= $updateObject->typeName() ?></span>
+            <? $update_has_overtime = isset($ot_times[$updateObject->id]) && $ot_times[$updateObject->id]->overtime > 30 ?>
+            <span class="start-time"><?= convertUTCtoLocalString(date('g:ia', strtotime($updates[count($updates) - 1]->timestamp)), 'g:ia') ?>+</span><span class="update-time hidden <?= $updateObject->is('overtime') && $update_has_overtime ? 'overtime' : '' ?>"><?= date('g:ia', strtotime($updateObject->timestamp)) ?></span>,&nbsp;<span class="update-type"><?= $updateObject->typeName() ?></span>
             <? if( $updateObject->is('delayed') ) : ?>
               <br />
               <em>Delayed</em>

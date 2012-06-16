@@ -44,7 +44,7 @@
           <div class="portalContent">
             <div class="span-7 pitch_left">
               <strong>Posted by: </strong>
-              <a href="<?= site_url('profile/'.$pitch->user()->_uri->user_name ) ?>" />
+              <a href="<?= profileLink($pitch->user()) ?>" />
                 <?= $pitch->user()->_html->user_name; ?></a><!-- Don't put the ending a tag on newline else username link has an extra space-->
               <br/>
               <strong>Submitted on:&nbsp;</strong>

@@ -27,8 +27,9 @@ class SocialClick extends BaseModel
   /** @var string */
   var $link;
   /** @var integer */
+  var $source_id;
+  /** @var integer */
   var $deleted;
-
 
   static $_TYPES = array(
     array('id'=>1, 'code'=>'fb', 'name'=>'facebook' ),
@@ -86,11 +87,29 @@ class SocialClick extends BaseModel
 
 
   /**
-  * Returns a proper user object given
-  * a link that's being shared
-  */
-  public static function getReceiver( $url, $page )
+   * Decode a url and return an object of decoded data
+   *
+   * Return object is:
+   * - user: object
+   * - source_id: integer
+   *
+   * Return false on error
+   *
+   * @param string
+   * @param integer
+   * @return object|false
+   */
+  public static function decodeUrl($url, $page)
   {
+    static $cache_url = null;
+    static $cache_page = null;
+    static $cache_return = null;
+
+    if (($cache_url === $url) && ($cache_page === $page))
+    {
+      return $cache_return;
+    }
+
     $ci = &get_instance();
     $page = self::getPage( $page );
     if( $page->code != 'dj' && preg_match('/\/([^\/]+)\/?$/', $url, $matches) )
@@ -99,44 +118,97 @@ class SocialClick extends BaseModel
       $id = $matches[1];
     else
       return false;
+
+    // object we're going to return
+    $obj = false;
+
     switch( $page->code )
     {
       case 'pr':
         $user = $ci->load->model_temp('htw_user', true);
         $username = $id;
         $user->read( array('user_name'=>$username) );
-        return $user;
+        $obj = array('user' => $user, 'source_id' => $user->id);
       break;
       case 'de':
         $entry = $ci->load->model_temp('entry', true);
         $entry->read( $id );
-        return $entry->designer();
+        $obj = array('user' => $entry->designer(), 'source_id' => $entry->id);
       break;
       case 'dc':
         $contest = $ci->load->model_temp('project', true);
         $contest->read( $id );
-        return $contest->owner();
+        $obj = array('user' => $contest->owner(), 'source_id' => $contest->id);
       break;
       case 'dj':
         $contest = $ci->load->model_temp('project', true);
         $contest->read( $id );
-        return $contest->owner();
+        $obj = array('user' => $contest->owner(), 'source_id' => $contest->id);
       break;
       case 'fp':
         $project = $ci->load->model_temp('job', true);
         $project->read( $id );
-        return $project->owner();
+        $obj = array('user' => $project->owner(), 'source_id' => $project->id);
       break;
       case 'bl':
         // Give the credit to HTW ( we assume receiver_id 0 is HTW )
         $receiver->id = 0;
-        return $receiver;
+        $obj = array('user' => $receiver, 'source_id' => null);
       break;
       case 'rf':
-        return $ci->auth_user;
+        if (preg_match('/referrals\/(\d+)\/[^\/]+\/?$/', $url, $matches))
+        {
+          $user = $ci->load->model_temp('htw_user', true);
+          $user->read($matches[1]);
+          $obj = array('user' => $user, 'source_id' => $user->id);
+        }
+        else
+        {
+          $obj = array('user' => $ci->auth_user, 'source_id' => $ci->auth_user->id);
+        }
       break;
     }
-    return false;
+
+    $cache_url = $url;
+    $cache_page = $page;
+    $cache_return = ($obj === false) ? false : (object)$obj;
+
+    return $cache_return;
+  }
+
+  /**
+  * Returns a proper user object given
+  * a link that's being shared
+  */
+  public static function getReceiver( $url, $page )
+  {
+    $obj = self::decodeUrl($url, $page);
+    if ($obj === false)
+    {
+      return false;
+    }
+
+    return $obj->user;
+  }
+
+  /**
+   * Return the source id of a given link
+   *
+   * Return false on error.
+   *
+   * @param string
+   * @param integer
+   * @return integer|false
+   */
+  public static function getSourceId($url, $page)
+  {
+    $obj = self::decodeUrl($url, $page);
+    if ($obj === false)
+    {
+      return false;
+    }
+
+    return $obj->source_id;
   }
 
   /**
@@ -227,6 +299,15 @@ class SocialClick extends BaseModel
               ->order_by('clicks DESC')
               ->get('social_clicks')
               ->result();
+
+    if( array_key_exists('start_date', $params) )
+    {
+      $ci->db->where('created >=', $params['start_date']);
+    }
+    if( array_key_exists('group_by_network', $params) )
+    {
+      $ci->db->group_by('type');
+    }
     if( array_key_exists('clicker_id', $params) )
     {
       if( $params['clicker_id'] == 'logged_out')

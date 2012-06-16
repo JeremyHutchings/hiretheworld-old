@@ -39,10 +39,9 @@ function getTotalCreditCardCharge(){
     });
 }
 
-
-
 $(function()
 {
+
 	$('.contract-body input').each(function()
 	{
 		$(this).keydown(function()
@@ -55,7 +54,8 @@ $(function()
       changeTerm($(this));
     });
 
-		$(this).addClass('required');
+    if( !$(this).hasClass('not-required') )
+		  $(this).addClass('required');
 	});
 
 	$('select').change(function()
@@ -160,7 +160,7 @@ $(function()
 
     if(job_type == 'h')
     {
-      return 5;
+      return 1;
     }
 
     return 10;
@@ -214,6 +214,12 @@ $(function()
   formValidator.rules.deadline = {
     date: true,
     dpDate: true
+  };
+
+  formValidator.rules.workload =
+  {
+    min: 1,
+    max: 168
   };
 
   $('form#contract-form').validate(formValidator);
@@ -293,6 +299,7 @@ $(function()
       value = $(element).val().replace(/\,/g,'');
       $(element).val( value );
     });
+
     $('form#contract-form').submit();
   });
 
@@ -317,6 +324,12 @@ $(function()
     {
       $('#interval-row').hide();
     }
+  });
+
+  // Select "limtited" workload if not selected
+  $('input[name="workload"]').keyup(function()
+  {
+    $(this).siblings('#workload_limited').attr('checked', true);
   });
 
   $('input[type="radio"][name="payment_method_id"]').change(function(ev)

@@ -164,6 +164,7 @@ class Projects extends CI_Controller {
       if( $this->input->post('step') == 2 and isset($org_desc) )
         $this->project->public_description = $org_desc;
       $this->project->save();
+      $this->project->logMessage(project::$_LOG_TYPES['created_draft_project']);
       if( !$this->auth_user->loggedIn() )
         $this->session->set_userdata('project_id', $this->project->id);
       $data['project']['name'] = $this->project->name;
@@ -243,7 +244,15 @@ class Projects extends CI_Controller {
       {
         $this->project->saveAnswers();
         $this->project->saveStyles( $this->input->post('style_id') );
-        $min_prize = round($this->project->budgetType('standard')->prize_multiplier * $this->project->minimumPrize());
+
+        if(empty($this->project->budget_type_id))
+          $min_prize = round($this->project->budgetType('standard')->prize_multiplier * $this->project->minimumPrize());
+        else
+        {
+          $budget_type = $this->project->budgetType();
+          $min_prize = round($budget_type['prize_multiplier'] * $this->project->minimumPrize());
+        }
+
         if( is_null( $this->project->prize(1)->amount ) or $this->project->prize(1)->amount < $min_prize )
           $this->project->savePrizes( array( $min_prize  ) );
         elseif( $this->input->post('prize') )
@@ -272,6 +281,7 @@ class Projects extends CI_Controller {
       // live contest
       $data['live_contest'] = createProjectURL($this->project);
     }
+
 
     $data['data'] = json_encode ( $data );
     $this->load->view('ajax-response', $data);
@@ -331,6 +341,8 @@ class Projects extends CI_Controller {
           $this->Subscription->add($this->project->owner_id, 'Project', SystemLog::getMessageOffset('Project', Project::$_LOG_TYPES['first_project']), $this->project->id, 1, true, Subscription::generateTrigger($this->project->length-1));
           $this->project->logClassMessage(Project::$_LOG_TYPES['first_project']);
         }
+
+      $this->project->logMessage(project::$_LOG_TYPES['created_project']);
 
       // send approved email to contest owner
       if (ENVIRONMENT == 'production')
@@ -683,6 +695,18 @@ class Projects extends CI_Controller {
     $this->load->model_only('entry');
     $this->project->read( $id );
 
+    // If a redirect from closed has been requested, do that instead
+    if
+    (
+      !empty($this->project->owner_url) &&
+      $this->project->owner_url_page_redirect &&
+      !$this->auth_user->loggedIn()
+    )
+    {
+      redirect($this->project->owner_url, false, false, 301);
+      return;
+    }
+
     $this->checkDeleted();
     $this->checkModeration();
 
@@ -706,21 +730,6 @@ class Projects extends CI_Controller {
         if( $this->project->ended() and $this->project->status('Open') )
         {
           $this->project->changeStatus(project::$_STATUS['Wrap Up']);
-        }
-
-        // If a redirect from closed has been requested, do that instead
-        if
-        (
-          !$this->auth_user->isAdministrator() &&
-          !empty($this->project->owner_url) &&
-          $this->project->owner_url_page_redirect &&
-          (
-            (!$this->auth_user->loggedIn()) ||
-            $this->project->winnersSelected()
-          )
-        )
-        {
-          redirect($this->project->owner_url, false, false, 301);
         }
 
         // administrators should see deleted
@@ -1329,7 +1338,7 @@ class Projects extends CI_Controller {
           $this->Subscription->add($this->project->owner_id, 'Project', SystemLog::getMessageOffset('Project', Project::$_LOG_TYPES['first_project']), $this->project->id, 1, true, Subscription::generateTrigger($this->project->length-1));
           $this->project->logClassMessage(Project::$_LOG_TYPES['first_project']);
         }
-
+        $this->project->logMessage(project::$_LOG_TYPES['new_project']);
         redirect(createProjectURL($this->project));
         exit;
       }

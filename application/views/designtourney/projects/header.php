@@ -63,7 +63,7 @@
     <h1 itemprop="name"><?= $project->_html->name ?></h1>
     <div class = "span-16">Held by:
     <span itemprop="performers" itemscope="itemscope" itemType="http://schema.org/Person">
-      <a itemprop="url" rel="author" href="<?= site_url('profile/'.$project->owner()->_uri->user_name) ?>">
+      <a itemprop="url" rel="author" href="<?= profileLink($project->owner()) ?>">
         <span itemprop="name"><?= $project->owner()->_html->displayName() ?></span></a>
     </span>
     </div>

@@ -274,97 +274,6 @@
   background: #fff url('/application/images/dashboard/help-widget-arrow.png') no-repeat 100% 50%;
 }
 
-.widget.announcement {
-  background-color: #91D4FE;
-  -webkit-border-radius: 0;
-  -khtml-border-radius: 0;
-  -moz-border-radius: 0;
-  border-radius: 0;
-  width: 188px;
-  background: #fff;
-  border: 1px solid #0978BE;
-}
-.widget.announcement h4 {
-  background-color: #0978BE;
-  color: #fff;
-  font-weight: bold;
-  padding: 10px;
-}
-.widget.announcement p,
-.widget.announcement ul {
-  margin-left: 6px;
-  margin-right: 6px;
-  padding: 0px;
-}
-.widget.announcement li {
-  background-image: url('/application/images/checkmark.png');
-  background-repeat: no-repeat;
-  padding-left: 25px;
-  display: inline-block;
-  margin-bottom: 10px;
-  vertical-align: top;
-}
-.widget.announcement h2
-{
-  font-weight: bold;
-  background: #fff;
-  color: #000;
-  font-size: 145%;
-  margin: 0;
-  text-align: left;
-  margin: 14px 0 17px 17px;
-}
-
-.widget.announcement h3
-{
-  font-weight: bold;
-  background: #fff;
-  color: #000;
-  font-size: 110%;
-  margin: 0;
-  text-align: left;
-  margin: 0 0 0 19px;
-}
-
-#escrow-announcement p
-{
-  padding: 0;
-  text-align: left;
-  margin: 5px 0 23px 55px;
-}
-
-#escrow-announcement .free,
-#escrow-announcement .secure,
-#escrow-announcement .support
-{
-  text-align: right;
-  margin:  1px 0 0 0;
-  width: 100%;
-}
-
-#escrow-announcement .free
-{
-  background: url('/application/images/widget/free.png') 18px 0px no-repeat;
-}
-
-#escrow-announcement .secure
-{
-  background: url('/application/images/widget/secure.png') 22px 1px no-repeat;
-}
-
-#escrow-announcement .support
-{
-  background: url('/application/images/widget/support.png') 18px 0px no-repeat;
-}
-
-#escrow-announcement .design-contest-note
-{
-  font-size: 103%;
-  width: 120px;
-  font-style: italic;
-  margin: 12px 10px 25px 15px;
-}
-
 .widget#heard-about-us-message,
 .widget#email-verify-message
 {
@@ -394,11 +303,4 @@
 {
   margin-bottom: 14px;
   margin-left: 5px;
-}
-.widget.announcement#withdrawal a.action {
-  width: 100px;
-  margin-left: 23px;
-  margin-bottom: 10px;
-  padding-left: 20px;
-  font-size:140%;
 }

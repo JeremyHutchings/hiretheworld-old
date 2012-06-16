@@ -960,7 +960,6 @@ class Notification extends BaseModel
         $result = $this->db->where( array('user_id'=>$userId, 'type'=>$this->type, 'site'=>$this->site) )->get($this->_table);
         if( $result->num_rows() > 0 ) $this->id = $result->row()->id;
       }
-
       $this->save();
     }
 
@@ -1346,11 +1345,10 @@ class Notification extends BaseModel
     $data['candidate'] = $application->provider();
     $data['source_id'] = $job->id;
 
-    if ($number = 1)
+    if ($number == 1)
     {
       $data['body'] = 'You have '.$number.' candidate for "'.$job->title.'"';
     }
-
     else
     {
       $data['body'] = 'You have '.$number.' candidates for "'.$job->title.'"';
@@ -1444,7 +1442,7 @@ class Notification extends BaseModel
     $data['body'] = 'Contract '.$assignment->application()->provider_title.' has started';
     $data['subject'] = 'Project Started';
     $assignment->logClassMessage(Assignment::$_LOG_TYPES['job_offer_accepted'], json_encode(array('job_id' => $assignment->application()->job()->project_get_project_id())));
-
+    $assignment->application()->job()->owner()->logClassMessage(HTW_User::$_LOG_TYPES['employer_hires_freelancer'], json_encode(array('job_id' => $assignment->application()->job()->project_get_project_id())));
     $this->event('13', 'freelance', $data);
 
     // Log that the user is hired
@@ -1517,6 +1515,8 @@ class Notification extends BaseModel
       $sender = $application->job()->owner();
       $receiver = $application->provider();
       $event = '84';
+      // SystemLog a message that an employer sent a counter offer.
+      $sender->logClassMessage(HTW_User::$_LOG_TYPES['employer_sent_counter_offer'], json_encode(array('job_id' => $application->job()->id)));
     }
 
     $now = new DateTime(date('Y-m-d H:i:s'));
@@ -1534,7 +1534,7 @@ class Notification extends BaseModel
     $data['user'] = $receiver;
     $data['time_limit'] = $time_limit;
 
-    $application->logClassMessage(contract::$_LOG_TYPES['counter_offer'], json_encode(array('job_id' => $application->job()->project_get_project_id(), 'application_id' => $application->id, 'sender_id' => $author->id)));
+    $application->logClassMessage(contract::$_LOG_TYPES['counter_offer'], json_encode(array('job_id' => $application->job()->project_get_project_id(), 'application_id' => $application->id, 'sender_id' => $sender->id)));
     $this->event($event, 'freelance', $data);
   }
 
@@ -1942,9 +1942,7 @@ class Notification extends BaseModel
       {
         $job->logClassMessage(Job::$_LOG_TYPES['first_draft_job']);
       }
-
     }
-
   }
 
   public function adminDelete($job, $user, $toOwner = true)

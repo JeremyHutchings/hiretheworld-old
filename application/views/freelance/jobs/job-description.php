@@ -129,13 +129,9 @@
             <?= form_label('How long will your project last?', 'duration', array('class'=>'lite')) ?>
             <?= form_dropdown('duration', $duration_types, ($job->isHourly() ? $job->duration : ''), 'id="duration" class="job_type '.($job->isHourly() ? 'required' : '').'"') ?>
           </div>
-          <div class="hourly job_type hidden">
-            <?= form_label('How many hours a week?', 'workload', array('class'=>'lite')) ?>
-            <?= form_dropdown('workload', $workload_types, ($job->isHourly() ? $job->workload : ''), 'id="workload" class="job_type '.($job->isHourly() ? 'required' : '').'"') ?>
-          </div>
           <div class="per_unit job_type hidden">
             <?= form_label('Please provide a brief definition of your unit:', 'unit_name', array('class'=>'lite')) ?>
-            <?= form_input('unit_name_general', $job->unit_name, 'id="unit_name" maxlength="10"') ?>
+            <?= form_input('unit_name_general', $job->unit_name, 'id="unit_name" maxlength="30"') ?>
           <br />
           </div>
 
@@ -234,6 +230,18 @@
               <?= form_radio( array('id' => 'private', 'name'=>'private', 'value'=>1, 'checked'=> $job->private) ); ?>
               <?= form_label('Private', 'private') ?>
               <?= zenhelp(false, 'Private projects do not appear in the browse page and are only visible to freelancers you personally invite to apply to your posting.') ?>
+            </div>
+          </div>
+
+          <div class="hourly job_type workload hidden prepend-top span-12 append-10">
+            <h3>Maximum hours per week:</h3>
+              <div class="span-12 append-bottom">
+              <?= form_radio('workload_setting', 1, true, 'id="workload_unlimited" class="not-required" ' . ($job->workload == 0 || empty($job->workload) ? 'checked' : '')) ?>
+              <?= form_label('Unlimited', 'workload_unlimited', array('class'=>'radio not-required')) ?>
+              <br />
+              <?= form_radio('workload_setting', 2, false, 'id="workload_limited" class="not-required" ' .  ($job->workload > 0 ? 'checked' : '') ) ?>
+              <?= form_label('Limited', 'workload_limited', array('class'=>'radio not-required')) ?>
+              <input type="text" name="workload" value="<?= $job->workload > 0 ? $job->workload : '' ?>" class="workload_hours" id="workload_hours" /><?= form_label('hours/week', 'workload_hours', array('class'=>'radio not-required')) ?>
             </div>
           </div>
           <?
