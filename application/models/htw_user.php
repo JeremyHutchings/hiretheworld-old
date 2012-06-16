@@ -5608,8 +5608,8 @@ class HTW_User extends BaseModel
 
     $this->db->select('date')->where('user_id', $this->id)->limit(1);
     $query = $this->db->get('bp_entered');
-    $result = $query->result();
-    
+    $result = $query->row();
+
     if(!empty($result) && !empty($result[0]->date))
       return $result[0]->date;
 
@@ -5635,7 +5635,7 @@ class HTW_User extends BaseModel
 
     $this->db->select('date')->where('user_id', $this->id)->limit(1);
     $query = $this->db->get('bp_worked');
-    $result = $query->result();
+    $result = $query->row();
     if(!empty($result) && !empty($result->date))
       return $result->date;
 
@@ -5657,7 +5657,6 @@ class HTW_User extends BaseModel
 
     $contestTime = $this->lastContestEntry();
     $freelanceTime = $this->lastFreelanceWork();
-
     if($contestTime == 'Never')
       return $freelanceTime;
     else if($freelanceTime == 'Never')
