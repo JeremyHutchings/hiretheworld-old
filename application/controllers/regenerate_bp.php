@@ -215,50 +215,55 @@ class Regenerate_BP extends CI_Controller
       SELECT
         e.user_id AS user_id,
         c.count AS c_count,
+        c.mdate AS c_mdate,
         c.date AS c_date,
         j.count AS j_count,
+        j.mdate AS j_mdate,
         j.date AS j_date,
         a.count AS a_count,
+        a.mdate AS a_mdate,
         a.date AS a_date,
         COALESCE(c.count, 0) + COALESCE(jc.count, 0) AS count,
+        e.mdate AS mdate,
         e.date AS date,
         e.last_active AS last_active_date,
-        e.registration_date
+        e.registration_date,
+        TIMESTAMPDIFF(SECOND, e.registration_date, e.mdate) AS time_to_hire
 
       FROM
       (
-        SELECT user_id, COUNT(*) AS count, MAX(date) AS date, MAX(registration_date) AS registration_date, MAX(last_active) AS last_active FROM bp_employer_jobs AS e
+        SELECT user_id, COUNT(*) AS count, MIN(date) AS mdate, MAX(date) AS date, MAX(registration_date) AS registration_date, MAX(last_active) AS last_active FROM bp_employer_jobs AS e
         INNER JOIN users AS u ON e.user_id = u.id
         GROUP BY user_id
       ) AS e
 
       LEFT JOIN
       (
-        SELECT user_id, COUNT(*) AS count, MAX(date) AS date FROM bp_employer_jobs
+        SELECT user_id, COUNT(*) AS count, MIN(date) AS mdate, MAX(date) AS date FROM bp_employer_jobs
         WHERE type = "c"
         GROUP BY user_id
       ) AS c ON e.user_id = c.user_id
 
       LEFT JOIN
       (
-        SELECT user_id, COUNT(*) AS count, MAX(date) AS date FROM bp_employer_jobs
+        SELECT user_id, COUNT(*) AS count, MIN(date) AS mdate, MAX(date) AS date FROM bp_employer_jobs
         WHERE type = "j"
         GROUP BY user_id
       ) AS j ON e.user_id = j.user_id
 
       LEFT JOIN
       (
-        SELECT user_id, COUNT(*) AS count, MAX(date) AS date FROM bp_employer_jobs
+        SELECT user_id, COUNT(*) AS count, MIN(date) AS mdate, MAX(date) AS date FROM bp_employer_jobs
         WHERE type = "a"
         GROUP BY user_id
       ) AS a ON e.user_id = a.user_id
 
       LEFT JOIN
       (
-        SELECT t.user_id, COUNT(*) AS count, MAX(date) AS date
+        SELECT t.user_id, COUNT(*) AS count, MIN(date) AS mdate, MAX(date) AS date
         FROM
         (
-          SELECT user_id, project_id, COUNT(*) AS count, MAX(date) AS date FROM bp_employer_jobs
+          SELECT user_id, project_id, COUNT(*) AS count, MIN(date) AS mdate, MAX(date) AS date FROM bp_employer_jobs
           WHERE type IN ("j", "a")
           GROUP BY user_id, project_id
         ) AS t
@@ -280,6 +285,7 @@ class Regenerate_BP extends CI_Controller
       'j_count',
       'a_count',
       'count',
+      'time_to_hire',
     ));
   }
 
