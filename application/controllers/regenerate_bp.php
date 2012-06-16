@@ -221,11 +221,14 @@ class Regenerate_BP extends CI_Controller
         a.count AS a_count,
         a.date AS a_date,
         COALESCE(c.count, 0) + COALESCE(jc.count, 0) AS count,
-        e.date AS date
+        e.date AS date,
+        e.last_active AS last_active_date,
+        e.registration_date
 
       FROM
       (
-        SELECT user_id, COUNT(*) AS count, MAX(date) AS date FROM bp_employer_jobs
+        SELECT user_id, COUNT(*) AS count, MAX(date) AS date, MAX(registration_date) AS registration_date, MAX(last_active) AS last_active FROM bp_employer_jobs AS e
+        INNER JOIN users AS u ON e.user_id = u.id
         GROUP BY user_id
       ) AS e
 
@@ -262,6 +265,22 @@ class Regenerate_BP extends CI_Controller
         GROUP BY t.user_id
       ) AS jc ON e.user_id = jc.user_id;
     ', 'PRIMARY KEY (user_id)');
+
+    $this->createAbsTimeDiff('bp_employer_stats', array(
+      'c_date',
+      'j_date',
+      'a_date',
+      'date',
+      'last_active_date',
+      'registration_date',
+    ));
+
+    $this->createNormalizedFields('bp_employer_stats', array(
+      'c_count',
+      'j_count',
+      'a_count',
+      'count',
+    ));
   }
 
   /**
