@@ -1,0 +1,90 @@
+<?
+  $country = set_value('countryCode', $this->auth_user->address()->country()->code);
+  $province = set_value('state');
+  if(empty($province))
+    $province = set_value('provinceCode', $this->auth_user->address()->state);
+
+  if(!empty($country))
+  {
+    $provinces = $this->province->getByCountryCode($country);
+  }
+  else
+    $provinces = array();
+
+  if(!empty($provinces))
+    $provinces = prepare_for_dropdown($provinces, 'name', 'code');
+
+  $phone = explode('-', $this->auth_user->address()->phone_number);
+  if(count($phone) == 3)
+  {
+    $phone_country = $phone[0];
+    $phone_area = $phone[1];
+    $phone_local = $phone[2];
+  }
+  else
+  {
+    $phone_country = '';
+    $phone_area = '';
+    $phone_local = '';
+  }
+
+  $name = $this->auth_user->first_name.' '.$this->auth_user->last_name;
+  $name = trim($name);
+
+  $months = paymentMethod::$_MONTHS;
+  $years = array();
+  for( $i = 0; $i <= 10; $i++ )
+  {
+    $years[date('y') + $i] = date('Y') + $i;
+  }
+  $countries = $this->country->countryDropDownList();
+?>
+
+<div class="frame span-10 credit_card">
+  <div class="span-10 credit_card_bar">
+    Credit Card
+  </div>
+  <div class="prepend-1 span-9 prepend-top-small">
+    <?= form_input( array('name'=>'cardNumber', 'spellcheck' => 'false', 'class'=>'limitedcreditcard required needed nosave cc-info forget creditcard digits', 'placeholder' => 'Credit Card Number', 'maxlength'=>'16') ) ?>
+    <?= form_input( array('name'=>'CVDNumber', 'class'=>'required needed digits nosave cc-info forget', 'placeholder' => 'CVD', 'maxlength'=>'3') ) ?>
+    <?= zenhelp(false, 'The CVD/CVV is a 3 digit number that appears on the back of your card') ?>
+  </div>
+  <div class="span-5 prepend-top-small expiry right">
+    <?= form_label('Expires', 'expMonth') ?>
+    <?= form_dropdown( 'expMonth', $months, '', 'class="required needed nosave cc-info forget" id="expMonth"' ) ?>
+    <?= form_dropdown( 'expYear', $years, '', 'class="required needed nosave cc-info forget" id="expYear"' ) ?>
+  </div>
+  <div class="prepend-1 append-bottom span-9 prepend-top-small">
+    <?= form_input( array('name'=>'cardOwner', 'value' => set_value('cardOwner', $name), 'placeholder' => 'Name on Credit Card', 'class'=>'required needed nosave account-info cc-info"') ) ?>
+  </div>
+</div>
+
+<? if( empty($this->auth_user->email_address)) : ?>
+  <?= form_input( array('name'=>'email', 'value' => set_value('email'), 'class'=>'required account-info email nosave', 'placeholder' => 'Email Address', 'id'=>'email') ) ?>
+<? endif ?>
+
+<? if( !$this->auth_user->address()->country()->exists() ): ?>
+  <?= form_input( array('name'=>'address1', 'value' => set_value('address1', $this->auth_user->address()->street), 'placeholder'=>'Address', 'class'=>'required needed nosave account-info cc-info', 'maxlength'=>30) ) ?>
+  <?= form_input( array('name'=>'address2', 'value' => set_value('address2'), 'maxlength'=>30, 'placeholder'=>'Address (Optional)', 'class="nosave account-info cc-info"') ) ?>
+  <?= form_input( array('name'=>'city', 'value' => set_value('city', $this->auth_user->address()->city), 'placeholder'=>'City', 'class'=>'required needed nosave account-info cc-info') ) ?>
+  <?= form_input( array('name'=>'postalCode', 'id'=>'postalCode', 'value' => set_value('postalCode', $this->auth_user->address()->zip_code), 'placeholder' => 'Postal Code', 'class'=>'required needed nosave account-info cc-info') ) ?>
+  <?= form_dropdown_with_separator( 'countryCode', $countries, set_value('countryCode'), 'class="required nosave account-info"') ?>
+  </div>
+  <div class="span-12 append-bottom hidden add-credit-card-info" id="registration_province_input_div">
+    <?= form_label('State / Province', 'provinceCode') ?>
+    <? if(count($provinces) > 0): ?>
+      <?= form_dropdown( 'provinceCode', $provinces, $province, 'class="needed nosave account-info"') ?>
+    <? else: ?>
+      <?= form_input( array('name'=>'state', 'value' => set_value('state'), 'class'=>'account-info') ) ?>
+    <? endif ?>
+  </div>
+<? endif ?>
+
+<? if(empty($this->auth_user->address()->phone_number)): ?>
+  <div class="span-8 left last">
+    <?= form_input('country_code', set_value('country_code'), 'class="needed country-code digits" id="country_code" placeholder="Country Code"') ?>
+    <?= form_input('area_code', set_value('area_code'), 'class="needed area-code digits" id="area_code" placeholder="Area Code"') ?>
+    <?= form_input('phone_number', set_value('phone_number'), 'class="needed local-number digits" id="number" placeholder="Phone Number"') ?>
+    <?= form_hidden('phone', '') ?>
+  </div>
+<? endif ?>

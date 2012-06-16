@@ -606,6 +606,68 @@ class Jobs extends CI_Controller {
     $this->load->view('includes/main', $data);
   }
 
+  public function new_job_account_information($job_id)
+  {
+    // Send them back to the first page if they are not logged or there is no job id
+    if(!$this->auth_user->exists() || empty($job_id))
+    {
+      redirect(site_url('freelance/jobs/new_job'));
+      return;
+    }
+
+    $this->load->model('job');
+    $this->load->model_only('ledger');
+    $this->load->model('budget_types');
+    $this->load->model('country');
+    $this->load->model('province');
+    $this->load->model('paymentMethod');
+
+    $this->job->read($job_id);
+    
+    // If they are not the owner of the job redirect to first page
+    /*
+    if(!$this->auth_user->owns($this->job))
+    {
+      rediret(site_url('freelance/jobs/new_job'));
+      return;
+    }
+    */
+
+    // Does the user have email and country or do we need to ask for them
+    $needsEmail = empty($this->auth_user->email_address);
+    $needsCountry = empty($this->auth_user->address()->country);
+
+    // Load project budget_type and get the cost
+    $this->budget_types->read($this->job->budget_type_id);
+    $total = $this->budget_types->amount();
+
+    // Calculate the user's existing credits, if user is logged in
+    // A positive balance indicates that the user has credits they could use
+    $balance_credit = Ledger::userBalance($this->auth_user->id);
+    if ( $balance_credit <= 0 ) $balance_credit = 0;
+
+    // How much does the freelancer owe
+    $amount = $this->job->amount() - $balance_credit;
+    $needsToPay = $amount > 0;
+
+    $hasPaymentMethod = count($this->auth_user->paymentMethods()) > 0;
+
+    $data['needsEmail'] = $needsEmail;
+    $data['needsCountry'] = $needsCountry;
+    $data['needsToPay'] = $needsToPay;
+    $data['total'] = $total;
+    $data['credits'] = $balance_credit;
+    $data['amount'] = $amount;
+    $data['hasPaymentMethod'] = $hasPaymentMethod;
+    
+    $data['view'] = 'jobs/new_job_account_information';
+    $data['assets'] = get_assets('freelance/jobs/new_job_account_information');
+    $data['page_title'] ='Set Your Account Information' ;
+    $data['page_description'] = '';
+    $data['light_header_footer'] = true;
+    $this->load->view('includes/main', $data);
+  }
+
   public function save()
   {
     /*

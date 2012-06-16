@@ -1,0 +1,41 @@
+
+#account_information .credit_card.frame
+{
+	padding:0;
+}
+
+#account_information .credit_card_bar
+{
+	margin:10px 0 10px 0;
+	padding:10px 0 10px 0px;
+	background: #DDD;
+	font-size:larger;
+	font-weight:bolder;
+}
+
+#account_information input[name="cardNumber"]
+{
+	display:inline;
+	width:230px;
+}
+
+#account_information input[name="CVDNumber"]
+{
+	display:inline;
+	width:30px;
+}
+
+#account_information a.zenhelp
+{
+	display:inline;
+}
+
+#account_information div.expiry
+{
+	padding-right:15px;
+}
+
+#account_information input[name="cardOwner"]
+{
+	width:290px;
+}
