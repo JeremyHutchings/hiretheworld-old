@@ -199,8 +199,6 @@ $(function() {
       setBudgetSliderText(valMap[ui.value]);
     }
   });
-  // setBudgetSliderText(valMap[$('#slider').slider('value')]);
-  // $('#slider').slider('option', 'value', hourlySliderVal);
 
   $('#choose_job_type').change(function(ev) {
     switch ($('#choose_job_type').val()) {
@@ -272,14 +270,6 @@ $(function() {
       },
       area_code: {
         maxlength: 6
-      },
-      hourly_rate: {
-        min: 5,
-        max: 1000
-      },
-      fixed_budget: {
-        min: 10,
-        max: 50000
       }
     },
     messages: {
@@ -298,14 +288,6 @@ $(function() {
       },
       user_name: {
         remote: 'This username already exists'
-      },
-      hourly_rate: {
-        min: 'Hourly projects must start from at least $5/hour - however, our freelance community <em>may</em> bid lower when they apply for your project.',
-        max: 'Too High!'
-      },
-      fixed_budget: {
-        min: 'Fixed budget projects must start from at least $10 - however, our freelance community <em>may</em> bid lower when they apply for your project.',
-        max: 'Whoah! 50K max, or call us.'
       }
     },
     errorPlacement: function(error, element) {
@@ -350,12 +332,6 @@ $(function() {
     saveJob();
   });
 
-  // Select "limtited" workload if not selected
-  $('input[name="workload"]').keyup(function()
-  {
-    $(this).siblings('#workload_limited').attr('checked', true);
-  });
-
   // setting up the smart dropdowns and skills autocomplete
   $('select[name="category_id"]').change(function(ev) {
     var category_id = $(this).val();
@@ -373,19 +349,6 @@ $(function() {
     var sub_select  = $('select[name="subcategory_id"]');
     sub_select.html('<option value="">Select a category first!</option>');
     if (category_id) {
-      var url = $('#base_url').val()+'freelance/jobs/subCategories/'+category_id+'/';
-      $.getJSON(url,function(data) {
-        sub_select.html('');
-        for(var i=0; i< data.length; i++) {
-          var selected = '';
-          var selected_subcategory_id = $('input[name="selected_subcategory_id"]').val();
-          if(data[i].id == selected_subcategory_id)
-            selected = 'selected="selected"';
-          var option = $('<option value="'+data[i].id+'" '+selected+'>'+data[i].name+'</option>');
-          sub_select.append(option);
-        }
-      });
-
       url = $('#base_url').val()+'freelance/jobs/categorySkills/'+category_id+'/';
       $.getJSON(url,function(data) {
         if(data.length)
@@ -425,46 +388,6 @@ $(function() {
 
   $('select[name="category_id"]').change();
 
-  // hiding advanced options and making it toggle on click
-  $('#advanced_options_toggle').click(function(ev) {
-    ev.preventDefault();
-    $('#advanced_options').toggle();
-    $('#advanced_options').parent().next('hr').toggle();
-    // TODO add triangle, animate
-  });
-
-  // attach datepicker
-  $('input.dateISO').datepicker({dateFormat: 'yy-mm-dd', minDate: new Date()});
-  // attach start date box to radio button, attach start date validator
-  $('input.dateISO').click(function() {
-    $('#choose').attr('checked', true);
-  });
-
-  // When the datepicker changes, set the date to the proper
-  // hidden field
-  $('input.dateISO#chosen_start_date').change(function(ev) {
-    $('input[name="estimated_start_date"]').val( $(this).val() );
-  });
-
-  // When we choose immediate for start date, then put (NULL)
-  // into the hidden field, so that the db field gets reset
-  $('#immediate').change(function(ev) {
-    if( $(this).is(':checked') )
-      $('input[name="estimated_start_date"]').val('(null)');
-  });
-
-  // $('#choose_job_type').change(function(ev) {
-  //   if ( $('#budget_general').is(':visible') ) {
-  //     $('#budget_general').valid();
-  //   }
-  // });
-
-  $('#choose').change(function(ev) {
-    if( $(this).is(':checked') )
-      $('input[name="estimated_start_date"]').val( $('#chosen_start_date').val() );
-      $('input.dateISO#chosen_start_date').focus();
-  });
-
   // checking search engine box autoselects public radio button
   $('#no_search').click(function(ev) {
     if( $(this).is(':checked') ) {
@@ -477,19 +400,8 @@ $(function() {
     $('#no_search').removeAttr('checked');
   });
 
-  // setting up the page by clicking on "checked" radioboxes and initiating a dummy category dropdown change
+  // setting up the page by initiating a dummy category dropdown change
   $('select[name="category_id"]').change();
-  $('input[type="radio"]:checked').click();
-
-  // event handler for the price breakdown link
-  $('#price-breakdown-link').click(function(ev) {
-    ev.preventDefault();
-  });
-
-  // Don't allow clicking on tabs in the future
-  $('li.future, li.future a').click(function(ev) {
-    ev.preventDefault();
-  });
 
   // Advancing out of the first page into the second page
   $('#job-desc a.confirm').click(function(ev) {
@@ -516,88 +428,25 @@ $(function() {
     saveJob();
   });
 
-  // Adding validation for budget fields
-  // When the radio button is checked
-  $('select[id="choose_job_type"]').change(function(ev) {
-    var element = $('ul.job_type');
-    $('div.price').show();
-    switch ($(this).val()) {
-      case 'h':
-        element = $('div.hourly');
-        list_element = $('li.hourly');
-        pricing_text = 'rate per hour?';
-        $('#autobilling-container').show();
-        break;
-      case 'f':
-        element = $('div.fixed');
-        list_element = $('li.fixed');
-        pricing_text = 'total budget?';
-        $('#autobilling-container').hide();
-        break;
-      case 'p':
-        element = $('div.per_unit');
-        list_element = $('li.per_unit');
-        pricing_text = 'per-unit price?';
-        $('#autobilling-container').hide();
-        break;
-      default:
-        $('div.price').hide();
-        list_element = $('li.job_type');
-        pricing_text = 'budget?';
-        break;
-    }
-
-    $('.job_type select').removeClass('required').qtip('destroy');
-    $('div.job_type').hide();
-    element.find('select.job_type').addClass('required');
-    $('label[for="budget_general"]').html("What is your " + pricing_text);
-
-    $('li.job_type').children('label').addClass('hint');
-    list_element.children('label').removeClass('hint');
-    element.show();
-
-    setRequired();
-
-  });
-
   $('select[id="choose_job_type"]').change();
 
-  $('input[type="radio"][name="now_or_later"]').change(function(ev) {
-    if ($(this).val() == 1)
-      $('input#chosen_start_date').removeClass('required notok').qtip('destroy').prev('label').removeClass('notok');
-    else
-      $('input#chosen_start_date').addClass('required');
-  });
 
-  // Removing a file from the job
-  $(".file-remover").live('click', function(ev) {
+  // event handler for picking a budget type for a job posting
+  $('div.features a.action').click(function(ev) {
     ev.preventDefault();
-    var link = $(this), url = $("#base_url").val() + "ajax/removeFile/" + $(this).attr("id") + "/";
-    $.getJSON(url, function(data) {
-      if( data.response === true ) link.parent().remove();
-      else showMessage('Unable to remove file');
-    });
-  });
-
-  // show the modal and start uploading the file when the user chooses one
-  $('input[name="attachment"]').live('change', function(ev) {
-    saveJob({showLoader: true});
-  });
-
-  // event handler for picking a budget type for
-  // a job posting
-  $('#posting-type .budget_type').click(function(ev) {
-    ev.preventDefault();
-    var next_url = $(this).attr('href');
+    // var next_url = $(this).attr('href');
     $('input[name="budget_type_id"]').val( $(this).attr('id') );
-    saveJob({
-      onSuccess: function() {window.location.href = next_url;},
-      showLoader: true,
-      forced: true
-    });
+    // saveJob({
+    //   onSuccess: function() {
+    //     // window.location.href = next_url;
+        $.fallr('show', { content:  $("#signup-form").html() } );
+    //   },
+    //   showLoader: true,
+    //   forced: true
+    // });
   });
 
-  //event handler for post My Job button
+  // event handler for post My Job button
   // This function will register the user
   // and then post the job ( if payment is zero
   // or payment is successfully processed )

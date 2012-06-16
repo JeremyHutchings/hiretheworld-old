@@ -34,7 +34,7 @@
 
           <li class="fieldrow flip">
             <?= form_checkbox( array('id' => 'private', 'name'=>'private', 'value'=>1, 'checked'=> $job->private) ); ?>
-            <?= form_label('My Project is Private', 'private' ) ?>
+            <?= form_label('My Project is Private', 'private', array('class' => 'not-required') ) ?>
             <?= zenhelp('private', 'Private projects do not appear in the browse page and are only visible to freelancers you personally invite to apply to your posting.') ?>
           </li>
 
@@ -108,6 +108,10 @@
       </fieldset>
 
       <? $this->load->view('freelance/jobs/new_job_posting-type'); ?>
+
+      <div class="hidden" id="signup-form">
+        <? $this->load->view('freelance/jobs/new_job_signup'); ?>
+      </div>
 
     </div>
   </div>
