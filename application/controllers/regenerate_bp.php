@@ -197,6 +197,7 @@ class Regenerate_BP extends CI_Controller
         FROM fr_jobs AS j
         INNER JOIN projects AS p ON j.id = p.project_job_id AND p.project_type = 3
         WHERE j.deleted = 0 AND j.approved = 1 AND j.status IN (2, 4)
+        HAVING date IS NOT NULL
 
         UNION
 
@@ -209,6 +210,58 @@ class Regenerate_BP extends CI_Controller
       INNER JOIN users AS u ON t.user_id = u.id
       WHERE u.private = 0 AND u.banned = 0 AND u.exclude_from_analytics = 0;
     ', 'KEY (user_id), KEY (project_id)');
+
+    $this->createTable('bp_employer_stats', '
+      SELECT
+        e.user_id AS user_id,
+        c.count AS c_count,
+        c.date AS c_date,
+        j.count AS j_count,
+        j.date AS j_date,
+        a.count AS a_count,
+        a.date AS a_date,
+        COALESCE(c.count, 0) + COALESCE(jc.count, 0) AS count,
+        e.date AS date
+
+      FROM
+      (
+        SELECT user_id, COUNT(*) AS count, MAX(date) AS date FROM bp_employer_jobs
+        GROUP BY user_id
+      ) AS e
+
+      LEFT JOIN
+      (
+        SELECT user_id, COUNT(*) AS count, MAX(date) AS date FROM bp_employer_jobs
+        WHERE type = "c"
+        GROUP BY user_id
+      ) AS c ON e.user_id = c.user_id
+
+      LEFT JOIN
+      (
+        SELECT user_id, COUNT(*) AS count, MAX(date) AS date FROM bp_employer_jobs
+        WHERE type = "j"
+        GROUP BY user_id
+      ) AS j ON e.user_id = j.user_id
+
+      LEFT JOIN
+      (
+        SELECT user_id, COUNT(*) AS count, MAX(date) AS date FROM bp_employer_jobs
+        WHERE type = "a"
+        GROUP BY user_id
+      ) AS a ON e.user_id = a.user_id
+
+      LEFT JOIN
+      (
+        SELECT t.user_id, COUNT(*) AS count, MAX(date) AS date
+        FROM
+        (
+          SELECT user_id, project_id, COUNT(*) AS count, MAX(date) AS date FROM bp_employer_jobs
+          WHERE type IN ("j", "a")
+          GROUP BY user_id, project_id
+        ) AS t
+        GROUP BY t.user_id
+      ) AS jc ON e.user_id = jc.user_id;
+    ', 'PRIMARY KEY (user_id)');
   }
 
   /**
