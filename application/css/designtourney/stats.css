@@ -10,7 +10,7 @@
 }
 .stats-score-container span.bar-container
 {
-	float: left;
+	float: right;
 	background:#FFCC00;
 	margin: 0 2px;
 	height: 20px;
@@ -29,6 +29,10 @@
 	position: absolute;
 	background:#FFCC00;
 	height: 20px; 
+	
+	border:solid 1px black;
+	padding:100px
+
 }
 #design-stats .stats-amount-container span.project-container
 {
@@ -45,5 +49,5 @@
 
 #design-stats h6 {
 	margin-bottom: 0px !important;
-	font-weight: bold !important;
+	font-weight: bold;
 }
