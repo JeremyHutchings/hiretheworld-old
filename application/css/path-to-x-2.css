@@ -27,7 +27,8 @@
 #post-a-job fieldset {
   padding-top: 1em;
   margin: 0 0 0 0;
-  width: 75%;
+  /*width: 75%;*/
+  width: 95%;
 }
 #post-a-job fieldset legend {
   font-size: 2.4em;
@@ -39,6 +40,18 @@
   /*overflow: visible;*/
 }
 
+/**
+ * Buttons CSS overrides
+ * - Should be merged into buttons.css when finalized
+ */
+.action.wrap, .action-right.wrap {
+  /*padding: 0.4em 1em;*/
+  font-size: 1.2em;
+}
+.action.wrap span, .action-right.wrap span {
+  display: block;
+  font-size: 1.6em;
+}
 
 .zenhelp {
   /*TODO: fix these*/
@@ -105,6 +118,30 @@
   width: 100%;
 }
 
+#post-a-job #job_types #job_type_budget_label {
+  font-weight: bold;
+  font-size: 1.2em;
+  margin-bottom: 0.8em;
+}
+#post-a-job #job_types #job_type_budget_label span {
+  font-weight: normal;
+}
+
+
+/*
+
+  Cusomtize the slider a bit for p2h
+
+*/
+
+/* Slider Thumb/handle */
+#post-a-job .ui-slider-horizontal .ui-slider-handle {
+  margin-top: -3px;
+}
+#post-a-job .ui-slider-horizontal {
+  background: #efefef;
+  border-color: #ccc;
+}
 
 /* Styles for colouring hovered options on step one */
 #post-a-job div.tabContent,
@@ -288,7 +325,8 @@
 
 #post-a-job select.description_field {
   /*width: 465px;*/
-  width: 65%;
+  /*width: 65%;*/
+  width: 69%;
 }
 
 #post-a-job textarea {

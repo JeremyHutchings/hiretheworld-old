@@ -1,4 +1,4 @@
-<fieldset style="width: 95%">
+<fieldset style="width: 95%" id="posting_type">
   <legend>3. Supercharge Your Project Posting &amp; Get More Applications</legend>
   <br />
   <ul id="posting-levels">

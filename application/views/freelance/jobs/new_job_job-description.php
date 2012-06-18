@@ -34,7 +34,7 @@
 
           <li class="fieldrow flip">
             <?= form_checkbox( array('id' => 'private', 'name'=>'private', 'value'=>1, 'checked'=> $job->private) ); ?>
-            <?= form_label('My Project is Private', 'private' ) ?>
+            <?= form_label('My Project is Private', 'private', array('class' => 'not-required') ) ?>
             <?= zenhelp('private', 'Private projects do not appear in the browse page and are only visible to freelancers you personally invite to apply to your posting.') ?>
           </li>
 
@@ -42,10 +42,31 @@
             <?= form_label('Project Category:', 'category_id') ?>
             <?= zenhelp('category', 'Choosing the proper category allows freelancers to find your project more easily.') ?>
             <?= form_dropdown('category_id', $categories, $category_id, 'id="category_id" class="required description_field jesusbig"') ?>
+            <?= form_hidden('selected_subcategory_id', $job->subcategory_id) ?>
             <? if( $job->published() ): ?>
               <strong><a href="/designtourney/projects/new/" id="consider-contest" >Consider creating a Design Contest!</a></strong>
             <? endif ?>
           </li>
+
+          <? if( !$job->published() ): ?>
+            <div class="notification-message-container notification-class-general span-21 " id="consider-contest">
+              <div class="notification-message-content">
+                <img src="<?= site_url('application/images/starting-from-265_03.png') ?>" alt="Starting From $265" title="" />
+                <h2>Consider starting a Design Contest!</h2>
+                <p>Have thousands of designers compete to create your perfect design</p>
+                <ul class="ticks">
+                  <li>See your design concepts within hours</li>
+                  <li>The average contest receives 100+ unique designs</li>
+                  <li>Only pay for your favourite design</li>
+                </ul>
+                <strong><a href="<?= site_url('how-it-works/contests-employers') ?>">Learn more about Design Contests</a></strong>
+                <div class="right prepend-top">
+                    <a href="#" id="close">No, thanks! I wish to continue posting my design project.</a>
+                  <a href="<?= site_url('designtourney/projects/new') ?>" class="action">Get Started Now</a>
+                </div>
+              </div>
+            </div>
+          <? endif ?>
 
           <li class="fieldrow" id="skills_field">
             <?= form_label('Skills Required:', 'skills') ?>
@@ -54,7 +75,7 @@
             <?= form_hidden('job_skills', json_encode($job_skills)) ?>
             <? $skills = extract_subelements_from_array($skills, 'name') ?>
             <? $skills = array_unique(array_merge($skills, $job_skills)) ?>
-            <select id="skills" class="skills-dropdown jesusbig" multiple="multiple" name="skills[]" data-placeholder="Choose skills, so the right people find your project" style="width: 451px;">
+            <select id="skills" class="skills-dropdown jesusbig" multiple="multiple" name="skills[]" data-placeholder="Choose skills, so the right people find your project" style="width: 609px;">
               <? foreach($skills as $skill) : ?>
                 <option value="<?= $skill ?>" <?= ( in_array($skill, $job_skills) ) ? 'selected' : '' ?> ><?= $skill ?></option>
               <? endforeach ?>
@@ -67,31 +88,6 @@
       <fieldset id="job_types">
         <legend>2. Choose a fixed budget, or pay hourly</legend>
         <ul>
-          <li class="hidden fieldrow flip" id="job_type_hourly_field">
-            <?= form_radio( array('id' => 'job_type_hourly', 'name'=>'job_type', 'value'=>1, 'checked'=> $job->type == Job::$_HOURLY_TYPE) ); ?>
-            <?= form_label('Pay by the hour <span>$</span>', 'job_type_hourly', array('class'=>'')); ?>
-            <?= form_input( array(
-              'id' => 'hourly_rate',
-              'name' => 'hourly_rate',
-              'class' => 'price currency jesusbig',
-              'maxlength' => 5,
-              'placeholder' => '0'
-            ), $job->budget ) ?>
-            <p class="hint">Allows you to review regular screenshots of your freelancer's work. Perfect for ongoing work and projects with an evolving scope.</p>
-          </li>
-
-          <li class="hidden fieldrow flip">
-            <?= form_radio( array('id' => 'job_type_fixed', 'name'=>'job_type', 'value'=>1, 'checked'=> $job->type == Job::$_FIXED_BUDGET_TYPE) ); ?>
-            <?= form_label('Fixed budget <span>$</span>', 'job_type_fixed', array('class'=>'')); ?>
-            <?= form_input( array(
-              'id' => 'fixed_budget',
-              'name' => 'fixed_budget',
-              'class' => 'price currency jesusbig',
-              'maxlength' => 5,
-              'placeholder' => '0'
-            ), $job->budget ) ?>
-            <p class="hint">Works best if you have a well defined project. Pay in a lump sum or use milestone payments to set a compensation schedule.</p>
-          </li>
           <li class="fieldrow">
             <div style="float: left; width: 40%;">
               <select name="type" id="choose_job_type" class="required jesusbig ok">
@@ -99,10 +95,11 @@
                 <option value="f">Fixed Budget</option>
               </select>
             </div>
-            <div style="float: left; width: 60%;">
-              <p>I'm willing to pay:</p>
+            <div style="float: left; width: 50%; padding-right: 10%;">
+              <p id="job_type_budget_label">What's your maximum budget?<span id="job-amount" style="float: right;"></span></p>
+
               <div id="slider"></div>
-              <p id="job-amount"></p>
+              <br />
             </div>
             <p id="fixed_budget_hint" class="hint hidden">Works best if you have a well defined project. Pay in a lump sum or use milestone payments to set a compensation schedule.</p>
             <p id="hourly_budget_hint" class="hint hidden">Allows you to review regular screenshots of your freelancer's work. Perfect for ongoing work and projects with an evolving scope.</p>
@@ -111,6 +108,10 @@
       </fieldset>
 
       <? $this->load->view('freelance/jobs/new_job_posting-type'); ?>
+
+      <div class="hidden" id="signup-form">
+        <? $this->load->view('freelance/jobs/new_job_signup'); ?>
+      </div>
 
     </div>
   </div>
