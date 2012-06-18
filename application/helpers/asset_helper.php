@@ -567,6 +567,11 @@ function get_assets($path)
   {
     switch($path)
     {
+    case 'projects/newBrowse':
+      $assets['style_sheets'] = array('users/relationship.css', 'HTW/modal.css', 'HTW/chosen.css', 'HTW/slider.css', 'HTW/frames.css', 'HTW/mini-profiles.css', 'projects/new-browse.css', 'HTW/portal.css', 'HTW/pagination.css');
+      $assets['scripts'] = array('users/relationship.js', 'jquery/chosen.jquery.js', 'jquery/modal.js', 'projects/new-browse.js');
+      $assets['category'] = 'browse';
+      break;
     case 'projects/browse':
       $assets['scripts']=
         array(

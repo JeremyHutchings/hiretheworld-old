@@ -30,54 +30,35 @@ class Projects extends CI_Controller
 
   public function newBrowse($filter_name = 'ALL', $page_number = 1)
   {
-    $this->load->model(array('rating', 'country', 'category', 'skill', 'peoplefilter'));
+    $this->load->model(array('rating', 'category', 'skill', 'projectfilter'));
     $this->load->helper('array_helper');
-    $this->load->helper('miniprofile');
     $this->load->library('pagination');
     
     //assume posted data implies an ajax call
     $ajax = $this->input->post('hourly_range');
 
     if($ajax)
-      $filter = $this->peoplefilter->makeFilterFromPost($this->input->post());
+      $filter = $this->projectfilter->makeFilterFromPost($this->input->post());
     else
-      $filter = $this->peoplefilter->defaultFilter($filter_name);
+      $filter = $this->projectfilter->defaultFilter($filter_name);
     
 
     //if you post a value in invite, than the hire-me buttons will say invite instead, for the invite freelancers button
     $data['invite'] = $this->input->post('invite');
-
     $data['filter'] = $filter;
     $data['filter_name'] = $filter_name;
     $data['categories'] = $this->category->all(category::$_TYPES['category'], true);
-    $data['countries'] = $this->db->select('DISTINCT country_id, countries.name, count(bp_addresses.user_id) as num', false)
-                                  ->join('countries', 'bp_addresses.country_id = countries.id')
-                                  ->join('bp_user_stats', 'bp_addresses.user_id = bp_user_stats.user_id')
-                                  ->where(array('has_avatar' => 1, 'has_blurb' => 1))
-                                  ->group_by('country_id')->order_by('num', 'DESC')->get('bp_addresses')->result();
     $data['userObject'] = $this->user;
     $data['skillObject'] = $this->skill;
 
-    $offset = ($page_number-1)*10;
-    $data['users'] = $filter->getUsers(($offset > 0 ? $offset : 0));
-    $data['userCount'] = $filter->countUsers();
-
-    $projPerPage = 10;
-
-    $config['per_page'] = 1;
-    $config['uri_segment'] = 4;
-    $config['total_rows'] = ceil($data['userCount']/$projPerPage);
-    $config['base_url'] = site_url('browse/people/'.$filter_name);
-    $this->pagination->initialize($config);
-
-    if($page_number>$config['total_rows'] && $config['total_rows'] > 0)
-      $page_number=$config['total_rows'];
+    $this->UserFilter->readUserFilter(null, null);
+    $data['projects'] = $this->SystemProject->loadJobsByFilter($this->UserFilter, 10, $page_number * 10);
 
     $data['page_number'] = $page_number;
-    $data['assets'] = get_assets('users/browse');
+    $data['assets'] = get_assets('projects/newBrowse');
     $data['page_title'] = 'Browse People';
     $data['page_description'] = 'World&#8217;s best freelancers for your creative needs! Post a project for free and hire professionals from all over the globe.';
-    $data['view'] = 'users/browse-view';
+    $data['view'] = 'projects/browse/browse-view';
     $data['ajax'] = $ajax;
 
     if($ajax)

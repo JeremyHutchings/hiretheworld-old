@@ -1,4 +1,4 @@
-var base_url = $('#base_url').val() + 'browse/people/' + $('input[name="filter_name"]').val() +'/';
+var base_url = $('#base_url').val() + 'projects/newBrowse/' + $('input[name="filter_name"]').val() +'/';
 
 function sendSearchToGoogleAnalytics() {
   var cat_string = '';
