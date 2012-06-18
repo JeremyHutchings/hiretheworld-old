@@ -31,7 +31,7 @@
             <?=$name.': '.$value ?>
             <?=($i != $statsCount ? ' | ' : '') ?>
           <? endforeach ?>
-          <?=(!empty($portfolio) && ($user->countPortfolio() > 0) ? '| <span class="portfolio-link"><a href="'.profileLink($user, '#portfolio').'">View Portfolio</a></span>' : '') ?>
+          <?=(!empty($portfolio) && ($user->countPortfolio() > 0) ? ($statsCount > 0 ? ' | ' : '').'<span class="portfolio-link"><a href="'.profileLink($user, '#portfolio').'">View Portfolio</a></span>' : '') ?>
         </p>
       </span>
       <?= starRating(round($user->feedbackScore('provider'))) ?>

@@ -78,11 +78,13 @@
 #browse .cta-widget p {
   font-size: 1.3em;
   margin-bottom: 0;
+  line-height: 18px;
 }
 
 #browse .cta-widget h4 {
   font-size: 1.9em;
   margin: 0 auto 0.5em auto;
+  font-weight: normal;
   /*text-align: center;*/
 }
 #content .cta-widget .button-container {

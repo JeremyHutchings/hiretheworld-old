@@ -23,7 +23,7 @@
 		  	<hr class="space"/>
 		  	<h2>Don't worry, we can still help you find the perfect freelancer!</h2>
 		  	<hr class="space"/>
-				<div class="frame grey cta-widget double center span-18 last">
+				<div class="frame grey cta-widget double span-18 last">
 				  <div class="span-8 append-half">
 				    <h4>Talk it over with the Experts:</h4>
 				    <p><img src="/mkt/images/team-pics/evan_duxbury_100x100.jpg" alt="" class="avatar" />Have a free, no obligation chat with one of our friendly outsourcing experts:<br /><br /></p>

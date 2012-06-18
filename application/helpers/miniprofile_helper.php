@@ -15,7 +15,8 @@
 
     $data['scalable_content'] = $scalable_content;
     $data['target'] = $target;
-    $data['stats']['Hourly Rate'] = money($user->hourly_rate);
+    if(!empty($user->hourly_rate) && $user->hourly_rate > 0)
+      $data['stats']['Hourly Rate'] = money($user->hourly_rate);
     if($earned)
       $data['stats']['Total Earned'] = money($user->totalEarned());
 
@@ -38,7 +39,9 @@
     $fr_user = $ci->load->model_temp('fr_user', true);
     $fr_user->read($user->id);
 
-    $data['stats']['Hourly Rate'] = money($user->hourly_rate);
+    if(!empty($user->hourly_rate) && $user->hourly_rate > 0)
+      $data['stats']['Hourly Rate'] = money($user->hourly_rate);
+    
     $data['stats']['Total Earned'] = money($user->totalEarned());
     $data['stats']['Projects Completed'] = $fr_user->numberOfAssignments('completed');
     $data['stats']['Contests Won'] = $user->numberOfTourneysWon();
