@@ -45,21 +45,6 @@
         <?= form_label('Email', 'email') ?>
         <?= form_input( array('name'=>'email', 'value' => set_value('email'), 'class'=>'required account-info email nosave', 'id'=>'email') ) ?>
       </div>
-
-      <div class="span-12 append-bottom">
-        <?= form_label('Username', 'user_name') ?>
-        <?= form_input('user_name', set_value('username'), 'class="required account-info nosave" maxlength="20"') ?>
-      </div>
-
-      <div class="span-12 append-bottom">
-        <?= form_label('Password', 'password') ?>
-        <?= form_password('password', '', 'class="required account-info nosave forget"') ?>
-      </div>
-
-      <div class="span-12 append-bottom">
-        <?= form_label('Retype Password', 'confirm_password') ?>
-        <?= form_password('confirm_password', '', 'class="required nosave forget"') ?>
-      </div>
     <? endif ?>
 
     <? if( !$this->auth_user->address()->country()->exists() ): ?>
@@ -78,25 +63,11 @@
     <? endif ?>
 
     <? if(empty($this->auth_user->address()->phone_number)): ?>
-      <div class="span-12 append-bottom add-credit-card-info">
-        <div class="span-4 left first">
-          <?= form_label('Phone Number', 'country_code') ?></th>
-        </div>
-        <div class="span-8 left last">
-          <?= form_input('registration_country_code', set_value('registration_country_code'), 'class="needed country-code digits" id="country_code"') ?>
-          <?= form_input('registration_area_code', set_value('registration_area_code'), 'class="needed area-code digits" id="area_code"') ?>
-          <?= form_input('registration_number', set_value('registration_phone_number'), 'class="needed local-number digits" id="number"') ?>
-          <div class="country-code hint">(Country Code)</div>
-          <div class="area-code hint">(Area Code)</div>
-          <div class="local-number hint">(Dialing Number)</div>
-        </div>
+      <div class="span-10 left last">
+        <?= form_input('registration_country_code', set_value('registration_country_code'), 'class="needed country-code digits" id="country_code" placeholder="Country Code"') ?>
+        <?= form_input('registration_area_code', set_value('registration_area_code'), 'class="needed area-code digits" id="area_code" placeholder="Area Code"') ?>
+        <?= form_input('registration_phone_number', set_value('registration_local_number'), 'class="needed local-number digits" id="number" placeholder="Local Number"') ?>
         <?= form_hidden('registration_phone', '') ?>
-      </div>
-    <? endif ?>
-
-    <? if( !$this->auth_user->loggedIn() && isset($captcha)) : ?>
-      <div class="span-14 recaptcha">
-        <?= $captcha ?>
       </div>
     <? endif ?>
   <? endif ?>
