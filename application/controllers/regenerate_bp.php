@@ -90,7 +90,9 @@ class Regenerate_BP extends CI_Controller
     ', 'PRIMARY KEY (user_id)');
 
     $this->createTable('bp_worked', '
-      SELECT provider_id AS user_id, MAX(COALESCE(end_date, start_date)) AS date, COUNT(provider_id) AS count
+      SELECT provider_id AS user_id, 
+        IF(u.vo_last_update IS NULL, MAX(COALESCE(end_date, start_date)), GREATEST(MAX(COALESCE(end_date, start_date)), u.vo_last_update)) AS date,
+        COUNT(provider_id) AS count
       FROM fr_assignments AS f
       INNER JOIN users AS u ON f.provider_id = u.id AND u.private = 0 AND u.banned = 0 AND u.exclude_from_analytics = 0
       GROUP BY provider_id;
@@ -1408,7 +1410,7 @@ class Regenerate_BP extends CI_Controller
     $this->createTable('bp_user_stats', '
       SELECT
         u.id AS user_id,
-        IF(u.hourly_rate > 0, u.hourly_rate, NULL) AS hourly_rate,
+        IF(u.hourly_rate < 1, NULL, u.hourly_rate) AS hourly_rate,
         COALESCE(u.availability, 0) AS availability,
         u.profile_completeness,
         u.avatar_type,
@@ -1430,6 +1432,48 @@ class Regenerate_BP extends CI_Controller
       'availability',
       'profile_completeness',
     ));
+
+    // how many users per skill
+    $this->createTable('bp_skill_user_count', '
+      SELECT
+        f.skill_id,
+        f.count AS count,
+        a.count AS avatar_count,
+        b.count AS blurb_count,
+        c.count AS avatar_blurb_count
+
+      FROM
+      (
+        SELECT s.skill_id, COUNT(*) AS count
+        FROM users_skills AS s
+        INNER JOIN bp_user_stats AS u ON s.user_id = u.user_id
+        GROUP BY s.skill_id
+      ) AS f
+
+      LEFT JOIN
+      (
+        SELECT s.skill_id, COUNT(*) AS count
+        FROM users_skills AS s
+        INNER JOIN bp_user_stats AS u ON s.user_id = u.user_id AND u.has_avatar = 1
+        GROUP BY s.skill_id
+      ) AS a ON f.skill_id = a.skill_id
+
+      LEFT JOIN
+      (
+        SELECT s.skill_id, COUNT(*) AS count
+        FROM users_skills AS s
+        INNER JOIN bp_user_stats AS u ON s.user_id = u.user_id AND u.has_blurb = 1
+        GROUP BY s.skill_id
+      ) AS b ON f.skill_id = b.skill_id
+
+      LEFT JOIN
+      (
+        SELECT s.skill_id, COUNT(*) AS count
+        FROM users_skills AS s
+        INNER JOIN bp_user_stats AS u ON s.user_id = u.user_id AND u.has_avatar = 1 AND u.has_blurb = 1
+        GROUP BY s.skill_id
+      ) AS c ON f.skill_id = c.skill_id
+    ', 'PRIMARY KEY (skill_id)');
   }
 
   /**
