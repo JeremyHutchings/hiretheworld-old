@@ -655,8 +655,8 @@
   -webkit-box-shadow: 4px 4px 10px 4px rgba(0, 0, 0, 0.4);
   box-shadow: 4px 4px 10px 4px rgba(0, 0, 0, 0.4);
 
-  height: 400px;
-  width: 350px;
+  width: 260px;
+  height: 360px;
 }
 #signup-form h1 {
   margin-top: 0;
