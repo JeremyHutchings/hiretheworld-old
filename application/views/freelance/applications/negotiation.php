@@ -221,7 +221,6 @@
           </div>
         </div>
 
-
         <div id="autobilling-container" class="<?= $editting || !$latest_terms->isHourly() ? 'hidden' : '' ?>">
           <div class="term-row timeline-row <?= $changed['project_timeline'] ? $changed_by : '' ?>">
             <div class="term-title">Project Timeline Preference:</div>

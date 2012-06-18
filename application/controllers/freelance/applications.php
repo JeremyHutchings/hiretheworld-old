@@ -1227,7 +1227,7 @@ class Applications extends CI_Controller
     if( $this->auth_user->owns($this->application) || $this->auth_user->owns($this->application->job()) )
     {
       // Can we make an offer on this application?
-      if( !$this->application->is('hired') and !$this->application->is('invited') and !$this->application->is('archived') )
+      if( !$this->application->is('hired') and !$this->application->is('invited') and !$this->application->is('archived') and !$this->application->is('completed') and !$this->application->is('finalized') )
       {
         $this->load->model('contract_terms');
         $terms = $this->input->post();
@@ -1263,8 +1263,7 @@ class Applications extends CI_Controller
         }
 
         // This saves a cover letter if it is included.
-        $hired = ($this->application->is('hired') or $this->application->is('completed') or $this->application->is('finalized'));
-        if (!($this->application->allowMessage($this->auth_user)) && !$hired)
+        if (!$this->application->allowMessage($this->auth_user))
         {
           $coverLetter = ( $this->input->post('cover_letter') !== false ) ? $this->input->post('cover_letter') : '';
           $coverLetter = trim($coverLetter);
