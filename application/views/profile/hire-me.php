@@ -87,13 +87,6 @@
         <?= zenhelp('category', 'Choosing the proper category allows contractors to find your project more easily.') ?>
         <?= form_dropdown('category_id', $categories, $category_id, 'id="category_id" class="required description_field"') ?>
       </div>
-      <div class="append-bottom span-13 append-10">
-        <?= form_hidden('selected_subcategory_id', $job->subcategory_id) ?>
-        <?= form_label('Project Subcategory:', 'subcategory_id') ?>
-        <select id="subcategory_id" name="subcategory_id" class="required description_field">
-          <option>Select One</option>
-        </select>
-      </div>
 
       <div class="prepend-top append-bottom span-13 append-6">
         <?= form_label('Specify the detailed project requirements. Be clear and concise about what kind of help you’re looking for:','description') ?>
