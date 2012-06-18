@@ -161,7 +161,7 @@
               <?= form_radio('flexible', 'n', $job->budget != null || empty($job->id), 'class="left"') ?><span class="dollar">$</span>&nbsp;<?= form_input('budget_general', format_number($job->budget, 2), 'id="budget_general" class="currency price required left"') ?> <span class="left">USD</span>
             </div>
             <div class="clear">
-              <?= form_radio('flexible', 'y', $job->budget == null && !empty($job->id) , 'class="left not-required"') ?><?= form_label("I'm flexible", 'flexible', array('class'=>'left not-required radio')) ?>
+              <?= form_radio('flexible', 'y', $job->budget == null && !empty($job->id) , 'id="flexible_y" class="left not-required"') ?><?= form_label("I'm flexible", 'flexible_y', array('class'=>'left not-required radio')) ?>
             </div>
           </div>
         </div>
