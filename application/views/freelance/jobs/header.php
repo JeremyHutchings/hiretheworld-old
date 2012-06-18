@@ -109,7 +109,13 @@
       </thead>
       <tbody>
         <tr>
-          <td><?= $job->terms() ?></td>
+          <td>
+            <? if( $job->budget == null ) : ?>
+              Flexible <span class="budget-small"><?= $job->terms(false) ?></span>
+            <? else : ?>
+              <?= $job->terms() ?>
+            <? endif ?>
+          </td>
           <td><?= $job->numberOfCandidates('active') ?></td>
           <td class = "last-child">
           <?= date('M d, Y', strtotime($job->publish_date)) ?>

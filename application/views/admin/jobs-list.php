@@ -49,7 +49,7 @@
         </td>
         <td>
           <?= $job->type() ?><br />
-          <nobr>( <?=money($job->budget) ?> )</nobr>
+          <nobr>( <?= $job->budget == null ? 'Flexible' : money($job->budget) ?> )</nobr>
         </td>
         <td>
           <a href="<?= site_url('admin/loginAs/'.$job->owner_id.'/') ?>" target="_blank" title="Login as User">
