@@ -938,6 +938,9 @@ class HTW_User extends BaseModel
 
     $amount = Ledger::roundExternal($amount);
 
+    if(!isset($params['email']))
+      $params['email'] = $this->email_address;
+
     // create amounts
     // - amount1 must be at least 0.20
     // - ratio should be <= 0.5

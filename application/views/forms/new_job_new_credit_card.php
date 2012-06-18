@@ -64,36 +64,32 @@
 </div>
 
 
-<div class="span-10">
-  <? if( !$this->auth_user->address()->country()->exists() ): ?>
-    <div>
-      <?= form_input( array('name'=>'address1', 'value' => set_value('address1', $this->auth_user->address()->street), 'placeholder'=>'Address', 'class'=>'required needed nosave account-info cc-info', 'maxlength'=>30) ) ?>
+<div class="span-10 prepend-top">
+  <div>
+    <?= form_input( array('name'=>'address1', 'value' => set_value('address1', $this->auth_user->address()->street), 'placeholder'=>'Address', 'class'=>'required needed nosave account-info cc-info', 'maxlength'=>30) ) ?>
+  </div>
+  <div>
+    <?= form_input( array('name'=>'address2', 'value' => set_value('address2'), 'maxlength'=>30, 'placeholder'=>'Address (Optional)', 'class="nosave account-info cc-info"') ) ?>
+  </div>
+  <div>
+    <?= form_input( array('name'=>'city', 'value' => set_value('city', $this->auth_user->address()->city), 'placeholder'=>'City', 'class'=>'required needed nosave account-info cc-info') ) ?>
+    <?= form_dropdown_with_separator( 'countryCode', $countries, set_value('countryCode'), 'class="required nosave account-info"') ?>
+  </div>
+  <div>
+    <?= form_input( array('name'=>'postalCode', 'id'=>'postalCode', 'value' => set_value('postalCode', $this->auth_user->address()->zip_code), 'placeholder' => 'Postal Code', 'class'=>'required needed nosave account-info cc-info') ) ?>
+    <div id="province_input_div">
+      <? if(count($provinces) > 0): ?>
+        <?= form_dropdown( 'provinceCode', $provinces, $province, 'class="needed nosave account-info"') ?>
+      <? else: ?>
+        <?= form_input( array('name'=>'state', 'value' => set_value('state'), 'class'=>'account-info', 'placeholder' => 'Province/State') ) ?>
+      <? endif ?>
     </div>
-    <div>
-      <?= form_input( array('name'=>'address2', 'value' => set_value('address2'), 'maxlength'=>30, 'placeholder'=>'Address (Optional)', 'class="nosave account-info cc-info"') ) ?>
-    </div>
-    <div>
-      <?= form_input( array('name'=>'city', 'value' => set_value('city', $this->auth_user->address()->city), 'placeholder'=>'City', 'class'=>'required needed nosave account-info cc-info') ) ?>
-      <?= form_dropdown_with_separator( 'countryCode', $countries, set_value('countryCode'), 'class="required nosave account-info"') ?>
-    </div>
-    <div>
-      <?= form_input( array('name'=>'postalCode', 'id'=>'postalCode', 'value' => set_value('postalCode', $this->auth_user->address()->zip_code), 'placeholder' => 'Postal Code', 'class'=>'required needed nosave account-info cc-info') ) ?>
-      <div id="province_input_div">
-        <? if(count($provinces) > 0): ?>
-          <?= form_dropdown( 'provinceCode', $provinces, $province, 'class="needed nosave account-info"') ?>
-        <? else: ?>
-          <?= form_input( array('name'=>'state', 'value' => set_value('state'), 'class'=>'account-info', 'placeholder' => 'Province/State') ) ?>
-        <? endif ?>
-      </div>
-    </div>
-  <? endif ?>
+  </div>
 </div>
 
-<? if(empty($this->auth_user->address()->phone_number)): ?>
-  <div class="span-10 left last">
-    <?= form_input('country_code', set_value('country_code'), 'class="needed country-code digits" id="country_code" placeholder="Country Code"') ?>
-    <?= form_input('area_code', set_value('area_code'), 'class="needed area-code digits" id="area_code" placeholder="Area Code"') ?>
-    <?= form_input('local_number', set_value('local_number'), 'class="needed local-number digits" id="number" placeholder="Local Number"') ?>
-    <?= form_hidden('phone', '') ?>
-  </div>
-<? endif ?>
+<div class="span-10 left last">
+  <?= form_input('country_code', set_value('country_code'), 'class="needed country-code digits" id="country_code" placeholder="Country Code"') ?>
+  <?= form_input('area_code', set_value('area_code'), 'class="needed area-code digits" id="area_code" placeholder="Area Code"') ?>
+  <?= form_input('local_number', set_value('local_number'), 'class="needed local-number digits" id="number" placeholder="Local Number"') ?>
+  <?= form_hidden('phone', '') ?>
+</div>

@@ -1,5 +1,124 @@
 $(function()
 {
+  // Form Validation
+  var test = $('div.payment-methods').parents('form').length;
+$('div.payment-methods').parents('form').validate({
+    rules: {
+     number: {
+        minlength: 4,
+        maxlength: 15
+      },
+      country_code: {
+        maxlength: 6
+      },
+      area_code: {
+        maxlength: 6
+      },
+      state: {
+        required: false
+      },
+      first_name: {
+        required: true,
+        minlength: 2,
+        alpha: true
+      },
+      last_name: {
+        required: true,
+        minlength: 2,
+        alpha: true
+      },
+      email: {
+        required: true,
+        remote: baseURL + 'validate/unique/email_address/current_user'
+      },
+      registration_number: {
+        required: true,
+        minlength: 4,
+        maxlength: 15
+      },
+      registration_country_code: {
+        required: true,
+        maxlength: 6
+      },
+      registration_area_code: {
+        required: true,
+        maxlength: 6
+      }
+    },
+    messages: {
+      country_code: {
+        required: 'Please enter a country code',
+        maxlength: 'Please enter a valid country code'
+      },
+      area_code: {
+        required: 'Please enter an area code',
+        maxlength: 'Please enter a valid area code'
+      },
+      number: {
+        required: 'Please enter a local number',
+        minlength: 'This is not a valid phone number',
+        maxlength: 'This phone number is too long'
+      },
+      registration_country_code: {
+        required: 'Please enter a country code',
+        maxlength: 'Please enter a valid country code'
+      },
+      registration_area_code: {
+        required: 'Please enter an area code',
+        maxlength: 'Please enter a valid area code'
+      },
+      registration_number: {
+        required: 'Please enter a local number',
+        minlength: 'This is not a valid phone number',
+        maxlength: 'This phone number is too long'
+      },
+      first_name: {
+        minlength: "Please type in your real name. We won't show it to anyone unless you ask us to"
+      },
+      last_name: {
+        minlength: "Please type in your real name. We won't show it to anyone unless you ask us to"
+      }
+    },
+    errorPlacement: function(error, element) {
+      // custom error placement only for phone number fields
+      switch (element.attr('name'))
+      {
+        case 'registration_country_code' :
+        case 'registration_area_code' :
+        case 'registration_number' :
+        {
+          feedbackPlacement(error, $('input[name=registration_number]'));
+        }
+        brake;
+        case 'country_code' :
+        case 'area_code' :
+        case 'number' :
+          feedbackPlacement(error, $('input[name=number]'));
+        break;
+        case 'expMonth' :
+        case 'expYear' :
+          feedbackPlacement(error, $('select[name=expYear]'));
+          break;
+        default :
+          feedbackPlacement(error, element);
+      }
+    },
+    invalidHandler: function(form)
+    {
+      // setTimeout(0) is needed to delay it just enough for the $() selector to not return null
+      setTimeout(function()
+      {
+        var top = $(':input.notok:first').offset().top;
+        $('html,body').animate({scrollTop:top-20}, 'fast');
+      }, 0);
+    }
+  });
+
+  // @todo copy input validation from bug fixing on dev
+  //$('input[name="cardNumber"]').keyup(validateNumericEntries);
+  //$('input[name="CVDNumber"]').keyup(validateNumericEntries);
+
+
 	$('input, textarea').placeholder();
 
 	$('input[name="payment_method_id"]').click(function(ev) 
@@ -26,6 +145,12 @@ $(function()
     $('select[name="countryCode"]').change();
   }
 
+
+  // Autofill phone country code from country
+  $('select[name="countryCode"]').change(function(ev) {
+    ev.preventDefault();
+    fillCountryCode($('select[name="countryCode"]').val());
+  });
 
   // AJAX Call To Get Province List
   $('select[name="countryCode"]').live('change', function(ev) 
@@ -63,19 +188,34 @@ $(function()
         // If the country is not CA or US, then we need to add a provinceCode
         // With the value of -- for beanstream
         var provinceCode = $('<input type="hidden" name="provinceCode" value="--" class="cc-info" />');
-        $('#province_input_div').append(label);
         $('#province_input_div').append(input);
         $('#province_input_div').append(provinceCode);
-
-        label = '<div class="span-4 left first"><label for="state">State / Province</label></div>';
-        input = '<div class="span-8 left last"><input type="text" name="state" class="account-info" /></div>';
-        $('#paypal_province_input_div').append(label);
-        $('#paypal_province_input_div').append(input);
 
         $('input[name="state"]').autoFill( { type: 'province', callChange : true } );
         $('input[name="state"]', input).change();
       }
     });
+  });
+
+  // Get the estimated charge with tax
+  $('select[name="countryCode"], select[name="provinceCode"]').live('change', function(ev) {
+      var fee = parseInt($('#fee').html());
+      var deposit = parseInt($('#deposit').html());
+      var url = $('#base_url').val() + 'ajax/estimateTax/'+fee+'/'+deposit;
+      $('#new-card').parents('form').ajaxSubmit(
+      {
+        url: url,
+        dataType: 'json',
+        success: function(data)
+        {
+          if( data.success === true && data.total)
+          {
+            var amount = parseFloat(data.total.slice(1)) - parseFloat($('#credits').html());
+            $('span.total').html(data.total);
+            $('span.tax').html(data.tax);
+          }
+        }
+      });
   });
 
   // Building the phone number from the

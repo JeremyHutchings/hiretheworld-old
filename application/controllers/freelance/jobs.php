@@ -624,14 +624,12 @@ class Jobs extends CI_Controller {
 
     $this->job->read($job_id);
     
-    // If they are not the owner of the job redirect to first page
-    /*
-    if(!$this->auth_user->owns($this->job))
+    // If this job doesn't exist or they are not the owner of the job redirect to first page
+    if(!$this->job->exists() || !$this->auth_user->owns($this->job) || $this->job->status != Job::$_STATUS['draft'])
     {
-      rediret(site_url('freelance/jobs/new_job'));
+      redirect(site_url('freelance/jobs/new_job'));
       return;
     }
-    */
 
     // Does the user have email and country or do we need to ask for them
     $needsEmail = empty($this->auth_user->email_address);
@@ -666,8 +664,13 @@ class Jobs extends CI_Controller {
     $data['needsToPay'] = $needsToPay;
     $data['total'] = $total;
     $data['credits'] = $balance_credit;
+    $data['fee'] = $this->budget_types->fee;
+    $data['deposit'] = $this->budget_types->deposit;
     $data['amount'] = $amount;
     $data['hasPaymentMethod'] = $hasPaymentMethod;
+    $data['job_id'] = $job_id;
+    $data['budgetType'] = $this->budget_types;
+    $data['job'] = $this->job;
     
     $data['view'] = 'jobs/new_job_account_information';
     $data['assets'] = get_assets('freelance/jobs/new_job_account_information');
