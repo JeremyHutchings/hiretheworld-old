@@ -5,7 +5,7 @@ $(function()
 	$('input[name="payment_method_id"]').click(function(ev) 
 	{
     	unsetRequired();
-    	if( $(this).attr('id') === 'payment_method_id_new' ) 
+    	if( $(this).attr('id') === 'payment_method_id_new') 
     	{
       		$('#new-card').show();
     	}
@@ -16,7 +16,7 @@ $(function()
   });
 
   // IP Autofill
-  if( $('select[name="countryCode"]').length && $('select[name="countryCode"]').val() == '' ) 
+  if( $('select[name="countryCode"]').length && $('select[name="countryCode"]').val() == '') 
   {
     $('select[name="countryCode"]').autoFill( {callChange: true} );
     $('input[name="city"]').autoFill( {type : 'city'} );
@@ -76,5 +76,78 @@ $(function()
         $('input[name="state"]', input).change();
       }
     });
+  });
+
+  // Building the phone number from the
+  // country code, area code and number
+  $('input[name="country_code"]').change();
+  $('input[name="country_code"], input[name="area_code"], input[name="local_number"]').change(function(ev) {
+    var number = $('input[name="country_code"]').val() + '-' + $('input[name="area_code"]').val() + '-' + $('input[name="local_number"]').val();
+    $('input[name="phone"]').val( number );
+  });
+
+  // Keep Registration and Payment Details Synced
+  $('input[name="cardOwner"]').live('change', function() 
+  {
+    if(!$('input[name=different_billing]').attr('checked'))
+    {
+      var names = $(this).val().split(' ', 2);
+      if(names.length >= 1)
+      {
+        $('input[name="first_name"]').val(names[0]);
+      }
+
+      if(names.length >= 2)
+      {
+        var last_name = $(this).val().slice(names[0].length + 1);
+        $('input[name="last_name"]').val(last_name);
+      }
+    }
+  });
+
+  $('select[name="countryCode"]').live('change', function() {
+    if(!$('input[name=different_billing]').attr('checked'))
+    {
+      $('select[name="registration_countryCode"]').val($('select[name="countryCode"]').val());
+      $('select[name="registration_countryCode"]').change();
+    }
+  });
+
+  $('select[name="provinceCode"]').live('change', function() {
+    if(!$('input[name=different_billing]').attr('checked'))
+    {
+      $('select[name="registration_provinceCode"]').val($('select[name="provinceCode"]').val());
+    }
+  });
+
+  $('input[name="state"]').live('change', function() {
+    if(!$('input[name=different_billing]').attr('checked'))
+    {
+      $('input[name="registration_state"]').val($('input[name="rstate"]').val());
+    }
+  });
+
+  $('input[name="country_code"], input[name="registration_country_code"]').live('change', function() {
+    if(!$('input[name=different_billing]').attr('checked'))
+    {
+      $('input[name="registration_country_code"]').val($(this).val());
+      $('input[name="country_code"]').val($(this).val());
+    }
+  });
+
+  $('input[name="area_code"]').live('change', function() {
+    if(!$('input[name=different_billing]').attr('checked'))
+    {
+      $('input[name="registration_area_code"]').val($('input[name="area_code"]').val());
+      $('input[name="registration_area_code"]').change();
+    }
+  });
+
+  $('input[name="local_number"]').live('change', function() {
+    if(!$('input[name=different_billing]').attr('checked'))
+    {
+      $('input[name="registration_local_number"]').val($('input[name="local_number"]').val());
+      $('input[name="registration_local_number"]').change();
+    }
   });
 });

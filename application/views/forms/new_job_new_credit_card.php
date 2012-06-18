@@ -42,7 +42,11 @@
 
 <div class="frame span-10 credit_card">
   <div class="span-10 credit_card_bar">
-    Credit Card
+    <h4 class="credit-card-title">
+      Credit Card
+    </h4>
+    <img class="credit-card-image" src="http://placehold.it/50x25">
+    <img class="credit-card-image" src="http://placehold.it/50x25">
   </div>
   <div class="prepend-1 span-9 prepend-top-small">
     <?= form_input( array('name'=>'cardNumber', 'spellcheck' => 'false', 'class'=>'limitedcreditcard required needed nosave cc-info forget creditcard digits', 'placeholder' => 'Credit Card Number', 'maxlength'=>'16') ) ?>
@@ -61,10 +65,6 @@
 
 
 <div class="span-10">
-  <? if( empty($this->auth_user->email_address)) : ?>
-    <?= form_input( array('name'=>'email', 'value' => set_value('email'), 'class'=>'required account-info email nosave', 'placeholder' => 'Email Address', 'id'=>'email') ) ?>
-  <? endif ?>
-
   <? if( !$this->auth_user->address()->country()->exists() ): ?>
     <div>
       <?= form_input( array('name'=>'address1', 'value' => set_value('address1', $this->auth_user->address()->street), 'placeholder'=>'Address', 'class'=>'required needed nosave account-info cc-info', 'maxlength'=>30) ) ?>
@@ -89,12 +89,11 @@
   <? endif ?>
 </div>
 
-  <? if(empty($this->auth_user->address()->phone_number)): ?>
-    <div class="span-10 left last">
-      <?= form_input('country_code', set_value('country_code'), 'class="needed country-code digits" id="country_code" placeholder="Country Code"') ?>
-      <?= form_input('area_code', set_value('area_code'), 'class="needed area-code digits" id="area_code" placeholder="Area Code"') ?>
-      <?= form_input('phone_number', set_value('local_number'), 'class="needed local-number digits" id="number" placeholder="Local Number"') ?>
-      <?= form_hidden('phone', '') ?>
-    </div>
-  <? endif ?>
-</div>
+<? if(empty($this->auth_user->address()->phone_number)): ?>
+  <div class="span-10 left last">
+    <?= form_input('country_code', set_value('country_code'), 'class="needed country-code digits" id="country_code" placeholder="Country Code"') ?>
+    <?= form_input('area_code', set_value('area_code'), 'class="needed area-code digits" id="area_code" placeholder="Area Code"') ?>
+    <?= form_input('local_number', set_value('local_number'), 'class="needed local-number digits" id="number" placeholder="Local Number"') ?>
+    <?= form_hidden('phone', '') ?>
+  </div>
+<? endif ?>

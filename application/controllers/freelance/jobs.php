@@ -652,6 +652,15 @@ class Jobs extends CI_Controller {
 
     $hasPaymentMethod = count($this->auth_user->paymentMethods()) > 0;
 
+    // Do we need information from the user. If not let's start the project
+    if( !$needsToPay &&
+      // Registration Form
+      !(empty($this->auth_user->email_address) || !$this->auth_user->address()->country()->exists() || empty($this->auth_user->address()->phone_number) || empty($this->auth_user->first_name) || empty($this->auth_user->last_name)))
+    {
+      redirect('freelance/jobs/pay/'.$this->job->id);
+      return;
+    }
+
     $data['needsEmail'] = $needsEmail;
     $data['needsCountry'] = $needsCountry;
     $data['needsToPay'] = $needsToPay;

@@ -1,5 +1,8 @@
 <? $ci = &get_instance(); $ci->load->model('paymentMethod'); ?>
 <div class="payment-methods" />
+  <div class="span-10">
+    <h3> Payment Details </h3>
+  </div>
   <?= $this->load->view('forms/payment_verification.php') ?>
   <? if( $this->auth_user->loggedIn() and count( $this->auth_user->paymentMethods() ) > 0 ): ?>
     <?

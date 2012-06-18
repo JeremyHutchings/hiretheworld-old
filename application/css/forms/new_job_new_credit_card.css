@@ -2,6 +2,10 @@
 #account_information .credit_card.frame
 {
 	padding:0;
+	border-top-width:3px;
+	border-right-width:3px;
+	border-bottom-width:3px;
+	border-left-width:3px;
 }
 
 #account_information .credit_card_bar
@@ -40,7 +44,6 @@
 	width:290px;
 }
 
-#account_information input[name="email"],
 #account_information input[name="address1"],
 #account_information input[name="address2"]
 {
@@ -77,7 +80,23 @@
   width: 70px;
 }
 
-#account_information input[name="phone_number"]
+#account_information input[name="local_number"]
 {
   width: 138px;
+}
+
+#account_information .credit-card-image
+{
+	float: right;
+	margin-right:10px;
+}
+
+#account_information .credit-card-title
+{
+	margin-left: 15px;
+	float: left;
+	vertical-align: middle;
+	margin-bottom:0;
+	line-height: 1.5;
+	font-weight: bolder;
 }
