@@ -12,12 +12,9 @@
           <!-- count if any features have been added, only show Added Features section if feature(s) were added, only show Add Features section if more to add -->
           <? $addedFeatures = 0; ?>
           <? foreach( $project->features('not-existing') as $feature ): ?>
-            <? if (($project->has($feature)) and ($feature['code']!='see') ): ?>
+            <? if ($project->has($feature)): ?>
              <? $addedFeatures++; ?>
             <? endif ?>
-            <? if( $feature['code']=='see') : ?>
-             <? $addedFeatures++; ?>
-            <? endif ?>            
           <? endforeach ?>
 
           <? if ($project->extended): ?>
@@ -121,7 +118,7 @@
                     </div>
                   <? endif ?>
 
-                  <? if( $feature['code']=='see') : ?>
+                  <? if( ($project->has($feature)) and ($feature['code']=='see')) : ?>
                     <div class="span-12">
                       <div class="span-1">
                         <?= form_checkbox(array('name'=>'features['.$feature['id'].']', 'id'=>$feature['code'], 'value'=>$feature['id'], 'checked'=>true,'disabled'=>true )) ?>
@@ -133,18 +130,7 @@
                     </div>
                   <? endif ?>
 
-<!--                  <? if( $project->has('nda') and $feature['code'] == 'see'  ): ?>
-                    <div class="span-12">
-                      <div class="span-1">
-                        <?= form_checkbox(array('name'=>'features['.$feature['id'].']', 'id'=>$feature['code'], 'value'=>$feature['id'], 'checked'=>true,'disabled'=>true )) ?>
-                      </div>
-                      <div class="span-11 last">
-                        <?= form_label($feature['name'].' ( '.money($feature['price'],true).' )', $feature['code']) ?>
-                        <?= zenhelp(false, $feature['description']) ?>
-                      </div>
-                    </div>
-                  <? endif ?>
--->                <? endforeach ?>
+                <? endforeach ?>
 
                 <? if( $project->extended ): ?>
                   <div class="span-12 append-bottom">
