@@ -13,9 +13,9 @@
 
         <div class="features">
           <? if( empty($address->country_id) ): ?>
-            <a href="<?= site_url('freelance/projects/new/'.$job->id.'?step=3', true) ?>" class="button action wrap budget_type" id="<?= $job->budgetType('basic')->id ?>">Post a <span>Basic Project</span></a>
+            <a href="<?= site_url('freelance/projects/new/'.$job->id.'?step=3', true) ?>" class="button action wrap multi-click budget_type" id="<?= $job->budgetType('basic')->id ?>">Post a <span>Basic Project</span></a>
           <? else: ?>
-            <a href="<?= site_url('freelance/jobs/pay/'.$job->id) ?>" class="button action budget_type" id="<?= $job->budgetType('basic')->id ?>">Post a <span>Basic Project</span></a>
+            <a href="<?= site_url('freelance/jobs/pay/'.$job->id) ?>" class="button action multi-click budget_type" id="<?= $job->budgetType('basic')->id ?>">Post a <span>Basic Project</span></a>
           <? endif ?>
         </div>
       </li>
@@ -50,9 +50,9 @@
           <li>More Applicants</li>
         </ul>
         <? if( count( $this->auth_user->paymentMethods('active') ) === 0 && count( $this->auth_user->paymentMethods('inProgress') ) === 0  || empty($address->country_id)): ?>
-          <a href="<?= site_url('freelance/projects/new/'.$job->id.'?step=3', true) ?>" class="button action wrap budget_type" id="<?= $job->budgetType('verified')->id ?>">Post a <span>Verified Project</span></a>
+          <a href="<?= site_url('freelance/projects/new/'.$job->id.'?step=3', true) ?>" class="button action wrap multi-click budget_type" id="<?= $job->budgetType('verified')->id ?>">Post a <span>Verified Project</span></a>
         <? else: ?>
-          <a href="<?= site_url('freelance/jobs/pay/'.$job->id) ?>" class="button action wrap budget_type" id="<?= $job->budgetType('verified')->id ?>">Post a <span>Verified Project</span></a>
+          <a href="<?= site_url('freelance/jobs/pay/'.$job->id) ?>" class="button action wrap multi-click budget_type" id="<?= $job->budgetType('verified')->id ?>">Post a <span>Verified Project</span></a>
         <? endif ?>
       </div>
     </li>
@@ -90,7 +90,7 @@
           <li>Faster Process</li>
           <li><em>Way</em> More Applicants</li>
         </ul>
-        <a href="<?= site_url('freelance/projects/new/'.$job->id.'?step=3', true) ?>" class="button action wrap budget_type" id="<?= $job->budgetType('highlighted')->id ?>">Post a <span>Highlighted Project</span></a>
+        <a href="<?= site_url('freelance/projects/new/'.$job->id.'?step=3', true) ?>" class="button action wrap multi-click budget_type" id="<?= $job->budgetType('highlighted')->id ?>">Post a <span>Highlighted Project</span></a>
       </div>
     </li>
   <ul>
