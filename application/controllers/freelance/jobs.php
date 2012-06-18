@@ -640,6 +640,11 @@ class Jobs extends CI_Controller {
     }
 
     $this->job->populate( $this->input );
+    // Unset private if the checkbox wasn't submitted and we're on step 1
+    if(!$this->input->post('private'))
+    {
+      $this->job->private = 0;
+    }
 
     if( $this->auth_user->loggedIn() and !$this->job->owner()->exists() )
       $this->job->owner_id = $this->auth_user->id;
