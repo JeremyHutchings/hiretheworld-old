@@ -88,7 +88,23 @@ class Skill extends BaseModel
 
     return $this->db->order_by('category_id = '.$category_id, 'desc')
       ->order_by('name', 'asc')
-      ->group_by('name')
+      ->get($this->_table)->result();
+  }
+
+  public function skillsWithUsers($category_id = null, $browse = true)
+  {
+    if($browse)
+      $this->db->where('avatar_blurb_count >', 0);
+    else
+      $this->db->where('count >', 0);
+
+    if(empty($category_id))
+      $this->db->where('category_id IS NOT NULL');
+    else
+      $this->db->where('category_id', $category_id);
+
+    return $this->db->join('bp_skill_user_count', 'bp_skill_user_count.skill_id = skills_and_subcategories.id')
+      ->order_by('name', 'asc')
       ->get($this->_table)->result();
   }
 

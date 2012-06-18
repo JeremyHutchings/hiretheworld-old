@@ -19,7 +19,7 @@
 		  			<?= form_label('All Categories', 'all-categories') ?>
 		  			<div class="skills-select<?=(empty($categoriesFilter['all']) ? ' hidden' : '')?>">
 		          <select class="skills-dropdown" multiple="multiple" name="all_skills[]" data-placeholder="Choose Skills" style="width:170px;">
-		            <? foreach($skillObject->all() as $skill): ?>
+		            <? foreach($skillObject->skillsWithUsers() as $skill): ?>
 		              <option value="<?= $skill->id ?>"<?=(empty($skillsFilter['all'][$skill->id]) ? '' : ' selected="selected"') ?> ><?= $skill->name ?></option>
 		            <? endforeach ?>
 		          </select>
@@ -32,7 +32,7 @@
 			  				<?= form_label($category->name, 'categories['.$category->id.']', array('class' => 'category-label')) ?>
 			  				<div class="skills-select<?=(empty($categoriesFilter[$category->id]) ? ' hidden' : '')?>">
 				          <select class="skills-dropdown" multiple="multiple" name="<?= 'skills['.$category->id.'][]' ?>" data-placeholder="Choose Skills" style="width:170px;">
-				            <? foreach($this->skill->categorySkills($category->id, false) as $skill): ?>
+				            <? foreach($this->skill->skillsWithUsers($category->id) as $skill): ?>
 				              <option value="<?= $skill->id ?>"<?=(empty($skillsFilter[$category->id][$skill->id]) ? '' : ' selected="selected"') ?> ><?= $skill->name ?></option>
 				            <? endforeach ?>
 				          </select>

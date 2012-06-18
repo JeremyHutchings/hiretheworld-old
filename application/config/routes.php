@@ -51,6 +51,8 @@ $route['notification/(:num)'] = "notifications/read/$1";
 $route['start-a-contest'] = "home/startContest";
 
 $route['browse'] = "projects/browse";
+$route['browse/people'] = 'users/browse';
+$route['browse/people/(:any)'] = 'users/browse/$1';
 $route['browse/(:any)'] = "projects/browse/$1";
 
 $route['feed/(:any)'] = "projects/feed/$1";
@@ -75,9 +77,6 @@ $route['profile'] = 'users/profile';
 $route['profile/(:any)/(:any)'] = 'users/profile/$1/$2';
 $route['profile/(:any)'] = 'users/profile/$1';
 $route['profile/privateProfile'] = 'users/privateProfile';
-
-$route['contractors/browse-by-category'] = 'users/browse';
-$route['contractors/browse-by-category/(:any)'] = 'users/browse/$1';
 
 $route['admin/revenue/exportToExcel/(:any)/(:any)'] = 'admin/exportToExcel/$1/$2';
 
