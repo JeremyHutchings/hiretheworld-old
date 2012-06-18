@@ -55,6 +55,7 @@ function fetchWorkdiary(id, start_date, time_scale, clear, options, callback, ke
         }
 
         addSliders();
+        setupFancyBox();
       }
       else
       {
@@ -126,6 +127,19 @@ function addSliders()
       }
     });
   });
+}
+
+function setupFancyBox()
+{
+  $("a[rel=timeline]").fancybox(
+  {
+    'titlePosition' : 'over',
+    'centerOnScroll' : true,
+    'titleFormat' : function(title, currentArray, currentIndex, currentOpts) 
+    {
+      return '<span id="fancybox-title-over"><strong>' + title + '</strong></span>';
+    }
+  }); 
 }
 
 function getNextMonth(date)
@@ -575,6 +589,8 @@ $(function()
     {
       // Click on the exapnd button
       ev.preventDefault();
+      $.fancybox.cancel();
+      
       $(this).parents('.parent').find('.open-close-btn').click();
     }
   });
@@ -603,4 +619,5 @@ $(function()
 
   // Get current updates
   fetchWorkdiary(assignment_id, current_date, current_scale, true);
+
 });
