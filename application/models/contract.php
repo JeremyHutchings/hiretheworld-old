@@ -1034,6 +1034,13 @@ class Contract extends BaseModel
     $this->save();
   }
 
+  // Set the status as draft.
+  public function setStatusDraft()
+  {
+    $this->status = self::$_STATUS['draft'];
+    $this->save();
+  }
+
   /**
    * Passes the save call up to parent::save().
    *

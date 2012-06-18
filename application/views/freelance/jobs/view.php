@@ -85,7 +85,7 @@
     </div>
   </div>
 
-  <?= $this->load->view('jobs/discussion-board') ?>
+  <? //$this->load->view('jobs/discussion-board') ?>
   <br/>
   <? $this->load->view('scalable-content/keyword-list') ?>
 
