@@ -552,7 +552,7 @@ class Jobs extends CI_Controller {
     $flexible = $this->input->post('flexible');
     if( $flexible == 'y' )
     {
-      $job->budget = null;
+      $job->budget = '(null)';
     }
 
     // If the job doesn't exist yet, set the budget type

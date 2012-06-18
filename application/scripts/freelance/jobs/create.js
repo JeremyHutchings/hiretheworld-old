@@ -356,12 +356,7 @@ $(function() {
     }
   });
 
-  $('#budget_general').keydown(function()
-  {
-    $('input[name="flexible"][value="n"]').attr('checked', true);
-  });
-
-  var checkFlexible = function()
+  function checkFlexible()
   {
     if( $('input[name="flexible"]:checked').val() == 'y' )
     {

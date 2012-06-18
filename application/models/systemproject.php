@@ -548,13 +548,12 @@ class SystemProject extends BaseModel
 
     if ($filter->amount_low != -1)
     {
-      $this->db->where('project_amount >=', $filter->amount_low);
+      $this->db->where("(project_amount IS NULL OR project_amount >=" . (int)$filter->amount_low . ")");
     }
     if ($filter->amount_high != -1)
     {
-      $this->db->where('project_amount <=', $filter->amount_high);
+      $this->db->where("(project_amount IS NULL OR project_amount <=" . (int)$filter->amount_high . ")");
     }
-    $this->db->or_where('project_amount IS NULL');
 
     if ($filter->total_low != -1)
     {
