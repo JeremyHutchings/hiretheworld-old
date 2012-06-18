@@ -73,6 +73,10 @@ class SystemMessage extends BaseModel
     'social_connect_help' => array(
       'id' => 12,
       'sticky' => false
+    ),
+    'expectations' => array(
+      'id' => 13,
+      'sticky' => false
     )
   );
   static $_ACTIONS = array(

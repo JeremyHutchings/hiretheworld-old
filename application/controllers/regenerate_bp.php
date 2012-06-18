@@ -90,7 +90,9 @@ class Regenerate_BP extends CI_Controller
     ', 'PRIMARY KEY (user_id)');
 
     $this->createTable('bp_worked', '
-      SELECT provider_id AS user_id, MAX(COALESCE(end_date, start_date)) AS date, COUNT(provider_id) AS count
+      SELECT provider_id AS user_id, 
+        IF(u.vo_last_update IS NULL, MAX(COALESCE(end_date, start_date)), GREATEST(MAX(COALESCE(end_date, start_date)), u.vo_last_update)) AS date,
+        COUNT(provider_id) AS count
       FROM fr_assignments AS f
       INNER JOIN users AS u ON f.provider_id = u.id AND u.private = 0 AND u.banned = 0 AND u.exclude_from_analytics = 0
       GROUP BY provider_id;

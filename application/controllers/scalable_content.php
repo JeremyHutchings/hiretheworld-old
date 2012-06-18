@@ -181,9 +181,14 @@ class Scalable_content extends CI_Controller {
         }
       }
     }
-    elseif($type === 'niche')
+    
+    if($type === 'niche')
     {
-      $users = array_merge($users, $this->db->select('DISTINCT users.id', false)->join('users', 'mkt_metadata_source_id = users.id')->where(array('mkt_metadata_type_id' => 3, 'mkt_metadata_niche_id' => $id))->where('users.rating_provider != 0 AND ((users.about IS NOT NULL AND LENGTH(TRIM(users.about)) !=0) OR (users.keyword_description IS NOT NULL AND LENGTH(TRIM(users.keyword_description)) != 0)) AND (users.avatar_custom = 1 OR users.avatar_type = 2) AND users.private = 0')->order_by('users.rating_provider desc, profile_completeness desc')->limit(9-count($users))->get('mkt_metadata_all_niches')->result());
+      $users = array_merge($users, $this->db->select('DISTINCT users.id', false)->join('users', 'mkt_metadata_source_id = users.id')->where(array('mkt_metadata_type_id' => 3, 'mkt_metadata_niche_id' => $id))->where('users.private', 0)->order_by('users.rating_provider desc, profile_completeness desc')->limit(9-count($users))->get('mkt_metadata_all_niches')->result());
+    }
+    else
+    {
+      // get users from the jobs displayed, order by those who got hired first
       if(count($users) <9)
       {
         if(!empty($users))
@@ -193,20 +198,8 @@ class Scalable_content extends CI_Controller {
           }
           $this->db->where_in('users.id NOT', $user_ids);
         }
-        $users = array_merge($users, $this->db->select('DISTINCT users.id', false)->join('users_skills', 'user_id = users.id')->join('skills_and_subcategories', 'users_skills.skill_id = skills_and_subcategories.id AND skills_and_subcategories.category_id = '.$niche_category->id)->where('users.rating_provider != 0 AND ((users.about IS NOT NULL AND LENGTH(TRIM(users.about)) !=0) OR (users.keyword_description IS NOT NULL AND LENGTH(TRIM(users.keyword_description)) != 0)) AND (users.avatar_custom = 1 OR users.avatar_type = 2) AND users.private = 0')->order_by('users.rating_provider desc, users.profile_completeness desc')->limit(9-count($users))->get('users')->result());
+        $users = array_merge($users, $this->db->select('DISTINCT users.id', false)->join('users', 'users.id = provider_id')->where_in('job_id',$jobList)->where('users.rating_provider != 0 AND ((users.about IS NOT NULL AND LENGTH(TRIM(users.about)) != 0) OR (users.keyword_description IS NOT NULL AND LENGTH(TRIM(users.keyword_description)) != 0)) AND (users.avatar_custom = 1 OR users.avatar_type = 2) AND users.private = 0')->order_by('fr_candidates.status desc, users.rating_provider desc, profile_completeness desc')->limit(9-count($users))->get('fr_candidates')->result());
       }
-    }
-    // get users from the jobs displayed, order by those who got hired first
-    if(count($users) <9)
-    {
-      if(!empty($users))
-      {
-        foreach ($users as $user) {
-          $user_ids[] = $user->id;
-        }
-        $this->db->where_in('users.id NOT', $user_ids);
-      }
-      $users = array_merge($users, $this->db->select('DISTINCT users.id', false)->join('users', 'users.id = provider_id')->where_in('job_id',$jobList)->where('users.rating_provider != 0 AND ((users.about IS NOT NULL AND LENGTH(TRIM(users.about)) != 0) OR (users.keyword_description IS NOT NULL AND LENGTH(TRIM(users.keyword_description)) != 0)) AND (users.avatar_custom = 1 OR users.avatar_type = 2) AND users.private = 0')->order_by('fr_candidates.status desc, users.rating_provider desc, profile_completeness desc')->limit(9-count($users))->get('fr_candidates')->result());
     }
 
     // get keywords related to the keyword for this page(if it is a keyword page), if there is less than 12, get keywords from the jobs
@@ -247,6 +240,8 @@ class Scalable_content extends CI_Controller {
     {
       $niche = $this->db->where('id', $id)->get('mkt_metadata_niches')->row();
       $keyword->text = $niche->niche_name;
+      $keyword->custom_title = $niche->custom_title;
+      $keyword->custom_content = $niche->description;
     }
     else
     {
