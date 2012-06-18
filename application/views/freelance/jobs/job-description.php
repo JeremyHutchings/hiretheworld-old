@@ -53,32 +53,28 @@
         </div>
 
         <div class="prepend-top append-bottom span-17 append-6">
-          <?= form_label('Specify the detailed project requirements. Be clear and concise about what kind of help you\'re looking for:','description') ?>
+          <?= form_label("Specify the detailed project requirements") ?>
+
           <?= zenhelp('description', 'What does the task involve? Describe:
             <ul><li>Detailed project responsibilities and requirements</li>
                 <li>Your expected timeline </li>
                 <li>What portfolio items or work samples you\'re looking for</li></ul>
             <p>Click <a href="http://hiretheworld.zendesk.com/entries/20296186-writing-an-effective-job-title">here</a> for more information</p>
-            <p>Note: To protect you from spam we ask that project postings not include any form of contact information</p>') ?>
+            <p>Note: To protect you from spam we ask that project postings not include any form of contact information</p>') ?><br />
+
+          <?= form_label("Specify the end deliverables for your project") ?>
+
+          <?= zenhelp('deliverables', 'When the project is finished, what will it be? Describe:
+              <ul><li>File type</li>
+                <li>Functionality</li>
+                <li>Other relevant characteristics</li></ul>
+              Click <a href="http://hiretheworld.zendesk.com/entries/20296186-writing-an-effective-job-title">here</a> for more information') ?><br />
+
           <?= form_textarea( array(
             'id' => 'description',
             'name' => 'description',
             'class' => 'required jesusbig'
           ), $job->description ) ?>
-        </div>
-
-        <div class="append-bottom span-17 append-6">
-          <?= form_label('Describe what the end deliverables are for your project:','deliverables') ?>
-          <?= zenhelp('deliverables', 'When the project is finished, what will it be? Describe:
-              <ul><li>File type</li>
-                <li>Functionality</li>
-                <li>Other relevant characteristics</li></ul>
-              Click <a href="http://hiretheworld.zendesk.com/entries/20296186-writing-an-effective-job-title">here</a> for more information') ?>
-          <?= form_textarea( array(
-            'id' => 'deliverables',
-            'name' => 'deliverables',
-            'class' => 'required jesusbig'
-          ), $job->deliverables) ?>
         </div>
 
         <div class="append-bottom span-13 append-10">
