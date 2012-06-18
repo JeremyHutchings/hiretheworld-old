@@ -98,7 +98,7 @@ function saveJob( params ) {
     }
 
     // save disabled attribute
-    ($(':input[disabled]')).each(function() {
+    ($(':input[disabled]').not('.budget_general')).each(function() {
       $(this).data('old-disabled', $(this).attr('disabled'));
     });
 

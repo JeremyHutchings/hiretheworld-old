@@ -4,16 +4,14 @@
   $initial_bid = ($application->terms()->bid) ? $application->terms()->bid : $job->budget;
   $upfront_payment = ($application->terms()->upfront_payment) ? $application->terms()->upfront_payment : 0;
 
-  if( $initial_bid != null )
+  $upfront_percent = $initial_bid == null ? 0 : ($upfront_payment / $initial_bid);
+  $upfront_percent = ($upfront_percent < 0.1) ? 0.1 : $upfront_percent;
+  $upfront_payment = $initial_bid * $upfront_percent;
+  
+  if ($upfront_payment < 10 && $initial_bid != null)
   {
+    $upfront_payment = 10;
     $upfront_percent = ($upfront_payment / $initial_bid);
-    $upfront_percent = ($upfront_percent < 0.1) ? 0.1 : $upfront_percent;
-    $upfront_payment = $initial_bid * $upfront_percent;
-    if ($upfront_payment < 10)
-    {
-      $upfront_payment = 10;
-      $upfront_percent = ($upfront_payment / $initial_bid);
-    }
   }
 ?>
 <div id="content" class="container application negotiation">
