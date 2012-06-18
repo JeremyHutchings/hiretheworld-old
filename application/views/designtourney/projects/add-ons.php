@@ -5,9 +5,7 @@
 
         <form id="addons-form" method="post" action="<?= site_url('designtourney/projects/payment/'.$project->id.'/true') ?>">
      
-          <div class="span-12">
-
-            <div class="span-12">
+          <div class="span-13">
 
           <!-- count if any features have been added, only show Added Features section if feature(s) were added, only show Add Features section if more to add -->
           <? $addedFeatures = 0; ?>
@@ -61,7 +59,7 @@
                           // inclusion in stealth mode
                         ?>
                         <br />
-                        Search Engine Exlusion is included in Stealth Mode, or available separately for <?= money($feature['price'],true) ?>
+                        Search Engine Exclusion is included in Stealth Mode, or available separately for <?= money($feature['price'],true) ?>
                       <? endif ?>
                     </div>
                   </div>
@@ -146,7 +144,9 @@
             </div>
             <? endif ?>
           </div>
+
           <div class="span-11 last">
+
             <div class="span-11 last">
               <h3>
                 Add prizes
