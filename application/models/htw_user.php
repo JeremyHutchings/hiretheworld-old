@@ -641,10 +641,10 @@ class HTW_User extends BaseModel
    * @access public
    * @return string
    */
-  public function displayName($showUsername = true)
+  public function displayName($showUsername = true, $careAboutPrivate = true)
   {
     $CI = &get_instance();
-    if ( $this->isPrivate() && ($this->id != $CI->auth_user->id) && !$CI->auth_user->loggedIn())
+    if ( $this->isPrivate() && ($this->id != $CI->auth_user->id) && !$CI->auth_user->loggedIn() && $careAboutPrivate)
     {
       return 'Private User';
     }

@@ -2,7 +2,7 @@
 <hr style="border: 0; color:#dfdfdf; background-color:#dfdfdf; height:3px; margin-top:0" />
 <p>Hello <?= $user->_html->first_name ?>,</p>
 <p>
-  This is an email receipt to notify you that your files uploaded for "<?= $project->_html->name ?>" have been approved by <?= $project->owner()->_html->displayName() ?>.
+  This is an email receipt to notify you that your files uploaded for "<?= $project->_html->name ?>" have been approved by <?= $project->owner()->_html->displayName(true, false) ?>.
 </p>
 <? if( $projectWinner->requiresRating() ): ?>
   <p>
@@ -14,7 +14,7 @@
   </p>
 <? endif ?>
 <p>
-  Please find a copy of the contract transferring ownership of the design from yourself to <?= $project->owner()->_html->displayName() ?> attached to this email.
+  Please find a copy of the contract transferring ownership of the design from yourself to <?= $project->owner()->_html->displayName(true, false) ?> attached to this email.
 </p>
 <p>
   Good luck on your next design contest!
