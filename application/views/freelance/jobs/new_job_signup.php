@@ -3,7 +3,7 @@
   <fieldset>
     <ul>
       <li class="fieldrow">
-         <a href="<?= site_url('users/fbLogin') ?>" class="fb-login-large">&nbsp;</a><br />
+         <a href="<?= site_url('users/fbLogin') ?>" class="fb-login">&nbsp;</a>
       </li>
       <li class="fieldrow">LinkedIn</li>
       <li class="fieldrow">Twitter</li>
@@ -16,7 +16,7 @@
         <?= form_input( array(
           'id' => 'email_address',
           'name' => 'email_address',
-          'class' => 'required',
+          'class' => 'required jesusbig',
           'maxlength' => 60,
           'placeholder' => 'Email Address',
           'type' => 'email'
@@ -26,7 +26,7 @@
         <?= form_password( array(
           'id' => 'password',
           'name' => 'password',
-          'class' => 'required',
+          'class' => 'required jesusbig',
           'maxlength' => 60,
           'placeholder' => 'Password'
         ) ) ?>

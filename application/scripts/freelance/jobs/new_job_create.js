@@ -440,7 +440,9 @@ $(function() {
     //   onSuccess: function() {
     //     // window.location.href = next_url;
         // $.fallr('show', { content:  $("#signup-form").html() } );
-        $("#signup-form").modal();
+        $("#signup-form").modal({
+                                  minHeight: 600
+                                });
     //   },
     //   showLoader: true,
     //   forced: true
