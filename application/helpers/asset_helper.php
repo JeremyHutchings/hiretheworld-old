@@ -718,7 +718,7 @@ function get_assets($path)
 
       /* assets for users controller */
     case 'users/home':
-      $assets['style_sheets'] = array('users/announcement-widget.css', 'HTW/widget.css', 'HTW/completeness-bar.css', 'HTW/icons.css', 'HTW/sidebar.css', 'HTW/frames.css', 'users/home.css', 'HTW/tri-state-checkbox.css');
+      $assets['style_sheets'] = array('HTW/widget.css', 'HTW/completeness-bar.css', 'HTW/icons.css', 'HTW/sidebar.css', 'HTW/frames.css', 'users/home.css', 'HTW/tri-state-checkbox.css', 'users/announcement-widget.css');
       $assets['category'] = 'home';
       $assets['scripts'] = array('users/announcement-widget.js', 'jquery/jquery.cycle.all.js', 'HTW/widget.js', 'users/path-freelance.js', 'jquery/tristatecheck.min.js');
       break;
@@ -738,6 +738,10 @@ function get_assets($path)
     case 'users/forgot':
       $assets['style_sheets'] = array();
       $assets['scripts'] = array('users/forgot.js');
+      break;
+    case 'users/expectations-page':
+      $assets['style_sheets'] = array('users/expectations-page.css');
+      $assets['scripts'] = array('users/expectations-page.js');
       break;
     case 'users/browse':
       $assets['style_sheets'] = array('users/browse.css', 'HTW/portal.css', 'HTW/tooltip.css', 'HTW/rating.css', 'users/relationship.css', 'HTW/pagination.css', 'HTW/modal.css');
@@ -841,7 +845,7 @@ function get_assets($path)
       /* assets for applications controller */
     case 'freelance/applications/form':
       $assets['style_sheets'] = array_merge($viewCSS, array('freelance/job-brief-expander.css', 'freelance/negotiation.css'));
-      $assets['scripts'] = array('HTW/form-helper.js', 'HTW/expander.js', 'HTW/validate.js',  'jquery/jquery.ui.datepicker.validation.min.js', 'HTW/ip-auto-fill.js', 'freelance/applications/create.js', 'jquery/modal.js');
+      $assets['scripts'] = array('HTW/screencast.js','HTW/form-helper.js', 'HTW/expander.js', 'HTW/validate.js',  'jquery/jquery.ui.datepicker.validation.min.js', 'HTW/ip-auto-fill.js', 'freelance/applications/create.js', 'jquery/modal.js');
       $ci = &get_instance();
       if( !$ci->auth_user->hasCompleted('contact') )
       {

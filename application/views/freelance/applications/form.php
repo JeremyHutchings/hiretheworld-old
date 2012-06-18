@@ -1,3 +1,4 @@
+<script src="//www.youtube.com/player_api"></script>
 <?
   $increment = $job->isHourly() ? 'hour' : ($job->isPerUnit() ? (is_null($job->unit_name) ? 'unit' : $job->unit_name) : '');
   $initial_bid = ($application->terms()->bid) ? $application->terms()->bid : $job->budget;
@@ -254,7 +255,10 @@
           </div>
           <div class="term-row">
             <div class="term-title header-xlg">
-              <?= form_label('Include a note:<br/><span class="char-count header-sm">1500</span><span class="header-sm"> characters left</span>', 'cover_letter') ?><br/>
+              <?= form_label('Cover Letter:<br/><div class="hint"> Tell the employer why you are the right person for this job. </div><span class="char-count header-sm">1500</span><span class="header-sm"> characters left</span>', 'cover_letter') ?><br/>
+                <div id="screencast" class="prepend-top">
+                  <a href="#" class="play-video"><img src="<?=site_url('application/images/screencasts/').'2.png' ?>" /></a>
+                </div>
             </div>
             <div class="term-value not-bold">
               <?= form_textarea('cover_letter', $application->cover_letter, 'id="cover_letter" class="char-count" maxlength="1500"') ?>
