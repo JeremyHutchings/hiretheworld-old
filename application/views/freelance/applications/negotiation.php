@@ -132,7 +132,7 @@
           <div class="term-row bid-row <?= $changed['bid'] ? $changed_by : '' ?>">
             <div class="term-title">Rate:</div>
             <div class="term-value">
-              <?= $editting ? '$ <input type="text" value="' . $latest_terms->bid() . '" name="bid" id="bid" class="required currency"/> <span id="unit-div">/hr</span>' : money($latest_terms->bid(), false) ?>
+              <?= $editting ? '$ <input type="text" value="' . $latest_terms->bid() . '" name="bid" id="bid" class="required currency"/> ' : money($latest_terms->bid(), false) ?><span id="unit-div">/hr</span>
             </div>
             <?= $changed['bid'] ? $changed_text : '' ?>
           </div>
@@ -302,8 +302,8 @@
               <br />
               <div class="append-top left span-15">
                 <h2>Total: <span class="total"><?= money( $total ) ?></span></h2>
-                If the freelancer accepts the contract, your credit card will be charged <span class="total"><?= money( $total ) ?></span> to put
-                into the Escrow deposit. <br /><br />
+                If the freelancer accepts the contract, your credit card will be charged <span class="total"><?= money( $total ) ?></span> 
+                <? if( $latest_terms->isHourly() ) : ?> which can be used towards your first payment. <? else: ?>to put into the Escrow deposit. <? endif ?> <br /><br />
                 By clicking "Confirm", you agree to the HiretheWorld <a href="#">terms of service</a>.
               </div>
             <? endif ?>
