@@ -92,7 +92,7 @@
             <? if ( $addedFeatures > 0 ): ?>
 
               <div class="span-12">
-                <div class="span-12">
+                <div class="span-12 prepend-top">
                   <h3>Added features</h3>
                 </div>
               <div class="span-12">
