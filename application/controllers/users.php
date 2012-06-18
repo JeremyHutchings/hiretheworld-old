@@ -1681,7 +1681,8 @@ class Users extends CI_Controller {
     $data['userObject'] = $this->user;
     $data['skillObject'] = $this->skill;
 
-    $data['users'] = $filter->getUsers(($page_number-1)*10);
+    $offset = ($page_number-1)*10;
+    $data['users'] = $filter->getUsers(($offset > 0 ? $offset : 0));
     $data['userCount'] = $filter->countUsers();
 
     $projPerPage = 10;
