@@ -133,7 +133,7 @@
 
         <? // REPEAT EMPLOYERS // ?>
         <tr>
-          <td><strong>&nbsp;&nbsp;Repeat</strong></td>
+          <td><strong>&nbsp;&nbsp;Repeat (Aggregate)</strong></td>
           <? $period->set($start_date) ?>
           <? do { ?>
             <? $num = 0 ?>
@@ -150,6 +150,32 @@
                 'active_employer[min]='.$period->firstDate(),
                 'active_employer[max]='.$period->lastDate(),
                 'active_employer[repeat]=on');
+               ?>
+              <a href="<?= site_url('admin/listUsers').'?'.implode('&',$filter) ?>"><?= $num ?></a>
+            </td>
+          <? } while( $period->next() ) ; ?>
+        </tr>
+
+        <? // REPEAT FREELANCE EMPLOYERS // ?>
+        <tr>
+          <td><strong>&nbsp;&nbsp;Repeat (Freelance)</strong></td>
+          <? $period->set($start_date) ?>
+          <? do { ?>
+            <? $num = 0 ?>
+            <? foreach ( $repeat_employers_freelance as $index=>$cur ) : ?>
+              <? if( $cur->array_key == $period->key() ) : ?>
+                <? $num = $cur->cnt ?>
+                <? unset($repeat_employers_freelance[$index]) ?>
+                <? break ?>
+              <? endif ?>
+            <? endforeach ?>
+            <td>
+              <?
+              $filter = array(
+                'active_employer[min]='.$period->firstDate(),
+                'active_employer[max]='.$period->lastDate(),
+                'active_employer[repeat]=on',
+                'active_employer[freelance]=on');
                ?>
               <a href="<?= site_url('admin/listUsers').'?'.implode('&',$filter) ?>"><?= $num ?></a>
             </td>
