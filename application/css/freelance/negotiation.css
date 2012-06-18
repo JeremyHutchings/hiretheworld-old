@@ -272,3 +272,8 @@
 {
   vertical-align: bottom;
 }
+
+#content.negotiation #cover_letter
+{
+  max-width: 390px;
+}
