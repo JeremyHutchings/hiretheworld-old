@@ -263,7 +263,7 @@
             <div class="term-value not-bold">
               <?= form_textarea('cover_letter', $application->cover_letter, 'id="cover_letter" class="char-count" maxlength="1500"') ?>
               <div class="span-18 last">
-                Important: <span class="red" >Do not</span> post contact information in your note.
+                Important: <span class="red" >Do not</span> post contact information in your cover letter.
                 <?= zenhelp(false, 'To ensure a fair playing field for the rest of our community, please wait until the interview stage before sharing contact information. For more information, please check out our <a target="_blank" href="https://hiretheworld.zendesk.com/entries/20247661-contractor-code-of-conduct" rel="guidelines">guidelines</a>.') ?>
               </div>
               <div class="last prepend-top">
