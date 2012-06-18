@@ -88,7 +88,6 @@ class Skill extends BaseModel
 
     return $this->db->order_by('category_id = '.$category_id, 'desc')
       ->order_by('name', 'asc')
-      ->group_by('name')
       ->get($this->_table)->result();
   }
 
@@ -106,7 +105,6 @@ class Skill extends BaseModel
 
     return $this->db->join('bp_skill_user_count', 'bp_skill_user_count.skill_id = skills_and_subcategories.id')
       ->order_by('name', 'asc')
-      ->group_by('name')
       ->get($this->_table)->result();
   }
 
