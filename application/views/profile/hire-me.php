@@ -87,7 +87,6 @@
         <?= zenhelp('category', 'Choosing the proper category allows contractors to find your project more easily.') ?>
         <?= form_dropdown('category_id', $categories, $category_id, 'id="category_id" class="required description_field"') ?>
       </div>
-
       <div class="prepend-top append-bottom span-13 append-6">
         <?= form_label('Specify the detailed project requirements. Be clear and concise about what kind of help you’re looking for:','description') ?>
         <?= zenhelp('description', 'What does the task involve? Describe:<ul><li>Detailed project responsibilities and requirements</li><li>Your expected timeline </li><li>What portfolio items or work samples you’re looking for</li></ul><p>Click <a href="http://hiretheworld.zendesk.com/entries/20296186-writing-an-effective-job-title">here</a> for more information</p><p>Note: To protect you from spam we ask that project postings not include any form of contact information</p>') ?>
