@@ -960,7 +960,6 @@ class Notification extends BaseModel
         $result = $this->db->where( array('user_id'=>$userId, 'type'=>$this->type, 'site'=>$this->site) )->get($this->_table);
         if( $result->num_rows() > 0 ) $this->id = $result->row()->id;
       }
-
       $this->save();
     }
 
@@ -1346,11 +1345,10 @@ class Notification extends BaseModel
     $data['candidate'] = $application->provider();
     $data['source_id'] = $job->id;
 
-    if ($number = 1)
+    if ($number == 1)
     {
       $data['body'] = 'You have '.$number.' candidate for "'.$job->title.'"';
     }
-
     else
     {
       $data['body'] = 'You have '.$number.' candidates for "'.$job->title.'"';

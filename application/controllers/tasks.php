@@ -10,17 +10,21 @@ class Tasks extends CI_Controller {
     ini_set('memory_limit', '256M');
   }
 
-  function sendEmails( $verification = null )
+  function sendEmails($verification = null)
   {
     // UPC code of crystal light.
     if( $verification != '6810006839' )
       return;
+
     if ( ENVIRONMENT == 'production' )
+    {
       $config = array(
         'mailtype' => 'html',
         'newline'  => "\r\n"
       );
+    }
     else
+    {
       $config = array(
         'protocol' => 'smtp',
         'smtp_host' => 'ssl://edge27.inmotionhosting.com',
@@ -30,42 +34,106 @@ class Tasks extends CI_Controller {
         'mailtype'=>'html',
         'newline' => "\r\n"
       );
+    }
 
     $this->email->initialize($config);
     $time = time();
-    $this->db->update('email_queue', array('in_process' => $time), array('in_process <' => $time - 60 * 60));
-    $emails = $this->db->from('email_queue')->where('in_process', $time)->get()->result();
-    $processed_email_ids = array();
 
-    foreach( $emails as $key => $email )
+    // Set the in_process time to now for all the queue entries we'll
+    // be trying to process.  If we don't end up processing the message,
+    // the in_process value will be reset to 0.
+    // - limit the number of emails processed per call to this function
+    // - disable retries (failed > 0) for now until we sort out the
+    //   email problem
+    $this->db->update('email_queue', array('in_process' => $time), array('in_process <' => $time - (60 * 60), 'failed' => 0));
+    $emails = $this->db->from('email_queue')->where('in_process', $time)->limit(10000)->get()->result();
+
+    $processed_email_ids = array();
+    $failed_email_ids = array();
+
+    foreach ($emails as $key => $email)
     {
       if (preg_match('/\.disabled$/', $email->to))
       {
         continue;
       }
 
-      // for every 500 emails, extend the execution time limit by 30 seconds
-      if( $key % 500 == 0 )
+      // for every 500 emails, extend the execution time limit by 30
+      // seconds
+      if ($key % 500 == 0)
+      {
         set_time_limit(30);
+
+        // Do database processing in chunks in case we run out of
+        // memory before we reach the end of the function.  The rest of
+        // this condition body is
+
+        // delete all processed emails
+        if (count($processed_email_ids))
+        {
+          $this->db->where_in('id', $processed_email_ids);
+          $this->db->delete('email_queue');
+
+          // reset list
+          $processed_email_ids = array();
+        }
+
+        // increment fail counter for failed emails
+        if (count($failed_email_ids))
+        {
+          $this->db->where_in('id', $failed_email_ids);
+          $this->db->set('failed', 'failed + 1', false);
+          $this->db->update('email_queue');
+
+          // reset list
+          $failed_email_ids = array();
+        }
+
+      }
+
       $this->email->clear(true);
       $this->email->from($email->from, $email->from_label);
       $this->email->to($email->to, $email->to_label);
       $this->email->reply_to($email->reply_to, $email->reply_to_label);
       $this->email->subject($email->subject);
       $this->email->message($email->body);
-      if( !is_null($email->attachment) )
+
+      if (!is_null($email->attachment))
+      {
         $this->email->attach($email->attachment);
-      if( $this->email->send() )
+      }
+
+      if ($this->email->send())
+      {
+        // eventually remove all processed emails from the queue
         $processed_email_ids[] = $email->id;
+      }
+      else
+      {
+        // log failure
+        $failed_email_ids[] = $email->id;
+      }
+
     }
 
-    if( count( $processed_email_ids ) )
+    // delete all processed emails
+    if (count($processed_email_ids))
     {
       $this->db->where_in('id', $processed_email_ids);
       $this->db->delete('email_queue');
     }
 
-    $this->db->update('email_queue', array('in_process'=>0), array('in_process'=>$time));
+    // increment fail counter for failed emails
+    if (count($failed_email_ids))
+    {
+      $this->db->where_in('id', $failed_email_ids);
+      $this->db->set('failed', 'failed + 1', false);
+      $this->db->update('email_queue');
+    }
+
+    // reset in_process to 0 for all remaining emails (excluding failed
+    // emails
+    $this->db->update('email_queue', array('in_process' => 0), array('in_process' => $time, 'failed' => 0));
   }
 
   /**
@@ -1216,5 +1284,164 @@ class Tasks extends CI_Controller {
 
     sendCronEmail(__FUNCTION__, $numProcessed);
   }
-  
+
+
+  function increaseEmailLimit ($verification = null)
+  {
+    // UPC code of crystal light.
+    if( $verification != '6810006839' )
+    {
+      return;
+    }
+
+    /* up people who are hired or won a contest or hired someone or posted a contest with that had a winner to max limit */
+    $this->db->query('UPDATE users
+    JOIN fr_candidates ON users.id = fr_candidates.provider_id AND fr_candidates.status >= 9
+    SET referral_limit = 200
+    WHERE referral_limit < 200');
+
+    $this->db->query('UPDATE users
+    JOIN fr_jobs ON users.id = fr_jobs.owner_id
+    JOIN fr_candidates ON fr_jobs.id = fr_candidates.job_id AND fr_candidates.status >= 9
+    SET referral_limit = 200
+    WHERE referral_limit < 200');
+
+    $this->db->query('UPDATE users
+    JOIN dt_entries ON users.id = dt_entries.designer_id
+    JOIN dt_projects_winners ON dt_projects_winners.entry_id = dt_entries.id
+    SET referral_limit = 200
+    WHERE referral_limit < 200');
+
+    $this->db->query('UPDATE users
+    JOIN dt_projects ON users.id = dt_projects.owner_id
+    JOIN dt_projects_winners ON dt_projects_winners.project_id = dt_projects.id
+    SET referral_limit = 200
+    WHERE referral_limit < 200');
+
+    /* up people who have applied to a job or contest or posted a job to tier 2 */
+    $this->db->query('UPDATE users
+    JOIN fr_candidates ON users.id = fr_candidates.provider_id AND fr_candidates.status < 9
+    JOIN fr_jobs ON fr_candidates.job_id = fr_jobs.id AND fr_jobs.deleted = 0 AND (fr_jobs.status = 4 OR fr_jobs.status = 2)
+    SET referral_limit = 50
+    WHERE referral_limit = 10');
+
+    $this->db->query('UPDATE users
+    JOIN dt_entries ON users.id = dt_entries.designer_id
+    SET referral_limit = 50
+    WHERE referral_limit = 10');
+
+    $this->db->query('UPDATE users
+    JOIN fr_jobs ON users.id = fr_jobs.owner_id AND deleted = 0 AND (fr_jobs.status = 4 OR fr_jobs.status = 2)
+    SET referral_limit = 50
+    WHERE referral_limit = 10');
+
+  }
+
+  /**
+   * Uploads any new jobs from the current day and their corresponding users to zoho
+   */
+  function updateZoho ($verification = null)
+  {
+    // UPC code of crystal light.
+    if( $verification != '6810006839' )
+    {
+      return;
+    }
+    $this->load->model('job');
+
+    //2012-06-07 is the date this feature launched, we did not want to add everything to zoho, just new things
+    $jobs = $this->db->select('project_job_id')->where('project_zoho_id IS NULL')->where(array('project_type' => 3, 'project_modified >=' =>  '2012-06-07', 'project_deleted' => 0, 'project_global_status' => 4))->limit(250)->get('projects')->result();
+    foreach ($jobs as $job) {
+      $job = $this->job->read($job->project_job_id);
+      $job->createZohoPotential();
+    }
+  }
+
+  /**
+   * check avatars
+   *
+   * Check external avatars to see if they are non-default.  Recommended
+   * check frequency is once every 15 minutes.  If the check period is
+   * changed, rate_limit and db_limit should also be changed.
+   *
+   * Only supports gravatar for now.
+   */
+  function checkAvatars($verification = null)
+  {
+    // UPC code of crystal light.
+    if( $verification != '6810006839' )
+    {
+      return;
+    }
+
+    // check users who have been active in the last n days
+    $last_active_days = 30;
+
+    // check users who have not been checked in the last n days
+    $last_check_days = 3;
+
+    // rate limit requests: sleep for n seconds after request
+    $rate_limit = 1;
+
+    // number of users to check per run
+    $db_limit = 300;
+
+    $this->load->model('htw_user', 'user', true);
+
+    // get a list of users who we haven't recently checked for the
+    // existence of non-default external avatars
+    $users = $this->db
+      ->where('avatar_type', 1) // only handle gravatar for now
+      ->where('avatar_custom', 0)
+      ->where('last_active >', date('Y-m-d H:i:s', strtotime("-$last_active_days day")))
+      ->where('(avatar_check_time IS NULL OR avatar_check_time < \'' . date('Y-m-d H:i:s', strtotime("-$last_check_days day")) . '\')')
+      ->order_by('avatar_check_time') // null will be ordered before times
+      ->order_by('last_active', 'DESC')
+      ->limit($db_limit)
+      ->get('users')->result();
+
+    foreach ($users as $user)
+    {
+      $this->user->load($user);
+
+      // check the avatar_check_time again to make sure another process
+      // isn't trying to check the avatar at the same time
+      if ((!empty($this->avatar_check_time)) && ($this->avatar_check_time > date('Y-m-d H:i:s', strtotime("-$last_check_days day"))))
+      {
+        continue;
+      }
+
+      // bump the avatar_check_time to 'lock' this check
+      $this->user->avatar_check_time = date('Y-m-d H:i:s');
+      $this->user->save();
+
+      $url = 'http://www.gravatar.com/avatar/' . md5(strtolower($this->user->email_address)) . '?d=404';
+
+      $ch = curl_init($url);
+      curl_setopt($ch, CURLOPT_HEADER, true);
+      curl_setopt($ch, CURLOPT_NOBODY, true);
+      curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
+      curl_exec($ch);
+
+      $error = curl_getinfo($ch, CURLINFO_HTTP_CODE);
+      curl_close($ch);
+
+      // if gravatar returns a 200, the user has a valid non-default
+      // gravatar; if the user doesn't have a non-default gravatar,
+      // gravatar.com will return 404
+      if ($error == 200)
+      {
+        $this->user->avatar_custom = 1;
+        $this->user->save();
+      }
+
+      // rate limiting to be nice to gravatar
+      sleep($rate_limit);
+
+      // reset time limit because this may be a long running task
+      set_time_limit(30);
+    }
+
+  }
+
 }

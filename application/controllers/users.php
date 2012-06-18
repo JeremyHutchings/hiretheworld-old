@@ -180,7 +180,7 @@ class Users extends CI_Controller {
         $info['user_name'] = $fb_user->username;
 
       // If there is already an account here with the same email address or facebook id, then continue.
-      if( $this->auth_user->read(array('email_address'=>$fb_user->email)) or $this->auth_user->read( array('fb_id'=>$fb_user->id) ) )
+      if( !empty($fb_user->email) && $this->auth_user->read(array('email_address'=>$fb_user->email)) || $this->auth_user->read( array('fb_id'=>$fb_user->id) ) )
       {
         $this->auth_user->fb_id = $fb_user->id;
         if( empty($this->auth_user->first_name) )
@@ -210,7 +210,7 @@ class Users extends CI_Controller {
           $info['user_name'] = $this->auth_user->generateUsername();
         }
       }
-      if( !$this->auth_user->exists() and $this->user->createNew($fb_user->email, $info) )
+      if( !$this->auth_user->exists() && !empty($fb_user->email) && $this->user->createNew($fb_user->email, $info) )
       {
         $result = $this->addressFromFB( $fb_user );
         if( $result !== false )
@@ -251,13 +251,13 @@ class Users extends CI_Controller {
       else
       {
         $this->session->set_usermsg(4, 'Could not acquire proper permissions from facebook');
-        redirect('home/blank?fb_login=true', true);
+        redirect('home/blank?fb_login=false', true);
       }
     }
     else
     {
       $this->session->set_usermsg(4, 'Could not acquire proper permissions from facebook');
-      redirect('home/blank?fb_login=true', true);
+      redirect('home/blank?fb_login=false', true);
     }
   }
 
@@ -1471,8 +1471,6 @@ class Users extends CI_Controller {
     $this->load->library('recaptcha');
     $this->lang->load('recaptcha');
 
-    $this->load->helper('array_helper');
-
     $this->load->model_only('ledger');
     $this->load->model_only('contract_terms');
     $this->load->model('skill');
@@ -1680,7 +1678,6 @@ class Users extends CI_Controller {
 
   public function browse($type = null, $id = null, $page_number = 1, $ajax = null)
   {
-    $this->load->helper('array');
     $data['filter_parameters']['search'] = null;
     if( $this->input->post('page_number') )
       $page_number = $this->input->post('page_number');
@@ -3022,6 +3019,54 @@ class Users extends CI_Controller {
         return false;
     }
     return false;
+  }
+
+  // Called when a user agrees to the expectations page.
+  function agreeToTerms($application_id = null)
+  {
+    if ($this->auth_user->mustSee('expectations','confirm'))
+    {
+      $this->auth_user->recordSystemMessageAction('expectations','confirm');
+      if (!empty($application_id))
+      {
+        redirect('/freelance/applications/finishApplication/' . $application_id);
+      }
+      else
+      {
+        redirect('/home/dashboard');
+      }
+    }
+    else
+    {
+      redirect('/home/dashboard');
+    }
+  }
+
+  // Called when a user disagrees to the expectations page.
+  function disagreeToTerms($jobid = null)
+  {
+    if ($this->auth_user->mustSee('expectations','confirm'))
+    {
+      $this->auth_user->recordSystemMessageAction('expectations','close');
+      // If there's a jobid set, send them to the job page, otherwise, the dashboard.
+      if (!empty($jobid))
+      {
+        redirect('/freelance/applications/view/' . $jobid);
+        $this->session->set_usermsg(4, 'You must agree to the terms in order to apply to projects.');
+        return;
+      }
+
+      else
+      {
+        redirect('home/dashboard');
+        return;
+      }
+    }
+
+    else
+    {
+      redirect('/home/dashboard');
+    }
   }
 }
 ?>

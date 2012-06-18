@@ -1,4 +1,3 @@
-<? $this->load->helper('array') ?>
 <div id="report" class="span-24">
   <? $this->load->view('admin/pagination') ?>
   <table class="span-24">

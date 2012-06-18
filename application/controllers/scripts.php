@@ -107,6 +107,11 @@ class Scripts extends CI_Controller {
       $workdiary->deleted = mt_rand(0,1);
       $workdiary->interval = 100000;
       $workdiary->pay_period = date('YW', $start_timestamp);
+      $workdiary->client_guid = 'SYSTEM';
+      $workdiary->new_offset = 0;
+      $workdiary->old_offset = 0;
+      $workdiary->created_date = date('Y-m-d H:i:s');
+
 
       $workdiary->save();
 
@@ -142,6 +147,10 @@ class Scripts extends CI_Controller {
         $workdiary->deleted = 0;
         $workdiary->interval = 100000;
         $workdiary->pay_period = date('YW', $start_time);
+        $workdiary->client_guid = 'SYSTEM';
+        $workdiary->new_offset = 0;
+        $workdiary->old_offset = 0;
+        $workdiary->created_date = date('Y-m-d H:i:s');
 
         $workdiary->save();
 
@@ -324,4 +333,12 @@ class Scripts extends CI_Controller {
     }
   }
 
+  /**
+   * Sets all caps to unlimited.
+   */
+  public function fixHourlyCap()
+  {
+    $this->db->set('workload', 0)
+             ->update('fr_contract_terms');
+  }
 }

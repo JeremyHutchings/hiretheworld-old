@@ -1,18 +1,18 @@
 .records-list td, th
 {
-  border: 1px solid; 
+  border: 1px solid;
   padding:5px;
   font-size: 11px;
 }
 table.records-list  th
 {
-  background: url("/application/images/menu-bg.png") repeat-x scroll left top transparent;  
+  background: url("/application/images/menu-bg.png") repeat-x scroll left top transparent;
   color: #000000;
   font-weight: bold;
 }
-table.records-list 
+table.records-list
 {
-  border-collapse:collapse; 
+  border-collapse:collapse;
 }
 
 table.records-list .header th{
@@ -20,11 +20,16 @@ table.records-list .header th{
 }
 .records-list td.not-paid
 {
-  background: url('/application/images/attention.png') no-repeat 90px 3px; 
+  background: url('/application/images/attention.png') no-repeat 90px 3px;
 }
 .statement
 {
   border-bottom: 1px dotted;
+}
+
+.statement .costalign
+{
+  padding-left: 3px;
 }
 
 table.statement th {
@@ -44,7 +49,7 @@ table.statement tr.even td {
 
 .tooltip
 {
-  display:none; 
+  display:none;
   background: #d6f0fb;
   border: 1px #000000 solid;
   opacity: 0.9;
@@ -55,11 +60,11 @@ table.statement tr.even td {
 textarea.popup
 {
   width: 160px;
-  height: 60px; 
+  height: 60px;
 }
 select.popup
 {
-  width: 230px; 
+  width: 230px;
 }
 
 #withdrawal-box input{
@@ -68,13 +73,13 @@ select.popup
 
 select.date
 {
-  width: 82px;  
+  width: 82px;
 }
 #content td.not-funded
-{ 
-  background-color: #FFCC33; 
+{
+  background-color: #FFCC33;
 }
 #content div.not-funded
 {
-  background-color: #FFCC33; 
+  background-color: #FFCC33;
 }

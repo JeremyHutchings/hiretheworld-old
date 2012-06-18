@@ -17,9 +17,11 @@ class Operation
 
   // review period for auto billing
   public static $_REVIEW_PERIOD_LENGTH = 4;
+  public static $_REVIEW_PERIOD_START_DAY = 'monday';
 
   // security period for auto billing
   public static $_SECURITY_PERIOD_LENGTH = 6;
+  public static $_SECURITY_PERIOD_START_DAY = 'friday';
 
   /**
    * Constructor
@@ -1620,7 +1622,7 @@ class Operation
    * @param  object $assignment
    * @param  integer $amount
    */
-  public function createFRAutobill($assignment, $amount, $note = 'Auto Bill')
+  public function createFRAutobill($assignment, $amount, $note = 'Auto Bill', $isOvertime = false)
   {
     $invoice = $this->ci->load->model_temp('invoice');
 
@@ -1628,10 +1630,14 @@ class Operation
     $invoice->setRawAmount($assignment, $amount);
     $invoice->origin_user_id = $assignment->job()->owner_id;
     $invoice->secondary_user_id = null;
-    $invoice->action = Invoice::$_ACTION['fr_autobill_in_review'];
+    $invoice->action =  ($isOvertime) ? Invoice::$_ACTION['fr_autobill_ot_in_review'] : Invoice::$_ACTION['fr_autobill_in_review'];
     $invoice->note = $note;
     $invoice->status = Ledger::$_STATUS['proposed'];
-    $invoice->trigger_date = date('Y-m-d 00:00:00', strtotime('+' . self::$_REVIEW_PERIOD_LENGTH . ' days'));
+
+    // OT invoices will never get auto triggered.
+    if( !$isOvertime )
+      $invoice->trigger_date = date('Y-m-d 00:00:00', strtotime('this ' . self::$_REVIEW_PERIOD_START_DAY . ' + ' . self::$_REVIEW_PERIOD_LENGTH . ' days'));
+
     $invoice->save();
 
     $employer_id = $assignment->client()->id;
@@ -1639,6 +1645,8 @@ class Operation
     $freelancer_id = $assignment->application()->provider_id;
 
     Ledger::proposeTransfer($invoice->amt_total, $employer_id, $project_id, Ledger::$_TYPE['default'], $freelancer_id, $project_id, Ledger::$_TYPE['default'], null, $note, $invoice->id);
+
+    return $invoice->id;
   }
 
   /**
@@ -1694,7 +1702,7 @@ class Operation
     $invoice->secondary_user_id = $assignment->provider_id;
     $invoice->action = Invoice::$_ACTION['fr_autobill_paid'];
     $invoice->status = Ledger::$_STATUS['proposed'];
-    $invoice->trigger_date = date('Y-m-d 00:00:00', strtotime('+' . self::$_SECURITY_PERIOD_LENGTH . ' days'));
+    $invoice->trigger_date = date('Y-m-d 00:00:00', strtotime('this '. self::$_SECURITY_PERIOD_START_DAY . ' + ' . self::$_SECURITY_PERIOD_LENGTH . ' days'));
 
     $invoice->save();
 
@@ -1725,6 +1733,48 @@ class Operation
     $invoice->save();
 
     return true;
+  }
+
+  /**
+   * Takes an assignment and an invoice to readjust. reverses the previous transactions
+   * attached to the invoice and re-writes the new values. then re proposes the
+   * transaction
+   *
+   * @param  assignment $assignment
+   * @param  integer $invoice_id
+   * @param  double $new_amount
+   * @param  string $new_note
+   */
+  public function adjustFRAutobillInvoice($assignment, $invoice_id, $new_amount, $new_note)
+  {
+    $employer_id = $assignment->client()->id;
+    $project_id = $assignment->project_get_project_id();
+    $freelancer_id = $assignment->application()->provider_id;
+
+    $invoice = $this->ci->load->model_temp('invoice', true);
+    $invoice->clear();
+    $invoice->read($invoice_id);
+
+    if( $invoice->exists() )
+    {
+      //reverse transactions for the previous bill
+      Ledger::reverseTransactions(false, false, false, false, false, false, $invoice->id , false, null);
+
+      $invoice->note = $new_note;
+      $invoice->setRawAmount($assignment, $new_amount);
+
+      // Cancel the invoice if new amount is 0
+      if( $new_amount <= 0)
+      {
+        $invoice->status = Ledger::$_STATUS['cancelled'];
+        $invoice->save();
+      }
+      else
+      {
+        $invoice->save();
+        Ledger::proposeTransfer($invoice->amt_total, $employer_id, $project_id, Ledger::$_TYPE['default'], $freelancer_id, $project_id, Ledger::$_TYPE['default'], null, $invoice->note, $invoice->id);
+      }
+    }
   }
 
   /**
