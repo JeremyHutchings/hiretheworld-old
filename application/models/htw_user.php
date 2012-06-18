@@ -98,6 +98,7 @@ class HTW_User extends BaseModel
   /** @var int */
   var $zoho_id;
 
+
   /**#@-*/
   /**
    * @var {date} date and tame of the last status update for this user
@@ -2015,7 +2016,7 @@ class HTW_User extends BaseModel
           $owner_id = $this->auth_user->id;
           $provider_id = $this->id;
         }
-        else if ($role == 'client')
+        elseif ($role == 'client')
         {
           $owner_id = $this->id;
           $provider_id = $this->auth_user->id;
@@ -2318,7 +2319,7 @@ class HTW_User extends BaseModel
     {
       $isEmployer = ($this->totalSpent() > $this->totalEarned() ? true : false);
     }
-    else if ($onFileEmployer)
+    elseif ($onFileEmployer)
     {
       // If user is on file as an Employer, then set $isEmployer to true.  Otherwise, they are
       // a freelancer and it remains false.
@@ -2567,7 +2568,7 @@ class HTW_User extends BaseModel
       {
         $this->_login_error = self::$_LOGIN_ERRORS['invalid password'];
       }
-      else if( $query->num_rows() == 0 )
+      elseif( $query->num_rows() == 0 )
       {
         $this->_login_error = self::$_LOGIN_ERRORS['invalid username'];
       }
@@ -2873,7 +2874,7 @@ class HTW_User extends BaseModel
 
     if($skillsCount == 1)
       $rate += 0.10;
-    else if($skillsCount > 1)
+    elseif($skillsCount > 1)
       $rate += 0.15;
 
     //$rate += pivotNumber(0.20, $skillsCount, 0.05);
@@ -3244,24 +3245,35 @@ class HTW_User extends BaseModel
   }
 
   /**
-   * checks if the user has done any action on the given system message
+   * mustSee : checks whether a user has done any action on a particular message.
+   * If $type is set, it checks whether they have done a particular type of action on a
+   * particular message.
+   *
+   * @param string
+   * @param string
+   * @return bool
    */
-  public function mustSee($message)
+  public function mustSee($message, $type = null)
   {
-    if( !$this->exists() or $this->isAdministrator() ) return false;
+    if( !$this->exists() or $this->isAdministrator() )  { return false; }
 
-    if( !is_numeric($message) )
+    $ci = &get_instance();
+    $ci->load->model_only('SystemMessage');
+
+    $message_id = (!is_numeric($message)) ? SystemMessage::$_TYPES[$message]['id'] : $message;
+
+    if (isset($type))
     {
-      $ci = &get_instance();
-      $ci->load->model('SystemMessage');
-      $message_id = SystemMessage::$_TYPES[$message]['id'];
+      $action = (!is_numeric($type)) ? SystemMessage::$_ACTIONS[$type] : $type;
+      $cnt = $this->db->select('count(*) cnt')->where(array('message_id' => $message_id, 'user_id' => $this->id, 'action_id' => $action))->get('users_system_messages')->row()->cnt;
+      return ($cnt == 0);
     }
+
     else
-      $message_id = $message;
-
-    $cnt = $this->db->select('count(*) cnt')->where(array('message_id' => $message_id, 'user_id' => $this->id, 'action_id > ' => 0))->get('users_system_messages')->row()->cnt;
-
-    return ($cnt == 0);
+    {
+      $cnt = $this->db->select('count(*) cnt')->where(array('message_id' => $message_id, 'user_id' => $this->id, 'action_id > ' => 0))->get('users_system_messages')->row()->cnt;
+      return ($cnt == 0);
+    }
   }
 
   /**
@@ -3597,7 +3609,7 @@ class HTW_User extends BaseModel
     case 'avatar':
       if($this->avatar_type != self::$_AVATAR_TYPES['Gravatar.com'])
         return true;
-      else if(!isset($this->email_address))
+      elseif(!isset($this->email_address))
         return false;
       else
       {
@@ -3831,7 +3843,7 @@ class HTW_User extends BaseModel
 
       if($order_by == "asc")
         $this->db->order_by('date', 'asc');
-      else if($order_by == "desc")
+      elseif($order_by == "desc")
         $this->db->order_by('date', 'desc');
 
       if( !empty($conditions) )
@@ -5539,24 +5551,40 @@ class HTW_User extends BaseModel
 
         $options = $additional_data;
         $options["Contact Owner"] = 'andrew.king@hiretheworld.com';
-        if(!empty($this->first_name)) $options["First Name"] = $this->first_name;
-        if(!empty($this->last_name))  $options["Last Name"] = $this->last_name;
-        if(!empty($this->user_name))  $options["Username"] = $this->user_name;
-        if(!empty($this->email_address))  $options["Email"] = $this->email_address;
-        if(!empty($this->company_name))  $options["Account Name"] = $this->company_name;
-        if(!empty($address->phone_number))  $options["Phone"] = $address->phone_number;
-        if(!empty($address->country()->name))  $options["Mailing Country"] = $address->country()->name;
-        if(!empty($address->state))  $options["Mailing State"] = $address->state;
-        if(!empty($address->street))  $options["Mailing Street"] = $address->street;
-        if(!empty($address->zip_code))  $options["Mailing Zip Code"] = $address->zip_code;
-        if(!empty($address->city))  $options["Mailing City"] = $address->city;
-        if(!empty($this->timezone))  $options["Time Zone"] = $this->timezone;
-        if(!empty($this->last_active))  $options["Last Activity"] = $this->last_active;
+
+        if(!empty($this->last_name))
+          $options["Last Name"] = $this->last_name;
+        else //zoho forces you to have last name as a required field
+          $options["Last Name"] = '*';
+
+        if(!empty($this->first_name))
+          $options["First Name"] = $this->first_name;
+        if(!empty($this->user_name))
+          $options["Username"] = $this->user_name;
+        if(!empty($this->email_address))
+          $options["Email"] = $this->email_address;
+        if(!empty($this->company_name))
+          $options["Account Name"] = $this->company_name;
+        if(!empty($address->phone_number))
+          $options["Phone"] = $address->phone_number;
+        if(!empty($address->country()->name))
+          $options["Mailing Country"] = $address->country()->name;
+        if(!empty($address->state))
+          $options["Mailing State"] = $address->state;
+        if(!empty($address->street))
+          $options["Mailing Street"] = $address->street;
+        if(!empty($address->zip_code))
+          $options["Mailing Zip Code"] = $address->zip_code;
+        if(!empty($address->city))
+          $options["Mailing City"] = $address->city;
+        if(!empty($this->timezone))
+          $options["Time Zone"] = $this->timezone;
+        if(!empty($this->last_active))
+          $options["Last Activity"] = $this->last_active;
 
         $ci = &get_instance();
         $ci->load->library('zoho');
         $zoho_id = $ci->zoho->insert_contact($options);
-
         if(!empty($zoho_id))
         {
           $this->zoho_id = $zoho_id;
@@ -5565,4 +5593,77 @@ class HTW_User extends BaseModel
       }
       return false;
    }
+
+  /**
+   * Returns the time of the last contest entry for this user from the bp_entered table
+   *
+   * @return string The time of the last entry from this user
+   */
+  public function lastContestEntry()
+  {
+    if($this->private)
+      return 'Private';
+    if($this->banned)
+      return 'Banned';
+
+    $this->db->select('date')->where('user_id', $this->id)->limit(1);
+    $query = $this->db->get('bp_entered');
+    $result = $query->row();
+
+    if(!empty($result) && !empty($result->date))
+      return $result->date;
+
+    return 'Never';
+  }
+
+  /**
+   * Returns the last time the user did freelance work calculated as the maximum of:
+   *    Last Virtual Office Update
+   *    Last Started Project
+   *    Last Finished Project
+   *  From the bp_worked table
+   *
+   * @return string The time of the last freelance work from this user
+   */
+  public function lastFreelanceWork()
+  {
+    if($this->private)
+      return 'Private';
+
+    if($this->banned)
+      return 'Banned';
+
+    $this->db->select('date')->where('user_id', $this->id)->limit(1);
+    $query = $this->db->get('bp_worked');
+    $result = $query->row();
+    if(!empty($result) && !empty($result->date))
+      return $result->date;
+
+    return 'Never';
+  }
+
+  /**
+   * Gets the time of the last contest entry from the user and the last time they did freelancer work.
+   *
+   * @return string Returns the most recent of the two times
+   */
+  public function lastWorked()
+  {
+    if($this->private)
+      return 'Private';
+
+    if($this->banned)
+      return 'Banned';
+
+    $contestTime = $this->lastContestEntry();
+    $freelanceTime = $this->lastFreelanceWork();
+    if($contestTime == 'Never')
+      return $freelanceTime;
+    elseif($freelanceTime == 'Never')
+      return $contestTime;
+    if($contestTime >= $freelanceTime)
+      return $contestTime;
+    else
+      return $freelanceTime;
+  }
 }
