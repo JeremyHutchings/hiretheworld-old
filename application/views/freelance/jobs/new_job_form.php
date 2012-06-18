@@ -47,5 +47,8 @@
       <?= form_hidden('amount', $job->amount()) ?>
       <?= form_hidden('unit_name', $job->unit_name) ?>
     </form>
+    <div class="hidden" id="signup-form">
+      <? $this->load->view('freelance/jobs/new_job_signup'); ?>
+    </div>
   </div>
 </div>

@@ -1,8 +1,10 @@
-<h1>Sign Up for Free</h1>
-<form action="">
+<form id="job-form" action="<?= site_url('freelance/jobs/save') ?>" method="post" enctype="multipart/form-data">
+  <h1>Login or Sign Up for Free</h1>
   <fieldset>
     <ul>
-      <li class="fieldrow">Facecbook</li>
+      <li class="fieldrow">
+         <a href="<?= site_url('users/fbLogin') ?>" class="fb-login-large">&nbsp;</a><br />
+      </li>
       <li class="fieldrow">LinkedIn</li>
       <li class="fieldrow">Twitter</li>
     </ul>
@@ -16,7 +18,8 @@
           'name' => 'email_address',
           'class' => 'required',
           'maxlength' => 60,
-          'placeholder' => 'Email Address'
+          'placeholder' => 'Email Address',
+          'type' => 'email'
         ) ) ?>
       </li>
       <li class="fieldrow">

@@ -109,10 +109,6 @@
 
       <? $this->load->view('freelance/jobs/new_job_posting-type'); ?>
 
-      <div class="hidden" id="signup-form">
-        <? $this->load->view('freelance/jobs/new_job_signup'); ?>
-      </div>
-
     </div>
   </div>
 </div>
