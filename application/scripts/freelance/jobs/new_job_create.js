@@ -439,7 +439,8 @@ $(function() {
     // saveJob({
     //   onSuccess: function() {
     //     // window.location.href = next_url;
-        $.fallr('show', { content:  $("#signup-form").html() } );
+        // $.fallr('show', { content:  $("#signup-form").html() } );
+        $("#signup-form").modal();
     //   },
     //   showLoader: true,
     //   forced: true
