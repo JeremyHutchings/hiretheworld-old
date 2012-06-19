@@ -349,4 +349,40 @@ class Scripts extends CI_Controller {
     }
     echo 'updated '.$upj.' Jobs and '.$upa.' assignments';
   }
+
+  /*
+  * Fix user filters to not have subcategory_ids
+  * for freelance projects
+  */
+  function fixUserFilters()
+  {
+    $ufs = $this->db->where('subcategory_list_freelance !=', '')->where('subcategory_list_freelance IS NOT NULL', null)->where('subcategory_list_freelance !=', '{"0":0}')->get('users_filters')->result();
+    foreach( $ufs as $uf )
+    {
+      $output = array();
+      $update = false;
+      $uf_ar = (array) json_decode($uf->subcategory_list_freelance);
+      foreach( $uf_ar as $cat_id => $value )
+      {
+        if( !empty($cat_id) )
+        {
+          $output["$cat_id"] = $cat_id;
+        }
+        else
+          echo 'failed on '.$uf->id.'<br />';
+        if( is_object($value) )
+        {
+          $update = true;
+          //echo 'fixing '.$uf->id.'<br />';
+        }
+      }
+      if( $update )
+      {
+        $output = json_encode($output);
+        echo 'changing id '.$uf->id.' from '.$uf->subcategory_list_freelance.' to '.$output.'<br />';
+        $this->db->update('users_filters', array('subcategory_list_freelance'=>$output), array('id'=>$uf->id));
+      }
+    }
+  }
+
 }
