@@ -82,6 +82,10 @@ $(function(){
     }
   });
 
+  $('a.invite').click(function (ev) {
+    $(this).parents('form').submit();
+  });
+
   $('.invite').qtip({
     content: $('.invite').next('.invite-content').html(),
     style: {
