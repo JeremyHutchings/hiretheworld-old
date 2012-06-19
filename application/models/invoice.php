@@ -600,151 +600,37 @@ class Invoice extends BaseModel
   }
 
   /**
-   * get a list of all temporary invoices
+   * get total temp invoices in invoices_id
    *
    * So far, all the temporary invoices we're interested in have the
    * user_id in the secondary_user_id field (March 15, 2012).
    *
-   * @param integer project id
-   * @param bool
-   * @return array
-   */
-  public static function tempInvoices($user_id, $order_by_date = true)
-  {
-    $self = new self;
-    $ci = &get_instance();
-
-    $ci->db->where('secondary_user_id', $user_id);
-
-    $mask = self::$_ACTION['enumeration_mask'] | self::$_ACTION['pay_temp'];
-    $ci->db->where("(action & $mask) =", self::$_ACTION['subsystem_payment'] | self::$_ACTION['pay_temp']);
-
-    if ($order_by_date)
-    {
-      $ci->db->order_by('modified DESC, created DESC');
-    }
-
-    return $ci->db->get($self->_table)->result();
-  }
-
-  /**
-   * get the total of all temporary invoices
-   *
    * Return an object in amountParts format.
    *
    * @param integer
+   * @param array
    * @return object
    */
-  public static function totalTempInvoices($user_id)
-  {
-    $ci = &get_instance();
-    $ci->load->model_only('Ledger');
-    $invoice = $ci->load->model_temp('Invoice', true);
-
-    $amt_htw = 0;
-    $amt_freelancer = 0;
-    $amt_tax = 0;
-    $amt_total = 0;
-    $amt_raw = 0;
-
-    $data = self::tempInvoices($user_id, false);
-    foreach ($data as $row)
-    {
-      $invoice->load($row);
-      if ($invoice->exists() && (!$invoice->isAction('flag_fail')))
-      {
-        $amt_htw += $invoice->amt_htw;
-        $amt_freelancer += $invoice->amt_freelancer;
-        $amt_tax += $invoice->amt_tax;
-        $amt_total += $invoice->amt_htw + $invoice->amt_tax + $invoice->amt_freelancer;
-        $amt_raw += $invoice->amt_htw + $invoice->amt_freelancer;
-      }
-
-    }
-
-    // build return object
-    return
-      (object)array(
-        'htw' => Ledger::roundExternal($amt_htw),
-        'freelancer' => Ledger::roundExternal($amt_freelancer),
-        'tax' => Ledger::roundExternal($amt_tax),
-        'total' => Ledger::roundExternal($amt_total),
-        'raw' => Ledger::roundExternal($amt_raw),
-      );
-  }
-
-  /**
-   * get total temp invoices in invoices_id
-   */
-  public static function totalTempInvoices_byId($invoice_ids, $user_id)
+  public static function totalTempInvoices($user_id, $invoice_ids = null)
   {
     $self = new self;
     $ci = &get_instance();
-    $ci->load->library('operation');
-
-    // if invoice_ids is empty, where_in will fail
-    if (empty($invoice_ids))
-    {
-      return $ci->operation->zeroAmountParts();
-    }
 
     if (is_numeric($invoice_ids))
     {
       $invoice_ids = array($invoice_ids);
     }
 
-    if (!is_array($invoice_ids))
+    if (is_array($invoice_ids))
     {
-      return $ci->operation->zeroAmountParts();
+      $ci->load->library('operation');
+      $ci->db->where_in('id', $invoice_ids);
     }
 
-    $ci->db->where_in('id', $invoice_ids);
     $ci->db->where('secondary_user_id', $user_id);
 
     $mask = self::$_ACTION['enumeration_mask'] | self::$_ACTION['pay_temp'] | self::$_ACTION['flag_fail'];
     $ci->db->where("(action & $mask) =", self::$_ACTION['subsystem_payment'] | self::$_ACTION['pay_temp']);
-
-    $ci->db->select_sum('amt_htw');
-    $ci->db->select_sum('amt_freelancer');
-    $ci->db->select_sum('amt_tax');
-    $ci->db->select_sum('amt_total');
-
-    $row = $ci->db->get($self->_table)->row();
-    if (empty($row) || is_null($row->amt_total))
-    {
-      return $ci->operation->zeroAmountParts();
-    }
-
-    // build return object
-    return
-      (object)array(
-        'htw' => Ledger::roundExternal($row->amt_htw),
-        'freelancer' => Ledger::roundExternal($row->amt_freelancer),
-        'tax' => Ledger::roundExternal($row->amt_tax),
-        'total' => Ledger::roundExternal($row->amt_total),
-        'raw' => Ledger::roundExternal($row->amt_htw + $row->amt_freelancer),
-      );
-  }
-
-  /**
-   * get total amount of unverified projects
-   *
-   * Return an object in amountParts format.
-   *
-   * @param integer
-   * @return object
-   */
-  public static function totalUnverifiedProjects($user_id)
-  {
-    $self = new self;
-    $ci = &get_instance();
-    $ci->load->library('operation');
-
-    $ci->db->join('projects', "projects.project_id = {$self->_table}.project_id");
-    $ci->db->where('project_owner_id', $user_id)->where('project_has_unverified_funds >', 0);
-
-    $mask = self::$_ACTION['flag_unverified'] | self::$_ACTION['flag_unverified_cleared'] | self::$_ACTION['flag_fail'];
-    $ci->db->where("(action & $mask) =", 0);
 
     $ci->db->select_sum('amt_htw');
     $ci->db->select_sum('amt_freelancer');
@@ -776,33 +662,24 @@ class Invoice extends BaseModel
    *
    * Return an object in amountParts format.
    *
-   * @param array
    * @param integer
+   * @param array
    * @return object
    */
-  public static function totalUnverifiedProjects_byId($invoice_ids, $project_type = null)
+  public static function totalUnverifiedProjects($project_type = null, $invoice_ids = null)
   {
     $self = new self;
     $ci = &get_instance();
-    $ci->load->library('operation');
-
-    // if invoice_ids is empty, where_in will fail
-    if (empty($invoice_ids))
-    {
-      return $ci->operation->zeroAmountParts();
-    }
 
     if (is_numeric($invoice_ids))
     {
       $invoice_ids = array($invoice_ids);
     }
 
-    if (!is_array($invoice_ids))
+    if (is_array($invoice_ids))
     {
-      return $ci->operation->zeroAmountParts();
+      $ci->db->where_in('id', $invoice_ids);
     }
-
-    $ci->db->where_in('id', $invoice_ids);
 
     $ci->db->join('projects', "projects.project_id = {$self->_table}.project_id");
     $ci->db->where('project_owner_id IS NOT NULL')->where('project_has_unverified_funds >', 0);
@@ -823,6 +700,7 @@ class Invoice extends BaseModel
     $row = $ci->db->get($self->_table)->row();
     if (empty($row) || is_null($row->amt_total))
     {
+      $ci->load->library('operation');
       return $ci->operation->zeroAmountParts();
     }
 
@@ -845,29 +723,20 @@ class Invoice extends BaseModel
    * @param array
    * @return object
    */
-  public static function totalQueuedInvoices_byId($invoice_ids)
+  public static function totalQueuedInvoices_byId($invoice_ids = null)
   {
     $self = new self;
     $ci = &get_instance();
-    $ci->load->library('operation');
-
-    // if invoice_ids is empty, where_in will fail
-    if (empty($invoice_ids))
-    {
-      return $ci->operation->zeroAmountParts();
-    }
 
     if (is_numeric($invoice_ids))
     {
       $invoice_ids = array($invoice_ids);
     }
 
-    if (!is_array($invoice_ids))
+    if (is_array($invoice_ids))
     {
-      return $ci->operation->zeroAmountParts();
+      $ci->db->where_in('id', $invoice_ids);
     }
-
-    $ci->db->where_in('id', $invoice_ids);
 
     $mask = self::$_ACTION['flag_unverified'] | self::$_ACTION['flag_unverified_cleared'] | self::$_ACTION['flag_fail'];
     $ci->db->where("(action & $mask) =", self::$_ACTION['flag_unverified']);
@@ -880,6 +749,7 @@ class Invoice extends BaseModel
     $row = $ci->db->get($self->_table)->row();
     if (empty($row) || is_null($row->amt_total))
     {
+      $ci->load->library('operation');
       return $ci->operation->zeroAmountParts();
     }
 

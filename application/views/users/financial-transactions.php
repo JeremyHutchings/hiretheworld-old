@@ -208,7 +208,7 @@
         </tr>
         <tr>
           <th>Balance</th>
-          <td><?= money($balance + Invoice::totalTempInvoices_byId($invoice_ids, $this->auth_user->id)->total) ?></td>
+          <td><?= money($balance + Invoice::totalTempInvoices($this->auth_user->id, $invoice_ids)->total) ?></td>
        </tr>
         <tr>
           <th>&nbsp;</th>
@@ -223,16 +223,6 @@
           <td><?= money($this->auth_user->withdrawable()) ?></td>
         </tr>
       </table>
-<?
-var_dump($balance);
-var_dump(Invoice::totalUnverifiedProjects_byId($invoice_ids)->total);
-var_dump(Invoice::totalUnverifiedProjects_byId($invoice_ids, 101)->total);
-var_dump(Invoice::totalQueuedInvoices_byId($invoice_ids)->total);
-var_dump(Invoice::totalTempInvoices_byId($invoice_ids, $this->auth_user->id)->total);
-var_dump($current_balance);
-var_dump(Invoice::totalTempInvoices($this->auth_user->id)->total);
-var_dump(Invoice::totalQueuedInvoices_byId($invoice_ids)->total);
-?>
     </div>
   </div>
 </div>
