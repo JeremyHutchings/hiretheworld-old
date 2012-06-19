@@ -11,6 +11,7 @@
     </ul>
   </fieldset>
   <hr />
+  <h5 class="hidden" id="signup-error"></h5>
   <fieldset>
     <ul>
       <li class="fieldrow">

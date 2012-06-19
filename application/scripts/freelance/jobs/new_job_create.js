@@ -631,6 +631,15 @@ $(function() {
           {
             window.location = $('#base_url').val() + 'freelance/jobs/account_information/' + $('input[name="id"]').val();
           }
+          else
+          {
+            $('#signup-error').addClass('error').html(data.message).slideDown(100);
+          }
+          
+        },
+        error: function(data)
+        {
+          $('#signup-error').addClass('error').html(data.message).slideDown(100);
         }
       });
     }
