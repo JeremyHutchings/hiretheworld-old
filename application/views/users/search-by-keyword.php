@@ -1,4 +1,4 @@
-<form id="search-form" method="post" action="<?= site_url('contractors/browse-by-category/search/') ?>">
+<form id="search-form" method="post" action="<?= site_url('browse/people/search/') ?>">
   <div class="span-9">
     <?= form_input('search',$filter_parameters['search'],'class="required span-9"') ?>
   </div>
