@@ -345,6 +345,7 @@ class HTW_User extends BaseModel
 
       if( !empty($onlyNew) and $onlyNew == 'on' )
       {
+        unset($conditions['active_employer']);
         $conditions['new_active_employer'] = array('sql' => "(
           not exists (
             select * from reports_employers where reports_employers.user_id = users.id
@@ -355,10 +356,32 @@ class HTW_User extends BaseModel
 
       if( !empty($onlyRepeat) and $onlyRepeat == 'on' )
       {
+        unset($conditions['active_employer']);
         $conditions['new_active_employer'] = array('sql' => "(
           exists (
-            select * from reports_employers where reports_employers.user_id = users.id
-             and date(reports_employers.date) < '{$minDate}'
+            select *
+              from ledger l
+            where l.credit = 0
+              and l.status = 1
+              and l.type IN (0, 16)
+              and (l.x_user_id is null or l.user_id != l.x_user_id) and l.x_project_id is not null
+              and l.user_id IS NOT NULL
+              and (l.attr & 32768 = 0)
+              and date(l.modified) >= '{$minDate}' and date(l.modified) <= '{$maxDate}'
+              and l.user_id = users.id
+              and exists
+              (
+                select l2.user_id
+                from ledger l2
+                where l2.credit = 0
+                  and l2.status = 1
+                  and l2.type IN (0, 16)
+                  and (l2.x_user_id is null or l2.user_id!=l2.x_user_id) and l2.x_project_id is not null
+                  and l2.user_id IS NOT NULL
+                  and l2.user_id = l.user_id
+                  and (l2.attr & 32768 = 0)
+                  and date_format(l2.modified, '%Y-%m') < date_format(l.modified, '%Y-%m')
+              )
           )
         )");
       }
