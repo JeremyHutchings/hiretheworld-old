@@ -445,24 +445,14 @@ class Jobs extends CI_Controller {
   /**
    * New version of Path to Hired
    *
-   * @param  {numeric|string} $id           If we're editing a job, this is the job id if numeric or the skill name if it is not numeric
-   * @param  {numeric|string} $category_id  A category_id if numeric (@TODO) or a skill name if numeric
+   * @param  numeric $id           If we're editing a job, this is the job id
+   * @param  numeric $skill_id    The id of the skill to prepopulate information from
    *
    */
-  public function new_job( $id = null, $category_id = null)
+  public function new_job( $id = null, $skill_id = null)
   {
     $step = $this->input->get('step');
     $clear_cookie = $this->input->get('clear_old_job');
-
-    if(!is_numeric($category_id))
-    {
-      $skill_name = "";
-    }
-    
-    if(!is_numeric($id))
-    {
-      $skill_name = $id;
-    }
 
     // If the id is numeric, then we're editing
     // If current user is undefined, then we are posting a new project
@@ -494,8 +484,8 @@ class Jobs extends CI_Controller {
         (
           array
           (
-            'no' => array('text' => 'No thanks!', 'onclick' => 'window.location="'.site_url('freelance/projects/new/?clear_old_job=1', true).'"'),
-            'yes' => array('text' => 'YES, that\'s awesome!', 'onclick' => 'window.location="'.site_url('freelance/projects/new/?step='.$cookie_job->step, true).'"')
+            'no' => array('text' => 'No thanks!', 'onclick' => 'window.location="'.site_url('freelance/projects/new/0/'.$skill_id.'?clear_old_job=1', true).'"'),
+            'yes' => array('text' => 'YES, that\'s awesome!', 'onclick' => 'window.location="'.site_url('freelance/projects/new/0/'.$skill_id.'?step='.$cookie_job->step, true).'"')
           )
         );
         $this->session->set_fallr('info', $message, $buttons);
@@ -518,6 +508,19 @@ class Jobs extends CI_Controller {
         $res = setcookie($job_cookie_name, $job_cookie, time() + $job_cookie_expire, '/');
         redirect('freelance/projects/new/');
       }
+    }
+
+    if(is_numeric($skill_id))
+    {
+      $skill = $this->load->model_temp('skill', true);
+      $skill->read($skill_id)
+;      $skill_name = $skill->name;
+      $category_id = $skill->category_id;
+    }
+    else
+    {
+      $skill_name = "";
+      $category_id = 0;  
     }
 
     // Initialize the budget types and the features
