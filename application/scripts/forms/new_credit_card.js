@@ -59,8 +59,11 @@ function validateNewCreditCardForm(f)
       // setTimeout(0) is needed to delay it just enough for the $() selector to not return null
       setTimeout(function()
       {
-        var top = $(':input.notok:first').offset().top;
-        $('html,body').animate({scrollTop:top-20}, 'fast');
+        if( $(':input.notok:first').length )
+        {
+          var top = $(':input.notok:first').offset().top;
+          $('html,body').animate({scrollTop:top-20}, 'fast');
+        }
       }, 0);
     }
   });
