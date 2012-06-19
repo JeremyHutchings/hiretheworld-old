@@ -431,7 +431,23 @@ $(function() {
           }
           else
           {
-            $("#signup-form").modal();
+            $("#signup-form").modal(
+            {
+              onShow: function (dialog) 
+              {
+                $('#signup-form-form').validate(
+                {
+                  rules:
+                  {
+                    email_address: 
+                    {
+                      required: true,
+                      remote: $('#base_url').val() + 'validate/unique/email_address/current_user'
+                    }
+                  }
+                });
+              }
+            });
           }
         },
         showLoader: true,
@@ -559,19 +575,68 @@ $(function() {
   $("a.login-link").live("click", function(ev) 
   {
     $.modal.close();
-    $("#login-form").modal();
+    $("#login-form").modal( 
+    {
+      onShow: function()
+      {
+        $('#login-form-form').validate();
+      }
+    });
     ev.preventDefault();    
   });
 
   $("a.signup-link").live("click", function(ev) 
   {
     $.modal.close();
-    $("#signup-form").modal();
+    $("#signup-form").modal( {
+      onShow: function()
+      {
+        $('#signup-form-form').validate(
+        {
+          rules:
+          {
+            email_address: 
+            {
+              required: true,
+              remote: $('#base_url').val() + 'validate/unique/email_address/current_user'
+            }
+          }
+        });
+      }
+    });
     ev.preventDefault();
   });
 
-  $('#login-form').live('submit', function(ev) 
+  $('#signup-form-form').live('submit', function(ev) 
   {
+    if(!$('#signup-form-form').valid())
+    {
+      ev.stopPropagation();
+    }
+    ev.preventDefault();
+
+    if($('#signup-form-form input[name=email_address]').val().length > 0 && $('#signup-form-form input[name=password]').val().length > 0 )
+    {
+      $('#signup-form-form').ajaxSubmit({
+        dataType: 'json',
+        type: 'POST',
+        success: function(data)
+        {
+          if(data.response)
+          {
+            window.location = $('#base_url').val() + 'freelance/jobs/account_information/' + $('input[name="id"]').val();
+          }
+        }
+      });
+    }
+  });
+
+  $('#login-form-form').live('submit', function(ev) 
+  {
+    if(!$('#login-form-form').valid())
+    {
+      ev.stopPropagation();
+    }
     ev.preventDefault();
 
     if($('#login-form-form input[name=user_name]').val().length > 0 && $('#login-form-form input[name=password]').val().length > 0 )
@@ -585,7 +650,7 @@ $(function() {
         {
           if(data.success)
           {
-            window.location = $('#base_url').val() + 'freelance/jobs/pay/' + $('input[name="id"]').val();
+            window.location = $('#base_url').val() + 'freelance/jobs/account_information/' + $('input[name="id"]').val();
           }
           else
           {

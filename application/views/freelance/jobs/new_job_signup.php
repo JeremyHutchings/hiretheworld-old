@@ -1,4 +1,4 @@
-<form id="job-form" action="<?= site_url('freelance/jobs/save') ?>" method="post" enctype="multipart/form-data">
+<form id="signup-form-form" action="<?= site_url('ajax/autoRegister') ?>" method="post" enctype="multipart/form-data">
   <p class="right"><a class="login-link" href="#" style="color: #06C;">Login</a></p>
   <h1>Sign Up for Free</h1>
   <fieldset>
