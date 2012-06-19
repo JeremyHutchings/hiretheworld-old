@@ -62,14 +62,6 @@
             <p>Click <a href="http://hiretheworld.zendesk.com/entries/20296186-writing-an-effective-job-title">here</a> for more information</p>
             <p>Note: To protect you from spam we ask that project postings not include any form of contact information</p>') ?><br />
 
-          <?= form_label("Specify the end deliverables for your project") ?>
-
-          <?= zenhelp('deliverables', 'When the project is finished, what will it be? Describe:
-              <ul><li>File type</li>
-                <li>Functionality</li>
-                <li>Other relevant characteristics</li></ul>
-              Click <a href="http://hiretheworld.zendesk.com/entries/20296186-writing-an-effective-job-title">here</a> for more information') ?><br />
-
           <?= form_textarea( array(
             'id' => 'description',
             'name' => 'description',
