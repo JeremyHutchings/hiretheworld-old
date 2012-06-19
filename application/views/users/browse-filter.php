@@ -15,8 +15,8 @@
 	  		</div>
 	  		<div class="filterOptions">
 	  			<div class="all-categories">
-		  			<?= form_checkbox('all_categories', true, !empty($categoriesFilter['all'])) ?>
-		  			<?= form_label('All Categories', 'all-categories') ?>
+		  			<?= form_checkbox(array('name' => 'all_categories', 'id' => 'all_categories', 'value' => true, 'checked' => !empty($categoriesFilter['all']))) ?>
+		  			<?= form_label('All Categories', 'all_categories') ?>
 		  			<div class="skills-select<?=(empty($categoriesFilter['all']) ? ' hidden' : '')?>">
 		          <select class="skills-dropdown" multiple="multiple" name="all_skills[]" data-placeholder="Choose Skills" style="width:170px;">
 		            <? foreach($skillObject->skillsWithUsers() as $skill): ?>
@@ -28,7 +28,7 @@
 	  			<? foreach ($categories as $category): ?>
 	  				<? if($category->id != 41): //exclude other ?>
 		  				<div class="category-select">
-			  				<?= form_checkbox(array('name' => 'categories['.$category->id.']', 'value' => true, 'class' => 'category-checkbox', 'checked' => !empty($categoriesFilter[$category->id]))) ?>
+			  				<?= form_checkbox(array('name' => 'categories['.$category->id.']', 'id' => 'categories['.$category->id.']', 'value' => true, 'class' => 'category-checkbox', 'checked' => !empty($categoriesFilter[$category->id]))) ?>
 			  				<?= form_label($category->name, 'categories['.$category->id.']', array('class' => 'category-label')) ?>
 			  				<div class="skills-select<?=(empty($categoriesFilter[$category->id]) ? ' hidden' : '')?>">
 				          <select class="skills-dropdown" multiple="multiple" name="<?= 'skills['.$category->id.'][]' ?>" data-placeholder="Choose Skills" style="width:170px;">
