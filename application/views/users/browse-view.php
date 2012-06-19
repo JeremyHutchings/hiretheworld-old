@@ -26,7 +26,7 @@
 				<div class="frame grey cta-widget double span-18 last">
 				  <div class="span-8 append-half">
 				    <h4>Talk it over with the Experts:</h4>
-				    <p><img src="/mkt/images/team-pics/evan_duxbury_100x100.jpg" alt="" class="avatar" />Have a free, no obligation chat with one of our friendly outsourcing experts:<br /><br /></p>
+				    <p><img src="/mkt/images/team-pics/andrew_king_100x100.jpg" alt="" class="avatar" />Have a free, no obligation chat with one of our friendly outsourcing experts:<br /><br /></p>
 				    <p title="Call us anytime. We're around from 9am - 5pm PST, but you can leave a message anytime and we'll get right back to you ;)">1-888-771-9675</p>
 				    <p class="align-right"><a href="mailto:andrew@hiretheworld.com">andrew@hiretheworld.com</a></p>
 				  </div>
