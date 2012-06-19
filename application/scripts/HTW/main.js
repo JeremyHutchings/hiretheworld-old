@@ -319,6 +319,34 @@ function replaceDummyButtons()
   }
 }
 
+/**
+ * This function makes sure that the field in question contains only
+ * numeric data, and if it doesn't, erases all non-numeric characters.
+ */
+function validateNumericEntries()
+{
+  var value = $(this).val();
+  $(this).val(value.replace(/[^\d]/g,''));
+}
+
+function makeBadgeTooltips()
+{
+  $("img.badge").each(function(){
+    $(this).qtip({
+      content: $(this).next('.help-content').html(),
+      style: {
+        classes: 'ui-tooltip-dark ui-tooltip-tipsy'
+      },
+      position: {
+        my: 'left center',
+        at: 'right center'
+      },
+      show: 'mouseover',
+      hide: 'mouseout'
+    });
+  });
+}
+
 /*
  * Here lies the on-document-ready function.  Abandon hope all ye who enter here
  */
@@ -459,21 +487,8 @@ $(function() {
     $(this).find('img.normal').removeClass('hide');
   });
 
-  $("img.badge").each(function(){
-    $(this).qtip({
-      content: $(this).next('.help-content').html(),
-      style: {
-        classes: 'ui-tooltip-dark ui-tooltip-tipsy'
-      },
-      position: {
-        my: 'left center',
-        at: 'right center'
-      },
-      show: 'mouseover',
-      hide: 'mouseout'
-    });
-  });
-
+  makeBadgeTooltips();
+  
   // Event handler for clicking facebook-login buttons
   // anywhere
   $('.fb-login').click(function(ev) {

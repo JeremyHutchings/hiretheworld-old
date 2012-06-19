@@ -1,0 +1,11 @@
+#simplemodal-container a.modalCloseImg {
+	background:url(/application/images/icon/vid-x.png) no-repeat; /* adjust url as required */
+	width:30px;
+	height:30px;
+	display:inline;
+	z-index:3200;
+	position:absolute;
+	top:-8px;
+	right:-8px;
+	cursor:pointer;
+}

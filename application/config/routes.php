@@ -51,6 +51,8 @@ $route['notification/(:num)'] = "notifications/read/$1";
 $route['start-a-contest'] = "home/startContest";
 
 $route['browse'] = "projects/browse";
+$route['browse/people'] = 'users/browse';
+$route['browse/people/(:any)'] = 'users/browse/$1';
 $route['browse/(:any)'] = "projects/browse/$1";
 
 $route['feed/(:any)'] = "projects/feed/$1";
