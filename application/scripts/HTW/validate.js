@@ -115,7 +115,20 @@ function feedbackPlacement(error, element, style, original_element) {
 
   // if the element is in a fallr show the error over everything else
   var fallr = elem.parents('#fallr-wrapper').length;
-  var container = (fallr) ? elem.parents('#fallr-wrapper').parents('body') : elem.closest('.container');
+  var simplemodal = elem.parents("#simplemodal-container").length
+  var container;
+  if(fallr)
+  {
+    container = elem.parents('#fallr-wrapper').parents('body');
+  } 
+  else if(simplemodal)
+  {
+    container = elem.parents('#simplemodal-container').parents('body');
+  }
+  else
+  {
+    container = elem.closest('.container');
+  }
 
   elem.qtip({
     overwrite: false,
