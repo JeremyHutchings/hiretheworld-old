@@ -42,7 +42,7 @@ function getTotalCreditCardCharge(){
 $(function()
 {
 
-	$('.contract-body input').each(function()
+	$('.contract-body input,.contract-body textarea').each(function()
 	{
 		$(this).keydown(function()
 		{
@@ -375,4 +375,25 @@ $(function()
   }
 
   validateNewCreditCardForm($('form#payment-form'));
+
+  $('a.file-remover').live('click', fileRemover);
+
+  $('input[name="attachment"]').live('change', function(ev){
+    ev.preventDefault();
+    $('form#contract-form').ajaxSubmit({
+      url: baseURL+'freelance/applications/ajaxSaveCoverLetter',
+      dataType: 'json',
+      success: function(data) {
+        if(data.success)
+        {
+          fileAdderShort(data);
+        }
+        else
+        {
+          if( data.message )
+            showMessage(data.message);
+        }
+      }
+    });
+  });
 });

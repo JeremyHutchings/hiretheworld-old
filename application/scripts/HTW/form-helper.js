@@ -115,6 +115,17 @@ function fileAdder(data){
     +'</div>');
   }
 
+// Adds a div for a given file description. Is used for multiple files upload
+// Returns a shorter div than the above function.
+function fileAdderShort(data){
+  $('input[name="attachment"]').val('');
+  $('div#files-container').append(
+     '<div class="span-9 last file">'
+    +'<a href="'+data.file.link+'" class="file" target="_blank">'+data.file.name+'</a>&nbsp;'
+    +'<a href="#" class="file-remover" id="'+data.file.id+'">(-) Remove file</a>'
+    +'</div>');
+  }
+
 // Display help tooltips on hover for controls that have the .help class
 // Fetch tooltip content from the next element with a .help-content class
 $('.help').each(function(index){

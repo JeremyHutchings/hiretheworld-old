@@ -761,6 +761,25 @@ class Contract extends BaseModel
   }
 
   /**
+   * returns files related to cover letters (or the first comment on an application).
+   */
+  public function coverLetterFiles()
+  {
+    $ci = & get_instance();
+    $file = $ci->load->model_temp('file');
+    $comment = $ci->load->model_temp('comment');
+
+    $comments = $comment->application($this, array('comments.date'=>'desc'), array('comments.user_id'=> $this->auth_user->id), 1);
+
+    if(count($comments) > 0)
+    {
+      $comment->load($comments[0]);
+      return $comment->files();
+    }
+    return false;
+  }
+
+  /**
    * changeTerms
    *
    * creates a new contract terms record for current application.
