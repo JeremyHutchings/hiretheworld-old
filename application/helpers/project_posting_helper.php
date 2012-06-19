@@ -7,6 +7,13 @@
    */
   function getPosting($project, $showStatus = true)
   {
-  	$subcategory = $this->subcategory();
-    $category = $subcategory->category();
+    $ci = &get_instance();
+
+    $data['project'] = $project;
+    $data['showStatus'] = $showStatus;
+
+    $data['dt_user'] = $ci->load->model_temp('dt_user');
+    $data['user_filter'] = $ci->load->model_temp('userfilter');
+
+    $ci->load->view('projects/project-posting', $data);
   }

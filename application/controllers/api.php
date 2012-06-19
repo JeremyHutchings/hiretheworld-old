@@ -483,9 +483,10 @@ class Api extends CI_Controller
     if(empty($job_id))
       return;
     $this->load->model( 'job', 'job', true );
+    $this->load->helper('project_posting');
     $this->job->read($job_id);
     if(empty($this->job->title))
       return;
-    echo $this->job->getPosting();
+    echo getPosting($this->job->systemproject());
   }
 }

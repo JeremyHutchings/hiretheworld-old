@@ -2033,16 +2033,4 @@ class Job extends BaseProject
     $ci->load->model_only('socialincentive');
     return count( socialincentive::forJob($this) ) > 0;
   }
-
-  /**
-   * Returns the html for a project posting for this job
-   * Todo: load view instead of outputting html
-   *
-   * @return  html string
-   */
-  public function getPosting($showStatus = true)
-  {
-    $subcategory = $this->subcategory();
-    $category = $subcategory->category();
-  }
 }

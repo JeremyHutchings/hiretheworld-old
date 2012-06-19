@@ -52,11 +52,13 @@
   margin:10px;
 }
 
-#browse .skills-select {
+#browse .skills-select,
+#browse .contest-type-select {
   margin-left:20px;
 }
 
-#browse label.category-label {
+#browse label.category-label,
+#browse label.contest-type-label {
   font-weight: normal;
 }
 
@@ -105,4 +107,8 @@
   color: #ccc;
   font-family: 'Gochi Hand', cursive;
   font-weight: bold;
+}
+
+#browse #filters-sidebar {
+  margin-left:10px;
 }

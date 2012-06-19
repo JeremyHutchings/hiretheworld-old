@@ -1,81 +1,5 @@
 var base_url = $('#base_url').val() + 'projects/newBrowse/' + $('input[name="filter_name"]').val() +'/';
 
-function sendSearchToGoogleAnalytics() {
-  var cat_string = '';
-  var skill_string = '';
-  var country_string = '';
-  var hourly_string = '"bp_hourly":"' + $('input[name="hourly_range"]').val() + '"';
-
-  if($('input[name="all_categories"]').is(':checked')) {
-    cat_string = '"bp_cat": "all"';
-    $('input[name="all_categories"]').siblings('.skills-select').children('.skills-dropdown').children('option:selected').each(function () {
-      if(skill_string.length == 0) {
-        skill_string += '"bp_skill":"' + $(this).text() + '"';
-      } else {
-        skill_string += ',"bp_skill":"' + $(this).text() + '"';
-      }
-    });
-  } else {
-    $('.category-checkbox:checked').each(function () {
-      if(cat_string.length == 0) {
-        cat_string += '"bp_cat":"' + $('label[for="' + $(this).attr('name') + '"]').text() + '"';
-      } else {
-        cat_string += ',"bp_cat":"' + $('label[for="' + $(this).attr('name') + '"]').text() + '"';
-      }
-      $(this).siblings('.skills-select').children('.skills-dropdown').children('option:selected').each(function () {
-        if(skill_string.length == 0) {
-        skill_string += '"bp_skill":"' + $(this).text() + '"';
-      } else {
-        skill_string += ',"bp_skill":"' + $(this).text() + '"';
-      }
-      });
-    });
-  }
-
-  $('#countries-list option:selected').each(function () {
-    if(country_string.length == 0) {
-      country_string += '"bp_country":"' + $(this).text() + '"';
-    } else {
-      country_string += ',"bp_skill":"' + $(this).text() + '"';
-    }
-  });
-
-  var filter_string = '?hourly-rate=' + encodeURI(hourly_string);
-  var kmfilter_string = hourly_string;
-  if(cat_string.length > 0) {
-    filter_string += '&cat=' + encodeURI(cat_string);
-    kmfilter_string += ',' + cat_string;
-  }
-  if(skill_string.length > 0) {
-    filter_string += '&skill=' + encodeURI(skill_string);
-    kmfilter_string += ',' + skill_string;
-  }
-  if(country_string.length > 0) {
-    filter_string += '&country=' + encodeURI(country_string);
-    kmfilter_string += ',' + country_string;
-  }
-
-  if(typeof _gaq != "undefined" && typeof _kmq != "undefined") {
-    _gaq.push(['_trackPageview', '/browse-people'+filter_string]);
-
-    _kmq.push(['record', 'Browse People Filter Change', '{' + kmfilter_string + '}']);
-
-    if(cat_string.length > 0 && cat_string !== 'all') {
-      _kmq.push(['record', 'Browse People Category Change', '{' + cat_string + '}']);
-    }
-    if(skill_string.length > 0) {
-      _kmq.push(['record', 'Browse People Skill Change', '{' + skill_string + '}']);
-    }
-    if(country_string.length > 0) {
-      _kmq.push(['record', 'Browse People Country Change', '{' + country_string + '}']);
-    }
-    if(hourly_string !== '0,200') {
-      _kmq.push(['record', 'Browse People Rate Change', '{' + hourly_string + '}']);
-    }
-    
-  }
-}
-
 function update(page_url) {
   $('#ajax-loader').modal({
     close: false,
@@ -83,13 +7,16 @@ function update(page_url) {
     maxWidth: 120
   });
 
-  sendSearchToGoogleAnalytics();
-
-  $.post(page_url, $("#filter-form").serialize(), function(data) {
-    $('#user-list').html($(data).find('#user-list').html());
+  $("#filter-form").ajaxSubmit({url: $('#base_url').val() + 'ajax/viewPost', dataType: 'json', success: function(data) {
+    console.log(data);
     $.modal.close();
-    setupSocialHandlers();
-  });
+  }});
+
+  // $.post(base_url, $("#filter-form").serialize(), function(data) {
+  //   $('#user-list').html($(data).find('#user-list').html());
+  //   $.modal.close();
+  //   setupSocialHandlers();
+  // });
 }
 
 $(function () {
@@ -167,10 +94,31 @@ $(function () {
     }
   });
 
+  $('input[name="design_contests"]').click(function () {
+    if(this.checked) {
+      $('.contest-type-select').slideDown('fast');
+    } else {
+      $('.contest-type-select').slideUp('fast');
+    }
+    update(base_url + '1/');
+  });
+
+  $('.contest-type-checkbox, input[name="open"], input[name="closed"]').click(function () {
+    update(base_url + '1/');
+  });
+
   if(typeof _kmq != "undefined") {
     _kmq.push(['record', 'Visited Browse People']);
   }
 
-  update(base_url + $('input[name="page_number"]').val() + '/');
+  $('.expand-all').live('click', function (ev) {
+    $('.public-description').slideDown('fast');
+  });
+
+  $('.collapse-all').live('click', function (ev) {
+    $('.public-description').slideUp('fast');
+  });
+
+  //update(base_url + $('input[name="page_number"]').val() + '/');
 
 });

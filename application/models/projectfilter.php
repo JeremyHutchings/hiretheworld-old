@@ -17,15 +17,17 @@ class ProjectFilter extends BaseModel
   /** @var string */
   var $name;
   /** @var string - json object */
+  var $contest_types;
+  /** @var string - json object */
   var $categories;
   /** @var string - json object */
   var $skills;
-  /** @var string - json object */
-  var $countries;
   /** @var integer */
-  var $min_hourly;
+  var $min_budget;
   /** @var integer */
-  var $max_hourly;
+  var $max_budget;
+  /** @var integer */
+  var $status;
 
   // Any NON-DB Attribute MUST start with _
   /** @var string table name */
