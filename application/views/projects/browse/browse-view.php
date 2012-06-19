@@ -7,6 +7,8 @@
     </div>
     <div class="span-14 last" id="user-list">
       <h1>Browse Projects</h1>
+      <?= form_hidden('expand-img', site_url('application/images/icon/expand.png')) ?>
+      <?= form_hidden('collapse-img', site_url('application/images/icon/collapse.png')) ?>
       <? if( true /*$this->pagination->total_rows > 0*/): ?>
       <div>
         <a href="#" class="action multi-click small expand-all">Expand All</a>

@@ -112,11 +112,15 @@ $(function () {
   }
 
   $('.expand-all').live('click', function (ev) {
-    $('.public-description').slideDown('fast');
+    $('.description-toggler').each(function (ev) {
+      expandDescription(this);
+    });
   });
 
   $('.collapse-all').live('click', function (ev) {
-    $('.public-description').slideUp('fast');
+    $('.description-toggler').each(function (ev) {
+      collapseDescription(this);
+    });
   });
 
   //update(base_url + $('input[name="page_number"]').val() + '/');
