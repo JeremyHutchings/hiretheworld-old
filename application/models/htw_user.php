@@ -345,6 +345,7 @@ class HTW_User extends BaseModel
 
       if( !empty($onlyNew) and $onlyNew == 'on' )
       {
+        unset($conditions['active_employer']);
         $conditions['new_active_employer'] = array('sql' => "(
           not exists (
             select * from reports_employers where reports_employers.user_id = users.id
@@ -355,10 +356,32 @@ class HTW_User extends BaseModel
 
       if( !empty($onlyRepeat) and $onlyRepeat == 'on' )
       {
+        unset($conditions['active_employer']);
         $conditions['new_active_employer'] = array('sql' => "(
           exists (
-            select * from reports_employers where reports_employers.user_id = users.id
-             and date(reports_employers.date) < '{$minDate}'
+            select *
+              from ledger l
+            where l.credit = 0
+              and l.status = 1
+              and l.type IN (0, 16)
+              and (l.x_user_id is null or l.user_id != l.x_user_id) and l.x_project_id is not null
+              and l.user_id IS NOT NULL
+              and (l.attr & 32768 = 0)
+              and date(l.modified) >= '{$minDate}' and date(l.modified) <= '{$maxDate}'
+              and l.user_id = users.id
+              and exists
+              (
+                select l2.user_id
+                from ledger l2
+                where l2.credit = 0
+                  and l2.status = 1
+                  and l2.type IN (0, 16)
+                  and (l2.x_user_id is null or l2.user_id!=l2.x_user_id) and l2.x_project_id is not null
+                  and l2.user_id IS NOT NULL
+                  and l2.user_id = l.user_id
+                  and (l2.attr & 32768 = 0)
+                  and date_format(l2.modified, '%Y-%m') < date_format(l.modified, '%Y-%m')
+              )
           )
         )");
       }
@@ -5049,59 +5072,6 @@ class HTW_User extends BaseModel
       $niche_array[] = $row->mkt_metadata_niche_id;
     }
     return $niche_array;
-  }
-
-
-  /**
-   * Returns an HTML fragment containing the mini-profile for this user.
-   *
-   * @param  boolean $scalable_content If true, featured skills will link to scalable content pages, if not, they link to freelancer search by skill
-   * @param  boolean $earned           Do you want to display the Total Earned?
-   * @param  string  $target           Applies the target attribute to the links in the mini-profile
-   * @return string                    HTML fragment containing the mini-profile
-   */
-  public function getMiniProfile($scalable_content = false, $earned = true, $target = '')
-  {
-
-    $this->load->helper('text');
-
-    $country = $this->address()->country();
-    $skills = '';
-    $badge = $this->getBadge('htw-approved');
-    $featuredSkills = $this->getFeaturedSkills();
-    $skillsCount = count($featuredSkills);
-
-    $miniDescription = (!empty($this->keyword_description) ? $this->keyword_description : $this->about);
-    $miniDescription = character_limiter($miniDescription, 128);
-
-    foreach ($featuredSkills as $index => $skill)
-    {
-      $skills.='<a href="'.($scalable_content ? site_url('skill/'.$skill->skill_url) : site_url('contractors/browse-by-category/featured_skill/'.$skill->id)).'" class="action yellow small'.($index == $skillsCount-1 ? ' last' : '').'">'.$skill->name.'</a> ';
-    }
-    return '<div class="mini-profile frame grey" itemscope itemtype="http://schema.org/Person">
-            <a href="'.site_url('profile').$this->user_name.'/?hire=true#hire-me" itemprop="url"'.(!empty($target) ? ' target="'.$target.'" ' : '').'>
-              <div class="hire-me"></div>
-              <div class="avatar span-3">
-                <img src="'.$this->avatar(70).'" alt="" class="left" itemprop="image" />
-                '.($badge ? '<img src="'.$badge->url().'" class="badge" />
-                  <div class="help-content hidden">'.$badge->_html->description.'</div>' : '').
-              '</div>
-              <div class="left">
-                <h3 itemprop="name">'.$this->displayName(false).'</h3><br class="clear"/>
-                <span itemprop="address" itemscope="" itemtype="http://schema.org/PostalAddress">
-                  <img src="'.site_url('application/images/flags').$country->flag().'" alt="" class="flag" />
-                  <span itemprop="addressCountry">'.$country->name.'</span>
-                  <p>Hourly Rate: '.money($this->hourly_rate).($earned ? '&nbsp;|&nbsp;Total Earned: '.money($this->totalEarned()) : '').'</p>
-                </span>
-                '.starRating(round($this->feedbackScore('provider'),0)).'
-              </div>
-              <p class="about left">'.$miniDescription.'</p>
-              <hr>
-            </a>
-            <div class="skills">'.
-            $skills
-            .'</div>
-          </div>';
   }
 
   /**

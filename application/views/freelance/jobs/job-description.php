@@ -53,32 +53,20 @@
         </div>
 
         <div class="prepend-top append-bottom span-17 append-6">
-          <?= form_label('Specify the detailed project requirements. Be clear and concise about what kind of help you\'re looking for:','description') ?>
+          <?= form_label("Specify the detailed project requirements") ?>
+
           <?= zenhelp('description', 'What does the task involve? Describe:
             <ul><li>Detailed project responsibilities and requirements</li>
                 <li>Your expected timeline </li>
                 <li>What portfolio items or work samples you\'re looking for</li></ul>
             <p>Click <a href="http://hiretheworld.zendesk.com/entries/20296186-writing-an-effective-job-title">here</a> for more information</p>
-            <p>Note: To protect you from spam we ask that project postings not include any form of contact information</p>') ?>
+            <p>Note: To protect you from spam we ask that project postings not include any form of contact information</p>') ?><br />
+
           <?= form_textarea( array(
             'id' => 'description',
             'name' => 'description',
             'class' => 'required jesusbig'
           ), $job->description ) ?>
-        </div>
-
-        <div class="append-bottom span-17 append-6">
-          <?= form_label('Describe what the end deliverables are for your project:','deliverables') ?>
-          <?= zenhelp('deliverables', 'When the project is finished, what will it be? Describe:
-              <ul><li>File type</li>
-                <li>Functionality</li>
-                <li>Other relevant characteristics</li></ul>
-              Click <a href="http://hiretheworld.zendesk.com/entries/20296186-writing-an-effective-job-title">here</a> for more information') ?>
-          <?= form_textarea( array(
-            'id' => 'deliverables',
-            'name' => 'deliverables',
-            'class' => 'required jesusbig'
-          ), $job->deliverables) ?>
         </div>
 
         <div class="append-bottom span-13 append-10">
@@ -157,7 +145,12 @@
 
           <div class="price hidden">
             <?= form_label('What is your '.$pricing_text, 'budget_general', array('class'=>'lite')) ?>
-            <span class="dollar">$</span>&nbsp;<?= form_input('budget_general', format_number($job->budget, 2), 'id="budget_general" class="currency price required"') ?> <span>USD</span>
+            <div class="clear">
+              <?= form_radio('flexible', 'n', $job->budget != null || empty($job->id), 'class="left"') ?><span class="dollar">$</span>&nbsp;<?= form_input('budget_general', format_number($job->budget, 2), 'id="budget_general" class="budget_general currency price required left"') ?> <span class="left">USD</span>
+            </div>
+            <div class="clear">
+              <?= form_radio('flexible', 'y', $job->budget == null && !empty($job->id) , 'id="flexible_y" class="left not-required"') ?><?= form_label("I'm flexible", 'flexible_y', array('class'=>'left not-required radio')) ?>
+            </div>
           </div>
         </div>
 
