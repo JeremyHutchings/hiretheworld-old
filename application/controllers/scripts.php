@@ -236,7 +236,9 @@ class Scripts extends CI_Controller {
   function reverseTransactions()
   {
     $this->load->model('ledger', 'ledger', true);
-    $txids = array(34085);
+    $trxids = $this->db->query("SELECT DISTINCT transaction_id FROM ledger WHERE invoice_id IN (SELECT id FROM invoices WHERE note LIKE '%you estimate your work for 60$ , so far i paid you 20$%' ORDER BY id DESC)")->result();
+    $trxids = extract_subelements_from_array($trxids, 'transaction_id');
+    $txids = $trxids;
 
     if (empty($txids))
     {

@@ -248,6 +248,22 @@ class UserFilter extends BaseModel
 
         };
         break;
+
+        // add autofilter for default show closed jobs from mkthome4 browse by category links
+        // note: does not need subcategories
+        case 'M' :
+        {
+          if ($tempCategory->read(array('id' => $number, 'fr_ready' => 1)))
+          {
+            $this->name = $tempCategory->name;
+            $this->global_status_mask = self::getStatusGroup('OPEN') | self::getStatusGroup('CLOSE');
+            $this->subcategory_list_freelance = json_encode(array($number => $number));
+
+            return true;
+          }
+
+        };
+        break;
       }
 
     }

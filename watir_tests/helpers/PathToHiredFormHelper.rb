@@ -6,8 +6,6 @@ module PathToHiredFormHelper
 
     fill_input $b.text_field(:id, 'description'), 'Lorizzle ipsum dolizzle shizznit amet'
 
-    fill_input $b.text_field(:id, 'deliverables'), 'ass adipiscing mofo. Nullam sapizzle velizzle, rizzle volutpizzle'
-
     auto_complete 'skills', 'Photoshop'
     auto_complete 'skills', 'Adobe Illustrator'
     auto_complete 'skills', 'ajax'
