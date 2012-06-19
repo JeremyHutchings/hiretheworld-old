@@ -4228,6 +4228,7 @@ class LedgerTest extends CIUnit_TestCase
       'users' => __CLASS__ . '/users',
       'payment_methods' => __CLASS__ . '/payment_methods',
       'projects' => __CLASS__ . '/projects',
+      'invoices' => __CLASS__ .'/invoices',
       'ledger' => __CLASS__ . '/ledger',
     ));
 
@@ -4583,6 +4584,7 @@ class LedgerTest extends CIUnit_TestCase
       'users' => __CLASS__ . '/users',
       'payment_methods' => __CLASS__ . '/payment_methods',
       'projects' => __CLASS__ . '/projects',
+      'invoices' => __CLASS__ .'/invoices',
       'ledger' => __CLASS__ . '/ledger',
     ));
 
@@ -4619,6 +4621,7 @@ class LedgerTest extends CIUnit_TestCase
       'users' => __CLASS__ . '/users',
       'payment_methods' => __CLASS__ . '/payment_methods',
       'projects' => __CLASS__ . '/projects',
+      'invoices' => __CLASS__ .'/invoices',
       'ledger' => __CLASS__ . '/ledger',
     ));
 
@@ -4660,6 +4663,7 @@ class LedgerTest extends CIUnit_TestCase
       'users' => __CLASS__ . '/users',
       'payment_methods' => __CLASS__ . '/payment_methods',
       'projects' => __CLASS__ . '/projects',
+      'invoices' => __CLASS__ .'/invoices',
       'ledger' => __CLASS__ . '/ledger',
     ));
 
@@ -4703,6 +4707,7 @@ class LedgerTest extends CIUnit_TestCase
       'users' => __CLASS__ . '/users',
       'payment_methods' => __CLASS__ . '/payment_methods',
       'projects' => __CLASS__ . '/projects',
+      'invoices' => __CLASS__ .'/invoices',
       'ledger' => __CLASS__ . '/ledger',
     ));
 
@@ -4746,6 +4751,7 @@ class LedgerTest extends CIUnit_TestCase
       'users' => __CLASS__ . '/users',
       'payment_methods' => __CLASS__ . '/payment_methods',
       'projects' => __CLASS__ . '/projects',
+      'invoices' => __CLASS__ .'/invoices',
       'ledger' => __CLASS__ . '/ledger_real_01',
     ));
 
@@ -4768,6 +4774,7 @@ class LedgerTest extends CIUnit_TestCase
       'users' => __CLASS__ . '/users',
       'payment_methods' => __CLASS__ . '/payment_methods',
       'projects' => __CLASS__ . '/projects',
+      'invoices' => __CLASS__ .'/invoices',
       'ledger' => __CLASS__ . '/ledger_real_02',
     ));
 
@@ -4791,6 +4798,7 @@ class LedgerTest extends CIUnit_TestCase
       'users' => __CLASS__ . '/users',
       'payment_methods' => __CLASS__ . '/payment_methods',
       'projects' => __CLASS__ . '/projects',
+      'invoices' => __CLASS__ .'/invoices',
       'ledger' => __CLASS__ . '/ledger_real_03',
     ));
 
@@ -4817,6 +4825,7 @@ class LedgerTest extends CIUnit_TestCase
       'users' => __CLASS__ . '/users',
       'payment_methods' => __CLASS__ . '/payment_methods',
       'projects' => __CLASS__ . '/projects',
+      'invoices' => __CLASS__ .'/invoices',
       'ledger' => __CLASS__ . '/ledger',
     ));
 
@@ -4854,6 +4863,7 @@ class LedgerTest extends CIUnit_TestCase
       'users' => __CLASS__ . '/users',
       'payment_methods' => __CLASS__ . '/payment_methods',
       'projects' => __CLASS__ . '/projects',
+      'invoices' => __CLASS__ .'/invoices',
       'ledger' => __CLASS__ . '/ledger',
     ));
 
@@ -4891,6 +4901,7 @@ class LedgerTest extends CIUnit_TestCase
       'users' => __CLASS__ . '/users',
       'payment_methods' => __CLASS__ . '/payment_methods',
       'projects' => __CLASS__ . '/projects',
+      'invoices' => __CLASS__ .'/invoices',
       'ledger' => __CLASS__ . '/ledger',
     ));
 
@@ -4929,6 +4940,7 @@ class LedgerTest extends CIUnit_TestCase
       'users' => __CLASS__ . '/users',
       'payment_methods' => __CLASS__ . '/payment_methods',
       'projects' => __CLASS__ . '/projects',
+      'invoices' => __CLASS__ .'/invoices',
       'ledger' => __CLASS__ . '/ledger',
     ));
 
@@ -4966,6 +4978,7 @@ class LedgerTest extends CIUnit_TestCase
       'users' => __CLASS__ . '/users',
       'payment_methods' => __CLASS__ . '/payment_methods',
       'projects' => __CLASS__ . '/projects',
+      'invoices' => __CLASS__ .'/invoices',
       'ledger' => __CLASS__ . '/ledger',
     ));
 
