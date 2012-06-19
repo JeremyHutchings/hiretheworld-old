@@ -394,9 +394,11 @@
         </div>
 
         <div class = "span-22 header-lg last">
-          <a href="<?= profileLink($candidate) ?>" title="view candidate"><strong><?= $candidate->_html->displayName(false) ?></strong></a>,
-          <?= $candidate->_html->title ?>
-          <h2 class="span-5 right">Invited</h2>
+          <div class="span-19 last">
+            <a href="<?= profileLink($candidate) ?>" title="view candidate"><strong><?= $candidate->_html->displayName(false) ?></strong></a>,
+            <?= $candidate->_html->title ?>
+          </div>
+          <h2 class="span-3 right">Invited</h2>
         </div>
 
         <div class = "span-22 last">
