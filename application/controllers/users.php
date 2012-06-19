@@ -2507,7 +2507,7 @@ class Users extends CI_Controller {
       $this->load->model('withdrawalmethod');
 
       // Check to see if there are enough credits to withdraw
-      if( $this->auth_user->withdrawable() >= $this->input->post('amount') )
+      if( $this->auth_user->withdrawable() >= $this->input->post('amount') &&  $this->input->post('amount') > 0 )
       {
         $this->load->library('operation');
         // If Admin is withdrawing on behalf of the user,

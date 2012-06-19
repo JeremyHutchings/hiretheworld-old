@@ -50,7 +50,7 @@ $(function()
     var amount = $('input[name="sub_amount"]').val();
     var fee = $('input[name="fee"][type="hidden"]').val();
     var total = parseFloat(amount) + parseFloat(fee);
-    if( isNaN(total) )
+    if( isNaN(total) || total < 0 )
       total = 0;
     $('input[name="amount"][type="hidden"]').val(total);
     $('div#total').text('$'+total.toFixed(2));

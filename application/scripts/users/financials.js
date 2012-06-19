@@ -9,7 +9,13 @@ $(function()
       amount:
       {
         number: true,
-        max: total_balance
+        max: total_balance,
+        min: 0
+      },
+      sub_amount:
+      {
+        number: true,
+        min: 0
       },
       answer:
       {
