@@ -23,3 +23,9 @@ UPDATE categories SET category_url = 'sales-marketing' WHERE id = 8;
 UPDATE categories SET category_url = 'business-accounting-legal' WHERE id = 9;
 UPDATE categories SET category_url = 'other' WHERE id = 41;
 UPDATE categories SET category_url = 'graphic-design' WHERE id = 25;
+
+DELETE FROM routes WHERE id IN (11827, 11828, 14, 15, 16);
+DELETE FROM routes WHERE uri LIKE "%contractor/%";
+INSERT INTO routes (`id`,`uri`,`uri_length`,`priority`,`subsystem`,`mode`,`key`,`target`,`access_count`,`access_time`,`auto`) VALUES ( NULL,'contractors/browse-by-category','30','0','0','301','/contractors/browse-by-category/','browse/people','0',NULL,'0');
+INSERT INTO routes (`id`,`uri`,`uri_length`,`priority`,`subsystem`,`mode`,`key`,`target`,`access_count`,`access_time`,`auto`) VALUES ( NULL,'contractors/browse-by-category','30','0','0','301','/contractors/browse-by-category/.*/','browse/people','0',NULL,'0');
+INSERT INTO routes (`id`,`uri`,`uri_length`,`priority`,`subsystem`,`mode`,`key`,`target`,`access_count`,`access_time`,`auto`) VALUES ( NULL,'contractor','30','0','0','301','/contractor/.*/','browse/people','0',NULL,'0');
