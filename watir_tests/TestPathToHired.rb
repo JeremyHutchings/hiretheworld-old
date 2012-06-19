@@ -661,7 +661,6 @@ class TestPathToHired < Test::Unit::TestCase
     assert_equal 'Magic/More Magic Job', $b.text_field(:id, 'title').value
     assert_true $b.div(:id, 'consider-contest').visible?
     assert_equal 'Lorizzle ipsum dolizzle shizznit amet', $b.text_field(:id, 'description').value
-    assert_equal 'ass adipiscing mofo. Nullam sapizzle velizzle, rizzle volutpizzle', $b.text_field(:id, 'deliverables').value
     
     assert_true multiselect_selected 'skills', 'Photoshop'
     assert_true multiselect_selected 'skills', 'Illustrator'
