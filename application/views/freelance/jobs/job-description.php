@@ -62,14 +62,6 @@
             <p>Click <a href="http://hiretheworld.zendesk.com/entries/20296186-writing-an-effective-job-title">here</a> for more information</p>
             <p>Note: To protect you from spam we ask that project postings not include any form of contact information</p>') ?><br />
 
-          <?= form_label("Specify the end deliverables for your project") ?>
-
-          <?= zenhelp('deliverables', 'When the project is finished, what will it be? Describe:
-              <ul><li>File type</li>
-                <li>Functionality</li>
-                <li>Other relevant characteristics</li></ul>
-              Click <a href="http://hiretheworld.zendesk.com/entries/20296186-writing-an-effective-job-title">here</a> for more information') ?><br />
-
           <?= form_textarea( array(
             'id' => 'description',
             'name' => 'description',
@@ -153,7 +145,12 @@
 
           <div class="price hidden">
             <?= form_label('What is your '.$pricing_text, 'budget_general', array('class'=>'lite')) ?>
-            <span class="dollar">$</span>&nbsp;<?= form_input('budget_general', format_number($job->budget, 2), 'id="budget_general" class="currency price required"') ?> <span>USD</span>
+            <div class="clear">
+              <?= form_radio('flexible', 'n', $job->budget != null || empty($job->id), 'class="left"') ?><span class="dollar">$</span>&nbsp;<?= form_input('budget_general', format_number($job->budget, 2), 'id="budget_general" class="budget_general currency price required left"') ?> <span class="left">USD</span>
+            </div>
+            <div class="clear">
+              <?= form_radio('flexible', 'y', $job->budget == null && !empty($job->id) , 'id="flexible_y" class="left not-required"') ?><?= form_label("I'm flexible", 'flexible_y', array('class'=>'left not-required radio')) ?>
+            </div>
           </div>
         </div>
 
