@@ -2373,7 +2373,7 @@ class Admin extends CI_Controller {
   {
     if( $this->auth_user->isAdministrator() )
     {
-
+      $this->load->helper('form');
       $this->load->model('notification', 'notification', true);
 
     // This part handles reloading the different forms for
