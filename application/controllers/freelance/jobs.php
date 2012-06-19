@@ -549,6 +549,12 @@ class Jobs extends CI_Controller {
       $this->job->estimated_end_date = date('Y-m-d H:i:s', strtotime('+' . contract_terms::$_DELIVERY_DAYS[$this->job->duration] . ' days', strtotime($start)));
     }
 
+    $flexible = $this->input->post('flexible');
+    if( $flexible == 'y' )
+    {
+      $this->job->budget = '(null)';
+    }
+
     // If the job doesn't exist yet, set the budget type
     // to basic
 
@@ -1026,6 +1032,25 @@ class Jobs extends CI_Controller {
     else
     {
       $this->session->set_usermsg(9, 'Sorry, only administrators and Yoda can use this function.');
+      redirect('users/login');
+    }
+  }
+
+  public function adminReview($id)
+  {
+    if( $this->auth_user->isAdministrator())
+    {
+      $this->job->read($id);
+
+      $this->job->reviewed();
+      $this->job->logMessage(Job::$_LOG_TYPES['job_reviewed']);
+      $this->session->set_usermsg(2, "You have reviewed ".$this->job->title.".");
+
+      redirect('admin/jobs');
+    }
+    else
+    {
+      $this->session->set_usermsg(9, 'Sorry, only administrators and Captain Sisko can use this function.');
       redirect('users/login');
     }
   }

@@ -51,6 +51,12 @@ class Home extends CI_Controller {
         return;
       }
 
+      if ( $this->auth_user->hasRole('provider') && $this->auth_user->mustSee('expectations') )
+      {
+        redirect('home/expPage');
+        return;
+      }
+
       $this->session->unset_userdata('action', null);
 
       $this->load->model('fr_user', 'fr_user', true);
@@ -96,10 +102,15 @@ class Home extends CI_Controller {
       $data['jobObject'] = $this->job;
       $data['assignmentObject'] = $this->assignment;
 
-      if( !$this->auth_user->hasRole('provider') and !$this->auth_user->hasRole('client') )
+      if ( !$this->auth_user->hasRole('provider') and !$this->auth_user->hasRole('client') )
+      {
         $data['view'] = 'users/home-choose';
+      }
       else
+      {
         $data['view'] = 'users/home';
+
+      }
 
       $data['assets'] = get_assets('users/home');
       $data['page_title'] ='My Home';
@@ -129,6 +140,30 @@ class Home extends CI_Controller {
     $data['view'] = 'users/home-freelance';
     $data['assets'] = get_assets('users/home-freelance');
     $data['page_title'] ='My Home';
+    $data['page_description'] = '';
+    $data['sidebar'] = '';
+
+    $this->load->view('includes/main', $data);
+  }
+
+  public function expPage($jobid = null, $application_id = null)
+  {
+    $data['view'] = '/users/expectations-page';
+    $data['assets'] = get_assets('users/expectations-page');
+    $data['job_id'] = '';
+    $data['application_id'] = '';
+
+    if (!empty($jobid))
+    {
+      $data['job_id'] = $jobid;
+    }
+
+    if (!empty($application_id))
+    {
+      $data['application_id'] = $application_id;
+    }
+
+    $data['page_title'] ='Expectations of HireTheWorld';
     $data['page_description'] = '';
     $data['sidebar'] = '';
 

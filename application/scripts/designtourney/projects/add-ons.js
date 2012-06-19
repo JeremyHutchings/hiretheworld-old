@@ -53,14 +53,14 @@ $(function()
   setupPrizes();
 
   $('#nda').click(function(ev) {
-    if( $('#see').length ) {
-      if( $(this).is(':checked') ) {
-        $('#see').attr('checked', true).attr('disabled', true);
+      if( $('#see').length) {
+        if( $(this).is(':checked') ) {
+          $('#see').attr('checked', true).attr('disabled', true);
+        }
+        else {
+          $('#see').attr('checked', false).attr('disabled', false);
+        }
       }
-      else {
-        $('#see').attr('checked', false).attr('disabled', false);
-      }
-    }
   });
 })
 

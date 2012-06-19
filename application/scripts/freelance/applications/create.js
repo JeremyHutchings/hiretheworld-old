@@ -122,8 +122,12 @@ $(function(){
     var fee_rate = $('input[name="htw-fee-percent"]').val() * 1;
     var paid = bid * ( 1 - fee_rate );
     var htw_fee = bid *  fee_rate;
-    $('div#htw-fee').html('$'+htw_fee.toFixed(2)+getPaymentTail());
-    $('div#paid-to-contractor').html('$'+paid.toFixed(2)+getPaymentTail());
+
+    var fee_html = ( !isNaN(htw_fee) ) ? '$'+htw_fee.toFixed(2)+getPaymentTail() : '-';
+    var paid_html = ( !isNaN(paid) ) ? '$'+paid.toFixed(2)+getPaymentTail() : '-';
+
+    $('div#htw-fee').html(fee_html);
+    $('div#paid-to-contractor').html(paid_html);
   }).change(function(ev) {
     var bid = parseFloat($('input[name="bid"]').val().replace(/,/g, ''));
     $('input[name="bid"]').val(bid.toFixed(2));

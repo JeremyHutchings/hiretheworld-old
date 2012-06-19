@@ -199,9 +199,9 @@ class Admin extends CI_Controller {
             and l2.user_id IS NOT NULL
             and l2.user_id = l.user_id
             and (l2.attr & 32768 = 0)
-            and l2.modified < '{$dates->start_date}'
+            and date_format(l2.modified, '{$period->SQLkeyFormat}') < date_format(l.modified, '{$period->SQLkeyFormat}')
         )
-        GROUP BY date_format(l.modified, '{$period->SQLkeyFormat}') ASC
+        GROUP BY array_key ASC
      ")->result();
 
     $new_inactive_employers = $this->db->query("
