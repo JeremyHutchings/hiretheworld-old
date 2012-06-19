@@ -556,4 +556,49 @@ $(function() {
 
   $('textarea').autoResize();
 
+  $("a.login-link").live("click", function(ev) 
+  {
+    $.modal.close();
+    $("#login-form").modal();
+    ev.preventDefault();    
+  });
+
+  $("a.signup-link").live("click", function(ev) 
+  {
+    $.modal.close();
+    $("#signup-form").modal();
+    ev.preventDefault();
+  });
+
+  $('#login-form').live('submit', function(ev) 
+  {
+    ev.preventDefault();
+
+    if($('#login-form-form input[name=user_name]').val().length > 0 && $('#login-form-form input[name=password]').val().length > 0 )
+    {
+      $('#login-error').slideUp(100);
+      $('#login-form-form').ajaxSubmit({
+        dataType: 'json',
+        url: $('#base_url').val() + 'users/processLogin/false/true/',
+        type: 'POST',
+        success: function(data)
+        {
+          if(data.success)
+          {
+            window.location = $('#base_url').val() + 'freelance/jobs/pay/' + $('input[name="id"]').val();
+          }
+          else
+          {
+            $('#login-error').addClass('error').html("Invalid Username or Password").slideDown(100);
+          }
+          
+        },
+        error: function(data)
+        {
+          $('#login-error').addClass('error').html("Invalid Username or Password").slideDown(100);
+        },
+      });
+    }
+  });
+
 });

@@ -481,39 +481,50 @@ class Users extends CI_Controller {
       // Redirect admins directly to their page
       if ( $this->auth_user->isAdministrator() )
         redirect('home');
-      else if(!$ajax)
-      {
-        $prelogin_request_uri = $this->session->userdata('prelogin_request_uri');
-        $this->session->unset_userdata('prelogin_request_uri');
-
-        if ($prelogin_request_uri)
-        {
-          redirect($prelogin_request_uri);
-          exit;
-        }
-        if ($login_action == 'vanilla')
-        {
-          redirect('forum');
-          exit;
-        }
-        redirect();
-        exit;
-      }
       else
       {
-        $data['email'] = $this->auth_user->email_address;
-        $data['data'] = json_encode($data);
-        $this->load->view('ajax-response', $data);
+        if($ajax  != 'true')
+        {
+          $prelogin_request_uri = $this->session->userdata('prelogin_request_uri');
+          $this->session->unset_userdata('prelogin_request_uri');
+
+          if ($prelogin_request_uri)
+          {
+            redirect($prelogin_request_uri);
+            exit;
+          }
+          if ($login_action == 'vanilla')
+          {
+            redirect('forum');
+            exit;
+          }
+          redirect();
+          exit;
+        }
+        else
+        {
+          $data['success'] = true;
+          $data['email'] = $this->auth_user->email_address;
+          $data['data'] = json_encode($data);
+          $this->load->view('ajax-response', $data);
+        }
       }
+
     }
-    elseif($dropdown)
+    elseif($dropdown == 'true')
     {
       header('HTTP/1.0 500 Invalid username or password');
     }
-    else
+    elseif($ajax != 'true')
     {
       $this->session->set_usermsg(4, 'Invalid username or password');
       redirect('users/login/');
+    }
+    else
+    {
+      $data['success'] = false;
+      $data['data'] = json_encode($data);
+      $this->load->view('ajax-response', $data);
     }
   }
 

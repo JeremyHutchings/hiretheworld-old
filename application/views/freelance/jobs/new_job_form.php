@@ -49,5 +49,8 @@
     <div class="hidden" id="signup-form">
       <? $this->load->view('freelance/jobs/new_job_signup'); ?>
     </div>
+    <div class="hidden" id="login-form">
+      <? $this->load->view('forms/new_job_login'); ?>
+    </div>
   </div>
 </div>

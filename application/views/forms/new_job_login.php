@@ -1,0 +1,33 @@
+<form action="<?= site_url('users/processLogin/true/true') ?>" method="post" id="login-form-form" enctype="multipart/form-data">
+  <p class="right"><a class="signup-link" href="#" style="color: #06C;">Signup</a></p>
+  <h1>Login</h1>
+  <h3 class="hidden" id="login-error">Invalid Username or Password</h3>
+  <fieldset>
+    <ul>
+      <li class="fieldrow">
+        <?= form_input( array(
+          'id' => 'user_name',
+          'name' => 'user_name',
+          'class' => 'required',
+          'maxlength' => 60,
+          'placeholder' => 'Username'
+        ) ) ?>
+      </li>
+      <li class="fieldrow under">
+        <?= form_password( array(
+          'id' => 'password',
+          'name' => 'password',
+          'class' => 'required',
+          'maxlength' => 60,
+          'placeholder' => 'Password'
+        ) ) ?>
+      </li>
+    </ul>
+  </fieldset>
+    <?= form_submit( array(
+      'id' => 'log-in-button',
+      'name' => 'log-in-button',
+      'class' => 'action-right right',
+      'value' => 'Login'
+    ) ) ?>
+</form>

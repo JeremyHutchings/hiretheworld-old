@@ -1,5 +1,5 @@
 <form id="job-form" action="<?= site_url('freelance/jobs/save') ?>" method="post" enctype="multipart/form-data">
-  <p class="right"><a href="#" style="color: #06C;">Login</a></p>
+  <p class="right"><a class="login-link" href="#" style="color: #06C;">Login</a></p>
   <h1>Sign Up for Free</h1>
   <fieldset>
     <ul>
