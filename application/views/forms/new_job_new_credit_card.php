@@ -42,11 +42,11 @@
 
 <div class="frame span-10 credit_card">
   <div class="span-10 credit_card_bar">
-    <h4 class="credit-card-title">
-      Credit Card
-    </h4>
-    <img class="credit-card-image" src="http://placehold.it/50x25">
-    <img class="credit-card-image" src="http://placehold.it/50x25">
+    <h4 class="credit-card-title">New Payment Card</h4>
+    <div id="credit-card-icons">
+      <div class="credit-card-image visa grey"></div>
+      <div class="credit-card-image mastercard grey"></div>
+    </div>
   </div>
   <div class="prepend-1 span-9 prepend-top-small">
     <?= form_input( array('name'=>'cardNumber', 'spellcheck' => 'false', 'class'=>'limitedcreditcard required needed nosave cc-info forget creditcard digits', 'placeholder' => 'Credit Card Number', 'maxlength'=>'16') ) ?>
@@ -63,6 +63,9 @@
   </div>
 </div>
 
+<div id="american_express" class="hidden">
+  <p><img src="/application/images/credit-card-icons/large/amex-card-color-large.png" alt="" class="thumbnail">Sorry - sadly, we currently can't accept American Express on this page - if you need to pay via Amex, please contact us: 1-888-771-9675</p>
+</div>
 
 <div class="span-10 prepend-top">
   <div>

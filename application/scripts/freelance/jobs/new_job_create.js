@@ -418,17 +418,16 @@ $(function() {
   // event handler for picking a budget type for a job posting
   $('div.features a.action').click(function(ev) {
     ev.preventDefault();
-    // var next_url = $(this).attr('href');
+    var next_url = $(this).attr('href');
     $('input[name="budget_type_id"]').val( $(this).attr('id') );
-    // saveJob({
-    //   onSuccess: function() {
-    //     // window.location.href = next_url;
-        // $.fallr('show', { content:  $("#signup-form").html() } );
-        $("#signup-form").modal();
-    //   },
-    //   showLoader: true,
-    //   forced: true
-    // });
+    saveJob({
+      onSuccess: function() {
+        window.location.href = next_url;
+        // $("#signup-form").modal();
+      },
+      showLoader: true,
+      forced: true
+    });
   });
 
   // event handler for post My Job button
