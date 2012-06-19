@@ -165,7 +165,10 @@
   </ul>
 
   <? if( $this->auth_user->owns($job) ): ?>
-    <a href = "<?= site_url('contractors/browse-by-category/categories/'.$job->category_id) ?>" class = "action-tab invite'?>">Invite Freelancers</a>
+    <?=form_open('browse/people/'.$job->category()->category_url.'/') ?>
+      <?= form_hidden('invite',true) ?>
+      <a href = "#" class = "action-tab invite">Invite Freelancers</a>
+    <?=form_close() ?>
   <? endif ?>
 
 <? elseif( !isset($this->applying) and $this->job->allowApplication($this->auth_user) ): ?>
