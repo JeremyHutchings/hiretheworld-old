@@ -765,18 +765,23 @@ class Contract extends BaseModel
    */
   public function coverLetterFiles()
   {
-    $ci = & get_instance();
-    $file = $ci->load->model_temp('file');
-    $comment = $ci->load->model_temp('comment');
+    $arr = array();
 
-    $comments = $comment->application($this, array('comments.date'=>'desc'), array('comments.user_id'=> $this->auth_user->id), 1);
-
-    if(count($comments) > 0)
+    if ($this->exists())
     {
-      $comment->load($comments[0]);
-      return $comment->files();
+      $ci = & get_instance();
+      $comment = $ci->load->model_temp('comment');
+
+      $comments = $comment->application($this, array('comments.date'=>'desc'), array('comments.user_id'=> $this->auth_user->id), 1);
+
+      if(count($comments) > 0)
+      {
+        $comment->load($comments[0]);
+        $arr = $comment->files();
+      }
     }
-    return false;
+
+    return $arr;
   }
 
   /**
