@@ -139,6 +139,7 @@ class Projects extends CI_Controller {
 
       $contest_cookie_name = 'htw_design_contest';
       $contest_cookie_expire = 5 * 365 * 24 * 60 * 60;
+      $cookie_object = new stdClass;
       $cookie_object->id = $this->project->id;
       $cookie_object->step = 2;
       $contest_cookie = pre_ci_encode_encrypt_object( $cookie_object );
@@ -646,8 +647,17 @@ class Projects extends CI_Controller {
 
       if($this->auth_user->canViewRatings($this->project) || $this->session->userdata('canVote'.$this->project->id))
       {
-        $data['entries'] = $this->project->entries($filter, $page_number, $conditions, null, null, $order);
-        $data['canViewRatings'] = true;
+        if ($this->project->has('ps'))
+        {
+          $data['entries'] = $this->project->entries($filter, $page_number, $conditions, null, $this->auth_user, $order);
+          $data['canViewRatings'] = true;
+        }
+        else
+        {
+          $data['entries'] = $this->project->entries($filter, $page_number, $conditions, null, null, $order);
+          $data['canViewRatings'] = true;
+        }
+
       }
       else
       {
@@ -797,7 +807,7 @@ class Projects extends CI_Controller {
         $data['view'] = 'projects/view';
 
         $rel_links = $this->pagination->prev_next_links();
-        $data['canonical'] = current_url();
+        $data['canonical'] = current_page();
         $data['rel_next'] = $rel_links['next'];
         $data['rel_prev'] = $rel_links['prev'];
 
@@ -1455,6 +1465,7 @@ class Projects extends CI_Controller {
       {
         $this->project->length += project::$_EXTEND_FREE_LENGTH;
         $this->project->extend_type .= project::$_EXTEND_FREE_CHAR;
+        $this->project->changeStatus(project::$_STATUS['Open']);
 
         $this->project->save();
         $this->session->set_usermsg(2, 'Your contest has been extended by 1 day!');

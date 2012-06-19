@@ -194,15 +194,17 @@
             <div class="span-10 last fileinputs">
               <input name = "attachment" type="file" class="file <?= $message?'':'hidden'?>" />
               <? if ($message): ?>
-              <div class="fakefile span-10 last">
-                <span class = "freelancer-attachment icon-attachment span-3 last">
-                  <span class = "bold">Attachment</span> <span class="hint">(Max 50MB)</span>
-                </span>
-                <span class = "span-1 last hidden" id = "delete-file-icon">
-                  <img src = "/application/images/icon/list-item-delete.png">
-                </span>
-                <span class = "span-5 last" id = "upload-file-name"></span>
-              </div>
+                <div class="fakefile span-10 last">
+                  <span class = "freelancer-attachment icon-attachment span-3 last">
+                    <span class = "bold">Attachment</span> <span class="hint">(Max 50MB)</span>
+                  </span>
+                </div>
+                <div class="span-10">
+                  <span class = "span-1 last hidden" id = "delete-file-icon">
+                    <img src = "/application/images/icon/list-item-delete.png">
+                  </span>
+                  <span class = "span-7 last" id = "upload-file-name"></span>
+                </div>
               <? endif ?>
             </div>
             <div class = "span-2 last right"><a class="btn-submit multi-click action small" href="#" >Send</a></div>

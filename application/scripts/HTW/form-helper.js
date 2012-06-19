@@ -4,10 +4,17 @@ var baseURL = $('#base_url').val();
 function countChars(ev) {
   var current_length = $(this).val().length;
   var max_length = $(this).attr('maxlength');
-  var length_remaining = max_length - current_length;
+
+  //This value reflects the number of newline characters.  Browsers count it as 2 characters.
+  //However, Javascript counts it as 1.  This allows us to accurately tell the # of chars.
+  var value = (current_length - $(this).val().replace(/(\r\n|\n|\r)/g,"").length);
+  var length_remaining = max_length - current_length - value;
   var name = $(this).attr('name');
   var span = $('.char-count', 'label[for="'+name+'"]');
-  span.text(max_length - current_length);
+  span.text(length_remaining);
+
+  //This makes sure that copy and paste doesn't allow over 500 characters to be put in field.
+  $(this).val($(this).val().substring(0,(max_length - value)));
 
   if( length_remaining < 10 && !span.hasClass('error') )
     span.addClass('error');

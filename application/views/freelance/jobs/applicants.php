@@ -232,12 +232,14 @@
               <div class="span-10 last fileinputs">
                 <input name = "attachment" type="file" class="file" />
                 <div class="fakefile span-10 last">
-                  <span class = "client-attachement icon-attachment"><strong>Attachment</strong> <span class="hint">(Max 50MB)</span> </span>
-                    <br/>
-                    <span class = "span-1 last hidden" id = "delete-file-icon">
-                      <img src = "/application/images/icon/list-item-delete.png">
-                    </span>
-                    <span class = "span-5 last" id = "upload-file-name"></span>
+                  <span class = "client-attachment icon-attachment"><strong>Attachment</strong> <span class="hint">(Max 50MB)</span> </span>
+                  <br/>
+                </div>
+                <div class="span-10">
+                  <span class = "span-1 last hidden" id = "delete-file-icon">
+                    <img src = "/application/images/icon/list-item-delete.png">
+                  </span>
+                  <span class = "span-7 last" id = "upload-file-name"></span>
                 </div>
               </div>
               <div class = "span-2 last float-right"><a class="btn-submit multi-click action small" href="#" >Send</a></div>
