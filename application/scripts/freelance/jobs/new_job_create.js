@@ -614,11 +614,11 @@ $(function() {
 
   $('#signup-form-form').live('submit', function(ev) 
   {
+    ev.preventDefault();
     if(!$('#signup-form-form').valid())
     {
-      ev.stopPropagation();
+      return;
     }
-    ev.preventDefault();
 
     if($('#signup-form-form input[name=email_address]').val().length > 0 && $('#signup-form-form input[name=password]').val().length > 0 )
     {
@@ -638,11 +638,11 @@ $(function() {
 
   $('#login-form-form').live('submit', function(ev) 
   {
+    ev.preventDefault();
     if(!$('#login-form-form').valid())
     {
-      ev.stopPropagation();
+      return;
     }
-    ev.preventDefault();
 
     if($('#login-form-form input[name=user_name]').val().length > 0 && $('#login-form-form input[name=password]').val().length > 0 )
     {

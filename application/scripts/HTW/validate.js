@@ -142,7 +142,7 @@ function feedbackPlacement(error, element, style, original_element) {
 
   // writeback
   elem.data('error_buffer', error_buffer);
-  if(typeof original_element != undefined)
+  if(typeof original_element != 'undefined')
   {
     original_element.attr('aria-labelledby', $(elem).attr('id'));
   }
