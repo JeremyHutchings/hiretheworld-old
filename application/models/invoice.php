@@ -621,9 +621,8 @@ class Invoice extends BaseModel
       $invoice_ids = array($invoice_ids);
     }
 
-    if (is_array($invoice_ids))
+    if ((!empty($invoice_ids)) && is_array($invoice_ids))
     {
-      $ci->load->library('operation');
       $ci->db->where_in('id', $invoice_ids);
     }
 
@@ -640,6 +639,7 @@ class Invoice extends BaseModel
     $row = $ci->db->get($self->_table)->row();
     if (empty($row) || is_null($row->amt_total))
     {
+      $ci->load->library('operation');
       return $ci->operation->zeroAmountParts();
     }
 
@@ -666,28 +666,37 @@ class Invoice extends BaseModel
    * @param array
    * @return object
    */
-  public static function totalUnverifiedProjects($project_type = null, $invoice_ids = null)
+  public static function totalUnverifiedProjects($user_id, $project_type = null, $invoice_ids = null)
   {
     $self = new self;
     $ci = &get_instance();
+
+    if (empty($user_id))
+    {
+      $ci->db->where('project_owner_id IS NOT NULL');
+    }
+    else
+    {
+      $ci->db->where('project_owner_id', $user_id);
+    }
+
+    if (!empty($project_type))
+    {
+      $ci->db->where('project_type', $project_type);
+    }
 
     if (is_numeric($invoice_ids))
     {
       $invoice_ids = array($invoice_ids);
     }
 
-    if (is_array($invoice_ids))
+    if ((!empty($invoice_ids)) && is_array($invoice_ids))
     {
       $ci->db->where_in('id', $invoice_ids);
     }
 
     $ci->db->join('projects', "projects.project_id = {$self->_table}.project_id");
-    $ci->db->where('project_owner_id IS NOT NULL')->where('project_has_unverified_funds >', 0);
-
-    if (!empty($project_type))
-    {
-      $ci->db->where('project_type', $project_type);
-    }
+    $ci->db->where('project_has_unverified_funds >', 0);
 
     $mask = self::$_ACTION['flag_fail'];
     $ci->db->where("(action & $mask) =", 0);
@@ -720,10 +729,11 @@ class Invoice extends BaseModel
    *
    * Return an object in amountParts format.
    *
+   * @param integer
    * @param array
    * @return object
    */
-  public static function totalQueuedInvoices_byId($invoice_ids = null)
+  public static function totalQueuedInvoices($user_id, $invoice_ids = null)
   {
     $self = new self;
     $ci = &get_instance();
@@ -733,10 +743,12 @@ class Invoice extends BaseModel
       $invoice_ids = array($invoice_ids);
     }
 
-    if (is_array($invoice_ids))
+    if ((!empty($invoice_ids)) && is_array($invoice_ids))
     {
       $ci->db->where_in('id', $invoice_ids);
     }
+
+    $ci->db->where('secondary_user_id', $user_id);
 
     $mask = self::$_ACTION['flag_unverified'] | self::$_ACTION['flag_unverified_cleared'] | self::$_ACTION['flag_fail'];
     $ci->db->where("(action & $mask) =", self::$_ACTION['flag_unverified']);
