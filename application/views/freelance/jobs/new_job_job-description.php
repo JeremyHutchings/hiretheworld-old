@@ -72,6 +72,7 @@
             <?= form_label('Skills Required:', 'skills') ?>
             <?= zenhelp('skills', 'Choose the skills you\'re looking for in a successful applicant.') ?>
             <? $job_skills = extract_subelements_from_array($job->skills(), 'name') ?>
+            <? if(!empty($skill_name)) { $job_skills[] = $skill_name; } ?>
             <?= form_hidden('job_skills', json_encode($job_skills)) ?>
             <? $skills = extract_subelements_from_array($skills, 'name') ?>
             <? $skills = array_unique(array_merge($skills, $job_skills)) ?>
