@@ -6,7 +6,7 @@ function createPlayer() {
     height: '360',
     width: '640',
     videoId: 'BfABlSrsyWE',
-    playerVars: {'rel': 0, 'autoplay': 1},
+    playerVars: {'rel': 0, 'autoplay': 1, wmode:'opaque'},
     events: {
       'onReady': onPlayerReady,
       'onStateChange': onPlayerStateChange
@@ -59,7 +59,11 @@ function onPlayerStateChange(evt) {
 $('.play-video').click(function (ev){
   ev.preventDefault();
   $.modal('<div id="player"></div>', {
-      overlayClose:true,
+      closeHTML:"<a class='modalCloseImg' href='#'></a>",
+      escClose:true,
+      minHeight:360,
+      minWidth:640,
+      overlayClose:false,
       overlayCss: {backgroundColor:"#000",cursor:"default"},
       opacity:80,
       position:["30%","30%"],
