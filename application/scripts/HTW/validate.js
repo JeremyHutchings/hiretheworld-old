@@ -20,6 +20,12 @@ function notsuck(element) {
   makeZen(element);
   var elem = $(element);
 
+  var original_element = elem;
+  if(elem.attr('aria-labelledby'))
+  {
+    elem = $('#'+elem.attr('aria-labelledby'));
+  }
+
   // only destroy if the htmlfor matches the field name
   if (typeof(elem.data('qtip')) == 'object')
   {
@@ -34,7 +40,7 @@ function notsuck(element) {
           (typeof(element_name) == 'undefined') ||
           (qtip_htmlfor == element_name))
       {
-        error_delete_qtip(qtip_htmlfor, element);
+        error_delete_qtip(qtip_htmlfor, elem, original_element);
       }
 
     }
@@ -55,7 +61,12 @@ function notsuck(element) {
  * that case, look for an error entry for that source.  The error object
  * that is passed in must have an 'htmlfor' property.
  */
-function feedbackPlacement(error, element, style) {
+function feedbackPlacement(error, element, style, original_element) {
+  var original_elem = element;
+  if(typeof original_element != undefined)
+  {
+    original_elem = original_element;
+  }
   // if invalid or blank error message, delete it, else populate a qtip
   // with the error
   var error_htmlfor = error.attr('htmlfor');
@@ -131,6 +142,10 @@ function feedbackPlacement(error, element, style) {
 
   // writeback
   elem.data('error_buffer', error_buffer);
+  if(typeof original_element != undefined)
+  {
+    original_element.attr('aria-labelledby', $(elem).attr('id'));
+  }
 }
 
 /**
@@ -138,7 +153,7 @@ function feedbackPlacement(error, element, style) {
  *
  * error_htmlfor is a string
  */
-function error_delete_qtip(error_htmlfor, element)
+function error_delete_qtip(error_htmlfor, element, original_element)
 {
   var elem = $(element);
 
@@ -205,6 +220,10 @@ function error_delete_qtip(error_htmlfor, element)
 
   // writeback
   elem.data('error_buffer', error_buffer);
+  if(typeof original_elem != 'undefined')
+  {
+    original_elem.removeAttr('aria-labelledby');
+  }
 }
 
 // End validator callback functions
@@ -319,6 +338,7 @@ jQuery.validator.addMethod("gplus", function(value, element) {
 jQuery.validator.setDefaults({
   errorClass: 'error-message',
   errorElement: 'span',
+  ignore: ':hidden:not(.validate-hidden)',
 
   highlight: function(element, errorClass) { suck(element); },
 

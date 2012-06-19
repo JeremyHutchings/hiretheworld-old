@@ -76,7 +76,7 @@
             <?= form_hidden('job_skills', json_encode($job_skills)) ?>
             <? $skills = extract_subelements_from_array($skills, 'name') ?>
             <? $skills = array_unique(array_merge($skills, $job_skills)) ?>
-            <select id="skills" class="skills-dropdown jesusbig" multiple="multiple" name="skills[]" data-placeholder="Choose skills, so the right people find your project" style="width: 609px;">
+            <select id="skills" class="skills-dropdown jesusbig validate-hidden required" minlength=1 multiple="multiple" name="skills[]" data-placeholder="Choose skills, so the right people find your project" style="width: 609px;">
               <? foreach($skills as $skill) : ?>
                 <option value="<?= $skill ?>" <?= ( in_array($skill, $job_skills) ) ? 'selected' : '' ?> ><?= $skill ?></option>
               <? endforeach ?>

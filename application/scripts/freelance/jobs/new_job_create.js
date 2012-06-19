@@ -280,6 +280,9 @@ $(function() {
       // custom error placement only for phone number fields
       switch (element.attr('name'))
       {
+        case 'skills[]':
+          feedbackPlacement(error, $('#skills_chzn'), undefined, element);
+          break;
         case 'country_code' :
         case 'area_code' :
         case 'number' :
@@ -316,6 +319,7 @@ $(function() {
   $('#skills').chosen({add_new_options: true}).change( function()
   {
     saveJob();
+    $('#skills').valid();
   });
 
   // setting up the smart dropdowns and skills autocomplete
@@ -605,6 +609,7 @@ $(function() {
       }
     });
     ev.preventDefault();
+    $('#signup-form-form').validate();
   });
 
   $('#signup-form-form').live('submit', function(ev) 
