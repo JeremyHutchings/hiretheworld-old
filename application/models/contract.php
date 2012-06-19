@@ -725,7 +725,8 @@ class Contract extends BaseModel
     if( $this->provider_id ==  $userId )
       return ($this->status != self::$_STATUS['withdrawn']
           and $this->status != self::$_STATUS['applied']
-          and $this->status != self::$_STATUS['rejected']);
+          and $this->status != self::$_STATUS['rejected']
+          and $this->terms(0, 'employer')->exists());
     else
       return false;
   }
