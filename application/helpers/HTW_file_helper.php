@@ -38,6 +38,10 @@ function get_mime_by_info($file)
   {
     $mime_type = $extensions[$extension['extension']];
   }
+  elseif ($mime_type == "application/pdf" && $extension == ".ai")
+  {
+    $mime_type = "application/postscript";
+  }
 
   return $mime_type;
 }

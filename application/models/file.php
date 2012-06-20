@@ -424,6 +424,10 @@ class File extends BaseModel
     {
       $mime_type = $extensions[$extension];
     }
+    elseif ($mime_type == "application/pdf" && $extension == ".ai")
+    {
+      $mime_type = "application/postscript";
+    }
 
     return $mime_type;
   }
@@ -754,6 +758,13 @@ class File extends BaseModel
       $this->routes->save();
 
       unlink($this->temp_path);
+      // remove empty folder
+      $pinfo = pathinfo($this->temp_path);
+      $dir = dir($pinfo['dirname']);
+      if(substr_compare($pinfo['dirname'], 'tmp', -4, 3) && count(scandir($pinfo['dirname'])) <= 2)
+      {
+        rmdir($pinfo['dirname']);
+      }
     }
   }
 
@@ -885,6 +896,25 @@ class File extends BaseModel
     }
 
     return $this->checkObj($this->hashed_name);
+  }
+  /**
+   * checks if the file exists and is accessible on S3
+   *
+   * If hashed_name is not available, return false.
+   *
+   * @return  {bool}
+   */
+  public function confirmOnS3()
+  {
+    $ci = &get_instance();
+    $ci->load->library('s3');
+
+    if (empty($this->hashed_name))
+    {
+      return false;
+    }
+
+    return $this->checkObj($this->hashed_name, false);
   }
 
   /**
@@ -1165,9 +1195,10 @@ class File extends BaseModel
    * current bucket.
    *
    * @param string
+   * @param bool onlyNoSuchKey If false return false on any error code otherwise returns false only on NoSuchKey
    * @return bool
    */
-  protected function checkObj($key)
+  protected function checkObj($key, $onlyNoSuchKey = true)
   {
     $ci = &get_instance();
     $ci->load->library('s3');
@@ -1181,7 +1212,7 @@ class File extends BaseModel
       $ret = $ci->s3->getObject($key, $this->type()->bucket);
       $ret = (array) simplexml_load_string($ret);
 
-      if( isset($ret['Code']) and $ret['Code'] == 'NoSuchKey' ) return false;
+      if( isset($ret['Code']) && (!$onlyNoSuchKey || $ret['Code'] == 'NoSuchKey' )) return false;
     }
 
     return true;

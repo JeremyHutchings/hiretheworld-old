@@ -249,7 +249,7 @@ class Tasks extends CI_Controller {
       $this->file->read($file->id);
       if( $verbose ) echo $this->file->name;
 
-      if( $this->file->checkOnS3() )
+      if( $this->file->confirmOnS3() )
       {
         $this->file->confirm();
         if( $verbose ) echo ' ...OK</br>';
