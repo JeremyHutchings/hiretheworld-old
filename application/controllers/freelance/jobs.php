@@ -445,11 +445,11 @@ class Jobs extends CI_Controller {
   /**
    * New version of Path to Hired
    *
-   * @param  numneric $id           If we're editing a job, this is the job id
-   * @param  numberic $category_id  TODO
+   * @param  numeric $id           If we're editing a job, this is the job id
+   * @param  numeric $skill_id    The id of the skill to prepopulate information from
    *
    */
-  public function new_job( $id = null, $category_id = null)
+  public function new_job( $id = null, $skill_id = null)
   {
     $step = $this->input->get('step');
     $clear_cookie = $this->input->get('clear_old_job');
@@ -484,8 +484,8 @@ class Jobs extends CI_Controller {
         (
           array
           (
-            'no' => array('text' => 'No thanks!', 'onclick' => 'window.location="'.site_url('freelance/projects/new/?clear_old_job=1', true).'"'),
-            'yes' => array('text' => 'YES, that\'s awesome!', 'onclick' => 'window.location="'.site_url('freelance/projects/new/?step='.$cookie_job->step, true).'"')
+            'no' => array('text' => 'No thanks!', 'onclick' => 'window.location="'.site_url('freelance/projects/new/0/'.$skill_id.'?clear_old_job=1', true).'"'),
+            'yes' => array('text' => 'YES, that\'s awesome!', 'onclick' => 'window.location="'.site_url('freelance/projects/new/0/'.$skill_id.'?step='.$cookie_job->step, true).'"')
           )
         );
         $this->session->set_fallr('info', $message, $buttons);
@@ -508,6 +508,19 @@ class Jobs extends CI_Controller {
         $res = setcookie($job_cookie_name, $job_cookie, time() + $job_cookie_expire, '/');
         redirect('freelance/projects/new/');
       }
+    }
+
+    if(is_numeric($skill_id))
+    {
+      $skill = $this->load->model_temp('skill', true);
+      $skill->read($skill_id)
+;      $skill_name = $skill->name;
+      $category_id = $skill->category_id;
+    }
+    else
+    {
+      $skill_name = "";
+      $category_id = 0;  
     }
 
     // Initialize the budget types and the features
@@ -554,6 +567,7 @@ class Jobs extends CI_Controller {
     if ( is_null($category_id) and is_numeric($this->job->subcategory()->category_id) )
       $category_id = $this->job->subcategory()->category_id;
 
+    $data['skill_name'] = $skill_name;
     $data['balance_credits'] = $balance_credit;
     $data['total'] = $total;
     $data['fileObj'] = $this->file;
@@ -714,6 +728,11 @@ class Jobs extends CI_Controller {
     }
 
     $this->job->populate( $this->input );
+    // Unset private if the checkbox wasn't submitted and we're on step 1
+    if(!$this->input->post('private'))
+    {
+      $this->job->private = 0;
+    }
 
     if( $this->auth_user->loggedIn() and !$this->job->owner()->exists() )
       $this->job->owner_id = $this->auth_user->id;

@@ -72,10 +72,11 @@
             <?= form_label('Skills Required:', 'skills') ?>
             <?= zenhelp('skills', 'Choose the skills you\'re looking for in a successful applicant.') ?>
             <? $job_skills = extract_subelements_from_array($job->skills(), 'name') ?>
+            <? if(!empty($skill_name)) { $job_skills[] = $skill_name; } ?>
             <?= form_hidden('job_skills', json_encode($job_skills)) ?>
             <? $skills = extract_subelements_from_array($skills, 'name') ?>
             <? $skills = array_unique(array_merge($skills, $job_skills)) ?>
-            <select id="skills" class="skills-dropdown jesusbig" multiple="multiple" name="skills[]" data-placeholder="Choose skills, so the right people find your project" style="width: 609px;">
+            <select id="skills" class="skills-dropdown jesusbig validate-hidden required" minlength=1 multiple="multiple" name="skills[]" data-placeholder="Choose skills, so the right people find your project" style="width: 609px;">
               <? foreach($skills as $skill) : ?>
                 <option value="<?= $skill ?>" <?= ( in_array($skill, $job_skills) ) ? 'selected' : '' ?> ><?= $skill ?></option>
               <? endforeach ?>
@@ -108,10 +109,6 @@
       </fieldset>
 
       <? $this->load->view('freelance/jobs/new_job_posting-type'); ?>
-
-      <div class="hidden" id="signup-form">
-        <? $this->load->view('freelance/jobs/new_job_signup'); ?>
-      </div>
 
     </div>
   </div>

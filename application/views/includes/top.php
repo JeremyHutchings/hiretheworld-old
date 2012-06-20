@@ -20,6 +20,7 @@
   <input type="hidden" id="base_url" value="<?= base_url() ?>" />
   <input type="hidden" id="current_url" value="<?= current_page() ?>" />
   <input type="hidden" id="login-status" value="" />
+  <input type="hidden" id="logged-in" value="<?= $this->auth_user->exists() ? 'true' : 'false' ?>" />
   <!--[if IE 7]>
   <input type="hidden" id="want_no_standards" value="<?= $this->input->cookie('no_standards') ?>" />
   <![endif]-->

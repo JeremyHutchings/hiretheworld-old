@@ -14,7 +14,7 @@
         <? if( $job->published() ): ?>
           <h1>Edit Project Posting</h1>
         <? else: ?>
-          <h1>Start your [foobar] Project</h1>
+          <h1>Start your <?= !empty($skill_name) ? $skill_name : "New" ?> Project</h1>
         <? endif ?>
       </div>
       <?
@@ -45,7 +45,12 @@
       <?= form_hidden('step', $step) ?>
       <?= form_hidden('budget_type_id', $job->budget_type_id) ?>
       <?= form_hidden('amount', $job->amount()) ?>
-      <?= form_hidden('unit_name', $job->unit_name) ?>
     </form>
+    <div class="hidden" id="signup-form">
+      <? $this->load->view('freelance/jobs/new_job_signup'); ?>
+    </div>
+    <div class="hidden" id="login-form">
+      <? $this->load->view('forms/new_job_login'); ?>
+    </div>
   </div>
 </div>

@@ -85,23 +85,6 @@ function saveJob( params ) {
         budgetField.val( priceField.val() );
     }
 
-    var unitnameField = $('input[name="unit_name"]');
-    var unitnameGeneralField = $('input[name="unit_name_general"]');
-    if (unitnameGeneralField.length > 0)
-    {
-      unitnameField.val(unitnameGeneralField.val());
-    }
-
-    if( $('#workload_unlimited').attr('checked') )
-    {
-      $('input[name="workload"]').val(0);
-    }
-
-    // save disabled attribute
-    ($(':input[disabled]')).each(function() {
-      $(this).data('old-disabled', $(this).attr('disabled'));
-    });
-
     $('form#job-form').append($('<input type="hidden" name="jscheck" />').val('something'));
     $('#job-form').ajaxSubmit({
       url : url,
@@ -112,10 +95,6 @@ function saveJob( params ) {
 
           // only one file input per page
           $('input[type="file"').replaceWith( $('input[type="file"]').clone(true) );
-
-          if (onSuccess) {
-            onSuccess();
-          }
 
           // restore disabled
           ($(':input')).each(function() {
@@ -129,13 +108,19 @@ function saveJob( params ) {
         }
         else {
           $.fallr('show', {
-            content: 'Uh uh. Something went wrong. If you refresh this page, things may start working again. Sorry !'
+            content: 'Uh uh. Something went wrong. If you refresh this page, things may start working again. Sorry!'
           });
         }
 
         if( showLoader ) $.modal.close();
         ajax_running = false;
         $('input[name="jscheck"]').remove();
+
+        if (onSuccess && data.response === true) 
+        {
+          onSuccess(data.id);
+        }
+
       },
       error: function(er) {
         if( showLoader ) $.modal.close();
@@ -157,7 +142,7 @@ Number.prototype.formatMoney = function(decPlaces, thouSeparator, decSeparator) 
   return sign + (j ? i.substr(0, j) + thouSeparator : "") + i.substr(j).replace(/(\d{3})(?=\d)/g, "$1" + thouSeparator) + (decPlaces ? decSeparator + Math.abs(n - i).toFixed(decPlaces).slice(2) : "");
 };
 
-function setBudgetSliderText (amount) {
+function updateBudgetSlider (amount) {
   if (amount != 'NULL') {
     // console.log($('#choose_job_type').val());
     if ($('#choose_job_type').val() === 'h') {
@@ -168,6 +153,7 @@ function setBudgetSliderText (amount) {
   } else {
     $('#job-amount').html('I\'m flexible');
   };
+  $('input[name=budget]').val(amount);
 }
 
 $(function() {
@@ -196,7 +182,7 @@ $(function() {
     min: 0,
     range: 'min',
     slide: function(event, ui) {
-      setBudgetSliderText(valMap[ui.value]);
+      updateBudgetSlider(valMap[ui.value]);
     }
   });
 
@@ -232,7 +218,7 @@ $(function() {
     // console.log(hourlySliderVal);
     // console.log(fixedSliderVal);
     // console.log(valMap[$('#slider').slider('value')]);
-    setBudgetSliderText(valMap[$('#slider').slider('value')]);
+    updateBudgetSlider(valMap[$('#slider').slider('value')]);
   });
 
   $('form#job-form').validate({
@@ -294,6 +280,9 @@ $(function() {
       // custom error placement only for phone number fields
       switch (element.attr('name'))
       {
+        case 'skills[]':
+          feedbackPlacement(error, $('#skills_chzn'), undefined, element);
+          break;
         case 'country_code' :
         case 'area_code' :
         case 'number' :
@@ -330,6 +319,7 @@ $(function() {
   $('#skills').chosen({add_new_options: true}).change( function()
   {
     saveJob();
+    $('#skills').valid();
   });
 
   // setting up the smart dropdowns and skills autocomplete
@@ -434,17 +424,41 @@ $(function() {
   // event handler for picking a budget type for a job posting
   $('div.features a.action').click(function(ev) {
     ev.preventDefault();
-    // var next_url = $(this).attr('href');
     $('input[name="budget_type_id"]').val( $(this).attr('id') );
-    // saveJob({
-    //   onSuccess: function() {
-    //     // window.location.href = next_url;
-        // $.fallr('show', { content:  $("#signup-form").html() } );
-        $("#signup-form").modal();
-    //   },
-    //   showLoader: true,
-    //   forced: true
-    // });
+    if( $('#job-form').valid() ) {
+      saveJob({
+        onSuccess: function(job_id)
+        {
+          if($('#logged-in').val() == 'true')
+          {
+            window.location = $('#base_url').val()+'freelance/jobs/account_information/'+job_id+'/';
+          }
+          else
+          {
+            $("#signup-form").modal(
+            {
+              onShow: function (dialog) 
+              {
+                $('#signup-form-form').validate(
+                {
+                  rules:
+                  {
+                    email_address: 
+                    {
+                      required: true,
+                      remote: $('#base_url').val() + 'validate/unique/email_address/current_user'
+                    }
+                  }
+                });
+              }
+            });
+          }
+        },
+        showLoader: true,
+        forced: true
+      });
+    }
+    
   });
 
   // event handler for post My Job button
@@ -561,5 +575,109 @@ $(function() {
   });
 
   $('textarea').autoResize();
+
+  $("a.login-link").live("click", function(ev) 
+  {
+    $.modal.close();
+    $("#login-form").modal( 
+    {
+      onShow: function()
+      {
+        $('#login-form-form').validate();
+      }
+    });
+    ev.preventDefault();    
+  });
+
+  $("a.signup-link").live("click", function(ev) 
+  {
+    $.modal.close();
+    $("#signup-form").modal( {
+      onShow: function()
+      {
+        $('#signup-form-form').validate(
+        {
+          rules:
+          {
+            email_address: 
+            {
+              required: true,
+              remote: $('#base_url').val() + 'validate/unique/email_address/current_user'
+            }
+          }
+        });
+      }
+    });
+    ev.preventDefault();
+    $('#signup-form-form').validate();
+  });
+
+  $('#signup-form-form').live('submit', function(ev) 
+  {
+    ev.preventDefault();
+    if(!$('#signup-form-form').valid())
+    {
+      return;
+    }
+
+    if($('#signup-form-form input[name=email_address]').val().length > 0 && $('#signup-form-form input[name=password]').val().length > 0 )
+    {
+      $('#signup-form-form').ajaxSubmit({
+        dataType: 'json',
+        type: 'POST',
+        success: function(data)
+        {
+          if(data.response)
+          {
+            window.location = $('#base_url').val() + 'freelance/jobs/account_information/' + $('input[name="id"]').val();
+          }
+          else
+          {
+            $('#signup-error').addClass('error').html(data.message).slideDown(100);
+          }
+          
+        },
+        error: function(data)
+        {
+          $('#signup-error').addClass('error').html(data.message).slideDown(100);
+        }
+      });
+    }
+  });
+
+  $('#login-form-form').live('submit', function(ev) 
+  {
+    ev.preventDefault();
+    if(!$('#login-form-form').valid())
+    {
+      return;
+    }
+
+    if($('#login-form-form input[name=user_name]').val().length > 0 && $('#login-form-form input[name=password]').val().length > 0 )
+    {
+      $('#login-error').slideUp(100);
+      $('#login-form-form').ajaxSubmit({
+        dataType: 'json',
+        url: $('#base_url').val() + 'users/processLogin/false/true/',
+        type: 'POST',
+        success: function(data)
+        {
+          if(data.success)
+          {
+            window.location = $('#base_url').val() + 'freelance/jobs/account_information/' + $('input[name="id"]').val();
+          }
+          else
+          {
+            $('#login-error').addClass('error').html("Invalid Username or Password").slideDown(100);
+          }
+          
+        },
+        error: function(data)
+        {
+          $('#login-error').addClass('error').html("Invalid Username or Password").slideDown(100);
+        },
+      });
+    }
+  });
 
 });

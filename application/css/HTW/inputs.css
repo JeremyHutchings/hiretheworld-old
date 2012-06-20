@@ -17,8 +17,16 @@ form fieldset {
 
 input[type=text],
 input[type=password],
+input[type=tel],
+input[type=email],
+input[type=url],
+input[type=search],
+input[type=color],
+input[type=number],
+input[type=date],
 textarea,
-select {
+select
+{
   font-size: 13px;
   border: 2px solid #8a8a8a;
   -webkit-border-radius: 3px;
@@ -39,7 +47,15 @@ label[disabled=disabled] {
 
 input[type=text],
 input[type=password],
-textarea {
+input[type=tel],
+input[type=email],
+input[type=url],
+input[type=search],
+input[type=color],
+input[type=number],
+input[type=date],
+textarea
+{
   padding: 2px 20px 2px 4px;
 }
 
@@ -89,8 +105,16 @@ label.notok {
 
 input[type=text].notok,
 input[type=password].notok,
+input[type=tel].notok,
+input[type=email].notok,
+input[type=url].notok,
+input[type=search].notok,
+input[type=color].notok,
+input[type=number].notok,
+input[type=date].notok,
 textarea.notok,
-select.notok {
+select.notok
+{
   border: 2px solid #ED1C24;
 }
 
@@ -106,7 +130,15 @@ label.ok {
 
 input[type=text].ok,
 input[type=password].ok,
-textarea.ok {
+input[type=tel].ok,
+input[type=email].ok,
+input[type=url].ok,
+input[type=search].ok,
+input[type=color].ok,
+input[type=number].ok,
+input[type=date].ok,
+textarea.ok
+{
   border: 2px solid #46A612;
   background-image: url('/application/images/validation-ok-sm.png');
   background-repeat: no-repeat;
@@ -124,7 +156,15 @@ select.ok {
  *
  ----------------------------------------*/
 input[type=text].jesusbig,
-input[type=password].jesusbig {
+input[type=password].jesusbig,
+input[type=tel].jesusbig,
+input[type=email].jesusbig,
+input[type=url].jesusbig,
+input[type=search].jesusbig,
+input[type=color].jesusbig,
+input[type=number].jesusbig,
+input[type=date].jesusbig
+{
   padding: 0.4em 1.9em 0.4em 0.4em;
   font-size: 1.5em;
 }
@@ -139,7 +179,15 @@ textarea.jesusbig {
 
 input[type=text].jesusbig.ok,
 input[type=password].jesusbig.ok,
-textarea.jesusbig.ok {
+input[type=tel].jesusbig.ok,
+input[type=email].jesusbig.ok,
+input[type=url].jesusbig.ok,
+input[type=search].jesusbig.ok,
+input[type=color].jesusbig.ok,
+input[type=number].jesusbig.ok,
+input[type=date].jesusbig.ok,
+textarea.jesusbig.ok
+{
   background-image: url('/application/images/validation-ok.png');
 }
 
@@ -219,8 +267,16 @@ label.focused {
 
 input[type=text]:focus,
 input[type=password]:focus,
+input[type=tel]:focus,
+input[type=email]:focus,
+input[type=url]:focus,
+input[type=search]:focus,
+input[type=color]:focus,
+input[type=number]:focus,
+input[type=date]:focus,
 textarea:focus,
-select:focus {
+select:focus
+{
   border: 2px solid #0978BE;
 }
 
@@ -229,7 +285,7 @@ select:focus {
  * Hacks
  *
  ----------------------------------------*/
-.dollar-sign{
+.dollar-sign {
   padding-top: 2px;
   margin-right: 5px;
   display: inline;
