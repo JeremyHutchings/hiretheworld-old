@@ -98,7 +98,7 @@ function saveJob( params ) {
     }
 
     // save disabled attribute
-    ($(':input[disabled]')).each(function() {
+    ($(':input[disabled]').not('.budget_general')).each(function() {
       $(this).data('old-disabled', $(this).attr('disabled'));
     });
 
@@ -355,6 +355,28 @@ $(function() {
       $('#budget_general').valid();
     }
   });
+
+  function checkFlexible()
+  {
+    if( $('input[name="flexible"]:checked').val() == 'y' )
+    {
+      $('#budget_general').val('').attr('disabled', true);
+
+      // Remove any validation on the budget field
+      notsuck($('#budget_general'));
+    }
+    else
+    {
+      $('#budget_general').attr('disabled', false);
+    }
+  }
+
+  $('input[name="flexible"]').click(function()
+  {
+    checkFlexible();
+  });
+
+  checkFlexible();
 
   $('#choose').change(function(ev) {
     if( $(this).is(':checked') )
