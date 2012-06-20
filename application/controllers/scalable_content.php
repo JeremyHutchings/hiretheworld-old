@@ -233,6 +233,7 @@ class Scalable_content extends CI_Controller {
       $skill = $this->db->where('id', $id)->get('skills_and_subcategories')->row();
       $keyword->text = $skill->name;
       $keyword->custom_content = $skill->description;
+      $data['skill_id'] = $skill->id;
       $data['freelancer_title'] = $skill->freelancer_description;
     }
     elseif($type == 'niche')

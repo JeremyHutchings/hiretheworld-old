@@ -1,6 +1,9 @@
 <div id="seo-page" class="container">
   <?= form_hidden('expand-img', site_url('application/images/icon/expand.png')) ?>
   <?= form_hidden('collapse-img', site_url('application/images/icon/collapse.png')) ?>
+  <? if(!empty($skill_id)): ?>
+    <?= form_hidden('skill_id', $skill_id) ?>
+  <? endif ?>
   <div class="span-24">
     <div id="title-box" class="frame border prepend-top append-bottom span-24">
       <div class="span-13">
