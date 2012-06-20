@@ -1,5 +1,6 @@
 <div id="account_information" class="container">
-  <div class="span-24 prepend-top append-bottom">
+  <div class="span-24 frame border">
+    <div class="boxContent">
     <div class="span-10 prepend-7">
       <?= form_open('freelance/jobs/pay/'.$job_id) ?>
       	<? if($needsToPay): ?>
@@ -55,13 +56,14 @@
                 <? endif ?>
               </div>'></a></h2>
 		<? endif ?>
-		
+
 		<div class="span-16">By clicking Post My Project, you agree to the HiretheWorld <a href="https://<?= $this->config->item('container_bucket') ?>.s3.amazonaws.com/user_agreement.pdf" target="_blank">terms of service</a>.</div>
 
 		<div class="span-10 prepend-top prepend-5">
     	    <input type="submit" value="Post My Project" class="action"/> 
 	    </div>
       <?= form_close() ?>
+      </div>
     </div>
   </div>
 </div>
