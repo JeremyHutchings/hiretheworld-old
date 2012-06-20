@@ -57,6 +57,8 @@ class Jobs extends CI_Controller {
 
   public function view($id, $filter = 'description')
   {
+    $this->load->model('contract_terms', 'terms', true);
+    
     $this->job->read($id);
 
     if( $this->job->deleted and !$this->auth_user->isAdministrator() )
