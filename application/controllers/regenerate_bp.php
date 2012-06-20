@@ -1401,13 +1401,20 @@ class Regenerate_BP extends CI_Controller
 
     $this->createTable('bp_freelancer_paid_skill_summary', '
       SELECT
-        freelancer_id AS user_id,
-        skill_id,
+        s.freelancer_id AS user_id,
+        s.skill_id,
         COUNT(*) AS count,
-        SUM(amount) AS amount
+        SUM(s.amount) AS amount,
+        SUM(s.amount / t.count) AS samount
 
-      FROM bp_paid_skills
-      GROUP BY freelancer_id, skill_id;
+      FROM bp_paid_skills AS s
+      INNER JOIN
+      (
+        SELECT project_id, COUNT(*) AS count
+        FROM bp_paid_skills
+        GROUP BY project_id
+      ) AS t ON s.project_id = t.project_id
+      GROUP BY s.freelancer_id, s.skill_id;
     ', 'KEY (user_id), KEY (skill_id)');
   }
 
