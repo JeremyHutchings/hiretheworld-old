@@ -145,7 +145,6 @@ Number.prototype.formatMoney = function(decPlaces, thouSeparator, decSeparator) 
 function updateBudgetSlider (amount) {
   var is_flexible = false;
   if (amount != 'NULL') {
-    // console.log($('#choose_job_type').val());
     if ($('#choose_job_type').val() === 'h') {
       $('#job-amount').html('up to <span>$</span>' + amount.formatMoney(0, ',', '.') + ' /hr');
     } else {
@@ -168,7 +167,7 @@ $(function() {
 
   setRequired();
 
-  //$('input, textarea').placeholder();
+  $('input, textarea').placeholder();
 
   $(".has_counter").each( function() {
       $(this).charCount({

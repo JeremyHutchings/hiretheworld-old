@@ -58,7 +58,7 @@ class Jobs extends CI_Controller {
   public function view($id, $filter = 'description')
   {
     $this->load->model('contract_terms', 'terms', true);
-    
+
     $this->job->read($id);
 
     if( $this->job->deleted and !$this->auth_user->isAdministrator() )
@@ -468,7 +468,7 @@ class Jobs extends CI_Controller {
       $this->job->read( $id );
       if( !$this->auth_user->owns($this->job) )
       {
-        $this->session->set_usermsg(4, 'Please log in as this project\'s employer before editing it.' . $this->auth_user->id . ',' . $this->job->owner_id . ',' . $this->job->id);
+        $this->session->set_usermsg(4, 'Please log in as this project\'s employer before editing it.');
         redirect('freelance/jobs/'.$this->job->id, true);
         return;
       }
@@ -486,7 +486,7 @@ class Jobs extends CI_Controller {
       // If there actually is a job that corresponds to their cookies, then display a message ...
       if( $this->job->exists() and !$step and !$clear_cookie )
       {
-        $message = "<strong>We've saved the last project description you were working on. Would you like to continue editing it?</strong>" . $cookie_job->id . $this->job->id;
+        $message = "<strong>We've saved the last project description you were working on. Would you like to continue editing it?</strong>";
         $buttons = json_encode
         (
           array
