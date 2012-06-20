@@ -56,8 +56,8 @@
                 <img src="<?= $thumbs[$i] ?>" class="screenshot-<?= $i + 1 ?>" />
               <? endfor ?>
               <div class="update-number-back hidden"></div>
-              <div class="update-number hidden">#<?= $updateObject->id ?></div> 
-            </a>           
+              <div class="update-number hidden">#<?= $updateObject->id ?></div>
+            </a>
           <? endif ?>
           <div class="update-count">(<?=count($updates)?> screenshots)</div>
         </div>
