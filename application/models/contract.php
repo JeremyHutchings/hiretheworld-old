@@ -346,6 +346,11 @@ class Contract extends BaseModel
       $conditions['user_id'] = $this->employer_id;
     }
 
+    if ($nonAutoOnly == true)
+    {
+      $conditions['auto'] = '0';
+    }
+
     $conditions['application_id'] = $this->id;
     $order_by = array('date'=>'DESC');
 
@@ -365,10 +370,7 @@ class Contract extends BaseModel
         $this->db->order_by('date', 'ASC');
       }
 
-      if ($nonAutoOnly == true)
-      {
-        $this->db->where("auto = 0");
-      }
+
 
       $this->db->order_by('id', 'desc');
       $terms = $this->db->get('fr_contract_terms');
@@ -729,7 +731,7 @@ class Contract extends BaseModel
 
     if( $this->provider_id ==  $userId )
       return ($this->status != self::$_STATUS['withdrawn']
-          and ($this->status != self::$_STATUS['applied'] or $this->terms(0, 'employer', true)->exists())
+          and (($this->status != self::$_STATUS['applied']) or ($this->terms(0, 'employer', true)->exists()))
           and $this->status != self::$_STATUS['rejected']);
     else
       return false;
