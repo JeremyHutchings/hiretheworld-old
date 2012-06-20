@@ -199,7 +199,7 @@ class Regenerate_BP extends CI_Controller
       'registration_date',
     ));
 
-    $this->createNormalizedFields('bp_freelancer_stats', array(
+    $this->createUserNormalizedFields('bp_freelancer_stats', array(
       'winners_count',
       'entered_count',
       'applicants_count',
@@ -309,7 +309,7 @@ class Regenerate_BP extends CI_Controller
       'registration_date',
     ));
 
-    $this->createNormalizedFields('bp_employer_stats', array(
+    $this->createUserNormalizedFields('bp_employer_stats', array(
       'd_count',
       'j_count',
       'a_count',
@@ -429,7 +429,7 @@ class Regenerate_BP extends CI_Controller
       'earned_date',
     ));
 
-    $this->createNormalizedFields('bp_earned', array(
+    $this->createUserNormalizedFields('bp_earned', array(
       'fr_count',
       'fr_amount',
       'dt_count',
@@ -570,7 +570,7 @@ class Regenerate_BP extends CI_Controller
       'date',
     ));
 
-    $this->createNormalizedFields('bp_comment_time_stats', array(
+    $this->createUserNormalizedFields('bp_comment_time_stats', array(
       'count',
       'average',
       'bayes',
@@ -722,7 +722,7 @@ class Regenerate_BP extends CI_Controller
       'comment_ddate',
     ));
 
-    $this->createNormalizedFields('bp_comments', array(
+    $this->createUserNormalizedFields('bp_comments', array(
       'fr_count',
       'fr_total',
       'fr_dcount',
@@ -967,7 +967,7 @@ class Regenerate_BP extends CI_Controller
       'date',
     ));
 
-    $this->createNormalizedFields('bp_ratings_summary', array(
+    $this->createUserNormalizedFields('bp_ratings_summary', array(
       'fr_count',
       'fr_ra',
       'fr_amount',
@@ -1090,7 +1090,7 @@ class Regenerate_BP extends CI_Controller
       'hn_date',
     ));
 
-    $this->createNormalizedFields('bp_de_summary', array(
+    $this->createUserNormalizedFields('bp_de_summary', array(
       'ch_project_count',
       'ch_entry_count',
       'ch_rating',
@@ -1200,7 +1200,7 @@ class Regenerate_BP extends CI_Controller
       'date',
     ));
 
-    $this->createNormalizedFields('bp_social_summary', array(
+    $this->createUserNormalizedFields('bp_social_summary', array(
       'c_count',
       'c_total_types',
       'c_total_pages',
@@ -1368,7 +1368,7 @@ class Regenerate_BP extends CI_Controller
       WHERE t.user_id IS NOT NULL;
     ', 'PRIMARY KEY (user_id)');
 
-    $this->createNormalizedFields('bp_skill_summary', array(
+    $this->createUserNormalizedFields('bp_skill_summary', array(
       'c1',
       'c4',
       'c5',
@@ -1416,6 +1416,11 @@ class Regenerate_BP extends CI_Controller
       ) AS t ON s.project_id = t.project_id
       GROUP BY s.freelancer_id, s.skill_id;
     ', 'KEY (user_id), KEY (skill_id)');
+
+    $this->createNormalizedFields('bp_freelancer_paid_skill_summary', array(
+      'amount',
+      'samount',
+    ));
   }
 
   /**
@@ -1530,7 +1535,7 @@ class Regenerate_BP extends CI_Controller
       'modified',
     ));
 
-    $this->createNormalizedFields('bp_session_stats', array(
+    $this->createUserNormalizedFields('bp_session_stats', array(
       'avg_updates',
       'max_updates',
       'avg_duration',
@@ -1767,7 +1772,7 @@ class Regenerate_BP extends CI_Controller
         multiple.user_id IS NOT NULL
     ', 'PRIMARY KEY (user_id)');
 
-    $this->createNormalizedFields('bp_employer_count', array(
+    $this->createUserNormalizedFields('bp_employer_count', array(
       'my',
       'fr_single',
       'fr_multiple',
@@ -1798,7 +1803,7 @@ class Regenerate_BP extends CI_Controller
       LEFT JOIN users_badges AS b1 ON a.user_id = b1.user_id AND b1.badge_id = 1;
     ', 'PRIMARY KEY (user_id)');
 
-    $this->createNormalizedFields('bp_user_stats', array(
+    $this->createUserNormalizedFields('bp_user_stats', array(
       'hourly_rate',
       'availability',
       'profile_completeness',
@@ -2061,11 +2066,67 @@ class Regenerate_BP extends CI_Controller
       "atdf_$field" => "ABS(TIMESTAMPDIFF(SECOND, NOW(), $field))"
     ));
 
-    $this->createNormalizedFields($table, "atdf_$field");
+    $this->createUserNormalizedFields($table, "atdf_$field");
+  }
+
+  /**
+   * add generic normalized fields to table
+   *
+   * Only works with numeric fields (not dates).  For date support, we
+   * need to convert date columns into numerics first.
+   *
+   * prefix with
+   * - nl: normalize linear
+   *
+   * @param string
+   * @param string|array
+   */
+  protected function createNormalizedFields($table, $field)
+  {
+    // array adapter
+    if (is_array($field))
+    {
+      foreach ($field AS $f)
+      {
+        $this->{__FUNCTION__}($table, $f);
+      }
+
+      return;
+    }
+
+    // normal function start
+    $table = trim($table);
+    $tmp_bp_table =  (isset($this->rename_list[$table])) ? 'tmp_' . $table : $table;
+
+    // get max and count of $field
+    $row = $this->db->query("
+      SELECT
+        COUNT($field) AS count,
+        MAX($field) AS max
+      FROM $tmp_bp_table;
+    ")->row();
+    $count = $row->count;
+    $max = $row->max;
+
+    // no data in this field
+    if (($count == 0) || ($max == 0))
+    {
+      return;
+    }
+
+    // update source table
+    $this->addRatingColumns($table, "nl_$field");
+    $this->db->query("
+      UPDATE $tmp_bp_table
+      SET
+        nl_$field = $field / $max
+    ");
   }
 
   /**
    * add normalized fields to table
+   *
+   * user_id MUST be a unique key in $table
    *
    * Only works with numeric fields (not dates).  For date support, we
    * need to convert date columns into numerics first.
@@ -2083,7 +2144,7 @@ class Regenerate_BP extends CI_Controller
    * @param string
    * @param string|array
    */
-  protected function createNormalizedFields($table, $field)
+  protected function createUserNormalizedFields($table, $field)
   {
     // array adapter
     if (is_array($field))
