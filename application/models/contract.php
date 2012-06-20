@@ -333,7 +333,7 @@ class Contract extends BaseModel
    * @param  {string}  $side     which side of the contract {'all', 'freelacner', 'employer'}
    * @return {object}
    */
-  public function terms($revision = 0, $side = 'all')
+  public function terms($revision = 0, $side = 'all', $nonAutoOnly = false)
   {
     $conditions = array();
 
@@ -363,6 +363,11 @@ class Contract extends BaseModel
       {
         $this->db->limit(1);
         $this->db->order_by('date', 'ASC');
+      }
+
+      if ($nonAutoOnly == true)
+      {
+        $this->db->where("auto = 0");
       }
 
       $this->db->order_by('id', 'desc');
@@ -724,9 +729,8 @@ class Contract extends BaseModel
 
     if( $this->provider_id ==  $userId )
       return ($this->status != self::$_STATUS['withdrawn']
-          and $this->status != self::$_STATUS['applied']
-          and $this->status != self::$_STATUS['rejected']
-          and $this->terms(0, 'employer')->exists());
+          and ($this->status != self::$_STATUS['applied'] or $this->terms(0, 'employer', true)->exists())
+          and $this->status != self::$_STATUS['rejected']);
     else
       return false;
   }
