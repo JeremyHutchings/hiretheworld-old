@@ -63,7 +63,7 @@
   </div>
 </div>
 
-<div id="american_express" class="hidden">
+<div id="american_express" class="span-10 prepend-top hidden">
   <p><img src="/application/images/credit-card-icons/large/amex-card-color-large.png" alt="" class="thumbnail">Sorry - sadly, we currently can't accept American Express on this page - if you need to pay via Amex, please contact us: 1-888-771-9675</p>
 </div>
 
