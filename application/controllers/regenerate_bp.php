@@ -1398,6 +1398,17 @@ class Regenerate_BP extends CI_Controller
       INNER JOIN projects AS p ON c.id = p.project_job_id AND p.project_type = 2
       INNER JOIN bp_dt_earned AS e ON p.project_id = e.project_id;
     ', 'KEY (project_id), KEY (employer_id), KEY (freelancer_id), KEY (skill_id)');
+
+    $this->createTable('bp_freelancer_paid_skill_summary', '
+      SELECT
+        freelancer_id AS user_id,
+        skill_id,
+        COUNT(*) AS count,
+        SUM(amount) AS amount
+
+      FROM bp_paid_skills
+      GROUP BY freelancer_id, skill_id;
+    ', 'KEY (user_id), KEY (skill_id)');
   }
 
   /**
