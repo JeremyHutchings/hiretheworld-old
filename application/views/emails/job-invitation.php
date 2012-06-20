@@ -2,7 +2,7 @@
 <hr style="border: 0; color:#dfdfdf; background-color:#dfdfdf; height:3px; margin-top:0" />
 <p>Hello <?= $user->_html->first_name ?>,</p>
 <p>
-  <?= $job->owner()->_html->displayName() ?> has invited you to apply for their project "<?= $job->_html->title ?>".
+  <?= $job->owner()->_html->displayName(true, false) ?> has invited you to apply for their project "<?= $job->_html->title ?>".
 </p>
 <? if( $msg ): ?>
   <p>
