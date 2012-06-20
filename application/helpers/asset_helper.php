@@ -886,7 +886,7 @@ function get_assets($path)
       break;
     case 'freelance/jobs/new_job':
       $assets['style_sheets'] = array('HTW/contact-us.css', 'HTW/frames.css','HTW/chosen.css', 'HTW/modal.css', 'path-to-x-2.css', 'freelance/posting-level.css', 'forms/new_credit_card.css', 'forms/registration.css', 'HTW/slider.css');
-      $assets['scripts'] = array('HTW/ip-auto-fill.js', 'jquery/chosen.jquery.js', 'jquery/modal.js', 'jquery/charCount.jquery.js', 'HTW/form-helper.js', 'freelance/jobs/new_job_create.js', 'HTW/form-helper.js', 'jquery/jquery.maskedinput.js', 'forms/payment_verification.js', 'forms/new_credit_card.js', 'forms/registration.js');
+      $assets['scripts'] = array('HTW/ip-auto-fill.js', 'jquery/chosen.jquery.js', 'jquery/modal.js', 'jquery/charCount.jquery.js', 'HTW/form-helper.js', 'freelance/jobs/new_job_create.js', 'HTW/form-helper.js', 'jquery/jquery.maskedinput.js', 'forms/payment_verification.js', 'forms/new_credit_card.js', 'forms/registration.js', 'jquery/jquery.placeholder.js');
       $assets['category'] = 'freelance';
       $assets['style_sheets_conditional'] = array('<!--[if IE 7]><link rel="stylesheet" type="text/css" href="'.site_url('application/css/path-to-x-ie7.css').'" /><![endif]-->');
       break;
@@ -918,8 +918,8 @@ function get_assets($path)
       $assets['scripts'] = array('freelance/assignments/message-box.js','freelance/assignments/files.js', 'forms/payment_verification.js', 'freelance/assignments/common.js');
       break;
     case 'freelance/assignments/timeline':
-      $assets['style_sheets'] = array_merge($viewCSS, array('HTW/sidebar.css', 'HTW/message-counter.css', 'freelance/assignment.css', 'freelance/workdiary.css', 'HTW/slider.css', 'forms/new_credit_card.css'));
-      $assets['scripts'] = array('jquery/modal.js', 'freelance/assignments/workdiary.js', 'jquery/jquery.htwscroll.js', 'forms/payment_verification.js', 'freelance/assignments/common.js');
+      $assets['style_sheets'] = array_merge($viewCSS, array('HTW/jquery.fancybox-1.3.4.css', 'HTW/sidebar.css', 'HTW/message-counter.css', 'freelance/assignment.css', 'freelance/workdiary.css', 'HTW/slider.css', 'forms/new_credit_card.css'));
+      $assets['scripts'] = array('jquery/modal.js', 'freelance/assignments/workdiary.js', 'jquery/jquery.fancybox-1.3.4.pack.js', 'jquery/jquery.htwscroll.js', 'forms/payment_verification.js', 'freelance/assignments/common.js');
       break;
     case 'freelance/assignments/payments':
       $assets['style_sheets'] = array_merge($viewCSS, array('HTW/sidebar.css', 'HTW/message-counter.css', 'freelance/assignment.css', 'forms/new_credit_card.css'));

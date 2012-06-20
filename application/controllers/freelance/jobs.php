@@ -57,6 +57,8 @@ class Jobs extends CI_Controller {
 
   public function view($id, $filter = 'description')
   {
+    $this->load->model('contract_terms', 'terms', true);
+
     $this->job->read($id);
 
     if( $this->job->deleted and !$this->auth_user->isAdministrator() )
@@ -87,7 +89,7 @@ class Jobs extends CI_Controller {
       $this->load->helper('string_helper');
       $this->load->helper('text');
 
-      $cat = ($this->job->subcategory()->category()->id == 41) ? 'Other Custom' : $this->job->subcategory()->category()->name;
+      $cat = ($this->job->category_id == 41) ? 'Other Custom' : $this->job->category()->name;
       $title = $this->job->title;
       $string = $title . ' - ' . $cat . ' Projects';
 
@@ -349,8 +351,8 @@ class Jobs extends CI_Controller {
     $this->load->model('budget_types');
     $this->load->model('paymentmethod');
 
-    if ( is_null($category_id) and is_numeric($this->job->subcategory()->category_id) )
-      $category_id = $this->job->subcategory()->category_id;
+    if ( is_null($category_id) and is_numeric($this->job->category_id) )
+      $category_id = $this->job->category_id;
 
     $data['balance_credits'] = $balance_credit;
     $data['total'] = $total;
@@ -454,6 +456,11 @@ class Jobs extends CI_Controller {
     $step = $this->input->get('step');
     $clear_cookie = $this->input->get('clear_old_job');
 
+    if( $id == 0 )
+    {
+      $id = null;
+    }
+
     // If the id is numeric, then we're editing
     // If current user is undefined, then we are posting a new project
     if( $this->auth_user->exists() and is_numeric( $id ) )
@@ -484,8 +491,8 @@ class Jobs extends CI_Controller {
         (
           array
           (
-            'no' => array('text' => 'No thanks!', 'onclick' => 'window.location="'.site_url('freelance/projects/new/0/'.$skill_id.'?clear_old_job=1', true).'"'),
-            'yes' => array('text' => 'YES, that\'s awesome!', 'onclick' => 'window.location="'.site_url('freelance/projects/new/0/'.$skill_id.'?step='.$cookie_job->step, true).'"')
+            'no' => array('text' => 'No thanks!', 'onclick' => 'window.location="'.site_url('freelance/jobs/new_job/0/'.$skill_id.'?clear_old_job=1', true).'"'),
+            'yes' => array('text' => 'YES, that\'s awesome!', 'onclick' => 'window.location="'.site_url('freelance/jobs/new_job/'.$this->job->id.'/'.$skill_id.'?step='.$cookie_job->step, true).'"')
           )
         );
         $this->session->set_fallr('info', $message, $buttons);
@@ -513,14 +520,17 @@ class Jobs extends CI_Controller {
     if(is_numeric($skill_id))
     {
       $skill = $this->load->model_temp('skill', true);
-      $skill->read($skill_id)
-;      $skill_name = $skill->name;
+      $skill->read($skill_id);
+      $skill_name = $skill->name;
       $category_id = $skill->category_id;
     }
     else
     {
       $skill_name = "";
-      $category_id = 0;  
+      if($this->job->exists())
+        $category_id = $this->job->category_id;
+      else
+        $category_id = 0;
     }
 
     // Initialize the budget types and the features
@@ -637,7 +647,7 @@ class Jobs extends CI_Controller {
     $this->load->model('paymentMethod');
 
     $this->job->read($job_id);
-    
+
     // If this job doesn't exist or they are not the owner of the job redirect to first page
     if(!$this->job->exists() || !$this->auth_user->owns($this->job) || $this->job->status != Job::$_STATUS['draft'])
     {
@@ -685,7 +695,7 @@ class Jobs extends CI_Controller {
     $data['job_id'] = $job_id;
     $data['budgetType'] = $this->budget_types;
     $data['job'] = $this->job;
-    
+
     $data['view'] = 'jobs/new_job_account_information';
     $data['assets'] = get_assets('freelance/jobs/new_job_account_information');
     $data['page_title'] ='Set Your Account Information' ;
@@ -1079,7 +1089,7 @@ class Jobs extends CI_Controller {
 
           $this->session->set_flashdata('body_bottom_code', self::getConversionCode('p2h-completion', $this->job));
 
-          $this->session->add_event('Post Project', array('Category' => $this->job->subcategory()->category()->name, 'Subcategory' => $this->job->subcategory()->name, 'Job Type' => $this->job->type(), 'Amount' => $this->job->budget ) );
+          $this->session->add_event('Post Project', array('Category' => $this->job->category()->name, 'Job Type' => $this->job->type(), 'Amount' => $this->job->budget ) );
         }
         else
         {
@@ -1270,11 +1280,11 @@ class Jobs extends CI_Controller {
 
         if($this->job->isFixed())
         {
-          $message = '#jobs ' . money($this->job->budget, true) . ' ' . $this->job->title .' '. $this->bitly->shorten(createFreelanceJobURL($this->job)) .' '. '#' . preg_replace('/[^a-z0-9]/i', '', $this->job->subcategory()->name);
+          $message = '#jobs ' . money($this->job->budget, true) . ' ' . $this->job->title .' '. $this->bitly->shorten(createFreelanceJobURL($this->job)) .' '. '#' . preg_replace('/[^a-z0-9]/i', '', $this->job->category()->name);
         }
         else
         {
-          $message = '#jobs ' . $this->job->terms() . ' ' . $this->job->title .' '. $this->bitly->shorten(createFreelanceJobURL($this->job)) .' '. '#' . preg_replace('/[^a-z0-9]/i', '', $this->job->subcategory()->name);
+          $message = '#jobs ' . $this->job->terms() . ' ' . $this->job->title .' '. $this->bitly->shorten(createFreelanceJobURL($this->job)) .' '. '#' . preg_replace('/[^a-z0-9]/i', '', $this->job->category()->name);
         }
 
         tweet('projects', $message);
@@ -1409,16 +1419,6 @@ class Jobs extends CI_Controller {
       $data['data'] = false;
 
     $data['data'] = json_encode($data['data']);
-    $this->load->view('ajax-response', $data);
-  }
-
-  public function subCategories($category_id)
-  {
-    $this->load->model('category', 'category', true);
-    $this->category->read($category_id);
-    $subcategories = $this->category->subcategories(true);
-    $return = array_merge(array( array('id'=>'', 'name'=>'Select One', 'category_id'=>$category_id) ), $subcategories);
-    $data['data'] = json_encode($return);
     $this->load->view('ajax-response', $data);
   }
 

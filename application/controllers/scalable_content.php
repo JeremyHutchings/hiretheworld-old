@@ -63,7 +63,6 @@ class Scalable_content extends CI_Controller {
 
     $this->load->model('htw_user', 'user', true);
     $this->load->model('job', 'job', true);
-    $this->load->model('subcategory', 'subcategory', true);
     $this->load->model('category', 'category', true);
     $this->load->helper('miniprofile');
 
@@ -87,9 +86,9 @@ class Scalable_content extends CI_Controller {
     $jobOrder = 'status desc, publish_date desc';
 
     if($type === 'skill') {
-      $jobs = $this->db->select('DISTINCT fr_jobs.id, fr_jobs.subcategory_id', false)->where('fr_jobs.id IN (SELECT job_id FROM fr_jobs_skills WHERE skill_id = '.$id.')')->where($jobWhere)->order_by($jobOrder)->get('fr_jobs')->result();
+      $jobs = $this->db->select('DISTINCT fr_jobs.id, fr_jobs.category_id', false)->where('fr_jobs.id IN (SELECT job_id FROM fr_jobs_skills WHERE skill_id = '.$id.')')->where($jobWhere)->order_by($jobOrder)->get('fr_jobs')->result();
     } elseif($type === 'niche') {
-      $jobs = $this->db->select('DISTINCT fr_jobs.id, fr_jobs.subcategory_id', false)->join('fr_jobs', 'mkt_metadata_source_id = fr_jobs.id')->where(array('mkt_metadata_type_id' => 2, 'mkt_metadata_niche_id' => $id))->where($jobWhere)->order_by($jobOrder)->get('mkt_metadata_all_niches')->result();
+      $jobs = $this->db->select('DISTINCT fr_jobs.id, fr_jobs.category_id', false)->join('fr_jobs', 'mkt_metadata_source_id = fr_jobs.id')->where(array('mkt_metadata_type_id' => 2, 'mkt_metadata_niche_id' => $id))->where($jobWhere)->order_by($jobOrder)->get('mkt_metadata_all_niches')->result();
       if(count($jobs) < 10)
       {
         if(!empty($jobs))
@@ -99,17 +98,17 @@ class Scalable_content extends CI_Controller {
           }
           $this->db->where_in('fr_jobs.id NOT', $jobList);
         }
-        $jobs = array_merge($jobs, $jobs = $this->db->select('fr_jobs.id')->join('subcategories', 'fr_jobs.subcategory_id = subcategories.id AND subcategories.category_id = '.$niche_category->id)->where($jobWhere)->order_by($jobOrder)->get('fr_jobs')->result());
+        $jobs = array_merge($jobs, $jobs = $this->db->select('fr_jobs.id')->join('categories', 'fr_jobs.category_id = categories.id AND categories.id = '.$niche_category->id)->where($jobWhere)->order_by($jobOrder)->get('fr_jobs')->result());
       }
     } else{
-      $jobs = $this->db->select('DISTINCT fr_jobs.id, fr_jobs.subcategory_id', false)->join('fr_jobs', 'parent_id = fr_jobs.id')->where(array('parent_type' => 3, 'keyword_id' => $id))->where($jobWhere)->order_by($jobOrder)->get('seo_parents')->result();
+      $jobs = $this->db->select('DISTINCT fr_jobs.id, fr_jobs.category_id', false)->join('fr_jobs', 'parent_id = fr_jobs.id')->where(array('parent_type' => 3, 'keyword_id' => $id))->where($jobWhere)->order_by($jobOrder)->get('seo_parents')->result();
     }
 
     // if the previous query did not get 10 or more jobs try to get more, first try: same subcategory, second try: same category, third try: any
     $try = 0;
     while(count($jobs) < 10)
     {
-      if(empty($jobs[0]->subcategory_id))
+      if(empty($jobs[0]->category_id))
         $try=2;
 
       switch ($try) {
@@ -122,10 +121,10 @@ class Scalable_content extends CI_Controller {
             }
             $this->db->where_in('fr_jobs.id NOT', $jobList);
           }
-          $jobs = array_merge($jobs, $jobs = $this->db->select('id')->where('subcategory_id IS NOT NULL')->where($jobWhere)->where('subcategory_id', $jobs[0]->subcategory_id)->order_by($jobOrder)->get('fr_jobs')->result());
+          $jobs = array_merge($jobs, $jobs = $this->db->select('id')->where('category_id IS NOT NULL')->where($jobWhere)->where('category_id', $jobs[0]->category_id)->order_by($jobOrder)->get('fr_jobs')->result());
           break;
         case 1:
-          $category_id = $this->subcategory->read($jobs[0]->subcategory_id)->category()->id;
+          $category_id = $jobs[0]->category_id;
           if(!empty($jobs))
           {
             foreach ($jobs as $job) {
@@ -133,7 +132,7 @@ class Scalable_content extends CI_Controller {
             }
             $this->db->where_in('fr_jobs.id NOT', $jobList);
           }
-          $jobs = array_merge($jobs, $jobs = $this->db->select('id')->where('subcategory_id IS NOT NULL')->where($jobWhere)->where('subcategory_id IN (SELECT id FROM subcategories WHERE category_id = '.$category_id.')')->order_by($jobOrder)->get('fr_jobs')->result());
+          $jobs = array_merge($jobs, $jobs = $this->db->select('id')->where('category_id IS NOT NULL')->where($jobWhere)->order_by($jobOrder)->get('fr_jobs')->result());
           break;
         case 2:
           if(!empty($jobs))
@@ -143,7 +142,7 @@ class Scalable_content extends CI_Controller {
             }
             $this->db->where_in('fr_jobs.id NOT', $jobList);
           }
-          $jobs = array_merge($jobs, $this->db->select('id')->where('subcategory_id IS NOT NULL')->where($jobWhere)->order_by($jobOrder)->get('fr_jobs')->result());
+          $jobs = array_merge($jobs, $this->db->select('id')->where('category_id IS NOT NULL')->where($jobWhere)->order_by($jobOrder)->get('fr_jobs')->result());
           break;
         default:
           break 2;

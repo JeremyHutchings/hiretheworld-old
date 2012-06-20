@@ -44,14 +44,6 @@
           </div>
         <? endif ?>
 
-        <div class="append-bottom span-13 append-10">
-          <?= form_hidden('selected_subcategory_id', $job->subcategory_id) ?>
-          <?= form_label('Project Subcategory:', 'subcategory_id') ?>
-          <select id="subcategory_id" name="subcategory_id" class="required description_field">
-            <option>Select One</option>
-          </select>
-        </div>
-
         <div class="prepend-top append-bottom span-17 append-6">
           <?= form_label("Specify the detailed project requirements") ?>
 

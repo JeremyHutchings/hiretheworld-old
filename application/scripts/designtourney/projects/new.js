@@ -88,7 +88,7 @@ function saveBrief( onsuccess ) {
       // restore disabled
       ($(':input')).each(function() {
         var old_disabled = $(this).data('old-disabled');
-        if (old_disabled)
+        if (old_disabled && !$(this).attr('data-disabled') )
         {
           $(this).attr('disabled', old_disabled);
         }
@@ -490,8 +490,8 @@ $(function()
   });
 
   $('#nda').live('click', function(ev){
-    $('#see').attr("checked", $(this).attr("checked"));
-    $('#see').attr("disabled", $(this).attr("checked"));
+    $('#see').attr("checked", $(this).is(":checked"));
+    $('#see').attr("disabled", $(this).is(":checked")).attr('data-disabled', $(this).is(":checked"));
   });
 
   $('input[name="name"]').live('blur', function(ev) {

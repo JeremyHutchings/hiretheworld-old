@@ -4,8 +4,6 @@ module PathToHiredFormHelper
 
     $b.select_list(:name, 'category_id').select 'Graphic Design'
 
-    $b.select_list(:name, 'subcategory_id').select 'Logo Design'
-
     fill_input $b.text_field(:id, 'description'), 'Lorizzle ipsum dolizzle shizznit amet'
 
     auto_complete 'skills', 'Photoshop'

@@ -116,7 +116,7 @@ function saveJob( params ) {
         ajax_running = false;
         $('input[name="jscheck"]').remove();
 
-        if (onSuccess && data.response === true) 
+        if (onSuccess && data.response === true)
         {
           onSuccess(data.id);
         }
@@ -143,8 +143,8 @@ Number.prototype.formatMoney = function(decPlaces, thouSeparator, decSeparator) 
 };
 
 function updateBudgetSlider (amount) {
+  var is_flexible = false;
   if (amount != 'NULL') {
-    // console.log($('#choose_job_type').val());
     if ($('#choose_job_type').val() === 'h') {
       $('#job-amount').html('up to <span>$</span>' + amount.formatMoney(0, ',', '.') + ' /hr');
     } else {
@@ -152,13 +152,22 @@ function updateBudgetSlider (amount) {
     }
   } else {
     $('#job-amount').html('I\'m flexible');
+    is_flexible = true;
   };
+
+  if( is_flexible )
+    $('input[name="flexible"').val('y');
+  else
+    $('input[name="flexible"').val('n');
+
   $('input[name=budget]').val(amount);
 }
 
 $(function() {
 
   setRequired();
+
+  $('input, textarea').placeholder();
 
   $(".has_counter").each( function() {
       $(this).charCount({
@@ -431,19 +440,19 @@ $(function() {
         {
           if($('#logged-in').val() == 'true')
           {
-            window.location = $('#base_url').val()+'freelance/jobs/account_information/'+job_id+'/';
+            window.location = $('#base_url').val()+'freelance/jobs/new_job_account_information/'+job_id+'/';
           }
           else
           {
             $("#signup-form").modal(
             {
-              onShow: function (dialog) 
+              onShow: function (dialog)
               {
                 $('#signup-form-form').validate(
                 {
                   rules:
                   {
-                    email_address: 
+                    email_address:
                     {
                       required: true,
                       remote: $('#base_url').val() + 'validate/unique/email_address/current_user'
@@ -458,7 +467,7 @@ $(function() {
         forced: true
       });
     }
-    
+
   });
 
   // event handler for post My Job button
@@ -576,43 +585,47 @@ $(function() {
 
   $('textarea').autoResize();
 
-  $("a.login-link").live("click", function(ev) 
+  $("a.login-link").live("click", function(ev)
   {
     $.modal.close();
-    $("#login-form").modal( 
+    $("#login-form").modal(
     {
       onShow: function()
       {
         $('#login-form-form').validate();
       }
     });
-    ev.preventDefault();    
+    ev.preventDefault();
   });
 
-  $("a.signup-link").live("click", function(ev) 
+  $("a.signup-link").live("click", function(ev)
   {
     $.modal.close();
     $("#signup-form").modal( {
       onShow: function()
       {
+
         $('#signup-form-form').validate(
         {
           rules:
           {
-            email_address: 
+            email_address:
             {
               required: true,
               remote: $('#base_url').val() + 'validate/unique/email_address/current_user'
             }
           }
         });
+
+        // Don't focus on the email by default
+        $('#email_address').blur();
       }
     });
+
     ev.preventDefault();
-    $('#signup-form-form').validate();
   });
 
-  $('#signup-form-form').live('submit', function(ev) 
+  $('#signup-form-form').live('submit', function(ev)
   {
     ev.preventDefault();
     if(!$('#signup-form-form').valid())
@@ -629,13 +642,13 @@ $(function() {
         {
           if(data.response)
           {
-            window.location = $('#base_url').val() + 'freelance/jobs/account_information/' + $('input[name="id"]').val();
+            window.location = $('#base_url').val() + 'freelance/jobs/new_job_account_information/' + $('input[name="id"]').val();
           }
           else
           {
             $('#signup-error').addClass('error').html(data.message).slideDown(100);
           }
-          
+
         },
         error: function(data)
         {
@@ -645,7 +658,7 @@ $(function() {
     }
   });
 
-  $('#login-form-form').live('submit', function(ev) 
+  $('#login-form-form').live('submit', function(ev)
   {
     ev.preventDefault();
     if(!$('#login-form-form').valid())
@@ -664,13 +677,13 @@ $(function() {
         {
           if(data.success)
           {
-            window.location = $('#base_url').val() + 'freelance/jobs/account_information/' + $('input[name="id"]').val();
+            window.location = $('#base_url').val() + 'freelance/jobs/new_job_account_information/' + $('input[name="id"]').val();
           }
           else
           {
             $('#login-error').addClass('error').html("Invalid Username or Password").slideDown(100);
           }
-          
+
         },
         error: function(data)
         {

@@ -7,7 +7,7 @@
   $upfront_percent = $initial_bid == null ? 0 : ($upfront_payment / $initial_bid);
   $upfront_percent = ($upfront_percent < 0.1) ? 0.1 : $upfront_percent;
   $upfront_payment = $initial_bid * $upfront_percent;
-  
+
   if ($upfront_payment < 10 && $initial_bid != null)
   {
     $upfront_payment = 10;
@@ -273,7 +273,7 @@
                   <?= zenhelp('attachment', 'Be sure to attach any documents, designs, or other files that demonstrate your abilities. Our employers are used to looking at applicant profiles, so there is no need to send a resume.') ?>
                   <br/>
                   <div id="files-container">
-                  <? foreach($application->files() as $file): ?>
+                  <? foreach($application->coverLetterFiles() as $file): ?>
                     <div class="span-11 last file">
                       <a href="<?= site_url('files/get/').$file->id ?>" class="file" target="_blank"><?= $file->name ?></a>&nbsp;
                       <a href="#" class="file-remover" id="<?= $file->id?>">(-) Remove file</a>
