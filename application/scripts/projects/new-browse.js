@@ -7,16 +7,11 @@ function update(page_url) {
     maxWidth: 120
   });
 
-  $("#filter-form").ajaxSubmit({url: $('#base_url').val() + 'ajax/viewPost', dataType: 'json', success: function(data) {
-    console.log(data);
+  $.post(base_url, $("#filter-form").serialize(), function(data) {
+    $('#user-list').html($(data).find('#user-list').html());
     $.modal.close();
-  }});
-
-  // $.post(base_url, $("#filter-form").serialize(), function(data) {
-  //   $('#user-list').html($(data).find('#user-list').html());
-  //   $.modal.close();
-  //   setupSocialHandlers();
-  // });
+    setupSocialHandlers();
+  });
 }
 
 $(function () {
@@ -32,25 +27,25 @@ $(function () {
 
   $('#rate').slider();
 
-  $('#hourly-range').data('updateUi', function(ui) {
+  $('#budget-range').data('updateUi', function(ui) {
     if( typeof ui == 'undefined' ) {
-      ui = { values : $('#hourly-range').slider('values') };
+      ui = { values : $('#budget-range').slider('values') };
     }
     var minlbl = ui.values[0];
     var maxlbl = ui.values[1];
 
     minlbl = (minlbl > 0) ? '$' + minlbl : '$0';
-    maxlbl = (maxlbl < 200) ? '$' + maxlbl : 'unlimited';
+    maxlbl = (maxlbl < 5000) ? '$' + maxlbl : 'unlimited';
 
-    $('input[name="hourly_range"]').val(ui.values[0] + ',' + ui.values[1]);
-    $('#hourly-range-values').html(minlbl + ' - ' + maxlbl);
+    $('input[name="budget_range"]').val(ui.values[0] + ',' + ui.values[1]);
+    $('#budget-range-values').html(minlbl + ' - ' + maxlbl);
   });
 
-  $('#hourly-range').slider({
+  $('#budget-range').slider({
     range: true,
     min: 0,
-    max: 201,
-    values: [$('#hourly-range').attr('minval'), $('#hourly-range').attr('maxval')],
+    max: 5000,
+    values: [$('#budget-range').attr('minval'), $('#budget-range').attr('maxval')],
     slide: function(event, ui) {
       $(this).data('updateUi')(ui);
     },
@@ -106,10 +101,6 @@ $(function () {
   $('.contest-type-checkbox, input[name="open"], input[name="closed"]').click(function () {
     update(base_url + '1/');
   });
-
-  if(typeof _kmq != "undefined") {
-    _kmq.push(['record', 'Visited Browse People']);
-  }
 
   $('.expand-all').live('click', function (ev) {
     $('.description-toggler').each(function (ev) {

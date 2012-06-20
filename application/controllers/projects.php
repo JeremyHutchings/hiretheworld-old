@@ -36,17 +36,17 @@ class Projects extends CI_Controller
     $this->load->library('pagination');
     
     //assume posted data implies an ajax call
-    $ajax = $this->input->post('hourly_range');
+    $ajax = $this->input->post('budget_range');
 
     if($ajax)
       $filter = $this->projectfilter->makeFilterFromPost($this->input->post());
     else
       $filter = $this->projectfilter->defaultFilter($filter_name);
 
-    $contestTypes = array();
+    $contest_types = array();
     foreach ($this->category->all(category::$_TYPES['dt_project']) as $contestCategory) {
       $contestCategory = $this->category->load($contestCategory);
-      $contestTypes = array_merge($contestTypes, $contestCategory->projectTypes());
+      $contest_types = array_merge($contest_types, $contestCategory->projectTypes());
     }
     
 
@@ -54,7 +54,7 @@ class Projects extends CI_Controller
     $data['invite'] = $this->input->post('invite');
     $data['filter'] = $filter;
     $data['filter_name'] = $filter_name;
-    $data['contestTypes'] = $contestTypes;
+    $data['contest_types'] = $contest_types;
     $data['categories'] = $this->category->all(category::$_TYPES['category'], true);
     $data['projectObject'] = $this->SystemProject;
     $data['skillObject'] = $this->skill;

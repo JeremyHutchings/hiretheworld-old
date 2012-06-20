@@ -39,7 +39,7 @@ class ProjectFilter extends BaseModel
   public function __construct()
   {
     parent::__construct();
-    $this->_table = 'people_filters';
+    $this->_table = 'project_filters';
 
     // need constants from the SystemProject class
     $ci = &get_instance();
@@ -159,17 +159,8 @@ class ProjectFilter extends BaseModel
     $this->name = $name;
     $ci = &get_instance();
 
-    $tempCountry = $ci->load->model_temp('Country', true);
 
     $name = html_entity_decode($name);
-
-    $country = $tempCountry->get(array('name' => str_replace('-', ' ', $name)));
-    if(!empty($country))
-    {
-      $this->categories = json_encode(array('all' => 1));
-      $this->countries = json_encode(array($country[0]->id => 1));
-      return true;
-    }
 
     $tempCategory = $ci->load->model_temp('Category', true);
     $category = $tempCategory->get(array('category_url' => $name));
@@ -260,19 +251,32 @@ class ProjectFilter extends BaseModel
       $this->skills = json_encode($skills);
     }
 
-    if(!empty($post['hourly_range']))
+    if(!empty($post['design_contests']))
     {
-      $range = explode(',', $post['hourly_range']);
-      $this->min_hourly = $range[0];
-      $this->max_hourly = $range[1];
+      if(!empty($post['contest_type']))
+      {
+        $this->contest_types = json_encode($post['contest_type']);
+      }
+      else
+      {
+        $this->contest_types = json_encode(array('design' => 1));
+      }
     }
 
-    if(!empty($post['countries']))
+    if(!empty($post['budget_range']))
     {
-      foreach ($post['countries'] as $country_id) {
-        $countries[$country_id] = 1;
-      }
-      $this->countries = json_encode($countries);
+      $range = explode(',', $post['budget_range']);
+      $this->min_budget = $range[0];
+      $this->max_budget = $range[1];
+    }
+
+    if(!empty($post['open']) && empty($post['closed']))
+    {
+      $this->status = 4;
+    }
+    elseif(!empty($post['closed']) && empty($post['open']))
+    {
+      $this->status = 8;
     }
 
     return $this;

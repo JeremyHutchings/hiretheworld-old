@@ -94,6 +94,8 @@
   }
 ?>
 <div class="<?= implode(' ', $resultClasses) ?>"><?= $featuredOverlay ?>
+  <?= form_hidden('expand-img', site_url('application/images/icon/expand.png')) ?>
+  <?= form_hidden('collapse-img', site_url('application/images/icon/collapse.png')) ?>
   <? if ( $project->project_type != $this->config->item('sites')->freelance ): ?>
     <div class="title-box">
       <img src="<?= $icon_src ?>" alt="<?= $icon_alt ?>" title="<?= $icon_alt ?>" class="project-icon" />

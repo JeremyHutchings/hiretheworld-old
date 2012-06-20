@@ -1,4 +1,5 @@
 <div class="portalBlock span-6">
+  <? $contestFilter = json_decode($filter->contest_types, true) ?>
   <? $categoriesFilter = json_decode($filter->categories, true) ?>
   <? $skillsFilter = json_decode($filter->skills, true) ?>
   <div class="portalHeader">
@@ -13,13 +14,13 @@
         </div>
         <div class="filterOptions">
           <div class="design-contests">
-            <?= form_checkbox('design_contests', true, !empty($categoriesFilter['all'])) ?>
+            <?= form_checkbox('design_contests', true, !empty($contestFilter)) ?>
             <?= form_label('Design Contests', 'design_contests') ?>
           </div>
-          <? foreach ($contestTypes as $contestType): ?>
-            <div class="contest-type-select">
-              <?= form_checkbox(array('name' => 'contestType['.$contestType->id.']', 'value' => true, 'class' => 'contest-type-checkbox', 'checked' => !empty($categoriesFilter[$contestType->id]))) ?>
-              <?= form_label($contestType->name, 'contestType['.$contestType->id.']', array('class' => 'contest-type-label')) ?>
+          <? foreach ($contest_types as $contest_type): ?>
+            <div class="contest-type-select<?=(empty($contestFilter) ? ' hidden' : '' ) ?>">
+              <?= form_checkbox(array('name' => 'contest_type['.$contest_type->id.']', 'value' => true, 'class' => 'contest-type-checkbox', 'checked' => !empty($contestFilter[$contest_type->id]))) ?>
+              <?= form_label($contest_type->name, 'contest_type['.$contest_type->id.']', array('class' => 'contest-type-label')) ?>
             </div>
           <? endforeach ?>
         </div>
@@ -56,26 +57,26 @@
         </div>
       </div>
       <div class="filter">
-        <div class="filterHead<?=(empty($countriesFilter) ? ' up' : '') ?>">
+        <div class="filterHead<?=(empty($filter->status) || empty($filter->min_budget) || empty($filter->max_budget) ? ' up' : '') ?>">
           More Options
         </div>
-        <div class="filterOptions<?=(empty($countriesFilter) ? ' hidden' : '') ?>">
+        <div class="filterOptions<?=(empty($filter->status) || empty($filter->min_budget) || empty($filter->max_budget) ? ' hidden' : '') ?>">
           <div class="options">
             <?
-              $default_low = (empty($filter->min_hourly) ? 0 : $filter->min_hourly);
-              $default_high = (empty($filter->max_hourly) ? 200 : $filter->max_hourly);
+              $default_low = (empty($filter->min_budget) ? 0 : $filter->min_budget);
+              $default_high = (empty($filter->max_budget) ? 5000 : $filter->max_budget);
               $minlbl = ($default_low > 0) ? '$' . $default_low : '$0';
-              $maxlbl = ($default_high < 200) ? '$' . $default_high : 'unlimited';
+              $maxlbl = ($default_high < 5000) ? '$' . $default_high : 'unlimited';
             ?>
             <h3>Budget Range</h3>
-            <div id="hourly-range" class="value-slider" minval="<?= $default_low ?>" maxval="<?= $default_high ?>"></div>
-            <span id="hourly-range-values"><?= $minlbl ?> - <?= $maxlbl ?></span>
-            <?= form_hidden('hourly_range', $default_low.','.$default_high) ?>
+            <div id="budget-range" class="value-slider" minval="<?= $default_low ?>" maxval="<?= $default_high ?>"></div>
+            <span id="budget-range-values"><?= $minlbl ?> - <?= $maxlbl ?></span>
+            <?= form_hidden('budget_range', $default_low.','.$default_high) ?>
           </div>
           <h3>Status</h3><br/>
-          <?= form_checkbox('open', true) ?>
+          <?= form_checkbox('open', true, empty($filter->status) || $filter->status == 4) ?>
           <?= form_label('Open', 'open') ?><br/>
-          <?= form_checkbox('closed', true) ?>
+          <?= form_checkbox('closed', true, empty($filter->status) || $filter->status == 8) ?>
           <?= form_label('Closed', 'closed') ?><br/>
         </div>
       </div>
