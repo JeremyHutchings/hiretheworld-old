@@ -156,9 +156,9 @@ function updateBudgetSlider (amount) {
   };
 
   if( is_flexible )
-    $('input[name="flexible"').val('y');
+    $('input[name="flexible"]').val('y');
   else
-    $('input[name="flexible"').val('n');
+    $('input[name="flexible"]').val('n');
 
   $('input[name=budget]').val(amount);
 }
