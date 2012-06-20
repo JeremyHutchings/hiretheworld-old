@@ -204,6 +204,34 @@ class Admin extends CI_Controller {
         GROUP BY array_key ASC
      ")->result();
 
+    $repeat_employers_freelance = $this->db->query("
+      select date_format(l.modified, '{$period->SQLkeyFormat}') array_key, count(distinct l.user_id) cnt
+        from ledger l
+        join projects p on p.project_id = l.project_id
+      where l.credit = 0
+        and l.status = 1
+        and l.type IN (0, 16)
+        and (l.x_user_id is null or l.user_id != l.x_user_id) and l.x_project_id is not null
+        and l.user_id IS NOT NULL
+        and (l.attr & 32768 = 0)
+        and date(l.modified) >= '{$dates->start_date}' and date(l.modified) <= '{$dates->end_date}'
+        and p.project_type IN (3,101)
+        and exists
+        (
+          select l2.user_id
+          from ledger l2
+          where l2.credit = 0
+            and l2.status = 1
+            and l2.type IN (0, 16)
+            and (l2.x_user_id is null or l2.user_id!=l2.x_user_id) and l2.x_project_id is not null
+            and l2.user_id IS NOT NULL
+            and l2.user_id = l.user_id
+            and (l2.attr & 32768 = 0)
+            and date_format(l2.modified, '{$period->SQLkeyFormat}') < date_format(l.modified, '{$period->SQLkeyFormat}')
+        )
+        GROUP BY array_key ASC
+     ")->result();
+
     $new_inactive_employers = $this->db->query("
       SELECT date_format(date, '{$period->SQLkeyFormat}') array_key, count(*) cnt
        FROM users_system_messages u
@@ -321,6 +349,7 @@ class Admin extends CI_Controller {
     $data['active_employers'] = $active_employers;
     $data['new_employers'] = $new_employers;
     $data['repeat_employers'] = $repeat_employers;
+    $data['repeat_employers_freelance'] = $repeat_employers_freelance;
     $data['new_inactive_employers'] = $new_inactive_employers;
 
     $data['start_employer_count'] = $start_employer_count;
@@ -2344,7 +2373,7 @@ class Admin extends CI_Controller {
   {
     if( $this->auth_user->isAdministrator() )
     {
-
+      $this->load->helper('form');
       $this->load->model('notification', 'notification', true);
 
     // This part handles reloading the different forms for

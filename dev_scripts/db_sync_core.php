@@ -41,7 +41,12 @@
   $MYSQLDUMP = '/usr/bin/mysqldump';
 
   // bzip2 binary
-  $BZIP = 'bzip2';
+  $BZIP = 'nice -n19 ';
+  $BZIP .= (file_exists('/usr/bin/pbzip2')) ? '/usr/bin/pbzip2' : 'bzip2';
+
+  // bunzip2 binary
+  $BUNZIP = 'nice -n19 ';
+  $BUNZIP .= (file_exists('/usr/bin/pbzip2')) ? '/usr/bin/pbzip2 -d' : 'bunzip2';
 
   // mcrypt
   $MDECRYPT = 'mdecrypt --force -q -k htw';
@@ -198,11 +203,11 @@
   // by default, we grab data from the snapshot on cypress
   if ($flags->live)
   {
-    system("ssh htw@hiretheworld.com \"mysqldump -u'$username_remote' -p'$password_remote' --force --single-transaction $db_name_remote | nice -n19 pbzip2\" | bunzip2 | perl -pe 's/^\/\*!50013 DEFINER.+\*\///' | $LINKBASE $MYSQL $MYSQL_LOGIN $db_name_local");
+    system("ssh htw@hiretheworld.com \"mysqldump -u'$username_remote' -p'$password_remote' --force --single-transaction $db_name_remote | nice -n19 pbzip2\" | $BUNZIP | perl -pe 's/^\/\*!50013 DEFINER.+\*\///' | $LINKBASE $MYSQL $MYSQL_LOGIN $db_name_local");
   }
   else
   {
-    system("wget -q -O - misc.hiretheworld.com/htw_live.sql.bz2.nc | $MDECRYPT | bunzip2 | $LINKBASE $MYSQL $MYSQL_LOGIN $db_name_local");
+    system("wget -q -O - misc.hiretheworld.com/htw_live.sql.bz2.nc | $MDECRYPT | $BUNZIP | $LINKBASE $MYSQL $MYSQL_LOGIN $db_name_local");
   }
 
   $userpass = (empty($params->userpass)) ? '1234' : $params->userpass;
