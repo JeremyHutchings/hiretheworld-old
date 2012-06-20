@@ -1,7 +1,6 @@
 $(function()
 {
   // Form Validation
-  var test = $('div.payment-methods').parents('form').length;
   $('div.payment-methods').parents('form').validate({
     rules: {
      number: {

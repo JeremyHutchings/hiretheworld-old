@@ -3,6 +3,7 @@
   <h1>Sign Up for Free</h1>
   <hr />
   <fieldset id="new-user-external">
+    <div class="new-user-title-import span-6 last">Import from:</div>
     <ul>
       <li class="fieldrow">
          <a href="<?= site_url('users/fbLogin') ?>" class="fb-login">&nbsp;</a>

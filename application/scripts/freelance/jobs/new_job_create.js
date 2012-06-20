@@ -156,9 +156,9 @@ function updateBudgetSlider (amount) {
   };
 
   if( is_flexible )
-    $('input[name="flexible"').val('y');
+    $('input[name="flexible"]').val('y');
   else
-    $('input[name="flexible"').val('n');
+    $('input[name="flexible"]').val('n');
 
   $('input[name=budget]').val(amount);
 }
@@ -459,6 +459,14 @@ $(function() {
                     }
                   }
                 });
+
+                // Make sure the email address field is not focused on by default
+                $('#email_address').blur();
+              },
+              onClose: function()
+              {
+                $.modal.close();
+                replaceDummyButtons();
               }
             });
           }
@@ -593,6 +601,9 @@ $(function() {
       onShow: function()
       {
         $('#login-form-form').validate();
+
+        // Take the focus away from the input box so people can see the placeholder
+        $('#user_name').blur();
       }
     });
     ev.preventDefault();
