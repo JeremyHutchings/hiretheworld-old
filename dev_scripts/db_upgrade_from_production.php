@@ -141,7 +141,8 @@
   $MKDIR = 'mkdir';
 
   // bzip2 binary
-  $BZIP = 'nice -n19 bzip2';
+  $BZIP = 'nice -n19 ';
+  $BZIP .= (file_exists('/usr/bin/pbzip2')) ? '/usr/bin/pbzip2' : 'bzip2';
 
   // extra setup
   define('BASEPATH', 'dummy');
@@ -189,7 +190,7 @@
       }
 
       $backup_file = "$backup_dir/" . date("Ymd_Hi") . "_{$db_database}.sql.bz2";
-      system("$MYSQLDUMP $MYSQL_LOGIN --force --create-options --single-transaction $db_database | $BZIP > $backup_file");
+      system("$MYSQLDUMP $MYSQL_LOGIN --force --single-transaction $db_database | perl -pe 's/^\/\*!50013 DEFINER.+\*\///' | $BZIP > $backup_file");
       echo "backed up database $db_database into $backup_file\n";
     }
 
