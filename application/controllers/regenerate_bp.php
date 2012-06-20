@@ -215,7 +215,7 @@ class Regenerate_BP extends CI_Controller
 
       FROM
       (
-        SELECT d.owner_id AS user_id, p.project_id, COALESCE(p.project_modified, p.project_date) AS date, "c" AS type
+        SELECT d.owner_id AS user_id, p.project_id, COALESCE(p.project_modified, p.project_date) AS date, "d" AS type
         FROM dt_projects AS d
         INNER JOIN projects AS p ON d.id = p.project_job_id AND p.project_type = 2
         WHERE d.start_date IS NOT NULL AND d.deleted = 0 AND d.refunded = 0 AND d.status IN (2, 3, 4)
@@ -243,16 +243,16 @@ class Regenerate_BP extends CI_Controller
     $this->createTable('bp_employer_stats', '
       SELECT
         e.user_id AS user_id,
-        c.count AS c_count,
-        c.mdate AS c_mdate,
-        c.date AS c_date,
+        d.count AS d_count,
+        d.mdate AS d_mdate,
+        d.date AS d_date,
         j.count AS j_count,
         j.mdate AS j_mdate,
         j.date AS j_date,
         a.count AS a_count,
         a.mdate AS a_mdate,
         a.date AS a_date,
-        COALESCE(c.count, 0) + COALESCE(jc.count, 0) AS count,
+        COALESCE(d.count, 0) + COALESCE(jc.count, 0) AS count,
         e.mdate AS mdate,
         e.date AS date,
         e.last_active AS last_active_date,
@@ -269,9 +269,9 @@ class Regenerate_BP extends CI_Controller
       LEFT JOIN
       (
         SELECT user_id, COUNT(*) AS count, MIN(date) AS mdate, MAX(date) AS date FROM bp_employer_jobs
-        WHERE type = "c"
+        WHERE type = "d"
         GROUP BY user_id
-      ) AS c ON e.user_id = c.user_id
+      ) AS d ON e.user_id = d.user_id
 
       LEFT JOIN
       (
@@ -301,7 +301,7 @@ class Regenerate_BP extends CI_Controller
     ', 'PRIMARY KEY (user_id)');
 
     $this->createAbsTimeDiff('bp_employer_stats', array(
-      'c_date',
+      'd_date',
       'j_date',
       'a_date',
       'date',
@@ -310,7 +310,7 @@ class Regenerate_BP extends CI_Controller
     ));
 
     $this->createNormalizedFields('bp_employer_stats', array(
-      'c_count',
+      'd_count',
       'j_count',
       'a_count',
       'count',
@@ -1547,7 +1547,7 @@ class Regenerate_BP extends CI_Controller
         SUM(z.amount) AS mamount,
         SUM(z.amount) AS amount,
         SUM(z.amount) AS aamount,
-        "c" AS type
+        "d" AS type
 
       FROM dt_projects_winners AS w
       INNER JOIN dt_prizes AS z ON w.project_id = z.project_id AND w.prize_rank = z.prize_rank
