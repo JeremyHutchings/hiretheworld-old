@@ -2,6 +2,7 @@
   <? $contestFilter = json_decode($filter->contest_types, true) ?>
   <? $categoriesFilter = json_decode($filter->categories, true) ?>
   <? $skillsFilter = json_decode($filter->skills, true) ?>
+  <? $statusFilter = json_decode($filter->status, true) ?>
   <div class="portalHeader">
     <h3>Filters</h3>
   </div>
@@ -74,9 +75,9 @@
             <?= form_hidden('budget_range', $default_low.','.$default_high) ?>
           </div>
           <h3>Status</h3><br/>
-          <?= form_checkbox('open', true, empty($filter->status) || $filter->status == 4) ?>
+          <?= form_checkbox('open', true, empty($statusFilter) || !empty($statusFilter[4])) ?>
           <?= form_label('Open', 'open') ?><br/>
-          <?= form_checkbox('closed', true, empty($filter->status) || $filter->status == 8) ?>
+          <?= form_checkbox('closed', true, empty($statusFilter) || !empty($statusFilter[8])) ?>
           <?= form_label('Closed', 'closed') ?><br/>
         </div>
       </div>

@@ -324,7 +324,7 @@
     //   $other_keywords.= ' '.$skill->name;
     // }
 
-    $salt_words =$job->subcategory()->name;
+    $salt_words =$job->category()->name;
 
     $salt_words = $this->stopWordFilter($salt_words);
 

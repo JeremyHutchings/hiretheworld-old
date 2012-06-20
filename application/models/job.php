@@ -27,6 +27,8 @@ class Job extends BaseProject
   public $deliverables;
   /** @var integer */
   public $subcategory_id;
+  /** @var integer */
+  public $category_id;
   /** @var string : hourly / fixed budget type */
   public $type;
   /** @var integer */
@@ -195,8 +197,7 @@ class Job extends BaseProject
     // Admin portal filters
     if ( isset($conditions['category_id']) )
     {
-      $ci->db->join('subcategories', 'subcategories.id = fr_jobs.subcategory_id');
-      $conditions['subcategories.category_id'] = $conditions['category_id'];
+      $conditions['fr_jobs.category_id'] = $conditions['category_id'];
       unset($conditions['category_id']);
     }
     if ( isset($conditions['campaign_id']) )
@@ -542,14 +543,13 @@ class Job extends BaseProject
     return $this->getRelatedModel('fr_user', 'owner_id');
   }
 
-  /**
-   * Returns a subcategory object matching the job.
-   *
-   * @return Subcategory object @todo verify
-   */
-  public function subcategory()
+  /*
+  * Return the category of this job
+  * as an object of the category class
+  */
+  public function category()
   {
-    return $this->getRelatedModel('subcategory', 'subcategory_id');
+    return $this->getRelatedModel('category', 'category_id');
   }
 
   /**
@@ -1862,9 +1862,9 @@ class Job extends BaseProject
       $this->session->set_validationmsg('Title cannot exceed max length of 60');
       $valid = false;
     }
-    if( !$this->_ov->is_natural_no_zero_not_required( $this->subcategory_id ) )
+    if( !$this->_ov->is_natural_no_zero_not_required( $this->category_id ) )
     {
-      $this->session->set_validationmsg('Invalid subcategory');
+      $this->session->set_validationmsg('Invalid category');
       $valid = false;
     }
     if( !$this->_ov->max_length( $this->type, 1 ) )

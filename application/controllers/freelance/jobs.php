@@ -87,7 +87,7 @@ class Jobs extends CI_Controller {
       $this->load->helper('string_helper');
       $this->load->helper('text');
 
-      $cat = ($this->job->subcategory()->category()->id == 41) ? 'Other Custom' : $this->job->subcategory()->category()->name;
+      $cat = ($this->job->category_id == 41) ? 'Other Custom' : $this->job->category()->name;
       $title = $this->job->title;
       $string = $title . ' - ' . $cat . ' Projects';
 
@@ -349,8 +349,8 @@ class Jobs extends CI_Controller {
     $this->load->model('budget_types');
     $this->load->model('paymentmethod');
 
-    if ( is_null($category_id) and is_numeric($this->job->subcategory()->category_id) )
-      $category_id = $this->job->subcategory()->category_id;
+    if ( is_null($category_id) and is_numeric($this->job->category_id) )
+      $category_id = $this->job->category_id;
 
     $data['balance_credits'] = $balance_credit;
     $data['total'] = $total;
@@ -822,7 +822,7 @@ class Jobs extends CI_Controller {
 
           $this->session->set_flashdata('body_bottom_code', self::getConversionCode('p2h-completion', $this->job));
 
-          $this->session->add_event('Post Project', array('Category' => $this->job->subcategory()->category()->name, 'Subcategory' => $this->job->subcategory()->name, 'Job Type' => $this->job->type(), 'Amount' => $this->job->budget ) );
+          $this->session->add_event('Post Project', array('Category' => $this->job->category()->name, 'Job Type' => $this->job->type(), 'Amount' => $this->job->budget ) );
         }
         else
         {
@@ -1013,11 +1013,11 @@ class Jobs extends CI_Controller {
 
         if($this->job->isFixed())
         {
-          $message = '#jobs ' . money($this->job->budget, true) . ' ' . $this->job->title .' '. $this->bitly->shorten(createFreelanceJobURL($this->job)) .' '. '#' . preg_replace('/[^a-z0-9]/i', '', $this->job->subcategory()->name);
+          $message = '#jobs ' . money($this->job->budget, true) . ' ' . $this->job->title .' '. $this->bitly->shorten(createFreelanceJobURL($this->job)) .' '. '#' . preg_replace('/[^a-z0-9]/i', '', $this->job->category()->name);
         }
         else
         {
-          $message = '#jobs ' . $this->job->terms() . ' ' . $this->job->title .' '. $this->bitly->shorten(createFreelanceJobURL($this->job)) .' '. '#' . preg_replace('/[^a-z0-9]/i', '', $this->job->subcategory()->name);
+          $message = '#jobs ' . $this->job->terms() . ' ' . $this->job->title .' '. $this->bitly->shorten(createFreelanceJobURL($this->job)) .' '. '#' . preg_replace('/[^a-z0-9]/i', '', $this->job->category()->name);
         }
 
         tweet('projects', $message);
@@ -1155,16 +1155,6 @@ class Jobs extends CI_Controller {
     $this->load->view('ajax-response', $data);
   }
 
-  public function subCategories($category_id)
-  {
-    $this->load->model('category', 'category', true);
-    $this->category->read($category_id);
-    $subcategories = $this->category->subcategories(true);
-    $return = array_merge(array( array('id'=>'', 'name'=>'Select One', 'category_id'=>$category_id) ), $subcategories);
-    $data['data'] = json_encode($return);
-    $this->load->view('ajax-response', $data);
-  }
-
   public function categorySkills($category_id)
   {
     $this->load->model('skill', 'skill', true);
@@ -1177,13 +1167,13 @@ class Jobs extends CI_Controller {
   * Record the chosen social incentive
   * for a job and also apply the reward
   * Users get to pick what they want applied
-  * to their project. 
+  * to their project.
   */
   public function addIncentive()
   {
     $this->job->read( $this->input->post('job_id') );
     $this->job->initialize( $this->job->budget_type_id );
-	
+
     // If the job doesn't exists or I'm not the owner
     // I've already claimed my incentive, then I should not be here
     if( !$this->job->exists() || !$this->auth_user->owns($this->job) || $this->job->hasIncentive() )

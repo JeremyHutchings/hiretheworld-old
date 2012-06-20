@@ -70,7 +70,7 @@ function createFreelanceJobURL($jobInput)
     $job = $jobInput;
   }
 
-  $category_name = $job->subcategory()->category()->name;
+  $category_name = $job->category()->name;
   $job_title = $job->title;
   $job_id = $job->id;
 

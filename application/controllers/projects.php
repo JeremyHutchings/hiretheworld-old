@@ -48,7 +48,6 @@ class Projects extends CI_Controller
       $contestCategory = $this->category->load($contestCategory);
       $contest_types = array_merge($contest_types, $contestCategory->projectTypes());
     }
-    
 
     //if you post a value in invite, than the hire-me buttons will say invite instead, for the invite freelancers button
     $data['invite'] = $this->input->post('invite');
@@ -59,9 +58,8 @@ class Projects extends CI_Controller
     $data['projectObject'] = $this->SystemProject;
     $data['skillObject'] = $this->skill;
 
-    $this->UserFilter->readUserFilter(null, null);
-    $data['projects'] = $this->SystemProject->loadJobsByFilter($this->UserFilter, 10, $page_number * 10);
-    $data['projectCount'] = count($data['projects']);
+    $data['projects'] = $filter->getProjects();
+    $data['projectCount'] = $filter->countProjects();
 
     $data['announcements'] = $this->ad->get($this->auth_user);
     $data['ad_location'] = Ad::$_LOCATION['browse-projects'];

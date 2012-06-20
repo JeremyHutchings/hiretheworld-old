@@ -56,7 +56,7 @@
 
                 <a class="name" href="<?=$link?>"><?= $job->_html->title ?></a>
                 <span class="category">
-                  <?= $job->subcategory()->category()->_html->name ?>s&nbsp;&raquo;&nbsp;<?= $job->subcategory()->_html->name ?>
+                  <?= $job->category()->_html->name ?>
                 </span>
               </div>
             </div>

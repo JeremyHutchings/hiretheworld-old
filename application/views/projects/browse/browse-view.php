@@ -6,7 +6,6 @@
       <? endif ?>
     </div>
     <div class="span-14 last" id="user-list">
-      <pre><? var_dump($filter) ?></pre>
       <h1>Browse Projects</h1>
       <? if( true /*$this->pagination->total_rows > 0*/): ?>
       <div>
@@ -16,7 +15,7 @@
         <span class="pagination right"><?= $this->pagination->create_links(); ?></span></div>
         <?= form_hidden('page_number',$page_number) ?>
         <?= form_hidden('filter_name',$filter_name) ?>
-        <? foreach ($projects as $project): $project = $projectObject->load($project) ?>
+        <? foreach ($projects as $project): $project = $projectObject->read($project->project_id) ?>
           <div class="span-14 last">
             <?=getPosting($project) ?>
           </div>

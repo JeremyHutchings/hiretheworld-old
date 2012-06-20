@@ -59,6 +59,7 @@ class ProjectFilter extends BaseModel
     * This is so, when you select a category box and pick skills, it no longer adds every user with skills in that category anymore */
     if(!empty($this->categories))
     {
+      $job_where = '(projects.project_type = 3';
       $categories = json_decode($this->categories, true);
       if(!empty($this->skills))
       {
@@ -67,7 +68,7 @@ class ProjectFilter extends BaseModel
       if(!empty($categories['all']) && !empty($skills['all']))
       {
         $skill_ids = array_keys($skills['all']);
-        $this->db->where_in('users_skills.skill_id', $skill_ids);
+        $job_where .= ' AND fr_jobs_skills.skill_id IN ('.implode(',', $skill_ids).')';
       }
       elseif(empty($categories['all']))
       {
@@ -80,76 +81,76 @@ class ProjectFilter extends BaseModel
         }
         if(empty($skill_ids))
         {
-          $this->db->where_in('bp_skills.category_id', $category_ids);
+          $job_where .= ' AND projects.project_subcategory_id IN ('.implode(',', $category_ids).')';
         }
         else
         {
           if(empty($category_ids))
-            $this->db->where_in('users_skills.skill_id', $skill_ids);
+            $job_where .= ' AND fr_jobs_skills.skill_id IN ('.implode(',', $skill_ids).')';
           else
-            $this->db->where('(bp_skills.category_id IN ('.implode(',', $category_ids).') OR users_skills.skill_id IN ('.implode(',', $skill_ids).'))');
+            $job_where .= ' AND (projects.project_subcategory_id IN ('.implode(',', $category_ids).') OR fr_jobs_skills.skill_id IN ('.implode(',', $skill_ids).'))';
         }
       }
+      $job_where .= ')';
     }
 
-    if(!empty($this->min_hourly) && $this->min_hourly > 1)
-      $this->db->where('hourly_rate >=', $this->min_hourly);
+    if(!empty($this->contest_types))
+    {
+      $contest_where = '(projects.project_type = 2';
+      $types = json_decode($this->contest_types, true);
+      //if the design index is set, then we want all contests and don't have to do anything
+      if(empty($types['design']))
+      {
+        $contest_where .= ' AND projects.project_subcategory_id IN ('.implode(',', array_keys($types)).')';
+      }
+      $contest_where .= ')';
+    }
 
-    if(!empty($this->max_hourly) && $this->max_hourly < 200)
-      $this->db->where('hourly_rate <=', $this->max_hourly);
+    if(!empty($job_where) && !empty($contest_where))
+      $this->db->where('('.$job_where.' OR '.$contest_where.')');
+    elseif(!empty($job_where))
+      $this->db->where($job_where);
+    elseif(!empty($contest_where))
+      $this->db->where($contest_where);
 
-    if(!empty($this->countries))
-      $this->db->where_in('country_id', array_keys(json_decode($this->countries, true)));
+    if(!empty($this->min_budget) && $this->min_budget > 1)
+      $this->db->where('project_amount >=', $this->min_budget);
+
+    if(!empty($this->max_budget) && $this->max_budget < 5000)
+      $this->db->where('project_amount <=', $this->max_budget);
+
+    if(!empty($this->status))
+    {
+      $status = array_keys(json_decode($this->status, true));
+      $this->db->where_in('projects.project_global_status', $status);
+    }
+    else
+    {
+      $this->db->where_in('projects.project_global_status', array(2, 4, 8, 16));
+    }
 
   }
 
-  /**
-  * Joins needed for the filterDB function
-  *
-  * @return Object ci db obj
-  **/
-  protected function filterJoins()
-  {
-    return $this->db->join('bp_addresses', 'bp_user_stats.user_id = bp_addresses.user_id', 'left')
-      ->join('bp_skills', 'bp_user_stats.user_id = bp_skills.user_id', 'left')
-      ->join('users_skills', 'bp_user_stats.user_id = users_skills.user_id', 'left')
-      ->where(array('has_avatar' => 1, 'has_blurb' => 1))
-      ->from('bp_user_stats');
-  }
-
-  /**
-  * Gets a list of users based on this filter
-  * @param int  the offset of the list for pagination
-  * @param int  the limit of the list for pagination
-  *
-  * @return array  returns an array of user ids
-  */
-  public function getUsers($offset = null, $limit = 10)
-  {
-    $this->filterDB();
-    $this->filterJoins()->select('DISTINCT bp_user_stats.user_id', false);
-
-    $ci = &get_instance();
-    $bp_sort = $ci->load->model_temp('bp_sort', true);
-    $bp_sort->initProfile('overall');
-
-    $result = $bp_sort->runSort($offset, $limit);
-    return $result;
-  }
-
-  /**
-  * Counts the number of users who fit under this filter
-  *
-  * @return int  the number of users who are in this filter
-  */
-  public function countUsers()
+  public function getProjects($offset = 0, $limit = 10)
   {
     $this->filterDB();
-    return $this->filterJoins()->select('count(DISTINCT bp_user_stats.user_id) AS cnt', false)->get()->row()->cnt;
+    return $this->db->select('DISTINCT project_id', false)
+                    ->join('fr_jobs_skills', 'projects.project_job_id = fr_jobs_skills.job_id AND projects.project_type = 3', 'left')
+                    ->where(array('project_visible' => 1, 'project_deleted' => 0))->where('project_date IS NOT NULL')
+                    ->limit($limit, $offset)->get('projects')->result();
+  }
+
+  public function countProjects()
+  {
+    $this->filterDB();
+    return $this->db->select('count(DISTINCT project_id) AS cnt', false)
+                    ->join('fr_jobs_skills', 'projects.project_job_id = fr_jobs_skills.job_id AND projects.project_type = 3', 'left')
+                    ->where(array('project_visible' => 1, 'project_deleted' => 0))->where('project_date IS NOT NULL')
+                    ->get('projects')->row()->cnt;
   }
 
   /**
-   * automatically create a filter based on category, skills or country
+   * automatically create a filter based on category, skills
    *
    *
    * @return boolean true if automatic filter was applied
@@ -210,12 +211,12 @@ class ProjectFilter extends BaseModel
   }
 
   /**
-  * Makes a filter based on the post data from the browse people page
+  * Makes a filter based on the post data from the browse projects page
   * Returns the resulting filter
   *
-  * @param array  The post data from the browse people page
+  * @param array  The post data from the browse projects page
   *
-  * @return peoplefilter  This filter
+  * @return projectfilter  This filter
   */
   public function makeFilterFromPost($post)
   {
@@ -272,11 +273,11 @@ class ProjectFilter extends BaseModel
 
     if(!empty($post['open']) && empty($post['closed']))
     {
-      $this->status = 4;
+      $this->status = json_encode(array(2 => 1, 4 => 1));
     }
     elseif(!empty($post['closed']) && empty($post['open']))
     {
-      $this->status = 8;
+      $this->status = json_encode(array(8 => 1, 16 => 1));
     }
 
     return $this;
