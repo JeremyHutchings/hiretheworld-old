@@ -1278,6 +1278,14 @@ class Regenerate_BP extends CI_Controller
 
       HAVING count > 0;
     ', 'PRIMARY KEY (user_id)');
+
+    $this->createAbsTimeDiff('bp_social_connection_summary', array(
+      'fb',
+      'tw',
+      'li',
+      'mdate',
+      'date',
+    ));
   }
 
   /**
