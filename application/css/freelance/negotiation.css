@@ -272,3 +272,13 @@
 {
   vertical-align: bottom;
 }
+
+#content.negotiation #cover_letter {
+  width: 320px;
+  max-width: 320px;
+  margin-bottom: 3px;
+}
+
+#content.negotiation label {
+  font-weight: normal;
+}
