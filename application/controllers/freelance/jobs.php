@@ -513,14 +513,17 @@ class Jobs extends CI_Controller {
     if(is_numeric($skill_id))
     {
       $skill = $this->load->model_temp('skill', true);
-      $skill->read($skill_id)
-;      $skill_name = $skill->name;
+      $skill->read($skill_id);
+      $skill_name = $skill->name;
       $category_id = $skill->category_id;
     }
     else
     {
       $skill_name = "";
-      $category_id = 0;  
+      if($this->job->exists())
+        $category_id = $this->job->category_id;
+      else
+        $category_id = 0;
     }
 
     // Initialize the budget types and the features
