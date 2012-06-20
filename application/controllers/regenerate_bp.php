@@ -46,6 +46,7 @@ class Regenerate_BP extends CI_Controller
     $this->process_social();
     $this->process_skills();
     $this->process_session();
+    $this->process_payments();
     $this->process_misc();
 
     // bulk rename temporary tables into real tables
@@ -1213,6 +1214,68 @@ class Regenerate_BP extends CI_Controller
       'total_pages',
       'total_clicks',
     ));
+
+    // social connections
+    $this->createTable('bp_social_connections', '
+      SELECT user_id, created, "f" AS type
+      FROM users_tokens
+      WHERE type IN (1) AND deleted = 0
+
+      UNION
+
+      SELECT user_id, MAX(created) AS created, "t" AS type
+      FROM users_tokens
+      WHERE type IN (2,3) AND deleted = 0
+      GROUP BY user_id
+
+      UNION
+
+      SELECT user_id, MAX(created) AS created, "l" AS type
+      FROM users_tokens
+      WHERE type IN (4,5) AND deleted = 0
+      GROUP BY user_id;
+    ', 'KEY (user_id)');
+
+    $this->createTable('bp_social_connection_summary', '
+      SELECT
+        u.id AS user_id,
+        fb.created AS fb,
+        tw.created AS tw,
+        li.created AS li,
+        s.count AS count
+
+      FROM users AS u
+
+      LEFT JOIN
+      (
+        SELECT user_id, created
+        FROM bp_social_connections
+        WHERE type = "f"
+      ) AS fb ON u.id = fb.user_id
+
+      LEFT JOIN
+      (
+        SELECT user_id, created
+        FROM bp_social_connections
+        WHERE type = "t"
+      ) AS tw ON u.id = tw.user_id
+
+      LEFT JOIN
+      (
+        SELECT user_id, created
+        FROM bp_social_connections
+        WHERE type = "l"
+      ) AS li ON u.id = li.user_id
+
+      LEFT JOIN
+      (
+        SELECT user_id, COUNT(*) AS count
+        FROM bp_social_connections
+        GROUP BY user_id
+      ) AS s ON u.id = s.user_id
+
+      HAVING count > 0;
+    ', 'PRIMARY KEY (user_id)');
   }
 
   /**
@@ -1435,6 +1498,133 @@ class Regenerate_BP extends CI_Controller
       'bayes_diff',
       'bayes_next',
     ));
+  }
+
+  /**
+   * payments
+   */
+  protected function process_payments()
+  {
+    // payment activity
+    $this->createTable('bp_payment_activity', '
+      SELECT
+        a.provider_id AS freelancer_id,
+        p.project_owner_id AS employer_id,
+        p.project_id,
+        COUNT(*) AS count,
+        MIN(inv.created) AS mdate,
+        MAX(inv.modified) AS date,
+        MIN(inv.amt_total) AS mamount,
+        MAX(inv.amt_total) AS amount,
+        AVG(inv.amt_total) AS aamount,
+        "f" AS type
+
+      FROM invoices AS inv
+      INNER JOIN projects AS p ON inv.project_id = p.project_id
+      INNER JOIN fr_assignments AS a ON p.project_job_id = a.id AND p.project_type = 101
+      WHERE (action & 0xff000002) = 0x02000002
+      GROUP BY p.project_id, p.project_owner_id, a.provider_id
+
+      UNION
+
+      SELECT
+        e.designer_id AS freelancer_id,
+        p.project_owner_id AS employer_id,
+        p.project_id,
+        1 AS count,
+        COALESCE(MIN(w.confirmed), MIN(e.date)) AS mdate,
+        COALESCE(MAX(w.confirmed), MAX(e.date)) AS date,
+        SUM(z.amount) AS mamount,
+        SUM(z.amount) AS amount,
+        SUM(z.amount) AS aamount,
+        "c" AS type
+
+      FROM dt_projects_winners AS w
+      INNER JOIN dt_prizes AS z ON w.project_id = z.project_id AND w.prize_rank = z.prize_rank
+      INNER JOIN dt_entries AS e ON w.entry_id = e.id
+      INNER JOIN projects AS p ON w.project_id = p.project_job_id AND p.project_type = 2
+      GROUP BY p.project_id, p.project_owner_id, e.designer_id;
+    ', 'KEY (project_id), KEY (freelancer_id), KEY (employer_id)');
+
+    // payments to freelancers
+    $this->createTable('bp_payment_to_freelancers', '
+      SELECT
+        freelancer_id AS user_id,
+        employer_id,
+        COUNT(*) AS count,
+        MIN(mdate) AS mdate,
+        MAX(date) AS date,
+        MIN(mamount) AS mamount,
+        MAX(amount) AS amount, SUM(count * aamount) AS total, SUM(count * aamount) / SUM(count) AS average,
+        SUM(count) AS acount
+
+      FROM bp_payment_activity
+      GROUP BY freelancer_id, employer_id;
+    ', 'KEY (user_id), KEY (employer_id)');
+
+    $this->createTable('bp_payment_to_freelancer_summary', '
+      SELECT
+        user_id,
+        COUNT(*) AS employer_count,
+        MIN(mdate) AS mdate,
+        MAX(date) AS date,
+        MIN(mamount) AS mamount,
+        MAX(amount) AS amount,
+        SUM(total) AS total,
+        SUM(total) / SUM(acount) AS average,
+        SUM(acount) AS payment_count
+
+      FROM bp_payment_to_freelancers
+      GROUP BY user_id;
+    ', 'PRIMARY KEY (user_id)');
+
+    // payments from employers
+    $this->createTable('bp_payment_from_employers', '
+      SELECT
+        employer_id AS user_id,
+        freelancer_id,
+        COUNT(*) AS count,
+        MIN(mdate) AS mdate,
+        MAX(date) AS date,
+        MIN(mamount) AS mamount,
+        MAX(amount) AS amount, SUM(count * aamount) AS total, SUM(count * aamount) / SUM(count) AS average,
+        SUM(count) AS acount
+
+      FROM bp_payment_activity
+      GROUP BY employer_id, freelancer_id;
+    ', 'KEY (user_id), KEY (freelancer_id)');
+
+    $this->createTable('bp_payment_from_employer_summary', '
+      SELECT
+        user_id,
+        COUNT(*) AS freelancer_count,
+        MIN(mdate) AS mdate,
+        MAX(date) AS date,
+        MIN(mamount) AS mamount,
+        MAX(amount) AS amount,
+        SUM(total) AS total,
+        SUM(total) / SUM(acount) AS average,
+        SUM(acount) AS payment_count
+
+      FROM bp_payment_from_employers
+      GROUP BY user_id;
+    ', 'PRIMARY KEY (user_id)');
+
+    // payments by project
+    $this->createTable('bp_payment_by_project', '
+      SELECT
+        project_id,
+        COUNT(*) AS count,
+        MIN(mdate) AS mdate,
+        MAX(date) AS date,
+        MIN(mamount) AS mamount,
+        MAX(amount) AS amount,
+        SUM(count * aamount) / SUM(count) AS aamount,
+        SUM(count) AS acount
+
+      FROM bp_payment_activity
+      GROUP BY project_id;
+    ', 'PRIMARY KEY (project_id)');
   }
 
   /**
