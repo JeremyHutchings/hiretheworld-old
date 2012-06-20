@@ -13,6 +13,7 @@
   </fieldset>
   <h5 class="hidden" id="signup-error"></h5>
   <fieldset id="new-user-form">
+    <img class="htw-logo" src="/application/images/htw-avatar-small.png" alt="HiretheWorld.com" /><div class="new-user-title-htw span-6 last">Create a new HiretheWorld account</div>
     <ul>
       <li class="fieldrow">
         <?= form_input( array(
