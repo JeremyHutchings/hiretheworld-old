@@ -205,7 +205,7 @@
   // by default, we grab data from the snapshot on cypress
   if ($flags->live)
   {
-    $MYSQLDUMP_REMOTE = ($flags->fulldata) ? 'mysql' : '/home/htw/public_html/hiretheworld.com/dev_scripts/mysqldump.php';
+    $MYSQLDUMP_REMOTE = ($flags->fulldata) ? 'mysqldump' : '/home/htw/public_html/hiretheworld.com/dev_scripts/mysqldump.php';
     system("ssh htw@hiretheworld.com \"$MYSQLDUMP_REMOTE -u'$username_remote' -p'$password_remote' --force --single-transaction $db_name_remote | nice -n19 pbzip2\" | $BUNZIP | perl -pe 's/^\/\*!50013 DEFINER.+\*\///' | $LINKBASE $MYSQL $MYSQL_LOGIN $db_name_local");
   }
   else
