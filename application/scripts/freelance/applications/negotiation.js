@@ -386,7 +386,7 @@ $(function()
       success: function(data) {
         if(data.success)
         {
-          fileAdderShort(data);
+          fileAdder(data, 9);
         }
         else
         {

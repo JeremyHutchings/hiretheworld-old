@@ -811,7 +811,7 @@ class Applications extends CI_Controller
 
     $hired = ($this->application->is('hired') or $this->application->is('completed') or $this->application->is('finalized'));
 
-    if ($this->application->exists() && !$hired && ($this->application->provider_id == $this->auth_user->id))
+    if ($this->auth_user->exists() && $this->application->exists() && !$hired && ($this->application->provider_id == $this->auth_user->id))
     {
       $coverLetter = ( $this->input->post('cover_letter') !== false ) ? $this->input->post('cover_letter') : '';
       $coverLetter = trim($coverLetter);

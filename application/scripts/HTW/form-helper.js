@@ -106,21 +106,11 @@ function fileRemover(ev){
 }
 
 // Adds a div for a given file description. Is used for multiple files upload
-function fileAdder(data){
+function fileAdder(data, spanLength){
+  spanLength = spanLength || 11;
   $('input[name="attachment"]').val('');
   $('div#files-container').append(
-     '<div class="span-11 last file">'
-    +'<a href="'+data.file.link+'" class="file" target="_blank">'+data.file.name+'</a>&nbsp;'
-    +'<a href="#" class="file-remover" id="'+data.file.id+'">(-) Remove file</a>'
-    +'</div>');
-  }
-
-// Adds a div for a given file description. Is used for multiple files upload
-// Returns a shorter div than the above function.
-function fileAdderShort(data){
-  $('input[name="attachment"]').val('');
-  $('div#files-container').append(
-     '<div class="span-9 last file">'
+     '<div class="span-' + spanLength + ' last file">'
     +'<a href="'+data.file.link+'" class="file" target="_blank">'+data.file.name+'</a>&nbsp;'
     +'<a href="#" class="file-remover" id="'+data.file.id+'">(-) Remove file</a>'
     +'</div>');

@@ -346,7 +346,7 @@ class Contract extends BaseModel
       $conditions['user_id'] = $this->employer_id;
     }
 
-    if ($nonAutoOnly == true)
+    if ($nonAutoOnly)
     {
       $conditions['auto'] = '0';
     }
