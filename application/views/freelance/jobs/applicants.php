@@ -112,25 +112,23 @@
             <div class="older-status"></div>
           </div>
         <? else: ?>
-          <div class="offer-status">
-            <div class = "span-7 right">
-              <? if( $application->is('pending') ): ?>
-                <span class="header-25">Pending</span>
-                <div class = "span-13 last right">
-                  Your offer has been sent, please wait for <a href="<?= profileLink($candidate) ?>" title="view candidate"><?= $candidate->_html->displayName(false) ?></a> to respond
-                </div>
-              <? elseif( $hired ): ?>
-                <span class="header-32">
-                  <?= ($application->is('hired')) ? 'Hired' : 'Work Completed' ?>
-                </span>
-                <div class = "span-8 last right">
-                  <a href = "<?= site_url('freelance/assignments/view/').$application->assignment()->id ?>" id="head">View Workroom </a>
-                  <span id = "divider"></span>
-                  <a href="#" class = "icon-expand-right" id="expand-collapse">Expand Full Application</a>
-                </div>
-              <? endif ?>
+        <div class = "span-7 right">
+          <? if( $application->is('pending') ): ?>
+            <span class="header-25">Pending</span>
+            <div class = "span-13 last right">
+              Your offer has been sent, please wait for <a href="<?= profileLink($candidate) ?>" title="view candidate"><?= $candidate->_html->displayName(false) ?></a> to respond
             </div>
-          </div>
+          <? elseif( $hired ): ?>
+            <span class="header-32">
+              <?= ($application->is('hired')) ? 'Hired' : 'Work Completed' ?>
+            </span>
+            <div class = "span-8 last right">
+              <a href = "<?= site_url('freelance/assignments/view/').$application->assignment()->id ?>" id="head">View Workroom </a>
+              <span id = "divider"></span>
+              <a href="#" class = "icon-expand-right" id="expand-collapse">Expand Full Application</a>
+            </div>
+          <? endif ?>
+        </div>
         <? endif ?>
 
         <? // Country and accepted invitation indicator - if applicable ?>
@@ -373,6 +371,7 @@
         </div>
       </div>
     </div>
+  </div>
   <? endforeach ?>
 
   <? //INVITED CANDIDATES ?>
@@ -397,8 +396,10 @@
         <div class = "span-22 header-lg last">
           <a href="<?= profileLink($candidate) ?>" title="view candidate"><strong><?= $candidate->_html->displayName(false) ?></strong></a>,
           <?= $candidate->_html->title ?>
-            <h2 class="span-5 right">Invited</h2>
-           <div class = "span-22 last">
+          <h2 class="span-5 right">Invited</h2>
+        </div>
+
+        <div class = "span-22 last">
           <div class="span-1 last">
             <? $country = $candidate->address()->country() ?>
             <img src="<?= site_url('application/images/flags/'.$country->_uri->flag()) ?>" alt="flag of <?= $country->_html->name ?>" title="<?= $country->_html->name ?>" />
@@ -412,7 +413,6 @@
         </div>
       </div>
     </div>
-  </div>
   <? endforeach ?>
 
   <? // REJECTED CANDIDATES ?>
@@ -483,6 +483,5 @@
         </div>
       </div>
     </div>
-    <? endforeach ?>
-  </div>
+  <? endforeach ?>
 </div>
