@@ -248,6 +248,22 @@ class UserFilter extends BaseModel
 
         };
         break;
+
+        // add autofilter for default show closed jobs from mkthome4 browse by category links
+        // note: does not need subcategories
+        case 'M' :
+        {
+          if ($tempCategory->read(array('id' => $number, 'fr_ready' => 1)))
+          {
+            $this->name = $tempCategory->name;
+            $this->global_status_mask = self::getStatusGroup('OPEN') | self::getStatusGroup('CLOSE');
+            $this->subcategory_list_freelance = json_encode(array($number => $number));
+
+            return true;
+          }
+
+        };
+        break;
       }
 
     }
@@ -813,7 +829,8 @@ class UserFilter extends BaseModel
     {
       // handle subcategories
       $tempCategory->read($category->id);
-      $subdata = $tempCategory->subCategories(true);
+      //$subdata = $tempCategory->subCategories(true);
+      $subdata = array();
 
       $subcategories = array();
       foreach ($subdata as $subcategory)
@@ -1053,7 +1070,8 @@ class UserFilter extends BaseModel
       {
         // handle subcategories
         $tempCategory->read($category_id);
-        $subdata = $tempCategory->subCategories(true);
+        //$subdata = $tempCategory->subCategories(true);
+        $subdata = array();
 
         foreach ($subdata as $subcategory)
         {
@@ -1170,25 +1188,16 @@ class UserFilter extends BaseModel
         );
 
         $tempCategory = $ci->load->model_temp('Category', true);
-        $tempSubcategory = $ci->load->model_temp('SubCategory', true);
 
-        if ($tempSubcategory->read(array('id' => $subcategory_id, 'fr_ready' => 1)))
+        if ( $tempCategory->read($subcategory_id) )
         {
-          if ($tempCategory->read(array('id' => $tempSubcategory->category_id, 'fr_ready' => 1)))
-          {
-            $data[] = (object)array(
-              'text' => $tempCategory->_html->name,
-              'auto' => url_title($tempCategory->name) . "~(F{$tempCategory->id})"
-            );
-
-            $data[] = (object)array(
-              'text' => $tempSubcategory->_html->name,
-              'auto' => url_title($tempSubcategory->name) . "~(f{$tempSubcategory->id})"
-            );
-
-          }
+          $data[] = (object)array(
+            'text' => $tempCategory->_html->name,
+            'auto' => url_title($tempCategory->name) . "~(F{$tempCategory->id})"
+          );
 
         }
+
 
       };
       break;

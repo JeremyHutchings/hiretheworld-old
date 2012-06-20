@@ -87,7 +87,7 @@ class Jobs extends CI_Controller {
       $this->load->helper('string_helper');
       $this->load->helper('text');
 
-      $cat = ($this->job->subcategory()->category()->id == 41) ? 'Other Custom' : $this->job->subcategory()->category()->name;
+      $cat = ($this->job->category_id == 41) ? 'Other Custom' : $this->job->category()->name;
       $title = $this->job->title;
       $string = $title . ' - ' . $cat . ' Projects';
 
@@ -349,8 +349,8 @@ class Jobs extends CI_Controller {
     $this->load->model('budget_types');
     $this->load->model('paymentmethod');
 
-    if ( is_null($category_id) and is_numeric($this->job->subcategory()->category_id) )
-      $category_id = $this->job->subcategory()->category_id;
+    if ( is_null($category_id) and is_numeric($this->job->category_id) )
+      $category_id = $this->job->category_id;
 
     $data['balance_credits'] = $balance_credit;
     $data['total'] = $total;
@@ -806,6 +806,12 @@ class Jobs extends CI_Controller {
       $this->job->estimated_end_date = date('Y-m-d H:i:s', strtotime('+' . contract_terms::$_DELIVERY_DAYS[$this->job->duration] . ' days', strtotime($start)));
     }
 
+    $flexible = $this->input->post('flexible');
+    if( $flexible == 'y' )
+    {
+      $this->job->budget = '(null)';
+    }
+
     // If the job doesn't exist yet, set the budget type
     // to basic
 
@@ -1073,7 +1079,7 @@ class Jobs extends CI_Controller {
 
           $this->session->set_flashdata('body_bottom_code', self::getConversionCode('p2h-completion', $this->job));
 
-          $this->session->add_event('Post Project', array('Category' => $this->job->subcategory()->category()->name, 'Subcategory' => $this->job->subcategory()->name, 'Job Type' => $this->job->type(), 'Amount' => $this->job->budget ) );
+          $this->session->add_event('Post Project', array('Category' => $this->job->category()->name, 'Job Type' => $this->job->type(), 'Amount' => $this->job->budget ) );
         }
         else
         {
@@ -1264,11 +1270,11 @@ class Jobs extends CI_Controller {
 
         if($this->job->isFixed())
         {
-          $message = '#jobs ' . money($this->job->budget, true) . ' ' . $this->job->title .' '. $this->bitly->shorten(createFreelanceJobURL($this->job)) .' '. '#' . preg_replace('/[^a-z0-9]/i', '', $this->job->subcategory()->name);
+          $message = '#jobs ' . money($this->job->budget, true) . ' ' . $this->job->title .' '. $this->bitly->shorten(createFreelanceJobURL($this->job)) .' '. '#' . preg_replace('/[^a-z0-9]/i', '', $this->job->category()->name);
         }
         else
         {
-          $message = '#jobs ' . $this->job->terms() . ' ' . $this->job->title .' '. $this->bitly->shorten(createFreelanceJobURL($this->job)) .' '. '#' . preg_replace('/[^a-z0-9]/i', '', $this->job->subcategory()->name);
+          $message = '#jobs ' . $this->job->terms() . ' ' . $this->job->title .' '. $this->bitly->shorten(createFreelanceJobURL($this->job)) .' '. '#' . preg_replace('/[^a-z0-9]/i', '', $this->job->category()->name);
         }
 
         tweet('projects', $message);
@@ -1403,16 +1409,6 @@ class Jobs extends CI_Controller {
       $data['data'] = false;
 
     $data['data'] = json_encode($data['data']);
-    $this->load->view('ajax-response', $data);
-  }
-
-  public function subCategories($category_id)
-  {
-    $this->load->model('category', 'category', true);
-    $this->category->read($category_id);
-    $subcategories = $this->category->subcategories(true);
-    $return = array_merge(array( array('id'=>'', 'name'=>'Select One', 'category_id'=>$category_id) ), $subcategories);
-    $data['data'] = json_encode($return);
     $this->load->view('ajax-response', $data);
   }
 

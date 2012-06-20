@@ -23,7 +23,7 @@
 
 <?
   // freelance => 3
-  $breadcrumbs = UserFilter::subcategoryBreadcrumbs(3, $this->job->subcategory_id);
+  $breadcrumbs = UserFilter::subcategoryBreadcrumbs(3, $this->job->category_id);
 
   $breadcrumbStr = '';
   foreach ($breadcrumbs as $breadcrumb)
@@ -109,7 +109,13 @@
       </thead>
       <tbody>
         <tr>
-          <td><?= $job->terms() ?></td>
+          <td>
+            <? if( $job->budget == null ) : ?>
+              Flexible <span class="budget-small"><?= $job->terms(false) ?></span>
+            <? else : ?>
+              <?= $job->terms() ?>
+            <? endif ?>
+          </td>
           <td><?= $job->numberOfCandidates('active') ?></td>
           <td class = "last-child">
           <?= date('M d, Y', strtotime($job->publish_date)) ?>
@@ -159,7 +165,10 @@
   </ul>
 
   <? if( $this->auth_user->owns($job) ): ?>
-    <a href = "<?= site_url('contractors/browse-by-category/categories/'.$job->subcategory()->category()->id) ?>" class = "action-tab invite'?>">Invite Freelancers</a>
+    <?=form_open('browse/people/'.$job->category()->category_url.'/') ?>
+      <?= form_hidden('invite',true) ?>
+      <a href = "#" class = "action-tab invite">Invite Freelancers</a>
+    <?=form_close() ?>
   <? endif ?>
 
 <? elseif( !isset($this->applying) and $this->job->allowApplication($this->auth_user) ): ?>

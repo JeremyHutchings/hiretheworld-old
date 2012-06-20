@@ -18,6 +18,8 @@ class Category extends BaseModel
 	var $type;
 	/** @var integer a flag indicating if the category is ready to be used in the Freelance project or not */
 	var $fr_ready;
+	/** @var string */
+	var $category_url;
 
 	/** Any NON-DB Attribute MUST start with _
 	/** @var string table name */
@@ -43,18 +45,6 @@ class Category extends BaseModel
 	{
 		parent::__construct();
 		$this->_table = 'categories';
-	}
-
-	/**
-	 * returns subcategories based on the category
-	 *
-	 * @return array: stdObject
-	 */
-	public function subCategories($freelanceReadyOnly = false)
-	{
-    $CI = &get_instance();
-    $CI->load->model('subcategory', 'subcategory', true);
-    return $CI->subcategory->get( $this->id, $freelanceReadyOnly );
 	}
 
 	/**

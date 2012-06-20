@@ -578,39 +578,6 @@ class Users extends CI_Controller {
     redirect();
   }
 
-  /*
-   * Called by AJAX when you click the edit button under job categories in user profile.
-   *
-   */
-  function editCategories()
-  {
-    if( $this->auth_user->loggedIn() )
-    {
-      $this->load->model('category', 'category', true);
-      $this->load->model('subcategory', 'subcategory', true);
-      $this->load->model('fr_user', 'fr_user', true);
-      $this->fr_user->read($this->auth_user->id);
-
-      $this->auth_user = $this->fr_user;
-
-      $data['categories'] = $this->category->all(category::$_TYPES['category'], false);
-      $data['categoryObject'] = $this->category;
-      $data['subcategoryObject'] = $this->subcategory;
-
-      $data['page_title'] = 'Complete Your HiretheWorld profile';
-      $data['page_description'] = '';
-      $data['page'] = 'profile-provider-categories-edit';
-      $data['view'] = 'users/profile-provider-categories-edit';
-
-      $this->load->view($data['view'], $data);
-    }
-    else
-    {
-      $this->session->set_usermsg(4, 'Please log in as a freelancer before selecting your project categories.');
-      redirect('users/login');
-    }
-  }
-
   function changePrivacyLevel($section, $level)
   {
     if( $this->auth_user->loggedIn() )
@@ -1385,7 +1352,6 @@ class Users extends CI_Controller {
     $this->load->model('skill', 'skill', true);
     $this->load->model('assignment', 'assignment', true);
     $this->load->model('projectwinner', 'projectwinner', true);
-    $this->load->model('subcategory', 'subcategory', true);
     $this->load->model('employment', 'employment', true);
     $this->load->model('education', 'education', true);
     $this->load->model('users_links', 'users_links', true);
@@ -1401,7 +1367,6 @@ class Users extends CI_Controller {
     set_OG_data( $this->user, $data );
     // Passing models to the view
     $data['categoryObject'] = $this->category;
-    $data['subcategoryObject'] = $this->subcategory;
     $data['skillObject'] = $this->skill;
     $data['employmentObject'] = $this->employment;
     $data['educationObject'] = $this->education;
@@ -1490,8 +1455,8 @@ class Users extends CI_Controller {
     $this->load->model('paymentMethod');
 
     $category_id = null;
-    if ( is_numeric($this->job->subcategory()->category_id) )
-      $category_id = $this->job->subcategory()->category_id;
+    if ( is_numeric($this->job->category_id) )
+      $category_id = $this->job->category_id;
 
     $data['category_id'] = $category_id;
     $data['cookie_name'] = $cookie_name;
@@ -1604,31 +1569,6 @@ class Users extends CI_Controller {
     }
   }
 
-  public function browseCategories()
-  {
-    $this->load->model('category', 'category', true);
-    $this->load->model('contract', 'candidate', true);
-    $this->load->model('subcategory', 'subcategory', true);
-    $data['categories'] = $this->category->all(category::$_TYPES['category'], true);
-    $data['contractors'] = array();
-    $data['searching'] = false;
-    $data['filter_parameters']['search'] = null;
-
-    $data['categoryObject'] = $this->category;
-    $data['subcategoryObject'] = $this->subcategory;
-    $data['contractorObject'] = $this->fr_user;
-
-    $data['assets'] = get_assets('users/browse');
-    $data['view'] = 'users/browse-view';
-    $data['view_tab'] = 'users/browse-provider-category';
-    $data['page'] = 'provider-category';
-    $data['page_title'] = 'Browse People';
-    $data['page_subtitle'] = ' ';
-    $data['page_description'] = 'World&#8217;s best freelancers for your creative needs! Post a project for free and hire professionals from all over the globe.';
-
-    $this->load->view('includes/main', $data);
-  }
-
   public function inviteContractor($job_id)
   {
     $this->load->model('job', 'job', true);
@@ -1687,138 +1627,63 @@ class Users extends CI_Controller {
     }
   }
 
-  public function browse($type = null, $id = null, $page_number = 1, $ajax = null)
+  public function browse($filter_name = 'ALL', $page_number = 1)
   {
-    $data['filter_parameters']['search'] = null;
-    if( $this->input->post('page_number') )
-      $page_number = $this->input->post('page_number');
+    $this->load->model(array('rating', 'country', 'category', 'skill', 'peoplefilter'));
+    $this->load->helper('array_helper');
+    $this->load->helper('miniprofile');
+    $this->load->library('pagination');
+    
+    //assume posted data implies an ajax call
+    $ajax = $this->input->post('hourly_range');
 
-    // if there is post content, that means we are using the filters on the page
-    if( !is_array($id) )
-      if( isNull($id) ) $id = array();
-      else $id = array($id);
+    if($ajax)
+      $filter = $this->peoplefilter->makeFilterFromPost($this->input->post());
+    else
+      $filter = $this->peoplefilter->defaultFilter($filter_name);
+    
 
-    // categories_all should override subcategories
-    if( $this->input->post('subcategories') and !($this->input->post('categories_all')) )
-    {
-      $type = 'subcategories';
-      foreach( $this->input->post('subcategories') as $subcategory_id )
-        $id[] = $subcategory_id;
-    }
-    elseif( $this->input->post('categories') or $this->input->post('categories_all') )
-    {
-      $type = 'categories';
-      if( $this->input->post('categories') )
-      {
-        foreach( $this->input->post('categories') as $category_id )
-          $id[] = $category_id;
-      }
-    }
+    //if you post a value in invite, than the hire-me buttons will say invite instead, for the invite freelancers button
+    $data['invite'] = $this->input->post('invite');
 
-    $conditions = array();
-    $subcategories = '';
-    $pagination['base_url'] = site_url('users/browse/(NULL)/(NULL)/');
+    $data['filter'] = $filter;
+    $data['filter_name'] = $filter_name;
+    $data['categories'] = $this->category->all(category::$_TYPES['category'], true);
+    $data['countries'] = $this->db->select('DISTINCT country_id, countries.name, count(bp_addresses.user_id) as num', false)
+                                  ->join('countries', 'bp_addresses.country_id = countries.id')
+                                  ->join('bp_user_stats', 'bp_addresses.user_id = bp_user_stats.user_id')
+                                  ->where(array('has_avatar' => 1, 'has_blurb' => 1))
+                                  ->group_by('country_id')->order_by('num', 'DESC')->get('bp_addresses')->result();
+    $data['userObject'] = $this->user;
+    $data['skillObject'] = $this->skill;
 
-    switch( $type )
-    {
-      case 'categories':
-        if( count($id) > 0 )
-        {
-          $id = (int)$id[0];
-          $data['filter_parameters']['categories'] = array($id);
-          $conditions[] = '`categories`.`id` = '.$id;
-        }
-        $pagination['base_url'] = site_url('contractors/browse-by-category/categories/'.$id);
-        break;
-      case 'subcategories':
-        $this->load->model('subcategory', 'subcategory', true);
-        $this->subcategory->read(is_array($id)?$id[0]:$id);
-        $data['filter_parameters']['categories'] = array($this->subcategory->category_id);
-        $data['filter_parameters']['subcategories'] = $id;
-        $conditions[] = '`categories`.`id` = '.$this->subcategory->category_id;
-        $subcategories = $id;
-        $pagination['base_url'] = site_url('contractors/browse-by-category/subcategories/'.$id[0]);
-        break;
-      case 'featured_skill':
-        if( count($id) > 0 )
-        {
-          $id = $id[0];
-          $data['filter_parameters']['featured_skill'] = array($id);
-          $conditions[] = '`users`.id IN (SELECT `user_id` FROM `users_skills` WHERE `featured`=1 && `skill_id`='.$id.')';
-        }
-        $pagination['base_url'] = site_url('contractors/browse-by-category/featured_skill/'.$id);
-    }
-    if( !isNull($this->input->post('search'), true) or $type == 'search' )
-    {
-      $keyword = $this->input->post('search');
-      $data['filter_parameters']['search'] = $keyword;
-      $keyword = $this->db->escape_like_str($keyword);
-      $conditions[] = "
-      (
-       users.title like '%$keyword%'
-       OR users.user_name like '%$keyword%'
-       OR ( users.first_name like '%$keyword%' AND users.show_name = 1 )
-       OR ( users.last_name like '%$keyword%' AND users.show_name = 1 )
-       OR skills.name like '%$keyword%'
-      )";
-    }
-    if( $ratings = $this->input->post('rate') )
-    {
-      foreach( $ratings as $rating )
-        $ratings_conditions[] = fr_user::optionValue('rate', $rating);
-      $data['filter_parameters']['rate'] = $ratings;
-      $conditions[] = '( '.implode(' OR ', $ratings_conditions).' )';
-    }
+    $offset = ($page_number-1)*10;
+    $data['users'] = $filter->getUsers(($offset > 0 ? $offset : 0));
+    $data['userCount'] = $filter->countUsers();
 
-    if( count( $conditions ) > 0 )
-      $conditions = implode(' AND ', $conditions);
+    $projPerPage = 10;
 
-    $data['contractors'] = $this->htw_user->contractors( $conditions, $subcategories, $page_number );
-    $data['contractorObject'] = $this->fr_user;
-    $data['resultCount'] = $this->htw_user->numberOfContractors($conditions);
+    $config['per_page'] = 1;
+    $config['uri_segment'] = 4;
+    $config['total_rows'] = ceil($data['userCount']/$projPerPage);
+    $config['base_url'] = site_url('browse/people/'.$filter_name);
+    $this->pagination->initialize($config);
 
-    $pagination['uri_segment'] = 5;
-    $pagination['total_rows'] = ceil( $data['resultCount'] / 20 );
-    $pagination['per_page'] = 1;
-    $pagination['cur_page'] = $page_number;
-    $this->load->library('pagination', $pagination);
-    $data['pagination'] = $this->pagination;
-
-    $rel_links = $this->pagination->prev_next_links();
-    $data['rel_next'] = $rel_links['next'];
-    $data['rel_prev'] = $rel_links['prev'];
-
-    if( count($data['contractors']) == 0 )
-      $data['error'] = 'No freelancers matched your search criteria.';
-
-    $data['openJobs'] = array();
-    if( $this->auth_user->childModel('fr_user')->numberOfJobs('open', true) > 0 )
-    {
-      $openJobs = $this->auth_user->childModel('fr_user')->jobs('open', true);
-      $data['openJobs'] = prepare_for_dropdown($openJobs, 'title', 'id');
-      $data['openRestrictedJobs'] = $this->job->open_restricted($this->auth_user);
-    }
-
-    $this->load->model('job', 'job', true);
-    $data['jobObject'] = $this->job;
+    if($page_number>$config['total_rows'] && $config['total_rows'] > 0)
+      $page_number=$config['total_rows'];
 
     $data['page_number'] = $page_number;
-
     $data['assets'] = get_assets('users/browse');
     $data['page_title'] = 'Browse People';
-    $data['page_subtitle'] = ' ';
     $data['page_description'] = 'World&#8217;s best freelancers for your creative needs! Post a project for free and hire professionals from all over the globe.';
     $data['view'] = 'users/browse-view';
-    $data['view_tab'] = 'users/browse-provider-list';
-    $data['page'] = 'provider-category';
     $data['ajax'] = $ajax;
 
-    if( $ajax )
-      $this->load->view('users/browse-provider-list', $data);
+    if($ajax)
+      $this->load->view($data['view'], $data);
     else
       $this->load->view('includes/main', $data);
   }
-
 
   public function invoice($id)
   {

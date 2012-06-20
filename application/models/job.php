@@ -27,6 +27,8 @@ class Job extends BaseProject
   public $deliverables;
   /** @var integer */
   public $subcategory_id;
+  /** @var integer */
+  public $category_id;
   /** @var string : hourly / fixed budget type */
   public $type;
   /** @var integer */
@@ -195,8 +197,7 @@ class Job extends BaseProject
     // Admin portal filters
     if ( isset($conditions['category_id']) )
     {
-      $ci->db->join('subcategories', 'subcategories.id = fr_jobs.subcategory_id');
-      $conditions['subcategories.category_id'] = $conditions['category_id'];
+      $conditions['fr_jobs.category_id'] = $conditions['category_id'];
       unset($conditions['category_id']);
     }
     if ( isset($conditions['campaign_id']) )
@@ -542,16 +543,14 @@ class Job extends BaseProject
     return $this->getRelatedModel('fr_user', 'owner_id');
   }
 
-  /**
-   * Returns a subcategory object matching the job.
-   *
-   * @return Subcategory object @todo verify
-   */
-  public function subcategory()
+  /*
+  * Return the category of this job
+  * as an object of the category class
+  */
+  public function category()
   {
-    return $this->getRelatedModel('subcategory', 'subcategory_id');
+    return $this->getRelatedModel('category', 'category_id');
   }
-
   /**
    * Returns skills listed for this job.
    *
@@ -956,19 +955,20 @@ class Job extends BaseProject
    *
    * @return string
    */
-  public function terms()
+  public function terms($include_budget = true)
   {
     if( $this->isFixed() )
-      return 'Fixed - '.money($this->budget);
+      return 'Fixed' . ($include_budget ? ' - ' . money($this->budget) : '');
 
     elseif( $this->isHourly() )
-      return money($this->budget).' / hr';
+      return ($include_budget ? money($this->budget) : '' ) . ' / hr';
 
     elseif( $this->isPerUnit() )
-      return money( $this->budget ).' / '. (empty($this->unit_name) ? 'Unit' : $this->unit_name);
+      return ($include_budget ? money($this->budget) : '' ) . ' / '. (empty($this->unit_name) ? 'Unit' : $this->unit_name);
 
     else
       return '';
+   
   }
 
   /**
@@ -1690,7 +1690,7 @@ class Job extends BaseProject
    */
   public function project_get_subcategory_id()
   {
-    return $this->subcategory_id;
+    return $this->category_id;
   }
 
   /**
@@ -1861,9 +1861,9 @@ class Job extends BaseProject
       $this->session->set_validationmsg('Title cannot exceed max length of 60');
       $valid = false;
     }
-    if( !$this->_ov->is_natural_no_zero_not_required( $this->subcategory_id ) )
+    if( !$this->_ov->is_natural_no_zero_not_required( $this->category_id ) )
     {
-      $this->session->set_validationmsg('Invalid subcategory');
+      $this->session->set_validationmsg('Invalid category');
       $valid = false;
     }
     if( !$this->_ov->max_length( $this->type, 1 ) )
@@ -2042,8 +2042,7 @@ class Job extends BaseProject
    */
   public function getPosting($showStatus = true)
   {
-    $subcategory = $this->subcategory();
-    $category = $subcategory->category();
+    $category = $this->category();
     if($this->type == self::$_FIXED_BUDGET_TYPE)
       $this_type = '<img src="'.site_url('application/images').'icon-jobs-fixed.png" alt="'.($showStatus ? ($this->status == self::$_STATUS['open'] ? 'Open' : 'Closed' ): '').' Fixed Freelance Project" title="'.($showStatus ? ($this->status == self::$_STATUS['open'] ? 'Open' : 'Closed' ): '').' Fixed Freelance Project" class="project-icon">';
     elseif($this->type == self::$_HOURLY_TYPE)
@@ -2051,13 +2050,22 @@ class Job extends BaseProject
     else
       $this_type = '<img src="'.site_url('application/images').'icon-jobs-perunit.png" alt="'.($showStatus ? ($this->status == self::$_STATUS['open'] ? 'Open' : 'Closed' ): '').' Per Unit Freelance Project" title="'.($showStatus ? ($this->status == self::$_STATUS['open'] ? 'Open' : 'Closed' ): '').' Per Unit Freelance Project" class="project-icon">';
 
+    if( $this->budget == null )
+    {
+      $budget_html = 'Flexible';
+    }
+    else
+    {
+      $budget_html = money($this->budget, true) . ($this->type == self::$_HOURLY_TYPE ? '<span class="hourly">/hr</span>' : '' ).($this->type == self::$_PER_UNIT_TYPE ? '<span class="hourly">/unit</span>' : '' );
+    }
+
     return
     '<div class="project-posting '.($showStatus ? ($this->status == self::$_STATUS['open'] ? 'open' : 'closed' ) : '').($this->project_get_display() && $this->status == self::$_STATUS['open'] ? ' highlight' : '' ).'">
             <div class="title-box">'
               .$this_type.
               '<a href="'.createFreelanceJobURL($this).'" class="large">'.$this->title.'</a>
               <div class="small">
-                <a href="'.site_url('browse/Freelance-Jobs~(FREELANCE)').'">Projects</a> &raquo; <a href="'.site_url('browse/'.url_title($category->name).'~(F'.$category->id.')').'">'.$category->name.'</a> &raquo; <a href="'.site_url('browse/'.url_title($subcategory->name).'~(f'.$subcategory->id.')').'">'.$subcategory->name.'</a>
+                <a href="'.site_url('browse/Freelance-Jobs~(FREELANCE)').'">Projects</a> &raquo; <a href="'.site_url('browse/'.url_title($category->name).'~(F'.$category->id.')').'">'.$category->name.'</a>
               </div>
             </div>
             <div class="prepend-top">
@@ -2066,7 +2074,7 @@ class Job extends BaseProject
                   <img src="'.site_url('application/images').'browse-icons-prize.png'.'" alt="">Budget
                 </div>
                 <div class="giant">
-                  '.money($this->budget, true).($this->type == self::$_HOURLY_TYPE ? '<span class="hourly">/hr</span>' : '' ).($this->type == self::$_PER_UNIT_TYPE ? '<span class="hourly">/unit</span>' : '' ).'
+                  ' . $budget_html . '
                 </div>
               </div>
               <div class="span-4 v-divider">
