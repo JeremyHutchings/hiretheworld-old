@@ -892,7 +892,7 @@ function get_assets($path)
       break;
     case 'freelance/jobs/new_job_account_information':
       $assets['style_sheets'] = array('HTW/frames.css', 'path-to-x-2.css','forms/new_job_new_credit_card.css', 'forms/new_job_registration.css');
-      $assets['scripts'] = array('HTW/ip-auto-fill.js', 'jquery/modal.js', 'HTW/form-helper.js', 'jquery/jquery.maskedinput.js', 'jquery/jquery.placeholder.js', 'forms/new_job_new_credit_card.js', 'forms/new_job_registration.js');
+      $assets['scripts'] = array('HTW/ip-auto-fill.js', 'jquery/modal.js', 'HTW/form-helper.js', 'jquery/jquery.maskedinput.js', 'jquery/jquery.placeholder.js', 'forms/payment_verification.js', 'forms/new_job_new_credit_card.js', 'forms/new_job_registration.js');
       $assets['category'] = 'freelance';
       break;
     case 'freelance/jobs/view':
