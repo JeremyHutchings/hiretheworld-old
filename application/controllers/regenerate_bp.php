@@ -1242,7 +1242,9 @@ class Regenerate_BP extends CI_Controller
         fb.created AS fb,
         tw.created AS tw,
         li.created AS li,
-        s.count AS count
+        s.count,
+        s.mdate,
+        s.date
 
       FROM users AS u
 
@@ -1269,7 +1271,7 @@ class Regenerate_BP extends CI_Controller
 
       LEFT JOIN
       (
-        SELECT user_id, COUNT(*) AS count
+        SELECT user_id, COUNT(*) AS count, MIN(created) AS mdate, MAX(created) AS date
         FROM bp_social_connections
         GROUP BY user_id
       ) AS s ON u.id = s.user_id
