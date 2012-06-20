@@ -277,3 +277,10 @@
 {
   max-width: 390px;
 }
+
+/** Applying to a job **/
+#content #brief .employer-payment-fact
+{
+  padding-right: 5px; 
+  vertical-align: middle;
+}

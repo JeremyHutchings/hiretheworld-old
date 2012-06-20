@@ -26,6 +26,9 @@ $(function()
             drop_down.append('<option value="'+data[i].id+'">'+data[i].credentials+'</option>');
         }
       });
+
+      $('div#fee').text('--');
+      notsuck($('input[name="sub_amount"]'));
     }
   });
   $('select[name="method_id"]').live('change', function(ev) {

@@ -23,7 +23,8 @@ function makeZen(element) {
 function suck(element) {
   makeZen(element);
   var elem = $(element);
-  if( elem.is('input:text, input:password, input:checkbox, select, textarea, input:radio') ) {
+  //if( elem.is('input:text, input:password, input:checkbox, select, textarea, input:radio') ) {
+  if( elem.is(':input') ) {
     elem.addClass('notok').prev('label').addClass('notok');
   }
   replaceDummyButtons(); //replaces the buttons that were disabled on click

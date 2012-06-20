@@ -6,16 +6,14 @@ $(function()
     onkeyup: false,
     rules:
     {
-      amount:
-      {
-        number: true,
-        max: total_balance,
-        min: 0
-      },
       sub_amount:
       {
         number: true,
-        min: 0
+        max: total_balance,
+        min: function() 
+        {
+          return parseFloat($('input[name="fee"]').val()) || 0;
+        }
       },
       answer:
       {
