@@ -10,6 +10,7 @@
   // - dumpnew: immediately dump a copy of the new database
   // - live: grab data from the live production db (instead of snapshot)
   // - upgrade: calls db_upgrade_from_production.php with $local_group backup=no
+  // - fulldata: calls mysqldump for a full data dump, instead of using mysqldump.php to ignore some tables
   // - linkbase=xxx: replace https://www.hiretheworld.com with xxx
   // - localdb=xxx: use an alternate local database name
   // - localusr=xxx: use an alternate local user name
@@ -97,6 +98,7 @@
     'dumpnew' => false,
     'live' => false,
     'upgrade' => false,
+    'fulldata' => false,
   );
 
   $params = array(
@@ -203,11 +205,13 @@
   // by default, we grab data from the snapshot on cypress
   if ($flags->live)
   {
-    system("ssh htw@hiretheworld.com \"mysqldump -u'$username_remote' -p'$password_remote' --force --single-transaction $db_name_remote | nice -n19 pbzip2\" | $BUNZIP | perl -pe 's/^\/\*!50013 DEFINER.+\*\///' | $LINKBASE $MYSQL $MYSQL_LOGIN $db_name_local");
+    $MYSQLDUMP_REMOTE = ($flags->fulldata) ? 'mysql' : '/home/htw/public_html/hiretheworld.com/dev_scripts/mysqldump.php';
+    system("ssh htw@hiretheworld.com \"$MYSQLDUMP_REMOTE -u'$username_remote' -p'$password_remote' --force --single-transaction $db_name_remote | nice -n19 pbzip2\" | $BUNZIP | perl -pe 's/^\/\*!50013 DEFINER.+\*\///' | $LINKBASE $MYSQL $MYSQL_LOGIN $db_name_local");
   }
   else
   {
-    system("wget -q -O - misc.hiretheworld.com/htw_live.sql.bz2.nc | $MDECRYPT | $BUNZIP | $LINKBASE $MYSQL $MYSQL_LOGIN $db_name_local");
+    $DATAFILE = ($flags->fulldata) ? 'htw_live.full.sql.bz2.nc' : 'htw_live.sql.bz2.nc';
+    system("wget -q -O - misc.hiretheworld.com/$DATAFILE | $MDECRYPT | $BUNZIP | $LINKBASE $MYSQL $MYSQL_LOGIN $db_name_local");
   }
 
   $userpass = (empty($params->userpass)) ? '1234' : $params->userpass;
