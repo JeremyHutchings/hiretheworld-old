@@ -70,6 +70,14 @@ $(function()
      }
   });
 
+  $('a.delete-comment').click(function(ev)
+  {
+     if( !confirm('Are you sure you want to permanently delete this comment?') )
+     {
+       ev.preventDefault();
+     }
+  });
+
   $('a.btn-post-comment').click(function(ev)
   {
     ev.preventDefault();

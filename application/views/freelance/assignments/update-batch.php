@@ -50,7 +50,7 @@
       <? if( $updateObject->file()->exists() && ( !$updateObject->is('delayed') || ($updateObject->is('delayed') && !$this->auth_user->owns($assignment)) )) : ?>
         <div class="update-screenshot">
           <? if( !$updateObject->is('delayed') || ($updateObject->is('delayed') && !$this->auth_user->owns($assignment) )  ) : ?>
-            <a href="<?= $updateObject->file()->link() ?>" target="_blank" alt="screenshot">
+            <a href="<?= $updateObject->file()->link() ?>" class="batch-screenshot" title="<?= $updateObject->typeName() . ' - ' . gmdate('M d,Y H:i', strtotime($updateObject->timestamp)) ?>" rel="timeline" alt="screenshot">
               <? $count = min(count($thumbs), 3); ?>
               <? for($i=0;$i<$count; $i++) : ?>
                 <img src="<?= $thumbs[$i] ?>" class="screenshot-<?= $i + 1 ?>" />
