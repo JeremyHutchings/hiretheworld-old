@@ -143,6 +143,7 @@ Number.prototype.formatMoney = function(decPlaces, thouSeparator, decSeparator) 
 };
 
 function updateBudgetSlider (amount) {
+  var is_flexible = false;
   if (amount != 'NULL') {
     // console.log($('#choose_job_type').val());
     if ($('#choose_job_type').val() === 'h') {
@@ -152,7 +153,14 @@ function updateBudgetSlider (amount) {
     }
   } else {
     $('#job-amount').html('I\'m flexible');
+    is_flexible = true;
   };
+
+  if( is_flexible )
+    $('input[name="flexible"').val('y');
+  else
+    $('input[name="flexible"').val('n');
+
   $('input[name=budget]').val(amount);
 }
 
@@ -595,6 +603,7 @@ $(function() {
     $("#signup-form").modal( {
       onShow: function()
       {
+
         $('#signup-form-form').validate(
         {
           rules:
@@ -606,10 +615,13 @@ $(function() {
             }
           }
         });
+
+        // Don't focus on the email by default
+        $('#email_address').blur();
       }
     });
+
     ev.preventDefault();
-    $('#signup-form-form').validate();
   });
 
   $('#signup-form-form').live('submit', function(ev) 
