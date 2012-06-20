@@ -223,16 +223,8 @@
           scroller.stop(true, true).fadeIn('fast');
         }
 
-        var hideBar = function()
-        {
-            queueHide = setTimeout(function()
-            {
-                if ( !isOverBar && !isDragg )
-                {
-                  scroller.fadeOut('slow');
-                }
-            }, 200);
-        }
+        showBar();
+
       });
 
       return this;
