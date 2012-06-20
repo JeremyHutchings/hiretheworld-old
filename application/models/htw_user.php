@@ -98,6 +98,7 @@ class HTW_User extends BaseModel
   /** @var int */
   var $zoho_id;
 
+
   /**#@-*/
   /**
    * @var {date} date and tame of the last status update for this user
@@ -344,6 +345,7 @@ class HTW_User extends BaseModel
 
       if( !empty($onlyNew) and $onlyNew == 'on' )
       {
+        unset($conditions['active_employer']);
         $conditions['new_active_employer'] = array('sql' => "(
           not exists (
             select * from reports_employers where reports_employers.user_id = users.id
@@ -354,10 +356,32 @@ class HTW_User extends BaseModel
 
       if( !empty($onlyRepeat) and $onlyRepeat == 'on' )
       {
+        unset($conditions['active_employer']);
         $conditions['new_active_employer'] = array('sql' => "(
           exists (
-            select * from reports_employers where reports_employers.user_id = users.id
-             and date(reports_employers.date) < '{$minDate}'
+            select *
+              from ledger l
+            where l.credit = 0
+              and l.status = 1
+              and l.type IN (0, 16)
+              and (l.x_user_id is null or l.user_id != l.x_user_id) and l.x_project_id is not null
+              and l.user_id IS NOT NULL
+              and (l.attr & 32768 = 0)
+              and date(l.modified) >= '{$minDate}' and date(l.modified) <= '{$maxDate}'
+              and l.user_id = users.id
+              and exists
+              (
+                select l2.user_id
+                from ledger l2
+                where l2.credit = 0
+                  and l2.status = 1
+                  and l2.type IN (0, 16)
+                  and (l2.x_user_id is null or l2.user_id!=l2.x_user_id) and l2.x_project_id is not null
+                  and l2.user_id IS NOT NULL
+                  and l2.user_id = l.user_id
+                  and (l2.attr & 32768 = 0)
+                  and date_format(l2.modified, '%Y-%m') < date_format(l.modified, '%Y-%m')
+              )
           )
         )");
       }
@@ -2015,7 +2039,7 @@ class HTW_User extends BaseModel
           $owner_id = $this->auth_user->id;
           $provider_id = $this->id;
         }
-        else if ($role == 'client')
+        elseif ($role == 'client')
         {
           $owner_id = $this->id;
           $provider_id = $this->auth_user->id;
@@ -2318,7 +2342,7 @@ class HTW_User extends BaseModel
     {
       $isEmployer = ($this->totalSpent() > $this->totalEarned() ? true : false);
     }
-    else if ($onFileEmployer)
+    elseif ($onFileEmployer)
     {
       // If user is on file as an Employer, then set $isEmployer to true.  Otherwise, they are
       // a freelancer and it remains false.
@@ -2567,7 +2591,7 @@ class HTW_User extends BaseModel
       {
         $this->_login_error = self::$_LOGIN_ERRORS['invalid password'];
       }
-      else if( $query->num_rows() == 0 )
+      elseif( $query->num_rows() == 0 )
       {
         $this->_login_error = self::$_LOGIN_ERRORS['invalid username'];
       }
@@ -2873,7 +2897,7 @@ class HTW_User extends BaseModel
 
     if($skillsCount == 1)
       $rate += 0.10;
-    else if($skillsCount > 1)
+    elseif($skillsCount > 1)
       $rate += 0.15;
 
     //$rate += pivotNumber(0.20, $skillsCount, 0.05);
@@ -3244,24 +3268,35 @@ class HTW_User extends BaseModel
   }
 
   /**
-   * checks if the user has done any action on the given system message
+   * mustSee : checks whether a user has done any action on a particular message.
+   * If $type is set, it checks whether they have done a particular type of action on a
+   * particular message.
+   *
+   * @param string
+   * @param string
+   * @return bool
    */
-  public function mustSee($message)
+  public function mustSee($message, $type = null)
   {
-    if( !$this->exists() or $this->isAdministrator() ) return false;
+    if( !$this->exists() or $this->isAdministrator() )  { return false; }
 
-    if( !is_numeric($message) )
+    $ci = &get_instance();
+    $ci->load->model_only('SystemMessage');
+
+    $message_id = (!is_numeric($message)) ? SystemMessage::$_TYPES[$message]['id'] : $message;
+
+    if (isset($type))
     {
-      $ci = &get_instance();
-      $ci->load->model('SystemMessage');
-      $message_id = SystemMessage::$_TYPES[$message]['id'];
+      $action = (!is_numeric($type)) ? SystemMessage::$_ACTIONS[$type] : $type;
+      $cnt = $this->db->select('count(*) cnt')->where(array('message_id' => $message_id, 'user_id' => $this->id, 'action_id' => $action))->get('users_system_messages')->row()->cnt;
+      return ($cnt == 0);
     }
+
     else
-      $message_id = $message;
-
-    $cnt = $this->db->select('count(*) cnt')->where(array('message_id' => $message_id, 'user_id' => $this->id, 'action_id > ' => 0))->get('users_system_messages')->row()->cnt;
-
-    return ($cnt == 0);
+    {
+      $cnt = $this->db->select('count(*) cnt')->where(array('message_id' => $message_id, 'user_id' => $this->id, 'action_id > ' => 0))->get('users_system_messages')->row()->cnt;
+      return ($cnt == 0);
+    }
   }
 
   /**
@@ -3597,7 +3632,7 @@ class HTW_User extends BaseModel
     case 'avatar':
       if($this->avatar_type != self::$_AVATAR_TYPES['Gravatar.com'])
         return true;
-      else if(!isset($this->email_address))
+      elseif(!isset($this->email_address))
         return false;
       else
       {
@@ -3831,7 +3866,7 @@ class HTW_User extends BaseModel
 
       if($order_by == "asc")
         $this->db->order_by('date', 'asc');
-      else if($order_by == "desc")
+      elseif($order_by == "desc")
         $this->db->order_by('date', 'desc');
 
       if( !empty($conditions) )
@@ -5039,59 +5074,6 @@ class HTW_User extends BaseModel
     return $niche_array;
   }
 
-
-  /**
-   * Returns an HTML fragment containing the mini-profile for this user.
-   *
-   * @param  boolean $scalable_content If true, featured skills will link to scalable content pages, if not, they link to freelancer search by skill
-   * @param  boolean $earned           Do you want to display the Total Earned?
-   * @param  string  $target           Applies the target attribute to the links in the mini-profile
-   * @return string                    HTML fragment containing the mini-profile
-   */
-  public function getMiniProfile($scalable_content = false, $earned = true, $target = '')
-  {
-
-    $this->load->helper('text');
-
-    $country = $this->address()->country();
-    $skills = '';
-    $badge = $this->getBadge('htw-approved');
-    $featuredSkills = $this->getFeaturedSkills();
-    $skillsCount = count($featuredSkills);
-
-    $miniDescription = (!empty($this->keyword_description) ? $this->keyword_description : $this->about);
-    $miniDescription = character_limiter($miniDescription, 128);
-
-    foreach ($featuredSkills as $index => $skill)
-    {
-      $skills.='<a href="'.($scalable_content ? site_url('skill/'.$skill->skill_url) : site_url('contractors/browse-by-category/featured_skill/'.$skill->id)).'" class="action yellow small'.($index == $skillsCount-1 ? ' last' : '').'">'.$skill->name.'</a> ';
-    }
-    return '<div class="mini-profile frame grey" itemscope itemtype="http://schema.org/Person">
-            <a href="'.site_url('profile').$this->user_name.'/?hire=true#hire-me" itemprop="url"'.(!empty($target) ? ' target="'.$target.'" ' : '').'>
-              <div class="hire-me"></div>
-              <div class="avatar span-3">
-                <img src="'.$this->avatar(70).'" alt="" class="left" itemprop="image" />
-                '.($badge ? '<img src="'.$badge->url().'" class="badge" />
-                  <div class="help-content hidden">'.$badge->_html->description.'</div>' : '').
-              '</div>
-              <div class="left">
-                <h3 itemprop="name">'.$this->displayName(false).'</h3><br class="clear"/>
-                <span itemprop="address" itemscope="" itemtype="http://schema.org/PostalAddress">
-                  <img src="'.site_url('application/images/flags').$country->flag().'" alt="" class="flag" />
-                  <span itemprop="addressCountry">'.$country->name.'</span>
-                  <p>Hourly Rate: '.money($this->hourly_rate).($earned ? '&nbsp;|&nbsp;Total Earned: '.money($this->totalEarned()) : '').'</p>
-                </span>
-                '.starRating(round($this->feedbackScore('provider'),0)).'
-              </div>
-              <p class="about left">'.$miniDescription.'</p>
-              <hr>
-            </a>
-            <div class="skills">'.
-            $skills
-            .'</div>
-          </div>';
-  }
-
   /**
   * Returns true if the user
   * has decided to share this particular
@@ -5573,7 +5555,6 @@ class HTW_User extends BaseModel
         $ci = &get_instance();
         $ci->load->library('zoho');
         $zoho_id = $ci->zoho->insert_contact($options);
-
         if(!empty($zoho_id))
         {
           $this->zoho_id = $zoho_id;
@@ -5597,10 +5578,10 @@ class HTW_User extends BaseModel
 
     $this->db->select('date')->where('user_id', $this->id)->limit(1);
     $query = $this->db->get('bp_entered');
-    $result = $query->result();
-    
-    if(!empty($result) && !empty($result[0]->date))
-      return $result[0]->date;
+    $result = $query->row();
+
+    if(!empty($result) && !empty($result->date))
+      return $result->date;
 
     return 'Never';
   }
@@ -5624,7 +5605,7 @@ class HTW_User extends BaseModel
 
     $this->db->select('date')->where('user_id', $this->id)->limit(1);
     $query = $this->db->get('bp_worked');
-    $result = $query->result();
+    $result = $query->row();
     if(!empty($result) && !empty($result->date))
       return $result->date;
 
@@ -5646,10 +5627,9 @@ class HTW_User extends BaseModel
 
     $contestTime = $this->lastContestEntry();
     $freelanceTime = $this->lastFreelanceWork();
-
     if($contestTime == 'Never')
       return $freelanceTime;
-    else if($freelanceTime == 'Never')
+    elseif($freelanceTime == 'Never')
       return $contestTime;
     if($contestTime >= $freelanceTime)
       return $contestTime;
