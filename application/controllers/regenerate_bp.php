@@ -1380,6 +1380,24 @@ class Regenerate_BP extends CI_Controller
       'total',
       'count',
     ));
+
+    $this->createTable('bp_paid_skills', '
+      SELECT p.project_id, e.employer_id, e.freelancer_id, e.amount, s.skill_id, "f" AS type
+      FROM fr_jobs AS j
+      INNER JOIN fr_jobs_skills AS s ON j.id = s.job_id
+      INNER JOIN fr_assignments AS a ON j.id = a.job_id
+      INNER JOIN projects AS p ON a.id = p.project_job_id AND p.project_type = 101
+      INNER JOIN bp_fr_earned AS e ON p.project_id = e.project_id
+
+      UNION
+
+      SELECT p.project_id, e.employer_id, e.freelancer_id, e.amount, s.skill_id, "d" as type
+      FROM dt_projects AS c
+      INNER JOIN dt_project_types AS t ON c.project_type_id = t.id
+      INNER JOIN dt_project_types_skills AS s ON t.id = s.project_type_id
+      INNER JOIN projects AS p ON c.id = p.project_job_id AND p.project_type = 2
+      INNER JOIN bp_dt_earned AS e ON p.project_id = e.project_id;
+    ', 'KEY (project_id), KEY (employer_id), KEY (freelancer_id), KEY (skill_id)');
   }
 
   /**
