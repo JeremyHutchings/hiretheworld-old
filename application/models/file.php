@@ -426,7 +426,7 @@ class File extends BaseModel
     }
     elseif ($mime_type == "application/pdf" && $extension == ".ai")
     {
-      $mime_type = "application/postscript";
+      $mime_type = "application/illustrator";
     }
 
     return $mime_type;

@@ -40,7 +40,7 @@ function get_mime_by_info($file)
   }
   elseif ($mime_type == "application/pdf" && $extension == ".ai")
   {
-    $mime_type = "application/postscript";
+    $mime_type = "application/illustrator";
   }
 
   return $mime_type;
