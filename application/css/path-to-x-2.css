@@ -84,6 +84,9 @@
   padding: 0.4em 1.9em 0.4em 0.4em;
 }
 
+#post-a-job .chzn-container-multi .chzn-choices .search-choice .search-choice-close {
+  top: 8px;
+}
 
 /* Form labels on step one */
 
