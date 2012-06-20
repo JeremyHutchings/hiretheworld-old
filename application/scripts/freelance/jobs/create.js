@@ -92,8 +92,13 @@ function saveJob( params ) {
       unitnameField.val(unitnameGeneralField.val());
     }
 
+    if( $('#workload_unlimited').attr('checked') )
+    {
+      $('input[name="workload"]').val(0);
+    }
+
     // save disabled attribute
-    ($(':input[disabled]')).each(function() {
+    ($(':input[disabled]').not('.budget_general')).each(function() {
       $(this).data('old-disabled', $(this).attr('disabled'));
     });
 
@@ -105,10 +110,8 @@ function saveJob( params ) {
         if( data.response === true ) {
           updateView( data );
 
-          if (!$('#file_input_container').length) {
-            // only one file input per page
-            $('input[type="file"]').wrap('<div id="file_input_container"></div>');
-          }
+          // only one file input per page
+          $('input[type="file"').replaceWith( $('input[type="file"]').clone(true) );
 
           if (onSuccess) {
             onSuccess();
@@ -159,6 +162,10 @@ $(function() {
       interval: {
         min: 1,
         max: 1000
+      },
+      workload: {
+        min: 1,
+        max: 168
       },
       user_name: {
         remote: $('#base_url').val() + 'validate/username'
@@ -238,6 +245,12 @@ $(function() {
   $('#skills').chosen({add_new_options: true}).change( function()
   {
     saveJob();
+  });
+
+  // Select "limtited" workload if not selected
+  $('input[name="workload"]').keyup(function()
+  {
+    $(this).siblings('#workload_limited').attr('checked', true);
   });
 
   // setting up the smart dropdowns and skills autocomplete
@@ -336,6 +349,34 @@ $(function() {
     if( $(this).is(':checked') )
       $('input[name="estimated_start_date"]').val('(null)');
   });
+
+  $('#choose_job_type').change(function(ev) {
+    if ( $('#budget_general').is(':visible') ) {
+      $('#budget_general').valid();
+    }
+  });
+
+  function checkFlexible()
+  {
+    if( $('input[name="flexible"]:checked').val() == 'y' )
+    {
+      $('#budget_general').val('').attr('disabled', true);
+
+      // Remove any validation on the budget field
+      notsuck($('#budget_general'));
+    }
+    else
+    {
+      $('#budget_general').attr('disabled', false);
+    }
+  }
+
+  $('input[name="flexible"]').click(function()
+  {
+    checkFlexible();
+  });
+
+  checkFlexible();
 
   $('#choose').change(function(ev) {
     if( $(this).is(':checked') )

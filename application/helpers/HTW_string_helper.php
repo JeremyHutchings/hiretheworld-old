@@ -193,7 +193,7 @@
     if( $mins <= 0 and $hours <= 0 and (!$include_seconds or $seconds <= 0) )
       $str = ($long_mins) ? '0 minutes' : '0 mins';
 
-    return (object)array('hours' => $hours, 'mins'=> $mins, 'secs' => $seconds, 'string' => $str);
+    return (object)array('raw' => $t, 'hours' => $hours, 'mins'=> $mins, 'secs' => $seconds, 'string' => $str);
   }
 
   /**

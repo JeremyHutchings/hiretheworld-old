@@ -232,16 +232,9 @@
               <div class="term-value"><?= money($latest_terms->bid(), false) . '<span class="small">/hr</span>' ?></div>
             </div>
             <div class="term">
-              <div class="term-title">Hours/week:</div>
-              <div class="term-value"><?= contract_terms::$_WORK_LOADS[$latest_terms->workload] ?></div>
+              <div class="term-title">Maximum hours per week:</div>
+              <div class="term-value"><?= $latest_terms->workload > 0 ? $latest_terms->workload : 'Unlimited' ?></div>
             </div>
-            <? // TURNING THIS OFF UNTIL WEEKLY CAP IS IMPLEMENTED // ?>
-            <? if( $latest_terms->project_timeline != 0 && false) : ?>
-              <div class="term last">
-                <div class="term-title">Preapproved hourly increments:</div>
-                <div class="term-value"><?= $latest_terms->interval / 60000 ?></div>
-              </div>
-            <? endif ?>
           <? elseif ( $latest_terms->job_type == 'p' ) : ?>
             <? $increment = '/' . $latest_terms->getUnitName() ?>
             <div class="term">
@@ -360,5 +353,5 @@
       */ ?>
     </div>
   </div>
-  <?= $this->load->view('jobs/discussion-board') ?>
+  <? //$this->load->view('jobs/discussion-board') ?>
 </div>

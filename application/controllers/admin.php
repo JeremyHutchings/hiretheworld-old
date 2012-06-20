@@ -179,16 +179,58 @@ class Admin extends CI_Controller {
     ")->result();
 
     $repeat_employers = $this->db->query("
-      select  date_format(e1.date, '{$period->SQLkeyFormat}') array_key, count(distinct e1.user_id) cnt
-        from reports_employers e1, reports_employers e2
-       WHERE e1.user_id = e2.user_id
-         and date(e1.date) >= '{$dates->start_date}' and date(e1.date) <= '{$dates->end_date}'
-         and (
-          ( MONTH(date(e2.date)) < MONTH(date(e1.date)) AND YEAR(date(e2.date)) = YEAR(date(e1.date)) )
-          OR YEAR(date(e2.date)) < YEAR(date(e1.date))
-         )
-       GROUP BY date_format(e1.date, '{$period->SQLkeyFormat}') ASC
-    ")->result();
+      select date_format(l.modified, '{$period->SQLkeyFormat}') array_key, count(distinct l.user_id) cnt
+        from ledger l
+      where l.credit = 0
+        and l.status = 1
+        and l.type IN (0, 16)
+        and (l.x_user_id is null or l.user_id != l.x_user_id) and l.x_project_id is not null
+        and l.user_id IS NOT NULL
+        and (l.attr & 32768 = 0)
+        and date(l.modified) >= '{$dates->start_date}' and date(l.modified) <= '{$dates->end_date}'
+        and exists
+        (
+          select l2.user_id
+          from ledger l2
+          where l2.credit = 0
+            and l2.status = 1
+            and l2.type IN (0, 16)
+            and (l2.x_user_id is null or l2.user_id!=l2.x_user_id) and l2.x_project_id is not null
+            and l2.user_id IS NOT NULL
+            and l2.user_id = l.user_id
+            and (l2.attr & 32768 = 0)
+            and date_format(l2.modified, '{$period->SQLkeyFormat}') < date_format(l.modified, '{$period->SQLkeyFormat}')
+        )
+        GROUP BY array_key ASC
+     ")->result();
+
+    $repeat_employers_freelance = $this->db->query("
+      select date_format(l.modified, '{$period->SQLkeyFormat}') array_key, count(distinct l.user_id) cnt
+        from ledger l
+        join projects p on p.project_id = l.project_id
+      where l.credit = 0
+        and l.status = 1
+        and l.type IN (0, 16)
+        and (l.x_user_id is null or l.user_id != l.x_user_id) and l.x_project_id is not null
+        and l.user_id IS NOT NULL
+        and (l.attr & 32768 = 0)
+        and date(l.modified) >= '{$dates->start_date}' and date(l.modified) <= '{$dates->end_date}'
+        and p.project_type IN (3,101)
+        and exists
+        (
+          select l2.user_id
+          from ledger l2
+          where l2.credit = 0
+            and l2.status = 1
+            and l2.type IN (0, 16)
+            and (l2.x_user_id is null or l2.user_id!=l2.x_user_id) and l2.x_project_id is not null
+            and l2.user_id IS NOT NULL
+            and l2.user_id = l.user_id
+            and (l2.attr & 32768 = 0)
+            and date_format(l2.modified, '{$period->SQLkeyFormat}') < date_format(l.modified, '{$period->SQLkeyFormat}')
+        )
+        GROUP BY array_key ASC
+     ")->result();
 
     $new_inactive_employers = $this->db->query("
       SELECT date_format(date, '{$period->SQLkeyFormat}') array_key, count(*) cnt
@@ -307,6 +349,7 @@ class Admin extends CI_Controller {
     $data['active_employers'] = $active_employers;
     $data['new_employers'] = $new_employers;
     $data['repeat_employers'] = $repeat_employers;
+    $data['repeat_employers_freelance'] = $repeat_employers_freelance;
     $data['new_inactive_employers'] = $new_inactive_employers;
 
     $data['start_employer_count'] = $start_employer_count;
@@ -2330,7 +2373,7 @@ class Admin extends CI_Controller {
   {
     if( $this->auth_user->isAdministrator() )
     {
-
+      $this->load->helper('form');
       $this->load->model('notification', 'notification', true);
 
     // This part handles reloading the different forms for
@@ -3575,15 +3618,12 @@ class Admin extends CI_Controller {
 
       if( !empty( $_FILES ) and !empty($_FILES['main']['name']) )
       {
-        $updater = 0;
         $reinstall = 0;
 
         // Check for updater updates
-        if(
-          (!empty($_FILES['updaterWindows']['name']) || !empty($_FILES['updaterSigWindows']['name']) ||
-          !empty($_FILES['updaterOSX']['name']) || !empty($_FILES['updaterSigOSX']['name']) ||
-          !empty($_FILES['updaterX11']['name']) || !empty($_FILES['updaterSigX11']['name'])))
-          $updater = true;
+        $windows_updater = !empty($_FILES['updaterWindows']['name']) && !empty($_FILES['updaterSigWindows']['name']);
+        $osx_updater = !empty($_FILES['updaterOSX']['name']) && !empty($_FILES['updaterSigOSX']['name']);
+        $x11_updater = !empty($_FILES['updaterX11']['name']) && !empty($_FILES['updaterSigX11']['name']);
 
         // Check for reinstall
         if($this->input->post('reinstall'))
@@ -3597,11 +3637,25 @@ class Admin extends CI_Controller {
           exit();
         }
 
-        if($updater && (empty($_FILES['updaterSigWindows']['name']) || empty($_FILES['updaterSigOSX']['name']) || empty($_FILES['updaterSigX11']['name'])))
+        if($windows_updater && empty($_FILES['updaterSigWindows']['name']))
         {
-          $this->session->set_usermsg('1', 'A signature file was missing.');
+          $this->session->set_usermsg('1', 'The Windows signature file was missing.');
           redirect('admin/client_software_updates');
-          exit();
+          return;
+        }
+
+        if($osx_updater && empty($_FILES['updaterSigOSX']['name']))
+        {
+          $this->session->set_usermsg('1', 'The OS X signature file was missing.');
+          redirect('admin/client_software_updates');
+          return;
+        }
+
+        if($x11_updater && empty($_FILES['updaterSigX11']['name']))
+        {
+          $this->session->set_usermsg('1', 'The X11 signature file was missing.');
+          redirect('admin/client_software_updates');
+          return;
         }
 
         // Get Version
@@ -3630,7 +3684,9 @@ class Admin extends CI_Controller {
         // Create entry in DB
         $this->db->set('client_software', 'virtualoffice');
         $this->db->set('version', $version);
-        $this->db->set('updater_change', $updater);
+        $this->db->set('windows_updater_change', $windows_updater);
+        $this->db->set('osx_updater_change', $osx_updater);
+        $this->db->set('x11_updater_change', $x11_updater);
         $this->db->set('force_reinstall', $reinstall);
         $this->db->insert('client_software_versions');
 
@@ -3652,7 +3708,7 @@ class Admin extends CI_Controller {
           $this->session->set_usermsg('1', 'Upload Error - Main Jar Signature: '.$ret['message']);
         }
 
-        if($updater)
+        if($windows_updater)
         {
           $ret = $this->file->upload('updaterWindows', $id, 'client-updater-windows');
           if( !$ret['success'] )
@@ -3667,7 +3723,10 @@ class Admin extends CI_Controller {
             $error = true;
             $this->session->set_usermsg('1', 'Upload Error - Windows Updater Signature: '.$ret['message']);
           }
+        }
 
+        if($osx_updater)
+        {
           $ret = $this->file->upload('updaterOSX', $id, 'client-updater-osx');
           if( !$ret['success'] )
           {
@@ -3681,7 +3740,10 @@ class Admin extends CI_Controller {
             $error = true;
             $this->session->set_usermsg('1', 'Upload Error - OS X Updater Signature: '.$ret['message']);
           }
+        }
 
+        if($x11_updater)
+        {
           $ret = $this->file->upload('updaterX11', $id, 'client-updater-x11');
           if( !$ret['success'] )
           {

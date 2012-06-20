@@ -1,106 +1,177 @@
-$(function(){
-  var timeOut;
-  $('a.help').each(function() { $(this).qtip({content:{text: $(this).next('div.tooltip').html()}, show:{delay: 300}, position:{my:'bottom center', at: 'top center'}, style:{classes:'tooltip ui-tooltip-light ui-tooltip-rounded'} }); });
-  $('a.help').hover(function() { $(this).css('cursor','default'); });
-  $('a.help').click(function(ev){ev.preventDefault();});
+var base_url = $('#base_url').val() + 'browse/people/' + $('input[name="filter_name"]').val() +'/';
 
-  var submit = function()
-  {
-    $('#ajax-loader').modal({close:false,maxHeight:70,maxWidth:120});
-    $("form#filter-form").ajaxSubmit(
-    {
-      success: function(data){
-        $('#browse-results').html(data);
-        $('#browse-results .pagination a').attr('href','#');
-        $.modal.close();
-        $('a.help').each(function() { $(this).qtip({content:{text: $(this).next('div.tooltip').html()}, show:{delay: 300}, position:{my:'bottom center', at: 'top center'}, style:{classes:'tooltip ui-tooltip-light ui-tooltip-rounded'} }); });
-        $('a.help').hover(function() { $(this).css('cursor','default'); });
-        $('a.help').click(function(ev){ev.preventDefault();});
-        createExcerpts();
-        setupSocialHandlers();
+function sendSearchToGoogleAnalytics() {
+  var cat_string = '';
+  var skill_string = '';
+  var country_string = '';
+  var hourly_string = '"bp_hourly":"' + $('input[name="hourly_range"]').val() + '"';
+
+  if($('input[name="all_categories"]').is(':checked')) {
+    cat_string = '"bp_cat": "all"';
+    $('input[name="all_categories"]').siblings('.skills-select').children('.skills-dropdown').children('option:selected').each(function () {
+      if(skill_string.length == 0) {
+        skill_string += '"bp_skill":"' + $(this).text() + '"';
+      } else {
+        skill_string += ',"bp_skill":"' + $(this).text() + '"';
       }
     });
-  };
+  } else {
+    $('.category-checkbox:checked').each(function () {
+      if(cat_string.length == 0) {
+        cat_string += '"bp_cat":"' + $('label[for="' + $(this).attr('name') + '"]').text() + '"';
+      } else {
+        cat_string += ',"bp_cat":"' + $('label[for="' + $(this).attr('name') + '"]').text() + '"';
+      }
+      $(this).siblings('.skills-select').children('.skills-dropdown').children('option:selected').each(function () {
+        if(skill_string.length == 0) {
+        skill_string += '"bp_skill":"' + $(this).text() + '"';
+      } else {
+        skill_string += ',"bp_skill":"' + $(this).text() + '"';
+      }
+      });
+    });
+  }
 
-  $(':checkbox').live('change',function(ev){
-
-    var context = $(this).parents('div.portalContent');
-    if ($(this).is('.filterAll') || $(this).attr('allow_multiple') === 'false')
-    {
-      var name = $(this).attr('name').split('[');
-      name = name[0];
-      $(':checkbox',context).not(this).attr('checked',!$(this).attr('checked'));
-      $(':checkbox[parent="'+name+'"]').attr('checked','checked').change();
-    }
-    else {
-      $(':checkbox.filterAll',context).attr('checked',false);
-    }
-
-    $('input[name="page_number"]','form#filter-form').val(1);
-
-    if (typeof timeOut !== 'undefined') {
-      clearTimeout(timeOut);
-    }
-    timeOut = setTimeout(submit, 600);
-  });
-
-  $('div.pagination a').live('click',function(ev)
-  {
-    ev.preventDefault();
-    $(window).scrollTop(0);
-    var page_number = '';
-    if( $(this).parent('span').hasClass('next-link') )
-      page_number = $('div.pagination:first span.current-link').text() * 1 + 1;
-    else if( $(this).parent('span').hasClass('previous-link') )
-      page_number = $('div.pagination:first span.current-link').text() * 1 - 1;
-    else if( $(this).parent('span').hasClass('first-link') )
-      page_number = 1;
-    else if( $(this).parent('span').hasClass('last-link') )
-      page_number = $('input[name="last-page-number"]').val();
-    else
-      page_number = $(this).text();
-    $('input[name="page_number"]','form#filter-form').val(page_number);
-    setTimeout(submit,0);
-  });
-
-  $('form#search-form').live('submit',function(ev)
-  {
-    var keyword = $('input[name="search"]',this).val();
-    if( $('form#filter-form').length === 1 )
-    {
-      ev.preventDefault();
-      $('input[name="search"]','form#filter-form').val(keyword);
-      timeOut = setTimeout(submit, 1);
+  $('#countries-list option:selected').each(function () {
+    if(country_string.length == 0) {
+      country_string += '"bp_country":"' + $(this).text() + '"';
+    } else {
+      country_string += ',"bp_skill":"' + $(this).text() + '"';
     }
   });
 
-  $('a#search-button').live('click',function(ev)
-  {
-    ev.preventDefault();
-    $('form#search-form').submit();
-  });
-  $('a.show_more').live('click', function(ev) {
-    ev.preventDefault();
-    $(this).prev('span.hidden').show();
-    $(this).addClass('show_less').removeClass('show_more').html(' &laquo;less');
-  });
-  $('a.show_less').live('click', function(ev) {
-    ev.preventDefault();
-    $(this).prev('span.hidden').hide();
-    $(this).addClass('show_more').removeClass('show_less').html('more &raquo;');
-  });
+  var filter_string = '?hourly-rate=' + encodeURI(hourly_string);
+  var kmfilter_string = hourly_string;
+  if(cat_string.length > 0) {
+    filter_string += '&cat=' + encodeURI(cat_string);
+    kmfilter_string += ',' + cat_string;
+  }
+  if(skill_string.length > 0) {
+    filter_string += '&skill=' + encodeURI(skill_string);
+    kmfilter_string += ',' + skill_string;
+  }
+  if(country_string.length > 0) {
+    filter_string += '&country=' + encodeURI(country_string);
+    kmfilter_string += ',' + country_string;
+  }
 
-  createExcerpts();
-});
+  if(typeof _gaq != "undefined" && typeof _kmq != "undefined") {
+    _gaq.push(['_trackPageview', '/browse-people'+filter_string]);
 
-function createExcerpts() {
-  var visibleText, hiddenText;;
-  $('.about').each(function(index, element) {
-    visibleText = $(element).html().substring(1, 250);
-    hiddenText = $(element).html().substring(250);
-    $(element).html(visibleText + ('<span class="hidden">' + hiddenText + '</span>'));
-    if( hiddenText != '' ) {
-      $(element).append(' <a href="#" class="show_more">more &raquo;</a>' );
+    _kmq.push(['record', 'Browse People Filter Change', '{' + kmfilter_string + '}']);
+
+    if(cat_string.length > 0 && cat_string !== 'all') {
+      _kmq.push(['record', 'Browse People Category Change', '{' + cat_string + '}']);
     }
+    if(skill_string.length > 0) {
+      _kmq.push(['record', 'Browse People Skill Change', '{' + skill_string + '}']);
+    }
+    if(country_string.length > 0) {
+      _kmq.push(['record', 'Browse People Country Change', '{' + country_string + '}']);
+    }
+    if(hourly_string !== '0,200') {
+      _kmq.push(['record', 'Browse People Rate Change', '{' + hourly_string + '}']);
+    }
+    
+  }
+}
+
+function update(page_url) {
+  $('#ajax-loader').modal({
+    close: false,
+    maxHeight: 70,
+    maxWidth: 120
+  });
+
+  sendSearchToGoogleAnalytics();
+
+  $.post(page_url, $("#filter-form").serialize(), function(data) {
+    $('#user-list').html($(data).find('#user-list').html());
+    $.modal.close();
+    setupSocialHandlers();
+    makeBadgeTooltips();
   });
 }
+
+$(function () {
+  $('.pagination a').live('click', function (ev) {
+    ev.preventDefault();
+    update($(this).attr('href'));
+  });
+
+  $('.filterHead').click(function (ev) {
+    $(this).siblings('.filterOptions').slideToggle();
+    $(this).toggleClass('up');
+  });
+
+  $('#rate').slider();
+
+  $('#hourly-range').data('updateUi', function(ui) {
+    if( typeof ui == 'undefined' ) {
+      ui = { values : $('#hourly-range').slider('values') };
+    }
+    var minlbl = ui.values[0];
+    var maxlbl = ui.values[1];
+
+    minlbl = (minlbl > 0) ? '$' + minlbl : '$0';
+    maxlbl = (maxlbl < 200) ? '$' + maxlbl : 'unlimited';
+
+    $('input[name="hourly_range"]').val(ui.values[0] + ',' + ui.values[1]);
+    $('#hourly-range-values').html(minlbl + ' - ' + maxlbl);
+  });
+
+  $('#hourly-range').slider({
+    range: true,
+    min: 0,
+    max: 201,
+    values: [$('#hourly-range').attr('minval'), $('#hourly-range').attr('maxval')],
+    slide: function(event, ui) {
+      $(this).data('updateUi')(ui);
+    },
+    change: function() {
+      update(base_url + '1/');
+    }
+  });
+
+  $('.category-checkbox').click(function () {
+    $('input[name="all_categories"]').prop("checked", false);
+    $('input[name="all_categories"]').siblings('.skills-select').hide();
+    $(this).siblings('.skills-select').toggle(this.checked);
+    if($('.category-checkbox:checked').length == 0) {
+      $('input[name="all_categories"]').prop("checked", true);
+      $('input[name="all_categories"]').siblings('.skills-select').show();
+    }
+    update(base_url + '1/');
+  });
+
+  $('input[name="all_categories"]').click(function () {
+    $.each($('.category-checkbox'), function() {
+        $(this).prop("checked", false);
+        $(this).siblings('.skills-select').hide();
+    });
+    $(this).siblings('.skills-select').toggle(this.checked);
+    update(base_url + '1/');
+  });
+
+  $('.skills-dropdown').chosen();
+  $('#countries-list').chosen();
+
+  $('select').live('change', function (ev) {
+    update(base_url + '1/');
+  });
+
+  $('.category-checkbox').each(function (ev) {
+    if(this.checked) {
+      $('input[name="all_categories"]').prop("checked", false);
+      $('input[name="all_categories"]').siblings('.skills-select').hide();
+      $(this).siblings('.skills-select').toggle(this.checked);
+    }
+  });
+
+  if(typeof _kmq != "undefined") {
+    _kmq.push(['record', 'Visited Browse People']);
+  }
+
+  update(base_url + $('input[name="page_number"]').val() + '/');
+
+});

@@ -76,10 +76,18 @@
           <li><a href="<?= site_url('freelance/jobs/delete/'.$job->id) ?>" class="icon-delete">Delete</a></li>
         <? elseif( $job->is('open') or $job->is('pending') ): ?>
           <li><a href="<?= site_url('freelance/jobs/edit/'.$job->id) ?>" class="icon-edit">Edit Project</a></li>
+          <?  $budgetType = $job->budgetType();
+              if( $budgetType['name'] == 'Highlighted' ):
+                $locked = 'locked';
+                $title = 'You cannot make a highlighted job private.';
+              else:
+                $locked = 'unlocked';
+                $title = '';
+              endif ?>
           <? if( $job->private ): ?>
-          <li><a href="<?= site_url('freelance/jobs/changeVisibility/'.$job->id) ?>" class="icon-unlock">Make Public</a></li>
+          <li><a href="<?= site_url('freelance/jobs/changeVisibility/'.$job->id) ?>" title="<?= $title ?>" class="icon-unlock <?= $locked ?>">Make Public</a></li>
           <? else: ?>
-          <li><a href="<?= site_url('freelance/jobs/changeVisibility/'.$job->id) ?>" class="icon-lock">Make Private</a></li>
+          <li><a href="<?= site_url('freelance/jobs/changeVisibility/'.$job->id) ?>" title="<?= $title ?>" class="icon-lock <?= $locked ?>">Make Private</a></li>
           <? endif ?>
         <? endif ?>
         <? if( !$job->is('closed') ): ?>
@@ -101,7 +109,13 @@
       </thead>
       <tbody>
         <tr>
-          <td><?= $job->terms() ?></td>
+          <td>
+            <? if( $job->budget == null ) : ?>
+              Flexible <span class="budget-small"><?= $job->terms(false) ?></span>
+            <? else : ?>
+              <?= $job->terms() ?>
+            <? endif ?>
+          </td>
           <td><?= $job->numberOfCandidates('active') ?></td>
           <td class = "last-child">
           <?= date('M d, Y', strtotime($job->publish_date)) ?>
@@ -129,15 +143,9 @@
   <? endif ?>
 
   <?
-    if( !$job->has('sej') and !$job->private )
-    {
-      $data['assets']['share_ref'] = 'project-description';
-      $data['assets']['share_link'] = share_url( $job );
-      $this->session->set_userdata('social_ref', 'project-description');
-      $this->load->view('includes/social-widgets/social-widget-vert', $data);
-    }
+    $data['job'] = $job;
+    $this->load->view('jobs/social-bar', $data);
   ?>
-
   <? // SUBNAVIGATION ?>
 <? if( $this->auth_user->owns($job) or ($this->auth_user->hasApplied($job) and !isset($this->applying)) ): ?>
   <ul id="tabs" class="buttons dark-grey">
@@ -157,7 +165,10 @@
   </ul>
 
   <? if( $this->auth_user->owns($job) ): ?>
-    <a href = "<?= site_url('contractors/browse-by-category/categories/'.$job->subcategory()->category()->id) ?>" class = "action-tab invite'?>">Invite Freelancers</a>
+    <?=form_open('browse/people/'.$job->subcategory()->category()->category_url.'/') ?>
+      <?= form_hidden('invite',true) ?>
+      <a href = "#" class = "action-tab invite">Invite Freelancers</a>
+    <?=form_close() ?>
   <? endif ?>
 
 <? elseif( !isset($this->applying) and $this->job->allowApplication($this->auth_user) ): ?>

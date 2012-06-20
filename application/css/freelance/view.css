@@ -1,16 +1,23 @@
 #facts {
-	line-height: 21px;
+  line-height: 21px;
 }
 
 #facts a, #facts a:visited {
-	text-decoration: none;
+  text-decoration: none;
 }
 
 #facts a:hover {
-	text-decoration: underline;
+  text-decoration: underline;
 }
 
 #page-title
 {
-	margin-top: 10px;
+  margin-top: 10px;
+}
+
+.locked
+{
+  zoom: 1;
+  filter: alpha(opacity=50);
+  opacity: 0.5;
 }

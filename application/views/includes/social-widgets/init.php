@@ -94,7 +94,7 @@
       var url = '/ajax/saveClicks/';
     else
       var url = '/ajax/removeClicks/';
-    $.get(url , { url : param.href, type : type} );
+    $.getJSON(url , { url : param.href, type : type}, function(data) { if( data.ret == true ) refreshWidgets() } );
   }
 
   function linkedInClicks(href) {
@@ -104,6 +104,20 @@
 
   function googleClicks(param) {
     captureClicks(param, 'gp');
+  }
+
+  // After we save every click, we may need
+  // to refresh the widgets. For example
+  // when there are step by step incentives
+  // then the message needs to change from
+  // one click to another
+  function refreshWidgets() {
+    var widgets = $('.social-widget.refresh').parent();
+    var url = '';
+    widgets.each( function(index, element) {
+      url = '/ajax/getSocialWidget/?objectType='+ $('input[name="objectType"]', element).val()+'&objectId='+$('input[name="objectId"]', element).val();
+      $(element).load( url, function(){ setupSocialHandlers(); } );
+    });
   }
 
   // Load Social buttons

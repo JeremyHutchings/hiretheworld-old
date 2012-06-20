@@ -109,22 +109,30 @@
           </div>
           <?= $changed['job_type'] ? $changed_text : '' ?>
         </div>
-        <div class="term-row workload-row <?= $changed['workload'] ? $changed_by : '' ?> <?= !$latest_terms->isHourly() ? 'hidden' : '' ?>">
-          <div class="term-title">Hours per week:</div>
-          <div class="term-value">
-            <? if( $editting ) : ?>
-              <?= form_dropdown('workload', job::$_WORK_LOADS, $latest_terms->workload, 'id="workload" class="required"') ?>
-            <? else : ?>
-              <?= job::$_WORK_LOADS[$latest_terms->workload] ?>
-            <? endif ?>
+        <? // WORKLOAD IS NOT NEGOTIABLE, ONLY THE EMPLOYER CAN CHANGE IT // ?>
+        <? if( $this->auth_user->owns($job) ) : ?>
+          <div class="term-row workload-row <?= $changed['workload'] ? $changed_by : '' ?> <?= !$latest_terms->isHourly() ? 'hidden' : '' ?>">
+            <div class="term-title">Maximum hours per week:</div>
+            <div class="term-value">
+              <? if( $editting ) : ?>
+                <?= form_radio('workload_setting', 'u', true, 'id="workload_unlimited" class="not-required" ' . ($latest_terms->workload == 0 || empty($latest_terms->workload) ? 'checked' : '')) ?>
+                <?= form_label('Unlimited', 'workload_unlimited', array('class'=>'radio not-required')) ?>
+                <br />
+                <?= form_radio('workload_setting', 'l', false, 'id="workload_limited" class="not-required" ' .  ($latest_terms->workload > 0 ? 'checked' : '') ) ?>
+                <?= form_label('Limited', 'workload_limited', array('class'=>'radio not-required')) ?>
+                <input type="text" name="workload" value="<?= $latest_terms->workload > 0 ? $latest_terms->workload : '' ?>" class="workload_hours not-required" id="workload_hours" /><?= form_label('hours/week', 'workload_hours', array('class'=>'radio not-required')) ?>
+              <? else : ?>
+                <?= $latest_terms->workload == 0 ? 'Not set' : $latest_terms->workload ?>
+              <? endif ?>
+            </div>
+            <?= $changed['workload'] ? $changed_text : '' ?>
           </div>
-          <?= $changed['workload'] ? $changed_text : '' ?>
-        </div>
+        <? endif ?>
         <? if( $latest_terms->isHourly() ) : ?>
           <div class="term-row bid-row <?= $changed['bid'] ? $changed_by : '' ?>">
             <div class="term-title">Rate:</div>
             <div class="term-value">
-              <?= $editting ? '$ <input type="text" value="' . $latest_terms->bid() . '" name="bid" id="bid" class="required currency"/> <span id="unit-div">/hr</span>' : money($latest_terms->bid(), false) ?>
+              <?= $editting ? '$ <input type="text" value="' . $latest_terms->bid() . '" name="bid" id="bid" class="required currency"/> ' : money($latest_terms->bid(), false) ?><span id="unit-div">/hr</span>
             </div>
             <?= $changed['bid'] ? $changed_text : '' ?>
           </div>
@@ -179,6 +187,7 @@
           </div>
           <?= $changed['estimated_end_date'] ? $changed_text : '' ?>
         </div>
+
         <div class="term-row timeline-row billing-btn <?= !$latest_terms->isHourly() || !$editting ? 'hidden' : '' ?>">
           <div class="term-title">
             Project Timeline:
@@ -224,6 +233,41 @@
             <?= $changed['interval'] ? $changed_text : '' ?>
           </div>
         </div>
+
+        <? // THIS IS FOR INCLUDING THE COVER LETTER FORM IF EMPLOYER CONTACT HAS NOT BEEN MADE ?>
+        <? $hired = ($application->is('hired') or $application->is('completed') or $application->is('finalized')); ?>
+        <? if (!($application->allowMessage($this->auth_user) && !$hired) && ($application->provider_id == $this->auth_user->id)): ?>
+          <div class="term-row">
+            <div class="term-title">
+                <?= form_label('Include a note:<br/><span class="char-count header-sm">1500</span><span class="header-sm"> characters left</span>', 'cover_letter') ?><br/>
+            </div>
+            <div class="term-value not-bold">
+              <?= form_textarea('cover_letter', $application->cover_letter, 'id="cover_letter" class="char-count" maxlength="1500"') ?>
+              <div class="span-9 last">
+                Important: <span class="red" >Do not</span> post contact information in your note.
+                <?= zenhelp(false, 'To ensure a fair playing field for the rest of our community, please wait until the interview stage before sharing contact information. For more information, please check out our <a target="_blank" href="https://hiretheworld.zendesk.com/entries/20247661-contractor-code-of-conduct" rel="guidelines">guidelines</a>.') ?>
+              </div>
+              <div class="last prepend-top">
+                <div class="files span-9 last prepend-top">
+                  <?= form_label('Attached File(s):') ?>
+                  <?= zenhelp('attachment', 'Be sure to attach any documents, designs, or other files that demonstrate your abilities. Our employers are used to looking at applicant profiles, so there is no need to send a resume.') ?>
+                  <div id="files-container">
+                  <? foreach($application->coverLetterFiles() as $file): ?>
+                    <div class="span-9 last file">
+                      <a href="<?= site_url('files/get/').$file->id ?>" class="file" target="_blank"><?= $file->name ?></a>&nbsp;
+                      <a href="#" class="file-remover" id="<?= $file->id?>">(-) Remove file</a>
+                    </div>
+                  <? endforeach  ?>
+                  </div>
+                  <?= form_upload('attachment', '', 'class="nosave not-required prepend-top"') ?><br />
+                  <span class="hint span-9">
+                    File size should be less than 50MB. Include any documents of samples that will support your application. Do not attach your resume as your profile is automatically forwarded to your potential employer.
+                  </span>
+                </div>
+              </div>
+            </div>
+          </div>
+        <? endif ?>
 
         <div class="term-row">
           <div class="term-title">Job Description:</div>
@@ -274,8 +318,8 @@
               <br />
               <div class="append-top left span-15">
                 <h2>Total: <span class="total"><?= money( $total ) ?></span></h2>
-                If the freelancer accepts the contract, your credit card will be charged <span class="total"><?= money( $total ) ?></span> to put
-                into the Escrow deposit. <br /><br />
+                If the freelancer accepts the contract, your credit card will be charged <span class="total"><?= money( $total ) ?></span>
+                <? if( $latest_terms->isHourly() ) : ?> which can be used towards your first payment. <? else: ?>to put into the Escrow deposit. <? endif ?> <br /><br />
                 By clicking "Confirm", you agree to the HiretheWorld <a href="#">terms of service</a>.
               </div>
             <? endif ?>

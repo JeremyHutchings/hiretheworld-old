@@ -49,6 +49,10 @@ $(function()
             job = '<div class="term">'
                     + '<div class="term-title">Rate:</div>'
                     + '<div class="term-value">' + data.bid +'<span class="small">/hr</span></div>'
+                  + '</div>'
+                  + '<div class="term">'
+                    + '<div class="term-title">Hours/Week:</div>'
+                    + '<div class="term-value">' + data.workload +'</div>'
                   + '</div>';
           }
           else
@@ -56,19 +60,7 @@ $(function()
             job = '<div class="term">'
                     + '<div class="term-title">Rate:</div>'
                     + '<div class="term-value">' + data.bid +'<span class="small">/' + data.unit_name + '</span></div>'
-                  + '</div>'
-                  + '<div class="term">'
-                    + '<div class="term-title">Hours/Week:</div>'
-                    + '<div class="term-value">' + data.workload +'</div>'
                   + '</div>';
-
-                  /* REMOVING THIS UNTIL WEEKLY CAP IS IMPLEMENTED */
-                  /*
-                  + '<div class="term">'
-                    + '<div class="term-title">Preapproved hourly increments:</div>'
-                    + '<div class="term-value">' + parseInt(data.interval / 60000) +'<span class="small">/hr</span></div>'
-                  + '</div>';
-                  */
           }
 
           var bid = '<div class="offer-row clearfix ">'

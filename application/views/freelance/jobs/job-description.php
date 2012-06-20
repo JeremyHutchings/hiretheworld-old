@@ -53,32 +53,20 @@
         </div>
 
         <div class="prepend-top append-bottom span-17 append-6">
-          <?= form_label('Specify the detailed project requirements. Be clear and concise about what kind of help you\'re looking for:','description') ?>
+          <?= form_label("Specify the detailed project requirements") ?>
+
           <?= zenhelp('description', 'What does the task involve? Describe:
             <ul><li>Detailed project responsibilities and requirements</li>
                 <li>Your expected timeline </li>
                 <li>What portfolio items or work samples you\'re looking for</li></ul>
             <p>Click <a href="http://hiretheworld.zendesk.com/entries/20296186-writing-an-effective-job-title">here</a> for more information</p>
-            <p>Note: To protect you from spam we ask that project postings not include any form of contact information</p>') ?>
+            <p>Note: To protect you from spam we ask that project postings not include any form of contact information</p>') ?><br />
+
           <?= form_textarea( array(
             'id' => 'description',
             'name' => 'description',
             'class' => 'required jesusbig'
           ), $job->description ) ?>
-        </div>
-
-        <div class="append-bottom span-17 append-6">
-          <?= form_label('Describe what the end deliverables are for your project:','deliverables') ?>
-          <?= zenhelp('deliverables', 'When the project is finished, what will it be? Describe:
-              <ul><li>File type</li>
-                <li>Functionality</li>
-                <li>Other relevant characteristics</li></ul>
-              Click <a href="http://hiretheworld.zendesk.com/entries/20296186-writing-an-effective-job-title">here</a> for more information') ?>
-          <?= form_textarea( array(
-            'id' => 'deliverables',
-            'name' => 'deliverables',
-            'class' => 'required jesusbig'
-          ), $job->deliverables) ?>
         </div>
 
         <div class="append-bottom span-13 append-10">
@@ -129,13 +117,9 @@
             <?= form_label('How long will your project last?', 'duration', array('class'=>'lite')) ?>
             <?= form_dropdown('duration', $duration_types, ($job->isHourly() ? $job->duration : ''), 'id="duration" class="job_type '.($job->isHourly() ? 'required' : '').'"') ?>
           </div>
-          <div class="hourly job_type hidden">
-            <?= form_label('How many hours a week?', 'workload', array('class'=>'lite')) ?>
-            <?= form_dropdown('workload', $workload_types, ($job->isHourly() ? $job->workload : ''), 'id="workload" class="job_type '.($job->isHourly() ? 'required' : '').'"') ?>
-          </div>
           <div class="per_unit job_type hidden">
             <?= form_label('Please provide a brief definition of your unit:', 'unit_name', array('class'=>'lite')) ?>
-            <?= form_input('unit_name_general', $job->unit_name, 'id="unit_name" maxlength="10"') ?>
+            <?= form_input('unit_name_general', $job->unit_name, 'id="unit_name" maxlength="30"') ?>
           <br />
           </div>
 
@@ -161,7 +145,12 @@
 
           <div class="price hidden">
             <?= form_label('What is your '.$pricing_text, 'budget_general', array('class'=>'lite')) ?>
-            <span class="dollar">$</span>&nbsp;<?= form_input('budget_general', format_number($job->budget, 2), 'id="budget_general" class="currency price required"') ?> <span>USD</span>
+            <div class="clear">
+              <?= form_radio('flexible', 'n', $job->budget != null || empty($job->id), 'class="left"') ?><span class="dollar">$</span>&nbsp;<?= form_input('budget_general', format_number($job->budget, 2), 'id="budget_general" class="budget_general currency price required left"') ?> <span class="left">USD</span>
+            </div>
+            <div class="clear">
+              <?= form_radio('flexible', 'y', $job->budget == null && !empty($job->id) , 'id="flexible_y" class="left not-required"') ?><?= form_label("I'm flexible", 'flexible_y', array('class'=>'left not-required radio')) ?>
+            </div>
           </div>
         </div>
 
@@ -234,6 +223,18 @@
               <?= form_radio( array('id' => 'private', 'name'=>'private', 'value'=>1, 'checked'=> $job->private) ); ?>
               <?= form_label('Private', 'private') ?>
               <?= zenhelp(false, 'Private projects do not appear in the browse page and are only visible to freelancers you personally invite to apply to your posting.') ?>
+            </div>
+          </div>
+
+          <div class="hourly job_type workload hidden prepend-top span-12 append-10">
+            <h3>Maximum hours per week:</h3>
+              <div class="span-12 append-bottom">
+              <?= form_radio('workload_setting', 1, true, 'id="workload_unlimited" class="not-required" ' . ($job->workload == 0 || empty($job->workload) ? 'checked' : '')) ?>
+              <?= form_label('Unlimited', 'workload_unlimited', array('class'=>'radio not-required')) ?>
+              <br />
+              <?= form_radio('workload_setting', 2, false, 'id="workload_limited" class="not-required" ' .  ($job->workload > 0 ? 'checked' : '') ) ?>
+              <?= form_label('Limited', 'workload_limited', array('class'=>'radio not-required')) ?>
+              <input type="text" name="workload" value="<?= $job->workload > 0 ? $job->workload : '' ?>" class="workload_hours" id="workload_hours" /><?= form_label('hours/week', 'workload_hours', array('class'=>'radio not-required')) ?>
             </div>
           </div>
           <?

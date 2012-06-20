@@ -19,6 +19,7 @@
 <div id="header">
   <input type="hidden" id="base_url" value="<?= base_url() ?>" />
   <input type="hidden" id="current_url" value="<?= current_page() ?>" />
+  <input type="hidden" id="login-status" value="" />
   <!--[if IE 7]>
   <input type="hidden" id="want_no_standards" value="<?= $this->input->cookie('no_standards') ?>" />
   <![endif]-->
@@ -63,7 +64,7 @@
             <li class="first-element"><a href="<?= site_url('browse/OPEN') ?>">Open Projects</a></li>
             <li><a href="<?= site_url('browse/Design-Contests~(DESIGN)') ?>">Open Design Contests</a></li>
             <li><a href="<?= site_url('graphic-design/examples/all') ?>">Design Gallery</a></li>
-            <li><a href="<?= site_url('contractors/browse-by-category/') ?>">People</a></li>
+            <li><a href="<?= site_url('browse/people/') ?>">People</a></li>
             <li class="last-element"><a href="<?= site_url('skills') ?>">Skills</a></li>
           </ul>
         </div>

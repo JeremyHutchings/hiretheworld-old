@@ -8,8 +8,6 @@ module PathToHiredFormHelper
 
     fill_input $b.text_field(:id, 'description'), 'Lorizzle ipsum dolizzle shizznit amet'
 
-    fill_input $b.text_field(:id, 'deliverables'), 'ass adipiscing mofo. Nullam sapizzle velizzle, rizzle volutpizzle'
-
     auto_complete 'skills', 'Photoshop'
     auto_complete 'skills', 'Adobe Illustrator'
     auto_complete 'skills', 'ajax'
@@ -18,7 +16,6 @@ module PathToHiredFormHelper
     if type.include? 'hourly'
       $b.select_list(:id, 'choose_job_type').select 'Hourly'
       $b.select_list(:id, 'duration').select '1 to 3 months'
-      $b.select_list(:id, 'workload').select '10 to 30 hours a week'
     elsif type.include? 'per_unit'
       $b.select_list(:id, 'choose_job_type').select 'Per Unit'
       fill_input $b.text_field(:id, 'unit_name'), 'Dinasour'

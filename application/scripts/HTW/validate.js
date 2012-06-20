@@ -85,9 +85,9 @@ function feedbackPlacement(error, element, style) {
   }
 
   // Check for error_placment override
-  if(elem.next('.error_placement').length == 1)
+  if(elem.siblings('.error_placement').length == 1)
   {
-    elem = elem.next('.error_placement');
+    elem = elem.siblings('.error_placement');
   }
   else if(elem.siblings().length == 0 && elem.parent().siblings().find('.error_placement').length == 1)
   {
@@ -156,9 +156,9 @@ function error_delete_qtip(error_htmlfor, element)
   }
 
   // Check for error_placment override
-  if(elem.next('.error_placement').length == 1)
+  if(elem.siblings('.error_placement').length == 1)
   {
-    elem = elem.next('.error_placement');
+    elem = elem.siblings('.error_placement');
   }
   else if(elem.siblings().length == 0 && elem.parent().siblings().find('.error_placement').length == 1)
   {
@@ -300,7 +300,7 @@ jQuery.validator.addMethod("alpha", function(value, element) {
 
 jQuery.validator.addMethod("spaces", function(value, element) {
   return this.optional(element) || /^[A-Za-z\s]*$/.test(value);
-}, "Please use letters only"
+}, "Please use letters and spaces only"
 );
 
 
@@ -318,6 +318,11 @@ jQuery.validator.addMethod("limitedcreditcard", function(value, element) {
   return this.optional(element) || /5[1-5]\d{14}/.test(value) || /4\d{1}/.test(value);
 }, "Please enter a valid Visa or MasterCard number"
 );
+
+// validate url on google plus social tabs
+jQuery.validator.addMethod("gplus", function(value, element) {
+  return this.optional(element) ||  /^https:\/\/plus.google.com\/\d+/.test(value);
+}, "The address should look something like this: https://plus.google.com/1234567890/");
 
 // setting defaults for le validator
 jQuery.validator.setDefaults({
