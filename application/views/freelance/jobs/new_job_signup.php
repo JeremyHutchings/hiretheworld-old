@@ -1,23 +1,24 @@
-<form id="job-form" action="<?= site_url('freelance/jobs/save') ?>" method="post" enctype="multipart/form-data">
-  <p class="right"><a href="#" style="color: #06C;">Login</a></p>
+<form id="signup-form-form" action="<?= site_url('ajax/autoRegister') ?>" method="post" enctype="multipart/form-data">
+  <p class="right"><a class="login-link action silver small last" href="#" style="color: #06C;">Login</a></p>
   <h1>Sign Up for Free</h1>
-  <fieldset>
+  <hr />
+  <fieldset id="new-user-external">
     <ul>
       <li class="fieldrow">
          <a href="<?= site_url('users/fbLogin') ?>" class="fb-login">&nbsp;</a>
       </li>
-      <li class="fieldrow">LinkedIn</li>
-      <li class="fieldrow">Twitter</li>
+      <li class="fieldrow inactive">LinkedIn</li>
+      <li class="fieldrow inactive">Twitter</li>
     </ul>
   </fieldset>
-  <hr />
-  <fieldset>
+  <h5 class="hidden" id="signup-error"></h5>
+  <fieldset id="new-user-form">
     <ul>
       <li class="fieldrow">
         <?= form_input( array(
           'id' => 'email_address',
           'name' => 'email_address',
-          'class' => 'required',
+          'class' => 'required user-email',
           'maxlength' => 60,
           'placeholder' => 'Email Address',
           'type' => 'email'
@@ -27,7 +28,7 @@
         <?= form_password( array(
           'id' => 'password',
           'name' => 'password',
-          'class' => 'required',
+          'class' => 'required user-pass',
           'maxlength' => 60,
           'placeholder' => 'Password'
         ) ) ?>

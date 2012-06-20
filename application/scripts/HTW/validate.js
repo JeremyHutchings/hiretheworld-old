@@ -11,7 +11,7 @@ function makeZen(element) {
 function suck(element) {
   makeZen(element);
   var elem = $(element);
-  if( elem.is('input:text, input:password, input:checkbox, select, textarea') ) {
+  if( elem.is('input:text, input:password, input[type="email"], input:checkbox, select, textarea') ) {
     elem.addClass('notok').prev('label').addClass('notok');
   }
   replaceDummyButtons(); //replaces the buttons that were disabled on click
@@ -19,6 +19,12 @@ function suck(element) {
 function notsuck(element) {
   makeZen(element);
   var elem = $(element);
+
+  var original_element = elem;
+  if(elem.attr('aria-labelledby'))
+  {
+    elem = $('#'+elem.attr('aria-labelledby'));
+  }
 
   // only destroy if the htmlfor matches the field name
   if (typeof(elem.data('qtip')) == 'object')
@@ -34,7 +40,7 @@ function notsuck(element) {
           (typeof(element_name) == 'undefined') ||
           (qtip_htmlfor == element_name))
       {
-        error_delete_qtip(qtip_htmlfor, element);
+        error_delete_qtip(qtip_htmlfor, elem, original_element);
       }
 
     }
@@ -42,7 +48,7 @@ function notsuck(element) {
   }
 
   // only show checkmark if the field has stuff in it
-  if( elem.is('input:text, input:password, select, textarea') && elem.val() != '' ) {
+  if( elem.is('input:text, input:password, input[type="email"], select, textarea') && elem.val() != '' ) {
     elem.addClass('ok').prev('label').addClass('ok');
   }
 }
@@ -55,7 +61,12 @@ function notsuck(element) {
  * that case, look for an error entry for that source.  The error object
  * that is passed in must have an 'htmlfor' property.
  */
-function feedbackPlacement(error, element, style) {
+function feedbackPlacement(error, element, style, original_element) {
+  var original_elem = element;
+  if(typeof original_element != undefined)
+  {
+    original_elem = original_element;
+  }
   // if invalid or blank error message, delete it, else populate a qtip
   // with the error
   var error_htmlfor = error.attr('htmlfor');
@@ -104,7 +115,20 @@ function feedbackPlacement(error, element, style) {
 
   // if the element is in a fallr show the error over everything else
   var fallr = elem.parents('#fallr-wrapper').length;
-  var container = (fallr) ? elem.parents('#fallr-wrapper').parents('body') : elem.closest('.container');
+  var simplemodal = elem.parents("#simplemodal-container").length
+  var container;
+  if(fallr)
+  {
+    container = elem.parents('#fallr-wrapper').parents('body');
+  } 
+  else if(simplemodal)
+  {
+    container = elem.parents('#simplemodal-container').parents('body');
+  }
+  else
+  {
+    container = elem.closest('.container');
+  }
 
   elem.qtip({
     overwrite: false,
@@ -131,6 +155,10 @@ function feedbackPlacement(error, element, style) {
 
   // writeback
   elem.data('error_buffer', error_buffer);
+  if(typeof original_element != 'undefined')
+  {
+    original_element.attr('aria-labelledby', $(elem).attr('id'));
+  }
 }
 
 /**
@@ -138,7 +166,7 @@ function feedbackPlacement(error, element, style) {
  *
  * error_htmlfor is a string
  */
-function error_delete_qtip(error_htmlfor, element)
+function error_delete_qtip(error_htmlfor, element, original_element)
 {
   var elem = $(element);
 
@@ -198,17 +226,17 @@ function error_delete_qtip(error_htmlfor, element)
           {
             elem.qtip('destroy');
           }
-
         }
-
       }
-
     }
-
   }
 
   // writeback
   elem.data('error_buffer', error_buffer);
+  if(typeof original_elem != 'undefined')
+  {
+    original_elem.removeAttr('aria-labelledby');
+  }
 }
 
 // End validator callback functions
@@ -323,6 +351,7 @@ jQuery.validator.addMethod("gplus", function(value, element) {
 jQuery.validator.setDefaults({
   errorClass: 'error-message',
   errorElement: 'span',
+  ignore: ':hidden:not(.validate-hidden)',
 
   highlight: function(element, errorClass) { suck(element); },
 

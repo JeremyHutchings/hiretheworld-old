@@ -481,39 +481,50 @@ class Users extends CI_Controller {
       // Redirect admins directly to their page
       if ( $this->auth_user->isAdministrator() )
         redirect('home');
-      else if(!$ajax)
-      {
-        $prelogin_request_uri = $this->session->userdata('prelogin_request_uri');
-        $this->session->unset_userdata('prelogin_request_uri');
-
-        if ($prelogin_request_uri)
-        {
-          redirect($prelogin_request_uri);
-          exit;
-        }
-        if ($login_action == 'vanilla')
-        {
-          redirect('forum');
-          exit;
-        }
-        redirect();
-        exit;
-      }
       else
       {
-        $data['email'] = $this->auth_user->email_address;
-        $data['data'] = json_encode($data);
-        $this->load->view('ajax-response', $data);
+        if($ajax  != 'true')
+        {
+          $prelogin_request_uri = $this->session->userdata('prelogin_request_uri');
+          $this->session->unset_userdata('prelogin_request_uri');
+
+          if ($prelogin_request_uri)
+          {
+            redirect($prelogin_request_uri);
+            exit;
+          }
+          if ($login_action == 'vanilla')
+          {
+            redirect('forum');
+            exit;
+          }
+          redirect();
+          exit;
+        }
+        else
+        {
+          $data['success'] = true;
+          $data['email'] = $this->auth_user->email_address;
+          $data['data'] = json_encode($data);
+          $this->load->view('ajax-response', $data);
+        }
       }
+
     }
-    elseif($dropdown)
+    elseif($dropdown == 'true')
     {
       header('HTTP/1.0 500 Invalid username or password');
     }
-    else
+    elseif($ajax != 'true')
     {
       $this->session->set_usermsg(4, 'Invalid username or password');
       redirect('users/login/');
+    }
+    else
+    {
+      $data['success'] = false;
+      $data['data'] = json_encode($data);
+      $this->load->view('ajax-response', $data);
     }
   }
 
@@ -565,39 +576,6 @@ class Users extends CI_Controller {
     }
     $this->session->set_usermsg(4, 'Invalid information.');
     redirect();
-  }
-
-  /*
-   * Called by AJAX when you click the edit button under job categories in user profile.
-   *
-   */
-  function editCategories()
-  {
-    if( $this->auth_user->loggedIn() )
-    {
-      $this->load->model('category', 'category', true);
-      $this->load->model('subcategory', 'subcategory', true);
-      $this->load->model('fr_user', 'fr_user', true);
-      $this->fr_user->read($this->auth_user->id);
-
-      $this->auth_user = $this->fr_user;
-
-      $data['categories'] = $this->category->all(category::$_TYPES['category'], false);
-      $data['categoryObject'] = $this->category;
-      $data['subcategoryObject'] = $this->subcategory;
-
-      $data['page_title'] = 'Complete Your HiretheWorld profile';
-      $data['page_description'] = '';
-      $data['page'] = 'profile-provider-categories-edit';
-      $data['view'] = 'users/profile-provider-categories-edit';
-
-      $this->load->view($data['view'], $data);
-    }
-    else
-    {
-      $this->session->set_usermsg(4, 'Please log in as a freelancer before selecting your project categories.');
-      redirect('users/login');
-    }
   }
 
   function changePrivacyLevel($section, $level)
@@ -1374,7 +1352,6 @@ class Users extends CI_Controller {
     $this->load->model('skill', 'skill', true);
     $this->load->model('assignment', 'assignment', true);
     $this->load->model('projectwinner', 'projectwinner', true);
-    $this->load->model('subcategory', 'subcategory', true);
     $this->load->model('employment', 'employment', true);
     $this->load->model('education', 'education', true);
     $this->load->model('users_links', 'users_links', true);
@@ -1390,7 +1367,6 @@ class Users extends CI_Controller {
     set_OG_data( $this->user, $data );
     // Passing models to the view
     $data['categoryObject'] = $this->category;
-    $data['subcategoryObject'] = $this->subcategory;
     $data['skillObject'] = $this->skill;
     $data['employmentObject'] = $this->employment;
     $data['educationObject'] = $this->education;
@@ -1479,8 +1455,8 @@ class Users extends CI_Controller {
     $this->load->model('paymentMethod');
 
     $category_id = null;
-    if ( is_numeric($this->job->subcategory()->category_id) )
-      $category_id = $this->job->subcategory()->category_id;
+    if ( is_numeric($this->job->category_id) )
+      $category_id = $this->job->category_id;
 
     $data['category_id'] = $category_id;
     $data['cookie_name'] = $cookie_name;

@@ -14,7 +14,7 @@
         <? if( $job->published() ): ?>
           <h1>Edit Project Posting</h1>
         <? else: ?>
-          <h1>Start your [foobar] Project</h1>
+          <h1>Start your <?= !empty($skill_name) ? $skill_name : "New" ?> Project</h1>
         <? endif ?>
       </div>
       <?
@@ -37,6 +37,7 @@
         <? $this->load->view('freelance/jobs/new_job_account-information'); ?>
       <? endif ?>
       <?= form_hidden('budget', $job->budget) ?>
+      <?= form_hidden('flexible', 'y') ?>
       <?= form_hidden('estimated_start_date', $job->estimated_start_date) ?>
       <?= form_hidden('expiry_date', $job->expiry_date) ?>
       <?= form_hidden('publish_date') ?>
@@ -48,6 +49,9 @@
     </form>
     <div class="hidden" id="signup-form">
       <? $this->load->view('freelance/jobs/new_job_signup'); ?>
+    </div>
+    <div class="hidden" id="login-form">
+      <? $this->load->view('forms/new_job_login'); ?>
     </div>
   </div>
 </div>

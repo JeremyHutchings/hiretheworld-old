@@ -1,0 +1,102 @@
+
+#account_information .credit_card.frame
+{
+	padding:0;
+	border-top-width:3px;
+	border-right-width:3px;
+	border-bottom-width:3px;
+	border-left-width:3px;
+}
+
+#account_information .credit_card_bar
+{
+	margin:10px 0 10px 0;
+	padding:10px 0 10px 0px;
+	background: #DDD;
+	font-size:larger;
+	font-weight:bolder;
+}
+
+#account_information input[name="cardNumber"]
+{
+	display:inline;
+	width:230px;
+}
+
+#account_information input[name="CVDNumber"]
+{
+	display:inline;
+	width:30px;
+}
+
+#account_information a.zenhelp
+{
+	display:inline;
+}
+
+#account_information div.expiry
+{
+	padding-right:15px;
+}
+
+#account_information input[name="cardOwner"]
+{
+	width:290px;
+}
+
+#account_information input[name="address1"],
+#account_information input[name="address2"]
+{
+	width:362px;
+}
+
+#account_information input[name="city"],
+#account_information input[name="postalCode"]
+{
+	width:150px;
+	float: left;
+}
+
+#account_information select[name="provinceCode"],
+#account_information select[name="countryCode"]
+{
+	width:200px;
+	float: right;
+}
+
+#account_information input[name="state"]
+{
+	width:172px;
+	float: right;
+}
+
+#account_information input[name="country_code"]
+{
+  width: 90px;
+}
+
+#account_information input[name="area_code"]
+{
+  width: 70px;
+}
+
+#account_information input[name="local_number"]
+{
+  width: 138px;
+}
+
+#account_information .credit-card-image
+{
+	float: right;
+	margin-right:10px;
+}
+
+#account_information .credit-card-title
+{
+	margin-left: 15px;
+	float: left;
+	vertical-align: middle;
+	margin-bottom:0;
+	line-height: 1.5;
+	font-weight: bolder;
+}
