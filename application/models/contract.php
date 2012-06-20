@@ -333,7 +333,7 @@ class Contract extends BaseModel
    * @param  {string}  $side     which side of the contract {'all', 'freelacner', 'employer'}
    * @return {object}
    */
-  public function terms($revision = 0, $side = 'all')
+  public function terms($revision = 0, $side = 'all', $nonAutoOnly = false)
   {
     $conditions = array();
 
@@ -344,6 +344,11 @@ class Contract extends BaseModel
     else if( $side == 'employer' )
     {
       $conditions['user_id'] = $this->employer_id;
+    }
+
+    if ($nonAutoOnly)
+    {
+      $conditions['auto'] = '0';
     }
 
     $conditions['application_id'] = $this->id;
@@ -457,6 +462,12 @@ class Contract extends BaseModel
   public function previewCoverLetter()
   {
     return substr($this->cover_letter, 0, 300).' ...';
+  }
+
+  public function saveCoverLetter($coverletter)
+  {
+    $this->cover_letter = $coverletter;
+    $this->save();
   }
 
   /**
@@ -718,7 +729,7 @@ class Contract extends BaseModel
 
     if( $this->provider_id ==  $userId )
       return ($this->status != self::$_STATUS['withdrawn']
-          and $this->status != self::$_STATUS['applied']
+          and (($this->status != self::$_STATUS['applied']) or ($this->terms(0, 'employer', true)->exists()))
           and $this->status != self::$_STATUS['rejected']);
     else
       return false;
@@ -752,6 +763,30 @@ class Contract extends BaseModel
         $this->_custom_vars[$index] = array();
     }
     return $this->_custom_vars[$index];
+  }
+
+  /**
+   * returns files related to cover letters (or the first comment on an application).
+   */
+  public function coverLetterFiles()
+  {
+    $arr = array();
+
+    if ($this->exists())
+    {
+      $ci = & get_instance();
+      $comment = $ci->load->model_temp('comment');
+
+      $comments = $comment->application($this, array('comments.date'=>'desc'), array('comments.user_id'=> $this->auth_user->id), 1);
+
+      if(count($comments) > 0)
+      {
+        $comment->load($comments[0]);
+        $arr = $comment->files();
+      }
+    }
+
+    return $arr;
   }
 
   /**
@@ -1031,6 +1066,13 @@ class Contract extends BaseModel
   public function finalize()
   {
     $this->status = self::$_STATUS['finalized'];
+    $this->save();
+  }
+
+  // Set the status as draft.
+  public function setStatusDraft()
+  {
+    $this->status = self::$_STATUS['draft'];
     $this->save();
   }
 

@@ -71,7 +71,8 @@ class Job extends BaseProject
   public $project_timeline;
   /** @var ingeger */
   public $interval;
-
+  /** @var integer */
+  public $reviewed;
 
   // Any NON-DB Attribute MUST start with _
   /** @var string table name */
@@ -121,6 +122,7 @@ class Job extends BaseProject
     'job_outof_moderation'        => 61,    //Job is taken out of moderation
     'created_draft_job'           => 62,    //User has created a draft job
     'created_job'                 => 63,    //User has created a job
+    'job_reviewed'                => 70,    //An admin reviews a job
     'job_criteria_changed'        => 101,   //The job has been edited
     'job_clarification_activity'  => 103,   //Type for when there has been an activity on the job clarification board
     'job_first_comment'           => 104,
@@ -954,19 +956,20 @@ class Job extends BaseProject
    *
    * @return string
    */
-  public function terms()
+  public function terms($include_budget = true)
   {
     if( $this->isFixed() )
-      return 'Fixed - '.money($this->budget);
+      return 'Fixed' . ($include_budget ? ' - ' . money($this->budget) : '');
 
     elseif( $this->isHourly() )
-      return money($this->budget).' / hr';
+      return ($include_budget ? money($this->budget) : '' ) . ' / hr';
 
     elseif( $this->isPerUnit() )
-      return money( $this->budget ).' / '. (empty($this->unit_name) ? 'Unit' : $this->unit_name);
+      return ($include_budget ? money($this->budget) : '' ) . ' / '. (empty($this->unit_name) ? 'Unit' : $this->unit_name);
 
     else
       return '';
+   
   }
 
   /**
@@ -1358,6 +1361,7 @@ class Job extends BaseProject
     if( $this->is('pending') )
     {
       $this->status = self::$_STATUS['open'];
+      $this->reviewed =  1;
       // Reset the publish and expiry dates to make up for moderation time
       $this->expiry_date = date( 'Y-m-d H:i:s', strtotime('+'.self::$_EXPIRY_PERIOD.' days') );
       $this->publish_date = date( 'Y-m-d H:i:s' );
@@ -1394,6 +1398,17 @@ class Job extends BaseProject
       }
     }
     return false;
+  }
+
+  /**
+   * Changes the job reviewed status to 1
+   *
+   * @return {boolean}
+   */
+  public function reviewed()
+  {
+      $this->reviewed =  1;
+      return $this->save();
   }
 
   /**
@@ -2037,6 +2052,15 @@ class Job extends BaseProject
     else
       $this_type = '<img src="'.site_url('application/images').'icon-jobs-perunit.png" alt="'.($showStatus ? ($this->status == self::$_STATUS['open'] ? 'Open' : 'Closed' ): '').' Per Unit Freelance Project" title="'.($showStatus ? ($this->status == self::$_STATUS['open'] ? 'Open' : 'Closed' ): '').' Per Unit Freelance Project" class="project-icon">';
 
+    if( $this->budget == null )
+    {
+      $budget_html = 'Flexible';
+    }
+    else
+    {
+      $budget_html = money($this->budget, true) . ($this->type == self::$_HOURLY_TYPE ? '<span class="hourly">/hr</span>' : '' ).($this->type == self::$_PER_UNIT_TYPE ? '<span class="hourly">/unit</span>' : '' );
+    }
+
     return
     '<div class="project-posting '.($showStatus ? ($this->status == self::$_STATUS['open'] ? 'open' : 'closed' ) : '').($this->project_get_display() && $this->status == self::$_STATUS['open'] ? ' highlight' : '' ).'">
             <div class="title-box">'
@@ -2052,7 +2076,7 @@ class Job extends BaseProject
                   <img src="'.site_url('application/images').'browse-icons-prize.png'.'" alt="">Budget
                 </div>
                 <div class="giant">
-                  '.money($this->budget, true).($this->type == self::$_HOURLY_TYPE ? '<span class="hourly">/hr</span>' : '' ).($this->type == self::$_PER_UNIT_TYPE ? '<span class="hourly">/unit</span>' : '' ).'
+                  ' . $budget_html . '
                 </div>
               </div>
               <div class="span-4 v-divider">
