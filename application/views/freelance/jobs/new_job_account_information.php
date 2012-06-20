@@ -26,7 +26,6 @@
 	      			(This amount will appear as two charges on your credit card statement.  You will need to find and enter these two charges to finish verifying your payment method.)
 	    		</div>
 	  		</div>
-		<? endif ?>
 		
 		<div class="hidden" id="fee"><?= $fee ?></div>
 		<? if( count( $this->auth_user->paymentMethods('active') ) == 0 && count( $this->auth_user->paymentMethods('inProgress')) == 0 and $deposit > 0 ): ?>
@@ -55,7 +54,8 @@
                   </strong>
                 <? endif ?>
               </div>'></a></h2>
-
+		<? endif ?>
+		
 		<div class="span-16">By clicking Post My Project, you agree to the HiretheWorld <a href="https://<?= $this->config->item('container_bucket') ?>.s3.amazonaws.com/user_agreement.pdf" target="_blank">terms of service</a>.</div>
 
 		<div class="span-10 prepend-top prepend-5">

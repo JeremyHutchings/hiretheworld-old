@@ -24,14 +24,16 @@
       <?= form_input( array('name'=>'email', 'value' => set_value('email'), 'class'=>'required account-info email nosave', 'placeholder' => 'Email Address', 'id'=>'email') ) ?>
     <? endif ?>
     <?= form_hidden('save_user_info', '1') ?>
-    <div class="span-7 left first">
-      <?= form_label('My contact information is different:', 'different_billing') ?>
-    </div>
-    <div class="span-1 last">
-      <?= form_checkbox( array('name'=>'different_billing', 'value' => 'true', 'id' => 'different_billing') ) ?>
-    </div>
+    <? if($needsToPay): ?>
+      <div class="span-7 left first">
+        <?= form_label('My contact information is different:', 'different_billing') ?>
+      </div>
+      <div class="span-1 last">
+        <?= form_checkbox( array('name'=>'different_billing', 'value' => 'true', 'id' => 'different_billing') ) ?>
+      </div>
+    <? endif ?>
 
-    <div id="registration-info" class="hidden">
+    <div id="registration-info" <?= $needsToPay ? 'class="hidden"' : "" ?>>
       <? if(empty($this->auth_user->first_name) || empty($this->auth_user->last_name)) :?>
         <?= form_input( array('name'=>'first_name', 'value' => set_value('first_name', $this->auth_user->first_name), 'class'=>'required account-info nosave', 'placeholder'=>'First Name') ) ?>
         <?= form_input( array('name'=>'last_name', 'value' => set_value('last_name', $this->auth_user->last_name), 'class'=>'required account-info nosave', 'placeholder'=>'Last Name') ) ?>

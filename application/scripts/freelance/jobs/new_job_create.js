@@ -629,7 +629,7 @@ $(function() {
         {
           if(data.response)
           {
-            window.location = $('#base_url').val() + 'freelance/jobs/account_information/' + $('input[name="id"]').val();
+            window.location = $('#base_url').val() + 'freelance/jobs/new_job_account_information/' + $('input[name="id"]').val();
           }
           else
           {
@@ -664,7 +664,7 @@ $(function() {
         {
           if(data.success)
           {
-            window.location = $('#base_url').val() + 'freelance/jobs/account_information/' + $('input[name="id"]').val();
+            window.location = $('#base_url').val() + 'freelance/jobs/new_job_account_information/' + $('input[name="id"]').val();
           }
           else
           {
