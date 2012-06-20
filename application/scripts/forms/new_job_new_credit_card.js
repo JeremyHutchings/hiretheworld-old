@@ -117,24 +117,77 @@ $(function()
   //$('input[name="cardNumber"]').keyup(validateNumericEntries);
   //$('input[name="CVDNumber"]').keyup(validateNumericEntries);
 
+  function creditCardType (cardNumber) {
+    // Returns a string with the credit card type, based on the credit card number
+    // Accepts partial numbers, will return a type as soon as enough digits have been given
+
+    // Regexes from here:
+    // - http://www.regular-expressions.info/creditcard.html
+    // - http://en.wikipedia.org/wiki/List_of_Issuer_Identification_Numbers
+
+    cardNumber = cardNumber.replace(/(\s|-)*/g, '');
+    if (/^4\d{0,15}/.test(cardNumber)) {
+      return 'visa';
+    };
+    if (/^5[1-5]\d{0,14}/.test(cardNumber)) {
+      return 'mastercard';
+    };
+    if (/^3[68]\d{0,14}/.test(cardNumber)) {
+      return 'diners-club';
+    };
+    if (/^3[47]\d{0,13}/.test(cardNumber)) {
+      return 'american-express';
+    };
+    if (/^6(011|5)\d{0,14}/.test(cardNumber)) {
+      return 'discover';
+    };
+    return '';
+  };
+
+  $('input[name="cardNumber"]').keyup(function(ev) {
+    var card_type = creditCardType($(this).val());
+
+    $('#credit-card-icons div').removeClass('color');
+    if (card_type !== '') {
+      $('#credit-card-icons div'+'.'+card_type).addClass('color');
+    };
+    switch (card_type) {
+      case 'visa':
+        $('#new-card h4.credit-card-title').text('New Visa Card');
+        break;
+      case 'mastercard':
+        $('#new-card h4.credit-card-title').text('New Mastercard');
+        break;
+      default:
+        $('#new-card h4.credit-card-title').text('New Payment Card');
+        break;
+    };
+
+    if (card_type === 'american-express') {
+      $('div#american_express').show('slow');
+    } else {
+      $('div#american_express').hide('slow');
+    };
+  });
+
 
 	$('input, textarea').placeholder();
 
-	$('input[name="payment_method_id"]').click(function(ev) 
+	$('input[name="payment_method_id"]').click(function(ev)
 	{
     	unsetRequired();
-    	if( $(this).attr('id') === 'payment_method_id_new') 
+    	if( $(this).attr('id') === 'payment_method_id_new')
     	{
       		$('#new-card').show();
     	}
-    	else 
+    	else
     	{
       		$('#new-card').hide();
     	}
   });
 
   // IP Autofill
-  if( $('select[name="countryCode"]').length && $('select[name="countryCode"]').val() == '') 
+  if( $('select[name="countryCode"]').length && $('select[name="countryCode"]').val() == '')
   {
     $('select[name="countryCode"]').autoFill( {callChange: true} );
     $('input[name="city"]').autoFill( {type : 'city'} );
@@ -152,12 +205,12 @@ $(function()
   });
 
   // AJAX Call To Get Province List
-  $('select[name="countryCode"]').live('change', function(ev) 
+  $('select[name="countryCode"]').live('change', function(ev)
   {
     var i, url = $('#base_url').val()+'ajax/provinces/'+$(this).val()+'/';
 
     // Get Province List
-    $.getJSON(url,function(data) 
+    $.getJSON(url,function(data)
     {
       $('#province_input_div').html('');
 
@@ -226,7 +279,7 @@ $(function()
   });
 
   // Keep Registration and Payment Details Synced
-  $('input[name="cardOwner"]').live('change', function() 
+  $('input[name="cardOwner"]').live('change', function()
   {
     if(!$('input[name=different_billing]').attr('checked'))
     {

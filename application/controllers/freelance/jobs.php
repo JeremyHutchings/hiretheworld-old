@@ -58,7 +58,7 @@ class Jobs extends CI_Controller {
   public function view($id, $filter = 'description')
   {
     $this->load->model('contract_terms', 'terms', true);
-    
+
     $this->job->read($id);
 
     if( $this->job->deleted and !$this->auth_user->isAdministrator() )
@@ -456,6 +456,11 @@ class Jobs extends CI_Controller {
     $step = $this->input->get('step');
     $clear_cookie = $this->input->get('clear_old_job');
 
+    if( $id == 0 )
+    {
+      $id = null;
+    }
+
     // If the id is numeric, then we're editing
     // If current user is undefined, then we are posting a new project
     if( $this->auth_user->exists() and is_numeric( $id ) )
@@ -486,8 +491,8 @@ class Jobs extends CI_Controller {
         (
           array
           (
-            'no' => array('text' => 'No thanks!', 'onclick' => 'window.location="'.site_url('freelance/projects/new/0/'.$skill_id.'?clear_old_job=1', true).'"'),
-            'yes' => array('text' => 'YES, that\'s awesome!', 'onclick' => 'window.location="'.site_url('freelance/projects/new/0/'.$skill_id.'?step='.$cookie_job->step, true).'"')
+            'no' => array('text' => 'No thanks!', 'onclick' => 'window.location="'.site_url('freelance/jobs/new_job/0/'.$skill_id.'?clear_old_job=1', true).'"'),
+            'yes' => array('text' => 'YES, that\'s awesome!', 'onclick' => 'window.location="'.site_url('freelance/jobs/new_job/'.$this->job->id.'/'.$skill_id.'?step='.$cookie_job->step, true).'"')
           )
         );
         $this->session->set_fallr('info', $message, $buttons);
@@ -642,7 +647,7 @@ class Jobs extends CI_Controller {
     $this->load->model('paymentMethod');
 
     $this->job->read($job_id);
-    
+
     // If this job doesn't exist or they are not the owner of the job redirect to first page
     if(!$this->job->exists() || !$this->auth_user->owns($this->job) || $this->job->status != Job::$_STATUS['draft'])
     {
@@ -690,7 +695,7 @@ class Jobs extends CI_Controller {
     $data['job_id'] = $job_id;
     $data['budgetType'] = $this->budget_types;
     $data['job'] = $this->job;
-    
+
     $data['view'] = 'jobs/new_job_account_information';
     $data['assets'] = get_assets('freelance/jobs/new_job_account_information');
     $data['page_title'] ='Set Your Account Information' ;
