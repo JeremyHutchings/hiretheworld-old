@@ -439,7 +439,7 @@ $(function() {
         {
           if($('#logged-in').val() == 'true')
           {
-            window.location = $('#base_url').val()+'freelance/jobs/account_information/'+job_id+'/';
+            window.location = $('#base_url').val()+'freelance/jobs/new_job_account_information/'+job_id+'/';
           }
           else
           {
