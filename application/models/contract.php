@@ -370,8 +370,6 @@ class Contract extends BaseModel
         $this->db->order_by('date', 'ASC');
       }
 
-
-
       $this->db->order_by('id', 'desc');
       $terms = $this->db->get('fr_contract_terms');
 
