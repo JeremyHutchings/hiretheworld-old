@@ -454,6 +454,11 @@ class Jobs extends CI_Controller {
     $step = $this->input->get('step');
     $clear_cookie = $this->input->get('clear_old_job');
 
+    if( $id == 0 )
+    {
+      $id = null;
+    }
+
     // If the id is numeric, then we're editing
     // If current user is undefined, then we are posting a new project
     if( $this->auth_user->exists() and is_numeric( $id ) )
@@ -461,7 +466,7 @@ class Jobs extends CI_Controller {
       $this->job->read( $id );
       if( !$this->auth_user->owns($this->job) )
       {
-        $this->session->set_usermsg(4, 'Please log in as this project\'s employer before editing it.');
+        $this->session->set_usermsg(4, 'Please log in as this project\'s employer before editing it.' . $this->auth_user->id . ',' . $this->job->owner_id . ',' . $this->job->id);
         redirect('freelance/jobs/'.$this->job->id, true);
         return;
       }
@@ -479,13 +484,13 @@ class Jobs extends CI_Controller {
       // If there actually is a job that corresponds to their cookies, then display a message ...
       if( $this->job->exists() and !$step and !$clear_cookie )
       {
-        $message = "<strong>We've saved the last project description you were working on. Would you like to continue editing it?</strong>";
+        $message = "<strong>We've saved the last project description you were working on. Would you like to continue editing it?</strong>" . $cookie_job->id . $this->job->id;
         $buttons = json_encode
         (
           array
           (
-            'no' => array('text' => 'No thanks!', 'onclick' => 'window.location="'.site_url('freelance/projects/new/0/'.$skill_id.'?clear_old_job=1', true).'"'),
-            'yes' => array('text' => 'YES, that\'s awesome!', 'onclick' => 'window.location="'.site_url('freelance/projects/new/0/'.$skill_id.'?step='.$cookie_job->step, true).'"')
+            'no' => array('text' => 'No thanks!', 'onclick' => 'window.location="'.site_url('freelance/jobs/new_job/0/'.$skill_id.'?clear_old_job=1', true).'"'),
+            'yes' => array('text' => 'YES, that\'s awesome!', 'onclick' => 'window.location="'.site_url('freelance/jobs/new_job/'.$this->job->id.'/'.$skill_id.'?step='.$cookie_job->step, true).'"')
           )
         );
         $this->session->set_fallr('info', $message, $buttons);
@@ -520,7 +525,7 @@ class Jobs extends CI_Controller {
     else
     {
       $skill_name = "";
-      $category_id = 0;  
+      $category_id = 0;
     }
 
     // Initialize the budget types and the features
@@ -637,7 +642,7 @@ class Jobs extends CI_Controller {
     $this->load->model('paymentMethod');
 
     $this->job->read($job_id);
-    
+
     // If this job doesn't exist or they are not the owner of the job redirect to first page
     if(!$this->job->exists() || !$this->auth_user->owns($this->job) || $this->job->status != Job::$_STATUS['draft'])
     {
@@ -685,7 +690,7 @@ class Jobs extends CI_Controller {
     $data['job_id'] = $job_id;
     $data['budgetType'] = $this->budget_types;
     $data['job'] = $this->job;
-    
+
     $data['view'] = 'jobs/new_job_account_information';
     $data['assets'] = get_assets('freelance/jobs/new_job_account_information');
     $data['page_title'] ='Set Your Account Information' ;
