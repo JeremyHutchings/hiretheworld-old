@@ -46,6 +46,7 @@ class Regenerate_BP extends CI_Controller
     $this->process_social();
     $this->process_skills();
     $this->process_session();
+    $this->process_payments();
     $this->process_misc();
 
     // bulk rename temporary tables into real tables
@@ -65,7 +66,7 @@ class Regenerate_BP extends CI_Controller
   protected function process_counters()
   {
     $this->createTable('bp_winners', '
-      SELECT e.designer_id AS user_id, MAX(COALESCE(w.confirmed, e.date)) AS date, COUNT(e.designer_id) AS count
+      SELECT e.designer_id AS user_id, MIN(IF(e.date = "0000-00-00 00:00:00", w.confirmed, COALESCE(e.date, w.confirmed))) AS mdate, MAX(COALESCE(w.confirmed, e.date)) AS date, COUNT(e.designer_id) AS count
       FROM dt_projects_winners AS w
       INNER JOIN dt_entries AS e ON w.entry_id = e.id
       INNER JOIN users AS u ON e.designer_id = u.id AND u.private = 0 AND u.banned = 0 AND u.exclude_from_analytics = 0
@@ -73,7 +74,14 @@ class Regenerate_BP extends CI_Controller
     ', 'PRIMARY KEY (user_id)');
 
     $this->createTable('bp_entered', '
-      SELECT e.designer_id AS user_id, MAX(GREATEST(e.date, p.start_date)) AS date, COUNT(e.designer_id) AS count
+      SELECT
+        e.designer_id AS user_id,
+        CASE
+          WHEN p.start_date = "0000-00-00 00:00:00" THEN e.date
+          WHEN e.date = "0000-00-00 00:00:00" THEN p.start_date
+          ELSE LEAST(e.date, p.start_date)
+        END AS mdate,
+        MAX(GREATEST(e.date, p.start_date)) AS date, COUNT(e.designer_id) AS count
       FROM dt_entries AS e
       INNER JOIN dt_projects AS p ON e.project_id = p.id
       INNER JOIN users AS u ON e.designer_id = u.id AND u.private = 0 AND u.banned = 0 AND u.exclude_from_analytics = 0
@@ -82,7 +90,7 @@ class Regenerate_BP extends CI_Controller
     ', 'PRIMARY KEY (user_id)');
 
     $this->createTable('bp_applicants', '
-      SELECT user_id, MAX(date) AS date, COUNT(user_id) AS count
+      SELECT user_id, MIN(date) AS mdate, MAX(date) AS date, COUNT(user_id) AS count
       FROM fr_contract_terms AS t
       INNER JOIN users AS u ON t.user_id = u.id AND u.private = 0 AND u.banned = 0 AND u.exclude_from_analytics = 0
       WHERE user_id > 0
@@ -90,8 +98,9 @@ class Regenerate_BP extends CI_Controller
     ', 'PRIMARY KEY (user_id)');
 
     $this->createTable('bp_worked', '
-      SELECT provider_id AS user_id, 
-        IF(u.vo_last_update IS NULL, MAX(COALESCE(end_date, start_date)), GREATEST(MAX(COALESCE(end_date, start_date)), u.vo_last_update)) AS date,
+      SELECT provider_id AS user_id,
+        CAST(IF(u.vo_last_update IS NULL, MIN(COALESCE(start_date, end_date)), LEAST(MIN(COALESCE(start_date, end_date)), u.vo_last_update)) AS DATETIME) AS mdate,
+        CAST(IF(u.vo_last_update IS NULL, MAX(COALESCE(end_date, start_date)), GREATEST(MAX(COALESCE(end_date, start_date)), u.vo_last_update)) AS DATETIME) AS date,
         COUNT(provider_id) AS count
       FROM fr_assignments AS f
       INNER JOIN users AS u ON f.provider_id = u.id AND u.private = 0 AND u.banned = 0 AND u.exclude_from_analytics = 0
@@ -100,7 +109,7 @@ class Regenerate_BP extends CI_Controller
 
     // list of invited users
     $this->createTable('bp_invited', '
-      SELECT t.freelancer_id AS user_id, COUNT(*) AS count, SUM(t.count) AS total_invites, MAX(t.date) AS date
+      SELECT t.freelancer_id AS user_id, COUNT(*) AS count, SUM(t.count) AS total_invites, MIN(t.date) AS mdate, MAX(t.date) AS date
 
       FROM
       (
@@ -140,19 +149,37 @@ class Regenerate_BP extends CI_Controller
     $this->createTable('bp_freelancer_stats', '
       SELECT
         freelancers.user_id,
+        winners.mdate AS winners_mdate,
         winners.date AS winners_date,
         winners.count AS winners_count,
+        entered.mdate AS entered_mdate,
         entered.date AS entered_date,
         entered.count AS entered_count,
+        applicants.mdate AS applicants_mdate,
         applicants.date AS applicants_date,
         applicants.count AS applicants_count,
+        worked.mdate AS worked_mdate,
         worked.date AS worked_date,
         worked.count AS worked_count,
+        invited.mdate AS invited_mdate,
         invited.date AS invited_date,
         invited.count AS invited_count,
         invited.total_invites AS invited_total,
         freelancer.last_active AS last_active_date,
-        freelancer.registration_date AS registration_date
+        freelancer.registration_date AS registration_date,
+        CASE
+          WHEN entered.mdate IS NULL AND applicants.mdate IS NULL THEN NULL
+          WHEN entered.mdate IS NULL THEN ABS(TIMESTAMPDIFF(SECOND, freelancer.registration_date, applicants.mdate))
+          WHEN applicants.mdate IS NULL THEN ABS(TIMESTAMPDIFF(SECOND, freelancer.registration_date, entered.mdate))
+          ELSE ABS(TIMESTAMPDIFF(SECOND, freelancer.registration_date, LEAST(entered.mdate, applicants.mdate)))
+        END AS time_to_entered,
+        CASE
+          WHEN winners.mdate IS NULL AND worked.mdate IS NULL THEN NULL
+          WHEN winners.mdate IS NULL THEN ABS(TIMESTAMPDIFF(SECOND, freelancer.registration_date, worked.mdate))
+          WHEN worked.mdate IS NULL THEN ABS(TIMESTAMPDIFF(SECOND, freelancer.registration_date, winners.mdate))
+          ELSE ABS(TIMESTAMPDIFF(SECOND, freelancer.registration_date, LEAST(winners.mdate, worked.mdate)))
+        END AS time_to_worked
+
       FROM bp_freelancers AS freelancers
       LEFT JOIN bp_winners AS winners ON freelancers.user_id = winners.user_id
       LEFT JOIN bp_entered AS entered ON freelancers.user_id = entered.user_id
@@ -172,12 +199,122 @@ class Regenerate_BP extends CI_Controller
       'registration_date',
     ));
 
-    $this->createNormalizedFields('bp_freelancer_stats', array(
+    $this->createUserNormalizedFields('bp_freelancer_stats', array(
       'winners_count',
       'entered_count',
       'applicants_count',
       'worked_count',
       'invited_count',
+      'time_to_entered',
+      'time_to_worked',
+    ));
+
+    // employers
+    $this->createTable('bp_employer_jobs', '
+      SELECT t.*
+
+      FROM
+      (
+        SELECT d.owner_id AS user_id, p.project_id, COALESCE(p.project_modified, p.project_date) AS date, "d" AS type
+        FROM dt_projects AS d
+        INNER JOIN projects AS p ON d.id = p.project_job_id AND p.project_type = 2
+        WHERE d.start_date IS NOT NULL AND d.deleted = 0 AND d.refunded = 0 AND d.status IN (2, 3, 4)
+
+        UNION
+
+        SELECT j.owner_id AS user_id, p.project_id, COALESCE(p.project_modified, p.project_date) AS date, "j" AS type
+        FROM fr_jobs AS j
+        INNER JOIN projects AS p ON j.id = p.project_job_id AND p.project_type = 3
+        WHERE j.deleted = 0 AND j.approved = 1 AND j.status IN (2, 4)
+        HAVING date IS NOT NULL
+
+        UNION
+
+        SELECT j.owner_id AS user_id, p.project_id, COALESCE(p.project_modified, p.project_date) AS date, "a" AS type
+        FROM fr_assignments AS f
+        INNER JOIN fr_jobs AS j ON f.job_id = j.id
+        INNER JOIN projects AS p ON j.id = p.project_job_id AND p.project_type = 3
+      ) AS t
+
+      INNER JOIN users AS u ON t.user_id = u.id
+      WHERE u.private = 0 AND u.banned = 0 AND u.exclude_from_analytics = 0;
+    ', 'KEY (user_id), KEY (project_id)');
+
+    $this->createTable('bp_employer_stats', '
+      SELECT
+        e.user_id AS user_id,
+        d.count AS d_count,
+        d.mdate AS d_mdate,
+        d.date AS d_date,
+        j.count AS j_count,
+        j.mdate AS j_mdate,
+        j.date AS j_date,
+        a.count AS a_count,
+        a.mdate AS a_mdate,
+        a.date AS a_date,
+        COALESCE(d.count, 0) + COALESCE(jc.count, 0) AS count,
+        e.mdate AS mdate,
+        e.date AS date,
+        e.last_active AS last_active_date,
+        e.registration_date,
+        TIMESTAMPDIFF(SECOND, e.registration_date, e.mdate) AS time_to_hire
+
+      FROM
+      (
+        SELECT user_id, COUNT(*) AS count, MIN(date) AS mdate, MAX(date) AS date, MAX(registration_date) AS registration_date, MAX(last_active) AS last_active FROM bp_employer_jobs AS e
+        INNER JOIN users AS u ON e.user_id = u.id
+        GROUP BY user_id
+      ) AS e
+
+      LEFT JOIN
+      (
+        SELECT user_id, COUNT(*) AS count, MIN(date) AS mdate, MAX(date) AS date FROM bp_employer_jobs
+        WHERE type = "d"
+        GROUP BY user_id
+      ) AS d ON e.user_id = d.user_id
+
+      LEFT JOIN
+      (
+        SELECT user_id, COUNT(*) AS count, MIN(date) AS mdate, MAX(date) AS date FROM bp_employer_jobs
+        WHERE type = "j"
+        GROUP BY user_id
+      ) AS j ON e.user_id = j.user_id
+
+      LEFT JOIN
+      (
+        SELECT user_id, COUNT(*) AS count, MIN(date) AS mdate, MAX(date) AS date FROM bp_employer_jobs
+        WHERE type = "a"
+        GROUP BY user_id
+      ) AS a ON e.user_id = a.user_id
+
+      LEFT JOIN
+      (
+        SELECT t.user_id, COUNT(*) AS count, MIN(date) AS mdate, MAX(date) AS date
+        FROM
+        (
+          SELECT user_id, project_id, COUNT(*) AS count, MIN(date) AS mdate, MAX(date) AS date FROM bp_employer_jobs
+          WHERE type IN ("j", "a")
+          GROUP BY user_id, project_id
+        ) AS t
+        GROUP BY t.user_id
+      ) AS jc ON e.user_id = jc.user_id;
+    ', 'PRIMARY KEY (user_id)');
+
+    $this->createAbsTimeDiff('bp_employer_stats', array(
+      'd_date',
+      'j_date',
+      'a_date',
+      'date',
+      'last_active_date',
+      'registration_date',
+    ));
+
+    $this->createUserNormalizedFields('bp_employer_stats', array(
+      'd_count',
+      'j_count',
+      'a_count',
+      'count',
+      'time_to_hire',
     ));
   }
 
@@ -292,7 +429,7 @@ class Regenerate_BP extends CI_Controller
       'earned_date',
     ));
 
-    $this->createNormalizedFields('bp_earned', array(
+    $this->createUserNormalizedFields('bp_earned', array(
       'fr_count',
       'fr_amount',
       'dt_count',
@@ -433,7 +570,7 @@ class Regenerate_BP extends CI_Controller
       'date',
     ));
 
-    $this->createNormalizedFields('bp_comment_time_stats', array(
+    $this->createUserNormalizedFields('bp_comment_time_stats', array(
       'count',
       'average',
       'bayes',
@@ -585,7 +722,7 @@ class Regenerate_BP extends CI_Controller
       'comment_ddate',
     ));
 
-    $this->createNormalizedFields('bp_comments', array(
+    $this->createUserNormalizedFields('bp_comments', array(
       'fr_count',
       'fr_total',
       'fr_dcount',
@@ -830,7 +967,7 @@ class Regenerate_BP extends CI_Controller
       'date',
     ));
 
-    $this->createNormalizedFields('bp_ratings_summary', array(
+    $this->createUserNormalizedFields('bp_ratings_summary', array(
       'fr_count',
       'fr_ra',
       'fr_amount',
@@ -953,7 +1090,7 @@ class Regenerate_BP extends CI_Controller
       'hn_date',
     ));
 
-    $this->createNormalizedFields('bp_de_summary', array(
+    $this->createUserNormalizedFields('bp_de_summary', array(
       'ch_project_count',
       'ch_entry_count',
       'ch_rating',
@@ -1063,7 +1200,7 @@ class Regenerate_BP extends CI_Controller
       'date',
     ));
 
-    $this->createNormalizedFields('bp_social_summary', array(
+    $this->createUserNormalizedFields('bp_social_summary', array(
       'c_count',
       'c_total_types',
       'c_total_pages',
@@ -1076,6 +1213,78 @@ class Regenerate_BP extends CI_Controller
       'total_types',
       'total_pages',
       'total_clicks',
+    ));
+
+    // social connections
+    $this->createTable('bp_social_connections', '
+      SELECT user_id, created, "f" AS type
+      FROM users_tokens
+      WHERE type IN (1) AND deleted = 0
+
+      UNION
+
+      SELECT user_id, MAX(created) AS created, "t" AS type
+      FROM users_tokens
+      WHERE type IN (2,3) AND deleted = 0
+      GROUP BY user_id
+
+      UNION
+
+      SELECT user_id, MAX(created) AS created, "l" AS type
+      FROM users_tokens
+      WHERE type IN (4,5) AND deleted = 0
+      GROUP BY user_id;
+    ', 'KEY (user_id)');
+
+    $this->createTable('bp_social_connection_summary', '
+      SELECT
+        u.id AS user_id,
+        fb.created AS fb,
+        tw.created AS tw,
+        li.created AS li,
+        s.count,
+        s.mdate,
+        s.date
+
+      FROM users AS u
+
+      LEFT JOIN
+      (
+        SELECT user_id, created
+        FROM bp_social_connections
+        WHERE type = "f"
+      ) AS fb ON u.id = fb.user_id
+
+      LEFT JOIN
+      (
+        SELECT user_id, created
+        FROM bp_social_connections
+        WHERE type = "t"
+      ) AS tw ON u.id = tw.user_id
+
+      LEFT JOIN
+      (
+        SELECT user_id, created
+        FROM bp_social_connections
+        WHERE type = "l"
+      ) AS li ON u.id = li.user_id
+
+      LEFT JOIN
+      (
+        SELECT user_id, COUNT(*) AS count, MIN(created) AS mdate, MAX(created) AS date
+        FROM bp_social_connections
+        GROUP BY user_id
+      ) AS s ON u.id = s.user_id
+
+      HAVING count > 0;
+    ', 'PRIMARY KEY (user_id)');
+
+    $this->createAbsTimeDiff('bp_social_connection_summary', array(
+      'fb',
+      'tw',
+      'li',
+      'mdate',
+      'date',
     ));
   }
 
@@ -1090,7 +1299,6 @@ class Regenerate_BP extends CI_Controller
       FROM bp_freelancers AS a
       INNER JOIN users_skills AS u ON a.user_id = u.user_id
       INNER JOIN skills_and_subcategories AS s ON u.skill_id = s.id
-      WHERE s.fr_ready = 1
       GROUP BY a.user_id, s.category_id;
     ', 'KEY (user_id), KEY (category_id)');
 
@@ -1160,7 +1368,7 @@ class Regenerate_BP extends CI_Controller
       WHERE t.user_id IS NOT NULL;
     ', 'PRIMARY KEY (user_id)');
 
-    $this->createNormalizedFields('bp_skill_summary', array(
+    $this->createUserNormalizedFields('bp_skill_summary', array(
       'c1',
       'c4',
       'c5',
@@ -1171,6 +1379,47 @@ class Regenerate_BP extends CI_Controller
       'c41',
       'total',
       'count',
+    ));
+
+    $this->createTable('bp_paid_skills', '
+      SELECT p.project_id, e.employer_id, e.freelancer_id, e.amount, s.skill_id, "f" AS type
+      FROM fr_jobs AS j
+      INNER JOIN fr_jobs_skills AS s ON j.id = s.job_id
+      INNER JOIN fr_assignments AS a ON j.id = a.job_id
+      INNER JOIN projects AS p ON a.id = p.project_job_id AND p.project_type = 101
+      INNER JOIN bp_fr_earned AS e ON p.project_id = e.project_id
+
+      UNION
+
+      SELECT p.project_id, e.employer_id, e.freelancer_id, e.amount, s.skill_id, "d" as type
+      FROM dt_projects AS c
+      INNER JOIN dt_project_types AS t ON c.project_type_id = t.id
+      INNER JOIN dt_project_types_skills AS s ON t.id = s.project_type_id
+      INNER JOIN projects AS p ON c.id = p.project_job_id AND p.project_type = 2
+      INNER JOIN bp_dt_earned AS e ON p.project_id = e.project_id;
+    ', 'KEY (project_id), KEY (employer_id), KEY (freelancer_id), KEY (skill_id)');
+
+    $this->createTable('bp_freelancer_paid_skill_summary', '
+      SELECT
+        s.freelancer_id AS user_id,
+        s.skill_id,
+        COUNT(*) AS count,
+        SUM(s.amount) AS amount,
+        SUM(s.amount / t.count) AS samount
+
+      FROM bp_paid_skills AS s
+      INNER JOIN
+      (
+        SELECT project_id, COUNT(*) AS count
+        FROM bp_paid_skills
+        GROUP BY project_id
+      ) AS t ON s.project_id = t.project_id
+      GROUP BY s.freelancer_id, s.skill_id;
+    ', 'KEY (user_id), KEY (skill_id)');
+
+    $this->createNormalizedFields('bp_freelancer_paid_skill_summary', array(
+      'amount',
+      'samount',
     ));
   }
 
@@ -1286,7 +1535,7 @@ class Regenerate_BP extends CI_Controller
       'modified',
     ));
 
-    $this->createNormalizedFields('bp_session_stats', array(
+    $this->createUserNormalizedFields('bp_session_stats', array(
       'avg_updates',
       'max_updates',
       'avg_duration',
@@ -1300,6 +1549,133 @@ class Regenerate_BP extends CI_Controller
       'bayes_diff',
       'bayes_next',
     ));
+  }
+
+  /**
+   * payments
+   */
+  protected function process_payments()
+  {
+    // payment activity
+    $this->createTable('bp_payment_activity', '
+      SELECT
+        a.provider_id AS freelancer_id,
+        p.project_owner_id AS employer_id,
+        p.project_id,
+        COUNT(*) AS count,
+        MIN(inv.created) AS mdate,
+        MAX(inv.modified) AS date,
+        MIN(inv.amt_total) AS mamount,
+        MAX(inv.amt_total) AS amount,
+        AVG(inv.amt_total) AS aamount,
+        "f" AS type
+
+      FROM invoices AS inv
+      INNER JOIN projects AS p ON inv.project_id = p.project_id
+      INNER JOIN fr_assignments AS a ON p.project_job_id = a.id AND p.project_type = 101
+      WHERE (action & 0xff000002) = 0x02000002
+      GROUP BY p.project_id, p.project_owner_id, a.provider_id
+
+      UNION
+
+      SELECT
+        e.designer_id AS freelancer_id,
+        p.project_owner_id AS employer_id,
+        p.project_id,
+        1 AS count,
+        COALESCE(MIN(w.confirmed), MIN(e.date)) AS mdate,
+        COALESCE(MAX(w.confirmed), MAX(e.date)) AS date,
+        SUM(z.amount) AS mamount,
+        SUM(z.amount) AS amount,
+        SUM(z.amount) AS aamount,
+        "d" AS type
+
+      FROM dt_projects_winners AS w
+      INNER JOIN dt_prizes AS z ON w.project_id = z.project_id AND w.prize_rank = z.prize_rank
+      INNER JOIN dt_entries AS e ON w.entry_id = e.id
+      INNER JOIN projects AS p ON w.project_id = p.project_job_id AND p.project_type = 2
+      GROUP BY p.project_id, p.project_owner_id, e.designer_id;
+    ', 'KEY (project_id), KEY (freelancer_id), KEY (employer_id)');
+
+    // payments to freelancers
+    $this->createTable('bp_payment_to_freelancers', '
+      SELECT
+        freelancer_id AS user_id,
+        employer_id,
+        COUNT(*) AS count,
+        MIN(mdate) AS mdate,
+        MAX(date) AS date,
+        MIN(mamount) AS mamount,
+        MAX(amount) AS amount, SUM(count * aamount) AS total, SUM(count * aamount) / SUM(count) AS average,
+        SUM(count) AS acount
+
+      FROM bp_payment_activity
+      GROUP BY freelancer_id, employer_id;
+    ', 'KEY (user_id), KEY (employer_id)');
+
+    $this->createTable('bp_payment_to_freelancer_summary', '
+      SELECT
+        user_id,
+        COUNT(*) AS employer_count,
+        MIN(mdate) AS mdate,
+        MAX(date) AS date,
+        MIN(mamount) AS mamount,
+        MAX(amount) AS amount,
+        SUM(total) AS total,
+        SUM(total) / SUM(acount) AS average,
+        SUM(acount) AS payment_count
+
+      FROM bp_payment_to_freelancers
+      GROUP BY user_id;
+    ', 'PRIMARY KEY (user_id)');
+
+    // payments from employers
+    $this->createTable('bp_payment_from_employers', '
+      SELECT
+        employer_id AS user_id,
+        freelancer_id,
+        COUNT(*) AS count,
+        MIN(mdate) AS mdate,
+        MAX(date) AS date,
+        MIN(mamount) AS mamount,
+        MAX(amount) AS amount, SUM(count * aamount) AS total, SUM(count * aamount) / SUM(count) AS average,
+        SUM(count) AS acount
+
+      FROM bp_payment_activity
+      GROUP BY employer_id, freelancer_id;
+    ', 'KEY (user_id), KEY (freelancer_id)');
+
+    $this->createTable('bp_payment_from_employer_summary', '
+      SELECT
+        user_id,
+        COUNT(*) AS freelancer_count,
+        MIN(mdate) AS mdate,
+        MAX(date) AS date,
+        MIN(mamount) AS mamount,
+        MAX(amount) AS amount,
+        SUM(total) AS total,
+        SUM(total) / SUM(acount) AS average,
+        SUM(acount) AS payment_count
+
+      FROM bp_payment_from_employers
+      GROUP BY user_id;
+    ', 'PRIMARY KEY (user_id)');
+
+    // payments by project
+    $this->createTable('bp_payment_by_project', '
+      SELECT
+        project_id,
+        COUNT(*) AS count,
+        MIN(mdate) AS mdate,
+        MAX(date) AS date,
+        MIN(mamount) AS mamount,
+        MAX(amount) AS amount,
+        SUM(count * aamount) / SUM(count) AS aamount,
+        SUM(count) AS acount
+
+      FROM bp_payment_activity
+      GROUP BY project_id;
+    ', 'PRIMARY KEY (project_id)');
   }
 
   /**
@@ -1396,7 +1772,7 @@ class Regenerate_BP extends CI_Controller
         multiple.user_id IS NOT NULL
     ', 'PRIMARY KEY (user_id)');
 
-    $this->createNormalizedFields('bp_employer_count', array(
+    $this->createUserNormalizedFields('bp_employer_count', array(
       'my',
       'fr_single',
       'fr_multiple',
@@ -1427,7 +1803,7 @@ class Regenerate_BP extends CI_Controller
       LEFT JOIN users_badges AS b1 ON a.user_id = b1.user_id AND b1.badge_id = 1;
     ', 'PRIMARY KEY (user_id)');
 
-    $this->createNormalizedFields('bp_user_stats', array(
+    $this->createUserNormalizedFields('bp_user_stats', array(
       'hourly_rate',
       'availability',
       'profile_completeness',
@@ -1690,11 +2066,67 @@ class Regenerate_BP extends CI_Controller
       "atdf_$field" => "ABS(TIMESTAMPDIFF(SECOND, NOW(), $field))"
     ));
 
-    $this->createNormalizedFields($table, "atdf_$field");
+    $this->createUserNormalizedFields($table, "atdf_$field");
+  }
+
+  /**
+   * add generic normalized fields to table
+   *
+   * Only works with numeric fields (not dates).  For date support, we
+   * need to convert date columns into numerics first.
+   *
+   * prefix with
+   * - nl: normalize linear
+   *
+   * @param string
+   * @param string|array
+   */
+  protected function createNormalizedFields($table, $field)
+  {
+    // array adapter
+    if (is_array($field))
+    {
+      foreach ($field AS $f)
+      {
+        $this->{__FUNCTION__}($table, $f);
+      }
+
+      return;
+    }
+
+    // normal function start
+    $table = trim($table);
+    $tmp_bp_table =  (isset($this->rename_list[$table])) ? 'tmp_' . $table : $table;
+
+    // get max and count of $field
+    $row = $this->db->query("
+      SELECT
+        COUNT($field) AS count,
+        MAX($field) AS max
+      FROM $tmp_bp_table;
+    ")->row();
+    $count = $row->count;
+    $max = $row->max;
+
+    // no data in this field
+    if (($count == 0) || ($max == 0))
+    {
+      return;
+    }
+
+    // update source table
+    $this->addRatingColumns($table, "nl_$field");
+    $this->db->query("
+      UPDATE $tmp_bp_table
+      SET
+        nl_$field = $field / $max
+    ");
   }
 
   /**
    * add normalized fields to table
+   *
+   * user_id MUST be a unique key in $table
    *
    * Only works with numeric fields (not dates).  For date support, we
    * need to convert date columns into numerics first.
@@ -1712,7 +2144,7 @@ class Regenerate_BP extends CI_Controller
    * @param string
    * @param string|array
    */
-  protected function createNormalizedFields($table, $field)
+  protected function createUserNormalizedFields($table, $field)
   {
     // array adapter
     if (is_array($field))

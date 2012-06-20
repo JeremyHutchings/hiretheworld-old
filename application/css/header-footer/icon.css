@@ -54,7 +54,7 @@
 
 /* Financials specific padding and border styles */
 .navbar .icon#financials b {
-  padding: 8px 0 10px 7px;
+  padding: 8px 0 12px 7px;
   border: 1px solid transparent;
 }
 .navbar .icon#financials:hover b,

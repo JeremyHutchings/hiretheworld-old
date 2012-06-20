@@ -208,15 +208,15 @@
         </tr>
         <tr>
           <th>Balance</th>
-          <td><?= money($balance) ?></td>
-        </tr>
+          <td><?= money($balance + Invoice::totalTempInvoices($this->auth_user->id, $invoice_ids)->total) ?></td>
+       </tr>
         <tr>
           <th>&nbsp;</th>
           <td><br /><br />&nbsp;</td>
         </tr>
         <tr>
           <th>Current Balance</th>
-          <td><?= money($current_balance + Invoice::totalTempInvoices($this->auth_user->id)->total) ?></td>
+          <td><?= money($current_balance) ?></td>
         </tr>
         <tr>
           <th>Withdrawable Balance</th>
