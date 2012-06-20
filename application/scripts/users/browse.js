@@ -89,6 +89,7 @@ function update(page_url) {
     $('#user-list').html($(data).find('#user-list').html());
     $.modal.close();
     setupSocialHandlers();
+    makeBadgeTooltips();
   });
 }
 
