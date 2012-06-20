@@ -1,4 +1,9 @@
-
+#account_information select,
+#account_information input
+{
+	margin-top: 3px;
+	margin-bottom: 3px;
+}
 #account_information select[name="registration_provinceCode"],
 #account_information select[name="registration_countryCode"]
 {
@@ -34,5 +39,5 @@
 
 #account_information input[name="registration_local_number"]
 {
-  width: 138px;
+  width: 140px;
 }
