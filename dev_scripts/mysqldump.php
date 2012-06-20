@@ -3,6 +3,18 @@
   // intended to ignore a list of tables by wildcard, but keep the
   // structure of ignored tables
 
+  // pass through all mysqldump options; capture username, password,
+  // and selected database
+
+  // restrict access to cli invocation only
+  // - when we are on a server, we have a REQUEST_URI
+  if (isset($_SERVER['REQUEST_URI']))
+  {
+    exit();
+  }
+
+  //////////////////////////////////////////////////////////////////////
+
   $local_group = (isset($local_group)) ? $local_group : 'local';
 
   // script constants
