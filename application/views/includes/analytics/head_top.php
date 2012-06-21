@@ -30,15 +30,21 @@
       <script type="text/javascript">
       //<![CDATA[
         var _kmq = _kmq || [];
+        <? if (ENVIRONMENT == 'production'): ?>var _kmk = _kmk || '25170061b584ceb062312fb5ad65df875c30e62f';<? endif ?>
+        <? if (ENVIRONMENT == 'development'): ?>var _kmk = _kmk || '8c6c23264e6f706bc7b28fcb45d2a94188f05723';<? endif ?>
+
         function _kms(u){
           setTimeout(function(){
-            var s = document.createElement('script'); var f = document.getElementsByTagName('script')[0]; s.type = 'text/javascript'; s.async = true;
-            s.src = u; f.parentNode.insertBefore(s, f);
+            var d = document, f = d.getElementsByTagName('script')[0],
+            s = d.createElement('script');
+            s.type = 'text/javascript'; s.async = true; s.src = u;
+            f.parentNode.insertBefore(s, f);
           }, 1);
         }
-        _kms('//i.kissmetrics.com/i.js');_kms('//doug1izaerwt3.cloudfront.net/25170061b584ceb062312fb5ad65df875c30e62f.1.js');
-        <? if ($this->auth_user->loggedIn()): ?>
-        _kmq.push(['identify', '<?= $this->auth_user->user_name?>']);
+        _kms('//i.kissmetrics.com/i.js');
+        _kms('//doug1izaerwt3.cloudfront.net/' + _kmk + '.1.js');
+
+        <? if ($this->auth_user->loggedIn()): ?>_kmq.push(['identify', '<?= $this->auth_user->user_name?>']);
         <? endif ?>
       //]]>
       </script>
@@ -81,7 +87,7 @@
           <!-- End of Google Website Optimizer Tracking Script -->
       <?
         }
-        // If we hit the hire me page, 
+        // If we hit the hire me page,
         // we will consider this a converstion
         elseif( $assets['path'] == 'users/profile' && $this->input->get('hire') !== false )
         {
