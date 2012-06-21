@@ -5,6 +5,12 @@
   <? $statusFilter = json_decode($filter->status, true) ?>
   <div class="portalHeader">
     <h3>Filters</h3>
+    <? if($this->auth_user->loggedIn()): ?>
+      <?= form_open(site_url('projects/newBrowse')) ?>
+      <?= form_hidden('user-skills', true) ?>
+      <a href="#" class="action align-right small multi-click load-skills">Load my skills!</a>
+      <?= form_close() ?>
+    <? endif ?>
   </div>
   <div class="portalContent">
     <div class="filters">
@@ -55,13 +61,15 @@
               </div>
             </div>
           <? endforeach ?>
+          <h3>Job Type</h3><br/>
+          <?= form_dropdown('job_type', $job_types, $filter->job_type) ?>
         </div>
       </div>
       <div class="filter">
-        <div class="filterHead<?=(empty($filter->status) || empty($filter->min_budget) || empty($filter->max_budget) ? ' up' : '') ?>">
+        <div class="more-options-label filterHead<?=(empty($filter->status) || empty($filter->min_budget) || empty($filter->max_budget) ? ' up' : '') ?>">
           More Options
         </div>
-        <div class="filterOptions<?=(empty($filter->status) || empty($filter->min_budget) || empty($filter->max_budget) ? ' hidden' : '') ?>">
+        <div class="more-options filterOptions<?=(empty($filter->status) || empty($filter->min_budget) || empty($filter->max_budget) ? ' hidden' : '') ?>">
           <div class="options">
             <?
               $default_low = (empty($filter->min_budget) ? 0 : $filter->min_budget);

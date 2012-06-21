@@ -193,25 +193,21 @@
           $owner = $this->load->model_temp('htw_user', true);
           $owner->read($project->obj->owner_id);
         ?>
-        <? if ($owner->hasVerifiedPaymentMethod()): ?>
-          <div class="green giant">
+        <div class="<?= $owner->hasVerifiedPaymentMethod() ? 'green' : '' ?> giant">
+          <? if( $project->obj->budget == null ) : ?> 
+            Flexible
+          <? else : ?>
             <?= money($project->obj->budget, true) ?>
             <? if ( $project->obj->isHourly() ): ?>
               <span class="hourly">/hr</span>
             <? elseif ($project->obj->isPerUnit() ): ?>
               <span class="hourly">/unit</span> <!-- has hourly class so it has the same visual style as /hr -->
             <? endif ?>
+          <? endif ?>
+          <? if ($owner->hasVerifiedPaymentMethod()): ?>
             <img src="<?= site_url('application/images/badges/PV-badge.png') ?>" alt="Verified" title="Payment Method Verified" class="payment-verified-icon" />
-        <? else: ?>
-          <div class="giant">
-            <?= money($project->obj->budget, true) ?>
-            <? if ( $project->obj->isHourly() ): ?>
-              <span class="hourly">/hr</span>
-            <? elseif ($project->obj->isPerUnit() ): ?>
-              <span class="hourly">/unit</span> <!-- has hourly class so it has the same visual style as /hr -->
-            <? endif ?>
-        <? endif ?>
-          </div>
+          <? endif ?>
+        </div>
       </div>
       <div class="span-4 v-divider">
         <div class="small">

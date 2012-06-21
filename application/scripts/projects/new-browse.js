@@ -7,7 +7,7 @@ function update(page_url) {
     maxWidth: 120
   });
 
-  $.post(base_url, $("#filter-form").serialize(), function(data) {
+  $.post(page_url, $("#filter-form").serialize(), function (data) {
     $('#user-list').html($(data).find('#user-list').html());
     $.modal.close();
     setupSocialHandlers();
@@ -15,6 +15,10 @@ function update(page_url) {
 }
 
 $(function () {
+  $('.load-skills').click(function (ev) {
+    $(this).parent('form').submit();
+  });
+
   $('.pagination a').live('click', function (ev) {
     ev.preventDefault();
     update($(this).attr('href'));
@@ -45,7 +49,7 @@ $(function () {
     range: true,
     min: 0,
     max: 5000,
-    values: [$('#budget-range').attr('minval'), $('#budget-range').attr('maxval')],
+    values: [$('input[name="budget_range"]').val().split(',')[0], $('input[name="budget_range"]').val().split(',')[1]],
     slide: function(event, ui) {
       $(this).data('updateUi')(ui);
     },
@@ -75,7 +79,6 @@ $(function () {
   });
 
   $('.skills-dropdown').chosen();
-  $('#countries-list').chosen();
 
   $('select').live('change', function (ev) {
     update(base_url + '1/');
@@ -114,6 +117,20 @@ $(function () {
     });
   });
 
-  //update(base_url + $('input[name="page_number"]').val() + '/');
+  if(!$('input[name="design_contests"]').is(':checked')) {
+    $('.contest-type-select').hide();
+  }
+
+  if(!($('input[name="open"]').is(':checked') && $('input[name="closed"]').is(':checked')) || $('input[name="budget_range"]').val() != '0,5000') {
+    $('.more-options-label').removeClass('up');
+    $('.more-options').show();
+    var minlbl = $('input[name="budget_range"]').val().split(',')[0];
+    var maxlbl = $('input[name="budget_range"]').val().split(',')[1];
+    minlbl = (minlbl > 0) ? '$' + minlbl : '$0';
+    maxlbl = (maxlbl < 5000) ? '$' + maxlbl : 'unlimited';
+    $('#budget-range-values').html(minlbl + ' - ' + maxlbl);
+  }
+
+  update(base_url + $('input[name="page_number"]').val() + '/');
 
 });

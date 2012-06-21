@@ -22,11 +22,13 @@ class ProjectFilter extends BaseModel
   var $categories;
   /** @var string - json object */
   var $skills;
+  /** @var string : hourly / fixed budget type */
+  var $job_type;
   /** @var integer */
   var $min_budget;
   /** @var integer */
   var $max_budget;
-  /** @var integer */
+  /** @var string - json object */
   var $status;
 
   // Any NON-DB Attribute MUST start with _
@@ -91,6 +93,10 @@ class ProjectFilter extends BaseModel
             $job_where .= ' AND (projects.project_subcategory_id IN ('.implode(',', $category_ids).') OR fr_jobs_skills.skill_id IN ('.implode(',', $skill_ids).'))';
         }
       }
+
+      if(!empty($this->job_type))
+        $job_where .= ' AND fr_jobs.type = "'.$this->job_type.'"';
+
       $job_where .= ')';
     }
 
@@ -136,8 +142,9 @@ class ProjectFilter extends BaseModel
     $this->filterDB();
     return $this->db->select('DISTINCT project_id', false)
                     ->join('fr_jobs_skills', 'projects.project_job_id = fr_jobs_skills.job_id AND projects.project_type = 3', 'left')
+                    ->join('fr_jobs', 'projects.project_job_id = fr_jobs.id', 'left')
                     ->where(array('project_visible' => 1, 'project_deleted' => 0))->where('project_date IS NOT NULL')
-                    ->limit($limit, $offset)->get('projects')->result();
+                    ->order_by('project_global_status ASC, project_featured DESC, project_modified DESC')->limit($limit, $offset)->get('projects')->result();
   }
 
   public function countProjects()
@@ -145,6 +152,7 @@ class ProjectFilter extends BaseModel
     $this->filterDB();
     return $this->db->select('count(DISTINCT project_id) AS cnt', false)
                     ->join('fr_jobs_skills', 'projects.project_job_id = fr_jobs_skills.job_id AND projects.project_type = 3', 'left')
+                    ->join('fr_jobs', 'projects.project_job_id = fr_jobs.id', 'left')
                     ->where(array('project_visible' => 1, 'project_deleted' => 0))->where('project_date IS NOT NULL')
                     ->get('projects')->row()->cnt;
   }
@@ -163,6 +171,24 @@ class ProjectFilter extends BaseModel
 
     $name = html_entity_decode($name);
 
+    $typedName = explode('-', $name, 2);
+
+    switch ($typedName[0]) {
+      case 'contest':
+        $tempContestType = $ci->load->model_temp('projecttype', true);
+        $contestType = $tempContestType->get(array('type_url' => $typedName[1]));
+        if(!empty($contestType))
+        {
+          $this->contest_types = json_encode(array($contestType[0]->id => 1));
+          return true;
+        }
+        break;
+
+      case 'freelance':
+        $name = $typedName[1];
+        break;
+    }
+
     $tempCategory = $ci->load->model_temp('Category', true);
     $category = $tempCategory->get(array('category_url' => $name));
     if(!empty($category))
@@ -179,12 +205,8 @@ class ProjectFilter extends BaseModel
       $this->skills = json_encode(array($skill[0]->category_id => array($skill[0]->id => 1)));
       return true;
     }
-    else
-    {
-      $this->name = 'ALL';
-      $this->categories = json_encode(array('all' => 1));
-      return false;
-    }
+
+    return false;
   }
 
   /**
@@ -198,15 +220,24 @@ class ProjectFilter extends BaseModel
    */
   public function defaultFilter($name = null)
   {
-    if(!empty($name) && strtoupper($name) != $name)
-    {
-      $this->autoFilter($name);
+    if(!empty($name) && strtoupper($name) != $name && $this->autoFilter($name))
+      return $this;
+
+    $this->name = $name;
+    switch ($name) {
+      case 'DESIGN':
+        $this->contest_types = json_encode(array('design' => 1));
+        break;
+      case 'FREELANCE':
+        $this->categories = json_encode(array('all' => 1));
+        break;
+      default:
+        $this->name = 'ALL';
+        $this->categories = json_encode(array('all' => 1));
+        $this->contest_types = json_encode(array('design' => 1));
+        break;
     }
-    else
-    {
-      $this->name = 'ALL';
-      $this->categories = json_encode(array('all' => 1));
-    }
+
     return $this;
   }
 
@@ -264,6 +295,9 @@ class ProjectFilter extends BaseModel
       }
     }
 
+    if(!empty($post['job_type']))
+      $this->job_type = $post['job_type'];
+
     if(!empty($post['budget_range']))
     {
       $range = explode(',', $post['budget_range']);
@@ -278,6 +312,24 @@ class ProjectFilter extends BaseModel
     elseif(!empty($post['closed']) && empty($post['open']))
     {
       $this->status = json_encode(array(8 => 1, 16 => 1));
+    }
+
+    return $this;
+  }
+
+  public function makeFilterForUser($user)
+  {
+    $skill_ids = array();
+    $category_ids = array();
+    foreach ($user->skills() as $skill) {
+      $skill_ids[$skill->category_id][$skill->id] = 1;
+      $category_ids[$skill->category_id] = 1;
+    }
+
+    if(!empty($skill_ids))
+    {
+      $this->categories = json_encode($category_ids);
+      $this->skills = json_encode($skill_ids);
     }
 
     return $this;

@@ -30,16 +30,19 @@ class Projects extends CI_Controller
 
   public function newBrowse($filter_name = 'ALL', $page_number = 1)
   {
-    $this->load->model(array('rating', 'category', 'skill', 'projectfilter', 'ad'));
+    $this->load->model(array('rating', 'category', 'skill', 'projectfilter', 'ad', 'job'));
     $this->load->helper('array_helper');
     $this->load->helper('project_posting');
     $this->load->library('pagination');
     
     //assume posted data implies an ajax call
     $ajax = $this->input->post('budget_range');
+    $userSkillsFilter = $this->input->post('user-skills');
 
     if($ajax)
       $filter = $this->projectfilter->makeFilterFromPost($this->input->post());
+    elseif(!empty($userSkillsFilter))
+      $filter = $this->projectfilter->makeFilterForUser($this->auth_user);
     else
       $filter = $this->projectfilter->defaultFilter($filter_name);
 
@@ -57,17 +60,32 @@ class Projects extends CI_Controller
     $data['categories'] = $this->category->all(category::$_TYPES['category'], true);
     $data['projectObject'] = $this->SystemProject;
     $data['skillObject'] = $this->skill;
+    $data['job_types'] = array(''=>'All') + job:: $_TYPES;
 
-    $data['projects'] = $filter->getProjects();
+    $offset = ($page_number-1)*10;
+    $data['projects'] = $filter->getProjects(($offset > 0 ? $offset : 0));
     $data['projectCount'] = $filter->countProjects();
 
     $data['announcements'] = $this->ad->get($this->auth_user);
     $data['ad_location'] = Ad::$_LOCATION['browse-projects'];
 
     $data['filters'] = $this->auth_user->filters();
+    $data['user_filter'] = $this->UserFilter;
 
     $search_term = null;
     $data['search_term'] = $search_term;
+
+    $projPerPage = 10;
+
+    $config['per_page'] = 1;
+    $config['num_links'] = 3;
+    $config['uri_segment'] = 4;
+    $config['total_rows'] = ceil($data['projectCount']/$projPerPage);
+    $config['base_url'] = site_url('projects/newBrowse/'.$filter_name);
+    $this->pagination->initialize($config);
+
+    if($page_number>$config['total_rows'] && $config['total_rows'] > 0)
+      $page_number=$config['total_rows'];
 
     $data['page_number'] = $page_number;
     $data['assets'] = get_assets('projects/newBrowse');
