@@ -79,12 +79,12 @@ $(function()
   $('input[name="CVDNumber"]').keyup(function() { validateInputCharacters($('input[name="CVDNumber"]'), /[^\d]/g) });
   $('input[name="postalCode"]').keyup(function() { validateInputCharacters($('input[name="postalCode"]'), /[^\da-zA-Z\- ]/g) });
 
-  $('.partialphone').live('change', function() 
+  $('.partialphone').live('change', function()
     {
       if(!($(this).attr('name') == 'registration_country_code' && $('input[name="registration_area_code"]').val() == '' && $('input[name="registration_number"]').val() == '')
         && !($(this).attr('name') == 'country_code' && $('input[name="area_code"]').val() == '' && $('input[name="number"]').val() == ''))
       {
-        $('.partialphone:visible').valid(); 
+        $('.partialphone:visible').valid();
       }
     });
   $('input[name="country_code"]').keyup(function() { validateInputCharacters($('input[name="country_code"]'), /[^\d]/g) });
@@ -150,9 +150,6 @@ $(function()
         $('#paypal_province_input_div').append('<div class="span-4 left first">'+label+'</div>');
         $('#paypal_province_input_div').find('label').append('<span style="color: red;"> *</span>');
         $('#paypal_province_input_div').append(select);
-
-        console.log(ipcon);
-        console.log($('select[name="countryCode"]').val());
 
         if( ipcon == $('select[name="countryCode"]').val() )
         {
