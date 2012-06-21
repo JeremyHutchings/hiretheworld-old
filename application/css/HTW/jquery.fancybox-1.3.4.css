@@ -139,8 +139,6 @@
 	outline: none;
 	background: transparent url('/application/images/fancybox/blank.gif');
 	z-index: 1102;
-	display: block !important;
-	visibility: visible !important; /* IE6 */
 }
 
 #fancybox-left {
