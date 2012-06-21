@@ -1,6 +1,18 @@
 var i;
 var baseURL = $('#base_url').val();
 
+
+/**
+ * This function removes the characters specifed by the regex
+ *
+ * @param field The input on which to check/change the value
+ * @param regex The regex epression matching the characters which are invalid for this field
+ */
+function validateInputCharacters(field, regex)
+{
+  $(field).val($(field).val().replace(regex,''));
+}
+
 /**
  * functions for the default validator callbacks.  See the style guide for
  * more detailed comments on how to use/when they're fired.
@@ -11,7 +23,8 @@ function makeZen(element) {
 function suck(element) {
   makeZen(element);
   var elem = $(element);
-  if( elem.is('input:text, input:password, input:checkbox, select, textarea') ) {
+  //if( elem.is('input:text, input:password, input:checkbox, select, textarea, input:radio') ) {
+  if( elem.is(':input') ) {
     elem.addClass('notok').prev('label').addClass('notok');
   }
   replaceDummyButtons(); //replaces the buttons that were disabled on click
@@ -289,19 +302,28 @@ jQuery.validator.addMethod("currency", function(value, element) {
 );
 
 jQuery.validator.addMethod("alphanumeric", function(value, element) {
-  return this.optional(element) || /^[0-9A-Za-z]*$/.test(value);
+  return this.optional(element) || /^[0-9A-Za-z\u00A0-\uD7FF\uF900-\uFDCF\uFDF0-\uFFEF]*$/.test(value);
 }, "Please use letters and numbers only"
 );
 
 jQuery.validator.addMethod("alpha", function(value, element) {
-  return this.optional(element) || /^[A-Za-z]*$/.test(value);
+  return this.optional(element) || /^[A-Za-z\u00A0-\uD7FF\uF900-\uFDCF\uFDF0-\uFFEF]*$/.test(value);
 }, "Please use letters only"
 );
 
-jQuery.validator.addMethod("spaces", function(value, element) {
-  return this.optional(element) || /^[A-Za-z\s]*$/.test(value);
-}, "Please use letters and spaces only"
+/**
+ * Allows space,dash,alpha,unicode
+ */
+jQuery.validator.addMethod("names", function(value, element) {
+  return this.optional(element) || /^[A-Za-z\u00A0-\uD7FF\uF900-\uFDCF\uFDF0-\uFFEF \-]*$/.test(value);
+}, "Please use letters only"
 );
+
+jQuery.validator.addMethod("notEqual", function(value, element, param) {
+  return this.optional(element) || value != $(param).val();
+}, "These values must not be equal."
+);
+
 
 
 // Beanstream accepts MasterCard (International Diners?), Visa (Visa Electron?), American Express, Discover
@@ -317,6 +339,15 @@ jQuery.validator.addMethod("limitedcreditcard", function(value, element) {
   value = value.replace(/(\s|-)*/g, '');
   return this.optional(element) || /5[1-5]\d{14}/.test(value) || /4\d{1}/.test(value);
 }, "Please enter a valid Visa or MasterCard number"
+);
+
+// Ensure the maximum length of the phone number is 15 digits
+jQuery.validator.addMethod("partialphone", function(value, element) 
+{
+  var phone = $(element).val();
+  $(element).siblings('.partialphone').each(function() { phone += $(this).val(); } );
+  return this.optional(element) || phone.length <= 15;
+}, "Your Phone Number May Not Be Longer Than 15 Digits"
 );
 
 // validate url on google plus social tabs

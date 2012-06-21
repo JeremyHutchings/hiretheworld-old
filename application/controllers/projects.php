@@ -188,7 +188,7 @@ class Projects extends CI_Controller
     
     $data['rel_next'] = $data['update_data']['rel_links']['next'];
     $data['rel_prev'] = $data['update_data']['rel_links']['prev'];
-    $data['canonical'] = current_url();
+    $data['canonical'] = current_page();
 
     // Are we searching?
     $data['search_term'] = $search_term;
@@ -358,7 +358,7 @@ class Projects extends CI_Controller
 
     $data['feed_name'] = $feed_name;
     // Set feed url here so it is the same as the url visited so the validator doesn't throw an error
-    $data['feed_url'] = current_url();
+    $data['feed_url'] = current_page();
     $data['site_url'] = site_url("projects/browse/$username/$filter");
     $data['page_description'] = 'Active contests and freelance projects on HiretheWorld.com';
     $data['page_language'] = 'en-ca';

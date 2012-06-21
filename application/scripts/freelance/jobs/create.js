@@ -351,7 +351,7 @@ $(function() {
   });
 
   $('#choose_job_type').change(function(ev) {
-    if ( $('#budget_general').is(':visible') ) {
+    if ( $('#budget_general').is(':visible') && !($('#budget_general').is(':disabled')) ) {
       $('#budget_general').valid();
     }
   });
@@ -463,6 +463,7 @@ $(function() {
         $('div.price').hide();
         list_element = $('li.job_type');
         pricing_text = 'budget?';
+        $('#budget_general').removeClass('required').qtip('destroy');
         break;
     }
 

@@ -165,7 +165,7 @@
       <?= form_label('Source URL', 'url[]') ?>
     </div>
     <div class="span-7 text-left">
-      <?= form_input('url[]', '', 'class="required"') ?>
+      <?= form_input('url[]', '', 'class="url required"') ?>
     </div>
     <div class="span-1 text-left">
       <?= form_checkbox(array('name'=>'must_purchase[0]', 'id'=>'must_purchase[0]', 'value'=>0)) ?>
@@ -174,7 +174,7 @@
       <?= form_label('Must Purchase', 'must_purchase[0]') ?>
     </div>
     <div class="span-6 text-left hidden price">
-      $<?= form_input('price[]', '', 'class="digits"') ?>
+      $<?= form_input('price[]', '', 'class="required digits"') ?>
     </div>
     <div class="span-2 last">
       <a href="#" class="remove">remove</a>

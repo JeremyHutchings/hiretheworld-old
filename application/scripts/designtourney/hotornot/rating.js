@@ -44,7 +44,7 @@ $(function(){
 
             $.ajaxSetup({ cache: false });
             $('#email-form').ajaxSubmit({
-              url: $('#base_url').val() + 'designtourney/hotornot/registerUserEmail/' + project_id + '/' + code,
+              url: $('#base_url').val() + 'designtourney/hotornot/registerUserEmail/' + project_id + '/' + code + '/',
               type: 'POST',
               dataType: 'json',
               beforeSubmit: function()

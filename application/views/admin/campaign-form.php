@@ -36,7 +36,7 @@
       </li>
       <li class="fieldrow">
         <?= form_label('Internal URL', 'redirect') ?>
-        <?= form_input('redirect', $campaign->redirect, 'id="redirect" tabindex="6"') ?>
+        <?= form_input('redirect', $campaign->redirect, 'id="redirect" class="redirect" tabindex="6"') ?>
       </li>
       <li class="fieldrow under">
         <?= form_label('Internal URL Preview', 'preview_redirect', array('disabled' => 'disabled')) ?>

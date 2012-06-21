@@ -490,7 +490,7 @@ class Settings extends CI_Controller {
       return;
     }
 
-    $config['callback_url'] = current_url();
+    $config['callback_url'] = current_page();
     $this->load->library('linkedin', $config);
 
     if( !$this->input->get('oauth_token') )
