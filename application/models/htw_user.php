@@ -1353,10 +1353,9 @@ class HTW_User extends BaseModel
 
       if(!empty($name) && empty($this->first_name) && empty($this->last_name))
       {
-        $name = explode( ' ', $name, 2 );
-        $this->first_name = $name[0];
-        if( count( $name ) > 1 )
-          $this->last_name = $name[1];
+        $this->first_name = implode(' ',explode(' ', $name, -1));
+        $name = explode(' ', $name);
+        $this->last_name = array_pop($name);
       }
       if(!empty($country) && !$this->address()->country()->exists())
       {
@@ -4124,10 +4123,9 @@ class HTW_User extends BaseModel
         $name = $this->input->post('cardOwner');
         if(empty($this->first_name) && empty($this->last_name) && !empty($name))
         {
-          $name = explode( ' ', $name, 2 );
-          $this->first_name = $name[0];
-          if( count( $name ) > 1 )
-            $this->last_name = $name[1];
+          $this->first_name = implode(' ',explode(' ', $name, -1));
+          $name = explode(' ', $name);
+          $this->last_name = array_pop($name);
         }
 
         $this->user_name = $this->generateUsername();
