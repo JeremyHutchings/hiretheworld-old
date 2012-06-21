@@ -624,12 +624,11 @@ img.badge {
 
 .workroom .payment-memo {
   width: 170px;
+  max-width: 250px;
   height: 48px;
 }
 
 .pwordfield {height: 20px; line-height: 1;}
-
-
 
 #work-diary .hourly-cap,
 #contract-terms .hourly-cap

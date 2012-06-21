@@ -282,3 +282,10 @@
 #content.negotiation label {
   font-weight: normal;
 }
+
+/** Applying to a job **/
+#content #brief .employer-payment-fact
+{
+  padding-right: 5px; 
+  vertical-align: middle;
+}

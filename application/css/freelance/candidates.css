@@ -275,6 +275,14 @@
   margin-bottom: 3px;
 }
 
+@-moz-document url-prefix() {
+  #content.applicants .message-box textarea {
+    padding: 0;
+    width: 462px;
+    max-width: 462px;
+  }
+}
+
 #content.applicants .message-box .btn-submit{
   margin-left:10px;
 }

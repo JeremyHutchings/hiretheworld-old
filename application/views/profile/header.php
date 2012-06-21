@@ -38,7 +38,7 @@
               $freelancer = $ci->load->model_temp('fr_user');
               $freelancer->read($user->id);
             ?>
-            <? if ($freelancer->numberOfJobs()): ?>
+            <? if ( $freelancer->numberOfJobs(array('closed', 'open')) > 0 ): ?>
               </div>
               <div class="span-13 absolute" id="country_span">
                 <span class="span-5 last">
