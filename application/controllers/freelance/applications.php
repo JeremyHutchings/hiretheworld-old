@@ -1324,7 +1324,7 @@ class Applications extends CI_Controller
         {
           $workload = $workload_setting == 'u' ? 0 : $workload;
         }
-        else
+        elseif ( !empty($workload_setting) )
         {
           $workload = $last_terms->workload;
         }
