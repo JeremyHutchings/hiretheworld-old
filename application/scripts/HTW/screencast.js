@@ -56,30 +56,27 @@ function onPlayerStateChange(evt) {
   }
 }
 
-$('.play-video').click(function (ev){
+$('.play-video').click(function (ev) {
   ev.preventDefault();
-  $.modal('<div id="player"></div>', {
-      closeHTML:"<a class='modalCloseImg' href='#'></a>",
-      escClose:true,
-      minHeight:360,
-      minWidth:640,
-      overlayClose:false,
-      overlayCss: {backgroundColor:"#000",cursor:"default"},
-      opacity:80,
-      position:["30%","30%"],
-      onOpen: function (dialog) {
-        dialog.data.show();
-        dialog.container.show();
-        dialog.overlay.fadeIn('fast');
+  $.fancybox({
+    'autoScale' : true,
+    'content' : '<div id="player"></div>',
+    'overlayColor' : '#000',
+    'overlayOpacity' : 0.8,
+    'padding' : 0,
+    'title' : this.title,
+    'transitionIn' : 'fade',
+    'transitionOut' : 'none',
+    'width' : '640',
+    'height' : '360',
+    'onComplete' : function() {
         createPlayer();
-      },
-      onClose: function (dialog) {
-        player.pauseVideo();
-        $.modal.close();
+    },
+    'onClosed' : function() {
         if(typeof _gaq != "undefined" && typeof _kmq != "undefined") {
           _gaq.push(['_trackEvent', 'Video', 'Closed', 'screencast2'+window.location.pathname ]);
           _kmq.push(['record', 'Video Closed', {'video':'screencast2', 'location':window.location.pathname}]);
         }
-      }
+    }
   });
 });
