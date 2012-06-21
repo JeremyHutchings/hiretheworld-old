@@ -235,7 +235,7 @@
             </div>
             <div class="term">
               <div class="term-title">Maximum hours per week:</div>
-              <div class="term-value"><?= $latest_terms->workload > 0 ? $latest_terms->workload : 'Unlimited' ?></div>
+              <div class="term-value"><?= $latest_terms->workload > 0 ? $latest_terms->workload : 'Not set' ?></div>
             </div>
           <? elseif ( $latest_terms->job_type == 'p' ) : ?>
             <? $increment = '/' . $latest_terms->getUnitName() ?>
