@@ -58,6 +58,28 @@
           <? endif ?>
         </td>
       </tr>
+      <tr>
+        <td colspan = 14>
+          <?
+          $skillarray = $userObject->skills();
+          $numItems = count($skillarray);
+          $ct = 1;
+          ?>
+          <? if ($numItems == 0): ?>
+            <?= 'No Skills Listed' ?>
+          <? else: ?>
+            <b> Skills: </b>
+            <? foreach ($skillarray as $item):?>
+              <? if ($ct != $numItems): ?>
+                <?= $item->name . ' (' . $item->level . '), ' ?>
+                <? $ct++; ?>
+              <? else: ?>
+                <?= $item->name . ' (' . $item->level . ')' ?>
+              <? endif ?>
+            <? endforeach ?>
+          <? endif ?>
+        </td>
+      </tr>
     <? endforeach ?>
     </tbody>
   </table>

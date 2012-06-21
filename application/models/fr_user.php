@@ -128,22 +128,6 @@ class FR_User extends HTW_User
   }
 
   /**
-   * Counts the number of jobs owned by this user with optional job status in parameter
-   *
-   * @param mixed $status
-   * @access public
-   * @return integer
-   */
-  public function numberOfJobs($status = 'all', $includePrivate = false)
-  {
-    if( !$this->exists() ) return 0;
-    $CI = &get_instance();
-    $filter = $this->jobFilter($status, $includePrivate);
-    $r = $CI->job->count($filter);
-    return $r;
-  }
-
-  /**
    * Returns up to the last five jobs by this user with option job status
    *
    * @param int $status job status

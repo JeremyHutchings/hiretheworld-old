@@ -77,7 +77,7 @@
                 </thead>
                 <tbody>
                   <tr>
-                    <td><?= $job->terms('short') ?></td>
+                    <td><?= ($job->budget == null) ? 'Flexible' : $job->terms('short') ?></td>
                     <td><?= $job->numberOfCandidates('active') ?></td>
                     <td class = "last-child"><?= $job->lastActivity() ?></td>
                   </tr>
