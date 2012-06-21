@@ -13,9 +13,8 @@
           <?= $this->load->view('forms/new_job_registration') ?>
         </div>
       <? if($needsToPay): ?>
-        <br />
-        <div class="span-13 prepend-top append-bottom checkbox">
-          <div class="span-9 first align-right left">
+        <div class="span-13 prepend-top-large append-bottom checkbox">
+          <div class="span-9 first left">
               <?= form_label('I understand my payment method will be charged <span class="bold total">' . money( $total ) . '</span>', 'agree') ?>
           </div>
           <div class="span-1 last">
@@ -24,7 +23,7 @@
           <div class="span-1 last">
               <?= zenhelp(false, 'Learn more about <a href="https://hiretheworld.zendesk.com/entries/21134383-payment-method-verification">verification</a>') ?>
           </div>
-          <div class="span-10 left align-right">
+          <div class="span-10 left">
               (This amount will appear as two charges on your credit card statement.  You will need to find and enter these two charges to finish verifying your payment method.)
           </div>
         </div>

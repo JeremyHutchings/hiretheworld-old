@@ -462,6 +462,7 @@ $(function() {
 
                 // Make sure the email address field is not focused on by default
                 $('#email_address').blur();
+                notsuck($('#email_address'));
               },
               onClose: function()
               {
@@ -630,6 +631,7 @@ $(function() {
 
         // Don't focus on the email by default
         $('#email_address').blur();
+        notsuck($('#email_address'));
       }
     });
 
