@@ -212,7 +212,7 @@
         <img class="type" src="<?= site_url('application/images/widget/dashboard-widgets-jobs.png')?>" alt="" />
         <h4>Projects I Am Managing
         <span class="status">
-          ( <?= $fr_user->numberOfJobs('draft', true); ?> Draft
+          ( <?= $fr_user->numberOfJobs('draft', true) + $fr_user->numberOfJobs('invited_draft', true); ?> Draft
           <span class="divide"></span>
           <?= $fr_user->numberOfJobs('active', true); ?> Active
           <span class="divide"></span>
