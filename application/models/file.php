@@ -424,7 +424,7 @@ class File extends BaseModel
     {
       $mime_type = $extensions[$extension];
     }
-    elseif ($mime_type == "application/pdf" && $extension == ".ai")
+    elseif ($mime_type == "application/pdf" && $extension == "ai")
     {
       $mime_type = "application/illustrator";
     }
