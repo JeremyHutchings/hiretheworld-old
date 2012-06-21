@@ -565,10 +565,5 @@ Email='.$this->auth_user->email_address;
       break;
     }
   }
-
-  function viewPost()
-  { 
-    echo json_encode($this->input->post());
-  }
 }
 ?>

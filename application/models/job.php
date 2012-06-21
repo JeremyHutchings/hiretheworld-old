@@ -551,7 +551,6 @@ class Job extends BaseProject
   {
     return $this->getRelatedModel('category', 'category_id');
   }
-
   /**
    * Returns skills listed for this job.
    *
@@ -1691,7 +1690,7 @@ class Job extends BaseProject
    */
   public function project_get_subcategory_id()
   {
-    return $this->subcategory_id;
+    return $this->category_id;
   }
 
   /**
