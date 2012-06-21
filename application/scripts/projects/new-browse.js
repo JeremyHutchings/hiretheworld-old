@@ -133,4 +133,210 @@ $(function () {
 
   update(base_url + $('input[name="page_number"]').val() + '/');
 
+  /*For old filter compaitibility */
+
+  $('#user-filters a[id]').each(function(){
+    var id = $(this).attr('id');
+    $(this).qtip({
+      content: $('.qtip-content-' + id).html(),
+      position: {
+        my: 'right center',
+        at: 'left center'
+      },
+      hide: {
+        fixed: true,
+        delay: 100
+      },
+      events: {
+        hide: function() {
+          $('input', $(this)).hide();
+        }
+      }
+    });
+  });
+  
+  $('a.delete-filter').live('click', function(ev) {
+    ev.preventDefault();
+
+    var id = $(this).attr('href');
+    $("#browse .confirm-delete-dialog").clone().dialog({
+      resizable: false,
+      modal: true,
+      buttons: {
+        Cancel: function() {
+          $(this).dialog('destroy');
+        },
+        Ok: function() {
+          $.getJSON(
+            $('#base_url').val() + 'projects/deleteFilter', {
+              id: id
+            },
+            function(data) {
+              if (data === true) {
+                $('#' + id).closest('span').remove();
+                $('div.qtip-content-' + id).remove();
+              }
+            });
+
+          $(this).dialog('destroy');
+        }
+      }
+    });
+
+  });
+
+  var form = $('#user-filters').closest('form');
+  form.submit(function(ev) {
+    ev.preventDefault();
+  });
+  form.validate({
+    rules: {
+      filter_name: {
+        remote:
+        {
+          url: $('#base_url').val() + 'validate/filterName',
+          type: 'get',
+          data:
+          {
+            filter_id: function()
+            {
+              return $('#user-filters-rename').attr('_id');
+            },
+            filter_name: function()
+            {
+              return $('#user-filters input[name="filter_name"]').val();
+            }
+          }
+        }
+      }
+    },
+    messages: {
+      filter_name: {
+        remote: 'You already have a filter with that name.'
+      }
+    },
+    errorPlacement: function(error, element) {
+      error.appendTo($('#user-filters-rename').closest('div'));
+    }
+  });
+
+  $('a.rename-filter').live('click', function(ev){
+    ev.preventDefault();
+
+    var id = $(this).attr('href');
+    var rename_filter = $('#' + id);
+    var input = $('#user-filters-rename input[type=text]');
+    var rename_filter_block = $('#user-filters-rename');
+    var last_id = rename_filter_block.attr('_id');
+
+    if (last_id)
+    {
+      $('#' + last_id).closest('span').show();
+    }
+
+    rename_filter.closest('span').hide().after(rename_filter_block.attr('_id', id).show());
+    $('div.qtip').hide();
+
+    input.val(rename_filter.text()).removeData('previousValue').valid();
+    input.focus();
+  });
+
+  $('a.new-name-filter').live('click', function(ev){
+    ev.preventDefault();
+    var parent = $('#user-filters-rename');
+    var id = parent.attr('_id');
+    var input = $('#user-filters-rename input[type=text]');
+
+    if ( form.valid() ) {
+      $.getJSON($('#base_url').val() + 'projects/renameFilter', {
+        id: id,
+        name: input.val()
+      },
+      function(data) {
+        if (data.response === true) {
+          var rename_filter = $('#' + id);
+          rename_filter.html(input.val()).attr('href', data.new_url).closest('span').show();
+          parent.hide();
+          qtips();
+        }
+      });
+    }
+
+  });
+
+  $('a.new-name-cancel').live('click', function(ev) {
+    ev.preventDefault();
+
+    var parent = $('#user-filters-rename');
+    var id = parent.attr('_id');
+    var rename_filter = $('#' + id);
+
+    rename_filter.closest('span').show();
+    parent.hide();
+    qtips();
+  });
+
+  $('#user-filters-rename input').keyup(function(ev) {
+    if (ev.which == 27)
+    {
+      var parent = $(this).closest('div');
+      var id = parent.attr('_id');
+      var rename_filter = $('#' + id);
+
+      parent.hide();
+      rename_filter.closest('span').show();
+    }
+    else if (ev.which == 13)
+    {
+      ev.preventDefault();
+      $('#user-filters-rename a.new-name-filter').click();
+    }
+
+  });
+
+  $('.subscribe-link').live('click', function(ev) {
+    ev.preventDefault();
+
+    var subscribe_link = $(this);
+    var email_placeholder = $('.user-filter-email-icon-placeholder', subscribe_link);
+    var url = subscribe_link.attr('href');
+    var new_url, new_text, new_email_class, current_text, next_src, id;
+    id = $(this).attr('filter_id');
+
+    $.getJSON( url, function( data ) {
+      if( data.response === true ) {
+        new_url = subscribe_link.attr('next_url');
+        new_text = subscribe_link.attr('next_text');
+        container = $('#' + id).closest('span');
+        next_src = $('img.sub-icon', container).attr('next_src');
+        current_text = $('.email-text', subscribe_link).text();
+        subscribe_link.attr('next_url', subscribe_link.attr('href'));
+        subscribe_link.attr('href', new_url);
+        subscribe_link.attr('next_text', current_text);
+        $('img.sub-icon', container).attr('next_src', $('img.sub-icon', container).attr('src'));
+        $('img.sub-icon', container).attr('src', next_src);
+        $('.email-text', subscribe_link).text(new_text);
+
+        current_email_class = email_placeholder.attr('current_email_class');
+        new_email_class = email_placeholder.attr('next_email_class');
+        email_placeholder.removeClass('email-on email-off');
+        email_placeholder.addClass(new_email_class);
+        email_placeholder.attr('current_email_class', new_email_class);
+        email_placeholder.attr('next_email_class', current_email_class);
+      }
+    });
+  });
+
+  $('.subscribe-button').live('click', function(ev) {
+    ev.preventDefault();
+
+    var subscribe_link = $(this);
+
+    $.getJSON( url, function( data ) {
+      if( data.response === true ) {
+        subscribe_link.hide();
+      }
+    });
+  });
+
 });

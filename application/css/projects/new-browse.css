@@ -116,3 +116,78 @@
 #browse .top-controls {
   margin-bottom:10px;
 }
+
+/* for old filter compatibility */
+
+#browse .filter-form .action-right {
+  margin-top: 30px;
+}
+
+.user-filter-icon-divider
+{
+  display: block;
+  float: left;
+  height: 16px;
+  font-size: 12px;
+  padding: 2px 6px 2px 6px;
+}
+.user-filter-pencil-icon-placeholder
+{
+  display: block;
+  float: left;
+  background: url('/application/images/icon/pencil.png') no-repeat;
+  width: 12px;
+  height: 16px;
+  padding-top: 2px;
+}
+.user-filter-delete-icon-placeholder
+{
+  display: block;
+  float: left;
+  background: url('/application/images/icon/list-item-delete.png') no-repeat;
+  background-position:center;
+  width: 12px;
+  height: 16px;
+  padding-top: 2px;
+}
+.user-filter-email-icon-placeholder
+{
+  display: block;
+  float: left;
+  width: 93px;
+  height: 16px;
+  padding-top: 2px;
+}
+.user-filter-email-icon-placeholder .email-text
+{
+  display:block;
+}
+.email-on
+{
+  background: url('/application/images/icon/list-item-email.png') no-repeat;
+  background-position:right;
+}
+.email-off
+{
+  background: url('/application/images/icon/list-item-email-off.png') no-repeat;
+  background-position:right;
+}
+img.sub-icon
+{
+  margin-right: 5px;
+  vertical-align:middle;
+}
+
+#default-filters h4,
+#user-filters h4 {
+  margin-bottom: 8px;
+  color: #555555;
+}
+#user-filters h4 {
+  margin-top: 40px;
+}
+#default-filters span,
+#user-filters span
+{
+  margin-bottom: 5px;
+}

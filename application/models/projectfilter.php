@@ -183,6 +183,18 @@ class ProjectFilter extends BaseModel
           return true;
         }
         break;
+      case 'userfilter':
+        $userFilter = explode('-', $typedName[1], 2);
+        if(!empty($userFilter))
+        {
+          $userFilter = $this->db->join('users', 'users_filters.user_id = users.id')->where(array('users.user_name' => $userFilter[0], 'name' => $userFilter[1]))->get('users_filters')->row();
+          if(!empty($userFilter))
+          {
+            $this->makeFromUserFilter($userFilter);
+            return true;
+          }
+        }
+        break;
 
       case 'freelance':
         $name = $typedName[1];
@@ -230,6 +242,11 @@ class ProjectFilter extends BaseModel
         break;
       case 'FREELANCE':
         $this->categories = json_encode(array('all' => 'all'));
+        break;
+      case 'OPEN':
+        $this->categories = json_encode(array('all' => 'all'));
+        $this->contest_types = json_encode(array('design' => 'design'));
+        $this->status = json_encode(array('2' => '2', '4' => '4'));
         break;
       default:
         $this->name = 'ALL';
@@ -337,6 +354,66 @@ class ProjectFilter extends BaseModel
 
   public function makeFromUserFilter($userFilter)
   {
+    $ci = &get_instance();
+    $ci->load->model_only(array('UserFilter'));
 
+    if(!empty($userFilter->subcategory_list_contest))
+    {
+      $contestCategories = json_decode($userFilter->subcategory_list_contest, true);
+      if(isset($contestCategories[0]))
+      {
+        $contest_types = array('design' => 'design');
+      }
+      else
+      {
+        $contest_types = array();
+        if(!empty($contestCategories[3]))
+        {
+          if($contestCategories[3] == 3)
+          {
+            $contest_types = array('design' => 'design');
+          }
+          else
+          {
+            foreach ($contestCategories[3] as $typeArray) {
+              $contest_types = $contest_types + $typeArray;
+            }
+          }
+        }
+      }
+      $this->contest_types = json_encode($contest_types);
+    }
+
+    if(!empty($userFilter->subcategory_list_freelance))
+    {
+      $freelanceCategories = json_decode($userFilter->subcategory_list_freelance, true);
+      if(isset($freelanceCategories[0]))
+      {
+        $this->categories = json_encode(array('all' => 'all'));
+      }
+      elseif(!empty($freelanceCategories))
+      {
+        $this->categories = json_encode($freelanceCategories);
+      }
+    }
+
+    if(!empty($userFilter->amount_low) && $userFilter->amount_low >= 0)
+      $this->min_budget = $userFilter->amount_low;
+
+    if(!empty($userFilter->amount_high) && $userFilter->amount_high >= 0)
+      $this->max_budget = $userFilter->amount_high;
+
+    if(!empty($userFilter->global_status_mask))
+    {
+      if($userFilter->global_status_mask == UserFilter::getStatusGroup('OPEN'))
+      {
+        $this->status = json_encode(array(2 => 2, 4 => 4));
+      }
+      elseif($userFilter->global_status_mask == UserFilter::getStatusGroup('CLOSE'))
+      {
+        $this->status = json_encode(array(8 => 8, 16 => 16));
+      }
+    }
+    return $this;
   }
 }
