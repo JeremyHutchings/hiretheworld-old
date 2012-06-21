@@ -151,9 +151,9 @@
       if (!in_array($table, $views))
       {
         $ignored[] = $table;
-        $ignore_table[] = "--ignore-table $db_name_local.$table";
       }
 
+      $ignore_table[] = "--ignore-table $db_name_local.$table";
     }
 
   }
