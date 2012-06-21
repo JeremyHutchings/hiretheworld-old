@@ -122,11 +122,17 @@
     if
     (
       preg_match('/^GDN_/', $table) ||
-      preg_match('/^bp_/', $table) ||
+      //preg_match('/^bp_/', $table) ||
       preg_match('/^vt_/', $table) ||
       preg_match('/^wp_/', $table) ||
       preg_match('/^tmp_/', $table) ||
-      preg_match('/^sessions$/', $table)
+      preg_match('/^comments$/', $table) ||
+      preg_match('/^messages$/', $table) ||
+      preg_match('/^notifications$/', $table) ||
+      preg_match('/^users_email_referrals$/', $table) ||
+      preg_match('/^users_filters$/', $table) ||
+      preg_match('/^sessions$/', $table) ||
+      preg_match('/^system_log$/', $table)
     )
     {
       $ignored[] = $table;
