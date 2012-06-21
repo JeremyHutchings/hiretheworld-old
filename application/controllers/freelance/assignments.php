@@ -682,7 +682,7 @@ class Assignments extends CI_Controller
         // the total time for this interval.
         if( (isset($message->end_timestamp) && isset($message->start_timestamp)) || $message->type == WorkDiary::$_TYPES['auto'] )
         {
-          // If the message is an auto update with no start/end timestamp we use 
+          // If the message is an auto update with no start/end timestamp we use
           // the recorded interval for that update [Controller screenshot settings
           //but freelance did not take a screenshot]
           if( $message->type == WorkDiary::$_TYPES['auto'] && !isset($message->start_timestamp) )
@@ -893,7 +893,7 @@ class Assignments extends CI_Controller
       $this->assignment->adjustUpdates();
 
       $success = true;
-      $data['workload'] = $workload;
+      $data['workload'] = (int)$workload;
     }
 
     if( $isAjax )
