@@ -45,7 +45,7 @@ $(function() {
         maxWidth: 120
       });
       $.ajaxFileUpload({
-        url: $("#base_url").val() + "viral-contests/entries/setThumbnail/" + $('input[name="contest_id"]').val(),
+        url: $("#base_url").val() + "viral-contests/entries/setThumbnail/" + $('input[name="contest_id"]').val() + '/',
         secureuri: true,
         fileElementId: "thumbnail",
         dataType: "json",

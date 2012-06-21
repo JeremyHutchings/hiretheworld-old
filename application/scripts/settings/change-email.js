@@ -1,7 +1,7 @@
 function newEmail(ev) {
   /* Popup for changing email */
   ev.preventDefault();
-  $.get('/settings/newEmail', function(data) {
+  $.get('/settings/newEmail/', function(data) {
     $.fallr('show', {
       icon    : 'info',
       position: 'center',
@@ -57,7 +57,7 @@ function changeEmail(){
     var url = $('#base_url').val() + 'validate/unique/email_address/?email_address=' + $('input[name="email_addr"]').val();
     $.get(url, function(data){
       if(data == 'true'){
-        var url = $('#base_url').val() + 'settings/changeEmail';
+        var url = $('#base_url').val() + 'settings/changeEmail/';
         $('form#change-email-form').ajaxSubmit({
           url: url,
           dataType : 'text',
