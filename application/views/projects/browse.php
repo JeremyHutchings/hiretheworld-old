@@ -200,14 +200,7 @@
       </div>
     <? endif ?>
     <?= form_close() ?>
-    <div class="span-14 last" id="list">
-      <?
-        // include the first page in the original render instead of
-        // pulling it in through ajax
-        $update_data['embedded'] = true;
-        $this->load->view($update_view, $update_data);
-      ?>
-    </div>
+
     <div id="filters-sidebar" class="span-4 last">
       <input id="search_term" value="<?= $search_term ?>" class="hidden" />
       <div class="span-4 last">
@@ -333,6 +326,14 @@
           </div>
         </div>
       <? endif ?>
+    </div>
+    <div class="span-14 last" id="list">
+      <?
+        // include the first page in the original render instead of
+        // pulling it in through ajax
+        $update_data['embedded'] = true;
+        $this->load->view($update_view, $update_data);
+      ?>
     </div>
   </div>
 </div>

@@ -2,7 +2,7 @@
 <hr style="border: 0; color:#dfdfdf; background-color:#dfdfdf; height:3px; margin-top:0" />
 <p>Congratulations <?= $user->_html->first_name ?>!</p>
 <p>
-  Your have won an award for the "<?= $project->_html->name ?>" contest hosted by <?= $project->owner()->_html->displayName() ?>. Take a bow, you've earned it.
+  Your have won an award for the "<?= $project->_html->name ?>" contest hosted by <?= $project->owner()->_html->displayName(true, false) ?>. Take a bow, you've earned it.
 </p>
 <? if( $project->prize($prize_rank)->amount >= $minimum_prize && !$project->refunded ): ?>
   <p>

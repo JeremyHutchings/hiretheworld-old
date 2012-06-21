@@ -36,7 +36,7 @@
     <? else: ?>
     <meta property="og:type" content="website" />
     <? endif ?>
-    <meta property="og:url" content="<?= current_url() ?>" />
+    <meta property="og:url" content="<?= current_page() ?>" />
     <meta property="og:site_name" content="HiretheWorld" />
     <meta property="og:description" content="<?= !empty($og_description)? $og_description : $page_description ?>" />
     <? $fb_config = config_item('facebook'); ?>
@@ -168,5 +168,8 @@
     </script>
     <? include('analytics/body_bottom.php');?>
     <? include('social-widgets/init.php'); ?>
+    <? if( ENVIRONMENT !== 'testing' && ($this->auth_user->isClient() || (!empty($showOlark) && $showOlark)) ): ?>
+      <? include('application/views/includes/olark.php'); ?>
+    <? endif ?>
   </body>
 </html>
