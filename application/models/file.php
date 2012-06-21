@@ -760,7 +760,7 @@ class File extends BaseModel
       unlink($this->temp_path);
       // remove empty folder
       $pinfo = pathinfo($this->temp_path);
-      if(!preg_match('/\/tmp\/?$/, '$pinfo['dirname']) && count(scandir($pinfo['dirname'])) <= 2)
+      if(!preg_match('/\/tmp\/?$/', $pinfo['dirname']) && count(scandir($pinfo['dirname'])) <= 2)
       {
         rmdir($pinfo['dirname']);
       }
