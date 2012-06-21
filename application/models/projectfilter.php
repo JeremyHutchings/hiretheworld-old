@@ -30,6 +30,8 @@ class ProjectFilter extends BaseModel
   var $max_budget;
   /** @var string - json object */
   var $status;
+  /** @var string */
+  var $search_term;
 
   // Any NON-DB Attribute MUST start with _
   /** @var string table name */
@@ -135,6 +137,11 @@ class ProjectFilter extends BaseModel
       $this->db->where_in('projects.project_global_status', array(2, 4, 8, 16));
     }
 
+    if(!empty($this->search_term))
+    {
+      $this->db->where('projects.project_name LIKE "%'.$this->search_term.'%"');
+    }
+
   }
 
   public function getProjects($offset = 0, $limit = 10)
@@ -194,6 +201,13 @@ class ProjectFilter extends BaseModel
             return true;
           }
         }
+        break;
+
+        case 'search':
+        $this->search_term = $typedName[1];
+        $this->categories = json_encode(array('all' => 'all'));
+        $this->contest_types = json_encode(array('design' => 'design'));
+        return true;
         break;
 
       case 'freelance':
@@ -330,6 +344,9 @@ class ProjectFilter extends BaseModel
     {
       $this->status = json_encode(array(8 => 8, 16 => 16));
     }
+
+    if(!empty($post['search-term']))
+      $this->search_term = $post['search-term'];
 
     return $this;
   }

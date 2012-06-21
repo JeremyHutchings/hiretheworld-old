@@ -29,9 +29,8 @@
       <? endif ?>
     </div>
     <div id="filters-sidebar" class="span-4 last">
-      <input id="search_term" value="<?= $search_term ?>" class="hidden" />
-      <div class="span-4 last hidden">
-        <?= form_input( array('name'=>'search_projects', 'id'=>'search_projects', 'placeholder'=>'Search Projects', 'class'=>'span-4') ) ?>
+      <div class="span-4 last">
+        <?= form_input( array('name'=>'search_projects', 'id'=>'search_projects', 'placeholder'=>'Search Projects', 'class'=>'span-4', 'value' => $filter->search_term) ) ?>
       </div>
       <? if ($this->auth_user->exists()): ?>
         <?= form_open('edit-filter-form') ?>

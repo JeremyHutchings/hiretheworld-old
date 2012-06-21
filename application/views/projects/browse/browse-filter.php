@@ -15,6 +15,7 @@
   <div class="portalContent">
     <div class="filters">
       <?= form_open('#',array('id' => 'filter-form')) ?>
+      <?= form_hidden('search-term', $filter->search_term) ?>
       <div class="filter top">
         <div class="filterHead">
           Contests

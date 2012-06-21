@@ -131,6 +131,14 @@ $(function () {
     $('#budget-range-values').html(minlbl + ' - ' + maxlbl);
   }
 
+  $('#search_projects').live('keyup', function(ev) {
+    if( ev.keyCode == 13 ) {
+      $('input[name="search-term"]').val($(this).val());
+      update(base_url + '1/');
+      $(this).focus();
+    }
+  });
+
   update(base_url + $('input[name="page_number"]').val() + '/');
 
   /*For old filter compaitibility */

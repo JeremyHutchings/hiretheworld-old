@@ -10,6 +10,7 @@ CREATE TABLE `project_filters` (
   `min_budget` INT(11) NOT NULL DEFAULT '0',
   `max_budget` INT(11) NOT NULL DEFAULT '5000',
   `status` TEXT DEFAULT NULL,
+  `search_term` TEXT DEFAULT NULL,
   PRIMARY KEY (`id`),
   KEY `user_id` (`user_id`)
 );
