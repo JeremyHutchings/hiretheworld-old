@@ -135,14 +135,15 @@
 
   }
 
-  // mysqldump with missing ignore tables
-  $ignore_table_str = join(' ', $ignore_table);
-  passthru("$MYSQLDUMP $MYSQL_LOGIN $args_str $ignore_table_str $db_name_local $arg_tables_str");
-
   // mysqldump with ignore tables, but no data
+  // - these tables have to exist first
   if (!empty($ignored))
   {
     $ignored_str = join(' ', $ignored);
     passthru("$MYSQLDUMP $MYSQL_LOGIN $args_str --no-data $db_name_local $arg_tables_str $ignored_str");
   }
+
+  // mysqldump with missing ignore tables
+  $ignore_table_str = join(' ', $ignore_table);
+  passthru("$MYSQLDUMP $MYSQL_LOGIN $args_str $ignore_table_str $db_name_local $arg_tables_str");
 ?>
