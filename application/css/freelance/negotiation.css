@@ -282,3 +282,8 @@
 #content.negotiation label {
   font-weight: normal;
 }
+
+div #player, div #fancybox-outer{
+  width: 640px;
+  height: 360px;
+}
