@@ -1,17 +1,19 @@
 $(function()
 {
+  var ipcon="";
+
   /* Form validation rules */
   $('form#setting-form').validate({
     rules: {
       first_name: {
         required: true,
         minlength: 2,
-        alpha: true
+        names: true
       },
       last_name: {
         required: true,
         minlength: 2,
-        alpha: true
+        names: true
       },
       number: {
         minlength: 4,
@@ -89,11 +91,41 @@ $(function()
     $('form#setting-form').submit();
   });
 
-  $('select[name="country_id"]').change(changeCountry);
+  $('select[name="country_id"]').change(function(ev) {
+    var state_div = $('#state-div'),
+        url = $('#base_url').val()+'ajax/provinces/'+$(this).val()+'/';
+    $.getJSON(url, function(data) {
+      if ( data.length > 0 ) {
+        var options = '<select name="state" class="required account-info cc-info"><option value="">Select One ...</option>';
+        for ( i = 0; i < data.length; i++ ) {
+          options += '<option value="'+data[i].code+'">'+data[i].name+'</option>';
+        }
+        options += '</select><span style = "color: red;"> *</span>';
+        state_div.html(options);
+        state_div.children('select').autoFill( { type : 'province' } );
+        state_div.children('select').focus();
+      } else {
+        var input = $('<input type="text" name="state" class="account-info cc-info" maxlength = "50" />');
+        state_div.html('');
+        $('#state-div').append(input);
+
+        if (ipcon == $('select[name="country_id"]').val())
+        {
+          input.autoFill( { type : 'province' } );
+        }
+        state_div.children('input').focus();
+      }
+    });
+  });
 
   $('select[name="country_id"]').change(function(ev) {
+    if (ipcon == '')
+    {
+      ipcon = $('select[name="country_id"]').val();
+    }
     fillCountryCode($(this).val());
   });
+
   if( $('select[name="country_id"]').val() == '' ) {
     $('select[name="country_id"]').autoFill( {callChange : true, useID : true } );
   }

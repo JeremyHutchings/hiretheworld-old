@@ -201,7 +201,7 @@ $(function(){
     });
     $('input[name="draft"]').val(1);
     $('form#application').ajaxSubmit({
-      url: baseURL+'freelance/applications/ajaxSave',
+      url: baseURL+'freelance/applications/ajaxSave/',
       dataType: 'json',
       success: function(data) {
 
@@ -222,7 +222,7 @@ $(function(){
     });
     $('input[name="draft"]').val(1);
     $('form#application').ajaxSubmit({
-      url: baseURL+'freelance/applications/ajaxSave',
+      url: baseURL+'freelance/applications/ajaxSave/',
       dataType: 'json',
       success: function(data) {
         if(data.success)

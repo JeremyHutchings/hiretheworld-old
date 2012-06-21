@@ -325,7 +325,7 @@ class Entries extends CI_Controller {
       $data['page'] = 'entries';
       $data['mktBanner'] = false;
 
-      $data['canonical'] = current_url();
+      $data['canonical'] = current_page();
       $data['assets'] = get_assets('entries/view');
       // $data['robots'] = 'noindex';
       $data['view'] = 'entries/view';

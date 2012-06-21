@@ -26,6 +26,9 @@ $(function()
             drop_down.append('<option value="'+data[i].id+'">'+data[i].credentials+'</option>');
         }
       });
+
+      $('div#fee').text('--');
+      notsuck($('input[name="sub_amount"]'));
     }
   });
   $('select[name="method_id"]').live('change', function(ev) {
@@ -50,7 +53,7 @@ $(function()
     var amount = $('input[name="sub_amount"]').val();
     var fee = $('input[name="fee"][type="hidden"]').val();
     var total = parseFloat(amount) + parseFloat(fee);
-    if( isNaN(total) )
+    if( isNaN(total) || total < 0 )
       total = 0;
     $('input[name="amount"][type="hidden"]').val(total);
     $('div#total').text('$'+total.toFixed(2));
