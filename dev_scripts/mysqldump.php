@@ -135,12 +135,11 @@
 
   }
 
-  // mysqldump with ignore tables, but no data
-  // - these tables have to exist first
+  // mysqldump with no data to initialize the database in case any views
+  // rely on existing tables
   if (!empty($ignored))
   {
-    $ignored_str = join(' ', $ignored);
-    passthru("$MYSQLDUMP $MYSQL_LOGIN $args_str --no-data $db_name_local $arg_tables_str $ignored_str");
+    passthru("$MYSQLDUMP $MYSQL_LOGIN $args_str --no-data $db_name_local");
   }
 
   // mysqldump with missing ignore tables
