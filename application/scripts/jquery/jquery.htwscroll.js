@@ -14,6 +14,8 @@
         scroller_color: '#000',
         scroller_opacity: 0.4,
         scroller_border_radius: '5px',
+        text_highlight_sensitivity: 1.5,
+        always_show_scrollbar: true,
         z_index: '19'
       };
 
@@ -27,10 +29,12 @@
             queueHide,
             barHeight,
             wheel_step = 15,
+            highlightInterval = null,
+            mouse_x,
+            mouse_y,
             me = $(this);
 
         htw_scroll.delta = 0;
-
 
         var scrollWrapper = $('<div></div>').css(
         {
@@ -92,7 +96,9 @@
           stop: function()
           {
             isDragg = false;
-            hideBar();
+
+            if( !options.always_show_scrollbar )
+              hideBar();
           },
           drag: function()
           {
@@ -104,7 +110,9 @@
         {
           showBar();
         }, function() {
-          hideBar();
+
+          if( !options.always_show_scrollbar )
+            hideBar();
         });
 
         scroller.hover(function()
@@ -121,7 +129,9 @@
         }, function()
         {
           isOverPanel = false;
-          hideBar();
+
+          if( !options.always_show_scrollbar )
+            hideBar();
         });
 
         var _mouseWheel = function(ev)
@@ -208,6 +218,103 @@
 
         attachWheel();
 
+        /**
+         * Checks to see if user has highligted something.
+         * if so checks the mouse position to see which direction to scroll to.
+         */
+        var _highlight = function()
+        {
+          var has_selection = false;
+
+          if( typeof window.getSelection != 'undefined' )
+          {
+            var sel = window.getSelection();
+            if (sel.rangeCount > 0)
+            {
+              var range = sel.getRangeAt(0);
+              if (range.toString())
+              {
+                has_selection = true;
+              }
+            }
+          }
+          else if (typeof document.selection != "undefined")
+          {
+            var sel = document.selection;
+            if (sel.type == "Text")
+            {
+              var textRange = sel.createRange();
+              if (textRange.text != "")
+              {
+                has_selection = true;
+              }
+            }
+          }
+
+          if( has_selection )
+          {
+            var offset = me.offset();
+            var height = me.height();
+
+            if( mouse_y < (offset.top + 5) )
+            {
+              scroll(0, -1 * options.text_highlight_sensitivity, true);
+            }
+            else if ( mouse_y > (offset.top + height - 5) )
+            {
+              scroll(0, options.text_highlight_sensitivity, true); 
+            }
+          }
+        }
+
+        /**
+         * If we have a interval remove it on mouseup
+         */
+        var _mouseup = function()
+        {
+          if( highlightInterval )
+          {
+            clearInterval(highlightInterval);
+            highlightInterval = null;
+          }
+        };
+
+        me.mousedown(function(ev)
+        {
+          // Make sure we don't recreate the interval
+          _mouseup();
+          highlightInterval = setInterval(function(){_highlight()}, 100);
+        });
+
+        // We need to attach the mouseup event to the document becasue IE does not
+        // fire mouse up even if mouse is moved out of the box and then released
+        var attachMouseUp = function()
+        {
+          if( window.addEventListener )
+          {
+            this.addEventListener('DOMMouseUp', _mouseup, false);
+            this.addEventListener('mouseup', _mouseup, false);
+          }
+          else
+          {
+            document.attachEvent("onmouseup", _mouseup);
+          }
+        }
+
+        attachMouseUp();
+
+        /**
+         * Need to keep track of the mouse position when highlighting
+         */
+        me.mousemove(function(ev)
+        {
+          if( highlightInterval )
+          {
+            mouse_x = ev.pageX;
+            mouse_y = ev.pageY;
+          }
+        });
+
         var showBar = function()
         {
           barHeight = Math.max((me.outerHeight() / me[0].scrollHeight) * me.outerHeight(), parseInt(options.scroller_min_height));
@@ -223,16 +330,19 @@
           scroller.stop(true, true).fadeIn('fast');
         }
 
+        showBar();
+
         var hideBar = function()
         {
-            queueHide = setTimeout(function()
-            {
-                if ( !isOverBar && !isDragg )
-                {
-                  scroller.fadeOut('slow');
-                }
-            }, 200);
+          queueHide = setTimeout(function()
+          {
+              if ( !isOverBar && !isDragg )
+              {
+                scroller.fadeOut('slow');
+              }
+          }, 200);
         }
+
       });
 
       return this;

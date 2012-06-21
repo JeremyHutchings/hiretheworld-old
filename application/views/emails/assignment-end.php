@@ -5,7 +5,7 @@
 <? if ($user->owns($assignment->job())): ?>
   You have ended the project "<?= $assignment->application()->provider_title ?>" for the following reason: <?= $reason->_html->name ?>.
 <? else: ?>
-  <?= $assignment->client()->_html->displayName() ?> has ended the project "<?= $assignment->application()->_html->provider_title ?>" for the following reason: <?= $reason->_html->name ?>
+  <?= $assignment->client()->_html->displayName(true, false) ?> has ended the project "<?= $assignment->application()->_html->provider_title ?>" for the following reason: <?= $reason->_html->name ?>
 <? endif ?>
 </p>
 <? if(!$user->owns($assignment->job())): ?>

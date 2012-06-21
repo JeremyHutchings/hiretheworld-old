@@ -12,6 +12,13 @@
   margin: 0;
 }
 
+@-moz-document url-prefix() {
+  .content textarea.chat {
+    max-width: 895px;
+    padding-right: 0;
+  }
+}
+
 /* Padding for the comment sorting dropdown menus */
 .content .padding-dropDown
 {

@@ -9,6 +9,7 @@ var currentForm = {
 
 function updateSection(section, name, id) {
   id = id || '';
+  var idslash = (id != '') ? id + '/' : '';
 
   currentForm.name = name;
   currentForm.section = section;
@@ -16,7 +17,7 @@ function updateSection(section, name, id) {
 
   section.parents('div#section-container').find('div#add-message').hide();
 
-  $.get($('#base_url').val()+'users/edit_'+name+'/'+id, function(data)
+  $.get($('#base_url').val()+'users/edit_'+name+'/'+idslash, function(data)
   {
     section.removeClass('hidden').show().html(data);
 
@@ -67,7 +68,8 @@ function updateSection(section, name, id) {
 
 function deleteSection(name, section, id) {
   loader();
-  $.getJSON($('#base_url').val()+'users/delete_'+name+'/'+id, function(data){
+  var idslash = (id != '') ? id + '/' : '';
+  $.getJSON($('#base_url').val()+'users/delete_'+name+'/'+idslash, function(data){
     if(data.success == true)
     {
       if(name == 'skills')
@@ -366,7 +368,7 @@ function skillEditCSS(add) {
 
 // Update Functions
 function updateChecklist() {
-  $.get($('#base_url').val()+'users/updateChecklist', function(data) {
+  $.get($('#base_url').val()+'users/updateChecklist/', function(data) {
     $('div#checklist').html(data);
     $('li.checklist-item').slice(4).hide();
     var w = $(".progressFill").parent().width()*$("#completeness").val()/100.0;
@@ -375,7 +377,7 @@ function updateChecklist() {
 }
 
 function updateFeaturedPortfolio() {
-  $.get($('#base_url').val()+'users/updateFeaturedPortfolio', function(data) {
+  $.get($('#base_url').val()+'users/updateFeaturedPortfolio/', function(data) {
     $('div#portfolio-sidebar-container').html(data);
   });
 }
@@ -391,7 +393,7 @@ function convertDates() {
 };
 
 function updateFeaturedSkills() {
-  $.get($('#base_url').val()+'users/addFeaturedSkill', function(data){
+  $.get($('#base_url').val()+'users/addFeaturedSkill/', function(data){
     $('div#featured-skills-container').html(data);
   });
 }
@@ -435,7 +437,7 @@ $(function(){
   // Avatar
   $('#avatar-container a').live('click', function(ev){
     ev.preventDefault();
-    $.get('/users/avatarUpload', function(data) {
+    $.get('/users/avatarUpload/', function(data) {
       $.fallr('show', {
         icon    : 'none',
         position: 'center',
@@ -580,7 +582,7 @@ $(function(){
     var section = $(this).parent().attr('id');
     var level = $(this).attr('value');
     var self = $(this);
-    $.get($('#base_url').val()+'users/changePrivacyLevel/'+ section +'/'+level, function(data){
+    $.get($('#base_url').val()+'users/changePrivacyLevel/'+ section +'/'+level+'/', function(data){
       if(data == 1)
       {
         self.parent().hide().find('div').removeClass('black');
@@ -603,7 +605,7 @@ $(function(){
     var nextposition = Number(position) + 1;
     var element1 = $(this).parents('div#section-container');
     var element2 = element1.next('div#section-container');
-    $.get($('#base_url').val()+'users/changeSectionOrder/'+position+'/'+nextposition, function(data){
+    $.get($('#base_url').val()+'users/changeSectionOrder/'+position+'/'+nextposition+'/', function(data){
       if(data == 1){
         element2.insertBefore(element1);
         element1.find('input[name="sort_order"]').val(nextposition);
@@ -628,7 +630,7 @@ $(function(){
     var nextposition = Number(position) - 1;
     var element1 = $(this).parents('div#section-container');
     var element2 = element1.prev('div#section-container');
-    $.get($('#base_url').val()+'users/changeSectionOrder/'+position+'/'+nextposition, function(data){
+    $.get($('#base_url').val()+'users/changeSectionOrder/'+position+'/'+nextposition+'/', function(data){
       if(data == 1){
         element1.insertBefore(element2);
         element1.find('input[name="sort_order"]').val(nextposition);

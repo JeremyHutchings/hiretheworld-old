@@ -119,7 +119,7 @@ $(function()
   $('.login-btn').live('click', function()
   {
     $.ajax({
-      url: '/users/processLogin/false/true',
+      url: '/users/processLogin/false/true/',
       data: $('form#login-form').serialize(),
       type: 'POST',
       dataType: 'json',

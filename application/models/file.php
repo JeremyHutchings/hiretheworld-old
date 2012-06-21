@@ -424,6 +424,10 @@ class File extends BaseModel
     {
       $mime_type = $extensions[$extension];
     }
+    elseif ($mime_type == "application/pdf" && $extension == "ai")
+    {
+      $mime_type = "application/illustrator";
+    }
 
     return $mime_type;
   }
@@ -669,9 +673,9 @@ class File extends BaseModel
     $this->source_id = $sourceId;
     $this->owner_id = $this->auth_user->id;
     $this->date = date('Y-m-d H:i:s');
-    $this->name = $file_data['orig_name'];
+    $this->name =  preg_replace('/[^a-zA-Z0-9_\-\.~\/]+/', '_', $file_data['orig_name']);
     $this->hashed_name = $file_data['file_name'];
-    $this->temp_path = $file_data['full_path'];
+    $this->temp_path =  $file_data['full_path'];
     $this->mime_type = $this->get_mime_by_info( $this->temp_path );
 
     // IF we're dealing with an image that's not a png,
@@ -754,6 +758,12 @@ class File extends BaseModel
       $this->routes->save();
 
       unlink($this->temp_path);
+      // remove empty folder
+      $pinfo = pathinfo($this->temp_path);
+      if(!preg_match('/\/tmp\/?$/', $pinfo['dirname']) && count(scandir($pinfo['dirname'])) <= 2)
+      {
+        rmdir($pinfo['dirname']);
+      }
     }
   }
 
@@ -836,7 +846,7 @@ class File extends BaseModel
     $ci = &get_instance();
     $ci->load->library('s3');
     $ci->load->helper('file');
-
+	
     // increase the memory limit by (n) times the file upload size
     // - n > 1: currently 3 because memory is not handled very
     //   efficiently
@@ -1181,7 +1191,7 @@ class File extends BaseModel
       $ret = $ci->s3->getObject($key, $this->type()->bucket);
       $ret = (array) simplexml_load_string($ret);
 
-      if( isset($ret['Code']) and $ret['Code'] == 'NoSuchKey' ) return false;
+      if( isset($ret['Code']) ) return false;
     }
 
     return true;

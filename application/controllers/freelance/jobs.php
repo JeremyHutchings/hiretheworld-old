@@ -94,7 +94,7 @@ class Jobs extends CI_Controller {
       $data['job'] = $this->job;
       $data['fileObj'] = $this->file;
 
-      $data['canonical'] = current_url();
+      $data['canonical'] = current_page();
       $data['assets'] = get_assets('freelance/jobs/view');
       $data['job_comments'] = $this->job->comments($this->auth_user->isModerator());
       $data['job_commentObject'] = $this->comment;
@@ -381,6 +381,7 @@ class Jobs extends CI_Controller {
     $this->load->model('province');
     // #3333 reverted
     $data['countries'] = prepare_for_dropdown( $this->country->all('object', array('name'=>'ASC')), 'name', 'code' );
+    $data['showOlark'] = true;
 
     $data['duration_types'] = $this->durations();
     $data['workload_types'] = $this->workloads();
@@ -471,13 +472,13 @@ class Jobs extends CI_Controller {
 
       $cookie = $this->input->cookie($cookie_name);
 
-      if( $cookie and $cookie_job = pre_ci_decode_decrypt_object( $cookie ) )
+      if(!$this->auth_user->isHacked() and !$this->auth_user->isAdministrator() and $cookie and $cookie_job = pre_ci_decode_decrypt_object( $cookie )  )
         $this->job->read( $cookie_job->id );
     }
 
     $this->job->populate( $this->input );
 
-    if( $this->auth_user->loggedIn() and !$this->job->owner()->exists() )
+    if( $this->auth_user->loggedIn() and !$this->job->owner()->exists())
       $this->job->owner_id = $this->auth_user->id;
 
     // Let's setup the features and budget types for this job

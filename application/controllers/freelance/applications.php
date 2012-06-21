@@ -672,6 +672,9 @@ class Applications extends CI_Controller
       $this->comment->date = date('Y-m-d H:i:s');
       $this->comment->toApplication($this->application);
 
+      // Update the activity date.
+      $this->application->saveActivity();
+
       if( !empty( $_FILES ) and !empty($_FILES['attachment']['name']) )
       {
         $has_files = true;
@@ -801,6 +804,62 @@ class Applications extends CI_Controller
 
     $this->load->view('ajax-response', array('data' => json_encode($ret)));
     return;
+  }
+
+  // The AJAX cover letter save function.  Called when editing a cover letter.
+  public function ajaxSaveCoverLetter()
+  {
+    $this->load->model('comment');
+    $this->application->read($this->input->post('application_id'));
+
+    $hired = ($this->application->is('hired') or $this->application->is('completed') or $this->application->is('finalized'));
+
+    if ($this->auth_user->exists() && $this->application->exists() && !$hired && ($this->application->provider_id == $this->auth_user->id))
+    {
+      $coverLetter = ( $this->input->post('cover_letter') !== false ) ? $this->input->post('cover_letter') : '';
+      $coverLetter = trim($coverLetter);
+      $this->application->saveCoverLetter($coverLetter);
+
+      $save_comment = ( !empty($coverLetter)  || (!empty( $_FILES ) and !empty($_FILES['attachment']['name'])) );
+
+      // Get latest comment
+      $comments = $this->comment->application($this->application, array('comments.date'=>'desc'), array('comments.user_id'=> $this->auth_user->id), 1);
+      if(count($comments) > 0)
+      {
+        $this->comment->load($comments[0]);
+      }
+      else
+      {
+        $this->comment->clear();
+        $this->comment->user_id = $this->auth_user->id;
+
+        if($save_comment)
+          $this->comment->toApplication($this->application);
+      }
+
+      $this->comment->date = date('Y-m-d H:i:s');
+      $this->comment->body = $coverLetter;
+
+      if( $save_comment )
+        $this->comment->save();
+
+      $ret = array('success' => true);
+
+      // Save file if necessary
+      if( !empty( $_FILES ) and !empty($_FILES['attachment']['name']) )
+      {
+        $this->load->model('file');
+        $ret = $this->file->upload('attachment', $this->comment, 'cf');
+      }
+
+      $this->load->view('ajax-response', array('data' => json_encode($ret)));
+    }
+
+    else
+    {
+      $ret = array('success' => false);
+      $this->load->view('ajax-response', array('data' => json_encode($ret)));
+    }
   }
 
   /**
@@ -1227,10 +1286,12 @@ class Applications extends CI_Controller
     if( $this->auth_user->owns($this->application) || $this->auth_user->owns($this->application->job()) )
     {
       // Can we make an offer on this application?
-      if( !$this->application->is('hired') and !$this->application->is('invited') and !$this->application->is('archived') )
+      if( !$this->application->is('hired') and !$this->application->is('invited') and !$this->application->is('archived') and !$this->application->is('completed') and !$this->application->is('finalized') )
       {
         $this->load->model('contract_terms');
         $terms = $this->input->post();
+
+        $last_terms = $this->application->terms();
 
         // Default to ~10 years if not set.
         $good_for = $this->input->post('good_for');
@@ -1257,18 +1318,58 @@ class Applications extends CI_Controller
         // If unlimited is selected for the limit to 0
         $workload = $terms['workload'];
         $workload_setting = $this->input->post('workload_setting');
-        if( !empty($workload_setting) )
+
+        // You have to own the job to be able to change the workload
+        if( !empty($workload_setting) && $this->auth_user->owns($this->application->job()) )
         {
           $workload = $workload_setting == 'u' ? 0 : $workload;
+        }
+        elseif ( !empty($workload_setting) )
+        {
+          $workload = $last_terms->workload;
+        }
+
+        // This saves a cover letter if it is included.
+        if (!$this->application->allowMessage($this->auth_user))
+        {
+          $coverLetter = ( $this->input->post('cover_letter') !== false ) ? $this->input->post('cover_letter') : '';
+          $coverLetter = trim($coverLetter);
+
+          $this->load->model('comment');
+
+          // Save a comment only if there is something to upload or there is a text
+          $save_comment = ( !empty($coverLetter) );
+
+          // Get latest comment
+          $comments = $this->comment->application($this->application, array('comments.date'=>'desc'), array('comments.user_id'=> $this->auth_user->id), 1);
+          if(count($comments) > 0)
+          {
+            $this->comment->load($comments[0]);
+          }
+          else
+          {
+            $this->comment->clear();
+            $this->comment->user_id = $this->auth_user->id;
+
+            if($save_comment)
+              $this->comment->toApplication($this->application);
+          }
+
+          $this->comment->date = date('Y-m-d H:i:s');
+          $this->comment->body = $coverLetter;
+
+          if( $save_comment )
+            $this->application->saveCoverLetter($coverLetter);
+            $this->comment->save();
         }
 
         // convert minutes into miliseconds
         $terms['interval'] = (empty($terms['interval']) || !is_numeric($terms['interval']) || $terms['interval'] <= 0 || $terms['interval'] > 1000 ) ? 600000 : $terms['interval'] * 60000;
         $terms['delivery'] = empty($terms['delivery']) ? $this->application->job()->duration : $terms['delivery'];
-        $terms['workload'] = ($workload < 0 || $workload || empty($workload)) > 168 ? $this->application->job()->workload : $workload;
+        $terms['workload'] = ($workload < 0 || empty($workload) || $workload > 168) ? $this->application->job()->workload : $workload;
 
-        $this->contract_terms->set($terms, $this->input->post('application_id'));
-
+        $this->contract_terms->set($terms, $this->application->id);
+        
         $this->session->set_usermsg(2, 'You have successfully submitted a new contract offer.');
 
         $this->load->model('notification', 'notification', true);

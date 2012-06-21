@@ -334,6 +334,7 @@ class HTW_User extends BaseModel
       $maxDate = $conditions['active_employer']['max'];
       $onlyNew = !empty($conditions['active_employer']['new']) ? $conditions['active_employer']['new'] : '';
       $onlyRepeat = !empty($conditions['active_employer']['repeat']) ? $conditions['active_employer']['repeat'] : '';
+      $onlyFreelance = !empty($conditions['active_employer']['freelance']) ? $conditions['active_employer']['freelance'] : '';
 
       $conditions['active_employer'] = array('sql' => "(
         exists (
@@ -357,10 +358,20 @@ class HTW_User extends BaseModel
       if( !empty($onlyRepeat) and $onlyRepeat == 'on' )
       {
         unset($conditions['active_employer']);
+
+        $freelance_join = '';
+        $freelance_where = '';
+        if( !empty($onlyFreelance) && $onlyFreelance == 'on' )
+        {
+          $freelance_join = ' join projects p on p.project_id = l.project_id ';
+          $freelance_where = ' and p.project_type IN (3,101) ';
+        }
+
         $conditions['new_active_employer'] = array('sql' => "(
           exists (
             select *
               from ledger l
+              {$freelance_join}  
             where l.credit = 0
               and l.status = 1
               and l.type IN (0, 16)
@@ -369,6 +380,7 @@ class HTW_User extends BaseModel
               and (l.attr & 32768 = 0)
               and date(l.modified) >= '{$minDate}' and date(l.modified) <= '{$maxDate}'
               and l.user_id = users.id
+              {$freelance_where}
               and exists
               (
                 select l2.user_id
@@ -664,10 +676,10 @@ class HTW_User extends BaseModel
    * @access public
    * @return string
    */
-  public function displayName($showUsername = true)
+  public function displayName($showUsername = true, $careAboutPrivate = true)
   {
     $CI = &get_instance();
-    if ( $this->isPrivate() && ($this->id != $CI->auth_user->id) && !$CI->auth_user->loggedIn())
+    if ( $this->isPrivate() && ($this->id != $CI->auth_user->id) && !$CI->auth_user->loggedIn() && $careAboutPrivate)
     {
       return 'Private User';
     }
@@ -3941,9 +3953,29 @@ class HTW_User extends BaseModel
     return $this->db->select('COUNT(*) cnt')->get('fr_jobs')->row()->cnt;
   }
 
-  public function numberOfJobs($conditions = array())
+  /**
+   * Counts the number of jobs owned by this user with optional job status in parameter
+   *
+   * @param mixed $status
+   * @access public
+   * @return integer
+   */
+  public function numberOfJobs($status = 'all', $includePrivate = false)
   {
-    numberOfJobsStarted($conditions);
+    if( !$this->exists() ) return 0;
+
+    $ci = &get_instance();
+    $job = $ci->load->model_temp('job', true);
+
+    $filter = array(
+      'owner_id'  => $this->id,
+      'status'    => $status,
+      'deleted'   => 0
+    );
+    if ( !$includePrivate ) $filter['private'] = 0;
+
+    $r = $job->count($filter);
+    return $r;
   }
 
   /**

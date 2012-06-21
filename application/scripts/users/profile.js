@@ -54,7 +54,7 @@ $(function(){
     ev.preventDefault();
     var id = $(this).parents('.portfolio-box').find('input[name="field_id"]').val();
     var parent = $(this).parents('#section-container');
-    $.getJSON($('#base_url').val()+'users/openPortfolioItem/'+id, function(data)
+    $.getJSON($('#base_url').val()+'users/openPortfolioItem/'+id+'/', function(data)
     {
       parent.hide();
       parent.next('#portfolio-detail').html(data.view).show();
@@ -93,7 +93,7 @@ $(function(){
     $('#ajax-loader').modal({close:false,maxHeight:70,maxWidth:120});
     var candidate_id = $('input[name="candidate_id"]').val();
     var invMsg = $('textarea[name="invite_msg"]').val();
-    var url = $('#base_url').val() + 'freelance/jobs/invite/' + candidate_id + '/' + job_id;
+    var url = $('#base_url').val() + 'freelance/jobs/invite/' + candidate_id + '/' + job_id+'/';
     var job_name = $('select[name="job_id"] option:selected').text();
     var self = $(this);
     $.getJSON(url, {msg: invMsg}, function(data){
