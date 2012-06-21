@@ -242,7 +242,7 @@
                 <?= form_label('Include a note:<br/><span class="char-count header-sm">1500</span><span class="header-sm"> characters left</span>', 'cover_letter') ?><br/>
             </div>
             <div class="term-value not-bold">
-              <?= form_textarea('cover_letter', $application->cover_letter, 'id="cover_letter" class="char-count" maxlength="1500"') ?>
+              <?= form_textarea('cover_letter', $application->cover_letter, 'id="cover_letter" class="char-count not-required" maxlength="1500"') ?>
               <div class="span-9 last">
                 Important: <span class="red" >Do not</span> post contact information in your note.
                 <?= zenhelp(false, 'To ensure a fair playing field for the rest of our community, please wait until the interview stage before sharing contact information. For more information, please check out our <a target="_blank" href="https://hiretheworld.zendesk.com/entries/20247661-contractor-code-of-conduct" rel="guidelines">guidelines</a>.') ?>

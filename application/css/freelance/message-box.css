@@ -42,3 +42,8 @@
   width: 205px;
   float: left;
 }
+
+.message-box textarea.send-message.body {
+  width: 440px;
+  max-width: 440px;
+}
