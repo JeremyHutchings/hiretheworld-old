@@ -12,6 +12,7 @@ function updateView( data ) {
     {
       $('label[for="agree"] span.total').html(data.job.total);
     }
+    $('input[name="id"]').val(data.id);
   }
   if( data.user ) {
     $('.existing-credits').html('Existing Credits: ' + data.user.existing_credits );
@@ -116,7 +117,7 @@ function saveJob( params ) {
         ajax_running = false;
         $('input[name="jscheck"]').remove();
 
-        if (onSuccess && data.response === true) 
+        if (onSuccess && data.response === true)
         {
           onSuccess(data.id);
         }
@@ -145,7 +146,6 @@ Number.prototype.formatMoney = function(decPlaces, thouSeparator, decSeparator) 
 function updateBudgetSlider (amount) {
   var is_flexible = false;
   if (amount != 'NULL') {
-    // console.log($('#choose_job_type').val());
     if ($('#choose_job_type').val() === 'h') {
       $('#job-amount').html('up to <span>$</span>' + amount.formatMoney(0, ',', '.') + ' /hr');
     } else {
@@ -157,9 +157,9 @@ function updateBudgetSlider (amount) {
   };
 
   if( is_flexible )
-    $('input[name="flexible"').val('y');
+    $('input[name="flexible"]').val('y');
   else
-    $('input[name="flexible"').val('n');
+    $('input[name="flexible"]').val('n');
 
   $('input[name=budget]').val(amount);
 }
@@ -167,6 +167,8 @@ function updateBudgetSlider (amount) {
 $(function() {
 
   setRequired();
+
+  $('input, textarea').placeholder();
 
   $(".has_counter").each( function() {
       $(this).charCount({
@@ -445,19 +447,28 @@ $(function() {
           {
             $("#signup-form").modal(
             {
-              onShow: function (dialog) 
+              onShow: function (dialog)
               {
                 $('#signup-form-form').validate(
                 {
                   rules:
                   {
-                    email_address: 
+                    email_address:
                     {
                       required: true,
                       remote: $('#base_url').val() + 'validate/unique/email_address/current_user'
                     }
                   }
                 });
+
+                // Make sure the email address field is not focused on by default
+                $('#email_address').blur();
+                notsuck($('#email_address'));
+              },
+              onClose: function()
+              {
+                $.modal.close();
+                replaceDummyButtons();
               }
             });
           }
@@ -466,7 +477,7 @@ $(function() {
         forced: true
       });
     }
-    
+
   });
 
   // event handler for post My Job button
@@ -584,20 +595,23 @@ $(function() {
 
   $('textarea').autoResize();
 
-  $("a.login-link").live("click", function(ev) 
+  $("a.login-link").live("click", function(ev)
   {
     $.modal.close();
-    $("#login-form").modal( 
+    $("#login-form").modal(
     {
       onShow: function()
       {
         $('#login-form-form').validate();
+
+        // Take the focus away from the input box so people can see the placeholder
+        $('#user_name').blur();
       }
     });
-    ev.preventDefault();    
+    ev.preventDefault();
   });
 
-  $("a.signup-link").live("click", function(ev) 
+  $("a.signup-link").live("click", function(ev)
   {
     $.modal.close();
     $("#signup-form").modal( {
@@ -608,7 +622,7 @@ $(function() {
         {
           rules:
           {
-            email_address: 
+            email_address:
             {
               required: true,
               remote: $('#base_url').val() + 'validate/unique/email_address/current_user'
@@ -618,13 +632,14 @@ $(function() {
 
         // Don't focus on the email by default
         $('#email_address').blur();
+        notsuck($('#email_address'));
       }
     });
 
     ev.preventDefault();
   });
 
-  $('#signup-form-form').live('submit', function(ev) 
+  $('#signup-form-form').live('submit', function(ev)
   {
     ev.preventDefault();
     if(!$('#signup-form-form').valid())
@@ -647,7 +662,7 @@ $(function() {
           {
             $('#signup-error').addClass('error').html(data.message).slideDown(100);
           }
-          
+
         },
         error: function(data)
         {
@@ -657,7 +672,7 @@ $(function() {
     }
   });
 
-  $('#login-form-form').live('submit', function(ev) 
+  $('#login-form-form').live('submit', function(ev)
   {
     ev.preventDefault();
     if(!$('#login-form-form').valid())
@@ -682,7 +697,7 @@ $(function() {
           {
             $('#login-error').addClass('error').html("Invalid Username or Password").slideDown(100);
           }
-          
+
         },
         error: function(data)
         {

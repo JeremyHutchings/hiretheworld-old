@@ -25,7 +25,7 @@
     <? endif ?>
     <?= form_hidden('save_user_info', '1') ?>
     <? if($needsToPay): ?>
-      <div class="span-7 left first">
+      <div class="span-9 left first">
         <?= form_label('My contact information is different:', 'different_billing') ?>
       </div>
       <div class="span-1 last">
@@ -33,7 +33,7 @@
       </div>
     <? endif ?>
 
-    <div id="registration-info" <?= $needsToPay ? 'class="hidden"' : "" ?>>
+    <div id="registration-info" class="span-10 <?= $needsToPay ? 'hidden' : '' ?>">
       <? if(empty($this->auth_user->first_name) || empty($this->auth_user->last_name)) :?>
         <?= form_input( array('name'=>'first_name', 'value' => set_value('first_name', $this->auth_user->first_name), 'class'=>'required account-info nosave', 'placeholder'=>'First Name') ) ?>
         <?= form_input( array('name'=>'last_name', 'value' => set_value('last_name', $this->auth_user->last_name), 'class'=>'required account-info nosave', 'placeholder'=>'Last Name') ) ?>

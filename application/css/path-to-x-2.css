@@ -84,6 +84,9 @@
   padding: 0.4em 1.9em 0.4em 0.4em;
 }
 
+#post-a-job .chzn-container-multi .chzn-choices .search-choice .search-choice-close {
+  top: 8px;
+}
 
 /* Form labels on step one */
 
@@ -659,8 +662,8 @@
   -webkit-box-shadow: 4px 4px 10px 4px rgba(0, 0, 0, 0.4);
   box-shadow: 4px 4px 10px 4px rgba(0, 0, 0, 0.4);
 
-  width: 300px;
-  height: 405px;
+  width: 315px;
+  height: 440px;
 }
 #signup-form h1,
 #login-form h1
@@ -668,6 +671,7 @@
   margin-top: 0;
   font-size: 2em;
 }
+
 
 #signup-form-form hr,
 #login-form hr
@@ -694,12 +698,39 @@
   margin: 10px auto;
 }
 
+#new-user-external .fb-login
+{
+  margin: 0;
+}
+
 #new-user-form
 {
   margin-bottom: 20px;
 }
 
+#new-user-form .new-user-title-htw,
+#new-user-external .new-user-title-import
+{
+  font-size: 1.05em;
+  color: #000;
+  margin-top: 6px;
+  margin-left: 2px;
+  font-weight: bold;
+}
+
+#new-user-external .new-user-title-import
+{
+  margin: 0 0 5px 0;
+}
+
+#new-user-form .htw-logo
+{
+  float: left;
+  vertical-align: middle;
+}
+
 #new-user-form .user-pass,
+#new-user-form .user-email,
 #login-form .user-pass
 {
   margin-top: 5px;
@@ -722,4 +753,9 @@
   width: 140px;
 
   text-shadow: 0 1px 1px #fff;
+}
+
+#job-form select.jesusbig
+{
+  padding-right: 0.4em;
 }

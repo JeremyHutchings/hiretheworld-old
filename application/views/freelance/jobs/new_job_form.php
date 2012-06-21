@@ -32,9 +32,7 @@
       <? if( $step == 1 ): ?>
         <? $this->load->view('freelance/jobs/new_job_job-description'); ?>
       <? elseif( $step == 2 ): ?>
-        <? $this->load->view('freelance/jobs/new_job_posting-type'); ?>
-      <? elseif( $step == 3 ): ?>
-        <? $this->load->view('freelance/jobs/new_job_account-information'); ?>
+        <? $this->load->view('freelance/jobs/new_job_account_information'); ?>
       <? endif ?>
       <?= form_hidden('budget', $job->budget) ?>
       <?= form_hidden('flexible', 'y') ?>
