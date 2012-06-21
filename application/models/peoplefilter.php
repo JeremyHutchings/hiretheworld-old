@@ -181,8 +181,16 @@ class PeopleFilter extends BaseModel
     $skill = $tempSkill->get(array('skill_url' => $name));
     if(!empty($skill) && !empty($skill[0]->category_id))
     {
-      $this->categories = json_encode(array($skill[0]->category_id => $skill[0]->category_id));
-      $this->skills = json_encode(array($skill[0]->category_id => array($skill[0]->id => $skill[0]->id)));
+      if($ci->db->select('count(*) AS cnt')->where(array('id' => $skill[0]->category_id, 'fr_ready' => 1))->get('categories')->row()->cnt > 0)
+      {
+        $this->categories = json_encode(array($skill[0]->category_id => $skill[0]->category_id));
+        $this->skills = json_encode(array($skill[0]->category_id => array($skill[0]->id => $skill[0]->id)));
+      }
+      else
+      {
+        $this->categories = json_encode(array('all' => 'all'));
+        $this->skills = json_encode(array('all' => array($skill[0]->id => $skill[0])));
+      }
       return true;
     }
     else

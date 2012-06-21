@@ -320,6 +320,7 @@ class HTW_User extends BaseModel
       $maxDate = $conditions['active_employer']['max'];
       $onlyNew = !empty($conditions['active_employer']['new']) ? $conditions['active_employer']['new'] : '';
       $onlyRepeat = !empty($conditions['active_employer']['repeat']) ? $conditions['active_employer']['repeat'] : '';
+      $onlyFreelance = !empty($conditions['active_employer']['freelance']) ? $conditions['active_employer']['freelance'] : '';
 
       $conditions['active_employer'] = array('sql' => "(
         exists (
@@ -343,10 +344,20 @@ class HTW_User extends BaseModel
       if( !empty($onlyRepeat) and $onlyRepeat == 'on' )
       {
         unset($conditions['active_employer']);
+
+        $freelance_join = '';
+        $freelance_where = '';
+        if( !empty($onlyFreelance) && $onlyFreelance == 'on' )
+        {
+          $freelance_join = ' join projects p on p.project_id = l.project_id ';
+          $freelance_where = ' and p.project_type IN (3,101) ';
+        }
+
         $conditions['new_active_employer'] = array('sql' => "(
           exists (
             select *
               from ledger l
+              {$freelance_join}  
             where l.credit = 0
               and l.status = 1
               and l.type IN (0, 16)
@@ -355,6 +366,7 @@ class HTW_User extends BaseModel
               and (l.attr & 32768 = 0)
               and date(l.modified) >= '{$minDate}' and date(l.modified) <= '{$maxDate}'
               and l.user_id = users.id
+              {$freelance_where}
               and exists
               (
                 select l2.user_id
