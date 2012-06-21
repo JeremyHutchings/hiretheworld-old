@@ -700,7 +700,7 @@ function get_assets($path)
     case 'home/contactUs':
       $assets['style_sheets'] = array('HTW/contact-us.css', 'home/contact-us.css', 'home/help.css');
       $assets['category'] = 'contact';
-      $assets['scripts'] = array('home/contact.js');
+      $assets['scripts'] = array('jquery/jquery.placeholder.js', 'home/contact.js');
       break;
     case 'home/help':
       $assets['scripts'] = array('home/help.js');

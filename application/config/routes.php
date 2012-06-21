@@ -78,6 +78,19 @@ $route['profile/(:any)/(:any)'] = 'users/profile/$1/$2';
 $route['profile/(:any)'] = 'users/profile/$1';
 $route['profile/privateProfile'] = 'users/privateProfile';
 
+// FOR NOW WE ARE GOING TO SEND PEOPLE DIRECTLY TO THE BROWSE PAGE
+// WHERE THEY SEE A LIST OF PEOPLE. IF WE WANT TO GO BACK TO THE
+// LSIT OF CATEGORIES AND SUBCATEGORIES, THEN WE NEED TO UNCOMMENT
+// /THE LINE BELOW
+//$route['contractors/browse-by-category'] = 'users/browseCategories';
+$route['contractors/browse-by-category'] = 'users/browse';
+$route['contractors/browse-by-category/search'] = 'users/browse/search';
+$route['contractors/browse-by-category/(:any)'] = 'users/browse/';
+$route['contractors/browse-by-category/(:any)/(:num)'] = 'users/browse/$1/$2';
+$route['contractors/browse-by-category/(:any)/(:num)/(:num)'] = 'users/browse/$1/$2';
+$route['contractors/search/(:any)/(:num)'] = 'users/searchContractors/$1/$2';
+$route['contractors/search'] = 'users/searchContractors';
+
 $route['admin/revenue/exportToExcel/(:any)/(:any)'] = 'admin/exportToExcel/$1/$2';
 
 $route['freelance/jobs/(:num)'] = 'freelance/jobs/view/$1';

@@ -354,7 +354,7 @@ class Contract extends BaseModel
     $conditions['application_id'] = $this->id;
     $order_by = array('date'=>'DESC');
 
-    $index = $this->createIndex($conditions, $order_by, $revision, $side);
+    $index = $this->createIndex($conditions, $order_by, $revision, $side, $nonAutoOnly);
     if( !isset( $this->_custom_vars[$index] ) )
     {
       $this->db->where($conditions);
@@ -957,6 +957,15 @@ class Contract extends BaseModel
   {
     if( !$this->is('hired') and !$this->is('pending') and !$this->is('completed') and !$this->is('finalized') )
       $this->status = self::$_STATUS['interviewing'];
+    $this->save();
+  }
+
+  /**
+   * Will update the activity date of the application. Only calls the save function
+   * because the save is overwritten and updates the dates.
+   */
+  public function saveActivity()
+  {
     $this->save();
   }
 
