@@ -208,6 +208,9 @@ form fieldset li.fieldrow {
   float: left;
   width: 100%;
 }
+form fieldset li.fieldrow.right {
+  text-align: right;
+}
 form fieldset li.fieldrow.under {
   margin-top: -8px;
 }
@@ -224,9 +227,13 @@ form fieldset li.fieldrow label {
 
   i.e control followed by label, rather than the other way around,
   which is the default.
+  This is also used to style labels for right aligned fieldrows:
+
+              Label Goes here [ inputs here ]
 
  */
-form fieldset li.fieldrow.flip label {
+form fieldset li.fieldrow.flip label,
+form fieldset li.fieldrow.right label {
   margin: 0.2em 1em 0 0;
   float: none;
   display: inline-block;

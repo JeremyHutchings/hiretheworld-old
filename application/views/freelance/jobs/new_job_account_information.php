@@ -13,7 +13,7 @@
           <?= $this->load->view('forms/new_job_registration') ?>
         </div>
       <? if($needsToPay): ?>
-        <div class="span-13 prepend-top-large append-bottom checkbox">
+        <div class="span-13 append-bottom checkbox">
           <div class="span-9 first left">
               <?= form_label('I understand my payment method will be charged <span class="bold total">' . money( $total ) . '</span>', 'agree') ?>
           </div>
@@ -55,10 +55,10 @@
                     <? endif ?>
                   </div>'></a></h2>
       <? endif ?>
-    
+
     <div class="span-16">By clicking Post My Project, you agree to the HiretheWorld <a href="https://<?= $this->config->item('container_bucket') ?>.s3.amazonaws.com/user_agreement.pdf" target="_blank">terms of service</a>.</div>
     <div class="span-10 prepend-top prepend-5">
-          <input type="submit" value="Post My Project" class="action"/> 
+          <input type="submit" value="Post My Project" class="action-right"/>
       </div>
       <?= form_close() ?>
       </div>

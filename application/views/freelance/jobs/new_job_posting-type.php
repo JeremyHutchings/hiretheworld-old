@@ -1,6 +1,6 @@
 <fieldset style="width: 95%" id="posting_type">
   <legend>3. Supercharge Your Project Posting &amp; Get More Applications</legend>
-  <br />
+  <p class="hint">Choose how you'd like to post your project:</p>
   <ul id="posting-levels">
     <? if( count( $this->auth_user->paymentMethods('active') ) === 0 && count( $this->auth_user->paymentMethods('inProgress') ) === 0  ): ?>
       <li id="basic" class="span-7">
@@ -12,7 +12,7 @@
         <div class="posting-level-bottom"></div>
 
         <div class="features">
-          <a href="<?= site_url('freelance/jobs/new_job_account_information/'.$job->id, true) ?>" class="button action budget_type" id="<?= $job->budgetType('basic')->id ?>">Post a Basic Project</a>
+          <a href="<?= site_url('freelance/jobs/new_job_account_information/'.$job->id, true) ?>" class="button action wrap budget_type" id="<?= $job->budgetType('basic')->id ?>">Post a <span>Basic Project</span></a>
         </div>
       </li>
     <? endif ?>
@@ -45,7 +45,7 @@
           <li>Faster Process</li>
           <li>More Applicants</li>
         </ul>
-        <a href="<?= site_url('freelance/jobs/new_job_account_information/'.$job->id) ?>" class="button action budget_type" id="<?= $job->budgetType('verified')->id ?>">Post a Verified Project</a>
+        <a href="<?= site_url('freelance/jobs/new_job_account_information/'.$job->id) ?>" class="button action wrap budget_type" id="<?= $job->budgetType('verified')->id ?>">Post a <span>Verified Project</span></a>
       </div>
     </li>
 
@@ -82,7 +82,7 @@
           <li>Faster Process</li>
           <li><em>Way</em> More Applicants</li>
         </ul>
-        <a href="<?= site_url('freelance/jobs/new_job_account_information/'.$job->id, true) ?>" class="button action budget_type" id="<?= $job->budgetType('highlighted')->id ?>">Post a Highlighted Project</a>
+        <a href="<?= site_url('freelance/jobs/new_job_account_information/'.$job->id, true) ?>" class="button action wrap budget_type" id="<?= $job->budgetType('highlighted')->id ?>">Post a <span>Highlighted Project</span></a>
       </div>
     </li>
   <ul>

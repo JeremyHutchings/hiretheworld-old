@@ -91,8 +91,14 @@
 </div>
 
 <div class="span-10 left last">
-  <?= form_input('country_code', set_value('country_code'), 'class="needed country-code digits" id="country_code" placeholder="Country Code"') ?>
-  <?= form_input('area_code', set_value('area_code'), 'class="needed area-code digits" id="area_code" placeholder="Area Code"') ?>
-  <?= form_input('local_number', set_value('local_number'), 'class="needed local-number digits" id="number" placeholder="Local Number"') ?>
-  <?= form_hidden('phone', '') ?>
+  <?
+      echo form_label('Phone Number & Email');
+      echo '<br />';
+      echo form_input('country_code', set_value('country_code'), 'class="needed country-code digits" id="country_code" placeholder="Country Code"');
+      echo form_input('area_code', set_value('area_code'), 'class="needed area-code digits" id="area_code" placeholder="Area Code"');
+      echo form_input('local_number', set_value('local_number'), 'class="needed local-number digits" id="number" placeholder="Local Number"');
+      echo form_hidden('phone', '');
+      echo form_input('email_address', set_value('email_address'), 'class="needed email_address email" id="email_address" placeholder="Email Address"');
+      echo '<p class="hint">Freelancers never see your contact details and we <em>never</em> share them with anyone. We use them for payment verification - and sometimes to contact you to ensure your project is successful.</p>';
+   ?>
 </div>
