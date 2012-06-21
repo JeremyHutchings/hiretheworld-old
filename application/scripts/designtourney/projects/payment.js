@@ -4,7 +4,7 @@ function getTotalCreditCardCharge()
 {
     var fee = parseFloat($('#subtotalFee').html());
     var prize = parseFloat($('#prizeAmount').html());
-    var url = $('#base_url').val() + 'ajax/estimateTax/'+fee+'/'+prize;
+    var url = $('#base_url').val() + 'ajax/estimateTax/'+fee+'/'+prize+'/';
 
     $('.add-credit-card-form').parents('form').ajaxSubmit(
     {

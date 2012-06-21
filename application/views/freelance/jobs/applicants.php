@@ -16,7 +16,7 @@
     $pending = $application->is('pending');
     $freelancer_terms = $application->terms(0,'freelancer');
     $employer_terms = $application->terms(0,'employer');
-
+    
     if ( isset($employer_terms) && strtotime($freelancer_terms->date) < strtotime($employer_terms->date) )
     {
       $latest_terms = $employer_terms;
@@ -232,12 +232,14 @@
               <div class="span-10 last fileinputs">
                 <input name = "attachment" type="file" class="file" />
                 <div class="fakefile span-10 last">
-                  <span class = "client-attachement icon-attachment"><strong>Attachment</strong> <span class="hint">(Max 50MB)</span> </span>
-                    <br/>
-                    <span class = "span-1 last hidden" id = "delete-file-icon">
-                      <img src = "/application/images/icon/list-item-delete.png">
-                    </span>
-                    <span class = "span-5 last" id = "upload-file-name"></span>
+                  <span class = "client-attachment icon-attachment"><strong>Attachment</strong> <span class="hint">(Max 50MB)</span> </span>
+                  <br/>
+                </div>
+                <div class="span-10">
+                  <span class = "span-1 last hidden" id = "delete-file-icon">
+                    <img src = "/application/images/icon/list-item-delete.png">
+                  </span>
+                  <span class = "span-7 last" id = "upload-file-name"></span>
                 </div>
               </div>
               <div class = "span-2 last float-right"><a class="btn-submit multi-click action small" href="#" >Send</a></div>
@@ -394,9 +396,11 @@
         </div>
 
         <div class = "span-22 header-lg last">
-          <a href="<?= profileLink($candidate) ?>" title="view candidate"><strong><?= $candidate->_html->displayName(false) ?></strong></a>,
-          <?= $candidate->_html->title ?>
-          <h2 class="span-5 right">Invited</h2>
+          <div class="span-19 last">
+            <a href="<?= profileLink($candidate) ?>" title="view candidate"><strong><?= $candidate->_html->displayName(false) ?></strong></a>,
+            <?= $candidate->_html->title ?>
+          </div>
+          <h2 class="span-3 right">Invited</h2>
         </div>
 
         <div class = "span-22 last">

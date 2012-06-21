@@ -8,6 +8,7 @@
 .nav-footer {
   display: block;
   color: #fff;
+  min-width: 1000px;
 }
 
 /* Sets link styles for footer */

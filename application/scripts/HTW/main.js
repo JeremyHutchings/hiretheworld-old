@@ -101,7 +101,7 @@ function getTopMessages(ev) {
  * Displays the email confirmation fallr.
  */
 function confirmEmail() {
-  $.get('/ajax/form', {
+  $.get('/ajax/form/', {
       form_name: 'users/confirm-email'
     }, function(data) {
     $.fallr('show', {
@@ -466,6 +466,13 @@ $(function() {
   //   window.open("http://hiretheworld.zendesk.com/search?query=" + encodeURIComponent(searchTxt));
   // });
 
+  positionFooter();
+
+  $(window).resize(function()
+  {
+    positionFooter();
+  });
+
   // toggle image in profile
   $("div.toggleBtn").hover(function() {
     $(this).addClass("hover");
@@ -553,6 +560,35 @@ $(function() {
   });
 
 });
+
+/**
+ * positionFooter
+ *
+ * will create a dummy div before the footer to push the footer to the bottom of 
+ * the page
+ */
+function positionFooter()
+{
+  var  footer = $('#sticky-footer')
+      ,footer_height = 0;
+
+  if(footer.length)
+    footer_height = footer.outerHeight(true);
+
+  var docHeight = $(document.body).outerHeight(true) - footer_height;
+  
+  if( docHeight < $(window).outerHeight(true) + footer_height )
+  {
+    var diff = Math.max($(window).outerHeight(true) - docHeight,0);
+  
+    if(!$("#sticky-footer").length > 0)
+    {
+      $(".nav-footer").before('<div id="sticky-footer"></div>');
+    }
+    
+    $('#sticky-footer').height(diff);
+  }
+}
 
 $(window).load(function() {
   // this adds an ID to the "Copyright" spiel at the bottom of the page to
