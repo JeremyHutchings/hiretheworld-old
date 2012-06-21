@@ -48,6 +48,7 @@
 
   $found_dbname = false;
   $capture_user = false;
+  $capture_pass = false;
 
   foreach ($argv as $index => $value)
   {
@@ -66,6 +67,7 @@
         }
         elseif ($matches[1] == 'p')
         {
+          $capture_pass = true;
           $password_local = '';
         }
         elseif (preg_match('/^-u(.*)$/', $value, $matches))
@@ -107,7 +109,7 @@
 
   // local mysql login
   $MYSQL_LOGIN = "-u'$username_local'";
-  $MYSQL_LOGIN .= (empty($password_local)) ? '' : " -p'$password_local'";
+  $MYSQL_LOGIN .= (empty($password_local) && (!$capture_pass)) ? '' : " -p'$password_local'";
 
   // all table names in the database
   exec("$MYSQL $MYSQL_LOGIN -e 'show tables' --batch $db_name_local", $tables, $return_var);
