@@ -194,15 +194,17 @@
             <div class="span-10 last fileinputs">
               <input name = "attachment" type="file" class="file <?= $message?'':'hidden'?>" />
               <? if ($message): ?>
-              <div class="fakefile span-10 last">
-                <span class = "freelancer-attachment icon-attachment span-3 last">
-                  <span class = "bold">Attachment</span> <span class="hint">(Max 50MB)</span>
-                </span>
-                <span class = "span-1 last hidden" id = "delete-file-icon">
-                  <img src = "/application/images/icon/list-item-delete.png">
-                </span>
-                <span class = "span-5 last" id = "upload-file-name"></span>
-              </div>
+                <div class="fakefile span-10 last">
+                  <span class = "freelancer-attachment icon-attachment span-3 last">
+                    <span class = "bold">Attachment</span> <span class="hint">(Max 50MB)</span>
+                  </span>
+                </div>
+                <div class="span-10">
+                  <span class = "span-1 last hidden" id = "delete-file-icon">
+                    <img src = "/application/images/icon/list-item-delete.png">
+                  </span>
+                  <span class = "span-7 last" id = "upload-file-name"></span>
+                </div>
               <? endif ?>
             </div>
             <div class = "span-2 last right"><a class="btn-submit multi-click action small" href="#" >Send</a></div>
@@ -233,7 +235,7 @@
             </div>
             <div class="term">
               <div class="term-title">Maximum hours per week:</div>
-              <div class="term-value"><?= $latest_terms->workload > 0 ? $latest_terms->workload : 'Unlimited' ?></div>
+              <div class="term-value"><?= $latest_terms->workload > 0 ? $latest_terms->workload : 'Not set' ?></div>
             </div>
           <? elseif ( $latest_terms->job_type == 'p' ) : ?>
             <? $increment = '/' . $latest_terms->getUnitName() ?>
@@ -304,7 +306,7 @@
               <li><a class="contract-action counter-offer-btn"  href="<?= site_url('freelance/applications/negotiation/' . $application->id . '/1') ?>">Counter Offer</a></li>
             <? endif ?>
           </ul>
-          <? if( !$hired ) : ?>
+          <? if( !$hired && !$withdrawn && !$rejected ) : ?>
             <? if( $latest_terms->user_id != $this->auth_user->id ) : ?>
               <a class="action right accept-btn" href="<?= site_url('freelance/applications/negotiation/' . $application->id) ?>">Accept</a>
             <? else : ?>
@@ -316,41 +318,6 @@
             <? endif ?>
           <? endif ?>
         </div>
-
-      <? /*
-      <div class = "span-12 last" id = "application-header">
-        <div class = "span-12 last">
-          <div class = "header-xsm span-5 last">Estimated End Date:</div>
-          <div class = "header-xsm span-3 last">Bid:</div>
-          <div class = "header-xsm span-3-5 last">Initial Escrow Deposit:</div>
-          <?= zenhelp('escrow', 'This escrow deposit will be funded immediately upon being hired. <a href="http://hiretheworld.zendesk.com/entries/20957086-how-to-use-escrow-step-by-step-guide" target="_blank">More about escrow</a>.') ?>
-        </div>
-
-        <div class = "header span-5 last" id="view-delivery"><?= $application->delivery() ?></div>
-        <? $increment = $job->isHourly() ? ' / hr' : ($job->isPerUnit() ? ' / '.(empty($job->unit_name) ? 'unit' : $job->unit_name) : '') ?>
-        <div class = "header span-3 last" id="view-bid"><?= money($application->bid(), false).$increment ?></div>
-        <div class = "header span-3-5 last" id="view-upfront-payment"><?= $application->upfrontPayment() ?></div>
-        <div id="job-type" class="hidden"><?= $application->terms()->job_type ?></div>
-        <?= form_hidden('initial_bid', $application->terms()->bid()) ?>
-        <?= form_hidden('bid-increment', $increment); ?>
-        <?= form_hidden('view-upfront-percent', $application->upfrontPaymentPercent()) ?>
-        <?= form_hidden('view-bid', $application->terms()->bid()) ?>
-        <?= form_hidden('view-upfront-payment', $application->terms()->upfront_payment) ?>
-        <? if (false): ?>
-          <div class = "warning span-11">
-            <span class = "span-5 last">Note: this is after the employer's estimated end date.</span>
-          </div>
-          <div class="span-2 last right"><a class="btn-submit action multi-click small" href="#" >Send</a></div>
-        </div>
-
-      <? elseif( $bidChange ): ?>
-      <div class="span-12 bg-dark-grey message-box short align-center ">
-        <h3 id = "red"><?= $application->lastActivity() ?></h3>
-        <a href="<?= site_url('freelance/applications/create/'.$job->id) ?>" class="btn-reaply action small right">Edit Application</a>
-      </div>
-
-      <a href = "#" id = "read-more" class="span-11 hidden">Read More</a>
-      */ ?>
     </div>
   </div>
   <? //$this->load->view('jobs/discussion-board') ?>

@@ -9,7 +9,7 @@
       <? if( $status == 'open' ): ?>
         <? if( $projectTypeObject->exists() ): ?>
           <div class="span-14 last space-bottom">
-            <a href="<?= str_replace('open','list',current_url()) ?>" class="font-white">Show Open and Closed "<?= $projectTypeObject->_html->name ?>" Design Contests</a>
+            <a href="<?= str_replace('open','list',current_page()) ?>" class="font-white">Show Open and Closed "<?= $projectTypeObject->_html->name ?>" Design Contests</a>
           </div>
         <? endif ?>
         <div class="span-14 last">
@@ -18,7 +18,7 @@
       <? else: ?>
         <? if( $projectTypeObject->exists() ): ?>
           <div class="span-14 space-bottom last">
-            <a href="<?= str_replace('list','open',current_url()) ?>" class="font-white">Show Open "<?= $projectTypeObject->_html->name ?>" Design Contests Only</a>
+            <a href="<?= str_replace('list','open',current_page()) ?>" class="font-white">Show Open "<?= $projectTypeObject->_html->name ?>" Design Contests Only</a>
           </div>
         <? endif ?>
         <div class="span-14 last">

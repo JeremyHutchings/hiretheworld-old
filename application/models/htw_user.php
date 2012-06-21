@@ -662,10 +662,10 @@ class HTW_User extends BaseModel
    * @access public
    * @return string
    */
-  public function displayName($showUsername = true)
+  public function displayName($showUsername = true, $careAboutPrivate = true)
   {
     $CI = &get_instance();
-    if ( $this->isPrivate() && ($this->id != $CI->auth_user->id) && !$CI->auth_user->loggedIn())
+    if ( $this->isPrivate() && ($this->id != $CI->auth_user->id) && !$CI->auth_user->loggedIn() && $careAboutPrivate)
     {
       return 'Private User';
     }
@@ -3850,9 +3850,29 @@ class HTW_User extends BaseModel
     return $this->db->select('COUNT(*) cnt')->get('fr_jobs')->row()->cnt;
   }
 
-  public function numberOfJobs($conditions = array())
+  /**
+   * Counts the number of jobs owned by this user with optional job status in parameter
+   *
+   * @param mixed $status
+   * @access public
+   * @return integer
+   */
+  public function numberOfJobs($status = 'all', $includePrivate = false)
   {
-    numberOfJobsStarted($conditions);
+    if( !$this->exists() ) return 0;
+
+    $ci = &get_instance();
+    $job = $ci->load->model_temp('job', true);
+
+    $filter = array(
+      'owner_id'  => $this->id,
+      'status'    => $status,
+      'deleted'   => 0
+    );
+    if ( !$includePrivate ) $filter['private'] = 0;
+
+    $r = $job->count($filter);
+    return $r;
   }
 
   /**
