@@ -381,6 +381,7 @@ class Jobs extends CI_Controller {
     $this->load->model('province');
     // #3333 reverted
     $data['countries'] = prepare_for_dropdown( $this->country->all('object', array('name'=>'ASC')), 'name', 'code' );
+    $data['showOlark'] = true;
 
     $data['duration_types'] = $this->durations();
     $data['workload_types'] = $this->workloads();
