@@ -14,6 +14,7 @@
         scroller_color: '#000',
         scroller_opacity: 0.4,
         scroller_border_radius: '5px',
+        always_show_scrollbar: true,
         z_index: '19'
       };
 
@@ -30,7 +31,6 @@
             me = $(this);
 
         htw_scroll.delta = 0;
-
 
         var scrollWrapper = $('<div></div>').css(
         {
@@ -92,7 +92,9 @@
           stop: function()
           {
             isDragg = false;
-            hideBar();
+
+            if( !options.always_show_scrollbar )
+              hideBar();
           },
           drag: function()
           {
@@ -104,7 +106,9 @@
         {
           showBar();
         }, function() {
-          hideBar();
+
+          if( !options.always_show_scrollbar )
+            hideBar();
         });
 
         scroller.hover(function()
@@ -121,7 +125,9 @@
         }, function()
         {
           isOverPanel = false;
-          hideBar();
+
+          if( !options.always_show_scrollbar )
+            hideBar();
         });
 
         var _mouseWheel = function(ev)
@@ -224,6 +230,17 @@
         }
 
         showBar();
+
+        var hideBar = function()
+        {
+          queueHide = setTimeout(function()
+          {
+              if ( !isOverBar && !isDragg )
+              {
+                scroller.fadeOut('slow');
+              }
+          }, 200);
+        }
 
       });
 
