@@ -674,17 +674,17 @@ class File extends BaseModel
     $this->owner_id = $this->auth_user->id;
     $this->date = date('Y-m-d H:i:s');
     $this->name = $file_data['orig_name'];
+    $this->hashed_name = $file_data['file_name'];
+    $this->temp_path =  $file_data['full_path'];
     $this->mime_type = $this->get_mime_by_info( $this->temp_path );
-    $this->hashed_name = preg_replace('/[^a-zA-Z0-9_\-\.~\/]+/', '_', $file_data['file_name']);
-    $this->temp_path =  preg_replace('/[^a-zA-Z0-9_\-\.~\/]+/', '_', $file_data['full_path']);
 
     // IF we're dealing with an image that's not a png,
     // and the type wants us to convert it, then convert it to png
     if( $this->isImage() and !empty( $this->type()->convert ) and $this->type()->convert === true and $this->mime_type != 'image/png' )
     {
       $this->convert_to_png($file_data['full_path']);
-      $this->temp_path = $file_data['file_path'].preg_replace('/[^a-zA-Z0-9_\-\.~\/]+/', '_', $file_data['raw_name'].'.png');
-      $this->hashed_name = preg_replace('/[^a-zA-Z0-9_\-\.~\/]+/', '_', $file_data['raw_name'].'.png');
+      $this->temp_path = $file_data['file_path'].$file_data['raw_name'].'.png';
+      $this->hashed_name = $file_data['raw_name'].'.png';
     }
 
     // for $purpose that should retain names, change the hashed_name
@@ -695,7 +695,7 @@ class File extends BaseModel
       $hash = $this->hashed_name;
       $hash = preg_replace('/(\.\w+)$/', '', $hash);
 
-      $this->hashed_name = $hash . '/' . preg_replace('/[^a-zA-Z0-9_\-\.~\/]+/', '_', $this->name);
+      $this->hashed_name = $hash . '/' . $this->name;
 
       // modify temp_path, move file, and create the target directory if
       // it doesn't already exist
@@ -709,6 +709,9 @@ class File extends BaseModel
       rename($file_data['full_path'], $temp_path);
       $this->temp_path = $temp_path;
     }
+
+    $this->hashed_name = preg_replace('/[^a-zA-Z0-9_\-\.~\/]+/', '_', $this->hashed_name);
+    $this->temp_path = preg_replace('/[^a-zA-Z0-9_\-\.~\/]+/', '_', $this->temp_path);
 
     $this->save();
 
