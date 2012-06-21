@@ -1752,7 +1752,7 @@ class Projects extends CI_Controller {
     }
     elseif( $this->auth_user->wins( $this->project ) )
     {
-      $this->session->set_usermsg(4, 'You do not require to participate in the wrap up phase. Your prize has already been credited to your account');
+      $this->session->set_usermsg(4, 'You are not required to participate in the wrap up phase. Your prize has already been credited to your account');
       redirect('home');
     }
     else
