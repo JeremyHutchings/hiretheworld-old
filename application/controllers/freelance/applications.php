@@ -1326,7 +1326,7 @@ class Applications extends CI_Controller
         }
         else
         {
-          $workload = $latest_terms->workload;
+          $workload = $last_terms->workload;
         }
 
         // This saves a cover letter if it is included.
@@ -1368,8 +1368,8 @@ class Applications extends CI_Controller
         $terms['delivery'] = empty($terms['delivery']) ? $this->application->job()->duration : $terms['delivery'];
         $terms['workload'] = ($workload < 0 || empty($workload) || $workload > 168) ? $this->application->job()->workload : $workload;
 
-        $this->contract_terms->set($terms, $this->input->post('application_id'));
-
+        $this->contract_terms->set($terms, $this->application->id);
+        
         $this->session->set_usermsg(2, 'You have successfully submitted a new contract offer.');
 
         $this->load->model('notification', 'notification', true);

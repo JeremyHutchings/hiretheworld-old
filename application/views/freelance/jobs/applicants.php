@@ -14,9 +14,10 @@
     $acceptable = ( !$application->is('hired') and !$application->is('invited') and !$application->is('archived') );
     $hired = ($application->is('hired') or $application->is('completed') or $application->is('finalized'));
     $pending = $application->is('pending');
+    
     $freelancer_terms = $application->terms(0,'freelancer');
     $employer_terms = $application->terms(0,'employer');
-
+    
     if ( isset($employer_terms) && strtotime($freelancer_terms->date) < strtotime($employer_terms->date) )
     {
       $latest_terms = $employer_terms;
