@@ -274,6 +274,8 @@ class Jobs extends CI_Controller {
       if( $this->job->deleted )
         $this->job->clear();
 
+
+
       // If there actually is a job that corresponds to their cookies, then display a message ...
       if( $this->job->exists() and !$step and !$clear_cookie )
       {
@@ -477,7 +479,7 @@ class Jobs extends CI_Controller {
 
     $this->job->populate( $this->input );
 
-    if( $this->auth_user->loggedIn() and !$this->job->owner()->exists() )
+    if( $this->auth_user->loggedIn() and !$this->job->owner()->exists() and !$this->auth_user->isHacked() )
       $this->job->owner_id = $this->auth_user->id;
 
     // Let's setup the features and budget types for this job

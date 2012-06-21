@@ -1455,6 +1455,7 @@ class Projects extends CI_Controller {
       {
         $this->project->length += project::$_EXTEND_FREE_LENGTH;
         $this->project->extend_type .= project::$_EXTEND_FREE_CHAR;
+        $this->project->changeStatus(project::$_STATUS['Open']);
 
         $this->project->save();
         $this->session->set_usermsg(2, 'Your contest has been extended by 1 day!');
