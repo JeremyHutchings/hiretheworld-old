@@ -673,7 +673,7 @@ class File extends BaseModel
     $this->source_id = $sourceId;
     $this->owner_id = $this->auth_user->id;
     $this->date = date('Y-m-d H:i:s');
-    $this->name = $file_data['orig_name'];
+    $this->name =  preg_replace('/[^a-zA-Z0-9_\-\.~\/]+/', '_', $file_data['orig_name']);
     $this->hashed_name = $file_data['file_name'];
     $this->temp_path =  $file_data['full_path'];
     $this->mime_type = $this->get_mime_by_info( $this->temp_path );
@@ -705,13 +705,10 @@ class File extends BaseModel
         mkdir($temp_dir);
       }
 
-      $temp_path = $temp_dir . '/' . preg_replace('/[^a-zA-Z0-9_\-\.~\/]+/', '_', $this->name);
-      rename($file_data['full_path'], $temp_path);
+      $temp_path = $temp_dir . '/' . $this->name;
+      rename($this->temp_path, $temp_path);
       $this->temp_path = $temp_path;
     }
-
-    $this->hashed_name = preg_replace('/[^a-zA-Z0-9_\-\.~\/]+/', '_', $this->hashed_name);
-    $this->temp_path = preg_replace('/[^a-zA-Z0-9_\-\.~\/]+/', '_', $this->temp_path);
 
     $this->save();
 
