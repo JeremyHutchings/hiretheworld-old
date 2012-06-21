@@ -887,13 +887,13 @@ class Assignments extends CI_Controller
         $workload = ($workload * 60 * 60 > $min || empty($workload))  ? $workload : $terms->workload;
       }
 
-      $terms->workload = $workload;
+      $terms->workload = round($workload);
       $terms->save();
 
       $this->assignment->adjustUpdates();
 
       $success = true;
-      $data['workload'] = (int)$workload;
+      $data['workload'] = (int)$terms->workload;
     }
 
     if( $isAjax )
