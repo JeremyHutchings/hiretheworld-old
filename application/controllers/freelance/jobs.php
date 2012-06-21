@@ -607,6 +607,7 @@ class Jobs extends CI_Controller {
     $this->load->model('country');
     $this->load->model('province');
     $data['countries'] = prepare_for_dropdown( $this->country->all('object', array('name'=>'ASC')), 'name', 'code' );
+    $data['showOlark'] = true;
 
     $data['duration_types'] = $this->durations();
     $data['workload_types'] = $this->workloads();
@@ -645,7 +646,7 @@ class Jobs extends CI_Controller {
     {
       $this->session->set_usermsg(4, "No job specified.");
       redirect(site_url('freelance/jobs/new_job'));
-      return;      
+      return;
     }
 
     $this->load->model('job');

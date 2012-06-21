@@ -73,8 +73,10 @@
     <div class="span-17 last prepend-quarter">
       <h3>Project Description</h3>
       <p><?= nl2br($job->_html->description) ?></p>
-      <h3>Deliverables</h3>
-      <p><?= nl2br($job->_html->deliverables) ?></p>
+      <? if( !empty($job->deliverables) ): ?>
+        <h3>Deliverables</h3>
+        <p><?= nl2br($job->_html->deliverables) ?></p>
+      <? endif ?>
       <h3>Skills Required</h3>
       <p>
         <? $skills = $job->skills() ?>
