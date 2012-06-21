@@ -16,7 +16,7 @@
     $pending = $application->is('pending');
     $freelancer_terms = $application->terms(0,'freelancer');
     $employer_terms = $application->terms(0,'employer');
-
+    
     if ( isset($employer_terms) && strtotime($freelancer_terms->date) < strtotime($employer_terms->date) )
     {
       $latest_terms = $employer_terms;

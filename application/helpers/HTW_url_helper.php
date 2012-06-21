@@ -1,5 +1,10 @@
 <?php  if ( ! defined('BASEPATH')) exit('No direct script access allowed');
 
+/**
+ * @param  string  $uri
+ * @param  boolean $has_anchor if set to true site_url will not append url_suffix
+ * @return [type]
+ */
 function site_url($uri = '',$has_anchor = false)
 {
   $CI =& get_instance();
@@ -125,6 +130,10 @@ function createProjectURL($projInput)
  * passed to site_url, and the email address to md5 to append to
  * the link.
  *
+ * Because we are parsing the # in this function $has_anchor is irrelevant so we
+ * force it to false when calling site_url(). We are keeping it here for backward
+ * compatiblity
+ *
  * Returns URL with confirmation info appended.
  *
  * @param string
@@ -148,9 +157,18 @@ function email_url($email, $url, $has_anchor = false)
     $em = ($user->confirmed) ? "" : $char."em=".substr(hash_hmac('md5', $email, 'HireTheWorld'), 0, 6);
   }
 
-  // if url has already been site_url'd
-  return (substr($url, 0, 4) == 'http') ? $url.$em : site_url($url,$has_anchor).$em;
+  $hash = '';
+  if(preg_match('/^([^#]+)(#.*)$/', $url, $matches))
+  {
+    $url = $matches[1];
+    $hash = $matches[2];
+  }
 
+  // if url has already been site_url'd
+  $url = (substr($url, 0, 4) == 'http') ? $url.$em : site_url($url, false).$em;
+  $url .= $hash;
+
+  return $url;
 }
 
 function redirect($uri = '', $has_anchor = false, $method = 'location', $http_response_code = 302)

@@ -1291,6 +1291,8 @@ class Applications extends CI_Controller
         $this->load->model('contract_terms');
         $terms = $this->input->post();
 
+        $last_terms = $this->application->terms();
+
         // Default to ~10 years if not set.
         $good_for = $this->input->post('good_for');
         $good_for = empty($good_for) || $good_for <= 0 ? '3650' : $good_for;
@@ -1316,9 +1318,15 @@ class Applications extends CI_Controller
         // If unlimited is selected for the limit to 0
         $workload = $terms['workload'];
         $workload_setting = $this->input->post('workload_setting');
-        if( !empty($workload_setting) )
+
+        // You have to own the job to be able to change the workload
+        if( !empty($workload_setting) && $this->auth_user->owns($this->application->job()) )
         {
           $workload = $workload_setting == 'u' ? 0 : $workload;
+        }
+        elseif ( !empty($workload_setting) )
+        {
+          $workload = $last_terms->workload;
         }
 
         // This saves a cover letter if it is included.
@@ -1358,10 +1366,10 @@ class Applications extends CI_Controller
         // convert minutes into miliseconds
         $terms['interval'] = (empty($terms['interval']) || !is_numeric($terms['interval']) || $terms['interval'] <= 0 || $terms['interval'] > 1000 ) ? 600000 : $terms['interval'] * 60000;
         $terms['delivery'] = empty($terms['delivery']) ? $this->application->job()->duration : $terms['delivery'];
-        $terms['workload'] = ($workload < 0 || $workload || empty($workload)) > 168 ? $this->application->job()->workload : $workload;
+        $terms['workload'] = ($workload < 0 || empty($workload) || $workload > 168) ? $this->application->job()->workload : $workload;
 
-        $this->contract_terms->set($terms, $this->input->post('application_id'));
-
+        $this->contract_terms->set($terms, $this->application->id);
+        
         $this->session->set_usermsg(2, 'You have successfully submitted a new contract offer.');
 
         $this->load->model('notification', 'notification', true);

@@ -354,7 +354,7 @@ class Contract extends BaseModel
     $conditions['application_id'] = $this->id;
     $order_by = array('date'=>'DESC');
 
-    $index = $this->createIndex($conditions, $order_by, $revision, $side);
+    $index = $this->createIndex($conditions, $order_by, $revision, $side, $nonAutoOnly);
     if( !isset( $this->_custom_vars[$index] ) )
     {
       $this->db->where($conditions);

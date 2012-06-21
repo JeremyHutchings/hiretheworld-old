@@ -108,7 +108,7 @@
           <br />
           <?= form_radio('workload_setting', 'l', false, 'id="workload_limited" class="not-required" ' .  ($terms->workload > 0 ? 'checked' : '') ) ?>
           <?= form_label('Limited', 'workload_limited', array('class'=>'radio not-required')) ?>
-          <input type="text" name="workload" value="<?= $terms->workload > 0 ? $terms->workload : '' ?>" class="workload_hours" id="workload_hours" /><?= form_label('hours/week', 'workload_hours', array('class'=>'radio not-required')) ?>
+          <input type="text" name="workload" value="<?= $terms->workload > 0 ? $terms->workload : '' ?>" maxlength="3" class="workload_hours" id="workload_hours" /><?= form_label('hours/week', 'workload_hours', array('class'=>'radio not-required')) ?>
           <br />
           <input type="submit" value="change" class="action tiny">
         </form>

@@ -273,10 +273,12 @@
           <div class="term-title">Job Description:</div>
           <div class="term-value job-description"><?= $job->_html->description ?></div>
         </div>
-        <div class="term-row">
-          <div class="term-title">Deliverables:</div>
-          <div class="term-value job-deliverables"><?= $job->_html->deliverables ?></div>
-        </div>
+        <? if( $job->deliverables ) : ?>
+          <div class="term-row">
+            <div class="term-title">Deliverables:</div>
+            <div class="term-value job-deliverables"><?= $job->_html->deliverables ?></div>
+          </div>
+        <? endif ?>
         <? if( $editting ) : ?>
           <? /*
           <div class="term-row">
