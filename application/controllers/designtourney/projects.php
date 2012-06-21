@@ -2224,7 +2224,8 @@ class Projects extends CI_Controller {
       redirect('designtourney/projects/new');
       exit;
     }
-
+    
+    $data['showOlark'] = true;
     $data['project'] = $this->project;
     $data['paymentMethodObject'] = $this->paymentmethod;
     $data['fileObj'] = $this->file;

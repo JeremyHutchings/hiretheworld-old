@@ -803,6 +803,62 @@ class Applications extends CI_Controller
     return;
   }
 
+  // The AJAX cover letter save function.  Called when editing a cover letter.
+  public function ajaxSaveCoverLetter()
+  {
+    $this->load->model('comment');
+    $this->application->read($this->input->post('application_id'));
+
+    $hired = ($this->application->is('hired') or $this->application->is('completed') or $this->application->is('finalized'));
+
+    if ($this->auth_user->exists() && $this->application->exists() && !$hired && ($this->application->provider_id == $this->auth_user->id))
+    {
+      $coverLetter = ( $this->input->post('cover_letter') !== false ) ? $this->input->post('cover_letter') : '';
+      $coverLetter = trim($coverLetter);
+      $this->application->saveCoverLetter($coverLetter);
+
+      $save_comment = ( !empty($coverLetter)  || (!empty( $_FILES ) and !empty($_FILES['attachment']['name'])) );
+
+      // Get latest comment
+      $comments = $this->comment->application($this->application, array('comments.date'=>'desc'), array('comments.user_id'=> $this->auth_user->id), 1);
+      if(count($comments) > 0)
+      {
+        $this->comment->load($comments[0]);
+      }
+      else
+      {
+        $this->comment->clear();
+        $this->comment->user_id = $this->auth_user->id;
+
+        if($save_comment)
+          $this->comment->toApplication($this->application);
+      }
+
+      $this->comment->date = date('Y-m-d H:i:s');
+      $this->comment->body = $coverLetter;
+
+      if( $save_comment )
+        $this->comment->save();
+
+      $ret = array('success' => true);
+
+      // Save file if necessary
+      if( !empty( $_FILES ) and !empty($_FILES['attachment']['name']) )
+      {
+        $this->load->model('file');
+        $ret = $this->file->upload('attachment', $this->comment, 'cf');
+      }
+
+      $this->load->view('ajax-response', array('data' => json_encode($ret)));
+    }
+
+    else
+    {
+      $ret = array('success' => false);
+      $this->load->view('ajax-response', array('data' => json_encode($ret)));
+    }
+  }
+
   /**
    * interviewReply submit contractor's comments along with new bid/upfront payment/time estimate information
    */
@@ -1227,7 +1283,7 @@ class Applications extends CI_Controller
     if( $this->auth_user->owns($this->application) || $this->auth_user->owns($this->application->job()) )
     {
       // Can we make an offer on this application?
-      if( !$this->application->is('hired') and !$this->application->is('invited') and !$this->application->is('archived') )
+      if( !$this->application->is('hired') and !$this->application->is('invited') and !$this->application->is('archived') and !$this->application->is('completed') and !$this->application->is('finalized') )
       {
         $this->load->model('contract_terms');
         $terms = $this->input->post();
@@ -1260,6 +1316,40 @@ class Applications extends CI_Controller
         if( !empty($workload_setting) )
         {
           $workload = $workload_setting == 'u' ? 0 : $workload;
+        }
+
+        // This saves a cover letter if it is included.
+        if (!$this->application->allowMessage($this->auth_user))
+        {
+          $coverLetter = ( $this->input->post('cover_letter') !== false ) ? $this->input->post('cover_letter') : '';
+          $coverLetter = trim($coverLetter);
+
+          $this->load->model('comment');
+
+          // Save a comment only if there is something to upload or there is a text
+          $save_comment = ( !empty($coverLetter) );
+
+          // Get latest comment
+          $comments = $this->comment->application($this->application, array('comments.date'=>'desc'), array('comments.user_id'=> $this->auth_user->id), 1);
+          if(count($comments) > 0)
+          {
+            $this->comment->load($comments[0]);
+          }
+          else
+          {
+            $this->comment->clear();
+            $this->comment->user_id = $this->auth_user->id;
+
+            if($save_comment)
+              $this->comment->toApplication($this->application);
+          }
+
+          $this->comment->date = date('Y-m-d H:i:s');
+          $this->comment->body = $coverLetter;
+
+          if( $save_comment )
+            $this->application->saveCoverLetter($coverLetter);
+            $this->comment->save();
         }
 
         // convert minutes into miliseconds
