@@ -2019,6 +2019,7 @@ class Notification extends BaseModel
     $data['body'] = "Freelancer has requested an escrow deposit of $amount for contract: " . $assignment->application()->provider_title;
     $data['subject'] = 'Escrow Requested for ' . $assignment->application()->provider_title;
     $data['user'] = $assignment->client();
+    $data['requester'] = $assignment->provider();
     $this->event('62', 'freelance', $data);
   }
 
