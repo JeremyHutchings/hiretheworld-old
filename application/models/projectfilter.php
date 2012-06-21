@@ -179,7 +179,7 @@ class ProjectFilter extends BaseModel
         $contestType = $tempContestType->get(array('type_url' => $typedName[1]));
         if(!empty($contestType))
         {
-          $this->contest_types = json_encode(array($contestType[0]->id => 1));
+          $this->contest_types = json_encode(array($contestType[0]->id => $contestType[0]->id));
           return true;
         }
         break;
@@ -193,7 +193,7 @@ class ProjectFilter extends BaseModel
     $category = $tempCategory->get(array('category_url' => $name));
     if(!empty($category))
     {
-      $this->categories = json_encode(array($category[0]->id => 1));
+      $this->categories = json_encode(array($category[0]->id => $category[0]->id));
       return true;
     }
 
@@ -201,8 +201,8 @@ class ProjectFilter extends BaseModel
     $skill = $tempSkill->get(array('skill_url' => $name));
     if(!empty($skill) && !empty($skill[0]->category_id))
     {
-      $this->categories = json_encode(array($skill[0]->category_id => 1));
-      $this->skills = json_encode(array($skill[0]->category_id => array($skill[0]->id => 1)));
+      $this->categories = json_encode(array($skill[0]->category_id => $skill[0]->category_id));
+      $this->skills = json_encode(array($skill[0]->category_id => array($skill[0]->id => $skill[0]->id)));
       return true;
     }
 
@@ -226,15 +226,15 @@ class ProjectFilter extends BaseModel
     $this->name = $name;
     switch ($name) {
       case 'DESIGN':
-        $this->contest_types = json_encode(array('design' => 1));
+        $this->contest_types = json_encode(array('design' => 'design'));
         break;
       case 'FREELANCE':
-        $this->categories = json_encode(array('all' => 1));
+        $this->categories = json_encode(array('all' => 'all'));
         break;
       default:
         $this->name = 'ALL';
-        $this->categories = json_encode(array('all' => 1));
-        $this->contest_types = json_encode(array('design' => 1));
+        $this->categories = json_encode(array('all' => 'all'));
+        $this->contest_types = json_encode(array('design' => 'design'));
         break;
     }
 
@@ -253,11 +253,11 @@ class ProjectFilter extends BaseModel
   {
     if(!empty($post['all_categories']))
     {
-      $this->categories = json_encode(array('all' => 1));
+      $this->categories = json_encode(array('all' => 'all'));
       if(!empty($post['all_skills']))
       {
         foreach ($post['all_skills'] as $skill_id) {
-          $skills['all'][$skill_id] = 1;
+          $skills['all'][$skill_id] = $skill_id;
         }
       }
     }
@@ -271,7 +271,7 @@ class ProjectFilter extends BaseModel
           if(!empty($post['skills'][$category_id]))
           {
             foreach ($post['skills'][$category_id] as $skill_id) {
-              $skills[$category_id][$skill_id] = 1;
+              $skills[$category_id][$skill_id] = $skill_id;
             }
           }
         }
@@ -291,7 +291,7 @@ class ProjectFilter extends BaseModel
       }
       else
       {
-        $this->contest_types = json_encode(array('design' => 1));
+        $this->contest_types = json_encode(array('design' => 'design'));
       }
     }
 
@@ -307,11 +307,11 @@ class ProjectFilter extends BaseModel
 
     if(!empty($post['open']) && empty($post['closed']))
     {
-      $this->status = json_encode(array(2 => 1, 4 => 1));
+      $this->status = json_encode(array(2 => 2, 4 => 4));
     }
     elseif(!empty($post['closed']) && empty($post['open']))
     {
-      $this->status = json_encode(array(8 => 1, 16 => 1));
+      $this->status = json_encode(array(8 => 8, 16 => 16));
     }
 
     return $this;
@@ -333,5 +333,10 @@ class ProjectFilter extends BaseModel
     }
 
     return $this;
+  }
+
+  public function makeFromUserFilter($userFilter)
+  {
+
   }
 }
