@@ -1366,7 +1366,7 @@ class Applications extends CI_Controller
         // convert minutes into miliseconds
         $terms['interval'] = (empty($terms['interval']) || !is_numeric($terms['interval']) || $terms['interval'] <= 0 || $terms['interval'] > 1000 ) ? 600000 : $terms['interval'] * 60000;
         $terms['delivery'] = empty($terms['delivery']) ? $this->application->job()->duration : $terms['delivery'];
-        $terms['workload'] = ($workload < 0 || $workload || empty($workload)) > 168 ? $this->application->job()->workload : $workload;
+        $terms['workload'] = ($workload < 0 || empty($workload) || $workload > 168) ? $this->application->job()->workload : $workload;
 
         $this->contract_terms->set($terms, $this->input->post('application_id'));
 
