@@ -112,9 +112,22 @@
   $MYSQL_LOGIN .= (empty($password_local) && (!$capture_pass)) ? '' : " -p'$password_local'";
 
   // all table names in the database
-  exec("$MYSQL $MYSQL_LOGIN -e 'show tables' --batch $db_name_local", $tables, $return_var);
+  exec("$MYSQL $MYSQL_LOGIN -e 'SHOW TABLES' --batch $db_name_local", $tables, $return_var);
+  exec("$MYSQL $MYSQL_LOGIN -e 'SHOW FULL TABLES IN $db_name_local WHERE table_type LIKE \"view\"' --batch", $full_views, $return_var);
+
+  // extract view names
+  $views = array();
+  foreach ($full_views AS $index => $line)
+  {
+    if ($index && preg_match('/^([^\s]+)/', $line, $matches))
+    {
+      $views[] = $matches[1];
+    }
+
+  }
 
   // make a list of ignored tables
+  // - except that we can't ignore a view
   $ignored = array();
   $ignore_table = array();
   foreach ($tables as $table)
@@ -135,20 +148,32 @@
       preg_match('/^system_log$/', $table)
     )
     {
-      $ignored[] = $table;
-      $ignore_table[] = "--ignore-table $db_name_local.$table";
+      if (!in_array($table, $views))
+      {
+        $ignored[] = $table;
+        $ignore_table[] = "--ignore-table $db_name_local.$table";
+      }
+
     }
 
   }
 
-  // mysqldump with no data to initialize the database in case any views
-  // rely on existing tables
+  // mysqldump with no data to initialize the database with empty table
+  // structures
   if (!empty($ignored))
   {
-    passthru("$MYSQLDUMP $MYSQL_LOGIN $args_str --no-data $db_name_local");
+    $ignored_str = join(' ', $ignored);
+    passthru("$MYSQLDUMP $MYSQL_LOGIN $args_str --no-data $db_name_local $ignored_str");
   }
 
   // mysqldump with missing ignore tables
   $ignore_table_str = join(' ', $ignore_table);
   passthru("$MYSQLDUMP $MYSQL_LOGIN $args_str $ignore_table_str $db_name_local $arg_tables_str");
+
+  // re-create views only
+  if (!empty($views))
+  {
+    $views_str = join(' ', $views);
+    passthru("$MYSQLDUMP $MYSQL_LOGIN $args_str $db_name_local $arg_tables_str $views_str");
+  }
 ?>
