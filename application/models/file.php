@@ -848,7 +848,7 @@ class File extends BaseModel
     $ci->load->helper('file');
 
   	// Rename file for upload
-  	$this->hashed_name = preg_replace('/[^a-zA-Z0-9_\-\.~]+/', '_', $this->hashed_name);
+  	$this->hashed_name = preg_replace('/[^a-zA-Z0-9_\-\.~\/]+/', '_', $this->hashed_name);
   	$this->save();
 	
     // increase the memory limit by (n) times the file upload size
