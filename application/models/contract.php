@@ -1074,7 +1074,7 @@ class Contract extends BaseModel
   // Set the status as draft.
   public function setStatusDraft()
   {
-    if($this->status == self::$_STATUS['invited'])
+    if($this->status == self::$_STATUS['invited'] || $this->status == self::$_STATUS['invited_draft'])
     {
       $this->status = self::$_STATUS['invited_draft'];
     }
