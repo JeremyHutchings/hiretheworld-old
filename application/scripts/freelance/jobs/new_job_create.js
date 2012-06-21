@@ -12,6 +12,7 @@ function updateView( data ) {
     {
       $('label[for="agree"] span.total').html(data.job.total);
     }
+    $('input[name="id"]').val(data.id);
   }
   if( data.user ) {
     $('.existing-credits').html('Existing Credits: ' + data.user.existing_credits );
