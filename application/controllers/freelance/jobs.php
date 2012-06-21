@@ -513,7 +513,7 @@ class Jobs extends CI_Controller {
         $cookie_object->id = 0;
         $job_cookie = pre_ci_encode_encrypt_object( $cookie_object );
         $res = setcookie($job_cookie_name, $job_cookie, time() + $job_cookie_expire, '/');
-        redirect('freelance/projects/new/');
+        redirect('freelance/projects/new/0/'.$skill_id);
       }
     }
 
