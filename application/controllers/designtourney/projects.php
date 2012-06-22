@@ -2028,15 +2028,27 @@ class Projects extends CI_Controller {
 
     if( $this->input->get('pti') and $this->project->project_type_id != $this->input->get('pti') )
     {
+      // If this is the first time and we don't have a project
+      // then we should create a default one
+      if( !$this->project->exists() )
+      {
+        $this->project->saved = date('Y-m-d H:i:s');
+        $this->project->project_type_id = $this->input->get('pti');
+        $this->project->initializeProject( $this->project->project_type_id );
+        $this->project->budget_type_id = $this->project->budgetType('standard')->id;
+        $this->project->length = $this->project->budgetType('standard')->max_length;
+        $this->project->name = project::$_GENERATED_TITLES[ mt_rand(1, 5) ];
+        $this->project->changeStatus(project::$_STATUS['Draft']);
+        $this->project->savePrizes( array( round($this->project->budgetType('standard')->prize_multiplier * $this->project->minimumPrize()) ) );
+        $budgetType = $this->project->budgetType();
+        $this->project->saveFeatures( null, $budgetType['features'] );
+      }
       $this->project->project_type_id = $this->input->get('pti');
       $this->project->name = project::$_GENERATED_TITLES[ mt_rand(1, 5) ];
-      if( $this->project->exists() and !$this->project->isDeleted() )
-      {
-        $this->project->save();
-        $budgetType = $this->project->budgetType( 'standard' );
-        $this->project->savePrizes( array( round($budgetType->prize_multiplier * $this->project->minimumPrize()) ) );
-        $this->project->saveFeatures( null, $budgetType->features );
-      }
+      $this->project->save();
+      $budgetType = $this->project->budgetType( 'standard' );
+      $this->project->savePrizes( array( round($budgetType->prize_multiplier * $this->project->minimumPrize()) ) );
+      $this->project->saveFeatures( null, $budgetType->features );
     }
     $this->project->initializeProject( $this->project->project_type_id, $this->project->budget_type_id );
 
@@ -2129,7 +2141,6 @@ class Projects extends CI_Controller {
       $custom['amount'] = $data['amount'];
       $data['custom'] = json_encode( $custom );
     }
-
     $this->load->view('includes/main', $data);
   }
 
@@ -2235,7 +2246,7 @@ class Projects extends CI_Controller {
       redirect('designtourney/projects/new');
       exit;
     }
-    
+
     $data['showOlark'] = true;
     $data['project'] = $this->project;
     $data['paymentMethodObject'] = $this->paymentmethod;
