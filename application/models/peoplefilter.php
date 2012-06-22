@@ -106,13 +106,7 @@ class PeopleFilter extends BaseModel
       $query = array();
       foreach (explode(' ', $this->search_term) as $term) {
         $term = preg_replace('/\W/', '', $term);
-        $subquery = array();
-        $subquery[] = 'users.user_name LIKE "%'.$term.'%"';
-        $subquery[] = 'users.first_name LIKE "%'.$term.'%"';
-        $subquery[] = 'users.last_name LIKE "%'.$term.'%"';
-        $subquery[] = 'countries.name LIKE "%'.$term.'%"';
-        $subquery[] = 'skills_and_subcategories.name LIKE "%'.$term.'%"';
-        $query[] = '('.implode(' OR ', $subquery).')';
+        $query[] = 'bp_search_terms.search_terms LIKE "%'.$term.'%"';
       }
       var_dump($query);
       if(!empty($query))
@@ -130,11 +124,9 @@ class PeopleFilter extends BaseModel
   protected function filterJoins()
   {
     return $this->db->join('bp_addresses', 'bp_user_stats.user_id = bp_addresses.user_id', 'left')
-      ->join('countries', 'bp_addresses.country_id = countries.id', 'left')
       ->join('bp_skills', 'bp_user_stats.user_id = bp_skills.user_id', 'left')
       ->join('users_skills', 'bp_user_stats.user_id = users_skills.user_id', 'left')
-      ->join('skills_and_subcategories', 'users_skills.skill_id = skills_and_subcategories.id', 'left')
-      ->join('users', 'bp_user_stats.user_id = users.id')
+      ->join('bp_search_terms', 'bp_user_stats.user_id = bp_search_terms.user_id')
       ->where(array('has_avatar' => 1, 'has_blurb' => 1))
       ->from('bp_user_stats');
   }
