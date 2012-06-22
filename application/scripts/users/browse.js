@@ -168,6 +168,12 @@ $(function () {
     }
   });
 
+  $('input[name="search-term"]').live('keypress', function(ev) {
+    if( ev.keyCode == 13 ) {
+      update(base_url + '1/');
+    }
+  });
+
   if(typeof _kmq != "undefined") {
     _kmq.push(['record', 'Visited Browse People']);
   }

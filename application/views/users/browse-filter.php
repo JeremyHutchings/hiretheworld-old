@@ -67,6 +67,8 @@
 	            <? endforeach ?>
 	          </select>
 	        </div>
+	        <h3>Search</h3><br/>
+	        <?=form_input('search-term', '') ?>
 	  		</div>
 	  	</div>
 	  	<?= form_close() ?>
