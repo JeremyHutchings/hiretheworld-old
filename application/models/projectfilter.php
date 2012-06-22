@@ -122,10 +122,17 @@ class ProjectFilter extends BaseModel
       $this->db->where($contest_where);
 
     if(!empty($this->min_budget) && $this->min_budget > 1)
-      $this->db->where('project_amount >=', $this->min_budget);
+      $min_budget = 'project_amount >= '.$this->min_budget;
 
     if(!empty($this->max_budget) && $this->max_budget < 5000)
-      $this->db->where('project_amount <=', $this->max_budget);
+      $max_budget = 'project_amount <= '.$this->max_budget;
+
+    if(!empty($min_budget) && !empty($max_budget))
+      $this->db->where('(('.$min_budget.' AND '.$max_budget.') OR project_amount IS NULL)');
+    elseif(!empty($min_budget))
+      $this->db->where('('.$min_budget.' OR project_amount IS NULL)');
+    elseif(!empty($max_budget)) 
+      $this->db->where('('.$max_budget.' OR project_amount IS NULL)');
 
     if(!empty($this->status))
     {
