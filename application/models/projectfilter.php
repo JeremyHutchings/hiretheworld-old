@@ -139,7 +139,7 @@ class ProjectFilter extends BaseModel
 
     if(!empty($this->search_term))
     {
-      $this->db->where('projects.project_name LIKE "%'.$this->search_term.'%"');
+      $this->db->where('projects.project_name LIKE "%'.preg_replace('/\W/', '', $this->search_term).'%"');
     }
 
   }
@@ -182,6 +182,11 @@ class ProjectFilter extends BaseModel
 
     switch ($typedName[0]) {
       case 'contest':
+        if(empty($typedName[1]))
+        {
+          $this->contest_types = json_encode(array('design' => 'design'));
+          return true;
+        }
         $tempContestType = $ci->load->model_temp('projecttype', true);
         $contestType = $tempContestType->get(array('type_url' => $typedName[1]));
         if(!empty($contestType))
@@ -191,6 +196,8 @@ class ProjectFilter extends BaseModel
         }
         break;
       case 'userfilter':
+        if(empty($typedName[1]))
+          return false;
         $userFilter = explode('-', $typedName[1], 2);
         if(!empty($userFilter))
         {
@@ -204,6 +211,8 @@ class ProjectFilter extends BaseModel
         break;
 
         case 'search':
+        if(empty($typedName[1]))
+          return false;
         $this->search_term = $typedName[1];
         $this->categories = json_encode(array('all' => 'all'));
         $this->contest_types = json_encode(array('design' => 'design'));
@@ -211,6 +220,11 @@ class ProjectFilter extends BaseModel
         break;
 
       case 'freelance':
+        if(empty($typedName[1]))
+        {
+          $this->categories = json_encode(array('all' => 'all'));
+          return true;
+        }
         $name = $typedName[1];
         break;
     }
@@ -356,8 +370,8 @@ class ProjectFilter extends BaseModel
     $skill_ids = array();
     $category_ids = array();
     foreach ($user->skills() as $skill) {
-      $skill_ids[$skill->category_id][$skill->id] = 1;
-      $category_ids[$skill->category_id] = 1;
+      $skill_ids[$skill->category_id][$skill->id] = $skill->id;
+      $category_ids[$skill->category_id] = $skill->category_id;
     }
 
     if(!empty($skill_ids))

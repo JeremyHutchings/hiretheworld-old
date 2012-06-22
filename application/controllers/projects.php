@@ -72,9 +72,6 @@ class Projects extends CI_Controller
     $data['filters'] = $this->auth_user->filters();
     $data['user_filter'] = $this->UserFilter;
 
-    $search_term = null;
-    $data['search_term'] = $search_term;
-
     $projPerPage = 10;
 
     $config['per_page'] = 1;
