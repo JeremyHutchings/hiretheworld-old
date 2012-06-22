@@ -48,6 +48,7 @@ class Regenerate_BP extends CI_Controller
     $this->process_session();
     $this->process_payments();
     $this->process_misc();
+    $this->process_search();
 
     // bulk rename temporary tables into real tables
     if (!$this->bulkRename())
@@ -1850,6 +1851,22 @@ class Regenerate_BP extends CI_Controller
         GROUP BY s.skill_id
       ) AS c ON f.skill_id = c.skill_id
     ', 'PRIMARY KEY (skill_id)');
+  }
+
+  /**
+  * Creates a table of search terms for each user as a giant string so we can run where like statements on it, will result in full table scan
+  */
+  public function process_search()
+  {
+    $this->createTable('bp_search_terms', '
+      SELECT bp_freelancers.user_id AS user_id, CONCAT_WS(" ", users.user_name, users.first_name, users.last_name, countries.name, GROUP_CONCAT(skills_and_subcategories.name SEPARATOR " ")) AS search_terms FROM bp_freelancers
+      LEFT JOIN users_skills ON bp_freelancers.user_id = users_skills.user_id 
+      LEFT JOIN skills_and_subcategories ON users_skills.skill_id = skills_and_subcategories.id
+      LEFT JOIN bp_addresses ON bp_freelancers.user_id = bp_addresses.user_id
+      LEFT JOIN countries ON bp_addresses.country_id = countries.id
+      JOIN users ON bp_freelancers.user_id = users.id 
+      GROUP BY bp_freelancers.user_id;
+    ', 'PRIMARY KEY (user_id)');
   }
 
   /**
