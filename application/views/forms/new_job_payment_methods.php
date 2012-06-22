@@ -63,6 +63,6 @@
   <? else: $hidden = '' ?>
   <? endif ?>
   <div id="new-card" class="<?= $hidden ?>">
-    <?= $this->load->view('forms/new_job_new_credit_card2') ?>
+    <?= $this->load->view('forms/new_job_new_credit_card') ?>
   </div>
 </div>

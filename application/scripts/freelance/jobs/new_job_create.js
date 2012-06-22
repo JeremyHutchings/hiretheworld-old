@@ -707,4 +707,7 @@ $(function() {
     }
   });
 
+  // Focus the first field
+  $("input:visible:first").focus();
+
 });

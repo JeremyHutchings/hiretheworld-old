@@ -13,7 +13,8 @@
               'name' => 'title',
               'class' => 'required description_field jesusbig has_counter',
               'maxlength' => 60,
-              'placeholder' => 'Give your project a name'
+              'placeholder' => 'Give your project a name',
+              'tabindex' => 1
             ), $job->title ) ?>
           </li>
 
@@ -28,12 +29,13 @@
               'id' => 'description',
               'name' => 'description',
               'class' => 'required jesusbig',
-              'placeholder' => 'Tell our freelance community what you need. Specify the detailed project requirements. Be clear and concise about what kind of help you\'re looking for.'
+              'placeholder' => 'Tell our freelance community what you need. Specify the detailed project requirements. Be clear and concise about what kind of help you\'re looking for.',
+              'tabindex' => 2
             ), $job->description ) ?>
           </li>
 
           <li class="fieldrow flip">
-            <?= form_checkbox( array('id' => 'private', 'name'=>'private', 'value'=>1, 'checked'=> $job->private) ); ?>
+            <?= form_checkbox( array('id' => 'private', 'name' => 'private', 'value' => 1, 'checked' => $job->private, 'tabindex' => 3) ); ?>
             <?= form_label('My Project is Private', 'private', array('class' => 'not-required') ) ?>
             <?= zenhelp('private', 'Private projects do not appear in the browse page and are only visible to freelancers you personally invite to apply to your posting.') ?>
           </li>
@@ -41,8 +43,7 @@
           <li class="fieldrow" id="category_field">
             <?= form_label('Project Category:', 'category_id') ?>
             <?= zenhelp('category', 'Choosing the proper category allows freelancers to find your project more easily.') ?>
-            <?= form_dropdown('category_id', $categories, $category_id, 'id="category_id" class="required description_field jesusbig"') ?>
-            <?= form_hidden('selected_subcategory_id', $job->subcategory_id) ?>
+            <?= form_dropdown('category_id', $categories, $category_id, 'id="category_id" class="required description_field jesusbig" tabindex="4"') ?>
             <? if( $job->published() ): ?>
               <strong><a href="/designtourney/projects/new/" id="consider-contest" >Consider creating a Design Contest!</a></strong>
             <? endif ?>
@@ -76,7 +77,7 @@
             <?= form_hidden('job_skills', json_encode($job_skills)) ?>
             <? $skills = extract_subelements_from_array($skills, 'name') ?>
             <? $skills = array_unique(array_merge($skills, $job_skills)) ?>
-            <select id="skills" class="skills-dropdown jesusbig validate-hidden required" minlength=1 multiple="multiple" name="skills[]" data-placeholder="Choose skills, so the right people find your project" style="width: 609px;">
+            <select id="skills" class="skills-dropdown jesusbig validate-hidden required" minlength=1 multiple="multiple" name="skills[]" data-placeholder="Choose skills, so the right people find your project" style="width: 609px;" tabindex="5">
               <? foreach($skills as $skill) : ?>
                 <option value="<?= $skill ?>" <?= ( in_array($skill, $job_skills) ) ? 'selected' : '' ?> ><?= $skill ?></option>
               <? endforeach ?>
@@ -91,7 +92,7 @@
         <ul>
           <li class="fieldrow">
             <div style="float: left; width: 40%;">
-              <select name="type" id="choose_job_type" class="required jesusbig ok">
+              <select name="type" id="choose_job_type" class="required jesusbig ok" tabindex="6">
                 <option value="h" selected="selected">Pay by the Hour</option>
                 <option value="f">Fixed Budget</option>
               </select>
@@ -99,7 +100,7 @@
             <div style="float: left; width: 50%; padding-right: 10%;">
               <p id="job_type_budget_label">What's your maximum budget?<span id="job-amount" style="float: right;"></span></p>
 
-              <div id="slider"></div>
+              <div id="slider" tabindex="7"></div>
               <br />
             </div>
             <p id="fixed_budget_hint" class="hint hidden">Works best if you have a well defined project. Pay in a lump sum or use milestone payments to set a compensation schedule.</p>

@@ -1,20 +1,19 @@
 <form id="signup-form-form" action="<?= site_url('ajax/autoRegister') ?>" method="post" enctype="multipart/form-data">
   <p class="right"><a class="login-link action silver small last" href="#" style="color: #06C;">Login</a></p>
-  <h1>Sign Up for Free</h1>
+  <h1><img class="htw-logo" src="/application/images/htw-avatar-small.png" alt="HiretheWorld.com" />Sign Up for Free</h1>
   <hr />
-  <fieldset id="new-user-external">
-    <div class="new-user-title-import span-6 last">Import from:</div>
+  <fieldset>
+    <legend>Save time by logging in or signing up with Facebook:</legend>
     <ul>
       <li class="fieldrow">
          <a href="<?= site_url('users/fbLogin') ?>" class="fb-login">&nbsp;</a>
       </li>
-      <li class="fieldrow inactive">LinkedIn</li>
-      <li class="fieldrow inactive">Twitter</li>
     </ul>
   </fieldset>
   <h5 class="hidden" id="signup-error"></h5>
-  <fieldset id="new-user-form">
-    <img class="htw-logo" src="/application/images/htw-avatar-small.png" alt="HiretheWorld.com" /><div class="new-user-title-htw span-6 last">Create a new HiretheWorld account</div>
+  <hr />
+  <fieldset>
+    <legend>or, sign up manually:</legend>
     <ul>
       <li class="fieldrow">
         <?= form_input( array(

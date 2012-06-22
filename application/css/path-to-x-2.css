@@ -674,7 +674,7 @@
   box-shadow: 4px 4px 10px 4px rgba(0, 0, 0, 0.4);
 
   width: 315px;
-  height: 440px;
+  height: 370px;
 }
 #signup-form h1,
 #login-form h1
@@ -683,6 +683,9 @@
   font-size: 2em;
 }
 
+#signup-form-form fieldset {
+  margin-bottom: 0;
+}
 
 #signup-form-form hr,
 #login-form hr
@@ -705,7 +708,6 @@
   -khtml-border-radius: 5px;
   -moz-border-radius: 5px;
   border-radius: 5px;
-  width: 265px;
   margin: 10px auto;
 }
 
