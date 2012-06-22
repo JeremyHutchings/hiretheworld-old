@@ -1853,6 +1853,9 @@ class Regenerate_BP extends CI_Controller
     ', 'PRIMARY KEY (skill_id)');
   }
 
+  /**
+  * Creates a table of search terms for each user as a giant string so we can run where like statements on it, will result in full table scan
+  */
   public function process_search()
   {
     $this->createTable('bp_search_terms', '
