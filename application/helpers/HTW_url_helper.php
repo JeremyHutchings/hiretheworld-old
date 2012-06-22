@@ -175,6 +175,18 @@ function redirect($uri = '', $has_anchor = false, $method = 'location', $http_re
 {
   $CI = &get_instance();
 
+  // Preserve the POST data so we can repopulate fields if needed
+  $flash_POST = $CI->session->flashdata('flash_POST');
+
+  if(empty($flash_POST))
+  {
+    $CI->session->set_flashdata('flash_POST', $CI->input->post());
+  }
+  else
+  {
+    $CI->session->keep_flashdata('flash_POST');
+  }
+
   // If we're directing to the login page, save the request uri so that we
   // can get back to it later.
   // We save the request uri only if it is not the uri to the login page
