@@ -10,7 +10,7 @@
   <div class="container">
     <div class="span-24 start-a-design append-bottom prepend-top">
       <div class="span-14">
-        <h1>Start a Design Contest</h1>
+        <h1>Start a Logo Design Contest</h1>
       </div>
       <? $this->load->view('includes/contact-us'); ?>
     </div>
@@ -25,7 +25,7 @@
             elseif( $step > $i )
               $class[$i] = 'past';
             else
-              $class[$i] = 'future';
+              $class[$i] = 'past';
           }
         ?>
         <? if( is_numeric( $project->project_type_id ) ): ?>
