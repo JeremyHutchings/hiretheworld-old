@@ -1854,18 +1854,31 @@ class Regenerate_BP extends CI_Controller
   }
 
   /**
-  * Creates a table of search terms for each user as a giant string so we can run where like statements on it, will result in full table scan
-  */
+   * Creates a table of search terms for each user as a giant string so
+   * we can run where 'like' statements on it.  This will result in full
+   * table scan (because of the 'like' statements) every time, but is
+   * probably the best simple implementation.  A faster implementation
+   * would be based indexed trigram matches, but that is more complex.
+   *
+   * Browse people search currently spans:
+   * - user_names, first_name, last_name
+   * - countries
+   * - user skills
+   */
   public function process_search()
   {
     $this->createTable('bp_search_terms', '
-      SELECT bp_freelancers.user_id AS user_id, CONCAT_WS(" ", users.user_name, users.first_name, users.last_name, countries.name, GROUP_CONCAT(skills_and_subcategories.name SEPARATOR " ")) AS search_terms FROM bp_freelancers
-      LEFT JOIN users_skills ON bp_freelancers.user_id = users_skills.user_id 
-      LEFT JOIN skills_and_subcategories ON users_skills.skill_id = skills_and_subcategories.id
-      LEFT JOIN bp_addresses ON bp_freelancers.user_id = bp_addresses.user_id
-      LEFT JOIN countries ON bp_addresses.country_id = countries.id
-      JOIN users ON bp_freelancers.user_id = users.id 
-      GROUP BY bp_freelancers.user_id;
+      SELECT
+        f.user_id AS user_id,
+        CONCAT_WS(" ", u.user_name, u.first_name, u.last_name, c.name, GROUP_CONCAT(ss.name SEPARATOR " ")) AS search_terms
+
+      FROM bp_freelancers AS f
+      INNER JOIN users AS u ON f.user_id = u.id
+      LEFT JOIN users_skills AS us ON f.user_id = us.user_id
+      LEFT JOIN skills_and_subcategories AS ss ON us.skill_id = ss.id
+      LEFT JOIN bp_addresses AS a ON f.user_id = a.user_id
+      LEFT JOIN countries AS c ON a.country_id = c.id
+      GROUP BY f.user_id;
     ', 'PRIMARY KEY (user_id)');
   }
 
