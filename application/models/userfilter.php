@@ -51,6 +51,10 @@ class UserFilter extends BaseModel
   /** @var string table name */
   var $_table;
 
+  // current category for autofilters
+  var $_auto_type;
+  var $_auto_category;
+
   /**
    * calls parent constructor to construct a table named expenses
    */
@@ -223,7 +227,9 @@ class UserFilter extends BaseModel
           {
             $this->name = $tempCategory->name;
             $this->global_status_mask = self::getStatusGroup('OPEN');
-            $this->subcategory_list_freelance = json_encode(array($number => $number));
+
+            $this->_auto_type = 'f';
+            $this->_auto_category = $number;
 
             return true;
           }
@@ -239,7 +245,9 @@ class UserFilter extends BaseModel
             {
               $this->name = $tempCategory->name . ' - ' . $tempSubcategory->name;
               $this->global_status_mask = self::getStatusGroup('OPEN');
-              $this->subcategory_list_freelance = json_encode(array($tempSubcategory->category_id => array($number => $number)));
+
+              $this->_auto_type = 'f';
+              $this->_auto_category = $tempSubcategory->category_id;
 
               return true;
             }
