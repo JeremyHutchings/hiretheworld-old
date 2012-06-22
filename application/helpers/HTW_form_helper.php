@@ -36,7 +36,7 @@
   /**
    * Form Value
    *
-   * Grabs a value from the default CI set_value function otherwise from flash data 
+   * Grabs a value from flash data else from the post data
    * for the specified field so you can re-populate an input field or textarea.
    *
    * @access  public
@@ -45,27 +45,7 @@
    */
   if ( ! function_exists('set_value'))
   {
-    function set_value($field = '', $default = '')
-    {
-      $CI = &get_instance();
-      $val = CI_set_value($field);
-
-      if($val == '')
-      {
-        $flashpost = $CI->session->flashdata('flash_POST');
-        if(isset($flashpost[$field]))
-        {
-          $val = $flashpost[$field];
-        }
-        else
-        {
-          $val = $default;
-        }
-      }
-      return $val;
-    }
-
-  	function CI_set_value($field = '', $default = '')
+  	function set_value($field = '', $default = '')
   	{
   		if (FALSE === ($OBJ =& _get_validation_object()))
   		{
@@ -81,7 +61,6 @@
   		}
   		return form_prep($OBJ->set_value($field, $default), $field);
   	}
-  }
 
   function checked($value,$values)
   {
@@ -90,6 +69,7 @@
 
     }
   }
+}
 
 
 function ordinal($n)

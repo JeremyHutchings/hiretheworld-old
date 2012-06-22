@@ -27,10 +27,5 @@ $hook['post_controller_constructor'][] = array(
                                 'filename' => 'upload.php',
                                 'filepath' => 'hooks',
                                 );
-$hook['post_controller'][] = array(
-                                'function' => 'saveSessionPOSTData',
-                                'filename' => 'session.php',
-                                'filepath' => 'hooks',
-                                );
 /* End of file hooks.php */
 /* Location: ./application/config/hooks.php */
