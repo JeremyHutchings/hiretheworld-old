@@ -1879,7 +1879,7 @@ class Regenerate_BP extends CI_Controller
       LEFT JOIN bp_addresses AS a ON f.user_id = a.user_id
       LEFT JOIN countries AS c ON a.country_id = c.id
       GROUP BY f.user_id;
-    ', 'PRIMARY KEY (user_id)');
+    ', 'search_terms TEXT NOT NULL, PRIMARY KEY (user_id)');
   }
 
   /**
