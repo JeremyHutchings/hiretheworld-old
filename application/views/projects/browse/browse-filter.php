@@ -6,7 +6,7 @@
   <div class="portalHeader">
     <h3>Filters</h3>
     <? if($this->auth_user->loggedIn()): ?>
-      <?= form_open(site_url('projects/newBrowse')) ?>
+      <?= form_open(site_url('browse/projects')) ?>
       <?= form_hidden('user-skills', true) ?>
       <a href="#" class="action align-right small multi-click load-skills">Load my skills!</a>
       <?= form_close() ?>

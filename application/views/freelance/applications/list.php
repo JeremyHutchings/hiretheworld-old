@@ -24,7 +24,7 @@
         </li>
       </ul>
 
-      <a class="action-tab right" href="<?= site_url('/browse/Freelance-Jobs:(FREELANCE)/') ?>" title="Browse Jobs">Browse Projects</a>
+      <a class="action-tab right" href="<?= site_url('/browse/projects/FREELANCE/') ?>" title="Browse Jobs">Browse Projects</a>
     </div>
 
     <? // LIST CONTENT ?>

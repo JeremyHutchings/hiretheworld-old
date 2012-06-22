@@ -1,4 +1,4 @@
-var base_url = $('#base_url').val() + 'projects/newBrowse/' + $('input[name="filter_name"]').val() +'/';
+var base_url = $('#base_url').val() + 'browse/projects/' + $('input[name="filter_name"]').val() +'/';
 
 function update(page_url) {
   $('#ajax-loader').modal({

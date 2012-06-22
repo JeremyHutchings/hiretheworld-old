@@ -78,7 +78,7 @@ class Projects extends CI_Controller
     $config['num_links'] = 3;
     $config['uri_segment'] = 4;
     $config['total_rows'] = ceil($data['projectCount']/$projPerPage);
-    $config['base_url'] = site_url('projects/newBrowse/'.$filter_name);
+    $config['base_url'] = site_url('browse/projects/'.$filter_name);
     $this->pagination->initialize($config);
 
     if($page_number>$config['total_rows'] && $config['total_rows'] > 0)
