@@ -470,9 +470,50 @@ class bp_sort extends BaseModel
             $expr = "COALESCE($f, $n)";
             break;
           default :
-            if (($table == 'usk') && ($field == 'cnt'))
+            if ($table == 'usk')
             {
-              $expr = "COUNT($table.skill_id)";
+              switch ($field)
+              {
+                case 'uf' :
+                  // percentage mode
+                  $expr = "SUM(COALESCE($table.user_flag, 0))";
+                  break;
+                case 'puf' :
+                  // percentage mode
+                  $expr = "(SUM(COALESCE($table.user_flag, 0)) / " . count($this->_skills) . ")";
+                  break;
+                case 'ufe' :
+                  // percentage mode
+                  $expr = "SUM(COALESCE($table.user_featured, 0))";
+                  break;
+                case 'pufe' :
+                  // percentage mode
+                  $expr = "(SUM(COALESCE($table.user_featured, 0)) / " . count($this->_skills) . ")";
+                  break;
+                case 'pf' :
+                  // percentage mode
+                  $expr = "SUM(COALESCE($table.paid_flag, 0))";
+                  break;
+                case 'ppf' :
+                  // percentage mode
+                  $expr = "(SUM(COALESCE($table.paid_flag, 0)) / " . count($this->_skills) . ")";
+                  break;
+                case 'bf' :
+                  // percentage mode
+                  $expr = "SUM(COALESCE($table.both_flag, 0))";
+                  break;
+                case 'pbf' :
+                  // percentage mode
+                  $expr = "(SUM(COALESCE($table.both_flag, 0)) / " . count($this->_skills) . ")";
+                  break;
+                case 'cnt' :
+                  // raw count
+                  $expr = "COUNT($table.skill_id)";
+                  break;
+                default :
+                  // percentage mode
+                  $expr = "(COUNT($table.skill_id) / " . count($this->_skills) . ")";
+              }
             }
             else
             {
@@ -539,7 +580,15 @@ class bp_sort extends BaseModel
    *
    * Matching user skills is done using a LEFT JOIN with
    * bp_freelancer_paid_skills, and counting the number of occurences.
-   * This will be triggered if f_xx = 'usk.cnt'.
+   * This will be triggered if f_xx = 'usk.yyy'.  Where yyy is
+   * - cnt: raw count of matches
+   * - uf: raw count of 'user' flag
+   * - ufe: raw count of user featured
+   * - pf: raw count of 'paid' flag
+   * - bf: raw count of 'both' flag
+   *
+   * if prefixed with 'p', then use the percentage version where the
+   * divisor is the number of elements in $_skills
    *
    * @param string
    */
@@ -690,8 +739,11 @@ class bp_sort extends BaseModel
         $this->m_01 = 'c';
         $this->n_01 = 0;
 
-        $this->f_02 = 'usk.cnt';
-        $this->w_02 = -100;
+        $this->f_02 = 'usk.bf';
+        $this->w_02 = -10;
+
+        $this->f_03 = 'usk.pbf';
+        $this->w_03 = -100;
     }
   }
 
