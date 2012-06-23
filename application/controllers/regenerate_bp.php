@@ -1422,6 +1422,55 @@ class Regenerate_BP extends CI_Controller
       'amount',
       'samount',
     ));
+
+    // track user-declared skills against paid skills
+    $this->createTable('bp_freelancer_paid_skills', '
+      SELECT
+        t.user_id,
+        t.skill_id,
+        CAST(t.user_flag AS DECIMAL(1,0)) AS user_flag,
+        CAST(t.user_featured AS DECIMAL(1,0)) AS user_featured,
+        CAST(t.paid_flag AS DECIMAL(1,0)) AS paid_flag,
+        t.paid_count,
+        t.paid_amount,
+        CAST(t.both_flag AS DECIMAL(1,0)) AS both_flag
+
+      FROM
+      (
+        SELECT
+          f.user_id,
+          COALESCE(usk.skill_id, psk.skill_id) AS skill_id,
+          IF(usk.skill_id IS NULL, 0, 1) AS user_flag,
+          usk.featured AS user_featured,
+          IF(psk.skill_id IS NULL, 0, 1) AS paid_flag,
+          COALESCE(psk.count, 0) AS paid_count,
+          COALESCE(psk.amount, 0) AS paid_amount,
+          IF(usk.skill_id IS NULL OR psk.skill_id IS NULL, 0, 1) AS both_flag
+
+        FROM bp_freelancers AS f
+        LEFT JOIN users_skills AS usk ON f.user_id = usk.user_id
+        LEFT JOIN bp_freelancer_paid_skill_summary AS psk ON f.user_id = psk.user_id AND usk.skill_id = psk.skill_id
+        WHERE (usk.skill_id IS NOT NULL OR psk.skill_id IS NOT NULL)
+
+        UNION
+
+        SELECT
+          f.user_id,
+          psk.skill_id AS skill_id,
+          0 AS user_flag,
+          0 AS user_featured,
+          1 AS paid_flag,
+          psk.count AS paid_count,
+          psk.amount AS paid_amount,
+          0 AS both_flag
+
+        FROM bp_freelancers AS f
+        INNER JOIN bp_freelancer_paid_skill_summary AS psk ON f.user_id = psk.user_id
+        LEFT JOIN users_skills AS usk ON f.user_id = usk.user_id AND psk.skill_id = usk.skill_id
+        WHERE usk.skill_id IS NULL
+      ) AS t
+      ORDER BY t.user_id, t.skill_id;
+    ', 'PRIMARY KEY (user_id, skill_id), KEY (user_id), KEY (skill_id)');
   }
 
   /**
@@ -1970,7 +2019,7 @@ class Regenerate_BP extends CI_Controller
   /**
    * add ratings columns
    *
-   * Ratings columns are always DOUBLE DEFAULT NULL, so we only need to
+   * Ratings columns are always FLOAT DEFAULT NULL, so we only need to
    * specify their names.  $columns is either an array or a comma-
    * delimited string.
    *
@@ -1993,7 +2042,7 @@ class Regenerate_BP extends CI_Controller
     $buf = array();
     foreach ($columns as $column)
     {
-      $buf[] = "ADD COLUMN `{$column}` DOUBLE DEFAULT NULL";
+      $buf[] = "ADD COLUMN `{$column}` FLOAT DEFAULT NULL";
     }
 
     return $this->alterTable($name, implode(',', $buf));
@@ -2205,9 +2254,9 @@ class Regenerate_BP extends CI_Controller
       (
         tmp_id INTEGER NOT NULL AUTO_INCREMENT,
         user_id INTEGER NOT NULL,
-        amt DOUBLE NOT NULL,
-        tmp_nl DOUBLE NOT NULL DEFAULT 0,
-        tmp_np DOUBLE NOT NULL DEFAULT 0,
+        amt FLOAT NOT NULL,
+        tmp_nl FLOAT NOT NULL DEFAULT 0,
+        tmp_np FLOAT NOT NULL DEFAULT 0,
         PRIMARY KEY (tmp_id),
         UNIQUE KEY user_id (user_id)
       ) ENGINE=MyISAM";
