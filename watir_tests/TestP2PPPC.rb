@@ -81,7 +81,7 @@ class TestDTPathToPayment < Test::Unit::TestCase
   # and checks to make sure the values that are being put in are saved
   # When the user comes back to this page
 
-  def test_save_for_later
+  def test_ppc_save_for_later
     browse_to_new_project
 
     $b.link(:id, 'features-standard').click
@@ -112,7 +112,7 @@ class TestDTPathToPayment < Test::Unit::TestCase
 
   end
 
-  def test_bad_inputs_first_page
+  def test_ppc_bad_inputs_first_page
     browse_to_new_project
     $b.link(:id, 'features-standard').click
     $b.link(:id, 'from-contest-details').click
@@ -134,7 +134,7 @@ class TestDTPathToPayment < Test::Unit::TestCase
     assert_false $b.text_field(:id, '38').class_name.include? "notok"
     assert_false $b.text_field(:id, '39').class_name.include? "notok"
   end
-  def test_bad_inputs_second_page
+  def test_ppc_bad_inputs_second_page
     browse_to_new_project
 
     $b.link(:id, 'features-standard').click
@@ -148,7 +148,7 @@ class TestDTPathToPayment < Test::Unit::TestCase
     assert_true$b.text_field(:id, 'prize_1').class_name.include? "notok"
   end
 
-  def test_bad_inputs_third_page
+  def test_ppc_bad_inputs_third_page
     browse_to_new_project
     $b.link(:id, 'features-standard').click
     $b.link(:id, 'from-contest-details').click
@@ -183,7 +183,7 @@ class TestDTPathToPayment < Test::Unit::TestCase
     assert_true $b.text_field(:name, 'email_address').class_name.include? "notok"
   end
 
-  def test_start_logo_mult_prize
+  def test_ppc_start_logo_mult_prize
     browse_to_new_project
 
     click_add_additional
@@ -219,7 +219,7 @@ class TestDTPathToPayment < Test::Unit::TestCase
     #more asserts?
   end
 
-  def test_start_logo_default
+  def test_ppc_start_logo_default
     browse_to_new_project
     click_standard
     wait_for_ajax
@@ -242,7 +242,7 @@ class TestDTPathToPayment < Test::Unit::TestCase
     # add asserts here to check final output
   end
 
-  def test_start_logo_autofill
+  def test_ppc_start_logo_autofill
     browse_to_new_project
     click_standard
     wait_for_ajax
@@ -265,7 +265,7 @@ class TestDTPathToPayment < Test::Unit::TestCase
     # add asserts here to check final output
   end
 
-  def test_user_reg
+  def test_ppc_user_reg
 
     browse_to_new_project
     click_standard
@@ -280,7 +280,7 @@ class TestDTPathToPayment < Test::Unit::TestCase
 
   end
 
-  def test_early_reg_default_logo
+  def test_ppc_early_reg_default_logo
     browse_to_new_project
     click_standard
     wait_for_ajax
@@ -307,7 +307,7 @@ class TestDTPathToPayment < Test::Unit::TestCase
     profile_asserts 'Canada'
   end
 
-  def test_early_reg_bad_input
+  def test_ppc_early_reg_bad_input
 
     browse_to_new_project
     click_standard
@@ -331,7 +331,7 @@ class TestDTPathToPayment < Test::Unit::TestCase
 
   end
 
-  def test_bad_email_address_last_step
+  def test_ppc_bad_email_address_last_step
     browse_to_new_project
     click_standard
     wait_for_ajax
@@ -363,7 +363,7 @@ class TestDTPathToPayment < Test::Unit::TestCase
 
   end
 
-  def test_logo_paypal
+  def test_ppc_logo_paypal
     browse_to_new_project
     click_standard
     wait_for_ajax
@@ -381,7 +381,7 @@ class TestDTPathToPayment < Test::Unit::TestCase
     assert_true $b.text.include? "PayPal"
   end
 
-  def test_logo_paypal_autofill
+  def test_ppc_logo_paypal_autofill
     browse_to_new_project
     click_standard
     wait_for_ajax
@@ -399,7 +399,7 @@ class TestDTPathToPayment < Test::Unit::TestCase
     assert_true $b.text.include? "PayPal"
   end
 
-  def test_register_mid_way
+  def test_ppc_register_mid_way
     browse_to_new_project
     click_standard
     wait_for_ajax
@@ -421,7 +421,7 @@ class TestDTPathToPayment < Test::Unit::TestCase
     first_page_asserts
   end
 
-  def test_login_mid_way
+  def test_ppc_login_mid_way
 
     browse_to_register
     click_standard
@@ -452,7 +452,7 @@ class TestDTPathToPayment < Test::Unit::TestCase
 
   end
 
-  def test_all_styles
+  def test_ppc_all_styles
     browse_to_new_project
     click_standard
     wait_for_ajax
