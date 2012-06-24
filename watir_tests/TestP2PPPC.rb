@@ -35,7 +35,7 @@ else
   require "watir-webdriver"
 end
 
-class TestDTPathToPayment < Test::Unit::TestCase
+class TestP2PPPC < Test::Unit::TestCase
 
   # setup is run before every test
   def setup
@@ -424,8 +424,6 @@ class TestDTPathToPayment < Test::Unit::TestCase
   def test_ppc_login_mid_way
 
     browse_to_register
-    click_standard
-    wait_for_ajax
 
     register_form_fill_hansolo
     assert_equal 'hansolo', $b.link(:xpath, "//div[@id='header']/div[1]/div/div[2]/div[1]/a").text
