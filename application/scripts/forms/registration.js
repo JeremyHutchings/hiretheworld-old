@@ -89,12 +89,12 @@ var registrationValidator = {
 
 $(function()
 {
-  $('.partialphone').live('change', function() 
+  $('.partialphone').live('change', function()
     {
       if(!($(this).attr('name') == 'registration_country_code' && $('input[name="registration_area_code"]').val() == '' && $('input[name="registration_number"]').val() == '')
         && !($(this).attr('name') == 'country_code' && $('input[name="area_code"]').val() == '' && $('input[name="number"]').val() == ''))
       {
-        $('.partialphone:visible').valid(); 
+        $('.partialphone:visible').valid();
       }
     });
   $('input[name="registration_country_code"]').keyup(function() { validateInputCharacters($('input[name="registration_country_code"]'), /[^\d]/g) });
@@ -188,6 +188,11 @@ $(function()
   // country code, area code and number
   $('input[name="registration_country_code"]').change();
   $('input[name="registration_country_code"], input[name="registration_area_code"], input[name="registration_number"]').change(function(ev) {
+    var number = $('input[name="registration_country_code"]').val() + '-' + $('input[name="registration_area_code"]').val() + '-' + $('input[name="registration_number"]').val();
+    $('input[name="registration_phone"]').val( number );
+  });
+
+  $('div.registration-form').parents('form').submit(function() {
     var number = $('input[name="registration_country_code"]').val() + '-' + $('input[name="registration_area_code"]').val() + '-' + $('input[name="registration_number"]').val();
     $('input[name="registration_phone"]').val( number );
   });
