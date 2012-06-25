@@ -48,6 +48,7 @@ class Regenerate_BP extends CI_Controller
     $this->process_session();
     $this->process_payments();
     $this->process_misc();
+    $this->process_search();
 
     // bulk rename temporary tables into real tables
     if (!$this->bulkRename())
@@ -1850,6 +1851,35 @@ class Regenerate_BP extends CI_Controller
         GROUP BY s.skill_id
       ) AS c ON f.skill_id = c.skill_id
     ', 'PRIMARY KEY (skill_id)');
+  }
+
+  /**
+   * Creates a table of search terms for each user as a giant string so
+   * we can run where 'like' statements on it.  This will result in full
+   * table scan (because of the 'like' statements) every time, but is
+   * probably the best simple implementation.  A faster implementation
+   * would be based indexed trigram matches, but that is more complex.
+   *
+   * Browse people search currently spans:
+   * - user_names, first_name, last_name
+   * - countries
+   * - user skills
+   */
+  public function process_search()
+  {
+    $this->createTable('bp_search_terms', '
+      SELECT
+        f.user_id AS user_id,
+        CONCAT_WS(" ", u.user_name, u.first_name, u.last_name, c.name, GROUP_CONCAT(ss.name SEPARATOR " ")) AS search_terms
+
+      FROM bp_freelancers AS f
+      INNER JOIN users AS u ON f.user_id = u.id
+      LEFT JOIN users_skills AS us ON f.user_id = us.user_id
+      LEFT JOIN skills_and_subcategories AS ss ON us.skill_id = ss.id
+      LEFT JOIN bp_addresses AS a ON f.user_id = a.user_id
+      LEFT JOIN countries AS c ON a.country_id = c.id
+      GROUP BY f.user_id;
+    ', 'search_terms TEXT NOT NULL, PRIMARY KEY (user_id)');
   }
 
   /**

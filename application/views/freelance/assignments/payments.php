@@ -279,6 +279,8 @@
                 $action_href = 'href="' . site_url("invoice/{$invoice->id}") . '"';
                 $action = "<a $action_href>$action</a>";
 
+                // Hiding the tax info for the employer as per Doug's suggestion
+                // that employers might get scared when they see the tax again.
                 $hide_expand = true;
               }
 
