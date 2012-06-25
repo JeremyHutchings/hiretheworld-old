@@ -89,12 +89,12 @@ var registrationValidator = {
 
 $(function()
 {
-  $('.partialphone').live('change', function() 
+  $('.partialphone').live('change', function()
     {
       if(!($(this).attr('name') == 'registration_country_code' && $('input[name="registration_area_code"]').val() == '' && $('input[name="registration_number"]').val() == '')
         && !($(this).attr('name') == 'country_code' && $('input[name="area_code"]').val() == '' && $('input[name="number"]').val() == ''))
       {
-        $('.partialphone:visible').valid(); 
+        $('.partialphone:visible').valid();
       }
     });
   $('input[name="registration_country_code"]').keyup(function() { validateInputCharacters($('input[name="registration_country_code"]'), /[^\d]/g) });
