@@ -171,5 +171,8 @@
     </script>
     <? include('analytics/body_bottom.php');?>
     <? include('social-widgets/init.php'); ?>
+    <? if( ENVIRONMENT !== 'testing' && ($this->auth_user->isClient() || (!empty($showOlark) && $showOlark)) ): ?>
+      <? include('application/views/includes/olark.php'); ?>
+    <? endif ?>
   </body>
 </html>

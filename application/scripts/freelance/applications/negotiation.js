@@ -23,7 +23,7 @@ function changeTerm(el)
 }
 
 function getTotalCreditCardCharge(){
-  var url = $('#base_url').val() + 'ajax/estimateTax/0/'+ $('input[name=total]').val();
+  var url = $('#base_url').val() + 'ajax/estimateTax/0/'+ $('input[name=total]').val()+'/';
     $('div.add-credit-card-form').parents('form').ajaxSubmit(
     {
       url: url,
@@ -42,7 +42,7 @@ function getTotalCreditCardCharge(){
 $(function()
 {
 
-	$('.contract-body input').each(function()
+	$('.contract-body input,.contract-body textarea').each(function()
 	{
 		$(this).keydown(function()
 		{
@@ -62,6 +62,8 @@ $(function()
 	{
 		changeTerm($(this));
 	});
+
+  $('input.char-count , textarea.char-count').keyup(countChars).keyup();
 
 	$('#deadline').datepicker(
 	{
@@ -373,4 +375,25 @@ $(function()
   }
 
   validateNewCreditCardForm($('form#payment-form'));
+
+  $('a.file-remover').live('click', fileRemover);
+
+  $('input[name="attachment"]').live('change', function(ev){
+    ev.preventDefault();
+    $('form#contract-form').ajaxSubmit({
+      url: baseURL+'freelance/applications/ajaxSaveCoverLetter',
+      dataType: 'json',
+      success: function(data) {
+        if(data.success)
+        {
+          fileAdder(data, 9);
+        }
+        else
+        {
+          if( data.message )
+            showMessage(data.message);
+        }
+      }
+    });
+  });
 });

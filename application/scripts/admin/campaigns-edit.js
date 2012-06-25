@@ -7,26 +7,22 @@ $(function()
   }
 
   function generate_final_url() {
-    if ($('#redirect').val() !== '') {
-      url = 'http://hiretheworld.com/';
-      url += $('#redirect').val();
-      url += '?c='            + $('#code').val();
-      url += '&utm_source='   + $('#utm_source').val();
-      url += '&utm_medium='   + $('#utm_medium').val();
-      url += '&utm_campaign=' + $('#utm_campaign').val();
+    url = 'http://hiretheworld.com/';
+    url += $('#redirect').val();
+    url += '?c='            + $('#code').val();
+    url += '&utm_source='   + $('#utm_source').val();
+    url += '&utm_medium='   + $('#utm_medium').val();
+    url += '&utm_campaign=' + $('#utm_campaign').val();
 
-      $('#preview_final_uri').val(url);
-    }
+    $('#preview_final_uri').val(url);
   }
 
   function generate_redirect_url () {
-    if ($('#redirect').val() !== '') {
-      $('#redirect').val(normalize_uri($('#redirect').val()));
-      redirect_url = 'https://www.hiretheworld.com/' + $('#redirect').val();
+    $('#redirect').val(normalize_uri($('#redirect').val()));
+    redirect_url = 'https://www.hiretheworld.com/' + $('#redirect').val();
 
-      $('#preview_redirect').val(redirect_url);
-      $('#redirect_test').attr('href', redirect_url);
-    }
+    $('#preview_redirect').val(redirect_url);
+    $('#redirect_test').attr('href', redirect_url);
   }
 
   function generate_public_url() {
@@ -36,11 +32,6 @@ $(function()
 
       $('#preview_public_uri').val(public_uri);
       $('#preview_public_uri_test').attr('href', public_uri);
-
-      if ($('#redirect').val() === '') {
-        $('#redirect').val(public_uri);
-        $('#redirect').change();
-      }
     }
   }
 
@@ -73,8 +64,6 @@ $(function()
     generate_public_url();
   }
 
-
-
   // Focus the first input box.
   $('#code').focus();
   // Populate the preview boxes
@@ -101,7 +90,6 @@ $(function()
   $('button#uri_autofill').click(function(ev)
   {
     autofill_url();
-    $('#redirect').val($('#code').val()).change();
     $('#utm_source').val($('#code').val()).change();
     generate_final_url();
   });

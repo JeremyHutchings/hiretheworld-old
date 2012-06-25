@@ -2,7 +2,7 @@
 {
 	height: 20px;
 	margin-bottom: 5px;
-	
+
 }
 #design-stats .stats-score-container span.star-container
 {
@@ -24,11 +24,11 @@
 }
 
 #design-stats .stats-amount-container span.bar-container
-{	
+{
 	float: left;
 	position: absolute;
 	background:#FFCC00;
-	height: 20px; 
+	height: 20px;
 }
 #design-stats .stats-amount-container span.project-container
 {

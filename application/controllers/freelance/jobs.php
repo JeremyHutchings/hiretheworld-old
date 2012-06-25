@@ -175,7 +175,7 @@ class Jobs extends CI_Controller {
         $data['application'] = $this->application;
         $data['deliveries'] = $this->durations();
         $data['candidates'] = $this->job->candidates('active');
-        $data['invited_candidates'] = $this->job->candidates(array('queued', 'invited', 'invitation_declined'));
+        $data['invited_candidates'] = $this->job->candidates(array('queued', 'invited', 'invitation_declined', 'invited_draft'));
         $data['rejected_candidates'] = $this->job->candidates(array('rejected', 'withdrawn'));
         // View fileneme, assets and titles
         $data['assets'] = get_assets('freelance/jobs/applicants');
@@ -273,8 +273,6 @@ class Jobs extends CI_Controller {
 
       if( $this->job->deleted )
         $this->job->clear();
-
-
 
       // If there actually is a job that corresponds to their cookies, then display a message ...
       if( $this->job->exists() and !$step and !$clear_cookie )
@@ -383,6 +381,7 @@ class Jobs extends CI_Controller {
     $this->load->model('province');
     // #3333 reverted
     $data['countries'] = prepare_for_dropdown( $this->country->all('object', array('name'=>'ASC')), 'name', 'code' );
+    $data['showOlark'] = true;
 
     $data['duration_types'] = $this->durations();
     $data['workload_types'] = $this->workloads();
@@ -473,13 +472,13 @@ class Jobs extends CI_Controller {
 
       $cookie = $this->input->cookie($cookie_name);
 
-      if( $cookie and $cookie_job = pre_ci_decode_decrypt_object( $cookie ) )
+      if(!$this->auth_user->isHacked() and !$this->auth_user->isAdministrator() and $cookie and $cookie_job = pre_ci_decode_decrypt_object( $cookie )  )
         $this->job->read( $cookie_job->id );
     }
 
     $this->job->populate( $this->input );
 
-    if( $this->auth_user->loggedIn() and !$this->job->owner()->exists() and !$this->auth_user->isHacked() )
+    if( $this->auth_user->loggedIn() and !$this->job->owner()->exists())
       $this->job->owner_id = $this->auth_user->id;
 
     // Let's setup the features and budget types for this job
@@ -549,6 +548,12 @@ class Jobs extends CI_Controller {
         $start = $this->job->estimated_start_date;
 
       $this->job->estimated_end_date = date('Y-m-d H:i:s', strtotime('+' . contract_terms::$_DELIVERY_DAYS[$this->job->duration] . ' days', strtotime($start)));
+    }
+
+    $flexible = $this->input->post('flexible');
+    if( $flexible == 'y' )
+    {
+      $this->job->budget = '(null)';
     }
 
     // If the job doesn't exist yet, set the budget type

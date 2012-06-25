@@ -101,7 +101,7 @@ function getTopMessages(ev) {
  * Displays the email confirmation fallr.
  */
 function confirmEmail() {
-  $.get('/ajax/form', {
+  $.get('/ajax/form/', {
       form_name: 'users/confirm-email'
     }, function(data) {
     $.fallr('show', {
@@ -329,6 +329,24 @@ function validateNumericEntries()
   $(this).val(value.replace(/[^\d]/g,''));
 }
 
+function makeBadgeTooltips()
+{
+  $("img.badge").each(function(){
+    $(this).qtip({
+      content: $(this).next('.help-content').html(),
+      style: {
+        classes: 'ui-tooltip-dark ui-tooltip-tipsy'
+      },
+      position: {
+        my: 'left center',
+        at: 'right center'
+      },
+      show: 'mouseover',
+      hide: 'mouseout'
+    });
+  });
+}
+
 /*
  * Here lies the on-document-ready function.  Abandon hope all ye who enter here
  */
@@ -448,6 +466,13 @@ $(function() {
   //   window.open("http://hiretheworld.zendesk.com/search?query=" + encodeURIComponent(searchTxt));
   // });
 
+  positionFooter();
+
+  $(window).resize(function()
+  {
+    positionFooter();
+  });
+
   // toggle image in profile
   $("div.toggleBtn").hover(function() {
     $(this).addClass("hover");
@@ -462,21 +487,8 @@ $(function() {
     $(this).find('img.normal').removeClass('hide');
   });
 
-  $("img.badge").each(function(){
-    $(this).qtip({
-      content: $(this).next('.help-content').html(),
-      style: {
-        classes: 'ui-tooltip-dark ui-tooltip-tipsy'
-      },
-      position: {
-        my: 'left center',
-        at: 'right center'
-      },
-      show: 'mouseover',
-      hide: 'mouseout'
-    });
-  });
-
+  makeBadgeTooltips();
+  
   // Event handler for clicking facebook-login buttons
   // anywhere
   $('.fb-login').click(function(ev) {
@@ -548,6 +560,35 @@ $(function() {
   });
 
 });
+
+/**
+ * positionFooter
+ *
+ * will create a dummy div before the footer to push the footer to the bottom of 
+ * the page
+ */
+function positionFooter()
+{
+  var  footer = $('#sticky-footer')
+      ,footer_height = 0;
+
+  if(footer.length)
+    footer_height = footer.outerHeight(true);
+
+  var docHeight = $(document.body).outerHeight(true) - footer_height;
+  
+  if( docHeight < $(window).outerHeight(true) + footer_height )
+  {
+    var diff = Math.max($(window).outerHeight(true) - docHeight,0);
+  
+    if(!$("#sticky-footer").length > 0)
+    {
+      $(".nav-footer").before('<div id="sticky-footer"></div>');
+    }
+    
+    $('#sticky-footer').height(diff);
+  }
+}
 
 $(window).load(function() {
   // this adds an ID to the "Copyright" spiel at the bottom of the page to

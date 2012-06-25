@@ -98,7 +98,7 @@ function saveJob( params ) {
     }
 
     // save disabled attribute
-    ($(':input[disabled]')).each(function() {
+    ($(':input[disabled]').not('.budget_general')).each(function() {
       $(this).data('old-disabled', $(this).attr('disabled'));
     });
 
@@ -351,10 +351,32 @@ $(function() {
   });
 
   $('#choose_job_type').change(function(ev) {
-    if ( $('#budget_general').is(':visible') ) {
+    if ( $('#budget_general').is(':visible') && !($('#budget_general').is(':disabled')) ) {
       $('#budget_general').valid();
     }
   });
+
+  function checkFlexible()
+  {
+    if( $('input[name="flexible"]:checked').val() == 'y' )
+    {
+      $('#budget_general').val('').attr('disabled', true);
+
+      // Remove any validation on the budget field
+      notsuck($('#budget_general'));
+    }
+    else
+    {
+      $('#budget_general').attr('disabled', false);
+    }
+  }
+
+  $('input[name="flexible"]').click(function()
+  {
+    checkFlexible();
+  });
+
+  checkFlexible();
 
   $('#choose').change(function(ev) {
     if( $(this).is(':checked') )
@@ -441,6 +463,7 @@ $(function() {
         $('div.price').hide();
         list_element = $('li.job_type');
         pricing_text = 'budget?';
+        $('#budget_general').removeClass('required').qtip('destroy');
         break;
     }
 

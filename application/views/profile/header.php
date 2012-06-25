@@ -25,12 +25,12 @@
                 <? if(!empty($user->address()->country()->_html->name)): ?>
                   <? if($edit): ?>
                     <a id="settings-link" href="<?= site_url('settings') ?>">
+                  <? else: ?>
+                    <a id="country-link" href="<?= site_url('browse/people/'.str_replace(' ', '-', $user->address()->country()->name)) ?>">
                   <? endif ?>
-                  <img itemprop="image" class="flag" src="<?= site_url('application/images/flags/'.$user->address()->country()->_uri->flag()) ?>" alt="" title="<?= $user->address()->country()->_html->name ?>" />
-                  <span itemprop="name"><?= $user->address()->country()->_html->name ?></span>
-                  <? if($edit): ?>
-                    </a>
-                  <? endif ?>
+                    <img itemprop="image" class="flag" src="<?= site_url('application/images/flags/'.$user->address()->country()->_uri->flag()) ?>" alt="" title="<?= $user->address()->country()->_html->name ?>" />
+                    <span itemprop="name"><?= $user->address()->country()->_html->name ?></span>
+                  </a>
                 <? endif ?>
               </div>
             <?
@@ -38,7 +38,7 @@
               $freelancer = $ci->load->model_temp('fr_user');
               $freelancer->read($user->id);
             ?>
-            <? if ($freelancer->numberOfJobs()): ?>
+            <? if ( $freelancer->numberOfJobs(array('closed', 'open')) > 0 ): ?>
               </div>
               <div class="span-13 absolute" id="country_span">
                 <span class="span-5 last">
@@ -70,7 +70,7 @@
                 <? foreach($featuredSkills as $skill): ?>
                   <div class="featured-skill" id = "body">
                     <?= form_hidden('skill_id', $skill->id) ?>
-                    <a <? if (!$edit): ?>href="<?= site_url('contractors/browse-by-category/featured_skill/'.$skill->id) ?>"<? endif ?> class = "action yellow narrow small append-bottom1"><?= htmlentities($skill->name) ?></a>
+                    <a <? if (!$edit): ?>href="<?= site_url('browse/people/'.$skill->skill_url) ?>"<? endif ?> class = "action yellow narrow small append-bottom1"><?= htmlentities($skill->name) ?></a>
                   </div>
                 <? endforeach ?>
               <? endif ?>

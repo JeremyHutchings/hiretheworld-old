@@ -6,7 +6,7 @@ function createPlayer() {
     height: '576',
     width: '1024',
     videoId: 'a6Gx0nBIxzA',
-    playerVars: {'rel': 0, 'autoplay': 1},
+    playerVars: {'rel': 0, 'autoplay': 1,wmode:'opaque'},
     events: {
       'onReady': onPlayerReady,
       'onStateChange': onPlayerStateChange
@@ -60,20 +60,24 @@ $(function(){
     // JS for the how it works video in the credibility bar
   $('.play-video').click(function (ev){
     ev.preventDefault();
-    $.modal('<div id="player"></div>', {
-        overlayClose:true,
-        overlayCss: {cursor:"default"},
-        opacity:90,
-        onOpen: function (dialog) {
-          dialog.data.show();
-          dialog.container.show();
-          dialog.overlay.fadeIn('fast');
-          createPlayer();
-        },
-        onClose: function (dialog) {
-          player.pauseVideo();
-          $.modal.close();
-          if(typeof _gaq != "undefined" && typeof _kmq != "undefined") {
+
+   $.fancybox({    
+    'autoScale' : true,
+    'content' : '<div id="player"></div>',
+    'overlayColor' : '#000',
+    'overlayOpacity' : 0.8,
+    'padding' : 0,
+    'showNavArrows' : false,
+    'title' : this.title,
+    'transitionIn' : 'fade',
+    'transitionOut' : 'none',
+    'width' : '1024',
+    'height' : '576',
+    'onComplete' : function() {
+        createPlayer();
+    },
+    'onClosed' : function() {
+        if(typeof _gaq != "undefined" && typeof _kmq != "undefined") {
             _gaq.push(['_trackEvent', 'Video', 'Closed', 'how-it-works:'+window.location.pathname ]);
             _kmq.push(['record', 'Video Closed', {'video':'how-it-works', 'location':window.location.pathname}]);
           }
