@@ -91,6 +91,12 @@ $(function()
   $('input[name="area_code"]').keyup(function() { validateInputCharacters($('input[name="area_code"]'), /[^\d]/g) });
   $('input[name="number"]').keyup(function() { validateInputCharacters($('input[name="number"]'), /[^\d]/g) });
 
+  // This is done because IE doesn't call the change handler properly.  This ensures that
+  // the phone number is generated correctly.
+  $('div.add-credit-card-form').parents('form').submit(function() {
+    $('input[name="number"]').change();
+  });
+
   // Get the estimated charge with tax
   $('select[name="countryCode"], select[name="paypal-country"], select[name="provinceCode"], select[name="paypal-province"]').live('change', function(ev) {
     if(typeof getTotalCreditCardCharge == 'undefined' || !getTotalCreditCardCharge)
