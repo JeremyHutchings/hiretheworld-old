@@ -192,11 +192,6 @@ $(function()
     $('input[name="registration_phone"]').val( number );
   });
 
-  $('div.registration-form').parents('form').submit(function() {
-    var number = $('input[name="registration_country_code"]').val() + '-' + $('input[name="registration_area_code"]').val() + '-' + $('input[name="registration_number"]').val();
-    $('input[name="registration_phone"]').val( number );
-  });
-
   $('input[name=different_billing]').live('change', function()
   {
     if($(this).attr('checked'))
