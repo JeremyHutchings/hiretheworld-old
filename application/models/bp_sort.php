@@ -82,6 +82,9 @@ class bp_sort extends BaseModel
   /** @var string table name */
   var $_table;
 
+  // the skill array to search on
+  var $_skills = array();
+
   // keep track of last query
   var $_last_query;
 
@@ -102,6 +105,7 @@ class bp_sort extends BaseModel
     'ad'  => 'bp_addresses',
     'ec'  => 'bp_employer_count',
     'us'  => 'bp_user_stats',
+    'usk' => 'bp_freelancer_paid_skills',
   );
 
   /**
@@ -220,6 +224,7 @@ class bp_sort extends BaseModel
     $buf .= " FROM $temp_table AS t";
     $buf .= ($this->_debug) ? " INNER JOIN users AS u ON t.user_id = u.id" : '';
     $buf .= $this->createJoins();
+    $buf .= $this->getGroupExpr();
     $buf .= $this->getSortExpr();
 
     // apply limit and offset
@@ -257,6 +262,28 @@ class bp_sort extends BaseModel
   }
 
   /**
+   * set the skills to search on
+   *
+   * If this called before initProfile, then initProfilfe can access the
+   * skill list if applicable.
+   *
+   * @param array
+   */
+  public function setSkills($skills)
+  {
+    if (is_string($skills))
+    {
+      $skills = preg_split('/\s,/', $skills, -1, PREG_SPLIT_NO_EMPTY);
+    }
+
+    if ((!empty($skills)) && is_array($skills))
+    {
+      $this->_skills = $skills;
+    }
+
+  }
+
+  /**
    * create left joins for runSort
    *
    * Assume that the temporary master join table is aliased as 't'.
@@ -276,6 +303,10 @@ class bp_sort extends BaseModel
       if (isset($join_tables[$alias]))
       {
         $buf .= " LEFT JOIN $table AS $alias ON $temp_table.user_id = $alias.user_id";
+
+        // need to handle user skills differently (or else we'll need to
+        // handle it in a where clause
+        $buf .= (($alias != 'usk') || empty($this->_skills) || (!is_array($this->_skills))) ? '' : ' AND usk.skill_id IN (' . implode(',', $this->_skills) . ')';
       }
 
     }
@@ -306,12 +337,74 @@ class bp_sort extends BaseModel
       // extract alias
       if (preg_match('/^(\w+)\.(\w+)/', $this->{"f_$num"}, $matches))
       {
-        $buf[$matches[1]] = 1;
+        $table = $matches[1];
+        if (($table != 'usk') || ((!empty($this->_skills)) && is_array($this->_skills)))
+        {
+          $buf[$table] = 1;
+        }
+
       }
 
     }
 
     return $buf;
+  }
+
+  /**
+   * get grouping expression
+   *
+   * Only returns a grouping expression if $_skills is an array and we
+   * want to join on bp_freelancer_paid_skills
+   *
+   * @return string
+   */
+  protected function getGroupExpr()
+  {
+    if (empty($this->_skills) || (!is_array($this->_skills)))
+    {
+      return '';
+    }
+
+    // find if we reference table 'usk'
+    $found_usk = false;
+    for ($i = 1; $i <= self::$_WFIELDS; $i++)
+    {
+      $num = sprintf("%02d", $i);
+
+      // only accept non-empty fields
+      if (empty($this->{"f_$num"}) || empty($this->{"w_$num"}))
+      {
+        continue;
+      }
+
+      // confirm valid alias
+      if (preg_match('/^(\w+)\.(\w+)/', $this->{"f_$num"}, $matches))
+      {
+        $table = $matches[1];
+        $field = $matches[2];
+
+        if ($table == 'usk')
+        {
+          $found_usk = true;
+          break;
+        }
+
+      }
+      else
+      {
+        continue;
+      }
+
+    }
+
+    if (!$found_usk)
+    {
+      return '';
+    }
+
+    // this isn't standard sql, but we can do this with mysql because
+    // it doesn't complain about ungrouped fields
+    return ' GROUP BY t.user_id';
   }
 
   /**
@@ -337,8 +430,15 @@ class bp_sort extends BaseModel
       // confirm valid alias
       if (preg_match('/^(\w+)\.(\w+)/', $this->{"f_$num"}, $matches))
       {
+        $table = $matches[1];
+        $field = $matches[2];
+
         // must be a valid field
-        if (!isset(self::$_T_ALIAS[$matches[1]]))
+        if
+        (
+          (!isset(self::$_T_ALIAS[$table])) ||
+          (($table == 'usk') && (empty($this->_skills) || (!is_array($this->_skills))))
+        )
         {
           continue;
         }
@@ -370,7 +470,56 @@ class bp_sort extends BaseModel
             $expr = "COALESCE($f, $n)";
             break;
           default :
-            $expr = $f;
+            if ($table == 'usk')
+            {
+              switch ($field)
+              {
+                case 'uf' :
+                  // percentage mode
+                  $expr = "SUM(COALESCE($table.user_flag, 0))";
+                  break;
+                case 'puf' :
+                  // percentage mode
+                  $expr = "(SUM(COALESCE($table.user_flag, 0)) / " . count($this->_skills) . ")";
+                  break;
+                case 'ufe' :
+                  // percentage mode
+                  $expr = "SUM(COALESCE($table.user_featured, 0))";
+                  break;
+                case 'pufe' :
+                  // percentage mode
+                  $expr = "(SUM(COALESCE($table.user_featured, 0)) / " . count($this->_skills) . ")";
+                  break;
+                case 'pf' :
+                  // percentage mode
+                  $expr = "SUM(COALESCE($table.paid_flag, 0))";
+                  break;
+                case 'ppf' :
+                  // percentage mode
+                  $expr = "(SUM(COALESCE($table.paid_flag, 0)) / " . count($this->_skills) . ")";
+                  break;
+                case 'bf' :
+                  // percentage mode
+                  $expr = "SUM(COALESCE($table.both_flag, 0))";
+                  break;
+                case 'pbf' :
+                  // percentage mode
+                  $expr = "(SUM(COALESCE($table.both_flag, 0)) / " . count($this->_skills) . ")";
+                  break;
+                case 'cnt' :
+                  // raw count
+                  $expr = "COUNT($table.skill_id)";
+                  break;
+                default :
+                  // percentage mode
+                  $expr = "(COUNT($table.skill_id) / " . count($this->_skills) . ")";
+              }
+            }
+            else
+            {
+              $expr = $f;
+            }
+
         }
 
       }
@@ -429,6 +578,18 @@ class bp_sort extends BaseModel
    *
    * If $name is null, load the default sorting profile.
    *
+   * Matching user skills is done using a LEFT JOIN with
+   * bp_freelancer_paid_skills, and counting the number of occurences.
+   * This will be triggered if f_xx = 'usk.yyy'.  Where yyy is
+   * - cnt: raw count of matches
+   * - uf: raw count of 'user' flag
+   * - ufe: raw count of user featured
+   * - pf: raw count of 'paid' flag
+   * - bf: raw count of 'both' flag
+   *
+   * if prefixed with 'p', then use the percentage version where the
+   * divisor is the number of elements in $_skills
+   *
    * @param string
    */
   public function initProfile($name = null)
@@ -436,7 +597,7 @@ class bp_sort extends BaseModel
     $this->clear();
 
     switch ($name)
-        {
+    {
       case 'overall':
         // employer ratings
         $this->f_01 = 'rs.nl_wa';
@@ -577,6 +738,12 @@ class bp_sort extends BaseModel
         $this->w_01 = -100;
         $this->m_01 = 'c';
         $this->n_01 = 0;
+
+        $this->f_02 = 'usk.bf';
+        $this->w_02 = -10;
+
+        $this->f_03 = 'usk.pbf';
+        $this->w_03 = -100;
     }
   }
 

@@ -55,7 +55,7 @@ class PeopleFilter extends BaseModel
   {
     /*Checks if all categories is checked, and if it is, loads the skills, if any, in the all categories skill box
     * Otherwise, iterates through list of categories selected and if they have skills selected, add the skills to the skill list
-    * and if no skills are selected, add the category to the category list. Then do a where category in category list OR skills in skill list. 
+    * and if no skills are selected, add the category to the category list. Then do a where category in category list OR skills in skill list.
     * This is so, when you select a category box and pick skills, it no longer adds every user with skills in that category anymore */
     if(!empty($this->categories))
     {
