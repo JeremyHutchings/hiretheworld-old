@@ -170,7 +170,7 @@
             <div class="term-row bid-row">
               <div class="term-title header-xlg">Rate:</div>
               <div class="term-value">
-                $ <input type="text" value="<?= $initial_bid ?>" name="bid" id="bid" class="required currency"/><span id="unit-div"> / <input type="text" value="<?= $job->unit_name ?>" name="unit_name" id="unit_name"/></span>
+                $ <input type="text" value="<?= $initial_bid ?>" name="bid" id="bid" class="required currency"/><span id="unit-div"> / <input type="text" maxlength="30" value="<?= $job->unit_name ?>" name="unit_name" id="unit_name"/></span>
               </div>
             </div>
           <? else : ?>
