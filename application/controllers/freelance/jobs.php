@@ -177,7 +177,7 @@ class Jobs extends CI_Controller {
         $data['application'] = $this->application;
         $data['deliveries'] = $this->durations();
         $data['candidates'] = $this->job->candidates('active');
-        $data['invited_candidates'] = $this->job->candidates(array('queued', 'invited', 'invitation_declined'));
+        $data['invited_candidates'] = $this->job->candidates(array('queued', 'invited', 'invitation_declined', 'invited_draft'));
         $data['rejected_candidates'] = $this->job->candidates(array('rejected', 'withdrawn'));
         // View fileneme, assets and titles
         $data['assets'] = get_assets('freelance/jobs/applicants');
