@@ -23,6 +23,8 @@ blockquote:before, blockquote:after, q:before, q:after {content:'';}
 blockquote, q {quotes:"" "";}
 a img {border:none;}
 :focus {outline:0;}
+select {color: #000;}
+input {background:#FFF;}
 
 /* typography.css */
 html {font-size:100.01%;}
