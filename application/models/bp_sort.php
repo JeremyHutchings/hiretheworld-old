@@ -82,6 +82,9 @@ class bp_sort extends BaseModel
   /** @var string table name */
   var $_table;
 
+  // the category array to search on
+  var $_categories = array();
+
   // the skill array to search on
   var $_skills = array();
 
@@ -279,6 +282,47 @@ class bp_sort extends BaseModel
     if ((!empty($skills)) && is_array($skills))
     {
       $this->_skills = $skills;
+    }
+
+  }
+
+  /**
+   * set skills from a search string
+   *
+   * Calls setSkills internally after splitting up the search string
+   * and looking for matching skills.
+   *
+   * @param array
+   * @param bool
+   */
+  public function setSearchSkills($search_str, $fr_ready = true)
+  {
+     // split $search_str by \b
+    $elements = preg_split('/\W/', $search_str, -1, PREG_SPLIT_NO_EMPTY);
+    if (count($elements))
+    {
+      $ci = &get_instance();
+
+      // handle each split element as a separate like
+      foreach ($elements as $element)
+      {
+        // make a call to fr_ready AND x, relying on associativity to
+        // group the 'ORs' together
+        if ($fr_ready)
+        {
+          $ci->db->or_like('(fr_ready = 1) AND name', $element);
+        }
+        else
+        {
+          $ci->db->or_like('name', $element);
+        }
+
+      }
+
+      // make a call directly to the skills and subcategories table
+      // because we're only interested in skill ids
+      $results = $ci->db->distinct()->select('id')->get('skills_and_subcategories')->result();
+      $this->setSkills(extract_subelements_from_array($results, 'id'));
     }
 
   }
@@ -571,6 +615,18 @@ class bp_sort extends BaseModel
     $sql .= 't.user_id ASC ';
 
     return $sql;
+  }
+
+  /**
+   * helper for initProfile generates sql expansion for summing up
+   * category 'flags'
+   *
+   * Uses the category list passed in by setCategories.
+   *
+   * @return string
+   */
+  protected function categoryHelper()
+  {
   }
 
   /**
