@@ -1,5 +1,5 @@
 <div id="report" class="span-24">
-  <? $this->load->view('admin/pagination') ?>
+  <? $this->load->view_escaped('admin/pagination') ?>
   <table class="span-24">
     <thead>
       <tr>
@@ -79,5 +79,5 @@
     <? endforeach ?>
     </tbody>
   </table>
-  <? $this->load->view('admin/pagination') ?>
+  <? $this->load->view_escaped('admin/pagination') ?>
 </div>
