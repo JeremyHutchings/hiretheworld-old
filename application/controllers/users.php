@@ -450,7 +450,7 @@ class Users extends CI_Controller {
    *
    * @returns none|HTTP error
    */
-public function processLogin($dropdown = false, $ajax = false)
+  public function processLogin($dropdown = false, $ajax = false)
   {
     $user_name = $this->input->post('user_name');
     $password = $this->input->post('password');
@@ -569,6 +569,39 @@ public function processLogin($dropdown = false, $ajax = false)
     }
     $this->session->set_usermsg(4, 'Invalid information.');
     redirect();
+  }
+
+  /*
+   * Called by AJAX when you click the edit button under job categories in user profile.
+   *
+   */
+  function editCategories()
+  {
+    if( $this->auth_user->loggedIn() )
+    {
+      $this->load->model('category', 'category', true);
+      $this->load->model('subcategory', 'subcategory', true);
+      $this->load->model('fr_user', 'fr_user', true);
+      $this->fr_user->read($this->auth_user->id);
+
+      $this->auth_user = $this->fr_user;
+
+      $data['categories'] = $this->category->all(category::$_TYPES['category'], false);
+      $data['categoryObject'] = $this->category;
+      $data['subcategoryObject'] = $this->subcategory;
+
+      $data['page_title'] = 'Complete Your HiretheWorld profile';
+      $data['page_description'] = '';
+      $data['page'] = 'profile-provider-categories-edit';
+      $data['view'] = 'users/profile-provider-categories-edit';
+
+      $this->load->view($data['view'], $data);
+    }
+    else
+    {
+      $this->session->set_usermsg(4, 'Please log in as a freelancer before selecting your project categories.');
+      redirect('users/login');
+    }
   }
 
   function changePrivacyLevel($section, $level)
@@ -1345,6 +1378,7 @@ public function processLogin($dropdown = false, $ajax = false)
     $this->load->model('skill', 'skill', true);
     $this->load->model('assignment', 'assignment', true);
     $this->load->model('projectwinner', 'projectwinner', true);
+    $this->load->model('subcategory', 'subcategory', true);
     $this->load->model('employment', 'employment', true);
     $this->load->model('education', 'education', true);
     $this->load->model('users_links', 'users_links', true);
@@ -1360,6 +1394,7 @@ public function processLogin($dropdown = false, $ajax = false)
     set_OG_data( $this->user, $data );
     // Passing models to the view
     $data['categoryObject'] = $this->category;
+    $data['subcategoryObject'] = $this->subcategory;
     $data['skillObject'] = $this->skill;
     $data['employmentObject'] = $this->employment;
     $data['educationObject'] = $this->education;
@@ -1448,8 +1483,8 @@ public function processLogin($dropdown = false, $ajax = false)
     $this->load->model('paymentMethod');
 
     $category_id = null;
-    if ( is_numeric($this->job->category_id) )
-      $category_id = $this->job->category_id;
+    if ( is_numeric($this->job->subcategory()->category_id) )
+      $category_id = $this->job->subcategory()->category_id;
 
     $data['category_id'] = $category_id;
     $data['cookie_name'] = $cookie_name;
