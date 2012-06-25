@@ -698,7 +698,7 @@ class HTW_Session extends CI_Session
   }
 
   /**
-  *
+  * Called on a redirect. Calls keep on POST data currently in flashdata and saves any new POST data to flashdata
   */
   public function preservePOSTFlashData()
   {
