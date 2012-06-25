@@ -28,10 +28,13 @@ class PeopleFilter extends BaseModel
   var $max_hourly;
   /** @var string */
   var $search_term;
+  /** @var datetime */
+  var $created;
 
   // Any NON-DB Attribute MUST start with _
   /** @var string table name */
   var $_table;
+  var $_bp_skills;
 
   /**
    * calls parent constructor to construct a table named expenses
@@ -92,6 +95,11 @@ class PeopleFilter extends BaseModel
       }
     }
 
+    if(empty($skill_ids))
+      $this->_bp_skills = null;
+    else
+      $this->_bp_skills = $skill_ids;
+
     if(!empty($this->min_hourly) && $this->min_hourly > 1)
       $this->db->where('hourly_rate >=', $this->min_hourly);
 
@@ -108,7 +116,7 @@ class PeopleFilter extends BaseModel
         $term = preg_replace('/\W/', '', $term);
         $query[] = 'bp_search_terms.search_terms LIKE "%'.$term.'%"';
       }
-      var_dump($query);
+
       if(!empty($query))
         $this->db->where('('.implode(' AND ', $query).')');
       
@@ -146,6 +154,9 @@ class PeopleFilter extends BaseModel
     $ci = &get_instance();
     $bp_sort = $ci->load->model_temp('bp_sort', true);
     $bp_sort->initProfile('overall');
+
+    if(!empty($this->_bp_skills))
+      $bp_sort->setSkills($this->_bp_skills);
 
     $result = $bp_sort->runSort($offset, $limit);
     return $result;
@@ -211,7 +222,6 @@ class PeopleFilter extends BaseModel
     }
     else
     {
-      $this->name = 'ALL';
       $this->categories = json_encode(array('all' => 1));
       return false;
     }
@@ -234,10 +244,16 @@ class PeopleFilter extends BaseModel
     }
     else
     {
-      $this->name = 'ALL';
       $this->categories = json_encode(array('all' => 1));
     }
     return $this;
+  }
+
+  private function isDefault()
+  {
+    if($this->categories == json_encode(array('all' => 1)) && empty($this->skills) && empty($this->countries) && empty($this->search_term) && empty($this->min_hourly) && (empty($this->max_hourly) || $this->max_hourly == 200))
+      return true;
+    return false;
   }
 
   /**
@@ -278,9 +294,7 @@ class PeopleFilter extends BaseModel
     }
 
     if(!empty($skills))
-    {
       $this->skills = json_encode($skills);
-    }
 
     if(!empty($post['hourly_range']))
     {
@@ -298,9 +312,15 @@ class PeopleFilter extends BaseModel
     }
 
     if(!empty($post['search-term']))
-    {
       $this->search_term = $post['search-term'];
-    }
+
+    if(!empty($post['user_id']))
+      $this->user_id = $post['user_id'];
+
+    $this->created = date('Y-m-d H:i:s');
+
+    if(!$this->isDefault())
+      $this->save();
 
     return $this;
   }
