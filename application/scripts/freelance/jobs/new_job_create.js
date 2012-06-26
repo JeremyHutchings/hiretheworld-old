@@ -437,7 +437,7 @@ $(function() {
     $('input[name="budget_type_id"]').val( $(this).attr('id') );
     if($(this).attr('id') == 9 && $("#private").attr("checked"))
     {
-      $("#private-highlighted-message").modal({autoResize: true, maxHeight: 300});
+      $("#private-highlighted-message").modal({autoResize: true, maxHeight: 240});
     }
     else if( $('#job-form').valid() ) {
       saveJob({
