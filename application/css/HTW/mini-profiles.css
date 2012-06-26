@@ -4,13 +4,6 @@
 *
 ***********************************/
 
-.ie8fix div.mini-profile{
-  position: absolute;
-}
-
-.ie8fix {
-  width: 270px;
-}
 
 div.mini-profile {
   margin-bottom: 10px;

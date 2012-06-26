@@ -3,7 +3,7 @@
   /**
    * Load a view with a users mini profile
    *
-   * @param  htw_user $user             The user whose miniprofile this is
+   * @param  htw_user $user             The user whose miniprofile this is 
    * @param  boolean  $scalable_content If true, featured skills will link to scalable content pages, if not, they link to freelancer search by skill
    * @param  boolean  $earned           Do you want to display the Total Earned?
    * @param  string   $target           Applies the target attribute to the links in the mini-profile

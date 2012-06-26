@@ -457,34 +457,23 @@ class Api extends CI_Controller
     $scalable_content = ($scalable_content === 'true') ? true : false ;
     $earned = ($earned === 'true') ? true : false ;
 
-    if ($iframe == 'true')
-    {
+    if ($iframe == 'true') {
       // Expect to be inside an <iframe>, os output a complete HTML5 page, including required CSS, instead of just a fragment
       // todo: carbiner or otherwise minify & join these together
-
-      $getProfile = getMiniProfile($this->user, $scalable_content, $earned, '_parent', true);
-      $string = '<html>'
-      . '<head>'
-      . '<link rel="stylesheet" type="text/css" href="'.site_url('/application/css/HTW/').'screen.css" media="all" />'
-      . '<link rel="stylesheet" type="text/css" href="'.site_url('/application/css/HTW/').'custom.css" media="all" />'
-      . '<link rel="stylesheet" type="text/css" href="'.site_url('/application/css/HTW/').'buttons.css" media="all" />'
-      . '<link rel="stylesheet" type="text/css" href="'.site_url('/application/css/HTW/').'frames.css" media="all" />'
-      . '<link rel="stylesheet" type="text/css" href="'.site_url('/application/css/HTW/').'mini-profiles.css" media="all" />'
-      . '<link rel="canonical" href="'.site_url('profile').$username.'/" />'
-      . '</head>'
-      . '<body style="margin: 6px 6px 0 0;">'
-      . '<!--[if IE 8]>'
-      . '<div class="ie8fix">'
-      . '<![endif]-->'
-      . $getProfile
-      . '<!--[if IE 8]>'
-      . '</div>'
-      . '<![endif]-->'
-      . '</body>'
-      . '</html>';
-      echo $string;
-    }
-    else {
+      echo '<html>';
+      echo '<head>';
+      echo '<link rel="stylesheet" type="text/css" href="'.site_url('/application/css/HTW/').'screen.css" media="all" />';
+      echo '<link rel="stylesheet" type="text/css" href="'.site_url('/application/css/HTW/').'custom.css" media="all" />';
+      echo '<link rel="stylesheet" type="text/css" href="'.site_url('/application/css/HTW/').'buttons.css" media="all" />';
+      echo '<link rel="stylesheet" type="text/css" href="'.site_url('/application/css/HTW/').'frames.css" media="all" />';
+      echo '<link rel="stylesheet" type="text/css" href="'.site_url('/application/css/HTW/').'mini-profiles.css" media="all" />';
+      echo '<link rel="canonical" href="'.site_url('profile').$username.'/" />';
+      echo '</head>';
+      echo '<body style="margin: 6px 6px 0 0;">';
+      echo getMiniProfile($this->user, $scalable_content, $earned, '_parent');
+      echo '</body>';
+      echo '</html>';
+    } else {
       // Expect to be inside a page on the HTW site, so just output a fragment. All required CSS must be loaded by the page doing the calling.
       echo getMiniProfile($this->user, $scalable_content, $earned);
     }
