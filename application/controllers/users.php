@@ -480,7 +480,19 @@ class Users extends CI_Controller {
 
       // Redirect admins directly to their page
       if ( $this->auth_user->isAdministrator() )
-        redirect('home');
+      {
+        if($ajax != 'true')
+        {
+          redirect('home');
+        }
+        else
+        {
+          $data['success'] = true;
+          $data['email'] = $this->auth_user->email_address;
+          $data['data'] = json_encode($data);
+          $this->load->view('ajax-response', $data);
+        }
+      }
       elseif($ajax  != 'true')
       {
         $prelogin_request_uri = $this->session->userdata('prelogin_request_uri');
