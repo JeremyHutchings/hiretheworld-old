@@ -11,11 +11,11 @@
         <?= form_open('#',array('id' => 'search-form')) ?>
         <?= form_hidden('invite', $invite) ?>
         <?= form_hidden('user_id', $this->auth_user->id) ?>
-        <p>Found <b class="user-count"><?=$userCount ?></b> <?=($userCount == 1 ? 'profile' : 'profiles')?> based on your search criteria</p>
+        <p>Found <b class="user-count"><?=$userCount ?></b> <?=($userCount == 1 ? 'person' : 'people')?> based on your search criteria</p>
         <?= form_input('search-term', $filter->search_term,'class="jesusbig" id="search-top" placeholder="Keywords..."') ?>
         <a href="#" class="action medium multi-click search-people">Search</a><br/>
         <?= form_checkbox(array('name' => 'keep_filter', 'id' => 'keep_filter', 'value' => true, 'checked' => 'checked')) ?>
-        <?= form_label('Keep filter selections', 'keep_filter') ?>
+        <?= form_label('Filter search results', 'keep_filter') ?>
         <?= form_close() ?>
       </div>
       <div class="span-18 last" id="user-list">

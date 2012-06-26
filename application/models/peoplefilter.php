@@ -112,14 +112,13 @@ class PeopleFilter extends BaseModel
     if(!empty($this->search_term))
     {
       $query = array();
-      foreach (explode(' ', $this->search_term) as $term) {
+      foreach (explode(' ', str_replace('-', ' ', $this->search_term)) as $term) {
         $term = preg_replace('/\W/', '', $term);
         $query[] = 'bp_search_terms.search_terms LIKE "%'.$term.'%"';
       }
 
       if(!empty($query))
         $this->db->where('('.implode(' AND ', $query).')');
-
     }
 
   }
@@ -178,21 +177,32 @@ class PeopleFilter extends BaseModel
     return $this->filterJoins()->select('count(DISTINCT bp_user_stats.user_id) AS cnt', false)->get()->row()->cnt;
   }
 
-  /**
-   * automatically create a filter based on category, skills or country
-   *
-   *
-   * @return boolean true if automatic filter was applied
-   */
+/**
+ * automatically create a filter based on category, skills or country
+ *
+ *
+ * @return boolean true if automatic filter was applied
+ */
   private function autoFilter($name)
   {
-    $this->name = $name;
     $ci = &get_instance();
 
-    $tempCountry = $ci->load->model_temp('Country', true);
 
     $name = html_entity_decode($name);
 
+    $typedName = explode('-', $name, 2);
+
+    switch ($typedName[0]) {
+        case 'search':
+        if(empty($typedName[1]))
+          return false;
+        $this->search_term = str_replace('-', ' ', $typedName[1]);
+        $this->categories = json_encode(array('all' => 'all'));
+        return true;
+        break;
+    }
+
+    $tempCountry = $ci->load->model_temp('Country', true);
     $country = $tempCountry->get(array('name' => str_replace('-', ' ', $name)));
     if(!empty($country))
     {
@@ -225,11 +235,8 @@ class PeopleFilter extends BaseModel
       }
       return true;
     }
-    else
-    {
-      $this->categories = json_encode(array('all' => 'all'));
-      return false;
-    }
+
+    return false;
   }
 
   /**
@@ -243,14 +250,17 @@ class PeopleFilter extends BaseModel
    */
   public function defaultFilter($name = null)
   {
-    if(!empty($name) && strtoupper($name) != $name)
-    {
-      $this->autoFilter($name);
+    if(!empty($name) && strtoupper($name) != $name && $this->autoFilter($name))
+      return $this;
+
+    $this->name = $name;
+    //add different default fitlers here
+    switch ($name) {
+      default:
+        $this->categories = json_encode(array('all' => 'all'));
+        break;
     }
-    else
-    {
-      $this->categories = json_encode(array('all' => 'all'));
-    }
+
     return $this;
   }
 
@@ -320,7 +330,7 @@ class PeopleFilter extends BaseModel
     }
 
     if(!empty($post['search-term']))
-      $this->search_term = $post['search-term'];
+      $this->search_term = str_replace('-', ' ', $post['search-term']);
 
     if(!empty($post['user_id']))
       $this->user_id = $post['user_id'];

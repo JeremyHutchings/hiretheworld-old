@@ -77,12 +77,9 @@
     <div id="freelancers" class="span-24 prepend-top append-bottom">
       <div class="span-24">
         <div class="span-17"><h2>Top 9 <?=(isset($freelancer_title) ? '<strong>'.$freelancer_title.'</strong>' : '<strong>'.ucwords($keyword).'</strong> Freelancers' ) ?> <span class="total hint">(<?= $userCount ?> total)</span></h2></div>
-        <div class="freelancer-search right span-7 last hidden">
-              <form id="search-form" method="post" action="<?= site_url('browse/people/search/') ?>">
-              <?= form_input('search',$filter_parameters['search'],'class="required span-4" placeholder="I am looking for a..."') ?>
-              <a class="action small" id="search-button" href="#">Search</a>
-              <?= form_close() ?>
-          </form>
+        <div class="freelancer-search right span-7 last">
+          <?= form_input('search', '','class="span-4" id="search" placeholder="I am looking for a..."') ?>
+          <a class="action small" id="search-button" href="#">Search</a>
         </div>
       </div>
       <div class="span-24">

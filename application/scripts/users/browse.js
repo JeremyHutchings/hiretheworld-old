@@ -4,7 +4,7 @@ function sendSearchToGoogleAnalytics() {
   var cat_string = '';
   var skill_string = '';
   var country_string = '';
-  var hourly_string = '\'bp_hourly\':\'' + $('input[name=\'hourly_range\']').val() + '\'';
+  var hourly_string = '\'bp_hourly\':\'' + $('input[name="hourly_range"]').val() + '\'';
   var search_string = '';
 
   if($('input[name="all_categories"]').is(':checked')) {
