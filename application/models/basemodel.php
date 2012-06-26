@@ -205,7 +205,7 @@ class BaseModel extends CI_Model
 
     $filters = $this->prepareFilters( $conditions );
     $query = $this->db->where( $filters['filter'] )->order_by($this->_pk, 'asc')->get( $this->_table );
-    if( $force or $query and $query->num_rows() === 1)
+    if( ($force and $query) or ($query and $query->num_rows() === 1) )
     {
       $this->populate( $query->row_array() );
       return $this;
@@ -342,7 +342,7 @@ class BaseModel extends CI_Model
    *   table name
    *   primary key value
    *   and provided arguments
-   *   
+   *
    * @return {string] unique index
    */
   public function createIndex()
@@ -402,7 +402,7 @@ class BaseModel extends CI_Model
       }
 
       // Generate comma-separated list of fields
-      if( empty($fields) ) 
+      if( empty($fields) )
         $fields = $this->_table.'.*';
       elseif( is_array($fields) )
       {

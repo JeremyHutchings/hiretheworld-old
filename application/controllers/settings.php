@@ -306,6 +306,7 @@ class Settings extends CI_Controller {
     $email['subject'] = 'HiretheWorld Confirmation Email';
     $email['view'] = 'emails/confirmation';
     $this->load->helper('email');
+    $email['email_type'] = 97;
     sendEmail($email);
 
     // Update the user's email on mailchimp
@@ -398,7 +399,7 @@ class Settings extends CI_Controller {
     $u_links = $this->db->where(array('user_id' => $this->auth_user->id, 'link_name' => 'Google+'))->get('users_links')->row();
     if (!empty($u_links))
       $data['url'] = $u_links->url;     // on load: populate url field with google link if in database
-    
+
     $this->load->view('includes/main', $data);
   }
 
@@ -600,7 +601,7 @@ class Settings extends CI_Controller {
   public function clearGoogle()
   {
     $this->load->model('users_links');
-    
+
     if ($this->db->where(array('user_id' => $this->auth_user->id, 'link_name' => 'Google+'))->get('users_links')->num_rows() == 1) {
       $this->db->delete('users_links', array('user_id' => $this->auth_user->id, 'link_name' => 'Google+'));
       $this->session->set_usermsg(2, 'Success! Your Google+ account information has been removed');

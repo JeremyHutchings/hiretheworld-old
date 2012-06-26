@@ -1665,6 +1665,7 @@ class Assignments extends CI_Controller
               $data['from'] = 'support@hiretheworld.com';
               $data['from_label'] = 'HiretheWorld Team';
               $data['reply_to'] = $data['from'];
+              $data['email_type'] = 89;
               sendEmail($data, false);
             }
 
@@ -2291,13 +2292,14 @@ class Assignments extends CI_Controller
       $data['reply_to'] = $data['from'];
       $data['view'] = 'emails/freelance-dispute-payment-request';
       $data['exclude_footer'] = true;
-
+      $data['email_type'] = 90;
       sendEmail($data, false);
 
       $data['user']->email_address = $this->assignment->provider()->email_address;
       $data['from'] = 'support@hiretheworld.com';
       $data['reply_to'] = $data['from'];
       $data['view'] = 'emails/freelance-dispute-generic';
+      $data['email_type'] = 91;
       sendEmail($data, false);
 
       $this->session->set_usermsg(2, 'Success! The HiretheWorld team has received your dispute description and will be in touch with both parties shortly.');
@@ -2363,13 +2365,14 @@ class Assignments extends CI_Controller
       $data['reply_to'] = $data['from'];
       $data['view'] = 'emails/freelance-dispute-payment-decline';
       $data['exclude_footer'] = true;
-
+      $data['email_type'] = 90;
       sendEmail($data, false);
 
       $data['user']->email_address = $this->assignment->client()->email_address;
       $data['from'] = 'support@hiretheworld.com';
       $data['reply_to'] = $data['from'];
       $data['view'] = 'emails/freelance-dispute-generic';
+      $data['email_type'] = 91;
       sendEmail($data, false);
 
       $this->session->set_usermsg(2, 'Success! The HiretheWorld team has received your dispute description and will be in touch with both parties shortly.');
@@ -2418,7 +2421,7 @@ class Assignments extends CI_Controller
       $data['reply_to'] = $data['from'];
       $data['view'] = 'emails/freelance-dispute-escrow';
       $data['exclude_footer'] = true;
-
+      $data['email_type'] = 90;
       sendEmail($data, false);
 
       $this->session->set_usermsg(2, 'Success! The HiretheWorld team has received your dispute description and will be in touch with both parties shortly.');

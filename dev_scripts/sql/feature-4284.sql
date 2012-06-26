@@ -1,0 +1,1 @@
+CREATE TABLE `outgoing_emails`(     `id` INT NOT NULL AUTO_INCREMENT ,     `email_type` SMALLINT NOT NULL ,     `subject` VARCHAR(1000) NOT NULL ,     `receiver_email` VARCHAR(1000) NOT NULL ,     `user_id` INT NOT NULL ,     `date_sent` DATETIME NOT NULL ,     PRIMARY KEY (`id`)  );

@@ -1673,7 +1673,7 @@ class Users extends CI_Controller {
     $this->load->helper('array_helper');
     $this->load->helper('miniprofile');
     $this->load->library('pagination');
-    
+
     //assume posted data implies an ajax call
     $ajax = $this->input->post('hourly_range');
 
@@ -1681,7 +1681,7 @@ class Users extends CI_Controller {
       $filter = $this->peoplefilter->makeFilterFromPost($this->input->post());
     else
       $filter = $this->peoplefilter->defaultFilter($filter_name);
-    
+
 
     //if you post a value in invite, than the hire-me buttons will say invite instead, for the invite freelancers button
     $data['invite'] = $this->input->post('invite');
@@ -1985,6 +1985,7 @@ class Users extends CI_Controller {
             $data['subject'] = 'New Payment method was added';
           $data['paymentMethod'] = $paymentMethod;
           $data['view'] = 'emails/admin/new-payment-method';
+          $data['email_type'] = 98;
           sendEmail($data, false);
         }
 
@@ -2185,6 +2186,7 @@ class Users extends CI_Controller {
           }
 
           $this->load->helper('email');
+          $data['email_type'] = 99;
           sendEmail($data, false);
         }
 
@@ -2534,6 +2536,7 @@ class Users extends CI_Controller {
       $data['user'] = $this->auth_user;
       $data['subject'] = 'HiretheWorld Confirmation Email';
       $data['view'] = 'emails/confirmation';
+      $data['email_type'] = 100;
       sendEmail($data);
       $this->auth_user->updateProfileCompleteness();
     }

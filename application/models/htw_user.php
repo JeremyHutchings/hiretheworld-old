@@ -371,7 +371,7 @@ class HTW_User extends BaseModel
           exists (
             select *
               from ledger l
-              {$freelance_join}  
+              {$freelance_join}
             where l.credit = 0
               and l.status = 1
               and l.type IN (0, 16)
@@ -4200,9 +4200,13 @@ class HTW_User extends BaseModel
             $data['view'] = 'emails/new-user';
             $data['temp_password'] = $password;
             $data['user_name'] = $this->user_name;
+            $data['email_type'] = 101;
           }
           else
+          {
             $data['view'] = 'emails/confirmation';
+            $data['email_type'] = 100;
+          }
           sendEmail($data);
 
           //Log that confirmation email was sent

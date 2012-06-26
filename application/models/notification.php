@@ -808,6 +808,231 @@ class Notification extends BaseModel
       'email' => 'emails/freelancer-counter-offer',
       'label' => 'Counter Offer for Job Application'
     ),
+    '85' => array(
+      'parent'  => '',
+      'email' => 'emails/contest-approve',
+      'label' => 'Contest is approved by admin'
+    ),
+    '86' => array(
+      'parent' => '',
+      'email' =>'emails/contest-moderation',
+      'label' =>'User is notified of contest going to moderation'
+    ),
+    '87' => array(
+      'parent' => '',
+      'email' => 'emails/admin/contest-moderation',
+      'label' => 'Admin is notified of contest going to moderation'
+    ),
+    '88' => array(
+      'parent' => '',
+      'email' => 'emails/job-first-applicant',
+      'label' => 'Email from Admin on first applicant'
+    ),
+    '89' => array(
+      'parent'  => '',
+      'email' => 'emails/first-time-paid',
+      'label' => 'User gets paid for the first time'
+    ),
+    '90' => array(
+      'parent' => '',
+      'email' => 'freelance-dispute-payment-request',
+      'lable' => 'Email to admin upon dispute of escrow'
+    ),
+    '91' => array(
+      'parent' => '',
+      'email' => 'emails/freelance-dispute-generic',
+      'lable' => 'Email to freelancer upon dispute of escrow'
+    ),
+    '92' => array(
+      'parent' => '',
+      'email' => 'emails/admin/anonymous-comment',
+      'lable' => 'Email to Admin for anonymous comments'
+    ),
+    '93' => array(
+      'parent' => '',
+      'email' => 'emails/admin/new-job-posted',
+      'label' => 'Email to Admin for a new job posted'
+    ),
+    '94' => array(
+      'parent' => '',
+      'email' => 'emails/admin/auto-bill-fail',
+      'label' => 'Email to Admin for a failed autobill'
+    ),
+    '95' => array(
+      'parent' => '',
+      'email' => '',
+      'label' => 'Email to zendesk for a support ticket'
+    ),
+    '96' => array(
+      'parent' => '',
+      'email' => 'emails/referral-limit',
+      'label' => 'Email to admin when referral limit is reached'
+    ),
+    '97' => array(
+      'parent' => '',
+      'email' => 'emails/confirmation',
+      'label' => 'Email for changing email address'
+    ),
+    '98' => array(
+      'parent' => '',
+      'email' => 'emails/admin/new-payment-method',
+      'label' => 'Email to admin when new payment method is added'
+    ),
+    '99' => array(
+      'parent' => '',
+      'email' => 'emails/admin/payment-verification-failure',
+      'label' => 'Email to admin when payment method verification fails'
+    ),
+    '100' => array(
+      'parent' => '',
+      'email' => 'emails/confirmation',
+      'label' => 'Welcome and confirmation email'
+    ),
+    '101' => array(
+      'parent' => '',
+      'email' => 'emails/new-user',
+      'label' => 'Email to a new user with username and password'
+    ),
+    '102' => array(
+      'parent' => '',
+      'email' => 'emails/admin/funduser-success',
+      'label' => 'Email to admin when payment is made'
+    ),
+    '103' => array(
+      'parent' => '',
+      'email' => 'emails/admin/funduser-fail',
+      'label' => 'Email to a admin when payment fails'
+    ),
+    '104' => array(
+      'parent' => '',
+      'email' => 'emails/admin/funding-recorded',
+      'label' => 'Email to admin for payment made outside of site (e.g paypal)'
+    ),
+    '105' => array(
+      'parent' => '',
+      'email' => 'emails/contest-hon-invitation',
+      'label' => 'Email to participants for hot or not invitation'
+    ),
+    '106' => array(
+      'parent' => '',
+      'email' => 'emails/batch-new-entries',
+      'label' => 'Email to contest owner for new entries'
+    ),
+    '107' => array(
+      'parent' => '',
+      'email' => 'emails/batch-first-entry',
+      'label' => 'Email to contest owner for first entry'
+    ),
+    '108' => array(
+      'parent' => '',
+      'email' => 'emails/contest-needs-feedback',
+      'label' => 'Email to contest owner for feedback reminder'
+    ),
+    '109' => array(
+      'parent' => '',
+      'email' => 'emails/contest-near-complete',
+      'label' => 'Email to contest owner for extension reminder'
+    ),
+    '110' => array(
+      'parent' => '',
+      'email' => 'emails/contest-upload-reminder',
+      'label' => 'Email to contest owner for uploaded files reminder'
+    ),
+    '111' => array(
+      'parent' => '',
+      'email' => 'emails/contest-hon-unlocked',
+      'label' => 'Email to contest owner forhot or not reminder'
+    ),
+    '112' => array(
+      'parent' => '',
+      'email' => 'emails/batch-job-activity-owner',
+      'label' => 'Email to job owner and freelancers on clarification board updates'
+    ),
+    '113' => array(
+      'parent' => '',
+      'email' => 'emails/batch-comment-reply',
+      'label' => 'Email to user for direct reply to clarification board comment'
+    ),
+    '114' => array(
+      'parent' => '',
+      'email' => 'emails/batch-job-first-comment',
+      'label' => 'Email to project owner for first comment on clarification board'
+    ),
+    '115' => array(
+      'parent' => '',
+      'email' => 'emails/job-draft-saved',
+      'label' => 'Email to project owner for saved draft'
+    ),
+    '116' => array(
+      'parent' => '',
+      'email' => 'emails/how-to-get-hired',
+      'label' => 'Email to first applicants on tips on how to get hired'
+    ),
+    '117' => array(
+      'parent' => '',
+      'email' => 'emails/job-applicant-reminder',
+      'label' => 'Email to project owner when more than 2 applicants and no reaction'
+    ),
+    '118' => array(
+      'parent' => '',
+      'email' => 'emails/candidate-tips',
+      'label' => 'Email to project owner for tips on finding a good candidate'
+    ),
+    '119' => array(
+      'parent' => '',
+      'email' => 'emails/job-expiry-reminder',
+      'label' => 'Email to project owner if project is left open'
+    ),
+    '120' => array(
+      'parent' => '',
+      'email' => 'emails/job-expiry-reminder',
+      'label' => 'Email to project owner for stalled expired jobs'
+    ),
+    '121' => array(
+      'parent' => '',
+      'email' => 'emails/freelance-auto-bill-employer',
+      'label' => 'Email to project owner autobill'
+    ),
+    '122' => array(
+      'parent' => '',
+      'email' => 'emails/freelance-auto-bill-freelancer',
+      'label' => 'Email to freelancer for autobill'
+    ),
+    '123' => array(
+      'parent' => '',
+      'email' => 'emails/referral',
+      'label' => 'Referral emails ( invite your friends )'
+    ),
+    '124' => array(
+      'parent' => '',
+      'email' => 'emails/batch-projects',
+      'label' => 'Daily digest emails'
+    ),
+    '125' => array(
+      'parent' => '',
+      'email' => 'emails/welcome',
+      'label' => 'Email to new sign ups after 24 hours of no activity'
+    ),
+    '126' => array(
+      'parent' => '',
+      'email' => 'emails/payment-method-expiring',
+      'label' => 'Email for expiring credit cards'
+    ),
+    '127' => array(
+      'parent' => '',
+      'email' => 'emails/payment-method-expired',
+      'label' => 'Email expired credit cards'
+    ),
+    '128' => array(
+      'parent' => '',
+      'email' => 'emails/payment-method-added',
+      'label' => 'Email to new credit cards that havent been verified'
+    ),
+    '129' => array(
+      'parent' => '',
+      'email' => 'emails/admin/cron-completed',
+      'label' => 'cron emails'
+    ),
   );
 
   /** @var static array */
@@ -969,9 +1194,8 @@ class Notification extends BaseModel
     if (array_key_exists('email', self::$_NOTIFICATIONS[$type]) and $this->userWantsEmail($userId, $parent) )
     {
       if (!array_key_exists('view', $data)) $data['view'] = self::$_NOTIFICATIONS[$type]['email'];
-      $this->load->model('SystemLog', 'systemlog', true);
-      $this->systemlog->log('CI_Email', 0, 0, 0, 998, json_encode(array('message' => $data['view'], 'receiver_id' => $data['user']->id)));
       $this->loadEmailHelper();
+      $data['email_type'] = $type;
       sendEmail($data);
     }
   }
