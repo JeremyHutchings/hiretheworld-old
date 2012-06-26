@@ -34,6 +34,7 @@ div.mini-profile {
   background-position: top right;
   width:73px;
   height:72px;
+  overflow: hidden;
 }
 
 .mini-profile:hover .hire-me {
@@ -94,8 +95,24 @@ div.mini-profile {
   color: #000;
 }
 
+.mini-profile .name,
+.mini-profile .name:hover {
+  text-decoration: none;
+  color: #000;
+  cursor: pointer;
+}
+
 .mini-profile .country {
   font-size:110%;
+}
+
+.action.yellow {
+  background: #FDBD04 url('/application/images/buttons/cta-yellow-button-bg.png') repeat-x 50% 0\9; /* IE fix */
+}
+
+.action.yellow:hover,
+.action-right.yellow:hover {
+  background: #EC9E04 url('/application/images/buttons/cta-yellow-button-bg-hover.png') repeat-x 50% 0\9; /* IE fix */
 }
 
 /*div.mini-profile {

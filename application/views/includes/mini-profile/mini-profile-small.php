@@ -24,7 +24,7 @@
         </p>
         <span itemprop="address" itemscope="" itemtype="http://schema.org/PostalAddress">
           <? $country = $user->address()->country() ?>
-          <a href="<?=site_url('browse/people/'.str_replace(' ', '-', $country->name)) ?>" class="country">
+          <a href="<?=site_url('browse/people/'.str_replace(' ', '-', $country->name)) ?>" class="country"<?=(!empty($target) ? ' target="'.$target.'" ' : '') ?>>
           <img src="<?=site_url('application/images/flags').$country->flag() ?>" alt="" class="flag" />
           <span itemprop="addressCountry"><?=$country->name ?></span>
         </span>
@@ -37,7 +37,7 @@
   <div class="skills span-7-5">
     <hr>
     <? foreach ($featuredSkills as $index => $skill): ?>
-      <a href="<?=(!empty($scalable_content) ? site_url('skill/'.$skill->skill_url) : site_url('browse/people/'.$skill->skill_url)) ?>" class="yellow action small<?=($index == $skillsCount-1 ? ' last' : '') ?>"><?=$skill->name ?></a>
+      <a href="<?=(!empty($scalable_content) ? site_url('skill/'.$skill->skill_url) : site_url('browse/people/'.$skill->skill_url)) ?>" class="yellow action small<?=($index == $skillsCount-1 ? ' last' : '') ?>"<?=(!empty($target) ? ' target="'.$target.'" ' : '') ?>><?=$skill->name ?></a>
     <? endforeach ?>
   </div>
 </div>
