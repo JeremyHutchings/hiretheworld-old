@@ -45,7 +45,6 @@
     $data['stats']['Earned'] = money($user->totalEarned());
     $data['stats']['Projects'] = $fr_user->numberOfAssignments('completed');
     $data['stats']['Contests Won'] = $user->numberOfTourneysWon();
-    $data['bigSkills'] = true;
 
     $data['social']['assets']['share_link'] = share_url( $user );
     $data['social']['assets']['share_ref'] = 'contractor-browse';

@@ -4,6 +4,7 @@
   <? $skillsCount = count($featuredSkills) ?>
   <? $badge = $user->getBadge('htw-approved') ?>
   <? $country = $user->address()->country() ?>
+  <? $public = !($user->private && !$this->auth_user->loggedIn() ) ?>
   <a href="<?=site_url('profile').$user->user_name.'/?hire=true#hire-me' ?>" itemprop="url"<?=(!empty($target) ? ' target="'.$target.'" ' : '') ?> >
     <div class="hire-me"></div>
   </a>
@@ -11,7 +12,7 @@
       <a href="<?=site_url('profile/'.$user->user_name) ?>" class="name" itemprop="url"<?=(!empty($target) ? ' target="'.$target.'" ' : '') ?> >
         <div class="avatar span-2">
           <img src="<?=$user->avatar(70) ?>" alt="" itemprop="image" />
-          <? if(!($user->private && !$this->auth_user->loggedIn() )): ?>
+          <? if($public): ?>
             <?=($badge ? '<img src="'.$badge->url().'" class="badge" />
             <div class="help-content hidden">'.$badge->_html->description.'</div>' : '') ?>
           <? endif ?>
@@ -20,7 +21,7 @@
       <div class="span-5 last stats">
         <a href="<?=site_url('profile/'.$user->user_name) ?>" class="name" itemprop="url"<?=(!empty($target) ? ' target="'.$target.'" ' : '') ?> >
           <h3 itemprop="name"><?=$user->displayName(false) ?></h3><br/>
-          <? if(!($user->private && !$this->auth_user->loggedIn() )): ?>
+          <? if($public): ?>
             <span><?= starRating(round($user->feedbackScore('provider'))) ?></span><br/>
             <? if(!empty($stats)): ?>
               <? foreach ($stats as $name => $value):?>
@@ -37,16 +38,16 @@
           <? endif ?>
       </div> 
     </div>
-    <a href="<?=site_url('profile/'.$user->user_name) ?>" class="name" itemprop="url"<?=(!empty($target) ? ' target="'.$target.'" ' : '') ?> >
-      <div class="about span-7-5">
-        <? if(!($user->private && !$this->auth_user->loggedIn() )): ?>
+    <a href="<?=site_url('profile/'.$user->user_name) ?>" class="about" itemprop="url"<?=(!empty($target) ? ' target="'.$target.'" ' : '') ?> >
+      <div class="span-7-5">
+        <? if($public): ?>
           <p><?=character_limiter($miniDescription, $limit) ?></p>
         <? endif ?>
       </div>
     </a>
   <div class="skills span-7-5">
     <hr>
-    <? if(!($user->private && !$this->auth_user->loggedIn() )): ?>
+    <? if($public): ?>
       <? foreach ($featuredSkills as $index => $skill): ?>
         <a href="<?=(!empty($scalable_content) ? site_url('skill/'.$skill->skill_url) : site_url('browse/people/'.$skill->skill_url)) ?>" class="yellow action small<?=($index == $skillsCount-1 ? ' last' : '') ?>"<?=(!empty($target) ? ' target="'.$target.'" ' : '') ?>><?=$skill->name ?></a>
       <? endforeach ?>

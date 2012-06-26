@@ -4,29 +4,30 @@ function sendSearchToGoogleAnalytics() {
   var cat_string = '';
   var skill_string = '';
   var country_string = '';
-  var hourly_string = '"bp_hourly":"' + $('input[name="hourly_range"]').val() + '"';
+  var hourly_string = '\'bp_hourly\':\'' + $('input[name=\'hourly_range\']').val() + '\'';
+  var search_string = '';
 
   if($('input[name="all_categories"]').is(':checked')) {
-    cat_string = '"bp_cat": "all"';
+    cat_string = '\'bp_cat\': \'all\'';
     $('input[name="all_categories"]').siblings('.skills-select').children('.skills-dropdown').children('option:selected').each(function () {
       if(skill_string.length == 0) {
-        skill_string += '"bp_skill":"' + $(this).text() + '"';
+        skill_string += '\'bp_skill\':\'' + $(this).text() + '\'';
       } else {
-        skill_string += ',"bp_skill":"' + $(this).text() + '"';
+        skill_string += ',\'bp_skill\':\'' + $(this).text() + '\'';
       }
     });
   } else {
     $('.category-checkbox:checked').each(function () {
       if(cat_string.length == 0) {
-        cat_string += '"bp_cat":"' + $('label[for="' + $(this).attr('name') + '"]').text() + '"';
+        cat_string += '\'bp_cat\':\'' + $('label[for=\'' + $(this).attr('name') + '\']').text() + '\'';
       } else {
-        cat_string += ',"bp_cat":"' + $('label[for="' + $(this).attr('name') + '"]').text() + '"';
+        cat_string += ',\'bp_cat\':\'' + $('label[for=\'' + $(this).attr('name') + '\']').text() + '\'';
       }
       $(this).siblings('.skills-select').children('.skills-dropdown').children('option:selected').each(function () {
         if(skill_string.length == 0) {
-        skill_string += '"bp_skill":"' + $(this).text() + '"';
+        skill_string += '\'bp_skill\':\'' + $(this).text() + '\'';
       } else {
-        skill_string += ',"bp_skill":"' + $(this).text() + '"';
+        skill_string += ',\'bp_skill\':\'' + $(this).text() + '\'';
       }
       });
     });
@@ -34,11 +35,15 @@ function sendSearchToGoogleAnalytics() {
 
   $('#countries-list option:selected').each(function () {
     if(country_string.length == 0) {
-      country_string += '"bp_country":"' + $(this).text() + '"';
+      country_string += '\'bp_country\':\'' + $(this).text() + '\'';
     } else {
-      country_string += ',"bp_skill":"' + $(this).text() + '"';
+      country_string += ',\'bp_skill\':\'' + $(this).text() + '\'';
     }
   });
+
+  if($('#search-top').val().length > 0) {
+    search_string = '\'bp_search\' :\'' + $('#search-top').val() + '\'';
+  }
 
   var filter_string = '?hourly-rate=' + encodeURI(hourly_string);
   var kmfilter_string = hourly_string;
@@ -53,6 +58,10 @@ function sendSearchToGoogleAnalytics() {
   if(country_string.length > 0) {
     filter_string += '&country=' + encodeURI(country_string);
     kmfilter_string += ',' + country_string;
+  }
+  if(search_string.length > 0) {
+    filter_string += '&bp_q=' + encodeURI(search_string);
+    kmfilter_string += ',' + search_string;
   }
 
   if(typeof _gaq != "undefined" && typeof _kmq != "undefined") {
@@ -71,6 +80,9 @@ function sendSearchToGoogleAnalytics() {
     }
     if(hourly_string !== '0,200') {
       _kmq.push(['record', 'Browse People Rate Change', '{' + hourly_string + '}']);
+    }
+    if(search_string.length > 0) {
+      _kmq.push(['record', 'Browse Search Change', '{' + search_string + '}']);
     }
     
   }

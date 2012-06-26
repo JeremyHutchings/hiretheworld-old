@@ -254,11 +254,14 @@ class PeopleFilter extends BaseModel
     return $this;
   }
 
+  /**
+  * Returns true if this is the default filter
+  *
+  * @return Bool true if default filter
+  **/
   private function isDefault()
   {
-    if($this->categories == json_encode(array('all' => 1)) && empty($this->skills) && empty($this->countries) && empty($this->search_term) && empty($this->min_hourly) && (empty($this->max_hourly) || $this->max_hourly == 200))
-      return true;
-    return false;
+    return ($this->categories == json_encode(array('all' => 1)) && empty($this->skills) && empty($this->countries) && empty($this->search_term) && empty($this->min_hourly) && (empty($this->max_hourly) || $this->max_hourly == 200));
   }
 
   /**
