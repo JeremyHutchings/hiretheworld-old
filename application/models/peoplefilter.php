@@ -34,6 +34,8 @@ class PeopleFilter extends BaseModel
   // Any NON-DB Attribute MUST start with _
   /** @var string table name */
   var $_table;
+
+  var $_bp_categories;
   var $_bp_skills;
 
   /**
@@ -83,22 +85,20 @@ class PeopleFilter extends BaseModel
         }
         if(empty($skill_ids))
         {
-          $this->db->where_in('bp_skills.category_id', $category_ids);
+          $this->db->where_in('bp_categories.category_id', $category_ids);
         }
         else
         {
           if(empty($category_ids))
             $this->db->where_in('users_skills.skill_id', $skill_ids);
           else
-            $this->db->where('(bp_skills.category_id IN ('.implode(',', $category_ids).') OR users_skills.skill_id IN ('.implode(',', $skill_ids).'))');
+            $this->db->where('(bp_categories.category_id IN ('.implode(',', $category_ids).') OR users_skills.skill_id IN ('.implode(',', $skill_ids).'))');
         }
       }
     }
 
-    if(empty($skill_ids))
-      $this->_bp_skills = null;
-    else
-      $this->_bp_skills = $skill_ids;
+    $this->_bp_categories = (empty($category_ids)) ? null : $category_ids;
+    $this->_bp_skills = (empty($skill_ids)) ? null : $skill_ids;
 
     if(!empty($this->min_hourly) && $this->min_hourly > 1)
       $this->db->where('hourly_rate >=', $this->min_hourly);
@@ -119,7 +119,7 @@ class PeopleFilter extends BaseModel
 
       if(!empty($query))
         $this->db->where('('.implode(' AND ', $query).')');
-      
+
     }
 
   }
@@ -132,7 +132,7 @@ class PeopleFilter extends BaseModel
   protected function filterJoins()
   {
     return $this->db->join('bp_addresses', 'bp_user_stats.user_id = bp_addresses.user_id', 'left')
-      ->join('bp_skills', 'bp_user_stats.user_id = bp_skills.user_id', 'left')
+      ->join('bp_categories', 'bp_user_stats.user_id = bp_categories.user_id', 'left')
       ->join('users_skills', 'bp_user_stats.user_id = users_skills.user_id', 'left')
       ->join('bp_search_terms', 'bp_user_stats.user_id = bp_search_terms.user_id')
       ->where(array('has_avatar' => 1, 'has_blurb' => 1))
@@ -148,15 +148,20 @@ class PeopleFilter extends BaseModel
   */
   public function getUsers($offset = null, $limit = 10)
   {
+    $ci = &get_instance();
+    $bp_sort = $ci->load->model_temp('bp_sort', true);
+
+    // setSearchSkills needs to be called first because it does its own
+    // database queries, and we don't want to conflict with filterDB
+    $bp_sort->setSearchSkills($this->search_term);
+
     $this->filterDB();
     $this->filterJoins()->select('DISTINCT bp_user_stats.user_id', false);
 
-    $ci = &get_instance();
-    $bp_sort = $ci->load->model_temp('bp_sort', true);
-    $bp_sort->initProfile('overall');
+    $bp_sort->setCategories($this->_bp_categories);
+    $bp_sort->setSkills($this->_bp_skills, true);
 
-    if(!empty($this->_bp_skills))
-      $bp_sort->setSkills($this->_bp_skills);
+    $bp_sort->initProfile('overall');
 
     $result = $bp_sort->runSort($offset, $limit);
     return $result;

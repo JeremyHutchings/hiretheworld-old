@@ -480,8 +480,20 @@ class Users extends CI_Controller {
 
       // Redirect admins directly to their page
       if ( $this->auth_user->isAdministrator() )
-        redirect('home');
-      else if(!$ajax)
+      {
+        if($ajax != 'true')
+        {
+          redirect('home');
+        }
+        else
+        {
+          $data['success'] = true;
+          $data['email'] = $this->auth_user->email_address;
+          $data['data'] = json_encode($data);
+          $this->load->view('ajax-response', $data);
+        }
+      }
+      elseif($ajax  != 'true')
       {
         $prelogin_request_uri = $this->session->userdata('prelogin_request_uri');
         $this->session->unset_userdata('prelogin_request_uri');
@@ -501,19 +513,23 @@ class Users extends CI_Controller {
       }
       else
       {
+        $data['success'] = true;
         $data['email'] = $this->auth_user->email_address;
         $data['data'] = json_encode($data);
         $this->load->view('ajax-response', $data);
       }
+
     }
-    elseif($dropdown)
-    {
-      header('HTTP/1.0 500 Invalid username or password');
-    }
-    else
+    elseif($ajax != 'true')
     {
       $this->session->set_usermsg(4, 'Invalid username or password');
       redirect('users/login/');
+    }
+    else
+    {
+      $data['success'] = false;
+      $data['data'] = json_encode($data);
+      $this->load->view('ajax-response', $data);
     }
   }
 

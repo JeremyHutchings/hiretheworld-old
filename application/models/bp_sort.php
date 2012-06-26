@@ -82,6 +82,9 @@ class bp_sort extends BaseModel
   /** @var string table name */
   var $_table;
 
+  // the category array to search on
+  var $_categories = array();
+
   // the skill array to search on
   var $_skills = array();
 
@@ -100,7 +103,8 @@ class bp_sort extends BaseModel
     'rs'  => 'bp_ratings_summary',
     'sos' => 'bp_social_summary',
     'des' => 'bp_de_summary',
-    'sks' => 'bp_skill_summary',
+    'cs' =>  'bp_category_summary',
+    'pcs' => 'bp_paid_category_summary',
     'ss'  => 'bp_session_stats',
     'ad'  => 'bp_addresses',
     'ec'  => 'bp_employer_count',
@@ -262,14 +266,44 @@ class bp_sort extends BaseModel
   }
 
   /**
+   * set the categories to search on
+   *
+   * This should be called before initProfile because categoryHelper
+   * is called by initProfile, and categoryHelper needs to know the
+   * categories to count.
+   *
+   * @param array
+   */
+  public function setCategories($categories)
+  {
+    if (is_string($categories))
+    {
+      $categories = preg_split('/\s,/', $categories, -1, PREG_SPLIT_NO_EMPTY);
+    }
+
+    if ((!empty($categories)) && is_array($categories))
+    {
+      $this->_categories = $categories;
+    }
+    else
+    {
+      $this->_categories = array();
+    }
+
+  }
+
+  /**
    * set the skills to search on
    *
    * If this called before initProfile, then initProfilfe can access the
    * skill list if applicable.
    *
+   * If $merge is true, then merge into the existing $_skills array.
+   *
    * @param array
+   * @param boolean
    */
-  public function setSkills($skills)
+  public function setSkills($skills, $merge = false)
   {
     if (is_string($skills))
     {
@@ -278,7 +312,73 @@ class bp_sort extends BaseModel
 
     if ((!empty($skills)) && is_array($skills))
     {
-      $this->_skills = $skills;
+      if ((!$merge) || empty($this->_skills))
+      {
+        // overwrite existing skills if not in merge mode
+        $this->_skills = $skills;
+      }
+      else
+      {
+        // merge new skills into existing skill list
+        foreach ($skills as $skill)
+        {
+          if (!in_array($skill, $this->_skills))
+          {
+            $this->_skills[] = $skill;
+          }
+
+        }
+
+      }
+
+    }
+    elseif (!$merge)
+    {
+      $this->_skills = array();
+    }
+
+  }
+
+  /**
+   * set skills from a search string
+   *
+   * Calls setSkills internally after splitting up the search string
+   * and looking for matching skills.
+   *
+   * If $merge is true, then merge into the existing $_skills array.
+   *
+   * @param string
+   * @param boolean
+   * @param boolean
+   */
+  public function setSearchSkills($search_str, $merge = false, $fr_ready = false)
+  {
+    // split $search_str by \b
+    $elements = preg_split('/\W/', $search_str, -1, PREG_SPLIT_NO_EMPTY);
+    if (count($elements))
+    {
+      $ci = &get_instance();
+
+      // handle each split element as a separate like
+      foreach ($elements as $element)
+      {
+        // make a call to fr_ready AND x, relying on associativity to
+        // group the 'ORs' together
+        if ($fr_ready)
+        {
+          $ci->db->or_like('(fr_ready = 1) AND name', $element);
+        }
+        else
+        {
+          $ci->db->or_like('name', $element);
+        }
+
+      }
+
+      // make a call directly to the skills and subcategories table
+      // because we're only interested in skill ids
+      $results = $ci->db->distinct()->select('id')->get('skills_and_subcategories')->result();
+      $this->setSkills(extract_subelements_from_array($results, 'id'), $merge);
     }
 
   }
@@ -466,7 +566,7 @@ class bp_sort extends BaseModel
       {
         switch ($m)
         {
-          case 'c' :
+          case 'c':
             $expr = "COALESCE($f, $n)";
             break;
           default :
@@ -474,39 +574,39 @@ class bp_sort extends BaseModel
             {
               switch ($field)
               {
-                case 'uf' :
+                case 'uf':
                   // percentage mode
                   $expr = "SUM(COALESCE($table.user_flag, 0))";
                   break;
-                case 'puf' :
+                case 'puf':
                   // percentage mode
                   $expr = "(SUM(COALESCE($table.user_flag, 0)) / " . count($this->_skills) . ")";
                   break;
-                case 'ufe' :
+                case 'ufe':
                   // percentage mode
                   $expr = "SUM(COALESCE($table.user_featured, 0))";
                   break;
-                case 'pufe' :
+                case 'pufe':
                   // percentage mode
                   $expr = "(SUM(COALESCE($table.user_featured, 0)) / " . count($this->_skills) . ")";
                   break;
-                case 'pf' :
+                case 'pf':
                   // percentage mode
                   $expr = "SUM(COALESCE($table.paid_flag, 0))";
                   break;
-                case 'ppf' :
+                case 'ppf':
                   // percentage mode
                   $expr = "(SUM(COALESCE($table.paid_flag, 0)) / " . count($this->_skills) . ")";
                   break;
-                case 'bf' :
+                case 'bf':
                   // percentage mode
                   $expr = "SUM(COALESCE($table.both_flag, 0))";
                   break;
-                case 'pbf' :
+                case 'pbf':
                   // percentage mode
                   $expr = "(SUM(COALESCE($table.both_flag, 0)) / " . count($this->_skills) . ")";
                   break;
-                case 'cnt' :
+                case 'cnt':
                   // raw count
                   $expr = "COUNT($table.skill_id)";
                   break;
@@ -527,7 +627,7 @@ class bp_sort extends BaseModel
       {
         switch ($m)
         {
-          case 'c' :
+          case 'c':
             $expr = "COALESCE($u, $n)";
             break;
           default :
@@ -536,9 +636,12 @@ class bp_sort extends BaseModel
 
       }
 
-      $expr = '(' . $expr . ')' . '*' . $w;
+      if (!empty($expr))
+      {
+        $expr = '(' . $expr . ')' . '*' . $w;
+        $buf[] = '(' . $expr . ')';
+      }
 
-      $buf[] = '(' . $expr . ')';
     }
 
     // intercept expression buffer for debug
@@ -571,6 +674,88 @@ class bp_sort extends BaseModel
     $sql .= 't.user_id ASC ';
 
     return $sql;
+  }
+
+  /**
+   * helper for initProfile generates sql expansion for summing up
+   * category 'flags'
+   *
+   * Uses the category list passed in by setCategories.
+   *
+   * $sf_index is the sort factor index to use.  This will be used to
+   * set e.g. f_{$sf_index} values.  $sf_weight is used to set
+   * w_{$sf_index}.
+   *
+   * If $mode is:
+   * - 'c': count c(x) columns
+   * - 'l': adds up nl_c(x) columns
+   * - 'p': adds up np_c(x) columns
+   *
+   * If $percentage is true, calculate the fraction using count($mode)
+   * as the divisor.
+   *
+   * If $paid is true, use the bp_paid_category_summary table instead of
+   * bp_category_summary.
+   *
+   * @param integer
+   * @param float
+   * @param string
+   * @param boolean
+   * @param boolean
+   */
+  protected function categoryHelper($sf_index, $sf_weight, $mode = 'c', $percentage = true, $paid = false)
+  {
+    if
+    (
+      empty($this->_categories) ||
+      (!is_array($this->_categories)) ||
+      ($sf_index <= 0) ||
+      ($sf_index > self::$_WFIELDS) ||
+      ($sf_weight == 0)
+    )
+    {
+      return;
+    }
+
+    // create custom sql expression
+    $buf = array();
+    foreach ($this->_categories as $category)
+    {
+      $category = (int)$category;
+      $table = ($paid) ? 'pcs' : 'cs';
+
+      switch ($mode)
+      {
+        case 'l':
+          $expr = "IF($table.nl_c$category IS NULL, 0, $table.nl_c$category)";
+          break;
+        case 'p':
+          $expr = "IF($table.np_c$category IS NULL, 0, $table.np_c$category)";
+          break;
+        case 'c':
+        default:
+          $expr = "IF($table.c$category IS NULL, 0, 1)";
+          break;
+      }
+
+      if ($percentage)
+      {
+        $expr = "($expr / " . count($this->_categories) . ")";
+      }
+
+      $buf[] = $expr;
+    }
+
+    // populate sort factory element set
+    if (count($buf))
+    {
+      $num = sprintf("%02d", $sf_index);
+
+      $this->{"f_$num"} = "$table.user_id"; // any field in the correct table
+      $this->{"w_$num"} = $sf_weight;
+      $this->{"u_$num"} = implode('+', $buf);
+    }
+
   }
 
   /**
@@ -612,7 +797,7 @@ class bp_sort extends BaseModel
         $this->n_02 = 0;
 
         $this->f_03 = 'usk.ppf';
-        $this->w_03 = -40;
+        $this->w_03 = -20;
 
         // social clicks
         $this->f_04 = 'sos.nl_atdf_date';
@@ -634,6 +819,9 @@ class bp_sort extends BaseModel
         $this->m_06 = 'c';
         $this->n_06 = 0;
         $this->u_06 = 'cm.nl_comment_total * (1-cm.nl_atdf_comment_date)';
+
+        $this->categoryHelper(7, -20, 'c', true, true);
+
         break;
       case 'jobs':
         // employer ratings
@@ -746,6 +934,9 @@ class bp_sort extends BaseModel
 
         $this->f_03 = 'usk.pbf';
         $this->w_03 = -100;
+
+        $this->categoryHelper(4, -100, 'c');
+        $this->categoryHelper(5, -100, 'c', true, true);
     }
   }
 
