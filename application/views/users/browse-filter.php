@@ -41,6 +41,10 @@
 				      </div>
 				    <? endif ?>
 	  			<? endforeach ?>
+	  		</div>
+	  	</div>
+	  	<div class="filter">
+	  		<div class="filterOptions">
 	  			<div class="options">
             <?
               $default_low = (empty($filter->min_hourly) ? 0 : $filter->min_hourly);
@@ -53,13 +57,6 @@
             <span id="hourly-range-values"><?= $minlbl ?> - <?= $maxlbl ?></span>
             <?= form_hidden('hourly_range', $default_low.','.$default_high) ?>
           </div>
-	  		</div>
-	  	</div>
-	  	<div class="filter">
-	  		<div class="filterHead<?=(empty($countriesFilter) ? ' up' : '') ?>">
-	  			More Options
-	  		</div>
-	  		<div class="filterOptions<?=(empty($countriesFilter) ? ' hidden' : '') ?>">
           <h3>Country</h3><br/>
     			<div class="countries">
 	          <select id="countries-list" class="countries-dropdown" multiple="multiple" name="countries[]" data-placeholder="Choose Countries" style="width:170px;">
@@ -68,8 +65,7 @@
 	            <? endforeach ?>
 	          </select>
 	        </div>
-	        <h3>Search</h3><br/>
-	        <?=form_input('search-term', '') ?>
+	        <input type="hidden" name="search-term" value="<?=$filter->search_term ?>" id="search-filter" />
 	  		</div>
 	  	</div>
 	  	<?= form_close() ?>

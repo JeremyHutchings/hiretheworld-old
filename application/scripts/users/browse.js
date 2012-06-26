@@ -76,7 +76,17 @@ function sendSearchToGoogleAnalytics() {
   }
 }
 
-function update(page_url) {
+function searchPeople() {
+  if($('#keep_filter').is(':checked')) {
+    update(base_url + '1/');
+  } else {
+    update(base_url + '1/', true);
+  }
+}
+
+function update(page_url, search) {
+  $('#search-filter').val($('#search-top').val());
+
   $('#ajax-loader').modal({
     close: false,
     maxHeight: 70,
@@ -85,7 +95,14 @@ function update(page_url) {
 
   sendSearchToGoogleAnalytics();
 
-  $.post(page_url, $("#filter-form").serialize(), function(data) {
+  if(typeof search == 'undefined') {
+    var form = $("#filter-form").serialize();
+    $('#keep_filter').prop("checked", true);
+  } else {
+    var form = $("#search-form").serialize();
+  }
+
+  $.post(page_url, form, function(data) {
     $('#user-list').html($(data).find('#user-list').html());
     $.modal.close();
     setupSocialHandlers();
@@ -168,11 +185,28 @@ $(function () {
     }
   });
 
-  $('input[name="search-term"]').live('keypress', function(ev) {
+  $('#search-top').live('keyup', function (ev) {
     if( ev.keyCode == 13 ) {
-      update(base_url + '1/');
+      searchPeople();
     }
   });
+
+  $('#search-top').live('change', function (ev) {
+    searchPeople();
+  });
+
+  $('.search-people').live('click', function (ev){
+    ev.preventDefault();
+    searchPeople();
+  });
+
+  $('#search-form').submit(function (ev) {
+    ev.preventDefault();
+  })
+
+  $('#keep_filter').live('change', function (ev) {
+    searchPeople();
+  })
 
   if(typeof _kmq != "undefined") {
     _kmq.push(['record', 'Visited Browse People']);

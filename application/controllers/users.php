@@ -1659,7 +1659,7 @@ class Users extends CI_Controller {
     $this->load->library('pagination');
     
     //assume posted data implies an ajax call
-    $ajax = $this->input->post('hourly_range');
+    $ajax = $this->input->post('hourly_range') || $this->input->post('search-term');
 
     if($ajax)
       $filter = $this->peoplefilter->makeFilterFromPost($this->input->post());
