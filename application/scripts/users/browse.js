@@ -104,6 +104,7 @@ function update(page_url, search) {
 
   $.post(page_url, form, function(data) {
     $('#user-list').html($(data).find('#user-list').html());
+    $('.user-count').html($('input[name="user_count"]').val());
     $.modal.close();
     setupSocialHandlers();
     makeBadgeTooltips();

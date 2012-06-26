@@ -19,9 +19,11 @@
         <a href="<?=site_url('profile/'.$user->user_name) ?>" class="name" itemprop="url"<?=(!empty($target) ? ' target="'.$target.'" ' : '') ?> >
           <h3 itemprop="name"><?=$user->displayName(false) ?></h3><br/>
           <span><?= starRating(round($user->feedbackScore('provider'))) ?></span><br/>
-          <? foreach ($stats as $name => $value):?>
-            <?= '<span>'.$name.': '.$value.'</span><br/>' ?>
-          <? endforeach ?>
+          <? if(!empty($stats)): ?>
+            <? foreach ($stats as $name => $value):?>
+              <?= '<span>'.$name.': '.$value.'</span><br/>' ?>
+            <? endforeach ?>
+          <? endif ?>
         </a>
         <span itemprop="address" itemscope="" itemtype="http://schema.org/PostalAddress">  
           <a href="<?=site_url('browse/people/'.str_replace(' ', '-', $country->name)) ?>" class="country"<?=(!empty($target) ? ' target="'.$target.'" ' : '') ?> itemprop="addressCountry">

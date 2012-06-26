@@ -11,7 +11,7 @@
 						<?= form_open('#',array('id' => 'search-form')) ?>
 			  		<?= form_hidden('invite', $invite) ?>
 			  		<?= form_hidden('user_id', $this->auth_user->id) ?>
-						<p>Found <b><?=$userCount ?></b> <?=($userCount == 1 ? 'profile' : 'profiles')?> based on your search criteria</p>
+						<p>Found <b class="user-count"><?=$userCount ?></b> <?=($userCount == 1 ? 'profile' : 'profiles')?> based on your search criteria</p>
 						<?= form_input('search-term', $filter->search_term,'class="jesusbig" id="search-top" placeholder="Keywords..."') ?>
 						<a href="#" class="action medium multi-click search-people">Search</a><br/>
 						<?= form_checkbox(array('name' => 'keep_filter', 'id' => 'keep_filter', 'value' => true, 'checked' => 'checked')) ?>
@@ -23,10 +23,9 @@
 					<span class="pagination right"><?= $this->pagination->create_links(); ?></span>
 					<?= form_hidden('page_number',$page_number) ?>
 					<?= form_hidden('filter_name',$filter_name) ?>
+					<?= form_hidden('user_count',$userCount) ?>
 					<? foreach ($users as $user): $user = $userObject->read($user->user_id) ?>
-			      <div class="span-18">
 			        <?=getBrowseProfile($user) ?>
-			      </div>
 				  <? endforeach ?>
 			    <div class="pagination right"><?= $this->pagination->create_links(); ?></div>
 			  <? else: ?>

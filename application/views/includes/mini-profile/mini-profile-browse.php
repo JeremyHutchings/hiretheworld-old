@@ -28,9 +28,11 @@
         <h3 itemprop="name"><?=$user->displayName(false) ?></h3>
         <br/>
         <?= starRating(round($feedback)).' ('.round($feedback, 1).') | ' ?>
-        <? foreach ($stats as $name => $value): ?>
-          <?=$name.': '.$value.' | ' ?>
-        <? endforeach ?>
+        <? if(!empty($stats)): ?>
+          <? foreach ($stats as $name => $value): ?>
+            <?=$name.': '.$value.' | ' ?>
+          <? endforeach ?>
+        <? endif ?>
       </a>
       <span itemprop="address" itemscope="" itemtype="http://schema.org/PostalAddress">
         <a href="<?=site_url('browse/people/'.str_replace(' ', '-', $country->name)) ?>" class="name" itemprop="addressCountry">
