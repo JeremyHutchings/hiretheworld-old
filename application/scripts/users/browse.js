@@ -142,7 +142,7 @@ $(function () {
     range: true,
     min: 0,
     max: 201,
-    values: [$('#hourly-range').attr('minval'), $('#hourly-range').attr('maxval')],
+    values: [$('input[name="hourly_range"]').val().split(',')[0], $('input[name="hourly_range"]').val().split(',')[1]],
     slide: function(event, ui) {
       $(this).data('updateUi')(ui);
     },
@@ -208,6 +208,14 @@ $(function () {
   $('#keep_filter').live('change', function (ev) {
     searchPeople();
   })
+
+  if($('input[name="budget_range"]').val() != '0,200') {
+    var minlbl = $('input[name="hourly_range"]').val().split(',')[0];
+    var maxlbl = $('input[name="hourly_range"]').val().split(',')[1];
+    minlbl = (minlbl > 0) ? '$' + minlbl : '$0';
+    maxlbl = (maxlbl < 200) ? '$' + maxlbl : 'unlimited';
+    $('#hourly-range-values').html(minlbl + ' - ' + maxlbl);
+  }
 
   if(typeof _kmq != "undefined") {
     _kmq.push(['record', 'Visited Browse People']);
