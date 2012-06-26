@@ -3,37 +3,39 @@
   <? $featuredSkills = $user->getFeaturedSkills() ?>
   <? $skillsCount = count($featuredSkills) ?>
   <? $badge = $user->getBadge('htw-approved') ?>
+  <? $country = $user->address()->country() ?>
   <a href="<?=site_url('profile').$user->user_name.'/?hire=true#hire-me' ?>" itemprop="url"<?=(!empty($target) ? ' target="'.$target.'" ' : '') ?> >
     <div class="hire-me"></div>
   </a>
-  <a href="<?=site_url('profile/'.$user->user_name) ?>" class="name" itemprop="url"<?=(!empty($target) ? ' target="'.$target.'" ' : '') ?> >
     <div class="profile-head span-7-5">
-      <div class="avatar span-2">
-        <img src="<?=$user->avatar(70) ?>" alt="" itemprop="image" />
-        <?=($badge ? '<img src="'.$badge->url().'" class="badge" />
-        <div class="help-content hidden">'.$badge->_html->description.'</div>' : '') ?>
-      </div>
+      <a href="<?=site_url('profile/'.$user->user_name) ?>" class="name" itemprop="url"<?=(!empty($target) ? ' target="'.$target.'" ' : '') ?> >
+        <div class="avatar span-2">
+          <img src="<?=$user->avatar(70) ?>" alt="" itemprop="image" />
+          <?=($badge ? '<img src="'.$badge->url().'" class="badge" />
+          <div class="help-content hidden">'.$badge->_html->description.'</div>' : '') ?>
+        </div>
+      </a>
       <div class="span-5 last stats">
-        <h3 itemprop="name"><?=$user->displayName(false) ?></h3>
-        <br/>
-        <?= starRating(round($user->feedbackScore('provider'))) ?>
-        <p>
+        <a href="<?=site_url('profile/'.$user->user_name) ?>" class="name" itemprop="url"<?=(!empty($target) ? ' target="'.$target.'" ' : '') ?> >
+          <h3 itemprop="name"><?=$user->displayName(false) ?></h3><br/>
+          <span><?= starRating(round($user->feedbackScore('provider'))) ?></span><br/>
           <? foreach ($stats as $name => $value):?>
-            <?=$name.': '.$value.'<br/>' ?>
+            <?= '<span>'.$name.': '.$value.'</span><br/>' ?>
           <? endforeach ?>
-        </p>
-        <span itemprop="address" itemscope="" itemtype="http://schema.org/PostalAddress">
-          <? $country = $user->address()->country() ?>
-          <a href="<?=site_url('browse/people/'.str_replace(' ', '-', $country->name)) ?>" class="country"<?=(!empty($target) ? ' target="'.$target.'" ' : '') ?>>
-          <img src="<?=site_url('application/images/flags').$country->flag() ?>" alt="" class="flag" />
-          <span itemprop="addressCountry"><?=$country->name ?></span>
+        </a>
+        <span itemprop="address" itemscope="" itemtype="http://schema.org/PostalAddress">  
+          <a href="<?=site_url('browse/people/'.str_replace(' ', '-', $country->name)) ?>" class="country"<?=(!empty($target) ? ' target="'.$target.'" ' : '') ?> itemprop="addressCountry">
+            <img src="<?=site_url('application/images/flags').$country->flag() ?>" alt="" class="flag" />
+            <?=$country->name ?>
+          </a>
         </span>
       </div> 
     </div>
-    <div class="about span-7-5">
-      <p><?=character_limiter($miniDescription, $limit) ?></p>
-    </div>
-  </a>
+    <a href="<?=site_url('profile/'.$user->user_name) ?>" class="name" itemprop="url"<?=(!empty($target) ? ' target="'.$target.'" ' : '') ?> >
+      <div class="about span-7-5">
+        <p><?=character_limiter($miniDescription, $limit) ?></p>
+      </div>
+    </a>
   <div class="skills span-7-5">
     <hr>
     <? foreach ($featuredSkills as $index => $skill): ?>

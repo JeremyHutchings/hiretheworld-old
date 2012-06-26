@@ -42,8 +42,8 @@
     if(!empty($user->hourly_rate) && $user->hourly_rate > 0)
       $data['stats']['Hourly Rate'] = money($user->hourly_rate);
     
-    $data['stats']['Earned:'] = money($user->totalEarned());
-    $data['stats']['Projects:'] = $fr_user->numberOfAssignments('completed');
+    $data['stats']['Earned'] = money($user->totalEarned());
+    $data['stats']['Projects'] = $fr_user->numberOfAssignments('completed');
     $data['stats']['Contests Won'] = $user->numberOfTourneysWon();
     $data['bigSkills'] = true;
 
@@ -56,7 +56,7 @@
     $data['limit'] = 300;
     $data['user'] = $user;
 
-    $ci->load->view('users/mini-profile', $data);
+    $ci->load->view('includes/mini-profile/mini-profile-browse', $data);
   }
 
 ?>
