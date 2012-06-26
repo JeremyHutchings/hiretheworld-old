@@ -765,7 +765,7 @@ class bp_sort extends BaseModel
         $this->n_02 = 0;
 
         $this->f_03 = 'usk.ppf';
-        $this->w_03 = -40;
+        $this->w_03 = -20;
 
         // social clicks
         $this->f_04 = 'sos.nl_atdf_date';
@@ -787,6 +787,9 @@ class bp_sort extends BaseModel
         $this->m_06 = 'c';
         $this->n_06 = 0;
         $this->u_06 = 'cm.nl_comment_total * (1-cm.nl_atdf_comment_date)';
+
+        $this->categoryHelper(7, -20, 'c', true, true);
+
         break;
       case 'jobs':
         // employer ratings

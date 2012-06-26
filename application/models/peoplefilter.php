@@ -34,6 +34,8 @@ class PeopleFilter extends BaseModel
   // Any NON-DB Attribute MUST start with _
   /** @var string table name */
   var $_table;
+
+  var $_bp_categories;
   var $_bp_skills;
 
   /**
@@ -95,10 +97,8 @@ class PeopleFilter extends BaseModel
       }
     }
 
-    if(empty($skill_ids))
-      $this->_bp_skills = null;
-    else
-      $this->_bp_skills = $skill_ids;
+    $this->_bp_categories = (empty($category_ids)) ? null : $category_ids;
+    $this->_bp_skills = (empty($skill_ids)) ? null : $skill_ids;
 
     if(!empty($this->min_hourly) && $this->min_hourly > 1)
       $this->db->where('hourly_rate >=', $this->min_hourly);
@@ -119,7 +119,7 @@ class PeopleFilter extends BaseModel
 
       if(!empty($query))
         $this->db->where('('.implode(' AND ', $query).')');
-      
+
     }
 
   }
@@ -153,10 +153,11 @@ class PeopleFilter extends BaseModel
 
     $ci = &get_instance();
     $bp_sort = $ci->load->model_temp('bp_sort', true);
-    $bp_sort->initProfile('overall');
 
-    if(!empty($this->_bp_skills))
-      $bp_sort->setSkills($this->_bp_skills);
+    $bp_sort->setCategories($this->_bp_categories);
+    $bp_sort->setSkills($this->_bp_skills);
+
+    $bp_sort->initProfile('overall');
 
     $result = $bp_sort->runSort($offset, $limit);
     return $result;
