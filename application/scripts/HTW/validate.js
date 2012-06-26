@@ -184,7 +184,7 @@ function error_delete_qtip(error_htmlfor, element, original_element)
   var elem = $(element);
 
   // Try to use the label for a checkbox
-  if(elem.is('input:checkbox'))
+  if(elem.is('input:checkbox') && typeof(elem.data('qtip')) != 'object')
   {
     if(elem.next('label[for="'+elem.attr('name')+'"]').length == 1)
     {
