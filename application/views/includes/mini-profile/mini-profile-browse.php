@@ -19,39 +19,51 @@
     <a href="<?=site_url('profile/'.$user->user_name) ?>" itemprop="url"<?=(!empty($target) ? ' target="'.$target.'" ' : '') ?> >
       <div class="avatar span-2">
         <img src="<?=$user->avatar(70) ?>" alt="" itemprop="image" />
-        <?=($badge ? '<img src="'.$badge->url().'" class="badge" />
-          <div class="help-content hidden">'.$badge->_html->description.'</div>' : '') ?>
+        <? if(!($user->private && !$this->auth_user->loggedIn() )): ?>
+          <?=($badge ? '<img src="'.$badge->url().'" class="badge" />
+            <div class="help-content hidden">'.$badge->_html->description.'</div>' : '') ?>
+        <? endif ?>
       </div>
     </a>
     <div class="stats">
       <a href="<?=site_url('profile/'.$user->user_name) ?>" class="name" itemprop="url"<?=(!empty($target) ? ' target="'.$target.'" ' : '') ?> >
         <h3 itemprop="name"><?=$user->displayName(false) ?></h3>
         <br/>
-        <?= starRating(round($feedback)).' ('.round($feedback, 1).') | ' ?>
-        <? if(!empty($stats)): ?>
-          <? foreach ($stats as $name => $value): ?>
-            <?=$name.': '.$value.' | ' ?>
-          <? endforeach ?>
-        <? endif ?>
-      </a>
-      <span itemprop="address" itemscope="" itemtype="http://schema.org/PostalAddress">
-        <a href="<?=site_url('browse/people/'.str_replace(' ', '-', $country->name)) ?>" class="name" itemprop="addressCountry">
-          <img src="<?=site_url('application/images/flags').$country->flag() ?>" alt="" class="flag" title="<?=$country->name ?>"/>
+        <? if(!($user->private && !$this->auth_user->loggedIn() )): ?>
+          <?= starRating(round($feedback)).' ('.round($feedback, 1).') | ' ?>
+          <? if(!empty($stats)): ?>
+            <? foreach ($stats as $name => $value): ?>
+              <?=$name.': '.$value.' | ' ?>
+            <? endforeach ?>
+          <? endif ?>
         </a>
-      </span>
+        <span itemprop="address" itemscope="" itemtype="http://schema.org/PostalAddress">
+          <a href="<?=site_url('browse/people/'.str_replace(' ', '-', $country->name)) ?>" class="name" itemprop="addressCountry">
+            <img src="<?=site_url('application/images/flags').$country->flag() ?>" alt="" class="flag" title="<?=$country->name ?>"/>
+          </a>
+        </span>
+      <? endif ?>
     </div>
     <a href="<?=site_url('profile/'.$user->user_name) ?>" itemprop="url"<?=(!empty($target) ? ' target="'.$target.'" ' : '') ?> >
-      <p class="about"><?=character_limiter($miniDescription, $limit) ?></p>
+      <p class="about">
+        <? if(!($user->private && !$this->auth_user->loggedIn() )): ?>
+          <?=character_limiter($miniDescription, $limit) ?>
+        <? endif ?>
+      </p>
     </a>
   </div>
   <div class="skills">
-    <b>Skills:</b>
-    <? foreach ($featuredSkills as $index => $skill): ?>
-      <a href="<?=(!empty($scalable_content) ? site_url('skill/'.$skill->skill_url) : site_url('browse/people/'.$skill->skill_url)) ?>" class="action yellow small<?=($index == $skillsCount-1 ? ' last' : '') ?>"><?=$skill->name ?></a>
-    <? endforeach ?>
+    <? if(!($user->private && !$this->auth_user->loggedIn() )): ?>
+      <b>Skills:</b>
+      <? foreach ($featuredSkills as $index => $skill): ?>
+        <a href="<?=(!empty($scalable_content) ? site_url('skill/'.$skill->skill_url) : site_url('browse/people/'.$skill->skill_url)) ?>" class="action yellow small<?=($index == $skillsCount-1 ? ' last' : '') ?>"><?=$skill->name ?></a>
+      <? endforeach ?>
+    <? endif ?>
   </div>
   <div class="social">
-    <?=$this->load->view('includes/social-widgets/social-widget-hor', $social) ?>
+    <? if(!($user->private && !$this->auth_user->loggedIn() )): ?>
+      <?=$this->load->view('includes/social-widgets/social-widget-hor', $social) ?>
+    <? endif ?>
   </div>
   <? if (!empty($relationship)):?>
     <div class="browse-provider-relationship">
