@@ -36,11 +36,15 @@
         // echo '<link rel="stylesheet" type="text/css" href="'.site_url('application/css/HTW/print.css').'" media="print" />';
       }
     ?>
-    <!--[if IE 7]><link rel="stylesheet" type="text/css" href="<?= site_url('application/css/HTW/iehacks.css') ?>" />
-    <link rel="stylesheet" type="text/css" href="<?= site_url('application/css/HTW/ie7-new-browser.css') ?>" />
-    <link rel="stylesheet" type="text/css" href="<?= site_url('application/css/header-footer/header-ie7.css') ?>" /><![endif]-->
-    <!--[if IE 8]><link rel="stylesheet" type="text/css" href="<?= site_url('application/css/HTW/iehacks8.css') ?>" />
-    <link rel="stylesheet" type="text/css" href="<?= site_url('application/css/header-footer/footer-ie8.css') ?>" /><![endif]-->
+    <!--[if IE 7]>
+      <link rel="stylesheet" type="text/css" href="<?= site_url('application/css/HTW/iehacks.css') ?>" />
+      <link rel="stylesheet" type="text/css" href="<?= site_url('application/css/HTW/ie7-new-browser.css') ?>" />
+      <link rel="stylesheet" type="text/css" href="<?= site_url('application/css/header-footer/header-ie7.css') ?>" />
+    <![endif]-->
+    <!--[if IE 8]>
+      <link rel="stylesheet" type="text/css" href="<?= site_url('application/css/HTW/iehacks8.css') ?>" />
+      <link rel="stylesheet" type="text/css" href="<?= site_url('application/css/header-footer/footer-ie8.css') ?>" />
+    <![endif]-->
 
     <?
       foreach( $assets['style_sheets_conditional'] as $condition => $sheet )

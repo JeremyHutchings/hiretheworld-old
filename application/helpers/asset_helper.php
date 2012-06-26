@@ -173,7 +173,7 @@ function get_assets($path)
       $assets['style_sheets'] = array('HTW/contact-us.css', 'HTW/frames.css', 'HTW/slider.css', 'HTW/modal.css', 'HTW/button-tabs.css', 'designtourney/budget-level.css', 'path-to-x.css', 'forms/new_credit_card.css');
       $assets['scripts'] = array('jquery/modal.js', 'designtourney/projects/new-ppc.js', 'HTW/form-helper.js', 'jquery/jquery.maskedinput.js', 'forms/payment_verification.js', 'forms/new_credit_card.js', 'HTW/ip-auto-fill.js');
       $assets['category'] = 'projects';
-      $assets['style_sheets_conditional'] = array('<!--[if IE 7]><link rel="stylesheet" type="text/css" href="'.site_url('application/css/path-to-x-ie7.css').'" /><![endif]-->');
+      $assets['style_sheets_conditional'] = array('if IE 7'=>'path-to-x-ie7.css');
       break;
     case 'projects/exampleContests':
       $assets['style_sheets'] = array_merge($viewCSS, array('designtourney/example-contests.css', 'HTW/portal.css', 'HTW/pagination.css'));
@@ -894,7 +894,7 @@ function get_assets($path)
       $assets['style_sheets'] = array('HTW/contact-us.css', 'HTW/frames.css','HTW/chosen.css', 'HTW/modal.css', 'path-to-x-2.css', 'freelance/posting-level.css', 'forms/new_credit_card.css', 'forms/registration.css', 'HTW/slider.css');
       $assets['scripts'] = array('HTW/ip-auto-fill.js', 'jquery/chosen.jquery.js', 'jquery/modal.js', 'jquery/charCount.jquery.js', 'HTW/form-helper.js', 'freelance/jobs/new_job_create.js', 'HTW/form-helper.js', 'jquery/jquery.maskedinput.js', 'forms/payment_verification.js', 'forms/new_credit_card.js', 'forms/registration.js', 'jquery/jquery.placeholder.js');
       $assets['category'] = 'freelance';
-      $assets['style_sheets_conditional'] = array('<!--[if IE 7]><link rel="stylesheet" type="text/css" href="'.site_url('application/css/path-to-x-ie7.css').'" /><![endif]-->');
+      $assets['style_sheets_conditional'] = array('if IE 7'=>'path-to-x-ie7.css');
       break;
     case 'freelance/jobs/new_job_account_information':
       $assets['style_sheets'] = array('HTW/frames.css', 'path-to-x-2.css','forms/new_job_new_credit_card.css', 'forms/new_job_registration.css');
