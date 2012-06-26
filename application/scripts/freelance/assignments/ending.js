@@ -75,6 +75,11 @@ $(function(){
     }
   });
 
+  if($('input[name="amount_number"]').val() == 0)
+  {
+    $('label[for="agree"]').parent().parent().hide();
+  }
+
   $('input[name="amount_number"]').keyup(function(ev) {
     var initial_unpaid = parseFloat($('input[name="initial-unpaid"]').val());
 
@@ -129,6 +134,15 @@ $(function(){
     {
       var clone = $('#overpaid-warning-amount').closest('div').clone();
       feedbackPlacement(clone, ctrl, 'reminder');
+    }
+
+    if(amount > 0)
+    {
+      $('label[for="agree"]').parent().parent().slideDown();
+    }
+    else
+    {
+      $('label[for="agree"]').parent().parent().slideUp();
     }
 
   }).keyup();
