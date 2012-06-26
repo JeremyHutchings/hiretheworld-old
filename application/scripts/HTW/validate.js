@@ -402,7 +402,7 @@ jQuery.validator.setDefaults({
 // If a field has the class placeholder, ithas not been filled in thus the required check should fail
 jQuery.validator.addMethod("placeholder", function(value, element) 
 {
-   return (this.optional(element) || ($(element).hasClass('required') && !$(element).hasClass('placeholder')));
+   return (this.optional(element) || !($(element).hasClass('required') || $(element).hasClass('needed')) || (($(element).hasClass('required') || $(element).hasClass('needed')) && !$(element).hasClass('placeholder')));
 }, "This field is required.");
 
 // Clear placeholders on form submit
