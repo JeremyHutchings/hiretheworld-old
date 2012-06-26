@@ -51,5 +51,12 @@
     <div class="hidden" id="login-form">
       <? $this->load->view('forms/new_job_login'); ?>
     </div>
+    <div class="hidden" id="private-highlighted-message">
+      <div>You selected to post a private job and make it highlighted. These options contradict each other. <br /> Would you like to continue to post a highlighted job?</div>
+      <div class="center">
+        <a class="action" id="post-highlighted">Yes</a>
+        <a class="action" id="post-private">No</a>
+      </div>
+    </div>
   </div>
 </div>

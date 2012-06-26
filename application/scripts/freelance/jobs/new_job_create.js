@@ -435,7 +435,11 @@ $(function() {
   $('div.features a.action').click(function(ev) {
     ev.preventDefault();
     $('input[name="budget_type_id"]').val( $(this).attr('id') );
-    if( $('#job-form').valid() ) {
+    if($(this).attr('id') == 9 && $("#private").attr("checked"))
+    {
+      $("#private-highlighted-message").modal({autoResize: true, maxHeight: 300});
+    }
+    else if( $('#job-form').valid() ) {
       saveJob({
         onSuccess: function(job_id)
         {
@@ -477,7 +481,6 @@ $(function() {
         forced: true
       });
     }
-
   });
 
   // event handler for post My Job button
@@ -709,5 +712,15 @@ $(function() {
 
   // Focus the first field
   $("input:visible:first").focus();
+
+  $('#post-highlighted').live('click', function() {
+    $('#private').attr('checked', false);
+    $('#9').click();
+  });
+
+  $('#post-private').live('click', function() {
+    $.modal.close();
+    replaceDummyButtons();
+  });
 
 });
