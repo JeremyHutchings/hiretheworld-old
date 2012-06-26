@@ -1491,6 +1491,7 @@ class Regenerate_BP extends CI_Controller
       INNER JOIN skills_and_subcategories AS s ON p.skill_id = s.id
       WHERE s.category_id IS NOT NULL
       GROUP BY p.user_id, s.category_id
+      HAVING paid_amount > 0
       ORDER BY p.user_id, s.category_id;
     ', 'PRIMARY KEY (user_id, category_id), KEY (user_id), KEY (category_id)');
 
