@@ -78,14 +78,14 @@ class PeopleFilter extends BaseModel
         }
         if(empty($skill_ids))
         {
-          $this->db->where_in('bp_skills.category_id', $category_ids);
+          $this->db->where_in('bp_categories.category_id', $category_ids);
         }
         else
         {
           if(empty($category_ids))
             $this->db->where_in('users_skills.skill_id', $skill_ids);
           else
-            $this->db->where('(bp_skills.category_id IN ('.implode(',', $category_ids).') OR users_skills.skill_id IN ('.implode(',', $skill_ids).'))');
+            $this->db->where('(bp_categories.category_id IN ('.implode(',', $category_ids).') OR users_skills.skill_id IN ('.implode(',', $skill_ids).'))');
         }
       }
     }
@@ -109,7 +109,7 @@ class PeopleFilter extends BaseModel
   protected function filterJoins()
   {
     return $this->db->join('bp_addresses', 'bp_user_stats.user_id = bp_addresses.user_id', 'left')
-      ->join('bp_skills', 'bp_user_stats.user_id = bp_skills.user_id', 'left')
+      ->join('bp_categories', 'bp_user_stats.user_id = bp_categories.user_id', 'left')
       ->join('users_skills', 'bp_user_stats.user_id = users_skills.user_id', 'left')
       ->where(array('has_avatar' => 1, 'has_blurb' => 1))
       ->from('bp_user_stats');

@@ -1385,7 +1385,7 @@ class Regenerate_BP extends CI_Controller
     ', 'PRIMARY KEY (user_id, skill_id), KEY (user_id), KEY (skill_id)');
 
     // users skills and categories
-    $this->createTable('bp_skills', '
+    $this->createTable('bp_categories', '
       SELECT a.user_id, s.category_id, COUNT(*) AS count
       FROM bp_freelancers AS a
       INNER JOIN users_skills AS u ON a.user_id = u.user_id
@@ -1394,7 +1394,7 @@ class Regenerate_BP extends CI_Controller
     ', 'KEY (user_id), KEY (category_id)');
 
     // users by skills
-    $this->createTable('bp_skill_summary', '
+    $this->createTable('bp_category_summary', '
       SELECT
         a.user_id,
         c1.count AS c1,
@@ -1413,53 +1413,55 @@ class Regenerate_BP extends CI_Controller
 
       LEFT JOIN
       (
-        SELECT user_id, count FROM bp_skills WHERE category_id = 1 GROUP BY user_id
+        SELECT user_id, count FROM bp_categories WHERE category_id = 1
       ) AS c1 ON a.user_id = c1.user_id
 
       LEFT JOIN
       (
-        SELECT user_id, count FROM bp_skills WHERE category_id = 4 GROUP BY user_id
+        SELECT user_id, count FROM bp_categories WHERE category_id = 4
       ) AS c4 ON a.user_id = c4.user_id
 
       LEFT JOIN
       (
-        SELECT user_id, count FROM bp_skills WHERE category_id = 5 GROUP BY user_id
+        SELECT user_id, count FROM bp_categories WHERE category_id = 5
       ) AS c5 ON a.user_id = c5.user_id
 
       LEFT JOIN
       (
-        SELECT user_id, count FROM bp_skills WHERE category_id = 6 GROUP BY user_id
+        SELECT user_id, count FROM bp_categories WHERE category_id = 6
       ) AS c6 ON a.user_id = c6.user_id
 
       LEFT JOIN
       (
-        SELECT user_id, count FROM bp_skills WHERE category_id = 8 GROUP BY user_id
+        SELECT user_id, count FROM bp_categories WHERE category_id = 8
       ) AS c8 ON a.user_id = c8.user_id
 
       LEFT JOIN
       (
-        SELECT user_id, count FROM bp_skills WHERE category_id = 9 GROUP BY user_id
+        SELECT user_id, count FROM bp_categories WHERE category_id = 9
       ) AS c9 ON a.user_id = c9.user_id
 
       LEFT JOIN
       (
-        SELECT user_id, count FROM bp_skills WHERE category_id = 25 GROUP BY user_id
+        SELECT user_id, count FROM bp_categories WHERE category_id = 25
       ) AS c25 ON a.user_id = c25.user_id
 
       LEFT JOIN
       (
-        SELECT user_id, count FROM bp_skills WHERE category_id = 41 GROUP BY user_id
+        SELECT user_id, count FROM bp_categories WHERE category_id = 41
       ) AS c41 ON a.user_id = c41.user_id
 
       LEFT JOIN
       (
-        SELECT user_id, SUM(count) AS total, COUNT(*) AS count FROM bp_skills GROUP BY user_id
+        SELECT user_id, SUM(count) AS total, COUNT(*) AS count FROM bp_categories
+        WHERE category_id IN (1,4,5,6,8,9,25,41)
+        GROUP BY user_id
       ) AS t ON a.user_id = t.user_id
 
       WHERE t.user_id IS NOT NULL;
     ', 'PRIMARY KEY (user_id)');
 
-    $this->createUserNormalizedFields('bp_skill_summary', array(
+    $this->createUserNormalizedFields('bp_category_summary', array(
       'c1',
       'c4',
       'c5',

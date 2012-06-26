@@ -103,7 +103,7 @@ class bp_sort extends BaseModel
     'rs'  => 'bp_ratings_summary',
     'sos' => 'bp_social_summary',
     'des' => 'bp_de_summary',
-    'sks' => 'bp_skill_summary',
+    'cs' =>  'bp_category_summary',
     'pcs' => 'bp_paid_category_summary',
     'ss'  => 'bp_session_stats',
     'ad'  => 'bp_addresses',
@@ -662,8 +662,8 @@ class bp_sort extends BaseModel
    * If $percentage is true, calculate the fraction using count($mode)
    * as the divisor.
    *
-   * If $paid is true, use the bp_paid_skill_summary table instead of
-   * bp_skill_summary.
+   * If $paid is true, use the bp_paid_category_summary table instead of
+   * bp_category_summary.
    *
    * @param integer
    * @param float
@@ -690,7 +690,7 @@ class bp_sort extends BaseModel
     foreach ($this->_categories as $category)
     {
       $category = (int)$category;
-      $table = ($paid) ? 'pcs' : 'sks';
+      $table = ($paid) ? 'pcs' : 'cs';
 
       switch ($mode)
       {
