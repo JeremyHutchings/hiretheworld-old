@@ -184,7 +184,7 @@ function error_delete_qtip(error_htmlfor, element, original_element)
   var elem = $(element);
 
   // Try to use the label for a checkbox
-  if(elem.is('input:checkbox'))
+  if(elem.is('input:checkbox') && typeof(elem.data('qtip')) != 'object')
   {
     if(elem.next('label[for="'+elem.attr('name')+'"]').length == 1)
     {
@@ -397,3 +397,17 @@ jQuery.validator.setDefaults({
 
   success: $.noop // Odd workaround for errorPlacement not firing!
 });
+
+
+// If a field has the class placeholder, ithas not been filled in thus the required check should fail
+jQuery.validator.addMethod("placeholder", function(value, element) 
+{
+   return (this.optional(element) || !($(element).hasClass('required') || $(element).hasClass('needed')) || (($(element).hasClass('required') || $(element).hasClass('needed')) && !$(element).hasClass('placeholder')));
+}, "This field is required.");
+
+// Clear placeholders on form submit
+$(function(){
+  $('form').live('submit', function() {
+    $('.placeholder').val('');
+  })
+})

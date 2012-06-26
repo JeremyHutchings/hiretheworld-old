@@ -286,3 +286,4 @@ hr.space {background:#fff;color:#fff;visibility:hidden;}
 .normal-font { font-weight:normal; }
 
 .olrk-normal textarea {max-height: 200px;max-width: 97%;}
+.placeholder { color: #aaa; }
