@@ -104,12 +104,12 @@ class bp_sort extends BaseModel
     'sos' => 'bp_social_summary',
     'des' => 'bp_de_summary',
     'sks' => 'bp_skill_summary',
+    'pcs' => 'bp_paid_category_summary',
     'ss'  => 'bp_session_stats',
     'ad'  => 'bp_addresses',
     'ec'  => 'bp_employer_count',
     'us'  => 'bp_user_stats',
     'usk' => 'bp_freelancer_paid_skills',
-    'psk' => 'bp_paid_skill_summary',
   );
 
   /**
@@ -690,7 +690,7 @@ class bp_sort extends BaseModel
     foreach ($this->_categories as $category)
     {
       $category = (int)$category;
-      $table = ($paid) ? 'psk' : 'sks';
+      $table = ($paid) ? 'pcs' : 'sks';
 
       switch ($mode)
       {
