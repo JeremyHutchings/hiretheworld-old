@@ -148,16 +148,17 @@ class PeopleFilter extends BaseModel
   */
   public function getUsers($offset = null, $limit = 10)
   {
-    $this->filterDB();
-    $this->filterJoins()->select('DISTINCT bp_user_stats.user_id', false);
-
     $ci = &get_instance();
     $bp_sort = $ci->load->model_temp('bp_sort', true);
 
     $bp_sort->setCategories($this->_bp_categories);
     $bp_sort->setSkills($this->_bp_skills);
+    $bp_sort->setSearchSkills($this->search_term, true);
 
     $bp_sort->initProfile('overall');
+
+    $this->filterDB();
+    $this->filterJoins()->select('DISTINCT bp_user_stats.user_id', false);
 
     $result = $bp_sort->runSort($offset, $limit);
     return $result;
