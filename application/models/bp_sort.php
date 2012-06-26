@@ -109,6 +109,7 @@ class bp_sort extends BaseModel
     'ec'  => 'bp_employer_count',
     'us'  => 'bp_user_stats',
     'usk' => 'bp_freelancer_paid_skills',
+    'psk' => 'bp_paid_skill_summary',
   );
 
   /**
@@ -262,6 +263,29 @@ class bp_sort extends BaseModel
     }
 
     return $result;
+  }
+
+  /**
+   * set the categories to search on
+   *
+   * This should be called before initProfile because categoryHelper
+   * is called by initProfile, and categoryHelper needs to know the
+   * categories to count.
+   *
+   * @param array
+   */
+  public function setCategories($categories)
+  {
+    if (is_string($categories))
+    {
+      $categories = preg_split('/\s,/', $categories, -1, PREG_SPLIT_NO_EMPTY);
+    }
+
+    if ((!empty($categories)) && is_array($categories))
+    {
+      $this->_categories = $categories;
+    }
+
   }
 
   /**
@@ -510,7 +534,7 @@ class bp_sort extends BaseModel
       {
         switch ($m)
         {
-          case 'c' :
+          case 'c':
             $expr = "COALESCE($f, $n)";
             break;
           default :
@@ -518,39 +542,39 @@ class bp_sort extends BaseModel
             {
               switch ($field)
               {
-                case 'uf' :
+                case 'uf':
                   // percentage mode
                   $expr = "SUM(COALESCE($table.user_flag, 0))";
                   break;
-                case 'puf' :
+                case 'puf':
                   // percentage mode
                   $expr = "(SUM(COALESCE($table.user_flag, 0)) / " . count($this->_skills) . ")";
                   break;
-                case 'ufe' :
+                case 'ufe':
                   // percentage mode
                   $expr = "SUM(COALESCE($table.user_featured, 0))";
                   break;
-                case 'pufe' :
+                case 'pufe':
                   // percentage mode
                   $expr = "(SUM(COALESCE($table.user_featured, 0)) / " . count($this->_skills) . ")";
                   break;
-                case 'pf' :
+                case 'pf':
                   // percentage mode
                   $expr = "SUM(COALESCE($table.paid_flag, 0))";
                   break;
-                case 'ppf' :
+                case 'ppf':
                   // percentage mode
                   $expr = "(SUM(COALESCE($table.paid_flag, 0)) / " . count($this->_skills) . ")";
                   break;
-                case 'bf' :
+                case 'bf':
                   // percentage mode
                   $expr = "SUM(COALESCE($table.both_flag, 0))";
                   break;
-                case 'pbf' :
+                case 'pbf':
                   // percentage mode
                   $expr = "(SUM(COALESCE($table.both_flag, 0)) / " . count($this->_skills) . ")";
                   break;
-                case 'cnt' :
+                case 'cnt':
                   // raw count
                   $expr = "COUNT($table.skill_id)";
                   break;
@@ -571,7 +595,7 @@ class bp_sort extends BaseModel
       {
         switch ($m)
         {
-          case 'c' :
+          case 'c':
             $expr = "COALESCE($u, $n)";
             break;
           default :
@@ -580,9 +604,12 @@ class bp_sort extends BaseModel
 
       }
 
-      $expr = '(' . $expr . ')' . '*' . $w;
+      if (!empty($expr))
+      {
+        $expr = '(' . $expr . ')' . '*' . $w;
+        $buf[] = '(' . $expr . ')';
+      }
 
-      $buf[] = '(' . $expr . ')';
     }
 
     // intercept expression buffer for debug
@@ -623,10 +650,80 @@ class bp_sort extends BaseModel
    *
    * Uses the category list passed in by setCategories.
    *
-   * @return string
+   * $sf_index is the sort factor index to use.  This will be used to
+   * set e.g. f_{$sf_index} values.  $sf_weight is used to set
+   * w_{$sf_index}.
+   *
+   * If $mode is:
+   * - 'c': count c(x) columns
+   * - 'l': adds up nl_c(x) columns
+   * - 'p': adds up np_c(x) columns
+   *
+   * If $percentage is true, calculate the fraction using count($mode)
+   * as the divisor.
+   *
+   * If $paid is true, use the bp_paid_skill_summary table instead of
+   * bp_skill_summary.
+   *
+   * @param integer
+   * @param float
+   * @param string
+   * @param boolean
+   * @param boolean
    */
-  protected function categoryHelper()
+  protected function categoryHelper($sf_index, $sf_weight, $mode = 'c', $percentage = true, $paid = false)
   {
+    if
+    (
+      empty($this->_categories) ||
+      (!is_array($this->_categories)) ||
+      ($sf_index <= 0) ||
+      ($sf_index > self::$_WFIELDS) ||
+      ($sf_weight == 0)
+    )
+    {
+      return;
+    }
+
+    // create custom sql expression
+    $buf = array();
+    foreach ($this->_categories as $category)
+    {
+      $category = (int)$category;
+      $table = ($paid) ? 'psk' : 'sks';
+
+      switch ($mode)
+      {
+        case 'l':
+          $expr = "IF($table.nl_c$category IS NULL, 0, $table.nl_c$category)";
+          break;
+        case 'p':
+          $expr = "IF($table.np_c$category IS NULL, 0, $table.np_c$category)";
+          break;
+        case 'c':
+        default:
+          $expr = "IF($table.c$category IS NULL, 0, 1)";
+          break;
+      }
+
+      if ($percentage)
+      {
+        $expr = "($expr / " . count($this->_categories) . ")";
+      }
+
+      $buf[] = $expr;
+    }
+
+    // populate sort factory element set
+    if (count($buf))
+    {
+      $num = sprintf("%02d", $sf_index);
+
+      $this->{"f_$num"} = "$table.user_id"; // any field in the correct table
+      $this->{"w_$num"} = $sf_weight;
+      $this->{"u_$num"} = implode('+', $buf);
+    }
+
   }
 
   /**
@@ -800,6 +897,8 @@ class bp_sort extends BaseModel
 
         $this->f_03 = 'usk.pbf';
         $this->w_03 = -100;
+
+        $this->categoryHelper(4, -100, 'l');
     }
   }
 
