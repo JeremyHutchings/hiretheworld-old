@@ -898,7 +898,8 @@ class bp_sort extends BaseModel
         $this->f_03 = 'usk.pbf';
         $this->w_03 = -100;
 
-        $this->categoryHelper(4, -100, 'l');
+        $this->categoryHelper(4, -100, 'c');
+        $this->categoryHelper(5, -100, 'c', true, true);
     }
   }
 
