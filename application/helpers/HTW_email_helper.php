@@ -58,10 +58,10 @@
     }
 
     $ci->email->send();
-    $user = $ci->load->model_temp('user', true);
+    $user = $ci->load->model_temp('htw_user', true);
     $user->read( array('email_address'=>$email_to) );
     if( $user !== false )
-      $ci->db->insert('outgoing_emails', array('email_type'=>$data['email_type'], 'subject'=>$data['subject'], 'receiver_email'=>$user->email_address, 'user_id'=>$user->id), 'date_sent'=>date('Y-m-d H:i:s'));
+      $ci->db->insert('outgoing_emails', array('email_type'=>$data['email_type'], 'subject'=>$data['subject'], 'receiver_email'=>$email_to, 'user_id'=>$user->id, 'date_sent'=>date('Y-m-d H:i:s')));
   }
 
   function sendMassEmail($view, $data)
@@ -106,7 +106,7 @@
 
     $blank_recipient_count = 0;
     $recipients = (is_array($data['recipients'])) ? $data['recipients'] : explode(',', $data['recipients']);
-    $user = $ci->load->model_temp('user', true);
+    $user = $ci->load->model_temp('htw_user', true);
     foreach ($recipients as $email_address)
     {
       $email['to'] = trim($email_address);
@@ -128,7 +128,7 @@
       $user->clear();
       $user->read( array('email_address'=>$email['to']) );
       if( $user !== false )
-        $ci->db->insert('outgoing_emails', array('email_type'=>$email['email_type'], 'subject'=>$email['subject'], 'receiver_email'=>$user->email_address, 'user_id'=>$user->id), 'date_sent'=>date('Y-m-d H:i:s'));
+        $ci->db->insert('outgoing_emails', array('email_type'=>$email['email_type'], 'subject'=>$email['subject'], 'receiver_email'=>$email['to'], 'user_id'=>$user->id, 'date_sent'=>date('Y-m-d H:i:s')));
     }
 
     if (count($emails) && $blank_recipient_count)
