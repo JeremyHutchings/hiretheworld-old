@@ -58,9 +58,6 @@
       <div class="posting-level-top">
           $30
           <p class="fine-print">$10 is credited towards your project</p>
-          <? if ($job->private): ?>
-          <p class="fine-print smalltext">Note: Choosing this option will make your project public.</p>
-        <? endif ?>
         </div>
       <? else: ?>
         <div class="posting-type">
@@ -69,9 +66,6 @@
         </div>
         <div class="posting-level-top">
           $20
-          <? if ($job->private): ?>
-          <p class="fine-print smalltext">Note: Choosing this option will make your project public.</p>
-        <? endif ?>
         </div>
       <? endif ?>
       <div class="posting-level-bottom"></div>
@@ -83,6 +77,7 @@
           <li><em>Way</em> More Applicants</li>
         </ul>
         <a href="<?= site_url('freelance/jobs/new_job_account_information/'.$job->id, true) ?>" class="button action wrap budget_type" id="<?= $job->budgetType('highlighted')->id ?>">Post a <span>Highlighted Project</span></a>
+        <p class="fine-print smalltext hidden" id="private-highlighted-message">Private jobs may not be highlighted.</p>
       </div>
     </li>
   <ul>
