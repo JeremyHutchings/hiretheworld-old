@@ -196,8 +196,8 @@ class PeopleFilter extends BaseModel
     $country = $tempCountry->get(array('name' => str_replace('-', ' ', $name)));
     if(!empty($country))
     {
-      $this->categories = json_encode(array('all' => 1));
-      $this->countries = json_encode(array($country[0]->id => 1));
+      $this->categories = json_encode(array('all' => 'all'));
+      $this->countries = json_encode(array($country[0]->id => $country[0]->id));
       return true;
     }
 
@@ -205,7 +205,7 @@ class PeopleFilter extends BaseModel
     $category = $tempCategory->get(array('category_url' => $name));
     if(!empty($category))
     {
-      $this->categories = json_encode(array($category[0]->id => 1));
+      $this->categories = json_encode(array($category[0]->id => $category[0]->id));
       return true;
     }
 
@@ -215,19 +215,19 @@ class PeopleFilter extends BaseModel
     {
       if($ci->db->select('count(*) AS cnt')->where(array('id' => $skill[0]->category_id, 'fr_ready' => 1))->get('categories')->row()->cnt > 0)
       {
-        $this->categories = json_encode(array($skill[0]->category_id => 1));
-        $this->skills = json_encode(array($skill[0]->category_id => array($skill[0]->id => 1)));
+        $this->categories = json_encode(array($skill[0]->category_id => $skill[0]->category_id));
+        $this->skills = json_encode(array($skill[0]->category_id => array($skill[0]->id => $skill[0]->id)));
       }
       else
       {
-        $this->categories = json_encode(array('all' => 1));
-        $this->skills = json_encode(array('all' => array($skill[0]->id => 1)));
+        $this->categories = json_encode(array('all' => 'all'));
+        $this->skills = json_encode(array('all' => array($skill[0]->id => $skill[0]->id)));
       }
       return true;
     }
     else
     {
-      $this->categories = json_encode(array('all' => 1));
+      $this->categories = json_encode(array('all' => 'all'));
       return false;
     }
   }
@@ -249,7 +249,7 @@ class PeopleFilter extends BaseModel
     }
     else
     {
-      $this->categories = json_encode(array('all' => 1));
+      $this->categories = json_encode(array('all' => 'all'));
     }
     return $this;
   }
@@ -261,7 +261,7 @@ class PeopleFilter extends BaseModel
   **/
   private function isDefault()
   {
-    return ($this->categories == json_encode(array('all' => 1)) && empty($this->skills) && empty($this->countries) && empty($this->search_term) && empty($this->min_hourly) && (empty($this->max_hourly) || $this->max_hourly == 200));
+    return ($this->categories == json_encode(array('all' => 'all')) && empty($this->skills) && empty($this->countries) && empty($this->search_term) && empty($this->min_hourly) && (empty($this->max_hourly) || $this->max_hourly == 200));
   }
 
   /**
@@ -276,11 +276,11 @@ class PeopleFilter extends BaseModel
   {
     if(!empty($post['all_categories']))
     {
-      $this->categories = json_encode(array('all' => 1));
+      $this->categories = json_encode(array('all' => 'all'));
       if(!empty($post['all_skills']))
       {
         foreach ($post['all_skills'] as $skill_id) {
-          $skills['all'][$skill_id] = 1;
+          $skills['all'][$skill_id] = $skill_id;
         }
       }
     }
@@ -294,7 +294,7 @@ class PeopleFilter extends BaseModel
           if(!empty($post['skills'][$category_id]))
           {
             foreach ($post['skills'][$category_id] as $skill_id) {
-              $skills[$category_id][$skill_id] = 1;
+              $skills[$category_id][$skill_id] = $skill_id;
             }
           }
         }
@@ -314,7 +314,7 @@ class PeopleFilter extends BaseModel
     if(!empty($post['countries']))
     {
       foreach ($post['countries'] as $country_id) {
-        $countries[$country_id] = 1;
+        $countries[$country_id] = $country_id;
       }
       $this->countries = json_encode($countries);
     }
