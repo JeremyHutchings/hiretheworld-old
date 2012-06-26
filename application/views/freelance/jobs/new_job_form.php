@@ -8,7 +8,7 @@
   <? endif ?>
 </div>
 <div id="post-a-job">
-  <div class="container">
+  <div id="content" class="container">
     <div class="span-24 post-a-job append-bottom prepend-top">
       <div class="span-14">
         <? if( $job->published() ): ?>

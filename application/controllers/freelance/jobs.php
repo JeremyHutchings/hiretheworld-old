@@ -1004,10 +1004,12 @@ class Jobs extends CI_Controller {
    * If there is a fee for posting the job
    * it must go through CC validation and payment
    *
-   * @param  [type] $id [description]
+   * @param  int $id The job id for which the user is paying
+   * @param  boolean $ajax Is this an ajax request
+   * @param  boolean $new Are we coming from the new P2H1
    * @return [type]
    */
-  public function pay($id, $ajax = false)
+  public function pay($id, $ajax = 'false', $newP2H1 = 'false')
   {
     $this->job->read( $id );
 
@@ -1118,7 +1120,7 @@ class Jobs extends CI_Controller {
         }
         else
         {
-          if($ajax)
+          if($ajax != 'false')
           {
             $data['response'] = false;
             $data['rejected'] = true;
@@ -1133,8 +1135,11 @@ class Jobs extends CI_Controller {
           else
           {
             $this->session->set_usermsg(4, 'Sorry, your card was not accepted. You may try again. If you encounter an error again, please contact us via phone (1-888-771-9675) or email (support@hiretheworld.com).');
-            redirect('freelance/jobs/create/'.$this->job->id.'/?step=3', true);
-            exit;
+            if($newP2H1 == 'false')
+              redirect('freelance/jobs/create/'.$this->job->id.'/?step=3', true);
+            else
+              redirect('freelance/jobs/new_job_account_information/'.$this->job->id.'/', true);
+            return;
           }
         }
 
@@ -1170,7 +1175,7 @@ class Jobs extends CI_Controller {
       $data['response'] = true;
       $data['rejected'] = false;
 
-      if ($ajax)
+      if ($ajax != 'false')
       {
         $data['data'] = json_encode($data);
         $this->load->view('ajax-response', $data);
