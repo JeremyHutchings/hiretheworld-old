@@ -773,9 +773,9 @@
   padding-right: 0.4em;
 }
 
-#private-highlighted-message div
+#private-highlighted-message
 {
-  margin: 40px 15px 40px 15px;
+  margin: 10px, 0px, 10px, 0xp;
   color: #000;
   text-align: center;
 }
