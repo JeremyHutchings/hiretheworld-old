@@ -285,6 +285,10 @@ class bp_sort extends BaseModel
     {
       $this->_categories = $categories;
     }
+    else
+    {
+      $this->_categories = array();
+    }
 
   }
 
@@ -294,9 +298,12 @@ class bp_sort extends BaseModel
    * If this called before initProfile, then initProfilfe can access the
    * skill list if applicable.
    *
+   * If $merge is true, then merge into the existing $_skills array.
+   *
    * @param array
+   * @param boolean
    */
-  public function setSkills($skills)
+  public function setSkills($skills, $merge = false)
   {
     if (is_string($skills))
     {
@@ -305,7 +312,29 @@ class bp_sort extends BaseModel
 
     if ((!empty($skills)) && is_array($skills))
     {
-      $this->_skills = $skills;
+      if ((!$merge) || empty($this->_skills))
+      {
+        // overwrite existing skills if not in merge mode
+        $this->_skills = $skills;
+      }
+      else
+      {
+        // merge new skills into existing skill list
+        foreach ($skills as $skill)
+        {
+          if (!in_array($skill, $this->_skills))
+          {
+            $this->_skills[] = $skill;
+          }
+
+        }
+
+      }
+
+    }
+    elseif (!$merge)
+    {
+      $this->_skills = array();
     }
 
   }
@@ -316,12 +345,15 @@ class bp_sort extends BaseModel
    * Calls setSkills internally after splitting up the search string
    * and looking for matching skills.
    *
-   * @param array
-   * @param bool
+   * If $merge is true, then merge into the existing $_skills array.
+   *
+   * @param string
+   * @param boolean
+   * @param boolean
    */
-  public function setSearchSkills($search_str, $fr_ready = true)
+  public function setSearchSkills($search_str, $merge = false, $fr_ready = false)
   {
-     // split $search_str by \b
+    // split $search_str by \b
     $elements = preg_split('/\W/', $search_str, -1, PREG_SPLIT_NO_EMPTY);
     if (count($elements))
     {
@@ -346,7 +378,7 @@ class bp_sort extends BaseModel
       // make a call directly to the skills and subcategories table
       // because we're only interested in skill ids
       $results = $ci->db->distinct()->select('id')->get('skills_and_subcategories')->result();
-      $this->setSkills(extract_subelements_from_array($results, 'id'));
+      $this->setSkills(extract_subelements_from_array($results, 'id'), $merge);
     }
 
   }
