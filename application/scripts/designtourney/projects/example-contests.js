@@ -48,7 +48,7 @@ $('document').ready(function() {
 
 
     // If IE, load page completely, else, load by ajax.
-    if(/*@cc_on!@*/0)  //Check for IE
+    if($.browser.msie)  //Check for IE
     {
       document.location.href = url+values+page;
     }
