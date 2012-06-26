@@ -43,7 +43,7 @@
                 <a class="name" href="<?= site_url('freelance/applications/view/'.$job->id) ?>"><?= $job->_html->title ?></a>
               <? endif ?>
               <span class="category">
-                <?= $job->subcategory()->category()->_html->name ?>s&nbsp;&raquo;&nbsp;<?= $job->subcategory()->_html->name ?>
+                <?= $job->category()->_html->name ?>
               </span>
             </div>
           </td>

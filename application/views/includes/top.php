@@ -20,6 +20,7 @@
   <input type="hidden" id="base_url" value="<?= base_url() ?>" />
   <input type="hidden" id="current_url" value="<?= current_page() ?>" />
   <input type="hidden" id="login-status" value="" />
+  <input type="hidden" id="logged-in" value="<?= $this->auth_user->exists() ? 'true' : 'false' ?>" />
   <!--[if IE 7]>
   <input type="hidden" id="want_no_standards" value="<?= $this->input->cookie('no_standards') ?>" />
   <![endif]-->
@@ -141,7 +142,13 @@
     include('mkt/static/includes/common_variables.php');
 ?>
     <div id="mkt-in-app">
-      <? include('mkt/static/includes/header.php'); ?>
+      <? 
+        if (isset($light_header_footer) && $light_header_footer == true)  {
+          include('mkt/static/includes/header-light.php');
+        } else {
+          include('mkt/static/includes/header.php');
+        }
+      ?>
     </div>
 <?
   }

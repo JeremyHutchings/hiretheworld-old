@@ -300,12 +300,6 @@ class Tasks extends CI_Controller {
 
     $this->db->where('category_id > 0');
     $this->db->select('id, category_id');
-    $subcategories_db = $this->db->get('skills_and_subcategories');
-    $subcategories = array();
-    foreach ($subcategories_db->result() as $row)
-    {
-      $subcategories[$row->id] = $row->category_id;
-    }
 
     $this->db->select('id, name');
     $project_types_db = $this->db->get('dt_project_types');
@@ -317,7 +311,7 @@ class Tasks extends CI_Controller {
 
     echo 'Generating Jobs XML'.$newLine;
 
-    $this->db->where('`deleted` = 0 AND `private` = 0 AND `status` IN (2,4) AND `last_change_date` IS NOT NULL AND subcategory_id IS NOT NULL AND subcategory_id IN (SELECT id FROM skills_and_subcategories)');
+    $this->db->where('`deleted` = 0 AND `private` = 0 AND `status` IN (2,4) AND `last_change_date` IS NOT NULL AND category_id IS NOT NULL AND category_id IN (SELECT id FROM categories)');
     $this->db->from('fr_jobs');
     $count = $this->db->count_all_results();
 
@@ -325,7 +319,7 @@ class Tasks extends CI_Controller {
 
     for($i = 0; $i < ceil($count/$perFile); $i++)
     {
-      $this->db->where('`deleted` = 0 AND `private` = 0 AND `status` IN (2,4) AND `last_change_date` IS NOT NULL AND subcategory_id IS NOT NULL AND subcategory_id IN (SELECT id FROM skills_and_subcategories)');
+      $this->db->where('`deleted` = 0 AND `private` = 0 AND `status` IN (2,4) AND `last_change_date` IS NOT NULL AND category_id IS NOT NULL AND category_id IN (SELECT id FROM categories)');
       $this->db->limit($perFile, $i*$perFile);
       $result = $this->db->get('fr_jobs');
 
@@ -350,7 +344,7 @@ class Tasks extends CI_Controller {
         xml_add_child(
           $url,
           'loc', site_url(
-              pre_ci_run_db_routing_helper_url_segment($categories[$subcategories[$row->subcategory_id]]).
+              pre_ci_run_db_routing_helper_url_segment($categories[$row->category_id]).
               '/projects/'.
               pre_ci_run_db_routing_helper_url_segment($row->title).
               '/view/'.$row->id.'/'

@@ -13,7 +13,7 @@ class Scripts extends CI_Controller {
   {
     parent::__construct();
     $this->config->setSite('hiretheworld');
-    // ini_set('memory_limit', '64M');
+    ini_set('memory_limit', '128M');
   }
 
   function createEntryThumb($entryId, $pass = null)
@@ -228,50 +228,6 @@ class Scripts extends CI_Controller {
     }
   }
 
-  // Run once to update date columns which have not been set on older items
-  // Need for lastmod date for sitemap
-  function updateDatabaseDates()
-  {
-    $this->db->query('UPDATE `fr_jobs` SET `last_change_date` = `close_date` WHERE `last_change_date` IS NULL AND `close_date` IS NOT NULL');
-    $this->db->query('UPDATE `fr_jobs` SET `last_change_date` = `estimated_end_date` WHERE `last_change_date` IS NULL AND `estimated_end_date` IS NOT NULL');
-    $this->db->query('UPDATE `fr_jobs` SET `last_change_date` = `estimated_start_date` WHERE `last_change_date` IS NULL AND `estimated_start_date` IS NOT NULL');
-
-    $this->db->where('`deleted` = 0 AND `draft` = 0 AND `status` IN (2,3,4) AND id NOT IN (SELECT `source_id` FROM `projects_features` WHERE `feature_id` IN (3, 4, 10, 11, 18))');
-    $result = $this->db->get('dt_projects');
-    foreach ($result->result() as $row)
-    {
-      $change_date = $row->start_date;
-      $rated_date = $row->last_rated;
-      $extend_date = $row->extended;
-
-      $this->db->where(array('project_id' => $row->id));
-      $this->db->order_by('date', 'desc');
-      $result2 = $this->db->get('dt_entries');
-      foreach ($result2->result() as $row2)
-      {
-        $entry_date = $row2->date;
-      }
-
-      if($rated_date > $change_date)
-        $change_date = $rated_date;
-
-      if($extend_date > $change_date)
-        $change_date = $extend_date;
-
-      if($entry_date > $change_date)
-        $change_date = $entry_date;
-
-      $this->db->where(array('project_id' => $row->id, 'deleted' => 0, 'withdrawn' => 0, 'date >' => 0));
-      $this->db->query('UPDATE `dt_entries` SET `date` = "'.$change_date.'" WHERE `date` IS NULL AND `project_id`='.$row->id);
-    }
-
-    $this->db->query('UPDATE `users` SET `last_active` = `registration_date` WHERE registration_date IS NOT NULL AND `last_active` IS NULL ;');
-
-    $this->db->query('UPDATE fr_jobs SET subcategory_id = NULL WHERE subcategory_id NOT IN (SELECT id FROM skills_and_subcategories)');
-    echo "done";
-    exit;
-  }
-
   /**
    * reverse a list of transaction ids
    *
@@ -343,4 +299,90 @@ class Scripts extends CI_Controller {
     $this->db->set('workload', 0)
              ->update('fr_contract_terms');
   }
+
+  /**
+  * Go throught all jobs, grab their category_id
+  * and save it in the db
+  */
+  public function addCategoryIds()
+  {
+    $this->load->model( array('job', 'assignment') );
+    $jobs = $this->db->where('subcategory_id IS NOT NULL', null)->get('fr_jobs')->result();
+    $upa = 0;
+    $upj = 0;
+    foreach( $jobs as $job )
+    {
+      $this->job->clear();
+      $this->job->load( $job );
+      $cat_id = $this->db->select('subcategories.category_id')->where('subcategories.id', $this->job->subcategory_id)->join('subcategories', 'subcategories.id = fr_jobs.subcategory_id')->group_by('subcategories.category_id')->get('fr_jobs');
+
+      // Do an sql update, because I don't want to update the dates
+      // on the job
+      if( $cat_id->num_rows == 1 )
+      {
+        $cat_id = $cat_id->row()->category_id;
+        $this->db->update('fr_jobs', array('category_id'=>$cat_id), array('id'=>$job->id) );
+        $this->db->update('projects', array('project_subcategory_id'=>$cat_id), array('project_job_id'=>$job->id, 'project_type'=>3) );
+        $upj++;
+      }
+      elseif( empty($job->category_id) )
+        echo 'failed for job '.$this->job->id.': '.$this->db->last_query().'<br />';
+    }
+
+    // Now do the same for assignments
+    $assignments = $this->db->where('project_type', 101)->get('projects')->result();
+    foreach( $assignments as $assignment )
+    {
+      $this->assignment->clear();
+      $this->assignment->read( $assignment->project_job_id );
+      $job = $this->assignment->job();
+      $cat_id = $this->db->select('subcategories.*')->where('subcategories.id', $job->subcategory_id)->join('subcategories', 'subcategories.id = fr_jobs.subcategory_id')->group_by('subcategories.category_id')->get('fr_jobs');
+
+      if( $cat_id->num_rows == 1 )
+      {
+        $cat_id = $cat_id->row()->category_id;
+        $this->db->update('projects', array('project_subcategory_id'=>$cat_id), array('project_job_id'=>$assignment->project_job_id, 'project_type'=>101) );
+        $upa++;
+      }
+      else
+        echo 'failed for assignment:'.$this->assignment->id.'<br />';
+    }
+    echo 'updated '.$upj.' Jobs and '.$upa.' assignments';
+  }
+
+  /*
+  * Fix user filters to not have subcategory_ids
+  * for freelance projects
+  */
+  function fixUserFilters()
+  {
+    $ufs = $this->db->where('subcategory_list_freelance !=', '')->where('subcategory_list_freelance IS NOT NULL', null)->where('subcategory_list_freelance !=', '{"0":0}')->get('users_filters')->result();
+    foreach( $ufs as $uf )
+    {
+      $output = array();
+      $update = false;
+      $uf_ar = (array) json_decode($uf->subcategory_list_freelance);
+      foreach( $uf_ar as $cat_id => $value )
+      {
+        if( !empty($cat_id) )
+        {
+          $output["$cat_id"] = $cat_id;
+        }
+        else
+          echo 'failed on '.$uf->id.'<br />';
+        if( is_object($value) )
+        {
+          $update = true;
+          //echo 'fixing '.$uf->id.'<br />';
+        }
+      }
+      if( $update )
+      {
+        $output = json_encode($output);
+        echo 'changing id '.$uf->id.' from '.$uf->subcategory_list_freelance.' to '.$output.'<br />';
+        $this->db->update('users_filters', array('subcategory_list_freelance'=>$output), array('id'=>$uf->id));
+      }
+    }
+  }
+
 }

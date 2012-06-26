@@ -5,16 +5,40 @@
  *
  * Note: the following files are included site-wide by default so don't include them again here as they may conflict:
  *   - CSS
+ *     - header-footer/menu.css
+ *     - header-footer/list.css
+ *     - header-footer/icon.css
+ *     - header-footer/footer.css
+ *     - header-footer/navbar.css
+ *     - header-footer/dropdown-login-box.css
  *     - HTW/screen.css
  *     - HTW/custom.css
  *     - HTW/dropdown.css
  *     - HTW/ui.css
  *     - HTW/buttons.css
- *     - HTW/qtip.css
  *     - HTW/fallr.css
+ *     - HTW/qtip.css
  *     - HTW/inputs.css
+ *     - HTW/message-counter.css
+ *     - HTW/social-widgets.cs
  *
  *   - Javascript
+ *     - jquery/jquery.validate.js
+ *     - jquery/jquery.qtip.js
+ *     - jquery/dropdown.js
+ *     - jquery/fallr.js
+ *     - jquery/form.js
+ *     - jquery/singleClickReset.form.js
+ *     - jquery/jquery.autoresize.js
+ *     - jquery/json2.js
+ *     - jquery/viewport.js
+ *     - HTW/login-dropdown.js
+ *     - HTW/main.js
+ *     - HTW/navbar.js
+ *     - HTW/validate.js
+ *     - HTW/analytics.js
+ *     - HTW/zenhelp.js
+ *
  *     - jQuery:          (https://ajax.googleapis.com/ajax/libs/jquery/1.6.4/jquery.min.js)
  *     - jQuery UI:       (https://ajax.googleapis.com/ajax/libs/jqueryui/1.8.16/jquery-ui.min.js)
  *
@@ -54,16 +78,7 @@
  *        - Slide
  *        - Transfer
  *
- *     - jquery/validate.js
- *     - jquery/jquery.qtip.js
- *     - jquery/dropdown.js
- *     - jquery/fallr.js
- *     - jquery/autoresize.js,
- *     - jquery/viewport.js,
- *     - jquery/form.js,
- *
- *     - HTW/main.js
- *     - HTW/validate.js
+ *  NB: If you add new site wide files to basic_javascript.php or css.php, please add it here as a reminder.
  *
  * @param mixed $path
  */
@@ -874,6 +889,17 @@ function get_assets($path)
       $assets['scripts'] = array('HTW/ip-auto-fill.js', 'jquery/chosen.jquery.js', 'jquery/modal.js', 'HTW/form-helper.js', 'freelance/jobs/create.js', 'HTW/form-helper.js', 'jquery/jquery.maskedinput.js', 'forms/payment_verification.js', 'forms/new_credit_card.js', 'forms/registration.js');
       $assets['category'] = 'freelance';
       $assets['style_sheets_conditional'] = array('if IE 7'=>'path-to-x-ie7.css');
+      break;
+    case 'freelance/jobs/new_job':
+      $assets['style_sheets'] = array('HTW/contact-us.css', 'HTW/frames.css','HTW/chosen.css', 'HTW/modal.css', 'path-to-x-2.css', 'freelance/posting-level.css', 'forms/new_credit_card.css', 'forms/registration.css', 'HTW/slider.css');
+      $assets['scripts'] = array('HTW/ip-auto-fill.js', 'jquery/chosen.jquery.js', 'jquery/modal.js', 'jquery/charCount.jquery.js', 'HTW/form-helper.js', 'freelance/jobs/new_job_create.js', 'HTW/form-helper.js', 'jquery/jquery.maskedinput.js', 'forms/payment_verification.js', 'forms/new_credit_card.js', 'forms/registration.js', 'jquery/jquery.placeholder.js');
+      $assets['category'] = 'freelance';
+      $assets['style_sheets_conditional'] = array('<!--[if IE 7]><link rel="stylesheet" type="text/css" href="'.site_url('application/css/path-to-x-ie7.css').'" /><![endif]-->');
+      break;
+    case 'freelance/jobs/new_job_account_information':
+      $assets['style_sheets'] = array('HTW/frames.css', 'path-to-x-2.css','forms/new_job_new_credit_card.css', 'forms/new_job_registration.css');
+      $assets['scripts'] = array('HTW/ip-auto-fill.js', 'jquery/modal.js', 'HTW/form-helper.js', 'jquery/jquery.maskedinput.js', 'jquery/jquery.placeholder.js', 'forms/payment_verification.js', 'forms/new_job_new_credit_card.js', 'forms/new_job_registration.js');
+      $assets['category'] = 'freelance';
       break;
     case 'freelance/jobs/view':
       $assets['style_sheets'] = array_merge($viewCSS, array('freelance/header.css', 'freelance/view.css', 'freelance/discussion-board.css', 'scalable-content/skills-lists.css'));

@@ -51,6 +51,10 @@ class UserFilter extends BaseModel
   /** @var string table name */
   var $_table;
 
+  // current category for autofilters
+  var $_auto_type;
+  var $_auto_category;
+
   /**
    * calls parent constructor to construct a table named expenses
    */
@@ -223,7 +227,9 @@ class UserFilter extends BaseModel
           {
             $this->name = $tempCategory->name;
             $this->global_status_mask = self::getStatusGroup('OPEN');
-            $this->subcategory_list_freelance = json_encode(array($number => $number));
+
+            $this->_auto_type = 'f';
+            $this->_auto_category = $number;
 
             return true;
           }
@@ -239,7 +245,9 @@ class UserFilter extends BaseModel
             {
               $this->name = $tempCategory->name . ' - ' . $tempSubcategory->name;
               $this->global_status_mask = self::getStatusGroup('OPEN');
-              $this->subcategory_list_freelance = json_encode(array($tempSubcategory->category_id => array($number => $number)));
+
+              $this->_auto_type = 'f';
+              $this->_auto_category = $tempSubcategory->category_id;
 
               return true;
             }
@@ -829,7 +837,8 @@ class UserFilter extends BaseModel
     {
       // handle subcategories
       $tempCategory->read($category->id);
-      $subdata = $tempCategory->subCategories(true);
+      //$subdata = $tempCategory->subCategories(true);
+      $subdata = array();
 
       $subcategories = array();
       foreach ($subdata as $subcategory)
@@ -1069,7 +1078,8 @@ class UserFilter extends BaseModel
       {
         // handle subcategories
         $tempCategory->read($category_id);
-        $subdata = $tempCategory->subCategories(true);
+        //$subdata = $tempCategory->subCategories(true);
+        $subdata = array();
 
         foreach ($subdata as $subcategory)
         {
@@ -1186,25 +1196,16 @@ class UserFilter extends BaseModel
         );
 
         $tempCategory = $ci->load->model_temp('Category', true);
-        $tempSubcategory = $ci->load->model_temp('SubCategory', true);
 
-        if ($tempSubcategory->read(array('id' => $subcategory_id, 'fr_ready' => 1)))
+        if ( $tempCategory->read($subcategory_id) )
         {
-          if ($tempCategory->read(array('id' => $tempSubcategory->category_id, 'fr_ready' => 1)))
-          {
-            $data[] = (object)array(
-              'text' => $tempCategory->_html->name,
-              'auto' => url_title($tempCategory->name) . "~(F{$tempCategory->id})"
-            );
-
-            $data[] = (object)array(
-              'text' => $tempSubcategory->_html->name,
-              'auto' => url_title($tempSubcategory->name) . "~(f{$tempSubcategory->id})"
-            );
-
-          }
+          $data[] = (object)array(
+            'text' => $tempCategory->_html->name,
+            'auto' => url_title($tempCategory->name) . "~(F{$tempCategory->id})"
+          );
 
         }
+
 
       };
       break;
