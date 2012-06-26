@@ -62,11 +62,11 @@
     </div>
 
     <div class="prepend-top append-bottom hidden" >
-      <?= $this->load->view('forms/login') ?>
+      <?= $this->load->view_escaped('forms/login') ?>
     </div>
     <div class="prepend-top append-bottom" >
       <form id="registration-form" method="post" >
-        <?= $this->load->view('forms/registration') ?>
+        <?= $this->load->view_escaped('forms/registration') ?>
       </form>
     </div>
   </div>
@@ -239,7 +239,7 @@
         </div>
 
         <div id="payment-methods" class="hidden container">
-          <?= $this->load->view('forms/payment_methods') ?>
+          <?= $this->load->view_escaped('forms/payment_methods') ?>
         </div>
 
         <div id="total" class="span-12 append-bottom hidden">

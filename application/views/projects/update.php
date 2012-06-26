@@ -45,7 +45,7 @@
       <? endif ?>
     </div>
     <div class="span-7 align-right last">
-      <div class="pagination right"><?= $links ?></div>
+      <div class="pagination right"><?= $this->pagination->create_links(); ?></div>
     </div>
   <? else: ?>
     <?
@@ -314,7 +314,7 @@
     </div>
   <? endforeach ?>
   <div class="span-14 prepend-top align-right last">
-    <div class="pagination right"><?= $links ?></div>
+    <div class="pagination right"><?= $this->pagination->create_links(); ?></div>
   </div>
 </div>
 <!-- END CONTENT -->

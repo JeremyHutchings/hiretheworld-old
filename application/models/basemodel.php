@@ -100,7 +100,7 @@ class BaseModel extends CI_Model
    */
   protected static function checkId( $object )
   {
-    if( $object instanceof BaseModel )
+    if( $object instanceof BaseModel || $object instanceof HTMLEscapeWrapper )
     {
       if( $object->exists() )
         return $object->getPK();
@@ -342,7 +342,7 @@ class BaseModel extends CI_Model
    *   table name
    *   primary key value
    *   and provided arguments
-   *   
+   *
    * @return {string] unique index
    */
   public function createIndex()
@@ -402,7 +402,7 @@ class BaseModel extends CI_Model
       }
 
       // Generate comma-separated list of fields
-      if( empty($fields) ) 
+      if( empty($fields) )
         $fields = $this->_table.'.*';
       elseif( is_array($fields) )
       {

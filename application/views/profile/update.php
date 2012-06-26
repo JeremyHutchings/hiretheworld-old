@@ -4,7 +4,7 @@
   <div class="left append-small prepend-top1">By</div>
   <?= form_dropdown('entry_sorter',array("desc"=>"Newest First","asc"=>"Oldest First"), null, 'class = "span-4 last"') ?>
   <div class="prepend-third prepend-top1 span-5 align-right last">
-    <div class="pagination right"><?= $links ?></div>
+    <div class="pagination right"><?= $this->pagination->create_links() ?></div>
   </div>
 </div>
 <? $counter = 1; ?>
@@ -126,5 +126,5 @@
 <? endforeach ?>
 
 <div class="span-15 align-right last">
-  <div class="pagination right"><?= $links ?></div>
+  <div class="pagination right"><?= $this->pagination->create_links() ?></div>
 </div>
