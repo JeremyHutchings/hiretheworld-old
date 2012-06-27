@@ -217,7 +217,8 @@ select
   "Interim Payment" as "Purchase Type"
 from invoices  inv
 join users u on u.id = inv.user_id
-where (action & 0xff000002) = 0x02000002
+where (action & 0xff080002) = 0x02000002 --Making sure payment is not final
+  and (action & 0xff040002) = 0x02000002
   and u.exclude_from_analytics = 0
 -- and inv.id > $KM_LAST_RAN_FOR_THIS_QUERY
 ;
