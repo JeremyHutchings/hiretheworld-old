@@ -34,15 +34,22 @@ class Regenerate_BP extends CI_Controller
    */
   public function process_online($verification = null)
   {
+    // bp_online is optimized to only consider the last 24 hours of
+    // session_length.  The sub-select exists to let mysql create a
+    // smaller temporary table using the index on 'modified'.
     $this->createTable('bp_online', '
       SELECT
-        user_id,
-        MAX(modified) AS modified,
-        TIMESTAMPDIFF(SECOND, MAX(modified), NOW()) AS atdf,
-        IF(TIMESTAMPDIFF(SECOND, MAX(modified), NOW()) < (5 * 60), 1, 0) AS online
+        t.user_id,
+        MAX(t.modified) AS modified,
+        TIMESTAMPDIFF(SECOND, MAX(t.modified), NOW()) AS atdf,
+        IF(TIMESTAMPDIFF(SECOND, MAX(t.modified), NOW()) < (5 * 60), 1, 0) AS online
 
-      FROM session_length
-      GROUP BY user_id;
+      FROM
+      (
+        SELECT * FROM session_length where modified > TIMESTAMPADD(HOUR, -24, NOW())
+      ) AS t
+
+      GROUP BY t.user_id;
     ', 'PRIMARY KEY (user_id)');
 
     // bulk rename temporary tables into real tables
