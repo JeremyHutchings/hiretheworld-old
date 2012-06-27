@@ -1347,11 +1347,11 @@ class Notification extends BaseModel
 
     if ($number == 1)
     {
-      $data['body'] = 'You have '.$number.' candidate for "'.$job->title.'"';
+      $data['body'] = 'You have '.$number.' applicant for "'.$job->title.'"';
     }
     else
     {
-      $data['body'] = 'You have '.$number.' candidates for "'.$job->title.'"';
+      $data['body'] = 'You have '.$number.' applicants for "'.$job->title.'"';
     }
 
     $data['subject'] = 'New Candidate for "'.$job->title.'"';
