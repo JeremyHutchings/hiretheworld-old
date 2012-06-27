@@ -299,7 +299,6 @@ class Scalable_content extends CI_Controller {
     $freelancer_title = (!empty($data['freelancer_title']) ? $data['freelancer_title'] : ucwords($keyword->text).' Freelancers');
 
     $userCount = (isset($userCount)) ? $userCount : $this->db->select('count(*) as count')->get('users')->row()->count;
-    $userCount = ($userCount < 9) ? 9 : $userCount;
 
     $data['current'] = 'freelance';
     $data['title'] = (isset($keyword->custom_title) ? $keyword->custom_title : 'Hire the World\'s Best<br/> '.$freelancer_title);
