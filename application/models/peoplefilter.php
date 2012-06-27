@@ -177,16 +177,14 @@ class PeopleFilter extends BaseModel
     return $this->filterJoins()->select('count(DISTINCT bp_user_stats.user_id) AS cnt', false)->get()->row()->cnt;
   }
 
-/**
- * automatically create a filter based on category, skills or country
- *
- *
- * @return boolean true if automatic filter was applied
- */
+  /**
+   * automatically create a filter based on category, skills or country
+   *
+   * @return boolean true if automatic filter was applied
+   */
   private function autoFilter($name)
   {
     $ci = &get_instance();
-
 
     $name = html_entity_decode($name);
 

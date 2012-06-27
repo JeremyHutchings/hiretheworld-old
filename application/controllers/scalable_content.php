@@ -65,6 +65,7 @@ class Scalable_content extends CI_Controller {
     $this->load->model('job', 'job', true);
     $this->load->model('subcategory', 'subcategory', true);
     $this->load->model('category', 'category', true);
+    $this->load->model('skill', 'skill', true);
     $this->load->model('peoplefilter');
     $this->load->helper('miniprofile');
 
@@ -162,24 +163,60 @@ class Scalable_content extends CI_Controller {
     if($type === 'skill')
     {
       $users = $this->peoplefilter->defaultFilter($name)->getUsers(0, 9);
+
       // if there isn't enough users with that skill, get more with skills in the same category
-      if(count($users) <9)
+      if (count($users) < 9)
       {
-        $category_id = $this->db->select('category_id')->where('id', $id)->get('skills_and_subcategories')->row()->category_id;
-        // dont get users we already have
-        if(!empty($users))
+        $this->skill->readByUrl($name);
+        $category_users = $this->peoplefilter->defaultFilter($this->skill->category()->category_url)->getUsers(0, 9);
+
+        if (empty($users))
         {
-          foreach ($users as $user) {
-            $user_ids[] = $user->id;
+          $users = $category_users;
+        }
+        else
+        {
+          $users_array = extract_subelements_from_array($users, 'user_id');
+          foreach ($category_users as $user)
+          {
+            if (!in_array($user->user_id, $users_array))
+            {
+              $users[] = $user;
+            }
+
           }
-          $this->db->where_in('user_id NOT', $user_ids);
+
         }
-        if (!empty($category_id)) {
-          $users = array_merge($users, $this->db->select('DISTINCT users.id AS user_id', false)->join('users_skills', 'user_id = users.id')->join('skills_and_subcategories', 'users_skills.skill_id = skills_and_subcategories.id AND skills_and_subcategories.category_id = '.$category_id)->where('users.rating_provider != 0 AND ((users.about IS NOT NULL AND LENGTH(TRIM(users.about)) != 0) OR (users.keyword_description IS NOT NULL AND LENGTH(TRIM(users.keyword_description)) != 0)) AND (users.avatar_custom = 1 OR users.avatar_type = 2) AND users.private = 0')->order_by('users.rating_provider desc, users.profile_completeness desc')->limit(9-count($users))->get('users')->result());
+
+        // if there still aren't enough usres, get more with no filters
+        if (count($users) < 9)
+        {
+          $all_users = $this->peoplefilter->defaultFilter()->getUsers(0, 9);
+
+          if (empty($users))
+          {
+            $users = $all_users;
+          }
+          else
+          {
+            $users_array = extract_subelements_from_array($users, 'user_id');
+            foreach ($all_users as $user)
+            {
+              if (!in_array($user->user_id, $users_array))
+              {
+                $users[] = $user;
+              }
+
+            }
+
+          }
+
         }
+
       }
+
     }
-    
+
     if($type === 'niche')
     {
       $users = array_merge($users, $this->db->select('DISTINCT users.id AS user_id', false)->join('users', 'mkt_metadata_source_id = users.id')->where(array('mkt_metadata_type_id' => 3, 'mkt_metadata_niche_id' => $id))->where('users.private', 0)->order_by('users.rating_provider desc, profile_completeness desc')->limit(9-count($users))->get('mkt_metadata_all_niches')->result());
