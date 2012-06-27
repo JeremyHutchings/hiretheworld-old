@@ -2032,6 +2032,7 @@ class Notification extends BaseModel
     $data['body'] = "Freelancer has requested a payment of $amount for contract: " . $assignment->application()->provider_title;
     $data['subject'] = 'Release Funds Requested for ' . $assignment->application()->provider_title;
     $data['user'] = $assignment->client();
+    $data['requester'] = $assignment->provider();
     $this->event('63', 'freelance', $data);
   }
 
