@@ -60,7 +60,7 @@
     $ci->email->send();
     $user = $ci->load->model_temp('htw_user', true);
     $user->read( array('email_address'=>$email_to) );
-    if( $user !== false )
+    if( $user->exists() )
       $ci->db->insert('outgoing_emails', array('email_type'=>$data['email_type'], 'subject'=>$data['subject'], 'receiver_email'=>$email_to, 'user_id'=>$user->id, 'date_sent'=>date('Y-m-d H:i:s')));
   }
 
@@ -127,7 +127,7 @@
       // Log in the database that this email went out
       $user->clear();
       $user->read( array('email_address'=>$email['to']) );
-      if( $user !== false )
+      if( $user->exists() )
         $ci->db->insert('outgoing_emails', array('email_type'=>$email['email_type'], 'subject'=>$email['subject'], 'receiver_email'=>$email['to'], 'user_id'=>$user->id, 'date_sent'=>date('Y-m-d H:i:s')));
     }
 
