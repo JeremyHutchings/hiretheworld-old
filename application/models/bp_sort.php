@@ -802,29 +802,29 @@ class bp_sort extends BaseModel
         $this->m_02 = 'c';
         $this->n_02 = 0;
 
-        $this->f_03 = 'usk.ppf';
-        $this->w_03 = -30;
-
         // social clicks
-        $this->f_04 = 'sos.nl_atdf_date';
-        $this->w_04 = -10;
-        $this->m_04 = 'c';
-        $this->n_04 = 0;
-        $this->u_04 = 'sos.nl_total_clicks * (1-sos.nl_atdf_date)';
+        $this->f_03 = 'sos.nl_atdf_date';
+        $this->w_03 = -10;
+        $this->m_03 = 'c';
+        $this->n_03 = 0;
+        $this->u_03 = 'sos.nl_total_clicks * (1-sos.nl_atdf_date)';
 
         // last active date
-        $this->f_05 = 'fs.nl_atdf_last_active_date';
+        $this->f_04 = 'fs.nl_atdf_last_active_date';
+        $this->w_04 = -5;
+        $this->m_04 = 'c';
+        $this->n_04 = 0;
+        $this->u_04 = '1 - fs.nl_atdf_last_active_date';
+
+        // comment activity
+        $this->f_05 = 'cm.nl_atdf_comment_date';
         $this->w_05 = -5;
         $this->m_05 = 'c';
         $this->n_05 = 0;
-        $this->u_05 = '1 - fs.nl_atdf_last_active_date';
+        $this->u_05 = 'cm.nl_comment_total * (1-cm.nl_atdf_comment_date)';
 
-        // comment activity
-        $this->f_06 = 'cm.nl_atdf_comment_date';
-        $this->w_06 = -5;
-        $this->m_06 = 'c';
-        $this->n_06 = 0;
-        $this->u_06 = 'cm.nl_comment_total * (1-cm.nl_atdf_comment_date)';
+        $this->f_06 = 'usk.ppf';
+        $this->w_06 = -30;
 
         $this->categoryHelper(7, -10, 'c', true, true);
 
