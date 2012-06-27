@@ -1809,6 +1809,7 @@ class Notification extends BaseModel
     if($attach)
       $data['attachment'] = './application/files/How_to_get_more_Designs.pdf';
     //Pre-event log already handled as 50004
+    $project->logMessage(project::$_LOG_TYPES['new_project']);
 
     $this->event('28', $project->site(), $data);
   }

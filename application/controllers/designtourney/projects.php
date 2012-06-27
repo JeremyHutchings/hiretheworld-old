@@ -343,8 +343,6 @@ class Projects extends CI_Controller {
           $this->project->logClassMessage(Project::$_LOG_TYPES['first_project']);
         }
 
-      $this->project->logMessage(project::$_LOG_TYPES['created_project']);
-
       // send approved email to contest owner
       if (ENVIRONMENT == 'production')
       {
@@ -1349,7 +1347,6 @@ class Projects extends CI_Controller {
           $this->Subscription->add($this->project->owner_id, 'Project', SystemLog::getMessageOffset('Project', Project::$_LOG_TYPES['first_project']), $this->project->id, 1, true, Subscription::generateTrigger($this->project->length-1));
           $this->project->logClassMessage(Project::$_LOG_TYPES['first_project']);
         }
-        $this->project->logMessage(project::$_LOG_TYPES['new_project']);
         redirect(createProjectURL($this->project));
         exit;
       }
