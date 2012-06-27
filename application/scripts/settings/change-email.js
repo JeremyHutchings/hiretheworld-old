@@ -52,27 +52,36 @@ function newEmail(ev) {
   });
 }
 
-function changeEmail(){
-  if($('form#change-email-form').valid()) {
-    var url = $('#base_url').val() + 'validate/unique/email_address/?email_address=' + $('input[name="email_addr"]').val();
-    $.get(url, function(data){
-      if(data == 'true'){
-        var url = $('#base_url').val() + 'settings/changeEmail/';
-        $('form#change-email-form').ajaxSubmit({
-          url: url,
-          dataType : 'text',
-          success: function(data) {
-            $.fallr('hide', function(){
-              $.fallr('show', {
-                  icon    : 'check',
-                  position: 'center',
-                  width   : '470px',
-                  content : 'A confirmation message has been sent to the email address you provided. Your email address will not be changed until you click on the confirmation link provided in that message.',
+function changeEmail()
+{
+  // Make sure all the ajax calls are done
+  if($.active >= 1)
+  {
+    setTimeout('changeEmail', 100);
+  }
+  else
+  {
+    if($('form#change-email-form').valid()) {
+      var url = $('#base_url').val() + 'validate/unique/email_address/?email_address=' + $('input[name="email_addr"]').val();
+      $.get(url, function(data){
+        if(data == 'true'){
+          var url = $('#base_url').val() + 'settings/changeEmail/';
+          $('form#change-email-form').ajaxSubmit({
+            url: url,
+            dataType : 'text',
+            success: function(data) {
+              $.fallr('hide', function(){
+                $.fallr('show', {
+                    icon    : 'check',
+                    position: 'center',
+                    width   : '470px',
+                    content : 'A confirmation message has been sent to the email address you provided. Your email address will not be changed until you click on the confirmation link provided in that message.',
+                });
               });
-            });
-          }
-        });
-      }
-    });
+            }
+          });
+        }
+      });
+    }
   }
 }
