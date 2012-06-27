@@ -406,8 +406,9 @@ jQuery.validator.addMethod("placeholder", function(value, element)
 }, "This field is required.");
 
 // Clear placeholders on form submit
-$(function(){
+$(function()
+{
   $('form').live('submit', function() {
     $('.placeholder').val('');
-  })
-})
+  });
+});
