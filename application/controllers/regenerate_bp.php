@@ -1718,9 +1718,9 @@ class Regenerate_BP extends CI_Controller
         COUNT(*) AS count,
         MIN(inv.created) AS mdate,
         MAX(inv.modified) AS date,
-        MIN(inv.amt_total) AS mamount,
-        MAX(inv.amt_total) AS amount,
-        AVG(inv.amt_total) AS aamount,
+        MIN(inv.amt_total - inv.amt_tax) AS mamount,
+        MAX(inv.amt_total - inv.amt_tax) AS amount,
+        AVG(inv.amt_total - inv.amt_tax) AS aamount,
         "f" AS type
 
       FROM invoices AS inv
