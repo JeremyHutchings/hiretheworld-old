@@ -1,4 +1,3 @@
-<link rel="stylesheet" type="text/css" href="<?= site_url('application/css/designtourney/stats.css') ?>" media="all" />
 <div id="design-stats">
   <h5>Project Statistics</h5>
   <h6>Scores (<?=$total_rated?> total)</h6>
@@ -39,11 +38,11 @@
   {
   ?>
     <div class="stats-amount-container">
-      <span class="bar-container" style="width: <?= floor($this_project/($this_project+$average_project)*266) ?>px"></span><span class="project-container">This Project</span>
+      <span class="bar-container" style="width: <?= floor($this_project/($this_project+$average_project)*266) ?>px;">&nbsp;</span><span class="project-container">This Project</span>
       <span class="quantity-container"><?= ($dollar_sign)?'$'.$this_project:$this_project ?></span>
     </div>
     <div class="stats-amount-container">
-      <span class="bar-container" style="width: <?= floor($average_project/($this_project+$average_project)*266) ?>px"></span><span class="project-container">Average</span>
+      <span class="bar-container" style="width: <?= floor($average_project/($this_project+$average_project)*266) ?>px;">&nbsp;</span><span class="project-container">Average</span>
       <span class="quantity-container"><?= ($dollar_sign)?'$'.$average_project:$average_project ?></span>
     </div>
   <?

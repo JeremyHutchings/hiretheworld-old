@@ -17,7 +17,7 @@ function newEmail(ev) {
           email_addr: {
             email: true,
             remote: {
-              url: $('#base_url').val()+'validate/unique/email_address',
+              url: $('#base_url').val()+'validate/unique/email_address/',
               type: "get",
               data: {
                 email_address: function() {
@@ -28,11 +28,11 @@ function newEmail(ev) {
           },
           passw: {
             remote: {
-              url: $('#base_url').val()+'validate/password',
+              url: $('#base_url').val()+'validate/password/',
               type: "get",
               data: {
                 password: function() {
-                  return $('input[name="passw"]').val(); 
+                  return $('input[name="passw"]').val();
                 }
               }
             }
@@ -47,7 +47,7 @@ function newEmail(ev) {
             required: 'Please enter your password'
           }
         }
-      });          
+      });
     });
   });
 }
