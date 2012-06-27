@@ -28,6 +28,33 @@ class Regenerate_BP extends CI_Controller
   }
 
   /**
+   * process table for online? queries
+   *
+   * Online users are defined as active within the last 5 minutes.
+   */
+  public function process_online($verification = null)
+  {
+    $this->createTable('bp_online', '
+      SELECT
+        user_id,
+        MAX(modified) AS modified,
+        TIMESTAMPDIFF(SECOND, MAX(modified), NOW()) AS atdf,
+        IF(TIMESTAMPDIFF(SECOND, MAX(modified), NOW()) < (5 * 60), 1, 0) AS online
+
+      FROM session_length
+      GROUP BY user_id;
+    ', 'PRIMARY KEY (user_id)');
+
+    // bulk rename temporary tables into real tables
+    if (!$this->bulkRename())
+    {
+      // show grant
+      $this->showGrant();
+    }
+
+  }
+
+  /**
    * This is the last public function in this controller: all subsequent
    * functions should be protected or private, and should be run from
    * this function.
