@@ -988,6 +988,8 @@ class Jobs extends CI_Controller {
       $data['job']['total'] = money( $total );
       $data['job']['tax'] = money( $tax );
       $data['user']['existing_credits'] = money( - $balance_credit );
+      
+      $data['job']['skills'] = extract_subelements_from_array($this->job->skills(), 'name');
     }
     else
     {

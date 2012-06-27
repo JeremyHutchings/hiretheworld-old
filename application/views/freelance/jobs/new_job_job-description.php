@@ -79,7 +79,7 @@
             <? $skills = array_unique(array_merge($skills, $job_skills)) ?>
             <select id="skills" class="skills-dropdown jesusbig validate-hidden required" minlength=1 multiple="multiple" name="skills[]" data-placeholder="Choose skills, so the right people find your project" style="width: 609px;" tabindex="5">
               <? foreach($skills as $skill) : ?>
-                <option value="<?= $skill ?>" <?= ( in_array($skill, $job_skills) ) ? 'selected' : '' ?> ><?= $skill ?></option>
+                <option value="<?= $skill ?>" <?= ( in_array($skill, $job_skills) ) ? 'selected="selected"' : '' ?> ><?= $skill ?></option>
               <? endforeach ?>
             </select>
             <p class="hint">E.g. Programming, Photoshop, HTML</p>
