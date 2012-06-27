@@ -22,7 +22,7 @@
         </div>
         <div class="filterOptions">
           <div class="design-contests">
-            <?= form_checkbox(array('name' => 'design_contests', 'value' => true, 'checked' => !empty($contestFilter))) ?>
+            <?= form_checkbox(array('name' => 'design_contests', 'id' => 'design_contests', 'value' => true, 'checked' => !empty($contestFilter))) ?>
             <?= form_label('Design Contests', 'design_contests') ?>
           </div>
           <? foreach ($contest_types as $contest_type): ?>

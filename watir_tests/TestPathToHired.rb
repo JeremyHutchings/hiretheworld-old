@@ -66,7 +66,7 @@ class TestPathToHired < Test::Unit::TestCase
   end
 
   def browse_to_jobs
-    load_link($timeout_length){ $b.goto $site + "/browse/OPEN" }
+    load_link($timeout_length){ $b.goto $site + "/browse/projects/OPEN" }
   end
 
   def browse_home

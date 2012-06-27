@@ -26,7 +26,7 @@
               if(!isset($categories[$categoryObject->_html->name]['count']))
               {
                 $categories[$categoryObject->_html->name]['count']=0;
-                $categories[$categoryObject->_html->name]['url']= site_url('browse/projects').$categoryObject->category_url;
+                $categories[$categoryObject->_html->name]['url']= site_url('browse/projects/'.$categoryObject->category_url);
                 $categories[$categoryObject->_html->name]['jobs']=array();
               }
             }
@@ -36,7 +36,7 @@
           if(!isset($categories[$categoryObject->_html->name]['count']))
           {
             $categories[$categoryObject->_html->name]['count']=0;
-            $categories[$categoryObject->_html->name]['url']= site_url('browse/projects').$categoryObject->category_url;
+            $categories[$categoryObject->_html->name]['url']= site_url('browse/projects/'.$categoryObject->category_url);
             $categories[$categoryObject->_html->name]['jobs']=array();
           }
         }
