@@ -19,18 +19,16 @@
         <?= form_close() ?>
       </div>
       <div class="span-18 last" id="user-list">
+        <?= form_hidden('page_number',$page_number) ?>
+        <?= form_hidden('filter_name',$filter_name) ?>
+        <?= form_hidden('user_count',$userCount) ?>
         <? if($this->pagination->total_rows > 0): ?>
-          <span class="pagination right"><?= $this->pagination->create_links(); ?></span>
-          <?= form_hidden('page_number',$page_number) ?>
-          <?= form_hidden('filter_name',$filter_name) ?>
-          <?= form_hidden('user_count',$userCount) ?>
+          <span class="pagination right"><?= $this->pagination->create_links(); ?></span>   
           <? foreach ($users as $user): $user = $userObject->read($user->user_id) ?>
               <?=getBrowseProfile($user) ?>
           <? endforeach ?>
           <div class="pagination right"><?= $this->pagination->create_links(); ?></div>
         <? else: ?>
-          <div>No matches found</div>
-          <hr class="space"/>
           <h2>Don't worry, we can still help you find the perfect freelancer!</h2>
           <hr class="space"/>
           <div class="frame grey cta-widget double span-18 last">
