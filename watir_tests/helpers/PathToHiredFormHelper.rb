@@ -12,30 +12,17 @@ module PathToHiredFormHelper
     auto_complete 'skills', 'skill that doesnt exist'
 
     if type.include? 'hourly'
-      $b.select_list(:id, 'choose_job_type').select 'Hourly'
-      $b.select_list(:id, 'duration').select '1 to 3 months'
-    elsif type.include? 'per_unit'
-      $b.select_list(:id, 'choose_job_type').select 'Per Unit'
-      fill_input $b.text_field(:id, 'unit_name'), 'Dinasour'
+      $b.select_list(:id, 'choose_job_type').select 'Pay by the Hour'
     else
       $b.select_list(:id, 'choose_job_type').select 'Fixed Budget'
     end
 
-    fill_input $b.text_field(:id, 'budget_general'), '300.00'
+    handle = $b.link(:class,'ui-slider-handle ui-state-default ui-corner-all')
+    handle.drag_and_drop_by(-325, 0)
 
     if type.include? 'private'
-      if !$b.radio(:id, 'private').visible?
-        $b.link(:id, 'advanced_options_toggle').click
-      end
-      $b.radio(:id, 'private').set
+      $b.checkbox(:id, 'private').set
     end
-    if type.include? 'no_search_engine'
-      if !$b.radio(:id, 'feature[sej]').exists?
-        $b.link(:id, 'advanced_options_toggle').click
-      end
-      $b.checkbox(:id, 'feature[sej]').set
-    end
-    $b.div(:id, 'copyright').click
   end
 
   def p2hform_fill_third_page type = 'free', logged_in = false
