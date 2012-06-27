@@ -496,7 +496,21 @@ class SystemProject extends BaseModel
     }
 
     // project subcategories are implemented as an IN condition to avoid a join
-    if (count($contest_subcategories) && count($freelance_subcategories))
+    if (isset($filter->_auto_category))
+    {
+      $this->db->where('project_subcategory_id', $filter->_auto_category);
+      switch ($filter->_auto_type)
+      {
+        case 'c' :
+          $this->db->where_in('project_type', array(2, 4, 5));
+          break;
+        case 'f' :
+          $this->db->where_in('project_type', array(3));
+          break;
+      }
+
+    }
+    elseif (count($contest_subcategories) && count($freelance_subcategories))
     {
       // the numbers are taken from config.php $config['sites']
       $where  = '((`project_subcategory_id` IN (' . implode(',', $contest_subcategories) . ')) AND (`project_type` IN (' . implode(',', array(2, 4, 5)) . ')))';
