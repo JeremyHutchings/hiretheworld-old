@@ -165,7 +165,7 @@ class Scalable_content extends CI_Controller {
       $users = $this->peoplefilter->defaultFilter($name)->getUsers(0, 9);
       $userCount = $this->peoplefilter->countUsers();
 
-      // if there isn't enough users with that skill, get more with skills in the same category
+      // if there aren't enough users with that skill, get more with skills in the same category
       if (count($users) < 9)
       {
         $this->skill->readByUrl($name);
@@ -184,13 +184,18 @@ class Scalable_content extends CI_Controller {
             if (!in_array($user->user_id, $users_array))
             {
               $users[] = $user;
+              if (count($users) >= 9)
+              {
+                break;
+              }
+
             }
 
           }
 
         }
 
-        // if there still aren't enough usres, get more with no filters
+        // if there still aren't enough users, get more with no filters
         if (count($users) < 9)
         {
           $all_users = $this->peoplefilter->defaultFilter()->getUsers(0, 9);
@@ -207,6 +212,11 @@ class Scalable_content extends CI_Controller {
               if (!in_array($user->user_id, $users_array))
               {
                 $users[] = $user;
+                if (count($users) >= 9)
+                {
+                  break;
+                }
+
               }
 
             }
