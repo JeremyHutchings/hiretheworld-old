@@ -19,6 +19,12 @@ $(function () {
     $(this).parent('form').submit();
   });
 
+  $('.match-skills').qtip({
+        style: {
+          classes: 'ui-tooltip-white ui-tooltip-rounded'
+        }
+      });
+
   $('.pagination a').live('click', function (ev) {
     ev.preventDefault();
     update($(this).attr('href'));

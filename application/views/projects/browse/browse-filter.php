@@ -4,13 +4,15 @@
   <? $skillsFilter = json_decode($filter->skills, true) ?>
   <? $statusFilter = json_decode($filter->status, true) ?>
   <div class="portalHeader">
-    <h3>Filters</h3>
     <? if($this->auth_user->loggedIn()): ?>
       <?= form_open(site_url('browse/projects')) ?>
       <?= form_hidden('user-skills', true) ?>
-      <a href="#" class="action align-right small multi-click load-skills">Load my skills!</a>
+      <a href="#" class="load-skills">
+        <div class="match-skills" title="Show projects which best match my skills, by setting the filters using the skills from my profile."></div>
+      </a>
       <?= form_close() ?>
     <? endif ?>
+    <h3>Filters</h3>
   </div>
   <div class="portalContent">
     <div class="filters">
