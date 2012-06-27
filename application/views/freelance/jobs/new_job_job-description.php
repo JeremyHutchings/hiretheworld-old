@@ -37,7 +37,7 @@
           <li class="fieldrow flip">
             <?= form_checkbox( array('id' => 'private', 'name' => 'private', 'value' => 1, 'checked' => $job->private, 'tabindex' => 3) ); ?>
             <?= form_label('My Project is Private', 'private', array('class' => 'not-required') ) ?>
-            <?= zenhelp('private', 'Private projects do not appear in the browse page and are only visible to freelancers you personally invite to apply to your posting.') ?>
+            <?= zenhelp('private', 'Private projects don\'t appear in browse or search - and are <em>only</em> visible to freelancers you personally invite.') ?>
           </li>
 
           <li class="fieldrow" id="category_field">
@@ -79,7 +79,7 @@
             <? $skills = array_unique(array_merge($skills, $job_skills)) ?>
             <select id="skills" class="skills-dropdown jesusbig validate-hidden required" minlength=1 multiple="multiple" name="skills[]" data-placeholder="Choose skills, so the right people find your project" style="width: 609px;" tabindex="5">
               <? foreach($skills as $skill) : ?>
-                <option value="<?= $skill ?>" <?= ( in_array($skill, $job_skills) ) ? 'selected' : '' ?> ><?= $skill ?></option>
+                <option value="<?= $skill ?>" <?= ( in_array($skill, $job_skills) ) ? 'selected="selected"' : '' ?> ><?= $skill ?></option>
               <? endforeach ?>
             </select>
             <p class="hint">E.g. Programming, Photoshop, HTML</p>

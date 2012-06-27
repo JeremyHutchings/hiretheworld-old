@@ -988,6 +988,8 @@ class Jobs extends CI_Controller {
       $data['job']['total'] = money( $total );
       $data['job']['tax'] = money( $tax );
       $data['user']['existing_credits'] = money( - $balance_credit );
+      
+      $data['job']['skills'] = extract_subelements_from_array($this->job->skills(), 'name');
     }
     else
     {
@@ -1031,6 +1033,21 @@ class Jobs extends CI_Controller {
       $cookie_object->id = 0;
       $job_cookie = pre_ci_encode_encrypt_object( $cookie_object );
       $res = setcookie($job_cookie_name, $job_cookie, time() + $job_cookie_expire, '/');
+    }
+
+    // Saving user's contact info if necessary
+    if( $this->input->post('save_user_info') )
+    {
+      $this->load->helper('user_helper');
+      if( !processUserInfo() )
+      {
+        $this->session->set_usermsg(4, 'There was a problem saving your details!');
+        if($newP2H1 == 'false')
+          redirect('freelance/jobs/create/'.$this->job->id.'/?step=3', true);
+        else
+          redirect('freelance/jobs/new_job_account_information/'.$this->job->id.'/', true);
+        return;
+      }
     }
 
     // deposit amount is used to determine how much to transfer into

@@ -17,6 +17,10 @@ function updateView( data ) {
   if( data.user ) {
     $('.existing-credits').html('Existing Credits: ' + data.user.existing_credits );
   }
+  if(data.job.skills)
+  {
+    $('input[name="job_skills"]').val(JSON.stringify(data.job.skills));
+  }
 }
 
 // Set getTotalCreditCardCharge to true since we handle the update in updateView
@@ -346,8 +350,6 @@ $(function() {
       $('#consider-contest').hide();
     }
 
-    var sub_select  = $('select[name="subcategory_id"]');
-    sub_select.html('<option value="">Select a category first!</option>');
     if (category_id) {
       url = $('#base_url').val()+'freelance/jobs/categorySkills/'+category_id+'/';
       $.getJSON(url,function(data) {
@@ -355,7 +357,6 @@ $(function() {
         {
           // Rebuild the skills list
           var added = new Array();
-          var selected = $('#skills').val() || new Array();
           var job_skills = JSON.parse($('input[name="job_skills"]').val());
 
           $('#skills').html('');
@@ -363,7 +364,7 @@ $(function() {
           {
             if( $.inArray(skill.name, added) <= -1 )
             {
-              var is_selected = ($.inArray(skill.name, selected) > -1) ? 'selected="selected"' : '';
+              var is_selected = ($.inArray(skill.name, job_skills) > -1) ? 'selected="selected"' : '';
               $('#skills').append('<option ' + is_selected + '>' + skill.name + '</option>');
               added.push(skill.name);
             }
@@ -400,13 +401,16 @@ $(function() {
     $('#no_search').removeAttr('checked');
     if($('#private').attr('checked'))
     {
-      $('#9').addClass("disabled");
+      $('#9').addClass('disabled');
+      $('#9').attr('disabled', 'disabled');
       $('#private-highlighted-message').slideDown();
     }
     else
     {
-      $('#9').removeClass("disabled"); 
+      $('#9').removeClass('disabled');
+      $('#9').removeAttr('disabled');
       $('#private-highlighted-message').slideUp();
+      replaceDummyButtons();
     }
   });
 
@@ -449,7 +453,7 @@ $(function() {
     {
       return;
     }
-    
+
     if( $('#job-form').valid() ) {
       saveJob({
         onSuccess: function(job_id)

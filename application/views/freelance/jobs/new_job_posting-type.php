@@ -1,6 +1,6 @@
 <fieldset style="width: 95%" id="posting_type">
   <legend>3. Supercharge Your Project Posting &amp; Get More Applications</legend>
-  <p class="hint">Choose how you'd like to post your project:</p>
+  <p class="hint">Choose a project posting type:</p>
   <ul id="posting-levels">
     <? if( count( $this->auth_user->paymentMethods('active') ) === 0 && count( $this->auth_user->paymentMethods('inProgress') ) === 0  ): ?>
       <li id="basic" class="span-7">
@@ -77,7 +77,7 @@
           <li><em>Way</em> More Applicants</li>
         </ul>
         <a href="<?= site_url('freelance/jobs/new_job_account_information/'.$job->id, true) ?>" class="button action wrap budget_type" id="<?= $job->budgetType('highlighted')->id ?>">Post a <span>Highlighted Project</span></a>
-        <p class="fine-print smalltext hidden" id="private-highlighted-message">Private jobs may not be highlighted.</p>
+        <p class="fine-print hidden" id="private-highlighted-message">Sorry, you can't highlight Private projects.</p>
       </div>
     </li>
   <ul>
