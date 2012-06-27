@@ -77,7 +77,7 @@
           <li><em>Way</em> More Applicants</li>
         </ul>
         <a href="<?= site_url('freelance/jobs/new_job_account_information/'.$job->id, true) ?>" class="button action wrap budget_type" id="<?= $job->budgetType('highlighted')->id ?>">Post a <span>Highlighted Project</span></a>
-        <p class="fine-print smalltext hidden" id="private-highlighted-message">Private jobs may not be highlighted.</p>
+        <p class="fine-print hidden" id="private-highlighted-message">Sorry, you can't highlight Private projects.</p>
       </div>
     </li>
   <ul>

@@ -775,7 +775,11 @@
 
 #private-highlighted-message
 {
-  margin: 10px, 0px, 10px, 0xp;
+  margin: 10px auto 5px auto;
+  font-size: 85%;
   color: #000;
-  text-align: center;
+
+  background: transparent url('/application/images/icon/error.png') no-repeat left -1px;
+  padding-left: 20px;
+  width: 80%;
 }

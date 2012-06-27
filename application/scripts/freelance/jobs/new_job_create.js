@@ -400,12 +400,14 @@ $(function() {
     $('#no_search').removeAttr('checked');
     if($('#private').attr('checked'))
     {
-      $('#9').addClass("disabled");
+      $('#9').addClass('disabled');
+      $('#9').attr('disabled', 'disabled');
       $('#private-highlighted-message').slideDown();
     }
     else
     {
-      $('#9').removeClass("disabled"); 
+      $('#9').removeClass('disabled');
+      $('#9').removeAttr('disabled');
       $('#private-highlighted-message').slideUp();
     }
   });
@@ -449,7 +451,7 @@ $(function() {
     {
       return;
     }
-    
+
     if( $('#job-form').valid() ) {
       saveJob({
         onSuccess: function(job_id)
