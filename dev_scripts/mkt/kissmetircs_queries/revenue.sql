@@ -81,7 +81,7 @@ select
 from ledger l
 join projects p on l.project_id = p.project_id
 join dt_projects dt on p.project_job_id = dt.id
-join users on u.id = l.user_id
+join users u on u.id = l.user_id
 where l.credit = 0
   and l.status = 1
   and (l.type IN (1040) or (l.type = 16384 and l.note like '%features tax%'))    -- options OR features tax
@@ -167,7 +167,7 @@ select
   j.id as KM_LAST_RAN,
   unix_timestamp(
     convert_tz(
-      if( l.modified IS NULL, p.project_date, l.modified ),
+      COALESCE( l.modified, p.project_date ),
       'America/Vancouver', 'UTC'
       )
     ) as KM_TIME,
@@ -196,6 +196,7 @@ join budget_types as t on t.id = j.budget_type_id
 where p.project_type = 3
   and j.status IN (2, 4) -- open or closed
   and u.exclude_from_analytics = 0
+  and (l.modified is not null or p.project_date is not null)
 
 --  and j.id > $KM_LAST_RAN_FOR_THIS_QUERY
 ;
@@ -215,7 +216,9 @@ select
   "Freelance Project Interim Payment" as 'billing description',
   "Interim Payment" as "Purchase Type"
 from invoices  inv
+join users u on u.id = inv.user_id
 where (action & 0xff000002) = 0x02000002
+  and u.exclude_from_analytics = 0
 -- and inv.id > $KM_LAST_RAN_FOR_THIS_QUERY
 ;
 
@@ -234,7 +237,9 @@ select
   "Freelance Project Final Payment" as 'billing description',
   "Final Payment" as "Purchase Type"
 from invoices  inv
+join users u on u.id = inv.user_id
 where ((action & 0xff080002) = 0x02080002
   or (action & 0xff040002) = 0x02040002)
+  and u.exclude_from_analytics = 0
 -- and inv.id > $KM_LAST_RAN_FOR_THIS_QUERY
 ;
