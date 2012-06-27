@@ -264,6 +264,7 @@ select KM_LAST_RAN, KM_PERSON, `Is Employer`, KM_TIME from
   users.exclude_from_analytics = 0 AND
   -- system_log.id > $KM_LAST_RAN_FOR_THIS_QUERY AND
   system_log.object_type = 2 AND system_log.message_type = 10
+  GROUP BY dt_projects.id
 ) as a
 ;
 
