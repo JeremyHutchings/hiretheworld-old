@@ -359,7 +359,7 @@ class bp_sort extends BaseModel
    */
   public function setSearchSkills($search_str, $merge = false, $fr_ready = false)
   {
-    // split $search_str by \b
+    // split $search_str by \W (also sanitizes the input)
     $elements = preg_split('/\W/', $search_str, -1, PREG_SPLIT_NO_EMPTY);
     if (count($elements))
     {
