@@ -142,7 +142,7 @@
             <div class="term-value">
               <? $unit = isset($latest_terms->unit_name) ? $latest_terms->unit_name : 'unit' ?>
               <? if( $editting ) : ?>
-                $ <input type="text" value="<?= $latest_terms->bid() ?>" name="bid" id="bid" class="required currency"/><span id="unit-div"> / <input type="text" value="<?= $unit ?>" name="unit_name" id="unit_name"/></span>
+                $ <input type="text" value="<?= $latest_terms->bid() ?>" name="bid" id="bid" class="required currency"/><span id="unit-div"> / <input maxlength="30" type="text" value="<?= $unit ?>" name="unit_name" id="unit_name"/></span>
               <? else : ?>
                <?= money($latest_terms->bid(), false) ?>/<?=$unit ?>
               <? endif ?>

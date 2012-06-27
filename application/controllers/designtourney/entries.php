@@ -87,6 +87,7 @@ class Entries extends CI_Controller {
       $data['provinces'] = prepare_for_dropdown($data['provinces'], 'name', 'code');
     }
 
+    $data['numberOfEntriesToday'] = $this->auth_user->entriesPerProject($this->project, true);
     $data['comments'] = $this->project->comments();
     $data['author'] = $this->author;
     $data['entryObject'] = $this->entry;
