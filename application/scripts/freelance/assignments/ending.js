@@ -77,7 +77,7 @@ $(function(){
 
   if($('input[name="amount_number"]').val() == 0)
   {
-    $('label[for="agree"]').parent().parent().hide();
+    $('#account-charged-message').hide();
   }
 
   $('input[name="amount_number"]').keyup(function(ev) {
@@ -101,6 +101,15 @@ $(function(){
     $('#subtotal').html('$' + subtotal.toFixed(2));
     $('#tax').html('$' + tax.toFixed(2));
     $('#total-charge').html('$' + total_charge.toFixed(2));
+
+    if(amount > 0)
+    {
+      $('#account-charged-message').slideDown();
+    }
+    else
+    {
+      $('#account-charged-message').slideUp();
+    }
 
     // don't need to warn if not fixed
     if (job_type != 'f')
@@ -134,15 +143,6 @@ $(function(){
     {
       var clone = $('#overpaid-warning-amount').closest('div').clone();
       feedbackPlacement(clone, ctrl, 'reminder');
-    }
-
-    if(amount > 0)
-    {
-      $('label[for="agree"]').parent().parent().slideDown();
-    }
-    else
-    {
-      $('label[for="agree"]').parent().parent().slideUp();
     }
 
   }).keyup();
