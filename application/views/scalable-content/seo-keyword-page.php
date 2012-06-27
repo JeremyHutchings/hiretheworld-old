@@ -90,7 +90,7 @@
         <? endforeach ?>
       </div>
       <div class="span-24 freelancer-btns">
-        <a class="action silver medium browse span-6" href="<?= site_url('browse/people') ?>">Browse Freelancers</a><a class="span-6 action medium" href="<?= site_url('freelance/jobs/create') ?>">Start a Project</a>
+        <a class="action silver medium browse span-6" href="<?= site_url('browse/people' . $browse_url_suffix) ?>">Browse Freelancers</a><a class="span-6 action medium" href="<?= site_url('freelance/jobs/create') ?>">Start a Project</a>
       </div>
     </div>
 

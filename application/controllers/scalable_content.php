@@ -266,12 +266,14 @@ class Scalable_content extends CI_Controller {
 
     $data['view'] = 'scalable-content/seo-keyword-page';
 
+    $browse_url_suffix = '';
     if($type == 'skill')
     {
       $skill = $this->db->where('id', $id)->get('skills_and_subcategories')->row();
       $keyword->text = $skill->name;
       $keyword->custom_content = $skill->description;
       $data['freelancer_title'] = $skill->freelancer_description;
+      $browse_url_suffix = '/search-' . $skill->skill_url;
     }
     elseif($type == 'niche')
     {
@@ -303,6 +305,7 @@ class Scalable_content extends CI_Controller {
     $data['keyword'] = $keyword->text;
     $data['type'] = $type;
     $data['userCount'] = $userCount;
+    $data['browse_url_suffix'] = $browse_url_suffix;
     $data['filter_parameters']['search'] = null;
 
     $this->load->view('includes/main', $data);
