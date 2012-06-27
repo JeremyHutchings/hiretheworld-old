@@ -158,9 +158,6 @@ $(function()
         $('#paypal_province_input_div').find('label').append('<span style="color: red;"> *</span>');
         $('#paypal_province_input_div').append(select);
 
-        console.log(ipcon);
-        console.log($('select[name="countryCode"]').val());
-
         if( ipcon == $('select[name="countryCode"]').val() )
         {
           $('select[name="provinceCode"]').autoFill( { type: 'province', callChange : true } );
