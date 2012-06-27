@@ -8,7 +8,7 @@
         <? $this->load->view('projects/browse/browse-filter') ?>
       <? endif ?>
     </div>
-    <div class="span-14 last" id="user-list">
+    <div class="span-14 last" id="project-list">
       <h1>Browse Projects</h1>
       <? if($this->pagination->total_rows > 0): ?>
       <div class="top-controls">

@@ -8,7 +8,7 @@ function update(page_url) {
   });
 
   $.post(page_url, $("#filter-form").serialize(), function (data) {
-    $('#user-list').html($(data).find('#user-list').html());
+    $('#project-list').html($(data).find('#project-list').html());
     $.modal.close();
     setupSocialHandlers();
   });
