@@ -1,7 +1,7 @@
 <script src="//www.youtube.com/player_api"></script>
 <?
   $increment = $job->isHourly() ? 'hour' : ($job->isPerUnit() ? (is_null($job->unit_name) ? 'unit' : $job->unit_name) : '');
-  $initial_bid = ($application->terms()->bid) ? $application->terms()->bid : $job->budget;
+  $initial_bid = set_value('bid', ($application->terms()->bid) ? $application->terms()->bid : $job->budget);
   $upfront_payment = ($application->terms()->upfront_payment) ? $application->terms()->upfront_payment : 0;
 
   $upfront_percent = $initial_bid == null ? 0 : ($upfront_payment / $initial_bid);
@@ -170,7 +170,7 @@
             <div class="term-row bid-row">
               <div class="term-title header-xlg">Rate:</div>
               <div class="term-value">
-                $ <input type="text" value="<?= $initial_bid ?>" name="bid" id="bid" class="required currency"/><span id="unit-div"> / <input type="text" value="<?= $job->unit_name ?>" name="unit_name" id="unit_name"/></span>
+                $ <input type="text" value="<?= $initial_bid ?>" name="bid" id="bid" class="required currency"/><span id="unit-div"> / <input type="text" maxlength="30" value="<?= $job->unit_name ?>" name="unit_name" id="unit_name"/></span>
               </div>
             </div>
           <? else : ?>

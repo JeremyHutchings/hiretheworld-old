@@ -23,6 +23,8 @@ blockquote:before, blockquote:after, q:before, q:after {content:'';}
 blockquote, q {quotes:"" "";}
 a img {border:none;}
 :focus {outline:0;}
+select {color: #000;}
+input {background:#FFF;}
 
 /* typography.css */
 html {font-size:100.01%;}
@@ -281,3 +283,5 @@ hr.space {background:#fff;color:#fff;visibility:hidden;}
 .center {display: block; margin: 0 auto;}
 .reset {margin: 0; padding: 0;}
 .normal-font { font-weight:normal; }
+
+.olrk-normal textarea {max-height: 200px;max-width: 97%;}

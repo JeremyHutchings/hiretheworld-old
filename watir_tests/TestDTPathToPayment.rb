@@ -17,7 +17,7 @@ ARGV.each { |arg|
     elsif arg.downcase.include? 'ie'
         $browser = 'ie'
     elsif arg.downcase.include? 'headless'
-        $headless = true 
+        $headless = true
     end}
 
 # require all the helper files, but...

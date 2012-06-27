@@ -1233,6 +1233,7 @@ class Job extends BaseProject
       $user_type = 'provider';
       $CI->htw_user->read($CI->assignment->client()->id);
     }
+    $rating = new stdClass();
     $rating->user_name = $CI->htw_user->user_name;
 
     $rating->score = rating::average(false, $user_id, null, $assignment_id, $this->id);
