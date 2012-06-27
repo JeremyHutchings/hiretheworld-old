@@ -35,6 +35,7 @@
         <? $this->load->view('freelance/jobs/new_job_account_information'); ?>
       <? endif ?>
       <?= form_hidden('budget', $job->budget) ?>
+      <?= form_hidden('P2H1_version', 1) ?>
       <?= form_hidden('flexible', 'y') ?>
       <?= form_hidden('estimated_start_date', $job->estimated_start_date) ?>
       <?= form_hidden('expiry_date', $job->expiry_date) ?>

@@ -1,0 +1,2 @@
+ALTER TABLE `fr_jobs` ADD COLUMN `P2H1_version` TINYINT(2) NULL DEFAULT 0  AFTER `reviewed` ;
+
