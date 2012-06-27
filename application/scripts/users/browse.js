@@ -84,15 +84,38 @@ function sendSearchToGoogleAnalytics() {
     if(search_string.length > 0) {
       _kmq.push(['record', 'Browse Search Change', '{' + search_string + '}']);
     }
-    
+
   }
 }
 
 function searchPeople() {
+  var search_top = $('#search-top').val().trim();
+  var browse_url = 'browse/people/';
+  browse_url += (search_top == '') ? '' : 'search-' + search_top.replace(/\W+/, '-') + '/';
+
+  // for modern browsers
+  if (window.history)
+  {
+    if($('#keep_filter').is(':checked')) {
+      update(base_url + '1/');
+    } else {
+      update(base_url + '1/', true);
+    }
+
+    window.history.pushState('', '', '/' + browse_url);
+
+    return;
+  }
+
+  // support for browsers that don't support the history object
+  browse_url = $('#base_url').val() + browse_url;
+
   if($('#keep_filter').is(':checked')) {
-    update(base_url + '1/');
+    $('#filter-form').attr('action', browse_url)
+    $('input[name=noajax]', '#filter-form').val(1);
+    $('#filter-form').submit();
   } else {
-    update(base_url + '1/', true);
+    window.location.href = browse_url;
   }
 }
 
