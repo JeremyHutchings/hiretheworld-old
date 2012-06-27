@@ -163,12 +163,14 @@ class Scalable_content extends CI_Controller {
     if($type === 'skill')
     {
       $users = $this->peoplefilter->defaultFilter($name)->getUsers(0, 9);
+      $userCount = $this->peoplefilter->countUsers();
 
       // if there isn't enough users with that skill, get more with skills in the same category
       if (count($users) < 9)
       {
         $this->skill->readByUrl($name);
         $category_users = $this->peoplefilter->defaultFilter($this->skill->category()->category_url)->getUsers(0, 9);
+        $userCount = $this->peoplefilter->countUsers();
 
         if (empty($users))
         {
@@ -286,6 +288,9 @@ class Scalable_content extends CI_Controller {
     // If there is a custom title or description, use those
     $freelancer_title = (!empty($data['freelancer_title']) ? $data['freelancer_title'] : ucwords($keyword->text).' Freelancers');
 
+    $userCount = (isset($userCount)) ? $userCount : $this->db->select('count(*) as count')->get('users')->row()->count;
+    $userCount = ($userCount < 9) ? 9 : $userCount;
+
     $data['current'] = 'freelance';
     $data['title'] = (isset($keyword->custom_title) ? $keyword->custom_title : 'Hire the World\'s Best<br/> '.$freelancer_title);
     $data['content'] = (isset($keyword->custom_content) ? $keyword->custom_content : '');
@@ -298,11 +303,10 @@ class Scalable_content extends CI_Controller {
     $data['userObject'] = $this->user;
     $data['keyword'] = $keyword->text;
     $data['type'] = $type;
-    $data['userCount'] = $this->db->select('count(*) as count')->get('users')->row()->count;
+    $data['userCount'] = $userCount;
     $data['filter_parameters']['search'] = null;
 
     $this->load->view('includes/main', $data);
-
   }
 
   public function makeNichePageURL($name)
