@@ -37,7 +37,7 @@
           <li class="fieldrow flip">
             <?= form_checkbox( array('id' => 'private', 'name' => 'private', 'value' => 1, 'checked' => $job->private, 'tabindex' => 3) ); ?>
             <?= form_label('My Project is Private', 'private', array('class' => 'not-required') ) ?>
-            <?= zenhelp('private', 'Private projects do not appear in the browse page and are only visible to freelancers you personally invite to apply to your posting.') ?>
+            <?= zenhelp('private', 'Private projects don\'t appear in browse or search - and are <em>only</em> visible to freelancers you personally invite.') ?>
           </li>
 
           <li class="fieldrow" id="category_field">

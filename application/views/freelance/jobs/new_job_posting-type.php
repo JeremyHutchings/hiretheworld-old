@@ -1,6 +1,6 @@
 <fieldset style="width: 95%" id="posting_type">
   <legend>3. Supercharge Your Project Posting &amp; Get More Applications</legend>
-  <p class="hint">Choose how you'd like to post your project:</p>
+  <p class="hint">Choose a project posting type:</p>
   <ul id="posting-levels">
     <? if( count( $this->auth_user->paymentMethods('active') ) === 0 && count( $this->auth_user->paymentMethods('inProgress') ) === 0  ): ?>
       <li id="basic" class="span-7">

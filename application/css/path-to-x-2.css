@@ -90,7 +90,7 @@
 
 /* Form labels on step one */
 
-#skills_field p.hint {
+#post-a-job #skills_field p.hint {
   margin-left: 180px;
   width: 70%;
 }
@@ -777,7 +777,6 @@
 {
   margin: 10px auto 5px auto;
   font-size: 85%;
-  color: #000;
 
   background: transparent url('/application/images/icon/error.png') no-repeat left -1px;
   padding-left: 20px;

@@ -409,6 +409,7 @@ $(function() {
       $('#9').removeClass('disabled');
       $('#9').removeAttr('disabled');
       $('#private-highlighted-message').slideUp();
+      replaceDummyButtons();
     }
   });
 

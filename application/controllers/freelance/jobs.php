@@ -1033,6 +1033,21 @@ class Jobs extends CI_Controller {
       $res = setcookie($job_cookie_name, $job_cookie, time() + $job_cookie_expire, '/');
     }
 
+    // Saving user's contact info if necessary
+    if( $this->input->post('save_user_info') )
+    {
+      $this->load->helper('user_helper');
+      if( !processUserInfo() )
+      {
+        $this->session->set_usermsg(4, 'There was a problem saving your details!');
+        if($newP2H1 == 'false')
+          redirect('freelance/jobs/create/'.$this->job->id.'/?step=3', true);
+        else
+          redirect('freelance/jobs/new_job_account_information/'.$this->job->id.'/', true);
+        return;
+      }
+    }
+
     // deposit amount is used to determine how much to transfer into
     // the employer's default account
     $deposit_amount = 0;
