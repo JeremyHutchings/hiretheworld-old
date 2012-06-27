@@ -109,7 +109,7 @@ select
   l.user_id as KM_PERSON,
   l.id as KM_LAST_RAN,
   unix_timestamp(convert_tz(l.modified, 'America/Vancouver', 'UTC')) as KM_TIME,
-  l.debit as 'billing amount',
+  sum(l.debit) as 'billing amount',
   l.note as 'Billing Note',
   "Charge for an Upgrade During a Contest" as 'billing description',
   CONCAT('Contest During Upgrade', ' ',
@@ -147,6 +147,8 @@ where l.credit = 0
   -- started (+60, in case contest is started when the payment goes through)
   and unix_timestamp(l.modified) > unix_timestamp(dt.start_date) + 60
   -- and l.id > $KM_LAST_RAN_FOR_THIS_QUERY
+
+  group by p.project_id, date_format(l.modified, '%Y-%m-%e')
 ;
 
 /*********************************************************************************
@@ -163,7 +165,12 @@ Started a Job
 select
   j.owner_id as KM_PERSON,
   j.id as KM_LAST_RAN,
-  unix_timestamp(convert_tz(l.modified, 'America/Vancouver', 'UTC')) as KM_TIME,
+  unix_timestamp(
+    convert_tz(
+      if( l.modified IS NULL, p.project_date, l.modified ),
+      'America/Vancouver', 'UTC'
+      )
+    ) as KM_TIME,
   if( l.debit IS NULL, 0, l.debit) as 'billing amount',
   t.name as 'Purchase Type',
   CONCAT(
