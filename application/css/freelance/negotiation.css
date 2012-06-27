@@ -283,6 +283,11 @@
   font-weight: normal;
 }
 
+div #player, div #fancybox-outer{
+  width: 640px;
+  height: 360px;
+}
+
 /** Applying to a job **/
 #content #brief .employer-payment-fact
 {
