@@ -51,7 +51,7 @@
               <? endforeach ?>
             </div>
 
-            <div class="span-11 last append-6 prepend-top">
+            <div class="span-11 last append-6 prepend-top hidden">
               <a href = "<?= site_url('browse/OPEN') ?>">Go to the "Find Work" page to customize and create new lists</a>
             </div>
             <hr class = "span-11 prepend-top">

@@ -25,7 +25,7 @@ class Projects extends CI_Controller
    */
   public function index()
   {
-    $this->browse();
+    $this->newBrowse();
   }
 
   public function newBrowse($filter_name = 'ALL', $page_number = 1)
@@ -410,11 +410,11 @@ class Projects extends CI_Controller
     }
     elseif(($username == 'freelance-jobs' || $username == 'jobs') && is_null($filter))
     {
-      $username = 'Freelance-Jobs~(FREELANCE)';
+      $username = 'FREELANCE';
     }
     elseif(($username == 'design-contests' || $username == 'contests') && is_null($filter))
     {
-      $username = 'Design-Contests~(DESIGN)';
+      $username = 'DESIGN';
     }
 
     $this->UserFilter->readUserFilter($username, $filter);
@@ -428,7 +428,12 @@ class Projects extends CI_Controller
     $data['feed_name'] = $feed_name;
     // Set feed url here so it is the same as the url visited so the validator doesn't throw an error
     $data['feed_url'] = current_page();
-    $data['site_url'] = site_url("projects/browse/$username/$filter");
+
+    if(empty($filter))
+      $data['site_url'] = site_url("browse/projects/$username");
+    else
+      $data['site_url'] = site_url('browse/projects/userfilter-'.$username.'-'.$filter);
+
     $data['page_description'] = 'Active contests and freelance projects on HiretheWorld.com';
     $data['page_language'] = 'en-ca';
     $data['copyright'] = 'Copyright ' . gmdate("Y", time()) . ' HiretheWorld.com';

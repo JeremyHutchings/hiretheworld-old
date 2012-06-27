@@ -1475,7 +1475,7 @@ class UserFilter extends BaseModel
     $options = (is_object($options)) ? $options : new stdClass;
     if (property_exists($options, 'show_reason'))
     {
-      return "$reason filtered by \"<a href=\"" . site_url("browse/$username/$filtername") . "\">{$this->_html->name}</a>\"";
+      return "$reason filtered by \"<a href=\"" . site_url('browsePeople/userfilter-'.$username.'-'.$filtername) . "\">{$this->_html->name}</a>\"";
     }
     elseif (property_exists($options, 'show_name'))
     {
@@ -1483,7 +1483,7 @@ class UserFilter extends BaseModel
     }
     else
     {
-      return "\"<a href=\"" . site_url("browse/$username/$filtername") . "\">{$this->_html->name}</a>\"";
+      return "\"<a href=\"" . site_url('browsePeople/userfilter-'.$username.'-'.$filtername) . "\">{$this->_html->name}</a>\"";
     }
 
   }

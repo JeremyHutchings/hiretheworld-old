@@ -1156,7 +1156,7 @@ class Notification extends BaseModel
         return 'http://hiretheworld.zendesk.com/entries/20249796-job-posting-rules';
         break;
       case '54':
-        return site_url('freelance/jobs/browse-by-category/');
+        return site_url('browse/projects');
         break;
       case '58':
         $ci = &get_instance();
