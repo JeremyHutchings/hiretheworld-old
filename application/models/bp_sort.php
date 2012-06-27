@@ -272,6 +272,8 @@ class bp_sort extends BaseModel
    * is called by initProfile, and categoryHelper needs to know the
    * categories to count.
    *
+   * $categories is an array of integers.
+   *
    * @param array
    */
   public function setCategories($categories)
@@ -297,6 +299,8 @@ class bp_sort extends BaseModel
    *
    * If this called before initProfile, then initProfilfe can access the
    * skill list if applicable.
+   *
+   * $skills is an array of integers.
    *
    * If $merge is true, then merge into the existing $_skills array.
    *
@@ -345,6 +349,8 @@ class bp_sort extends BaseModel
    * Calls setSkills internally after splitting up the search string
    * and looking for matching skills.
    *
+   * $search_str is the search string passed in from the browser.
+   *
    * If $merge is true, then merge into the existing $_skills array.
    *
    * @param string
@@ -353,7 +359,7 @@ class bp_sort extends BaseModel
    */
   public function setSearchSkills($search_str, $merge = false, $fr_ready = false)
   {
-    // split $search_str by \b
+    // split $search_str by \W (also sanitizes the input)
     $elements = preg_split('/\W/', $search_str, -1, PREG_SPLIT_NO_EMPTY);
     if (count($elements))
     {
@@ -796,31 +802,31 @@ class bp_sort extends BaseModel
         $this->m_02 = 'c';
         $this->n_02 = 0;
 
-        $this->f_03 = 'usk.ppf';
-        $this->w_03 = -20;
-
         // social clicks
-        $this->f_04 = 'sos.nl_atdf_date';
-        $this->w_04 = -10;
-        $this->m_04 = 'c';
-        $this->n_04 = 0;
-        $this->u_04 = 'sos.nl_total_clicks * (1-sos.nl_atdf_date)';
+        $this->f_03 = 'sos.nl_atdf_date';
+        $this->w_03 = -10;
+        $this->m_03 = 'c';
+        $this->n_03 = 0;
+        $this->u_03 = 'sos.nl_total_clicks * (1-sos.nl_atdf_date)';
 
         // last active date
-        $this->f_05 = 'fs.nl_atdf_last_active_date';
+        $this->f_04 = 'fs.nl_atdf_last_active_date';
+        $this->w_04 = -5;
+        $this->m_04 = 'c';
+        $this->n_04 = 0;
+        $this->u_04 = '1 - fs.nl_atdf_last_active_date';
+
+        // comment activity
+        $this->f_05 = 'cm.nl_atdf_comment_date';
         $this->w_05 = -5;
         $this->m_05 = 'c';
         $this->n_05 = 0;
-        $this->u_05 = '1 - fs.nl_atdf_last_active_date';
+        $this->u_05 = 'cm.nl_comment_total * (1-cm.nl_atdf_comment_date)';
 
-        // comment activity
-        $this->f_06 = 'cm.nl_atdf_comment_date';
-        $this->w_06 = -5;
-        $this->m_06 = 'c';
-        $this->n_06 = 0;
-        $this->u_06 = 'cm.nl_comment_total * (1-cm.nl_atdf_comment_date)';
+        $this->f_06 = 'usk.ppf';
+        $this->w_06 = -30;
 
-        $this->categoryHelper(7, -20, 'c', true, true);
+        $this->categoryHelper(7, -10, 'c', true, true);
 
         break;
       case 'jobs':
