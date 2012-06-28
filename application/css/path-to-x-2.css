@@ -749,6 +749,11 @@
   margin-top: 5px;
 }
 
+#signup-form-form .user-pass
+{
+  margin-top: 5px;
+}
+
 #new-user-form input
 {
   width: 200px;

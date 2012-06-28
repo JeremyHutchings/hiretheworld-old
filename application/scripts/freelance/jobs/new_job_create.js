@@ -479,10 +479,6 @@ $(function() {
                     }
                   }
                 });
-
-                // Make sure the email address field is not focused on by default
-                $('#email_address').blur();
-                notsuck($('#email_address'));
               },
               onClose: function()
               {
@@ -621,9 +617,6 @@ $(function() {
       onShow: function()
       {
         $('#login-form-form').validate();
-
-        // Take the focus away from the input box so people can see the placeholder
-        $('#user_name').blur();
       }
     });
     ev.preventDefault();
@@ -647,10 +640,6 @@ $(function() {
             }
           }
         });
-
-        // Don't focus on the email by default
-        $('#email_address').blur();
-        notsuck($('#email_address'));
       }
     });
 
