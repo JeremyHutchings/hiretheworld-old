@@ -52,11 +52,11 @@ module PathToHiredFormHelper
       if type.include? 'different_billing'
         fill_input $b.text_field(:name, 'cardOwner'), 'Not Name'
         fill_input $b.text_field(:name, 'area_code'), '604'
-        fill_input $b.text_field(:name, 'number'), '7654321'
+        fill_input $b.text_field(:name, 'local_number'), '7654321'
       else
         fill_input $b.text_field(:name, 'cardOwner'), 'Han Solo'
         fill_input $b.text_field(:name, 'area_code'), '778'
-        fill_input $b.text_field(:name, 'number'), '1234567'
+        fill_input $b.text_field(:name, 'local_number'), '1234567'
       end
 
       fill_input $b.text_field(:name, 'cardNumber'), '4030000010001234'
@@ -102,11 +102,12 @@ module PathToHiredFormHelper
         province.select 'California'
       else
         countryCode.select 'Iran'
-        $b.text_field(:name, 'registration_state').wait_until_present
         if type.include? 'free' or type.include? 'different_billing'
+          $b.text_field(:name, 'registration_state').wait_until_present
           fill_input $b.text_field(:name, 'registration_state'), 'Bermudian State'
         end
         if type.include? 'paid'
+          $b.text_field(:name, 'state').wait_until_present
           fill_input $b.text_field(:name, 'state'), 'Bermudian State'
         end
       end
@@ -114,7 +115,7 @@ module PathToHiredFormHelper
 
     if type.include? 'different_billing'
       $b.select_list(:name, 'countryCode').select 'Antarctica'
-      $b.div(:id, 'ajax-loader').wait_while_present
+      $b.text_field(:name, 'state').wait_until_present
       fill_input $b.text_field(:name, 'state'), 'Zooropa'
     end
   end
