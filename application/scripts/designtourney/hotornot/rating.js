@@ -4,6 +4,7 @@ $(function(){
   $('.rate-btn').click(function(ev)
   {
     ev.preventDefault();
+    pushEvent('Vote for Entry');
     if( !rating_clicked )
     {
       var rating = parseInt($(this).children('input[name="rate-value"]').val());
