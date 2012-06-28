@@ -76,24 +76,21 @@
     <? endif ?>
     <div id="freelancers" class="span-24 prepend-top append-bottom">
       <div class="span-24">
-        <div class="span-17"><h2>Top <?=count($users)?> <?=(isset($freelancer_title) ? '<strong>'.$freelancer_title.'</strong>' : '<strong>'.ucwords($keyword).'</strong> Freelancers' ) ?> <span class="total hint">(<?= $userCount ?> total)</span></h2></div>
-        <div class="freelancer-search right span-7 last hidden">
-              <form id="search-form" method="post" action="<?= site_url('browse/people/search/') ?>">
-              <?= form_input('search',$filter_parameters['search'],'class="required span-4" placeholder="I am looking for a..."') ?>
-              <a class="action small" id="search-button" href="#">Search</a>
-              <?= form_close() ?>
-          </form>
+        <div class="span-17"><h2>Top <?=count($users)?> <?=(isset($freelancer_title) ? '<strong>'.$freelancer_title.'</strong>' : '<strong>'.ucwords($keyword).'</strong> Freelancers' ) ?><? if ($userCount > 9): ?> <span class="total hint">(<?= $userCount ?> total)</span><? endif ?></h2></div>
+        <div class="freelancer-search right span-7 last">
+          <?= form_input('search', '','class="span-4" id="search" placeholder="I am looking for a..."') ?>
+          <a class="action small" id="search-button" href="#">Search</a>
         </div>
       </div>
       <div class="span-24">
-        <? foreach ($users as $index => $user): $user = $userObject->read($user->id) ?>
+        <? foreach ($users as $index => $user): $user = $userObject->read($user->user_id) ?>
           <div class="span-8 <?=($index % 3 == 2 ? ' last' : '') ?>">
             <?= getMiniProfile($user, true, false) ?>
           </div>
         <? endforeach ?>
       </div>
       <div class="span-24 freelancer-btns">
-        <a class="action silver medium browse span-6" href="<?= site_url('browse/people') ?>">Browse Freelancers</a><a class="span-6 action medium" href="<?= site_url('freelance/jobs/create') ?>">Start a Project</a>
+        <a class="action silver medium browse span-6" href="<?= site_url('browse/people' . $browse_url_suffix) ?>">Browse Freelancers</a><a class="span-6 action medium" href="<?= site_url('freelance/jobs/create') ?>">Start a Project</a>
       </div>
     </div>
 

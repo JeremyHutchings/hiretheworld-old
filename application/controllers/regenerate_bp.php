@@ -28,6 +28,40 @@ class Regenerate_BP extends CI_Controller
   }
 
   /**
+   * process table for online? queries
+   *
+   * Online users are defined as active within the last 5 minutes.
+   */
+  public function process_online($verification = null)
+  {
+    // bp_online is optimized to only consider the last 24 hours of
+    // session_length.  The sub-select exists to let mysql create a
+    // smaller temporary table using the index on 'modified'.
+    $this->createTable('bp_online', '
+      SELECT
+        t.user_id,
+        MAX(t.modified) AS modified,
+        TIMESTAMPDIFF(SECOND, MAX(t.modified), NOW()) AS atdf,
+        IF(TIMESTAMPDIFF(SECOND, MAX(t.modified), NOW()) < (5 * 60), 1, 0) AS online
+
+      FROM
+      (
+        SELECT * FROM session_length where modified > TIMESTAMPADD(HOUR, -24, NOW())
+      ) AS t
+
+      GROUP BY t.user_id;
+    ', 'PRIMARY KEY (user_id)');
+
+    // bulk rename temporary tables into real tables
+    if (!$this->bulkRename())
+    {
+      // show grant
+      $this->showGrant();
+    }
+
+  }
+
+  /**
    * This is the last public function in this controller: all subsequent
    * functions should be protected or private, and should be run from
    * this function.
@@ -1294,94 +1328,6 @@ class Regenerate_BP extends CI_Controller
    */
   protected function process_skills()
   {
-    // users skills and categories
-    $this->createTable('bp_skills', '
-      SELECT a.user_id, s.category_id, COUNT(*) AS count
-      FROM bp_freelancers AS a
-      INNER JOIN users_skills AS u ON a.user_id = u.user_id
-      INNER JOIN skills_and_subcategories AS s ON u.skill_id = s.id
-      GROUP BY a.user_id, s.category_id;
-    ', 'KEY (user_id), KEY (category_id)');
-
-    // users by skills
-    $this->createTable('bp_skill_summary', '
-      SELECT
-        a.user_id,
-        c1.count AS c1,
-        c4.count AS c4,
-        c5.count AS c5,
-        c6.count AS c6,
-        c8.count AS c8,
-        c9.count AS c9,
-        c25.count AS c25,
-        c41.count AS c41,
-        t.total AS total,
-        t.count AS count
-
-      FROM
-        bp_freelancers AS a
-
-      LEFT JOIN
-      (
-        SELECT user_id, count FROM bp_skills WHERE category_id = 1 GROUP BY user_id
-      ) AS c1 ON a.user_id = c1.user_id
-
-      LEFT JOIN
-      (
-        SELECT user_id, count FROM bp_skills WHERE category_id = 4 GROUP BY user_id
-      ) AS c4 ON a.user_id = c4.user_id
-
-      LEFT JOIN
-      (
-        SELECT user_id, count FROM bp_skills WHERE category_id = 5 GROUP BY user_id
-      ) AS c5 ON a.user_id = c5.user_id
-
-      LEFT JOIN
-      (
-        SELECT user_id, count FROM bp_skills WHERE category_id = 6 GROUP BY user_id
-      ) AS c6 ON a.user_id = c6.user_id
-
-      LEFT JOIN
-      (
-        SELECT user_id, count FROM bp_skills WHERE category_id = 8 GROUP BY user_id
-      ) AS c8 ON a.user_id = c8.user_id
-
-      LEFT JOIN
-      (
-        SELECT user_id, count FROM bp_skills WHERE category_id = 9 GROUP BY user_id
-      ) AS c9 ON a.user_id = c9.user_id
-
-      LEFT JOIN
-      (
-        SELECT user_id, count FROM bp_skills WHERE category_id = 25 GROUP BY user_id
-      ) AS c25 ON a.user_id = c25.user_id
-
-      LEFT JOIN
-      (
-        SELECT user_id, count FROM bp_skills WHERE category_id = 41 GROUP BY user_id
-      ) AS c41 ON a.user_id = c41.user_id
-
-      LEFT JOIN
-      (
-        SELECT user_id, SUM(count) AS total, COUNT(*) AS count FROM bp_skills GROUP BY user_id
-      ) AS t ON a.user_id = t.user_id
-
-      WHERE t.user_id IS NOT NULL;
-    ', 'PRIMARY KEY (user_id)');
-
-    $this->createUserNormalizedFields('bp_skill_summary', array(
-      'c1',
-      'c4',
-      'c5',
-      'c6',
-      'c8',
-      'c9',
-      'c25',
-      'c41',
-      'total',
-      'count',
-    ));
-
     $this->createTable('bp_paid_skills', '
       SELECT p.project_id, e.employer_id, e.freelancer_id, e.amount, s.skill_id, "f" AS type
       FROM fr_jobs AS j
@@ -1421,6 +1367,246 @@ class Regenerate_BP extends CI_Controller
     $this->createNormalizedFields('bp_freelancer_paid_skill_summary', array(
       'amount',
       'samount',
+    ));
+
+    // track user-declared skills against paid skills
+    $this->createTable('bp_freelancer_paid_skills', '
+      SELECT
+        t.user_id,
+        t.skill_id,
+        CAST(t.user_flag AS DECIMAL(1,0)) AS user_flag,
+        CAST(t.user_featured AS DECIMAL(1,0)) AS user_featured,
+        CAST(t.paid_flag AS DECIMAL(1,0)) AS paid_flag,
+        t.paid_count,
+        t.paid_amount,
+        CAST(t.both_flag AS DECIMAL(1,0)) AS both_flag
+
+      FROM
+      (
+        SELECT
+          f.user_id,
+          COALESCE(usk.skill_id, psk.skill_id) AS skill_id,
+          IF(usk.skill_id IS NULL, 0, 1) AS user_flag,
+          usk.featured AS user_featured,
+          IF(psk.skill_id IS NULL, 0, 1) AS paid_flag,
+          COALESCE(psk.count, 0) AS paid_count,
+          COALESCE(psk.amount, 0) AS paid_amount,
+          IF(usk.skill_id IS NULL OR psk.skill_id IS NULL, 0, 1) AS both_flag
+
+        FROM bp_freelancers AS f
+        LEFT JOIN users_skills AS usk ON f.user_id = usk.user_id
+        LEFT JOIN bp_freelancer_paid_skill_summary AS psk ON f.user_id = psk.user_id AND usk.skill_id = psk.skill_id
+        WHERE (usk.skill_id IS NOT NULL OR psk.skill_id IS NOT NULL)
+
+        UNION
+
+        SELECT
+          f.user_id,
+          psk.skill_id AS skill_id,
+          0 AS user_flag,
+          0 AS user_featured,
+          1 AS paid_flag,
+          psk.count AS paid_count,
+          psk.amount AS paid_amount,
+          0 AS both_flag
+
+        FROM bp_freelancers AS f
+        INNER JOIN bp_freelancer_paid_skill_summary AS psk ON f.user_id = psk.user_id
+        LEFT JOIN users_skills AS usk ON f.user_id = usk.user_id AND psk.skill_id = usk.skill_id
+        WHERE usk.skill_id IS NULL
+      ) AS t
+      ORDER BY t.user_id, t.skill_id;
+    ', 'PRIMARY KEY (user_id, skill_id), KEY (user_id), KEY (skill_id)');
+
+    // users skills and categories
+    $this->createTable('bp_categories', '
+      SELECT a.user_id, s.category_id, COUNT(*) AS count
+      FROM bp_freelancers AS a
+      INNER JOIN users_skills AS u ON a.user_id = u.user_id
+      INNER JOIN skills_and_subcategories AS s ON u.skill_id = s.id
+      GROUP BY a.user_id, s.category_id;
+    ', 'KEY (user_id), KEY (category_id)');
+
+    // users by skills
+    $this->createTable('bp_category_summary', '
+      SELECT
+        a.user_id,
+        c1.count AS c1,
+        c4.count AS c4,
+        c5.count AS c5,
+        c6.count AS c6,
+        c8.count AS c8,
+        c9.count AS c9,
+        c25.count AS c25,
+        c41.count AS c41,
+        t.total AS total,
+        t.count AS count
+
+      FROM
+        bp_freelancers AS a
+
+      LEFT JOIN
+      (
+        SELECT user_id, count FROM bp_categories WHERE category_id = 1
+      ) AS c1 ON a.user_id = c1.user_id
+
+      LEFT JOIN
+      (
+        SELECT user_id, count FROM bp_categories WHERE category_id = 4
+      ) AS c4 ON a.user_id = c4.user_id
+
+      LEFT JOIN
+      (
+        SELECT user_id, count FROM bp_categories WHERE category_id = 5
+      ) AS c5 ON a.user_id = c5.user_id
+
+      LEFT JOIN
+      (
+        SELECT user_id, count FROM bp_categories WHERE category_id = 6
+      ) AS c6 ON a.user_id = c6.user_id
+
+      LEFT JOIN
+      (
+        SELECT user_id, count FROM bp_categories WHERE category_id = 8
+      ) AS c8 ON a.user_id = c8.user_id
+
+      LEFT JOIN
+      (
+        SELECT user_id, count FROM bp_categories WHERE category_id = 9
+      ) AS c9 ON a.user_id = c9.user_id
+
+      LEFT JOIN
+      (
+        SELECT user_id, count FROM bp_categories WHERE category_id = 25
+      ) AS c25 ON a.user_id = c25.user_id
+
+      LEFT JOIN
+      (
+        SELECT user_id, count FROM bp_categories WHERE category_id = 41
+      ) AS c41 ON a.user_id = c41.user_id
+
+      LEFT JOIN
+      (
+        SELECT user_id, SUM(count) AS total, COUNT(*) AS count FROM bp_categories
+        WHERE category_id IN (1,4,5,6,8,9,25,41)
+        GROUP BY user_id
+      ) AS t ON a.user_id = t.user_id
+
+      WHERE t.user_id IS NOT NULL;
+    ', 'PRIMARY KEY (user_id)');
+
+    $this->createUserNormalizedFields('bp_category_summary', array(
+      'c1',
+      'c4',
+      'c5',
+      'c6',
+      'c8',
+      'c9',
+      'c25',
+      'c41',
+      'total',
+      'count',
+    ));
+
+    // paid categories by user
+    $this->createTable('bp_paid_categories', '
+      SELECT
+        p.user_id,
+        s.category_id,
+        COUNT(*) AS count,
+        SUM(user_flag) AS user_flag,
+        SUM(user_featured) AS user_featured,
+        SUM(paid_flag) AS paid_flag,
+        SUM(paid_count) AS paid_count,
+        SUM(paid_amount) AS paid_amount,
+        SUM(both_flag) AS both_flag
+
+      FROM bp_freelancer_paid_skills AS p
+      INNER JOIN skills_and_subcategories AS s ON p.skill_id = s.id
+      WHERE s.category_id IS NOT NULL
+      GROUP BY p.user_id, s.category_id
+      HAVING paid_amount > 0
+      ORDER BY p.user_id, s.category_id;
+    ', 'PRIMARY KEY (user_id, category_id), KEY (user_id), KEY (category_id)');
+
+    $this->createTable('bp_paid_category_summary', '
+      SELECT
+        a.user_id,
+        c1.count AS c1,
+        c4.count AS c4,
+        c5.count AS c5,
+        c6.count AS c6,
+        c8.count AS c8,
+        c9.count AS c9,
+        c25.count AS c25,
+        c41.count AS c41,
+        t.total AS total,
+        t.count AS count
+
+      FROM
+        bp_freelancers AS a
+
+      LEFT JOIN
+      (
+        SELECT user_id, count FROM bp_paid_categories WHERE category_id = 1
+      ) AS c1 ON a.user_id = c1.user_id
+
+      LEFT JOIN
+      (
+        SELECT user_id, count FROM bp_paid_categories WHERE category_id = 4
+      ) AS c4 ON a.user_id = c4.user_id
+
+      LEFT JOIN
+      (
+        SELECT user_id, count FROM bp_paid_categories WHERE category_id = 5
+      ) AS c5 ON a.user_id = c5.user_id
+
+      LEFT JOIN
+      (
+        SELECT user_id, count FROM bp_paid_categories WHERE category_id = 6
+      ) AS c6 ON a.user_id = c6.user_id
+
+      LEFT JOIN
+      (
+        SELECT user_id, count FROM bp_paid_categories WHERE category_id = 8
+      ) AS c8 ON a.user_id = c8.user_id
+
+      LEFT JOIN
+      (
+        SELECT user_id, count FROM bp_paid_categories WHERE category_id = 9
+      ) AS c9 ON a.user_id = c9.user_id
+
+      LEFT JOIN
+      (
+        SELECT user_id, count FROM bp_paid_categories WHERE category_id = 25
+      ) AS c25 ON a.user_id = c25.user_id
+
+      LEFT JOIN
+      (
+        SELECT user_id, count FROM bp_paid_categories WHERE category_id = 41
+      ) AS c41 ON a.user_id = c41.user_id
+
+      LEFT JOIN
+      (
+        SELECT user_id, SUM(count) AS total, COUNT(*) AS count FROM bp_paid_categories
+        WHERE category_id IN (1,4,5,6,8,9,25,41)
+        GROUP BY user_id
+      ) AS t ON a.user_id = t.user_id
+
+      WHERE t.user_id IS NOT NULL;
+    ', 'PRIMARY KEY (user_id)');
+
+    $this->createUserNormalizedFields('bp_paid_category_summary', array(
+      'c1',
+      'c4',
+      'c5',
+      'c6',
+      'c8',
+      'c9',
+      'c25',
+      'c41',
+      'total',
+      'count',
     ));
   }
 
@@ -1566,9 +1752,9 @@ class Regenerate_BP extends CI_Controller
         COUNT(*) AS count,
         MIN(inv.created) AS mdate,
         MAX(inv.modified) AS date,
-        MIN(inv.amt_total) AS mamount,
-        MAX(inv.amt_total) AS amount,
-        AVG(inv.amt_total) AS aamount,
+        MIN(inv.amt_total - inv.amt_tax) AS mamount,
+        MAX(inv.amt_total - inv.amt_tax) AS amount,
+        AVG(inv.amt_total - inv.amt_tax) AS aamount,
         "f" AS type
 
       FROM invoices AS inv
@@ -1970,7 +2156,7 @@ class Regenerate_BP extends CI_Controller
   /**
    * add ratings columns
    *
-   * Ratings columns are always DOUBLE DEFAULT NULL, so we only need to
+   * Ratings columns are always FLOAT DEFAULT NULL, so we only need to
    * specify their names.  $columns is either an array or a comma-
    * delimited string.
    *
@@ -1993,7 +2179,7 @@ class Regenerate_BP extends CI_Controller
     $buf = array();
     foreach ($columns as $column)
     {
-      $buf[] = "ADD COLUMN `{$column}` DOUBLE DEFAULT NULL";
+      $buf[] = "ADD COLUMN `{$column}` FLOAT DEFAULT NULL";
     }
 
     return $this->alterTable($name, implode(',', $buf));
@@ -2205,9 +2391,9 @@ class Regenerate_BP extends CI_Controller
       (
         tmp_id INTEGER NOT NULL AUTO_INCREMENT,
         user_id INTEGER NOT NULL,
-        amt DOUBLE NOT NULL,
-        tmp_nl DOUBLE NOT NULL DEFAULT 0,
-        tmp_np DOUBLE NOT NULL DEFAULT 0,
+        amt FLOAT NOT NULL,
+        tmp_nl FLOAT NOT NULL DEFAULT 0,
+        tmp_np FLOAT NOT NULL DEFAULT 0,
         PRIMARY KEY (tmp_id),
         UNIQUE KEY user_id (user_id)
       ) ENGINE=MyISAM";

@@ -1673,15 +1673,15 @@ class Users extends CI_Controller {
     $this->load->helper('array_helper');
     $this->load->helper('miniprofile');
     $this->load->library('pagination');
-    
+
     //assume posted data implies an ajax call
-    $ajax = $this->input->post('hourly_range');
+    $ajax = $this->input->post('hourly_range') || $this->input->post('search-term');
+    $ajax &= (!$this->input->post('noajax'));
 
     if($ajax)
       $filter = $this->peoplefilter->makeFilterFromPost($this->input->post());
     else
       $filter = $this->peoplefilter->defaultFilter($filter_name);
-    
 
     //if you post a value in invite, than the hire-me buttons will say invite instead, for the invite freelancers button
     $data['invite'] = $this->input->post('invite');

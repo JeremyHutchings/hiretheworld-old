@@ -371,7 +371,7 @@ class HTW_User extends BaseModel
           exists (
             select *
               from ledger l
-              {$freelance_join}  
+              {$freelance_join}
             where l.credit = 0
               and l.status = 1
               and l.type IN (0, 16)
@@ -1749,36 +1749,29 @@ class HTW_User extends BaseModel
   /**
    * Returns net amount user has spent (total debits) across all sites
    *
+   * This function uses bp_* tables, so is not realtime.
+   *
    * @access public
    * @return double
    */
   public function totalSpent()
   {
     $index = '_total_spent_'.$this->id;
-    if( !isset($this->_custom_vars[$index]) )
+    if (!isset($this->_custom_vars[$index]))
     {
-      // Query the invoices that we have paid for
-      $this->load->model_only('ledger');
-      $this->load->model_only('invoice');
-      $result = $this->db->where(array('secondary_user_id' => $this->id, 'status' => Ledger::$_STATUS['external']))
-               ->select('SUM(amt_freelancer) as spent')
-               ->where('(action & ' . Invoice::$_ACTION['flag_fail'] . ') = 0')
-               ->get('invoices');
-
-      if( $result->num_rows() <= 0 )
-      {
-        $this->$index = 0;
-      }
-      else
-      {
-        $this->$index = ( $result->row()->spent ) ? $result->row()->spent : 0;
-      }
+      // query the bp_payment_from_employer_summary table for total
+      // earned by freelancer
+      $row = $this->db->select('total')->where('user_id', $this->id)->get('bp_payment_from_employer_summary')->row();
+      $this->$index = (empty($row) || empty($row->total)) ? 0 : $row->total;
     }
+
     return $this->$index;
   }
 
   /**
    * Returns net amount user has earned (total credits) across all sites
+   *
+   * This function uses bp_* tables, so is not realtime.
    *
    * @access public
    * @return double
@@ -1786,28 +1779,22 @@ class HTW_User extends BaseModel
   public function totalEarned()
   {
     $index = '_total_earned_'.$this->id;
-    if( !isset($this->_custom_vars[$index]) )
+    if (!isset($this->_custom_vars[$index]))
     {
-      // Query the invoices that are pays to us
-      $this->load->model_only('ledger');
-      $result = $this->db->where(array('secondary_user_id'=> $this->id, 'status'=>Ledger::$_STATUS['completed']))
-               ->select('SUM(amt_freelancer) as earned')
-               ->get('invoices');
-
-      if( $result->num_rows() <= 0 )
-      {
-        $this->$index = 0;
-      }
-      else
-      {
-        $this->$index = ( $result->row()->earned ) ? $result->row()->earned : 0;
-      }
+      // query the bp_payment_to_freelancer_summary table for total
+      // earned by freelancer
+      $row = $this->db->select('total')->where('user_id', $this->id)->get('bp_payment_to_freelancer_summary')->row();
+      $this->$index = (empty($row) || empty($row->total)) ? 0 : $row->total;
     }
+
     return $this->$index;
   }
 
   /*
   * Returns the total money earned from freelance jobs
+  *
+  * This function cannot use bp_* tables because it needs to be checked
+  * in realtime.
   *
   * @return float
   */

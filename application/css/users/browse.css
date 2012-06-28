@@ -2,7 +2,7 @@
 	color: 
 	black;
 	font: bold 24px/30px Arial;
-	font-size: 13pt;
+	font-size: 18pt;
 	margin: 0 0 10px 15px;
 }
 
@@ -105,4 +105,30 @@
   color: #ccc;
   font-family: 'Gochi Hand', cursive;
   font-weight: bold;
+}
+
+#browse .search-box {
+  padding: 10px 0 10px 10px;
+  background: #DAECF7;
+  margin-bottom: 10px;
+}
+
+#browse .search-box #search-top {
+  width: 450px;
+  margin-right: 10px;
+}
+
+#browse .search-box p {
+  margin-bottom: 0;
+  font-size: 18px;
+}
+
+#browse .search-box label {
+  font-weight: normal;
+  color: #8A8A8A;
+}
+
+#browse .search-box .action {
+    padding: 3px 50px;
+	
 }
