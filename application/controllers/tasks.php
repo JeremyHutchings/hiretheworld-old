@@ -7,7 +7,7 @@ class Tasks extends CI_Controller {
     $this->load->library('email');
 
     // bump memory limit for the entire controller
-    ini_set('memory_limit', '256M');
+    ini_set('memory_limit', '512M');
   }
 
   function sendEmails($verification = null)
@@ -31,7 +31,7 @@ class Tasks extends CI_Controller {
         'smtp_port' => 465,
         'smtp_user' => 'sendmail@hiretheworld.com',
         'smtp_pass' => 'i~Vd=d{tJWgS',
-        'mailtype'=>'html',
+        'mailtype' => 'html',
         'newline' => "\r\n"
       );
     }

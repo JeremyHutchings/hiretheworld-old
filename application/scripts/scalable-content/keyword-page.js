@@ -14,9 +14,17 @@ $(function()
       }
     });
   });
-  $('a#search-button').live('click',function(ev)
-  {
+
+  $('a#search-button').live('click',function(ev) {
     ev.preventDefault();
-    $('form#search-form').submit();
+    if($('#search').val().length > 0) {
+      window.location = $('#base_url').val() + 'browse/people/search-' + encodeURI($('#search').val().replace(' ', '-'));
+    }
+  });
+
+  $('#search').live('keyup', function (ev) {
+    if( ev.keyCode == 13 && $('#search').val().length > 0) {
+      window.location = $('#base_url').val() + 'browse/people/search-' + encodeURI($('#search').val().replace(' ', '-'));
+    }
   });
 });
