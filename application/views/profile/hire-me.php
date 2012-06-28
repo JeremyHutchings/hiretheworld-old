@@ -32,6 +32,7 @@
   <h3 class="span-23">Invite <?= $displayName ?> to work</h3>
   <hr class="dark" />
   <div class="span-14 prepend-top">
+    <?= form_hidden('candidate_name',$displayName) ?>
     <?= form_hidden('candidate_id',$user->id) ?>
     <div>
       <?= form_label('Message (Optional)', 'invite_msg', array('class'=>'span-4')) ?>
