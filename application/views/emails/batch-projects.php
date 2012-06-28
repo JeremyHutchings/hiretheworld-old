@@ -77,14 +77,14 @@
       {
         $categories[$breadcrumbs[1]->text]['jobs'] = array_merge(array(
         "<table><tr><td style=\"font-family: Arial, sans-serif\"><b><a href=\"$proj_url\" style=\"font-family: Arial, sans-serif\">{$proj->_html->project_name}</a> ($budget{$proj_type_string}) </b></td><td bgcolor=\"#ffff00\" style=\"font-family: Arial, sans-serif\"><b>FEATURED</b></td></tr></table>
-        ".substr($proj->obj->description,0,150).(strlen($proj->obj->description)>150 ? '...' : '')." <a href=\"$proj_url\">(details)</a><br/><br/>
+        ".mb_substr($proj->obj->description,0,150).(mb_strlen($proj->obj->description)>150 ? '...' : '')." <a href=\"$proj_url\">(details)</a><br/><br/>
         "), $categories[$breadcrumbs[1]->text]['jobs']);
       }
       else
       {
         $categories[$breadcrumbs[1]->text]['jobs'][]=
         "<table><tr><td style=\"font-family: Arial, sans-serif\"><b><a href=\"$proj_url\" style=\"font-family: Arial, sans-serif\">{$proj->_html->project_name}</a> ($budget{$proj_type_string}) </b></td></tr></table>
-        ".substr($proj->obj->description,0,150).(strlen($proj->obj->description)>150 ? '...' : '')." <a href=\"$proj_url\">(details)</a><br/><br/>
+        ".mb_substr($proj->obj->description,0,150).(mb_strlen($proj->obj->description)>150 ? '...' : '')." <a href=\"$proj_url\">(details)</a><br/><br/>
         ";
       }
     }
