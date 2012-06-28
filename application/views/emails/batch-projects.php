@@ -14,28 +14,31 @@
     {
       $userfilter->readUserFilter($user->user_name, $filterName);
       $catList = json_decode($userfilter->subcategory_list_freelance, true);
-      foreach ($catList as $key => $value)
+      if(!empty($catList))
       {
-        if($key==0)
+        foreach ($catList as $key => $value)
         {
-          foreach (array(1,4,5,6,8,25) as $cat)
+          if($key==0)
           {
-            $categoryObject->read($cat);
-            if(!isset($categories[$categoryObject->_html->name]['count']))
+            foreach (array(1,4,5,6,8,25) as $cat)
             {
-              $categories[$categoryObject->_html->name]['count']=0;
-              $categories[$categoryObject->_html->name]['url']= site_url('browse').url_title($categoryObject->_html->name) . "~(F{$categoryObject->id})";
-              $categories[$categoryObject->_html->name]['jobs']=array();
+              $categoryObject->read($cat);
+              if(!isset($categories[$categoryObject->_html->name]['count']))
+              {
+                $categories[$categoryObject->_html->name]['count']=0;
+                $categories[$categoryObject->_html->name]['url']= site_url('browse/projects/'.$categoryObject->category_url);
+                $categories[$categoryObject->_html->name]['jobs']=array();
+              }
             }
+            break;
           }
-          break;
-        }
-        $categoryObject->read($key);
-        if(!isset($categories[$categoryObject->_html->name]['count']))
-        {
-          $categories[$categoryObject->_html->name]['count']=0;
-          $categories[$categoryObject->_html->name]['url']= site_url('browse').url_title($categoryObject->_html->name) . "~(F{$categoryObject->id})";
-          $categories[$categoryObject->_html->name]['jobs']=array();
+          $categoryObject->read($key);
+          if(!isset($categories[$categoryObject->_html->name]['count']))
+          {
+            $categories[$categoryObject->_html->name]['count']=0;
+            $categories[$categoryObject->_html->name]['url']= site_url('browse/projects/'.$categoryObject->category_url);
+            $categories[$categoryObject->_html->name]['jobs']=array();
+          }
         }
       }
     }
@@ -107,11 +110,11 @@
 
 <? if($contestCount): ?>
   <p>
-    <b><a href="<?= site_url('browse/Design-Contests~(DESIGN)') ?>">Design Contests:</a></b> <?= money( round($prizeTotal, -2),true ) ?> available across <?= $contestCount ?> contests <?=($newContests!=0 ? "(".$newContests." new)" : "") ?>
+    <b><a href="<?= site_url('browse/projects/DESIGN') ?>">Design Contests:</a></b> <?= money( round($prizeTotal, -2),true ) ?> available across <?= $contestCount ?> contests <?=($newContests!=0 ? "(".$newContests." new)" : "") ?>
   </p>
 <? endif ?>
 <? if(count($categories)): ?>
-  <b><a href="<?= site_url('browse/Freelance-Jobs~(FREELANCE)') ?>">Open Projects:</a></b>
+  <b><a href="<?= site_url('browse/projects/FREELANCE') ?>">Open Projects:</a></b>
   <? foreach ($categories as $name => $category): ?>
     <?='<a href="'.$category['url'].'">'.$name.' ('.$category['count'].')</a>'.($name == end(array_keys($categories)) ? '<br/><br/>' : ' |') ?>
   <? endforeach ?>

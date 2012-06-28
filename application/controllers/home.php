@@ -284,6 +284,7 @@ class Home extends CI_Controller {
   {
     $this->load->model('job','job',true);
     $this->load->model(array('systemproject','userfilter'));
+    $this->load->helper('project_posting');
     $this->userfilter->defaultFilter('FREELANCE');
     $data['projects'] = $this->systemproject->loadJobsByFilter($this->userfilter,10);
     $data['jobObject'] = $this->job;

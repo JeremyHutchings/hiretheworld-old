@@ -67,6 +67,7 @@ class Scalable_content extends CI_Controller {
     $this->load->model('skill', 'skill', true);
     $this->load->model('peoplefilter');
     $this->load->helper('miniprofile');
+	$this->load->helper('project_posting');
 
     if($type === 'keyword')
       $keyword = $this->db->select('id')->where('text', str_replace('_', '-',str_replace('-', ' ', $name)))->get('seo_keywords')->row();

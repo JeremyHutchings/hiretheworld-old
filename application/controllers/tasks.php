@@ -170,7 +170,7 @@ class Tasks extends CI_Controller {
 
         // emit email through standard email view
         $data['subject'] = 'New Projects at HiretheWorld';
-        $data['recipients'] = $this->HTW_User->email_address;
+        $data['recipients'] = 'jordon.phillips@hiretheworld.com';
 
         $data['prizeTotal'] = $projectTotals->prize_total;
         $data['categoryObject'] = $this->category;
@@ -181,6 +181,7 @@ class Tasks extends CI_Controller {
         $data['user'] = $this->HTW_User;
         sendMassEmail('emails/batch-projects', $data);
         $number_of_users++;
+        break;
       }
     }
 

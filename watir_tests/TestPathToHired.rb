@@ -64,7 +64,7 @@ class TestPathToHired < Test::Unit::TestCase
   end
 
   def browse_to_jobs
-    load_link($timeout_length){ $b.goto $site + "/browse/OPEN" }
+    load_link($timeout_length){ $b.goto $site + "/browse/projects/OPEN" }
   end
 
   def browse_home
@@ -215,7 +215,7 @@ class TestPathToHired < Test::Unit::TestCase
 #    wait_for_ajax
 
     browse_to_jobs
-    assert_true $b.div(:xpath, "//div[@id='results']/div[3]").class_name.include? 'featured highlight'
+    assert_true $b.div(:xpath, "//div[@id='project-list']/div[2]/div[1]").class_name.include? 'featured highlight'
   end
 
   def test_highlighted_job_logged_out_autofill
@@ -250,7 +250,7 @@ class TestPathToHired < Test::Unit::TestCase
 #    wait_for_ajax
 
     browse_to_jobs
-    assert_true $b.div(:xpath, "//div[@id='results']/div[3]").class_name.include? 'featured highlight'
+    assert_true $b.div(:xpath, "//div[@id='project-list']/div[2]/div[1]").class_name.include? 'featured highlight'
   end
 
   def test_highlighted_job_logged_out_different_billing
@@ -273,7 +273,7 @@ class TestPathToHired < Test::Unit::TestCase
     p2hprofile_asserts 'Canada'
 
     browse_to_jobs
-    assert_true $b.div(:xpath, "//div[@id='results']/div[3]").class_name.include? 'featured highlight'
+    assert_true $b.div(:xpath, "//div[@id='project-list']/div[2]/div[1]").class_name.include? 'featured highlight'
   end
 
   def test_free_logged_in
@@ -404,7 +404,7 @@ class TestPathToHired < Test::Unit::TestCase
 #    wait_for_ajax
 
     browse_to_jobs
-    assert_true $b.div(:xpath, "//div[@id='results']/div[3]").class_name.include? 'featured highlight'
+    assert_true $b.div(:xpath, "//div[@id='project-list']/div[2]/div[1]").class_name.include? 'featured highlight'
   end
 
   def test_verified_logged_in_verified_payment_method
@@ -627,7 +627,7 @@ class TestPathToHired < Test::Unit::TestCase
     browse_to_logout
 
     browse_to_jobs
-    $b.link(:xpath, "//div[@id='results']/div[3]/div[1]/a").click
+    $b.link(:xpath, "//div[@id='project-list']/div[2]/div[1]/div[1]/a").click
     $b.div(:id, "notification-messages").wait_until_present
     assert $b.text.include? "login"
   end
