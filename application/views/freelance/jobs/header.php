@@ -28,7 +28,7 @@
   $breadcrumbStr = '';
   foreach ($breadcrumbs as $breadcrumb)
   {
-    $url = site_url('browse/' . $breadcrumb->auto);
+    $url = site_url('browse/projects/' . $breadcrumb->url);
 
     $breadcrumbStr .= ($breadcrumbStr != '') ? ' &raquo; ' : '';
     $breadcrumbStr.= "<a href=\"$url\">{$breadcrumb->text}</a>";
@@ -54,7 +54,7 @@
     <span class="<?= $job->getStatusIcon() ?> icon-right status right">
     <? if( $job->is('pending') ): ?>
       <a href="#" class="pending-project">Project Posting is <?= $job->status() ?></a>
-      <div class = "prepend-small span-6 hidden pending-content"> Your project posting is currently being reviewed to ensure it meets our <a href="http://hiretheworld.zendesk.com/entries/20704772-the-job-moderation-process" target="HiretheWorld Help Centre">quality standards</a>. Once your project has been approved, it will appear on the <a href=<?= site_url('browse/OPEN') ?> target="_blank">Find Work</a> page. Should your project require any changes before being approved, we'll contact you.</div>
+      <div class = "prepend-small span-6 hidden pending-content"> Your project posting is currently being reviewed to ensure it meets our <a href="http://hiretheworld.zendesk.com/entries/20704772-the-job-moderation-process" target="HiretheWorld Help Centre">quality standards</a>. Once your project has been approved, it will appear on the <a href=<?= site_url('browse/projects/OPEN') ?> target="_blank">Find Work</a> page. Should your project require any changes before being approved, we'll contact you.</div>
     <? else: ?>
       Project Posting is <?= $job->status();?>
     <?endif?>

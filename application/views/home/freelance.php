@@ -20,7 +20,7 @@
 				  <div class="span-24 top">
 			      <? foreach ($projects as $index => $project): $job = $jobObject->read($project['project_job_id'])?>
 			        <div class="span-12<?=($index % 2 == 0 ? '' : ' last') ?>">
-			          <?=$job->getPosting() ?>
+			          <?=getPosting($job->systemproject()) ?>
 			        </div>
 			      <? endforeach ?>
 			    </div>

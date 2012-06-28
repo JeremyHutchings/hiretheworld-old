@@ -29,3 +29,15 @@
   padding-bottom: 15px;
   padding-right: 7px;
 }
+
+#signup-form-form .user-pass,
+#signup-form-form .user-email,
+#login-form .user-pass
+{
+  width: 150px;
+}
+
+.freelance-application-fallr-text
+{
+  display: none;
+}

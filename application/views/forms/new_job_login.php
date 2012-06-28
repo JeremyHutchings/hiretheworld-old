@@ -6,6 +6,8 @@
   <fieldset>
     <ul>
       <li class="fieldrow">
+        <label for="user_name", class="placeholder-labels hidden">Username:</label>
+        <hr class="spacer"/>
         <?= form_input( array(
           'id' => 'user_name',
           'name' => 'user_name',
@@ -15,6 +17,8 @@
         ) ) ?>
       </li>
       <li class="fieldrow under">
+        <label for="password", class="placeholder-labels hidden">Password:</label>
+        <hr class="spacer"/>
         <?= form_password( array(
           'id' => 'password',
           'name' => 'password',

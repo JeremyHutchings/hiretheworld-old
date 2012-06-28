@@ -674,7 +674,7 @@
   box-shadow: 4px 4px 10px 4px rgba(0, 0, 0, 0.4);
 
   width: 315px;
-  height: 370px;
+  height: 395px;
 }
 #signup-form h1,
 #login-form h1
@@ -749,6 +749,11 @@
   margin-top: 5px;
 }
 
+#signup-form-form .user-pass
+{
+  margin-top: 5px;
+}
+
 #new-user-form input
 {
   width: 200px;
@@ -781,4 +786,12 @@
   background: transparent url('/application/images/icon/error.png') no-repeat left -1px;
   padding-left: 20px;
   width: 80%;
+}
+
+#login-form-form hr.spacer,
+#signup-form-form hr.spacer
+{
+    clear: both;
+    visibility: hidden;
+    height: 0px;
 }
