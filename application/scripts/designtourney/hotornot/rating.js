@@ -4,10 +4,10 @@ $(function(){
   $('.rate-btn').click(function(ev)
   {
     ev.preventDefault();
-    pushEvent('Vote for Entry');
+	var rating = parseInt($(this).children('input[name="rate-value"]').val());
+    pushEvent('Vote for Entry', {'Rating':rating});
     if( !rating_clicked )
     {
-      var rating = parseInt($(this).children('input[name="rate-value"]').val());
       if(rating)
       {
         $('input[name="rating"]').val(rating);
