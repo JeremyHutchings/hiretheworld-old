@@ -75,7 +75,6 @@
     $email['modified'] = date('Y-m-d H:i:s');
     $email['subject'] = $data['subject'];
     $email['body'] = $ci->load->view('emails/email', $data, true);
-    $email['email_type'] = $data['email_type'];
 
     if (isset($data['from']))
     {
@@ -128,7 +127,7 @@
       $user->clear();
       $user->read( array('email_address'=>$email['to']) );
       if( $user->exists() )
-        $ci->db->insert('outgoing_emails', array('email_type'=>$email['email_type'], 'subject'=>$email['subject'], 'receiver_email'=>$email['to'], 'user_id'=>$user->id, 'date_sent'=>date('Y-m-d H:i:s')));
+        $ci->db->insert('outgoing_emails', array('email_type'=>$data['email_type'], 'subject'=>$email['subject'], 'receiver_email'=>$email['to'], 'user_id'=>$user->id, 'date_sent'=>date('Y-m-d H:i:s')));
     }
 
     if (count($emails) && $blank_recipient_count)
