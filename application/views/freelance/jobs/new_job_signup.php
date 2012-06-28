@@ -4,13 +4,9 @@
   <hr />
   <fieldset>
       <legend>
-          <!--[if IE]>
-        <div class="span-7">
-          <![endif]-->
+        <div class="span-7 freelance-application-fallr-text">
           Save time by logging in or signing up with Facebook:
-          <!--[if IE]>
         </div>
-          <![endif]-->
       </legend>
     <ul>
       <li class="fieldrow">

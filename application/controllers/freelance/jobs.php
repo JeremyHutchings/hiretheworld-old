@@ -715,7 +715,6 @@ class Jobs extends CI_Controller {
     $data['credits'] = $balance_credit;
     $data['fee'] = $this->budget_types->fee;
     $data['deposit'] = $this->budget_types->deposit;
-    $data['amount'] = $amount;
     $data['hasPaymentMethod'] = $hasPaymentMethod;
     $data['job_id'] = $job_id;
     $data['budgetType'] = $this->budget_types;
