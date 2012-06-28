@@ -694,7 +694,7 @@ class Jobs extends CI_Controller {
     if ( $balance_credit <= 0 ) $balance_credit = 0;
 
     // How much does the freelancer owe
-    $amount = $this->job->amount() - $balance_credit;
+    $amount = $total - $balance_credit;
     $needsToPay = $amount > 0;
 
     $hasPaymentMethod = count($this->auth_user->paymentMethods()) > 0;

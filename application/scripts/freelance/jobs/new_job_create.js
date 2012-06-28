@@ -476,6 +476,9 @@ $(function() {
                     {
                       required: true,
                       remote: $('#base_url').val() + 'validate/unique/email_address/current_user'
+                    },
+                    confirm_password: {
+                      equalTo: $('#signup-form-form input[name="password"]')
                     }
                   }
                 });
@@ -644,6 +647,9 @@ $(function() {
             {
               required: true,
               remote: $('#base_url').val() + 'validate/unique/email_address/current_user'
+            },
+            confirm_password: {
+              equalTo: $('#signup-form-form input[name="password"]')
             }
           }
         });
@@ -665,7 +671,7 @@ $(function() {
       return;
     }
 
-    if($('#signup-form-form input[name=email_address]').val().length > 0 && $('#signup-form-form input[name=password]').val().length > 0 )
+    if($('#signup-form-form input[name=email_address]').val().length > 0 && $('#signup-form-form input[name=password]').val().length > 0 && $('#signup-form-form input[name=confirm_password]').val().length > 0)
     {
       $('#signup-form-form').ajaxSubmit({
         dataType: 'json',

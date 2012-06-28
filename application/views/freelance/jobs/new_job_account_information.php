@@ -57,7 +57,7 @@
 
       <div class="span-16">By clicking Post My Project, you agree to the HiretheWorld <a href="https://<?= $this->config->item('container_bucket') ?>.s3.amazonaws.com/user_agreement.pdf" target="_blank">terms of service</a>.</div>
       <div class="span-10 prepend-top prepend-5">
-            <input type="submit" value="Post My Project" class="action-right"/>
+            <input type="submit" id="post-job" value="Post My Project" class="action-right"/>
         </div>
         <?= form_close() ?>
         </div>

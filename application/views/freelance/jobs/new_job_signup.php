@@ -27,12 +27,21 @@
       </li>
       <li class="fieldrow under">
         <?= form_password( array(
-          'id' => 'password',
+          'id' => 'signup-pass',
           'name' => 'password',
           'class' => 'required user-pass',
           'maxlength' => 60,
           'placeholder' => 'Password'
         ) ) ?>
+      </li>
+      <li class="fieldrow under">
+       <?= form_password( array(
+        'id'=>'confirm_password', 
+        'name'=>'confirm_password', 
+        'class'=>'required pass-confirm', 
+        'maxlength' => 60,
+        'placeholder'=>"Confirm Password"
+      ) ) ?>
       </li>
     </ul>
   </fieldset>

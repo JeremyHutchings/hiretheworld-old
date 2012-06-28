@@ -95,15 +95,17 @@ class TestPathToHired < Test::Unit::TestCase
 
     p2hform_fill_first_page
     p2hfirst_page_asserts
-    $b.link(:id, 'from-job-description').click
-    $b.link(:id, '7').wait_until_present
     # Post a free job
     $b.link(:id, '7').click
     wait_for_ajax
 
+    p2hsign_up
+
+    wait_for_ajax
+
     p2hform_fill_third_page 'free'
     p2hthird_page_asserts
-    $b.link(:id, 'post-job').click
+    $b.button(:id, 'post-job').click
     wait_for_ajax
 
     assert $b.text.include? 'Congratulations'
@@ -117,11 +119,14 @@ class TestPathToHired < Test::Unit::TestCase
     browse_to_new_job
 
     p2hform_fill_first_page 'good hourly'
-    p2hfirst_page_asserts
-    $b.link(:id, 'from-job-description').click
-    $b.link(:id, '8').wait_until_present
+    p2hfirst_page_asserts 'hourly'
+
     # Post a deposit job
     $b.link(:id, '8').click
+    wait_for_ajax
+
+    p2hsign_up
+
     wait_for_ajax
 
     p2hform_fill_third_page 'paid Canada'
@@ -667,28 +672,19 @@ class TestPathToHired < Test::Unit::TestCase
     assert_true multiselect_selected 'skills', 'skill that doesnt exist'
     assert_false multiselect_selected 'skills', 'I made this up'
 
-    assert_equal '300.00', $b.text_field(:id, 'budget_general').value
-    if type.include? 'private'
-      assert_true $b.radio(:id, 'private').set?
+    if type.include? 'hourly'
+      assert $b.span(:id, 'job-amount').text.include? '$13'
+    else
+      assert $b.span(:id, 'job-amount').text.include? '$300'
     end
-    if type.include? 'no_search_engine'
-      assert_true $b.checkbox(:id, 'feature[sej]').checked?
+
+    if type.include? 'private'
+      assert_true $b.checkbox(:id, 'private').set?
     end
   end
 
   def p2hthird_page_asserts type = 'free', logged_in = false
-    if( !logged_in )
-      assert_equal 'han_solo1@mailinator.com', $b.text_field(:id, 'email').value
-    end
-    if( !logged_in )
-      assert_equal 'han_solo1', $b.text_field(:xpath, "//div[contains(@class, 'registration-form')]//input[@name='user_name']").value
-    end
-    if( !logged_in )
-      assert_equal '1234', $b.text_field(:xpath, "//div[contains(@class, 'registration-form')]//input[@name='password']").value
-    end
-    if( !logged_in )
-      assert_equal '1234', $b.text_field(:name, 'confirm_password').value
-    end
+
     assert_equal '778', $b.text_field(:id, 'area_code').value
     assert_equal '1234567', $b.text_field(:id, 'number').value
 
