@@ -3,7 +3,15 @@
   <h1><img class="htw-logo" src="/application/images/htw-avatar-small.png" alt="HiretheWorld.com" />Sign Up for Free</h1>
   <hr />
   <fieldset>
-      <legend><div class="span-7">Save time by logging in or signing up with Facebook:</div></legend>
+      <legend>
+          <!--[if IE]>
+        <div class="span-7">
+          <![endif]-->
+          Save time by logging in or signing up with Facebook:
+          <!--[if IE]>
+        </div>
+          <![endif]-->
+      </legend>
     <ul>
       <li class="fieldrow">
          <a href="<?= site_url('users/fbLogin') ?>" class="fb-login">&nbsp;</a>
