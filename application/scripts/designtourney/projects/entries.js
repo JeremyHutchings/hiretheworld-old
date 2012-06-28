@@ -198,7 +198,6 @@ $(document).ready(function() {
 
     $('a.thumb-up').click(function(ev)
     {
-      pushEvent('Vote for Entry');
       ev.preventDefault();
       var entry_id = $(this).attr('id');
       var designer_id = $('input[name="designer_id"]').val();
