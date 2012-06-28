@@ -65,10 +65,10 @@ function pushEvent(event, param)
     case "Vote for Entry":
       //alert(JSON.stringify("Voted"));
       if(google) {
-        _gaq.push(['_trackEvent', 'Entries', 'Vote' ]);
+        _gaq.push(['_trackEvent', 'Entries', 'Vote', param["Rating"] ]);
       }
       if(kiss) {
-        _kmq.push(['record', 'Vote for an Entry']);
+        _kmq.push(['record', 'Vote for an Entry', JSON.stringify(param)]);
       }
       break;
 

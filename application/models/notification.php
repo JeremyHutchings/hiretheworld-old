@@ -1156,7 +1156,7 @@ class Notification extends BaseModel
         return 'http://hiretheworld.zendesk.com/entries/20249796-job-posting-rules';
         break;
       case '54':
-        return site_url('freelance/jobs/browse-by-category/');
+        return site_url('browse/projects');
         break;
       case '58':
         $ci = &get_instance();
@@ -1585,6 +1585,7 @@ class Notification extends BaseModel
     if($attach)
       $data['attachment'] = './application/files/How_to_get_more_Designs.pdf';
     //Pre-event log already handled as 50004
+    $project->logMessage(project::$_LOG_TYPES['new_project']);
 
     $this->event('28', $project->site(), $data);
   }

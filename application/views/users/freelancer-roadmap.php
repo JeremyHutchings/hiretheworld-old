@@ -16,7 +16,7 @@
           <br/>The best way to get started is to use the "Find Work" button below. Happy Hunting!
         </h4>
       </div>
-      <a class="action large" href="<?= site_url('browse') ?>" title="Browse Projects and Contests">Find Work</a>
+      <a class="action large" href="<?= site_url('browse/projects') ?>" title="Browse Projects and Contests">Find Work</a>
       <hr class="space" />
     </div>
   </div>
