@@ -583,7 +583,6 @@ class bp_sort extends BaseModel
               switch ($field)
               {
                 case 'uf':
-                  // percentage mode
                   $expr = "SUM(COALESCE($table.user_flag, 0))";
                   break;
                 case 'puf':
@@ -591,7 +590,6 @@ class bp_sort extends BaseModel
                   $expr = "(SUM(COALESCE($table.user_flag, 0)) / " . count($this->_skills) . ")";
                   break;
                 case 'ufe':
-                  // percentage mode
                   $expr = "SUM(COALESCE($table.user_featured, 0))";
                   break;
                 case 'pufe':
@@ -599,7 +597,6 @@ class bp_sort extends BaseModel
                   $expr = "(SUM(COALESCE($table.user_featured, 0)) / " . count($this->_skills) . ")";
                   break;
                 case 'pf':
-                  // percentage mode
                   $expr = "SUM(COALESCE($table.paid_flag, 0))";
                   break;
                 case 'ppf':
@@ -607,7 +604,6 @@ class bp_sort extends BaseModel
                   $expr = "(SUM(COALESCE($table.paid_flag, 0)) / " . count($this->_skills) . ")";
                   break;
                 case 'bf':
-                  // percentage mode
                   $expr = "SUM(COALESCE($table.both_flag, 0))";
                   break;
                 case 'pbf':
