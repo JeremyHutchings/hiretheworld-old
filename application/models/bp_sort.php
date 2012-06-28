@@ -292,6 +292,9 @@ class bp_sort extends BaseModel
       $this->_categories = array();
     }
 
+    // sanitize array to make sure we only get integers
+    $temp = implode(',', $this->_categories);
+    $this->_categories = preg_split('\D', $temp, -1, PREG_SPLIT_NO_EMPTY);
   }
 
   /**
@@ -341,6 +344,9 @@ class bp_sort extends BaseModel
       $this->_skills = array();
     }
 
+    // sanitize array to make sure we only get integers
+    $temp = implode(',', $this->_skills);
+    $this->_skills = preg_split('\D', $temp, -1, PREG_SPLIT_NO_EMPTY);
   }
 
   /**
@@ -495,10 +501,6 @@ class bp_sort extends BaseModel
           break;
         }
 
-      }
-      else
-      {
-        continue;
       }
 
     }
