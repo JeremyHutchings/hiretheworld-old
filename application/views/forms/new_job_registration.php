@@ -17,10 +17,6 @@
 
 <? if( empty($this->auth_user->email_address) || !$this->auth_user->address()->country()->exists() || empty($this->auth_user->address()->phone_number) || empty($this->auth_user->first_name) || empty($this->auth_user->last_name)): ?>
   <div class="registration-form span-10 container prepend-top">
-    <div class="span-10">
-      <h3>Contact Details</h3>
-      <p>It looks like this is your first time visiting HiretheWorld, so we'll need a few pieces of information before we post your project:</p>
-    </div>
     <? if( empty($this->auth_user->email_address)) : ?>
       <?= form_input( array('name'=>'email', 'value' => set_value('email'), 'class'=>'required account-info email nosave', 'placeholder' => 'Email Address', 'id'=>'email') ) ?>
     <? endif ?>
@@ -35,6 +31,10 @@
     <? endif ?>
 
     <div id="registration-info" class="span-10 <?= $needsToPay ? 'hidden' : '' ?>">
+      <div class="span-10">
+        <h3>Contact Details</h3>
+        <p>It looks like this is your first time visiting HiretheWorld, so we'll need a few pieces of information before we post your project:</p>
+      </div>
       <? if(empty($this->auth_user->first_name) || empty($this->auth_user->last_name)) :?>
         <?= form_input( array('name'=>'first_name', 'value' => set_value('first_name', $this->auth_user->first_name), 'class'=>'required account-info nosave', 'placeholder'=>'First Name') ) ?>
         <?= form_input( array('name'=>'last_name', 'value' => set_value('last_name', $this->auth_user->last_name), 'class'=>'required account-info nosave', 'placeholder'=>'Last Name') ) ?>

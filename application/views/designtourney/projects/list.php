@@ -13,7 +13,7 @@
           </div>
         <? endif ?>
         <div class="span-14 last">
-          <a href="<?= site_url('browse/Design-Contests~(DESIGN)') ?>" class="font-white">Show All Open and Closed Design Contests</a>
+          <a href="<?= site_url('browse/projects/DESIGN') ?>" class="font-white">Show All Open and Closed Design Contests</a>
         </div>
       <? else: ?>
         <? if( $projectTypeObject->exists() ): ?>
@@ -22,7 +22,7 @@
           </div>
         <? endif ?>
         <div class="span-14 last">
-          <a href="<?= site_url('browse/Design-Contests~(DESIGN)') ?>" class="font-white">Show All Open Design Contests</a>
+          <a href="<?= site_url('browse/projects/DESIGN') ?>" class="font-white">Show All Open Design Contests</a>
         </div>
       <? endif ?>
       <? if( !$this->auth_user->loggedIn() ): ?>

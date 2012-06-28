@@ -263,7 +263,8 @@ select KM_LAST_RAN, KM_PERSON, `Is Employer`, KM_TIME from
   WHERE
   users.exclude_from_analytics = 0 AND
   -- system_log.id > $KM_LAST_RAN_FOR_THIS_QUERY AND
-  system_log.object_type = 2 AND system_log.message_type = 109
+  system_log.object_type = 2 AND system_log.message_type = 10
+  GROUP BY dt_projects.id
 ) as a
 ;
 
@@ -464,6 +465,7 @@ WHERE
 users.exclude_from_analytics = 0 AND
 -- system_log.id > $KM_LAST_RAN_FOR_THIS_QUERY AND
 system_log.object_type = 2 AND system_log.message_type = 10
+GROUP BY dt_projects.id
 ;
 
 -- Event Name: Message Sent During Negotiation
@@ -636,13 +638,14 @@ users.exclude_from_analytics = 0
 -- Event Name: Chose their Destiny
 
 -- Doing one of these three things makes you 'Activated'
-select KM_LAST_RAN, KM_PERSON, KM_TIME from
+select KM_LAST_RAN, KM_PERSON, KM_TIME, Destiny from
 (
 -- Choosing to be an employer (Starting a job or contest)
 SELECT
 system_log.id AS KM_LAST_RAN,
 users.user_name AS KM_PERSON,
-unix_timestamp(convert_tz(system_log.`modified`, 'America/Vancouver', 'UTC')) AS KM_TIME
+unix_timestamp(convert_tz(system_log.`modified`, 'America/Vancouver', 'UTC')) AS KM_TIME,
+'Employer' as Destiny
 FROM system_log
 inner join fr_jobs on system_log.object_key = fr_jobs.id
 inner join users on fr_jobs.owner_id = users.id
@@ -656,14 +659,16 @@ UNION ALL
 SELECT
 system_log.id AS KM_LAST_RAN,
 users.user_name AS KM_PERSON,
-unix_timestamp(convert_tz(system_log.`modified`, 'America/Vancouver', 'UTC')) AS KM_TIME
+unix_timestamp(convert_tz(system_log.`modified`, 'America/Vancouver', 'UTC')) AS KM_TIME,
+'Employer' as Destiny
 FROM system_log
 inner join dt_projects on system_log.object_key = dt_projects.id
 inner join users on dt_projects.owner_id = users.id
 WHERE
 -- system_log.id > $KM_LAST_RAN_FOR_THIS_QUERY AND
 users.exclude_from_analytics = 0 AND
-system_log.object_type = 2 AND system_log.message_type = 109
+system_log.object_type = 2 AND system_log.message_type = 10
+GROUP BY dt_projects.id
 
 UNION ALL
 
@@ -671,7 +676,8 @@ UNION ALL
 SELECT
 system_log.id AS KM_LAST_RAN,
 users.user_name AS KM_PERSON,
-unix_timestamp(convert_tz(system_log.`modified`, 'America/Vancouver', 'UTC')) AS KM_TIME
+unix_timestamp(convert_tz(system_log.`modified`, 'America/Vancouver', 'UTC')) AS KM_TIME,
+'Freelancer' as Destiny
 FROM system_log
 inner join users on system_log.object_key = users.id
 WHERE

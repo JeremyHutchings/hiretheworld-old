@@ -477,13 +477,12 @@ $(function() {
                     {
                       required: true,
                       remote: $('#base_url').val() + 'validate/unique/email_address/current_user'
+                    },
+                    confirm_password: {
+                      equalTo: $('#signup-form-form input[name="password"]')
                     }
                   }
                 });
-
-                // Make sure the email address field is not focused on by default
-                $('#email_address').blur();
-                notsuck($('#email_address'));
               },
               onClose: function()
               {
@@ -622,9 +621,6 @@ $(function() {
       onShow: function()
       {
         $('#login-form-form').validate();
-
-        // Take the focus away from the input box so people can see the placeholder
-        $('#user_name').blur();
       }
     });
     ev.preventDefault();
@@ -645,13 +641,12 @@ $(function() {
             {
               required: true,
               remote: $('#base_url').val() + 'validate/unique/email_address/current_user'
+            },
+            confirm_password: {
+              equalTo: $('#signup-form-form input[name="password"]')
             }
           }
         });
-
-        // Don't focus on the email by default
-        $('#email_address').blur();
-        notsuck($('#email_address'));
       }
     });
 
@@ -666,7 +661,7 @@ $(function() {
       return;
     }
 
-    if($('#signup-form-form input[name=email_address]').val().length > 0 && $('#signup-form-form input[name=password]').val().length > 0 )
+    if($('#signup-form-form input[name=email_address]').val().length > 0 && $('#signup-form-form input[name=password]').val().length > 0 && $('#signup-form-form input[name=confirm_password]').val().length > 0)
     {
       $('#signup-form-form').ajaxSubmit({
         dataType: 'json',
