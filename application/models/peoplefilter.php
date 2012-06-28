@@ -26,10 +26,17 @@ class PeopleFilter extends BaseModel
   var $min_hourly;
   /** @var integer */
   var $max_hourly;
+  /** @var string */
+  var $search_term;
+  /** @var datetime */
+  var $created;
 
   // Any NON-DB Attribute MUST start with _
   /** @var string table name */
   var $_table;
+
+  var $_bp_categories;
+  var $_bp_skills;
 
   /**
    * calls parent constructor to construct a table named expenses
@@ -53,7 +60,7 @@ class PeopleFilter extends BaseModel
   {
     /*Checks if all categories is checked, and if it is, loads the skills, if any, in the all categories skill box
     * Otherwise, iterates through list of categories selected and if they have skills selected, add the skills to the skill list
-    * and if no skills are selected, add the category to the category list. Then do a where category in category list OR skills in skill list. 
+    * and if no skills are selected, add the category to the category list. Then do a where category in category list OR skills in skill list.
     * This is so, when you select a category box and pick skills, it no longer adds every user with skills in that category anymore */
     if(!empty($this->categories))
     {
@@ -78,17 +85,20 @@ class PeopleFilter extends BaseModel
         }
         if(empty($skill_ids))
         {
-          $this->db->where_in('bp_skills.category_id', $category_ids);
+          $this->db->where_in('bp_categories.category_id', $category_ids);
         }
         else
         {
           if(empty($category_ids))
             $this->db->where_in('users_skills.skill_id', $skill_ids);
           else
-            $this->db->where('(bp_skills.category_id IN ('.implode(',', $category_ids).') OR users_skills.skill_id IN ('.implode(',', $skill_ids).'))');
+            $this->db->where('(bp_categories.category_id IN ('.implode(',', $category_ids).') OR users_skills.skill_id IN ('.implode(',', $skill_ids).'))');
         }
       }
     }
+
+    $this->_bp_categories = (empty($category_ids)) ? null : $category_ids;
+    $this->_bp_skills = (empty($skill_ids)) ? null : $skill_ids;
 
     if(!empty($this->min_hourly) && $this->min_hourly > 1)
       $this->db->where('hourly_rate >=', $this->min_hourly);
@@ -98,6 +108,18 @@ class PeopleFilter extends BaseModel
 
     if(!empty($this->countries))
       $this->db->where_in('country_id', array_keys(json_decode($this->countries, true)));
+
+    if(!empty($this->search_term))
+    {
+      $query = array();
+      foreach (explode(' ', str_replace('-', ' ', $this->search_term)) as $term) {
+        $term = preg_replace('/\W/', '', $term);
+        $query[] = 'bp_search_terms.search_terms LIKE "%'.$term.'%"';
+      }
+
+      if(!empty($query))
+        $this->db->where('('.implode(' AND ', $query).')');
+    }
 
   }
 
@@ -109,8 +131,9 @@ class PeopleFilter extends BaseModel
   protected function filterJoins()
   {
     return $this->db->join('bp_addresses', 'bp_user_stats.user_id = bp_addresses.user_id', 'left')
-      ->join('bp_skills', 'bp_user_stats.user_id = bp_skills.user_id', 'left')
+      ->join('bp_categories', 'bp_user_stats.user_id = bp_categories.user_id', 'left')
       ->join('users_skills', 'bp_user_stats.user_id = users_skills.user_id', 'left')
+      ->join('bp_search_terms', 'bp_user_stats.user_id = bp_search_terms.user_id')
       ->where(array('has_avatar' => 1, 'has_blurb' => 1))
       ->from('bp_user_stats');
   }
@@ -124,11 +147,19 @@ class PeopleFilter extends BaseModel
   */
   public function getUsers($offset = null, $limit = 10)
   {
+    $ci = &get_instance();
+    $bp_sort = $ci->load->model_temp('bp_sort', true);
+
+    // setSearchSkills needs to be called first because it does its own
+    // database queries, and we don't want to conflict with filterDB
+    $bp_sort->setSearchSkills($this->search_term);
+
     $this->filterDB();
     $this->filterJoins()->select('DISTINCT bp_user_stats.user_id', false);
 
-    $ci = &get_instance();
-    $bp_sort = $ci->load->model_temp('bp_sort', true);
+    $bp_sort->setCategories($this->_bp_categories);
+    $bp_sort->setSkills($this->_bp_skills, true);
+
     $bp_sort->initProfile('overall');
 
     $result = $bp_sort->runSort($offset, $limit);
@@ -149,23 +180,32 @@ class PeopleFilter extends BaseModel
   /**
    * automatically create a filter based on category, skills or country
    *
-   *
    * @return boolean true if automatic filter was applied
    */
   private function autoFilter($name)
   {
-    $this->name = $name;
     $ci = &get_instance();
-
-    $tempCountry = $ci->load->model_temp('Country', true);
 
     $name = html_entity_decode($name);
 
+    $typedName = explode('-', $name, 2);
+
+    switch ($typedName[0]) {
+        case 'search':
+        if(empty($typedName[1]))
+          return false;
+        $this->search_term = str_replace('-', ' ', $typedName[1]);
+        $this->categories = json_encode(array('all' => 'all'));
+        return true;
+        break;
+    }
+
+    $tempCountry = $ci->load->model_temp('Country', true);
     $country = $tempCountry->get(array('name' => str_replace('-', ' ', $name)));
     if(!empty($country))
     {
-      $this->categories = json_encode(array('all' => 1));
-      $this->countries = json_encode(array($country[0]->id => 1));
+      $this->categories = json_encode(array('all' => 'all'));
+      $this->countries = json_encode(array($country[0]->id => $country[0]->id));
       return true;
     }
 
@@ -173,7 +213,7 @@ class PeopleFilter extends BaseModel
     $category = $tempCategory->get(array('category_url' => $name));
     if(!empty($category))
     {
-      $this->categories = json_encode(array($category[0]->id => 1));
+      $this->categories = json_encode(array($category[0]->id => $category[0]->id));
       return true;
     }
 
@@ -183,22 +223,18 @@ class PeopleFilter extends BaseModel
     {
       if($ci->db->select('count(*) AS cnt')->where(array('id' => $skill[0]->category_id, 'fr_ready' => 1))->get('categories')->row()->cnt > 0)
       {
-        $this->categories = json_encode(array($skill[0]->category_id => 1));
-        $this->skills = json_encode(array($skill[0]->category_id => array($skill[0]->id => 1)));
+        $this->categories = json_encode(array($skill[0]->category_id => $skill[0]->category_id));
+        $this->skills = json_encode(array($skill[0]->category_id => array($skill[0]->id => $skill[0]->id)));
       }
       else
       {
-        $this->categories = json_encode(array('all' => 1));
-        $this->skills = json_encode(array('all' => array($skill[0]->id => 1)));
+        $this->categories = json_encode(array('all' => 'all'));
+        $this->skills = json_encode(array('all' => array($skill[0]->id => $skill[0]->id)));
       }
       return true;
     }
-    else
-    {
-      $this->name = 'ALL';
-      $this->categories = json_encode(array('all' => 1));
-      return false;
-    }
+
+    return false;
   }
 
   /**
@@ -212,16 +248,28 @@ class PeopleFilter extends BaseModel
    */
   public function defaultFilter($name = null)
   {
-    if(!empty($name) && strtoupper($name) != $name)
-    {
-      $this->autoFilter($name);
+    if(!empty($name) && strtoupper($name) != $name && $this->autoFilter($name))
+      return $this;
+
+    $this->name = $name;
+    //add different default fitlers here
+    switch ($name) {
+      default:
+        $this->categories = json_encode(array('all' => 'all'));
+        break;
     }
-    else
-    {
-      $this->name = 'ALL';
-      $this->categories = json_encode(array('all' => 1));
-    }
+
     return $this;
+  }
+
+  /**
+  * Returns true if this is the default filter
+  *
+  * @return Bool true if default filter
+  **/
+  private function isDefault()
+  {
+    return ($this->categories == json_encode(array('all' => 'all')) && empty($this->skills) && empty($this->countries) && empty($this->search_term) && empty($this->min_hourly) && (empty($this->max_hourly) || $this->max_hourly == 200));
   }
 
   /**
@@ -236,11 +284,11 @@ class PeopleFilter extends BaseModel
   {
     if(!empty($post['all_categories']))
     {
-      $this->categories = json_encode(array('all' => 1));
+      $this->categories = json_encode(array('all' => 'all'));
       if(!empty($post['all_skills']))
       {
         foreach ($post['all_skills'] as $skill_id) {
-          $skills['all'][$skill_id] = 1;
+          $skills['all'][$skill_id] = $skill_id;
         }
       }
     }
@@ -254,7 +302,7 @@ class PeopleFilter extends BaseModel
           if(!empty($post['skills'][$category_id]))
           {
             foreach ($post['skills'][$category_id] as $skill_id) {
-              $skills[$category_id][$skill_id] = 1;
+              $skills[$category_id][$skill_id] = $skill_id;
             }
           }
         }
@@ -262,9 +310,7 @@ class PeopleFilter extends BaseModel
     }
 
     if(!empty($skills))
-    {
       $this->skills = json_encode($skills);
-    }
 
     if(!empty($post['hourly_range']))
     {
@@ -276,10 +322,21 @@ class PeopleFilter extends BaseModel
     if(!empty($post['countries']))
     {
       foreach ($post['countries'] as $country_id) {
-        $countries[$country_id] = 1;
+        $countries[$country_id] = $country_id;
       }
       $this->countries = json_encode($countries);
     }
+
+    if(!empty($post['search-term']))
+      $this->search_term = str_replace('-', ' ', $post['search-term']);
+
+    if(!empty($post['user_id']))
+      $this->user_id = $post['user_id'];
+
+    $this->created = date('Y-m-d H:i:s');
+
+    if(!$this->isDefault())
+      $this->save();
 
     return $this;
   }
