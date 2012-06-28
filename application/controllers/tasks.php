@@ -31,7 +31,7 @@ class Tasks extends CI_Controller {
         'smtp_port' => 465,
         'smtp_user' => 'sendmail@hiretheworld.com',
         'smtp_pass' => 'i~Vd=d{tJWgS',
-        'mailtype'=>'html',
+        'mailtype' => 'html',
         'newline' => "\r\n"
       );
     }

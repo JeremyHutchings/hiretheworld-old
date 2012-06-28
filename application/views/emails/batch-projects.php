@@ -14,6 +14,14 @@
     {
       $userfilter->readUserFilter($user->user_name, $filterName);
       $catList = json_decode($userfilter->subcategory_list_freelance, true);
+
+      // catlist might not be valid anymore, so detect for it and continue
+      // if it's not valid
+      if (empty($catList))
+      {
+        continue;
+      }
+
       foreach ($catList as $key => $value)
       {
         if($key==0)
@@ -70,6 +78,13 @@
       $budgetLabel = 'Budget';
 
       $budget = $proj->obj->budget == null ? 'Flexible' : money($proj->project_total, true);
+
+      // breadcrumbs->text might not be valid anymore because of the
+      // categories --> skills change
+      if (empty($breadcrumbs[1]->text))
+      {
+        continue;
+      }
 
       $categories[$breadcrumbs[1]->text]['count']+=1;
 
