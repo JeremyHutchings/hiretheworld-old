@@ -89,7 +89,7 @@
         <?= form_input( array('name'=>'postalCode', 'id'=>'postalCode', 'value' => set_value('postalCode', $this->auth_user->address()->zip_code), 'placeholder' => 'Postal Code', 'class'=>'required needed nosave account-info cc-info', 'tabindex' => 10) ) ?>
         <div id="province_input_div">
           <? if(count($provinces) > 0): ?>
-            <?= form_dropdown( 'provinceCode', $provinces, $province, 'class="needed nosave account-info" tabindex="11"') ?>
+            <?= form_dropdown( 'provinceCode', $provinces, $province, 'class="required needed nosave account-info" tabindex="11"') ?>
           <? else: ?>
             <?= form_input( array('name'=>'state', 'value' => set_value('state'), 'class'=>'account-info', 'placeholder' => 'Province/State', 'tabindex' => 11) ) ?>
           <? endif ?>
@@ -101,9 +101,9 @@
     <legend>Phone Number &amp; Email</legend>
     <ul>
       <li class="fieldrow">
-        <?= form_input('country_code', set_value('country_code'), 'class="needed country-code digits" id="country_code" placeholder="Country Code" tabindex="12"'); ?>
-        <?= form_input('area_code', set_value('area_code'), 'class="needed area-code digits" id="area_code" placeholder="Area Code" tabindex="13"'); ?>
-        <?= form_input('local_number', set_value('local_number'), 'class="needed local-number digits" id="number" placeholder="Local Number" tabindex="14"'); ?>
+        <?= form_input('country_code', set_value('country_code'), 'class="required needed country-code digits" id="country_code" placeholder="Country Code" tabindex="12"'); ?>
+        <?= form_input('area_code', set_value('area_code'), 'class="required needed area-code digits" id="area_code" placeholder="Area Code" tabindex="13"'); ?>
+        <?= form_input('local_number', set_value('local_number'), 'class="required needed local-number digits" id="number" placeholder="Local Number" tabindex="14"'); ?>
         <?= form_hidden('phone', ''); ?>
       </li>
       <li class="fieldrow under">
