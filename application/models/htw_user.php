@@ -1351,6 +1351,7 @@ class HTW_User extends BaseModel
     {
       $this->load->model('country');
 
+      // full names are split such that last word is last name, and rest is first name
       if(!empty($name) && empty($this->first_name) && empty($this->last_name))
       {
         $this->first_name = implode(' ',explode(' ', $name, -1));
