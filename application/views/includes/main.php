@@ -74,7 +74,7 @@
 <!-- Header Ends -->
 
     <?
-      if($_SERVER['REMOTE_ADDR'] != '24.84.201.210' && ENVIRONMENT == 'production' )
+      if( ($_SERVER['REMOTE_ADDR'] != '24.84.201.210' && ENVIRONMENT == 'production') || ($_SERVER['REMOTE_ADDR'] = '24.84.201.210' && ENVIRONMENT == 'development') )
       {
         // stack of events
         $events = array();
