@@ -42,7 +42,11 @@
             </p>
           </div>
         </div>
-        <a href="<?= site_url('freelance/jobs/new_job/0/'.$skill_id) ?>" class="btn-project action align-right large wide">Start a Project</a><br/>
+        <? if(!empty($skill_id)): ?>
+          <a href="<?= site_url('freelance/jobs/new_job/0/'.$skill_id) ?>" class="btn-project action align-right large wide">Start a Project</a><br/>
+        <? else: ?>
+          <a href="<?= site_url('freelance/jobs/create') ?>" class="btn-project action align-right large wide">Start a Project</a><br/>
+        <? endif ?>
       </div>
     </div>
 
@@ -69,7 +73,11 @@
         <? endforeach ?>
       </div>
       <div class="span-24 freelancer-btns">
-        <a class="action silver medium browse span-6" href="<?= site_url('browse/people') ?>">Browse Freelancers</a><a class="span-6 action medium" href="<?= site_url('freelance/jobs/new_job/0/'.$skill_id) ?>">Start a Project</a>
+        <? if(!empty($skill_id)): ?>
+          <a class="action silver medium browse span-6" href="<?= site_url('browse/people') ?>">Browse Freelancers</a><a class="span-6 action medium" href="<?= site_url('freelance/jobs/new_job/0/'.$skill_id) ?>">Start a Project</a>
+        <? else: ?>
+          <a class="action silver medium browse span-6" href="<?= site_url('browse/people') ?>">Browse Freelancers</a><a class="span-6 action medium" href="<?= site_url('freelance/jobs/create') ?>">Start a Project</a>
+        <? endif ?>
       </div>
     </div>
 
