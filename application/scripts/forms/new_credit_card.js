@@ -79,17 +79,24 @@ $(function()
   $('input[name="CVDNumber"]').keyup(function() { validateInputCharacters($('input[name="CVDNumber"]'), /[^\d]/g) });
   $('input[name="postalCode"]').keyup(function() { validateInputCharacters($('input[name="postalCode"]'), /[^\da-zA-Z\- ]/g) });
 
-  $('.partialphone').live('change', function() 
+  $('.partialphone').live('change', function()
     {
       if(!($(this).attr('name') == 'registration_country_code' && $('input[name="registration_area_code"]').val() == '' && $('input[name="registration_number"]').val() == '')
         && !($(this).attr('name') == 'country_code' && $('input[name="area_code"]').val() == '' && $('input[name="number"]').val() == ''))
       {
-        $('.partialphone:visible').valid(); 
+        $('.partialphone:visible').valid();
       }
     });
   $('input[name="country_code"]').keyup(function() { validateInputCharacters($('input[name="country_code"]'), /[^\d]/g) });
   $('input[name="area_code"]').keyup(function() { validateInputCharacters($('input[name="area_code"]'), /[^\d]/g) });
   $('input[name="number"]').keyup(function() { validateInputCharacters($('input[name="number"]'), /[^\d]/g) });
+
+  // This is done because IE doesn't call the change handler properly.  This ensures that
+  // the phone number is generated correctly.
+  $('div.add-credit-card-form').parents('form').live('submit', function(ev) {
+    $('input[name="number"]').change();
+    setTimeout(function() { return true; }, 100);
+  });
 
   // Get the estimated charge with tax
   $('select[name="countryCode"], select[name="paypal-country"], select[name="provinceCode"], select[name="paypal-province"]').live('change', function(ev) {
@@ -150,9 +157,6 @@ $(function()
         $('#paypal_province_input_div').append('<div class="span-4 left first">'+label+'</div>');
         $('#paypal_province_input_div').find('label').append('<span style="color: red;"> *</span>');
         $('#paypal_province_input_div').append(select);
-
-        console.log(ipcon);
-        console.log($('select[name="countryCode"]').val());
 
         if( ipcon == $('select[name="countryCode"]').val() )
         {

@@ -3,11 +3,19 @@
 // Push Kissmetric: _kmq.push(['record', action, params]);
 
 var logged_in = false;
+var google = true;
+var kiss = true;
 
 function pushEvent(event, param)
 {
-  if(typeof _gaq == "undefined")
-    return;
+  if(typeof _gaq == "undefined"){
+    google = false;
+  }
+
+
+  if(typeof _kmq == "undefined"){
+    kiss = false;
+  }
 
   switch(event)
   {
@@ -16,51 +24,75 @@ function pushEvent(event, param)
       if(!logged_in)
       {
         //alert("Logged in");
-        _gaq.push(['_setCustomVar', 1, 'Logged in status', 'Yes', 2]);
-        logged_in = true;
+        if(google) {
+          _gaq.push(['_setCustomVar', 1, 'Logged in status', 'Yes', 2]);
+          logged_in = true;
+        }
       }
       break;
 
     // User logouts
     case "Logout":
         //alert("Logged out");
-        _gaq.push(['_setCustomVar', 1, 'Logged in status', 'No', 2]);
+        if(google) {
+          _gaq.push(['_setCustomVar', 1, 'Logged in status', 'No', 2]);
+        }
       break;
 
     // Start Design Contest
     case "Start Design Contest":
       //alert(JSON.stringify(param));
-      _gaq.push(['_trackEvent', 'Design Contest', "Start", param["Contest Type"], param["Total Value"] ]);
-      _kmq.push(['record', 'Start Design Contest', JSON.stringify(param)]);
+      if(google) {
+        _gaq.push(['_trackEvent', 'Design Contest', "Start", param["Contest Type"], param["Total Value"] ]);
+      }
+      if(kiss) {
+        _kmq.push(['record', 'Start Design Contest', JSON.stringify(param)]);
+      }
       break;
 
     // Post a Project
     case "Post Project":
       //alert(JSON.stringify(param));
-      _gaq.push(['_trackEvent', 'Project', 'Start', param["Category"] + " - " + param["Subcategory"] + " - " + param["Job Type"], param["Amount"] ]);
-      _kmq.push(['record', 'Post Project', JSON.stringify(param)]);
+      if(google) {
+        _gaq.push(['_trackEvent', 'Project', 'Start', param["Category"] + " - " + param["Job Type"], param["Amount"] ]);
+      }
+      if(kiss) {
+        _kmq.push(['record', 'Post Project', JSON.stringify(param)]);
+      }
       break;
 
     // Votes on a Contest
     case "Vote for Entry":
       //alert(JSON.stringify("Voted"));
-      _gaq.push(['_trackEvent', 'Entries', 'Vote' ]);
-      _kmq.push(['record', 'Vote for an Entry']);
+      if(google) {
+        _gaq.push(['_trackEvent', 'Entries', 'Vote', param["Rating"] ]);
+      }
+      if(kiss) {
+        _kmq.push(['record', 'Vote for an Entry', JSON.stringify(param)]);
+      }
       break;
 
     // Rates an entry
     case "Rate an Entry":
       //alert(JSON.stringify(param));
-      _gaq.push(['_trackEvent', 'Entries', 'Rate', '' , param['Amount'] ]);
-      _kmq.push(['record', 'Rate an Entry', JSON.stringify(param)]);
+      if(google) {
+        _gaq.push(['_trackEvent', 'Entries', 'Rate', '' , param['Amount'] ]);
+      }
+      if(kiss) {
+        _kmq.push(['record', 'Rate an Entry', JSON.stringify(param)]);
+      }
       break;
 
     // Pays us Money
     case "Payment":
       //alert(JSON.stringify(param));
-      _gaq.push(['_trackEvent', 'Payment', param['Type'], param['Subtype'], param['Amount']]);
-      _kmq.push(['record', 'Payment', JSON.stringify(param)]);
+      if(google) {
+        _gaq.push(['_trackEvent', 'Payment', param['Type'], param['Subtype'], param['Amount']]);
+      }
+      if(kiss) {
+        _kmq.push(['record', 'Payment', JSON.stringify(param)]);
       //_kmq.push(['record', 'Billed', JSON.stringify(param)]);
+      }
       break;
   }
 }
