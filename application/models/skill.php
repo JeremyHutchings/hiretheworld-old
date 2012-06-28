@@ -40,12 +40,21 @@ class Skill extends BaseModel
    * Returns the skill with the name $name.
    *
    * @param string $name : The name used to read the skill entry
-   *
-   * @return @todo
    */
   public function readByName($name)
   {
     $result = $this->db->from($this->_table)->where('name', $name)->get()->row_array();
+    $this->populate($result);
+  }
+
+  /**
+   * Returns the skill with skill_url $name
+   *
+   * @param string
+   */
+  public function readByUrl($name)
+  {
+    $result = $this->db->from($this->_table)->where('skill_url', $name)->get()->row_array();
     $this->populate($result);
   }
 
@@ -143,8 +152,8 @@ class Skill extends BaseModel
     return $this->$index;
   }
 
-	public function validateChild()
-	{
+  public function validateChild()
+  {
     $valid = true;
     if( !$this->_ov->valid_id_not_required( $this->id ) )
     {
@@ -167,7 +176,7 @@ class Skill extends BaseModel
       $valid = false;
     }
     return $valid;
-	}
+  }
 
   public function setSkillURL()
   {
