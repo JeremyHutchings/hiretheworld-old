@@ -18,6 +18,31 @@
   // echo $assets['site'];
   // echo $assets['path'];
 
+  if ($output_analytics_dev) {
+  ?>
+    <script type="text/javascript">
+    //<![CDATA[
+      var _kmq = _kmq || [];
+      <? if (ENVIRONMENT == 'development'): ?>var _kmk = _kmk || '8c6c23264e6f706bc7b28fcb45d2a94188f05723';<? endif ?>
+
+      function _kms(u){
+        setTimeout(function(){
+          var d = document, f = d.getElementsByTagName('script')[0],
+          s = d.createElement('script');
+          s.type = 'text/javascript'; s.async = true; s.src = u;
+          f.parentNode.insertBefore(s, f);
+        }, 1);
+      }
+      _kms('//i.kissmetrics.com/i.js');
+      _kms('//doug1izaerwt3.cloudfront.net/' + _kmk + '.1.js');
+
+      <? if ($this->auth_user->loggedIn()): ?>_kmq.push(['identify', '<?= $this->auth_user->user_name?>']);
+      <? endif ?>
+    //]]>
+    </script>
+  <?
+  }
+
   if ($output_analytics) {
     // Output any conversion codes or events set by controllers
     $head_top_code = $this->session->flashdata('head_top_code');
@@ -49,31 +74,6 @@
       //]]>
       </script>
     <?
-
-    if ($output_analytics_dev) {
-    ?>
-      <script type="text/javascript">
-      //<![CDATA[
-        var _kmq = _kmq || [];
-        <? if (ENVIRONMENT == 'development'): ?>var _kmk = _kmk || '8c6c23264e6f706bc7b28fcb45d2a94188f05723';<? endif ?>
-
-        function _kms(u){
-          setTimeout(function(){
-            var d = document, f = d.getElementsByTagName('script')[0],
-            s = d.createElement('script');
-            s.type = 'text/javascript'; s.async = true; s.src = u;
-            f.parentNode.insertBefore(s, f);
-          }, 1);
-        }
-        _kms('//i.kissmetrics.com/i.js');
-        _kms('//doug1izaerwt3.cloudfront.net/' + _kmk + '.1.js');
-
-        <? if ($this->auth_user->loggedIn()): ?>_kmq.push(['identify', '<?= $this->auth_user->user_name?>']);
-        <? endif ?>
-      //]]>
-      </script>
-    <?
-    }
 
     // Output any site/page specific head top analytics code
     switch ($assets['site']) {
