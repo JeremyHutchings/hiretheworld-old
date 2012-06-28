@@ -87,6 +87,7 @@ class Entries extends CI_Controller {
       $data['provinces'] = prepare_for_dropdown($data['provinces'], 'name', 'code');
     }
 
+    $data['numberOfEntriesToday'] = $this->auth_user->entriesPerProject($this->project, true);
     $data['comments'] = $this->project->comments();
     $data['author'] = $this->author;
     $data['entryObject'] = $this->entry;
@@ -325,7 +326,7 @@ class Entries extends CI_Controller {
       $data['page'] = 'entries';
       $data['mktBanner'] = false;
 
-      $data['canonical'] = current_url();
+      $data['canonical'] = current_page();
       $data['assets'] = get_assets('entries/view');
       // $data['robots'] = 'noindex';
       $data['view'] = 'entries/view';

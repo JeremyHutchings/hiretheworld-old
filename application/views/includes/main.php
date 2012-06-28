@@ -36,7 +36,7 @@
     <? else: ?>
     <meta property="og:type" content="website" />
     <? endif ?>
-    <meta property="og:url" content="<?= current_url() ?>" />
+    <meta property="og:url" content="<?= current_page() ?>" />
     <meta property="og:site_name" content="HiretheWorld" />
     <meta property="og:description" content="<?= !empty($og_description)? $og_description : $page_description ?>" />
     <? $fb_config = config_item('facebook'); ?>
@@ -74,7 +74,7 @@
 <!-- Header Ends -->
 
     <?
-      if($_SERVER['REMOTE_ADDR'] != '24.84.201.210' && ENVIRONMENT == 'production' )
+      if( ($_SERVER['REMOTE_ADDR'] != '24.84.201.210' && ENVIRONMENT == 'production') || ($_SERVER['REMOTE_ADDR'] = '24.84.201.210' && ENVIRONMENT == 'development') )
       {
         // stack of events
         $events = array();

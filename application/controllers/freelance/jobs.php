@@ -94,7 +94,7 @@ class Jobs extends CI_Controller {
       $data['job'] = $this->job;
       $data['fileObj'] = $this->file;
 
-      $data['canonical'] = current_url();
+      $data['canonical'] = current_page();
       $data['assets'] = get_assets('freelance/jobs/view');
       $data['job_comments'] = $this->job->comments($this->auth_user->isModerator());
       $data['job_commentObject'] = $this->comment;
@@ -175,7 +175,7 @@ class Jobs extends CI_Controller {
         $data['application'] = $this->application;
         $data['deliveries'] = $this->durations();
         $data['candidates'] = $this->job->candidates('active');
-        $data['invited_candidates'] = $this->job->candidates(array('queued', 'invited', 'invitation_declined'));
+        $data['invited_candidates'] = $this->job->candidates(array('queued', 'invited', 'invitation_declined', 'invited_draft'));
         $data['rejected_candidates'] = $this->job->candidates(array('rejected', 'withdrawn'));
         // View fileneme, assets and titles
         $data['assets'] = get_assets('freelance/jobs/applicants');
@@ -472,13 +472,13 @@ class Jobs extends CI_Controller {
 
       $cookie = $this->input->cookie($cookie_name);
 
-      if( $cookie and $cookie_job = pre_ci_decode_decrypt_object( $cookie ) )
+      if(!$this->auth_user->isHacked() and !$this->auth_user->isAdministrator() and $cookie and $cookie_job = pre_ci_decode_decrypt_object( $cookie )  )
         $this->job->read( $cookie_job->id );
     }
 
     $this->job->populate( $this->input );
 
-    if( $this->auth_user->loggedIn() and !$this->job->owner()->exists() )
+    if( $this->auth_user->loggedIn() and !$this->job->owner()->exists())
       $this->job->owner_id = $this->auth_user->id;
 
     // Let's setup the features and budget types for this job

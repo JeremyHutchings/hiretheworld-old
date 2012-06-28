@@ -104,7 +104,8 @@ class Contract extends BaseModel
     'hired'          => 9,  // Job offer was accepted, contract started
     'completed'      => 10, // The contract is completed. A freelancer needs to provide feedback
     'finalized'      => 11,  // Feedback is provided by both sides
-    'invitation_declined' => 12 // Freelancer declined the invitation
+    'invitation_declined' => 12, // Freelancer declined the invitation
+    'invited_draft' => 13 // The freelancer was invited and created a draft
   );
 
   static $_LOG_TYPES = array(
@@ -354,7 +355,7 @@ class Contract extends BaseModel
     $conditions['application_id'] = $this->id;
     $order_by = array('date'=>'DESC');
 
-    $index = $this->createIndex($conditions, $order_by, $revision, $side);
+    $index = $this->createIndex($conditions, $order_by, $revision, $side, $nonAutoOnly);
     if( !isset( $this->_custom_vars[$index] ) )
     {
       $this->db->where($conditions);
@@ -617,7 +618,7 @@ class Contract extends BaseModel
       elseif( $this->status == self::$_STATUS['withdrawn'] )
         return 'Withdrawn '.$diff;
 
-      elseif( ($this->status == self::$_STATUS['draft'] ) )
+      elseif( ($this->status == self::$_STATUS['draft'] ) || ($this->status == self::$_STATUS['invited_draft'] ) )
         return 'Draft';
 
       elseif( $this->status == self::$_STATUS['applied'] )
@@ -652,6 +653,7 @@ class Contract extends BaseModel
         $cur = self::$_STATUS[$cur];
 
       if( $this->status == $cur ) return true;
+      if($cur == self::$_STATUS['draft'] && $this->status == self::$_STATUS['invited_draft']) return true;
     }
 
     return false;
@@ -849,7 +851,7 @@ class Contract extends BaseModel
     $this->job_id = $jobId;
     $this->provider_id = $userId;
     $this->cover_letter = $coverLetter;
-    $this->status = self::$_STATUS['draft'];
+    $this->setStatusDraft();
     $this->save();
 
     // If this is the first time saving the terms
@@ -957,6 +959,15 @@ class Contract extends BaseModel
   {
     if( !$this->is('hired') and !$this->is('pending') and !$this->is('completed') and !$this->is('finalized') )
       $this->status = self::$_STATUS['interviewing'];
+    $this->save();
+  }
+
+  /**
+   * Will update the activity date of the application. Only calls the save function
+   * because the save is overwritten and updates the dates.
+   */
+  public function saveActivity()
+  {
     $this->save();
   }
 
@@ -1072,7 +1083,14 @@ class Contract extends BaseModel
   // Set the status as draft.
   public function setStatusDraft()
   {
-    $this->status = self::$_STATUS['draft'];
+    if($this->status == self::$_STATUS['invited'] || $this->status == self::$_STATUS['invited_draft'])
+    {
+      $this->status = self::$_STATUS['invited_draft'];
+    }
+    else
+    {
+      $this->status = self::$_STATUS['draft'];
+    }
     $this->save();
   }
 

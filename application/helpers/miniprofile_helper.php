@@ -23,7 +23,7 @@
     $data['limit'] = 128;
     $data['user'] = $user;
 
-    $ci->load->view('users/mini-profile', $data);
+    $ci->load->view('includes/mini-profile/mini-profile-small', $data);
   }
 
   /**
@@ -42,10 +42,9 @@
     if(!empty($user->hourly_rate) && $user->hourly_rate > 0)
       $data['stats']['Hourly Rate'] = money($user->hourly_rate);
     
-    $data['stats']['Total Earned'] = money($user->totalEarned());
-    $data['stats']['Projects Completed'] = $fr_user->numberOfAssignments('completed');
+    $data['stats']['Earned'] = money($user->totalEarned());
+    $data['stats']['Projects'] = $fr_user->numberOfAssignments('completed');
     $data['stats']['Contests Won'] = $user->numberOfTourneysWon();
-    $data['portfolio'] = true;
 
     $data['social']['assets']['share_link'] = share_url( $user );
     $data['social']['assets']['share_ref'] = 'contractor-browse';
@@ -56,7 +55,7 @@
     $data['limit'] = 300;
     $data['user'] = $user;
 
-    $ci->load->view('users/mini-profile', $data);
+    $ci->load->view('includes/mini-profile/mini-profile-browse', $data);
   }
 
 ?>

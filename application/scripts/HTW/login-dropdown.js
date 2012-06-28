@@ -2,13 +2,19 @@ function dropdownSubmit() {
   var url = $('form#login-dropdown').attr('action');
   $('form#login-dropdown').ajaxSubmit({
     url: url,
-    success: function(data) {
-      $('div#login-fail').addClass('success').html("Logging In...");
-      window.location = "/";
-    },
-    error: function(data) {
-      $('div#login-fail').addClass('error').html("Invalid Username or Password");
-      replaceDummyButtons();
+    dataType: 'json',
+    success: function(data) 
+    {
+      if(data.success)
+      {
+        $('div#login-fail').addClass('success').html("Logging In...");
+        window.location = "/";
+      }
+      else
+      {
+        $('div#login-fail').addClass('error').html("Invalid Username or Password");
+        replaceDummyButtons();
+      }
     }
   });
 }

@@ -154,6 +154,12 @@ function get_assets($path)
       $assets['category'] = 'projects';
       $assets['style_sheets_conditional'] = array('<!--[if IE 7]><link rel="stylesheet" type="text/css" href="'.site_url('application/css/path-to-x-ie7.css').'" /><![endif]-->');
       break;
+    case 'projects/newProjectPPC':
+      $assets['style_sheets'] = array('HTW/contact-us.css', 'HTW/frames.css', 'HTW/slider.css', 'HTW/modal.css', 'HTW/button-tabs.css', 'designtourney/budget-level.css', 'path-to-x.css', 'forms/new_credit_card.css');
+      $assets['scripts'] = array('jquery/modal.js', 'designtourney/projects/new-ppc.js', 'HTW/form-helper.js', 'jquery/jquery.maskedinput.js', 'forms/payment_verification.js', 'forms/new_credit_card.js', 'HTW/ip-auto-fill.js');
+      $assets['category'] = 'projects';
+      $assets['style_sheets_conditional'] = array('<!--[if IE 7]><link rel="stylesheet" type="text/css" href="'.site_url('application/css/path-to-x-ie7.css').'" /><![endif]-->');
+      break;
     case 'projects/exampleContests':
       $assets['style_sheets'] = array_merge($viewCSS, array('designtourney/example-contests.css', 'HTW/portal.css', 'HTW/pagination.css'));
       $assets['scripts'] = array('designtourney/projects/example-contests.js');
@@ -700,7 +706,7 @@ function get_assets($path)
     case 'home/contactUs':
       $assets['style_sheets'] = array('HTW/contact-us.css', 'home/contact-us.css', 'home/help.css');
       $assets['category'] = 'contact';
-      $assets['scripts'] = array('home/contact.js');
+      $assets['scripts'] = array('jquery/jquery.placeholder.js', 'home/contact.js');
       break;
     case 'home/help':
       $assets['scripts'] = array('home/help.js');

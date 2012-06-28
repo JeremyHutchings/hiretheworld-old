@@ -142,7 +142,7 @@
             <div class="term-value">
               <? $unit = isset($latest_terms->unit_name) ? $latest_terms->unit_name : 'unit' ?>
               <? if( $editting ) : ?>
-                $ <input type="text" value="<?= $latest_terms->bid() ?>" name="bid" id="bid" class="required currency"/><span id="unit-div"> / <input type="text" value="<?= $unit ?>" name="unit_name" id="unit_name"/></span>
+                $ <input type="text" value="<?= $latest_terms->bid() ?>" name="bid" id="bid" class="required currency"/><span id="unit-div"> / <input maxlength="30" type="text" value="<?= $unit ?>" name="unit_name" id="unit_name"/></span>
               <? else : ?>
                <?= money($latest_terms->bid(), false) ?>/<?=$unit ?>
               <? endif ?>
@@ -242,7 +242,7 @@
                 <?= form_label('Include a note:<br/><span class="char-count header-sm">1500</span><span class="header-sm"> characters left</span>', 'cover_letter') ?><br/>
             </div>
             <div class="term-value not-bold">
-              <?= form_textarea('cover_letter', $application->cover_letter, 'id="cover_letter" class="char-count" maxlength="1500"') ?>
+              <?= form_textarea('cover_letter', $application->cover_letter, 'id="cover_letter" class="char-count not-required" maxlength="1500"') ?>
               <div class="span-9 last">
                 Important: <span class="red" >Do not</span> post contact information in your note.
                 <?= zenhelp(false, 'To ensure a fair playing field for the rest of our community, please wait until the interview stage before sharing contact information. For more information, please check out our <a target="_blank" href="https://hiretheworld.zendesk.com/entries/20247661-contractor-code-of-conduct" rel="guidelines">guidelines</a>.') ?>
@@ -273,10 +273,12 @@
           <div class="term-title">Job Description:</div>
           <div class="term-value job-description"><?= $job->_html->description ?></div>
         </div>
-        <div class="term-row">
-          <div class="term-title">Deliverables:</div>
-          <div class="term-value job-deliverables"><?= $job->_html->deliverables ?></div>
-        </div>
+        <? if( $job->deliverables ) : ?>
+          <div class="term-row">
+            <div class="term-title">Deliverables:</div>
+            <div class="term-value job-deliverables"><?= $job->_html->deliverables ?></div>
+          </div>
+        <? endif ?>
         <? if( $editting ) : ?>
           <? /*
           <div class="term-row">

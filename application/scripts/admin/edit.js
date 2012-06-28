@@ -8,6 +8,10 @@ $(function()
       campaign_code:
       {
         remote: $('#base_url').val()+'admin/uniqueCode/campaign'
+      },
+      redirect:
+      {
+        notEqual: $('#uri')
       }
     },
     messages:
@@ -15,6 +19,10 @@ $(function()
       code:
       {
         remote: 'This code has already been used'
+      },
+      redirect:
+      {
+        notEqual: "The public and internal URLs must be different."
       }
     }
   });

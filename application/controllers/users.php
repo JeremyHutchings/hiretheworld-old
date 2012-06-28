@@ -480,8 +480,20 @@ class Users extends CI_Controller {
 
       // Redirect admins directly to their page
       if ( $this->auth_user->isAdministrator() )
-        redirect('home');
-      else if(!$ajax)
+      {
+        if($ajax != 'true')
+        {
+          redirect('home');
+        }
+        else
+        {
+          $data['success'] = true;
+          $data['email'] = $this->auth_user->email_address;
+          $data['data'] = json_encode($data);
+          $this->load->view('ajax-response', $data);
+        }
+      }
+      elseif($ajax  != 'true')
       {
         $prelogin_request_uri = $this->session->userdata('prelogin_request_uri');
         $this->session->unset_userdata('prelogin_request_uri');
@@ -501,19 +513,23 @@ class Users extends CI_Controller {
       }
       else
       {
+        $data['success'] = true;
         $data['email'] = $this->auth_user->email_address;
         $data['data'] = json_encode($data);
         $this->load->view('ajax-response', $data);
       }
+
     }
-    elseif($dropdown)
-    {
-      header('HTTP/1.0 500 Invalid username or password');
-    }
-    else
+    elseif($ajax != 'true')
     {
       $this->session->set_usermsg(4, 'Invalid username or password');
       redirect('users/login/');
+    }
+    else
+    {
+      $data['success'] = false;
+      $data['data'] = json_encode($data);
+      $this->load->view('ajax-response', $data);
     }
   }
 
@@ -1432,7 +1448,7 @@ class Users extends CI_Controller {
     $data['categories'] = prepare_for_dropdown($this->category->all(category::$_TYPES['category'], true), 'name', 'id');
     $data['portfolio'] = $this->portfolio->get(array('user_id' => $this->user->id, 'deleted' => 0), array('ddate' => 'DESC'));
 
-    $data['canonical'] = current_url();
+    $data['canonical'] = current_page();
     $data['assets'] = get_assets(($data['edit'])?'users/profileEdit':'users/profile');
     $data['update_data'] = $this->getUserFeedback($this->user);
     $data['update_view'] = 'profile/update';
@@ -1657,15 +1673,15 @@ class Users extends CI_Controller {
     $this->load->helper('array_helper');
     $this->load->helper('miniprofile');
     $this->load->library('pagination');
-    
+
     //assume posted data implies an ajax call
-    $ajax = $this->input->post('hourly_range');
+    $ajax = $this->input->post('hourly_range') || $this->input->post('search-term');
+    $ajax &= (!$this->input->post('noajax'));
 
     if($ajax)
       $filter = $this->peoplefilter->makeFilterFromPost($this->input->post());
     else
       $filter = $this->peoplefilter->defaultFilter($filter_name);
-    
 
     //if you post a value in invite, than the hire-me buttons will say invite instead, for the invite freelancers button
     $data['invite'] = $this->input->post('invite');
@@ -2407,7 +2423,7 @@ class Users extends CI_Controller {
       $this->load->model('withdrawalmethod');
 
       // Check to see if there are enough credits to withdraw
-      if( $this->auth_user->withdrawable() >= $this->input->post('amount') )
+      if( $this->auth_user->withdrawable() >= $this->input->post('amount') &&  $this->input->post('amount') > 0 )
       {
         $this->load->library('operation');
         // If Admin is withdrawing on behalf of the user,

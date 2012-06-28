@@ -147,7 +147,7 @@ $(function()
 
     if($(this).val() != "")
     {
-      var url = $('#base_url').val()+'admin/landing_pages/'+encodeURIComponent($(this).val());
+      var url = $('#base_url').val()+'admin/landing_pages/'+encodeURIComponent($(this).val())+'/';
       $.get(url, function(data)
       {
         // CONFIG_INFO
@@ -212,7 +212,7 @@ $(function()
   {
     if($(this).val() != "")
     {
-      var url = $('#base_url').val()+'admin/contest_selection/'+$(this).val();
+      var url = $('#base_url').val()+'admin/contest_selection/'+$(this).val()+'/';
       $.get(url, function(data)
       {
         $('#contest_selection_list').html(data.view);

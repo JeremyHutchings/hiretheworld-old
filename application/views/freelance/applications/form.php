@@ -1,7 +1,7 @@
 <script src="//www.youtube.com/player_api"></script>
 <?
   $increment = $job->isHourly() ? 'hour' : ($job->isPerUnit() ? (is_null($job->unit_name) ? 'unit' : $job->unit_name) : '');
-  $initial_bid = ($application->terms()->bid) ? $application->terms()->bid : $job->budget;
+  $initial_bid = set_value('bid', ($application->terms()->bid) ? $application->terms()->bid : $job->budget);
   $upfront_payment = ($application->terms()->upfront_payment) ? $application->terms()->upfront_payment : 0;
 
   $upfront_percent = $initial_bid == null ? 0 : ($upfront_payment / $initial_bid);
@@ -75,11 +75,11 @@
         </div>
         <div class="span-2">Projects:</div>
         <div class="span-4 last"><strong>&nbsp;<?= $job->owner()->childModel('fr_user')->numberOfJobs('active', true) + $job->owner()->childModel('dt_user')->numberOfContests() ?></strong></div>
-        <div class="span-6 last">
+        <div class="span-6 last prepend-top">
           <strong>
           <? if( $job->owner()->primaryPaymentMethod()->is('active') ): ?>
-            <img src="<?= site_url('application/images/badges/PV-badge.png') ?>" alt="Verified" title="Payment Method Verified" style="padding-right: 5px; position: absolute" class="payment-verified-icon" />
-            <span class="green" style="padding-left: 35px">Verified payment method</span>
+            <img src="<?= site_url('application/images/badges/PV-badge.png') ?>" alt="Verified" title="Payment Method Verified" class="payment-verified-icon employer-payment-fact" />
+            <span class="green">Verified payment method</span>
           <? elseif( $job->owner()->primaryPaymentMethod()->is('inProgress') ): ?>
             <span class="blue">Payment method verification in progress</span>
           <? else: ?>
@@ -170,7 +170,7 @@
             <div class="term-row bid-row">
               <div class="term-title header-xlg">Rate:</div>
               <div class="term-value">
-                $ <input type="text" value="<?= $initial_bid ?>" name="bid" id="bid" class="required currency"/><span id="unit-div"> / <input type="text" value="<?= $job->unit_name ?>" name="unit_name" id="unit_name"/></span>
+                $ <input type="text" value="<?= $initial_bid ?>" name="bid" id="bid" class="required currency"/><span id="unit-div"> / <input type="text" maxlength="30" value="<?= $job->unit_name ?>" name="unit_name" id="unit_name"/></span>
               </div>
             </div>
           <? else : ?>
@@ -264,7 +264,7 @@
             <div class="term-value not-bold">
               <?= form_textarea('cover_letter', $application->cover_letter, 'id="cover_letter" class="char-count" maxlength="1500"') ?>
               <div class="span-18 last">
-                Important: <span class="red" >Do not</span> post contact information in your note.
+                Important: <span class="red" >Do not</span> post contact information in your cover letter.
                 <?= zenhelp(false, 'To ensure a fair playing field for the rest of our community, please wait until the interview stage before sharing contact information. For more information, please check out our <a target="_blank" href="https://hiretheworld.zendesk.com/entries/20247661-contractor-code-of-conduct" rel="guidelines">guidelines</a>.') ?>
               </div>
               <div class="last prepend-top">

@@ -394,7 +394,7 @@ $(function(){
             }
 
             var ts = new Date().getTime();
-            $.get(base_url+'freelance/applications/interviewThread/'+job_id+'/'+application_id, {NoCache: ts}, function(data){
+            $.get(base_url+'freelance/applications/interviewThread/'+job_id+'/'+application_id+'/', {NoCache: ts}, function(data){
               msgs.find('div.interview-thread').html(data);
               msgs.find('.interview-thread').scrollToEnd();
               form.find('.body').val('');
