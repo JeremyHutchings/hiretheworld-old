@@ -101,7 +101,14 @@ $(function(){
         {
           var invite_msg = 'Invited to \"<a href="'+$('#base_url').val()+'freelance/jobs/view/'+job_id+'/invited/#applicants">'+job_name+'</a>\"<br />';
           $.fallr('show', {
-             content: invite_msg
+             content: invite_msg,
+             buttons: {
+                button1: {text: 'OK',
+                               onclick: function()  {
+                                window.history.back();
+                               }
+                             }
+             }
           });
           // remove option from dropdown menu to prevent employer from re-inviting freelancer without refreshing
           $('select[name="job_id"] option:selected').remove();
