@@ -1137,7 +1137,7 @@ class Applications extends CI_Controller
         else
         {
           $this->session->set_usermsg(4, 'Escrow could not be successfully funded at this time.');
-          redirect('freelance/negotiation/' . $this->application->id);
+          redirect('freelance/applications/negotiation/' . $this->application->id);
           return;
         }
       }
@@ -1369,7 +1369,7 @@ class Applications extends CI_Controller
         $terms['workload'] = ($workload < 0 || empty($workload) || $workload > 168) ? $this->application->job()->workload : $workload;
 
         $this->contract_terms->set($terms, $this->application->id);
-        
+
         $this->session->set_usermsg(2, 'You have successfully submitted a new contract offer.');
 
         $this->load->model('notification', 'notification', true);
