@@ -43,6 +43,9 @@
           <input type="radio" name="funnel[stage]" value="projects_only_escrow" <?= isset($filter['funnel']['stage']) && $filter['funnel']['stage'] == 'projects_only_escrow' ? 'checked' : '' ?> id="funnel[projects_only_escrow]" /><label for="funnel[projects_only_escrow]">Projects With Escrow (no payments)</label><br/>
           <input type="radio" name="funnel[stage]" value="projects_with_payment" <?= isset($filter['funnel']['stage']) && $filter['funnel']['stage'] == 'projects_with_payment' ? 'checked' : '' ?> id="funnel[projects_with_payment]" /><label for="funnel[projects_with_payment]">Projects With Payments</label><br/>
         </div>
+        <div class="span-24 prepend-top">
+          <label for="search">Search: </label><input type="text" value="<?= isset($filter['search']) ? $filter['search'] : '' ?>" name="search" id="search" value="" />
+        </div>
         <input type="button" name="update" id="update" value="Update"><br/>
       </form>
     </div>
