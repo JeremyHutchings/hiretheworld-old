@@ -782,3 +782,11 @@
   padding-left: 20px;
   width: 80%;
 }
+
+#login-form-form hr.spacer,
+#signup-form-form hr.spacer
+{
+    clear: both;
+    visibility: hidden;
+    height: 0px;
+}

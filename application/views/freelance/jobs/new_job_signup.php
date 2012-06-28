@@ -16,6 +16,8 @@
     <legend>or, sign up manually:</legend>
     <ul>
       <li class="fieldrow">
+        <label for="email_address", class="placeholder-labels hidden">Email:</label>
+        <hr class="spacer"/>
         <?= form_input( array(
           'id' => 'email_address',
           'name' => 'email_address',
@@ -26,6 +28,8 @@
         ) ) ?>
       </li>
       <li class="fieldrow under">
+        <label for="password", class="placeholder-labels hidden">Password:</label>
+        <hr class="spacer"/>
         <?= form_password( array(
           'id' => 'password',
           'name' => 'password',
