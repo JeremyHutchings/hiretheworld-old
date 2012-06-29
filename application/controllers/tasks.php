@@ -7,7 +7,7 @@ class Tasks extends CI_Controller {
     $this->load->library('email');
 
     // bump memory limit for the entire controller
-    ini_set('memory_limit', '256M');
+    ini_set('memory_limit', '512M');
   }
 
   function sendEmails($verification = null)
@@ -31,7 +31,7 @@ class Tasks extends CI_Controller {
         'smtp_port' => 465,
         'smtp_user' => 'sendmail@hiretheworld.com',
         'smtp_pass' => 'i~Vd=d{tJWgS',
-        'mailtype'=>'html',
+        'mailtype' => 'html',
         'newline' => "\r\n"
       );
     }
@@ -179,6 +179,7 @@ class Tasks extends CI_Controller {
 
         $data['logEntries'] = $logEntries;
         $data['user'] = $this->HTW_User;
+        $data['email_type'] = 124;
         sendMassEmail('emails/batch-projects', $data);
         $number_of_users++;
         break;
@@ -819,7 +820,7 @@ class Tasks extends CI_Controller {
         $data['signature'] = notification::$_CUSTOM_SIGNATURE;
         $data['exclude_footer'] = true;
         $data['exclude_header'] = true;
-
+        $data['email_type'] = 125;
         sendMassEmail('emails/welcome', $data);
       }
       $numProcessed++;
@@ -912,7 +913,7 @@ class Tasks extends CI_Controller {
       $data['reply_to']['email_address']  = 'support@hiretheworld.com';
       $data['reply_to']['name'] = 'HiretheWorld Team';
       $data['signature'] = notification::$_CUSTOM_SIGNATURE;
-
+      $data['email_type'] = 126;
       sendMassEmail('emails/payment-method-expiring', $data);
 
       $numProcessed++;
@@ -1011,7 +1012,7 @@ class Tasks extends CI_Controller {
       $data['reply_to']['email_address']  = 'support@hiretheworld.com';
       $data['reply_to']['name'] = 'HiretheWorld Team';
       $data['signature'] = notification::$_CUSTOM_SIGNATURE;
-
+      $data['email_type'] = 127;
       sendMassEmail('emails/payment-method-expired', $data);
 
       $numProcessed++;
@@ -1271,7 +1272,7 @@ class Tasks extends CI_Controller {
       $data['reply_to']['email_address']  = 'support@hiretheworld.com';
       $data['reply_to']['name'] = 'HiretheWorld Team';
       $data['signature'] = notification::$_CUSTOM_SIGNATURE;
-
+      $data['email_type'] = 128;
       sendMassEmail('emails/payment-method-added', $data);
       $numProcessed++;
       $this->subscription->remove($this->subscription->id);

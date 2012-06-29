@@ -349,13 +349,12 @@ class Projects extends CI_Controller {
         $this->load->library('bitly');
         $this->load->helper('twitter_helper');
         $this->load->helper('email');
-        $this->load->model('systemlog');
 
         $data['user'] = $this->project->owner();
         $data['subject'] = 'HiretheWorld Contest has been Approved';
         $data['view'] = 'emails/contest-approve';
         $data['project'] = $this->project;
-        $this->systemlog->log('CI_Email', 0, 0, 0, 998, json_encode(array('message' => $data['view'], 'receiver_id' => $data['user']->id)));
+        $data['email_type'] = 85;
         sendEmail($data);
 
         if(!$this->project->has('nda'))
@@ -1176,6 +1175,7 @@ class Projects extends CI_Controller {
                   $data['subject'] = 'HiretheWorld Contest being held for Payment Verification';
                   $data['view'] = 'emails/contest-moderation';
                   $data['project'] = $this->project;
+                  $data['email_type'] = 86;
                   sendEmail($data);
 
                   $usernameLink = url_title($this->auth_user->user_name);
@@ -1189,6 +1189,7 @@ class Projects extends CI_Controller {
 
                   $data['view'] = 'emails/admin/contest-moderation';
                   $data['project'] = $this->project;
+                  $data['email_type'] = 87;
                   sendEmail($data, false);
                 }
 

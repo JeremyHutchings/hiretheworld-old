@@ -40,6 +40,13 @@
             $categories[$categoryObject->_html->name]['jobs']=array();
           }
         }
+        $categoryObject->read($key);
+        if(!isset($categories[$categoryObject->_html->name]['count']))
+        {
+          $categories[$categoryObject->_html->name]['count']=0;
+          $categories[$categoryObject->_html->name]['url']= site_url('browse').url_title($categoryObject->_html->name) . "~(F{$categoryObject->id})";
+          $categories[$categoryObject->_html->name]['jobs']=array();
+        }
       }
     }
 
@@ -74,20 +81,27 @@
 
       $budget = $proj->obj->budget == null ? 'Flexible' : money($proj->project_total, true);
 
+      // breadcrumbs->text might not be valid anymore because of the
+      // categories --> skills change
+      if (empty($breadcrumbs[1]->text))
+      {
+        continue;
+      }
+
       $categories[$breadcrumbs[1]->text]['count']+=1;
 
       if($proj->obj->project_get_featured())
       {
         $categories[$breadcrumbs[1]->text]['jobs'] = array_merge(array(
         "<table><tr><td style=\"font-family: Arial, sans-serif\"><b><a href=\"$proj_url\" style=\"font-family: Arial, sans-serif\">{$proj->_html->project_name}</a> ($budget{$proj_type_string}) </b></td><td bgcolor=\"#ffff00\" style=\"font-family: Arial, sans-serif\"><b>FEATURED</b></td></tr></table>
-        ".substr($proj->obj->description,0,150).(strlen($proj->obj->description)>150 ? '...' : '')." <a href=\"$proj_url\">(details)</a><br/><br/>
+        ".mb_substr($proj->obj->description,0,150).(mb_strlen($proj->obj->description)>150 ? '...' : '')." <a href=\"$proj_url\">(details)</a><br/><br/>
         "), $categories[$breadcrumbs[1]->text]['jobs']);
       }
       else
       {
         $categories[$breadcrumbs[1]->text]['jobs'][]=
         "<table><tr><td style=\"font-family: Arial, sans-serif\"><b><a href=\"$proj_url\" style=\"font-family: Arial, sans-serif\">{$proj->_html->project_name}</a> ($budget{$proj_type_string}) </b></td></tr></table>
-        ".substr($proj->obj->description,0,150).(strlen($proj->obj->description)>150 ? '...' : '')." <a href=\"$proj_url\">(details)</a><br/><br/>
+        ".mb_substr($proj->obj->description,0,150).(mb_strlen($proj->obj->description)>150 ? '...' : '')." <a href=\"$proj_url\">(details)</a><br/><br/>
         ";
       }
     }

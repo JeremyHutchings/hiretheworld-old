@@ -1985,6 +1985,7 @@ class Users extends CI_Controller {
             $data['subject'] = 'New Payment method was added';
           $data['paymentMethod'] = $paymentMethod;
           $data['view'] = 'emails/admin/new-payment-method';
+          $data['email_type'] = 98;
           sendEmail($data, false);
         }
 
@@ -2185,6 +2186,7 @@ class Users extends CI_Controller {
           }
 
           $this->load->helper('email');
+          $data['email_type'] = 99;
           sendEmail($data, false);
         }
 
@@ -2534,6 +2536,7 @@ class Users extends CI_Controller {
       $data['user'] = $this->auth_user;
       $data['subject'] = 'HiretheWorld Confirmation Email';
       $data['view'] = 'emails/confirmation';
+      $data['email_type'] = 100;
       sendEmail($data);
       $this->auth_user->updateProfileCompleteness();
     }
