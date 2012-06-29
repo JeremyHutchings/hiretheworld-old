@@ -81,7 +81,7 @@ class Ledger_email extends Ledger
     $data['user']->email_address = $this->email_address_payment();
     $data['subject'] = 'user funding accepted (contests/escrow)';
     $data['view'] = 'emails/admin/funduser-success';
-
+    $data['email_type'] = 102;
     sendEmail($data);
   }
 
@@ -128,7 +128,7 @@ class Ledger_email extends Ledger
     $data['user']->email_address = $this->email_address_payment();
     $data['subject'] = 'ledger funduser failed';
     $data['view'] = 'emails/admin/funduser-fail';
-
+    $data['email_type'] = 103;
     sendEmail($data);
   }
 
@@ -166,7 +166,7 @@ class Ledger_email extends Ledger
     $data['user']->email_address = $this->email_address_payment();
     $data['subject'] = 'funding recorded';
     $data['view'] = 'emails/admin/funding-recorded';
-
+    $data['email_type'] = 104;
     sendEmail($data);
   }
 

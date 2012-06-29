@@ -3338,6 +3338,7 @@ class Admin extends CI_Controller {
 
         // Load the email view
         $data['view'] = notification::$_NOTIFICATIONS[$id]['email'];
+        $data['email_type'] = $id;
         $this->session->set_usermsg(1, 'Email Sent');
         // Send the email
         $this->load->helper('email');

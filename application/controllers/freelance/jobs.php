@@ -862,6 +862,7 @@ class Jobs extends CI_Controller {
           $email_data['paymentConfident'] = $payment_confidence;
           $email_data['view'] = 'emails/admin/new-job-posted';
           $this->job->logClassMessage($this->job->status, 'No payment method');
+          $email_data['email_type'] = 93;
           sendEmail($email_data, false);
         }
       }
