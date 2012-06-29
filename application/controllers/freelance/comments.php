@@ -177,6 +177,7 @@ class Comments extends CI_Controller {
         $data['view'] = 'emails/admin/anonymous-comment';
         $data['comment'] = $this->comment;
         $data['job'] = $this->job;
+        $data['email_type'] = 92;
         sendEmail($data);
       }
 

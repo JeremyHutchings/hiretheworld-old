@@ -64,6 +64,7 @@ $('.play-video').click(function (ev) {
     'overlayColor' : '#000',
     'overlayOpacity' : 0.8,
     'padding' : 0,
+    'showNavArrows' : false,
     'title' : this.title,
     'transitionIn' : 'fade',
     'transitionOut' : 'none',

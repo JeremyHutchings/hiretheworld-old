@@ -437,7 +437,7 @@ class Hotornot extends CI_Controller
             $email_data['user']= $this->designer;
             $email_data['project']=$this->project;
             $email_data['link'] = $share_link;
-
+            $email_data['email_type'] = 105;
             sendMassEmail('emails/contest-hon-invitation', $email_data);
           }
         }

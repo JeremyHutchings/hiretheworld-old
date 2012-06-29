@@ -25,11 +25,14 @@
     $time_diff = $expiry->diff($now);
     $expired = $latest_terms->isExpired();
 
+    // Fields that are allowed to be null as correct values
+    $can_be_null = array('bid', 'estimated_end_date');
+
     $changed = array();
     $no_change = true;
     foreach( contract_terms::$_TERMS_FIELDS as $field )
     {
-      if( $prev_terms->$field !== null && $latest_terms->$field !== $prev_terms->$field )
+      if( ($prev_terms->$field !== null || in_array($field, $can_be_null)) && $latest_terms->$field !== $prev_terms->$field )
       {
         $changed[$field] = true;
 
@@ -75,16 +78,16 @@
           <div class="divider"></div>
         </div>
 
-        <div class="offer-status">
+        <div class="offer-status hidden">
           <? if( $withdrawn ) : ?>
-            <div class="header-term-side">application withdrawn</div>
+              <div class="header-term-side">application withdrawn</div>
           <? elseif( $rejected ) : ?>
-            <div class="header-term-side">offer declined</div>
+              <div class="header-term-side">offer declined</div>
           <? elseif( $hired ) : ?>
-            <div class="header-term-side">
-              Hired<br />
-              <a class="small" href="<?= site_url('freelance/assignments/view/' . $application->assignment()->id) ?>" alt="Workroom">Go to your Workroom</a>
-            </div>
+              <div class="header-term-side">
+                Hired<br />
+                <a class="small" href="<?= site_url('freelance/assignments/view/' . $application->assignment()->id) ?>" alt="Workroom">Go to your Workroom</a>
+              </div>
           <? elseif( !$hired ) : ?>
               <? /*
               <div class="current-status">

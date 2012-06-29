@@ -124,7 +124,6 @@ class Jobs extends CI_Controller {
     if( $this->terms->exists() && $this->terms->application()->canView($this->auth_user->id) )
     {
       $application = $this->terms->application();
-      //$data['terms'] = $this->terms;
       $data['term_id'] = $this->terms->id;
       $data['icon'] = $this->terms->getTypeIcon();
       $data['job_type'] = $this->terms->job_type;
@@ -133,7 +132,7 @@ class Jobs extends CI_Controller {
       $data['workload'] = (isset($this->terms->workload) && $this->terms->workload != 0 ) ? $this->terms->workload : 'Not set';
       $data['unit_name'] = $this->terms->getUnitName();
       $data['interval'] = $this->terms->interval;
-      $data['deadline'] = date('M j, Y g:ia', strtotime($this->terms->estimated_end_date));
+      $data['deadline'] = empty($this->terms->estimated_end_date) ? 'Not specified'  : date('M j, Y g:ia', strtotime($this->terms->estimated_end_date));
       $data['timeline'] = contract_terms::$_TIMELINE_SETTINGS[$this->terms->project_timeline];
       $data['side'] = ($this->terms->user_id == $application->employer_id) ? 'employer' : 'freelancer';
       $data['date'] = date('M j, g:ia', strtotime($this->terms->date));
@@ -863,6 +862,7 @@ class Jobs extends CI_Controller {
           $email_data['paymentConfident'] = $payment_confidence;
           $email_data['view'] = 'emails/admin/new-job-posted';
           $this->job->logClassMessage($this->job->status, 'No payment method');
+          $email_data['email_type'] = 93;
           sendEmail($email_data, false);
         }
       }
@@ -1178,13 +1178,13 @@ class Jobs extends CI_Controller {
   * Record the chosen social incentive
   * for a job and also apply the reward
   * Users get to pick what they want applied
-  * to their project. 
+  * to their project.
   */
   public function addIncentive()
   {
     $this->job->read( $this->input->post('job_id') );
     $this->job->initialize( $this->job->budget_type_id );
-	
+
     // If the job doesn't exists or I'm not the owner
     // I've already claimed my incentive, then I should not be here
     if( !$this->job->exists() || !$this->auth_user->owns($this->job) || $this->job->hasIncentive() )
