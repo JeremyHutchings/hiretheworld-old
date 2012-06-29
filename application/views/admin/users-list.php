@@ -49,13 +49,14 @@
         <td><?= $cur->jobs ?></td>
         <td><?= money($cur->total_spent) ?></td>
         <td>
-          <a href="<?= site_url('profile/'.$cur->user_name) ?>" title="View User's Profile">[Profile]</a>
-          <a href="<?= site_url('admin/ledgerCredits/'.$cur->id) ?>" title="Add/Remove User Credits">[Credits]</a>
+          <a href="<?= site_url('profile/'.$cur->user_name) ?>" title="View User's Profile">Profile</a>
+          <a href="<?= site_url('admin/ledgerCredits/'.$cur->id) ?>" title="Add/Remove User Credits">Credits</a>
           <? if ($cur->banned): ?>
-            <a href="<?= site_url('admin/ban/' . $cur->id . '/0') ?>">[Unban]</a>
+            <a class="action tiny" href="<?= site_url('admin/ban/' . $cur->id . '/0') ?>">Unban</a>
           <? else: ?>
-            <a href="<?= site_url('admin/ban/' . $cur->id . '/1') ?>">[Ban]</a>
+            <a class="action tiny" href="<?= site_url('admin/ban/' . $cur->id . '/1') ?>">Ban</a>
           <? endif ?>
+          <a class="action tiny" href="<?= site_url('admin/reset_password/'.$cur->id) ?>" title="Reset the Users Password to '1234'">Reset PWD</a>
         </td>
       </tr>
       <tr>
