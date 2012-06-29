@@ -1347,11 +1347,11 @@ class Notification extends BaseModel
 
     if ($number == 1)
     {
-      $data['body'] = 'You have '.$number.' candidate for "'.$job->title.'"';
+      $data['body'] = 'You have '.$number.' applicant for "'.$job->title.'"';
     }
     else
     {
-      $data['body'] = 'You have '.$number.' candidates for "'.$job->title.'"';
+      $data['body'] = 'You have '.$number.' applicants for "'.$job->title.'"';
     }
 
     $data['subject'] = 'New Candidate for "'.$job->title.'"';
@@ -1585,6 +1585,7 @@ class Notification extends BaseModel
     if($attach)
       $data['attachment'] = './application/files/How_to_get_more_Designs.pdf';
     //Pre-event log already handled as 50004
+    $project->logMessage(project::$_LOG_TYPES['new_project']);
 
     $this->event('28', $project->site(), $data);
   }
@@ -2032,6 +2033,7 @@ class Notification extends BaseModel
     $data['body'] = "Freelancer has requested a payment of $amount for contract: " . $assignment->application()->provider_title;
     $data['subject'] = 'Release Funds Requested for ' . $assignment->application()->provider_title;
     $data['user'] = $assignment->client();
+    $data['requester'] = $assignment->provider();
     $this->event('63', 'freelance', $data);
   }
 

@@ -65,6 +65,8 @@ class Scalable_content extends CI_Controller {
     $this->load->model('job', 'job', true);
     $this->load->model('subcategory', 'subcategory', true);
     $this->load->model('category', 'category', true);
+    $this->load->model('skill', 'skill', true);
+    $this->load->model('peoplefilter');
     $this->load->helper('miniprofile');
 
     if($type === 'keyword')
@@ -158,48 +160,84 @@ class Scalable_content extends CI_Controller {
 
     // get users who have this skill(if it is a skill page), if there is less than 9 users, get the users who applied for the jobs on this page.
     $users = array();
-    if($type === 'skill')
+    if ($type === 'skill')
     {
-      $users = $this->db->select('DISTINCT users.id, users_skills.level', false)
-      ->join('users_skills', 'users_skills.user_id = users.id AND skill_id = '.$id)
-      ->where('users.rating_provider != 0 AND ((users.about IS NOT NULL AND LENGTH(TRIM(users.about)) !=0) OR (users.keyword_description IS NOT NULL AND LENGTH(TRIM(users.keyword_description)) != 0)) AND (users.avatar_custom = 1 OR users.avatar_type = 2) AND users.private = 0')->order_by('users.rating_provider desc, users_skills.featured desc, users_skills.level desc, users.profile_completeness desc')->limit(9)->get('users')->result();
+      $users = $this->peoplefilter->defaultFilter($name)->getUsers(0, 9);
+      $userCount = $this->peoplefilter->countUsers();
 
-      // if there isn't enough users with that skill, get more with skills in the same category
-      if(count($users) <9)
+      // if there aren't enough users with that skill, get more with skills in the same category
+      if (count($users) < 9)
       {
-        $category_id = $this->db->select('category_id')->where('id', $id)->get('skills_and_subcategories')->row()->category_id;
-        // dont get users we already have
-        if(!empty($users))
+        $this->skill->readByUrl($name);
+        $category_users = $this->peoplefilter->defaultFilter($this->skill->category()->category_url)->getUsers(0, 9);
+        $userCount = $this->peoplefilter->countUsers();
+
+        if (empty($users))
         {
-          foreach ($users as $user) {
-            $user_ids[] = $user->id;
+          $users = $category_users;
+        }
+        else
+        {
+          $users_array = extract_subelements_from_array($users, 'user_id');
+          foreach ($category_users as $user)
+          {
+            if (!in_array($user->user_id, $users_array))
+            {
+              $users[] = $user;
+              if (count($users) >= 9)
+              {
+                break;
+              }
+
+            }
+
           }
-          $this->db->where_in('users.id NOT', $user_ids);
+
         }
-        if (!empty($category_id)) {
-          $users = array_merge($users, $this->db->select('DISTINCT users.id', false)->join('users_skills', 'user_id = users.id')->join('skills_and_subcategories', 'users_skills.skill_id = skills_and_subcategories.id AND skills_and_subcategories.category_id = '.$category_id)->where('users.rating_provider != 0 AND ((users.about IS NOT NULL AND LENGTH(TRIM(users.about)) != 0) OR (users.keyword_description IS NOT NULL AND LENGTH(TRIM(users.keyword_description)) != 0)) AND (users.avatar_custom = 1 OR users.avatar_type = 2) AND users.private = 0')->order_by('users.rating_provider desc, users.profile_completeness desc')->limit(9-count($users))->get('users')->result());
-        }
+
       }
+
     }
-    
-    if($type === 'niche')
+
+    if ($type === 'niche')
     {
-      $users = array_merge($users, $this->db->select('DISTINCT users.id', false)->join('users', 'mkt_metadata_source_id = users.id')->where(array('mkt_metadata_type_id' => 3, 'mkt_metadata_niche_id' => $id))->where('users.private', 0)->order_by('users.rating_provider desc, profile_completeness desc')->limit(9-count($users))->get('mkt_metadata_all_niches')->result());
+      $this->db->select('DISTINCT users.id AS user_id', false)->join('users', 'mkt_metadata_source_id = users.id')->where(array('mkt_metadata_type_id' => 3, 'mkt_metadata_niche_id' => $id))->where('users.private', 0)->order_by('users.rating_provider desc, profile_completeness desc')->from('mkt_metadata_all_niches');
+
+      $bp_sort = $this->load->model_temp('bp_sort', true);
+      $bp_sort->initProfile('overall');
+      $users = $bp_sort->runSort(0, 9);
     }
-    else
+    elseif (count($users) < 9)
     {
-      // get users from the jobs displayed, order by those who got hired first
-      if(count($users) <9)
+      // 'else' part of 'niche' conditional because niche does NOT want
+      // to load extra users if there are less than 9.
+
+      // if there still aren't enough users, get more with no filters
+      $all_users = $this->peoplefilter->defaultFilter()->getUsers(0, 9);
+
+      if (empty($users))
       {
-        if(!empty($users))
-        {
-          foreach ($users as $user) {
-            $user_ids[] = $user->id;
-          }
-          $this->db->where_in('users.id NOT', $user_ids);
-        }
-        $users = array_merge($users, $this->db->select('DISTINCT users.id', false)->join('users', 'users.id = provider_id')->where_in('job_id',$jobList)->where('users.rating_provider != 0 AND ((users.about IS NOT NULL AND LENGTH(TRIM(users.about)) != 0) OR (users.keyword_description IS NOT NULL AND LENGTH(TRIM(users.keyword_description)) != 0)) AND (users.avatar_custom = 1 OR users.avatar_type = 2) AND users.private = 0')->order_by('fr_candidates.status desc, users.rating_provider desc, profile_completeness desc')->limit(9-count($users))->get('fr_candidates')->result());
+        $users = $all_users;
       }
+      else
+      {
+        $users_array = extract_subelements_from_array($users, 'user_id');
+        foreach ($all_users as $user)
+        {
+          if (!in_array($user->user_id, $users_array))
+          {
+            $users[] = $user;
+            if (count($users) >= 9)
+            {
+              break;
+            }
+
+          }
+
+        }
+
+      }
+
     }
 
     // get keywords related to the keyword for this page(if it is a keyword page), if there is less than 12, get keywords from the jobs
@@ -208,7 +246,6 @@ class Scalable_content extends CI_Controller {
     {
       $keywords = $this->db->select('DISTINCT seo_keywords.id, seo_keywords.text', false)->join('seo_keywords', 'seo_keywords.id = seo_parents.keyword_id')->where('parent_id IN (SELECT parent_id FROM seo_parents WHERE keyword_id = '.$id.')')->limit(12)->get('seo_parents')->result();
     }
-
 
     if(count($keywords) <12)
     {
@@ -229,12 +266,14 @@ class Scalable_content extends CI_Controller {
 
     $data['view'] = 'scalable-content/seo-keyword-page';
 
+    $browse_url_suffix = '';
     if($type == 'skill')
     {
       $skill = $this->db->where('id', $id)->get('skills_and_subcategories')->row();
       $keyword->text = $skill->name;
       $keyword->custom_content = $skill->description;
       $data['freelancer_title'] = $skill->freelancer_description;
+      $browse_url_suffix = '/search-' . $skill->skill_url;
     }
     elseif($type == 'niche')
     {
@@ -251,6 +290,11 @@ class Scalable_content extends CI_Controller {
     // If there is a custom title or description, use those
     $freelancer_title = (!empty($data['freelancer_title']) ? $data['freelancer_title'] : ucwords($keyword->text).' Freelancers');
 
+    // temporarily unset $userCount so that we get the total number of
+    // freelancers
+    unset($userCount);
+    $userCount = (isset($userCount)) ? $userCount : $this->db->select('COUNT(*) as count')->get('bp_freelancers')->row()->count;
+
     $data['current'] = 'freelance';
     $data['title'] = (isset($keyword->custom_title) ? $keyword->custom_title : 'Hire the World\'s Best<br/> '.$freelancer_title);
     $data['content'] = (isset($keyword->custom_content) ? $keyword->custom_content : '');
@@ -263,11 +307,11 @@ class Scalable_content extends CI_Controller {
     $data['userObject'] = $this->user;
     $data['keyword'] = $keyword->text;
     $data['type'] = $type;
-    $data['userCount'] = $this->db->select('count(*) as count')->get('users')->row()->count;
+    $data['userCount'] = $userCount;
+    $data['browse_url_suffix'] = $browse_url_suffix;
     $data['filter_parameters']['search'] = null;
 
     $this->load->view('includes/main', $data);
-
   }
 
   public function makeNichePageURL($name)
