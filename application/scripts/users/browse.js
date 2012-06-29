@@ -89,12 +89,13 @@ function sendSearchToGoogleAnalytics() {
 }
 
 function searchPeople() {
-  var search_top = $('#search-top').val().trim();
+  var search_top = $('#search-top').val();
+  search_top = $.trim(search_top);
   var browse_url = 'browse/people/';
   browse_url += (search_top == '') ? '' : 'search-' + search_top.replace(/\W+/, '-') + '/';
 
   // for modern browsers
-  if (window.history)
+  if (window.History.pushState)
   {
     if($('#keep_filter').is(':checked')) {
       update(base_url + '1/');
@@ -102,7 +103,7 @@ function searchPeople() {
       update(base_url + '1/', true);
     }
 
-    window.history.pushState('', '', '/' + browse_url);
+    window.History.pushState('', '', '/' + 'search-' + search_top.replace(/\W+/, '-'));
 
     return;
   }

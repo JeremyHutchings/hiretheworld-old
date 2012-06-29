@@ -3900,6 +3900,33 @@ class Admin extends CI_Controller {
   }
 
   /**
+   * Reset the users password
+   *
+   * @param integer User Id
+   * @param string New password
+   */
+  public function reset_password($user_id, $new_password = '1234')
+  {
+    if (!$this->auth_user->isAdministrator())
+    {
+      $this->session->set_usermsg(4, 'Sorry, only administrators and The Doctor can see this page.');
+      redirect('users/login');
+      return;
+    }
+
+    $user = $this->load->model_temp('htw_user', true);
+    $user->read($user_id);
+
+    $user->changePassword($new_password);
+    // Not sure what this does? Would be nice if it made them change this password next time they login, but it doesn't seem to do anything atm.
+    $user->reset_password = 1;
+    $user->save();
+
+    $this->history->push();
+    redirect($this->history->pop());
+  }
+
+  /**
   * Display stats on social clicks
   */
   public function social()

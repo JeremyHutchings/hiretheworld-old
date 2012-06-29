@@ -787,19 +787,9 @@ class HTW_User extends BaseModel
     if( !isset($this->_custom_vars[$index]) )
     {
       $method = $this->primaryPaymentMethod();
-      $this->_custom_vars[$index] = $method->isVerified();
+      $this->_custom_vars[$index] = $method->isVerified() && $method->type()->code != 'PP';
     }
     return $this->_custom_vars[$index];
-  }
-
-  /**
-   * returns true if this user is a verified employer
-   *
-   * @return bool
-   */
-  public function isVerifiedEmployer()
-  {
-    return $this->hasVerifiedPaymentMethod();
   }
 
   /**
