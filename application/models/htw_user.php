@@ -787,19 +787,9 @@ class HTW_User extends BaseModel
     if( !isset($this->_custom_vars[$index]) )
     {
       $method = $this->primaryPaymentMethod();
-      $this->_custom_vars[$index] = $method->isVerified();
+      $this->_custom_vars[$index] = $method->isVerified() && $method->type()->code != 'PP';
     }
     return $this->_custom_vars[$index];
-  }
-
-  /**
-   * returns true if this user is a verified employer
-   *
-   * @return bool
-   */
-  public function isVerifiedEmployer()
-  {
-    return $this->hasVerifiedPaymentMethod();
   }
 
   /**
@@ -1351,12 +1341,12 @@ class HTW_User extends BaseModel
     {
       $this->load->model('country');
 
+      // full names are split such that last word is last name, and rest is first name
       if(!empty($name) && empty($this->first_name) && empty($this->last_name))
       {
-        $name = explode( ' ', $name, 2 );
-        $this->first_name = $name[0];
-        if( count( $name ) > 1 )
-          $this->last_name = $name[1];
+        $this->first_name = implode(' ',explode(' ', $name, -1));
+        $name = explode(' ', $name);
+        $this->last_name = array_pop($name);
       }
       if(!empty($country) && !$this->address()->country()->exists())
       {
@@ -4131,10 +4121,9 @@ class HTW_User extends BaseModel
         $name = $this->input->post('cardOwner');
         if(empty($this->first_name) && empty($this->last_name) && !empty($name))
         {
-          $name = explode( ' ', $name, 2 );
-          $this->first_name = $name[0];
-          if( count( $name ) > 1 )
-            $this->last_name = $name[1];
+          $this->first_name = implode(' ',explode(' ', $name, -1));
+          $name = explode(' ', $name);
+          $this->last_name = array_pop($name);
         }
 
         $this->user_name = $this->generateUsername();

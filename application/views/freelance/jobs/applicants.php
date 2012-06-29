@@ -91,7 +91,7 @@
 
         <? // Current application status ?>
         <? if( $acceptable and !$pending and !$hired ) : ?>
-          <div class="offer-status">
+          <div class="offer-status hidden">
           <?
             /*
             <div class="current-status">

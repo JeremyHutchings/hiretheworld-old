@@ -96,6 +96,7 @@ $(function(){
     if($(this).hasClass('disabled') || job_id < 1)
       return;
     $('#ajax-loader').modal({close:false,maxHeight:70,maxWidth:120});
+    var candidate_name = $('input[name="candidate_name"]').val();
     var candidate_id = $('input[name="candidate_id"]').val();
     var invMsg = $('textarea[name="invite_msg"]').val();
     var url = $('#base_url').val() + 'freelance/jobs/invite/' + candidate_id + '/' + job_id+'/';
@@ -104,9 +105,16 @@ $(function(){
     $.getJSON(url, {msg: invMsg}, function(data){
         if( data === true )
         {
-          var invite_msg = 'Invited to \"<a href="'+$('#base_url').val()+'freelance/jobs/view/'+job_id+'/invited/#applicants">'+job_name+'</a>\"<br />';
+          var invite_msg = 'Congratulations! You\'ve invited ' + candidate_name + ' to \"<a href="'+$('#base_url').val()+'freelance/jobs/view/'+job_id+'/invited/#applicants">'+job_name+'</a>\"<br />';
           $.fallr('show', {
-            content: invite_msg
+             content: invite_msg,
+             buttons: {
+                button1: {text: 'OK',
+                               onclick: function()  {
+                                window.history.back();
+                               }
+                             }
+             }
           });
           // remove option from dropdown menu to prevent employer from re-inviting freelancer without refreshing
           $('select[name="job_id"] option:selected').remove();

@@ -76,7 +76,7 @@
     <? endif ?>
     <div id="freelancers" class="span-24 prepend-top append-bottom">
       <div class="span-24">
-        <div class="span-17"><h2>Top 9 <?=(isset($freelancer_title) ? '<strong>'.$freelancer_title.'</strong>' : '<strong>'.ucwords($keyword).'</strong> Freelancers' ) ?><? if ($userCount > 9): ?> <span class="total hint">(<?= $userCount ?> total)</span><? endif ?></h2></div>
+        <div class="span-17"><h2>Top <?=count($users)?> <?=(isset($freelancer_title) ? '<strong>'.$freelancer_title.'</strong>' : '<strong>'.ucwords($keyword).'</strong> Freelancers' ) ?><? if ($userCount > 9): ?> <span class="total hint">(<?= $userCount ?> total)</span><? endif ?></h2></div>
         <div class="freelancer-search right span-7 last">
           <?= form_input('search', '','class="span-4" id="search" placeholder="I am looking for a..."') ?>
           <a class="action small" id="search-button" href="#">Search</a>

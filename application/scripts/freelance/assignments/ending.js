@@ -75,6 +75,11 @@ $(function(){
     }
   });
 
+  if($('input[name="amount_number"]').val() == 0)
+  {
+    $('#account-charged-message').hide();
+  }
+
   $('input[name="amount_number"]').keyup(function(ev) {
     var initial_unpaid = parseFloat($('input[name="initial-unpaid"]').val());
 
@@ -96,6 +101,15 @@ $(function(){
     $('#subtotal').html('$' + subtotal.toFixed(2));
     $('#tax').html('$' + tax.toFixed(2));
     $('#total-charge').html('$' + total_charge.toFixed(2));
+
+    if(amount > 0)
+    {
+      $('#account-charged-message').slideDown();
+    }
+    else
+    {
+      $('#account-charged-message').slideUp();
+    }
 
     // don't need to warn if not fixed
     if (job_type != 'f')
