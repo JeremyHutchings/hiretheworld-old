@@ -932,13 +932,11 @@ function get_assets($path)
 
     /*assets for scalable content controller */
     case 'scalable-content/createPage':
-      $assets['style_sheets'] = array_merge($viewCSS, array('HTW/credibility-bar.css', 'scalable-content/mkt.css', 'HTW/featured-in.css', 'HTW/frames.css','HTW/mini-profiles.css','HTW/project-posting.css','scalable-content/keyword-page.css', 'scalable-content/skills-lists.css'));
-      $assets['scripts'] = array('jquery/modal.js', 'HTW/how-it-works.js', 'HTW/project-posting.js','scalable-content/keyword-page.js');
-      $assets['external_scripts']=
-        array(
-          'https://www.youtube.com/player_api'
-        );
+      $assets['style_sheets'] = array_merge($viewCSS, array('HTW/jquery.fancybox-1.3.4.css', 'HTW/credibility-bar.css', 'scalable-content/mkt.css', 'HTW/featured-in.css', 'HTW/frames.css','HTW/mini-profiles.css','HTW/project-posting.css','scalable-content/keyword-page.css', 'scalable-content/skills-lists.css'));
+      $assets['scripts'] = array('jquery/jquery.fancybox-1.3.4.pack.js', 'jquery/modal.js', 'HTW/how-it-works.js', 'HTW/project-posting.js','scalable-content/keyword-page.js');
+      $assets['external_scripts'] = array('https://www.youtube.com/player_api');
       break;
+
     case 'scalable-content/skills':
       $assets['style_sheets'] = array_merge($viewCSS, array('scalable-content/mkt.css', 'scalable-content/skills-lists.css'));
       $assets['scripts'] = array();

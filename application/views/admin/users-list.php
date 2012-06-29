@@ -79,6 +79,11 @@
               <? endif ?>
             <? endforeach ?>
           <? endif ?>
+          <? if ($userObject->hourly_rate > 0): ?>
+            <br />
+            <b>Hourly Rate:</b>
+            $<?= $userObject->hourly_rate ?>/hr.
+          <? endif ?>
         </td>
       </tr>
     <? endforeach ?>
