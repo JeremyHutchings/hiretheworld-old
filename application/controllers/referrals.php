@@ -300,14 +300,15 @@ class Referrals extends CI_Controller {
       if(is_array(($emails)) && !empty($emails))
       {
         foreach ($emails as $email) {
-          if($dailyEmailCount + $emailsSent >= $user->referral_limit) 
+          if($dailyEmailCount + $emailsSent >= $user->referral_limit)
           {
-            $data['user']->email_address = (ENVIRONMENT == 'production') ? 'arash@hiretheworld.com' : 'htw-moderation@mailinator.com';
+            $data['user']->email_address = (ENVIRONMENT == 'production') ? 'moderation@hiretheworld.com' : 'htw-moderation@mailinator.com';
             $data['subject'] = $user->user_name.'('.$user->id.') Has reached their daily email limit';
             $data['user_name'] = $user->user_name;
             $data['user_id'] = $user->id;
             $data['daily'] = true;
             $data['view'] = 'emails/referral-limit';
+            $data['email_type'] = 96;
             sendEmail($data);
 
             $this->load->view('ajax-response', array('data' => json_encode(array('success' => false, 'error' => 'You have exceeded your daily email limit.', 'emailsSent' => $emailsSent))));
@@ -315,12 +316,13 @@ class Referrals extends CI_Controller {
           }
           elseif ($weeklyEmailCount + $emailsSent >= $weeklyLimit)
           {
-            $data['user']->email_address = (ENVIRONMENT == 'production') ? 'arash@hiretheworld.com' : 'htw-moderation@mailinator.com';
+            $data['user']->email_address = (ENVIRONMENT == 'production') ? 'moderation@hiretheworld.com' : 'htw-moderation@mailinator.com';
             $data['subject'] = $user->user_name.'('.$user->id.') Has reached their weekly email limit';
             $data['user_name'] = $user->user_name;
             $data['user_id'] = $user->id;
             $data['daily'] = false;
             $data['view'] = 'emails/referral-limit';
+            $data['email_type'] = 96;
             sendEmail($data);
 
             $this->load->view('ajax-response', array('data' => json_encode(array('success' => false, 'error' => 'You have exceeded your weekly email limit.', 'emailsSent' => $emailsSent))));
@@ -339,7 +341,7 @@ class Referrals extends CI_Controller {
           $data['inviter'] = $user->displayName(false);
           $data['avatar'] = $user->avatar();
           $data['link'] = $user->getReferralLink();
-
+          $data['email_type'] = 123;
           sendMassEmail('emails/referral', $data);
           $emailsSent++;
         }
