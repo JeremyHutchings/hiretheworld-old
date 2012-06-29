@@ -321,8 +321,8 @@ class TestPathToHired < Test::Unit::TestCase
     $b.link(:id, '8').click
     wait_for_ajax
 
-    p2hform_fill_third_page 'paid', true
-    p2hthird_page_asserts 'paid', true
+    p2hform_fill_third_page 'paid'
+    p2hthird_page_asserts 'paid'
     $b.button(:id, 'post-job').click
     wait_for_ajax
 
@@ -345,8 +345,8 @@ class TestPathToHired < Test::Unit::TestCase
     $b.link(:id, '8').click
     wait_for_ajax
 
-    p2hform_fill_third_page 'paid autofill', true
-    p2hthird_page_asserts 'paid', true
+    p2hform_fill_third_page 'paid autofill'
+    p2hthird_page_asserts 'paid'
     $b.button(:id, 'post-job').click
     wait_for_ajax
 
@@ -392,8 +392,8 @@ class TestPathToHired < Test::Unit::TestCase
     $b.link(:id, '9').click
     wait_for_ajax
 
-    p2hform_fill_third_page 'paid', true
-    p2hthird_page_asserts 'paid', true
+    p2hform_fill_third_page 'paid'
+    p2hthird_page_asserts 'paid'
     $b.button(:id, 'post-job').click
     wait_for_ajax
 
@@ -430,8 +430,8 @@ class TestPathToHired < Test::Unit::TestCase
     $b.link(:id, '8').click
     wait_for_ajax
 
-    p2hform_fill_third_page 'paid', true
-    p2hthird_page_asserts 'paid', true
+    p2hform_fill_third_page 'paid'
+    p2hthird_page_asserts 'paid'
     $b.button(:id, 'post-job').click
     wait_for_ajax
 
@@ -615,7 +615,7 @@ class TestPathToHired < Test::Unit::TestCase
     end
   end
 
-  def p2hthird_page_asserts type = 'free', logged_in = false
+  def p2hthird_page_asserts type = 'free'
 
     assert_equal '778', $b.text_field(:id, 'area_code').value
     assert_equal '1234567', $b.text_field(:id, 'number').value

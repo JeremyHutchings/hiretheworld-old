@@ -10,6 +10,15 @@
   z-index: 10000;
 }
 
+#job-desc .container {
+  padding-left: 0;
+  padding-right: 0;
+}
+
+#post-a-job {
+  margin-top: -25px;
+}
+
 #post-a-job textarea.jesusbig {
   font-size: 1.5em;
 }
@@ -42,7 +51,8 @@
   font-size: 2.4em;
   color: #3A3130;
   border-bottom: 1px solid #ccc;
-  width: 100%;
+  width: 98%;
+  margin-left:20px;
 }
 #post-a-job fieldset ul {
   /*overflow: visible;*/
