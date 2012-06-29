@@ -206,11 +206,13 @@ $(function()
   // AJAX Call To Get Province List
   $('select[name="countryCode"]').live('change', function(ev)
   {
+    $('#ajax-loader').show();
     var i, url = $('#base_url').val()+'ajax/provinces/'+$(this).val()+'/';
 
     // Get Province List
     $.getJSON(url,function(data)
     {
+      $('#ajax-loader').hide();
       $('#province_input_div').html('');
 
       var options = '<option value="">Select One ...</option>';

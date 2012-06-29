@@ -78,7 +78,6 @@ function saveJob( params ) {
       // Don't do anything if we don't force the page to save
       return;
     }
-
     ajax_running = true;
     if( showLoader )
       $('#ajax-loader').modal({close:false, maxHeight:70, maxWidth:120});
@@ -187,16 +186,19 @@ $(function() {
   var valMapHourly = [5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,25,30,35,40,45,50,55,60,65,70,75,80,85,90,95,100,'NULL'];
   var valMap = valMapFixed;
   // initial values for each slider
-  var hourlySliderVal = valMapHourly.length - 1;
-  var fixedSliderVal = valMapFixed.length - 1;
+  var hourlySliderVal = ($('input[name="budget"]').val().length > 0 ? valMap.indexOf(Number($('input[name="budget"]').val())) : valMapHourly.length -1);
+  var fixedSliderVal = ($('input[name="budget"]').val().length > 0 ? valMap.indexOf(Number($('input[name="budget"]').val())) : valMapFixed.length -1);
 
   $("#slider").slider({
     max: valMap.length - 1,
-    value: valMap.length,
+    value: ($('input[name="budget"]').val().length > 0 ? valMap.indexOf(Number($('input[name="budget"]').val())) : valMap.length),
     min: 0,
     range: 'min',
     slide: function(event, ui) {
       updateBudgetSlider(valMap[ui.value]);
+    },
+    change: function() {
+      saveJob();
     }
   });
 
@@ -666,8 +668,10 @@ $(function() {
   $('#signup-form-form').live('submit', function(ev)
   {
     ev.preventDefault();
+    $('#ajax-loader').show();
     if(!$('#signup-form-form').valid())
     {
+      $('#ajax-loader').hide();
       return;
     }
 
@@ -686,11 +690,12 @@ $(function() {
           {
             $('#signup-error').addClass('error').html(data.message).slideDown(100);
           }
-
+          $('#ajax-loader').hide();
         },
         error: function(data)
         {
           $('#signup-error').addClass('error').html(data.message).slideDown(100);
+          $('#ajax-loader').hide();
         }
       });
     }
