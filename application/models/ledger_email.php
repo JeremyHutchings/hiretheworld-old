@@ -37,7 +37,7 @@ class Ledger_email extends Ledger
    */
   protected function email_address_payment()
   {
-    return (ENVIRONMENT == 'production') ? 'payments@hiretheworld.com' : 'kevin.fritzke@hiretheworld.com';
+    return (ENVIRONMENT == 'production') ? 'payments@hiretheworld.com' : 'htw.payments@mailinator.com';
   }
 
   /**
