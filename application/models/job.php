@@ -75,7 +75,7 @@ class Job extends BaseProject
   public $interval;
   /** @var integer */
   public $reviewed;
-/** @var integer */
+  /** @var integer */
   public $P2H1_version;
 
   // Any NON-DB Attribute MUST start with _

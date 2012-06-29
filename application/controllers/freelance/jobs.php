@@ -715,7 +715,6 @@ class Jobs extends CI_Controller {
     $data['credits'] = $balance_credit;
     $data['fee'] = $this->budget_types->fee;
     $data['deposit'] = $this->budget_types->deposit;
-    $data['amount'] = $amount;
     $data['hasPaymentMethod'] = $hasPaymentMethod;
     $data['job_id'] = $job_id;
     $data['budgetType'] = $this->budget_types;
@@ -988,7 +987,7 @@ class Jobs extends CI_Controller {
       $data['job']['total'] = money( $total );
       $data['job']['tax'] = money( $tax );
       $data['user']['existing_credits'] = money( - $balance_credit );
-      
+
       $data['job']['skills'] = extract_subelements_from_array($this->job->skills(), 'name');
     }
     else

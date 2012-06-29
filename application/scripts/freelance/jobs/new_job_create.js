@@ -171,7 +171,8 @@ $(function() {
 
   setRequired();
 
-  $('input, textarea').placeholder();
+  // Don't use the placeholder plugin on password inputs since it will cause issues with validation messages
+  $('input[type!="password"], textarea').placeholder();
 
   $(".has_counter").each( function() {
       $(this).charCount({
@@ -484,10 +485,6 @@ $(function() {
                     }
                   }
                 });
-
-                // Make sure the email address field is not focused on by default
-                $('#email_address').blur();
-                notsuck($('#email_address'));
               },
               onClose: function()
               {
@@ -626,9 +623,6 @@ $(function() {
       onShow: function()
       {
         $('#login-form-form').validate();
-
-        // Take the focus away from the input box so people can see the placeholder
-        $('#user_name').blur();
       }
     });
     ev.preventDefault();
@@ -655,10 +649,6 @@ $(function() {
             }
           }
         });
-
-        // Don't focus on the email by default
-        $('#email_address').blur();
-        notsuck($('#email_address'));
       }
     });
 
@@ -738,4 +728,11 @@ $(function() {
 
   // Focus the first field
   $("input:visible:first").focus();
+
+  // Do we have placeholders on inputs If not, add labels to the forms with password fields
+  var inputSupported = 'placeholder' in document.createElement('input');
+  if(!inputSupported)
+  {
+    $('.placeholder-labels').slideDown();
+  }
 });

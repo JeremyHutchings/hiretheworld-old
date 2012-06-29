@@ -3,7 +3,11 @@
   <h1><img class="htw-logo" src="/application/images/htw-avatar-small.png" alt="HiretheWorld.com" />Sign Up for Free</h1>
   <hr />
   <fieldset>
-    <legend>Save time by logging in or signing up with Facebook:</legend>
+      <legend>
+        <div class="span-7 freelance-application-fallr-text">
+          Save time by logging in or signing up with Facebook:
+        </div>
+      </legend>
     <ul>
       <li class="fieldrow">
          <a href="<?= site_url('users/fbLogin') ?>" class="fb-login">&nbsp;</a>
@@ -16,6 +20,8 @@
     <legend>or, sign up manually:</legend>
     <ul>
       <li class="fieldrow">
+        <label for="email_address", class="placeholder-labels hidden">Email:</label>
+        <hr class="spacer"/>
         <?= form_input( array(
           'id' => 'email_address',
           'name' => 'email_address',
@@ -26,6 +32,8 @@
         ) ) ?>
       </li>
       <li class="fieldrow under">
+        <label for="password", class="placeholder-labels hidden">Password:</label>
+        <hr class="spacer"/>
         <?= form_password( array(
           'id' => 'signup-pass',
           'name' => 'password',
