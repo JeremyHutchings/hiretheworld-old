@@ -31,6 +31,7 @@
 }
 
 #signup-form-form .user-pass,
+#signup-form-form .pass-confirm,
 #signup-form-form .user-email,
 #login-form .user-pass
 {
@@ -39,5 +40,5 @@
 
 .freelance-application-fallr-text
 {
-  display: none;
+  width: 280px;
 }

@@ -2,6 +2,14 @@
  * Inputs CSS overrides
  * - Should be merged into inputs.css when finalized
  */
+
+#ajax-loader {
+  position: absolute;
+  top:50%;
+  left:50%;
+  z-index: 10000;
+}
+
 #post-a-job textarea.jesusbig {
   font-size: 1.5em;
 }
@@ -217,16 +225,6 @@
 #start-a-contest a#show-more {
   background: url('/mkt/images/budget-level/advanced-options-point.png') no-repeat center right;
   padding-right: 18px;
-}
-
-#post-a-job .contact-us .center,
-#start-a-contest .contact-us .center {
-  margin-right: 10px;
-}
-#post-a-job .contact-us a,
-#start-a-contest .contact-us a {
-  color: black;
-  text-decoration: none;
 }
 
 #start-a-contest .budget-level th.first {
@@ -675,6 +673,7 @@
 
   width: 315px;
   height: 395px;
+  height: 500px\9;
 }
 #signup-form h1,
 #login-form h1

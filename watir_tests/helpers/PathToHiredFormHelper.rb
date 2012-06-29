@@ -2,14 +2,11 @@ module PathToHiredFormHelper
   def p2hform_fill_first_page type = 'good'
     fill_input $b.text_field(:id, 'title'), 'Magic/More Magic Job'
 
-    $b.select_list(:name, 'category_id').select 'Graphic Design'
-
     fill_input $b.text_field(:id, 'description'), 'Lorizzle ipsum dolizzle shizznit amet'
 
-    auto_complete 'skills', 'Photoshop'
-    auto_complete 'skills', 'Adobe Illustrator'
-    auto_complete 'skills', 'ajax'
-    auto_complete 'skills', 'skill that doesnt exist'
+    if type.include? 'private'
+      $b.checkbox(:id, 'private').set
+    end
 
     if type.include? 'hourly'
       $b.select_list(:id, 'choose_job_type').select 'Pay by the Hour'
@@ -17,12 +14,15 @@ module PathToHiredFormHelper
       $b.select_list(:id, 'choose_job_type').select 'Fixed Budget'
     end
 
+    $b.select_list(:name, 'category_id').select 'Graphic Design'
+
     handle = $b.link(:class,'ui-slider-handle ui-state-default ui-corner-all')
     handle.drag_and_drop_by(-325, 0)
 
-    if type.include? 'private'
-      $b.checkbox(:id, 'private').set
-    end
+    auto_complete 'skills', 'Photoshop'
+    auto_complete 'skills', 'Adobe Illustrator'
+    auto_complete 'skills', 'ajax'
+    auto_complete 'skills', 'skill that doesnt exist'
   end
 
   def p2hsign_up
@@ -80,7 +80,7 @@ module PathToHiredFormHelper
     if !type.include? 'autofill'
       if type.include? 'Canada'
         countryCode.select 'Canada'
-        if type.include? 'free' or type.include? 'different_billing'.select 'British Columbia'
+        if type.include? 'free' or type.include? 'different_billing'
           wait_for_ajax
           $b.select_list(:name, 'registration_provinceCode').select 'British Columbia'
         end

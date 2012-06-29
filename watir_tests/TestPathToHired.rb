@@ -386,6 +386,7 @@ class TestPathToHired < Test::Unit::TestCase
     browse_to_new_job
 
     p2hform_fill_first_page 'good'
+    p2hfirst_page_asserts
     
     # Post a highlighted job
     $b.link(:id, '9').click
