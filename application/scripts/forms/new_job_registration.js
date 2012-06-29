@@ -1,5 +1,21 @@
 $(function()
 {
+  console.log('new p2h second page');
+  if($('input[name="needsToPay"]').val()) {
+      console.log('New P2H p2 credit card');
+    } else {
+      console.log('New P2H p2 no credit card');
+    }
+    
+  if(typeof _kmq != "undefined") {
+    _kmq.push(['record', 'New P2H second page']);
+    if($('input[name="needsToPay"]').val()) {
+      _kmq.push(['record', 'New P2H p2 credit card']);
+    } else {
+      _kmq.push(['record', 'New P2H p2 no credit card']);
+    }
+  }
+
   $('div.registration-form').parents('form').validate({
     rules: {
      number: {

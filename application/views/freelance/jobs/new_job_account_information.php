@@ -1,5 +1,6 @@
 
 <div id="content" class="container">
+  <?= form_hidden('needsToPay', $needsToPay) ?>
   <div id="account_information">
     <div class="span-24 frame border prepend-top append-bottom">
       <div class="boxContent">

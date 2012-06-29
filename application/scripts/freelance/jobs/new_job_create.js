@@ -168,7 +168,6 @@ function updateBudgetSlider (amount) {
 }
 
 $(function() {
-
   setRequired();
 
   // Don't use the placeholder plugin on password inputs since it will cause issues with validation messages
@@ -189,6 +188,7 @@ $(function() {
   // initial values for each slider
   var hourlySliderVal = ($('input[name="budget"]').val().length > 0 ? valMap.indexOf(Number($('input[name="budget"]').val())) : valMapHourly.length -1);
   var fixedSliderVal = ($('input[name="budget"]').val().length > 0 ? valMap.indexOf(Number($('input[name="budget"]').val())) : valMapFixed.length -1);
+  var first_load = true;
 
   $("#slider").slider({
     max: valMap.length - 1,
@@ -200,10 +200,17 @@ $(function() {
     },
     change: function() {
       saveJob();
+      if(!first_load) {
+        if(typeof _kmq != "undefined") {
+          _kmq.push(['record', 'New P2H moved budget slider']);
+        }
+      }
+      first_load = false;
     }
   });
 
   $('#choose_job_type').change(function(ev) {
+
     switch ($('#choose_job_type').val()) {
       case 'f': // Change to Fixed
         // console.log('setting fixed');
@@ -735,4 +742,64 @@ $(function() {
   {
     $('.placeholder-labels').slideDown();
   }
+
+  //kissmetrics events
+  if(typeof _kmq != "undefined") {
+    _kmq.push(['record', 'New P2H first page']);
+
+    $('#title').change(function (ev) {
+      _kmq.push(['record', 'New P2H changed title']);
+    });
+
+    $('#description').change(function (ev) {
+      _kmq.push(['record', 'New P2H changed description']);
+    });
+
+    $('#private').change(function (ev) {
+      _kmq.push(['record', 'New P2H changed private']);
+    });
+
+    $('#skills').change(function (ev) {
+      _kmq.push(['record', 'New P2H changed skills']);
+    });
+
+    $('#7').click(function (ev) {
+      _kmq.push(['record', 'New P2H clicked basic project']);
+    });
+
+    $('#8').click(function (ev) {
+      _kmq.push(['record', 'New P2H clicked verified project']);
+    });
+
+    $('#9').click(function (ev) {
+      _kmq.push(['record', 'New P2H clicked highlighted project']);
+    });
+
+    if($('#fallr-overlay').is(':visible')) {
+      if($('#fallr strong').text() == "We've saved the last project description you were working on. Would you like to continue editing it?") {
+        _kmq.push(['record', 'New P2H save fallr shown']);
+      }
+    }
+
+    $('#fallr-button-yes').on('click', function (ev) {
+      if($(this).text() == 'YES, that\'s awesome!') {
+        _kmq.push(['record', 'New P2H save fallr yes']);
+      }
+    });
+
+    $('#fallr-button-no').on('click', function (ev) {
+      if($(this).text() == 'No thanks!') {
+        _kmq.push(['record', 'New P2H save fallr no']);
+      }
+    });
+
+    $('#choose_job_type').change(function(ev) {
+      _kmq.push(['record', 'New P2H changed job type']);
+    });
+
+    $('select[name="category_id"]').change(function(ev) {
+      _kmq.push(['record', 'New P2H changed category']);
+    });
+  }
+
 });
