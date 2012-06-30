@@ -111,6 +111,13 @@ function pushEvent(event, param)
       }
       break;
 
+    // Visited a Profile (Hire Me)
+    case "Visited a Contest Page MKT Banner":
+      if(kiss) {
+        _kmq.push(['record', 'Visited a Contest Page (with a MKT Banner)', JSON.stringify(param)]);
+      }
+      break;
+
     // Pays us Money
     case "Payment":
       //alert(JSON.stringify(param));
