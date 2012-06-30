@@ -45,6 +45,8 @@ $(function()
     }
   });
 
+  pushEvent('Visited a Contest Page');
+
   $('#message-box').dialog(
   {
     autoOpen: false,

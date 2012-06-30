@@ -162,6 +162,7 @@ $(function(){
       $('#hire-me.action-tab').removeClass('current');
       if(name == 'hire-me')
       {
+        pushEvent('Hire Me');
         $('#hire-me.action-tab').addClass('current');
         $('#portfolio-sidebar-container').hide();
         showHireMe();

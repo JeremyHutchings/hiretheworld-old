@@ -83,6 +83,34 @@ function pushEvent(event, param)
       }
       break;
 
+    // Visited Path to Hired, Step 1
+    case "Path to Hired":
+      if(kiss) {
+        _kmq.push(['record', 'Visited Path to Hired, Step 1', JSON.stringify(param)]);
+      }
+      break;
+
+    // Visited a Contest Page
+    case "Visited a Contest Page":
+      if(kiss) {
+        _kmq.push(['record', 'Visited a Contest Page', JSON.stringify(param)]);
+      }
+      break;
+
+    // Visited Path to Payment, Step 1
+    case "Path to Payment":
+      if(kiss) {
+        _kmq.push(['record', 'Started Path to Payment', JSON.stringify(param)]);
+      }
+      break;
+
+    // Visited a Profile (Hire Me)
+    case "Hire Me":
+      if(kiss) {
+        _kmq.push(['record', 'Visited a Profile (Hire Me)', JSON.stringify(param)]);
+      }
+      break;
+
     // Pays us Money
     case "Payment":
       //alert(JSON.stringify(param));
