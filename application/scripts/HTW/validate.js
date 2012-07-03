@@ -162,7 +162,7 @@ function error_delete_qtip(error_htmlfor, element)
     {
         elem = elem.next('label[for="'+elem.attr('name')+'"]');
     }
-    else if(elem.siblings().length == 0 && elem.parent().siblings().find('label[for="'+elem.attr('name')+'"]').length == 1)
+    else if(elem.siblings().length == 0 && elem.parent().siblings().find('label[for="'+elem.attr('name')+'"]').length == 1 && !elem.is(".noqtip"))
     {
         elem = elem.parent().siblings().find('label[for="'+elem.attr('name')+'"]');
     }
@@ -342,7 +342,7 @@ jQuery.validator.addMethod("limitedcreditcard", function(value, element) {
 );
 
 // Ensure the maximum length of the phone number is 15 digits
-jQuery.validator.addMethod("partialphone", function(value, element) 
+jQuery.validator.addMethod("partialphone", function(value, element)
 {
   var phone = $(element).val();
   $(element).siblings('.partialphone').each(function() { phone += $(this).val(); } );

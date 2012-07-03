@@ -162,6 +162,100 @@ class reportPeriod implements Iterator
 }
 
 class reports {
+
+  /**
+   * Holds report queries
+   * @var array
+   */
+  public static $_QUERIES = array(
+    'realtime' => array(
+
+      'drafts' => array(
+        'query' => 'select
+                      <SELECT>
+                    from fr_jobs j
+                    where j.status IN (1,3)
+                      and date(j.last_change_date) >= date_sub(curdate(), interval 7 day)
+                      and j.deleted = 0',
+        'select' => 'distinct j.id'),
+
+      'posted' => array(
+        'query' => 'SELECT
+                     <SELECT>
+                  from fr_jobs j
+                  LEFT JOIN fr_candidates a ON a.job_id = j.id
+                  where j.status = 4
+                    and date(j.expiry_date) >= curdate()
+                    and j.deleted = 0
+                    and a.provider_id IS NULL',
+        'select' => 'distinct j.id'),
+
+      'applicants' => array(
+        'query' => 'SELECT
+                      <SELECT>
+                    from fr_jobs jj
+                    join (
+                      SELECT
+                        count(c.id) as c_cnt,
+                        j.id
+                      from fr_jobs j
+                      JOIN fr_candidates a ON a.job_id = j.id
+                      JOIN fr_candidates_comments cc ON cc.job_id = j.id
+                      JOIN comments c ON cc.comment_id = c.id
+                      where j.status IN (2,4)
+                      and a.status IN (6,8)
+                      and c.user_id = a.provider_id
+                      and j.deleted = 0
+                      and j.publish_date >= date_sub(curdate(), interval 30 day)
+                      group by j.id
+                    ) as i on jj.id = i.id
+                    where i.c_cnt = 1',
+        'select' => 'distinct jj.id'),
+
+      'message' => array(
+        'query' => 'SELECT
+                      <SELECT>
+                    from fr_candidates_comments cc
+                    JOIN comments c ON cc.comment_id = c.id
+                    JOIN fr_jobs j ON cc.job_id = j.id
+                    JOIN fr_candidates can ON can.provider_id = cc.provider_id
+                      and can.job_id = cc.job_id
+                    where c.user_id != cc.provider_id
+                      and j.status IN (2,4)
+                      and can.status != 9
+                      and j.deleted = 0
+                      and j.publish_date >= date_sub(curdate(), interval 30 day)',
+        'select' => 'distinct j.id'),
+    )
+  );
+
+  /**
+   * Returns a report query. if $count is set then the query is constructed so that
+   * the count is returned.
+   *
+   * the return value of the count is named "cnt"
+   *
+   * @param  query type $type
+   * @param  name of the query $name
+   * @param  boolean $count
+   * @return string
+   */
+  public static function getQuery($type, $name, $count)
+  {
+    $object = self::$_QUERIES[$type][$name];
+    $query = $object['query'];
+    $return = $query;
+
+    // If we have a special select in the query
+    if( isset($object['select']) )
+    {
+      $select = ($count) ? 'count(' . $object['select'] . ') as cnt' : $object['select'];
+      $return = str_replace('<SELECT>', $select, $query);
+    }
+
+    return $return;
+  }
+
   /**
    * summaryCampaigns
    *
@@ -334,60 +428,14 @@ class reports {
     $realtime = array();
     $ci = &get_instance();
 
-    $realtime['drafts'] = $ci->db->query("
-      select count(*) cnt
-      from fr_jobs
-      where status IN (1,3)
-        and date(last_change_date) >= date_sub(curdate(), interval 7 day)
-        and deleted = 0;
-    ")->row()->cnt;
-
-    $realtime['posted'] = $ci->db->query("
-      SELECT count(*) cnt
-      from fr_jobs j
-      LEFT JOIN fr_candidates a ON a.job_id = j.id
-      where j.status = 4
-        and date(j.expiry_date) >= curdate()
-        and j.deleted = 0
-        and a.provider_id IS NULL
-    ")->row()->cnt;
+    $realtime['drafts'] = $ci->db->query( self::getQuery('realtime','drafts',true) )->row()->cnt;
+    $realtime['posted'] = $ci->db->query( self::getQuery('realtime','posted',true) )->row()->cnt;
 
     // we are assuming the very first comment is the coverletter sent by the freelancer
-    $realtime['applicants'] = $ci->db->query("
-      SELECT count(distinct jj.id) as cnt from fr_jobs jj
-      join (
-        SELECT count(c.id) as c_cnt, j.id from fr_jobs j
-        JOIN fr_candidates a ON a.job_id = j.id
-        JOIN fr_candidates_comments cc ON cc.job_id = j.id
-        JOIN comments c ON cc.comment_id = c.id
-        where j.status IN (2,4)
-        and a.status IN (6,8)
-        and c.user_id = a.provider_id
-        and j.deleted = 0
-        and j.publish_date >= date_sub(curdate(), interval 30 day)
-        group by j.id
-      ) as i on jj.id = i.id
-      where i.c_cnt = 1
-    ")->row()->cnt;
+    $realtime['applicants'] = $ci->db->query( self::getQuery('realtime','applicants',true) )->row()->cnt;
 
     // We are counting applications with employer messages
-    $realtime['message'] = $ci->db->query("
-      SELECT count(distinct jj.id) as cnt from fr_jobs jj
-      join (
-        SELECT count(c.id) as c_cnt, j.id from fr_jobs j
-        JOIN fr_candidates a ON a.job_id = j.id
-        JOIN fr_candidates_comments cc ON cc.job_id = j.id
-        JOIN comments c ON cc.comment_id = c.id
-        where j.status IN (2,4)
-        and a.status IN (6,8)
-        and c.user_id != a.provider_id
-        and j.deleted = 0
-        and j.publish_date >= date_sub(curdate(), interval 30 day)
-        group by j.id
-        order by j.id desc
-      ) as i on jj.id = i.id
-      where i.c_cnt >= 1
-    ")->row()->cnt;
+    $realtime['message'] = $ci->db->query(self::getQuery('realtime', 'message', true) )->row()->cnt;
 
     /********************************************
      * l => all projects that have a payment \
@@ -404,7 +452,9 @@ class reports {
      ********************************************/
 
     $projects_only_escrow = $ci->db->query("
-      select count(distinct a.project_id) cnt, sum(credit) escrow from ledger a
+      select
+        count(distinct a.project_id) cnt
+        ,sum(credit) escrow from ledger a
         inner join
         (
         select s.project_id, s.project_job_id from
@@ -441,7 +491,9 @@ class reports {
     $realtime['projects_only_escrow'] = $projects_only_escrow;
 
     $projects_with_payment = $ci->db->query("
-      select count(distinct a.project_id) cnt, sum(credit)-sum(debit) as escrow from ledger a
+      select
+        count(distinct a.project_id) cnt
+        ,sum(credit)-sum(debit) as escrow from ledger a
         inner join
         (
             select distinct p2.project_id, p2.project_job_id from projects as p2

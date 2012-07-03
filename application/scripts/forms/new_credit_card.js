@@ -93,8 +93,9 @@ $(function()
 
   // This is done because IE doesn't call the change handler properly.  This ensures that
   // the phone number is generated correctly.
-  $('div.add-credit-card-form').parents('form').submit(function() {
+  $('div.add-credit-card-form').parents('form').live('submit', function(ev) {
     $('input[name="number"]').change();
+    setTimeout(function() { return true; }, 100);
   });
 
   // Get the estimated charge with tax
@@ -156,9 +157,6 @@ $(function()
         $('#paypal_province_input_div').append('<div class="span-4 left first">'+label+'</div>');
         $('#paypal_province_input_div').find('label').append('<span style="color: red;"> *</span>');
         $('#paypal_province_input_div').append(select);
-
-        console.log(ipcon);
-        console.log($('select[name="countryCode"]').val());
 
         if( ipcon == $('select[name="countryCode"]').val() )
         {

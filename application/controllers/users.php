@@ -480,7 +480,19 @@ class Users extends CI_Controller {
 
       // Redirect admins directly to their page
       if ( $this->auth_user->isAdministrator() )
-        redirect('home');
+      {
+        if($ajax != 'true')
+        {
+          redirect('home');
+        }
+        else
+        {
+          $data['success'] = true;
+          $data['email'] = $this->auth_user->email_address;
+          $data['data'] = json_encode($data);
+          $this->load->view('ajax-response', $data);
+        }
+      }
       elseif($ajax  != 'true')
       {
         $prelogin_request_uri = $this->session->userdata('prelogin_request_uri');
@@ -1661,15 +1673,15 @@ class Users extends CI_Controller {
     $this->load->helper('array_helper');
     $this->load->helper('miniprofile');
     $this->load->library('pagination');
-    
+
     //assume posted data implies an ajax call
-    $ajax = $this->input->post('hourly_range');
+    $ajax = $this->input->post('hourly_range') || $this->input->post('search-term');
+    $ajax &= (!$this->input->post('noajax'));
 
     if($ajax)
       $filter = $this->peoplefilter->makeFilterFromPost($this->input->post());
     else
       $filter = $this->peoplefilter->defaultFilter($filter_name);
-    
 
     //if you post a value in invite, than the hire-me buttons will say invite instead, for the invite freelancers button
     $data['invite'] = $this->input->post('invite');
@@ -1973,6 +1985,7 @@ class Users extends CI_Controller {
             $data['subject'] = 'New Payment method was added';
           $data['paymentMethod'] = $paymentMethod;
           $data['view'] = 'emails/admin/new-payment-method';
+          $data['email_type'] = 98;
           sendEmail($data, false);
         }
 
@@ -2173,6 +2186,7 @@ class Users extends CI_Controller {
           }
 
           $this->load->helper('email');
+          $data['email_type'] = 99;
           sendEmail($data, false);
         }
 
@@ -2522,6 +2536,7 @@ class Users extends CI_Controller {
       $data['user'] = $this->auth_user;
       $data['subject'] = 'HiretheWorld Confirmation Email';
       $data['view'] = 'emails/confirmation';
+      $data['email_type'] = 100;
       sendEmail($data);
       $this->auth_user->updateProfileCompleteness();
     }

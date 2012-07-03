@@ -334,13 +334,4 @@ class Scripts extends CI_Controller {
         echo 'NO RECORDS FOUND FOR '. $this->workdiary->id.' that belongs to '.$this->workdiary->assignment()->provider()->displayName().'<br />';
     }
   }
-
-  /**
-   * Sets all caps to unlimited.
-   */
-  public function fixHourlyCap()
-  {
-    $this->db->set('workload', 0)
-             ->update('fr_contract_terms');
-  }
 }

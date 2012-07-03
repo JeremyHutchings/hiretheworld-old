@@ -1,6 +1,11 @@
 var ajax_running = false;
 
 function updateView( data ) {
+  if (data.id && $('input[type="hidden"][name="id"]').length)
+  {
+    $('input[type="hidden"][name="id"]').val(data.id);
+  }
+
   if( data.file ) {
     fileAdder(data);
   }
@@ -149,6 +154,12 @@ function saveJob( params ) {
 $(function() {
 
   setRequired();
+
+  if( $('input[name="step"]').val() == 1 )
+  {
+    pushEvent('Path to Hired');
+  }
+
 
   $('form#job-form').validate({
     rules: {

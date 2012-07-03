@@ -77,7 +77,7 @@
 <!-- Header Ends -->
 
     <?
-      if($_SERVER['REMOTE_ADDR'] != '24.84.201.210' && ENVIRONMENT == 'production' )
+      if( ($_SERVER['REMOTE_ADDR'] != '24.84.201.210' && ENVIRONMENT == 'production') || ($_SERVER['REMOTE_ADDR'] = '24.84.201.210' && ENVIRONMENT == 'development') )
       {
         // stack of events
         $events = array();
@@ -171,7 +171,7 @@
     </script>
     <? include('analytics/body_bottom.php');?>
     <? include('social-widgets/init.php'); ?>
-    <? if( ENVIRONMENT !== 'testing' && ($this->auth_user->isClient() || (!empty($showOlark) && $showOlark)) ): ?>
+    <? if( ENVIRONMENT !== 'local' && ENVIRONMENT !== 'testing' && ($this->auth_user->isClient() || (!empty($showOlark) && $showOlark)) ): ?>
       <? include('application/views/includes/olark.php'); ?>
     <? endif ?>
   </body>

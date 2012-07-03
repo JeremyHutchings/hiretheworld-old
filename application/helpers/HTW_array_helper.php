@@ -93,12 +93,17 @@
   function extract_subelements_from_array($data, $subelement)
   {
     $ret = array();
-    foreach ($data as $key => $val)
+
+    if (is_array($data) || is_object($data))
     {
-      $val = (object)$val;
-      if (property_exists($val, $subelement))
+      foreach ($data as $key => $val)
       {
-        $ret[$key] = $val->$subelement;
+        $val = (object)$val;
+        if (property_exists($val, $subelement))
+        {
+          $ret[$key] = $val->$subelement;
+        }
+
       }
 
     }
