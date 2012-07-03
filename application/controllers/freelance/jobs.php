@@ -251,7 +251,7 @@ class Jobs extends CI_Controller {
     $step = $this->input->get('step');
     $clear_cookie = $this->input->get('clear_old_job');
 
-    // If the id is numeric, then we're ediding
+    // If the id is numeric, then we're editing
     // If current user is undefined, then we are posting a new project
     if( $this->auth_user->exists() and is_numeric( $id ) )
     {
