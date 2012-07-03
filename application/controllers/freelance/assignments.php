@@ -540,13 +540,49 @@ class Assignments extends CI_Controller
       }
 
       // @TODO check for more system messages.
-      $messages_start = count($messages) > 1 ? $messages[count($messages) - 1]->timestamp : $today_start;
-      $messages_end = count($messages) ? $messages[0]->timestamp : $today_end;
+      $num_messages = count($messages);
 
-      $file_uploads = $application->logMessageList(
-        SystemLog::getMessageOffset('Contract', Contract::$_LOG_TYPES['file_uploaded']),
-        null,
-        array('object_key'=> $application->id, 'modified >=' => convertUTCtoLocalString($messages_start, 'Y-m-d H:i:s', true), 'modified <=' => convertUTCtoLocalString($today_end, 'Y-m-d H:i:s', true)));
+      if( $page == 1 )
+      {
+        $messages_end = $today_end;
+      }
+      else
+      {
+        if( $num_messages > 0 )
+        {
+          $messages_end = $messages[0]->timestamp;
+        }
+        else
+        {
+          $messages_end = null;
+        }
+      }
+
+      if( ($num_messages < 20 && $num_messages > 0) || ($num_messages == 0 && $page == 1) )
+      {
+        $messages_start = $today_start;
+      }
+      else
+      {
+        if( $num_messages == 0 && $page > 1 )
+        {
+          $messages_start = null;
+        }
+        else
+        {
+          $messages_start = $messages[count($messages) - 1]->timestamp;
+        }
+      }
+
+      if( $messages_end || $messages_start)
+      {
+        $file_uploads = $application->logMessageList(
+          SystemLog::getMessageOffset('Contract', Contract::$_LOG_TYPES['file_uploaded']),
+          null,
+          array('object_key'=> $application->id, 'modified >=' => convertUTCtoLocalString($messages_start, 'Y-m-d H:i:s', true), 'modified <=' => convertUTCtoLocalString($messages_end, 'Y-m-d H:i:s', true)));
+
+        error_log($this->db->last_query());
+      }
 
       if( $file_uploads )
       {
