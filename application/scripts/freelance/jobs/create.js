@@ -155,6 +155,12 @@ $(function() {
 
   setRequired();
 
+  if( $('input[name="step"]').val() == 1 )
+  {
+    pushEvent('Path to Hired');
+  }
+
+
   $('form#job-form').validate({
     rules: {
       budget_general: {

@@ -45,6 +45,13 @@ $(function()
     }
   });
 
+  pushEvent('Visited a Contest Page');
+
+  if ( $('#mkt_banner').length )
+  {
+    pushEvent('Visited a Contest Page MKT Banner');
+  }
+
   $('#message-box').dialog(
   {
     autoOpen: false,
