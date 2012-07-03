@@ -92,10 +92,7 @@
         <ul>
           <li class="fieldrow">
             <div style="float: left; width: 40%;">
-              <select name="type" id="choose_job_type" class="required jesusbig ok" tabindex="6">
-                <option value="h" selected="selected">Pay by the Hour</option>
-                <option value="f">Fixed Budget</option>
-              </select>
+              <?=form_dropdown('type', array('h' => 'Pay by the Hour', 'f' => 'Fixed Budget'), $job->type, ' id="choose_job_type" class="required jesusbig ok" tabindex="6"') ?>
             </div>
             <div style="float: left; width: 50%; padding-right: 10%;">
               <p id="job_type_budget_label">What's your maximum budget?<span id="job-amount" style="float: right;"></span></p>

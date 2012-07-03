@@ -2,14 +2,11 @@ module PathToHiredFormHelper
   def p2hform_fill_first_page type = 'good'
     fill_input $b.text_field(:id, 'title'), 'Magic/More Magic Job'
 
-    $b.select_list(:name, 'category_id').select 'Graphic Design'
-
     fill_input $b.text_field(:id, 'description'), 'Lorizzle ipsum dolizzle shizznit amet'
 
-    auto_complete 'skills', 'Photoshop'
-    auto_complete 'skills', 'Adobe Illustrator'
-    auto_complete 'skills', 'ajax'
-    auto_complete 'skills', 'skill that doesnt exist'
+    if type.include? 'private'
+      $b.checkbox(:id, 'private').set
+    end
 
     if type.include? 'hourly'
       $b.select_list(:id, 'choose_job_type').select 'Pay by the Hour'
@@ -17,12 +14,15 @@ module PathToHiredFormHelper
       $b.select_list(:id, 'choose_job_type').select 'Fixed Budget'
     end
 
+    $b.select_list(:name, 'category_id').select 'Graphic Design'
+
     handle = $b.link(:class,'ui-slider-handle ui-state-default ui-corner-all')
     handle.drag_and_drop_by(-325, 0)
 
-    if type.include? 'private'
-      $b.checkbox(:id, 'private').set
-    end
+    auto_complete 'skills', 'Photoshop'
+    auto_complete 'skills', 'Adobe Illustrator'
+    auto_complete 'skills', 'ajax'
+    auto_complete 'skills', 'skill that doesnt exist'
   end
 
   def p2hsign_up
@@ -81,33 +81,33 @@ module PathToHiredFormHelper
       if type.include? 'Canada'
         countryCode.select 'Canada'
         if type.include? 'free' or type.include? 'different_billing'
-          province = $b.select_list(:name, 'registration_provinceCode')
+          wait_for_ajax
+          $b.select_list(:name, 'registration_provinceCode').select 'British Columbia'
         end
 
         if type.include? 'paid'
-          province = $b.select_list(:name, 'provinceCode')
+          wait_for_ajax
+          $b.select_list(:name, 'provinceCode').select 'British Columbia'
         end
-
-        province.select 'British Columbia'
       elsif type.include? 'US'
         countryCode.select 'United States'
         if type.include? 'free' or type.include? 'different_billing'
-          province = $b.select_list(:name, 'registration_provinceCode')
+          wait_for_ajax
+          $b.select_list(:name, 'registration_provinceCode').select 'California'
         end
 
         if type.include? 'paid'
-          province = $b.select_list(:name, 'provinceCode')
+          wait_for_ajax
+          $b.select_list(:name, 'provinceCode').select 'California'
         end
-
-        province.select 'California'
       else
         countryCode.select 'Iran'
         if type.include? 'free' or type.include? 'different_billing'
-          $b.text_field(:name, 'registration_state').wait_until_present
+          wait_for_ajax
           fill_input $b.text_field(:name, 'registration_state'), 'Bermudian State'
         end
         if type.include? 'paid'
-          $b.text_field(:name, 'state').wait_until_present
+          wait_for_ajax
           fill_input $b.text_field(:name, 'state'), 'Bermudian State'
         end
       end
@@ -115,7 +115,7 @@ module PathToHiredFormHelper
 
     if type.include? 'different_billing'
       $b.select_list(:name, 'countryCode').select 'Antarctica'
-      $b.text_field(:name, 'state').wait_until_present
+      wait_for_ajax
       fill_input $b.text_field(:name, 'state'), 'Zooropa'
     end
   end

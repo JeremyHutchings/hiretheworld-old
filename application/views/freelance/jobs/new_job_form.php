@@ -14,12 +14,16 @@
         <? if( $job->published() ): ?>
           <h1>Edit Project Posting</h1>
         <? else: ?>
-          <h1>Start your <?= !empty($skill_name) ? $skill_name : "New" ?> Project</h1>
+          <? if(!empty($skill_name)): ?>
+            <? $last_word = explode(' ', $skill_name) ?>
+            <? $last_word = $last_word[count($last_word)-1] ?>
+          <? endif ?>
+          <h1>Start your <?= !empty($skill_name) ? $skill_name : "New" ?> <?= !empty($last_word) && strtolower($last_word) == 'project' ? '' : 'Project' ?></h1>
         <? endif ?>
       </div>
       <?
         // TODO: make the contact us thing better
-        $this->load->view('includes/contact-us');
+        $this->load->view('includes/new-contact-us');
       ?>
     </div>
     <div class="span-24">

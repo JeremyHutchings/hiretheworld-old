@@ -550,7 +550,6 @@ $(function() {
   // $('a.action:not(.multi-click, .disabled, .no-click)').click(function(ev) {
   // $('a.action:not(.multi-click, .disabled, .no-click)').live('click', function(ev) {
   $('a.action:not(.multi-click, .disabled, .no-click)').on('click', function(ev) {
-    console.log('dummy');
     var dummyButton = $('<a href="#" class="'+$(this).attr('class')+' current dummy-button"></a>');
     dummyButton.html($(this).html());
     $(this).before(dummyButton);

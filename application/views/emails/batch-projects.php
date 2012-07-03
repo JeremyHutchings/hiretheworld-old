@@ -46,6 +46,13 @@
             $categories[$categoryObject->_html->name]['jobs']=array();
           }
         }
+        $categoryObject->read($key);
+        if(!isset($categories[$categoryObject->_html->name]['count']))
+        {
+          $categories[$categoryObject->_html->name]['count']=0;
+          $categories[$categoryObject->_html->name]['url']= site_url('browse').url_title($categoryObject->_html->name) . "~(F{$categoryObject->id})";
+          $categories[$categoryObject->_html->name]['jobs']=array();
+        }
       }
 
     $this->SystemLog->load($entry->data, true, true);
