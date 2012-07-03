@@ -65,7 +65,7 @@
       case 3:
         # Freelance
         // If we land on starting a project we will consider this as a conversion for unbounce
-        if( $assets['path'] == 'freelance/jobs/create' )
+        if( $assets['path'] == 'freelance/jobs/create' || $assets['path'] == 'freelance/jobs/new_job' )
         {
       ?>
         <!-- Unbounce External Tracking Script -->
