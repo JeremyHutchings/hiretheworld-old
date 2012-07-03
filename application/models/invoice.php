@@ -1162,6 +1162,32 @@ class Invoice extends BaseModel
   }
 
   /**
+   * cancel all transactions attached to invoice_ids
+   *
+   * Read in transaction_ids to abstract out invoice cancellation.
+   *
+   * @param array
+   */
+  public static function cancelByInvoiceId($invoice_ids)
+  {
+    $ci = &get_instance();
+    $ci->load->model('ledger', 'ledger', true);
+
+    $txids = Ledger::listTransactionIds(false, false, false, false, false, false, $invoice_ids);
+    if (empty($txids))
+    {
+      return;
+    }
+
+    $count = Ledger::reverseTransactionIds($txids);
+    if ($count)
+    {
+      $ci->db->query('UPDATE ledger AS L INNER JOIN invoices AS I ON L.invoice_id = I.id SET I.action = I.action | 0x00008000, I.status = 2 WHERE L.transaction_id IN ('. join(',', $txids) .')');
+    }
+
+  }
+
+  /**
    * unfail ratio parts invoices for a payment method id
    *
    * @param integer
