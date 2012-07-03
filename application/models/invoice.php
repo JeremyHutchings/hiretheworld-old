@@ -1357,6 +1357,66 @@ class Invoice extends BaseModel
     return $cache[$index];
   }
 
+ /**
+   * Gets refunded invoices for a project
+   *
+   * Return an array in amountParts format
+   *
+   * @param integer
+   * @return object
+   */
+  public static function getRefundAmounts($project_id, $status = null)
+  {
+    static $cache = array();
+    $index = "_refundamount_{$project_id}";
+    if (isset($cache[$index]))
+    {
+      return $cache[$index];
+    }
+
+    $invoice = new self;
+
+    $ci = &get_instance();
+    $ci->load->model_only('Ledger');
+
+    $status = (is_null($status)) ? Ledger::$_STATUS['completed'] : $status;
+
+    $results = $ci->db->where('project_id', $project_id)
+                      ->where('status', $status)
+                      ->where('(action & ' . (self::$_ACTION['enumeration_mask'] | self::$_ACTION['sys_refund']) . ') = ' . (self::$_ACTION['subsystem_system'] | self::$_ACTION['sys_refund']))
+                      ->where('(action & ' . self::$_ACTION['flag_fail'] . ') = 0')
+                      ->get($invoice->_table)->result();
+
+    $amt_htw = 0;
+    $amt_freelancer = 0;
+    $amt_tax = 0;
+    $amt_total = 0;
+    $amt_raw = 0;
+
+    foreach ($results as $row)
+    {
+      $invoice->load($row);
+
+      $amt_htw += $invoice->amt_htw;
+      $amt_freelancer += $invoice->amt_freelancer;
+      $amt_tax += $invoice->amt_tax;
+      $amt_total += $invoice->amt_htw + $invoice->amt_tax + $invoice->amt_freelancer;
+      $amt_raw += $invoice->amt_htw + $invoice->amt_freelancer;
+    }
+
+    // build return object
+    $cache[$index] =
+      (object)array(
+        'htw' => Ledger::roundExternal($amt_htw),
+        'freelancer' => Ledger::roundExternal($amt_freelancer),
+        'tax' => Ledger::roundExternal($amt_tax),
+        'total' => Ledger::roundExternal($amt_total),
+        'raw' => Ledger::roundExternal($amt_raw),
+      );
+
+    return $cache[$index];
+  }
+
   /**
    * invoice is an internal model: no need to validate
    */
