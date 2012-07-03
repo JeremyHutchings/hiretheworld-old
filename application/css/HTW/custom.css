@@ -537,3 +537,6 @@ a.extra-large {
   margin: 0;
   padding: 0;
 }
+
+.olrk-normal textarea {max-height: 200px;max-width: 97%;}
+.placeholder { color: #aaa; }

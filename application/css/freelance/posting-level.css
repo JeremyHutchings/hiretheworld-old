@@ -10,7 +10,7 @@ ul#posting-levels li#basic,
 ul#posting-levels li#verified,
 ul#posting-levels li#highlighted {
   margin-right: 5px;
-  box-shadow: -3px 3px 5px #ccc;
+  box-shadow: 3px 3px 5px #ccc;
 }
 
 div.posting-type {

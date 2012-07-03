@@ -1495,8 +1495,8 @@ class Users extends CI_Controller {
     $this->load->model('paymentMethod');
 
     $category_id = null;
-    if ( is_numeric($this->job->subcategory()->category_id) )
-      $category_id = $this->job->subcategory()->category_id;
+    if ( is_numeric($this->job->category_id) )
+      $category_id = $this->job->category_id;
 
     $data['category_id'] = $category_id;
     $data['cookie_name'] = $cookie_name;
