@@ -955,7 +955,10 @@ class HTW_User extends BaseModel
 
     $amount2 = Ledger::roundExternal($amount - $amount1);
 
-    $params['phone'] = $params['country_code'] . '-' . $params['area_code'] . '-' . $params['number'];
+    if (is_numeric($params['country_code']) && is_numeric($params['area_code']) && is_numeric($params['number']))
+    {
+      $params['phone'] = $params['country_code'] . '-' . $params['area_code'] . '-' . $params['number'];
+    }
 
     // charge card
     $ci = &get_instance();
