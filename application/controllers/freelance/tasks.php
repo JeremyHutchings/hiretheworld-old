@@ -856,6 +856,7 @@ class Tasks extends CI_Controller {
     if( count($failed_invoices) )
     {
       $this->load->helper('email');
+      $data['user']->email_address = new stdClass;
       $data['user']->email_address = (ENVIRONMENT == 'production') ? 'moderation@hiretheworld.com' : 'htw-moderation@mailinator.com';
       $data['subject'] = 'Ledger Autobill Fund Failed';
       $data['invoices'] = $failed_invoices;

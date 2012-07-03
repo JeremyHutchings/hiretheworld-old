@@ -381,6 +381,10 @@ $(function()
     active_element = $(this);
   });
 
+  if( $('input[name="step"]').val() == 1 ) {
+    pushEvent('Path to Payment');
+  }
+
   $('#tab1').click(function(ev) {
     if( $(this).parent().hasClass('future') ) {
       ev.preventDefault();
