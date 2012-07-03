@@ -955,6 +955,8 @@ class HTW_User extends BaseModel
 
     $amount2 = Ledger::roundExternal($amount - $amount1);
 
+    $params['phone'] = $params['country_code'] . '-' . $params['area_code'] . '-' . $params['number'];
+
     // charge card
     $ci = &get_instance();
     $ci->load->library('beanstream');
