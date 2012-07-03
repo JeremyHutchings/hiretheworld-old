@@ -580,8 +580,6 @@ class Assignments extends CI_Controller
           SystemLog::getMessageOffset('Contract', Contract::$_LOG_TYPES['file_uploaded']),
           null,
           array('object_key'=> $application->id, 'modified >=' => convertUTCtoLocalString($messages_start, 'Y-m-d H:i:s', true), 'modified <=' => convertUTCtoLocalString($messages_end, 'Y-m-d H:i:s', true)));
-
-        error_log($this->db->last_query());
       }
 
       if( $file_uploads )
