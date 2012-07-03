@@ -274,26 +274,28 @@ class Job extends BaseProject
 
     if( isset($conditions['funnel']['stage']) )
     {
+      $ci->load->library('reports');
       switch($conditions['funnel']['stage'])
       {
         case 'drafts':
         {
-          $query = '(exists (select f.id from fr_jobs as f where status IN (1,3) and date(last_change_date) >= date_sub(curdate(), interval 7 day) and deleted = 0 and f.id = fr_jobs.id))';
+          $query = '(exists ( ' . reports::getQuery('realtime', 'drafts', false)  . ' and j.id = fr_jobs.id ))';
           break;
         }
         case 'posted':
         {
-          $query = '(exists ( SELECT j.id from fr_jobs j LEFT JOIN fr_candidates a ON a.job_id = j.id where j.status = 4 and date(j.expiry_date) >= curdate() and j.deleted = 0 and a.provider_id IS NULL and j.id = fr_jobs.id))';
+          $query = '(exists ( ' . reports::getQuery('realtime', 'posted', false) . '  and j.id = fr_jobs.id ))';
+
           break;
         }
         case 'applicants':
         {
-          $query = '(exists ( SELECT jj.id from fr_jobs jj join ( SELECT count(c.id) as c_cnt, j.id from fr_jobs j JOIN fr_candidates a ON a.job_id = j.id JOIN fr_candidates_comments cc ON cc.job_id = j.id JOIN comments c ON cc.comment_id = c.id where j.status IN (2,4) and a.status IN (6,8) and c.user_id = a.provider_id and j.deleted = 0 and j.publish_date >= date_sub(curdate(), interval 30 day) group by j.id ) as i on jj.id = i.id where i.c_cnt = 1 and jj.id = fr_jobs.id ))';
+          $query = '(exists ( ' . reports::getQuery('realtime', 'applicants', false) . ' and jj.id = fr_jobs.id ))';
           break;
         }
         case 'message':
         {
-          $query = '(exists ( SELECT jj.id from fr_jobs jj join ( SELECT count(c.id) as c_cnt, j.id from fr_jobs j JOIN fr_candidates a ON a.job_id = j.id JOIN fr_candidates_comments cc ON cc.job_id = j.id JOIN comments c ON cc.comment_id = c.id where j.status IN (2,4) and a.status IN (6,8) and c.user_id != a.provider_id and j.deleted = 0 and j.publish_date >= date_sub(curdate(), interval 30 day) group by j.id ) as i on jj.id = i.id where i.c_cnt >= 1 and jj.id = fr_jobs.id ))';
+          $query = '(exists ( ' . reports::getQuery('realtime', 'message', false) . ' and j.id = fr_jobs.id ))';
           break;
         }
         case 'projects_only_escrow':
@@ -416,8 +418,8 @@ class Job extends BaseProject
 
     $xlist = $this->db
       ->select('fr_candidates.job_id, fr_candidates.provider_id')
-      ->where( array('owner_id' => $ownerId, 'fr_jobs.deleted' => 0, 'fr_jobs.status' => 4) )
-      ->join('fr_candidates', 'fr_candidates.job_id = fr_jobs.id and fr_candidates.status NOT IN (' . implode(',', array(contract::$_STATUS['withdrawn'], contract::$_STATUS['invitation_declined'])) . ')')
+      ->where( array('fr_jobs.owner_id' => $ownerId, 'fr_jobs.deleted' => 0, 'fr_jobs.status' => 4) )
+      ->join('fr_candidates', 'fr_candidates.job_id = fr_jobs.id and fr_candidates.status NOT IN (' . implode(',', array(contract::$_STATUS['withdrawn'], contract::$_STATUS['draft'], contract::$_STATUS['invited_draft'])) . ')')
       ->group_by('fr_candidates.job_id, fr_candidates.provider_id')
       ->get($this->_table)->result();
 
@@ -970,7 +972,7 @@ class Job extends BaseProject
 
     else
       return '';
-   
+
   }
 
   /**

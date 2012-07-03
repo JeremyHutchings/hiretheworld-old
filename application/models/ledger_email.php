@@ -57,6 +57,8 @@ class Ledger_email extends Ledger
       return;
     }
 
+    $ci = &get_instance();
+
     $this->_user->read($user_id);
     $payment_method = self::paymentMethodId($user_id, $payment_method);
     $currency = self::currency($currency);
@@ -73,15 +75,54 @@ class Ledger_email extends Ledger
 
     $data['user_name'] = $this->_user->user_name;
     $data['amount'] = $amount;
-    $data['method'] = $payment_method->cardType();
+    $data['method'] = $payment_method->cardType() . " ending in " . $payment_method->identifier;
     $data['currency'] = $currency;
     $data['invoice_id'] = $invoice_id;
     $data['note'] = $note;
+    $data['user_fullname'] = trim($this->_user->first_name.' '.$this->_user->last_name);
 
+    // Get Project Details
+    $invoice = $ci->load->model_temp('invoice', true);
+    $invoice->read($invoice_id);
+
+    $freelancer = $ci->load->model_temp('htw_user', true);
+    $freelancer->read($invoice->secondary_user_id);
+    $data['freelancer_name'] = $freelancer->user_name;
+    $data['freelancer_fullname'] = trim($freelancer->first_name.' '.$freelancer->last_name);
+
+    $systemProject = $ci->load->model_temp('SystemProject', true);
+    $systemProject->read($invoice->project_id);
+    $project = $systemProject->project_factory();
+    
+    if(!empty($project) &&  $project->exists())
+    {
+      // Freelance Job or Assignment
+      if($systemProject->project_type == 3 || $systemProject->project_type == 101)
+      {
+        // Freelance Job
+        if($systemProject->project_type == 3)
+        {
+          $data['project_url'] = createFreelanceJobURL($project);
+        }
+        else // Assignment
+        {
+          $data['project_url'] = site_url('freelance/assignments/view/'.$systemProject->project_job_id);
+        }
+        
+        $data['project_title'] = $project->title;
+      }
+      else // Contests
+      {
+        $data['project_title'] = $project->name;
+        $data['project_url'] = createProjectURL($project);
+      }
+    }
+
+    $data['user'] = new stdClass;
     $data['user']->email_address = $this->email_address_payment();
     $data['subject'] = 'user funding accepted (contests/escrow)';
     $data['view'] = 'emails/admin/funduser-success';
-
+    $data['email_type'] = 102;
     sendEmail($data);
   }
 
@@ -101,6 +142,8 @@ class Ledger_email extends Ledger
     {
       return;
     }
+    
+    $ci = &get_instance();
 
     $this->_user->read($user_id);
     $payment_method = self::paymentMethodId($user_id, $payment_method);
@@ -116,19 +159,54 @@ class Ledger_email extends Ledger
       return;
     }
 
+    $beanstream = $ci->beanstream;
+
     $data['user_name'] = $this->_user->user_name;
     $data['amount'] = $amount;
-
-    $data['method'] = $payment_method->cardType();
-
+    $identifier = empty($beanstream->error_card_identifier) ? $payment_method->identifier : $beanstream->error_card_identifier;
+    $cardType = empty($beanstream->error_card_type) ? $payment_method->cardType() : $beanstream->error_card_type;
+    $data['method'] = $cardType . " ending in " . $identifier;
     $data['currency'] = $currency;
     $data['invoice_id'] = $invoice_id;
     $data['note'] = $note;
 
+    $invoice = $ci->load->model_temp('invoice', true);
+    $invoice->read($invoice_id);
+
+    $systemProject = $ci->load->model_temp('SystemProject', true);
+    $systemProject->read($invoice->project_id);
+    $project = $systemProject->project_factory();
+    
+    if(!empty($project) && $project->exists())
+    {
+      if($systemProject->project_type == 3 || $systemProject->project_type == 101)
+      {
+        if($systemProject->project_type == 3)
+        {
+          $data['project_url'] = createFreelanceJobURL($project);
+        }
+        else
+        {
+          $data['project_url'] = site_url('freelance/assignments/view/'.$systemProject->project_job_id);
+        }
+        
+        $data['project_title'] = $project->title;
+      }
+      else
+      {
+        $data['project_title'] = $project->name;
+        $data['project_url'] = createProjectURL($project);
+      }
+    }
+
+    $data['beanstream_error_id'] = $beanstream->error_id;
+    $data['beanstream_error_messages'] = $beanstream->error_messages;
+
+    $data['user'] = new stdClass;
     $data['user']->email_address = $this->email_address_payment();
     $data['subject'] = 'ledger funduser failed';
     $data['view'] = 'emails/admin/funduser-fail';
-
+    $data['email_type'] = 103;
     sendEmail($data);
   }
 
@@ -166,7 +244,7 @@ class Ledger_email extends Ledger
     $data['user']->email_address = $this->email_address_payment();
     $data['subject'] = 'funding recorded';
     $data['view'] = 'emails/admin/funding-recorded';
-
+    $data['email_type'] = 104;
     sendEmail($data);
   }
 

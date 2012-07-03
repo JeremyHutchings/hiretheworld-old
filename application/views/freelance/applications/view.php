@@ -25,11 +25,14 @@
     $time_diff = $expiry->diff($now);
     $expired = $latest_terms->isExpired();
 
+    // Fields that are allowed to be null as correct values
+    $can_be_null = array('bid', 'estimated_end_date');
+
     $changed = array();
     $no_change = true;
     foreach( contract_terms::$_TERMS_FIELDS as $field )
     {
-      if( $prev_terms->$field !== null && $latest_terms->$field !== $prev_terms->$field )
+      if( ($prev_terms->$field !== null || in_array($field, $can_be_null)) && $latest_terms->$field !== $prev_terms->$field )
       {
         $changed[$field] = true;
 

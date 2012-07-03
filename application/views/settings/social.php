@@ -5,8 +5,8 @@
   <div class="span-19">
     <div class="frame grey clear <?= $hidden ?>" id="help-content">
       <h3>Why Connect?</h3>
-      <p>Sharing all the cool stuff that happens on HTW helps us bring in more projects and contests to our community. This is your chance to contribute to the movement, and help out!</p>
-      <p>Showing off the projects you're working on is a great way to remind your network that you are super talented. You're going to be the first choice when new jobs come in.</p>
+      <p>Sharing all the cool stuff that happens on HTW helps us bring in more projects and contests for our community. This is your chance to contribute to the movement, and help out!</p>
+      <p>Showing off the projects you're working on is a great way to remind your network that you're super talented - making you the first choice when new jobs come in.</p>
       <p>The more socially active you are, the higher you get ranked in our <a href="<?= site_url('browse/people') ?>" title="browse people">search results</a>, and our <a href="<?= site_url('skills') ?>" title="browse skills">skills pages</a>, so more employers will see your profile. We call this the HiretheWorld Social Score!</p>
       <hr />
       <h3>Why Facebook Offline Access?</h3>
@@ -15,7 +15,7 @@
       </p>
       <h3>Why Google+ Integration</h3>
       <p>
-        Setting up your Hiretheworld account to play nice with Google+ adds a new layer of personalization to Google Search. In a few simple steps, your Hiretheworld portfolio will display in Google search results in like fashion and worldly acclaim to those of professional bloggers and designers:
+        Linking your HiretheWorld and Google+ accounts helps you stand out in Google Search results. In just a few simple steps, your HiretheWorld profile can get you noticed in Google search results and bring in more work:
       </p>
       <div id="gbox" class="prepend-half span-15">
         <div>
@@ -99,12 +99,12 @@
       <hr />
       <img src="<?= site_url('application/images/google-plus/gplusST.jpg') ?>" class="center" alt="link googleplus with HiretheWorld" />
       <p>
-        Follow these <strong><em>simple steps</em></strong> to add your Hiretheworld activity as an <strong><em>authorship search result</em></strong> in Google's search engine:
+        Follow these <strong><em>simple steps</em></strong> to get your HiretheWorld profile noticed in Google search results:
       </p>
         <strong>
-          <span class="large left">1. Paste your google+ profile page address:</span>
+          <span class="large left">1. Paste your Google+ profile page address:</span>
             <input type="text" name="url" id="url" value="<?= $url ?>" maxlength="250" class="span-10 gplus" placeholder="https://plus.google.com/<your-user-profile-number>" />
-        </strong><p class="prepend-third hint">note: leave blank to remove already added profiles</p>
+        </strong>
 
       <span class="clear left large append-quarter">
         <strong>2. Link your HTW profile page to your Google+ profile: </strong>
@@ -127,6 +127,6 @@
     </div>
     <input type="submit" class="action right medium" value="Save Settings" />
     </form>
-    
+
   </div>
 </div>
