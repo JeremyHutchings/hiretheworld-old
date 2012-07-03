@@ -1032,6 +1032,7 @@ class HTW_User extends BaseModel
       $avs_addr_match = (!$avs_addr_match) ? false : (array_key_exists('avsAddrMatch', $result) && ($result['avsAddrMatch'] == 1));
       $avs_postal_match = (!$avs_postal_match) ? false : (array_key_exists('avsPostalMatch', $result) && ($result['avsPostalMatch'] == 1));
 
+      $payment_method = new stdClass;
       $payment_method->avs_addr_match = ($avs_addr_match) ? 1 : 0;
       $payment_method->avs_postal_match = ($avs_postal_match) ? 1 : 0;
 
