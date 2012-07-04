@@ -12,9 +12,7 @@ ARGV.each { |arg|
         $browser = 'chrome'
     elsif arg.downcase.include? 'firefox'
         $browser = 'firefox'
-    elsif arg.downcase.include? 'ff'
-        $browser = 'firefox'
-    elsif arg.downcase.include? 'ie'
+    elsif arg.downcase.include? 'internetexplorer'
         $browser = 'ie'
     elsif arg.downcase.include? 'headless'
         $headless = true 
