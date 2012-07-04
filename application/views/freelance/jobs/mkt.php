@@ -27,7 +27,7 @@
       </h2>
       <div class="span-12 last mkt-assignment-info">
         <div class="employer-testimonial span-10">
-          <div class="testimonial-box span-7 last">
+          <div class="testimonial-box span-7 frame grey last">
             <p>
               <?= $assignment->feedbackCommentsProvider() ?>
             </p>
@@ -59,7 +59,7 @@
           <img width="350" src="<?=site_url('mkt/images/home5/').'hp-video.png' ?>" />
         </a>
       </div>
-      <a href="<?= site_url('freelance/jobs/create') ?>" class="btn-project action last large wide">Start a Project</a>
+      <a href="<?= site_url('freelance/jobs/create') ?>" class="btn-project action last large wide">Start a Project Now</a>
     </div>
   </div>
 <? endif ?>

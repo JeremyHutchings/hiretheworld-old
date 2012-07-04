@@ -12,7 +12,7 @@ span.budget-small
 
 .mkt-assignment-info
 {
-  border-right: 3px solid #aaa;
+  border-right: 1px solid #E5E6E6;
   min-height: 320px;
   padding-right: 15px;
 }
@@ -59,18 +59,18 @@ div #player, div #fancybox-outer{
 .testimonial-box
 {
   position: relative;
-  background: none repeat scroll 0 0 #EAEAEA;
-  border: 1px solid #CECECE;
+  /*background: none repeat scroll 0 0 #F5F7F6;*/
+  /*border: 1px solid #CECECE;*/
   margin: 0 0 1.5em 1em;
   padding: 0.3em 1.5em 1.5em 1.5em;
 
-  -webkit-border-radius: 5px;
+/*  -webkit-border-radius: 5px;
      -moz-border-radius: 5px;
           border-radius: 5px;
 
   -webkit-box-shadow: 1px 1px 3px #484848;
      -moz-box-shadow: 1px 1px 3px #484848;
-          box-shadow: 1px 1px 3px #484848;
+          box-shadow: 1px 1px 3px #484848;*/
 }
 
 .testimonial-box:after
@@ -78,20 +78,19 @@ div #player, div #fancybox-outer{
   content: '';
   width: 0;
   height: 0;
-  border-color: transparent transparent transparent #eaeaea;
+  border-color: transparent transparent transparent #F5F7F6;
   border-width: 8px;
   border-style: outset solid solid solid;
   position: absolute;
   right: -16px;
   bottom: 10px;
 }
-
 .testimonial-box:before
 {
   content: '';
   width: 0;
   height: 0;
-  border-color: transparent transparent transparent #aaa;
+  border-color: transparent transparent transparent #E5E6E6;
   border-width: 10px;
   border-style: outset solid solid solid;
   position: absolute;
@@ -113,7 +112,8 @@ div #player, div #fancybox-outer{
   position: absolute;
   margin-left: -28px;
   margin-top: -22px;
-  font-family: "Times New Roman", Times, serif;
+  font-family: Georgia, "Times New Roman", serif;
+  color: #bbb;
 }
 
 .testimonial-box p:after
@@ -121,8 +121,9 @@ div #player, div #fancybox-outer{
   content: '”';
   position: absolute;
   font-size: 48px;
-  font-family: "Times New Roman", Times, serif;
+  font-family: Georgia, "Times New Roman", serif;
   right: 5px;
   bottom: -35px;
   margin-top: 20px;
+  color: #bbb;
 }
