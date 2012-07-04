@@ -55,11 +55,16 @@
     <? if( $job->is('pending') ): ?>
       <a href="#" class="pending-project">Project Posting is <?= $job->status() ?></a>
       <div class = "prepend-small span-6 hidden pending-content"> Your project posting is currently being reviewed to ensure it meets our <a href="http://hiretheworld.zendesk.com/entries/20704772-the-job-moderation-process" target="HiretheWorld Help Centre">quality standards</a>. Once your project has been approved, it will appear on the <a href=<?= site_url('browse/projects/OPEN') ?> target="_blank">Find Work</a> page. Should your project require any changes before being approved, we'll contact you.</div>
-    <? else: ?>
+    <? elseif( $this->auth_user->loggedIn() ) : ?>
       Project Posting is <?= $job->status();?>
     <?endif?>
     </span>
   </div>
+
+  <? // SHOW THE MKT HEADER IF USER IS NOT LOGGED IN // ?>
+  <? if( !$this->auth_user->loggedIn() ) : ?>
+    <? $this->load->view('jobs/mkt') ?>
+  <? endif ?>
 
   <? if ($job->deleted): ?>
   <div class="span-17">

@@ -3,3 +3,61 @@ span.budget-small
   font-size: 0.5em;
   color: #666666;
 }
+
+.mkt-cta
+{
+  border-left: 3px solid #aaa;
+  padding-left: 20px;
+}
+
+.mkt-assignment-info h2
+{
+  line-height: 35px;
+}
+
+.mkt-mini-profile
+{
+  margin-left: 45px;
+}
+
+div #player, div #fancybox-outer{
+  width: 1024px;
+  height: 576px;
+}
+
+.employer-testimonial
+{
+  margin-left: 30px;
+}
+
+.testimonial-box
+{
+  position: relative;
+  background: none repeat scroll 0 0 #EAEAEA;
+  border: 1px solid #CECECE;
+  margin: 0 0 1.5em 1em;
+  padding: 0.3em 1.5em 1.5em 1.5em;
+
+  -webkit-border-radius: 5px;
+     -moz-border-radius: 5px;
+          border-radius: 5px;
+
+  -webkit-box-shadow: 1px 1px 3px #484848;
+     -moz-box-shadow: 1px 1px 3px #484848;
+          box-shadow: 1px 1px 3px #484848;
+}
+
+.testimonial-box p
+{
+  padding: 8px 0 0 15px;
+}
+
+.testimonial-box p:before
+{
+  content: '“';
+  font-size: 48px;
+  position: absolute;
+  margin-left: -28px;
+  margin-top: -22px;
+  font-family: "Times New Roman", Times, serif;
+}
