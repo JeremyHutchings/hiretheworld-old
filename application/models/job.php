@@ -27,6 +27,8 @@ class Job extends BaseProject
   public $deliverables;
   /** @var integer */
   public $subcategory_id;
+  /** @var integer */
+  public $category_id;
   /** @var string : hourly / fixed budget type */
   public $type;
   /** @var integer */
@@ -73,6 +75,8 @@ class Job extends BaseProject
   public $interval;
   /** @var integer */
   public $reviewed;
+  /** @var integer */
+  public $P2H1_version;
 
   // Any NON-DB Attribute MUST start with _
   /** @var string table name */
@@ -195,8 +199,7 @@ class Job extends BaseProject
     // Admin portal filters
     if ( isset($conditions['category_id']) )
     {
-      $ci->db->join('subcategories', 'subcategories.id = fr_jobs.subcategory_id');
-      $conditions['subcategories.category_id'] = $conditions['category_id'];
+      $conditions['fr_jobs.category_id'] = $conditions['category_id'];
       unset($conditions['category_id']);
     }
     if ( isset($conditions['campaign_id']) )
@@ -546,16 +549,14 @@ class Job extends BaseProject
     return $this->getRelatedModel('fr_user', 'owner_id');
   }
 
-  /**
-   * Returns a subcategory object matching the job.
-   *
-   * @return Subcategory object @todo verify
-   */
-  public function subcategory()
+  /*
+  * Return the category of this job
+  * as an object of the category class
+  */
+  public function category()
   {
-    return $this->getRelatedModel('subcategory', 'subcategory_id');
+    return $this->getRelatedModel('category', 'category_id');
   }
-
   /**
    * Returns skills listed for this job.
    *
@@ -1696,7 +1697,7 @@ class Job extends BaseProject
    */
   public function project_get_subcategory_id()
   {
-    return $this->subcategory_id;
+    return $this->category_id;
   }
 
   /**
@@ -1867,9 +1868,9 @@ class Job extends BaseProject
       $this->session->set_validationmsg('Title cannot exceed max length of 60');
       $valid = false;
     }
-    if( !$this->_ov->is_natural_no_zero_not_required( $this->subcategory_id ) )
+    if( !$this->_ov->is_natural_no_zero_not_required( $this->category_id ) )
     {
-      $this->session->set_validationmsg('Invalid subcategory');
+      $this->session->set_validationmsg('Invalid category');
       $valid = false;
     }
     if( !$this->_ov->max_length( $this->type, 1 ) )
@@ -2038,76 +2039,5 @@ class Job extends BaseProject
     $ci = &get_instance();
     $ci->load->model_only('socialincentive');
     return count( socialincentive::forJob($this) ) > 0;
-  }
-
-  /**
-   * Returns the html for a project posting for this job
-   * Todo: load view instead of outputting html
-   *
-   * @return  html string
-   */
-  public function getPosting($showStatus = true)
-  {
-    $subcategory = $this->subcategory();
-    $category = $subcategory->category();
-    if($this->type == self::$_FIXED_BUDGET_TYPE)
-      $this_type = '<img src="'.site_url('application/images').'icon-jobs-fixed.png" alt="'.($showStatus ? ($this->status == self::$_STATUS['open'] ? 'Open' : 'Closed' ): '').' Fixed Freelance Project" title="'.($showStatus ? ($this->status == self::$_STATUS['open'] ? 'Open' : 'Closed' ): '').' Fixed Freelance Project" class="project-icon">';
-    elseif($this->type == self::$_HOURLY_TYPE)
-      $this_type = '<img src="'.site_url('application/images').'icon-jobs-hourly.png" alt="'.($showStatus ? ($this->status == self::$_STATUS['open'] ? 'Open' : 'Closed' ): '').' Hourly Freelance Project" title="'.($showStatus ? ($this->status == self::$_STATUS['open'] ? 'Open' : 'Closed' ): '').' Hourly Freelance Project" class="project-icon">';
-    else
-      $this_type = '<img src="'.site_url('application/images').'icon-jobs-perunit.png" alt="'.($showStatus ? ($this->status == self::$_STATUS['open'] ? 'Open' : 'Closed' ): '').' Per Unit Freelance Project" title="'.($showStatus ? ($this->status == self::$_STATUS['open'] ? 'Open' : 'Closed' ): '').' Per Unit Freelance Project" class="project-icon">';
-
-    if( $this->budget == null )
-    {
-      $budget_html = 'Flexible';
-    }
-    else
-    {
-      $budget_html = money($this->budget, true) . ($this->type == self::$_HOURLY_TYPE ? '<span class="hourly">/hr</span>' : '' ).($this->type == self::$_PER_UNIT_TYPE ? '<span class="hourly">/unit</span>' : '' );
-    }
-
-    return
-    '<div class="project-posting '.($showStatus ? ($this->status == self::$_STATUS['open'] ? 'open' : 'closed' ) : '').($this->project_get_display() && $this->status == self::$_STATUS['open'] ? ' highlight' : '' ).'">
-            <div class="title-box">'
-              .$this_type.
-              '<a href="'.createFreelanceJobURL($this).'" class="large">'.$this->title.'</a>
-              <div class="small">
-                <a href="'.site_url('browse/Freelance-Jobs~(FREELANCE)').'">Projects</a> &raquo; <a href="'.site_url('browse/'.url_title($category->name).'~(F'.$category->id.')').'">'.$category->name.'</a> &raquo; <a href="'.site_url('browse/'.url_title($subcategory->name).'~(f'.$subcategory->id.')').'">'.$subcategory->name.'</a>
-              </div>
-            </div>
-            <div class="prepend-top">
-              <div class="span-3 v-divider">
-                <div class="small">
-                  <img src="'.site_url('application/images').'browse-icons-prize.png'.'" alt="">Budget
-                </div>
-                <div class="giant">
-                  ' . $budget_html . '
-                </div>
-              </div>
-              <div class="span-4 v-divider">
-                <div class="small">
-                  <img src="'.site_url('application/images').'browse-icons-time.png'.'" alt="">Publish Date
-                </div>
-                <div class="giant">'.date('M j, Y', strtotime($this->publish_date)).'</div>
-              </div>
-              <div class="span-2">
-                <div class="small">
-                  <img src="'.site_url('application/images').'browse-icons-entries.png'.'" alt="">Applicants
-                </div>
-                <div class="giant">'.$this->numberOfCandidates('all').' </div>
-              </div>
-              <div class="span-2 last">
-                '.($showStatus ? ($this->status == self::$_STATUS['open'] ? '
-                  <a href="'.site_url('freelance/applications/create').$this->id.'" class="small action-right">Apply</a>
-                ' : ''): '').'
-              </div>
-              <div class="prepend-top span-11 last"></div>
-              <div class="prepend-top span-11 last hidden public-description" style="display: none; ">
-                '.nl2br($this->description).'
-                <br/><br/>
-              </div>
-              <img src="'.site_url('application/images/icon').'expand.png'.'" class="description-toggler" alt="">
-            </div>
-          </div>';
   }
 }

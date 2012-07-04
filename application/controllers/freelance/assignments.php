@@ -540,13 +540,51 @@ class Assignments extends CI_Controller
       }
 
       // @TODO check for more system messages.
-      $messages_start = count($messages) > 1 ? $messages[count($messages) - 1]->timestamp : $today_start;
-      $messages_end = count($messages) ? $messages[0]->timestamp : $today_end;
+      $num_messages = count($messages);
 
-      $file_uploads = $application->logMessageList(
-        SystemLog::getMessageOffset('Contract', Contract::$_LOG_TYPES['file_uploaded']),
-        null,
-        array('object_key'=> $application->id, 'modified >=' => convertUTCtoLocalString($messages_start, 'Y-m-d H:i:s', true), 'modified <=' => convertUTCtoLocalString($today_end, 'Y-m-d H:i:s', true)));
+      // We need to manualy check for systemlog messages because of pagination in
+      // the timeline. Conditions are:
+      //   If we are on the first page we want all logs until end of the day,
+      //   otherwise we only want to check until the last message's timestamp
+      //
+      //   If we have less than 20 messages (MAX_NUMBER_PER_PAGE), meaning we have
+      //   loaded everything from this day we want logs from beginning of the day
+      //
+      //   If we don't have any messages and are not on the first page we should
+      //   not load any of the system logs
+      if( $page == 1 )
+      {
+        $messages_end = $today_end;
+      }
+      else if( $num_messages > 0 )
+      {
+        $messages_end = $messages[0]->timestamp;
+      }
+      else
+      {
+        $messages_end = null;
+      }
+
+      if( ($num_messages < 20 && $num_messages > 0) || ($num_messages == 0 && $page == 1) )
+      {
+        $messages_start = $today_start;
+      }
+      else if( $num_messages == 0 && $page > 1 )
+      {
+        $messages_start = null;
+      }
+      else
+      {
+        $messages_start = $messages[$num_messages - 1]->timestamp;
+      }
+
+      if( $messages_end || $messages_start )
+      {
+        $file_uploads = $application->logMessageList(
+          SystemLog::getMessageOffset('Contract', Contract::$_LOG_TYPES['file_uploaded']),
+          null,
+          array('object_key'=> $application->id, 'modified >=' => convertUTCtoLocalString($messages_start, 'Y-m-d H:i:s', true), 'modified <=' => convertUTCtoLocalString($messages_end, 'Y-m-d H:i:s', true)));
+      }
 
       if( $file_uploads )
       {

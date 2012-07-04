@@ -45,7 +45,7 @@
       <? endif ?>
     </div>
     <div class="span-7 align-right last">
-      <div class="pagination right"><?= $links ?></div>
+      <div class="pagination right"><?= $this->pagination->create_links(); ?></div>
     </div>
   <? else: ?>
     <?
@@ -170,7 +170,6 @@
       <? if ( $proj->project_type != $this->config->item('sites')->freelance ): ?>
         <div class="span-13">
           <img src="<?= $icon_src ?>" alt="<?= $icon_alt ?>" title="<?= $icon_alt ?>" class="project-icon" />
-          <a href="<?= $proj_url ?>" class="large"><?= $proj->project_name ?></a>
           <?
             // handle NDA and SEE
             $lockText = '';
@@ -185,6 +184,7 @@
               $lockText .= 'Log in required';
             }
           ?>
+          <a href="<?= $proj_url ?>" class="large"<?= ($lockText != '') ? ' rel="nofollow"' : '' ?>><?= $proj->project_name ?></a>
           <? if ($lockText != ''): ?>
             <img src="<?= site_url('application/images/job-locked.png') ?>" alt="<?= $lockText ?>" title="<?= $lockText ?>" class="lock-icon" />
           <? endif ?>
@@ -263,9 +263,9 @@
             <?
               $owner = $this->load->model_temp('htw_user', true);
               $owner->read($proj->obj->owner_id);
-            ?>          
+            ?>
             <div class="<?= $owner->hasVerifiedPaymentMethod() ? 'green' : '' ?> giant">
-              <? if( $proj->obj->budget == null ) : ?> 
+              <? if( $proj->obj->budget == null ) : ?>
                 Flexible
               <? else : ?>
                 <?= money($proj->obj->budget, true) ?>
@@ -314,7 +314,7 @@
     </div>
   <? endforeach ?>
   <div class="span-14 prepend-top align-right last">
-    <div class="pagination right"><?= $links ?></div>
+    <div class="pagination right"><?= $this->pagination->create_links(); ?></div>
   </div>
 </div>
 <!-- END CONTENT -->

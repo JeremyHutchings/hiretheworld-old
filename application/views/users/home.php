@@ -251,6 +251,8 @@
             <? endif ?>
               <? if($this->job->is('draft') && !empty($this->job->hire_me_user_to_invite)): ?>
                 <? $link = site_url('profile/'.$this->job->hire_me_user_to_invite.'/'.$this->job->id).'#hire-me'; ?>
+              <? elseif($this->job->is('draft') && $this->job->P2H1_version == 1): ?>
+                <? $link = site_url('freelance/jobs/new_job/'.$job->id.'/?step=1'); ?>
               <? else: ?>
                 <? $link = site_url('freelance/jobs/applicants/'.$job->id); ?>
               <? endif ?>
@@ -449,7 +451,7 @@
       <div class="foot">
         <div class="bluetext"><a href="<?= site_url('designtourney/projects/mine/provider') ?>" class="bluelink">View All</a></div>
         <span class="divide"></span>
-        <div class="bluetext"><a href="<?= site_url('/browse/Design-Contests:(DESIGN)/') ?>" class="bluelink last">Browse Contests</a></div>
+        <div class="bluetext"><a href="<?= site_url('/browse/projects/DESIGN/') ?>" class="bluelink last">Browse Contests</a></div>
       </div>
     </div>
 
@@ -521,7 +523,7 @@
       <div class="foot">
         <div class="bluetext"><a href="<?= site_url('freelance/applications/mine/hired') ?>" class="bluelink">View All</a></div>
         <span class="divide"></span>
-        <div class="bluetext"><a href="<?= site_url('browse/Freelance-Jobs:(FREELANCE)/') ?>" class="bluelink">Browse Projects</a></div>
+        <div class="bluetext"><a href="<?= site_url('browse/projects/FREELANCE/') ?>" class="bluelink">Browse Projects</a></div>
       </div>
     </div>
 
@@ -596,7 +598,7 @@
       <div class="foot">
         <div class="bluetext"><a href="<?= site_url('freelance/applications/') ?>" class="bluelink">View All</a></div>
         <span class="divide"></span>
-        <div class="bluetext"><a href="<?= site_url('browse/Freelance-Jobs:(FREELANCE)/') ?>" class="bluelink">Browse Projects</a></div>
+        <div class="bluetext"><a href="<?= site_url('browse/projects/FREELANCE/') ?>" class="bluelink">Browse Projects</a></div>
       </div>
     </div>
     <? endif ?>

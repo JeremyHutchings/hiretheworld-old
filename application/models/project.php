@@ -758,7 +758,7 @@ class Project extends BaseProject
   {
     return $this->db->select('mkt_metadata_job.user_name, mkt_metadata_job.total_earned, categories.name as category_name, fr_jobs.*')
       ->join('mkt_metadata_job', 'fr_jobs.id=mkt_metadata_job.job_id')
-      ->join('skills_and_subcategories', 'fr_jobs.subcategory_id=skills_and_subcategories.id')
+      ->join('skills_and_subcategories', 'fr_jobs.category_id=skills_and_subcategories.category_id')
       ->join('categories', 'skills_and_subcategories.category_id=categories.id')
       ->order_by('fr_jobs.publish_date')
       ->limit($limit)
@@ -1963,6 +1963,7 @@ class Project extends BaseProject
       $CI->projectwinner->read($winner->id);
       if ( $user_type == 'client' or $user_id == $this->projectwinner->entry()->designer_id ) // This is to filter out entries that do not belong to the provider from showing up
       {
+        $rating = new stdClass;
         $rating->designer_id = $CI->projectwinner->entry()->designer_id;
         $CI->user->read($rating->designer_id);
         $rating->user_name = $CI->user->user_name;

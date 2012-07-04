@@ -22,6 +22,8 @@ class ProjectType extends BaseModel
   var $description;
   /** @var float */
   var $minimum_price;
+  /** @var string */
+  var $type_url;
 
   // Any NON-DB Attribute MUST start with _
   /** @var string table name */
