@@ -114,11 +114,11 @@
       </tbody>
     </table>
     <div id="other-designs">
-      <a href=<?= site_url('browse/Design-Contests~(ALL-DESIGN)') ?>>Banner Ad Design</a>,
-      <a href=<?= site_url('browse/Design-Contests~(ALL-DESIGN)') ?>>Twitter Page Design</a>,
-      <a href=<?= site_url('browse/Design-Contests~(ALL-DESIGN)') ?>>Clothing Design</a>,
-      <a href=<?= site_url('browse/Design-Contests~(ALL-DESIGN)') ?>>Button &amp; Icon Design</a>,
-      <a href=<?= site_url('browse/Design-Contests~(ALL-DESIGN)') ?>>and more!</a>
+      <a href=<?= site_url('browse/projects/DESIGN') ?>>Banner Ad Design</a>,
+      <a href=<?= site_url('browse/projects/DESIGN') ?>>Twitter Page Design</a>,
+      <a href=<?= site_url('browse/projects/DESIGN') ?>>Clothing Design</a>,
+      <a href=<?= site_url('browse/projects/DESIGN') ?>>Button &amp; Icon Design</a>,
+      <a href=<?= site_url('browse/projects/DESIGN') ?>>and more!</a>
     </div>
   </div>
   <? $contests = $this->project->exampleProjects( $projectTypeId , 10, 0, $projectId) ?>

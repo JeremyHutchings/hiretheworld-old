@@ -1320,38 +1320,90 @@ class Invoice extends BaseModel
     $ci->load->model_only('Ledger');
 
     $status = (is_null($status)) ? Ledger::$_STATUS['completed'] : $status;
+    $mask = self::$_ACTION['enumeration_mask'] | self::$_ACTION['fr_payment'];
 
-    $results = $ci->db->where('project_id', $project_id)->where('status', $status)->where('(action & ' . self::$_ACTION['enumeration_mask'] . ') = ' . self::$_ACTION['subsystem_fr'])->where('(action & ' . self::$_ACTION['flag_fail'] . ') = 0')->get($invoice->_table)->result();
+    $ci->db->select_sum('amt_htw');
+    $ci->db->select_sum('amt_freelancer');
+    $ci->db->select_sum('amt_tax');
+    $ci->db->select_sum('amt_total');
 
-    $amt_htw = 0;
-    $amt_freelancer = 0;
-    $amt_tax = 0;
-    $amt_total = 0;
-    $amt_raw = 0;
+    $ci->db->where('project_id', $project_id);
+    $ci->db->where('status', $status);
+    $ci->db->where("(action & $mask) =", self::$_ACTION['subsystem_fr'] | self::$_ACTION['fr_payment']);
+    $ci->db->where('(action & ' . self::$_ACTION['flag_fail'] . ') = 0');
 
-    foreach ($results as $row)
+    $row = $ci->db->get($invoice->_table)->row();
+
+    if (empty($row) || is_null($row->amt_total))
     {
-      $invoice->load($row);
-
-      if ($invoice->isAction('fr_payment'))
-      {
-        $amt_htw += $invoice->amt_htw;
-        $amt_freelancer += $invoice->amt_freelancer;
-        $amt_tax += $invoice->amt_tax;
-        $amt_total += $invoice->amt_htw + $invoice->amt_tax + $invoice->amt_freelancer;
-        $amt_raw += $invoice->amt_htw + $invoice->amt_freelancer;
-      }
-
+      $ci->load->library('operation');
+      return $ci->operation->zeroAmountParts();
     }
 
     // build return object
     $cache[$index] =
       (object)array(
-        'htw' => Ledger::roundExternal($amt_htw),
-        'freelancer' => Ledger::roundExternal($amt_freelancer),
-        'tax' => Ledger::roundExternal($amt_tax),
-        'total' => Ledger::roundExternal($amt_total),
-        'raw' => Ledger::roundExternal($amt_raw),
+        'htw' => Ledger::roundExternal($row->amt_htw),
+        'freelancer' => Ledger::roundExternal($row->amt_freelancer),
+        'tax' => Ledger::roundExternal($row->amt_tax),
+        'total' => Ledger::roundExternal($row->amt_total),
+        'raw' => Ledger::roundExternal($row->amt_htw + $row->amt_freelancer),
+      );
+
+    return $cache[$index];
+  }
+
+  /**
+   * Gets refunded invoices for a project
+   *
+   * Return an array in amountParts format
+   *
+   * @param integer
+   * @return object
+   */
+  public static function getRefundAmounts($project_id, $status = null)
+  {
+    static $cache = array();
+    $index = "_refundamount_{$project_id}";
+    if (isset($cache[$index]))
+    {
+      return $cache[$index];
+    }
+
+    $invoice = new self;
+
+    $ci = &get_instance();
+    $ci->load->model_only('Ledger');
+
+    $status = (is_null($status)) ? Ledger::$_STATUS['completed'] : $status;
+    $mask = self::$_ACTION['enumeration_mask'] | self::$_ACTION['sys_refund'];
+
+    $ci->db->select_sum('amt_htw');
+    $ci->db->select_sum('amt_freelancer');
+    $ci->db->select_sum('amt_tax');
+    $ci->db->select_sum('amt_total');
+
+    $ci->db->where('project_id', $project_id);
+    $ci->db->where('status', $status);
+    $ci->db->where("(action & $mask) =", self::$_ACTION['subsystem_system'] | self::$_ACTION['sys_refund'] );
+    $ci->db->where('(action & ' . self::$_ACTION['flag_fail'] . ') = 0');
+
+    $row = $ci->db->get($invoice->_table)->row();
+
+    if (empty($row) || is_null($row->amt_total))
+    {
+      $ci->load->library('operation');
+      return $ci->operation->zeroAmountParts();
+    }
+
+    // build return object
+    $cache[$index] =
+      (object)array(
+        'htw' => Ledger::roundExternal($row->amt_htw),
+        'freelancer' => Ledger::roundExternal($row->amt_freelancer),
+        'tax' => Ledger::roundExternal($row->amt_tax),
+        'total' => Ledger::roundExternal($row->amt_total),
+        'raw' => Ledger::roundExternal($row->amt_htw + $row->amt_freelancer),
       );
 
     return $cache[$index];

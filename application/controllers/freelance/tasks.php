@@ -971,7 +971,7 @@ class Tasks extends CI_Controller {
     //   $other_keywords.= ' '.$skill->name;
     // }
 
-    $this->keyword_generator->generateKeywordList($job->title, $other_keywords, $job->subcategory()->name);
+    $this->keyword_generator->generateKeywordList($job->title, $other_keywords, $job->category()->name);
   }
 
 }

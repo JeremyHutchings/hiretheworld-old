@@ -148,6 +148,7 @@ a#login {color: #fff;}
 }
 .fb-login:hover {
   background-position: 0 -24px; 
+  text-decoration: none;
 }
 .fb-login:active {
   background-position: 0 -48px; 

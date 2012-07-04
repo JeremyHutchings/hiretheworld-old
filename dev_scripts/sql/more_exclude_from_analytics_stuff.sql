@@ -1,1 +1,0 @@
-UPDATE `users` SET `exclude_from_analytics` = 1 WHERE `id` in (5833, 5834, 985, 166, 7472, 1687, 80, 932, 985, 1245, 1676);

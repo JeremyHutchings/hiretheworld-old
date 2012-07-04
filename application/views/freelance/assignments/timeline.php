@@ -43,7 +43,8 @@
         <div class="span-15 ">
           <? $total_time_paid = secondsToString($total_time_logged, true) ?>
           <? $total_amount_paid = $ledger->total->raw; ?>
-          <strong>Total billed to date:</strong> <?= money($total_amount_paid) ?>
+          <? $total_refunds = Invoice::getRefundAmounts($assignment->project_get_project_id())->raw ?>
+          <strong>Total billed to date:</strong> <?= money($total_amount_paid - $total_refunds) ?>
         </div>
       </div>
       <hr />

@@ -488,7 +488,7 @@ $(function() {
   });
 
   makeBadgeTooltips();
-  
+
   // Event handler for clicking facebook-login buttons
   // anywhere
   $('.fb-login').click(function(ev) {
@@ -547,7 +547,9 @@ $(function() {
   });
 
   //disable clicking buttons multiple times.
-  $('a.action:not(.multi-click, .disabled, .no-click)').click(function(ev){
+  // $('a.action:not(.multi-click, .disabled, .no-click)').click(function(ev) {
+  // $('a.action:not(.multi-click, .disabled, .no-click)').live('click', function(ev) {
+  $('a.action:not(.multi-click, .disabled, .no-click)').on('click', function(ev) {
     var dummyButton = $('<a href="#" class="'+$(this).attr('class')+' current dummy-button"></a>');
     dummyButton.html($(this).html());
     $(this).before(dummyButton);
@@ -564,7 +566,7 @@ $(function() {
 /**
  * positionFooter
  *
- * will create a dummy div before the footer to push the footer to the bottom of 
+ * will create a dummy div before the footer to push the footer to the bottom of
  * the page
  */
 function positionFooter()
@@ -576,16 +578,16 @@ function positionFooter()
     footer_height = footer.outerHeight(true);
 
   var docHeight = $(document.body).outerHeight(true) - footer_height;
-  
+
   if( docHeight < $(window).outerHeight(true) + footer_height )
   {
     var diff = Math.max($(window).outerHeight(true) - docHeight,0);
-  
+
     if(!$("#sticky-footer").length > 0)
     {
       $(".nav-footer").before('<div id="sticky-footer"></div>');
     }
-    
+
     $('#sticky-footer').height(diff);
   }
 }

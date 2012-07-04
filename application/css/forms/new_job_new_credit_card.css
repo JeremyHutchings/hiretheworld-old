@@ -1,0 +1,158 @@
+#account_information .credit_card.frame {
+	padding: 0 0 1em 0;
+	margin: 1.5em 0 0.5em 0;
+
+	border: 1px #fff solid;
+
+	border-right: 1px #666 solid;
+	border-bottom: 1px #666 solid;
+
+	-webkit-box-shadow: 2px 2px 8px 2px rgba(0, 0, 0, 0.3);
+	box-shadow: 2px 2px 8px 2px rgba(0, 0, 0, 0.3);
+
+	border-radius: 10px;
+	background: #efefef;
+	background: url('/application/images/credit-card-icons/earth-crop.jpg');
+}
+
+#account_information .credit_card_bar {
+	margin: 10px 0 10px 0;
+	padding: 10px 0 10px 0px;
+	background: #666;
+	font-size: larger;
+	font-weight: bolder;
+	color: #fff;
+}
+
+#account_information fieldset {
+	padding: 0;
+	margin-bottom: 1em;
+	width: 400px;
+}
+#account_information ul {
+	padding-left: 0;
+}
+#account_information li.fieldrow p.hint {
+	margin-left: 0;
+	width: 98%;
+}
+
+#account_information .credit_card li.fieldrow {
+	padding-left: 10%;
+	width: 90%;
+}
+#account_information .credit_card li.fieldrow.expiry {
+	padding-right: 8%;
+}
+
+#account_information input[name="cardNumber"]
+{
+	width: 230px;
+}
+
+#account_information input[name="CVDNumber"]
+{
+	width: 30px;
+}
+
+#account_information a.zenhelp
+{
+	display:inline;
+}
+
+#account_information div.expiry
+{
+	/*padding-right:15px;*/
+}
+
+#account_information input[name="cardOwner"]
+{
+	width: 290px;
+}
+
+#account_information input[name="address1"],
+#account_information input[name="address2"],
+#account_information input[name="email_address"]
+{
+	width: 362px;
+}
+
+#account_information input[name="city"],
+#account_information input[name="postalCode"]
+{
+	width: 157px;
+	margin-right: 5px;
+	float: left;
+}
+
+#account_information select[name="provinceCode"],
+#account_information select[name="countryCode"]
+{
+	width: 200px;
+}
+
+#account_information input[name="state"]
+{
+	width: 172px;
+}
+
+#account_information input[name="country_code"]
+{
+  width: 85px;
+  margin-right: 3px;
+}
+
+#account_information input[name="area_code"]
+{
+  width: 70px;
+  margin-right: 3px;
+}
+
+#account_information input[name="local_number"]
+{
+  width: 139px;
+}
+
+
+#account_information .credit-card-title {
+	margin-left: 15px;
+	float: left;
+	vertical-align: middle;
+	margin-bottom:0;
+	line-height: 1.5;
+	font-weight: bolder;
+	color: #fff;
+}
+
+#account_information .credit-card-image
+{
+	float: right;
+	margin-right:10px;
+}
+
+#credit-card-icons div.credit-card-image {
+	width: 38px; height: 26px;
+	background-color: #666;
+
+	-moz-transition: background linear 0.25s, box-shadow linear 0.25s;
+  -webkit-transition: background linear 0.25s, box-shadow linear 0.25s;
+  transition: background .25s linear, box-shadow linear 0.25s;
+}
+#credit-card-icons div.credit-card-image.color {
+	-webkit-box-shadow: 0px 0px 15px 3px rgba(255, 255, 255, 0.75);
+	box-shadow: 0px 0px 15px 3px rgba(255, 255, 255, 0.75);
+}
+
+#credit-card-icons div.credit-card-image.visa.grey  { background: #666 url('/application/images/credit-card-icons/visa-card-grey.png');  }
+#credit-card-icons div.credit-card-image.visa.color { background: #999 url('/application/images/credit-card-icons/visa-card-color.png'); }
+
+#credit-card-icons div.credit-card-image.mastercard.grey  { background: #666 url('/application/images/credit-card-icons/mastercard-card-grey.png');  }
+#credit-card-icons div.credit-card-image.mastercard.color { background: #999 url('/application/images/credit-card-icons/mastercard-card-color.png'); }
+
+#american_express img.thumbnail {
+	float: left;
+	margin: 0 0.5em 0.5em 0;
+}
+#american_express p {
+	width: 390px;
+}
