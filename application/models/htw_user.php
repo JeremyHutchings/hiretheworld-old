@@ -944,6 +944,11 @@ class HTW_User extends BaseModel
 
     $amount2 = Ledger::roundExternal($amount - $amount1);
 
+    if (is_numeric($params['country_code']) && is_numeric($params['area_code']) && is_numeric($params['number']))
+    {
+      $params['phone'] = $params['country_code'] . '-' . $params['area_code'] . '-' . $params['number'];
+    }
+
     // charge card
     $ci = &get_instance();
     $ci->load->library('beanstream');
@@ -1021,6 +1026,7 @@ class HTW_User extends BaseModel
       $avs_addr_match = (!$avs_addr_match) ? false : (array_key_exists('avsAddrMatch', $result) && ($result['avsAddrMatch'] == 1));
       $avs_postal_match = (!$avs_postal_match) ? false : (array_key_exists('avsPostalMatch', $result) && ($result['avsPostalMatch'] == 1));
 
+      $payment_method = new stdClass;
       $payment_method->avs_addr_match = ($avs_addr_match) ? 1 : 0;
       $payment_method->avs_postal_match = ($avs_postal_match) ? 1 : 0;
 

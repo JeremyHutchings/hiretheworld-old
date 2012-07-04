@@ -134,7 +134,7 @@ $(function(){
     if ((amount > unpaid_amount) && (unpaid_amount >= 0))
     {
       var clone = $('.unpaid-warning').clone();
-      feedbackPlacement(clone, ctrl, 'reminder');
+      feedbackPlacement(clone.html(), ctrl, 'reminder');
     }
 
     var ctrl = $('#total-charge');
@@ -142,7 +142,7 @@ $(function(){
     if ((unpaid_amount > 0) && (overpaid_amount > 0))
     {
       var clone = $('#overpaid-warning-amount').closest('div').clone();
-      feedbackPlacement(clone, ctrl, 'reminder');
+      feedbackPlacement(clone.html(), ctrl, 'reminder');
     }
 
   }).keyup();
