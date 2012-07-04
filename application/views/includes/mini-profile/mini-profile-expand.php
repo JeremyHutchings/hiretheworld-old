@@ -3,7 +3,6 @@
   $noDescription = isset($noDescription) ? $noDescription : false;
   $noSkills = isset($noSkills) ? $noSkills : false;
   $showHireMe = isset($showHireMe) ? $showHireMe : true;
-
 ?>
 <div class="mini-profile frame expand grey small last" itemscope itemtype="http://schema.org/Person">
   <? $miniDescription = (!empty($user->keyword_description) ? $user->keyword_description : $user->about)?>
