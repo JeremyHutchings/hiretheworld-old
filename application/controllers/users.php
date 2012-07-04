@@ -2911,7 +2911,7 @@ class Users extends CI_Controller {
         $address->city = $fb_address->city;
         $changed_array[] = 'city';
       }
-      if( !empty($fb_address->country) and strtolower($address->country()->name) != strtolower($fb_address->country) )
+      if( !empty($fb_address->country) and mb_strtolower($address->country()->name) != mb_strtolower($fb_address->country) )
       {
         $country->read( array('name'=>$fb_address->country) );
         $address->country_id = $country->id;
