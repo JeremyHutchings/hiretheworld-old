@@ -485,6 +485,73 @@ class Regenerate_BP extends CI_Controller
    */
   protected function process_comments()
   {
+    // cover letter stats
+    $this->createTable('bp_application_stats', '
+      SELECT
+        c.provider_id AS user_id,
+        SUM(IF(c.cover_letter IS NOT NULL AND c.cover_letter != "", 1, 0)) AS cl_count,
+        MAX(IF(c.cover_letter IS NOT NULL AND c.cover_letter != "", c.application_date, NULL)) AS cl_date,
+        SUM(IF(c.activity_date > c.application_date, 1, 0)) AS activity_count,
+        MAX(IF(c.activity_date > c.application_date, c.activity_date, NULL)) AS activity_date,
+        SUM(c.invited) AS invite_count,
+        MAX(IF(c.invited > 0, COALESCE(c.application_date, c.activity_date), NULL)) AS invite_date,
+        SUM(IF(c.status = 12, 1, 0)) AS decline_count,
+        MAX(IF(c.status = 12, c.activity_date, NULL)) AS decline_date,
+        SUM(IF(c.invited > 0 AND c.application_date != c.activity_date, 1, 0)) AS accept_count,
+        MAX(IF(c.invited > 0 AND c.application_date != c.activity_date, c.activity_date, NULL)) AS accept_date,
+        SUM(IF(c.status IN (8, 9, 10, 11), 1, 0)) AS hire_count,
+        MAX(IF(c.status IN (8, 9, 10, 11), c.activity_date, NULL)) AS hire_date
+
+      FROM bp_freelancers AS a
+      INNER JOIN fr_candidates AS c ON a.user_id = c.provider_id
+      WHERE c.provider_id > 0 AND c.application_date IS NOT NULL
+      GROUP BY c.provider_id
+      HAVING cl_count > 0 OR activity_count > 0 OR invite_count > 0 OR decline_count > 0 OR accept_count > 0 OR hire_count > 0;
+    ', 'PRIMARY KEY (user_id)');
+
+    // duplicate cover letters (not counting invited applications)
+    $this->createTable('bp_duplicate_coverletters', '
+      SELECT t.provider_id AS user_id, MAX(t.date) AS date, SUM(t.cnt) AS dup, SUM(t.cnt * t.cnt) AS sqdup
+      FROM
+      (
+        SELECT COUNT(*) AS cnt, c.provider_id, MAX(c.application_date) AS date
+        FROM bp_freelancers AS a
+        INNER JOIN fr_candidates AS c ON a.user_id = c.provider_id
+        WHERE c.provider_id != 0 AND c.cover_letter != "" AND c.invited = 0 AND c.activity_date = c.application_date
+        GROUP BY c.provider_id, c.cover_letter
+        HAVING cnt > 1
+      ) AS t
+      GROUP BY t.provider_id;
+    ', 'PRIMARY KEY (user_id)');
+
+    // combined version of application stats and duplicate cover letters
+    $this->createTable('bp_application_summary', '
+      SELECT a.*, c.dup AS cl_dup_count, c.sqdup AS cl_sqdup_count, c.date AS cl_dup_date
+      FROM bp_application_stats AS a
+      LEFT JOIN bp_duplicate_coverletters AS c ON a.user_id = c.user_id
+    ', 'PRIMARY KEY (user_id)');
+
+    $this->createAbsTimeDiff('bp_application_summary', array(
+      'cl_date',
+      'activity_date',
+      'invite_date',
+      'decline_date',
+      'accept_date',
+      'hire_date',
+      'cl_dup_date',
+    ));
+
+    $this->createUserNormalizedFields('bp_application_summary', array(
+      'cl_count',
+      'activity_count',
+      'invite_count',
+      'decline_count',
+      'accept_count',
+      'hire_count',
+      'cl_dup_count',
+      'cl_sqdup_count',
+    ));
+
     // temporary (partially digested) comments
     $this->createTable('bp_hash_comments', '
       SELECT id, user_id, MD5(body) AS hash, date
@@ -739,11 +806,12 @@ class Regenerate_BP extends CI_Controller
         COALESCE(fr.dcount, 0) + COALESCE(dtpub.dcount, 0) + COALESCE(dtpri.dcount, 0) AS comment_dcount,
         COALESCE(fr.dtotal, 0) + COALESCE(dtpub.dtotal, 0) + COALESCE(dtpri.dtotal, 0) AS comment_dtotal,
         CAST(IF(fr.ddate IS NULL AND dtpub.ddate IS NULL AND dtpri.ddate IS NULL, NULL, GREATEST(COALESCE(fr.ddate, 0), COALESCE(dtpub.ddate, 0), COALESCE(dtpri.ddate, 0))) AS DATETIME) AS comment_ddate
+
       FROM bp_freelancers AS a
       LEFT JOIN bp_fr_comment_stats AS fr ON a.user_id = fr.user_id
       LEFT JOIN bp_dt_pub_comment_stats AS dtpub ON a.user_id = dtpub.user_id
       LEFT JOIN bp_dt_pri_comment_stats AS dtpri ON a.user_id = dtpri.user_id
-      WHERE fr.user_id IS NOT NULL OR dtpub.user_id IS NOT NULL OR dtpri.user_id IS NOT NULL
+      WHERE fr.user_id IS NOT NULL OR dtpub.user_id IS NOT NULL OR dtpri.user_id IS NOT NULL;
     ', 'PRIMARY KEY (user_id)');
 
     $this->createAbsTimeDiff('bp_comments', array(

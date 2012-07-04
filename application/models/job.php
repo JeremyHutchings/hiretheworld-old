@@ -237,9 +237,11 @@ class Job extends BaseProject
     }
     if ( isset($conditions['search']) )
     {
-      $ci->db->join('fr_jobs_skills', 'fr_jobs_skills.job_id = fr_jobs.id', 'left')->join('skills', 'skills.id=fr_jobs_skills.skill_id', 'left');
+      $ci->db->join('fr_jobs_skills', 'fr_jobs_skills.job_id = fr_jobs.id', 'left')
+             ->join('skills', 'skills.id=fr_jobs_skills.skill_id', 'left')
+             ->join('users', 'users.id = fr_jobs.owner_id');
       $keyword = $conditions['search'];
-      $conditions["concat(fr_jobs.title, ' ', fr_jobs.description, ' ', skills.name) like"] = "%$keyword%";
+      $conditions["concat(fr_jobs.title, ' ', fr_jobs.description, ' ', skills.name, ' ', users.user_name, ' ', users.email_address) like"] = "%$keyword%";
       unset($conditions['search']);
     }
 
