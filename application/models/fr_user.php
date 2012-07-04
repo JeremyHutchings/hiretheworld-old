@@ -27,29 +27,7 @@ class FR_User extends HTW_User
       "label" => "Categories",
       "all" => "All Categories",
       'multiple' => 'false'
-    ),
-    array(
-      'name' => 'subcategories',
-      "type" => "checkbox",
-      "label" => "Subcategories",
-      "all" => "All Subcategories",
-      'parent' => 'categories',
-      'multiple' => 'true'
     )
-    /*array(
-      'name'    => 'feedback',
-      "type"    => "checkbox",
-      "label"   => "Feedback Score",
-      "all"     => "Any Score",
-      "options" => array(
-        "0"  => array("id" => 0, "name" => "No Feedback Yet", "filter" => "1=1"),
-        "5"  => array("id" => 5, "name" => "4.5 - 5.0 Stars", "filter" => "1=1"),
-        "4"  => array("id" => 4, "name" => "4.0 - 4.5 Stars", "filter" => "1=1"),
-        "3"  => array("id" => 3, "name" => "3.0 - 4.0 Stars", "filter" => "1=1"),
-        "2"  => array("id" => 2, "name" => "2.0 - 3.0 Stars", "filter" => "1=1"),
-        "1"  => array("id" => 1, "name" => "1.0 - 2.0 Stars", "filter" => "1=1")
-      )
-    ), */
   );
 
   /**
@@ -443,12 +421,6 @@ class FR_User extends HTW_User
         case 'categories':
           $ci->load->model('category');
           return $ci->db->order_by('display_order','ASC')->where( array('type'=>category::$_TYPES['category'], 'fr_ready'=>1) )->get('categories')->result_array();
-        break;
-        case 'subcategories':
-          if( isset($params) )
-            return $ci->db->order_by('display_order','ASC')->where_in('category_id', $params)->where( array('fr_ready'=>1) )->get('subcategories')->result_array();
-          else
-            return array();
         break;
       }
     }

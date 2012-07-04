@@ -4,7 +4,7 @@
   foreach($sections as $order)
   {
     if($section_name = array_search($order['profile_section_id'],htw_user::$_PROFILE_SECTIONS))
-    $this->load->view('profile/'.$section_name.'-section', array("order" => $order, "section_name" => $section_name));
+    $this->load->view_escaped('profile/'.$section_name.'-section', array("order" => $order, "section_name" => $section_name));
   }
 ?>
 </div>

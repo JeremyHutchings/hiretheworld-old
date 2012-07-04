@@ -13,7 +13,7 @@
       $breadcrumbStr = '';
       foreach ($breadcrumbs as $breadcrumb)
       {
-        $url = site_url('browse/' . $breadcrumb->auto);
+        $url = site_url('browse/projects/' . $breadcrumb->url);
 
         $breadcrumbStr .= ($breadcrumbStr != '') ? ' &#187; ' : '';
         $breadcrumbStr .= "<a href=\"$url\">{$breadcrumb->text}</a>";
@@ -37,7 +37,7 @@
       ]]></description>
       <jobtype><![CDATA[freelance job]]></jobtype>
       <salary><![CDATA[<?= $proj->obj->_xml->terms() ?>]]></salary>
-      <category><![CDATA[<?= $proj->obj->subcategory()->category()->_xml->name . ', ' . $proj->obj->subcategory()->_xml->name ?>]]></category>
+      <category><![CDATA[<?= $proj->obj->category()->_xml->name ?>]]></category>
     <? else: ?>
       <title><![CDATA[<?= $proj->obj->_xml->name ?>]]></title>
       <date><![CDATA[<?= format_GMT($proj->obj->start_date, 'r') ?>]]></date>

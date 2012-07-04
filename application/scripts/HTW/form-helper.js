@@ -65,7 +65,6 @@ function setRequired() {
 function unsetRequired() {
   $('input.required, select.required, textarea.required, input.needed, select.needed, textarea.needed').each(function()
   {
-    console.log('unsetRequired - ' + $(this).attr('name'));
     $('span', $(this).siblings('label')).remove();
     $('span', $(this).parent().find('label')).remove();
     // TODO fix this to be a css rule later, once the style is finalised by michelle/dunc

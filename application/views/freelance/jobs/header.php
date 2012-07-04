@@ -23,12 +23,12 @@
 
 <?
   // freelance => 3
-  $breadcrumbs = UserFilter::subcategoryBreadcrumbs(3, $this->job->subcategory_id);
+  $breadcrumbs = UserFilter::subcategoryBreadcrumbs(3, $this->job->category_id);
 
   $breadcrumbStr = '';
   foreach ($breadcrumbs as $breadcrumb)
   {
-    $url = site_url('browse/' . $breadcrumb->auto);
+    $url = site_url('browse/projects/' . $breadcrumb->url);
 
     $breadcrumbStr .= ($breadcrumbStr != '') ? ' &raquo; ' : '';
     $breadcrumbStr.= "<a href=\"$url\">{$breadcrumb->text}</a>";
@@ -54,7 +54,7 @@
     <span class="<?= $job->getStatusIcon() ?> icon-right status right">
     <? if( $job->is('pending') ): ?>
       <a href="#" class="pending-project">Project Posting is <?= $job->status() ?></a>
-      <div class = "prepend-small span-6 hidden pending-content"> Your project posting is currently being reviewed to ensure it meets our <a href="http://hiretheworld.zendesk.com/entries/20704772-the-job-moderation-process" target="HiretheWorld Help Centre">quality standards</a>. Once your project has been approved, it will appear on the <a href=<?= site_url('browse/OPEN') ?> target="_blank">Find Work</a> page. Should your project require any changes before being approved, we'll contact you.</div>
+      <div class = "prepend-small span-6 hidden pending-content"> Your project posting is currently being reviewed to ensure it meets our <a href="http://hiretheworld.zendesk.com/entries/20704772-the-job-moderation-process" target="HiretheWorld Help Centre">quality standards</a>. Once your project has been approved, it will appear on the <a href=<?= site_url('browse/projects/OPEN') ?> target="_blank">Find Work</a> page. Should your project require any changes before being approved, we'll contact you.</div>
     <? else: ?>
       Project Posting is <?= $job->status();?>
     <?endif?>
@@ -165,7 +165,7 @@
   </ul>
 
   <? if( $this->auth_user->owns($job) ): ?>
-    <?=form_open('browse/people/'.$job->subcategory()->category()->category_url.'/') ?>
+    <?=form_open('browse/people/'.$job->category()->category_url.'/') ?>
       <?= form_hidden('invite',true) ?>
       <a href = "#" class = "action-tab invite">Invite Freelancers</a>
     <?=form_close() ?>

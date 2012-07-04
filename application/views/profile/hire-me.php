@@ -63,11 +63,11 @@
     </div>
 
     <div class="prepend-top append-bottom hidden" >
-      <?= $this->load->view('forms/login') ?>
+      <?= $this->load->view_escaped('forms/login') ?>
     </div>
     <div class="prepend-top append-bottom" >
       <form id="registration-form" method="post" >
-        <?= $this->load->view('forms/registration') ?>
+        <?= $this->load->view_escaped('forms/registration') ?>
       </form>
     </div>
   </div>
@@ -88,14 +88,6 @@
         <?= zenhelp('category', 'Choosing the proper category allows contractors to find your project more easily.') ?>
         <?= form_dropdown('category_id', $categories, $category_id, 'id="category_id" class="required description_field"') ?>
       </div>
-      <div class="append-bottom span-13 append-10">
-        <?= form_hidden('selected_subcategory_id', $job->subcategory_id) ?>
-        <?= form_label('Project Subcategory:', 'subcategory_id') ?>
-        <select id="subcategory_id" name="subcategory_id" class="required description_field">
-          <option>Select One</option>
-        </select>
-      </div>
-
       <div class="prepend-top append-bottom span-13 append-6">
         <?= form_label('Specify the detailed project requirements. Be clear and concise about what kind of help you’re looking for:','description') ?>
         <?= zenhelp('description', 'What does the task involve? Describe:<ul><li>Detailed project responsibilities and requirements</li><li>Your expected timeline </li><li>What portfolio items or work samples you’re looking for</li></ul><p>Click <a href="http://hiretheworld.zendesk.com/entries/20296186-writing-an-effective-job-title">here</a> for more information</p><p>Note: To protect you from spam we ask that project postings not include any form of contact information</p>') ?>
@@ -240,7 +232,7 @@
         </div>
 
         <div id="payment-methods" class="hidden container">
-          <?= $this->load->view('forms/payment_methods') ?>
+          <?= $this->load->view_escaped('forms/payment_methods') ?>
         </div>
 
         <div id="total" class="span-12 append-bottom hidden">

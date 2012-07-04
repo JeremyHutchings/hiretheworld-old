@@ -100,7 +100,7 @@ class BaseModel extends CI_Model
    */
   protected static function checkId( $object )
   {
-    if( $object instanceof BaseModel )
+    if( $object instanceof BaseModel || $object instanceof HTMLEscapeWrapper )
     {
       if( $object->exists() )
         return $object->getPK();

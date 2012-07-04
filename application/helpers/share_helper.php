@@ -125,7 +125,7 @@ function set_OG_data( $object, &$data )
   }
   elseif( strstr(get_class($object), 'Job') )
   {
-    $project_type = $object->subcategory()->name;
+    $project_type = $object->category()->name;
     $data['og_img'] = share_img_url();
     if( $object->is('open') )
     {
