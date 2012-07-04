@@ -103,7 +103,7 @@ function searchPeople() {
       update(base_url + '1/', true);
     }
 
-    window.History.pushState('', '', '/' + 'search-' + search_top.replace(/\W+/, '-'));
+    window.History.pushState('', '', '/' + browse_url);
 
     return;
   }

@@ -1,0 +1,33 @@
+.contact-us.frame {
+	padding-top:10px;
+}
+
+.contact-us img {
+	padding:3px;
+	margin-right:10px;
+	border: 1px solid #e5e6e6;
+	-moz-box-shadow: 0 0 5px #e5e6e6;
+	-webkit-box-shadow: 0 0 5px #e5e6e6;
+	box-shadow: 0 0 5px #e5e6e6;
+	background: #fff;
+}
+
+.contact-us h3 {
+	margin: 0 0 5px 0;
+	font-size:160%;
+}
+
+.contact-us b,
+.contact-us a {
+	font-weight: bold;
+	font-size:120%;
+	color:#0978BE;
+	text-decoration: none;
+	line-height: 10px;
+}
+
+.contact-us p {
+	font-size:80%;
+	margin-bottom:5px;
+	line-height: 8px;
+}

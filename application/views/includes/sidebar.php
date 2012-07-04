@@ -114,10 +114,10 @@
     <div class="header"><h4>Quick Links</h4></div>
     <div class="list">
       <h5>
-        <a href="<?= site_url('browse/OPEN') ?>" title="Find Jobs &amp; Contests">Browse</a>
+        <a href="<?= site_url('browse/projects/OPEN') ?>" title="Find Jobs &amp; Contests">Browse</a>
         <? $projectCount = $this->auth_user->new_projects ?>
         <? if( $this->auth_user->isProvider() and ($projectCount > 0) ): ?>
-          <a href="<?= site_url('browse/OPEN') ?>" class="messageCount yellow"><?= intval($projectCount) ?></a>
+          <a href="<?= site_url('browse/projects/OPEN') ?>" class="messageCount yellow"><?= intval($projectCount) ?></a>
         <? endif ?>
         </h5>
       <h5>

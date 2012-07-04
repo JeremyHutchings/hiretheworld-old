@@ -1,6 +1,9 @@
 <div id="seo-page" class="container">
   <?= form_hidden('expand-img', site_url('application/images/icon/expand.png')) ?>
   <?= form_hidden('collapse-img', site_url('application/images/icon/collapse.png')) ?>
+  <? if(!empty($skill_id)): ?>
+    <?= form_hidden('skill_id', $skill_id) ?>
+  <? endif ?>
   <div class="span-24">
     <div id="title-box" class="frame border prepend-top append-bottom span-24">
       <div class="span-13">
@@ -39,7 +42,11 @@
             </p>
           </div>
         </div>
-        <a href="<?= site_url('freelance/jobs/create') ?>" class="btn-project action align-right large wide">Start a Project</a><br/>
+        <? if(!empty($skill_id)): ?>
+          <a href="<?= site_url('freelance/jobs/new_job/0/'.$skill_id) ?>" class="btn-project action align-right large wide">Start a Project</a><br/>
+        <? else: ?>
+          <a href="<?= site_url('freelance/jobs/create') ?>" class="btn-project action align-right large wide">Start a Project</a><br/>
+        <? endif ?>
       </div>
     </div>
 
@@ -47,33 +54,6 @@
       <? $this->load->view('scalable-content/keyword-list') ?>
     <? endif ?>
 
-    <?
-      /*
-      * The credibility bar is being used fo MV testing and
-      * it only goes on every page except for wordpress.
-      * The piece of JS that wraps the bar is used for
-      * google to do Multivariant testing
-      */
-    ?>
-    <? if( strtolower($keyword) != 'wordpress' ): ?>
-      <!-- google mv testing code -->
-      <script>utmx_section("credibility-bar")</script>
-        <script type="text/javascript">
-          if(typeof _kmq != "undefined") {
-            _kmq.push(['record', 'Skillpage-with-bar']);
-          }
-        </script>
-        <div id="credibility-bar">
-          <?
-            // Path to cloudfront images
-            $img_path = 'https://ddx0up2kmekjw.cloudfront.net/images';
-            include('mkt/static/includes/widgets/video.php');
-            include('mkt/static/includes/widgets/workers-countries-top.php');
-            include('mkt/static/includes/widgets/get-started.php');
-          ?>
-        </div>
-      </noscript>
-    <? endif ?>
     <div id="freelancers" class="span-24 prepend-top append-bottom">
       <div class="span-24">
         <div class="span-17"><h2>Top <?=count($users)?> <?=(isset($freelancer_title) ? '<strong>'.$freelancer_title.'</strong>' : '<strong>'.ucwords($keyword).'</strong> Freelancers' ) ?><? if ($userCount > 9): ?> <span class="total hint">(<?= $userCount ?> total)</span><? endif ?></h2></div>
@@ -90,7 +70,11 @@
         <? endforeach ?>
       </div>
       <div class="span-24 freelancer-btns">
-        <a class="action silver medium browse span-6" href="<?= site_url('browse/people' . $browse_url_suffix) ?>">Browse Freelancers</a><a class="span-6 action medium" href="<?= site_url('freelance/jobs/create') ?>">Start a Project</a>
+        <? if(!empty($skill_id)): ?>
+          <a class="action silver medium browse span-6" href="<?= site_url('browse/people') ?>">Browse Freelancers</a><a class="span-6 action medium" href="<?= site_url('freelance/jobs/new_job/0/'.$skill_id) ?>">Start a Project</a>
+        <? else: ?>
+          <a class="action silver medium browse span-6" href="<?= site_url('browse/people') ?>">Browse Freelancers</a><a class="span-6 action medium" href="<?= site_url('freelance/jobs/create') ?>">Start a Project</a>
+        <? endif ?>
       </div>
     </div>
 
@@ -102,7 +86,7 @@
       <h2>Recent <?=ucwords($keyword) ?> Projects:</h2>
       <? foreach ($jobs as $index => $job): $job = $jobObject->read($job->id)?>
         <div class="span-12<?=($index % 2 == 0 ? '' : ' last') ?>">
-          <?=$job->getPosting(($type == 'niche' ? false : true)) ?>
+          <?=getPosting($job->systemproject(), ($type == 'niche' ? false : true)) ?>
         </div>
       <? endforeach ?>
     </div>

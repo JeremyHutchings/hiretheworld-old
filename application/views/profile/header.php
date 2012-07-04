@@ -51,14 +51,14 @@
                     <span class="red">No payment method</span>
                   <? endif ?>
                 </span>
-                <?= $this->load->view('profile/hourly-rate-section'); ?>
+                <?= $this->load->view_escaped('profile/hourly-rate-section'); ?>
               </div>
             <? else: ?>
-              <?= $this->load->view('profile/hourly-rate-section'); ?>
+              <?= $this->load->view_escaped('profile/hourly-rate-section'); ?>
               </div>
             <? endif ?>
             <hr id="country_span_spacer">
-            <?= $this->load->view('profile/keywords-section'); ?>
+            <?= $this->load->view_escaped('profile/keywords-section'); ?>
           </div>
           <? if($edit or (!empty($featuredSkills) and $user->sectionVisible('skills')) ): ?>
             <h3 class = "span-15 header-lg">FEATURED SKILLS &#38; SERVICES</h3>
@@ -88,7 +88,7 @@
             <a href="<?= site_url('profile/'.$user->user_name) ?>">Edit Your Profile</a>
           </div>
         <? endif ?>
-        <?= $this->load->view('profile/feedback-header', array("user" => $user)) ?>
+        <?= $this->load->view_escaped('profile/feedback-header', array("user" => $user)) ?>
       </div>
     </div>
   </div>
@@ -99,7 +99,7 @@
     $data['assets']['share_ref'] = 'profile-page';
     $data['assets']['share_link'] = share_url( $user );
     $this->session->set_userdata('social_ref', 'profile-page');
-    $this->load->view('includes/social-widgets/social-widget-vert', $data);
+    $this->load->view_escaped('includes/social-widgets/social-widget-vert', $data);
   }
 ?>
 

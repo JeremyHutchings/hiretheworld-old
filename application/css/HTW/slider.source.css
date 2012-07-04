@@ -24,6 +24,8 @@ fieldset .value-slider-container:last-of-type {
   -webkit-border-radius: 0;
   -moz-border-radius: 0;
   border-radius: 0;
+
+  cursor: pointer;
 }
 
 /* Slider Track */
@@ -38,7 +40,8 @@ div .value-slider.ui-slider.ui-slider-horizontal.ui-widget.ui-widget-content.ui-
 
 /* Color between tick marks for range sliders */
 .ui-slider-range {
-  background: black;
+  background: #808080;
+  border-radius: 6px;
 }
 
 /*----------------------------------------

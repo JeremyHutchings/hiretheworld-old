@@ -6,10 +6,10 @@
 
 <div id="checklist">
   <? if( $owns and $edit ): ?>
-    <? $this->load->view('profile/checklist') ?>
+    <? $this->load->view_escaped('profile/checklist') ?>
   <? endif ?>
 </div>
 
 <div class ="span-7" id = "portfolio-sidebar-container">
-  <? $this->load->view('profile/featuredPortfolio') ?>
+  <? $this->load->view_escaped('profile/featuredPortfolio') ?>
 </div>

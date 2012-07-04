@@ -322,7 +322,7 @@ class Assignment extends BaseProject
    */
   public function project_get_subcategory_id()
   {
-    return $this->job()->subcategory_id;
+    return $this->job()->category_id;
   }
 
 
