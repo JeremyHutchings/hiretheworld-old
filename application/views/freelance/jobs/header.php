@@ -62,7 +62,7 @@
   </div>
 
   <? // SHOW THE MKT HEADER IF USER IS NOT LOGGED IN // ?>
-  <? if( !$this->auth_user->loggedIn() ) : ?>
+  <? if( !$this->auth_user->loggedIn() && $job->is('closed') ) : ?>
     <? $this->load->view('jobs/mkt') ?>
   <? endif ?>
 

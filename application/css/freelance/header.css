@@ -6,8 +6,14 @@ span.budget-small
 
 .mkt-cta
 {
-  border-left: 3px solid #aaa;
   padding-left: 20px;
+  padding-top: 20px;
+}
+
+.mkt-assignment-info
+{
+  border-right: 3px solid #aaa;
+  min-height: 320px;
 }
 
 .mkt-assignment-info h2
@@ -17,17 +23,36 @@ span.budget-small
 
 .mkt-mini-profile
 {
-  margin-left: 45px;
+  margin-left: 40px;
+  margin-top: 10px;
 }
 
 div #player, div #fancybox-outer{
   width: 1024px;
   height: 576px;
 }
+.mkt-header .btn-project
+{
+  margin-top: 20px;
+}
 
 .employer-testimonial
 {
   margin-left: 30px;
+  position: relative;
+}
+
+.employer-testimonial .testimonial-avatar
+{
+  position: absolute;
+  bottom: 10px;
+  right: -18px;
+}
+
+.employer-testimonial .testimonial-avatar img
+{
+  height: 60px;
+  width: 60px;
 }
 
 .testimonial-box
@@ -47,9 +72,37 @@ div #player, div #fancybox-outer{
           box-shadow: 1px 1px 3px #484848;
 }
 
+.testimonial-box:after
+{
+  content: '';
+  width: 0;
+  height: 0;
+  border-color: transparent transparent transparent #eaeaea;
+  border-width: 8px;
+  border-style: outset solid solid solid;
+  position: absolute;
+  right: -16px;
+  bottom: 10px;
+}
+
+.testimonial-box:before
+{
+  content: '';
+  width: 0;
+  height: 0;
+  border-color: transparent transparent transparent #aaa;
+  border-width: 10px;
+  border-style: outset solid solid solid;
+  position: absolute;
+  right: -20px;
+  bottom: 8px;
+}
+
 .testimonial-box p
 {
   padding: 8px 0 0 15px;
+  margin-bottom: 5px;
+  font-size: 14px;
 }
 
 .testimonial-box p:before
@@ -60,4 +113,15 @@ div #player, div #fancybox-outer{
   margin-left: -28px;
   margin-top: -22px;
   font-family: "Times New Roman", Times, serif;
+}
+
+.testimonial-box p:after
+{
+  content: '”';
+  position: absolute;
+  font-size: 48px;
+  font-family: "Times New Roman", Times, serif;
+  right: 5px;
+  bottom: -35px;
+  margin-top: 20px;
 }
