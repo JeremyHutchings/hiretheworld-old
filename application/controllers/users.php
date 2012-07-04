@@ -2570,7 +2570,7 @@ class Users extends CI_Controller {
 
       $this->load->library('pagination');
       $config['per_page'] = 1;
-      $config['uri_segment'] = 4;
+      $config['uri_segment'] = 5;
       $config['total_rows'] = ceil($this->auth_user->countMyFreelancers(($data['deleted'] ? 1 : 0))/$freelancersPerPage);
       $config['base_url'] = site_url('users/myFreelancers/'.$tab.'/'.$filter);
       $this->pagination->initialize($config);
