@@ -1,6 +1,6 @@
 <?
   $owner = $job->owner();
-  $hired = $job->assignments('completed');
+  $hired = $job->assignments();
   $assignment = $this->load->model_temp('assignment', true);
   $category = $job->category();
 
