@@ -95,7 +95,7 @@ function searchPeople() {
   browse_url += (search_top == '') ? '' : 'search-' + search_top.replace(/\W+/, '-') + '/';
 
   // for modern browsers
-  if (window.History.pushState)
+  if (window.history.pushState)
   {
     if($('#keep_filter').is(':checked')) {
       update(base_url + '1/');
@@ -103,7 +103,7 @@ function searchPeople() {
       update(base_url + '1/', true);
     }
 
-    window.History.pushState('', '', '/' + browse_url);
+    window.history.pushState('', '', '/' + browse_url);
 
     return;
   }
