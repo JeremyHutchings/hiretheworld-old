@@ -485,6 +485,20 @@ class Regenerate_BP extends CI_Controller
    */
   protected function process_comments()
   {
+    // duplicate cover letters (not counting invited applications)
+    $this->createTable('bp_duplicate_coverletters', '
+      SELECT t.provider_id AS user_id, MAX(t.date) AS date, SUM(t.cnt) AS dup, SUM(t.cnt * t.cnt) AS sqdup
+      FROM
+      (
+        SELECT count(*) AS cnt, c.provider_id, MAX(c.application_date) AS date
+        FROM fr_candidates AS c
+        WHERE c.provider_id != 0 AND c.cover_letter != "" AND (c.invite_msg IS NULL OR c.invite_msg = "" OR c.invited = 0) AND c.activity_date = c.application_date
+        GROUP BY c.provider_id, c.cover_letter
+        HAVING cnt > 1
+      ) AS t
+      GROUP BY t.provider_id;
+    ', 'PRIMARY KEY (user_id)');
+
     // temporary (partially digested) comments
     $this->createTable('bp_hash_comments', '
       SELECT id, user_id, MD5(body) AS hash, date
@@ -738,12 +752,15 @@ class Regenerate_BP extends CI_Controller
         CAST(GREATEST(COALESCE(fr.date, 0), COALESCE(dtpub.date, 0), COALESCE(dtpri.date, 0)) AS DATETIME) AS comment_date,
         COALESCE(fr.dcount, 0) + COALESCE(dtpub.dcount, 0) + COALESCE(dtpri.dcount, 0) AS comment_dcount,
         COALESCE(fr.dtotal, 0) + COALESCE(dtpub.dtotal, 0) + COALESCE(dtpri.dtotal, 0) AS comment_dtotal,
-        CAST(IF(fr.ddate IS NULL AND dtpub.ddate IS NULL AND dtpri.ddate IS NULL, NULL, GREATEST(COALESCE(fr.ddate, 0), COALESCE(dtpub.ddate, 0), COALESCE(dtpri.ddate, 0))) AS DATETIME) AS comment_ddate
+        CAST(IF(fr.ddate IS NULL AND dtpub.ddate IS NULL AND dtpri.ddate IS NULL, NULL, GREATEST(COALESCE(fr.ddate, 0), COALESCE(dtpub.ddate, 0), COALESCE(dtpri.ddate, 0))) AS DATETIME) AS comment_ddate,
+        dupcov.date AS dupcov_date, dupcov.dup AS dupcov_dup, dupcov.sqdup AS dupcov_sqdup
+
       FROM bp_freelancers AS a
       LEFT JOIN bp_fr_comment_stats AS fr ON a.user_id = fr.user_id
       LEFT JOIN bp_dt_pub_comment_stats AS dtpub ON a.user_id = dtpub.user_id
       LEFT JOIN bp_dt_pri_comment_stats AS dtpri ON a.user_id = dtpri.user_id
-      WHERE fr.user_id IS NOT NULL OR dtpub.user_id IS NOT NULL OR dtpri.user_id IS NOT NULL
+      LEFT JOIN bp_duplicate_coverletters AS dupcov ON a.user_id = dupcov.user_id
+      WHERE fr.user_id IS NOT NULL OR dtpub.user_id IS NOT NULL OR dtpri.user_id IS NOT NULL;
     ', 'PRIMARY KEY (user_id)');
 
     $this->createAbsTimeDiff('bp_comments', array(
@@ -755,6 +772,7 @@ class Regenerate_BP extends CI_Controller
       'dtpri_ddate',
       'comment_date',
       'comment_ddate',
+      'dupcov_date',
     ));
 
     $this->createUserNormalizedFields('bp_comments', array(
@@ -774,6 +792,8 @@ class Regenerate_BP extends CI_Controller
       'comment_total',
       'comment_dcount',
       'comment_dtotal',
+      'dupcov_dup',
+      'dupcov_sqdup',
     ));
   }
 
