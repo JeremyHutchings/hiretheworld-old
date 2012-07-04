@@ -1,4 +1,4 @@
-<? $this->load->view('admin/date-filter') ?>
+<? $this->load->view_escaped('admin/date-filter') ?>
 <?
   $stages = array(
     'Draft'           => '0',

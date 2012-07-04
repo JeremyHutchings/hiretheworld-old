@@ -281,20 +281,7 @@ $(function() {
     var sub_select  = $('select[name="subcategory_id"]');
     sub_select.html('<option value="">Select a category first!</option>');
     if (category_id) {
-      var url = $('#base_url').val()+'freelance/jobs/subCategories/'+category_id+'/';
-      $.getJSON(url,function(data) {
-        sub_select.html('');
-        for(var i=0; i< data.length; i++) {
-          var selected = '';
-          var selected_subcategory_id = $('input[name="selected_subcategory_id"]').val();
-          if(data[i].id == selected_subcategory_id)
-            selected = 'selected="selected"';
-          var option = $('<option value="'+data[i].id+'" '+selected+'>'+data[i].name+'</option>');
-          sub_select.append(option);
-        }
-      });
-
-      url = $('#base_url').val()+'freelance/jobs/categorySkills/'+category_id+'/';
+      var url = $('#base_url').val()+'freelance/jobs/categorySkills/'+category_id+'/';
       $.getJSON(url,function(data) {
         if(data.length)
         {

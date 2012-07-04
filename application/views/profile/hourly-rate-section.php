@@ -7,7 +7,7 @@
         <div class="hidden" id="body-add"></div>
         <div id="add-message" <?= $hourly_rate != '0.00' ? 'class="hidden"' : ''?> ><a href="#" class="add-info" id="add-info">Set a Rate</a></div>
       <? endif ?>
-      <?= $this->load->view('profile/hourly-rate-item', array('user' => $user, 'edit' => $edit)) ?>
+      <?= $this->load->view_escaped('profile/hourly-rate-item', array('user' => $user, 'edit' => $edit)) ?>
     </div>
 </div>
 

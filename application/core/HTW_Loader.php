@@ -28,6 +28,24 @@
  */
 class HTW_Loader extends CI_Loader {
 
+
+  /**
+   * Extend the default load view function so that we can track if we are in a view currently
+   * and escape output from the db if we are in a view
+   *
+   * @see system/core/Loader
+   */
+  function view_escaped($view, $vars = array(), $return = false)
+  {
+    $CI = &get_instance();
+
+    // Clean vars
+    if($view != 'ajax-response' && $view != 'api/response-json')
+      $vars = prepare_array_for_view($vars);
+
+    $this->view($view, $vars, $return);
+  }
+
   function view($view, $vars = array(), $return = false)
   {
     $CI = &get_instance();

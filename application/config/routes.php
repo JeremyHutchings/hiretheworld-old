@@ -51,6 +51,8 @@ $route['notification/(:num)'] = "notifications/read/$1";
 $route['start-a-contest'] = "home/startContest";
 
 $route['browse'] = "projects/browse";
+$route['browse/projects'] = 'projects/newBrowse';
+$route['browse/projects/(:any)'] = 'projects/newBrowse/$1';
 $route['browse/people'] = 'users/browse';
 $route['browse/people/(:any)'] = 'users/browse/$1';
 $route['browse/(:any)'] = "projects/browse/$1";
@@ -99,6 +101,10 @@ $route['freelance/jobs/browse-by-category/(:any)/(:num)'] = 'freelance/jobs/brow
 $route['freelance/jobs/browse-by-category'] = 'freelance/jobs/browseCategories';
 $route['freelance/jobs/view-candidate/(:num)/(:num)'] = 'freelance/jobs/viewCandidate/$1/$2';
 $route['freelance/workroom/(:num)/(:any)'] = 'freelance/assignments/view/$1/$2';
+
+$route['freelance/projects/new'] = 'freelance/jobs/new_job';
+$route['freelance/projects/new/(:any)'] = 'freelance/jobs/new_job/$1';
+$route['freelance/projects/new/(:any)/(:any)'] = 'freelance/jobs/new_job/$1/$2';
 
 $route['idea-contests/(:num)'] = "idea-contests/projects/viewEntries/$1";
 $route['idea-contests/entries/rate/(:num)'] = "idea-contests/projects/viewEntries/$1/";
