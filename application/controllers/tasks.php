@@ -170,7 +170,7 @@ class Tasks extends CI_Controller {
 
         // emit email through standard email view
         $data['subject'] = 'New Projects at HiretheWorld';
-        $data['recipients'] = 'jordon.phillips@hiretheworld.com';
+        $data['recipients'] = $this->HTW_User->email_address;
 
         $data['prizeTotal'] = $projectTotals->prize_total;
         $data['categoryObject'] = $this->category;
