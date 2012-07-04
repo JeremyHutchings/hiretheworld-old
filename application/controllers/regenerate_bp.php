@@ -1828,7 +1828,7 @@ class Regenerate_BP extends CI_Controller
       FROM invoices AS inv
       INNER JOIN projects AS p ON inv.project_id = p.project_id
       INNER JOIN fr_assignments AS a ON p.project_job_id = a.id AND p.project_type = 101
-      WHERE (action & 0xff000002) = 0x02000002
+      WHERE inv.status = 1 AND ((inv.action & 0xff000002) = 0x02000002 OR (inv.action & 0xff000008) = 0x02000008)
       GROUP BY p.project_id, p.project_owner_id, a.provider_id
 
       UNION
