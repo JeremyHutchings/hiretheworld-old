@@ -147,3 +147,29 @@ a.action.yellow:visited {
   background-image: url('/application/images/hire-me-highlight.png')\9;  /* IE fix */
   cursor: pointer\9; /* IE fix */
 }
+
+/**************************
+  EXPANDABLE MINI PROFILES
+***************************/
+.mini-profile.expand .stats
+{
+  float: left;
+  width: 65%;
+}
+
+.mini-profile.expand .avatar-link
+{
+  float: left;
+  width: 25%;
+}
+
+.mini-profile.expand .user-desc
+{
+  height: auto;
+}
+
+.mini-profile.expand div.skills
+{
+  height: auto;
+  padding-bottom: 10px;
+}

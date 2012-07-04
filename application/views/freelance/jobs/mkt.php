@@ -2,6 +2,7 @@
   $owner = $job->owner();
   $hired = $job->assignments('completed');
   $assignment = $this->load->model_temp('assignment', true);
+  $category = $job->category();
 
   if( count($hired) == 1 )
     $assignment->load($hired[0]);
@@ -13,38 +14,45 @@
     $freelancer = $assignment->provider();
     $mini_profile = array(
       'user' => $freelancer,
-      'limit' => 250
+      'limit' => 100
     );
   ?>
 
-  <div class="span-24 append-bottom prepend-top border frame">
+  <div class="span-24 append-bottom prepend-top border mkt-header frame clearfix">
 
     <? // If the feedback is "good enough" // ?>
     <? if( $assignment->feedbackScore('provider') > 4 && $assignment->feedbackCommentsProvider() ) : ?>
       <h2 class="align-left">
-        <a href="<?= site_url('/profile/' . $owner->user_name) ?>" title="<?= $owner->displayName() ?>"><?= $owner->displayName() ?></a> hired <a href="<?= site_url('/profile/' . $freelancer->user_name) ?>" title="<?= $freelancer->displayName() ?>"><?= $freelancer->displayName() ?></a> & completed a succesful <?= $job->subcategory()->name ?> project together on HiretheWorld.
+        <a href="<?= site_url('/profile/' . $owner->user_name) ?>" title="<?= $owner->displayName() ?>"><?= $owner->displayName() ?></a> hired <a href="<?= site_url('/profile/' . $freelancer->user_name) ?>" title="<?= $freelancer->displayName() ?>"><?= $freelancer->displayName() ?></a> &amp; completed a succesful <?= $category->name ?> project together on HiretheWorld.
       </h2>
       <div class="span-12 last mkt-assignment-info">
         <div class="employer-testimonial span-10">
           <div class="testimonial-box span-7 last">
-            <p><?= $assignment->feedbackCommentsProvider() ?></p>
+            <p>
+              <? //<?= $assignment->feedbackCommentsProvider() ?>
+              Lorem ipsum dolor sit amet, consectetur adipiscing elit. Donec nec
+              augue ligula. Quisque eu diam orci, et facilisis nisi. scelerisque
+              sagittis enim nulla et urna. In nisi urna, suscipit a tempor
+              ullamcorper, porttitor sit amet turpis
+            </p>
           </div>
           <div class="testimonial-avatar span-2 last">
-            <img src="<?= $owner->avatar() ?>" alt="<?= $owner->displayName() ?>" />
+            <!-- <img class="avatar" src="<?= $owner->avatar(60) ?>" alt="<?= $owner->displayName() ?>" /> -->
+            <img src="http://lorempixel.com/60/60/" class="avatar" />
           </div>
         </div>
 
-        <div class="mkt-mini-profile">
-          <? $this->load->view('/includes/mini-profile/mini-profile-small', $mini_profile) ?>
+        <div class="mkt-mini-profile span-10">
+          <? $this->load->view('/includes/mini-profile/mini-profile-expand', $mini_profile) ?>
         </div>
       </div>
     <? else : ?>
       <div class="span-12 last mkt-assignment-info">
         <h2 class="span-12 align-left">
-          <a href="<?= site_url('/profile/' . $owner->user_name) ?>" title="<?= $owner->displayName() ?>"><?= $owner->displayName() ?></a> hired <a href="<?= site_url('/profile/' . $freelancer->user_name) ?>" title="<?= $freelancer->displayName() ?>"><?= $freelancer->displayName() ?></a> & completed a succesful <?= $job->subcategory()->name ?> project together on HiretheWorld.
+          <a href="<?= site_url('/profile/' . $owner->user_name) ?>" title="<?= $owner->displayName() ?>"><?= $owner->displayName() ?></a> hired <a href="<?= site_url('/profile/' . $freelancer->user_name) ?>" title="<?= $freelancer->displayName() ?>"><?= $freelancer->displayName() ?></a> &amp; completed a succesful <?= $category->name ?> project together on HiretheWorld.
         </h2>
-        <div class="mkt-mini-profile">
-          <? $this->load->view('/includes/mini-profile/mini-profile-small', $mini_profile) ?>
+        <div class="span-11">
+          <? $this->load->view('/includes/mini-profile/mini-profile-expand', $mini_profile) ?>
         </div>
       </div>
     <? endif ?>
