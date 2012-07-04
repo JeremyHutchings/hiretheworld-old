@@ -92,6 +92,7 @@ function payForProjectAJAX(id)
       }
       else if(data.rejected === true)
       {
+        $.modal.close();
         $.fallr('show', {
           icon    : 'error',
           position: 'center',

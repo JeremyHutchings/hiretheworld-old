@@ -1002,7 +1002,7 @@ class Jobs extends CI_Controller {
   /**
    * This function posts the job
    * If there is a fee for posting the job
-   * it must go through CC validation and payment
+ * it must go through CC validation and payment
    *
    * @param  int $id The job id for which the user is paying
    * @param  boolean $ajax Is this an ajax request
@@ -1141,7 +1141,7 @@ class Jobs extends CI_Controller {
             $data['rejected'] = true;
             $data['data'] = json_encode($data);
             $this->load->view('ajax-response', $data);
-            exit;
+            return;
           }
           elseif (Ledger::$_duplicate_CC)
           {
