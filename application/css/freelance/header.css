@@ -1,7 +1,7 @@
 span.budget-small
 {
   font-size: 0.5em;
-  color: #666666;
+  color: #666;
 }
 
 .mkt-cta
@@ -19,7 +19,7 @@ span.budget-small
 
 .mkt-assignment-info h2
 {
-  line-height: 35px;
+  line-height: 1.25;
 }
 
 .mkt-mini-profile
@@ -42,7 +42,10 @@ div #player, div #fancybox-outer{
   margin-left: 30px;
   position: relative;
 }
-
+.employer-testimonial h4
+{
+  margin-bottom: 0.1em;
+}
 .employer-testimonial .testimonial-avatar
 {
   position: absolute;

@@ -4,8 +4,9 @@
   $assignment = $this->load->model_temp('assignment', true);
   $category = $job->category();
 
-  // Only show the marketting material if only 1 person is avaiblable
+  // Only show the marketting material if at least one person was hired for this job
   if( count($hired) )
+    // Currently, just feature the first hiree.
     $assignment->load($hired[0]);
 ?>
 
@@ -16,24 +17,25 @@
       'user' => $freelancer,
       'limit' => 100
     );
+
+    $subheading = '<a href="'.site_url('/profile/'.$owner->user_name).'" title="'.$owner->displayName().'">'.$owner->displayName(false).'</a> hired <a href="'.site_url('/profile/'.$freelancer->user_name).'" title="'.$freelancer->displayName().'">'.$freelancer->displayName(false).'</a> &amp; got the job done in X days for only '.$job->terms(true, true).'!';
   ?>
 
   <div class="span-24 append-bottom prepend-top border mkt-header frame clearfix">
 
     <? // If the feedback is "good enough" // ?>
     <? if( $assignment->feedbackScore('provider') >= 4 && $assignment->feedbackCommentsProvider() ) : ?>
-      <h2 class="align-left">
-        <a href="<?= site_url('/profile/' . $owner->user_name) ?>" title="<?= $owner->displayName() ?>"><?= $owner->displayName(false) ?></a> hired <a href="<?= site_url('/profile/' . $freelancer->user_name) ?>" title="<?= $freelancer->displayName() ?>"><?= $freelancer->displayName(false) ?></a> &amp; completed a succesful <?= $category->name ?> project together on HiretheWorld.
-      </h2>
+      <h2 class="align-left"><?=$subheading?></h2>
       <div class="span-12 last mkt-assignment-info">
         <div class="employer-testimonial span-10">
           <div class="testimonial-box span-7 frame grey last">
+            <h4><?= $owner->displayName() ?></h4>
             <p>
               <?= $assignment->feedbackCommentsProvider() ?>
             </p>
           </div>
           <div class="testimonial-avatar span-2 last">
-            <img class="avatar" src="<?= $owner->avatar(60) ?>" alt="<?= $owner->displayName() ?>" />
+            <img class="avatar" src="<?= $owner->avatar(60) ?>" alt="" />
           </div>
         </div>
 
@@ -43,9 +45,7 @@
       </div>
     <? else : ?>
       <div class="span-12 last mkt-assignment-info">
-        <h2 class="span-12 align-left">
-          <a href="<?= site_url('/profile/' . $owner->user_name) ?>" title="<?= $owner->displayName() ?>"><?= $owner->displayName(false) ?></a> hired <a href="<?= site_url('/profile/' . $freelancer->user_name) ?>" title="<?= $freelancer->displayName() ?>"><?= $freelancer->displayName(false) ?></a> &amp; completed a succesful <?= $category->name ?> project together on HiretheWorld.
-        </h2>
+        <h2 class="span-12 align-left"><?=$subheading?></h2>
         <div class="span-11">
           <? $this->load->view('/includes/mini-profile/mini-profile-expand', $mini_profile) ?>
         </div>
