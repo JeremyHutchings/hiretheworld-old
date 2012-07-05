@@ -1740,7 +1740,7 @@ class HTW_User extends BaseModel
    * - date: latest earning date
    *
    * @param string (employer or freelancer)
-   * @param string (fr or dt)
+   * @param string (f[reelance] or d[esign tourney])
    * @return object
    */
   protected function bpEarnStats($group, $type = 'all')
@@ -1751,12 +1751,12 @@ class HTW_User extends BaseModel
       // query the bp_*_earned table to get earned stats
       switch ($type)
       {
-        case 'fr' :
-        case 'dt' :
-          $table = "bp_{$type}_earned";
+        case 'f' :
+        case 'd' :
+          $table = "bp_payment_activity";
 
-          $row = $this->db->select('COUNT(*) AS cnt')->select_sum('amount')->select_max('date')->where("{$group}_id", $this->id)->group_by("{$group}_id")->get($table)->row();
-          if (empty($row) || empty($row->cnt))
+          $row = $this->db->select('COUNT(*) AS count')->select('SUM(count * aamount) AS total')->select_max('date')->where('type', $type)->where("{$group}_id", $this->id)->get($table)->row();
+          if (empty($row) || empty($row->count))
           {
             $obj->count = 0;
             $obj->total = 0;
@@ -1764,16 +1764,16 @@ class HTW_User extends BaseModel
           }
           else
           {
-            $obj->count = $row->cnt;
-            $obj->total = $row->amount;
+            $obj->count = $row->count;
+            $obj->total = $row->total;
             $obj->date = $row->date;
           }
 
           break;
         default :
           // do all
-          $fr = $this->bpEarnStats($group, 'fr');
-          $dt = $this->bpEarnStats($group, 'dt');
+          $fr = $this->bpEarnStats($group, 'f');
+          $dt = $this->bpEarnStats($group, 'd');
 
           $obj->count = $fr->count + $dt->count;
           $obj->total = $fr->total + $dt->total;
@@ -1796,7 +1796,7 @@ class HTW_User extends BaseModel
    * - total: total earned amount
    * - date: latest earning date
    *
-   * @param string (fr or dt)
+   * @param string (f[reelance] or d[esign tourney])
    * @return object
    */
   public function payStats($type = 'all')
@@ -1812,7 +1812,7 @@ class HTW_User extends BaseModel
    * - total: total earned amount
    * - date: latest earning date
    *
-   * @param string (fr or dt)
+   * @param string (f[reelance] or d[esign tourney])
    * @return object
    */
   public function earnStats($type = 'all')
@@ -1822,8 +1822,6 @@ class HTW_User extends BaseModel
 
   /**
    * Returns net amount user has spent (total debits) across all sites
-   * (This isn't the actual amount 'spent', but actually the amount paid
-   * to freelancers, and doesn't include the amount paid to htw.)
    *
    * This function uses bp_* tables, so is not realtime.
    *

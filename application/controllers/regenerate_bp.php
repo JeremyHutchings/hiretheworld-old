@@ -1861,7 +1861,9 @@ class Regenerate_BP extends CI_Controller
         MIN(mdate) AS mdate,
         MAX(date) AS date,
         MIN(mamount) AS mamount,
-        MAX(amount) AS amount, SUM(count * aamount) AS total, SUM(count * aamount) / SUM(count) AS average,
+        MAX(amount) AS amount,
+        SUM(count * aamount) AS total,
+        SUM(count * aamount) / SUM(count) AS average,
         SUM(count) AS acount
 
       FROM bp_payment_activity
@@ -1893,7 +1895,9 @@ class Regenerate_BP extends CI_Controller
         MIN(mdate) AS mdate,
         MAX(date) AS date,
         MIN(mamount) AS mamount,
-        MAX(amount) AS amount, SUM(count * aamount) AS total, SUM(count * aamount) / SUM(count) AS average,
+        MAX(amount) AS amount,
+        SUM(count * aamount) AS total,
+        SUM(count * aamount) / SUM(count) AS average,
         SUM(count) AS acount
 
       FROM bp_payment_activity

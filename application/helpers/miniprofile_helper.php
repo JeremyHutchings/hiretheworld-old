@@ -39,9 +39,9 @@
     if(!empty($user->hourly_rate) && $user->hourly_rate > 0)
       $data['stats']['Hourly Rate'] = money($user->hourly_rate);
 
-    $data['stats']['Earned'] = money($user->earnStats()->total);
-    $data['stats']['Projects'] = $user->earnStats('fr')->count;
-    $data['stats']['Contests Won'] = $user->earnStats('dt')->count;
+    $data['stats']['Earned'] = money($user->totalEarned());
+    $data['stats']['Projects'] = $user->earnStats('f')->count;
+    $data['stats']['Contests Won'] = $user->earnStats('d')->count;
 
     $data['social']['assets']['share_link'] = share_url( $user );
     $data['social']['assets']['share_ref'] = 'contractor-browse';

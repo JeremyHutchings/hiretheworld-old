@@ -34,10 +34,10 @@
     <div class="span-2 last align-right bold"><?= $numberOfActivities ?></div>
     <hr>
     <div class="span-4 last bold">Contests Won</div>
-    <div class="span-2 last align-right bold"><?= $user->earnStats('dt')->count ?></div>
+    <div class="span-2 last align-right bold"><?= $user->earnStats('d')->count ?></div>
     <hr>
     <div class="span-4 last bold">Projects Paid</div>
-    <div class="span-2 last align-right bold"><?= $user->earnStats('fr')->count ?></div>
+    <div class="span-2 last align-right bold"><?= $user->earnStats('f')->count ?></div>
     <hr>
     <div class="span-3 last">Member Since</div>
     <div class="span-3 last align-right"><?= dateShort($user->registration_date) ?></div>
@@ -55,7 +55,7 @@
     <div class="span-2 last align-right"><?= $fr_user->numberOfAssignments('in-progress') + $fr_user->numberOfContracts('in-progress') ?></div>
     <hr>
     <div class="span-3 last">Total Earned</div>
-    <div class="span-3 last align-right"><?= money($user->earnStats()->total) ?></div>
+    <div class="span-3 last align-right"><?= money($user->totalEarned()) ?></div>
     <hr>
     <div class="span-3 last">Total Spent</div>
     <div class="span-3 last align-right"><?= money($user->totalSpent()) ?></div>
