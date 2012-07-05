@@ -1,0 +1,338 @@
+require "rubygems"
+gem "test-unit"
+require "test/unit"
+require "mysql"
+# include yaml and erb to parse the database configuration file.  We have to go into the db to assert things there
+require "yaml"
+require "erb"
+
+# check arguments for browser or headless specification
+ARGV.each { |arg|
+    if arg.downcase.include? 'chrome'
+        $browser = 'chrome'
+    elsif arg.downcase.include? 'firefox'
+        $browser = 'firefox'
+    elsif arg.downcase.include? 'internetexplorer'
+        $browser = 'ie'
+    elsif arg.downcase.include? 'headless'
+        $headless = true 
+    end}
+
+# require all the helper files, but...
+Dir[File.dirname(__FILE__) + '/helpers/*Helper.rb'].each {|file| require file }
+# ... include only the ones you will use.  Helper helper y'alls
+include SetupTeardownHelper
+include MainButtonHelper
+include FormFillHelper
+include HireMeFormHelper
+
+if windows?
+  require "watir"
+else
+  require "watir-webdriver"
+end
+
+class TestOldPathToHired < Test::Unit::TestCase
+
+  # setup is run before every test
+  def setup
+    prime_database
+    make_browser
+    # if elem isn't ready in 10s, it's too slow and something's gone wrong
+    #$wait = Selenium::WebDriver::Wait.new(:timeout, 10)
+  end
+
+  # teardown is run after every test
+  def teardown
+    time = Time.new
+    $b.driver.save_screenshot(File.dirname(__FILE__) + '/screenshots/' + @method_name + '_' + time.strftime('%Y%m%d_%H%M%S') + '.png');
+
+    #$b.close
+    if $headless
+        $headless.destroy
+    end
+    $dbh.close if $dbh
+    $dbh = nil
+  end
+
+  def browse_to_register
+    load_link($timeout_length){ $b.goto $site + "/users/register" }
+  end
+
+  def browse_to_profile
+    load_link($timeout_length){ $b.goto $site + "/profile" }
+  end
+
+  def browse_to_people
+    load_link($timeout_length){ $b.goto $site + "/browse/people" }
+  end
+
+  def browse_to_admin_jobs
+    load_link($timeout_length){ $b.goto $site + "/admin/jobs" }
+  end
+
+  def browse_to_settings
+    load_link($timeout_length){ $b.goto $site + "/users/contactInformation" }
+  end
+
+  def browse_to_payment
+    load_link($timeout_length){ $b.goto $site + "/financials/payments" }
+  end
+
+  def test_free_job_logged_out
+    create_freelancer_profile
+
+    browse_to_people
+
+    $b.div(:class, 'hire-me').click
+    wait_for_ajax
+
+    form_fill_hire_me_account 'new'
+
+    form_fill_job_description
+
+    $b.link(:id, 'hire-me-submit').click
+    wait_for_ajax
+
+    browse_to_settings
+
+    profile_asserts
+
+    # Make this guy the admin
+    $dbh.query("UPDATE users SET user_type_id = 3 WHERE user_name = 'commissioner_gordon'")
+
+    browse_to_admin_jobs
+    $b.link(:text, '[Approve]').click
+    wait_for_ajax
+
+    browse_to_logout
+
+    log_in
+
+    $b.div(:id, 'notifications').wait_until_present
+    $b.div(:id, 'notifications').hover
+    $b.div(:id, 'notifications').div(:text, 'You have been invited to apply for Save Gotham!').wait_until_present
+    $b.div(:id, 'notifications').div(:text, 'You have been invited to apply for Save Gotham!').click
+
+    job_asserts 'invite'
+  end
+
+  def test_verified_job_logged_out
+    create_freelancer_profile
+
+    browse_to_people
+
+    $b.div(:class, 'hire-me').click
+    wait_for_ajax
+
+    form_fill_hire_me_account 'new'
+
+    form_fill_job_description 'hourly'
+
+    $b.radio(:value, '8').set
+    $b.text_field(:name, 'cardOwner').wait_until_present
+
+    form_fill_credit_card
+
+    $b.link(:id, 'hire-me-submit').click
+    wait_for_ajax
+
+    browse_to_settings
+
+    profile_asserts
+
+    browse_to_logout
+
+    log_in
+
+    $b.div(:id, 'notifications').wait_until_present
+    $b.div(:id, 'notifications').hover
+    $b.div(:id, 'notifications').div(:text, 'You have been invited to apply for Save Gotham!').wait_until_present
+    $b.div(:id, 'notifications').div(:text, 'You have been invited to apply for Save Gotham!').click
+
+    job_asserts 'invite hourly'
+  end
+
+  def test_free_job_logged_in
+    create_freelancer_profile
+
+    browse_to_register
+
+    form_fill_signup 'employer'
+
+    $b.link(:id, 'sign-up-button').click
+
+    browse_to_people
+
+    $b.div(:class, 'hire-me').click
+    wait_for_ajax
+
+    form_fill_hire_me_account
+
+    form_fill_job_description 'per-unit'
+
+    $b.link(:id, 'hire-me-submit').click
+    wait_for_ajax
+
+    browse_to_settings
+
+    profile_asserts
+
+    # Make this guy the admin
+    $dbh.query("UPDATE users SET user_type_id = 3 WHERE user_name = 'commissioner_gordon'")
+
+    browse_to_admin_jobs
+    $b.link(:text, '[Approve]').click
+    wait_for_ajax
+
+    browse_to_logout
+
+    log_in
+
+    $b.div(:id, 'notifications').wait_until_present
+    $b.div(:id, 'notifications').hover
+    $b.div(:id, 'notifications').div(:text, 'You have been invited to apply for Save Gotham!').wait_until_present
+    $b.div(:id, 'notifications').div(:text, 'You have been invited to apply for Save Gotham!').click
+
+    job_asserts 'invite per-unit'
+  end
+
+  def test_verified_job_logged_in
+    create_freelancer_profile
+
+    browse_to_register
+
+    form_fill_signup 'employer'
+
+    $b.link(:id, 'sign-up-button').click
+
+    browse_to_people
+
+    $b.div(:class, 'hire-me').click
+    wait_for_ajax
+
+    form_fill_hire_me_account
+
+    form_fill_job_description 'hourly'
+
+    $b.radio(:value, '8').set
+    $b.text_field(:name, 'cardOwner').wait_until_present
+
+    form_fill_credit_card
+
+    $b.link(:id, 'hire-me-submit').click
+    wait_for_ajax
+
+    browse_to_settings
+
+    profile_asserts
+
+    browse_to_logout
+
+    log_in
+
+    $b.div(:id, 'notifications').wait_until_present
+    $b.div(:id, 'notifications').hover
+    $b.div(:id, 'notifications').div(:text, 'You have been invited to apply for Save Gotham!').wait_until_present
+    $b.div(:id, 'notifications').div(:text, 'You have been invited to apply for Save Gotham!').click
+
+    job_asserts 'invite hourly'
+  end
+
+  def test_verified_job_existing_payment_method
+    create_freelancer_profile
+
+    browse_to_register
+
+    form_fill_signup 'employer'
+
+    $b.link(:id, 'sign-up-button').click
+
+    browse_to_payment
+
+    $b.link(:class, 'btn-add').click
+
+    form_fill_credit_card
+
+    $b.link(:id, 'saveButton').click
+
+    browse_to_people
+
+    $b.div(:class, 'hire-me').click
+    wait_for_ajax
+
+    form_fill_job_description
+
+    $b.link(:id, 'hire-me-submit').click
+    wait_for_ajax
+
+    browse_to_settings
+
+    profile_asserts
+
+    browse_to_logout
+
+    log_in
+
+    $b.div(:id, 'notifications').wait_until_present
+    $b.div(:id, 'notifications').hover
+    $b.div(:id, 'notifications').div(:text, 'You have been invited to apply for Save Gotham!').wait_until_present
+    $b.div(:id, 'notifications').div(:text, 'You have been invited to apply for Save Gotham!').click
+
+    job_asserts 'invite'
+  end
+
+  def create_freelancer_profile
+    browse_to_register
+
+    form_fill_signup
+
+    $b.link(:id, 'sign-up-button').click
+
+    browse_to_profile
+
+    form_fill_profile
+
+    browse_to_logout
+  end
+
+  def log_in user_name='batman'
+    $b.div(:id, 'login-dropdown').click
+    fill_input $b.form(:id, 'login-dropdown').text_field(:name, 'user_name'), user_name
+    fill_input $b.form(:id, 'login-dropdown').text_field(:name, 'password'), '1234'
+    $b.link(:id, 'login').click
+    wait_for_ajax
+  end
+
+  def job_asserts type='regular'
+    assert_equal 'Save Gotham!', $b.div(:id, 'page-title').h1().text
+    assert $b.div(:id, 'brief').text.include? 'Stop the joker and save Gotham City!'
+    assert $b.div(:id, 'brief').text.include? 'The joker.'
+    assert $b.div(:id, 'brief').link(:text, 'Crime Fighting').exist?
+    assert $b.div(:id, 'brief').link(:text, 'Batarangs').exist?
+    assert $b.div(:id, 'brief').link(:text, 'Other Business, Accounting & Legal Project').exist?
+
+    if type.include? 'hourly'
+      assert $b.div(:id, 'status-bar').text.include? '/ hr' and $b.div(:id, 'status-bar').text.include? '$10.00'
+    elsif type.include? 'per-unit'
+      assert $b.div(:id, 'status-bar').text.include? '/ Criminal' and $b.div(:id, 'status-bar').text.include? '$10.00'
+    else
+      assert $b.div(:id, 'status-bar').text.include? 'Fixed' and $b.div(:id, 'status-bar').text.include? '$10.00'
+    end
+
+    if type.include? 'invite'
+      assert $b.div(:class, 'notification-message-container').text.include? 'invited'
+    end
+  end
+
+  def profile_asserts
+    assert_equal 'Commissioner', $b.text_field(:name, 'first_name').value
+    assert_equal 'Gordon', $b.text_field(:name, 'last_name').value
+    assert_equal '911', $b.text_field(:name, 'area_code').value
+    assert_equal '9119111', $b.text_field(:name, 'number').value
+    assert_equal '1', $b.text_field(:name,'country_code').value
+    assert_equal 'United States', $b.select_list(:name,'country_id').selected_options[0].text
+    assert_equal 'Massachusetts', $b.select_list(:name,'state').selected_options[0].text
+  end
+
+end

@@ -52,26 +52,25 @@
 <div class="span-23 box container <?= (!$loadJob && count($filteredJobs) > 1) ? 'hidden' : '' ?>" id="post-a-job">
   <h3> Offer a Project to <?= $displayName ?>:</h3>
 
-  <? if( !$this->auth_user->loggedIn()): ?>
-  <div>
-    <div class="prepend-top append-bottom user-form" >
-      <?= form_radio(array('name' => 'existing_user', 'value' => 'register', 'checked' => TRUE)) ?>
-      <?= form_label('I am a new user', 'existing_user') ?>
+  <div class="prepend-top append-bottom user-form" >
+    <? if( !$this->auth_user->loggedIn()): ?>
+    <?= form_radio(array('name' => 'existing_user', 'value' => 'register', 'checked' => TRUE)) ?>
+    <?= form_label('I am a new user', 'existing_user') ?>
 
-      <?= form_radio(array('name' => 'existing_user', 'value' => 'login', 'checked' => FALSE)) ?>
-      <?= form_label('I am a returning user', 'existing_user') ?>
-    </div>
+    <?= form_radio(array('name' => 'existing_user', 'value' => 'login', 'checked' => FALSE)) ?>
+    <?= form_label('I am a returning user', 'existing_user') ?>
 
     <div class="prepend-top append-bottom hidden" >
       <?= $this->load->view_escaped('forms/login') ?>
     </div>
+    <? endif ?>
+
     <div class="prepend-top append-bottom" >
       <form id="registration-form" method="post" >
         <?= $this->load->view_escaped('forms/registration') ?>
       </form>
     </div>
   </div>
-  <? endif ?>
 
   <div id="job-info">
     <hr class="dark" />
