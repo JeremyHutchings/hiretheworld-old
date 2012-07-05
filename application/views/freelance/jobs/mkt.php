@@ -25,15 +25,37 @@
 
   <div class="span-24 append-bottom prepend-top border mkt-header frame clearfix">
 
-    <? // Show the crediblity stuff when assignment is on going ?>
-    <? if( $assignment->isActive() ) : ?>
+    <? // If the feedback is "good enough" // ?>
+    <? if( $assignment->feedbackScore('provider') >= 4 && $assignment->feedbackCommentsProvider() ) : ?>
+      <h2 class="align-left"><?=$subheading?></h2>
+      <div class="span-12 last mkt-assignment-info">
+        <div class="employer-testimonial span-10">
+          <div class="testimonial-box span-7 frame grey last">
+            <p>
+              <?= $assignment->feedbackCommentsProvider() ?>
+            </p>
+          </div>
+          <div class="testimonial-avatar span-2 last">
+            <img class="avatar" src="<?= $owner->avatar(60) ?>" alt="" />
+          </div>
+          <h6 class="right"><?= $owner->displayName() ?></h6>
+        </div>
+
+        <div class="mkt-mini-profile span-10">
+          <? $this->load->view('/includes/mini-profile/mini-profile-expand', $mini_profile) ?>
+        </div>
+      </div>
+
+    <? // Job finished but low rating => crediblity stuff ?>
+    <? // Checking for > 0 to make sure feedback is provided ?>
+    <? elseif ($assignment->feedbackScore('provider') < 4 && $assignment->feedbackScore('provider') > 0) : ?>
       <h2 class="align-left"><?=$subheading_active?></h2>
       <div class="span-12 last mkt-assignment-info align-center">
         <br />
         <div class=" prepend-top" id="workers-countries-widget">
-          <a href="<?= site_url('browse/people/') ?>"><img src="<?= site_url('mkt/images/home4/htw-users-chart.png') ?>" /></a>
+          <h3><a href="<?= site_url('browse/people/') ?>">Get instant access to freelancers in <strong class="number"><? include('mkt/static/includes/credibility_numbers/countries.txt') ?></strong> countries</a></h3>
           <br />
-          <h3><a href="<?= site_url('browse/people/') ?>">Freelancers in <strong class="number"><? include('mkt/static/includes/credibility_numbers/countries.txt') ?></strong> countries</a></h3>
+          <a href="<?= site_url('browse/people/') ?>"><img src="<?= site_url('mkt/images/home4/htw-users-chart.png') ?>" /></a>
         </div>
         <br /><br />
         <hr />
@@ -48,40 +70,21 @@
           </ul>
         </div>
       </div>
+
+    <? // Job is on going or finished with no feedback  ?>
     <? else : ?>
-      <? // If the feedback is "good enough" // ?>
-      <? if( $assignment->feedbackScore('provider') >= 4 && $assignment->feedbackCommentsProvider() ) : ?>
-        <h2 class="align-left"><?=$subheading?></h2>
-        <div class="span-12 last mkt-assignment-info">
-          <div class="employer-testimonial span-10">
-            <div class="testimonial-box span-7 frame grey last">
-              <p>
-                <?= $assignment->feedbackCommentsProvider() ?>
-              </p>
-            </div>
-            <div class="testimonial-avatar span-2 last">
-              <img class="avatar" src="<?= $owner->avatar(60) ?>" alt="" />
-            </div>
-            <h6 class="right"><?= $owner->displayName() ?></h6>
-          </div>
-
-          <div class="mkt-mini-profile span-10">
-            <? $this->load->view('/includes/mini-profile/mini-profile-expand', $mini_profile) ?>
-          </div>
+      <div class="span-12 last mkt-assignment-info">
+        <h2 class="span-12 align-left"><?= $assignment->isActive() ? $subheading_active : $subheading ?></h2>
+        <div class="span-11">
+          <? $this->load->view('/includes/mini-profile/mini-profile-expand', $mini_profile) ?>
         </div>
-      <? else : ?>
-        <div class="span-12 last mkt-assignment-info">
-          <h2 class="span-12 align-left"><?=$subheading?></h2>
-          <div class="span-11">
-            <? $this->load->view('/includes/mini-profile/mini-profile-expand', $mini_profile) ?>
-          </div>
-        </div>
-      <? endif ?>
+      </div>
     <? endif ?>
-    <div class="span-11 last mkt-cta align-center">
 
+    <div class="span-11 last mkt-cta align-center">
       <div class="span-11 center" id="video-widget">
-        <h3><a href="#" class="play-video" video-id="a6Gx0nBIxzA">See How it Works</a></h3>
+        <h3><a href="#" class="play-video" video-id="a6Gx0nBIxzA">See how easy it is to get your project<br />done online</a></h3>
+        <br />
         <a href="#" class="play-video" video-id="a6Gx0nBIxzA">
           <img width="350" src="<?=site_url('mkt/images/home5/').'hp-video.png' ?>" />
         </a>
@@ -89,7 +92,14 @@
 
       <a href="<?= site_url('freelance/jobs/create') ?>" class="btn-project action last large wide">Start a Project Now</a>
 
+      <? $contact_options = array(
+        'float' => false,
+        'last' => false,
+        'message' => 'Get free outsourcing advice!' ); ?>
 
+      <? $this->load->view('/includes/new-contact-us', $contact_options) ?>
+
+      <!--
       <div class="divider span-11">
         <div>or contact us</div>
       </div>
@@ -111,6 +121,7 @@
         </div>
         </a>
       </div>
+      -->
 
     </div>
   </div>
