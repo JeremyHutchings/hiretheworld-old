@@ -36,7 +36,13 @@ module MainButtonHelper
   end
 
   def wait_for_ajax
-    $b.div(:id, 'ajax-loader').wait_while_present
+    if $b.div(:id, 'ajax-loader').exists?
+      $b.div(:id, 'ajax-loader').wait_while_present  
+    elsif $b.div(:id, 'simplemodal-overlay').exists?
+      $b.div(:id, 'simplemodal-overlay').wait_while_present
+    elsif $b.div(id, 'ajax-saving'.exists?) # P2P check
+      $b.div(:id, 'ajax-saving').wait_while_present
+    end
   end
 
   def auto_complete element, value

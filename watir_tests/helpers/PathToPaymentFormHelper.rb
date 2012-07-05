@@ -38,21 +38,28 @@ module PathToPaymentFormHelper
   end
 
   def form_fill_mult_prize type = 'good'
+    $b.wait_until { $b.text_field(:id, 'prize_1').exists? }
+    sleep 0.5 # Waiting for animation
     if type == 'good'
       $b.link(:id, 'add-prizes').click
+      $b.wait_until { $b.text_field(:id, 'prize_2').exists? }
       $b.text_field(:id, 'prize_2').set('350')
 
     elsif type == 'non_numeric'
       $b.link(:id, 'add-prizes').click
+      $b.wait_until { $b.text_field(:id, 'prize_2').exists? }
       $b.text_field(:id, 'prize_2').set('sss')
 
     elsif type == 'below_minimum'
       $b.link(:id, 'add-prizes').click
+      $b.wait_until { $b.text_field(:id, 'prize_2').exists? }
       $b.text_field(:id, 'prize_2').set('200')
     end
   end
 
   def form_fill_second_page type = 'good'
+    $b.wait_until { $b.text_field(:id, 'prize_1').exists? }
+    sleep 0.5 # Waiting for animation
     if type == 'good'
       $b.checkbox(:id, 'nda').set
 
@@ -104,18 +111,21 @@ module PathToPaymentFormHelper
           #click countryCode
           countryCode.select 'Canada'
           $b.div(:id, 'ajax-loader').wait_while_present
+          $b.wait_until { $b.select_list(:name, 'provinceCode').exists? }
           $b.select_list(:name, 'provinceCode').select 'British Columbia'
           $b.div(:id, 'ajax-loader').wait_while_present
         elsif type.include? 'US'
           #click countryCode
           countryCode.select 'United States'
           $b.div(:id, 'ajax-loader').wait_while_present
+          $b.wait_until { $b.select_list(:name, 'provinceCode').exists? }
           $b.select_list(:name, 'provinceCode').select 'California'
           $b.div(:id, 'ajax-loader').wait_while_present
         else
           #click countryCode
           countryCode.select 'Iran'
           $b.div(:id, 'ajax-loader').wait_while_present
+          $b.wait_until { $b.text_field(:name, 'state').exists? }
           $b.text_field(:name, 'state').set('Bermudian State')
         end
       end
@@ -143,6 +153,7 @@ module PathToPaymentFormHelper
     elsif type.include? 'bad_name'
       $b.link(:id, 'edit-contest-name').click
       $b.text_field(:name, 'name').set('Something thats not good')
+      wait_for_ajax
 
       $b.link(:id, 'edit-contest-summary').click
       $b.text_field(:name, 'cardNumber').set('abc')

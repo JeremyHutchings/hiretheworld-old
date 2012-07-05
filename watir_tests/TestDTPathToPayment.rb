@@ -109,6 +109,8 @@ class TestDTPathToPayment < Test::Unit::TestCase
 
     $b.link(:id, 'features-standard').click
     form_fill_second_page
+    sleep 0.1 # Give ajax call time to start
+    wait_for_ajax
 
     browse_to_new_project
 
@@ -177,6 +179,7 @@ class TestDTPathToPayment < Test::Unit::TestCase
     $b.link(:id, 'from-create-brief').click
     wait_for_ajax
     $b.link(:id, 'features-standard').click
+    wait_for_ajax
     form_fill_second_page
     second_page_asserts
 
@@ -373,7 +376,8 @@ class TestDTPathToPayment < Test::Unit::TestCase
     $b.link(:id, 'features-standard').click
     form_fill_second_page
     second_page_asserts
-
+    wait_for_ajax
+    
     browse_to_new_project
 
     $b.div(:id, 'fallr').wait_until_present
@@ -420,6 +424,7 @@ class TestDTPathToPayment < Test::Unit::TestCase
     wait_for_ajax
 
     $b.link(:id, 'ok-promo').click
+    wait_for_ajax
 
     $b.link(:id, 'form-start-contest').click
     wait_for_ajax
@@ -504,6 +509,7 @@ class TestDTPathToPayment < Test::Unit::TestCase
     $b.link(:id, 'form-start-contest').click
 
     wait_for_ajax
+    $b.wait_until {$b.text.include? "PayPal"} # Hack wait for the Paypal page to load
     assert_true $b.text.include? "PayPal"
   end
 
@@ -524,6 +530,7 @@ class TestDTPathToPayment < Test::Unit::TestCase
     $b.link(:id, 'form-start-contest').click
 
     wait_for_ajax
+    $b.wait_until {$b.text.include? "PayPal"} # Hack wait for the Paypal page to load
     assert_true $b.text.include? "PayPal"
   end
 
