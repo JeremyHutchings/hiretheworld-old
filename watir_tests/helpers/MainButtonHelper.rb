@@ -35,15 +35,15 @@ module MainButtonHelper
     load_link($timeout_length){ $b.goto $site + "/users/logout" }
   end
 
-  def wait_for_ajax
+  def wait_for_ajax selector=""
     sleep 0.1 # To allow the ajax display to be created
-    if $b.div(:id, 'ajax-loader').exists?
+    if selector != "not_ajax-loade" &&  $b.div(:id, 'ajax-loader').exists?
       $b.div(:id, 'ajax-loader').wait_while_present  
     end
-    if $b.div(:id, 'simplemodal-overlay').exists?
+    if selector != "not_simplemodal" && $b.div(:id, 'simplemodal-overlay').exists?
       $b.div(:id, 'simplemodal-overlay').wait_while_present
     end
-    if $b.div(:id, 'ajax-saving').exists? # P2P check
+    if selector != "not_ajax-saving" &&  $b.div(:id, 'ajax-saving').exists? # P2P check
       $b.div(:id, 'ajax-saving').wait_while_present
     end
   end
@@ -52,6 +52,7 @@ module MainButtonHelper
     $b.text_field(:xpath => "//div[@id='" + element + "_chzn']/ul/li/input").click
     $b.text_field(:xpath => "//div[@id='" + element + "_chzn']/ul/li/input").set(value)
     sleep 0.5
+    $b.wait_until { $b.li(:xpath, "//div[@id='" + element + "_chzn']/div/ul/li[contains(@class,'highlighted')]").exists? }
     $b.li(:xpath, "//div[@id='" + element + "_chzn']/div/ul/li[contains(@class,'highlighted')]").click
   end
 

@@ -16,8 +16,14 @@ module PathToHiredFormHelper
 
     $b.select_list(:name, 'category_id').select 'Graphic Design'
 
-    handle = $b.link(:class,'ui-slider-handle ui-state-default ui-corner-all')
-    handle.drag_and_drop_by(-325, 0)
+    sleep 0.5 # Wait for Consider a Design Contest animation
+
+    handle = $b.link(:xpath,"//div[@id='slider']/a")
+    handle.click
+    
+    for i in 1..14
+      handle.send_keys :arrow_left
+    end
 
     auto_complete 'skills', 'Photoshop'
     auto_complete 'skills', 'Adobe Illustrator'
@@ -40,6 +46,7 @@ module PathToHiredFormHelper
     end
 
     if type.include? 'free' or type.include? 'different_billing'
+      $b.wait_until { $b.text_field(:name, 'first_name').exists? }
       fill_input $b.text_field(:name, 'first_name'), 'Han'
       fill_input $b.text_field(:name, 'last_name'), 'Solo'
 
@@ -49,6 +56,7 @@ module PathToHiredFormHelper
       countryCode = $b.select_list(:name, 'registration_countryCode')
     end
     if type.include? 'paid'
+      $b.wait_until { $b.text_field(:name, 'cardOwner').exists? }
       if type.include? 'different_billing'
         fill_input $b.text_field(:name, 'cardOwner'), 'Not Name'
         fill_input $b.text_field(:name, 'area_code'), '604'
@@ -82,32 +90,38 @@ module PathToHiredFormHelper
         countryCode.select 'Canada'
         if type.include? 'free' or type.include? 'different_billing'
           wait_for_ajax
+          $b.wait_until { $b.select_list(:name, 'registration_provinceCode').exists? }
           $b.select_list(:name, 'registration_provinceCode').select 'British Columbia'
         end
 
         if type.include? 'paid'
           wait_for_ajax
+          $b.wait_until { $b.select_list(:name, 'provinceCode').exists? }
           $b.select_list(:name, 'provinceCode').select 'British Columbia'
         end
       elsif type.include? 'US'
         countryCode.select 'United States'
         if type.include? 'free' or type.include? 'different_billing'
           wait_for_ajax
+          $b.wait_until { $b.select_list(:name, 'registration_provinceCode').exists? }
           $b.select_list(:name, 'registration_provinceCode').select 'California'
         end
 
         if type.include? 'paid'
           wait_for_ajax
+          $b.wait_until { $b.select_list(:name, 'provinceCode').exists? }
           $b.select_list(:name, 'provinceCode').select 'California'
         end
       else
         countryCode.select 'Iran'
         if type.include? 'free' or type.include? 'different_billing'
           wait_for_ajax
+          $b.wait_until { $b.text_field(:name, 'registration_state').exists? }
           fill_input $b.text_field(:name, 'registration_state'), 'Bermudian State'
         end
         if type.include? 'paid'
           wait_for_ajax
+          $b.wait_until { $b.text_field(:name, 'state').exists? }
           fill_input $b.text_field(:name, 'state'), 'Bermudian State'
         end
       end
@@ -116,6 +130,7 @@ module PathToHiredFormHelper
     if type.include? 'different_billing'
       $b.select_list(:name, 'countryCode').select 'Antarctica'
       wait_for_ajax
+      $b.wait_until { $b.text_field(:name, 'state').exists? }
       fill_input $b.text_field(:name, 'state'), 'Zooropa'
     end
   end
