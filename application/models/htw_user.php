@@ -1732,7 +1732,98 @@ class HTW_User extends BaseModel
   }
 
   /**
+   * Return an object with earning stats for the user
+   *
+   * Fields are:
+   * - count: number of projects with payments
+   * - total: total earned amount
+   * - date: latest earning date
+   *
+   * @param string (employer or freelancer)
+   * @param string (fr or dt)
+   * @return object
+   */
+  protected function bpEarnStats($group, $type = 'all')
+  {
+    $index = "_earn_stats_{$group}_{$type}_{$this->id}";
+    if (!isset($this->_custom_vars[$index]))
+    {
+      // query the bp_*_earned table to get earned stats
+      switch ($type)
+      {
+        case 'fr' :
+        case 'dt' :
+          $table = "bp_{$type}_earned";
+
+          $row = $this->db->select('COUNT(*) AS cnt')->select_sum('amount')->select_max('date')->where("{$group}_id", $this->id)->group_by("{$group}_id")->get($table)->row();
+          if (empty($row) || empty($row->cnt))
+          {
+            $obj->count = 0;
+            $obj->total = 0;
+            $obj->date = 0;
+          }
+          else
+          {
+            $obj->count = $row->cnt;
+            $obj->total = $row->amount;
+            $obj->date = $row->date;
+          }
+
+          break;
+        default :
+          // do all
+          $fr = $this->bpEarnStats($group, 'fr');
+          $dt = $this->bpEarnStats($group, 'dt');
+
+          $obj->count = $fr->count + $dt->count;
+          $obj->total = $fr->total + $dt->total;
+          $obj->date = max($fr->date, $dt->date);
+      }
+
+      $this->$index = $obj;
+    }
+
+    return $this->$index;
+  }
+
+  /**
+   * Return an object with payment stats for the user
+   * (This isn't the actual amount 'spent', but actually the amount paid
+   * to freelancers, and doesn't include the amount paid to htw.)
+   *
+   * Fields are:
+   * - count: number of projects with payments
+   * - total: total earned amount
+   * - date: latest earning date
+   *
+   * @param string (fr or dt)
+   * @return object
+   */
+  public function payStats($type = 'all')
+  {
+    return $this->bpEarnStats('employer', $type);
+  }
+
+  /**
+   * Return an object with earning stats for the user
+   *
+   * Fields are:
+   * - count: number of projects with payments
+   * - total: total earned amount
+   * - date: latest earning date
+   *
+   * @param string (fr or dt)
+   * @return object
+   */
+  public function earnStats($type = 'all')
+  {
+    return $this->bpEarnStats('freelancer', $type);
+  }
+
+  /**
    * Returns net amount user has spent (total debits) across all sites
+   * (This isn't the actual amount 'spent', but actually the amount paid
+   * to freelancers, and doesn't include the amount paid to htw.)
    *
    * This function uses bp_* tables, so is not realtime.
    *
@@ -1741,16 +1832,7 @@ class HTW_User extends BaseModel
    */
   public function totalSpent()
   {
-    $index = '_total_spent_'.$this->id;
-    if (!isset($this->_custom_vars[$index]))
-    {
-      // query the bp_payment_from_employer_summary table for total
-      // earned by freelancer
-      $row = $this->db->select('total')->where('user_id', $this->id)->get('bp_payment_from_employer_summary')->row();
-      $this->$index = (empty($row) || empty($row->total)) ? 0 : $row->total;
-    }
-
-    return $this->$index;
+    return $this->payStats()->total;
   }
 
   /**
@@ -1763,16 +1845,7 @@ class HTW_User extends BaseModel
    */
   public function totalEarned()
   {
-    $index = '_total_earned_'.$this->id;
-    if (!isset($this->_custom_vars[$index]))
-    {
-      // query the bp_payment_to_freelancer_summary table for total
-      // earned by freelancer
-      $row = $this->db->select('total')->where('user_id', $this->id)->get('bp_payment_to_freelancer_summary')->row();
-      $this->$index = (empty($row) || empty($row->total)) ? 0 : $row->total;
-    }
-
-    return $this->$index;
+    return $this->earnStats()->total;
   }
 
   /*
