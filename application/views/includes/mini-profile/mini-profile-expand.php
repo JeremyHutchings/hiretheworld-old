@@ -1,8 +1,9 @@
 <?
   // OPTIONS //
   $noDescription = isset($noDescription) ? $noDescription : false;
-  $noSkills = isset($noSkills) ? $noSkills : false;
-  $showHireMe = isset($showHireMe) ? $showHireMe : true;
+  $noSkills      = isset($noSkills)      ? $noSkills      : false;
+  $showHireMe    = isset($showHireMe)    ? $showHireMe    : true;
+  $showStats     = isset($showStats)     ? $showStats     : false;
 ?>
 <div class="mini-profile frame expand grey small last" itemscope itemtype="http://schema.org/Person">
   <? $miniDescription = (!empty($user->keyword_description) ? $user->keyword_description : $user->about)?>
@@ -45,6 +46,14 @@
               <?=$country->name ?>
             </a>
           </span>
+          <? $earned = $user->totalEarnedFreelance() ?>
+          <? $fr_user = $this->load->model_temp('fr_user', true) ?>
+          <? $fr_user->load($user) ?>
+          <? if( $showStats && $earned ) : ?>
+            <div class="project-stats">
+              <strong><?= money($earned) ?></strong> earned, <strong><?= $fr_user->numberOfAssignments() ?></strong> projects done
+            </div>
+          <? endif ?>
         <? endif ?>
     </div>
   </div>
