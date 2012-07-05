@@ -40,7 +40,7 @@ module HireMeFormHelper
     $b.link(:class, 'btn-submit-skills').click
   end
 
-  def form_fill_hire_me_account type="registered"
+  def form_fill_account type="registered"
 
     if type.include? 'new'
       fill_input $b.text_field(:name, 'email'), 'commissioner_g123@mailinator.com'
@@ -59,19 +59,28 @@ module HireMeFormHelper
   end
 
   def form_fill_job_description type="fixed"
-    fill_input $b.text_field(:id, 'title'), 'Save Gotham!'
-    $b.select(:id, 'category_id').select 'Business, Accounting & Legal'
-    fill_input $b.text_field(:id, 'description'), 'Stop the joker and save Gotham City!'
-    fill_input $b.text_field(:id, 'deliverables'), 'The joker.'
-    auto_complete 'skills', 'Crime Fighting'
-    auto_complete 'skills', 'Batarangs'
-    auto_complete 'skills', 'Other Business, Accounting & Legal Project'
-    $b.label(:for, 'skills').click
+    if type.include? 'alternate'
+      fill_input $b.text_field(:id, 'title'), 'Pick up my laundry!'
+      $b.select(:id, 'category_id').select 'Other Custom Project'
+      fill_input $b.text_field(:id, 'description'), 'I need someone to pick up my laundry!'
+      auto_complete 'skills', 'Laundry'
+      auto_complete 'skills', 'Folding'
+      auto_complete 'skills', 'Other'
+      $b.label(:for, 'skills').click
+    else
+      fill_input $b.text_field(:id, 'title'), 'Save Gotham!'
+      $b.select(:id, 'category_id').select 'Business, Accounting & Legal'
+      fill_input $b.text_field(:id, 'description'), 'Stop the joker and save Gotham City!'
+      auto_complete 'skills', 'Crime Fighting'
+      auto_complete 'skills', 'Batarangs'
+      auto_complete 'skills', 'Other Business, Accounting & Legal Project'
+      $b.label(:for, 'skills').click
+    end
+    
 
     if type.include? 'hourly'
       $b.select(:id, 'choose_job_type').select 'Hourly'
       $b.select(:id, 'duration').select 'Less than 1 week'
-      $b.select(:id, 'workload').select 'More than 30 hours a week'
       fill_input $b.text_field(:id, 'budget_general'), '10'
     elsif type.include? 'per-unit'
       $b.select(:id, 'choose_job_type').select 'Per Unit'
@@ -83,20 +92,33 @@ module HireMeFormHelper
     end
   end
 
-  def form_fill_credit_card
+  def form_fill_credit_card type="default"
     fill_input $b.text_field(:name, 'cardOwner'), 'Commissioner Gordon'
     fill_input $b.text_field(:name, 'cardNumber'), '4030000010001234'
     fill_input $b.text_field(:name, 'CVDNumber'), '123'
     $b.select(:name, 'expMonth').select '12'
     $b.select(:name, 'expYear').select '2022'
-    fill_input $b.text_field(:name, 'address1'), 'Police Station'
-    fill_input $b.text_field(:name, 'city'), 'Gotham'
-    $b.select(:name, 'countryCode').select 'United States'
-    sleep 0.5
-    $b.select(:name, 'provinceCode').select 'Massachusetts'
-    fill_input $b.text_field(:name, 'postalCode'), '12345'
-    fill_input $b.text_field(:name, 'area_code'), '911'
-    fill_input $b.text_field(:name, 'number'), '9119111'
+
+    if type.include? 'alternate'
+      fill_input $b.text_field(:name, 'address1'), '1 Glacier St'
+      fill_input $b.text_field(:name, 'city'), 'Iceville'
+      $b.select(:name, 'countryCode').select 'Antarctica'
+      $b.text_field(:name, 'state').wait_until_present
+      fill_input $b.text_field(:name, 'state'), 'Antarctica Land'
+      fill_input $b.text_field(:name, 'postalCode'), '54321'
+      fill_input $b.text_field(:name, 'area_code'), '123'
+      fill_input $b.text_field(:name, 'number'), '1234567'
+    else
+      fill_input $b.text_field(:name, 'address1'), 'Police Station'
+      fill_input $b.text_field(:name, 'city'), 'Gotham'
+      $b.select(:name, 'countryCode').select 'United States'
+      sleep 0.5
+      $b.select(:name, 'provinceCode').select 'Massachusetts'
+      fill_input $b.text_field(:name, 'postalCode'), '12345'
+      fill_input $b.text_field(:name, 'area_code'), '911'
+      fill_input $b.text_field(:name, 'number'), '9119111'
+    end
+
     $b.checkbox(:name, 'agree').set
   end
 end

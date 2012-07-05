@@ -92,11 +92,6 @@
         <?= zenhelp('description', 'What does the task involve? Describe:<ul><li>Detailed project responsibilities and requirements</li><li>Your expected timeline </li><li>What portfolio items or work samples you’re looking for</li></ul><p>Click <a href="http://hiretheworld.zendesk.com/entries/20296186-writing-an-effective-job-title">here</a> for more information</p><p>Note: To protect you from spam we ask that project postings not include any form of contact information</p>') ?>
         <?= form_textarea( array('id' => 'description','name' => 'description','class' => 'required jesusbig'), $job->description ) ?>
       </div>
-      <div class="append-bottom span-13 append-6">
-        <?= form_label('Describe what the end deliverables are for your project:','deliverables') ?>
-        <?= zenhelp('deliverables', 'When the project is finished, what will it be? Describe:<ul><li>File type</li><li>Functionality</li><li>Other relevant characteristics</li></ul>Click <a href="http://hiretheworld.zendesk.com/entries/20296186-writing-an-effective-job-title">here</a> for more information') ?>
-        <?= form_textarea(array('id' => 'deliverables', 'name' => 'deliverables', 'class' => 'required jesusbig'), $job->deliverables) ?>
-      </div>
       <div class="append-bottom span-13 append-10">
         <?= form_label('Skills Required:', 'skills') ?>
         <?= zenhelp('skills', 'Describe the skills you are looking for in a successful applicant. Separate them with a comma “,” to ensure they display properly.') ?>
@@ -140,10 +135,8 @@
           <div class="hourly job_type hidden last span-7">
             <?= form_label('How long will your project last?', 'duration', array('class'=>'lite')) ?>
             <?= form_dropdown('duration', $durations, ($job->isHourly() ? $job->duration : ''), 'id="duration" class="job_type '.($job->isHourly() ? 'required' : '').'"') ?>
-
-            <?= form_label('How many hours a week?', 'workload', array('class'=>'lite')) ?>
-            <?= form_dropdown('workload', $workloads, ($job->isHourly() ? $job->workload : ''), 'id="workload" class="job_type '.($job->isHourly() ? 'required' : '').'"') ?>
           </div>
+          
           <div class="per_unit job_type hidden last span-7">
             <?= form_label('Please provide a brief definition of your unit:', 'unit_name', array('class'=>'lite')) ?>
             <?= form_input('unit_name_general', $job->unit_name, 'id="unit_name" maxlength="30"') ?>

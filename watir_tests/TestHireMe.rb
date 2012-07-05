@@ -32,7 +32,7 @@ else
   require "watir-webdriver"
 end
 
-class TestOldPathToHired < Test::Unit::TestCase
+class TestHireMe < Test::Unit::TestCase
 
   # setup is run before every test
   def setup
@@ -47,7 +47,7 @@ class TestOldPathToHired < Test::Unit::TestCase
     time = Time.new
     $b.driver.save_screenshot(File.dirname(__FILE__) + '/screenshots/' + @method_name + '_' + time.strftime('%Y%m%d_%H%M%S') + '.png');
 
-    #$b.close
+    $b.close
     if $headless
         $headless.destroy
     end
@@ -79,6 +79,14 @@ class TestOldPathToHired < Test::Unit::TestCase
     load_link($timeout_length){ $b.goto $site + "/financials/payments" }
   end
 
+  def browse_to_new_job
+    load_link($timeout_length){ $b.goto $site + "/freelance/jobs/create" }
+  end
+
+  def browse_home
+    load_link($timeout_length){ $b.goto $site + "/home/dashboard" }
+  end
+
   def test_free_job_logged_out
     create_freelancer_profile
 
@@ -87,7 +95,7 @@ class TestOldPathToHired < Test::Unit::TestCase
     $b.div(:class, 'hire-me').click
     wait_for_ajax
 
-    form_fill_hire_me_account 'new'
+    form_fill_account 'new'
 
     form_fill_job_description
 
@@ -125,12 +133,12 @@ class TestOldPathToHired < Test::Unit::TestCase
     $b.div(:class, 'hire-me').click
     wait_for_ajax
 
-    form_fill_hire_me_account 'new'
+    form_fill_account 'new'
 
     form_fill_job_description 'hourly'
 
     $b.radio(:value, '8').set
-    $b.text_field(:name, 'cardOwner').wait_until_present
+    $b.text_field(:name, 'number').wait_until_present
 
     form_fill_credit_card
 
@@ -167,7 +175,7 @@ class TestOldPathToHired < Test::Unit::TestCase
     $b.div(:class, 'hire-me').click
     wait_for_ajax
 
-    form_fill_hire_me_account
+    form_fill_account
 
     form_fill_job_description 'per-unit'
 
@@ -211,12 +219,12 @@ class TestOldPathToHired < Test::Unit::TestCase
     $b.div(:class, 'hire-me').click
     wait_for_ajax
 
-    form_fill_hire_me_account
+    form_fill_account
 
     form_fill_job_description 'hourly'
 
     $b.radio(:value, '8').set
-    $b.text_field(:name, 'cardOwner').wait_until_present
+    $b.text_field(:name, 'number').wait_until_present
 
     form_fill_credit_card
 
@@ -239,7 +247,7 @@ class TestOldPathToHired < Test::Unit::TestCase
     job_asserts 'invite hourly'
   end
 
-  def test_verified_job_existing_payment_method
+  def test_verified_job_inprogress_payment_method
     create_freelancer_profile
 
     browse_to_register
@@ -282,6 +290,542 @@ class TestOldPathToHired < Test::Unit::TestCase
     job_asserts 'invite'
   end
 
+  def test_verified_job_verified_payment_method
+    create_freelancer_profile
+
+    browse_to_register
+
+    form_fill_signup 'employer'
+
+    $b.link(:id, 'sign-up-button').click
+
+    browse_to_payment
+
+    $b.link(:class, 'btn-add').click
+
+    form_fill_credit_card
+
+    $b.link(:id, 'saveButton').click
+
+    numbers = /([0-9\.]+)\,\s([0-9\.]+)/.match($b.form(:id, 'payment-form').div(:index, 2).div().text)
+    fill_input $b.text_field(:name, 'amt1'), numbers[1]
+    fill_input $b.text_field(:name, 'amt2'), numbers[2]
+
+    $b.link(:id, 'saveButton').click
+
+    assert $b.table(:class, 'records-list').text.include? 'Primary & Verified'
+
+    browse_to_people
+
+    $b.div(:class, 'hire-me').click
+    wait_for_ajax
+
+    form_fill_job_description 'hourly'
+
+    $b.link(:id, 'hire-me-submit').click
+    wait_for_ajax
+
+    browse_to_settings
+
+    profile_asserts
+
+    browse_to_logout
+
+    log_in
+
+    $b.div(:id, 'notifications').wait_until_present
+    $b.div(:id, 'notifications').hover
+    $b.div(:id, 'notifications').div(:text, 'You have been invited to apply for Save Gotham!').wait_until_present
+    $b.div(:id, 'notifications').div(:text, 'You have been invited to apply for Save Gotham!').click
+
+    job_asserts 'invite hourly'
+  end
+
+  def test_free_job_existing_jobs
+    create_freelancer_profile
+
+    browse_to_register
+
+    form_fill_signup 'employer'
+
+    $b.link(:id, 'sign-up-button').click
+
+    create_job
+
+    browse_to_people
+
+    $b.div(:class, 'hire-me').click
+    wait_for_ajax
+
+    form_fill_job_description 'per-unit'
+
+    $b.link(:id, 'hire-me-submit').click
+    wait_for_ajax
+
+    browse_to_settings
+
+    profile_asserts
+
+    # Make this guy the admin
+    $dbh.query("UPDATE users SET user_type_id = 3 WHERE user_name = 'commissioner_gordon'")
+
+    browse_to_admin_jobs
+    $b.link(:text, '[Approve]').click
+    wait_for_ajax
+
+    browse_to_logout
+
+    log_in
+
+    $b.div(:id, 'notifications').wait_until_present
+    $b.div(:id, 'notifications').hover
+    $b.div(:id, 'notifications').div(:text, 'You have been invited to apply for Save Gotham!').wait_until_present
+    $b.div(:id, 'notifications').div(:text, 'You have been invited to apply for Save Gotham!').click
+
+    job_asserts 'invite per-unit'
+  end
+
+  def test_verified_job_existing_jobs
+    create_freelancer_profile
+
+    browse_to_register
+
+    form_fill_signup 'employer'
+
+    $b.link(:id, 'sign-up-button').click
+
+    create_job
+
+    browse_to_people
+
+    $b.div(:class, 'hire-me').click
+    wait_for_ajax
+
+    form_fill_job_description
+
+    $b.radio(:value, '8').set
+    $b.text_field(:name, 'number').wait_until_present
+
+    form_fill_credit_card
+
+    $b.link(:id, 'hire-me-submit').click
+    wait_for_ajax
+
+    browse_to_settings
+
+    profile_asserts
+
+    # Make this guy the admin
+    $dbh.query("UPDATE users SET user_type_id = 3 WHERE user_name = 'commissioner_gordon'")
+
+    browse_to_admin_jobs
+    $b.link(:text, '[Approve]').click
+    wait_for_ajax
+
+    browse_to_logout
+
+    log_in
+
+    $b.div(:id, 'notifications').wait_until_present
+    $b.div(:id, 'notifications').hover
+    $b.div(:id, 'notifications').div(:text, 'You have been invited to apply for Save Gotham!').wait_until_present
+    $b.div(:id, 'notifications').div(:text, 'You have been invited to apply for Save Gotham!').click
+
+    job_asserts 'invite'
+  end
+
+  def test_verified_job_existing_jobs_payment_method
+    create_freelancer_profile
+
+    browse_to_register
+
+    form_fill_signup 'employer'
+
+    $b.link(:id, 'sign-up-button').click
+
+    create_job
+
+    browse_to_payment
+
+    $b.link(:class, 'btn-add').click
+
+    form_fill_credit_card
+
+    $b.link(:id, 'saveButton').click
+
+    numbers = /([0-9\.]+)\,\s([0-9\.]+)/.match($b.form(:id, 'payment-form').div(:index, 2).div().text)
+    fill_input $b.text_field(:name, 'amt1'), numbers[1]
+    fill_input $b.text_field(:name, 'amt2'), numbers[2]
+
+    $b.link(:id, 'saveButton').click
+
+    assert $b.table(:class, 'records-list').text.include? 'Primary & Verified'
+
+    browse_to_people
+
+    $b.div(:class, 'hire-me').click
+    wait_for_ajax
+
+    form_fill_job_description 'per-unit'
+
+    $b.link(:id, 'hire-me-submit').click
+    wait_for_ajax
+
+    browse_to_settings
+
+    profile_asserts
+
+    # Make this guy the admin
+    $dbh.query("UPDATE users SET user_type_id = 3 WHERE user_name = 'commissioner_gordon'")
+
+    browse_to_admin_jobs
+    $b.link(:text, '[Approve]').click
+    wait_for_ajax
+
+    browse_to_logout
+
+    log_in
+
+    $b.div(:id, 'notifications').wait_until_present
+    $b.div(:id, 'notifications').hover
+    $b.div(:id, 'notifications').div(:text, 'You have been invited to apply for Save Gotham!').wait_until_present
+    $b.div(:id, 'notifications').div(:text, 'You have been invited to apply for Save Gotham!').click
+
+    job_asserts 'invite per-unit'
+  end
+
+  def test_invite
+    create_freelancer_profile
+
+    browse_to_register
+
+    form_fill_signup 'employer'
+
+    $b.link(:id, 'sign-up-button').click
+
+    create_job 'hourly'
+
+    browse_home
+
+    $b.link(:text, 'Save Gotham!').click
+
+    $b.link(:class, 'invite').click
+
+    $b.link(:class, 'invite-button').click
+
+    $b.select(:name, 'job_id').select 'Save Gotham!'
+
+    $b.text_field(:name, 'invite_msg').wait_until_present
+
+    fill_input $b.text_field(:name, 'invite_msg'), 'Come save Gotham, Batman!'
+
+    $b.link(:class, 'send-invitation').click
+    wait_for_ajax
+
+    browse_to_logout
+
+    log_in
+
+    $b.div(:id, 'notifications').wait_until_present
+    $b.div(:id, 'notifications').hover
+    $b.div(:id, 'notifications').div(:text, 'You have been invited to apply for Save Gotham!').wait_until_present
+    $b.div(:id, 'notifications').div(:text, 'You have been invited to apply for Save Gotham!').click
+
+    job_asserts 'invite message hourly'
+  end
+
+  def test_login_midway
+    create_freelancer_profile
+
+    browse_to_register
+
+    form_fill_signup 'employer'
+
+    $b.link(:id, 'sign-up-button').click
+
+    browse_to_payment
+
+    $b.link(:class, 'btn-add').click
+
+    form_fill_credit_card
+
+    $b.link(:id, 'saveButton').click
+
+    numbers = /([0-9\.]+)\,\s([0-9\.]+)/.match($b.form(:id, 'payment-form').div(:index, 2).div().text)
+    fill_input $b.text_field(:name, 'amt1'), numbers[1]
+    fill_input $b.text_field(:name, 'amt2'), numbers[2]
+
+    $b.link(:id, 'saveButton').click
+
+    assert $b.table(:class, 'records-list').text.include? 'Primary & Verified'
+
+    browse_to_logout
+
+    browse_to_people
+
+    $b.div(:class, 'hire-me').click
+    wait_for_ajax
+
+    $b.radio(:value, 'login').set
+
+    $b.form(:id, 'login-form').text_field(:name, 'user_name').wait_until_present
+    fill_input $b.form(:id, 'login-form').text_field(:name, 'user_name'), 'commissioner_gordon'
+    fill_input $b.form(:id, 'login-form').text_field(:name, 'password'), '1234'
+    $b.button(:name, 'login').click
+    wait_for_ajax
+
+    $b.text_field(:name, 'title').wait_until_present
+
+    form_fill_job_description
+
+    $b.link(:id, 'hire-me-submit').click
+    wait_for_ajax
+
+    browse_to_settings
+
+    profile_asserts
+
+    browse_to_logout
+
+    log_in
+
+    $b.div(:id, 'notifications').wait_until_present
+    $b.div(:id, 'notifications').hover
+    $b.div(:id, 'notifications').div(:text, 'You have been invited to apply for Save Gotham!').wait_until_present
+    $b.div(:id, 'notifications').div(:text, 'You have been invited to apply for Save Gotham!').click
+
+    job_asserts 'invite'
+
+  end
+
+  def test_login_midway_no_payment
+    create_freelancer_profile
+
+    browse_to_register
+
+    form_fill_signup 'employer'
+
+    $b.link(:id, 'sign-up-button').click
+
+    browse_to_logout
+
+    browse_to_people
+
+    $b.div(:class, 'hire-me').click
+    wait_for_ajax
+
+    $b.radio(:value, 'login').set
+
+    $b.form(:id, 'login-form').text_field(:name, 'user_name').wait_until_present
+    fill_input $b.form(:id, 'login-form').text_field(:name, 'user_name'), 'commissioner_gordon'
+    fill_input $b.form(:id, 'login-form').text_field(:name, 'password'), '1234'
+    $b.button(:name, 'login').click
+    
+    $b.text_field(:name, 'first_name').wait_until_present
+
+    form_fill_account
+
+    form_fill_job_description 'per-unit'
+
+    $b.radio(:value, '8').set
+    $b.text_field(:name, 'number').wait_until_present
+
+    form_fill_credit_card
+
+    $b.link(:id, 'hire-me-submit').click
+    wait_for_ajax
+
+    browse_to_settings
+
+    profile_asserts
+
+    browse_to_logout
+
+    log_in
+
+    $b.div(:id, 'notifications').wait_until_present
+    $b.div(:id, 'notifications').hover
+    $b.div(:id, 'notifications').div(:text, 'You have been invited to apply for Save Gotham!').wait_until_present
+    $b.div(:id, 'notifications').div(:text, 'You have been invited to apply for Save Gotham!').click
+
+    job_asserts 'invite per-unit'
+  end
+
+  def test_different_address
+    create_freelancer_profile
+
+    browse_to_people
+
+    $b.div(:class, 'hire-me').click
+    wait_for_ajax
+
+    form_fill_account 'new'
+
+    form_fill_job_description 'hourly'
+
+    $b.radio(:value, '8').set
+    $b.text_field(:name, 'number').wait_until_present
+
+    form_fill_credit_card 'alternate'
+
+    $b.checkbox(:name, 'different_billing').set
+    sleep 0.5
+
+    $b.link(:id, 'hire-me-submit').click
+    wait_for_ajax
+
+    browse_to_settings
+
+    profile_asserts
+
+    browse_to_logout
+
+    log_in
+
+    $b.div(:id, 'notifications').wait_until_present
+    $b.div(:id, 'notifications').hover
+    $b.div(:id, 'notifications').div(:text, 'You have been invited to apply for Save Gotham!').wait_until_present
+    $b.div(:id, 'notifications').div(:text, 'You have been invited to apply for Save Gotham!').click
+
+    job_asserts 'invite hourly'
+  end
+
+  def test_save_for_later
+    create_freelancer_profile
+
+    browse_to_people
+
+    $b.div(:class, 'hire-me').click
+    wait_for_ajax
+
+    form_fill_job_description
+
+    $b.link(:id, 'save-for-later').click
+    wait_for_ajax
+
+    browse_to_people
+
+    $b.div(:class, 'hire-me').click
+    wait_for_ajax
+
+    $b.div(:id, 'fallr').wait_until_present
+    assert_true $b.div(:id, 'fallr').visible?
+    $b.wait_until{ $b.execute_script('return $(\'#fallr-wrapper\').is(\':animated\')') == false }
+    sleep 0.5
+    $b.link(:id, 'fallr-button-clear-draft').click
+    $b.div(:id, 'fallr-overlay').wait_while_present
+
+    hire_me_asserts
+
+    form_fill_account 'new'
+
+    $b.link(:id, 'hire-me-submit').click
+    wait_for_ajax
+
+    browse_to_settings
+
+    profile_asserts
+
+    # Make this guy the admin
+    $dbh.query("UPDATE users SET user_type_id = 3 WHERE user_name = 'commissioner_gordon'")
+
+    browse_to_admin_jobs
+    $b.link(:text, '[Approve]').click
+    wait_for_ajax
+
+    browse_to_logout
+
+    log_in
+
+    $b.div(:id, 'notifications').wait_until_present
+    $b.div(:id, 'notifications').hover
+    $b.div(:id, 'notifications').div(:text, 'You have been invited to apply for Save Gotham!').wait_until_present
+    $b.div(:id, 'notifications').div(:text, 'You have been invited to apply for Save Gotham!').click
+
+    job_asserts 'invite'
+  end
+
+  def test_save_logged_in
+    create_freelancer_profile
+
+    browse_to_register
+
+    form_fill_signup 'employer'
+
+    $b.link(:id, 'sign-up-button').click
+
+    browse_to_people
+
+    $b.div(:class, 'hire-me').click
+    wait_for_ajax
+
+    form_fill_job_description 'hourly'
+
+    $b.link(:id, 'save-for-later').click
+    wait_for_ajax
+
+    browse_home
+
+    assert $b.link(:text, 'Save Gotham!').exist?
+
+    $b.link(:text, 'Save Gotham!').click
+
+    hire_me_asserts 'hourly'
+
+    $b.radio(:value, '8').set
+    $b.text_field(:name, 'number').wait_until_present
+
+    form_fill_credit_card
+
+    $b.link(:id, 'hire-me-submit').click
+    wait_for_ajax
+
+    browse_to_settings
+
+    profile_asserts
+
+    browse_to_logout
+
+    log_in
+
+    $b.div(:id, 'notifications').wait_until_present
+    $b.div(:id, 'notifications').hover
+    $b.div(:id, 'notifications').div(:text, 'You have been invited to apply for Save Gotham!').wait_until_present
+    $b.div(:id, 'notifications').div(:text, 'You have been invited to apply for Save Gotham!').click
+
+    job_asserts 'invite hourly'
+  end
+
+  #****************
+  #helper functions
+  #****************
+
+  def create_job type='alternate'
+    browse_to_new_job
+
+    form_fill_job_description type
+
+    $b.link(:id, 'from-job-description').click
+
+    $b.link(:id, '7').wait_until_present
+    $b.link(:id, '7').click
+    wait_for_ajax
+
+    form_fill_account
+
+    $b.link(:id, 'post-job').click
+    wait_for_ajax
+
+    # Make this guy the admin
+    $dbh.query("UPDATE users SET user_type_id = 3 WHERE user_name = 'commissioner_gordon'")
+
+    browse_to_admin_jobs
+    $b.link(:text, '[Approve]').click
+    wait_for_ajax
+
+    $dbh.query("UPDATE users SET user_type_id = 1 WHERE user_name = 'commissioner_gordon'")
+  end
+
   def create_freelancer_profile
     browse_to_register
 
@@ -307,7 +851,6 @@ class TestOldPathToHired < Test::Unit::TestCase
   def job_asserts type='regular'
     assert_equal 'Save Gotham!', $b.div(:id, 'page-title').h1().text
     assert $b.div(:id, 'brief').text.include? 'Stop the joker and save Gotham City!'
-    assert $b.div(:id, 'brief').text.include? 'The joker.'
     assert $b.div(:id, 'brief').link(:text, 'Crime Fighting').exist?
     assert $b.div(:id, 'brief').link(:text, 'Batarangs').exist?
     assert $b.div(:id, 'brief').link(:text, 'Other Business, Accounting & Legal Project').exist?
@@ -322,6 +865,32 @@ class TestOldPathToHired < Test::Unit::TestCase
 
     if type.include? 'invite'
       assert $b.div(:class, 'notification-message-container').text.include? 'invited'
+    end
+
+    if type.include? 'message'
+      assert $b.div(:class, 'notification-message-container').text.include? 'Come save Gotham, Batman!'
+    end
+  end
+
+  def hire_me_asserts type='regular'
+    assert_equal 'Save Gotham!', $b.text_field(:id, 'title').value
+    assert_equal 'Business, Accounting & Legal', $b.select(:id, 'category_id').selected_options[0].text
+    assert_equal 'Stop the joker and save Gotham City!', $b.text_field(:id, 'description').value
+    assert_true multiselect_selected 'skills', 'Crime Fighting'
+    assert_true multiselect_selected 'skills', 'Batarangs'
+    assert_true multiselect_selected 'skills', 'Other Business, Accounting & Legal Project'
+
+    if type.include? 'hourly'
+      assert_equal 'Hourly', $b.select(:id, 'choose_job_type').selected_options[0].text
+      assert_equal 'Less than 1 week', $b.select(:id, 'duration').selected_options[0].text
+      assert_equal '10.00', $b.text_field(:id, 'budget_general').value
+    elsif type.include? 'per-unit'
+      assert_equal 'Per Unit', $b.select(:id, 'choose_job_type').selected_options[0].text
+      assert_equal 'Criminals', $b.text_field(:id, 'unit_name').value
+      assert_equal '10.00', $b.text_field(:id, 'budget_general').value
+    else
+      assert_equal 'Fixed Budget', $b.select(:id, 'choose_job_type').selected_options[0].text 
+      assert_equal '10.00', $b.text_field(:id, 'budget_general').value
     end
   end
 
