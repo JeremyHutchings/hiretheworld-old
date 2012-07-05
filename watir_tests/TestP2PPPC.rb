@@ -113,6 +113,7 @@ class TestP2PPPC < Test::Unit::TestCase
   def test_ppc_bad_inputs_first_page
     browse_to_new_project
     $b.link(:id, 'features-standard').click
+    wait_for_ajax
     $b.link(:id, 'from-contest-details').click
     wait_for_ajax
 
@@ -149,6 +150,7 @@ class TestP2PPPC < Test::Unit::TestCase
   def test_ppc_bad_inputs_third_page
     browse_to_new_project
     $b.link(:id, 'features-standard').click
+    wait_for_ajax
     $b.link(:id, 'from-contest-details').click
     wait_for_ajax
 
@@ -294,6 +296,7 @@ class TestP2PPPC < Test::Unit::TestCase
     wait_for_ajax
 
     $b.link(:id, 'ok-promo').click
+    wait_for_ajax
 
     $b.link(:id, 'form-start-contest').click
     wait_for_ajax
@@ -376,6 +379,7 @@ class TestP2PPPC < Test::Unit::TestCase
     $b.link(:id, 'form-start-contest').click
 
     wait_for_ajax
+    $b.wait_until {$b.text.include? "PayPal"} # Hack wait for the Paypal page to load
     assert_true $b.text.include? "PayPal"
   end
 
@@ -390,10 +394,12 @@ class TestP2PPPC < Test::Unit::TestCase
     wait_for_ajax
 
     $b.radio(:id, 'pay-with-paypal').set
+    wait_for_ajax
     form_fill_third_page 'paypal autofill'
     $b.link(:id, 'form-start-contest').click
 
     wait_for_ajax
+    $b.wait_until {$b.text.include? "PayPal"} # Hack wait for the Paypal page to load
     assert_true $b.text.include? "PayPal"
   end
 

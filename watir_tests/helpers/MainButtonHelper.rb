@@ -36,11 +36,14 @@ module MainButtonHelper
   end
 
   def wait_for_ajax
+    sleep 0.1 # To allow the ajax display to be created
     if $b.div(:id, 'ajax-loader').exists?
       $b.div(:id, 'ajax-loader').wait_while_present  
-    elsif $b.div(:id, 'simplemodal-overlay').exists?
+    end
+    if $b.div(:id, 'simplemodal-overlay').exists?
       $b.div(:id, 'simplemodal-overlay').wait_while_present
-    elsif $b.div(id, 'ajax-saving'.exists?) # P2P check
+    end
+    if $b.div(:id, 'ajax-saving').exists? # P2P check
       $b.div(:id, 'ajax-saving').wait_while_present
     end
   end
