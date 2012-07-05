@@ -1736,7 +1736,7 @@ class HTW_User extends BaseModel
    *
    * Fields are:
    * - count: number of projects with payments
-   * - total: total earned amount
+   * - total: total earned amount (EXCLUDING tax)
    * - date: latest earning date
    *
    * @param string (employer or freelancer)
