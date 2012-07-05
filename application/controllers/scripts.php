@@ -273,29 +273,27 @@ class Scripts extends CI_Controller {
   }
 
   /**
-   * reverse a list of transaction ids
+   * reverse a list of invoice ids
    *
-   * manually populate elements inside $txids
+   * manually populate elements inside $invids
    */
-  function reverseTransactions()
+  function reverseInvoices()
   {
-    $this->load->model('ledger', 'ledger', true);
-    $trxids = $this->db->query("SELECT DISTINCT transaction_id FROM ledger WHERE invoice_id IN (SELECT id FROM invoices WHERE note LIKE '%you estimate your work for 60$ , so far i paid you 20$%' ORDER BY id DESC)")->result();
-    $trxids = extract_subelements_from_array($trxids, 'transaction_id');
-    $txids = $trxids;
+    // invoice ids to cancel
+    $invids = array(
+      2775
+    );
 
-    if (empty($txids))
+    if (empty($invids))
     {
       return;
     }
 
-    $count = Ledger::reverseTransactionIds($txids);
-    var_dump($count);
+    $this->load->model('ledger', 'ledger', true);
+    $this->load->model('invoice', 'invoice', true);
 
-    if ($count)
-    {
-      var_dump($this->db->query('UPDATE ledger AS L INNER JOIN invoices AS I ON L.invoice_id = I.id SET I.action = I.action | 0x00008000, I.status = 2 WHERE L.transaction_id IN ('. join(',', $txids) .')'));
-    }
+    // call Invoice::cancelByTransactionId to cancel
+    Invoice::cancelByInvoiceId($invids,1);
   }
 
   /**
