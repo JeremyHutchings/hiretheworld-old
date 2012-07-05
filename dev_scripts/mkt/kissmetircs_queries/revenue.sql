@@ -219,7 +219,7 @@ from invoices  inv
 join users u on u.id = inv.user_id
 where (action & 0xff080002) = 0x02000002 -- Making sure payment is not final
   and (action & 0xff040002) = 0x02000002
-  and inv.status = 1 -- completed invoices only
+  and (inv.status = 1 or (inv.status & 0x00008000 > 1)) -- completed or reversed invoices only
   and u.exclude_from_analytics = 0
 -- and inv.id > $KM_LAST_RAN_FOR_THIS_QUERY
 ;
@@ -242,7 +242,7 @@ from invoices  inv
 join users u on u.id = inv.user_id
 where ((action & 0xff080002) = 0x02080002
   or (action & 0xff040002) = 0x02040002)
-  and inv.status = 1 -- completed invoices only
+  and (inv.status = 1 or (inv.status & 0x00008000 > 1)) -- completed or reversed invoices only
   and u.exclude_from_analytics = 0
 -- and inv.id > $KM_LAST_RAN_FOR_THIS_QUERY
 ;
