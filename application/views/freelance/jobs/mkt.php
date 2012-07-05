@@ -48,13 +48,13 @@
 
     <? // Job finished but low rating => crediblity stuff ?>
     <? // Checking for > 0 to make sure feedback is provided ?>
-    <? elseif ($assignment->feedbackScore('provider') < 4 && $assignment->feedbackScore('provider') > 0) : ?>
+    <? elseif ($assignment->feedbackScore('provider') < 4 && $assignment->feedbackScore('provider') > 0 ) : ?>
       <h2 class="align-left"><?=$subheading_active?></h2>
       <div class="span-12 last mkt-assignment-info align-center">
         <br />
         <div class=" prepend-top" id="workers-countries-widget">
-          <h3><a href="<?= site_url('browse/people/') ?>">Get instant access to freelancers in <strong class="number"><? include('mkt/static/includes/credibility_numbers/countries.txt') ?></strong> countries</a></h3>
-          <br />
+          <h3><a href="<?= site_url('browse/people/') ?>">Get instant access to<br />freelancers in <strong class="number"><? include('mkt/static/includes/credibility_numbers/countries.txt') ?></strong> countries</a></h3>
+          <br /><br />
           <a href="<?= site_url('browse/people/') ?>"><img src="<?= site_url('mkt/images/home4/htw-users-chart.png') ?>" /></a>
         </div>
         <br /><br />
