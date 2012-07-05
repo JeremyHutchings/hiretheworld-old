@@ -129,6 +129,7 @@ class Tasks extends CI_Controller {
         $data['contest'] = $this->project;
 
         $data['subject'] = 'You have New Entries in '.$this->project->name.'!';
+        $data['email_type'] = 106;
         sendMassEmail('emails/batch-new-entries', $data);
       }
       $this->Subscription->setProcessed(true);
@@ -167,7 +168,7 @@ class Tasks extends CI_Controller {
         $data['user'] = $this->HTW_User;
         $data['contest'] = $this->project;
         $data['subject'] = 'First Entry for "' . $this->project->_html->name . '"';
-
+        $data['email_type'] = 107;
         sendMassEmail('emails/batch-first-entry', $data);
 
         //remove the subscription after we send the email.
@@ -225,7 +226,7 @@ class Tasks extends CI_Controller {
           $data['exclude_header'] = true;
           $data['user']= $this->HTW_User;
           $data['project']=$this->project;
-
+          $data['email_type'] = 108;
           sendMassEmail('emails/contest-needs-feedback', $data);
         }
       }
@@ -272,7 +273,7 @@ class Tasks extends CI_Controller {
         $data['exclude_header'] = true;
         $data['user']= $this->HTW_User;
         $data['project']=$this->project;
-
+        $data['email_type'] = 109;
         sendMassEmail('emails/contest-near-complete', $data);
       }
       $this->Subscription->remove($this->Subscription->id);
@@ -329,7 +330,7 @@ class Tasks extends CI_Controller {
           $data['exclude_header'] = true;
           $data['user']= $this->HTW_User;
           $data['project']=$this->project;
-
+          $data['email_type'] = 110;
           sendMassEmail('emails/contest-upload-reminder', $data);
         }
 
@@ -384,7 +385,7 @@ class Tasks extends CI_Controller {
         $data['project']=$this->project;
         $data['num_entries'] = $num_entries;
         $data['link'] = share_url($this->project);
-
+        $data['email_type'] = 111;
         sendMassEmail('emails/contest-hon-unlocked', $data);
 
         $this->Subscription->remove($this->Subscription->id);

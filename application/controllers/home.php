@@ -251,7 +251,7 @@ class Home extends CI_Controller {
     $data['reply_to'] = $this->input->post('email_address');
     $data['view'] = 'emails/contact-us';
     $data['exclude_footer'] = true;
-
+    $data['email_type'] = 95;
     sendEmail($data, false);
     $this->session->set_usermsg(2, 'Your ticket has been submitted! We\'ll respond within 24 hours.');
 
@@ -284,6 +284,7 @@ class Home extends CI_Controller {
   {
     $this->load->model('job','job',true);
     $this->load->model(array('systemproject','userfilter'));
+    $this->load->helper('project_posting');
     $this->userfilter->defaultFilter('FREELANCE');
     $data['projects'] = $this->systemproject->loadJobsByFilter($this->userfilter,10);
     $data['jobObject'] = $this->job;
@@ -309,6 +310,7 @@ class Home extends CI_Controller {
     $data['reply_to'] = $this->input->post('email_address');
     $data['view'] = 'emails/quick-note';
     $data['exclude_footer'] = true;
+    $data['email_type'] = 95;
     sendEmail($data, false);
   }
 }

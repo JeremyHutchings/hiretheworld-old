@@ -7,7 +7,7 @@ class Tasks extends CI_Controller {
     $this->load->library('email');
 
     // bump memory limit for the entire controller
-    ini_set('memory_limit', '256M');
+    ini_set('memory_limit', '512M');
   }
 
   function sendEmails($verification = null)
@@ -31,7 +31,7 @@ class Tasks extends CI_Controller {
         'smtp_port' => 465,
         'smtp_user' => 'sendmail@hiretheworld.com',
         'smtp_pass' => 'i~Vd=d{tJWgS',
-        'mailtype'=>'html',
+        'mailtype' => 'html',
         'newline' => "\r\n"
       );
     }
@@ -179,8 +179,10 @@ class Tasks extends CI_Controller {
 
         $data['logEntries'] = $logEntries;
         $data['user'] = $this->HTW_User;
+        $data['email_type'] = 124;
         sendMassEmail('emails/batch-projects', $data);
         $number_of_users++;
+        break;
       }
     }
 
@@ -300,12 +302,6 @@ class Tasks extends CI_Controller {
 
     $this->db->where('category_id > 0');
     $this->db->select('id, category_id');
-    $subcategories_db = $this->db->get('skills_and_subcategories');
-    $subcategories = array();
-    foreach ($subcategories_db->result() as $row)
-    {
-      $subcategories[$row->id] = $row->category_id;
-    }
 
     $this->db->select('id, name');
     $project_types_db = $this->db->get('dt_project_types');
@@ -317,7 +313,7 @@ class Tasks extends CI_Controller {
 
     echo 'Generating Jobs XML'.$newLine;
 
-    $this->db->where('`deleted` = 0 AND `private` = 0 AND `status` IN (2,4) AND `last_change_date` IS NOT NULL AND subcategory_id IS NOT NULL AND subcategory_id IN (SELECT id FROM skills_and_subcategories)');
+    $this->db->where('`deleted` = 0 AND `private` = 0 AND `status` IN (2,4) AND `last_change_date` IS NOT NULL AND category_id IS NOT NULL AND category_id IN (SELECT id FROM categories)');
     $this->db->from('fr_jobs');
     $count = $this->db->count_all_results();
 
@@ -325,7 +321,7 @@ class Tasks extends CI_Controller {
 
     for($i = 0; $i < ceil($count/$perFile); $i++)
     {
-      $this->db->where('`deleted` = 0 AND `private` = 0 AND `status` IN (2,4) AND `last_change_date` IS NOT NULL AND subcategory_id IS NOT NULL AND subcategory_id IN (SELECT id FROM skills_and_subcategories)');
+      $this->db->where('`deleted` = 0 AND `private` = 0 AND `status` IN (2,4) AND `last_change_date` IS NOT NULL AND category_id IS NOT NULL AND category_id IN (SELECT id FROM categories)');
       $this->db->limit($perFile, $i*$perFile);
       $result = $this->db->get('fr_jobs');
 
@@ -350,7 +346,7 @@ class Tasks extends CI_Controller {
         xml_add_child(
           $url,
           'loc', site_url(
-              pre_ci_run_db_routing_helper_url_segment($categories[$subcategories[$row->subcategory_id]]).
+              pre_ci_run_db_routing_helper_url_segment($categories[$row->category_id]).
               '/projects/'.
               pre_ci_run_db_routing_helper_url_segment($row->title).
               '/view/'.$row->id.'/'
@@ -824,7 +820,7 @@ class Tasks extends CI_Controller {
         $data['signature'] = notification::$_CUSTOM_SIGNATURE;
         $data['exclude_footer'] = true;
         $data['exclude_header'] = true;
-
+        $data['email_type'] = 125;
         sendMassEmail('emails/welcome', $data);
       }
       $numProcessed++;
@@ -917,7 +913,7 @@ class Tasks extends CI_Controller {
       $data['reply_to']['email_address']  = 'support@hiretheworld.com';
       $data['reply_to']['name'] = 'HiretheWorld Team';
       $data['signature'] = notification::$_CUSTOM_SIGNATURE;
-
+      $data['email_type'] = 126;
       sendMassEmail('emails/payment-method-expiring', $data);
 
       $numProcessed++;
@@ -1016,7 +1012,7 @@ class Tasks extends CI_Controller {
       $data['reply_to']['email_address']  = 'support@hiretheworld.com';
       $data['reply_to']['name'] = 'HiretheWorld Team';
       $data['signature'] = notification::$_CUSTOM_SIGNATURE;
-
+      $data['email_type'] = 127;
       sendMassEmail('emails/payment-method-expired', $data);
 
       $numProcessed++;
@@ -1276,7 +1272,7 @@ class Tasks extends CI_Controller {
       $data['reply_to']['email_address']  = 'support@hiretheworld.com';
       $data['reply_to']['name'] = 'HiretheWorld Team';
       $data['signature'] = notification::$_CUSTOM_SIGNATURE;
-
+      $data['email_type'] = 128;
       sendMassEmail('emails/payment-method-added', $data);
       $numProcessed++;
       $this->subscription->remove($this->subscription->id);

@@ -604,6 +604,13 @@ class PaymentMethod extends BaseModel
       return false;
     }
 
+    // We never call chargeProfile on paypal payment methods. Because we need to
+    // handle paypal payments inside the controller.
+    if( $this->type()->code == 'PP' )
+    {
+      return false;
+    }
+
     // If $amount + $this->queued == 0, return false because there is
     // nothing to charge.
     if ($amount + $this->queued <= 0)
@@ -1233,11 +1240,11 @@ class PaymentMethod extends BaseModel
 
           if($job->isFixed())
           {
-            $message = '#jobs ' . money($job->budget, true) . ' ' . $job->title .' '. $this->bitly->shorten(createFreelanceJobURL($job)) .'#' . preg_replace('/[^a-z0-9]/i', '', $job->subcategory()->name);
+            $message = '#jobs ' . money($job->budget, true) . ' ' . $job->title .' '. $this->bitly->shorten(createFreelanceJobURL($job)) .'#' . preg_replace('/[^a-z0-9]/i', '', $job->category()->name);
           }
           else
           {
-            $message = '#jobs ' . $job->terms() . ' ' . $job->title . ' ' . $this->bitly->shorten(createFreelanceJobURL($job)) . '#' . preg_replace('/[^a-z0-9]/i', '', $job->subcategory()->name);
+            $message = '#jobs ' . $job->terms() . ' ' . $job->title . ' ' . $this->bitly->shorten(createFreelanceJobURL($job)) . '#' . preg_replace('/[^a-z0-9]/i', '', $job->category()->name);
           }
 
           tweet('projects', $message);

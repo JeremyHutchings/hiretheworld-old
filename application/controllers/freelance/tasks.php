@@ -160,11 +160,13 @@ class Tasks extends CI_Controller {
                 if( $this->job->owner_id == $this->Subscription->user_id )
                 {
                   $data['subject'] = 'Update for "' . $this->job->title . '"';
+                  $data['email_type'] = 112;
                   sendMassEmail('emails/batch-job-activity-owner', $data);
                 }
                 else
                 {
                   $data['subject'] = 'New Comments on "' . $this->job->title . '"';
+                  $data['email_type'] = 112;
                   sendMassEmail('emails/batch-job-activity', $data);
                 }
               }
@@ -263,7 +265,7 @@ class Tasks extends CI_Controller {
             $data['user'] = $this->HTW_User;
             $data['job'] = $this->job;
             $data['subject'] = 'Reply to comment for: ' . $this->job->_html->title;
-
+            $data['email_type'] = 113;
             sendMassEmail('emails/batch-comment-reply', $data);
           }
         }
@@ -321,7 +323,7 @@ class Tasks extends CI_Controller {
         $data['log_data'] = $logdata;
         $data['comment'] = $this->comment;
         $data['subject'] = 'New message in your clarification board for "' . $this->job->_html->title . '"';
-
+        $data['email_type'] = 114;
         sendMassEmail('emails/batch-job-first-comment', $data);
 
         //remove the subscription after we send the email.
@@ -371,7 +373,7 @@ class Tasks extends CI_Controller {
         $data['signature'] = notification::$_CUSTOM_SIGNATURE;
         $data['exclude_footer'] = true;
         $data['exclude_header'] = true;
-
+        $data['email_type'] = 115;
         sendMassEmail('emails/job-draft-saved', $data);
       }
       $processed_subscriptions++;
@@ -419,7 +421,7 @@ class Tasks extends CI_Controller {
         $data['exclude_header'] = true;
         $data['job'] = $this->contract->job();
         $data['user'] = $this->HTW_User;
-
+        $data['email_type'] = 116;
         sendMassEmail('emails/how-to-get-hired', $data);
       }
       $this->Subscription->remove($this->Subscription->id);
@@ -466,7 +468,7 @@ class Tasks extends CI_Controller {
             $data['numberOfApplicants'] = $this->job->numberOfCandidates('applied');
             $data['job'] = $this->job;
             $data['user'] = $this->HTW_User;
-
+            $data['email_type'] = 117;
             sendMassEmail('emails/job-applicant-reminder', $data);
           }
           $this->Subscription->setProcessed(true);
@@ -495,7 +497,7 @@ class Tasks extends CI_Controller {
             $data['exclude_header'] = true;
             $data['job'] = $this->job;
             $data['user'] = $this->HTW_User;
-
+            $data['email_type'] = 118;
             sendMassEmail('emails/candidate-tips', $data);
           }
         }
@@ -540,7 +542,7 @@ class Tasks extends CI_Controller {
           $data['numberOfApplicants'] = $this->job->numberOfCandidates('applied');
           $data['job'] = $this->job;
           $data['user'] = $this->HTW_User;
-
+          $data['email_type'] = 119;
           sendMassEmail('emails/job-expiry-reminder', $data);
         }
         $this->Subscription->remove($this->Subscription->id);
@@ -586,7 +588,7 @@ class Tasks extends CI_Controller {
           $data['job'] = $this->job;
           $data['user'] = $this->HTW_User;
           $data['expired'] = true;
-
+          $data['email_type'] = 120;
           sendMassEmail('emails/job-expiry-reminder', $data);
         }
       }
@@ -743,6 +745,7 @@ class Tasks extends CI_Controller {
         $data['assignment'] = $this->assignment;
         $data['bill_amount'] = $bill_amount->billable;
         $data['bill_time'] = $invoice_time;
+        $data['email_type'] = 121;
         sendMassEmail('emails/freelance-auto-bill-employer', $data);
 
         // EMAIL THE FREELANCER
@@ -751,6 +754,7 @@ class Tasks extends CI_Controller {
         $data['assignment'] = $this->assignment;
         $data['bill_amount'] = $bill_amount->billable;
         $data['bill_time'] = $invoice_time;
+        $data['email_type'] = 122;
         sendMassEmail('emails/freelance-auto-bill-freelancer', $data);
 
         $processed_objects++;
@@ -852,10 +856,12 @@ class Tasks extends CI_Controller {
     if( count($failed_invoices) )
     {
       $this->load->helper('email');
+      $data['user']->email_address = new stdClass;
       $data['user']->email_address = (ENVIRONMENT == 'production') ? 'moderation@hiretheworld.com' : 'htw-moderation@mailinator.com';
       $data['subject'] = 'Ledger Autobill Fund Failed';
       $data['invoices'] = $failed_invoices;
       $data['view'] = 'emails/admin/auto-bill-fail';
+      $data['email_type'] = 94;
       sendEmail($data);
     }
 
@@ -907,6 +913,7 @@ class Tasks extends CI_Controller {
       $data['subject'] = 'Ledger Autobill Fund Transfer Failed';
       $data['invoices'] = $failed_invoices;
       $data['view'] = 'emails/admin/auto-bill-fail';
+      $data['email_type'] = 94;
       sendEmail($data);
     }
 
@@ -964,7 +971,7 @@ class Tasks extends CI_Controller {
     //   $other_keywords.= ' '.$skill->name;
     // }
 
-    $this->keyword_generator->generateKeywordList($job->title, $other_keywords, $job->subcategory()->name);
+    $this->keyword_generator->generateKeywordList($job->title, $other_keywords, $job->category()->name);
   }
 
 }

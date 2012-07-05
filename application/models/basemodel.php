@@ -100,7 +100,7 @@ class BaseModel extends CI_Model
    */
   protected static function checkId( $object )
   {
-    if( $object instanceof BaseModel )
+    if( $object instanceof BaseModel || $object instanceof HTMLEscapeWrapper )
     {
       if( $object->exists() )
         return $object->getPK();
@@ -205,7 +205,7 @@ class BaseModel extends CI_Model
 
     $filters = $this->prepareFilters( $conditions );
     $query = $this->db->where( $filters['filter'] )->order_by($this->_pk, 'asc')->get( $this->_table );
-    if( $force or $query and $query->num_rows() === 1)
+    if( $query && ($force || $query->num_rows() === 1) )
     {
       $this->populate( $query->row_array() );
       return $this;
@@ -310,15 +310,16 @@ class BaseModel extends CI_Model
    *
    * @param {array} $conditions : filters
    * @param {string} $field : a table field to count. Set to 'id' by default
+   * @param {boolean} $force : this flag forces the function to use an uncached value
    *
    * @return {integer}
    */
-  public function count( $conditions = null, $field = null )
+  public function count( $conditions = null, $field = null, $force = false )
   {
     $field = (is_null($field)) ? $this->_pk : $field;
     $filter = $this->prepareFilters( $conditions );
     $index = 'count'.$filter['key'];
-    if ( !isset($this->_custom_vars[$index]) )
+    if ( !isset($this->_custom_vars[$index]) || $force )
     {
       foreach ( $filter['filter'] as $name => $value )
       {
@@ -342,7 +343,7 @@ class BaseModel extends CI_Model
    *   table name
    *   primary key value
    *   and provided arguments
-   *   
+   *
    * @return {string] unique index
    */
   public function createIndex()
@@ -402,7 +403,7 @@ class BaseModel extends CI_Model
       }
 
       // Generate comma-separated list of fields
-      if( empty($fields) ) 
+      if( empty($fields) )
         $fields = $this->_table.'.*';
       elseif( is_array($fields) )
       {

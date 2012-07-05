@@ -250,21 +250,7 @@ class HTW_User extends BaseModel
 
     $ci = &get_instance();
 
-    // Expert category & subcategory
-    if ( isset($conditions['subcategory_id']) )
-    {
-      $ci->db->join('users_subcategories', 'users.id = users_subcategories.user_id');
-      $conditions['users_subcategories.subcategory_id'] = $conditions['subcategory_id'];
-      unset($conditions['subcategory_id']);
-    }
-    elseif ( isset($conditions['category_id']) )
-    {
-      $ci->db->join('users_subcategories', 'users.id = users_subcategories.user_id');
-      $ci->db->join('subcategories', 'subcategories.id = users_subcategories.subcategory_id');
-      $conditions['subcategories.category_id'] = $conditions['category_id'];
-      unset($conditions['category_id']);
-    }
-    elseif ( isset($conditions['promo_code_id']) )
+    if ( isset($conditions['promo_code_id']) )
     {
       $ci->db->join('users_promo_codes', 'users.id = users_promo_codes.user_id');
       $conditions['users_promo_codes.promo_code_id'] = $conditions['promo_code_id'];
@@ -787,19 +773,9 @@ class HTW_User extends BaseModel
     if( !isset($this->_custom_vars[$index]) )
     {
       $method = $this->primaryPaymentMethod();
-      $this->_custom_vars[$index] = $method->isVerified();
+      $this->_custom_vars[$index] = $method->isVerified() && $method->type()->code != 'PP';
     }
     return $this->_custom_vars[$index];
-  }
-
-  /**
-   * returns true if this user is a verified employer
-   *
-   * @return bool
-   */
-  public function isVerifiedEmployer()
-  {
-    return $this->hasVerifiedPaymentMethod();
   }
 
   /**
@@ -950,6 +926,9 @@ class HTW_User extends BaseModel
 
     $amount = Ledger::roundExternal($amount);
 
+    if(!isset($params['email']))
+      $params['email'] = $this->email_address;
+
     // create amounts
     // - amount1 must be at least 0.20
     // - ratio should be <= 0.5
@@ -964,6 +943,11 @@ class HTW_User extends BaseModel
     }
 
     $amount2 = Ledger::roundExternal($amount - $amount1);
+
+    if (is_numeric($params['country_code']) && is_numeric($params['area_code']) && is_numeric($params['number']))
+    {
+      $params['phone'] = $params['country_code'] . '-' . $params['area_code'] . '-' . $params['number'];
+    }
 
     // charge card
     $ci = &get_instance();
@@ -1042,6 +1026,7 @@ class HTW_User extends BaseModel
       $avs_addr_match = (!$avs_addr_match) ? false : (array_key_exists('avsAddrMatch', $result) && ($result['avsAddrMatch'] == 1));
       $avs_postal_match = (!$avs_postal_match) ? false : (array_key_exists('avsPostalMatch', $result) && ($result['avsPostalMatch'] == 1));
 
+      $payment_method = new stdClass;
       $payment_method->avs_addr_match = ($avs_addr_match) ? 1 : 0;
       $payment_method->avs_postal_match = ($avs_postal_match) ? 1 : 0;
 
@@ -1351,12 +1336,12 @@ class HTW_User extends BaseModel
     {
       $this->load->model('country');
 
+      // full names are split such that last word is last name, and rest is first name
       if(!empty($name) && empty($this->first_name) && empty($this->last_name))
       {
-        $name = explode( ' ', $name, 2 );
-        $this->first_name = $name[0];
-        if( count( $name ) > 1 )
-          $this->last_name = $name[1];
+        $this->first_name = implode(' ',explode(' ', $name, -1));
+        $name = explode(' ', $name);
+        $this->last_name = array_pop($name);
       }
       if(!empty($country) && !$this->address()->country()->exists())
       {
@@ -2090,7 +2075,7 @@ class HTW_User extends BaseModel
    *
    * @return array : stdClass (users JOIN fr_users)
    */
-  public function contractors($condition, $subcategory, $page = null)
+  public function contractors($condition, $page = null)
   {
     if(is_array($condition))
       $index = '_contractors_'.arrayToUniqueString($condition).'_'.$page;
@@ -2104,13 +2089,7 @@ class HTW_User extends BaseModel
       if( !isNull($condition) )
         $this->db->where($condition, '', false);
 
-      if ($subcategory)
-      {
-        $this->db->select('users.*, users_badges.badge_id, if ((subcategories.id in ('.implode(', ', $subcategory).')), 1, 0) sorting', false);
-        $this->db->order_by('sorting', 'desc');
-      }
-      else
-        $this->db->select('users.*, users_badges.badge_id');
+      $this->db->select('users.*, users_badges.badge_id');
 
       $this->$index = $this->db
         ->join('users_subcategories', 'users_subcategories.user_id=users.id', 'left')
@@ -2169,18 +2148,6 @@ class HTW_User extends BaseModel
       $this->_custom_vars[$index] = true;
     }
     return $this->$index;
-  }
-
-  /**
-   * Replaces the user's previously listed subcategories with the subcategories in $subcategories
-   *
-   * @param array $subcategories : Integer; a list of subcategory_ids
-   */
-  public function saveSubcategories($subcategories)
-  {
-    $this->db->delete('users_subcategories', 'user_id = '.$this->id);
-    foreach($subcategories as $subcategory)
-      $this->db->insert('users_subcategories', array('user_id'=>$this->id, 'subcategory_id'=>$subcategory));
   }
 
   /**
@@ -2824,23 +2791,6 @@ class HTW_User extends BaseModel
   }
 
   /**
-   * Returns the subcategories the user belongs to.
-   * If $category is set, the subcategories must belong to $category to be returned.
-   *
-   * @param category object $category
-   *
-   * @return array : stdClass (subcategories)
-   */
-  public function subcategories($category=null)
-  {
-    if( isset($category) )
-      $this->db->where('subcategories.category_id = '.$category->id);
-    $this->_subcategories = $this->db->select('subcategories.*')->join('users_subcategories', 'users_subcategories.subcategory_id = subcategories.id')->where('users_subcategories.user_id = '.$this->id)->get('subcategories')->result();
-    $this->_custom_vars['_subcategories'] = true;
-    return $this->_subcategories;
-  }
-
-  /**
    * saves the user's interests into the users table
    */
   public function saveInterests()
@@ -2935,8 +2885,6 @@ class HTW_User extends BaseModel
   {
     switch ($profile)
     {
-    case 'categories':
-      return ( count($this->categories()) > 0 );
     case 'skills':
       return ( count($this->skills()) > 1 );
     case 'employment':
@@ -3156,58 +3104,6 @@ class HTW_User extends BaseModel
   {
     $this->db->delete('users_skills', 'user_id = '.$this->id.' AND skill_id = '.$skill_id);
     $this->updateProfileCompleteness();
-  }
-
-  /**
-   * Returns the categories this user belongs in.
-   * The result will be through joining on 'subcategories' if $type is
-   * 'subcategories'.  Otherwise result will be through joining on
-   * 'skills'.
-   *
-   * If $this->id is not currently available, return the empty array.
-   *
-   * @param string $type : Default 'subcategory'.
-   * @return array : stdClass (categories)
-   */
-  public function categories($type='subcategory')
-  {
-    if (empty($this->id))
-    {
-      return array();
-    }
-
-    if( !isset($this->_custom_vars['_categories']) or !isset($this->_custom_vars['_categories_type']) or $this->_custom_vars['_categories_type'] != $type )
-    {
-      if( $type == 'subcategory' )
-        $this->_categories = $this->db->select('categories.*')->join('subcategories', 'subcategories.category_id=categories.id')->join('users_subcategories', 'users_subcategories.subcategory_id = subcategories.id')->where('users_subcategories.user_id = '.$this->id)->group_by('categories.id')->get('categories')->result();
-      else
-        $this->_categories = $this->db->select('categories.*')->join('skills', 'skills.category_id=categories.id')->join('users_skills', 'users_skills.skill_id = skills.id')->where('users_skills.user_id = '.$this->id)->group_by('categories.id')->get('categories')->result();
-      $this->_custom_vars['_categories'] = true;
-      $this->_custom_vars['_categories_type'] = $type;
-    }
-
-    return $this->_categories;
-  }
-
-  /**
-   * Returns 'true' if the user has $object. Currently, $object has to be a subcategory object.
-   * Returns 'false' if $object is not a subcategory object.
-   *
-   * @param object $object : The code currently supports the case where $object's class is 'subcategory'
-   *
-   * @return boolean
-   */
-  public function has($object)
-  {
-    switch( strtolower(get_class($object)) )
-    {
-    case 'subcategory':
-      return $this->db->where('subcategory_id = '.$object->id.' AND user_id = '.$this->id)->get('users_subcategories')->num_rows() == 1;
-      break;
-    default:
-      return false;
-      break;
-    }
   }
 
   /**
@@ -4131,10 +4027,9 @@ class HTW_User extends BaseModel
         $name = $this->input->post('cardOwner');
         if(empty($this->first_name) && empty($this->last_name) && !empty($name))
         {
-          $name = explode( ' ', $name, 2 );
-          $this->first_name = $name[0];
-          if( count( $name ) > 1 )
-            $this->last_name = $name[1];
+          $this->first_name = implode(' ',explode(' ', $name, -1));
+          $name = explode(' ', $name);
+          $this->last_name = array_pop($name);
         }
 
         $this->user_name = $this->generateUsername();
@@ -4187,9 +4082,13 @@ class HTW_User extends BaseModel
             $data['view'] = 'emails/new-user';
             $data['temp_password'] = $password;
             $data['user_name'] = $this->user_name;
+            $data['email_type'] = 101;
           }
           else
+          {
             $data['view'] = 'emails/confirmation';
+            $data['email_type'] = 100;
+          }
           sendEmail($data);
 
           //Log that confirmation email was sent

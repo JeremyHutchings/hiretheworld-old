@@ -57,6 +57,8 @@ class Jobs extends CI_Controller {
 
   public function view($id, $filter = 'description')
   {
+    $this->load->model('contract_terms', 'terms', true);
+
     $this->job->read($id);
 
     if( $this->job->deleted and !$this->auth_user->isAdministrator() )
@@ -87,7 +89,7 @@ class Jobs extends CI_Controller {
       $this->load->helper('string_helper');
       $this->load->helper('text');
 
-      $cat = ($this->job->subcategory()->category()->id == 41) ? 'Other Custom' : $this->job->subcategory()->category()->name;
+      $cat = ($this->job->category_id == 41) ? 'Other Custom' : $this->job->category()->name;
       $title = $this->job->title;
       $string = $title . ' - ' . $cat . ' Projects';
 
@@ -124,7 +126,6 @@ class Jobs extends CI_Controller {
     if( $this->terms->exists() && $this->terms->application()->canView($this->auth_user->id) )
     {
       $application = $this->terms->application();
-      //$data['terms'] = $this->terms;
       $data['term_id'] = $this->terms->id;
       $data['icon'] = $this->terms->getTypeIcon();
       $data['job_type'] = $this->terms->job_type;
@@ -133,7 +134,7 @@ class Jobs extends CI_Controller {
       $data['workload'] = (isset($this->terms->workload) && $this->terms->workload != 0 ) ? $this->terms->workload : 'Not set';
       $data['unit_name'] = $this->terms->getUnitName();
       $data['interval'] = $this->terms->interval;
-      $data['deadline'] = date('M j, Y g:ia', strtotime($this->terms->estimated_end_date));
+      $data['deadline'] = empty($this->terms->estimated_end_date) ? 'Not specified'  : date('M j, Y g:ia', strtotime($this->terms->estimated_end_date));
       $data['timeline'] = contract_terms::$_TIMELINE_SETTINGS[$this->terms->project_timeline];
       $data['side'] = ($this->terms->user_id == $application->employer_id) ? 'employer' : 'freelancer';
       $data['date'] = date('M j, g:ia', strtotime($this->terms->date));
@@ -252,7 +253,7 @@ class Jobs extends CI_Controller {
     $step = $this->input->get('step');
     $clear_cookie = $this->input->get('clear_old_job');
 
-    // If the id is numeric, then we're ediding
+    // If the id is numeric, then we're editing
     // If current user is undefined, then we are posting a new project
     if( $this->auth_user->exists() and is_numeric( $id ) )
     {
@@ -349,8 +350,8 @@ class Jobs extends CI_Controller {
     $this->load->model('budget_types');
     $this->load->model('paymentmethod');
 
-    if ( is_null($category_id) and is_numeric($this->job->subcategory()->category_id) )
-      $category_id = $this->job->subcategory()->category_id;
+    if ( is_null($category_id) and is_numeric($this->job->category_id) )
+      $category_id = $this->job->category_id;
 
     $data['balance_credits'] = $balance_credit;
     $data['total'] = $total;
@@ -443,6 +444,289 @@ class Jobs extends CI_Controller {
     }
   }
 
+  /**
+   * New version of Path to Hired
+   *
+   * @param  numeric $id           If we're editing a job, this is the job id
+   * @param  numeric $skill_id    The id of the skill to prepopulate information from
+   *
+   */
+  public function new_job( $id = null, $skill_id = null)
+  {
+    $step = $this->input->get('step');
+    $clear_cookie = $this->input->get('clear_old_job');
+
+    if( $id == 0 )
+    {
+      $id = null;
+    }
+
+    // If the id is numeric, then we're editing
+    // If current user is undefined, then we are posting a new project
+    if( $this->auth_user->exists() and is_numeric( $id ) )
+    {
+      $this->job->read( $id );
+      if( !$this->auth_user->owns($this->job) )
+      {
+        $this->session->set_usermsg(4, 'Please log in as this project\'s employer before editing it.');
+        redirect('freelance/jobs/'.$this->job->id, true);
+        return;
+      }
+    }
+
+    // Retrieve cookie information, if you can find it
+    $cookie = $this->input->cookie('htw_freelance_job');
+    if( !$this->job->exists() and $cookie and $cookie_job = pre_ci_decode_decrypt_object( $cookie ) )
+    {
+      $this->job->read( $cookie_job->id );
+
+      if( $this->job->deleted )
+        $this->job->clear();
+
+      // If there actually is a job that corresponds to their cookies, then display a message ...
+      if( $this->job->exists() and !$step and !$clear_cookie )
+      {
+        $message = "<strong>We've saved the last project description you were working on. Would you like to continue editing it?</strong>";
+        $buttons = json_encode
+        (
+          array
+          (
+            'no' => array('text' => 'No thanks!', 'onclick' => 'window.location="'.site_url('freelance/jobs/new_job/0/'.$skill_id.'?clear_old_job=1', true).'"'),
+            'yes' => array('text' => 'YES, that\'s awesome!', 'onclick' => 'window.location="'.site_url('freelance/jobs/new_job/'.$this->job->id.'/'.$skill_id.'?step='.$cookie_job->step, true).'"')
+          )
+        );
+        $this->session->set_fallr('info', $message, $buttons);
+      }
+    }
+
+    // If we're starting with no step get parameter, then assume it's the first step.
+    // Also make sure the job object is blank. Also clear the job, if we're clearing
+    // an old cookie, and set the expiry of the cookie to 0.
+    if( $step === false or $clear_cookie )
+    {
+      $this->job->clear();
+      $step = 1;
+      if( $clear_cookie )
+      {
+        $job_cookie_name = 'htw_freelance_job';
+        $job_cookie_expire = 0;
+        $cookie_object->id = 0;
+        $job_cookie = pre_ci_encode_encrypt_object( $cookie_object );
+        $res = setcookie($job_cookie_name, $job_cookie, time() + $job_cookie_expire, '/');
+        redirect('freelance/projects/new/0/'.$skill_id);
+      }
+    }
+
+    if(is_numeric($skill_id))
+    {
+      $skill = $this->load->model_temp('skill', true);
+      $skill->read($skill_id);
+      $skill_name = $skill->name;
+      $category_id = $skill->category_id;
+    }
+    else
+    {
+      $skill_name = "";
+      if($this->job->exists())
+        $category_id = $this->job->category_id;
+      else
+        $category_id = 0;
+    }
+
+    // Initialize the budget types and the features
+    $this->job->initialize( $this->job->budget_type_id );
+
+    // Calculate the user's existing credits, if user is logged in
+    if( $this->auth_user->loggedIn() )
+    {
+      $this->load->model_only('ledger');
+      $balance_credit = Ledger::userBalance($this->auth_user->id);
+      if ( $balance_credit <= 0 )
+        $balance_credit = 0; // if balance_credit is over 0, that means there are credits to be applied.
+    }
+    else
+      $balance_credit = 0;
+
+    $total = $this->job->amount() - $balance_credit;
+
+    // If we have to also charge for the deposit, then add it
+    // to the amount
+    $this->load->model('budget_types', 'budgetType', true);
+    $this->budgetType->read( $this->job->budget_type_id );
+    if( $this->budgetType->amount() > $this->job->adminFee() )
+      $total += $this->budgetType->deposit;
+
+    // If the total falls below zero, because we have too
+    // many HTW credits, then just set the total to zero
+    if( $total < 0 )
+      $total = 0;
+
+    if (
+      ($this->budgetType->deposit > $total) &&
+      (count($this->auth_user->paymentMethods('active')) === 0) &&
+      (count($this->auth_user->paymentMethods('inProgress')) === 0) &&
+      !$this->auth_user->canVerifyBalance($total) )
+    {
+      $total = $this->budgetType->deposit;
+    }
+
+    $this->load->model('file');
+    $this->load->model('budget_types');
+    $this->load->model('paymentmethod');
+
+    if ( is_null($category_id) and is_numeric($this->job->category_id) )
+      $category_id = $this->job->category_id;
+
+    $data['skill_name'] = $skill_name;
+    $data['balance_credits'] = $balance_credit;
+    $data['total'] = $total;
+    $data['fileObj'] = $this->file;
+    $data['paymentMethodObj'] = $this->paymentmethod;
+    $data['budgetTypeObj'] = $this->budget_types;
+    $data['step'] = $step;
+    $data['heard_about_us'] = prepare_for_dropdown( htw_user::heardAboutSources(), 'name', 'id' );
+    $data['categories'] = $this->categories();
+    $data['category_id'] = $category_id;
+    $data['durations'] = $this->durations();
+    $data['workloads'] = $this->workloads();
+    $data['skills'] = $this->skills();
+    $data['job'] = $this->job;
+    $data['job_types'] = $this->job_types();
+    $this->load->model_only('paymentmethod');
+    $data['months'] = prepare_for_dropdown(paymentmethod::$_MONTHS);
+    $data['years'] = array();
+    $data['years'][''] = 'Select One ...';
+    for( $i = 0; $i <= 10; $i++ )
+    {
+      $year = date('y') + $i;
+      $data['years'][$year] = date('Y') + $i;
+    }
+
+    $this->load->model_only('contract');
+    $this->load->model('country');
+    $this->load->model('province');
+    $data['countries'] = prepare_for_dropdown( $this->country->all('object', array('name'=>'ASC')), 'name', 'code' );
+    $data['showOlark'] = true;
+
+    $data['duration_types'] = $this->durations();
+    $data['workload_types'] = $this->workloads();
+    $data['view'] = 'jobs/new_job_form';
+
+    $data['assets'] = get_assets('freelance/jobs/new_job');
+    $data['page_title'] ='Post a New Project' ;
+    $data['page_description'] = '';
+    $data['light_header_footer'] = true;
+
+    $this->load->library('recaptcha');
+    $this->lang->load('recaptcha');
+
+    // If we're on production use the secure connection
+    //$data['captcha'] = $this->recaptcha->get_html('en', $this->input->server('HTTPS'));
+
+    // If we are on step 1, then put the
+    // google conversion code in
+//    if( $step == 1 )
+//      $this->session->set_flashdata('head_top_code', self::getConversionCode('home-to-post-a-job'));
+
+    $this->load->view('includes/main', $data);
+  }
+
+  public function new_job_account_information($job_id = null)
+  {
+    // Send them back to the first page if they are not logged or there is no job id
+    if(!$this->auth_user->exists())
+    {
+      $this->session->set_usermsg(4, "You are not logged in.");
+      redirect(site_url('freelance/jobs/new_job'));
+      return;
+    }
+
+    if(empty($job_id))
+    {
+      $this->session->set_usermsg(4, "No job specified.");
+      redirect(site_url('freelance/jobs/new_job'));
+      return;
+    }
+
+    $this->load->model('job');
+    $this->load->model_only('ledger');
+    $this->load->model('budget_types');
+    $this->load->model('country');
+    $this->load->model('province');
+    $this->load->model('paymentMethod');
+
+    $this->job->read($job_id);
+
+    // If this job doesn't exist or they are not the owner of the job redirect to first page
+    if(!$this->job->exists())
+    {
+      $this->session->set_usermsg(4, "The specified job does not exist.");
+      redirect(site_url('freelance/jobs/new_job'));
+      return;
+    }
+
+    if(!$this->auth_user->owns($this->job))
+    {
+      $this->session->set_usermsg(4, "You do not own the specified job.");
+      redirect(site_url('freelance/jobs/new_job'));
+      return;
+    }
+
+    if($this->job->status != Job::$_STATUS['draft'])
+    {
+      $this->session->set_usermsg(4, "The job specified is not a draft.");
+      redirect(site_url('freelance/jobs/new_job'));
+      return;
+    }
+
+    // Does the user have email and country or do we need to ask for them
+    $needsEmail = empty($this->auth_user->email_address);
+    $needsCountry = empty($this->auth_user->address()->country);
+
+    // Load project budget_type and get the cost
+    $this->budget_types->read($this->job->budget_type_id);
+    $total = $this->budget_types->amount();
+
+    // Calculate the user's existing credits, if user is logged in
+    // A positive balance indicates that the user has credits they could use
+    $balance_credit = Ledger::userBalance($this->auth_user->id);
+    if ( $balance_credit <= 0 ) $balance_credit = 0;
+
+    // How much does the freelancer owe
+    $amount = $total - $balance_credit;
+    $needsToPay = $amount > 0;
+
+    $hasPaymentMethod = count($this->auth_user->paymentMethods()) > 0;
+
+    // Do we need information from the user. If not let's start the project
+    if( !$needsToPay &&
+      // Registration Form
+      !(empty($this->auth_user->email_address) || !$this->auth_user->address()->country()->exists() || empty($this->auth_user->address()->phone_number) || empty($this->auth_user->first_name) || empty($this->auth_user->last_name)))
+    {
+      redirect('freelance/jobs/pay/'.$this->job->id);
+      return;
+    }
+
+    $data['needsEmail'] = $needsEmail;
+    $data['needsCountry'] = $needsCountry;
+    $data['needsToPay'] = $needsToPay;
+    $data['total'] = $total;
+    $data['credits'] = $balance_credit;
+    $data['fee'] = $this->budget_types->fee;
+    $data['deposit'] = $this->budget_types->deposit;
+    $data['hasPaymentMethod'] = $hasPaymentMethod;
+    $data['job_id'] = $job_id;
+    $data['budgetType'] = $this->budget_types;
+    $data['job'] = $this->job;
+
+    $data['view'] = 'jobs/new_job_account_information';
+    $data['assets'] = get_assets('freelance/jobs/new_job_account_information');
+    $data['page_title'] ='Set Your Account Information' ;
+    $data['page_description'] = '';
+    $data['light_header_footer'] = true;
+    $this->load->view('includes/main', $data);
+  }
+
   public function save()
   {
     /*
@@ -477,6 +761,15 @@ class Jobs extends CI_Controller {
     }
 
     $this->job->populate( $this->input );
+
+    // Unset private if the checkbox wasn't submitted and we're on step 1 and we
+    // still haven't set the field on the job
+    // old P2H uses radio buttons and the new P2H has a checkbox for the private flag
+
+    if( !$this->input->post('private') && empty($this->job->private) )
+    {
+      $this->job->private = 0;
+    }
 
     if( $this->auth_user->loggedIn() and !$this->job->owner()->exists())
       $this->job->owner_id = $this->auth_user->id;
@@ -697,6 +990,8 @@ class Jobs extends CI_Controller {
       $data['job']['total'] = money( $total );
       $data['job']['tax'] = money( $tax );
       $data['user']['existing_credits'] = money( - $balance_credit );
+
+      $data['job']['skills'] = extract_subelements_from_array($this->job->skills(), 'name');
     }
     else
     {
@@ -711,12 +1006,14 @@ class Jobs extends CI_Controller {
   /**
    * This function posts the job
    * If there is a fee for posting the job
-   * it must go through CC validation and payment
+ * it must go through CC validation and payment
    *
-   * @param  [type] $id [description]
+   * @param  int $id The job id for which the user is paying
+   * @param  boolean $ajax Is this an ajax request
+   * @param  boolean $new Are we coming from the new P2H1
    * @return [type]
    */
-  public function pay($id, $ajax = false)
+  public function pay($id, $ajax = 'false', $newP2H1 = 'false')
   {
     $this->job->read( $id );
 
@@ -738,6 +1035,21 @@ class Jobs extends CI_Controller {
       $cookie_object->id = 0;
       $job_cookie = pre_ci_encode_encrypt_object( $cookie_object );
       $res = setcookie($job_cookie_name, $job_cookie, time() + $job_cookie_expire, '/');
+    }
+
+    // Saving user's contact info if necessary
+    if( $this->input->post('save_user_info') )
+    {
+      $this->load->helper('user_helper');
+      if( !processUserInfo() )
+      {
+        $this->session->set_usermsg(4, 'There was a problem saving your details!');
+        if($newP2H1 == 'false')
+          redirect('freelance/jobs/create/'.$this->job->id.'/?step=3', true);
+        else
+          redirect('freelance/jobs/new_job_account_information/'.$this->job->id.'/', true);
+        return;
+      }
     }
 
     // deposit amount is used to determine how much to transfer into
@@ -823,17 +1135,17 @@ class Jobs extends CI_Controller {
 
           $this->session->set_flashdata('body_bottom_code', self::getConversionCode('p2h-completion', $this->job));
 
-          $this->session->add_event('Post Project', array('Category' => $this->job->subcategory()->category()->name, 'Subcategory' => $this->job->subcategory()->name, 'Job Type' => $this->job->type(), 'Amount' => $this->job->budget ) );
+          $this->session->add_event('Post Project', array('Category' => $this->job->category()->name, 'Job Type' => $this->job->type(), 'Amount' => $this->job->budget ) );
         }
         else
         {
-          if($ajax)
+          if($ajax != 'false')
           {
             $data['response'] = false;
             $data['rejected'] = true;
             $data['data'] = json_encode($data);
             $this->load->view('ajax-response', $data);
-            exit;
+            return;
           }
           elseif (Ledger::$_duplicate_CC)
           {
@@ -842,8 +1154,11 @@ class Jobs extends CI_Controller {
           else
           {
             $this->session->set_usermsg(4, 'Sorry, your card was not accepted. You may try again. If you encounter an error again, please contact us via phone (1-888-771-9675) or email (support@hiretheworld.com).');
-            redirect('freelance/jobs/create/'.$this->job->id.'/?step=3', true);
-            exit;
+            if($newP2H1 == 'false')
+              redirect('freelance/jobs/create/'.$this->job->id.'/?step=3', true);
+            else
+              redirect('freelance/jobs/new_job_account_information/'.$this->job->id.'/', true);
+            return;
           }
         }
 
@@ -863,6 +1178,7 @@ class Jobs extends CI_Controller {
           $email_data['paymentConfident'] = $payment_confidence;
           $email_data['view'] = 'emails/admin/new-job-posted';
           $this->job->logClassMessage($this->job->status, 'No payment method');
+          $email_data['email_type'] = 93;
           sendEmail($email_data, false);
         }
       }
@@ -879,7 +1195,7 @@ class Jobs extends CI_Controller {
       $data['response'] = true;
       $data['rejected'] = false;
 
-      if ($ajax)
+      if ($ajax != 'false')
       {
         $data['data'] = json_encode($data);
         $this->load->view('ajax-response', $data);
@@ -1014,11 +1330,11 @@ class Jobs extends CI_Controller {
 
         if($this->job->isFixed())
         {
-          $message = '#jobs ' . money($this->job->budget, true) . ' ' . $this->job->title .' '. $this->bitly->shorten(createFreelanceJobURL($this->job)) .' '. '#' . preg_replace('/[^a-z0-9]/i', '', $this->job->subcategory()->name);
+          $message = '#jobs ' . money($this->job->budget, true) . ' ' . $this->job->title .' '. $this->bitly->shorten(createFreelanceJobURL($this->job)) .' '. '#' . preg_replace('/[^a-z0-9]/i', '', $this->job->category()->name);
         }
         else
         {
-          $message = '#jobs ' . $this->job->terms() . ' ' . $this->job->title .' '. $this->bitly->shorten(createFreelanceJobURL($this->job)) .' '. '#' . preg_replace('/[^a-z0-9]/i', '', $this->job->subcategory()->name);
+          $message = '#jobs ' . $this->job->terms() . ' ' . $this->job->title .' '. $this->bitly->shorten(createFreelanceJobURL($this->job)) .' '. '#' . preg_replace('/[^a-z0-9]/i', '', $this->job->category()->name);
         }
 
         tweet('projects', $message);
@@ -1156,16 +1472,6 @@ class Jobs extends CI_Controller {
     $this->load->view('ajax-response', $data);
   }
 
-  public function subCategories($category_id)
-  {
-    $this->load->model('category', 'category', true);
-    $this->category->read($category_id);
-    $subcategories = $this->category->subcategories(true);
-    $return = array_merge(array( array('id'=>'', 'name'=>'Select One', 'category_id'=>$category_id) ), $subcategories);
-    $data['data'] = json_encode($return);
-    $this->load->view('ajax-response', $data);
-  }
-
   public function categorySkills($category_id)
   {
     $this->load->model('skill', 'skill', true);
@@ -1178,13 +1484,13 @@ class Jobs extends CI_Controller {
   * Record the chosen social incentive
   * for a job and also apply the reward
   * Users get to pick what they want applied
-  * to their project. 
+  * to their project.
   */
   public function addIncentive()
   {
     $this->job->read( $this->input->post('job_id') );
     $this->job->initialize( $this->job->budget_type_id );
-	
+
     // If the job doesn't exists or I'm not the owner
     // I've already claimed my incentive, then I should not be here
     if( !$this->job->exists() || !$this->auth_user->owns($this->job) || $this->job->hasIncentive() )

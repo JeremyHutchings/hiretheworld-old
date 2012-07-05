@@ -23,6 +23,7 @@ margin-top:-13px;
 -webkit-border-radius:0;
 -moz-border-radius:0;
 border-radius:0;
+cursor:pointer;
 }
 
 body div .value-slider.ui-slider.ui-slider-horizontal.ui-widget.ui-widget-content.ui-corner-all {
@@ -35,7 +36,8 @@ margin-top:8px;
 }
 
 body .ui-slider-range {
-background:#000;
+background:gray;
+border-radius:6px;
 }
 
 body div .value-slider.ui-slider.ui-slider-horizontal.ui-widget.ui-widget-content.ui-corner-all:before {

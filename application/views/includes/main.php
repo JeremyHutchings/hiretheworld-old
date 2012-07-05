@@ -45,11 +45,14 @@
     <? if ( !empty( $canonical ) ) : ?>
       <link rel="canonical" href="<?= canonicalize_url($canonical) ?>" />
     <? endif ?>
-    <? if ( !empty( $rel_prev ) ) : ?>
-      <link rel="prev" href="<?= $rel_prev ?>" />
+    <? if (!empty($this->pagination)): ?>
+      <? $rel_links = $this->pagination->prev_next_links() ?>
     <? endif ?>
-    <? if ( !empty( $rel_next ) ) : ?>
-      <link rel="next" href="<?= $rel_next ?>" />
+    <? if(!empty($rel_prev) && !empty($rel_links['prev'])) : ?>
+      <link rel="prev" href="<?= $rel_links['prev'] ?>" />
+    <? endif ?>
+    <? if (!empty($rel_next) && !empty($rel_links['next'])) : ?>
+      <link rel="next" href="<?= $rel_links['next'] ?>" />
     <? endif ?>
     <? if ( !empty( $robots ) ) : ?>
       <meta name="robots" content="<?=$robots?>">
@@ -168,7 +171,7 @@
     </script>
     <? include('analytics/body_bottom.php');?>
     <? include('social-widgets/init.php'); ?>
-    <? if( ENVIRONMENT !== 'testing' && ($this->auth_user->isClient() || (!empty($showOlark) && $showOlark)) ): ?>
+    <? if( ENVIRONMENT !== 'local' && ENVIRONMENT !== 'testing' && ($this->auth_user->isClient() || (!empty($showOlark) && $showOlark)) ): ?>
       <? include('application/views/includes/olark.php'); ?>
     <? endif ?>
   </body>

@@ -1495,8 +1495,8 @@ class Users extends CI_Controller {
     $this->load->model('paymentMethod');
 
     $category_id = null;
-    if ( is_numeric($this->job->subcategory()->category_id) )
-      $category_id = $this->job->subcategory()->category_id;
+    if ( is_numeric($this->job->category_id) )
+      $category_id = $this->job->category_id;
 
     $data['category_id'] = $category_id;
     $data['cookie_name'] = $cookie_name;
@@ -1985,6 +1985,7 @@ class Users extends CI_Controller {
             $data['subject'] = 'New Payment method was added';
           $data['paymentMethod'] = $paymentMethod;
           $data['view'] = 'emails/admin/new-payment-method';
+          $data['email_type'] = 98;
           sendEmail($data, false);
         }
 
@@ -2185,6 +2186,7 @@ class Users extends CI_Controller {
           }
 
           $this->load->helper('email');
+          $data['email_type'] = 99;
           sendEmail($data, false);
         }
 
@@ -2534,6 +2536,7 @@ class Users extends CI_Controller {
       $data['user'] = $this->auth_user;
       $data['subject'] = 'HiretheWorld Confirmation Email';
       $data['view'] = 'emails/confirmation';
+      $data['email_type'] = 100;
       sendEmail($data);
       $this->auth_user->updateProfileCompleteness();
     }
@@ -2567,7 +2570,7 @@ class Users extends CI_Controller {
 
       $this->load->library('pagination');
       $config['per_page'] = 1;
-      $config['uri_segment'] = 4;
+      $config['uri_segment'] = 5;
       $config['total_rows'] = ceil($this->auth_user->countMyFreelancers(($data['deleted'] ? 1 : 0))/$freelancersPerPage);
       $config['base_url'] = site_url('users/myFreelancers/'.$tab.'/'.$filter);
       $this->pagination->initialize($config);
@@ -2908,7 +2911,7 @@ class Users extends CI_Controller {
         $address->city = $fb_address->city;
         $changed_array[] = 'city';
       }
-      if( !empty($fb_address->country) and strtolower($address->country()->name) != strtolower($fb_address->country) )
+      if( !empty($fb_address->country) and mb_strtolower($address->country()->name) != mb_strtolower($fb_address->country) )
       {
         $country->read( array('name'=>$fb_address->country) );
         $address->country_id = $country->id;

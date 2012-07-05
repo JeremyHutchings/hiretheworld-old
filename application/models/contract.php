@@ -269,7 +269,7 @@ class Contract extends BaseModel
     if ( isset($conditions['status']) )
       $conditions['status'] = self::statusFilter($conditions['status']);
 
-    return parent::count( $conditions );
+    return parent::count( $conditions, null, true );
   }
 
   /**

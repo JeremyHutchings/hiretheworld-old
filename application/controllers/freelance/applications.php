@@ -472,6 +472,7 @@ class Applications extends CI_Controller
         $data['exclude_footer'] = true;
         $data['exclude_header'] = true;
         $data['job'] = $this->job;
+        $data['email_type'] = 88;
         sendEmail($data, false);
       }
 
@@ -523,6 +524,7 @@ class Applications extends CI_Controller
         $data['exclude_footer'] = true;
         $data['exclude_header'] = true;
         $data['job'] = $this->job;
+        $data['email_type'] = 88;
         sendEmail($data, false);
       }
 
