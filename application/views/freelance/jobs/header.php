@@ -40,9 +40,9 @@
     }
   }
 ?>
-<div id="page-header" itemscope="itemscope" itemtype="http://schema.org/Event">
+<div id="page-header" itemscope="itemscope" itemtype="http://schema.org/Event" class="mkt">
   <? // PROJECT TITLE ?>
-  <div id = "page-title" class = "container span-24 mkt">
+  <div id = "page-title" class = "container span-24">
     <? if ($show_mkt) {?>
       <h1 class="word-wrap">
         <?= ucfirst($job->owner()->_html->displayName(false)).' successfully outsourced their '. $this->job->category()->name.' project, <span>"'.ucwords($job->_html->title).'"</span>, on HiretheWorld:' ?>

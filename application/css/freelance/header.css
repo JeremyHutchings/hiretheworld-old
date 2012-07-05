@@ -1,3 +1,11 @@
+.mkt #page-title h1 {
+  margin-bottom: 0;
+  font-size: 2.8em;
+}
+.mkt #page-title h1 span {
+  color: #999;
+}
+
 span.budget-small
 {
   font-size: 0.5em;
@@ -31,6 +39,11 @@ span.budget-small
 div #player, div #fancybox-outer{
   width: 1024px;
   height: 576px;
+}
+
+
+div.mkt-header {
+  margin-top: 0.5em;
 }
 .mkt-header .btn-project
 {

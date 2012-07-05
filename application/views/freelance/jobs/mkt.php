@@ -18,7 +18,7 @@
       'limit' => 100
     );
 
-    $subheading = '<a href="'.site_url('/profile/'.$owner->user_name).'" title="'.$owner->displayName().'">'.$owner->displayName(false).'</a> hired <a href="'.site_url('/profile/'.$freelancer->user_name).'" title="'.$freelancer->displayName().'">'.$freelancer->displayName(false).'</a> &amp; got the job done in X days for only '.$job->terms(true, true).'!';
+    $subheading = '<a href="'.site_url('/profile/'.$owner->user_name).'" title="'.$owner->displayName().'">'.$owner->displayName(false).'</a> hired <a href="'.site_url('/profile/'.$freelancer->user_name).'" title="'.$freelancer->displayName().'">'.$freelancer->displayName(false).'</a> &amp; got the project done for only '.$job->terms(true, true).'!';
   ?>
 
   <div class="span-24 append-bottom prepend-top border mkt-header frame clearfix">
