@@ -182,7 +182,6 @@ class Tasks extends CI_Controller {
         $data['email_type'] = 124;
         sendMassEmail('emails/batch-projects', $data);
         $number_of_users++;
-        break;
       }
     }
 
