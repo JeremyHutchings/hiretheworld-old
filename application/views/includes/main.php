@@ -174,5 +174,6 @@
     <? if( ENVIRONMENT !== 'local' && ENVIRONMENT !== 'testing' && ($this->auth_user->isClient() || (!empty($showOlark) && $showOlark)) ): ?>
       <? include('application/views/includes/olark.php'); ?>
     <? endif ?>
+    <span id="ajaxRunning" class="hidden">0</span>
   </body>
 </html>

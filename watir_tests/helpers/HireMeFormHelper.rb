@@ -73,7 +73,7 @@ module HireMeFormHelper
       fill_input $b.text_field(:id, 'description'), 'Stop the joker and save Gotham City!'
       auto_complete 'skills', 'Crime Fighting'
       auto_complete 'skills', 'Batarangs'
-      auto_complete 'skills', 'Other'
+      auto_complete 'skills', 'Criminal'
       $b.label(:for, 'skills').click
     end
     

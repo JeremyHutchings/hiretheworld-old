@@ -856,7 +856,7 @@ class TestHireMe < Test::Unit::TestCase
     assert $b.div(:id, 'brief').text.include? 'Stop the joker and save Gotham City!'
     assert $b.div(:id, 'brief').link(:text, 'Crime Fighting').exist?
     assert $b.div(:id, 'brief').link(:text, 'Batarangs').exist?
-    assert $b.div(:id, 'brief').link(:text, 'Other').exist?
+    assert $b.div(:id, 'brief').link(:text, 'Criminal').exist?
 
     if type.include? 'hourly'
       assert $b.div(:id, 'status-bar').text.include? '/ hr' and $b.div(:id, 'status-bar').text.include? '$10.00'
@@ -881,7 +881,7 @@ class TestHireMe < Test::Unit::TestCase
     assert_equal 'Stop the joker and save Gotham City!', $b.text_field(:id, 'description').value
     assert_true multiselect_selected 'skills', 'Crime Fighting'
     assert_true multiselect_selected 'skills', 'Batarangs'
-    assert_true multiselect_selected 'skills', 'Other'
+    assert_true multiselect_selected 'skills', 'Criminal'
 
     if type.include? 'hourly'
       assert_equal 'Hourly', $b.select(:id, 'choose_job_type').selected_options[0].text
