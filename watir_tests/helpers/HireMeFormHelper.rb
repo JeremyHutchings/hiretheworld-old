@@ -32,7 +32,7 @@ module HireMeFormHelper
     wait_for_ajax
 
     $b.div(:id, 'skill_chzn').wait_until_present
-    $b.div(:id, 'skill_chzn').click
+    $b.div(:id, 'skill_chzn').link().click
     fill_input $b.div(:class, 'chzn-search').text_field(), 'Crime Fighting'
     $b.li(:text, 'Crime Fighting').wait_until_present
     $b.li(:text, 'Crime Fighting').click
@@ -73,7 +73,7 @@ module HireMeFormHelper
       fill_input $b.text_field(:id, 'description'), 'Stop the joker and save Gotham City!'
       auto_complete 'skills', 'Crime Fighting'
       auto_complete 'skills', 'Batarangs'
-      auto_complete 'skills', 'Other Business, Accounting & Legal Project'
+      auto_complete 'skills', 'Other'
       $b.label(:for, 'skills').click
     end
     

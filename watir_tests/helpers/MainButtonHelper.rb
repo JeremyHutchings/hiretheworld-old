@@ -43,7 +43,7 @@ module MainButtonHelper
     $b.text_field(:xpath => "//div[@id='" + element + "_chzn']/ul/li/input").click
     $b.text_field(:xpath => "//div[@id='" + element + "_chzn']/ul/li/input").set(value)
     sleep 0.5
-    $b.li(:xpath, "//div[@id='" + element + "_chzn']/div/ul/li[contains(@class,'highlighted')]").click
+    $b.li(:text, value).click
   end
 
   def multiselect_selected element, value

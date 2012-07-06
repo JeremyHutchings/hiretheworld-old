@@ -87,6 +87,10 @@ class TestHireMe < Test::Unit::TestCase
     load_link($timeout_length){ $b.goto $site + "/home/dashboard" }
   end
 
+  def browse_to_login
+    load_link($timeout_length){ $b.goto $site + "/users/login" }
+  end
+
   def test_free_job_logged_out
     create_freelancer_profile
 
@@ -117,8 +121,8 @@ class TestHireMe < Test::Unit::TestCase
 
     log_in
 
-    $b.div(:id, 'notifications').wait_until_present
-    $b.div(:id, 'notifications').hover
+    $b.div(:id, 'notifications').link().wait_until_present
+    $b.div(:id, 'notifications').link().hover
     $b.div(:id, 'notifications').div(:text, 'You have been invited to apply for Save Gotham!').wait_until_present
     $b.div(:id, 'notifications').div(:text, 'You have been invited to apply for Save Gotham!').click
 
@@ -153,8 +157,8 @@ class TestHireMe < Test::Unit::TestCase
 
     log_in
 
-    $b.div(:id, 'notifications').wait_until_present
-    $b.div(:id, 'notifications').hover
+    $b.div(:id, 'notifications').link().wait_until_present
+    $b.div(:id, 'notifications').link().hover
     $b.div(:id, 'notifications').div(:text, 'You have been invited to apply for Save Gotham!').wait_until_present
     $b.div(:id, 'notifications').div(:text, 'You have been invited to apply for Save Gotham!').click
 
@@ -197,8 +201,8 @@ class TestHireMe < Test::Unit::TestCase
 
     log_in
 
-    $b.div(:id, 'notifications').wait_until_present
-    $b.div(:id, 'notifications').hover
+    $b.div(:id, 'notifications').link().wait_until_present
+    $b.div(:id, 'notifications').link().hover
     $b.div(:id, 'notifications').div(:text, 'You have been invited to apply for Save Gotham!').wait_until_present
     $b.div(:id, 'notifications').div(:text, 'You have been invited to apply for Save Gotham!').click
 
@@ -239,8 +243,8 @@ class TestHireMe < Test::Unit::TestCase
 
     log_in
 
-    $b.div(:id, 'notifications').wait_until_present
-    $b.div(:id, 'notifications').hover
+    $b.div(:id, 'notifications').link().wait_until_present
+    $b.div(:id, 'notifications').link().hover
     $b.div(:id, 'notifications').div(:text, 'You have been invited to apply for Save Gotham!').wait_until_present
     $b.div(:id, 'notifications').div(:text, 'You have been invited to apply for Save Gotham!').click
 
@@ -282,8 +286,8 @@ class TestHireMe < Test::Unit::TestCase
 
     log_in
 
-    $b.div(:id, 'notifications').wait_until_present
-    $b.div(:id, 'notifications').hover
+    $b.div(:id, 'notifications').link().wait_until_present
+    $b.div(:id, 'notifications').link().hover
     $b.div(:id, 'notifications').div(:text, 'You have been invited to apply for Save Gotham!').wait_until_present
     $b.div(:id, 'notifications').div(:text, 'You have been invited to apply for Save Gotham!').click
 
@@ -333,8 +337,8 @@ class TestHireMe < Test::Unit::TestCase
 
     log_in
 
-    $b.div(:id, 'notifications').wait_until_present
-    $b.div(:id, 'notifications').hover
+    $b.div(:id, 'notifications').link().wait_until_present
+    $b.div(:id, 'notifications').link().hover
     $b.div(:id, 'notifications').div(:text, 'You have been invited to apply for Save Gotham!').wait_until_present
     $b.div(:id, 'notifications').div(:text, 'You have been invited to apply for Save Gotham!').click
 
@@ -377,8 +381,8 @@ class TestHireMe < Test::Unit::TestCase
 
     log_in
 
-    $b.div(:id, 'notifications').wait_until_present
-    $b.div(:id, 'notifications').hover
+    $b.div(:id, 'notifications').link().wait_until_present
+    $b.div(:id, 'notifications').link().hover
     $b.div(:id, 'notifications').div(:text, 'You have been invited to apply for Save Gotham!').wait_until_present
     $b.div(:id, 'notifications').div(:text, 'You have been invited to apply for Save Gotham!').click
 
@@ -426,8 +430,8 @@ class TestHireMe < Test::Unit::TestCase
 
     log_in
 
-    $b.div(:id, 'notifications').wait_until_present
-    $b.div(:id, 'notifications').hover
+    $b.div(:id, 'notifications').link().wait_until_present
+    $b.div(:id, 'notifications').link().hover
     $b.div(:id, 'notifications').div(:text, 'You have been invited to apply for Save Gotham!').wait_until_present
     $b.div(:id, 'notifications').div(:text, 'You have been invited to apply for Save Gotham!').click
 
@@ -486,8 +490,8 @@ class TestHireMe < Test::Unit::TestCase
 
     log_in
 
-    $b.div(:id, 'notifications').wait_until_present
-    $b.div(:id, 'notifications').hover
+    $b.div(:id, 'notifications').link().wait_until_present
+    $b.div(:id, 'notifications').link().hover
     $b.div(:id, 'notifications').div(:text, 'You have been invited to apply for Save Gotham!').wait_until_present
     $b.div(:id, 'notifications').div(:text, 'You have been invited to apply for Save Gotham!').click
 
@@ -526,8 +530,8 @@ class TestHireMe < Test::Unit::TestCase
 
     log_in
 
-    $b.div(:id, 'notifications').wait_until_present
-    $b.div(:id, 'notifications').hover
+    $b.div(:id, 'notifications').link().wait_until_present
+    $b.div(:id, 'notifications').link().hover
     $b.div(:id, 'notifications').div(:text, 'You have been invited to apply for Save Gotham!').wait_until_present
     $b.div(:id, 'notifications').div(:text, 'You have been invited to apply for Save Gotham!').click
 
@@ -589,8 +593,8 @@ class TestHireMe < Test::Unit::TestCase
 
     log_in
 
-    $b.div(:id, 'notifications').wait_until_present
-    $b.div(:id, 'notifications').hover
+    $b.div(:id, 'notifications').link().wait_until_present
+    $b.div(:id, 'notifications').link().hover
     $b.div(:id, 'notifications').div(:text, 'You have been invited to apply for Save Gotham!').wait_until_present
     $b.div(:id, 'notifications').div(:text, 'You have been invited to apply for Save Gotham!').click
 
@@ -643,8 +647,8 @@ class TestHireMe < Test::Unit::TestCase
 
     log_in
 
-    $b.div(:id, 'notifications').wait_until_present
-    $b.div(:id, 'notifications').hover
+    $b.div(:id, 'notifications').link().wait_until_present
+    $b.div(:id, 'notifications').link().hover
     $b.div(:id, 'notifications').div(:text, 'You have been invited to apply for Save Gotham!').wait_until_present
     $b.div(:id, 'notifications').div(:text, 'You have been invited to apply for Save Gotham!').click
 
@@ -682,8 +686,8 @@ class TestHireMe < Test::Unit::TestCase
 
     log_in
 
-    $b.div(:id, 'notifications').wait_until_present
-    $b.div(:id, 'notifications').hover
+    $b.div(:id, 'notifications').link().wait_until_present
+    $b.div(:id, 'notifications').link().hover
     $b.div(:id, 'notifications').div(:text, 'You have been invited to apply for Save Gotham!').wait_until_present
     $b.div(:id, 'notifications').div(:text, 'You have been invited to apply for Save Gotham!').click
 
@@ -737,8 +741,8 @@ class TestHireMe < Test::Unit::TestCase
 
     log_in
 
-    $b.div(:id, 'notifications').wait_until_present
-    $b.div(:id, 'notifications').hover
+    $b.div(:id, 'notifications').link().wait_until_present
+    $b.div(:id, 'notifications').link().hover
     $b.div(:id, 'notifications').div(:text, 'You have been invited to apply for Save Gotham!').wait_until_present
     $b.div(:id, 'notifications').div(:text, 'You have been invited to apply for Save Gotham!').click
 
@@ -788,8 +792,8 @@ class TestHireMe < Test::Unit::TestCase
 
     log_in
 
-    $b.div(:id, 'notifications').wait_until_present
-    $b.div(:id, 'notifications').hover
+    $b.div(:id, 'notifications').link().wait_until_present
+    $b.div(:id, 'notifications').link().hover
     $b.div(:id, 'notifications').div(:text, 'You have been invited to apply for Save Gotham!').wait_until_present
     $b.div(:id, 'notifications').div(:text, 'You have been invited to apply for Save Gotham!').click
 
@@ -841,11 +845,10 @@ class TestHireMe < Test::Unit::TestCase
   end
 
   def log_in user_name='batman'
-    $b.div(:id, 'login-dropdown').click
-    fill_input $b.form(:id, 'login-dropdown').text_field(:name, 'user_name'), user_name
-    fill_input $b.form(:id, 'login-dropdown').text_field(:name, 'password'), '1234'
-    $b.link(:id, 'login').click
-    wait_for_ajax
+    browse_to_login
+    fill_input $b.form(:id, 'login-form').text_field(:name, 'user_name'), user_name
+    fill_input $b.form(:id, 'login-form').text_field(:name, 'password'), '1234'
+    $b.form(:id, 'login-form').link(:class, 'btn-login').click
   end
 
   def job_asserts type='regular'
@@ -853,7 +856,7 @@ class TestHireMe < Test::Unit::TestCase
     assert $b.div(:id, 'brief').text.include? 'Stop the joker and save Gotham City!'
     assert $b.div(:id, 'brief').link(:text, 'Crime Fighting').exist?
     assert $b.div(:id, 'brief').link(:text, 'Batarangs').exist?
-    assert $b.div(:id, 'brief').link(:text, 'Other Business, Accounting & Legal Project').exist?
+    assert $b.div(:id, 'brief').link(:text, 'Other').exist?
 
     if type.include? 'hourly'
       assert $b.div(:id, 'status-bar').text.include? '/ hr' and $b.div(:id, 'status-bar').text.include? '$10.00'
@@ -878,7 +881,7 @@ class TestHireMe < Test::Unit::TestCase
     assert_equal 'Stop the joker and save Gotham City!', $b.text_field(:id, 'description').value
     assert_true multiselect_selected 'skills', 'Crime Fighting'
     assert_true multiselect_selected 'skills', 'Batarangs'
-    assert_true multiselect_selected 'skills', 'Other Business, Accounting & Legal Project'
+    assert_true multiselect_selected 'skills', 'Other'
 
     if type.include? 'hourly'
       assert_equal 'Hourly', $b.select(:id, 'choose_job_type').selected_options[0].text
