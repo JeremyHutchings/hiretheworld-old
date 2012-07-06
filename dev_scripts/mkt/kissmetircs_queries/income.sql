@@ -154,3 +154,99 @@ where l.credit = 0
   group by p.project_id, date_format(l.modified, '%Y-%m-%e')
 ;
 
+/*********************************************************************************
+ *                        FREELANCE REVENUE QUERIES                              *
+ ********************************************************************************/
+
+/*********************************************************************************
+Started a Job
+  Event: Billed
+  Property: Purchase Type = Budget Type (Basic, Verified, Highlighted)
+  Property: Amount Billed = Total Charged (Basic = $0, Verified = $0, Highlighted = $20)
+  Property: Billing Description = Charge for starting a Freelance Project
+*********************************************************************************/
+select
+  j.owner_id as KM_PERSON,
+  j.id as KM_LAST_RAN,
+  unix_timestamp(
+    convert_tz(
+      COALESCE( l.modified, p.project_date ),
+      'America/Vancouver', 'UTC'
+      )
+    ) as KM_TIME,
+  if( l.debit IS NULL, 0, l.debit) as 'billing amount',
+  t.name as 'Purchase Type',
+  CONCAT(
+    CASE l.type
+      WHEN 1024 THEN 'Fee'
+      WHEN 1056 THEN 'Commission'
+      WHEN 16384 THEN 'Tax (ERROR! taxes should not be counted)'
+      ELSE 'No'
+    END
+    ,' ',CONCAT('Charge for starting a ', t.name ,' Freelance Project')) as 'billing description'
+from projects p
+left join ledger l on l.project_id = p.project_id
+  and l.credit = 0
+  and l.status = 1
+  and l.type IN (1024,1040,1056)
+  and (l.x_user_id is null or l.user_id != l.x_user_id) and l.x_project_id is not null
+  and l.user_id IS NOT NULL
+  and (l.attr & 32768 = 0)
+  and l.attr != 4 -- Do not count refunds
+join fr_jobs j on p.project_job_id = j.id
+join users u on u.id = j.owner_id
+join budget_types as t on t.id = j.budget_type_id
+where p.project_type = 3
+  and j.status IN (2, 4) -- open or closed
+  and u.exclude_from_analytics = 0
+  and (l.modified is not null or p.project_date is not null)
+
+--  and j.id > $KM_LAST_RAN_FOR_THIS_QUERY
+;
+
+/*********************************************************************************
+Payment During a Job
+  Event: Billed
+  Property: Purchase Type = Interim Payment
+  Property: Amount Billed = Total Charged
+  Property: Billing Description = Freelance Project Interim Payment
+*********************************************************************************/
+select
+  inv.id as KM_LAST_RAN,
+  inv.user_id AS KM_PERSON,
+  unix_timestamp(convert_tz(inv.created, 'America/Vancouver', 'UTC')) as KM_TIME,
+  inv.amt_htw as "billing amount",
+  "Freelance Project Interim Payment" as 'billing description',
+  "Interim Payment" as "Purchase Type"
+from invoices  inv
+join users u on u.id = inv.user_id
+where (action & 0xff080002) = 0x02000002 -- Making sure payment is not final
+  and (action & 0xff040002) = 0x02000002
+  and (inv.status = 1 or (inv.status & 0x00008000 > 1)) -- completed or reversed invoices only
+  and u.exclude_from_analytics = 0
+-- and inv.id > $KM_LAST_RAN_FOR_THIS_QUERY
+;
+
+/*********************************************************************************
+Completed a Job
+  Event: Billed
+  Property: Purchase Type = Final Payment
+  Property: Amount Billed = Total Charged
+  Property: Billing Description = Freelance Project Final Payment
+*********************************************************************************/
+select
+  inv.id as KM_LAST_RAN,
+  inv.user_id AS KM_PERSON,
+  unix_timestamp(convert_tz(inv.created, 'America/Vancouver', 'UTC')) as KM_TIME,
+  inv.amt_htw as "billing amount",
+  "Freelance Project Final Payment" as 'billing description',
+  "Final Payment" as "Purchase Type"
+from invoices  inv
+join users u on u.id = inv.user_id
+where ((action & 0xff080002) = 0x02080002
+  or (action & 0xff040002) = 0x02040002)
+  and (inv.status = 1 or (inv.status & 0x00008000 > 1)) -- completed or reversed invoices only
+  and u.exclude_from_analytics = 0
+-- and inv.id > $KM_LAST_RAN_FOR_THIS_QUERY
+;
+
