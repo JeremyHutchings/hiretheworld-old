@@ -37,7 +37,7 @@ module MainButtonHelper
 
   def wait_for_ajax
     $b.div(:id, 'ajax-loader').wait_while_present
-    $b.wait_until{ $b.execute_script('return typeof jQuery != \'undefined\' && $(\'#ajaxRunning\').length > 0 ? $(\'#ajaxRunning\').text() : \'0\'').to_i == 0}
+    $b.wait_until{ $b.execute_script('return typeof jQuery != \'undefined\' && jQuery.active == 0 && jQuery(\':animated\').length == 0') }
   end
 
   def auto_complete element, value
