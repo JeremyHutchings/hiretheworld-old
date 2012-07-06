@@ -80,7 +80,7 @@ class TestOldPathToHired < Test::Unit::TestCase
     time = Time.new
     $b.driver.save_screenshot(File.dirname(__FILE__) + '/screenshots/' + @method_name + '_' + time.strftime('%Y%m%d_%H%M%S') + '.png');
 
-    $b.close
+    #$b.close
     if $headless
         $headless.destroy
     end
