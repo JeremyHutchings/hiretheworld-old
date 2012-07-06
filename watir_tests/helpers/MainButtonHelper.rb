@@ -35,17 +35,9 @@ module MainButtonHelper
     load_link($timeout_length){ $b.goto $site + "/users/logout" }
   end
 
- def wait_for_ajax selector=""
-    sleep 0.1 # To allow the ajax display to be created
-    if selector != "not_ajax-loade" &&  $b.div(:id, 'ajax-loader').exists?
-      $b.div(:id, 'ajax-loader').wait_while_present  
-    end
-    if selector != "not_simplemodal" && $b.div(:id, 'simplemodal-overlay').exists?
-      $b.div(:id, 'simplemodal-overlay').wait_while_present
-    end
-    if selector != "not_ajax-saving" &&  $b.div(:id, 'ajax-saving').exists? # P2P check
-      $b.div(:id, 'ajax-saving').wait_while_present
-    end
+ def wait_for_ajax
+    $b.div(:id, 'ajax-loader').wait_while_present
+    $b.wait_until{ $b.execute_script('return typeof jQuery != \'undefined\' && jQuery.active == 0 && jQuery(\':animated\').length == 0') }
 
     if $b.div(:id, 'ajax-error').exists?
       assert_false true

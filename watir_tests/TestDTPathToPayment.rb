@@ -94,9 +94,7 @@ class TestDTPathToPayment < Test::Unit::TestCase
     browse_to_new_project
 
     $b.div(:id, 'fallr').wait_until_present
-    assert_true $b.div(:id, 'fallr').visible?
-    $b.wait_until{ $b.execute_script('return $(\'#fallr-wrapper\').is(\':animated\')') == false }
-    sleep 0.5
+    wait_for_ajax
     $b.link(:id, 'fallr-button-yes').click
     $b.div(:id, 'fallr-overlay').wait_while_present
 
