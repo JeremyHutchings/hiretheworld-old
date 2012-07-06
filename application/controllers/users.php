@@ -2575,7 +2575,7 @@ class Users extends CI_Controller {
       $config['base_url'] = site_url('users/myFreelancers/'.$tab.'/'.$filter);
       $this->pagination->initialize($config);
 
-      $data['filter'] = array('name' => 'Name', 'earned' => 'Money Earned', 'projects' => 'Projects Completed', 'contests' => 'Contests Won');
+      $data['filter'] = array('name' => 'Name', 'earned' => 'Money Earned', 'projects' => 'Projects Paid', 'contests' => 'Contests Won');
       $data['currentFilter'] = $filter;
 
       $data['view'] = 'users/my-freelancers';
