@@ -972,12 +972,13 @@ class Job extends BaseProject
     }
 
     if( $this->isFixed() )
+    {
       if ($suffix) {
         return $total;
       } else {
         return 'Fixed' . ($include_budget ? ' - ' . $total : '');
       }
-
+    }
     elseif( $this->isHourly() )
       return $total . ' / hr';
 

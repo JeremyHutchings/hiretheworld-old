@@ -10,7 +10,7 @@
     $assignment->load($hired[0]);
 ?>
 
-<? if( $assignment->exists() || true ) : ?>
+<? if( $assignment->exists() ) : ?>
   <?
     $freelancer = $assignment->provider();
     $mini_profile = array(
@@ -49,7 +49,7 @@
     <? // Job finished but low rating => crediblity stuff ?>
     <? // Checking for > 0 to make sure feedback is provided ?>
     <? elseif ($assignment->feedbackScore('provider') < 4 && $assignment->feedbackScore('provider') > 0 ) : ?>
-      <h2 class="align-left"><?=$subheading_active?></h2>
+      <h2 class="align-left"><?=$subheading?></h2>
       <div class="span-12 last mkt-assignment-info align-center">
         <br />
         <div class=" prepend-top" id="workers-countries-widget">
@@ -91,40 +91,6 @@
       </div>
 
       <a href="<?= site_url('freelance/jobs/create') ?>" class="btn-project action last large wide">Start a Project Now</a>
-
-      <? $contact_options = array(
-        'float' => false,
-        'last' => false,
-        'message' => 'or, talk to the outsouring experts:'
-        // 'message' => 'Get free outsourcing advice!'
-        ); ?>
-
-      <? // $this->load->view('/includes/new-contact-us', $contact_options) ?>
-
-      <!--
-      <div class="divider span-11">
-        <div>or contact us</div>
-      </div>
-
-      <div class="contact-us align-left">
-        <div class="span-1">
-          <img src="<?=HTW?>application/images/contact-bar-phone.png" alt="Phone Us: " />
-        </div>
-        <div class="span-3 last">
-          <p class="first">1-888-771-9675</p><br />
-          <p class="second">9am - 5pm PST</p>
-        </div>
-        <div class="span-1">
-          <a href="<?= site_url('contact-us/') ?>"><img src="<?=HTW?>application/images/contact-bar-mail.png" alt=" via email"/></a>
-        </div>
-          <a href="<?=HTW?>contact-us/"><div class="span-3-5 last">
-          <p href="<?= site_url('contact-us/') ?>" class="first">Message us here</p><br />
-          <p class="second">anytime</p>
-        </div>
-        </a>
-      </div>
-      -->
-
     </div>
   </div>
 <? endif ?>
