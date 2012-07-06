@@ -69,6 +69,8 @@ module SetupTeardownHelper
       $b = Watir::Browser.new :ie
     end
 
+    $b.execute_script('var watir_test_running = true')
+
     $timeout_length = 30
 
     begin
