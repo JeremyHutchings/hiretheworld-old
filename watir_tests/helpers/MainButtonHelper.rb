@@ -37,13 +37,15 @@ module MainButtonHelper
 
   def wait_for_ajax
     $b.div(:id, 'ajax-loader').wait_while_present
+    $b.wait_until{ $b.execute_script('return typeof jQuery != \'undefined\' && $(\'#ajaxRunning\').length > 0 ? $(\'#ajaxRunning\').text() : \'0\'').to_i == 0}
   end
 
   def auto_complete element, value
     $b.text_field(:xpath => "//div[@id='" + element + "_chzn']/ul/li/input").click
     $b.text_field(:xpath => "//div[@id='" + element + "_chzn']/ul/li/input").set(value)
     sleep 0.5
-    $b.li(:text, value).click
+    $b.li(:class, 'highlighted').wait_until_present
+    $b.li(:class, 'highlighted').click
   end
 
   def multiselect_selected element, value

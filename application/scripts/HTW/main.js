@@ -357,6 +357,13 @@ $(function() {
   closeWindow( 'fb_login|li_import|social_connect' );
   replaceDummyButtons();
 
+  //this sets a flag for watir tests to know when a ajax call is running
+  $('#ajaxRunning').ajaxSend(function (ev) {
+    $(this).html(1);
+  }).ajaxStop(function (ev) {
+    $(this).html(0);
+  });
+
   $('a#confirm-email').live('click', function(ev) {
     ev.preventDefault();
     confirmEmail();
