@@ -1,5 +1,9 @@
-<? // USER WAS HIRED FOR THIS PROJECT BUT NOT CONFIRMED ?>
-<? if( !$this->auth_user->owns($job) and $job->candidate($this->auth_user)->is('pending') ): ?>
+<?
+  // Decide If we're going to show the MKT version of things, or not
+  $show_mkt = (!$this->auth_user->loggedIn() && count($job->assignments()) > 0);
+
+  // USER WAS HIRED FOR THIS PROJECT BUT NOT CONFIRMED
+  if( !$this->auth_user->owns($job) and $job->candidate($this->auth_user)->is('pending') ): ?>
   <div id="span-24 notification-message-container">
     <div class="notification-message-container notification-class-general">
       <div class="notification-message-content">
@@ -22,44 +26,57 @@
 <? endif ?>
 
 <?
-  // freelance => 3
-  $breadcrumbs = UserFilter::subcategoryBreadcrumbs(3, $this->job->category_id);
+  if (!$show_mkt) {
+    // freelance => 3
+    $breadcrumbs = UserFilter::subcategoryBreadcrumbs(3, $this->job->category_id);
 
-  $breadcrumbStr = '';
-  foreach ($breadcrumbs as $breadcrumb)
-  {
-    $url = site_url('browse/projects/' . $breadcrumb->url);
+    $breadcrumbStr = '';
+    foreach ($breadcrumbs as $breadcrumb)
+    {
+      $url = site_url('browse/projects/' . $breadcrumb->url);
 
-    $breadcrumbStr .= ($breadcrumbStr != '') ? ' &raquo; ' : '';
-    $breadcrumbStr.= "<a href=\"$url\">{$breadcrumb->text}</a>";
+      $breadcrumbStr .= ($breadcrumbStr != '') ? ' &raquo; ' : '';
+      $breadcrumbStr.= "<a href=\"$url\">{$breadcrumb->text}</a>";
+    }
   }
 ?>
-<div id="page-header" itemscope="itemscope" itemtype="http://schema.org/Event">
+<div id="page-header" itemscope="itemscope" itemtype="http://schema.org/Event" class="mkt">
   <? // PROJECT TITLE ?>
   <div id = "page-title" class = "container span-24">
-    <h1 class="word-wrap">
-      <?= $job->_html->title ?>
-    </h1>
-    <div class = "span-20">Posted by:
-      <span itemprop="performers" itemscope="itemscope" itemType="http://schema.org/Person">
-        <a itemprop="url" rel="author" href="<?= profileLink($job->owner()) ?>">
-          <span itemprop="name"><?= $job->owner()->_html->displayName() ?></span></a>
-      </span>
-      <? if( $this->auth_user->canMessage($job->owner()) ): ?>
-       ( <a href="#" id="send-message">Send Message</a> )
-      <? endif ?>
-       &nbsp; in &nbsp;
-       <?= $breadcrumbStr ?>
-    </div>
+    <? if ($show_mkt) {?>
+      <h1 class="word-wrap">
+        <?= ucfirst($job->owner()->_html->displayName(false)).' successfully outsourced their '. $this->job->category()->name.' project, <span>"'.ucwords($job->_html->title).'"</span>, on HiretheWorld:' ?>
+      </h1>
+    <? } else { ?>
+      <h1 class="word-wrap"><?= $job->_html->title ?></h1>
+      <div class = "span-20">Posted by:
+        <span itemprop="performers" itemscope="itemscope" itemType="http://schema.org/Person">
+          <a itemprop="url" rel="author" href="<?= profileLink($job->owner()) ?>">
+            <span itemprop="name"><?= $job->owner()->_html->displayName() ?></span></a>
+        </span>
+        <? if( $this->auth_user->canMessage($job->owner()) ): ?>
+         ( <a href="#" id="send-message">Send Message</a> )
+        <? endif ?>
+         &nbsp; in &nbsp;
+         <?= $breadcrumbStr ?>
+      </div>
+      <? }
+    ?>
     <span class="<?= $job->getStatusIcon() ?> icon-right status right">
     <? if( $job->is('pending') ): ?>
       <a href="#" class="pending-project">Project Posting is <?= $job->status() ?></a>
       <div class = "prepend-small span-6 hidden pending-content"> Your project posting is currently being reviewed to ensure it meets our <a href="http://hiretheworld.zendesk.com/entries/20704772-the-job-moderation-process" target="HiretheWorld Help Centre">quality standards</a>. Once your project has been approved, it will appear on the <a href=<?= site_url('browse/projects/OPEN') ?> target="_blank">Find Work</a> page. Should your project require any changes before being approved, we'll contact you.</div>
-    <? else: ?>
+    <? elseif( $this->auth_user->loggedIn() ) : ?>
       Project Posting is <?= $job->status();?>
     <?endif?>
     </span>
   </div>
+
+  <?
+    if($show_mkt):
+      $this->load->view('jobs/mkt');
+    endif
+  ?>
 
   <? if ($job->deleted): ?>
   <div class="span-17">

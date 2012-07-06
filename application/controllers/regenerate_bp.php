@@ -2125,6 +2125,8 @@ class Regenerate_BP extends CI_Controller
    */
   public function process_search()
   {
+    $this->db->query('SET group_concat_max_len=2048;');
+
     $this->createTable('bp_search_terms', '
       SELECT
         f.user_id AS user_id,

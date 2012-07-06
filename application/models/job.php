@@ -956,25 +956,37 @@ class Job extends BaseProject
   }
 
   /**
-   * Returns either the fixed price of the job or the hourly rate of the job,
-   * depending on the job type.
+   * Returns either the fixed price of the job or the hourly rate of the job, depending on the job type.
+   *
+   * @param string $include_budget: If true, returns the total amount, along with the terms. Defaults true.
+   * @param string $suffix: If true, stritcly returns the terms as a suffix  Defaults false.
    *
    * @return string
    */
-  public function terms($include_budget = true)
+  public function terms($include_budget = true, $suffix = false)
   {
-    if( $this->isFixed() )
-      return 'Fixed' . ($include_budget ? ' - ' . money($this->budget) : '');
+    if ($include_budget) {
+      $total = money($this->budget);
+    } else {
+      $total = '';
+    }
 
+    if( $this->isFixed() )
+    {
+      if ($suffix) {
+        return $total;
+      } else {
+        return 'Fixed' . ($include_budget ? ' - ' . $total : '');
+      }
+    }
     elseif( $this->isHourly() )
-      return ($include_budget ? money($this->budget) : '' ) . ' / hr';
+      return $total . ' / hr';
 
     elseif( $this->isPerUnit() )
-      return ($include_budget ? money($this->budget) : '' ) . ' / '. (empty($this->unit_name) ? 'Unit' : $this->unit_name);
+      return $total . ' / '. (empty($this->unit_name) ? 'Unit' : $this->unit_name);
 
     else
       return '';
-
   }
 
   /**
@@ -1036,7 +1048,8 @@ class Job extends BaseProject
   /**
    * The total amount of budget on the job, including the administrator fees and feature fees.
    *
-   * @param string $include_tax : If true, the total amount also includes tax fees. Default true.
+    * @param string $include_tax:         If true, the total amount also includes tax fees. Default true.
+    * @param string $include_adjustments: If true, the total amount also adjustments. Default true.
    *
    * @return integer
    */
@@ -1047,6 +1060,7 @@ class Job extends BaseProject
       $amount += $this->tax();
     if( $include_adjustments )
       $amount += $this->adjustment();
+
     return $amount;
   }
 
