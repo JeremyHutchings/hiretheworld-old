@@ -96,7 +96,7 @@
             </div>
           </div>
           <div class ="global-info span-17">
-            <b>&nbsp;All HiretheWorld: </b>Total Earned: <span class="money-display"><?=money($frUserObject->totalEarned()) ?></span> | Projects Paid: <span class="number-display"><?=$hiredJobs ?></span> | Contests Won: <span class="number-display"><?=$contestsWon ?></span>
+            <b>&nbsp;All HiretheWorld: </b>Total Earned: <span class="money-display"><?=money($user->htw_total_earned) ?></span> | Projects Paid: <span class="number-display"><?= $user->htw_projects_completed ?></span> | Contests Won: <span class="number-display"><?= $user->htw_contests_won ?></span>
           </div>
         </div>
       <? endforeach ?>

@@ -368,7 +368,6 @@ class Regenerate_BP extends CI_Controller
       WHERE (l.attr & 32768 = 0)
         AND l.status = 1
         AND ((l.attr = 4 AND l.project_id = l.x_project_id AND l.user_id = l.x_user_id) OR ((l.x_user_id IS NULL OR l.user_id != l.x_user_id) AND l.x_project_id IS NOT NULL))
-        AND p.project_id = l.project_id
         AND p.project_type = 101
         AND l.type IN (0, 1056)
       GROUP BY p.project_id, a.provider_id;
@@ -1935,6 +1934,40 @@ class Regenerate_BP extends CI_Controller
       FROM bp_payment_activity
       GROUP BY project_id;
     ', 'PRIMARY KEY (project_id)');
+
+    // payments gone to the htw account
+    $this->createTable('bp_payment_fees', '
+        SELECT
+          employer_id,
+          project_id,
+          COUNT(amount) AS count,
+          MAX(date) AS date,
+          SUM(amount) AS amount,
+          AVG(amount) as aamount,
+          type
+        FROM
+        (
+          SELECT
+            ledger.user_id AS employer_id,
+            ledger.project_id AS project_id,
+            ledger.debit AS amount,
+            ledger.modified AS date,
+            ledger.type AS ltype,
+            IF(projects.project_type = 3, "f", "d") AS type
+          FROM ledger
+          JOIN projects ON projects.project_id = ledger.project_id
+          WHERE ledger.credit = 0
+            AND ledger.status = 1
+            AND ledger.x_user_id IS null
+            AND ledger.x_project_id IS NOT NULL
+            AND ledger.type NOT IN (16384, 16)
+            AND (ledger.attr & 32768 = 0)
+            AND project_type IN (3,2)
+            AND project_fraud = 0
+          ORDER BY project_id
+        ) AS t
+        GROUP BY employer_id, project_id, type
+    ', 'KEY (employer_id), KEY(project_id)');
   }
 
   /**

@@ -443,7 +443,21 @@ class HTW_User extends BaseModel
     // Joining user activity statistics (view) if needed
     if( isset($conditions['last_record']) ) $withStats = true;
     if( $withStats )
-      $ci->db->select('user_activity_summary.*')->join('user_activity_summary', 'user_activity_summary.user_id=users.id', 'left')->select('user_financial_activity.*')->join('user_financial_activity', 'user_financial_activity.user_id=users.id', 'left');
+    {
+      $ci->db->select('user_activity_summary.*, earned.total_earned, spent.total_spent')
+             ->join('user_activity_summary', 'user_activity_summary.user_id=users.id', 'left')
+             ->join('(SELECT freelancer_id, sum(count * aamount) as total_earned from bp_payment_activity group by freelancer_id) as earned', 'earned.freelancer_id = users.id', 'left')
+             ->join('(
+                      SELECT
+                        employer_id,
+                        sum(total_spent) as total_spent
+                      FROM (
+                        SELECT employer_id, sum(count * aamount) as total_spent from bp_payment_activity group by employer_id
+                        UNION SELECT employer_id, sum(count * aamount) as total_spent from bp_payment_fees group by employer_id
+                      ) as t
+                      group by t.employer_id
+                     ) as spent', 'spent.employer_id = users.id', 'left');
+    }
 
     // Search by name: username, first or last name
     if ( isset($conditions['name']) )
@@ -4574,37 +4588,26 @@ class HTW_User extends BaseModel
     }
 
     $r = $this->db->select('users.user_name, users_my_freelancers.freelancer_id,
-                              SUM(bp_all.count * bp_all.aamount) as htw_total_earned,
-                              SUM(bp.count * bp.aamount) as my_total_earned,
+
+                              -- Alltime stats
+                              SUM(bp.count * bp.aamount) as htw_total_earned,
+                              SUM(IF(bp.type = "f", 1, 0)) as htw_projects_completed,
+                              SUM(IF(bp.type = "d", 1, 0)) as htw_contests_won,
+
+                              -- Stats as my freelancer
+                              SUM(IF(bp.employer_id = users_my_freelancers.employer_id, bp.count * bp.aamount, 0)) as total_earned,
+                              SUM(IF(bp.employer_id = users_my_freelancers.employer_id AND bp.type = "f", 1, 0)) as projects_completed,
+                              SUM(IF(bp.employer_id = users_my_freelancers.employer_id AND bp.type = "d", 1, 0)) as contests_won,
+
+                              -- If has an active project with me at the moment
                               (SELECT IF(COUNT(*)>0, 1, 0) FROM fr_assignments JOIN fr_jobs ON fr_assignments.job_id = fr_jobs.id WHERE fr_assignments.provider_id = users_my_freelancers.freelancer_id AND fr_jobs.owner_id = users_my_freelancers.employer_id and fr_assignments.end_date IS NULL ) AS active_projects', false)
                     ->join('users', 'users.id = users_my_freelancers.freelancer_id')
-                    ->join('bp_payment_activity as bp_all', 'bp_all.freelancer_id = users_my_freelancers.freelancer_id' , 'left')
-                    ->join('bp_payment_activity as bp', 'bp.freelancer_id = users_my_freelancers.freelancer_id and bp.employer_id = users_my_freelancers.employer_id' , 'left')
+                    ->join('bp_payment_activity as bp', 'bp.freelancer_id = users_my_freelancers.freelancer_id' , 'left')
                     ->where('users_my_freelancers.employer_id', $this->id)
                     ->group_by('users_my_freelancers.freelancer_id')
                     ->limit($limit, $offset)
                     ->get('users_my_freelancers')->result();
-    echo '<pre>';
-    echo $this->db->last_query();
-    echo '</pre>';
-
     return $r;
-
-    /*
-    return $this->db->select('users.user_name, users_my_freelancers.freelancer_id, SUM(i.summ) AS total_earned,
-                              SUM(IF(a.end_date IS NULL, 0, 1)) AS projects_completed, COUNT(dt_entries.id) AS contests_won,
-                              ( SELECT IF(COUNT(*)>0, 1, 0) FROM fr_assignments JOIN fr_jobs ON fr_assignments.job_id = fr_jobs.id WHERE fr_assignments.provider_id = users_my_freelancers.freelancer_id AND fr_jobs.owner_id = users_my_freelancers.employer_id and fr_assignments.end_date IS NULL ) AS active_projects', false)
-                    ->join('users', 'users.id = users_my_freelancers.freelancer_id')
-                    ->join('(SELECT secondary_user_id, project_id, SUM(invoices.amt_freelancer) summ FROM invoices WHERE origin_user_id = '.$this->id.' AND ((invoices.action & 0x7F008002) = 0x02000002 OR (invoices.action & 0x7F488000) = 0x01480000) AND STATUS = 1  GROUP BY secondary_user_id, project_id) i', 'users_my_freelancers.freelancer_id = i.secondary_user_id', 'left')
-                    ->join('projects','i.project_id = projects.project_id', 'left')
-                    ->join('fr_assignments AS a','projects.project_job_id = a.id AND a.start_date IS NOT NULL AND a.reason_id = 1', 'left')
-                    ->join('dt_projects_winners','projects.project_job_id = dt_projects_winners.project_id', 'left')
-                    ->join('dt_entries','dt_projects_winners.entry_id = dt_entries.id AND dt_entries.designer_id = users_my_freelancers.freelancer_id', 'left')
-                    ->where('users_my_freelancers.employer_id', $this->id)
-                    ->group_by('users_my_freelancers.freelancer_id')
-                    ->limit($limit, $offset)
-                    ->get('users_my_freelancers')->result();
-     */
   }
 
   /*
