@@ -1,6 +1,8 @@
 <?
   // Decide If we're going to show the MKT version of things, or not
-  $show_mkt = (!$this->auth_user->loggedIn() && $job->is('closed'));
+  // $show_mkt = (!$this->auth_user->loggedIn() && $job->is('closed'));
+  $show_mkt = (!$this->auth_user->loggedIn() && count($job->assignments()) > 0);
+  // $show_mkt = (!$this->auth_user->loggedIn());
 
   // USER WAS HIRED FOR THIS PROJECT BUT NOT CONFIRMED
   if( !$this->auth_user->owns($job) and $job->candidate($this->auth_user)->is('pending') ): ?>

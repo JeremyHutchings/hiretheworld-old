@@ -1,6 +1,6 @@
 .mkt #page-title h1 {
   margin-bottom: 0;
-  font-size: 2.8em;
+  font-size: 2.6em;
 }
 .mkt #page-title h1 span {
   color: #999;
@@ -15,7 +15,7 @@ span.budget-small
 .mkt-cta
 {
   padding-left: 20px;
-  padding-top: 20px;
+  padding-top: 10px;
   border-left: 1px solid #E5E6E6;
 }
 
@@ -47,7 +47,7 @@ div.mkt-header {
 }
 .mkt-header .btn-project
 {
-  margin-top: 20px;
+  margin-top: 10px;
 }
 
 .employer-testimonial
@@ -64,6 +64,7 @@ div.mkt-header {
   position: absolute;
   bottom: 10px;
   right: -18px;
+  margin-bottom: 0.5em;
 }
 
 .employer-testimonial .testimonial-avatar img
@@ -77,7 +78,7 @@ div.mkt-header {
   position: relative;
   /*background: none repeat scroll 0 0 #F5F7F6;*/
   /*border: 1px solid #CECECE;*/
-  margin: 0 0 1.5em 1em;
+  margin: 0 0 0.5em 1em;
   padding: 0.3em 1.5em 1.5em 1.5em;
 
 /*  -webkit-border-radius: 5px;
@@ -167,10 +168,15 @@ div.mkt-header {
   margin: 0 5px 0 0;
 }
 
+#video-widget h3 {
+  margin: 0;
+  display: block;
+}
+
 .contact-us
 {
   margin: 20px auto 0 auto;
-  width: 295px;
+  width: 320px;
 }
 .contact-us.frame {
   padding-top:10px;

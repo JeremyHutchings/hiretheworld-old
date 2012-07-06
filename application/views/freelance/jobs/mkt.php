@@ -10,7 +10,7 @@
     $assignment->load($hired[0]);
 ?>
 
-<? if( $assignment->exists() ) : ?>
+<? if( $assignment->exists() || true ) : ?>
   <?
     $freelancer = $assignment->provider();
     $mini_profile = array(
@@ -83,7 +83,7 @@
 
     <div class="span-11 last mkt-cta align-center">
       <div class="span-11 center" id="video-widget">
-        <h3><a href="#" class="play-video" video-id="a6Gx0nBIxzA">See how easy it is to get your project<br />done online</a></h3>
+        <h3><a href="#" class="play-video" video-id="a6Gx0nBIxzA">Watch this quick video &amp; see how easy <br /> it is to get your projects done online:</a></h3>
         <br />
         <a href="#" class="play-video" video-id="a6Gx0nBIxzA">
           <img width="350" src="<?=site_url('mkt/images/home5/').'hp-video.png' ?>" />
@@ -95,9 +95,11 @@
       <? $contact_options = array(
         'float' => false,
         'last' => false,
-        'message' => 'Get free outsourcing advice!' ); ?>
+        'message' => 'or, talk to the outsouring experts:'
+        // 'message' => 'Get free outsourcing advice!'
+        ); ?>
 
-      <? $this->load->view('/includes/new-contact-us', $contact_options) ?>
+      <? // $this->load->view('/includes/new-contact-us', $contact_options) ?>
 
       <!--
       <div class="divider span-11">

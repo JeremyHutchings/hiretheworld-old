@@ -47,12 +47,12 @@
             </a>
           </span>
 
-          <? $earned = $user->totalEarnedFreelance() ?>
+          <? $earned = $user->totalEarned() ?>
           <? if( $showStats && $earned ) : ?>
             <? $fr_user = $this->load->model_temp('fr_user', true) ?>
             <? $fr_user->load($user) ?>
             <div class="project-stats">
-              <strong><?= money($earned) ?></strong> earned, <strong><?= $fr_user->numberOfAssignments() ?></strong> projects done
+              <strong><?= money($earned) ?></strong> earned, <strong><?= $user->numberOfActivities() ?></strong> projects done
             </div>
           <? endif ?>
 
