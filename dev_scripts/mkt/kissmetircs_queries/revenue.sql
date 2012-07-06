@@ -135,7 +135,7 @@ join dt_projects dt on p.project_job_id = dt.id
 join users u on u.id = l.user_id
 where l.credit = 0
   and l.status = 1
-  and l.type IN (0, 16,1024,1056,16384)
+  and l.type IN (0, 16,1024,1040,1056,16384)
   and (l.x_user_id is null or l.user_id != l.x_user_id) and l.x_project_id is not null
   and l.user_id IS NOT NULL
   and (l.attr & 32768 = 0)
