@@ -41,6 +41,7 @@ where l.credit = 0
   and (l.attr & 32768 = 0)
   and l.attr != 4 -- Do not count refunds
   and p.project_type IN (2,4) -- DESIGN AND IDEA CONTESTS
+  and p.project_fraud = 0 -- exclude fraudulent projects
   and u.exclude_from_analytics = 0
 
   -- assuming the starting fees/payments are done before the contest is actually
@@ -90,6 +91,7 @@ where l.credit = 0
   and (l.attr & 32768 = 0)
   and l.attr != 4 -- Do not count refunds
   and p.project_type IN (2,4) -- DESIGN AND IDEA CONTESTS
+  and p.project_fraud = 0 -- exclude fraudulent projects
   and u.exclude_from_analytics = 0
 
   -- assuming the starting fees/payments are done before the contest is actually
@@ -141,6 +143,7 @@ where l.credit = 0
   and (l.attr & 32768 = 0)
   and l.attr != 4 -- Do not count refunds
   and p.project_type IN (2,4) -- DESIGN AND IDEA CONTESTS
+  and p.project_fraud = 0 -- exclude fraudulent projects
   and u.exclude_from_analytics = 0
 
   -- assuming the starting fees/payments are done before the contest is actually
