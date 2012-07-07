@@ -5,7 +5,7 @@ module Test
       alias :old_run :run
       def run(result, &progress_block)
         old_run(result, &progress_block)
-        File.open('errors.log', 'a'){|f|
+        File.open('errors.log', 'w'){|f|
           result.faults.each{|err|
             case err
               when Test::Unit::Error, Test::Unit::Failure
@@ -60,7 +60,6 @@ module SetupTeardownHelper
       $headless = Headless.new
       $headless.start
     end
-
     if $browser == 'chrome'
       $b = Watir::Browser.new :chrome
     elsif $browser == 'firefox'
@@ -69,7 +68,7 @@ module SetupTeardownHelper
       $b = Watir::Browser.new :ie
     end
 
-    $b.execute_script('var watir_test_running = true')
+    $b.execute_script('var watir_test_running = true;')
 
     $timeout_length = 30
 

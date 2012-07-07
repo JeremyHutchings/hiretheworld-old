@@ -537,7 +537,8 @@ $(function() {
     var registration_url = $('#base_url').val() + 'ajax/autoRegister/';
     if(ajax_running)
     {
-      setTimeout(500, submitRegistration);
+      setTimeout(submitRegistration, 500);
+      return;
     }
 
     ajax_running = true;
