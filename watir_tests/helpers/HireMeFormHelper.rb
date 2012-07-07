@@ -92,6 +92,19 @@ module HireMeFormHelper
     end
   end
 
+  def form_fill_bad
+    fill_input $b.text_field(:name, 'email'), 'bad email'
+    fill_input $b.form(:id, 'registration-form').text_field(:name, 'user_name'), '(0/\\/\\/\\/\\!55!0/\\/3R &0R|)0/\\/'
+    fill_input $b.form(:id, 'registration-form').text_field(:name, 'password'), 'a'
+    fill_input $b.form(:id, 'registration-form').text_field(:name, 'confirm_password'), 'b'
+
+    fill_input $b.text_field(:name, 'first_name'), '1234'
+    fill_input $b.text_field(:name, 'last_name'), '5678'
+
+    $b.select(:id, 'choose_job_type').select 'Fixed Budget'
+    fill_input $b.text_field(:id, 'budget_general'), 'abc'
+  end
+
   def form_fill_credit_card type="default"
     fill_input $b.text_field(:name, 'cardOwner'), 'Commissioner Gordon'
     fill_input $b.text_field(:name, 'cardNumber'), '4030000010001234'
