@@ -59,8 +59,30 @@
       <?
         }
         break;
+
       case 2:
         # Design Contests
+        // If we hit path to payment, we will consider this a converstion for unbounce
+        if( $assets['path'] == 'projects/newProjectPPC' || $assets['path'] == 'projects/newProject')
+        {
+      ?>
+        <!-- Unbounce External Tracking Script -->
+        <script type="text/javascript">
+          var _ubaq = _ubaq || [];
+          _ubaq.push(['trackGoal', 'convert']);
+
+          (function() {
+          var ub_script = document.createElement('script');
+          ub_script.type = 'text/javascript';
+          ub_script.src =
+            ('https:' == document.location.protocol ? 'https://' : 'http://') +
+            'd3pkntwtp2ukl5.cloudfront.net/uba.js';
+          var s = document.getElementsByTagName('script')[0];
+          s.parentNode.insertBefore(ub_script, s);
+          }) ();
+        </script>
+      <?
+        }
         break;
       case 3:
         # Freelance

@@ -523,7 +523,7 @@ class Operation
     }
     else
     {
-      $invoice->readFirstRow( array('secondary_user_id'=>$designer_id, 'project_id'=>$global_project_id, 'amt_total'=>$prize), true );
+      $invoice->readFirstRow( array('secondary_user_id'=>$designer_id, 'project_id'=>$global_project_id, 'amt_total'=>$prize, '(action & ' . Invoice::$_ACTION['dc_final_pending'] . ') =' => Invoice::$_ACTION['dc_final_pending']), true );
       if( ledger::pushTransactions($transaction_ids, Ledger::withdrawProject($prize, $designer_id, $global_project_id, null, 'Releasing prize for "' . $contest->name . '"', $invoice->id) ) === false )
       {
         $invoice->setActionFlag('flag_fail', true);
@@ -578,7 +578,7 @@ class Operation
     $invoice->project_id = $global_project_id;
     $invoice->amt_freelancer = 0;
     $invoice->note = 'Refund for contest "' . $contest->name. '"';
-    $invoice->action =  Invoice::$_ACTION['subsystem_system'] | Invoice::$_ACTION['sys_refund'];
+    $invoice->action =  Invoice::$_ACTION['subsystem_system'] | Invoice::$_ACTION['rel_system'] | Invoice::$_ACTION['sys_refund_dc'] | Invoice::$_ACTION['sys_refund'];
     $invoice->status = Ledger::$_STATUS['pending'];
     $invoice->save();
 
@@ -1393,7 +1393,7 @@ class Operation
     $invoice->origin_user_id = null;
     $invoice->secondary_user_id = $employer_id;
     $invoice->project_id = $project_id;
-    $invoice->action = Invoice::$_ACTION['subsystem_system'] | Invoice::$_ACTION['sys_refund'] | Invoice::$_ACTION['rel_system'];
+    $invoice->action = Invoice::$_ACTION['subsystem_system'] | Invoice::$_ACTION['sys_refund_fr'] | Invoice::$_ACTION['sys_refund'] | Invoice::$_ACTION['rel_system'];
 
     $invoice->note = (empty($invoice->note)) ? 'refunded escrow amount for: ' . $assignment->application()->title() : $invoice->note;
 

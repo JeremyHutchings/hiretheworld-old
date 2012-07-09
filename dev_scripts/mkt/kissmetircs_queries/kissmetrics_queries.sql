@@ -11,7 +11,8 @@ user_name AS KM_PERSON,
 unix_timestamp(convert_tz(registration_date, 'America/Vancouver', 'UTC')) AS KM_TIME
 FROM users
 WHERE
-id > $KM_LAST_RAN_FOR_THIS_QUERY
+-- id > $KM_LAST_RAN_FOR_THIS_QUERY AND
+users.exclude_from_analytics = 0
 ;
 
 -- Event Name: Employer or Freelancer Chosen

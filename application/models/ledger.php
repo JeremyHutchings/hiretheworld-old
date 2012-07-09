@@ -149,6 +149,7 @@ class Ledger extends BaseModel
     'disputed'  => 16,
     'pending'   => 32,
     'proposed'  => 48,
+    'reversed'  => 32768, // for invoices only: invoices with this bit set are balancing invoices for manual cancellation kissmetrics support
   );
 
   // First three bits are reserved for htwcredit, external debits and
@@ -3171,19 +3172,13 @@ class Ledger extends BaseModel
       $ci->db->where("(attr & $attr) = $attr");
     }
 
-    if ($invoice_id !== false)
+    if (is_numeric($invoice_id))
     {
-      if( is_array($invoice_id) )
-      {
-        if( count($invoice_id) > 0 )
-        {
-          $ci->db->where_in('invoice_id', $invoice_id);
-        }
-      }
-      else
-      {
-        $ci->db->where('invoice_id', $invoice_id);
-      }
+      $ci->db->where('invoice_id', $invoice_id);
+    }
+    elseif ((!empty($invoice_id)) && is_array($invoice_id))
+    {
+      $ci->db->where_in('invoice_id', $invoice_id);
     }
 
     if ($parent_id !== false)

@@ -98,6 +98,7 @@ class bp_sort extends BaseModel
   static $_T_ALIAS = array(
     'fs'  => 'bp_freelancer_stats',
     'ea'  => 'bp_earned',
+    'as'  => 'bp_application_summary',
     'cts' => 'bp_comment_time_stats',
     'cm'  => 'bp_comments',
     'rs'  => 'bp_ratings_summary',

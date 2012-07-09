@@ -216,6 +216,7 @@ class Admin extends CI_Controller {
         and (l.attr & 32768 = 0)
         and date(l.modified) >= '{$dates->start_date}' and date(l.modified) <= '{$dates->end_date}'
         and p.project_type IN (3,101)
+        and p.project_fraud = 0
         and exists
         (
           select l2.user_id
@@ -322,14 +323,26 @@ class Admin extends CI_Controller {
 
     $total_spend = $this->db->query("
       select date_format(l.modified, '{$period->SQLkeyFormat}') array_key,
-             sum(if(type in (1024, 1040, 1056), l.debit, 0)) htw, sum(l.debit) total
-        from ledger l, projects p
-       where l.project_id IS NOT NULL
-         and l.credit = 0
+             sum(if(type in (1024, 1040, 1056), (l.debit - l.credit) , 0)) htw, sum( l.debit - l.credit ) total
+        from ledger l
+        join projects p on p.project_id = l.project_id
+        join invoices inv on inv.id = l.invoice_id
+       where
+         (
+           (
+             l.credit = 0
+             and ((attr = 4 and l.project_id=l.x_project_id and l.user_id=l.x_user_id)
+             or ((x_user_id is null or l.user_id != l.x_user_id) and x_project_id is not null))
+           )
+           or
+           (
+             inv.action & 0xff000108 = 0x7d000108
+             and l.x_user_id IS NULL
+           )
+         )
+
+         and p.project_fraud = 0
          and l.status = 1
-         and p.project_id = l.project_id
-         and ((attr = 4 and l.project_id=l.x_project_id and l.user_id=l.x_user_id)
-           or ((x_user_id is null or user_id!=x_user_id) and x_project_id is not null))
          and (attr & 32768 = 0)
          and date(l.modified) >= '{$dates->start_date}'
          and date(l.modified) <= '{$dates->end_date}'

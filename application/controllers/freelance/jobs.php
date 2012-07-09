@@ -765,8 +765,12 @@ class Jobs extends CI_Controller {
     }
 
     $this->job->populate( $this->input );
-    // Unset private if the checkbox wasn't submitted and we're on step 1
-    if(!$this->input->post('private'))
+
+    // Unset private if the checkbox wasn't submitted and we're on step 1 and we
+    // still haven't set the field on the job
+    // old P2H uses radio buttons and the new P2H has a checkbox for the private flag
+
+    if( !$this->input->post('private') && empty($this->job->private) )
     {
       $this->job->private = 0;
     }

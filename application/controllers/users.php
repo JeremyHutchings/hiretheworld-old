@@ -2570,12 +2570,12 @@ class Users extends CI_Controller {
 
       $this->load->library('pagination');
       $config['per_page'] = 1;
-      $config['uri_segment'] = 4;
+      $config['uri_segment'] = 5;
       $config['total_rows'] = ceil($this->auth_user->countMyFreelancers(($data['deleted'] ? 1 : 0))/$freelancersPerPage);
       $config['base_url'] = site_url('users/myFreelancers/'.$tab.'/'.$filter);
       $this->pagination->initialize($config);
 
-      $data['filter'] = array('name' => 'Name', 'earned' => 'Money Earned', 'projects' => 'Projects Completed', 'contests' => 'Contests Won');
+      $data['filter'] = array('name' => 'Name', 'earned' => 'Money Earned', 'projects' => 'Projects Paid', 'contests' => 'Contests Won');
       $data['currentFilter'] = $filter;
 
       $data['view'] = 'users/my-freelancers';
@@ -2911,7 +2911,7 @@ class Users extends CI_Controller {
         $address->city = $fb_address->city;
         $changed_array[] = 'city';
       }
-      if( !empty($fb_address->country) and strtolower($address->country()->name) != strtolower($fb_address->country) )
+      if( !empty($fb_address->country) and mb_strtolower($address->country()->name) != mb_strtolower($fb_address->country) )
       {
         $country->read( array('name'=>$fb_address->country) );
         $address->country_id = $country->id;
