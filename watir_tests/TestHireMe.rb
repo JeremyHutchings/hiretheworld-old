@@ -798,6 +798,59 @@ class TestHireMe < Test::Unit::TestCase
     job_asserts 'invite hourly'
   end
 
+  def test_bad_inputs
+    create_freelancer_profile
+
+    browse_to_people
+
+    $b.div(:class, 'hire-me').click
+    wait_for_ajax
+
+    form_fill_bad
+
+    $b.link(:id, 'hire-me-submit').click
+
+    assert_true $b.text_field(:name, 'first_name').class_name.include? "notok"
+    assert_true $b.text_field(:name, 'last_name').class_name.include? "notok"
+    assert_true $b.text_field(:name, 'email').class_name.include? "notok"
+    assert_true $b.text_field(:name, 'confirm_password').class_name.include? "notok"
+    assert_true $b.text_field(:name, 'registration_area_code').class_name.include? "notok"
+    assert_true $b.text_field(:name, 'registration_number').class_name.include? "notok"
+    assert_true $b.text_field(:name, 'title').class_name.include? "notok"
+    assert_true $b.select(:name, 'category_id').class_name.include? "notok"
+    assert_true $b.text_field(:name, 'description').class_name.include? "notok"
+    assert_true $b.text_field(:name, 'budget_general').class_name.include? "notok"
+
+    form_fill_account 'new'
+
+    form_fill_job_description
+
+    $b.link(:id, 'hire-me-submit').click
+    wait_for_ajax
+
+    browse_to_settings
+
+    profile_asserts
+
+    # Make this guy the admin
+    $dbh.query("UPDATE users SET user_type_id = 3 WHERE user_name = 'commissioner_gordon'")
+
+    browse_to_admin_jobs
+    $b.link(:text, '[Approve]').click
+    wait_for_ajax
+
+    browse_to_logout
+
+    log_in
+
+    $b.div(:id, 'notifications').link().wait_until_present
+    $b.div(:id, 'notifications').link().hover
+    $b.div(:id, 'notifications').div(:text, 'You have been invited to apply for Save Gotham!').wait_until_present
+    $b.div(:id, 'notifications').div(:text, 'You have been invited to apply for Save Gotham!').click
+
+    job_asserts 'invite'
+  end
+
   #****************
   #helper functions
   #****************

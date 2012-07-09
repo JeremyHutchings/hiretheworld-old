@@ -1,5 +1,6 @@
 module HireMeFormHelper
   def form_fill_signup type='freelancer'
+    wait_for_ajax
     if type.include? 'employer'
       fill_input $b.text_field(:id, 'user_name'), 'commissioner_gordon'
       fill_input $b.text_field(:id, 'email_address'), 'commissioner_g123@mailinator.com'
@@ -13,6 +14,7 @@ module HireMeFormHelper
   end
 
   def form_fill_profile
+    wait_for_ajax
     $b.img(:class, 'avatar').click
     $b.div(:id, 'fallr').wait_until_present
     $b.wait_until{ $b.execute_script('return $(\'#fallr-wrapper\').is(\':animated\')') == false }
@@ -41,7 +43,7 @@ module HireMeFormHelper
   end
 
   def form_fill_account type="registered"
-
+    wait_for_ajax
     if type.include? 'new'
       fill_input $b.text_field(:name, 'email'), 'commissioner_g123@mailinator.com'
       fill_input $b.form(:id, 'registration-form').text_field(:name, 'user_name'), 'commissioner_gordon'
@@ -59,6 +61,7 @@ module HireMeFormHelper
   end
 
   def form_fill_job_description type="fixed"
+    wait_for_ajax
     if type.include? 'alternate'
       fill_input $b.text_field(:id, 'title'), 'Pick up my laundry!'
       $b.select(:id, 'category_id').select 'Other Custom Project'
@@ -92,7 +95,22 @@ module HireMeFormHelper
     end
   end
 
+  def form_fill_bad
+    wait_for_ajax
+    fill_input $b.text_field(:name, 'email'), 'bad email'
+    fill_input $b.form(:id, 'registration-form').text_field(:name, 'user_name'), '(0/\\/\\/\\/\\!55!0/\\/3R &0R|)0/\\/'
+    fill_input $b.form(:id, 'registration-form').text_field(:name, 'password'), 'a'
+    fill_input $b.form(:id, 'registration-form').text_field(:name, 'confirm_password'), 'b'
+
+    fill_input $b.text_field(:name, 'first_name'), '1234'
+    fill_input $b.text_field(:name, 'last_name'), '5678'
+
+    $b.select(:id, 'choose_job_type').select 'Fixed Budget'
+    fill_input $b.text_field(:id, 'budget_general'), 'abc'
+  end
+
   def form_fill_credit_card type="default"
+    wait_for_ajax
     fill_input $b.text_field(:name, 'cardOwner'), 'Commissioner Gordon'
     fill_input $b.text_field(:name, 'cardNumber'), '4030000010001234'
     fill_input $b.text_field(:name, 'CVDNumber'), '123'
