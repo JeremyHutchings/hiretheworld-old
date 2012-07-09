@@ -35,11 +35,6 @@ module MainButtonHelper
     load_link($timeout_length){ $b.goto $site + "/users/logout" }
   end
 
-  def wait_for_ajax
-    $b.div(:id, 'ajax-loader').wait_while_present
-    $b.wait_until{ $b.execute_script('return typeof jQuery != \'undefined\' ? jQuery.active == 0 && jQuery(\':animated\').length == 0 : true') }
-  end
-
   def auto_complete element, value
     $b.text_field(:xpath => "//div[@id='" + element + "_chzn']/ul/li/input").click
     $b.text_field(:xpath => "//div[@id='" + element + "_chzn']/ul/li/input").set(value)

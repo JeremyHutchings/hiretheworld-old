@@ -5,7 +5,7 @@ module Test
       alias :old_run :run
       def run(result, &progress_block)
         old_run(result, &progress_block)
-        File.open('errors.log', 'a'){|f|
+        File.open('errors.log', 'w'){|f|
           result.faults.each{|err|
             case err
               when Test::Unit::Error, Test::Unit::Failure
@@ -47,6 +47,11 @@ module SetupTeardownHelper
     end
   end
 
+  def wait_for_ajax
+    $b.div(:id, 'ajax-loader').wait_while_present
+    $b.wait_until{ $b.execute_script('return typeof jQuery != \'undefined\' ? jQuery.active == 0 && jQuery(\':animated\').length == 0 : true') }
+  end
+
   def make_browser
     if windows?
       $browser = 'ie' if $browser.nil?
@@ -68,6 +73,12 @@ module SetupTeardownHelper
     elsif $browser == 'ie'
       $b = Watir::Browser.new :ie
     end
+
+    ajax_check = Proc.new do
+      wait_for_ajax
+    end
+
+    $b.add_checker(ajax_check)
 
     $timeout_length = 30
 
