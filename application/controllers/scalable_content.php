@@ -28,17 +28,14 @@ class Scalable_content extends CI_Controller {
   public function skills()
   {
     $this->load->model('category', 'category', true);
-    $categories = $this->category->all(category::$_TYPES['category'], true);
-
-    foreach ($categories as $category) {
-      $skills[$category->name] = $this->db->select('skills_and_subcategories.skill_url, skills_and_subcategories.name, (select count(*) from users_skills where skill_id = skills_and_subcategories.id) as skill_weight')->where('category_id', $category->id)->group_by('skills_and_subcategories.id')->order_by('skills_and_subcategories.display_order, skills_and_subcategories.name')->get('skills_and_subcategories')->result();
-    }
+    $this->category->readByName('Graphic Design');
+    $skills[$this->category->name] = $this->db->select('skills_and_subcategories.skill_url, skills_and_subcategories.name, (select count(*) from users_skills where skill_id = skills_and_subcategories.id) as skill_weight')->where('category_id', $this->category->id)->group_by('skills_and_subcategories.id')->order_by('skills_and_subcategories.display_order, skills_and_subcategories.name')->get('skills_and_subcategories')->result();
     $data['current'] = 'freelance';
     $data['skills'] = $skills;
     $data['view'] = 'scalable-content/skills';
     $data['assets'] = get_assets('scalable-content/skills');
-    $data['page_title'] = 'Browse Freelancers &amp; Projects by Skill';
-    $data['page_description'] = 'Browse Freelance Projects from over 250 categories, including Logo Design, Website Design, Blog Writing, Data Entry - and many more.';
+    $data['page_title'] = 'Browse Designers &amp; Projects by Skill';
+    $data['page_description'] = 'Browse Design Projects from over 50 categories, including Logo Design, Website Design, Book Cover Design, Business Card Design - and many more.';
     $data['skillsPerRow'] = 7;
     $this->load->view('includes/main', $data);
   }
