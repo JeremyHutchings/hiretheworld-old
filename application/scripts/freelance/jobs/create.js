@@ -253,7 +253,7 @@ $(function() {
   // set up validation on the job form
   $('#job-form').validate();
 
-  $('#skills').chosen({add_new_options: true}).change( function()
+  $('#skills').chosen({add_new_options: true}).live('change', function()
   {
     saveJob();
   });
@@ -430,7 +430,9 @@ $(function() {
   // Every time something inside the job form changes, save the changes
   // unless there is a nosave class on the field
   $('input:not(.nosave, :hidden), textarea:not(.nosave, :hidden), select:not(.nosave, :hidden)', '#job-form').live('change', function(ev) {
-    saveJob();
+    if(!$(this).parent().hasClass('search-field')) {
+      saveJob();
+    }
   });
 
   // Adding validation for budget fields
