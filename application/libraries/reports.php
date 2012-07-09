@@ -568,14 +568,26 @@ class reports {
       select date_format(l.modified, '{$period->SQLkeyFormat}') array_key, l.type,
              if(p.project_type = 3 or p.project_type = 101, 'freelance', 'contests') project_type_key,
              p.project_subcategory_id subcategory_id,
-             l.type, sum(if(l.attr = 4, -1, 1)*l.debit) amount
-        from ledger l, projects p
-       where l.project_id IS NOT NULL
-         and l.credit = 0
+             l.type, sum(if(l.attr = 4, -1, 1) * (l.debit - l.credit)) amount
+        from ledger l
+        join projects p on p.project_id = l.project_id
+        join invoices inv on inv.id = l.invoice_id
+       where
+         (
+           (
+            l.credit = 0
+            and ((attr = 4 and l.project_id=l.x_project_id and l.user_id=l.x_user_id)
+            or ((x_user_id is null or l.user_id != l.x_user_id) and x_project_id is not null))
+           )
+           or
+           (
+             inv.action & 0xff000108 = 0x7d000108
+             and l.x_user_id IS NULL
+           )
+         )
+
          and l.status = 1
-         and p.project_id = l.project_id
-         and ((attr = 4 and l.project_id=l.x_project_id and l.user_id=l.x_user_id)
-           or ((x_user_id is null or user_id!=x_user_id) and x_project_id is not null))
+         and p.project_fraud = 0
          and (attr & 32768 = 0)
          and date(l.modified) >= '{$period->startDate()}'
          and date(l.modified) <= '{$period->endDate()}'
