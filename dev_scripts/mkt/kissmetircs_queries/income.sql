@@ -24,7 +24,7 @@ select
   l.user_id as KM_PERSON,
   l.id as KM_LAST_RAN,
   unix_timestamp(convert_tz(l.modified, 'America/Vancouver', 'UTC')) as KM_TIME,
-  l.debit as 'billing amount',
+  (l.debit - l.credit) as 'billing amount',
   concat(pt.name, ' Design Contest') as 'purchase type',
   concat('Charge for Starting a ', pt.name, ' Design Contest') as 'billing description',
   l.note as 'Billing Note'
@@ -33,13 +33,26 @@ join projects p on l.project_id = p.project_id
 join dt_project_types pt on p.project_subcategory_id = pt.id
 join dt_projects dt on p.project_job_id = dt.id
 join users u on u.id = l.user_id
-where l.credit = 0
+join invoices inv on inv.id = l.invoice_id
+where
+  (
+    (
+      l.credit = 0
+      and (l.x_user_id is null or l.user_id != l.x_user_id) and l.x_project_id is not null
+      and l.user_id IS NOT NULL
+      and l.type IN (1024,1056) -- fee,commission
+    )
+    or
+    (
+      inv.action & 0xff000108 = 0x7d000108
+      and l.x_user_id IS NULL
+      and l.type IN (0,16,16384)
+    )
+  )
+
   and l.status = 1
-  and l.type IN (1024,1056) -- fee,commission
-  and (l.x_user_id is null or l.user_id != l.x_user_id) and l.x_project_id is not null
-  and l.user_id IS NOT NULL
   and (l.attr & 32768 = 0)
-  and l.attr != 4 -- Do not count refunds
+  and l.attr != 4 -- Do not count discounts
   and p.project_type IN (2,4) -- DESIGN AND IDEA CONTESTS
   and p.project_fraud = 0 -- exclude fraudulent projects
   and u.exclude_from_analytics = 0
@@ -61,7 +74,7 @@ select
   l.user_id as KM_PERSON,
   l.id as KM_LAST_RAN,
   unix_timestamp(convert_tz(l.modified, 'America/Vancouver', 'UTC')) as KM_TIME,
-  l.debit as 'billing amount',
+  (l.debit - l.credit) as 'billing amount',
   l.note as 'Billing Note',
   "Charge for an Initial Contest Upgrade" as 'billing description',
   CONCAT('Contest Initial Upgrade', ' ',
@@ -75,6 +88,7 @@ select
       WHEN l.note LIKE '%Flexible%' THEN 'Flexible'
       WHEN l.note LIKE '%Blind%' THEN 'Blind'
       WHEN l.note LIKE '%Privacy%' THEN 'Flexible'
+      WHEN inv.note LIKE '%refund%' THEN 'Refund'
       WHEN l.note LIKE '%tax%' THEN 'Taxes (ERROR! taxes should not be counted)'
       ELSE 'Contest Initial Upgrade Unknown'
     END
@@ -83,13 +97,26 @@ from ledger l
 join projects p on l.project_id = p.project_id
 join dt_projects dt on p.project_job_id = dt.id
 join users u on u.id = l.user_id
-where l.credit = 0
+join invoices inv on inv.id = l.invoice_id
+where
+  (
+    (
+      l.credit = 0
+      and (l.x_user_id is null or l.user_id != l.x_user_id) and l.x_project_id is not null
+      and l.user_id IS NOT NULL
+    )
+    -- Need to subtract refunded invoices
+    or
+    (
+      inv.action & 0xff000108 = 0x7d000108
+      and l.x_user_id IS NULL
+    )
+  )
+
   and l.status = 1
   and (l.type IN (1040))    -- options
-  and (l.x_user_id is null or l.user_id != l.x_user_id) and l.x_project_id is not null
-  and l.user_id IS NOT NULL
   and (l.attr & 32768 = 0)
-  and l.attr != 4 -- Do not count refunds
+  and l.attr != 4 -- Do not count discounts
   and p.project_type IN (2,4) -- DESIGN AND IDEA CONTESTS
   and p.project_fraud = 0 -- exclude fraudulent projects
   and u.exclude_from_analytics = 0
@@ -111,7 +138,7 @@ select
   l.user_id as KM_PERSON,
   l.id as KM_LAST_RAN,
   unix_timestamp(convert_tz(l.modified, 'America/Vancouver', 'UTC')) as KM_TIME,
-  sum(l.debit) as 'billing amount',
+  sum(l.debit - l.credit) as 'billing amount',
   l.note as 'Billing Note',
   "Charge for an Upgrade During a Contest" as 'billing description',
   CONCAT('Contest During Upgrade', ' ',
@@ -128,6 +155,7 @@ select
       WHEN l.note LIKE '%commission%' THEN 'Commission'
       WHEN l.note LIKE '%tax%' THEN 'Taxes (ERROR! taxes should not be counted)'
       WHEN l.note LIKE '%fees%' THEN 'Fees'
+      WHEN inv.note LIKE '%refund%' THEN 'Refund'
       ELSE 'Unknown'
     END
   ) as 'Purchase Type'
@@ -135,13 +163,26 @@ from ledger l
 join projects p on l.project_id = p.project_id
 join dt_projects dt on p.project_job_id = dt.id
 join users u on u.id = l.user_id
-where l.credit = 0
+join invoices inv on inv.id = l.invoice_id
+where
+  (
+    (
+      l.credit = 0
+      and l.type IN (1024,1040,1056)
+      and (l.x_user_id is null or l.user_id != l.x_user_id) and l.x_project_id is not null
+      and l.user_id IS NOT NULL
+    )
+    or
+    (
+      inv.action & 0xff000108 = 0x7d000108
+      and l.x_user_id IS NULL
+      and l.type IN (0,16,16384)
+    )
+  )
+
   and l.status = 1
-  and l.type IN (1024,1040,1056)
-  and (l.x_user_id is null or l.user_id != l.x_user_id) and l.x_project_id is not null
-  and l.user_id IS NOT NULL
   and (l.attr & 32768 = 0)
-  and l.attr != 4 -- Do not count refunds
+  and l.attr != 4 -- Do not count discounts
   and p.project_type IN (2,4) -- DESIGN AND IDEA CONTESTS
   and p.project_fraud = 0 -- exclude fraudulent projects
   and u.exclude_from_analytics = 0
