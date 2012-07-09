@@ -38,7 +38,7 @@
     </div>
 
     <div class="span-12 prepend-5 last escrow-inuse hidden">
-      <span class="hint">Note: We recommend leaving your funds in escrow until your final payment. If you pay out of escrow the freelancer may request you to redeposit funds prior to continuing to work.</span>
+      <span class="hint">Note: We recommend leaving your funds in escrow until your final payment. If you pay out of escrow the designer may request you to redeposit funds prior to continuing to work.</span>
     </div>
 
     <div class="span-15 prepend-top escrow-inuse hidden">
