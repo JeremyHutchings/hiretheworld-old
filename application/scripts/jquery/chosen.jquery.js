@@ -674,15 +674,17 @@ Copyright (c) 2011 by Harvest
     };
 
     Chosen.prototype.result_select = function(evt) {
-      var high, high_id, item, position, added, reshigh = false;
+      var high, high_id, item, position, added = false;
       if (this.result_highlight) {
         if( this.options.add_new_options && this.result_highlight.hasClass('new-option')) {
-
           var new_option_html =  $('<option selected="selected" value="' + this.result_highlight.html() + '">' + this.result_highlight.html() + '</option>');
           this.form_field_jq.append(new_option_html);
           this.form_field_jq.trigger("liszt:updated");
           this.form_field_jq.find('.new-option').html('').hide();
-          if (!(evt.metaKey && this.is_multiple)) this.results_hide();
+          if (!(evt.metaKey && this.is_multiple))
+          {
+            this.results_hide();
+          }
           return;
         }
 
