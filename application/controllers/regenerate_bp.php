@@ -2168,7 +2168,7 @@ class Regenerate_BP extends CI_Controller
       FROM bp_freelancers AS f
       INNER JOIN users AS u ON f.user_id = u.id
       LEFT JOIN users_skills AS us ON f.user_id = us.user_id
-      LEFT JOIN skills_and_subcategories AS ss ON us.skill_id = ss.id
+      LEFT JOIN skills_and_subcategories AS ss ON us.skill_id = ss.id AND ss.category_id = 25
       LEFT JOIN bp_addresses AS a ON f.user_id = a.user_id
       LEFT JOIN countries AS c ON a.country_id = c.id
       GROUP BY f.user_id;
