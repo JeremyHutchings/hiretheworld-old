@@ -45,7 +45,7 @@
   <div id = "page-title" class = "container span-24">
     <? if ($show_mkt) {?>
       <h1 class="word-wrap">
-        <?= ucfirst($job->owner()->_html->displayName(false)).' successfully outsourced their '. $this->job->category()->name.' project, <span>"'.ucwords($job->_html->title).'"</span>, on HiretheWorld:' ?>
+        <?= ucfirst($job->owner()->_html->displayName(false)).' successfully outsourced their design project, <span>"'.ucwords($job->_html->title).'"</span>, on HiretheWorld:' ?>
       </h1>
     <? } else { ?>
       <h1 class="word-wrap"><?= $job->_html->title ?></h1>
@@ -57,15 +57,13 @@
         <? if( $this->auth_user->canMessage($job->owner()) ): ?>
          ( <a href="#" id="send-message">Send Message</a> )
         <? endif ?>
-         &nbsp; in &nbsp;
-         <?= $breadcrumbStr ?>
       </div>
       <? }
     ?>
     <span class="<?= $job->getStatusIcon() ?> icon-right status right">
     <? if( $job->is('pending') ): ?>
       <a href="#" class="pending-project">Project Posting is <?= $job->status() ?></a>
-      <div class = "prepend-small span-6 hidden pending-content"> Your project posting is currently being reviewed to ensure it meets our <a href="http://hiretheworld.zendesk.com/entries/20704772-the-job-moderation-process" target="HiretheWorld Help Centre">quality standards</a>. Once your project has been approved, it will appear on the <a href=<?= site_url('browse/projects/OPEN') ?> target="_blank">Find Work</a> page. Should your project require any changes before being approved, we'll contact you.</div>
+      <div class = "prepend-small span-6 hidden pending-content"> Your project posting is currently being reviewed to ensure it meets our <a href="http://hiretheworld.zendesk.com/entries/20704772-the-job-moderation-process" target="HiretheWorld Help Centre">quality standards</a>. Once your project has been approved, it will appear on the <a href=<?= site_url('browse/projects/OPEN') ?> target="_blank">Find Design Work</a> page. Should your project require any changes before being approved, we'll contact you.</div>
     <? elseif( $this->auth_user->loggedIn() ) : ?>
       Project Posting is <?= $job->status();?>
     <?endif?>
@@ -96,7 +94,7 @@
           <?  $budgetType = $job->budgetType();
               if( $budgetType['name'] == 'Highlighted' ):
                 $locked = 'locked';
-                $title = 'You cannot make a highlighted job private.';
+                $title = 'You cannot make a highlighted design project private.';
               else:
                 $locked = 'unlocked';
                 $title = '';
@@ -184,13 +182,13 @@
   <? if( $this->auth_user->owns($job) ): ?>
     <?=form_open('browse/people/'.$job->category()->category_url.'/') ?>
       <?= form_hidden('invite',true) ?>
-      <a href = "#" class = "action-tab invite">Invite Freelancers</a>
+      <a href = "#" class = "action-tab invite">Invite Designers</a>
     <?=form_close() ?>
   <? endif ?>
 
 <? elseif( !isset($this->applying) and $this->job->allowApplication($this->auth_user) ): ?>
   <a class="action-tab first" href="<?= site_url('freelance/applications/create/'.$job->id) ?>">Apply to this Project</a>
-  <a class="action link small" href="<?= site_url('freelance/jobs/create') ?>">Post Your Own Project</a>
+  <a class="action link small" href="<?= site_url('freelance/jobs/create') ?>">Post Your Own Design Project</a>
 <? endif ?>
 
 <? if( !isset($this->applying) and $job->candidate($this->auth_user)->allowWithdraw() ): ?>

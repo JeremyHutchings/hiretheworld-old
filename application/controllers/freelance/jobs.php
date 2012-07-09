@@ -136,7 +136,7 @@ class Jobs extends CI_Controller {
       $data['interval'] = $this->terms->interval;
       $data['deadline'] = empty($this->terms->estimated_end_date) ? 'Not specified'  : date('M j, Y g:ia', strtotime($this->terms->estimated_end_date));
       $data['timeline'] = contract_terms::$_TIMELINE_SETTINGS[$this->terms->project_timeline];
-      $data['side'] = ($this->terms->user_id == $application->employer_id) ? 'employer' : 'freelancer';
+      $data['side'] = ($this->terms->user_id == $application->employer_id) ? 'employer' : 'designer';
       $data['date'] = date('M j, g:ia', strtotime($this->terms->date));
       $data['success'] = true;
     }
