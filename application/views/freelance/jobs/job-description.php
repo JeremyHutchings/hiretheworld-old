@@ -6,7 +6,7 @@
 
         <div class="append-bottom span-13 append-10">
           <?= form_label('Project Title:', 'title') ?>
-          <?= zenhelp('title', 'The project title is the first thing that freelancers see when looking at your posting. Try to be as specific as possible.') ?>
+          <?= zenhelp('title', 'The project title is the first thing that designers see when looking at your posting. Try to be as specific as possible.') ?>
           <?= form_input( array(
             'id' => 'title',
             'name' => 'title',
@@ -73,7 +73,7 @@
 
         <div class="files span-13 append-10 last prepend-top append-bottom">
           <?= form_label('Upload File(s):') ?>
-          <?= zenhelp(false, 'Upload any files you think would be useful for applicants.') ?>
+          <?= zenhelp(false, 'Upload any files you think would be useful for designers.') ?>
           <br /></span>
 
           <div id="files-container">
@@ -152,15 +152,16 @@
             <p class="hint">Allows you to review regular screenshots of your designer's work. Perfect for ongoing work and projects with an evolving scope.</p>
           </li>
 
-          <li class="job_type per_unit span-7 prepend-top">
-            <?= form_label('Per Unit', 'per_unit', array('class'=>'not-required')) ?>
-            <p class="hint">If you have a large amount of repetitive work and want it done fast, this is for you!</p>
-          </li>
+          <? if($job->type == Job::$_PER_UNIT_TYPE): ?>
+            <li class="job_type per-unit span-7 prepend-top">
+              <p class="error">We are currently phasing out the per-unit budget option, if you would like to edit this project but keep using the per-unit budget type, please <a href="<?=site_url('contact-us')?>">contact us</a>!</p>
+            </li>
+          <? endif ?>
         </ul>
 
       </div>
       <? // job_types ?>
-      <span class="hint"><strong>Important: </strong>All fixed budget projects must be a minimum of $10.  Hourly and per-unit rates must be a minimum of $5.</span>
+      <span class="hint"><strong>Important: </strong>All fixed budget projects must be a minimum of $10.  Hourly rates must be a minimum of $5.</span>
       <hr />
 
       <div class="span-23 append-bottom">

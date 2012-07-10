@@ -1502,10 +1502,10 @@ class Users extends CI_Controller {
     $data['cookie_name'] = $cookie_name;
     $data['displayName'] = $user->displayName();
     $data['job'] = $this->job;
-    $data['job_types'] = array(''=>'Select One') + job:: $_TYPES;;
+    $data['job_types'] = array(''=>'Select One', 'f' => 'Fixed Budget', 'h' => 'Hourly');
     $data['durations'] = array(''=>'Select One') + contract_terms::$_DELIVERY;;
     $data['workloads'] = array(''=>'Select One') + job:: $_WORK_LOADS;
-    $data['skills'] = $this->skill->all();
+    $data['skills'] = $this->skill->categorySkills(25, false);
     $data['countries'] = prepare_for_dropdown( $this->country->all(), 'name', 'code' );
 
     $data['months'] = prepare_for_dropdown(paymentMethod::$_MONTHS);
