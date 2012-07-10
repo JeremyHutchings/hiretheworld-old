@@ -1,0 +1,35 @@
+#changes
+{
+  margin-top: 70px;
+  margin-bottom: 70px;
+}
+
+#changes h1
+{
+    font-weight: bold;
+    margin-bottom: 30px;
+}
+
+#changes p,
+#changes b
+{
+    font-size: 16px;
+    line-height: 1.5em;
+}
+
+#changes h1
+{
+    font-weight: bold;
+}
+
+#both-bottom .action
+{
+    margin-top: 30px;
+}
+
+#changes .heading
+{
+    vertical-align: top;
+    margin-bottom: 10px;
+    height: 22px;
+}
