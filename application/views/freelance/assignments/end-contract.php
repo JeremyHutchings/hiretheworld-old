@@ -117,7 +117,7 @@
         </div>
       <? endif ?>
 
-      <div class="span-24 append-bottom last" id="account-charged-message">
+      <div class="span-24 append-bottom last container" id="account-charged-message">
         <span class="span-6-5 prepend-3 last align-right">&nbsp;</span>
         <span class="required-spacer">&nbsp;</span>
         <div class="span-10">
