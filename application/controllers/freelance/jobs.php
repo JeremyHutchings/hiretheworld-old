@@ -1543,10 +1543,9 @@ class Jobs extends CI_Controller {
 
   private function job_types()
   {
-    return array(''=>'Select One',
-                'f' => 'Fixed Budget',
-                'h' => 'Hourly'
-              );
+    $job_types = array(''=>'Select One') + job:: $_TYPES;
+    unset($job_types['p']);
+    return $job_types;
   }
 
   /**

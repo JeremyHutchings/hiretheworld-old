@@ -1502,7 +1502,8 @@ class Users extends CI_Controller {
     $data['cookie_name'] = $cookie_name;
     $data['displayName'] = $user->displayName();
     $data['job'] = $this->job;
-    $data['job_types'] = array(''=>'Select One', 'f' => 'Fixed Budget', 'h' => 'Hourly');
+    $data['job_types'] = array(''=>'Select One') + job:: $_TYPES;
+	unset($data['job_types']['p']);
     $data['durations'] = array(''=>'Select One') + contract_terms::$_DELIVERY;;
     $data['workloads'] = array(''=>'Select One') + job:: $_WORK_LOADS;
     $data['skills'] = $this->skill->categorySkills(25, false);
