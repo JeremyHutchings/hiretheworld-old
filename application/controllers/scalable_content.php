@@ -289,7 +289,7 @@ class Scalable_content extends CI_Controller {
     }
 
     // If there is a custom title or description, use those
-    $freelancer_title = (!empty($data['freelancer_title']) ? $data['freelancer_title'] : ucwords($keyword->text).' Freelancers');
+    $freelancer_title = (!empty($data['freelancer_title']) ? $data['freelancer_title'] : ucwords($keyword->text).' Designers');
 
     // temporarily unset $userCount so that we get the total number of
     // freelancers
