@@ -9,7 +9,7 @@
  ********************************************************************************/
 
 /*********************************************************************************
- *                          CONTEST REVENUE QUERIES                              *
+ *                          CONTEST INCOME QUERIES                               *
  ********************************************************************************/
 
 
@@ -131,7 +131,7 @@ where
 Upgrades during contest
   Event: Billed
   Property: Purchase Type = Contest During Upgrade + (Extra Prize, Blind, etc...)
-  Property: Amount Billed = Total Charged
+  Property: Billing Amount = Total Charged
   Property: Billing Description = Charge for an Upgrade During a Contest
 *********************************************************************************/
 select
@@ -141,7 +141,7 @@ select
   sum(l.debit - l.credit) as 'billing amount',
   l.note as 'Billing Note',
   "Charge for an Upgrade During a Contest" as 'billing description',
-  CONCAT('Contest During Upgrade', ' ',
+  CONCAT('Contest Upgrade (during)', ' ',
     CASE
       WHEN l.note LIKE '%Search%' THEN 'Search Exclusion'
       WHEN l.note LIKE '%Extension%' THEN 'Extension'
