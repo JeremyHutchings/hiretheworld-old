@@ -1,6 +1,23 @@
 $(function(){
   var base_url = $('#base_url').val();
 
+  $('.disabled-edit').qtip({
+    content: $('.disabled-edit-help'),
+    style: { 
+    classes: 'ui-tooltip-white ui-tooltip-rounded'},
+    position: {
+      my: 'top center',
+      at: 'bottom center',
+    },
+   show: 'mouseover',
+      hide: {
+        fixed: true,
+        delay: 100
+      }
+  });
+  $('.disabled-edit').click(function (ev) { ev.preventDefault();});
+
+
   // For if making a job private is locked.
   $('.links .locked').attr('href', '#');
 
