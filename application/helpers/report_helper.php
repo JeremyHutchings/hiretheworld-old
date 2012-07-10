@@ -1,0 +1,112 @@
+<?php  if ( ! defined('BASEPATH')) exit('No direct script access allowed');
+
+/**
+ * generate linear buckets
+ *
+ * Runs a summary query on $table.$field to split values into buckets.
+ * Return array contains the number of items between $i * $interval and
+ * ($i + 1) * $interval.  If $open_ended is true, the return[$count - 1]
+ * element will contain the count of all values greater than
+ * ($count - 1) * $interval.
+ *
+ * See bucket_values for more documentation.
+ *
+ * @param string
+ * @param string
+ * @param double
+ * @param integer
+ * @param boolean
+ * @access public
+ * @return array
+ */
+function bucket_linear($table, $field, $interval, $count, $open_ended = false, $ignore_null = true)
+{
+  // $count needs to increase by 1 if not open_ended because we want to
+  // generate the capping value
+  $count += ($open_ended) ? 0 : 1;
+
+  $values = array();
+  for ($i = 0; $i < $count; $i++)
+  {
+    $values[$i] = $i * $interval;
+  }
+
+  return bucket_values($table, $field, $values, $open_ended, $ignore_null);
+}
+
+/**
+ * generate buckets from input value array
+ *
+ * Meant to be called from bucket_linear.
+ *
+ * Runs a summary query on $table.$field to split values into buckets.
+ * Return array contains the number of items between $value[n] and
+ * $value[n+1].  If $open_ended is true, there will be a return element
+ * containing the count of all values greater than $value[max(n)].
+ *
+ * Ignore null values in $field if $ignore_null is true.
+ *
+ * If $table is null, do not call db->from.  If $field is an expression,
+ * the expression will be replicated across all buckets.
+ *
+ * To add extra filters, pre-populate the code-igniter db object.
+ *
+ * @param string
+ * @param string
+ * @param array
+ * @param boolean
+ * @access public
+ * @return array
+ */
+function bucket_values($table, $field, $values, $open_ended = false, $ignore_null = true)
+{
+  $count = count($values);
+  if
+  (
+    (($count < 1) && $open_ended) ||
+    (($count < 2) && (!$open_ended))
+  )
+  {
+    return array();
+  }
+
+  $ci = &get_instance();
+
+  if (!empty($table))
+  {
+    $ci->db->from($table);
+  }
+
+  if ($ignore_null)
+  {
+    $ci->db->where("($field) IS NOT NULL", null, false);
+  }
+
+  // don't offset $count if $open_ended
+  $count -= ($open_ended) ? 0 : 1;
+  for ($i = 0; $i < $count; $i++)
+  {
+    if ($open_ended && ($i == ($count - 1)))
+    {
+      // last index for open-ended doesn't cap with max
+      $ci->db->select("SUM(IF(({$field}) >= {$values[$i]}, 1, 0)) AS b{$i}", false);
+    }
+    else
+    {
+      // sum on range
+      $ci->db->select("SUM(IF(({$field}) >= {$values[$i]} AND ({$field}) < {$values[$i + 1]}, 1, 0)) AS b{$i}", false);
+    }
+
+  }
+
+  // run query on database, and unpacket summary fields into array
+  $row = $ci->db->get()->row();
+
+  $ret = array();
+  for ($i = 0; $i < $count; $i++)
+  {
+    $ret[$i] = (empty($row) || empty($row->{"b{$i}"})) ? 0 : $row->{"b{$i}"};
+  }
+
+  return $ret;
+}
