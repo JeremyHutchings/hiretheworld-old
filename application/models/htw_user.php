@@ -590,12 +590,6 @@ class HTW_User extends BaseModel
 
     // fall through and pass $input to parent
     parent::populate($input);
-
-    //refill the password field because populate trims the value removing leading or trailing spaces
-    // if( is_object($input) )
-    //   $this->password = $input->get_post('password', true);
-    // elseif( is_array($input) && !empty($input['password']))
-    //   $this->password = $input['password'];
   }
 
   /**
