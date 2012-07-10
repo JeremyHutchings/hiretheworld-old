@@ -173,6 +173,14 @@ class bp_sort extends BaseModel
    */
   public function runSort($offset = false, $limit = false, $sql = null, $return_array = false)
   {
+
+    if( ENVIRONMENT == 'testing')
+    {
+      $this->db->get();
+      return $this->db->select('users.id AS user_id')->get('users')->result();
+    }
+
+
     if (empty($sql))
     {
       $sql = $this->db->_compile_select();

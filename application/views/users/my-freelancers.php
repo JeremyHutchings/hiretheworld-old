@@ -84,7 +84,7 @@
             </div>
 
             <div class="span-14 last">
-              <b>For You: </b> Total Earned: <span class="money-display"><?= money((isset($user->total_earned) ? $user->total_earned : 0))  ?></span> | Projects Completed: <span class="number-display"><?= $user->projects_completed ?></span> | Contests Won: <span class="number-display"><?= $user->contests_won ?></span>
+              <b>For You: </b> Total Earned: <span class="money-display"><?= money((isset($user->total_earned) ? $user->total_earned : 0))  ?></span> | Projects Paid: <span class="number-display"><?= $user->projects_completed ?></span> | Contests Won: <span class="number-display"><?= $user->contests_won ?></span>
             </div>
 
             <div class="span-2 last add-remove-button right align-right">
@@ -96,7 +96,7 @@
             </div>
           </div>
           <div class ="global-info span-17">
-            <b>&nbsp;All HiretheWorld: </b>Total Earned: <span class="money-display"><?=money($frUserObject->totalEarned()) ?></span> | Projects Completed: <span class="number-display"><?=$hiredJobs ?></span> | Contests Won: <span class="number-display"><?=$contestsWon ?></span>
+            <b>&nbsp;All HiretheWorld: </b>Total Earned: <span class="money-display"><?=money($user->htw_total_earned) ?></span> | Projects Paid: <span class="number-display"><?= $user->htw_projects_completed ?></span> | Contests Won: <span class="number-display"><?= $user->htw_contests_won ?></span>
           </div>
         </div>
       <? endforeach ?>

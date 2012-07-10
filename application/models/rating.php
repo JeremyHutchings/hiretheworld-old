@@ -104,13 +104,13 @@ class Rating extends BaseModel
 
     if ($grouped)
     {
-      $beg = "SUM(v.value*r.weight*v.project_weight/20)/SUM(v.project_weight) value, SUM(5*r.weight*v.project_weight/20)/SUM(v.project_weight) max_value,
+      $beg = "SUM(v.value*r.weight/20) value, SUM(5*r.weight/20) max_value,
         COUNT(*) as rating_count";
       $end = "";
     }
     else
     {
-      $beg = "r.name, SUM(v.value*v.project_weight)/SUM(v.project_weight) value,
+      $beg = "r.name, SUM(v.value) value,
         COUNT(*) as rating_count";
       $end = "GROUP BY r.id, r.name";
     }
@@ -437,8 +437,8 @@ class Rating extends BaseModel
     return $ci->db->select('count( distinct project_id ) as cnt')->from('summary_rating')->where('user_id', $user->id)->get()->row()->cnt;
   }
 
-	public function validateChild()
-	{
+  public function validateChild()
+  {
     $valid = true;
     if( !$this->_ov->valid_id_not_required( $this->id ) )
     {
@@ -466,6 +466,6 @@ class Rating extends BaseModel
       $valid = false;
     }
     return $valid;
-	}
+  }
 }
 

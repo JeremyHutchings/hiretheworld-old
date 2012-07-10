@@ -1,6 +1,6 @@
 // Chosen, a Select Box Enhancer for jQuery and Protoype
 // by Patrick Filler for Harvest, http://getharvest.com
-// 
+//
 // Version 0.9.7
 // Full source at https://github.com/harvesthq/chosen
 // Copyright (c) 2011 Harvest http://getharvest.com
@@ -677,14 +677,16 @@ Copyright (c) 2011 by Harvest
       var high, high_id, item, position, added = false;
       if (this.result_highlight) {
         if( this.options.add_new_options && this.result_highlight.hasClass('new-option')) {
-          
           var new_option_html =  $('<option selected="selected" value="' + this.result_highlight.html() + '">' + this.result_highlight.html() + '</option>');
           this.form_field_jq.append(new_option_html);
           this.form_field_jq.trigger("liszt:updated");
-
           this.form_field_jq.find('.new-option').html('').hide();
+          if (!(evt.metaKey && this.is_multiple)) this.results_hide();
+          this.search_field.val("");
+          this.form_field_jq.trigger("change");
+
+          return this.search_field_scale();
         }
-        
 
         high = this.result_highlight;
         high_id = high.attr("id");
@@ -846,7 +848,7 @@ Copyright (c) 2011 by Harvest
         var no_results_html;
         no_results_html = $('<li class="no-results">' + this.results_none_found + ' "<span></span>"</li>');
         no_results_html.find("span").first().html(terms);
-        return this.search_results.append(no_results_html);        
+        return this.search_results.append(no_results_html);
       }
     };
 
