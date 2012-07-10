@@ -95,7 +95,7 @@
 
     <? // RIGHT SECTION ?>
     <div class="span-17 last prepend-quarter">
-      <h3>Design Description</h3>
+      <h3>Project Description</h3>
       <p><?= nl2br($job->_html->description) ?></p>
       <h3>Deliverables</h3>
       <p><?= nl2br($job->_html->deliverables) ?></p>
@@ -150,7 +150,7 @@
             </div>
           </div>
           <div class="term-row">
-            <div class="term-title header-xlg">Design Type:</div>
+            <div class="term-title header-xlg">Project Type:</div>
             <div class="term-value">
               <select name="job_type"  class="required">
                 <? foreach( contract_terms::$_JOB_TYPES as $val=>$type ) : ?>
@@ -166,7 +166,8 @@
                 $ <input type="text" value="<?= $initial_bid ?>" name="bid" id="bid" class="required currency"/> <span id="unit-div">/hr</span>
               </div>
             </div>
-          <? elseif ( $job->isPerUnit() ) : ?>
+          <? // not showing per unit for now // ?>
+          <? elseif ( $job->isPerUnit() and 0 ) : ?>
             <div class="term-row bid-row">
               <div class="term-title header-xlg">Rate:</div>
               <div class="term-value">
