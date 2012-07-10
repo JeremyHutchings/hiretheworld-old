@@ -66,10 +66,10 @@ class Invoice extends BaseModel
   //   5  -
   //   6  -
   //   7  -
-  //   8  -
-  //   9  -
-  //   A  -
-  //   B  -
+  //   8  - system.refund type
+  //   9  - system.refund type
+  //   A  - system.refund type
+  //   B  - system.refund type
   //   C  - unverified
   //   D  - unverified cleared
   //   E  - direct payment
@@ -152,6 +152,8 @@ class Invoice extends BaseModel
     'sys_htwcredit'           => 0x00000002,
     'sys_htwdiscount'         => 0x00000004,
     'sys_refund'              => 0x00000008,
+    'sys_refund_dc'           => 0x00000100,
+    'sys_refund_fr'           => 0x00000200,
 
     // referral separated constants
     'referral_payment'        => 0x00000001,
