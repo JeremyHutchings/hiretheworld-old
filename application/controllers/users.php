@@ -1460,7 +1460,7 @@ class Users extends CI_Controller {
   private function hireMeData($data, $user, $job_draft)
   {
     // Retrieve cookie information, if you can find it
-    $cookie_name = 'htw_freelance_job_for_user_'.$user->user_name;
+    $cookie_name = 'htw_freelance_job_for_user_'.$user->id;
     $cookie = $this->input->cookie($cookie_name);
     if(!$this->job->exists() and $cookie and $cookie_job = pre_ci_decode_decrypt_object( $cookie ))
     {
@@ -1692,7 +1692,7 @@ class Users extends CI_Controller {
     $data['countries'] = $this->db->select('DISTINCT country_id, countries.name, count(bp_addresses.user_id) as num', false)
                                   ->join('countries', 'bp_addresses.country_id = countries.id')
                                   ->join('bp_user_stats', 'bp_addresses.user_id = bp_user_stats.user_id')
-                                  ->where(array('has_avatar' => 1, 'has_blurb' => 1))
+                                  ->where(array('freelancer' => 1, 'has_avatar' => 1, 'has_blurb' => 1))
                                   ->group_by('country_id')->order_by('num', 'DESC')->get('bp_addresses')->result();
     $data['userObject'] = $this->user;
     $data['skillObject'] = $this->skill;
