@@ -735,7 +735,11 @@ class Jobs extends CI_Controller {
      * interacting with the form ( clicking on the submit button ).
      */
     if ( $this->input->post('jscheck') !== 'something' )
+    {
+      $data['data'] = json_encode(array('success' => false, 'response' => false));
+      $this->load->view('ajax-response', $data);
       return;
+    }
 
     // Running validation in order to strip ,'s and $'s from budget input
     $this->form_validation->set_rules('budget', 'Fixed Budget', 'parseMoney|clamp_range[5, 50000]|abs');
@@ -1096,7 +1100,7 @@ class Jobs extends CI_Controller {
         // Post the new job
         $result = $this->operation->postNewJob($this->job, $payment_info);
         $payment_confidence = $result['confidence'];
-
+        
         if( $result['status'] == true )
         {
           $this->job->publish_date = date('Y-m-d H:i:s');
