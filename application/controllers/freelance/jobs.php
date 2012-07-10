@@ -1535,7 +1535,7 @@ class Jobs extends CI_Controller {
   private function skills()
   {
     $this->load->model('skill', 'skill', true);
-    return $this->skill->all();
+    return $this->skill->categorySkills(25, false);
   }
 
   private function job_types()
