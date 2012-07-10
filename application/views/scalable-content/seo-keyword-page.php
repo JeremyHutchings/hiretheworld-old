@@ -26,7 +26,7 @@
           <div class="free">
             <h3>100% free to Hire:</h3>
             <p>
-             Search and hire the perfect <?=(isset($freelancer_title) ? '<strong>'.$freelancer_title.'</strong>' : '<strong>'.ucwords($keyword).'</strong> Designers' ) ?> for free. Only pay for the time actually worked at the price you and your designer agree on.
+             Search and hire the perfect <?=(isset($freelancer_title) ? '<strong>'.$freelancer_title.'</strong>' : '<strong>'.ucwords($keyword).'</strong> designers' ) ?> for free. Only pay for the time actually worked at the price you and your designer agree on.
             </p>
           </div>
           <div class="support">
@@ -56,7 +56,7 @@
 
     <div id="freelancers" class="span-24 prepend-top append-bottom">
       <div class="span-24">
-        <div class="span-17"><h2>Top <?=count($users)?> <?=(isset($freelancer_title) ? '<strong>'.$freelancer_title.'</strong>' : '<strong>'.ucwords($keyword).'</strong> Designers' ) ?><? if ($userCount > 9): ?> <span class="total hint">(<?= $userCount ?> total)</span><? endif ?></h2></div>
+        <div class="span-17"><h2>Top <?=count($users)?> <?=(isset($freelancer_title) ? '<strong>'.$freelancer_title.'</strong>' : '<strong>'.ucwords($keyword).'</strong> designers' ) ?><? if ($userCount > 9): ?> <span class="total hint">(<?= $userCount ?> total)</span><? endif ?></h2></div>
         <div class="freelancer-search right span-7 last">
           <?= form_input('search', '','class="span-4" id="search" placeholder="I am looking for a..."') ?>
           <a class="action small" id="search-button" href="#">Search</a>
