@@ -2089,7 +2089,7 @@ class Regenerate_BP extends CI_Controller
       SELECT
         u.id AS user_id,
         IF(a.user_id IS NULL, 0, 1) AS freelancer,
-        m.modified,
+        m.modified AS last_online,
         IF(u.hourly_rate < 1, NULL, u.hourly_rate) AS hourly_rate,
         COALESCE(u.availability, 0) AS availability,
         u.profile_completeness,
@@ -2109,7 +2109,7 @@ class Regenerate_BP extends CI_Controller
     ', 'PRIMARY KEY (user_id)');
 
     $this->createAbsTimeDiff('bp_user_stats', array(
-      'modified',
+      'last_online',
     ));
 
     $this->createUserNormalizedFields('bp_user_stats', array(
