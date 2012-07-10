@@ -1682,6 +1682,16 @@ class Regenerate_BP extends CI_Controller
    */
   protected function process_session()
   {
+    // last modified time for each user
+    $this->createTable('bp_session_modified', '
+      SELECT
+        user_id,
+        MAX(modified) AS modified
+
+      FROM session_length
+      GROUP BY user_id;
+    ', 'PRIMARY KEY (user_id)');
+
     // session time for each user
     $this->createTable('bp_session_time', '
       SELECT s.*, TIMESTAMPDIFF(SECOND, time_begin, s.modified) AS duration
@@ -2078,6 +2088,8 @@ class Regenerate_BP extends CI_Controller
     $this->createTable('bp_user_stats', '
       SELECT
         u.id AS user_id,
+        IF(a.user_id IS NULL, 0, 1) AS freelancer,
+        m.modified AS last_online,
         IF(u.hourly_rate < 1, NULL, u.hourly_rate) AS hourly_rate,
         COALESCE(u.availability, 0) AS availability,
         u.profile_completeness,
@@ -2091,9 +2103,14 @@ class Regenerate_BP extends CI_Controller
         IF(b1.badge_id IS NULL, 0, 1) AS b1
 
       FROM users AS u
-      INNER JOIN bp_freelancers AS a ON u.id = a.user_id
-      LEFT JOIN users_badges AS b1 ON a.user_id = b1.user_id AND b1.badge_id = 1;
+      LEFT JOIN bp_freelancers AS a ON u.id = a.user_id
+      LEFT JOIN bp_session_modified AS m ON u.id = m.user_id
+      LEFT JOIN users_badges AS b1 ON u.id = b1.user_id AND b1.badge_id = 1;
     ', 'PRIMARY KEY (user_id)');
+
+    $this->createAbsTimeDiff('bp_user_stats', array(
+      'last_online',
+    ));
 
     $this->createUserNormalizedFields('bp_user_stats', array(
       'hourly_rate',
@@ -2114,7 +2131,7 @@ class Regenerate_BP extends CI_Controller
       (
         SELECT s.skill_id, COUNT(*) AS count
         FROM users_skills AS s
-        INNER JOIN bp_user_stats AS u ON s.user_id = u.user_id
+        INNER JOIN bp_user_stats AS u ON s.user_id = u.user_id AND u.freelancer = 1
         GROUP BY s.skill_id
       ) AS f
 
@@ -2122,7 +2139,7 @@ class Regenerate_BP extends CI_Controller
       (
         SELECT s.skill_id, COUNT(*) AS count
         FROM users_skills AS s
-        INNER JOIN bp_user_stats AS u ON s.user_id = u.user_id AND u.has_avatar = 1
+        INNER JOIN bp_user_stats AS u ON s.user_id = u.user_id AND u.has_avatar = 1 AND u.freelancer = 1
         GROUP BY s.skill_id
       ) AS a ON f.skill_id = a.skill_id
 
@@ -2130,7 +2147,7 @@ class Regenerate_BP extends CI_Controller
       (
         SELECT s.skill_id, COUNT(*) AS count
         FROM users_skills AS s
-        INNER JOIN bp_user_stats AS u ON s.user_id = u.user_id AND u.has_blurb = 1
+        INNER JOIN bp_user_stats AS u ON s.user_id = u.user_id AND u.has_blurb = 1 AND u.freelancer = 1
         GROUP BY s.skill_id
       ) AS b ON f.skill_id = b.skill_id
 
@@ -2138,7 +2155,7 @@ class Regenerate_BP extends CI_Controller
       (
         SELECT s.skill_id, COUNT(*) AS count
         FROM users_skills AS s
-        INNER JOIN bp_user_stats AS u ON s.user_id = u.user_id AND u.has_avatar = 1 AND u.has_blurb = 1
+        INNER JOIN bp_user_stats AS u ON s.user_id = u.user_id AND u.has_avatar = 1 AND u.has_blurb = 1 AND u.freelancer = 1
         GROUP BY s.skill_id
       ) AS c ON f.skill_id = c.skill_id
     ', 'PRIMARY KEY (skill_id)');
