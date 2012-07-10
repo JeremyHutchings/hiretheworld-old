@@ -45,7 +45,7 @@
   <div id = "page-title" class = "container span-24">
     <? if ($show_mkt) {?>
       <h1 class="word-wrap">
-        <?= ucfirst($job->owner()->_html->displayName(false)).' successfully outsourced their design project, <span>"'.ucwords($job->_html->title).'"</span>, on HiretheWorld:' ?>
+        <?= ucfirst($job->owner()->_html->displayName(false)).' successfully outsourced their '. $this->job->category()->name.' project, <span>"'.ucwords($job->_html->title).'"</span>, on HiretheWorld:' ?>
       </h1>
     <? } else { ?>
       <h1 class="word-wrap"><?= $job->_html->title ?></h1>
@@ -57,6 +57,8 @@
         <? if( $this->auth_user->canMessage($job->owner()) ): ?>
          ( <a href="#" id="send-message">Send Message</a> )
         <? endif ?>
+         &nbsp; in &nbsp;
+         <?= $breadcrumbStr ?>
       </div>
       <? }
     ?>

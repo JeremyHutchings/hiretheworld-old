@@ -20,7 +20,7 @@
     );
 
     $subheading = '<a href="'.site_url('/profile/'.$owner->user_name).'" title="'.$owner->displayName().'">'.$owner->displayName(false).'</a> hired <a href="'.site_url('/profile/'.$freelancer->user_name).'" title="'.$freelancer->displayName().'">'.$freelancer->displayName(false).'</a> &amp; got the project done for only '.$job->terms(true, true).'!';
-    $subheading_active = '<a href="'.site_url('/profile/'.$owner->user_name).'" title="'.$owner->displayName().'">'.$owner->displayName(false).'</a> hired <a href="'.site_url('/profile/'.$freelancer->user_name).'" title="'.$freelancer->displayName().'">'.$freelancer->displayName(false).'</a> for a design project on HiretheWorld.';
+    $subheading_active = '<a href="'.site_url('/profile/'.$owner->user_name).'" title="'.$owner->displayName().'">'.$owner->displayName(false).'</a> hired <a href="'.site_url('/profile/'.$freelancer->user_name).'" title="'.$freelancer->displayName().'">'.$freelancer->displayName(false).'</a> for ' . $job->category()->name . ' on HiretheWorld.';
   ?>
 
   <div class="span-24 append-bottom prepend-top border mkt-header frame clearfix">
