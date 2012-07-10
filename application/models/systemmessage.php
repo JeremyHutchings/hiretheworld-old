@@ -77,6 +77,11 @@ class SystemMessage extends BaseModel
     'expectations' => array(
       'id' => 13,
       'sticky' => false
+    ),
+    // Those that need to see the Changes page.
+    'changes' => array(
+      'id' => 14,
+      'sticky' => false
     )
   );
   static $_ACTIONS = array(
