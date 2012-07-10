@@ -148,10 +148,6 @@ class Tasks extends CI_Controller {
     if( $verification != '6810006839' )
       return;
 
-    $process_regularly = 0;
-    $process_weekly = 0;
-    $process_biweekly = 0;
-    $process_monthly = 0;
     $now = time();
     $one_day_in_seconds = 60 * 60 *24;
 
@@ -164,10 +160,14 @@ class Tasks extends CI_Controller {
     $number_of_users = 0;
     $projectTotals = $this->systemproject->getContestTotals();
 
-    $user_ids = (is_null($user_id)) ? $this->Subscription->getSubscribedUsers(50004) : array((int)$user_id);
-    $subscriptions = subscription::getPendingSubscriptions(null, 100, 50004);
+    $subscriptions = subscription::getPendingSubscriptions($user_id, 100, 50004);
     foreach( $subscriptions as $subscription )
     {
+      $process_regularly = false;
+      $process_weekly = false;
+      $process_biweekly = false;
+      $process_monthly = false;
+
       $user_id = $subscription->user_id;
       if( empty($user_id) ) continue;
 
@@ -181,19 +181,19 @@ class Tasks extends CI_Controller {
         // If atdf is null, then the user has not been online for a very long time
         // We'll treat them the same as people that haven't logged in the last 28 days
         if( is_null($atdf) || floor( $atdf / $one_day_in_seconds ) >= 28 )
-          $process_monthly++;
+          $process_monthly = true;
         elseif( floor( $atdf / $one_day_in_seconds ) >= 14 )
-          $process_biweekly++;
+          $process_biweekly = true;
         elseif( floor( $atdf / $one_day_in_seconds ) >= 7 )
-          $process_weekly++;
+          $process_weekly = true;
         else
-          $process_regularly++;
+          $process_regularly = true;
       }
       // If there are no rows in the bp table for this user
       // then we know that they have registered in the past
       // hour, therefore we'll process their subscriptions regularly
       else
-        $process_regularly++;
+        $process_regularly = true;
 
       // Now get the subscription for this user and see if we have to run it
       $last_processed = strtotime($subscription->processed);
@@ -210,9 +210,11 @@ class Tasks extends CI_Controller {
       // Only process the subscriptions if the next processed time has passed
       if( $next_process_time <= $now )
       {
-        $logEntries = subscription::runPendingSubscriptions($user_id, 100, 50004, $options); //This is the object_type and message_type for new jobs/contests subscriptions
+        $logEntries = subscription::runPendingSubscriptions($user_id, 100, 50004, $options, $subscription); //This is the object_type and message_type for new jobs/contests subscriptions
         if( count($logEntries) )
         {
+          echo '<pre>';
+          var_dump($logEntries);
           // load each user individually
           $this->HTW_User->read($user_id);
 
