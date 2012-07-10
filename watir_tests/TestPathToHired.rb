@@ -95,15 +95,15 @@ class TestPathToHired < Test::Unit::TestCase
     p2hfirst_page_asserts
     # Post a free job
     $b.link(:id, '7').click
-    wait_for_ajax
+    wait_for_jquery
 
     p2hsign_up
-    wait_for_ajax
+    wait_for_jquery
 
     p2hform_fill_third_page 'free'
     p2hthird_page_asserts
     $b.button(:id, 'post-job').click
-    wait_for_ajax
+    wait_for_jquery
 
     assert $b.text.include? 'Congratulations'
 
@@ -120,15 +120,15 @@ class TestPathToHired < Test::Unit::TestCase
 
     # Post a deposit job
     $b.link(:id, '8').click
-    wait_for_ajax
+    wait_for_jquery
 
     p2hsign_up
-    wait_for_ajax
+    wait_for_jquery
 
     p2hform_fill_third_page 'paid Canada'
     p2hthird_page_asserts 'paid'
     $b.button(:id, 'post-job').click
-    wait_for_ajax
+    wait_for_jquery
 
     assert $b.text.include? 'Congratulations'
 
@@ -144,15 +144,15 @@ class TestPathToHired < Test::Unit::TestCase
 
     # Post a deposit job
     $b.link(:id, '8').click
-    wait_for_ajax
+    wait_for_jquery
 
     p2hsign_up
-    wait_for_ajax
+    wait_for_jquery
 
     p2hform_fill_third_page 'paid autofill'
     p2hthird_page_asserts 'paid'
     $b.button(:id, 'post-job').click
-    wait_for_ajax
+    wait_for_jquery
 
     assert $b.text.include? 'Congratulations'
 
@@ -168,14 +168,14 @@ class TestPathToHired < Test::Unit::TestCase
 
     # Post a deposit job
     $b.link(:id, '8').click
-    wait_for_ajax
+    wait_for_jquery
 
     p2hsign_up
-    wait_for_ajax
+    wait_for_jquery
 
     p2hform_fill_third_page 'paid autofill different_billing'
     $b.button(:id, 'post-job').click
-    wait_for_ajax
+    wait_for_jquery
 
     assert $b.text.include? 'Congratulations'
 
@@ -191,15 +191,15 @@ class TestPathToHired < Test::Unit::TestCase
     
     # Post a highlighted job
     $b.link(:id, '9').click
-    wait_for_ajax
+    wait_for_jquery
 
     p2hsign_up
-    wait_for_ajax
+    wait_for_jquery
 
     p2hform_fill_third_page 'paid US'
     p2hthird_page_asserts 'paid'
     $b.button(:id, 'post-job').click
-    wait_for_ajax
+    wait_for_jquery
 
     assert $b.text.include? 'Congratulations'
 
@@ -215,7 +215,7 @@ class TestPathToHired < Test::Unit::TestCase
 
 #    browse_to_admin_jobs
  #   click $driver[:link_text, '[Approve]']
-#    wait_for_ajax
+#    wait_for_jquery
 
     browse_to_jobs
     assert_true $b.div(:xpath, "//div[@id='project-list']/div[2]/div[1]").class_name.include? 'featured highlight'
@@ -229,15 +229,15 @@ class TestPathToHired < Test::Unit::TestCase
     
     # Post a highlighted job
     $b.link(:id, '9').click
-    wait_for_ajax
+    wait_for_jquery
 
     p2hsign_up
-    wait_for_ajax
+    wait_for_jquery
 
     p2hform_fill_third_page 'paid autofill'
     p2hthird_page_asserts 'paid'
     $b.button(:id, 'post-job').click
-    wait_for_ajax
+    wait_for_jquery
 
     assert $b.text.include? 'Congratulations'
 
@@ -253,7 +253,7 @@ class TestPathToHired < Test::Unit::TestCase
 
 #    browse_to_admin_jobs
 #    click $driver[:link_text, '[Approve]']
-#    wait_for_ajax
+#    wait_for_jquery
 
     browse_to_jobs
     assert_true $b.div(:xpath, "//div[@id='project-list']/div[2]/div[1]").class_name.include? 'featured highlight'
@@ -267,14 +267,14 @@ class TestPathToHired < Test::Unit::TestCase
     
     # Post a highlighted job
     $b.link(:id, '9').click
-    wait_for_ajax
+    wait_for_jquery
 
     p2hsign_up
-    wait_for_ajax
+    wait_for_jquery
 
     p2hform_fill_third_page 'paid autofill different_billing'
     $b.button(:id, 'post-job').click
-    wait_for_ajax
+    wait_for_jquery
 
     assert $b.text.include? 'Congratulations'
 
@@ -296,11 +296,11 @@ class TestPathToHired < Test::Unit::TestCase
 
     # Post a free job
     $b.link(:id, '7').click
-    wait_for_ajax
+    wait_for_jquery
 
     p2hform_fill_third_page 'free', true
     $b.button(:id, 'post-job').click
-    wait_for_ajax
+    wait_for_jquery
 
     assert $b.text.include? 'Congratulations'
 
@@ -319,12 +319,12 @@ class TestPathToHired < Test::Unit::TestCase
 
     # Post a deposit job
     $b.link(:id, '8').click
-    wait_for_ajax
+    wait_for_jquery
 
     p2hform_fill_third_page 'paid'
     p2hthird_page_asserts 'paid'
     $b.button(:id, 'post-job').click
-    wait_for_ajax
+    wait_for_jquery
 
     assert $b.text.include? 'Congratulations'
 
@@ -343,12 +343,12 @@ class TestPathToHired < Test::Unit::TestCase
 
     # Post a deposit job
     $b.link(:id, '8').click
-    wait_for_ajax
+    wait_for_jquery
 
     p2hform_fill_third_page 'paid autofill'
     p2hthird_page_asserts 'paid'
     $b.button(:id, 'post-job').click
-    wait_for_ajax
+    wait_for_jquery
 
     assert $b.text.include? 'Congratulations'
 
@@ -367,11 +367,11 @@ class TestPathToHired < Test::Unit::TestCase
     
     # Post a deposit job
     $b.link(:id, '8').click
-    wait_for_ajax
+    wait_for_jquery
 
     p2hform_fill_third_page 'paid autofill different_billing', true
     $b.button(:id, 'post-job').click
-    wait_for_ajax
+    wait_for_jquery
 
     assert $b.text.include? 'Congratulations'
 
@@ -390,12 +390,12 @@ class TestPathToHired < Test::Unit::TestCase
     
     # Post a highlighted job
     $b.link(:id, '9').click
-    wait_for_ajax
+    wait_for_jquery
 
     p2hform_fill_third_page 'paid'
     p2hthird_page_asserts 'paid'
     $b.button(:id, 'post-job').click
-    wait_for_ajax
+    wait_for_jquery
 
     assert $b.text.include? 'Congratulations'
 
@@ -411,7 +411,7 @@ class TestPathToHired < Test::Unit::TestCase
 
 #    browse_to_admin_jobs
 #    click $driver[:link_text, '[Approve]']
-#    wait_for_ajax
+#    wait_for_jquery
 
     browse_to_jobs
     assert_true $b.div(:xpath, "//div[@id='project-list']/div[2]/div[1]").class_name.include? 'featured highlight'
@@ -428,12 +428,12 @@ class TestPathToHired < Test::Unit::TestCase
     
     # Post a deposit job
     $b.link(:id, '8').click
-    wait_for_ajax
+    wait_for_jquery
 
     p2hform_fill_third_page 'paid'
     p2hthird_page_asserts 'paid'
     $b.button(:id, 'post-job').click
-    wait_for_ajax
+    wait_for_jquery
 
     assert $b.text.include? 'Congratulations'
 
@@ -449,7 +449,7 @@ class TestPathToHired < Test::Unit::TestCase
 
 #    browse_to_admin_jobs
 #    click $driver[:link_text, '[Approve]']
-#    wait_for_ajax
+#    wait_for_jquery
 
     browse_to_logout
     browse_to_login
@@ -463,7 +463,7 @@ class TestPathToHired < Test::Unit::TestCase
     
     # Post a deposit job
     $b.link(:id, '8').click
-    wait_for_ajax
+    wait_for_jquery
 
     assert $b.text.include? 'Congratulations'
 
@@ -490,7 +490,7 @@ class TestPathToHired < Test::Unit::TestCase
     browse_to_new_job
 
     $b.div(:id, 'fallr').wait_until_present
-    wait_for_ajax
+    wait_for_jquery
     $b.link(:id, 'fallr-button-yes').click
     $b.div(:id, 'fallr-overlay').wait_while_present
 
@@ -498,12 +498,12 @@ class TestPathToHired < Test::Unit::TestCase
 
     # Post a free job
     $b.link(:id, '7').click
-    wait_for_ajax
+    wait_for_jquery
 
     browse_to_new_job
 
     $b.div(:id, 'fallr').wait_until_present
-    wait_for_ajax
+    wait_for_jquery
     $b.link(:id, 'fallr-button-yes').click
     $b.div(:id, 'fallr-overlay').wait_while_present
 
@@ -511,14 +511,14 @@ class TestPathToHired < Test::Unit::TestCase
 
     # Post a free job
     $b.link(:id, '7').click
-    wait_for_ajax
+    wait_for_jquery
 
     p2hsign_up
-    wait_for_ajax
+    wait_for_jquery
 
     p2hform_fill_third_page
     $b.button(:id, 'post-job').click
-    wait_for_ajax
+    wait_for_jquery
 
     assert $b.text.include? 'Congratulations'
 
@@ -536,7 +536,7 @@ class TestPathToHired < Test::Unit::TestCase
     browse_to_new_job
     
     $b.div(:id, 'fallr').wait_until_present
-    wait_for_ajax
+    wait_for_jquery
     $b.link(:id, 'fallr-button-yes').click
     $b.div(:id, 'fallr-overlay').wait_while_present
 
@@ -572,15 +572,15 @@ class TestPathToHired < Test::Unit::TestCase
 
     # Post a free job
     $b.link(:id, '7').click
-    wait_for_ajax
+    wait_for_jquery
 
     p2hsign_up
-    wait_for_ajax
+    wait_for_jquery
 
     p2hform_fill_third_page 'free'
     p2hthird_page_asserts
     $b.button(:id, 'post-job').click
-    wait_for_ajax
+    wait_for_jquery
 
     assert $b.text.include? 'Congratulations'
 

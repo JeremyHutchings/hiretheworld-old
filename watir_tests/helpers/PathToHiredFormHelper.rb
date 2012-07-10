@@ -89,38 +89,38 @@ module PathToHiredFormHelper
       if type.include? 'Canada'
         countryCode.select 'Canada'
         if type.include? 'free' or type.include? 'different_billing'
-          wait_for_ajax
+          wait_for_jquery
           $b.wait_until { $b.select_list(:name, 'registration_provinceCode').exists? }
           $b.select_list(:name, 'registration_provinceCode').select 'British Columbia'
         end
 
         if type.include? 'paid'
-          wait_for_ajax
+          wait_for_jquery
           $b.wait_until { $b.select_list(:name, 'provinceCode').exists? }
           $b.select_list(:name, 'provinceCode').select 'British Columbia'
         end
       elsif type.include? 'US'
         countryCode.select 'United States'
         if type.include? 'free' or type.include? 'different_billing'
-          wait_for_ajax
+          wait_for_jquery
           $b.wait_until { $b.select_list(:name, 'registration_provinceCode').exists? }
           $b.select_list(:name, 'registration_provinceCode').select 'California'
         end
 
         if type.include? 'paid'
-          wait_for_ajax
+          wait_for_jquery
           $b.wait_until { $b.select_list(:name, 'provinceCode').exists? }
           $b.select_list(:name, 'provinceCode').select 'California'
         end
       else
         countryCode.select 'Iran'
         if type.include? 'free' or type.include? 'different_billing'
-          wait_for_ajax
+          wait_for_jquery
           $b.wait_until { $b.text_field(:name, 'registration_state').exists? }
           fill_input $b.text_field(:name, 'registration_state'), 'Bermudian State'
         end
         if type.include? 'paid'
-          wait_for_ajax
+          wait_for_jquery
           $b.wait_until { $b.text_field(:name, 'state').exists? }
           fill_input $b.text_field(:name, 'state'), 'Bermudian State'
         end
@@ -129,7 +129,7 @@ module PathToHiredFormHelper
 
     if type.include? 'different_billing'
       $b.select_list(:name, 'countryCode').select 'Antarctica'
-      wait_for_ajax
+      wait_for_jquery
       $b.wait_until { $b.text_field(:name, 'state').exists? }
       fill_input $b.text_field(:name, 'state'), 'Zooropa'
     end

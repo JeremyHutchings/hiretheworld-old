@@ -97,14 +97,14 @@ class TestHireMe < Test::Unit::TestCase
     browse_to_people
 
     $b.div(:class, 'hire-me').click
-    wait_for_ajax
+    wait_for_jquery
 
     form_fill_account 'new'
 
     form_fill_job_description
 
     $b.link(:id, 'hire-me-submit').click
-    wait_for_ajax
+    wait_for_jquery
 
     browse_to_settings
 
@@ -115,7 +115,7 @@ class TestHireMe < Test::Unit::TestCase
 
     browse_to_admin_jobs
     $b.link(:text, '[Approve]').click
-    wait_for_ajax
+    wait_for_jquery
 
     browse_to_logout
 
@@ -135,7 +135,7 @@ class TestHireMe < Test::Unit::TestCase
     browse_to_people
 
     $b.div(:class, 'hire-me').click
-    wait_for_ajax
+    wait_for_jquery
 
     form_fill_account 'new'
 
@@ -147,7 +147,7 @@ class TestHireMe < Test::Unit::TestCase
     form_fill_credit_card
 
     $b.link(:id, 'hire-me-submit').click
-    wait_for_ajax
+    wait_for_jquery
 
     browse_to_settings
 
@@ -177,14 +177,14 @@ class TestHireMe < Test::Unit::TestCase
     browse_to_people
 
     $b.div(:class, 'hire-me').click
-    wait_for_ajax
+    wait_for_jquery
 
     form_fill_account
 
     form_fill_job_description 'per-unit'
 
     $b.link(:id, 'hire-me-submit').click
-    wait_for_ajax
+    wait_for_jquery
 
     browse_to_settings
 
@@ -195,7 +195,7 @@ class TestHireMe < Test::Unit::TestCase
 
     browse_to_admin_jobs
     $b.link(:text, '[Approve]').click
-    wait_for_ajax
+    wait_for_jquery
 
     browse_to_logout
 
@@ -221,7 +221,7 @@ class TestHireMe < Test::Unit::TestCase
     browse_to_people
 
     $b.div(:class, 'hire-me').click
-    wait_for_ajax
+    wait_for_jquery
 
     form_fill_account
 
@@ -233,7 +233,7 @@ class TestHireMe < Test::Unit::TestCase
     form_fill_credit_card
 
     $b.link(:id, 'hire-me-submit').click
-    wait_for_ajax
+    wait_for_jquery
 
     browse_to_settings
 
@@ -271,12 +271,12 @@ class TestHireMe < Test::Unit::TestCase
     browse_to_people
 
     $b.div(:class, 'hire-me').click
-    wait_for_ajax
+    wait_for_jquery
 
     form_fill_job_description
 
     $b.link(:id, 'hire-me-submit').click
-    wait_for_ajax
+    wait_for_jquery
 
     browse_to_settings
 
@@ -322,12 +322,12 @@ class TestHireMe < Test::Unit::TestCase
     browse_to_people
 
     $b.div(:class, 'hire-me').click
-    wait_for_ajax
+    wait_for_jquery
 
     form_fill_job_description 'hourly'
 
     $b.link(:id, 'hire-me-submit').click
-    wait_for_ajax
+    wait_for_jquery
 
     browse_to_settings
 
@@ -359,12 +359,12 @@ class TestHireMe < Test::Unit::TestCase
     browse_to_people
 
     $b.div(:class, 'hire-me').click
-    wait_for_ajax
+    wait_for_jquery
 
     form_fill_job_description 'per-unit'
 
     $b.link(:id, 'hire-me-submit').click
-    wait_for_ajax
+    wait_for_jquery
 
     browse_to_settings
 
@@ -375,7 +375,7 @@ class TestHireMe < Test::Unit::TestCase
 
     browse_to_admin_jobs
     $b.link(:text, '[Approve]').click
-    wait_for_ajax
+    wait_for_jquery
 
     browse_to_logout
 
@@ -403,7 +403,7 @@ class TestHireMe < Test::Unit::TestCase
     browse_to_people
 
     $b.div(:class, 'hire-me').click
-    wait_for_ajax
+    wait_for_jquery
 
     form_fill_job_description
 
@@ -413,7 +413,7 @@ class TestHireMe < Test::Unit::TestCase
     form_fill_credit_card
 
     $b.link(:id, 'hire-me-submit').click
-    wait_for_ajax
+    wait_for_jquery
 
     browse_to_settings
 
@@ -424,7 +424,7 @@ class TestHireMe < Test::Unit::TestCase
 
     browse_to_admin_jobs
     $b.link(:text, '[Approve]').click
-    wait_for_ajax
+    wait_for_jquery
 
     browse_to_logout
 
@@ -468,12 +468,12 @@ class TestHireMe < Test::Unit::TestCase
     browse_to_people
 
     $b.div(:class, 'hire-me').click
-    wait_for_ajax
+    wait_for_jquery
 
     form_fill_job_description 'per-unit'
 
     $b.link(:id, 'hire-me-submit').click
-    wait_for_ajax
+    wait_for_jquery
 
     browse_to_settings
 
@@ -484,7 +484,7 @@ class TestHireMe < Test::Unit::TestCase
 
     browse_to_admin_jobs
     $b.link(:text, '[Approve]').click
-    wait_for_ajax
+    wait_for_jquery
 
     browse_to_logout
 
@@ -524,7 +524,7 @@ class TestHireMe < Test::Unit::TestCase
     fill_input $b.text_field(:name, 'invite_msg'), 'Come save Gotham, Batman!'
 
     $b.link(:class, 'send-invitation').click
-    wait_for_ajax
+    wait_for_jquery
 
     browse_to_logout
 
@@ -568,7 +568,7 @@ class TestHireMe < Test::Unit::TestCase
     browse_to_people
 
     $b.div(:class, 'hire-me').click
-    wait_for_ajax
+    wait_for_jquery
 
     $b.radio(:value, 'login').set
 
@@ -576,14 +576,14 @@ class TestHireMe < Test::Unit::TestCase
     fill_input $b.form(:id, 'login-form').text_field(:name, 'user_name'), 'commissioner_gordon'
     fill_input $b.form(:id, 'login-form').text_field(:name, 'password'), '1234'
     $b.button(:name, 'login').click
-    wait_for_ajax
+    wait_for_jquery
 
     $b.text_field(:name, 'title').wait_until_present
 
     form_fill_job_description
 
     $b.link(:id, 'hire-me-submit').click
-    wait_for_ajax
+    wait_for_jquery
 
     browse_to_settings
 
@@ -616,7 +616,7 @@ class TestHireMe < Test::Unit::TestCase
     browse_to_people
 
     $b.div(:class, 'hire-me').click
-    wait_for_ajax
+    wait_for_jquery
 
     $b.radio(:value, 'login').set
 
@@ -637,7 +637,7 @@ class TestHireMe < Test::Unit::TestCase
     form_fill_credit_card
 
     $b.link(:id, 'hire-me-submit').click
-    wait_for_ajax
+    wait_for_jquery
 
     browse_to_settings
 
@@ -661,7 +661,7 @@ class TestHireMe < Test::Unit::TestCase
     browse_to_people
 
     $b.div(:class, 'hire-me').click
-    wait_for_ajax
+    wait_for_jquery
 
     form_fill_account 'new'
 
@@ -676,7 +676,7 @@ class TestHireMe < Test::Unit::TestCase
     sleep 0.5
 
     $b.link(:id, 'hire-me-submit').click
-    wait_for_ajax
+    wait_for_jquery
 
     browse_to_settings
 
@@ -700,20 +700,20 @@ class TestHireMe < Test::Unit::TestCase
     browse_to_people
 
     $b.div(:class, 'hire-me').click
-    wait_for_ajax
+    wait_for_jquery
 
     form_fill_job_description
 
     $b.link(:id, 'save-for-later').click
-    wait_for_ajax
+    wait_for_jquery
 
     browse_to_people
 
     $b.div(:class, 'hire-me').click
-    wait_for_ajax
+    wait_for_jquery
 
     $b.div(:id, 'fallr').wait_until_present
-    wait_for_ajax
+    wait_for_jquery
     $b.link(:id, 'fallr-button-clear-draft').click
     $b.div(:id, 'fallr-overlay').wait_while_present
 
@@ -722,7 +722,7 @@ class TestHireMe < Test::Unit::TestCase
     form_fill_account 'new'
 
     $b.link(:id, 'hire-me-submit').click
-    wait_for_ajax
+    wait_for_jquery
 
     browse_to_settings
 
@@ -733,7 +733,7 @@ class TestHireMe < Test::Unit::TestCase
 
     browse_to_admin_jobs
     $b.link(:text, '[Approve]').click
-    wait_for_ajax
+    wait_for_jquery
 
     browse_to_logout
 
@@ -759,12 +759,12 @@ class TestHireMe < Test::Unit::TestCase
     browse_to_people
 
     $b.div(:class, 'hire-me').click
-    wait_for_ajax
+    wait_for_jquery
 
     form_fill_job_description 'hourly'
 
     $b.link(:id, 'save-for-later').click
-    wait_for_ajax
+    wait_for_jquery
 
     browse_home
 
@@ -780,7 +780,7 @@ class TestHireMe < Test::Unit::TestCase
     form_fill_credit_card
 
     $b.link(:id, 'hire-me-submit').click
-    wait_for_ajax
+    wait_for_jquery
 
     browse_to_settings
 
@@ -804,7 +804,7 @@ class TestHireMe < Test::Unit::TestCase
     browse_to_people
 
     $b.div(:class, 'hire-me').click
-    wait_for_ajax
+    wait_for_jquery
 
     form_fill_bad
 
@@ -826,7 +826,7 @@ class TestHireMe < Test::Unit::TestCase
     form_fill_job_description
 
     $b.link(:id, 'hire-me-submit').click
-    wait_for_ajax
+    wait_for_jquery
 
     browse_to_settings
 
@@ -837,7 +837,7 @@ class TestHireMe < Test::Unit::TestCase
 
     browse_to_admin_jobs
     $b.link(:text, '[Approve]').click
-    wait_for_ajax
+    wait_for_jquery
 
     browse_to_logout
 
@@ -864,19 +864,19 @@ class TestHireMe < Test::Unit::TestCase
 
     $b.link(:id, '7').wait_until_present
     $b.link(:id, '7').click
-    wait_for_ajax
+    wait_for_jquery
 
     form_fill_account
 
     $b.link(:id, 'post-job').click
-    wait_for_ajax
+    wait_for_jquery
 
     # Make this guy the admin
     $dbh.query("UPDATE users SET user_type_id = 3 WHERE user_name = 'commissioner_gordon'")
 
     browse_to_admin_jobs
     $b.link(:text, '[Approve]').click
-    wait_for_ajax
+    wait_for_jquery
 
     $dbh.query("UPDATE users SET user_type_id = 1 WHERE user_name = 'commissioner_gordon'")
   end

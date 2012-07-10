@@ -86,7 +86,7 @@ class TestP2PPPC < Test::Unit::TestCase
     form_fill_second_page
 
     $b.link(:class, 'save').click
-    wait_for_ajax
+    wait_for_jquery
 
     assert_true $b.div(:id, 'fallr').visible?
 
@@ -95,17 +95,17 @@ class TestP2PPPC < Test::Unit::TestCase
 
     # Lets go to the next page
     $b.link(:id, 'from-contest-details').click
-    wait_for_ajax
+    wait_for_jquery
 
     form_fill_first_page
     first_page_asserts
     $b.link(:class, 'save').click
-    wait_for_ajax
+    wait_for_jquery
 
     browse_to_new_project
     second_page_asserts
     $b.link(:id, 'from-contest-details').click
-    wait_for_ajax
+    wait_for_jquery
     first_page_asserts
 
   end
@@ -113,9 +113,9 @@ class TestP2PPPC < Test::Unit::TestCase
   def test_ppc_bad_inputs_first_page
     browse_to_new_project
     $b.link(:id, 'features-standard').click
-    wait_for_ajax
+    wait_for_jquery
     $b.link(:id, 'from-contest-details').click
-    wait_for_ajax
+    wait_for_jquery
 
     # error displayed?
     $b.link(:id, 'from-create-brief').click
@@ -150,16 +150,16 @@ class TestP2PPPC < Test::Unit::TestCase
   def test_ppc_bad_inputs_third_page
     browse_to_new_project
     $b.link(:id, 'features-standard').click
-    wait_for_ajax
+    wait_for_jquery
     $b.link(:id, 'from-contest-details').click
-    wait_for_ajax
+    wait_for_jquery
 
     form_fill_first_page
     first_page_asserts
 
     # Go to the next page
     $b.link(:id, 'from-create-brief').click
-    wait_for_ajax
+    wait_for_jquery
 
     # Blank info
     $b.link(:id, 'form-start-contest').click
@@ -199,16 +199,16 @@ class TestP2PPPC < Test::Unit::TestCase
     assert_false $b.div(:class, 'reminder').exists?
 
     $b.link(:id, 'from-contest-details').click
-    wait_for_ajax
+    wait_for_jquery
 
     form_fill_first_page
     first_page_asserts
     $b.link(:id, 'from-create-brief').click
-    wait_for_ajax
+    wait_for_jquery
 
     form_fill_third_page
     $b.link(:id, 'form-start-contest').click
-    wait_for_ajax
+    wait_for_jquery
 
     assert $b.text.include? 'Congratulations'
 
@@ -222,16 +222,16 @@ class TestP2PPPC < Test::Unit::TestCase
   def test_ppc_start_logo_default
     browse_to_new_project
     click_standard
-    wait_for_ajax
+    wait_for_jquery
 
     form_fill_first_page
 
     $b.link(:id, 'from-create-brief').click
-    wait_for_ajax
+    wait_for_jquery
 
     form_fill_third_page
     $b.link(:id, 'form-start-contest').click
-    wait_for_ajax
+    wait_for_jquery
 
     assert $b.text.include? 'Congratulations'
 
@@ -245,16 +245,16 @@ class TestP2PPPC < Test::Unit::TestCase
   def test_ppc_start_logo_autofill
     browse_to_new_project
     click_standard
-    wait_for_ajax
+    wait_for_jquery
 
     form_fill_first_page
 
     $b.link(:id, 'from-create-brief').click
-    wait_for_ajax
+    wait_for_jquery
 
     form_fill_third_page 'good autofill'
     $b.link(:id, 'form-start-contest').click
-    wait_for_ajax
+    wait_for_jquery
 
     assert $b.text.include? 'Congratulations'
 
@@ -269,12 +269,12 @@ class TestP2PPPC < Test::Unit::TestCase
 
     browse_to_new_project
     click_standard
-    wait_for_ajax
+    wait_for_jquery
 
     form_fill_first_page
     $b.text_field(:name, 'email_address').set('han_solo@mailinator.com')
     $b.link(:id, 'from-create-brief').click
-    wait_for_ajax
+    wait_for_jquery
 
     assert_false $b.text_field(:name, 'email_address').exists?
 
@@ -283,23 +283,23 @@ class TestP2PPPC < Test::Unit::TestCase
   def test_ppc_early_reg_default_logo
     browse_to_new_project
     click_standard
-    wait_for_ajax
+    wait_for_jquery
 
     form_fill_first_page
 
     $b.text_field(:name, 'email_address').set('han_solo@mailinator.com')
 
     $b.link(:id, 'from-create-brief').click
-    wait_for_ajax
+    wait_for_jquery
 
     form_fill_third_page 'good Canada'
-    wait_for_ajax
+    wait_for_jquery
 
     $b.link(:id, 'ok-promo').click
-    wait_for_ajax
+    wait_for_jquery
 
     $b.link(:id, 'form-start-contest').click
-    wait_for_ajax
+    wait_for_jquery
 
     assert $b.text.include? 'Congratulations'
 
@@ -312,7 +312,7 @@ class TestP2PPPC < Test::Unit::TestCase
 
     browse_to_new_project
     click_standard
-    wait_for_ajax
+    wait_for_jquery
 
     form_fill_first_page
 
@@ -335,27 +335,27 @@ class TestP2PPPC < Test::Unit::TestCase
   def test_ppc_bad_email_address_last_step
     browse_to_new_project
     click_standard
-    wait_for_ajax
+    wait_for_jquery
 
     form_fill_first_page
 
     $b.link(:id, 'from-create-brief').click
-    wait_for_ajax
+    wait_for_jquery
 
     form_fill_third_page 'good US'
     $b.text_field(:name, 'email_address').set('wtf@somedomainthatdoesntexist.com')
     $b.link(:id, 'form-start-contest').click
-    wait_for_ajax
+    wait_for_jquery
     assert_true $b.text_field(:name, 'email_address').class_name.include? "notok"
 
     $b.text_field(:name, 'email_address').set('wtf')
     $b.link(:id, 'form-start-contest').click
-    wait_for_ajax
+    wait_for_jquery
     assert_true $b.text_field(:name, 'email_address').class_name.include? "notok"
 
     $b.text_field(:name, 'email_address').set('han_solo@mailinator.com')
     $b.link(:id, 'form-start-contest').click
-    wait_for_ajax
+    wait_for_jquery
 
     assert $b.text.include? 'Congratulations'
     browse_to_settings
@@ -367,18 +367,18 @@ class TestP2PPPC < Test::Unit::TestCase
   def test_ppc_logo_paypal
     browse_to_new_project
     click_standard
-    wait_for_ajax
+    wait_for_jquery
 
     form_fill_first_page
 
     $b.link(:id, 'from-create-brief').click
-    wait_for_ajax
+    wait_for_jquery
 
     $b.radio(:id, 'pay-with-paypal').set
     form_fill_third_page 'paypal'
     $b.link(:id, 'form-start-contest').click
 
-    wait_for_ajax
+    wait_for_jquery
     $b.wait_until {$b.text.include? "PayPal"} # Hack wait for the Paypal page to load
     assert_true $b.text.include? "PayPal"
   end
@@ -386,19 +386,19 @@ class TestP2PPPC < Test::Unit::TestCase
   def test_ppc_logo_paypal_autofill
     browse_to_new_project
     click_standard
-    wait_for_ajax
+    wait_for_jquery
 
     form_fill_first_page
 
     $b.link(:id, 'from-create-brief').click
-    wait_for_ajax
+    wait_for_jquery
 
     $b.radio(:id, 'pay-with-paypal').set
-    wait_for_ajax
+    wait_for_jquery
     form_fill_third_page 'paypal autofill'
     $b.link(:id, 'form-start-contest').click
 
-    wait_for_ajax
+    wait_for_jquery
     $b.wait_until {$b.text.include? "PayPal"} # Hack wait for the Paypal page to load
     assert_true $b.text.include? "PayPal"
   end
@@ -406,20 +406,20 @@ class TestP2PPPC < Test::Unit::TestCase
   def test_ppc_register_mid_way
     browse_to_new_project
     click_standard
-    wait_for_ajax
+    wait_for_jquery
 
     form_fill_first_page
     $b.link(:class, 'save').click
-    wait_for_ajax
+    wait_for_jquery
 
     browse_to_register
     register_form_fill_hansolo
-    wait_for_ajax
+    wait_for_jquery
     assert_true $b.link(:xpath, "//div[@id='dashboard']/div[2]/div[2]/div[2]/table/tbody/tr/td[1]/a").text.include? "Logo"
 
     browse_to_new_project
     click_standard
-    wait_for_ajax
+    wait_for_jquery
 
     # These assertions make sure the stuff for the first page is still all there
     first_page_asserts
@@ -435,11 +435,11 @@ class TestP2PPPC < Test::Unit::TestCase
 
     browse_to_new_project
     click_standard
-    wait_for_ajax
+    wait_for_jquery
 
     form_fill_first_page
     $b.link(:id, 'from-create-brief').click
-    wait_for_ajax
+    wait_for_jquery
 
     browse_to_login
     login_form_fill_hansolo
@@ -448,7 +448,7 @@ class TestP2PPPC < Test::Unit::TestCase
     browse_to_new_project
 
     click_standard
-    wait_for_ajax
+    wait_for_jquery
 
     first_page_asserts
 
@@ -457,14 +457,14 @@ class TestP2PPPC < Test::Unit::TestCase
   def test_ppc_all_styles
     browse_to_new_project
     click_standard
-    wait_for_ajax
+    wait_for_jquery
 
     form_fill_first_page 'good all-styles'
     first_page_asserts 'all-styles'
 
     browse_to_new_project
     click_standard
-    wait_for_ajax
+    wait_for_jquery
 
     assert_true $b.radio(:id, 'no-pref').set?
   end

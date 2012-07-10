@@ -47,7 +47,7 @@ module SetupTeardownHelper
     end
   end
 
-  def wait_for_ajax
+  def wait_for_jquery
     $b.div(:id, 'ajax-loader').wait_while_present
     $b.wait_until{ $b.execute_script('return typeof jQuery != \'undefined\' ? jQuery.active == 0 && jQuery(\':animated\').length == 0 : true') }
   
@@ -78,11 +78,11 @@ module SetupTeardownHelper
       $b = Watir::Browser.new :ie
     end
 
-    ajax_check = Proc.new do
-      wait_for_ajax
+    jquery_check = Proc.new do
+      wait_for_jquery
     end
 
-    $b.add_checker(ajax_check)
+    $b.add_checker(jquery_check)
 
     $timeout_length = 30
 

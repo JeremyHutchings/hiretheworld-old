@@ -1,6 +1,6 @@
 module HireMeFormHelper
   def form_fill_signup type='freelancer'
-    wait_for_ajax
+    wait_for_jquery
     if type.include? 'employer'
       fill_input $b.text_field(:id, 'user_name'), 'commissioner_gordon'
       fill_input $b.text_field(:id, 'email_address'), 'commissioner_g123@mailinator.com'
@@ -14,24 +14,24 @@ module HireMeFormHelper
   end
 
   def form_fill_profile
-    wait_for_ajax
+    wait_for_jquery
     $b.img(:class, 'avatar').click
     $b.div(:id, 'fallr').wait_until_present
     $b.wait_until{ $b.execute_script('return $(\'#fallr-wrapper\').is(\':animated\')') == false }
     sleep 0.5
     $b.file_field(:name, 'image').set File.expand_path 'helpers/avatar.png'
     $b.link(:id, 'fallr-button-avatar-upload').click
-    wait_for_ajax
+    wait_for_jquery
     $b.div(:id, 'fallr-overlay').wait_while_present
 
     $b.link(:id, 'edit-info').click
     $b.text_field(:id, 'keyword_description').wait_until_present
     fill_input $b.text_field(:id, 'keyword_description'), 'I\'m Batman'
     $b.link(:class, 'btn-submit-keywords').click
-    wait_for_ajax
+    wait_for_jquery
 
     $b.link(:text, '+Help the world find you when they search for a specific skill set').click
-    wait_for_ajax
+    wait_for_jquery
 
     $b.div(:id, 'skill_chzn').wait_until_present
     $b.div(:id, 'skill_chzn').link().click
@@ -43,7 +43,7 @@ module HireMeFormHelper
   end
 
   def form_fill_account type="registered"
-    wait_for_ajax
+    wait_for_jquery
     if type.include? 'new'
       fill_input $b.text_field(:name, 'email'), 'commissioner_g123@mailinator.com'
       fill_input $b.form(:id, 'registration-form').text_field(:name, 'user_name'), 'commissioner_gordon'
@@ -61,7 +61,7 @@ module HireMeFormHelper
   end
 
   def form_fill_job_description type="fixed"
-    wait_for_ajax
+    wait_for_jquery
     if type.include? 'alternate'
       fill_input $b.text_field(:id, 'title'), 'Pick up my laundry!'
       $b.select(:id, 'category_id').select 'Other Custom Project'
@@ -96,7 +96,7 @@ module HireMeFormHelper
   end
 
   def form_fill_bad
-    wait_for_ajax
+    wait_for_jquery
     fill_input $b.text_field(:name, 'email'), 'bad email'
     fill_input $b.form(:id, 'registration-form').text_field(:name, 'user_name'), '(0/\\/\\/\\/\\!55!0/\\/3R &0R|)0/\\/'
     fill_input $b.form(:id, 'registration-form').text_field(:name, 'password'), 'a'
@@ -110,7 +110,7 @@ module HireMeFormHelper
   end
 
   def form_fill_credit_card type="default"
-    wait_for_ajax
+    wait_for_jquery
     fill_input $b.text_field(:name, 'cardOwner'), 'Commissioner Gordon'
     fill_input $b.text_field(:name, 'cardNumber'), '4030000010001234'
     fill_input $b.text_field(:name, 'CVDNumber'), '123'

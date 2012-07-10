@@ -102,7 +102,7 @@ module OldPathToHiredFormHelper
     if !type.include? 'autofill'
       if type.include? 'Canada'
         countryCode.select 'Canada'
-        wait_for_ajax
+        wait_for_jquery
 
         if type.include? 'free' or type.include? 'different_billing'
           $b.wait_until { $b.select_list(:name, 'registration_provinceCode').exists? }
@@ -115,10 +115,10 @@ module OldPathToHiredFormHelper
         end
 
         province.select 'British Columbia'
-        wait_for_ajax
+        wait_for_jquery
       elsif type.include? 'US'
         countryCode.select 'United States'
-        wait_for_ajax
+        wait_for_jquery
         
         if type.include? 'free' or type.include? 'different_billing'
           $b.wait_until { $b.select_list(:name, 'registration_provinceCode').exists? }
@@ -131,10 +131,10 @@ module OldPathToHiredFormHelper
         end
         
         province.select 'California'
-        wait_for_ajax
+        wait_for_jquery
       else
         countryCode.select 'Iran'
-        wait_for_ajax
+        wait_for_jquery
         if type.include? 'free' or type.include? 'different_billing'
           $b.wait_until { $b.text_field(:name, 'registration_state').exists? }
           fill_input $b.text_field(:name, 'registration_state'), 'Bermudian State'
@@ -148,7 +148,7 @@ module OldPathToHiredFormHelper
 
     if type.include? 'different_billing'
       $b.select_list(:name, 'countryCode').select 'Antarctica'
-      wait_for_ajax
+      wait_for_jquery
       $b.wait_until { $b.text_field(:name, 'state').exists? }
       fill_input $b.text_field(:name, 'state'), 'Zooropa'
     end

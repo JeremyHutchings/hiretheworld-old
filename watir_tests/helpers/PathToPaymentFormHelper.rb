@@ -153,7 +153,7 @@ module PathToPaymentFormHelper
     elsif type.include? 'bad_name'
       $b.link(:id, 'edit-contest-name').click
       $b.text_field(:name, 'name').set('Something thats not good')
-      wait_for_ajax
+      wait_for_jquery
 
       $b.link(:id, 'edit-contest-summary').click
       $b.text_field(:name, 'cardNumber').set('abc')

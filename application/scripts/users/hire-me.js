@@ -45,6 +45,7 @@ function registerUserAJAX()
 function saveProjectAJAX()
 {
   $('#ajax-loader').modal({close:false, maxHeight:70, maxWidth:120});
+  //register/save user if login form is there or registration form is there and it is a free job or it is a paid job and the different account checkbox is checked
   if($('div.login-form').length > 0 || ($('div.registration-form').children().length > 0 && ($(":radio[value=7]").is(':checked') || $('#different_billing').is(':checked'))))
   {
     registerUserAJAX();
