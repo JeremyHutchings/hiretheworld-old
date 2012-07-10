@@ -1502,10 +1502,10 @@ class Users extends CI_Controller {
     $data['cookie_name'] = $cookie_name;
     $data['displayName'] = $user->displayName();
     $data['job'] = $this->job;
-    $data['job_types'] = array(''=>'Select One') + job:: $_TYPES;;
+    $data['job_types'] = array(''=>'Select One', 'f' => 'Fixed Budget', 'h' => 'Hourly');
     $data['durations'] = array(''=>'Select One') + contract_terms::$_DELIVERY;;
     $data['workloads'] = array(''=>'Select One') + job:: $_WORK_LOADS;
-    $data['skills'] = $this->skill->all();
+    $data['skills'] = $this->skill->categorySkills(25, false);
     $data['countries'] = prepare_for_dropdown( $this->country->all(), 'name', 'code' );
 
     $data['months'] = prepare_for_dropdown(paymentMethod::$_MONTHS);
@@ -1688,11 +1688,11 @@ class Users extends CI_Controller {
 
     $data['filter'] = $filter;
     $data['filter_name'] = $filter_name;
-    $data['categories'] = $this->category->all(category::$_TYPES['category'], true);
     $data['countries'] = $this->db->select('DISTINCT country_id, countries.name, count(bp_addresses.user_id) as num', false)
                                   ->join('countries', 'bp_addresses.country_id = countries.id')
                                   ->join('bp_user_stats', 'bp_addresses.user_id = bp_user_stats.user_id')
-                                  ->where(array('freelancer' => 1, 'has_avatar' => 1, 'has_blurb' => 1))
+                                  ->join('bp_category_summary', 'bp_addresses.user_id = bp_category_summary.user_id')
+                                  ->where(array('freelancer' => 1, 'has_avatar' => 1, 'has_blurb' => 1))->where('c25 IS NOT NULL')
                                   ->group_by('country_id')->order_by('num', 'DESC')->get('bp_addresses')->result();
     $data['userObject'] = $this->user;
     $data['skillObject'] = $this->skill;
@@ -1714,8 +1714,8 @@ class Users extends CI_Controller {
 
     $data['page_number'] = $page_number;
     $data['assets'] = get_assets('users/browse');
-    $data['page_title'] = 'Browse People';
-    $data['page_description'] = 'World&#8217;s best freelancers for your creative needs! Post a project for free and hire professionals from all over the globe.';
+    $data['page_title'] = 'Browse Designers';
+    $data['page_description'] = 'World&#8217;s best designers for your creative needs! Post a project for free and hire professionals from all over the globe.';
     $data['view'] = 'users/browse-view';
     $data['ajax'] = $ajax;
 
