@@ -252,14 +252,14 @@ class Regenerate_BP extends CI_Controller
       (
         SELECT d.owner_id AS user_id, p.project_id, COALESCE(p.project_modified, p.project_date) AS date, "d" AS type
         FROM dt_projects AS d
-        INNER JOIN projects AS p ON d.id = p.project_job_id AND p.project_type = 2
+        INNER JOIN projects AS p ON d.id = p.project_job_id AND p.project_type = 2 AND p.project_deleted = 0 AND p.project_fraud = 0
         WHERE d.start_date IS NOT NULL AND d.deleted = 0 AND d.refunded = 0 AND d.status IN (2, 3, 4)
 
         UNION
 
         SELECT j.owner_id AS user_id, p.project_id, COALESCE(p.project_modified, p.project_date) AS date, "j" AS type
         FROM fr_jobs AS j
-        INNER JOIN projects AS p ON j.id = p.project_job_id AND p.project_type = 3
+        INNER JOIN projects AS p ON j.id = p.project_job_id AND p.project_type = 3 AND p.project_deleted = 0 AND p.project_fraud = 0
         WHERE j.deleted = 0 AND j.approved = 1 AND j.status IN (2, 4)
         HAVING date IS NOT NULL
 
@@ -268,7 +268,7 @@ class Regenerate_BP extends CI_Controller
         SELECT j.owner_id AS user_id, p.project_id, COALESCE(p.project_modified, p.project_date) AS date, "a" AS type
         FROM fr_assignments AS f
         INNER JOIN fr_jobs AS j ON f.job_id = j.id
-        INNER JOIN projects AS p ON j.id = p.project_job_id AND p.project_type = 3
+        INNER JOIN projects AS p ON j.id = p.project_job_id AND p.project_type = 3 AND p.project_deleted = 0 AND p.project_fraud = 0
       ) AS t
 
       INNER JOIN users AS u ON t.user_id = u.id
@@ -362,13 +362,12 @@ class Regenerate_BP extends CI_Controller
     $this->createTable('bp_fr_earned', '
       SELECT p.project_owner_id AS employer_id, a.provider_id AS freelancer_id, p.project_id, SUM(IF(l.attr = 4, -1, 1) * l.debit) AS amount, MAX(l.modified) AS date
       FROM ledger AS l
-      INNER JOIN projects AS p ON l.project_id = p.project_id
+      INNER JOIN projects AS p ON l.project_id = p.project_id AND p.project_deleted = 0 AND p.project_fraud = 0
       INNER JOIN fr_assignments AS a ON p.project_job_id = a.id
       INNER JOIN bp_freelancers AS f ON a.provider_id = f.user_id
       WHERE (l.attr & 32768 = 0)
         AND l.status = 1
         AND ((l.attr = 4 AND l.project_id = l.x_project_id AND l.user_id = l.x_user_id) OR ((l.x_user_id IS NULL OR l.user_id != l.x_user_id) AND l.x_project_id IS NOT NULL))
-        AND p.project_id = l.project_id
         AND p.project_type = 101
         AND l.type IN (0, 1056)
       GROUP BY p.project_id, a.provider_id;
@@ -381,7 +380,7 @@ class Regenerate_BP extends CI_Controller
       INNER JOIN dt_projects AS d ON w.project_id = d.id
       INNER JOIN dt_entries AS e ON w.entry_id = e.id
       INNER JOIN dt_prizes AS z ON w.project_id = z.project_id AND w.prize_rank = z.prize_rank
-      INNER JOIN projects AS p ON w.project_id = p.project_job_id AND p.project_type = 2
+      INNER JOIN projects AS p ON w.project_id = p.project_job_id AND p.project_type = 2 AND p.project_deleted = 0 AND p.project_fraud = 0
       INNER JOIN bp_freelancers AS f ON e.designer_id = f.user_id
       WHERE w.confirmed IS NOT NULL
       GROUP BY d.id, d.owner_id, e.designer_id;
@@ -855,7 +854,7 @@ class Regenerate_BP extends CI_Controller
       SELECT a.user_id, p.project_id, r.rating_id, r.value, r.date, e.amount, "f" AS type
       FROM provider_ratings AS r
       INNER JOIN fr_assignments AS j ON r.source_id = j.id
-      INNER JOIN projects AS p ON j.id = p.project_job_id
+      INNER JOIN projects AS p ON j.id = p.project_job_id AND p.project_deleted = 0 AND p.project_fraud = 0
       INNER JOIN bp_fr_earned AS e ON j.provider_id = e.freelancer_id AND p.project_id = e.project_id
       INNER JOIN bp_freelancers AS a ON j.provider_id = a.user_id
       WHERE r.site = 3 AND p.project_type = 101
@@ -866,7 +865,7 @@ class Regenerate_BP extends CI_Controller
       FROM provider_ratings AS r
       INNER JOIN dt_projects_winners AS w ON r.source_id = w.id
       INNER JOIN dt_entries AS d ON w.entry_id = d.id
-      INNER JOIN projects AS p ON w.project_id = p.project_job_id
+      INNER JOIN projects AS p ON w.project_id = p.project_job_id AND p.project_deleted = 0 AND p.project_fraud = 0
       INNER JOIN bp_dt_earned AS e ON d.designer_id = e.freelancer_id AND p.project_id = e.project_id
       INNER JOIN bp_freelancers AS a ON d.designer_id = a.user_id
       WHERE r.site = 2 AND p.project_type = 2;
@@ -1401,7 +1400,7 @@ class Regenerate_BP extends CI_Controller
       FROM fr_jobs AS j
       INNER JOIN fr_jobs_skills AS s ON j.id = s.job_id
       INNER JOIN fr_assignments AS a ON j.id = a.job_id
-      INNER JOIN projects AS p ON a.id = p.project_job_id AND p.project_type = 101
+      INNER JOIN projects AS p ON a.id = p.project_job_id AND p.project_type = 101 AND p.project_deleted = 0 AND p.project_fraud = 0
       INNER JOIN bp_fr_earned AS e ON p.project_id = e.project_id
 
       UNION
@@ -1410,7 +1409,7 @@ class Regenerate_BP extends CI_Controller
       FROM dt_projects AS c
       INNER JOIN dt_project_types AS t ON c.project_type_id = t.id
       INNER JOIN dt_project_types_skills AS s ON t.id = s.project_type_id
-      INNER JOIN projects AS p ON c.id = p.project_job_id AND p.project_type = 2
+      INNER JOIN projects AS p ON c.id = p.project_job_id AND p.project_type = 2 AND p.project_deleted = 0 AND p.project_fraud = 0
       INNER JOIN bp_dt_earned AS e ON p.project_id = e.project_id;
     ', 'KEY (project_id), KEY (employer_id), KEY (freelancer_id), KEY (skill_id)');
 
@@ -1683,6 +1682,16 @@ class Regenerate_BP extends CI_Controller
    */
   protected function process_session()
   {
+    // last modified time for each user
+    $this->createTable('bp_session_modified', '
+      SELECT
+        user_id,
+        MAX(modified) AS modified
+
+      FROM session_length
+      GROUP BY user_id;
+    ', 'PRIMARY KEY (user_id)');
+
     // session time for each user
     $this->createTable('bp_session_time', '
       SELECT s.*, TIMESTAMPDIFF(SECOND, time_begin, s.modified) AS duration
@@ -1826,7 +1835,7 @@ class Regenerate_BP extends CI_Controller
         "f" AS type
 
       FROM invoices AS inv
-      INNER JOIN projects AS p ON inv.project_id = p.project_id
+      INNER JOIN projects AS p ON inv.project_id = p.project_id AND p.project_deleted = 0 AND p.project_fraud = 0
       INNER JOIN fr_assignments AS a ON p.project_job_id = a.id AND p.project_type = 101
       WHERE inv.status = 1 AND ((inv.action & 0xff000002) = 0x02000002 OR (inv.action & 0xff000008) = 0x02000008)
       GROUP BY p.project_id, p.project_owner_id, a.provider_id
@@ -1848,7 +1857,7 @@ class Regenerate_BP extends CI_Controller
       FROM dt_projects_winners AS w
       INNER JOIN dt_prizes AS z ON w.project_id = z.project_id AND w.prize_rank = z.prize_rank
       INNER JOIN dt_entries AS e ON w.entry_id = e.id
-      INNER JOIN projects AS p ON w.project_id = p.project_job_id AND p.project_type = 2
+      INNER JOIN projects AS p ON w.project_id = p.project_job_id AND p.project_type = 2 AND p.project_deleted = 0 AND p.project_fraud = 0
       GROUP BY p.project_id, p.project_owner_id, e.designer_id;
     ', 'KEY (project_id), KEY (freelancer_id), KEY (employer_id)');
 
@@ -1861,7 +1870,9 @@ class Regenerate_BP extends CI_Controller
         MIN(mdate) AS mdate,
         MAX(date) AS date,
         MIN(mamount) AS mamount,
-        MAX(amount) AS amount, SUM(count * aamount) AS total, SUM(count * aamount) / SUM(count) AS average,
+        MAX(amount) AS amount,
+        SUM(count * aamount) AS total,
+        SUM(count * aamount) / SUM(count) AS average,
         SUM(count) AS acount
 
       FROM bp_payment_activity
@@ -1893,7 +1904,9 @@ class Regenerate_BP extends CI_Controller
         MIN(mdate) AS mdate,
         MAX(date) AS date,
         MIN(mamount) AS mamount,
-        MAX(amount) AS amount, SUM(count * aamount) AS total, SUM(count * aamount) / SUM(count) AS average,
+        MAX(amount) AS amount,
+        SUM(count * aamount) AS total,
+        SUM(count * aamount) / SUM(count) AS average,
         SUM(count) AS acount
 
       FROM bp_payment_activity
@@ -1931,6 +1944,40 @@ class Regenerate_BP extends CI_Controller
       FROM bp_payment_activity
       GROUP BY project_id;
     ', 'PRIMARY KEY (project_id)');
+
+    // payments gone to the htw account
+    $this->createTable('bp_payment_fees', '
+        SELECT
+          employer_id,
+          project_id,
+          COUNT(amount) AS count,
+          MAX(date) AS date,
+          SUM(amount) AS amount,
+          AVG(amount) as aamount,
+          type
+        FROM
+        (
+          SELECT
+            ledger.user_id AS employer_id,
+            ledger.project_id AS project_id,
+            ledger.debit AS amount,
+            ledger.modified AS date,
+            ledger.type AS ltype,
+            IF(projects.project_type = 3, "f", "d") AS type
+          FROM ledger
+          JOIN projects ON projects.project_id = ledger.project_id
+          WHERE ledger.credit = 0
+            AND ledger.status = 1
+            AND ledger.x_user_id IS null
+            AND ledger.x_project_id IS NOT NULL
+            AND ledger.type NOT IN (16384, 16)
+            AND (ledger.attr & 32768 = 0)
+            AND project_type IN (3,2)
+            AND project_fraud = 0
+          ORDER BY project_id
+        ) AS t
+        GROUP BY employer_id, project_id, type
+    ', 'KEY (employer_id), KEY(project_id)');
   }
 
   /**
@@ -2041,6 +2088,8 @@ class Regenerate_BP extends CI_Controller
     $this->createTable('bp_user_stats', '
       SELECT
         u.id AS user_id,
+        IF(a.user_id IS NULL, 0, 1) AS freelancer,
+        m.modified AS last_online,
         IF(u.hourly_rate < 1, NULL, u.hourly_rate) AS hourly_rate,
         COALESCE(u.availability, 0) AS availability,
         u.profile_completeness,
@@ -2054,9 +2103,14 @@ class Regenerate_BP extends CI_Controller
         IF(b1.badge_id IS NULL, 0, 1) AS b1
 
       FROM users AS u
-      INNER JOIN bp_freelancers AS a ON u.id = a.user_id
-      LEFT JOIN users_badges AS b1 ON a.user_id = b1.user_id AND b1.badge_id = 1;
+      LEFT JOIN bp_freelancers AS a ON u.id = a.user_id
+      LEFT JOIN bp_session_modified AS m ON u.id = m.user_id
+      LEFT JOIN users_badges AS b1 ON u.id = b1.user_id AND b1.badge_id = 1;
     ', 'PRIMARY KEY (user_id)');
+
+    $this->createAbsTimeDiff('bp_user_stats', array(
+      'last_online',
+    ));
 
     $this->createUserNormalizedFields('bp_user_stats', array(
       'hourly_rate',
@@ -2077,7 +2131,7 @@ class Regenerate_BP extends CI_Controller
       (
         SELECT s.skill_id, COUNT(*) AS count
         FROM users_skills AS s
-        INNER JOIN bp_user_stats AS u ON s.user_id = u.user_id
+        INNER JOIN bp_user_stats AS u ON s.user_id = u.user_id AND u.freelancer = 1
         GROUP BY s.skill_id
       ) AS f
 
@@ -2085,7 +2139,7 @@ class Regenerate_BP extends CI_Controller
       (
         SELECT s.skill_id, COUNT(*) AS count
         FROM users_skills AS s
-        INNER JOIN bp_user_stats AS u ON s.user_id = u.user_id AND u.has_avatar = 1
+        INNER JOIN bp_user_stats AS u ON s.user_id = u.user_id AND u.has_avatar = 1 AND u.freelancer = 1
         GROUP BY s.skill_id
       ) AS a ON f.skill_id = a.skill_id
 
@@ -2093,7 +2147,7 @@ class Regenerate_BP extends CI_Controller
       (
         SELECT s.skill_id, COUNT(*) AS count
         FROM users_skills AS s
-        INNER JOIN bp_user_stats AS u ON s.user_id = u.user_id AND u.has_blurb = 1
+        INNER JOIN bp_user_stats AS u ON s.user_id = u.user_id AND u.has_blurb = 1 AND u.freelancer = 1
         GROUP BY s.skill_id
       ) AS b ON f.skill_id = b.skill_id
 
@@ -2101,7 +2155,7 @@ class Regenerate_BP extends CI_Controller
       (
         SELECT s.skill_id, COUNT(*) AS count
         FROM users_skills AS s
-        INNER JOIN bp_user_stats AS u ON s.user_id = u.user_id AND u.has_avatar = 1 AND u.has_blurb = 1
+        INNER JOIN bp_user_stats AS u ON s.user_id = u.user_id AND u.has_avatar = 1 AND u.has_blurb = 1 AND u.freelancer = 1
         GROUP BY s.skill_id
       ) AS c ON f.skill_id = c.skill_id
     ', 'PRIMARY KEY (skill_id)');
