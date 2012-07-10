@@ -333,8 +333,6 @@ class LedgerTest extends CIUnit_TestCase
       'payment_methods' => __CLASS__ . '/payment_methods',
     ));
 
-
-
     $tests = array(
       array(
         'amount'    => 200,
