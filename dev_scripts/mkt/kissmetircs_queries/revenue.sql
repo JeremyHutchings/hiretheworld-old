@@ -41,6 +41,7 @@ where l.credit = 0
   and (l.attr & 32768 = 0)
   and l.attr != 4 -- Do not count refunds
   and p.project_type IN (2,4) -- DESIGN AND IDEA CONTESTS
+  and p.project_fraud = 0 -- exclude fraudulent projects
   and u.exclude_from_analytics = 0
 
   -- assuming the starting fees/payments are done before the contest is actually
@@ -90,6 +91,7 @@ where l.credit = 0
   and (l.attr & 32768 = 0)
   and l.attr != 4 -- Do not count refunds
   and p.project_type IN (2,4) -- DESIGN AND IDEA CONTESTS
+  and p.project_fraud = 0 -- exclude fraudulent projects
   and u.exclude_from_analytics = 0
 
   -- assuming the starting fees/payments are done before the contest is actually
@@ -135,12 +137,13 @@ join dt_projects dt on p.project_job_id = dt.id
 join users u on u.id = l.user_id
 where l.credit = 0
   and l.status = 1
-  and l.type IN (0, 16,1024,1056,16384)
+  and l.type IN (0, 16,1024,1040,1056,16384)
   and (l.x_user_id is null or l.user_id != l.x_user_id) and l.x_project_id is not null
   and l.user_id IS NOT NULL
   and (l.attr & 32768 = 0)
   and l.attr != 4 -- Do not count refunds
   and p.project_type IN (2,4) -- DESIGN AND IDEA CONTESTS
+  and p.project_fraud = 0 -- exclude fraudulent projects
   and u.exclude_from_analytics = 0
 
   -- assuming the starting fees/payments are done before the contest is actually
@@ -185,7 +188,7 @@ from projects p
 left join ledger l on l.project_id = p.project_id
   and l.credit = 0
   and l.status = 1
-  and l.type IN (1024,1056, 16384)
+  and l.type IN (1024,1040,1056,16384)
   and (l.x_user_id is null or l.user_id != l.x_user_id) and l.x_project_id is not null
   and l.user_id IS NOT NULL
   and (l.attr & 32768 = 0)
@@ -246,3 +249,4 @@ where ((action & 0xff080002) = 0x02080002
   and u.exclude_from_analytics = 0
 -- and inv.id > $KM_LAST_RAN_FOR_THIS_QUERY
 ;
+

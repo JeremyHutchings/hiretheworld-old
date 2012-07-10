@@ -47,6 +47,15 @@ module SetupTeardownHelper
     end
   end
 
+  def wait_for_jquery
+    $b.div(:id, 'ajax-loader').wait_while_present
+    $b.wait_until{ $b.execute_script('return typeof jQuery != \'undefined\' ? jQuery.active == 0 && jQuery(\':animated\').length == 0 : true') }
+  
+    if $b.div(:id, 'ajax-error').exists?
+      assert_false true
+    end
+  end
+
   def make_browser
     if windows?
       $browser = 'ie' if $browser.nil?
@@ -60,6 +69,7 @@ module SetupTeardownHelper
       $headless = Headless.new
       $headless.start
     end
+
     if $browser == 'chrome'
       $b = Watir::Browser.new :chrome
     elsif $browser == 'firefox'
@@ -67,6 +77,12 @@ module SetupTeardownHelper
     elsif $browser == 'ie'
       $b = Watir::Browser.new :ie
     end
+
+    jquery_check = Proc.new do
+      wait_for_jquery
+    end
+
+    $b.add_checker(jquery_check)
 
     $timeout_length = 30
 
