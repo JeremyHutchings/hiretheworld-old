@@ -253,7 +253,7 @@ $(function() {
   // set up validation on the job form
   $('#job-form').validate();
 
-  $('#skills').chosen({add_new_options: true}).change( function()
+  $('#skills').chosen({add_new_options: true}).live('change', function()
   {
     saveJob();
   });
@@ -430,7 +430,9 @@ $(function() {
   // Every time something inside the job form changes, save the changes
   // unless there is a nosave class on the field
   $('input:not(.nosave, :hidden), textarea:not(.nosave, :hidden), select:not(.nosave, :hidden)', '#job-form').live('change', function(ev) {
-    saveJob();
+    if(!$(this).parent().hasClass('search-field')) {
+      saveJob();
+    }
   });
 
   // Adding validation for budget fields
@@ -521,13 +523,29 @@ $(function() {
   // or payment is successfully processed )
   $('#account-info .confirm').click( function(ev) {
     ev.preventDefault();
-    var registration_url = $('#base_url').val() + 'ajax/autoRegister/';
-    var payment_url = $('#base_url').val() + 'freelance/jobs/pay/' + $('input[name="id"]').val();
 
     $('#ajax-loader').modal({close:false, maxHeight:70, maxWidth:120});
     if( $('#job-form').valid() )
     {
-      $('#job-form').ajaxSubmit(
+      submitRegistration();
+    }
+    else {
+      $.modal.close();
+    }
+  });
+
+  function submitRegistration()
+  {
+    var registration_url = $('#base_url').val() + 'ajax/autoRegister/';
+    if(ajax_running)
+    {
+      setTimeout(submitRegistration, 500);
+      return;
+    }
+
+    ajax_running = true;
+
+    $('#job-form').ajaxSubmit(
       {
         url: registration_url,
         dataType: 'json',
@@ -535,24 +553,28 @@ $(function() {
         {
           if( data.response === true )
           {
-            $('#job-form').get(0).setAttribute('action', payment_url);
-            $('#job-form').submit();
+           submitPayment();
           }
           else
           {
             $.modal.close();
+            ajax_running = false;
           }
         },
         error: function()
         {
           $.modal.close();
+          ajax_running = false;
         }
       });
-    }
-    else {
-      $.modal.close();
-    }
-  });
+  }
+
+  function submitPayment()
+  {
+    var payment_url = $('#base_url').val() + 'freelance/jobs/pay/' + $('input[name="id"]').val();
+    $('#job-form').get(0).setAttribute('action', payment_url);
+    $('#job-form').submit();
+  }
 
   // event handler for displaying the new cc info
   $('.pmi input[type="radio"]').click(function(ev) {
