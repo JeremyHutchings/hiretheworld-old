@@ -99,7 +99,7 @@ function bucket_values($table, $field, $values, $open_ended = false, $ignore_nul
 
   }
 
-  // run query on database, and unpacket summary fields into array
+  // run query on database, and unpack summary fields into array
   $row = $ci->db->get()->row();
 
   $ret = array();
