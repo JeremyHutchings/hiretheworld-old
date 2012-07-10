@@ -52,26 +52,25 @@
 <div class="span-23 box container <?= (!$loadJob && count($filteredJobs) > 1) ? 'hidden' : '' ?>" id="post-a-job">
   <h3> Offer a Project to <?= $displayName ?>:</h3>
 
-  <? if( !$this->auth_user->loggedIn()): ?>
-  <div>
-    <div class="prepend-top append-bottom user-form" >
-      <?= form_radio(array('name' => 'existing_user', 'value' => 'register', 'checked' => TRUE)) ?>
-      <?= form_label('I am a new user', 'existing_user') ?>
+  <div class="prepend-top append-bottom user-form" >
+    <? if( !$this->auth_user->loggedIn()): ?>
+    <?= form_radio(array('name' => 'existing_user', 'value' => 'register', 'checked' => TRUE)) ?>
+    <?= form_label('I am a new user', 'existing_user') ?>
 
-      <?= form_radio(array('name' => 'existing_user', 'value' => 'login', 'checked' => FALSE)) ?>
-      <?= form_label('I am a returning user', 'existing_user') ?>
-    </div>
+    <?= form_radio(array('name' => 'existing_user', 'value' => 'login', 'checked' => FALSE)) ?>
+    <?= form_label('I am a returning user', 'existing_user') ?>
 
     <div class="prepend-top append-bottom hidden" >
       <?= $this->load->view_escaped('forms/login') ?>
     </div>
+    <? endif ?>
+
     <div class="prepend-top append-bottom" >
       <form id="registration-form" method="post" >
         <?= $this->load->view_escaped('forms/registration') ?>
       </form>
     </div>
   </div>
-  <? endif ?>
 
   <div id="job-info">
     <hr class="dark" />
@@ -92,11 +91,6 @@
         <?= form_label('Specify the detailed project requirements. Be clear and concise about what kind of help you’re looking for:','description') ?>
         <?= zenhelp('description', 'What does the task involve? Describe:<ul><li>Detailed project responsibilities and requirements</li><li>Your expected timeline </li><li>What portfolio items or work samples you’re looking for</li></ul><p>Click <a href="http://hiretheworld.zendesk.com/entries/20296186-writing-an-effective-job-title">here</a> for more information</p><p>Note: To protect you from spam we ask that project postings not include any form of contact information</p>') ?>
         <?= form_textarea( array('id' => 'description','name' => 'description','class' => 'required jesusbig'), $job->description ) ?>
-      </div>
-      <div class="append-bottom span-13 append-6">
-        <?= form_label('Describe what the end deliverables are for your project:','deliverables') ?>
-        <?= zenhelp('deliverables', 'When the project is finished, what will it be? Describe:<ul><li>File type</li><li>Functionality</li><li>Other relevant characteristics</li></ul>Click <a href="http://hiretheworld.zendesk.com/entries/20296186-writing-an-effective-job-title">here</a> for more information') ?>
-        <?= form_textarea(array('id' => 'deliverables', 'name' => 'deliverables', 'class' => 'required jesusbig'), $job->deliverables) ?>
       </div>
       <div class="append-bottom span-13 append-10">
         <?= form_label('Skills Required:', 'skills') ?>
@@ -141,10 +135,8 @@
           <div class="hourly job_type hidden last span-7">
             <?= form_label('How long will your project last?', 'duration', array('class'=>'lite')) ?>
             <?= form_dropdown('duration', $durations, ($job->isHourly() ? $job->duration : ''), 'id="duration" class="job_type '.($job->isHourly() ? 'required' : '').'"') ?>
-
-            <?= form_label('How many hours a week?', 'workload', array('class'=>'lite')) ?>
-            <?= form_dropdown('workload', $workloads, ($job->isHourly() ? $job->workload : ''), 'id="workload" class="job_type '.($job->isHourly() ? 'required' : '').'"') ?>
           </div>
+          
           <div class="per_unit job_type hidden last span-7">
             <?= form_label('Please provide a brief definition of your unit:', 'unit_name', array('class'=>'lite')) ?>
             <?= form_input('unit_name_general', $job->unit_name, 'id="unit_name" maxlength="30"') ?>

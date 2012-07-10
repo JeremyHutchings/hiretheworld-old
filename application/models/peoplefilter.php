@@ -134,7 +134,7 @@ class PeopleFilter extends BaseModel
       ->join('bp_categories', 'bp_user_stats.user_id = bp_categories.user_id', 'left')
       ->join('users_skills', 'bp_user_stats.user_id = users_skills.user_id', 'left')
       ->join('bp_search_terms', 'bp_user_stats.user_id = bp_search_terms.user_id')
-      ->where(array('has_avatar' => 1, 'has_blurb' => 1))
+      ->where(array('freelancer' => 1, 'has_avatar' => 1, 'has_blurb' => 1))
       ->from('bp_user_stats');
   }
 
@@ -173,6 +173,11 @@ class PeopleFilter extends BaseModel
   */
   public function countUsers()
   {
+    if( ENVIRONMENT == 'testing')
+    {
+      return $this->db->select('count(*) AS cnt')->get('users')->row()->cnt;
+    }
+
     $this->filterDB();
     return $this->filterJoins()->select('count(DISTINCT bp_user_stats.user_id) AS cnt', false)->get()->row()->cnt;
   }
