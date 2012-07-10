@@ -91,7 +91,7 @@ class Jobs extends CI_Controller {
 
       $cat = ($this->job->category_id == 41) ? 'Other Custom' : $this->job->category()->name;
       $title = $this->job->title;
-      $string = $title . ' - ' . $cat . ' Projects';
+      $string = $title . ' - Design Projects';
 
       $data['job'] = $this->job;
       $data['fileObj'] = $this->file;
@@ -105,7 +105,7 @@ class Jobs extends CI_Controller {
       $data['page'] = 'description';
       $data['page_title'] = $string;
       $data['common_description'] = false;
-      $data['page_description'] = 'HiretheWorld Freelance Project: '.character_limiter($this->job->description, 125);
+      $data['page_description'] = 'HiretheWorld Design Project: '.character_limiter($this->job->description, 125);
       set_OG_data($this->job, $data);
 
       $this->load->view('includes/main', $data);
