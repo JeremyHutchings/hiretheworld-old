@@ -34,10 +34,10 @@ class Scalable_content extends CI_Controller {
       $skills[$category->name] = $this->db->select('skills_and_subcategories.skill_url, skills_and_subcategories.name, (select count(*) from users_skills where skill_id = skills_and_subcategories.id) as skill_weight')->where('category_id', $category->id)->group_by('skills_and_subcategories.id')->order_by('skills_and_subcategories.display_order, skills_and_subcategories.name')->get('skills_and_subcategories')->result();
     }
     $data['current'] = 'freelance';
-    $data['skills'] = $skills;
+    $data['skills'] = array("Graphic Design" => $skills["Graphic Design"]);
     $data['view'] = 'scalable-content/skills';
     $data['assets'] = get_assets('scalable-content/skills');
-    $data['page_title'] = 'Browse Freelancers &amp; Projects by Skill';
+    $data['page_title'] = 'Browse Designers &amp; Projects by Skill';
     $data['page_description'] = 'Browse Freelance Projects from over 250 categories, including Logo Design, Website Design, Blog Writing, Data Entry - and many more.';
     $data['skillsPerRow'] = 7;
     $this->load->view('includes/main', $data);
