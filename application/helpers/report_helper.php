@@ -16,10 +16,11 @@
  * @param double
  * @param integer
  * @param boolean
+ * @param boolean
  * @access public
  * @return array
  */
-function bucket_linear($table, $field, $interval, $count, $open_ended = false, $ignore_null = true)
+function bucket_linear($table, $field, $interval, $count, $open_ended = false, $ignore_null = true, $cumulative = false)
 {
   // $count needs to increase by 1 if not open_ended because we want to
   // generate the capping value
@@ -31,7 +32,7 @@ function bucket_linear($table, $field, $interval, $count, $open_ended = false, $
     $values[$i] = $i * $interval;
   }
 
-  return bucket_values($table, $field, $values, $open_ended, $ignore_null);
+  return bucket_values($table, $field, $values, $open_ended, $ignore_null, $cumulative);
 }
 
 /**
@@ -46,6 +47,8 @@ function bucket_linear($table, $field, $interval, $count, $open_ended = false, $
  *
  * Ignore null values in $field if $ignore_null is true.
  *
+ * Calculate the cumulative distribution if $cumulative is true.
+ *
  * If $table is null, do not call db->from.  If $field is an expression,
  * the expression will be replicated across all buckets.
  *
@@ -55,10 +58,11 @@ function bucket_linear($table, $field, $interval, $count, $open_ended = false, $
  * @param string
  * @param array
  * @param boolean
+ * @param boolean
  * @access public
  * @return array
  */
-function bucket_values($table, $field, $values, $open_ended = false, $ignore_null = true)
+function bucket_values($table, $field, $values, $open_ended = false, $ignore_null = true, $cumulative = false)
 {
   $count = count($values);
   if
@@ -86,15 +90,18 @@ function bucket_values($table, $field, $values, $open_ended = false, $ignore_nul
   $count -= ($open_ended) ? 0 : 1;
   for ($i = 0; $i < $count; $i++)
   {
+    // set begin index according to $cumulative
+    $i0 = ($cumulative) ? 0 : $i;
+
     if ($open_ended && ($i == ($count - 1)))
     {
       // last index for open-ended doesn't cap with max
-      $ci->db->select("SUM(IF(({$field}) >= {$values[$i]}, 1, 0)) AS b{$i}", false);
+      $ci->db->select("SUM(IF(({$field}) >= {$values[$i0]}, 1, 0)) AS b{$i}", false);
     }
     else
     {
       // sum on range
-      $ci->db->select("SUM(IF(({$field}) >= {$values[$i]} AND ({$field}) < {$values[$i + 1]}, 1, 0)) AS b{$i}", false);
+      $ci->db->select("SUM(IF(({$field}) >= {$values[$i0]} AND ({$field}) < {$values[$i + 1]}, 1, 0)) AS b{$i}", false);
     }
 
   }
