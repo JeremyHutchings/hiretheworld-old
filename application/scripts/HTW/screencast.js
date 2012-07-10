@@ -1,11 +1,11 @@
 var done = false;
 var player;
 
-function createPlayer() {
+function createPlayer(video_id) {
   player = new YT.Player('player', {
     height: '360',
     width: '640',
-    videoId: 'BfABlSrsyWE',
+    videoId: video_id,
     playerVars: {'rel': 0, 'autoplay': 1, wmode:'opaque'},
     events: {
       'onReady': onPlayerReady,
@@ -58,6 +58,8 @@ function onPlayerStateChange(evt) {
 
 $('.play-video').click(function (ev) {
   ev.preventDefault();
+  var video_id = $(this).attr('video-id');
+
   $.fancybox({
     'autoScale' : true,
     'content' : '<div id="player"></div>',
@@ -71,7 +73,7 @@ $('.play-video').click(function (ev) {
     'width' : '640',
     'height' : '360',
     'onComplete' : function() {
-        createPlayer();
+        createPlayer(video_id);
     },
     'onClosed' : function() {
         if(typeof _gaq != "undefined" && typeof _kmq != "undefined") {

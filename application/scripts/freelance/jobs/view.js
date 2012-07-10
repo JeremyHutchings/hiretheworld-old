@@ -23,7 +23,8 @@ $(function(){
       ev.preventDefault();
   });
 
-
+  if( $('.mkt-header').length )
+    pushEvent('Visited a Job Page MKT Banner');
 
   $('form#formcomment-form').validate();
 

@@ -66,10 +66,10 @@ class Invoice extends BaseModel
   //   5  -
   //   6  -
   //   7  -
-  //   8  -
-  //   9  -
-  //   A  -
-  //   B  -
+  //   8  - system.refund type
+  //   9  - system.refund type
+  //   A  - system.refund type
+  //   B  - system.refund type
   //   C  - unverified
   //   D  - unverified cleared
   //   E  - direct payment
@@ -152,6 +152,8 @@ class Invoice extends BaseModel
     'sys_htwcredit'           => 0x00000002,
     'sys_htwdiscount'         => 0x00000004,
     'sys_refund'              => 0x00000008,
+    'sys_refund_dc'           => 0x00000100,
+    'sys_refund_fr'           => 0x00000200,
 
     // referral separated constants
     'referral_payment'        => 0x00000001,
@@ -1143,6 +1145,11 @@ class Invoice extends BaseModel
   /**
    * cancel transactions provided by transaction ids
    *
+   * This method should only be called on invoices that have NOT YET
+   * been completed, or else kissmetrics will get confused.  Use
+   * cancelByInvoiceId to manually cancel invoices and also create
+   * balancing reversed invoices.
+   *
    * @param array
    */
   public static function cancelByTransactionId($transaction_ids)
@@ -1164,25 +1171,76 @@ class Invoice extends BaseModel
   /**
    * cancel all transactions attached to invoice_ids
    *
-   * Read in transaction_ids to abstract out invoice cancellation.
+   * Read in transaction_ids to abstract out invoice cancellation.  Also
+   * creates balancing reversed invoices for all invoices that are in
+   * the completed status, for kissmetrics support.  Invoices that are
+   * not in the completed status do not need to be reversed because
+   * kissmetrics will not have picked them up.
+   *
+   * If $force is true, then create reversed invoices even if the
+   * source invoice is not completed
    *
    * @param array
+   * @param boolean
    */
-  public static function cancelByInvoiceId($invoice_ids)
+  public static function cancelByInvoiceId($invoice_ids, $force = false)
   {
+    if (empty($invoice_ids))
+    {
+      return;
+    }
+
     $ci = &get_instance();
     $ci->load->model('ledger', 'ledger', true);
 
     $txids = Ledger::listTransactionIds(false, false, false, false, false, false, $invoice_ids);
-    if (empty($txids))
+    if (empty($txids) && (!$force))
     {
       return;
     }
 
     $count = Ledger::reverseTransactionIds($txids);
-    if ($count)
+    if ($count || $force)
     {
-      $ci->db->query('UPDATE ledger AS L INNER JOIN invoices AS I ON L.invoice_id = I.id SET I.action = I.action | 0x00008000, I.status = 2 WHERE L.transaction_id IN ('. join(',', $txids) .')');
+      // also create balancing reversed invoices
+      $self = new self;
+      foreach ($invoice_ids as $invoice_id)
+      {
+        // don't negate twice
+        if ($self->readFirstRow(array('parent_invoice' => $invoice_id, '(status & ' . Ledger::$_STATUS['reversed'] . ') = ' => Ledger::$_STATUS['reversed'])))
+        {
+          continue;
+        }
+
+        if ($self->read($invoice_id) && ($force || ($self->status == Ledger::$_STATUS['completed'])))
+        {
+          $self->action |= self::$_ACTION['flag_fail'];
+          $self->status |= Ledger::$_STATUS['reversed'];
+          $self->parent_invoice = $self->id;
+          $self->id = '(null)'; // create a new invoice record
+
+          // negate all amount fields
+          $fields = array('amt_freelancer', 'amt_htw', 'amt_tax', 'amt_total', 'prj_subtotal', 'prj_total');
+          foreach ($fields as $field)
+          {
+            $self->$field *= -1;
+          }
+
+          $self->save();
+        }
+
+      }
+
+      // patch the invoices that were passed in
+      if (empty($txids) && ($force))
+      {
+        $ci->db->query('UPDATE invoices AS I SET I.action = I.action | 0x00008000, I.status = 2 WHERE I.id IN ('. join(',', $invoice_ids) .')');
+      }
+      elseif (!empty($txids))
+      {
+        $ci->db->query('UPDATE ledger AS L INNER JOIN invoices AS I ON L.invoice_id = I.id SET I.action = I.action | 0x00008000, I.status = 2 WHERE L.transaction_id IN ('. join(',', $txids) .')');
+      }
+
     }
 
   }

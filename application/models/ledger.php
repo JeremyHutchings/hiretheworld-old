@@ -149,6 +149,7 @@ class Ledger extends BaseModel
     'disputed'  => 16,
     'pending'   => 32,
     'proposed'  => 48,
+    'reversed'  => 32768, // for invoices only: invoices with this bit set are balancing invoices for manual cancellation kissmetrics support
   );
 
   // First three bits are reserved for htwcredit, external debits and

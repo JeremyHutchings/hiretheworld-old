@@ -258,7 +258,7 @@
             <div class="term-title header-xlg">
               <?= form_label('Cover Letter:<br/><div class="hint"> Tell the employer why you are the right person for this job. </div><span class="char-count header-sm">1500</span><span class="header-sm"> characters left</span>', 'cover_letter') ?><br/>
                 <div id="screencast" class="prepend-top">
-                  <a href="#" class="play-video"><img src="<?=site_url('application/images/screencasts/').'2.png' ?>" /></a>
+                  <a href="#" class="play-video" video-id="BfABlSrsyWE"><img src="<?=site_url('application/images/screencasts/').'2.png' ?>" /></a>
                 </div>
             </div>
             <div class="term-value not-bold">
