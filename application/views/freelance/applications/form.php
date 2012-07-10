@@ -20,7 +20,7 @@
 
 <ul id="tabs" class="buttons append-bottom dark-grey light-grey expander">
     <li class="first last" id="brief-button">
-      <a href="#">View Project Details</a>
+      <a href="#">View Design Details</a>
     </li>
 </ul>
 
@@ -45,7 +45,7 @@
       <? endif ?>
       <? if( $job->project_timeline != 0 ): ?>
         <h3>Project Timeline Preference</h3>
-        <?= zenhelp(false, 'To be hired for this position, applicants must have <a href="' . site_url('tools') . '" alt="Download Virtual Office">downloaded</a> and installed the Virtual Office application. Learn more about <a href="https://hiretheworld.zendesk.com/entries/21429471-paying-hourly-virtual-office-step-by-step-guide" alt="Project Timeline">Project Timeline</a>.'); ?>
+        <?= zenhelp(false, 'To be hired for this position, applicants must have <a href="' . site_url('tools') . '" alt="Download Virtual Design Studio">downloaded</a> and installed the Virtual Design Studio application. Learn more about <a href="https://hiretheworld.zendesk.com/entries/21429471-paying-hourly-virtual-office-step-by-step-guide" alt="Project Timeline">Project Timeline</a>.'); ?>
         <p><?= contract_terms::$_TIMELINE_SETTINGS[$job->project_timeline] ?> every <?= milisecondsToString($job->interval, true)->string ?></p>
         <hr/>
       <? endif ?>
@@ -150,7 +150,7 @@
             </div>
           </div>
           <div class="term-row">
-            <div class="term-title header-xlg">Job Type:</div>
+            <div class="term-title header-xlg">Project Type:</div>
             <div class="term-value">
               <select name="job_type"  class="required">
                 <? foreach( contract_terms::$_JOB_TYPES as $val=>$type ) : ?>
@@ -166,7 +166,8 @@
                 $ <input type="text" value="<?= $initial_bid ?>" name="bid" id="bid" class="required currency"/> <span id="unit-div">/hr</span>
               </div>
             </div>
-          <? elseif ( $job->isPerUnit() ) : ?>
+          <? // not showing per unit for now // ?>
+          <? elseif ( $job->isPerUnit() and 0 ) : ?>
             <div class="term-row bid-row">
               <div class="term-title header-xlg">Rate:</div>
               <div class="term-value">
