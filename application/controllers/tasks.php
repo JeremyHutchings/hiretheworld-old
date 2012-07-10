@@ -148,6 +148,13 @@ class Tasks extends CI_Controller {
     if( $verification != '6810006839' )
       return;
 
+    $process_regularly = 0;
+    $process_weekly = 0;
+    $process_biweekly = 0;
+    $process_monthly = 0;
+    $now = time();
+    $one_day_in_seconds = 60 * 60 *24;
+
     $this->load->helper('email');
     $this->load->model(array('HTW_User', 'category', 'systemproject', 'userfilter', 'Subscription', 'SystemLog'));
 
@@ -157,35 +164,78 @@ class Tasks extends CI_Controller {
     $number_of_users = 0;
     $projectTotals = $this->systemproject->getContestTotals();
 
-    $user_ids = (is_null($user_id)) ? $this->Subscription->getSubscribedUsers() : array((int)$user_id);
-    foreach( $user_ids as $user_id )
+    $user_ids = (is_null($user_id)) ? $this->Subscription->getSubscribedUsers(50004) : array((int)$user_id);
+    $subscriptions = subscription::getPendingSubscriptions(null, 100, 50004);
+    foreach( $subscriptions as $subscription )
     {
+      $user_id = $subscription->user_id;
       if( empty($user_id) ) continue;
 
-      $logEntries = $this->Subscription->runPendingSubscriptions($user_id, 100, 50004, $options); //This is the object_type and message_type for new jobs/contests subscriptions
-      if( count($logEntries) )
+      // Get the absolute time difference for the last time the
+      // user was online, so we can decide whether to process
+      // this user's subscription or not
+      $atdf = $this->db->select('atdf_last_online')->from('bp_user_stats')->where('user_id', $user_id)->get();
+      if( $atdf->num_rows == 1 )
       {
-        // load each user individually
-        $this->HTW_User->read($user_id);
-
-        // emit email through standard email view
-        $data['subject'] = 'New Projects at HiretheWorld';
-        $data['recipients'] = $this->HTW_User->email_address;
-
-        $data['prizeTotal'] = $projectTotals->prize_total;
-        $data['categoryObject'] = $this->category;
-        $data['userfilter'] = $this->userfilter;
-        $data['contestCount'] = $projectTotals->project_count;
-
-        $data['logEntries'] = $logEntries;
-        $data['user'] = $this->HTW_User;
-        $data['email_type'] = 124;
-        sendMassEmail('emails/batch-projects', $data);
-        $number_of_users++;
+        $atdf = $atdf->row()->atdf_last_online;
+        // If atdf is null, then the user has not been online for a very long time
+        // We'll treat them the same as people that haven't logged in the last 28 days
+        if( is_null($atdf) || floor( $atdf / $one_day_in_seconds ) >= 28 )
+          $process_monthly++;
+        elseif( floor( $atdf / $one_day_in_seconds ) >= 14 )
+          $process_biweekly++;
+        elseif( floor( $atdf / $one_day_in_seconds ) >= 7 )
+          $process_weekly++;
+        else
+          $process_regularly++;
       }
-    }
+      // If there are no rows in the bp table for this user
+      // then we know that they have registered in the past
+      // hour, therefore we'll process their subscriptions regularly
+      else
+        $process_regularly++;
 
-    sendCronEmail(__FUNCTION__, $number_of_users);
+      // Now get the subscription for this user and see if we have to run it
+      $last_processed = strtotime($subscription->processed);
+
+      if( $process_regularly )
+        $next_process_time = $now;
+      elseif( $process_weekly )
+        $next_process_time = $last_processed + ( 7 * 24 * 60 * 60 );
+      elseif( $process_biweekly )
+        $next_process_time = $last_processed + ( 14 * 24 * 60 * 60 );
+      elseif( $process_monthly )
+        $next_process_time = $last_processed + ( 28 * 24 * 60 * 60 );
+
+      // Only process the subscriptions if the next processed time has passed
+      if( $next_process_time <= $now )
+      {
+        $logEntries = subscription::runPendingSubscriptions($user_id, 100, 50004, $options); //This is the object_type and message_type for new jobs/contests subscriptions
+        if( count($logEntries) )
+        {
+          // load each user individually
+          $this->HTW_User->read($user_id);
+
+          // emit email through standard email view
+          $data['subject'] = 'New Projects at HiretheWorld';
+          $data['recipients'] = $this->HTW_User->email_address;
+
+          $data['prizeTotal'] = $projectTotals->prize_total;
+          $data['categoryObject'] = $this->category;
+          $data['userfilter'] = $this->userfilter;
+          $data['contestCount'] = $projectTotals->project_count;
+
+          $data['logEntries'] = $logEntries;
+          $data['user'] = $this->HTW_User;
+          $data['email_type'] = 124;
+          sendMassEmail('emails/batch-projects', $data);
+          $number_of_users++;
+        }
+      }
+      elseif( $next_process_time !== false )
+        echo 'skipped '.$user_id.' as the next process time is '.date('Y-m-d H:i:s', $next_process_time).'<br />';
+    }
+    //sendCronEmail(__FUNCTION__, $number_of_users);
   }
 
   /**
