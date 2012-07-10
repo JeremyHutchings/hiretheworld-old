@@ -443,7 +443,21 @@ class HTW_User extends BaseModel
     // Joining user activity statistics (view) if needed
     if( isset($conditions['last_record']) ) $withStats = true;
     if( $withStats )
-      $ci->db->select('user_activity_summary.*')->join('user_activity_summary', 'user_activity_summary.user_id=users.id', 'left')->select('user_financial_activity.*')->join('user_financial_activity', 'user_financial_activity.user_id=users.id', 'left');
+    {
+      $ci->db->select('user_activity_summary.*, earned.total_earned, spent.total_spent')
+             ->join('user_activity_summary', 'user_activity_summary.user_id=users.id', 'left')
+             ->join('(SELECT freelancer_id, sum(count * aamount) as total_earned from bp_payment_activity group by freelancer_id) as earned', 'earned.freelancer_id = users.id', 'left')
+             ->join('(
+                      SELECT
+                        employer_id,
+                        sum(total_spent) as total_spent
+                      FROM (
+                        SELECT employer_id, sum(count * aamount) as total_spent from bp_payment_activity group by employer_id
+                        UNION SELECT employer_id, sum(count * aamount) as total_spent from bp_payment_fees group by employer_id
+                      ) as t
+                      group by t.employer_id
+                     ) as spent', 'spent.employer_id = users.id', 'left');
+    }
 
     // Search by name: username, first or last name
     if ( isset($conditions['name']) )
@@ -1732,6 +1746,95 @@ class HTW_User extends BaseModel
   }
 
   /**
+   * Return an object with earning stats for the user
+   *
+   * Fields are:
+   * - count: number of projects with payments
+   * - total: total earned amount (EXCLUDING tax)
+   * - date: latest earning date
+   *
+   * @param string (employer or freelancer)
+   * @param string (f[reelance] or d[esign tourney])
+   * @return object
+   */
+  protected function bpEarnStats($group, $type = 'all')
+  {
+    $index = "_earn_stats_{$group}_{$type}_{$this->id}";
+    if (!isset($this->_custom_vars[$index]))
+    {
+      // query the bp_*_earned table to get earned stats
+      switch ($type)
+      {
+        case 'f' :
+        case 'd' :
+          $table = "bp_payment_activity";
+
+          $row = $this->db->select('COUNT(*) AS count')->select('SUM(count * aamount) AS total')->select_max('date')->where('type', $type)->where("{$group}_id", $this->id)->get($table)->row();
+          if (empty($row) || empty($row->count))
+          {
+            $obj->count = 0;
+            $obj->total = 0;
+            $obj->date = 0;
+          }
+          else
+          {
+            $obj->count = $row->count;
+            $obj->total = $row->total;
+            $obj->date = $row->date;
+          }
+
+          break;
+        default :
+          // do all
+          $fr = $this->bpEarnStats($group, 'f');
+          $dt = $this->bpEarnStats($group, 'd');
+
+          $obj->count = $fr->count + $dt->count;
+          $obj->total = $fr->total + $dt->total;
+          $obj->date = max($fr->date, $dt->date);
+      }
+
+      $this->$index = $obj;
+    }
+
+    return $this->$index;
+  }
+
+  /**
+   * Return an object with payment stats for the user
+   * (This isn't the actual amount 'spent', but actually the amount paid
+   * to freelancers, and doesn't include the amount paid to htw.)
+   *
+   * Fields are:
+   * - count: number of projects with payments
+   * - total: total earned amount
+   * - date: latest earning date
+   *
+   * @param string (f[reelance] or d[esign tourney])
+   * @return object
+   */
+  public function payStats($type = 'all')
+  {
+    return $this->bpEarnStats('employer', $type);
+  }
+
+  /**
+   * Return an object with earning stats for the user
+   *
+   * Fields are:
+   * - count: number of projects with payments
+   * - total: total earned amount
+   * - date: latest earning date
+   *
+   * @param string (f[reelance] or d[esign tourney])
+   * @return object
+   */
+  public function earnStats($type = 'all')
+  {
+    return $this->bpEarnStats('freelancer', $type);
+  }
+
+  /**
    * Returns net amount user has spent (total debits) across all sites
    *
    * This function uses bp_* tables, so is not realtime.
@@ -1741,16 +1844,7 @@ class HTW_User extends BaseModel
    */
   public function totalSpent()
   {
-    $index = '_total_spent_'.$this->id;
-    if (!isset($this->_custom_vars[$index]))
-    {
-      // query the bp_payment_from_employer_summary table for total
-      // earned by freelancer
-      $row = $this->db->select('total')->where('user_id', $this->id)->get('bp_payment_from_employer_summary')->row();
-      $this->$index = (empty($row) || empty($row->total)) ? 0 : $row->total;
-    }
-
-    return $this->$index;
+    return $this->payStats()->total;
   }
 
   /**
@@ -1763,16 +1857,7 @@ class HTW_User extends BaseModel
    */
   public function totalEarned()
   {
-    $index = '_total_earned_'.$this->id;
-    if (!isset($this->_custom_vars[$index]))
-    {
-      // query the bp_payment_to_freelancer_summary table for total
-      // earned by freelancer
-      $row = $this->db->select('total')->where('user_id', $this->id)->get('bp_payment_to_freelancer_summary')->row();
-      $this->$index = (empty($row) || empty($row->total)) ? 0 : $row->total;
-    }
-
-    return $this->$index;
+    return $this->earnStats()->total;
   }
 
   /*
@@ -4502,20 +4587,27 @@ class HTW_User extends BaseModel
         break;
     }
 
-    return $this->db->select('users.user_name, users_my_freelancers.freelancer_id, SUM(i.summ) AS total_earned,
-                              SUM(IF(a.end_date IS NULL, 0, 1)) AS projects_completed, COUNT(dt_entries.id) AS contests_won,
-                              (SELECT IF(COUNT(*)>0, 1, 0) FROM fr_assignments JOIN fr_jobs ON fr_assignments.job_id = fr_jobs.id WHERE fr_assignments.provider_id = users_my_freelancers.freelancer_id AND fr_jobs.owner_id = users_my_freelancers.employer_id and fr_assignments.end_date IS NULL) AS active_projects', false)
+    $r = $this->db->select('users.user_name, users_my_freelancers.freelancer_id,
+
+                              -- Alltime stats
+                              SUM(bp.count * bp.aamount) as htw_total_earned,
+                              SUM(IF(bp.type = "f", 1, 0)) as htw_projects_completed,
+                              SUM(IF(bp.type = "d", 1, 0)) as htw_contests_won,
+
+                              -- Stats as my freelancer
+                              SUM(IF(bp.employer_id = users_my_freelancers.employer_id, bp.count * bp.aamount, 0)) as total_earned,
+                              SUM(IF(bp.employer_id = users_my_freelancers.employer_id AND bp.type = "f", 1, 0)) as projects_completed,
+                              SUM(IF(bp.employer_id = users_my_freelancers.employer_id AND bp.type = "d", 1, 0)) as contests_won,
+
+                              -- If has an active project with me at the moment
+                              (SELECT IF(COUNT(*)>0, 1, 0) FROM fr_assignments JOIN fr_jobs ON fr_assignments.job_id = fr_jobs.id WHERE fr_assignments.provider_id = users_my_freelancers.freelancer_id AND fr_jobs.owner_id = users_my_freelancers.employer_id and fr_assignments.end_date IS NULL ) AS active_projects', false)
                     ->join('users', 'users.id = users_my_freelancers.freelancer_id')
-                    ->join('(SELECT secondary_user_id, project_id, SUM(invoices.amt_freelancer) summ FROM invoices WHERE origin_user_id = '.$this->id.' AND ((invoices.action & 0x7F008002) = 0x02000002 OR (invoices.action & 0x7F488000) = 0x01480000) AND STATUS = 1  GROUP BY secondary_user_id, project_id) i', 'users_my_freelancers.freelancer_id = i.secondary_user_id', 'left')
-                    ->join('projects','i.project_id = projects.project_id', 'left')
-                    ->join('fr_assignments AS a','projects.project_job_id = a.id AND a.start_date IS NOT NULL AND a.reason_id = 1', 'left')
-                    ->join('dt_projects_winners','projects.project_job_id = dt_projects_winners.project_id', 'left')
-                    ->join('dt_entries','dt_projects_winners.entry_id = dt_entries.id AND dt_entries.designer_id = users_my_freelancers.freelancer_id', 'left')
+                    ->join('bp_payment_activity as bp', 'bp.freelancer_id = users_my_freelancers.freelancer_id' , 'left')
                     ->where('users_my_freelancers.employer_id', $this->id)
                     ->group_by('users_my_freelancers.freelancer_id')
                     ->limit($limit, $offset)
                     ->get('users_my_freelancers')->result();
-
+    return $r;
   }
 
   /*
