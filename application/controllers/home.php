@@ -57,7 +57,7 @@ class Home extends CI_Controller {
         return;
       }
 
-      if ( $this->auth_user->hasRole('provider') && $this->auth_user->mustSee('expectations') )
+      if ( $this->auth_user->hasRole('provider') && $this->auth_user->mustSee('expectations') && !$this->auth_user->isHacked() )
       {
         redirect('home/expPage');
         return;
