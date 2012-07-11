@@ -40,7 +40,7 @@
   <tbody>
     <tr>
       <td>
-        <p>HiretheWorld provides access to freelancers in 125 countries ready to produce high quality work on demand. Businesses are saving up to 90% of their employment costs.</p>
+        <p>HiretheWorld provides access to freelancers in 132 countries ready to produce high quality work on demand. Businesses are saving up to 90% of their employment costs.</p>
 
         <p>Whether you require designs for business branding, online media, websites, blogs, print media, book covers, packaging, or vehicles, post your task for free and begin working smarter today!</p>
 
