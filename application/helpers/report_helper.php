@@ -129,6 +129,7 @@ function bucket_values($table, $field, $values, $open_ended = false, $ignore_nul
  * - width : width of the table
  * - cwidth: column width
  * - gap   : gap between columns
+ * - color : bar color; sequences if there are more than one
  *
  * If $width is provided, set the width style in the table
  *
@@ -157,6 +158,7 @@ function bargraph($values, $pprop = null)
     'width'  => 0,
     'cwidth' => 0,
     'gap'    => 0,
+    'color'  => '#000000 #444444',
   );
 
   foreach ($prop as $key => $value)
@@ -181,14 +183,23 @@ function bargraph($values, $pprop = null)
   $gap_r = $prop->gap - $gap_l;
 
   $td_style = "style=\"padding: 0px {$gap_r}px 0px {$gap_l}px;text-align: center;$width_str\"";
+
+  $prop->color = preg_split('/[^\w#]/', $prop->color, -1, PREG_SPLIT_NO_EMPTY);
+  $max_color_idx = count($prop->color);
+
+  $i = 0;
   foreach ($values as $value)
   {
     $h1 = (int)(($value / $prop->scale) * $prop->height);
     $h1 = ($h1 < 1) ? 1 : $h1;
     $h2 = $prop->height - $h1;
 
-    $tr_bars[] = "<td title=\"$value\" $td_style><div style=\"height: {$h2}px\">&nbsp;</div><div style=\"height: {$h1}px; background-color: black\">&nbsp;</div></td>";
+    $color = $prop->color[$i % $max_color_idx];
+
+    $tr_bars[] = "<td title=\"$value\" $td_style><div style=\"height: {$h2}px\">&nbsp;</div><div style=\"height: {$h1}px; background-color: $color\">&nbsp;</div></td>";
     $tr_values[] = "<td $td_style>$value</td>";
+
+    $i++;
   }
 
   // final output
