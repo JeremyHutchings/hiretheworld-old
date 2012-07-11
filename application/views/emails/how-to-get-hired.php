@@ -5,7 +5,7 @@ I just took a look at your application to <a href="<?= email_url($email_address,
 <p><ol>
       <li>Ensure your profile is complete and that it contains a picture. This is your opportunity to show the employer how awesome you are!</li>
       <li>Double check your cover letter for any spelling mistakes. This is your first contact with the employer so make sure it’s perfect.</li>
-      <li>Refer to the design project description as much as possible and be sure to answer any questions listed by the employer.</li>
+      <li>Refer to the project description as much as possible and be sure to answer any questions listed by the employer.</li>
 </ol></p>
 <p>I hope this helps! As always, feel free to get in touch about anything HTW or online work related.
 </p>
