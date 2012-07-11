@@ -69,7 +69,7 @@ class Scalable_content extends CI_Controller {
     if($type === 'keyword')
       $keyword = $this->db->select('id')->where('text', str_replace('_', '-',str_replace('-', ' ', $name)))->get('seo_keywords')->row();
     elseif($type === 'skill')
-      $keyword = $this->db->select('id')->where('skill_url', $name)->get('skills_and_subcategories')->row();
+      $keyword = $this->db->select('id, category_id')->where('skill_url', $name)->get('skills_and_subcategories')->row();
     elseif($type === 'niche') {
       $keyword = $this->db->select('id, category_id')->where('niche_url', $name)->get('mkt_metadata_niches')->row();
       $niche_category =  $this->category->read($keyword->category_id);
@@ -80,6 +80,9 @@ class Scalable_content extends CI_Controller {
       return;
     } else {
       $id = $keyword->id;
+      //send all non design skill pages to a 404
+      if($type === 'skill' && $keyword->category_id != 25)
+        show_404();
     }
 
     $jobWhere = 'status NOT IN (1,3) AND deleted = 0 AND private = 0 AND fr_jobs.id NOT IN(SELECT source_id FROM projects_features WHERE site = 3 AND feature_id = 18)';
