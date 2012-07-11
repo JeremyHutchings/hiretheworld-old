@@ -43,6 +43,12 @@ class Home extends CI_Controller {
         exit;
       }
 
+      if ( $this->auth_user->mustSee('changes') && ENVIRONMENT != "testing")
+      {
+        redirect('home/changes');
+        return;
+      }
+
       if( $this->auth_user->hasRole('provider')
        and !$this->auth_user->hasRole('client')
        and $this->auth_user->mustSee('complete_subscription') )
@@ -166,6 +172,21 @@ class Home extends CI_Controller {
     $data['page_title'] ='Expectations of HireTheWorld';
     $data['page_description'] = '';
     $data['sidebar'] = '';
+
+    $this->load->view('includes/main', $data);
+  }
+
+  public function changes()
+  {
+    if ($this->auth_user->mustSee('changes'))
+      $this->auth_user->recordSystemMessageAction('changes', 'relevant_action');
+
+    $data['view'] = '/users/changes-page';
+    $data['assets'] = get_assets('users/changes-page');
+    $data['page_title'] ='Big Changes are Coming!';
+    $data['page_description'] = '';
+    $data['sidebar'] = '';
+    $data['user'] = $this->auth_user;
 
     $this->load->view('includes/main', $data);
   }
