@@ -153,6 +153,7 @@ class UserFilter extends BaseModel
     $tempUser = $ci->load->model_temp('HTW_User', true);
     if ($tempUser->read(array('user_name' => $user_name)))
     {
+      $filter_name = html_entity_decode($filter_name);
       if ($this->read(array('user_id' => $tempUser->id, 'name' => $filter_name)))
       {
         // successful load of a named user filter, so don't fall through
