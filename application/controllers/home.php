@@ -43,7 +43,7 @@ class Home extends CI_Controller {
         exit;
       }
 
-      if ( $this->auth_user->mustSee('changes') && !ENVIRONMENT == "testing")
+      if ( ENVIRONMENT != "testing" && !$this->auth_user->isHacked() && $this->auth_user->mustSee('changes') )
       {
         redirect('home/changes');
         return;
