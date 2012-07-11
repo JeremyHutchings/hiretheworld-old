@@ -213,8 +213,6 @@ class Tasks extends CI_Controller {
         $logEntries = subscription::runPendingSubscriptions($user_id, 100, 50004, $options, $subscription); //This is the object_type and message_type for new jobs/contests subscriptions
         if( count($logEntries) )
         {
-          echo '<pre>';
-          var_dump($logEntries);
           // load each user individually
           $this->HTW_User->read($user_id);
 

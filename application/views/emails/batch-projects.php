@@ -26,8 +26,10 @@
         {
           if($key==0)
           {
-            foreach (array(1,4,5,6,8,25) as $cat)
+            $fr_categories = $categoryObject->all(category::$_TYPES['category'], true);
+            foreach ($fr_categories as $fr_cat)
             {
+              $cat = $fr_cat->id;
               $categoryObject->read($cat);
               if(!isset($categories[$categoryObject->_html->name]['count']))
               {

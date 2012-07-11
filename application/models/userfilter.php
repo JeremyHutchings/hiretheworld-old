@@ -961,7 +961,7 @@ class UserFilter extends BaseModel
   }
 
   /**
-   * get list of all contest subcategories matched in this filter
+   * get list of all contest project types matched in this filter
    *
    * @return array
    */
@@ -1038,7 +1038,7 @@ class UserFilter extends BaseModel
   }
 
   /**
-   * get list of all job subcategories matched in this filter
+   * get list of all job categories matched in this filter
    *
    * @return array
    */
@@ -1071,34 +1071,7 @@ class UserFilter extends BaseModel
 
     }
 
-    // handle categories
-    $list = array();
-    foreach ($categories as $category_id => $subcategories)
-    {
-      if (!is_array($subcategories))
-      {
-        // handle subcategories
-        $tempCategory->read($category_id);
-        //$subdata = $tempCategory->subCategories(true);
-        $subdata = array();
-
-        foreach ($subdata as $subcategory)
-        {
-          $list[] = $subcategory->id;
-        }
-
-        continue;
-      }
-
-      // handle individual subcategories
-      foreach ($subcategories as $subcategory_id => $subcategory_value)
-      {
-        $list[] = $subcategory_id;
-      }
-
-    }
-
-    return $list;
+    return $categories;
   }
 
   /**
