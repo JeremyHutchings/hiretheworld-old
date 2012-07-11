@@ -163,10 +163,7 @@ class Tasks extends CI_Controller {
     $subscriptions = subscription::getPendingSubscriptions($user_id, 100, 50004);
     foreach( $subscriptions as $subscription )
     {
-      $process_regularly = false;
-      $process_weekly = false;
-      $process_biweekly = false;
-      $process_monthly = false;
+      $process_time = 'regular';
 
       $user_id = $subscription->user_id;
       if( empty($user_id) ) continue;
@@ -181,36 +178,36 @@ class Tasks extends CI_Controller {
         // If atdf is null, then the user has not been online for a very long time
         // We'll treat them the same as people that haven't logged in the last 28 days
         if( is_null($atdf) || floor( $atdf / $one_day_in_seconds ) >= 28 )
-          $process_monthly = true;
+          $process_time = 'monthly';
         elseif( floor( $atdf / $one_day_in_seconds ) >= 14 )
-          $process_biweekly = true;
+          $process_time = 'bi-weekly';
         elseif( floor( $atdf / $one_day_in_seconds ) >= 7 )
-          $process_weekly = true;
+          $process_time = 'weekly';
         else
-          $process_regularly = true;
+          $process_time = 'regular';
       }
       // If there are no rows in the bp table for this user
       // then we know that they have registered in the past
       // hour, therefore we'll process their subscriptions regularly
       else
-        $process_regularly = true;
+        $process_time = 'regular';
 
       // Now get the subscription for this user and see if we have to run it
       $last_processed = strtotime($subscription->processed);
       $data['process_frequency'] = false;
-      if( $process_regularly )
+      if( $process_time == 'regular' )
         $next_process_time = $now;
-      elseif( $process_weekly )
+      elseif( $process_time == 'weekly' )
       {
         $data['process_frequency'] = 'once a week';
         $next_process_time = $last_processed + ( 7 * 24 * 60 * 60 );
       }
-      elseif( $process_biweekly )
+      elseif( $process_time == 'bi-weekly' )
       {
         $data['process_frequency'] = 'once every two weeks';
         $next_process_time = $last_processed + ( 14 * 24 * 60 * 60 );
       }
-      elseif( $process_monthly )
+      elseif( $process_time == 'monthly' )
       {
         $data['process_frequency'] = 'once every four weeks';
         $next_process_time = $last_processed + ( 28 * 24 * 60 * 60 );
@@ -241,10 +238,8 @@ class Tasks extends CI_Controller {
           $number_of_users++;
         }
       }
-      elseif( $next_process_time !== false )
-        echo 'skipped '.$user_id.' as the next process time is '.date('Y-m-d H:i:s', $next_process_time).'<br />';
     }
-    //sendCronEmail(__FUNCTION__, $number_of_users);
+    sendCronEmail(__FUNCTION__, $number_of_users);
   }
 
   /**
