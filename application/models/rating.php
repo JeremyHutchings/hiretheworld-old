@@ -34,31 +34,31 @@ class Rating extends BaseModel
   /**
    * Returns rating criteria for providers.
    *
-   * @return array : stdClaass (ratings)
+   * @return array : stdClass (ratings)
    */
   public function provider()
   {
-    return $this->db->where('type = '.self::$_TYPES['provider'])->get($this->_table)->result();
+    return $this->db->where('type', self::$_TYPES['provider'])->get($this->_table)->result();
   }
 
   /**
    * Returns rating criteria for clients.
    *
-   * @return array : stdClaass (ratings)
+   * @return array : stdClass (ratings)
    */
   public function client()
   {
-    return $this->db->where('type = '.self::$_TYPES['client'])->get($this->_table)->result();
+    return $this->db->where('type', self::$_TYPES['client'])->get($this->_table)->result();
   }
 
   /**
    * Returns rating criteria for the site.
    *
-   * @return array : stdClaass (ratings)
+   * @return array : stdClass (ratings)
    */
   public function site()
   {
-    return $this->db->where('type = '.self::$_TYPES['site'])->get($this->_table)->result();
+    return $this->db->where('type', self::$_TYPES['site'])->get($this->_table)->result();
   }
 
   /**
@@ -255,65 +255,6 @@ class Rating extends BaseModel
   }
 
   /**
-   * returns detailed ratings for a given user on a given source
-   *
-   * @param {mixed} $user: a user ID/object to check ratings for
-   * @param {mixed} $source: a source ID/object to check ratings for
-   *
-   * @return array: integer
-   */
-  public static function ratings($user, $source)
-  {
-    return self::average(false, $user, null, $source, 0, null, false);
-  }
-
-  /**
-   * returns groupped average rating for a given user on a given source
-   *
-   * @param {mixed} $user: a user ID/object to check ratings for
-   * @param {mixed} $source: a source ID/object to check ratings for
-   *
-   * @return array: integer
-   */
-  public static function score($user, $source, $project = null, $grouped = true)
-  {
-    return self::average($grouped, $user, null, $source, $project);
-  }
-
-
-  /** Returns true if the designer's entry is in the array. Used in the feedback function only. For displaying purposes.
-   *
-   * @param integer $designer_id
-   * @param array $ratings
-   *
-   * @return integer | boolean
-   */
-  private function designer_array_search($designer_id, $ratings)
-  {
-    if (!empty($designer_id) and !empty($ratings))
-    {
-      for ($i=0; $i<count($ratings); $i++)
-      {
-        if ($designer_id == $ratings[$i]->designer_id) return $i;
-      }
-    }
-    return false;
-  }
-
-  /**
-   * Returns the grouped average rating for a given user on a given project
-   *
-   * @param {mixed} $user: a user ID/object to check ratings for
-   * @param {mixed} $source: a source ID/object to check ratings for
-   *
-   * @return array: integer
-   */
-  public static function projectScore($user, $project)
-  {
-    return self::average(true, $user, null, null, $project);
-  }
-
-  /**
    * adds a rating's data for a provider into the provider_ratings table
    *
    * @param object $rating
@@ -430,7 +371,6 @@ class Rating extends BaseModel
   * Returns the number of projects a user has been rated for
   *
   */
-
   public static function numberOfReviews($user)
   {
     $ci = &get_instance();
