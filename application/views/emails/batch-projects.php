@@ -124,6 +124,11 @@
 <? else: ?>
   <p>Hi <?= $user->user_name ?></p>
 <? endif ?>
+<? if( $process_frequency !== false ): ?>
+  <p>
+    <strong>Important: You haven't <a href="<?= site_url('users/login') ?>">logged into your HiretheWorld account</a> for a while. You will now be receiving these project summary emails <?= $process_frequency ?>. If you would like to go back to your original preference, all you would have to do is <a href="<?= site_url('users/login') ?>">log into your HiretheWorld account</a>.</strong>
+  </p>
+<? endif ?>
 <p>
   Here are the newest projects posted to HiretheWorld. <b>(that match your notification preferences)</b>
 </p>

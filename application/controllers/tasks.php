@@ -197,15 +197,24 @@ class Tasks extends CI_Controller {
 
       // Now get the subscription for this user and see if we have to run it
       $last_processed = strtotime($subscription->processed);
-
+      $data['process_frequency'] = false;
       if( $process_regularly )
         $next_process_time = $now;
       elseif( $process_weekly )
+      {
+        $data['process_frequency'] = 'once a week';
         $next_process_time = $last_processed + ( 7 * 24 * 60 * 60 );
+      }
       elseif( $process_biweekly )
+      {
+        $data['process_frequency'] = 'once every two weeks';
         $next_process_time = $last_processed + ( 14 * 24 * 60 * 60 );
+      }
       elseif( $process_monthly )
+      {
+        $data['process_frequency'] = 'once every four weeks';
         $next_process_time = $last_processed + ( 28 * 24 * 60 * 60 );
+      }
 
       // Only process the subscriptions if the next processed time has passed
       if( $next_process_time <= $now )
