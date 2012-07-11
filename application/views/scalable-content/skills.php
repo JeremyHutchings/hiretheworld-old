@@ -6,26 +6,31 @@
       if ($category != "Other Custom Project"):
       ?>
       <div class="frame border append-bottom">
-        <h2><?=$category ?></h2>
-        <ul class="tagcloud">
+        <ul class="skilllists">
           <?
           foreach ($skill_list as $index => $skill):
-                $skillweight = $skill->skill_weight;
-                if     ($skillweight <  3)  { $skillsize = 1; }
-                elseif ($skillweight < 10)  { $skillsize = 2; }
-                elseif ($skillweight < 15)  { $skillsize = 3; }
-                elseif ($skillweight < 25)  { $skillsize = 4; }
-                elseif ($skillweight < 50)  { $skillsize = 5; }
-                elseif ($skillweight < 60)  { $skillsize = 6; }
-                elseif ($skillweight < 75)  { $skillsize = 7; }
-                elseif ($skillweight < 100) { $skillsize = 8; }
-                elseif ($skillweight < 125) { $skillsize = 9; }
-                elseif ($skillweight < 150) { $skillsize = 10; }
-                elseif ($skillweight < 200) { $skillsize = 11; }
-                else {
-                  $skillsize = 12;
-                }
-                echo '<li><a class="taglink tagsize-'.$skillsize.'" href="'.site_url('skill/'.$skill->skill_url).'">'.$skill->name.'</a></li>';
+            if ($index % 13 == 0):
+              if ((sizeof($skill_list) - $index) == 13):
+                echo '<ul class="taglist span-6 last">';
+              else:
+                echo '<ul class="taglist span-6">';
+              endif;
+            endif;
+            $skillweight = $skill->skill_weight;
+            $string = $skill->name . '  (' . $skillweight . ')';
+            if ($index % 13 == 12):
+              echo '<li class="bottom-line">';
+            else:
+              echo '<li>';
+            endif;
+            echo '<a class="taglink span-6" href="'.site_url('skill/'.$skill->skill_url).'">';
+            echo '<span class="skillname">'.$skill->name.'</span>';
+            echo '<span class="skillnumber">'.'(' . $skillweight . ')'.'</span>';
+            echo '</a>';
+            echo '</li>';
+            if ($index % 13 == 12 || $index == sizeof($skill_list)):
+              echo '</ul>';
+            endif;
           endforeach;
           ?>
         </ul>
