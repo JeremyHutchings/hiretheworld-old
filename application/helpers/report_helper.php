@@ -117,3 +117,51 @@ function bucket_values($table, $field, $values, $open_ended = false, $ignore_nul
 
   return $ret;
 }
+
+/**
+ * generate a bar graph representation of $values
+ *
+ * $height is the height of the bar portion of the table.  If
+ * $showValues is true, also show bar graph data.  If $scale is 0, then
+ * determine the full scale of $values automatically.  Otherwise, use
+ * $scale as the maximum value.  If $scale is less than the actual
+ * maximum value of $values, there will be rendering errors.
+ *
+ * If $width is provided, set the width style in the table
+ *
+ * @param array
+ * @param integer
+ * @param boolean
+ * @param double
+ * @param integer
+ * @access public
+ * @return string
+ */
+function bargraph($values, $height = 100, $showValues = true, $scale = 0, $width = 0)
+{
+  // get scale
+  $scale = ($scale > 0) ? $scale : max($values);
+
+  // render graph
+  $tr_bars = array();
+  $tr_values = array();
+
+  $td_style = 'style="padding: 0px 1px 0px 0px;"';
+  foreach ($values as $value)
+  {
+    $h1 = (int)(($value / $scale) * $height);
+    $h2 = $height - $h1;
+
+    $tr_bars[] = "<td $td_style><div style=\"height: {$h2}px\">&nbsp;</div><div style=\"height: {$h1}px; background-color: black\">&nbsp;</div></td>";
+    $tr_values[] = "<td $td_style>$value</td>";
+  }
+
+  // final output
+  $width_str = ($width >= 0) ? "width: {$width}px;" : '';
+  $buf = "<table style=\"border-collapse: collapse;$width_str\">";
+  $buf .= '<tr style="font-size: 1px">' . join('', $tr_bars) . '</tr>';
+  $buf .= ($showValues) ? '<tr>' . join('', $tr_values) . '</tr>' : '';
+  $buf .= '</table>';
+
+  return $buf;
+}
