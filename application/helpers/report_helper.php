@@ -122,23 +122,18 @@ function bucket_values($table, $field, $values, $open_ended = false, $ignore_nul
  * generate a bar graph representation of $values
  *
  * $pprop is an array or object of properties:
- * - height: height of the bar portion of the table
- * - values: show bar graph data
- * - scale : use this as the maximum value, use full scale if less than
- *           max($values)
- * - width : width of the table
- * - cwidth: column width
- * - gap   : gap between columns
- * - color : bar color; sequences if there are more than one
- *
- * If $width is provided, set the width style in the table
+ * - height       : height of the bar portion of the table
+ * - values_top   : show bar graph data on top
+ * - values_bottom: show bar graph data at the bottom
+ * - scale        : use this as the maximum value, use full scale if
+ *                   less than max($values)
+ * - width        : width of the table
+ * - cwidth       : column width
+ * - gap          : gap between columns
+ * - color        : bar color; sequences if there are more than one
  *
  * @param array
  * @param array|object
- * @param integer
- * @param boolean
- * @param double
- * @param integer
  * @access public
  * @return string
  */
@@ -152,13 +147,14 @@ function bargraph($values, $pprop = null)
 
   // initialize properties
   $prop = (object)array(
-    'height' => 100,
-    'values' => true,
-    'scale'  => 0,
-    'width'  => 0,
-    'cwidth' => 0,
-    'gap'    => 0,
-    'color'  => '#000000 #444444',
+    'height'        => 100,
+    'values_top'    => false,
+    'values_bottom' => false,
+    'scale'         => 0,
+    'width'         => 0,
+    'cwidth'        => 0,
+    'gap'           => 0,
+    'color'         => '#000000 #444444',
   );
 
   foreach ($prop as $key => $value)
@@ -205,8 +201,9 @@ function bargraph($values, $pprop = null)
   // final output
   $width_str = ($prop->width > 0) ? "width: {$prop->width}px;" : '';
   $buf = "<table style=\"border-collapse: collapse;$width_str\">";
+  $buf .= ($prop->values_top) ? '<tr>' . join('', $tr_values) . '</tr>' : '';
   $buf .= '<tr style="font-size: 1px">' . join('', $tr_bars) . '</tr>';
-  $buf .= ($prop->values) ? '<tr>' . join('', $tr_values) . '</tr>' : '';
+  $buf .= ($prop->values_bottom) ? '<tr>' . join('', $tr_values) . '</tr>' : '';
   $buf .= '</table>';
 
   return $buf;
