@@ -1,4 +1,4 @@
-<h3>Project Started</h3>
+<h3>Design Project Started</h3>
 <hr style="border: 0; color:#dfdfdf; background-color:#dfdfdf; height:3px; margin-top:0" />
 <p>Hello <?= $user->_html->first_name ?>,</p>
 <? if ($user->owns($assignment->job())): ?>
