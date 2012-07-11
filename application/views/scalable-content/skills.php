@@ -10,15 +10,15 @@
           <?
           foreach ($skill_list as $index => $skill):
 
-            if ($index % 13 == 0):
-              if ((sizeof($skill_list) - $index) == 13):
+            if ($index % $split_point == 0):
+              if ((sizeof($skill_list) - $index) == $split_point):
                 echo '<ul class="taglist span-6 last">';
               else:
                 echo '<ul class="taglist span-6">';
               endif;
             endif;
 
-            if ($index % 13 == 12):
+            if ($index % $split_point == ($split_point - 1)):
               echo '<li class="bottom-line">';
             else:
               echo '<li>';
@@ -31,7 +31,7 @@
             .'</li>';
             echo $toecho;
 
-            if ($index % 13 == 12 || $index == sizeof($skill_list)):
+            if (($index % $split_point == ($split_point - 1)) || ($index == sizeof($skill_list))):
               echo '</ul>';
             endif;
 

@@ -31,6 +31,7 @@ class Scalable_content extends CI_Controller {
     $this->category->readByName('Graphic Design');
     $skills = $this->db->select('skills_and_subcategories.skill_url, skills_and_subcategories.name, (select count(*) from users_skills where skill_id = skills_and_subcategories.id) as skill_weight')->where('category_id', $this->category->id)->group_by('skills_and_subcategories.id')->order_by('skills_and_subcategories.display_order, skills_and_subcategories.name')->get('skills_and_subcategories')->result();
     $data['current'] = 'freelance';
+    $data['split_point'] = ceil(sizeof($skills) / 3);  //The amount of skills in each column.
     $data['skills'] = array("Graphic Design" => $skills);
     $data['view'] = 'scalable-content/skills';
     $data['assets'] = get_assets('scalable-content/skills');
