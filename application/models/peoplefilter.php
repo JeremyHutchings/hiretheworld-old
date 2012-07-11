@@ -173,6 +173,11 @@ class PeopleFilter extends BaseModel
   */
   public function countUsers()
   {
+    if( ENVIRONMENT == 'testing')
+    {
+      return $this->db->select('count(*) AS cnt')->get('users')->row()->cnt;
+    }
+
     $this->filterDB();
     return $this->filterJoins()->select('count(DISTINCT bp_user_stats.user_id) AS cnt', false)->get()->row()->cnt;
   }

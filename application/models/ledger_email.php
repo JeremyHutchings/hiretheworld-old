@@ -93,7 +93,7 @@ class Ledger_email extends Ledger
     $systemProject = $ci->load->model_temp('SystemProject', true);
     $systemProject->read($invoice->project_id);
     $project = $systemProject->project_factory();
-    
+
     if(!empty($project) &&  $project->exists())
     {
       // Freelance Job or Assignment
@@ -108,7 +108,7 @@ class Ledger_email extends Ledger
         {
           $data['project_url'] = site_url('freelance/assignments/view/'.$systemProject->project_job_id);
         }
-        
+
         $data['project_title'] = $project->title;
       }
       else // Contests
@@ -135,6 +135,7 @@ class Ledger_email extends Ledger
   {
     if (defined('CIUnit_Version'))
     {
+      $this->_payment_method_id = self::paymentMethodId($user_id, $payment_method);
       return;
     }
 
@@ -142,7 +143,7 @@ class Ledger_email extends Ledger
     {
       return;
     }
-    
+
     $ci = &get_instance();
 
     $this->_user->read($user_id);
@@ -176,7 +177,7 @@ class Ledger_email extends Ledger
     $systemProject = $ci->load->model_temp('SystemProject', true);
     $systemProject->read($invoice->project_id);
     $project = $systemProject->project_factory();
-    
+
     if(!empty($project) && $project->exists())
     {
       if($systemProject->project_type == 3 || $systemProject->project_type == 101)
@@ -189,7 +190,7 @@ class Ledger_email extends Ledger
         {
           $data['project_url'] = site_url('freelance/assignments/view/'.$systemProject->project_job_id);
         }
-        
+
         $data['project_title'] = $project->title;
       }
       else

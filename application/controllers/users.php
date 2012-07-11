@@ -1460,7 +1460,7 @@ class Users extends CI_Controller {
   private function hireMeData($data, $user, $job_draft)
   {
     // Retrieve cookie information, if you can find it
-    $cookie_name = 'htw_freelance_job_for_user_'.$user->user_name;
+    $cookie_name = 'htw_freelance_job_for_user_'.$user->id;
     $cookie = $this->input->cookie($cookie_name);
     if(!$this->job->exists() and $cookie and $cookie_job = pre_ci_decode_decrypt_object( $cookie ))
     {

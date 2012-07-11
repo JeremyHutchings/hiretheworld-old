@@ -2,7 +2,7 @@
 
 HEADLESS=0
 if [ $# -ge 1 ]; then
-  if [ $1 = "headless" ]; then
+  if [ "$1" == "headless" ]; then
     HEADLESS=1
   fi
 fi
