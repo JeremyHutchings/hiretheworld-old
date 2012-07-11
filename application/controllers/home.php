@@ -43,7 +43,7 @@ class Home extends CI_Controller {
         exit;
       }
 
-      if ( ENVIRONMENT != "testing" && !$this->auth_user->isHacked() && $this->auth_user->mustSee('changes') )
+      if ( $this->auth_user->mustSee('changes') && ENVIRONMENT != "testing")
       {
         redirect('home/changes');
         return;
@@ -57,7 +57,7 @@ class Home extends CI_Controller {
         return;
       }
 
-      if ( $this->auth_user->hasRole('provider') && $this->auth_user->mustSee('expectations') && !$this->auth_user->isHacked() )
+      if ( $this->auth_user->hasRole('provider') && $this->auth_user->mustSee('expectations') )
       {
         redirect('home/expPage');
         return;
