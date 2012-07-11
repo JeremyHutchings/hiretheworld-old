@@ -9,6 +9,7 @@
         <ul class="skilllists">
           <?
           foreach ($skill_list as $index => $skill):
+
             if ($index % 13 == 0):
               if ((sizeof($skill_list) - $index) == 13):
                 echo '<ul class="taglist span-6 last">';
@@ -16,21 +17,24 @@
                 echo '<ul class="taglist span-6">';
               endif;
             endif;
-            $skillweight = $skill->skill_weight;
-            $string = $skill->name . '  (' . $skillweight . ')';
+
             if ($index % 13 == 12):
               echo '<li class="bottom-line">';
             else:
               echo '<li>';
             endif;
-            echo '<a class="taglink span-6" href="'.site_url('skill/'.$skill->skill_url).'">';
-            echo '<span class="skillname">'.$skill->name.'</span>';
-            echo '<span class="skillnumber">'.'(' . $skillweight . ')'.'</span>';
-            echo '</a>';
-            echo '</li>';
+
+            $toecho = '<a class="taglink span-6" href="'.site_url('skill/'.$skill->skill_url).'">'
+            .'<span class="skillname">'.$skill->name.'</span>'
+            .'<span class="skillnumber">'.'(' . $skill->skill_weight . ')'.'</span>'
+            .'</a>'
+            .'</li>';
+            echo $toecho;
+
             if ($index % 13 == 12 || $index == sizeof($skill_list)):
               echo '</ul>';
             endif;
+
           endforeach;
           ?>
         </ul>
