@@ -1,6 +1,9 @@
 var project_type_id;
 var validator;
 var active_element;
+var queuedSave = false;
+var queuedSaveModal = false;
+var queuedSaveCallbacks = new Array();
 
 function ordinal(n) {
   var rem = n % 10, str = "";
@@ -51,7 +54,21 @@ function registerUser( new_location ) {
   }
 }
 
-function saveBrief( onsuccess ) {
+function saveBrief( closeModal, onsuccess ) {
+  if($('#brief-form #ajax-saving').length > 0)
+  {
+    queuedSave = true;
+    if(closeModal)
+    {
+      queuedSaveModal = true;
+    }
+    queuedSaveCallbacks.concat(onsuccess);
+    return;
+  }
+  else
+  {
+    $('#brief-form') .append('<div id="ajax-saving"></div>');
+  }
   var collection = $('input.required, textarea.required', '#brief-form');
   var save_brief = false;
   for( var i = 0; i < collection.length; i++ ) {
@@ -72,7 +89,8 @@ function saveBrief( onsuccess ) {
 
   $('#brief-form').ajaxSubmit({
     dataType: 'json',
-    success: function(data) {
+    success: function(data) 
+    {
       // escape out of draft if contest is live
       if (data.live_contest)
       {
@@ -81,9 +99,6 @@ function saveBrief( onsuccess ) {
       }
 
       updateViews( data );
-      if( onsuccess != null ) {
-        eval( onsuccess );
-      }
 
       // restore disabled
       ($(':input')).each(function() {
@@ -94,7 +109,47 @@ function saveBrief( onsuccess ) {
         }
 
       });
+      $('#brief-form #ajax-saving').remove();
 
+      if(closeModal)
+      {
+        $.modal.close();
+      }
+
+      if(typeof onsuccess == "function")
+      {
+        onsuccess();
+      }
+      else if(typeof onsuccess == "array")
+      {
+        for(c in onsuccess)
+        {
+          if(typeof c == "function")
+          {
+            c();
+          }
+        }
+      }
+
+      if(queuedSave)
+      {
+        queuedSave = false;
+        saveBrief( queuedSaveModal, queuedSaveCallbacks );
+      }
+    },
+    error: function() 
+    {
+      $('#brief-form #ajax-saving').remove();
+      if(closeModal)
+      {
+        $.modal.close();
+      }
+
+      if(queuedSave)
+      {
+        queuedSave = false;
+        saveBrief( queuedSaveModal, queuedSaveCallbacks );
+      }
     }
   });
 }
@@ -451,7 +506,7 @@ $(function()
 
  $('input[name="attachment"], input[name="promo_code"], input[name="name"], textarea[name="public_description"]').live('change', function(ev) {
     $('#ajax-loader').modal({close:false,maxHeight:70,maxWidth:120});
-    saveBrief( "$.modal.close();" );
+    saveBrief( true );
 
  });
 
@@ -506,7 +561,7 @@ $(function()
     ev.preventDefault();
     if( $('#brief-form').valid() ) {
       $('#ajax-loader').modal({close:false,maxHeight:70,maxWidth:120});
-      saveBrief( "window.location.href = $('#tab4').attr('href')" );
+      saveBrief( true, new function() { window.location.href = $('#tab4').attr('href') } );
     }
   });
 
@@ -685,14 +740,14 @@ $(function()
     if( $('#brief-form').valid() ) {
       //save the brief, and then execute the code inside
       $('#ajax-loader').modal({close:false,maxHeight:70,maxWidth:120});
-      saveBrief( "registerUser( $('#tab3').attr('href') )" );
+      saveBrief( true, new function() { registerUser($('#tab3').attr('href')) } );
     }
   });
 
   // Event handler for getting province / state details
   $('select[name="countryCode"], select[name="paypal-country"], select[name="provinceCode"], select[name="paypal-province"]').live('change', function(ev) {
     $('#ajax-loader').modal({close:false,maxHeight:70,maxWidth:120});
-    saveBrief( "$.modal.close();" );
+    saveBrief( true );
   });
 
   $('#pay-with-paypal').live('click',function(ev)

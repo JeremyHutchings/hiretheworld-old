@@ -681,13 +681,12 @@ Copyright (c) 2011 by Harvest
           this.form_field_jq.append(new_option_html);
           this.form_field_jq.trigger("liszt:updated");
           this.form_field_jq.find('.new-option').html('').hide();
-          if (!(evt.metaKey && this.is_multiple))
-          {
-            this.results_hide();
-          }
-          return;
-        }
+          if (!(evt.metaKey && this.is_multiple)) this.results_hide();
+          this.search_field.val("");
+          this.form_field_jq.trigger("change");
 
+          return this.search_field_scale();
+        }
 
         high = this.result_highlight;
         high_id = high.attr("id");

@@ -5,13 +5,20 @@ require "mysql"
 require "yaml"
 require "erb"
 require "watir-webdriver"
-$b = Watir::Browser.new :chrome
-$site = 'http://test.localhost/'
-$b.goto $site
+
+# require all the helper files, but...
+Dir[File.dirname(__FILE__) + '/helpers/*Helper.rb'].each {|file| require file }
+# ... include only the ones you will use.  Helper helper y'alls
+include SetupTeardownHelper
+include MainButtonHelper
+include FormFillHelper
+
+make_browser
+
 puts "\nVariables:"
 puts '	$b: the browser'
 puts '	$site: \'http://test.localhost/\''
-puts "\n Commands:"
+puts "\nCommands:"
 puts '	$b.close : close the browser'
 puts '	$b.goto STRING : goto the the url in STRING, use $site to go to \'http://test.localhost/\''
 puts '	$b.execute_script(STRING) : execute javascript'
@@ -33,3 +40,12 @@ puts '	FORM.submit : submit a form'
 puts '	ELEMENT.flash : flash an element'
 puts '	ELEMENT.html : get the html of an element'
 puts "	ELEMENT.text : get the text of an element\n "
+
+Kernel.at_exit {
+  $b.close
+  $dbh.close if $dbh
+  $dbh = nil
+  File.open("interactiveTest.log", "w") do |f|
+    f << Readline::HISTORY.to_a.join("\n")
+  end
+}

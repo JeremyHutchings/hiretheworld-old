@@ -1773,12 +1773,14 @@ class HTW_User extends BaseModel
           $obj = new stdClass;
           if (empty($row) || empty($row->count))
           {
+            $obj = new stdClass;
             $obj->count = 0;
             $obj->total = 0;
             $obj->date = 0;
           }
           else
           {
+            $obj = new stdClass;
             $obj->count = $row->count;
             $obj->total = $row->total;
             $obj->date = $row->date;
