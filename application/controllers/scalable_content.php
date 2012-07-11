@@ -28,11 +28,11 @@ class Scalable_content extends CI_Controller {
   public function skills()
   {
     $this->load->model('category', 'category', true);
-	// Show design skills only for now
     $this->category->readByName('Graphic Design');
-    $skills[$this->category->name] = $this->db->select('skills_and_subcategories.skill_url, skills_and_subcategories.name, (select count(*) from users_skills where skill_id = skills_and_subcategories.id) as skill_weight')->where('category_id', $this->category->id)->group_by('skills_and_subcategories.id')->order_by('skills_and_subcategories.display_order, skills_and_subcategories.name')->get('skills_and_subcategories')->result();
+    $skills = $this->db->select('skills_and_subcategories.skill_url, skills_and_subcategories.name, (select count(*) from users_skills where skill_id = skills_and_subcategories.id) as skill_weight')->where('category_id', $this->category->id)->group_by('skills_and_subcategories.id')->order_by('skills_and_subcategories.display_order, skills_and_subcategories.name')->get('skills_and_subcategories')->result();
     $data['current'] = 'freelance';
-    $data['skills'] = $skills;
+    $data['split_point'] = ceil(sizeof($skills) / 3);  //The amount of skills in each column.
+    $data['skills'] = array("Graphic Design" => $skills);
     $data['view'] = 'scalable-content/skills';
     $data['assets'] = get_assets('scalable-content/skills');
     $data['page_title'] = 'Browse Designers &amp; Projects by Skill';
@@ -70,7 +70,7 @@ class Scalable_content extends CI_Controller {
     if($type === 'keyword')
       $keyword = $this->db->select('id')->where('text', str_replace('_', '-',str_replace('-', ' ', $name)))->get('seo_keywords')->row();
     elseif($type === 'skill')
-      $keyword = $this->db->select('id')->where('skill_url', $name)->get('skills_and_subcategories')->row();
+      $keyword = $this->db->select('id, category_id')->where('skill_url', $name)->get('skills_and_subcategories')->row();
     elseif($type === 'niche') {
       $keyword = $this->db->select('id, category_id')->where('niche_url', $name)->get('mkt_metadata_niches')->row();
       $niche_category =  $this->category->read($keyword->category_id);
@@ -81,6 +81,9 @@ class Scalable_content extends CI_Controller {
       return;
     } else {
       $id = $keyword->id;
+      //send all non design skill pages to a 404
+      if($type === 'skill' && $keyword->category_id != 25)
+        show_404();
     }
 
     $jobWhere = 'status NOT IN (1,3) AND deleted = 0 AND private = 0 AND fr_jobs.id NOT IN(SELECT source_id FROM projects_features WHERE site = 3 AND feature_id = 18)';
@@ -287,7 +290,7 @@ class Scalable_content extends CI_Controller {
     }
 
     // If there is a custom title or description, use those
-    $freelancer_title = (!empty($data['freelancer_title']) ? $data['freelancer_title'] : ucwords($keyword->text).' Freelancers');
+    $freelancer_title = (!empty($data['freelancer_title']) ? $data['freelancer_title'] : ucwords($keyword->text).' Designers');
 
     // temporarily unset $userCount so that we get the total number of
     // freelancers
