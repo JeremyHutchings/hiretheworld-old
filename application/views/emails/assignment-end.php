@@ -1,11 +1,11 @@
-<h3>Design Project Ended</h3>
+<h3>Project Ended</h3>
 <hr style="border: 0; color:#dfdfdf; background-color:#dfdfdf; height:3px; margin-top:0" />
 <p>Hello <?= $user->_html->first_name ?>,</p>
 <p>
 <? if ($user->owns($assignment->job())): ?>
-  You have ended the design project "<?= $assignment->application()->provider_title ?>" for the following reason: <?= $reason->_html->name ?>.
+  You have ended the project "<?= $assignment->application()->provider_title ?>" for the following reason: <?= $reason->_html->name ?>.
 <? else: ?>
-  <?= $assignment->client()->_html->displayName(true, false) ?> has ended the design project "<?= $assignment->application()->_html->provider_title ?>" for the following reason: <?= $reason->_html->name ?>
+  <?= $assignment->client()->_html->displayName(true, false) ?> has ended the project "<?= $assignment->application()->_html->provider_title ?>" for the following reason: <?= $reason->_html->name ?>
 <? endif ?>
 </p>
 <? if(!$user->owns($assignment->job())): ?>

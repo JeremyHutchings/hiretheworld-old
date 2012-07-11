@@ -72,15 +72,15 @@
   </tr>
 
   <tr>
-    <td bgcolor="#dfdfdf" height="30" style="font-size:18px; font-weight:bold; font-family: Arial, sans-serif; padding-left: 0.5em;"><h2 style="margin: 0.2em;">Recent Freelance Design Projects</h2></td>
+    <td bgcolor="#dfdfdf" height="30" style="font-size:18px; font-weight:bold; font-family: Arial, sans-serif; padding-left: 0.5em;"><h2 style="margin: 0.2em;">Recent Freelance Projects</h2></td>
   </tr>
   <tr>
     <td style="font-family: Arial, sans-serif">
       <p>
         <? if($target=='freelancer'): ?>
-           Every day the HiretheWorld community is completing more one-to-one design projects. Get involved simply by putting in your application when you see <a href="https://www.hiretheworld.com/browse/OPEN/?c=<?=$campaignCode?>" style="color:#0978be;">open design projects on the browse page</a>!
+           Every day the HiretheWorld community is completing more one-to-one projects. Get involved simply by putting in your application when you see <a href="https://www.hiretheworld.com/browse/OPEN/?c=<?=$campaignCode?>" style="color:#0978be;">open projects on the browse page</a>!
         <? else: ?>
-          Check out these recent design projects getting done on HiretheWorld:
+          Check out these recent projects getting done on HiretheWorld:
         <? endif ?>
       </p>
     </td>
@@ -155,9 +155,9 @@
   <tr>
     <td align="right" style="padding-top:20px; padding-bottom:20px">
       <? if($target=='freelancer'): ?>
-        <a href="http://www.hiretheworld.com/browse/FREELANCE/?c=<?=$campaignCode?>"><img src="http://www.hiretheworld.com/application/images/browse-jobs-static.png"style="border:none" alt="Browse Design Projects" /></a>
+        <a href="http://www.hiretheworld.com/browse/FREELANCE/?c=<?=$campaignCode?>"><img src="http://www.hiretheworld.com/application/images/browse-jobs-static.png"style="border:none" alt="Browse Projects" /></a>
       <? else: ?>
-        <a href="http://www.hiretheworld.com/freelance/jobs/create?c=<?=$campaignCode?>"><img src="http://www.hiretheworld.com/application/images/post-project-static.png"style="border:none" alt="Post a Design Project" /></a>
+        <a href="http://www.hiretheworld.com/freelance/jobs/create?c=<?=$campaignCode?>"><img src="http://www.hiretheworld.com/application/images/post-project-static.png"style="border:none" alt="Post a Project" /></a>
       <? endif ?>
     </td>
   </tr>
@@ -198,7 +198,7 @@
   <tr>
     <td align="right" style="padding-top:20px; padding-bottom:20px">
       <? if($target=='freelancer'): ?>
-        <a href='http://www.hiretheworld.com/browse/Design-Contests~(ALL-DESIGN)?c=<?=$campaignCode?>'><img src="http://www.hiretheworld.com/application/images/browse-contests-static.png" style="border:none" alt="Browse Design Contests" /></a>
+        <a href='http://www.hiretheworld.com/browse/Design-Contests~(ALL-DESIGN)?c=<?=$campaignCode?>'><img src="http://www.hiretheworld.com/application/images/browse-contests-static.png" style="border:none" alt="Browse Contests" /></a>
       <? else: ?>
         <a href='http://www.hiretheworld.com/designtourney/projects/new?c=<?=$campaignCode?>'><img src="http://www.hiretheworld.com/application/images/design-contest-static.png" style="border:none" alt="Start a Design Contest" />
       <? endif ?>

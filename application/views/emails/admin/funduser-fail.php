@@ -26,7 +26,7 @@
     </p>
     <? if(!empty($project_title)): ?>
       <p>
-        Design Project: 
+        Project: 
         <a href="<?= $project_url ?>">
           <?= $project_title ?>
         </a>
