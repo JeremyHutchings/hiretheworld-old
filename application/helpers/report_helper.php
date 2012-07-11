@@ -121,15 +121,19 @@ function bucket_values($table, $field, $values, $open_ended = false, $ignore_nul
 /**
  * generate a bar graph representation of $values
  *
- * $height is the height of the bar portion of the table.  If
- * $showValues is true, also show bar graph data.  If $scale is 0, then
- * determine the full scale of $values automatically.  Otherwise, use
- * $scale as the maximum value.  If $scale is less than the actual
- * maximum value of $values, there will be rendering errors.
+ * $pprop is an array or object of properties:
+ * - height: height of the bar portion of the table
+ * - values: show bar graph data
+ * - scale : use this as the maximum value, use full scale if less than
+ *           max($values)
+ * - width : width of the table
+ * - cwidth: column width
+ * - gap   : gap between columns
  *
  * If $width is provided, set the width style in the table
  *
  * @param array
+ * @param array|object
  * @param integer
  * @param boolean
  * @param double
@@ -137,30 +141,61 @@ function bucket_values($table, $field, $values, $open_ended = false, $ignore_nul
  * @access public
  * @return string
  */
-function bargraph($values, $height = 100, $showValues = true, $scale = 0, $width = 0)
+function bargraph($values, $pprop = null)
 {
+  if (empty($pprop))
+  {
+    $pprop = array();
+  }
+  $pprop = (object)$pprop;
+
+  // initialize properties
+  $prop = (object)array(
+    'height' => 100,
+    'values' => true,
+    'scale'  => 0,
+    'width'  => 0,
+    'cwidth' => 0,
+    'gap'    => 0,
+  );
+
+  foreach ($prop as $key => $value)
+  {
+    if (isset($pprop->$key))
+    {
+      $prop->$key = $pprop->$key;
+    }
+
+  }
+
   // get scale
-  $scale = ($scale > 0) ? $scale : max($values);
+  $max_scale = max($values);
+  $prop->scale = ($prop->scale < $max_scale) ? $max_scale : $prop->scale;
 
   // render graph
   $tr_bars = array();
   $tr_values = array();
 
-  $td_style = 'style="padding: 0px 1px 0px 0px;"';
+  $width_str = ($prop->cwidth > 0) ? "width: {$prop->cwidth}px;" : '';
+  $gap_l = (int)($prop->gap / 2);
+  $gap_r = $prop->gap - $gap_l;
+
+  $td_style = "style=\"padding: 0px {$gap_r}px 0px {$gap_l}px;text-align: center;$width_str\"";
   foreach ($values as $value)
   {
-    $h1 = (int)(($value / $scale) * $height);
-    $h2 = $height - $h1;
+    $h1 = (int)(($value / $prop->scale) * $prop->height);
+    $h1 = ($h1 < 1) ? 1 : $h1;
+    $h2 = $prop->height - $h1;
 
-    $tr_bars[] = "<td $td_style><div style=\"height: {$h2}px\">&nbsp;</div><div style=\"height: {$h1}px; background-color: black\">&nbsp;</div></td>";
+    $tr_bars[] = "<td title=\"$value\" $td_style><div style=\"height: {$h2}px\">&nbsp;</div><div style=\"height: {$h1}px; background-color: black\">&nbsp;</div></td>";
     $tr_values[] = "<td $td_style>$value</td>";
   }
 
   // final output
-  $width_str = ($width >= 0) ? "width: {$width}px;" : '';
+  $width_str = ($prop->width > 0) ? "width: {$prop->width}px;" : '';
   $buf = "<table style=\"border-collapse: collapse;$width_str\">";
   $buf .= '<tr style="font-size: 1px">' . join('', $tr_bars) . '</tr>';
-  $buf .= ($showValues) ? '<tr>' . join('', $tr_values) . '</tr>' : '';
+  $buf .= ($prop->values) ? '<tr>' . join('', $tr_values) . '</tr>' : '';
   $buf .= '</table>';
 
   return $buf;
