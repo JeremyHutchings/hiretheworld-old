@@ -1684,10 +1684,9 @@ class Users extends CI_Controller {
       $filter = $this->peoplefilter->defaultFilter($filter_name);
 
     //if you post a value in invite, than the hire-me buttons will say invite instead and set the skills from the job if any, for the invite freelancers button
-    $invite = $this->input->post('invite');
-    if(!empty($invite))
+    $data['invite'] = $this->input->post('invite');
+    if(!empty($data['invite']) && !$ajax)
     {
-      $data['invite'] = $invite;
       $skills = $this->input->post('skills');
       if(!empty($skills))
         $filter->skills = $this->input->post('skills');
