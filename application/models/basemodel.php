@@ -316,9 +316,6 @@ class BaseModel extends CI_Model
    */
   public function count( $conditions = null, $field = null, $force = false )
   {
-    $field = (is_null($field)) ? $this->_pk : $field;
-    $filter = $this->prepareFilters( $conditions );
-
     // $force NEEDS to be evalulated after cache_get!
     if ($this->cache_get($value, __METHOD__, array_slice(func_get_args(), 0, 2)) && (!$force))
     {
@@ -329,6 +326,9 @@ class BaseModel extends CI_Model
 
       return $value;
     }
+
+    $field = (is_null($field)) ? $this->_pk : $field;
+    $filter = $this->prepareFilters( $conditions );
 
     foreach ( $filter['filter'] as $name => $value )
     {
