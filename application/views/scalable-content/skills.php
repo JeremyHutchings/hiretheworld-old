@@ -30,7 +30,6 @@
 
             $toecho = '<a class="taglink span-6" href="'.site_url('skill/'.$skill->skill_url).'">'
             .'<span class="skillname">'.$skill->name.'</span>'
-            .'<span class="skillnumber">'.'(' . $skill->skill_weight . ')'.'</span>'
             .'</a>'
             .'</li>';
             echo $toecho;
