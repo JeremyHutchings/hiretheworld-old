@@ -20,3 +20,4 @@
   <b class="text"> If you have any questions about our transition and what it means for you, please feel free to call (1-888-771-9675), skype (evan.hiretheworld), or email us (<a href="mailto:support@hiretheworld.com">support@hiretheworld.com</a>).</b>
   <br />
 </div>
+<?= $signature ?>

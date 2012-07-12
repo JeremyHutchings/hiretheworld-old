@@ -38,7 +38,7 @@ class Notification extends BaseModel
   <p>Friend Us: <a href="facebook.com/Hiretheworld">facebook.com/Hiretheworld</a><br />
   Follow Us: <a href="twitter.com/hiretheworld">twitter.com/hiretheworld</a><br />
   Read our Small Business <a href="http://hiretheworld.com/blog/?sig=blog1">Blog</a></p>
-  <p><a href="https://www.hiretheworld.com/how-it-works/?sig=DesignContest">Design Contest</a> | <a href="https://www.hiretheworld.com/how-it-works/freelance/?sig=Freelance">Hire a  Designer</a> | <a href="https://www.hiretheworld.com/how-it-works/freelance/?sig=Freelance">Hire a Programmer</a> | <a href="http://hiretheworld.com/blog/?sig=blog2">Blog</a></p>';
+  <p><a href="https://www.hiretheworld.com/how-it-works/?sig=DesignContest">Design Contest</a> | <a href="https://www.hiretheworld.com/how-it-works/freelance/?sig=Freelance">Hire a  Designer</a> | <a href="http://hiretheworld.com/blog/?sig=blog2">Blog</a></p>';
 
   /** @var static array Notifications groupings */
   static $_GROUPS = array(

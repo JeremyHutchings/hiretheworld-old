@@ -456,8 +456,8 @@ class Scripts extends CI_Controller {
       $data['reply_to']['email_address']  = 'support@hiretheworld.com';
       $data['reply_to']['name'] = 'HiretheWorld Team';
       $data['signature'] = notification::$_CUSTOM_SIGNATURE;
-      $data['exclude_footer'] = false;
-      $data['exclude_header'] = false;
+      $data['exclude_footer'] = true;
+      $data['exclude_header'] = true;
       $data['user']= $user;
       $data['email_type'] = 130;
       sendMassEmail('emails/change-to-design', $data);
