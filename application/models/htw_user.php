@@ -2022,12 +2022,32 @@ class HTW_User extends BaseModel
    */
   public function feedbackScore($userType)
   {
-    if ($userType == 'client' or $userType == 'cl')
-      return $this->rating_client;
-    elseif ($userType == 'provider' or $userType == 'pr')
-      return $this->rating_provider;
-    else
-      return 0;
+    $userType = ($userType == 'client') ? 'cl' : $userType;
+    $userType = ($userType == 'provider') ? 'pr' : $userType;
+
+    $index = "_feedbackScore_{$userType}_{$this->id}";
+    if (!isset($this->_custom_vars[$index]))
+    {
+      $ci = &get_instance();
+
+      switch ($userType)
+      {
+        case 'cl' :
+          $row = $ci->db->where('user_id', $this->id)->get('bp_e_ratings_summary')->row();
+          $value = (empty($row) || empty($row->ra)) ? 0 : $row->ra;
+          break;
+        case 'pr' :
+          $row = $ci->db->where('user_id', $this->id)->get('bp_f_ratings_summary')->row();
+          $value = (empty($row) || empty($row->ra)) ? 0 : $row->ra;
+          break;
+        default :
+          $value = 0;
+      }
+
+      $this->$index = $value;
+    }
+
+    return $this->$index;
   }
 
   /**
@@ -5010,30 +5030,6 @@ class HTW_User extends BaseModel
     if( !$this->_ov->max_length( $this->company_name, 50 ) )
     {
       $this->session->set_validationmsg('Company name cannot exceed max length of 50');
-      $valid = false;
-    }
-    /*
-
-    there should not be any weights coming thru
-
-    if( !$this->_ov->is_numeric_not_required( $this->rating_weight_client ) )
-    {
-      $this->session->set_validationmsg('Invalid Employer rating weight');
-      $valid = false;
-    }
-    if( !$this->_ov->is_numeric_not_required( $this->rating_weight_provider ) )
-    {
-      $this->session->set_validationmsg('Invalid freelancer rating weight');
-      $valid = false;
-    }*/
-    if( !$this->_ov->is_numeric_not_required( $this->rating_client ) )
-    {
-      $this->session->set_validationmsg('Invalid Employer rating');
-      $valid = false;
-    }
-    if( !$this->_ov->is_numeric_not_required( $this->rating_provider ) )
-    {
-      $this->session->set_validationmsg('Invalid freelancer rating');
       $valid = false;
     }
     if( !$this->_ov->is_natural_not_required( $this->newsletters ) )

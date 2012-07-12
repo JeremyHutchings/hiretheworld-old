@@ -101,7 +101,7 @@ class bp_sort extends BaseModel
     'as'  => 'bp_application_summary',
     'cts' => 'bp_comment_time_stats',
     'cm'  => 'bp_comments',
-    'rs'  => 'bp_ratings_summary',
+    'rs'  => 'bp_f_ratings_summary',
     'sos' => 'bp_social_summary',
     'des' => 'bp_de_summary',
     'cs' =>  'bp_category_summary',

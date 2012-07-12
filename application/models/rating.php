@@ -268,10 +268,6 @@ class Rating extends BaseModel
     {
       foreach($ratings as $key=>$value)
         $this->db->insert( 'provider_ratings', array( 'source_id'=>$source_id, 'rating_id'=>$key, 'value'=>$value, 'date'=>date('Y-m-d H:i:s'), 'site'=>$site ) );
-
-      $wr = self::ratingWeight($user_id, 'pr');
-      $this->db->where('id ='.$user_id);
-      $this->db->update('users', array('rating_weight_provider'=>$wr['weight'], 'rating_provider'=>$wr['rating']));
     }
  }
 
@@ -289,10 +285,6 @@ class Rating extends BaseModel
     {
       foreach($ratings as $key=>$value)
         $this->db->insert( 'client_ratings', array( 'source_id'=>$source_id, 'rating_id'=>$key, 'value'=>$value, 'date'=>date('Y-m-d H:i:s'), 'site'=>$site ) );
-
-      $wr = self::ratingWeight($user_id, 'cl');
-      $this->db->where('id ='.$user_id);
-      $this->db->update('users', array('rating_weight_client'=>$wr['weight'], 'rating_client'=>$wr['rating']));
     }
   }
 
