@@ -255,6 +255,32 @@ class Rating extends BaseModel
   }
 
   /**
+   * returns detailed ratings for a given user on a given source
+   *
+   * @param {mixed} $user: a user ID/object to check ratings for
+   * @param {mixed} $source: a source ID/object to check ratings for
+   *
+   * @return array: integer
+   */
+  public static function ratings($user, $source)
+  {
+    return self::average(false, $user, null, $source, 0, null, false);
+  }
+
+  /**
+   * returns groupped average rating for a given user on a given source
+   *
+   * @param {mixed} $user: a user ID/object to check ratings for
+   * @param {mixed} $source: a source ID/object to check ratings for
+   *
+   * @return array: integer
+   */
+  public static function score($user, $source, $project = null, $grouped = true)
+  {
+    return self::average($grouped, $user, null, $source, $project);
+  }
+
+  /**
    * adds a rating's data for a provider into the provider_ratings table
    *
    * @param object $rating
