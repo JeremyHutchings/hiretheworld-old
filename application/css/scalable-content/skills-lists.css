@@ -39,7 +39,7 @@ ul.taglist li {
   border-bottom: 1px solid #DDD;
 }
 
-a.taglink {
+#skills a.taglink {
   display: block;
   width: 100%;
   height: 100%;
@@ -48,7 +48,7 @@ a.taglink {
   font-weight: bold;
 }
 
-a.taglink:hover {
+#skills a.taglink:hover {
   background: #CAE9FC;
 }
 
