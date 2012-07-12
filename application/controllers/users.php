@@ -1553,7 +1553,7 @@ class Users extends CI_Controller {
         $conditions['type'] = '2';
         break;
       case 'design_projects':
-        $conditions['type'] = array('4', '101');
+        $conditions['type'] = array('3', '101');
         $conditions['project_subcategory_id'] = '25';
         break;
     }

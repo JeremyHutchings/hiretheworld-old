@@ -3853,15 +3853,13 @@ class HTW_User extends BaseModel
       elseif($order_by == "desc")
         $this->db->order_by('date', 'desc');
 
-      $join_projects = false;
-
       $this->db->from('user_activity');
       $this->db->select('user_activity.*');
       if( !empty($conditions) )
       {
         if( isset($conditions['project_subcategory_id']) )
         {
-          $this->db->join('projects', 'projects.project_id = user_activity.project_id');
+          $this->db->join('projects', 'projects.project_job_id = user_activity.project_id AND projects.project_type = user_activity.project_type');
           $inString = is_array($conditions['project_subcategory_id']) ? implode($conditions['project_subcategory_id'], ',') : $conditions['project_subcategory_id'];
           $this->db->where('projects.project_subcategory_id in ('.$inString.')');
         }
