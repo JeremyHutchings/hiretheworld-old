@@ -86,7 +86,7 @@ class Scalable_content extends CI_Controller {
         show_404();
     }
 
-    $jobWhere = 'status NOT IN (1,3) AND deleted = 0 AND private = 0 AND fr_jobs.id NOT IN(SELECT source_id FROM projects_features WHERE site = 3 AND feature_id = 18)';
+    $jobWhere = 'status NOT IN (1,3) AND deleted = 0 AND private = 0 AND fr_jobs.id NOT IN(SELECT source_id FROM projects_features WHERE site = 3 AND feature_id = 18) AND fr_jobs.category_id = 25';
     $jobOrder = 'status desc, publish_date desc';
 
     if($type === 'skill') {
