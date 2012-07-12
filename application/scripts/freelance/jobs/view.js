@@ -84,6 +84,7 @@ $(function(){
   });
 
   $('a.invite').click(function (ev) {
+    ev.preventDefault();
     $(this).parents('form').submit();
   });
 
