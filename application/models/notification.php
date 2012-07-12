@@ -1033,6 +1033,11 @@ class Notification extends BaseModel
       'email' => 'emails/admin/cron-completed',
       'label' => 'cron emails'
     ),
+    '130' => array(
+      'parent' => '',
+      'email' => 'emails/change-to-design',
+      'label' => 'Email people about the changeover to Design based jobs'
+    ),
   );
 
   /** @var static array */
