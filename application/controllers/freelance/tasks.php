@@ -919,6 +919,7 @@ class Tasks extends CI_Controller {
 
     sendCronEmail(__FUNCTION__, $processed_objects);
   }
+
   /**
    * Generates adwords keywords for a list of jobs and inserts them into the
    * database
@@ -931,7 +932,7 @@ class Tasks extends CI_Controller {
     if($verification != '6810006839')
       return;
 
-    $ids = array(698, 489, 1170, 1588, 662, 704, 1572, 1425, 1410, 668);
+    $ids = array(2984);
     $this->load->model('job', 'job', true);
 
     foreach ($ids as $id) {
@@ -948,7 +949,7 @@ class Tasks extends CI_Controller {
   }
 
   /**
-   * Generates the keywords to input into the adwords tool for a job
+   * Generates the keywords for manual input into the adwords tool for a job
    *
    * @param  int $verification
    * @param  int $id

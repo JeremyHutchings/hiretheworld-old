@@ -298,7 +298,9 @@
     if(empty($job_id))
       return array();
 
-    $dir = 'C:/Documents and Settings/Administrator/Desktop/adwords/'.$job_id.'/';
+    // $dir = 'C:/Documents and Settings/Administrator/Desktop/adwords/'.$job_id.'/';
+    // $dir = '/home/duncan/adwords/'.$job_id.'/';
+    $dir = '/tmp/adwords/'.$job_id.'/';
 
     if ($handle = opendir($dir)) {
       while (false !== ($entry = readdir($handle))) {
@@ -345,7 +347,7 @@
     $CI->db->query('CREATE TEMPORARY TABLE tmp_keywords (text char(100), competition DECIMAL(3,2), monthly_search int(11), words int(2) ) ENGINE=MEMORY');
     //testing code
     foreach ($files as $file) {
-      $CI->db->query('LOAD DATA LOCAL INFILE \''.$dir.$file.'\'
+      $CI->db->query('LOAD DATA INFILE \''.$dir.$file.'\'
                       INTO TABLE tmp_keywords
                       FIELDS TERMINATED BY \',\'
                       LINES TERMINATED BY \'\n\'
