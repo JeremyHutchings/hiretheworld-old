@@ -82,7 +82,7 @@ class Scalable_content extends CI_Controller {
     } else {
       $id = $keyword->id;
       //send all non design skill pages to a 404
-      if($type === 'skill' && $keyword->category_id != 25)
+      if($type === 'skill' && !empty($keyword->category_id) && $keyword->category_id != 25)
         show_404();
     }
 
