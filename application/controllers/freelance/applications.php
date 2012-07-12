@@ -745,7 +745,7 @@ class Applications extends CI_Controller
 
       if( $ret['success'] === true )
       {
-        if (trim($_FILES['attachment']['name']) != '')
+        if (isset($_FILES['attachment']) && trim($_FILES['attachment']['name']) != '')
         {
           $this->comment->logClassMessage(comment::$_LOG_TYPES['file_comment']);
         }
@@ -765,7 +765,7 @@ class Applications extends CI_Controller
   public function contractCommentSubmit($id)
   {
     // If it's an array, we have multiple files.  Otherwise, we probably just have one file.
-    if( is_array($_FILES['attachment']['name']) )
+    if( isset($_FILES['attachment']) && is_array($_FILES['attachment']['name']) )
     {
       //These loops cycle through the files array and removes files without names.
       foreach ($_FILES['attachment'] as $key => $value) {
@@ -784,7 +784,7 @@ class Applications extends CI_Controller
     {
       // If we have an array of strings, if the first string of the array isn't blank, set to true.
       // Otherwise false.
-      $has_files = trim($_FILES['attachment']['name']) != '';
+      $has_files =  isset($_FILES['attachment']) && trim($_FILES['attachment']['name']) != '';
     }
 
     if( trim($this->input->post('body')) != '' or $has_files)

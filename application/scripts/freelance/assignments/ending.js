@@ -56,6 +56,10 @@ $(function(){
     },
     invalidHandler: function(form) {
       setTimeout(function() {
+        if($('input.error:first').length < 1)
+        {
+          return;
+        }
         var top = $('input.error:first').offset().top;
         $(document).scrollTop(top - 20);
       }, 0);
@@ -104,11 +108,13 @@ $(function(){
 
     if(amount > 0)
     {
+      $('#account-charged-message').find('input').addClass("required");
       $('#account-charged-message').slideDown();
     }
     else
     {
       $('#account-charged-message').slideUp();
+      $('#account-charged-message').find('input').removeClass("required");
     }
 
     // don't need to warn if not fixed
