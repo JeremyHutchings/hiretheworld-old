@@ -7,7 +7,7 @@
       <h3>Why Connect?</h3>
       <p>Sharing all the cool stuff that happens on HTW helps us bring in more projects and contests for our community. This is your chance to contribute to the movement, and help out!</p>
       <p>Showing off the projects you're working on is a great way to remind your network that you're super talented - making you the first choice when new jobs come in.</p>
-      <p>The more socially active you are, the higher you get ranked in our <a href="<?= site_url('browse/people') ?>" title="browse people" target="_blank">search results</a>, and our <a href="<?= site_url('skills') ?>" title="browse skills" target="_blank">skills pages</a>, so more employers will see your profile. We call this the HiretheWorld Social Score!</p>
+      <p>The more socially active you are, the higher you get ranked in our <a href="<?= site_url('browse/people') ?>" title="browse people">search results</a>, and our <a href="<?= site_url('skills') ?>" title="browse skills">skills pages</a>, so more employers will see your profile. We call this the HiretheWorld Social Score!</p>
       <hr />
       <h3>Why Facebook Offline Access?</h3>
       <p>
