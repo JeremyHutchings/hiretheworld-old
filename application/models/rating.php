@@ -77,14 +77,9 @@ class Rating extends BaseModel
    */
   public static function average($grouped, $user, $userType = null, $source = 0, $project = 0, $site = null, $enforce_rules = true, $getMax = false)
   {
-    if (is_object($user)) $user_id = $user->id;
-    else $user_id = $user;
-
-    if (is_object($source)) $sourceId = $source->id;
-    else $sourceId = $source;
-
-    if (is_object($project)) $projectId = $project->id;
-    else $projectId = $project;
+    $user_id = (is_object($user)) ? $user->id : $user;
+    $sourceId = (is_object($source)) ? $source->id : $source;
+    $projectId = (is_object($project)) ? $project->id : $project;
 
     if (!$site && is_object($source))
     {
@@ -100,6 +95,15 @@ class Rating extends BaseModel
           $site = self::$_SITES['designtourney'];
           break;
       }
+    }
+
+    // enforce !empty($site) if !empty($source)
+    if ((!empty($source)) && empty($site))
+    {
+      error_log("no site provided for rating::average");
+
+      $source = 0;
+      $site = null;
     }
 
     if ($grouped)
@@ -258,7 +262,7 @@ class Rating extends BaseModel
    * returns detailed ratings for a given user on a given source
    *
    * @param {mixed} $user: a user ID/object to check ratings for
-   * @param {mixed} $source: a source ID/object to check ratings for
+   * @param {mixed} $source: a source object to check ratings for
    *
    * @return array: integer
    */
@@ -271,7 +275,7 @@ class Rating extends BaseModel
    * returns groupped average rating for a given user on a given source
    *
    * @param {mixed} $user: a user ID/object to check ratings for
-   * @param {mixed} $source: a source ID/object to check ratings for
+   * @param {mixed} $source: a source object to check ratings for
    *
    * @return array: integer
    */

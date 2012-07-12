@@ -1381,11 +1381,11 @@ class Assignment extends BaseProject
 
     if ($userType == 'client' or $userType == 'cl')
     {
-      return rating::ratings($this->job()->owner_id, $this->id);
+      return rating::ratings($this->job()->owner_id, $this);
     }
     elseif ($userType == 'provider' or $userType == 'pr')
     {
-      return rating::ratings($this->provider_id, $this->id);
+      return rating::ratings($this->provider_id, $this);
     }
     else
     {
