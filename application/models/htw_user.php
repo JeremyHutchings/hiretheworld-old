@@ -2018,6 +2018,9 @@ class HTW_User extends BaseModel
   /**
    * Get the average rating for this user.
    *
+   * Currently use the raw average for both employers (cl) and
+   * freelancers (pr) to make the star ratings easier to understand.
+   *
    * @return integer|float
    */
   public function feedbackScore($userType)

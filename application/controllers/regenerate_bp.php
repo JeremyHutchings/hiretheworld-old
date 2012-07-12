@@ -1019,49 +1019,7 @@ class Regenerate_BP extends CI_Controller
     ', 'PRIMARY KEY (user_id)');
 
     // update with wilson and bayesian ratings
-    $z = self::pnormaldist_z();
-    $z2 = $z * $z;
-    $mul = 5;
-
-    $fbuf = array();
-    $dbuf = array();
-    $ubuf = array();
-    for ($i = 0; $i <= 5; $i++)
-    {
-      $x = ($i == 0) ? 'a' : $i;
-
-      $fbuf[] = "SUM(fr_count * fr_r$x) / SUM(fr_count) AS mf$x";
-      $dbuf[] = "SUM(dt_count * dt_r$x) / SUM(dt_count) AS md$x";
-      $ubuf[] = "SUM(count * r$x) / SUM(count) AS m$x";
-    }
-
-    $row = $this->select('
-      SELECT
-        AVG(fr_count) AS Cf,
-        ' . implode(',', $fbuf) . ',
-        AVG(dt_count) AS Cd,
-        ' . implode(',', $dbuf) . ',
-        AVG(count) AS C,
-        ' . implode(',', $ubuf) . '
-      FROM bp_f_ratings_summary;
-    ')->row();
-
-    // add columns to summary rating table
-    $buf = array();
-    for ($i = 0; $i <= 5; $i++)
-    {
-      $x = ($i == 0) ? 'a' : $i;
-
-      $buf["fr_w$x"] = "$mul * ( (fr_r$x / $mul) + ($z2 / (2 * fr_count)) - ($z * sqrt( ( ((fr_r$x / $mul) * (1 - (fr_r$x / $mul))) + ($z2 / (4 * fr_count)) ) / fr_count )) ) / (1 + ($z2 / fr_count))";
-      $buf["dt_w$x"] = "$mul * ( (dt_r$x / $mul) + ($z2 / (2 * dt_count)) - ($z * sqrt( ( ((dt_r$x / $mul) * (1 - (dt_r$x / $mul))) + ($z2 / (4 * dt_count)) ) / dt_count )) ) / (1 + ($z2 / dt_count))";
-      $buf["w$x"] = "$mul * ( (r$x / $mul) + ($z2 / (2 * count)) - ($z * sqrt( ( ((r$x / $mul) * (1 - (r$x / $mul))) + ($z2 / (4 * count)) ) / count )) ) / (1 + ($z2 / count))";
-
-      $buf["fr_b$x"] = "(({$row->Cf} * {$row->{"mf$x"}}) + (fr_count * fr_r$x)) / ({$row->Cf} + fr_count)";
-      $buf["dt_b$x"] = "(({$row->Cd} * {$row->{"md$x"}}) + (dt_count * dt_r$x)) / ({$row->Cd} + dt_count)";
-      $buf["b$x"] = "(({$row->C} * {$row->{"m$x"}}) + (count * r$x)) / ({$row->C} + count)";
-    }
-
-    $this->createRatingColumns('bp_f_ratings_summary', $buf);
+    $this->ratingSummaryWilsonBayesian('bp_f_ratings_summary', 1, 5);
 
     $this->createAbsTimeDiff('bp_f_ratings_summary', array(
       'fr_date',
@@ -1253,6 +1211,33 @@ class Regenerate_BP extends CI_Controller
         GROUP BY t.user_id
       ) AS dt ON sa.user_id = dt.user_id;
     ', 'PRIMARY KEY (user_id)');
+
+    // update with wilson and bayesian ratings
+    $this->ratingSummaryWilsonBayesian('bp_e_ratings_summary', 8, 12);
+
+    $this->createAbsTimeDiff('bp_e_ratings_summary', array(
+      'fr_date',
+      'dt_date',
+      'date',
+    ));
+
+    $this->createUserNormalizedFields('bp_e_ratings_summary', array(
+      'fr_count',
+      'fr_ra',
+      'fr_amount',
+      'fr_wa',
+      'fr_ba',
+      'dt_count',
+      'dt_ra',
+      'dt_amount',
+      'dt_wa',
+      'dt_ba',
+      'count',
+      'ra',
+      'amount',
+      'wa',
+      'ba',
+    ));
   }
 
   /**
@@ -2807,6 +2792,65 @@ class Regenerate_BP extends CI_Controller
       echo "GRANT CREATE, DROP, ALTER ON `{$database}`.`{$key}` TO '{$username}'@'localhost';\n";
     }
     echo "</pre>\n";
+  }
+
+  /**
+   * internal function to calculate wilson and bayesian scores for an
+   * array of columns
+   *
+   * Calculate wilson and bayesian ratings from $i0 to $i1 for $table.
+   * E.g. for rating columns 1..5, use $i0 = 1, and $i1 = 5.
+   *
+   * @param string
+   * @param integer
+   * @param integer
+   */
+  private function ratingSummaryWilsonBayesian($table, $i0, $i1)
+  {
+    // update with wilson and bayesian ratings
+    $z = self::pnormaldist_z();
+    $z2 = $z * $z;
+    $mul = 5;
+
+    $fbuf = array();
+    $dbuf = array();
+    $ubuf = array();
+    for ($i = $i0 - 1; $i <= $i1; $i++)
+    {
+      $x = ($i == ($i0 - 1)) ? 'a' : $i;
+
+      $fbuf[] = "SUM(fr_count * fr_r$x) / SUM(fr_count) AS mf$x";
+      $dbuf[] = "SUM(dt_count * dt_r$x) / SUM(dt_count) AS md$x";
+      $ubuf[] = "SUM(count * r$x) / SUM(count) AS m$x";
+    }
+
+    $row = $this->select('
+      SELECT
+        AVG(fr_count) AS Cf,
+        ' . implode(',', $fbuf) . ',
+        AVG(dt_count) AS Cd,
+        ' . implode(',', $dbuf) . ',
+        AVG(count) AS C,
+        ' . implode(',', $ubuf) . '
+      FROM ' . $table . ';
+    ')->row();
+
+    // add columns to summary rating table
+    $buf = array();
+    for ($i = $i0 - 1; $i <= $i1; $i++)
+    {
+      $x = ($i == ($i0 - 1)) ? 'a' : $i;
+
+      $buf["fr_w$x"] = "$mul * ( (fr_r$x / $mul) + ($z2 / (2 * fr_count)) - ($z * sqrt( ( ((fr_r$x / $mul) * (1 - (fr_r$x / $mul))) + ($z2 / (4 * fr_count)) ) / fr_count )) ) / (1 + ($z2 / fr_count))";
+      $buf["dt_w$x"] = "$mul * ( (dt_r$x / $mul) + ($z2 / (2 * dt_count)) - ($z * sqrt( ( ((dt_r$x / $mul) * (1 - (dt_r$x / $mul))) + ($z2 / (4 * dt_count)) ) / dt_count )) ) / (1 + ($z2 / dt_count))";
+      $buf["w$x"] = "$mul * ( (r$x / $mul) + ($z2 / (2 * count)) - ($z * sqrt( ( ((r$x / $mul) * (1 - (r$x / $mul))) + ($z2 / (4 * count)) ) / count )) ) / (1 + ($z2 / count))";
+
+      $buf["fr_b$x"] = "(({$row->Cf} * {$row->{"mf$x"}}) + (fr_count * fr_r$x)) / ({$row->Cf} + fr_count)";
+      $buf["dt_b$x"] = "(({$row->Cd} * {$row->{"md$x"}}) + (dt_count * dt_r$x)) / ({$row->Cd} + dt_count)";
+      $buf["b$x"] = "(({$row->C} * {$row->{"m$x"}}) + (count * r$x)) / ({$row->C} + count)";
+    }
+
+    $this->createRatingColumns($table, $buf);
   }
 
   /**
