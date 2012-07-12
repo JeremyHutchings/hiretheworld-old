@@ -1550,25 +1550,12 @@ class Users extends CI_Controller {
     {
       case 'all':
         break;
-      case 'c':
-        $conditions['type'] = '2, 4';
-        break;
-      case 'd':
+      case 'design_contests':
         $conditions['type'] = '2';
         break;
-      case 'i':
-        $conditions['type'] = '4';
-        break;
-      case 'cc':
-        $conditions['type'] = '2, 4';
-        $conditions['status'] = '4';
-        break;
-      case 'j':
-        $conditions['type'] = '3, 101';
-        break;
-      case 'cj':
-        $conditions['type'] = '101';
-        $conditions['status'] = '2';
+      case 'design_projects':
+        $conditions['type'] = array('3', '101');
+        $conditions['project_subcategory_id'] = '25';
         break;
     }
     $base_url = 'users/updateFeedback/'.$username.'/'.$entry_filter.'/'.$order_by;
