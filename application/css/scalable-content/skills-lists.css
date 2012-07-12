@@ -64,3 +64,29 @@ a.taglink:hover {
   padding-right: 5px;
 }
 
+ul.tagcloud {
+  list-style-type: none;
+}
+ul.tagcloud li {
+    display: inline;
+    font-size: 100%;
+    margin-right: 1em;
+    line-height: 1.2;
+}
+
+ul.tagcloud li a.tagsize-1  { font-size: 110%; }
+ul.tagcloud li a.tagsize-2  { font-size: 120%; }
+ul.tagcloud li a.tagsize-3  { font-size: 130%; }
+ul.tagcloud li a.tagsize-4  { font-size: 140%; }
+ul.tagcloud li a.tagsize-5  { font-size: 150%; }
+ul.tagcloud li a.tagsize-6  { font-size: 160%; }
+ul.tagcloud li a.tagsize-7  { font-size: 170%; }
+ul.tagcloud li a.tagsize-8  { font-size: 180%; }
+ul.tagcloud li a.tagsize-9  { font-size: 190%; }
+ul.tagcloud li a.tagsize-10 { font-size: 200%; }
+ul.tagcloud li a.tagsize-11 { font-size: 210%; }
+ul.tagcloud li a.tagsize-12 { font-size: 220%; }
+
+div#keywords h2 {
+  text-align: left;
+}
