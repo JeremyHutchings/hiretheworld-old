@@ -318,24 +318,36 @@ class BaseModel extends CI_Model
   {
     $field = (is_null($field)) ? $this->_pk : $field;
     $filter = $this->prepareFilters( $conditions );
-    $index = 'count'.$filter['key'];
-    if ( !isset($this->_custom_vars[$index]) || $force )
-    {
-      foreach ( $filter['filter'] as $name => $value )
-      {
-        if ( is_array($value) ) $this->db->where_in($name, $value);
-        else $this->db->where($name, $value);
-      }
-      $this->_custom_vars[$index] = $this->db
-        ->select( 'COUNT(DISTINCT '.$this->_table.'.'.$field.') cnt' )
-        ->get( $this->_table )->row()->cnt;
-    }
-    // Descendant classes could've set some extra joins and/or where conditions
-    // before caling this function, so we need to remove them if we don't perform
-    // the actual database request
-    else $this->db->_reset_select();
 
-    return $this->_custom_vars[$index];
+    // $force NEEDS to be evalulated after cache_get!
+    if ($this->cache_get($value, __METHOD__, array_slice(func_get_args(), 0, 2)) && (!$force))
+    {
+      // Descendant classes could've set some extra joins and/or where conditions
+      // before caling this function, so we need to remove them if we don't perform
+      // the actual database request
+      $this->db->_reset_select();
+
+      return $value;
+    }
+
+    foreach ( $filter['filter'] as $name => $value )
+    {
+      if ( is_array($value) )
+      {
+        $this->db->where_in($name, $value);
+      }
+      else
+      {
+        $this->db->where($name, $value);
+      }
+
+    }
+
+    return $this->cache_set(
+      $this->db
+           ->select( 'COUNT(DISTINCT '.$this->_table.'.'.$field.') cnt' )
+           ->get( $this->_table )->row()->cnt
+    );
   }
 
   /**
@@ -382,55 +394,60 @@ class BaseModel extends CI_Model
    */
   public function get( $conditions = null, $order_by = null, $return_type = 'object', $fields = null )
   {
-    $order_by = (is_null($order_by)) ? array($this->_pk => 'ASC') : $order_by;
-
-    $filter = $this->prepareFilters( $conditions );
-    $index = 'list'.$filter['key'];
-    if ( !isset($this->_custom_vars[$index]) )
+    if ($this->cache_get($value, __METHOD__, func_get_args()))
     {
-      // Generate 'order by' clause
-      foreach( $order_by as $key => $value )
-      {
-        if( strlen($key) > 1 ) $this->db->order_by( $key, $value );
-        else $this->db->order_by( $key );
-      }
+      // Descendant classes could've set some extra joins and/or where conditions
+      // before caling this function, so we need to remove them if we don't perform
+      // the actual database request
+      $this->db->_reset_select();
 
-      // Generate 'where' clause
-      foreach ( $filter['filter'] as $name => $value )
-      {
-        if ( is_array($value) ) $this->db->where_in($name, $value);
-        else $this->db->where($name, $value);
-      }
-
-      // Generate comma-separated list of fields
-      if( empty($fields) )
-        $fields = $this->_table.'.*';
-      elseif( is_array($fields) )
-      {
-        $str = '';
-        $separator = '';
-        foreach( $fields as $name => $alias )
-        {
-          $str .= $separator .$name .' ' .$alias;
-          $separator = ',';
-        }
-        $fields = $str;
-      }
-
-      // Execure database query
-      $query = $this->_custom_vars[$index] = $this->db->select( $fields )->get( $this->_table );
-
-      if( $return_type == 'array' )
-        $this->_custom_vars[$index] = $query->result_array();
-      else
-        $this->_custom_vars[$index] = $query->result();
+      return $value;
     }
-    // Descendant classes could've set some extra joins and/or where conditions
-    // before caling this function, so we need to remove them if we don't perform
-    // the actual database request
-    else $this->db->_reset_select();
 
-    return $this->_custom_vars[$index];
+    $order_by = (is_null($order_by)) ? array($this->_pk => 'ASC') : $order_by;
+    $filter = $this->prepareFilters( $conditions );
+
+    // Generate 'order by' clause
+    foreach( $order_by as $key => $value )
+    {
+      if( strlen($key) > 1 ) $this->db->order_by( $key, $value );
+      else $this->db->order_by( $key );
+    }
+
+    // Generate 'where' clause
+    foreach ( $filter['filter'] as $name => $value )
+    {
+      if ( is_array($value) ) $this->db->where_in($name, $value);
+      else $this->db->where($name, $value);
+    }
+
+    // Generate comma-separated list of fields
+    if( empty($fields) )
+      $fields = $this->_table.'.*';
+    elseif( is_array($fields) )
+    {
+      $str = '';
+      $separator = '';
+      foreach( $fields as $name => $alias )
+      {
+        $str .= $separator .$name .' ' .$alias;
+        $separator = ',';
+      }
+      $fields = $str;
+    }
+
+    // Execute database query
+    $query = $this->db->select( $fields )->get( $this->_table );
+
+    if( $return_type == 'array' )
+    {
+      return $this->cache_set($query->result_array());
+    }
+    else
+    {
+      return $this->cache_set($query->result());
+    }
+
   }
 
   /**
@@ -575,6 +592,123 @@ class BaseModel extends CI_Model
   public function retain($property)
   {
     $this->_retain[$property] = true;
+  }
+
+  /**
+   * cache a value in $this->_custom_vars
+   *
+   * The calling method should be structured as follows:
+   *
+   * function cacheable($x, ...)
+   * {
+       $self = $this;
+       return $this->cache(__METHOD__, function($x) use ($self) {
+         <function body using $self instead of $this>
+       }, func_get_args());
+   * }
+   *
+   * $self is used instead of $this because the function body is an
+   * anonymous function instead of an anonymous method.
+   *
+   * $calling_method should be given by the magic constant __METHOD__,
+   * $function should be a closure, $args should be the result of
+   * func_get_args(), and $force is optional.  Set $force to true to
+   * override the cached value.
+   *
+   * If $onCache is a function, call it if cache succeeds.
+   *
+   * @param string
+   * @param closure
+   * @param array
+   * @param boolean
+   * @param closure
+   * @return mixed
+   */
+  protected function cache($calling_method, $function, $args, $force = false, $onCache = null)
+  {
+    $key = $this->cache_key($calling_method, $args);
+    if ((!$force) && isset($this->_custom_vars[$key]))
+    {
+      if (is_callable($onCache))
+      {
+        call_user_func_array($onCache, $args);
+      }
+
+      return $this->_custom_vars[$key];
+    }
+
+    $this->_custom_vars[$key] = call_user_func_array($function, $args);
+
+    return $this->_custom_vars[$key];
+  }
+
+  /**
+   * creates a cache key and stores it in $this->_cache_key
+   *
+   * Should be called with the magic constant __METHOD__ and
+   * func_get_args().  If both $calling_method and $args is null, return
+   * the stored $this->_cache_key.
+   *
+   * @param string
+   * @param array
+   * @return string
+   */
+  protected function cache_key($calling_method = null, $args = null)
+  {
+    if (empty($calling_method) && empty($args))
+    {
+      if (!isset($this->_cache_key))
+      {
+        $this->_cache_key = 'NO CURRENT CACHE KEY';
+      }
+
+    }
+    else
+    {
+      $this->_cache_key = $calling_method . '-' . md5(serialize($args));
+    }
+
+    return $this->_cache_key;
+  }
+
+  /**
+   * sets $value into the cache
+   *
+   * Returns $value after setting it into the proper cache key element
+   * of $this->_custom_vars.
+   *
+   * @param mixed
+   * @param string
+   * @param array
+   * @return mixed
+   */
+  protected function cache_set($value, $calling_method = null, $args = null)
+  {
+    $this->_custom_vars[$this->cache_key($calling_method, $args)] = $value;
+    return $value;
+  }
+
+  /**
+   * gets a value from the cache
+   *
+   * Retrieve $value from $this->_custom_vars using the cache key
+   * returned by cache_key.  Returns if $the relevant element is set
+   *
+   * @param mixed (by reference)
+   * @param string
+   * @param array
+   * @return boolean
+   */
+  protected function cache_get(&$value, $calling_method = null, $args = null)
+  {
+    $key = $this->cache_key($calling_method, $args);
+    if (isset($this->_custom_vars[$key]))
+    {
+      $value = $this->_custom_vars[$key];
+      return true;
+    }
+
+    return false;
   }
 
   /**
