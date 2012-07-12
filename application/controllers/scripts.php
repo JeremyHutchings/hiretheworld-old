@@ -427,41 +427,4 @@ class Scripts extends CI_Controller {
     }
   }
 
-  /*
-  * Sending out the email alerting people about our transition to design-only projects and contests.
-  */
-  function changeEmail ()
-  {
-    $CI = &get_instance();
-    $user = $CI->load->model_temp('htw_user');
-
-    $CI->load->helper('email');
-    $CI->load->model_only('notification');
-
-    //Send to all (employers) AND (freelancers who haven't seen the message but have logged in after January 1st).
-    $query = "SELECT id FROM users WHERE id IN (SELECT user_id FROM employers) UNION DISTINCT SELECT id FROM users WHERE last_active > '2012-01-01 00:00:00'AND id NOT IN (SELECT user_id FROM users_system_messages WHERE message_id = 14) AND id NOT IN (SELECT user_id FROM employers WHERE user_id IS NOT NULL) ORDER BY id ASC";
-    $result = $this->db->query($query);
-    echo('<pre>');
-
-    foreach ($result->result() as $idnum)
-    {
-      $user->read($idnum->id);
-
-      $data['recipients'] = $user->email_address;
-      $data['pending'] = true;
-
-      $data['subject'] = 'Big Changes are Coming to HiretheWorld!';
-      $data['from']['email_address']  = notification::$_CUSTOM_EMAIL;
-      $data['from']['name'] = notification::$_CUSTOM_EMAIL_NAME;
-      $data['reply_to']['email_address']  = 'support@hiretheworld.com';
-      $data['reply_to']['name'] = 'HiretheWorld Team';
-      $data['signature'] = notification::$_CUSTOM_SIGNATURE;
-      $data['exclude_footer'] = true;
-      $data['exclude_header'] = true;
-      $data['user']= $user;
-      $data['email_type'] = 130;
-      sendMassEmail('emails/change-to-design', $data);
-    }
-  }
-
 }
