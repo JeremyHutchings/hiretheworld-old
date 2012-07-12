@@ -1,3 +1,68 @@
+#skills .frame
+{
+  margin-top: 20px;
+  margin-bottom: 50px;
+  padding: 30px;
+}
+
+ul.skilllists{
+  list-style-type: none;
+  padding: 0;
+  margin: 0;
+  display: inline-block;
+}
+
+.skilllists .last {
+  margin-bottom: 0;
+}
+
+.skilllists .bottom-line {
+  border-bottom: 0;
+}
+
+ul.taglist{
+  list-style-type: none;
+  padding: 0;
+  margin-right: 89px;
+  float: none;
+  display: inline-block;
+  margin-bottom: 0;
+}
+
+ul.taglist li {
+  font-size: 120%;
+  margin-right: 1em;
+  line-height: 1.2;
+  width: 100%;
+  height: 100%;
+  overflow: auto;
+  border-bottom: 1px solid #DDD;
+}
+
+#skills a.taglink {
+  display: block;
+  width: 100%;
+  height: 100%;
+  color: #0978BE;
+  font-weight: bold;
+}
+
+#skills a.taglink:hover {
+  background: #CAE9FC;
+}
+
+.taglink .skillname {
+  float: left;
+  line-height: 40px;
+  padding-left: 5px;
+}
+
+.taglink .skillnumber {
+  float: right;
+  line-height: 40px;
+  padding-right: 5px;
+}
+
 ul.tagcloud {
   list-style-type: none;
 }
@@ -22,5 +87,5 @@ ul.tagcloud li a.tagsize-11 { font-size: 210%; }
 ul.tagcloud li a.tagsize-12 { font-size: 220%; }
 
 div#keywords h2 {
-	text-align: left;
+  text-align: left;
 }
