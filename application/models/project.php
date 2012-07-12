@@ -1915,31 +1915,6 @@ class Project extends BaseProject
   }
 
   /**
-   * returns the feedback score for the given user on the current project
-   *
-   * @param {string} $userType : 'client' or 'provider'
-   *
-   * @return float
-   */
-  public function feedbackScore($userType)
-  {
-    $CI = &get_instance();
-    $CI->load->model('rating', 'rating', true);
-    if ($userType == 'client' or $userType == 'cl')
-    {
-      return rating::score($this->owner_id, 0, $this->id);
-    }
-    //elseif ($userType == 'provider' or $userType == 'pr')
-    //{
-    //  return rating::score($this->provider_id, $this->id);
-    //}
-    else
-    {
-      return 0;
-    }
-  }
-
-  /**
    * returns the detailed feedback score for the given user on the current project
    *
    * @param {id} $user_id : the owner id of this project or the project winner's user id
@@ -1993,30 +1968,6 @@ class Project extends BaseProject
       unset($rating);
     }
     return $ratings;
-  }
-
-  /**
-   * Returns a string which indicates the feedback score for the project.
-   *
-   * @param user object $user
-   * @param boolean $enforce_rules : default true
-   *
-   * @return string $text
-   */
-  public function feedbackScoreText($userType)
-  {
-    $score = $this->feedbackScore($userType);
-
-    if ($score)
-    {
-      $text = 'Employer has scored '.round($score, 2).'/5 on this contest';
-    }
-    else
-    {
-      $text = 'This contest is awaiting feedback';
-    }
-
-    return $text;
   }
 
   /**

@@ -1328,43 +1328,16 @@ class Assignment extends BaseProject
     $CI->load->model('rating', 'rating', true);
     if ($userType == 'client' or $userType == 'cl')
     {
-      return rating::score($this->job()->owner_id, $this->id);
+      return rating::score($this->job()->owner_id, $this);
     }
     elseif ($userType == 'provider' or $userType == 'pr')
     {
-      return rating::score($this->provider_id, $this->id);
+      return rating::score($this->provider_id, $this);
     }
     else
     {
       return 0;
     }
-  }
-
-  /**
-   * returns the user's feedback score for an assignment if it has been scored,
-   * otherwise returns a message stating it's awaiting feedback
-   *
-   * @param {string} $userType : 'client' or 'provider'
-   *
-   * @return string
-   */
-  public function feedbackScoreText($userType)
-  {
-    $score = $this->feedbackScore($userType);
-    if ($score and ($userType == 'client' or $userType == 'cl'))
-    {
-      $text = 'Employer has scored '.round($score, 2).'/5 on this assignment';
-    }
-    elseif ($score and ($userType == 'provider' or $userType == 'pr'))
-    {
-      $text = 'freelancer has scored '.round($score, 2).'/5 on this assignment';
-    }
-    else
-    {
-      $text = 'This assignment is awaiting feedback';
-    }
-
-    return $text;
   }
 
   /**

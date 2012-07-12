@@ -1201,30 +1201,6 @@ class Job extends BaseProject
   /*******************************************************************
    * FEEDBACK AND RATINGS
    *******************************************************************/
-  /**
-   * returns the feedback score for the given user on the current job
-   *
-   * @param {string} $userType : 'client' or 'provider'
-   *
-   * @return float
-   */
-  public function feedbackScore($userType)
-  {
-    $CI = &get_instance();
-    $CI->load->model('rating', 'rating', true);
-    if( $userType == 'client' or $userType == 'cl' )
-    {
-      return rating::score($this->owner_id, 0, $this->id);
-    }
-    //elseif ($userType == 'provider' or $userType == 'pr')
-    //{
-    //  return rating::score($this->provider_id, $this->id);
-    //}
-    else
-    {
-      return 0;
-    }
-  }
 
   /**
    * returns the detailed feedback score for the given user on the current project
