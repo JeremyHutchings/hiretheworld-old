@@ -381,14 +381,12 @@ class Rating extends BaseModel
     }
   }
 
-  /*
-  * Returns the number of projects a user has been rated for
-  *
-  */
+  /**
+   * Returns the number of projects a user has been rated for
+   */
   public static function numberOfReviews($user)
   {
-    $ci = &get_instance();
-    return $ci->db->select('count( distinct project_id ) as cnt')->from('summary_rating')->where('user_id', $user->id)->get()->row()->cnt;
+    return get_instance()->db->select('count( distinct project_id ) as cnt')->from('summary_rating')->where('user_id', $user->id)->get()->row()->cnt;
   }
 
   public function validateChild()
