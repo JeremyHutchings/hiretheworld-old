@@ -325,8 +325,9 @@
 
     switch ($site) {
       case 2: // contest
-        $CI->load->model_only('project');
-        $contest = $CI->project->read($id);
+        $CI->load->model('project');
+        $CI->project->read($id);
+        $contest = $CI->project;
 
         if(empty($contest->name)) {
           return array();
@@ -334,14 +335,13 @@
 
         $title = $contest->name;
         $other_keywords = $contest->public_description;
-        $salt_words = $contest->projectType->name;
-        // echo var_dump($salt_words);
-        exit;
+        $salt_words = $contest->projectType()->name;
+
         break;
 
       default:
       case 3: // freelance job
-        $CI->load->model_only('job');
+        $CI->load->model('job');
         $job = $CI->job->read($id);
 
         if(empty($job->title)) {
@@ -398,12 +398,13 @@
 
     // Build Filters
     //
-    // Create a filter that ensures that the results we get back contain a word from the project title.
+    // Create a filter that ensures that the results we get back contain a word from the project title, for relevance
     $nameFilter = 'text LIKE "%'.$filterWords[0].'%" ';
     for($i = 1; $i<count($filterWords); $i++)
     {
       $nameFilter.= 'OR text LIKE "%'.$filterWords[$i].'%" ';
     }
+
     // Create a filter that ensures that the results we get back don't contain any words from the HTW Stopwords list.
     include 'stopwords.php';
     $stopFilter = 'text NOT LIKE "%'.trim($htwStopWords[0]).'%" ';
@@ -424,28 +425,26 @@
       ->get('tmp_keywords')
       ->result_array();
 
-    // Get a list of the ID's we initially fetched.
-    $ids = '';
-    $comma = '';
-    foreach ($keyword_list as $row)
-    {
-       $ids .= $comma.$row['id'];
-       $comma = ',';
-    }
-
-    echo '<pre>';
-    echo var_dump($keyword_list);
-    echo "\n";
-    echo var_dump($ids);
-    echo "\n";
-    echo '</pre>';
+    // echo '<pre>';
+    // echo var_dump($keyword_list);
+    // echo "\n";
+    // echo '</pre>';
 
     // If we didn't get enough keywords initially, try again, without the $nameFilter.
     // This will generally get you more results, at the expense of relevance.
     //
     // Don't fetch any of the initial results again, then concatenate the two lists.
-    if(count($keyword_list) < $max_keywords)
+    if(count($keyword_list) > 0 && count($keyword_list) < $max_keywords)
     {
+      // Get a list of the ID's we initially fetched.
+      $ids = '';
+      $comma = '';
+      foreach ($keyword_list as $row)
+      {
+         $ids .= $comma.$row['id'];
+         $comma = ',';
+      }
+
       $keyword_list = array_merge($keyword_list, $CI->db
             ->where(array('words >' => 2, 'competition >=' => 0, 'monthly_search >=' => 1))
             ->where($stopFilter)
@@ -460,6 +459,8 @@
 
     // echo '<pre>';
     // echo var_dump($keyword_list);
+    // echo "\n";
+    // echo var_dump($ids);
     // echo '</pre>';
     // exit;
 
@@ -495,6 +496,8 @@
 
     $keywords = array_merge(array($title), $other_keywords);
 
+    header('Content-Encoding: UTF-8');
+    header('Content-type: text/html; charset=UTF-8');
     foreach ($keywords as $keyword) {
       echo $keyword.'<br/>';
     }

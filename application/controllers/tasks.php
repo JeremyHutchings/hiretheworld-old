@@ -1509,8 +1509,8 @@ class Tasks extends CI_Controller {
     }
 
     // Which things would you like to generate keywords for?
-    // These should be either freelance job ids or contest ids, depending on $type - not a mixture of both.
-    $ids = array(2984);
+    // These should be either freelance job ids or contest ids, depending on $site - not a mixture of both.
+    $ids = array(1788,1786,1805,1761,1814);
 
     switch ($site) {
       case 2: // contest
@@ -1525,15 +1525,16 @@ class Tasks extends CI_Controller {
 
 
     foreach ($ids as $id) {
-      $thing = $this->thing->read($id);
-      $keyword_list = $thing->generateKeywords(50);
+      $this->thing->read($id);
+      $keyword_list = $this->thing->generateKeywords(50);
 
       foreach ($keyword_list as $keyword) {
         $this->db->query('INSERT IGNORE INTO seo_keywords (text, competition, monthly_search, words) VALUES ("'.$keyword['text'].'",'.$keyword['competition'].','.$keyword['monthly_search'].','.$keyword['words'].')');
         $this->db->where('text', $keyword['text'])->set('fetch_count','fetch_count + 1', false)->set('last_fetched', date('Y-m-d H:i:s'))->update('seo_keywords');
         $keyword_id = $this->db->select('id')->where('text', $keyword['text'])->get('seo_keywords')->row()->id;
-        $this->db->query('INSERT IGNORE INTO seo_parents (keyword_id, parent_id, parent_type, last_generated) VALUES ("'.$keyword_id.'",'.$thing->id.', '.$site.', NOW())');
+        $this->db->query('INSERT IGNORE INTO seo_parents (keyword_id, parent_id, parent_type, last_generated) VALUES ("'.$keyword_id.'",'.$this->thing->id.', '.$site.', NOW())');
       }
+      $this->thing->clear();
     }
   }
 
@@ -1541,38 +1542,38 @@ class Tasks extends CI_Controller {
    * Generates the keywords for manual input into the adwords tool for a job or contest
    *
    * @param  int     $verification
-   * @param  int     $id
    * @param  string  $site           Type of project to work from: 3 = freelance job| 2 = contest
+   * @param  int     $id
    *
    */
-  public function generateKeywordList($verification = null, $id = null, $site = 3)
+  public function generateKeywordList($verification = null, $site = 3, $id = null)
   {
     if($verification != '6810006839') {
       return;
     }
-    if($id==null) {
+    if($id == null) {
       return;
     }
 
     $this->load->library('keyword_generator');
 
     switch ($site) {
-      case 2:
+      case 2: // contest
         $this->load->model('project', 'project', true);
-        $project = $this->project->read($id);
-        $other_keywords = $project->public_description;
-        $this->keyword_generator->generateKeywordList($project->name, $other_keywords, $project->projectType->name);
+        $this->project->read($id);
+        $other_keywords = $this->project->public_description;
+        $this->keyword_generator->generateKeywordList($this->project->name, $other_keywords, $this->project->projectType()->name);
         break;
 
-      case 3:
+      case 3: // freelance project
       default:
         $this->load->model('job', 'job', true);
-        $job = $this->job->read($id);
-        $other_keywords = $job->description;
+        $this->job->read($id);
+        $other_keywords = $this->job->description;
         // foreach ($job->skills() as $skill) {
         //   $other_keywords.= ' '.$skill->name;
         // }
-        $this->keyword_generator->generateKeywordList($job->title, $other_keywords, $job->category()->name);
+        $this->keyword_generator->generateKeywordList($this->job->title, $other_keywords, $this->job->category()->name);
         break;
     }
   }
