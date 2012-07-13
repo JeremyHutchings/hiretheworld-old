@@ -16,7 +16,7 @@
       </li>
       <li class="fieldrow">
         <?= form_label('Expiration Date','expiry') ?>
-        <?= form_input('expiry',(!$campaign->expiry)?date('Y-m-d',strtotime('+5 years')): date('Y-m-d',strtotime($campaign->expiry)),'class="dateISO date required" id="expiry" tabindex="3"') ?>
+        <?= form_input('expiry',(!$campaign->expiry)?dbdate(strtotime('+5 years')): dbdate(strtotime($campaign->expiry)),'class="dateISO date required" id="expiry" tabindex="3"') ?>
       </li>
     </ul>
   <?= form_fieldset_close(); ?>

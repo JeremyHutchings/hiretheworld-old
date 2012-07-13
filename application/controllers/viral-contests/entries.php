@@ -22,7 +22,7 @@ class Entries extends CI_Controller
   function analytics()
   {
     $this->entry->read($this->input->get('id'));
-    $time = date("Y-m-d", strtotime($this->input->get('start')));
+    $time = dbdate(strtotime($this->input->get('start')));
     $start_date = $this->entry->date;
     $stats = array();
     if ( !$this->input->get('source') or $this->input->get('source') == 'total' )
@@ -30,14 +30,14 @@ class Entries extends CI_Controller
     else
       $source = vt_entry::sourceType($this->input->get('source'));
     $type = $this->input->get('type');
-    while( $time < date("Y-m-d", strtotime($this->input->get('end'))) )
+    while( $time < dbdate(strtotime($this->input->get('end'))) )
     {
       $formatted_date = date('M j, Y', strtotime($time));
-      $values['points'] = $this->entry->points($this->input->get('type'), $start_date, date("Y-m-d", strtotime($time.'+1 day')), $source);
-      $values['rank'] = $this->entry->viralRank(date("Y-m-d", strtotime($time.'+1 day')), $type, $source);
+      $values['points'] = $this->entry->points($this->input->get('type'), $start_date, dbdate(strtotime($time.'+1 day')), $source);
+      $values['rank'] = $this->entry->viralRank(dbdate(strtotime($time.'+1 day')), $type, $source);
       $values['max_rank'] = $this->entry->contest()->numberOfVideos('approved');
       $stats[$formatted_date] = $values;
-      $time = date("Y-m-d", strtotime($time.'+1 day'));
+      $time = dbdate(strtotime($time.'+1 day'));
     }
     $data['data'] = json_encode($stats);
     $this->load->view('ajax-response', $data);
@@ -134,7 +134,7 @@ class Entries extends CI_Controller
   {
     $this->entry->read($id);
     $this->entry->identifier = $this->input->get('id');
-    $this->entry->date = date('Y-m-d H:i:s');
+    $this->entry->date = dbtime();
     $this->entry->status = $this->entry->statusId('processing');
     $this->entry->save();
     $this->session->set_usermsg(2, 'Success! Your video entry was submitted! It will be available to the employer within the next 15 minutes');
@@ -221,7 +221,7 @@ class Entries extends CI_Controller
         $this->entry->read( $this->input->post('entry_id') );
         $this->comment->body = $this->input->post('body');
         $this->comment->user_id = $this->auth_user->id;
-        $this->comment->date = date('Y-m-d H:i:s');
+        $this->comment->date = dbtime();
         $this->comment->toVideo( $this->entry );
 
         //Youtube

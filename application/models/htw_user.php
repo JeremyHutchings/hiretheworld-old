@@ -527,7 +527,7 @@ class HTW_User extends BaseModel
         $site_id = config_item("sites")->$site;
       }
 
-      $this->db->insert('code_of_conduct', array('user_id'=>$this->id, 'date'=>date('Y-m-d H:i:s'), 'site'=>$site_id));
+      $this->db->insert('code_of_conduct', array('user_id'=>$this->id, 'date'=>dbtime(), 'site'=>$site_id));
     }
   }
 
@@ -613,7 +613,7 @@ class HTW_User extends BaseModel
     if( is_numeric($assignmentId) )
       $this->current_assignment = $assignmentId;
 
-    $this->last_checkin = date('Y-m-d H:i:s');
+    $this->last_checkin = dbtime();
     $this->save();
 
     $this->logClassMessage(HTW_User::$_LOG_TYPES['virtual_office_status_change']);
@@ -1188,14 +1188,14 @@ class HTW_User extends BaseModel
       $CI->$index_w->user_id = $this->id;
       $CI->$index_w->amount = $amount;
       $CI->$index_w->method_id = $method_id;
-      $CI->$index_w->date = date('Y-m-d H:i:s');
+      $CI->$index_w->date = dbtime();
       $CI->$index_w->status = withdrawal::$_STATUS['requested'];
       $CI->$index_w->save();
 
       $index_p = '_payment_'.$this->id.'_'.$method_id;
       $CI->load->model('payment', $index_p, true);
       $CI->$index_p->amount = $amount;
-      $CI->$index_p->date = date('Y-m-d H:i:s');
+      $CI->$index_p->date = dbtime();
       $CI->$index_p->source_id = $CI->$index_w->id;
       $CI->$index_p->type = payment::$_TYPES['withdrawal'];
       $CI->$index_p->save();
@@ -1222,7 +1222,7 @@ class HTW_User extends BaseModel
       if( !isset($this->_custom_vars[$index]) )
       {
         if( is_null($end_date) )
-          $end_date = date('Y-m-d H:i:s');
+          $end_date = dbtime();
         $this->$index = $this->totalCredits($this->registration_date, $end_date, $funded, true, $include_promo_credits) + $this->totalDebits($this->registration_date, $end_date);
         $this->_custom_vars[$index] = true;
       }
@@ -1237,7 +1237,7 @@ class HTW_User extends BaseModel
     if ( $this->exists() )
     {
       $this->removeToken($type);
-      $this->db->insert( 'users_tokens', array('user_id'=>$this->id, 'token'=>$token, 'type'=>self::$_TOKEN_TYPES[$type], 'created'=>date('Y-m-d H:i:s')) );
+      $this->db->insert( 'users_tokens', array('user_id'=>$this->id, 'token'=>$token, 'type'=>self::$_TOKEN_TYPES[$type], 'created'=>dbtime()) );
     }
   }
 
@@ -1249,7 +1249,7 @@ class HTW_User extends BaseModel
     if( $this->exists() )
     {
       $this->db->where( 'user_id', $this->id )->where( 'type', self::$_TOKEN_TYPES[$type] );
-      $this->db->update( 'users_tokens', array('deleted'=>1, 'date_deleted'=>date('Y-m-d H:i:s')) );
+      $this->db->update( 'users_tokens', array('deleted'=>1, 'date_deleted'=>dbtime()) );
     }
   }
 
@@ -1390,7 +1390,7 @@ class HTW_User extends BaseModel
         $this->address()->street =  $address;
       }
     }
-    $this->address()->date = date('Y-m-d H:i:s');
+    $this->address()->date = dbtime();
     $this->address()->user_id = $this->id;
 
     // Save
@@ -1585,7 +1585,7 @@ class HTW_User extends BaseModel
       // payments are still recorded, but should not be used
       $ci->load->model('payment');
       $ci->payment->source_id = $this->db->insert_id();
-      $ci->payment->date = date('Y-m-d H:i:s');
+      $ci->payment->date = dbtime();
       $ci->payment->type = payment::$_TYPES['promo code credit'];
       $ci->payment->amount = $promoCode->amount;
       $ci->payment->note = 'Promo code credit for code '.$promoCode->code;
@@ -1890,8 +1890,8 @@ class HTW_User extends BaseModel
   public function debits($start_date, $end_date, $funded = null, $include_withdrawal = true)
   {
     // pre-process the date so that it's something we expect
-    $start_date = date('Y-m-d', strtotime($start_date));
-    $end_date = date('Y-m-d', strtotime($end_date));
+    $start_date = dbdate(strtotime($start_date));
+    $end_date = dbdate(strtotime($end_date));
 
     $start_date .= ' 00:00:00';
     $end_date .= ' 23:59:59';
@@ -1941,7 +1941,7 @@ class HTW_User extends BaseModel
     $name = $index.'_model';
     $CI = &get_instance();
     $CI->load->model('payment', $name, true);
-    foreach( $this->financials($start_date, date('Y-m-d H:i:s')) as $financial )
+    foreach( $this->financials($start_date, dbtime()) as $financial )
     {
       $CI->$name->load($financial);
       if( $CI->$name->amount($this) < 0 )
@@ -1965,7 +1965,7 @@ class HTW_User extends BaseModel
       $name = $index.'_model';
       $CI = &get_instance();
       $CI->load->model('payment', $name, true);
-      $credit = $this->credits($this->registration_date, date('Y-m-d H:i:s'), 1, 1);
+      $credit = $this->credits($this->registration_date, dbtime(), 1, 1);
       $this->_custom_vars[$index] = true;
       return $credit;
       if( count($credit) > 0 )
@@ -3306,7 +3306,7 @@ class HTW_User extends BaseModel
         'user_id' => $this->id,
         'message_id' => $message_id,
         'action_id' => $action_id,
-        'date' => date('Y-m-d H:i:s')
+        'date' => dbtime()
       );
       $this->db->insert('users_system_messages', $record);
     }
@@ -4099,8 +4099,8 @@ class HTW_User extends BaseModel
       $this->id = null;
 
       // Remember registration and last activity dates
-      $this->registration_date = date('Y-m-d H:i:s');
-      $this->last_active = date('Y-m-d H:i:s');
+      $this->registration_date = dbtime();
+      $this->last_active = dbtime();
 
       // Newsletter subscription
       if( $newsletter === true ) $this->newsletterSubscription(true);
@@ -4737,7 +4737,7 @@ class HTW_User extends BaseModel
       $this->new_projects += $projCount;
     }
 
-    $this->last_active = date('Y-m-d H:i:s');
+    $this->last_active = dbtime();
     $this->save();
 
     $this->recordSessionLength();
@@ -4756,7 +4756,7 @@ class HTW_User extends BaseModel
     $session_timeout = 30 * 60;
 
     $now = time();
-    $now_str = date('Y-m-d H:i:s', $now);
+    $now_str = dbtime($now);
 
     // get the last user session time if it exists
     $row = $this->db
@@ -4897,7 +4897,7 @@ class HTW_User extends BaseModel
     if(!empty($version))
       $this->vo_version = $version;
 
-    $this->vo_last_update = date('Y-m-d H:i:s');
+    $this->vo_last_update = dbtime();
     return $this->save();
   }
 
@@ -5138,7 +5138,7 @@ class HTW_User extends BaseModel
       return false;
     $token = $this->token( $type );
     $this->db->where( 'user_id', $this->id )->where( 'type', self::$_TOKEN_TYPES[$type] )->where( 'deleted', 0 );
-    $this->db->update( 'users_tokens', array('date_last_published'=>date('Y-m-d H:i:s')) );
+    $this->db->update( 'users_tokens', array('date_last_published'=>dbtime()) );
 
     // Save this as a social click
     $ci = &get_instance();
@@ -5162,7 +5162,7 @@ class HTW_User extends BaseModel
     $sc->source_id = socialclick::getSourceId($url, $sc->page);
     $sc->ref = 'auto-share';
     $sc->link = $url;
-    $sc->created = date('Y-m-d H:i:s');
+    $sc->created = dbtime();
     $sc->save();
   }
 

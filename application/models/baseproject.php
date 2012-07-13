@@ -139,7 +139,7 @@ abstract class BaseProject extends BaseModel
       $this->synchronize();
 
       // force the project modification time to now
-      $this->_project_modified = gmdate("Y-m-d H:i:s");
+      $this->_project_modified = dbgmtime();
 
       // If the job already exists, the save sub-function for the
       // SystemProject will be update.  Update needs to have an existing

@@ -923,10 +923,10 @@ class Users extends CI_Controller {
         'action'  => 'error',
         'message' => 'Your employment history failed to save; please make sure the time period entered is correct.'
       );
-      $error = time_compare($this->employment->start_date, '>', date("Y-m-d")); // start_date can't happen after today
+      $error = time_compare($this->employment->start_date, '>', dbdate()); // start_date can't happen after today
       if ( !$error and !isNull($this->employment->end_date) ) // Not null; there is end date
       { // start_date can't be bigger than end_date, end_date can't be bigger than today
-        if (time_compare($this->employment->start_date, '>', $this->employment->end_date) or time_compare($this->employment->end_date, '>', date("Y-m-d")))
+        if (time_compare($this->employment->start_date, '>', $this->employment->end_date) or time_compare($this->employment->end_date, '>', dbdate()))
         {
           $error = true;
         }
@@ -1010,7 +1010,7 @@ class Users extends CI_Controller {
    */
   function getDate()
   {
-    $data['date'] = date("Y-m-d");
+    $data['date'] = dbdate();
     $data['data'] = json_encode($data);
     $this->load->view('ajax-response', $data);
   }
@@ -1046,10 +1046,10 @@ class Users extends CI_Controller {
           'action'  => 'error',
           'message' => 'Your education history failed to save; please make sure the time period entered is correct.'
         );
-      $error = time_compare($this->education->start_date, '>', date("Y-m-d")); // start_date can't happen after today
+      $error = time_compare($this->education->start_date, '>', dbdate()); // start_date can't happen after today
       if ( !isNull($this->education->end_date) ) // Not null; there is end date
       { // start_date can't be bigger than end_date
-        if (time_compare($this->education->start_date, '>', $this->education->end_date) or time_compare($this->education->end_date, '>', date("Y-m-d")))
+        if (time_compare($this->education->start_date, '>', $this->education->end_date) or time_compare($this->education->end_date, '>', dbdate()))
         {
           $error = true;
         }
@@ -1638,7 +1638,7 @@ class Users extends CI_Controller {
         exit;
       }
       $this->load->model('address', 'address', true);
-      $this->input->set_post('date', date('Y-m-d H:i:s'));
+      $this->input->set_post('date', dbtime());
       $this->address->populate($this->input);
 
 
@@ -1815,8 +1815,8 @@ class Users extends CI_Controller {
 
       if( !$start_date = $this->input->post('start_date') )
       {
-        $start_date = date('Y-m-d H:i:s', strtotime('-1 month 12:00 AM'));
-        $end_date = date('Y-m-d H:i:s', now());
+        $start_date = dbtime(strtotime('-1 month 12:00 AM'));
+        $end_date = dbtime(now());
       }
       else
         $end_date = $this->input->post('end_date');
@@ -1871,7 +1871,7 @@ class Users extends CI_Controller {
         $data['showForm'] = true;
         $this->session->unset_userdata('payment_method_add_failed');
       }
-      elseif ((count($paymentMethods) == 1) && ($paymentMethods[0]->status == PaymentMethod::$_STATUSES['inProgress']) && ($paymentMethods[0]->tried < 3) && (!$paymentMethods[0]->external) && (!$paymentMethods[0]->deleted) && ($paymentMethods[0]->expired > date('Y-m-d')))
+      elseif ((count($paymentMethods) == 1) && ($paymentMethods[0]->status == PaymentMethod::$_STATUSES['inProgress']) && ($paymentMethods[0]->tried < 3) && (!$paymentMethods[0]->external) && (!$paymentMethods[0]->deleted) && ($paymentMethods[0]->expired > dbdate()))
       {
         // redirect to the verification page if there is only one
         // payment method, and the payment method is unverified
@@ -2384,7 +2384,7 @@ class Users extends CI_Controller {
       $this->load->model('withdrawalmethod', 'withdrawalMethod', true);
       $this->withdrawalMethod->populate($this->input);
       $this->withdrawalMethod->user_id = $this->auth_user->id;
-      $this->withdrawalMethod->date = date('Y-m-d H:i:s');
+      $this->withdrawalMethod->date = dbtime();
 
       // save ip geolocation only
       $this->load->library('ip_validation');
@@ -2448,7 +2448,7 @@ class Users extends CI_Controller {
           $this->withdrawal->amount = $this->withdrawal->amount - $this->withdrawal->method()->fee();
         }
         $this->withdrawal->user_id = $this->auth_user->id;
-        $this->withdrawal->date = date('Y-m-d H:i:s');
+        $this->withdrawal->date = dbtime();
         $this->withdrawal->status = withdrawal::$_STATUS['Requested'];
         $this->withdrawal->save();
 
@@ -2828,7 +2828,7 @@ class Users extends CI_Controller {
     {
       redirect('home');
     }
-    $this->auth_user->vo_last_update = date('Y-m-d H:i:s');
+    $this->auth_user->vo_last_update = dbtime();
     $this->auth_user->save();
     redirect('tools');
   }

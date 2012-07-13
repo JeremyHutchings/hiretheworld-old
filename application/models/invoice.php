@@ -298,7 +298,7 @@ class Invoice extends BaseModel
    */
   public function setCreated()
   {
-    $this->created = (empty($this->created)) ? date('Y-m-d H:i:s') : $this->created;
+    $this->created = (empty($this->created)) ? dbtime() : $this->created;
     return $this->created;
   }
 
@@ -312,7 +312,7 @@ class Invoice extends BaseModel
   public function setModified()
   {
     $ci = & get_instance();
-    $this->modified = date('Y-m-d H:i:s');
+    $this->modified = dbtime();
     return $this->modified;
   }
 

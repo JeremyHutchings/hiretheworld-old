@@ -192,7 +192,7 @@ class WithdrawalMethod extends BaseModel
     {
       $this->type = self::$_UNKNOWN_TYPE;
       $this->user_id = $owner_id;
-      $this->date = date('Y-m-d H:i:s');
+      $this->date = dbtime();
       $this->deleted = 0;
       $this->save();
     }

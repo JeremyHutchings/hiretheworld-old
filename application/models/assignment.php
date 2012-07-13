@@ -247,7 +247,7 @@ class Assignment extends BaseProject
    */
   public function lastActivity()
   {
-    $now = date('Y-m-d H:i:s');
+    $now = dbtime();
     if( $this->isActive() )
     {
       $started = diffToString(diff($now, $this->start_date));
@@ -447,7 +447,7 @@ class Assignment extends BaseProject
    */
   public function taxRateNow($date = null)
   {
-    return parent::taxRate(is_null($date) ? date('Y-m-d H:i:s') : $date);
+    return parent::taxRate(is_null($date) ? dbtime() : $date);
   }
 
   /**
@@ -689,7 +689,7 @@ class Assignment extends BaseProject
   private function calculateIntervalHeights($start_time, &$working_hours, &$result, $intervals, $increments, $increment_seconds)
   {
     // Manually adding an end time which is NOW.
-    $date_now = date('Y-m-d H:i:s');
+    $date_now = dbtime();
 
     $start = strtotime($start_time);
     $last_start = $start;
@@ -1483,7 +1483,7 @@ class Assignment extends BaseProject
       $user_id = $this->provider_id;
     foreach($ratings as $key=>$value)
     {
-      $this->db->insert( 'site_ratings', array( 'source_id'=>$this->id, 'rating_id'=>$key, 'user_id'=>$user_id, 'value'=>$value, 'date'=>date('Y-m-d H:i:s'), 'site'=>config_item('sites')->freelance ) );
+      $this->db->insert( 'site_ratings', array( 'source_id'=>$this->id, 'rating_id'=>$key, 'user_id'=>$user_id, 'value'=>$value, 'date'=>dbtime(), 'site'=>config_item('sites')->freelance ) );
     }
   }
 

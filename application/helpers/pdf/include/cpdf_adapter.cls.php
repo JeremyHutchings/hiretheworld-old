@@ -206,11 +206,11 @@ class CPDF_Adapter implements Canvas {
     if ( function_exists("date_default_timezone_get") ) {
       $tz = @date_default_timezone_get();
       date_default_timezone_set("UTC");
-      $this->_pdf->addInfo("CreationDate", date("Y-m-d"));
+      $this->_pdf->addInfo("CreationDate", dbdate());
       date_default_timezone_set($tz);
 
     } else {
-      $this->_pdf->addInfo("CreationDate", date("Y-m-d"));
+      $this->_pdf->addInfo("CreationDate", dbdate());
     }
 
     $this->_width = $size[2] - $size[0];

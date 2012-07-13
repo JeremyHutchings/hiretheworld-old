@@ -199,7 +199,7 @@ class Entry extends BaseModel
     if ($this->isWinner() == 0){ //In case of a double-click or similar double-entry problem
       if( $this->project()->prize($prize_rank)->amount < $this->project()->minimumPrize() * $budgetType['prize_multiplier'] )
       {
-        $this->db->insert('dt_projects_winners', array('project_id'=>$this->project_id, 'entry_id'=>$this->id, 'prize_rank'=>$prize_rank, 'confirmed'=>date('Y-m-d H:i:s')));
+        $this->db->insert('dt_projects_winners', array('project_id'=>$this->project_id, 'entry_id'=>$this->id, 'prize_rank'=>$prize_rank, 'confirmed'=>dbtime()));
       }
       else
       {
@@ -349,7 +349,7 @@ class Entry extends BaseModel
     $this->portfolio->category = $CI->category->id; // the 'Design' category
     $this->portfolio->description = 'The winning entry of the contest \''.$this->project()->name.'\', automatically added to portfolio upon winning.';
     $this->portfolio->url = createProjectURL($this->project());
-    $this->portfolio->ddate = date('Y-m-d');
+    $this->portfolio->ddate = dbdate();
     $this->portfolio->save();
     $ret = $this->file->uploadFromServer($file_data, $this->portfolio, 'portfolio_files', false);
     if($ret['success'])
@@ -487,7 +487,7 @@ class Entry extends BaseModel
     {
       $this->db->where(array('entry_id'  => $this->id,'user' => $user))
                ->set('rating', $rating)
-               ->set('modified', date('Y-m-d H:i:s'))
+               ->set('modified', dbtime())
                ->update('dt_hot_or_not');
     }
     else
@@ -498,7 +498,7 @@ class Entry extends BaseModel
         'is_cookie' => $is_cookie,
         'rating'    => $rating,
         'type'      => $type,
-        'modified'  => date('Y-m-d H:i:s')
+        'modified'  => dbtime()
       ));
     }
   }

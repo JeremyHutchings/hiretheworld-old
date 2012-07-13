@@ -12,25 +12,25 @@
       <div class="span-24 hidden append-bottom" id="filter-content">
         <div class="span-24">
           <div class="span-2">
-            <a href="<?= site_url('admin/leaderboard/'.date('Y-m-d',subtract_date(1,'day')).'/'.date('Y-m-d')) ?>">Last 1 Day</a>
+            <a href="<?= site_url('admin/leaderboard/'.dbdate(subtract_date(1,'day')).'/'.dbdate()) ?>">Last 1 Day</a>
           </div>
           <div class="span-2">
-            <a href="<?= site_url('admin/leaderboard/'.date('Y-m-d',subtract_date(1,'week')).'/'.date('Y-m-d')) ?>">Last Week</a>
+            <a href="<?= site_url('admin/leaderboard/'.dbdate(subtract_date(1,'week')).'/'.dbdate()) ?>">Last Week</a>
           </div>
           <div class="span-2">
-            <a href="<?= site_url('admin/leaderboard/'.date('Y-m-d',subtract_date(1,'month')).'/'.date('Y-m-d')) ?>">Last Month</a>
+            <a href="<?= site_url('admin/leaderboard/'.dbdate(subtract_date(1,'month')).'/'.dbdate()) ?>">Last Month</a>
           </div>
           <div class="span-3">
-            <a href="<?= site_url('admin/leaderboard/'.date('Y-m-d',subtract_date(2,'months')).'/'.date('Y-m-d')) ?>">Last 2 Months</a>
+            <a href="<?= site_url('admin/leaderboard/'.dbdate(subtract_date(2,'months')).'/'.dbdate()) ?>">Last 2 Months</a>
           </div>
           <div class="span-3">
-            <a href="<?= site_url('admin/leaderboard/'.date('Y-m-d',subtract_date(3,'months')).'/'.date('Y-m-d')) ?>">Last 3 Months</a>
+            <a href="<?= site_url('admin/leaderboard/'.dbdate(subtract_date(3,'months')).'/'.dbdate()) ?>">Last 3 Months</a>
           </div>
           <div class="span-3">
-            <a href="<?= site_url('admin/leaderboard/'.date('Y-m-d',subtract_date(6,'months')).'/'.date('Y-m-d')) ?>">Last 6 Months</a>
+            <a href="<?= site_url('admin/leaderboard/'.dbdate(subtract_date(6,'months')).'/'.dbdate()) ?>">Last 6 Months</a>
           </div>
           <div class="span-2">
-            <a href="<?= site_url('admin/leaderboard/'.date('Y-m-d',subtract_date(12,'months')).'/'.date('Y-m-d')) ?>">Last Year</a>
+            <a href="<?= site_url('admin/leaderboard/'.dbdate(subtract_date(12,'months')).'/'.dbdate()) ?>">Last Year</a>
           </div>
           <div class="span-6">
             <a href="<?= site_url('admin/leaderboard/') ?>">The Start of Videographer Recruitment</a>
@@ -42,7 +42,7 @@
               <?= form_label('Start Date:') ?>
             </div>
             <div class="span-3">
-              <?= form_input('start_date',date('Y-m-d',strtotime($start_date)),'class="span-3 date"') ?>
+              <?= form_input('start_date',dbdate(strtotime($start_date)),'class="span-3 date"') ?>
             </div>
           </div>
           <div class="span-24">
@@ -50,7 +50,7 @@
               <?= form_label('End Date:') ?>
             </div>
             <div class="span-3">
-              <?= form_input('end_date',date('Y-m-d',strtotime($end_date)),'class="span-3 date"') ?>
+              <?= form_input('end_date',dbdate(strtotime($end_date)),'class="span-3 date"') ?>
             </div>
             <div class="span-2">
               <a href="#" class="action" id="submit-date">Go</a>
@@ -126,7 +126,7 @@
 	      data.addColumn('number', 'Total');
 	      data.addRows(<?=$month_count?>);
 		  <? for($i=0; $i<$month_count; $i++): ?>
-		  	<? $leaderboardObject->detAmounts(date('Y-m-d',add_date($i,'month',strtotime($start_date))), date('Y-m-d',add_date($i+1,'month',strtotime($start_date))))?>
+		  	<? $leaderboardObject->detAmounts(dbdate(add_date($i,'month',strtotime($start_date))), dbdate(add_date($i+1,'month',strtotime($start_date))))?>
 			<? $leaderboardObject->detTotal()?>
     	    data.setValue(<?=$i?>, 0, <?="'".date('M',add_date($i,'month',strtotime($start_date)))."'"?>);
     	  	<? $j = 1 ?>
@@ -147,9 +147,9 @@
 	      data.addColumn('number', 'Total');
 	      data.addRows(<?=$week_count?>);
 		  <? for($i=0; $i<$week_count; $i++): ?>
-		    <? $leaderboardObject->detAmounts(date('Y-m-d',add_date($i,'week',strtotime($start_date))), date('Y-m-d',add_date($i+1,'week',strtotime($start_date))))?>
+		    <? $leaderboardObject->detAmounts(dbdate(add_date($i,'week',strtotime($start_date))), dbdate(add_date($i+1,'week',strtotime($start_date))))?>
 		    <? $leaderboardObject->detTotal()?>
-		  	data.setValue(<?=$i?>, 0, <?="'Week of ".date('Y-m-d',add_date($i,'week',strtotime($start_date)))."'"?>);
+		  	data.setValue(<?=$i?>, 0, <?="'Week of ".dbdate(add_date($i,'week',strtotime($start_date)))."'"?>);
  	    	<? $j = 1 ?>
 		    <? foreach($leaderboardObject->_participants as $participant):?>
 	      		data.setValue(<?=$i?>, <?=$j?>,<?=$participant->getAmount() ?>);
@@ -168,9 +168,9 @@
 	      data.addColumn('number', 'Total');
 	      data.addRows(<?=$day_count?>);
 		  <? for($i=0; $i<$day_count; $i++): ?>
-		    <? $leaderboardObject->detAmounts(date('Y-m-d',add_date($i,'day',strtotime($start_date))), date('Y-m-d',add_date($i+1,'day',strtotime($start_date))))?>
+		    <? $leaderboardObject->detAmounts(dbdate(add_date($i,'day',strtotime($start_date))), dbdate(add_date($i+1,'day',strtotime($start_date))))?>
 		    <? $leaderboardObject->detTotal()?>
-  	    	data.setValue(<?=$i?>, 0, <?="'".date('Y-m-d',add_date($i,'day', strtotime($start_date)))."'"?>);
+  	    	data.setValue(<?=$i?>, 0, <?="'".dbdate(add_date($i,'day', strtotime($start_date)))."'"?>);
   	    	<? $j = 1 ?>
 		    <? foreach($leaderboardObject->_participants as $participant):?>
 	      		data.setValue(<?=$i?>, <?=$j?>,<?=$participant->getAmount() ?>);

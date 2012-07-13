@@ -20,7 +20,7 @@ class Validate extends CI_Controller {
     $data['data'] = false;
 	  if( trim($code) != '' )
     {
-      $now = date('Y-m-d H:i:s');
+      $now = dbtime();
       if( $this->db->where('code', $code)->where('expiry >=', $now)->get('promo_codes')->num_rows() == 1 )
         $data['data'] = true;
     }

@@ -541,16 +541,16 @@ class SystemProject extends BaseModel
 
     if ($filter->modified_low != -1)
     {
-      $this->db->where('project_modified >=', date('Y-m-d H:i:s', time() + $filter->modified_low));
+      $this->db->where('project_modified >=', dbtime(time() + $filter->modified_low));
     }
     if ($filter->modified_high != -1)
     {
-      $this->db->where('project_modified <=', date('Y-m-d H:i:s', time() + $filter->modified_high));
+      $this->db->where('project_modified <=', dbtime(time() + $filter->modified_high));
     }
 
     // sorting on calculated absolute time difference: original code below
-    //$this->db->where('project_date >=', date('Y-m-d H:i:s', time() + $filter->time_low));
-    //$this->db->where('project_date <=', date('Y-m-d H:i:s', time() + $filter->time_high));
+    //$this->db->where('project_date >=', dbtime(time() + $filter->time_low));
+    //$this->db->where('project_date <=', dbtime(time() + $filter->time_high));
     if ($filter->time_low != -1)
     {
       $this->db->where('ABS(TIMESTAMPDIFF(SECOND, project_date, NOW())) >=', $filter->time_low);

@@ -592,7 +592,7 @@ class Contract extends BaseModel
   {
     if( !$this->exists() ) return 'No activity';
 
-    $now = date('Y-m-d H:i:s');
+    $now = dbtime();
     if( $this->status == self::$_STATUS['hired'] )
     {
       $diff = diffToString(diff($now, $this->assignment()->start_date));
@@ -864,7 +864,7 @@ class Contract extends BaseModel
         'bid'             => $job->budget,
         'upfront_payment' => $terms['upfront_payment'], // employer does not set an upfront payment value
         'delivery'        => $job->duration,
-        'expiry_date'     => date('Y-m-d H:i:s', strtotime('+10 years')),
+        'expiry_date'     => dbtime(strtotime('+10 years')),
         'interval'        => $job->interval,
         'job_type'        => $job->type,
         'workload'        => $job->workload,
@@ -892,7 +892,7 @@ class Contract extends BaseModel
   public function apply()
   {
     $this->status = self::$_STATUS['applied'];
-    $this->application_date = date('Y-m-d H:i:s');
+    $this->application_date = dbtime();
     $this->save();
 
     // Trigger the 'new applicant' event
@@ -1055,7 +1055,7 @@ class Contract extends BaseModel
     $assignment->job_id = $this->job_id;
     $assignment->provider_id = $this->provider_id;
     $assignment->application_id = $this->id;
-    $assignment->start_date = date('Y-m-d H:i:s');
+    $assignment->start_date = dbtime();
     $assignment->end_date = null;
     $assignment->save();
   }
@@ -1107,7 +1107,7 @@ class Contract extends BaseModel
   public function save()
   {
     // Last activity date is now
-    $this->activity_date = date('Y-m-d H:i:s');
+    $this->activity_date = dbtime();
 
     $this->employer_id = $this->job()->owner_id;
 

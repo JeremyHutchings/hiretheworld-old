@@ -46,7 +46,7 @@ class UserConnection extends BaseModel
 
   public function setCreated()
   {
-    $this->created = date('Y-m-d H:i:s');
+    $this->created = dbtime();
   }
 
   public function save()

@@ -126,7 +126,7 @@ class Projects extends CI_Controller {
     // First time we are saving a brand new project
     if( !$this->project->exists() and $this->input->post('save-brief') )
     {
-      $this->project->saved = date('Y-m-d H:i:s');
+      $this->project->saved = dbtime();
       $this->project->project_type_id = $this->input->post('project_type_id');
       $this->project->initializeProject( $this->project->project_type_id );
       $this->project->budget_type_id = $this->project->budgetType('standard')->id;
@@ -155,7 +155,7 @@ class Projects extends CI_Controller {
 
       $this->project->initializeProject( $this->project->project_type_id, $this->project->budget_type_id );
       $this->project->populate( $this->input );
-      $this->project->saved = date('Y-m-d H:i:s');
+      $this->project->saved = dbtime();
       $project_name = str_replace('project_type_name', $this->project->projectType()->name, $this->project->name);
         if( trim( $this->project->organization_name ) != '' )
       $project_name = str_replace($old_name === ''?'company_name':$old_name, $this->project->organization_name, $project_name);
@@ -913,7 +913,7 @@ class Projects extends CI_Controller {
             }
           }
           $this->project->save();
-          $this->project->saveFeatures(null, $free_features, date('Y-m-d H:i:s'));
+          $this->project->saveFeatures(null, $free_features, dbtime());
         }
         if( $data['extend'] )
         {
@@ -1124,7 +1124,7 @@ class Projects extends CI_Controller {
         $payment_info = $this->paymentMethod->id;
       }
 
-      $date = date('Y-m-d H:i:s');
+      $date = dbtime();
 
       switch( $purpose )
       {
@@ -1139,7 +1139,7 @@ class Projects extends CI_Controller {
               // We have payment
               // Publish the contest
               $paymentReceived = true;
-              $this->project->start_date = date('Y-m-d H:i:s');
+              $this->project->start_date = dbtime();
               $this->project->changeStatus(project::$_STATUS['Open']);
               $this->project->saveFeatures(null, null, $date);
               $this->project->savePrizes(null, $date);
@@ -1857,14 +1857,14 @@ class Projects extends CI_Controller {
       if( trim( $this->input->post('comments_for_provider') ) != '' )
       {
         $this->comment->body = trim( $this->input->post('comments_for_provider') );
-        $this->comment->date = date('Y-m-d H:i:s');
+        $this->comment->date = dbtime();
         $this->comment->user_id = $this->auth_user->id;
         $this->comment->toProvider($this->projectWinner->id, $this->config->item('sites')->designtourney);
       }
       elseif( trim( $this->input->post('comments_for_client') ) != '' )
       {
         $this->comment->body = trim( $this->input->post('comments_for_client') );
-        $this->comment->date = date('Y-m-d H:i:s');
+        $this->comment->date = dbtime();
         $this->comment->user_id = $this->auth_user->id;
         $this->comment->toClient($this->projectWinner->id, $this->config->item('sites')->designtourney);
       }
@@ -1872,7 +1872,7 @@ class Projects extends CI_Controller {
       {
         $this->comment->clear();
         $this->comment->body = trim( $this->input->post('site_comments') );
-        $this->comment->date = date('Y-m-d H:i:s');
+        $this->comment->date = dbtime();
         $this->comment->user_id = $this->auth_user->id;
         $this->comment->toSite($this->projectWinner->id, $this->config->item('sites')->designtourney);
       }
@@ -1909,7 +1909,7 @@ class Projects extends CI_Controller {
         }
       }
 
-      $this->project->last_rated = date('Y-m-d H:i:s');
+      $this->project->last_rated = dbtime();
       $this->project->save();
 
       redirect('designtourney/projects/wrap-up/'.$this->project->id.'/#prize-'.$this->projectWinner->prize_rank, true);
@@ -2029,7 +2029,7 @@ class Projects extends CI_Controller {
       // then we should create a default one
       if( !$this->project->exists() )
       {
-        $this->project->saved = date('Y-m-d H:i:s');
+        $this->project->saved = dbtime();
         $this->project->project_type_id = $this->input->get('pti');
         $this->project->initializeProject( $this->project->project_type_id );
         $this->project->budget_type_id = $this->project->budgetType('standard')->id;

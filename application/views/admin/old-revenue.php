@@ -13,25 +13,25 @@
       <div class="span-24 hidden append-bottom" id="filter-content">
         <div class="span-24">
           <div class="span-3">
-            <a href="<?= site_url('admin/revenue/'.date('Y-m-d',subtract_date(1,'day')).'/'.date('Y-m-d')) ?>">Last 1 Day</a>
+            <a href="<?= site_url('admin/revenue/'.dbdate(subtract_date(1,'day')).'/'.dbdate()) ?>">Last 1 Day</a>
           </div>
           <div class="span-3">
-            <a href="<?= site_url('admin/revenue/'.date('Y-m-d',subtract_date(1,'week')).'/'.date('Y-m-d')) ?>">Last Week</a>
+            <a href="<?= site_url('admin/revenue/'.dbdate(subtract_date(1,'week')).'/'.dbdate()) ?>">Last Week</a>
           </div>
           <div class="span-3">
-            <a href="<?= site_url('admin/revenue/'.date('Y-m-d',subtract_date(1,'month')).'/'.date('Y-m-d')) ?>">Last Month</a>
+            <a href="<?= site_url('admin/revenue/'.dbdate(subtract_date(1,'month')).'/'.dbdate()) ?>">Last Month</a>
           </div>
           <div class="span-3">
-            <a href="<?= site_url('admin/revenue/'.date('Y-m-d',subtract_date(2,'months')).'/'.date('Y-m-d')) ?>">Last 2 Months</a>
+            <a href="<?= site_url('admin/revenue/'.dbdate(subtract_date(2,'months')).'/'.dbdate()) ?>">Last 2 Months</a>
           </div>
           <div class="span-3">
-            <a href="<?= site_url('admin/revenue/'.date('Y-m-d',subtract_date(3,'months')).'/'.date('Y-m-d')) ?>">Last 3 Months</a>
+            <a href="<?= site_url('admin/revenue/'.dbdate(subtract_date(3,'months')).'/'.dbdate()) ?>">Last 3 Months</a>
           </div>
           <div class="span-3">
-            <a href="<?= site_url('admin/revenue/'.date('Y-m-d',subtract_date(6,'months')).'/'.date('Y-m-d')) ?>">Last 6 Months</a>
+            <a href="<?= site_url('admin/revenue/'.dbdate(subtract_date(6,'months')).'/'.dbdate()) ?>">Last 6 Months</a>
           </div>
           <div class="span-3">
-            <a href="<?= site_url('admin/revenue/'.date('Y-m-d',subtract_date(12,'months')).'/'.date('Y-m-d')) ?>">Last Year</a>
+            <a href="<?= site_url('admin/revenue/'.dbdate(subtract_date(12,'months')).'/'.dbdate()) ?>">Last Year</a>
           </div>
         </div>
         <div class="span-24 last prepend-top">
@@ -40,7 +40,7 @@
               <?= form_label('Start Date:') ?>
             </div>
             <div class="span-3">
-              <?= form_input('start_date',date('Y-m-d',strtotime($start_date)),'class="span-3 date"') ?>
+              <?= form_input('start_date',dbdate(strtotime($start_date)),'class="span-3 date"') ?>
             </div>
           </div>
           <div class="span-24">
@@ -48,7 +48,7 @@
               <?= form_label('End Date:') ?>
             </div>
             <div class="span-3">
-              <?= form_input('end_date',date('Y-m-d',strtotime($end_date)),'class="span-3 date"') ?>
+              <?= form_input('end_date',dbdate(strtotime($end_date)),'class="span-3 date"') ?>
             </div>
             <div class="span-2">
               <a href="#" class="action" id="submit-date">Go</a>
@@ -333,7 +333,7 @@
       <div id="chart_div" class="span-24 prepend-top"></div>
       <div id="chart_div2" class="span-24 prepend-top"></div>
       <div class="span-4 append-11">
-      	<a href="<?= site_url('admin/exportRevenueToExcel/'.date('Y-m-d',strtotime($start_date)).'/'.date('Y-m-d',strtotime($end_date))) ?>" class="action">Export Data</a>
+      	<a href="<?= site_url('admin/exportRevenueToExcel/'.dbdate(strtotime($start_date)).'/'.dbdate(strtotime($end_date))) ?>" class="action">Export Data</a>
       </div>
     </div>
   </div>

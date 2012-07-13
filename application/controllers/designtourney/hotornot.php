@@ -407,7 +407,7 @@ class Hotornot extends CI_Controller
       $this->load->helper('share_helper');
       $this->load->helper('email');
 
-      $now = date('Y-m-d H:i:s');
+      $now = dbtime();
 
       $entry_rating = ($this->input->post('rating') != false) ? $this->input->post('rating') : 0;
       $friends = ($this->input->post('ask-friends') != false) ? $now : NULL;

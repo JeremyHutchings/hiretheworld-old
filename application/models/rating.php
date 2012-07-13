@@ -326,7 +326,7 @@ class Rating extends BaseModel
     if (empty($resarray))
     {
       foreach($ratings as $key=>$value)
-        $this->db->insert( 'provider_ratings', array( 'source_id'=>$source_id, 'rating_id'=>$key, 'value'=>$value, 'date'=>date('Y-m-d H:i:s'), 'site'=>$site ) );
+        $this->db->insert( 'provider_ratings', array( 'source_id'=>$source_id, 'rating_id'=>$key, 'value'=>$value, 'date'=>dbtime(), 'site'=>$site ) );
 
       $wr = self::ratingWeight($user_id, 'pr');
       $this->db->where('id ='.$user_id);
@@ -347,7 +347,7 @@ class Rating extends BaseModel
     if (empty($resarray))
     {
       foreach($ratings as $key=>$value)
-        $this->db->insert( 'client_ratings', array( 'source_id'=>$source_id, 'rating_id'=>$key, 'value'=>$value, 'date'=>date('Y-m-d H:i:s'), 'site'=>$site ) );
+        $this->db->insert( 'client_ratings', array( 'source_id'=>$source_id, 'rating_id'=>$key, 'value'=>$value, 'date'=>dbtime(), 'site'=>$site ) );
 
       $wr = self::ratingWeight($user_id, 'cl');
       $this->db->where('id ='.$user_id);
@@ -422,7 +422,7 @@ class Rating extends BaseModel
 
     foreach($ratings as $key=>$value)
     {
-      $this->db->insert( 'site_ratings', array( 'source_id'=>$source->id, 'rating_id'=>$key, 'value'=>$value, 'user_id'=>$ci->auth_user->id, 'date'=>date('Y-m-d H:i:s'), 'site'=>$site ) );
+      $this->db->insert( 'site_ratings', array( 'source_id'=>$source->id, 'rating_id'=>$key, 'value'=>$value, 'user_id'=>$ci->auth_user->id, 'date'=>dbtime(), 'site'=>$site ) );
     }
   }
 

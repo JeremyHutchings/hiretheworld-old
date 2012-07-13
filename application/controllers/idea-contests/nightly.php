@@ -40,8 +40,8 @@ class Nightly extends CI_Controller {
   {
     $this->load->model('project', 'project', true);
     $this->load->model('dt_user', 'user', true);
-    $start_time = date( 'Y-m-d H:i:s', strtotime('-1 hour') );
-    $end_time = date( 'Y-m-d H:i:s');
+    $start_time = dbtime(strtotime('-1 hour') );
+    $end_time = dbtime();
     $projects = $this->project->get( array('ADDDATE(dt_projects.start_date, dt_projects.length) >'=>$start_time, 'ADDDATE(dt_projects.start_date, dt_projects.length) <='=>$end_time) );
     foreach( $projects as $project )
     {
@@ -68,7 +68,7 @@ class Nightly extends CI_Controller {
       if( $this->user->prefers('37_'.$day) )  // New Projects notification code == 37
       {
         $data['user'] = $this->user;
-        $data['projects'] = $this->project->get( array('start_date >='=>$this->user->lastNotified(), 'ADDDATE(dt_projects.start_date, dt_projects.length) >'=>date('Y-m-d H:i:s')), array('end_date'=>'asc') );
+        $data['projects'] = $this->project->get( array('start_date >='=>$this->user->lastNotified(), 'ADDDATE(dt_projects.start_date, dt_projects.length) >'=>dbtime()), array('end_date'=>'asc') );
         $data['projectObject'] = $this->project;
         $data['view'] = 'emails/new-projects';
         $data['subject'] = 'HiretheWorld Has New Design Contests';

@@ -177,7 +177,7 @@ class Campaign extends BaseModel
    */
   public function expired()
   {
-    return time_compare( $this->expiry, '<', date('Y-m-d H:i:s') );
+    return time_compare( $this->expiry, '<', dbtime() );
   }
 
   /**
@@ -190,7 +190,7 @@ class Campaign extends BaseModel
    */
   public function expire()
   {
-    $this->expiry = date('Y-m-d', strtotime('yesterday'));
+    $this->expiry = dbdate(strtotime('yesterday'));
     $this->save();
     return 'Campaign "'.$this->description.'" is now expired!';
   } // expire
@@ -232,7 +232,7 @@ class Campaign extends BaseModel
     if( $this->exists() and !$this->expired() )
     {
       // Update DB
-      $this->db->insert('users_campaigns', array('date_added'=>date('Y-m-d H:i:s'), 'user_id'=>$user->id, 'campaign_id'=>$this->id));
+      $this->db->insert('users_campaigns', array('date_added'=>dbtime(), 'user_id'=>$user->id, 'campaign_id'=>$this->id));
 
       // Send out an related email if it exists.
       if( $this->hasEmail() )

@@ -227,13 +227,13 @@ class WorkDiary extends BaseModel
 
     // Prepare timestamps for insertion into the db
     if(isset($postData['timestamp']))
-      $postData['timestamp'] = gmdate("Y-m-d H:i:s", $postData['timestamp']);
+      $postData['timestamp'] = dbgmtime($postData['timestamp']);
 
     if(isset($postData['start_timestamp']))
-      $postData['start_timestamp'] = gmdate("Y-m-d H:i:s", $postData['start_timestamp']);
+      $postData['start_timestamp'] = dbgmtime($postData['start_timestamp']);
 
     if(isset($postData['end_timestamp']))
-      $postData['end_timestamp'] = gmdate("Y-m-d H:i:s", $postData['end_timestamp']);
+      $postData['end_timestamp'] = dbgmtime($postData['end_timestamp']);
 
     // Map guid to client_guid for insertion into the db
     if(isset($postData['guid']))
@@ -293,7 +293,7 @@ class WorkDiary extends BaseModel
         $this->status = self::$_STATUS['approved'];
       }
       // Set the current server date
-      $this->created_date = date('Y-m-d H:i:s');
+      $this->created_date = dbtime();
       $this->overtime = 0;
 
       $this->save();
