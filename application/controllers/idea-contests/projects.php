@@ -1370,11 +1370,11 @@ class Projects extends CI_Controller
     {
       $this->load->model('rating', 'rating', true);
       if( $provider_rating = $this->input->post('provider_rating') )
-        $this->rating->rateProvider($this->projectWinner->entry()->designer_id, $this->projectWinner->id, 4, $provider_rating );
+        $this->rating->rateProvider($this->projectWinner->entry()->designer_id, $this->projectWinner->id, $this->config->item('sites')->idea_contests, $provider_rating);
       elseif( $client_rating = $this->input->post('client_rating') )
-        $this->rating->rateClient($this->projectWinner->project()->owner_id, $this->projectWinner->id, 4, $client_rating );
+        $this->rating->rateClient($this->projectWinner->project()->owner_id, $this->projectWinner->id, $this->config->item('sites')->idea_contests, $client_rating);
       if( $site_rating = $this->input->post('site_rating') )
-        $this->rating->rateSite($this->projectWinner, $site_rating, $this->config->item('sites')->idea_contests);
+        $this->rating->rateSite($this->auth_user->id, $this->projectWinner, $this->config->item('sites')->idea_contests, $site_rating);
 
       $this->load->model('comment', 'comment', true);
       if( trim( $this->input->post('comments_for_provider') ) != '' )

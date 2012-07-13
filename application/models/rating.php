@@ -333,13 +333,13 @@ class Rating extends BaseModel
    * @param array $ratings
    * @param integer $site
    */
-  function rateSite($source, $ratings, $site)
+  function rateSite($user_id, $source, $site, $ratings)
   {
     $ci = &get_instance();
 
     foreach($ratings as $key=>$value)
     {
-      $this->db->insert( 'site_ratings', array( 'source_id'=>$source->id, 'rating_id'=>$key, 'value'=>$value, 'user_id'=>$ci->auth_user->id, 'date'=>date('Y-m-d H:i:s'), 'site'=>$site ) );
+      $this->db->insert( 'site_ratings', array( 'source_id'=>$source->id, 'rating_id'=>$key, 'value'=>$value, 'user_id'=>$user_id, 'date'=>date('Y-m-d H:i:s'), 'site'=>$site ) );
     }
   }
 
