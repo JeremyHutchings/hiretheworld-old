@@ -23,9 +23,9 @@
         <?= form_hidden('filter_name',$filter_name) ?>
         <?= form_hidden('user_count',$userCount) ?>
         <? if($this->pagination->total_rows > 0): ?>
-          <span class="pagination right"><?= $this->pagination->create_links(); ?></span>   
+          <span class="pagination right"><?= $this->pagination->create_links(); ?></span>
           <? foreach ($users as $user): $user = $userObject->read($user->user_id) ?>
-              <?=getBrowseProfile($user) ?>
+              <? getBrowseProfile($user) ?>
           <? endforeach ?>
           <div class="pagination right"><?= $this->pagination->create_links(); ?></div>
         <? else: ?>

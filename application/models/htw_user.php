@@ -2137,10 +2137,9 @@ class HTW_User extends BaseModel
           ->where(array('fr_jobs.owner_id'=>$owner_id, 'fr_candidates.provider_id'=>$provider_id, 'fr_candidates.status'=>contract::$_STATUS['invited']))
           ->order_by('fr_candidates.activity_date', 'desc')->get('fr_candidates')->result();
 
-        $this->$index = $relationship;
-        $this->_custom_vars[$index] = true;
+        $this->_custom_vars[$index] = $relationship;
       }
-      return $this->$index;
+      return $this->_custom_vars[$index];
     }
   }
 
