@@ -2001,7 +2001,7 @@ class HTW_User extends BaseModel
         {
         case 'ProjectWinner':
           $projectWinner = $object;
-          $this->$index = $this->db->from('site_ratings')->where( array('source_id'=>$projectWinner->id, 'user_id'=>$this->id) )->get()->num_rows() > 0;
+          $this->$index = $this->db->from('site_ratings')->where( array('source_id'=>$projectWinner->id, 'site' => Rating::$_SITES['designtourney'], 'user_id'=>$this->id) )->get()->num_rows() > 0;
           break;
         case 'Project':
           $CI = &get_instance();

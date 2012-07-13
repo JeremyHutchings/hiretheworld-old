@@ -81,6 +81,8 @@ class Rating extends BaseModel
     $sourceId = (is_object($source)) ? $source->id : $source;
     $projectId = (is_object($project)) ? $project->id : $project;
 
+    $site = (isset(self::$_SITES[$site])) ? self::$_SITES[$site] : $site;
+
     if (!$site && is_object($source))
     {
       switch( get_class($source) )
@@ -227,35 +229,41 @@ class Rating extends BaseModel
    */
   public static function rated($user, $source, $site = null)
   {
-    if (is_object($user)) $user_id = $user->id;
-    else $user_id = $user;
+    $user_id = (is_object($user)) ? $user->id : $user;
+    $site = (isset(self::$_SITES[$site])) ? self::$_SITES[$site] : $site;
 
-    if (isset(self::$_SITES[$site])) $site = self::$_SITES[$site];
-
-    $CI = &get_instance();
-    $CI->db->select('count(*) cnt')->where('rated_by = '.$user_id);
+    $ci = &get_instance();
+    $ci->db->select('count(*) cnt')->where('rated_by', $user_id);
 
     if (is_object($source))
     {
       switch( get_class($source) )
       {
         case 'Assignment':
-          $CI->db->where(array('source_id' => $source->getPK(), 'site' => self::$_SITES['freelance']));
+          $ci->db->where(array('source_id' => $source->getPK(), 'site' => self::$_SITES['freelance']));
           break;
         case 'ProjectWinner':
-          $CI->db->where(array('source_id' => $source->getPK(), 'site' => self::$_SITES['designtourney']));
+          $ci->db->where(array('source_id' => $source->getPK(), 'site' => self::$_SITES['designtourney']));
           break;
         case 'Project':
-          $CI->db->where(array('project_id' => $source->getPK(), 'site' => self::$_SITES['designtourney']));
+          $ci->db->where(array('project_id' => $source->getPK(), 'site' => self::$_SITES['designtourney']));
           break;
       }
     }
     else
-      $CI->db->where(array('source_id' => $source, 'site' => $site));
+    {
+      if (empty($site))
+      {
+        error_log("no site provided for rating::rated");
+        $site = 0;
+      }
 
-    $ret = $CI->db->get('summary_rating')->row()->cnt;
+      $ci->db->where(array('source_id' => $source, 'site' => $site));
+    }
 
-    return $ret>0;
+    $ret = $ci->db->get('summary_rating')->row()->cnt;
+
+    return ($ret > 0);
   }
 
   /**
