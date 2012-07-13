@@ -1847,9 +1847,9 @@ class Projects extends CI_Controller {
     {
       $this->load->model('rating', 'rating', true);
       if( $provider_rating = $this->input->post('provider_rating') )
-        $this->rating->rateProvider( $this->projectWinner->id, $this->projectWinner->entry()->designer_id, 2, $provider_rating );
+        $this->rating->rateProvider($this->projectWinner->entry()->designer_id, $this->projectWinner->id, 2, $provider_rating);
       elseif( $client_rating = $this->input->post('client_rating') )
-        $this->rating->rateClient( $this->projectWinner->id, $this->projectWinner->project()->owner_id, 2, $client_rating );
+        $this->rating->rateClient($this->projectWinner->project()->owner_id, $this->projectWinner->id, 2, $client_rating );
       if( $site_rating = $this->input->post('site_rating') )
         $this->rating->rateSite($this->projectWinner, $site_rating, $this->config->item('sites')->designtourney);
 

@@ -297,7 +297,7 @@ class Rating extends BaseModel
    *
    * @param object $rating
    */
-  public function rateProvider($source_id, $user_id, $site, $ratings)
+  public function rateProvider($user_id, $source_id, $site, $ratings)
   {
     $res = $this->db->get_where('provider_ratings', array('source_id'=>$source_id, 'site'=>$site));
     $resarray = $res->result();
@@ -314,7 +314,7 @@ class Rating extends BaseModel
    *
    * @param object $rating
    */
-  public function rateClient($source_id, $user_id, $site, $ratings)
+  public function rateClient($user_id, $source_id, $site, $ratings)
   {
     $res = $this->db->get_where('client_ratings', array('source_id'=>$source_id, 'site'=>$site));
     $resarray = $res->result();
