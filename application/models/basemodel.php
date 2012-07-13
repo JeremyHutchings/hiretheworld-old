@@ -123,8 +123,10 @@ class BaseModel extends CI_Model
    * @param closure
    * @return mixed
    */
-  protected function cache($calling_method, $function, $args, $force = false, $onCache = null)
+  protected function cache($calling_method, $function, $args = null, $force = false, $onCache = null)
   {
+    $args = (is_array($args)) ? $args : array();
+
     $key = $this->cache_key($calling_method, $args);
     if ((!$force) && isset($this->_custom_vars[$key]))
     {
@@ -223,8 +225,10 @@ class BaseModel extends CI_Model
   /**
    * see self::cache
    */
-  protected static function scache($calling_method, $function, $args, $force = false)
+  protected static function scache($calling_method, $function, $args = null, $force = false)
   {
+    $args = (is_array($args)) ? $args : array();
+
     $key = self::scache_key($calling_method, $args);
     if ((!$force) && isset(self::$_scache[$key]))
     {
