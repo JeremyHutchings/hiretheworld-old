@@ -89,6 +89,123 @@ class BaseModel extends CI_Model
   }
 
   /**
+   * cache a value in $this->_custom_vars
+   *
+   * The calling method should be structured as follows:
+   *
+   * function cacheable($x, ...)
+   * {
+       $self = $this;
+       return $this->cache(__METHOD__, function($x) use ($self) {
+         <function body using $self instead of $this>
+       }, func_get_args());
+   * }
+   *
+   * $self is used instead of $this because the function body is an
+   * anonymous function instead of an anonymous method.
+   *
+   * $calling_method should be given by the magic constant __METHOD__,
+   * $function should be a closure, $args should be the result of
+   * func_get_args(), and $force is optional.  Set $force to true to
+   * override the cached value.
+   *
+   * If $onCache is a function, call it if cache succeeds.
+   *
+   * @param string
+   * @param closure
+   * @param array
+   * @param boolean
+   * @param closure
+   * @return mixed
+   */
+  protected function cache($calling_method, $function, $args, $force = false, $onCache = null)
+  {
+    $key = $this->cache_key($calling_method, $args);
+    if ((!$force) && isset($this->_custom_vars[$key]))
+    {
+      if (is_callable($onCache))
+      {
+        call_user_func_array($onCache, $args);
+      }
+
+      return $this->_custom_vars[$key];
+    }
+
+    $this->_custom_vars[$key] = call_user_func_array($function, $args);
+
+    return $this->_custom_vars[$key];
+  }
+
+  /**
+   * creates a cache key and stores it in $this->_cache_key
+   *
+   * Should be called with the magic constant __METHOD__ and
+   * func_get_args().  If both $calling_method and $args is null, return
+   * the stored $this->_cache_key.
+   *
+   * @param string
+   * @param array
+   * @return string
+   */
+  protected function cache_key($calling_method = null, $args = null)
+  {
+    if (empty($calling_method) && empty($args))
+    {
+      if (!isset($this->_cache_key))
+      {
+        $this->_cache_key = 'NO CURRENT CACHE KEY';
+      }
+
+    }
+    else
+    {
+      $this->_cache_key = $calling_method . '-' . md5(serialize($args));
+    }
+
+    return $this->_cache_key;
+  }
+
+  /**
+   * sets $value into the cache
+   *
+   * Returns $value after setting it into the proper cache key element
+   * of $this->_custom_vars.
+   *
+   * @param mixed
+   * @param string
+   * @param array
+   * @return mixed
+   */
+  protected function cache_set($value, $calling_method = null, $args = null)
+  {
+    $this->_custom_vars[$this->cache_key($calling_method, $args)] = $value;
+    return $value;
+  }
+
+  /**
+   * gets a value from the cache
+   *
+   * Retrieve $value from $this->_custom_vars using the cache key
+   * returned by cache_key.  Returns if $the relevant element is set
+   *
+   * @param mixed (by reference)
+   * @param string
+   * @param array
+   * @return boolean
+   */
+  protected function cache_get(&$value, $calling_method = null, $args = null)
+  {
+    $key = $this->cache_key($calling_method, $args);
+    if (isset($this->_custom_vars[$key]))
+    {
+      $value = $this->_custom_vars[$key];
+      return true;
+    }
+
+    return false;
+  }
+
+  /**
    * checks if a given object exists and returns it's id.
    * If the parameter is not an instance of baseModel or any of it's descendants
    * it is concedered as a PK of some object and the function simply returns parameter's value.
@@ -592,123 +709,6 @@ class BaseModel extends CI_Model
   public function retain($property)
   {
     $this->_retain[$property] = true;
-  }
-
-  /**
-   * cache a value in $this->_custom_vars
-   *
-   * The calling method should be structured as follows:
-   *
-   * function cacheable($x, ...)
-   * {
-       $self = $this;
-       return $this->cache(__METHOD__, function($x) use ($self) {
-         <function body using $self instead of $this>
-       }, func_get_args());
-   * }
-   *
-   * $self is used instead of $this because the function body is an
-   * anonymous function instead of an anonymous method.
-   *
-   * $calling_method should be given by the magic constant __METHOD__,
-   * $function should be a closure, $args should be the result of
-   * func_get_args(), and $force is optional.  Set $force to true to
-   * override the cached value.
-   *
-   * If $onCache is a function, call it if cache succeeds.
-   *
-   * @param string
-   * @param closure
-   * @param array
-   * @param boolean
-   * @param closure
-   * @return mixed
-   */
-  protected function cache($calling_method, $function, $args, $force = false, $onCache = null)
-  {
-    $key = $this->cache_key($calling_method, $args);
-    if ((!$force) && isset($this->_custom_vars[$key]))
-    {
-      if (is_callable($onCache))
-      {
-        call_user_func_array($onCache, $args);
-      }
-
-      return $this->_custom_vars[$key];
-    }
-
-    $this->_custom_vars[$key] = call_user_func_array($function, $args);
-
-    return $this->_custom_vars[$key];
-  }
-
-  /**
-   * creates a cache key and stores it in $this->_cache_key
-   *
-   * Should be called with the magic constant __METHOD__ and
-   * func_get_args().  If both $calling_method and $args is null, return
-   * the stored $this->_cache_key.
-   *
-   * @param string
-   * @param array
-   * @return string
-   */
-  protected function cache_key($calling_method = null, $args = null)
-  {
-    if (empty($calling_method) && empty($args))
-    {
-      if (!isset($this->_cache_key))
-      {
-        $this->_cache_key = 'NO CURRENT CACHE KEY';
-      }
-
-    }
-    else
-    {
-      $this->_cache_key = $calling_method . '-' . md5(serialize($args));
-    }
-
-    return $this->_cache_key;
-  }
-
-  /**
-   * sets $value into the cache
-   *
-   * Returns $value after setting it into the proper cache key element
-   * of $this->_custom_vars.
-   *
-   * @param mixed
-   * @param string
-   * @param array
-   * @return mixed
-   */
-  protected function cache_set($value, $calling_method = null, $args = null)
-  {
-    $this->_custom_vars[$this->cache_key($calling_method, $args)] = $value;
-    return $value;
-  }
-
-  /**
-   * gets a value from the cache
-   *
-   * Retrieve $value from $this->_custom_vars using the cache key
-   * returned by cache_key.  Returns if $the relevant element is set
-   *
-   * @param mixed (by reference)
-   * @param string
-   * @param array
-   * @return boolean
-   */
-  protected function cache_get(&$value, $calling_method = null, $args = null)
-  {
-    $key = $this->cache_key($calling_method, $args);
-    if (isset($this->_custom_vars[$key]))
-    {
-      $value = $this->_custom_vars[$key];
-      return true;
-    }
-
-    return false;
   }
 
   /**
