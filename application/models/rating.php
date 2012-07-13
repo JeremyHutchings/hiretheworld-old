@@ -36,9 +36,12 @@ class Rating extends BaseModel
    *
    * @return array : stdClass (ratings)
    */
-  public function provider()
+  public static function provider()
   {
-    return $this->db->where('type', self::$_TYPES['provider'])->get($this->_table)->result();
+    $self = self::self(__CLASS__);
+    return self::scache(__METHOD__, function() use ($self) {
+      return $self->db->where('type', $self::$_TYPES['provider'])->get($self->_table)->result();
+    }, func_get_args());
   }
 
   /**
@@ -48,7 +51,10 @@ class Rating extends BaseModel
    */
   public function client()
   {
-    return $this->db->where('type', self::$_TYPES['client'])->get($this->_table)->result();
+    $self = self::self(__CLASS__);
+    return self::scache(__METHOD__, function() use ($self) {
+      return $self->db->where('type', $self::$_TYPES['client'])->get($self->_table)->result();
+    }, func_get_args());
   }
 
   /**
@@ -58,7 +64,10 @@ class Rating extends BaseModel
    */
   public function site()
   {
-    return $this->db->where('type', self::$_TYPES['site'])->get($this->_table)->result();
+    $self = self::self(__CLASS__);
+    return self::scache(__METHOD__, function() use ($self) {
+      return $self->db->where('type', $self::$_TYPES['site'])->get($self->_table)->result();
+    }, func_get_args());
   }
 
   /**
@@ -157,7 +166,10 @@ class Rating extends BaseModel
    */
   public static function providerRatings($user)
   {
-    return self::average(false, $user, 'pr');
+    $self = self::self(__CLASS__);
+    return self::scache(__METHOD__, function($user) use ($self) {
+      return $self::average(false, $user, 'pr');
+    }, func_get_args());
   }
 
   /**
@@ -169,7 +181,10 @@ class Rating extends BaseModel
    */
   public static function providerAverage($user)
   {
-    return self::average(true, $user, 'pr');
+    $self = self::self(__CLASS__);
+    return self::scache(__METHOD__, function($user) use ($self) {
+      return $self::average(true, $user, 'pr');
+    }, func_get_args());
   }
 
   /**
@@ -181,7 +196,10 @@ class Rating extends BaseModel
    */
   public static function clientRatings($user)
   {
-    return self::average(false, $user, 'cl');
+    $self = self::self(__CLASS__);
+    return self::scache(__METHOD__, function($user) use ($self) {
+      return $self::average(false, $user, 'cl');
+    }, func_get_args());
   }
 
   /**
@@ -193,7 +211,10 @@ class Rating extends BaseModel
    */
   public static function clientAverage($user)
   {
-    return self::average(true, $user, 'cl');
+    $self = self::self(__CLASS__);
+    return self::scache(__METHOD__, function($user) use ($self) {
+      return $self::average(true, $user, 'cl');
+    }, func_get_args());
   }
 
   /**
@@ -205,8 +226,12 @@ class Rating extends BaseModel
    */
   public static function overallAverage($user)
   {
-    return self::average(false, $user);
+    $self = self::self(__CLASS__);
+    return self::scache(__METHOD__, function($user) use ($self) {
+      return $self::average(false, $user);
+    }, func_get_args());
   }
+
   /**
    * returns detailed ratings for the user
    *
@@ -216,7 +241,10 @@ class Rating extends BaseModel
    */
   public static function overallRatings($user)
   {
-    return self::average(false, $user);
+    $self = self::self(__CLASS__);
+    return self::scache(__METHOD__, function($user) use ($self) {
+      return $self::average(false, $user);
+    }, func_get_args());
   }
 
   /**
