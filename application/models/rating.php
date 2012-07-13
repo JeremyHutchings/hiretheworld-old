@@ -304,7 +304,10 @@ class Rating extends BaseModel
    */
   public static function ratings($user, $source)
   {
-    return self::average(false, $user, null, $source, 0, null, false);
+    $self = self::self(__CLASS__);
+    return self::scache(__METHOD__, function($user, $source) use ($self) {
+      return $self::average(false, $user, null, $source, 0, null, false);
+    }, func_get_args());
   }
 
   /**
@@ -317,7 +320,10 @@ class Rating extends BaseModel
    */
   public static function score($user, $source, $project = null, $grouped = true)
   {
-    return self::average($grouped, $user, null, $source, $project);
+    $self = self::self(__CLASS__);
+    return self::scache(__METHOD__, function($user, $source, $project = null, $grouped = true) use ($self) {
+      return $self::average($grouped, $user, null, $source, $project);
+    }, func_get_args());
   }
 
   /**
