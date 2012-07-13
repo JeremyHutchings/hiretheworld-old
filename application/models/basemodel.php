@@ -88,6 +88,11 @@ class BaseModel extends CI_Model
     }
   }
 
+  /********************************************************************
+   * cache functions provide support for caching inside
+   * $this->_custom_vars
+   ********************************************************************/
+
   /**
    * cache a value in $this->_custom_vars
    *
@@ -203,6 +208,105 @@ class BaseModel extends CI_Model
     }
 
     return false;
+  }
+
+  /********************************************************************
+   * Static cache functions are the same as normal cache functions
+   * except that they cache in a static inside BaseModel instead of
+   * $this->_custom_vars.
+   *
+   * Cache is static _cache
+   ********************************************************************/
+  static $_scache = array();
+  static $_scache_key = 'NO CURRENT CACHE KEY';
+
+  /**
+   * see self::cache
+   */
+  protected static function scache($calling_method, $function, $args, $force = false)
+  {
+    $key = self::scache_key($calling_method, $args);
+    if ((!$force) && isset(self::$_scache[$key]))
+    {
+      return self::$_scache[$key];
+    }
+
+    self::$_scache[$key] = call_user_func_array($function, $args);
+
+    return self::$_scache[$key];
+  }
+
+  /**
+   * see self::cache_key
+   */
+  protected static function scache_key($calling_method = null, $args = null)
+  {
+    if ((!empty($calling_method)) || (!empty($args)))
+    {
+      self::$_scache_key = $calling_method . '-' . md5(serialize($args));
+    }
+
+    return self::$_scache_key;
+  }
+
+  /**
+   * see self::cache_set
+   */
+  protected function scache_set($value, $calling_method = null, $args = null)
+  {
+    self::$_scache[self::scache_key($calling_method, $args)] = $value;
+    return $value;
+  }
+
+  /**
+   * see self::cache_get
+   */
+  protected function scache_get(&$value, $calling_method = null, $args = null)
+  {
+    $key = self::scache_key($calling_method, $args);
+    if (isset(self::$_scache[$key]))
+    {
+      $value = self::$_scache[$key];
+      return true;
+    }
+
+    return false;
+  }
+
+  /**
+   * return a cached version of $class
+   *
+   * @param string (pass in __CLASS__)
+   * @return object
+   */
+  protected static function self($class)
+  {
+    static $cache = array();
+    if (!isset($cache[$class]))
+    {
+      $cache[$class] = new $class;
+    }
+
+    return $cache[$class];
+  }
+
+  /**
+   * return the value of $this->_table if it exists, but this method may
+   * be used in the static scope
+   *
+   * @param string (pass in __CLASS__)
+   * @return string
+   */
+  protected static function table($class)
+  {
+    static $cache = array();
+    if (!isset($cache[$class]))
+    {
+      $self = self::self($class);
+      $cache[$class] = (isset($self->_table)) ? $self->_table : null;
+    }
+
+    return $cache[$class];
   }
 
   /**
