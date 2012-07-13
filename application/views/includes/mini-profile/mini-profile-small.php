@@ -79,6 +79,8 @@
         <? endforeach ?>
       <? endif ?>
     </div>
+  <? else: ?>
+    <div class="skills span-7-5">&nbsp;</div>
   <? endif ?>
 
 </div>
