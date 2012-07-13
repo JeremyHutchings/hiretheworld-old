@@ -337,3 +337,19 @@
     $date->add(DateInterval::createFromDateString($offset . ' seconds'));
     return $date->format($format);
   }
+
+  /**
+   * convert time into database date format
+   */
+  function dbdate($time = null)
+  {
+    return (empty($time)) ? date('Y-m-d') : date('Y-m-d', $time);
+  }
+
+  /**
+   * convert time into database datetime format
+   */
+  function dbtime($time = null)
+  {
+    return (empty($time)) ? date('Y-m-d H:i:s') : date('Y-m-d H:i:s', $time);
+  }
