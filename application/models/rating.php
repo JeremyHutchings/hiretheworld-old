@@ -40,7 +40,7 @@ class Rating extends BaseModel
   {
     $self = self::self(__CLASS__);
     return self::scache(__METHOD__, function() use ($self) {
-      return $self->db->where('type', $self::$_TYPES['provider'])->get($self->_table)->result();
+      return get_instance()->db->where('type', $self::$_TYPES['provider'])->get($self->_table)->result();
     }, func_get_args());
   }
 
@@ -53,7 +53,7 @@ class Rating extends BaseModel
   {
     $self = self::self(__CLASS__);
     return self::scache(__METHOD__, function() use ($self) {
-      return $self->db->where('type', $self::$_TYPES['client'])->get($self->_table)->result();
+      return get_instance()->db->where('type', $self::$_TYPES['client'])->get($self->_table)->result();
     }, func_get_args());
   }
 
@@ -66,7 +66,7 @@ class Rating extends BaseModel
   {
     $self = self::self(__CLASS__);
     return self::scache(__METHOD__, function() use ($self) {
-      return $self->db->where('type', $self::$_TYPES['site'])->get($self->_table)->result();
+      return get_instance()->db->where('type', $self::$_TYPES['site'])->get($self->_table)->result();
     }, func_get_args());
   }
 
@@ -142,8 +142,8 @@ class Rating extends BaseModel
         JOIN summary_rating v ON r.id=v.rating_id
        WHERE v.user_id = $user_id $end";
 
-    $CI = &get_instance();
-    $ret = $CI->db->query($query)->result();
+    $ci = &get_instance();
+    $ret = $ci->db->query($query)->result();
 
     if ($getMax)
     {
@@ -333,13 +333,15 @@ class Rating extends BaseModel
    */
   public function rateProvider($user_id, $source_id, $site, $ratings)
   {
-    $res = $this->db->get_where('provider_ratings', array('source_id'=>$source_id, 'site'=>$site));
+    $ci = &get_instance();
+
+    $res = $ci->db->get_where('provider_ratings', array('source_id'=>$source_id, 'site'=>$site));
     $resarray = $res->result();
 
     if (empty($resarray))
     {
       foreach($ratings as $key=>$value)
-        $this->db->insert( 'provider_ratings', array( 'source_id'=>$source_id, 'rating_id'=>$key, 'value'=>$value, 'date'=>date('Y-m-d H:i:s'), 'site'=>$site ) );
+        $ci->db->insert( 'provider_ratings', array( 'source_id'=>$source_id, 'rating_id'=>$key, 'value'=>$value, 'date'=>date('Y-m-d H:i:s'), 'site'=>$site ) );
     }
  }
 
@@ -350,13 +352,15 @@ class Rating extends BaseModel
    */
   public function rateClient($user_id, $source_id, $site, $ratings)
   {
-    $res = $this->db->get_where('client_ratings', array('source_id'=>$source_id, 'site'=>$site));
+    $ci = &get_instance();
+
+    $res = $ci->db->get_where('client_ratings', array('source_id'=>$source_id, 'site'=>$site));
     $resarray = $res->result();
 
     if (empty($resarray))
     {
       foreach($ratings as $key=>$value)
-        $this->db->insert( 'client_ratings', array( 'source_id'=>$source_id, 'rating_id'=>$key, 'value'=>$value, 'date'=>date('Y-m-d H:i:s'), 'site'=>$site ) );
+        $ci->db->insert( 'client_ratings', array( 'source_id'=>$source_id, 'rating_id'=>$key, 'value'=>$value, 'date'=>date('Y-m-d H:i:s'), 'site'=>$site ) );
     }
   }
 
@@ -373,7 +377,7 @@ class Rating extends BaseModel
 
     foreach($ratings as $key=>$value)
     {
-      $this->db->insert( 'site_ratings', array( 'source_id'=>$source->id, 'rating_id'=>$key, 'value'=>$value, 'user_id'=>$user_id, 'date'=>date('Y-m-d H:i:s'), 'site'=>$site ) );
+      $ci->db->insert( 'site_ratings', array( 'source_id'=>$source->id, 'rating_id'=>$key, 'value'=>$value, 'user_id'=>$user_id, 'date'=>date('Y-m-d H:i:s'), 'site'=>$site ) );
     }
   }
 
