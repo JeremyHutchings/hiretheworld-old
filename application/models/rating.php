@@ -386,7 +386,10 @@ class Rating extends BaseModel
    */
   public static function numberOfReviews($user)
   {
-    return get_instance()->db->select('count( distinct project_id ) as cnt')->from('summary_rating')->where('user_id', $user->id)->get()->row()->cnt;
+    $self = self::self(__CLASS__);
+    return self::scache(__METHOD__, function($user) use ($self) {
+      return get_instance()->db->select('count( distinct project_id ) as cnt')->from('summary_rating')->where('user_id', $user->id)->get()->row()->cnt;
+    }, func_get_args());
   }
 
   public function validateChild()
