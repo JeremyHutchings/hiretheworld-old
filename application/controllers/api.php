@@ -44,7 +44,7 @@ class Api extends CI_Controller
    */
   public function call($action)
   {
-    $action = strtolower($action);
+    $action = mb_strtolower($action);
 
     // Check that we support this version of the client
     $version = $this->input->get_post('version');
@@ -297,9 +297,9 @@ class Api extends CI_Controller
     $windows = 'Virtual Office Updater/Windows';
     $osx = 'Virtual Office Updater/Mac OS X';
 
-    if(substr($_SERVER['HTTP_USER_AGENT'], 0, strlen($windows)) == $windows) // Windows
+    if(mb_substr($_SERVER['HTTP_USER_AGENT'], 0, mb_strlen($windows)) == $windows) // Windows
       $bucket = 'windows';
-    else if(substr($_SERVER['HTTP_USER_AGENT'], 0, strlen($osx)) == $osx) // Mac OS X
+    else if(mb_substr($_SERVER['HTTP_USER_AGENT'], 0, mb_strlen($osx)) == $osx) // Mac OS X
       $bucket = 'osx';
     else // X11 (Linux, BSD, Solaris, etc.) or non updater
       $bucket = 'x11';
