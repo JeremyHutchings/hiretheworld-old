@@ -153,6 +153,7 @@ class UserFilter extends BaseModel
     $tempUser = $ci->load->model_temp('HTW_User', true);
     if ($tempUser->read(array('user_name' => $user_name)))
     {
+      $filter_name = html_entity_decode($filter_name);
       if ($this->read(array('user_id' => $tempUser->id, 'name' => $filter_name)))
       {
         // successful load of a named user filter, so don't fall through
@@ -960,7 +961,7 @@ class UserFilter extends BaseModel
   }
 
   /**
-   * get list of all contest subcategories matched in this filter
+   * get list of all contest project types matched in this filter
    *
    * @return array
    */
@@ -1037,7 +1038,7 @@ class UserFilter extends BaseModel
   }
 
   /**
-   * get list of all job subcategories matched in this filter
+   * get list of all job categories matched in this filter
    *
    * @return array
    */
@@ -1070,34 +1071,7 @@ class UserFilter extends BaseModel
 
     }
 
-    // handle categories
-    $list = array();
-    foreach ($categories as $category_id => $subcategories)
-    {
-      if (!is_array($subcategories))
-      {
-        // handle subcategories
-        $tempCategory->read($category_id);
-        //$subdata = $tempCategory->subCategories(true);
-        $subdata = array();
-
-        foreach ($subdata as $subcategory)
-        {
-          $list[] = $subcategory->id;
-        }
-
-        continue;
-      }
-
-      // handle individual subcategories
-      foreach ($subcategories as $subcategory_id => $subcategory_value)
-      {
-        $list[] = $subcategory_id;
-      }
-
-    }
-
-    return $list;
+    return $categories;
   }
 
   /**
