@@ -49,7 +49,7 @@ class Rating extends BaseModel
    *
    * @return array : stdClass (ratings)
    */
-  public function client()
+  public static function client()
   {
     $self = self::self(__CLASS__);
     return self::scache(__METHOD__, function() use ($self) {
@@ -62,7 +62,7 @@ class Rating extends BaseModel
    *
    * @return array : stdClass (ratings)
    */
-  public function site()
+  public static function site()
   {
     $self = self::self(__CLASS__);
     return self::scache(__METHOD__, function() use ($self) {
@@ -331,7 +331,7 @@ class Rating extends BaseModel
    *
    * @param object $rating
    */
-  public function rateProvider($user_id, $source_id, $site, $ratings)
+  public static function rateProvider($user_id, $source_id, $site, $ratings)
   {
     $ci = &get_instance();
 
@@ -350,7 +350,7 @@ class Rating extends BaseModel
    *
    * @param object $rating
    */
-  public function rateClient($user_id, $source_id, $site, $ratings)
+  public static function rateClient($user_id, $source_id, $site, $ratings)
   {
     $ci = &get_instance();
 
@@ -371,7 +371,7 @@ class Rating extends BaseModel
    * @param array $ratings
    * @param integer $site
    */
-  function rateSite($user_id, $source, $site, $ratings)
+  public static function rateSite($user_id, $source, $site, $ratings)
   {
     $ci = &get_instance();
 
