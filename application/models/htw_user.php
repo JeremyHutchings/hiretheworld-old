@@ -1772,12 +1772,14 @@ class HTW_User extends BaseModel
           $row = $this->db->select('COUNT(*) AS count')->select('SUM(count * aamount) AS total')->select_max('date')->where('type', $type)->where("{$group}_id", $this->id)->get($table)->row();
           if (empty($row) || empty($row->count))
           {
+            $obj = new stdClass;
             $obj->count = 0;
             $obj->total = 0;
             $obj->date = 0;
           }
           else
           {
+            $obj = new stdClass;
             $obj->count = $row->count;
             $obj->total = $row->total;
             $obj->date = $row->date;
@@ -1789,6 +1791,7 @@ class HTW_User extends BaseModel
           $fr = $this->bpEarnStats($group, 'f');
           $dt = $this->bpEarnStats($group, 'd');
 
+          $obj = new stdClass;
           $obj->count = $fr->count + $dt->count;
           $obj->total = $fr->total + $dt->total;
           $obj->date = max($fr->date, $dt->date);
