@@ -1232,7 +1232,7 @@ class Job extends BaseProject
     $rating = new stdClass();
     $rating->user_name = $CI->htw_user->user_name;
 
-    $rating->score = rating::average(false, $user_id, null, $assignment_id, $this->id);
+    $rating->score = rating::average(false, $user_id, null, $CI->assignment, $this->id);
 
     $rating->comment = $CI->comment->feedbackComments($assignment_id, config_item('sites')->freelance, $user_type);
     if (is_object($rating->comment))
