@@ -15,7 +15,13 @@
     ?>
     <div class="design-wrapper">
       <div class="design" >
-        <img src="<?= $entry->file()->thumb() ?>" style="width: <?= $width ?>px;" class="project-thumb">
+        <div class="thumbs" style="display: inline-block;">
+          <img src="<?= $entry->file()->thumb() ?>" style="width: <?= $width ?>px;" class="project-thumb">
+          <? for($i = 1; $i < count($entries); $i++ ) : ?>
+            <? $entry = $entryObject->load($entries[$i]); ?>
+            <img src="<?= $entry->file()->thumb() ?>" style="width: 250px;" class="cycle runner-up hidden">
+          <? endfor ?>
+        </div>
         <div class="project-info hidden">
           <b>Contest Type:</b> <?= $project->projectType()->name ?><br/>
           <b>Cost:</b> <?= money($project->combinedPrizeAmounts(), true) ?><br/>
@@ -23,10 +29,6 @@
           <b>Description: </b><br />
           <?= $project->public_description ?>
           <br />
-          <? for($i = 1; $i < 4; $i++ ) : ?>
-            <? $entry = $entryObject->load($entries[$i]); ?>
-            <img src="<?= $entry->file()->thumb() ?>" style="width: 60px;">
-          <? endfor ?>
         </div>
         <div class="project-name">
           <?= $project->organization_name ?>
