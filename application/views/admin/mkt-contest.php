@@ -60,7 +60,6 @@
               </div>
               <? endforeach ?>
               <br/>
-              <p><?= $project->public_description ?></p>
               <? $leftquestions = $project->briefQuestions(0); ?>
               <? foreach( $leftquestions as $question ): ?>
                 <? if( $project->getAnswer($question->id ) != null): ?>
