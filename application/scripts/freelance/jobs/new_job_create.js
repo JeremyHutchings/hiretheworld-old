@@ -449,7 +449,9 @@ $(function() {
   // Every time something inside the job form changes, save the changes
   // unless there is a nosave class on the field
   $('input:not(.nosave, :hidden), textarea:not(.nosave, :hidden), select:not(.nosave, :hidden)', '#job-form').live('change', function(ev) {
-    saveJob();
+    if(!$(this).parent().hasClass('search-field')) {
+      saveJob();
+    }
   });
 
   $('select[id="choose_job_type"]').change();

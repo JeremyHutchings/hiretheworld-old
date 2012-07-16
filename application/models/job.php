@@ -2054,4 +2054,18 @@ class Job extends BaseProject
     $ci->load->model_only('socialincentive');
     return count( socialincentive::forJob($this) ) > 0;
   }
+
+  /**
+  * Returns an array of this job's skills in the format of the browse people/project page
+  * array[category_id][skill_id] = skill_id
+  */
+  public function browseSkills()
+  {
+    $job_skills = array();
+    foreach ($this->skills() as $skill) {
+      if(!empty($skill->category_id))
+        $job_skills[$skill->category_id][$skill->id] = $skill->id;
+    }
+    return $job_skills;
+  }
 }
