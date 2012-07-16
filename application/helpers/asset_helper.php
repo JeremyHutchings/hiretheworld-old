@@ -180,6 +180,11 @@ function get_assets($path)
       $assets['scripts'] = array('designtourney/projects/example-contests.js');
       $assets['category'] = 'examples';
       break;
+    case 'projects/examples':
+      $assets['style_sheets'] = array_merge($viewCSS, array('designtourney/examples.css', 'HTW/portal.css', 'HTW/pagination.css'));
+      $assets['scripts'] = array('jquery/jquery.infinitescroll.min.js', 'jquery/jquery.masonry.min.js', 'designtourney/projects/examples.js');
+      $assets['category'] = 'examples';
+      break;
     case 'hotornot/preview':
       $assets['style_sheets'] = array_merge($viewCSS , array('designtourney/hon_entries.css', 'designtourney/hon_preview.css',  'HTW/pagination.css'));
       $assets['scripts'] = array('HTW/form-helper.js','HTW/validate.js', 'jquery/modal.js', 'jquery/rating.js', 'HTW/expander.js', 'designtourney/hotornot/entries.js', 'designtourney/hotornot/preview.js');
