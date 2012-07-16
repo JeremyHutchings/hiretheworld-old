@@ -27,7 +27,6 @@ foreach my $line (@lines)
 
     if (grep $_ eq $field, @ARGV)
     {
-      print "found $field\n";
       if ($symbol =~ /^|/)
       {
         $multi = 1;
