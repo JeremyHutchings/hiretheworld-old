@@ -182,7 +182,7 @@ function get_assets($path)
       break;
     case 'projects/examples':
       $assets['style_sheets'] = array_merge($viewCSS, array('designtourney/examples.css', 'HTW/portal.css', 'HTW/pagination.css'));
-      $assets['scripts'] = array('jquery/jquery.infinitescroll.min.js', 'jquery/jquery.masonry.min.js', 'designtourney/projects/examples.js');
+      $assets['scripts'] = array('jquery/jquery.cycle.all.js', 'jquery/jquery.infinitescroll.min.js', 'jquery/jquery.masonry.min.js', 'designtourney/projects/examples.js');
       $assets['category'] = 'examples';
       break;
     case 'hotornot/preview':

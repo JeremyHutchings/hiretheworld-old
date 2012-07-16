@@ -1,11 +1,14 @@
 $(function()
 {
-  $('#designs').masonry(
+  $('#designs').imagesLoaded(function()
   {
-    itemSelector: '.design-wrapper',
-    columnWidth:  5,
-    isAnimated: true,
-    cornerStampSelector: '.filters'
+    $('#designs').masonry(
+    {
+      itemSelector: '.design-wrapper',
+      columnWidth:  5,
+      isAnimated: true,
+      cornerStampSelector: '.filters'
+    });
   });
 
   $('#designs').infinitescroll(
@@ -31,10 +34,9 @@ $(function()
   {
     // Re-structure other bricks
     var clone = el.clone();
-    console.log(clone.outerWidth(true));
-    console.log(clone.outerHeight(true));
 
     clone.css({width: '500px', display: 'none'});
+    clone.find('.thumbs').css({width: '250px', height: '250px'});
     clone.find('.project-thumb').css({width: '250px', height: '250px'});
     clone.find('.project-info').show();
 
@@ -42,9 +44,6 @@ $(function()
     var final_width = clone.outerWidth(true);
     var final_height = clone.outerHeight(true);
     clone.remove();
-
-    // console.log(final_width);
-    // console.log(final_height);
 
     var wrapper = el.parent();
     wrapper.css({width: final_width, height: final_height});
@@ -54,14 +53,13 @@ $(function()
     var info = el.find('.project-info');
 
     el.addClass('expand');
+    el.find('.thumbs').css({width: '250px', height: '250px'});
 
     info.fadeIn('fast');
 
     el.animate(
     {
       width: '500px'
-    }, function() {
-      $('#designs').masonry( 'reload' );
     });
 
     img.data('old-w', img.width());
@@ -71,6 +69,12 @@ $(function()
     {
       width: '250px',
       height: '250px'
+    }, function()
+    {
+      el.find('.thumbs').cycle(
+      {
+        timeout: 2000
+      });
     });
   }
 
@@ -82,7 +86,9 @@ $(function()
     // Re-structure other bricks
     var clone = el.clone();
     clone.css({width: '250px', display: 'none'});
-    clone.find('.project-thumb').css({width: img.data('old-w'), width: img.data('old-h')});
+    clone.find('.thumbs').css({width: img.data('old-w'), height: img.data('old-h')});
+    clone.find('.project-thumb').css({width: img.data('old-w'), height: img.data('old-h')});
+    clone.find('.cycle').hide();
     clone.find('.project-info').hide();
 
     $('body').append(clone);
@@ -90,16 +96,14 @@ $(function()
     var final_height = clone.outerHeight(true);
     clone.remove();
 
-    console.log(final_width);
-    console.log(final_height);
-
     var wrapper = el.parent();
     wrapper.css({width: final_width, height: final_height});
     $('#designs').masonry( 'reload' );
 
     img.css(
     {
-      float: 'none'
+      float: 'none',
+      opacity: 1
     });
 
     info.fadeOut('fast');
@@ -109,11 +113,16 @@ $(function()
     el.animate(
     {
       width: '250px'
-    }, function() {
-
-      $('#designs').masonry( 'reload' );
     });
 
+    el.find('.thumbs').cycle('destroy').css({width: img.data('old-w'), height: img.data('old-h')});
+    el.find('.cycle').each(function()
+    {
+      $(this).hide();
+    });
+
+    // make sure img is not made hidden by Cycle
+    img.show();
     img.animate(
     {
       width: img.data('old-w'),

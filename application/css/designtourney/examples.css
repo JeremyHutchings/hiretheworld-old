@@ -1,7 +1,8 @@
-.design-wrapper
+/*.design-wrapper
 {
   overflow: hidden;
 }
+*/
 
 .design,
 .filters
@@ -18,6 +19,10 @@
   cursor: pointer;
 }
 
+.design .thumbs
+{
+  float: none;
+}
 
 .design .project-thumb
 {
@@ -27,6 +32,16 @@
   border: 1px solid #CCC;
 }
 
+.design .runner-up:after
+{
+  content: "";
+  background: url("/mkt/images/how-it-works/runner-up.png") no-repeat;
+  width: 78px;
+  height: 77px;
+  position: absolute;
+  top: 0;
+  right: 0;
+}
 .project-name
 {
   float: left;
