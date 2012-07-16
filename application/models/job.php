@@ -1199,58 +1199,6 @@ class Job extends BaseProject
   }
 
   /*******************************************************************
-   * FEEDBACK AND RATINGS
-   *******************************************************************/
-
-  /**
-   * returns the detailed feedback score for the given user on the current project
-   *
-   * @param {id} $user_id :
-   *
-   * @return array
-   */
-  public function feedback( $user_id, $assignment_id )
-  {
-    if( !$this->exists() )
-      return false;
-    $CI = &get_instance();
-    $CI->load->model('htw_user', 'htw_user', true);
-    $CI->load->model('comment', 'comment', true);
-    $CI->load->model('assignment', 'assignment', true);
-    $CI->assignment->read($assignment_id);
-    $ratings = array();
-    if( $this->owner_id == $user_id )
-    {
-      $user_type = 'client';
-      $CI->htw_user->read($CI->assignment->provider_id);
-    }
-    else
-    {
-      $user_type = 'provider';
-      $CI->htw_user->read($CI->assignment->client()->id);
-    }
-    $rating = new stdClass();
-    $rating->user_name = $CI->htw_user->user_name;
-
-    $rating->score = rating::average(false, $user_id, null, $CI->assignment, $this->id);
-
-    $rating->comment = $CI->comment->feedbackComments($assignment_id, config_item('sites')->freelance, $user_type);
-    if (is_object($rating->comment))
-      $rating->comment = $rating->comment->body; // extracting the comment string from the comment object
-    else $rating->comment = null;
-
-    $ratings[] = $rating;
-    unset($rating);
-    if ( count($ratings) < 1) // If no one has been hired for the job, this brings up an empty feedback display
-    {
-      $rating->score = 0;
-      $ratings[] = $rating;
-      unset($rating);
-    }
-    return $ratings;
-  }
-
-  /*******************************************************************
    * ACTIONS
    *******************************************************************/
   /**

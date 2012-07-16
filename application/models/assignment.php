@@ -1312,7 +1312,36 @@ class Assignment extends BaseProject
 
   public function feedback($user_id, $source_id)
   {
-    return $this->job()->feedback($user_id, $source_id);
+    if( !$this->exists() )
+      return false;
+
+    $ci = &get_instance();
+    $comment = $ci->load->model_only('comment');
+
+    $htw_user = $ci->load->model_temp('htw_user', true);
+    $assignment = $ci->load->model_temp('assignment', true);
+
+    $assignment->read($source_id);
+    if( $this->job()->owner_id == $user_id )
+    {
+      $user_type = 'client';
+      $htw_user->read($assignment->provider_id);
+    }
+    else
+    {
+      $user_type = 'provider';
+      $htw_user->read($assignment->client()->id);
+    }
+
+    $rating = new stdClass();
+    $rating->user_name = $htw_user->user_name;
+    $rating->score = rating::average(false, $user_id, null, $assignment);
+
+    // extracting the comment string from the comment object
+    $rating->comment = Comment::feedbackComments($source_id, config_item('sites')->freelance, $user_type);
+    $rating->comment = (is_object($rating->comment)) ? $rating->comment->body : null;
+
+    return array($rating);
   }
 
   /**
@@ -1324,8 +1353,8 @@ class Assignment extends BaseProject
    */
   public function feedbackScore($userType)
   {
-    $CI = &get_instance();
-    $CI->load->model('rating', 'rating', true);
+    $ci = &get_instance();
+    $ci->load->model('rating', 'rating', true);
     if ($userType == 'client' or $userType == 'cl')
     {
       return rating::score($this->job()->owner_id, $this);
@@ -1349,8 +1378,8 @@ class Assignment extends BaseProject
    */
   public function feedbackRatings($userType)
   {
-    $CI = &get_instance();
-    $CI->load->model('rating', 'rating', true);
+    $ci = &get_instance();
+    $ci->load->model('rating', 'rating', true);
 
     if ($userType == 'client' or $userType == 'cl')
     {
