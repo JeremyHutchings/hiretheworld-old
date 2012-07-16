@@ -211,3 +211,8 @@ div.mkt-header {
   margin-bottom: 5px;
   line-height: 0.8;
 }
+
+.toolbar li a.disabled-edit {
+  color:#7F7F7F;
+  text-decoration: none;
+}
