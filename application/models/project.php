@@ -1988,6 +1988,7 @@ class Project extends BaseProject
     }
     if ( count($ratings) < 1) // If winners have not been chosen
     {
+      $rating = new stdClass;
       $rating->score = 0; // Sets a 0-scored rating
       $ratings[] = $rating; // Set one feedback display for each prize
       unset($rating);
