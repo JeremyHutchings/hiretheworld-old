@@ -1179,7 +1179,7 @@ class Notification extends BaseModel
       $this->read = 0;
       $this->deleted = 0;
       $this->site = config_item('sites')->$site;
-      $this->date = date('Y-m-d H:i:s');
+      $this->date = dbtime();
       if( isset($data['source_id']) ) $this->source_id = $data['source_id'];
 
       $this->user_id = $userId;
@@ -1748,7 +1748,7 @@ class Notification extends BaseModel
       $sender->logClassMessage(HTW_User::$_LOG_TYPES['employer_sent_counter_offer'], json_encode(array('job_id' => $application->job()->id)));
     }
 
-    $now = new DateTime(date('Y-m-d H:i:s'));
+    $now = new DateTime(dbtime());
     $expiry = new DateTime($latest_terms->expiry_date);
     $time_diff = $expiry->diff($now);
 

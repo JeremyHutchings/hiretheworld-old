@@ -82,11 +82,11 @@ class Revenue_Chart_Data extends BaseModel
                   $dt=>0,
                   $ic=>0
                 ),
-              'name'=>date('Y-m-d', add_date($i, 'day', strtotime($startDate)))
+              'name'=>dbdate(add_date($i, 'day', strtotime($startDate)))
             );
         foreach($query as $data)
         {
-          if(date('Y-m-d', add_date($i, 'day', strtotime($startDate))) == date('Y-m-d', strtotime($data->last_rated)))
+          if(dbdate(add_date($i, 'day', strtotime($startDate))) == dbdate(strtotime($data->last_rated)))
           {
             $ci->project->read($data->id);
             $amount = $ci->project->amount();
@@ -115,7 +115,7 @@ class Revenue_Chart_Data extends BaseModel
           $revenue = $this->payment->amount;
           $income = $this->assignment->fee( $this->payment ) ;
           $count++;
-          if(date('Y-m-d', add_date($i, 'day', strtotime($startDate))) == date('Y-m-d', strtotime($this->payment->date)))
+          if(dbdate(add_date($i, 'day', strtotime($startDate))) == dbdate(strtotime($this->payment->date)))
           {
             $dataObject['revenue']['total'] += $revenue;
             $dataObject['income']['total'] += $income;
@@ -136,7 +136,7 @@ class Revenue_Chart_Data extends BaseModel
             break;
           case 'week':
             $end = $data->end_week;
-            $endName = 'Week of '.date('Y-m-d', add_date($counter, 'week', strtotime($startDate)));
+            $endName = 'Week of '.dbdate(add_date($counter, 'week', strtotime($startDate)));
             break;
         }
         if ($prevCount != $end)
@@ -172,7 +172,7 @@ class Revenue_Chart_Data extends BaseModel
                   $revenue = $this->payment->amount;
                   $income = $this->assignment->fee( $this->payment ) ;
                   $count++;
-                  if(strtotime(date('Y-m-d', add_date($counter, 'week', strtotime($startDate)))) <= strtotime(date('Y-m-d', strtotime($this->payment->date))) && strtotime(date('Y-m-d', add_date($counter+1, 'week', strtotime($startDate)))) >= strtotime(date('Y-m-d', strtotime($this->payment->date))))
+                  if(strtotime(dbdate(add_date($counter, 'week', strtotime($startDate)))) <= strtotime(dbdate(strtotime($this->payment->date))) && strtotime(dbdate(add_date($counter+1, 'week', strtotime($startDate)))) >= strtotime(dbdate(strtotime($this->payment->date))))
                   {
                     $dataObject['revenue']['total'] += $revenue;
                     $dataObject['income']['total'] += $income;
@@ -243,7 +243,7 @@ class Revenue_Chart_Data extends BaseModel
         }
         else
         {
-          if(strtotime(date('Y-m-d', add_date($counter+1, 'week', strtotime($startDate)))) <= strtotime(date('Y-m-d', strtotime($this->payment->date))) && strtotime(date('Y-m-d', add_date($counter+2, 'week', strtotime($startDate)))) >= strtotime(date('Y-m-d', strtotime($this->payment->date))))
+          if(strtotime(dbdate(add_date($counter+1, 'week', strtotime($startDate)))) <= strtotime(dbdate(strtotime($this->payment->date))) && strtotime(dbdate(add_date($counter+2, 'week', strtotime($startDate)))) >= strtotime(dbdate(strtotime($this->payment->date))))
           {
             $dataObject['revenue']['total'] += $revenue;
             $dataObject['income']['total'] += $income;

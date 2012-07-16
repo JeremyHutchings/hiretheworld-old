@@ -337,8 +337,8 @@ class Payment extends BaseModel
       $name = $index.'_model';
       $CI = &get_instance();
       $CI->load->model('payment', $name, true);
-      $debits = $this->source()->job()->owner()->debits($this->source()->job()->owner()->registration_date, date('Y-m-d H:i:s'), 0);
-      $amount = $this->source()->job()->owner()->totalCredits($this->source()->job()->owner()->registration_date, date('Y-m-d H:i:s'), 1) + $this->source()->job()->owner()->totalDebits($this->source()->job()->owner()->registration_date, date('Y-m-d H:i:s'), 1);
+      $debits = $this->source()->job()->owner()->debits($this->source()->job()->owner()->registration_date, dbtime(), 0);
+      $amount = $this->source()->job()->owner()->totalCredits($this->source()->job()->owner()->registration_date, dbtime(), 1) + $this->source()->job()->owner()->totalDebits($this->source()->job()->owner()->registration_date, dbtime(), 1);
       foreach( $debits as $debit )
       {
         $CI->$name->load($debit);
@@ -361,8 +361,8 @@ class Payment extends BaseModel
       $name = $index.'_model';
       $CI = &get_instance();
       $CI->load->model('payment', $name, true);
-      $debits = $this->source()->provider()->debits($this->source()->provider()->registration_date, date('Y-m-d H:i:s'), 0);
-      $amount = $this->source()->provider()->totalCredits($this->source()->provider()->registration_date, date('Y-m-d H:i:s'), 1) + $this->source()->provider()->totalDebits($this->source()->provider()->registration_date, date('Y-m-d H:i:s'), 1);
+      $debits = $this->source()->provider()->debits($this->source()->provider()->registration_date, dbtime(), 0);
+      $amount = $this->source()->provider()->totalCredits($this->source()->provider()->registration_date, dbtime(), 1) + $this->source()->provider()->totalDebits($this->source()->provider()->registration_date, dbtime(), 1);
       foreach( $debits as $debit )
       {
         $CI->$name->load($debit);
@@ -386,8 +386,8 @@ class Payment extends BaseModel
       $name = $index.'_model';
       $CI = &get_instance();
       $CI->load->model('payment', $name, true);
-      $debits = $this->source()->owner()->debits($this->source()->owner()->registration_date, date('Y-m-d H:i:s'), 0);
-      $amount = $this->source()->owner()->totalCredits($this->source()->owner()->registration_date, date('Y-m-d H:i:s'), 1) + $this->source()->owner()->totalDebits($this->source()->owner()->registration_date, date('Y-m-d H:i:s'), 1);
+      $debits = $this->source()->owner()->debits($this->source()->owner()->registration_date, dbtime(), 0);
+      $amount = $this->source()->owner()->totalCredits($this->source()->owner()->registration_date, dbtime(), 1) + $this->source()->owner()->totalDebits($this->source()->owner()->registration_date, dbtime(), 1);
       foreach( $debits as $debit )
       {
         $CI->$name->load($debit);

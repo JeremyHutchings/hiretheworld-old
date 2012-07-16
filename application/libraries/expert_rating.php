@@ -83,7 +83,7 @@
       $time = (is_null($time)) ? time() : $time;
     
       // format time as e.g. 2006-04-19T14:05:11Z
-      $time_str = gmdate('Y-m-d', $time) . 'T' . gmdate('H:i:s', $time) . 'Z';
+      $time_str = dbgmdate($time) . 'T' . gmdate('H:i:s', $time) . 'Z';
     
       $msg = "$partner_id,$user_id,$test_id,$return_url,$time_str";
     

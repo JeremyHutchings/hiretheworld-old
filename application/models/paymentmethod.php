@@ -290,7 +290,7 @@ class PaymentMethod extends BaseModel
     else $owner_id = $owner;
 
     $ret = $this->read(array(
-      'expired >'  => date('Y-m-d'),
+      'expired >'  => dbdate(),
       'user_id = ' => $owner_id,
       'deleted = ' => 0,
       'primary = ' => 1
@@ -329,7 +329,7 @@ class PaymentMethod extends BaseModel
     {
       $this->type = $type;
       $this->user_id = $owner_id;
-      $this->date = date('Y-m-d H:i:s');
+      $this->date = dbtime();
       $this->status = self::$_STATUSES['active'];
       $this->verification_amount = -1;
       $this->ratio_amt_1 = null;
@@ -424,7 +424,7 @@ class PaymentMethod extends BaseModel
    */
   public function isExpired()
   {
-    return (($this->status == self::$_STATUSES['expired']) || (date('Y-m-d') >= $this->expired));
+    return (($this->status == self::$_STATUSES['expired']) || (dbdate() >= $this->expired));
   }
 
   /**
@@ -492,7 +492,7 @@ class PaymentMethod extends BaseModel
   public function markPrimary()
   {
     $this->primary = 1;
-    $this->date = date('Y-m-d H:i:s');
+    $this->date = dbtime();
     $this->save();
 
     // Make sure all other payment methods that belong to this user are NOT primary
@@ -507,7 +507,7 @@ class PaymentMethod extends BaseModel
   public function markVerified()
   {
     $this->status = self::$_STATUSES['active'];
-    $this->date = date('Y-m-d H:i:s');
+    $this->date = dbtime();
     $this->save();
 
     // Remove subscription for unverified payment methods
@@ -526,7 +526,7 @@ class PaymentMethod extends BaseModel
   {
     $this->primary = 1;
     $this->status = self::$_STATUSES['active'];
-    $this->date = date('Y-m-d H:i:s');
+    $this->date = dbtime();
     $this->save();
 
     // Remove subscription for unverified payment methods
@@ -730,7 +730,7 @@ class PaymentMethod extends BaseModel
    */
   public function calculateExpiredField($month, $year)
   {
-    return date('Y-m-d', strtotime("20{$year}-{$month}-01 first day of next month"));
+    return dbdate(strtotime("20{$year}-{$month}-01 first day of next month"));
   }
 
   /**
@@ -760,7 +760,7 @@ class PaymentMethod extends BaseModel
       $this->user_id = $owner_id;
 
       $this->date = (array_key_exists('trnDate', $result)) ? strtotime($result['trnDate']) : time();
-      $this->date = date('Y-m-d H:i:s', $this->date);
+      $this->date = dbtime($this->date);
 
       $this->primary = ($this->db->where(array('user_id'=>$this->user_id, 'primary'=>1, 'deleted'=>0))->get($this->_table)->num_rows() == 0);
       $this->primary = ($this->primary) ? 1 : 0;
@@ -816,7 +816,7 @@ class PaymentMethod extends BaseModel
     $this->ratio_amt_1 = null;
     $this->ratio_amt_2 = null;
 
-    $this->date = date('Y-m-d H:i:s');
+    $this->date = dbtime();
     $this->status = 0;
 
     $this->primary = 0;
@@ -960,7 +960,7 @@ class PaymentMethod extends BaseModel
       if ( $this->primary )
       {
         $this->db->update('payment_methods', array('primary'=>0), array('user_id'=>$this->user_id));
-        $this->db->limit(1)->where('expired >=', date('Y-m-d'))->where('status !=', self::$_STATUSES['expired'])->update('payment_methods', array('primary'=>1), array('user_id'=>$this->user_id, 'deleted'=>0, 'external'=>0, 'status !='=>self::$_STATUSES['unverified']));
+        $this->db->limit(1)->where('expired >=', dbdate())->where('status !=', self::$_STATUSES['expired'])->update('payment_methods', array('primary'=>1), array('user_id'=>$this->user_id, 'deleted'=>0, 'external'=>0, 'status !='=>self::$_STATUSES['unverified']));
       }
 
       // Remove subscription for unverified payment methods
@@ -1275,7 +1275,7 @@ class PaymentMethod extends BaseModel
 
     $ci = &get_instance();
     $ci->db->insert('payment_method_tries', array(
-      'modified' => date('Y-m-d H:i:s'),
+      'modified' => dbtime(),
       'payment_method_id' => $this->id,
       'ratio_amt_1' => $amount1,
       'ratio_amt_2' => $amount2
@@ -1539,7 +1539,7 @@ class PaymentMethod extends BaseModel
     $ci = &get_instance();
     return
       $ci->db
-        ->where('expired <=', date('Y-m-d'))
+        ->where('expired <=', dbdate())
         ->where('status !=', self::$_STATUSES['expired'])
         ->where('external', 0)
         ->where('deleted', 0)
@@ -1567,7 +1567,7 @@ class PaymentMethod extends BaseModel
     $ci = &get_instance();
     return
       $ci->db
-        ->where('expired <=', date('Y-m-d', strtotime("$days days")))
+        ->where('expired <=', dbdate(strtotime("$days days")))
         ->where('status', self::$_STATUSES['active'])
         ->where('external', 0)
         ->where('deleted', 0)

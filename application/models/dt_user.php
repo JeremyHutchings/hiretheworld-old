@@ -47,7 +47,7 @@ class DT_User extends HTW_User {
       if( $day == $last )
         $last = strtotime('Last '.$text_day.' '.$time);
     }
-    return date('Y-m-d H:i:s', $last);
+    return dbtime($last);
   }
 
   /**
@@ -507,7 +507,7 @@ class DT_User extends HTW_User {
   {
     if( $this->watches($project) )
     {
-      $this->db->update('dt_projects_watchers', array('last_visit'=>date('Y-m-d H:i:s')), array('project_id'=>$project->id, 'designer_id'=>$this->id));
+      $this->db->update('dt_projects_watchers', array('last_visit'=>dbtime()), array('project_id'=>$project->id, 'designer_id'=>$this->id));
     }
   }
 
@@ -519,7 +519,7 @@ class DT_User extends HTW_User {
   public function watch($project)
   {
     $this->db->delete( 'dt_projects_watchers', array( 'project_id'=>$project->id, 'designer_id'=>$this->id ) );
-    $this->db->insert( 'dt_projects_watchers', array('project_id'=>$project->id, 'designer_id'=>$this->id, 'last_visit'=>date('Y-m-d H:i:s')) );
+    $this->db->insert( 'dt_projects_watchers', array('project_id'=>$project->id, 'designer_id'=>$this->id, 'last_visit'=>dbtime()) );
   }
 
   /**
@@ -549,7 +549,7 @@ class DT_User extends HTW_User {
   {
     if ( $daily )
     {
-      $last_24_hours = date( 'Y-m-d H:i:s', strtotime('-24 hours') );
+      $last_24_hours = dbtime(strtotime('-24 hours') );
       $this->db->where( array( 'date >=' => $last_24_hours ) );
     }
     $this->db->where( array(  'designer_id' => $this->id,
@@ -576,7 +576,7 @@ class DT_User extends HTW_User {
       ->where('categories.type', category::$_TYPES['dt_project'])
       ->where('dt_projects.start_date >=', $this->lastNotified())
       ->where('dt_projects.status', project::$_STATUS['Open'])
-      ->where('ADDDATE(dt_projects.start_date, dt_projects.length) >', date('Y-m-d H:i:s'))
+      ->where('ADDDATE(dt_projects.start_date, dt_projects.length) >', dbtime())
       ->where('dt_projects.deleted', 0)
       ->order_by('end_date', 'desc')
       ->get('dt_projects')

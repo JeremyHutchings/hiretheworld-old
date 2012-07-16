@@ -81,7 +81,7 @@ class Home extends CI_Controller {
       $data['applications'] = array();
       $data['contests'] = array();
 
-      $data['now'] = date('Y-m-d H:i:s', now());
+      $data['now'] = dbtime(now());
 
       // Contests
       $data['cl_contests'] = $this->project->get(array('status' => array('Open', 'Wrap Up', 'Moderation', 'Draft'), 'owner_id' => $this->auth_user->id, 'deleted' => 0), array('end_date' => 'DESC'), 5);

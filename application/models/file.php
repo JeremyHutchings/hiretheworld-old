@@ -672,7 +672,7 @@ class File extends BaseModel
     $this->type = $purpose->id;
     $this->source_id = $sourceId;
     $this->owner_id = $this->auth_user->id;
-    $this->date = date('Y-m-d H:i:s');
+    $this->date = dbtime();
     $this->name =  preg_replace('/[^a-zA-Z0-9_\-\.~\/]+/', '_', $file_data['orig_name']);
     $this->hashed_name = $file_data['file_name'];
     $this->temp_path =  $file_data['full_path'];

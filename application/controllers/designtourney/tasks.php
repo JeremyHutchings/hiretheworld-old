@@ -22,8 +22,8 @@ class Tasks extends CI_Controller {
       return;
     $this->load->model('project', 'project', true);
     $this->load->model('dt_user', 'user', true);
-    $start_time = date( 'Y-m-d H:i:s', strtotime('-1 hour') );
-    $end_time = date( 'Y-m-d H:i:s');
+    $start_time = dbtime(strtotime('-1 hour') );
+    $end_time = dbtime();
     $projects = $this->project->get( array('status'=>project::$_STATUS['Open']) );
     $processed_objects = 0;
     foreach( $projects as $project )

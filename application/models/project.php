@@ -318,7 +318,7 @@ class Project extends BaseProject
     if( isset($this->start_date) )
       $date = $this->start_date;
     else
-      $date = date('Y-m-d');
+      $date = dbdate();
     $features =
       $this->db
       ->select('features_available.id, code, name, can_edit, price, default, description')
@@ -789,7 +789,7 @@ class Project extends BaseProject
       if( is_numeric($project_type_id) )
         $conditions['project_type_id'] = $project_type_id;
       if( $status == 'open' )
-        $conditions['ADDDATE(dt_projects.start_date, dt_projects.length) >'] = date('Y-m-d H:i:s');
+        $conditions['ADDDATE(dt_projects.start_date, dt_projects.length) >'] = dbtime();
       if ( is_numeric($category_type) )
         $conditions['categories.type'] = $category_type;
       $this->$index = $this->get( $conditions, array('active'=>'desc', 'sort'=>'asc') );
@@ -819,7 +819,7 @@ class Project extends BaseProject
       if( is_numeric($project_type_id) )
         $conditions['project_type_id'] = $project_type_id;
       if( $status == 'open' )
-        $conditions['ADDDATE(dt_projects.start_date, dt_projects.length) >'] = date('Y-m-d H:i:s');
+        $conditions['ADDDATE(dt_projects.start_date, dt_projects.length) >'] = dbtime();
       if( is_numeric($category_type) )
       {
         $this->db->join('dt_project_types', 'dt_project_types.id = dt_projects.project_type_id');
@@ -862,7 +862,7 @@ class Project extends BaseProject
    */
   public function active($order_by = array('dt_projects.id'=>'asc'))
   {
-    return $this->get( array('ADDDATE(dt_projects.start_date, dt_projects.length) >='=>date('Y-m-d H:i:s'), 'start_date <='=>date('Y-m-d H:i:s')), $order_by);
+    return $this->get( array('ADDDATE(dt_projects.start_date, dt_projects.length) >='=>dbtime(), 'start_date <='=>dbtime()), $order_by);
   }
 
   /**
@@ -902,7 +902,7 @@ class Project extends BaseProject
   {
     $this->db->join('dt_projects_winners', 'dt_projects_winners.project_id=dt_projects.id', 'left');
     $this->db->where('dt_projects_winners.entry_id !=', 'null');
-    return $this->get( array('ADDDATE(dt_projects.start_date, dt_projects.length) <'=>date('Y-m-d H:i:s'), 'dt_projects_winners.confirmed IS NOT null'=>null), $order_by );
+    return $this->get( array('ADDDATE(dt_projects.start_date, dt_projects.length) <'=>dbtime(), 'dt_projects_winners.confirmed IS NOT null'=>null), $order_by );
   }
 
   /**
@@ -917,7 +917,7 @@ class Project extends BaseProject
     $this->db->select('dt_projects.*, dt_projects_winners.*');
     $this->db->join('dt_projects_winners', 'dt_projects_winners.project_id=dt_projects.id', 'left');
     $this->db->where('(dt_projects_winners.entry_id IS null OR dt_projects_winners.confirmed IS null)');
-    return $this->get( array('ADDDATE(dt_projects.start_date, dt_projects.length) <'=>date('Y-m-d H:i:s'), 'start_date !='=>'null'), $order_by );
+    return $this->get( array('ADDDATE(dt_projects.start_date, dt_projects.length) <'=>dbtime(), 'start_date !='=>'null'), $order_by );
   }
 
   /**
@@ -1532,7 +1532,7 @@ class Project extends BaseProject
     if( $this->published() )
       $date = $this->start_date;
     else
-      $date = date('Y-m-d H:i:s');
+      $date = dbtime();
     if( empty($state) and $this->owner()->address($date)->country()->code == 'CA' )
       $state = $this->owner()->address($date)->state;
     if( !empty( $state ) )
@@ -1565,7 +1565,7 @@ class Project extends BaseProject
     if( $this->published() )
       $date = $this->start_date;
     else
-      $date = date('Y-m-d H:i:s');
+      $date = dbtime();
 
     return parent::taxRate( $date, $state );
   }
@@ -1870,7 +1870,7 @@ class Project extends BaseProject
   public function setConfirmed($prize_rank)
   {
     $this->db->where( array('project_id'=>$this->id, 'prize_rank'=>$prize_rank) );
-    $this->db->update('dt_projects_winners', array('confirmed'=>date('Y-m-d H:i:s')));
+    $this->db->update('dt_projects_winners', array('confirmed'=>dbtime()));
   }
 
   /**
@@ -2123,7 +2123,7 @@ class Project extends BaseProject
     else
       $date = strtotime($date);
     $date = strtotime('+'.$this->length.' days', $date);
-    return date('Y-m-d H:i:s', $date);
+    return dbtime($date);
   }
 
   /**
@@ -2537,7 +2537,7 @@ class Project extends BaseProject
 
   public function endContest()
   {
-    $new_length = diff(date('Y-m-d H:i:s'), $this->start_date)->days;
+    $new_length = diff(dbtime(), $this->start_date)->days;
 
     $this->changeStatus(self::$_STATUS['Wrap Up']);
     $this->length = $new_length;
