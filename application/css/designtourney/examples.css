@@ -1,0 +1,48 @@
+.design-wrapper
+{
+  overflow: hidden;
+}
+
+.design,
+.filters
+{
+  margin: 10px;
+  background: #eee;
+  float: left;
+  width: 250px;
+  box-shadow: 0 0 10px rgba(0,0,0,0.1);
+  -moz-box-shadow: 0 0 10px rgba(0,0,0,0.1);
+  -webkit-box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+  border: 1px solid #CCC;
+  text-align: center;
+  cursor: pointer;
+}
+
+
+.design .project-thumb
+{
+  box-shadow: 0 0 10px rgba(0,0,0,0.1);
+  -moz-box-shadow: 0 0 10px rgba(0,0,0,0.1);
+  -webkit-box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+  border: 1px solid #CCC;
+}
+
+.project-name
+{
+  float: left;
+  margin-top: 10px;
+  font-size: 120%;
+  font-weight: bold;
+  border-top: 1px solid #ccc;
+  background: #fff;
+  width: 100%;
+  padding: 10px 0;
+}
+
+.project-info
+{
+  float: left;
+  margin: 10px;
+  width: 210px;
+  text-align: left;
+}
