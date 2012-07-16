@@ -1770,6 +1770,7 @@ class HTW_User extends BaseModel
           $table = "bp_payment_activity";
 
           $row = $this->db->select('COUNT(*) AS count')->select('SUM(count * aamount) AS total')->select_max('date')->where('type', $type)->where("{$group}_id", $this->id)->get($table)->row();
+          $obj = new stdClass;
           if (empty($row) || empty($row->count))
           {
             $obj = new stdClass;
@@ -3875,15 +3876,27 @@ class HTW_User extends BaseModel
       elseif($order_by == "desc")
         $this->db->order_by('date', 'desc');
 
+      $this->db->from('user_activity');
+      $this->db->select('user_activity.*');
       if( !empty($conditions) )
       {
+        if( isset($conditions['project_subcategory_id']) )
+        {
+          $this->db->join('projects', 'projects.project_job_id = user_activity.project_id AND projects.project_type = user_activity.project_type');
+          $inString = is_array($conditions['project_subcategory_id']) ? implode($conditions['project_subcategory_id'], ',') : $conditions['project_subcategory_id'];
+          $this->db->where('projects.project_subcategory_id in ('.$inString.')');
+        }
+        
         if( isset($conditions['type']) )
-          $this->db->where('project_type in ('.$conditions['type'].')');
+        {
+          $inString = is_array($conditions['type']) ? implode($conditions['type'], ',') : $conditions['type'];
+          $this->db->where('user_activity.project_type in ('.$inString.')');
+        }
         if( isset($conditions['status']) )
-          $this->db->where('status = '.$conditions['status']);
+          $this->db->where('user_activity.status = '.$conditions['status']);
       }
-      $this->db->where('user_id = '.$this->id . ' and deleted = 0 and date is not null')->order_by('date', 'desc');
-      $this->_custom_vars[$index] = $this->db->get('user_activity')->result();
+      $this->db->where('user_activity.user_id = '.$this->id . ' and user_activity.deleted = 0 and user_activity.date is not null')->order_by('user_activity.date', 'desc');
+      $this->_custom_vars[$index] = $this->db->get()->result();
     }
     return $this->_custom_vars[$index];
   }
@@ -3892,15 +3905,28 @@ class HTW_User extends BaseModel
   {
     if( !$this->exists() ) return 0;
 
+    $this->db->from('user_activity');
+    $this->db->select('COUNT(*) cnt');
+
     if( !empty($conditions) )
     {
+      if( isset($conditions['project_subcategory_id']) )
+      {
+        $this->db->join('projects', 'projects.project_id = user_activity.project_id');
+        $inString = is_array($conditions['project_subcategory_id']) ? implode($conditions['project_subcategory_id'], ',') : $conditions['project_subcategory_id'];
+        $this->db->where('projects.project_subcategory_id in ('.$inString.')');
+      }
+      
       if( isset($conditions['type']) )
-        $this->db->where('project_type in ('.$conditions['type'].')');
+      {
+        $inString = is_array($conditions['type']) ? implode($conditions['type'], ',') : $conditions['type'];
+        $this->db->where('user_activity.project_type in ('.$inString.')');
+      }
       if( isset($conditions['status']) )
-        $this->db->where('status = '.$conditions['status']);
+        $this->db->where('user_activity.status = '.$conditions['status']);
     }
-    $this->db->where('user_id = '.$this->id . ' and deleted = 0 and date is not null');
-    return $this->db->select('COUNT(*) cnt')->get('user_activity')->row()->cnt;
+    $this->db->where('user_activity.user_id = '.$this->id . ' and user_activity.deleted = 0 and user_activity.date is not null')->order_by('user_activity.date', 'desc');
+    return $this->db->get()->row()->cnt;
   }
 
   /**
