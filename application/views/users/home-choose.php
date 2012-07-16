@@ -17,10 +17,12 @@
       <a id="both-select" href="#" class="span-5 frame grey last selector">I'm Both</a>
     </div>
 
-    <div id="display-frame" class="span-19 last append-bottom frame grey">
+    <div id="display-frame" class="span-19 last append-bottom frame grey hidden">
+      <form id="info-form" action="/users/infoSubmit" method="post">
       <div id="freelance-frame" class="padding hidden"><? $this->load->view('users/home-choose-fl'); ?></div>
       <div id="employer-frame" class="padding hidden"><? $this->load->view('users/home-choose-em'); ?></div>
-      <div id="both-frame" class="padding hidden"><? $this->load->view('users/home-choose-both'); ?></div>
     </div>
+    <?= form_hidden('type', 'none') ?>
+  </form>
   </div>
 </div>

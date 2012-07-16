@@ -3,7 +3,6 @@ $(function(){
   function hideFrames() {
     $('#freelance-frame').hide();
     $('#employer-frame').hide();
-    $('#both-frame').hide();
   };
 
   $('#employer-select').click(function(ev){
@@ -13,6 +12,7 @@ $(function(){
     $.when(hideFrames()).done(function(){
       $('#employer-frame').fadeIn('slow');
     });
+    $('input[name="type"]').val('employer');
   });
 
   $('#designer-select').click(function(ev){
@@ -22,6 +22,7 @@ $(function(){
     $.when(hideFrames()).done(function(){
       $('#freelance-frame').fadeIn('slow');
     });
+    $('input[name="type"]').val('designer');
   });
 
   $('#both-select').click(function(ev){
@@ -29,8 +30,9 @@ $(function(){
     $('.selector').removeClass('selected-button');
     $(this).addClass('selected-button');
     $.when(hideFrames()).done(function(){
-      $('#both-frame').fadeIn('slow');
+      $('#freelance-frame').fadeIn('slow');
     });
+    $('input[name="type"]').val('both');
   });
 
   $('.day').click(function(ev){
@@ -53,6 +55,17 @@ $(function(){
     }
   });
 
+  $('#next').click(function(ev){
+    $('#step-1').hide();
+    $('#step-2').fadeIn('slow');
+  })
+
+  $('.selector').click(function(ev){
+    if($('#display-frame').is(':hidden'))
+    {
+      $('#display-frame').show('fast');
+    }
+  });
 
 });
 

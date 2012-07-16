@@ -195,6 +195,12 @@ ul.tagcloud li {
   font-weight: normal;
 }
 
+.contests .grey {
+  background-color: #D7D7D7 !important;
+  border: 1px solid #8E8E8E !important;
+}
+
+
 .contests .text-padding {
   padding: 0 1em .3em 1em;
 }
@@ -230,7 +236,7 @@ ul.tagcloud li {
 
 .contests .spacing {
   text-align: left;
-  height: 60px;
+  line-height: 1;
 }
 
 .contests p.small {
@@ -268,4 +274,62 @@ ul.tagcloud li {
 
 .contests ul#customized-freq label{
   font-weight: normal;
+}
+
+.contests a.action,
+.contests a.action-right
+{
+  padding-left: 0;
+  padding-right: 0;
+  margin:0;
+}
+
+.contests .action-right
+{
+  margin-left: 10px !important;
+}
+
+/* Expectations Page */
+
+#expectations
+{
+  text-align: left;
+}
+
+#expectations .heading
+{
+    vertical-align: top;
+    margin-bottom: 10px;
+    height: 22px;
+}
+
+#expectations .pgraph
+{
+    margin-left:30px;
+}
+
+#expectations ul
+{
+    margin-left:30px;
+    margin-top:7px;
+    margin-bottom:7px;
+    list-style-type: disc;
+}
+
+#expectations b
+{
+    font-size: 120%;
+    margin-left: 5px;
+    margin-bottom: 10px;
+}
+
+#expectations h1
+{
+    font-weight: bold;
+    font-size: 200%;
+}
+
+#expectations .warng
+{
+    font-weight: bold;
 }

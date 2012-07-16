@@ -1,4 +1,4 @@
-<h2 class="center last">Two Innovative Ways to Get Your Work Done Online:</h3>
+<h2 class="center last">Two Innovative Ways to Get Your Work Done Online</h3>
 <hr class="space">
 
 <div class="span-19 contests last">
@@ -19,11 +19,11 @@
 </div>
 
 <div class="span-19 contests align-center prepend-top append-bottom last">
-  <div class="span-9 align-center">
-    <a class="action align-right medium center" href="<?= site_url('/designtourney/projects/new/') ?>">Start a Contest Today</a>
+  <div class="span-9 align-center" style="margin:0">
+    <a class="action align-right medium center span-9" href="<?= site_url('/designtourney/projects/new/') ?>">Start a Contest Today</a>
   </div>
-  <div class="span-9 prepend-left align-center last">
-    <a class="action-right medium center" href="<?= site_url('/freelance/jobs/create') ?>">Start a Project for Free</a>
+  <div class="span-9 align-center last">
+    <a class="action-right medium center span-9" href="<?= site_url('/freelance/jobs/create') ?>">Start a Project for Free</a>
   </div>
 </div>
 
