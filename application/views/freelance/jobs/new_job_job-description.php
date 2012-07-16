@@ -7,7 +7,7 @@
 
         <ul>
           <li class="fieldrow">
-            <?= zenhelp('title', 'The project title is the first thing that freelancers see when looking at your posting. Try to be as specific as possible.') ?>
+            <?= zenhelp('title', 'The project title is the first thing that designers see when looking at your posting. Try to be as specific as possible.') ?>
             <?= form_input( array(
               'id' => 'title',
               'name' => 'title',
@@ -29,7 +29,7 @@
               'id' => 'description',
               'name' => 'description',
               'class' => 'required jesusbig',
-              'placeholder' => 'Tell our freelance community what you need. Specify the detailed project requirements. Be clear and concise about what kind of help you\'re looking for.',
+              'placeholder' => 'Tell our design community what you need. Specify the detailed project requirements. Be clear and concise about what kind of help you\'re looking for.',
               'tabindex' => 2
             ), $job->description ) ?>
           </li>
@@ -37,19 +37,14 @@
           <li class="fieldrow flip">
             <?= form_checkbox( array('id' => 'private', 'name' => 'private', 'value' => 1, 'checked' => $job->private, 'tabindex' => 3) ); ?>
             <?= form_label('My Project is Private', 'private', array('class' => 'not-required') ) ?>
-            <?= zenhelp('private', 'Private projects don\'t appear in browse or search - and are <em>only</em> visible to freelancers you personally invite.') ?>
+            <?= zenhelp('private', 'Private projects don\'t appear in browse or search - and are <em>only</em> visible to designers you personally invite.') ?>
           </li>
 
-          <li class="fieldrow" id="category_field">
-            <?= form_label('Project Category:', 'category_id') ?>
-            <?= zenhelp('category', 'Choosing the proper category allows freelancers to find your project more easily.') ?>
-            <?= form_dropdown('category_id', $categories, $category_id, 'id="category_id" class="required description_field jesusbig" tabindex="4"') ?>
-            <? if( $job->published() ): ?>
+          <input type="hidden" name="category_id" value="25" id="category_id">
+
+          <? if( $job->published() ): ?>
               <strong><a href="/designtourney/projects/new/" id="consider-contest" >Consider creating a Design Contest!</a></strong>
-            <? endif ?>
-          </li>
-
-          <? if( !$job->published() ): ?>
+          <? else: ?>
             <div class="notification-message-container notification-class-general span-21 " id="consider-contest">
               <div class="notification-message-content">
                 <img src="<?= site_url('application/images/starting-from-265_03.png') ?>" alt="Starting From $265" title="" />
@@ -82,7 +77,7 @@
                 <option value="<?= $skill ?>" <?= ( in_array($skill, $job_skills) ) ? 'selected="selected"' : '' ?> ><?= $skill ?></option>
               <? endforeach ?>
             </select>
-            <p class="hint">E.g. Programming, Photoshop, HTML</p>
+            <p class="hint">E.g. Logo Design, Photoshop, Illustration</p>
           </li>
         </ul>
       </fieldset>
@@ -101,7 +96,7 @@
               <br />
             </div>
             <p id="fixed_budget_hint" class="hint hidden">Works best if you have a well defined project. Pay in a lump sum or use milestone payments to set a compensation schedule.</p>
-            <p id="hourly_budget_hint" class="hint hidden">Allows you to review regular screenshots of your freelancer's work. Perfect for ongoing work and projects with an evolving scope.</p>
+            <p id="hourly_budget_hint" class="hint hidden">Allows you to review regular screenshots of your designer's work. Perfect for ongoing work and projects with an evolving scope.</p>
           </li>
         </ul>
       </fieldset>
