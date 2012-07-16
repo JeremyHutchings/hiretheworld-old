@@ -1925,28 +1925,35 @@ class Project extends BaseProject
   {
     if( !$this->exists() )
       return false;
-    $ratings = array();
+
     if( $this->owner_id == $user_id )
       $user_type = 'client';
     else
       $user_type = 'provider';
-    $CI = &get_instance();
-    $this->load->model('projectwinner', 'projectwinner');
-    $CI->load->model('comment', 'comment', true);
-    $CI->load->model('htw_user', 'user', true);
+
+    $ci = &get_instance();
+    $comment = $ci->load->model_only('comment');
+
+    $htw_user = $ci->load->model_temp('htw_user', true);
+    $projectwinner = $ci->load->model_temp('projectwinner', true);
+
+    $ratings = array();
     foreach($this->winners() as $winner)
     {
-      $CI->projectwinner->read($winner->id);
-      if ( $user_type == 'client' or $user_id == $this->projectwinner->entry()->designer_id ) // This is to filter out entries that do not belong to the provider from showing up
+      $projectwinner->read($winner->id);
+      if ( $user_type == 'client' or $user_id == $projectwinner->entry()->designer_id ) // This is to filter out entries that do not belong to the provider from showing up
       {
+        $htw_user->read($projectwinner->entry()->designer_id);
+
         $rating = new stdClass;
-        $rating->designer_id = $CI->projectwinner->entry()->designer_id;
-        $CI->user->read($rating->designer_id);
-        $rating->user_name = $CI->user->user_name;
-        $rating->score = rating::average(false, $user_id, null, $this->projectwinner->id, $this->id);
-        $rating->comment = $CI->comment->feedbackComments($this->projectwinner->id, config_item('sites')->designtourney, $user_type);
-        if (is_object($rating->comment)) $rating->comment = $rating->comment->body; // extracting the comment string from the comment object
-        else $rating->comment = null; // if it is not an object, then there is no comments for this rating, so return null
+        $rating->designer_id = $htw_user->id;
+        $rating->user_name = $htw_user->user_name;
+        $rating->score = rating::average(false, $user_id, null, $projectwinner, $this->id);
+
+        // extracting the comment string from the comment object
+        $rating->comment = Comment::feedbackComments($projectwinner->id, config_item('sites')->designtourney, $user_type);
+        $rating->comment = (is_object($rating->comment)) ? $rating->comment->body : null;
+
         /*
            if the current stdClass object $rating..
            1. has a score bigger than 0 and the designer is already in the array, this means that a previous feedback entry has been added for this designer. Since the designer can only have one rating, the previous $rating in the array must have a score of 0, so replace it.
