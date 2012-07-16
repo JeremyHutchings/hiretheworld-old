@@ -323,6 +323,62 @@ class LedgerTest extends CIUnit_TestCase
   }
 
   /**
+   * test Ledger::paymentMethodId(user_id, payment_method)
+   */
+  public function testPaymentMethodId()
+  {
+    /* test development support */ if (!$this->testAll) return; // all in a single line so we can bulk delete these
+    $this->dbfixt(array(
+      'users' => __CLASS__ . '/users',
+      'payment_methods' => __CLASS__ . '/payment_methods',
+    ));
+
+    $tests = array(
+      array(
+        'amount'    => 200,
+        'user_id'   => 1,
+        'method'    => false,
+        'expected'  => false // email payment method id should not be set
+      ),
+      array(
+        'amount'    => 200,
+        'user_id'   => 1,
+        'method'    => true,
+        'expected'  => false // email payment method id should not be set
+      ),
+      array(
+        'amount'    => 200,
+        'user_id'   => 1,
+        'method'    => 3,
+        'expected'  => null
+      ),
+      array(
+        'amount'    => 200,
+        'user_id'   => 4,
+        'method'    => false,
+        'expected'  => null // email payment method id should not be set
+      ),
+      array(
+        'amount'    => 200,
+        'user_id'   => 4,
+        'method'    => true,
+        'expected'  => null // email payment method id should not be set
+      ),
+    );
+
+    foreach( $tests as $test_num => $test)
+    {
+      Ledger::fundUser($test['amount'], $test['user_id'], $test['method']);
+
+      $ledger_email = $this->CI->ledger_email;
+      $method_id = isset($ledger_email->_payment_method_id) ? $ledger_email->_payment_method_id : false;
+
+      $this->assertEquals($method_id, $test['expected'], $test_num . ' : Expected the payment method to be ' . $test['expected']) ;
+    }
+
+  }
+
+  /**
    * test paymentMethodSummaries and paymentMethodSummariesByBalance
    */
   public function testPaymentMethodSummaries()
