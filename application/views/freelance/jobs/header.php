@@ -186,6 +186,7 @@
   <? if( $this->auth_user->owns($job) ): ?>
     <?=form_open('browse/people/'.$job->category()->category_url.'/') ?>
       <?= form_hidden('invite',true) ?>
+      <?= form_hidden('skills',json_encode($job->browseSkills())) ?>
       <a href = "#" class = "action-tab invite">Invite Freelancers</a>
     <?=form_close() ?>
   <? endif ?>
