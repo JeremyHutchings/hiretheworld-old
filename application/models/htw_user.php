@@ -1992,9 +1992,9 @@ class HTW_User extends BaseModel
     {
       if( $type == 'user' )
       {
-        $CI = &get_instance();
-        $CI->load->model('rating', 'rating', true);
-        $this->$index = $CI->rating->rated($this->id, $object, $site);
+        $ci = &get_instance();
+        $ci->load->model('rating', 'rating', true);
+        $this->$index = Rating::rated($this->id, $object, $site);
       }
       elseif( $type == 'site' )
       {
@@ -2005,9 +2005,9 @@ class HTW_User extends BaseModel
           $this->$index = $this->db->from('site_ratings')->where( array('source_id'=>$projectWinner->id, 'site' => Rating::$_SITES['designtourney'], 'user_id'=>$this->id) )->get()->num_rows() > 0;
           break;
         case 'Project':
-          $CI = &get_instance();
-          $CI->load->model('rating', 'rating', true);
-          $this->$index = $CI->rating->rated($this->id, $object);
+          $ci = &get_instance();
+          $ci->load->model('rating', 'rating', true);
+          $this->$index = Rating::rated($this->id, $object);
           break;
         }
       }
@@ -2063,8 +2063,8 @@ class HTW_User extends BaseModel
    */
   public function feedbackFull($userType=null)
   {
-    $CI = &get_instance();
-    $CI->load->model('rating', 'rating', true);
+    $ci = &get_instance();
+    $ci->load->model('rating', 'rating', true);
 
     if(!isset($userType))
       return rating::overallRatings($this->id);
@@ -2093,8 +2093,8 @@ class HTW_User extends BaseModel
     if( !isset($this->_custom_vars[$index]) )
     {
       $name = $index.'_model';
-      $CI = &get_instance();
-      $CI->load->model('payment', $name, true);
+      $ci = &get_instance();
+      $ci->load->model('payment', $name, true);
 
       // Client part
       $promo_codes1 = '( SELECT payments.* FROM payments JOIN users_promo_codes ON users_promo_codes.id = payments.source_id JOIN promo_codes ON users_promo_codes.promo_code_id = promo_codes.id WHERE users_promo_codes.user_id = '.$this->id.' AND payments.date >=\''.$start_date.'\' AND payments.date <=\''.$end_date.'\' AND payments.type = '.payment::$_TYPES['promo code credit'].')';
@@ -2401,9 +2401,9 @@ class HTW_User extends BaseModel
    */
   public function getPageDescription()
   {
-    $CI =& get_instance();
-    $skill = $CI->load->model_temp('skill', true);
-    $job = $CI->load->model_temp('job', true);
+    $ci =& get_instance();
+    $skill = $ci->load->model_temp('skill', true);
+    $job = $ci->load->model_temp('job', true);
     $skills = array(); //Init. of skills array for printing at the end
 
     // Check whether the user is an employer or freelancer by using the views in the DB.
@@ -2848,8 +2848,8 @@ class HTW_User extends BaseModel
    */
   public function avatar($size = 120, $avatar_type = null)
   {
-    $CI = &get_instance();
-    if ( $this->isPrivate() && ($this->id != $CI->auth_user->id) && !$CI->auth_user->loggedIn())
+    $ci = &get_instance();
+    if ( $this->isPrivate() && ($this->id != $ci->auth_user->id) && !$ci->auth_user->loggedIn())
     {
       return site_url('/application/images/privateuser.png');
     }
@@ -2894,8 +2894,8 @@ class HTW_User extends BaseModel
     $index = '_address_'.$this->id.'_'.$date;
     if( !isset( $this->_custom_vars[$index] ) )
     {
-      $CI = &get_instance();
-      $address = $CI->load->model_temp('address', true);
+      $ci = &get_instance();
+      $address = $ci->load->model_temp('address', true);
       $address->readForUser($this->id, $date);
       $this->_custom_vars[$index] = $address;
     }
@@ -3886,7 +3886,7 @@ class HTW_User extends BaseModel
           $inString = is_array($conditions['project_subcategory_id']) ? implode($conditions['project_subcategory_id'], ',') : $conditions['project_subcategory_id'];
           $this->db->where('projects.project_subcategory_id in ('.$inString.')');
         }
-        
+
         if( isset($conditions['type']) )
         {
           $inString = is_array($conditions['type']) ? implode($conditions['type'], ',') : $conditions['type'];
@@ -3916,7 +3916,7 @@ class HTW_User extends BaseModel
         $inString = is_array($conditions['project_subcategory_id']) ? implode($conditions['project_subcategory_id'], ',') : $conditions['project_subcategory_id'];
         $this->db->where('projects.project_subcategory_id in ('.$inString.')');
       }
-      
+
       if( isset($conditions['type']) )
       {
         $inString = is_array($conditions['type']) ? implode($conditions['type'], ',') : $conditions['type'];
