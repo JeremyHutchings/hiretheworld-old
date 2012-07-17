@@ -1503,7 +1503,7 @@ class Users extends CI_Controller {
     $data['displayName'] = $user->displayName();
     $data['job'] = $this->job;
     $data['job_types'] = array(''=>'Select One') + job:: $_TYPES;
-	unset($data['job_types']['p']);
+  unset($data['job_types']['p']);
     $data['durations'] = array(''=>'Select One') + contract_terms::$_DELIVERY;;
     $data['workloads'] = array(''=>'Select One') + job:: $_WORK_LOADS;
     $data['skills'] = $this->skill->categorySkills(25, false);
@@ -1551,10 +1551,10 @@ class Users extends CI_Controller {
       case 'all':
         break;
       case 'design_contests':
-        $conditions['type'] = '2';
+        $conditions['type'] = 2;
         break;
       case 'design_projects':
-        $conditions['type'] = array('3', '101');
+        $conditions['type'] = 101;
         $conditions['project_subcategory_id'] = '25';
         break;
     }

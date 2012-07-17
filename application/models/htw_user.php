@@ -3886,7 +3886,7 @@ class HTW_User extends BaseModel
           $inString = is_array($conditions['project_subcategory_id']) ? implode($conditions['project_subcategory_id'], ',') : $conditions['project_subcategory_id'];
           $this->db->where('projects.project_subcategory_id in ('.$inString.')');
         }
-        
+
         if( isset($conditions['type']) )
         {
           $inString = is_array($conditions['type']) ? implode($conditions['type'], ',') : $conditions['type'];
@@ -3912,11 +3912,11 @@ class HTW_User extends BaseModel
     {
       if( isset($conditions['project_subcategory_id']) )
       {
-        $this->db->join('projects', 'projects.project_id = user_activity.project_id');
+        $this->db->join('projects', 'projects.project_job_id = user_activity.project_id');
         $inString = is_array($conditions['project_subcategory_id']) ? implode($conditions['project_subcategory_id'], ',') : $conditions['project_subcategory_id'];
         $this->db->where('projects.project_subcategory_id in ('.$inString.')');
       }
-      
+
       if( isset($conditions['type']) )
       {
         $inString = is_array($conditions['type']) ? implode($conditions['type'], ',') : $conditions['type'];
