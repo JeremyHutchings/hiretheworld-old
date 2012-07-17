@@ -30,6 +30,8 @@
     <div class="design-wrapper">
       <div class="design" >
         <div class="design-cycle">
+          <div class="runner-up-ribbon hidden"></div>
+          <div class="winner-ribbon hidden"></div>
           <div class="thumbs" style="display: inline-block;">
             <img alt="Design Contest Entry" src="<?= $entry->file()->thumb() ?>" style="width: <?= $width ?>px;" class="project-thumb">
             <? for($i = 1; $i < count($entries); $i++ ) : ?>

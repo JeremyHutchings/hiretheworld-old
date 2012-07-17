@@ -33,60 +33,82 @@ $(function()
   function expandDesign(el)
   {
     // Re-structure other bricks
-    var clone = el.clone();
+    var clone   = el.clone(),
+        wrapper = el.parent(),
+        img     = el.find('.project-thumb'),
+        info    = el.find('.project-info'),
+        name    = el.find('.project-name'),
+        thumbs  = el.find('.thumbs'),
 
+        final_width,
+        final_height;
+
+    // Figure out the final width/height of the box
     clone.css({width: '500px', display: 'none'});
     clone.find('.thumbs').css({width: '250px', height: '250px'});
     clone.find('.design-cycle').css({height: '280px'});
     clone.find('.project-thumb').css({width: '250px', height: '250px'});
     clone.find('.project-info').show();
-
     $('body').append(clone);
-    var final_width = clone.outerWidth(true);
-    var final_height = clone.outerHeight(true);
+
+    final_width = clone.outerWidth(true);
+    final_height = clone.outerHeight(true);
     clone.remove();
 
-    var wrapper = el.parent();
+    // Expand the wrapper to the final size and reload masonry
     wrapper.css({width: final_width, height: final_height, zIndex: '20'});
-    $('#designs').masonry( 'reload' );
+    $('#designs').masonry('reload');
 
-    var img = el.find('.project-thumb');
-    var info = el.find('.project-info');
-
+    // Add 'expand' class to the element and resize the thumbs wrapper
     el.addClass('expand');
-    el.find('.thumbs').css({width: '250px', height: '250px'});
+    thumbs.css({width: '250px', height: '250px'});
 
+    // Slide project info, a little later than the animation
     info.delay(250).show('slide', {direction: 'right'}, 'fast');
 
-    el.animate(
-    {
+    // Resize the element and change the arrow image
+    el.animate( {
       width: '500px'
     }, function() {
-
-      el.find('.project-name').css(
+      name.css(
       {
         'background-image' : 'url("/application/images/designboard/close.png")'
       });
     });
 
+    // Save the original width/height so we can shrink the image
     img.data('old-w', img.width());
     img.data('old-h', img.height());
 
+    // Expand the thumb image
     img.animate(
     {
       width: '250px',
       height: '250px'
     }, function() {
-      // WIll create a random ID so that cycle nav's don't collide
+      // We'll create a random ID so that cycle nav's don't collide
       var rand = Math.floor(Math.random()*200);
-      el.find('.thumbs').after('<div id="nav-' + rand +'" class="cycle-nav" class="span-5 align-center">');
-      el.find('.thumbs').cycle(
+      thumbs.after('<div id="nav-' + rand +'" class="cycle-nav" class="span-5 align-center">');
+      thumbs.cycle(
       {
         timeout: 2000,
         pager:  '#nav-' + rand,
         pagerAnchorBuilder: function(idx, slide)
         {
           return '<a href="#" class="cycle-link">●</a>'
+        },
+        before: function(next, current, o, f)
+        {
+          if( $(current).hasClass('runner-up') )
+          {
+            el.find('.runner-up-ribbon').fadeIn('fast');
+            el.find('.winner-ribbon').fadeOut('fast');
+          }
+          else
+          {
+            el.find('.runner-up-ribbon').fadeOut('fast');
+            el.find('.winner-ribbon').fadeIn('fast');
+          }
         }
       });
     });
@@ -94,64 +116,87 @@ $(function()
 
   function collapseDesign(el)
   {
-    var img = el.find('.project-thumb');
-    var info = el.find('.project-info');
+    var clone     = el.clone(),
+        wrapper   = el.parent(),
+        img       = el.find('.project-thumb'),
+        info      = el.find('.project-info'),
+        name      = el.find('.project-name'),
+        thumbs    = el.find('.thumbs'),
+        cycle_img = el.find('.cycle'),
+        cycle_nav = el.find('.cycle-nav'),
+        runner_up = el.find('.runner-up-ribbon'),
+        winner    = el.find('.winner-ribbon'),
 
-    // Re-structure other bricks
-    var clone = el.clone();
+        old_w     = img.data('old-w'),
+        old_h     = img.data('old-h'),
+
+        final_width,
+        final_height;
+
+
     clone.css({width: '250px', display: 'none'});
-    clone.find('.thumbs').css({width: img.data('old-w'), height: img.data('old-h')});
+    clone.find('.thumbs').css({width: old_w, height: old_h});
     clone.find('.cycle-nav').remove();
-    clone.find('.project-thumb').css({width: img.data('old-w'), height: img.data('old-h')});
+    clone.find('.project-thumb').css({width: old_w, height: old_h});
     clone.find('.cycle').hide();
     clone.find('.project-info').hide();
-
     $('body').append(clone);
-    var final_width = clone.outerWidth(true);
-    var final_height = clone.outerHeight(true);
+
+    final_width = clone.outerWidth(true);
+    final_height = clone.outerHeight(true);
     clone.remove();
 
-    var wrapper = el.parent();
     wrapper.css({width: final_width, height: final_height});
     $('#designs').masonry( 'reload' );
 
+    // make sure img is not made hidden by Cycle
     img.css(
     {
       float: 'none',
-      opacity: 1
+      opacity: 1,
+      display: 'block'
     });
 
+    // Hide the project info and remove the expand class
     info.hide();
-
     el.removeClass('expand');
 
     el.animate(
     {
       width: '250px'
     }, function() {
+      // Bring the z-index back down after we are done resizing the box
       wrapper.css('z-index', '10');
-      el.find('.project-name').css(
+
+      // Change the arrow image
+      name.css(
       {
         'background-image' : 'url("/application/images/designboard/open.png")'
       });
     });
 
-    el.find('.thumbs').cycle('destroy')
-                      .css({width: img.data('old-w'), height: img.data('old-h')});
+    // reset the thumb css
+    thumbs.cycle('destroy')
+                      .css({
+                        width: old_w,
+                        height: old_h
+                      });
 
-    el.find('.cycle-nav').remove();// Removes the cycle navigation
+    // Removes the cycle navigation
+    cycle_nav.remove();
 
-    el.find('.cycle').each(function()
-    {
-      $(this).hide();
-    });
+    // Hide the ribbons
+    runner_up.fadeOut('fast');
+    winner.fadeOut('fast');
 
-    // make sure img is not made hidden by Cycle
-    img.show();
+    // Hide other images
+    cycle_img.hide();
+
+    // Resize the image
     img.animate(
     {
-      width: img.data('old-w'),
-      height: img.data('old-h')
+      width: old_w,
+      height: old_h
     });
   }
 
