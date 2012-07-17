@@ -3,9 +3,7 @@
   overflow: hidden;
 }
 */
-
-.design,
-.filters
+.design
 {
   margin: 10px;
   background: #eee;
@@ -17,6 +15,13 @@
   border: 1px solid #CCC;
   text-align: center;
   cursor: pointer;
+}
+
+.filters
+{
+  background: #eee;
+  float: right;
+  width: 250px;
 }
 
 .design .thumbs

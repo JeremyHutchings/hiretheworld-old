@@ -1,5 +1,19 @@
 <div class="navigation hidden"><?= $this->pagination->create_links(); ?></div>
 <div id="designs" class="clearfix">
+  <div class="filters">
+    <?= form_checkbox(array('name' => 'all','id' => 'all', 'checked' => empty($filter))) ?>
+    <?= form_label('All', 'all') ?>
+    <br/>
+    <?= form_checkbox(array('name' => 'designs[]','id' => 'logo-design','value' => 'logo', 'checked' => in_array('1', $filter))) ?>
+    <?= form_label('Logo Design', 'logo-design') ?>
+    <?= form_checkbox(array('name' => 'designs[]','id' => 'webpage','value' => 'webpage', 'checked' => in_array('33', $filter))) ?>
+    <?= form_label('Web Page Design', 'webpage') ?>
+    <?= form_checkbox(array('name' => 'designs[]','id' => 'stationery','value' => 'stationery', 'checked' => in_array('13', $filter))) ?>
+    <?= form_label('Stationery Design', 'stationery') ?>
+    <?= form_checkbox(array('name' => 'designs[]','id' => 'other','value' => 'other', 'checked' => in_array('17', $filter))) ?>
+    <?= form_label('Other', 'other') ?>
+  </div>
+
   <? foreach($projects as $project) : ?>
     <?
       $this->load->helper('string');
@@ -16,10 +30,10 @@
     <div class="design-wrapper">
       <div class="design" >
         <div class="thumbs" style="display: inline-block;">
-          <img src="<?= $entry->file()->thumb() ?>" style="width: <?= $width ?>px;" class="project-thumb">
+          <img alt="Design Contest Entry" src="<?= $entry->file()->thumb() ?>" style="width: <?= $width ?>px;" class="project-thumb">
           <? for($i = 1; $i < count($entries); $i++ ) : ?>
             <? $entry = $entryObject->load($entries[$i]); ?>
-            <img src="<?= $entry->file()->thumb() ?>" style="width: 250px;" class="cycle runner-up hidden">
+            <img alt="Design Contest Entry" src="<?= $entry->file()->thumb() ?>" style="width: 250px;" class="cycle runner-up hidden">
           <? endfor ?>
         </div>
         <div class="project-info hidden">
@@ -36,20 +50,6 @@
       </div>
     </div>
   <? endforeach ?>
-
-  <div class="filters">
-    <?= form_checkbox(array('name' => 'all','id' => 'all', 'checked' => empty($filter))) ?>
-    <?= form_label('All', 'all') ?>
-    <br/>
-    <?= form_checkbox(array('name' => 'designs[]','id' => 'logo-design','value' => 'logo', 'checked' => in_array('1', $filter))) ?>
-    <?= form_label('Logo Design', 'logo-design') ?>
-    <?= form_checkbox(array('name' => 'designs[]','id' => 'webpage','value' => 'webpage', 'checked' => in_array('33', $filter))) ?>
-    <?= form_label('Web Page Design', 'webpage') ?>
-    <?= form_checkbox(array('name' => 'designs[]','id' => 'stationery','value' => 'stationery', 'checked' => in_array('13', $filter))) ?>
-    <?= form_label('Stationery Design', 'stationery') ?>
-    <?= form_checkbox(array('name' => 'designs[]','id' => 'other','value' => 'other', 'checked' => in_array('17', $filter))) ?>
-    <?= form_label('Other', 'other') ?>
-  </div>
 </div>
 
 <?php
