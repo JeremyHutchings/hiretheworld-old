@@ -67,46 +67,7 @@ $(function(){
     }
   });
 
-  $('input[name="projects"]').click(function(ev){
-    console.log('woo');
-    if((!$('input[name="projects"]').is(':checked')) && (!$('input[name="contests"]').is(':checked')))
-    {
-      $('#skills').fadeOut('slow');
-      $('#days-list').fadeOut('slow');
-      $('#days-title').fadeOut('slow');
-    }
-
-    else
-    {
-      if ($('#skills').is(':hidden'))
-      {
-        $('#skills').fadeIn('slow');
-        $('#days-list').fadeIn('slow');
-        $('#days-title').fadeIn('slow');
-      }
-    }
-  });
-  $('input[name="contests"]').click(function(ev){
-        console.log('woo');
-    if((!$('input[name="projects"]').is(':checked')) && (!$('input[name="contests"]').is(':checked')))
-    {
-      $('#skills').fadeOut('slow');
-      $('#days-list').fadeOut('slow');
-      $('#days-title').fadeOut('slow');
-    }
-
-    else
-    {
-      if ($('#skills').is(':hidden'))
-      {
-        $('#skills').fadeIn('slow');
-        $('#days-list').fadeIn('slow');
-        $('#days-title').fadeIn('slow');
-      }
-    }
-  });
-
-  $("input[name="projects"][@checked]").each(function() {
+  $('input:checkbox').change(function() {
     console.log('woo');
     if((!$('input[name="projects"]').is(':checked')) && (!$('input[name="contests"]').is(':checked')))
     {

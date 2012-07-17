@@ -3,9 +3,9 @@
     <h3>As a designer, you may want to take advantage of our daily digest emails which let you know about new jobs and projects.</h3>
     <div id="checkboxes" class="last">
         <?= form_checkbox('projects','','checked','class="selectAll"') ?>
-        <?= form_label('I want to hear about new projects!', 'jobs') ?>
+        <?= form_label('I want to hear about new projects!', 'projects') ?>
         <?= form_checkbox('contests','','checked','class="selectAll"') ?>
-        <?= form_label('I want to hear about new contests!', 'jobs') ?>
+        <?= form_label('I want to hear about new contests!', 'contests') ?>
     </div>
     <h4 id="days-title">What day of the week would you like to recieve these emails?</h4>
     <div id="days-list" class="last append-bottom">
