@@ -298,14 +298,26 @@ ul.tagcloud li {
 
 #expectations .heading
 {
-    vertical-align: top;
-    margin-bottom: 10px;
-    height: 22px;
+  vertical-align: top;
+  height: 22px;
+  background: #D7D7D7;
+  padding: 5px;
+  border: 1px solid #8E8E8E;
+    -webkit-border-radius: 5px 5px 0 0;
+    -moz-border-radius: 5px 5px 0 0;
+        border-radius: 5px 5px 0 0;
 }
 
 #expectations .pgraph
 {
-    margin-left:30px;
+  border-width: 0 1px 1px 1px;
+  border-style: solid;
+  border-color: #8E8E8E;
+  padding: 15px 20px;
+  margin-bottom: 20px;
+  -webkit-border-radius: 0 0 5px 5px;
+     -moz-border-radius: 0 0 5px 5px;
+          border-radius: 0 0 5px 5px;
 }
 
 #expectations ul
@@ -332,4 +344,21 @@ ul.tagcloud li {
 #expectations .warng
 {
     font-weight: bold;
+}
+
+
+#expectations .pgraph p
+{
+  font-size: 14px;
+}
+
+#expectations .pgraph p.last
+{
+  margin-bottom: 0;
+}
+
+#expectations .warng p
+{
+  font-size: 14px;
+  color: red;
 }
