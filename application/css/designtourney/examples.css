@@ -59,7 +59,8 @@
   color: #0978BE;
 }
 
-.design .project-thumb
+.design .project-thumb,
+.design .cycle
 {
   box-shadow: 0 0 10px rgba(0,0,0,0.1);
   -moz-box-shadow: 0 0 10px rgba(0,0,0,0.1);
@@ -67,15 +68,26 @@
   border: 1px solid #CCC;
 }
 
-.design .runner-up:after
+.runner-up-ribbon
 {
-  content: "";
-  background: url("/mkt/images/how-it-works/runner-up.png") no-repeat;
+  background: url("/application/images/projects/runner-up.png") no-repeat;
   width: 78px;
   height: 77px;
   position: absolute;
-  top: 0;
-  right: 0;
+  top: -6px;
+  right: -8px;
+  z-index: 20;
+}
+
+.winner-ribbon
+{
+  background: url("/application/images/projects/winner-entry.png") no-repeat;
+  width: 57px;
+  height: 91px;
+  position: absolute;
+  top: -6px;
+  right: -8px;
+  z-index: 20;
 }
 
 .project-name
