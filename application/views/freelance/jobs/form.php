@@ -14,7 +14,7 @@
         <? if( $job->published() ): ?>
           <h1>Edit Project Posting</h1>
         <? else: ?>
-          <h1>Start a Project</h1>
+          <h1>Start a Design Project</h1>
         <? endif ?>
       </div>
       <? $this->load->view('includes/contact-us'); ?>
