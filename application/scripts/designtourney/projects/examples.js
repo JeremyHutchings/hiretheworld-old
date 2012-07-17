@@ -202,9 +202,13 @@ $(function()
 
   $('.design').live('click', function(ev)
   {
+    // If the user has clicked on a cycle link we will ignore
+    // the event, so that people can manually cycle through
+    // the runneru-up thumbnails
     if($(ev.target).hasClass('cycle-link'))
       return;
 
+    // Expand/Collapse
     if( $(this).hasClass('expand') )
       collapseDesign($(this));
     else
