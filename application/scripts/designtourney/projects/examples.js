@@ -256,7 +256,6 @@ $(function()
       expandDesign($(this));
   });
 
-
   // Handle Changing Filters
   $('input:checkbox').live('change',function()
   {
@@ -299,5 +298,4 @@ $(function()
       });
     });
   });
-
 });
