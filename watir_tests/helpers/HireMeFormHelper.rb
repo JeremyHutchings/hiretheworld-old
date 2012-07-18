@@ -64,19 +64,17 @@ module HireMeFormHelper
     wait_for_jquery
     if type.include? 'alternate'
       fill_input $b.text_field(:id, 'title'), 'Pick up my laundry!'
-      $b.select(:id, 'category_id').select 'Other Custom Project'
       fill_input $b.text_field(:id, 'description'), 'I need someone to pick up my laundry!'
       auto_complete 'skills', 'Laundry'
       auto_complete 'skills', 'Folding'
-      auto_complete 'skills', 'Other'
+      auto_complete 'skills', 'Logo Design'
       $b.label(:for, 'skills').click
     else
       fill_input $b.text_field(:id, 'title'), 'Save Gotham!'
-      $b.select(:id, 'category_id').select 'Business, Accounting & Legal'
       fill_input $b.text_field(:id, 'description'), 'Stop the joker and save Gotham City!'
       auto_complete 'skills', 'Crime Fighting'
       auto_complete 'skills', 'Batarangs'
-      auto_complete 'skills', 'Criminal'
+      auto_complete 'skills', 'Web Design'
       $b.label(:for, 'skills').click
     end
     
