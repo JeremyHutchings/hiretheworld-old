@@ -53,7 +53,7 @@
         <? endif ?>
         <? if ($application->invited): ?>
           <span class="divider">&nbsp;</span>
-          <span class = "icon-invitation-applied">Invited Freelancer</span>
+          <span class = "icon-invitation-applied">Invited Designer</span>
         <? endif ?>
       <? else: ?>
         <span class="divider">&nbsp;</span>
@@ -90,7 +90,7 @@
             <?= zenhelp('ending', 'A contract may not end while a payment or an escrow deposit is pending.') ?>
           <? else: ?>
             <a href="<?= site_url('freelance/assignments/ending/' . $assignment->id) ?>" class="icon-complete">Complete Project</a>
-            <?= zenhelp('ending', 'Completing the project allows you to make a final payment and end the project. You will also be asked to provide feedback on your freelancer\'s performance.') ?>
+            <?= zenhelp('ending', 'Completing the project allows you to make a final payment and end the project. You will also be asked to provide feedback on your designer\'s performance.') ?>
           <? endif ?>
         </li>
       <? endif ?>
