@@ -1,4 +1,11 @@
-<?php
+<?php if ( ! defined('BASEPATH')) exit('No direct script access allowed');
+/**
+ * the Task controller
+ *
+ * Script authentication by script_auth helper in constructor.
+ *
+ * @package HTW
+ */
 class Tasks extends CI_Controller {
 
   function __construct()
@@ -6,16 +13,15 @@ class Tasks extends CI_Controller {
     parent::__construct();
     $this->load->library('email');
 
+    $this->load->helper('script_auth');
+    script_auth();
+
     // bump memory limit for the entire controller
     ini_set('memory_limit', '512M');
   }
 
   function sendEmails($verification = null)
   {
-    // UPC code of crystal light.
-    if( $verification != '6810006839' )
-      return;
-
     if ( ENVIRONMENT == 'production' )
     {
       $config = array(
@@ -144,10 +150,6 @@ class Tasks extends CI_Controller {
    */
   function processSubscriptions($verification = null, $user_id = null)
   {
-    // UPC code of crystal light.
-    if( $verification != '6810006839' )
-      return;
-
     $now = time();
     $one_day_in_seconds = 60 * 60 *24;
 
@@ -247,10 +249,6 @@ class Tasks extends CI_Controller {
    */
   function processLedgerPendingTransactions($verification = null)
   {
-    // UPC code of crystal light.
-    if( $verification != '6810006839' )
-      return;
-
     $this->load->model_only('Ledger');
     Ledger::completeTransfer();
 
@@ -265,10 +263,6 @@ class Tasks extends CI_Controller {
    */
   public function sendFilesToS3($verification = null, $verbose = false)
   {
-    // UPC code of crystal light.
-    if( $verification != '6810006839' )
-      return;
-
     $this->load->model('file');
     $conditions = array('status' => 0); // Ready files
     $files = $this->file->get($conditions);
@@ -291,10 +285,6 @@ class Tasks extends CI_Controller {
    */
   public function confirmFilesOnS3($verification = null, $verbose = false)
   {
-    // UPC code of crystal light.
-    if( $verification != '6810006839' )
-      return;
-
     $this->load->model('file');
     $conditions = array('status' => 1); // Sent files
     $this->db->limit(50); // No more than 50 requests at a time.
@@ -321,10 +311,6 @@ class Tasks extends CI_Controller {
   // Run this script nightly to produce the new sitemap files for search engines
   function generateXMLSitemap($verification = null)
   {
-    // UPC code of crystal light.
-    if( $verification != '6810006839' )
-      return;
-
     $newLine = '<br />';
 
     $base_location = 'sitemaps/';
@@ -615,10 +601,6 @@ class Tasks extends CI_Controller {
   // Creates cropped images from winning design contest entries to display on the front page
   function generateMarketingThumbnails($verification = null)
   {
-    // UPC code of crystal light.
-    if( $verification != '6810006839' )
-      return;
-
     $this->load->library('image_lib');
     $this->load->library('s3');
     $this->load->model('file');
@@ -753,10 +735,6 @@ class Tasks extends CI_Controller {
   // Updates the credibility numbers which are shown on the home page
   function updateCredibilityNumbers($verification = null)
   {
-    // UPC code of crystal light.
-    if( $verification != '6810006839' )
-      return;
-
     $this->load->library('s3');
     $this->s3->setContainerBucket('htw-mkt');
     $this->load->model('file');
@@ -846,9 +824,6 @@ class Tasks extends CI_Controller {
    */
   function processUserWelcome($verification = null)
   {
-    if($verification != '6810006839')
-      return;
-
     $this->load->helper('email');
     $this->load->model(array('HTW_User', 'fr_user', 'Subscription', 'SystemLog', 'notification'));
 
@@ -893,10 +868,6 @@ class Tasks extends CI_Controller {
    */
   function preExpirePaymentMethods($verification = null)
   {
-    // UPC code of crystal light.
-    if( $verification != '6810006839' )
-      return;
-
     $this->load->model_only('systemlog');
 
     $this->load->model('paymentmethod', 'paymentMethod', true);
@@ -936,9 +907,6 @@ class Tasks extends CI_Controller {
    */
   function processPreExpirePaymentMethods($verification = null)
   {
-    if($verification != '6810006839')
-      return;
-
     $this->load->helper('email');
     $this->load->model(array('HTW_User', 'Notification', 'PaymentMethod', 'Subscription', 'SystemLog'));
 
@@ -984,10 +952,6 @@ class Tasks extends CI_Controller {
    */
   function expirePaymentMethods($verification = null)
   {
-    // UPC code of crystal light.
-    if( $verification != '6810006839' )
-      return;
-
     // loop through the expired cards so that we can have the chance to
     // set a new primary payment method and to notify somebody
     $this->load->model('paymentmethod', 'paymentMethod', true);
@@ -1035,9 +999,6 @@ class Tasks extends CI_Controller {
    */
   function processExpiredPaymentMethods($verification = null)
   {
-    if($verification != '6810006839')
-      return;
-
     $this->load->helper('email');
     $this->load->model(array('HTW_User', 'Notification', 'PaymentMethod', 'Subscription', 'SystemLog'));
 
@@ -1083,10 +1044,6 @@ class Tasks extends CI_Controller {
    */
   function processContestReferrals($verification = null)
   {
-    // UPC code of crystal light.
-    if( $verification != '6810006839' )
-      return;
-
     $this->load->model('htw_user', 'user', true);
     $this->load->model('invoice', 'invoice', true);
     $this->load->library('operation');
@@ -1120,10 +1077,6 @@ class Tasks extends CI_Controller {
    */
   function processJobReferrals($verification = null)
   {
-    // UPC code of crystal light.
-    if( $verification != '6810006839' )
-      return;
-
     $this->load->model('htw_user', 'user', true);
     $this->load->model('invoice', 'invoice', true);
     $this->load->library('operation');
@@ -1183,9 +1136,6 @@ class Tasks extends CI_Controller {
    */
   function processReferralPayments($verification = null)
   {
-    // UPC code of crystal light.
-    if( $verification != '6810006839' )
-      return;
     $this->load->model(array('ledger', 'invoice'));
     $this->load->library('operation');
     $invoices = $this->db->select('id')->where('(invoices.action & ' . (invoice::$_ACTION['enumeration_mask'] | invoice::$_ACTION['referral_payment'] | invoice::$_ACTION['flag_fail'] ) .')=', invoice::$_ACTION['subsystem_referral'] | invoice::$_ACTION['referral_payment'])->where(array('trigger_date <' => date('Y-m-d H:i:s'), 'status' => Ledger::$_STATUS['proposed']))->get('invoices')->result();
@@ -1202,10 +1152,6 @@ class Tasks extends CI_Controller {
    */
   public function processAutoShares( $verification =  null )
   {
-    // UPC code of crystal light.
-    if( $verification != '6810006839' )
-      return;
-
     // Process only 5 subscriptions at a time
     $limit = 5;
 
@@ -1295,12 +1241,6 @@ class Tasks extends CI_Controller {
    */
   function processPaymentVerificationEmail ($verification = null)
   {
-    // UPC code of crystal light.
-    if( $verification != '6810006839' )
-    {
-      return;
-    }
-
     $this->load->helper('email');
     $this->load->model('htw_user', 'user', true);
     $this->load->model('paymentmethod', 'paymentmethod');
@@ -1337,12 +1277,6 @@ class Tasks extends CI_Controller {
 
   function increaseEmailLimit ($verification = null)
   {
-    // UPC code of crystal light.
-    if( $verification != '6810006839' )
-    {
-      return;
-    }
-
     /* up people who are hired or won a contest or hired someone or posted a contest with that had a winner to max limit */
     $this->db->query('UPDATE users
     JOIN fr_candidates ON users.id = fr_candidates.provider_id AND fr_candidates.status >= 9
@@ -1391,11 +1325,6 @@ class Tasks extends CI_Controller {
    */
   function updateZoho ($verification = null)
   {
-    // UPC code of crystal light.
-    if( $verification != '6810006839' )
-    {
-      return;
-    }
     $this->load->model('job');
 
     //2012-06-07 is the date this feature launched, we did not want to add everything to zoho, just new things
@@ -1417,12 +1346,6 @@ class Tasks extends CI_Controller {
    */
   function checkAvatars($verification = null)
   {
-    // UPC code of crystal light.
-    if( $verification != '6810006839' )
-    {
-      return;
-    }
-
     // check users who have been active in the last n days
     $last_active_days = 30;
 
