@@ -20,10 +20,10 @@
 
 <div class="span-19 contests align-center prepend-top append-bottom last">
   <div class="span-9 align-center" style="margin:0">
-    <a class="action align-right medium center span-9" href="<?= site_url('/designtourney/projects/new/') ?>">Start a Contest Today</a>
+    <a id="button-1" class="action align-right medium center span-9 passthrough multi-click" href="<?= site_url('/designtourney/projects/new/') ?>">Start a Contest Today</a>
   </div>
   <div class="span-9 align-center last">
-    <a class="action-right medium center span-9" href="<?= site_url('/freelance/jobs/create') ?>">Start a Project for Free</a>
+    <a id="button-2" class="action-right medium center span-9 passthrough" href="<?= site_url('/freelance/jobs/create') ?>">Start a Project for Free</a>
   </div>
 </div>
 
@@ -88,5 +88,5 @@
   </div>
 </div>
 <div class="span-18 align-center prepend-top last append-bottom">
-  Or, you can just...<a href="#" class="action last" style="margin-left: 10px">Go to the Dashboard</a>
+  Or, you can just...<a href="#" id="button-3" class="action last passthrough multi-click" style="margin-left: 10px">Go to the Dashboard</a>
 </div>

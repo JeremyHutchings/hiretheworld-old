@@ -1,9 +1,28 @@
 $(function(){
 
+  $('#info-form').validate();
+
   function hideFrames() {
     $('#freelance-frame').hide();
     $('#employer-frame').hide();
   };
+
+  function gatherData() {
+    var json = { };
+    json.skills = [];
+    json.days = [];
+
+
+    $('.selected-button.taglink').each(function(){
+      json.skills.push($(this).text());
+    });
+
+    $('.selected-button.day').each(function(){
+      json.days.push($(this).text());
+    });
+
+    return json;
+  }
 
   $('#employer-select').click(function(ev){
     ev.preventDefault();
@@ -67,25 +86,61 @@ $(function(){
     }
   });
 
-  $('input:checkbox').change(function() {
+  $('.emailSelector').change(function() {
     console.log('woo');
     if((!$('input[name="projects"]').is(':checked')) && (!$('input[name="contests"]').is(':checked')))
     {
-      $('#skills').fadeOut('slow');
-      $('#days-list').fadeOut('slow');
-      $('#days-title').fadeOut('slow');
+      $('#days-list').fadeOut('fast');
+      $('#days-title').fadeOut('fast');
     }
 
     else
     {
-      if ($('#skills').is(':hidden'))
+      if ($('#days-list').is(':hidden'))
       {
-        $('#skills').fadeIn('slow');
-        $('#days-list').fadeIn('slow');
-        $('#days-title').fadeIn('slow');
+        $('#days-list').fadeIn('fast');
+        $('#days-title').fadeIn('fast');
       }
     }
+  });
+
+  $('.passthrough').click(function(ev){
+    ev.preventDefault();
+    var button;
+
+    switch($(this).attr("id"))
+    {
+      case 'button-1':
+        button = 1;
+        break;
+      case 'button-2':
+        button = 2;
+        break;
+      case 'button-3':
+        button = 3;
+        break;
+      case 'button-4':
+        button = 4;
+        break;
+      case 'button-5':
+        button = 5;
+        break;
     }
-  );
+
+    var json = gatherData();
+
+    $('form#info-form').ajaxSubmit({
+      url: '/users/infoSubmit/'+button,
+      type: 'POST',
+      data: json,
+      beforeSubmit: function() {
+        if(!$('#step-2').is(':hidden')) {
+          $('form#info-form').validate();
+          return $('form#info-form').valid();
+        }
+      },
+    });
+  });
+
 });
 

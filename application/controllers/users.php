@@ -268,7 +268,7 @@ class Users extends CI_Controller {
     {
       $fr_categories = $this->input->post('jobs');
       $contest_categories = $this->input->post('contests');
-      // check if use has select anything at all
+      // check if user has selected anything at all
       if( !empty($fr_categories) or !empty($contest_categories) )
       {
         if($this->input->post('freq') == 0)
@@ -2979,6 +2979,104 @@ class Users extends CI_Controller {
     else
     {
       redirect('/home/dashboard');
+    }
+  }
+
+  function infoSubmit($button = null)
+  {
+    if(!$this->auth_user->loggedIn() || !isset($button))
+    {
+      redirect('users/login');
+      return false;
+    }
+
+    $intent = $this->input->post('type');
+    $days = $this->input->post('days');
+    $dayarray;
+    $skills = $this->input->post('skills');
+    $projects = $this->input->post('projects');
+    $contests = $this->input->post('contests');
+    $toSubscribe = ((isset($projects) || isset($contests)) && !empty($days));
+    $addSkills = !empty($skills);
+
+    if ($intent == 'employer')
+    {
+      $this->auth_user->recordSystemMessageAction('destiny_page', 1);
+
+      switch($button)
+      {
+        case 1:
+          redirect(site_url('/designtourney/projects/new/'));
+          break;
+        case 2:
+          redirect(site_url('/freelance/jobs/create'));
+          break;
+        case 3:
+          redirect(site_url('/home/dashboard'));
+          break;
+      }
+    }
+
+    else
+    {
+      $this->auth_user->recordSystemMessageAction('destiny_page', 2);
+      $this->auth_user->recordSystemMessageAction('complete_subscription', 'close');
+
+      if($intent == 'both')
+      {
+        $this->auth_user->recordSystemMessageAction('destiny_page', 1);
+      }
+
+      if ($toSubscribe)
+      {
+        foreach ($days as $day)
+        {
+          switch($day)
+          {
+            case 'Su':
+              array_push($dayarray, '26_1');
+              break;
+            case 'Mo':
+              array_push($dayarray, '26_2');
+              break;
+            case 'Tu':
+              array_push($dayarray, '26_3');
+              break;
+            case 'We':
+              array_push($dayarray, '26_4');
+              break;
+            case 'Th':
+              array_push($dayarray, '26_5');
+              break;
+            case 'Fr':
+              array_push($dayarray, '26_6');
+              break;
+            case 'Sa':
+              array_push($dayarray, '26_7');
+              break;
+          }
+        }
+        $this->auth_user->notifications = implode($dayarray, '|');
+        $this->auth_user->save();
+      }
+
+      if ($addSkills)
+      {
+        foreach($skills as $skill)
+        {
+          $this->addSkill($skill);
+        }
+      }
+
+      switch($button)
+      {
+        case 4:
+          $this->agreeToTerms();
+          break;
+        case 5:
+          $this->disagreeToTerms();
+          break;
+      }
     }
   }
 }
