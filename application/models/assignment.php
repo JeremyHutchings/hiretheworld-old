@@ -745,7 +745,7 @@ class Assignment extends BaseProject
         {
           // If this is a start record and falls in this interval
           // set the working flag and the height of this interval
-          if( $time >= $start && $time <= $end )
+          if( $time >= ($start - 30) && $time <= $end )
           {
             $working = true;
             // Do not need this record anymore
@@ -816,9 +816,6 @@ class Assignment extends BaseProject
       $last_end_timestamp = $message->end_timestamp;
 
     }
-
-    if( isset($end_record) )
-      $working_hours[] = $end_record;
 
     // Working_hours is changed inside the function
     // result array is set inside the function
