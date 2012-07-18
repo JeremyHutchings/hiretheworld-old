@@ -13,7 +13,7 @@
     <hr class="space">
     <hr class="space" />
 
-    <? 
+    <?
       if( $this->auth_user->mustSee('destiny_page') )
       {
         $employerURL = site_url('users/start/hiring');
@@ -38,7 +38,7 @@
 
       <div class="frame grey choose-role">
         <hr class="space" />
-        <h3 class="bold">I'm a Freelancer</h3>
+        <h3 class="bold">I'm a Designer</h3>
         <hr class="space" />
         <hr class="space" />
         <a class="action" href="<?= $freelancerURL ?>" title="Start Working" id="btn_start_working">Start Working</a>
