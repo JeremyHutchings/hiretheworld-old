@@ -1606,7 +1606,7 @@ class Admin extends CI_Controller {
       }
 
         $data['niches'] = array('None');
-        $niches = $this->db->query('SELECT id, niche_name FROM mkt_metadata_niches')->result();
+        $niches = $this->db->query('SELECT id, niche_name FROM mkt_metadata_niches ORDER BY niche_name')->result();
         foreach ($niches as $value) {
           $data['niches'][$value->id] = $value->niche_name;
         }
