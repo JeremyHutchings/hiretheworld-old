@@ -2,13 +2,10 @@ module OldPathToHiredFormHelper
   def p2hform_fill_first_page type = 'good'
     fill_input $b.text_field(:id, 'title'), 'Magic/More Magic Job'
 
-    $b.select_list(:name, 'category_id').select 'Graphic Design'
-
     fill_input $b.text_field(:id, 'description'), 'Lorizzle ipsum dolizzle shizznit amet'
 
     auto_complete 'skills', 'Photoshop'
     auto_complete 'skills', 'Adobe Illustrator'
-    auto_complete 'skills', 'ajax'
     auto_complete 'skills', 'skill that doesnt exist'
 
     if type.include? 'hourly'

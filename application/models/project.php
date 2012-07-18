@@ -962,8 +962,9 @@ class Project extends BaseProject
     }
     else
     {
+      $this->db->select('IF(`dt_projects_winners`.`id` is not null, "1", "0") as isWinner', false);
       $this->db->select('IF(`dt_entries`.`rating` = -1, "1", "0") as notInterested', false);
-      $this->db->order_by('dt_entries.deleted asc, dt_entries.withdrawn asc, notInterested asc, dt_entries.number desc ');
+      $this->db->order_by($sort_sql[$order]);
     }
 
     if( $filter == 'unrated' )
@@ -1987,6 +1988,7 @@ class Project extends BaseProject
     }
     if ( count($ratings) < 1) // If winners have not been chosen
     {
+      $rating = new stdClass;
       $rating->score = 0; // Sets a 0-scored rating
       $ratings[] = $rating; // Set one feedback display for each prize
       unset($rating);
