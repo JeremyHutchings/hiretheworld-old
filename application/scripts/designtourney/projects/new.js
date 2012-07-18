@@ -89,7 +89,7 @@ function saveBrief( closeModal, onsuccess ) {
 
   $('#brief-form').ajaxSubmit({
     dataType: 'json',
-    success: function(data) 
+    success: function(data)
     {
       // escape out of draft if contest is live
       if (data.live_contest)
@@ -137,7 +137,7 @@ function saveBrief( closeModal, onsuccess ) {
         saveBrief( queuedSaveModal, queuedSaveCallbacks );
       }
     },
-    error: function() 
+    error: function()
     {
       $('#brief-form #ajax-saving').remove();
       if(closeModal)
@@ -676,7 +676,7 @@ $(function()
   $('#add-prizes').live('click', function(ev){
     ev.preventDefault();
     var prize_count = $('input[type="text"]','.prizes').length + 1;
-    $('#prizeList').append('<label for="prize_' + prize_count + '"> ' + ordinal( prize_count ) + ' Place Prize $<input type="text" name="prize['+prize_count+']" id="prize_'+prize_count+'" class="number"><br />');
+    $('#prizeList').append('<label for="prize_' + prize_count + '"> <span class="span-3 clear bold">' + ordinal( prize_count ) + ' Place Prize $</span><input type="text" name="prize['+prize_count+']" id="prize_'+prize_count+'" class="span-2 number"><br />');
 
     addMinPrizeWarning('#prize_' + prize_count);
 
