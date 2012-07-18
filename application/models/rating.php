@@ -104,13 +104,13 @@ class Rating extends BaseModel
 
     if ($grouped)
     {
-      $beg = "SUM(v.value*r.weight/20) value, SUM(5*r.weight/20) max_value,
+      $beg = "SUM(v.value*r.weight/20)/COUNT(v.value) value, SUM(5*r.weight/20)/COUNT(v.value) max_value,
         COUNT(*) as rating_count";
       $end = "";
     }
     else
     {
-      $beg = "r.name, SUM(v.value) value,
+      $beg = "r.name, SUM(v.value)/COUNT(v.value) value,
         COUNT(*) as rating_count";
       $end = "GROUP BY r.id, r.name";
     }

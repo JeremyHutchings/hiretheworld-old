@@ -1606,7 +1606,7 @@ class Admin extends CI_Controller {
       }
 
         $data['niches'] = array('None');
-        $niches = $this->db->query('SELECT id, niche_name FROM mkt_metadata_niches')->result();
+        $niches = $this->db->query('SELECT id, niche_name FROM mkt_metadata_niches ORDER BY niche_name')->result();
         foreach ($niches as $value) {
           $data['niches'][$value->id] = $value->niche_name;
         }
@@ -2200,11 +2200,22 @@ class Admin extends CI_Controller {
 
       if ($amount < 0)
       {
+        if (!empty($project_id))
+        {
+          $status = Ledger::transfer(abs($amount), $user_id, $project_id, Ledger::$_TYPE['default'], Ledger::$_ATTR[$ledger_attr], $user_id, null, Ledger::$_TYPE['default'], null, null, $this->invoice->note, $this->invoice->id);
+        }
+
         $status = Ledger::transfer(abs($amount), $user_id, null, Ledger::$_TYPE['default'], Ledger::$_ATTR[$ledger_attr], null, null, Ledger::$_TYPE[$ledger_type], null, null, $this->invoice->note, $this->invoice->id);
       }
       else
       {
         $status = Ledger::transfer($amount, null, null, Ledger::$_TYPE[$ledger_type], Ledger::$_ATTR[$ledger_attr], $user_id, null, Ledger::$_TYPE['default'], null, null, $this->invoice->note, $this->invoice->id);
+
+        if (!empty($project_id))
+        {
+          $status = Ledger::transfer($amount, $user_id, null, Ledger::$_TYPE['default'], Ledger::$_ATTR[$ledger_attr], $user_id, $project_id, Ledger::$_TYPE['default'], null, null, $this->invoice->note, $this->invoice->id);
+        }
+
       }
 
       if ($status === false)

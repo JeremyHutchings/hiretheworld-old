@@ -1178,12 +1178,14 @@ class Invoice extends BaseModel
    * kissmetrics will not have picked them up.
    *
    * If $force is true, then create reversed invoices even if the
-   * source invoice is not completed
+   * source invoice is not completed.
+   *
+   * If $balance is true, then also create balancing invoices.
    *
    * @param array
    * @param boolean
    */
-  public static function cancelByInvoiceId($invoice_ids, $force = false)
+  public static function cancelByInvoiceId($invoice_ids, $force = false, $balance = true)
   {
     if (empty($invoice_ids))
     {
@@ -1202,31 +1204,35 @@ class Invoice extends BaseModel
     $count = Ledger::reverseTransactionIds($txids);
     if ($count || $force)
     {
-      // also create balancing reversed invoices
-      $self = new self;
-      foreach ($invoice_ids as $invoice_id)
+      if ($balance)
       {
-        // don't negate twice
-        if ($self->readFirstRow(array('parent_invoice' => $invoice_id, '(status & ' . Ledger::$_STATUS['reversed'] . ') = ' => Ledger::$_STATUS['reversed'])))
+        // also create balancing reversed invoices
+        $self = new self;
+        foreach ($invoice_ids as $invoice_id)
         {
-          continue;
-        }
-
-        if ($self->read($invoice_id) && ($force || ($self->status == Ledger::$_STATUS['completed'])))
-        {
-          $self->action |= self::$_ACTION['flag_fail'];
-          $self->status |= Ledger::$_STATUS['reversed'];
-          $self->parent_invoice = $self->id;
-          $self->id = '(null)'; // create a new invoice record
-
-          // negate all amount fields
-          $fields = array('amt_freelancer', 'amt_htw', 'amt_tax', 'amt_total', 'prj_subtotal', 'prj_total');
-          foreach ($fields as $field)
+          // don't negate twice
+          if ($self->readFirstRow(array('parent_invoice' => $invoice_id, '(status & ' . Ledger::$_STATUS['reversed'] . ') = ' => Ledger::$_STATUS['reversed'])))
           {
-            $self->$field *= -1;
+            continue;
           }
 
-          $self->save();
+          if ($self->read($invoice_id) && ($force || ($self->status == Ledger::$_STATUS['completed'])))
+          {
+            $self->action |= self::$_ACTION['flag_fail'];
+            $self->status |= Ledger::$_STATUS['reversed'];
+            $self->parent_invoice = $self->id;
+            $self->id = '(null)'; // create a new invoice record
+
+            // negate all amount fields
+            $fields = array('amt_freelancer', 'amt_htw', 'amt_tax', 'amt_total', 'prj_subtotal', 'prj_total');
+            foreach ($fields as $field)
+            {
+              $self->$field *= -1;
+            }
+
+            $self->save();
+          }
+
         }
 
       }
