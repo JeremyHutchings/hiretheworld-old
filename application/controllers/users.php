@@ -1502,10 +1502,11 @@ class Users extends CI_Controller {
     $data['cookie_name'] = $cookie_name;
     $data['displayName'] = $user->displayName();
     $data['job'] = $this->job;
-    $data['job_types'] = array(''=>'Select One') + job:: $_TYPES;;
+    $data['job_types'] = array(''=>'Select One') + job:: $_TYPES;
+	unset($data['job_types']['p']);
     $data['durations'] = array(''=>'Select One') + contract_terms::$_DELIVERY;;
     $data['workloads'] = array(''=>'Select One') + job:: $_WORK_LOADS;
-    $data['skills'] = $this->skill->all();
+    $data['skills'] = $this->skill->categorySkills(25, false);
     $data['countries'] = prepare_for_dropdown( $this->country->all(), 'name', 'code' );
 
     $data['months'] = prepare_for_dropdown(paymentMethod::$_MONTHS);
@@ -1549,25 +1550,12 @@ class Users extends CI_Controller {
     {
       case 'all':
         break;
-      case 'c':
-        $conditions['type'] = '2, 4';
-        break;
-      case 'd':
+      case 'design_contests':
         $conditions['type'] = '2';
         break;
-      case 'i':
-        $conditions['type'] = '4';
-        break;
-      case 'cc':
-        $conditions['type'] = '2, 4';
-        $conditions['status'] = '4';
-        break;
-      case 'j':
-        $conditions['type'] = '3, 101';
-        break;
-      case 'cj':
-        $conditions['type'] = '101';
-        $conditions['status'] = '2';
+      case 'design_projects':
+        $conditions['type'] = array('3', '101');
+        $conditions['project_subcategory_id'] = '25';
         break;
     }
     $base_url = 'users/updateFeedback/'.$username.'/'.$entry_filter.'/'.$order_by;
@@ -1683,16 +1671,22 @@ class Users extends CI_Controller {
     else
       $filter = $this->peoplefilter->defaultFilter($filter_name);
 
-    //if you post a value in invite, than the hire-me buttons will say invite instead, for the invite freelancers button
+    //if you post a value in invite, than the hire-me buttons will say invite instead and set the skills from the job if any, for the invite freelancers button
     $data['invite'] = $this->input->post('invite');
+    if(!empty($data['invite']) && !$ajax)
+    {
+      $skills = $this->input->post('skills');
+      if(!empty($skills))
+        $filter->skills = $this->input->post('skills');
+    }
 
     $data['filter'] = $filter;
     $data['filter_name'] = $filter_name;
-    $data['categories'] = $this->category->all(category::$_TYPES['category'], true);
     $data['countries'] = $this->db->select('DISTINCT country_id, countries.name, count(bp_addresses.user_id) as num', false)
                                   ->join('countries', 'bp_addresses.country_id = countries.id')
                                   ->join('bp_user_stats', 'bp_addresses.user_id = bp_user_stats.user_id')
-                                  ->where(array('freelancer' => 1, 'has_avatar' => 1, 'has_blurb' => 1))
+                                  ->join('bp_category_summary', 'bp_addresses.user_id = bp_category_summary.user_id')
+                                  ->where(array('freelancer' => 1, 'has_avatar' => 1, 'has_blurb' => 1))->where('c25 IS NOT NULL')
                                   ->group_by('country_id')->order_by('num', 'DESC')->get('bp_addresses')->result();
     $data['userObject'] = $this->user;
     $data['skillObject'] = $this->skill;
@@ -1714,8 +1708,8 @@ class Users extends CI_Controller {
 
     $data['page_number'] = $page_number;
     $data['assets'] = get_assets('users/browse');
-    $data['page_title'] = 'Browse People';
-    $data['page_description'] = 'World&#8217;s best freelancers for your creative needs! Post a project for free and hire professionals from all over the globe.';
+    $data['page_title'] = 'Browse Designers';
+    $data['page_description'] = 'World&#8217;s best designers for your creative needs! Post a project for free and hire professionals from all over the globe.';
     $data['view'] = 'users/browse-view';
     $data['ajax'] = $ajax;
 
