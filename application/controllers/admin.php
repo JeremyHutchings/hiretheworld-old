@@ -2168,6 +2168,21 @@ class Admin extends CI_Controller {
 
   }
 
+  function fixContract()
+  {
+    $this->load->model_only('ledger');
+    $this->load->model('invoice', 'invoice', true);
+
+    $credits = -4.45;
+    $default = 4.45;
+    $note = null;
+
+    $this->transferLedgerCredits($credits, 3476, 2045, 'credits', $note);
+    $this->transferLedgerCredits($default, 3476, 2045, 'default', $note);
+
+    $this->transferLedgerCredits(-1*$credits, 3476, 2045, 'credits', $note);
+    $this->transferLedgerCredits(-1*$default, 3476, 2045, 'default', $note);
+  }
   /**
    * helper for processLedgerCredits
    */
@@ -2200,11 +2215,22 @@ class Admin extends CI_Controller {
 
       if ($amount < 0)
       {
+        if (!empty($project_id))
+        {
+          $status = Ledger::transfer(abs($amount), $user_id, $project_id, Ledger::$_TYPE['default'], Ledger::$_ATTR[$ledger_attr], $user_id, null, Ledger::$_TYPE['default'], null, null, $this->invoice->note, $this->invoice->id);
+        }
+
         $status = Ledger::transfer(abs($amount), $user_id, null, Ledger::$_TYPE['default'], Ledger::$_ATTR[$ledger_attr], null, null, Ledger::$_TYPE[$ledger_type], null, null, $this->invoice->note, $this->invoice->id);
       }
       else
       {
         $status = Ledger::transfer($amount, null, null, Ledger::$_TYPE[$ledger_type], Ledger::$_ATTR[$ledger_attr], $user_id, null, Ledger::$_TYPE['default'], null, null, $this->invoice->note, $this->invoice->id);
+
+        if (!empty($project_id))
+        {
+          $status = Ledger::transfer($amount, $user_id, null, Ledger::$_TYPE['default'], Ledger::$_ATTR[$ledger_attr], $user_id, $project_id, Ledger::$_TYPE['default'], null, null, $this->invoice->note, $this->invoice->id);
+        }
+
       }
 
       if ($status === false)
