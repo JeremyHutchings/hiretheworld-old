@@ -41,6 +41,55 @@ class Scalable_content extends CI_Controller {
     $this->load->view('includes/main', $data);
   }
 
+  public function contestKeyword()
+  {
+    $data['urls'] = $this->db->get('seo_contest')->result();
+    $data['view'] = 'scalable-content/contestKeyword';
+    $data['assets'] = get_assets('scalable-content/contestKeyword');
+    $data['page_title'] = 'Browse Designers &amp; Projects by Skill';
+    $data['page_description'] = 'Browse Design Projects from over 50 categories, including Logo Design, Website Design, Book Cover Design, Business Card Design - and many more.';
+    $this->load->view('includes/main', $data);
+  }
+
+  public function contestPage($name = null)
+  {
+    $this->load->helper('project_posting');
+    $this->load->model('project', 'project', true);
+    $this->load->model('entry', 'entry', true);
+
+    $contest_data = $this->db->where('url_fragment', $name)->get('seo_contest')->row();
+
+    if(empty($contest_data))
+      show_404();
+
+    if(!empty($contest_data->geographic))
+      $data['geographic'] = $contest_data->geographic;
+    if(!empty($contest_data->niche_id))
+      $data['niche'] = $this->db->select('niche_name')->where('id', $contest_data->niche_id)->get('mkt_metadata_niches')->row()->niche_name;
+    if(!empty($contest_data->contest_type_id))
+      $data['type'] = $this->db->select('name')->where('id', $contest_data->contest_type_id)->get('dt_project_types')->row()->name;
+
+    if(!empty($contest_data->c1))
+      $contests[] = intval($contest_data->c1);
+    if(!empty($contest_data->c2))
+      $contests[] = intval($contest_data->c2);
+    if(!empty($contest_data->c3))
+      $contests[] = intval($contest_data->c3);
+    if(!empty($contest_data->c4))
+      $contests[] = intval($contest_data->c4);
+    if(!empty($contest_data->c5))
+      $contests[] = intval($contest_data->c5);
+    $data['contests'] = $contests;
+
+    $data['contestObject'] = $this->project;
+    $data['entryObject'] = $this->entry;
+
+    $data['view'] = 'scalable-content/contest-page';
+    $data['assets'] = get_assets('scalable-content/contestPage');
+    $data['page_title'] = 'Browse Designers &amp; Projects by Skill';
+    $data['page_description'] = 'Browse Design Projects from over 50 categories, including Logo Design, Website Design, Book Cover Design, Business Card Design - and many more.';
+    $this->load->view('includes/main', $data);
+  }
 
   /**
   * Outputs a Landing Page for a Skill or SEO keywords

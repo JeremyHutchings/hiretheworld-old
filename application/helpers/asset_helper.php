@@ -972,9 +972,16 @@ function get_assets($path)
       $assets['scripts'] = array('jquery/jquery.fancybox-1.3.4.pack.js', 'jquery/modal.js', 'HTW/how-it-works.js', 'HTW/project-posting.js','scalable-content/keyword-page.js');
       $assets['external_scripts'] = array('https://www.youtube.com/player_api');
       break;
-
     case 'scalable-content/skills':
       $assets['style_sheets'] = array_merge($viewCSS, array('scalable-content/mkt.css', 'scalable-content/skills-lists.css'));
+      $assets['scripts'] = array();
+      break;
+    case 'scalable-content/contestPage':
+      $assets['style_sheets'] = array('HTW/project-posting.css');
+      $assets['scripts'] = array('HTW/project-posting.js');
+      break;
+    case 'scalable-content/contestKeyword':
+      $assets['style_sheets'] = array();
       $assets['scripts'] = array();
       break;
 
