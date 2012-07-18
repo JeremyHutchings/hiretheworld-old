@@ -2,7 +2,23 @@
   <div class="span-24">
     <h1>Get your<?=(empty($geographic) ? '' : ' '.ucwords(strtolower($geographic))).(empty($niche) ? '' : ' '.ucwords(strtolower($niche))).(empty($type) ? '' : ' '.ucwords(strtolower($type))) ?> design!</h1>
 
+    <div class="span-24">
+      <? $contestObject->read($mainContest) ?>
+      <? $winners = $contestObject->getUniqueEntries() ?>
+      <div class="span-24">
+        <?=getPosting($contestObject->systemproject(), false) ?>
+      </div>
+      <div class="span-24">
+        <? foreach ($winners as $winner): ?> 
+          <? if(!empty($winners)): ?>
+            <? $entryObject->read($winner->id) ?>
+            <img src="<?= $entryObject->file()->thumb() ?>" width="220" height="220"/>
+          <? endif ?> 
+        <? endforeach ?>
+      </div>
+    </div>
     <div id="contests" class="span-24 prepend-top append-bottom">
+      <h2>More Examples</h2>
       <? foreach ($contests as $index => $contest): $contestObject->read($contest)?>
         <? $winners = $contestObject->getUniqueEntries() ?>
         <div class="span-12<?=($index % 2 == 0 ? '' : ' last') ?>">

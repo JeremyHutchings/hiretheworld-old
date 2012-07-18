@@ -65,8 +65,8 @@ CREATE TABLE seo_contest (
   PRIMARY KEY (`id`)
 );
 
-ALTER TABLE `htw`.`seo_contest` ADD UNIQUE INDEX (`geographic`, `niche_id`, `contest_type_id`);
-ALTER TABLE `htw`.`seo_contest` ADD UNIQUE INDEX (`url_fragment`);
+ALTER TABLE `seo_contest` ADD UNIQUE INDEX (`geographic`, `niche_id`, `contest_type_id`);
+ALTER TABLE `seo_contest` ADD UNIQUE INDEX (`url_fragment`);
 
 INSERT INTO seo_contest (url_fragment, geographic, niche_id, contest_type_id, c1, c2, c3, c4, c5)
 SELECT LOWER(CONCAT_WS('_', REPLACE(geographic, ' ', '-'), mkt_metadata_niches.niche_url, dt_project_types.type_url)) AS url, 
@@ -110,69 +110,3 @@ FROM contest_metadata AS cm
 JOIN mkt_metadata_niches ON cm.niche_id = mkt_metadata_niches.id
 JOIN dt_project_types ON cm.contest_type_id = dt_project_types.id
 GROUP BY 1, 2;
-
-UPDATE seo_contest SET c2 =
-(SELECT mc2.contest FROM
-(SELECT contest, COUNT(*) AS COUNT FROM
-(SELECT c1 AS contest FROM seo_contest WHERE c1 IS NOT NULL
-UNION ALL
-SELECT c2 AS contest FROM seo_contest WHERE c2 IS NOT NULL
-UNION ALL
-SELECT c3 AS contest FROM seo_contest WHERE c3 IS NOT NULL
-UNION ALL
-SELECT c4 AS contest FROM seo_contest WHERE c4 IS NOT NULL) AS c
-GROUP BY 1) AS mc2
-WHERE mc2.contest NOT IN (seo_contest.c1)
-ORDER BY mc2.count
-LIMIT 1),
-b2 = 1 WHERE c2 IS NULL;
-
-UPDATE seo_contest SET c3 =
-(SELECT mc2.contest FROM
-(SELECT contest, COUNT(*) AS COUNT FROM
-(SELECT c1 AS contest FROM seo_contest WHERE c1 IS NOT NULL
-UNION ALL
-SELECT c2 AS contest FROM seo_contest WHERE c2 IS NOT NULL
-UNION ALL
-SELECT c3 AS contest FROM seo_contest WHERE c3 IS NOT NULL
-UNION ALL
-SELECT c4 AS contest FROM seo_contest WHERE c4 IS NOT NULL) AS c
-GROUP BY 1) AS mc2
-WHERE mc2.contest NOT IN (seo_contest.c1, seo_contest.c2)
-ORDER BY mc2.count
-LIMIT 1),
-b3 = 1 WHERE c3 IS NULL;
-
-UPDATE seo_contest SET c4 =
-(SELECT mc2.contest FROM
-(SELECT contest, COUNT(*) AS COUNT FROM
-(SELECT c1 AS contest FROM seo_contest WHERE c1 IS NOT NULL
-UNION ALL
-SELECT c2 AS contest FROM seo_contest WHERE c2 IS NOT NULL
-UNION ALL
-SELECT c3 AS contest FROM seo_contest WHERE c3 IS NOT NULL
-UNION ALL
-SELECT c4 AS contest FROM seo_contest WHERE c4 IS NOT NULL) AS c
-GROUP BY 1) AS mc2
-WHERE mc2.contest NOT IN (seo_contest.c1, seo_contest.c2, seo_contest.c3)
-ORDER BY mc2.count
-LIMIT 1),
-b4 = 1 WHERE c4 IS NULL;
-
-UPDATE seo_contest SET c5 =
-(SELECT mc2.contest FROM
-(SELECT contest, COUNT(*) AS COUNT FROM
-(SELECT c1 AS contest FROM seo_contest WHERE c1 IS NOT NULL
-UNION ALL
-SELECT c2 AS contest FROM seo_contest WHERE c2 IS NOT NULL
-UNION ALL
-SELECT c3 AS contest FROM seo_contest WHERE c3 IS NOT NULL
-UNION ALL
-SELECT c4 AS contest FROM seo_contest WHERE c4 IS NOT NULL) AS c
-GROUP BY 1) AS mc2
-WHERE mc2.contest NOT IN (seo_contest.c1, seo_contest.c2, seo_contest.c3, seo_contest.c4)
-ORDER BY mc2.count
-LIMIT 1),
-b5 = 1 WHERE c5 IS NULL;
-
-DROP TABLE IF EXISTS contest_metadata;

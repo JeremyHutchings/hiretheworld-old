@@ -41,6 +41,97 @@ class Scalable_content extends CI_Controller {
     $this->load->view('includes/main', $data);
   }
 
+  public function backfillAllContestPages()
+  {
+    $pages = $this->db->select('id')->where('c2 IS NULL OR c3 IS NULL or c4 IS NULL or c5 is NULL')->get('seo_contest')->result();
+    foreach ($pages as $page) {
+      $this->backfillContestPage($page->id);
+    }
+  }
+
+
+  private function backfillContestPage($id)
+  {
+    $page = $this->db->where('id', $id)->get('seo_contest')->row();
+    $this->db->query('DROP TABLE IF EXISTS tmp_contest_weights');
+    $this->db->query('CREATE TEMPORARY TABLE tmp_contest_weights (
+      `contest_id` INT(11) NOT NULL,
+      `desireability` FLOAT DEFAULT NULL,
+      PRIMARY KEY (`contest_id`)
+    )');
+
+    $this->db->query('INSERT INTO tmp_contest_weights (contest_id, desireability)
+    SELECT contest, 1/COUNT(*) AS weight FROM
+    (SELECT c1 AS contest FROM seo_contest WHERE c1 IS NOT NULL
+    UNION ALL
+    SELECT c2 AS contest FROM seo_contest WHERE c2 IS NOT NULL
+    UNION ALL
+    SELECT c3 AS contest FROM seo_contest WHERE c3 IS NOT NULL
+    UNION ALL
+    SELECT c4 AS contest FROM seo_contest WHERE c4 IS NOT NULL) AS sc
+    GROUP BY 1');
+
+    $contests =  array_filter(array($page->c1, $page->c2, $page->c3, $page->c4, $page->c5), 'strlen');
+    $geo_locations = $this->db->select('geographic')->where_in('contest_id', $contests)->get('contest_metadata')->result();
+    foreach ( $geo_locations as $location) {
+      $geographic[] = '"'.$location->geographic.'"';
+    }
+
+    $this->db->query('DELETE FROM tmp_contest_weights WHERE contest_id IN ('.implode(',', $contests).')');;
+
+    if(!empty($geographic) && !empty($page->niche_id))
+      $this->db->query('UPDATE tmp_contest_weights SET desireability = 7*desireability WHERE contest_id IN 
+        (SELECT contest_id FROM contest_metadata WHERE geographic IN ('.implode(',', $geographic).') AND niche_id = '.$page->niche_id.')');
+    
+    if(!empty($page->contest_type_id) && !empty($page->niche_id))
+      $this->db->query('UPDATE tmp_contest_weights SET desireability = 6*desireability WHERE contest_id IN 
+        (SELECT contest_id FROM contest_metadata WHERE niche_id = '.$page->niche_id.' AND contest_type_id = '.$page->contest_type_id.')');
+
+    if(!empty($page->niche_id))
+      $this->db->query('UPDATE tmp_contest_weights SET desireability = 5*desireability WHERE contest_id IN 
+        (SELECT contest_id FROM contest_metadata WHERE niche_id = '.$page->niche_id.')');
+
+    if(!empty($page->contest_type_id) && !empty($geographic))
+      $this->db->query('UPDATE tmp_contest_weights SET desireability = 4*desireability WHERE contest_id IN 
+        (SELECT contest_id FROM contest_metadata WHERE geographic IN ('.implode(',', $geographic).') AND contest_type_id = '.$page->contest_type_id.')');
+
+    if(!empty($geographic))
+      $this->db->query('UPDATE tmp_contest_weights SET desireability = 3*desireability WHERE contest_id IN 
+        (SELECT contest_id FROM contest_metadata WHERE geographic IN ('.implode(',', $geographic).'))');
+
+    if(!empty($page->contest_type_id))
+      $this->db->query('UPDATE tmp_contest_weights SET desireability = 2*desireability WHERE contest_id IN 
+        (SELECT contest_id FROM contest_metadata WHERE contest_type_id = '.$page->contest_type_id.')');
+
+    $most_desirable = $this->db->select('contest_id')->order_by('desireability', 'DESC')->limit(4)->get('tmp_contest_weights')->result();
+    $count = 0;
+
+    if(empty($page->c2))
+    {
+      $this->db->where('id', $page->id)->update('seo_contest', array('c2' => $most_desirable[$count]->contest_id, 'b2' =>1));
+      $count++;
+    }
+
+    if(empty($page->c3))
+    {
+      $this->db->where('id', $page->id)->update('seo_contest', array('c3' => $most_desirable[$count]->contest_id, 'b3' =>1));
+      $count++;
+    }
+
+    if(empty($page->c4))
+    {
+      $this->db->where('id', $page->id)->update('seo_contest', array('c4' => $most_desirable[$count]->contest_id, 'b4' =>1));
+      $count++;
+    }
+
+    if(empty($page->c5))
+    {
+      $this->db->where('id', $page->id)->update('seo_contest', array('c5' => $most_desirable[$count]->contest_id, 'b5' =>1));
+      $count++;
+    }
+    $this->db->query('DROP TABLE IF EXISTS tmp_contest_weights');
+  }
+
   public function contestKeyword()
   {
     $data['urls'] = $this->db->get('seo_contest')->result();
@@ -58,6 +149,11 @@ class Scalable_content extends CI_Controller {
     $this->load->model('entry', 'entry', true);
 
     $contest_data = $this->db->where('url_fragment', $name)->get('seo_contest')->row();
+    if(empty($contest_data->c2) || empty($contest_data->c3) || empty($contest_data->c4) || empty($contest_data->c5))
+    {
+      $this->backfillContestPage($contest_data->id);
+      $contest_data = $this->db->where('id', $contest_data->id)->get('seo_contest')->row();
+    }
 
     if(empty($contest_data))
       show_404();
@@ -70,7 +166,7 @@ class Scalable_content extends CI_Controller {
       $data['type'] = $this->db->select('name')->where('id', $contest_data->contest_type_id)->get('dt_project_types')->row()->name;
 
     if(!empty($contest_data->c1))
-      $contests[] = intval($contest_data->c1);
+      $data['mainContest'] = intval($contest_data->c1);
     if(!empty($contest_data->c2))
       $contests[] = intval($contest_data->c2);
     if(!empty($contest_data->c3))
