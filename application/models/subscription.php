@@ -532,18 +532,24 @@ class Subscription extends BaseModel
    * was generated.  These should be fed into SystemLog::populate before
    * being passed into a view.  The result array has duplicates removed.
    *
+   * If a subscriptions array is passed in, then we don't call getPendingSubscriptions
+   * any more, and we run the subscription that's been passed in
+   *
    * @param int
    * @param mixed int|array
    * @param mixed int|array
+   * @param mixed array
    * @return object (array 'identities', object 'data')
    */
-  public static function runPendingSubscriptions($user_id = null, $object_type = null, $message_type = null, $options = null)
+  public static function runPendingSubscriptions($user_id = null, $object_type = null, $message_type = null, $options = null, $subscriptions = null)
   {
     $obj = new self();
 
     $list = array();
-    $subscriptions = self::getPendingSubscriptions($user_id, $object_type, $message_type);
-
+    if( is_null($subscriptions) )
+      $subscriptions = self::getPendingSubscriptions($user_id, $object_type, $message_type);
+    elseif( !is_array($subscriptions) )
+      $subscriptions = array( $subscriptions );
     foreach ($subscriptions as $subscription)
     {
       $obj->load($subscription);

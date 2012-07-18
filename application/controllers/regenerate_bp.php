@@ -1,4 +1,4 @@
-<?php
+<?php if ( ! defined('BASEPATH')) exit('No direct script access allowed');
 /**
  * the Regenerate_BP controller
  *
@@ -6,6 +6,8 @@
  *
  * See google doc 'browse people scope document' for documentation on
  * each table.
+ *
+ * Script authentication by script_auth helper in constructor.
  *
  * @package HTW
  */
