@@ -245,8 +245,10 @@ $(function()
   {
     // If the user has clicked on a cycle link we will ignore
     // the event, so that people can manually cycle through
-    // the runneru-up thumbnails
-    if($(ev.target).hasClass('cycle-link'))
+    // the runner-up thumbnails
+    // Same is true for CTA buttons
+    var target = $(ev.target);
+    if( target.hasClass('cycle-link') || target.hasClass('cta') )
       return;
 
     // Expand/Collapse
