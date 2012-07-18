@@ -1502,10 +1502,11 @@ class Users extends CI_Controller {
     $data['cookie_name'] = $cookie_name;
     $data['displayName'] = $user->displayName();
     $data['job'] = $this->job;
-    $data['job_types'] = array(''=>'Select One') + job:: $_TYPES;;
+    $data['job_types'] = array(''=>'Select One') + job:: $_TYPES;
+	unset($data['job_types']['p']);
     $data['durations'] = array(''=>'Select One') + contract_terms::$_DELIVERY;;
     $data['workloads'] = array(''=>'Select One') + job:: $_WORK_LOADS;
-    $data['skills'] = $this->skill->all();
+    $data['skills'] = $this->skill->categorySkills(25, false);
     $data['countries'] = prepare_for_dropdown( $this->country->all(), 'name', 'code' );
 
     $data['months'] = prepare_for_dropdown(paymentMethod::$_MONTHS);
@@ -1549,25 +1550,12 @@ class Users extends CI_Controller {
     {
       case 'all':
         break;
-      case 'c':
-        $conditions['type'] = '2, 4';
-        break;
-      case 'd':
+      case 'design_contests':
         $conditions['type'] = '2';
         break;
-      case 'i':
-        $conditions['type'] = '4';
-        break;
-      case 'cc':
-        $conditions['type'] = '2, 4';
-        $conditions['status'] = '4';
-        break;
-      case 'j':
-        $conditions['type'] = '3, 101';
-        break;
-      case 'cj':
-        $conditions['type'] = '101';
-        $conditions['status'] = '2';
+      case 'design_projects':
+        $conditions['type'] = array('3', '101');
+        $conditions['project_subcategory_id'] = '25';
         break;
     }
     $base_url = 'users/updateFeedback/'.$username.'/'.$entry_filter.'/'.$order_by;

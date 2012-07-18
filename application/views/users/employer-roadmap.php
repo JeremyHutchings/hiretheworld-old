@@ -17,7 +17,7 @@
     <h2 class="center"><em>Hire a Designer</em></h2>
       <img src="/mkt/images/contests-vs-freelance/freelancer-example-small.jpg" />
       <div class="text-padding">
-      <h3 class="prepend-top">A <em>specialized</em> <br/> designer to complete any task that can be done online.</h3>
+      <h3 class="prepend-top">A <em>specialized</em> <br/> designer to complete any design task that can be done online.</h3>
       </div>
     </div>
   </div>
@@ -28,7 +28,7 @@
     <a class="action align-right medium center" href="<?= site_url('/designtourney/projects/new/') ?>">Start a Contest Today</a>
   </div>
   <div class="span-9 prepend-left align-center last">
-    <a class="action-right medium center" href="<?= site_url('/freelance/jobs/create') ?>">Start a Project for Free</a>
+    <a class="action-right medium center" href="<?= site_url('/freelance/jobs/create') ?>">Start a Design Project</a>
   </div>
 </div>
 
@@ -87,7 +87,7 @@
           <img src="/mkt/images/contests-vs-freelance/icons-versatility.png" alt="" />
         </div>
         <div class="span-7 spacing last">
-          <strong>Versatility -</strong> Gain access to specialized talent from any industry, perfect for iterative projects whose scope will evolve over time
+          <strong>Versatility -</strong> Gain access to specialized talent, perfect for iterative projects whose scope will evolve over time
         </div>
       </div>
   </div>
