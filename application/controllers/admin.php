@@ -2168,21 +2168,6 @@ class Admin extends CI_Controller {
 
   }
 
-  function fixContract()
-  {
-    $this->load->model_only('ledger');
-    $this->load->model('invoice', 'invoice', true);
-
-    $credits = -4.45;
-    $default = 4.45;
-    $note = null;
-
-    $this->transferLedgerCredits($credits, 3476, 2045, 'credits', $note);
-    $this->transferLedgerCredits($default, 3476, 2045, 'default', $note);
-
-    $this->transferLedgerCredits(-1*$credits, 3476, 2045, 'credits', $note);
-    $this->transferLedgerCredits(-1*$default, 3476, 2045, 'default', $note);
-  }
   /**
    * helper for processLedgerCredits
    */
