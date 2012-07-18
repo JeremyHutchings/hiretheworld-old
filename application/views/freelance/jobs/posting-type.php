@@ -11,7 +11,7 @@
           <li id="basic" class="span-7">
             <div class="posting-type">
               Basic
-              <?= zenhelp('free', 'A free posting allows you to post your project, but you\'ll still need to verify your payment method before hiring a freelancer.') ?>
+              <?= zenhelp('free', 'A free posting allows you to post your project, but you\'ll still need to verify your payment method before hiring a designer.') ?>
             </div>
             <div class="posting-level-top">Free</div>
             <div class="posting-level-bottom"></div>
@@ -31,7 +31,7 @@
         <? if( count( $this->auth_user->paymentMethods('active') ) === 0 && count( $this->auth_user->paymentMethods('inProgress') ) === 0  ): ?>
           <div class="posting-type">
 			Verified
-			<?= zenhelp('verified', 'A verified posting uses a $10 deposit towards your project to verify your payment method immediately. This allows you to hire faster and shows applicants you are committed to this project.') ?>
+			<?= zenhelp('verified', 'A verified posting uses a $10 deposit towards your project to verify your payment method immediately. This allows you to hire faster and shows designers you are committed to this project.') ?>
 		  </div>
           <div class="posting-level-top">
               $10 deposit
@@ -40,7 +40,7 @@
           <? else: ?>
             <div class="posting-type">
               Verified
-              <?= zenhelp('verified', 'A verified posting allows you to hire faster and shows applicants you are committed to this project.') ?>
+              <?= zenhelp('verified', 'A verified posting allows you to hire faster and shows designers you are committed to this project.') ?>
             </div>
             <div class="posting-level-top">
               Free
@@ -66,7 +66,7 @@
           <? if( count( $this->auth_user->paymentMethods('active') ) === 0 && count( $this->auth_user->paymentMethods('inProgress') ) === 0  ): ?>
           <div class="posting-type">
               Highlighted
-              <?= zenhelp('highlighted', 'A highlighted posting gets your project featured at the top of all project searches so freelancers can\'t miss it. <br/><br/>$10 of your payment acts as a deposit towards your project to verify your payment method immediately: allowing you to hire faster and show applicants your committment to your project.') ?>
+              <?= zenhelp('highlighted', 'A highlighted posting gets your project featured at the top of all project searches so designers can\'t miss it. <br/><br/>$10 of your payment acts as a deposit towards your project to verify your payment method immediately: allowing you to hire faster and show designers your committment to your project.') ?>
             </div>
           <div class="posting-level-top">
               $30
@@ -78,7 +78,7 @@
           <? else: ?>
             <div class="posting-type">
               Highlighted
-              <?= zenhelp('highlighted', 'A highlighted posting gets your project featured at the top of all project searches so freelancers can\'t miss it.') ?>
+              <?= zenhelp('highlighted', 'A highlighted posting gets your project featured at the top of all project searches so designers can\'t miss it.') ?>
             </div>
             <div class="posting-level-top">
               $20

@@ -86,13 +86,15 @@
 
   <? // STATUS-BAR ?>
   <div id="status-bar"  class="frame toolbar grey span-24 append-bottom">
+    <div class="disabled-edit-help hidden">We are currently transitioning to offering design related projects only, if you need to edit this posting, please <a href="<?=site_url('contact-us')?>">contact us</a>!</div>
     <? if( $this->auth_user->owns($job) ): ?>
       <ul class="links right">
         <? if( $job->is('draft') ): ?>
-          <li><a href="<?= site_url('freelance/jobs/edit/'.$job->id) ?>" class="icon-edit">Edit Project</a></li>
+          <li><a href="<?= $job->category_id == 25 ? site_url('freelance/jobs/edit/'.$job->id) : '#' ?>" class="icon-edit<?= $job->category_id == 25 ? '' : ' disabled-edit' ?>">Edit Project</a></li>
           <li><a href="<?= site_url('freelance/jobs/delete/'.$job->id) ?>" class="icon-delete">Delete</a></li>
         <? elseif( $job->is('open') or $job->is('pending') ): ?>
-          <li><a href="<?= site_url('freelance/jobs/edit/'.$job->id) ?>" class="icon-edit">Edit Project</a></li>
+          <li><a href="<?= $job->category_id == 25 ? site_url('freelance/jobs/edit/'.$job->id) : '#' ?>" class="icon-edit<?= $job->category_id == 25 ? '' : ' disabled-edit' ?>">Edit Project</a></li>
+         
           <?  $budgetType = $job->budgetType();
               if( $budgetType['name'] == 'Highlighted' ):
                 $locked = 'locked';
@@ -184,6 +186,7 @@
   <? if( $this->auth_user->owns($job) ): ?>
     <?=form_open('browse/people/'.$job->category()->category_url.'/') ?>
       <?= form_hidden('invite',true) ?>
+      <?= form_hidden('skills',json_encode($job->browseSkills())) ?>
       <a href = "#" class = "action-tab invite">Invite Freelancers</a>
     <?=form_close() ?>
   <? endif ?>
