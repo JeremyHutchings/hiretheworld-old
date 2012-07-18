@@ -607,7 +607,7 @@
     <? $this->load->view('announcements/announcement-widget') ?>
     <? if( $this->auth_user->isProvider() && empty($this->auth_user->vo_last_update) ): ?>
       <div class="span-5 last virtual-office">
-        Download the HiretheWorld<br/><a href="<?=site_url('tools') ?>">Virtual Office</a> application
+        Download the HiretheWorld<br/><a href="<?=site_url('tools') ?>">Virtual Design Studio</a> application
       </div>
     <? endif ?>
   </div>
