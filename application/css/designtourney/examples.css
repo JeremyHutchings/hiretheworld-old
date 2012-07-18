@@ -29,6 +29,15 @@
   border: 1px solid #CCC;
 }
 
+.view-btn
+{
+  float: left;
+  margin-left: 20px;
+  position: absolute;
+  left: 20px;
+  bottom: 18px;
+}
+
 .design .thumbs
 {
   float: none;

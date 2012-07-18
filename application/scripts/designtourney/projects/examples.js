@@ -73,6 +73,7 @@ $(function()
         info    = el.find('.project-info'),
         name    = el.find('.project-name'),
         thumbs  = el.find('.thumbs'),
+        view_btn  = el.find('.view-btn'),
 
         final_width,
         final_height;
@@ -108,6 +109,7 @@ $(function()
       {
         'background-image' : 'url("/application/images/designboard/close.png")'
       });
+      view_btn.show();
     });
 
     // Save the original width/height so we can shrink the image
@@ -160,6 +162,7 @@ $(function()
         cycle_nav = el.find('.cycle-nav'),
         runner_up = el.find('.runner-up-ribbon'),
         winner    = el.find('.winner-ribbon'),
+        view_btn  = el.find('.view-btn'),
 
         old_w     = img.data('old-w'),
         old_h     = img.data('old-h'),
@@ -193,6 +196,8 @@ $(function()
 
     // Hide the project info and remove the expand class
     info.hide();
+    view_btn.hide();
+
     el.removeClass('expand');
 
     el.animate(

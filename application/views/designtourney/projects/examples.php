@@ -19,13 +19,9 @@
       $this->load->helper('string');
       $numEntries = $project->entryCount;
       $project = $projectObject->load($project);
-      $winner = null;
       $entries = $project->getUniqueEntries();
       $entry = $entryObject->load($entries[0]);
-
       $width = round(min(450 * sqrt(pow($numEntries, 0.8) / 250), 250));
-      //$width = 250 * (mt_rand(30,100) / 100);
-      $span = mt_rand(2,5);
     ?>
     <div class="design-wrapper">
       <div class="design" >
@@ -49,6 +45,7 @@
           <br />
         </div>
         <div class="project-name">
+          <a class="silver action tiny view-btn hidden" href="<?= createProjectURL($project) ?>" >View Contest</a>
           <p>
             <? if( !empty($project->organization_name) ) : ?>
               <?= $project->organization_name ?>
