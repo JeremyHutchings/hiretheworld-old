@@ -1,5 +1,5 @@
-<div class="navigation hidden"><?= $this->pagination->create_links(); ?></div>
 <div id="designs" class="clearfix">
+    <div class="navigation hidden"><?= $this->pagination->create_links(); ?></div>
     <div class="filters">
       <?= form_checkbox(array('name' => 'all','id' => 'all', 'checked' => empty($filter))) ?>
       <?= form_label('All', 'all') ?>
