@@ -66,14 +66,16 @@ $(function()
 
   function expandDesign(el)
   {
-    // Re-structure other bricks
-    var clone   = el.clone(),
-        wrapper = el.parent(),
-        img     = el.find('.project-thumb'),
-        info    = el.find('.project-info'),
-        name    = el.find('.project-name'),
-        thumbs  = el.find('.thumbs'),
-        view_btn  = el.find('.view-btn'),
+    var clone    = el.clone(),
+        wrapper  = el.parent(),
+        img      = el.find('.project-thumb'),
+        info     = el.find('.project-info'),
+        name     = el.find('.project-name'),
+        thumbs   = el.find('.thumbs'),
+        view_btn = el.find('.view-btn'),
+
+        // We'll create a random ID so that cycle nav's don't collide
+        rand     = Math.floor(Math.random()*200),
 
         final_width,
         final_height;
@@ -97,6 +99,9 @@ $(function()
     // Add 'expand' class to the element and resize the thumbs wrapper
     el.addClass('expand');
     thumbs.css({width: '250px', height: '250px'});
+
+    // Let's add the navigation div before resizing, for smooth transition
+    thumbs.after('<div id="nav-' + rand +'" class="cycle-nav" class="span-5 align-center">');
 
     // Slide project info, a little later than the animation
     info.delay(250).show('slide', {direction: 'right'}, 'fast');
@@ -122,9 +127,6 @@ $(function()
       width: '250px',
       height: '250px'
     }, function() {
-      // We'll create a random ID so that cycle nav's don't collide
-      var rand = Math.floor(Math.random()*200);
-      thumbs.after('<div id="nav-' + rand +'" class="cycle-nav" class="span-5 align-center">');
       thumbs.cycle(
       {
         timeout: 2000,

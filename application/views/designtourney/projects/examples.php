@@ -22,7 +22,16 @@
       $entries = $project->getUniqueEntries();
       $entry = $entryObject->load($entries[0]);
       $width = round(min(450 * sqrt(pow($numEntries, 0.8) / 250), 250));
+      $show_cta = ((mt_rand(0, 1000) / 10) > 98); // 2.5% chance
     ?>
+    <? if( $show_cta ) : ?>
+      <div class="design-wrapper">
+        <div class="design" >
+          <a href="<?= site_url('designtourney/projects/new/') ?>" class="action huge cta">Start a<br />Design<br />Contest</a>
+        </div>
+      </div>
+    <? endif ?>
+
     <div class="design-wrapper">
       <div class="design" >
         <div class="design-cycle">

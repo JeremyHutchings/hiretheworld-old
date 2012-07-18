@@ -38,6 +38,15 @@
   bottom: 18px;
 }
 
+.design .cta
+{
+  width: 150px;
+  height: 150px;
+  margin: 10px;
+  padding: 15px;
+  font-size: 30px;
+}
+
 .design .thumbs
 {
   float: none;
@@ -55,6 +64,7 @@
 {
   float: right;
   width: 250px;
+  height: 30px;
 }
 
 .design .cycle-nav a
