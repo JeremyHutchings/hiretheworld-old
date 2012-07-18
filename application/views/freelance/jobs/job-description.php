@@ -5,7 +5,7 @@
       <div class="span-22 append-bottom">
 
         <div class="append-bottom span-13 append-10">
-          <?= form_label('Project Title:', 'title') ?>
+          <?= form_label('Design Project Title:', 'title') ?>
           <?= zenhelp('title', 'The project title is the first thing that designers see when looking at your posting. Try to be as specific as possible.') ?>
           <?= form_input( array(
             'id' => 'title',
