@@ -688,6 +688,8 @@ class Assignment extends BaseProject
    */
   private function calculateIntervalHeights($start_time, &$working_hours, &$result, $intervals, $increments, $increment_seconds)
   {
+    //print_r($working_hours);
+
     // Manually adding an end time which is NOW.
     $date_now = date('Y-m-d H:i:s');
 
@@ -745,7 +747,7 @@ class Assignment extends BaseProject
         {
           // If this is a start record and falls in this interval
           // set the working flag and the height of this interval
-          if( $time >= ($start - 30) && $time <= $end )
+          if( ($time >= ($start - 30) || $index == 0) && $time <= $end )
           {
             $working = true;
             // Do not need this record anymore
@@ -783,9 +785,9 @@ class Assignment extends BaseProject
     // We will add the last end record to working_hours at the end of this for each
     $working_hours = array();
     $last_end_timestamp = null;
-    foreach( $messages as $message )
+    foreach( $messages as $index => $message )
     {
-      if( $message->start_timestamp != $last_end_timestamp )
+      if( abs(strtotime($message->start_timestamp) - strtotime($last_end_timestamp)) > 30 || $index == 0 )
       {
         if( $last_end_timestamp !== null)
         {
