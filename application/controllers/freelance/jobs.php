@@ -389,7 +389,7 @@ class Jobs extends CI_Controller {
     $data['view'] = 'jobs/form';
 
     $data['assets'] = get_assets('freelance/jobs/create');
-    $data['page_title'] ='Post a New Project' ;
+    $data['page_title'] ='Post a New Design Project' ;
     $data['page_description'] = '';
 
     $this->load->library('recaptcha');
@@ -585,7 +585,6 @@ class Jobs extends CI_Controller {
     $data['budgetTypeObj'] = $this->budget_types;
     $data['step'] = $step;
     $data['heard_about_us'] = prepare_for_dropdown( htw_user::heardAboutSources(), 'name', 'id' );
-    $data['categories'] = $this->categories();
     $data['category_id'] = $category_id;
     $data['durations'] = $this->durations();
     $data['workloads'] = $this->workloads();
@@ -1539,12 +1538,14 @@ class Jobs extends CI_Controller {
   private function skills()
   {
     $this->load->model('skill', 'skill', true);
-    return $this->skill->all();
+    return $this->skill->categorySkills(25, false);
   }
 
   private function job_types()
   {
-    return array(''=>'Select One') + job:: $_TYPES;
+    $job_types = array(''=>'Select One') + job:: $_TYPES;
+    unset($job_types['p']);
+    return $job_types;
   }
 
   /**
