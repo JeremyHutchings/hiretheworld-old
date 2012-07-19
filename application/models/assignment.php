@@ -688,8 +688,6 @@ class Assignment extends BaseProject
    */
   private function calculateIntervalHeights($start_time, &$working_hours, &$result, $intervals, $increments, $increment_seconds)
   {
-    //print_r($working_hours);
-
     // Manually adding an end time which is NOW.
     $date_now = date('Y-m-d H:i:s');
 
