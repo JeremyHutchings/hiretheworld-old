@@ -1,4 +1,8 @@
-<p>Hello <?= $user->_html->first_name ?>,</p>
+<? if( !empty( $user->_html->first_name ) ): ?>
+  <p>Hello <?= $user->_html->first_name ?>,</p>
+<? else: ?>
+  <p>Hello <?= $user->_html->user_name ?>,</p>
+<? endif ?>
 
 <? if($user->hasRole('provider') && !$user->hasRole('client')): ?>
   <div id="freelancer">

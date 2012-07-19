@@ -178,7 +178,7 @@ class Notification extends BaseModel
         'user'         => 'c',
         'default'      => true,
         'display'      => true,
-        'tip'          => 'One of your invited freelancer has declined your project offer'
+        'tip'          => 'One of your invited freelancers has declined your project offer'
 
       ),
       '14' => array(
