@@ -2312,6 +2312,11 @@ class Projects extends CI_Controller {
     $this->load->view('includes/main', $data);
   }
 
+  function love($project_id = null)
+  {
+    echo $this->input->ip_address();
+  }
+
   function examples( $type = 'all', $page_number = 1 )
   {
     $this->load->model('entry', 'entry', true);

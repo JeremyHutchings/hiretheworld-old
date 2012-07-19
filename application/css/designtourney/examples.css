@@ -36,6 +36,7 @@
   position: absolute;
   left: 20px;
   bottom: 18px;
+  display: none;
 }
 
 .design .cta
