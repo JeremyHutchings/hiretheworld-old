@@ -43,9 +43,23 @@ class Home extends CI_Controller {
         exit;
       }
 
+<<<<<<< HEAD
       if ( ENVIRONMENT != "testing" && !$this->auth_user->isHacked() && $this->auth_user->mustSee('changes') )
       {
         redirect('home/changes');
+=======
+      if( $this->auth_user->hasRole('provider')
+       and !$this->auth_user->hasRole('client')
+       and $this->auth_user->mustSee('complete_subscription') )
+      {
+        $this->showFreelanceSubscription();
+        return;
+      }
+
+      if ( $this->auth_user->hasRole('provider') && $this->auth_user->mustSee('expectations') && !$this->auth_user->isHacked() )
+      {
+        redirect('home/expPage');
+>>>>>>> master
         return;
       }
 
@@ -163,21 +177,6 @@ class Home extends CI_Controller {
     $data['page_title'] ='Expectations of HireTheWorld';
     $data['page_description'] = '';
     $data['sidebar'] = '';
-
-    $this->load->view('includes/main', $data);
-  }
-
-  public function changes()
-  {
-    if ($this->auth_user->mustSee('changes'))
-      $this->auth_user->recordSystemMessageAction('changes', 'relevant_action');
-
-    $data['view'] = '/users/changes-page';
-    $data['assets'] = get_assets('users/changes-page');
-    $data['page_title'] ='Big Changes are Coming!';
-    $data['page_description'] = '';
-    $data['sidebar'] = '';
-    $data['user'] = $this->auth_user;
 
     $this->load->view('includes/main', $data);
   }

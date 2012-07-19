@@ -262,16 +262,16 @@
         <div class="span-11 prizes prepend-1">
           <div id="prizeList">
             <? if( count( $project->prizes() ) == 0 ): ?>
-              <?= form_label('1st Place Prize $' . form_input(array('name'=>'prize[1]', 'id'=>'prize_1', 'value'=>'', 'class'=>'number')) . '<br />', 'prize_1'); ?>
+              <?= form_label('1st Place Prize $', 'prize_1', array('class' => 'span-3 clear bold')) . form_input(array('name'=>'prize[1]', 'id'=>'prize_1', 'value'=>'', 'class'=>'number span-2')); ?>
             <? else: ?>
               <? $count = 1; ?>
               <? foreach ($project->prizes() as $prize): ?>
-                <?= form_label(ordinal($count) . ' Place Prize $' . form_input(array('name'=>'prize['.$count.']', 'id'=>'prize_'.$count, 'value'=>$prize->amount, 'class'=>'number')) . '<br />', 'prize_'.$count); ?>
+                <?= form_label(ordinal($count) . ' Place Prize $','prize_'. $count, array('class' => 'span-3 clear bold')) . form_input(array('name'=>'prize['.$count.']', 'id'=>'prize_'.$count, 'value'=>$prize->amount, 'class'=>'number span-2')); ?>
                 <? $count++; ?>
               <? endforeach ?>
             <? endif ?>
             </div>
-          <a id="add-prizes" href="#">Add more prizes</a>
+          <a id="add-prizes" class="span-4 clear" href="#">Add more prizes</a>
         </div>
         <div class="span-5">
           <h3>Total: <span class="subtotal-amount"><?= money( $project->amount( false ) ) ?></span><br /></h3>

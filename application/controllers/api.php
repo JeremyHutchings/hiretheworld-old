@@ -296,10 +296,13 @@ class Api extends CI_Controller
 
     $windows = 'Virtual Office Updater/Windows';
     $osx = 'Virtual Office Updater/Mac OS X';
+    
+    $windows_design_studio = 'Virtual Design Studio Updater/Windows';
+    $osx_design_studio = 'Virtual Design Studio Updater/Mac OS X';
 
-    if(substr($_SERVER['HTTP_USER_AGENT'], 0, strlen($windows)) == $windows) // Windows
+    if(substr($_SERVER['HTTP_USER_AGENT'], 0, strlen($windows)) == $windows || substr($_SERVER['HTTP_USER_AGENT'], 0, strlen($windows_design_studio)) == $windows_design_studio) // Windows
       $bucket = 'windows';
-    else if(substr($_SERVER['HTTP_USER_AGENT'], 0, strlen($osx)) == $osx) // Mac OS X
+    else if(substr($_SERVER['HTTP_USER_AGENT'], 0, strlen($osx)) == $osx || substr($_SERVER['HTTP_USER_AGENT'], 0, strlen($osx_design_studio)) == $osx_design_studio) // Mac OS X
       $bucket = 'osx';
     else // X11 (Linux, BSD, Solaris, etc.) or non updater
       $bucket = 'x11';
