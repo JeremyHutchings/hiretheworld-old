@@ -126,9 +126,9 @@ function pushEvent(event, param)
       break;
 
     // Clicked a Header or Footer Link on the Blog
-    case "Clicked a Blog Link HF":
+    case "Clicked a Blog Link":
       if(kiss) {
-        _kmq.push(['record', 'Clicked a Link on the Blog (Header or Footer)', JSON.stringify(param)]);
+        _kmq.push(['record', 'Clicked a Link on the Blog (Any Link)', JSON.stringify(param)]);
       }
       break;
 
