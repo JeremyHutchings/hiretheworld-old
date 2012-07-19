@@ -427,4 +427,51 @@ class Scripts extends CI_Controller {
     }
   }
 
+  function imagezip($pid)
+  {
+    $this->load->library('zip');
+    $entry = $this->load->model_temp('entry');
+
+    if(is_numeric($pid))
+    {
+      $entries = json_decode($this->input->post('entries-'.$pid));
+      $imagelist = array();
+      foreach ($entries as $item)
+      {
+        $entry->load($item);
+        array_push($imagelist, $entry->file()->link());
+      }
+
+      foreach ($imagelist as $index => $file)
+      {
+        $string = file_get_contents($file);
+        $this->zip->add_data(($index+1).'.png', $string);
+      }
+
+      $this->zip->archive('./application/tmp/project-'.$pid.'.zip');
+      $this->zip->download('project-'.$pid.'.zip');
+    }
+
+    else
+    {
+      $sets = json_decode($this->input->post('all'));
+
+      foreach($sets as $set)
+      {
+        $entries = json_decode($set);
+        $project_id = $entries[0]->project_id;
+        $dir = 'project-'.$project_id;
+
+        foreach ($entries as $index => $item)
+        {
+          $entry->load($item);
+          $string = file_get_contents($entry->file()->link());
+          $this->zip->add_data($dir.'/'.($index+1).'.png', $string);
+        }
+      }
+
+      $this->zip->archive('./application/tmp/selection.zip');
+      $this->zip->download('selection.zip');
+    }
+  }
 }
