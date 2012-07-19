@@ -435,20 +435,14 @@ class Scripts extends CI_Controller {
     if(is_numeric($pid))
     {
       $entries = json_decode($this->input->post('entries-'.$pid));
-      $imagelist = array();
+
       foreach ($entries as $item)
       {
         $entry->load($item);
-        array_push($imagelist, $entry->file()->link());
-      }
-
-      foreach ($imagelist as $index => $file)
-      {
-        $string = file_get_contents($file);
+        $string = file_get_contents($entry->file()->link());
         $this->zip->add_data(($index+1).'.png', $string);
       }
 
-      $this->zip->archive('./application/tmp/project-'.$pid.'.zip');
       $this->zip->download('project-'.$pid.'.zip');
     }
 
@@ -459,8 +453,7 @@ class Scripts extends CI_Controller {
       foreach($sets as $set)
       {
         $entries = json_decode($set);
-        $project_id = $entries[0]->project_id;
-        $dir = 'project-'.$project_id;
+        $dir = 'project-'.($entries[0]->project_id);
 
         foreach ($entries as $index => $item)
         {
@@ -470,8 +463,8 @@ class Scripts extends CI_Controller {
         }
       }
 
-      $this->zip->archive('./application/tmp/selection.zip');
-      $this->zip->download('selection.zip');
+      $date = date("MdY-H-i-s");
+      $this->zip->download('selection-'.$date.'.zip');
     }
   }
 }
