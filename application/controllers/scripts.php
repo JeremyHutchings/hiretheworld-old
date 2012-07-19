@@ -436,7 +436,7 @@ class Scripts extends CI_Controller {
     {
       $entries = json_decode($this->input->post('entries-'.$pid));
 
-      foreach ($entries as $item)
+      foreach ($entries as $index => $item)
       {
         $entry->load($item);
         $string = file_get_contents($entry->file()->link());
