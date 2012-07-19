@@ -293,6 +293,11 @@ class Api extends CI_Controller
   public function check_client_version()
   {
     $client_version = $this->input->post('version');
+    $updater_version = $this->input->post('UpdaterVersion');
+    if(empty($updater_version))
+    {
+      $updater_version = "00.000.0000.00000";
+    }
 
     $windows = 'Virtual Office Updater/Windows';
     $osx = 'Virtual Office Updater/Mac OS X';
@@ -307,7 +312,15 @@ class Api extends CI_Controller
     else // X11 (Linux, BSD, Solaris, etc.) or non updater
       $bucket = 'x11';
 
-    $this->db->select('id')->where($bucket.'_updater_change > 0')->where('version > ', $client_version)->order_by('version', 'DESC')->limit(1);
+    $this->db->select('id')->where($bucket.'_updater_change > 0')->order_by('version', 'DESC')->limit(1);
+    if($updater_version > $client_version)
+    {
+      $this->db->where('version > ', $updater_version);
+    }
+    else
+    {
+      $this->db->where('version > ', $client_version);
+    }
     $query = $this->db->get('client_software_versions');
     $query = $query->result();
     if(count($query) > 0)
@@ -318,7 +331,15 @@ class Api extends CI_Controller
     else
       $updateUpdater = false;
 
-    $this->db->select('id')->where('force_reinstall > 0')->where('version > ', $client_version)->order_by('version', 'DESC')->limit(1);
+    $this->db->select('id')->where('force_reinstall > 0')->order_by('version', 'DESC')->limit(1);
+    if($updater_version > $client_version)
+    {
+      $this->db->where('version > ', $updater_version);
+    }
+    else
+    {
+      $this->db->where('version > ', $client_version);
+    }
     $query = $this->db->get('client_software_versions');
     $query = $query->result();
     if(count($query) > 0)

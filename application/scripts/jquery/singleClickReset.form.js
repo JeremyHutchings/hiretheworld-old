@@ -4,6 +4,10 @@ $(function()
   // Custom error callback to close modal, show a warning fallr, then reset the single click buttons
   $('html').ajaxError(function(ev, request, settings)
   {
+    if(settings.url.indexOf("http") == 0 && settings.url.indexOf($("#base_url").val()) != 0)
+    {
+      return;
+    }
     replaceDummyButtons();
 
     if(typeof $.modal != "undefined")
