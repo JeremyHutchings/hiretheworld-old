@@ -23,7 +23,7 @@
     <div class="span-15 prepend-top last tax-detail<?= ($assignment->taxRateNow() > 0) ? '' : ' hidden' ?>">
       <span class="span-4 last align-right">+ Prepaid Tax:</span>
       <span class="span-2-5 align-right bold" id="tax-amount"><?= money($amounts->tax) ?></span>
-      <?= zenhelp('tax', 'Sorry! Employers based in Canada are required to pay provincial taxes on the success fee charged to freelancers. <a href="http://hiretheworld.zendesk.com/entries/20972133-death-and-taxes" target="_blank">Click here to learn more</a>.') ?>
+      <?= zenhelp('tax', 'Sorry! Employers based in Canada are required to pay provincial taxes on the success fee charged to designer. <a href="http://hiretheworld.zendesk.com/entries/20972133-death-and-taxes" target="_blank">Click here to learn more</a>.') ?>
     </div>
 
     <div class="span-15 prepend-top last fee-tax-detail hidden">

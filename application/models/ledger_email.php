@@ -25,6 +25,7 @@ class Ledger_email extends Ledger
     $this->_ci = &get_instance();
 
     $this->_ci->load->helper('email');
+    $this->_ci->load->library('beanstream');
 
     $this->_user = $this->_ci->load->model_temp('HTW_User', true);
     $this->_payment_method = $this->load->model_temp('PaymentMethod', true);
@@ -57,8 +58,6 @@ class Ledger_email extends Ledger
       return;
     }
 
-    $ci = &get_instance();
-
     $this->_user->read($user_id);
     $payment_method = self::paymentMethodId($user_id, $payment_method);
     $currency = self::currency($currency);
@@ -82,15 +81,15 @@ class Ledger_email extends Ledger
     $data['user_fullname'] = trim($this->_user->first_name.' '.$this->_user->last_name);
 
     // Get Project Details
-    $invoice = $ci->load->model_temp('invoice', true);
+    $invoice = $this->_ci->load->model_temp('invoice', true);
     $invoice->read($invoice_id);
 
-    $freelancer = $ci->load->model_temp('htw_user', true);
+    $freelancer = $this->_ci->load->model_temp('htw_user', true);
     $freelancer->read($invoice->secondary_user_id);
     $data['freelancer_name'] = $freelancer->user_name;
     $data['freelancer_fullname'] = trim($freelancer->first_name.' '.$freelancer->last_name);
 
-    $systemProject = $ci->load->model_temp('SystemProject', true);
+    $systemProject = $this->_ci->load->model_temp('SystemProject', true);
     $systemProject->read($invoice->project_id);
     $project = $systemProject->project_factory();
 
@@ -144,8 +143,6 @@ class Ledger_email extends Ledger
       return;
     }
 
-    $ci = &get_instance();
-
     $this->_user->read($user_id);
     $payment_method = self::paymentMethodId($user_id, $payment_method);
     $currency = self::currency($currency);
@@ -160,7 +157,7 @@ class Ledger_email extends Ledger
       return;
     }
 
-    $beanstream = $ci->beanstream;
+    $beanstream = $this->_ci->beanstream;
 
     $data['user_name'] = $this->_user->user_name;
     $data['amount'] = $amount;
@@ -171,10 +168,10 @@ class Ledger_email extends Ledger
     $data['invoice_id'] = $invoice_id;
     $data['note'] = $note;
 
-    $invoice = $ci->load->model_temp('invoice', true);
+    $invoice = $this->_ci->load->model_temp('invoice', true);
     $invoice->read($invoice_id);
 
-    $systemProject = $ci->load->model_temp('SystemProject', true);
+    $systemProject = $this->_ci->load->model_temp('SystemProject', true);
     $systemProject->read($invoice->project_id);
     $project = $systemProject->project_factory();
 
