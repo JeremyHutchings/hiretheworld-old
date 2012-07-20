@@ -28,3 +28,19 @@ UPDATE IGNORE mkt_metadata_all_niches SET mkt_metadata_niche_id = 43 WHERE mkt_m
 /* Remove unneeded niches */
 DELETE FROM mkt_metadata_all_niches WHERE mkt_metadata_all_niches.mkt_metadata_niche_id IN (28, 30, 21, 74, 22, 12, 34, 63, 85, 27, 26, 45, 48, 36, 106, 99, 93, 59, 29, 86, 82, 81, 80, 78, 25, 24, 66, 20, 62, 39);
 DELETE FROM mkt_metadata_niches WHERE id IN (19, 23, 28, 30, 21, 74, 22, 12, 34, 63, 85, 27, 26, 45, 48, 36, 106, 99, 93, 59, 29, 86, 82, 81, 80, 78, 25, 24, 66, 20, 62, 39);
+
+/* delete nda projects from mkt*/
+DELETE FROM mkt_metadata_all_niches
+WHERE mkt_metadata_type_id = 1 AND mkt_metadata_source_id IN
+(SELECT source_id FROM projects_features
+WHERE feature_id IN (3, 4, 10) AND site = 2);
+
+DELETE FROM mkt_metadata_contest
+WHERE contest_id IN
+(SELECT source_id FROM projects_features
+WHERE feature_id IN (3, 4, 10) AND site = 2);
+
+/* delete 0 entry projects from mkt */
+DELETE FROM mkt_metadata_all_niches WHERE mkt_metadata_all_niches.mkt_metadata_source_id IN (SELECT dt_projects.id FROM dt_projects
+LEFT JOIN dt_projects_winners ON dt_projects.id = dt_projects_winners.project_id
+WHERE entry_id IS NULL) AND mkt_metadata_type_id = 1;

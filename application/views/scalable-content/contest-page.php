@@ -35,13 +35,7 @@
     <div class="span-24 append-bottom">
       <h2>Other Design Contests</h2>
       <div class="span-16 last">
-        <ul class="tagcloud">
-          <? foreach ($keywords as $url => $text): ?>
-            <li><a class="taglink" href="<?=site_url('scalable_content/contestPage/'.$url) ?>">
-                  <?=$text ?> Design
-                </a></li>
-          <? endforeach ?>
-        </ul>
+        <? $this->load->view('scalable-content/contest-keywords') ?>
       </div>
       <div class="span-7 v-divider last map">
         <h3><a href="<?= site_url('browse/people') ?>">Designers in <strong class="number"><? include('mkt/static/includes/credibility_numbers/countries.txt') ?></strong> countries</a></h3>

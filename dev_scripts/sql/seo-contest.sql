@@ -1,7 +1,3 @@
-DELETE FROM mkt_metadata_all_niches WHERE mkt_metadata_all_niches.mkt_metadata_source_id IN (SELECT dt_projects.id FROM dt_projects
-LEFT JOIN dt_projects_winners ON dt_projects.id = dt_projects_winners.project_id
-WHERE entry_id IS NULL) AND mkt_metadata_type_id = 1;
-
 DROP TABLE IF EXISTS contest_metadata;
 CREATE TABLE contest_metadata (
   `id` INT(11) NOT NULL AUTO_INCREMENT,
