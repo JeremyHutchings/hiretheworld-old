@@ -88,6 +88,7 @@ class Home extends CI_Controller {
       $data['jobObject'] = $this->job;
       $data['assignmentObject'] = $this->assignment;
 
+      // If they haven't seen the destiny page, show it.  Otherwise, go to dashboard.
       if ( $this->auth_user->mustSee('destiny_page') )
       {
         $this->load->model('category', 'category', true);

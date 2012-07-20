@@ -2,11 +2,13 @@ $(function(){
 
   $('#info-form').validate();
 
+  // Hides frames on selection change.
   function hideFrames() {
     $('#freelance-frame').hide();
     $('#employer-frame').hide();
   };
 
+  // Gathers the data for the json call.  This includes the skills selected and the days.
   function gatherData() {
     var json = { };
     json.skills = [];
@@ -24,6 +26,8 @@ $(function(){
     return json;
   }
 
+
+  // Display and value changes on different selections.
   $('#employer-select').click(function(ev){
     ev.preventDefault();
     $('.selector').removeClass('selected-button');
@@ -110,25 +114,26 @@ $(function(){
     }
   });
 
+  // When a final button is clicked, check which button it is, and submit the form.
   $('.passthrough').click(function(ev){
     ev.preventDefault();
     var button;
 
     switch($(this).attr("id"))
     {
-      case 'button-1':
+      case 'button-1': //Contest Link on Employer Page
         button = 1;
         break;
-      case 'button-2':
+      case 'button-2': //Project Link on Employer Page
         button = 2;
         break;
-      case 'button-3':
+      case 'button-3': //Dashboard Link on Employer Page
         button = 3;
         break;
-      case 'button-4':
+      case 'button-4': //Expectations YES on Freelancer Page
         button = 4;
         break;
-      case 'button-5':
+      case 'button-5': //Expectations NO on Freelancer Page
         button = 5;
         break;
     }
@@ -141,6 +146,7 @@ $(function(){
       data: json,
       dataType: 'json',
       beforeSubmit: function() {
+        // If the expectations page is showing, validate it if you click yes.
         if(!$('#step-2').is(':hidden') && button != '5') {
           $('form#info-form').validate();
           return $('form#info-form').valid();

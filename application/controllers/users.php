@@ -261,7 +261,13 @@ class Users extends CI_Controller {
     }
   }
 
-
+  /**
+  * subscribe
+  *
+  * This function now facilitates the destiny page.  This is called
+  * if a user needs to subscribe to the daily digest emails.
+  *
+  */
   public function subscribe($contest, $project)
   {
     $filter = $this->load->model_temp('userfilter', true);
@@ -279,8 +285,6 @@ class Users extends CI_Controller {
     {
       $filter->subcategory_list_freelance = '{"0":0}'
     }
-
-
 
     // if user subscribe anything relates to new job/contest
     // 26 needs to be there
@@ -2941,41 +2945,55 @@ class Users extends CI_Controller {
     }
   }
 
+  /**
+  * infoSubmit
+  *
+  * This function is called when a decision is made from the destiny page.
+  * It directs the information gathered to where it needs to go, much like
+  * one's digestive system.
+  *
+  */
   function infoSubmit($button = null)
   {
 
-    $ret = array();
+    $ret = array();  //initialize json return array
 
+    // return false if no button is given, or if they're not logged in.
     if(!$this->auth_user->loggedIn() || !isset($button))
     {
       $ret = array('success' => false);
     }
 
-    $intent = $this->input->post('type');
-    $days = $this->input->post('days');
-    $skills = $this->input->post('skills');
-    $projects = $this->input->post('projects');
-    $contests = $this->input->post('contests');
-    $dayarray = array();
-    $toSubscribe = ((isset($projects) || isset($contests)) && !empty($days));
-    $addSkills = !empty($skills);
+    $intent = $this->input->post('type');  //employer, freelancer, or both
+    $days = $this->input->post('days');  //days for the daily digest emails
+    $skills = $this->input->post('skills');  //skills selected for their profile
+    $projects = $this->input->post('projects');  //selected to receive project-related emails
+    $contests = $this->input->post('contests');  //selected to receive contest-related emails
+    $dayarray = array();  //initialize array for days
+    $toSubscribe = ((isset($projects) || isset($contests)) && !empty($days));  //whether they chose to subscribe to emails
+    $addSkills = !empty($skills);  //whether they selected any skills
 
+    //If they are an employer, just record their choice and redirect them.
     if ($intent == 'employer')
     {
-      $this->auth_user->recordSystemMessageAction('destiny_page', 1);
+      $this->auth_user->recordSystemMessageAction('destiny_page', 1);  //made their choice
       $ret = array('success' => true);
     }
 
+    //If they are a freelancer or both, take some info down.
     else
     {
-      $this->auth_user->recordSystemMessageAction('destiny_page', 2);
+      $this->auth_user->recordSystemMessageAction('destiny_page', 2);  //made their choice
       $this->auth_user->recordSystemMessageAction('complete_subscription', 'close');
 
+      //If both, mark them down as both.
       if($intent == 'both')
       {
         $this->auth_user->recordSystemMessageAction('destiny_page', 1);
       }
 
+      //If they chose to subscribe, take down the days they want to receive the emails and
+      //subscribe them to the list.
       if ($toSubscribe)
       {
         foreach ($days as $day)
@@ -3010,6 +3028,8 @@ class Users extends CI_Controller {
         $this->subscribe($contests, $projects);
       }
 
+      //If they chose skills, add them to their profile with a level of 0.  They can
+      //change this at a later time.
       if ($addSkills)
       {
         foreach($skills as $skill)
@@ -3018,6 +3038,8 @@ class Users extends CI_Controller {
         }
       }
 
+      //Record their choice in terms of the expectations page depending on what button
+      //was chosen.
       switch($button)
       {
         case 4:
@@ -3030,6 +3052,7 @@ class Users extends CI_Controller {
           break;
       }
     }
+    // return json and redirect via js
     $data['data'] = json_encode($ret);
     $this->load->view('ajax-response', $data);
   }
