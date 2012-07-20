@@ -69,7 +69,7 @@ ALTER TABLE `seo_contest` ADD UNIQUE INDEX (`geographic`, `niche_id`, `contest_t
 ALTER TABLE `seo_contest` ADD UNIQUE INDEX (`url_fragment`);
 
 INSERT INTO seo_contest (url_fragment, geographic, niche_id, contest_type_id, c1, c2, c3, c4, c5)
-SELECT LOWER(CONCAT_WS('_', REPLACE(geographic, ' ', '-'), mkt_metadata_niches.niche_url, dt_project_types.type_url)) AS url, 
+SELECT LOWER(CONCAT_WS('_', REPLACE(REPLACE(geographic, ' ', '-'), '/', '-'), mkt_metadata_niches.niche_url, dt_project_types.type_url)) AS url, 
 cm.geographic, 
 cm.niche_id, 
 cm.contest_type_id,
@@ -110,3 +110,5 @@ FROM contest_metadata AS cm
 JOIN mkt_metadata_niches ON cm.niche_id = mkt_metadata_niches.id
 JOIN dt_project_types ON cm.contest_type_id = dt_project_types.id
 GROUP BY 1, 2;
+
+DROP TABLE IF EXISTS contest_metadata;

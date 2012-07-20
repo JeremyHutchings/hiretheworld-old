@@ -1,44 +1,40 @@
-<div id="seo-page" class="container">
+<div id="contest-page" class="container">
   <div class="span-24">
-    <h1>Get your<?=(empty($geographic) ? '' : ' '.ucwords(strtolower($geographic))).(empty($niche) ? '' : ' '.ucwords(strtolower($niche))).(empty($type) ? '' : ' '.ucwords(strtolower($type))) ?> design!</h1>
-    <p><em>Why rely on only one graphic designer for your design when you can have 1000's of designers work on your project?</em></p>
-    <div id="main-contests" class="span-24 prepend-top append-bottom">
+    <h1><?=$category ?> Design Made Easy</h1>
+    <p class="page-description"><em>Why rely on only one <?=$type ?> designer for your project when you can have 1000's of <?=$type ?> designers work on your <?=$category ?> project?</em></p>
+    
+    <h2>Example <?=$category ?> Contests</h2>
+    <div id="main-contests" class="span-24 prepend-top">
       <? foreach ($main_contests as $index => $contest): $contestObject->read($contest)?>
         <? $winners = $contestObject->getUniqueEntries() ?>
         <div class="span-24 main-contest">
           <div class="span-24">
-            <?=getPosting($contestObject->systemproject(), false) ?>
-          </div>
-          <div class="span-24">
-            <? foreach ($winners as $winner): ?> 
-              <? if(!empty($winners)): ?>
-                <? $entryObject->read($winner->id) ?>
-                <img src="<?= $entryObject->file()->thumb() ?>" width="220" height="220"/>
-              <? endif ?> 
-            <? endforeach ?>
+            <?=getContestPosting($contestObject, 'large')?>
           </div>
         </div>
       <? endforeach ?>
     </div>
 
-    <div class="span-24 prepend-top append-bottom">
+    <div class="span-24 append-bottom credibility">
+      <h2>What do you get when you use HiretheWorld for your <?=$category ?> project?</h2>
       <div class="span-8">
-        <span>Experience</span>
-        <span><? include('mkt/static/includes/credibility_numbers/entries.txt') ?></span>
-        <span>Designs Completed Total</span>
+        <h4>Experience</h4>
+        <p class="number"><? include('mkt/static/includes/credibility_numbers/entries.txt') ?></p>
+        <p>Designs Completed Total</p>
       </div>
-      <div class="span-8">
-        <span>Choice</span>
-        <span><? include('mkt/static/includes/credibility_numbers/entries-per-contest.txt') ?></span>
-        <span>Average Designs/Contests</span>
+      <div class="span-8 v-divider last">
+        <h4>Choice</h4>
+        <p class="number"><? include('mkt/static/includes/credibility_numbers/entries-per-contest.txt') ?></p>
+        <p>Average Designs/Contests</p>
       </div>
-      <div class="span-8 last">
-        <a href="http://localhost/designtourney/projects/new/" class="action large">Get Started Now</a>
+      <div class="span-8 v-divider last">
+        <a href="http://localhost/designtourney/projects/new/" class="action large start-btn">Get Started Now</a>
       </div>
     </div>
-
-    <div class="span-24 prepend-top append-bottom">
-      <div class="span-16">
+    <hr>
+    <div class="span-24 append-bottom">
+      <h2>Other Design Contests</h2>
+      <div class="span-16 last">
         <ul class="tagcloud">
           <? foreach ($keywords as $url => $text): ?>
             <li><a class="taglink" href="<?=site_url('scalable_content/contestPage/'.$url) ?>">
@@ -47,37 +43,26 @@
           <? endforeach ?>
         </ul>
       </div>
-      <div class="span-8 last">
-        <h3><a href="<?= site_url('browse/people') ?>">Freelancers in <strong class="number"><? include('mkt/static/includes/credibility_numbers/countries.txt') ?></strong> countries</a></h3>
+      <div class="span-7 v-divider last map">
+        <h3><a href="<?= site_url('browse/people') ?>">Designers in <strong class="number"><? include('mkt/static/includes/credibility_numbers/countries.txt') ?></strong> countries</a></h3>
         <a href="<?= site_url('browse/people') ?>"><img src="<?=site_url('mkt/images/home4/htw-users-chart.png') ?>" /></a>
       </div>
     </div>
-
-    <div class="span-24 prepend-top append-bottom">
+    <hr>
+    <div class="span-24 append-bottom">
       <? $this->load->view('includes/featured-in') ?>
     </div>
-
-    <div id="contests" class="span-24 prepend-top append-bottom">
-      <h2>More Examples</h2>
+    <hr>
+    <div id="contests" class="span-24 append-bottom">
+      <h2>More Example Contests</h2>
       <? foreach ($contests as $index => $contest): $contestObject->read($contest)?>
-        <? $winners = $contestObject->getUniqueEntries() ?>
-        <div class="span-24">
-          <div class="span-24">
-            <?=getPosting($contestObject->systemproject(), false) ?>
-          </div>
-          <div class="span-24">
-            <? foreach ($winners as $winner): ?> 
-              <? if(!empty($winners)): ?>
-                <? $entryObject->read($winner->id) ?>
-                <img src="<?= $entryObject->file()->thumb() ?>" width="220" height="220"/>
-              <? endif ?> 
-            <? endforeach ?>
-          </div>
+        <div class="span-24 prepend-top">
+          <?=getContestPosting($contestObject) ?>
         </div>
       <? endforeach ?>
     </div>
 
-    <div class="span-24 prepend-top did-you-know">
+    <div class="span-24 did-you-know">
       <h2>Did you know?</h2>
       <h3>Our clients use design contests for all of their graphic design needs, including:</h3>
       <table class="span-24">

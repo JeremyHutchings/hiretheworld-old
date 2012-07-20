@@ -977,8 +977,8 @@ function get_assets($path)
       $assets['scripts'] = array();
       break;
     case 'scalable-content/contestPage':
-      $assets['style_sheets'] = array('HTW/project-posting.css', 'designtourney/mkt.css', 'scalable-content/skills-lists.css', 'HTW/featured-in.css');
-      $assets['scripts'] = array('HTW/project-posting.js', 'scalable-content/contest-page.js', 'jquery/jquery.cycle.all.js');
+      $assets['style_sheets'] = array('HTW/mkt.css', 'scalable-content/contest-page.css', 'HTW/contest-posting.css', 'designtourney/mkt.css', 'scalable-content/skills-lists.css', 'HTW/featured-in.css', 'HTW/frames.css');
+      $assets['scripts'] = array('HTW/contest-posting.js', 'scalable-content/contest-page.js', 'jquery/jquery.cycle.all.js');
       break;
     case 'scalable-content/contestKeyword':
       $assets['style_sheets'] = array();
