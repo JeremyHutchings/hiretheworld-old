@@ -7,7 +7,7 @@
     <span class="span-16 last">
       <p>Most disputes arise because of a misunderstanding or miscommunication, so it stands to reason that many of these can be resolved once constructive communication is restored. Dispute mediation can be a time consuming and expensive process, we recommend the following these steps before raising a dispute:</p>
       <ul>
-        <li>Make contact with the worker and identify where the confusion lies.
+        <li>Make contact with the designer and identify where the confusion lies.
           <ul>
             <li>HiretheWorld only becomes involved if the disputing party can demonstrate a genuine effort to resolve the situation.</li>
           </ul>
@@ -18,7 +18,7 @@
             <li>If a solution still cannot be reached between the two parties, then a third party may be required.</li>
           </ul>
         </li>
-        <li>Immediately ask the freelancer to stop working on the project</li>
+        <li>Immediately ask the designer to stop working on the project</li>
         <li>Submit a description of the situation and your desired outcome in the box below and HiretheWorld staff will investigate the situation.</li>
       </ul>
     </span>
