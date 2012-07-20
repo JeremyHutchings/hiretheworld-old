@@ -88,7 +88,7 @@ class Home extends CI_Controller {
       $data['jobObject'] = $this->job;
       $data['assignmentObject'] = $this->assignment;
 
-      if ( !$this->auth_user->hasRole('provider') and !$this->auth_user->hasRole('client') )
+      if ( $this->auth_user->mustSee('destiny_page') )
       {
         $this->load->model('category', 'category', true);
         $this->category->readByName('Graphic Design');

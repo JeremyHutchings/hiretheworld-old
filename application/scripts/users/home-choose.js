@@ -138,10 +138,10 @@ $(function(){
     $('form#info-form').ajaxSubmit({
       url: '/users/infoSubmit/'+button,
       type: 'POST',
-      data: json.serialize(),
+      data: json,
       dataType: 'json',
       beforeSubmit: function() {
-        if(!$('#step-2').is(':hidden')) {
+        if(!$('#step-2').is(':hidden') && button != '5') {
           $('form#info-form').validate();
           return $('form#info-form').valid();
         }
@@ -157,7 +157,7 @@ $(function(){
               document.location.href = $('#base_url').val()+'designtourney/projects/new/'
             }
 
-            if( button == '2' )
+            else if( button == '2' )
             {
               document.location.href = $('#base_url').val()+'freelance/jobs/create/'
             }

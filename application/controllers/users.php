@@ -264,84 +264,33 @@ class Users extends CI_Controller {
 
   public function subscribe()
   {
-    if( $this->auth_user->loggedIn() )
-    {
-      $fr_categories = $this->input->post('jobs');
-      $contest_categories = $this->input->post('contests');
-      // check if user has selected anything at all
-      if( !empty($fr_categories) or !empty($contest_categories) )
-      {
-        if($this->input->post('freq') == 0)
-          $this->auth_user->notifications = '26_1|26_2|26_3|26_4|26_5|26_6|26_7|';
-        else
-          $this->auth_user->notifications = implode($this->input->post('notifications'), '|');
-        $this->auth_user->save();
+    $filter = $this->load->model_temp('userfilter', true);
+    $subscription = $this->load->model_temp('subscription', true);
+    $category = $this->load->model_temp('category', true);
+    $filter->clear();
+    // Put the default values for a filter into it
+    $filter->defaultFilter( 'ALL' );
+    $contest_categories = array();
 
-        $filter = $this->load->model_temp('userfilter', true);
-        $subscription = $this->load->model_temp('subscription', true);
-        $category = $this->load->model_temp('category', true);
-        $filter->clear();
-        // Put the default values for a filter into it
-        $filter->defaultFilter( 'ALL' );
-        $contest_categories = array();
+    // if user subscribe anything relates to new job/contest
+    // 26 needs to be there
 
-        // creates a filter for all design contests
-        if($this->input->post('contests')){
-          $contest_categories[ $category :: $_TYPES['dt_project'] ] = $category :: $_TYPES['dt_project'];
-          $filter->subcategory_list_contest = json_encode( (object)$contest_categories );
-        }
+    $filter->user_id = $this->auth_user->id;
+    $filter->name = 'My Personalized Filter';
+    // Set status to open
+    $filter->global_status_mask = userfilter::getStatusGroup('OPEN');
+    $filter->save();
 
-        foreach ($fr_categories as $key => $value)
-          $temp[$value] = $fr_categories[$key];
-        $fr_categories = $temp;
-        unset($temp);
+    $objectClass = get_class( $filter );
+    $messageType = 50004; // This is for a new open system project
 
-        // if user subscribe anything relates to new job/contest
-        // 26 needs to be there
+    // Subscribe to the filter we just created
+    if( $filter->exists() )
+      $subscription->add($this->auth_user->id, $objectClass, $messageType, $filter->id);
 
-        $filter->subcategory_list_freelance = json_encode( (object) $fr_categories );
-
-        $filter->user_id = $this->auth_user->id;
-        $filter->name = 'My Personalized Filter';
-        // Set status to open
-        $filter->global_status_mask = userfilter::getStatusGroup('OPEN');
-        $filter->save();
-
-        $objectClass = get_class( $filter );
-        $messageType = 50004; // This is for a new open system project
-
-        // Subscribe to the filter we just created
-        if( $filter->exists() )
-          $subscription->add($this->auth_user->id, $objectClass, $messageType, $filter->id);
-
-        $this->auth_user->subscribe(26);
-        $this->auth_user->recordSystemMessageAction('complete_subscription', 'confirm');
-        redirect('home/dashboard');
-      }
-      else
-        $this->skip();
-    }
-    else
-    {
-      $this->session->set_usermsg(9, 'Please log in before subscribing your notifications');
-      redirect('users/login');
-    }
+    $this->auth_user->subscribe(26);
   }
 
-  // user clicked skip link or unchecked everything
-  public function skip()
-  {
-    if( $this->auth_user->loggedIn() )
-    {
-      $this->auth_user->recordSystemMessageAction('complete_subscription', 'close');
-      redirect('home/dashboard');
-    }
-    else
-    {
-      $this->session->set_usermsg(9, 'Please log in before subscribing your notifications');
-      redirect('users/login');
-    }
-  }
 
   // user clicked 'Start Hiring' or 'Start Working'
   public function start($activity)
@@ -2997,7 +2946,7 @@ class Users extends CI_Controller {
     $skills = $this->input->post('skills');
     $projects = $this->input->post('projects');
     $contests = $this->input->post('contests');
-    $dayarray;
+    $dayarray = array();
     $toSubscribe = ((isset($projects) || isset($contests)) && !empty($days));
     $addSkills = !empty($skills);
 
@@ -3047,25 +2996,26 @@ class Users extends CI_Controller {
           }
         }
         $this->auth_user->notifications = implode($dayarray, '|');
-        $this->auth_user->save();
+        $this->auth_user->save()
+        $this->subscribe();
       }
 
       if ($addSkills)
       {
         foreach($skills as $skill)
         {
-          $this->addSkill($skill);
+          $this->auth_user->saveSkill($skill, array('level' => 0, 'featured' => 0));
         }
       }
 
       switch($button)
       {
         case 4:
-          $this->agreeToTerms();
+          $this->auth_user->recordSystemMessageAction('expectations','confirm');
           $ret = array('success' => true);
           break;
         case 5:
-          $this->disagreeToTerms();
+          $this->auth_user->recordSystemMessageAction('expectations','close');
           $ret = array('success' => true);
           break;
       }
