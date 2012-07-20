@@ -262,7 +262,7 @@ class Users extends CI_Controller {
   }
 
 
-  public function subscribe()
+  public function subscribe($contest, $project)
   {
     $filter = $this->load->model_temp('userfilter', true);
     $subscription = $this->load->model_temp('subscription', true);
@@ -270,7 +270,17 @@ class Users extends CI_Controller {
     $filter->clear();
     // Put the default values for a filter into it
     $filter->defaultFilter( 'ALL' );
-    $contest_categories = array();
+    if ($contest)
+    {
+      $filter->subcategory_list_contest = '{"3":3}'
+    }
+
+    if ($project)
+    {
+      $filter->subcategory_list_freelance = '{"0":0}'
+    }
+
+
 
     // if user subscribe anything relates to new job/contest
     // 26 needs to be there
@@ -2997,7 +3007,7 @@ class Users extends CI_Controller {
         }
         $this->auth_user->notifications = implode($dayarray, '|');
         $this->auth_user->save();
-        $this->subscribe();
+        $this->subscribe($contests, $projects);
       }
 
       if ($addSkills)
