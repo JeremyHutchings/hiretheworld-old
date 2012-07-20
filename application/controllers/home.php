@@ -43,26 +43,6 @@ class Home extends CI_Controller {
         exit;
       }
 
-<<<<<<< HEAD
-      if ( ENVIRONMENT != "testing" && !$this->auth_user->isHacked() && $this->auth_user->mustSee('changes') )
-      {
-        redirect('home/changes');
-=======
-      if( $this->auth_user->hasRole('provider')
-       and !$this->auth_user->hasRole('client')
-       and $this->auth_user->mustSee('complete_subscription') )
-      {
-        $this->showFreelanceSubscription();
-        return;
-      }
-
-      if ( $this->auth_user->hasRole('provider') && $this->auth_user->mustSee('expectations') && !$this->auth_user->isHacked() )
-      {
-        redirect('home/expPage');
->>>>>>> master
-        return;
-      }
-
       $this->session->unset_userdata('action', null);
 
       $this->load->model('fr_user', 'fr_user', true);

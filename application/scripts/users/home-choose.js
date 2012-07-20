@@ -132,13 +132,36 @@ $(function(){
     $('form#info-form').ajaxSubmit({
       url: '/users/infoSubmit/'+button,
       type: 'POST',
-      data: json,
+      data: json.serialize(),
+      dataType: 'json',
       beforeSubmit: function() {
         if(!$('#step-2').is(':hidden')) {
           $('form#info-form').validate();
           return $('form#info-form').valid();
         }
       },
+      success: function(data)
+        {
+          if( data.success )
+          {
+            console.log(button);
+
+            if( button == '1' )
+            {
+              document.location.href = $('#base_url').val()+'designtourney/projects/new/'
+            }
+
+            if( button == '2' )
+            {
+              document.location.href = $('#base_url').val()+'freelance/jobs/create/'
+            }
+
+            else
+            {
+              document.location.href = $('#base_url').val()+'home/dashboard/'
+            }
+          }
+        }
     });
   });
 

@@ -2971,7 +2971,7 @@ class Users extends CI_Controller {
 
       else
       {
-        redirect('home/dashboard');
+        redirect('/home/dashboard');
         return;
       }
     }
@@ -2984,37 +2984,27 @@ class Users extends CI_Controller {
 
   function infoSubmit($button = null)
   {
+
+    $ret = array();
+
     if(!$this->auth_user->loggedIn() || !isset($button))
     {
-      redirect('users/login');
-      return false;
+      $ret = array('success' => false);
     }
 
     $intent = $this->input->post('type');
     $days = $this->input->post('days');
-    $dayarray;
     $skills = $this->input->post('skills');
     $projects = $this->input->post('projects');
     $contests = $this->input->post('contests');
+    $dayarray;
     $toSubscribe = ((isset($projects) || isset($contests)) && !empty($days));
     $addSkills = !empty($skills);
 
     if ($intent == 'employer')
     {
       $this->auth_user->recordSystemMessageAction('destiny_page', 1);
-
-      switch($button)
-      {
-        case 1:
-          redirect(site_url('/designtourney/projects/new/'));
-          break;
-        case 2:
-          redirect(site_url('/freelance/jobs/create'));
-          break;
-        case 3:
-          redirect(site_url('/home/dashboard'));
-          break;
-      }
+      $ret = array('success' => true);
     }
 
     else
@@ -3072,12 +3062,16 @@ class Users extends CI_Controller {
       {
         case 4:
           $this->agreeToTerms();
+          $ret = array('success' => true);
           break;
         case 5:
           $this->disagreeToTerms();
+          $ret = array('success' => true);
           break;
       }
     }
+    $data['data'] = json_encode($ret);
+    $this->load->view('ajax-response', $data);
   }
 }
 ?>
