@@ -2996,7 +2996,7 @@ class Users extends CI_Controller {
           }
         }
         $this->auth_user->notifications = implode($dayarray, '|');
-        $this->auth_user->save()
+        $this->auth_user->save();
         $this->subscribe();
       }
 
