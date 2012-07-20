@@ -116,6 +116,10 @@
   height:80px;
 }
 
+.contest-posting.small .title-box {
+  height:60px;
+}
+
 .contest-posting .large {
   font-size:220%;
   font-weight: bold;
