@@ -683,7 +683,11 @@ $(function()
   $('#add-prizes').live('click', function(ev){
     ev.preventDefault();
     var prize_count = $('input[type="text"]','.prizes').length + 1;
+<<<<<<< Updated upstream
     $('#prizeList').append('<label for="prize_' + prize_count + '" class="span-3 clear bold">' + ordinal( prize_count ) + ' Place Prize $</label><input type="text" name="prize['+prize_count+']" id="prize_'+prize_count+'" class="span-2 number">');
+=======
+    $('#prizeList').append('<label for="prize_' + prize_count + '"> <span class="span-3 clear bold">' + ordinal( prize_count ) + ' Place Prize $</span><input type="text" name="prize['+prize_count+']" id="prize_'+prize_count+'" class="number"><br />');
+>>>>>>> Stashed changes
 
     addMinPrizeWarning('#prize_' + prize_count);
 
