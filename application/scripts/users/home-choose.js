@@ -5,11 +5,13 @@ $(function(){
     $('#employer-frame').hide();
   };
 
+  $('#info-form').validate();
+
   $('#employer-select').click(function(ev){
     ev.preventDefault();
     $('.selector').removeClass('selected-button');
     $(this).addClass('selected-button');
-    $.when(hideFrames()).done(function(){
+    $.when(hideFrames()).then(function(){
       $('#employer-frame').fadeIn('slow');
     });
     $('input[name="type"]').val('employer');
@@ -19,7 +21,7 @@ $(function(){
     ev.preventDefault();
     $('.selector').removeClass('selected-button');
     $(this).addClass('selected-button');
-    $.when(hideFrames()).done(function(){
+    $.when(hideFrames()).then(function(){
       $('#freelance-frame').fadeIn('slow');
     });
     $('input[name="type"]').val('designer');
@@ -29,7 +31,7 @@ $(function(){
     ev.preventDefault();
     $('.selector').removeClass('selected-button');
     $(this).addClass('selected-button');
-    $.when(hideFrames()).done(function(){
+    $.when(hideFrames()).then(function(){
       $('#freelance-frame').fadeIn('slow');
     });
     $('input[name="type"]').val('both');
@@ -56,9 +58,13 @@ $(function(){
   });
 
   $('#next').click(function(ev){
-    $('#step-1').hide();
-    $('#step-2').fadeIn('slow');
+    $.when( $('#step-1').hide() ).then( $('#step-2').fadeIn('slow') );
   })
+
+  $('#return-to-step-1').click(function(ev) {
+    ev.preventDefault();
+    $.when( $('#step-2').hide() ).then( $('#step-1').fadeIn('slow') );
+  });
 
   $('.selector').click(function(ev){
     if($('#display-frame').is(':hidden'))
@@ -68,24 +74,21 @@ $(function(){
   });
 
   $('input:checkbox').change(function() {
-    console.log('woo');
-    if((!$('input[name="projects"]').is(':checked')) && (!$('input[name="contests"]').is(':checked')))
-    {
-      $('#skills').fadeOut('slow');
+    if((!$('input[name="projects"]').is(':checked')) && (!$('input[name="contests"]').is(':checked'))) {
       $('#days-list').fadeOut('slow');
       $('#days-title').fadeOut('slow');
     }
+    else {
+      $('#days-list').fadeIn('slow');
+      $('#days-title').fadeIn('slow');
+    }
+  });
 
-    else
-    {
-      if ($('#skills').is(':hidden'))
-      {
-        $('#skills').fadeIn('slow');
-        $('#days-list').fadeIn('slow');
-        $('#days-title').fadeIn('slow');
-      }
+  $('#agree-btn').click(function(ev) {
+    ev.preventDefault();
+    if( $('#info-form').valid() ) {
+
     }
-    }
-  );
+  });
 });
 

@@ -71,6 +71,9 @@
   </div>
   <div id="step-2" class="hidden">
     <div id="expectations">
+      <p>
+        <a href="#" id="return-to-step-1">return to first step</a>
+      </p>
       <h1>HiretheWorld's Community Expectations</h1>
       <p class="description">To keep our community fair and competitive, we need to ensure all of our
         members understand what is expected of them. Any members who are unable to
@@ -119,7 +122,7 @@
 
       <form id="disagree" action="<?= site_url("users/disagreeToTerms/") ?>"> </form>
 
-      <a class="agree-btn action multi-click" href="#">Yes, I Agree</a>
+      <a class="action multi-click" id="agree-btn" href="#">Yes, I Agree</a>
       <a class="disagree-btn" href="#">Skip This</a>
     </div>
   </div>
