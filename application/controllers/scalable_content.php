@@ -41,6 +41,9 @@ class Scalable_content extends CI_Controller {
     $this->load->view('includes/main', $data);
   }
 
+  /**
+  * The SEO contest pages, shows the page based on the url fragment in $name
+  */
   public function contestPage($name = null)
   {
     $this->load->helper('project_posting');
@@ -83,12 +86,12 @@ class Scalable_content extends CI_Controller {
     $data['contestObject'] = $this->project;
     $data['entryObject'] = $this->entry;
 
-    $data['category'] = (empty($data['geographic']) ? '' : ' '.ucwords(strtolower($data['geographic']))).(empty($data['niche']) ? '' : ' '.ucwords(strtolower($data['niche']))).(empty($data['type']) ? '' : ' '.ucwords(strtolower($data['type'])));
+    $data['category'] = (empty($data['geographic']) ? '' : ' '.ucwords($data['geographic'])).(empty($data['niche']) ? '' : ' '.ucwords($data['niche'])).(empty($data['type']) ? '' : ' '.ucwords($data['type']));
 
     $data['view'] = 'scalable-content/contest-page';
     $data['assets'] = get_assets('scalable-content/contestPage');
-    $data['page_title'] = 'Browse Designers &amp; Projects by Skill';
-    $data['page_description'] = 'Browse Design Projects from over 50 categories, including Logo Design, Website Design, Book Cover Design, Business Card Design - and many more.';
+    $data['page_title'] = $data['category'].' Design Made Easy!';
+    $data['page_description'] = 'World&#8217;s best logo, website, T-shirt and other creative contests. Hire the World for all your design needs!';
     $this->load->view('includes/main', $data);
   }
 
