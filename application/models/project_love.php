@@ -14,7 +14,8 @@
  *  - Samson suggested that we can add a new column "entry_id" if we ever want to
  *    implement the like system for individual entries.
  *
- *    All the queries would have to check for "where project_id IS NULL".
+ *  - All the queries would have to check for "where project_id IS NULL" because
+ *    every row belongs to a project or an entry. not both.
  *
  * We are allowing a single like per person per project. However, the check is done
  * on the client/view side rather than the backend. For every click on the like button
@@ -22,8 +23,9 @@
  * button as they like/un-like contests/entries/projects.
  *
  * The value field holds the value of the action.
- *  - 1: Like
- *    0: UnLike
+ *   NULL => not rated
+ *   1    => Like
+ *   0    => UnLike
  */
 class Project_Love extends BaseModel
 {
@@ -53,13 +55,15 @@ class Project_Love extends BaseModel
   /**
    * Converts all votes from a user to a new user
    */
-  public static function convert($project_id, $from, $to)
+  public static function convert($from, $to, $project_id = null)
   {
     $m = new self();
     $ci = &get_instance();
 
-    return $ci->db->where('project_id', $project_id)
-                  ->where('user', $from)
+    if( $project_id != null )
+      $ci->db->where('project_id', $project_id);
+
+    return $ci->db->where('user', $from)
                   ->set('user', $to)
                   ->update($m->_table);
   }
@@ -73,7 +77,6 @@ class Project_Love extends BaseModel
    */
   public static function getLove($project_id, $user)
   {
-    $model = new self();
     $ci = &get_instance();
 
     if( !is_array($project_id) )
@@ -92,7 +95,6 @@ class Project_Love extends BaseModel
 
   public static function userLoves($user)
   {
-    $model = new self();
     $ci = &get_instance();
 
     return $ci->db->query("
@@ -110,7 +112,6 @@ class Project_Love extends BaseModel
    */
   public static function projectLoves($project_id)
   {
-    $model = new self();
     $ci = &get_instance();
 
     if( !is_array($project_id) )
@@ -119,7 +120,7 @@ class Project_Love extends BaseModel
     return $ci->db->query("
       select count(*) cnt , project_id from projects_loves where id IN (
         select MAX(id) from projects_loves
-        group by user
+        group by user,project_id
       )
       and value = 1
       and project_id IN(" . implode(',', $project_id) . ")

@@ -3863,7 +3863,7 @@ class HTW_User extends BaseModel
           $inString = is_array($conditions['project_subcategory_id']) ? implode($conditions['project_subcategory_id'], ',') : $conditions['project_subcategory_id'];
           $this->db->where('projects.project_subcategory_id in ('.$inString.')');
         }
-        
+
         if( isset($conditions['type']) )
         {
           $inString = is_array($conditions['type']) ? implode($conditions['type'], ',') : $conditions['type'];
@@ -3893,7 +3893,7 @@ class HTW_User extends BaseModel
         $inString = is_array($conditions['project_subcategory_id']) ? implode($conditions['project_subcategory_id'], ',') : $conditions['project_subcategory_id'];
         $this->db->where('projects.project_subcategory_id in ('.$inString.')');
       }
-      
+
       if( isset($conditions['type']) )
       {
         $inString = is_array($conditions['type']) ? implode($conditions['type'], ',') : $conditions['type'];
@@ -4217,6 +4217,7 @@ class HTW_User extends BaseModel
         // If there is a job or a contest floating in the session, assign it to the new user
         $this->load->helper('session');
         assignFloatingProjects();
+        assignFloatingLoves();
 
         // If this user was referred, connect them
         $inviter = (int)$this->input->cookie('referral');

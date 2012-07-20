@@ -18,7 +18,7 @@ class Projects extends CI_Controller {
     $this->load->model('category', 'category', true);
   }
 
-  function index()
+  public function index()
   {
     if( $this->auth_user->loggedIn() )
     {
@@ -98,7 +98,7 @@ class Projects extends CI_Controller {
     }
   }
 
-  function vote($id, $code)
+  public function vote($id, $code)
   {
     $this->project->read($id);
 
@@ -293,7 +293,7 @@ class Projects extends CI_Controller {
    *
    * @params int
    */
-  function delete($id)
+  public function delete($id)
   {
     $this->project->read($id);
 
@@ -320,7 +320,7 @@ class Projects extends CI_Controller {
    *
    * @param int
    */
-  function adminApprove($id)
+  public function adminApprove($id)
   {
     if ($this->auth_user->isAdministrator())
     {
@@ -381,7 +381,7 @@ class Projects extends CI_Controller {
    *
    * @param int
    */
-  function adminModeration($id)
+  public function adminModeration($id)
   {
     if ($this->auth_user->isAdministrator())
     {
@@ -415,7 +415,7 @@ class Projects extends CI_Controller {
    *
    * @param int
    */
-  function adminDelete($id)
+  public function adminDelete($id)
   {
     if ($this->auth_user->isAdministrator())
     {
@@ -438,7 +438,7 @@ class Projects extends CI_Controller {
    *
    * @param int
    */
-  function adminRefund($id)
+  public function adminRefund($id)
   {
     if ($this->auth_user->isAdministrator())
     {
@@ -467,7 +467,7 @@ class Projects extends CI_Controller {
    *
    * @param {integer} : contest id
    */
-  function adminComplete($id)
+  public function adminComplete($id)
   {
     if ($this->auth_user->isAdministrator())
     {
@@ -488,7 +488,7 @@ class Projects extends CI_Controller {
    *
    * @param {integer} : contest id
    */
-  function adminWrapUp($id)
+  public function adminWrapUp($id)
   {
     if ($this->auth_user->isAdministrator())
     {
@@ -509,7 +509,7 @@ class Projects extends CI_Controller {
    *
    * @param int
    */
-  function adminRestore($id)
+  public function adminRestore($id)
   {
     if($this->auth_user->isAdministrator())
     {
@@ -534,7 +534,7 @@ class Projects extends CI_Controller {
     redirect('admin/designContests');
   }
 
-  function update()
+  public function update()
   {
     $this->project->read( $this->input->post('id') );
 
@@ -550,7 +550,7 @@ class Projects extends CI_Controller {
     }
   }
 
-  function nda($project_id)
+  public function nda($project_id)
   {
     $this->project->read($project_id);
 
@@ -570,7 +570,7 @@ class Projects extends CI_Controller {
       redirect(createProjectURL($this->project));
   }
 
-  function viewNDA($project_id)
+  public function viewNDA($project_id)
   {
     $this->project->read($project_id);
 
@@ -584,7 +584,7 @@ class Projects extends CI_Controller {
     pdf_create($html, 'nda-'.$this->project->id, true);
   }
 
-  function signNDA()
+  public function signNDA()
   {
     $this->project->read($this->input->post('id'));
 
@@ -594,7 +594,7 @@ class Projects extends CI_Controller {
     redirect('designtourney/entries/add/'.$this->project->id);
   }
 
-  function entries_ajax($project_id, $filter = 'all', $page_number = 1, $designer_id = null)
+  public function entries_ajax($project_id, $filter = 'all', $page_number = 1, $designer_id = null)
   {
     $order = $this->input->get('order');
     $data['canViewRatings'] = false;
@@ -673,7 +673,7 @@ class Projects extends CI_Controller {
     $this->load->view('projects/entries_ajax', $data);
   }
 
-  function closeContest($project_id)
+  public function closeContest($project_id)
   {
     $this->project->read($project_id);
 
@@ -697,7 +697,7 @@ class Projects extends CI_Controller {
     redirect(createProjectURL($project_id));
   }
 
-  function view($id, $filter='all', $page_number=1, $rating=false)
+  public function view($id, $filter='all', $page_number=1, $rating=false)
   {
     $this->load->model_only('entry');
     $this->project->read( $id );
@@ -828,7 +828,7 @@ class Projects extends CI_Controller {
     }
   }
 
-  function addOns($id)
+  public function addOns($id)
   {
     $this->project->read($id);
 
@@ -859,7 +859,7 @@ class Projects extends CI_Controller {
     }
   }
 
-  function payment($id, $addons = false)
+  public function payment($id, $addons = false)
   {
     $this->project->read( $id );
 
@@ -999,7 +999,7 @@ class Projects extends CI_Controller {
     }
   }
 
-  function statistics($project_id)
+  public function statistics($project_id)
   {
     $this->project->read($project_id);
 
@@ -1031,7 +1031,7 @@ class Projects extends CI_Controller {
    * @param  string $purpose [description]
    * @return [type]
    */
-  function pay($id, $type = "credit card", $purpose = 'publish')
+  public function pay($id, $type = "credit card", $purpose = 'publish')
   {
     $this->project->read($id);
 
@@ -1382,7 +1382,7 @@ class Projects extends CI_Controller {
     }
   }
 
-  function refundStart($id)
+  public function refundStart($id)
   {
     $this->project->read($id);
 
@@ -1411,7 +1411,7 @@ class Projects extends CI_Controller {
     }
   }
 
-  function refundComplete($id)
+  public function refundComplete($id)
   {
     # change the refunded flag to true and change the projects status to Completed
     $this->project->read($id);
@@ -1438,14 +1438,14 @@ class Projects extends CI_Controller {
     }
   }
 
-  function paid()
+  public function paid()
   {
     $data['info'] = $_POST;
     $data['view'] = 'projects/paid';
     $this->load->view('includes/main', $data);
   }
 
-  function extend($id, $type = null)
+  public function extend($id, $type = null)
   {
     $this->project->read( $id );
 
@@ -1492,7 +1492,7 @@ class Projects extends CI_Controller {
     get a list of my projects,
     both active and non-active.
    */
-  function mine($user_type = 'client', $tab = 'all')
+  public function mine($user_type = 'client', $tab = 'all')
   {
     if( !$this->auth_user->loggedIn() )
     {
@@ -1523,7 +1523,7 @@ class Projects extends CI_Controller {
     $this->load->view('includes/main', $data);
   }
 
-  function all($project_type_id = null, $page_number = 1, $status = null)
+  public function all($project_type_id = null, $page_number = 1, $status = null)
   {
     $this->load->library('pagination');
     $config['per_page'] = 1;
@@ -1568,7 +1568,7 @@ class Projects extends CI_Controller {
     $this->load->view('includes/main', $data);
   }
 
-  function watch($project_id)
+  public function watch($project_id)
   {
     if( ! $this->auth_user->loggedIn() )
     {
@@ -1586,7 +1586,7 @@ class Projects extends CI_Controller {
     redirect(createProjectURL($this->project));
   }
 
-  function addCommentToDesign()
+  public function addCommentToDesign()
   {
     $designer_id = $this->input->post('designer_id');
     $project_id = $this->input->post('project_id');
@@ -1616,7 +1616,7 @@ class Projects extends CI_Controller {
     redirect(createEntryURL($this->entry));
   }
 
-  function addComment()
+  public function addComment()
   {
     $project_id = $this->input->post('project_id');
     if( !$this->auth_user->loggedIn())
@@ -1635,7 +1635,7 @@ class Projects extends CI_Controller {
     redirect(createProjectURL($this->project));
   }
 
-  function addWinnerComment()
+  public function addWinnerComment()
   {
     $entry_id = $this->input->post('entry_id');
     $this->load->model('entry', 'entry', true);
@@ -1666,7 +1666,7 @@ class Projects extends CI_Controller {
     redirect('designtourney/projects/wrap-up/'.$this->entry->project_id);
   }
 
-  function processUpload()
+  public function processUpload()
   {
     $this->load->model('entry', 'entry', true);
 
@@ -1705,7 +1705,7 @@ class Projects extends CI_Controller {
     }
   }
 
-  function wrapUp($id)
+  public function wrapUp($id)
   {
     $this->project->read($id);
 
@@ -1759,7 +1759,7 @@ class Projects extends CI_Controller {
     }
   }
 
-  function changePrizes($id)
+  public function changePrizes($id)
   {
     $this->project->read($id);
 
@@ -1785,7 +1785,7 @@ class Projects extends CI_Controller {
 
   }
 
-  function confirm($id, $prize_rank)
+  public function confirm($id, $prize_rank)
   {
     $this->project->read( $id );
 
@@ -1834,7 +1834,7 @@ class Projects extends CI_Controller {
     }
   }
 
-  function saveRating()
+  public function saveRating()
   {
     $this->load->model('projectwinner', 'projectWinner', true);
     $this->projectWinner->read( $this->input->post('project_winner_id') );
@@ -1922,7 +1922,7 @@ class Projects extends CI_Controller {
   }
 
   // @todo join with the firls controller delete()
-  function removeFile($project_id, $file_id = null)
+  public function removeFile($project_id, $file_id = null)
   {
     $this->project->read($project_id);
 
@@ -1967,7 +1967,7 @@ class Projects extends CI_Controller {
   * Landing page. It displays the pricing
   * page as the first step
   */
-  function newProjectPPC( $id = null )
+  public function newProjectPPC( $id = null )
   {
     $this->load->helper( array('encoding', 'form', 'cookie') );
     $this->load->model('file');
@@ -2141,7 +2141,7 @@ class Projects extends CI_Controller {
     $this->load->view('includes/main', $data);
   }
 
-  function newProject( $id = null )
+  public function newProject( $id = null )
   {
     // If this needs to be handled by the newProjectPPC function
     // Just call that function from here
@@ -2317,16 +2317,18 @@ class Projects extends CI_Controller {
     if($this->auth_user->loggedIn())
       return $this->auth_user->id;
     else
-      return $this->session->userdata('session_id');
+      return $this->session->userdata('original_session_id');
   }
 
-  function love($project_id = null, $unlike = false)
+  public function love($project_id = null, $unlike = false)
   {
-    $this->project->read($project_id);
+    $systemProject = $this->load->model_temp('SystemProject', true);
+    $systemProject->read($project_id);
+    $project = $systemProject->project_factory();
 
     $this->load->model('project_love');
 
-    if( $this->project->exists() )
+    if( !empty($project) && $project->exists() )
     {
       $user = $this->get_rating_user();
 
@@ -2345,15 +2347,19 @@ class Projects extends CI_Controller {
         $data['num_loves'] = 0;
 
       $data['success'] = $result;
-      $data['unlove'] = $unlike ? 0 : 1;
-      $data['project_id'] = $this->project->id;
-      $data['data'] = json_encode($data);
-
-      $this->load->view('ajax-response', $data);
+      $data['unlove'] = $unlike && $result ? 0 : 1;
+      $data['project_id'] = $project_id;
     }
+    else
+    {
+      $data['success'] = false;
+    }
+
+    $data['data'] = json_encode($data);
+    $this->load->view('ajax-response', $data);
   }
 
-  function examples( $type = 'all', $page_number = 1 )
+  public function examples( $type = 'all', $page_number = 1 )
   {
     $this->load->model('entry', 'entry', true);
     $this->load->library('pagination');
@@ -2387,7 +2393,7 @@ class Projects extends CI_Controller {
     $this->pagination->initialize($config);
 
     $data['projects'] = $this->project->exampleProjects($data['filter'], $projPerPage, ($page_number-1) * $projPerPage, -1, true);
-    $project_ids = extract_subelements_from_array($data['projects'], 'id');
+    $project_ids = extract_subelements_from_array($data['projects'], 'global_id');
 
     $this->load->model('project_love');
 
@@ -2409,11 +2415,11 @@ class Projects extends CI_Controller {
       $project_loves[$love->project_id] = $love->cnt;
     }
 
-    print_r($user_loves);
-    print_r($project_loves);
-
     $data['user_loves'] = $user_loves;
     $data['project_loves'] = $project_loves;
+
+    $data['rel_next'] = true;
+    $data['rel_prev'] = true;
 
     $data['page_num']=$page_number;
     $data['projectObject'] = $this->project;
@@ -2426,7 +2432,7 @@ class Projects extends CI_Controller {
     $this->load->view('includes/main', $data);
   }
 
-  function exampleContests( $type = 'all', $page_number = 1 )
+  public function exampleContests( $type = 'all', $page_number = 1 )
   {
     $this->load->model('entry', 'entry', true);
     $this->load->library('pagination');

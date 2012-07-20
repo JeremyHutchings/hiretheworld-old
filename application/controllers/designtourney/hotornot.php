@@ -62,7 +62,7 @@ class Hotornot extends CI_Controller
       {
         if( !$this->session->userdata('hon_' . $project->id) )
         {
-            $user = $this->session->userdata('session_id');
+            $user = $this->session->userdata('original_session_id');
             $vote_count = 0;
 
             $this->session->set_userdata('hon_' . $project->id, $user);

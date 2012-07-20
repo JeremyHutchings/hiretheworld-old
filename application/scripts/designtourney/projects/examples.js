@@ -217,11 +217,7 @@ $(function()
     });
 
     // reset the thumb css
-    thumbs.cycle('destroy')
-                      .css({
-                        width: old_w,
-                        height: old_h
-                      });
+    thumbs.cycle('destroy').css({ width: old_w, height: old_h });
 
     // Removes the cycle navigation
     cycle_nav.remove();
@@ -277,11 +273,33 @@ $(function()
             num_loves = data.num_loves;
 
           me.html(num_loves + ' love' + (num_loves != 1 ? 's' : '') );
-          me.attr('href', $('#base_url').val() + 'designtourney/projects/love/' + data.project_id + '/' + data.unlove + '/')
+          me.attr('href', $('#base_url').val() + 'designtourney/projects/love/' + data.project_id + '/' + data.unlove + '/');
         }
+
+        // Re-activate the love button
+        replaceDummyButtons();
       }
     });
   });
+
+  $('.love-btn').live({
+    mouseenter: function()
+    {
+      $(this).data('old-txt', $(this).html());
+      $(this).html('Show some love!');
+      $(this).stop().animate({
+        width: '100px'
+      }, 200);
+    },
+    mouseleave: function()
+    {
+      $(this).html($(this).data('old-txt'));
+      $(this).data('old-txt', $(this).html());
+      $(this).stop().animate({
+        width: '50px'
+      }, 200);
+    }
+  })
 
   // Handle Changing Filters
   $('input:checkbox').live('change',function()

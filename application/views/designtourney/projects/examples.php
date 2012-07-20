@@ -18,12 +18,13 @@
     <?
       $this->load->helper('string');
       $numEntries = $project->entryCount;
+      $project_global_id = $project->global_id;
       $project = $projectObject->load($project);
       $entries = $project->getUniqueEntries();
       $entry = $entryObject->load($entries[0]);
       $width = round(min(450 * sqrt(pow($numEntries, 0.8) / 250), 250));
       $show_cta = ((mt_rand(0, 1000) / 10) > 98); // 2.5% chance
-      $love_count = isset($project_loves[$project->id]) ? $project_loves[$project->id] : 0;
+      $love_count = isset($project_loves[$project_global_id]) ? $project_loves[$project_global_id] : 0;
       $love_text = $love_count == 1 ? $love_count . ' love' : $love_count . ' loves';
     ?>
     <? if( $show_cta ) : ?>
@@ -54,8 +55,8 @@
           <b>Description: </b><br />
           <?= $project->public_description ?>
           <br />
-          <? $unlove = (isset($user_loves[$project->id]) && $user_loves[$project->id] == 1) ? true : false ?>
-          <a href="<?= site_url('designtourney/projects/love/'. $project->id . '/' . $unlove)  ?>" class="action yellow tiny love-btn multi-click"><?= $love_text ?></a>
+          <? $unlove = (isset($user_loves[$project_global_id]) && $user_loves[$project_global_id] == 1) ? true : false ?>
+          <a href="<?= site_url('designtourney/projects/love/'. $project_global_id . '/' . $unlove)  ?>" class="action yellow tiny love-btn"><?= $love_text ?></a>
         </div>
         <div class="project-name">
           <a class="silver action tiny view-btn hidden" href="<?= createProjectURL($project) ?>" >View Contest</a>

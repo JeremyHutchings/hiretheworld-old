@@ -477,6 +477,7 @@ class Users extends CI_Controller {
       // If there is a job or a contest floating in the session, assign it to the new user
       $this->load->helper('session');
       assignFloatingProjects();
+      assignFloatingLoves();
 
       // Redirect admins directly to their page
       if ( $this->auth_user->isAdministrator() )
