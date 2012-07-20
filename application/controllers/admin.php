@@ -1468,7 +1468,7 @@ class Admin extends CI_Controller {
       if($nichePost && $nichePost != 0)
         $niche = $nichePost;
       $data['nicheFilter'] = $niche;
-      if($type == 'contest')
+      if($type == 'contest' || $type == 'downloads')
       {
         $this->load->model('project', 'project', true);
         $this->load->model('entry', 'entry', true);
@@ -1531,6 +1531,11 @@ class Admin extends CI_Controller {
         $data['projects'] = $projects;
         $data['projectObject'] = $this->project;
         $data['entryObject'] = $this->entry;
+
+        if ($type == 'downloads')
+        {
+          $data['downloads'] = true;
+        }
       }
       elseif($type == 'job')
       {
@@ -3997,5 +4002,4 @@ class Admin extends CI_Controller {
     $this->load->view('includes/main', $data);
 
   }
-
 }
