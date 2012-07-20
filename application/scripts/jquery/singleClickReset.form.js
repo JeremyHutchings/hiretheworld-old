@@ -2,7 +2,7 @@
 $(function()
 {
   // Custom error callback to close modal, show a warning fallr, then reset the single click buttons
-  $('html').ajaxError(function(ev, git remote prune origin, settings)
+  $('html').ajaxError(function(ev, request, settings)
   {
     // Don't do anything if it isn't a submit to our site
     if(settings.url.indexOf("http") == 0 && settings.url.indexOf($("#base_url").val()) != 0)
