@@ -77,7 +77,13 @@ $(function(){
   $('#next').click(function(ev){
     $('#step-1').hide();
     $('#step-2').fadeIn('slow');
+    $.when( $('#step-1').hide() ).then( $('#step-2').fadeIn('slow') );
   })
+
+  $('#return-to-step-1').click(function(ev) {
+    ev.preventDefault();
+    $.when( $('#step-2').hide() ).then( $('#step-1').fadeIn('slow') );
+  });
 
   $('.selector').click(function(ev){
     if($('#display-frame').is(':hidden'))
