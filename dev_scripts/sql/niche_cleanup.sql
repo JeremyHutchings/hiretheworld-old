@@ -1,6 +1,6 @@
 /*Delete duplicate niche entries */
 DELETE FROM mkt_metadata_all_niches WHERE mkt_metadata_all_niches.id IN (146, 154, 222, 231, 239, 240, 242, 243, 249, 241, 250, 251, 252, 253);
-ALTER TABLE `htw`.`mkt_metadata_all_niches` ADD UNIQUE INDEX (`mkt_metadata_source_id`, `mkt_metadata_niche_id`, `mkt_metadata_type_id`);
+ALTER TABLE `mkt_metadata_all_niches` ADD UNIQUE INDEX (`mkt_metadata_source_id`, `mkt_metadata_niche_id`, `mkt_metadata_type_id`);
 
 /*fix names */
 UPDATE mkt_metadata_niches SET niche_name = "Chinese" WHERE id = 49;
