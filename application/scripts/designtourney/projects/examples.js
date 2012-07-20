@@ -246,9 +246,9 @@ $(function()
     // If the user has clicked on a cycle link we will ignore
     // the event, so that people can manually cycle through
     // the runner-up thumbnails
-    // Same is true for CTA buttons
+    // Same is true for CTA and LOVE buttons
     var target = $(ev.target);
-    if( target.hasClass('cycle-link') || target.hasClass('cta') )
+    if( target.hasClass('cycle-link') || target.hasClass('cta') || target.hasClass('love-btn') )
       return;
 
     // Expand/Collapse
@@ -256,6 +256,31 @@ $(function()
       collapseDesign($(this));
     else
       expandDesign($(this));
+  });
+
+  $('.love-btn').live('click', function(ev)
+  {
+    ev.preventDefault();
+    var me = $(this);
+
+    $.ajax(
+    {
+      url: me.attr('href'),
+      dataType: 'json',
+      success: function(data)
+      {
+        if( data.success )
+        {
+          var num_loves = 0;
+
+          if( data.num_loves )
+            num_loves = data.num_loves;
+
+          me.html(num_loves + ' love' + (num_loves != 1 ? 's' : '') );
+          me.attr('href', $('#base_url').val() + 'designtourney/projects/love/' + data.project_id + '/' + data.unlove + '/')
+        }
+      }
+    });
   });
 
   // Handle Changing Filters

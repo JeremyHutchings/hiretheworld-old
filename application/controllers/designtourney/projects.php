@@ -2312,9 +2312,45 @@ class Projects extends CI_Controller {
     $this->load->view('includes/main', $data);
   }
 
-  function love($project_id = null)
+  private function get_rating_user()
   {
-    echo $this->input->ip_address();
+    if($this->auth_user->loggedIn())
+      return $this->auth_user->id;
+    else
+      return $this->session->userdata('session_id');
+  }
+
+  function love($project_id = null, $unlike = false)
+  {
+    $this->project->read($project_id);
+
+    $this->load->model('project_love');
+
+    if( $this->project->exists() )
+    {
+      $user = $this->get_rating_user();
+
+      $this->project_love->clear();
+      $this->project_love->project_id = $project_id;
+      $this->project_love->user = $user;
+      $this->project_love->value = $unlike ? 0 : 1;
+      $this->project_love->date = date('Y-m-d H:i:s');
+      $result = $this->project_love->save();
+
+      $loves =  Project_Love::projectLoves($project_id);
+
+      if( count($loves) > 0 )
+        $data['num_loves'] = $loves[0]->cnt;
+      else
+        $data['num_loves'] = 0;
+
+      $data['success'] = $result;
+      $data['unlove'] = $unlike ? 0 : 1;
+      $data['project_id'] = $this->project->id;
+      $data['data'] = json_encode($data);
+
+      $this->load->view('ajax-response', $data);
+    }
   }
 
   function examples( $type = 'all', $page_number = 1 )
@@ -2351,6 +2387,33 @@ class Projects extends CI_Controller {
     $this->pagination->initialize($config);
 
     $data['projects'] = $this->project->exampleProjects($data['filter'], $projPerPage, ($page_number-1) * $projPerPage, -1, true);
+    $project_ids = extract_subelements_from_array($data['projects'], 'id');
+
+    $this->load->model('project_love');
+
+    $user = $this->get_rating_user();
+
+    $loves = Project_Love::getLove($project_ids, $user);
+    $project_love_counts = Project_Love::projectLoves($project_ids);
+
+    $project_loves = array();
+    $user_loves = array();
+
+    foreach($loves as $love)
+    {
+      $user_loves[$love->project_id] = $love->value;
+    }
+
+    foreach($project_love_counts as $love)
+    {
+      $project_loves[$love->project_id] = $love->cnt;
+    }
+
+    print_r($user_loves);
+    print_r($project_loves);
+
+    $data['user_loves'] = $user_loves;
+    $data['project_loves'] = $project_loves;
 
     $data['page_num']=$page_number;
     $data['projectObject'] = $this->project;
