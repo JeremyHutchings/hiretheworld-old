@@ -13,7 +13,7 @@ class Scripts extends CI_Controller {
   {
     parent::__construct();
     $this->config->setSite('hiretheworld');
-    ini_set('memory_limit', '128M');
+    ini_set('memory_limit', '512M');
   }
 
   function createEntryThumb($entryId, $pass = null)

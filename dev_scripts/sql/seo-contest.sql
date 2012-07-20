@@ -80,7 +80,7 @@ JOIN dt_project_types ON cm.contest_type_id = dt_project_types.id
 GROUP BY 1, 2, 3;
 
 INSERT INTO seo_contest (url_fragment, geographic, contest_type_id, c1, c2, c3, c4, c5)
-SELECT LOWER(CONCAT_WS('_', REPLACE(geographic, ' ', '-'), dt_project_types.type_url)) AS url, 
+SELECT LOWER(CONCAT_WS('_', REPLACE(REPLACE(geographic, ' ', '-'), '/', '-'), dt_project_types.type_url)) AS url, 
 cm.geographic, 
 cm.contest_type_id,
 (SELECT cm2.contest_id FROM contest_metadata AS cm2 WHERE cm2.geographic = cm.geographic AND cm2.niche_id = cm.niche_id AND cm2.contest_type_id = cm.contest_type_id LIMIT 1 OFFSET 0) AS c1,

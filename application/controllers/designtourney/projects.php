@@ -814,15 +814,7 @@ class Projects extends CI_Controller {
         $data['page_description'] = 'Number of entries: ' . $this->project->numberOfEntries() . '. Contest type: ' . $this->project->projectType()->_html->name . '. Entries page '.$page_number . '. Description: ' . $this->project->_html->public_description;
         set_OG_data($this->project, $data);
 
-        $keywords = $this->db->or_where(array('c1' => $this->project->id, 'c2' => $this->project->id, 'c3' => $this->project->id, 'c4' => $this->project->id, 'c5' => $this->project->id, 'b1' => $this->project->id, 'b2' => $this->project->id, 'b3' => $this->project->id, 'b4' => $this->project->id, 'b5' => $this->project->id))->limit(20)->get('seo_contest')->result();
-        foreach ($keywords as $word) {
-          $niche = $type = null;
-          if(!empty($word->niche_id))
-            $niche = $this->db->select('niche_name')->where('id', $word->niche_id)->get('mkt_metadata_niches')->row()->niche_name;
-          if(!empty($word->contest_type_id))
-            $type = $this->db->select('name')->where('id', $word->contest_type_id)->get('dt_project_types')->row()->name;
-          $data['keywords'][$word->url_fragment] = (empty($word->geographic) ? '' : ' '.ucwords(strtolower($word->geographic))).(empty($niche) ? '' : ' '.ucwords(strtolower($niche))).(empty($type) ? '' : ' '.ucwords(strtolower($type)));
-        }
+        $data['keywords'] = $this->db->or_where(array('c1' => $this->project->id, 'c2' => $this->project->id, 'c3' => $this->project->id, 'c4' => $this->project->id, 'c5' => $this->project->id, 'b1' => $this->project->id, 'b2' => $this->project->id, 'b3' => $this->project->id, 'b4' => $this->project->id, 'b5' => $this->project->id))->limit(20)->get('seo_contest')->result();
 
         if(!$this->project->ended())
         {

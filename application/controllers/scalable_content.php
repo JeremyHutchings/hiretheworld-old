@@ -59,45 +59,26 @@ class Scalable_content extends CI_Controller {
     if(!empty($contest_data->contest_type_id))
       $data['type'] = $this->db->select('name')->where('id', $contest_data->contest_type_id)->get('dt_project_types')->row()->name;
 
-    if(!empty($contest_data->c1))
-      $main_contests[] = intval($contest_data->c1);
-    if(!empty($contest_data->c2))
-      $main_contests[] = intval($contest_data->c2);
-    if(!empty($contest_data->c3))
-      $main_contests[] = intval($contest_data->c3);
-    if(!empty($contest_data->c4))
-      $main_contests[] = intval($contest_data->c4);
-    if(!empty($contest_data->c5))
-      $main_contests[] = intval($contest_data->c5);
-
-    if(!empty($contest_data->b1))
-      $contests[] = intval($contest_data->b1);
-    if(!empty($contest_data->b2))
-      $contests[] = intval($contest_data->b2);
-    if(!empty($contest_data->b3))
-      $contests[] = intval($contest_data->b3);
-    if(!empty($contest_data->b4))
-      $contests[] = intval($contest_data->b4);
-    if(!empty($contest_data->b5))
-      $contests[] = intval($contest_data->b5);
+    for ($i=1; $i <= 5; $i++) { 
+      if(!empty($contest_data->{'c'.$i}))
+        $main_contests[] = intval($contest_data->{'c'.$i});
+      if(!empty($contest_data->{'b'.$i}))
+        $contests[] = intval($contest_data->{'b'.$i});
+    }
 
     $data['main_contests'] = $main_contests;
     $data['contests'] = $contests;
+
 
     if(!empty($contest_data->geographic))
       $filter[] = 'geographic = "'.$contest_data->geographic.'"';
     if(!empty($contest_data->niche_id))
       $filter[] = 'niche_id = '.$contest_data->niche_id;
 
-    $keywords = $this->db->where('id != '.$contest_data->id.( empty($filter) ? '' : ' AND ('.implode(' OR ', $filter).')'))->order_by('c2', 'desc')->limit(20)->get('seo_contest')->result();
-    foreach ($keywords as $word) {
-      $niche = $type = null;
-      if(!empty($word->niche_id))
-        $niche = $this->db->select('niche_name')->where('id', $word->niche_id)->get('mkt_metadata_niches')->row()->niche_name;
-      if(!empty($word->contest_type_id))
-        $type = $this->db->select('name')->where('id', $word->contest_type_id)->get('dt_project_types')->row()->name;
-      $data['keywords'][$word->url_fragment] = (empty($word->geographic) ? '' : ' '.ucwords(strtolower($word->geographic))).(empty($niche) ? '' : ' '.ucwords(strtolower($niche))).(empty($type) ? '' : ' '.ucwords(strtolower($type)));
-    }
+    /* assuming filter does not need to be escaped. favour pages that have at least 2 matching contests*/
+    $data['keywords'] = $this->db->where('c1 !=', $contest_data->c1)->where('id != '.$contest_data->id.( empty($filter) ? '' : ' AND ('.implode(' OR ', $filter).')'))->order_by('c2', 'desc')->limit(20)->get('seo_contest')->result();
+    if(count($data['keywords']) < 20)
+      $data['keywords'] = array_merge($data['keywords'], $this->db->where(array('c1 !=' => $contest_data->c1, 'id !=' => $contest_data->id, 'contest_type_id' => $contest_data->contest_type_id))->order_by('c2', 'desc')->limit(20-count($data['keywords']))->get('seo_contest')->result());
 
     $data['contestObject'] = $this->project;
     $data['entryObject'] = $this->entry;

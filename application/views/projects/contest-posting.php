@@ -15,11 +15,11 @@
         <div class="winner-ribbon"></div>
       </a>
     </div>
-    <div class="title-box span-14 last">
+    <div class="title-box span-14-5 last">
       <img src="<?= site_url('application/images/icon-contests-design-large.png') ?>" alt="<?= $contest->getContestTypeString() ?>" title="<?= $contest->getContestTypeString() ?>" class="project-icon left" />
       <a href="<?= $proj_url ?>" class="large"><?= $contest->name ?></a>
     </div>
-    <div class="project-info span-14 prepend-top last">
+    <div class="project-info span-14 last">
       <div class="span-4 v-divider">
         <div class="giant"><?= $contest->numberOfEntries(null, array('dt_entries.deleted' => 0)) ?></div>
         <div class="hint">
