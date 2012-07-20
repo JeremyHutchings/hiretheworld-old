@@ -364,13 +364,13 @@ function changeBudgetType(type)
 $(function()
 {
   $('form').find('input, select, textarea').blur(function() {
-    $(this).prev('label').removeClass('focused');
+    $(this).prevAll('label:first').removeClass('focused');
     // force 'eager' validation by calling validate element programmatically when:
     validator.element(this);
   });
 
   $('form').find('input, select, textarea').focus(function() {
-    $(this).prev('label').addClass('focused');
+    $(this).prevAll('label:first').addClass('focused');
   });
 
   // optionally, LE AUTOMAGICALLY AUTORESIZING TEXTAREA for everyone except IE

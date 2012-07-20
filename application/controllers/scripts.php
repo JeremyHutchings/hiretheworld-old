@@ -281,7 +281,7 @@ class Scripts extends CI_Controller {
   {
     // invoice ids to cancel
     $invids = array(
-      2775
+      3538, 3539
     );
 
     if (empty($invids))
@@ -293,7 +293,7 @@ class Scripts extends CI_Controller {
     $this->load->model('invoice', 'invoice', true);
 
     // call Invoice::cancelByTransactionId to cancel
-    Invoice::cancelByInvoiceId($invids,1);
+    Invoice::cancelByInvoiceId($invids, true, false);
   }
 
   /**
@@ -427,7 +427,48 @@ class Scripts extends CI_Controller {
     }
   }
 
-  public function backfillAllContestPages()
+  function imagezip($pid)
+  {
+    $this->load->library('zip');
+    $entry = $this->load->model_temp('entry');
+
+    if(is_numeric($pid))
+    {
+      $entries = json_decode($this->input->post('entries-'.$pid));
+
+      foreach ($entries as $index => $item)
+      {
+        $entry->load($item);
+        $string = file_get_contents($entry->file()->link());
+        $this->zip->add_data(($index+1).'.png', $string);
+      }
+
+      $this->zip->download('project-'.$pid.'.zip');
+    }
+
+    else
+    {
+      $sets = json_decode($this->input->post('all'));
+
+      foreach($sets as $set)
+      {
+        $entries = json_decode($set);
+        $dir = 'project-'.($entries[0]->project_id);
+
+        foreach ($entries as $index => $item)
+        {
+          $entry->load($item);
+          $string = file_get_contents($entry->file()->link());
+          $this->zip->add_data($dir.'/'.($index+1).'.png', $string);
+        }
+      }
+
+      $date = date("MdY-H-i-s");
+      $this->zip->download('selection-'.$date.'.zip');
+    }
+  }
+
+ public function backfillAllContestPages()
   {
     $this->db->query('DROP TABLE IF EXISTS contest_metadata');
     $this->db->query('CREATE TEMPORARY TABLE contest_metadata (

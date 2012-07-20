@@ -16,7 +16,7 @@
       <ul id="tabs" class="buttons dark-grey">
         <li class="first<?=($deleted ? '' : ' current') ?>">
           <a href="<?= site_url('users/myFreelancers/all/name') ?>" title="My Freelancers">
-            My Freelancers (<?=$usersCount ?>)
+            My Design Team (<?=$usersCount ?>)
           </a>
         </li>
         <li class="last<?=($deleted ? ' current' : '') ?>">
@@ -38,8 +38,8 @@
     <div id="my-freelancers">
       <? if($deleted && $deletedUsersCount == 0): ?>
         <hr class="space"/>
-        <h2>You have no removed freelancers</h2><br/>
-            When you remove a freelancer from your My Freelancers list they will be kept here so you can always re-add them or keep track of who you worked with.
+        <h2>You have no removed designers</h2><br/>
+            When you remove a designer from your My Design Team list they will be kept here so you can always re-add them or keep track of who you worked with.
       <? else: ?>
 
       <? // LIST CONTENT ?>

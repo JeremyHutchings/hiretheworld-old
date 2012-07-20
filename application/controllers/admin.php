@@ -1468,7 +1468,7 @@ class Admin extends CI_Controller {
       if($nichePost && $nichePost != 0)
         $niche = $nichePost;
       $data['nicheFilter'] = $niche;
-      if($type == 'contest')
+      if($type == 'contest' || $type == 'downloads')
       {
         $this->load->model('project', 'project', true);
         $this->load->model('entry', 'entry', true);
@@ -1531,6 +1531,11 @@ class Admin extends CI_Controller {
         $data['projects'] = $projects;
         $data['projectObject'] = $this->project;
         $data['entryObject'] = $this->entry;
+
+        if ($type == 'downloads')
+        {
+          $data['downloads'] = true;
+        }
       }
       elseif($type == 'job')
       {
@@ -2200,11 +2205,22 @@ class Admin extends CI_Controller {
 
       if ($amount < 0)
       {
+        if (!empty($project_id))
+        {
+          $status = Ledger::transfer(abs($amount), $user_id, $project_id, Ledger::$_TYPE['default'], Ledger::$_ATTR[$ledger_attr], $user_id, null, Ledger::$_TYPE['default'], null, null, $this->invoice->note, $this->invoice->id);
+        }
+
         $status = Ledger::transfer(abs($amount), $user_id, null, Ledger::$_TYPE['default'], Ledger::$_ATTR[$ledger_attr], null, null, Ledger::$_TYPE[$ledger_type], null, null, $this->invoice->note, $this->invoice->id);
       }
       else
       {
         $status = Ledger::transfer($amount, null, null, Ledger::$_TYPE[$ledger_type], Ledger::$_ATTR[$ledger_attr], $user_id, null, Ledger::$_TYPE['default'], null, null, $this->invoice->note, $this->invoice->id);
+
+        if (!empty($project_id))
+        {
+          $status = Ledger::transfer($amount, $user_id, null, Ledger::$_TYPE['default'], Ledger::$_ATTR[$ledger_attr], $user_id, $project_id, Ledger::$_TYPE['default'], null, null, $this->invoice->note, $this->invoice->id);
+        }
+
       }
 
       if ($status === false)
@@ -3986,5 +4002,4 @@ class Admin extends CI_Controller {
     $this->load->view('includes/main', $data);
 
   }
-
 }
