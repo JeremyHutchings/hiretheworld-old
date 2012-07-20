@@ -278,12 +278,12 @@ class Users extends CI_Controller {
     $filter->defaultFilter( 'ALL' );
     if ($contest)
     {
-      $filter->subcategory_list_contest = '{"3":3}'
+      $filter->subcategory_list_contest = '{"3":3}';
     }
 
     if ($project)
     {
-      $filter->subcategory_list_freelance = '{"0":0}'
+      $filter->subcategory_list_freelance = '{"0":0}';
     }
 
     // if user subscribe anything relates to new job/contest
