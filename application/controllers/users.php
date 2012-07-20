@@ -3000,32 +3000,32 @@ class Users extends CI_Controller {
         {
           switch($day)
           {
-            case 'Su':
+            case 'Mo':
               array_push($dayarray, '26_1');
               break;
-            case 'Mo':
+            case 'Tu':
               array_push($dayarray, '26_2');
               break;
-            case 'Tu':
+            case 'We':
               array_push($dayarray, '26_3');
               break;
-            case 'We':
+            case 'Th':
               array_push($dayarray, '26_4');
               break;
-            case 'Th':
+            case 'Fr':
               array_push($dayarray, '26_5');
               break;
-            case 'Fr':
+            case 'Sa':
               array_push($dayarray, '26_6');
               break;
-            case 'Sa':
+            case 'Su':
               array_push($dayarray, '26_7');
               break;
           }
         }
         $this->auth_user->notifications = implode($dayarray, '|');
         $this->auth_user->save();
-        $this->subscribe($contests, $projects);
+        $this->subscribe(isset($contests), isset($projects));
       }
 
       //If they chose skills, add them to their profile with a level of 0.  They can
