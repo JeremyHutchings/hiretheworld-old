@@ -1,3 +1,4 @@
+DROP TABLE IF EXISTS `bp_iptrack`;
 CREATE TABLE `bp_iptrack` (
   `id` INTEGER  NOT NULL AUTO_INCREMENT,
   `user_id` INTEGER  NOT NULL,
@@ -11,14 +12,18 @@ CREATE TABLE `bp_iptrack` (
 )
 ENGINE = MyISAM;
 
+DROP TABLE IF EXISTS `bp_ipgeo`;
 CREATE TABLE `bp_ipgeo` (
   `id` INTEGER  NOT NULL AUTO_INCREMENT,
+  `ip_address` INTEGER UNSIGNED NOT NULL,
   `modified` DATETIME  NOT NULL,
   `geo_id` INTEGER  NOT NULL,
-  PRIMARY KEY (`id`)
+  PRIMARY KEY (`id`),
+  INDEX `ip_address`(`ip_address`)
 )
 ENGINE = MyISAM;
 
+DROP TABLE IF EXISTS `bp_geo`;
 CREATE TABLE `bp_geo` (
   `id` INTEGER  NOT NULL AUTO_INCREMENT,
   `modified` DATETIME  NOT NULL,

@@ -139,6 +139,95 @@ class Regenerate_BP extends CI_Controller
    */
   public function process_ipgeo($verification = null)
   {
+    // how many times we should do a geolocation lookup per call
+    $geo_lookup_count = 20;
+
+    $this->load->library('ip_validation');
+
+    $results = $this->db->where('ipgeo_id', null)->limit($geo_lookup_count)->get('bp_iptrack')->result();
+    foreach ($results as $result)
+    {
+      $ip_address = $result->ip_address;
+
+      // lookup ip address to see if a recent lookup exists
+      // - 'recent' == 1 week because ip addreses don't change that
+      //   frequently
+      $cached_ip_address = $this->db->where('ip_address', $ip_address)->where('modified >', date('Y-m-d H:i:s', time() - (7 * 24 * 60 * 60)))->order_by('modified DESC')->limit(1)->get('bp_ipgeo')->row();
+      if (empty($cached_ip_address))
+      {
+        // lookup new ip address
+        $ipgeo_id = null;
+        if ($this->ip_validation->ip_geolocate($ip_address))
+        {
+          $data = $this->ip_validation->data_ipgeo();
+
+          // search bp_geo to find a match
+          $this->db->where('ip_address', $ip_address)->where('city', $data->city)->where('region', $data->region)->where('country', $data->country);
+          $this->db->from('bp_geo')->join('bp_ipgeo', 'bp_ipgeo.id = bp_geo.id');
+          $this->db->order_by('bp_ipgeo.modified DESC')->limit(1);
+          $row = $this->db->select('bp_ipgeo.id')->get()->row();
+
+          if (empty($row))
+          {
+            // create a new bp_ipgeo row
+
+            // find a match with an existing bp_geo or create a new
+            // bp_geo row
+            $this->db->where('city', $data->city)->where('region', $data->region)->where('country', $data->country);
+            $this->db->order_by('modified DESC')->limit(1);
+            $row = $this->db->get('bp_geo')->row();
+
+            if (empty($row))
+            {
+              // need to create a new bp_geo row
+              $this->db->insert('bp_geo', array(
+                'modified' => date('Y-m-d H:i:s'),
+                'city' => $data->city,
+                'region' => $data->region,
+                'country' => $data->country,
+                'lat' => $data->lat,
+                'long' => $data->long,
+              ));
+
+              $geo_id = $this->db->insert_id();
+            }
+            else
+            {
+              // get index to existing bp_geo row
+              $geo_id = $row->id;
+            }
+
+            $this->db->insert('bp_ipgeo', array(
+              'ip_address' => $ip_address,
+              'modified' => date('Y-m-d H:i:s'),
+              'geo_id' => $geo_id,
+            ));
+
+            $ipgeo_id = $this->db->insert_id();
+          }
+          else
+          {
+            // a bp_ipgeo row exists
+            $this->db->where('id', $row->id)->update('bp_ipgeo', array('modified' => time()));
+            $ipgeo_id = $row->id;
+          }
+
+        }
+
+      }
+      else
+      {
+        // attach existing ip address
+        $ipgeo_id = $cached_ip_address->id;
+      }
+
+      if (!empty($ipgeo_id))
+      {
+        $this->db->where('id', $result->id)->update('bp_iptrack', array('ipgeo_id' => $ipgeo_id));
+      }
+
+    }
+
   }
 
   /**
