@@ -64,6 +64,84 @@ class Regenerate_BP extends CI_Controller
   }
 
   /**
+   * process table to track users by ip address
+   *
+   * Go through sessions table to extract user_id's, last_activity, and
+   * ip_address'es.  Only make a list of user_id's associated with
+   * ip_address'es.  ipgeo_id will be populated by another handler.
+   */
+  public function process_iptracking($verification = null)
+  {
+    // last modified time from bp_iptrack
+    $modified = $this->db->select_max('modified')->get('bp_iptrack')->row()->modified;
+    $modified = (empty($modified)) ? 0 : strtotime($modified);
+
+    // maximum modified date within last 30 minutes
+    $iptrack_results = $this->db->select('user_id, ip_address')->select_max('id')->select_max('modified')->where('modified >', date('Y-m-d H:i:s', time() - (30 * 60)))->group_by('user_id, ip_address')->get('bp_iptrack')->result();
+
+    // consolidate ip tracks for easier lookup
+    $iptracks = array();
+    foreach ($iptrack_results as $iptrack)
+    {
+      $iptracks[$iptrack->user_id][$iptrack->ip_address] = (object)array('id' => $iptrack->id, 'modified' => $iptrack->modified);
+    }
+
+    // data to insert into bp_iptrack
+    $iptrack_insert = array();
+
+    // query from session table where last_activity > $modified
+    $sessions = $this->db->select('ip_address, last_activity, user_data')->like('user_data', 'auth_user_id')->where('last_activity >', $modified)->get('sessions')->result();
+    foreach ($sessions as $session)
+    {
+      $userdata = unserialize($session->user_data);
+
+      $user_id = (int)$userdata['auth_user_id'];
+      $modified = date('Y-m-d H:i:s', $session->last_activity);
+      $ip_address = ip2long($session->ip_address);
+
+      if (isset($iptracks[$user_id][$ip_address]))
+      {
+        if ($iptracks[$user_id][$ip_address]->modified < $modified)
+        {
+          // immediate update
+          $this->db->where('id', $iptracks[$user_id][$ip_address]->id)->update('bp_iptrack', array('modified' => $modified));
+        }
+
+      }
+      else
+      {
+        // buffer batch inserts
+        $iptrack_insert[] = array(
+          'user_id' => $user_id,
+          'time_begin' => $modified,
+          'modified' => $modified,
+          'ip_address' => $ip_address,
+        );
+      }
+
+    }
+
+    // batch insert
+    if (!empty($iptrack_insert))
+    {
+      $this->db->insert_batch('bp_iptrack', $iptrack_insert);
+    }
+
+  }
+
+  /**
+   * populate ipgeo_id column of bp_iptrack
+   *
+   * Go through all rows in bp_iptrack with ip_geo is null and populate
+   * them by calling geolocation on the ip_address.  We should limit to
+   * maybe 50 addresses per call because our provider doesn't give us
+   * that many calls per day
+   */
+  public function process_ipgeo($verification = null)
+  {
+  }
+
+  /**
    * This is the last public function in this controller: all subsequent
    * functions should be protected or private, and should be run from
    * this function.
