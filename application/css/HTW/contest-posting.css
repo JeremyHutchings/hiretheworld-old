@@ -164,3 +164,7 @@
 {
   background: url('/application/images/icon/collapse-dark.png') right center no-repeat;
 }
+
+.contest-posting.small .public-description {
+  font-size:120%;
+}
