@@ -44,8 +44,8 @@
     </div>
     <? if($size == 'large'): ?>
       <div class="span-14 results last">
-        <p><?=$contest->owner()->displayName(false) ?> ran a successful <?=$contest->projectType()->_html->name ?> design contest for only <?= money($contest->combinedPrizeAmounts(), true) ?>
-          and received <?= $contest->numberOfEntries(null, array('dt_entries.deleted' => 0)) ?> custom <?=$contest->projectType()->_html->name ?> designs in <?= $contest->length ?> days.</p>
+        <p><?=ucwords($contest->owner()->displayName(false)) ?> ran a successful <?=strtolower($contest->projectType()->_html->name) ?> design contest for only <?= money($contest->combinedPrizeAmounts(), true) ?>
+          and received <?= $contest->numberOfEntries(null, array('dt_entries.deleted' => 0)) ?> custom <?=strtolower($contest->projectType()->_html->name) ?> designs in <?= $contest->length ?> days.</p>
       </div>
     <? else: ?>
       <a href="#" class="description-toggler closed right">
