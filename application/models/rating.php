@@ -307,7 +307,7 @@ class Rating extends BaseModel
     if (empty($resarray))
     {
       foreach($ratings as $key=>$value)
-        $ci->db->insert( 'provider_ratings', array( 'source_id'=>$source_id, 'rating_id'=>$key, 'value'=>$value, 'date'=>date('Y-m-d H:i:s'), 'site'=>$site ) );
+        $ci->db->insert( 'provider_ratings', array( 'source_id'=>$source_id, 'rating_id'=>$key, 'value'=>$value, 'date'=>dbtime(), 'site'=>$site ) );
     }
  }
 
@@ -326,7 +326,7 @@ class Rating extends BaseModel
     if (empty($resarray))
     {
       foreach($ratings as $key=>$value)
-        $ci->db->insert( 'client_ratings', array( 'source_id'=>$source_id, 'rating_id'=>$key, 'value'=>$value, 'date'=>date('Y-m-d H:i:s'), 'site'=>$site ) );
+        $ci->db->insert( 'client_ratings', array( 'source_id'=>$source_id, 'rating_id'=>$key, 'value'=>$value, 'date'=>dbtime(), 'site'=>$site ) );
     }
   }
 
@@ -343,7 +343,7 @@ class Rating extends BaseModel
 
     foreach($ratings as $key=>$value)
     {
-      $ci->db->insert( 'site_ratings', array( 'source_id'=>$source->id, 'rating_id'=>$key, 'value'=>$value, 'user_id'=>$user_id, 'date'=>date('Y-m-d H:i:s'), 'site'=>$site ) );
+      $ci->db->insert( 'site_ratings', array( 'source_id'=>$source->id, 'rating_id'=>$key, 'value'=>$value, 'user_id'=>$user_id, 'date'=>dbtime(), 'site'=>$site ) );
     }
   }
 
