@@ -749,6 +749,11 @@ function get_assets($path)
       $assets['category'] = 'home';
       $assets['scripts'] = array('users/announcement-widget.js', 'jquery/jquery.cycle.all.js', 'HTW/widget.js', 'users/path-freelance.js', 'jquery/tristatecheck.min.js');
       break;
+    case 'users/home-choose':
+      $assets['style_sheets'] = array('HTW/widget.css', 'HTW/completeness-bar.css', 'HTW/icons.css', 'HTW/sidebar.css', 'HTW/frames.css', 'users/home.css', 'users/home-choose.css', 'users/announcement-widget.css');
+      $assets['category'] = 'home';
+      $assets['scripts'] = array('users/home-choose.js', 'HTW/widget.js');
+      break;
     case 'users/home-freelance':
       $assets['style_sheets'] = array('HTW/completeness-bar.css', 'HTW/icons.css', 'HTW/sidebar.css', 'users/path-freelance.css', 'HTW/tri-state-checkbox.css');
       $assets['category'] = 'home';
