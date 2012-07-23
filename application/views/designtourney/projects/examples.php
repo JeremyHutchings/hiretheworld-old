@@ -26,6 +26,7 @@
       $show_cta = ((mt_rand(0, 1000) / 10) > 98); // 2.5% chance
       $love_count = isset($project_loves[$project_global_id]) ? $project_loves[$project_global_id] : 0;
       $love_text = $love_count == 1 ? $love_count . ' love' : $love_count . ' loves';
+      $loved = (isset($user_loves[$project_global_id]) && $user_loves[$project_global_id] == 1);
     ?>
     <? if( $show_cta ) : ?>
       <div class="design-wrapper">
@@ -55,8 +56,7 @@
           <b>Description: </b><br />
           <?= $project->public_description ?>
           <br />
-          <? $unlove = (isset($user_loves[$project_global_id]) && $user_loves[$project_global_id] == 1) ? true : false ?>
-          <a href="<?= site_url('designtourney/projects/love/'. $project_global_id . '/' . $unlove)  ?>" class="action yellow tiny love-btn"><?= $love_text ?></a>
+          <a href="<?= site_url('designtourney/projects/love/'. $project_global_id . '/' . $loved)  ?>" class="action yellow tiny love-btn"><?= $love_text ?> | <?= $loved ? 'UnLove' : 'Love' ?></a>
         </div>
         <div class="project-name">
           <a class="silver action tiny view-btn hidden" href="<?= createProjectURL($project) ?>" >View Contest</a>

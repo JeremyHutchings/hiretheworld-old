@@ -60,9 +60,14 @@ $(function()
       {
         $newElems.animate({ opacity: 1 });
         $('#designs').masonry( 'appended', $newElems, true );
+
+        setTimeout(function()
+        {
+          $('#designs').masonry( 'reload' );
+        }, 1000);
+
       });
-    }
-  );
+    });
 
   function expandDesign(el)
   {
@@ -272,7 +277,7 @@ $(function()
           if( data.num_loves )
             num_loves = data.num_loves;
 
-          me.html(num_loves + ' love' + (num_loves != 1 ? 's' : '') );
+          me.html(num_loves + ' love' + (num_loves != 1 ? 's' : '')  + ' | ' + (data.unlove ? 'UnLove' : 'Love'));
           me.attr('href', $('#base_url').val() + 'designtourney/projects/love/' + data.project_id + '/' + data.unlove + '/');
         }
 
@@ -281,25 +286,6 @@ $(function()
       }
     });
   });
-
-  $('.love-btn').live({
-    mouseenter: function()
-    {
-      $(this).data('old-txt', $(this).html());
-      $(this).html('Show some love!');
-      $(this).stop().animate({
-        width: '100px'
-      }, 200);
-    },
-    mouseleave: function()
-    {
-      $(this).html($(this).data('old-txt'));
-      $(this).data('old-txt', $(this).html());
-      $(this).stop().animate({
-        width: '50px'
-      }, 200);
-    }
-  })
 
   // Handle Changing Filters
   $('input:checkbox').live('change',function()

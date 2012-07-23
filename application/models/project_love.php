@@ -79,6 +79,9 @@ class Project_Love extends BaseModel
   {
     $ci = &get_instance();
 
+    if( empty($project_id) )
+      return false;
+
     if( !is_array($project_id) )
       $project_id = array($project_id);
 
@@ -113,6 +116,9 @@ class Project_Love extends BaseModel
   public static function projectLoves($project_id)
   {
     $ci = &get_instance();
+
+    if( empty($project_id) )
+      return false;
 
     if( !is_array($project_id) )
       $project_id = array($project_id);
