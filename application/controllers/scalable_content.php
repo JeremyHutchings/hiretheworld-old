@@ -65,7 +65,7 @@ class Scalable_content extends CI_Controller {
     $this->load->model('skill', 'skill', true);
     $this->load->model('peoplefilter');
     $this->load->helper('miniprofile');
-	$this->load->helper('project_posting');
+  $this->load->helper('project_posting');
 
     if($type === 'keyword')
       $keyword = $this->db->select('id')->where('text', str_replace('_', '-',str_replace('-', ' ', $name)))->get('seo_keywords')->row();
@@ -202,7 +202,7 @@ class Scalable_content extends CI_Controller {
 
     if ($type === 'niche')
     {
-      $this->db->select('DISTINCT users.id AS user_id', false)->join('users', 'mkt_metadata_source_id = users.id')->where(array('mkt_metadata_type_id' => 3, 'mkt_metadata_niche_id' => $id))->where('users.private', 0)->order_by('users.rating_provider desc, profile_completeness desc')->from('mkt_metadata_all_niches');
+      $this->db->select('DISTINCT users.id AS user_id', false)->join('users', 'mkt_metadata_source_id = users.id')->where(array('mkt_metadata_type_id' => 3, 'mkt_metadata_niche_id' => $id))->where('users.private', 0)->from('mkt_metadata_all_niches');
 
       $bp_sort = $this->load->model_temp('bp_sort', true);
       $bp_sort->initProfile('overall');

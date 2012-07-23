@@ -852,14 +852,14 @@ class Regenerate_BP extends CI_Controller
   protected function process_ratings()
   {
     // freelance and contest ratings
-    $this->createTable('bp_ratings', '
+    $this->createTable('bp_f_ratings', '
       SELECT a.user_id, p.project_id, r.rating_id, r.value, r.date, e.amount, "f" AS type
       FROM provider_ratings AS r
       INNER JOIN fr_assignments AS j ON r.source_id = j.id
-      INNER JOIN projects AS p ON j.id = p.project_job_id AND p.project_deleted = 0 AND p.project_fraud = 0
+      INNER JOIN projects AS p ON j.id = p.project_job_id AND p.project_type = 101 AND p.project_deleted = 0 AND p.project_fraud = 0
       INNER JOIN bp_fr_earned AS e ON j.provider_id = e.freelancer_id AND p.project_id = e.project_id
       INNER JOIN bp_freelancers AS a ON j.provider_id = a.user_id
-      WHERE r.site = 3 AND p.project_type = 101
+      WHERE r.site = 3
 
       UNION
 
@@ -867,14 +867,14 @@ class Regenerate_BP extends CI_Controller
       FROM provider_ratings AS r
       INNER JOIN dt_projects_winners AS w ON r.source_id = w.id
       INNER JOIN dt_entries AS d ON w.entry_id = d.id
-      INNER JOIN projects AS p ON w.project_id = p.project_job_id AND p.project_deleted = 0 AND p.project_fraud = 0
+      INNER JOIN projects AS p ON w.project_id = p.project_job_id AND p.project_type = 2 AND p.project_deleted = 0 AND p.project_fraud = 0
       INNER JOIN bp_dt_earned AS e ON d.designer_id = e.freelancer_id AND p.project_id = e.project_id
       INNER JOIN bp_freelancers AS a ON d.designer_id = a.user_id
-      WHERE r.site = 2 AND p.project_type = 2;
+      WHERE r.site = 2;
     ', 'KEY (user_id, project_id)');
 
     // transposed ratings
-    $this->createTable('bp_ratings_transpose', '
+    $this->createTable('bp_f_ratings_transpose', '
       SELECT
         sa.user_id,
         sa.project_id,
@@ -891,48 +891,48 @@ class Regenerate_BP extends CI_Controller
       FROM
       (
         SELECT r.user_id, r.project_id, AVG(value) AS value, MAX(date) AS date, MAX(amount) AS amount, MAX(type) AS type
-        FROM bp_ratings AS r
+        FROM bp_f_ratings AS r
         GROUP BY user_id, project_id
       ) AS sa
 
       LEFT JOIN
       (
         SELECT r.user_id, r.project_id, r.value
-        FROM bp_ratings AS r
+        FROM bp_f_ratings AS r
         WHERE rating_id = 1
       ) AS s1 ON sa.user_id = s1.user_id AND sa.project_id = s1.project_id
 
       LEFT JOIN
       (
         SELECT r.user_id, r.project_id, r.value
-        FROM bp_ratings AS r
+        FROM bp_f_ratings AS r
         WHERE rating_id = 2
       ) AS s2 ON sa.user_id = s2.user_id AND sa.project_id = s2.project_id
 
       LEFT JOIN
       (
         SELECT r.user_id, r.project_id, r.value
-        FROM bp_ratings AS r
+        FROM bp_f_ratings AS r
         WHERE rating_id = 3
       ) AS s3 ON sa.user_id = s3.user_id AND sa.project_id = s3.project_id
 
       LEFT JOIN
       (
         SELECT r.user_id, r.project_id, r.value
-        FROM bp_ratings AS r
+        FROM bp_f_ratings AS r
         WHERE rating_id = 4
       ) AS s4 ON sa.user_id = s4.user_id AND sa.project_id = s4.project_id
 
       LEFT JOIN
       (
         SELECT r.user_id, r.project_id, r.value
-        FROM bp_ratings AS r
+        FROM bp_f_ratings AS r
         WHERE rating_id = 5
-      ) AS s5 ON sa.user_id = s5.user_id AND sa.project_id = s5.project_id
+      ) AS s5 ON sa.user_id = s5.user_id AND sa.project_id = s5.project_id;
     ', 'PRIMARY KEY (user_id, project_id)');
 
     // rating summaries
-    $this->createTable('bp_ratings_summary', '
+    $this->createTable('bp_f_ratings_summary', '
       SELECT
         sa.user_id,
         fr.count AS fr_count,
@@ -977,7 +977,7 @@ class Regenerate_BP extends CI_Controller
           MAX(t.date) AS date,
           SUM(t.amount) AS amount
 
-        FROM bp_ratings_transpose AS t
+        FROM bp_f_ratings_transpose AS t
         GROUP BY t.user_id
       ) AS sa
 
@@ -995,7 +995,7 @@ class Regenerate_BP extends CI_Controller
           MAX(t.date) AS date,
           SUM(t.amount) AS amount
 
-        FROM bp_ratings_transpose AS t
+        FROM bp_f_ratings_transpose AS t
         WHERE t.type = "f"
         GROUP BY t.user_id
       ) AS fr ON sa.user_id = fr.user_id
@@ -1014,64 +1014,216 @@ class Regenerate_BP extends CI_Controller
           MAX(t.date) AS date,
           SUM(t.amount) AS amount
 
-        FROM bp_ratings_transpose AS t
+        FROM bp_f_ratings_transpose AS t
         WHERE t.type = "d"
         GROUP BY t.user_id
-      ) AS dt ON sa.user_id = dt.user_id
+      ) AS dt ON sa.user_id = dt.user_id;
     ', 'PRIMARY KEY (user_id)');
 
     // update with wilson and bayesian ratings
-    $z = self::pnormaldist_z();
-    $z2 = $z * $z;
-    $mul = 5;
+    $this->ratingSummaryWilsonBayesian('bp_f_ratings_summary', 1, 5);
 
-    $fbuf = array();
-    $dbuf = array();
-    $ubuf = array();
-    for ($i = 0; $i <= 5; $i++)
-    {
-      $x = ($i == 0) ? 'a' : $i;
-
-      $fbuf[] = "SUM(fr_count * fr_r$x) / SUM(fr_count) AS mf$x";
-      $dbuf[] = "SUM(dt_count * dt_r$x) / SUM(dt_count) AS md$x";
-      $ubuf[] = "SUM(count * r$x) / SUM(count) AS m$x";
-    }
-
-    $row = $this->select('
-      SELECT
-        AVG(fr_count) AS Cf,
-        ' . implode(',', $fbuf) . ',
-        AVG(dt_count) AS Cd,
-        ' . implode(',', $dbuf) . ',
-        AVG(count) AS C,
-        ' . implode(',', $ubuf) . '
-      FROM bp_ratings_summary;
-    ')->row();
-
-    // add columns to summary rating table
-    $buf = array();
-    for ($i = 0; $i <= 5; $i++)
-    {
-      $x = ($i == 0) ? 'a' : $i;
-
-      $buf["fr_w$x"] = "$mul * ( (fr_r$x / $mul) + ($z2 / (2 * fr_count)) - ($z * sqrt( ( ((fr_r$x / $mul) * (1 - (fr_r$x / $mul))) + ($z2 / (4 * fr_count)) ) / fr_count )) ) / (1 + ($z2 / fr_count))";
-      $buf["dt_w$x"] = "$mul * ( (dt_r$x / $mul) + ($z2 / (2 * dt_count)) - ($z * sqrt( ( ((dt_r$x / $mul) * (1 - (dt_r$x / $mul))) + ($z2 / (4 * dt_count)) ) / dt_count )) ) / (1 + ($z2 / dt_count))";
-      $buf["w$x"] = "$mul * ( (r$x / $mul) + ($z2 / (2 * count)) - ($z * sqrt( ( ((r$x / $mul) * (1 - (r$x / $mul))) + ($z2 / (4 * count)) ) / count )) ) / (1 + ($z2 / count))";
-
-      $buf["fr_b$x"] = "(({$row->Cf} * {$row->{"mf$x"}}) + (fr_count * fr_r$x)) / ({$row->Cf} + fr_count)";
-      $buf["dt_b$x"] = "(({$row->Cd} * {$row->{"md$x"}}) + (dt_count * dt_r$x)) / ({$row->Cd} + dt_count)";
-      $buf["b$x"] = "(({$row->C} * {$row->{"m$x"}}) + (count * r$x)) / ({$row->C} + count)";
-    }
-
-    $this->createRatingColumns('bp_ratings_summary', $buf);
-
-    $this->createAbsTimeDiff('bp_ratings_summary', array(
+    $this->createAbsTimeDiff('bp_f_ratings_summary', array(
       'fr_date',
       'dt_date',
       'date',
     ));
 
-    $this->createUserNormalizedFields('bp_ratings_summary', array(
+    $this->createUserNormalizedFields('bp_f_ratings_summary', array(
+      'fr_count',
+      'fr_ra',
+      'fr_amount',
+      'fr_wa',
+      'fr_ba',
+      'dt_count',
+      'dt_ra',
+      'dt_amount',
+      'dt_wa',
+      'dt_ba',
+      'count',
+      'ra',
+      'amount',
+      'wa',
+      'ba',
+    ));
+
+    $this->createTable('bp_e_ratings', '
+      SELECT p.project_owner_id AS user_id, p.project_id, j.provider_id AS freelancer_id, r.rating_id, r.value, r.date, e.amount, "f" AS type
+      FROM client_ratings AS r
+      INNER JOIN fr_assignments AS j ON r.source_id = j.id
+      INNER JOIN projects AS p ON j.id = p.project_job_id AND p.project_type = 101 AND p.project_deleted = 0 AND p.project_fraud = 0
+      INNER JOIN bp_fr_earned AS e ON j.provider_id = e.freelancer_id AND p.project_id = e.project_id
+      WHERE r.site = 3
+
+      UNION
+
+      SELECT p.project_owner_id AS user_id, p.project_id, d.designer_id AS freelancer_id, r.rating_id, r.value, r.date, e.amount, "d" AS type
+      FROM client_ratings AS r
+      INNER JOIN dt_projects_winners AS w ON r.source_id = w.id
+      INNER JOIN dt_entries AS d ON w.entry_id = d.id
+      INNER JOIN projects AS p ON w.project_id = p.project_job_id AND p.project_type = 2 AND p.project_deleted = 0 AND p.project_fraud = 0
+      INNER JOIN bp_dt_earned AS e ON d.designer_id = e.freelancer_id AND p.project_id = e.project_id
+      WHERE r.site = 2;
+    ', 'KEY (user_id, project_id, freelancer_id)');
+
+    // transposed ratings
+    $this->createTable('bp_e_ratings_transpose', '
+      SELECT
+        sa.user_id,
+        sa.project_id,
+        sa.freelancer_id,
+        s8.value AS r8,
+        s9.value AS r9,
+        s10.value AS r10,
+        s11.value AS r11,
+        s12.value AS r12,
+        sa.value AS ra,
+        sa.date,
+        sa.amount,
+        sa.type
+
+      FROM
+      (
+        SELECT r.user_id, r.project_id, r.freelancer_id, AVG(value) AS value, MAX(date) AS date, MAX(amount) AS amount, MAX(type) AS type
+        FROM bp_e_ratings AS r
+        GROUP BY user_id, project_id, freelancer_id
+      ) AS sa
+
+      LEFT JOIN
+      (
+        SELECT r.user_id, r.project_id, r.value, r.freelancer_id
+        FROM bp_e_ratings AS r
+        WHERE rating_id = 8
+      ) AS s8 ON sa.user_id = s8.user_id AND sa.project_id = s8.project_id AND sa.freelancer_id = s8.freelancer_id
+
+      LEFT JOIN
+      (
+        SELECT r.user_id, r.project_id, r.value, r.freelancer_id
+        FROM bp_e_ratings AS r
+        WHERE rating_id = 9
+      ) AS s9 ON sa.user_id = s9.user_id AND sa.project_id = s9.project_id AND sa.freelancer_id = s9.freelancer_id
+
+      LEFT JOIN
+      (
+        SELECT r.user_id, r.project_id, r.value, r.freelancer_id
+        FROM bp_e_ratings AS r
+        WHERE rating_id = 10
+      ) AS s10 ON sa.user_id = s10.user_id AND sa.project_id = s10.project_id AND sa.freelancer_id = s10.freelancer_id
+
+      LEFT JOIN
+      (
+        SELECT r.user_id, r.project_id, r.value, r.freelancer_id
+        FROM bp_e_ratings AS r
+        WHERE rating_id = 11
+      ) AS s11 ON sa.user_id = s11.user_id AND sa.project_id = s11.project_id AND sa.freelancer_id = s11.freelancer_id
+
+      LEFT JOIN
+      (
+        SELECT r.user_id, r.project_id, r.value, r.freelancer_id
+        FROM bp_e_ratings AS r
+        WHERE rating_id = 12
+      ) AS s12 ON sa.user_id = s12.user_id AND sa.project_id = s12.project_id AND sa.freelancer_id = s12.freelancer_id;
+    ', 'PRIMARY KEY (user_id, project_id, freelancer_id)');
+
+    // rating summaries
+    $this->createTable('bp_e_ratings_summary', '
+      SELECT
+        sa.user_id,
+        fr.count AS fr_count,
+        fr.ra AS fr_ra,
+        fr.r8 AS fr_r8,
+        fr.r8 AS fr_r9,
+        fr.r10 AS fr_r10,
+        fr.r11 AS fr_r11,
+        fr.r12 AS fr_r12,
+        fr.date AS fr_date,
+        fr.amount AS fr_amount,
+        dt.count AS dt_count,
+        dt.ra AS dt_ra,
+        dt.r8 AS dt_r8,
+        dt.r9 AS dt_r9,
+        dt.r10 AS dt_r10,
+        dt.r11 AS dt_r11,
+        dt.r12 AS dt_r12,
+        dt.date AS dt_date,
+        dt.amount AS dt_amount,
+        sa.count AS count,
+        sa.ra AS ra,
+        sa.r8 AS r8,
+        sa.r9 AS r9,
+        sa.r10 AS r10,
+        sa.r11 AS r11,
+        sa.r12 AS r12,
+        sa.date AS date,
+        sa.amount AS amount
+
+      FROM
+      (
+        SELECT
+          t.user_id,
+          COUNT(*) AS count,
+          AVG(t.ra) AS ra,
+          AVG(t.r8) AS r8,
+          AVG(t.r9) AS r9,
+          AVG(t.r10) AS r10,
+          AVG(t.r11) AS r11,
+          AVG(t.r12) AS r12,
+          MAX(t.date) AS date,
+          SUM(t.amount) AS amount
+
+        FROM bp_e_ratings_transpose AS t
+        GROUP BY t.user_id
+      ) AS sa
+
+      LEFT JOIN
+      (
+        SELECT
+          t.user_id,
+          COUNT(*) AS count,
+          AVG(t.ra) AS ra,
+          AVG(t.r8) AS r8,
+          AVG(t.r9) AS r9,
+          AVG(t.r10) AS r10,
+          AVG(t.r11) AS r11,
+          AVG(t.r12) AS r12,
+          MAX(t.date) AS date,
+          SUM(t.amount) AS amount
+
+        FROM bp_e_ratings_transpose AS t
+        WHERE t.type = "f"
+        GROUP BY t.user_id
+      ) AS fr ON sa.user_id = fr.user_id
+
+      LEFT JOIN
+      (
+        SELECT
+          t.user_id,
+          COUNT(*) AS count,
+          AVG(t.ra) AS ra,
+          AVG(t.r8) AS r8,
+          AVG(t.r9) AS r9,
+          AVG(t.r10) AS r10,
+          AVG(t.r11) AS r11,
+          AVG(t.r12) AS r12,
+          MAX(t.date) AS date,
+          SUM(t.amount) AS amount
+
+        FROM bp_e_ratings_transpose AS t
+        WHERE t.type = "d"
+        GROUP BY t.user_id
+      ) AS dt ON sa.user_id = dt.user_id;
+    ', 'PRIMARY KEY (user_id)');
+
+    // update with wilson and bayesian ratings
+    $this->ratingSummaryWilsonBayesian('bp_e_ratings_summary', 8, 12);
+
+    $this->createAbsTimeDiff('bp_e_ratings_summary', array(
+      'fr_date',
+      'dt_date',
+      'date',
+    ));
+
+    $this->createUserNormalizedFields('bp_e_ratings_summary', array(
       'fr_count',
       'fr_ra',
       'fr_amount',
@@ -2642,6 +2794,65 @@ class Regenerate_BP extends CI_Controller
       echo "GRANT CREATE, DROP, ALTER ON `{$database}`.`{$key}` TO '{$username}'@'localhost';\n";
     }
     echo "</pre>\n";
+  }
+
+  /**
+   * internal function to calculate wilson and bayesian scores for an
+   * array of columns
+   *
+   * Calculate wilson and bayesian ratings from $i0 to $i1 for $table.
+   * E.g. for rating columns 1..5, use $i0 = 1, and $i1 = 5.
+   *
+   * @param string
+   * @param integer
+   * @param integer
+   */
+  private function ratingSummaryWilsonBayesian($table, $i0, $i1)
+  {
+    // update with wilson and bayesian ratings
+    $z = self::pnormaldist_z();
+    $z2 = $z * $z;
+    $mul = 5;
+
+    $fbuf = array();
+    $dbuf = array();
+    $ubuf = array();
+    for ($i = $i0 - 1; $i <= $i1; $i++)
+    {
+      $x = ($i == ($i0 - 1)) ? 'a' : $i;
+
+      $fbuf[] = "SUM(fr_count * fr_r$x) / SUM(fr_count) AS mf$x";
+      $dbuf[] = "SUM(dt_count * dt_r$x) / SUM(dt_count) AS md$x";
+      $ubuf[] = "SUM(count * r$x) / SUM(count) AS m$x";
+    }
+
+    $row = $this->select('
+      SELECT
+        AVG(fr_count) AS Cf,
+        ' . implode(',', $fbuf) . ',
+        AVG(dt_count) AS Cd,
+        ' . implode(',', $dbuf) . ',
+        AVG(count) AS C,
+        ' . implode(',', $ubuf) . '
+      FROM ' . $table . ';
+    ')->row();
+
+    // add columns to summary rating table
+    $buf = array();
+    for ($i = $i0 - 1; $i <= $i1; $i++)
+    {
+      $x = ($i == ($i0 - 1)) ? 'a' : $i;
+
+      $buf["fr_w$x"] = "$mul * ( (fr_r$x / $mul) + ($z2 / (2 * fr_count)) - ($z * sqrt( ( ((fr_r$x / $mul) * (1 - (fr_r$x / $mul))) + ($z2 / (4 * fr_count)) ) / fr_count )) ) / (1 + ($z2 / fr_count))";
+      $buf["dt_w$x"] = "$mul * ( (dt_r$x / $mul) + ($z2 / (2 * dt_count)) - ($z * sqrt( ( ((dt_r$x / $mul) * (1 - (dt_r$x / $mul))) + ($z2 / (4 * dt_count)) ) / dt_count )) ) / (1 + ($z2 / dt_count))";
+      $buf["w$x"] = "$mul * ( (r$x / $mul) + ($z2 / (2 * count)) - ($z * sqrt( ( ((r$x / $mul) * (1 - (r$x / $mul))) + ($z2 / (4 * count)) ) / count )) ) / (1 + ($z2 / count))";
+
+      $buf["fr_b$x"] = "(({$row->Cf} * {$row->{"mf$x"}}) + (fr_count * fr_r$x)) / ({$row->Cf} + fr_count)";
+      $buf["dt_b$x"] = "(({$row->Cd} * {$row->{"md$x"}}) + (dt_count * dt_r$x)) / ({$row->Cd} + dt_count)";
+      $buf["b$x"] = "(({$row->C} * {$row->{"m$x"}}) + (count * r$x)) / ({$row->C} + count)";
+    }
+
+    $this->createRatingColumns($table, $buf);
   }
 
   /**

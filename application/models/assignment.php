@@ -1309,7 +1309,36 @@ class Assignment extends BaseProject
 
   public function feedback($user_id, $source_id)
   {
-    return $this->job()->feedback($user_id, $source_id);
+    if( !$this->exists() )
+      return false;
+
+    $ci = &get_instance();
+    $comment = $ci->load->model_only('comment');
+
+    $htw_user = $ci->load->model_temp('htw_user', true);
+    $assignment = $ci->load->model_temp('assignment', true);
+
+    $assignment->read($source_id);
+    if( $this->job()->owner_id == $user_id )
+    {
+      $user_type = 'client';
+      $htw_user->read($assignment->provider_id);
+    }
+    else
+    {
+      $user_type = 'provider';
+      $htw_user->read($assignment->client()->id);
+    }
+
+    $rating = new stdClass();
+    $rating->user_name = $htw_user->user_name;
+    $rating->score = rating::average(false, $user_id, null, $assignment);
+
+    // extracting the comment string from the comment object
+    $rating->comment = Comment::feedbackComments($source_id, config_item('sites')->freelance, $user_type);
+    $rating->comment = (is_object($rating->comment)) ? $rating->comment->body : null;
+
+    return array($rating);
   }
 
   /**
@@ -1321,47 +1350,20 @@ class Assignment extends BaseProject
    */
   public function feedbackScore($userType)
   {
-    $CI = &get_instance();
-    $CI->load->model('rating', 'rating', true);
+    $ci = &get_instance();
+    $ci->load->model('rating', 'rating', true);
     if ($userType == 'client' or $userType == 'cl')
     {
-      return rating::score($this->job()->owner_id, $this->id);
+      return rating::score($this->job()->owner_id, $this);
     }
     elseif ($userType == 'provider' or $userType == 'pr')
     {
-      return rating::score($this->provider_id, $this->id);
+      return rating::score($this->provider_id, $this);
     }
     else
     {
       return 0;
     }
-  }
-
-  /**
-   * returns the user's feedback score for an assignment if it has been scored,
-   * otherwise returns a message stating it's awaiting feedback
-   *
-   * @param {string} $userType : 'client' or 'provider'
-   *
-   * @return string
-   */
-  public function feedbackScoreText($userType)
-  {
-    $score = $this->feedbackScore($userType);
-    if ($score and ($userType == 'client' or $userType == 'cl'))
-    {
-      $text = 'Employer has scored '.round($score, 2).'/5 on this assignment';
-    }
-    elseif ($score and ($userType == 'provider' or $userType == 'pr'))
-    {
-      $text = 'freelancer has scored '.round($score, 2).'/5 on this assignment';
-    }
-    else
-    {
-      $text = 'This assignment is awaiting feedback';
-    }
-
-    return $text;
   }
 
   /**
@@ -1373,16 +1375,16 @@ class Assignment extends BaseProject
    */
   public function feedbackRatings($userType)
   {
-    $CI = &get_instance();
-    $CI->load->model('rating', 'rating', true);
+    $ci = &get_instance();
+    $ci->load->model('rating', 'rating', true);
 
     if ($userType == 'client' or $userType == 'cl')
     {
-      return rating::ratings($this->job()->owner_id, $this->id);
+      return rating::ratings($this->job()->owner_id, $this);
     }
     elseif ($userType == 'provider' or $userType == 'pr')
     {
-      return rating::ratings($this->provider_id, $this->id);
+      return rating::ratings($this->provider_id, $this);
     }
     else
     {

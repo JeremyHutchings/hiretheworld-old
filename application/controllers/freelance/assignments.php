@@ -2607,7 +2607,7 @@ class Assignments extends CI_Controller
         Invoice::cancelByTransactionId($proposed_ids);
 
         // payment complete; handle ratings
-        $this->rating->rateProvider( $this->assignment->id, $this->assignment->provider_id, 3, $this->input->post('provider_rating') );
+        $this->rating->rateProvider($this->assignment->provider_id, $this->assignment->id, 3, $this->input->post('provider_rating'));
         $this->assignment->rateSite( $this->input->post('site_rating'), 'client' );
         $this->assignment->reason_id = $this->input->post('reason_id');
         $this->assignment->end_date = dbtime();
@@ -2729,7 +2729,7 @@ class Assignments extends CI_Controller
         {
           $this->load->model('rating', 'rating', true);
 
-          $this->rating->rateClient( $this->assignment->id, $this->assignment->job()->owner_id, 3, $this->input->post('client_rating') );
+          $this->rating->rateClient($this->assignment->job()->owner_id, $this->assignment->id, 3, $this->input->post('client_rating'));
           $this->assignment->rateSite( $this->input->post('site_rating'), 'provider' );
           $this->assignment->save();
 
