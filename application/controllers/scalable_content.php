@@ -70,7 +70,9 @@ class Scalable_content extends CI_Controller {
     }
 
     $data['main_contests'] = $main_contests;
-    $data['contests'] = $contests;
+
+    if(!empty($contests))
+      $data['contests'] = $contests;
 
 
     if(!empty($contest_data->geographic))

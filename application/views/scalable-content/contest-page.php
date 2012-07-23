@@ -47,14 +47,17 @@
       <? $this->load->view('includes/featured-in') ?>
     </div>
     <hr>
-    <div id="contests" class="span-24 append-bottom">
-      <h2>More Example Contests</h2>
-      <? foreach ($contests as $index => $contest): $contestObject->read($contest)?>
-        <div class="span-24 prepend-top">
-          <?=getContestPosting($contestObject) ?>
-        </div>
-      <? endforeach ?>
-    </div>
+
+    <? if(!empty($contests)): ?>
+      <div id="contests" class="span-24 append-bottom">
+        <h2>More Example Contests</h2>
+        <? foreach ($contests as $index => $contest): $contestObject->read($contest)?>
+          <div class="span-24 prepend-top">
+            <?=getContestPosting($contestObject) ?>
+          </div>
+        <? endforeach ?>
+      </div>
+    <? endif ?>
 
     <div class="span-24 did-you-know">
       <h2>Did you know?</h2>
