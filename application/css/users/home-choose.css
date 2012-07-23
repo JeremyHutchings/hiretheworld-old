@@ -11,6 +11,7 @@
   font-size: 130%;
   margin-right:30px;
   text-decoration: none;
+  color: #0987BE;
 }
 
 #dashboard .selector:hover
@@ -20,7 +21,8 @@
 
 #dashboard .selected-button
 {
-  background: #CAE9FC !important;
+  background: #4EBAFC !important;
+  color: #000 !important;
 }
 
 #display-frame
