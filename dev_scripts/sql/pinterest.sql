@@ -1,8 +1,6 @@
 /**
  * Keeping track of loves for each project
  */
-DROP TABLE IF EXISTS `projects_loves`;
-
 CREATE TABLE `projects_loves` (
   `id` INT NOT NULL AUTO_INCREMENT ,
   `project_id` INT NOT NULL COMMENT 'id from the projects table\n\n' ,

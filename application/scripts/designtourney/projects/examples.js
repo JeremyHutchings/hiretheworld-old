@@ -247,7 +247,8 @@ $(function()
     // If the user has clicked on a cycle link we will ignore
     // the event, so that people can manually cycle through
     // the runner-up thumbnails
-    // Same is true for CTA and LOVE buttons
+    //
+    //  - We will also perform the default event for CTA and LOVE buttons
     var target = $(ev.target);
     if( target.hasClass('cycle-link') || target.hasClass('cta') || target.hasClass('love-btn') )
       return;
