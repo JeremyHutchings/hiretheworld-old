@@ -89,7 +89,7 @@ class Home extends CI_Controller {
       $data['assignmentObject'] = $this->assignment;
 
       // If they haven't seen the destiny page, show it.  Otherwise, go to dashboard.
-      if ( $this->auth_user->mustSee('destiny_page') )
+      if ( $this->auth_user->mustSee('destiny_page') || $this->auth_user->has_role('client')  )
       {
         $this->load->model('category', 'category', true);
         $this->category->readByName('Graphic Design');
