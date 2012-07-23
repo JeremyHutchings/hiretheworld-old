@@ -31,9 +31,13 @@ $.Mason.prototype._reLayout = function( callback ) {
   this.layout( this.$bricks, callback );
 };
 
+// If this is true we will ignore other animations
+var animating = false;
+
 /**/
 $(function()
 {
+
   $('#designs').imagesLoaded(function()
   {
     $('#designs').masonry(
@@ -71,6 +75,11 @@ $(function()
 
   function expandDesign(el)
   {
+    if( animating )
+      return;
+
+    animating = true;
+
     var clone    = el.clone(),
         wrapper  = el.parent(),
         img      = el.find('.project-thumb'),
@@ -132,6 +141,9 @@ $(function()
       width: '250px',
       height: '250px'
     }, function() {
+
+      animating = false;
+
       thumbs.cycle(
       {
         timeout: 2000,
@@ -159,6 +171,11 @@ $(function()
 
   function collapseDesign(el)
   {
+    if( animating )
+      return;
+
+    animating = true;
+
     var clone     = el.clone(),
         wrapper   = el.parent(),
         img       = el.find('.project-thumb'),
@@ -239,6 +256,8 @@ $(function()
     {
       width: old_w,
       height: old_h
+    }, function() {
+      animating = false;
     });
   }
 
