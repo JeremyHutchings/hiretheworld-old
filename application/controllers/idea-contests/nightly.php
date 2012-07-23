@@ -1,7 +1,7 @@
 <?
 /**
  * Nightly
- * 
+ *
  * @uses CI_Controller
  * @package Idea-Contests
  */
@@ -10,8 +10,8 @@ class Nightly extends CI_Controller {
   function __construct()
   {
     parent::__construct();
-    $this->config->setSite('idea_contests');  
-    $this->load->helper('email'); 
+    $this->config->setSite('idea_contests');
+    $this->load->helper('email');
   }
 
   function tips($start, $count)
@@ -26,7 +26,7 @@ class Nightly extends CI_Controller {
       {
         $counter++;
         $data['user'] = $this->dt_user;
-        $data['view'] = 'emails/tips'; 
+        $data['view'] = 'emails/tips';
         $data['subject'] = 'What\'s New at HiretheWorld';
         if( ENVIRONMENT == 'production' )
           sendEmail('tips', $data);
@@ -35,7 +35,7 @@ class Nightly extends CI_Controller {
       }
     }
   }
-  
+
   function contestEnded()
   {
     $this->load->model('project', 'project', true);
@@ -53,7 +53,7 @@ class Nightly extends CI_Controller {
         $this->notification->contestEnded($this->project);
     }
   }
-    
+
   function projectsStartedLastDay($day, $start, $count)
   {
     $this->load->model('project', 'project', true);
@@ -76,9 +76,9 @@ class Nightly extends CI_Controller {
           sendEmail($data);
       }
     }
-    
+
   }
-  
+
   private function sendEmail($type, $data)
   {
     if( isset($this->email) )
@@ -107,30 +107,30 @@ class Nightly extends CI_Controller {
     }
     elseif( $type == 'contest-complete')
     {
-      $data['view'] = 'emails/contest-complete'; 
+      $data['view'] = 'emails/contest-complete';
       $this->email->subject('Your Design Contest has Ended');
       $this->email->message( $this->load->view('email', $data, true) );
     }
     elseif( $type == 'tips' )
     {
-      $data['view'] = 'emails/tips'; 
+      $data['view'] = 'emails/tips';
       $this->email->subject('What\'s new at Hiretheworld.com');
-      $this->email->message( $this->load->view('email', $data, true) ); 
+      $this->email->message( $this->load->view('email', $data, true) );
     }
     return $this->email->send();
   }
-  
+
   private function getUserTypes()
   {
     $this->load->model('userType', 'userType', true);
     $userTypes = $this->userType->all();
-    
+
     foreach($userTypes as $userType)
       $temp[strtolower($userType->name)] = $userType->id;
-    
+
     return $temp;
   }
-  
-  
+
+
 }
 ?>

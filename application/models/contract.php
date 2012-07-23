@@ -234,7 +234,7 @@ class Contract extends BaseModel
 
   public function logMessageList($messageType, $lastProcessed = null, $options = null)
   {
-    $ci = & get_instance();
+    $ci = &get_instance();
     $obj = $ci->load->model_temp('systemlog');
     $table = $obj->_table;
 
@@ -449,10 +449,10 @@ class Contract extends BaseModel
   {
     if( !$this->exists() ) return false;
     $name = '_assignment_for_'.$this->id;
-    $CI = &get_instance();
-    $CI->load->model('assignment', $name, true);
-    $CI->$name->read( array('application_id' => $this->id) );
-    return $CI->$name;
+    $ci = &get_instance();
+    $ci->load->model('assignment', $name, true);
+    $ci->$name->read( array('application_id' => $this->id) );
+    return $ci->$name;
   }
 
   /**
@@ -757,7 +757,7 @@ class Contract extends BaseModel
     $index = '_application_files_'.$this->id;
     if( !isset( $this->_custom_vars[$index] ) )
     {
-      $ci = & get_instance();
+      $ci = &get_instance();
       $ci->load->model('file');
       if( $this->exists() )
         $this->_custom_vars[$index] = $ci->file->get( array('source_id'=>$this->id, 'type'=>$ci->file->type('fjaf')->id, 'deleted'=>0) );
@@ -776,7 +776,7 @@ class Contract extends BaseModel
 
     if ($this->exists())
     {
-      $ci = & get_instance();
+      $ci = &get_instance();
       $comment = $ci->load->model_temp('comment');
 
       $comments = $comment->application($this, array('comments.date'=>'desc'), array('comments.user_id'=> $this->auth_user->id), 1);
@@ -1117,9 +1117,9 @@ class Contract extends BaseModel
     // update SystemProject model whenever the candidate model changes
     $entries = $this->count( array('job_id' => $this->job_id, 'status' => 'active') );
 
-    $CI = & get_instance();
-    $CI->load->model_only('SystemProject');
-    SystemProject::update_job_entries($CI->config->item('sites')->freelance, $this->job_id, $entries);
+    $ci = &get_instance();
+    $ci->load->model_only('SystemProject');
+    SystemProject::update_job_entries($ci->config->item('sites')->freelance, $this->job_id, $entries);
 
     return $ret;
   }

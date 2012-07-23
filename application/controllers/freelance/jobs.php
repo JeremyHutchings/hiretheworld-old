@@ -1099,7 +1099,7 @@ class Jobs extends CI_Controller {
         // Post the new job
         $result = $this->operation->postNewJob($this->job, $payment_info);
         $payment_confidence = $result['confidence'];
-        
+
         if( $result['status'] == true )
         {
           $this->job->publish_date = dbtime();

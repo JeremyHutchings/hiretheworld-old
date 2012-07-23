@@ -49,7 +49,7 @@
   	{
   		if (FALSE === ($OBJ =& _get_validation_object()))
   		{
-  			$ci = & get_instance();
+  			$ci = &get_instance();
   			$session_field = $ci->session->flashdata('form_field_'.$field);
   			if ( ! isset($_POST[$field]) and ! $session_field )
   			{

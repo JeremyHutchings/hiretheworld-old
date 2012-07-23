@@ -58,7 +58,7 @@ class Ad extends BaseModel
   {
     if(empty($user))
       return false;
-    
+
     if($user->loggedIn())
     {
       if($user->isProvider() && !$user->isClient())

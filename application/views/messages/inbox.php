@@ -7,8 +7,8 @@
       <th class="span-4 last">Date</th>
     </tr>
   </thead>
-  <tbody>    
-    <? foreach($messages as $message): ?>     
+  <tbody>
+    <? foreach($messages as $message): ?>
       <tr class="<?= ( $message->read == 0  && $message->sender_id != $user->id )? "new" : "read"  ?>">
         <td title="Delete Message"><a href="<?= site_url('messages/delete/'.$message->id) ?>"><img src="<?= site_url('application/images/icon/list-item-delete.png') ?>"></a></td>
         <td ><a class="mdd-message-sender" href = " <?= site_url('profile/'._htmltransform($message->sender)) ?>"><?= _htmltransform($message->sender) ?></a></td>

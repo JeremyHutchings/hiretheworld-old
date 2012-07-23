@@ -28,7 +28,7 @@ class HTW_Input extends CI_Input {
     else
     {
       $return = $this->_fetch_from_array($_POST, $index, $xss_clean);
-      $ci = & get_instance();
+      $ci = &get_instance();
       $ci->session->set_flashdata('form_field_'.$index, $return);
 
       return $return;
@@ -87,7 +87,7 @@ class HTW_Input extends CI_Input {
     unset($_POST[$index]);
 
     // unset flashdata to conform to our overridden post semantics
-    $ci = & get_instance();
+    $ci = &get_instance();
     $ci->session->unset_flashdata('form_field_'.$index);
   }
 

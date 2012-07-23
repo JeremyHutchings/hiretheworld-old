@@ -1,7 +1,7 @@
 <?
 /**
- * Validate 
- * 
+ * Validate
+ *
  * @uses CI_Controller
  * @package Designtourney
  */
@@ -9,14 +9,14 @@ class Validate extends CI_Controller {
 
 	function __construct()
 	{
-		parent::__construct();	
+		parent::__construct();
     $this->config->setSite('designtourney');
 	}
-  
+
   function promoCode()
   {
     $this->load->model('promocode');
-    $code = $this->input->get('promo_code'); 
+    $code = $this->input->get('promo_code');
     $data['data'] = false;
 	  if( trim($code) != '' )
     {
@@ -38,9 +38,9 @@ class Validate extends CI_Controller {
       $data['data'] = false;
     $data['data'] = json_encode($data['data']);
     $this->load->view('ajax-response', $data);
-     
+
   }
 
 }
-  
+
 ?>

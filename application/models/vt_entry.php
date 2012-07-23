@@ -135,9 +135,9 @@ class VT_Entry extends BaseModel
       // directly update SystemProject model
       $entries = $this->contest()->project_get_entries();
 
-      $CI = & get_instance();
-      $CI->load->model_only('SystemProject');
-      SystemProject::update_job_entries($CI->config->item('sites')->viral_contests, $this->contest_id, $entries);
+      $ci = &get_instance();
+      $ci->load->model_only('SystemProject');
+      SystemProject::update_job_entries($ci->config->item('sites')->viral_contests, $this->contest_id, $entries);
     }
 
   }
@@ -557,14 +557,14 @@ class VT_Entry extends BaseModel
   {
     $ci = &get_instance();
     $ci->load->model('country', 'country', true);
-    
+
     $lastDate = $this->getLastAvailableViewsDate();
     foreach( $data as $row )
     {
 
       if( $row['Views'] > 0 && strtotime($row['Date']) > strtotime($lastDate) )
       {
-        
+
         $ci->country->readByCode( $row['Region'] );
         if( !$ci->country->exists() )
         {

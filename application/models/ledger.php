@@ -2975,7 +2975,7 @@ class Ledger extends BaseModel
    */
   protected function setModified()
   {
-    $ci = & get_instance();
+    $ci = &get_instance();
     $this->modified = dbtime();
     return $this->modified;
   }

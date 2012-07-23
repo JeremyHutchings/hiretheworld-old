@@ -577,7 +577,7 @@ class Assignments extends CI_Controller
       {
         $messages_start = $messages[$num_messages - 1]->timestamp;
       }
-  
+
       $file_uploads = null;
       if( $messages_end || $messages_start )
       {

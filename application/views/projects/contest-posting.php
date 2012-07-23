@@ -2,7 +2,7 @@
   <div class="contest-posting-tabs left">
     <a href="#" class="project-tab current"><div class="span-4 last">Project</div></a>
     <a href="#" class="brief-tab"><div class="span-4 last">View Brief</div></a>
-  </div> 
+  </div>
 <? endif ?>
 <div class="contest-posting <?=$size ?> span-24">
   <?= form_hidden('expand-img', site_url('application/images/icon/expand.png')) ?>

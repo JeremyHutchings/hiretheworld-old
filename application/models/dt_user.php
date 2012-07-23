@@ -115,7 +115,7 @@ class DT_User extends HTW_User {
   public function feedback()
   {
     $index = '_won_entries_'.$this->id;
-    $CI = &get_instance();
+    $ci = &get_instance();
     if( !isset($this->_custom_vars[$index]) )
     {
       $query =
@@ -207,8 +207,8 @@ class DT_User extends HTW_User {
    */
   protected function contestFilter($user_type, $status)
   {
-    $CI = &get_instance();
-    $CI->load->model('project', 'project', true);
+    $ci = &get_instance();
+    $ci->load->model('project', 'project', true);
 
     $filter = array(
       'status'    => $status,
@@ -233,9 +233,9 @@ class DT_User extends HTW_User {
   public function contests($user_type = 'client', $status = 'all', $order_by = null, $limit = null)
   {
     if( !$this->exists() ) return array();
-    $CI = &get_instance();
+    $ci = &get_instance();
     $filter = $this->contestFilter($user_type, $status);
-    return $CI->project->get($filter, $order_by, $limit);
+    return $ci->project->get($filter, $order_by, $limit);
   }
 
   /**
@@ -248,9 +248,9 @@ class DT_User extends HTW_User {
   public function numberOfContests($user_type = 'client', $status = 'all')
   {
     if( !$this->exists() ) return 0;
-    $CI = &get_instance();
+    $ci = &get_instance();
     $filter = $this->contestFilter($user_type, $status);
-    return $CI->project->count($filter);
+    return $ci->project->count($filter);
   }
 
   /**
@@ -316,10 +316,10 @@ class DT_User extends HTW_User {
       $result = $result->row();
       $index = '_project_'.$this->id;
       $name = $index.'_model';
-      $CI = & get_instance();
-      $CI->load->model('project', $name, true);
-      $CI->$name->load($result);
-      return $CI->$name;
+      $ci = &get_instance();
+      $ci->load->model('project', $name, true);
+      $ci->$name->load($result);
+      return $ci->$name;
     }
     return false;
   }
@@ -566,7 +566,7 @@ class DT_User extends HTW_User {
    */
   public function newProjects()
   {
-    $ci = & get_instance();
+    $ci = &get_instance();
     $ci->load->model('category');
     $ci->load->model('project');
     return $this->db->select('dt_projects.*')

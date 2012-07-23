@@ -1,7 +1,7 @@
 <?php if (!defined('BASEPATH')) exit('No direct script access allowed');
 class Beanstream
 {
-  var $CI = null;
+  var $ci = null;
 
   // DEV merchant ID
   var $_production_merchantId = '117493279';
@@ -364,7 +364,7 @@ class Beanstream
     $paymentmethod = $ci->load->model_temp('paymentmethod', true);
     if(!empty($this->cardNumber))
     {
-      $this->error_card_identifier = $paymentmethod->extractIdentifier($this->cardNumber);  
+      $this->error_card_identifier = $paymentmethod->extractIdentifier($this->cardNumber);
     }
 
     if(isset($response['messageId']))

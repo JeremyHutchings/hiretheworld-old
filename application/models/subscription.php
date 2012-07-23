@@ -97,7 +97,7 @@ class Subscription extends BaseModel
    */
   public function getGlobalDeliveryOptions()
   {
-    $ci = & get_instance();
+    $ci = &get_instance();
     $user = $ci->load->model_temp('htw_user', true);
     $user->read($this->user_id);
 
@@ -270,7 +270,7 @@ class Subscription extends BaseModel
    */
   public static function setProcessedAll($user_id, $message_type)
   {
-    $ci = & get_instance();
+    $ci = &get_instance();
     $obj = new self();
     $table = $obj->_table;
 
@@ -315,7 +315,7 @@ class Subscription extends BaseModel
    */
   public function readByObjectClass($user_id, $objectClass, $messageType = 0, $objectKey = null)
   {
-    $ci = & get_instance();
+    $ci = &get_instance();
     $ci->load->model_only('SystemLog');
 
     $objectType = SystemLog::getObjectType($objectClass);
@@ -380,7 +380,7 @@ class Subscription extends BaseModel
    */
   public function getLogEntries($options = null)
   {
-    $ci = & get_instance();
+    $ci = &get_instance();
     $ci->load->model_only('SystemLog');
 
     if( is_array($options) && array_key_exists('object_type', $options) )
@@ -608,7 +608,7 @@ class Subscription extends BaseModel
    */
   public function add($user_id, $objectClass, $messageType = 0, $objectKey = null, $delivery_options = 0, $set_processed_to_now = false, $trigger_time = null)
   {
-    $ci = & get_instance();
+    $ci = &get_instance();
     $ci->load->model_only('SystemLog');
 
     $className = (is_numeric($objectClass)) ? SystemLog::getObjectClass($objectClass) : $objectClass;
@@ -703,7 +703,7 @@ class Subscription extends BaseModel
    */
   public static function removeSubscription($user_id, $objectClass, $message_type, $object_key)
   {
-    $ci = & get_instance();
+    $ci = &get_instance();
     $ci->load->model_only('SystemLog');
 
 
@@ -736,7 +736,7 @@ class Subscription extends BaseModel
    */
   public static function removeAll($objectClass, $messageType = null, $objectKey = null)
   {
-    $ci = & get_instance();
+    $ci = &get_instance();
     $ci->load->model_only('SystemLog');
 
     $objectType = SystemLog::getObjectType($objectClass);

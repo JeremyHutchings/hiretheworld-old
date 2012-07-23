@@ -488,7 +488,7 @@ class SystemLog extends BaseModel
     }
 
     // load the model with primary key
-    $ci = & get_instance();
+    $ci = &get_instance();
     $this->_logged_object = $ci->load->model_temp($class, $detached);
 
     // clear new object if it shouldn't be loaded with object_key, else

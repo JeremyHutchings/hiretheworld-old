@@ -162,7 +162,7 @@ class Campaign extends BaseModel
     $index = '_promo_code_'.$this->promo_code_id.'_'.$this->id;
     if( !isset($this->_custom_vars[$index]) )
     {
-      $ci = & get_instance();
+      $ci = &get_instance();
       $ci->load->model('promocode', 'promocode', true);
       $ci->promocode->read($this->promo_code_id);
       $this->_custom_vars[$index] = true;
@@ -241,7 +241,7 @@ class Campaign extends BaseModel
         $data['subject'] = $this->email_subject;
         $data['view'] = self::$_EMAIL_FOLDER. $this->email_file;
 
-        $ci = & get_instance();
+        $ci = &get_instance();
         if( isset( $this->email_attachment ) )
         {
           $ci->load->library('s3');
@@ -260,7 +260,7 @@ class Campaign extends BaseModel
       $promoCode = $this->promoCode();
       if( isset($promoCode) and $user->usePromoCode($promoCode) )
       {
-        $ci = & get_instance();
+        $ci = &get_instance();
         $ci->session->set_usermsg(2, 'The promo code has been accepted and credits have been added to your account.');
       }
 

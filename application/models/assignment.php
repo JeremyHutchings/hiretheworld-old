@@ -13,8 +13,8 @@
  */
 
 // project model depends on the BaseProject model
-$CI = & get_instance();
-$CI->load->model_only('BaseProject');
+$ci = &get_instance();
+$ci->load->model_only('BaseProject');
 
 class Assignment extends BaseProject
 {
@@ -543,8 +543,8 @@ class Assignment extends BaseProject
     if( !isset($this->_custom_vars[$index]) )
     {
       $name = $index.'_model';
-      $CI = &get_instance();
-      $CI->load->model('payment', $name, true);
+      $ci = &get_instance();
+      $ci->load->model('payment', $name, true);
       $this->_custom_vars[$index] = true;
       $withheld_payments = $this->db->from('payments')->where('source_id', $this->id)->where('type = '.payment::$_TYPES['freelance final payment'])->get()->result();
       $this->$index = 0;
@@ -567,8 +567,8 @@ class Assignment extends BaseProject
     if( !isset($this->_custom_vars[$index]) )
     {
       $name = $index.'_model';
-      $CI = &get_instance();
-      $CI->load->model('payment', $name, true);
+      $ci = &get_instance();
+      $ci->load->model('payment', $name, true);
       $this->_custom_vars[$index] = true;
       $this->$index = $this->db->from('payments')->where( array('source_id'=>$this->id, 'type'=>payment::$_TYPES['refund']) )->get()->result();
     }
@@ -587,8 +587,8 @@ class Assignment extends BaseProject
     if( !isset($this->_custom_vars[$index]) )
     {
       $name = $index.'_model';
-      $CI = &get_instance();
-      $CI->load->model('payment', $name, true);
+      $ci = &get_instance();
+      $ci->load->model('payment', $name, true);
       $this->_custom_vars[$index] = true;
       if( $outstanding )
       {

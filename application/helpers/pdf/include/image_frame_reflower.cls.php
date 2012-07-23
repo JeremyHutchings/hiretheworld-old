@@ -52,20 +52,20 @@ class Image_Frame_Reflower extends Frame_Reflower {
   }
 
   function reflow() {
-    
+
     // Set the frame's width
     $this->get_min_max_width();
-    
+
   }
 
   function get_min_max_width() {
 
     // We need to grab our *parent's* style because images are wrapped...
     $style = $this->_frame->get_parent()->get_style();
-    
+
     $width = $style->width;
     $height = $style->height;
-    
+
     // Determine the image's size
     list($img_width, $img_height, $type) = getimagesize($this->_frame->get_image_url());
 
@@ -74,22 +74,22 @@ class Image_Frame_Reflower extends Frame_Reflower {
 
     if ( is_percent($height) )
       $height = ((float)rtrim($height,"%")) * $img_height / 100;
-                 
+
     $width = $style->length_in_pt($width);
     $height = $style->length_in_pt($height);
 
     if ( $width === "auto" && $height === "auto" ) {
       $width = $img_width;
       $height = $img_height;
-      
+
     } else if ( $width === "auto" && $height !== "auto" ) {
       $width = (float)$height / $img_height * $img_width;
-      
+
     } else if ( $width !== "auto" && $height === "auto" ) {
       $height = (float)$width / $img_width * $img_height;
-      
-    } 
-    
+
+    }
+
     // Resample images if the sizes were auto
     if ( $style->width === "auto" && $style->height === "auto" ) {
       $width = ((float)rtrim($width, "px")) * 72 / DOMPDF_DPI;
@@ -122,7 +122,7 @@ class Image_Frame_Reflower extends Frame_Reflower {
     $inner_style->margin_left = $style->margin_left;
 
     return array( $width, $width, "min" => $width, "max" => $width);
-    
+
   }
 }
 ?>

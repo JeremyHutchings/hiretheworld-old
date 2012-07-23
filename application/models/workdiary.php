@@ -387,7 +387,7 @@ class WorkDiary extends BaseModel
   */
   public function updates( $conditions, $order_by, $limit = null, $start = null )
   {
-    $ci = & get_instance();
+    $ci = &get_instance();
     $file = $ci->load->model_temp('file', true);
     $this->db->select('files.id as has_file')->join('files', 'files.source_id = work_diary.id and files.type = ' . $file->type('wdf')->id . ' and files.deleted = 0', 'left');
     return $this->get($conditions, $order_by, $limit, $start);

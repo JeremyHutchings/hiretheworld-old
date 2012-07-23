@@ -1370,7 +1370,7 @@ class UserFilter extends BaseModel
       $status = parent::delete();
       if ($status)
       {
-        $ci = & get_instance();
+        $ci = &get_instance();
         $ci->load->model_only('Subscription');
 
         Subscription::removeAll(get_class(), true, $id);

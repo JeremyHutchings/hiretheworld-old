@@ -9,8 +9,8 @@
  */
 
 // job model depends on the BaseProject model
-$CI = & get_instance();
-$CI->load->model_only('BaseProject');
+$ci = &get_instance();
+$ci->load->model_only('BaseProject');
 
 class Job extends BaseProject
 {
@@ -593,7 +593,7 @@ class Job extends BaseProject
     $index = '_file_'.$this->id;
     if( !isset($this->_custom_vars[$index]) )
     {
-      $ci = & get_instance();
+      $ci = &get_instance();
       $file = $ci->load->model_temp('file');
       $files = $file->get( array('source_id' => $this->id, 'type' => $file->type('fjpf')->id, 'deleted' => 0) );
       $this->_custom_vars[$index] = $files;
@@ -696,12 +696,12 @@ class Job extends BaseProject
     $user_id = self::checkId($user);
     $index = '_job_application_'.$this->id.'_'.$user_id;
 
-    $CI= & get_instance();
-    $CI->load->model('contract', $index, true);
+    $ci = &get_instance();
+    $ci->load->model('contract', $index, true);
 
-    if( $user_id ) $CI->$index->read( array('provider_id' => $user_id, 'job_id' => $this->id) );
+    if( $user_id ) $ci->$index->read( array('provider_id' => $user_id, 'job_id' => $this->id) );
 
-    return $CI->$index;
+    return $ci->$index;
   }
 
   /**
@@ -718,9 +718,9 @@ class Job extends BaseProject
     $index = '_assignments_'.$this->id . '_' . $status;
     if( !isset($this->_custom_vars[$index]) )
     {
-      $CI = &get_instance();
-      $CI->load->model('assignment', 'assignment', true);
-      $this->_custom_vars[$index] = $CI->assignment->get(array('job_id' => $this->id, 'status' => $status));
+      $ci = &get_instance();
+      $ci->load->model('assignment', 'assignment', true);
+      $this->_custom_vars[$index] = $ci->assignment->get(array('job_id' => $this->id, 'status' => $status));
     }
 
     return $this->_custom_vars[$index];
@@ -740,9 +740,9 @@ class Job extends BaseProject
     $index = '_number_of_assignments_'.$this->id . '_' . $status;
     if( !isset($this->_custom_vars[$index]) )
     {
-      $CI = &get_instance();
-      $CI->load->model('assignment', 'assignment', true);
-      $this->_custom_vars[$index] = $CI->assignment->count(array('job_id' => $this->id, 'status' => $status));
+      $ci = &get_instance();
+      $ci->load->model('assignment', 'assignment', true);
+      $this->_custom_vars[$index] = $ci->assignment->count(array('job_id' => $this->id, 'status' => $status));
     }
 
     return $this->_custom_vars[$index];
@@ -1255,8 +1255,8 @@ class Job extends BaseProject
     $this->db->delete('fr_jobs_skills', array('job_id'=>$this->id));
     if( count($skills) > 0 )
     {
-      $CI = & get_instance();
-      $CI->load->model('skill', 'skill', true);
+      $ci = &get_instance();
+      $ci->load->model('skill', 'skill', true);
       $addedSkills = array();
 
       foreach( $skills as $skill )
@@ -1265,23 +1265,23 @@ class Job extends BaseProject
 
         if( $skill != '' && !in_array($skill, $addedSkills))
         {
-          $CI->skill->clear();
+          $ci->skill->clear();
           $existingSkill = $this->db->where('skill_url', Skill::generateURL($skill))->get('skills_and_subcategories')->row();
 
           if(!empty($existingSkill->name))
             $skill = $existingSkill->name;
 
-          $CI->skill->readByName( $skill );
-          if( !$CI->skill->exists() )
+          $ci->skill->readByName( $skill );
+          if( !$ci->skill->exists() )
           {
-            $CI->skill->name = ucfirst( $skill );
-            $CI->skill->setSkillURL();
-            $CI->skill->save();
+            $ci->skill->name = ucfirst( $skill );
+            $ci->skill->setSkillURL();
+            $ci->skill->save();
           }
-          $existingSkill = $this->db->select('skill_id')->where(array('skill_id' => $CI->skill->id, 'job_id' => $this->id))->get('fr_jobs_skills')->row();
+          $existingSkill = $this->db->select('skill_id')->where(array('skill_id' => $ci->skill->id, 'job_id' => $this->id))->get('fr_jobs_skills')->row();
           if(empty($existingSkill->skill_id))
           {
-            $this->db->insert('fr_jobs_skills', array('job_id'=>$this->id, 'skill_id'=>$CI->skill->id));
+            $this->db->insert('fr_jobs_skills', array('job_id'=>$this->id, 'skill_id'=>$ci->skill->id));
 
             $addedSkills[] = $skill;
           }
@@ -1312,7 +1312,7 @@ class Job extends BaseProject
 
       if( $this->save() )
       {
-        $ci = & get_instance();
+        $ci = &get_instance();
 
         $ci->load->model('contract');
         $ci->load->model('job');
@@ -1750,7 +1750,7 @@ class Job extends BaseProject
 
   public function logMessageList($messageType, $lastProcessed = null, $options = null)
   {
-    $ci = & get_instance();
+    $ci = &get_instance();
     $obj = $ci->load->model_temp('systemlog');
     $table = $obj->_table;
 
@@ -1775,7 +1775,7 @@ class Job extends BaseProject
 
   public function postJob()
   {
-    $ci = & get_instance();
+    $ci = &get_instance();
     $conditions['status'] = Job::$_STATUS['open'];
     $count = $ci->auth_user->numberOfJobsStarted($conditions);
 

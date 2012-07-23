@@ -311,7 +311,7 @@ class Invoice extends BaseModel
    */
   public function setModified()
   {
-    $ci = & get_instance();
+    $ci = &get_instance();
     $this->modified = dbtime();
     return $this->modified;
   }
@@ -332,7 +332,7 @@ class Invoice extends BaseModel
     // - amount for htw
     // - amount that goes into escrow
     // - tax
-    $ci = & get_instance();
+    $ci = &get_instance();
     $ci->load->library('operation');
     $amounts = $ci->operation->rawFRAmountParts($assignment, $raw_amount);
 

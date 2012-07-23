@@ -1,7 +1,7 @@
 <?php if( ! defined('BASEPATH') ) exit('No direct script access allowed');
 // project model depends on the BaseProject model
-$CI = & get_instance();
-$CI->load->model_only('BaseProject');
+$ci = &get_instance();
+$ci->load->model_only('BaseProject');
 
 class VT_Contest extends BaseProject
 {
@@ -359,10 +359,10 @@ class VT_Contest extends BaseProject
     if ( !isset( $this->_custom_vars[$index] ) )
     {
       $name = $index.'_model';
-      $CI =& get_instance();
-      $CI->load->model('file', $name, true);
-      $CI->load->helper('s3_auth');
-      $this->$index = get_link( $CI->config->item('container_bucket').'/'.$CI->$name->type('vcbf')->bucket, "vcdp-".$this->id.".zip");
+      $ci = &get_instance();
+      $ci->load->model('file', $name, true);
+      $ci->load->helper('s3_auth');
+      $this->$index = get_link( $ci->config->item('container_bucket').'/'.$ci->$name->type('vcbf')->bucket, "vcdp-".$this->id.".zip");
     }
     return $this->$index;
   }
@@ -859,7 +859,7 @@ class VT_Contest extends BaseProject
                        ->not_like( 'user_agent', 'RockMeltEmbedService')
                        ->not_like( 'user_agent', 'MEF_expand')
                        ->not_like( 'user_agent', 'HTMLParser')
-                       ->not_like( 'user_agent', 'PyCurl') 
+                       ->not_like( 'user_agent', 'PyCurl')
                        ->where('user_agent is not null', NULL)
                        ->group_by('date')
                        ->get('vt_contests_shares');
@@ -897,12 +897,12 @@ class VT_Contest extends BaseProject
                     ->not_like( 'user_agent', 'RockMeltEmbedService')
                     ->not_like( 'user_agent', 'MEF_expand')
                     ->not_like( 'user_agent', 'HTMLParser')
-                    ->not_like( 'user_agent', 'PyCurl')                    
+                    ->not_like( 'user_agent', 'PyCurl')
                     ->where('user_agent is not null', null)
                     ->group_by('user_id')
                     ->order_by('clicks', 'desc')
                     ->get('vt_contests_shares')->result();
-    
+
   }
 
   /**
@@ -1127,7 +1127,7 @@ class VT_Contest extends BaseProject
     if( !isset($this->_custom_vars[$index]) )
     {
       $name = $index.'_model';
-      $ci = & get_instance();
+      $ci = &get_instance();
       $ci->load->model('vt_entry', $name, true);
       $start_date = strtotime( $this->date('ul_period', 'Y-m-d H:i:s') );
       $date = dbtime(strtotime('+ '.$week_number.' weeks', $start_date));
@@ -1156,7 +1156,7 @@ class VT_Contest extends BaseProject
     {
       $name = $index.'_model';
       $highest_points = $index.'_model_highest_points';
-      $ci = & get_instance();
+      $ci = &get_instance();
       $ci->load->model('vt_entry', $name, true);
       $ci->load->model('vt_entry', $highest_points, true);
       foreach( $this->videos('approved') as $entry )
@@ -1177,7 +1177,7 @@ class VT_Contest extends BaseProject
     if( !isset($this->_custom_vars[$index]) )
     {
       $name = $index.'_model';
-      $ci = & get_instance();
+      $ci = &get_instance();
       $ci->load->model('vt_entry', $name, true);
       $this->$index = $this->db->where( array('contest_id'=>$this->id, 'status'=>vt_entry::statusId($status), 'date >='=>$start_date, 'date <'=>$end_date) )->get('vt_entries')->result();
       $this->_custom_vars[$index] = true;
@@ -1191,7 +1191,7 @@ class VT_Contest extends BaseProject
     if( !isset($this->_custom_vars[$index]) )
     {
       $name = $index.'_model';
-      $ci = & get_instance();
+      $ci = &get_instance();
       $ci->load->model('vt_entry', $name, true);
       $entries = $this->entries('approved', $start_date, $end_date);
       $this->$index = 0;
@@ -1249,7 +1249,7 @@ class VT_Contest extends BaseProject
 
   public function files()
   {
-    $ci = & get_instance();
+    $ci = &get_instance();
     $ci->load->model('file');
     return $ci->file->get( array('source_id'=>$this->id, 'type'=>$ci->file->type('vcbf')->id, 'deleted'=>0) );
   }
@@ -1509,7 +1509,7 @@ class VT_Contest extends BaseProject
     return $this->numberOfVideos('approved');
   }
 
-  /* 
+  /*
   * Returns the URL that gets shared
   */
   public function shareUrl( $user )

@@ -93,4 +93,4 @@ class Xml {
   } /* END node_to_array */
 }
 
-?>   
+?>

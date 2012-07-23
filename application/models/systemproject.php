@@ -677,7 +677,7 @@ class SystemProject extends BaseModel
   {
     $paymentMethod->setIpValidationIfNull();
 
-    $ci = & get_instance();
+    $ci = &get_instance();
     $projectsPaymentMethod = $ci->load->model_temp('ProjectsPaymentMethod', true);
 
     $projectsPaymentMethod->loadByIds($this->{$this->_pk}, $paymentMethod->id);
@@ -708,7 +708,7 @@ class SystemProject extends BaseModel
    */
   public function paymentConfidenceFromLedger($project_id, $transaction_ids)
   {
-    $ci = & get_instance();
+    $ci = &get_instance();
     $query = $ci->db->where_in('transaction_id', $transaction_ids)
                   ->where('payment_method_id IS NOT NULL', null)
                   ->limit(1)
@@ -748,7 +748,7 @@ class SystemProject extends BaseModel
   */
   public function paymentMethod( $type, $include_external = true )
   {
-    $ci = & get_instance();
+    $ci = &get_instance();
     $temp_paymentmethod = $ci->load->model_temp('paymentmethod', true);
 
     switch( $type )

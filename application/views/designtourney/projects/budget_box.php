@@ -28,7 +28,7 @@
       </div>
       <? foreach( $project->_budget_types as $budgetType ): ?>
         <div class="span-4 last text-center <?= $budgetType['name'] ?>">
-          <? if( in_array($feature['id'],$budgetType['features']) ): ?> 
+          <? if( in_array($feature['id'],$budgetType['features']) ): ?>
             <img src="<?= site_url('application/images/check.png') ?>" alt="checked" />
           <? else: ?>
             <em>optional</em>

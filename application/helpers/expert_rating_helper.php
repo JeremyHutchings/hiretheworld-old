@@ -40,8 +40,8 @@ function expert_rating_encode($user_id, $test_id, $return_url = null, $partner_i
 {
   if (is_null($partner_id))
   {
-    $CI =& get_instance();
-    $data = $CI->config->item('expert_rating');
+    $ci = &get_instance();
+    $data = $ci->config->item('expert_rating');
     $partner_id = $data['partner_id'];
   }
 
@@ -181,8 +181,8 @@ function expert_rating_get_key($key = null)
 {
   if (is_null($key))
   {
-    $CI =& get_instance();
-    $data = $CI->config->item('expert_rating');
+    $ci = &get_instance();
+    $data = $ci->config->item('expert_rating');
     $key = $data['key'];
   }
 

@@ -62,7 +62,7 @@ class Scalable_content extends CI_Controller {
     if(!empty($contest_data->contest_type_id))
       $data['type'] = $this->db->select('name')->where('id', $contest_data->contest_type_id)->get('dt_project_types')->row()->name;
 
-    for ($i=1; $i <= 5; $i++) { 
+    for ($i=1; $i <= 5; $i++) {
       if(!empty($contest_data->{'c'.$i}))
         $main_contests[] = intval($contest_data->{'c'.$i});
       if(!empty($contest_data->{'b'.$i}))

@@ -744,11 +744,11 @@ class PaymentMethod extends BaseModel
    */
   public function add($owner, $params)
   {
-    $CI = &get_instance();
-    $CI->load->library('beanstream');
-    $CI->beanstream->populate($params);
-    $CI->beanstream->orderNumber = time();
-    $result = $CI->beanstream->createProfile();
+    $ci = &get_instance();
+    $ci->load->library('beanstream');
+    $ci->beanstream->populate($params);
+    $ci->beanstream->orderNumber = time();
+    $result = $ci->beanstream->createProfile();
     if ($result['responseCode'] == '1')
     {
       $owner_id = (is_object($owner)) ? $owner->id : $owner;
@@ -849,14 +849,14 @@ class PaymentMethod extends BaseModel
    */
   protected function ipValidationHelper($params = null, $ip_addr = null)
   {
-    $CI = &get_instance();
-    $CI->load->library('ip_validation');
+    $ci = &get_instance();
+    $ci->load->library('ip_validation');
 
     $ip_addr = (is_null($ip_addr)) ? $this->input->ip_address() : $ip_addr;
 
     if (is_null($params))
     {
-      $CI->ip_validation->confidence_coordinates($ip_addr, $this->geo_lat, $this->geo_long);
+      $ci->ip_validation->confidence_coordinates($ip_addr, $this->geo_lat, $this->geo_long);
     }
     else
     {
@@ -865,10 +865,10 @@ class PaymentMethod extends BaseModel
       $provinceCode = (isset($params['provinceCode'])) ? $params['provinceCode'] : null;
       $countryCode = (isset($params['countryCode'])) ? $params['countryCode'] : null;
 
-      $CI->ip_validation->confidence($ip_addr, $city, $postalCode, $provinceCode, $countryCode);
+      $ci->ip_validation->confidence($ip_addr, $city, $postalCode, $provinceCode, $countryCode);
     }
 
-    $data = $CI->ip_validation->data_confidence();
+    $data = $ci->ip_validation->data_confidence();
     $this->ip_addr = ip2long_u32($ip_addr);
     $this->ip_lat = $data->ip_lat;
     $this->ip_long = $data->ip_long;
@@ -908,8 +908,8 @@ class PaymentMethod extends BaseModel
       if (is_null($this->geo_lat) || is_null($this->geo_long))
       {
         // use the current user address (may not be available)
-        $CI = &get_instance();
-        $user = $CI->load->model_temp('htw_user', true);
+        $ci = &get_instance();
+        $user = $ci->load->model_temp('htw_user', true);
         $user->read($this->user_id);
 
         $address = $user->address();
@@ -946,11 +946,11 @@ class PaymentMethod extends BaseModel
    */
   public function close()
   {
-    $CI = &get_instance();
-    $CI->load->library('beanstream');
-    $CI->beanstream->orderNumber = time();
-    $CI->beanstream->customerCode = $this->code;
-    $result = $CI->beanstream->closeProfile();
+    $ci = &get_instance();
+    $ci->load->library('beanstream');
+    $ci->beanstream->orderNumber = time();
+    $ci->beanstream->customerCode = $this->code;
+    $result = $ci->beanstream->closeProfile();
     if( $result['responseCode'] == '1' )
     {
       $this->deleted = 1;

@@ -96,14 +96,14 @@ class Entry extends BaseModel
     if (parent::save())
     {
       // directly update SystemProject model
-      $CI = & get_instance();
+      $ci = &get_instance();
 
-      $project = $CI->load->model_temp('Project', true);
+      $project = $ci->load->model_temp('Project', true);
       $project->read($this->project_id);
       $entries = $project->project_get_entries();
       $type = $project->project_get_type();
 
-      $CI->load->model_only('SystemProject');
+      $ci->load->model_only('SystemProject');
       SystemProject::update_job_entries($type, $this->project_id, $entries);
     }
 
@@ -233,7 +233,7 @@ class Entry extends BaseModel
     $index = '_file_contract_'.$this->id;
     if( !isset($this->_custom_vars[$index]) or !$this->_custom_vars[$index]->exists() or ($this->_custom_vars[$index]->deleted == 1) )
     {
-      $ci = & get_instance();
+      $ci = &get_instance();
       $file = $ci->load->model_temp('file');
       $file->read( array('source_id' => $this->id, 'type' => $file->type('dt-contract')->id, 'deleted'=>0) );
       $this->_custom_vars[$index] = $file;
@@ -289,7 +289,7 @@ class Entry extends BaseModel
 
     if( create_thumb($config, $this->name(), $this->project()->thumbsBucket(), $watermark_config) )
     {
-      $ci = & get_instance();
+      $ci = &get_instance();
       $file = $ci->load->model_temp('file');
       $file->read( array('source_id' => $this->id, 'type' => $file->type('dt-contract')->id, 'deleted'=>0) );
       $this->_custom_vars[$index] = $file;
@@ -307,7 +307,7 @@ class Entry extends BaseModel
     $index = '_file_entry_'.$this->id;
     if( !isset($this->_custom_vars[$index]) or !$this->_custom_vars[$index]->exists() or ($this->_custom_vars[$index]->deleted == 1) )
     {
-      $ci = & get_instance();
+      $ci = &get_instance();
       $file = $ci->load->model_temp('file');
       $file->read( array('source_id' => $this->id, 'type' => $file->type('dce')->id, 'deleted'=>0) );
       $this->_custom_vars[$index] = $file;
@@ -320,12 +320,12 @@ class Entry extends BaseModel
    */
   public function saveToPortfolio()
   {
-    $CI = &get_instance();
-    $CI->load->model('portfolio', 'portfolio', true);
-    $CI->load->model('category', 'category', true);
-    $CI->load->model('file');
-    $CI->load->library('s3');
-    $CI->category->readByName('Design');
+    $ci = &get_instance();
+    $ci->load->model('portfolio', 'portfolio', true);
+    $ci->load->model('category', 'category', true);
+    $ci->load->model('file');
+    $ci->load->library('s3');
+    $ci->category->readByName('Design');
 
     if( $this->file()->is('confirmed') )
       $image = $this->s3->getObject($this->file()->hashed_name, $this->file()->type()->bucket);
@@ -346,7 +346,7 @@ class Entry extends BaseModel
       Currently, the image file saves after the portfolip item, as it requires its id as its source id */
     $this->portfolio->user_id = $this->designer()->id;
     $this->portfolio->title = $this->project()->name;
-    $this->portfolio->category = $CI->category->id; // the 'Design' category
+    $this->portfolio->category = $ci->category->id; // the 'Design' category
     $this->portfolio->description = 'The winning entry of the contest \''.$this->project()->name.'\', automatically added to portfolio upon winning.';
     $this->portfolio->url = createProjectURL($this->project());
     $this->portfolio->ddate = dbdate();

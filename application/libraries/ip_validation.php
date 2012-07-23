@@ -95,7 +95,7 @@ class ip_validation
   {
     if (is_null($user_id))
     {
-      $ci =& get_instance();
+      $ci = &get_instance();
       if ($ci->auth_user->loggedIn())
       {
         $this->user_id = $ci->auth_user->id;
