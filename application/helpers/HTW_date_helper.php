@@ -1,4 +1,4 @@
-<?php  if ( ! defined('BASEPATH')) exit('No direct script access allowed');
+<?php if (!defined('BASEPATH')) exit('No direct script access allowed');
 
   function format($date = null, $format = 'M j, Y g:i:s A', $null_text = null)
   {

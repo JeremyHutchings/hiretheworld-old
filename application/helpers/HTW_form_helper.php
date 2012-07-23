@@ -1,4 +1,4 @@
-<?php  if ( ! defined('BASEPATH')) exit('No direct script access allowed');
+<?php if (!defined('BASEPATH')) exit('No direct script access allowed');
 
   function prepare_for_dropdown($array_of_objects,$name_field=NULL,$value_field=NULL,$default_label='Select One ...',$default_value='')
   {
