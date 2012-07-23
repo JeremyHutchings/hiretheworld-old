@@ -1094,13 +1094,13 @@ class PaymentMethod extends BaseModel
     if (!is_numeric($tolerance))
     {
       // old tolerance calculations centered around 0.5
-      //$tolerance = 0.02 / ($this->ratio_amt_1 + $this->ratio_amt_2);
+      //$tolerance = 0.05 / ($this->ratio_amt_1 + $this->ratio_amt_2);
 
       // new tolerance calculations
       $r1 = $this->ratio_amt_1;
       $r2 = $this->ratio_amt_2;
       $rt = $r1 + $r2;
-      $at = 0.02;  // this is the absolute tolerance in cents
+      $at = 0.05;  // this is the absolute tolerance in cents
 
       $tolerance = ($r1 / ($rt - $at)) - ($r1 / $rt);
     }

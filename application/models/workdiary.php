@@ -342,7 +342,9 @@ class WorkDiary extends BaseModel
         }
       }
 
-      return array('time_worked_this_week' => $new_time->sum, 'workload' => $terms->workload);
+      $return_sum = empty($new_time->sum) ? 0 : $new_time->sum;
+      $return_workload = empty($terms->workload) ? 0 : $terms->workload;
+      return array('time_worked_this_week' => $return_sum, 'workload' => $return_workload);
     }
     else
     {
