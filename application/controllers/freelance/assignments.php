@@ -577,7 +577,8 @@ class Assignments extends CI_Controller
       {
         $messages_start = $messages[$num_messages - 1]->timestamp;
       }
-
+  
+      $file_uploads = null;
       if( $messages_end || $messages_start )
       {
         $file_uploads = $application->logMessageList(
@@ -586,7 +587,7 @@ class Assignments extends CI_Controller
           array('object_key'=> $application->id, 'modified >=' => convertUTCtoLocalString($messages_start, 'Y-m-d H:i:s', true), 'modified <=' => convertUTCtoLocalString($messages_end, 'Y-m-d H:i:s', true)));
       }
 
-      if( $file_uploads )
+      if( !empty($file_uploads) )
       {
         $messages = array_merge($messages, $file_uploads);
         uasort($messages, array($this, 'sort_updates'));
