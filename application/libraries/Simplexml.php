@@ -1,4 +1,4 @@
-<?php if ( ! defined('BASEPATH')) exit('No direct script access allowed');
+<?php if (!defined('BASEPATH')) exit('No direct script access allowed');
 
 class Simplexml{
 
@@ -7,7 +7,7 @@ class Simplexml{
 	var $skip_empty_values = false;
 	var $php_errormsg;
 	var $evalCode="";
-    
+
    public function __construct() {
         //log_mesage('debug', 'Simplexml library loaded.');
    }
@@ -130,7 +130,7 @@ class Simplexml{
 		eval($this->evalCode);
 		$last = $this->array_reindex($this->result);
 		return $last;
-	}	
+	}
 
 	function array_insert($level, $tags, $value, $type)
 	{
@@ -229,7 +229,7 @@ class Simplexml{
 	 */
 	function array_reindex($array)
 	{
-	
+
         if (is_array($array)) {
 			if(count($array) == 1 && isset($array[0])) {
 				return $this->array_reindex($array[0]);
@@ -248,7 +248,7 @@ class Simplexml{
 
 		return $array;
 	}
-    
+
     /**
      * Convert XML object into indexed array
      * @param object XML data to convert
@@ -258,12 +258,12 @@ class Simplexml{
     function objectsIntoArray($arrObjData, $arrSkipIndices = array())
     {
         $arrData = array();
-       
+
         // if input is object, convert into array
         if (is_object($arrObjData)) {
             $arrObjData = get_object_vars($arrObjData);
         }
-       
+
         if (is_array($arrObjData)) {
             foreach ($arrObjData as $index => $value) {
                 if (is_object($value) || is_array($value)) {

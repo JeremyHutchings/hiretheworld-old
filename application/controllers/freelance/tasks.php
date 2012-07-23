@@ -607,7 +607,7 @@ class Tasks extends CI_Controller {
     // UPC code of crystal light.
     if( $verification != '6810006839' )
       return;
-    $now = strtotime(date('Y-m-d H:i:s'));
+    $now = strtotime(dbtime());
 
     // 1 HOUR
     $DELAY = 1*60*60;
@@ -787,7 +787,7 @@ class Tasks extends CI_Controller {
     // Getting auto bill pending invoices
     $invoices = $this->db->where('(action & 0x7F410058) = 0x02400018')
                          ->where('status', Ledger::$_STATUS['proposed'])
-                         ->where('trigger_date <=', date('Y-m-d H:i:s'))
+                         ->where('trigger_date <=', dbtime())
                          ->where('trigger_date IS NOT NULL')
                          ->get('invoices')->result();
 
@@ -886,7 +886,7 @@ class Tasks extends CI_Controller {
     // Getting auto bill pending invoices that are charged
     $invoices = $this->db->where('(action & 0x7F410028) = 0x02400028')
                          ->where('status', Ledger::$_STATUS['proposed'])
-                         ->where('trigger_date <=', date('Y-m-d H:i:s'))
+                         ->where('trigger_date <=', dbtime())
                          ->where('trigger_date IS NOT NULL')
                          ->get('invoices')->result();
 

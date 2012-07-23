@@ -1,4 +1,4 @@
-<?php if( ! defined('BASEPATH')) exit('No direct script access allowed');
+<?php if (!defined('BASEPATH')) exit('No direct script access allowed');
 /**
  * the job application controller
  *
@@ -261,7 +261,7 @@ class Applications extends CI_Controller
       $coverLetter = trim($coverLetter);
 
       // default to 10 years. for user testing (or until Evan gets angry calls)
-      $terms['expiry_date']        = ( $this->input->post('expiry_date') !== false )        ? $this->input->post('expiry_date') : date('Y-m-d H:i:s', strtotime('+10 years'));
+      $terms['expiry_date']        = ( $this->input->post('expiry_date') !== false )        ? $this->input->post('expiry_date') : dbtime(strtotime('+10 years'));
       $terms['job_type']           = ( $this->input->post('job_type') !== false )           ? $this->input->post('job_type') : $this->job->type;
       $terms['workload']           = ( $this->input->post('workload') !== false )           ? $this->input->post('workload') : $this->job->workload;
       $terms['project_timeline']   = ( $this->input->post('project_timeline') !== false )   ? $this->input->post('project_timeline') : $this->job->project_timeline;
@@ -286,14 +286,14 @@ class Applications extends CI_Controller
 
       if( isset($terms['delivery']) )
       {
-        $start = date('Y-m-d');
+        $start = dbdate();
         if( isset($this->job->estimated_start_date) )
         {
           $start = $this->job->estimated_start_date;
         }
 
         $this->load->model_only('contract_terms');
-        $terms['estimated_end_date'] = date('Y-m-d', strtotime('+' . contract_terms::$_DELIVERY_DAYS[$terms['delivery']] . ' days', strtotime($start)));
+        $terms['estimated_end_date'] = dbdate(strtotime('+' . contract_terms::$_DELIVERY_DAYS[$terms['delivery']] . ' days', strtotime($start)));
       }
       else
       {
@@ -305,7 +305,7 @@ class Applications extends CI_Controller
         }
         else
         {
-          $terms['estimated_end_date'] = date('Y-m-d', strtotime($this->input->post('deadline')));
+          $terms['estimated_end_date'] = dbdate(strtotime($this->input->post('deadline')));
         }
       }
 
@@ -347,7 +347,7 @@ class Applications extends CI_Controller
             $this->comment->toApplication($this->application);
         }
 
-        $this->comment->date = date('Y-m-d H:i:s');
+        $this->comment->date = dbtime();
         $this->comment->body = $coverLetter;
 
         if( $save_comment )
@@ -671,7 +671,7 @@ class Applications extends CI_Controller
 
       $this->comment->populate( $this->input );
       $this->comment->user_id = $this->auth_user->id;
-      $this->comment->date = date('Y-m-d H:i:s');
+      $this->comment->date = dbtime();
       $this->comment->toApplication($this->application);
 
       // Update the activity date.
@@ -839,7 +839,7 @@ class Applications extends CI_Controller
           $this->comment->toApplication($this->application);
       }
 
-      $this->comment->date = date('Y-m-d H:i:s');
+      $this->comment->date = dbtime();
       $this->comment->body = $coverLetter;
 
       if( $save_comment )
@@ -1023,7 +1023,7 @@ class Applications extends CI_Controller
       $assignment->job_id = $this->application->job_id;
       $assignment->provider_id = $this->application->provider_id;
       $assignment->application_id = $this->application->id;
-      $assignment->start_date = date('Y-m-d H:i:s');
+      $assignment->start_date = dbtime();
       $assignment->end_date = null;
 
       // Save the provider title
@@ -1131,7 +1131,7 @@ class Applications extends CI_Controller
           $new_terms = $this->application->terms();
           $new_terms->id = '(null)';
           $new_terms->user_id = $this->application->provider_id;
-          $new_terms->date = date('Y-m-d H:i:s');
+          $new_terms->date = dbtime();
           $new_terms->save();
           $this->session->set_usermsg(2, 'You have successfully accepted the job offer!');
           redirect('freelance/applications/view/' . $this->application->job()->id );
@@ -1299,9 +1299,9 @@ class Applications extends CI_Controller
         $good_for = $this->input->post('good_for');
         $good_for = empty($good_for) || $good_for <= 0 ? '3650' : $good_for;
 
-        $terms['expiry_date'] = date('Y-m-d H:i:s', strtotime('+' . $good_for . ' days'));
+        $terms['expiry_date'] = dbtime(strtotime('+' . $good_for . ' days'));
         $terms['user_id'] = $this->auth_user->id;
-        $terms['estimated_end_date'] = date('Y-m-d H:i:s', strtotime($this->input->post('deadline')));
+        $terms['estimated_end_date'] = dbtime(strtotime($this->input->post('deadline')));
 
         // Standard settings
         if( $this->input->post('auto-billing') == 's' )
@@ -1357,7 +1357,7 @@ class Applications extends CI_Controller
               $this->comment->toApplication($this->application);
           }
 
-          $this->comment->date = date('Y-m-d H:i:s');
+          $this->comment->date = dbtime();
           $this->comment->body = $coverLetter;
 
           if( $save_comment )

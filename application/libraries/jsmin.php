@@ -81,9 +81,9 @@ class JSMin {
   // -- Public Instance Methods ------------------------------------------------
 
   public function __construct($input = '') {
-  
+
   	log_message('debug', 'JSMin library initialized.');
-  	
+
     $this->input       = str_replace("\r\n", "\n", $input);
     $this->inputLength = strlen($this->input);
   }
@@ -178,7 +178,7 @@ class JSMin {
   }
 
   protected function min() {
-    
+
     $this->a = "\n";
     $this->action(3);
 

@@ -94,7 +94,7 @@
           <li><a href="<?= site_url('freelance/jobs/delete/'.$job->id) ?>" class="icon-delete">Delete</a></li>
         <? elseif( $job->is('open') or $job->is('pending') ): ?>
           <li><a href="<?= $job->category_id == 25 ? site_url('freelance/jobs/edit/'.$job->id) : '#' ?>" class="icon-edit<?= $job->category_id == 25 ? '' : ' disabled-edit' ?>">Edit Project</a></li>
-         
+
           <?  $budgetType = $job->budgetType();
               if( $budgetType['name'] == 'Highlighted' ):
                 $locked = 'locked';

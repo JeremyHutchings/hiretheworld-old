@@ -1,41 +1,41 @@
-<?php  if ( ! defined('BASEPATH')) exit('No direct script access allowed');
+<?php if (!defined('BASEPATH')) exit('No direct script access allowed');
 
   function tweet($account, $message)
   {
-    $CI =& get_instance();
-    $CI->load->library('tweet');
+    $ci = &get_instance();
+    $ci->load->library('tweet');
 
     if (ENVIRONMENT == 'production')
     {
-        if($account=='design')
-        {
-          $CI->config->item('tweet_access_token');
-          $CI->tweet->set_tokens(array('user_token' => $CI->config->item('tweet_dc_access_token'), 'user_secret' => $CI->config->item('tweet_dc_token_secret')));
+      if($account=='design')
+      {
+        $ci->config->item('tweet_access_token');
+        $ci->tweet->set_tokens(array('user_token' => $ci->config->item('tweet_dc_access_token'), 'user_secret' => $ci->config->item('tweet_dc_token_secret')));
 
-          $CI->tweet->call('post', 'statuses/update', array('status' => $message));
-          $CI->tweet->logout();
-        }
-        elseif($account=='projects')
-        {
-          $CI->config->item('tweet_access_token');
-          $CI->tweet->set_tokens(array('user_token' => $CI->config->item('tweet_fr_access_token'), 'user_secret' => $CI->config->item('tweet_fr_token_secret')));
+        $ci->tweet->call('post', 'statuses/update', array('status' => $message));
+        $ci->tweet->logout();
+      }
+      elseif($account=='projects')
+      {
+        $ci->config->item('tweet_access_token');
+        $ci->tweet->set_tokens(array('user_token' => $ci->config->item('tweet_fr_access_token'), 'user_secret' => $ci->config->item('tweet_fr_token_secret')));
 
-          $CI->tweet->call('post', 'statuses/update', array('status' => $message));
-          $CI->tweet->logout();
-        }
+        $ci->tweet->call('post', 'statuses/update', array('status' => $message));
+        $ci->tweet->logout();
+      }
     }
     elseif (ENVIRONMENT != 'production')
     {
-      $CI->config->item('tweet_access_token');
-       $CI->tweet->set_tokens(array('user_token' => $CI->config->item('tweet_dev_access_token'), 'user_secret' => $CI->config->item('tweet_dev_token_secret')));
+      $ci->config->item('tweet_access_token');
+      $ci->tweet->set_tokens(array('user_token' => $ci->config->item('tweet_dev_access_token'), 'user_secret' => $ci->config->item('tweet_dev_token_secret')));
 
-       if($account=='design')
-          $message= 'DESIGN: ' . $message;
-       elseif($account=='projects')
-          $message= 'PROJECTS: ' . $message;
+      if($account=='design')
+        $message= 'DESIGN: ' . $message;
+      elseif($account=='projects')
+        $message= 'PROJECTS: ' . $message;
 
-        $CI->tweet->call('post', 'statuses/update', array('status' => $message));
-        $CI->tweet->logout();
+      $ci->tweet->call('post', 'statuses/update', array('status' => $message));
+      $ci->tweet->logout();
     }
   }
 ?>

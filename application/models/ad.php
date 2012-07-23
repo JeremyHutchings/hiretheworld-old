@@ -58,7 +58,7 @@ class Ad extends BaseModel
   {
     if(empty($user))
       return false;
-    
+
     if($user->loggedIn())
     {
       if($user->isProvider() && !$user->isClient())
@@ -80,8 +80,8 @@ class Ad extends BaseModel
   public function processInteraction($user_id, $type, $location)
   {
     if(empty($location))
-  	  $this->db->insert('in_product_ads_interactions', array('ad_id' => $this->id, 'user_id' => $user_id, 'type' => $type, 'date' => date('Y-m-d H:i:s')));
+  	  $this->db->insert('in_product_ads_interactions', array('ad_id' => $this->id, 'user_id' => $user_id, 'type' => $type, 'date' => dbtime()));
     else
-      $this->db->insert('in_product_ads_interactions', array('ad_id' => $this->id, 'user_id' => $user_id, 'type' => $type, 'location' => $location, 'date' => date('Y-m-d H:i:s')));
+      $this->db->insert('in_product_ads_interactions', array('ad_id' => $this->id, 'user_id' => $user_id, 'type' => $type, 'location' => $location, 'date' => dbtime()));
   }
 }

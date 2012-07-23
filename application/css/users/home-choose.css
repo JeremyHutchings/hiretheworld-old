@@ -1,0 +1,366 @@
+/* For the Main Page */
+
+#dashboard h1
+{
+  font-weight: bold;
+}
+
+#dashboard .selector
+{
+  font-weight: bold;
+  font-size: 130%;
+  margin-right:30px;
+  text-decoration: none;
+  color: #0987BE;
+}
+
+#dashboard .selector:hover
+{
+  background: #CAE9FC;
+}
+
+#dashboard .selected-button
+{
+  background: #4EBAFC !important;
+  color: #000 !important;
+}
+
+#display-frame
+{
+  padding: 0;
+  min-height: 300px;
+}
+
+#display-frame .padding
+{
+  padding: 20px;
+  font-size: 13px;
+}
+
+#display-frame h3
+{
+  font-weight: bold;
+  font-size: 16px;
+}
+
+#display-frame h4
+{
+  font-weight: bold;
+  font-size: 14px;
+  margin-bottom: 0;
+  margin-top: 14px;
+}
+
+#checkboxes label
+{
+  margin-right: 40px;
+  vertical-align: text-bottom;
+}
+
+#checkboxes
+{
+  margin-top: 20px;
+  width: 100%;
+}
+
+#days-list
+{
+  width: 100%;
+  padding-left: 175px;
+  margin-top: 10px;
+  height: 42px;
+}
+
+#days-list .day
+{
+  width: 40px;
+  height: 40px;
+  line-height: 40px;
+  background: #D7D7D7;
+  font-size: 16px;
+  font-weight: bold;
+  border: 1px solid #8E8E8E;
+  margin-right: 10px;
+  float:left;
+  cursor: pointer;
+}
+
+#days-list .day:hover
+{
+  background: #CAE9FC;
+}
+
+/* For the Skill List */
+
+ul.skilllists{
+  list-style-type: none;
+  padding: 0;
+  padding-top: 20px;
+  margin: 0;
+  display: inline-block;
+}
+
+.skilllists .last {
+  margin-bottom: 0;
+}
+
+.skilllists .bottom-line {
+  border-bottom: 0;
+}
+
+ul.taglist{
+  list-style-type: none;
+  padding: 0;
+  margin-right: 50px;
+  float: none;
+  display: inline-block;
+  margin-bottom: 0;
+}
+
+ul.taglist li {
+  font-size: 100%;
+  margin-right: 1em;
+  line-height: 1.2;
+  width: 100%;
+  height: 100%;
+  overflow: auto;
+  border-bottom: 1px solid #DDD;
+}
+
+#skills a.taglink {
+  display: block;
+  width: 100%;
+  height: 100%;
+  color: #0978BE;
+  font-weight: bold;
+}
+
+#skills a.taglink:hover {
+  background: #CAE9FC;
+}
+
+.taglink .skillname {
+  float: left;
+  line-height: 40px;
+  padding-left: 5px;
+}
+
+.taglink .skillnumber {
+  float: right;
+  line-height: 40px;
+  padding-right: 5px;
+}
+
+ul.tagcloud {
+  list-style-type: none;
+}
+ul.tagcloud li {
+    display: inline;
+    font-size: 100%;
+    margin-right: 1em;
+    line-height: 1.2;
+}
+
+/* For the Employer Page */
+
+/*#content .contests .button-container .numbered-frame {
+  float: left;
+}*/
+
+.contests em { /*This should probably become a site-wide rule*/
+  color: #0978be;
+  font-style: normal;
+}
+
+.contests h1 {
+  font-size: 32px;
+  color: #3e3e3e;
+  text-align: center;
+}
+
+.contests h2 {
+  font-size: 26px;
+}
+
+.contests h3 {
+  font-size: 18px;
+  color: #0c0c0c;
+  font-weight: normal;
+}
+
+.contests h4 {
+  font-size: 18px;
+  color: #0c0c0c;
+}
+
+.contests h5 {
+  font-weight: normal;
+}
+
+.contests .grey {
+  background-color: #D7D7D7 !important;
+  border: 1px solid #8E8E8E !important;
+}
+
+
+.contests .text-padding {
+  padding: 0 1em .3em 1em;
+}
+
+.contests div.span-24.prepend-top{
+  margin-top: 3.5em;
+}
+
+.contests div.frame {
+  /*padding: 1.2em 1.2em 0 1.2em;*/
+  border: 1px solid #e5e6e6;
+  background-color: #f5f7f6;
+  overflow: hidden;
+  padding: 0;
+  -webkit-border-radius: 5px;
+  -moz-border-radius: 5px;
+  border-radius: 5px;
+}
+
+.contests div.frame h2{
+  padding-top: .3em;
+  padding-bottom: .3em;
+}
+
+.contests div.frame h3{
+  padding-top: .4em;
+}
+
+
+.contests .spacing-image {
+  height: 60px;
+}
+
+.contests .spacing {
+  text-align: left;
+  line-height: 1;
+}
+
+.contests p.small {
+  font-size: 11px;
+  font-weight: bold;
+  color: #757575;
+}
+
+.contests li a {
+  font-size: 15px;
+}
+
+.contests .span-2 {
+  width: 55px;
+  margin-left: 0px;
+  margin-right: 10px;
+  padding: 0;
+}
+
+.contests .prepend-left {
+  margin-left: 15px;
+}
+
+.contests label {
+  font-size: 13px;
+}
+
+.contests ul {
+  padding-left: 30px;
+}
+
+.contests span.description {
+  font-size: 15px;
+}
+
+.contests ul#customized-freq label{
+  font-weight: normal;
+}
+
+.contests a.action,
+.contests a.action-right
+{
+  padding-left: 0;
+  padding-right: 0;
+  margin:0;
+}
+
+.contests .action-right
+{
+  margin-left: 10px !important;
+}
+
+/* Expectations Page */
+
+#expectations
+{
+  text-align: left;
+}
+
+#expectations .heading
+{
+  vertical-align: top;
+  height: 22px;
+  background: #D7D7D7;
+  padding: 5px;
+  border: 1px solid #8E8E8E;
+    -webkit-border-radius: 5px 5px 0 0;
+    -moz-border-radius: 5px 5px 0 0;
+        border-radius: 5px 5px 0 0;
+}
+
+#expectations .pgraph
+{
+  border-width: 0 1px 1px 1px;
+  border-style: solid;
+  border-color: #8E8E8E;
+  padding: 15px 20px;
+  margin-bottom: 20px;
+  -webkit-border-radius: 0 0 5px 5px;
+     -moz-border-radius: 0 0 5px 5px;
+          border-radius: 0 0 5px 5px;
+}
+
+#expectations ul
+{
+    margin-left:30px;
+    margin-top:7px;
+    margin-bottom:7px;
+    list-style-type: disc;
+}
+
+#expectations b
+{
+    font-size: 120%;
+    margin-left: 5px;
+    margin-bottom: 10px;
+}
+
+#expectations h1
+{
+    font-weight: bold;
+    font-size: 200%;
+}
+
+#expectations .warng
+{
+    font-weight: bold;
+}
+
+
+#expectations .pgraph p
+{
+  font-size: 14px;
+}
+
+#expectations .pgraph p.last
+{
+  margin-bottom: 0;
+}
+
+#expectations .warng p
+{
+  font-size: 14px;
+  color: red;
+}

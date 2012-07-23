@@ -290,7 +290,7 @@ class PaymentMethod extends BaseModel
     else $owner_id = $owner;
 
     $ret = $this->read(array(
-      'expired >'  => date('Y-m-d'),
+      'expired >'  => dbdate(),
       'user_id = ' => $owner_id,
       'deleted = ' => 0,
       'primary = ' => 1
@@ -329,7 +329,7 @@ class PaymentMethod extends BaseModel
     {
       $this->type = $type;
       $this->user_id = $owner_id;
-      $this->date = date('Y-m-d H:i:s');
+      $this->date = dbtime();
       $this->status = self::$_STATUSES['active'];
       $this->verification_amount = -1;
       $this->ratio_amt_1 = null;
@@ -424,7 +424,7 @@ class PaymentMethod extends BaseModel
    */
   public function isExpired()
   {
-    return (($this->status == self::$_STATUSES['expired']) || (date('Y-m-d') >= $this->expired));
+    return (($this->status == self::$_STATUSES['expired']) || (dbdate() >= $this->expired));
   }
 
   /**
@@ -492,7 +492,7 @@ class PaymentMethod extends BaseModel
   public function markPrimary()
   {
     $this->primary = 1;
-    $this->date = date('Y-m-d H:i:s');
+    $this->date = dbtime();
     $this->save();
 
     // Make sure all other payment methods that belong to this user are NOT primary
@@ -507,7 +507,7 @@ class PaymentMethod extends BaseModel
   public function markVerified()
   {
     $this->status = self::$_STATUSES['active'];
-    $this->date = date('Y-m-d H:i:s');
+    $this->date = dbtime();
     $this->save();
 
     // Remove subscription for unverified payment methods
@@ -526,7 +526,7 @@ class PaymentMethod extends BaseModel
   {
     $this->primary = 1;
     $this->status = self::$_STATUSES['active'];
-    $this->date = date('Y-m-d H:i:s');
+    $this->date = dbtime();
     $this->save();
 
     // Remove subscription for unverified payment methods
@@ -730,7 +730,7 @@ class PaymentMethod extends BaseModel
    */
   public function calculateExpiredField($month, $year)
   {
-    return date('Y-m-d', strtotime("20{$year}-{$month}-01 first day of next month"));
+    return dbdate(strtotime("20{$year}-{$month}-01 first day of next month"));
   }
 
   /**
@@ -744,11 +744,11 @@ class PaymentMethod extends BaseModel
    */
   public function add($owner, $params)
   {
-    $CI = &get_instance();
-    $CI->load->library('beanstream');
-    $CI->beanstream->populate($params);
-    $CI->beanstream->orderNumber = time();
-    $result = $CI->beanstream->createProfile();
+    $ci = &get_instance();
+    $ci->load->library('beanstream');
+    $ci->beanstream->populate($params);
+    $ci->beanstream->orderNumber = time();
+    $result = $ci->beanstream->createProfile();
     if ($result['responseCode'] == '1')
     {
       $owner_id = (is_object($owner)) ? $owner->id : $owner;
@@ -760,7 +760,7 @@ class PaymentMethod extends BaseModel
       $this->user_id = $owner_id;
 
       $this->date = (array_key_exists('trnDate', $result)) ? strtotime($result['trnDate']) : time();
-      $this->date = date('Y-m-d H:i:s', $this->date);
+      $this->date = dbtime($this->date);
 
       $this->primary = ($this->db->where(array('user_id'=>$this->user_id, 'primary'=>1, 'deleted'=>0))->get($this->_table)->num_rows() == 0);
       $this->primary = ($this->primary) ? 1 : 0;
@@ -816,7 +816,7 @@ class PaymentMethod extends BaseModel
     $this->ratio_amt_1 = null;
     $this->ratio_amt_2 = null;
 
-    $this->date = date('Y-m-d H:i:s');
+    $this->date = dbtime();
     $this->status = 0;
 
     $this->primary = 0;
@@ -849,14 +849,14 @@ class PaymentMethod extends BaseModel
    */
   protected function ipValidationHelper($params = null, $ip_addr = null)
   {
-    $CI = &get_instance();
-    $CI->load->library('ip_validation');
+    $ci = &get_instance();
+    $ci->load->library('ip_validation');
 
     $ip_addr = (is_null($ip_addr)) ? $this->input->ip_address() : $ip_addr;
 
     if (is_null($params))
     {
-      $CI->ip_validation->confidence_coordinates($ip_addr, $this->geo_lat, $this->geo_long);
+      $ci->ip_validation->confidence_coordinates($ip_addr, $this->geo_lat, $this->geo_long);
     }
     else
     {
@@ -865,10 +865,10 @@ class PaymentMethod extends BaseModel
       $provinceCode = (isset($params['provinceCode'])) ? $params['provinceCode'] : null;
       $countryCode = (isset($params['countryCode'])) ? $params['countryCode'] : null;
 
-      $CI->ip_validation->confidence($ip_addr, $city, $postalCode, $provinceCode, $countryCode);
+      $ci->ip_validation->confidence($ip_addr, $city, $postalCode, $provinceCode, $countryCode);
     }
 
-    $data = $CI->ip_validation->data_confidence();
+    $data = $ci->ip_validation->data_confidence();
     $this->ip_addr = ip2long_u32($ip_addr);
     $this->ip_lat = $data->ip_lat;
     $this->ip_long = $data->ip_long;
@@ -908,8 +908,8 @@ class PaymentMethod extends BaseModel
       if (is_null($this->geo_lat) || is_null($this->geo_long))
       {
         // use the current user address (may not be available)
-        $CI = &get_instance();
-        $user = $CI->load->model_temp('htw_user', true);
+        $ci = &get_instance();
+        $user = $ci->load->model_temp('htw_user', true);
         $user->read($this->user_id);
 
         $address = $user->address();
@@ -946,11 +946,11 @@ class PaymentMethod extends BaseModel
    */
   public function close()
   {
-    $CI = &get_instance();
-    $CI->load->library('beanstream');
-    $CI->beanstream->orderNumber = time();
-    $CI->beanstream->customerCode = $this->code;
-    $result = $CI->beanstream->closeProfile();
+    $ci = &get_instance();
+    $ci->load->library('beanstream');
+    $ci->beanstream->orderNumber = time();
+    $ci->beanstream->customerCode = $this->code;
+    $result = $ci->beanstream->closeProfile();
     if( $result['responseCode'] == '1' )
     {
       $this->deleted = 1;
@@ -960,7 +960,7 @@ class PaymentMethod extends BaseModel
       if ( $this->primary )
       {
         $this->db->update('payment_methods', array('primary'=>0), array('user_id'=>$this->user_id));
-        $this->db->limit(1)->where('expired >=', date('Y-m-d'))->where('status !=', self::$_STATUSES['expired'])->update('payment_methods', array('primary'=>1), array('user_id'=>$this->user_id, 'deleted'=>0, 'external'=>0, 'status !='=>self::$_STATUSES['unverified']));
+        $this->db->limit(1)->where('expired >=', dbdate())->where('status !=', self::$_STATUSES['expired'])->update('payment_methods', array('primary'=>1), array('user_id'=>$this->user_id, 'deleted'=>0, 'external'=>0, 'status !='=>self::$_STATUSES['unverified']));
       }
 
       // Remove subscription for unverified payment methods
@@ -1275,7 +1275,7 @@ class PaymentMethod extends BaseModel
 
     $ci = &get_instance();
     $ci->db->insert('payment_method_tries', array(
-      'modified' => date('Y-m-d H:i:s'),
+      'modified' => dbtime(),
       'payment_method_id' => $this->id,
       'ratio_amt_1' => $amount1,
       'ratio_amt_2' => $amount2
@@ -1539,7 +1539,7 @@ class PaymentMethod extends BaseModel
     $ci = &get_instance();
     return
       $ci->db
-        ->where('expired <=', date('Y-m-d'))
+        ->where('expired <=', dbdate())
         ->where('status !=', self::$_STATUSES['expired'])
         ->where('external', 0)
         ->where('deleted', 0)
@@ -1567,7 +1567,7 @@ class PaymentMethod extends BaseModel
     $ci = &get_instance();
     return
       $ci->db
-        ->where('expired <=', date('Y-m-d', strtotime("$days days")))
+        ->where('expired <=', dbdate(strtotime("$days days")))
         ->where('status', self::$_STATUSES['active'])
         ->where('external', 0)
         ->where('deleted', 0)

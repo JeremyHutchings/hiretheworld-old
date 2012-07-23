@@ -80,11 +80,11 @@ class ProjectsPaymentMethod extends BaseModel
    */
   public function calculateConfidence($paymentMethod, $ip_addr = null)
   {
-    $ci = & get_instance();
+    $ci = &get_instance();
     $ip_addr = (is_null($ip_addr)) ? $ci->input->ip_address() : $ip_addr;
 
     // ip validation
-    $this->ip_date = date('Y-m-d H:i:s');
+    $this->ip_date = dbtime();
     $this->ip_addr = ip2long_u32($ip_addr);
 
     if ($paymentMethod->ip_addr == $this->ip_addr)
@@ -137,7 +137,7 @@ class ProjectsPaymentMethod extends BaseModel
     if ($this->save())
     {
       // set parent confidence
-      $ci = & get_instance();
+      $ci = &get_instance();
       $paymentMethod = $ci->load->model_temp('PaymentMethod', true);
 
       $paymentMethod->read($this->payment_method_id);
@@ -170,7 +170,7 @@ class ProjectsPaymentMethod extends BaseModel
     $temp = new self;
     $table = $temp->_table;
 
-    $ci = & get_instance();
+    $ci = &get_instance();
     $results = $ci->db->where('project_id', $project_id)->get($table)->result_array();
 
     $status = true;
