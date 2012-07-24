@@ -2400,11 +2400,8 @@ class HTW_User extends BaseModel
    */
   public function getPageDescription()
   {
-<<<<<<< HEAD
-    $ci =& get_instance();
-=======
     $ci = &get_instance();
->>>>>>> master
+
     $skill = $ci->load->model_temp('skill', true);
     $job = $ci->load->model_temp('job', true);
     $skills = array(); //Init. of skills array for printing at the end
