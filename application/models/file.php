@@ -971,7 +971,9 @@ class File extends BaseModel
 
   public function belongsTo( $contest )
   {
-    return $this->db->where( 'project_id', $contest->id )->where( 'id', $this->id )->get('files')->num_rows() == 1;
+    $ci = &get_instance();
+
+    return $ci->db->where( 'project_id', $contest->id )->where( 'id', $this->id )->get('files')->num_rows() == 1;
   }
 
   /**

@@ -67,8 +67,10 @@ class Pitch extends BaseModel
 
   public function saveSpecs($specs)
   {
+    $ci = &get_instance();
+
     foreach( $specs as $spec )
-      $this->db->insert('vt_pitches_specs', array('pitch_id'=>$this->id, 'spec_id'=>$spec->id));
+      $ci->db->insert('vt_pitches_specs', array('pitch_id'=>$this->id, 'spec_id'=>$spec->id));
   }
 
   public function user()

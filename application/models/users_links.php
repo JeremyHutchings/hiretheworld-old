@@ -39,7 +39,9 @@ class Users_Links extends BaseModel
    */
   public function all($user_id)
   {
-    return $this->db->get_where($this->_table, array('user_id' => $user_id))->result_array();
+    $ci = &get_instance();
+
+    return $ci->db->get_where($this->_table, array('user_id' => $user_id))->result_array();
   }
 
   /**
@@ -50,7 +52,9 @@ class Users_Links extends BaseModel
    */
   public function get($users_links_id)
   {
-    return $this->db->get_where($this->_table, array('id' => $users_links_id))->row();
+    $ci = &get_instance();
+
+    return $ci->db->get_where($this->_table, array('id' => $users_links_id))->row();
   }
 
   public function validateChild()

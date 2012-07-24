@@ -197,9 +197,11 @@ class Assignment extends BaseProject
    */
   public function get( $conditions = null, $order_by = null, $limit = null, $start = null, $format = 'object', $fields = null )
   {
+    $ci = &get_instance();
+
     $conditions = self::parseConditions($conditions);
 
-    $this->db->group_by($this->_table.'.id');
+    $ci->db->group_by($this->_table.'.id');
     if( is_null($order_by) )
       $order_by = array(
         'fr_assignments.end_date'   => 'DESC',
@@ -208,8 +210,8 @@ class Assignment extends BaseProject
 
     if( !is_null($limit) )
     {
-      if( !is_null($start) ) $this->db->limit( $limit, $start );
-      else $this->db->limit( $limit );
+      if( !is_null($start) ) $ci->db->limit( $limit, $start );
+      else $ci->db->limit( $limit );
     }
     return parent::get( $conditions, $order_by, $format, $fields );
   }
@@ -539,6 +541,8 @@ class Assignment extends BaseProject
    */
   public function withheldPayment()
   {
+    $ci = &get_instance();
+
     $index = '_payments_'.$this->id;
     if( !isset($this->_custom_vars[$index]) )
     {
@@ -546,7 +550,7 @@ class Assignment extends BaseProject
       $ci = &get_instance();
       $ci->load->model('payment', $name, true);
       $this->_custom_vars[$index] = true;
-      $withheld_payments = $this->db->from('payments')->where('source_id', $this->id)->where('type = '.payment::$_TYPES['freelance final payment'])->get()->result();
+      $withheld_payments = $ci->db->from('payments')->where('source_id', $this->id)->where('type = '.payment::$_TYPES['freelance final payment'])->get()->result();
       $this->$index = 0;
       foreach ($withheld_payments as $payment)
       {
@@ -563,6 +567,8 @@ class Assignment extends BaseProject
    */
   public function refunds()
   {
+    $ci = &get_instance();
+
     $index = '_refunds_'.$this->id;
     if( !isset($this->_custom_vars[$index]) )
     {
@@ -570,7 +576,7 @@ class Assignment extends BaseProject
       $ci = &get_instance();
       $ci->load->model('payment', $name, true);
       $this->_custom_vars[$index] = true;
-      $this->$index = $this->db->from('payments')->where( array('source_id'=>$this->id, 'type'=>payment::$_TYPES['refund']) )->get()->result();
+      $this->$index = $ci->db->from('payments')->where( array('source_id'=>$this->id, 'type'=>payment::$_TYPES['refund']) )->get()->result();
     }
     return $this->$index;
   }
@@ -583,6 +589,8 @@ class Assignment extends BaseProject
    */
   public function payments($outstanding = false)
   {
+    $ci = &get_instance();
+
     $index = '_payments_'.$this->id.'_'.$outstanding;
     if( !isset($this->_custom_vars[$index]) )
     {
@@ -592,10 +600,10 @@ class Assignment extends BaseProject
       $this->_custom_vars[$index] = true;
       if( $outstanding )
       {
-        $this->db->where('payments.funded = 0');
+        $ci->db->where('payments.funded = 0');
       }
 
-      $this->$index = $this->db->from('payments')->where('payments.source_id = '.$this->id.' AND type IN ('.payment::$_TYPES['assignment'].', '.payment::$_TYPES['freelance final payment'].')')->order_by('date', 'desc')->get()->result();
+      $this->$index = $ci->db->from('payments')->where('payments.source_id = '.$this->id.' AND type IN ('.payment::$_TYPES['assignment'].', '.payment::$_TYPES['freelance final payment'].')')->order_by('date', 'desc')->get()->result();
 
     }
     return $this->$index;
@@ -907,10 +915,12 @@ class Assignment extends BaseProject
    */
   public function hours()
   {
+    $ci = &get_instance();
+
     if( !isset($this->_custom_vars['_hours']) )
     {
       $this->_custom_vars['_hours'] = true;
-      $this->_hours = $this->db->from('fr_hours')->where( array('assignment_id'=>$this->id) )->get()->result();
+      $this->_hours = $ci->db->from('fr_hours')->where( array('assignment_id'=>$this->id) )->get()->result();
     }
     return $this->_hours;
   }
@@ -980,6 +990,8 @@ class Assignment extends BaseProject
    */
   public function timeBillable($period = null, $include_all = false, $recalculate = false, $limit_date = null, $page = null)
   {
+    $ci = &get_instance();
+
     if( !$this->exists() )
       return 0;
 
@@ -1040,7 +1052,7 @@ class Assignment extends BaseProject
         $page_query = 'limit ' . (20 * ($page - 1)) . ',18446744073709551615 ';
       }
 
-      $valid_updates = $this->db->query('
+      $valid_updates = $ci->db->query('
           select w.start_timestamp, w.end_timestamp, w.id, w.overtime
           from work_diary w
           join work_diary w_x on w_x.timestamp <= w.end_timestamp
@@ -1212,6 +1224,8 @@ class Assignment extends BaseProject
    */
   public function adjustUpdates($period = null)
   {
+    $ci = &get_instance();
+
     if( !$this->exists() )
       return 0;
 
@@ -1221,7 +1235,7 @@ class Assignment extends BaseProject
     $workdiary = $this->load->model_temp('workdiary', true);
 
     // Delete any time updates that have nothing in the range
-    $delete_updates = $this->db->query("
+    $delete_updates = $ci->db->query("
       select * from work_diary w
       where w.id not in
       (
@@ -1400,10 +1414,12 @@ class Assignment extends BaseProject
    */
   protected function feedbackComments($table)
   {
+    $ci = &get_instance();
+
     $index = '_'.$table.'_'.$this->id;
     if( !isset($this->_custom_vars[$index]) )
     {
-      $res = $this->db
+      $res = $ci->db
         ->from($table)
         ->join('comments', $table.'.comment_id=comments.id')
         ->where('source_id = '.$this->id)
@@ -1476,13 +1492,15 @@ class Assignment extends BaseProject
    */
   public function rateSite($ratings, $user_type)
   {
+    $ci = &get_instance();
+
     if( $user_type == 'client' )
       $user_id = $this->job()->owner()->id;
     else
       $user_id = $this->provider_id;
     foreach($ratings as $key=>$value)
     {
-      $this->db->insert( 'site_ratings', array( 'source_id'=>$this->id, 'rating_id'=>$key, 'user_id'=>$user_id, 'value'=>$value, 'date'=>dbtime(), 'site'=>config_item('sites')->freelance ) );
+      $ci->db->insert( 'site_ratings', array( 'source_id'=>$this->id, 'rating_id'=>$key, 'user_id'=>$user_id, 'value'=>$value, 'date'=>dbtime(), 'site'=>config_item('sites')->freelance ) );
     }
   }
 

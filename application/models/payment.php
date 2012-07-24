@@ -90,7 +90,9 @@ class Payment extends BaseModel
    */
   public function readBySource($source, $type)
   {
-    $this->load( $this->db->where( array('source_id'=>$source->id, 'type'=>$type))->get('payments')->row() );
+    $ci = &get_instance();
+
+    $this->load( $ci->db->where( array('source_id'=>$source->id, 'type'=>$type))->get('payments')->row() );
   }
 
   /**
@@ -203,6 +205,7 @@ class Payment extends BaseModel
    */
   public function getSubtype()
   {
+    $ci = &get_instance();
 
     $caption = '';
 
@@ -211,7 +214,7 @@ class Payment extends BaseModel
       // no subtype; assuming that these will be either upfront or final payments
       if (!empty($this->source()->end_date))
       {
-        $close_id = $this->db->select_max('payments.id')->from('payments')->where('source_id = '.$this->source_id)->get()->row()->id;
+        $close_id = $ci->db->select_max('payments.id')->from('payments')->where('source_id = '.$this->source_id)->get()->row()->id;
         if ($close_id == $this->id)
         {
           $caption = 'Final Payment';

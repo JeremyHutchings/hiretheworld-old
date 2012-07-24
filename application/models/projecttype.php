@@ -55,6 +55,8 @@ class ProjectType extends BaseModel
    */
   function numberOfProjects($status = null)
   {
+    $ci = &get_instance();
+
     $index = '_number_of_projects_'.$this->id.'_'.$status;
     if( !isset($this->_custom_vars[$index]) )
     {
@@ -63,7 +65,7 @@ class ProjectType extends BaseModel
       $conditions['start_date !='] = 'null';
       if( $status == 'open' )
         $conditions['ADDDATE(dt_projects.start_date, dt_projects.length) >'] = dbtime();
-      $this->$index = $this->db->from('dt_projects')->where( $conditions )->count_all_results();
+      $this->$index = $ci->db->from('dt_projects')->where( $conditions )->count_all_results();
       $this->_custom_vars[$index] = true;
     }
     return $this->$index;
@@ -78,6 +80,8 @@ class ProjectType extends BaseModel
    */
   function projects($status = null)
   {
+    $ci = &get_instance();
+
     $index = '_projects_'.$this->id.'_'.$status;
     if( !isset($this->_custom_vars[$index]) )
     {
@@ -86,7 +90,7 @@ class ProjectType extends BaseModel
       $conditions['start_date !='] = 'null';
       if( $status == 'open' )
         $conditions['ADDDATE(dt_projects.start_date, dt_projects.length) >'] = dbtime();
-      $this->$index = $this->db->from('dt_projects')->where( $conditions )->get()->result();
+      $this->$index = $ci->db->from('dt_projects')->where( $conditions )->get()->result();
       $this->_custom_vars[$index] = true;
     }
     return $this->$index;

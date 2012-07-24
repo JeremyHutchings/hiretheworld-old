@@ -54,9 +54,11 @@ class Category extends BaseModel
 	 */
 	public function skills()
 	{
+    $ci = &get_instance();
+
 		if( !isset($this->_custom_vars['_skills']) )
 		{
-			$this->_skills = $this->db->where( array('category_id'=>$this->id) )->get('skills')->result();
+			$this->_skills = $ci->db->where( array('category_id'=>$this->id) )->get('skills')->result();
 			$this->_custom_vars['_skills'] = true;
 		}
 		return $this->_skills;
@@ -67,7 +69,9 @@ class Category extends BaseModel
    */
   public function readByName($name)
   {
-    $this->load( $this->db->where( array('name'=>$name) )->get($this->_table)->row() );
+    $ci = &get_instance();
+
+    $this->load( $ci->db->where( array('name'=>$name) )->get($this->_table)->row() );
   }
 
 	/**
@@ -146,11 +150,13 @@ class Category extends BaseModel
 
 	public function videoSpecs()
 	{
+    $ci = &get_instance();
+
 		$index = '_video_specs'.$this->id;
 		if( !isset($this->_custom_vars[$index]) )
 		{
 			$this->_custom_vars[$index] = true;
-			$this->$index = $this->db->where( array('category_id'=>$this->id) )->get('video_specs')->result();
+			$this->$index = $ci->db->where( array('category_id'=>$this->id) )->get('video_specs')->result();
 		}
 		return $this->$index;
 	}

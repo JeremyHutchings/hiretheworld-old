@@ -39,7 +39,9 @@ class Reason extends BaseModel
    */
   public function assignmentTermination()
   {
-    return $this->db->where( array('type'=>self::$_TYPES['assignment_termination'], 'site'=>config_item('sites')->freelance) )->get($this->_table)->result();
+    $ci = &get_instance();
+
+    return $ci->db->where( array('type'=>self::$_TYPES['assignment_termination'], 'site'=>config_item('sites')->freelance) )->get($this->_table)->result();
   }
 
 	public function validateChild()

@@ -120,7 +120,9 @@ class Entry extends BaseModel
    */
   public function get($conditions, $order_by = array('id'=>'asc'), $return_type = 'object')
   {
-    $this->db->select('dt_entries.*, users.user_name as designer'.$extra_select)->join('users', 'users.id=dt_entries.designer_id')->join('dt_projects_winners', 'dt_projects_winners.entry_id=dt_entries.id', 'left');
+    $ci = &get_instance();
+
+    $ci->db->select('dt_entries.*, users.user_name as designer'.$extra_select)->join('users', 'users.id=dt_entries.designer_id')->join('dt_projects_winners', 'dt_projects_winners.entry_id=dt_entries.id', 'left');
     return parent::get( $conditions, $order_by, $return_type );
   }
 
@@ -131,10 +133,12 @@ class Entry extends BaseModel
    */
   public function number()
   {
+    $ci = &get_instance();
+
     if(! is_numeric($this->number) )
     {
-      $this->db->select_max('dt_entries.number')->from('dt_entries')->where(array('dt_entries.project_id'=>$this->project_id));
-      $query = $this->db->get();
+      $ci->db->select_max('dt_entries.number')->from('dt_entries')->where(array('dt_entries.project_id'=>$this->project_id));
+      $query = $ci->db->get();
       if($query->num_rows() == 1)
         $this->number = $query->row()->number+1;
       else
@@ -170,10 +174,12 @@ class Entry extends BaseModel
    */
   public function rank()
   {
+    $ci = &get_instance();
+
     $index = '_entry_rank_'.$this->id;
     if( !isset($this->_custom_vars[$index]) )
     {
-      $result = $this->db->select('dt_projects_winners.prize_rank')->from('dt_projects_winners')->where('entry_id = '.$this->id)->get();
+      $result = $ci->db->select('dt_projects_winners.prize_rank')->from('dt_projects_winners')->where('entry_id = '.$this->id)->get();
       if( $result->num_rows() == 1 )
         $this->$index = $result->row()->prize_rank;
       else
@@ -190,6 +196,8 @@ class Entry extends BaseModel
    */
   public function setWinner($prize_rank, $site = null, $type = null)
   {
+    $ci = &get_instance();
+
     if (!isset($site))
       $site = 'designtourney';
     if (!isset($type))
@@ -199,11 +207,11 @@ class Entry extends BaseModel
     if ($this->isWinner() == 0){ //In case of a double-click or similar double-entry problem
       if( $this->project()->prize($prize_rank)->amount < $this->project()->minimumPrize() * $budgetType['prize_multiplier'] )
       {
-        $this->db->insert('dt_projects_winners', array('project_id'=>$this->project_id, 'entry_id'=>$this->id, 'prize_rank'=>$prize_rank, 'confirmed'=>dbtime()));
+        $ci->db->insert('dt_projects_winners', array('project_id'=>$this->project_id, 'entry_id'=>$this->id, 'prize_rank'=>$prize_rank, 'confirmed'=>dbtime()));
       }
       else
       {
-        $this->db->insert('dt_projects_winners', array('project_id'=>$this->project_id, 'entry_id'=>$this->id, 'prize_rank'=>$prize_rank));
+        $ci->db->insert('dt_projects_winners', array('project_id'=>$this->project_id, 'entry_id'=>$this->id, 'prize_rank'=>$prize_rank));
       }
     }
     /*if( !$this->project()->professional and !$this->project()->private and $this->project()->featured )
@@ -251,7 +259,9 @@ class Entry extends BaseModel
    */
   public function prizeRank()
   {
-    return $this->db->select('dt_projects_winners.prize_rank')->from('dt_projects_winners')->where(array('dt_projects_winners.entry_id'=>$this->id))->get()->row()->prize_rank;
+    $ci = &get_instance();
+
+    return $ci->db->select('dt_projects_winners.prize_rank')->from('dt_projects_winners')->where(array('dt_projects_winners.entry_id'=>$this->id))->get()->row()->prize_rank;
   }
 
 
@@ -383,16 +393,18 @@ class Entry extends BaseModel
    */
   public function reposition($removing = false)
   {
+    $ci = &get_instance();
+
     if($removing == false)
     {
-      $this->db->set('position', 'position+1', false);
+      $ci->db->set('position', 'position+1', false);
     }
     else
     {
-      $this->db->set('position', 'position-1', false);
+      $ci->db->set('position', 'position-1', false);
     }
-    $this->db->where(array('project_id'=>$this->project_id, 'rating'=>$this->rating, 'position >='=>$this->position, 'id !='=>$this->id));
-    $this->db->update('dt_entries');
+    $ci->db->where(array('project_id'=>$this->project_id, 'rating'=>$this->rating, 'position >='=>$this->position, 'id !='=>$this->id));
+    $ci->db->update('dt_entries');
   }
 
   /**
@@ -411,7 +423,9 @@ class Entry extends BaseModel
    */
   public function userVote($user)
   {
-    return $this->db->where(array('user' => $user, 'entry_id' => $this->id))->get('dt_hot_or_not')->row();
+    $ci = &get_instance();
+
+    return $ci->db->where(array('user' => $user, 'entry_id' => $this->id))->get('dt_hot_or_not')->row();
   }
 
   /**
@@ -449,7 +463,9 @@ class Entry extends BaseModel
    */
   public function registerVote($rating, $user, $is_cookie, $type)
   {
-    $prev_rating = $this->db->where(array('user' => $user, 'entry_id' => $this->id))->get('dt_hot_or_not')->row();
+    $ci = &get_instance();
+
+    $prev_rating = $ci->db->where(array('user' => $user, 'entry_id' => $this->id))->get('dt_hot_or_not')->row();
 
     if( $prev_rating )
       $prev_rating = $prev_rating->rating;
@@ -485,14 +501,14 @@ class Entry extends BaseModel
 
     if($prev_rating != 0)
     {
-      $this->db->where(array('entry_id'  => $this->id,'user' => $user))
+      $ci->db->where(array('entry_id'  => $this->id,'user' => $user))
                ->set('rating', $rating)
                ->set('modified', dbtime())
                ->update('dt_hot_or_not');
     }
     else
     {
-      $this->db->insert('dt_hot_or_not', array(
+      $ci->db->insert('dt_hot_or_not', array(
         'entry_id'  => $this->id,
         'user'      => $user,
         'is_cookie' => $is_cookie,
@@ -533,10 +549,12 @@ class Entry extends BaseModel
    */
   public function numberOfVotes()
   {
+    $ci = &get_instance();
+
     $index = '_number_of_votes_'.$this->id;
     if( !isset($this->_custom_vars[$index]) )
     {
-      $result = $this->db->select('count(name) as total')->from('dt_entries_votes')->where( array('entry_id'=>$this->id) )->get();
+      $result = $ci->db->select('count(name) as total')->from('dt_entries_votes')->where( array('entry_id'=>$this->id) )->get();
       $this->_custom_vars[$index] = true;
       $this->$index = ($result->row()->total);
     }
@@ -550,10 +568,12 @@ class Entry extends BaseModel
    */
   public function voters()
   {
+    $ci = &get_instance();
+
     $index = '_voters_'.$this->id;
     if( !isset($this->_custom_vars[$index]) )
     {
-      $result = $this->db->select('name')->from('dt_entries_votes')->where( array('entry_id'=>$this->id) )->get();
+      $result = $ci->db->select('name')->from('dt_entries_votes')->where( array('entry_id'=>$this->id) )->get();
       $this->_custom_vars[$index] = true;
       $result = $result->result();
       $separator = '';
@@ -579,20 +599,24 @@ class Entry extends BaseModel
    */
   public function featured($start, $end)
   {
+    $ci = &get_instance();
+
     $total = $end - $start;
-    $this->db->limit($total, $start);
-    return $this->db->select('dt_entries.*')->from('dt_entries')->where( array('dt_entries.featured'=>1) )->order_by('id', 'desc')->get()->result();
+    $ci->db->limit($total, $start);
+    return $ci->db->select('dt_entries.*')->from('dt_entries')->where( array('dt_entries.featured'=>1) )->order_by('id', 'desc')->get()->result();
   }
 
   public function winner()
   {
+    $ci = &get_instance();
+
     $index = '_entry_winner_'.$this->id;
     if( !isset($this->_custom_vars[$index]) )
     {
       $name = $index.'_model';
       $ci = &get_instance();
       $ci->load->model('projectwinner', $name, true);
-      $this->$index = $ci->$name->load( $this->db->where( array('entry_id'=>$this->id) )->get('dt_projects_winners')->row() );
+      $this->$index = $ci->$name->load( $ci->db->where( array('entry_id'=>$this->id) )->get('dt_projects_winners')->row() );
 
       $this->_custom_vars[$index] = true;
     }

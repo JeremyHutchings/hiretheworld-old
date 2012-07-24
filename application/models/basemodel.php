@@ -201,10 +201,12 @@ class BaseModel extends CI_Model
    */
   public function readFirstRow( $conditions, $force = false )
   {
+    $ci = &get_instance();
+
     $this->clear();
 
     $filters = $this->prepareFilters( $conditions );
-    $query = $this->db->where( $filters['filter'] )->order_by($this->_pk, 'asc')->get( $this->_table );
+    $query = $ci->db->where( $filters['filter'] )->order_by($this->_pk, 'asc')->get( $this->_table );
     if( $query && ($force || $query->num_rows === 1) )
     {
       $this->populate( $query->row_array() );
@@ -221,7 +223,9 @@ class BaseModel extends CI_Model
    */
   public function delete()
   {
-    $this->db->delete($this->_table, array($this->_pk => $this->{$this->_pk}));
+    $ci = &get_instance();
+
+    $ci->db->delete($this->_table, array($this->_pk => $this->{$this->_pk}));
     return true;
   }
 
@@ -232,7 +236,7 @@ class BaseModel extends CI_Model
    * @param {array} $conditions : an array of filter conditions
    *  <field name> => <an object, a single id or an array of objects/IDs for filtering>
    *
-   * @return {array} : ['filter'] - a parsed filter ready to be passed to $this->db->where()
+   * @return {array} : ['filter'] - a parsed filter ready to be passed to $ci->db->where()
    *                   ['key'] - a string summary of the filter that can be used as a key for the cache
    */
   protected function prepareFilters( $conditions )
@@ -316,6 +320,8 @@ class BaseModel extends CI_Model
    */
   public function count( $conditions = null, $field = null, $force = false )
   {
+    $ci = &get_instance();
+
     $field = (is_null($field)) ? $this->_pk : $field;
     $filter = $this->prepareFilters( $conditions );
     $index = 'count'.$filter['key'];
@@ -323,17 +329,17 @@ class BaseModel extends CI_Model
     {
       foreach ( $filter['filter'] as $name => $value )
       {
-        if ( is_array($value) ) $this->db->where_in($name, $value);
-        else $this->db->where($name, $value);
+        if ( is_array($value) ) $ci->db->where_in($name, $value);
+        else $ci->db->where($name, $value);
       }
-      $this->_custom_vars[$index] = $this->db
+      $this->_custom_vars[$index] = $ci->db
         ->select( 'COUNT(DISTINCT '.$this->_table.'.'.$field.') cnt' )
         ->get( $this->_table )->row()->cnt;
     }
     // Descendant classes could've set some extra joins and/or where conditions
     // before caling this function, so we need to remove them if we don't perform
     // the actual database request
-    else $this->db->_reset_select();
+    else $ci->db->_reset_select();
 
     return $this->_custom_vars[$index];
   }
@@ -382,6 +388,8 @@ class BaseModel extends CI_Model
    */
   public function get( $conditions = null, $order_by = null, $return_type = 'object', $fields = null )
   {
+    $ci = &get_instance();
+
     $order_by = (is_null($order_by)) ? array($this->_pk => 'ASC') : $order_by;
 
     $filter = $this->prepareFilters( $conditions );
@@ -391,15 +399,15 @@ class BaseModel extends CI_Model
       // Generate 'order by' clause
       foreach( $order_by as $key => $value )
       {
-        if( strlen($key) > 1 ) $this->db->order_by( $key, $value );
-        else $this->db->order_by( $key );
+        if( strlen($key) > 1 ) $ci->db->order_by( $key, $value );
+        else $ci->db->order_by( $key );
       }
 
       // Generate 'where' clause
       foreach ( $filter['filter'] as $name => $value )
       {
-        if ( is_array($value) ) $this->db->where_in($name, $value);
-        else $this->db->where($name, $value);
+        if ( is_array($value) ) $ci->db->where_in($name, $value);
+        else $ci->db->where($name, $value);
       }
 
       // Generate comma-separated list of fields
@@ -418,7 +426,7 @@ class BaseModel extends CI_Model
       }
 
       // Execure database query
-      $query = $this->_custom_vars[$index] = $this->db->select( $fields )->get( $this->_table );
+      $query = $this->_custom_vars[$index] = $ci->db->select( $fields )->get( $this->_table );
 
       if( $return_type == 'array' )
         $this->_custom_vars[$index] = $query->result_array();
@@ -428,7 +436,7 @@ class BaseModel extends CI_Model
     // Descendant classes could've set some extra joins and/or where conditions
     // before caling this function, so we need to remove them if we don't perform
     // the actual database request
-    else $this->db->_reset_select();
+    else $ci->db->_reset_select();
 
     return $this->_custom_vars[$index];
   }
@@ -443,16 +451,18 @@ class BaseModel extends CI_Model
    */
   public function all($return_type = 'object', $order_by = null)
   {
+    $ci = &get_instance();
+
     if( isset($order_by) )
     {
       foreach($order_by as $key=>$value)
       {
-        if( strlen($key) > 1 ) $this->db->order_by($key, $value);
-        else $this->db->order_by($key);
+        if( strlen($key) > 1 ) $ci->db->order_by($key, $value);
+        else $ci->db->order_by($key);
       }
     }
 
-    $query = $this->db->get($this->_table);
+    $query = $ci->db->get($this->_table);
 
     if( $return_type == 'array' ) return $query->result_array();
     else return $query->result();
@@ -601,8 +611,10 @@ class BaseModel extends CI_Model
    */
   protected function create()
   {
-    $this->db->insert($this->_table, $this->values());
-    $this->{$this->_pk} = $this->db->insert_id();
+    $ci = &get_instance();
+
+    $ci->db->insert($this->_table, $this->values());
+    $this->{$this->_pk} = $ci->db->insert_id();
 
     return true;
   }
@@ -614,8 +626,10 @@ class BaseModel extends CI_Model
    */
   protected function update()
   {
-    $this->db->protect_identifiers($this->_table, true);
-    $this->db->update($this->_table, $this->values(), array($this->_pk => $this->{$this->_pk}));
+    $ci = &get_instance();
+
+    $ci->db->protect_identifiers($this->_table, true);
+    $ci->db->update($this->_table, $this->values(), array($this->_pk => $this->{$this->_pk}));
     return true;
   }
 

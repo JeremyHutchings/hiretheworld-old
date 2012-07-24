@@ -52,7 +52,9 @@ class PromoCode extends BaseModel
    */
   public function readByCode($code)
   {
-    $this->load( $this->db->where('code', $code)->get($this->_table)->row() );
+    $ci = &get_instance();
+
+    $this->load( $ci->db->where('code', $code)->get($this->_table)->row() );
   }
 
   /**
@@ -63,8 +65,10 @@ class PromoCode extends BaseModel
    */
   public function readByDomain($domain)
   {
+    $ci = &get_instance();
+
     $now = dbdate();
-    $this->load( $this->db->where('domain', $domain)->where('expiry >=', $now)->get($this->_table)->row() );
+    $this->load( $ci->db->where('domain', $domain)->where('expiry >=', $now)->get($this->_table)->row() );
   }
 
   /**
@@ -94,7 +98,9 @@ class PromoCode extends BaseModel
    */
   public function usedBy($user)
   {
-    if ( $this->db->select('count(*) as num')->from('users_promo_codes')->where(array('user_id'=>$user->id, 'promo_code_id'=>$this->id))->get()->row()->num >= 1 )
+    $ci = &get_instance();
+
+    if ( $ci->db->select('count(*) as num')->from('users_promo_codes')->where(array('user_id'=>$user->id, 'promo_code_id'=>$this->id))->get()->row()->num >= 1 )
       return true;
     else
       return false;
@@ -108,7 +114,9 @@ class PromoCode extends BaseModel
    */
   public function getUsed()
   {
-    $res = $this->db->select('promo_code_id, count(*) as cnt')->from('users_promo_codes')->group_by('promo_code_id')->get()->result();
+    $ci = &get_instance();
+
+    $res = $ci->db->select('promo_code_id, count(*) as cnt')->from('users_promo_codes')->group_by('promo_code_id')->get()->result();
     foreach( $res as $cur ) $ret[$cur->promo_code_id] = $cur->cnt;
 
     return $ret;
@@ -121,11 +129,13 @@ class PromoCode extends BaseModel
    */
   public function readByProject($project)
   {
+    $ci = &get_instance();
+
     if( is_object($project) ) $project_id = $project->getPK();
     else $project_id = $project;
 
     $this->clear();
-    $res = $this->db->where('project_id', $project_id)->get('users_promo_codes')->row();
+    $res = $ci->db->where('project_id', $project_id)->get('users_promo_codes')->row();
     if( count($res) > 0 ) $this->read( $res->promo_code_id );
   }
 
@@ -138,6 +148,8 @@ class PromoCode extends BaseModel
    */
   public function register($user, $site = 1, $project = null)
   {
+    $ci = &get_instance();
+
     if( !$this->exists() or $this->expired() )
     {
       $ci = &get_instance();
@@ -155,16 +167,16 @@ class PromoCode extends BaseModel
 
     $conditions['promo_code_id'] = $this->id;
 
-    $current_promo_code = $this->db->from('users_promo_codes')->where($conditions)->get();
+    $current_promo_code = $ci->db->from('users_promo_codes')->where($conditions)->get();
 
     if( $current_promo_code->num_rows == 0 )
     {
       $conditions['user_id'] = $user_id;
-      $this->db->insert('users_promo_codes', $conditions);
+      $ci->db->insert('users_promo_codes', $conditions);
     }
     elseif( empty( $current_promo_code->row()->user_id ) and is_numeric( $user_id ) )
     {
-      $this->db->update( 'users_promo_codes', array('user_id'=>$user_id), $conditions );
+      $ci->db->update( 'users_promo_codes', array('user_id'=>$user_id), $conditions );
     }
 
     return true;
