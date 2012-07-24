@@ -5,7 +5,7 @@
       <th class="span-19">Notification</th>
       <th class="span-4">Date</th>
     </tr>
-  <? foreach($messages as $message): ?>     
+  <? foreach($messages as $message): ?>
     <tr class="read">
       <td><?= form_checkbox('message_id[]',set_value('message_id[]',$message->id),false,'class="checkbox"') ?></td>
       <td><a href="<?= site_url('notification/'.$message->id) ?>" title="view notification" class="notification"><?= _htmltransform($message->body) ?></a></td>

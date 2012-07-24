@@ -135,9 +135,9 @@ class VT_Entry extends BaseModel
       // directly update SystemProject model
       $entries = $this->contest()->project_get_entries();
 
-      $CI = & get_instance();
-      $CI->load->model_only('SystemProject');
-      SystemProject::update_job_entries($CI->config->item('sites')->viral_contests, $this->contest_id, $entries);
+      $ci = &get_instance();
+      $ci->load->model_only('SystemProject');
+      SystemProject::update_job_entries($ci->config->item('sites')->viral_contests, $this->contest_id, $entries);
     }
 
   }
@@ -216,7 +216,7 @@ class VT_Entry extends BaseModel
     if ( $ci->s3->putObject($file_name, $contents, self::$_FILES_BUCKET, 'public-read', $ext, null, true) )
       unlink($file['full_path']);
     $this->image = $file_name;
-    $this->date = date('Y-m-d H:i:s');
+    $this->date = dbtime();
     $this->save();
   }
 
@@ -359,8 +359,8 @@ class VT_Entry extends BaseModel
 
   public function votes($start_date, $end_date)
   {
-    $start_date = date('Y-m-d', strtotime($start_date));
-    $end_date = date('Y-m-d', strtotime($end_date));
+    $start_date = dbdate(strtotime($start_date));
+    $end_date = dbdate(strtotime($end_date));
     $index = '_votes_'.$start_date.'_'.$end_date.'_'.$this->id;
     if( !isset($this->_custom_vars[$index]) )
     {
@@ -376,8 +376,8 @@ class VT_Entry extends BaseModel
       $source_name = $source;
     else
       $source_name = $source->source;
-    $start_date = date('Y-m-d', strtotime($start_date));
-    $end_date = date('Y-m-d', strtotime($end_date));
+    $start_date = dbdate(strtotime($start_date));
+    $end_date = dbdate(strtotime($end_date));
     $ci = &get_instance();
     $index = '_feedback_points_'.$start_date.'_'.$end_date.'_'.$this->id.'_'.$source_name;
     if( !isset($this->_custom_vars[$index]) )
@@ -508,7 +508,7 @@ class VT_Entry extends BaseModel
     }
     else
     {
-      return date('Y-m-d', strtotime('-30 days'));
+      return dbdate(strtotime('-30 days'));
     }
   }
 
@@ -525,7 +525,7 @@ class VT_Entry extends BaseModel
     }
     else
     {
-      return date('Y-m-d', strtotime('-30 days'));
+      return dbdate(strtotime('-30 days'));
     }
   }
 
@@ -543,7 +543,7 @@ class VT_Entry extends BaseModel
     }
     else
     {
-      return date('Y-m-d', strtotime('-30 days'));
+      return dbdate(strtotime('-30 days'));
     }
   }
 
@@ -557,14 +557,14 @@ class VT_Entry extends BaseModel
   {
     $ci = &get_instance();
     $ci->load->model('country', 'country', true);
-    
+
     $lastDate = $this->getLastAvailableViewsDate();
     foreach( $data as $row )
     {
 
       if( $row['Views'] > 0 && strtotime($row['Date']) > strtotime($lastDate) )
       {
-        
+
         $ci->country->readByCode( $row['Region'] );
         if( !$ci->country->exists() )
         {
@@ -580,9 +580,9 @@ class VT_Entry extends BaseModel
   {
     $client_bonus_id = null;
     if( isset($start_date) )
-      $start_date = date('Y-m-d', strtotime($start_date));
+      $start_date = dbdate(strtotime($start_date));
     if( isset($end_date) )
-      $end_date = date('Y-m-d', strtotime($end_date));
+      $end_date = dbdate(strtotime($end_date));
     if( isset($client_bonus) )
       $client_bonus_id = $client_bonus->id;
     $index = '_views_'.$start_date.'_'.$end_date.'_'.$this->id.'_'.$client_bonus_id;
@@ -607,9 +607,9 @@ class VT_Entry extends BaseModel
     $source_type_id = null;
     $client_bonus_id = null;
     if( isset($start_date) )
-      $start_date = date('Y-m-d', strtotime($start_date));
+      $start_date = dbdate(strtotime($start_date));
     if( isset($end_date) )
-      $end_date = date('Y-m-d', strtotime($end_date));
+      $end_date = dbdate(strtotime($end_date));
     if( isset($source_type) )
       $source_type_id = $source_type->id;
     if( isset($client_bonus) )
@@ -644,8 +644,8 @@ class VT_Entry extends BaseModel
 
   public function viewPoints($start_date, $end_date, $source = 'total', $countries = null)
   {
-    $start_date = date('Y-m-d', strtotime($start_date));
-    $end_date = date('Y-m-d', strtotime($end_date));
+    $start_date = dbdate(strtotime($start_date));
+    $end_date = dbdate(strtotime($end_date));
     $ci = &get_instance();
     $source_name = is_string($source) ? $source : $source->source;
     $client_bonus_only = false;
@@ -719,8 +719,8 @@ class VT_Entry extends BaseModel
 
   public function bonusPoints($start_date, $end_date, $type = null)
   {
-    $start_date = date('Y-m-d', strtotime($start_date));
-    $end_date = date('Y-m-d', strtotime($end_date));
+    $start_date = dbdate(strtotime($start_date));
+    $end_date = dbdate(strtotime($end_date));
     $index = '_bonus_points_'.$start_date.'_'.$end_date.'_'.$this->id.'_'.$type;
     if( !isset($this->_custom_vars[$index]) )
     {
@@ -762,8 +762,8 @@ class VT_Entry extends BaseModel
       $source_name = $source;
     else
       $source_name = $source->source;
-    $start_date = date('Y-m-d', strtotime($start_date));
-    $end_date = date('Y-m-d', strtotime($end_date));
+    $start_date = dbdate(strtotime($start_date));
+    $end_date = dbdate(strtotime($end_date));
     $index = '_social_points_'.$start_date.'_'.$end_date.'_'.$this->id.'_'.$source_name;
     if( !isset($this->_custom_vars[$index]) )
     {
@@ -819,7 +819,7 @@ class VT_Entry extends BaseModel
   {
     if( count( $url ) > 0 )
     {
-      $today = date('Y-m-d H:i:s', strtotime('Today Midnight'));
+      $today = dbtime(strtotime('Today Midnight'));
       $todays_count = $this->db->where( array('type'=>$type->id, 'url_id'=>$url->id, 'date'=>$today))->get('vt_entry_url_shares')->row();
       if ($todays_count)
         $this->db->where( array('id'=>$todays_count->id) )->update('vt_entry_url_shares', array('count'=>($todays_count->count+1)));

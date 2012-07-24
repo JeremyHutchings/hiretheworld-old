@@ -1,4 +1,4 @@
-<?php  if ( ! defined('BASEPATH')) exit('No direct script access allowed');
+<?php if (!defined('BASEPATH')) exit('No direct script access allowed');
 /**
  * CodeIgniter
  *
@@ -80,7 +80,7 @@
     {
         get_config(array('subclass_prefix' => $assign_to_config['subclass_prefix']));
     }
-    
+
 /*
  * ------------------------------------------------------
  *  Set a liberal script execution time limit
@@ -97,9 +97,9 @@
  * ------------------------------------------------------
  */
     $BM =& load_class('Benchmark', 'core');
-    
+
     $GLOBALS['BM'] =& $BM;
-    
+
     $BM->mark('total_execution_time_start');
     $BM->mark('loading_time:_base_classes_start');
 
@@ -109,7 +109,7 @@
  * ------------------------------------------------------
  */
     $EXT =& load_class('Hooks', 'core');
-    
+
     $GLOBALS['EXT'] =& $EXT;
 
 /*
@@ -125,7 +125,7 @@
  * ------------------------------------------------------
  */
     $CFG =& load_class('Config', 'core');
-    
+
     $GLOBALS['CFG'] =& $CFG;
 
     // Do we have any manually set config items in the index.php file?
@@ -146,7 +146,7 @@
  *
  */
     $UNI =& load_class('Utf8', 'core');
-    
+
     $GLOBALS['UNI'] =& $UNI;
 
 /*
@@ -164,9 +164,9 @@
  */
     $RTR =& load_class('Router', 'core');
     $GLOBALS['URI'] =& $RTR;
-    
+
     $RTR->_set_routing();
-    
+
     // Set any routing overrides that may exist in the main index file
     if (isset($routing))
     {
@@ -225,14 +225,14 @@
     {
         return CI_Controller::get_instance();
     }
-    
+
     if (file_exists(APPPATH.'core/'.$CFG->config['subclass_prefix'].'Controller'.EXT))
     {
         require APPPATH.'core/'.$CFG->config['subclass_prefix'].'Controller'.EXT;
     }
-    
+
     if (defined('CIUnit') === false) {
-        
+
         // Load the local application controller
         // Note: The Router class automatically validates the controller path using the router->_validate_request().
         // If this include fails it means that the default controller in the Routes.php file is not resolving to something valid.
@@ -240,12 +240,12 @@
         {
             show_error('Unable to load your default controller. Please make sure the controller specified in your Routes.php file is valid.');
         }
-        
+
         include(APPPATH.'controllers/'.$RTR->fetch_directory().$RTR->fetch_class().EXT);
-        
+
         // Set a mark point for benchmarking
         $BM->mark('loading_time:_base_classes_end');
-        
+
         /*
          * ------------------------------------------------------
          *  Security check
@@ -281,9 +281,9 @@
         // Mark a start point so we can benchmark the controller
         $BM->mark('controller_execution_time_( '.$class.' / '.$method.' )_start');
 
-        $CI = new $class();
+        $ci = new $class();
 
-        $GLOBALS['CI'] =& $CI;
+        $GLOBALS['CI'] =& $ci;
 
         /*
          * ------------------------------------------------------
@@ -298,22 +298,22 @@
          * ------------------------------------------------------
          */
         // Is there a "remap" function? If so, we call it instead
-        if (method_exists($CI, '_remap'))
+        if (method_exists($ci, '_remap'))
         {
-            $CI->_remap($method, array_slice($URI->rsegments, 2));
+            $ci->_remap($method, array_slice($URI->rsegments, 2));
         }
         else
         {
             // is_callable() returns TRUE on some versions of PHP 5 for private and protected
             // methods, so we'll use this workaround for consistent behavior
-            if ( ! in_array(strtolower($method), array_map('strtolower', get_class_methods($CI))))
+            if ( ! in_array(strtolower($method), array_map('strtolower', get_class_methods($ci))))
             {
                 show_404("{$class}/{$method}");
             }
 
             // Call the requested method.
             // Any URI segments present (besides the class/function) will be passed to the method for convenience
-            call_user_func_array(array(&$CI, $method), array_slice($URI->rsegments, 2));
+            call_user_func_array(array(&$ci, $method), array_slice($URI->rsegments, 2));
         }
 
 
@@ -343,17 +343,17 @@
          * ------------------------------------------------------
          */
         $EXT->_call_hook('post_system');
-        
+
     }
-    
+
     /*
      * ------------------------------------------------------
      *  Close the DB connection if one exists
      * ------------------------------------------------------
      */
-    if (class_exists('CI_DB') AND isset($CI->db))
+    if (class_exists('CI_DB') AND isset($ci->db))
     {
-        $CI->db->close();
+        $ci->db->close();
     }
 
 /* End of file CodeIgniter.php */

@@ -18,7 +18,7 @@
           <div class="number">3</div>
           <span>Upload Your Video</span>
         </a>
-      <? endif ?>      
+      <? endif ?>
       <? //--- DISABLED FOR MENSHEALTH --------?>
         <? /* if ( $contest->allowPitches() ): ?>
           <a href="<?= site_url('viral-contests/contests/submit-pitch/'.$contest->id) ?>" class="action submit-pitch last"><span class="upload align-left">submit<br/>pitch</span></a>

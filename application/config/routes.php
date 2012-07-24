@@ -1,4 +1,4 @@
-<?php  if ( ! defined('BASEPATH')) exit('No direct script access allowed');
+<?php if (!defined('BASEPATH')) exit('No direct script access allowed');
 /*
 | -------------------------------------------------------------------------
 | URI ROUTING
@@ -164,6 +164,8 @@ $route['skill/(:any)'] = "scalable_content/createPage/skill/$1";
 $route['freelance/related/(:any)'] = "scalable_content/createPage/keyword/$1";
 $route['freelancers/(:any)'] = "scalable_content/createPage/niche/$1";
 $route['skills'] = "scalable_content";
+
+$route['design-contests/(:any)'] = "scalable_content/contestPage/$1";
 
 $route['referrals/(:num)/(:any)'] = 'referrals/referralLink/$1/$2';
 

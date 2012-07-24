@@ -56,10 +56,10 @@ class Renderer extends Abstract_Renderer {
    * @var array
    */
   protected $_renderers;
-    
+
   /**
    * Advance the canvas to the next page
-   */  
+   */
   function new_page() {
     $this->_canvas->new_page();
   }
@@ -69,18 +69,18 @@ class Renderer extends Abstract_Renderer {
    *
    * @param Frame $frame the frame to render
    */
-  function render(Frame $frame) {    
+  function render(Frame $frame) {
     global $_dompdf_debug;
 
     if ( $_dompdf_debug ) {
       echo $frame;
       flush();
-    }                      
+    }
 
     $display = $frame->get_style()->display;
-    
+
     switch ($display) {
-      
+
     case "block":
     case "inline-block":
     case "table":
@@ -109,10 +109,10 @@ class Renderer extends Abstract_Renderer {
     case "-dompdf-image":
       $this->_render_frame("image", $frame);
       break;
-      
+
     case "none":
       $node = $frame->get_node();
-          
+
       if ( $node->nodeName == "script" &&
            ( $node->getAttribute("type") == "text/php" ||
              $node->getAttribute("language") == "php" ) ) {
@@ -122,7 +122,7 @@ class Renderer extends Abstract_Renderer {
 
       // Don't render children, so skip to next iter
       return;
-      
+
     default:
       break;
 
@@ -144,7 +144,7 @@ class Renderer extends Abstract_Renderer {
   protected function _render_frame($type, $frame) {
 
     if ( !isset($this->_renderers[$type]) ) {
-      
+
       switch ($type) {
       case "block":
         $this->_renderers["block"] = new Block_Renderer($this->_dompdf);
@@ -161,7 +161,7 @@ class Renderer extends Abstract_Renderer {
       case "image":
         $this->_renderers["image"] = new Image_Renderer($this->_dompdf);
         break;
-      
+
       case "table-cell":
         $this->_renderers["table-cell"] = new Table_Cell_Renderer($this->_dompdf);
         break;
@@ -176,7 +176,7 @@ class Renderer extends Abstract_Renderer {
 
       }
     }
-    
+
     $this->_renderers[$type]->render($frame);
 
   }

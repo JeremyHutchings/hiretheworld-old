@@ -179,17 +179,18 @@ class Comment extends BaseModel
    * @param {mixed} $source : either the id or the projectwinner object
    * @param string $user_type : Must be set to 'provider' or 'client'
    */
-  public function feedbackComments($source, $site, $user_type = 'client')
+  public static function feedbackComments($source, $site, $user_type = 'client')
   {
     if (!isset($source)) return null;
 
     if (is_object($source)) $source_id = $source->id;
     else $source_id = $source;
 
-    return $this->db->join($user_type.'_comments', $user_type.'_comments.comment_id = comments.id')
-                ->where($user_type.'_comments.source_id', $source_id)
-                ->where($user_type.'_comments.site', $site)
-                ->get('comments')->row();
+    $ci = &get_instance();
+    return $ci->db->join($user_type.'_comments', $user_type.'_comments.comment_id = comments.id')
+              ->where($user_type.'_comments.source_id', $source_id)
+              ->where($user_type.'_comments.site', $site)
+              ->get('comments')->row();
   }
 
   /**
@@ -207,7 +208,7 @@ class Comment extends BaseModel
     $index = '_file_'.$this->id;
     if( !isset($this->_custom_vars[$index]) )
     {
-      $ci = & get_instance();
+      $ci = &get_instance();
       $file = $ci->load->model_temp('file');
       $files = $file->get( array('source_id' => $this->id, 'type' => $file->type('cf')->id, 'deleted'=>0) );
       $this->_custom_vars[$index] = $files;

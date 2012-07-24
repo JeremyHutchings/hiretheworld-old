@@ -9,8 +9,8 @@
  */
 
 // job model depends on the BaseProject model
-$CI = & get_instance();
-$CI->load->model_only('BaseProject');
+$ci = &get_instance();
+$ci->load->model_only('BaseProject');
 
 class Job extends BaseProject
 {
@@ -227,12 +227,12 @@ class Job extends BaseProject
     // Dates and Search
     if ( isset($conditions['date_from']) )
     {
-      $conditions['date(fr_jobs.publish_date) >= '] = date('Y-m-d', strtotime($conditions['date_from']));
+      $conditions['date(fr_jobs.publish_date) >= '] = dbdate(strtotime($conditions['date_from']));
       unset($conditions['date_from']);
     }
     if ( isset($conditions['date_to']) )
     {
-      $conditions['date(fr_jobs.publish_date) <= '] = date('Y-m-d', strtotime($conditions['date_to']));
+      $conditions['date(fr_jobs.publish_date) <= '] = dbdate(strtotime($conditions['date_to']));
       unset($conditions['date_to']);
     }
     if ( isset($conditions['search']) )
@@ -455,7 +455,7 @@ class Job extends BaseProject
     if( !empty($pending_job_ids) )
       $this->db->where_not_in('id', $pending_job_ids);
 
-    return $this->db->where('expiry_date <=', date('Y-m-d H:i:s', strtotime("+3 day")))->where('expiry_date >=', date('Y-m-d H:i:s'))->where('close_date', null)->where('status', 4)->get($this->_table)->result();
+    return $this->db->where('expiry_date <=', dbtime(strtotime("+3 day")))->where('expiry_date >=', dbtime())->where('close_date', null)->where('status', 4)->get($this->_table)->result();
   }
 
 
@@ -475,7 +475,7 @@ class Job extends BaseProject
     if( !empty($pending_job_ids) )
       $this->db->where_not_in('id', $pending_job_ids);
 
-    return $this->db->where('expiry_date <=', date('Y-m-d H:i:s'))->where('close_date', null)->where('status', 4)->get($this->_table)->result();
+    return $this->db->where('expiry_date <=', dbtime())->where('close_date', null)->where('status', 4)->get($this->_table)->result();
   }
 
   /**
@@ -593,7 +593,7 @@ class Job extends BaseProject
     $index = '_file_'.$this->id;
     if( !isset($this->_custom_vars[$index]) )
     {
-      $ci = & get_instance();
+      $ci = &get_instance();
       $file = $ci->load->model_temp('file');
       $files = $file->get( array('source_id' => $this->id, 'type' => $file->type('fjpf')->id, 'deleted' => 0) );
       $this->_custom_vars[$index] = $files;
@@ -696,12 +696,12 @@ class Job extends BaseProject
     $user_id = self::checkId($user);
     $index = '_job_application_'.$this->id.'_'.$user_id;
 
-    $CI= & get_instance();
-    $CI->load->model('contract', $index, true);
+    $ci = &get_instance();
+    $ci->load->model('contract', $index, true);
 
-    if( $user_id ) $CI->$index->read( array('provider_id' => $user_id, 'job_id' => $this->id) );
+    if( $user_id ) $ci->$index->read( array('provider_id' => $user_id, 'job_id' => $this->id) );
 
-    return $CI->$index;
+    return $ci->$index;
   }
 
   /**
@@ -718,9 +718,9 @@ class Job extends BaseProject
     $index = '_assignments_'.$this->id . '_' . $status;
     if( !isset($this->_custom_vars[$index]) )
     {
-      $CI = &get_instance();
-      $CI->load->model('assignment', 'assignment', true);
-      $this->_custom_vars[$index] = $CI->assignment->get(array('job_id' => $this->id, 'status' => $status));
+      $ci = &get_instance();
+      $ci->load->model('assignment', 'assignment', true);
+      $this->_custom_vars[$index] = $ci->assignment->get(array('job_id' => $this->id, 'status' => $status));
     }
 
     return $this->_custom_vars[$index];
@@ -740,9 +740,9 @@ class Job extends BaseProject
     $index = '_number_of_assignments_'.$this->id . '_' . $status;
     if( !isset($this->_custom_vars[$index]) )
     {
-      $CI = &get_instance();
-      $CI->load->model('assignment', 'assignment', true);
-      $this->_custom_vars[$index] = $CI->assignment->count(array('job_id' => $this->id, 'status' => $status));
+      $ci = &get_instance();
+      $ci->load->model('assignment', 'assignment', true);
+      $this->_custom_vars[$index] = $ci->assignment->count(array('job_id' => $this->id, 'status' => $status));
     }
 
     return $this->_custom_vars[$index];
@@ -881,7 +881,7 @@ class Job extends BaseProject
   {
     if( !$this->exists() ) return 'No activity';
 
-    $now = date('Y-m-d H:i:s');
+    $now = dbtime();
 
     if( $this->status == self::$_STATUS['draft'] )
     {
@@ -1011,7 +1011,7 @@ class Job extends BaseProject
     if( $this->published() )
       $date = $this->publish_date;
     else
-      $date = date('Y-m-d H:i:s');
+      $date = dbtime();
 
     if( empty($state) and $this->owner()->address($date)->country()->code == 'CA' )
       $state = $this->owner()->address($date)->state;
@@ -1040,7 +1040,7 @@ class Job extends BaseProject
     if( $this->published() )
       $date = $this->publish_date;
     else
-      $date = date('Y-m-d H:i:s');
+      $date = dbtime();
 
     return parent::taxRate( $date, $state );
   }
@@ -1169,7 +1169,7 @@ class Job extends BaseProject
    */
   public function startsImmediately()
   {
-    return( empty( $this->estimated_start_date ) or (date('Y-m-d', strtotime($this->estimated_start_date)) == date('Y-m-d', strtotime($this->publish_date))) );
+    return( empty( $this->estimated_start_date ) or (dbdate(strtotime($this->estimated_start_date)) == dbdate(strtotime($this->publish_date))) );
   }
 
   /**
@@ -1196,82 +1196,6 @@ class Job extends BaseProject
     // Existing users can apply if their application wasn't rejected by the employer
     $candidate = $this->candidate($user_id);
     return( !$candidate->exists() or !$candidate->is('rejected') );
-  }
-
-  /*******************************************************************
-   * FEEDBACK AND RATINGS
-   *******************************************************************/
-  /**
-   * returns the feedback score for the given user on the current job
-   *
-   * @param {string} $userType : 'client' or 'provider'
-   *
-   * @return float
-   */
-  public function feedbackScore($userType)
-  {
-    $CI = &get_instance();
-    $CI->load->model('rating', 'rating', true);
-    if( $userType == 'client' or $userType == 'cl' )
-    {
-      return rating::score($this->owner_id, 0, $this->id);
-    }
-    //elseif ($userType == 'provider' or $userType == 'pr')
-    //{
-    //  return rating::score($this->provider_id, $this->id);
-    //}
-    else
-    {
-      return 0;
-    }
-  }
-
-  /**
-   * returns the detailed feedback score for the given user on the current project
-   *
-   * @param {id} $user_id :
-   *
-   * @return array
-   */
-  public function feedback( $user_id, $assignment_id )
-  {
-    if( !$this->exists() )
-      return false;
-    $CI = &get_instance();
-    $CI->load->model('htw_user', 'htw_user', true);
-    $CI->load->model('comment', 'comment', true);
-    $CI->load->model('assignment', 'assignment', true);
-    $CI->assignment->read($assignment_id);
-    $ratings = array();
-    if( $this->owner_id == $user_id )
-    {
-      $user_type = 'client';
-      $CI->htw_user->read($CI->assignment->provider_id);
-    }
-    else
-    {
-      $user_type = 'provider';
-      $CI->htw_user->read($CI->assignment->client()->id);
-    }
-    $rating = new stdClass();
-    $rating->user_name = $CI->htw_user->user_name;
-
-    $rating->score = rating::average(false, $user_id, null, $assignment_id, $this->id);
-
-    $rating->comment = $CI->comment->feedbackComments($assignment_id, config_item('sites')->freelance, $user_type);
-    if (is_object($rating->comment))
-      $rating->comment = $rating->comment->body; // extracting the comment string from the comment object
-    else $rating->comment = null;
-
-    $ratings[] = $rating;
-    unset($rating);
-    if ( count($ratings) < 1) // If no one has been hired for the job, this brings up an empty feedback display
-    {
-      $rating->score = 0;
-      $ratings[] = $rating;
-      unset($rating);
-    }
-    return $ratings;
   }
 
   /*******************************************************************
@@ -1313,10 +1237,10 @@ class Job extends BaseProject
     }
 
     if( $this->estimated_start_date and $this->estimated_start_date != '(null)' )
-      $this->estimated_start_date = date('Y-m-d', strtotime($this->estimated_start_date));
+      $this->estimated_start_date = dbdate(strtotime($this->estimated_start_date));
 
     // Last change date is now
-    $this->last_change_date = date('Y-m-d H:i:s');
+    $this->last_change_date = dbtime();
 
     return parent::save();
   }
@@ -1331,8 +1255,8 @@ class Job extends BaseProject
     $this->db->delete('fr_jobs_skills', array('job_id'=>$this->id));
     if( count($skills) > 0 )
     {
-      $CI = & get_instance();
-      $CI->load->model('skill', 'skill', true);
+      $ci = &get_instance();
+      $ci->load->model('skill', 'skill', true);
       $addedSkills = array();
 
       foreach( $skills as $skill )
@@ -1341,23 +1265,23 @@ class Job extends BaseProject
 
         if( $skill != '' && !in_array($skill, $addedSkills))
         {
-          $CI->skill->clear();
+          $ci->skill->clear();
           $existingSkill = $this->db->where('skill_url', Skill::generateURL($skill))->get('skills_and_subcategories')->row();
 
           if(!empty($existingSkill->name))
             $skill = $existingSkill->name;
 
-          $CI->skill->readByName( $skill );
-          if( !$CI->skill->exists() )
+          $ci->skill->readByName( $skill );
+          if( !$ci->skill->exists() )
           {
-            $CI->skill->name = ucfirst( $skill );
-            $CI->skill->setSkillURL();
-            $CI->skill->save();
+            $ci->skill->name = ucfirst( $skill );
+            $ci->skill->setSkillURL();
+            $ci->skill->save();
           }
-          $existingSkill = $this->db->select('skill_id')->where(array('skill_id' => $CI->skill->id, 'job_id' => $this->id))->get('fr_jobs_skills')->row();
+          $existingSkill = $this->db->select('skill_id')->where(array('skill_id' => $ci->skill->id, 'job_id' => $this->id))->get('fr_jobs_skills')->row();
           if(empty($existingSkill->skill_id))
           {
-            $this->db->insert('fr_jobs_skills', array('job_id'=>$this->id, 'skill_id'=>$CI->skill->id));
+            $this->db->insert('fr_jobs_skills', array('job_id'=>$this->id, 'skill_id'=>$ci->skill->id));
 
             $addedSkills[] = $skill;
           }
@@ -1383,12 +1307,12 @@ class Job extends BaseProject
       $this->status = self::$_STATUS['open'];
       $this->reviewed =  1;
       // Reset the publish and expiry dates to make up for moderation time
-      $this->expiry_date = date( 'Y-m-d H:i:s', strtotime('+'.self::$_EXPIRY_PERIOD.' days') );
-      $this->publish_date = date( 'Y-m-d H:i:s' );
+      $this->expiry_date = dbtime(strtotime('+'.self::$_EXPIRY_PERIOD.' days') );
+      $this->publish_date = dbtime();
 
       if( $this->save() )
       {
-        $ci = & get_instance();
+        $ci = &get_instance();
 
         $ci->load->model('contract');
         $ci->load->model('job');
@@ -1440,8 +1364,8 @@ class Job extends BaseProject
     if( !$this->exists() or $this->deleted or $this->is('draft') or $this->is('pending') ) return false;
 
     $this->status = self::$_STATUS['open'];
-    $this->expiry_date = date( 'Y-m-d H:i:s', strtotime('+'.self::$_EXPIRY_PERIOD.' days') );
-    $this->publish_date = date( 'Y-m-d H:i:s' );
+    $this->expiry_date = dbtime(strtotime('+'.self::$_EXPIRY_PERIOD.' days') );
+    $this->publish_date = dbtime();
     $this->close_date = '(null)';
     $expiry_log = $this->logClassMessage(self::$_LOG_TYPES['expiry_date_changed']);
     $this->save();
@@ -1498,7 +1422,7 @@ class Job extends BaseProject
     if( !$this->exists() or $this->deleted ) return false;
 
     $this->status = self::$_STATUS['closed'];
-    $this->close_date = date('Y-m-d H:i:s');
+    $this->close_date = dbtime();
 
     //Remove all the subscriptions to this job
     $this->load->model(array('Subscription', 'SystemLog'));
@@ -1593,7 +1517,7 @@ class Job extends BaseProject
     if( !is_numeric( $budget_type_id ) and !$this->exists() )
     {
       $this->status = self::$_STATUS['draft'];
-      $this->expiry_date = date('Y-m-d H:i:s', strtotime( '+ 12 days' ) );
+      $this->expiry_date = dbtime(strtotime( '+ 12 days' ) );
     }
     // init them to empty arrays
     $this->_budget_types = array();
@@ -1607,7 +1531,7 @@ class Job extends BaseProject
     if( isset($this->start_date) )
       $date = $this->start_date;
     else
-      $date = date('Y-m-d');
+      $date = dbdate();
 
     $this->_features = $this->db
       ->select('features_available.*')
@@ -1826,7 +1750,7 @@ class Job extends BaseProject
 
   public function logMessageList($messageType, $lastProcessed = null, $options = null)
   {
-    $ci = & get_instance();
+    $ci = &get_instance();
     $obj = $ci->load->model_temp('systemlog');
     $table = $obj->_table;
 
@@ -1851,7 +1775,7 @@ class Job extends BaseProject
 
   public function postJob()
   {
-    $ci = & get_instance();
+    $ci = &get_instance();
     $conditions['status'] = Job::$_STATUS['open'];
     $count = $ci->auth_user->numberOfJobsStarted($conditions);
 
