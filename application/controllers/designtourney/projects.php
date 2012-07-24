@@ -2338,7 +2338,7 @@ class Projects extends CI_Controller {
       $this->project_love->project_id = $project_id;
       $this->project_love->user = $user;
       $this->project_love->value = $unlike ? 0 : 1;
-      $this->project_love->date = date('Y-m-d H:i:s');
+      $this->project_love->date = dbtime();
       $result = $this->project_love->save();
 
       $loves =  Project_Love::projectLoves($project_id);

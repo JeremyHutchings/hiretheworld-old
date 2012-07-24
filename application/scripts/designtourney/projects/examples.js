@@ -34,46 +34,8 @@ $.Mason.prototype._reLayout = function( callback ) {
 // If this is true we will ignore other animations
 var animating = false;
 
-/**/
-$(function()
-{
 
-  $('#designs').imagesLoaded(function()
-  {
-    $('#designs').masonry(
-    {
-      itemSelector: '.design-wrapper',
-      columnWidth:  5,
-      isAnimated: true,
-      cornerStampSelector: '.filters'
-    });
-  });
-
-  $('#designs').infinitescroll(
-    {
-      navSelector  : "div.navigation",
-      nextSelector : "div.navigation a:first",
-      itemSelector : "#designs .design-wrapper"
-    },
-
-    function( newElements )
-    {
-      var $newElems = $( newElements ).css({ opacity: 0 });
-
-      $newElems.imagesLoaded(function()
-      {
-        $newElems.animate({ opacity: 1 });
-        $('#designs').masonry( 'appended', $newElems, true );
-
-        setTimeout(function()
-        {
-          $('#designs').masonry( 'reload' );
-        }, 1000);
-
-      });
-    });
-
-  function expandDesign(el)
+ function expandDesign(el)
   {
     if( animating )
       return;
@@ -260,6 +222,42 @@ $(function()
       animating = false;
     });
   }
+
+/**/
+$(function()
+{
+
+  $('#designs').imagesLoaded(function()
+  {
+    $('#designs').masonry(
+    {
+      itemSelector: '.design-wrapper',
+      columnWidth:  5,
+      isAnimated: true,
+      cornerStampSelector: '.filters'
+    });
+  });
+
+  $('#designs').infinitescroll(
+  {
+    navSelector  : "div.navigation",
+    nextSelector : "div.navigation a:first",
+    itemSelector : "#designs .design-wrapper"
+  }, function( newElements ) {
+    var $newElems = $( newElements ).css({ opacity: 0 });
+
+    $newElems.imagesLoaded(function()
+    {
+      $newElems.animate({ opacity: 1 });
+      $('#designs').masonry( 'appended', $newElems, true );
+
+      setTimeout(function()
+      {
+        $('#designs').masonry( 'reload' );
+      }, 1000);
+
+    });
+  });
 
   $('.design').live('click', function(ev)
   {

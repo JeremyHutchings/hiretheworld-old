@@ -12,6 +12,19 @@
       <?= form_label('Stationery Design', 'stationery') ?>
       <?= form_checkbox(array('name' => 'designs[]','id' => 'other','value' => 'other', 'checked' => in_array('17', $filter))) ?>
       <?= form_label('Other', 'other') ?>
+      <?php
+      /*
+        $data['assets']['share_ref'] = 'design-examples';
+        $data['assets']['share_link'] = site_url('designtourney/projects/examples');
+
+        // no spanning
+        $data['box_span'] = '';
+        $data['incentives_class'] = '';
+
+        $this->session->set_userdata('social_ref', 'design-examples');
+        $this->load->view('includes/social-widgets/social-widget-vert', $data);
+         */
+      ?>
     </div>
 
   <? foreach($projects as $project) : ?>

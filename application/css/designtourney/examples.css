@@ -3,6 +3,7 @@
   overflow: hidden;
 }
 */
+
 .design
 {
   margin: 10px;
@@ -21,12 +22,13 @@
 {
   background: #eee;
   float: right;
-  width: 250px;
+  width: 255px;
   margin: 10px 30px 10px 10px;
   box-shadow: 0 0 10px rgba(0,0,0,0.1);
   -moz-box-shadow: 0 0 10px rgba(0,0,0,0.1);
   -webkit-box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
   border: 1px solid #CCC;
+  height: 150px;
 }
 
 .view-btn
