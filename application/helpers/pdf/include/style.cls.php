@@ -134,7 +134,7 @@ class Style {
    * @var array
    */
   protected $_prop_cache;
-  
+
   /**
    * Font size of parent element in document tree.  Used for relative font
    * size resolution.
@@ -142,7 +142,7 @@ class Style {
    * @var float
    */
   protected $_parent_font_size; // Font size of parent element
-  
+
   // private members
   /**
    * True once the font size is resolved absolutely
@@ -150,7 +150,7 @@ class Style {
    * @var bool
    */
   private $__font_size_calculated; // Cache flag
-  
+
   /**
    * Class constructor
    *
@@ -161,12 +161,12 @@ class Style {
     $this->_stylesheet = $stylesheet;
     $this->_parent_font_size = null;
     $this->__font_size_calculated = false;
-    
+
     if ( !isset(self::$_defaults) ) {
-    
+
       // Shorthand
       $d =& self::$_defaults;
-    
+
       // All CSS 2.1 properties, and their default values
       $d["azimuth"] = "center";
       $d["background_attachment"] = "scroll";
@@ -337,14 +337,14 @@ class Style {
   function dispose() {
     unset($this->_stylesheet);
   }
-  
+
   /**
    * returns the {@link Stylesheet} this Style is associated with.
    *
    * @return Stylesheet
    */
   function get_stylesheet() { return $this->_stylesheet; }
-  
+
   /**
    * Converts any CSS length value into an absolute length in points.
    *
@@ -370,9 +370,9 @@ class Style {
     $ret = 0;
     foreach ($length as $l) {
 
-      if ( $l === "auto" ) 
+      if ( $l === "auto" )
         return "auto";
-      
+
       if ( $l === "none" )
         return "none";
 
@@ -381,7 +381,7 @@ class Style {
         $ret += $l;
         continue;
       }
-        
+
       if ( $l === "normal" ) {
         $ret += $ref_size;
         continue;
@@ -392,17 +392,17 @@ class Style {
         $ret += 0.5;
         continue;
       }
-      
+
       if ( $l === "medium" ) {
         $ret += 1.5;
         continue;
       }
-    
+
       if ( $l === "thick" ) {
         $ret += 2.5;
         continue;
       }
-      
+
       if ( ($i = mb_strpos($l, "pt"))  !== false ) {
         $ret += mb_substr($l, 0, $i);
         continue;
@@ -417,23 +417,23 @@ class Style {
         $ret += mb_substr($l, 0, $i) * $this->__get("font_size");
         continue;
       }
-      
+
       // FIXME: em:ex ratio?
       if ( ($i = mb_strpos($l, "ex"))  !== false ) {
         $ret += mb_substr($l, 0, $i) * $this->__get("font_size");
         continue;
       }
-      
+
       if ( ($i = mb_strpos($l, "%"))  !== false ) {
         $ret += mb_substr($l, 0, $i)/100 * $ref_size;
         continue;
       }
-      
+
       if ( ($i = mb_strpos($l, "in")) !== false ) {
         $ret += mb_substr($l, 0, $i) * 72;
         continue;
       }
-          
+
       if ( ($i = mb_strpos($l, "cm")) !== false ) {
         $ret += mb_substr($l, 0, $i) * 72 / 2.54;
         continue;
@@ -443,12 +443,12 @@ class Style {
         $ret += mb_substr($l, 0, $i) * 72 / 25.4;
         continue;
       }
-          
+
       if ( ($i = mb_strpos($l, "pc")) !== false ) {
         $ret += mb_substr($l, 0, $i) / 12;
         continue;
       }
-          
+
       // Bogus value
       $ret += $ref_size;
     }
@@ -456,7 +456,7 @@ class Style {
     return $ret;
   }
 
-  
+
   /**
    * Set inherited properties in this style using values in $parent
    *
@@ -466,21 +466,21 @@ class Style {
 
     // Set parent font size
     $this->_parent_font_size = $parent->get_font_size();
-    
+
     foreach (self::$_inherited as $prop) {
-      if ( !isset($this->_props[$prop]) && isset($parent->_props[$prop]) ) 
+      if ( !isset($this->_props[$prop]) && isset($parent->_props[$prop]) )
         $this->_props[$prop] = $parent->_props[$prop];
     }
-      
+
     foreach (array_keys($this->_props) as $prop) {
       if ( $this->_props[$prop] == "inherit" )
         $this->$prop = $parent->$prop;
     }
-          
+
     return $this;
   }
 
-  
+
   /**
    * Override properties in this style with those in $style
    *
@@ -490,10 +490,10 @@ class Style {
     $this->_props = array_merge($this->_props, $style->_props);
 
     if ( isset($style->_props["font_size"]) )
-      $this->__font_size_calculated = false;    
+      $this->__font_size_calculated = false;
   }
 
-  
+
   /**
    * Returns an array(r, g, b, "r"=> r, "g"=>g, "b"=>b, "hex"=>"#rrggbb")
    * based on the provided CSS colour value.
@@ -506,7 +506,7 @@ class Style {
       // Assume the array has the right format...
       // FIXME: should/could verify this.
       return $colour;
-    
+
     $r = 0;
     $g = 0;
     $b = 0;
@@ -591,7 +591,7 @@ class Style {
 
     case "transparent":
       return "transparent";
-      
+
     default:
 
       if ( mb_strlen($colour) == 4 && $colour{0} == "#" ) {
@@ -611,7 +611,7 @@ class Style {
         // rgb( r,g,b ) format
         $i = mb_strpos($colour, "(");
         $j = mb_strpos($colour, ")");
-        
+
         // Bad colour value
         if ($i === false || $j === false)
           return null;
@@ -620,11 +620,11 @@ class Style {
 
         if (count($triplet) != 3)
           return null;
-        
+
         foreach (array_keys($triplet) as $c) {
           $triplet[$c] = trim($triplet[$c]);
-          
-          if ( $triplet[$c]{mb_strlen($triplet[$c]) - 1} == "%" ) 
+
+          if ( $triplet[$c]{mb_strlen($triplet[$c]) - 1} == "%" )
             $triplet[$c] = round($triplet[$c] * 0.255);
         }
 
@@ -634,32 +634,32 @@ class Style {
         // Who knows?
         return null;
       }
-      
+
       // Clip to 0 - 1
       $r = $r < 0 ? 0 : ($r > 255 ? 255 : $r);
       $g = $g < 0 ? 0 : ($g > 255 ? 255 : $g);
       $b = $b < 0 ? 0 : ($b > 255 ? 255 : $b);
       break;
-      
+
     }
-    
+
     // Form array
     $arr = array(0 => $r / 0xff, 1 => $g / 0xff, 2 => $b / 0xff,
                  "r"=>$r / 0xff, "g"=>$g / 0xff, "b"=>$b / 0xff,
                  "hex" => sprintf("#%02X%02X%02X", $r, $g, $b));
     return $arr;
-      
+
   }
 
-  
+
   /**
    * Alias for {@link Style::munge_colour()}
    *
    * @param string $color
    * @return array
    */
-  function munge_color($color) { return $this->munge_colour($color); }  
-  
+  function munge_color($color) { return $this->munge_colour($color); }
+
 
   /**
    * PHP5 overloaded setter
@@ -677,31 +677,31 @@ class Style {
    *
    * @param string $prop  the property to set
    * @param mixed  $val   the value of the property
-   * 
+   *
    */
   function __set($prop, $val) {
     global $_dompdf_warnings;
 
     $prop = str_replace("-", "_", $prop);
     $this->_prop_cache[$prop] = null;
-    
+
     if ( !isset(self::$_defaults[$prop]) ) {
       $_dompdf_warnings[] = "'$prop' is not a valid CSS2 property.";
       return;
     }
-    
+
     if ( $prop !== "content" && is_string($val) && mb_strpos($val, "url") === false ) {
       $val = mb_strtolower(trim(str_replace(array("\n", "\t"), array(" "), $val)));
       $val = preg_replace("/([0-9]+) (pt|px|pc|em|ex|in|cm|mm|%)/S", "\\1\\2", $val);
     }
-    
+
     $method = "set_$prop";
 
     if ( method_exists($this, $method) )
       $this->$method($val);
-    else 
+    else
       $this->_props[$prop] = $val;
-    
+
   }
 
   /**
@@ -715,13 +715,13 @@ class Style {
    * @return mixed
    */
   function __get($prop) {
-    
-    if ( !isset(self::$_defaults[$prop]) ) 
+
+    if ( !isset(self::$_defaults[$prop]) )
       throw new DOMPDF_Exception("'$prop' is not a valid CSS2 property.");
 
     if ( isset($this->_prop_cache[$prop]) )
       return $this->_prop_cache[$prop];
-    
+
     $method = "get_$prop";
 
     // Fall back on defaults if property is not set
@@ -751,7 +751,7 @@ class Style {
 
     // Resolve font-weight
     $weight = $this->__get("font_weight");
-    
+
     if ( is_numeric($weight) ) {
 
       if ( $weight < 700 )
@@ -778,7 +778,7 @@ class Style {
       $subtype = "italic";
     else
       $subtype = "normal";
-    
+
     // Resolve the font family
     $families = explode(",", $this->_props["font_family"]);
     reset($families);
@@ -791,30 +791,30 @@ class Style {
         return $font;
     }
     throw new DOMPDF_Exception("Unable to find a suitable font replacement for: '" . $this->_props["font_family"] ."'");
-    
+
   }
 
   /**
    * Returns the resolved font size, in points
    *
-   * @link http://www.w3.org/TR/CSS21/fonts.html#propdef-font-size   
+   * @link http://www.w3.org/TR/CSS21/fonts.html#propdef-font-size
    * @return float
    */
   function get_font_size() {
 
     if ( $this->__font_size_calculated )
       return $this->_props["font_size"];
-    
+
     if ( !isset($this->_props["font_size"]) )
       $fs = self::$_defaults["font_size"];
-    else 
+    else
       $fs = $this->_props["font_size"];
-    
+
     if ( !isset($this->_parent_font_size) )
       $this->_parent_font_size = self::$default_font_size;
-    
+
     switch ($fs) {
-      
+
     case "xx-small":
       $fs = 3/5 * $this->_parent_font_size;
       break;
@@ -850,16 +850,16 @@ class Style {
     }
 
     // Ensure relative sizes resolve to something
-    if ( ($i = mb_strpos($fs, "em")) !== false ) 
+    if ( ($i = mb_strpos($fs, "em")) !== false )
       $fs = mb_substr($fs, 0, $i) * $this->_parent_font_size;
 
-    else if ( ($i = mb_strpos($fs, "ex")) !== false ) 
+    else if ( ($i = mb_strpos($fs, "ex")) !== false )
       $fs = mb_substr($fs, 0, $i) * $this->_parent_font_size;
 
     else
       $fs = $this->length_in_pt($fs);
 
-    $this->_props["font_size"] = $fs;    
+    $this->_props["font_size"] = $fs;
     $this->__font_size_calculated = true;
     return $this->_props["font_size"];
 
@@ -884,9 +884,9 @@ class Style {
     if ( $this->_props["line_height"] === "normal" )
       return self::$default_line_height * $this->get_font_size();
 
-    if ( is_numeric($this->_props["line_height"]) ) 
+    if ( is_numeric($this->_props["line_height"]) )
       return $this->length_in_pt( $this->_props["line_height"] . "%", $this->get_font_size());
-    
+
     return $this->length_in_pt( $this->_props["line_height"], $this->get_font_size() );
   }
 
@@ -914,7 +914,7 @@ class Style {
   function get_background_color() {
     return $this->munge_color( $this->_props["background_color"] );
   }
-  
+
   /**
    * Returns the background position as an array
    *
@@ -925,7 +925,7 @@ class Style {
    * @return array
    */
   function get_background_position() {
-    
+
     $tmp = explode(" ", $this->_props["background_position"]);
 
     switch ($tmp[0]) {
@@ -962,26 +962,26 @@ class Style {
       case "left":
         $x = "0%";
         break;
-        
+
       case "right":
         $x = "100%";
         break;
-        
+
       case "top":
         $y = "0%";
         break;
-        
+
       case "bottom":
         $y = "100%";
         break;
-        
+
       case "center":
         if ( $tmp[0] == "left" || $tmp[0] == "right" || $tmp[0] == "center" )
           $y = "50%";
         else
           $x = "50%";
         break;
-        
+
       default:
         $y = $tmp[1];
         break;
@@ -1000,8 +1000,8 @@ class Style {
     return array( 0 => $x, "x" => $x,
                   1 => $y, "y" => $y );
   }
-           
-        
+
+
   /**#@+
    * Returns the border colour as an array
    *
@@ -1012,7 +1012,7 @@ class Style {
    */
   function get_border_top_color() {
     if ( $this->_props["border_top_color"] === "" )
-      $this->_props["border_top_color"] = $this->__get("color");    
+      $this->_props["border_top_color"] = $this->__get("color");
     return $this->munge_color($this->_props["border_top_color"]);
   }
 
@@ -1033,22 +1033,22 @@ class Style {
       $this->_props["border_left_color"] = $this->__get("color");
     return $this->munge_color($this->_props["border_left_color"]);
   }
-  
+
   /**#@-*/
 
  /**#@+
    * Returns the border width, as it is currently stored
    *
    * @link http://www.w3.org/TR/CSS21/box.html#border-width-properties
-   * @return float|string   
+   * @return float|string
    */
   function get_border_top_width() {
     $style = $this->__get("border_top_style");
     return $style !== "none" && $style !== "hidden" ? $this->length_in_pt($this->_props["border_top_width"]) : 0;
   }
-  
+
   function get_border_right_width() {
-    $style = $this->__get("border_right_style");    
+    $style = $this->__get("border_right_style");
     return $style !== "none" && $style !== "hidden" ? $this->length_in_pt($this->_props["border_right_width"]) : 0;
   }
 
@@ -1098,7 +1098,7 @@ class Style {
    */
   protected function _get_border($side) {
     $color = $this->__get("border_" . $side . "_color");
-    
+
     return $this->__get("border_" . $side . "_width") . " " .
       $this->__get("border_" . $side . "_style") . " " . $color["hex"];
   }
@@ -1131,13 +1131,13 @@ class Style {
   function get_border_spacing() {
     return explode(" ", $this->_props["border_spacing"]);
   }
-  
-  
+
+
   /**
    * Sets colour
    *
    * The colour parameter can be any valid CSS colour value
-   *   
+   *
    * @link http://www.w3.org/TR/CSS21/colors.html#propdef-color
    * @param string $colour
    */
@@ -1146,7 +1146,7 @@ class Style {
 
     if ( is_null($col) )
       $col = self::$_defaults["color"];
-    
+
     $this->_props["color"] = $col["hex"];
   }
 
@@ -1160,7 +1160,7 @@ class Style {
     $col = $this->munge_colour($colour);
     if ( is_null($col) )
       $col = self::$_defaults["background_color"];
-    
+
     $this->_props["background_color"] = is_array($col) ? $col["hex"] : $col;
   }
 
@@ -1201,7 +1201,7 @@ class Style {
     $this->__font_size_calculated = false;
     $this->_props["font_size"] = $size;
   }
-  
+
   /**#@+
    * Sets page break properties
    *
@@ -1222,7 +1222,7 @@ class Style {
     $this->_props["page_break_after"] = $break;
   }
   /**#@-*/
-    
+
   //........................................................................
 
   /**#@+
@@ -1246,7 +1246,7 @@ class Style {
   function set_margin_left($val) {
     $this->_props["margin_left"] = str_replace("none", "0px", $val);
   }
-  
+
   function set_margin($val) {
     $val = str_replace("none", "0px", $val);
     $margins = explode(" ", $val);
@@ -1267,7 +1267,7 @@ class Style {
       $this->_props["margin_right"] = $margins[1];
       $this->_props["margin_left"] = $margins[1];
       break;
-        
+
     case 3:
       $this->_props["margin_top"] = $margins[0];
       $this->_props["margin_right"] = $margins[1];
@@ -1287,10 +1287,10 @@ class Style {
     }
 
     $this->_props["margin"] = $val;
-    
+
   }
   /**#@-*/
-     
+
 
   /**#@+
    * Sets the padding size
@@ -1334,7 +1334,7 @@ class Style {
       $this->_props["padding_right"] = $paddings[1];
       $this->_props["padding_left"] = $paddings[1];
       break;
-        
+
     case 3:
       $this->_props["padding_top"] = $paddings[0];
       $this->_props["padding_right"] = $paddings[1];
@@ -1368,7 +1368,7 @@ class Style {
     $arr = explode(" ", $border_spec);
 
     // FIXME: handle partial values
-    
+
     $p = "border_" . $side;
     $p_width = $p . "_width";
     $p_style = $p . "_style";
@@ -1401,7 +1401,7 @@ class Style {
   function set_border_right($val) { $this->_set_border("right", $val); }
   function set_border_bottom($val) { $this->_set_border("bottom", $val); }
   function set_border_left($val) { $this->_set_border("left", $val); }
-  
+
   function set_border($val) {
     $this->_set_border("top", $val);
     $this->_set_border("right", $val);
@@ -1429,7 +1429,7 @@ class Style {
       $this->_props["border_right_width"] = $arr[1];
       $this->_props["border_left_width"] = $arr[1];
       break;
-        
+
     case 3:
       $this->_props["border_top_width"] = $arr[0];
       $this->_props["border_right_width"] = $arr[1];
@@ -1450,11 +1450,11 @@ class Style {
 
     $this->_props["border_width"] = $val;
   }
-  
+
   function set_border_color($val) {
-    
+
     $arr = explode(" ", $val);
-    
+
     switch (count($arr)) {
 
     case 1:
@@ -1471,7 +1471,7 @@ class Style {
       $this->_props["border_right_color"] = $arr[1];
       $this->_props["border_left_color"] = $arr[1];
       break;
-        
+
     case 3:
       $this->_props["border_top_color"] = $arr[0];
       $this->_props["border_right_color"] = $arr[1];
@@ -1513,7 +1513,7 @@ class Style {
       $this->_props["border_right_style"] = $arr[1];
       $this->_props["border_left_style"] = $arr[1];
       break;
-        
+
     case 3:
       $this->_props["border_top_style"] = $arr[0];
       $this->_props["border_right_style"] = $arr[1];
@@ -1535,13 +1535,13 @@ class Style {
     $this->_props["border_style"] = $val;
   }
   /**#@-*/
-     
+
 
   /**
    * Sets the border spacing
    *
    * @link http://www.w3.org/TR/CSS21/box.html#border-properties
-   * @param float $val   
+   * @param float $val
    */
   function set_border_spacing($val) {
 
@@ -1560,7 +1560,7 @@ class Style {
    * @param $val
    */
   function set_list_style_image($val) {
-    
+
     // Strip url(' ... ') from url values
     if ( mb_strpos($val, "url") !== false ) {
       $val = preg_replace("/url\(['\"]?([^'\")]+)['\"]?\)/","\\1", trim($val));
@@ -1570,7 +1570,7 @@ class Style {
 
     $this->_props["list_style_image"] = $val;
   }
-  
+
   /**
    * Sets the list style
    *
@@ -1589,7 +1589,7 @@ class Style {
                    "lower-alpha", "upper-alpha", "none");
 
     $positions = array("inside", "outside");
-    
+
     foreach ($arr as $value) {
       if ( mb_strpos($value, "url") !== false ) {
         $this->set_list_style_image($value);

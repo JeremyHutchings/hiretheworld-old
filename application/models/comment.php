@@ -208,7 +208,7 @@ class Comment extends BaseModel
     $index = '_file_'.$this->id;
     if( !isset($this->_custom_vars[$index]) )
     {
-      $ci = & get_instance();
+      $ci = &get_instance();
       $file = $ci->load->model_temp('file');
       $files = $file->get( array('source_id' => $this->id, 'type' => $file->type('cf')->id, 'deleted'=>0) );
       $this->_custom_vars[$index] = $files;

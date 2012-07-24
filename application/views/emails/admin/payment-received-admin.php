@@ -3,10 +3,10 @@
     <? foreach ($paying_users as $user => $current_payment): ?>
       <h3>Payment Received from <a href="<?= site_url('profile/'.$user) ?>"><?= $user ?></a></h3>
       <p>
-        Payment of <?= money($current_payment['amount']); ?> came in:	
+        Payment of <?= money($current_payment['amount']); ?> came in:
       </p>
       <? if( isset( $current_payment['balance_credit'] ) and $current_payment['balance_credit'] > 0 ): ?>
-        <? 
+        <?
           if( $current_payment['balance_credit'] > $current_payment['amount'] )
             $current_payment['balance_credit'] = $current_payment['amount'];
         ?>

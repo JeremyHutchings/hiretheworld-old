@@ -252,7 +252,7 @@ if (!class_exists("ApiError", FALSE)) {
 /**
  * The API error base class that provides details about an error that occurred
  * while processing a service request.
- * 
+ *
  * <p>The OGNL field path is provided for parsers to identify the request data
  * element that may have caused the error.</p>
  * @package GoogleApiAdsAdWords
@@ -1089,7 +1089,7 @@ class CriterionUserListMembershipStatus {
 if (!class_exists("getCarrierCriterion", FALSE)) {
 /**
  * Returns a list of all carrier criteria.
- * 
+ *
  * @return A list of carriers.
  * @throws ApiException when there is at least one error with the request.
  * @package GoogleApiAdsAdWords
@@ -1119,7 +1119,7 @@ class getCarrierCriterion {
 
 if (!class_exists("getCarrierCriterionResponse", FALSE)) {
 /**
- * 
+ *
  * @package GoogleApiAdsAdWords
  * @subpackage v201109
  */
@@ -1155,7 +1155,7 @@ class getCarrierCriterionResponse {
 if (!class_exists("getLanguageCriterion", FALSE)) {
 /**
  * Returns a list of all language criteria.
- * 
+ *
  * @return A list of languages.
  * @throws ApiException when there is at least one error with the request.
  * @package GoogleApiAdsAdWords
@@ -1185,7 +1185,7 @@ class getLanguageCriterion {
 
 if (!class_exists("getLanguageCriterionResponse", FALSE)) {
 /**
- * 
+ *
  * @package GoogleApiAdsAdWords
  * @subpackage v201109
  */
@@ -2444,7 +2444,7 @@ class ConstantDataService extends AdWordsSoapClient {
 
   /**
    * Returns a list of all carrier criteria.
-   * 
+   *
    * @return A list of carriers.
    * @throws ApiException when there is at least one error with the request.
    */
@@ -2457,7 +2457,7 @@ class ConstantDataService extends AdWordsSoapClient {
 
   /**
    * Returns a list of all language criteria.
-   * 
+   *
    * @return A list of languages.
    * @throws ApiException when there is at least one error with the request.
    */

@@ -48,15 +48,15 @@
 class Table_Row_Positioner extends Positioner {
 
   function __construct(Frame_Decorator $frame) { parent::__construct($frame); }
-  
+
   //........................................................................
 
   function position() {
 
-    $cb = $this->_frame->get_containing_block();    
+    $cb = $this->_frame->get_containing_block();
     $p = $this->_frame->get_prev_sibling();
 
-    if ( $p ) 
+    if ( $p )
       $y = $p->get_position("y") + $p->get_margin_height();
 
     else

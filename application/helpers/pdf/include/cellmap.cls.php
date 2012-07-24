@@ -344,7 +344,7 @@ class Cellmap {
   //........................................................................
 
   function add_frame(Frame $frame) {
-    
+
     $style = $frame->get_style();
     $display = $style->display;
 

@@ -1,7 +1,7 @@
 <div id="content" class="span-19 container prepend-top">
   <h3><?= $subject ?></h3>
   <? foreach($messages as $message): $messageObject->load( $message ) ?>
-    <? 
+    <?
       if($message->sender_id != $user->id)
       {
         $receiver_id = $message->sender_id;
@@ -36,7 +36,7 @@
           <a href="<?= $messageObject->file()->link() ?>" title="file"><?= $messageObject->file()->name ?></a>
         </div>
       <? endif ?>
-      </div> 
+      </div>
       <div class="span-19 last">
         <hr />
       </div>

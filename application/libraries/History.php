@@ -12,7 +12,7 @@
     private $exclude = false;
     private $session;
     private $history = array();
-    
+
     /**
      * Constructor, set up the stack if it doesn't exist.
      * @internal
@@ -20,19 +20,19 @@
     public function __construct()
     {
       $this->session = get_instance()->session;
-       
+
       // make sure the stack exists, first-in-last-out stack of
       // paths
       if(!$this->session->userdata('url_history')) {
           $this->session->set_userdata('url_history', array());
       }
-        
+
       $this->history = $this->session->userdata('url_history');
 
       // make sure to do this, not necessarily necessary :P
       reset($this->history);
     }
-    
+
     /**
      * Destructor
      * @internal
@@ -41,7 +41,7 @@
     {
       unset($this->session);
     }
-    
+
     /**
      * Push (actually unshift) a page onto the stack.
      */
@@ -53,35 +53,35 @@
         if(current($this->history) != $path) {
           array_unshift($this->history, $path);
         }
-        
+
         // we can safely use slice because we deal with un/shifting
         // and not pushing/popping. We slice to 5 pages so that the stack
         // is a manageable size
         $this->history = array_slice($this->history, 0, 5);
-        
+
         // set the data
         $this->session->set_userdata('url_history', $this->history);
       }
     }
-    
+
     /**
      * Pop (actually shift) a page off of the stack.
      */
     public function pop()
     {
       $url = array_shift( $this->history );
-      
-      // save history into the current session 
+
+      // save history into the current session
       $this->session->set_userdata('url_history', $this->history);
-      
+
       if(!$url)
       {
         $url = isset($_SERVER['HTTP_REFERER']) ? $_SERVER['HTTP_REFERER'] : $_SERVER['PHP_SELF'];
       }
-      
+
       return $url;
     }
-    
+
     /**
      * Get the last (actually first) page off od the stack without
      * shifting it off.
@@ -90,7 +90,7 @@
     {
       return isset($this->history[0]) ? $this->history[0] : (isset($_SERVER['HTTP_REFERER']) ? $_SERVER['HTTP_REFERER'] : $_SERVER['PHP_SELF']);
     }
-    
+
     /**
      * Exclude a page from the stack (is not being used any more since we stop pushing visited pages automatically)
      */
@@ -98,7 +98,7 @@
     {
       $this->exclude = true;
     }
-    
+
     /**
      * Clear out the history.
      */
@@ -107,7 +107,7 @@
       $this->history = array();
       $this->session->set_userdata('url_history', $this->history);
     }
-    
+
     /**
      * returns current history array
      *
@@ -117,7 +117,7 @@
     {
       return $this->history;
     }
-    
+
     /**
      * returns true if the history array is empty and false otherwise
      *
@@ -127,5 +127,5 @@
     {
       return (count($this->history)==0);
     }
-  } 
+  }
 ?>

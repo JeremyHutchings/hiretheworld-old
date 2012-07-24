@@ -9,8 +9,8 @@
  */
 
 // project model depends on the BaseProject model
-$CI = & get_instance();
-$CI->load->model_only('BaseProject');
+$ci = &get_instance();
+$ci->load->model_only('BaseProject');
 
 class Project extends BaseProject
 {
@@ -318,7 +318,7 @@ class Project extends BaseProject
     if( isset($this->start_date) )
       $date = $this->start_date;
     else
-      $date = date('Y-m-d');
+      $date = dbdate();
     $features =
       $this->db
       ->select('features_available.id, code, name, can_edit, price, default, description')
@@ -580,7 +580,7 @@ class Project extends BaseProject
     $this->status = self::$_STATUS['Open'];
     if ($this->save())
     {
-      $ci = & get_instance();
+      $ci = &get_instance();
       $ci->load->model_only('ProjectsPaymentMethod');
 
       return ProjectsPaymentMethod::setConfidences($this->project_get_project_id());
@@ -661,7 +661,7 @@ class Project extends BaseProject
     $index = '_project_files_'.$this->id;
     if( !isset( $this->_custom_vars[$index] ) )
     {
-      $ci = & get_instance();
+      $ci = &get_instance();
       $ci->load->model('file');
       if( $this->exists() )
         $this->_custom_vars[$index] = $ci->file->get( array('source_id'=>$this->id, 'type'=>$ci->file->type('dcbf')->id, 'deleted'=>0) );
@@ -678,7 +678,7 @@ class Project extends BaseProject
     $index = '_project_files_'.$this->id;
     if( !isset( $this->_custom_vars[$index] ) )
     {
-      $ci = & get_instance();
+      $ci = &get_instance();
       $ci->load->model('file');
       if( $this->exists() )
         $this->_custom_vars[$index] = $ci->file->get( array('source_id'=>$this->id, 'type'=>$ci->file->type('icbf')->id, 'deleted'=>0) );
@@ -789,7 +789,7 @@ class Project extends BaseProject
       if( is_numeric($project_type_id) )
         $conditions['project_type_id'] = $project_type_id;
       if( $status == 'open' )
-        $conditions['ADDDATE(dt_projects.start_date, dt_projects.length) >'] = date('Y-m-d H:i:s');
+        $conditions['ADDDATE(dt_projects.start_date, dt_projects.length) >'] = dbtime();
       if ( is_numeric($category_type) )
         $conditions['categories.type'] = $category_type;
       $this->$index = $this->get( $conditions, array('active'=>'desc', 'sort'=>'asc') );
@@ -819,7 +819,7 @@ class Project extends BaseProject
       if( is_numeric($project_type_id) )
         $conditions['project_type_id'] = $project_type_id;
       if( $status == 'open' )
-        $conditions['ADDDATE(dt_projects.start_date, dt_projects.length) >'] = date('Y-m-d H:i:s');
+        $conditions['ADDDATE(dt_projects.start_date, dt_projects.length) >'] = dbtime();
       if( is_numeric($category_type) )
       {
         $this->db->join('dt_project_types', 'dt_project_types.id = dt_projects.project_type_id');
@@ -862,7 +862,7 @@ class Project extends BaseProject
    */
   public function active($order_by = array('dt_projects.id'=>'asc'))
   {
-    return $this->get( array('ADDDATE(dt_projects.start_date, dt_projects.length) >='=>date('Y-m-d H:i:s'), 'start_date <='=>date('Y-m-d H:i:s')), $order_by);
+    return $this->get( array('ADDDATE(dt_projects.start_date, dt_projects.length) >='=>dbtime(), 'start_date <='=>dbtime()), $order_by);
   }
 
   /**
@@ -902,7 +902,7 @@ class Project extends BaseProject
   {
     $this->db->join('dt_projects_winners', 'dt_projects_winners.project_id=dt_projects.id', 'left');
     $this->db->where('dt_projects_winners.entry_id !=', 'null');
-    return $this->get( array('ADDDATE(dt_projects.start_date, dt_projects.length) <'=>date('Y-m-d H:i:s'), 'dt_projects_winners.confirmed IS NOT null'=>null), $order_by );
+    return $this->get( array('ADDDATE(dt_projects.start_date, dt_projects.length) <'=>dbtime(), 'dt_projects_winners.confirmed IS NOT null'=>null), $order_by );
   }
 
   /**
@@ -917,7 +917,7 @@ class Project extends BaseProject
     $this->db->select('dt_projects.*, dt_projects_winners.*');
     $this->db->join('dt_projects_winners', 'dt_projects_winners.project_id=dt_projects.id', 'left');
     $this->db->where('(dt_projects_winners.entry_id IS null OR dt_projects_winners.confirmed IS null)');
-    return $this->get( array('ADDDATE(dt_projects.start_date, dt_projects.length) <'=>date('Y-m-d H:i:s'), 'start_date !='=>'null'), $order_by );
+    return $this->get( array('ADDDATE(dt_projects.start_date, dt_projects.length) <'=>dbtime(), 'start_date !='=>'null'), $order_by );
   }
 
   /**
@@ -985,8 +985,8 @@ class Project extends BaseProject
 
     if( isset($page) )
     {
-      $CI = &get_instance();
-      $CI->load->model('entry', 'entry', true);
+      $ci = &get_instance();
+      $ci->load->model('entry', 'entry', true);
       if( $winners_selected )
       {
         $start = ($page - 1) * entry::$_PER_PAGE_CLOSED;
@@ -1331,7 +1331,7 @@ class Project extends BaseProject
 
   public function logMessageList($messageType, $lastProcessed = null, $options = null)
   {
-    $ci = & get_instance();
+    $ci = &get_instance();
     $obj = $ci->load->model_temp('systemlog');
     $table = $obj->_table;
 
@@ -1532,7 +1532,7 @@ class Project extends BaseProject
     if( $this->published() )
       $date = $this->start_date;
     else
-      $date = date('Y-m-d H:i:s');
+      $date = dbtime();
     if( empty($state) and $this->owner()->address($date)->country()->code == 'CA' )
       $state = $this->owner()->address($date)->state;
     if( !empty( $state ) )
@@ -1565,7 +1565,7 @@ class Project extends BaseProject
     if( $this->published() )
       $date = $this->start_date;
     else
-      $date = date('Y-m-d H:i:s');
+      $date = dbtime();
 
     return parent::taxRate( $date, $state );
   }
@@ -1721,10 +1721,10 @@ class Project extends BaseProject
       if( isset($prize_rank) )
       {
         $name = $index.'_model';
-        $CI= & get_instance();
-        $CI->load->model('projectwinner', $name, true);
+        $ci = &get_instance();
+        $ci->load->model('projectwinner', $name, true);
 
-        $this->$index = $CI->$name->load($result->where( array('dt_projects_winners.project_id'=>$this->id, 'dt_projects_winners.prize_rank'=>$prize_rank) )->get()->row());
+        $this->$index = $ci->$name->load($result->where( array('dt_projects_winners.project_id'=>$this->id, 'dt_projects_winners.prize_rank'=>$prize_rank) )->get()->row());
       }
       else
       {
@@ -1832,11 +1832,11 @@ class Project extends BaseProject
       $name = $index.'_model';
       $result = $this->db->from('users_codes')->where( array('id'=>$this->users_codes_id) )->get();
       $result = $result->result();
-      $CI= & get_instance();
-      $CI->load->model('dt_user', $name, true);
-      $CI->$name->read( $result[0]->user_id );
+      $ci = &get_instance();
+      $ci->load->model('dt_user', $name, true);
+      $ci->$name->read( $result[0]->user_id );
       $this->_custom_vars[$index] = true;
-      $this->$index = $CI->$name;
+      $this->$index = $ci->$name;
     }
     return $this->$index;
   }
@@ -1853,7 +1853,7 @@ class Project extends BaseProject
     $index = '_winning_files_'.$prize_rank.'_'.$this->id;
     if( !isset($this->_custom_vars[$index]) )
     {
-      $ci = & get_instance();
+      $ci = &get_instance();
       $pw = $ci->load->model_temp('projectwinner');
       $pw->read( array('project_id'=>$this->id, 'prize_rank'=>$prize_rank) );
       $file = $ci->load->model_temp('file');
@@ -1870,7 +1870,7 @@ class Project extends BaseProject
   public function setConfirmed($prize_rank)
   {
     $this->db->where( array('project_id'=>$this->id, 'prize_rank'=>$prize_rank) );
-    $this->db->update('dt_projects_winners', array('confirmed'=>date('Y-m-d H:i:s')));
+    $this->db->update('dt_projects_winners', array('confirmed'=>dbtime()));
   }
 
   /**
@@ -1885,8 +1885,8 @@ class Project extends BaseProject
     $index = '_temp_project_type'.$typeId;
     if( !isset( $this->_custom_vars[$index] ) )
     {
-      $CI = &get_instance();
-      $this->$index = $CI->load->model_temp('projectType', false, true);
+      $ci = &get_instance();
+      $this->$index = $ci->load->model_temp('projectType', false, true);
       $this->$index->read( $typeId );
     }
     return $this->$index;
@@ -2081,7 +2081,7 @@ class Project extends BaseProject
     else
       $date = strtotime($date);
     $date = strtotime('+'.$this->length.' days', $date);
-    return date('Y-m-d H:i:s', $date);
+    return dbtime($date);
   }
 
   /**
@@ -2293,8 +2293,8 @@ class Project extends BaseProject
    */
   public function getTypeIcon()
   {
-    $CI =& get_instance();
-    $CI->load->model('category', 'category', true);
+    $ci = &get_instance();
+    $ci->load->model('category', 'category', true);
 
     $contestType = $this->getContestType();
 
@@ -2327,8 +2327,8 @@ class Project extends BaseProject
 
   public function getContestTypeString()
   {
-    $CI =& get_instance();
-    $CI->load->model('category', 'category', true);
+    $ci = &get_instance();
+    $ci->load->model('category', 'category', true);
     $contestType = $this->getContestType();
     switch ($contestType)
     {
@@ -2495,7 +2495,7 @@ class Project extends BaseProject
 
   public function endContest()
   {
-    $new_length = diff(date('Y-m-d H:i:s'), $this->start_date)->days;
+    $new_length = diff(dbtime(), $this->start_date)->days;
 
     $this->changeStatus(self::$_STATUS['Wrap Up']);
     $this->length = $new_length;
@@ -2839,7 +2839,7 @@ class Project extends BaseProject
   */
   public function highestRatedEntry()
   {
-    $ci = & get_instance();
+    $ci = &get_instance();
     $entry = $ci->load->model_temp('entry', true);
     $row = $this->db->where('project_id', $this->id)->where('deleted', 0)->where('withdrawn', 0)->order_by('rating', 'desc')->limit(1)->get('dt_entries')->row();
     $entry->load( $row );

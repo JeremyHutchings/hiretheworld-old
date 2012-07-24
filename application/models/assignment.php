@@ -1,4 +1,4 @@
-<?php if( ! defined('BASEPATH')) exit('No direct script access allowed');
+<?php if (!defined('BASEPATH')) exit('No direct script access allowed');
 /**
  * the assignment model
  *
@@ -13,8 +13,8 @@
  */
 
 // project model depends on the BaseProject model
-$CI = & get_instance();
-$CI->load->model_only('BaseProject');
+$ci = &get_instance();
+$ci->load->model_only('BaseProject');
 
 class Assignment extends BaseProject
 {
@@ -247,7 +247,7 @@ class Assignment extends BaseProject
    */
   public function lastActivity()
   {
-    $now = date('Y-m-d H:i:s');
+    $now = dbtime();
     if( $this->isActive() )
     {
       $started = diffToString(diff($now, $this->start_date));
@@ -447,7 +447,7 @@ class Assignment extends BaseProject
    */
   public function taxRateNow($date = null)
   {
-    return parent::taxRate(is_null($date) ? date('Y-m-d H:i:s') : $date);
+    return parent::taxRate(is_null($date) ? dbtime() : $date);
   }
 
   /**
@@ -543,8 +543,8 @@ class Assignment extends BaseProject
     if( !isset($this->_custom_vars[$index]) )
     {
       $name = $index.'_model';
-      $CI = &get_instance();
-      $CI->load->model('payment', $name, true);
+      $ci = &get_instance();
+      $ci->load->model('payment', $name, true);
       $this->_custom_vars[$index] = true;
       $withheld_payments = $this->db->from('payments')->where('source_id', $this->id)->where('type = '.payment::$_TYPES['freelance final payment'])->get()->result();
       $this->$index = 0;
@@ -567,8 +567,8 @@ class Assignment extends BaseProject
     if( !isset($this->_custom_vars[$index]) )
     {
       $name = $index.'_model';
-      $CI = &get_instance();
-      $CI->load->model('payment', $name, true);
+      $ci = &get_instance();
+      $ci->load->model('payment', $name, true);
       $this->_custom_vars[$index] = true;
       $this->$index = $this->db->from('payments')->where( array('source_id'=>$this->id, 'type'=>payment::$_TYPES['refund']) )->get()->result();
     }
@@ -587,8 +587,8 @@ class Assignment extends BaseProject
     if( !isset($this->_custom_vars[$index]) )
     {
       $name = $index.'_model';
-      $CI = &get_instance();
-      $CI->load->model('payment', $name, true);
+      $ci = &get_instance();
+      $ci->load->model('payment', $name, true);
       $this->_custom_vars[$index] = true;
       if( $outstanding )
       {
@@ -689,7 +689,7 @@ class Assignment extends BaseProject
   private function calculateIntervalHeights($start_time, &$working_hours, &$result, $intervals, $increments, $increment_seconds)
   {
     // Manually adding an end time which is NOW.
-    $date_now = date('Y-m-d H:i:s');
+    $date_now = dbtime();
 
     $start = strtotime($start_time);
     $last_start = $start;
@@ -1482,7 +1482,7 @@ class Assignment extends BaseProject
       $user_id = $this->provider_id;
     foreach($ratings as $key=>$value)
     {
-      $this->db->insert( 'site_ratings', array( 'source_id'=>$this->id, 'rating_id'=>$key, 'user_id'=>$user_id, 'value'=>$value, 'date'=>date('Y-m-d H:i:s'), 'site'=>config_item('sites')->freelance ) );
+      $this->db->insert( 'site_ratings', array( 'source_id'=>$this->id, 'rating_id'=>$key, 'user_id'=>$user_id, 'value'=>$value, 'date'=>dbtime(), 'site'=>config_item('sites')->freelance ) );
     }
   }
 

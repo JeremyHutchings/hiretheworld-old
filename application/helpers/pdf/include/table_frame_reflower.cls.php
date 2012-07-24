@@ -107,7 +107,7 @@ class Table_Frame_Reflower extends Frame_Reflower {
     // min & max widths already include borders & padding
     $min_width -= $delta;
     $max_width -= $delta;
-    
+
     if ( $width !== "auto" ) {
 
       $preferred_width = $style->length_in_pt($width, $cb["w"]) - $delta;
@@ -188,7 +188,7 @@ class Table_Frame_Reflower extends Frame_Reflower {
 
           if ( $columns[$i]["absolute"] > 0 && count($auto) )
             $cellmap->set_column_width($i, $columns[$i]["min-width"]);
-          else if ( count($auto) ) 
+          else if ( count($auto) )
             $cellmap->set_column_width($i, $columns[$i]["min-width"] + $increment);
           else {
             // All absolute columns
@@ -384,14 +384,14 @@ class Table_Frame_Reflower extends Frame_Reflower {
     // Bail if the page is full
     if ( $page->is_full() )
       return;
-    
+
     // Let the page know that we're reflowing a table so that splits
     // are suppressed (simply setting page-break-inside: avoid won't
     // work because we may have an arbitrary number of block elements
     // inside tds.)
     $page->table_reflow_start();
 
-    
+
     // Collapse vertical margins, if required
     $this->_collapse_margins();
 
@@ -502,7 +502,7 @@ class Table_Frame_Reflower extends Frame_Reflower {
 
     if ( !is_null($this->_min_max_cache)  )
       return $this->_min_max_cache;
-    
+
     $style = $this->_frame->get_style();
 
     $this->_frame->normalise();
@@ -552,7 +552,7 @@ class Table_Frame_Reflower extends Frame_Reflower {
                   $style->margin_left,
                   $style->margin_right);
 
-    if ( $style->border_collapse != "collapse" ) 
+    if ( $style->border_collapse != "collapse" )
       list($dims[]) = $style->border_spacing;
 
     $delta = $style->length_in_pt($dims, $this->_frame->get_containing_block("w"));

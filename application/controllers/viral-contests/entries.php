@@ -1,7 +1,7 @@
 <?php
 /**
- * Entries 
- * 
+ * Entries
+ *
  * @uses CI_Controller
  * @package Viral-Contests
  */
@@ -13,7 +13,7 @@ class Entries extends CI_Controller
     $this->config->setSite('viral_contests');
     $this->load->model('vt_entry', 'entry', true);
 	}
-	
+
 	function index()
 	{
     redirect('viral-contests/contests');
@@ -22,7 +22,7 @@ class Entries extends CI_Controller
   function analytics()
   {
     $this->entry->read($this->input->get('id'));
-    $time = date("Y-m-d", strtotime($this->input->get('start')));
+    $time = dbdate(strtotime($this->input->get('start')));
     $start_date = $this->entry->date;
     $stats = array();
     if ( !$this->input->get('source') or $this->input->get('source') == 'total' )
@@ -30,14 +30,14 @@ class Entries extends CI_Controller
     else
       $source = vt_entry::sourceType($this->input->get('source'));
     $type = $this->input->get('type');
-    while( $time < date("Y-m-d", strtotime($this->input->get('end'))) )
+    while( $time < dbdate(strtotime($this->input->get('end'))) )
     {
       $formatted_date = date('M j, Y', strtotime($time));
-      $values['points'] = $this->entry->points($this->input->get('type'), $start_date, date("Y-m-d", strtotime($time.'+1 day')), $source);
-      $values['rank'] = $this->entry->viralRank(date("Y-m-d", strtotime($time.'+1 day')), $type, $source);
+      $values['points'] = $this->entry->points($this->input->get('type'), $start_date, dbdate(strtotime($time.'+1 day')), $source);
+      $values['rank'] = $this->entry->viralRank(dbdate(strtotime($time.'+1 day')), $type, $source);
       $values['max_rank'] = $this->entry->contest()->numberOfVideos('approved');
       $stats[$formatted_date] = $values;
-      $time = date("Y-m-d", strtotime($time.'+1 day'));
+      $time = dbdate(strtotime($time.'+1 day'));
     }
     $data['data'] = json_encode($stats);
     $this->load->view('ajax-response', $data);
@@ -56,7 +56,7 @@ class Entries extends CI_Controller
       $this->entry->saveTags( $tags );
       $this->load->library('youtube');
       $this->load->library('simplexml');
-      $metadata = 
+      $metadata =
         '<?xml version="1.0"?>
           <entry xmlns="http://www.w3.org/2005/Atom"
             xmlns:media="http://search.yahoo.com/mrss/"
@@ -102,7 +102,7 @@ class Entries extends CI_Controller
 			$this->upload->initialize($config) ;
 			$upload_errors = false;
 			$file_data = array();
-			
+
 			if( $_FILES['thumbnail']['name'] != '' )
 			{
 				if( $this->upload->do_upload('thumbnail') )
@@ -134,13 +134,13 @@ class Entries extends CI_Controller
   {
     $this->entry->read($id);
     $this->entry->identifier = $this->input->get('id');
-    $this->entry->date = date('Y-m-d H:i:s');
+    $this->entry->date = dbtime();
     $this->entry->status = $this->entry->statusId('processing');
     $this->entry->save();
     $this->session->set_usermsg(2, 'Success! Your video entry was submitted! It will be available to the employer within the next 15 minutes');
     redirect('viral-contests/contests/my-pitches/'.$this->entry->contest_id);
   }
-  
+
   function approve()
   {
     $this->entry->read( $this->input->post('id') );
@@ -148,7 +148,7 @@ class Entries extends CI_Controller
     if ($this->auth_user->owns( $this->entry->contest() ))
     {
       $this->load->library('youtube');
-      $metadata = 
+      $metadata =
         '<?xml version="1.0"?>
           <entry xmlns="http://www.w3.org/2005/Atom"
             xmlns:media="http://search.yahoo.com/mrss/"
@@ -188,7 +188,7 @@ class Entries extends CI_Controller
       $this->session->set_usermsg(9, 'Please log in before approving the video.');
       redirect('users/login/');
     }
-  } 
+  }
 
   function decline()
   {
@@ -210,7 +210,7 @@ class Entries extends CI_Controller
       redirect('users/login/');
     }
   }
-  
+
   function addComment()
   {
     if ( $this->auth_user->exists() )
@@ -221,7 +221,7 @@ class Entries extends CI_Controller
         $this->entry->read( $this->input->post('entry_id') );
         $this->comment->body = $this->input->post('body');
         $this->comment->user_id = $this->auth_user->id;
-        $this->comment->date = date('Y-m-d H:i:s');
+        $this->comment->date = dbtime();
         $this->comment->toVideo( $this->entry );
 
         //Youtube
@@ -262,21 +262,21 @@ class Entries extends CI_Controller
 
   function comments($id)
   {
-    $CI = &get_instance();
+    $ci = &get_instance();
     $this->entry->read($id);
     $this->load->model('comment', 'comment', true);
     $data['comments'] = $this->comment->videos($this->entry);
     $data['data'] = json_encode(array('comments'  => $data['comments'],
                                       'user_id'   => $this->auth_user->id,
                                       'owner'     => $this->entry->contest()->user_id,
-                                      'bucket'    => $CI->config->item('container_bucket'),
+                                      'bucket'    => $ci->config->item('container_bucket'),
                                       'time'      => time()
                                       ));
     $this->load->view('ajax-response', $data);
   }
 
   function clientRate()
-  { 
+  {
     $this->entry->read( $this->input->post('entry_id') );
     if ($this->auth_user->owns($this->entry->contest()))
     {

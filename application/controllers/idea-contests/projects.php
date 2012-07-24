@@ -204,7 +204,7 @@ class Projects extends CI_Controller
           $paid_features[] = $feature['id'];
       }
       $this->project->code = $this->project->getCode();
-      $this->project->saved = date('Y-m-d H:i:s');
+      $this->project->saved = dbtime();
       $this->project->status = project::$_STATUS['Draft'];
       $this->project->save();
       $this->project->saveAnswers();
@@ -793,7 +793,7 @@ class Projects extends CI_Controller
         $this->payment->source_id = $this->project->id;
         $this->payment->site = config_item('sites')->idea_contests;
         $this->payment->amount = $amount;
-        $this->payment->date = date('Y-m-d H:i:s');
+        $this->payment->date = dbtime();
         $this->payment->type = payment::$_TYPES['idea contest fee'];
         $this->payment->note = 'Credit transfer to HiretheWorld for idea contest "'.$this->project->name.'"';
         $this->funded = 1;
@@ -804,7 +804,7 @@ class Projects extends CI_Controller
         $this->payment->source_id = $this->paymentMethod->id;
         $this->payment->site = config_item('sites')->idea_contests;
         $this->payment->amount = $amount - $balance_credit; // when paying it off, we pay what our existing credits can't pay off
-        $this->payment->date = date('Y-m-d H:i:s');
+        $this->payment->date = dbtime();
         $this->payment->type = payment::$_TYPES['payment method'];
         $this->payment->funded = 1;
         switch( $purpose )
@@ -812,7 +812,7 @@ class Projects extends CI_Controller
         case 'publish':
           if( !$this->project->published() )
           {
-            $this->project->start_date = date('Y-m-d H:i:s');
+            $this->project->start_date = dbtime();
             $this->project->status = project::$_STATUS['Open'];
             $this->project->save();
             $this->project->saveFeatures(null, null, $date);
@@ -1338,7 +1338,7 @@ class Projects extends CI_Controller
       $this->entry->rating = 5;
       $this->entry->save();
       $this->projectWinner->load( $this->project->winners( $this->input->post('prize_rank') ) );
-      $this->projectWinner->confirmed = date('Y-m-d H:i:s');
+      $this->projectWinner->confirmed = dbtime();
       $this->projectWinner->save();
 
       $this->load->model('notification', 'notification', true);
@@ -1380,14 +1380,14 @@ class Projects extends CI_Controller
       if( trim( $this->input->post('comments_for_provider') ) != '' )
       {
         $this->comment->body = trim( $this->input->post('comments_for_provider') );
-        $this->comment->date = date('Y-m-d H:i:s');
+        $this->comment->date = dbtime();
         $this->comment->user_id = $this->auth_user->id;
         $this->comment->toProvider($this->projectWinner->id, $this->config->item('sites')->idea_contests);
       }
       elseif( trim( $this->input->post('comments_for_client') ) != '' )
       {
         $this->comment->body = trim( $this->input->post('comments_for_client') );
-        $this->comment->date = date('Y-m-d H:i:s');
+        $this->comment->date = dbtime();
         $this->comment->user_id = $this->auth_user->id;
         $this->comment->toClient($this->projectWinner->id, $this->config->item('sites')->idea_contests);
       }
@@ -1395,7 +1395,7 @@ class Projects extends CI_Controller
       {
         $this->comment->clear();
         $this->comment->body = trim( $this->input->post('site_comments') );
-        $this->comment->date = date('Y-m-d H:i:s');
+        $this->comment->date = dbtime();
         $this->comment->user_id = $this->auth_user->id;
         $this->comment->toSite($this->projectWinner->id, $this->config->item('sites')->idea_contests);
       }
@@ -1429,7 +1429,7 @@ class Projects extends CI_Controller
           }
         }
       }
-      $this->project->last_rated = date('Y-m-d H:i:s');
+      $this->project->last_rated = dbtime();
       $this->project->save();
 
       // Now that the project is saved, let's make sure it's

@@ -56,11 +56,11 @@ class ProjectWinner extends BaseModel
     if( !isset($this->_custom_vars[$index]) )
     {
       $name = $index.'_model';
-      $CI = &get_instance();
-      $CI->load->model('project', $name, true);
-      $CI->$name->read($this->project_id);
+      $ci = &get_instance();
+      $ci->load->model('project', $name, true);
+      $ci->$name->read($this->project_id);
       $this->_custom_vars[$index] = true;
-      $this->$index = $CI->$name;
+      $this->$index = $ci->$name;
     }
     return $this->$index;
   }
