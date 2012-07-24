@@ -5,7 +5,7 @@
         <input type="hidden" name="sort_by" id="sort_by" value="<?= $sort_by ?>"/>
         <input type="hidden" name="sort_order" id="sort_order" value="<?= $sort_order ?>"/>
         <input type="hidden" name="page_number" id="page_number" value="1"/>
-      
+
         <input type="checkbox" name="status[Draft]" <?= ( isset($filter['status']['Draft']) )?'checked=true':''; ?> >
         <label for="status[Draft]">Draft</label>
         <input type="checkbox" name="status[Open]" <?= ( isset($filter['status']['Open']) )?'checked=true':''; ?> >
@@ -31,12 +31,12 @@
         <input name="start_date[min]" class="dateISO" value="<?= ( isset($filter['start_date']['min']) )?$filter['start_date']['min']:'' ?>">
         <label for="start_date[max]">To</label>
         <input name="start_date[max]" class="dateISO" value="<?= ( isset($filter['start_date']['max']) )?$filter['start_date']['max']:'' ?>">
-        
+
         <input type="button" name="update" id="update" value="Update"><br/>
       </form>
     </div>
   </div>
-  
+
   <div id="projects_list" class="container">
   <? $this->load->view('admin/design-contests-list') ?>
   </div>

@@ -1056,7 +1056,7 @@ if (!class_exists("ApiError", FALSE)) {
 /**
  * The API error base class that provides details about an error that occurred
  * while processing a service request.
- * 
+ *
  * <p>The OGNL field path is provided for parsers to identify the request data
  * element that may have caused the error.</p>
  * @package GoogleApiAdsAdWords
@@ -2532,7 +2532,7 @@ class BulkMutateRequest {
 if (!class_exists("BulkMutateResult", FALSE)) {
 /**
  * Represents a result part of a {@link BulkMutateJob}.
- * 
+ *
  * <p>Once one or more mutate operations have been processed, the bulk mutate
  * job will eventually be completed. This means that the job will have a result
  * corresponding to each operation. The types of results for an operation are:
@@ -2554,7 +2554,7 @@ if (!class_exists("BulkMutateResult", FALSE)) {
  * because the job was aborted <i>Note: The job's status will be
  * {@code COMPLETED}, signifying that although it may have some operations
  * that were processed, it cannot be resumed.</i></li></p>
- * 
+ *
  * <p>The results of a job are structured so that the each operation can be
  * easily matched to its corresponding result. So for every
  * {@link BulkMutateRequest} in a job, there is a corresponding
@@ -2562,19 +2562,19 @@ if (!class_exists("BulkMutateResult", FALSE)) {
  * part, there is a corresponding {@link OperationStreamResult}; And, for
  * every {@link Operation} in an operation stream, there is an
  * {@link OperationResult}.</p>
- * 
+ *
  * <p>Within an operation stream, the operations are processed in atomic
  * batches. So even one faulty operation may cause its neighboring non-faulty
  * operations to fail just because they happened to be processed in the same
  * batch. It is important to keep this batch failure reporting scheme in mind
  * when handling operation failures.</p>
- * 
+ *
  * <p>There will be a single {@link ApiException} returned for each failing
  * batch of operations, and it will have a similar structure and
  * interpretation to the exceptions returned by the synchronous AdWords API
  * services. This exception is returned in a {@link FailureResult} that
  * corresponds to the first operation of the failing batch.</p>
- * 
+ *
  * <p>The exception may contain multiple errors, and each error may have
  * {@code OGNL path}s that identify the faulty operation(s) by index (or
  * position within the batch). The first operation in the batch has an
@@ -3528,7 +3528,7 @@ class DateError extends ApiError {
 if (!class_exists("DeprecatedAd", FALSE)) {
 /**
  * Represents a deprecated ad.
- * 
+ *
  * Deprecated ads can be deleted, but cannot be created.
  * @package GoogleApiAdsAdWords
  * @subpackage v201109
@@ -4386,7 +4386,7 @@ if (!class_exists("JobSelector", FALSE)) {
 /**
  * For selecting jobs whose information will be returned from a get method call
  * of a job service.
- * 
+ *
  * <p>The selector is immutable so use the inner Builder class to create one.
  * @package GoogleApiAdsAdWords
  * @subpackage v201109
@@ -5406,7 +5406,7 @@ class Media {
 
 if (!class_exists("MediaError", FALSE)) {
 /**
- * 
+ *
  * @package GoogleApiAdsAdWords
  * @subpackage v201109
  */
@@ -5532,7 +5532,7 @@ class Media_Size_StringMapEntry {
 if (!class_exists("MobileAd", FALSE)) {
 /**
  * Represents a mobile ad.
- * 
+ *
  * <p>
  * A mobile ad can contain a click-to-call phone number, a link to a website,
  * or both.  You specify which features you want by setting certain fields, as
@@ -5546,7 +5546,7 @@ if (!class_exists("MobileAd", FALSE)) {
  * "http://adwords.google.com/support/aw/bin/static.py?hl=en&amp;topic=28428&gamp;uide=28427&amp;page=guide.cs"
  * target="_blank">Mobile Ads Requirements</a>.
  * </p>
- * 
+ *
  * <table summary="" style="clear: none">
  * <tr> <th scope="col"> Click-to-call </th>
  * <th scope="col"> Website       </th>
@@ -5672,7 +5672,7 @@ if (!class_exists("MobileExtension", FALSE)) {
  * and will be visible to high-end mobile device users who access Google.com search,
  * Voice search, Google Mobile App, or Google Maps for Mobile from their phone.
  * </p>
- * 
+ *
  * <p>Learn more about phone extensions
  * <a href="https://adwords.google.com/support/aw/bin/answer.py?hl=en&answer=173346"> here </a>.
  * </p>
@@ -5727,7 +5727,7 @@ class MobileExtension extends AdExtension {
 if (!class_exists("MobileImageAd", FALSE)) {
 /**
  * Represents a mobile image ad.
- * 
+ *
  * <p>For more information, see the
  * <a href="http://adwords.google.com/support/aw/bin/answer.py?answer=83248"
  * >mobile ads guidelines</a>.</p>
@@ -6851,13 +6851,13 @@ class Platform extends Criterion {
 if (!class_exists("PolicyViolationError", FALSE)) {
 /**
  * Represents violations of a single policy by some text in a field.
- * 
+ *
  * Violations of a single policy by the same string in multiple places
  * within a field is reported in one instace of this class and only one
  * exemption needs to be filed.
  * Violations of a single policy by two different strings is reported
  * as two separate instances of this class.
- * 
+ *
  * e.g. If 'ACME' violates 'capitalization' and occurs twice in a text ad it
  * would be represented by one instance. If the ad also contains 'INC' which
  * also violates 'capitalization' it would be represented in a separate
@@ -7021,7 +7021,7 @@ class PolicyViolationKey {
 if (!class_exists("Polygon", FALSE)) {
 /**
  * Represents a Polygon Criterion.
- * 
+ *
  * A polygon is described by a list of at least three points, where each point is a
  * (<var>latitude</var>, <var>longitude</var>) ordered pair. No point can be more than 400km
  * from the center of the polygon. The points are specified in microdegrees, the precison
@@ -7117,10 +7117,10 @@ if (!class_exists("ProductAd", FALSE)) {
  * product data (managed using the Google Merchant Center) that is
  * pulled from the Google base product feed specified in the parent campaign's
  * {@linkplain ProductExtension product extension}.
- * 
+ *
  * <p>Product ads are only available to a limited set of advertisers. If you
  * not eligible to use product ads, they will not serve.</p>
- * 
+ *
  * <p class="caution"><b>Caution:</b> Product ads do not use {@link #url url} or
  * {@link #displayUrl displayUrl}; setting these fields on a product ad will
  * cause an error.</p>
@@ -7331,7 +7331,7 @@ class ProductExtension extends AdExtension {
 if (!class_exists("Proximity", FALSE)) {
 /**
  * Represents a Proximity Criterion.
- * 
+ *
  * A proximity is an area within a certain radius of a point with the center point being described
  * by a lat/long pair. The caller may also alternatively provide address fields which will be
  * geocoded into a lat/long pair.
@@ -10261,7 +10261,7 @@ class CampaignCriterionErrorReason {
 
 if (!class_exists("CampaignCriterionLimitExceededCriteriaLimitType", FALSE)) {
 /**
- * 
+ *
  * @package GoogleApiAdsAdWords
  * @subpackage v201109
  */
@@ -10883,7 +10883,7 @@ class ExperimentDeltaStatus {
 
 if (!class_exists("GenderGenderType", FALSE)) {
 /**
- * 
+ *
  * @package GoogleApiAdsAdWords
  * @subpackage v201109
  */
@@ -11613,7 +11613,7 @@ class PagingErrorReason {
 
 if (!class_exists("PolicyViolationErrorReason", FALSE)) {
 /**
- * 
+ *
  * @package GoogleApiAdsAdWords
  * @subpackage v201109
  */
@@ -12373,11 +12373,11 @@ class VideoType {
 if (!class_exists("BulkMutateJobServiceGet", FALSE)) {
 /**
  * <span class="constraint Required">This field is required and should not be {@code null}.</span>
- * 
- * 
- * 
+ *
+ *
+ *
  * Returns a list of bulk mutate jobs.
- * 
+ *
  * @param selector Specifies which jobs to return.
  * If the selector is empty, all jobs are returned.
  * @return List of bulk mutate jobs meeting the {@code selector} criteria.
@@ -12416,7 +12416,7 @@ class BulkMutateJobServiceGet {
 
 if (!class_exists("BulkMutateJobServiceGetResponse", FALSE)) {
 /**
- * 
+ *
  * @package GoogleApiAdsAdWords
  * @subpackage v201109
  */
@@ -12452,11 +12452,11 @@ class BulkMutateJobServiceGetResponse {
 if (!class_exists("BulkMutateJobServiceMutate", FALSE)) {
 /**
  * <span class="constraint Required">This field is required and should not be {@code null}.</span>
- * 
- * 
- * 
+ *
+ *
+ *
  * Adds or updates a bulk mutate job.
- * 
+ *
  * <p>Use the &laquo;ADD&raquo; operator to submit a new job, and the
  * &laquo;SET&raquo; operator to add additional
  * {@linkplain BulkMutateRequest request parts} to an existing job.
@@ -12464,12 +12464,12 @@ if (!class_exists("BulkMutateJobServiceMutate", FALSE)) {
  * From v201008 and later, use the &laquo;REMOVE&raquo; operator to
  * cancel a job. Only jobs that still have pending additions of request
  * parts may be canceled.</p>
- * 
+ *
  * <p class="note"><b>Note:</b> In the current implementation, the check for
  * duplicate job keys is only "best effort", and may not prevent jobs with
  * the same keys from being accepted if they are submitted around the same
  * instant.</p>
- * 
+ *
  * @param operation The operation to perform.
  * @throws ApiException if problems occurred while creating or updating jobs
  * @return The added or updated bulk mutate job.
@@ -12507,7 +12507,7 @@ class BulkMutateJobServiceMutate {
 
 if (!class_exists("BulkMutateJobServiceMutateResponse", FALSE)) {
 /**
- * 
+ *
  * @package GoogleApiAdsAdWords
  * @subpackage v201109
  */
@@ -13434,28 +13434,28 @@ if (!class_exists("BulkMutateJob", FALSE)) {
  * <li>{@link AdGroupAdService}</li>
  * <li>{@link AdGroupCriterionService}</li>
  * </ul>
- * 
+ *
  * <p>The mutate operations in a job's request are constructed in exactly the
  * same way as they are for synchronous calls to these services.</p>
- * 
+ *
  * <p>The mutate operations are grouped by their scoping entity in the
  * AdWords customer tree. Currently, mutate operations can be grouped either
  * by the customer or by their parent campaign. However, they cannot be
  * grouped both ways - some by customer and others by campaigns - in the same
  * job.</p>
- * 
+ *
  * <p class="note"><b>Note:</b> A job may have no more than 500,000 mutate
  * operations in total, and no more than 10 different scoping campaigns.</p>
- * 
+ *
  * <p>The mutate operations must be packaged into containers called
  * {@code Operation Streams}, each tagged with the ID of the scoping entity of
  * its operations.</p>
- * 
+ *
  * <p>To facilitate the building of very large bulk mutate jobs, the operation
  * streams of a job can be submitted using multiple request parts. A job is
  * queued for processing as soon as it can be determined that all of its
  * request parts have been received.</p>
- * 
+ *
  * <p class="note"><b>Note:</b> A job may have no more than 100 request parts.
  * Each part may have no more than 25 operation streams and no more than 10,000
  * operations in total.</p>
@@ -14160,10 +14160,10 @@ class DoubleValue extends NumberValue {
 if (!class_exists("FailureResult", FALSE)) {
 /**
  * Represents a failure result for an individual mutate operation.
- * 
+ *
  * <p>Currently, operations are applied in transactional batches, so the
  * corresponding operation for this result may not itself be faulty.</p>
- * 
+ *
  * <p>The errors in the exception may contain {@code OGNL path}s that identify
  * the faulty operations in the batch. Please see the subsequent
  * {@link BatchFailureResult}s to determine the remaining operations that were
@@ -14204,14 +14204,14 @@ class FailureResult extends OperationResult {
 if (!class_exists("GeoTargetTypeSetting", FALSE)) {
 /**
  * Represents a collection of settings related to ads geotargeting.
- * 
+ *
  * <p>AdWords ads can be geotargeted using <b>Location of Presence</b> (<b>LOP</b>),
  * <b>Area of Interest</b> (<b>AOI</b>), or both. LOP is the physical location
  * of the user performing the search; AOI is the geographical region
  * in which the searcher is interested. For example, if a user in
  * New York City performs a search "hotels california", their LOP
  * is New York City and their AOI is California.
- * 
+ *
  * <p>Additionally, ads can be <b>positively</b> or <b>negatively</b> geotargeted.
  * An ad that is positively geotargeted to New York City only appears
  * to users whose location is related (via AOI or LOP) to New York City. An ad
@@ -14220,13 +14220,13 @@ if (!class_exists("GeoTargetTypeSetting", FALSE)) {
  * only be negatively geotargeted if a positive geotargeting is also supplied, and
  * the negatively geotargeted region must be contained within the positive
  * region.
- * 
+ *
  * <p>Geotargeting settings allow ads to be targeted in the following way:
  * <ul>
  * <li> Positively geotargeted using solely AOI, solely LOP, or either.
  * <li> Negatively geotargeted using solely LOP, or both.
  * </ul>
- * 
+ *
  * <p>This setting applies only to ads shown on the search network, and does
  * not affect ads shown on the Google Display Network.
  * @package GoogleApiAdsAdWords
@@ -14396,7 +14396,7 @@ if (!class_exists("LostResult", FALSE)) {
 /**
  * Represents the result of processing an individual mutate operation that
  * however failed to get durably saved despite the service's best efforts.
- * 
+ *
  * <p>The operation is considered to have completed processing because it
  * either was successfully performed or failed with validation errors, and
  * cannot be retried without the risk of doing duplicate work.
@@ -14816,11 +14816,11 @@ class BulkMutateJobService extends AdWordsSoapClient {
 
   /**
    * <span class="constraint Required">This field is required and should not be {@code null}.</span>
-   * 
-   * 
-   * 
+   *
+   *
+   *
    * Returns a list of bulk mutate jobs.
-   * 
+   *
    * @param selector Specifies which jobs to return.
    * If the selector is empty, all jobs are returned.
    * @return List of bulk mutate jobs meeting the {@code selector} criteria.
@@ -14835,11 +14835,11 @@ class BulkMutateJobService extends AdWordsSoapClient {
 
   /**
    * <span class="constraint Required">This field is required and should not be {@code null}.</span>
-   * 
-   * 
-   * 
+   *
+   *
+   *
    * Adds or updates a bulk mutate job.
-   * 
+   *
    * <p>Use the &laquo;ADD&raquo; operator to submit a new job, and the
    * &laquo;SET&raquo; operator to add additional
    * {@linkplain BulkMutateRequest request parts} to an existing job.
@@ -14847,12 +14847,12 @@ class BulkMutateJobService extends AdWordsSoapClient {
    * From v201008 and later, use the &laquo;REMOVE&raquo; operator to
    * cancel a job. Only jobs that still have pending additions of request
    * parts may be canceled.</p>
-   * 
+   *
    * <p class="note"><b>Note:</b> In the current implementation, the check for
    * duplicate job keys is only "best effort", and may not prevent jobs with
    * the same keys from being accepted if they are submitted around the same
    * instant.</p>
-   * 
+   *
    * @param operation The operation to perform.
    * @throws ApiException if problems occurred while creating or updating jobs
    * @return The added or updated bulk mutate job.

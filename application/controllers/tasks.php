@@ -1,4 +1,4 @@
-<?php if ( ! defined('BASEPATH')) exit('No direct script access allowed');
+<?php if (!defined('BASEPATH')) exit('No direct script access allowed');
 /**
  * the Task controller
  *
@@ -1138,7 +1138,7 @@ class Tasks extends CI_Controller {
   {
     $this->load->model(array('ledger', 'invoice'));
     $this->load->library('operation');
-    $invoices = $this->db->select('id')->where('(invoices.action & ' . (invoice::$_ACTION['enumeration_mask'] | invoice::$_ACTION['referral_payment'] | invoice::$_ACTION['flag_fail'] ) .')=', invoice::$_ACTION['subsystem_referral'] | invoice::$_ACTION['referral_payment'])->where(array('trigger_date <' => date('Y-m-d H:i:s'), 'status' => Ledger::$_STATUS['proposed']))->get('invoices')->result();
+    $invoices = $this->db->select('id')->where('(invoices.action & ' . (invoice::$_ACTION['enumeration_mask'] | invoice::$_ACTION['referral_payment'] | invoice::$_ACTION['flag_fail'] ) .')=', invoice::$_ACTION['subsystem_referral'] | invoice::$_ACTION['referral_payment'])->where(array('trigger_date <' => dbtime(), 'status' => Ledger::$_STATUS['proposed']))->get('invoices')->result();
     foreach ($invoices as $invoice)
     {
       $this->operation->completeReferralPayment($invoice->id);
@@ -1365,8 +1365,8 @@ class Tasks extends CI_Controller {
     $users = $this->db
       ->where('avatar_type', 1) // only handle gravatar for now
       ->where('avatar_custom', 0)
-      ->where('last_active >', date('Y-m-d H:i:s', strtotime("-$last_active_days day")))
-      ->where('(avatar_check_time IS NULL OR avatar_check_time < \'' . date('Y-m-d H:i:s', strtotime("-$last_check_days day")) . '\')')
+      ->where('last_active >', dbtime(strtotime("-$last_active_days day")))
+      ->where('(avatar_check_time IS NULL OR avatar_check_time < \'' . dbtime(strtotime("-$last_check_days day")) . '\')')
       ->order_by('avatar_check_time') // null will be ordered before times
       ->order_by('last_active', 'DESC')
       ->limit($db_limit)
@@ -1378,13 +1378,13 @@ class Tasks extends CI_Controller {
 
       // check the avatar_check_time again to make sure another process
       // isn't trying to check the avatar at the same time
-      if ((!empty($this->avatar_check_time)) && ($this->avatar_check_time > date('Y-m-d H:i:s', strtotime("-$last_check_days day"))))
+      if ((!empty($this->avatar_check_time)) && ($this->avatar_check_time > dbtime(strtotime("-$last_check_days day"))))
       {
         continue;
       }
 
       // bump the avatar_check_time to 'lock' this check
-      $this->user->avatar_check_time = date('Y-m-d H:i:s');
+      $this->user->avatar_check_time = dbtime();
       $this->user->save();
 
       $url = 'http://www.gravatar.com/avatar/' . md5(strtolower($this->user->email_address)) . '?d=404';

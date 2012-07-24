@@ -1,4 +1,4 @@
-<div id="report" class="container">
+<div id="report" class="span-24">
   <div class="span-24 prepend-top">
     <? if($selected == 'selected' ): ?>
       <p>These contests have been selected fo use in marketing. You can change their niche, select the thumbnail to use when displaying them on the front page or remove them from the list of marketing contests.</p>

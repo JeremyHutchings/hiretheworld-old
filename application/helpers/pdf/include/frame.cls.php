@@ -52,7 +52,7 @@
  * @package dompdf
  */
 class Frame {
-  
+
   /**
    * The DOMNode object this frame represents
    *
@@ -82,7 +82,7 @@ class Frame {
    * @var Style
    */
   protected $_original_style;
-  
+
   /**
    * This frame's parent in the document tree.
    *
@@ -118,7 +118,7 @@ class Frame {
    * @var Frame
    */
   protected $_next_sibling;
-  
+
   /**
    * This frame's containing block (used in layout): array(x, y, w, h)
    *
@@ -140,7 +140,7 @@ class Frame {
    * @var Frame_Decorator
    */
   protected $_decorator;
-    
+
   /**
    * Class constructor
    *
@@ -148,15 +148,15 @@ class Frame {
    */
   function __construct(DomNode $node) {
     $this->_node = $node;
-      
+
     $this->_parent = null;
     $this->_first_child = null;
     $this->_last_child = null;
     $this->_prev_sibling = $this->_next_sibling = null;
-    
+
     $this->_style = null;
     $this->_original_style = null;
-    
+
     $this->_containing_block = array("x" => null,
                                      "y" => null,
                                      "w" => null,
@@ -183,7 +183,7 @@ class Frame {
 
     // Remove this frame from the tree
     if ( $this->_prev_sibling ) {
-      $this->_prev_sibling->_next_sibling = $this->_next_sibling;      
+      $this->_prev_sibling->_next_sibling = $this->_next_sibling;
     }
 
     if ( $this->_next_sibling ) {
@@ -206,7 +206,7 @@ class Frame {
     unset($this->_style);
     $this->_original_style->dispose();
     unset($this->_original_style);
-    
+
   }
 
   // Re-initialize the frame
@@ -218,11 +218,11 @@ class Frame {
                                      "w" => null,
                                      "h" => null);
 
-    unset($this->_style);    
+    unset($this->_style);
     $this->_style = clone $this->_original_style;
-    
+
   }
-  
+
   //........................................................................
 
   // Accessor methods
@@ -238,14 +238,14 @@ class Frame {
   function get_next_sibling() { return $this->_next_sibling; }
 
   function get_children() { return new FrameList($this); }
-  
+
   // Layout property accessors
   function get_containing_block($i = null) {
     if ( isset($i) )
-      return $this->_containing_block[$i];    
+      return $this->_containing_block[$i];
     return $this->_containing_block;
   }
-  
+
   function get_position($i = null) {
     if ( isset($i) )
       return $this->_position[$i];
@@ -254,12 +254,12 @@ class Frame {
                  "x"=>$this->_position["x"],
                  "y"=>$this->_position["y"]);
   }
-    
+
   //........................................................................
 
   // Return the height of the margin box of the frame, in pt.  Meaningless
   // unless the height has been calculated properly.
-  function get_margin_height() {      
+  function get_margin_height() {
     return $this->_style->length_in_pt(array($this->_style->height,
                                              $this->_style->margin_top,
                                              $this->_style->margin_bottom,
@@ -293,7 +293,7 @@ class Frame {
       $this->_style->length_in_pt(array($this->_style->margin_top,
                                 $this->_style->border_top_width),
                           $this->_containing_block["w"]);
-    
+
     $w = $this->_style->length_in_pt(array($this->_style->padding_left,
                                    $this->_style->width,
                                    $this->_style->padding_right),
@@ -337,9 +337,9 @@ class Frame {
                  1 => $y, "y" => $y,
                  2 => $w, "w" => $w,
                  3 => $h, "h" => $h);
-    
+
   }
-  
+
   //........................................................................
 
   // Set methods
@@ -356,44 +356,44 @@ class Frame {
   function set_style(Style $style) {
     if ( is_null($this->_style) )
       $this->_original_style = clone $style;
-    
+
     $this->_style = $style;
   }
-  
+
   function set_decorator(Frame_Decorator $decorator) {
     $this->_decorator = $decorator;
   }
-  
+
   function set_containing_block($x = null, $y = null, $w = null, $h = null) {
-    if ( is_array($x) ) 
+    if ( is_array($x) )
       extract($x);
-    
+
     if (is_numeric($x)) {
       $this->_containing_block[0] = $x;
       $this->_containing_block["x"] = $x;
     }
-    
+
     if (is_numeric($y)) {
       $this->_containing_block[1] = $y;
       $this->_containing_block["y"] = $y;
     }
-    
+
     if (is_numeric($w)) {
       $this->_containing_block[2] = $w;
       $this->_containing_block["w"] = $w;
     }
-    
+
     if (is_numeric($h)) {
       $this->_containing_block[3] = $h;
       $this->_containing_block["h"] = $h;
     }
-    
+
   }
 
   function set_position($x = null, $y = null) {
     if ( is_array($x) )
       extract($x);
-    
+
     if ( is_numeric($x) ) {
       $this->_position[0] = $x;
       $this->_position["x"] = $x;
@@ -409,34 +409,34 @@ class Frame {
 
   function prepend_child(Frame $child, $update_node = true) {
 
-    if ( $update_node ) 
+    if ( $update_node )
       $this->_node->insertBefore($child->_node, $this->_first_child ? $this->_first_child->_node : null);
 
     // Remove the child from its parent
     if ( $child->_parent )
       $child->_parent->remove_child($child, false);
-    
+
     $child->_parent = $this;
     $child->_prev_sibling = null;
-    
+
     // Handle the first child
     if ( !$this->_first_child ) {
       $this->_first_child = $child;
       $this->_last_child = $child;
       $child->_next_sibling = null;
-      
+
     } else {
 
       $this->_first_child->_prev_sibling = $child;
-      $child->_next_sibling = $this->_first_child;      
+      $child->_next_sibling = $this->_first_child;
       $this->_first_child = $child;
-      
+
     }
   }
-  
+
   function append_child(Frame $child, $update_node = true) {
 
-    if ( $update_node ) 
+    if ( $update_node )
       $this->_node->appendChild($child->_node);
 
     // Remove the child from its parent
@@ -445,13 +445,13 @@ class Frame {
 
     $child->_parent = $this;
     $child->_next_sibling = null;
-    
+
     // Handle the first child
     if ( !$this->_last_child ) {
       $this->_first_child = $child;
       $this->_last_child = $child;
       $child->_prev_sibling = null;
-      
+
     } else {
 
       $this->_last_child->_next_sibling = $child;
@@ -459,7 +459,7 @@ class Frame {
       $this->_last_child = $child;
 
     }
-  }  
+  }
 
   // Inserts a new child immediately before the specified frame
   function insert_child_before(Frame $new_child, Frame $ref, $update_node = true) {
@@ -473,30 +473,30 @@ class Frame {
       $this->append_child($new_child, $update_node);
       return;
     }
-    
+
     if ( $ref->_parent !== $this )
       throw new DOMPDF_Exception("Reference child is not a child of this node.");
 
-    // Update the node    
+    // Update the node
     if ( $update_node )
       $this->_node->insertBefore($new_child->_node, $ref->_node);
 
     // Remove the child from its parent
     if ( $new_child->_parent )
       $new_child->_parent->remove_child($new_child, false);
-    
+
     $new_child->_parent = $this;
     $new_child->_next_sibling = $ref;
     $new_child->_prev_sibling = $ref->_prev_sibling;
 
     if ( $ref->_prev_sibling )
       $ref->_prev_sibling->_next_sibling = $new_child;
-    
+
     $ref->_prev_sibling = $new_child;
   }
-  
+
   // Inserts a new child immediately after the specified frame
-  function insert_child_after(Frame $new_child, Frame $ref, $update_node = true) {    
+  function insert_child_after(Frame $new_child, Frame $ref, $update_node = true) {
 
     if ( $ref === $this->_last_child ) {
       $this->append_child($new_child, $update_node);
@@ -507,7 +507,7 @@ class Frame {
       $this->prepend_child($new_child, $update_node);
       return;
     }
-    
+
     if ( $ref->_parent !== $this )
       throw new DOMPDF_Exception("Reference child is not a child of this node.");
 
@@ -520,16 +520,16 @@ class Frame {
         $new_child->_node = $this->_node->appendChild($new_child);
       }
     }
-    
+
     // Remove the child from its parent
     if ( $new_child->_parent)
       $new_child->_parent->remove_child($new_child, false);
-    
+
     $new_child->_parent = $this;
     $new_child->_prev_sibling = $ref;
     $new_child->_next_sibling = $ref->_next_sibling;
 
-    if ( $ref->_next_sibling ) 
+    if ( $ref->_next_sibling )
       $ref->_next_sibling->_prev_sibling = $new_child;
 
     $ref->_next_sibling = $new_child;
@@ -543,7 +543,7 @@ class Frame {
 
     if ( $update_node )
       $this->_node->removeChild($child->_node);
-    
+
     if ( $child === $this->_first_child )
       $this->_first_child = $child->_next_sibling;
 
@@ -554,13 +554,13 @@ class Frame {
       $child->_prev_sibling->_next_sibling = $child->_next_sibling;
 
     if ( $child->_next_sibling )
-      $child->_next_sibling->_prev_sibling = $child->_prev_sibling;    
+      $child->_next_sibling->_prev_sibling = $child->_prev_sibling;
 
     $child->_next_sibling = null;
     $child->_prev_sibling = null;
     $child->_parent = null;
     return $child;
-        
+
   }
 
   //........................................................................
@@ -572,13 +572,13 @@ class Frame {
     if ( $this->_node->nodeName == "#text" &&
          preg_replace("/\s/", "", $this->_node->data) === "" )
       return "";
-    
-    
+
+
     $str = "<b>" . $this->_node->nodeName . ":</b><br/>";
     $str .= (string)$this->_node . "<br/>";
     $str .= "Id: " .$this->get_id() . "<br/>";
     $str .= "Class: " .get_class($this) . "<br/>";
-    
+
     if ( $this->_node->nodeName == "#text" ) {
       $tmp = htmlspecialchars($this->_node->nodeValue);
       $str .= "<pre>'" .  mb_substr($tmp,0,70) .
@@ -609,7 +609,7 @@ class Frame {
     $str .= "\nContaining block: " . pre_r($this->_containing_block, true);
     $str .= "\nMargin width: " . pre_r($this->get_margin_width(), true);
     $str .= "\nMargin height: " . pre_r($this->get_margin_height(), true);
-    
+
     $str .= "\nStyle: <pre>". $this->_style->__toString() . "</pre>";
 
     if ( $this->_decorator instanceof Block_Frame_Decorator ) {
@@ -617,13 +617,13 @@ class Frame {
       foreach ($this->_decorator->get_lines() as $line) {
         foreach ($line["frames"] as $frame) {
           if ($frame instanceof Text_Frame_Decorator) {
-            $str .= "\ntext: ";          
+            $str .= "\ntext: ";
             $str .= htmlspecialchars($frame->get_text());
           } else {
             $str .= "\nBlock: " . $frame->get_node()->nodeName . " (" . (string)$frame->get_node() . ")";
           }
         }
-        
+
         $str .=
           //"\ncount => " . $line["count"] . "\n".
           "\ny => " . $line["y"] . "\n" .
@@ -637,10 +637,10 @@ class Frame {
       $str = strip_tags(str_replace(array("<br/>","<b>","</b>"),
                                     array("\n","",""),
                                     $str));
-    
+
     return $str;
   }
-        
+
 }
 
 //------------------------------------------------------------------------
@@ -657,7 +657,7 @@ class FrameList implements IteratorAggregate {
   function __construct($frame) { $this->_frame = $frame; }
   function getIterator() { return new FrameListIterator($this->_frame); }
 }
-  
+
 /**
  * Linked-list Iterator
  *
@@ -679,7 +679,7 @@ class FrameListIterator implements Iterator {
     $this->_num = 0;
   }
 
-  function rewind() { 
+  function rewind() {
     $this->_cur = $this->_parent->get_first_child();
     $this->_num = 0;
   }
@@ -695,7 +695,7 @@ class FrameListIterator implements Iterator {
     $ret = $this->_cur;
     if ( !$ret )
       return null;
-    
+
     $this->_cur = $this->_cur->get_next_sibling();
     $this->_num++;
     return $ret;
@@ -731,7 +731,7 @@ class FrameTreeIterator implements Iterator {
   protected $_root;
   protected $_stack = array();
   protected $_num;
-  
+
   function __construct(Frame $root) {
     $this->_stack[] = $this->_root = $root;
     $this->_num = 0;
@@ -741,18 +741,18 @@ class FrameTreeIterator implements Iterator {
     $this->_stack = array($this->_root);
     $this->_num = 0;
   }
-    
+
   function valid() { return count($this->_stack) > 0; }
   function key() { return $this->_num; }
   function current() { return end($this->_stack); }
 
   function next() {
     $b = end($this->_stack);
-    
+
     // Pop last element
     unset($this->_stack[ key($this->_stack) ]);
     $this->_num++;
-    
+
     // Push all children onto the stack in reverse order
     if ( $c = $b->get_last_child() ) {
       $this->_stack[] = $c;

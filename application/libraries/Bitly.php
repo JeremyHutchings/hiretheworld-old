@@ -1,4 +1,4 @@
-<?php if ( ! defined('BASEPATH')) exit('No direct script access allowed');
+<?php if (!defined('BASEPATH')) exit('No direct script access allowed');
 
 /**
 * bit.ly REST API v3 library for CodeIgniter
@@ -9,8 +9,8 @@
 * @copyright Copyright (c) 2010, Patrick Popowicz <http://patrickpopowicz.com>
 */
 class Bitly {
-	
-	private $CI;									// CodeIgniter instance
+
+	private $ci;									// CodeIgniter instance
 
 	// bit.ly API parameters
 	private $bitly_login;							// bit.ly Login name
@@ -23,28 +23,28 @@ class Bitly {
 	// bit.ly API variables
 	private $api 		= "http://api.bit.ly/v3/";	// bit.ly API target URL
 	private $response;								// bit.ly response
-   
+
 	function __construct($params = array())
 	{
 		$this->CI =& get_instance();
-		
+
 		log_message('debug', 'bit.ly Class Initialized');
 
 		$this->initialize($params);
 	}
-	
+
 	// Initializes the library parameters
 	public function initialize($params = array())
 	{
 		$this->response	= '';
-		
+
 		// Set API preferences from the config file if they are not passed in the $params array
 		foreach (array('bitly_login','bitly_apiKey','bitly_x_login','bitly_x_apiKey','bitly_format','bitly_domain') as $key)
 		{
 			$this->$key = (isset($params[$key])) ? $params[$key] : $this->CI->config->item($key);
 		}
 	}
-	
+
 	/**
 	* Shortens a URL
 	*
@@ -63,16 +63,16 @@ class Bitly {
 							'format'	=>	$this->bitly_format,
 							'domain'	=>	$this->bitly_domain
 							);
-							
+
 			if ($this->bitly_x_login &&	$this->bitly_x_apiKey)
 			{
 				$params['x_login']	= $this->bitly_x_login;
 				$params['x_apiKey']	= $this->bitly_x_apiKey;
 			}
-		
+
 			if ($this->_execute('shorten', $params))
 			{
-        if( $this->response['status_code'] == 200 ) 
+        if( $this->response['status_code'] == 200 )
 				  return ($verbose || $this->bitly_format != 'json') ? $this->response : $this->response['data']['url'];
         else
           return '';
@@ -81,7 +81,7 @@ class Bitly {
 		}
 		else { return FALSE; }
 	}
-	
+
 	/**
 	* Expands a bit.ly shortUrl or hash
 	*
@@ -109,9 +109,9 @@ class Bitly {
 					$params['shortUrl'][] = (isset($url['scheme'])) ? $value : 'http://'.$value;
 				}
 			}
-		
+
 			$params['format']	= $this->bitly_format;
-		
+
 			if ($this->_execute('expand', $params))
 			{
 				// Determine what to return
@@ -121,7 +121,7 @@ class Bitly {
 		}
 		else { return FALSE; }
 	}
-	
+
 	/**
 	* Validates a 3rd party login and apiKey pair
 	*
@@ -133,9 +133,9 @@ class Bitly {
 	{
 		// Check the targets and build the params array
 		if (count($params))
-		{		
+		{
 			$params['format']	= $this->bitly_format;
-		
+
 			if ($this->_execute('validate', $params))
 			{
 				// Determine what to return
@@ -145,7 +145,7 @@ class Bitly {
 		}
 		else { return FALSE; }
 	}
-	
+
 	/**
 	* Returns click information for one or more shortUrls or hashes
 	*
@@ -174,9 +174,9 @@ class Bitly {
 					$params['shortUrl'][] = (isset($url['scheme'])) ? $value : 'http://'.$value;
 				}
 			}
-		
+
 			$params['format']	= $this->bitly_format;
-		
+
 			if ($this->_execute('clicks', $params))
 			{
 				// Determine what to return
@@ -199,7 +199,7 @@ class Bitly {
 		// Check the targets and build the params array
 		$params['domain']	= $domain;
 		$params['format']	= $this->bitly_format;
-		
+
 		if ($this->_execute('bitly_pro_domain', $params))
 		{
 			// Determine what to return
@@ -220,10 +220,10 @@ class Bitly {
 	{
 		// Add in the primary login and apiKey
 		$params = array_merge(array('login' => $this->bitly_login, 'apiKey' => $this->bitly_apiKey), $params);
-		
+
 		// Create the argument string
 		$target = $this->api . $method . '?';
-		
+
 		foreach ($params as $key => $value)
 		{
 			if (!is_array($value))
@@ -238,13 +238,13 @@ class Bitly {
 				}
 			}
 		}
-		
+
 		// Use cURL to fetch
 		$curl = curl_init();
 		curl_setopt($curl, CURLOPT_CONNECTTIMEOUT, 30);
 		curl_setopt($curl, CURLOPT_URL, $target);
 		curl_setopt($curl, CURLOPT_RETURNTRANSFER, 1);
-		
+
 		if ($response = curl_exec($curl))
 		{
 			$this->response = ($this->bitly_format == 'json') ? json_decode($response, TRUE) : $response;
@@ -252,7 +252,7 @@ class Bitly {
 		}
 		else { return FALSE; }
 	}
-	
+
 	/**
 	* Returns the response value
 	*

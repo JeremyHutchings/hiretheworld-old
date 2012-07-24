@@ -60,7 +60,7 @@ abstract class Abstract_Renderer {
    * @var DOMPDF
    */
   protected $_dompdf;
-  
+
   /**
    * Class constructor
    *
@@ -70,7 +70,7 @@ abstract class Abstract_Renderer {
     $this->_dompdf = $dompdf;
     $this->_canvas = $dompdf->get_canvas();
   }
-  
+
   /**
    * Render a frame.
    *
@@ -98,13 +98,13 @@ abstract class Abstract_Renderer {
     // Skip degenerate cases
     if ( $width == 0 || $height == 0 )
       return;
-    
+
     list($img, $ext) = Image_Cache::resolve_url($url,
                                                 $sheet->get_protocol(),
                                                 $sheet->get_host(),
                                                 $sheet->get_base_path());
 
-    
+
     list($bg_x, $bg_y) = $style->background_position;
     $repeat = $style->background_repeat;
 
@@ -116,13 +116,13 @@ abstract class Abstract_Renderer {
     $repeat = $style->background_repeat;
     $position = $style->background_position;
     $bg_color = $style->background_color;
-    
+
     // Bail if the image is no good
     if ( $img == DOMPDF_LIB_DIR . "/res/broken_image.png" )
       return;
-    
+
     $ext = strtolower($ext);
-    
+
     list($img_w, $img_h) = getimagesize($img);
 
     $bg_width = round($width * DOMPDF_DPI / 72);
@@ -132,7 +132,7 @@ abstract class Abstract_Renderer {
     $bg = imagecreatetruecolor($bg_width, $bg_height);
     if ( $bg_color == "transparent" )
       $bg_color = array(1,1,1);
-    
+
     list($r,$g,$b) = $bg_color;
     $r *= 255; $g *= 255; $b *= 255;
 
@@ -140,7 +140,7 @@ abstract class Abstract_Renderer {
     $r = $r > 255 ? 255 : $r;
     $g = $g > 255 ? 255 : $g;
     $b = $b > 255 ? 255 : $b;
-      
+
     $r = $r < 0 ? 0 : $r;
     $g = $g < 0 ? 0 : $g;
     $b = $b < 0 ? 0 : $b;
@@ -148,18 +148,18 @@ abstract class Abstract_Renderer {
     $clear = imagecolorallocate($bg,round($r),round($g),round($b));
     imagecolortransparent($bg, $clear);
     imagefill($bg,1,1,$clear);
-    
+
     switch ($ext) {
 
     case "png":
       $src = imagecreatefrompng($img);
       break;
-      
+
     case "jpg":
     case "jpeg":
       $src = imagecreatefromjpeg($img);
       break;
-      
+
     case "gif":
       $src = imagecreatefromgif($img);
       break;
@@ -177,7 +177,7 @@ abstract class Abstract_Renderer {
 
       $bg_x = $x2 - $x1;
     }
-      
+
     if ( is_percent($bg_y) ) {
       // The point $bg_y % from the left edge of the image is placed
       // $bg_y % from the left edge of the background rectangle
@@ -193,13 +193,13 @@ abstract class Abstract_Renderer {
          ($repeat == "repeat-x" && $img_w >= $bg_width) ||
          ($repeat == "repeat-y" && $img_h >= $bg_height) ||
          ($repeat == "repeat" && $img_w >= $bg_width && $img_h >= $bg_height) ) {
-      
+
       // Simply place the image on the background
       $src_x = 0;
       $src_y = 0;
       $dst_x = $bg_x;
       $dst_y = $bg_y;
-      
+
       if ( $bg_x < 0 ) {
         $dst_x = 0;
         $src_x = -$bg_x;
@@ -213,7 +213,7 @@ abstract class Abstract_Renderer {
       $bg_x = round($bg_x * DOMPDF_DPI / 72);
       $bg_y = round($bg_y * DOMPDF_DPI / 72);
 
-      imagecopy($bg, $src, $dst_x, $dst_y, $src_x, $src_y, $img_w, $img_h);      
+      imagecopy($bg, $src, $dst_x, $dst_y, $src_x, $src_y, $img_w, $img_h);
 
     } else if ( $repeat == "repeat-x" ) {
       $src_x = 0;
@@ -226,7 +226,7 @@ abstract class Abstract_Renderer {
         $src_y = -$bg_y;
       }
 
-      if ( $bg_x < 0 ) 
+      if ( $bg_x < 0 )
         $start_x = $bg_x;
       else
         $start_x = $bg_x % $img_w - $img_w;
@@ -236,14 +236,14 @@ abstract class Abstract_Renderer {
           $dst_x = 0;
           $src_x = -$bg_x;
           $w = $img_w + $bg_x;
-        } else {          
+        } else {
           $dst_x = $bg_x;
           $src_x = 0;
           $w = $img_w;
         }
-        imagecopy($bg, $src, $dst_x, $dst_y, $src_x, $src_y, $w, $img_h);      
+        imagecopy($bg, $src, $dst_x, $dst_y, $src_x, $src_y, $w, $img_h);
       }
-      
+
     } else if ( $repeat == "repeat-y" ) {
       $src_x = 0;
       $src_y = 0;
@@ -255,7 +255,7 @@ abstract class Abstract_Renderer {
         $src_x = -$bg_x;
       }
 
-      if ( $bg_y < 0 ) 
+      if ( $bg_y < 0 )
         $start_y = $bg_y;
       else
         $start_y = $bg_y % $img_h - $img_h;
@@ -265,26 +265,26 @@ abstract class Abstract_Renderer {
           $dst_y = 0;
           $src_y = -$bg_y;
           $h = $img_h + $bg_y;
-        } else {          
+        } else {
           $dst_y = $bg_y;
           $src_y = 0;
           $h = $img_h;
         }
         imagecopy($bg, $src, $dst_x, $dst_y, $src_x, $src_y, $img_w, $h);
       }
-      
+
     } else {
 
-      if ( $bg_x < 0 ) 
+      if ( $bg_x < 0 )
         $start_x = $bg_x;
       else
         $start_x = $bg_x % $img_w - $img_w;
 
-      if ( $bg_y < 0 ) 
+      if ( $bg_y < 0 )
         $start_y = $bg_y;
       else
         $start_y = $bg_y % $img_h - $img_h;
-      
+
       for ( $bg_y = $start_y; $bg_y < $bg_height; $bg_y += $img_h ) {
         for ( $bg_x = $start_x; $bg_x < $bg_width; $bg_x += $img_w ) {
 
@@ -292,17 +292,17 @@ abstract class Abstract_Renderer {
             $dst_x = 0;
             $src_x = -$bg_x;
             $w = $img_w + $bg_x;
-          } else {          
+          } else {
             $dst_x = $bg_x;
             $src_x = 0;
             $w = $img_w;
           }
-          
+
           if ( $bg_y < 0 ) {
             $dst_y = 0;
             $src_y = -$bg_y;
             $h = $img_h + $bg_y;
-          } else {          
+          } else {
             $dst_y = $bg_y;
             $src_y = 0;
             $h = $img_h;
@@ -313,27 +313,27 @@ abstract class Abstract_Renderer {
     }
 
 
-    
+
     $tmp_file = tempnam(DOMPDF_TEMP_DIR, "dompdf_img_");
     imagepng($bg, $tmp_file);
     $this->_canvas->image($tmp_file, "png", $x, $y, $width, $height);
     unlink($tmp_file);
   }
-  
+
   protected function _border_none($x, $y, $length, $color, $widths, $side, $corner_style = "bevel") {
     return;
   }
-  
+
   // Border rendering functions
   protected function _border_dotted($x, $y, $length, $color, $widths, $side, $corner_style = "bevel") {
     list($top, $right, $bottom, $left) = $widths;
 
-    if ( $$side < 2 ) 
+    if ( $$side < 2 )
       $dash = array($$side, 2);
     else
       $dash = array($$side);
-  
-    
+
+
     switch ($side) {
 
     case "top":
@@ -356,7 +356,7 @@ abstract class Abstract_Renderer {
     }
   }
 
-  
+
   protected function _border_dashed($x, $y, $length, $color, $widths, $side, $corner_style = "bevel") {
     list($top, $right, $bottom, $left) = $widths;
 
@@ -379,10 +379,10 @@ abstract class Abstract_Renderer {
     default:
       return;
     }
-    
+
   }
 
-  
+
   protected function _border_solid($x, $y, $length, $color, $widths, $side, $corner_style = "bevel") {
     list($top, $right, $bottom, $left) = $widths;
 
@@ -391,17 +391,17 @@ abstract class Abstract_Renderer {
 
     case "top":
       if ( $corner_style == "bevel" ) {
-        
+
         $points = array($x, $y,
                         $x + $length, $y,
                         $x + $length - $right, $y + $top,
                         $x + $left, $y + $top);
         $this->_canvas->polygon($points, $color, null, null, true);
-      } else 
+      } else
         $this->_canvas->filled_rectangle($x, $y, $length, $top, $color);
-      
+
       break;
-      
+
     case "bottom":
       if ( $corner_style == "bevel" ) {
         $points = array($x, $y,
@@ -411,9 +411,9 @@ abstract class Abstract_Renderer {
         $this->_canvas->polygon($points, $color, null, null, true);
       } else
         $this->_canvas->filled_rectangle($x, $y - $bottom, $length, $bottom, $color);
-      
+
       break;
-      
+
     case "left":
       if ( $corner_style == "bevel" ) {
         $points = array($x, $y,
@@ -421,11 +421,11 @@ abstract class Abstract_Renderer {
                         $x + $left, $y + $length - $bottom,
                         $x + $left, $y + $top);
         $this->_canvas->polygon($points, $color, null, null, true);
-      } else 
+      } else
         $this->_canvas->filled_rectangle($x, $y, $left, $length, $color);
-      
+
       break;
-      
+
     case "right":
       if ( $corner_style == "bevel" ) {
         $points = array($x, $y,
@@ -442,15 +442,15 @@ abstract class Abstract_Renderer {
       return;
 
     }
-        
+
   }
 
 
   protected function _border_double($x, $y, $length, $color, $widths, $side, $corner_style = "bevel") {
     list($top, $right, $bottom, $left) = $widths;
-    
+
     $line_width = $$side / 4;
-    
+
     // We draw the outermost edge first. Points are ordered: outer left,
     // outer right, inner right, inner left, or outer top, outer bottom,
     // inner bottom, inner top.
@@ -460,13 +460,13 @@ abstract class Abstract_Renderer {
       if ( $corner_style == "bevel" ) {
         $left_line_width = $left / 4;
         $right_line_width = $right / 4;
-        
+
         $points = array($x, $y,
                         $x + $length, $y,
                         $x + $length - $right_line_width, $y + $line_width,
                         $x + $left_line_width, $y + $line_width,);
         $this->_canvas->polygon($points, $color, null, null, true);
-        
+
         $points = array($x + $left - $left_line_width, $y + $top - $line_width,
                         $x + $length - $right + $right_line_width, $y + $top - $line_width,
                         $x + $length - $right, $y + $top,
@@ -479,18 +479,18 @@ abstract class Abstract_Renderer {
 
       }
       break;
-      
+
     case "bottom":
       if ( $corner_style == "bevel" ) {
         $left_line_width = $left / 4;
         $right_line_width = $right / 4;
-        
+
         $points = array($x, $y,
                         $x + $length, $y,
                         $x + $length - $right_line_width, $y - $line_width,
                         $x + $left_line_width, $y - $line_width);
         $this->_canvas->polygon($points, $color, null, null, true);
-        
+
         $points = array($x + $left - $left_line_width, $y - $bottom + $line_width,
                         $x + $length - $right + $right_line_width, $y - $bottom + $line_width,
                         $x + $length - $right, $y - $bottom,
@@ -501,14 +501,14 @@ abstract class Abstract_Renderer {
         $this->_canvas->filled_rectangle($x, $y - $line_width, $length, $line_width, $color);
         $this->_canvas->filled_rectangle($x, $y - $bottom, $length, $line_width, $color);
       }
-          
+
       break;
 
     case "left":
       if ( $corner_style == "bevel" ) {
         $top_line_width = $top / 4;
         $bottom_line_width = $bottom / 4;
-        
+
         $points = array($x, $y,
                         $x, $y + $length,
                         $x + $line_width, $y + $length - $bottom_line_width,
@@ -525,21 +525,21 @@ abstract class Abstract_Renderer {
         $this->_canvas->filled_rectangle($x, $y, $line_width, $length, $color);
         $this->_canvas->filled_rectangle($x + $left - $line_width, $y, $line_width, $length, $color);
       }
-      
-      break;      
-                      
+
+      break;
+
     case "right":
       if ( $corner_style == "bevel" ) {
         $top_line_width = $top / 4;
         $bottom_line_width = $bottom / 4;
-        
-      
+
+
         $points = array($x, $y,
                       $x, $y + $length,
                         $x - $line_width, $y + $length - $bottom_line_width,
                         $x - $line_width, $y + $top_line_width);
         $this->_canvas->polygon($points, $color, null, null, true);
-        
+
         $points = array($x - $right + $line_width, $y + $top - $top_line_width,
                         $x - $right + $line_width, $y + $length - $bottom + $bottom_line_width,
                         $x - $right, $y + $length - $bottom,
@@ -550,21 +550,21 @@ abstract class Abstract_Renderer {
         $this->_canvas->filled_rectangle($x - $line_width, $y, $line_width, $length, $color);
         $this->_canvas->filled_rectangle($x - $right, $y, $line_width, $length, $color);
       }
-      
+
       break;
 
     default:
       return;
 
     }
-        
+
   }
 
   protected function _border_groove($x, $y, $length, $color, $widths, $side, $corner_style = "bevel") {
     list($top, $right, $bottom, $left) = $widths;
-      
+
     $half_widths = array($top / 2, $right / 2, $bottom / 2, $left / 2);
-    
+
     $this->_border_inset($x, $y, $length, $color, $half_widths, $side);
 
     switch ($side) {
@@ -599,14 +599,14 @@ abstract class Abstract_Renderer {
     }
 
     $this->_border_outset($x, $y, $length, $color, $half_widths, $side);
-    
+
   }
-  
+
   protected function _border_ridge($x, $y, $length, $color, $widths, $side, $corner_style = "bevel") {
     list($top, $right, $bottom, $left) = $widths;
-     
+
     $half_widths = array($top / 2, $right / 2, $bottom / 2, $left / 2);
-    
+
     $this->_border_outset($x, $y, $length, $color, $half_widths, $side);
 
     switch ($side) {
@@ -647,20 +647,20 @@ abstract class Abstract_Renderer {
   protected function _tint($c) {
     if ( !is_numeric($c) )
       return $c;
-    
+
     return min(1, $c + 0.66);
   }
 
   protected function _shade($c) {
     if ( !is_numeric($c) )
       return $c;
-    
+
     return max(0, $c - 0.66);
   }
 
   protected function _border_inset($x, $y, $length, $color, $widths, $side, $corner_style = "bevel") {
     list($top, $right, $bottom, $left) = $widths;
-    
+
     switch ($side) {
 
     case "top":
@@ -671,18 +671,18 @@ abstract class Abstract_Renderer {
 
     case "bottom":
     case "right":
-      $tint = array_map(array($this, "_tint"), $color);      
+      $tint = array_map(array($this, "_tint"), $color);
       $this->_border_solid($x, $y, $length, $tint, $widths, $side);
       break;
 
     default:
       return;
-    }    
+    }
   }
-  
+
   protected function _border_outset($x, $y, $length, $color, $widths, $side, $corner_style = "bevel") {
     list($top, $right, $bottom, $left) = $widths;
-    
+
     switch ($side) {
     case "top":
     case "left":
@@ -699,11 +699,11 @@ abstract class Abstract_Renderer {
     default:
       return;
 
-    }    
+    }
   }
 
   //........................................................................
-  
+
 
 }
 

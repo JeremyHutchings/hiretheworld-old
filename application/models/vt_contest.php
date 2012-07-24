@@ -1,7 +1,7 @@
 <?php if( ! defined('BASEPATH') ) exit('No direct script access allowed');
 // project model depends on the BaseProject model
-$CI = & get_instance();
-$CI->load->model_only('BaseProject');
+$ci = &get_instance();
+$ci->load->model_only('BaseProject');
 
 class VT_Contest extends BaseProject
 {
@@ -218,31 +218,31 @@ class VT_Contest extends BaseProject
       $result = false;
 
     // in the download period
-    $after_dl = time_compare(date('Y-m-d'), '>=', $this->date('dl', 'Y-m-d'));
-    $before_ul = time_compare(date('Y-m-d'), '<', $this->date('ul', 'Y-m-d'));
+    $after_dl = time_compare(dbdate(), '>=', $this->date('dl', 'Y-m-d'));
+    $before_ul = time_compare(dbdate(), '<', $this->date('ul', 'Y-m-d'));
     if ( $after_dl and $before_ul )
       $result = 1;
 
     // in the upload period
-    $after_ul = time_compare(date('Y-m-d'), '>=', $this->date('ul', 'Y-m-d'));
-    $before_tracking = time_compare(date('Y-m-d'), '<', $this->date('tracking', 'Y-m-d'));
+    $after_ul = time_compare(dbdate(), '>=', $this->date('ul', 'Y-m-d'));
+    $before_tracking = time_compare(dbdate(), '<', $this->date('tracking', 'Y-m-d'));
     if ( $after_ul and $before_tracking )
       $result = 2;
 
     // in the tracking period
-    $after_tracking = time_compare(date('Y-m-d'), '>=', $this->date('tracking', 'Y-m-d'));
-    $before_prize = time_compare(date('Y-m-d'), '<', $this->date('prize', 'Y-m-d'));
+    $after_tracking = time_compare(dbdate(), '>=', $this->date('tracking', 'Y-m-d'));
+    $before_prize = time_compare(dbdate(), '<', $this->date('prize', 'Y-m-d'));
     if ( $after_tracking and $before_prize )
       $result = 3;
 
     // in the prize distribution period
-    $after_prize = time_compare(date('Y-m-d'), '>=', $this->date('prize', 'Y-m-d'));
-    $before_end = time_compare(date('Y-m-d'), '<', $this->date('end', 'Y-m-d'));
+    $after_prize = time_compare(dbdate(), '>=', $this->date('prize', 'Y-m-d'));
+    $before_end = time_compare(dbdate(), '<', $this->date('end', 'Y-m-d'));
     if ( $after_prize and $before_end )
       $result = 4;
 
     // contest ended ( no period )
-    $after_end = time_compare(date('Y-m-d'), '>=', $this->date('end', 'Y-m-d'));
+    $after_end = time_compare(dbdate(), '>=', $this->date('end', 'Y-m-d'));
     if ( $after_end )
       $result = false;
 
@@ -359,10 +359,10 @@ class VT_Contest extends BaseProject
     if ( !isset( $this->_custom_vars[$index] ) )
     {
       $name = $index.'_model';
-      $CI =& get_instance();
-      $CI->load->model('file', $name, true);
-      $CI->load->helper('s3_auth');
-      $this->$index = get_link( $CI->config->item('container_bucket').'/'.$CI->$name->type('vcbf')->bucket, "vcdp-".$this->id.".zip");
+      $ci = &get_instance();
+      $ci->load->model('file', $name, true);
+      $ci->load->helper('s3_auth');
+      $this->$index = get_link( $ci->config->item('container_bucket').'/'.$ci->$name->type('vcbf')->bucket, "vcdp-".$this->id.".zip");
     }
     return $this->$index;
   }
@@ -421,7 +421,7 @@ class VT_Contest extends BaseProject
 
   public function timeLeft()
   {
-    return diff( $this->date('end', 'Y-m-d H:i:s'), date('Y-m-d H:i:s') );
+    return diff( $this->date('end', 'Y-m-d H:i:s'), dbtime() );
   }
 
   public function videoType()
@@ -479,14 +479,14 @@ class VT_Contest extends BaseProject
 
   public function allowEntries()
   {
-    $today_is_after_ul_period = time_compare(date('Y-m-d'), '>=', $this->date('ul', 'Y-m-d'));
-    $today_is_before_tracking_period = time_compare(date('Y-m-d'), '<', $this->date('tracking', 'Y-m-d'));
+    $today_is_after_ul_period = time_compare(dbdate(), '>=', $this->date('ul', 'Y-m-d'));
+    $today_is_before_tracking_period = time_compare(dbdate(), '<', $this->date('tracking', 'Y-m-d'));
     return $today_is_after_ul_period and $today_is_before_tracking_period;
   }
 
   public function allowJoin()
   {
-    $today_is_after_tracking_period = time_compare(date('Y-m-d'), '>=', $this->date('tracking', 'Y-m-d'));
+    $today_is_after_tracking_period = time_compare(dbdate(), '>=', $this->date('tracking', 'Y-m-d'));
     return !$today_is_after_tracking_period;
   }
 
@@ -554,16 +554,16 @@ class VT_Contest extends BaseProject
       switch($period)
       {
         case 'dl_period':
-          $this->$index = date('Y-m-d H:i:s', strtotime($this->start_date.'+'.$this->dl_period.' days'));
+          $this->$index = dbtime(strtotime($this->start_date.'+'.$this->dl_period.' days'));
         break;
         case 'ul_period':
-          $this->$index = date('Y-m-d H:i:s', strtotime($this->periodEnd('dl_period').'+'.$this->ul_period.' days'));
+          $this->$index = dbtime(strtotime($this->periodEnd('dl_period').'+'.$this->ul_period.' days'));
         break;
         case 'tracking_period':
-          $this->$index = date('Y-m-d H:i:s', strtotime($this->periodEnd('ul_period').'+'.$this->tracking_period.' days'));
+          $this->$index = dbtime(strtotime($this->periodEnd('ul_period').'+'.$this->tracking_period.' days'));
         break;
         case 'prize_period':
-          $this->$index = date('Y-m-d H:i:s', strtotime($this->periodEnd('tracking_period').'+'.$this->prize_period.' days'));
+          $this->$index = dbtime(strtotime($this->periodEnd('tracking_period').'+'.$this->prize_period.' days'));
         break;
       }
     }
@@ -575,7 +575,7 @@ class VT_Contest extends BaseProject
     $index = '_contest_progress_'.$this->id.'_'.$this->start_date;
     if( !isset($this->_custom_vars[$index]) )
     {
-      $today = date('Y-m-d H:i:s');
+      $today = dbtime();
       $this->_custom_vars[$index] = true;
       $this->$index = diff($today, $this->start_date);
     }
@@ -859,7 +859,7 @@ class VT_Contest extends BaseProject
                        ->not_like( 'user_agent', 'RockMeltEmbedService')
                        ->not_like( 'user_agent', 'MEF_expand')
                        ->not_like( 'user_agent', 'HTMLParser')
-                       ->not_like( 'user_agent', 'PyCurl') 
+                       ->not_like( 'user_agent', 'PyCurl')
                        ->where('user_agent is not null', NULL)
                        ->group_by('date')
                        ->get('vt_contests_shares');
@@ -897,12 +897,12 @@ class VT_Contest extends BaseProject
                     ->not_like( 'user_agent', 'RockMeltEmbedService')
                     ->not_like( 'user_agent', 'MEF_expand')
                     ->not_like( 'user_agent', 'HTMLParser')
-                    ->not_like( 'user_agent', 'PyCurl')                    
+                    ->not_like( 'user_agent', 'PyCurl')
                     ->where('user_agent is not null', null)
                     ->group_by('user_id')
                     ->order_by('clicks', 'desc')
                     ->get('vt_contests_shares')->result();
-    
+
   }
 
   /**
@@ -928,7 +928,7 @@ class VT_Contest extends BaseProject
 
   public function obtainablePrizes()
   {
-    $early_entry_prizes = $this->db->get_where('vt_prizes', array('contest_id'=>$this->id, 'type' => self::$_PRIZE_TYPES['early'], 'award_date >=' => date('Y-m-d')))->result();
+    $early_entry_prizes = $this->db->get_where('vt_prizes', array('contest_id'=>$this->id, 'type' => self::$_PRIZE_TYPES['early'], 'award_date >=' => dbdate()))->result();
     $prizes = array_merge($early_entry_prizes, $this->prizes('choice'), $this->prizes('viral'), $this->prizes('sharing'));
 
     return $prizes;
@@ -978,7 +978,7 @@ class VT_Contest extends BaseProject
     $source_type = $this->sourceType($referer);
     $referer_id = $source_type->id;
     $user_agent = $ci->session->userdata('user_agent');
-    $this->db->insert('vt_contests_shares', array('contest_id'=>$this->id, 'user_id'=>$user->id, 'ip'=>$ip, 'user_agent'=>$user_agent, 'referer_id'=>$referer_id, 'date'=>date('Y-m-d'), 'raw_referrer'=>$_SERVER['HTTP_REFERER']) );
+    $this->db->insert('vt_contests_shares', array('contest_id'=>$this->id, 'user_id'=>$user->id, 'ip'=>$ip, 'user_agent'=>$user_agent, 'referer_id'=>$referer_id, 'date'=>dbdate(), 'raw_referrer'=>$_SERVER['HTTP_REFERER']) );
   }
 
   public function clientBonuses()
@@ -1082,7 +1082,7 @@ class VT_Contest extends BaseProject
     $index = '_top_social_points'.$this->id.'_'.$source;
     if( !isset($this->_custom_vars[$index]) )
     {
-      $today = date('Y-m-d H:i:s', strtotime('Today Midnight'));
+      $today = dbtime(strtotime('Today Midnight'));
       $name = $index.'_model';
       $ci = &get_instance();
       $ci->load->model('vt_entry', $name, true);
@@ -1108,7 +1108,7 @@ class VT_Contest extends BaseProject
       $ci = &get_instance();
       $ci->load->model('vt_entry', $name, true);
       $entries = $this->videos('approved');
-      $today = date('Y-m-d H:i:s', strtotime('Today Midnight'));
+      $today = dbtime(strtotime('Today Midnight'));
       foreach($entries as $entry)
       {
         $ci->$name->load( $entry );
@@ -1127,10 +1127,10 @@ class VT_Contest extends BaseProject
     if( !isset($this->_custom_vars[$index]) )
     {
       $name = $index.'_model';
-      $ci = & get_instance();
+      $ci = &get_instance();
       $ci->load->model('vt_entry', $name, true);
       $start_date = strtotime( $this->date('ul_period', 'Y-m-d H:i:s') );
-      $date = date('Y-m-d H:i:s', strtotime('+ '.$week_number.' weeks', $start_date));
+      $date = dbtime(strtotime('+ '.$week_number.' weeks', $start_date));
       $query = '
         SELECT vt_entries.*, SUM(vt_entries_bonuses.points) as points
         FROM vt_entries
@@ -1156,7 +1156,7 @@ class VT_Contest extends BaseProject
     {
       $name = $index.'_model';
       $highest_points = $index.'_model_highest_points';
-      $ci = & get_instance();
+      $ci = &get_instance();
       $ci->load->model('vt_entry', $name, true);
       $ci->load->model('vt_entry', $highest_points, true);
       foreach( $this->videos('approved') as $entry )
@@ -1177,7 +1177,7 @@ class VT_Contest extends BaseProject
     if( !isset($this->_custom_vars[$index]) )
     {
       $name = $index.'_model';
-      $ci = & get_instance();
+      $ci = &get_instance();
       $ci->load->model('vt_entry', $name, true);
       $this->$index = $this->db->where( array('contest_id'=>$this->id, 'status'=>vt_entry::statusId($status), 'date >='=>$start_date, 'date <'=>$end_date) )->get('vt_entries')->result();
       $this->_custom_vars[$index] = true;
@@ -1191,7 +1191,7 @@ class VT_Contest extends BaseProject
     if( !isset($this->_custom_vars[$index]) )
     {
       $name = $index.'_model';
-      $ci = & get_instance();
+      $ci = &get_instance();
       $ci->load->model('vt_entry', $name, true);
       $entries = $this->entries('approved', $start_date, $end_date);
       $this->$index = 0;
@@ -1249,7 +1249,7 @@ class VT_Contest extends BaseProject
 
   public function files()
   {
-    $ci = & get_instance();
+    $ci = &get_instance();
     $ci->load->model('file');
     return $ci->file->get( array('source_id'=>$this->id, 'type'=>$ci->file->type('vcbf')->id, 'deleted'=>0) );
   }
@@ -1324,7 +1324,7 @@ class VT_Contest extends BaseProject
     if( $this->is('available') )
       $date = $this->start_date;
     else
-      $date = date('Y-m-d H:i:s');
+      $date = dbtime();
     if( $this->owner()->address($date)->country()->code == 'CA' )
     {
       foreach( self::$_TAXES as $tax )
@@ -1368,7 +1368,7 @@ class VT_Contest extends BaseProject
 
   public function allowPitches()
   {
-    $today_is_before_tracking_period = time_compare(date('Y-m-d'), '<', $this->date('tracking', 'Y-m-d'));
+    $today_is_before_tracking_period = time_compare(dbdate(), '<', $this->date('tracking', 'Y-m-d'));
     return $this->enable_pitches and $today_is_before_tracking_period;
   }
 
@@ -1509,7 +1509,7 @@ class VT_Contest extends BaseProject
     return $this->numberOfVideos('approved');
   }
 
-  /* 
+  /*
   * Returns the URL that gets shared
   */
   public function shareUrl( $user )

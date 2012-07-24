@@ -1,7 +1,7 @@
 <?php
 
   /**
-   * current user takes ownership of projects/jobs floating in the session 
+   * current user takes ownership of projects/jobs floating in the session
    */
   function assignFloatingProjects()
   {
@@ -17,7 +17,7 @@
 	      $ci->project->save();
 	      $ci->session->unset_userdata('project_id');
 	    }
-	    
+
 	    if( $ci->session->userdata('job_id') )
 	    {
 	      $ci->load->model('job');
