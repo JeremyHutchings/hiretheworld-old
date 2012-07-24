@@ -69,11 +69,11 @@ class Skill extends BaseModel
     if( !isset($this->_custom_vars[$index]) )
     {
       $name = $index.'_model';
-      $CI = & get_instance();
-      $CI->load->model('category', $name, true);
-      $CI->$name->read($this->category_id);
+      $ci = &get_instance();
+      $ci->load->model('category', $name, true);
+      $ci->$name->read($this->category_id);
       $this->_custom_vars[$index] = true;
-      $this->$index = $CI->$name;
+      $this->$index = $ci->$name;
     }
     return $this->$index;
   }
@@ -144,8 +144,8 @@ class Skill extends BaseModel
     if( !isset($this->_custom_vars[$index]) )
     {
       $name = $index.'_model';
-      $CI = &get_instance();
-      $CI->load->model('job', $name, true);
+      $ci = &get_instance();
+      $ci->load->model('job', $name, true);
       $this->$index = $this->db->select('fr_jobs.*')->join('fr_jobs_skills', 'fr_jobs_skills.job_id=fr_jobs.id')->where('fr_jobs.private = 0 AND fr_jobs.deleted = 0 AND fr_jobs.status = '.job::$_STATUS['open'].' AND fr_jobs_skills.skill_id = '.$this->id)->group_by('fr_jobs.id')->get('fr_jobs')->result();
       $this->_custom_vars[$index] = true;
     }

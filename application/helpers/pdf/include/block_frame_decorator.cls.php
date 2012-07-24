@@ -145,7 +145,7 @@ class Block_Frame_Decorator extends Frame_Decorator {
 
     if ( $w == 0 )
       return;
-    
+
     // Debugging code:
 
 //     pre_r("\nAdding frame to line:");
@@ -166,8 +166,8 @@ class Block_Frame_Decorator extends Frame_Decorator {
       $this->add_line();
 
     $frame->position();
-    
-    
+
+
     $this->_lines[$this->_cl]["frames"][] = $frame;
 
     if ( $frame->get_node()->nodeName == "#text")

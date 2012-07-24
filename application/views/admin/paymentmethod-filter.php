@@ -17,11 +17,11 @@
       <label for="status[inProgress]">In Progress</label>
       <input type="checkbox" name="status[active]" <?= ( isset($filter['status']['active']) )?'checked=true':''; ?> >
       <label for="status[active]">Active</label>
-      
+
       <input type="button" name="update" id="update" class="right" value="Update">
     </form>
   </div>
-  
+
   <div id="result-list" class="container">
   <? $this->load->view('admin/paymentmethod-list') ?>
   </div>

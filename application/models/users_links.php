@@ -21,7 +21,7 @@ class Users_Links extends BaseModel
   var $url;
   /** @var int */
   var $about_me;
-  
+
   // Any NON-DB Attribute MUST start with _
   var $_table;
 

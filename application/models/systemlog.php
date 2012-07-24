@@ -250,7 +250,7 @@ class SystemLog extends BaseModel
 
     $obj = new self();
 
-    $obj->modified = date('Y-m-d H:i:s');
+    $obj->modified = dbtime();
     $obj->processed = null;
     $obj->successor = null;
     $obj->global_type = self::getGlobalType($globalClass);
@@ -445,7 +445,7 @@ class SystemLog extends BaseModel
   {
     if ($this->exists() && empty($this->processed))
     {
-      $this->processed = date('Y-m-d H:i:s');
+      $this->processed = dbtime();
 
       if ($updateDB)
       {
@@ -488,7 +488,7 @@ class SystemLog extends BaseModel
     }
 
     // load the model with primary key
-    $ci = & get_instance();
+    $ci = &get_instance();
     $this->_logged_object = $ci->load->model_temp($class, $detached);
 
     // clear new object if it shouldn't be loaded with object_key, else

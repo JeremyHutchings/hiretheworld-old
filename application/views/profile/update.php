@@ -34,13 +34,11 @@
   <?
     $budget = '';
     $project = systemproject::factory($activity->project_type, $activity->project_id);
-    $ratings = $project->feedback($activity->user_id, $activity->project_id);
-    $rating = $ratings[0];
     switch($project->project_get_type())
     {
-      case 3: // jobs
-        $url = createFreelanceJobURL($activity->project_id);
-        break;
+      case 3 :
+        // ignore jobs
+        continue 2;
       case 101: // assignments
         $url = createFreelanceJobURL($project->job()->id);
         break;
@@ -51,6 +49,9 @@
         $url = "/idea-contests/project/".url_title($project->project_get_name())."/entries/".$project->id;
       break;
     }
+
+    $ratings = $project->feedback($activity->user_id, $activity->project_id);
+    $rating = $ratings[0];
 
     // have to get the entry id for design contests
     if($project->project_get_type() == 2 and $activity->user_type == 'pr')

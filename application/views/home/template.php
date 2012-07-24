@@ -44,20 +44,20 @@
 							120 hours ago
 						</span>
 						<p class="clear txt18 green">Guaranteed designtourney</p>
-					</td>					
+					</td>
 					<td>
 						<strong class="big-text">10:5:41</strong>
-						<span class="note left15">(D &nbsp;:&nbsp; H &nbsp;:&nbsp; M)</span>						
-					</td>					
+						<span class="note left15">(D &nbsp;:&nbsp; H &nbsp;:&nbsp; M)</span>
+					</td>
 					<td valign="middle" class="sort">
-						Show me 
+						Show me
 						<select>
 							<option>all entries</option>
 						</select>
-						Sorted By 
+						Sorted By
 						<select>
 							<option>Date added</option>
-						</select>						
+						</select>
 					</td>
 					<td valign="middle">
 						<p class="pagination">

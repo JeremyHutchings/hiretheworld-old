@@ -74,6 +74,15 @@
       </div>
     </div>
   <? endif ?>
+
+  <? if(!empty($keywords)): ?>
+    <div class="span-24 append-bottom">
+      <h2>Related Design Contests</h2>
+      <div class="span-24 last">
+        <? $this->load->view('scalable-content/contest-keywords') ?>
+      </div>
+    </div>
+  <? endif ?>
   <div class="span-24 prepend-top frame border how-it-works">
       <h2>How Design Contests Work</h2>
       <ul class="center">

@@ -68,7 +68,7 @@ class Inline_Positioner extends Positioner {
       throw new DOMPDF_Exception("No block-level parent found.  Not good.");
 
     $line = $p->get_current_line();
-    
+
     $this->_frame->set_position($cb["x"] + $line["w"], $line["y"]);
 
   }

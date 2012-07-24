@@ -177,14 +177,14 @@ class CPDF_Adapter implements Canvas {
    * @var array
    */
   private $_image_cache;
-  
+
   /**
    * Class constructor
    *
    * @param mixed  $paper  The size of paper to use in this PDF ({@link CPDF_Adapter::$PAPER_SIZES})
    * @param string $orientation The orienation of the document (either 'landscape' or 'portrait')
    */
-  function __construct($paper = "letter", $orientation = "portrait") {    
+  function __construct($paper = "letter", $orientation = "portrait") {
 
     if ( is_array($paper) )
       $size = $paper;
@@ -198,7 +198,7 @@ class CPDF_Adapter implements Canvas {
       $size[3] = $size[2];
       $size[2] = $a;
     }
-    
+
     $this->_pdf = new Cpdf($size);
     $this->_pdf->addInfo("Creator", "DOMPDF Converter");
 
@@ -206,17 +206,17 @@ class CPDF_Adapter implements Canvas {
     if ( function_exists("date_default_timezone_get") ) {
       $tz = @date_default_timezone_get();
       date_default_timezone_set("UTC");
-      $this->_pdf->addInfo("CreationDate", date("Y-m-d"));
+      $this->_pdf->addInfo("CreationDate", dbdate());
       date_default_timezone_set($tz);
 
     } else {
-      $this->_pdf->addInfo("CreationDate", date("Y-m-d"));
+      $this->_pdf->addInfo("CreationDate", dbdate());
     }
 
     $this->_width = $size[2] - $size[0];
     $this->_height= $size[3] - $size[1];
     $this->_pdf->openHere('Fit');
-    
+
     $this->_page_number = $this->_page_count = 1;
     $this->_page_text = array();
 
@@ -235,7 +235,7 @@ class CPDF_Adapter implements Canvas {
       unlink($img);
     }
   }
-  
+
   /**
    * Returns the Cpdf instance
    *
@@ -271,7 +271,7 @@ class CPDF_Adapter implements Canvas {
    */
   function reopen_object($object) {
     $this->_pdf->reopenObject($object);
-    $this->_pdf->saveState();    
+    $this->_pdf->saveState();
   }
 
   /**
@@ -332,7 +332,7 @@ class CPDF_Adapter implements Canvas {
   function reopen_serialized_object($obj) {
     return $this->_pdf->restoreSerializedObject($obj);
   }
-    
+
   //........................................................................
 
   /**
@@ -372,7 +372,7 @@ class CPDF_Adapter implements Canvas {
    * @param int $count
    */
   function set_page_count($count) {  $this->_page_count = $count; }
-    
+
   /**
    * Sets the stroke colour
    *
@@ -383,7 +383,7 @@ class CPDF_Adapter implements Canvas {
     list($r, $g, $b) = $color;
     $this->_pdf->setStrokeColor($r, $g, $b);
   }
-  
+
   /**
    * Sets the fill colour
    *
@@ -391,7 +391,7 @@ class CPDF_Adapter implements Canvas {
    * @param array $color
    */
   protected function _set_fill_color($color) {
-    list($r, $g, $b) = $color;      
+    list($r, $g, $b) = $color;
     $this->_pdf->setColor($r, $g, $b);
   }
 
@@ -411,7 +411,7 @@ class CPDF_Adapter implements Canvas {
   protected function _set_line_transparency($mode, $opacity) {
     $this->_pdf->setLineTransparency($mode, $opacity);
   }
-  
+
   /**
    * Sets fill transparency
    * @see Cpdf::setFillTransparency()
@@ -442,10 +442,10 @@ class CPDF_Adapter implements Canvas {
   protected function _set_line_style($width, $cap, $join, $dash) {
     $this->_pdf->setLineStyle($width, $cap, $join, $dash);
   }
-  
+
   //........................................................................
 
-  
+
   /**
    * Remaps y coords from 4th to 1st quadrant
    *
@@ -463,23 +463,23 @@ class CPDF_Adapter implements Canvas {
     $this->_set_stroke_color($color);
     $this->_set_line_style($width, "butt", "", $style);
     $this->_set_line_transparency($blend, $opacity);
-    
+
     $this->_pdf->line($x1, $this->y($y1),
                       $x2, $this->y($y2));
   }
-                              
+
   //........................................................................
 
   /**
    * Convert a GIF image to a PNG image
    *
-   * @return string The url of the newly converted image 
+   * @return string The url of the newly converted image
    */
   protected function _convert_gif_to_png($image_url) {
     global $_dompdf_warnings;
-    
+
     if ( !function_exists("imagecreatefromgif") ) {
-      $_dompdf_warnings[] = "Function imagecreatefromgif() not found.  Cannot convert gif image: $image_url.";      
+      $_dompdf_warnings[] = "Function imagecreatefromgif() not found.  Cannot convert gif image: $image_url.";
       return DOMPDF_LIB_DIR . "/res/broken_image.png";
     }
 
@@ -488,7 +488,7 @@ class CPDF_Adapter implements Canvas {
 
     if ( $im ) {
       imageinterlace($im, 0);
-    
+
       $filename = tempnam(DOMPDF_TEMP_DIR, "dompdf_img_");
       imagepng($im, $filename);
 
@@ -500,9 +500,9 @@ class CPDF_Adapter implements Canvas {
     restore_error_handler();
 
     $this->_image_cache[] = $filename;
-    
+
     return $filename;
-    
+
   }
 
   function rectangle($x1, $y1, $w, $h, $color, $width, $style = array(),
@@ -511,19 +511,19 @@ class CPDF_Adapter implements Canvas {
     $this->_set_stroke_color($color);
     $this->_set_line_style($width, "square", "miter", $style);
     $this->_set_line_transparency($blend, $opacity);
-    
+
     $this->_pdf->rectangle($x1, $this->y($y1) - $h, $w, $h);
   }
 
   //........................................................................
-  
+
   function filled_rectangle($x1, $y1, $w, $h, $color, $blend = "Normal", $opacity = 1.0) {
 
     $this->_set_fill_color($color);
     $this->_set_line_style(1, "square", "miter", array());
     $this->_set_line_transparency($blend, $opacity);
     $this->_set_fill_transparency($blend, $opacity);
-    
+
     $this->_pdf->filledRectangle($x1, $this->y($y1) - $h, $w, $h);
   }
 
@@ -537,14 +537,14 @@ class CPDF_Adapter implements Canvas {
 
     $this->_set_line_transparency($blend, $opacity);
     $this->_set_fill_transparency($blend, $opacity);
-    
+
     if ( !$fill && isset($width) )
       $this->_set_line_style($width, "square", "miter", $style);
-    
+
     // Adjust y values
     for ( $i = 1; $i < count($points); $i += 2)
       $points[$i] = $this->y($points[$i]);
-    
+
     $this->_pdf->polygon($points, count($points) / 2, $fill);
   }
 
@@ -555,7 +555,7 @@ class CPDF_Adapter implements Canvas {
 
     $this->_set_fill_color($color);
     $this->_set_stroke_color($color);
-    
+
     $this->_set_line_transparency($blend, $opacity);
     $this->_set_fill_transparency($blend, $opacity);
 
@@ -565,13 +565,13 @@ class CPDF_Adapter implements Canvas {
     $this->_pdf->filledEllipse($x, $this->y($y), $r1, 0, 0, 8, 0, 360, 1, $fill);
 
   }
-  
+
   //........................................................................
 
   function image($img_url, $img_type, $x, $y, $w, $h) {
 
     $img_type = mb_strtolower($img_type);
-    
+
     switch ($img_type) {
     case "jpeg":
     case "jpg":
@@ -587,11 +587,11 @@ class CPDF_Adapter implements Canvas {
       $img_url = $this->_convert_gif_to_png($img_url);
       $this->_pdf->addPngFromFile($img_url, $x, $this->y($y) - $h, $w, $h);
       break;
-      
-    default:      
+
+    default:
       break;
     }
-    
+
     return;
   }
 
@@ -606,7 +606,7 @@ class CPDF_Adapter implements Canvas {
     $this->_set_line_transparency($blend, $opacity);
     $this->_set_fill_transparency($blend, $opacity);
     $font .= ".afm";
-    
+
     $this->_pdf->selectFont($font);
     $this->_pdf->addText($x, $this->y($y) - Font_Metrics::get_font_height($font, $size), $size, utf8_decode($text), $angle, $adjust);
 
@@ -647,7 +647,7 @@ class CPDF_Adapter implements Canvas {
     } else {
       $this->_pdf->addLink(rawurldecode($url), $x, $y, $x + $width, $y + $height);
     }
-    
+
   }
 
   //........................................................................
@@ -687,10 +687,10 @@ class CPDF_Adapter implements Canvas {
    */
   function page_text($x, $y, $text, $font, $size, $color = array(0,0,0),
                      $adjust = 0, $angle = 0,  $blend = "Normal", $opacity = 1.0) {
-    
+
     $this->_page_text[] = compact("x", "y", "text", "font", "size", "color", "adjust", "angle");
   }
-  
+
   //........................................................................
 
   function new_page() {
@@ -700,14 +700,14 @@ class CPDF_Adapter implements Canvas {
     $this->_pages[] = $ret;
     return $ret;
   }
-  
+
   //........................................................................
 
   /**
    * Add text to each page after rendering is complete
    */
   protected function _add_page_text() {
-    
+
     if ( !count($this->_page_text) )
       return;
 
@@ -721,16 +721,16 @@ class CPDF_Adapter implements Canvas {
         $text = str_replace(array("{PAGE_NUM}","{PAGE_COUNT}"),
                             array($page_number, $this->_page_count), $text);
 
-        $this->reopen_object($pid);        
+        $this->reopen_object($pid);
         $this->text($x, $y, $text, $font, $size, $color, $adjust, $angle);
-        $this->close_object();        
+        $this->close_object();
       }
 
       $page_number++;
-      
+
     }
   }
-  
+
   /**
    * Streams the PDF directly to the browser
    *
@@ -740,7 +740,7 @@ class CPDF_Adapter implements Canvas {
   function stream($filename, $options = null) {
     // Add page text
     $this->_add_page_text();
-    
+
     $options["Content-Disposition"] = $filename;
     $this->_pdf->stream($options);
   }
@@ -760,11 +760,11 @@ class CPDF_Adapter implements Canvas {
       $debug = 1;
     else
       $debug = 0;
-    
+
     return $this->_pdf->output($debug);
-    
+
   }
-  
+
   //........................................................................
 
   /**
@@ -773,7 +773,7 @@ class CPDF_Adapter implements Canvas {
    * @return string
    */
   function get_messages() { return $this->_pdf->messages; }
-  
+
 }
 
 ?>

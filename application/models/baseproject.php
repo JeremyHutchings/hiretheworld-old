@@ -139,7 +139,7 @@ abstract class BaseProject extends BaseModel
       $this->synchronize();
 
       // force the project modification time to now
-      $this->_project_modified = gmdate("Y-m-d H:i:s");
+      $this->_project_modified = dbgmtime();
 
       // If the job already exists, the save sub-function for the
       // SystemProject will be update.  Update needs to have an existing
@@ -243,7 +243,7 @@ abstract class BaseProject extends BaseModel
    */
   public function systemProject()
   {
-    $ci = & get_instance();
+    $ci = &get_instance();
     $systemProject = $ci->load->model_temp('SystemProject', true);
 
     $systemProject->read_job($this->project_get_type(), $this->project_get_job_id());
@@ -901,9 +901,9 @@ abstract class BaseProject extends BaseModel
       $options["Project Status"] = $systemproject->getGlobalStatus();
       $options["Amount"] = $systemproject->project_amount*0.1;
 
-      $ci->load->library('zoho'); 
+      $ci->load->library('zoho');
       $zoho_id = $ci->zoho->insert_potential($options);
-      
+
       if(!empty($zoho_id))
       {
         $systemproject->project_zoho_id = $zoho_id;
