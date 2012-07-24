@@ -14,7 +14,7 @@
         <th class="span-1"><a href="#" class="sort" id="length">Length</a></th>
         <th class="span-4">Owner</th>
         <th class="span-1">Last Active</th>
-        <th class="span-2">Actions</th>
+        <th class="span-5">Actions</th>
       </tr>
     </thead>
     <tbody>
@@ -74,6 +74,8 @@
             <? endif ?>
             <br />
             <a href="<?= site_url('designtourney/projects/adminDelete/'.$project->id) ?>" class="delete">[Delete]</a>
+            <br/>
+            <a href="<?= site_url('admin/sendToZoho/contest/'.$project->id) ?>" ><?=empty($this->project->systemProject()->project_zoho_id) ? '[Add to Zoho]' : '[Update Zoho]' ?></a>
           <? endif ?>
          </td>
       </tr>

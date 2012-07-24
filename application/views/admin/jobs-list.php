@@ -13,7 +13,7 @@
         <th class="span-1" rowspan=2><a href="#" class="sort" id="type">Payment</a></th>
         <th class="span-4" rowspan=2>Posted By</th>
         <th class="span-1" rowspan=2>Last Active</th>
-        <th class="span-2" rowspan=2>Actions</th>
+        <th class="span-5" rowspan=2>Actions</th>
       </tr>
       <tr>
         <th class="span-1">Hired</th>
@@ -74,6 +74,8 @@
               <a href="<?= site_url('freelance/jobs/adminModeration/'.$job->id) ?>">[Moderation]</a>
             <? endif ?>
             <a href="<?= site_url('/freelance/jobs/adminDelete/'.$job->id) ?>" class="delete">[Delete]</a>
+            <br/>
+            <a href="<?= site_url('admin/sendToZoho/freelance/'.$job->id) ?>" ><?=empty($this->job->systemProject()->project_zoho_id) ? '[Add to Zoho]' : '[Update Zoho]' ?></a>
           <? endif ?>
         </td>
       </tr>
