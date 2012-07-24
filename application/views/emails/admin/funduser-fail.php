@@ -1,6 +1,6 @@
 <div class="span-24 grey-background">
   <div class="span-22 prepend-1 append-1 prepend-top append-bottom last">
-    <h3>Payment Failed for 
+    <h3>Payment Failed for
       <a href="<?= site_url('profile/' . $user_name) ?>">
         <? if(!empty($user_fullname)): ?>
           <?= $user_fullname.' ('.$user_name.')' ?>
@@ -26,7 +26,7 @@
     </p>
     <? if(!empty($project_title)): ?>
       <p>
-        Project: 
+        Project:
         <a href="<?= $project_url ?>">
           <?= $project_title ?>
         </a>

@@ -195,8 +195,8 @@ class HTW_Form_validation extends CI_Form_validation {
   function valid_username($str)
   {
     $permitted_chars = 'a-z 0-9~.:_-';
-    $CI =& get_instance();
-    $CI->form_validation->set_message('valid_username', 'There are disallowed characters in the username.');
+    $ci = &get_instance();
+    $ci->form_validation->set_message('valid_username', 'There are disallowed characters in the username.');
     if ( preg_match("|^[".str_replace(array('\\-', '\-'), '-', preg_quote($permitted_chars, '-'))."]+$|i", $str))
       return true;
     else
@@ -205,26 +205,26 @@ class HTW_Form_validation extends CI_Form_validation {
 
   function unique($str, $field)
   {
-    $CI =& get_instance();
+    $ci = &get_instance();
 
     list($table, $column) = explode(".", $field, 2);
 
-    $CI->form_validation->set_message('unique', 'The %s already exists in our records. Please choose another one.');
+    $ci->form_validation->set_message('unique', 'The %s already exists in our records. Please choose another one.');
     $query = "SELECT COUNT(*) as duplicate FROM $table WHERE $column = '$str'";
 
-    if( $CI->auth_user->exists() )
-      $query .=" AND id != ".$CI->auth_user->id;
+    if( $ci->auth_user->exists() )
+      $query .=" AND id != ".$ci->auth_user->id;
 
-    $query = $CI->db->query($query);
+    $query = $ci->db->query($query);
     $row = $query->row();
     return ($row->duplicate > 0) ? FALSE : TRUE;
   }
 
   function valid_date($str)
   {
-    $CI =& get_instance();
+    $ci = &get_instance();
     $date = explode("-", $str);
-    $CI->form_validation->set_message('valid_date', 'The %s is not a valid date.');
+    $ci->form_validation->set_message('valid_date', 'The %s is not a valid date.');
     if (count($date) != 3)
       return false;
     foreach($date as $item)
@@ -238,9 +238,9 @@ class HTW_Form_validation extends CI_Form_validation {
 
   function valid_time($str)
   {
-    $CI =& get_instance();
+    $ci = &get_instance();
     $time = explode(":", $str);
-    $CI->form_validation->set_message('valid_time', 'The %s is not a valid time.');
+    $ci->form_validation->set_message('valid_time', 'The %s is not a valid time.');
     if (count($time) != 3)
       return false;
     foreach($time as $item)
@@ -271,15 +271,15 @@ class HTW_Form_validation extends CI_Form_validation {
 
   function valid_length($str, $field)
   {
-    $CI =& get_instance();
+    $ci = &get_instance();
     if ( ! isset($_POST[$field]))
     {
-      $CI->form_validation->set_message('valid_length', 'The %s Must be between 4 and 14 days.');
+      $ci->form_validation->set_message('valid_length', 'The %s Must be between 4 and 14 days.');
       return ($str >=4 and $str <= 14);
     }
     else
     {
-      $CI->form_validation->set_message('valid_length', 'The %s Must be between 1 and 3 days for a Speed Tourney.');
+      $ci->form_validation->set_message('valid_length', 'The %s Must be between 1 and 3 days for a Speed Tourney.');
       return ($str >=1 and $str <= 3);
     }
 
@@ -358,34 +358,34 @@ class HTW_Form_validation extends CI_Form_validation {
 
   function valid_amount($str)
   {
-    $CI =& get_instance();
-    $CI->load->model('projectType','_validation_projectType',true);
-    $CI->_validation_projectType->read($_POST['project_type_id']);
+    $ci = &get_instance();
+    $ci->load->model('projectType','_validation_projectType',true);
+    $ci->_validation_projectType->read($_POST['project_type_id']);
     if(isset($_POST['speed']))
     {
-      $CI->form_validation->set_message('valid_amount', 'The %s Must be greater than $'.$CI->_validation_projectType->minimum_price * 1.5 . ' for a Speed Tourney');
-      return $str >= $CI->_validation_projectType->minimum_price * 1.5;
+      $ci->form_validation->set_message('valid_amount', 'The %s Must be greater than $'.$ci->_validation_projectType->minimum_price * 1.5 . ' for a Speed Tourney');
+      return $str >= $ci->_validation_projectType->minimum_price * 1.5;
     }
     if(isset($_POST['professional']))
     {
-      $CI->form_validation->set_message('valid_amount', 'The %s Must be greater than $'.$CI->_validation_projectType->minimum_price * 1.5 . ' for a Professional Tourney');
-      return $str >= $CI->_validation_projectType->minimum_price * 1.5;
+      $ci->form_validation->set_message('valid_amount', 'The %s Must be greater than $'.$ci->_validation_projectType->minimum_price * 1.5 . ' for a Professional Tourney');
+      return $str >= $ci->_validation_projectType->minimum_price * 1.5;
     }
     else
     {
-      $CI->form_validation->set_message('valid_amount', 'The %s Must be greater than $'.$CI->_validation_projectType->minimum_price);
-      return $str >= $CI->_validation_projectType->minimum_price;
+      $ci->form_validation->set_message('valid_amount', 'The %s Must be greater than $'.$ci->_validation_projectType->minimum_price);
+      return $str >= $ci->_validation_projectType->minimum_price;
     }
   }
 
   function valid_code($str)
   {
-    $CI =& get_instance();
-    $CI->form_validation->set_message('valid_code', $str.' is not a valid %s');
+    $ci = &get_instance();
+    $ci->form_validation->set_message('valid_code', $str.' is not a valid %s');
     if( $str != '' )
     {
       $query = " SELECT count(id) as return_value FROM users_codes WHERE code = '".$str."'";
-      $result = $CI->db->query($query);
+      $result = $ci->db->query($query);
       $result = $result->row();
       if( $result->return_value == 1 )
         return true;
@@ -396,12 +396,12 @@ class HTW_Form_validation extends CI_Form_validation {
 
   function valid_designer_code($str)
   {
-    $CI =& get_instance();
-    $CI->form_validation->set_message('valid_designer_code', $str.' is not a valid %s');
+    $ci = &get_instance();
+    $ci->form_validation->set_message('valid_designer_code', $str.' is not a valid %s');
     if( $str != '' )
     {
       $query = " SELECT count(id) as return_value FROM users WHERE id = '".$str."' AND user_type_id = (SELECT id FROM user_types WHERE name = 'Designer')";
-      $result = $CI->db->query($query);
+      $result = $ci->db->query($query);
       $result = $result->row();
       if( $result->return_value == 1 )
         return true;
@@ -412,8 +412,8 @@ class HTW_Form_validation extends CI_Form_validation {
 
   function valid_phone_number(&$str)
   {
-    $CI = & get_instance();
-    $CI->form_validation->set_message('valid_phone_number',$str.' is not a valid phone number');
+    $ci = &get_instance();
+    $ci->form_validation->set_message('valid_phone_number',$str.' is not a valid phone number');
     $str = preg_replace("/[[:^digit:]]/", '', $str);
     if( strlen($str) > 8 )
       return true;
@@ -476,17 +476,17 @@ class HTW_Form_validation extends CI_Form_validation {
 
   function check_captcha($val)
   {
-    $CI = &get_instance();
-    $CI->load->library('recaptcha');
-    $CI->lang->load('recaptcha');
+    $ci = &get_instance();
+    $ci->load->library('recaptcha');
+    $ci->lang->load('recaptcha');
 
-    if ($CI->recaptcha->check_answer($CI->input->ip_address(), $CI->input->post('recaptcha_challenge_field'), $val))
+    if ($ci->recaptcha->check_answer($ci->input->ip_address(), $ci->input->post('recaptcha_challenge_field'), $val))
     {
       return true;
     }
 
-    $CI->form_validation->set_message('check_captcha', $CI->lang->line('recaptcha_incorrect_response'));
-    
+    $ci->form_validation->set_message('check_captcha', $ci->lang->line('recaptcha_incorrect_response'));
+
     return false;
   }
 
@@ -720,13 +720,13 @@ class HTW_Form_validation extends CI_Form_validation {
   // --------------------------------------------------------------------
 
 	/**
-	 * Override the default set_value function 
+	 * Override the default set_value function
    * to get the value out of the session flashdata
    * if it exists
   */
 	function set_value($field = '', $default = '')
 	{
-    $ci = & get_instance();
+    $ci = &get_instance();
     $session_data = $ci->session->flashdata('form_field_'.$field);
     if( $session_data )
       $this->_field_data[$field]['postdata'] = $session_data;
@@ -741,7 +741,7 @@ class HTW_Form_validation extends CI_Form_validation {
 		{
 			return array_shift($this->_field_data[$field]['postdata']);
 		}
-    
+
 		return $this->_field_data[$field]['postdata'];
 	}
 }

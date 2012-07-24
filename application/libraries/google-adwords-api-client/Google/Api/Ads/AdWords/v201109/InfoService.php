@@ -34,9 +34,9 @@ if (!class_exists("DateRange", FALSE)) {
 /**
  * Represents a range of dates that has either an upper or a lower bound.
  * The format for the date is YYYYMMDD.
- * 
- * 
- * 
+ *
+ *
+ *
  * Errors returned when Authentication failed.
  * @package GoogleApiAdsAdWords
  * @subpackage v201109
@@ -80,9 +80,9 @@ class DateRange {
 if (!class_exists("SoapRequestHeader", FALSE)) {
 /**
  * Defines the required and optional elements within the header of a SOAP request.
- * 
- * 
- * 
+ *
+ *
+ *
  * Errors returned when Authentication failed.
  * @package GoogleApiAdsAdWords
  * @subpackage v201109
@@ -154,9 +154,9 @@ class SoapRequestHeader {
 if (!class_exists("SoapResponseHeader", FALSE)) {
 /**
  * Defines the elements within the header of a SOAP response.
- * 
- * 
- * 
+ *
+ *
+ *
  * Errors returned when Authentication failed.
  * @package GoogleApiAdsAdWords
  * @subpackage v201109
@@ -229,12 +229,12 @@ if (!class_exists("ApiError", FALSE)) {
 /**
  * The API error base class that provides details about an error that occurred
  * while processing a service request.
- * 
+ *
  * <p>The OGNL field path is provided for parsers to identify the request data
  * element that may have caused the error.</p>
- * 
- * 
- * 
+ *
+ *
+ *
  * Errors returned when Authentication failed.
  * @package GoogleApiAdsAdWords
  * @subpackage v201109
@@ -324,9 +324,9 @@ class ApiError {
 if (!class_exists("ApplicationException", FALSE)) {
 /**
  * Base class for exceptions.
- * 
- * 
- * 
+ *
+ *
+ *
  * Errors returned when Authentication failed.
  * @package GoogleApiAdsAdWords
  * @subpackage v201109
@@ -402,9 +402,9 @@ class ApplicationException {
 if (!class_exists("AuthenticationErrorReason", FALSE)) {
 /**
  * The single reason for the authentication failure.
- * 
- * 
- * 
+ *
+ *
+ *
  * Errors returned when Authentication failed.
  * @package GoogleApiAdsAdWords
  * @subpackage v201109
@@ -434,9 +434,9 @@ class AuthenticationErrorReason {
 if (!class_exists("AuthorizationErrorReason", FALSE)) {
 /**
  * The reasons for the database error.
- * 
- * 
- * 
+ *
+ *
+ *
  * Errors returned when Authentication failed.
  * @package GoogleApiAdsAdWords
  * @subpackage v201109
@@ -467,9 +467,9 @@ if (!class_exists("ClientTermsErrorReason", FALSE)) {
 /**
  * Enums for the various reasons an error can be thrown as a result of
  * ClientTerms violation.
- * 
- * 
- * 
+ *
+ *
+ *
  * Errors returned when Authentication failed.
  * @package GoogleApiAdsAdWords
  * @subpackage v201109
@@ -500,9 +500,9 @@ if (!class_exists("EntityNotFoundReason", FALSE)) {
 /**
  * The specified id refered to an entity which either doesn't exist or is not accessible to the
  * customer. e.g. campaign belongs to another customer.
- * 
- * 
- * 
+ *
+ *
+ *
  * Errors returned when Authentication failed.
  * @package GoogleApiAdsAdWords
  * @subpackage v201109
@@ -532,9 +532,9 @@ class EntityNotFoundReason {
 if (!class_exists("InternalApiErrorReason", FALSE)) {
 /**
  * The single reason for the internal API error.
- * 
- * 
- * 
+ *
+ *
+ *
  * Errors returned when Authentication failed.
  * @package GoogleApiAdsAdWords
  * @subpackage v201109
@@ -564,9 +564,9 @@ class InternalApiErrorReason {
 if (!class_exists("NotEmptyErrorReason", FALSE)) {
 /**
  * The reasons for the validation error.
- * 
- * 
- * 
+ *
+ *
+ *
  * Errors returned when Authentication failed.
  * @package GoogleApiAdsAdWords
  * @subpackage v201109
@@ -596,9 +596,9 @@ class NotEmptyErrorReason {
 if (!class_exists("NotWhitelistedErrorReason", FALSE)) {
 /**
  * The single reason for the whitelist error.
- * 
- * 
- * 
+ *
+ *
+ *
  * Errors returned when Authentication failed.
  * @package GoogleApiAdsAdWords
  * @subpackage v201109
@@ -628,9 +628,9 @@ class NotWhitelistedErrorReason {
 if (!class_exists("NullErrorReason", FALSE)) {
 /**
  * The reasons for the validation error.
- * 
- * 
- * 
+ *
+ *
+ *
  * Errors returned when Authentication failed.
  * @package GoogleApiAdsAdWords
  * @subpackage v201109
@@ -660,9 +660,9 @@ class NullErrorReason {
 if (!class_exists("Operator", FALSE)) {
 /**
  * This represents an operator that may be presented to an adsapi service.
- * 
- * 
- * 
+ *
+ *
+ *
  * Errors returned when Authentication failed.
  * @package GoogleApiAdsAdWords
  * @subpackage v201109
@@ -692,9 +692,9 @@ class Operator {
 if (!class_exists("OperatorErrorReason", FALSE)) {
 /**
  * The reasons for the validation error.
- * 
- * 
- * 
+ *
+ *
+ *
  * Errors returned when Authentication failed.
  * @package GoogleApiAdsAdWords
  * @subpackage v201109
@@ -725,9 +725,9 @@ if (!class_exists("QuotaCheckErrorReason", FALSE)) {
 /**
  * Enums for all the reasons an error can be thrown to the user during
  * billing quota checks.
- * 
- * 
- * 
+ *
+ *
+ *
  * Errors returned when Authentication failed.
  * @package GoogleApiAdsAdWords
  * @subpackage v201109
@@ -757,9 +757,9 @@ class QuotaCheckErrorReason {
 if (!class_exists("RateExceededErrorReason", FALSE)) {
 /**
  * The reason for the rate exceeded error.
- * 
- * 
- * 
+ *
+ *
+ *
  * Errors returned when Authentication failed.
  * @package GoogleApiAdsAdWords
  * @subpackage v201109
@@ -789,9 +789,9 @@ class RateExceededErrorReason {
 if (!class_exists("ReadOnlyErrorReason", FALSE)) {
 /**
  * The reasons for the target error.
- * 
- * 
- * 
+ *
+ *
+ *
  * Errors returned when Authentication failed.
  * @package GoogleApiAdsAdWords
  * @subpackage v201109
@@ -821,9 +821,9 @@ class ReadOnlyErrorReason {
 if (!class_exists("RequestErrorReason", FALSE)) {
 /**
  * Error reason is unknown.
- * 
- * 
- * 
+ *
+ *
+ *
  * Errors returned when Authentication failed.
  * @package GoogleApiAdsAdWords
  * @subpackage v201109
@@ -853,9 +853,9 @@ class RequestErrorReason {
 if (!class_exists("RequiredErrorReason", FALSE)) {
 /**
  * The reasons for the target error.
- * 
- * 
- * 
+ *
+ *
+ *
  * Errors returned when Authentication failed.
  * @package GoogleApiAdsAdWords
  * @subpackage v201109
@@ -885,9 +885,9 @@ class RequiredErrorReason {
 if (!class_exists("SizeLimitErrorReason", FALSE)) {
 /**
  * The reasons for Ad Scheduling errors.
- * 
- * 
- * 
+ *
+ *
+ *
  * Errors returned when Authentication failed.
  * @package GoogleApiAdsAdWords
  * @subpackage v201109
@@ -1007,10 +1007,10 @@ if (!class_exists("InfoSelector", FALSE)) {
  * Specifies the type of API usage information to be returned. API usage information
  * returned is based on the {@link #apiUsageType API usage type} specified. All returned
  * values are specific to the developer token being used to call <code>InfoService.get</code>.
- * 
+ *
  * <p>For each of the <code>apiUsageType</code> values, other <code>InfoSelector</code>
  * fields must also be set as described below:</p>
- * 
+ *
  * <ul>
  * <li><code>FREE_USAGE_API_UNITS_PER_MONTH</code> : Returns the number of allocated
  * <a href="http://www.google.com/support/adwordsapi/bin/answer.py?answer=45891">
@@ -1221,12 +1221,12 @@ class ApiUsageType {
 if (!class_exists("InfoServiceGet", FALSE)) {
 /**
  * <span class="constraint Required">This field is required and should not be {@code null}.</span>
- * 
- * 
- * 
+ *
+ *
+ *
  * Returns the API usage information based on the selection criteria specified in
  * the selector.
- * 
+ *
  * @param selector Specifies the type of usage information to return.
  * @return The API usage information.
  * @throws ApiException when there is at least one error with the request.
@@ -1264,7 +1264,7 @@ class InfoServiceGet {
 
 if (!class_exists("InfoServiceGetResponse", FALSE)) {
 /**
- * 
+ *
  * @package GoogleApiAdsAdWords
  * @subpackage v201109
  */
@@ -1300,9 +1300,9 @@ class InfoServiceGetResponse {
 if (!class_exists("AuthenticationError", FALSE)) {
 /**
  * Errors returned when Authentication failed.
- * 
- * 
- * 
+ *
+ *
+ *
  * Errors returned when Authentication failed.
  * @package GoogleApiAdsAdWords
  * @subpackage v201109
@@ -1343,9 +1343,9 @@ class AuthenticationError extends ApiError {
 if (!class_exists("AuthorizationError", FALSE)) {
 /**
  * Errors encountered when trying to authorize a user.
- * 
- * 
- * 
+ *
+ *
+ *
  * Errors returned when Authentication failed.
  * @package GoogleApiAdsAdWords
  * @subpackage v201109
@@ -1386,9 +1386,9 @@ class AuthorizationError extends ApiError {
 if (!class_exists("ClientTermsError", FALSE)) {
 /**
  * Error due to user not accepting the AdWords terms of service.
- * 
- * 
- * 
+ *
+ *
+ *
  * Errors returned when Authentication failed.
  * @package GoogleApiAdsAdWords
  * @subpackage v201109
@@ -1430,9 +1430,9 @@ if (!class_exists("EntityNotFound", FALSE)) {
 /**
  * An id did not correspond to an entity, or it referred to an entity which does not belong to the
  * customer.
- * 
- * 
- * 
+ *
+ *
+ *
  * Errors returned when Authentication failed.
  * @package GoogleApiAdsAdWords
  * @subpackage v201109
@@ -1475,9 +1475,9 @@ if (!class_exists("InternalApiError", FALSE)) {
  * Indicates that a server-side error has occured. {@code InternalApiError}s
  * are generally not the result of an invalid request or message sent by the
  * client.
- * 
- * 
- * 
+ *
+ *
+ *
  * Errors returned when Authentication failed.
  * @package GoogleApiAdsAdWords
  * @subpackage v201109
@@ -1518,9 +1518,9 @@ class InternalApiError extends ApiError {
 if (!class_exists("NotEmptyError", FALSE)) {
 /**
  * Errors corresponding with violation of a NOT EMPTY check.
- * 
- * 
- * 
+ *
+ *
+ *
  * Errors returned when Authentication failed.
  * @package GoogleApiAdsAdWords
  * @subpackage v201109
@@ -1561,9 +1561,9 @@ class NotEmptyError extends ApiError {
 if (!class_exists("NotWhitelistedError", FALSE)) {
 /**
  * Indicates that the customer is not whitelisted for accessing the API.
- * 
- * 
- * 
+ *
+ *
+ *
  * Errors returned when Authentication failed.
  * @package GoogleApiAdsAdWords
  * @subpackage v201109
@@ -1604,9 +1604,9 @@ class NotWhitelistedError extends ApiError {
 if (!class_exists("NullError", FALSE)) {
 /**
  * Errors associated with violation of a NOT NULL check.
- * 
- * 
- * 
+ *
+ *
+ *
  * Errors returned when Authentication failed.
  * @package GoogleApiAdsAdWords
  * @subpackage v201109
@@ -1647,9 +1647,9 @@ class NullError extends ApiError {
 if (!class_exists("OperatorError", FALSE)) {
 /**
  * Errors due to the use of unsupported operations.
- * 
- * 
- * 
+ *
+ *
+ *
  * Errors returned when Authentication failed.
  * @package GoogleApiAdsAdWords
  * @subpackage v201109
@@ -1690,9 +1690,9 @@ class OperatorError extends ApiError {
 if (!class_exists("QuotaCheckError", FALSE)) {
 /**
  * Encapsulates the errors thrown during developer quota checks.
- * 
- * 
- * 
+ *
+ *
+ *
  * Errors returned when Authentication failed.
  * @package GoogleApiAdsAdWords
  * @subpackage v201109
@@ -1733,9 +1733,9 @@ class QuotaCheckError extends ApiError {
 if (!class_exists("RateExceededError", FALSE)) {
 /**
  * Signals that a call failed because a measured rate exceeded.
- * 
- * 
- * 
+ *
+ *
+ *
  * Errors returned when Authentication failed.
  * @package GoogleApiAdsAdWords
  * @subpackage v201109
@@ -1797,9 +1797,9 @@ class RateExceededError extends ApiError {
 if (!class_exists("ReadOnlyError", FALSE)) {
 /**
  * Errors from attempting to write to read-only fields.
- * 
- * 
- * 
+ *
+ *
+ *
  * Errors returned when Authentication failed.
  * @package GoogleApiAdsAdWords
  * @subpackage v201109
@@ -1841,9 +1841,9 @@ if (!class_exists("RequestError", FALSE)) {
 /**
  * Encapsulates the generic errors thrown when there's an error with user
  * request.
- * 
- * 
- * 
+ *
+ *
+ *
  * Errors returned when Authentication failed.
  * @package GoogleApiAdsAdWords
  * @subpackage v201109
@@ -1884,9 +1884,9 @@ class RequestError extends ApiError {
 if (!class_exists("RequiredError", FALSE)) {
 /**
  * Errors due to missing required field.
- * 
- * 
- * 
+ *
+ *
+ *
  * Errors returned when Authentication failed.
  * @package GoogleApiAdsAdWords
  * @subpackage v201109
@@ -1927,9 +1927,9 @@ class RequiredError extends ApiError {
 if (!class_exists("SizeLimitError", FALSE)) {
 /**
  * Indicates that the number of entries in the request or response exceeds the system limit.
- * 
- * 
- * 
+ *
+ *
+ *
  * Errors returned when Authentication failed.
  * @package GoogleApiAdsAdWords
  * @subpackage v201109
@@ -1970,9 +1970,9 @@ class SizeLimitError extends ApiError {
 if (!class_exists("ApiException", FALSE)) {
 /**
  * Exception class for holding a list of service errors.
- * 
- * 
- * 
+ *
+ *
+ *
  * Errors returned when Authentication failed.
  * @package GoogleApiAdsAdWords
  * @subpackage v201109
@@ -2090,12 +2090,12 @@ class InfoService extends AdWordsSoapClient {
 
   /**
    * <span class="constraint Required">This field is required and should not be {@code null}.</span>
-   * 
-   * 
-   * 
+   *
+   *
+   *
    * Returns the API usage information based on the selection criteria specified in
    * the selector.
-   * 
+   *
    * @param selector Specifies the type of usage information to return.
    * @return The API usage information.
    * @throws ApiException when there is at least one error with the request.

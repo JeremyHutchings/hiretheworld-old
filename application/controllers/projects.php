@@ -1,4 +1,4 @@
-<?php if ( ! defined('BASEPATH')) exit('No direct script access allowed');
+<?php if (!defined('BASEPATH')) exit('No direct script access allowed');
 /**
  * unified project controller
  *
@@ -34,7 +34,7 @@ class Projects extends CI_Controller
     $this->load->helper('array_helper');
     $this->load->helper('project_posting');
     $this->load->library('pagination');
-    
+
     //assume posted data implies an ajax call
     $ajax = $this->input->post('budget_range');
     $userSkillsFilter = $this->input->post('user-skills');
@@ -57,10 +57,17 @@ class Projects extends CI_Controller
     $data['filter'] = $filter;
     $data['filter_name'] = $filter_name;
     $data['contest_types'] = $contest_types;
+
     $data['categories'] = $this->category->all(category::$_TYPES['category'], true);
+    // only use graphic design category: graphic design is in the 0 position
+    $data['categories'] = array($data['categories'][0]);
+
     $data['projectObject'] = $this->SystemProject;
     $data['skillObject'] = $this->skill;
-    $data['job_types'] = array(''=>'All') + job:: $_TYPES;
+    $data['job_types'] = array(''=>'All') + job::$_TYPES;
+
+    // hide option for per-unit type
+    unset($data['job_types']['p']);
 
     $offset = ($page_number-1)*10;
     $data['projects'] = $filter->getProjects(($offset > 0 ? $offset : 0));
@@ -86,7 +93,7 @@ class Projects extends CI_Controller
 
     $data['page_number'] = $page_number;
     $data['assets'] = get_assets('projects/newBrowse');
-    $data['page_title'] = 'Find Work';
+    $data['page_title'] = 'Find Design Work';
     $data['page_description'] = 'Find Work';
     $data['view'] = 'projects/browse/browse-view';
     $data['ajax'] = $ajax;
@@ -161,7 +168,7 @@ class Projects extends CI_Controller
     $config['cur_page'] = $per_page;
     $config['page_query_string'] = true;
     $this->pagination->initialize($config);
-    
+
     // keep track of the actual page number so that we can jump back to
     // the 'current' page after the 'back' button is clicked
     $data['thispage'] = $per_page;
@@ -215,7 +222,7 @@ class Projects extends CI_Controller
       $this->auth_user->new_projects = 0;
       $this->auth_user->save();
     }
-    
+
     $data['announcements'] = $this->ad->get($this->auth_user);
     $data['ad_location'] = Ad::$_LOCATION['browse-projects'];
 
@@ -252,7 +259,7 @@ class Projects extends CI_Controller
     $data['update_data'] = $this->getUpdateData($lastpage, $username, $filter, $search_term);
     $data['update_view'] = 'projects/update';
     $data['postdata'] = $postdata;
-    
+
     $data['rel_next'] = true;
     $data['rel_prev'] = true;
     $data['canonical'] = current_page();

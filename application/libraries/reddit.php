@@ -4,9 +4,9 @@ class reddit
 {
 	function reddit()
 	{
-	
+
 	}
-	
+
 	public function reddits($url)
 	{
     $reddits = 0;

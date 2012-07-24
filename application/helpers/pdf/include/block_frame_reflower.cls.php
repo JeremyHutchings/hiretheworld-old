@@ -143,7 +143,7 @@ class Block_Frame_Reflower extends Frame_Reflower {
 
     // Calculate the actual height
     $height = 0;
-    
+
     // Add the height of all lines
     foreach ($this->_frame->get_lines() as $line)
       $height += $line["h"];

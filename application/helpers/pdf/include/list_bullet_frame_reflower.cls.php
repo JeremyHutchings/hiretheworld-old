@@ -48,12 +48,12 @@
 class List_Bullet_Frame_Reflower extends Frame_Reflower {
 
   function __construct(Frame_Decorator $frame) { parent::__construct($frame); }
-    
+
   //........................................................................
 
   function reflow() {
     $style = $this->_frame->get_style();
-    
+
     $style->width = $this->_frame->get_width();
     $this->_frame->position();
 
@@ -61,7 +61,7 @@ class List_Bullet_Frame_Reflower extends Frame_Reflower {
       $p = $this->_frame->find_block_parent();
       $p->add_frame_to_line($this->_frame);
     }
-    
+
   }
 }
 ?>

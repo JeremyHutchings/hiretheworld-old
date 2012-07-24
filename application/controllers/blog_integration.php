@@ -36,7 +36,7 @@ class Blog_Integration extends CI_Controller {
       $data['jobs'] = $this->fr_user->recentJobs('active', true);
       $data['jobObject'] = $this->job;
 
-      $data['now'] = date('Y-m-d H:i:s', now());
+      $data['now'] = dbtime(now());
       $data['assignments'] = $this->fr_user->recentAssignments();
       $data['contests'] = $this->dt_user->recentProjects();
       $data['htw_user'] = $this->auth_user;

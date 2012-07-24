@@ -1,4 +1,4 @@
-<?php if( ! defined('BASEPATH')) exit('No direct script access allowed');
+<?php if (!defined('BASEPATH')) exit('No direct script access allowed');
 /**
  * the Work Diary model
  *
@@ -227,13 +227,13 @@ class WorkDiary extends BaseModel
 
     // Prepare timestamps for insertion into the db
     if(isset($postData['timestamp']))
-      $postData['timestamp'] = gmdate("Y-m-d H:i:s", $postData['timestamp']);
+      $postData['timestamp'] = dbgmtime($postData['timestamp']);
 
     if(isset($postData['start_timestamp']))
-      $postData['start_timestamp'] = gmdate("Y-m-d H:i:s", $postData['start_timestamp']);
+      $postData['start_timestamp'] = dbgmtime($postData['start_timestamp']);
 
     if(isset($postData['end_timestamp']))
-      $postData['end_timestamp'] = gmdate("Y-m-d H:i:s", $postData['end_timestamp']);
+      $postData['end_timestamp'] = dbgmtime($postData['end_timestamp']);
 
     // Map guid to client_guid for insertion into the db
     if(isset($postData['guid']))
@@ -293,7 +293,7 @@ class WorkDiary extends BaseModel
         $this->status = self::$_STATUS['approved'];
       }
       // Set the current server date
-      $this->created_date = date('Y-m-d H:i:s');
+      $this->created_date = dbtime();
       $this->overtime = 0;
 
       $this->save();
@@ -342,7 +342,9 @@ class WorkDiary extends BaseModel
         }
       }
 
-      return array('time_worked_this_week' => $new_time->sum, 'workload' => $terms->workload);
+      $return_sum = empty($new_time->sum) ? 0 : $new_time->sum;
+      $return_workload = empty($terms->workload) ? 0 : $terms->workload;
+      return array('time_worked_this_week' => $return_sum, 'workload' => $return_workload);
     }
     else
     {
@@ -385,7 +387,7 @@ class WorkDiary extends BaseModel
   */
   public function updates( $conditions, $order_by, $limit = null, $start = null )
   {
-    $ci = & get_instance();
+    $ci = &get_instance();
     $file = $ci->load->model_temp('file', true);
     $this->db->select('files.id as has_file')->join('files', 'files.source_id = work_diary.id and files.type = ' . $file->type('wdf')->id . ' and files.deleted = 0', 'left');
     return $this->get($conditions, $order_by, $limit, $start);

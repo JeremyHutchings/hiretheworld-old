@@ -106,7 +106,7 @@ interface Canvas {
    * @param array $color
    * @param float $width
    * @param array $style
-   */   
+   */
   function rectangle($x1, $y1, $w, $h, $color, $width, $style = null);
 
   /**
@@ -119,7 +119,7 @@ interface Canvas {
    * @param float $w
    * @param float $h
    * @param array $color
-   */   
+   */
   function filled_rectangle($x1, $y1, $w, $h, $color);
 
   /**
@@ -138,7 +138,7 @@ interface Canvas {
    *
    * See {@link Style::munge_colour()} for the format of the colour array.
    * See {@link Cpdf::setLineStyle()} for a description of the $style
-   * parameter (aka dash)   
+   * parameter (aka dash)
    *
    * @param array $points
    * @param array $color
@@ -161,8 +161,8 @@ interface Canvas {
    * @param array $color
    * @param float $width
    * @param array $style
-   * @param bool $fill Fills the circle if true   
-   */   
+   * @param bool $fill Fills the circle if true
+   */
   function circle($x, $y, $r, $color, $width = null, $style = null, $fill = false);
 
   /**
@@ -212,7 +212,7 @@ interface Canvas {
    * @param float  $height   The height of the link
    */
   function add_link($url, $x, $y, $width, $height);
-  
+
   /**
    * Calculates text size, in points
    *
@@ -233,7 +233,7 @@ interface Canvas {
    */
   function get_font_height($font, $size);
 
-  
+
   /**
    * Starts a new page
    *
@@ -256,6 +256,6 @@ interface Canvas {
    * @return string
    */
   function output($options = null);
-  
+
 }
 ?>

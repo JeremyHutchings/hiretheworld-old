@@ -89,7 +89,7 @@ function saveBrief( closeModal, onsuccess ) {
 
   $('#brief-form').ajaxSubmit({
     dataType: 'json',
-    success: function(data) 
+    success: function(data)
     {
       // escape out of draft if contest is live
       if (data.live_contest)
@@ -137,7 +137,7 @@ function saveBrief( closeModal, onsuccess ) {
         saveBrief( queuedSaveModal, queuedSaveCallbacks );
       }
     },
-    error: function() 
+    error: function()
     {
       $('#brief-form #ajax-saving').remove();
       if(closeModal)
@@ -419,13 +419,13 @@ function changeBudgetType(type)
 $(function()
 {
   $('form').find('input, select, textarea').blur(function() {
-    $(this).prev('label').removeClass('focused');
+    $(this).prevAll('label:first').removeClass('focused');
     // force 'eager' validation by calling validate element programmatically when:
     validator.element(this);
   });
 
   $('form').find('input, select, textarea').focus(function() {
-    $(this).prev('label').addClass('focused');
+    $(this).prevAll('label:first').addClass('focused');
   });
 
   // optionally, LE AUTOMAGICALLY AUTORESIZING TEXTAREA for everyone except IE
@@ -505,7 +505,14 @@ $(function()
   });
 
  $('input[name="attachment"], input[name="promo_code"], input[name="name"], textarea[name="public_description"]').live('change', function(ev) {
-    $('#ajax-loader').modal({close:false,maxHeight:70,maxWidth:120});
+    $('#ajax-loader').modal({
+      close: false
+     ,containerCss: {
+        maxHeight: 50
+       ,maxWidth: 50
+      }
+    });
+
     saveBrief( true );
 
  });
@@ -560,7 +567,7 @@ $(function()
   $('#contest-details a.confirm').live('click', function(ev) {
     ev.preventDefault();
     if( $('#brief-form').valid() ) {
-      $('#ajax-loader').modal({close:false,maxHeight:70,maxWidth:120});
+      $('#ajax-loader').modal({close: false ,containerCss: { maxHeight: 50, maxWidth: 50}});
       saveBrief( true, new function() { window.location.href = $('#tab4').attr('href') } );
     }
   });
@@ -568,7 +575,7 @@ $(function()
   $('#start-contest a.confirm').live('click', function(ev){
     ev.preventDefault();
     if( $('#brief-form').valid() ) {
-      $('#ajax-loader').modal({close:false,maxHeight:70,maxWidth:120});
+      $('#ajax-loader').modal({close: false ,containerCss: { maxHeight: 50, maxWidth: 50}});
       var payment_form, registration_form, collection, i, new_element, email_address, type, company, payment_method_id;
       var project_id = $('input[name="project_id"]').val();
       var pay_url = $('#base_url').val()+'designtourney/projects/pay/'+project_id+'/credit%20card/';
@@ -676,7 +683,7 @@ $(function()
   $('#add-prizes').live('click', function(ev){
     ev.preventDefault();
     var prize_count = $('input[type="text"]','.prizes').length + 1;
-    $('#prizeList').append('<label for="prize_' + prize_count + '"> ' + ordinal( prize_count ) + ' Place Prize $<input type="text" name="prize['+prize_count+']" id="prize_'+prize_count+'" class="number"><br />');
+    $('#prizeList').append('<label for="prize_' + prize_count + '" class="span-3 clear bold">' + ordinal( prize_count ) + ' Place Prize $</label><input type="text" name="prize['+prize_count+']" id="prize_'+prize_count+'" class="span-2 number">');
 
     addMinPrizeWarning('#prize_' + prize_count);
 
@@ -689,11 +696,7 @@ $(function()
 
     // wait for changeBudgetType to complete, then click the 'continue'
     // button
-    $('#ajax-loader').modal({
-      close: false,
-      maxHeight: 70,
-      maxWidth: 120
-    });
+    $('#ajax-loader').modal({close: false ,containerCss: { maxHeight: 50, maxWidth: 50}});
 
     setTimeout(function() {
       $('#from-contest-details').click();
@@ -739,14 +742,14 @@ $(function()
     ev.preventDefault();
     if( $('#brief-form').valid() ) {
       //save the brief, and then execute the code inside
-      $('#ajax-loader').modal({close:false,maxHeight:70,maxWidth:120});
+      $('#ajax-loader').modal({close: false ,containerCss: { maxHeight: 50, maxWidth: 50}});
       saveBrief( true, new function() { registerUser($('#tab3').attr('href')) } );
     }
   });
 
   // Event handler for getting province / state details
   $('select[name="countryCode"], select[name="paypal-country"], select[name="provinceCode"], select[name="paypal-province"]').live('change', function(ev) {
-    $('#ajax-loader').modal({close:false,maxHeight:70,maxWidth:120});
+    $('#ajax-loader').modal({close: false ,containerCss: { maxHeight: 50, maxWidth: 50}});
     saveBrief( true );
   });
 

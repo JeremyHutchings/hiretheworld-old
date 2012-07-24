@@ -36,7 +36,7 @@ class VT_Entries_Comments extends BaseModel
     {
       $this->session->set_validationmsg('Invalid entry ID');
       $valid = false;
-    }    
+    }
     return $valid;
 	}
 }
