@@ -34,194 +34,193 @@ $.Mason.prototype._reLayout = function( callback ) {
 // If this is true we will ignore other animations
 var animating = false;
 
+function expandDesign(el)
+{
+  if( animating )
+    return;
 
- function expandDesign(el)
-  {
-    if( animating )
-      return;
+  animating = true;
 
-    animating = true;
+  var clone    = el.clone(),
+      wrapper  = el.parent(),
+      img      = el.find('.project-thumb'),
+      info     = el.find('.project-info'),
+      name     = el.find('.project-name'),
+      thumbs   = el.find('.thumbs'),
+      view_btn = el.find('.view-btn'),
 
-    var clone    = el.clone(),
-        wrapper  = el.parent(),
-        img      = el.find('.project-thumb'),
-        info     = el.find('.project-info'),
-        name     = el.find('.project-name'),
-        thumbs   = el.find('.thumbs'),
-        view_btn = el.find('.view-btn'),
+      // We'll create a random ID so that cycle nav's don't collide
+      rand     = Math.floor(Math.random()*200),
 
-        // We'll create a random ID so that cycle nav's don't collide
-        rand     = Math.floor(Math.random()*200),
+      final_width,
+      final_height;
 
-        final_width,
-        final_height;
+  // Figure out the final width/height of the box
+  clone.css({width: '500px', display: 'none'});
+  clone.find('.thumbs').css({width: '250px', height: '250px'});
+  clone.find('.design-cycle').css({height: '280px'});
+  clone.find('.project-thumb').css({width: '250px', height: '250px'});
+  clone.find('.project-info').show();
+  $('body').append(clone);
 
-    // Figure out the final width/height of the box
-    clone.css({width: '500px', display: 'none'});
-    clone.find('.thumbs').css({width: '250px', height: '250px'});
-    clone.find('.design-cycle').css({height: '280px'});
-    clone.find('.project-thumb').css({width: '250px', height: '250px'});
-    clone.find('.project-info').show();
-    $('body').append(clone);
+  final_width = clone.outerWidth(true);
+  final_height = clone.outerHeight(true);
+  clone.remove();
 
-    final_width = clone.outerWidth(true);
-    final_height = clone.outerHeight(true);
-    clone.remove();
+  // Expand the wrapper to the final size and reload masonry
+  wrapper.css({width: final_width, height: final_height, zIndex: '20'});
+  $('#designs').masonry('reload');
 
-    // Expand the wrapper to the final size and reload masonry
-    wrapper.css({width: final_width, height: final_height, zIndex: '20'});
-    $('#designs').masonry('reload');
+  // Add 'expand' class to the element and resize the thumbs wrapper
+  el.addClass('expand');
+  thumbs.css({width: '250px', height: '250px'});
 
-    // Add 'expand' class to the element and resize the thumbs wrapper
-    el.addClass('expand');
-    thumbs.css({width: '250px', height: '250px'});
+  // Let's add the navigation div before resizing, for smooth transition
+  thumbs.after('<div id="nav-' + rand +'" class="cycle-nav" class="span-5 align-center">');
 
-    // Let's add the navigation div before resizing, for smooth transition
-    thumbs.after('<div id="nav-' + rand +'" class="cycle-nav" class="span-5 align-center">');
+  // Slide project info, a little later than the animation
+  info.delay(250).show('slide', {direction: 'right'}, 'fast');
 
-    // Slide project info, a little later than the animation
-    info.delay(250).show('slide', {direction: 'right'}, 'fast');
-
-    // Resize the element and change the arrow image
-    el.animate( {
-      width: '500px'
-    }, function() {
-      name.css(
-      {
-        'background-image' : 'url("/application/images/designboard/close.png")'
-      });
-      view_btn.show();
-    });
-
-    // Save the original width/height so we can shrink the image
-    img.data('old-w', img.width());
-    img.data('old-h', img.height());
-
-    // Expand the thumb image
-    img.animate(
+  // Resize the element and change the arrow image
+  el.animate( {
+    width: '500px'
+  }, function() {
+    name.css(
     {
-      width: '250px',
-      height: '250px'
-    }, function() {
+      'background-image' : 'url("/application/images/designboard/close.png")'
+    });
+    view_btn.show();
+  });
 
-      animating = false;
+  // Save the original width/height so we can shrink the image
+  img.data('old-w', img.width());
+  img.data('old-h', img.height());
 
-      thumbs.cycle(
+  // Expand the thumb image
+  img.animate(
+  {
+    width: '250px',
+    height: '250px'
+  }, function() {
+
+    animating = false;
+
+    thumbs.cycle(
+    {
+      timeout: 2000,
+      pager:  '#nav-' + rand,
+      pagerAnchorBuilder: function(idx, slide)
       {
-        timeout: 2000,
-        pager:  '#nav-' + rand,
-        pagerAnchorBuilder: function(idx, slide)
+        return '<a href="#" class="cycle-link">●</a>'
+      },
+      before: function(next, current, o, f)
+      {
+        if( $(current).hasClass('runner-up') )
         {
-          return '<a href="#" class="cycle-link">●</a>'
-        },
-        before: function(next, current, o, f)
-        {
-          if( $(current).hasClass('runner-up') )
-          {
-            el.find('.runner-up-ribbon').fadeIn('fast');
-            el.find('.winner-ribbon').fadeOut('fast');
-          }
-          else
-          {
-            el.find('.runner-up-ribbon').fadeOut('fast');
-            el.find('.winner-ribbon').fadeIn('fast');
-          }
+          el.find('.runner-up-ribbon').fadeIn('fast');
+          el.find('.winner-ribbon').fadeOut('fast');
         }
-      });
+        else
+        {
+          el.find('.runner-up-ribbon').fadeOut('fast');
+          el.find('.winner-ribbon').fadeIn('fast');
+        }
+      }
     });
-  }
+  });
+}
 
-  function collapseDesign(el)
+function collapseDesign(el)
+{
+  if( animating )
+    return;
+
+  animating = true;
+
+  var clone     = el.clone(),
+      wrapper   = el.parent(),
+      img       = el.find('.project-thumb'),
+      info      = el.find('.project-info'),
+      name      = el.find('.project-name'),
+      thumbs    = el.find('.thumbs'),
+      cycle_img = el.find('.cycle'),
+      cycle_nav = el.find('.cycle-nav'),
+      runner_up = el.find('.runner-up-ribbon'),
+      winner    = el.find('.winner-ribbon'),
+      view_btn  = el.find('.view-btn'),
+
+      old_w     = img.data('old-w'),
+      old_h     = img.data('old-h'),
+
+      final_width,
+      final_height;
+
+
+  clone.css({width: '250px', display: 'none'});
+  clone.find('.thumbs').css({width: old_w, height: old_h});
+  clone.find('.cycle-nav').remove();
+  clone.find('.project-thumb').css({width: old_w, height: old_h});
+  clone.find('.cycle').hide();
+  clone.find('.project-info').hide();
+  $('body').append(clone);
+
+  final_width = clone.outerWidth(true);
+  final_height = clone.outerHeight(true);
+  clone.remove();
+
+  wrapper.css({width: final_width, height: final_height});
+  $('#designs').masonry( 'reload' );
+
+  // make sure img is not made hidden by Cycle
+  img.css(
   {
-    if( animating )
-      return;
+    float: 'none',
+    opacity: 1,
+    display: 'block'
+  });
 
-    animating = true;
+  // Hide the project info and remove the expand class
+  info.hide();
+  view_btn.hide();
 
-    var clone     = el.clone(),
-        wrapper   = el.parent(),
-        img       = el.find('.project-thumb'),
-        info      = el.find('.project-info'),
-        name      = el.find('.project-name'),
-        thumbs    = el.find('.thumbs'),
-        cycle_img = el.find('.cycle'),
-        cycle_nav = el.find('.cycle-nav'),
-        runner_up = el.find('.runner-up-ribbon'),
-        winner    = el.find('.winner-ribbon'),
-        view_btn  = el.find('.view-btn'),
+  el.removeClass('expand');
 
-        old_w     = img.data('old-w'),
-        old_h     = img.data('old-h'),
+  el.animate(
+  {
+    width: '250px'
+  }, function() {
+    // Bring the z-index back down after we are done resizing the box
+    wrapper.css('z-index', '10');
 
-        final_width,
-        final_height;
-
-
-    clone.css({width: '250px', display: 'none'});
-    clone.find('.thumbs').css({width: old_w, height: old_h});
-    clone.find('.cycle-nav').remove();
-    clone.find('.project-thumb').css({width: old_w, height: old_h});
-    clone.find('.cycle').hide();
-    clone.find('.project-info').hide();
-    $('body').append(clone);
-
-    final_width = clone.outerWidth(true);
-    final_height = clone.outerHeight(true);
-    clone.remove();
-
-    wrapper.css({width: final_width, height: final_height});
-    $('#designs').masonry( 'reload' );
-
-    // make sure img is not made hidden by Cycle
-    img.css(
+    // Change the arrow image
+    name.css(
     {
-      float: 'none',
-      opacity: 1,
-      display: 'block'
+      'background-image' : 'url("/application/images/designboard/open.png")'
     });
+  });
 
-    // Hide the project info and remove the expand class
-    info.hide();
-    view_btn.hide();
+  // reset the thumb css
+  thumbs.cycle('destroy').css({ width: old_w, height: old_h });
 
-    el.removeClass('expand');
+  // Removes the cycle navigation
+  cycle_nav.remove();
 
-    el.animate(
-    {
-      width: '250px'
-    }, function() {
-      // Bring the z-index back down after we are done resizing the box
-      wrapper.css('z-index', '10');
+  // Hide the ribbons
+  runner_up.fadeOut('fast');
+  winner.fadeOut('fast');
 
-      // Change the arrow image
-      name.css(
-      {
-        'background-image' : 'url("/application/images/designboard/open.png")'
-      });
-    });
+  // Hide other images
+  cycle_img.hide();
 
-    // reset the thumb css
-    thumbs.cycle('destroy').css({ width: old_w, height: old_h });
-
-    // Removes the cycle navigation
-    cycle_nav.remove();
-
-    // Hide the ribbons
-    runner_up.fadeOut('fast');
-    winner.fadeOut('fast');
-
-    // Hide other images
-    cycle_img.hide();
-
-    // Resize the image
-    img.animate(
-    {
-      width: old_w,
-      height: old_h
-    }, function() {
-      animating = false;
-    });
-  }
+  // Resize the image
+  img.animate(
+  {
+    width: old_w,
+    height: old_h
+  }, function() {
+    animating = false;
+  });
+}
 
 /**/
 $(function()
