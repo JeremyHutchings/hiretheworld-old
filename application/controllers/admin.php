@@ -112,7 +112,7 @@ class Admin extends CI_Controller {
     {
       $start_date = strtotime($start_date);
     }
-    $start_date = date('Y-m-d H:i:s', strtotime('midnight', $start_date));
+    $start_date = dbtime(strtotime('midnight', $start_date));
 
     if( is_null($end_date) )
     {
@@ -122,7 +122,7 @@ class Admin extends CI_Controller {
     {
       $end_date = strtotime($end_date);
     }
-    $end_date = date('Y-m-d H:i:s', strtotime('23:59:59', $end_date));
+    $end_date = dbtime(strtotime('23:59:59', $end_date));
 
     return (object)array(
       'start_date' => $start_date,
@@ -1062,7 +1062,7 @@ class Admin extends CI_Controller {
     $this->history->push('admin/promoCodes');
     $this->load->model('promocode', 'promoCode', true);
 
-    $now = date('Y-m-d H:i:s');
+    $now = dbtime();
     $data['promo_codes'] = $this->promoCode->get( array('expiry >='=>$now) );
     $data['used_codes'] = $this->promoCode->getUsed();
     $data['expired_codes'] = $this->promoCode->get( array('expiry < '=>$now) );
@@ -1754,13 +1754,13 @@ class Admin extends CI_Controller {
       }
       else
       $start_date = strtotime($start_date);
-      $start_date = date('Y-m-d H:i:s', strtotime('midnight', $start_date));
+      $start_date = dbtime(strtotime('midnight', $start_date));
 
       if( is_null($end_date) )
       $end_date = strtotime('23:59:59');
       else
       $end_date = strtotime($end_date);
-      $end_date = date('Y-m-d H:i:s', strtotime('23:59:59', $end_date));
+      $end_date = dbtime(strtotime('23:59:59', $end_date));
 
       $testYear = date('Y');
       for( $i = $testYear - 5; $i <= $testYear; $i++ )
@@ -1816,13 +1816,13 @@ class Admin extends CI_Controller {
       }
       else
         $start_date = strtotime($start_date);
-      $start_date = date('Y-m-d H:i:s', strtotime('midnight', $start_date));
+      $start_date = dbtime(strtotime('midnight', $start_date));
 
       if( is_null($end_date) )
         $end_date = strtotime('23:59:59');
       else
         $end_date = strtotime($end_date);
-      $end_date = date('Y-m-d H:i:s', strtotime('23:59:59', $end_date));
+      $end_date = dbtime(strtotime('23:59:59', $end_date));
 
       $testYear = date('Y');
       for( $i = $testYear - 5; $i <= $testYear; $i++ )
@@ -1871,13 +1871,13 @@ class Admin extends CI_Controller {
       }
       else
         $start_date = strtotime($start_date);
-      $start_date = date('Y-m-d H:i:s', strtotime('midnight', $start_date));
+      $start_date = dbtime(strtotime('midnight', $start_date));
 
       if( is_null($end_date) )
       $end_date = strtotime('23:59:59');
       else
       $end_date = strtotime($end_date);
-      $end_date = date('Y-m-d H:i:s', strtotime('23:59:59', $end_date));
+      $end_date = dbtime(strtotime('23:59:59', $end_date));
 
       $testYear = date('Y');
       for( $i = $testYear - 5; $i <= $testYear; $i++ )

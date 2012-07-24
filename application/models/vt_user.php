@@ -94,7 +94,7 @@ class VT_User extends HTW_User
       {
         return 0;
       }
-    }  
+    }
   }
 
   public function pitches($contest)
@@ -132,7 +132,7 @@ class VT_User extends HTW_User
     else
       return $this->db->get_where('vt_contests', array('user_id'=>$this->id, 'contest_type'=>$type))->num_rows;
   }
-  
+
   function contest($type, $status = 'draft')
   {
     if ( $status )

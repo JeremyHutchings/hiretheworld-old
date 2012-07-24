@@ -105,23 +105,23 @@ class Payment extends BaseModel
     {
       if (!in_array($this->type, self::$_TYPES)) return null;
 
-      $CI = &get_instance();
+      $ci = &get_instance();
       if( $this->type == self::$_TYPES['assignment'] or $this->type == self::$_TYPES['refund'] or $this->type == self::$_TYPES['freelance final payment'])
-        $obj = $CI->load->model_temp('assignment', true);
+        $obj = $ci->load->model_temp('assignment', true);
       elseif( $this->type == self::$_TYPES['withdrawal'] )
-        $obj = $CI->load->model_temp('withdrawal', true);
+        $obj = $ci->load->model_temp('withdrawal', true);
       elseif( $this->type == self::$_TYPES['payment method'] )
-        $obj = $CI->load->model_temp('paymentmethod', true);
+        $obj = $ci->load->model_temp('paymentmethod', true);
       elseif( $this->type == self::$_TYPES['design contest'] or $this->type == self::$_TYPES['idea contest'])
-        $obj = $CI->load->model_temp('projectwinner', true);
+        $obj = $ci->load->model_temp('projectwinner', true);
       elseif( $this->type == self::$_TYPES['design contest fee'] or $this->type == self::$_TYPES['idea contest fee'] )
-        $obj = $CI->load->model_temp('project', true);
+        $obj = $ci->load->model_temp('project', true);
       elseif( $this->type == self::$_TYPES['viral contest fee'] )
-        $obj = $CI->load->model_temp('vt_contest', true);
+        $obj = $ci->load->model_temp('vt_contest', true);
       elseif( $this->type == self::$_TYPES['freelance posting fee'] )
-        $obj = $CI->load->model_temp('job', true);
+        $obj = $ci->load->model_temp('job', true);
       elseif( $this->type == self::$_TYPES['promo code credit'] )
-        $obj = $CI->load->model_temp('promocode', true);
+        $obj = $ci->load->model_temp('promocode', true);
 
       $obj->read($this->source_id);
       $this->_custom_vars[$index] = $obj;
@@ -335,18 +335,18 @@ class Payment extends BaseModel
     {
       $index = '_debit_'.$this->id;
       $name = $index.'_model';
-      $CI = &get_instance();
-      $CI->load->model('payment', $name, true);
-      $debits = $this->source()->job()->owner()->debits($this->source()->job()->owner()->registration_date, date('Y-m-d H:i:s'), 0);
-      $amount = $this->source()->job()->owner()->totalCredits($this->source()->job()->owner()->registration_date, date('Y-m-d H:i:s'), 1) + $this->source()->job()->owner()->totalDebits($this->source()->job()->owner()->registration_date, date('Y-m-d H:i:s'), 1);
+      $ci = &get_instance();
+      $ci->load->model('payment', $name, true);
+      $debits = $this->source()->job()->owner()->debits($this->source()->job()->owner()->registration_date, dbtime(), 0);
+      $amount = $this->source()->job()->owner()->totalCredits($this->source()->job()->owner()->registration_date, dbtime(), 1) + $this->source()->job()->owner()->totalDebits($this->source()->job()->owner()->registration_date, dbtime(), 1);
       foreach( $debits as $debit )
       {
-        $CI->$name->load($debit);
-        if( $amount >= $CI->$name->amount($this->source()->job()->owner()) )
+        $ci->$name->load($debit);
+        if( $amount >= $ci->$name->amount($this->source()->job()->owner()) )
         {
-          $CI->$name->funded = 1;
-          $CI->$name->save();
-          $amount -= $CI->$name->amount($this->source()->job()->owner());
+          $ci->$name->funded = 1;
+          $ci->$name->save();
+          $amount -= $ci->$name->amount($this->source()->job()->owner());
           if( $amount == 0 )
           {
             break;
@@ -359,18 +359,18 @@ class Payment extends BaseModel
     {
       $index = '_debit_'.$this->id;
       $name = $index.'_model';
-      $CI = &get_instance();
-      $CI->load->model('payment', $name, true);
-      $debits = $this->source()->provider()->debits($this->source()->provider()->registration_date, date('Y-m-d H:i:s'), 0);
-      $amount = $this->source()->provider()->totalCredits($this->source()->provider()->registration_date, date('Y-m-d H:i:s'), 1) + $this->source()->provider()->totalDebits($this->source()->provider()->registration_date, date('Y-m-d H:i:s'), 1);
+      $ci = &get_instance();
+      $ci->load->model('payment', $name, true);
+      $debits = $this->source()->provider()->debits($this->source()->provider()->registration_date, dbtime(), 0);
+      $amount = $this->source()->provider()->totalCredits($this->source()->provider()->registration_date, dbtime(), 1) + $this->source()->provider()->totalDebits($this->source()->provider()->registration_date, dbtime(), 1);
       foreach( $debits as $debit )
       {
-        $CI->$name->load($debit);
-        if( $amount >= $CI->$name->amount($this->source()->provider()) )
+        $ci->$name->load($debit);
+        if( $amount >= $ci->$name->amount($this->source()->provider()) )
         {
-          $CI->$name->funded = 1;
-          $CI->$name->save();
-          $amount -= $CI->$name->amount($this->source()->provider());
+          $ci->$name->funded = 1;
+          $ci->$name->save();
+          $amount -= $ci->$name->amount($this->source()->provider());
           if( $amount == 0 )
           {
             break;
@@ -384,18 +384,18 @@ class Payment extends BaseModel
     {
       $index = '_debit_'.$this->id;
       $name = $index.'_model';
-      $CI = &get_instance();
-      $CI->load->model('payment', $name, true);
-      $debits = $this->source()->owner()->debits($this->source()->owner()->registration_date, date('Y-m-d H:i:s'), 0);
-      $amount = $this->source()->owner()->totalCredits($this->source()->owner()->registration_date, date('Y-m-d H:i:s'), 1) + $this->source()->owner()->totalDebits($this->source()->owner()->registration_date, date('Y-m-d H:i:s'), 1);
+      $ci = &get_instance();
+      $ci->load->model('payment', $name, true);
+      $debits = $this->source()->owner()->debits($this->source()->owner()->registration_date, dbtime(), 0);
+      $amount = $this->source()->owner()->totalCredits($this->source()->owner()->registration_date, dbtime(), 1) + $this->source()->owner()->totalDebits($this->source()->owner()->registration_date, dbtime(), 1);
       foreach( $debits as $debit )
       {
-        $CI->$name->load($debit);
-        if( $amount >= $CI->$name->amount($this->source()->owner()) )
+        $ci->$name->load($debit);
+        if( $amount >= $ci->$name->amount($this->source()->owner()) )
         {
-          $CI->$name->funded = 1;
-          $CI->$name->save();
-          $amount -= $CI->$name->amount($this->source()->owner());
+          $ci->$name->funded = 1;
+          $ci->$name->save();
+          $amount -= $ci->$name->amount($this->source()->owner());
           if( $amount == 0 )
           {
             break;

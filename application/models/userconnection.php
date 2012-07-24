@@ -1,4 +1,4 @@
-<?php if( ! defined('BASEPATH')) exit('No direct script access allowed');
+<?php if (!defined('BASEPATH')) exit('No direct script access allowed');
 /**
  * the User Connections model
  *
@@ -46,7 +46,7 @@ class UserConnection extends BaseModel
 
   public function setCreated()
   {
-    $this->created = date('Y-m-d H:i:s');
+    $this->created = dbtime();
   }
 
   public function save()

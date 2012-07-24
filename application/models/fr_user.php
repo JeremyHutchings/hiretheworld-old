@@ -79,8 +79,8 @@ class FR_User extends HTW_User
    */
   protected function jobFilter($status, $includePrivate)
   {
-    $CI = &get_instance();
-    $CI->load->model('job', 'job', true);
+    $ci = &get_instance();
+    $ci->load->model('job', 'job', true);
     $filter = array(
       'owner_id'  => $this->id,
       'status'    => $status,
@@ -100,9 +100,9 @@ class FR_User extends HTW_User
   public function jobs($status = 'all', $includePrivate = false, $order_by = null, $limit = null)
   {
     if( !$this->exists() ) return array();
-    $CI = &get_instance();
+    $ci = &get_instance();
     $filter = $this->jobFilter($status, $includePrivate);
-    return $CI->job->get($filter, $order_by, $limit);
+    return $ci->job->get($filter, $order_by, $limit);
   }
 
   /**
@@ -145,9 +145,9 @@ class FR_User extends HTW_User
 
     if( !$job_id ) return false;
 
-    $CI = &get_instance();
-    $CI->load->model('assignment', 'assignment', true);
-    $cnt = $CI->assignment->count( array('job_id' => $job_id, 'provider_id' => $this->id) );
+    $ci = &get_instance();
+    $ci->load->model('assignment', 'assignment', true);
+    $cnt = $ci->assignment->count( array('job_id' => $job_id, 'provider_id' => $this->id) );
 
     return ( $cnt > 0 );
   }

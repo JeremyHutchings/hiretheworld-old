@@ -289,7 +289,7 @@ class SocialClick extends BaseModel
   */
   public static function clicks( $params = null )
   {
-    $ci = & get_instance();
+    $ci = &get_instance();
     if( array_key_exists('by_page', $params) )
       return $ci->db
               ->select('count(*) as clicks, social_clicks.page')
@@ -380,7 +380,7 @@ class SocialClick extends BaseModel
   */
   public function totals( $type, $params = null )
   {
-    $ci = & get_instance();
+    $ci = &get_instance();
     if( $type == 'clickers' )
     {
       if( !empty($params['page']) )

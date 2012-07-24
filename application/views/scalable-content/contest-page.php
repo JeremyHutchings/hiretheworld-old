@@ -2,7 +2,7 @@
   <div class="span-24">
     <h1><?=$category ?> Design Made Easy</h1>
     <p class="page-description"><em>Why rely on only one <?=strtolower($type) ?> designer for your project when you can have 1000's of <?=strtolower($type) ?> designers work on your <?=strtolower($category) ?> project?</em></p>
-    
+
     <h2>Example <?=$category ?> Contests</h2>
     <div id="main-contests" class="span-24 prepend-top">
       <? foreach ($main_contests as $index => $contest): $contestObject->read($contest)?>

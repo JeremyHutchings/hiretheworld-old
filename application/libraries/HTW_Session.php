@@ -1,4 +1,4 @@
-<?php if(!defined('BASEPATH')) exit('No direct script access allowed');
+<?php if (!defined('BASEPATH')) exit('No direct script access allowed');
 
 class HTW_Session extends CI_Session
 {
@@ -714,7 +714,7 @@ class HTW_Session extends CI_Session
     }
 
     // Preserve POST data which was sumbitted to this page and hasn't been put into flashdata yet
-    $ci = & get_instance();
+    $ci = &get_instance();
     $POST = $ci->input->post();
     foreach($POST as $key => $value)
     {

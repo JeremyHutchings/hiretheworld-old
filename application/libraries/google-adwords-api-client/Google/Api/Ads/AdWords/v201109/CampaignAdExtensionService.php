@@ -690,7 +690,7 @@ if (!class_exists("ApiError", FALSE)) {
 /**
  * The API error base class that provides details about an error that occurred
  * while processing a service request.
- * 
+ *
  * <p>The OGNL field path is provided for parsers to identify the request data
  * element that may have caused the error.</p>
  * @package GoogleApiAdsAdWords
@@ -2490,11 +2490,11 @@ class StringLengthErrorReason {
 if (!class_exists("CampaignAdExtensionServiceGet", FALSE)) {
 /**
  * <span class="constraint Required">This field is required and should not be {@code null}.</span>
- * 
- * 
- * 
+ *
+ *
+ *
  * Returns a list of {@link CampaignAdExtension}s.
- * 
+ *
  * @param serviceSelector The selector specifying the {@link CampaignAdExtension}s to return.
  * @return The page containing the {@link CampaignAdExtension}s which meet the
  * criteria specified by the selector.
@@ -2533,7 +2533,7 @@ class CampaignAdExtensionServiceGet {
 
 if (!class_exists("CampaignAdExtensionServiceGetResponse", FALSE)) {
 /**
- * 
+ *
  * @package GoogleApiAdsAdWords
  * @subpackage v201109
  */
@@ -2572,9 +2572,9 @@ if (!class_exists("CampaignAdExtensionServiceMutate", FALSE)) {
  * <span class="constraint DistinctIds">Elements in this field must have distinct IDs for following {@link Operator}s : SET, REMOVE.</span>
  * <span class="constraint NotEmpty">This field must contain at least one element.</span>
  * <span class="constraint Required">This field is required and should not be {@code null}.</span>
- * 
- * 
- * 
+ *
+ *
+ *
  * Applies the list of mutate operations.
  * @param operations The operations to apply. The same {@link CampaignAdExtension}
  * cannot be specified in more than one operation.
@@ -2614,7 +2614,7 @@ class CampaignAdExtensionServiceMutate {
 
 if (!class_exists("CampaignAdExtensionServiceMutateResponse", FALSE)) {
 /**
- * 
+ *
  * @package GoogleApiAdsAdWords
  * @subpackage v201109
  */
@@ -3113,7 +3113,7 @@ if (!class_exists("MobileExtension", FALSE)) {
  * and will be visible to high-end mobile device users who access Google.com search,
  * Voice search, Google Mobile App, or Google Maps for Mobile from their phone.
  * </p>
- * 
+ *
  * <p>Learn more about phone extensions
  * <a href="https://adwords.google.com/support/aw/bin/answer.py?hl=en&answer=173346"> here </a>.
  * </p>
@@ -4497,11 +4497,11 @@ class CampaignAdExtensionService extends AdWordsSoapClient {
 
   /**
    * <span class="constraint Required">This field is required and should not be {@code null}.</span>
-   * 
-   * 
-   * 
+   *
+   *
+   *
    * Returns a list of {@link CampaignAdExtension}s.
-   * 
+   *
    * @param serviceSelector The selector specifying the {@link CampaignAdExtension}s to return.
    * @return The page containing the {@link CampaignAdExtension}s which meet the
    * criteria specified by the selector.
@@ -4519,9 +4519,9 @@ class CampaignAdExtensionService extends AdWordsSoapClient {
    * <span class="constraint DistinctIds">Elements in this field must have distinct IDs for following {@link Operator}s : SET, REMOVE.</span>
    * <span class="constraint NotEmpty">This field must contain at least one element.</span>
    * <span class="constraint Required">This field is required and should not be {@code null}.</span>
-   * 
-   * 
-   * 
+   *
+   *
+   *
    * Applies the list of mutate operations.
    * @param operations The operations to apply. The same {@link CampaignAdExtension}
    * cannot be specified in more than one operation.
