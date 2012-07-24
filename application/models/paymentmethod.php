@@ -510,12 +510,14 @@ class PaymentMethod extends BaseModel
    */
   public function markVerified()
   {
+    $ci = &get_instance();
+
     $this->status = self::$_STATUSES['active'];
     $this->date = dbtime();
     $this->save();
 
     // Remove subscription for unverified payment methods
-    $this->load->model(array('Subscription', 'SystemLog'));
+    $ci->load->model(array('Subscription', 'SystemLog'));
     $logId =$this->owner()->logClassMessage(htw_user::$_LOG_TYPES['payment_method_verified'])->id;
     SystemLog::setSuccessor($logId, 'HTW_User', $this->user_id, SystemLog::getMessageOffset('HTW_User', htw_user::$_LOG_TYPES['payment_method_unverified']));
     $this->Subscription->removeSubscription($this->user_id, 'HTW_User', SystemLog::getMessageOffset('HTW_User', htw_user::$_LOG_TYPES['payment_method_unverified']), $this->id);
@@ -528,13 +530,15 @@ class PaymentMethod extends BaseModel
    */
   public function markPrimaryVerified()
   {
+    $ci = &get_instance();
+
     $this->primary = 1;
     $this->status = self::$_STATUSES['active'];
     $this->date = dbtime();
     $this->save();
 
     // Remove subscription for unverified payment methods
-    $this->load->model(array('Subscription', 'SystemLog'));
+    $ci->load->model(array('Subscription', 'SystemLog'));
     $logId =$this->owner()->logClassMessage(htw_user::$_LOG_TYPES['payment_method_verified'])->id;
     SystemLog::setSuccessor($logId, 'HTW_User', $this->user_id, SystemLog::getMessageOffset('HTW_User', htw_user::$_LOG_TYPES['payment_method_unverified']));
     $this->Subscription->removeSubscription($this->user_id, 'HTW_User', SystemLog::getMessageOffset('HTW_User', htw_user::$_LOG_TYPES['payment_method_unverified']), $this->id);  }
@@ -785,7 +789,7 @@ class PaymentMethod extends BaseModel
       $this->save();
 
       // create subscription for verification email after 24 hours
-      $this->load->model(array('Subscription','SystemLog','HTW_User'));
+      $ci->load->model(array('Subscription','SystemLog','HTW_User'));
       $this->HTW_User->read($this->user_id);
       $this->Subscription->add($this->user_id, 'HTW_User', SystemLog::getMessageOffset('HTW_User', htw_user::$_LOG_TYPES['payment_method_unverified']), $this->id, 1, true, Subscription::generateTrigger(1));
       $this->HTW_User->logClassMessage(htw_user::$_LOG_TYPES['payment_method_unverified']);
@@ -968,7 +972,7 @@ class PaymentMethod extends BaseModel
       }
 
       // Remove subscription for unverified payment methods
-      $this->load->model(array('Subscription', 'SystemLog'));
+      $ci->load->model(array('Subscription', 'SystemLog'));
       $logId =$this->owner()->logClassMessage(htw_user::$_LOG_TYPES['payment_method_verified'])->id;
       SystemLog::setSuccessor($logId, 'HTW_User', $this->user_id, SystemLog::getMessageOffset('HTW_User', htw_user::$_LOG_TYPES['payment_method_unverified']));
       $this->Subscription->removeSubscription($this->user_id, 'HTW_User', SystemLog::getMessageOffset('HTW_User', htw_user::$_LOG_TYPES['payment_method_unverified']), $this->id);
@@ -1156,7 +1160,7 @@ class PaymentMethod extends BaseModel
       $this->save();
 
       // Remove subscription for unverified payment methods
-      $this->load->model(array('Subscription', 'SystemLog'));
+      $ci->load->model(array('Subscription', 'SystemLog'));
       $logId =$this->owner()->logClassMessage(htw_user::$_LOG_TYPES['payment_method_verified'])->id;
       SystemLog::setSuccessor($logId, 'HTW_User', $this->user_id, SystemLog::getMessageOffset('HTW_User', htw_user::$_LOG_TYPES['payment_method_unverified']));
       $this->Subscription->removeSubscription($this->user_id, 'HTW_User', SystemLog::getMessageOffset('HTW_User', htw_user::$_LOG_TYPES['payment_method_unverified']), $this->id);

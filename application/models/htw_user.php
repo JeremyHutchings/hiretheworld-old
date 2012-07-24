@@ -1311,6 +1311,8 @@ class HTW_User extends BaseModel
    */
   function saveAddressFromPayment()
   {
+    $ci = &get_instance();
+
     if(!$this->exists())
     {
       return false;
@@ -1329,7 +1331,7 @@ class HTW_User extends BaseModel
 
     if($this->input->post('different_billing'))
     {
-      $this->load->model('country');
+      $ci->load->model('country');
 
       $country = $this->input->post('registration_countryCode');
       $state = $this->input->post('registration_provinceCode');
@@ -1364,7 +1366,7 @@ class HTW_User extends BaseModel
     }
     else
     {
-      $this->load->model('country');
+      $ci->load->model('country');
 
       // full names are split such that last word is last name, and rest is first name
       if(!empty($name) && empty($this->first_name) && empty($this->last_name))
@@ -1570,15 +1572,15 @@ class HTW_User extends BaseModel
    */
   public function usePromoCode($promoCode)
   {
+    $ci = &get_instance();
+
     if( $promoCode->exists() and !$promoCode->expired() and !$promoCode->usedBy($this) and $promoCode->type == promocode::$_TYPES['credit'] )
     {
-      $ci = &get_instance();
-
       $ci->db->insert('users_promo_codes', array( 'user_id'=>$this->id, 'promo_code_id'=>$promoCode->id ));
 
       // add credits to ledger/invoice
-      $this->load->model_only('ledger');
-      $invoice = $this->load->model_temp('invoice', true);
+      $ci->load->model_only('ledger');
+      $invoice = $ci->load->model_temp('invoice', true);
 
       $amount = $promoCode->amount;
       $type = 'credits';
@@ -1671,11 +1673,13 @@ class HTW_User extends BaseModel
    */
   public function withdrawable()
   {
+    $ci = &get_instance();
+
     // users may only withdraw verified amounts
     $balance = $this->getVerifiedBalance();
 
     // specifically exclude credits and discounts
-    $this->load->model('ledger', 'ledger', true);
+    $ci->load->model('ledger', 'ledger', true);
     $credits =  Ledger::userBalance($this->id, null, null, Ledger::$_ATTR['htwcredit'], false, false, null);
     $discounts =  Ledger::userBalance($this->id, null, null, Ledger::$_ATTR['htwdiscount'], false, false, null);
 
@@ -2165,7 +2169,7 @@ class HTW_User extends BaseModel
       $index = '_relationship_'.$this->auth_user->id.'_'.$this->id.'_'.$role;
       if( !isset($this->_custom_vars[$index]) )
       {
-        $this->load->model('contract', 'candidate', true);
+        $ci->load->model('contract', 'candidate', true);
         if ($role == 'provider')
         {
           $owner_id = $this->auth_user->id;
@@ -4337,7 +4341,7 @@ class HTW_User extends BaseModel
         $this->updateProfileCompleteness();
 
         // If there is a job or a contest floating in the session, assign it to the new user
-        $this->load->helper('session');
+        $ci->load->helper('session');
         assignFloatingProjects();
 
         // If this user was referred, connect them
@@ -4348,14 +4352,14 @@ class HTW_User extends BaseModel
           {
             $ci->db->query('INSERT IGNORE INTO users_referral_connections (inviter_id, invitee_id, created) VALUES('.$inviter.', '.$this->id.', NOW())');
 
-            $this->load->model('UserConnection', 'userconnection', true);
+            $ci->load->model('UserConnection', 'userconnection', true);
             $this->userconnection->primary_user_id = $inviter;
             $this->userconnection->secondary_user_id = $this->id;
             $this->userconnection->medium = UserConnection::$_MEDIA['referred'];
             $this->userconnection->setCreated();
             $this->userconnection->save();
           }
-          $this->load->helper('cookie');
+          $ci->load->helper('cookie');
           delete_cookie('referral');
         }
 

@@ -41,9 +41,9 @@ class Revenue_Chart_Data extends BaseModel
   {
     $ci = &get_instance();
     $ci->load->model('project', 'project', true);
-    $this->load->model('category', 'category', true);
-    $this->load->model('payment', 'payment', true);
-    $this->load->model('assignment', 'assignment', true);
+    $ci->load->model('category', 'category', true);
+    $ci->load->model('payment', 'payment', true);
+    $ci->load->model('assignment', 'assignment', true);
 
     $query =$ci->db->query("SELECT categories.type, dt_projects.id, MONTH(last_rated) AS end_month, YEAR(last_rated) AS end_year, WEEK(last_rated) AS end_week, last_rated
       FROM dt_projects

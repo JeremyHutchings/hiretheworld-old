@@ -119,6 +119,8 @@ class WorkDiary extends BaseModel
    */
   public function apiPost( $user, $postData )
   {
+    $ci = &get_instance();
+
     // We are not doing self::checkId($user) here because
     // we expect the $user variable to be of a certain type
     if( ! $user instanceof HTW_User ) return false;
@@ -160,7 +162,7 @@ class WorkDiary extends BaseModel
 
     // Fix the timestamps
     // vo_last_update
-    $this->load->helper('date_helper');
+    $ci->load->helper('date_helper');
 
     $o_timestamp = $postData['timestamp'] - $postData['old_offset'];
 
@@ -327,7 +329,7 @@ class WorkDiary extends BaseModel
       $res = true;
       if( !empty( $_FILES ) and !empty($_FILES['attachment']['name']) )
       {
-        $file = $this->load->model_temp('file', true);
+        $file = $ci->load->model_temp('file', true);
 
         $res = $file->upload('attachment', $this, 'wdf', '*', false);
         if( $res['success'] and $file->isImage() )
@@ -520,7 +522,7 @@ class WorkDiary extends BaseModel
 
     if( $this->exists() && !$this->is('locked') )
     {
-      $this->load->library('operation', true);
+      $ci->load->library('operation', true);
       $assignment = $this->assignment();
 
       // save the invoice id before deleting.
@@ -613,10 +615,12 @@ class WorkDiary extends BaseModel
    */
   public function file()
   {
+    $ci = &get_instance();
+
     $index = '_work_diary_file_'.$this->id;
     if( !isset($this->_custom_vars[$index]) )
     {
-      $file = $this->load->model_temp('file', true);
+      $file = $ci->load->model_temp('file', true);
       $file->read( array('source_id' => $this->id, 'type' => $file->type('wdf')->id, 'deleted'=>0) );
       $this->_custom_vars[$index] = $file;
     }

@@ -51,27 +51,29 @@ class BaseModel extends CI_Model
    */
   function __get($name)
   {
+    $ci = &get_instance();
+
     // dynamically initialize Readonly objects
     switch ($name)
     {
       case '_raw' :
-        $this->load->helper('encoding');
+        $ci->load->helper('encoding');
         $this->$name = new Readonly($this);
         break;
       case '_html' :
-        $this->load->helper('encoding');
+        $ci->load->helper('encoding');
         $this->$name = new Readonly_htmlentities($this, null, true, ENT_QUOTES, $this->config->item('charset'));
         break;
       case '_xml' :
-        $this->load->helper('encoding');
+        $ci->load->helper('encoding');
         $this->$name = new Readonly_xmlentities($this, null, true);
         break;
       case '_uri' :
-        $this->load->helper('encoding');
+        $ci->load->helper('encoding');
         $this->$name = new Readonly_uri($this);
         break;
       case '_js' :
-        $this->load->helper('encoding');
+        $ci->load->helper('encoding');
         $this->$name = new Readonly_js($this);
         break;
     }

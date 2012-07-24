@@ -509,7 +509,9 @@ class Assignment extends BaseProject
    */
   public function paidToDate()
   {
-    $this->load->model('ledger', 'ledger', true);
+    $ci = &get_instance();
+
+    $ci->load->model('ledger', 'ledger', true);
 
     $summary_to_freelancer = Ledger::x_summary($this->job()->owner_id, $this->project_get_project_id(), $this->provider_id, $this->project_get_project_id(), false, false, Ledger::$_STATUS['completed'], null, false, false, false, false, null);
     $summary_to_htw = Ledger::x_summary($this->job()->owner_id, $this->project_get_project_id(), null, $this->project_get_project_id(), false, false, Ledger::$_STATUS['completed'], null, false, false, false, false, null);
@@ -775,10 +777,12 @@ class Assignment extends BaseProject
 
   public function calculateWorkingPercents($start_time, $end_time, $time_scale)
   {
+    $ci = &get_instance();
+
     $intervals = self::$_TIME_SCALE_DIVISIONS[$time_scale];
     $result = array();
 
-    $this->load->model('workdiary');
+    $ci->load->model('workdiary');
     $conditions = array(
       'assignment_id' => $this->id ,
       'timestamp >='  => $start_time,
@@ -851,7 +855,9 @@ class Assignment extends BaseProject
    */
   public function getWorkdiary($start_date = null, $end_date = null, $page = 1)
   {
-    $this->load->model('workdiary');
+    $ci = &get_instance();
+
+    $ci->load->model('workdiary');
     $conditions = array(
       'assignment_id' => $this->id ,
       'timestamp >='  => $start_date,
@@ -870,7 +876,9 @@ class Assignment extends BaseProject
    */
   public function getClosestUpdate($date, $direction = 'back')
   {
-    $this->load->model('workdiary');
+    $ci = &get_instance();
+
+    $ci->load->model('workdiary');
     if($direction == 'forward')
     {
       $new_date = $this->workdiary->findNextUpdate($this->id, $date, null);
@@ -931,7 +939,9 @@ class Assignment extends BaseProject
    */
   public function totalLoggedHours()
   {
-    $this->load->model('workdiary');
+    $ci = &get_instance();
+
+    $ci->load->model('workdiary');
 
     $conditions = array(
       'assignment_id' => $this->id,
@@ -1029,7 +1039,7 @@ class Assignment extends BaseProject
 
     if( $terms->project_timeline == 2 || $terms->project_timeline == 3 )
     {
-      $file = $this->load->model_temp('file', true);
+      $file = $ci->load->model_temp('file', true);
 
       // NEED to have files
       $files_join = '';
@@ -1232,7 +1242,7 @@ class Assignment extends BaseProject
     if( $period === null )
       $period = date('YW');
 
-    $workdiary = $this->load->model_temp('workdiary', true);
+    $workdiary = $ci->load->model_temp('workdiary', true);
 
     // Delete any time updates that have nothing in the range
     $delete_updates = $ci->db->query("

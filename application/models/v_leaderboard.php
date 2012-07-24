@@ -19,8 +19,10 @@ class V_Leaderboard extends BaseModel
   /** constructor */
   function __construct()
   {
+    $ci = &get_instance();
+
     parent::__construct();
-    $this->load->model('participant', 'participant', true);
+    $ci->load->model('participant', 'participant', true);
     foreach ($this->_participantNames as $name)
     {
       $participant = new participant();

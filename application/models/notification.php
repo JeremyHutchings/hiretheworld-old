@@ -2143,9 +2143,11 @@ class Notification extends BaseModel
 
   public function paymentMethodMissing($user)
   {
+    $ci = &get_instance();
+
     $data['user'] = $user;
     $data['subject'] = 'Payment Method Missing.';
-    $this->load->model('ledger');
+    $ci->load->model('ledger');
     $data['balance'] = Ledger::userBalance($user->id);
     $data['body'] = 'Please set up your payment method.';
     $user->logClassMessage(HTW_User::$_LOG_TYPES['payment_method_missing']);
@@ -2171,9 +2173,11 @@ class Notification extends BaseModel
 
   public function savedJobDraft($job)
   {
+    $ci = &get_instance();
+
     if(!empty($job->owner_id) && $this->auth_user->exists())
     {
-      $this->load->model(array('Subscription', 'SystemLog'));
+      $ci->load->model(array('Subscription', 'SystemLog'));
 
       $this->Subscription->add($job->owner_id, 'Job', SystemLog::getMessageOffset('Job', Job::$_LOG_TYPES['first_draft_job']), $job->id, 1, true, Subscription::generateTrigger(1));
 

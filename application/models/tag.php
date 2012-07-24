@@ -26,8 +26,8 @@ class Tag extends BaseModel
     $this->load( $ci->db->where( array('name'=>$name) )->get($this->_table)->row() );
   }
 
-	public function validateChild()
-	{
+  public function validateChild()
+  {
     $valid = true;
     if( !$this->_ov->valid_id_not_required( $this->id ) )
     {
@@ -50,5 +50,5 @@ class Tag extends BaseModel
       $valid = false;
     }
     return $valid;
-	}
+  }
 }

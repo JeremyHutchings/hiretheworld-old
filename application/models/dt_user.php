@@ -26,6 +26,8 @@ class DT_User extends HTW_User {
    */
   public function lastNotified()
   {
+    $ci = &get_instance();
+
     $today = date('N');
     $preferred_days = '';
     $notifications = explode('|', $this->notifications);
@@ -41,7 +43,7 @@ class DT_User extends HTW_User {
     $last = $preferred_days[$last];
     $time = date('H:i:s');
 
-    $this->load->helper('date_helper');
+    $ci->load->helper('date_helper');
     foreach( weekDays() as $text_day => $day )
     {
       if( $day == $last )

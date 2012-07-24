@@ -383,7 +383,7 @@ class Contract extends BaseModel
       $terms = $ci->db->get('fr_contract_terms');
 
       // Create a new contract term object and load it
-      $contract_terms = $this->load->model_temp('contract_terms', true);
+      $contract_terms = $ci->load->model_temp('contract_terms', true);
       $result = ( $terms->num_rows() > 0 ) ? current($terms->result()) : null;
       $contract_terms->load($result);
 
@@ -410,7 +410,7 @@ class Contract extends BaseModel
       $terms = $ci->db->where($conditions)->order_by('date','DESC')->order_by('id', 'desc')->get('fr_contract_terms')->result();
       $last_user_id = null;
       $revisions = array();
-      $this->load->model('HTW_user', 'htw_user');
+      $ci->load->model('HTW_user', 'htw_user');
 
       foreach( $terms as $term )
       {
@@ -752,7 +752,7 @@ class Contract extends BaseModel
     $index = '_application_new_messages_' . $this->id . '_' . $user_id;
     if( !isset( $this->_custom_vars[$index] ) )
     {
-      $comment = $this->load->model_temp('comment');
+      $comment = $ci->load->model_temp('comment');
       $this->_custom_vars[$index] = $comment->newApplicationMessages($this, $user_id);
     }
 
@@ -954,7 +954,7 @@ class Contract extends BaseModel
     $this->invite_msg = $msg;
     $this->invited = 1;
 
-    $this->load->model('job');
+    $ci->load->model('job');
     $this->job->read($jobId);
 
     if($this->job->is('open'))

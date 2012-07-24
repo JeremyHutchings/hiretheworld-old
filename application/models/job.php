@@ -420,7 +420,7 @@ class Job extends BaseProject
 
     if( !$ownerId ) return array();
 
-    $this->load->model_only('contract');
+    $ci->load->model_only('contract');
 
     $xlist = $ci->db
       ->select('fr_candidates.job_id, fr_candidates.provider_id')
@@ -452,7 +452,7 @@ class Job extends BaseProject
   {
     $ci = &get_instance();
 
-    $this->load->model_only('systemlog');
+    $ci->load->model_only('systemlog');
 
     $message_type = SystemLog::getMessageOffset(get_class($this), self::$_LOG_TYPES['pending_expiry_message']);
     $pending_job_expiry = $ci->db->select('system_log.object_key')->from('system_log')->where('message_type', $message_type)->where('successor', null)->get()->result_array(); //Figure out which jobs have had notifications sent already
@@ -474,7 +474,7 @@ class Job extends BaseProject
   {
     $ci = &get_instance();
 
-    $this->load->model_only('systemlog');
+    $ci->load->model_only('systemlog');
 
     $message_type = SystemLog::getMessageOffset(get_class($this), self::$_LOG_TYPES['job_has_expired']);
     $pending_job_expiry = $ci->db->select('system_log.object_key')->from('system_log')->where('message_type', $message_type)->where('successor', null)->get()->result_array(); //Figure out which jobs have had notifications sent already
@@ -926,9 +926,11 @@ class Job extends BaseProject
    */
   public function duration()
   {
+    $ci = &get_instance();
+
     if( !$this->exists() or empty($this->duration) ) return '';
 
-    $this->load->model_only('contract_terms');
+    $ci->load->model_only('contract_terms');
     if( !isset(contract_terms::$_DELIVERY[$this->duration]) ) return '';
 
     return contract_terms::$_DELIVERY[$this->duration];
@@ -1375,6 +1377,8 @@ class Job extends BaseProject
    */
   public function openPosting()
   {
+    $ci = &get_instance();
+
     if( !$this->exists() or $this->deleted or $this->is('draft') or $this->is('pending') ) return false;
 
     $this->status = self::$_STATUS['open'];
@@ -1384,7 +1388,7 @@ class Job extends BaseProject
     $expiry_log = $this->logClassMessage(self::$_LOG_TYPES['expiry_date_changed']);
     $this->save();
 
-    $this->load->model(array('Subscription', 'SystemLog'));
+    $ci->load->model(array('Subscription', 'SystemLog'));
     //Set this expiry date changed message as the successor to any other expiry related messages
     $this->logSetClassSuccessor($expiry_log->id, self::$_LOG_TYPES['expiry_date_changed']);
     $this->logSetClassSuccessor($expiry_log->id, self::$_LOG_TYPES['pending_expiry_message']);
@@ -1397,7 +1401,7 @@ class Job extends BaseProject
     $this->Subscription->add($this->owner_id, 'Job', SystemLog::getMessageOffset('Job', self::$_LOG_TYPES['job_clarification_activity']), $this->id, 1);
 
     // Re-add first_reply
-    $this->load->model('comment');
+    $ci->load->model('comment');
     $comments = $this->comments();
 
     $added_users = array();
@@ -1433,17 +1437,19 @@ class Job extends BaseProject
    */
   public function closePosting()
   {
+    $ci = &get_instance();
+
     if( !$this->exists() or $this->deleted ) return false;
 
     $this->status = self::$_STATUS['closed'];
     $this->close_date = dbtime();
 
     //Remove all the subscriptions to this job
-    $this->load->model(array('Subscription', 'SystemLog'));
+    $ci->load->model(array('Subscription', 'SystemLog'));
     $this->Subscription->removeAll('Job', SystemLog::getMessageOffset('Job', self::$_LOG_TYPES['job_clarification_activity']), $this->id);
     $this->Subscription->removeAll('Job', SystemLog::getMessageOffset('Job', self::$_LOG_TYPES['job_first_comment']), $this->id);
 
-    $this->load->model('comment');
+    $ci->load->model('comment');
     $comments = $this->comments();
 
     // Remove comment subscriptions for this job
@@ -1515,7 +1521,7 @@ class Job extends BaseProject
 
     // make sure we don't count non-approved anonymous comments
     // make sure we don't count owner's posts as "questions"
-    $this->load->model_temp('comment', true);
+    $ci->load->model_temp('comment', true);
     $ci->db->where(array('fr_job_comments.anonymous !='=> Comment::$_ANONYMOUS_COMMENT_STATUS['in_moderation'], 'comments.user_id !=' => $this->owner()->id ));
     $count = count($this->comments());
     $ci->db->_reset_select();
@@ -1686,10 +1692,12 @@ class Job extends BaseProject
    */
   public function deposit()
   {
+    $ci = &get_instance();
+
     if(count( $this->owner()->paymentMethods('active') ) > 0 || count( $this->owner()->paymentMethods('inProgress') ) > 0)
       return 0;
 
-    $budgetType = $this->load->model_temp('budget_types', true);
+    $budgetType = $ci->load->model_temp('budget_types', true);
     $budgetType->read( $this->budget_type_id );
     return $budgetType->deposit;
   }
@@ -1937,7 +1945,9 @@ class Job extends BaseProject
    */
   public function generateKeywords($number = 10)
   {
-    $this->load->library('keyword_generator');
+    $ci = &get_instance();
+
+    $ci->load->library('keyword_generator');
 
 
     $keywords = $this->keyword_generator->generateKeywordsFromFile($this->id, $number);

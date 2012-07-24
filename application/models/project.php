@@ -2104,7 +2104,7 @@ class Project extends BaseProject
 
     $contestPayment = $ci->db->get_where('payments', array('project_id'=>$this->id))->row();
     $contestPaymentMethod = $ci->db->get_where('payment_methods', array('id'=>$contestPayment->source_id, 'deleted'=>0))->row();
-    $this->load->model('paymentmethod', 'paymentMethod', true);
+    $ci->load->model('paymentmethod', 'paymentMethod', true);
     return $this->paymentMethod->load($contestPaymentMethod);
   }
 

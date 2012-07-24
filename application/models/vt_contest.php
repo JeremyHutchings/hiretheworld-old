@@ -1547,7 +1547,9 @@ class VT_Contest extends BaseProject
    */
   public function project_get_amount()
   {
-    $this->load->helper('array');
+    $ci = &get_instance();
+
+    $ci->load->helper('array');
 
     $prizes = extract_subelements_from_array($this->obtainablePrizes(), 'amount');
     rsort($prizes);
