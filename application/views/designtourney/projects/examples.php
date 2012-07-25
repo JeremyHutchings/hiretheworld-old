@@ -90,8 +90,6 @@
           <b>Entries:</b> <?= $numEntries ?><br/>
           <b>Description: </b><br />
           <?= $project->public_description ?>
-          <br />
-          <a href="<?= site_url('designtourney/projects/love/'. $project_global_id . '/' . $loved)  ?>" class="action yellow tiny love-btn"><?= $love_text ?> | <?= $loved ? 'UnLove' : 'Love' ?></a>
         </div>
         <div class="project-stats">
           <div class="center clearfix">
