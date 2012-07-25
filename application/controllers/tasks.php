@@ -1328,18 +1328,37 @@ class Tasks extends CI_Controller {
     $this->load->model('job');
     $this->load->model('project');
 
-    //2012-06-07 is the date this feature launched, we did not want to add everything to zoho, just new things
-    $jobs = $this->db->select('project_job_id')->where('project_zoho_id IS NULL')->where(array('project_type' => 3, 'project_modified >=' =>  '2012-06-07', 'project_deleted' => 0, 'project_global_status' => 4))->limit(50)->get('projects')->result();
-    foreach ($jobs as $job) {
-      $job = $this->job->read($job->project_job_id);
-      $job->createZohoPotential();
+    //2012-07-25 is the date this was updated to include contests
+    $open_projects = $this->db->select('project_job_id, project_type')->where('project_zoho_id IS NULL')->where(array('project_modified >=' =>  '2012-07-25', 'project_deleted' => 0, 'project_global_status' => 4))->limit(50)->get('projects')->result();
+    foreach ($open_projects as $project) 
+    {
+      switch ($project->project_type) 
+      {
+        case 3: //freelance
+          $this->job->read($project->project_job_id);
+          $this->job->createZohoPotential();
+          break;
+        case 2: //contest
+          $this->project->read($project->project_job_id);
+          $this->project->createZohoPotential();
+          break;
+      }
     }
-
-    $contests = $this->db->select('project_job_id')->where('project_zoho_id IS NULL')->where(array('project_type' => 2, 'project_modified >=' =>  '2012-06-07', 'project_deleted' => 0, 'project_global_status' => 4))->limit(50)->get('projects')->result();
-    foreach ($contests as $contest) {
-      $this->project->read($contest->project_job_id);
-      $contest = $this->project;
-      $contest->createZohoPotential();
+    //2012-06-07 is the date this feature launched
+    $closed_projects = $this->db->select('project_job_id, project_type')->where('project_zoho_id IS NOT NULL')->where(array('project_modified >=' =>  '2012-06-07', 'project_deleted' => 0, 'project_global_status >=' => 8))->limit(5)->get('projects')->result();
+    foreach ($closed_projects as $project) 
+    {
+      switch ($project->project_type) 
+      {
+        case 3: //freelance
+          $this->job->read($project->project_job_id);
+          $this->job->updateZohoPotential();
+          break;
+        case 2: //contest
+          $this->project->read($project->project_job_id);
+          $this->project->updateZohoPotential();
+          break;
+      }
     }
   }
 

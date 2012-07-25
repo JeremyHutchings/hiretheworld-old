@@ -4014,7 +4014,6 @@ class Admin extends CI_Controller {
 
     $this->load->model('job');
     $this->load->model('project');
-
     switch ($type) 
     {
       case 'contest':
@@ -4026,7 +4025,7 @@ class Admin extends CI_Controller {
         redirect('admin/designContests');
         break;
       case 'freelance':
-        $this->project->read($id);
+        $this->job->read($id);
         if(empty($this->job->systemProject()->project_zoho_id))
           $this->job->createZohoPotential();
         else
