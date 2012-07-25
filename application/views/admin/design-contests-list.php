@@ -50,7 +50,7 @@
           <?= $project->owner()->_html->first_name.' '.$project->owner()->_html->last_name ?><br />
           <?= $project->owner()->_html->email_address ?><br />
           <?= $project->owner()->address()->phone_number ?><br />
-          <? if( $project->owner()->_html->last_active ) echo 'Last Active: '.format($project->owner()->_html->last_active, 'm/d/y g:ia') ?>
+          <? if( $project->owner()->_html->last_active ) echo '<b>Last Active:</b> '.format($project->owner()->_html->last_active, 'm/d/y g:ia') ?>
         </td>
         <td>
           <? if( $project->deleted ): ?>
