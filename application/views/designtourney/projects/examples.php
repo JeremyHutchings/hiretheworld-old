@@ -1,6 +1,4 @@
-<div id="designs" class="clearfix">
-    <div class="navigation hidden"><?= $this->pagination->create_links(); ?></div>
-    <div class="filters">
+<!--     <div class="filters">
       <?= form_checkbox(array('name' => 'all','id' => 'all', 'checked' => empty($filter))) ?>
       <?= form_label('All', 'all') ?>
       <br/>
@@ -25,8 +23,37 @@
         $this->load->view('includes/social-widgets/social-widget-vert', $data);
          */
       ?>
+    </div> -->
+<div id="page-header-wrapper">
+  <div class="container page-header">
+    <h1>Design Contests Gallery</h1>
+    <p>
+      Click on each box for more information
+    </p>
+    <select class="filters span-8 htw">
+      <option value="all">All Designs</option>
+      <option value="logo">Logo Design</option>
+      <option value="webpage">Web Page Design</option>
+      <option value="stationery">Stationery Design</option>
+      <option value="other">Other</option>
+    </select>
+<!--     <div class="select">
+      <div class="select-current">All Designs</div>
+      <ul class="select-items">
+        <li>All Designs</li>
+        <li>Logo Design</li>
+        <li>Web Page Design</li>
+        <li>Stationery Design</li>
+        <li>Other</li>
+      </ul>
+    </div> -->
+    <div class="select-values span-14">
     </div>
+  </div>
+</div>
 
+<div id="designs" class="clearfix">
+  <div class="navigation hidden"><?= $this->pagination->create_links(); ?></div>
   <? foreach($projects as $project) : ?>
     <?
       $this->load->helper('string');
@@ -44,7 +71,7 @@
     <? if( $show_cta ) : ?>
       <div class="design-wrapper">
         <div class="design" >
-          <a href="<?= site_url('designtourney/projects/new/') ?>" class="action huge cta">Start a<br />Design<br />Contest</a>
+          <a href="<?= site_url('designtourney/projects/new/') ?>" class="action huge cta">Start a Design Contest</a>
         </div>
       </div>
     <? endif ?>
@@ -61,6 +88,11 @@
               <img alt="Design Contest Entry" src="<?= $entry->file()->thumb() ?>" style="width: 250px;" class="cycle runner-up hidden">
             <? endfor ?>
           </div>
+          <div class="hover-project-info hidden">
+            <p>
+              <?= ucwords($project->owner()->displayName()) ?> paid <strong><?= money($project->combinedPrizeAmounts(), true) ?></strong> and got <strong><?= $numEntries ?></strong> designs!
+            </p>
+          </div>
         </div>
         <div class="project-info hidden">
           <b>Contest Type:</b> <?= $project->projectType()->name ?><br/>
@@ -72,7 +104,6 @@
           <a href="<?= site_url('designtourney/projects/love/'. $project_global_id . '/' . $loved)  ?>" class="action yellow tiny love-btn"><?= $love_text ?> | <?= $loved ? 'UnLove' : 'Love' ?></a>
         </div>
         <div class="project-name">
-          <a class="silver action tiny view-btn hidden" href="<?= createProjectURL($project) ?>" >View Contest</a>
           <p>
             <? if( !empty($project->organization_name) ) : ?>
               <?= $project->organization_name ?>
@@ -81,6 +112,8 @@
             <? endif ?>
           </p>
         </div>
+
+
       </div>
     </div>
   <? endforeach ?>

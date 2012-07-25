@@ -1,36 +1,3 @@
-/**
- * Masonry corner stamp modifications
- *
- * Source: http://masonry.desandro.com/demos/corner-stamp.html
- */
-$.Mason.prototype.resize = function() {
-  this._getColumns();
-  this._reLayout();
-};
-
-$.Mason.prototype._reLayout = function( callback ) {
-  var freeCols = this.cols;
-  if ( this.options.cornerStampSelector ) {
-    var $cornerStamp = this.element.find( this.options.cornerStampSelector ),
-        cornerStampX = $cornerStamp.offset().left -
-          ( this.element.offset().left + this.offset.x + parseInt($cornerStamp.css('marginLeft')) );
-    freeCols = Math.floor( cornerStampX / this.columnWidth );
-  }
-  // reset columns
-  var i = this.cols;
-  this.colYs = [];
-  while (i--) {
-    this.colYs.push( this.offset.y );
-  }
-
-  for ( i = freeCols; i < this.cols; i++ ) {
-    this.colYs[i] = this.offset.y + $cornerStamp.outerHeight(true);
-  }
-
-  // apply layout logic to all bricks
-  this.layout( this.$bricks, callback );
-};
-
 // If this is true we will ignore other animations
 var animating = false;
 
@@ -45,6 +12,7 @@ function expandDesign(el)
       wrapper  = el.parent(),
       img      = el.find('.project-thumb'),
       info     = el.find('.project-info'),
+      h_info   = el.find('.hover-project-info'),
       name     = el.find('.project-name'),
       thumbs   = el.find('.thumbs'),
       view_btn = el.find('.view-btn'),
@@ -80,6 +48,7 @@ function expandDesign(el)
 
   // Slide project info, a little later than the animation
   info.delay(250).show('slide', {direction: 'right'}, 'fast');
+  h_info.fadeOut(50);
 
   // Resize the element and change the arrow image
   el.animate( {
@@ -222,6 +191,49 @@ function collapseDesign(el)
   });
 }
 
+function applyFilters(filters)
+{
+  var url = $('#base_url').val() + 'designtourney/projects/examples/'
+     ,values = ''
+     ,filter_len = filters.length
+     ;
+
+  // create the URL
+  filters.forEach(function(val, idx)
+  {
+    if(val == 'all')
+      values = 'all'
+    else
+      values += val;
+      if(idx != filter_len - 1)
+        values += '-';
+  });
+
+  if( filter_len )
+    values += '/';
+  else
+    values += 'all/';
+
+  $('#ajax-loader').show();
+  $('#designs').css({ opacity: 0 });
+  var url = $('#base_url').val()+'designtourney/projects/examples/';
+  $('#designs').load(url+values+' #designs', function()
+  {
+    $('#designs').imagesLoaded(function()
+    {
+      $('#designs').animate({ opacity: 1 });
+      $('#designs').masonry('reload');
+      $('#ajax-loader').hide();
+
+      // Update infinite scroll
+      $('#designs').infinitescroll('update', {
+        nextSelector : "div.navigation a:first"
+      });
+
+    });
+  });
+}
+
 /**/
 $(function()
 {
@@ -232,8 +244,7 @@ $(function()
     {
       itemSelector: '.design-wrapper',
       columnWidth:  5,
-      isAnimated: true,
-      cornerStampSelector: '.filters'
+      isAnimated: true
     });
   });
 
@@ -276,6 +287,23 @@ $(function()
       expandDesign($(this));
   });
 
+  $('.design').live({
+    mouseenter: function()
+    {
+      if( !$(this).hasClass('expand') )
+      {
+        $(this).find('.hover-project-info').stop().fadeIn();
+      }
+    },
+    mouseleave: function()
+    {
+      if( !$(this).hasClass('expand') )
+      {
+       $(this).find('.hover-project-info').stop().fadeOut();
+      }
+    }
+  });
+
   $('.love-btn').live('click', function(ev)
   {
     ev.preventDefault();
@@ -304,9 +332,69 @@ $(function()
     });
   });
 
-  // Handle Changing Filters
-  $('input:checkbox').live('change',function()
+  var filters = new Array();
+
+  $('.filters').change(function(e)
   {
+    var values    = $('.select-values')
+       ,value     = $(this).val()
+       ,text      = $(this).find('option[value="' + value + '"]').html()
+       ,all_index = filters.indexOf('all')
+       ,my_index  = filters.indexOf(value)
+       ;
+
+    // reset the list once they select all
+    if( value == 'all' )
+    {
+      values.html('');
+      filters = new Array();
+    }
+    else
+    {
+      // Remove the all filter
+      if( all_index !== -1 )
+        filters.splice(all_index, 1);
+
+      // Only add if not already added
+      if( my_index === -1)
+        $('.select-values').append('<div class="select-item"><div class="item-val">' + value + '</div><div class="item-text">' + text + '</div><div class="item-delete"></div></div>');
+    }
+
+    if( my_index === -1)
+      filters.push(value);
+
+    applyFilters(filters);
+
+    console.log(filters);
+  });
+
+  $('.item-delete').live(
+  {
+    click: function()
+    {
+      var item = $(this).parent()
+         ,value = $(this).siblings('.item-val').html()
+         ,filter_index = filters.indexOf(value)
+         ;
+
+      filters.splice(filter_index, 1);
+      item.remove();
+
+      applyFilters(filters);
+
+      console.log(filters);
+    },
+    mouseenter: function()
+    {
+      $(this).addClass('hover');
+    },
+    mouseleave: function()
+    {
+      $(this).removeClass('hover');
+    }
+  });
+
+  $('input:checkbox').change(function() {
     var values ='';
     // Reset the page if we're changing categories
     page = 1;
@@ -332,18 +420,6 @@ $(function()
         values+='/';
       }
     }
-
-    $('#ajax-loader').show();
-    $('#designs').css({ opacity: 0 });
-    var url = $('#base_url').val()+'designtourney/projects/examples/';
-    $('#designs').load(url+values+page+' #designs', function()
-    {
-      $('#designs').imagesLoaded(function()
-      {
-        $('#designs').animate({ opacity: 1 });
-        $('#designs').masonry('reload');
-        $('#ajax-loader').hide();
-      });
-    });
   });
+
 });
