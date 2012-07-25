@@ -4002,4 +4002,53 @@ class Admin extends CI_Controller {
     $this->load->view('includes/main', $data);
 
   }
+
+  /**
+   * BP data visualization
+   */
+  public function bpdata()
+  {
+    if( !$this->auth_user->isAdministrator() )
+    {
+      $this->session->set_usermsg(4, 'Sorry, only administrators and Darth Vader can see this page.');
+      redirect('users/login');
+      return;
+    }
+
+    $this->load->helper('report');
+
+    // available data
+    // - label, optional description, table, field, bucket size => (<array> number of buckets)
+    $data['bpdata'] = array(
+      array(
+        'days since users were last online',
+        'number of users / days since users were last online',
+        'bp_user_stats',
+        'atdf_last_online',
+        array(
+          60 * 60 => array('hour', array(24 * 7 => '1 week', 24 * 14 => '2 weeks')),
+          60 * 60 * 24 => array('day', array(30 => '1 month')),
+          60 * 60 * 24 * 7 => array('week', array(8 => '2 months', 12 => '3 months', 16 => '4 months')),
+        )
+      ),
+    );
+
+    // selected dataset
+    $data['selected_dataset'] = $this->input->post('dataset');
+    $data['selected_bucketsize'] = $this->input->post('bucketsize');
+    $data['selected_numbuckets'] = $this->input->post('numbuckets');
+    $data['selected_mode'] = $this->input->post('mode');
+
+    // Information about this view
+    $data['view_page'] = 'admin/bp-data';
+    $data['page'] = 'bp_data';
+    $data['assets'] = get_assets('admin/bpdata');
+    $data['page_title'] = 'BP Data';
+    $data['page_description'] = '';
+
+    // Default admin panel view information
+    $data['view'] = 'admin/wrapper';
+    $this->load->view('includes/main', $data);
+  }
+
 }

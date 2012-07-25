@@ -139,6 +139,11 @@ function bucket_values($table, $field, $values, $open_ended = false, $ignore_nul
  */
 function bargraph($values, $pprop = null)
 {
+  if (empty($values))
+  {
+    return '';
+  }
+
   if (empty($pprop))
   {
     $pprop = array();
