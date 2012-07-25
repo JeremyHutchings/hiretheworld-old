@@ -230,7 +230,28 @@ function applyFilters(filters)
         nextSelector : "div.navigation a:first"
       });
 
+      setupQTips();
     });
+  });
+}
+
+function addFilterDiv(val, label)
+{
+  $('.select-values').append('<div class="select-item"><div class="item-val">' + val + '</div><div class="item-text">' + label + '</div><div class="item-delete"></div></div>');
+}
+
+function setupQTips()
+{
+  $('.loves').qtip({
+    content: 'Show some love',
+    style: {
+      classes: 'ui-tooltip-htw-red ui-tooltip-rounded'
+    },
+    position: {
+      my: 'left center',
+      at: 'right center',
+      viewport: true
+    }
   });
 }
 
@@ -266,6 +287,7 @@ $(function()
         $('#designs').masonry( 'reload' );
       }, 1000);
 
+      setupQTips();
     });
   });
 
@@ -322,7 +344,13 @@ $(function()
           if( data.num_loves )
             num_loves = data.num_loves;
 
-          me.html(num_loves + ' love' + (num_loves != 1 ? 's' : '')  + ' | ' + (data.unlove ? 'UnLove' : 'Love'));
+          me.html(num_loves);
+
+          if( data.unlove )
+            me.addClass('loved');
+          else
+            me.removeClass('loved');
+
           me.attr('href', $('#base_url').val() + 'designtourney/projects/love/' + data.project_id + '/' + data.unlove + '/');
         }
 
@@ -351,22 +379,20 @@ $(function()
     }
     else
     {
-      // Remove the all filter
+      // Remove the 'all' filter
       if( all_index !== -1 )
         filters.splice(all_index, 1);
 
       // Only add if not already added
       if( my_index === -1)
-        $('.select-values').append('<div class="select-item"><div class="item-val">' + value + '</div><div class="item-text">' + text + '</div><div class="item-delete"></div></div>');
+        addFilterDiv(value, text);
     }
 
     if( my_index === -1)
       filters.push(value);
 
     applyFilters(filters);
-
-    console.log(filters);
-  });
+  }).find('option[value="all"]').prop('selected', true);
 
   $('.item-delete').live(
   {
@@ -381,8 +407,6 @@ $(function()
       item.remove();
 
       applyFilters(filters);
-
-      console.log(filters);
     },
     mouseenter: function()
     {
@@ -394,32 +418,18 @@ $(function()
     }
   });
 
-  $('input:checkbox').change(function() {
-    var values ='';
-    // Reset the page if we're changing categories
-    page = 1;
-    if($(this).attr('name')=='all'){
-      if($(this).is(':checked')){
-        values='all/';
-        $.each($("input[name='designs[]']:checked"), function() {
-            $(this).prop("checked", false);
-        });
-      } else {
-        values='logo-webpage-stationery-other/';
-        $.each($("input[name='designs[]']"), function() {
-            $(this).prop("checked", true);
-        });
-      }
-    } else {
-      $("input[name='all']:checked").prop("checked", false);
-      $.each($("input[name='designs[]']:checked"), function() {
-          values+=$(this).val()+'-';
-      });
-      if(values!=''){
-        values=values.substring(0,values.length -1);
-        values+='/';
-      }
+  // Select filters
+  var selected_filters = $.parseJSON($('input[name="selected_filters"]').val());
+
+  selected_filters.forEach(function(val, idx)
+  {
+    if( val != 'all' )
+    {
+      addFilterDiv(val, $('.filters option[value="' + val + '"]').html());
+      filters.push(val);
     }
   });
 
+  //setup qTips
+  setupQTips();
 });

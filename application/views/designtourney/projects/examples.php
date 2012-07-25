@@ -24,12 +24,13 @@
          */
       ?>
     </div> -->
-<div id="page-header-wrapper">
-  <div class="container page-header">
+<div id="page-header-wrapper" s>
+  <div class="page-header container">
     <h1>Design Contests Gallery</h1>
     <p>
       Click on each box for more information
     </p>
+    <?= form_hidden('selected_filters', json_encode($filters)) ?>
     <select class="filters span-8 htw">
       <option value="all">All Designs</option>
       <option value="logo">Logo Design</option>
@@ -37,18 +38,7 @@
       <option value="stationery">Stationery Design</option>
       <option value="other">Other</option>
     </select>
-<!--     <div class="select">
-      <div class="select-current">All Designs</div>
-      <ul class="select-items">
-        <li>All Designs</li>
-        <li>Logo Design</li>
-        <li>Web Page Design</li>
-        <li>Stationery Design</li>
-        <li>Other</li>
-      </ul>
-    </div> -->
-    <div class="select-values span-14">
-    </div>
+    <div class="select-values span-14"></div>
   </div>
 </div>
 
@@ -103,6 +93,13 @@
           <br />
           <a href="<?= site_url('designtourney/projects/love/'. $project_global_id . '/' . $loved)  ?>" class="action yellow tiny love-btn"><?= $love_text ?> | <?= $loved ? 'UnLove' : 'Love' ?></a>
         </div>
+        <div class="project-stats">
+          <div class="center clearfix">
+            <div class="views">213</div>
+            <div class="comments">421</div>
+            <a class="loves love-btn" href="<?= site_url('designtourney/projects/love/'. $project_global_id . '/' . $loved)  ?>"><?= $love_count ?></a>
+          </div>
+        </div>
         <div class="project-name">
           <p>
             <? if( !empty($project->organization_name) ) : ?>
@@ -112,8 +109,6 @@
             <? endif ?>
           </p>
         </div>
-
-
       </div>
     </div>
   <? endforeach ?>

@@ -14,7 +14,6 @@
   background: #eee;
   border: 1px solid #ccc;
   padding: 20px 0;
-  width: 100%;
 }
 
 .page-header h1
@@ -100,8 +99,8 @@
   color: #0978BE;
 }
 
-.design .project-thumb,
-.design .cycle
+.design .project-thumbs,
+.design .cycles
 {
   box-shadow: 0 0 10px rgba(0,0,0,0.1);
   -moz-box-shadow: 0 0 10px rgba(0,0,0,0.1);
@@ -142,6 +141,57 @@
   padding: 10px 0;
 }
 
+.project-stats
+{
+  float: left;
+  font-size: 120%;
+  font-weight: bold;
+  border-top: 1px solid #ccc;
+  width: 100%;
+  padding: 10px 0;
+  background: #fff;
+  text-align: center;
+}
+
+.project-stats .center
+{
+  margin: 0 auto;
+  width: 200px;
+}
+
+.project-stats .views,
+.project-stats .comments,
+.project-stats .loves
+{
+  float: left;
+  padding-left: 20px;
+  padding-right: 2px;
+  height: 20px;
+  text-align: right;
+  margin-right: 20px;
+  text-decoration: none;
+  font-weight: normal;
+  color: #000;
+}
+
+.project-stats .loves
+{
+  background: url('/application/images/icon/heart_18x18.png') no-repeat left;
+}
+
+.project-stats .comments
+{
+  background: url('/application/images/icon/comment_18x18.png') no-repeat left;
+}
+
+.project-stats .views
+{
+  background: url('/application/images/icon/view_24x18.png') no-repeat left;
+  padding-left: 28px;
+}
+
+
+
 .project-name p
 {
   margin: 0 auto;
@@ -177,6 +227,7 @@
   font-weight: bold;
   vertical-align: middle;
   margin: auto;
+  line-height: 1.4;
 }
 
 .hover-project-info strong

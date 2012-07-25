@@ -2423,6 +2423,7 @@ class Projects extends CI_Controller {
     $data['rel_next'] = true;
     $data['rel_prev'] = true;
 
+    $data['filters'] = $types;
     $data['page_num']=$page_number;
     $data['projectObject'] = $this->project;
     $data['entryObject'] = $this->entry;
