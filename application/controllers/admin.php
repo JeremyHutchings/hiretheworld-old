@@ -4003,7 +4003,7 @@ class Admin extends CI_Controller {
 
   }
 
-  public function sendToZoho($type = 'contest', $id)
+  public function sendToZoho($type, $id)
   {
     if( !$this->auth_user->isAdministrator() )
     {
