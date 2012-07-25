@@ -44,6 +44,8 @@
 
 <div id="designs" class="clearfix">
   <div class="navigation hidden"><?= $this->pagination->create_links(); ?></div>
+  <? // ONE CTA BUTTON PER PAGE // ?>
+  <? $seen_cta = false ?>
   <? foreach($projects as $project) : ?>
     <?
       $this->load->helper('string');
@@ -53,12 +55,12 @@
       $entries = $project->getUniqueEntries();
       $entry = $entryObject->load($entries[0]);
       $width = round(min(450 * sqrt(pow($numEntries, 0.8) / 250), 250));
-      $show_cta = ((mt_rand(0, 1000) / 10) > 98); // 2.5% chance
+      $show_cta = ((mt_rand(0, 1000) / 10) > 70); // 30% chance, So we get a random position on each page
       $love_count = isset($project_loves[$project_global_id]) ? $project_loves[$project_global_id] : 0;
-      $love_text = $love_count == 1 ? $love_count . ' love' : $love_count . ' loves';
       $loved = (isset($user_loves[$project_global_id]) && $user_loves[$project_global_id] == 1);
     ?>
-    <? if( $show_cta ) : ?>
+    <? if( $show_cta && !$seen_cta) : ?>
+      <? $seen_cta = true ?>
       <div class="design-wrapper">
         <div class="design" >
           <a href="<?= site_url('designtourney/projects/new/') ?>" class="action huge cta">Start a Design Contest</a>

@@ -253,6 +253,30 @@ function setupQTips()
       viewport: true
     }
   });
+
+  $('.views').qtip({
+    content: 'Number of views',
+    style: {
+      classes: 'ui-tooltip-htw-yellow ui-tooltip-rounded'
+    },
+    position: {
+      my: 'left center',
+      at: 'right center',
+      viewport: true
+    }
+  });
+
+  $('.comments').qtip({
+    content: 'Number of comments',
+    style: {
+      classes: 'ui-tooltip-htw-yellow ui-tooltip-rounded'
+    },
+    position: {
+      my: 'left center',
+      at: 'right center',
+      viewport: true
+    }
+  });
 }
 
 /**/
