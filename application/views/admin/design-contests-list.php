@@ -12,8 +12,7 @@
         <th class="span-1"><a href="#" class="sort" id="start_date">Start Date</a></th>
         <th class="span-1"><a href="#" class="sort" id="end_date">End Date</a></th>
         <th class="span-1"><a href="#" class="sort" id="length">Length</a></th>
-        <th class="span-4">Owner</th>
-        <th class="span-1">Last Active</th>
+        <th class="span-5">Owner</th>
         <th class="span-5">Actions</th>
       </tr>
     </thead>
@@ -51,8 +50,8 @@
           <?= $project->owner()->_html->first_name.' '.$project->owner()->_html->last_name ?><br />
           <?= $project->owner()->_html->email_address ?><br />
           <?= $project->owner()->address()->phone_number ?><br />
+          <? if( $project->owner()->_html->last_active ) echo 'Last Active: '.format($project->owner()->_html->last_active, 'm/d/y g:ia') ?>
         </td>
-        <td><? if( $project->owner()->_html->last_active ) echo format($project->owner()->_html->last_active, 'm/d/y g:ia') ?></td>
         <td>
           <? if( $project->deleted ): ?>
             <a href="<?= site_url('/designtourney/projects/adminRestore/'.$project->id) ?>">[Restore]</a>
