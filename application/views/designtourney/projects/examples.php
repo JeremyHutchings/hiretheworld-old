@@ -6,7 +6,7 @@
       <ol class="steps left">
         <li>Tell us what you need designed</li>
         <li>Get 50 - 200+ designs created in a few days</li>
-        <li>Choose the desing you love or your monay back</li>
+        <li>Choose the design you love or your money back</li>
       </ol>
       <a class="action medium right header-start-btn" href="<?= site_url('designtourney/projects/new/') ?>">Start a Design Contest</a>
     </div>
