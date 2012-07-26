@@ -47,6 +47,10 @@ class Project_View extends BaseModel
   {
     $ci = &get_instance();
 
+    $ci->load->helper('session');
+    $to = sanitize_rating_user($to);
+    $from = sanitize_rating_user($from);
+
     $ci->db->query("
       UPDATE IGNORE projects_views SET `user` = '" . $to . "'
       WHERE `user` = '" . $from . "'
@@ -64,9 +68,13 @@ class Project_View extends BaseModel
   public static function addView($project_id, $user)
   {
     $ci = &get_instance();
+
+    $ci->load->helper('session');
+    $user = sanitize_rating_user($user);
+
     $ci->db->query("
       INSERT IGNORE INTO projects_views (`project_id`,`user`,`date`)
-      VALUES ('" . $project_id . "', '" . $user . "', '" . date('Y-m-d H:i:s') . "')
+      VALUES ('" . $project_id . "', '" . $user . "', '" . dbtime() . "')
     ");
   }
 
@@ -83,6 +91,8 @@ class Project_View extends BaseModel
 
     if( !is_array($project_id) )
       $project_id = array($project_id);
+
+    $project_id = sanitize_integer_array($project_id);
 
     return $ci->db->query("
       select count(*) cnt , project_id from projects_views

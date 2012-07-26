@@ -32,20 +32,20 @@ function expandDesign(el)
   var project_id = el.find('input[name="project_global_id"]').val();
   addView(project_id, el.find('.views'));
 
-  var clone    = el.clone(),
-      wrapper  = el.parent(),
-      img      = el.find('.project-thumb'),
-      info     = el.find('.project-info'),
-      h_info   = el.find('.hover-project-info'),
-      name     = el.find('.project-name'),
-      thumbs   = el.find('.thumbs'),
-      view_btn = el.find('.view-btn'),
+  var clone    = el.clone();
+  var wrapper  = el.parent();
+  var img      = el.find('.project-thumb');
+  var info     = el.find('.project-info');
+  var h_info   = el.find('.hover-project-info');
+  var name     = el.find('.project-name');
+  var thumbs   = el.find('.thumbs');
+  var view_btn = el.find('.view-btn');
 
-      // We'll create a random ID so that cycle nav's don't collide
-      rand     = Math.floor(Math.random()*200),
+  // We'll create a random ID so that cycle nav's don't collide
+  var rand     = Math.floor(Math.random()*200);
 
-      final_width,
-      final_height;
+  var final_width;
+  var final_height;
 
   // Figure out the final width/height of the box
   clone.css({width: '500px', display: 'none'});
@@ -130,23 +130,23 @@ function collapseDesign(el)
 
   animating = true;
 
-  var clone     = el.clone(),
-      wrapper   = el.parent(),
-      img       = el.find('.project-thumb'),
-      info      = el.find('.project-info'),
-      name      = el.find('.project-name'),
-      thumbs    = el.find('.thumbs'),
-      cycle_img = el.find('.cycle'),
-      cycle_nav = el.find('.cycle-nav'),
-      runner_up = el.find('.runner-up-ribbon'),
-      winner    = el.find('.winner-ribbon'),
-      view_btn  = el.find('.view-btn'),
+  var clone     = el.clone();
+  var wrapper   = el.parent();
+  var img       = el.find('.project-thumb');
+  var info      = el.find('.project-info');
+  var name      = el.find('.project-name');
+  var thumbs    = el.find('.thumbs');
+  var cycle_img = el.find('.cycle');
+  var cycle_nav = el.find('.cycle-nav');
+  var runner_up = el.find('.runner-up-ribbon');
+  var winner    = el.find('.winner-ribbon');
+  var view_btn  = el.find('.view-btn');
 
-      old_w     = img.data('old-w'),
-      old_h     = img.data('old-h'),
+  var old_w     = img.data('old-w');
+  var old_h     = img.data('old-h');
 
-      final_width,
-      final_height;
+  var final_width;
+  var final_height;
 
 
   clone.css({width: '250px', display: 'none'});
@@ -217,10 +217,9 @@ function collapseDesign(el)
 
 function applyFilters(filters)
 {
-  var url = $('#base_url').val() + 'graphic-design/examples/'
-     ,values = ''
-     ,filter_len = filters.length
-     ;
+  var url = $('#base_url').val() + 'graphic-design/examples/';
+  var values = '';
+  var filter_len = filters.length;
 
   // create the URL
   filters.forEach(function(val, idx)
@@ -412,12 +411,11 @@ $(function()
 
   $('.filters').change(function(e)
   {
-    var values    = $('.select-values')
-       ,value     = $(this).val()
-       ,text      = $(this).find('option[value="' + value + '"]').html()
-       ,all_index = filters.indexOf('all')
-       ,my_index  = filters.indexOf(value)
-       ;
+    var values    = $('.select-values');
+    var value     = $(this).val();
+    var text      = $(this).find('option[value="' + value + '"]').html();
+    var all_index = filters.indexOf('all');
+    var my_index  = filters.indexOf(value);
 
     // reset the list once they select all
     if( value == 'all' )
@@ -446,10 +444,9 @@ $(function()
   {
     click: function()
     {
-      var item = $(this).parent()
-         ,value = $(this).siblings('.item-val').html()
-         ,filter_index = filters.indexOf(value)
-         ;
+      var item = $(this).parent();
+      var value = $(this).siblings('.item-val').html();
+      var filter_index = filters.indexOf(value);
 
       filters.splice(filter_index, 1);
       item.remove();

@@ -56,3 +56,8 @@
       Project_View::convert($ci->session->userdata('original_session_id'),$ci->auth_user->id);
     }
   }
+
+  function sanitize_rating_user($user)
+  {
+    return preg_replace('[^0-9a-f]', '', $user);
+  }

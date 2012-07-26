@@ -85,6 +85,9 @@ class Project_Love extends BaseModel
     if( !is_array($project_id) )
       $project_id = array($project_id);
 
+    $ci->load->helper('session');
+    $user = sanitize_rating_user($user);
+
     return $ci->db->query("
       select * from projects_loves where id IN (
         select MAX(id) from projects_loves
@@ -95,10 +98,12 @@ class Project_Love extends BaseModel
     ")->result();
   }
 
-
   public static function userLoves($user)
   {
     $ci = &get_instance();
+
+    $ci->load->helper('session');
+    $user = sanitize_rating_user($user);
 
     return $ci->db->query("
       select * from projects_loves where id IN (
@@ -122,6 +127,8 @@ class Project_Love extends BaseModel
 
     if( !is_array($project_id) )
       $project_id = array($project_id);
+
+    $project_id = sanitize_integer_array($project_id);
 
     return $ci->db->query("
       select count(*) cnt , project_id from projects_loves where id IN (
