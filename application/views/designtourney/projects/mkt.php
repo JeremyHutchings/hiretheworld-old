@@ -190,7 +190,7 @@
       <div class="span-12">
         <strong>If I just want to work with one designer, is that ok?</strong><br />
         <span class="blue-exclamation">Yes!</span>
-        If you have a favorite graphic designer that you would like to have dedicate his full time to your logo project, you can do that by either <a href=<?= site_url('browse/people') ?> >hiring them directly</a> via their profile or by <a href=<?= site_url('freelance/jobs/create') ?> >posting a project</a> and inviting them to apply.
+        If you have a favorite graphic designer that you would like to have dedicate his full time to your logo project, you can do that by either <a href=<?= site_url('browse/people') ?> >hiring them directly</a> via their profile or by <a href=<?= site_url('start-a-design-project') ?> >posting a project</a> and inviting them to apply.
       </div>
       <div class="span-12 last">
         <strong>I really like a specific concept, but need to get a few tweaks done... is that ok?</strong><br />
