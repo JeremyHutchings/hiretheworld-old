@@ -43,10 +43,37 @@ class Scalable_content extends CI_Controller {
 
   public function relatedContests($id, $page = 1)
   {
-    $pages = $this->db->or_where(array('c1' => $id, 'c2' => $id, 'c3' => $id, 'c4' => $id, 'c5' => $id, 'b1' => $id, 'b2' => $id, 'b3' => $id, 'b4' => $id, 'b5' => $id))->limit(20000, ($page-1))->get('seo_contest')->result();
-    $data['pages'] = $pages;
+    $this->load->helper('project_posting');
+    $this->load->model('project', 'project', true);
 
-    echo count($pages);
+    for ($i=1; $i <= 5; $i++) {
+      $this->db->or_where(array('c'.$i => $id, 'b'.$i => $id));
+    }
+    $pages = $this->db->limit(20, ($page-1))->get('seo_contest')->result();
+
+    //For each page we want to pick a contest id that has not been picked for the other pages
+    $ids = array();
+    foreach ($pages as $page) {
+      for ($i=1; $i <= 10; $i++) {
+        if($i <= 5)
+        {
+          if(!empty($page->{'c'.$i}) && !in_array($page->{'c'.$i}, $ids))
+          {
+            $ids[$page->url_fragment] = $page->{'c'.$i};
+            break;
+          }
+        }
+        else
+        {
+          if(!empty($page->{'b'.($i-5)}) && !in_array($page->{'b'.($i-5)}, $ids))
+          {
+            $ids[$page->url_fragment] = $page->{'b'.($i-5)};
+            break;
+          }
+        }
+      }
+    }
+    $data['ids'] = $ids;
 
     $data['view'] = 'scalable-content/related-contests';
     $data['assets'] = get_assets('scalable-content/relatedContests');
