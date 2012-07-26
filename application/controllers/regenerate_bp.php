@@ -77,7 +77,7 @@ class Regenerate_BP extends CI_Controller
     $modified = (empty($modified)) ? 0 : strtotime($modified);
 
     // maximum modified date within last 30 minutes
-    $iptrack_results = $this->db->select('user_id, ip_address')->select_max('id')->select_max('modified')->where('modified >', date('Y-m-d H:i:s', time() - (30 * 60)))->group_by('user_id, ip_address')->get('bp_iptrack')->result();
+    $iptrack_results = $this->db->select('user_id, ip_address')->select_max('id')->select_max('modified')->where('modified >', dbtime(time() - (30 * 60)))->group_by('user_id, ip_address')->get('bp_iptrack')->result();
 
     // consolidate ip tracks for easier lookup
     $iptracks = array();
@@ -96,7 +96,7 @@ class Regenerate_BP extends CI_Controller
       $userdata = unserialize($session->user_data);
 
       $user_id = (int)$userdata['auth_user_id'];
-      $modified = date('Y-m-d H:i:s', $session->last_activity);
+      $modified = dbtime($session->last_activity);
       $ip_address = ip2long($session->ip_address);
 
       if (isset($iptracks[$user_id][$ip_address]))
@@ -152,7 +152,7 @@ class Regenerate_BP extends CI_Controller
       // lookup ip address to see if a recent lookup exists
       // - 'recent' == 1 week because ip addreses don't change that
       //   frequently
-      $cached_ip_address = $this->db->where('ip_address', $ip_address)->where('modified >', date('Y-m-d H:i:s', time() - (7 * 24 * 60 * 60)))->order_by('modified DESC')->limit(1)->get('bp_ipgeo')->row();
+      $cached_ip_address = $this->db->where('ip_address', $ip_address)->where('modified >', dbtime(time() - (7 * 24 * 60 * 60)))->order_by('modified DESC')->limit(1)->get('bp_ipgeo')->row();
       if (empty($cached_ip_address))
       {
         // lookup new ip address
@@ -181,7 +181,7 @@ class Regenerate_BP extends CI_Controller
             {
               // need to create a new bp_geo row
               $this->db->insert('bp_geo', array(
-                'modified' => date('Y-m-d H:i:s'),
+                'modified' => dbtime(),
                 'city' => $data->city,
                 'region' => $data->region,
                 'country' => $data->country,
@@ -199,7 +199,7 @@ class Regenerate_BP extends CI_Controller
 
             $this->db->insert('bp_ipgeo', array(
               'ip_address' => $ip_address,
-              'modified' => date('Y-m-d H:i:s'),
+              'modified' => dbtime(),
               'geo_id' => $geo_id,
             ));
 
