@@ -1,0 +1,1 @@
+ALTER TABLE projects ADD project_zoho_closed TINYINT(1) NOT NULL DEFAULT 0;
