@@ -990,6 +990,11 @@ function get_assets($path)
       $assets['style_sheets'] = array_merge(array('HTW/widget.css', 'referrals/invite-your-friends.css', 'HTW/frames.css'), $viewCSS);
       $assets['scripts'] = array('HTW/form-helper.js', 'referrals/invite-your-friends.js');
       break;
+
+    case 'test/xmpp':
+      $assets['style_sheets'] = $viewCSS;
+      $assets['scripts'] = array('jquery/strophe.js', 'test/xmpp.js');
+      break;
     }
 
   }
