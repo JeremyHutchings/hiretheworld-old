@@ -92,7 +92,7 @@
         </a>
       </div>
 
-      <a href="<?= site_url('freelance/jobs/create') ?>" class="btn-project action last large wide">Start a Design Project</a>
+      <a href="<?= site_url('start-a-design-project') ?>" class="btn-project action last large wide">Start a Design Project</a>
     </div>
   </div>
 <? endif ?>
