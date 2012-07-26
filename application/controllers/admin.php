@@ -4014,7 +4014,7 @@ class Admin extends CI_Controller {
 
     $this->load->model('job');
     $this->load->model('project');
-    switch ($type) 
+    switch ($type)
     {
       case 'contest':
         $this->project->read($id);
@@ -4047,6 +4047,7 @@ class Admin extends CI_Controller {
       return;
     }
 
+    $this->load->helper('form');
     $this->load->helper('report');
 
     // available data

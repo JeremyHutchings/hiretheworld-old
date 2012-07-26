@@ -34,7 +34,7 @@
   $dataset_numbuckets = form_dropdown('numbuckets', prepare_for_dropdown($dataset_numbuckets), $selected_numbuckets);
 ?>
 <div class="container">
-  <form method="POST">
+  <form method="POST" id="bp-form">
     <div class="span-2">dataset:</div>
     <div class="span-22 last"><?= $dataset_labels ?></div>
 
@@ -44,25 +44,21 @@
     <div class="span-7">number of buckets: <?= $dataset_numbuckets ?></div>
     <div class="span-4">mode: <?= form_dropdown('mode', $dataset_mode, $selected_mode) ?></div>
 
-    <div>&nbsp;</div>
-    <div>&nbsp;</div>
-
-    <div class="span-2">&nbsp;</div>
-    <div class="span-2"><?= form_submit('select', 'select') ?></div>
-
     <hr />
 
-    <div class="span-24 last"><?= $dataset_description ?></div>
+    <div class="span-24 last" id="bp-description"><?= $dataset_description ?></div>
   </form>
 
-  <?
-    if (!empty($dataset_table))
-    {
-      $b = bucket_linear($dataset_table, $dataset_field, $selected_bucketsize, $selected_numbuckets, false, true, $selected_mode);
-      echo bargraph($b, array(
-        'width' => 950,
-        'height' => 400
-      ));
-    }
-  ?>
+  <div id="bp-graphdata">
+    <?
+      if (!empty($dataset_table))
+      {
+        $b = bucket_linear($dataset_table, $dataset_field, $selected_bucketsize, $selected_numbuckets, false, true, $selected_mode);
+        echo bargraph($b, array(
+          'width' => 950,
+          'height' => 400
+        ));
+      }
+    ?>
+  </div>
 </div>
