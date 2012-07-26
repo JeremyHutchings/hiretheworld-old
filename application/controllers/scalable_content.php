@@ -41,39 +41,62 @@ class Scalable_content extends CI_Controller {
     $this->load->view('includes/main', $data);
   }
 
-  public function relatedContests($id, $page = 1)
+  public function relatedContests($id, $page_number = 1)
   {
     $this->load->helper('project_posting');
     $this->load->model('project', 'project', true);
+    $this->load->library('pagination');
+
+    $projPerPage = 20;
 
     for ($i=1; $i <= 5; $i++) {
       $this->db->or_where(array('c'.$i => $id, 'b'.$i => $id));
     }
-    $pages = $this->db->limit(20, ($page-1))->get('seo_contest')->result();
+    $pages = $this->db->limit($projPerPage, ($page_number-1))->get('seo_contest')->result();
+
+    for ($i=1; $i <= 5; $i++) {
+      $this->db->or_where(array('c'.$i => $id, 'b'.$i => $id));
+    }
+    $page_count = $this->db->select('count(*) as count')->get('seo_contest')->row()->count;
 
     //For each page we want to pick a contest id that has not been picked for the other pages
     $ids = array();
+    $offset = $page_number % 9;
     foreach ($pages as $page) {
-      for ($i=1; $i <= 10; $i++) {
-        if($i <= 5)
+      for ($i=$offset; $i <= 10+$offset; $i++) {
+        if($i > 10)
+          $index = $i-10;
+        else
+          $index = $i;
+
+        if($index <= 5)
         {
-          if(!empty($page->{'c'.$i}) && !in_array($page->{'c'.$i}, $ids))
+          if(!empty($page->{'c'.$index}) && !in_array($page->{'c'.$index}, $ids))
           {
-            $ids[$page->url_fragment] = $page->{'c'.$i};
+            $ids[$page->url_fragment] = $page->{'c'.$index};
             break;
           }
         }
         else
         {
-          if(!empty($page->{'b'.($i-5)}) && !in_array($page->{'b'.($i-5)}, $ids))
+          if(!empty($page->{'b'.($index-5)}) && !in_array($page->{'b'.($index-5)}, $ids))
           {
-            $ids[$page->url_fragment] = $page->{'b'.($i-5)};
+            $ids[$page->url_fragment] = $page->{'b'.($index-5)};
             break;
           }
         }
       }
     }
     $data['ids'] = $ids;
+
+    $config['per_page'] = 1;
+    $config['uri_segment'] = 4;
+    $config['total_rows'] = ceil($page_count/$projPerPage);
+    $config['base_url'] = site_url('design-contests/related/'.$id);
+    $this->pagination->initialize($config);
+
+    if($page_number>$config['total_rows'])
+      $page_number=$config['total_rows'];
 
     $data['view'] = 'scalable-content/related-contests';
     $data['assets'] = get_assets('scalable-content/relatedContests');

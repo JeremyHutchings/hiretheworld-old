@@ -818,6 +818,7 @@ class Projects extends CI_Controller {
         if(count($keywords) < 20)
           $keywords = array_merge($keywords, $this->db->or_where(array('b1' => $this->project->id, 'b2' => $this->project->id, 'b3' => $this->project->id, 'b4' => $this->project->id, 'b5' => $this->project->id))->limit(20 - count($keywords))->get('seo_contest')->result());
         $data['keywords'] = $keywords;
+        $data['more_keywords'] = site_url('design-contests/related/'.$this->project->id.'/1');
 
         if(!$this->project->ended())
         {

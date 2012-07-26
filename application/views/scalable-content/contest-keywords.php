@@ -17,4 +17,9 @@
           <?=$text ?> Design
         </a></li>
   <? endforeach ?>
+  <? if(!empty($more_keywords)): ?>
+    <li><a class="taglink" href="<?=$more_keywords ?>">
+          more...
+        </a></li>
+<? endif ?>
 </ul>

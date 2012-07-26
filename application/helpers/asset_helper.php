@@ -986,7 +986,7 @@ function get_assets($path)
       $assets['scripts'] = array('HTW/contest-posting.js', 'scalable-content/contest-page.js', 'jquery/jquery.cycle.all.js');
       break;
     case 'scalable-content/relatedContests':
-      $assets['style_sheets'] = array('HTW/contest-posting.css');
+      $assets['style_sheets'] = array('HTW/contest-posting.css', 'HTW/pagination.css');
       $assets['scripts'] = array('HTW/contest-posting.js');
       break;
 
