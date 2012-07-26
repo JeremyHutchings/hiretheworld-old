@@ -241,4 +241,12 @@
 
     return $object;
   }
+
+  function sanitize_integer_array($arr)
+  {
+    return
+      array_map(function($v) {
+        return (int)$v;
+      }, $arr);
+  }
 ?>
