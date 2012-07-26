@@ -11,9 +11,8 @@
         <th class="span-1" rowspan=2>Appli cants</th>
         <th class="span-2" colspan=2>Assignments</th>
         <th class="span-1" rowspan=2><a href="#" class="sort" id="type">Payment</a></th>
-        <th class="span-4" rowspan=2>Posted By</th>
-        <th class="span-1" rowspan=2>Last Active</th>
-        <th class="span-2" rowspan=2>Actions</th>
+        <th class="span-5" rowspan=2>Posted By</th>
+        <th class="span-5" rowspan=2>Actions</th>
       </tr>
       <tr>
         <th class="span-1">Hired</th>
@@ -58,8 +57,8 @@
           <?= $job->owner()->_html->first_name.' '.$job->owner()->_html->last_name ?><br />
           <?= $job->owner()->_html->email_address ?><br />
           <?= $job->owner()->address()->phone_number ?><br />
+          <? if ($job->owner()->_html->last_active) echo '<b>Last Active:</b> '.format($job->owner()->_html->last_active, 'm/d/y g:ia') ?>
         </td>
-        <td><? if ($job->owner()->_html->last_active) echo format($job->owner()->_html->last_active, 'm/d/y g:ia') ?></td>
         <td>
           <? if ($job->deleted): ?>
             <a href="<?= site_url('/freelance/jobs/adminRestore/'.$job->id) ?>" class="delete">[Restore]</a>
@@ -74,6 +73,8 @@
               <a href="<?= site_url('freelance/jobs/adminModeration/'.$job->id) ?>">[Moderation]</a>
             <? endif ?>
             <a href="<?= site_url('/freelance/jobs/adminDelete/'.$job->id) ?>" class="delete">[Delete]</a>
+            <br/>
+            <a href="<?= site_url('admin/sendToZoho/freelance/'.$job->id) ?>" ><?=empty($this->job->systemProject()->project_zoho_id) ? '[Add to Zoho]' : '[Update Zoho]' ?></a>
           <? endif ?>
         </td>
       </tr>
