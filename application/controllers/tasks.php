@@ -1345,7 +1345,7 @@ class Tasks extends CI_Controller {
       }
     }
     //2012-06-07 is the date this feature launched
-    $closed_projects = $this->db->select('project_job_id, project_type')->where('project_zoho_id IS NOT NULL')->where(array('project_modified >=' =>  '2012-06-07', 'project_deleted' => 0, 'project_global_status >=' => 8))->limit(5)->get('projects')->result();
+    $closed_projects = $this->db->select('project_job_id, project_type')->where('project_zoho_id IS NOT NULL')->where(array('project_zoho_closed' => 0, 'project_modified >=' =>  '2012-06-07', 'project_deleted' => 0, 'project_global_status >=' => 8))->limit(5)->get('projects')->result();
     foreach ($closed_projects as $project) 
     {
       switch ($project->project_type) 

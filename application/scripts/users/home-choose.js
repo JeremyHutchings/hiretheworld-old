@@ -165,7 +165,7 @@ $(function(){
 
             else if( button == '2' )
             {
-              document.location.href = $('#base_url').val()+'freelance/jobs/create/'
+              document.location.href = $('#base_url').val()+'start-a-design-project/'
             }
 
             else
