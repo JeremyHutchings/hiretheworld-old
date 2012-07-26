@@ -560,14 +560,24 @@ class Tasks extends CI_Controller {
       GROUP BY 1');
 
       $contests =  array_filter(array($page->c1, $page->c2, $page->c3, $page->c4, $page->c5));
-      $geo_locations = $this->db->select('geographic')->where_in('contest_id', $contests)->get('contest_metadata')->result();
-      foreach ( $geo_locations as $location) {
-        $geographic[] = '"'.$location->geographic.'"';
+
+      if(!empty($contests))
+      {
+        $geo_locations = $this->db->select('geographic')->where_in('contest_id', $contests)->get('contest_metadata')->result();
+        foreach ( $geo_locations as $location) 
+        {
+          $geographic[] = '"'.$location->geographic.'"';
+        }
+        $this->db->query('DELETE FROM tmp_contest_weights WHERE contest_id IN ('.implode(',', $contests).')');
+      }
+      elseif(!empty($page->geographic))
+      {
+        $location = $this->db->where('city', $page->geographic)->get('seo_cities')->row();
+        if(!empty($location))
+          $geographic = array('"'.$location->city.'"', '"'.$location->state.'"', '"'.$location->country.'"');
       }
 
-      $this->db->query('DELETE FROM tmp_contest_weights WHERE contest_id IN ('.implode(',', $contests).')');;
-
-      if(!empty($page->geographic) && !empty($page->niche_id))
+      if(!empty($page->geographic) && !empty($geographic) && !empty($page->niche_id))
         $this->db->query('UPDATE tmp_contest_weights SET desireability = 7*desireability WHERE contest_id IN
           (SELECT contest_id FROM contest_metadata WHERE geographic IN ('.implode(',', $geographic).') AND niche_id = '.$page->niche_id.')');
 
@@ -583,7 +593,7 @@ class Tasks extends CI_Controller {
         $this->db->query('UPDATE tmp_contest_weights SET desireability = 4*desireability WHERE contest_id IN
           (SELECT contest_id FROM contest_metadata WHERE geographic IN ('.implode(',', $geographic).') AND contest_type_id = '.$page->contest_type_id.')');
 
-      if(!empty($page->geographic))
+      if(!empty($page->geographic) && !empty($geographic))
         $this->db->query('UPDATE tmp_contest_weights SET desireability = 3*desireability WHERE contest_id IN
           (SELECT contest_id FROM contest_metadata WHERE geographic IN ('.implode(',', $geographic).'))');
 

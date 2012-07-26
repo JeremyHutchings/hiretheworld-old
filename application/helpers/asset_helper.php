@@ -985,6 +985,10 @@ function get_assets($path)
       $assets['style_sheets'] = array('HTW/mkt.css', 'scalable-content/contest-page.css', 'HTW/contest-posting.css', 'designtourney/mkt.css', 'scalable-content/skills-lists.css', 'HTW/featured-in.css', 'HTW/frames.css');
       $assets['scripts'] = array('HTW/contest-posting.js', 'scalable-content/contest-page.js', 'jquery/jquery.cycle.all.js');
       break;
+    case 'scalable-content/relatedContests':
+      $assets['style_sheets'] = array('HTW/contest-posting.css');
+      $assets['scripts'] = array('HTW/contest-posting.js');
+      break;
 
     case 'referrals/invite-your-friends':
       $assets['style_sheets'] = array_merge(array('HTW/widget.css', 'referrals/invite-your-friends.css', 'HTW/frames.css'), $viewCSS);

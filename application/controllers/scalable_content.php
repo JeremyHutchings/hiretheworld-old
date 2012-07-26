@@ -41,6 +41,20 @@ class Scalable_content extends CI_Controller {
     $this->load->view('includes/main', $data);
   }
 
+  public function relatedContests($id, $page = 1)
+  {
+    $pages = $this->db->or_where(array('c1' => $id, 'c2' => $id, 'c3' => $id, 'c4' => $id, 'c5' => $id, 'b1' => $id, 'b2' => $id, 'b3' => $id, 'b4' => $id, 'b5' => $id))->limit(20000, ($page-1))->get('seo_contest')->result();
+    $data['pages'] = $pages;
+
+    echo count($pages);
+
+    $data['view'] = 'scalable-content/related-contests';
+    $data['assets'] = get_assets('scalable-content/relatedContests');
+    $data['page_title'] = 'Related contests';
+    $data['page_description'] = 'Related contests';
+    $this->load->view('includes/main', $data);
+  }
+
   /**
   * The SEO contest pages, shows the page based on the url fragment in $name
   */
@@ -69,7 +83,8 @@ class Scalable_content extends CI_Controller {
         $contests[] = intval($contest_data->{'b'.$i});
     }
 
-    $data['main_contests'] = $main_contests;
+    if(!empty($main_contests))
+      $data['main_contests'] = $main_contests;
 
     if(!empty($contests))
       $data['contests'] = $contests;
@@ -81,9 +96,18 @@ class Scalable_content extends CI_Controller {
       $filter[] = 'niche_id = '.$contest_data->niche_id;
 
     /* assuming filter does not need to be escaped. favour pages that have at least 2 matching contests*/
-    $data['keywords'] = $this->db->where('c1 !=', $contest_data->c1)->where('id != '.$contest_data->id.( empty($filter) ? '' : ' AND ('.implode(' OR ', $filter).')'))->order_by('c2', 'desc')->limit(20)->get('seo_contest')->result();
-    if(count($data['keywords']) < 20)
-      $data['keywords'] = array_merge($data['keywords'], $this->db->where(array('c1 !=' => $contest_data->c1, 'id !=' => $contest_data->id, 'contest_type_id' => $contest_data->contest_type_id))->order_by('c2', 'desc')->limit(20-count($data['keywords']))->get('seo_contest')->result());
+    if(!empty($contest_data->c1))
+      $this->db->where('c1 !=', $contest_data->c1);
+    $keywords = $this->db->where('id != '.$contest_data->id.( empty($filter) ? '' : ' AND ('.implode(' OR ', $filter).')'))->order_by('c2', 'desc')->limit(20)->get('seo_contest')->result();
+    
+    if(count($keywords) < 20)
+    {
+      if(!empty($contest_data->c1))
+        $this->db->where('c1 !=', $contest_data->c1);
+      $keywords = array_merge($keywords, $this->db->where(array('id !=' => $contest_data->id, 'contest_type_id' => $contest_data->contest_type_id))->order_by('c2', 'desc')->limit(20-count($keywords))->get('seo_contest')->result());
+    }
+
+    $data['keywords'] = $keywords;
 
     $data['contestObject'] = $this->project;
     $data['entryObject'] = $this->entry;
@@ -92,8 +116,8 @@ class Scalable_content extends CI_Controller {
 
     $data['view'] = 'scalable-content/contest-page';
     $data['assets'] = get_assets('scalable-content/contestPage');
-    $data['page_title'] = $data['category'].' Design Made Easy!';
-    $data['page_description'] = 'World&#8217;s best logo, website, T-shirt and other creative contests. Hire the World for all your design needs!';
+    $data['page_title'] = (empty($data['niche']) ? '' : ucwords($data['niche']).' ').(empty($data['type']) ? '' : ucwords($data['type']).' ').'Design'.(empty($data['geographic']) ? '' : ' in '.ucwords($data['geographic']));
+    $data['page_description'] = 'Need a '.(empty($data['niche']) ? '' : ucwords($data['niche']).' ').'logo, website or graphic design? HiretheWorld is the #1 solution for affordable '.$data['page_title'].'! Money back guarantee!';
     $this->load->view('includes/main', $data);
   }
 

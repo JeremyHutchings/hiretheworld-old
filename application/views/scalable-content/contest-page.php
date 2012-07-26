@@ -3,17 +3,19 @@
     <h1><?=$category ?> Design Made Easy</h1>
     <p class="page-description"><em>Why rely on only one <?=strtolower($type) ?> designer for your project when you can have 1000's of <?=strtolower($type) ?> designers work on your <?=strtolower($category) ?> project?</em></p>
 
-    <h2>Example <?=$category ?> Contests</h2>
-    <div id="main-contests" class="span-24 prepend-top">
-      <? foreach ($main_contests as $index => $contest): $contestObject->read($contest)?>
-        <? $winners = $contestObject->getUniqueEntries() ?>
-        <div class="span-24 main-contest">
-          <div class="span-24">
-            <?=getContestPosting($contestObject, 'large')?>
+    <? if(!empty($main_contests)): ?>
+      <h2>Example <?=$category ?> Contests</h2>
+      <div id="main-contests" class="span-24 prepend-top">
+        <? foreach ($main_contests as $index => $contest): $contestObject->read($contest)?>
+          <? $winners = $contestObject->getUniqueEntries() ?>
+          <div class="span-24 main-contest">
+            <div class="span-24">
+              <?=getContestPosting($contestObject, 'large')?>
+            </div>
           </div>
-        </div>
-      <? endforeach ?>
-    </div>
+        <? endforeach ?>
+      </div>
+    <? endif ?>
 
     <div class="span-24 append-bottom credibility">
       <h2>What do you get when you use HiretheWorld for your <?=$category ?> project?</h2>
@@ -50,7 +52,7 @@
 
     <? if(!empty($contests)): ?>
       <div id="contests" class="span-24 append-bottom">
-        <h2>More Example Contests</h2>
+        <h2><?=(empty($main_contests) ? '' : 'More ')?>Example Design Contests</h2>
         <? foreach ($contests as $index => $contest): $contestObject->read($contest)?>
           <div class="span-24 prepend-top">
             <?=getContestPosting($contestObject) ?>
