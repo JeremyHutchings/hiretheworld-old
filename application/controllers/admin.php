@@ -4060,7 +4060,7 @@ class Admin extends CI_Controller {
         'atdf_last_online',
         array(
           60 * 60 => array('hour', array(24 * 7 => '1 week', 24 * 14 => '2 weeks')),
-          60 * 60 * 24 => array('day', array(30 => '1 month')),
+          60 * 60 * 24 => array('day', array(30 => '1 month', 60 => '2 months')),
           60 * 60 * 24 * 7 => array('week', array(8 => '2 months', 12 => '3 months', 16 => '4 months')),
         )
       ),
