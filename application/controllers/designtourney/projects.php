@@ -2420,9 +2420,9 @@ class Projects extends CI_Controller {
     $projPerPage = 20;
 
     $config['per_page'] = 1;
-    $config['uri_segment'] = 5;
+    $config['uri_segment'] = 4;
     $config['total_rows'] = ceil($this->project->countExampleProjects($data['filter'])/$projPerPage);
-    $config['base_url'] = site_url('designtourney/projects/examples/'.$type);
+    $config['base_url'] = site_url('graphic-design/examples/'.$type);
     $this->pagination->initialize($config);
 
     $data['projects'] = $this->project->exampleProjects($data['filter'], $projPerPage, ($page_number-1) * $projPerPage, -1, true);
@@ -2469,7 +2469,7 @@ class Projects extends CI_Controller {
     $data['entryObject'] = $this->entry;
     $data['page'] = 'view';
     $data['view'] = 'projects/examples';
-    $data['assets'] = get_assets('projects/examples');
+    $data['assets'] = get_assets('projects/exampleContests');
     $data['page_title'] = 'Example Contest Entries';
     $data['page_description'] = '';
     $this->load->view('includes/main', $data);

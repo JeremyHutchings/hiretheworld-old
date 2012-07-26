@@ -217,7 +217,7 @@ function collapseDesign(el)
 
 function applyFilters(filters)
 {
-  var url = $('#base_url').val() + 'designtourney/projects/examples/'
+  var url = $('#base_url').val() + 'graphic-design/examples/'
      ,values = ''
      ,filter_len = filters.length
      ;
@@ -240,7 +240,6 @@ function applyFilters(filters)
 
   $('#ajax-loader').show();
   $('#designs').css({ opacity: 0 });
-  var url = $('#base_url').val()+'designtourney/projects/examples/';
   $('#designs').load(url+values+' #designs', function()
   {
     $('#designs').imagesLoaded(function()
@@ -320,8 +319,9 @@ $(function()
   $('#designs').infinitescroll(
   {
     navSelector  : "div.navigation",
-    nextSelector : "div.navigation a:first",
-    itemSelector : "#designs .design-wrapper"
+    nextSelector : "div.navigation .next-link a",
+    itemSelector : "#designs .design-wrapper",
+    debug: true
   }, function( newElements ) {
     var $newElems = $( newElements ).css({ opacity: 0 });
 

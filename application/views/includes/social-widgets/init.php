@@ -131,7 +131,8 @@
       // If there are no more buttons to load,
       // then unbind the scroll event
       if( $('.social-widget.pending').length == 0 ) {
-        $(window).unbind('scroll');
+        //$(window).unbind('scroll');
+        clearTimeout(scroll_timer);
       }
       else if( in_viewport.length ) {
         scroll_timer = setTimeout( loadSocialWidgets, 500 );
@@ -175,7 +176,7 @@
       });
 
       if( !$.browser.msie ) {
-        $(window).scroll(function(ev){
+        $(window).bind('scroll', function(ev){
           in_viewport = null;
           clearTimeout(scroll_timer);
           scroll_timer = setTimeout(loadSocialWidgets, 500);

@@ -176,11 +176,6 @@ function get_assets($path)
       $assets['style_sheets_conditional'] = array('if IE 7'=>'path-to-x-ie7.css');
       break;
     case 'projects/exampleContests':
-      $assets['style_sheets'] = array_merge($viewCSS, array('designtourney/example-contests.css', 'HTW/portal.css', 'HTW/pagination.css'));
-      $assets['scripts'] = array('designtourney/projects/example-contests.js');
-      $assets['category'] = 'examples';
-      break;
-    case 'projects/examples':
       $assets['style_sheets'] = array_merge($viewCSS, array('designtourney/examples.css', 'HTW/portal.css', 'HTW/pagination.css'));
       $assets['scripts'] = array('jquery/jquery.cycle.all.js', 'jquery/jquery.infinitescroll.min.js', 'jquery/jquery.masonry.min.js', 'designtourney/projects/examples.js');
       $assets['category'] = 'examples';

@@ -24,7 +24,7 @@
 <div id="page-social" class="clearfix">
   <?php
     $data['assets']['share_ref'] = 'design-examples';
-    $data['assets']['share_link'] = site_url('designtourney/projects/examples');
+    $data['assets']['share_link'] = site_url('graphic-design/examples/');
 
     // no spanning
     $data['box_span'] = '';
