@@ -4003,6 +4003,38 @@ class Admin extends CI_Controller {
 
   }
 
+  public function sendToZoho($type, $id)
+  {
+    if( !$this->auth_user->isAdministrator() )
+    {
+      $this->session->set_usermsg(4, 'Sorry, only administrators and Darth Vader can see this page.');
+      redirect('users/login');
+      return;
+    }
+
+    $this->load->model('job');
+    $this->load->model('project');
+    switch ($type) 
+    {
+      case 'contest':
+        $this->project->read($id);
+        if(empty($this->project->systemProject()->project_zoho_id))
+          $this->project->createZohoPotential();
+        else
+          $this->project->updateZohoPotential();
+        redirect('admin/designContests');
+        break;
+      case 'freelance':
+        $this->job->read($id);
+        if(empty($this->job->systemProject()->project_zoho_id))
+          $this->job->createZohoPotential();
+        else
+          $this->job->updateZohoPotential();
+        redirect('admin/jobs');
+        break;
+    }
+  }
+
   /**
    * BP data visualization
    */
