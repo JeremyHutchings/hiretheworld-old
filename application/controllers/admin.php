@@ -4054,8 +4054,8 @@ class Admin extends CI_Controller {
     // - label, optional description, table, field, bucket size => (<array> number of buckets)
     $data['bpdata'] = array(
       array(
-        'days since users were last online',
-        'number of users / days since users were last online',
+        'time since users were last online',
+        'number of users / time since users were last online',
         'bp_user_stats',
         'atdf_last_online',
         array(

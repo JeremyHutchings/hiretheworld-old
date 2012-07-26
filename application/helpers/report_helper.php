@@ -160,6 +160,7 @@ function bargraph($values, $pprop = null)
     'cwidth'        => 0,
     'gap'           => 0,
     'color'         => '#000000 #444444',
+    'stats'         => false,
   );
 
   foreach ($prop as $key => $value)
@@ -210,6 +211,46 @@ function bargraph($values, $pprop = null)
   $buf .= '<tr style="font-size: 1px">' . join('', $tr_bars) . '</tr>';
   $buf .= ($prop->values_bottom) ? '<tr>' . join('', $tr_values) . '</tr>' : '';
   $buf .= '</table>';
+  $buf .= (is_object($prop->stats)) ? "<p>max: {$prop->stats->max}; mean: {$prop->stats->mean}; median: {$prop->stats->median}; stddev: {$prop->stats->stddev}</p>" : '';
 
   return $buf;
+}
+
+/**
+ * generate a stats object for $values
+ *
+ * Results are rounded to $round places.
+ *
+ * @param array
+ * @param integer
+ * @return object
+ */
+function bucket_stats($values, $round = 1)
+{
+  // stats
+  sort($values);
+  $length = count($values);
+
+  $max = $values[$length - 1];
+  $mean = array_sum($values) / $length;
+  $median = $values[$length / 2];
+
+  $ssd =
+    array_map(function($a) use($mean) {
+      $v = $a - $mean;
+      return $v * $v;
+    }, $values);
+  $stddev = sqrt(array_sum($ssd) / $length);
+
+  $max = round($max, $round);
+  $mean = round($mean, $round);
+  $median = round($median, $round);
+  $stddev = round($stddev, $round);
+
+  return (object)array(
+    'max' => $max,
+    'mean' => $mean,
+    'median' => $median,
+    'stddev' => $stddev,
+  );
 }

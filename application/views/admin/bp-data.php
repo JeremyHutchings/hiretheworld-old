@@ -53,10 +53,11 @@
     <?
       if (!empty($dataset_table))
       {
-        $b = bucket_linear($dataset_table, $dataset_field, $selected_bucketsize, $selected_numbuckets, false, true, $selected_mode);
-        echo bargraph($b, array(
+        $data = bucket_linear($dataset_table, $dataset_field, $selected_bucketsize, $selected_numbuckets, false, true, $selected_mode);
+        echo bargraph($data, array(
           'width' => 950,
-          'height' => 400
+          'height' => 400,
+          'stats' => bucket_stats(bucket_linear($dataset_table, $dataset_field, $selected_bucketsize, $selected_numbuckets)),
         ));
       }
     ?>
