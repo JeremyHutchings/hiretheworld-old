@@ -141,8 +141,12 @@
 }
 
 .contest-posting .results {
-  margin-top:10px;
-  font-size:150%;
+  margin-top: 10px;
+}
+
+.contest-posting .results p {
+  font-size: 18px;
+  line-height: 27px;
 }
 
 .contest-posting .description-toggler

@@ -424,7 +424,7 @@ class Tasks extends CI_Controller {
  {
     $this->createContestMetadata();
 
-    $contests = $this->db->query('SELECT contest_id, niche_id, niche_url, contest_type_id, type_url, geographic FROM contest_metadata 
+    $contests = $this->db->query('SELECT contest_id, niche_id, niche_url, contest_type_id, type_url, geographic FROM contest_metadata
       JOIN mkt_metadata_niches ON niche_id = mkt_metadata_niches.id
       JOIN dt_project_types ON contest_type_id = dt_project_types.id
       WHERE contest_id NOT IN
@@ -447,7 +447,7 @@ class Tasks extends CI_Controller {
             SELECT b4 AS contest FROM seo_contest WHERE b4 IS NOT NULL
             UNION ALL
             SELECT b5 AS contest FROM seo_contest WHERE b5 IS NOT NULL)')->result();
-    
+
     $page_data = array();
     foreach ($contests as $contest) {
       if(!empty($contest->geographic) && !empty($contest->contest_type_id))
@@ -479,15 +479,15 @@ class Tasks extends CI_Controller {
       }
     }
 
-    foreach ($page_data as $url => $page) 
+    foreach ($page_data as $url => $page)
     {
       $existing_page = $this->db->where('url_fragment', $url)->get('seo_contest')->row();
       if(!empty($existing_page))
       {
-        foreach ($page['contests'] as $contest) 
+        foreach ($page['contests'] as $contest)
         {
-          for ($j=1; $j <= 5 ; $j++) 
-          { 
+          for ($j=1; $j <= 5 ; $j++)
+          {
             if(empty($existing_page->{'c'.$j}))
             {
               $this->db->where('id', $existing_page->id)->update('seo_contest', array('c'.$j => $contest));
@@ -508,8 +508,8 @@ class Tasks extends CI_Controller {
 
         $contests = array_keys($page['contests']);
         $contest_count = min(count($contests), 5);
-        for ($i=0; $i < $contest_count; $i++) 
-        { 
+        for ($i=0; $i < $contest_count; $i++)
+        {
           $data['c'.($i+1)] = $contests[$i];
         }
 
@@ -568,27 +568,27 @@ class Tasks extends CI_Controller {
       $this->db->query('DELETE FROM tmp_contest_weights WHERE contest_id IN ('.implode(',', $contests).')');;
 
       if(!empty($page->geographic) && !empty($page->niche_id))
-        $this->db->query('UPDATE tmp_contest_weights SET desireability = 7*desireability WHERE contest_id IN 
+        $this->db->query('UPDATE tmp_contest_weights SET desireability = 7*desireability WHERE contest_id IN
           (SELECT contest_id FROM contest_metadata WHERE geographic IN ('.implode(',', $geographic).') AND niche_id = '.$page->niche_id.')');
-      
+
       if(!empty($page->contest_type_id) && !empty($page->niche_id))
-        $this->db->query('UPDATE tmp_contest_weights SET desireability = 6*desireability WHERE contest_id IN 
+        $this->db->query('UPDATE tmp_contest_weights SET desireability = 6*desireability WHERE contest_id IN
           (SELECT contest_id FROM contest_metadata WHERE niche_id = '.$page->niche_id.' AND contest_type_id = '.$page->contest_type_id.')');
 
       if(!empty($page->niche_id))
-        $this->db->query('UPDATE tmp_contest_weights SET desireability = 5*desireability WHERE contest_id IN 
+        $this->db->query('UPDATE tmp_contest_weights SET desireability = 5*desireability WHERE contest_id IN
           (SELECT contest_id FROM contest_metadata WHERE niche_id = '.$page->niche_id.')');
 
       if(!empty($page->contest_type_id) && !empty($page->geographic))
-        $this->db->query('UPDATE tmp_contest_weights SET desireability = 4*desireability WHERE contest_id IN 
+        $this->db->query('UPDATE tmp_contest_weights SET desireability = 4*desireability WHERE contest_id IN
           (SELECT contest_id FROM contest_metadata WHERE geographic IN ('.implode(',', $geographic).') AND contest_type_id = '.$page->contest_type_id.')');
 
       if(!empty($page->geographic))
-        $this->db->query('UPDATE tmp_contest_weights SET desireability = 3*desireability WHERE contest_id IN 
+        $this->db->query('UPDATE tmp_contest_weights SET desireability = 3*desireability WHERE contest_id IN
           (SELECT contest_id FROM contest_metadata WHERE geographic IN ('.implode(',', $geographic).'))');
 
       if(!empty($page->contest_type_id))
-        $this->db->query('UPDATE tmp_contest_weights SET desireability = 2*desireability WHERE contest_id IN 
+        $this->db->query('UPDATE tmp_contest_weights SET desireability = 2*desireability WHERE contest_id IN
           (SELECT contest_id FROM contest_metadata WHERE contest_type_id = '.$page->contest_type_id.')');
 
       $most_desirable = $this->db->select('contest_id')->order_by('desireability', 'DESC')->limit(5)->get('tmp_contest_weights')->result();
