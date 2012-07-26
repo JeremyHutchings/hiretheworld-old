@@ -50,7 +50,6 @@ $route['notification/(:num)'] = "notifications/read/$1";
 
 $route['start-a-contest'] = "home/startContest";
 $route['start-a-design-project'] = 'freelance/jobs/startProject';
-$route['start-a-design-project/(:num)'] = 'freelance/jobs/startProject/$1';
 
 $route['browse'] = "projects/browse";
 $route['browse/projects'] = 'projects/newBrowse';

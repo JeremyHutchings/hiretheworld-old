@@ -249,14 +249,14 @@ class Jobs extends CI_Controller {
   * The purpose is to split test the two
   * different views
   */
-  public function startProject($skill_id = null)
+  public function startProject()
   {
     // Reirect all even IPs to create
     // and all the odd ones to new_job
     if( (ip2long($this->session->userdata('ip_address')) & 1) === 0 ) // Even ips
-      $this->create();
+      redirect('freelance/jobs/create');
     else
-      $this->new_job(null, $skill_id);
+      redirect('freelance/jobs/new_job');
   }
 
   /**
