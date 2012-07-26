@@ -42,3 +42,17 @@
       Project_Love::convert($ci->session->userdata('original_session_id'),$ci->auth_user->id);
     }
   }
+
+  /**
+   * Converts all of user's loves from session data to their user_id
+   */
+  function assignFloatingViews()
+  {
+    $ci = &get_instance();
+    $ci->load->model_only('project_view');
+
+    if( $ci->auth_user->loggedIn() )
+    {
+      Project_View::convert($ci->session->userdata('original_session_id'),$ci->auth_user->id);
+    }
+  }

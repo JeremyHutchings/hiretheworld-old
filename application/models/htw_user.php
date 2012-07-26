@@ -4240,6 +4240,7 @@ class HTW_User extends BaseModel
         $this->load->helper('session');
         assignFloatingProjects();
         assignFloatingLoves();
+        assignFloatingViews();
 
         // If this user was referred, connect them
         $inviter = (int)$this->input->cookie('referral');

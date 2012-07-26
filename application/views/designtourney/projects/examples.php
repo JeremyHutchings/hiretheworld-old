@@ -1,37 +1,17 @@
-<!--     <div class="filters">
-      <?= form_checkbox(array('name' => 'all','id' => 'all', 'checked' => empty($filter))) ?>
-      <?= form_label('All', 'all') ?>
-      <br/>
-      <?= form_checkbox(array('name' => 'designs[]','id' => 'logo-design','value' => 'logo', 'checked' => in_array('1', $filter))) ?>
-      <?= form_label('Logo Design', 'logo-design') ?>
-      <?= form_checkbox(array('name' => 'designs[]','id' => 'webpage','value' => 'webpage', 'checked' => in_array('33', $filter))) ?>
-      <?= form_label('Web Page Design', 'webpage') ?>
-      <?= form_checkbox(array('name' => 'designs[]','id' => 'stationery','value' => 'stationery', 'checked' => in_array('13', $filter))) ?>
-      <?= form_label('Stationery Design', 'stationery') ?>
-      <?= form_checkbox(array('name' => 'designs[]','id' => 'other','value' => 'other', 'checked' => in_array('17', $filter))) ?>
-      <?= form_label('Other', 'other') ?>
-      <?php
-      /*
-        $data['assets']['share_ref'] = 'design-examples';
-        $data['assets']['share_link'] = site_url('designtourney/projects/examples');
-
-        // no spanning
-        $data['box_span'] = '';
-        $data['incentives_class'] = '';
-
-        $this->session->set_userdata('social_ref', 'design-examples');
-        $this->load->view('includes/social-widgets/social-widget-vert', $data);
-         */
-      ?>
-    </div> -->
-<div id="page-header-wrapper" s>
+<div id="page-header-wrapper">
   <div class="page-header container">
     <h1>Design Contests Gallery</h1>
-    <p>
-      Click on each box for more information
-    </p>
+    <h2>The easiest &amp; most affordable way to buy custom graphic design</h2>
+    <div class="header-cta left span-24">
+      <ol class="steps left">
+        <li>Tell us what you need designed</li>
+        <li>Get 50 - 200+ designs created in a few days</li>
+        <li>Choose the desing you love or your monay back</li>
+      </ol>
+      <a class="action medium right header-start-btn" href="<?= site_url('designtourney/projects/new/') ?>">Start a Design Contest</a>
+    </div>
     <?= form_hidden('selected_filters', json_encode($filters)) ?>
-    <select class="filters span-8 htw">
+    <select class="filters span-4 htw">
       <option value="all">All Designs</option>
       <option value="logo">Logo Design</option>
       <option value="webpage">Web Page Design</option>
@@ -40,6 +20,19 @@
     </select>
     <div class="select-values span-14"></div>
   </div>
+</div>
+<div id="page-social" class="clearfix">
+  <?php
+    $data['assets']['share_ref'] = 'design-examples';
+    $data['assets']['share_link'] = site_url('designtourney/projects/examples');
+
+    // no spanning
+    $data['box_span'] = '';
+    $data['incentives_class'] = '';
+
+    $this->session->set_userdata('social_ref', 'design-examples');
+    //$this->load->view('includes/social-widgets/social-widget-hor', $data);
+  ?>
 </div>
 
 <div id="designs" class="clearfix">
@@ -57,6 +50,7 @@
       $width = round(min(450 * sqrt(pow($numEntries, 0.8) / 250), 250));
       $show_cta = ((mt_rand(0, 1000) / 10) > 70); // 30% chance, So we get a random position on each page
       $love_count = isset($project_loves[$project_global_id]) ? $project_loves[$project_global_id] : 0;
+      $view_count = isset($project_views[$project_global_id]) ? $project_views[$project_global_id] : 0;
       $loved = (isset($user_loves[$project_global_id]) && $user_loves[$project_global_id] == 1);
     ?>
     <? if( $show_cta && !$seen_cta) : ?>
@@ -95,8 +89,11 @@
         </div>
         <div class="project-stats">
           <div class="center clearfix">
-            <div class="views">213</div>
-            <div class="comments">421</div>
+            <a class="views" href="<?= createProjectURL($project) ?>">
+              <?= form_hidden('project_global_id', $project_global_id) ?>
+              <span class="count"><?= $view_count ?></span>
+            </a>
+            <!-- <a class="comments">421</a> -->
             <a class="loves love-btn" href="<?= site_url('designtourney/projects/love/'. $project_global_id . '/' . $loved)  ?>"><?= $love_count ?></a>
           </div>
         </div>

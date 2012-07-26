@@ -1,12 +1,36 @@
 // If this is true we will ignore other animations
 var animating = false;
 
+
+function addView(project_id, el)
+{
+  if( !project_id )
+    return false;
+
+  $.ajax(
+  {
+    url: $('#base_url').val() + 'designtourney/projects/registerView/' + project_id,
+    dataType: 'json',
+    type: 'post',
+    success: function(data)
+    {
+      if( data.success )
+        el.find('.count').html(data.num_views);
+    }
+  })
+}
+
+
 function expandDesign(el)
 {
   if( animating )
     return;
 
   animating = true;
+
+  // Register User view
+  var project_id = el.find('input[name="project_global_id"]').val();
+  addView(project_id, el.find('.views'));
 
   var clone    = el.clone(),
       wrapper  = el.parent(),

@@ -441,6 +441,7 @@ class Users extends CI_Controller {
       $this->load->helper('session');
       assignFloatingProjects();
       assignFloatingLoves();
+      assignFloatingViews();
 
       // Redirect admins directly to their page
       if ( $this->auth_user->isAdministrator() )

@@ -2322,6 +2322,37 @@ class Projects extends CI_Controller {
       return $this->session->userdata('original_session_id');
   }
 
+  public function registerView($project_id = null)
+  {
+    $systemProject = $this->load->model_temp('SystemProject', true);
+    $systemProject->read($project_id);
+    $project = $systemProject->project_factory();
+
+    $this->load->model_only('project_view');
+
+    if( !empty($project) && $project->exists() )
+    {
+      $user = $this->get_rating_user();
+      Project_View::addView($project_id, $user);
+
+      $views =  Project_View::projectViews($project_id);
+
+      if( count($views) > 0 )
+        $data['num_views'] = $views[0]->cnt;
+      else
+        $data['num_views'] = 0;
+
+      $data['success'] = true;
+    }
+    else
+    {
+      $data['success'] = false;
+    }
+
+    $data['data'] = json_encode($data);
+    $this->load->view('ajax-response', $data);
+  }
+
   public function love($project_id = null, $unlike = false)
   {
     $systemProject = $this->load->model_temp('SystemProject', true);
@@ -2398,13 +2429,16 @@ class Projects extends CI_Controller {
     $project_ids = extract_subelements_from_array($data['projects'], 'global_id');
 
     $this->load->model('project_love');
+    $this->load->model_only('project_view');
 
     $user = $this->get_rating_user();
 
     $loves = Project_Love::getLove($project_ids, $user);
     $project_love_counts = Project_Love::projectLoves($project_ids);
+    $project_view_counts = Project_View::projectViews($project_ids);
 
     $project_loves = array();
+    $project_views = array();
     $user_loves = array();
 
     foreach($loves as $love)
@@ -2417,8 +2451,14 @@ class Projects extends CI_Controller {
       $project_loves[$love->project_id] = $love->cnt;
     }
 
+    foreach($project_view_counts as $view)
+    {
+      $project_views[$view->project_id] = $view->cnt;
+    }
+
     $data['user_loves'] = $user_loves;
     $data['project_loves'] = $project_loves;
+    $data['project_views'] = $project_views;
 
     $data['rel_next'] = true;
     $data['rel_prev'] = true;

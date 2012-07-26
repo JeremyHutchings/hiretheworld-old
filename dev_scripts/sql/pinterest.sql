@@ -8,3 +8,12 @@ CREATE TABLE `projects_loves` (
   `value` INT NULL DEFAULT 0,
   `date` DATETIME NULL,
   PRIMARY KEY (`id`) );
+
+/**
+ * Keep track of project views
+ */
+CREATE  TABLE `projects_views` (
+  `project_id` INT NOT NULL COMMENT 'global project_id' ,
+  `user` VARCHAR(45) NOT NULL COMMENT 'session_id or the user_id\n' ,
+  `date` DATETIME NULL,
+  UNIQUE INDEX `project_id,user` (`project_id` ASC, `user` ASC) );

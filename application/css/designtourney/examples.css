@@ -6,19 +6,74 @@
 
 #designs
 {
-  margin-top: 30px;
+  margin-top: 50px;
 }
 
 #page-header-wrapper
 {
   background: #eee;
   border: 1px solid #ccc;
-  padding: 20px 0;
+  padding: 20px 0 10px 0;
 }
 
+.page-header
+{
+  position: relative;
+}
 .page-header h1
 {
+  color: #433f3e;
   font-weight: bold;
+  font-size: 80px;
+}
+
+.page-header h2
+{
+  background: #fff;
+  font-style: italic;
+  font-weight: normal;
+  width: auto;
+  text-align: left;
+  position: absolute;
+  font-size: 18px;
+  top: 0;
+  padding: 0 5px;
+  left: 0;
+  margin-left: 220px;
+  margin-top: 72px;
+  letter-spacing: 2px;
+}
+
+.page-header .header-cta
+{
+  margin-bottom: 20px;
+}
+.page-header .steps
+{
+  margin-left: 220px;
+  font-weight: bold;
+  font-size: 14px;
+}
+
+.page-header .header-start-btn
+{
+  margin-top: 10px;
+}
+
+.page-header select
+{
+  border: 1px solid #ccc;
+  border-radius: 0;
+  padding: 5px 5px;
+  border-left: 4px solid #8e8e8e;
+  outline: none;
+  -moz-outline-style: none;
+}
+
+#page-social
+{
+  float: right;
+  margin-bottom: 20px;
 }
 
 .design
@@ -156,7 +211,7 @@
 .project-stats .center
 {
   margin: 0 auto;
-  width: 190px;
+  width: 125px;
 }
 
 .project-stats .views,
