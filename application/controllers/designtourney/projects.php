@@ -2392,7 +2392,7 @@ class Projects extends CI_Controller {
     $this->load->view('ajax-response', $data);
   }
 
-  public function examples( $type = 'all', $page_number = 1 )
+  public function exampleContests( $type = 'all', $page_number = 1 )
   {
     $this->load->model('entry', 'entry', true);
     $this->load->library('pagination');
@@ -2473,55 +2473,6 @@ class Projects extends CI_Controller {
     $data['page_title'] = 'Example Contest Entries';
     $data['page_description'] = '';
     $this->load->view('includes/main', $data);
-  }
-
-  public function exampleContests( $type = 'all', $page_number = 1 )
-  {
-    $this->load->model('entry', 'entry', true);
-    $this->load->library('pagination');
-
-    $filter = array();
-    $types=explode('-', $type);
-    foreach ($types as $name) {
-      switch ($name) {
-        case 'logo':
-          $filter[]='1';
-          break;
-        case 'webpage':
-          $filter[]='33';
-          break;
-        case 'stationery':
-          $filter[]='13';
-          break;
-        case 'other':
-          $filter = array_merge($filter, array('17','18','9','11','34','7','15','35'));
-          break;
-      }
-    }
-    $data['filter']=$filter;
-
-    $projPerPage = 10;
-
-    $config['per_page'] = 1;
-    $config['uri_segment'] = 4;
-    $config['total_rows'] = ceil($this->project->countExampleProjects($data['filter'])/$projPerPage);
-    $config['base_url'] = site_url('graphic-design/examples/'.$type);
-    $this->pagination->initialize($config);
-
-    if($page_number>$config['total_rows'])
-      $page_number=$config['total_rows'];
-
-    $data['projects'] = $this->project->exampleProjects($data['filter'], $projPerPage, ($page_number-1) * $projPerPage, -1, true);
-    $data['page_num']=$page_number;
-    $data['projectObject'] = $this->project;
-    $data['entryObject'] = $this->entry;
-    $data['page'] = 'view';
-    $data['view'] = 'projects/example-design-contests';
-    $data['assets'] = get_assets('projects/exampleContests');
-    $data['page_title'] = 'Example Contest Entries';
-    $data['page_description'] = '';
-    $this->load->view('includes/main', $data);
-
   }
 
   public function sendNewsletter($target='freelancer', $type = 'email', $emailName = '', $campaignCode = '')

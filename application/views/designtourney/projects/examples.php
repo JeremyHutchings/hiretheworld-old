@@ -31,7 +31,7 @@
     $data['incentives_class'] = '';
 
     $this->session->set_userdata('social_ref', 'design-examples');
-    //$this->load->view('includes/social-widgets/social-widget-hor', $data);
+    $this->load->view('includes/social-widgets/social-widget-hor', $data);
   ?>
 </div>
 
