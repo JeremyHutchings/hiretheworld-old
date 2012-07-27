@@ -128,7 +128,11 @@
         <? endif ?>
       </h5>
       <h5>
-        <a href="/blog/">Blog</a>
+        <? if ($this->auth_user->hasRole('client') || !$this->auth_user->hasRole('provider')): ?>
+          <a href="/blog/">Blog</a>
+        <? else: ?>
+          <a href="/blog/category/designers/">Blog</a>
+        <? endif ?>
         <? $blogCount = $this->auth_user->unread_blog_posts ?>
         <? if( $blogCount ): ?>
           <a href="/blog/" class="messageCount yellow"><?= intval($blogCount) ?></a>
