@@ -553,10 +553,10 @@ Strophe = {
 
     /** Function: addNamespace
      *  This function is used to extend the current namespaces in
-     *	Strophe.NS.  It takes a key and a value with the key being the
-     *	name of the new namespace, with its actual value.
-     *	For example:
-     *	Strophe.addNamespace('PUBSUB', "http://jabber.org/protocol/pubsub");
+     *  Strophe.NS.  It takes a key and a value with the key being the
+     *  name of the new namespace, with its actual value.
+     *  For example:
+     *  Strophe.addNamespace('PUBSUB', "http://jabber.org/protocol/pubsub");
      *
      *  Parameters:
      *    (String) name - The name under which the namespace will be
@@ -565,7 +565,7 @@ Strophe = {
      */
     addNamespace: function (name, value)
     {
-	Strophe.NS[name] = value;
+    Strophe.NS[name] = value;
     },
 
     /** Constants: Connection Status Constants
@@ -816,7 +816,7 @@ Strophe = {
      *  Parameters:
      *     (String) text - text to escape.
      *
-     *	Returns:
+     *  Returns:
      *      Escaped text.
      */
     xmlescape: function(text)
@@ -842,8 +842,8 @@ Strophe = {
      */
     xmlTextNode: function (text)
     {
-	//ensure text is escaped
-	text = Strophe.xmlescape(text);
+    //ensure text is escaped
+    text = Strophe.xmlescape(text);
 
         return Strophe.xmlGenerator().createTextNode(text);
     },
@@ -1808,6 +1808,7 @@ Strophe.Connection = function (service)
     this._requests = [];
     this._uniqueId = Math.round(Math.random() * 10000);
 
+    this._sasl_mechanisms = null;
     this._sasl_success_handler = null;
     this._sasl_failure_handler = null;
     this._sasl_challenge_handler = null;
@@ -1818,12 +1819,12 @@ Strophe.Connection = function (service)
     // initialize plugins
     for (var k in Strophe._connectionPlugins) {
         if (Strophe._connectionPlugins.hasOwnProperty(k)) {
-	    var ptype = Strophe._connectionPlugins[k];
+        var ptype = Strophe._connectionPlugins[k];
             // jslint complaints about the below line, but this is fine
             var F = function () {};
             F.prototype = ptype;
             this[k] = new F();
-	    this[k].init(this);
+        this[k].init(this);
         }
     }
 };
@@ -2162,54 +2163,54 @@ Strophe.Connection.prototype = {
         if (typeof(elem.tree) === "function") {
             elem = elem.tree();
         }
-	var id = elem.getAttribute('id');
+    var id = elem.getAttribute('id');
 
-	// inject id if not found
-	if (!id) {
-	    id = this.getUniqueId("sendIQ");
-	    elem.setAttribute("id", id);
-	}
+    // inject id if not found
+    if (!id) {
+        id = this.getUniqueId("sendIQ");
+        elem.setAttribute("id", id);
+    }
 
-	var handler = this.addHandler(function (stanza) {
-	    // remove timeout handler if there is one
+    var handler = this.addHandler(function (stanza) {
+        // remove timeout handler if there is one
             if (timeoutHandler) {
                 that.deleteTimedHandler(timeoutHandler);
             }
 
             var iqtype = stanza.getAttribute('type');
-	    if (iqtype == 'result') {
-		if (callback) {
+        if (iqtype == 'result') {
+        if (callback) {
                     callback(stanza);
                 }
-	    } else if (iqtype == 'error') {
-		if (errback) {
+        } else if (iqtype == 'error') {
+        if (errback) {
                     errback(stanza);
                 }
-	    } else {
+        } else {
                 throw {
                     name: "StropheError",
                     message: "Got bad IQ type of " + iqtype
                 };
             }
-	}, null, 'iq', null, id);
+    }, null, 'iq', null, id);
 
-	// if timeout specified, setup timeout handler.
-	if (timeout) {
-	    timeoutHandler = this.addTimedHandler(timeout, function () {
+    // if timeout specified, setup timeout handler.
+    if (timeout) {
+        timeoutHandler = this.addTimedHandler(timeout, function () {
                 // get rid of normal handler
                 that.deleteHandler(handler);
 
-	        // call errback on timeout with null stanza
+            // call errback on timeout with null stanza
                 if (errback) {
-		    errback(null);
+            errback(null);
                 }
-		return false;
-	    });
-	}
+        return false;
+        });
+    }
 
-	this.send(elem);
+    this.send(elem);
 
-	return id;
+    return id;
     },
 
     /** PrivateFunction: _queueData
@@ -2953,21 +2954,24 @@ Strophe.Connection.prototype = {
         if (wait) { this.wait = parseInt(wait, 10); }
 
 
-        var do_sasl_plain = false;
-        var do_sasl_digest_md5 = false;
-        var do_sasl_anonymous = false;
+        var sasl_method = null;
+        if(this._sasl_mechanisms == null) {
+            this._sasl_mechanisms = new Array();
+            this.addDefaultSaslHandlers();
+        }
 
         var mechanisms = bodyWrap.getElementsByTagName("mechanism");
         var i, mech, auth_str, hashed_auth_str;
         if (mechanisms.length > 0) {
             for (i = 0; i < mechanisms.length; i++) {
                 mech = Strophe.getText(mechanisms[i]);
-                if (mech == 'DIGEST-MD5') {
-                    do_sasl_digest_md5 = true;
-                } else if (mech == 'PLAIN') {
-                    do_sasl_plain = true;
-                } else if (mech == 'ANONYMOUS') {
-                    do_sasl_anonymous = true;
+                if(mech in this._sasl_mechanisms) {
+                    if(sasl_method == null) {
+                        sasl_method = this._sasl_mechanisms[mech]
+                    }
+                    else if(this._sasl_mechanisms[mech].priority > sasl_method.priority) {
+                        sasl_method = this._sasl_mechanisms[mech];
+                    }
                 }
             }
         } else {
@@ -2983,61 +2987,37 @@ Strophe.Connection.prototype = {
             return;
         }
 
-        if (Strophe.getNodeFromJid(this.jid) === null &&
-            do_sasl_anonymous) {
-            this._changeConnectStatus(Strophe.Status.AUTHENTICATING, null);
-            this._sasl_success_handler = this._addSysHandler(
-                this._sasl_success_cb.bind(this), null,
-                "success", null, null);
-            this._sasl_failure_handler = this._addSysHandler(
-                this._sasl_failure_cb.bind(this), null,
-                "failure", null, null);
 
-            this.send($build("auth", {
-                xmlns: Strophe.NS.SASL,
-                mechanism: "ANONYMOUS"
-            }).tree());
-        } else if (Strophe.getNodeFromJid(this.jid) === null) {
-            // we don't have a node, which is required for non-anonymous
-            // client connections
-            this._changeConnectStatus(Strophe.Status.CONNFAIL,
-                                      'x-strophe-bad-non-anon-jid');
-            this.disconnect();
-        } else if (do_sasl_digest_md5) {
-            this._changeConnectStatus(Strophe.Status.AUTHENTICATING, null);
-            this._sasl_challenge_handler = this._addSysHandler(
-                this._sasl_challenge1_cb.bind(this), null,
-                "challenge", null, null);
-            this._sasl_failure_handler = this._addSysHandler(
-                this._sasl_failure_cb.bind(this), null,
-                "failure", null, null);
+        if (sasl_method != null) {
+            if (Strophe.getNodeFromJid(this.jid) === null && !sasl_method.anonymous) {
+                // we don't have a node, which is required for non-anonymous
+                // client connections
+                this._changeConnectStatus(Strophe.Status.CONNFAIL,
+                                          'x-strophe-bad-non-anon-jid');
+                this.disconnect();
+            } else {
+                this._changeConnectStatus(Strophe.Status.AUTHENTICATING, null);
+                
+                if(typeof sasl_method.success_handler != 'undefined') {
+                    this._sasl_success_handler = this._addSysHandler(
+                        sasl_method.success_handler.bind(this), null,
+                        "success", null, null);
+                }                
 
-            this.send($build("auth", {
-                xmlns: Strophe.NS.SASL,
-                mechanism: "DIGEST-MD5"
-            }).tree());
-        } else if (do_sasl_plain) {
-            // Build the plain auth string (barejid null
-            // username null password) and base 64 encoded.
-            auth_str = Strophe.getBareJidFromJid(this.jid);
-            auth_str = auth_str + "\u0000";
-            auth_str = auth_str + Strophe.getNodeFromJid(this.jid);
-            auth_str = auth_str + "\u0000";
-            auth_str = auth_str + this.pass;
+                if(typeof sasl_method.challenge_handler != 'undefined') {
+                    this._sasl_challenge_handler = this._addSysHandler(
+                        sasl_method.challenge_handler.bind(this), null,
+                        "challenge", null, null);
+                }
 
-            this._changeConnectStatus(Strophe.Status.AUTHENTICATING, null);
-            this._sasl_success_handler = this._addSysHandler(
-                this._sasl_success_cb.bind(this), null,
-                "success", null, null);
-            this._sasl_failure_handler = this._addSysHandler(
-                this._sasl_failure_cb.bind(this), null,
-                "failure", null, null);
-
-            hashed_auth_str = Base64.encode(auth_str);
-            this.send($build("auth", {
-                xmlns: Strophe.NS.SASL,
-                mechanism: "PLAIN"
-            }).t(hashed_auth_str).tree());
+                if(typeof sasl_method.failure_handler != 'undefined') {
+                    this._sasl_failure_handler = this._addSysHandler(
+                        sasl_method.failure_handler.bind(this), null,
+                        "failure", null, null);
+                }
+                
+                this.send(sasl_method.message_tree(this));
+            }
         } else {
             this._changeConnectStatus(Strophe.Status.AUTHENTICATING, null);
             this._addSysHandler(this._auth1_cb.bind(this), null, null,
@@ -3596,7 +3576,91 @@ Strophe.Connection.prototype = {
         if (this.connected) {
             this._idleTimeout = setTimeout(this._onIdle.bind(this), 100);
         }
-    }
+    },
+
+    /** Function: addDefaultSaslHandlers
+     *  Adds the MD5-DIGEST, PLAIN, and ANONUMOUS SASL authentication method
+     *  to the list of available SASL methods.
+     */
+    addDefaultSaslHandlers: function ()
+    {
+        this._sasl_mechanisms["DIGEST-MD5"] = 
+            {
+                'priority': 1000,
+                'anonymous': false,
+                'challenge_handler': this._sasl_challenge1_cb,
+                'failure_handler': this._sasl_failure_cb,
+                'message_tree': function() 
+                {
+                    return $build("auth", 
+                        {
+                            xmlns: Strophe.NS.SASL,
+                            mechanism: "DIGEST-MD5"
+                        }).tree();
+                }
+            };
+
+        this._sasl_mechanisms["PLAIN"] =
+            {
+                'priority': 10000,
+                'anonymous': false,
+                'success_handler': this._sasl_success_cb,
+                'failure_handler': this._sasl_failure_cb,
+                'message_tree': function(connection) 
+                {
+                    auth_str = Strophe.getBareJidFromJid(connection.jid);
+                    auth_str = auth_str + "\u0000";
+                    auth_str = auth_str + Strophe.getNodeFromJid(connection.jid);
+                    auth_str = auth_str + "\u0000";
+                    auth_str = auth_str + connection.pass;
+
+                    hashed_auth_str = Base64.encode(auth_str);
+
+                    return $build("auth", 
+                        {
+                            xmlns: Strophe.NS.SASL,
+                            mechanism: "PLAIN"
+                        }).t(hashed_auth_str).tree()
+                }
+            };
+
+        this._sasl_mechanisms["ANONYMOUS"] = 
+            {
+                'priority': 100,
+                'anonymous': true,
+                'success_handler': this._sasl_success_cb,
+                'failure_handler': this._sasl_failure_cb,
+                'message_tree': function() 
+                {
+                    return $build("auth", 
+                        {
+                            xmlns: Strophe.NS.SASL,
+                            mechanism: "ANONYMOUS"
+                        }).tree();
+                }
+            };
+
+    },
+
+    /** Function: addSASLMechanism
+     *  Add a custom SASL mechanism for the connection.
+     *
+     *  Parameters:
+     *    (String) name - The name of the mechanism
+     *    (Object) mechanism - The mechanism object
+     *
+     *  Returns:
+     *    True if the mechanism is add, False if a mechanism with the same name already exists
+     */
+    addSASLMechanism: function (name, mechanism)
+    {
+        if(name in this._sasl_mechanisms) {
+            return false;
+        }
+        this._sasl_mechanisms[name] = mechanism;
+        return true;
+    },
+
 };
 
 if (callback) {

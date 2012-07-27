@@ -44,7 +44,7 @@ $(function()
 {
 	// Create XMPP connection
 	connection = new Strophe.Connection("http://localhost/http-bind/");
-	connection.connect("kevinxmpp", "1234", onConnect);
+	connection.connect("kevinxmpp@hiretheworld.com", "1234", onConnect);
 
 	//Strophe.log = function (level, msg) { console.log('LOG: ' + msg); };
 	connection.rawInput = function (data) { console.log('RECV: ' + data); };
