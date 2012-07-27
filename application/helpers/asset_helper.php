@@ -713,6 +713,10 @@ function get_assets($path)
       $assets['style_sheets'] = array('HTW/button-tabs.css', 'admin/admin-header.css');
       $assets['scripts'] = array('admin/social.js');
       break;
+    case 'admin/new_landing_pages':
+      $assets['style_sheets'] = array('admin/landing-pages/landing-pages.css');
+      $assets['scripts'] = array('admin/landing-pages/landing-pages.js');
+      break;
 
       /* assets for home controller */
     case 'home/howItWorks':
