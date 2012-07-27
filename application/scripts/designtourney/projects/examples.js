@@ -319,7 +319,8 @@ $(function()
   {
     navSelector  : "div.navigation",
     nextSelector : "div.navigation .next-link a",
-    itemSelector : "#designs .design-wrapper"
+    itemSelector : "#designs .design-wrapper",
+    loadingImg   : "/application/images/ajax.gif"
   }, function( newElements ) {
     var $newElems = $( newElements ).css({ opacity: 0 });
 
