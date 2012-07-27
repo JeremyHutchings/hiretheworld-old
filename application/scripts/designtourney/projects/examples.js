@@ -319,8 +319,7 @@ $(function()
   {
     navSelector  : "div.navigation",
     nextSelector : "div.navigation .next-link a",
-    itemSelector : "#designs .design-wrapper",
-    debug: true
+    itemSelector : "#designs .design-wrapper"
   }, function( newElements ) {
     var $newElems = $( newElements ).css({ opacity: 0 });
 

@@ -23,7 +23,7 @@
     <a id="button-1" class="action align-right medium center span-9 passthrough multi-click" href="<?= site_url('/designtourney/projects/new/') ?>">Start a Contest Today</a>
   </div>
   <div class="span-9 align-center last">
-    <a id="button-2" class="action-right medium center span-9 passthrough" href="<?= site_url('/freelance/jobs/create') ?>">Start a Project for Free</a>
+    <a id="button-2" class="action-right medium center span-9 passthrough" href="<?= site_url('start-a-design-project') ?>">Start a Project for Free</a>
   </div>
 </div>
 
