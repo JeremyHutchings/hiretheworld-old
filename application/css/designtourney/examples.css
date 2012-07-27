@@ -1,0 +1,320 @@
+/*.design-wrapper
+{
+  overflow: hidden;
+}
+*/
+
+#designs
+{
+  margin-top: 50px;
+}
+
+#page-header-wrapper
+{
+  background: #eee;
+  border: 1px solid #ccc;
+  padding: 20px 0 10px 0;
+}
+
+.page-header
+{
+  position: relative;
+}
+.page-header h1
+{
+  color: #433f3e;
+  font-weight: bold;
+  font-size: 80px;
+}
+
+.page-header h2
+{
+  background: #fff;
+  font-style: italic;
+  font-weight: normal;
+  width: auto;
+  text-align: left;
+  position: absolute;
+  font-size: 18px;
+  top: 0;
+  padding: 0 5px;
+  left: 0;
+  margin-left: 220px;
+  margin-top: 72px;
+  letter-spacing: 2px;
+}
+
+.page-header .header-cta
+{
+  margin-bottom: 20px;
+}
+.page-header .steps
+{
+  margin-left: 220px;
+  font-weight: bold;
+  font-size: 14px;
+}
+
+.page-header .header-start-btn
+{
+  margin-top: 10px;
+}
+
+.page-header select
+{
+  border: 1px solid #ccc;
+  border-radius: 0;
+  padding: 5px 5px;
+  border-left: 4px solid #8e8e8e;
+  outline: none;
+  -moz-outline-style: none;
+}
+
+#page-social
+{
+  float: right;
+}
+
+.design
+{
+  margin: 10px;
+  background: #eee;
+  float: left;
+  width: 250px;
+  box-shadow: 0 0 10px rgba(0,0,0,0.1);
+  -moz-box-shadow: 0 0 10px rgba(0,0,0,0.1);
+  -webkit-box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+  border: 1px solid #CCC;
+  text-align: center;
+  cursor: pointer;
+}
+
+.view-btn
+{
+  float: left;
+  margin-left: 20px;
+  position: absolute;
+  left: 20px;
+  bottom: 18px;
+  display: none;
+}
+
+.design .cta
+{
+  margin: 10px;
+}
+
+.design .thumbs
+{
+  float: none;
+}
+
+.design .design-cycle
+{
+  width: 250px;
+  display: inline-block;
+  position: relative;
+  float: right;
+}
+
+.design .cycle-nav
+{
+  float: right;
+  width: 250px;
+  height: 30px;
+}
+
+.design .cycle-nav a
+{
+  text-decoration: none;
+}
+
+.design .cycle-nav a {
+  text-decoration: none;
+  color: #84BBDE;
+  font-size:170%;
+}
+
+.design .cycle-nav a.activeSlide,
+.design .cycle-nav a:hover {
+  color: #0978BE;
+}
+
+.design .project-thumbs,
+.design .cycles
+{
+  box-shadow: 0 0 10px rgba(0,0,0,0.1);
+  -moz-box-shadow: 0 0 10px rgba(0,0,0,0.1);
+  -webkit-box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+  border: 1px solid #CCC;
+}
+
+.runner-up-ribbon
+{
+  background: url("/application/images/projects/runner-up.png") no-repeat;
+  width: 78px;
+  height: 77px;
+  position: absolute;
+  top: -6px;
+  right: -8px;
+  z-index: 20;
+}
+
+.winner-ribbon
+{
+  background: url("/application/images/projects/winner-entry.png") no-repeat;
+  width: 57px;
+  height: 91px;
+  position: absolute;
+  top: -6px;
+  right: -8px;
+  z-index: 20;
+}
+
+.project-name
+{
+  float: left;
+  font-size: 120%;
+  font-weight: bold;
+  border-top: 1px solid #ccc;
+  background: #fff url('/application/images/designboard/open.png') no-repeat 95% center;
+  width: 100%;
+  padding: 10px 0;
+}
+
+.project-stats
+{
+  float: left;
+  font-size: 120%;
+  font-weight: bold;
+  border-top: 1px solid #ccc;
+  width: 100%;
+  padding: 7px 0 2px 0;
+  background: #fff;
+  text-align: center;
+}
+
+.project-stats .center
+{
+  margin: 0 auto;
+  display: inline-block;
+}
+
+.project-stats .views,
+.project-stats .comments,
+.project-stats .loves
+{
+  float: left;
+  padding-left: 20px;
+  padding-right: 2px;
+  height: 20px;
+  text-align: right;
+  margin-right: 20px;
+  text-decoration: none;
+  font-weight: normal;
+  color: #000;
+}
+
+.project-stats .loves
+{
+  background: url('/application/images/icon/heart_18x18.png') no-repeat left;
+}
+
+.project-stats .comments
+{
+  background: url('/application/images/icon/comment_18x18.png') no-repeat left;
+}
+
+.project-stats .views
+{
+  background: url('/application/images/icon/view_24x18.png') no-repeat left;
+  padding-left: 28px;
+}
+
+
+
+.project-name p
+{
+  margin: 0 auto;
+  padding: 0;
+  width: 70%;
+}
+
+.project-info
+{
+  float: left;
+  margin: 10px;
+  width: 210px;
+  text-align: left;
+}
+
+.hover-project-info
+{
+  background: #fff;
+  opacity: 0.9;
+  top: 0;
+  left: 0;
+  width: 250px;
+  height: 100%;
+  position: absolute;
+  z-index: 200;
+}
+
+.hover-project-info p
+{
+  padding: 0;
+  margin: 10px;
+  font-size: 18px;
+  font-weight: bold;
+  vertical-align: middle;
+  margin: auto;
+  line-height: 1.4;
+}
+
+.hover-project-info strong
+{
+  color: #0978BE;
+}
+
+.select-item
+{
+  float: left;
+  background: #fff;
+  padding: 5px;
+  margin-right: 10px;
+  color: #6c6c6c;
+  font-weight: bold;
+  border: 1px solid #cdcdcd;
+}
+
+.item-val
+{
+  display: none;
+}
+
+.item-delete,
+.item-text
+{
+  float: left;
+}
+
+.item-delete
+{
+  background-image: url('/application/images/icon/cancel_icon.png');
+  width: 14px;
+  height: 14px;
+  margin-top: 2px;
+  margin-left: 6px;
+  cursor: pointer;
+}
+
+.item-delete.hover
+{
+  background-image: url('/application/images/icon/cancel_hover_icon.png');
+}
+
+#ajax-loader {
+  position:absolute;
+  left:50%;
+  top:30%;
+}

@@ -46,6 +46,7 @@ class SocialClick extends BaseModel
     array('id'=>5, 'code'=>'bl', 'name'=>'blog article', 'ref'=>array('single-article', 'article-list')),
     array('id'=>6, 'code'=>'rf', 'name'=>'referrals', 'ref'=>array('invite-your-friends')),
     array('id'=>7, 'code'=>'dj', 'name'=>'design jury', 'ref'=>array('graphic-design-jury')),
+    array('id'=>8, 'code'=>'dg', 'name'=>'design gallery', 'ref'=>array('design-examples')),
   );
 
   // Any NON-DB Attribute MUST start with _
@@ -167,6 +168,10 @@ class SocialClick extends BaseModel
           $obj = array('user' => $ci->auth_user, 'source_id' => $ci->auth_user->id);
         }
       break;
+      case 'dg':
+        $receiver->id = 0;
+        $obj = array('user' => $receiver, 'source_id' => null);
+      break;
     }
 
     $cache_url = $url;
@@ -244,6 +249,10 @@ class SocialClick extends BaseModel
     elseif( preg_match('/.*\/referrals\/(\d+)\/.*\/?$/', $url, $matches) )
     {
       return self::getPage('rf');
+    }
+    elseif( preg_match('/.*\/graphic-design\/examples\/.*\/?$/', $url, $matches) )
+    {
+      return self::getPage('dg');
     }
     return false;
 
