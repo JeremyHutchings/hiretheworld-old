@@ -2472,6 +2472,7 @@ class Projects extends CI_Controller {
     $data['assets'] = get_assets('projects/exampleContests');
     $data['page_title'] = 'Example Contest Entries';
     $data['page_description'] = '';
+    set_OG_data('design-gallery', $data);
     $this->load->view('includes/main', $data);
   }
 
