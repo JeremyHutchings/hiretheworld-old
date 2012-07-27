@@ -51,14 +51,14 @@ class Blog_Integration extends CI_Controller {
       $data['page_title'] ='My Home';
       $data['page_description'] = '';
 
-      if ($this->auth_user->hasRole('provider') && !$this->auth_user->hasRole('client'))
+      if ($this->auth_user->hasRole('client') || !$this->auth_user->hasRole('provider'))
       {
-        $data['user_type'] = 'designer';
+        $data['user_type'] = 'none';
       }
 
       else
       {
-        $data['user_type'] = 'none';
+        $data['user_type'] = 'designer';
       }
 
     }
