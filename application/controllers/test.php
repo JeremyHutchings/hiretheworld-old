@@ -20,6 +20,8 @@ class Test extends CI_Controller {
     $data['assets'] = get_assets('test/xmpp');
     $data['sidebar'] = '';
 
+    $data['IncludeSessionID'] = true;
+
     $this->load->view('includes/main', $data);
   }
 
