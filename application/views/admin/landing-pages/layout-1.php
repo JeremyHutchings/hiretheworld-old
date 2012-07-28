@@ -1,11 +1,9 @@
-<? include('mkt/static/includes/common-meta-tags.php'); ?>
-
-<? if(!empty($page_data["contest_ids"]))
+<? if(!empty($page_data['page_config']["contest_ids"]))
    {
      $ci = &get_instance();
      $contest = $ci->load->model_temp('project', true);
      $winner = $ci->load->model_temp('entry');
-     foreach (explode(",", $page_data["contest_ids"]) as $id) 
+     foreach (explode(",", $page_data['page_config']["contest_ids"]) as $id) 
      {
        $contest->read(intval($id));
        $winner->read($contest->winners(1)->entry_id);
@@ -13,28 +11,28 @@
      } 
    } 
 ?>
-<? $call_to_action = site_url("/designtourney/projects/new/").(empty($page_data["project_type_id"]) ? '' : '?pti='.$page_data["project_type_id"].'&amp;step=2') ?>
+<? $call_to_action = site_url("/designtourney/projects/new/").(empty($page_data['page_config']["project_type_id"]) ? '' : '?pti='.$page_data['page_config']["project_type_id"].'&amp;step=2') ?>
 <div id="content" class="how-it-works contests">
       <div class="container">
         <div class="span-24 center">
-          <h2 class="sub"><?=$page_data["header_1"] ?></h2>
-          <h1><?=$page_data["header_2"] ?></h1>
+          <h2 class="sub"><?=page_text($page_data['page_text'], "header_1", $mode) ?></h2>
+          <h1><?=page_text($page_data['page_text'], "header_2", $mode) ?></h1>
         </div>
 
         <div class="span-10 append-1">
-          <p class="small prepend-top"><?=$page_data["content_block_1"] ?></p>
-          <p class="small"><?=$page_data["content_block_2"] ?></p>
+          <p class="small prepend-top"><?=page_text($page_data['page_text'], "content_block_1", $mode, "textarea") ?></p>
+          <p class="small"><?=page_text($page_data['page_text'], "content_block_2", $mode, "textarea") ?></p>
 
           <p class="small">Using the HiretheWorld process means:</p>
           <ul class="small">
-            <li><?=$page_data["list_item_1"] ?></li>
-            <li><?=$page_data["list_item_2"] ?></li>
-            <li><?=$page_data["list_item_3"] ?></li>
+            <li><?=page_text($page_data['page_text'], "list_item_1", $mode, "textarea") ?></li>
+            <li><?=page_text($page_data['page_text'], "list_item_2", $mode, "textarea") ?></li>
+            <li><?=page_text($page_data['page_text'], "list_item_3", $mode, "textarea") ?></li>
           </ul>
 
         </div>
         <div class="span-13 last prepend-top center">
-          <img src="<?=$page_data['main_image'] ?>" alt="<?=$page_data['main_image_alt'] ?>" width="478px" height="410px">
+          <img src="<?=$page_data['page_config']['main_image'] ?>" alt="<?=$page_data['page_config']['main_image_alt'] ?>" width="478px" height="410px">
           <div class="quiet prepend-top">
             <p class="small">As featured in:<br>
             <img src="https://ddx0up2kmekjw.cloudfront.net/images/generic/as-featured-in.png">
@@ -43,42 +41,44 @@
         </div>
 
         <div class="span-18 center prepend-3 prepend-top">
-          <p><?=$page_data["content_block_middle"] ?></p>
+          <p><?=page_text($page_data['page_text'], "content_block_middle", $mode, "textarea") ?></p>
             <h2>Join our thousands of satisfied customers...</h2>
-          <div class="button-container short"><a href="<?=$call_to_action ?>" class="action align-right large long">Get Your Perfect <?= $page_data["niche"] ?> Now!</a></div>
+          <div class="button-container short"><a href="<?=$call_to_action ?>" class="action align-right large long">Get Your Perfect <?= page_text($page_data['page_config'], "niche", 'show') ?> Now!</a></div>
         </div>
 
         <div class="mini-how-it-works button-container silver span-24 append-bottom">
           <div class="top span-24">
-            <h3 class="small">You can run a <?= $page_data["niche"] ?> design contests in three simple steps:</h3>
+            <h3 class="small">You can run a <?= page_text($page_data['page_config'], "niche", 'show') ?> design contests in three simple steps:</h3>
             <img src="https://ddx0up2kmekjw.cloudfront.net/images/satisfaction-guarantee.png" class="guarantee" alt="100% satisfaction guarantee by HiretheWorld">
           </div>
           <div class="bottom span-24">
             <ol>
               <li>
                 <div class="number">1</div>
-                <div class="text"><?=$page_data["step_1"] ?></div>
+                <div class="text"><?=page_text($page_data['page_text'], "step_1", $mode, 'textarea') ?></div>
               </li>
               <li>
                 <div class="number">2</div>
-                <div class="text"><?=$page_data["step_2"] ?></div>
+                <div class="text"><?=page_text($page_data['page_text'], "step_2", $mode, 'textarea') ?></div>
               </li>
               <li>
                 <div class="number">3</div>
-                <div class="text"><?=$page_data["step_3"] ?></div>
+                <div class="text"><?=page_text($page_data['page_text'], "step_3", $mode, 'textarea') ?></div>
               </li>
             </ol>
           </div>
         </div>
 
         <div class="span-24 center">
-          <h2>Take a look at some of our successful <?= $page_data["niche"] ?> contests!</h2>
+          <h2>Take a look at some of our successful <?= page_text($page_data['page_config'], "niche", 'show') ?> contests!</h2>
         </div>
         <div class="span-24 center screenshots">
           <div class="three">
-            <? foreach ($contests as $index => $contest): ?>
-              <a href="<?=$contest['url'] ?>"><img src="<?=$contest['img'] ?>" alt="<?=$contest['title'] ?>" width="208px" height="227px" class="screenshot<?=$index == count($contests)-1 ? ' last' : '' ?>"></a>
-            <? endforeach ?>
+            <? if(!empty($contests)): ?>
+              <? foreach ($contests as $index => $contest): ?>
+                <a href="<?=$contest['url'] ?>"><img src="<?=$contest['img'] ?>" alt="<?=$contest['title'] ?>" width="208px" height="227px" class="screenshot<?=$index == count($contests)-1 ? ' last' : '' ?>"></a>
+              <? endforeach ?>
+            <? endif ?>
             <br class="clear">
           </div>
         </div>
@@ -137,7 +137,7 @@
         </div>
 
         <div class="center">
-          <a href="<?=$call_to_action ?>" class="action large">Get Your Perfect Book Cover Now!</a>
+          <a href="<?=$call_to_action ?>" class="action large">Get Your Perfect <?= page_text($page_data['page_config'], "niche", 'show') ?> Now!</a>
         </div>
       </div> <!-- end container  -->
     </div>

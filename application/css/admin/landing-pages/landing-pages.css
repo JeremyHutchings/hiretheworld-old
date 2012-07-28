@@ -1,0 +1,23 @@
+#landing-editor #controls {
+  background: white;
+  position:fixed;
+  height:13%;
+  width:100%;
+  left:0px;
+  top:50px;
+  box-shadow: 0px 5px 5px #888;
+  z-index: 90;
+}
+
+#landing-editor #controls #buttons {
+  width: 950px;
+  margin: 5px auto;
+}
+
+#landing-editor #controls.floating {
+  top:0px;
+}
+
+#landing-editor #page-container {
+  margin-top: 13%;
+}

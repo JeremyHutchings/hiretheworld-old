@@ -715,7 +715,7 @@ function get_assets($path)
       break;
     case 'admin/new_landing_pages':
       $assets['style_sheets'] = array('admin/landing-pages/landing-pages.css');
-      $assets['scripts'] = array('admin/landing-pages/landing-pages.js');
+      $assets['scripts'] = array('landing-pages/landing-pages.js');
       break;
 
       /* assets for home controller */

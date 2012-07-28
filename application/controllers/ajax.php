@@ -565,5 +565,13 @@ Email='.$this->auth_user->email_address;
       break;
     }
   }
+
+  public function viewPost()
+  {
+    if( ENVIRONMENT == 'production' )
+      show_404();
+    
+    echo json_encode($this->input->post());
+  }
 }
 ?>

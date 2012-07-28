@@ -3395,33 +3395,67 @@ class Admin extends CI_Controller {
     }
   }
 
-  public function new_landing_pages($layout = 1, $niche_id = null)
+  public function new_landing_pages($page_id = "new", $mode = "show")
   {
-    $page_data["header_1"] = "You’ve just written the World’s Best Book...";
-    $page_data["header_2"] = "We’ve got the World’s Best Book Cover Design for you!";
-    $page_data["main_image"] = "https://ddx0up2kmekjw.cloudfront.net/images/how-it-works/design/book-cover-contests/book-cover-design-contest-entries-1.png";
-    $page_data["main_image_alt"] = "Book Cover Design Contest in action, showing a few of the the designers entries, with the best book covers rated higher.";
-    $page_data["content_block_1"] = "The writing is done, the editing almost over. You’re getting ready to <em>self publish</em> and become an <em>authorpreneur</em>! Now all you need is a great cover to help your book stand out from the millions of titles in Amazon &amp; Lulu’s crowded catalog.";
-    $page_data["content_block_2"] = "Whether you need a catalog cover image for your Amazon kindle ebook listing or cover art for your physical book, our community of designers have got you <em>covered</em>.";
-    $page_data["list_item_1"] = "<em>Great Value:</em> Our global community of professional designers will submit hundreds of book cover designs customized to your personal preference, but you <strong>only pay for the one perfect book cover</strong> you love.";
-    $page_data["list_item_2"] = "<em>Fast Results:</em> <strong>Within hours</strong> from starting your design contest you’ll start getting great looking book covers.";
-    $page_data["list_item_3"] = "<em>Risk Free Process:</em> Since you get to choose from multiple designers you don’t have to worry about not getting the style you like. In addition, your contest is backed by our <strong>100% Satisfaction Guarantee</strong>.";
-    $page_data["content_block_middle"] = "Unlike the traditional book cover design process, you get to <em>choose your own cover</em> &mdash; you’re not constrained by a marketing department or a single graphic designer. With a HiretheWorld book cover design contest, our crowd of designers compete against each other &mdash; and collaborate with you &mdash; to deliver the best book cover design possible.";
-    $page_data["step_1"] = "Take five minutes to tell our designers exactly what you want. Briefly describe your book, what you’re looking for in a cover &mdash; racy and romantic, solid and professional, etc... &mdash; then just start your contest!<br/>";
-    $page_data["step_2"] = "Start receiving design submissions within hours. Sit back and wait as designers submit cover designs. Review the entries, rate them and chat with your designers to guide them towards your perfect book cover.";
-    $page_data["step_3"] = "Once you have picked a winning book cover design, download it and use it immediately. You can also continue working with the designer for a few finishing touches or hire the designer directly for other jobs you may need to get done.";
-    $page_data["niche"] = "Book Cover";
-    $page_data["project_type_id"] = 15;
-    $page_data["contest_ids"] = "474,355,1200";
-    $page_data = json_encode($page_data);
+    $this->load->helper('landing_page');
+    $this->load->helper('form');
 
-    $data['page_data'] = json_decode($page_data, true);
-    $data['page'] = 'admin/landing-pages/layout-'.$layout;
-    $data['view'] = 'admin/landing-pages/editor';
-    $data['assets'] = get_assets('scalable-content/contestPage');
-    $data['page_title'] = 'landing page';
-    $data['page_description'] = 'landing page desctripoton';
-    $this->load->view('includes/main', $data);
+    switch ($mode) {
+      case 'save':
+        $page_data = $this->input->post();
+        unset($page_data['page_id']);
+        if(empty($page_data['name']))
+        {
+          $page_data['page_text'] = json_encode($page_data['page_text']);
+          $page_data['page_config'] = json_encode($page_data['page_config']);
+          $this->db->where('id', $page_id)->update('mkt_metadata_niche_landing_pages', $page_data);
+          return true;
+        }
+        else
+        {
+          $this->db->insert('mkt_metadata_niche_landing_pages', $page_data);
+          echo $this->db->insert_id();
+          return true;
+        }
+        break;
+      
+      default:
+         $page_list = $this->db->select('id, name')->get('mkt_metadata_niche_landing_pages')->result();
+         $data['page_list']['new'] = "New Page";
+         foreach ($page_list as $row) {
+           $data['page_list'][$row->id] = $row->name;
+         }
+
+        $data['layout_list'] = array('layout-1' => 'layout-1');
+        $data['view'] = 'admin/landing-pages/editor';
+        $data['assets'] = get_assets('admin/new_landing_pages');
+        $data['page_title'] = 'landing page';
+        $data['page_description'] = 'landing page desctripoton';
+        $data['page_id'] = $page_id;
+
+        if($page_id == 'new')
+        {
+          $data['mode'] = 'new';
+          $data['page_layout'] = "layout-1";
+        }
+        else
+        {
+          $page = $this->db->where('id', $page_id)->get('mkt_metadata_niche_landing_pages')->row();
+          $page_data['page_config'] = json_decode($page->page_config, true);
+          $page_data['page_text'] = json_decode($page->page_text, true);
+
+          $data['page_name'] = $page->name;
+          $data['page_layout'] = $page->layout;
+          $data['page_url'] = $page->url;
+          $data['page_data'] = $page_data;
+          $data['mode'] = $mode;
+          $data['page'] = 'admin/landing-pages/'.$page->layout;
+          $data['assets']['style_sheets'][] = 'admin/landing-pages/'.$page->layout.'.css';
+        }
+        
+        $this->load->view('includes/main', $data);
+        break;
+    }
   }
 
 /**
