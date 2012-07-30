@@ -2,6 +2,33 @@
 var animating = false;
 
 
+// This is for browsers that don't support indexOf()
+// for example, INTERNET EXPLORER.
+
+if (!Array.prototype.indexOf)
+{
+  Array.prototype.indexOf = function(elt)
+  {
+    var len = this.length >>> 0;
+
+    var from = Number(arguments[1]) || 0;
+    from = (from < 0)
+         ? Math.ceil(from)
+         : Math.floor(from);
+    if (from < 0)
+      from += len;
+
+    for (; from < len; from++)
+    {
+      if (from in this &&
+          this[from] === elt)
+        return from;
+    }
+    return -1;
+  };
+}
+
+
 function addView(project_id, el)
 {
   if( !project_id )
@@ -222,7 +249,7 @@ function applyFilters(filters)
   var filter_len = filters.length;
 
   // create the URL
-  filters.forEach(function(val, idx)
+  $(filters).each(function(idx, val)
   {
     if(val == 'all')
       values = 'all'
@@ -319,7 +346,11 @@ $(function()
   {
     navSelector  : "div.navigation",
     nextSelector : "div.navigation .next-link a",
-    itemSelector : "#designs .design-wrapper"
+    itemSelector : "#designs .design-wrapper",
+    loading:
+    {
+      img : "/application/images/ajax.gif"
+    }
   }, function( newElements ) {
     var $newElems = $( newElements ).css({ opacity: 0 });
 
@@ -465,7 +496,7 @@ $(function()
   // Select filters
   var selected_filters = $.parseJSON($('input[name="selected_filters"]').val());
 
-  selected_filters.forEach(function(val, idx)
+  $(selected_filters).each(function(idx, val)
   {
     if( val != 'all' )
     {

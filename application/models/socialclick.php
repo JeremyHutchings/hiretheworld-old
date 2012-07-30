@@ -168,6 +168,10 @@ class SocialClick extends BaseModel
           $obj = array('user' => $ci->auth_user, 'source_id' => $ci->auth_user->id);
         }
       break;
+      case 'dg':
+        $receiver->id = 0;
+        $obj = array('user' => $receiver, 'source_id' => null);
+      break;
     }
 
     $cache_url = $url;
