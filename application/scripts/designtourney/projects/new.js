@@ -89,6 +89,16 @@ function saveBrief( closeModal, onsuccess ) {
 
   $('#brief-form').ajaxSubmit({
     dataType: 'json',
+    beforeSubmit: function() {
+      if ($('input[name="step"]').val() == 3 )
+      {
+        if (!$('#brief-form').valid())
+        {
+          $('#brief-form #ajax-saving').remove();
+        }
+        return $('#brief-form').valid();
+      }
+    },
     success: function(data)
     {
       // escape out of draft if contest is live
@@ -330,8 +340,13 @@ function setup()
 
     $('#prize_1').rules('add', {
       required: true,
-      min: $('input[name="budget_type_id"]:checked').next('input[name="prize_amount"]').val()
+      min: $('input[name="budget_type_id"]:checked').next('input[name="prize_amount"]').val(),
     });
+
+    $('#prizeList .number').rules('add', {
+      max: 9999999
+    });
+
     if( $('input[name="budget_type_id"]:checked').length === 0 ) {
       $('#standard').attr('checked','checked').change();
     }
