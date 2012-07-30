@@ -16,6 +16,7 @@
     $pending = $application->is('pending');
     $freelancer_terms = $application->terms(0,'freelancer');
     $employer_terms = $application->terms(0,'employer');
+    $htw_fee = contract_terms::feeRate();
 
     if ( isset($employer_terms) && strtotime($freelancer_terms->date) < strtotime($employer_terms->date) )
     {
@@ -287,6 +288,10 @@
               <div class="term">
                 <div class="term-title">Budget:</div>
                 <div class="term-value"><?= money($latest_terms->bid(), false) ?></div>
+              </div>
+              <div class="term">
+                <div class="term-title">- <?= $htw_fee * 100 ?>% HiretheWorld fee:</div>
+                <div class="term-value"><?= money($latest_terms->bid() * $htw_fee, false) ?> (Freelancer)</div>
               </div>
             <? endif ?>
             <?= $job_changed ? $change_text : '' ?>
