@@ -50,7 +50,10 @@ function bucket_linear($table, $field, $interval, $count, $open_ended = false, $
  * Calculate the cumulative distribution if $cumulative is true.
  *
  * If $table is null, do not call db->from.  If $field is an expression,
- * the expression will be replicated across all buckets.
+ * the expression will be replicated across all buckets.  If $table
+ * starts with 'SELECT *', query on that expression, but substitue the
+ * '*' with $field.  $ignore_null will have no effect if $table is a
+ * SELECT expression.
  *
  * To add extra filters, pre-populate the code-igniter db object.
  *
@@ -68,7 +71,8 @@ function bucket_values($table, $field, $values, $open_ended = false, $ignore_nul
   if
   (
     (($count < 1) && $open_ended) ||
-    (($count < 2) && (!$open_ended))
+    (($count < 2) && (!$open_ended)) ||
+    (empty($field))
   )
   {
     return array();
@@ -76,15 +80,26 @@ function bucket_values($table, $field, $values, $open_ended = false, $ignore_nul
 
   $ci = &get_instance();
 
-  if (!empty($table))
+  $table = trim($table);
+  $raw = preg_match('/^SELECT\s+\*\s+/', $table);
+
+  if (!$raw)
   {
-    $ci->db->from($table);
+    if (!empty($table))
+    {
+      $ci->db->from($table);
+    }
+
+    if ($ignore_null)
+    {
+      $ci->db->where("($field) IS NOT NULL", null, false);
+    }
+
   }
 
-  if ($ignore_null)
-  {
-    $ci->db->where("($field) IS NOT NULL", null, false);
-  }
+  // also populate a 'select' string for subsitution into a raw select
+  // for $table
+  $select_str = array();
 
   // don't offset $count if $open_ended
   $count -= ($open_ended) ? 0 : 1;
@@ -96,18 +111,28 @@ function bucket_values($table, $field, $values, $open_ended = false, $ignore_nul
     if ($open_ended && ($i == ($count - 1)))
     {
       // last index for open-ended doesn't cap with max
-      $ci->db->select("SUM(IF(({$field}) >= {$values[$i0]}, 1, 0)) AS b{$i}", false);
+      $expr = "SUM(IF(({$field}) >= {$values[$i0]}, 1, 0)) AS b{$i}";
     }
     else
     {
       // sum on range
-      $ci->db->select("SUM(IF(({$field}) >= {$values[$i0]} AND ({$field}) < {$values[$i + 1]}, 1, 0)) AS b{$i}", false);
+      $expr = "SUM(IF(({$field}) >= {$values[$i0]} AND ({$field}) < {$values[$i + 1]}, 1, 0)) AS b{$i}";
     }
 
+    $ci->db->select($expr, false);
+    $select_str[] = $expr;
   }
 
   // run query on database, and unpack summary fields into array
-  $row = $ci->db->get()->row();
+  if ($raw)
+  {
+    $query = 'SELECT ' . join(',', $select_str) . preg_replace('/^SELECT\s+\*\s+/', ' ', $table);
+    $row = $ci->db->query($query)->row();
+  }
+  else
+  {
+    $row = $ci->db->get()->row();
+  }
 
   $ret = array();
   for ($i = 0; $i < $count; $i++)
