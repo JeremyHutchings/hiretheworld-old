@@ -3654,6 +3654,10 @@ Strophe.Connection.prototype = {
      */
     addSASLMechanism: function (name, mechanism)
     {
+        if(this._sasl_mechanisms == null) {
+            this._sasl_mechanisms = new Array();
+        }
+
         if(name in this._sasl_mechanisms) {
             return false;
         }
