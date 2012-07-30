@@ -101,7 +101,8 @@ class bp_sort extends BaseModel
     'as'  => 'bp_application_summary',
     'cts' => 'bp_comment_time_stats',
     'cm'  => 'bp_comments',
-    'rs'  => 'bp_ratings_summary',
+    'frs' => 'bp_f_ratings_summary',
+    'ers' => 'bp_e_ratings_summary',
     'sos' => 'bp_social_summary',
     'des' => 'bp_de_summary',
     'cs' =>  'bp_category_summary',
@@ -798,7 +799,7 @@ class bp_sort extends BaseModel
     {
       case 'overall':
         // employer ratings
-        $this->f_01 = 'rs.nl_wa';
+        $this->f_01 = 'frs.nl_wa';
         $this->w_01 = -20;
         $this->m_01 = 'c';
         $this->n_01 = 0;
@@ -838,7 +839,7 @@ class bp_sort extends BaseModel
         break;
       case 'jobs':
         // employer ratings
-        $this->f_01 = 'rs.nl_wa';
+        $this->f_01 = 'frs.nl_wa';
         $this->w_01 = -50;
         $this->m_01 = 'c';
         $this->n_01 = 0;
@@ -851,7 +852,7 @@ class bp_sort extends BaseModel
         break;
       case 'contests':
         // employer ratings
-        $this->f_01 = 'rs.nl_wa';
+        $this->f_01 = 'frs.nl_wa';
         $this->w_01 = -50;
         $this->m_01 = 'c';
         $this->n_01 = 0;
@@ -871,7 +872,7 @@ class bp_sort extends BaseModel
         $this->u_01= 'cts.nl_count * (1-cts.nl_bayes_next)';
 
         // employer ratings
-        $this->f_03 = 'rs.nl_wa';
+        $this->f_03 = 'frs.nl_wa';
         $this->w_03 = -10;
         $this->m_03 = 'c';
         $this->n_03 = 0;
@@ -897,7 +898,7 @@ class bp_sort extends BaseModel
         $this->u_03 = 'sos.nl_total_clicks * (1-sos.nl_atdf_date)';
 
         // employer ratings
-        $this->f_04 = 'rs.nl_wa';
+        $this->f_04 = 'frs.nl_wa';
         $this->w_04 = -5;
         $this->m_04 = 'c';
         $this->n_04 = 0;
@@ -911,7 +912,7 @@ class bp_sort extends BaseModel
         $this->u_01 = 'sos.nl_total_clicks * (1-sos.nl_atdf_date)';
 
         // employer ratings
-        $this->f_02 = 'rs.nl_wa';
+        $this->f_02 = 'frs.nl_wa';
         $this->w_02 = -10;
         $this->m_02 = 'c';
         $this->n_02 = 0;
@@ -931,13 +932,13 @@ class bp_sort extends BaseModel
         $this->u_02 = '1-us.nl_hourly_rate';
 
         // employer ratings
-        $this->f_03 = 'rs.nl_wa';
+        $this->f_03 = 'frs.nl_wa';
         $this->w_03 = -10;
         $this->m_03 = 'c';
         $this->n_03 = 0;
         break;
       default:
-        $this->f_01 = 'rs.wa';
+        $this->f_01 = 'frs.wa';
         $this->w_01 = -100;
         $this->m_01 = 'c';
         $this->n_01 = 0;

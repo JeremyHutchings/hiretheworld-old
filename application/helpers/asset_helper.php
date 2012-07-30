@@ -1,4 +1,4 @@
-<?php  if ( ! defined('BASEPATH')) exit('No direct script access allowed');
+<?php if (!defined('BASEPATH')) exit('No direct script access allowed');
 
 /**
  * get_assets: makes an array of javascript and CSS to include for the path specified.
@@ -142,7 +142,7 @@ function get_assets($path)
       $assets['scripts'] = array('designtourney/projects/nda.js');
       break;
     case 'projects/view':
-      $assets['style_sheets'] = array_merge($viewCSS, array('HTW/pagination.css', 'HTW/rating.css', 'HTW/slider.css', 'designtourney/stats.css', 'designtourney/entries.css', 'designtourney/rate.css', 'designtourney/comments.css', 'designtourney/mkt.css', 'designtourney/mkt_banner.css' , 'designtourney/header.css', 'designtourney/contest-brief.css'));
+      $assets['style_sheets'] = array_merge($viewCSS, array('scalable-content/skills-lists.css', 'HTW/pagination.css', 'HTW/rating.css', 'HTW/slider.css', 'designtourney/stats.css', 'designtourney/entries.css', 'designtourney/rate.css', 'designtourney/comments.css', 'designtourney/mkt.css', 'designtourney/mkt_banner.css' , 'designtourney/header.css', 'designtourney/contest-brief.css'));
       $assets['scripts'] = array('jquery/modal.js', 'jquery/reverseorder.js', 'jquery/rating.js', 'jquery/dragsort.js', 'HTW/expander.js', 'designtourney/projects/view.js', 'designtourney/projects/entries.js', 'designtourney/projects/comments.js', 'designtourney/projects/contest-brief.js', 'designtourney/projects/example-contests.js', 'jquery/timeago.js');
       $assets['category'] = 'projects';
       break;
@@ -176,8 +176,8 @@ function get_assets($path)
       $assets['style_sheets_conditional'] = array('if IE 7'=>'path-to-x-ie7.css');
       break;
     case 'projects/exampleContests':
-      $assets['style_sheets'] = array_merge($viewCSS, array('designtourney/example-contests.css', 'HTW/portal.css', 'HTW/pagination.css'));
-      $assets['scripts'] = array('designtourney/projects/example-contests.js');
+      $assets['style_sheets'] = array_merge($viewCSS, array('designtourney/examples.css', 'HTW/portal.css', 'HTW/pagination.css'));
+      $assets['scripts'] = array('jquery/jquery.cycle.all.js', 'jquery/jquery.infinitescroll.min.js', 'jquery/jquery.masonry.min.js', 'designtourney/projects/examples.js');
       $assets['category'] = 'examples';
       break;
     case 'hotornot/preview':
@@ -749,6 +749,11 @@ function get_assets($path)
       $assets['category'] = 'home';
       $assets['scripts'] = array('users/announcement-widget.js', 'jquery/jquery.cycle.all.js', 'HTW/widget.js', 'users/path-freelance.js', 'jquery/tristatecheck.min.js');
       break;
+    case 'users/home-choose':
+      $assets['style_sheets'] = array('HTW/widget.css', 'HTW/completeness-bar.css', 'HTW/icons.css', 'HTW/sidebar.css', 'HTW/frames.css', 'users/home.css', 'users/home-choose.css', 'users/announcement-widget.css');
+      $assets['category'] = 'home';
+      $assets['scripts'] = array('users/home-choose.js', 'HTW/widget.js');
+      break;
     case 'users/home-freelance':
       $assets['style_sheets'] = array('HTW/completeness-bar.css', 'HTW/icons.css', 'HTW/sidebar.css', 'users/path-freelance.css', 'HTW/tri-state-checkbox.css');
       $assets['category'] = 'home';
@@ -972,10 +977,13 @@ function get_assets($path)
       $assets['scripts'] = array('jquery/jquery.fancybox-1.3.4.pack.js', 'jquery/modal.js', 'HTW/how-it-works.js', 'HTW/project-posting.js','scalable-content/keyword-page.js');
       $assets['external_scripts'] = array('https://www.youtube.com/player_api');
       break;
-
     case 'scalable-content/skills':
       $assets['style_sheets'] = array_merge($viewCSS, array('scalable-content/mkt.css', 'scalable-content/skills-lists.css'));
       $assets['scripts'] = array();
+      break;
+    case 'scalable-content/contestPage':
+      $assets['style_sheets'] = array('HTW/mkt.css', 'scalable-content/contest-page.css', 'HTW/contest-posting.css', 'designtourney/mkt.css', 'scalable-content/skills-lists.css', 'HTW/featured-in.css', 'HTW/frames.css');
+      $assets['scripts'] = array('HTW/contest-posting.js', 'scalable-content/contest-page.js', 'jquery/jquery.cycle.all.js');
       break;
 
     case 'referrals/invite-your-friends':

@@ -13,7 +13,7 @@
 	<div class="font-dark prepend-1">All:
 		<input type="checkbox" name="all" value="1" <?= $checked ?>/>
 	</div>
-	<div class="font-dark prepend-1">Month: 
+	<div class="font-dark prepend-1">Month:
 		<select name="month">
 		<? for($i=1; $i<=12; $i++): ?>
 			<? if( $checked == '' and $i == format($date_start,'m') ) $selected = 'selected="selected"'; else $selected = ''; ?>
@@ -21,7 +21,7 @@
 		<? endfor ?>
 		</select>
 	</div>
-	<div class="font-dark prepend-1">Year: 
+	<div class="font-dark prepend-1">Year:
 		<select name="year">
 		<? for($i=date('Y')-10; $i<=date('Y'); $i++): ?>
 		<? if( $checked == '' and $i == format($date_start,'Y') ) $selected = 'selected="selected"'; else $selected = ''; ?>
@@ -43,7 +43,7 @@
 
       <div class="span-3 prepend-1"> Client</div>
       <div class="span-20 last"><?= $survey->project()->owner()->_html->user_name ?></div>
-      
+
       <div class="span-3 prepend-1"> Address</div>
       <div class="span-20 last"><?= $survey->_html->address() ?></div>
 

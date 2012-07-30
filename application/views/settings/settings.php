@@ -88,7 +88,7 @@
   <div class = "span-19 last">
     <?= form_label('Private Profle:', 'private') ?>
     <?= form_checkbox(array( 'id' => 'private', 'name' => 'private', 'checked' => (bool)$this->auth_user->isPrivate(), 'value' => '1' )) ?>
-    <span id="private-profile">Hide my profile from Browse People, logged out users and<br/> search engines (like Google).</span>
+    <span id="private-profile">Hide my profile from Browse Designers, logged out users and<br/> search engines (like Google).</span>
   </div>
 
   <hr class="span-14 prepend-1 prepend-top" />

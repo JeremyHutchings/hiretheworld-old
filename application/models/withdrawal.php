@@ -77,10 +77,10 @@ class Withdrawal extends BaseModel
     if( !isset($this->_custom_vars[$index]) )
     {
       $name = $index.'_model';
-      $CI = &get_instance();
-      $CI->load->model('withdrawalmethod', $name, true);
-      $CI->$name->read($this->method_id);
-      $this->$index = $CI->$name;
+      $ci = &get_instance();
+      $ci->load->model('withdrawalmethod', $name, true);
+      $ci->$name->read($this->method_id);
+      $this->$index = $ci->$name;
     }
     return $this->$index;
   }
@@ -110,10 +110,10 @@ class Withdrawal extends BaseModel
     if( !isset($this->_custom_vars[$index]) )
     {
       $name = $index.'_model';
-      $CI = &get_instance();
-      $CI->load->model('htw_user', $name, true);
-      $CI->$name->read($this->user_id);
-      $this->$index = $CI->$name;
+      $ci = &get_instance();
+      $ci->load->model('htw_user', $name, true);
+      $ci->$name->read($this->user_id);
+      $this->$index = $ci->$name;
       $this->_custom_vars[$index] = true;
     }
     return $this->$index;

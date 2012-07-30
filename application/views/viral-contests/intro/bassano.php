@@ -1,4 +1,4 @@
-<div id="content"> 
+<div id="content">
   <div class="container">
 		<p>
 			<strong>

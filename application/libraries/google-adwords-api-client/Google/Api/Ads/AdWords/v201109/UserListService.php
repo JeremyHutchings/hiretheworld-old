@@ -34,7 +34,7 @@ if (!class_exists("ApiError", FALSE)) {
 /**
  * The API error base class that provides details about an error that occurred
  * while processing a service request.
- * 
+ *
  * <p>The OGNL field path is provided for parsers to identify the request data
  * element that may have caused the error.</p>
  * @package GoogleApiAdsAdWords
@@ -2754,11 +2754,11 @@ class UserListMembershipStatus {
 if (!class_exists("UserListServiceGet", FALSE)) {
 /**
  * <span class="constraint Required">This field is required and should not be {@code null}.</span>
- * 
- * 
- * 
+ *
+ *
+ *
  * Returns the list of user lists that meet the selector criteria.
- * 
+ *
  * @param serviceSelector the selector specifying the {@link UserList}s to return.
  * @return a list of UserList entities which meet the selector criteria.
  * @throws ApiException if problems occurred while fetching UserList information.
@@ -2796,7 +2796,7 @@ class UserListServiceGet {
 
 if (!class_exists("UserListServiceGetResponse", FALSE)) {
 /**
- * 
+ *
  * @package GoogleApiAdsAdWords
  * @subpackage v201109
  */
@@ -2836,9 +2836,9 @@ if (!class_exists("UserListServiceMutate", FALSE)) {
  * <span class="constraint NotEmpty">This field must contain at least one element.</span>
  * <span class="constraint Required">This field is required and should not be {@code null}.</span>
  * <span class="constraint SupportedOperators">The following {@link Operator}s are supported: ADD, SET.</span>
- * 
- * 
- * 
+ *
+ *
+ *
  * Adds and updates user lists.
  * <p class="note"><b>Note:</b> {@link UserListOperation} does not support the
  * <code>REMOVE</code> operator. To disable a user list, set its
@@ -2879,7 +2879,7 @@ class UserListServiceMutate {
 
 if (!class_exists("UserListServiceMutateResponse", FALSE)) {
 /**
- * 
+ *
  * @package GoogleApiAdsAdWords
  * @subpackage v201109
  */
@@ -3041,7 +3041,7 @@ class LogicalUserList extends UserList {
 if (!class_exists("RemarketingUserList", FALSE)) {
 /**
  * User list targeting as a collection of conversion types.
- * 
+ *
  * {@link RemarketingUserList} can be created in the following ways :
  * <ul>
  * <li> Using a single conversion type name: The service will create a new {@link ConversionType}
@@ -3206,11 +3206,11 @@ class UserListService extends AdWordsSoapClient {
 
   /**
    * <span class="constraint Required">This field is required and should not be {@code null}.</span>
-   * 
-   * 
-   * 
+   *
+   *
+   *
    * Returns the list of user lists that meet the selector criteria.
-   * 
+   *
    * @param serviceSelector the selector specifying the {@link UserList}s to return.
    * @return a list of UserList entities which meet the selector criteria.
    * @throws ApiException if problems occurred while fetching UserList information.
@@ -3228,9 +3228,9 @@ class UserListService extends AdWordsSoapClient {
    * <span class="constraint NotEmpty">This field must contain at least one element.</span>
    * <span class="constraint Required">This field is required and should not be {@code null}.</span>
    * <span class="constraint SupportedOperators">The following {@link Operator}s are supported: ADD, SET.</span>
-   * 
-   * 
-   * 
+   *
+   *
+   *
    * Adds and updates user lists.
    * <p class="note"><b>Note:</b> {@link UserListOperation} does not support the
    * <code>REMOVE</code> operator. To disable a user list, set its

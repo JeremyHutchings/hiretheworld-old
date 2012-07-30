@@ -13,7 +13,7 @@ echo "<p>Here's some dynamically generated text and some random circles...</p>";
 
 <script type="text/php">
 $max_x = $pdf->get_width() - 50;
-$max_y = $pdf->get_height() - 50; 
+$max_y = $pdf->get_height() - 50;
 for ( $i = 0; $i < 30; $i++) {
   $pdf->circle(rand(50, $max_x), rand(50, $max_y), rand(10, 70),
                array(rand()/getrandmax(), rand()/getrandmax(), rand()/getrandmax()),

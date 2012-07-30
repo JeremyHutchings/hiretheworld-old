@@ -33,9 +33,9 @@ require_once dirname(__FILE__) . "/../Lib/AdWordsSoapClient.php";
 if (!class_exists("Address", FALSE)) {
 /**
  * Structure to specify an address location.
- * 
- * 
- * 
+ *
+ *
+ *
  * Structure to specify an address location.
  * @package GoogleApiAdsAdWords
  * @subpackage v201109
@@ -115,12 +115,12 @@ if (!class_exists("ApiError", FALSE)) {
 /**
  * The API error base class that provides details about an error that occurred
  * while processing a service request.
- * 
+ *
  * <p>The OGNL field path is provided for parsers to identify the request data
  * element that may have caused the error.</p>
- * 
- * 
- * 
+ *
+ *
+ *
  * Structure to specify an address location.
  * @package GoogleApiAdsAdWords
  * @subpackage v201109
@@ -210,9 +210,9 @@ class ApiError {
 if (!class_exists("ApplicationException", FALSE)) {
 /**
  * Base class for exceptions.
- * 
- * 
- * 
+ *
+ *
+ *
  * Structure to specify an address location.
  * @package GoogleApiAdsAdWords
  * @subpackage v201109
@@ -288,9 +288,9 @@ class ApplicationException {
 if (!class_exists("AuthenticationError", FALSE)) {
 /**
  * Errors returned when Authentication failed.
- * 
- * 
- * 
+ *
+ *
+ *
  * Structure to specify an address location.
  * @package GoogleApiAdsAdWords
  * @subpackage v201109
@@ -331,9 +331,9 @@ class AuthenticationError extends ApiError {
 if (!class_exists("AuthorizationError", FALSE)) {
 /**
  * Errors encountered when trying to authorize a user.
- * 
- * 
- * 
+ *
+ *
+ *
  * Structure to specify an address location.
  * @package GoogleApiAdsAdWords
  * @subpackage v201109
@@ -374,9 +374,9 @@ class AuthorizationError extends ApiError {
 if (!class_exists("ClientTermsError", FALSE)) {
 /**
  * Error due to user not accepting the AdWords terms of service.
- * 
- * 
- * 
+ *
+ *
+ *
  * Structure to specify an address location.
  * @package GoogleApiAdsAdWords
  * @subpackage v201109
@@ -417,9 +417,9 @@ class ClientTermsError extends ApiError {
 if (!class_exists("ComparableValue", FALSE)) {
 /**
  * Comparable types for constructing ranges with.
- * 
- * 
- * 
+ *
+ *
+ *
  * Structure to specify an address location.
  * @package GoogleApiAdsAdWords
  * @subpackage v201109
@@ -488,9 +488,9 @@ class ComparableValue {
 if (!class_exists("Criterion", FALSE)) {
 /**
  * Represents a criterion (such as a keyword, placement, or vertical).
- * 
- * 
- * 
+ *
+ *
+ *
  * Structure to specify an address location.
  * @package GoogleApiAdsAdWords
  * @subpackage v201109
@@ -573,9 +573,9 @@ class Criterion {
 if (!class_exists("DatabaseError", FALSE)) {
 /**
  * Errors that are thrown due to a database access problem.
- * 
- * 
- * 
+ *
+ *
+ *
  * Structure to specify an address location.
  * @package GoogleApiAdsAdWords
  * @subpackage v201109
@@ -616,9 +616,9 @@ class DatabaseError extends ApiError {
 if (!class_exists("DateError", FALSE)) {
 /**
  * Errors associated with invalid dates and date ranges.
- * 
- * 
- * 
+ *
+ *
+ *
  * Structure to specify an address location.
  * @package GoogleApiAdsAdWords
  * @subpackage v201109
@@ -659,9 +659,9 @@ class DateError extends ApiError {
 if (!class_exists("DistinctError", FALSE)) {
 /**
  * Errors related to distinct ids or content.
- * 
- * 
- * 
+ *
+ *
+ *
  * Structure to specify an address location.
  * @package GoogleApiAdsAdWords
  * @subpackage v201109
@@ -702,9 +702,9 @@ class DistinctError extends ApiError {
 if (!class_exists("EntityAccessDenied", FALSE)) {
 /**
  * Reports permission problems trying to access an entity.
- * 
- * 
- * 
+ *
+ *
+ *
  * Structure to specify an address location.
  * @package GoogleApiAdsAdWords
  * @subpackage v201109
@@ -746,9 +746,9 @@ if (!class_exists("EntityNotFound", FALSE)) {
 /**
  * An id did not correspond to an entity, or it referred to an entity which does not belong to the
  * customer.
- * 
- * 
- * 
+ *
+ *
+ *
  * Structure to specify an address location.
  * @package GoogleApiAdsAdWords
  * @subpackage v201109
@@ -789,9 +789,9 @@ class EntityNotFound extends ApiError {
 if (!class_exists("Gender", FALSE)) {
 /**
  * Represents a Gender criterion.
- * 
- * 
- * 
+ *
+ *
+ *
  * Structure to specify an address location.
  * @package GoogleApiAdsAdWords
  * @subpackage v201109
@@ -831,9 +831,9 @@ class Gender extends Criterion {
 if (!class_exists("GeoPoint", FALSE)) {
 /**
  * Specifies a geo location with the supplied latitude/longitude.
- * 
- * 
- * 
+ *
+ *
+ *
  * Structure to specify an address location.
  * @package GoogleApiAdsAdWords
  * @subpackage v201109
@@ -877,9 +877,9 @@ class GeoPoint {
 if (!class_exists("IdError", FALSE)) {
 /**
  * Errors associated with the ids.
- * 
- * 
- * 
+ *
+ *
+ *
  * Structure to specify an address location.
  * @package GoogleApiAdsAdWords
  * @subpackage v201109
@@ -922,9 +922,9 @@ if (!class_exists("InternalApiError", FALSE)) {
  * Indicates that a server-side error has occured. {@code InternalApiError}s
  * are generally not the result of an invalid request or message sent by the
  * client.
- * 
- * 
- * 
+ *
+ *
+ *
  * Structure to specify an address location.
  * @package GoogleApiAdsAdWords
  * @subpackage v201109
@@ -965,9 +965,9 @@ class InternalApiError extends ApiError {
 if (!class_exists("Keyword", FALSE)) {
 /**
  * Represents a keyword.
- * 
- * 
- * 
+ *
+ *
+ *
  * Structure to specify an address location.
  * @package GoogleApiAdsAdWords
  * @subpackage v201109
@@ -1014,9 +1014,9 @@ class Keyword extends Criterion {
 if (!class_exists("Language", FALSE)) {
 /**
  * Represents a Language criterion.
- * 
- * 
- * 
+ *
+ *
+ *
  * Structure to specify an address location.
  * @package GoogleApiAdsAdWords
  * @subpackage v201109
@@ -1056,9 +1056,9 @@ class Language extends Criterion {
 if (!class_exists("Location", FALSE)) {
 /**
  * Represents Location criterion.
- * 
- * 
- * 
+ *
+ *
+ *
  * Structure to specify an address location.
  * @package GoogleApiAdsAdWords
  * @subpackage v201109
@@ -1119,9 +1119,9 @@ class Location extends Criterion {
 if (!class_exists("Money", FALSE)) {
 /**
  * Represents a money amount.
- * 
- * 
- * 
+ *
+ *
+ *
  * Structure to specify an address location.
  * @package GoogleApiAdsAdWords
  * @subpackage v201109
@@ -1159,9 +1159,9 @@ class Money extends ComparableValue {
 if (!class_exists("NetworkSetting", FALSE)) {
 /**
  * Network settings for a Campaign.
- * 
- * 
- * 
+ *
+ *
+ *
  * Structure to specify an address location.
  * @package GoogleApiAdsAdWords
  * @subpackage v201109
@@ -1226,9 +1226,9 @@ class NetworkSetting {
 if (!class_exists("NotEmptyError", FALSE)) {
 /**
  * Errors corresponding with violation of a NOT EMPTY check.
- * 
- * 
- * 
+ *
+ *
+ *
  * Structure to specify an address location.
  * @package GoogleApiAdsAdWords
  * @subpackage v201109
@@ -1269,9 +1269,9 @@ class NotEmptyError extends ApiError {
 if (!class_exists("NotWhitelistedError", FALSE)) {
 /**
  * Indicates that the customer is not whitelisted for accessing the API.
- * 
- * 
- * 
+ *
+ *
+ *
  * Structure to specify an address location.
  * @package GoogleApiAdsAdWords
  * @subpackage v201109
@@ -1312,9 +1312,9 @@ class NotWhitelistedError extends ApiError {
 if (!class_exists("NullError", FALSE)) {
 /**
  * Errors associated with violation of a NOT NULL check.
- * 
- * 
- * 
+ *
+ *
+ *
  * Structure to specify an address location.
  * @package GoogleApiAdsAdWords
  * @subpackage v201109
@@ -1355,9 +1355,9 @@ class NullError extends ApiError {
 if (!class_exists("NumberValue", FALSE)) {
 /**
  * Number value types for constructing number valued ranges.
- * 
- * 
- * 
+ *
+ *
+ *
  * Structure to specify an address location.
  * @package GoogleApiAdsAdWords
  * @subpackage v201109
@@ -1388,9 +1388,9 @@ class NumberValue extends ComparableValue {
 if (!class_exists("OperatingSystemVersion", FALSE)) {
 /**
  * Represents a Operating System Version Criterion.
- * 
- * 
- * 
+ *
+ *
+ *
  * Structure to specify an address location.
  * @package GoogleApiAdsAdWords
  * @subpackage v201109
@@ -1423,9 +1423,9 @@ class OperatingSystemVersion extends Criterion {
 if (!class_exists("OperationAccessDenied", FALSE)) {
 /**
  * Operation not permitted due to the invoked service's access policy.
- * 
- * 
- * 
+ *
+ *
+ *
  * Structure to specify an address location.
  * @package GoogleApiAdsAdWords
  * @subpackage v201109
@@ -1466,9 +1466,9 @@ class OperationAccessDenied extends ApiError {
 if (!class_exists("OperatorError", FALSE)) {
 /**
  * Errors due to the use of unsupported operations.
- * 
- * 
- * 
+ *
+ *
+ *
  * Structure to specify an address location.
  * @package GoogleApiAdsAdWords
  * @subpackage v201109
@@ -1510,9 +1510,9 @@ if (!class_exists("Placement", FALSE)) {
 /**
  * A placement used for modifying bids for sites when targeting the content
  * network.
- * 
- * 
- * 
+ *
+ *
+ *
  * Structure to specify an address location.
  * @package GoogleApiAdsAdWords
  * @subpackage v201109
@@ -1552,14 +1552,14 @@ class Placement extends Criterion {
 if (!class_exists("Polygon", FALSE)) {
 /**
  * Represents a Polygon Criterion.
- * 
+ *
  * A polygon is described by a list of at least three points, where each point is a
  * (<var>latitude</var>, <var>longitude</var>) ordered pair. No point can be more than 400km
  * from the center of the polygon. The points are specified in microdegrees, the precison
  * for the value is 1 second of angle which is equal to 277 microdegrees.
- * 
- * 
- * 
+ *
+ *
+ *
  * Structure to specify an address location.
  * @package GoogleApiAdsAdWords
  * @subpackage v201109
@@ -1602,9 +1602,9 @@ if (!class_exists("Product", FALSE)) {
  * product feed that is defined by the advertiser. The criteria is used to
  * determine the products in a Merchant Center account to be used with the
  * ProductAds in the AdGroup. This criteria is available only to some advertisers.
- * 
- * 
- * 
+ *
+ *
+ *
  * Structure to specify an address location.
  * @package GoogleApiAdsAdWords
  * @subpackage v201109
@@ -1652,9 +1652,9 @@ if (!class_exists("ProductCondition", FALSE)) {
 /**
  * Conditions to filter the products defined in product feed for targeting.
  * The condition is defined as operand=argument.
- * 
- * 
- * 
+ *
+ *
+ *
  * Structure to specify an address location.
  * @package GoogleApiAdsAdWords
  * @subpackage v201109
@@ -1698,9 +1698,9 @@ class ProductCondition {
 if (!class_exists("ProductConditionOperand", FALSE)) {
 /**
  * Attribute for the product condition.
- * 
- * 
- * 
+ *
+ *
+ *
  * Structure to specify an address location.
  * @package GoogleApiAdsAdWords
  * @subpackage v201109
@@ -1737,13 +1737,13 @@ class ProductConditionOperand {
 if (!class_exists("Proximity", FALSE)) {
 /**
  * Represents a Proximity Criterion.
- * 
+ *
  * A proximity is an area within a certain radius of a point with the center point being described
  * by a lat/long pair. The caller may also alternatively provide address fields which will be
  * geocoded into a lat/long pair.
- * 
- * 
- * 
+ *
+ *
+ *
  * Structure to specify an address location.
  * @package GoogleApiAdsAdWords
  * @subpackage v201109
@@ -1804,9 +1804,9 @@ class Proximity extends Criterion {
 if (!class_exists("QuotaCheckError", FALSE)) {
 /**
  * Encapsulates the errors thrown during developer quota checks.
- * 
- * 
- * 
+ *
+ *
+ *
  * Structure to specify an address location.
  * @package GoogleApiAdsAdWords
  * @subpackage v201109
@@ -1847,9 +1847,9 @@ class QuotaCheckError extends ApiError {
 if (!class_exists("RangeError", FALSE)) {
 /**
  * A list of all errors associated with the Range constraint.
- * 
- * 
- * 
+ *
+ *
+ *
  * Structure to specify an address location.
  * @package GoogleApiAdsAdWords
  * @subpackage v201109
@@ -1890,9 +1890,9 @@ class RangeError extends ApiError {
 if (!class_exists("RateExceededError", FALSE)) {
 /**
  * Signals that a call failed because a measured rate exceeded.
- * 
- * 
- * 
+ *
+ *
+ *
  * Structure to specify an address location.
  * @package GoogleApiAdsAdWords
  * @subpackage v201109
@@ -1954,9 +1954,9 @@ class RateExceededError extends ApiError {
 if (!class_exists("ReadOnlyError", FALSE)) {
 /**
  * Errors from attempting to write to read-only fields.
- * 
- * 
- * 
+ *
+ *
+ *
  * Structure to specify an address location.
  * @package GoogleApiAdsAdWords
  * @subpackage v201109
@@ -1997,9 +1997,9 @@ class ReadOnlyError extends ApiError {
 if (!class_exists("RegionCodeError", FALSE)) {
 /**
  * A list of all errors associated with the @RegionCode constraints.
- * 
- * 
- * 
+ *
+ *
+ *
  * Structure to specify an address location.
  * @package GoogleApiAdsAdWords
  * @subpackage v201109
@@ -2040,9 +2040,9 @@ class RegionCodeError extends ApiError {
 if (!class_exists("RejectedError", FALSE)) {
 /**
  * The error reason represented by an enum.
- * 
- * 
- * 
+ *
+ *
+ *
  * Structure to specify an address location.
  * @package GoogleApiAdsAdWords
  * @subpackage v201109
@@ -2084,9 +2084,9 @@ if (!class_exists("RequestError", FALSE)) {
 /**
  * Encapsulates the generic errors thrown when there's an error with user
  * request.
- * 
- * 
- * 
+ *
+ *
+ *
  * Structure to specify an address location.
  * @package GoogleApiAdsAdWords
  * @subpackage v201109
@@ -2127,9 +2127,9 @@ class RequestError extends ApiError {
 if (!class_exists("RequiredError", FALSE)) {
 /**
  * Errors due to missing required field.
- * 
- * 
- * 
+ *
+ *
+ *
  * Structure to specify an address location.
  * @package GoogleApiAdsAdWords
  * @subpackage v201109
@@ -2170,9 +2170,9 @@ class RequiredError extends ApiError {
 if (!class_exists("SizeLimitError", FALSE)) {
 /**
  * Indicates that the number of entries in the request or response exceeds the system limit.
- * 
- * 
- * 
+ *
+ *
+ *
  * Structure to specify an address location.
  * @package GoogleApiAdsAdWords
  * @subpackage v201109
@@ -2213,9 +2213,9 @@ class SizeLimitError extends ApiError {
 if (!class_exists("SoapRequestHeader", FALSE)) {
 /**
  * Defines the required and optional elements within the header of a SOAP request.
- * 
- * 
- * 
+ *
+ *
+ *
  * Structure to specify an address location.
  * @package GoogleApiAdsAdWords
  * @subpackage v201109
@@ -2287,9 +2287,9 @@ class SoapRequestHeader {
 if (!class_exists("SoapResponseHeader", FALSE)) {
 /**
  * Defines the elements within the header of a SOAP response.
- * 
- * 
- * 
+ *
+ *
+ *
  * Structure to specify an address location.
  * @package GoogleApiAdsAdWords
  * @subpackage v201109
@@ -2361,9 +2361,9 @@ class SoapResponseHeader {
 if (!class_exists("StringLengthError", FALSE)) {
 /**
  * A list of all errors associated with the @ContentsString constraint.
- * 
- * 
- * 
+ *
+ *
+ *
  * Structure to specify an address location.
  * @package GoogleApiAdsAdWords
  * @subpackage v201109
@@ -2404,9 +2404,9 @@ class StringLengthError extends ApiError {
 if (!class_exists("TargetError", FALSE)) {
 /**
  * A list of all the error codes being used by the common targeting package.
- * 
- * 
- * 
+ *
+ *
+ *
  * Structure to specify an address location.
  * @package GoogleApiAdsAdWords
  * @subpackage v201109
@@ -2449,9 +2449,9 @@ if (!class_exists("CriterionUserInterest", FALSE)) {
  * User Interest - represents a particular interest based vertical to be targeted.
  * Targeting UserInterest is currently in a limited beta.  If you'd like access
  * please speak with your account representative.
- * 
- * 
- * 
+ *
+ *
+ *
  * Structure to specify an address location.
  * @package GoogleApiAdsAdWords
  * @subpackage v201109
@@ -2498,9 +2498,9 @@ class CriterionUserInterest extends Criterion {
 if (!class_exists("CriterionUserList", FALSE)) {
 /**
  * UserList - represents a user list that is defined by the advertiser to be targeted.
- * 
- * 
- * 
+ *
+ *
+ *
  * Structure to specify an address location.
  * @package GoogleApiAdsAdWords
  * @subpackage v201109
@@ -2558,9 +2558,9 @@ if (!class_exists("Vertical", FALSE)) {
  * Animals/Pets/Dogs").
  * <a href="/apis/adwords/docs/appendix/verticals.html">View the complete list
  * of available vertical categories.</a>
- * 
- * 
- * 
+ *
+ *
+ *
  * Structure to specify an address location.
  * @package GoogleApiAdsAdWords
  * @subpackage v201109
@@ -2600,9 +2600,9 @@ class Vertical extends Criterion {
 if (!class_exists("AgeRangeAgeRangeType", FALSE)) {
 /**
  * <span class="constraint Rejected">Used for return value only. An enumeration could not be processed, typically due to incompatibility with your WSDL version.</span>
- * 
- * 
- * 
+ *
+ *
+ *
  * Structure to specify an address location.
  * @package GoogleApiAdsAdWords
  * @subpackage v201109
@@ -2632,9 +2632,9 @@ class AgeRangeAgeRangeType {
 if (!class_exists("AuthenticationErrorReason", FALSE)) {
 /**
  * The single reason for the authentication failure.
- * 
- * 
- * 
+ *
+ *
+ *
  * Structure to specify an address location.
  * @package GoogleApiAdsAdWords
  * @subpackage v201109
@@ -2664,9 +2664,9 @@ class AuthenticationErrorReason {
 if (!class_exists("AuthorizationErrorReason", FALSE)) {
 /**
  * The reasons for the database error.
- * 
- * 
- * 
+ *
+ *
+ *
  * Structure to specify an address location.
  * @package GoogleApiAdsAdWords
  * @subpackage v201109
@@ -2697,9 +2697,9 @@ if (!class_exists("ClientTermsErrorReason", FALSE)) {
 /**
  * Enums for the various reasons an error can be thrown as a result of
  * ClientTerms violation.
- * 
- * 
- * 
+ *
+ *
+ *
  * Structure to specify an address location.
  * @package GoogleApiAdsAdWords
  * @subpackage v201109
@@ -2729,9 +2729,9 @@ class ClientTermsErrorReason {
 if (!class_exists("CriterionType", FALSE)) {
 /**
  * The types of criteria.
- * 
- * 
- * 
+ *
+ *
+ *
  * Structure to specify an address location.
  * @package GoogleApiAdsAdWords
  * @subpackage v201109
@@ -2761,9 +2761,9 @@ class CriterionType {
 if (!class_exists("DatabaseErrorReason", FALSE)) {
 /**
  * The reasons for the database error.
- * 
- * 
- * 
+ *
+ *
+ *
  * Structure to specify an address location.
  * @package GoogleApiAdsAdWords
  * @subpackage v201109
@@ -2793,9 +2793,9 @@ class DatabaseErrorReason {
 if (!class_exists("DateErrorReason", FALSE)) {
 /**
  * The reasons for the target error.
- * 
- * 
- * 
+ *
+ *
+ *
  * Structure to specify an address location.
  * @package GoogleApiAdsAdWords
  * @subpackage v201109
@@ -2825,9 +2825,9 @@ class DateErrorReason {
 if (!class_exists("DistinctErrorReason", FALSE)) {
 /**
  * The reasons for the validation error.
- * 
- * 
- * 
+ *
+ *
+ *
  * Structure to specify an address location.
  * @package GoogleApiAdsAdWords
  * @subpackage v201109
@@ -2857,9 +2857,9 @@ class DistinctErrorReason {
 if (!class_exists("EntityAccessDeniedReason", FALSE)) {
 /**
  * User did not have read access.
- * 
- * 
- * 
+ *
+ *
+ *
  * Structure to specify an address location.
  * @package GoogleApiAdsAdWords
  * @subpackage v201109
@@ -2890,9 +2890,9 @@ if (!class_exists("EntityNotFoundReason", FALSE)) {
 /**
  * The specified id refered to an entity which either doesn't exist or is not accessible to the
  * customer. e.g. campaign belongs to another customer.
- * 
- * 
- * 
+ *
+ *
+ *
  * Structure to specify an address location.
  * @package GoogleApiAdsAdWords
  * @subpackage v201109
@@ -2950,9 +2950,9 @@ class GenderGenderType {
 if (!class_exists("IdErrorReason", FALSE)) {
 /**
  * The reasons for the target error.
- * 
- * 
- * 
+ *
+ *
+ *
  * Structure to specify an address location.
  * @package GoogleApiAdsAdWords
  * @subpackage v201109
@@ -2982,9 +2982,9 @@ class IdErrorReason {
 if (!class_exists("InternalApiErrorReason", FALSE)) {
 /**
  * The single reason for the internal API error.
- * 
- * 
- * 
+ *
+ *
+ *
  * Structure to specify an address location.
  * @package GoogleApiAdsAdWords
  * @subpackage v201109
@@ -3015,9 +3015,9 @@ if (!class_exists("KeywordMatchType", FALSE)) {
 /**
  * Match type of a keyword. i.e. the way we match a keyword string with
  * search queries.
- * 
- * 
- * 
+ *
+ *
+ *
  * Structure to specify an address location.
  * @package GoogleApiAdsAdWords
  * @subpackage v201109
@@ -3047,9 +3047,9 @@ class KeywordMatchType {
 if (!class_exists("NotEmptyErrorReason", FALSE)) {
 /**
  * The reasons for the validation error.
- * 
- * 
- * 
+ *
+ *
+ *
  * Structure to specify an address location.
  * @package GoogleApiAdsAdWords
  * @subpackage v201109
@@ -3079,9 +3079,9 @@ class NotEmptyErrorReason {
 if (!class_exists("NotWhitelistedErrorReason", FALSE)) {
 /**
  * The single reason for the whitelist error.
- * 
- * 
- * 
+ *
+ *
+ *
  * Structure to specify an address location.
  * @package GoogleApiAdsAdWords
  * @subpackage v201109
@@ -3111,9 +3111,9 @@ class NotWhitelistedErrorReason {
 if (!class_exists("NullErrorReason", FALSE)) {
 /**
  * The reasons for the validation error.
- * 
- * 
- * 
+ *
+ *
+ *
  * Structure to specify an address location.
  * @package GoogleApiAdsAdWords
  * @subpackage v201109
@@ -3143,9 +3143,9 @@ class NullErrorReason {
 if (!class_exists("OperationAccessDeniedReason", FALSE)) {
 /**
  * The reasons for the operation access error.
- * 
- * 
- * 
+ *
+ *
+ *
  * Structure to specify an address location.
  * @package GoogleApiAdsAdWords
  * @subpackage v201109
@@ -3175,9 +3175,9 @@ class OperationAccessDeniedReason {
 if (!class_exists("OperatorErrorReason", FALSE)) {
 /**
  * The reasons for the validation error.
- * 
- * 
- * 
+ *
+ *
+ *
  * Structure to specify an address location.
  * @package GoogleApiAdsAdWords
  * @subpackage v201109
@@ -3207,9 +3207,9 @@ class OperatorErrorReason {
 if (!class_exists("ProximityDistanceUnits", FALSE)) {
 /**
  * The radius distance is expressed in either kilometers or miles.
- * 
- * 
- * 
+ *
+ *
+ *
  * Structure to specify an address location.
  * @package GoogleApiAdsAdWords
  * @subpackage v201109
@@ -3240,9 +3240,9 @@ if (!class_exists("QuotaCheckErrorReason", FALSE)) {
 /**
  * Enums for all the reasons an error can be thrown to the user during
  * billing quota checks.
- * 
- * 
- * 
+ *
+ *
+ *
  * Structure to specify an address location.
  * @package GoogleApiAdsAdWords
  * @subpackage v201109
@@ -3272,9 +3272,9 @@ class QuotaCheckErrorReason {
 if (!class_exists("RangeErrorReason", FALSE)) {
 /**
  * The reasons for the target error.
- * 
- * 
- * 
+ *
+ *
+ *
  * Structure to specify an address location.
  * @package GoogleApiAdsAdWords
  * @subpackage v201109
@@ -3304,9 +3304,9 @@ class RangeErrorReason {
 if (!class_exists("RateExceededErrorReason", FALSE)) {
 /**
  * The reason for the rate exceeded error.
- * 
- * 
- * 
+ *
+ *
+ *
  * Structure to specify an address location.
  * @package GoogleApiAdsAdWords
  * @subpackage v201109
@@ -3336,9 +3336,9 @@ class RateExceededErrorReason {
 if (!class_exists("ReadOnlyErrorReason", FALSE)) {
 /**
  * The reasons for the target error.
- * 
- * 
- * 
+ *
+ *
+ *
  * Structure to specify an address location.
  * @package GoogleApiAdsAdWords
  * @subpackage v201109
@@ -3368,9 +3368,9 @@ class ReadOnlyErrorReason {
 if (!class_exists("RegionCodeErrorReason", FALSE)) {
 /**
  * The reasons for the validation error.
- * 
- * 
- * 
+ *
+ *
+ *
  * Structure to specify an address location.
  * @package GoogleApiAdsAdWords
  * @subpackage v201109
@@ -3400,9 +3400,9 @@ class RegionCodeErrorReason {
 if (!class_exists("RejectedErrorReason", FALSE)) {
 /**
  * The reasons for the target error.
- * 
- * 
- * 
+ *
+ *
+ *
  * Structure to specify an address location.
  * @package GoogleApiAdsAdWords
  * @subpackage v201109
@@ -3432,9 +3432,9 @@ class RejectedErrorReason {
 if (!class_exists("RequestErrorReason", FALSE)) {
 /**
  * Error reason is unknown.
- * 
- * 
- * 
+ *
+ *
+ *
  * Structure to specify an address location.
  * @package GoogleApiAdsAdWords
  * @subpackage v201109
@@ -3464,9 +3464,9 @@ class RequestErrorReason {
 if (!class_exists("RequiredErrorReason", FALSE)) {
 /**
  * The reasons for the target error.
- * 
- * 
- * 
+ *
+ *
+ *
  * Structure to specify an address location.
  * @package GoogleApiAdsAdWords
  * @subpackage v201109
@@ -3496,9 +3496,9 @@ class RequiredErrorReason {
 if (!class_exists("SizeLimitErrorReason", FALSE)) {
 /**
  * The reasons for Ad Scheduling errors.
- * 
- * 
- * 
+ *
+ *
+ *
  * Structure to specify an address location.
  * @package GoogleApiAdsAdWords
  * @subpackage v201109
@@ -3528,9 +3528,9 @@ class SizeLimitErrorReason {
 if (!class_exists("StringLengthErrorReason", FALSE)) {
 /**
  * The reasons for the target error.
- * 
- * 
- * 
+ *
+ *
+ *
  * Structure to specify an address location.
  * @package GoogleApiAdsAdWords
  * @subpackage v201109
@@ -3560,9 +3560,9 @@ class StringLengthErrorReason {
 if (!class_exists("TargetErrorReason", FALSE)) {
 /**
  * The reasons for the target error.
- * 
- * 
- * 
+ *
+ *
+ *
  * Structure to specify an address location.
  * @package GoogleApiAdsAdWords
  * @subpackage v201109
@@ -3592,9 +3592,9 @@ class TargetErrorReason {
 if (!class_exists("CriterionUserListMembershipStatus", FALSE)) {
 /**
  * Membership status of the user list.
- * 
- * 
- * 
+ *
+ *
+ *
  * Structure to specify an address location.
  * @package GoogleApiAdsAdWords
  * @subpackage v201109
@@ -4259,11 +4259,11 @@ class TrafficEstimatorErrorReason {
 if (!class_exists("TrafficEstimatorServiceGet", FALSE)) {
 /**
  * <span class="constraint Required">This field is required and should not be {@code null}.</span>
- * 
- * 
- * 
+ *
+ *
+ *
  * Returns traffic estimates for specified criteria.
- * 
+ *
  * @param selector Campaigns, ad groups and keywords for which traffic
  * should be estimated.
  * @return Traffic estimation results.
@@ -4302,7 +4302,7 @@ class TrafficEstimatorServiceGet {
 
 if (!class_exists("TrafficEstimatorServiceGetResponse", FALSE)) {
 /**
- * 
+ *
  * @package GoogleApiAdsAdWords
  * @subpackage v201109
  */
@@ -4338,9 +4338,9 @@ class TrafficEstimatorServiceGetResponse {
 if (!class_exists("AgeRange", FALSE)) {
 /**
  * Represents an Age Range criterion.
- * 
- * 
- * 
+ *
+ *
+ *
  * Structure to specify an address location.
  * @package GoogleApiAdsAdWords
  * @subpackage v201109
@@ -4380,9 +4380,9 @@ class AgeRange extends Criterion {
 if (!class_exists("ApiException", FALSE)) {
 /**
  * Exception class for holding a list of service errors.
- * 
- * 
- * 
+ *
+ *
+ *
  * Structure to specify an address location.
  * @package GoogleApiAdsAdWords
  * @subpackage v201109
@@ -4421,9 +4421,9 @@ class ApiException extends ApplicationException {
 if (!class_exists("Carrier", FALSE)) {
 /**
  * Represents a Carrier Criterion.
- * 
- * 
- * 
+ *
+ *
+ *
  * Structure to specify an address location.
  * @package GoogleApiAdsAdWords
  * @subpackage v201109
@@ -4456,9 +4456,9 @@ class Carrier extends Criterion {
 if (!class_exists("DoubleValue", FALSE)) {
 /**
  * Number value type for constructing double valued ranges.
- * 
- * 
- * 
+ *
+ *
+ *
  * Structure to specify an address location.
  * @package GoogleApiAdsAdWords
  * @subpackage v201109
@@ -4496,9 +4496,9 @@ class DoubleValue extends NumberValue {
 if (!class_exists("LongValue", FALSE)) {
 /**
  * Number value type for constructing long valued ranges.
- * 
- * 
- * 
+ *
+ *
+ *
  * Structure to specify an address location.
  * @package GoogleApiAdsAdWords
  * @subpackage v201109
@@ -4581,12 +4581,12 @@ if (!class_exists("AdGroupEstimateRequest", FALSE)) {
  * Represents an ad group that will be estimated. Ad groups may be all
  * new or all existing, or a mixture of new and existing. Only existing
  * campaigns can contain estimates for existing ad groups.<p>
- * 
+ *
  * <p>To make a keyword estimates request in which estimates do not consider
  * existing account information (e.g. historical ad group performance), set both
  * {@link #adGroupId} and the enclosing {@link CampaignEstimateRequest}'s
  * {@code campaignId} to {@code null}.
- * 
+ *
  * <p>For more details on usage, refer to document at
  * {@link CampaignEstimateRequest}.
  * @package GoogleApiAdsAdWords
@@ -4682,18 +4682,18 @@ class CampaignEstimate extends Estimate {
 if (!class_exists("CampaignEstimateRequest", FALSE)) {
 /**
  * Represents a campaign that will be estimated.<p>
- * 
+ *
  * Returns traffic estimates for the requested set of campaigns.
  * The campaigns can be all new or all existing, or a mixture of
  * new and existing. Only existing campaigns may contain estimates for existing
  * ad groups.<p>
- * 
+ *
  * For existing campaigns, the campaign and optionally the ad group will be
  * used as context to produce more accurate estimates. Traffic estimates may
  * only be requested on keywords, so regardless of whether campaign and ad group
  * IDs are provided or left blank, at least one keyword is required to estimate
  * traffic.<p>
- * 
+ *
  * To make a keyword estimates request in which estimates do not consider
  * existing account information (e.g. historical ad group performance), set
  * {@link #campaignId} to {@code null}.
@@ -4904,11 +4904,11 @@ class TrafficEstimatorService extends AdWordsSoapClient {
 
   /**
    * <span class="constraint Required">This field is required and should not be {@code null}.</span>
-   * 
-   * 
-   * 
+   *
+   *
+   *
    * Returns traffic estimates for specified criteria.
-   * 
+   *
    * @param selector Campaigns, ad groups and keywords for which traffic
    * should be estimated.
    * @return Traffic estimation results.

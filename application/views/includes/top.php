@@ -43,39 +43,39 @@
           <? endif ?>
         </div>
         <div class="menu dropdown">
-          <b>Hire <img class="nav-arrow arrow-normal" src="<?= site_url('application/images/navigation/nav-arrow-down-grey.png') ?>"/><img class="nav-arrow arrow-invert" src="<?= site_url('application/images/navigation/nav-arrow-down-white.png') ?>"/></b>
+          <b>Get Started <img class="nav-arrow arrow-normal" src="<?= site_url('application/images/navigation/nav-arrow-down-grey.png') ?>"/><img class="nav-arrow arrow-invert" src="<?= site_url('application/images/navigation/nav-arrow-down-white.png') ?>"/></b>
           <ul class="list">
-            <li class="first-element"><a href="<?= site_url('freelance/jobs/create/') ?>">Start a Project</a></li>
-            <li><a href="<?= site_url('how-it-works/projects-employers') ?>">How Projects Work</a></li>
-            <li><a href="<?= site_url('designtourney/projects/new/') ?>">Start a Design Contest</a></li>
-            <li><a href="<?= site_url('how-it-works/contests-employers') ?>">How Design Contests Work</a></li>
-            <li class="last-element"><a href="<?= site_url('pricing') ?>">Pricing</a></li>
+            <li class="first-element"><a href="<?= site_url('designtourney/projects/new/') ?>">Start a Design Contest</a></li>
+            <li><a href="<?= site_url('how-it-works/contests-employers') ?>">How Contests Work</a></li>
+            <li><a href="<?= site_url('pricing') ?>">Pricing</a></li>
+            <li><a href="<?= site_url('start-a-design-project') ?>">Start a Design Project</a></li>
+            <li class="last-element"><a href="<?= site_url('how-it-works/projects-employers') ?>">How Projects Work</a></li>
+          </ul>
+        </div>
+        <div class="menu dropdown">
+          <b>Our Work <img class="nav-arrow arrow-normal" src="<?= site_url('application/images/navigation/nav-arrow-down-grey.png') ?>"/><img class="nav-arrow arrow-invert" src="<?= site_url('application/images/navigation/nav-arrow-down-white.png') ?>"/></b>
+          <ul class="list">
+            <li class="first-element"><a href="<?= site_url('graphic-design/examples/all') ?>">Design Gallery</a></li>
+            <li><a href="<?= site_url('browse/projects/DESIGN') ?>">Open Contests</a></li>
+            <li><a href="<?= site_url('browse/projects/OPEN') ?>">Open Projects</a></li>
+            <li><a href="<?= site_url('browse/people/') ?>">Designers</a></li>
+            <li class="last-element"><a href="<?= site_url('skills') ?>">Skills</a></li>
           </ul>
         </div>
         <div class="menu dropdown">
           <b>Earn Money <img class="nav-arrow arrow-normal" src="<?= site_url('application/images/navigation/nav-arrow-down-grey.png') ?>"/><img class="nav-arrow arrow-invert" src="<?= site_url('application/images/navigation/nav-arrow-down-white.png') ?>"/></b>
           <ul class="list">
-            <li class="first-element"><a href="<?= site_url('browse/projects/OPEN') ?>">Find Work</a></li>
+            <li class="first-element"><a href="<?= site_url('browse/projects/OPEN') ?>">Find Design Work</a></li>
             <li class="last-element"><a href="<?= site_url('referrals/inviteYourFriends') ?>">Invite Your Friends</a></li>
-          </ul>
-        </div>
-        <div class="menu dropdown">
-          <b>Browse <img class="nav-arrow arrow-normal" src="<?= site_url('application/images/navigation/nav-arrow-down-grey.png') ?>"/><img class="nav-arrow arrow-invert" src="<?= site_url('application/images/navigation/nav-arrow-down-white.png') ?>"/></b>
-          <ul class="list">
-            <li class="first-element"><a href="<?= site_url('browse/projects/OPEN') ?>">Open Projects</a></li>
-            <li><a href="<?= site_url('browse/projects/DESIGN') ?>">Open Design Contests</a></li>
-            <li><a href="<?= site_url('graphic-design/examples/all') ?>">Design Gallery</a></li>
-            <li><a href="<?= site_url('browse/people/') ?>">People</a></li>
-            <li class="last-element"><a href="<?= site_url('skills') ?>">Skills</a></li>
           </ul>
         </div>
         <div class="menu dropdown">
           <b>Help <img class="nav-arrow arrow-normal" src="<?= site_url('application/images/navigation/nav-arrow-down-grey.png') ?>"/><img class="nav-arrow arrow-invert" src="<?= site_url('application/images/navigation/nav-arrow-down-white.png') ?>"/></b>
           <ul class="list">
-            <li class="first-element"><a href="<?= site_url('contests-vs-freelance') ?>">Looking for Workers?</a></li>
+            <li class="first-element"><a href="<?= site_url('contests-vs-freelance') ?>">Looking for Designers?</a></li>
             <li><a href="<?= site_url('browse/projects/OPEN') ?>">Looking for Work?</a></li>
             <li><a href="<?= site_url('how-it-works/projects-employers') ?>">How Projects Work</a></li>
-            <li><a href="<?= site_url('how-it-works/contests-employers') ?>">How Design Contests Work</a></li>
+            <li><a href="<?= site_url('how-it-works/contests-employers') ?>">How Contests Work</a></li>
             <li><a href="http://hiretheworld.zendesk.com" target="_blank">Help Center</a></li>
             <li><a href="<?= site_url('forum') ?>">Forum</a></li>
             <li><a href="<?= site_url('tools') ?>">Tools</a></li>
@@ -142,7 +142,7 @@
     include('mkt/static/includes/common_variables.php');
 ?>
     <div id="mkt-in-app">
-      <? 
+      <?
         if (isset($light_header_footer) && $light_header_footer == true)  {
           include('mkt/static/includes/header-light.php');
         } else {

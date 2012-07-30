@@ -1,7 +1,7 @@
 <?
 /**
- * Ajax 
- * 
+ * Ajax
+ *
  * @uses CI_Controller
  * @package Idea-Contests
  */
@@ -9,14 +9,14 @@ class Ajax extends CI_Controller {
 
 	function __construct()
 	{
-		parent::__construct();	
+		parent::__construct();
 	}
-  
+
   function withdrawalFee($type)
   {
     $this->history->exclude();
     $this->load->model('withdrawal', 'withdrawal', true);
-    $data['data'] = $this->withdrawal->fee($type); 
+    $data['data'] = $this->withdrawal->fee($type);
     $this->load->view('ajax-response', $data);
   }
 
@@ -29,7 +29,7 @@ class Ajax extends CI_Controller {
       $data['data'] = json_encode($result);
       $this->load->view('ajax-response', $data);
     }
-    
+
   }
 
   function provinces($country_code)
@@ -44,7 +44,7 @@ class Ajax extends CI_Controller {
     $this->load->model('projecttype', 'projectType', true);
     $this->projectType->read($id);
     $data['data'] = json_encode( $this->projectType->attributes() );
-    $this->load->view('ajax-response', $data);  
+    $this->load->view('ajax-response', $data);
   }
-}	
+}
 ?>

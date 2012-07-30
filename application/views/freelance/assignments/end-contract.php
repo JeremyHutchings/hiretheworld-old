@@ -31,7 +31,7 @@
       </div>
 
       <div class="span-24 prepend-top last">
-        <span class="span-6-5 prepend-3 last header-lg align-right">Freelancer:</span>
+        <span class="span-6-5 prepend-3 last header-lg align-right">Designer:</span>
         <span class="required-spacer">&nbsp;</span>
         <div class="span-10 header-lg blue">
           <a href="<?= profileLink($assignment->provider()) ?>"><?= $assignment->provider()->_html->displayName() ?></a>
@@ -92,7 +92,7 @@
       <div class="span-24 last append-bottom<?= ($assignment->feeRateNow() * $assignment->taxRateNow() > 0) ? '' : ' hidden' ?>">
         <span class="span-6-5 prepend-3 last align-right">+ Tax:</span>
         <span class="span-2-5 align-right bold" id="tax"><?= money($tax_amount) ?></span>
-        <?= zenhelp('tax', 'Sorry! Employers based in Canada are required to pay provincial taxes on the success fee charged to freelancers. <a href="http://hiretheworld.zendesk.com/entries/20972133-death-and-taxes" target="_blank">Click here to learn more</a>.') ?>
+        <?= zenhelp('tax', 'Sorry! Employers based in Canada are required to pay provincial taxes on the success fee charged to designers. <a href="http://hiretheworld.zendesk.com/entries/20972133-death-and-taxes" target="_blank">Click here to learn more</a>.') ?>
       </div>
 
       <div class="span-17 prepend-7 append-bottom last<?= (($amount_unapproved > 0) || ($amount_inescrow > 0) || ($assignment->feeRateNow() * $assignment->taxRateNow() > 0)) ? '' : ' hidden' ?>">

@@ -1,4 +1,4 @@
-<?php  if ( ! defined('BASEPATH')) exit('No direct script access allowed');
+<?php if (!defined('BASEPATH')) exit('No direct script access allowed');
 
 /**
  * the profile link helper
@@ -24,13 +24,13 @@
  */
   function profileLink($user, $append = "")
   {
-    $CI =& get_instance();
+    $ci = &get_instance();
 
     // if user is private and isn't the current user, return a
     // blank anchor tag.  Otherwise, provide the link to their
     // profile.
 
-    if ($user->isPrivate() && ($user->id != $CI->auth_user->id) && !$CI->auth_user->loggedIn())
+    if ($user->isPrivate() && ($user->id != $ci->auth_user->id) && !$ci->auth_user->loggedIn())
     {
       return site_url('profile/privateProfile');
     }

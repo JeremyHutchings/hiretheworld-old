@@ -194,7 +194,7 @@
           $owner->read($project->obj->owner_id);
         ?>
         <div class="<?= $owner->hasVerifiedPaymentMethod() ? 'green' : '' ?> giant">
-          <? if( $project->obj->budget == null ) : ?> 
+          <? if( $project->obj->budget == null ) : ?>
             Flexible
           <? else : ?>
             <?= money($project->obj->budget, true) ?>

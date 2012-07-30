@@ -1,4 +1,4 @@
-<?php  if ( ! defined('BASEPATH')) exit('No direct script access allowed');
+<?php if (!defined('BASEPATH')) exit('No direct script access allowed');
 /**
  * Overwrite the CodeIgniter pagination class to add styles and to start counting from page 1
  *
@@ -98,15 +98,15 @@ class HTW_Pagination extends CI_Pagination {
     }
 
     // Determine the current page number.
-    $CI =& get_instance();
+    $ci = &get_instance();
 
     if( empty($this->cur_page) )
     {
       if ($this->page_query_string === TRUE)
       {
-        if ($CI->input->get($this->query_string_segment) != 0)
+        if ($ci->input->get($this->query_string_segment) != 0)
         {
-          $this->cur_page = $CI->input->get($this->query_string_segment);
+          $this->cur_page = $ci->input->get($this->query_string_segment);
 
           // Prep the current page - no funny business!
           $this->cur_page = (int) $this->cur_page;
@@ -114,9 +114,9 @@ class HTW_Pagination extends CI_Pagination {
       }
       else
       {
-        if ($CI->uri->segment($this->uri_segment) != 0)
+        if ($ci->uri->segment($this->uri_segment) != 0)
         {
-          $this->cur_page = $CI->uri->segment($this->uri_segment);
+          $this->cur_page = $ci->uri->segment($this->uri_segment);
 
           // Prep the current page - no funny business!
           $this->cur_page = (int) $this->cur_page;
@@ -244,15 +244,15 @@ class HTW_Pagination extends CI_Pagination {
   function current_page()
   {
     // Determine the current page number.
-    $CI =& get_instance();
+    $ci = &get_instance();
 
     if( empty($this->cur_page) )
     {
       if ($this->page_query_string === TRUE)
       {
-        if ($CI->input->get($this->query_string_segment) != 0)
+        if ($ci->input->get($this->query_string_segment) != 0)
         {
-          $this->cur_page = $CI->input->get($this->query_string_segment);
+          $this->cur_page = $ci->input->get($this->query_string_segment);
 
           // Prep the current page - no funny business!
           $this->cur_page = (int) $this->cur_page;
@@ -260,9 +260,9 @@ class HTW_Pagination extends CI_Pagination {
       }
       else
       {
-        if ($CI->uri->segment($this->uri_segment) != 0)
+        if ($ci->uri->segment($this->uri_segment) != 0)
         {
-          $this->cur_page = $CI->uri->segment($this->uri_segment);
+          $this->cur_page = $ci->uri->segment($this->uri_segment);
 
           // Prep the current page - no funny business!
           $this->cur_page = (int) $this->cur_page;
@@ -297,7 +297,7 @@ class HTW_Pagination extends CI_Pagination {
 
     $prev_page = $cur_page - 1;
     $next_page = $cur_page + 1;
-      
+
     if( $cur_page > 1 && $num_pages > 1 )
     {
       $ret['prev'] = $this->base_url.$prev_page.$suffix_char;
@@ -305,7 +305,7 @@ class HTW_Pagination extends CI_Pagination {
 
     if( $cur_page < $num_pages && $num_pages > 1 )
     {
-      $ret['next'] = $this->base_url.$next_page.$suffix_char;   
+      $ret['next'] = $this->base_url.$next_page.$suffix_char;
     }
 
     return $ret;

@@ -1,6 +1,6 @@
 <div class="span-15 append-bottom">
   <div class="left append-small prepend-top1">Show</div>
-  <?= form_dropdown('entry_filter',array("all"=>"All","c"=>"All Contests","d"=>"Design Contests","i"=>"Idea Contests", "cc"=>"Closed Contests", "j"=>"All Projects", "cj"=>"Closed Projects"), null, 'class = "span-4"') ?>
+  <?= form_dropdown('entry_filter',array("all"=>"All Feedback","design_contests"=>"Design Contests", "design_projects"=>"Design Projects"), null, 'class = "span-4"') ?>
   <div class="left append-small prepend-top1">By</div>
   <?= form_dropdown('entry_sorter',array("desc"=>"Newest First","asc"=>"Oldest First"), null, 'class = "span-4 last"') ?>
   <div class="prepend-third prepend-top1 span-5 align-right last">
@@ -13,23 +13,15 @@
   <hr class="span-14 activity-separator"/>
   <div class="no-activity-message">
   <?
-    echo ($user->id == $this->auth_user->id)?'You have ':$user->_html->user_name. ' has ';
+    echo ($user->id == $this->auth_user->id)?'You have ':$user->_html->displayName(). ' has ';
     switch($filter_type)
     {
       case 'all':
         echo 'not done any projects or entered any contests.'; break;
-      case 'c':
-        echo 'not entered any contests.'; break;
-      case 'd':
+      case 'design_contests':
         echo 'not entered any design contests.'; break;
-      case 'i':
-        echo 'not entered any idea contests.'; break;
-      case 'cc':
-        echo 'no closed contests entries.'; break;
-      case 'j':
-        echo 'not done any projects.'; break;
-      case 'cj':
-        echo 'no closed project assignments.'; break;
+      case 'design_projects':
+        echo 'not done any design projects.'; break;
     }
 
     if($user->id == $this->auth_user->id)
@@ -42,13 +34,11 @@
   <?
     $budget = '';
     $project = systemproject::factory($activity->project_type, $activity->project_id);
-    $ratings = $project->feedback($activity->user_id, $activity->project_id);
-    $rating = $ratings[0];
     switch($project->project_get_type())
     {
-      case 3: // jobs
-        $url = createFreelanceJobURL($activity->project_id);
-        break;
+      case 3 :
+        // ignore jobs
+        continue 2;
       case 101: // assignments
         $url = createFreelanceJobURL($project->job()->id);
         break;
@@ -59,6 +49,9 @@
         $url = "/idea-contests/project/".url_title($project->project_get_name())."/entries/".$project->id;
       break;
     }
+
+    $ratings = $project->feedback($activity->user_id, $activity->project_id);
+    $rating = $ratings[0];
 
     // have to get the entry id for design contests
     if($project->project_get_type() == 2 and $activity->user_type == 'pr')
@@ -76,7 +69,7 @@
       <? endif ?>
       <div class="span-15">
         <div class = "left">
-          <?= $project->typeFull()?>
+          <?= $project->typeFull() == 'Freelance Job' ? 'Design Project' : $project->typeFull() ?>
         </div>
         <div class = "left divider"></div>
         <div class = "left" itemprop="dtstart"><?= dateShort($activity->date)?></div>

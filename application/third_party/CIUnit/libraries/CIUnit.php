@@ -248,7 +248,7 @@ function viewvars()
 }
 
 //=== and off we go ===
-$CI = &set_controller('CIU_Controller', CIUPATH . 'core/');
+$ci = &set_controller('CIU_Controller', CIUPATH . 'core/');
 
 require_once(CIUPATH . 'libraries/spyc/spyc.php');
 
@@ -256,5 +256,5 @@ CIUnit::$spyc = new Spyc();
 
 require_once(CIUPATH . 'libraries/Fixture.php');
 
-$CI->fixture = new Fixture();
-CIUnit::$fixture = &$CI->fixture;
+$ci->fixture = new Fixture();
+CIUnit::$fixture = &$ci->fixture;

@@ -111,7 +111,7 @@ if (!class_exists("ApiError", FALSE)) {
 /**
  * The API error base class that provides details about an error that occurred
  * while processing a service request.
- * 
+ *
  * <p>The OGNL field path is provided for parsers to identify the request data
  * element that may have caused the error.</p>
  * @package GoogleApiAdsAdWords
@@ -1838,7 +1838,7 @@ class Platform extends Criterion {
 if (!class_exists("Polygon", FALSE)) {
 /**
  * Represents a Polygon Criterion.
- * 
+ *
  * A polygon is described by a list of at least three points, where each point is a
  * (<var>latitude</var>, <var>longitude</var>) ordered pair. No point can be more than 400km
  * from the center of the polygon. The points are specified in microdegrees, the precison
@@ -2056,7 +2056,7 @@ class ProductConditionOperand {
 if (!class_exists("Proximity", FALSE)) {
 /**
  * Represents a Proximity Criterion.
- * 
+ *
  * A proximity is an area within a certain radius of a point with the center point being described
  * by a lat/long pair. The caller may also alternatively provide address fields which will be
  * geocoded into a lat/long pair.
@@ -2986,7 +2986,7 @@ class CampaignCriterionErrorReason {
 
 if (!class_exists("CampaignCriterionLimitExceededCriteriaLimitType", FALSE)) {
 /**
- * 
+ *
  * @package GoogleApiAdsAdWords
  * @subpackage v201109
  */
@@ -3240,7 +3240,7 @@ class EntityNotFoundReason {
 
 if (!class_exists("GenderGenderType", FALSE)) {
 /**
- * 
+ *
  * @package GoogleApiAdsAdWords
  * @subpackage v201109
  */
@@ -3943,11 +3943,11 @@ class CriterionUserListMembershipStatus {
 if (!class_exists("CampaignCriterionServiceGet", FALSE)) {
 /**
  * <span class="constraint Required">This field is required and should not be {@code null}.</span>
- * 
- * 
- * 
+ *
+ *
+ *
  * Gets campaign criteria.
- * 
+ *
  * @param serviceSelector the selector specifying the {@link CampaignCriterion}s to return.
  * @return a list of campaign criteria
  * @throws ApiException when there is at least one error with the request
@@ -3985,7 +3985,7 @@ class CampaignCriterionServiceGet {
 
 if (!class_exists("CampaignCriterionServiceGetResponse", FALSE)) {
 /**
- * 
+ *
  * @package GoogleApiAdsAdWords
  * @subpackage v201109
  */
@@ -4024,11 +4024,11 @@ if (!class_exists("CampaignCriterionServiceMutate", FALSE)) {
  * <span class="constraint NotEmpty">This field must contain at least one element.</span>
  * <span class="constraint Required">This field is required and should not be {@code null}.</span>
  * <span class="constraint SupportedOperators">The following {@link Operator}s are supported: ADD, REMOVE.</span>
- * 
- * 
- * 
+ *
+ *
+ *
  * Adds, removes or updates campaign criteria.
- * 
+ *
  * @param operations the operations to do
  * @return the added campaign criteria (without any optional parts)
  * @throws ApiException when there is at least one error with the request
@@ -4066,7 +4066,7 @@ class CampaignCriterionServiceMutate {
 
 if (!class_exists("CampaignCriterionServiceMutateResponse", FALSE)) {
 /**
- * 
+ *
  * @package GoogleApiAdsAdWords
  * @subpackage v201109
  */
@@ -4556,11 +4556,11 @@ class CampaignCriterionService extends AdWordsSoapClient {
 
   /**
    * <span class="constraint Required">This field is required and should not be {@code null}.</span>
-   * 
-   * 
-   * 
+   *
+   *
+   *
    * Gets campaign criteria.
-   * 
+   *
    * @param serviceSelector the selector specifying the {@link CampaignCriterion}s to return.
    * @return a list of campaign criteria
    * @throws ApiException when there is at least one error with the request
@@ -4577,11 +4577,11 @@ class CampaignCriterionService extends AdWordsSoapClient {
    * <span class="constraint NotEmpty">This field must contain at least one element.</span>
    * <span class="constraint Required">This field is required and should not be {@code null}.</span>
    * <span class="constraint SupportedOperators">The following {@link Operator}s are supported: ADD, REMOVE.</span>
-   * 
-   * 
-   * 
+   *
+   *
+   *
    * Adds, removes or updates campaign criteria.
-   * 
+   *
    * @param operations the operations to do
    * @return the added campaign criteria (without any optional parts)
    * @throws ApiException when there is at least one error with the request

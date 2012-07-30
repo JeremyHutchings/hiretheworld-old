@@ -63,7 +63,7 @@ class PromoCode extends BaseModel
    */
   public function readByDomain($domain)
   {
-    $now = date('Y-m-d');
+    $now = dbdate();
     $this->load( $this->db->where('domain', $domain)->where('expiry >=', $now)->get($this->_table)->row() );
   }
 
@@ -191,7 +191,7 @@ class PromoCode extends BaseModel
    */
   public function expired()
   {
-    return time_compare( $this->expiry, '<', date('Y-m-d') );
+    return time_compare( $this->expiry, '<', dbdate() );
   }
 
   /**
@@ -204,7 +204,7 @@ class PromoCode extends BaseModel
    */
   public function expire()
   {
-    $this->expiry = date('Y-m-d', strtotime('yesterday'));
+    $this->expiry = dbdate(strtotime('yesterday'));
     $this->save();
     return 'Promo code "'.$this->code.'" is now expired!';
   } // expire

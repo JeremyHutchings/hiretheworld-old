@@ -6,9 +6,10 @@
 <? endif ?>
 <div id="tabbar" class="span-18 prepend-top">
   <ul id='tabs' class="buttons dark-grey">
-    <li class="first <?= isset($projects) ? ' current' : '' ?>"><a href="<?= site_url('admin/mkt/contest/'.$selected.'/1/'.$nicheFilter) ?>">Contests</a></li>
+    <li class="first <?= (isset($projects) && !isset($downloads)) ? ' current' : '' ?>"><a href="<?= site_url('admin/mkt/contest/'.$selected.'/1/'.$nicheFilter) ?>">Contests</a></li>
     <li class="<?= isset($jobs) ? ' current' : '' ?>"><a href="<?= site_url('admin/mkt/job/'.$selected.'/1/'.$nicheFilter) ?>">Jobs</a></li>
-    <li class="last <?= isset($users) ? 'current' : '' ?>"><a href="<?= site_url('admin/mkt/users/'.$selected.'/1/'.$nicheFilter) ?>">Users</a></li>
+    <li class="<?= isset($users) ? 'current' : '' ?>"><a href="<?= site_url('admin/mkt/users/'.$selected.'/1/'.$nicheFilter) ?>">Users</a></li>
+    <li class="last <?= isset($downloads) ? 'current' : '' ?>"><a href="<?= site_url('admin/mkt/downloads/'.$selected.'/1/'.$nicheFilter) ?>">Downloads</a></li>
   </ul>
 </div>
 
@@ -37,6 +38,8 @@
     $section = 'job';
   if(isset($users))
     $section = 'users';
+  if(isset($downloads))
+    $section = 'downloads';
 ?>
 
 <div class="span-18">
@@ -78,10 +81,12 @@
 <? endif ?>
 
 <?
-  if(isset($projects))
+  if(isset($projects) && !isset($downloads))
     $this->load->view('admin/mkt-contest');
   elseif(isset($jobs))
     $this->load->view('admin/mkt-jobs');
   elseif(isset($users))
     $this->load->view('admin/mkt-users');
+  elseif(isset($downloads))
+    $this->load->view('admin/mkt-downloads');
 ?>

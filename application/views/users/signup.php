@@ -4,7 +4,7 @@
       <form id="register-form" action="<?= site_url('users/add') ?>" method="post">
         <div class="register-header span-19">
           <h1>Sign Up for a Free Account in Seconds!</h1>
-          <h2>Get ready to change the way you work.</h2>
+          <h2>Facilitating graphic design projects around the world.</h2>
         </div>
 
         <div class="register-box">

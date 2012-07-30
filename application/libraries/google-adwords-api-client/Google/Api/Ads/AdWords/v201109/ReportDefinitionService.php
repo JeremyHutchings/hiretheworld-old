@@ -552,7 +552,7 @@ if (!class_exists("ApiError", FALSE)) {
 /**
  * The API error base class that provides details about an error that occurred
  * while processing a service request.
- * 
+ *
  * <p>The OGNL field path is provided for parsers to identify the request data
  * element that may have caused the error.</p>
  * @package GoogleApiAdsAdWords
@@ -1654,9 +1654,9 @@ class SortOrder {
 if (!class_exists("ReportDefinitionServiceGet", FALSE)) {
 /**
  * <span class="constraint Required">This field is required and should not be {@code null}.</span>
- * 
- * 
- * 
+ *
+ *
+ *
  * Returns the list of report definitions that meet the selector criteria.
  * @param selector Determines which report definitions to return. If empty,
  * all report definitions will be returned.
@@ -1697,7 +1697,7 @@ class ReportDefinitionServiceGet {
 
 if (!class_exists("ReportDefinitionServiceGetResponse", FALSE)) {
 /**
- * 
+ *
  * @package GoogleApiAdsAdWords
  * @subpackage v201109
  */
@@ -1733,11 +1733,11 @@ class ReportDefinitionServiceGetResponse {
 if (!class_exists("getReportFields", FALSE)) {
 /**
  * <span class="constraint Required">This field is required and should not be {@code null}.</span>
- * 
- * 
- * 
+ *
+ *
+ *
  * Returns the available report fields for a given report type.
- * 
+ *
  * @param reportType The type of report.
  * @return The list of available report fields. Each
  * {@link ReportDefinitionField} encapsulates the field name, the
@@ -1779,7 +1779,7 @@ class getReportFields {
 
 if (!class_exists("getReportFieldsResponse", FALSE)) {
 /**
- * 
+ *
  * @package GoogleApiAdsAdWords
  * @subpackage v201109
  */
@@ -2837,9 +2837,9 @@ class ReportDefinitionService extends AdWordsSoapClient {
 
   /**
    * <span class="constraint Required">This field is required and should not be {@code null}.</span>
-   * 
-   * 
-   * 
+   *
+   *
+   *
    * Returns the list of report definitions that meet the selector criteria.
    * @param selector Determines which report definitions to return. If empty,
    * all report definitions will be returned.
@@ -2856,11 +2856,11 @@ class ReportDefinitionService extends AdWordsSoapClient {
 
   /**
    * <span class="constraint Required">This field is required and should not be {@code null}.</span>
-   * 
-   * 
-   * 
+   *
+   *
+   *
    * Returns the available report fields for a given report type.
-   * 
+   *
    * @param reportType The type of report.
    * @return The list of available report fields. Each
    * {@link ReportDefinitionField} encapsulates the field name, the

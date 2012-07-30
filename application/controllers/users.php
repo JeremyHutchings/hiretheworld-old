@@ -261,87 +261,50 @@ class Users extends CI_Controller {
     }
   }
 
-
-  public function subscribe()
+  /**
+  * subscribe
+  *
+  * This function now facilitates the destiny page.  This is called
+  * if a user needs to subscribe to the daily digest emails.
+  *
+  */
+  public function subscribe($contest, $project)
   {
-    if( $this->auth_user->loggedIn() )
+    $filter = $this->load->model_temp('userfilter', true);
+    $subscription = $this->load->model_temp('subscription', true);
+    $category = $this->load->model_temp('category', true);
+    $filter->clear();
+    // Put the default values for a filter into it
+    $filter->defaultFilter( 'ALL' );
+    if ($contest)
     {
-      $fr_categories = $this->input->post('jobs');
-      $contest_categories = $this->input->post('contests');
-      // check if use has select anything at all
-      if( !empty($fr_categories) or !empty($contest_categories) )
-      {
-        if($this->input->post('freq') == 0)
-          $this->auth_user->notifications = '26_1|26_2|26_3|26_4|26_5|26_6|26_7|';
-        else
-          $this->auth_user->notifications = implode($this->input->post('notifications'), '|');
-        $this->auth_user->save();
-
-        $filter = $this->load->model_temp('userfilter', true);
-        $subscription = $this->load->model_temp('subscription', true);
-        $category = $this->load->model_temp('category', true);
-        $filter->clear();
-        // Put the default values for a filter into it
-        $filter->defaultFilter( 'ALL' );
-        $contest_categories = array();
-
-        // creates a filter for all design contests
-        if($this->input->post('contests')){
-          $contest_categories[ $category :: $_TYPES['dt_project'] ] = $category :: $_TYPES['dt_project'];
-          $filter->subcategory_list_contest = json_encode( (object)$contest_categories );
-        }
-
-        foreach ($fr_categories as $key => $value)
-          $temp[$value] = $fr_categories[$key];
-        $fr_categories = $temp;
-        unset($temp);
-
-        // if user subscribe anything relates to new job/contest
-        // 26 needs to be there
-
-        $filter->subcategory_list_freelance = json_encode( (object) $fr_categories );
-
-        $filter->user_id = $this->auth_user->id;
-        $filter->name = 'My Personalized Filter';
-        // Set status to open
-        $filter->global_status_mask = userfilter::getStatusGroup('OPEN');
-        $filter->save();
-
-        $objectClass = get_class( $filter );
-        $messageType = 50004; // This is for a new open system project
-
-        // Subscribe to the filter we just created
-        if( $filter->exists() )
-          $subscription->add($this->auth_user->id, $objectClass, $messageType, $filter->id);
-
-        $this->auth_user->subscribe(26);
-        $this->auth_user->recordSystemMessageAction('complete_subscription', 'confirm');
-        redirect('home/dashboard');
-      }
-      else
-        $this->skip();
+      $filter->subcategory_list_contest = '{"3":3}';
     }
-    else
+
+    if ($project)
     {
-      $this->session->set_usermsg(9, 'Please log in before subscribing your notifications');
-      redirect('users/login');
+      $filter->subcategory_list_freelance = '{"0":0}';
     }
+
+    // if user subscribe anything relates to new job/contest
+    // 26 needs to be there
+
+    $filter->user_id = $this->auth_user->id;
+    $filter->name = 'My Personalized Filter';
+    // Set status to open
+    $filter->global_status_mask = userfilter::getStatusGroup('OPEN');
+    $filter->save();
+
+    $objectClass = get_class( $filter );
+    $messageType = 50004; // This is for a new open system project
+
+    // Subscribe to the filter we just created
+    if( $filter->exists() )
+      $subscription->add($this->auth_user->id, $objectClass, $messageType, $filter->id);
+
+    $this->auth_user->subscribe(26);
   }
 
-  // user clicked skip link or unchecked everything
-  public function skip()
-  {
-    if( $this->auth_user->loggedIn() )
-    {
-      $this->auth_user->recordSystemMessageAction('complete_subscription', 'close');
-      redirect('home/dashboard');
-    }
-    else
-    {
-      $this->session->set_usermsg(9, 'Please log in before subscribing your notifications');
-      redirect('users/login');
-    }
-  }
 
   // user clicked 'Start Hiring' or 'Start Working'
   public function start($activity)
@@ -477,6 +440,8 @@ class Users extends CI_Controller {
       // If there is a job or a contest floating in the session, assign it to the new user
       $this->load->helper('session');
       assignFloatingProjects();
+      assignFloatingLoves();
+      assignFloatingViews();
 
       // Redirect admins directly to their page
       if ( $this->auth_user->isAdministrator() )
@@ -923,10 +888,10 @@ class Users extends CI_Controller {
         'action'  => 'error',
         'message' => 'Your employment history failed to save; please make sure the time period entered is correct.'
       );
-      $error = time_compare($this->employment->start_date, '>', date("Y-m-d")); // start_date can't happen after today
+      $error = time_compare($this->employment->start_date, '>', dbdate()); // start_date can't happen after today
       if ( !$error and !isNull($this->employment->end_date) ) // Not null; there is end date
       { // start_date can't be bigger than end_date, end_date can't be bigger than today
-        if (time_compare($this->employment->start_date, '>', $this->employment->end_date) or time_compare($this->employment->end_date, '>', date("Y-m-d")))
+        if (time_compare($this->employment->start_date, '>', $this->employment->end_date) or time_compare($this->employment->end_date, '>', dbdate()))
         {
           $error = true;
         }
@@ -1010,7 +975,7 @@ class Users extends CI_Controller {
    */
   function getDate()
   {
-    $data['date'] = date("Y-m-d");
+    $data['date'] = dbdate();
     $data['data'] = json_encode($data);
     $this->load->view('ajax-response', $data);
   }
@@ -1046,10 +1011,10 @@ class Users extends CI_Controller {
           'action'  => 'error',
           'message' => 'Your education history failed to save; please make sure the time period entered is correct.'
         );
-      $error = time_compare($this->education->start_date, '>', date("Y-m-d")); // start_date can't happen after today
+      $error = time_compare($this->education->start_date, '>', dbdate()); // start_date can't happen after today
       if ( !isNull($this->education->end_date) ) // Not null; there is end date
       { // start_date can't be bigger than end_date
-        if (time_compare($this->education->start_date, '>', $this->education->end_date) or time_compare($this->education->end_date, '>', date("Y-m-d")))
+        if (time_compare($this->education->start_date, '>', $this->education->end_date) or time_compare($this->education->end_date, '>', dbdate()))
         {
           $error = true;
         }
@@ -1502,10 +1467,11 @@ class Users extends CI_Controller {
     $data['cookie_name'] = $cookie_name;
     $data['displayName'] = $user->displayName();
     $data['job'] = $this->job;
-    $data['job_types'] = array(''=>'Select One') + job:: $_TYPES;;
+    $data['job_types'] = array(''=>'Select One') + job:: $_TYPES;
+  unset($data['job_types']['p']);
     $data['durations'] = array(''=>'Select One') + contract_terms::$_DELIVERY;;
     $data['workloads'] = array(''=>'Select One') + job:: $_WORK_LOADS;
-    $data['skills'] = $this->skill->all();
+    $data['skills'] = $this->skill->categorySkills(25, false);
     $data['countries'] = prepare_for_dropdown( $this->country->all(), 'name', 'code' );
 
     $data['months'] = prepare_for_dropdown(paymentMethod::$_MONTHS);
@@ -1549,25 +1515,12 @@ class Users extends CI_Controller {
     {
       case 'all':
         break;
-      case 'c':
-        $conditions['type'] = '2, 4';
+      case 'design_contests':
+        $conditions['type'] = 2;
         break;
-      case 'd':
-        $conditions['type'] = '2';
-        break;
-      case 'i':
-        $conditions['type'] = '4';
-        break;
-      case 'cc':
-        $conditions['type'] = '2, 4';
-        $conditions['status'] = '4';
-        break;
-      case 'j':
-        $conditions['type'] = '3, 101';
-        break;
-      case 'cj':
-        $conditions['type'] = '101';
-        $conditions['status'] = '2';
+      case 'design_projects':
+        $conditions['type'] = 101;
+        $conditions['project_subcategory_id'] = '25';
         break;
     }
     $base_url = 'users/updateFeedback/'.$username.'/'.$entry_filter.'/'.$order_by;
@@ -1638,7 +1591,7 @@ class Users extends CI_Controller {
         exit;
       }
       $this->load->model('address', 'address', true);
-      $this->input->set_post('date', date('Y-m-d H:i:s'));
+      $this->input->set_post('date', dbtime());
       $this->address->populate($this->input);
 
 
@@ -1694,11 +1647,11 @@ class Users extends CI_Controller {
 
     $data['filter'] = $filter;
     $data['filter_name'] = $filter_name;
-    $data['categories'] = $this->category->all(category::$_TYPES['category'], true);
     $data['countries'] = $this->db->select('DISTINCT country_id, countries.name, count(bp_addresses.user_id) as num', false)
                                   ->join('countries', 'bp_addresses.country_id = countries.id')
                                   ->join('bp_user_stats', 'bp_addresses.user_id = bp_user_stats.user_id')
-                                  ->where(array('freelancer' => 1, 'has_avatar' => 1, 'has_blurb' => 1))
+                                  ->join('bp_category_summary', 'bp_addresses.user_id = bp_category_summary.user_id')
+                                  ->where(array('freelancer' => 1, 'has_avatar' => 1, 'has_blurb' => 1))->where('c25 IS NOT NULL')
                                   ->group_by('country_id')->order_by('num', 'DESC')->get('bp_addresses')->result();
     $data['userObject'] = $this->user;
     $data['skillObject'] = $this->skill;
@@ -1720,8 +1673,8 @@ class Users extends CI_Controller {
 
     $data['page_number'] = $page_number;
     $data['assets'] = get_assets('users/browse');
-    $data['page_title'] = 'Browse People';
-    $data['page_description'] = 'World&#8217;s best freelancers for your creative needs! Post a project for free and hire professionals from all over the globe.';
+    $data['page_title'] = 'Browse Designers';
+    $data['page_description'] = 'World&#8217;s best designers for your creative needs! Post a project for free and hire professionals from all over the globe.';
     $data['view'] = 'users/browse-view';
     $data['ajax'] = $ajax;
 
@@ -1815,8 +1768,8 @@ class Users extends CI_Controller {
 
       if( !$start_date = $this->input->post('start_date') )
       {
-        $start_date = date('Y-m-d H:i:s', strtotime('-1 month 12:00 AM'));
-        $end_date = date('Y-m-d H:i:s', now());
+        $start_date = dbtime(strtotime('-1 month 12:00 AM'));
+        $end_date = dbtime(now());
       }
       else
         $end_date = $this->input->post('end_date');
@@ -1871,7 +1824,7 @@ class Users extends CI_Controller {
         $data['showForm'] = true;
         $this->session->unset_userdata('payment_method_add_failed');
       }
-      elseif ((count($paymentMethods) == 1) && ($paymentMethods[0]->status == PaymentMethod::$_STATUSES['inProgress']) && ($paymentMethods[0]->tried < 3) && (!$paymentMethods[0]->external) && (!$paymentMethods[0]->deleted) && ($paymentMethods[0]->expired > date('Y-m-d')))
+      elseif ((count($paymentMethods) == 1) && ($paymentMethods[0]->status == PaymentMethod::$_STATUSES['inProgress']) && ($paymentMethods[0]->tried < 3) && (!$paymentMethods[0]->external) && (!$paymentMethods[0]->deleted) && ($paymentMethods[0]->expired > dbdate()))
       {
         // redirect to the verification page if there is only one
         // payment method, and the payment method is unverified
@@ -2384,7 +2337,7 @@ class Users extends CI_Controller {
       $this->load->model('withdrawalmethod', 'withdrawalMethod', true);
       $this->withdrawalMethod->populate($this->input);
       $this->withdrawalMethod->user_id = $this->auth_user->id;
-      $this->withdrawalMethod->date = date('Y-m-d H:i:s');
+      $this->withdrawalMethod->date = dbtime();
 
       // save ip geolocation only
       $this->load->library('ip_validation');
@@ -2448,7 +2401,7 @@ class Users extends CI_Controller {
           $this->withdrawal->amount = $this->withdrawal->amount - $this->withdrawal->method()->fee();
         }
         $this->withdrawal->user_id = $this->auth_user->id;
-        $this->withdrawal->date = date('Y-m-d H:i:s');
+        $this->withdrawal->date = dbtime();
         $this->withdrawal->status = withdrawal::$_STATUS['Requested'];
         $this->withdrawal->save();
 
@@ -2828,7 +2781,7 @@ class Users extends CI_Controller {
     {
       redirect('home');
     }
-    $this->auth_user->vo_last_update = date('Y-m-d H:i:s');
+    $this->auth_user->vo_last_update = dbtime();
     $this->auth_user->save();
     redirect('tools');
   }
@@ -2983,7 +2936,7 @@ class Users extends CI_Controller {
 
       else
       {
-        redirect('home/dashboard');
+        redirect('/home/dashboard');
         return;
       }
     }
@@ -2992,6 +2945,118 @@ class Users extends CI_Controller {
     {
       redirect('/home/dashboard');
     }
+  }
+
+  /**
+  * infoSubmit
+  *
+  * This function is called when a decision is made from the destiny page.
+  * It directs the information gathered to where it needs to go, much like
+  * one's digestive system.
+  *
+  */
+  function infoSubmit($button = null)
+  {
+
+    $ret = array();  //initialize json return array
+
+    // return false if no button is given, or if they're not logged in.
+    if(!$this->auth_user->loggedIn() || !isset($button))
+    {
+      $ret = array('success' => false);
+    }
+
+    $intent = $this->input->post('type');  //employer, freelancer, or both
+    $days = $this->input->post('days');  //days for the daily digest emails
+    $skills = $this->input->post('skills');  //skills selected for their profile
+    $projects = $this->input->post('projects');  //selected to receive project-related emails
+    $contests = $this->input->post('contests');  //selected to receive contest-related emails
+    $dayarray = array();  //initialize array for days
+    $toSubscribe = ((isset($projects) || isset($contests)) && !empty($days));  //whether they chose to subscribe to emails
+    $addSkills = !empty($skills);  //whether they selected any skills
+
+    //If they are an employer, just record their choice and redirect them.
+    if ($intent == 'employer')
+    {
+      $this->auth_user->recordSystemMessageAction('destiny_page', 1);  //made their choice
+      $ret = array('success' => true);
+    }
+
+    //If they are a freelancer or both, take some info down.
+    else
+    {
+      $this->auth_user->recordSystemMessageAction('destiny_page', 2);  //made their choice
+      $this->auth_user->recordSystemMessageAction('complete_subscription', 'close');
+
+      //If both, mark them down as both.
+      if($intent == 'both')
+      {
+        $this->auth_user->recordSystemMessageAction('destiny_page', 1);
+      }
+
+      //If they chose to subscribe, take down the days they want to receive the emails and
+      //subscribe them to the list.
+      if ($toSubscribe)
+      {
+        foreach ($days as $day)
+        {
+          switch($day)
+          {
+            case 'Mo':
+              array_push($dayarray, '26_1');
+              break;
+            case 'Tu':
+              array_push($dayarray, '26_2');
+              break;
+            case 'We':
+              array_push($dayarray, '26_3');
+              break;
+            case 'Th':
+              array_push($dayarray, '26_4');
+              break;
+            case 'Fr':
+              array_push($dayarray, '26_5');
+              break;
+            case 'Sa':
+              array_push($dayarray, '26_6');
+              break;
+            case 'Su':
+              array_push($dayarray, '26_7');
+              break;
+          }
+        }
+        $this->auth_user->notifications = implode($dayarray, '|');
+        $this->auth_user->save();
+        $this->subscribe(isset($contests), isset($projects));
+      }
+
+      //If they chose skills, add them to their profile with a level of 0.  They can
+      //change this at a later time.
+      if ($addSkills)
+      {
+        foreach($skills as $skill)
+        {
+          $this->auth_user->saveSkill($skill, array('level' => 0, 'featured' => 0));
+        }
+      }
+
+      //Record their choice in terms of the expectations page depending on what button
+      //was chosen.
+      switch($button)
+      {
+        case 4:
+          $this->auth_user->recordSystemMessageAction('expectations','confirm');
+          $ret = array('success' => true);
+          break;
+        case 5:
+          $this->auth_user->recordSystemMessageAction('expectations','close');
+          $ret = array('success' => true);
+          break;
+      }
+    }
+    // return json and redirect via js
+    $data['data'] = json_encode($ret);
+    $this->load->view('ajax-response', $data);
   }
 }
 ?>

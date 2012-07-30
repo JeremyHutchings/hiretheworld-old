@@ -229,7 +229,7 @@
               }
               else
               {
-                $action = 'Freelancer Cancelled';
+                $action = 'Designer Cancelled';
               }
 
               break;

@@ -4,7 +4,7 @@
       <div class="span-24 prepend-top append-bottom">
 
         <form id="addons-form" method="post" action="<?= site_url('designtourney/projects/payment/'.$project->id.'/true') ?>">
-     
+
           <div class="span-13">
 
           <!-- count if any features have been added, only show Added Features section if feature(s) were added, only show Add Features section if more to add -->
@@ -188,11 +188,11 @@
           <div class="span-23 prepend-top append-bottom align-right">
             <?= form_hidden('feature_selected','') ?>
             <a href="#" class="action" id="continue">Continue</a>
-          </div>                
+          </div>
 
           <?= form_hidden('previous_prize', $project->combinedPrizeAmounts()) ?>
         </form>
       </div>
     </div>
   </div>
-</div> 
+</div>

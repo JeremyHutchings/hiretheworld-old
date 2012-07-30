@@ -54,7 +54,7 @@ class SecurityQuestion extends BaseModel
     $this->user_id = $user->id;
     $this->question = 'What is your HiretheWorld password?';
     $this->answer = $user->password;
-    $this->date = date('Y-m-d H:i:s');
+    $this->date = dbtime();
     $this->deleted = 0;
     $this->system_generated = 1;
     return $this->save();

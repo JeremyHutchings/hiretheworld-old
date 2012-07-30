@@ -200,7 +200,7 @@ class PeopleFilter extends BaseModel
         if(empty($typedName[1]))
           return false;
         $this->search_term = str_replace('-', ' ', $typedName[1]);
-        $this->categories = json_encode(array('all' => 'all'));
+        $this->categories = json_encode(array('25' => '25'));
         return true;
         break;
     }
@@ -209,32 +209,21 @@ class PeopleFilter extends BaseModel
     $country = $tempCountry->get(array('name' => str_replace('-', ' ', $name)));
     if(!empty($country))
     {
-      $this->categories = json_encode(array('all' => 'all'));
+      $this->categories = json_encode(array('25' => '25'));
       $this->countries = json_encode(array($country[0]->id => $country[0]->id));
       return true;
     }
 
-    $tempCategory = $ci->load->model_temp('Category', true);
-    $category = $tempCategory->get(array('category_url' => $name));
-    if(!empty($category))
-    {
-      $this->categories = json_encode(array($category[0]->id => $category[0]->id));
-      return true;
-    }
+    $this->categories = json_encode(array('25' => '25'));
 
     $tempSkill = $ci->load->model_temp('Skill', true);
     $skill = $tempSkill->get(array('skill_url' => $name));
-    if(!empty($skill) && !empty($skill[0]->category_id))
+    if(!empty($skill) && !empty($skill[0]->category_id) && $skill[0]->category_id == 25)
     {
       if($ci->db->select('count(*) AS cnt')->where(array('id' => $skill[0]->category_id, 'fr_ready' => 1))->get('categories')->row()->cnt > 0)
       {
         $this->categories = json_encode(array($skill[0]->category_id => $skill[0]->category_id));
         $this->skills = json_encode(array($skill[0]->category_id => array($skill[0]->id => $skill[0]->id)));
-      }
-      else
-      {
-        $this->categories = json_encode(array('all' => 'all'));
-        $this->skills = json_encode(array('all' => array($skill[0]->id => $skill[0]->id)));
       }
       return true;
     }
@@ -260,7 +249,7 @@ class PeopleFilter extends BaseModel
     //add different default fitlers here
     switch ($name) {
       default:
-        $this->categories = json_encode(array('all' => 'all'));
+        $this->categories = json_encode(array('25' => '25'));
         break;
     }
 
@@ -274,7 +263,7 @@ class PeopleFilter extends BaseModel
   **/
   private function isDefault()
   {
-    return ($this->categories == json_encode(array('all' => 'all')) && empty($this->skills) && empty($this->countries) && empty($this->search_term) && empty($this->min_hourly) && (empty($this->max_hourly) || $this->max_hourly == 200));
+    return ($this->categories == json_encode(array('25' => '25')) && empty($this->skills) && empty($this->countries) && empty($this->search_term) && empty($this->min_hourly) && (empty($this->max_hourly) || $this->max_hourly == 200));
   }
 
   /**
@@ -338,7 +327,7 @@ class PeopleFilter extends BaseModel
     if(!empty($post['user_id']))
       $this->user_id = $post['user_id'];
 
-    $this->created = date('Y-m-d H:i:s');
+    $this->created = dbtime();
 
     if(!$this->isDefault())
       $this->save();

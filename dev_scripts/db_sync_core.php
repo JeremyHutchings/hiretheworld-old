@@ -219,7 +219,7 @@
   {
     system("$MYSQL $MYSQL_LOGIN $db_name_local -e \"UPDATE users SET email_address=CONCAT(LEFT(MD5(user_name), 4),'@mailinator.com')\"");
     system("$MYSQL $MYSQL_LOGIN $db_name_local -e \"UPDATE users SET password=MD5('{$userpass}'); UPDATE security_questions SET answer=MD5('{$userpass}')\"");
-    system("$MYSQL $MYSQL_LOGIN $db_name_local -e \"UPDATE payment_methods SET identifier='0000', code='4A51FF19DE3240e797959FFEAD38361a'\"");
+    system("$MYSQL $MYSQL_LOGIN $db_name_local -e \"UPDATE payment_methods SET identifier='0000', code='D7d46b3F1cdF4A1fa3047905F38d5416'\"");
   }
   elseif (!$flags->nosanitize)
   {

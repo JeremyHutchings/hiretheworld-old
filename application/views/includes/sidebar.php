@@ -38,7 +38,7 @@
       <div class="list">
         <h5 <?= ($view == 'jobs/list')? 'class="current"' : '' ?>><a href="<?= site_url('freelance/jobs/mine/active') ?>">Projects<?= ( $myJobs > 0 ) ? ' ('.$myJobs.')' : '' ?></a></h5>
         <h5 <?= ($view == 'projects/mine' && $user_type == 'client')? 'class="current"' : '' ?>><a href="<?= site_url('designtourney/projects/mine/client/all') ?>">Contests<?= ( $myContests > 0 ) ? ' ('.$myContests.')' : '' ?></a></h5>
-        <h5><a href="<?= site_url('users/myFreelancers') ?>">My Freelancers <?= ( $myFreelancers > 0 ) ? ' ('.$myFreelancers.')' : '' ?></a></h5>
+        <h5><a href="<?= site_url('users/myFreelancers') ?>">My Design Team <?= ( $myFreelancers > 0 ) ? ' ('.$myFreelancers.')' : '' ?></a></h5>
       </div>
     </div>
   <? endif ?>
@@ -50,7 +50,7 @@
     <? $myJobs = $auth_fr_user->numberOfAssignments('in-progress'); ?>
     <div class="section">
       <div class="header">
-        <h4>Freelancer Account</h4>
+        <h4>Designer Account</h4>
         <span>I am working on:</span>
       </div>
       <div class="list">
@@ -65,7 +65,7 @@
   <? if( !$this->auth_user->hasRole('provider') ): ?>
     <div class="section">
       <div class="header">
-        <h4>Freelancer Account</h4>
+        <h4>Designer Account</h4>
         <a class="white" href="<?= site_url('home/freelance') ?>">Want to start working?</a>
       </div>
     </div>
@@ -128,7 +128,11 @@
         <? endif ?>
       </h5>
       <h5>
-        <a href="/blog/">Blog</a>
+        <? if ($this->auth_user->hasRole('client') || !$this->auth_user->hasRole('provider')): ?>
+          <a href="/blog/">Blog</a>
+        <? else: ?>
+          <a href="/blog/category/designers/">Blog</a>
+        <? endif ?>
         <? $blogCount = $this->auth_user->unread_blog_posts ?>
         <? if( $blogCount ): ?>
           <a href="/blog/" class="messageCount yellow"><?= intval($blogCount) ?></a>

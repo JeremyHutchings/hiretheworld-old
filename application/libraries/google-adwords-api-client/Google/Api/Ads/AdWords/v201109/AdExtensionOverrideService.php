@@ -634,7 +634,7 @@ if (!class_exists("ApiError", FALSE)) {
 /**
  * The API error base class that provides details about an error that occurred
  * while processing a service request.
- * 
+ *
  * <p>The OGNL field path is provided for parsers to identify the request data
  * element that may have caused the error.</p>
  * @package GoogleApiAdsAdWords
@@ -2256,7 +2256,7 @@ class AdExtensionOverrideServiceGet {
 
 if (!class_exists("AdExtensionOverrideServiceGetResponse", FALSE)) {
 /**
- * 
+ *
  * @package GoogleApiAdsAdWords
  * @subpackage v201109
  */
@@ -2296,9 +2296,9 @@ if (!class_exists("AdExtensionOverrideServiceMutate", FALSE)) {
  * <span class="constraint NotEmpty">This field must contain at least one element.</span>
  * <span class="constraint Required">This field is required and should not be {@code null}.</span>
  * <span class="constraint SupportedOperators">The following {@link Operator}s are supported: ADD, REMOVE.</span>
- * 
- * 
- * 
+ *
+ *
+ *
  * Applies the list of mutate operations.
  * Conditions for adding an ad-level AdExtension override using an AdExtension
  * under the Ad's campaign:
@@ -2346,7 +2346,7 @@ class AdExtensionOverrideServiceMutate {
 
 if (!class_exists("AdExtensionOverrideServiceMutateResponse", FALSE)) {
 /**
- * 
+ *
  * @package GoogleApiAdsAdWords
  * @subpackage v201109
  */
@@ -2806,7 +2806,7 @@ if (!class_exists("MobileExtension", FALSE)) {
  * and will be visible to high-end mobile device users who access Google.com search,
  * Voice search, Google Mobile App, or Google Maps for Mobile from their phone.
  * </p>
- * 
+ *
  * <p>Learn more about phone extensions
  * <a href="https://adwords.google.com/support/aw/bin/answer.py?hl=en&answer=173346"> here </a>.
  * </p>
@@ -3956,9 +3956,9 @@ class AdExtensionOverrideService extends AdWordsSoapClient {
    * <span class="constraint NotEmpty">This field must contain at least one element.</span>
    * <span class="constraint Required">This field is required and should not be {@code null}.</span>
    * <span class="constraint SupportedOperators">The following {@link Operator}s are supported: ADD, REMOVE.</span>
-   * 
-   * 
-   * 
+   *
+   *
+   *
    * Applies the list of mutate operations.
    * Conditions for adding an ad-level AdExtension override using an AdExtension
    * under the Ad's campaign:

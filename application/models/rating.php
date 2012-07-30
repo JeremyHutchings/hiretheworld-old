@@ -34,31 +34,31 @@ class Rating extends BaseModel
   /**
    * Returns rating criteria for providers.
    *
-   * @return array : stdClaass (ratings)
+   * @return array : stdClass (ratings)
    */
   public function provider()
   {
-    return $this->db->where('type = '.self::$_TYPES['provider'])->get($this->_table)->result();
+    return get_instance()->db->where('type', self::$_TYPES['provider'])->get($this->_table)->result();
   }
 
   /**
    * Returns rating criteria for clients.
    *
-   * @return array : stdClaass (ratings)
+   * @return array : stdClass (ratings)
    */
   public function client()
   {
-    return $this->db->where('type = '.self::$_TYPES['client'])->get($this->_table)->result();
+    return get_instance()->db->where('type', self::$_TYPES['client'])->get($this->_table)->result();
   }
 
   /**
    * Returns rating criteria for the site.
    *
-   * @return array : stdClaass (ratings)
+   * @return array : stdClass (ratings)
    */
   public function site()
   {
-    return $this->db->where('type = '.self::$_TYPES['site'])->get($this->_table)->result();
+    return get_instance()->db->where('type', self::$_TYPES['site'])->get($this->_table)->result();
   }
 
   /**
@@ -77,14 +77,11 @@ class Rating extends BaseModel
    */
   public static function average($grouped, $user, $userType = null, $source = 0, $project = 0, $site = null, $enforce_rules = true, $getMax = false)
   {
-    if (is_object($user)) $user_id = $user->id;
-    else $user_id = $user;
+    $user_id = (is_object($user)) ? $user->id : $user;
+    $sourceId = (is_object($source)) ? $source->id : $source;
+    $projectId = (is_object($project)) ? $project->id : $project;
 
-    if (is_object($source)) $sourceId = $source->id;
-    else $sourceId = $source;
-
-    if (is_object($project)) $projectId = $project->id;
-    else $projectId = $project;
+    $site = (isset(self::$_SITES[$site])) ? self::$_SITES[$site] : $site;
 
     if (!$site && is_object($source))
     {
@@ -100,6 +97,15 @@ class Rating extends BaseModel
           $site = self::$_SITES['designtourney'];
           break;
       }
+    }
+
+    // enforce !empty($site) if !empty($source)
+    if ((!empty($source)) && empty($site))
+    {
+      error_log("no site provided for rating::average");
+
+      $source = 0;
+      $site = null;
     }
 
     if ($grouped)
@@ -127,8 +133,8 @@ class Rating extends BaseModel
         JOIN summary_rating v ON r.id=v.rating_id
        WHERE v.user_id = $user_id $end";
 
-    $CI = &get_instance();
-    $ret = $CI->db->query($query)->result();
+    $ci = &get_instance();
+    $ret = $ci->db->query($query)->result();
 
     if ($getMax)
     {
@@ -223,42 +229,48 @@ class Rating extends BaseModel
    */
   public static function rated($user, $source, $site = null)
   {
-    if (is_object($user)) $user_id = $user->id;
-    else $user_id = $user;
+    $user_id = (is_object($user)) ? $user->id : $user;
+    $site = (isset(self::$_SITES[$site])) ? self::$_SITES[$site] : $site;
 
-    if (isset(self::$_SITES[$site])) $site = self::$_SITES[$site];
-
-    $CI = &get_instance();
-    $CI->db->select('count(*) cnt')->where('rated_by = '.$user_id);
+    $ci = &get_instance();
+    $ci->db->select('count(*) cnt')->where('rated_by', $user_id);
 
     if (is_object($source))
     {
       switch( get_class($source) )
       {
         case 'Assignment':
-          $CI->db->where(array('source_id' => $source->getPK(), 'site' => self::$_SITES['freelance']));
+          $ci->db->where(array('source_id' => $source->getPK(), 'site' => self::$_SITES['freelance']));
           break;
         case 'ProjectWinner':
-          $CI->db->where(array('source_id' => $source->getPK(), 'site' => self::$_SITES['designtourney']));
+          $ci->db->where(array('source_id' => $source->getPK(), 'site' => self::$_SITES['designtourney']));
           break;
         case 'Project':
-          $CI->db->where(array('project_id' => $source->getPK(), 'site' => self::$_SITES['designtourney']));
+          $ci->db->where(array('project_id' => $source->getPK(), 'site' => self::$_SITES['designtourney']));
           break;
       }
     }
     else
-      $CI->db->where(array('source_id' => $source, 'site' => $site));
+    {
+      if (empty($site))
+      {
+        error_log("no site provided for rating::rated");
+        $site = 0;
+      }
 
-    $ret = $CI->db->get('summary_rating')->row()->cnt;
+      $ci->db->where(array('source_id' => $source, 'site' => $site));
+    }
 
-    return $ret>0;
+    $ret = $ci->db->get('summary_rating')->row()->cnt;
+
+    return ($ret > 0);
   }
 
   /**
    * returns detailed ratings for a given user on a given source
    *
    * @param {mixed} $user: a user ID/object to check ratings for
-   * @param {mixed} $source: a source ID/object to check ratings for
+   * @param {mixed} $source: a source object to check ratings for
    *
    * @return array: integer
    */
@@ -271,7 +283,7 @@ class Rating extends BaseModel
    * returns groupped average rating for a given user on a given source
    *
    * @param {mixed} $user: a user ID/object to check ratings for
-   * @param {mixed} $source: a source ID/object to check ratings for
+   * @param {mixed} $source: a source object to check ratings for
    *
    * @return array: integer
    */
@@ -280,57 +292,22 @@ class Rating extends BaseModel
     return self::average($grouped, $user, null, $source, $project);
   }
 
-
-  /** Returns true if the designer's entry is in the array. Used in the feedback function only. For displaying purposes.
-   *
-   * @param integer $designer_id
-   * @param array $ratings
-   *
-   * @return integer | boolean
-   */
-  private function designer_array_search($designer_id, $ratings)
-  {
-    if (!empty($designer_id) and !empty($ratings))
-    {
-      for ($i=0; $i<count($ratings); $i++)
-      {
-        if ($designer_id == $ratings[$i]->designer_id) return $i;
-      }
-    }
-    return false;
-  }
-
-  /**
-   * Returns the grouped average rating for a given user on a given project
-   *
-   * @param {mixed} $user: a user ID/object to check ratings for
-   * @param {mixed} $source: a source ID/object to check ratings for
-   *
-   * @return array: integer
-   */
-  public static function projectScore($user, $project)
-  {
-    return self::average(true, $user, null, null, $project);
-  }
-
   /**
    * adds a rating's data for a provider into the provider_ratings table
    *
    * @param object $rating
    */
-  public function rateProvider($source_id, $user_id, $site, $ratings)
+  public function rateProvider($user_id, $source_id, $site, $ratings)
   {
-    $res = $this->db->get_where('provider_ratings', array('source_id'=>$source_id, 'site'=>$site));
+    $ci = &get_instance();
+
+    $res = $ci->db->get_where('provider_ratings', array('source_id'=>$source_id, 'site'=>$site));
     $resarray = $res->result();
 
     if (empty($resarray))
     {
       foreach($ratings as $key=>$value)
-        $this->db->insert( 'provider_ratings', array( 'source_id'=>$source_id, 'rating_id'=>$key, 'value'=>$value, 'date'=>date('Y-m-d H:i:s'), 'site'=>$site ) );
-
-      $wr = self::ratingWeight($user_id, 'pr');
-      $this->db->where('id ='.$user_id);
-      $this->db->update('users', array('rating_weight_provider'=>$wr['weight'], 'rating_provider'=>$wr['rating']));
+        $ci->db->insert( 'provider_ratings', array( 'source_id'=>$source_id, 'rating_id'=>$key, 'value'=>$value, 'date'=>dbtime(), 'site'=>$site ) );
     }
  }
 
@@ -339,74 +316,18 @@ class Rating extends BaseModel
    *
    * @param object $rating
    */
-  public function rateClient($source_id, $user_id, $site, $ratings)
+  public function rateClient($user_id, $source_id, $site, $ratings)
   {
-    $res = $this->db->get_where('client_ratings', array('source_id'=>$source_id, 'site'=>$site));
+    $ci = &get_instance();
+
+    $res = $ci->db->get_where('client_ratings', array('source_id'=>$source_id, 'site'=>$site));
     $resarray = $res->result();
 
     if (empty($resarray))
     {
       foreach($ratings as $key=>$value)
-        $this->db->insert( 'client_ratings', array( 'source_id'=>$source_id, 'rating_id'=>$key, 'value'=>$value, 'date'=>date('Y-m-d H:i:s'), 'site'=>$site ) );
-
-      $wr = self::ratingWeight($user_id, 'cl');
-      $this->db->where('id ='.$user_id);
-      $this->db->update('users', array('rating_weight_client'=>$wr['weight'], 'rating_client'=>$wr['rating']));
+        $ci->db->insert( 'client_ratings', array( 'source_id'=>$source_id, 'rating_id'=>$key, 'value'=>$value, 'date'=>dbtime(), 'site'=>$site ) );
     }
-  }
-
-  /**
-   * Some math for correct sorting by rating
-   */
-  public static function ratingWeight($user, $userType, $power = 0.25)
-  {
-    $res = self::average(true, $user, $userType, 0, 0, null, false, true);
-    $total = $res['total'];
-    $positive = $res['positive'];
-
-    return array('weight' => self::calculateWeight($total, $positive, $power), 'rating' => $res['positive']);
-  }
-
-  public static function calculateWeight($total, $positive, $power = 0.25)
-  {
-    if ($total == 0) return 0;
-
-    $z = self::pnormaldist(1-$power/2, 0, 1);
-    $p = 1.0 * $positive / $total;
-    $s = ($p + $z*$z/(2*$total) - $z * sqrt(($p*(1-$p)+$z*$z/(4*$total))/$total))/(1+$z*$z/$total);
-
-    return $s;
-  }
-
-  public static function pnormaldist($qn)
-  {
-    $b = array(
-      1.570796288, 0.03706987906, -0.8364353589e-3,
-      -0.2250947176e-3, 0.6841218299e-5, 0.5824238515e-5,
-      -0.104527497e-5, 0.8360937017e-7, -0.3231081277e-8,
-      0.3657763036e-10, 0.6936233982e-12);
-
-    if ($qn < 0.0 || 1.0 < $qn)
-      return 0.0;
-
-    if ($qn == 0.5)
-      return 0.0;
-
-    $w1 = $qn;
-
-    if ($qn > 0.5)
-      $w1 = 1.0 - $w1;
-
-    $w3 = - log(4.0 * $w1 * (1.0 - $w1));
-    $w1 = $b[0];
-
-    for ($i = 1;$i <= 10; $i++)
-      $w1 += $b[$i] * pow($w3, $i);
-
-    if ($qn > 0.5)
-      return sqrt($w1 * $w3);
-
-    return - sqrt($w1 * $w3);
   }
 
   /**
@@ -416,25 +337,22 @@ class Rating extends BaseModel
    * @param array $ratings
    * @param integer $site
    */
-  function rateSite($source, $ratings, $site)
+  function rateSite($user_id, $source, $site, $ratings)
   {
     $ci = &get_instance();
 
     foreach($ratings as $key=>$value)
     {
-      $this->db->insert( 'site_ratings', array( 'source_id'=>$source->id, 'rating_id'=>$key, 'value'=>$value, 'user_id'=>$ci->auth_user->id, 'date'=>date('Y-m-d H:i:s'), 'site'=>$site ) );
+      $ci->db->insert( 'site_ratings', array( 'source_id'=>$source->id, 'rating_id'=>$key, 'value'=>$value, 'user_id'=>$user_id, 'date'=>dbtime(), 'site'=>$site ) );
     }
   }
 
-  /*
-  * Returns the number of projects a user has been rated for
-  *
-  */
-
+  /**
+   * Returns the number of projects a user has been rated for
+   */
   public static function numberOfReviews($user)
   {
-    $ci = &get_instance();
-    return $ci->db->select('count( distinct project_id ) as cnt')->from('summary_rating')->where('user_id', $user->id)->get()->row()->cnt;
+    return get_instance()->db->select('count( distinct project_id ) as cnt')->from('summary_rating')->where('user_id', $user->id)->get()->row()->cnt;
   }
 
   public function validateChild()

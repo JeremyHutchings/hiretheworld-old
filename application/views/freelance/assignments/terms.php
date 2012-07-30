@@ -9,7 +9,7 @@
   <span class="span-17 last header-lg">
     Contract between
     <a href="<?= profileLink($assignment->client()) ?>"><?= $assignment->client()->_html->displayName(false) ?></a> (employer) and
-    <a href="<?= profileLink($assignment->provider()) ?>"><?= $assignment->provider()->_html->displayName(false) ?></a> (freelancer)
+    <a href="<?= profileLink($assignment->provider()) ?>"><?= $assignment->provider()->_html->displayName(false) ?></a> (designer)
   </span>
 
   <div class="span-17 prepend-top">
@@ -136,7 +136,7 @@
   <? endif ?>
 
   <? if (($assignment->client()->rated($assignment) and $assignment->provider()->rated($assignment)) or $this->auth_user->owns($assignment)): ?>
-    <div class="header-xlg span-11">Feedback for Freelancer</div>
+    <div class="header-xlg span-11">Feedback for Designer</div>
     <hr />
     <div class="span-7 last append-bottom">
       <div class="header-lg">Ratings:</div>

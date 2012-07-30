@@ -1,7 +1,7 @@
 <?php
 function load_user()
 {
-  $ci = & get_instance();
+  $ci = &get_instance();
   $site = $ci->config->getSite();
   if( $site == 2 )
   {
@@ -61,7 +61,7 @@ function load_user()
  */
 function verifyUserEmail()
 {
-  $ci = & get_instance();
+  $ci = &get_instance();
   $get = $ci->input->get('em');
   $sess = $ci->session->userdata('em');
 

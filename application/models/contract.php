@@ -234,7 +234,7 @@ class Contract extends BaseModel
 
   public function logMessageList($messageType, $lastProcessed = null, $options = null)
   {
-    $ci = & get_instance();
+    $ci = &get_instance();
     $obj = $ci->load->model_temp('systemlog');
     $table = $obj->_table;
 
@@ -449,10 +449,10 @@ class Contract extends BaseModel
   {
     if( !$this->exists() ) return false;
     $name = '_assignment_for_'.$this->id;
-    $CI = &get_instance();
-    $CI->load->model('assignment', $name, true);
-    $CI->$name->read( array('application_id' => $this->id) );
-    return $CI->$name;
+    $ci = &get_instance();
+    $ci->load->model('assignment', $name, true);
+    $ci->$name->read( array('application_id' => $this->id) );
+    return $ci->$name;
   }
 
   /**
@@ -592,7 +592,7 @@ class Contract extends BaseModel
   {
     if( !$this->exists() ) return 'No activity';
 
-    $now = date('Y-m-d H:i:s');
+    $now = dbtime();
     if( $this->status == self::$_STATUS['hired'] )
     {
       $diff = diffToString(diff($now, $this->assignment()->start_date));
@@ -757,7 +757,7 @@ class Contract extends BaseModel
     $index = '_application_files_'.$this->id;
     if( !isset( $this->_custom_vars[$index] ) )
     {
-      $ci = & get_instance();
+      $ci = &get_instance();
       $ci->load->model('file');
       if( $this->exists() )
         $this->_custom_vars[$index] = $ci->file->get( array('source_id'=>$this->id, 'type'=>$ci->file->type('fjaf')->id, 'deleted'=>0) );
@@ -776,7 +776,7 @@ class Contract extends BaseModel
 
     if ($this->exists())
     {
-      $ci = & get_instance();
+      $ci = &get_instance();
       $comment = $ci->load->model_temp('comment');
 
       $comments = $comment->application($this, array('comments.date'=>'desc'), array('comments.user_id'=> $this->auth_user->id), 1);
@@ -864,7 +864,7 @@ class Contract extends BaseModel
         'bid'             => $job->budget,
         'upfront_payment' => $terms['upfront_payment'], // employer does not set an upfront payment value
         'delivery'        => $job->duration,
-        'expiry_date'     => date('Y-m-d H:i:s', strtotime('+10 years')),
+        'expiry_date'     => dbtime(strtotime('+10 years')),
         'interval'        => $job->interval,
         'job_type'        => $job->type,
         'workload'        => $job->workload,
@@ -892,7 +892,7 @@ class Contract extends BaseModel
   public function apply()
   {
     $this->status = self::$_STATUS['applied'];
-    $this->application_date = date('Y-m-d H:i:s');
+    $this->application_date = dbtime();
     $this->save();
 
     // Trigger the 'new applicant' event
@@ -1055,7 +1055,7 @@ class Contract extends BaseModel
     $assignment->job_id = $this->job_id;
     $assignment->provider_id = $this->provider_id;
     $assignment->application_id = $this->id;
-    $assignment->start_date = date('Y-m-d H:i:s');
+    $assignment->start_date = dbtime();
     $assignment->end_date = null;
     $assignment->save();
   }
@@ -1107,7 +1107,7 @@ class Contract extends BaseModel
   public function save()
   {
     // Last activity date is now
-    $this->activity_date = date('Y-m-d H:i:s');
+    $this->activity_date = dbtime();
 
     $this->employer_id = $this->job()->owner_id;
 
@@ -1117,9 +1117,9 @@ class Contract extends BaseModel
     // update SystemProject model whenever the candidate model changes
     $entries = $this->count( array('job_id' => $this->job_id, 'status' => 'active') );
 
-    $CI = & get_instance();
-    $CI->load->model_only('SystemProject');
-    SystemProject::update_job_entries($CI->config->item('sites')->freelance, $this->job_id, $entries);
+    $ci = &get_instance();
+    $ci->load->model_only('SystemProject');
+    SystemProject::update_job_entries($ci->config->item('sites')->freelance, $this->job_id, $entries);
 
     return $ret;
   }

@@ -14,8 +14,6 @@ module PathToHiredFormHelper
       $b.select_list(:id, 'choose_job_type').select 'Fixed Budget'
     end
 
-    $b.select_list(:name, 'category_id').select 'Graphic Design'
-
     sleep 0.5 # Wait for Consider a Design Contest animation
 
     handle = $b.link(:xpath,"//div[@id='slider']/a")
@@ -27,7 +25,6 @@ module PathToHiredFormHelper
 
     auto_complete 'skills', 'Photoshop'
     auto_complete 'skills', 'Adobe Illustrator'
-    auto_complete 'skills', 'ajax'
     auto_complete 'skills', 'skill that doesnt exist'
   end
 

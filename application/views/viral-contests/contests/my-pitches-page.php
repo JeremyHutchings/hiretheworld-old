@@ -73,13 +73,13 @@
             <div class="small bold">Tags:</div>
             <div><?= commaDelimit( $entry->tags(), 'name' ) ?></div>
           </div>
-          <? if ( $entry->is('approved') and time_compare( date('Y-m-d H:i:s'), '>', strtotime( $entry->date.' +1 day' ) ) ): ?>
+          <? if ( $entry->is('approved') and time_compare( dbtime(), '>', strtotime( $entry->date.' +1 day' ) ) ): ?>
             <div class="span-23 last analytics append-bottom">
               <?= form_hidden('entry_id',$entry->id) ?>
               <div class="total-pts-section section">
                 <?= form_hidden('point-type','total') ?>
                 <div class="analytics-title span-14">
-                  Total Points: <?= $entry->points('total',date('Y-m-d', strtotime($entry->date)),date('Y-m-d')) ?>
+                  Total Points: <?= $entry->points('total',dbdate(strtotime($entry->date)),dbdate()) ?>
                   <a class="action analytics-toggler total-pts" href="#">
                     Toggle Analytics
                   </a>
@@ -94,7 +94,7 @@
               <div class="viewership-pts-section section">
                 <?= form_hidden('point-type','view') ?>
                 <div class="analytics-title span-14">
-                  Viewership Points: <?= $entry->points('view',date('Y-m-d', strtotime($entry->date)),date('Y-m-d')) ?>
+                  Viewership Points: <?= $entry->points('view',dbdate(strtotime($entry->date)),dbdate()) ?>
                   <a class="action analytics-toggler viewership-pts" href="#">
                     Toggle Analytics
                   </a>
@@ -109,7 +109,7 @@
               <div class="social-pts-section section">
                 <?= form_hidden('point-type','social') ?>
                 <div class="analytics-title span-14">
-                  Social Points: <?= $entry->points('social',date('Y-m-d', strtotime($entry->date)),date('Y-m-d')) ?>
+                  Social Points: <?= $entry->points('social',dbdate(strtotime($entry->date)),dbdate()) ?>
                   <a class="action analytics-toggler viewership-pts" href="#">Toggle Analytics</a>
                 </div>
                 <div class="span-9 last align-right datepickers hidden">
@@ -125,7 +125,7 @@
               <div class="feedback-pts-section section">
                 <?= form_hidden('point-type','feedback') ?>
                 <div class="analytics-title span-14">
-                  Feedback Points: <?= $entry->points('feedback',date('Y-m-d', strtotime($entry->date)),date('Y-m-d')) ?>
+                  Feedback Points: <?= $entry->points('feedback',dbdate(strtotime($entry->date)),dbdate()) ?>
                   <a class="action analytics-toggler viewership-pts" href="#">
                     Toggle Analytics
                   </a>

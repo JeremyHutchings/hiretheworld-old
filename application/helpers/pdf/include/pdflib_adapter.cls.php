@@ -209,10 +209,10 @@ class PDFLib_Adapter implements Canvas {
     if ( function_exists("date_default_timezone_get") ) {
       $tz = @date_default_timezone_get();
       date_default_timezone_set("UTC");
-      $this->_pdf->set_info("Date", date("Y-m-d"));
+      $this->_pdf->set_info("Date", dbdate());
       date_default_timezone_set($tz);
     } else {
-      $this->_pdf->set_info("Date", date("Y-m-d"));
+      $this->_pdf->set_info("Date", dbdate());
     }
 
     if ( self::$IN_MEMORY )

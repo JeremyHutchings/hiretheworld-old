@@ -1,4 +1,4 @@
-<?php if( ! defined('BASEPATH')) exit('No direct script access allowed');
+<?php if (!defined('BASEPATH')) exit('No direct script access allowed');
 /**
  * the job controller
  *
@@ -91,7 +91,7 @@ class Jobs extends CI_Controller {
 
       $cat = ($this->job->category_id == 41) ? 'Other Custom' : $this->job->category()->name;
       $title = $this->job->title;
-      $string = $title . ' - ' . $cat . ' Projects';
+      $string = $title . ' - Design Projects';
 
       $data['job'] = $this->job;
       $data['fileObj'] = $this->file;
@@ -105,7 +105,7 @@ class Jobs extends CI_Controller {
       $data['page'] = 'description';
       $data['page_title'] = $string;
       $data['common_description'] = false;
-      $data['page_description'] = 'HiretheWorld Freelance Project: '.character_limiter($this->job->description, 125);
+      $data['page_description'] = 'HiretheWorld Design Project: '.character_limiter($this->job->description, 125);
       set_OG_data($this->job, $data);
 
       $this->load->view('includes/main', $data);
@@ -136,7 +136,7 @@ class Jobs extends CI_Controller {
       $data['interval'] = $this->terms->interval;
       $data['deadline'] = empty($this->terms->estimated_end_date) ? 'Not specified'  : date('M j, Y g:ia', strtotime($this->terms->estimated_end_date));
       $data['timeline'] = contract_terms::$_TIMELINE_SETTINGS[$this->terms->project_timeline];
-      $data['side'] = ($this->terms->user_id == $application->employer_id) ? 'employer' : 'freelancer';
+      $data['side'] = ($this->terms->user_id == $application->employer_id) ? 'employer' : 'designer';
       $data['date'] = date('M j, g:ia', strtotime($this->terms->date));
       $data['success'] = true;
     }
@@ -241,6 +241,22 @@ class Jobs extends CI_Controller {
       $this->session->set_usermsg(4, 'Please log in as this project\'s employer before viewing it.');
       $this->view($id);
     }
+  }
+
+  /**
+  * This function does a split to either the
+  * create function or the new_job function
+  * The purpose is to split test the two
+  * different views
+  */
+  public function startProject()
+  {
+    // Reirect all even IPs to create
+    // and all the odd ones to new_job
+    if( (ip2long($this->session->userdata('ip_address')) & 1) === 0 ) // Even ips
+      redirect('freelance/jobs/create');
+    else
+      redirect('freelance/jobs/new_job');
   }
 
   /**
@@ -389,7 +405,7 @@ class Jobs extends CI_Controller {
     $data['view'] = 'jobs/form';
 
     $data['assets'] = get_assets('freelance/jobs/create');
-    $data['page_title'] ='Post a New Project' ;
+    $data['page_title'] ='Post a New Design Project' ;
     $data['page_description'] = '';
 
     $this->load->library('recaptcha');
@@ -585,7 +601,6 @@ class Jobs extends CI_Controller {
     $data['budgetTypeObj'] = $this->budget_types;
     $data['step'] = $step;
     $data['heard_about_us'] = prepare_for_dropdown( htw_user::heardAboutSources(), 'name', 'id' );
-    $data['categories'] = $this->categories();
     $data['category_id'] = $category_id;
     $data['durations'] = $this->durations();
     $data['workloads'] = $this->workloads();
@@ -787,7 +802,7 @@ class Jobs extends CI_Controller {
       $current_date = time();
       if(strtotime( $this->job->estimated_start_date ) < $current_date)
       {
-        $this->job->estimated_start_date = date('Y-m-d', $current_date);
+        $this->job->estimated_start_date = dbdate($current_date);
       }
     }
 
@@ -838,13 +853,13 @@ class Jobs extends CI_Controller {
 
       $this->load->model_only('contract_terms');
 
-      $start = date('Y-m-d');
+      $start = dbdate();
 
       // if we have a start date set, then use that
       if( !empty($this->job->estimated_start_date) )
         $start = $this->job->estimated_start_date;
 
-      $this->job->estimated_end_date = date('Y-m-d H:i:s', strtotime('+' . contract_terms::$_DELIVERY_DAYS[$this->job->duration] . ' days', strtotime($start)));
+      $this->job->estimated_end_date = dbtime(strtotime('+' . contract_terms::$_DELIVERY_DAYS[$this->job->duration] . ' days', strtotime($start)));
     }
 
     $flexible = $this->input->post('flexible');
@@ -922,7 +937,7 @@ class Jobs extends CI_Controller {
       }
       // If we're editing a job, let's just confirm the feature as it's being saved
       if( $this->job->published() )
-        $this->job->saveFeatures( $paid_features, $free_features, date('Y-m-d H:i:s') );
+        $this->job->saveFeatures( $paid_features, $free_features, dbtime() );
       else
         $this->job->saveFeatures( $paid_features, $free_features );
 
@@ -1093,17 +1108,17 @@ class Jobs extends CI_Controller {
 
       $payment_confidence = false;
 
-      $date = date('Y-m-d H:i:s');
+      $date = dbtime();
 
       if( !$this->job->published() )
       {
         // Post the new job
         $result = $this->operation->postNewJob($this->job, $payment_info);
         $payment_confidence = $result['confidence'];
-        
+
         if( $result['status'] == true )
         {
-          $this->job->publish_date = date('Y-m-d H:i:s');
+          $this->job->publish_date = dbtime();
           $moderation = ($this->job->postJob() == job::$_STATUS['pending']);
           $this->job->save();
 
@@ -1506,7 +1521,7 @@ class Jobs extends CI_Controller {
     $this->si->source_id = $this->job->id;
     $this->si->source_type = socialincentive::sourceType('job')->id;
     $this->si->incentive_id = socialincentive::incentive( $this->input->post('incentive_id') )->id;
-    $this->si->created = date('Y-m-d H:i:s');
+    $this->si->created = dbtime();
     $this->si->saveForJob( $this->job );
     $this->session->set_usermsg(2, 'Your project has been upgraded! Thanks for sharing');
     redirect( $this->history->pop() );
@@ -1539,12 +1554,14 @@ class Jobs extends CI_Controller {
   private function skills()
   {
     $this->load->model('skill', 'skill', true);
-    return $this->skill->all();
+    return $this->skill->categorySkills(25, false);
   }
 
   private function job_types()
   {
-    return array(''=>'Select One') + job:: $_TYPES;
+    $job_types = array(''=>'Select One') + job:: $_TYPES;
+    unset($job_types['p']);
+    return $job_types;
   }
 
   /**

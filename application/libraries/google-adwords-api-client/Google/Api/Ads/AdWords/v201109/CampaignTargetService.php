@@ -276,7 +276,7 @@ if (!class_exists("ApiError", FALSE)) {
 /**
  * The API error base class that provides details about an error that occurred
  * while processing a service request.
- * 
+ *
  * <p>The OGNL field path is provided for parsers to identify the request data
  * element that may have caused the error.</p>
  * @package GoogleApiAdsAdWords
@@ -1518,9 +1518,9 @@ class TargetErrorReason {
 if (!class_exists("CampaignTargetServiceGet", FALSE)) {
 /**
  * <span class="constraint Required">This field is required and should not be {@code null}.</span>
- * 
- * 
- * 
+ *
+ *
+ *
  * Returns the targets for each of the campaigns identified in the campaign target selector.
  * @param selector a list of campaigns' ids and optional filter of target types.
  * @return page of lists of the requested campaign targets.
@@ -1559,7 +1559,7 @@ class CampaignTargetServiceGet {
 
 if (!class_exists("CampaignTargetServiceGetResponse", FALSE)) {
 /**
- * 
+ *
  * @package GoogleApiAdsAdWords
  * @subpackage v201109
  */
@@ -1598,11 +1598,11 @@ if (!class_exists("CampaignTargetServiceMutate", FALSE)) {
  * <span class="constraint NotEmpty">This field must contain at least one element.</span>
  * <span class="constraint Required">This field is required and should not be {@code null}.</span>
  * <span class="constraint SupportedOperators">The following {@link Operator}s are supported: SET.</span>
- * 
- * 
- * 
+ *
+ *
+ *
  * Mutates (sets) targets for specified campaign identified in the campaign operations.
- * 
+ *
  * <p class="note"><b>Note:</b> When a campaign is created, its targeting
  * options are also created. To add or remove targets, call {@code mutate} with
  * the {@code SET} operator to update the target lists accordingly. The
@@ -1644,7 +1644,7 @@ class CampaignTargetServiceMutate {
 
 if (!class_exists("CampaignTargetServiceMutateResponse", FALSE)) {
 /**
- * 
+ *
  * @package GoogleApiAdsAdWords
  * @subpackage v201109
  */
@@ -3048,9 +3048,9 @@ class CampaignTargetService extends AdWordsSoapClient {
 
   /**
    * <span class="constraint Required">This field is required and should not be {@code null}.</span>
-   * 
-   * 
-   * 
+   *
+   *
+   *
    * Returns the targets for each of the campaigns identified in the campaign target selector.
    * @param selector a list of campaigns' ids and optional filter of target types.
    * @return page of lists of the requested campaign targets.
@@ -3068,11 +3068,11 @@ class CampaignTargetService extends AdWordsSoapClient {
    * <span class="constraint NotEmpty">This field must contain at least one element.</span>
    * <span class="constraint Required">This field is required and should not be {@code null}.</span>
    * <span class="constraint SupportedOperators">The following {@link Operator}s are supported: SET.</span>
-   * 
-   * 
-   * 
+   *
+   *
+   *
    * Mutates (sets) targets for specified campaign identified in the campaign operations.
-   * 
+   *
    * <p class="note"><b>Note:</b> When a campaign is created, its targeting
    * options are also created. To add or remove targets, call {@code mutate} with
    * the {@code SET} operator to update the target lists accordingly. The

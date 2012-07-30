@@ -28,21 +28,74 @@ class Scalable_content extends CI_Controller {
   public function skills()
   {
     $this->load->model('category', 'category', true);
-    $categories = $this->category->all(category::$_TYPES['category'], true);
-
-    foreach ($categories as $category) {
-      $skills[$category->name] = $this->db->select('skills_and_subcategories.skill_url, skills_and_subcategories.name, (select count(*) from users_skills where skill_id = skills_and_subcategories.id) as skill_weight')->where('category_id', $category->id)->group_by('skills_and_subcategories.id')->order_by('skills_and_subcategories.display_order, skills_and_subcategories.name')->get('skills_and_subcategories')->result();
-    }
+    $this->category->readByName('Graphic Design');
+    $skills = $this->db->select('skills_and_subcategories.skill_url, skills_and_subcategories.name, (select count(*) from users_skills where skill_id = skills_and_subcategories.id) as skill_weight')->where('category_id', $this->category->id)->group_by('skills_and_subcategories.id')->order_by('skills_and_subcategories.display_order, skills_and_subcategories.name')->get('skills_and_subcategories')->result();
     $data['current'] = 'freelance';
-    $data['skills'] = $skills;
+    $data['split_point'] = ceil(sizeof($skills) / 3);  //The amount of skills in each column.
+    $data['skills'] = array("Graphic Design" => $skills);
     $data['view'] = 'scalable-content/skills';
     $data['assets'] = get_assets('scalable-content/skills');
-    $data['page_title'] = 'Browse Freelancers &amp; Projects by Skill';
-    $data['page_description'] = 'Browse Freelance Projects from over 250 categories, including Logo Design, Website Design, Blog Writing, Data Entry - and many more.';
+    $data['page_title'] = 'Browse Designers &amp; Projects by Skill';
+    $data['page_description'] = 'Browse Design Projects from over 50 categories, including Logo Design, Website Design, Book Cover Design, Business Card Design - and many more.';
     $data['skillsPerRow'] = 7;
     $this->load->view('includes/main', $data);
   }
 
+  /**
+  * The SEO contest pages, shows the page based on the url fragment in $name
+  */
+  public function contestPage($name = null)
+  {
+    $this->load->helper('project_posting');
+    $this->load->model('project', 'project', true);
+    $this->load->model('entry', 'entry', true);
+
+    $contest_data = $this->db->where('url_fragment', $name)->get('seo_contest')->row();
+
+    if(empty($contest_data))
+      show_404();
+
+    if(!empty($contest_data->geographic))
+      $data['geographic'] = $contest_data->geographic;
+    if(!empty($contest_data->niche_id))
+      $data['niche'] = $this->db->select('niche_name')->where('id', $contest_data->niche_id)->get('mkt_metadata_niches')->row()->niche_name;
+    if(!empty($contest_data->contest_type_id))
+      $data['type'] = $this->db->select('name')->where('id', $contest_data->contest_type_id)->get('dt_project_types')->row()->name;
+
+    for ($i=1; $i <= 5; $i++) {
+      if(!empty($contest_data->{'c'.$i}))
+        $main_contests[] = intval($contest_data->{'c'.$i});
+      if(!empty($contest_data->{'b'.$i}))
+        $contests[] = intval($contest_data->{'b'.$i});
+    }
+
+    $data['main_contests'] = $main_contests;
+
+    if(!empty($contests))
+      $data['contests'] = $contests;
+
+
+    if(!empty($contest_data->geographic))
+      $filter[] = 'geographic = "'.$contest_data->geographic.'"';
+    if(!empty($contest_data->niche_id))
+      $filter[] = 'niche_id = '.$contest_data->niche_id;
+
+    /* assuming filter does not need to be escaped. favour pages that have at least 2 matching contests*/
+    $data['keywords'] = $this->db->where('c1 !=', $contest_data->c1)->where('id != '.$contest_data->id.( empty($filter) ? '' : ' AND ('.implode(' OR ', $filter).')'))->order_by('c2', 'desc')->limit(20)->get('seo_contest')->result();
+    if(count($data['keywords']) < 20)
+      $data['keywords'] = array_merge($data['keywords'], $this->db->where(array('c1 !=' => $contest_data->c1, 'id !=' => $contest_data->id, 'contest_type_id' => $contest_data->contest_type_id))->order_by('c2', 'desc')->limit(20-count($data['keywords']))->get('seo_contest')->result());
+
+    $data['contestObject'] = $this->project;
+    $data['entryObject'] = $this->entry;
+
+    $data['category'] = (empty($data['geographic']) ? '' : ' '.ucwords($data['geographic'])).(empty($data['niche']) ? '' : ' '.ucwords($data['niche'])).(empty($data['type']) ? '' : ' '.ucwords($data['type']));
+
+    $data['view'] = 'scalable-content/contest-page';
+    $data['assets'] = get_assets('scalable-content/contestPage');
+    $data['page_title'] = (empty($data['niche']) ? '' : ucwords($data['niche']).' ').(empty($data['type']) ? '' : ucwords($data['type']).' ').'Design'.(empty($data['geographic']) ? '' : ' in '.ucwords($data['geographic']));
+    $data['page_description'] = 'Need a '.(empty($data['niche']) ? '' : ucwords($data['niche']).' ').'logo, website or graphic design? HiretheWorld is the #1 solution for affordable '.$data['page_title'].'! Money back guarantee!';
+    $this->load->view('includes/main', $data);
+  }
 
   /**
   * Outputs a Landing Page for a Skill or SEO keywords
@@ -67,12 +120,12 @@ class Scalable_content extends CI_Controller {
     $this->load->model('skill', 'skill', true);
     $this->load->model('peoplefilter');
     $this->load->helper('miniprofile');
-	$this->load->helper('project_posting');
+  $this->load->helper('project_posting');
 
     if($type === 'keyword')
       $keyword = $this->db->select('id')->where('text', str_replace('_', '-',str_replace('-', ' ', $name)))->get('seo_keywords')->row();
     elseif($type === 'skill')
-      $keyword = $this->db->select('id')->where('skill_url', $name)->get('skills_and_subcategories')->row();
+      $keyword = $this->db->select('id, category_id')->where('skill_url', $name)->get('skills_and_subcategories')->row();
     elseif($type === 'niche') {
       $keyword = $this->db->select('id, category_id')->where('niche_url', $name)->get('mkt_metadata_niches')->row();
       $niche_category =  $this->category->read($keyword->category_id);
@@ -83,9 +136,12 @@ class Scalable_content extends CI_Controller {
       return;
     } else {
       $id = $keyword->id;
+      //send all non design skill pages to a 404
+      if($type === 'skill' && !empty($keyword->category_id) && $keyword->category_id != 25)
+        show_404();
     }
 
-    $jobWhere = 'status NOT IN (1,3) AND deleted = 0 AND private = 0 AND fr_jobs.id NOT IN(SELECT source_id FROM projects_features WHERE site = 3 AND feature_id = 18)';
+    $jobWhere = 'status NOT IN (1,3) AND deleted = 0 AND private = 0 AND fr_jobs.id NOT IN(SELECT source_id FROM projects_features WHERE site = 3 AND feature_id = 18) AND fr_jobs.category_id = 25';
     $jobOrder = 'status desc, publish_date desc';
 
     if($type === 'skill') {
@@ -201,7 +257,7 @@ class Scalable_content extends CI_Controller {
 
     if ($type === 'niche')
     {
-      $this->db->select('DISTINCT users.id AS user_id', false)->join('users', 'mkt_metadata_source_id = users.id')->where(array('mkt_metadata_type_id' => 3, 'mkt_metadata_niche_id' => $id))->where('users.private', 0)->order_by('users.rating_provider desc, profile_completeness desc')->from('mkt_metadata_all_niches');
+      $this->db->select('DISTINCT users.id AS user_id', false)->join('users', 'mkt_metadata_source_id = users.id')->where(array('mkt_metadata_type_id' => 3, 'mkt_metadata_niche_id' => $id))->where('users.private', 0)->from('mkt_metadata_all_niches');
 
       $bp_sort = $this->load->model_temp('bp_sort', true);
       $bp_sort->initProfile('overall');
@@ -289,7 +345,7 @@ class Scalable_content extends CI_Controller {
     }
 
     // If there is a custom title or description, use those
-    $freelancer_title = (!empty($data['freelancer_title']) ? $data['freelancer_title'] : ucwords($keyword->text).' Freelancers');
+    $freelancer_title = (!empty($data['freelancer_title']) ? $data['freelancer_title'] : ucwords($keyword->text).' Designers');
 
     // temporarily unset $userCount so that we get the total number of
     // freelancers

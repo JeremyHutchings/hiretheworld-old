@@ -59,7 +59,7 @@ class ProjectFilter extends BaseModel
   {
     /*Checks if all categories is checked, and if it is, loads the skills, if any, in the all categories skill box
     * Otherwise, iterates through list of categories selected and if they have skills selected, add the skills to the skill list
-    * and if no skills are selected, add the category to the category list. Then do a where category in category list OR skills in skill list. 
+    * and if no skills are selected, add the category to the category list. Then do a where category in category list OR skills in skill list.
     * This is so, when you select a category box and pick skills, it no longer adds every user with skills in that category anymore */
     if(!empty($this->categories))
     {
@@ -131,7 +131,7 @@ class ProjectFilter extends BaseModel
       $this->db->where('(('.$min_budget.' AND '.$max_budget.') OR project_amount IS NULL)');
     elseif(!empty($min_budget))
       $this->db->where('('.$min_budget.' OR project_amount IS NULL)');
-    elseif(!empty($max_budget)) 
+    elseif(!empty($max_budget))
       $this->db->where('('.$max_budget.' OR project_amount IS NULL)');
 
     if(!empty($this->status))
@@ -276,16 +276,16 @@ class ProjectFilter extends BaseModel
         $this->contest_types = json_encode(array('design' => 'design'));
         break;
       case 'FREELANCE':
-        $this->categories = json_encode(array('all' => 'all'));
+        $this->categories = json_encode(array('25' => '25'));
         break;
       case 'OPEN':
-        $this->categories = json_encode(array('all' => 'all'));
+        $this->categories = json_encode(array('25' => '25'));
         $this->contest_types = json_encode(array('design' => 'design'));
         $this->status = json_encode(array('2' => '2', '4' => '4'));
         break;
       default:
         $this->name = 'ALL';
-        $this->categories = json_encode(array('all' => 'all'));
+        $this->categories = json_encode(array('25' => '25'));
         $this->contest_types = json_encode(array('design' => 'design'));
         break;
     }
@@ -305,7 +305,7 @@ class ProjectFilter extends BaseModel
   {
     if(!empty($post['all_categories']))
     {
-      $this->categories = json_encode(array('all' => 'all'));
+      $this->categories = json_encode(array('25' => '25'));
       if(!empty($post['all_skills']))
       {
         foreach ($post['all_skills'] as $skill_id) {
@@ -427,7 +427,7 @@ class ProjectFilter extends BaseModel
       $freelanceCategories = json_decode($userFilter->subcategory_list_freelance, true);
       if(isset($freelanceCategories[0]))
       {
-        $this->categories = json_encode(array('all' => 'all'));
+        $this->categories = json_encode(array('25' => '25'));
       }
       elseif(!empty($freelanceCategories))
       {

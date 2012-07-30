@@ -344,7 +344,7 @@
       <div class="foot">
         <div class="bluetext"><a href="<?= site_url('freelance/jobs/mine/active') ?>" class="bluelink">View All</a></div>
         <span class="divide"></span>
-        <div class="bluetext"><a href="<?= site_url('freelance/jobs/create/') ?>" class="bluelink"> Post a New Project</a></div>
+        <div class="bluetext"><a href="<?= site_url('start-a-design-project') ?>" class="bluelink"> Post a New Project</a></div>
       </div>
     </div>
     <? endif ?>
@@ -607,7 +607,7 @@
     <? $this->load->view('announcements/announcement-widget') ?>
     <? if( $this->auth_user->isProvider() && empty($this->auth_user->vo_last_update) ): ?>
       <div class="span-5 last virtual-office">
-        Download the HiretheWorld<br/><a href="<?=site_url('tools') ?>">Virtual Office</a> application
+        Download the HiretheWorld<br/><a href="<?=site_url('tools') ?>">Virtual Design Studio</a> application
       </div>
     <? endif ?>
   </div>

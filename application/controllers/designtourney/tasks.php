@@ -12,18 +12,18 @@ class Tasks extends CI_Controller {
     parent::__construct();
     $this->config->setSite('designtourney');
     $this->load->helper('email');
+    $this->load->helper('script_auth');
+    script_auth();
+
     ini_set('memory_limit', '256M');
   }
 
   function contestEnded( $verification = null )
   {
-    // UPC code of crystal light.
-    if( $verification != '6810006839' )
-      return;
     $this->load->model('project', 'project', true);
     $this->load->model('dt_user', 'user', true);
-    $start_time = date( 'Y-m-d H:i:s', strtotime('-1 hour') );
-    $end_time = date( 'Y-m-d H:i:s');
+    $start_time = dbtime(strtotime('-1 hour') );
+    $end_time = dbtime();
     $projects = $this->project->get( array('status'=>project::$_STATUS['Open']) );
     $processed_objects = 0;
     foreach( $projects as $project )
@@ -47,10 +47,6 @@ class Tasks extends CI_Controller {
    */
   function processComplete($verification = null)
   {
-    // UPC code of crystal light.
-    if( $verification != '6810006839' )
-      return;
-
     $this->load->model('project', 'project', true);
     $this->load->model('ProjectWinner', 'projectWinner', true);
     $this->load->model('dt_user', 'user', true);
@@ -101,9 +97,6 @@ class Tasks extends CI_Controller {
    */
   function processNewEntries($verification = null)
   {
-    if($verification != '6810006839')
-      return;
-
     $this->load->helper('email');
     $this->load->model(array('HTW_User', 'Subscription', 'SystemLog', 'project', 'notification'));
 
@@ -145,9 +138,6 @@ class Tasks extends CI_Controller {
    */
   function processFirstEntry($verification = null)
   {
-    if($verification != '6810006839')
-      return;
-
     $this->load->helper('email');
     $this->load->model(array('HTW_User', 'Subscription', 'SystemLog', 'project', 'notification'));
 
@@ -193,9 +183,6 @@ class Tasks extends CI_Controller {
    */
   function processFeedbackReminder($verification = null)
   {
-    if($verification != '6810006839')
-      return;
-
     $this->load->helper('email');
     $this->load->model(array('HTW_User', 'Subscription', 'SystemLog', 'project', 'notification'));
 
@@ -243,9 +230,6 @@ class Tasks extends CI_Controller {
    */
   function processExtensionReminder($verification = null)
   {
-    if($verification != '6810006839')
-      return;
-
     $this->load->helper('email');
     $this->load->model(array('HTW_User', 'Subscription', 'SystemLog', 'project', 'notification'));
 
@@ -290,9 +274,6 @@ class Tasks extends CI_Controller {
 
   function processUploadReminder($verification = null)
   {
-    if($verification != '6810006839')
-      return;
-
     $this->load->helper('email');
     $this->load->model(array('HTW_User', 'Subscription', 'SystemLog', 'project', 'notification'));
 
@@ -362,9 +343,6 @@ class Tasks extends CI_Controller {
    */
   function processHotOrNotReminder($verification = null)
   {
-    if($verification != '6810006839')
-      return;
-
     $this->load->helper(array('email', 'date', 'share'));
     $this->load->model(array('HTW_User', 'Subscription', 'SystemLog', 'project', 'notification'));
 
@@ -394,6 +372,234 @@ class Tasks extends CI_Controller {
     }
 
     sendCronEmail(__FUNCTION__, $processed_contests);
+  }
+
+  private function createContestMetadata()
+ {
+    $this->db->query('DROP TABLE IF EXISTS contest_metadata');
+    $this->db->query('CREATE TEMPORARY TABLE contest_metadata (
+                        `id` INT(11) NOT NULL AUTO_INCREMENT,
+                        `contest_id` INT(11) NOT NULL,
+                        `geographic` VARCHAR(255) DEFAULT NULL,
+                        `niche_id` INT(11) DEFAULT NULL,
+                        `contest_type_id` INT(11) DEFAULT NULL,
+                        PRIMARY KEY (`id`)
+                      )');
+
+    $this->db->query('INSERT INTO contest_metadata (contest_id, geographic, niche_id, contest_type_id)
+    SELECT DISTINCT dt_projects.id, LOWER(countries.name), mkt_metadata_niches.id, dt_project_types.id FROM mkt_metadata_niches
+    JOIN mkt_metadata_all_niches ON mkt_metadata_niches.id = mkt_metadata_all_niches.mkt_metadata_niche_id AND mkt_metadata_all_niches.mkt_metadata_type_id = 1
+    JOIN dt_projects ON mkt_metadata_all_niches.mkt_metadata_source_id = dt_projects.id
+    JOIN dt_project_types ON dt_projects.project_type_id = dt_project_types.id
+    JOIN addresses ON dt_projects.owner_id = addresses.user_id
+    JOIN countries ON addresses.country_id = countries.id');
+
+    $this->db->query('INSERT INTO contest_metadata (contest_id, geographic, niche_id, contest_type_id)
+    SELECT DISTINCT dt_projects.id, LOWER(provinces.name), mkt_metadata_niches.id, dt_project_types.id FROM mkt_metadata_niches
+    JOIN mkt_metadata_all_niches ON mkt_metadata_niches.id = mkt_metadata_all_niches.mkt_metadata_niche_id AND mkt_metadata_all_niches.mkt_metadata_type_id = 1
+    JOIN dt_projects ON mkt_metadata_all_niches.mkt_metadata_source_id = dt_projects.id
+    JOIN dt_project_types ON dt_projects.project_type_id = dt_project_types.id
+    JOIN addresses ON dt_projects.owner_id = addresses.user_id
+    JOIN provinces ON addresses.state = provinces.code
+    WHERE state IS NOT NULL AND state != "--" AND addresses.country_id IN (39, 233)');
+
+    $this->db->query('INSERT INTO contest_metadata (contest_id, geographic, niche_id, contest_type_id)
+    SELECT DISTINCT dt_projects.id, LOWER(addresses.state), mkt_metadata_niches.id, dt_project_types.id FROM mkt_metadata_niches
+    JOIN mkt_metadata_all_niches ON mkt_metadata_niches.id = mkt_metadata_all_niches.mkt_metadata_niche_id AND mkt_metadata_all_niches.mkt_metadata_type_id = 1
+    JOIN dt_projects ON mkt_metadata_all_niches.mkt_metadata_source_id = dt_projects.id
+    JOIN dt_project_types ON dt_projects.project_type_id = dt_project_types.id
+    JOIN addresses ON dt_projects.owner_id = addresses.user_id
+    WHERE state IS NOT NULL AND state != "--" AND addresses.country_id NOT IN (39, 233)');
+
+    $this->db->query('INSERT INTO contest_metadata (contest_id, geographic, niche_id, contest_type_id)
+    SELECT DISTINCT dt_projects.id, LOWER(addresses.city), mkt_metadata_niches.id, dt_project_types.id FROM mkt_metadata_niches
+    JOIN mkt_metadata_all_niches ON mkt_metadata_niches.id = mkt_metadata_all_niches.mkt_metadata_niche_id AND mkt_metadata_all_niches.mkt_metadata_type_id = 1
+    JOIN dt_projects ON mkt_metadata_all_niches.mkt_metadata_source_id = dt_projects.id
+    JOIN dt_project_types ON dt_projects.project_type_id = dt_project_types.id
+    JOIN addresses ON dt_projects.owner_id = addresses.user_id
+    WHERE city IS NOT NULL');
+ }
+
+ public function addNewContestPages($verification =  null)
+ {
+    $this->createContestMetadata();
+
+    $contests = $this->db->query('SELECT contest_id, niche_id, niche_url, contest_type_id, type_url, geographic FROM contest_metadata
+      JOIN mkt_metadata_niches ON niche_id = mkt_metadata_niches.id
+      JOIN dt_project_types ON contest_type_id = dt_project_types.id
+      WHERE contest_id NOT IN
+            (SELECT c1 AS contest FROM seo_contest WHERE c1 IS NOT NULL
+            UNION ALL
+            SELECT c2 AS contest FROM seo_contest WHERE c2 IS NOT NULL
+            UNION ALL
+            SELECT c3 AS contest FROM seo_contest WHERE c3 IS NOT NULL
+            UNION ALL
+            SELECT c4 AS contest FROM seo_contest WHERE c4 IS NOT NULL
+            UNION ALL
+            SELECT c5 AS contest FROM seo_contest WHERE c5 IS NOT NULL
+            UNION ALL
+            SELECT b1 AS contest FROM seo_contest WHERE b1 IS NOT NULL
+            UNION ALL
+            SELECT b2 AS contest FROM seo_contest WHERE b2 IS NOT NULL
+            UNION ALL
+            SELECT b3 AS contest FROM seo_contest WHERE b3 IS NOT NULL
+            UNION ALL
+            SELECT b4 AS contest FROM seo_contest WHERE b4 IS NOT NULL
+            UNION ALL
+            SELECT b5 AS contest FROM seo_contest WHERE b5 IS NOT NULL)')->result();
+
+    $page_data = array();
+    foreach ($contests as $contest) {
+      if(!empty($contest->geographic) && !empty($contest->contest_type_id))
+      {
+        //Geographic niche contest_type
+        if(!empty($contest->niche_id))
+        {
+          $url = str_replace(array(' ', '/'), array('-'), strtolower($contest->geographic)).'_'.$contest->niche_url.'_'.$contest->type_url;
+          $page_data[$url]['geographic'] = $contest->geographic;
+          $page_data[$url]['niche_id'] = $contest->niche_id;
+          $page_data[$url]['contest_type_id'] = $contest->contest_type_id;
+          $page_data[$url]['contests'][$contest->contest_id] = $contest->contest_id;
+        }
+
+        //Geographic contest_type
+        $url = str_replace(array(' ', '/'), array('-'), strtolower($contest->geographic)).'_'.$contest->type_url;
+        $page_data[$url]['geographic'] = $contest->geographic;
+        $page_data[$url]['contest_type_id'] = $contest->contest_type_id;
+        $page_data[$url]['contests'][$contest->contest_id] = $contest->contest_id;
+      }
+
+      //niche contest_type
+      if(!empty($contest->niche_id) && !empty($contest->contest_type_id))
+      {
+        $url = $contest->niche_url.'_'.$contest->type_url;
+        $page_data[$url]['niche_id'] = $contest->niche_id;
+        $page_data[$url]['contest_type_id'] = $contest->contest_type_id;
+        $page_data[$url]['contests'][$contest->contest_id] = $contest->contest_id;
+      }
+    }
+
+    foreach ($page_data as $url => $page)
+    {
+      $existing_page = $this->db->where('url_fragment', $url)->get('seo_contest')->row();
+      if(!empty($existing_page))
+      {
+        foreach ($page['contests'] as $contest)
+        {
+          for ($j=1; $j <= 5 ; $j++)
+          {
+            if(empty($existing_page->{'c'.$j}))
+            {
+              $this->db->where('id', $existing_page->id)->update('seo_contest', array('c'.$j => $contest));
+              break;
+            }
+          }
+        }
+      }
+      else
+      {
+        $data = array('url_fragment' => $url);
+        if(!empty($page['geographic']))
+          $data['geographic'] = $page['geographic'];
+        if(!empty($page['niche_id']))
+          $data['niche_id'] = $page['niche_id'];
+        if(!empty($page['contest_type_id']))
+          $data['contest_type_id'] = $page['contest_type_id'];
+
+        $contests = array_keys($page['contests']);
+        $contest_count = min(count($contests), 5);
+        for ($i=0; $i < $contest_count; $i++)
+        {
+          $data['c'.($i+1)] = $contests[$i];
+        }
+
+        $this->db->insert('seo_contest', $data);
+      }
+    }
+
+    $this->db->query('DROP TABLE IF EXISTS contest_metadata');
+ }
+
+ public function backfillNewContestPages($verification =  null)
+  {
+    $this->createContestMetadata();
+
+    $pages = $this->db->select('id')->where('b1 IS NULL AND b2 IS NULL AND b3 IS NULL AND b4 IS NULL AND b5 is NULL')->get('seo_contest')->result();
+    foreach ($pages as $page) {
+      $page = $this->db->where('id', $page->id)->get('seo_contest')->row();
+      $this->db->query('DROP TABLE IF EXISTS tmp_contest_weights');
+      $this->db->query('CREATE TEMPORARY TABLE tmp_contest_weights (
+        `contest_id` INT(11) NOT NULL,
+        `desireability` FLOAT DEFAULT NULL,
+        PRIMARY KEY (`contest_id`)
+      )');
+
+      $this->db->query('INSERT INTO tmp_contest_weights (contest_id, desireability)
+      SELECT contest, 1/COUNT(*) AS weight FROM
+      (SELECT c1 AS contest FROM seo_contest WHERE c1 IS NOT NULL
+      UNION ALL
+      SELECT c2 AS contest FROM seo_contest WHERE c2 IS NOT NULL
+      UNION ALL
+      SELECT c3 AS contest FROM seo_contest WHERE c3 IS NOT NULL
+      UNION ALL
+      SELECT c4 AS contest FROM seo_contest WHERE c4 IS NOT NULL
+      UNION ALL
+      SELECT c5 AS contest FROM seo_contest WHERE c5 IS NOT NULL
+      UNION ALL
+      SELECT b1 AS contest FROM seo_contest WHERE b1 IS NOT NULL
+      UNION ALL
+      SELECT b2 AS contest FROM seo_contest WHERE b2 IS NOT NULL
+      UNION ALL
+      SELECT b3 AS contest FROM seo_contest WHERE b3 IS NOT NULL
+      UNION ALL
+      SELECT b4 AS contest FROM seo_contest WHERE b4 IS NOT NULL
+      UNION ALL
+      SELECT b5 AS contest FROM seo_contest WHERE b5 IS NOT NULL
+      UNION ALL
+      SELECT DISTINCT contest_id AS contest FROM contest_metadata) AS sc
+      GROUP BY 1');
+
+      $contests =  array_filter(array($page->c1, $page->c2, $page->c3, $page->c4, $page->c5));
+      $geo_locations = $this->db->select('geographic')->where_in('contest_id', $contests)->get('contest_metadata')->result();
+      foreach ( $geo_locations as $location) {
+        $geographic[] = '"'.$location->geographic.'"';
+      }
+
+      $this->db->query('DELETE FROM tmp_contest_weights WHERE contest_id IN ('.implode(',', $contests).')');;
+
+      if(!empty($page->geographic) && !empty($page->niche_id))
+        $this->db->query('UPDATE tmp_contest_weights SET desireability = 7*desireability WHERE contest_id IN
+          (SELECT contest_id FROM contest_metadata WHERE geographic IN ('.implode(',', $geographic).') AND niche_id = '.$page->niche_id.')');
+
+      if(!empty($page->contest_type_id) && !empty($page->niche_id))
+        $this->db->query('UPDATE tmp_contest_weights SET desireability = 6*desireability WHERE contest_id IN
+          (SELECT contest_id FROM contest_metadata WHERE niche_id = '.$page->niche_id.' AND contest_type_id = '.$page->contest_type_id.')');
+
+      if(!empty($page->niche_id))
+        $this->db->query('UPDATE tmp_contest_weights SET desireability = 5*desireability WHERE contest_id IN
+          (SELECT contest_id FROM contest_metadata WHERE niche_id = '.$page->niche_id.')');
+
+      if(!empty($page->contest_type_id) && !empty($page->geographic))
+        $this->db->query('UPDATE tmp_contest_weights SET desireability = 4*desireability WHERE contest_id IN
+          (SELECT contest_id FROM contest_metadata WHERE geographic IN ('.implode(',', $geographic).') AND contest_type_id = '.$page->contest_type_id.')');
+
+      if(!empty($page->geographic))
+        $this->db->query('UPDATE tmp_contest_weights SET desireability = 3*desireability WHERE contest_id IN
+          (SELECT contest_id FROM contest_metadata WHERE geographic IN ('.implode(',', $geographic).'))');
+
+      if(!empty($page->contest_type_id))
+        $this->db->query('UPDATE tmp_contest_weights SET desireability = 2*desireability WHERE contest_id IN
+          (SELECT contest_id FROM contest_metadata WHERE contest_type_id = '.$page->contest_type_id.')');
+
+      $most_desirable = $this->db->select('contest_id')->order_by('desireability', 'DESC')->limit(5)->get('tmp_contest_weights')->result();
+
+      foreach ($most_desirable as $index => $contest) {
+        $this->db->where('id', $page->id)->update('seo_contest', array('b'.($index+1) => $contest->contest_id));
+      }
+
+      $this->db->query('DROP TABLE IF EXISTS tmp_contest_weights');
+    }
+    $this->db->query('DROP TABLE IF EXISTS contest_metadata');
   }
 
 }

@@ -179,9 +179,9 @@ if (!class_exists("ApiError", FALSE)) {
  * Indicates that this instance is a subtype of ApiError.
  * Although this field is returned in the response, it is ignored on input
  * and cannot be selected. Specify xsi:type instead.
- * 
- * 
- * 
+ *
+ *
+ *
  * Indicates that this instance is a subtype of ApiError.
  * Although this field is returned in the response, it is ignored on input
  * and cannot be selected. Specify xsi:type instead.
@@ -275,9 +275,9 @@ if (!class_exists("ApplicationException", FALSE)) {
  * Indicates that this instance is a subtype of ApplicationException.
  * Although this field is returned in the response, it is ignored on input
  * and cannot be selected. Specify xsi:type instead.
- * 
- * 
- * 
+ *
+ *
+ *
  * Indicates that this instance is a subtype of ApiError.
  * Although this field is returned in the response, it is ignored on input
  * and cannot be selected. Specify xsi:type instead.
@@ -355,9 +355,9 @@ class ApplicationException {
 if (!class_exists("Operation", FALSE)) {
 /**
  * <span class="constraint Required">This field is required and should not be {@code null}.</span>
- * 
- * 
- * 
+ *
+ *
+ *
  * Indicates that this instance is a subtype of ApiError.
  * Although this field is returned in the response, it is ignored on input
  * and cannot be selected. Specify xsi:type instead.
@@ -795,9 +795,9 @@ class RequiredErrorReason {
 if (!class_exists("SizeLimitErrorReason", FALSE)) {
 /**
  * <span class="constraint Rejected">Used for return value only. An enumeration could not be processed, typically due to incompatibility with your WSDL version.</span>
- * 
- * 
- * 
+ *
+ *
+ *
  * Indicates that this instance is a subtype of ApiError.
  * Although this field is returned in the response, it is ignored on input
  * and cannot be selected. Specify xsi:type instead.
@@ -858,7 +858,7 @@ class StringLengthErrorReason {
 
 if (!class_exists("CreateAccountError", FALSE)) {
 /**
- * 
+ *
  * @package GoogleApiAdsAdWords
  * @subpackage v201109
  */
@@ -1012,7 +1012,7 @@ class CreateAccountOperation extends Operation {
 
 if (!class_exists("CreateAccountErrorReason", FALSE)) {
 /**
- * 
+ *
  * @package GoogleApiAdsAdWords
  * @subpackage v201109
  */
@@ -1044,9 +1044,9 @@ if (!class_exists("CreateAccountServiceMutate", FALSE)) {
  * <span class="constraint NotEmpty">This field must contain at least one element.</span>
  * <span class="constraint Required">This field is required and should not be {@code null}.</span>
  * <span class="constraint SupportedOperators">The following {@link Operator}s are supported: ADD.</span>
- * 
- * 
- * 
+ *
+ *
+ *
  * Creates new AdWords accounts linked to the manager specified in the request.
  * @param operations
  * @return the newly-created Accounts.
@@ -1085,7 +1085,7 @@ class CreateAccountServiceMutate {
 
 if (!class_exists("CreateAccountServiceMutateResponse", FALSE)) {
 /**
- * 
+ *
  * @package GoogleApiAdsAdWords
  * @subpackage v201109
  */
@@ -1790,9 +1790,9 @@ class CreateAccountService extends AdWordsSoapClient {
    * <span class="constraint NotEmpty">This field must contain at least one element.</span>
    * <span class="constraint Required">This field is required and should not be {@code null}.</span>
    * <span class="constraint SupportedOperators">The following {@link Operator}s are supported: ADD.</span>
-   * 
-   * 
-   * 
+   *
+   *
+   *
    * Creates new AdWords accounts linked to the manager specified in the request.
    * @param operations
    * @return the newly-created Accounts.

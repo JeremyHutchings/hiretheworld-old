@@ -46,16 +46,16 @@
  * @package dompdf
  */
 class Table_Cell_Frame_Decorator extends Block_Frame_Decorator {
-  
+
   protected $_resolved_borders;
   protected $_content_height;
-  
+
   //........................................................................
 
   function __construct(Frame $frame, DOMPDF $dompdf) {
     parent::__construct($frame, $dompdf);
     $this->_resolved_borders = array();
-    $this->_content_height = 0;    
+    $this->_content_height = 0;
   }
 
   //........................................................................
@@ -64,9 +64,9 @@ class Table_Cell_Frame_Decorator extends Block_Frame_Decorator {
     parent::reset();
     $this->_resolved_borders = array();
     $this->_content_height = 0;
-    $this->_frame->reset();    
+    $this->_frame->reset();
   }
-  
+
   function get_content_height() {
     return $this->_content_height;
   }
@@ -74,7 +74,7 @@ class Table_Cell_Frame_Decorator extends Block_Frame_Decorator {
   function set_content_height($height) {
     $this->_content_height = $height;
   }
-  
+
   function set_cell_height($height) {
     $style = $this->get_style();
     $v_space = $style->length_in_pt(array($style->margin_top,
@@ -85,7 +85,7 @@ class Table_Cell_Frame_Decorator extends Block_Frame_Decorator {
                                           $style->margin_bottom),
                                     $style->width);
 
-    $new_height = $height - $v_space;    
+    $new_height = $height - $v_space;
     $style->height = $new_height;
 
     if ( $new_height > $this->_content_height ) {
@@ -97,7 +97,7 @@ class Table_Cell_Frame_Decorator extends Block_Frame_Decorator {
       default:
       case "baseline":
         // FIXME: this isn't right
-        
+
       case "top":
         // Don't need to do anything
         return;
@@ -111,17 +111,17 @@ class Table_Cell_Frame_Decorator extends Block_Frame_Decorator {
         break;
 
       }
-   
+
       // Move our children
       foreach ( $this->get_lines() as $i => $line ) {
         foreach ( $line["frames"] as $frame )
           $frame->set_position( null, $frame->get_position("y") + $delta );
       }
    }
-        
+
   }
 
-  function set_resolved_border($side, $border_spec) {    
+  function set_resolved_border($side, $border_spec) {
     $this->_resolved_borders[$side] = $border_spec;
   }
 

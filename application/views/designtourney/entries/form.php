@@ -24,13 +24,13 @@
           <?= form_textarea('description',set_value('description'),'class="char-count help" maxlength="500"') ?>
         </div>
       </div>
-      
+
       <? if(!empty($numberOfEntriesToday) && !$this->project->inLastDay() && !$this->project->extended): ?>
         <div class="span-22 last append-bottom">
           <span>You have made <?= $numberOfEntriesToday ?> entr<?= $numberOfEntriesToday > 1 ? 'ies' : 'y'?> today. You may make another <?= 10-$numberOfEntriesToday ?> entr<?= 10-$numberOfEntriesToday > 1 ? 'ies' : 'y'?> to this contest today.</span>
         </div>
       <? endif ?>
-     
+
       <? // For logo contests, remove the radio button to choose stock images, and replace with 2 checkboxes
          // one for originality and one for no stock images ?>
       <? if (strtolower($project->projectType()->name) == 'logo' ): ?>

@@ -217,7 +217,7 @@ class Message extends BaseModel
     $index = '_file_'.$this->id;
     if( !isset($this->_custom_vars[$index]) )
     {
-      $ci = & get_instance();
+      $ci = &get_instance();
       $file = $ci->load->model_temp('file');
       $file->read( array('source_id' => $this->id, 'type' => $file->type('mf')->id) );
       $this->_custom_vars[$index] = $file;
@@ -232,7 +232,7 @@ class Message extends BaseModel
    */
   public function save()
   {
-    $ci = & get_instance();
+    $ci = &get_instance();
     $user = $ci->load->model_temp('htw_user');
 
     // Check if the sender exists

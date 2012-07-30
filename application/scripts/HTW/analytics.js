@@ -125,6 +125,20 @@ function pushEvent(event, param)
       }
       break;
 
+    // Clicked a Header or Footer Link on the Blog
+    case "Clicked a Blog Link":
+      if(kiss) {
+        _kmq.push(['record', 'Clicked a Link on the Blog (Any Link)', JSON.stringify(param)]);
+      }
+      break;
+
+    // Clicked a Call to Action Link on the Blog
+    case "Clicked a Blog Link CTA":
+      if(kiss) {
+        _kmq.push(['record', 'Clicked a Link on the Blog (Call to Action)', JSON.stringify(param)]);
+      }
+      break;
+
     // Pays us Money
     case "Payment":
       //alert(JSON.stringify(param));

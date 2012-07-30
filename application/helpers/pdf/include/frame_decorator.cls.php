@@ -46,7 +46,7 @@
  * @package dompdf
  */
 abstract class Frame_Decorator extends Frame {
-  
+
   /**
    * The root node of the DOM tree
    *
@@ -74,7 +74,7 @@ abstract class Frame_Decorator extends Frame {
    * @var Frame_Reflower
    */
   protected $_reflower;
-  
+
   /**
    * Reference to the current dompdf instance
    *
@@ -100,12 +100,12 @@ abstract class Frame_Decorator extends Frame {
    * @param bool $recursive if true, call dispose on all children
    */
   function dispose($recursive = false) {
-    
+
     if ( $recursive ) {
       while ( $child = $this->get_first_child() )
         $child->dispose(true);
     }
-    
+
     unset($this->_root);
     $this->_frame->dispose(false);
     unset($this->_frame);
@@ -140,7 +140,7 @@ abstract class Frame_Decorator extends Frame {
     return $deco;
   }
   //........................................................................
-  
+
   // Delegate calls to decorated frame object
   function reset() {
     $this->_frame->reset();
@@ -150,7 +150,7 @@ abstract class Frame_Decorator extends Frame {
       $child->reset();
 
   }
-  
+
   function get_node() { return $this->_frame->get_node(); }
   function get_id() { return $this->_frame->get_id(); }
   function get_style() { return $this->_frame->get_style(); }
@@ -180,11 +180,11 @@ abstract class Frame_Decorator extends Frame {
     $this->_frame->set_position($x, $y);
   }
   function __toString() { return $this->_frame->__toString(); }
-  
+
   function prepend_child(Frame $child, $update_node = true) {
     while ( $child instanceof Frame_Decorator )
       $child = $child->_frame;
-    
+
     $this->_frame->prepend_child($child, $update_node);
   }
 
@@ -211,7 +211,7 @@ abstract class Frame_Decorator extends Frame {
 
     while ( $ref instanceof Frame_Decorator )
       $ref = $ref->_frame;
-    
+
     $this->_frame->insert_child_after($new_child, $ref, $update_node);
   }
 
@@ -221,16 +221,16 @@ abstract class Frame_Decorator extends Frame {
 
     $this->_frame->remove_child($child, $update_node);
   }
-  
+
   //........................................................................
 
   function get_parent() {
 
     $p = $this->_frame->get_parent();
-    
+
     if ( $p && $deco = $p->get_decorator() ) {
       while ( $tmp = $deco->get_decorator() )
-        $deco = $tmp;      
+        $deco = $tmp;
       return $deco;
     } else if ( $p )
       return $p;
@@ -242,7 +242,7 @@ abstract class Frame_Decorator extends Frame {
     $c = $this->_frame->get_first_child();
     if ( $c && $deco = $c->get_decorator() ) {
       while ( $tmp = $deco->get_decorator() )
-        $deco = $tmp;      
+        $deco = $tmp;
       return $deco;
     } else if ( $c )
       return $c;
@@ -254,7 +254,7 @@ abstract class Frame_Decorator extends Frame {
     $c = $this->_frame->get_last_child();
     if ( $c && $deco = $c->get_decorator() ) {
       while ( $tmp = $deco->get_decorator() )
-        $deco = $tmp;      
+        $deco = $tmp;
       return $deco;
     } else if ( $c )
       return $c;
@@ -266,19 +266,19 @@ abstract class Frame_Decorator extends Frame {
     $s = $this->_frame->get_prev_sibling();
     if ( $s && $deco = $s->get_decorator() ) {
       while ( $tmp = $deco->get_decorator() )
-        $deco = $tmp;      
+        $deco = $tmp;
       return $deco;
     } else if ( $s )
       return $s;
     else
       return null;
   }
-  
+
   function get_next_sibling() {
     $s = $this->_frame->get_next_sibling();
     if ( $s && $deco = $s->get_decorator() ) {
       while ( $tmp = $deco->get_decorator() )
-        $deco = $tmp;      
+        $deco = $tmp;
       return $deco;
     } else if ( $s )
       return $s;
@@ -293,7 +293,7 @@ abstract class Frame_Decorator extends Frame {
   function get_subtree() {
     return new FrameTreeList($this);
   }
-  
+
   //........................................................................
 
   function set_positioner(Positioner $posn) {
@@ -301,7 +301,7 @@ abstract class Frame_Decorator extends Frame {
     if ( $this->_frame instanceof Frame_Decorator )
       $this->_frame->set_positioner($posn);
   }
-  
+
   //........................................................................
 
   function set_reflower(Frame_Reflower $reflower) {
@@ -309,26 +309,26 @@ abstract class Frame_Decorator extends Frame {
     if ( $this->_frame instanceof Frame_Decorator )
       $this->_frame->set_reflower( $reflower );
   }
-  
+
   function get_reflower() { return $this->_reflower; }
-  
+
   //........................................................................
-  
+
   function set_root(Frame $root) {
     $this->_root = $root;
       if ( $this->_frame instanceof Frame_Decorator )
         $this->_frame->set_root($root);
   }
-  
+
   function get_root() { return $this->_root; }
-  
+
   //........................................................................
 
   function find_block_parent() {
 
     // Find our nearest block level parent
     $p = $this->get_parent();
-    
+
     while ( $p ) {
       if ( in_array($p->get_style()->display, Style::$BLOCK_TYPES) )
         break;
@@ -356,7 +356,7 @@ abstract class Frame_Decorator extends Frame {
       $this->get_parent()->split($this);
       return;
     }
-    
+
     if ( $child->get_parent() !== $this )
       throw new DOMPDF_Exception("Unable to split: frame is not a child of this one.");
 
@@ -367,7 +367,7 @@ abstract class Frame_Decorator extends Frame {
     // Add $frame and all following siblings to the new split node
     $iter = $child;
     while ($iter) {
-      $frame = $iter;      
+      $frame = $iter;
       $iter = $iter->get_next_sibling();
       $frame->reset();
       $split->append_child($frame);
@@ -379,7 +379,7 @@ abstract class Frame_Decorator extends Frame {
   //........................................................................
 
   final function position() { $this->_positioner->position();  }
-  
+
   final function reflow() {
     // Uncomment this to see the frames before they're laid out, instead of
     // during rendering.
@@ -388,7 +388,7 @@ abstract class Frame_Decorator extends Frame {
   }
 
   final function get_min_max_width() { return $this->get_reflower()->get_min_max_width(); }
-  
+
   //........................................................................
 
 

@@ -65,7 +65,7 @@
     <span class="<?= $job->getStatusIcon() ?> icon-right status right">
     <? if( $job->is('pending') ): ?>
       <a href="#" class="pending-project">Project Posting is <?= $job->status() ?></a>
-      <div class = "prepend-small span-6 hidden pending-content"> Your project posting is currently being reviewed to ensure it meets our <a href="http://hiretheworld.zendesk.com/entries/20704772-the-job-moderation-process" target="HiretheWorld Help Centre">quality standards</a>. Once your project has been approved, it will appear on the <a href=<?= site_url('browse/projects/OPEN') ?> target="_blank">Find Work</a> page. Should your project require any changes before being approved, we'll contact you.</div>
+      <div class = "prepend-small span-6 hidden pending-content"> Your project posting is currently being reviewed to ensure it meets our <a href="http://hiretheworld.zendesk.com/entries/20704772-the-job-moderation-process" target="HiretheWorld Help Centre">quality standards</a>. Once your project has been approved, it will appear on the <a href=<?= site_url('browse/projects/OPEN') ?> target="_blank">Find Design Work</a> page. Should your project require any changes before being approved, we'll contact you.</div>
     <? elseif( $this->auth_user->loggedIn() ) : ?>
       Project Posting is <?= $job->status();?>
     <?endif?>
@@ -86,17 +86,19 @@
 
   <? // STATUS-BAR ?>
   <div id="status-bar"  class="frame toolbar grey span-24 append-bottom">
+    <div class="disabled-edit-help hidden">We are currently transitioning to offering design related projects only, if you need to edit this posting, please <a href="<?=site_url('contact-us')?>">contact us</a>!</div>
     <? if( $this->auth_user->owns($job) ): ?>
       <ul class="links right">
         <? if( $job->is('draft') ): ?>
-          <li><a href="<?= site_url('freelance/jobs/edit/'.$job->id) ?>" class="icon-edit">Edit Project</a></li>
+          <li><a href="<?= $job->category_id == 25 ? site_url('freelance/jobs/edit/'.$job->id) : '#' ?>" class="icon-edit<?= $job->category_id == 25 ? '' : ' disabled-edit' ?>">Edit Project</a></li>
           <li><a href="<?= site_url('freelance/jobs/delete/'.$job->id) ?>" class="icon-delete">Delete</a></li>
         <? elseif( $job->is('open') or $job->is('pending') ): ?>
-          <li><a href="<?= site_url('freelance/jobs/edit/'.$job->id) ?>" class="icon-edit">Edit Project</a></li>
+          <li><a href="<?= $job->category_id == 25 ? site_url('freelance/jobs/edit/'.$job->id) : '#' ?>" class="icon-edit<?= $job->category_id == 25 ? '' : ' disabled-edit' ?>">Edit Project</a></li>
+
           <?  $budgetType = $job->budgetType();
               if( $budgetType['name'] == 'Highlighted' ):
                 $locked = 'locked';
-                $title = 'You cannot make a highlighted job private.';
+                $title = 'You cannot make a highlighted design project private.';
               else:
                 $locked = 'unlocked';
                 $title = '';
@@ -185,13 +187,13 @@
     <?=form_open('browse/people/'.$job->category()->category_url.'/') ?>
       <?= form_hidden('invite',true) ?>
       <?= form_hidden('skills',json_encode($job->browseSkills())) ?>
-      <a href = "#" class = "action-tab invite">Invite Freelancers</a>
+      <a href = "#" class = "action-tab invite">Invite Designers</a>
     <?=form_close() ?>
   <? endif ?>
 
 <? elseif( !isset($this->applying) and $this->job->allowApplication($this->auth_user) ): ?>
   <a class="action-tab first" href="<?= site_url('freelance/applications/create/'.$job->id) ?>">Apply to this Project</a>
-  <a class="action link small" href="<?= site_url('freelance/jobs/create') ?>">Post Your Own Project</a>
+  <a class="action link small" href="<?= site_url('start-a-design-project') ?>">Post Your Own Design Project</a>
 <? endif ?>
 
 <? if( !isset($this->applying) and $job->candidate($this->auth_user)->allowWithdraw() ): ?>

@@ -40,6 +40,7 @@
           Projects
         </div>
         <div class="filterOptions">
+          <? if (0): // hide for design transition ?>
           <div class="all-categories">
             <?= form_checkbox(array('name' => 'all_categories', 'id' => 'all_categories', 'value' => true, 'checked' => !empty($categoriesFilter['all']))) ?>
             <?= form_label('All Projects', 'all-categories') ?>
@@ -51,9 +52,11 @@
               </select>
             </div>
           </div>
+          <? endif // hide for design transition ?>
           <? foreach ($categories as $category): ?>
             <div class="category-select">
-              <?= form_checkbox(array('name' => 'categories['.$category->id.']', 'id' => 'categories['.$category->id.']', 'value' => true, 'class' => 'category-checkbox', 'checked' => !empty($categoriesFilter[$category->id]))) ?>
+              <? // graphic design is the only skill for now, so tie it to 'all' ?>
+              <?= form_checkbox(array('name' => 'categories['.$category->id.']', 'id' => 'categories['.$category->id.']', 'value' => true, 'class' => 'category-checkbox', 'checked' => !empty($categoriesFilter[$category->id]) || !empty($categoriesFilter['all']))) ?>
               <?= form_label($category->name, 'categories['.$category->id.']', array('class' => 'category-label')) ?>
               <div class="skills-select<?=(empty($categoriesFilter[$category->id]) ? ' hidden' : '')?>">
                 <select class="skills-dropdown" multiple="multiple" name="<?= 'skills['.$category->id.'][]' ?>" data-placeholder="Choose Skills" style="width:170px;">
@@ -64,7 +67,7 @@
               </div>
             </div>
           <? endforeach ?>
-          <h3>Job Type</h3><br/>
+          <h3>Project Type</h3><br/>
           <?= form_dropdown('job_type', $job_types, $filter->job_type) ?>
         </div>
       </div>

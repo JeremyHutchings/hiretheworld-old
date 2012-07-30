@@ -69,7 +69,7 @@ class Tasks extends CI_Controller {
           elseif( strpos($file_name, '_locations_1') )
             $this->entry->saveViewTypes( $data );
           elseif( strpos($file_name, '_demographics_1') )
-            $this->entry->saveDemographics( $data, date('Y-m-d', $start_date) );
+            $this->entry->saveDemographics( $data, dbdate($start_date) );
         }
       }
       $processed_objects++;
@@ -103,14 +103,14 @@ class Tasks extends CI_Controller {
     $this->load->model('vt_entry', 'most_social', true);
     $this->load->model('vt_entry', 'most_feedback', true);
     $this->load->model('vt_entry_vote', 'vote', true);
-    $today = date('Y-m-d H:i:s');
+    $today = dbtime();
     $contests = $this->contest->get(array('end_date >'=>$today));
     $processed_objects = 0;
     foreach($contests as $contest)
     {
       $this->contest->load($contest);
       $end_date = strtotime( $this->contest->date('ul_period', 'Y-m-d H:i:s') );
-      $end_date = date('Y-m-d H:i:s', strtotime('+1 week', $end_date));
+      $end_date = dbtime(strtotime('+1 week', $end_date));
       $week_number=1;
       $entries = $this->contest->videos('approved');
       while($end_date <= $today)
@@ -118,7 +118,7 @@ class Tasks extends CI_Controller {
         $most_views = array();
         $most_socials = array();
         $most_feedbacks = array();
-        $start_date = date('Y-m-d H:i:s', strtotime($end_date.'-1 week'));
+        $start_date = dbtime(strtotime($end_date.'-1 week'));
         echo '<h4>Week '.$week_number.': '.$end_date.'</h4><br>';
         if( !$this->contest->bonusCalculated($end_date) )
         {
@@ -215,7 +215,7 @@ class Tasks extends CI_Controller {
           }
 
         }
-        $end_date = date('Y-m-d H:i:s', strtotime($end_date.'+1 week'));
+        $end_date = dbtime(strtotime($end_date.'+1 week'));
         $week_number++;
       }
       $processed_objects++;
@@ -236,9 +236,9 @@ class Tasks extends CI_Controller {
     $this->load->library( array('facebook', 'tweet', 'linkedin', 'simplexml') );
     $this->load->model('vt_contest', 'contest', true);
     $this->load->model('vt_entry', 'entry', true);
-    $today = date('Y-m-d H:i:s');
-    $yesterday = date('Y-m-d H:i:s', strtotime('-1 day', strtotime($today)));
-    $two_days_ago = date('Y-m-d H:i:s', strtotime('-2 days', strtotime($today)));
+    $today = dbtime();
+    $yesterday = dbtime(strtotime('-1 day', strtotime($today)));
+    $two_days_ago = dbtime(strtotime('-2 days', strtotime($today)));
     $entries = $this->entry->get( array('status'=>$this->entry->statusId('approved')) );
     $processed_objects = 0;
     foreach($entries as $entry)
@@ -256,7 +256,7 @@ class Tasks extends CI_Controller {
         $facebook_shares = $fb_shares + $fb_likes;
         $tweets = $this->tweet->count(array('url'=>$url->url))->count;
         $linkedin_shares = $this->linkedin->shares($url->url);
-        $date = date('Y-m-d H:i:s', strtotime('Yesterday Midnight'));
+        $date = dbtime(strtotime('Yesterday Midnight'));
         $this->entry->savePoints($url, $facebook_shares, $date, 'facebook.com');
         $this->entry->savePoints($url, $tweets, $date, 'twitter.com');
         $this->entry->savePoints($url, $linkedin_shares, $date, 'linkedin.com');
@@ -290,7 +290,7 @@ class Tasks extends CI_Controller {
         $stumbles = $this->stumbleupon->stumbles($url->url);
         $reddits = $this->reddit->reddits($url->url);
         $diggs = $this->digg->diggs($url->url);
-        $date = date('Y-m-d H:i:s', strtotime('Yesterday Midnight'));
+        $date = dbtime(strtotime('Yesterday Midnight'));
         $this->entry->savePoints($url, $stumbles, $date, 'stumbleupon.com');
         $this->entry->savePoints($url, $reddits, $date, 'reddit.com');
         $this->entry->savePoints($url, $diggs, $date, 'digg.com');
@@ -315,7 +315,7 @@ class Tasks extends CI_Controller {
     $this->load->model('vt_contest', 'contest', true);
     $this->load->model('vt_entry', 'entry', true);
     $this->load->model('vt_user', 'vt_user', true);
-    $date = date('Y-m-d', strtotime('Yesterday Midnight'));
+    $date = dbdate(strtotime('Yesterday Midnight'));
 
     $entries = $this->entry->get( array('status'=>$this->entry->statusId('approved')) );
     $ranks = array();

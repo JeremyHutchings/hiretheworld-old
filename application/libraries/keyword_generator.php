@@ -257,10 +257,10 @@
     foreach ($keywords as $keyword) {
       $keyword_list = array_merge($keyword_list, $this->generateKeywords($keyword));
     }
-    $CI =& get_instance();
-    $CI->db->query('DROP TABLE IF EXISTS tmp_keywords');
-    $CI->db->query('CREATE TEMPORARY TABLE tmp_keywords (text char(100), competition DECIMAL(3,2), monthly_search int(11), words int(2) ) ENGINE=MEMORY');
-    $CI->db->insert_batch('tmp_keywords', $keyword_list);
+    $ci =& get_instance();
+    $ci->db->query('DROP TABLE IF EXISTS tmp_keywords');
+    $ci->db->query('CREATE TEMPORARY TABLE tmp_keywords (text char(100), competition DECIMAL(3,2), monthly_search int(11), words int(2) ) ENGINE=MEMORY');
+    $ci->db->insert_batch('tmp_keywords', $keyword_list);
 
     //do filtering here.
     $nameFilter = 'text LIKE "%'.$titleWords[0].'%" ';
@@ -269,18 +269,18 @@
       $nameFilter.= 'OR text LIKE "%'.$titleWords[$i].'%" ';
     }
 
-    $CI->db->where(array('words >' => 2, 'competition >=' => 0, 'monthly_search >=' => 1))
+    $ci->db->where(array('words >' => 2, 'competition >=' => 0, 'monthly_search >=' => 1))
              ->where('('.$nameFilter.')');
 
-    $keyword_list = $CI->db->order_by('competition ASC, monthly_search DESC, words DESC')->group_by('text')->limit($max_keywords)->get('tmp_keywords')->result();
+    $keyword_list = $ci->db->order_by('competition ASC, monthly_search DESC, words DESC')->group_by('text')->limit($max_keywords)->get('tmp_keywords')->result();
 
     // todo: why is this doing the same thing twice?
     if(count($keyword_list) < $max_keywords)
     {
-      $keyword_list = array_merge($keyword_list, $CI->db->where(array('words >' => 2, 'competition >=' => 0, 'monthly_search >=' => 1))->order_by('competition ASC, monthly_search DESC, words DESC')->group_by('text')->limit($max_keywords-count($keyword_list))->get('tmp_keywords')->result());
+      $keyword_list = array_merge($keyword_list, $ci->db->where(array('words >' => 2, 'competition >=' => 0, 'monthly_search >=' => 1))->order_by('competition ASC, monthly_search DESC, words DESC')->group_by('text')->limit($max_keywords-count($keyword_list))->get('tmp_keywords')->result());
     }
 
-    $CI->db->query('DROP TABLE tmp_keywords');
+    $ci->db->query('DROP TABLE tmp_keywords');
 
     return $keyword_list;
   }
@@ -294,9 +294,9 @@
    * @return array of keywords
    *
    */
-  function generateKeywordsFromFile($id = null, $max_keywords = 10, $site = 3)
+  function generateKeywordsFromFile($job_id = null, $max_keywords = 10)
   {
-    if(empty($id)) {
+    if(empty($job_id)) {
       return array();
     }
 
@@ -321,13 +321,13 @@
       return array();
     }
 
-    $CI =& get_instance();
+    $ci =& get_instance();
 
     switch ($site) {
       case 2: // contest
-        $CI->load->model('project');
-        $CI->project->read($id);
-        $contest = $CI->project;
+        $ci->load->model('project');
+        $ci->project->read($id);
+        $contest = $ci->project;
 
         if(empty($contest->name)) {
           return array();
@@ -341,8 +341,8 @@
 
       default:
       case 3: // freelance job
-        $CI->load->model('job');
-        $job = $CI->job->read($id);
+        $ci->load->model('job');
+        $job = $ci->job->read($id);
 
         if(empty($job->title)) {
           return array();
@@ -374,8 +374,8 @@
     }
 
     // Create a temporary table, then load each CSV file into the table
-    $CI->db->query('DROP TABLE IF EXISTS tmp_keywords');
-    $CI->db->query('CREATE TEMPORARY TABLE `tmp_keywords` (
+    $ci->db->query('DROP TABLE IF EXISTS tmp_keywords');
+    $ci->db->query('CREATE TEMPORARY TABLE `tmp_keywords` (
                     `id` int(11) NOT NULL AUTO_INCREMENT,
                     `text` char(100) DEFAULT NULL,
                     `competition` decimal(3,2) DEFAULT NULL,
@@ -385,7 +385,7 @@
                     ) ENGINE=Memory');
 
     foreach ($files as $file) {
-      $CI->db->query('LOAD DATA LOCAL INFILE \''.$dir.$file.'\'
+      $ci->db->query('LOAD DATA LOCAL INFILE \''.$dir.$file.'\'
                       INTO TABLE tmp_keywords
                       FIELDS TERMINATED BY \',\'
                       LINES TERMINATED BY \'\n\'
@@ -394,7 +394,7 @@
     }
 
     // Set the word count (to the number of spaces, plus one) for each row
-    $CI->db->query("update tmp_keywords set words = (length(text) - length(replace(text,' ','')) + 1);");
+    $ci->db->query("update tmp_keywords set words = (length(text) - length(replace(text,' ','')) + 1);");
 
     // Build Filters
     //
@@ -414,11 +414,11 @@
     }
 
     // Get the initial list of keywords
-    $CI->db->where(array('words >' => 2, 'competition >=' => 0, 'monthly_search >=' => 1))
+    $ci->db->where(array('words >' => 2, 'competition >=' => 0, 'monthly_search >=' => 1))
              ->where('('.$nameFilter.')')
              ->where($stopFilter);
 
-    $keyword_list = $CI->db
+    $keyword_list = $ci->db
       ->order_by('competition ASC, monthly_search DESC, words DESC')
       ->group_by('text')
       ->limit($max_keywords)
@@ -445,7 +445,7 @@
          $comma = ',';
       }
 
-      $keyword_list = array_merge($keyword_list, $CI->db
+      $keyword_list = array_merge($keyword_list, $ci->db
             ->where(array('words >' => 2, 'competition >=' => 0, 'monthly_search >=' => 1))
             ->where($stopFilter)
             ->where('id not in ('.$ids.')')
@@ -454,8 +454,7 @@
             ->limit($max_keywords-count($keyword_list))
             ->get('tmp_keywords')->result_array());
     }
-
-    $CI->db->query('DROP TABLE tmp_keywords');
+    $ci->db->query('DROP TABLE tmp_keywords');
 
     // echo '<pre>';
     // echo var_dump($keyword_list);

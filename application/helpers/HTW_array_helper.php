@@ -1,4 +1,4 @@
-<?php  if ( ! defined('BASEPATH')) exit('No direct script access allowed');
+<?php if (!defined('BASEPATH')) exit('No direct script access allowed');
 
   function search_array($needle, $haystack)
   {
@@ -182,8 +182,8 @@
    */
   function prepare_array_for_view($array)
   {
-    $CI = &get_instance();
-    $CI->load->helper('encoding');
+    $ci = &get_instance();
+    $ci->load->helper('encoding');
 
     if (is_object($array))
     {
@@ -212,9 +212,9 @@
    */
   function prepare_object_for_view($object)
   {
-    $CI = &get_instance();
-    $CI->load->helper('encoding');
-    $CI->load->model('HTMLEscapeWrapper');
+    $ci = &get_instance();
+    $ci->load->helper('encoding');
+    $ci->load->model('HTMLEscapeWrapper');
 
     if (is_object($object) && $object instanceof BaseModel)
       return new HTMLEscapeWrapper($object);
@@ -240,5 +240,13 @@
     }
 
     return $object;
+  }
+
+  function sanitize_integer_array($arr)
+  {
+    return
+      array_map(function($v) {
+        return (int)$v;
+      }, $arr);
   }
 ?>

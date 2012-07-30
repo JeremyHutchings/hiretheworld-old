@@ -4,7 +4,7 @@
   $header_user = ( $this->auth_user->owns($job) ) ? $application->provider() : $job->owner();
 
   $employer = $job->owner();
-  $now = new DateTime(date('Y-m-d H:i:s'));
+  $now = new DateTime(dbtime());
   $expiry = new DateTime($latest_terms->expiry_date);
   $time_diff = $expiry->diff($now);
   $expired = $latest_terms->isExpired();
@@ -192,9 +192,9 @@
           <div class="term-title">
             Project Timeline:
             <? if( $this->auth_user->owns($job) ) : ?>
-              <?= zenhelp(false, 'This will allow you to review your freelancer\'s work through regular screen-shots and text updates. Learn more about <a href="https://hiretheworld.zendesk.com/entries/21429471-paying-hourly-virtual-office-step-by-step-guide">Project Timeline</a>.') ?>
+              <?= zenhelp(false, 'This will allow you to review your designer\'s work through regular screen-shots and text updates. Learn more about <a href="https://hiretheworld.zendesk.com/entries/21429471-paying-hourly-virtual-office-step-by-step-guide">Project Timeline</a>.') ?>
             <? else : ?>
-              <?= zenhelp(false, 'Project Timeline requires that applicants <a href="' . site_url('tools') . '" alt="Download Virtual Office">download</a> and install the Virtual Office application. Learn more about <a href="https://hiretheworld.zendesk.com/entries/21429471-paying-hourly-virtual-office-step-by-step-guide">Project Timeline</a>.') ?>
+              <?= zenhelp(false, 'Project Timeline requires that applicants <a href="' . site_url('tools') . '" alt="Download Virtual Design Studio">download</a> and install the Virtual Design Studio application. Learn more about <a href="https://hiretheworld.zendesk.com/entries/21429471-paying-hourly-virtual-office-step-by-step-guide">Project Timeline</a>.') ?>
             <? endif ?>
           </div>
           <div class="term-value">

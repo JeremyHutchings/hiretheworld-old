@@ -3,6 +3,7 @@
 <div class="span-17 prepend-1 append-1">
   <form id="payment-form" action="<?= site_url("freelance/assignments/processPaymentApproval/{$assignment->id}/$transaction_id") ?>" method="post">
     <div id="job-type" class="hidden"><?= $assignment->type() ?></div>
+    <?= form_hidden('inescrow', $in_escrow) ?>
     <?= form_hidden('tax-rate', $assignment->taxRateNow()) ?>
     <?= form_hidden('fee-rate', $assignment->feeRateNow()) ?>
 
@@ -38,7 +39,7 @@
     </div>
 
     <div class="span-12 prepend-5 last escrow-inuse hidden">
-      <span class="hint">Note: We recommend leaving your funds in escrow until your final payment. If you pay out of escrow the freelancer may request you to redeposit funds prior to continuing to work.</span>
+      <span class="hint">Note: We recommend leaving your funds in escrow until your final payment. If you pay out of escrow the designer may request you to redeposit funds prior to continuing to work.</span>
     </div>
 
     <div class="span-15 prepend-top escrow-inuse hidden">

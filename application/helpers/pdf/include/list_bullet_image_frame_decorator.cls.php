@@ -49,7 +49,7 @@ class List_Bullet_Image_Frame_Decorator extends Frame_Decorator {
 
   /**
    * The underlying image frame
-   * 
+   *
    * @var Image_Frame_Decorator
    */
   protected $_img;
@@ -60,7 +60,7 @@ class List_Bullet_Image_Frame_Decorator extends Frame_Decorator {
    * @var int
    */
   protected $_width;
-  
+
   /**
    * The image's height in pixels
    *
@@ -84,7 +84,7 @@ class List_Bullet_Image_Frame_Decorator extends Frame_Decorator {
     // Resample the bullet image to be consistent with 'auto' sized images
     $this->_width = ((float)rtrim($width, "px")) * 72 / DOMPDF_DPI;
     $this->_height = ((float)rtrim($height, "px")) * 72 / DOMPDF_DPI;
-    
+
   }
 
   /**
@@ -104,7 +104,7 @@ class List_Bullet_Image_Frame_Decorator extends Frame_Decorator {
   function get_height() {
     return $this->_height;
   }
-  
+
   /**
    * Override get_margin_width()
    *
@@ -140,7 +140,7 @@ class List_Bullet_Image_Frame_Decorator extends Frame_Decorator {
   function get_image_ext() {
     return $this->_img->get_image_ext();
   }
-  
+
 }
 
 ?>

@@ -179,7 +179,7 @@ class TestOldPathToHired < Test::Unit::TestCase
   def test_highlighted_job_logged_out
     browse_to_new_job
 
-    p2hform_fill_first_page 'good per_unit'
+    p2hform_fill_first_page 'good'
     p2hfirst_page_asserts
     $b.link(:id, 'from-job-description').click
     $b.link(:id, '9').wait_until_present
@@ -215,7 +215,7 @@ class TestOldPathToHired < Test::Unit::TestCase
   def test_highlighted_job_logged_out_autofill
     browse_to_new_job
 
-    p2hform_fill_first_page 'good per_unit'
+    p2hform_fill_first_page 'good'
     p2hfirst_page_asserts
     $b.link(:id, 'from-job-description').click
     $b.link(:id, '9').wait_until_present
@@ -251,7 +251,7 @@ class TestOldPathToHired < Test::Unit::TestCase
   def test_highlighted_job_logged_out_different_billing
     browse_to_new_job
 
-    p2hform_fill_first_page 'good per_unit'
+    p2hform_fill_first_page 'good'
     p2hfirst_page_asserts
     $b.link(:id, 'from-job-description').click
     $b.link(:id, '9').wait_until_present
@@ -388,7 +388,7 @@ class TestOldPathToHired < Test::Unit::TestCase
 
     browse_to_new_job
 
-    p2hform_fill_first_page 'good per_unit'
+    p2hform_fill_first_page 'good'
     p2hfirst_page_asserts
     $b.link(:id, 'from-job-description').click
 

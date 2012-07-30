@@ -66,7 +66,7 @@ class Font_Metrics {
    * @see __DOMPDF_FONT_CACHE_FILE
    */
   const CACHE_FILE = __DOMPDF_FONT_CACHE_FILE;
-  
+
   /**
    * Underlying {@link Cpdf} object to perform text size calculations
    *
@@ -82,8 +82,8 @@ class Font_Metrics {
    * @var array
    */
   static protected $_font_lookup = array();
-  
-  
+
+
   /**
    * Class initialization
    *
@@ -132,20 +132,20 @@ class Font_Metrics {
    * @return string
    */
   static function get_font($family, $subtype = "normal") {
-    
+
     $family = str_replace( array("'", '"'), "", mb_strtolower($family));
     $subtype = mb_strtolower($subtype);
-    
+
     if ( !isset(self::$_font_lookup[$family]) )
       $family = DOMPDF_DEFAULT_FONT;
 
     if ( !in_array($subtype, array("normal", "bold", "italic", "bold_italic")) )
       //throw new DOMPDF_Exception("Font subtype '$subtype' is unsupported.");
       return self::$_font_lookup[DOMPDF_DEFAULT_FONT]["normal"];
-    
+
     if ( !isset(self::$_font_lookup[$family][$subtype]) )
       return null;
-    
+
     return self::$_font_lookup[$family][$subtype];
   }
 
@@ -161,7 +161,7 @@ class Font_Metrics {
   static function save_font_families() {
 
     file_put_contents(self::CACHE_FILE, var_export(self::$_font_lookup, true));
-    
+
   }
 
   /**

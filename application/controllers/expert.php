@@ -8,7 +8,7 @@
  * @subpackage Controllers
  */
 class Expert extends CI_Controller
-{  
+{
   function __construct()
   {
     parent::__construct();
@@ -23,7 +23,7 @@ class Expert extends CI_Controller
     print_r($this->expert_rating->requestTestList());
     exit;
   }
-  
+
   public function generateTestTicket($testId)
   {
     $this->load->helper('expert_rating');

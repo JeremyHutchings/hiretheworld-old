@@ -1,4 +1,4 @@
-<?php  if ( ! defined('BASEPATH')) exit('No direct script access allowed');
+<?php if (!defined('BASEPATH')) exit('No direct script access allowed');
 
   /**
    * Load a view with a users mini profile
@@ -29,7 +29,7 @@
   /**
    * Load a view with a users mini profile for the browse people page
    *
-   * @param  htw_user $user             The user whose miniprofile this is
+   * @param  htw_user $user The user whose miniprofile this is
    */
   function getBrowseProfile($user)
   {
@@ -46,13 +46,15 @@
     $data['social']['assets']['share_link'] = share_url( $user );
     $data['social']['assets']['share_ref'] = 'contractor-browse';
 
+    // Data is persistent between partial views. need to reset if we don't want a
+    // variable.
     if($user->hasRelationship())
       $data['relationship'] = $user->relationship();
+    else
+      $data['relationship'] = null;
 
     $data['limit'] = 300;
     $data['user'] = $user;
 
     $ci->load->view('includes/mini-profile/mini-profile-browse', $data);
   }
-
-?>

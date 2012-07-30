@@ -110,7 +110,7 @@
         <?= form_input('email_address', set_value('email_address', $this->auth_user->email_address), 'class="needed email_address email" id="email_address" placeholder="Email Address" tabindex="15"'); ?>
       </li>
       <li class="fieldrow under">
-        <p class="hint">Freelancers never see your contact details and we <em>never</em> share them with anyone. We use them for payment verification - and sometimes to contact you to ensure your project is successful.</p>
+        <p class="hint">Designers never see your contact details and we <em>never</em> share them with anyone. We use them for payment verification - and sometimes to contact you to ensure your project is successful.</p>
       </li>
     </ul>
   </fieldset>

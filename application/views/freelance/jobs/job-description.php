@@ -5,8 +5,8 @@
       <div class="span-22 append-bottom">
 
         <div class="append-bottom span-13 append-10">
-          <?= form_label('Project Title:', 'title') ?>
-          <?= zenhelp('title', 'The project title is the first thing that freelancers see when looking at your posting. Try to be as specific as possible.') ?>
+          <?= form_label('Design Project Title:', 'title') ?>
+          <?= zenhelp('title', 'The project title is the first thing that designers see when looking at your posting. Try to be as specific as possible.') ?>
           <?= form_input( array(
             'id' => 'title',
             'name' => 'title',
@@ -15,16 +15,11 @@
           ), $job->title ) ?>
         </div>
 
-        <div class="append-bottom span-13 append-10">
-          <?= form_label('Project Category:', 'category_id') ?>
-          <?= zenhelp('category', 'Choosing the proper category allows freelancers to find your project more easily.') ?>
-          <?= form_dropdown('category_id', $categories, $category_id, 'id="category_id" class="required description_field"') ?>
-          <? if( $job->published() ): ?>
-            <strong><a href="/designtourney/projects/new/" id="consider-contest" >Consider creating a Design Contest!</a></strong>
-          <? endif ?>
-        </div>
+        <input type="hidden" name="category_id" value="25" id="category_id">
 
-        <? if( !$job->published() ): ?>
+        <? if( $job->published() ): ?>
+            <strong><a href="/designtourney/projects/new/" id="consider-contest" >Consider creating a Design Contest!</a></strong>
+        <? else: ?>
           <div class="notification-message-container notification-class-general span-21 " id="consider-contest">
             <div class="notification-message-content">
               <img src="<?= site_url('application/images/starting-from-265_03.png') ?>" alt="Starting From $265" title="" />
@@ -64,7 +59,7 @@
         <div class="append-bottom span-13 append-10">
           <?= form_label('Skills Required:', 'skills') ?>
           <?= zenhelp('skills', 'Describe the skills you are looking for in a successful applicant. Separate them with a comma “,” to ensure they display properly.') ?>
-          <div>E.g. Programming, Photoshop, HTML</div>
+          <div>E.g. Logo Design, Photoshop, Illustration</div>
           <? $job_skills = extract_subelements_from_array($job->skills(), 'name') ?>
           <?= form_hidden('job_skills', json_encode($job_skills)) ?>
           <? $skills = extract_subelements_from_array($skills, 'name') ?>
@@ -78,7 +73,7 @@
 
         <div class="files span-13 append-10 last prepend-top append-bottom">
           <?= form_label('Upload File(s):') ?>
-          <?= zenhelp(false, 'Upload any files you think would be useful for applicants.') ?>
+          <?= zenhelp(false, 'Upload any files you think would be useful for designers.') ?>
           <br /></span>
 
           <div id="files-container">
@@ -154,18 +149,19 @@
 
           <li class="job_type hourly span-7 prepend-top">
             <?= form_label('Hourly Pricing', 'hourly', array('class'=>'not-required')) ?>
-            <p class="hint">Allows you to review regular screenshots of your freelancer's work. Perfect for ongoing work and projects with an evolving scope.</p>
+            <p class="hint">Allows you to review regular screenshots of your designer's work. Perfect for ongoing work and projects with an evolving scope.</p>
           </li>
 
-          <li class="job_type per_unit span-7 prepend-top">
-            <?= form_label('Per Unit', 'per_unit', array('class'=>'not-required')) ?>
-            <p class="hint">If you have a large amount of repetitive work and want it done fast, this is for you!</p>
-          </li>
+          <? if($job->type == Job::$_PER_UNIT_TYPE): ?>
+            <li class="job_type per-unit span-7 prepend-top">
+              <p class="error">We are currently phasing out the per-unit budget option, if you would like to edit this project but keep using the per-unit budget type, please <a href="<?=site_url('contact-us')?>">contact us</a>!</p>
+            </li>
+          <? endif ?>
         </ul>
 
       </div>
       <? // job_types ?>
-      <span class="hint"><strong>Important: </strong>All fixed budget projects must be a minimum of $10.  Hourly and per-unit rates must be a minimum of $5.</span>
+      <span class="hint"><strong>Important: </strong>All fixed budget projects must be a minimum of $10.  Hourly rates must be a minimum of $5.</span>
       <hr />
 
       <div class="span-23 append-bottom">
@@ -185,7 +181,7 @@
             <div>
               <?= form_radio( array('id' => 'choose', 'name'=>'now_or_later', 'value'=>2, 'checked'=> !$job->startsImmediately() ) ); ?>
               <?= form_label('Choose start date.', 'choose') ?>
-              <?= zenhelp(false, 'Use this to give your applicants an idea of when they will be expected to begin working.') ?>
+              <?= zenhelp(false, 'Use this to give your designers an idea of when they will be expected to begin working.') ?>
               <?= form_input( array(
                 'name' => 'chosen_start_date',
                 'id' => 'chosen_start_date',
@@ -199,7 +195,7 @@
             <div class="span-12 append-bottom">
               <?= form_radio( array('id' => 'public', 'name'=>'private', 'value'=>0, 'checked'=> !$job->private) ); ?>
               <?= form_label('Public', 'public') ?>
-              <?= zenhelp(false, 'Public projects are visible to applicants and search engines. You can hide your project from search engines if you\'d like to minimize your exposure.') ?>
+              <?= zenhelp(false, 'Public projects are visible to designers and search engines. You can hide your project from search engines if you\'d like to minimize your exposure.') ?>
               <br/>
               <? $sej = $job->feature('sej', true); ?>
               <?= form_label('Don\'t allow search engines to view?', 'feature['.$sej->code.']', array('id' => "no_search")) ?>
@@ -214,7 +210,7 @@
             <div class="clear">
               <?= form_radio( array('id' => 'private', 'name'=>'private', 'value'=>1, 'checked'=> $job->private) ); ?>
               <?= form_label('Private', 'private') ?>
-              <?= zenhelp(false, 'Private projects do not appear in the browse page and are only visible to freelancers you personally invite to apply to your posting.') ?>
+              <?= zenhelp(false, 'Private projects do not appear in the browse page and are only visible to designers you personally invite to apply to your posting.') ?>
             </div>
           </div>
 

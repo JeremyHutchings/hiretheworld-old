@@ -44,7 +44,7 @@ class Api extends CI_Controller
    */
   public function call($action)
   {
-    $action = strtolower($action);
+    $action = mb_strtolower($action);
 
     // Check that we support this version of the client
     $version = $this->input->get_post('version');
@@ -293,18 +293,34 @@ class Api extends CI_Controller
   public function check_client_version()
   {
     $client_version = $this->input->post('version');
+    $updater_version = $this->input->post('UpdaterVersion');
+    if(empty($updater_version))
+    {
+      $updater_version = "00.000.0000.00000";
+    }
 
     $windows = 'Virtual Office Updater/Windows';
     $osx = 'Virtual Office Updater/Mac OS X';
 
-    if(substr($_SERVER['HTTP_USER_AGENT'], 0, strlen($windows)) == $windows) // Windows
+    $windows_design_studio = 'Virtual Design Studio Updater/Windows';
+    $osx_design_studio = 'Virtual Design Studio Updater/Mac OS X';
+
+    if(mb_substr($_SERVER['HTTP_USER_AGENT'], 0, mb_strlen($windows)) == $windows || mb_substr($_SERVER['HTTP_USER_AGENT'], 0, mb_strlen($windows_design_studio)) == $windows_design_studio) // Windows
       $bucket = 'windows';
-    else if(substr($_SERVER['HTTP_USER_AGENT'], 0, strlen($osx)) == $osx) // Mac OS X
+    else if(mb_substr($_SERVER['HTTP_USER_AGENT'], 0, mb_strlen($osx)) == $osx || mb_substr($_SERVER['HTTP_USER_AGENT'], 0, mb_strlen($osx_design_studio)) == $osx_design_studio) // Mac OS X
       $bucket = 'osx';
     else // X11 (Linux, BSD, Solaris, etc.) or non updater
       $bucket = 'x11';
 
-    $this->db->select('id')->where($bucket.'_updater_change > 0')->where('version > ', $client_version)->order_by('version', 'DESC')->limit(1);
+    $this->db->select('id')->where($bucket.'_updater_change > 0')->order_by('version', 'DESC')->limit(1);
+    if($updater_version > $client_version)
+    {
+      $this->db->where('version > ', $updater_version);
+    }
+    else
+    {
+      $this->db->where('version > ', $client_version);
+    }
     $query = $this->db->get('client_software_versions');
     $query = $query->result();
     if(count($query) > 0)
@@ -315,7 +331,15 @@ class Api extends CI_Controller
     else
       $updateUpdater = false;
 
-    $this->db->select('id')->where('force_reinstall > 0')->where('version > ', $client_version)->order_by('version', 'DESC')->limit(1);
+    $this->db->select('id')->where('force_reinstall > 0')->order_by('version', 'DESC')->limit(1);
+    if($updater_version > $client_version)
+    {
+      $this->db->where('version > ', $updater_version);
+    }
+    else
+    {
+      $this->db->where('version > ', $client_version);
+    }
     $query = $this->db->get('client_software_versions');
     $query = $query->result();
     if(count($query) > 0)

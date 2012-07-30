@@ -11,7 +11,7 @@
   <? $skillsCount = count($featuredSkills) ?>
   <? $badge = $user->getBadge('htw-approved') ?>
   <? $country = $user->address()->country() ?>
-  <? $public = !($user->private && !$this->auth_user->loggedIn() ) ?>
+  <? $public = (!$user->private || $this->auth_user->loggedIn() ) ?>
 
   <? if( $showHireMe ) : ?>
     <a href="<?=site_url('profile').$user->user_name.'/?hire=true#hire-me' ?>" itemprop="url"<?=(!empty($target) ? ' target="'.$target.'" ' : '') ?> >
@@ -70,15 +70,14 @@
     <? endif ?>
   </a>
 
-  <? if( count($featuredSkills) && !$noSkills ) : ?>
-    <div class="skills span-7-5">
-      <hr>
-      <? if($public): ?>
-        <? foreach ($featuredSkills as $index => $skill): ?>
-          <a href="<?=(!empty($scalable_content) ? site_url('skill/'.$skill->skill_url) : site_url('browse/people/'.$skill->skill_url)) ?>" class="yellow action small<?=($index == $skillsCount-1 ? ' last' : '') ?>"<?=(!empty($target) ? ' target="'.$target.'" ' : '') ?>><?=$skill->name ?></a>
-        <? endforeach ?>
-      <? endif ?>
-    </div>
-  <? endif ?>
-
+  <div class="skills span-7-5">
+    <? if( count($featuredSkills) && !$noSkills && $public) : ?>
+      <hr />
+      <? foreach ($featuredSkills as $index => $skill): ?>
+        <a href="<?=(!empty($scalable_content) ? site_url('skill/'.$skill->skill_url) : site_url('browse/people/'.$skill->skill_url)) ?>" class="yellow action small<?=($index == $skillsCount-1 ? ' last' : '') ?>"<?=(!empty($target) ? ' target="'.$target.'" ' : '') ?>><?=$skill->name ?></a>
+      <? endforeach ?>
+    <? else: ?>
+      &nbsp;
+    <? endif ?>
+  </div>
 </div>

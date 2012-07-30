@@ -28,14 +28,6 @@
             <div class="span-8 last"><?= form_checkbox('','','checked','class="selectAll"') ?>
             <?= form_label('I want to hear about new projects', 'jobs') ?>
             </div>
-            <div class = "span-8" id = "pref">
-              <ul>
-                <? foreach( $job_categories as $cat ): ?>
-                  <li><?= form_label(form_checkbox('jobs[]', $cat->id, 'checked', 'id="job-category-'.$cat->id.'"').$cat->name, 'job-category-'.$cat->id) ?>
-                  </li>
-                <? endforeach ?>
-              </ul>
-            </div>
           </div>
         </div>
         <div class = "span-5 last" id = "frequency">
@@ -62,7 +54,7 @@
           <? endforeach ?>
           </ul>
         </div>
-        <div class = "span-12 append-bottom align-center">
+        <div class = "span-12 append-bottom align-center prepend-top">
           <a href = "#" class = "action small btn-save last">Email me projects like these</a>
         </div>
       </form>

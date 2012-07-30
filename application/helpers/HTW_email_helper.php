@@ -1,4 +1,4 @@
-<?php  if ( ! defined('BASEPATH')) exit('No direct script access allowed');
+<?php if (!defined('BASEPATH')) exit('No direct script access allowed');
 
   function sendEmail($data, $bcc = TRUE)
   {
@@ -61,18 +61,18 @@
     $user = $ci->load->model_temp('htw_user', true);
     $user->read( array('email_address'=>$email_to) );
     if( $user->exists() )
-      $ci->db->insert('outgoing_emails', array('email_type'=>$data['email_type'], 'subject'=>$data['subject'], 'receiver_email'=>$email_to, 'user_id'=>$user->id, 'date_sent'=>date('Y-m-d H:i:s')));
+      $ci->db->insert('outgoing_emails', array('email_type'=>$data['email_type'], 'subject'=>$data['subject'], 'receiver_email'=>$email_to, 'user_id'=>$user->id, 'date_sent'=>dbtime()));
   }
 
   function sendMassEmail($view, $data)
   {
-    $ci = & get_instance();
+    $ci = &get_instance();
 
     $data['view'] = $view;
 
     $emails = array();
 
-    $email['modified'] = date('Y-m-d H:i:s');
+    $email['modified'] = dbtime();
     $email['subject'] = $data['subject'];
     $email['body'] = $ci->load->view('emails/email', $data, true);
 
@@ -127,7 +127,7 @@
       $user->clear();
       $user->read( array('email_address'=>$email['to']) );
       if( $user->exists() )
-        $ci->db->insert('outgoing_emails', array('email_type'=>$data['email_type'], 'subject'=>$email['subject'], 'receiver_email'=>$email['to'], 'user_id'=>$user->id, 'date_sent'=>date('Y-m-d H:i:s')));
+        $ci->db->insert('outgoing_emails', array('email_type'=>$data['email_type'], 'subject'=>$email['subject'], 'receiver_email'=>$email['to'], 'user_id'=>$user->id, 'date_sent'=>dbtime()));
     }
 
     if (count($emails) && $blank_recipient_count)

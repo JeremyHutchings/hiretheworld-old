@@ -112,7 +112,7 @@ class Admin extends CI_Controller {
     {
       $start_date = strtotime($start_date);
     }
-    $start_date = date('Y-m-d H:i:s', strtotime('midnight', $start_date));
+    $start_date = dbtime(strtotime('midnight', $start_date));
 
     if( is_null($end_date) )
     {
@@ -122,7 +122,7 @@ class Admin extends CI_Controller {
     {
       $end_date = strtotime($end_date);
     }
-    $end_date = date('Y-m-d H:i:s', strtotime('23:59:59', $end_date));
+    $end_date = dbtime(strtotime('23:59:59', $end_date));
 
     return (object)array(
       'start_date' => $start_date,
@@ -1062,7 +1062,7 @@ class Admin extends CI_Controller {
     $this->history->push('admin/promoCodes');
     $this->load->model('promocode', 'promoCode', true);
 
-    $now = date('Y-m-d H:i:s');
+    $now = dbtime();
     $data['promo_codes'] = $this->promoCode->get( array('expiry >='=>$now) );
     $data['used_codes'] = $this->promoCode->getUsed();
     $data['expired_codes'] = $this->promoCode->get( array('expiry < '=>$now) );
@@ -1468,7 +1468,7 @@ class Admin extends CI_Controller {
       if($nichePost && $nichePost != 0)
         $niche = $nichePost;
       $data['nicheFilter'] = $niche;
-      if($type == 'contest')
+      if($type == 'contest' || $type == 'downloads')
       {
         $this->load->model('project', 'project', true);
         $this->load->model('entry', 'entry', true);
@@ -1531,6 +1531,11 @@ class Admin extends CI_Controller {
         $data['projects'] = $projects;
         $data['projectObject'] = $this->project;
         $data['entryObject'] = $this->entry;
+
+        if ($type == 'downloads')
+        {
+          $data['downloads'] = true;
+        }
       }
       elseif($type == 'job')
       {
@@ -1606,7 +1611,7 @@ class Admin extends CI_Controller {
       }
 
         $data['niches'] = array('None');
-        $niches = $this->db->query('SELECT id, niche_name FROM mkt_metadata_niches')->result();
+        $niches = $this->db->query('SELECT id, niche_name FROM mkt_metadata_niches ORDER BY niche_name')->result();
         foreach ($niches as $value) {
           $data['niches'][$value->id] = $value->niche_name;
         }
@@ -1749,13 +1754,13 @@ class Admin extends CI_Controller {
       }
       else
       $start_date = strtotime($start_date);
-      $start_date = date('Y-m-d H:i:s', strtotime('midnight', $start_date));
+      $start_date = dbtime(strtotime('midnight', $start_date));
 
       if( is_null($end_date) )
       $end_date = strtotime('23:59:59');
       else
       $end_date = strtotime($end_date);
-      $end_date = date('Y-m-d H:i:s', strtotime('23:59:59', $end_date));
+      $end_date = dbtime(strtotime('23:59:59', $end_date));
 
       $testYear = date('Y');
       for( $i = $testYear - 5; $i <= $testYear; $i++ )
@@ -1811,13 +1816,13 @@ class Admin extends CI_Controller {
       }
       else
         $start_date = strtotime($start_date);
-      $start_date = date('Y-m-d H:i:s', strtotime('midnight', $start_date));
+      $start_date = dbtime(strtotime('midnight', $start_date));
 
       if( is_null($end_date) )
         $end_date = strtotime('23:59:59');
       else
         $end_date = strtotime($end_date);
-      $end_date = date('Y-m-d H:i:s', strtotime('23:59:59', $end_date));
+      $end_date = dbtime(strtotime('23:59:59', $end_date));
 
       $testYear = date('Y');
       for( $i = $testYear - 5; $i <= $testYear; $i++ )
@@ -1866,13 +1871,13 @@ class Admin extends CI_Controller {
       }
       else
         $start_date = strtotime($start_date);
-      $start_date = date('Y-m-d H:i:s', strtotime('midnight', $start_date));
+      $start_date = dbtime(strtotime('midnight', $start_date));
 
       if( is_null($end_date) )
       $end_date = strtotime('23:59:59');
       else
       $end_date = strtotime($end_date);
-      $end_date = date('Y-m-d H:i:s', strtotime('23:59:59', $end_date));
+      $end_date = dbtime(strtotime('23:59:59', $end_date));
 
       $testYear = date('Y');
       for( $i = $testYear - 5; $i <= $testYear; $i++ )
@@ -2200,11 +2205,22 @@ class Admin extends CI_Controller {
 
       if ($amount < 0)
       {
+        if (!empty($project_id))
+        {
+          $status = Ledger::transfer(abs($amount), $user_id, $project_id, Ledger::$_TYPE['default'], Ledger::$_ATTR[$ledger_attr], $user_id, null, Ledger::$_TYPE['default'], null, null, $this->invoice->note, $this->invoice->id);
+        }
+
         $status = Ledger::transfer(abs($amount), $user_id, null, Ledger::$_TYPE['default'], Ledger::$_ATTR[$ledger_attr], null, null, Ledger::$_TYPE[$ledger_type], null, null, $this->invoice->note, $this->invoice->id);
       }
       else
       {
         $status = Ledger::transfer($amount, null, null, Ledger::$_TYPE[$ledger_type], Ledger::$_ATTR[$ledger_attr], $user_id, null, Ledger::$_TYPE['default'], null, null, $this->invoice->note, $this->invoice->id);
+
+        if (!empty($project_id))
+        {
+          $status = Ledger::transfer($amount, $user_id, null, Ledger::$_TYPE['default'], Ledger::$_ATTR[$ledger_attr], $user_id, $project_id, Ledger::$_TYPE['default'], null, null, $this->invoice->note, $this->invoice->id);
+        }
+
       }
 
       if ($status === false)
@@ -3987,4 +4003,35 @@ class Admin extends CI_Controller {
 
   }
 
+  public function sendToZoho($type, $id)
+  {
+    if( !$this->auth_user->isAdministrator() )
+    {
+      $this->session->set_usermsg(4, 'Sorry, only administrators and Darth Vader can see this page.');
+      redirect('users/login');
+      return;
+    }
+
+    $this->load->model('job');
+    $this->load->model('project');
+    switch ($type)
+    {
+      case 'contest':
+        $this->project->read($id);
+        if(empty($this->project->systemProject()->project_zoho_id))
+          $this->project->createZohoPotential();
+        else
+          $this->project->updateZohoPotential();
+        redirect('admin/designContests');
+        break;
+      case 'freelance':
+        $this->job->read($id);
+        if(empty($this->job->systemProject()->project_zoho_id))
+          $this->job->createZohoPotential();
+        else
+          $this->job->updateZohoPotential();
+        redirect('admin/jobs');
+        break;
+    }
+  }
 }

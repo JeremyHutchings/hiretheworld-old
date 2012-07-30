@@ -2975,8 +2975,8 @@ class Ledger extends BaseModel
    */
   protected function setModified()
   {
-    $ci = & get_instance();
-    $this->modified = date('Y-m-d H:i:s');
+    $ci = &get_instance();
+    $this->modified = dbtime();
     return $this->modified;
   }
 
@@ -4114,7 +4114,7 @@ class Ledger extends BaseModel
         $payment->source_id = $payment_method->id;
         $payment->site = config_item('sites')->freelance;
         $payment->amount = $amount;
-        $payment->date = date('Y-m-d H:i:s');
+        $payment->date = dbtime();
         $payment->type = payment::$_TYPES['payment method'];
         $payment->note = 'charging queued payments';
         $payment->funded = 1;

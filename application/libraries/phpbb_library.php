@@ -11,7 +11,7 @@
 */
 class Phpbb_library
 {
-    public $CI;
+    public $ci;
     protected $_user;
 
     /**
@@ -24,7 +24,7 @@ class Phpbb_library
 			$this->CI =& get_instance();
 		}
     $_docRoot = $_SERVER['DOCUMENT_ROOT'] . '/forum/';
-        
+
 		// Set the variables scope
 		global $phpbb_root_path, $phpEx, $user, $auth, $cache, $db, $config, $template, $table_prefix;
 
@@ -255,14 +255,14 @@ class Phpbb_library
         $password = $_POST['password']; // Dont encrypt the password!
         $email = $_POST['email_address'];
 
-        
+
         //  Check exisiting username
         $userCheck = $this->getUserByName( $username );
 
         if ($userCheck){
             return false;
         }
-        
+
         $user_row = array(
         'username' => $username,
         'user_password' => phpbb_hash($password),

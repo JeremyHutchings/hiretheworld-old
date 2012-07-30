@@ -81,7 +81,7 @@ function saveJob( params ) {
 
     ajax_running = true;
     if( showLoader )
-      $('#ajax-loader').modal({close:false, maxHeight:70, maxWidth:120});
+      $('#ajax-loader').modal({close: false ,containerCss: { maxHeight: 50, maxWidth: 50}});
 
     var budgetField = $('input[name="budget"]');
     if( budgetField.length > 0 ) {
@@ -263,62 +263,6 @@ $(function() {
   {
     $(this).siblings('#workload_limited').attr('checked', true);
   });
-
-  // setting up the smart dropdowns and skills autocomplete
-  $('select[name="category_id"]').change(function(ev) {
-    var category_id = $(this).val();
-
-    // If they pick Design ( category_id 25 ), then display the consider contest banner
-    if( category_id == 25 )
-    {
-      $('#consider-contest').show('fast');
-    }
-    else
-    {
-      $('#consider-contest').hide();
-    }
-
-    var sub_select  = $('select[name="subcategory_id"]');
-    sub_select.html('<option value="">Select a category first!</option>');
-    if (category_id) {
-      var url = $('#base_url').val()+'freelance/jobs/categorySkills/'+category_id+'/';
-      $.getJSON(url,function(data) {
-        if(data.length)
-        {
-          // Rebuild the skills list
-          var added = new Array();
-          var selected = $('#skills').val() || new Array();
-          var job_skills = JSON.parse($('input[name="job_skills"]').val());
-
-          $('#skills').html('');
-          $.each(data, function(index, skill)
-          {
-            if( $.inArray(skill.name, added) <= -1 )
-            {
-              var is_selected = ($.inArray(skill.name, selected) > -1) ? 'selected="selected"' : '';
-              $('#skills').append('<option ' + is_selected + '>' + skill.name + '</option>');
-              added.push(skill.name);
-            }
-          });
-
-          // add any new skills we have
-          $.each(job_skills, function(index, skill)
-          {
-            if( $.inArray(skill, added) <= -1 )
-            {
-              $('#skills').append('<option selected="selected" >' + skill + '</option>');
-            }
-          });
-
-          // Notify chosen we have updated
-          $('#skills').trigger('liszt:updated');
-        }
-      });
-    } else {
-    }
-  });
-
-  $('select[name="category_id"]').change();
 
   // hiding advanced options and making it toggle on click
   $('#advanced_options_toggle').click(function(ev) {
@@ -524,7 +468,7 @@ $(function() {
   $('#account-info .confirm').click( function(ev) {
     ev.preventDefault();
 
-    $('#ajax-loader').modal({close:false, maxHeight:70, maxWidth:120});
+    $('#ajax-loader').modal({close: false ,containerCss: { maxHeight: 50, maxWidth: 50}});
     if( $('#job-form').valid() )
     {
       submitRegistration();

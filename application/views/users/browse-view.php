@@ -5,13 +5,13 @@
         <? $this->load->view('users/browse-filter') ?>
       <? endif ?>
     </div>
-    <h1>Browse People</h1>
+    <h1>Browse Designers</h1>
     <div class="span-18 last">
       <div class="search-box span-18 last">
         <?= form_open('#',array('id' => 'search-form')) ?>
         <?= form_hidden('invite', $invite) ?>
         <?= form_hidden('user_id', $this->auth_user->id) ?>
-        <p>Found <b class="user-count"><?=$userCount ?></b> <?=($userCount == 1 ? 'person' : 'people')?> based on your search criteria</p>
+        <p>Found <b class="user-count"><?=$userCount ?></b> <?=($userCount == 1 ? 'designer' : 'designers')?> based on your search criteria</p>
         <?= form_input('search-term', $filter->search_term,'class="jesusbig" id="search-top" placeholder="Keywords..."') ?>
         <a href="#" class="action medium multi-click search-people">Search</a><br/>
         <?= form_checkbox(array('name' => 'keep_filter', 'id' => 'keep_filter', 'value' => true, 'checked' => 'checked')) ?>
@@ -23,13 +23,13 @@
         <?= form_hidden('filter_name',$filter_name) ?>
         <?= form_hidden('user_count',$userCount) ?>
         <? if($this->pagination->total_rows > 0): ?>
-          <span class="pagination right"><?= $this->pagination->create_links(); ?></span>   
+          <span class="pagination right"><?= $this->pagination->create_links(); ?></span>
           <? foreach ($users as $user): $user = $userObject->read($user->user_id) ?>
-              <?=getBrowseProfile($user) ?>
+              <? getBrowseProfile($user) ?>
           <? endforeach ?>
           <div class="pagination right"><?= $this->pagination->create_links(); ?></div>
         <? else: ?>
-          <h2>Don't worry, we can still help you find the perfect freelancer!</h2>
+          <h2>Don't worry, we can still help you find the perfect designer!</h2>
           <hr class="space"/>
           <div class="frame grey cta-widget double span-18 last">
             <div class="span-8 append-half">
@@ -43,9 +43,9 @@
             </div>
             <div class="span-7 last">
               <h4>Start your project today:</h4>
-              <p>If you have a good idea of what you need, simply post a project and our oursourcing experts will help you find qualified freelancers:</p>
+              <p>If you have a good idea of what you need, simply post a project and our oursourcing experts will help you find qualified designers:</p>
               <div class="button-container center">
-                <a href="<?=site_url('freelance/jobs/create')?>" class="action medium">Start Your Project</a>
+                <a href="<?=site_url('start-a-design-project')?>" class="action medium">Start Your Project</a>
               </div>
             </div>
             <div class="align-center"><p>Remember, we'll be here to help, every step of the way.</p></div>

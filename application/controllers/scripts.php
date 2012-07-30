@@ -13,7 +13,7 @@ class Scripts extends CI_Controller {
   {
     parent::__construct();
     $this->config->setSite('hiretheworld');
-    ini_set('memory_limit', '128M');
+    ini_set('memory_limit', '512M');
   }
 
   function createEntryThumb($entryId, $pass = null)
@@ -96,9 +96,9 @@ class Scripts extends CI_Controller {
       $end_timestamp = $start_timestamp + 600;
       $last_end = $end_timestamp;
 
-      $workdiary->start_timestamp = date('Y-m-d H:i:s', $start_timestamp);
-      $workdiary->end_timestamp = date('Y-m-d H:i:s', $end_timestamp);
-      $workdiary->timestamp = date('Y-m-d H:i:s', mt_rand($start_timestamp, $end_timestamp));
+      $workdiary->start_timestamp = dbtime($start_timestamp);
+      $workdiary->end_timestamp = dbtime($end_timestamp);
+      $workdiary->timestamp = dbtime(mt_rand($start_timestamp, $end_timestamp));
 
 
       $workdiary->percent_complete = mt_rand(0,100);
@@ -110,7 +110,7 @@ class Scripts extends CI_Controller {
       $workdiary->client_guid = 'SYSTEM';
       $workdiary->new_offset = 0;
       $workdiary->old_offset = 0;
-      $workdiary->created_date = date('Y-m-d H:i:s');
+      $workdiary->created_date = dbtime();
 
 
       $workdiary->save();
@@ -138,9 +138,9 @@ class Scripts extends CI_Controller {
 
         $workdiary->assignment_id = $assignment_id;
         $workdiary->comment = 'AUTO GENERATED UPDATE';
-        $workdiary->start_timestamp = date('Y-m-d H:i:s', $start_time);
-        $workdiary->end_timestamp = date('Y-m-d H:i:s', $last_end);
-        $workdiary->timestamp = date('Y-m-d H:i:s', mt_rand($start_time, $last_end));
+        $workdiary->start_timestamp = dbtime($start_time);
+        $workdiary->end_timestamp = dbtime($last_end);
+        $workdiary->timestamp = dbtime(mt_rand($start_time, $last_end));
         $workdiary->percent_complete = mt_rand(0,100);
         $workdiary->status = 3;
         $workdiary->type = 2;
@@ -150,7 +150,7 @@ class Scripts extends CI_Controller {
         $workdiary->client_guid = 'SYSTEM';
         $workdiary->new_offset = 0;
         $workdiary->old_offset = 0;
-        $workdiary->created_date = date('Y-m-d H:i:s');
+        $workdiary->created_date = dbtime();
 
         $workdiary->save();
 
@@ -192,7 +192,7 @@ class Scripts extends CI_Controller {
           $month = $matches[1];
           $year = $matches[2];
 
-          $this->paymentMethod->expired = date('Y-m-d', strtotime("20{$year}-{$month}-01 first day of next month"));
+          $this->paymentMethod->expired = dbdate(strtotime("20{$year}-{$month}-01 first day of next month"));
           $this->paymentMethod->save();
         }
       }
@@ -281,7 +281,7 @@ class Scripts extends CI_Controller {
   {
     // invoice ids to cancel
     $invids = array(
-      2775
+      3538, 3539
     );
 
     if (empty($invids))
@@ -293,7 +293,7 @@ class Scripts extends CI_Controller {
     $this->load->model('invoice', 'invoice', true);
 
     // call Invoice::cancelByTransactionId to cancel
-    Invoice::cancelByInvoiceId($invids,1);
+    Invoice::cancelByInvoiceId($invids, true, false);
   }
 
   /**
@@ -426,5 +426,48 @@ class Scripts extends CI_Controller {
       }
     }
   }
+
+  function imagezip($pid)
+  {
+    $this->load->library('zip');
+    $entry = $this->load->model_temp('entry');
+
+    if(is_numeric($pid))
+    {
+      $entries = json_decode($this->input->post('entries-'.$pid));
+
+      foreach ($entries as $index => $item)
+      {
+        $entry->load($item);
+        $string = file_get_contents($entry->file()->link());
+        $this->zip->add_data(($index+1).'.png', $string);
+      }
+
+      $this->zip->download('project-'.$pid.'.zip');
+    }
+
+    else
+    {
+      $sets = json_decode($this->input->post('all'));
+
+      foreach($sets as $set)
+      {
+        $entries = json_decode($set);
+        $dir = 'project-'.($entries[0]->project_id);
+
+        foreach ($entries as $index => $item)
+        {
+          $entry->load($item);
+          $string = file_get_contents($entry->file()->link());
+          $this->zip->add_data($dir.'/'.($index+1).'.png', $string);
+        }
+      }
+
+      $date = date("MdY-H-i-s");
+      $this->zip->download('selection-'.$date.'.zip');
+    }
+  }
+
+
 
 }

@@ -19,7 +19,9 @@
       'showStats' => true
     );
 
-    $subheading = '<a href="'.site_url('/profile/'.$owner->user_name).'" title="'.$owner->displayName().'">'.$owner->displayName(false).'</a> hired <a href="'.site_url('/profile/'.$freelancer->user_name).'" title="'.$freelancer->displayName().'">'.$freelancer->displayName(false).'</a> &amp; got the project done for only '.$job->terms(true, true).'!';
+    $terms = $assignment->contract_terms()->bid('no-prefix');
+
+    $subheading = '<a href="'.site_url('/profile/'.$owner->user_name).'" title="'.$owner->displayName().'">'.$owner->displayName(false).'</a> hired <a href="'.site_url('/profile/'.$freelancer->user_name).'" title="'.$freelancer->displayName().'">'.$freelancer->displayName(false).'</a> &amp; got the project done for only ' . $terms . '!';
     $subheading_active = '<a href="'.site_url('/profile/'.$owner->user_name).'" title="'.$owner->displayName().'">'.$owner->displayName(false).'</a> hired <a href="'.site_url('/profile/'.$freelancer->user_name).'" title="'.$freelancer->displayName().'">'.$freelancer->displayName(false).'</a> for ' . $job->category()->name . ' on HiretheWorld.';
   ?>
 
@@ -53,7 +55,7 @@
       <div class="span-12 last mkt-assignment-info align-center">
         <br />
         <div class=" prepend-top" id="workers-countries-widget">
-          <h3><a href="<?= site_url('browse/people/') ?>">Get instant access to<br />freelancers in <strong class="number"><? include('mkt/static/includes/credibility_numbers/countries.txt') ?></strong> countries</a></h3>
+          <h3><a href="<?= site_url('browse/people/') ?>">Get instant access to<br />designers in <strong class="number"><? include('mkt/static/includes/credibility_numbers/countries.txt') ?></strong> countries</a></h3>
           <br /><br />
           <a href="<?= site_url('browse/people/') ?>"><img src="<?= site_url('mkt/images/home4/htw-users-chart.png') ?>" /></a>
         </div>
@@ -83,14 +85,14 @@
 
     <div class="span-11 last mkt-cta align-center">
       <div class="span-11 center" id="video-widget">
-        <h3><a href="#" class="play-video" video-id="a6Gx0nBIxzA">Watch this quick video &amp; see how easy <br /> it is to get your projects done online:</a></h3>
+        <h3><a href="#" class="play-video" video-id="a6Gx0nBIxzA">Watch this quick video &amp; see how easy <br /> it is to get your design projects done online:</a></h3>
         <br />
         <a href="#" class="play-video" video-id="a6Gx0nBIxzA">
           <img width="350" src="<?=site_url('mkt/images/home5/').'hp-video.png' ?>" />
         </a>
       </div>
 
-      <a href="<?= site_url('freelance/jobs/create') ?>" class="btn-project action last large wide">Start a Project Now</a>
+      <a href="<?= site_url('start-a-design-project') ?>" class="btn-project action last large wide">Start a Design Project</a>
     </div>
   </div>
 <? endif ?>

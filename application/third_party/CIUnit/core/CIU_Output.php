@@ -64,9 +64,9 @@ class CIU_Output extends CI_Output {
   */
   function set_no_cache_headers(){
     //somehow $this can't be used as headers are not set in that case
-    $CI = &get_instance();
-    $CI->output->soft_set_header('Content-type: text/html; charset=utf-8');
-    $CI->output->soft_set_header('Cache-Control: no-cache');
+    $ci = &get_instance();
+    $ci->output->soft_set_header('Content-type: text/html; charset=utf-8');
+    $ci->output->soft_set_header('Cache-Control: no-cache');
     log_message('debug', 'no cache headers set in output class');
   }
 
@@ -104,7 +104,7 @@ class CIU_Output extends CI_Output {
   * flushes or cleans the buffer depending on if we are finished outputting or still on a nested level
   */
   function ob_flush_clean(){
-      $CI = &get_instance();
+      $ci = &get_instance();
       if (ob_get_level() > $this->_ci_ob_level + 1){
             ob_end_flush();
       }else{
@@ -129,7 +129,7 @@ class CIU_Output extends CI_Output {
 	 */
 	function _display($output = '')
 	{
-		// Note:  We use globals because we can't use $CI =& get_instance()
+		// Note:  We use globals because we can't use $ci =& get_instance()
 		// since this function is sometimes called by the caching mechanism,
 		// which happens before the CI super object is available.
 		global $BM, $CFG;
@@ -216,25 +216,25 @@ class CIU_Output extends CI_Output {
 		// --------------------------------------------------------------------
 
 		// Grab the super object.  We'll need it in a moment...
-		$CI =& get_instance();
+		$ci = &get_instance();
 
 		// Do we need to generate profile data?
 		// If so, load the Profile class and run it.
 		if ($this->enable_profiler == TRUE)
 		{
-			$CI->load->library('profiler');
+			$ci->load->library('profiler');
 
 			// If the output data contains closing </body> and </html> tags
 			// we will remove them and add them back after we insert the profile data
 			if (preg_match("|</body>.*?</html>|is", $output))
 			{
 				$output  = preg_replace("|</body>.*?</html>|is", '', $output);
-				$output .= $CI->profiler->run();
+				$output .= $ci->profiler->run();
 				$output .= '</body></html>';
 			}
 			else
 			{
-				$output .= $CI->profiler->run();
+				$output .= $ci->profiler->run();
 			}
 		}
 
@@ -242,9 +242,9 @@ class CIU_Output extends CI_Output {
 
 		// Does the controller contain a function named _output()?
 		// If so send the output there.  Otherwise, echo it.
-		if (method_exists($CI, '_output'))
+		if (method_exists($ci, '_output'))
 		{
-			$CI->_output($output);
+			$ci->_output($output);
 		}
 		else
 		{

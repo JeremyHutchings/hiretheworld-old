@@ -8,7 +8,7 @@
 	<li><strong id="not-referred"></strong> have Not referred any tourneys.</li>
 </ul>
 </div>
-	
+
 <table class="tablesorter span-24">
 	<thead>
 	<tr>

@@ -1,11 +1,11 @@
-<?php  if ( ! defined('BASEPATH')) exit('No direct script access allowed');
+<?php if (!defined('BASEPATH')) exit('No direct script access allowed');
 
 // ------------------------------------------------------------------------
 
 /**
  * CSV Helpers
  * Inspiration from PHP Cookbook by David Sklar and Adam Trachtenberg
- * 
+ *
  * @author		Jérôme Jaglale
  * @link		http://maestric.com/en/doc/php/codeigniter_csv
  */
@@ -23,14 +23,14 @@ if ( ! function_exists('array_to_csv'))
 	function array_to_csv($array, $download = "")
 	{
 		if ($download != "")
-		{	
+		{
 			header('Content-Type: application/csv');
 			header('Content-Disposition: attachement; filename="' . $download . '"');
-		}		
+		}
 
 		ob_start();
 		$f = fopen('php://output', 'w') or show_error("Can't open php://output");
-		$n = 0;		
+		$n = 0;
 		foreach ($array as $line)
 		{
 			$n++;
@@ -45,12 +45,12 @@ if ( ! function_exists('array_to_csv'))
 
 		if ($download == "")
 		{
-			return $str;	
+			return $str;
 		}
 		else
-		{	
+		{
 			echo $str;
-		}		
+		}
 	}
 }
 
@@ -70,9 +70,9 @@ if ( ! function_exists('query_to_csv'))
 		{
 			show_error('invalid query');
 		}
-		
+
 		$array = array();
-		
+
 		if ($headers)
 		{
 			$line = array();
@@ -82,7 +82,7 @@ if ( ! function_exists('query_to_csv'))
 			}
 			$array[] = $line;
 		}
-		
+
 		foreach ($query->result_array() as $row)
 		{
 			$line = array();

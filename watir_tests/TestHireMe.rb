@@ -181,7 +181,7 @@ class TestHireMe < Test::Unit::TestCase
 
     form_fill_account
 
-    form_fill_job_description 'per-unit'
+    form_fill_job_description
 
     $b.link(:id, 'hire-me-submit').click
     wait_for_jquery
@@ -206,7 +206,7 @@ class TestHireMe < Test::Unit::TestCase
     $b.div(:id, 'notifications').div(:text, 'You have been invited to apply for Save Gotham!').wait_until_present
     $b.div(:id, 'notifications').div(:text, 'You have been invited to apply for Save Gotham!').click
 
-    job_asserts 'invite per-unit'
+    job_asserts 'invite'
   end
 
   def test_verified_job_logged_in
@@ -361,7 +361,7 @@ class TestHireMe < Test::Unit::TestCase
     $b.div(:class, 'hire-me').click
     wait_for_jquery
 
-    form_fill_job_description 'per-unit'
+    form_fill_job_description
 
     $b.link(:id, 'hire-me-submit').click
     wait_for_jquery
@@ -386,7 +386,7 @@ class TestHireMe < Test::Unit::TestCase
     $b.div(:id, 'notifications').div(:text, 'You have been invited to apply for Save Gotham!').wait_until_present
     $b.div(:id, 'notifications').div(:text, 'You have been invited to apply for Save Gotham!').click
 
-    job_asserts 'invite per-unit'
+    job_asserts 'invite'
   end
 
   def test_verified_job_existing_jobs
@@ -470,7 +470,7 @@ class TestHireMe < Test::Unit::TestCase
     $b.div(:class, 'hire-me').click
     wait_for_jquery
 
-    form_fill_job_description 'per-unit'
+    form_fill_job_description
 
     $b.link(:id, 'hire-me-submit').click
     wait_for_jquery
@@ -495,7 +495,7 @@ class TestHireMe < Test::Unit::TestCase
     $b.div(:id, 'notifications').div(:text, 'You have been invited to apply for Save Gotham!').wait_until_present
     $b.div(:id, 'notifications').div(:text, 'You have been invited to apply for Save Gotham!').click
 
-    job_asserts 'invite per-unit'
+    job_asserts 'invite'
   end
 
   def test_invite
@@ -629,7 +629,7 @@ class TestHireMe < Test::Unit::TestCase
 
     form_fill_account
 
-    form_fill_job_description 'per-unit'
+    form_fill_job_description
 
     $b.radio(:value, '8').set
     $b.text_field(:name, 'number').wait_until_present
@@ -652,7 +652,7 @@ class TestHireMe < Test::Unit::TestCase
     $b.div(:id, 'notifications').div(:text, 'You have been invited to apply for Save Gotham!').wait_until_present
     $b.div(:id, 'notifications').div(:text, 'You have been invited to apply for Save Gotham!').click
 
-    job_asserts 'invite per-unit'
+    job_asserts 'invite'
   end
 
   def test_different_address
@@ -817,7 +817,6 @@ class TestHireMe < Test::Unit::TestCase
     assert_true $b.text_field(:name, 'registration_area_code').class_name.include? "notok"
     assert_true $b.text_field(:name, 'registration_number').class_name.include? "notok"
     assert_true $b.text_field(:name, 'title').class_name.include? "notok"
-    assert_true $b.select(:name, 'category_id').class_name.include? "notok"
     assert_true $b.text_field(:name, 'description').class_name.include? "notok"
     assert_true $b.text_field(:name, 'budget_general').class_name.include? "notok"
 
@@ -907,7 +906,7 @@ class TestHireMe < Test::Unit::TestCase
     assert $b.div(:id, 'brief').text.include? 'Stop the joker and save Gotham City!'
     assert $b.div(:id, 'brief').link(:text, 'Crime Fighting').exist?
     assert $b.div(:id, 'brief').link(:text, 'Batarangs').exist?
-    assert $b.div(:id, 'brief').link(:text, 'Criminal').exist?
+    assert $b.div(:id, 'brief').link(:text, 'Web Design').exist?
 
     if type.include? 'hourly'
       assert $b.div(:id, 'status-bar').text.include? '/ hr' and $b.div(:id, 'status-bar').text.include? '$10.00'
@@ -928,11 +927,10 @@ class TestHireMe < Test::Unit::TestCase
 
   def hire_me_asserts type='regular'
     assert_equal 'Save Gotham!', $b.text_field(:id, 'title').value
-    assert_equal 'Business, Accounting & Legal', $b.select(:id, 'category_id').selected_options[0].text
     assert_equal 'Stop the joker and save Gotham City!', $b.text_field(:id, 'description').value
     assert_true multiselect_selected 'skills', 'Crime Fighting'
     assert_true multiselect_selected 'skills', 'Batarangs'
-    assert_true multiselect_selected 'skills', 'Criminal'
+    assert_true multiselect_selected 'skills', 'Web Design'
 
     if type.include? 'hourly'
       assert_equal 'Hourly', $b.select(:id, 'choose_job_type').selected_options[0].text

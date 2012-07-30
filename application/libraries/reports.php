@@ -64,19 +64,19 @@ class reportPeriod implements Iterator
 
   public function set( $date )
   {
-    //return date('Y-m-d',strtotime($start_date.' -1 '.$period))
+    //return dbdate(strtotime($start_date.' -1 '.$period))
     if ( $this->type == 'month' )
     {
       $this->firstDate = strtotime( date( 'Y-m', strtotime($date) ) );
-      $this->lastDate = strtotime( date( 'Y-m-d', $this->firstDate ).' +1 month -1 day' );
+      $this->lastDate = strtotime( dbdate($this->firstDate ).' +1 month -1 day' );
     }
     elseif( $this->type == 'week' )
     {
       $day = date('w', strtotime($date));
       if ( $day == 0 ) $day = 7; // Sunday
       $day--;
-      $this->firstDate = strtotime( date( 'Y-m-d', strtotime($date) ).' -'.$day.' days' );
-      $this->lastDate = strtotime( date( 'Y-m-d', strtotime($date) ).' +'.(6-$day).' days' );
+      $this->firstDate = strtotime( dbdate(strtotime($date) ).' -'.$day.' days' );
+      $this->lastDate = strtotime( dbdate(strtotime($date) ).' +'.(6-$day).' days' );
     }
     elseif( $this->type == 'day' )
     {
@@ -90,14 +90,14 @@ class reportPeriod implements Iterator
 
   public function next()
   {
-    if ( strtotime( date( 'Y-m-d', $this->firstDate ).' +1 '.$this->type ) > $this->endDate )
+    if ( strtotime( dbdate($this->firstDate ).' +1 '.$this->type ) > $this->endDate )
     {
       $this->lastDate = NULL;
       return NULL;
     }
     else
     {
-      $this->set( date( 'Y-m-d', $this->firstDate ).' +1 '.$this->type );
+      $this->set( dbdate($this->firstDate ).' +1 '.$this->type );
       return $this->name();
     }
   }
@@ -126,22 +126,22 @@ class reportPeriod implements Iterator
 
   public function firstDate()
   {
-    return date( 'Y-m-d', $this->firstDate );
+    return dbdate($this->firstDate );
   }
 
   public function lastDate()
   {
-    return date( 'Y-m-d', $this->lastDate );
+    return dbdate($this->lastDate );
   }
 
   public function startDate()
   {
-    return date( 'Y-m-d', $this->startDate );
+    return dbdate($this->startDate );
   }
 
   public function endDate()
   {
-    return date( 'Y-m-d', $this->endDate );
+    return dbdate($this->endDate );
   }
 
   // Iteration

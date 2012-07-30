@@ -183,8 +183,8 @@ class Referrals extends CI_Controller {
       if(empty($data['emails']))
         $data['emails'] = array();
 
-      $data['daily_count'] = $this->db->select('count(*) as cnt')->where(array('user_id' => $this->auth_user->id, 'created >' => date('Y-m-d H:i:s', strtotime("-1 day"))))->get('users_email_referrals')->row()->cnt;
-      $data['weekly_count'] = $this->db->select('count(*) as cnt')->where(array('user_id' => $this->auth_user->id, 'created >' => date('Y-m-d H:i:s', strtotime("-1 week"))))->get('users_email_referrals')->row()->cnt;
+      $data['daily_count'] = $this->db->select('count(*) as cnt')->where(array('user_id' => $this->auth_user->id, 'created >' => dbtime(strtotime("-1 day"))))->get('users_email_referrals')->row()->cnt;
+      $data['weekly_count'] = $this->db->select('count(*) as cnt')->where(array('user_id' => $this->auth_user->id, 'created >' => dbtime(strtotime("-1 week"))))->get('users_email_referrals')->row()->cnt;
       $data['daily_limit'] = $this->auth_user->referral_limit;
       $data['weekly_limit'] =$this->auth_user->referral_limit*4;
       $data['over_limit'] = ($data['daily_count'] >= $data['daily_limit'] ? ($data['weekly_count'] >= $data['weekly_limit'] ? 'weekly' :'daily') : false);
@@ -268,8 +268,8 @@ class Referrals extends CI_Controller {
     $data['emails'] = array();
     $data['page_title'] = 'Invite Your Friends';
     $data['page_description'] = '';
-    $data['daily_count'] = $this->db->select('count(*) as cnt')->where(array('user_id' => $this->auth_user->id, 'created >' => date('Y-m-d H:i:s', strtotime("-1 day"))))->get('users_email_referrals')->row()->cnt;
-    $data['weekly_count'] = $this->db->select('count(*) as cnt')->where(array('user_id' => $this->auth_user->id, 'created >' => date('Y-m-d H:i:s', strtotime("-1 week"))))->get('users_email_referrals')->row()->cnt;
+    $data['daily_count'] = $this->db->select('count(*) as cnt')->where(array('user_id' => $this->auth_user->id, 'created >' => dbtime(strtotime("-1 day"))))->get('users_email_referrals')->row()->cnt;
+    $data['weekly_count'] = $this->db->select('count(*) as cnt')->where(array('user_id' => $this->auth_user->id, 'created >' => dbtime(strtotime("-1 week"))))->get('users_email_referrals')->row()->cnt;
     $data['daily_limit'] = $this->auth_user->referral_limit;
     $data['weekly_limit'] = $this->auth_user->referral_limit*4;
     $data['over_limit'] = ($data['daily_count'] >= $data['daily_limit'] ? ($data['weekly_count'] >= $data['weekly_limit'] ? 'weekly' :'daily') : false);
@@ -294,8 +294,8 @@ class Referrals extends CI_Controller {
       $message = strip_tags($message);
 
       $emailsSent = 0;
-      $dailyEmailCount = $this->db->select('count(*) as cnt')->where(array('user_id' => $this->auth_user->id, 'created >' => date('Y-m-d H:i:s', strtotime("-1 day"))))->get('users_email_referrals')->row()->cnt;
-      $weeklyEmailCount = $this->db->select('count(*) as cnt')->where(array('user_id' => $this->auth_user->id, 'created >' => date('Y-m-d H:i:s', strtotime("-1 week"))))->get('users_email_referrals')->row()->cnt;
+      $dailyEmailCount = $this->db->select('count(*) as cnt')->where(array('user_id' => $this->auth_user->id, 'created >' => dbtime(strtotime("-1 day"))))->get('users_email_referrals')->row()->cnt;
+      $weeklyEmailCount = $this->db->select('count(*) as cnt')->where(array('user_id' => $this->auth_user->id, 'created >' => dbtime(strtotime("-1 week"))))->get('users_email_referrals')->row()->cnt;
       $weeklyLimit = $user->referral_limit*4;
       if(is_array(($emails)) && !empty($emails))
       {

@@ -35,8 +35,8 @@ class Files extends CI_Controller
 
     if( !$this->file->exists() )
       $ret = array(
-        'success' => false, 
-        'error'   => 'not-found', 
+        'success' => false,
+        'error'   => 'not-found',
         'message' => 'Specified file doesn\'t exist'
       );
     else
@@ -49,8 +49,8 @@ class Files extends CI_Controller
       }
       else
         $ret = array(
-          'success' => false, 
-          'error'   => 'permission-denied', 
+          'success' => false,
+          'error'   => 'permission-denied',
           'message' => 'Permission denied'
         );
     }
