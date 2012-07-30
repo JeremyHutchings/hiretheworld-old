@@ -4240,6 +4240,8 @@ class HTW_User extends BaseModel
         // If there is a job or a contest floating in the session, assign it to the new user
         $this->load->helper('session');
         assignFloatingProjects();
+        assignFloatingLoves();
+        assignFloatingViews();
 
         // If this user was referred, connect them
         $inviter = (int)$this->input->cookie('referral');

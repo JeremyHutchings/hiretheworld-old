@@ -599,6 +599,20 @@ class Entry extends BaseModel
     return $this->$index;
   }
 
+  /*
+  * This function returns a random entry
+  * from the projects that are elibigle
+  * for marketing
+  */
+  public static function randomEntry()
+  {
+    $ci = &get_instance();
+    $entry = $ci->load->model_temp('entry', true);
+    $single_entry = $ci->db->select('dt_entries.*')->from('dt_entries')->join('mkt_metadata_contest', 'dt_entries.project_id = mkt_metadata_contest.contest_id')->where('dt_entries.is_winner', 1)->order_by('RAND()')->limit(1)->get()->row();
+    $entry->load( $single_entry );
+    return $entry;
+  }
+
   public function validateChild()
   {
     $valid = true;
