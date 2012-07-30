@@ -49,6 +49,7 @@ $route['users/login/process'] = "users/processLogin";
 $route['notification/(:num)'] = "notifications/read/$1";
 
 $route['start-a-contest'] = "home/startContest";
+$route['start-a-design-project'] = 'freelance/jobs/startProject';
 
 $route['browse'] = "projects/browse";
 $route['browse/projects'] = 'projects/newBrowse';

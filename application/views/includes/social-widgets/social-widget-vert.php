@@ -9,12 +9,14 @@
 
   if( empty( $og_title) )
     $og_title = '';
-  if( empty( $incentives_class ) )
+  if( !isset( $incentives_class ) )
     $incentives_class = 'span-24';
   if( empty($object_type) )
     $object_type = '';
+  if( !isset($box_span) )
+    $box_span = 'span-24';
 ?>
-<div class="span-24 append-bottom">
+<div class="<?= $box_span ?> append-bottom">
   <div class="social-widget pending social-sharing-widget-vert <?= $incentives_class ?>">
     <? if( !empty($incentives_html) ): ?>
       <div class="incentives-msg">

@@ -64,6 +64,173 @@ class Regenerate_BP extends CI_Controller
   }
 
   /**
+   * process table to track users by ip address
+   *
+   * Go through sessions table to extract user_id's, last_activity, and
+   * ip_address'es.  Only make a list of user_id's associated with
+   * ip_address'es.  ipgeo_id will be populated by another handler.
+   */
+  public function process_iptracking($verification = null)
+  {
+    // last modified time from bp_iptrack
+    $modified = $this->db->select_max('modified')->get('bp_iptrack')->row()->modified;
+    $modified = (empty($modified)) ? 0 : strtotime($modified);
+
+    // maximum modified date within last 30 minutes
+    $iptrack_results = $this->db->select('user_id, ip_address')->select_max('id')->select_max('modified')->where('modified >', dbtime(time() - (30 * 60)))->group_by('user_id, ip_address')->get('bp_iptrack')->result();
+
+    // consolidate ip tracks for easier lookup
+    $iptracks = array();
+    foreach ($iptrack_results as $iptrack)
+    {
+      $iptracks[$iptrack->user_id][$iptrack->ip_address] = (object)array('id' => $iptrack->id, 'modified' => $iptrack->modified);
+    }
+
+    // data to insert into bp_iptrack
+    $iptrack_insert = array();
+
+    // query from session table where last_activity > $modified
+    $sessions = $this->db->select('ip_address, last_activity, user_data')->like('user_data', 'auth_user_id')->where('last_activity >', $modified)->get('sessions')->result();
+    foreach ($sessions as $session)
+    {
+      $userdata = unserialize($session->user_data);
+
+      $user_id = (int)$userdata['auth_user_id'];
+      $modified = dbtime($session->last_activity);
+      $ip_address = ip2long($session->ip_address);
+
+      if (isset($iptracks[$user_id][$ip_address]))
+      {
+        if ($iptracks[$user_id][$ip_address]->modified < $modified)
+        {
+          // immediate update
+          $this->db->where('id', $iptracks[$user_id][$ip_address]->id)->update('bp_iptrack', array('modified' => $modified));
+        }
+
+      }
+      else
+      {
+        // buffer batch inserts
+        $iptrack_insert[] = array(
+          'user_id' => $user_id,
+          'time_begin' => $modified,
+          'modified' => $modified,
+          'ip_address' => $ip_address,
+        );
+      }
+
+    }
+
+    // batch insert
+    if (!empty($iptrack_insert))
+    {
+      $this->db->insert_batch('bp_iptrack', $iptrack_insert);
+    }
+
+  }
+
+  /**
+   * populate ipgeo_id column of bp_iptrack
+   *
+   * Go through all rows in bp_iptrack with ip_geo is null and populate
+   * them by calling geolocation on the ip_address.  We should limit to
+   * maybe 50 addresses per call because our provider doesn't give us
+   * that many calls per day
+   */
+  public function process_ipgeo($verification = null)
+  {
+    // how many times we should do a geolocation lookup per call
+    $geo_lookup_count = 20;
+
+    $this->load->library('ip_validation');
+
+    $results = $this->db->where('ipgeo_id', null)->limit($geo_lookup_count)->get('bp_iptrack')->result();
+    foreach ($results as $result)
+    {
+      $ip_address = $result->ip_address;
+
+      // lookup ip address to see if a recent lookup exists
+      // - 'recent' == 1 week because ip addreses don't change that
+      //   frequently
+      $cached_ip_address = $this->db->where('ip_address', $ip_address)->where('modified >', dbtime(time() - (7 * 24 * 60 * 60)))->order_by('modified DESC')->limit(1)->get('bp_ipgeo')->row();
+      if (empty($cached_ip_address))
+      {
+        // lookup new ip address
+        $ipgeo_id = null;
+        if ($this->ip_validation->ip_geolocate($ip_address))
+        {
+          $data = $this->ip_validation->data_ipgeo();
+
+          // search bp_geo to find a match
+          $this->db->where('ip_address', $ip_address)->where('city', $data->city)->where('region', $data->region)->where('country', $data->country);
+          $this->db->from('bp_geo')->join('bp_ipgeo', 'bp_ipgeo.id = bp_geo.id');
+          $this->db->order_by('bp_ipgeo.modified DESC')->limit(1);
+          $row = $this->db->select('bp_ipgeo.id')->get()->row();
+
+          if (empty($row))
+          {
+            // create a new bp_ipgeo row
+
+            // find a match with an existing bp_geo or create a new
+            // bp_geo row
+            $this->db->where('city', $data->city)->where('region', $data->region)->where('country', $data->country);
+            $this->db->order_by('modified DESC')->limit(1);
+            $row = $this->db->get('bp_geo')->row();
+
+            if (empty($row))
+            {
+              // need to create a new bp_geo row
+              $this->db->insert('bp_geo', array(
+                'modified' => dbtime(),
+                'city' => $data->city,
+                'region' => $data->region,
+                'country' => $data->country,
+                'lat' => $data->lat,
+                'long' => $data->long,
+              ));
+
+              $geo_id = $this->db->insert_id();
+            }
+            else
+            {
+              // get index to existing bp_geo row
+              $geo_id = $row->id;
+            }
+
+            $this->db->insert('bp_ipgeo', array(
+              'ip_address' => $ip_address,
+              'modified' => dbtime(),
+              'geo_id' => $geo_id,
+            ));
+
+            $ipgeo_id = $this->db->insert_id();
+          }
+          else
+          {
+            // a bp_ipgeo row exists
+            $this->db->where('id', $row->id)->update('bp_ipgeo', array('modified' => time()));
+            $ipgeo_id = $row->id;
+          }
+
+        }
+
+      }
+      else
+      {
+        // attach existing ip address
+        $ipgeo_id = $cached_ip_address->id;
+      }
+
+      if (!empty($ipgeo_id))
+      {
+        $this->db->where('id', $result->id)->update('bp_iptrack', array('ipgeo_id' => $ipgeo_id));
+      }
+
+    }
+
+  }
+
+  /**
    * This is the last public function in this controller: all subsequent
    * functions should be protected or private, and should be run from
    * this function.

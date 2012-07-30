@@ -974,6 +974,17 @@ abstract class BaseProject extends BaseModel
 
       $ci->load->library('zoho');
       $ci->zoho->update_potential($systemproject->project_zoho_id, $options);
+
+      if($systemproject->project_global_status >= 8) 
+      {
+        $systemproject->project_zoho_closed = 1;
+        return $systemproject->save_project();
+      }
+      elseif($systemproject->project_zoho_closed == 1)
+      {
+        $systemproject->project_zoho_closed = 0;
+        return $systemproject->save_project();
+      }
       return true;
     }
     return false;
