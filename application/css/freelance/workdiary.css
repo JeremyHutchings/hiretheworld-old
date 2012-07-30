@@ -15,6 +15,12 @@
   z-index: 21;
 }
 
+#work-diary .hourly-cap input[type="text"]
+{
+  width: 20px;
+  margin: 0 5px;
+}
+
 #work-diary .progress
 {
   background-color: #065c90;

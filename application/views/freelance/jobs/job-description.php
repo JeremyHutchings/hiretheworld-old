@@ -129,9 +129,16 @@
             <?= form_label('How long will your project last?', 'duration', array('class'=>'lite')) ?>
             <?= form_dropdown('duration', $duration_types, ($job->isHourly() ? $job->duration : ''), 'id="duration" class="job_type '.($job->isHourly() ? 'required' : '').'"') ?>
           </div>
-          <div class="hourly job_type hidden">
-            <?= form_label('How many hours a week?', 'workload', array('class'=>'lite')) ?>
-            <?= form_dropdown('workload', $workload_types, ($job->isHourly() ? $job->workload : ''), 'id="workload" class="job_type '.($job->isHourly() ? 'required' : '').'"') ?>
+          <div class="hourly job_type workload hidden">
+            <?= form_label('How many hours a week?', null, array('class'=>'lite')) ?>
+
+            <?= form_radio('workload_setting', 1, true, 'id="workload_unlimited" class="not-required"') ?>
+            <?= form_label('Unlimited', 'workload_unlimited', array('class'=>'radio not-required')) ?>
+            <br />
+            <?= form_radio('workload_setting', 2, false, 'id="workload_limited" class="not-required"') ?>
+            <?= form_label('Limited', 'workload_limited', array('class'=>'radio not-required')) ?>
+            <input type="text" name="workload" class="workload_hours" id="workload_hours" /><?= form_label('hours/week', 'workload_hours', array('class'=>'radio not-required')) ?>
+
           </div>
           <div class="per_unit job_type hidden">
             <?= form_label('Please provide a brief definition of your unit:', 'unit_name', array('class'=>'lite')) ?>

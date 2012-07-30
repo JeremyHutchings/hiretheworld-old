@@ -364,6 +364,20 @@
   display: block;
 }
 
+#post-a-job div#job_types label.radio{
+  margin-left: 0;
+  font-weight: normal;
+}
+
+#post-a-job div#job_types .workload_hours{
+  width: 20px;
+  margin: 0 5px;
+}
+
+#post-a-job div#job_types .hourly.workload{
+  margin: 20px 0;
+}
+
 #post-a-job div#job_types span.dollar,
 #post-a-job input#unit_name {
   float: left;

@@ -88,7 +88,22 @@
       </span>
     </div>
   <? endif ?>
-
+  <div class="span-17  prepend-top">
+    <span class="span-2 last header-normal">Hourly cap:</span>
+    <span class="span-5 prepend-quarter last tax">
+      15 Hours/week <a class="action tiny" href="#">change</a>
+    </span>
+  </div>
+  <div class="span-17 hourly-cap">
+    <?= form_radio('workload_setting', 1, true, 'id="workload_unlimited" class="not-required"') ?>
+    <?= form_label('Unlimited', 'workload_unlimited', array('class'=>'radio not-required')) ?>
+    <br />
+    <?= form_radio('workload_setting', 2, false, 'id="workload_limited" class="not-required"') ?>
+    <?= form_label('Limited', 'workload_limited', array('class'=>'radio not-required')) ?>
+    <input type="text" name="workload" class="workload_hours" id="workload_hours" /><?= form_label('hours/week', 'workload_hours', array('class'=>'radio not-required')) ?>
+    <br /><br />
+    <a class="action small">Submit</a>
+  </div>
 </div>
 
 <? if ($assignment->isEnded()): ?>

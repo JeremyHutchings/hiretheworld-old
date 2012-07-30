@@ -42,6 +42,8 @@ class WorkDiary extends BaseModel
   public $new_offset;
   /** @var datetime */
   public $created_date;
+  /** @var tinyint */
+  public $overtime;
 
   public static $_TYPES = array(
     'manual'    => 1,   // Freelancer manualy sent this update

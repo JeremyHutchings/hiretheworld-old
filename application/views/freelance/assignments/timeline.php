@@ -4,7 +4,16 @@
   <?= form_hidden('assignment_id', $assignment->id) ?>
   <div class="fixed span-19">
     <div id="tab-header" class="span-18 prepend-top prepend-1 append-1">
-      <div class="header-xlg span-12">Project Status:</div>
+      <div class="header-xlg span-13">Project Status:</div>
+      <div class="span-4 right"><a href="#" class="action small">Change hourly cap</a></div>
+      <div class="span-17 hourly-cap">
+        <?= form_radio('workload_setting', 1, true, 'id="workload_unlimited" class="not-required"') ?>
+        <?= form_label('Unlimited', 'workload_unlimited', array('class'=>'radio not-required')) ?>
+        <br />
+        <?= form_radio('workload_setting', 2, false, 'id="workload_limited" class="not-required"') ?>
+        <?= form_label('Limited', 'workload_limited', array('class'=>'radio not-required')) ?>
+        <input type="text" name="workload" class="workload_hours" id="workload_hours" /><?= form_label('hours/week', 'workload_hours', array('class'=>'radio not-required')) ?>
+      </div>
       <div class="span-18">
         <div class="delivery-date span-9 last">
           <strong>Estimated Delivery Date:</strong> <?= $assignment->application()->delivery() ?>
