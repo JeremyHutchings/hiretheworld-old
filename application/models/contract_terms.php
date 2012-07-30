@@ -1,4 +1,4 @@
-<?php if( ! defined('BASEPATH')) exit('No direct script access allowed');
+<?php if (!defined('BASEPATH')) exit('No direct script access allowed');
 /**
  * the contract_terms model
  *
@@ -604,7 +604,7 @@ class contract_terms extends BaseModel
     {
       // Additional information and foreign keys
       $this->application_id = $applicationId;
-      $this->date = ( is_null($date) ) ? date('Y-m-d H:i:s') : date('Y-m-d H:i:s', strtotime($date));
+      $this->date = ( is_null($date) ) ? dbtime() : dbtime(strtotime($date));
       //if( is_object($comment) ) $this->comment_id = $comment->getPK();
       //else $this->comment_id = $comment;
 

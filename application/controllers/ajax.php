@@ -401,7 +401,7 @@ Email='.$this->auth_user->email_address;
     }
     $this->sc->ref = $this->session->userdata('social_ref');
     $this->sc->link = $url;
-    $this->sc->created = date('Y-m-d H:i:s');
+    $this->sc->created = dbtime();
     $this->sc->save();
     $data['data'] = json_encode($data);
     $this->load->view('ajax-response', $data);

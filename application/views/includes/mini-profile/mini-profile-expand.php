@@ -1,4 +1,6 @@
 <?
+  $this->load->helper('text');
+
   // OPTIONS //
   $noDescription = isset($noDescription) ? $noDescription : false;
   $noSkills      = isset($noSkills)      ? $noSkills      : false;

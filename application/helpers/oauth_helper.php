@@ -1,7 +1,7 @@
 <?php if (!defined('BASEPATH')) exit('No direct script access allowed');
 
 /**
- * Defines the different OAuth Signing algorithms. You 
+ * Defines the different OAuth Signing algorithms. You
  * should use this instead of writing them out each time.
  */
 class OAUTH_ALGORITHMS
@@ -33,10 +33,10 @@ function sign_hmac_sha1($method, $baseurl, $secret, array $parameters)
     {
         //Don't include the token secret into the base string
         if(strtolower($key) != 'oauth_token_secret')$oauth .= "&{$key}={$value}";
-    }    
+    }
     $data .= urlencode(substr($oauth, 1));
     $secret .= '&'.$parameters['oauth_token_secret'];
-    
+
     return base64_encode(hash_hmac('sha1', $data, $secret, true));
 }
 
@@ -113,7 +113,7 @@ function build_auth_array($baseurl, $key, $secret, $extra = array(), $method = '
     $auth = array_merge($auth, $extra);
     if(strtoupper($algo) == OAUTH_ALGORITHMS::HMAC_SHA1)$auth['oauth_signature'] = sign_hmac_sha1($method, $baseurl, $secret, $auth);
     else if(strtoupper($algo) == OAUTH_ALGORITHMS::RSA_SHA1)$auth['oauth_signature'] = sign_rsa_sha1 ($method, $baseurl, $secret, $auth);
-  
+
     $auth['oauth_signature'] = urlencode($auth['oauth_signature']);
     return $auth;
 }

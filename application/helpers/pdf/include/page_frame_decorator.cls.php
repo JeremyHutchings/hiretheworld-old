@@ -162,7 +162,7 @@ class Page_Frame_Decorator extends Frame_Decorator {
   function in_nested_table() {
     return $this->_in_table > 1;
   }
-  
+
   /**
    * Check if a forced page break is required before $frame.  This uses the
    * frame's page_break_before property as well as the preceeding frame's

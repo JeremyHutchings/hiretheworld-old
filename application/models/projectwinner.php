@@ -56,11 +56,11 @@ class ProjectWinner extends BaseModel
     if( !isset($this->_custom_vars[$index]) )
     {
       $name = $index.'_model';
-      $CI = &get_instance();
-      $CI->load->model('project', $name, true);
-      $CI->$name->read($this->project_id);
+      $ci = &get_instance();
+      $ci->load->model('project', $name, true);
+      $ci->$name->read($this->project_id);
       $this->_custom_vars[$index] = true;
-      $this->$index = $CI->$name;
+      $this->$index = $ci->$name;
     }
     return $this->$index;
   }
@@ -114,57 +114,6 @@ class ProjectWinner extends BaseModel
       $this->_custom_vars[$index] = true;
     }
     return $this->$index;
-  }
-
-  /**
-   * returns the feedback score for the given user on the current assignment
-   *
-   * @param {string} $userType : 'client' or 'provider'
-   *
-   * @return float
-   */
-  public function feedbackScore($userType)
-  {
-    $CI = &get_instance();
-    $CI->load->model('rating', 'rating', true);
-    if ($userType == 'client' or $userType == 'cl')
-    {
-      return rating::score($this->project()->owner_id, $this->id);
-    }
-    elseif ($userType == 'provider' or $userType == 'pr')
-    {
-      return rating::score($this->entry()->designer_id, $this->id);
-    }
-    else
-    {
-      return 0;
-    }
-  }
-
-  /**
-   * returns the user's feedback score for an assignment if it has been scored, otherwise returns a message stating it's awaiting feedback
-   *
-   * @param {string} $userType : 'client' or 'provider'
-   *
-   * @return string
-   */
-  public function feedbackScoreText($userType)
-  {
-    $score = $this->feedbackScore($userType);
-    if ($score and ($userType == 'client' or $userType == 'cl'))
-    {
-      $text = 'Employer has scored '.round($score, 2).'/5 on this contest';
-    }
-    elseif ($score and ($userType == 'provider' or $userType == 'pr'))
-    {
-      $text = 'Designer has scored '.round($score, 2).'/5 on this contest';
-    }
-    else
-    {
-      $text = 'This contest is awaiting feedback';
-    }
-
-    return $text;
   }
 
   /**
@@ -277,8 +226,8 @@ class ProjectWinner extends BaseModel
     return $this->_fileUploaded;
   }
 
-	public function validateChild()
-	{
+  public function validateChild()
+  {
     $valid = true;
     if( !$this->_ov->valid_id_not_required( $this->id ) )
     {
@@ -306,5 +255,5 @@ class ProjectWinner extends BaseModel
       $valid = false;
     }
     return $valid;
-	}
+  }
 }

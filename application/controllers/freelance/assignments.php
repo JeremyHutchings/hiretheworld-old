@@ -489,7 +489,7 @@ class Assignments extends CI_Controller
       $today_end = date('Y-m-d 23:59:59', strtotime($start_date));
 
       // Convert everything to UTC
-      $start_date = date('Y-m-d H:i:s', strtotime($start_date));
+      $start_date = dbtime(strtotime($start_date));
       $start_date = convertLocaltoUTCString($start_date);
 
       $today_start = convertLocaltoUTCString($today_start);
@@ -577,7 +577,7 @@ class Assignments extends CI_Controller
       {
         $messages_start = $messages[$num_messages - 1]->timestamp;
       }
-  
+
       $file_uploads = null;
       if( $messages_end || $messages_start )
       {
@@ -2607,16 +2607,16 @@ class Assignments extends CI_Controller
         Invoice::cancelByTransactionId($proposed_ids);
 
         // payment complete; handle ratings
-        $this->rating->rateProvider( $this->assignment->id, $this->assignment->provider_id, 3, $this->input->post('provider_rating') );
+        $this->rating->rateProvider($this->assignment->provider_id, $this->assignment->id, 3, $this->input->post('provider_rating'));
         $this->assignment->rateSite( $this->input->post('site_rating'), 'client' );
         $this->assignment->reason_id = $this->input->post('reason_id');
-        $this->assignment->end_date = date('Y-m-d H:i:s');
+        $this->assignment->end_date = dbtime();
         $this->assignment->save();
 
         if ( trim($this->input->post('comments_for_provider')) )
         {
           $this->comment->body = $this->input->post('comments_for_provider');
-          $this->comment->date = date('Y-m-d H:i:s');
+          $this->comment->date = dbtime();
           $this->comment->user_id = $this->assignment->job()->owner_id;
           $this->comment->toProvider($this->assignment->id, config_item('sites')->freelance);
         }
@@ -2627,7 +2627,7 @@ class Assignments extends CI_Controller
         {
           $this->comment->clear();
           $this->comment->body = $this->input->post('site_comments');
-          $this->comment->date = date('Y-m-d H:i:s');
+          $this->comment->date = dbtime();
           $this->comment->user_id = $this->assignment->job()->owner_id;
           $this->comment->toSite($this->assignment->id, config_item('sites')->freelance);
         }
@@ -2729,14 +2729,14 @@ class Assignments extends CI_Controller
         {
           $this->load->model('rating', 'rating', true);
 
-          $this->rating->rateClient( $this->assignment->id, $this->assignment->job()->owner_id, 3, $this->input->post('client_rating') );
+          $this->rating->rateClient($this->assignment->job()->owner_id, $this->assignment->id, 3, $this->input->post('client_rating'));
           $this->assignment->rateSite( $this->input->post('site_rating'), 'provider' );
           $this->assignment->save();
 
           if (trim($this->input->post('comments_for_client')))
           {
             $this->comment->body = $this->input->post('comments_for_client');
-            $this->comment->date = date('Y-m-d H:i:s');
+            $this->comment->date = dbtime();
             $this->comment->user_id = $this->assignment->provider_id;
             $this->comment->toClient($this->assignment->id, config_item('sites')->freelance);
           }
@@ -2745,7 +2745,7 @@ class Assignments extends CI_Controller
           {
             $this->comment->clear();
             $this->comment->body = $this->input->post('site_comments');
-            $this->comment->date = date('Y-m-d H:i:s');
+            $this->comment->date = dbtime();
             $this->comment->user_id = $this->assignment->provider_id;
             $this->comment->toSite($this->assignment->id, config_item('sites')->freelance);
           }

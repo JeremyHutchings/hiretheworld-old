@@ -61,9 +61,9 @@ class SubCategory extends BaseModel
 	 */
 	protected function queryJobs($function)
 	{
-    $CI = &get_instance();
-    $CI->load->model('job', 'job', true);
-    return $CI->job->$function(array(
+    $ci = &get_instance();
+    $ci->load->model('job', 'job', true);
+    return $ci->job->$function(array(
       'status'         => 'open',
       'deleted'        => 0,
       'private'        => 0,

@@ -1,8 +1,8 @@
 <?
 
 /**
- * Comments 
- * 
+ * Comments
+ *
  * @uses CI_Controller
  * @package Idea-Contests
  */
@@ -14,7 +14,7 @@ class Comments extends CI_Controller {
     $this->config->setSite('idea_contests');
 		$this->load->model('comment', 'comment', true);
 	}
-	
+
 	function delete($id)
 	{
 		$this->history->exclude();
@@ -32,6 +32,6 @@ class Comments extends CI_Controller {
 			redirect('users/login'); // checked message and aware of problems
 		}
 	}
-  
+
 }
 ?>

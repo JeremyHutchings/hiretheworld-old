@@ -35,7 +35,7 @@ class V_Leaderboard extends BaseModel
     while($start_date <= $end_date)
     {
       $count++;
-      $start_date = date('Y-m-d', add_date(1, 'month', strtotime($start_date)));
+      $start_date = dbdate(add_date(1, 'month', strtotime($start_date)));
     }
     return $count;
   }
@@ -46,7 +46,7 @@ class V_Leaderboard extends BaseModel
     while($start_date <= $end_date)
     {
       $count++;
-      $start_date = date('Y-m-d', add_date(1, 'week', strtotime($start_date)));
+      $start_date = dbdate(add_date(1, 'week', strtotime($start_date)));
     }
     return $count;
   }

@@ -4,7 +4,7 @@ class digg
 {
 	function digg()
 	{
-	
+
 	}
 	public function diggs($url)
 	{

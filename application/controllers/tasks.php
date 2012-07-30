@@ -1,4 +1,4 @@
-<?php if ( ! defined('BASEPATH')) exit('No direct script access allowed');
+<?php if (!defined('BASEPATH')) exit('No direct script access allowed');
 /**
  * the Task controller
  *
@@ -1138,7 +1138,7 @@ class Tasks extends CI_Controller {
   {
     $this->load->model(array('ledger', 'invoice'));
     $this->load->library('operation');
-    $invoices = $this->db->select('id')->where('(invoices.action & ' . (invoice::$_ACTION['enumeration_mask'] | invoice::$_ACTION['referral_payment'] | invoice::$_ACTION['flag_fail'] ) .')=', invoice::$_ACTION['subsystem_referral'] | invoice::$_ACTION['referral_payment'])->where(array('trigger_date <' => date('Y-m-d H:i:s'), 'status' => Ledger::$_STATUS['proposed']))->get('invoices')->result();
+    $invoices = $this->db->select('id')->where('(invoices.action & ' . (invoice::$_ACTION['enumeration_mask'] | invoice::$_ACTION['referral_payment'] | invoice::$_ACTION['flag_fail'] ) .')=', invoice::$_ACTION['subsystem_referral'] | invoice::$_ACTION['referral_payment'])->where(array('trigger_date <' => dbtime(), 'status' => Ledger::$_STATUS['proposed']))->get('invoices')->result();
     foreach ($invoices as $invoice)
     {
       $this->operation->completeReferralPayment($invoice->id);
@@ -1326,12 +1326,39 @@ class Tasks extends CI_Controller {
   function updateZoho ($verification = null)
   {
     $this->load->model('job');
+    $this->load->model('project');
 
-    //2012-06-07 is the date this feature launched, we did not want to add everything to zoho, just new things
-    $jobs = $this->db->select('project_job_id')->where('project_zoho_id IS NULL')->where(array('project_type' => 3, 'project_modified >=' =>  '2012-06-07', 'project_deleted' => 0, 'project_global_status' => 4))->limit(250)->get('projects')->result();
-    foreach ($jobs as $job) {
-      $job = $this->job->read($job->project_job_id);
-      $job->createZohoPotential();
+    //2012-07-25 is the date this was updated to include contests
+    $open_projects = $this->db->select('project_job_id, project_type')->where('project_zoho_id IS NULL')->where(array('project_modified >=' =>  '2012-07-25', 'project_deleted' => 0, 'project_global_status' => 4))->limit(50)->get('projects')->result();
+    foreach ($open_projects as $project) 
+    {
+      switch ($project->project_type) 
+      {
+        case 3: //freelance
+          $this->job->read($project->project_job_id);
+          $this->job->createZohoPotential();
+          break;
+        case 2: //contest
+          $this->project->read($project->project_job_id);
+          $this->project->createZohoPotential();
+          break;
+      }
+    }
+    //2012-06-07 is the date this feature launched
+    $closed_projects = $this->db->select('project_job_id, project_type')->where('project_zoho_id IS NOT NULL')->where(array('project_zoho_closed' => 0, 'project_modified >=' =>  '2012-06-07', 'project_deleted' => 0, 'project_global_status >=' => 8))->limit(5)->get('projects')->result();
+    foreach ($closed_projects as $project) 
+    {
+      switch ($project->project_type) 
+      {
+        case 3: //freelance
+          $this->job->read($project->project_job_id);
+          $this->job->updateZohoPotential();
+          break;
+        case 2: //contest
+          $this->project->read($project->project_job_id);
+          $this->project->updateZohoPotential();
+          break;
+      }
     }
   }
 
@@ -1365,8 +1392,8 @@ class Tasks extends CI_Controller {
     $users = $this->db
       ->where('avatar_type', 1) // only handle gravatar for now
       ->where('avatar_custom', 0)
-      ->where('last_active >', date('Y-m-d H:i:s', strtotime("-$last_active_days day")))
-      ->where('(avatar_check_time IS NULL OR avatar_check_time < \'' . date('Y-m-d H:i:s', strtotime("-$last_check_days day")) . '\')')
+      ->where('last_active >', dbtime(strtotime("-$last_active_days day")))
+      ->where('(avatar_check_time IS NULL OR avatar_check_time < \'' . dbtime(strtotime("-$last_check_days day")) . '\')')
       ->order_by('avatar_check_time') // null will be ordered before times
       ->order_by('last_active', 'DESC')
       ->limit($db_limit)
@@ -1378,13 +1405,13 @@ class Tasks extends CI_Controller {
 
       // check the avatar_check_time again to make sure another process
       // isn't trying to check the avatar at the same time
-      if ((!empty($this->avatar_check_time)) && ($this->avatar_check_time > date('Y-m-d H:i:s', strtotime("-$last_check_days day"))))
+      if ((!empty($this->avatar_check_time)) && ($this->avatar_check_time > dbtime(strtotime("-$last_check_days day"))))
       {
         continue;
       }
 
       // bump the avatar_check_time to 'lock' this check
-      $this->user->avatar_check_time = date('Y-m-d H:i:s');
+      $this->user->avatar_check_time = dbtime();
       $this->user->save();
 
       $url = 'http://www.gravatar.com/avatar/' . md5(strtolower($this->user->email_address)) . '?d=404';

@@ -46,7 +46,7 @@
  * @package dompdf
  */
 class Inline_Renderer extends Abstract_Renderer {
-  
+
   //........................................................................
 
   function render(Frame $frame) {
@@ -54,7 +54,7 @@ class Inline_Renderer extends Abstract_Renderer {
 
     if ( !$frame->get_first_child() )
       return; // No children, no service
-    
+
     // Draw the left border if applicable
     $bp = $style->get_border_properties();
     $widths = array($style->length_in_pt($bp["top"]["width"]),
@@ -69,13 +69,13 @@ class Inline_Renderer extends Abstract_Renderer {
     $h = 0;
 //     $x += $widths[3];
 //     $y += $widths[0];
-    
+
     $first_row = true;
 
     foreach ($frame->get_children() as $child) {
       list($child_x, $child_y, $child_w, $child_h) = $child->get_padding_box();
       $child_h += $widths[2];
-      
+
       if ( !is_null($w) && $child_x < $x + $w ) {
 
         // The next child is on another line.  Draw the background &
@@ -88,12 +88,12 @@ class Inline_Renderer extends Abstract_Renderer {
         if ( ($url = $style->background_image) && $url !== "none" ) {
           $this->_background_image($url, $x, $y, $w, $h, $style);
         }
-        
+
         // If this is the first row, draw the left border
         if ( $first_row ) {
 
           if ( $bp["left"]["style"] != "none" && $bp["left"]["width"] > 0 ) {
-            $method = "_border_" . $bp["left"]["style"];            
+            $method = "_border_" . $bp["left"]["style"];
             $this->$method($x, $y, $h + $widths[0] + $widths[2], $bp["left"]["color"], $widths, "left");
           }
           $first_row = false;
@@ -104,7 +104,7 @@ class Inline_Renderer extends Abstract_Renderer {
           $method = "_border_" . $bp["top"]["style"];
           $this->$method($x, $y, $w + $widths[1] + $widths[3], $bp["top"]["color"], $widths, "top");
         }
-        
+
         if ( $bp["bottom"]["style"] != "none" && $bp["bottom"]["width"] > 0 ) {
           $method = "_border_" . $bp["bottom"]["style"];
           $this->$method($x, $y + $h + $widths[0] + $widths[2], $w + $widths[1] + $widths[3], $bp["bottom"]["color"], $widths, "bottom");
@@ -112,7 +112,7 @@ class Inline_Renderer extends Abstract_Renderer {
 
         // Handle anchors & links
         if ( $frame->get_node()->nodeName == "a" ) {
-                    
+
           if ( $href = $frame->get_node()->getAttribute("href") )
             $this->_canvas->add_link($href, $x, $y, $w, $h);
 
@@ -129,19 +129,19 @@ class Inline_Renderer extends Abstract_Renderer {
         $w = $child_w;
       else
         $w += $child_w;
-      
+
       $h = max($h, $child_h);
     }
 
-    
+
     // Handle the last child
-    if ( ($bg = $style->background_color) !== "transparent" ) 
+    if ( ($bg = $style->background_color) !== "transparent" )
       $this->_canvas->filled_rectangle( $x + $widths[3], $y + $widths[0], $w, $h, $style->background_color);
 
-    if ( ($url = $style->background_image) && $url !== "none" )           
+    if ( ($url = $style->background_image) && $url !== "none" )
       $this->_background_image($url, $x + $widths[3], $y + $widths[0], $w, $h, $style);
 
-        
+
     // Add the border widths
     $w += $widths[1] + $widths[3];
     $h += $widths[0] + $widths[2];
@@ -151,18 +151,18 @@ class Inline_Renderer extends Abstract_Renderer {
       $method = "_border_" . $bp["left"]["style"];
       $this->$method($x, $y, $h, $bp["left"]["color"], $widths, "left");
     }
-    
+
     // Draw the top & bottom borders
     if ( $bp["top"]["style"] != "none" && $widths[0] > 0 ) {
       $method = "_border_" . $bp["top"]["style"];
       $this->$method($x, $y, $w, $bp["top"]["color"], $widths, "top");
     }
-    
+
     if ( $bp["bottom"]["style"] != "none" && $widths[2] > 0 ) {
       $method = "_border_" . $bp["bottom"]["style"];
       $this->$method($x, $y + $h, $w, $bp["bottom"]["color"], $widths, "bottom");
     }
-    
+
     // Draw the right border
     if ( $bp["right"]["style"] != "none" && $widths[1] > 0 ) {
       $method = "_border_" . $bp["right"]["style"];

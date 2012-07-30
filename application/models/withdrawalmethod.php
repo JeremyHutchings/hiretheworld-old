@@ -140,7 +140,7 @@ class WithdrawalMethod extends BaseModel
       {
         if( array_key_exists('options', $cur) and $cur['options'] == 'countries' )
         {
-          $ci = & get_instance();
+          $ci = &get_instance();
           $country = '_country_'.$this->id.'_model';
           $ci->load->model('country', $country);
           $ci->$country->read( $this->{$cur['field']} );
@@ -192,7 +192,7 @@ class WithdrawalMethod extends BaseModel
     {
       $this->type = self::$_UNKNOWN_TYPE;
       $this->user_id = $owner_id;
-      $this->date = date('Y-m-d H:i:s');
+      $this->date = dbtime();
       $this->deleted = 0;
       $this->save();
     }

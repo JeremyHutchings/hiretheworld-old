@@ -69,7 +69,7 @@
                 <? for( $week_number = 1; $week_number <= $contest->duration('week',array('ul_period','tracking_period')); $week_number++ ): ?>
                   <?
                     $date = strtotime( $contest->date('ul_period') );
-                    $date = date('Y-m-d H:i:s', strtotime('+ '.$week_number.' weeks',$date));
+                    $date = dbtime(strtotime('+ '.$week_number.' weeks',$date));
                     $leader = $contest->leader($date);
                   ?>
                   <td style="width: <?= round(870/$contest->duration('week',array('ul_period','tracking_period')),1) ?>px;" class="overall-winners">

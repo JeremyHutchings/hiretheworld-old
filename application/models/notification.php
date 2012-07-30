@@ -1,4 +1,4 @@
-<?php if ( ! defined('BASEPATH')) exit('No direct script access allowed');
+<?php if (!defined('BASEPATH')) exit('No direct script access allowed');
 class Notification extends BaseModel
 {
   // db attributes;
@@ -1085,7 +1085,7 @@ class Notification extends BaseModel
    */
   function forUser($user, $limit=null, $unreadOnly = false)
   {
-    $ci = & get_instance();
+    $ci = &get_instance();
 
     $this->db->where('`user_id` = '.$user->id.' AND `deleted` = 0 ');
 
@@ -1179,7 +1179,7 @@ class Notification extends BaseModel
       $this->read = 0;
       $this->deleted = 0;
       $this->site = config_item('sites')->$site;
-      $this->date = date('Y-m-d H:i:s');
+      $this->date = dbtime();
       if( isset($data['source_id']) ) $this->source_id = $data['source_id'];
 
       $this->user_id = $userId;
@@ -1287,49 +1287,49 @@ class Notification extends BaseModel
       break;
       //source id here is a project id
       case '15':
-        $CI =& get_instance();
-        $CI->load->model('project', 'project', true);
-        $CI->project->read($this->source_id);
-        return site_url( contest_uri($CI->project ) . 'entries/rate/' . $this->source_id );
+        $ci = &get_instance();
+        $ci->load->model('project', 'project', true);
+        $ci->project->read($this->source_id);
+        return site_url( contest_uri($ci->project ) . 'entries/rate/' . $this->source_id );
       break;
       //source id here is a projectwinner id
       case '23':
       case '24':
-        $CI = &get_instance();
-        $CI->load->model('projectWinner', 'projectWinner', true);
-        $CI->projectWinner->read($this->source_id);
-        $project = $CI->projectWinner->project();
+        $ci = &get_instance();
+        $ci->load->model('projectWinner', 'projectWinner', true);
+        $ci->projectWinner->read($this->source_id);
+        $project = $ci->projectWinner->project();
         return site_url( contest_uri( $project ) . 'projects/wrap-up/' . $project->id );
       break;
       // source_id here is a project ID
       case '25':
       case '29':
-        $CI = &get_instance();
-        $CI->load->model('project', 'project', true);
-        $CI->project->read($this->source_id);
-        if( !$CI->project->refunded )
-          return site_url( contest_uri( $CI->project ) . 'projects/wrap-up/' . $this->source_id );
+        $ci = &get_instance();
+        $ci->load->model('project', 'project', true);
+        $ci->project->read($this->source_id);
+        if( !$ci->project->refunded )
+          return site_url( contest_uri( $ci->project ) . 'projects/wrap-up/' . $this->source_id );
         else
           return site_url('financials');
       break;
       // source_id here is an entry id
       case '27':
-        $CI =& get_instance();
-        $CI->load->model('entry', 'entry', true);
-        $CI->entry->read($this->source_id);
-        $CI->load->model('project', 'project', true);
-        $CI->project = $CI->entry->project();
-        return site_url( contest_uri( $CI->project ) . 'projects/wrap-up/'.$CI->project->id.'/#prize-'.$CI->entry->isWinner());
+        $ci = &get_instance();
+        $ci->load->model('entry', 'entry', true);
+        $ci->entry->read($this->source_id);
+        $ci->load->model('project', 'project', true);
+        $ci->project = $ci->entry->project();
+        return site_url( contest_uri( $ci->project ) . 'projects/wrap-up/'.$ci->project->id.'/#prize-'.$ci->entry->isWinner());
       break;
       case '26':
       case '35':
       case '36':
-        $CI =& get_instance();
-        $CI->load->model('entry', 'entry', true);
-        $CI->entry->read($this->source_id);
-        $CI->load->model('project', 'project', true);
-        $CI->project = $CI->entry->project();
-        return site_url( contest_uri( $CI->project ) . 'entries/view/' . $this->source_id );
+        $ci = &get_instance();
+        $ci->load->model('entry', 'entry', true);
+        $ci->entry->read($this->source_id);
+        $ci->load->model('project', 'project', true);
+        $ci->project = $ci->entry->project();
+        return site_url( contest_uri( $ci->project ) . 'entries/view/' . $this->source_id );
       break;
       case '39': // Assignment Ended for employer
         return site_url('freelance/assignments/view/'.$this->source_id);
@@ -1344,10 +1344,10 @@ class Notification extends BaseModel
       break;
       //source_id here is a project id
       case '28':
-        $CI = &get_instance();
-        $CI->load->model('project', 'project', true);
-        $CI->project->read($this->source_id);
-        return site_url( contest_uri( $CI->project ) .  'project/' . url_title($CI->project->name) . '/' . $this->source_id );
+        $ci = &get_instance();
+        $ci->load->model('project', 'project', true);
+        $ci->project->read($this->source_id);
+        return site_url( contest_uri( $ci->project ) .  'project/' . url_title($ci->project->name) . '/' . $this->source_id );
       break;
       case '42':
         return site_url('viral-contests/contests/approve-pitches/'.$this->source_id);
@@ -1748,7 +1748,7 @@ class Notification extends BaseModel
       $sender->logClassMessage(HTW_User::$_LOG_TYPES['employer_sent_counter_offer'], json_encode(array('job_id' => $application->job()->id)));
     }
 
-    $now = new DateTime(date('Y-m-d H:i:s'));
+    $now = new DateTime(dbtime());
     $expiry = new DateTime($latest_terms->expiry_date);
     $time_diff = $expiry->diff($now);
 

@@ -301,7 +301,7 @@ class Api extends CI_Controller
 
     $windows = 'Virtual Office Updater/Windows';
     $osx = 'Virtual Office Updater/Mac OS X';
-    
+
     $windows_design_studio = 'Virtual Design Studio Updater/Windows';
     $osx_design_studio = 'Virtual Design Studio Updater/Mac OS X';
 

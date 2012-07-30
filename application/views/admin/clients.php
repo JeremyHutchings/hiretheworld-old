@@ -7,7 +7,7 @@
 	<li><strong id="started"></strong> have started contests.</li>
 	<li><strong id="not-started"></strong> have NOT started any contests</li>
 </div>
-	
+
 <table class="tablesorter span-24">
 	<thead>
 	<tr>

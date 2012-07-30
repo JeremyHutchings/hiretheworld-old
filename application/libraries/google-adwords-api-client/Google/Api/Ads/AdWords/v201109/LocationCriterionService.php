@@ -34,7 +34,7 @@ if (!class_exists("ApiError", FALSE)) {
 /**
  * The API error base class that provides details about an error that occurred
  * while processing a service request.
- * 
+ *
  * <p>The OGNL field path is provided for parsers to identify the request data
  * element that may have caused the error.</p>
  * @package GoogleApiAdsAdWords
@@ -2624,11 +2624,11 @@ class CriterionUserListMembershipStatus {
 if (!class_exists("LocationCriterionServiceGet", FALSE)) {
 /**
  * <span class="constraint Required">This field is required and should not be {@code null}.</span>
- * 
- * 
- * 
+ *
+ *
+ *
  * Returns a list of {@link LocationCriterion}'s that match the specified selector.
- * 
+ *
  * @param selector filters the LocationCriterion to be returned.
  * @return A list of location criterion.
  * @throws ApiException when there is at least one error with the request.
@@ -2666,7 +2666,7 @@ class LocationCriterionServiceGet {
 
 if (!class_exists("LocationCriterionServiceGetResponse", FALSE)) {
 /**
- * 
+ *
  * @package GoogleApiAdsAdWords
  * @subpackage v201109
  */
@@ -2840,11 +2840,11 @@ class LocationCriterionService extends AdWordsSoapClient {
 
   /**
    * <span class="constraint Required">This field is required and should not be {@code null}.</span>
-   * 
-   * 
-   * 
+   *
+   *
+   *
    * Returns a list of {@link LocationCriterion}'s that match the specified selector.
-   * 
+   *
    * @param selector filters the LocationCriterion to be returned.
    * @return A list of location criterion.
    * @throws ApiException when there is at least one error with the request.

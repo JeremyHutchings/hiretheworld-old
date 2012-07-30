@@ -48,7 +48,7 @@
 class Inline_Frame_Reflower extends Frame_Reflower {
 
   function __construct(Frame $frame) { parent::__construct($frame); }
-  
+
   //........................................................................
 
   function reflow() {
@@ -63,7 +63,7 @@ class Inline_Frame_Reflower extends Frame_Reflower {
       $f->get_style()->padding_left = $style->padding_left;
       $f->get_style()->border_left = $style->border_left;
     }
-    
+
     if ( ($l = $this->_frame->get_last_child()) && $l instanceof Text_Frame_Decorator ) {
       $f->get_style()->margin_right = $style->margin_right;
       $f->get_style()->padding_right = $style->padding_right;

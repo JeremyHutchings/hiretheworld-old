@@ -36,7 +36,7 @@ header("Expires: 0");
         </tr>
         <tr class="hidden">
           <td colspan="6">
-            <table class="span-17"> 
+            <table class="span-17">
               <? foreach($breakdown['contests'] as $project_type=>$data): ?>
                 <? $amounts = admin_revenue_parts($data) ?>
                 <tr>
@@ -65,7 +65,7 @@ header("Expires: 0");
         </tr>
         <tr class="hidden">
           <td colspan="6">
-            <table class="span-17"> 
+            <table class="span-17">
               <? foreach($breakdown['freelance'] as $project_type=>$data): ?>
                 <? $amounts = admin_revenue_parts($data) ?>
                 <tr>

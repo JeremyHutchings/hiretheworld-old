@@ -43,20 +43,6 @@ class Home extends CI_Controller {
         exit;
       }
 
-      if( $this->auth_user->hasRole('provider')
-       and !$this->auth_user->hasRole('client')
-       and $this->auth_user->mustSee('complete_subscription') )
-      {
-        $this->showFreelanceSubscription();
-        return;
-      }
-
-      if ( $this->auth_user->hasRole('provider') && $this->auth_user->mustSee('expectations') && !$this->auth_user->isHacked() )
-      {
-        redirect('home/expPage');
-        return;
-      }
-
       $this->session->unset_userdata('action', null);
 
       $this->load->model('fr_user', 'fr_user', true);
@@ -75,7 +61,7 @@ class Home extends CI_Controller {
       $data['applications'] = array();
       $data['contests'] = array();
 
-      $data['now'] = date('Y-m-d H:i:s', now());
+      $data['now'] = dbtime(now());
 
       // Contests
       $data['cl_contests'] = $this->project->get(array('status' => array('Open', 'Wrap Up', 'Moderation', 'Draft'), 'owner_id' => $this->auth_user->id, 'deleted' => 0), array('end_date' => 'DESC'), 5);
@@ -102,17 +88,24 @@ class Home extends CI_Controller {
       $data['jobObject'] = $this->job;
       $data['assignmentObject'] = $this->assignment;
 
-      if ( !$this->auth_user->hasRole('provider') and !$this->auth_user->hasRole('client') )
+      // If they haven't seen the destiny page, show it.  Otherwise, go to dashboard.
+      if ( $this->auth_user->mustSee('destiny_page') && !$this->auth_user->hasRole('client') )
       {
+        $this->load->model('category', 'category', true);
+        $this->category->readByName('Graphic Design');
+        $skills = $this->db->select('skills_and_subcategories.skill_url, skills_and_subcategories.name, (select count(*) from users_skills where skill_id = skills_and_subcategories.id) as skill_weight')->where('category_id', $this->category->id)->group_by('skills_and_subcategories.id')->order_by('skills_and_subcategories.display_order, skills_and_subcategories.name')->get('skills_and_subcategories')->result();
         $data['view'] = 'users/home-choose';
+        $data['assets'] = get_assets('users/home-choose');
+        $data['split_point'] = ceil(sizeof($skills) / 3);  //The amount of skills in each column.
+        $data['skills'] = array("Graphic Design" => $skills);
       }
       else
       {
-        $data['view'] = 'users/home';
 
+        $data['view'] = 'users/home';
+        $data['assets'] = get_assets('users/home');
       }
 
-      $data['assets'] = get_assets('users/home');
       $data['page_title'] ='My Home';
       $data['page_description'] = '';
       $data['sidebar'] = '';

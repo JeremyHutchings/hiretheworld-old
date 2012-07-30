@@ -332,7 +332,7 @@ if (!defined("DOMPDF_ENABLE_PHP")) {
 if (!defined("DOMPDF_ENABLE_REMOTE")) {
   define("DOMPDF_ENABLE_REMOTE", true);
 }
- 
+
 /**
  * DOMPDF autoload function
  *
@@ -345,7 +345,7 @@ if (!defined("DOMPDF_ENABLE_REMOTE")) {
  */
 function DOMPDF_autoload($class) {
   $filename = DOMPDF_INC_DIR . "/" . mb_strtolower($class) . ".cls.php";
-  
+
   if ( is_file($filename) )
     require_once($filename);
 }

@@ -527,7 +527,7 @@ class HTW_User extends BaseModel
         $site_id = config_item("sites")->$site;
       }
 
-      $this->db->insert('code_of_conduct', array('user_id'=>$this->id, 'date'=>date('Y-m-d H:i:s'), 'site'=>$site_id));
+      $this->db->insert('code_of_conduct', array('user_id'=>$this->id, 'date'=>dbtime(), 'site'=>$site_id));
     }
   }
 
@@ -613,7 +613,7 @@ class HTW_User extends BaseModel
     if( is_numeric($assignmentId) )
       $this->current_assignment = $assignmentId;
 
-    $this->last_checkin = date('Y-m-d H:i:s');
+    $this->last_checkin = dbtime();
     $this->save();
 
     $this->logClassMessage(HTW_User::$_LOG_TYPES['virtual_office_status_change']);
@@ -648,12 +648,12 @@ class HTW_User extends BaseModel
 
     if( !$contract_id ) return false;
 
-    $CI = &get_instance();
-    $CI->load->model('assignment', 'assignment', true);
-    $CI->assignment->read( $contract_id );
+    $ci = &get_instance();
+    $ci->load->model('assignment', 'assignment', true);
+    $ci->assignment->read( $contract_id );
 
-    if( $CI->assignment->provider_id == $this->id ) return true;
-    elseif( $CI->assignment->job()->owner_id == $this->id ) return true;
+    if( $ci->assignment->provider_id == $this->id ) return true;
+    elseif( $ci->assignment->job()->owner_id == $this->id ) return true;
     else return false;
   }
 
@@ -678,8 +678,8 @@ class HTW_User extends BaseModel
    */
   public function displayName($showUsername = true, $careAboutPrivate = true)
   {
-    $CI = &get_instance();
-    if ( $this->isPrivate() && ($this->id != $CI->auth_user->id) && !$CI->auth_user->loggedIn() && $careAboutPrivate)
+    $ci = &get_instance();
+    if ( $this->isPrivate() && ($this->id != $ci->auth_user->id) && !$ci->auth_user->loggedIn() && $careAboutPrivate)
     {
       return 'Private User';
     }
@@ -768,11 +768,11 @@ class HTW_User extends BaseModel
       return false;
 
     $index = 'primaryPaymentMethod_'.$this->id;
-    $CI = &get_instance();
-    $CI->load->model('paymentmethod', $index, true);
+    $ci = &get_instance();
+    $ci->load->model('paymentmethod', $index, true);
     if ( $this->exists() )
-      $CI->$index->readPrimary( $this->id );
-    return $CI->$index;
+      $ci->$index->readPrimary( $this->id );
+    return $ci->$index;
   }
 
   /**
@@ -878,11 +878,11 @@ class HTW_User extends BaseModel
   public function paypalPaymentMethod()
   {
     $index = '_payPal_paymentMethod_'.$this->id;
-    $CI = &get_instance();
-    $CI->load->model('paymentmethod', $index, true);
+    $ci = &get_instance();
+    $ci->load->model('paymentmethod', $index, true);
     if ( $this->exists() )
-      $CI->$index->makeExternal( $this->id, 'paypal' );
-    return $CI->$index;
+      $ci->$index->makeExternal( $this->id, 'paypal' );
+    return $ci->$index;
   }
 
   /**
@@ -894,11 +894,11 @@ class HTW_User extends BaseModel
   public function unknownPaymentMethod()
   {
     $index = '_payPal_paymentMethod_'.$this->id;
-    $CI = &get_instance();
-    $CI->load->model('paymentmethod', $index, true);
+    $ci = &get_instance();
+    $ci->load->model('paymentmethod', $index, true);
     if ( $this->exists() )
-      $CI->$index->makeExternal( $this->id );
-    return $CI->$index;
+      $ci->$index->makeExternal( $this->id );
+    return $ci->$index;
   }
 
   /**
@@ -1165,9 +1165,9 @@ class HTW_User extends BaseModel
    */
   public function withdrawalMethods($type = null)
   {
-    $CI = &get_instance();
-    $CI->load->model('withdrawalmethod', 'withdrawalMethod', true);
-    return $CI->withdrawalMethod->get( array('type' => $type, 'user_id' => $this->id, 'deleted' => 0, 'type !='=>withdrawalmethod::$_UNKNOWN_TYPE) );
+    $ci = &get_instance();
+    $ci->load->model('withdrawalmethod', 'withdrawalMethod', true);
+    return $ci->withdrawalMethod->get( array('type' => $type, 'user_id' => $this->id, 'deleted' => 0, 'type !='=>withdrawalmethod::$_UNKNOWN_TYPE) );
   }
 
   /**
@@ -1182,23 +1182,23 @@ class HTW_User extends BaseModel
     if ( $this->exists() )
     {
       $index_w = '_withdrawal_'.$this->id.'_'.$method_id;
-      $CI = &get_instance();
-      $CI->load->model('withdrawal', $index_w, true);
+      $ci = &get_instance();
+      $ci->load->model('withdrawal', $index_w, true);
 
-      $CI->$index_w->user_id = $this->id;
-      $CI->$index_w->amount = $amount;
-      $CI->$index_w->method_id = $method_id;
-      $CI->$index_w->date = date('Y-m-d H:i:s');
-      $CI->$index_w->status = withdrawal::$_STATUS['requested'];
-      $CI->$index_w->save();
+      $ci->$index_w->user_id = $this->id;
+      $ci->$index_w->amount = $amount;
+      $ci->$index_w->method_id = $method_id;
+      $ci->$index_w->date = dbtime();
+      $ci->$index_w->status = withdrawal::$_STATUS['requested'];
+      $ci->$index_w->save();
 
       $index_p = '_payment_'.$this->id.'_'.$method_id;
-      $CI->load->model('payment', $index_p, true);
-      $CI->$index_p->amount = $amount;
-      $CI->$index_p->date = date('Y-m-d H:i:s');
-      $CI->$index_p->source_id = $CI->$index_w->id;
-      $CI->$index_p->type = payment::$_TYPES['withdrawal'];
-      $CI->$index_p->save();
+      $ci->load->model('payment', $index_p, true);
+      $ci->$index_p->amount = $amount;
+      $ci->$index_p->date = dbtime();
+      $ci->$index_p->source_id = $ci->$index_w->id;
+      $ci->$index_p->type = payment::$_TYPES['withdrawal'];
+      $ci->$index_p->save();
     }
   }
 
@@ -1222,7 +1222,7 @@ class HTW_User extends BaseModel
       if( !isset($this->_custom_vars[$index]) )
       {
         if( is_null($end_date) )
-          $end_date = date('Y-m-d H:i:s');
+          $end_date = dbtime();
         $this->$index = $this->totalCredits($this->registration_date, $end_date, $funded, true, $include_promo_credits) + $this->totalDebits($this->registration_date, $end_date);
         $this->_custom_vars[$index] = true;
       }
@@ -1237,7 +1237,7 @@ class HTW_User extends BaseModel
     if ( $this->exists() )
     {
       $this->removeToken($type);
-      $this->db->insert( 'users_tokens', array('user_id'=>$this->id, 'token'=>$token, 'type'=>self::$_TOKEN_TYPES[$type], 'created'=>date('Y-m-d H:i:s')) );
+      $this->db->insert( 'users_tokens', array('user_id'=>$this->id, 'token'=>$token, 'type'=>self::$_TOKEN_TYPES[$type], 'created'=>dbtime()) );
     }
   }
 
@@ -1249,7 +1249,7 @@ class HTW_User extends BaseModel
     if( $this->exists() )
     {
       $this->db->where( 'user_id', $this->id )->where( 'type', self::$_TOKEN_TYPES[$type] );
-      $this->db->update( 'users_tokens', array('deleted'=>1, 'date_deleted'=>date('Y-m-d H:i:s')) );
+      $this->db->update( 'users_tokens', array('deleted'=>1, 'date_deleted'=>dbtime()) );
     }
   }
 
@@ -1258,9 +1258,9 @@ class HTW_User extends BaseModel
    */
   function defaultSettings()
   {
-    $CI = &get_instance();
-    $CI->load->model('notification', 'notification', true);
-    $CI->notification->createDefaultSetting($this->id);
+    $ci = &get_instance();
+    $ci->load->model('notification', 'notification', true);
+    $ci->notification->createDefaultSetting($this->id);
   }
 
   function defaultProfileOrder()
@@ -1284,9 +1284,9 @@ class HTW_User extends BaseModel
    */
   function updateSetting($notifications)
   {
-    $CI = &get_instance();
-    $CI->load->model('notification', 'notification', true);
-    $CI->notification->updateEmailSetting($this->id, $notifications);
+    $ci = &get_instance();
+    $ci->load->model('notification', 'notification', true);
+    $ci->notification->updateEmailSetting($this->id, $notifications);
   }
 
   /**
@@ -1390,7 +1390,7 @@ class HTW_User extends BaseModel
         $this->address()->street =  $address;
       }
     }
-    $this->address()->date = date('Y-m-d H:i:s');
+    $this->address()->date = dbtime();
     $this->address()->user_id = $this->id;
 
     // Save
@@ -1408,8 +1408,8 @@ class HTW_User extends BaseModel
    */
   public function subscribe($notifications)
   {
-    $CI = &get_instance();
-    $CI->load->model('notification', 'notification', true);
+    $ci = &get_instance();
+    $ci->load->model('notification', 'notification', true);
     if( !is_array($notifications) ) $notifications = array($notifications);
 
     foreach( $notifications as $key=>$value )
@@ -1428,8 +1428,8 @@ class HTW_User extends BaseModel
    */
   public function unsubscribe($notifications)
   {
-    $CI = &get_instance();
-    $CI->load->model('notification', 'notification', true);
+    $ci = &get_instance();
+    $ci->load->model('notification', 'notification', true);
     if( !is_array($notifications) ) $notifications = array($notifications);
 
     foreach( $notifications as $key=>$value )
@@ -1447,9 +1447,9 @@ class HTW_User extends BaseModel
    */
   public function prefers($preference)
   {
-    $CI = &get_instance();
-    $CI->load->model('notification', 'notification', true);
-    return $CI->notification->userWantsEmail($this->id, $preference);
+    $ci = &get_instance();
+    $ci->load->model('notification', 'notification', true);
+    return $ci->notification->userWantsEmail($this->id, $preference);
   }
   /**
    * Returns an array of days a user wants to get notified about for a specific
@@ -1585,7 +1585,7 @@ class HTW_User extends BaseModel
       // payments are still recorded, but should not be used
       $ci->load->model('payment');
       $ci->payment->source_id = $this->db->insert_id();
-      $ci->payment->date = date('Y-m-d H:i:s');
+      $ci->payment->date = dbtime();
       $ci->payment->type = payment::$_TYPES['promo code credit'];
       $ci->payment->amount = $promoCode->amount;
       $ci->payment->note = 'Promo code credit for code '.$promoCode->code;
@@ -1672,8 +1672,8 @@ class HTW_User extends BaseModel
   public function promoCredits()
   {
     $total = 0;
-    $CI = & get_instance();
-    $CI->load->model('payment');
+    $ci = &get_instance();
+    $ci->load->model('payment');
 
     $query = '( SELECT payments.* FROM payments JOIN users_promo_codes ON users_promo_codes.id = payments.source_id JOIN promo_codes ON users_promo_codes.promo_code_id = promo_codes.id WHERE users_promo_codes.user_id = '.$this->id.' AND payments.type = '.payment::$_TYPES['promo code credit'].' )';
 
@@ -1681,9 +1681,9 @@ class HTW_User extends BaseModel
 
     foreach( $promo_credits as $credit )
     {
-      $CI->payment->load($credit);
-      $total += $CI->payment->amount($this);
-      $CI->payment->clear();
+      $ci->payment->load($credit);
+      $total += $ci->payment->amount($this);
+      $ci->payment->clear();
     }
 
     return round($total, 2);
@@ -1707,8 +1707,8 @@ class HTW_User extends BaseModel
   {
     $index = '_credit_'.$this->id.'_'.$start_date.'_'.$end_date.'_'.$funded.'_'.$include_promo_credits;
     $total = 0;
-    $CI = & get_instance();
-    $payment = $CI->load->model_temp('payment');
+    $ci = &get_instance();
+    $payment = $ci->load->model_temp('payment');
     foreach( $this->credits($start_date, $end_date, null, $funded, $include_promo_credits) as $credit )
     {
       $payment->load($credit);
@@ -1735,8 +1735,8 @@ class HTW_User extends BaseModel
   {
     $index = '_debit_'.$this->id.'_'.$start_date.'_'.$end_date.'_'.$funded.'_'.$include_withdrawal;
     $total = 0;
-    $CI = & get_instance();
-    $payment = $CI->load->model_temp('payment');
+    $ci = &get_instance();
+    $payment = $ci->load->model_temp('payment');
     foreach( $this->debits($start_date, $end_date, $funded, $include_withdrawal) as $debit )
     {
       $payment->load($debit);
@@ -1891,8 +1891,8 @@ class HTW_User extends BaseModel
   public function debits($start_date, $end_date, $funded = null, $include_withdrawal = true)
   {
     // pre-process the date so that it's something we expect
-    $start_date = date('Y-m-d', strtotime($start_date));
-    $end_date = date('Y-m-d', strtotime($end_date));
+    $start_date = dbdate(strtotime($start_date));
+    $end_date = dbdate(strtotime($end_date));
 
     $start_date .= ' 00:00:00';
     $end_date .= ' 23:59:59';
@@ -1940,15 +1940,15 @@ class HTW_User extends BaseModel
   {
     $index = '_financial_'.$this->id;
     $name = $index.'_model';
-    $CI = &get_instance();
-    $CI->load->model('payment', $name, true);
-    foreach( $this->financials($start_date, date('Y-m-d H:i:s')) as $financial )
+    $ci = &get_instance();
+    $ci->load->model('payment', $name, true);
+    foreach( $this->financials($start_date, dbtime()) as $financial )
     {
-      $CI->$name->load($financial);
-      if( $CI->$name->amount($this) < 0 )
+      $ci->$name->load($financial);
+      if( $ci->$name->amount($this) < 0 )
       {
-        $CI->$name->funded = 1;
-        $CI->$name->save();
+        $ci->$name->funded = 1;
+        $ci->$name->save();
       }
     }
   }
@@ -1964,15 +1964,15 @@ class HTW_User extends BaseModel
     if( !isset($this->_custom_vars[$index]) )
     {
       $name = $index.'_model';
-      $CI = &get_instance();
-      $CI->load->model('payment', $name, true);
-      $credit = $this->credits($this->registration_date, date('Y-m-d H:i:s'), 1, 1);
+      $ci = &get_instance();
+      $ci->load->model('payment', $name, true);
+      $credit = $this->credits($this->registration_date, dbtime(), 1, 1);
       $this->_custom_vars[$index] = true;
       return $credit;
       if( count($credit) > 0 )
-        $this->$index = $CI->$name->load($credit[0]);
+        $this->$index = $ci->$name->load($credit[0]);
       else
-        $this->$index = $CI->$name;
+        $this->$index = $ci->$name;
     }
     return $this->$index;
   }
@@ -1992,9 +1992,9 @@ class HTW_User extends BaseModel
     {
       if( $type == 'user' )
       {
-        $CI = &get_instance();
-        $CI->load->model('rating', 'rating', true);
-        $this->$index = $CI->rating->rated($this->id, $object, $site);
+        $ci = &get_instance();
+        $ci->load->model('rating', 'rating', true);
+        $this->$index = $ci->rating->rated($this->id, $object, $site);
       }
       elseif( $type == 'site' )
       {
@@ -2002,12 +2002,12 @@ class HTW_User extends BaseModel
         {
         case 'ProjectWinner':
           $projectWinner = $object;
-          $this->$index = $this->db->from('site_ratings')->where( array('source_id'=>$projectWinner->id, 'user_id'=>$this->id) )->get()->num_rows() > 0;
+          $this->$index = $this->db->from('site_ratings')->where( array('source_id'=>$projectWinner->id, 'site' => Rating::$_SITES['designtourney'], 'user_id'=>$this->id) )->get()->num_rows() > 0;
           break;
         case 'Project':
-          $CI = &get_instance();
-          $CI->load->model('rating', 'rating', true);
-          $this->$index = $CI->rating->rated($this->id, $object);
+          $ci = &get_instance();
+          $ci->load->model('rating', 'rating', true);
+          $this->$index = $ci->rating->rated($this->id, $object);
           break;
         }
       }
@@ -2019,16 +2019,39 @@ class HTW_User extends BaseModel
   /**
    * Get the average rating for this user.
    *
+   * Currently use the raw average for both employers (cl) and
+   * freelancers (pr) to make the star ratings easier to understand.
+   *
    * @return integer|float
    */
   public function feedbackScore($userType)
   {
-    if ($userType == 'client' or $userType == 'cl')
-      return $this->rating_client;
-    elseif ($userType == 'provider' or $userType == 'pr')
-      return $this->rating_provider;
-    else
-      return 0;
+    $userType = ($userType == 'client') ? 'cl' : $userType;
+    $userType = ($userType == 'provider') ? 'pr' : $userType;
+
+    $index = "_feedbackScore_{$userType}_{$this->id}";
+    if (!isset($this->_custom_vars[$index]))
+    {
+      $ci = &get_instance();
+
+      switch ($userType)
+      {
+        case 'cl' :
+          $row = $ci->db->where('user_id', $this->id)->get('bp_e_ratings_summary')->row();
+          $value = (empty($row) || empty($row->ra)) ? 0 : $row->ra;
+          break;
+        case 'pr' :
+          $row = $ci->db->where('user_id', $this->id)->get('bp_f_ratings_summary')->row();
+          $value = (empty($row) || empty($row->ra)) ? 0 : $row->ra;
+          break;
+        default :
+          $value = 0;
+      }
+
+      $this->$index = $value;
+    }
+
+    return $this->$index;
   }
 
   /**
@@ -2040,8 +2063,8 @@ class HTW_User extends BaseModel
    */
   public function feedbackFull($userType=null)
   {
-    $CI = &get_instance();
-    $CI->load->model('rating', 'rating', true);
+    $ci = &get_instance();
+    $ci->load->model('rating', 'rating', true);
 
     if(!isset($userType))
       return rating::overallRatings($this->id);
@@ -2070,8 +2093,8 @@ class HTW_User extends BaseModel
     if( !isset($this->_custom_vars[$index]) )
     {
       $name = $index.'_model';
-      $CI = &get_instance();
-      $CI->load->model('payment', $name, true);
+      $ci = &get_instance();
+      $ci->load->model('payment', $name, true);
 
       // Client part
       $promo_codes1 = '( SELECT payments.* FROM payments JOIN users_promo_codes ON users_promo_codes.id = payments.source_id JOIN promo_codes ON users_promo_codes.promo_code_id = promo_codes.id WHERE users_promo_codes.user_id = '.$this->id.' AND payments.date >=\''.$start_date.'\' AND payments.date <=\''.$end_date.'\' AND payments.type = '.payment::$_TYPES['promo code credit'].')';
@@ -2377,9 +2400,9 @@ class HTW_User extends BaseModel
    */
   public function getPageDescription()
   {
-    $CI =& get_instance();
-    $skill = $CI->load->model_temp('skill', true);
-    $job = $CI->load->model_temp('job', true);
+    $ci = &get_instance();
+    $skill = $ci->load->model_temp('skill', true);
+    $job = $ci->load->model_temp('job', true);
     $skills = array(); //Init. of skills array for printing at the end
 
     // Check whether the user is an employer or freelancer by using the views in the DB.
@@ -2824,8 +2847,8 @@ class HTW_User extends BaseModel
    */
   public function avatar($size = 120, $avatar_type = null)
   {
-    $CI = &get_instance();
-    if ( $this->isPrivate() && ($this->id != $CI->auth_user->id) && !$CI->auth_user->loggedIn())
+    $ci = &get_instance();
+    if ( $this->isPrivate() && ($this->id != $ci->auth_user->id) && !$ci->auth_user->loggedIn())
     {
       return site_url('/application/images/privateuser.png');
     }
@@ -2849,7 +2872,7 @@ class HTW_User extends BaseModel
     $index = '_file_avatar_'.$this->id;
     if( !isset($this->_custom_vars[$index]) or !$this->_custom_vars[$index]->exists() or ($this->_custom_vars[$index]->deleted == 1) )
     {
-      $ci = & get_instance();
+      $ci = &get_instance();
       $file = $ci->load->model_temp('file', true);
       $file->read( array('source_id' => $this->id, 'type' => $file->type('avatar')->id, 'deleted'=>0) );
       $this->_custom_vars[$index] = $file;
@@ -2870,8 +2893,8 @@ class HTW_User extends BaseModel
     $index = '_address_'.$this->id.'_'.$date;
     if( !isset( $this->_custom_vars[$index] ) )
     {
-      $CI = &get_instance();
-      $address = $CI->load->model_temp('address', true);
+      $ci = &get_instance();
+      $address = $ci->load->model_temp('address', true);
       $address->readForUser($this->id, $date);
       $this->_custom_vars[$index] = $address;
     }
@@ -3306,7 +3329,7 @@ class HTW_User extends BaseModel
         'user_id' => $this->id,
         'message_id' => $message_id,
         'action_id' => $action_id,
-        'date' => date('Y-m-d H:i:s')
+        'date' => dbtime()
       );
       $this->db->insert('users_system_messages', $record);
     }
@@ -3478,7 +3501,7 @@ class HTW_User extends BaseModel
   */
   public function isHacked()
   {
-    $ci = & get_instance();
+    $ci = &get_instance();
     return $ci->session->userdata('admin_id') and $ci->session->userdata('admin_id') != $ci->session->userdata('auth_user_id');
   }
 
@@ -3862,7 +3885,7 @@ class HTW_User extends BaseModel
           $inString = is_array($conditions['project_subcategory_id']) ? implode($conditions['project_subcategory_id'], ',') : $conditions['project_subcategory_id'];
           $this->db->where('projects.project_subcategory_id in ('.$inString.')');
         }
-        
+
         if( isset($conditions['type']) )
         {
           $inString = is_array($conditions['type']) ? implode($conditions['type'], ',') : $conditions['type'];
@@ -3888,11 +3911,11 @@ class HTW_User extends BaseModel
     {
       if( isset($conditions['project_subcategory_id']) )
       {
-        $this->db->join('projects', 'projects.project_id = user_activity.project_id');
+        $this->db->join('projects', 'projects.project_job_id = user_activity.project_id');
         $inString = is_array($conditions['project_subcategory_id']) ? implode($conditions['project_subcategory_id'], ',') : $conditions['project_subcategory_id'];
         $this->db->where('projects.project_subcategory_id in ('.$inString.')');
       }
-      
+
       if( isset($conditions['type']) )
       {
         $inString = is_array($conditions['type']) ? implode($conditions['type'], ',') : $conditions['type'];
@@ -4124,8 +4147,8 @@ class HTW_User extends BaseModel
       $this->id = null;
 
       // Remember registration and last activity dates
-      $this->registration_date = date('Y-m-d H:i:s');
-      $this->last_active = date('Y-m-d H:i:s');
+      $this->registration_date = dbtime();
+      $this->last_active = dbtime();
 
       // Newsletter subscription
       if( $newsletter === true ) $this->newsletterSubscription(true);
@@ -4216,6 +4239,8 @@ class HTW_User extends BaseModel
         // If there is a job or a contest floating in the session, assign it to the new user
         $this->load->helper('session');
         assignFloatingProjects();
+        assignFloatingLoves();
+        assignFloatingViews();
 
         // If this user was referred, connect them
         $inviter = (int)$this->input->cookie('referral');
@@ -4252,7 +4277,7 @@ class HTW_User extends BaseModel
 
   public static function heardAboutSources()
   {
-    $ci = & get_instance();
+    $ci = &get_instance();
     return $ci->db->select('id, name')->where('show', 1)->order_by('id', 'ASC')->get('heard_about_us_sources')->result();
   }
 
@@ -4327,7 +4352,7 @@ class HTW_User extends BaseModel
     $index = '_user_has_subscribed_'.$userFilter->id.'_'.$this->id;
     if( !isset( $this->_custom_vars[$index] ) )
     {
-      $ci = & get_instance();
+      $ci = &get_instance();
       $subscription = $ci->load->model_temp('subscription', true);
       $systemLog = $ci->load->model_temp('systemlog', true);
       $conditions['user_id'] = $this->id;
@@ -4483,7 +4508,7 @@ class HTW_User extends BaseModel
     $index = '_user_has_subscribed_' . $objectKey . '_' . $messageType;
     if( !isset( $this->_custom_vars[$index] ) )
     {
-      $ci = & get_instance();
+      $ci = &get_instance();
       $subscription = $ci->load->model_temp('subscription', true);
       $systemLog = $ci->load->model_temp('systemlog', true);
       $conditions['user_id'] = $this->id;
@@ -4762,7 +4787,7 @@ class HTW_User extends BaseModel
       $this->new_projects += $projCount;
     }
 
-    $this->last_active = date('Y-m-d H:i:s');
+    $this->last_active = dbtime();
     $this->save();
 
     $this->recordSessionLength();
@@ -4781,7 +4806,7 @@ class HTW_User extends BaseModel
     $session_timeout = 30 * 60;
 
     $now = time();
-    $now_str = date('Y-m-d H:i:s', $now);
+    $now_str = dbtime($now);
 
     // get the last user session time if it exists
     $row = $this->db
@@ -4922,7 +4947,7 @@ class HTW_User extends BaseModel
     if(!empty($version))
       $this->vo_version = $version;
 
-    $this->vo_last_update = date('Y-m-d H:i:s');
+    $this->vo_last_update = dbtime();
     return $this->save();
   }
 
@@ -5037,30 +5062,6 @@ class HTW_User extends BaseModel
       $this->session->set_validationmsg('Company name cannot exceed max length of 50');
       $valid = false;
     }
-    /*
-
-    there should not be any weights coming thru
-
-    if( !$this->_ov->is_numeric_not_required( $this->rating_weight_client ) )
-    {
-      $this->session->set_validationmsg('Invalid Employer rating weight');
-      $valid = false;
-    }
-    if( !$this->_ov->is_numeric_not_required( $this->rating_weight_provider ) )
-    {
-      $this->session->set_validationmsg('Invalid freelancer rating weight');
-      $valid = false;
-    }*/
-    if( !$this->_ov->is_numeric_not_required( $this->rating_client ) )
-    {
-      $this->session->set_validationmsg('Invalid Employer rating');
-      $valid = false;
-    }
-    if( !$this->_ov->is_numeric_not_required( $this->rating_provider ) )
-    {
-      $this->session->set_validationmsg('Invalid freelancer rating');
-      $valid = false;
-    }
     if( !$this->_ov->is_natural_not_required( $this->newsletters ) )
     {
       $this->session->set_validationmsg('Invalid newletter status');
@@ -5124,7 +5125,7 @@ class HTW_User extends BaseModel
     {
       $action = self::shareAction( $action );
     }
-    $ci = & get_instance();
+    $ci = &get_instance();
     $ci->load->model_only('systemlog');
     $messageType = SystemLog::getMessageOffset( 'HTW_User', htw_user::$_LOG_TYPES[$action->log_index] );
     return $this->hasSubscription('HTW_User', $this->id, $messageType );
@@ -5139,7 +5140,7 @@ class HTW_User extends BaseModel
     $index = '_shares_'.$this->id;
     if( !isset($this->_custom_vars[$index]) )
     {
-      $ci = & get_instance();
+      $ci = &get_instance();
       $ci->load->model_only('systemlog');
       $ci->load->model_only('subscription');
       foreach ( self::$_SHARE_ACTIONS as $action )
@@ -5163,7 +5164,7 @@ class HTW_User extends BaseModel
       return false;
     $token = $this->token( $type );
     $this->db->where( 'user_id', $this->id )->where( 'type', self::$_TOKEN_TYPES[$type] )->where( 'deleted', 0 );
-    $this->db->update( 'users_tokens', array('date_last_published'=>date('Y-m-d H:i:s')) );
+    $this->db->update( 'users_tokens', array('date_last_published'=>dbtime()) );
 
     // Save this as a social click
     $ci = &get_instance();
@@ -5187,7 +5188,7 @@ class HTW_User extends BaseModel
     $sc->source_id = socialclick::getSourceId($url, $sc->page);
     $sc->ref = 'auto-share';
     $sc->link = $url;
-    $sc->created = date('Y-m-d H:i:s');
+    $sc->created = dbtime();
     $sc->save();
   }
 
@@ -5200,7 +5201,7 @@ class HTW_User extends BaseModel
   public function autoShareData( $log_entries, $message_type )
   {
     $action = self::shareAction( $message_type, 'message_type' );
-    $ci = & get_instance();
+    $ci = &get_instance();
     $ret = array();
     switch( $action->id )
     {
@@ -5469,7 +5470,7 @@ class HTW_User extends BaseModel
     // log entries that belong to this user
     if( !$this->exists() )
       return array();
-    $ci = & get_instance();
+    $ci = &get_instance();
     $obj = $ci->load->model_temp('systemlog');
     $table = $obj->_table;
 

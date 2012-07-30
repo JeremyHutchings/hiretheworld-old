@@ -1,4 +1,4 @@
-<?php if( ! defined('BASEPATH')) exit('No direct script access allowed');
+<?php if (!defined('BASEPATH')) exit('No direct script access allowed');
 /**
  * the job controller
  *
@@ -241,6 +241,22 @@ class Jobs extends CI_Controller {
       $this->session->set_usermsg(4, 'Please log in as this project\'s employer before viewing it.');
       $this->view($id);
     }
+  }
+
+  /**
+  * This function does a split to either the
+  * create function or the new_job function
+  * The purpose is to split test the two
+  * different views
+  */
+  public function startProject()
+  {
+    // Reirect all even IPs to create
+    // and all the odd ones to new_job
+    if( (ip2long($this->session->userdata('ip_address')) & 1) === 0 ) // Even ips
+      redirect('freelance/jobs/create');
+    else
+      redirect('freelance/jobs/new_job');
   }
 
   /**
@@ -786,7 +802,7 @@ class Jobs extends CI_Controller {
       $current_date = time();
       if(strtotime( $this->job->estimated_start_date ) < $current_date)
       {
-        $this->job->estimated_start_date = date('Y-m-d', $current_date);
+        $this->job->estimated_start_date = dbdate($current_date);
       }
     }
 
@@ -837,13 +853,13 @@ class Jobs extends CI_Controller {
 
       $this->load->model_only('contract_terms');
 
-      $start = date('Y-m-d');
+      $start = dbdate();
 
       // if we have a start date set, then use that
       if( !empty($this->job->estimated_start_date) )
         $start = $this->job->estimated_start_date;
 
-      $this->job->estimated_end_date = date('Y-m-d H:i:s', strtotime('+' . contract_terms::$_DELIVERY_DAYS[$this->job->duration] . ' days', strtotime($start)));
+      $this->job->estimated_end_date = dbtime(strtotime('+' . contract_terms::$_DELIVERY_DAYS[$this->job->duration] . ' days', strtotime($start)));
     }
 
     $flexible = $this->input->post('flexible');
@@ -921,7 +937,7 @@ class Jobs extends CI_Controller {
       }
       // If we're editing a job, let's just confirm the feature as it's being saved
       if( $this->job->published() )
-        $this->job->saveFeatures( $paid_features, $free_features, date('Y-m-d H:i:s') );
+        $this->job->saveFeatures( $paid_features, $free_features, dbtime() );
       else
         $this->job->saveFeatures( $paid_features, $free_features );
 
@@ -1092,17 +1108,17 @@ class Jobs extends CI_Controller {
 
       $payment_confidence = false;
 
-      $date = date('Y-m-d H:i:s');
+      $date = dbtime();
 
       if( !$this->job->published() )
       {
         // Post the new job
         $result = $this->operation->postNewJob($this->job, $payment_info);
         $payment_confidence = $result['confidence'];
-        
+
         if( $result['status'] == true )
         {
-          $this->job->publish_date = date('Y-m-d H:i:s');
+          $this->job->publish_date = dbtime();
           $moderation = ($this->job->postJob() == job::$_STATUS['pending']);
           $this->job->save();
 
@@ -1505,7 +1521,7 @@ class Jobs extends CI_Controller {
     $this->si->source_id = $this->job->id;
     $this->si->source_type = socialincentive::sourceType('job')->id;
     $this->si->incentive_id = socialincentive::incentive( $this->input->post('incentive_id') )->id;
-    $this->si->created = date('Y-m-d H:i:s');
+    $this->si->created = dbtime();
     $this->si->saveForJob( $this->job );
     $this->session->set_usermsg(2, 'Your project has been upgraded! Thanks for sharing');
     redirect( $this->history->pop() );

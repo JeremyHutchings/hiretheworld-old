@@ -46,9 +46,9 @@
       <label for="confirm_password", class="placeholder-labels hidden">Confirm Password:</label>
       <br class="placeholder-labels hidden"/>
        <?= form_password( array(
-        'id'=>'confirm_password', 
-        'name'=>'confirm_password', 
-        'class'=>'required pass-confirm', 
+        'id'=>'confirm_password',
+        'name'=>'confirm_password',
+        'class'=>'required pass-confirm',
         'maxlength' => 60,
         'placeholder'=>"Confirm Password"
       ) ) ?>

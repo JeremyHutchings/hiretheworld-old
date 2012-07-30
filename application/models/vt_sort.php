@@ -13,7 +13,7 @@ class VT_Sort extends BaseModel
     parent::__construct();
     $this->_table = 'vt_sort';
   }
-	
+
 	public function validateChild()
 	{
     $valid = true;

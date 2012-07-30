@@ -327,7 +327,7 @@ class PeopleFilter extends BaseModel
     if(!empty($post['user_id']))
       $this->user_id = $post['user_id'];
 
-    $this->created = date('Y-m-d H:i:s');
+    $this->created = dbtime();
 
     if(!$this->isDefault())
       $this->save();

@@ -50,7 +50,7 @@ class Portfolio extends BaseModel
     $ownerId = self::checkId($owner);
     if( !$ownerId ) return false;
 
-    $ci = & get_instance();
+    $ci = &get_instance();
     $ci->load->model('portfolio');
 
     // Trying to find a featured item
@@ -89,7 +89,7 @@ class Portfolio extends BaseModel
     $index = '_file_portfolio_'.$this->id;
     if( !isset($this->_custom_vars[$index]) or !$this->_custom_vars[$index]->exists() or ($this->_custom_vars[$index]->deleted == 1) )
     {
-      $ci = & get_instance();
+      $ci = &get_instance();
       $file = $ci->load->model_temp('file', true);
       $file->read( array('source_id' => $this->id, 'type' => $file->type('pf')->id, 'deleted'=>0) );
       $this->_custom_vars[$index] = $file;

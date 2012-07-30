@@ -91,7 +91,7 @@ class SocialIncentive extends BaseModel
       case 2:
         // Get the feature as an object
         $features[] = $job->feature('f', true)->id;
-        $job->saveFeatures( null, $features, date('Y-m-d H:i:s') );
+        $job->saveFeatures( null, $features, dbtime() );
         $job->save();
       break;
     }

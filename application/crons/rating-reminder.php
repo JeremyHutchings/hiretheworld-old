@@ -12,5 +12,5 @@ if (!$fp) {
         echo fgets($fp, 128);
     }
     fclose($fp);
-} 
+}
 ?>

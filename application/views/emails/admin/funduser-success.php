@@ -8,13 +8,13 @@
       <? endif ?>
       </a>
       <? if(!empty($freelancer_name)): ?>
-        to 
+        to
         <a href="<?= site_url('profile/' . $freelancer_name) ?>">
           <?= $freelancer_fullname?> (<?= $freelancer_name?>)
         </a>
       <? endif ?>
       <? if(!empty($project_title)): ?>
-         for project 
+         for project
         <a href="<?= $project_url ?>">
            <?= $project_title ?>
         </a>
@@ -22,7 +22,7 @@
     </h3>
     <p>
       Payment of <?= money($amount); ?> came in:
-    </p> 
+    </p>
     <p>
       Method: <?= $method ?>
     </p>

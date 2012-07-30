@@ -786,7 +786,7 @@ if (!class_exists("ApiError", FALSE)) {
 /**
  * The API error base class that provides details about an error that occurred
  * while processing a service request.
- * 
+ *
  * <p>The OGNL field path is provided for parsers to identify the request data
  * element that may have caused the error.</p>
  * @package GoogleApiAdsAdWords
@@ -3137,11 +3137,11 @@ class VideoType {
 if (!class_exists("AdGroupAdServiceGet", FALSE)) {
 /**
  * <span class="constraint Required">This field is required and should not be {@code null}.</span>
- * 
- * 
- * 
+ *
+ *
+ *
  * Returns a list of AdGroupAds.
- * 
+ *
  * @param serviceSelector the selector specifying the {@link AdGroupAd}s to return.
  * @return the page containing the AdGroupAds that meet the criteria specified by the selector.
  * @throws ApiException when there is at least one error with the request.
@@ -3179,7 +3179,7 @@ class AdGroupAdServiceGet {
 
 if (!class_exists("AdGroupAdServiceGetResponse", FALSE)) {
 /**
- * 
+ *
  * @package GoogleApiAdsAdWords
  * @subpackage v201109
  */
@@ -3218,9 +3218,9 @@ if (!class_exists("AdGroupAdServiceMutate", FALSE)) {
  * <span class="constraint DistinctIds">Elements in this field must have distinct IDs for following {@link Operator}s : SET, REMOVE.</span>
  * <span class="constraint NotEmpty">This field must contain at least one element.</span>
  * <span class="constraint Required">This field is required and should not be {@code null}.</span>
- * 
- * 
- * 
+ *
+ *
+ *
  * Applies the list of mutate operations (ie. add, set, remove):
  * <p>Add - Creates a new {@linkplain AdGroupAd ad group ad}. The
  * {@code adGroupId} must
@@ -3276,7 +3276,7 @@ class AdGroupAdServiceMutate {
 
 if (!class_exists("AdGroupAdServiceMutateResponse", FALSE)) {
 /**
- * 
+ *
  * @package GoogleApiAdsAdWords
  * @subpackage v201109
  */
@@ -3725,7 +3725,7 @@ class DateError extends ApiError {
 if (!class_exists("DeprecatedAd", FALSE)) {
 /**
  * Represents a deprecated ad.
- * 
+ *
  * Deprecated ads can be deleted, but cannot be created.
  * @package GoogleApiAdsAdWords
  * @subpackage v201109
@@ -4073,7 +4073,7 @@ class InternalApiError extends ApiError {
 
 if (!class_exists("MediaError", FALSE)) {
 /**
- * 
+ *
  * @package GoogleApiAdsAdWords
  * @subpackage v201109
  */
@@ -4113,7 +4113,7 @@ class MediaError extends ApiError {
 if (!class_exists("MobileAd", FALSE)) {
 /**
  * Represents a mobile ad.
- * 
+ *
  * <p>
  * A mobile ad can contain a click-to-call phone number, a link to a website,
  * or both.  You specify which features you want by setting certain fields, as
@@ -4127,7 +4127,7 @@ if (!class_exists("MobileAd", FALSE)) {
  * "http://adwords.google.com/support/aw/bin/static.py?hl=en&amp;topic=28428&gamp;uide=28427&amp;page=guide.cs"
  * target="_blank">Mobile Ads Requirements</a>.
  * </p>
- * 
+ *
  * <table summary="" style="clear: none">
  * <tr> <th scope="col"> Click-to-call </th>
  * <th scope="col"> Website       </th>
@@ -4517,10 +4517,10 @@ if (!class_exists("ProductAd", FALSE)) {
  * product data (managed using the Google Merchant Center) that is
  * pulled from the Google base product feed specified in the parent campaign's
  * {@linkplain ProductExtension product extension}.
- * 
+ *
  * <p>Product ads are only available to a limited set of advertisers. If you
  * not eligible to use product ads, they will not serve.</p>
- * 
+ *
  * <p class="caution"><b>Caution:</b> Product ads do not use {@link #url url} or
  * {@link #displayUrl displayUrl}; setting these fields on a product ad will
  * cause an error.</p>
@@ -5182,13 +5182,13 @@ class Money extends ComparableValue {
 if (!class_exists("PolicyViolationError", FALSE)) {
 /**
  * Represents violations of a single policy by some text in a field.
- * 
+ *
  * Violations of a single policy by the same string in multiple places
  * within a field is reported in one instace of this class and only one
  * exemption needs to be filed.
  * Violations of a single policy by two different strings is reported
  * as two separate instances of this class.
- * 
+ *
  * e.g. If 'ACME' violates 'capitalization' and occurs twice in a text ad it
  * would be represented by one instance. If the ad also contains 'INC' which
  * also violates 'capitalization' it would be represented in a separate
@@ -5374,7 +5374,7 @@ class ApiException extends ApplicationException {
 if (!class_exists("MobileImageAd", FALSE)) {
 /**
  * Represents a mobile image ad.
- * 
+ *
  * <p>For more information, see the
  * <a href="http://adwords.google.com/support/aw/bin/answer.py?answer=83248"
  * >mobile ads guidelines</a>.</p>
@@ -6034,11 +6034,11 @@ class AdGroupAdService extends AdWordsSoapClient {
 
   /**
    * <span class="constraint Required">This field is required and should not be {@code null}.</span>
-   * 
-   * 
-   * 
+   *
+   *
+   *
    * Returns a list of AdGroupAds.
-   * 
+   *
    * @param serviceSelector the selector specifying the {@link AdGroupAd}s to return.
    * @return the page containing the AdGroupAds that meet the criteria specified by the selector.
    * @throws ApiException when there is at least one error with the request.
@@ -6055,9 +6055,9 @@ class AdGroupAdService extends AdWordsSoapClient {
    * <span class="constraint DistinctIds">Elements in this field must have distinct IDs for following {@link Operator}s : SET, REMOVE.</span>
    * <span class="constraint NotEmpty">This field must contain at least one element.</span>
    * <span class="constraint Required">This field is required and should not be {@code null}.</span>
-   * 
-   * 
-   * 
+   *
+   *
+   *
    * Applies the list of mutate operations (ie. add, set, remove):
    * <p>Add - Creates a new {@linkplain AdGroupAd ad group ad}. The
    * {@code adGroupId} must

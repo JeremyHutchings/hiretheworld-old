@@ -480,20 +480,20 @@ class BaseModel extends CI_Model
   protected function getRelatedModel($modelClass, $propertyName)
   {
     $className = get_class($this);
-    $CI = & get_instance();
+    $ci = &get_instance();
 
     // Generate a unique name for this model so that it could coexist with other models of the same class within CI scope
     $modelName = '_'.$className.'_'.$modelClass.'_'.$this->$propertyName;
 
     // Check if this model has been already loaded
-    if ( ! property_exists($CI, $modelName) )
-      $CI->load->model($modelClass, $modelName);
+    if ( ! property_exists($ci, $modelName) )
+      $ci->load->model($modelClass, $modelName);
 
     // Read the mo,del object if it is not read or if it's id has been changed
-    if( !$CI->$modelName->exists() or $CI->$modelName->getPK() !== $this->$propertyName )
-      $CI->$modelName->read( $this->$propertyName );
+    if( !$ci->$modelName->exists() or $ci->$modelName->getPK() !== $this->$propertyName )
+      $ci->$modelName->read( $this->$propertyName );
 
-    return $CI->$modelName;
+    return $ci->$modelName;
   }
 
   /**
@@ -796,8 +796,8 @@ class BaseModel extends CI_Model
     $objClass = get_class($this);
 
     // need the activity log class only (not a model)
-    $CI = & get_instance();
-    $CI->load->model_only('SystemLog');
+    $ci = &get_instance();
+    $ci->load->model_only('SystemLog');
 
     return SystemLog::log($globalClass, $globalKey, $objClass, $this->{$this->_pk}, $type, $text, $textOnly, $customType);
   }
@@ -842,8 +842,8 @@ class BaseModel extends CI_Model
     $objClass = get_class($this);
 
     // need the activity log class only (not a model)
-    $CI = & get_instance();
-    $CI->load->model_only('SystemLog');
+    $ci = &get_instance();
+    $ci->load->model_only('SystemLog');
 
     return SystemLog::setSuccessor($successor, $objClass, $this->{$this->_pk}, $type, $exclude, $customType);
   }
@@ -883,8 +883,8 @@ class BaseModel extends CI_Model
     $objClass = get_class($this);
 
     // need the activity log class only (not a model)
-    $CI = & get_instance();
-    $CI->load->model_only('SystemLog');
+    $ci = &get_instance();
+    $ci->load->model_only('SystemLog');
 
     return SystemLog::getLastMessage($objClass, $this->{$this->_pk}, $type, $customType);
   }

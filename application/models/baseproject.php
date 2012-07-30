@@ -139,7 +139,7 @@ abstract class BaseProject extends BaseModel
       $this->synchronize();
 
       // force the project modification time to now
-      $this->_project_modified = gmdate("Y-m-d H:i:s");
+      $this->_project_modified = dbgmtime();
 
       // If the job already exists, the save sub-function for the
       // SystemProject will be update.  Update needs to have an existing
@@ -243,7 +243,7 @@ abstract class BaseProject extends BaseModel
    */
   public function systemProject()
   {
-    $ci = & get_instance();
+    $ci = &get_instance();
     $systemProject = $ci->load->model_temp('SystemProject', true);
 
     $systemProject->read_job($this->project_get_type(), $this->project_get_job_id());
@@ -882,6 +882,7 @@ abstract class BaseProject extends BaseModel
 
       $options["CONTACTID"] = $owner->zoho_id;
       $options["Potential Owner"] = 'andrew.king@hiretheworld.com';
+      $options["Project Status"] = $systemproject->getGlobalStatus();
       if(!empty($systemproject->project_name)) $options["Potential Name"] = $systemproject->project_name;
       if(!empty($systemproject->project_date)) $options["Closing Date"] = $systemproject->project_date;
 
@@ -889,26 +890,102 @@ abstract class BaseProject extends BaseModel
       {
         if($systemproject->project_type == config_item('sites')->freelance)
         {
+          $project = $systemproject->project_factory();
           $options["Project URL"] = site_url('freelance/jobs/'.$systemproject->project_job_id);
-          $options["Payment Type"] = $systemproject->project_factory()->type();
+          $options["Payment Type"] = $project->type();
+          $options["Project Type"] = "Freelance";
+          $options["Amount"] = $systemproject->project_amount*0.1;
+          $options["Category"] = $ci->db->select("name")->where("id", $systemproject->project_subcategory_id)->get("categories")->row()->name;
+          $skills = $project->skills();
+          foreach ($skills as $skill) {
+            $skills_string[] = $skill->name;
+          }
+          if(!empty($skills_string))
+            $options["Skills"] = implode(', ', $skills_string);
         }
         elseif($systemproject->project_type == config_item('sites')->designtourney)
         {
+          $contest = $systemproject->project_factory();
           $options["Project URL"] = site_url('designtourney/projects/view/'.$systemproject->project_job_id);
+          $options["Project Type"] = "Contest";
+          $options["Category"] = $ci->db->select("name")->where("id", $systemproject->project_subcategory_id)->get("dt_project_types")->row()->name;
+          $options["Amount"] = $contest->tourneyCharge() + $contest->fees();
+          $options["Prize"] = $systemproject->project_amount;
         }
       }
 
-      $options["Project Status"] = $systemproject->getGlobalStatus();
-      $options["Amount"] = $systemproject->project_amount*0.1;
-
-      $ci->load->library('zoho'); 
+      $ci->load->library('zoho');
       $zoho_id = $ci->zoho->insert_potential($options);
-      
+
       if(!empty($zoho_id))
       {
         $systemproject->project_zoho_id = $zoho_id;
         return $systemproject->save_project();
       }
+    }
+    return false;
+  }
+
+  /**
+   * Uploads the project to zoho as a potential and assigns the zoho id.
+   *
+   * @return boolean true if successful, false if not
+   */
+  public function updateZohoPotential()
+  {
+    if(!$this->exists())
+      return false;
+
+    $systemproject = $this->systemProject();
+
+    if(!empty($systemproject->project_zoho_id))
+    {
+      $ci = &get_instance();
+      $owner = $ci->load->model_temp('htw_user', true);
+      $owner->read($systemproject->project_owner_id);
+
+      $options["Project Status"] = $systemproject->getGlobalStatus();
+
+      if(!empty($systemproject->project_type))
+      {
+        if($systemproject->project_type == config_item('sites')->freelance)
+        {
+          $project = $systemproject->project_factory();
+          $options["Payment Type"] = $project->type();
+          $options["Project Type"] = "Freelance";
+          $options["Amount"] = $systemproject->project_amount*0.1;
+          $options["Category"] = $ci->db->select("name")->where("id", $systemproject->project_subcategory_id)->get("categories")->row()->name;
+          $skills = $project->skills();
+          foreach ($skills as $skill) {
+            $skills_string[] = $skill->name;
+          }
+          if(!empty($skills_string))
+            $options["Skills"] = implode(', ', $skills_string);
+        }
+        elseif($systemproject->project_type == config_item('sites')->designtourney)
+        {
+          $contest = $systemproject->project_factory();
+          $options["Project Type"] = "Contest";
+          $options["Category"] = $ci->db->select("name")->where("id", $systemproject->project_subcategory_id)->get("dt_project_types")->row()->name;
+          $options["Amount"] = $contest->tourneyCharge() + $contest->fees();
+          $options["Prize"] = $systemproject->project_amount;
+        }
+      }
+
+      $ci->load->library('zoho');
+      $ci->zoho->update_potential($systemproject->project_zoho_id, $options);
+
+      if($systemproject->project_global_status >= 8) 
+      {
+        $systemproject->project_zoho_closed = 1;
+        return $systemproject->save_project();
+      }
+      elseif($systemproject->project_zoho_closed == 1)
+      {
+        $systemproject->project_zoho_closed = 0;
+        return $systemproject->save_project();
+      }
+      return true;
     }
     return false;
   }

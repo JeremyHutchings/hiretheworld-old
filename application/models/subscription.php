@@ -97,7 +97,7 @@ class Subscription extends BaseModel
    */
   public function getGlobalDeliveryOptions()
   {
-    $ci = & get_instance();
+    $ci = &get_instance();
     $user = $ci->load->model_temp('htw_user', true);
     $user->read($this->user_id);
 
@@ -163,7 +163,7 @@ class Subscription extends BaseModel
    */
   public function shouldRun()
   {
-    if(isset($this->trigger_time) && date('Y-m-d H:i:s')<$this->trigger_time)
+    if(isset($this->trigger_time) && dbtime()<$this->trigger_time)
     {
       return false;
     }
@@ -192,7 +192,7 @@ class Subscription extends BaseModel
     // handle 2 or 3 times per day
     // - 2 times a day also runs at 12:00 (noon)
     // - 3 times a day also runs at 08:00 and 16:00
-    $time_now  = strtotime(date('Y-m-d H:i:s')); // using strtotime for consistent timezone handling
+    $time_now  = strtotime(dbtime()); // using strtotime for consistent timezone handling
     $time_0800 = strtotime(date('Y-m-d 08:00:00'));
     $time_1200 = strtotime(date('Y-m-d 12:00:00'));
     $time_1600 = strtotime(date('Y-m-d 16:00:00'));
@@ -235,7 +235,7 @@ class Subscription extends BaseModel
    */
   public function setModified($updateDB = false)
   {
-    $this->modified = date('Y-m-d H:i:s');
+    $this->modified = dbtime();
     if ($updateDB)
     {
       $this->save();
@@ -252,7 +252,7 @@ class Subscription extends BaseModel
    */
   public function setProcessed($updateDB = false)
   {
-    $this->processed = date('Y-m-d H:i:s');
+    $this->processed = dbtime();
     if ($updateDB)
     {
       $this->save();
@@ -270,11 +270,11 @@ class Subscription extends BaseModel
    */
   public static function setProcessedAll($user_id, $message_type)
   {
-    $ci = & get_instance();
+    $ci = &get_instance();
     $obj = new self();
     $table = $obj->_table;
 
-    $ci->db->set(array('processed'=> date('Y-m-d H:i:s')) )->where(array('user_id'=> $user_id, 'message_type'=> $message_type))->update($table);
+    $ci->db->set(array('processed'=> dbtime()) )->where(array('user_id'=> $user_id, 'message_type'=> $message_type))->update($table);
   }
 
   /**
@@ -315,7 +315,7 @@ class Subscription extends BaseModel
    */
   public function readByObjectClass($user_id, $objectClass, $messageType = 0, $objectKey = null)
   {
-    $ci = & get_instance();
+    $ci = &get_instance();
     $ci->load->model_only('SystemLog');
 
     $objectType = SystemLog::getObjectType($objectClass);
@@ -380,7 +380,7 @@ class Subscription extends BaseModel
    */
   public function getLogEntries($options = null)
   {
-    $ci = & get_instance();
+    $ci = &get_instance();
     $ci->load->model_only('SystemLog');
 
     if( is_array($options) && array_key_exists('object_type', $options) )
@@ -608,7 +608,7 @@ class Subscription extends BaseModel
    */
   public function add($user_id, $objectClass, $messageType = 0, $objectKey = null, $delivery_options = 0, $set_processed_to_now = false, $trigger_time = null)
   {
-    $ci = & get_instance();
+    $ci = &get_instance();
     $ci->load->model_only('SystemLog');
 
     $className = (is_numeric($objectClass)) ? SystemLog::getObjectClass($objectClass) : $objectClass;
@@ -635,7 +635,7 @@ class Subscription extends BaseModel
         $this->user_id = $user_id;
         $this->message_type = $messageType;
         $this->delivery_options = $delivery_options;
-        $this->trigger_time = (is_numeric($trigger_time)) ? date('Y-m-d H:i:s', $trigger_time) : $trigger_time;
+        $this->trigger_time = (is_numeric($trigger_time)) ? dbtime($trigger_time) : $trigger_time;
       }
 
     }
@@ -648,7 +648,7 @@ class Subscription extends BaseModel
     }
     elseif( $set_processed_to_now === false )
     {
-      $this->processed = date('Y-m-d H:i:s', strtotime('-14 day'));
+      $this->processed = dbtime(strtotime('-14 day'));
     }
     else
       $this->processed = $set_processed_to_now;
@@ -703,7 +703,7 @@ class Subscription extends BaseModel
    */
   public static function removeSubscription($user_id, $objectClass, $message_type, $object_key)
   {
-    $ci = & get_instance();
+    $ci = &get_instance();
     $ci->load->model_only('SystemLog');
 
 
@@ -736,7 +736,7 @@ class Subscription extends BaseModel
    */
   public static function removeAll($objectClass, $messageType = null, $objectKey = null)
   {
-    $ci = & get_instance();
+    $ci = &get_instance();
     $ci->load->model_only('SystemLog');
 
     $objectType = SystemLog::getObjectType($objectClass);
@@ -774,7 +774,7 @@ class Subscription extends BaseModel
   */
   public static function generateTrigger($days)
   {
-    return date('Y-m-d H:i:s', strtotime("+$days day"));
+    return dbtime(strtotime("+$days day"));
   }
 
   /*

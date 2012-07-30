@@ -4,7 +4,7 @@
   $header_user = ( $this->auth_user->owns($job) ) ? $application->provider() : $job->owner();
 
   $employer = $job->owner();
-  $now = new DateTime(date('Y-m-d H:i:s'));
+  $now = new DateTime(dbtime());
   $expiry = new DateTime($latest_terms->expiry_date);
   $time_diff = $expiry->diff($now);
   $expired = $latest_terms->isExpired();

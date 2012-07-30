@@ -1,4 +1,4 @@
-<?php  if ( ! defined('BASEPATH')) exit('No direct script access allowed');
+<?php if (!defined('BASEPATH')) exit('No direct script access allowed');
 
 /**
  * @param  string  $uri
@@ -7,8 +7,8 @@
  */
 function site_url($uri = '',$has_anchor = false)
 {
-  $CI =& get_instance();
-  $buffer = $CI->config->site_url($uri,$has_anchor);
+  $ci = &get_instance();
+  $buffer = $ci->config->site_url($uri,$has_anchor);
   $position = strpos($uri, '?');
 
   if ($position !== false)
@@ -66,8 +66,8 @@ function createFreelanceJobURL($jobInput)
 {
   if (is_numeric($jobInput))
   {
-    $CI =& get_instance();
-    $job = $CI->load->model_temp('job', true);
+    $ci = &get_instance();
+    $job = $ci->load->model_temp('job', true);
     $job->read($jobInput);
   }
   else
@@ -102,8 +102,8 @@ function createProjectURL($projInput)
 {
   if (is_numeric($projInput))
   {
-    $CI =& get_instance();
-    $proj = $CI->load->model_temp('project', true);
+    $ci = &get_instance();
+    $proj = $ci->load->model_temp('project', true);
     $proj->read($projInput);
   }
   else
@@ -143,8 +143,8 @@ function createProjectURL($projInput)
  */
 function email_url($email, $url, $has_anchor = false)
 {
-  $CI = &get_instance();
-  $user = $CI->load->model_temp('htw_user', true);
+  $ci = &get_instance();
+  $user = $ci->load->model_temp('htw_user', true);
   $user->readFromEmail($email);
 
   if (empty($email))  // if no email given
@@ -173,10 +173,10 @@ function email_url($email, $url, $has_anchor = false)
 
 function redirect($uri = '', $has_anchor = false, $method = 'location', $http_response_code = 302)
 {
-  $CI = &get_instance();
+  $ci = &get_instance();
 
   // Preserve the POST data so we can repopulate fields if needed
-  $CI->session->preservePOSTFlashData();
+  $ci->session->preservePOSTFlashData();
 
   // If we're directing to the login page, save the request uri so that we
   // can get back to it later.
@@ -188,12 +188,12 @@ function redirect($uri = '', $has_anchor = false, $method = 'location', $http_re
     $req_uri = $_SERVER['REQUEST_URI'];
     if ( !(preg_match('/^users\/login\/?$/', $req_uri)) && !(preg_match('/\/users\/login\/?$/', $req_uri)) )
     {
-      $CI->session->set_userdata('prelogin_request_uri', $req_uri);
+      $ci->session->set_userdata('prelogin_request_uri', $req_uri);
     }
   }
 
   // If $uri is not set - check the history. If there is something in it take it out and redirect to it
-  if (!$uri and !$CI->history->isEmpty()) $uri = $CI->history->pop();
+  if (!$uri and !$ci->history->isEmpty()) $uri = $ci->history->pop();
 
   if (!preg_match('#^https?://#i', $uri))
   {
@@ -230,8 +230,8 @@ function current_page()
 
 function contest_uri( $project )
 {
-  $CI =& get_instance();
-  $CI->load->model('category','category',true);
+  $ci = &get_instance();
+  $ci->load->model('category','category',true);
   $contestType = $project->getContestType();
   switch ($contestType)
   {
@@ -381,8 +381,8 @@ function correct_url($address)
  */
 function entry_urls($comment, $entries)
 {
-  $CI =& get_instance();
-  $entryObject = $CI->load->model_temp('entry', true);
+  $ci = &get_instance();
+  $entryObject = $ci->load->model_temp('entry', true);
 
   foreach( $entries as $entry )
   {
@@ -390,7 +390,7 @@ function entry_urls($comment, $entries)
     $rel = $entry->file()->thumb();
     $rel_small = $entry->file()->thumb('small_thumb_bucket');
 
-    if($CI->auth_user->canView($entry))
+    if($ci->auth_user->canView($entry))
     {
       $comment = preg_replace("/#".$entry->number."/", "<a class='tooltip-comment' href=".createEntryURL($entry).">#".$entry->number."</a> <div class='hidden'> <img src='$rel'' alt='#$entry->number' /> </div>" , $comment);
     }

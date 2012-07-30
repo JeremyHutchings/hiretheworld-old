@@ -33,7 +33,7 @@
     <!-- / BUCKET HEADER -->
     <!-- BUCKET ITEMS BOX -->
     <div class="bucket-box">
-        
+
     </div>
     <!-- / BUCKET ITEMS BOX -->
 </div>
@@ -50,7 +50,7 @@
     <!-- / BUCKET HEADER -->
     <!-- BUCKET ITEMS BOX -->
     <div class="bucket-box">
-        
+
     </div>
     <!-- / BUCKET ITEMS BOX -->
 </div>
@@ -67,7 +67,7 @@
     <!-- / BUCKET HEADER -->
     <!-- BUCKET ITEMS BOX -->
     <div class="bucket-box">
-        
+
     </div>
     <!-- / BUCKET ITEMS BOX -->
 </div>
@@ -84,7 +84,7 @@
     <!-- / BUCKET HEADER -->
     <!-- BUCKET ITEMS BOX -->
     <div class="bucket-box">
-       
+
     </div>
     <!-- / BUCKET ITEMS BOX -->
 </div>
@@ -95,7 +95,7 @@
 <div class="bottom-slider-box">
     <!-- FILTERS -->
     <div class="filters-static-text filter-style">
-        SORT ITEMS BY: 
+        SORT ITEMS BY:
     </div>
     <div>
         <ul class="menu inline">

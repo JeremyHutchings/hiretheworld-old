@@ -64,7 +64,7 @@
           <? $link_filter = $filter ?>
           <? $link_filter['registration_date'] = 'registration_date='.$user->registration_date ?>
           <a href="<?= site_url('admin/heard_about_us').'?'.implode('&',$link_filter) ?>">
-            <?= date('Y-m-d', strtotime($user->registration_date)) ?><?= zenhelp(null, $user->registration_date) ?>
+            <?= dbdate(strtotime($user->registration_date)) ?><?= zenhelp(null, $user->registration_date) ?>
           </a>
         </td>
         <td>

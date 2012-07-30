@@ -1,4 +1,4 @@
-<?php if ( ! defined('BASEPATH')) exit('No direct script access allowed');
+<?php if (!defined('BASEPATH')) exit('No direct script access allowed');
 /**
  * The design contest projects controller
  *
@@ -62,7 +62,7 @@ class Hotornot extends CI_Controller
       {
         if( !$this->session->userdata('hon_' . $project->id) )
         {
-            $user = $this->session->userdata('session_id');
+            $user = $this->session->userdata('original_session_id');
             $vote_count = 0;
 
             $this->session->set_userdata('hon_' . $project->id, $user);
@@ -407,7 +407,7 @@ class Hotornot extends CI_Controller
       $this->load->helper('share_helper');
       $this->load->helper('email');
 
-      $now = date('Y-m-d H:i:s');
+      $now = dbtime();
 
       $entry_rating = ($this->input->post('rating') != false) ? $this->input->post('rating') : 0;
       $friends = ($this->input->post('ask-friends') != false) ? $now : NULL;

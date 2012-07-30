@@ -46,14 +46,14 @@
  * @package dompdf
  */
 class Text_Frame_Decorator extends Frame_Decorator {
-  
+
   // protected members
   protected $_text_spacing;
-  
+
   function __construct(Frame $frame, DOMPDF $dompdf) {
     if ( $frame->get_node()->nodeName != "#text" )
       throw new DOMPDF_Exception("Text_Decorator can only be applied to #text nodes.");
-    
+
     parent::__construct($frame, $dompdf);
     $this->_text_spacing = null;
   }
@@ -64,12 +64,12 @@ class Text_Frame_Decorator extends Frame_Decorator {
     parent::reset();
     $this->_text_spacing = null;
   }
-  
+
   //........................................................................
 
   // Accessor methods
   function get_text_spacing() { return $this->_text_spacing; }
-      
+
   function get_text() {
     // FIXME: this should be in a child class (and is incorrect)
     if ( $this->_frame->get_style()->content !== "normal" ) {
@@ -107,7 +107,7 @@ class Text_Frame_Decorator extends Frame_Decorator {
     $size = $style->font_size;
 
     return ($style->line_height / $size) * Font_Metrics::get_font_height($font, $size);
-    
+
   }
 
   function get_padding_box() {
@@ -129,13 +129,13 @@ class Text_Frame_Decorator extends Frame_Decorator {
   //........................................................................
 
   // Text manipulation methods
-  
+
   // split the text in this frame at the offset specified.  The remaining
   // text is added a sibling frame following this one and is returned.
   function split_text($offset) {
     if ( $offset == 0 )
       return;
-    
+
     $split = $this->_frame->get_node()->splitText($offset);
     $deco = $this->copy($split);
 

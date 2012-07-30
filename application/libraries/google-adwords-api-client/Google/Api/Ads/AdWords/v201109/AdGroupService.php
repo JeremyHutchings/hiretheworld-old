@@ -738,7 +738,7 @@ if (!class_exists("ApiError", FALSE)) {
 /**
  * The API error base class that provides details about an error that occurred
  * while processing a service request.
- * 
+ *
  * <p>The OGNL field path is provided for parsers to identify the request data
  * element that may have caused the error.</p>
  * @package GoogleApiAdsAdWords
@@ -2488,12 +2488,12 @@ class StatsQueryErrorReason {
 if (!class_exists("AdGroupServiceGet", FALSE)) {
 /**
  * <span class="constraint Required">This field is required and should not be {@code null}.</span>
- * 
- * 
- * 
+ *
+ *
+ *
  * Returns a list of all the ad groups specified by the selector
  * from the target customer's account.
- * 
+ *
  * @param serviceSelector The selector specifying the {@link AdGroup}s to return.
  * @return List of adgroups identified by the selector.
  * @throws ApiException when there is at least one error with the request.
@@ -2531,7 +2531,7 @@ class AdGroupServiceGet {
 
 if (!class_exists("AdGroupServiceGetResponse", FALSE)) {
 /**
- * 
+ *
  * @package GoogleApiAdsAdWords
  * @subpackage v201109
  */
@@ -2571,14 +2571,14 @@ if (!class_exists("AdGroupServiceMutate", FALSE)) {
  * <span class="constraint NotEmpty">This field must contain at least one element.</span>
  * <span class="constraint Required">This field is required and should not be {@code null}.</span>
  * <span class="constraint SupportedOperators">The following {@link Operator}s are supported: ADD, SET.</span>
- * 
- * 
- * 
+ *
+ *
+ *
  * Adds, updates, or deletes ad groups.
  * <p class="note"><b>Note:</b> {@link AdGroupOperation} does not support the
  * {@code REMOVE} operator. To delete an ad group, set its
  * {@link AdGroup#status status} to {@code DELETED}.</p>
- * 
+ *
  * @param operations List of unique operations. The same ad group cannot be
  * specified in more than one operation.
  * @return The updated adgroups.
@@ -2616,7 +2616,7 @@ class AdGroupServiceMutate {
 
 if (!class_exists("AdGroupServiceMutateResponse", FALSE)) {
 /**
- * 
+ *
  * @package GoogleApiAdsAdWords
  * @subpackage v201109
  */
@@ -4474,12 +4474,12 @@ class AdGroupService extends AdWordsSoapClient {
 
   /**
    * <span class="constraint Required">This field is required and should not be {@code null}.</span>
-   * 
-   * 
-   * 
+   *
+   *
+   *
    * Returns a list of all the ad groups specified by the selector
    * from the target customer's account.
-   * 
+   *
    * @param serviceSelector The selector specifying the {@link AdGroup}s to return.
    * @return List of adgroups identified by the selector.
    * @throws ApiException when there is at least one error with the request.
@@ -4497,14 +4497,14 @@ class AdGroupService extends AdWordsSoapClient {
    * <span class="constraint NotEmpty">This field must contain at least one element.</span>
    * <span class="constraint Required">This field is required and should not be {@code null}.</span>
    * <span class="constraint SupportedOperators">The following {@link Operator}s are supported: ADD, SET.</span>
-   * 
-   * 
-   * 
+   *
+   *
+   *
    * Adds, updates, or deletes ad groups.
    * <p class="note"><b>Note:</b> {@link AdGroupOperation} does not support the
    * {@code REMOVE} operator. To delete an ad group, set its
    * {@link AdGroup#status status} to {@code DELETED}.</p>
-   * 
+   *
    * @param operations List of unique operations. The same ad group cannot be
    * specified in more than one operation.
    * @return The updated adgroups.

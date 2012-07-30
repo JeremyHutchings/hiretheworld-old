@@ -97,7 +97,7 @@
 
       $user->address()->user_id = $user->id;
       $user->address()->country_id = $ci->country->id;
-      $user->address()->date = date('Y-m-d H:i:s');
+      $user->address()->date = dbtime();
       if( $ci->country->exists() )
         $user->address()->save();
     }

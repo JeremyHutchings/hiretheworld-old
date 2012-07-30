@@ -41,6 +41,61 @@ class Scalable_content extends CI_Controller {
     $this->load->view('includes/main', $data);
   }
 
+  /**
+  * The SEO contest pages, shows the page based on the url fragment in $name
+  */
+  public function contestPage($name = null)
+  {
+    $this->load->helper('project_posting');
+    $this->load->model('project', 'project', true);
+    $this->load->model('entry', 'entry', true);
+
+    $contest_data = $this->db->where('url_fragment', $name)->get('seo_contest')->row();
+
+    if(empty($contest_data))
+      show_404();
+
+    if(!empty($contest_data->geographic))
+      $data['geographic'] = $contest_data->geographic;
+    if(!empty($contest_data->niche_id))
+      $data['niche'] = $this->db->select('niche_name')->where('id', $contest_data->niche_id)->get('mkt_metadata_niches')->row()->niche_name;
+    if(!empty($contest_data->contest_type_id))
+      $data['type'] = $this->db->select('name')->where('id', $contest_data->contest_type_id)->get('dt_project_types')->row()->name;
+
+    for ($i=1; $i <= 5; $i++) {
+      if(!empty($contest_data->{'c'.$i}))
+        $main_contests[] = intval($contest_data->{'c'.$i});
+      if(!empty($contest_data->{'b'.$i}))
+        $contests[] = intval($contest_data->{'b'.$i});
+    }
+
+    $data['main_contests'] = $main_contests;
+
+    if(!empty($contests))
+      $data['contests'] = $contests;
+
+
+    if(!empty($contest_data->geographic))
+      $filter[] = 'geographic = "'.$contest_data->geographic.'"';
+    if(!empty($contest_data->niche_id))
+      $filter[] = 'niche_id = '.$contest_data->niche_id;
+
+    /* assuming filter does not need to be escaped. favour pages that have at least 2 matching contests*/
+    $data['keywords'] = $this->db->where('c1 !=', $contest_data->c1)->where('id != '.$contest_data->id.( empty($filter) ? '' : ' AND ('.implode(' OR ', $filter).')'))->order_by('c2', 'desc')->limit(20)->get('seo_contest')->result();
+    if(count($data['keywords']) < 20)
+      $data['keywords'] = array_merge($data['keywords'], $this->db->where(array('c1 !=' => $contest_data->c1, 'id !=' => $contest_data->id, 'contest_type_id' => $contest_data->contest_type_id))->order_by('c2', 'desc')->limit(20-count($data['keywords']))->get('seo_contest')->result());
+
+    $data['contestObject'] = $this->project;
+    $data['entryObject'] = $this->entry;
+
+    $data['category'] = (empty($data['geographic']) ? '' : ' '.ucwords($data['geographic'])).(empty($data['niche']) ? '' : ' '.ucwords($data['niche'])).(empty($data['type']) ? '' : ' '.ucwords($data['type']));
+
+    $data['view'] = 'scalable-content/contest-page';
+    $data['assets'] = get_assets('scalable-content/contestPage');
+    $data['page_title'] = $data['category'].' Design Made Easy!';
+    $data['page_description'] = 'World&#8217;s best logo, website, T-shirt and other creative contests. Hire the World for all your design needs!';
+    $this->load->view('includes/main', $data);
+  }
 
   /**
   * Outputs a Landing Page for a Skill or SEO keywords
@@ -65,7 +120,7 @@ class Scalable_content extends CI_Controller {
     $this->load->model('skill', 'skill', true);
     $this->load->model('peoplefilter');
     $this->load->helper('miniprofile');
-	$this->load->helper('project_posting');
+  $this->load->helper('project_posting');
 
     if($type === 'keyword')
       $keyword = $this->db->select('id')->where('text', str_replace('_', '-',str_replace('-', ' ', $name)))->get('seo_keywords')->row();
@@ -202,7 +257,7 @@ class Scalable_content extends CI_Controller {
 
     if ($type === 'niche')
     {
-      $this->db->select('DISTINCT users.id AS user_id', false)->join('users', 'mkt_metadata_source_id = users.id')->where(array('mkt_metadata_type_id' => 3, 'mkt_metadata_niche_id' => $id))->where('users.private', 0)->order_by('users.rating_provider desc, profile_completeness desc')->from('mkt_metadata_all_niches');
+      $this->db->select('DISTINCT users.id AS user_id', false)->join('users', 'mkt_metadata_source_id = users.id')->where(array('mkt_metadata_type_id' => 3, 'mkt_metadata_niche_id' => $id))->where('users.private', 0)->from('mkt_metadata_all_niches');
 
       $bp_sort = $this->load->model_temp('bp_sort', true);
       $bp_sort->initProfile('overall');

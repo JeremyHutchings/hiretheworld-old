@@ -1,4 +1,4 @@
-<?php if ( ! defined('BASEPATH')) exit('No direct script access allowed');
+<?php if (!defined('BASEPATH')) exit('No direct script access allowed');
 /**
  * the entries controller
  *
@@ -186,7 +186,7 @@ class Entries extends CI_Controller {
       $this->entry->number = $this->entry->number();
       $this->entry->position = $this->project->numberOfEntries('unrated');
       $this->entry->description = quotes_to_entities(strip_tags(trim($this->entry->description)));
-      $this->entry->date = date('Y-m-d H:i:s');
+      $this->entry->date = dbtime();
       $this->entry->rating = 0;
       $this->entry->disclaimer = $disclaimer;
 

@@ -5,7 +5,7 @@
   <? $this->load->view('includes/sidebar', $sidebar); ?>
   </div>
 
-  <div id="page-content" class="span-18 last">  
+  <div id="page-content" class="span-18 last">
 
     <? // PAGE HEADER ?>
     <div id="page-header">

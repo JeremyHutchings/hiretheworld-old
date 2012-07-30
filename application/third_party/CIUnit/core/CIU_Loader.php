@@ -74,8 +74,8 @@ class CIU_Loader extends CI_Loader {
                     // return a new instance of the object
                     if ( ! is_null($object_name))
                     {
-                        $CI =& get_instance();
-                        if ( ! isset($CI->$object_name))
+                        $ci = &get_instance();
+                        if ( ! isset($ci->$object_name))
                         {
                             return $this->_ci_init_class($class, config_item('subclass_prefix'), $params, $object_name);
                         }
@@ -113,8 +113,8 @@ class CIU_Loader extends CI_Loader {
                     // return a new instance of the object
                     if ( ! is_null($object_name))
                     {
-                        $CI =& get_instance();
-                        if ( ! isset($CI->$object_name))
+                        $ci = &get_instance();
+                        if ( ! isset($ci->$object_name))
                         {
                             return $this->_ci_init_class($class, '', $params, $object_name);
                         }
@@ -189,29 +189,29 @@ class CIU_Loader extends CI_Loader {
             $classvar = $object_name;
         }
         // Instantiate the class
-        $CI =& get_instance();
+        $ci = &get_instance();
         if ($config !== NULL)
         {
             if (!defined('CIUnit_Version'))
             {
-                $CI->$classvar = new $name($config);
+                $ci->$classvar = new $name($config);
             }
-            elseif (!isset($CI->$classvar))
+            elseif (!isset($ci->$classvar))
             {
                 //redesignme: check if we have got one already..
-                $CI->$classvar = new $name($config);
+                $ci->$classvar = new $name($config);
             }
         }
         else
         {
             if (!defined('CIUnit_Version'))
             {
-                $CI->$classvar = new $name;
+                $ci->$classvar = new $name;
             }
-            elseif (!isset($CI->$classvar))
+            elseif (!isset($ci->$classvar))
             {
                 //redesignme: check if we have got one already..
-                $CI->$classvar = new $name($config);
+                $ci->$classvar = new $name($config);
             }
         }
 
@@ -254,10 +254,10 @@ class CIU_Loader extends CI_Loader {
     // Load any custom config file
     if (count($autoload['config']) > 0)
     {
-      $CI =& get_instance();
+      $ci = &get_instance();
       foreach ($autoload['config'] as $key => $val)
       {
-        $CI->config->load($val);
+        $ci->config->load($val);
       }
     }
 
@@ -355,7 +355,7 @@ class CIU_Loader extends CI_Loader {
       $model = substr($model, $last_slash + 1);
     }
 
-    $CI =& get_instance();
+    $ci = &get_instance();
 
     $model = strtolower($model);
 
@@ -395,11 +395,11 @@ class CIU_Loader extends CI_Loader {
    * A temporary model is exactly the same as the default model except
    * that it follows a different naming convention.  The name of the
    * temporary model is tmp_$name.  An object of that name is cached as
-   * a member variable inside the global $CI object.
+   * a member variable inside the global $ci object.
    *
    * The exception is for detached models.  These are created when the
    * $detached parameter is true.  A detached model is a self-contained
-   * object that is NOT attached to the global $CI object.
+   * object that is NOT attached to the global $ci object.
    *
    * A $model object is returned.  This may be a reference to the cached
    * temporary object, or a newly created object.
@@ -426,8 +426,8 @@ class CIU_Loader extends CI_Loader {
     // of the temp object if it already exist, but always create one
     // instance of the temp object so that we know the model has been
     // loaded.
-    $CI =& get_instance();
-    if ( ! property_exists($CI, $name) )
+    $ci = &get_instance();
+    if ( ! property_exists($ci, $name) )
     {
       $this->model($model, $name, $db_conn);
     }
@@ -443,16 +443,16 @@ class CIU_Loader extends CI_Loader {
       // return a pointer to the global temp object
       // - modifying the member variables of the returned object will
       //   also modify the member variables of the global temp object
-      return $CI->$name;
+      return $ci->$name;
     }
 
   }
 
   public function unload($name)
   {
-    $CI =& get_instance();
-    unset($CI->$name);
-    unset($CI->load->_ci_models[array_search($name,$CI->load->_ci_models)]);
+    $ci = &get_instance();
+    unset($ci->$name);
+    unset($ci->load->_ci_models[array_search($name,$ci->load->_ci_models)]);
   }
 
 }

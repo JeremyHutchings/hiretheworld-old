@@ -1,7 +1,7 @@
 <?
 /**
- * Validate 
- * 
+ * Validate
+ *
  * @uses CI_Controller
  * @package Designtourney
  */
@@ -9,18 +9,18 @@ class Validate extends CI_Controller {
 
 	function __construct()
 	{
-		parent::__construct();	
+		parent::__construct();
     $this->config->setSite('designtourney');
 	}
-  
+
   function promoCode()
   {
     $this->load->model('promocode');
-    $code = $this->input->get('promo_code'); 
+    $code = $this->input->get('promo_code');
     $data['data'] = false;
 	  if( trim($code) != '' )
     {
-      $now = date('Y-m-d H:i:s');
+      $now = dbtime();
       if( $this->db->where('code', $code)->where('expiry >=', $now)->get('promo_codes')->num_rows() == 1 )
         $data['data'] = true;
     }
@@ -38,9 +38,9 @@ class Validate extends CI_Controller {
       $data['data'] = false;
     $data['data'] = json_encode($data['data']);
     $this->load->view('ajax-response', $data);
-     
+
   }
 
 }
-  
+
 ?>

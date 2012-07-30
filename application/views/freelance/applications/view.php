@@ -20,7 +20,7 @@
       $prev_terms = $employer_terms;
     }
 
-    $now = new DateTime(date('Y-m-d H:i:s'));
+    $now = new DateTime(dbtime());
     $expiry = new DateTime($latest_terms->expiry_date);
     $time_diff = $expiry->diff($now);
     $expired = $latest_terms->isExpired();

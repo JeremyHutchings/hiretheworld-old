@@ -4,9 +4,9 @@ class stumbleupon
 {
 	function stumbleupon()
 	{
-	
+
 	}
-	
+
 	public function stumbles($url)
 	{
     $stumbles = 0;
@@ -16,5 +16,5 @@ class stumbleupon
     if( isset( $result->result ) and isset( $result->result->views ) )
       $stumbles += json_decode($stumbles_json)->result->views;
 		return $stumbles;
-	}	
+	}
 }

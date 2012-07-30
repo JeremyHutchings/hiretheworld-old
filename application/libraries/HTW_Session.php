@@ -1,4 +1,4 @@
-<?php if(!defined('BASEPATH')) exit('No direct script access allowed');
+<?php if (!defined('BASEPATH')) exit('No direct script access allowed');
 
 class HTW_Session extends CI_Session
 {
@@ -259,6 +259,43 @@ class HTW_Session extends CI_Session
   // --------------------------------------------------------------------
 
   /**
+   * Create a new session
+   *
+   * @access  public
+   * @return  void
+   */
+  function sess_create()
+  {
+    $sessid = '';
+    while (strlen($sessid) < 32)
+    {
+      $sessid .= mt_rand(0, mt_getrandmax());
+    }
+
+    // To make the session ID even more secure we'll combine it with the user's IP
+    $sessid .= $this->CI->input->ip_address();
+
+    $this->userdata = array(
+              'session_id'  => md5(uniqid($sessid, TRUE)),
+              'ip_address'  => $this->CI->input->ip_address(),
+              'user_agent'  => substr($this->CI->input->user_agent(), 0, 120),
+              'last_activity' => $this->now
+              );
+
+    // Save the data to the DB if needed
+    if ($this->sess_use_database === TRUE)
+    {
+      // retain original session id
+      $this->userdata['user_data'] = $this->_serialize(array('original_session_id' => $this->userdata['session_id']));
+      $this->CI->db->query($this->CI->db->insert_string($this->sess_table_name, $this->userdata));
+      unset($this->userdata['user_data']);
+    }
+
+    // Write the cookie
+    $this->_set_cookie();
+  }
+
+  /**
    * Update an existing session
    *
    * @access  public
@@ -266,6 +303,14 @@ class HTW_Session extends CI_Session
    */
   function sess_update()
   {
+    // retain original session id
+    // - only needs to be here during the transition period (starting July 20, and ending August 4)
+    if (!isset($this->userdata['original_session_id']))
+    {
+      $this->userdata['original_session_id'] = $this->userdata['session_id'];
+      $this->sess_write();
+    }
+
     // We only update the session every five minutes by default
     if (($this->userdata['last_activity'] + $this->sess_time_to_update) >= $this->now)
     {
@@ -714,7 +759,7 @@ class HTW_Session extends CI_Session
     }
 
     // Preserve POST data which was sumbitted to this page and hasn't been put into flashdata yet
-    $ci = & get_instance();
+    $ci = &get_instance();
     $POST = $ci->input->post();
     foreach($POST as $key => $value)
     {

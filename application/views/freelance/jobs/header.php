@@ -94,7 +94,7 @@
           <li><a href="<?= site_url('freelance/jobs/delete/'.$job->id) ?>" class="icon-delete">Delete</a></li>
         <? elseif( $job->is('open') or $job->is('pending') ): ?>
           <li><a href="<?= $job->category_id == 25 ? site_url('freelance/jobs/edit/'.$job->id) : '#' ?>" class="icon-edit<?= $job->category_id == 25 ? '' : ' disabled-edit' ?>">Edit Project</a></li>
-         
+
           <?  $budgetType = $job->budgetType();
               if( $budgetType['name'] == 'Highlighted' ):
                 $locked = 'locked';
@@ -193,7 +193,7 @@
 
 <? elseif( !isset($this->applying) and $this->job->allowApplication($this->auth_user) ): ?>
   <a class="action-tab first" href="<?= site_url('freelance/applications/create/'.$job->id) ?>">Apply to this Project</a>
-  <a class="action link small" href="<?= site_url('freelance/jobs/create') ?>">Post Your Own Design Project</a>
+  <a class="action link small" href="<?= site_url('start-a-design-project') ?>">Post Your Own Design Project</a>
 <? endif ?>
 
 <? if( !isset($this->applying) and $job->candidate($this->auth_user)->allowWithdraw() ): ?>

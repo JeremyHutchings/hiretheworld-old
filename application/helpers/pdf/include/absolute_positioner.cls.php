@@ -56,7 +56,7 @@ class Absolute_Positioner extends Positioner {
     $left =   $style->length_in_pt($style->left, $cb["w"]);
     $right =  $style->length_in_pt($style->right, $cb["w"]);
     $bottom = $style->length_in_pt($style->bottom, $cb["w"]);
-    
+
     $p = $this->_frame->find_block_parent();
 
     if ( $p ) {
