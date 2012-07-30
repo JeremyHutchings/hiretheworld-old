@@ -4,7 +4,7 @@
   $selected_numbuckets = (is_numeric($selected_numbuckets)) ? $selected_numbuckets : null;
   $selected_mode = (is_numeric($selected_mode)) ? $selected_mode : 0;  // distribution or cumulative?
 
-  $dataset_labels = extract_subelements_from_array($bpdata, 0);
+  $dataset_labels = extract_subelements_from_array($bpdata, 'label');
   $dataset_labels = form_dropdown('dataset', prepare_for_dropdown($dataset_labels), $selected_dataset);
 
   $dataset_description = '';
@@ -17,15 +17,15 @@
 
   if (isset($bpdata[$selected_dataset]))
   {
-    $dataset_description = empty($bpdata[$selected_dataset][1]) ? $bpdata[$selected_dataset][0] :$bpdata[$selected_dataset][1];
-    $dataset_table = $bpdata[$selected_dataset][2];
-    $dataset_field = $bpdata[$selected_dataset][3];
+    $dataset_description = empty($bpdata[$selected_dataset]->desc) ? $bpdata[$selected_dataset]->label :$bpdata[$selected_dataset]->desc;
+    $dataset_table = $bpdata[$selected_dataset]->table;
+    $dataset_field = $bpdata[$selected_dataset]->field;
 
-    $dataset_bucketsize = extract_subelements_from_array($bpdata[$selected_dataset][4], 0);
+    $dataset_bucketsize = extract_subelements_from_array($bpdata[$selected_dataset]->data, 'label');
 
-    if (isset($bpdata[$selected_dataset][4][$selected_bucketsize][1]))
+    if (isset($bpdata[$selected_dataset]->data[$selected_bucketsize]->label))
     {
-      $dataset_numbuckets = $bpdata[$selected_dataset][4][$selected_bucketsize][1];
+      $dataset_numbuckets = $bpdata[$selected_dataset]->data[$selected_bucketsize]->data;
     }
 
   }
