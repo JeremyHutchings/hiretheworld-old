@@ -8,6 +8,9 @@ $('#bp-form select[name=dataset]').live('change', function() {
       $('#bp-form select[name=bucketsize]').replaceWith($('select[name=bucketsize]', form_data));
       $('#bp-form select[name=numbuckets]').replaceWith($('select[name=numbuckets]', form_data));
       $('#bp-description').replaceWith($('#bp-description', form_data));
+
+      var graph_data = $('#bp-graphdata', data);
+      $('#bp-graphdata').replaceWith(graph_data);
     }
   });
 });

@@ -23,6 +23,14 @@
 
     $dataset_bucketsize = extract_subelements_from_array($bpdata[$selected_dataset]->data, 'label');
 
+    // force-select the first (bucket size, number of buckets) if both
+    // are null
+    if (empty($selected_bucketsize) && empty($selected_numbuckets))
+    {
+      $selected_bucketsize = key($bpdata[$selected_dataset]->data);
+      $selected_numbuckets = key($bpdata[$selected_dataset]->data[$selected_bucketsize]->data);
+    }
+
     if (isset($bpdata[$selected_dataset]->data[$selected_bucketsize]->label))
     {
       $dataset_numbuckets = $bpdata[$selected_dataset]->data[$selected_bucketsize]->data;
