@@ -11,7 +11,7 @@
      } 
    } 
 ?>
-<? $call_to_action = site_url("/designtourney/projects/new/").(empty($page_data['page_config']["project_type_id"]) ? '' : '?pti='.$page_data['page_config']["project_type_id"].'&amp;step=2') ?>
+<? $call_to_action = site_url("/designtourney/projects/new/").(!is_numeric($page_data['page_config']["project_type_id"]) ? '' : '?pti='.$page_data['page_config']["project_type_id"].'&amp;step=2') ?>
 <div id="content" class="how-it-works contests">
       <div class="container">
         <div class="span-24 center">

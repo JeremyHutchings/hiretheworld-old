@@ -9,11 +9,11 @@
         <? if($mode == 'new'): ?>
           <?=form_label('Name:', 'name') ?>
           <?=form_input('name', '', 'id='.'name') ?>
-          <a id="save-button" href="<?=site_url('admin/new_landing_pages')?>" class="action multi-click">Create</a>
+          <a id="save-button" href="<?=site_url('admin/new_landing_pages')?>" class="action small multi-click">Create</a>
         <? else: ?>
           <?=form_label('URL:', 'url') ?>
           <?=form_input('url', $page_url, 'id='.'url'.($mode != 'edit' ? ' disabled="disabled"' : '')) ?>
-          <a id="<?= ($mode != 'edit' ? 'edit-button' : 'save-button') ?>" href="<?= $mode != 'edit' ? site_url('admin/new_landing_pages/'.$page_id.'/edit') : site_url('admin/new_landing_pages/'.$page_id)?>" class="action multi-click"><?= ($mode != 'edit' ? 'Edit' : 'Save') ?></a><br/>
+          <a id="<?= ($mode != 'edit' ? 'edit-button' : 'save-button') ?>" href="<?= $mode != 'edit' ? site_url('admin/new_landing_pages/'.$page_id.'/edit') : site_url('admin/new_landing_pages')?>" class="action small multi-click"><?= ($mode != 'edit' ? 'Edit' : 'Save') ?></a><br/>
           <? $this->load->view('admin/landing-pages/'.$page_layout.'-config') ?>
         <? endif ?>
       </div>

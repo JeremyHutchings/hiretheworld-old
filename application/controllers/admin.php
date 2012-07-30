@@ -3402,19 +3402,23 @@ class Admin extends CI_Controller {
 
     switch ($mode) {
       case 'save':
-        $page_data = $this->input->post();
-        unset($page_data['page_id']);
-        if(empty($page_data['name']))
+        $post = $this->input->post();
+        if(empty($post['name']))
         {
-          $page_data['page_text'] = json_encode($page_data['page_text']);
-          $page_data['page_config'] = json_encode($page_data['page_config']);
+          $page_data['layout'] = $post['layout'];
+          $page_data['url'] = $post['url'];
+          $page_data['page_text'] = json_encode($post['page_text']);
+          $page_data['page_config'] = json_encode($post['page_config']);
           $this->db->where('id', $page_id)->update('mkt_metadata_niche_landing_pages', $page_data);
+          $this->load->view('ajax-response', array('data' => $page_id));
           return true;
         }
         else
         {
+          $page_data['name'] = $post['name'];
+          $page_data['layout'] = $post['layout'];
           $this->db->insert('mkt_metadata_niche_landing_pages', $page_data);
-          echo $this->db->insert_id();
+          $this->load->view('ajax-response', array('data' => $this->db->insert_id()));
           return true;
         }
         break;
@@ -3429,8 +3433,8 @@ class Admin extends CI_Controller {
         $data['layout_list'] = array('layout-1' => 'layout-1');
         $data['view'] = 'admin/landing-pages/editor';
         $data['assets'] = get_assets('admin/new_landing_pages');
-        $data['page_title'] = 'landing page';
-        $data['page_description'] = 'landing page desctripoton';
+        $data['page_title'] = 'Landing Page Maker 2000';
+        $data['page_description'] = 'Use this tool to make landing pages!';
         $data['page_id'] = $page_id;
 
         if($page_id == 'new')
@@ -3441,6 +3445,10 @@ class Admin extends CI_Controller {
         else
         {
           $page = $this->db->where('id', $page_id)->get('mkt_metadata_niche_landing_pages')->row();
+
+          if(empty($page))
+            show_404();
+
           $page_data['page_config'] = json_decode($page->page_config, true);
           $page_data['page_text'] = json_decode($page->page_text, true);
 
@@ -3664,30 +3672,28 @@ class Admin extends CI_Controller {
  *
  */
 
-  public function contest_selection($niche = null)
+  public function contest_selection($niche = null, $type = null)
   {
     if( $this->auth_user->isAdministrator() )
     {
-      if(!is_numeric($niche))
-      {
-        $data['success'] = false;
-        $data['view'] = '';
-      }
+      if(is_numeric($niche))
+        $this->db->select('DISTINCT mkt_metadata_source_id', false)->where('mkt_metadata_type_id = 1')->where('mkt_metadata_niche_id', $niche)->from('mkt_metadata_all_niches');
       else
+        $this->db->select('DISTINCT mkt_metadata_source_id', false)->where('mkt_metadata_type_id = 1')->from('mkt_metadata_all_niches');
+      if(is_numeric($type))
+        $this->db->join('dt_projects', 'mkt_metadata_source_id = dt_projects.id')->where('project_type_id', $type);
+
+      $query = $this->db->get();
+
+      $contests = array();
+      $data['contests'] = array();
+      foreach ($query->result() as $row)
       {
-        $this->db->select('mkt_metadata_source_id')->where('mkt_metadata_type_id = 1')->where('mkt_metadata_niche_id', $niche)->from('mkt_metadata_all_niches');
-        $query = $this->db->get();
-
-        $contests = array();
-        $data['contests'] = array();
-        foreach ($query->result() as $row)
-        {
-          $data['contests'][] = $row->mkt_metadata_source_id;
-        }
-
-        $this->load->model('project');
-        $data['view'] = $this->load->view('admin/contest-selection', $data, true);
+        $data['contests'][] = $row->mkt_metadata_source_id;
       }
+
+      $this->load->model('project');
+      $data['view'] = $this->load->view('admin/contest-selection', $data, true);
 
       //AJAX return
       $data['data'] = json_encode($data, JSON_HEX_TAG|JSON_HEX_AMP|JSON_HEX_QUOT);

@@ -21,3 +21,12 @@
 #landing-editor #page-container {
   margin-top: 13%;
 }
+
+#buttons label {
+  display:inline-block;
+  min-width:100px;
+}
+
+#buttons select {
+  min-width:170px;
+}
