@@ -93,7 +93,7 @@
               <?= form_hidden('project_global_id', $project_global_id) ?>
               <span class="count"><?= $view_count ?></span>
             </a>
-            <a class="loves love-btn" href="<?= site_url('designtourney/projects/love/'. $project_global_id . '/' . $loved)  ?>"><?= $love_count ?></a>
+            <a class="loves <?= $loved ? 'loved' : '' ?> love-btn" href="<?= site_url('designtourney/projects/love/'. $project_global_id . '/' . $loved)  ?>"><?= $love_count ?></a>
           </div>
         </div>
         <div class="project-name">

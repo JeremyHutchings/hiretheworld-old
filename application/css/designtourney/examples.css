@@ -220,6 +220,12 @@
   background: url('/application/images/icon/heart_18x18.png') no-repeat left;
 }
 
+.project-stats .loved,
+.project-stats .loves:hover
+{
+  background: url('/application/images/icon/heart_18x18_hover.png') no-repeat left;
+}
+
 .project-stats .comments
 {
   background: url('/application/images/icon/comment_18x18.png') no-repeat left;
@@ -231,6 +237,10 @@
   padding-left: 28px;
 }
 
+.project-stats .views:hover
+{
+  background: url('/application/images/icon/view_24x18_hover.png') no-repeat left;
+}
 
 
 .project-name p
