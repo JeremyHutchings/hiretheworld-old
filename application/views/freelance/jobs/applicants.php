@@ -291,7 +291,7 @@
               </div>
               <div class="term">
                 <div class="term-title">- <?= $htw_fee * 100 ?>% HiretheWorld fee:</div>
-                <div class="term-value"><?= money($latest_terms->bid() * $htw_fee, false) ?> (Freelancer)</div>
+                <div class="term-value"><?= money($latest_terms->bid() * (1 - $htw_fee), false) ?> (Freelancer)</div>
               </div>
             <? endif ?>
             <?= $job_changed ? $change_text : '' ?>
