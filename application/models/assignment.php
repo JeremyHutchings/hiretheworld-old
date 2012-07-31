@@ -1588,7 +1588,8 @@ class Assignment extends BaseProject
   }
 
   /****************************************************************
-    BACK-END VALIDATION */
+   * BACK-END VALIDATION
+   ****************************************************************/
   public function validateChild()
   {
     $valid = true;
