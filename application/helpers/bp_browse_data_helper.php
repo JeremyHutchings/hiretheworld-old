@@ -57,7 +57,7 @@
     // bp_user_stats
     $bp_data[] =
       array(
-        'label' => 'time since users were last online',
+        'label' => 'user stats: time since users were last online',
         'desc'  => 'number of users / time since users were last online',
         'table' => 'bp_user_stats',
         'field' => 'atdf_last_online',
@@ -100,7 +100,7 @@
 
     $bp_data[] =
       array(
-        'label' => 'number of entries before winning entry',
+        'label' => 'freelancer stats: number of entries before winning entry',
         'desc'  => 'number of users / number of entries before winning entry',
         'table' => 'bp_freelancer_stats',
         'field' => 'entries_before_winner',
@@ -109,7 +109,7 @@
 
     $bp_data[] =
       array(
-        'label' => 'number of entries per winning entry',
+        'label' => 'freelancer stats: number of entries per winning entry',
         'desc'  => 'number of users / number of entries per winning entry',
         'table' => 'bp_freelancer_stats',
         'field' => 'entries_per_winner',
