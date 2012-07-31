@@ -123,6 +123,7 @@
 .contest-posting .large {
   font-size:220%;
   font-weight: bold;
+  line-height: 1;
 }
 
 .contest-posting .giant {
@@ -134,7 +135,7 @@
   font-size:300%;
 }
 
-.contest-posting .v-divider 
+.contest-posting .v-divider
 {
   border-left: 1px solid #DCDDDC;
   padding-left: 10px
@@ -159,12 +160,12 @@
   height:25px;
 }
 
-.contest-posting .description-toggler.closed 
+.contest-posting .description-toggler.closed
 {
   background: url('/application/images/icon/expand-dark.png') right center no-repeat;
 }
 
-.contest-posting .description-toggler.open 
+.contest-posting .description-toggler.open
 {
   background: url('/application/images/icon/collapse-dark.png') right center no-repeat;
 }
