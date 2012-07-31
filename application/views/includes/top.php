@@ -22,7 +22,7 @@
   <input type="hidden" id="login-status" value="" />
   <input type="hidden" id="logged-in" value="<?= $this->auth_user->exists() ? 'true' : 'false' ?>" />
   <? if(((ENVIRONMENT == 'production' && $this->input->server('HTTPS')) || (ENVIRONMENT != 'production')) && isset($IncludeSessionID)): ?>
-    <input type="hidden" id="sid" value="<?= $this->session->userdata('original_session_id'); ?>" />
+    <input type="hidden" id="sid" value="<?= $this->session->userdata('session_id'); ?>" />
   <? endif ?>
   <!--[if IE 7]>
   <input type="hidden" id="want_no_standards" value="<?= $this->input->cookie('no_standards') ?>" />
