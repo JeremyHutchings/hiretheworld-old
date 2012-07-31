@@ -36,19 +36,19 @@
       array(
         1 => array(
           'label' => 1,
-          'data'  => array(10 => 10, 25 => 25, 50 => 50, 100 => 100)
+          'data'  => array(10 => 10, 25 => 25, 50 => 50, 100 => 100, 250 => 250)
         ),
         2 => array(
           'label' => 2,
-          'data'  => array(10 => 10, 25 => 25, 50 => 50)
+          'data'  => array(10 => 10, 25 => 25, 50 => 50, 100 => 100, 250 => 250)
         ),
         5 => array(
           'label' => 5,
-          'data'  => array(10 => 10, 25 => 25)
+          'data'  => array(10 => 10, 25 => 25, 50 => 50, 100 => 100)
         ),
         10 => array(
           'label' => 10,
-          'data'  => array(10 => 10)
+          'data'  => array(10 => 10, 25 => 25, 50 => 50)
         ),
       );
 
@@ -97,6 +97,15 @@
           'data'  => $std_atdf,
         );
     }
+
+    $bp_data[] =
+      array(
+        'label' => 'number of entries before winning entry',
+        'desc'  => 'number of users / number of entries before winning entry',
+        'table' => 'bp_freelancer_stats',
+        'field' => 'entries_before_winner',
+        'data'  => $std_count,
+      );
 
     return $bp_data;
   }
