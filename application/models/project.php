@@ -1891,6 +1891,7 @@ class Project extends BaseProject
       $this->$index->read( $typeId );
     }
     return $this->$index;
+    // return $this->getRelatedModel('projecttype', 'project_type_id');
   }
 
   /**
@@ -2977,4 +2978,41 @@ class Project extends BaseProject
     }
     return $niche_array;
   }
+
+  /**
+   * generateKeywords
+   * Generate adwords keywords for this contest
+   *
+   * @param  int $number
+   * @return array of keywords
+   */
+  public function generateKeywords($number = 10)
+  {
+    $this->load->library('keyword_generator');
+
+    $keywords = $this->keyword_generator->generateKeywordsFromFile($this->id, $number, 2);
+
+    //$other_keywords = $this->description;
+    // foreach ($this->skills() as $skill) {
+    //   $other_keywords.= ' '.$skill->name;
+    // }
+
+    //if(empty($keywords))
+      //$keywords = $this->keyword_generator->generateKeywordsForPage($this->title, $other_keywords, $number, $job->subcategory()->name);
+
+    return $keywords;
+  }
+
+  /**
+  * getKeywords
+  * returns the list of keywords from the database for this job
+  *
+  * @param int $limit the number of keywords to return
+  * @return array of keywords
+  */
+  public function getKeywords($limit = 12)
+  {
+    return $this->db->select('seo_keywords.id, seo_keywords.text')->join('seo_keywords', 'seo_parents.keyword_id = seo_keywords.id')->where(array('seo_parents.parent_id' => $this->id, 'seo_parents.parent_type' => 2, 'seo_keywords.blacklisted' => '0'))->limit($limit)->get('seo_parents')->result();
+  }
+
 }
