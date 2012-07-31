@@ -107,5 +107,14 @@
         'data'  => $std_count,
       );
 
+    $bp_data[] =
+      array(
+        'label' => 'number of entries per winning entry',
+        'desc'  => 'number of users / number of entries per winning entry',
+        'table' => 'bp_freelancer_stats',
+        'field' => 'entries_per_winner',
+        'data'  => $std_count,
+      );
+
     return $bp_data;
   }

@@ -431,7 +431,11 @@ class Regenerate_BP extends CI_Controller
           WHEN winners.mdate IS NULL THEN NULL
           ELSE ABS(TIMESTAMPDIFF(SECOND, freelancer.registration_date, winners.mdate))
         END AS time_to_won,
-        entries_before_winner.count AS entries_before_winner
+        entries_before_winner.count AS entries_before_winner,
+        CASE
+          WHEN entered.count IS NULL OR winners.count IS NULL THEN NULL
+          ELSE entered.count / winners.count
+        END AS entries_per_winner
 
       FROM bp_freelancers AS freelancers
       LEFT JOIN bp_winners AS winners ON freelancers.user_id = winners.user_id
@@ -463,6 +467,7 @@ class Regenerate_BP extends CI_Controller
       'time_to_worked',
       'time_to_won',
       'entries_before_winner',
+      'entries_per_winner',
     ));
 
     // employers
