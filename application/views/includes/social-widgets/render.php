@@ -1,7 +1,5 @@
 <? // Capturing Clicks ?>
 <script>
-  var scroll_timer;
-  var in_viewport = null;
   function captureClicks(param, type) {
     if( param.state === 'on' )
       var url = '/ajax/saveClicks/';
@@ -38,8 +36,6 @@
       var container = $(collection[i]);
       var data_holder = $('.data-holder', container);
       $('a.share', container).remove();
-      if( in_viewport !== null && in_viewport.length )
-        in_viewport.splice(0,1);
       // Load FB likes
       FB.XFBML.parse( collection[i] );
       // Load GPlus
@@ -64,13 +60,14 @@
       $('a.share').live('mouseover', function(ev) {
         var collection = $(this).parent('.social-widget');
         $(this).remove();
-        in_viewport = null;
         loadButtons( collection );
       });
     }
 
     // For non-pending widgets, load them right away
-    loadButtons( $('.social-widget.non-pending') );
+    setTimeout(function() { loadButtons( $('.social-widget.non-pending') ) }, 500);
   }
-  setupSocialHandlers();
+  $(function() {
+    setupSocialHandlers();
+  });
 </script>

@@ -51,6 +51,7 @@
 
 .social-widget a.share-icon-small {
   float: left;
+  height: 20px;
   width: 100px;
   background: url('/application/images/social-g-f.png') no-repeat;
   padding-left: 20px;
@@ -58,8 +59,8 @@
 }
 .social-widget a.share-icon-full {
   float: left;
-  width: 50px;
-  background: url('/application/images/social-full.png') no-repeat;
+  width: 200px;
+  background: url('/application/images/social-all.png') no-repeat;
   padding-left: 40px;
   line-height: 37px;
   font-size: 15px;
