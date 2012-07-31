@@ -17,23 +17,20 @@
 
   if (isset($bpdata[$selected_dataset]))
   {
-    $dataset_description = empty($bpdata[$selected_dataset]->desc) ? $bpdata[$selected_dataset]->label :$bpdata[$selected_dataset]->desc;
-    $dataset_table = $bpdata[$selected_dataset]->table;
-    $dataset_field = $bpdata[$selected_dataset]->field;
+    $dataset_description = empty($bpdata[$selected_dataset]['desc']) ? $bpdata[$selected_dataset]['label'] :$bpdata[$selected_dataset]['desc'];
+    $dataset_table = $bpdata[$selected_dataset]['table'];
+    $dataset_field = $bpdata[$selected_dataset]['field'];
 
-    $dataset_bucketsize = extract_subelements_from_array($bpdata[$selected_dataset]->data, 'label');
+    $dataset_bucketsize = extract_subelements_from_array($bpdata[$selected_dataset]['data'], 'label');
 
     // force-select the first (bucket size, number of buckets) if both
     // are null
-    if (empty($selected_bucketsize) && empty($selected_numbuckets))
-    {
-      $selected_bucketsize = key($bpdata[$selected_dataset]->data);
-      $selected_numbuckets = key($bpdata[$selected_dataset]->data[$selected_bucketsize]->data);
-    }
+    $selected_bucketsize = (empty($selected_bucketsize)) ? key($bpdata[$selected_dataset]['data']) : $selected_bucketsize;
+    $selected_numbuckets = (empty($selected_numbuckets)) ? key($bpdata[$selected_dataset]['data'][$selected_bucketsize]['data']) : $selected_numbuckets;
 
-    if (isset($bpdata[$selected_dataset]->data[$selected_bucketsize]->label))
+    if (isset($bpdata[$selected_dataset]['data'][$selected_bucketsize]['label']))
     {
-      $dataset_numbuckets = $bpdata[$selected_dataset]->data[$selected_bucketsize]->data;
+      $dataset_numbuckets = $bpdata[$selected_dataset]['data'][$selected_bucketsize]['data'];
     }
 
   }
@@ -59,7 +56,7 @@
 
   <div id="bp-graphdata">
     <?
-      if (!empty($dataset_table))
+      if ((!empty($dataset_table)) && (!empty($selected_bucketsize)) && (!empty($selected_numbuckets)))
       {
         $data = bucket_linear($dataset_table, $dataset_field, $selected_bucketsize, $selected_numbuckets, false, true, $selected_mode);
         echo bargraph($data, array(
