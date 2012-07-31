@@ -1,4 +1,4 @@
-#landing-editor #controls {
+#landing-editor #menu {
   background: white;
   position:fixed;
   height:13%;
@@ -9,12 +9,12 @@
   z-index: 90;
 }
 
-#landing-editor #controls #buttons {
+#landing-editor #menu #controls {
   width: 950px;
   margin: 5px auto;
 }
 
-#landing-editor #controls.floating {
+#landing-editor #menu.floating {
   top:0px;
 }
 
@@ -22,11 +22,19 @@
   margin-top: 13%;
 }
 
-#buttons label {
+#controls label {
   display:inline-block;
   min-width:100px;
 }
 
-#buttons select {
+#controls select {
   min-width:170px;
+}
+
+#controls input {
+  max-width:170px;
+}
+
+#controls .action {
+  margin-bottom:5px;
 }

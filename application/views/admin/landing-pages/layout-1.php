@@ -76,7 +76,7 @@
           <div class="three">
             <? if(!empty($contests)): ?>
               <? foreach ($contests as $index => $contest): ?>
-                <a href="<?=$contest['url'] ?>"><img src="<?=$contest['img'] ?>" alt="<?=$contest['title'] ?>" width="208px" height="227px" class="screenshot<?=$index == count($contests)-1 ? ' last' : '' ?>"></a>
+                <a href="<?=$contest['url'] ?>"><img src="<?=$contest['img'] ?>" alt="<?=$contest['title'] ?>" width="208px" height="227px" class="screenshot<?=$index % 3 == 2 ? ' last' : '' ?>"></a>
               <? endforeach ?>
             <? endif ?>
             <br class="clear">

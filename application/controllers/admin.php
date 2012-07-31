@@ -3397,73 +3397,245 @@ class Admin extends CI_Controller {
 
   public function new_landing_pages($page_id = "new", $mode = "show")
   {
-    $this->load->helper('landing_page');
-    $this->load->helper('form');
+    if( $this->auth_user->isAdministrator() )
+    {
+      $this->load->helper('landing_page');
+      $this->load->helper('form');
 
-    switch ($mode) {
-      case 'save':
-        $post = $this->input->post();
-        if(empty($post['name']))
-        {
-          $page_data['layout'] = $post['layout'];
-          $page_data['url'] = $post['url'];
-          $page_data['page_text'] = json_encode($post['page_text']);
-          $page_data['page_config'] = json_encode($post['page_config']);
-          $this->db->where('id', $page_id)->update('mkt_metadata_niche_landing_pages', $page_data);
-          $this->load->view('ajax-response', array('data' => $page_id));
-          return true;
-        }
-        else
-        {
-          $page_data['name'] = $post['name'];
-          $page_data['layout'] = $post['layout'];
-          $this->db->insert('mkt_metadata_niche_landing_pages', $page_data);
-          $this->load->view('ajax-response', array('data' => $this->db->insert_id()));
-          return true;
-        }
-        break;
-      
-      default:
-         $page_list = $this->db->select('id, name')->get('mkt_metadata_niche_landing_pages')->result();
-         $data['page_list']['new'] = "New Page";
-         foreach ($page_list as $row) {
-           $data['page_list'][$row->id] = $row->name;
-         }
-
-        $data['layout_list'] = array('layout-1' => 'layout-1');
-        $data['view'] = 'admin/landing-pages/editor';
-        $data['assets'] = get_assets('admin/new_landing_pages');
-        $data['page_title'] = 'Landing Page Maker 2000';
-        $data['page_description'] = 'Use this tool to make landing pages!';
-        $data['page_id'] = $page_id;
-
-        if($page_id == 'new')
-        {
-          $data['mode'] = 'new';
-          $data['page_layout'] = "layout-1";
-        }
-        else
-        {
-          $page = $this->db->where('id', $page_id)->get('mkt_metadata_niche_landing_pages')->row();
-
-          if(empty($page))
-            show_404();
-
-          $page_data['page_config'] = json_decode($page->page_config, true);
-          $page_data['page_text'] = json_decode($page->page_text, true);
-
-          $data['page_name'] = $page->name;
-          $data['page_layout'] = $page->layout;
-          $data['page_url'] = $page->url;
-          $data['page_data'] = $page_data;
-          $data['mode'] = $mode;
-          $data['page'] = 'admin/landing-pages/'.$page->layout;
-          $data['assets']['style_sheets'][] = 'admin/landing-pages/'.$page->layout.'.css';
-        }
+      switch ($mode) {
+        case 'save':
+          $post = $this->input->post();
+          if(empty($post['name']))
+          {
+            $page_data['layout'] = $post['layout'];
+            $page_data['url'] = $post['url'];
+            $page_data['title'] = $post['title'];
+            $page_data['description'] = $post['description'];
+            $page_data['keywords'] = $post['keywords'];
+            $page_data['page_text'] = json_encode($post['page_text']);
+            $page_data['page_config'] = json_encode($post['page_config']);
+            $this->db->where('id', $page_id)->update('mkt_metadata_niche_landing_pages', $page_data);
+            $this->load->view('ajax-response', array('data' => $page_id));
+            return true;
+          }
+          else
+          {
+            $page_data['name'] = $post['name'];
+            $page_data['layout'] = $post['layout'];
+            $this->db->insert('mkt_metadata_niche_landing_pages', $page_data);
+            $this->load->view('ajax-response', array('data' => $this->db->insert_id()));
+            return true;
+          }
+          break;
         
-        $this->load->view('includes/main', $data);
-        break;
+        default:
+           $page_list = $this->db->select('id, name')->get('mkt_metadata_niche_landing_pages')->result();
+           $data['page_list']['new'] = "New Page";
+           foreach ($page_list as $row) {
+             $data['page_list'][$row->id] = $row->name;
+           }
+
+          $data['layout_list'] = array('layout-1' => 'layout-1');
+          $data['view'] = 'admin/landing-pages/editor';
+          $data['assets'] = get_assets('admin/new_landing_pages');
+          $data['page_title'] = 'Landing Page Maker 2000';
+          $data['page_description'] = 'Use this tool to make landing pages!';
+          $data['page_id'] = $page_id;
+
+          if($page_id == 'new')
+          {
+            $data['mode'] = 'new';
+            $data['page_layout'] = "layout-1";
+          }
+          else
+          {
+            $page = $this->db->where('id', $page_id)->get('mkt_metadata_niche_landing_pages')->row();
+
+            if(empty($page))
+              show_404();
+
+            $page_data['page_config'] = json_decode($page->page_config, true);
+            $page_data['page_text'] = json_decode($page->page_text, true);
+
+            $data['page_name'] = $page->name;
+            $data['page_layout'] = $page->layout;
+            $data['page_url'] = $page->url;
+            $data['title'] = $page->title;
+            $data['description'] = $page->description;
+            $data['keywords'] = $page->keywords;
+            $data['page_data'] = $page_data;
+            $data['mode'] = $mode;
+            $data['page'] = 'admin/landing-pages/'.$page->layout;
+            $data['assets']['style_sheets'][] = 'admin/landing-pages/'.$page->layout.'.css';
+          }
+          
+          $this->load->view('includes/main', $data);
+          break;
+      }
     }
+    else
+    {
+      $this->session->set_usermsg(4, 'Sorry, only administrators and Yoda can see this page.');
+      redirect('users/login');
+    }
+  }
+
+  public function landing_page_seo_check($page_id)
+  {
+    $errors = array();
+    $page = $this->db->where('id', $page_id)->get('mkt_metadata_niche_landing_pages')->row();
+    
+    if(empty($page))
+      return false;
+
+    $keywords = explode(',', $page->keywords);
+
+    if(empty($keywords))
+      return false;
+
+    $title = $page->title;
+    $description = $page->description;
+    $url = $page->url;
+
+    if($page->layout == "layout-1")
+    {
+      $page_text = json_decode($page->page_text, true);
+      $page_config = json_decode($page->page_config, true);
+      $body = implode(' ', $page_text);
+      $h1 = $page_text['header_2'];
+      $image_alt = $page_config['main_image_alt'];
+    }
+
+    //non keyword specific checks
+    if(strlen($title) > 66)
+        $errors['title'][] = 'Please keep the length of the page title to under 66 characters';
+
+    if(strlen($description) > 156)
+        $errors['title'][] = 'Please keep the length of the page description to under 156 characters';
+
+    if(empty($body)) 
+    {
+      $errors['body'][] = 'The page has no body text!';
+    }
+    else
+    {
+      if(strlen($body) < 300)
+        $errors['body'][] = 'The page should contain at least 300 characters.';
+      if(str_word_count($body) < 50)
+        $errors['body'][] = 'The page should contain at least 50 words.';
+    }
+
+    if(empty($h1))
+      $errors['h1'][] = 'The page has no h1 tag!';
+
+    if(empty($image_alt))
+      $errors['main_image_alt'][] = 'There is no image alt text!';
+
+    foreach ($keywords as $keyword) {
+      $keyword = trim($keyword);
+      if(empty($keyword))
+        continue;
+
+      $pattern = '/'.$keyword.'/i';
+      //title checks
+      preg_match_all($pattern, $title, $title_matches, PREG_OFFSET_CAPTURE);
+
+      if(empty($title_matches[0]))
+        $errors['title'][] = 'The title doesn\'t contain the keyword: '.$keyword;
+      elseif(count($title_matches[0]) > 2)
+        $errors['title'][] = 'The title contains the keyword, '.$keyword.', '.count($title_matches[0]).' times. Each keyword should appear in the page title at least once and no more than twice';
+
+      foreach ($title_matches[0] as $match) {
+        if(!isset($title_pos) || $match[1] < $title_pos)
+          $title_pos = $match[1];
+      }
+
+      if(!empty($title_pos) && $title_pos > strlen($title)/4)
+        $errors['title'][] = 'The page title doesn\'t contain the keyword, '.$keyword.', in the first 25%.';
+
+      //description checks
+      preg_match_all($pattern, $description, $description_matches);
+
+      if(empty($description_matches[0]))
+        $errors['description'][] = 'The page description does not contain the keyword: '.$keyword;
+      elseif(count($description_matches[0]) > 3)
+        $errors['description'][] = 'The page description contains the keyword, '.$keyword.', '.count($description_matches[0]).' times. Each keyword should appear in the page description at least once and no more than three times';
+
+      //url checks
+      if(empty($keyword_in_url))
+      {
+        preg_match_all($pattern, preg_replace('/\W/', ' ', $url), $url_matches);
+        if(!empty($url_matches[0]))
+          $keyword_in_url = true;
+      }
+
+      //body checks
+      if(!empty($body))
+      {
+        preg_match_all($pattern, $body, $body_matches);
+
+        if(empty($body_matches[0]))
+          $errors['body'][] = 'The page body does not contain the keyword: '.$keyword;
+        elseif(count($body_matches[0]) < 4)
+          $errors['body'][] = 'The page body contains the keyword, '.$keyword.', '.count($body_matches[0]).' times. Each keyword should appear in the body at least 4 times.';
+
+        if(empty($strong_in_body))
+        {
+          preg_match_all("/(<strong>.*".$keyword.".*<\/strong>)|(<em>.*".$keyword.".*<\/em>)/i", $body, $strong_body_matches);
+          if(!empty($strong_body_matches[0]))
+            $strong_in_body = true;
+        }
+      }
+      //specific element checks
+      if(!empty($h1))
+      {
+        preg_match_all($pattern, $h1, $h1_matches, PREG_OFFSET_CAPTURE);
+
+        if(empty($h1_matches[0]))
+          $errors['h1'][] = 'The header doesn\'t contain the keyword: '.$keyword;
+        elseif(count($h1_matches[0]) > 2)
+          $errors['h1'][] = 'The header contains the keyword, '.$keyword.', '.count($h1_matches[0]).' times. Each keyword should appear in the page header at least once and no more than twice';
+
+        foreach ($h1_matches[0] as $match) {
+          if(!isset($h1_pos) || $match[1] < $h1_pos)
+            $h1_pos = $match[1];
+        }
+
+        if(!empty($h1_pos) && $h1_pos > strlen($h1)/4)
+          $errors['h1'][] = 'The page header doesn\'t contain the keyword, '.$keyword.', in the first 25%.';
+
+      }
+      if(!empty($image_alt))
+      {
+        preg_match_all($pattern, $image_alt, $image_alt_matches);
+
+        if(empty($image_alt_matches[0]))
+          $errors['main_image_alt'][] = 'The image alt text doesn\'t contain the keyword: '.$keyword;
+      }
+    }
+
+    if(empty($keyword_in_url))
+      $errors['url'][] = 'The URL should contain one of the keywords.';
+
+    if(empty($strong_in_body))
+      $errors['body'][] = 'The page should contain a strong or em tag around a keyword.';
+
+    echo '<pre>Pattern:';
+    var_dump($pattern);
+    echo '<br/><br/>Title:';
+    var_dump($title_matches);
+    echo '<br/><br/>Description:';
+    var_dump($description_matches);
+    echo '<br/><br/>Url:';
+    var_dump($url_matches);
+    echo '<br/><br/>Body:';
+    var_dump($body_matches);
+    echo '<br/><br/>h1:';
+    var_dump($h1_matches);
+    echo '<br/><br/>image alt:';
+    var_dump($image_alt_matches);
+    echo '<br/><br/>image errors:';
+    var_dump($errors);
   }
 
 /**
