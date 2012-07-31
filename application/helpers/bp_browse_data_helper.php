@@ -86,7 +86,7 @@
         );
     }
 
-    foreach(array('entered', 'worked') as $value)
+    foreach(array('entered', 'worked', 'won') as $value)
     {
       $bp_data[] =
         array(
