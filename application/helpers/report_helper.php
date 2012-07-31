@@ -237,7 +237,7 @@ function bargraph($values, $pprop = null)
   $buf .= '<tr style="font-size: 1px">' . join('', $tr_bars) . '</tr>';
   $buf .= ($prop->values_bottom) ? '<tr>' . join('', $tr_values) . '</tr>' : '';
   $buf .= '</table>';
-  $buf .= (is_object($prop->stats)) ? "<p>max: {$prop->stats->max}; mean: {$prop->stats->mean}; median: {$prop->stats->median}; stddev: {$prop->stats->stddev}</p>" : '';
+  $buf .= (is_object($prop->stats)) ? "<p>max: {$prop->stats->max}; mean: {$prop->stats->mean}; median: {$prop->stats->median}; stddev: {$prop->stats->stddev}; count: {$prop->stats->count}</p>" : '';
 
   return $buf;
 }
@@ -255,10 +255,12 @@ function bucket_stats($values, $round = 1)
 {
   // stats
   sort($values);
+
+  $count = array_sum($values);
   $length = count($values);
 
   $max = $values[$length - 1];
-  $mean = array_sum($values) / $length;
+  $mean = $count / $length;
   $median = $values[$length / 2];
 
   $ssd =
@@ -274,6 +276,7 @@ function bucket_stats($values, $round = 1)
   $stddev = round($stddev, $round);
 
   return (object)array(
+    'count' => $count,
     'max' => $max,
     'mean' => $mean,
     'median' => $median,
