@@ -20,7 +20,7 @@
  * @access public
  * @return array
  */
-function bucket_linear($table, $field, $interval, $count, $open_ended = false, $ignore_null = true, $cumulative = false)
+function bucket_linear($table, $field, $interval, $count, $open_ended = false, $ignore_null = true, $cumulative = false, $object = false)
 {
   // $count needs to increase by 1 if not open_ended because we want to
   // generate the capping value
@@ -33,7 +33,7 @@ function bucket_linear($table, $field, $interval, $count, $open_ended = false, $
     $values[$i] = ($i * $interval) + $offset;
   }
 
-  return bucket_values($table, $field, $values, $open_ended, $ignore_null, $cumulative);
+  return bucket_values($table, $field, $values, $open_ended, $ignore_null, $cumulative, $object);
 }
 
 /**
@@ -49,6 +49,10 @@ function bucket_linear($table, $field, $interval, $count, $open_ended = false, $
  * Ignore null values in $field if $ignore_null is true.
  *
  * Calculate the cumulative distribution if $cumulative is true.
+ *
+ * If $object is true, return an object with the following fields:
+ * - value
+ * - label
  *
  * If $table is null, do not call db->from.  If $field is an expression,
  * the expression will be replicated across all buckets.  If $table
@@ -66,7 +70,7 @@ function bucket_linear($table, $field, $interval, $count, $open_ended = false, $
  * @access public
  * @return array
  */
-function bucket_values($table, $field, $values, $open_ended = false, $ignore_null = true, $cumulative = false)
+function bucket_values($table, $field, $values, $open_ended = false, $ignore_null = true, $cumulative = false, $object = false)
 {
   $count = count($values);
   if
@@ -101,6 +105,7 @@ function bucket_values($table, $field, $values, $open_ended = false, $ignore_nul
   // also populate a 'select' string for subsitution into a raw select
   // for $table
   $select_str = array();
+  $labels_str = array();
 
   // don't offset $count if $open_ended
   $count -= ($open_ended) ? 0 : 1;
@@ -113,15 +118,19 @@ function bucket_values($table, $field, $values, $open_ended = false, $ignore_nul
     {
       // last index for open-ended doesn't cap with max
       $expr = "SUM(IF(({$field}) >= {$values[$i0]}, 1, 0)) AS b{$i}";
+      $label = "({$field}) >= {$values[$i0]}";
     }
     else
     {
       // sum on range
       $expr = "SUM(IF(({$field}) >= {$values[$i0]} AND ({$field}) < {$values[$i + 1]}, 1, 0)) AS b{$i}";
+      $label = "({$field}) >= {$values[$i0]} AND ({$field}) < {$values[$i + 1]}";
     }
 
     $ci->db->select($expr, false);
+
     $select_str[] = $expr;
+    $labels_str[] = $label;
   }
 
   // run query on database, and unpack summary fields into array
@@ -138,7 +147,19 @@ function bucket_values($table, $field, $values, $open_ended = false, $ignore_nul
   $ret = array();
   for ($i = 0; $i < $count; $i++)
   {
-    $ret[$i] = (empty($row) || empty($row->{"b{$i}"})) ? 0 : $row->{"b{$i}"};
+    $value = (empty($row) || empty($row->{"b{$i}"})) ? 0 : $row->{"b{$i}"};
+    if ($object)
+    {
+      $ret[$i] = (object)array(
+        'value' => $value,
+        'label' => $labels_str[$i],
+      );
+    }
+    else
+    {
+      $ret[$i] = $value;
+    }
+
   }
 
   return $ret;
@@ -199,7 +220,7 @@ function bargraph($values, $pprop = null)
   }
 
   // get scale
-  $max_scale = max($values);
+  $max_scale = (is_object($values[0])) ? max(extract_subelements_from_array($values, 'value')) : max($values);
   $prop->scale = ($prop->scale < $max_scale) ? $max_scale : $prop->scale;
 
   // render graph
@@ -218,13 +239,22 @@ function bargraph($values, $pprop = null)
   $i = 0;
   foreach ($values as $value)
   {
+    $title = $value;
+    if (is_object($value))
+    {
+      $label = $value->label;
+      $value = $value->value;
+
+      $title = "value: {$value}; bucket condition: {$label}";
+    }
+
     $h1 = (int)(($value / $prop->scale) * $prop->height);
     $h1 = ($h1 < 1) ? 1 : $h1;
     $h2 = $prop->height - $h1;
 
     $color = $prop->color[$i % $max_color_idx];
 
-    $tr_bars[] = "<td title=\"$value\" $td_style><div style=\"height: {$h2}px\">&nbsp;</div><div style=\"height: {$h1}px; background-color: $color\">&nbsp;</div></td>";
+    $tr_bars[] = "<td title=\"$title\" $td_style><div style=\"height: {$h2}px\">&nbsp;</div><div style=\"height: {$h1}px; background-color: $color\">&nbsp;</div></td>";
     $tr_values[] = "<td $td_style>$value</td>";
 
     $i++;

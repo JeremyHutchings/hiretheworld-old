@@ -58,7 +58,7 @@
     <?
       if ((!empty($dataset_table)) && (!empty($selected_bucketsize)) && (!empty($selected_numbuckets)))
       {
-        $data = bucket_linear($dataset_table, $dataset_field, $selected_bucketsize, $selected_numbuckets, false, true, $selected_mode);
+        $data = bucket_linear($dataset_table, $dataset_field, $selected_bucketsize, $selected_numbuckets, false, true, $selected_mode, true);
         echo bargraph($data, array(
           'width' => 950,
           'height' => 400,
