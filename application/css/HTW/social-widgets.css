@@ -49,28 +49,25 @@
   float:left;
 }
 
-.social-widget a.share-icon-ie.small {
+.social-widget a.share-icon-small {
   float: left;
-  width: 50px;
-  background: url('/application/images/share-icon-sm.png') no-repeat;
+  width: 100px;
+  background: url('/application/images/social-g-f.png') no-repeat;
   padding-left: 20px;
-  line-height: 22px;
-  font-size: 15px;
-  display: none;
   text-decoration: none;
 }
-.social-widget a.share-icon-ie.large {
+.social-widget a.share-icon-full {
   float: left;
   width: 50px;
-  background: url('/application/images/share-icon-l.png') no-repeat;
+  background: url('/application/images/social-full.png') no-repeat;
   padding-left: 40px;
   line-height: 37px;
   font-size: 15px;
   display: none;
   text-decoration: none;
 }
-.social-widget a.share-icon-ie.small:hover,
-.social-widget a.share-icon-ie.large:hover {
+.social-widget a.share-icon-small:hover,
+.social-widget a.share-icon-full:hover {
   text-decoration: none;
 }
 .social-widget.incentives-start {
