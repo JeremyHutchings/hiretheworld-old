@@ -25,11 +25,12 @@ function bucket_linear($table, $field, $interval, $count, $open_ended = false, $
   // $count needs to increase by 1 if not open_ended because we want to
   // generate the capping value
   $count += ($open_ended) ? 0 : 1;
+  $offset = ($ignore_null) ? 1 : 0;
 
   $values = array();
   for ($i = 0; $i < $count; $i++)
   {
-    $values[$i] = $i * $interval;
+    $values[$i] = ($i * $interval) + $offset;
   }
 
   return bucket_values($table, $field, $values, $open_ended, $ignore_null, $cumulative);
