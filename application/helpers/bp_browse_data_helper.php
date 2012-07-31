@@ -31,8 +31,30 @@
         ),
       );
 
+    // standard counts
+    $std_count =
+      array(
+        1 => array(
+          'label' => 1,
+          'data'  => array(10 => 10, 25 => 25, 50 => 50, 100 => 100)
+        ),
+        2 => array(
+          'label' => 2,
+          'data'  => array(10 => 10, 25 => 25, 50 => 50)
+        ),
+        5 => array(
+          'label' => 5,
+          'data'  => array(10 => 10, 25 => 25)
+        ),
+        10 => array(
+          'label' => 10,
+          'data'  => array(10 => 10)
+        ),
+      );
+
     // define bp browse data definitions
 
+    // bp_user_stats
     $bp_data[] =
       array(
         'label' => 'time since users were last online',
@@ -42,6 +64,7 @@
         'data'  => $std_atdf,
       );
 
+    // bp_freelancer_stats
     foreach(array('winners', 'entered', 'applicants', 'worked', 'invited') as $value)
     {
       $bp_data[] =
@@ -50,24 +73,7 @@
           'desc'  => "number of {$value} (for each freelancer) / count",
           'table' => "bp_freelancer_stats",
           'field' => "{$value}_count",
-          'data'  => array(
-            1 => array(
-              'label' => 1,
-              'data'  => array(10 => 10, 25 => 25, 50 => 50, 100 => 100)
-            ),
-            2 => array(
-              'label' => 2,
-              'data'  => array(10 => 10, 25 => 25, 50 => 50)
-            ),
-            5 => array(
-              'label' => 5,
-              'data'  => array(10 => 10, 25 => 25)
-            ),
-            10 => array(
-              'label' => 10,
-              'data'  => array(10 => 10)
-            ),
-          ),
+          'data'  => $std_count,
         );
 
       $bp_data[] =
@@ -76,6 +82,18 @@
           'desc'  => "number of {$value} (for each freelancer) / time since freelance last {$value}",
           'table' => "bp_freelancer_stats",
           'field' => "atdf_{$value}_date",
+          'data'  => $std_atdf,
+        );
+    }
+
+    foreach(array('entered', 'worked') as $value)
+    {
+      $bp_data[] =
+        array(
+          'label' => "freelancer stats: time from registration until {$value}",
+          'desc'  => "number of {$value} (for each freelancer) / time from registration until {$value}",
+          'table' => "bp_freelancer_stats",
+          'field' => "time_to_{$value}",
           'data'  => $std_atdf,
         );
     }
