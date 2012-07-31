@@ -19,11 +19,15 @@
         ),
         60 * 60 * 24 => array(
           'label' => 'day',
-          'data'  => array(30 => '1 month', 60 => '2 months')
+          'data'  => array(30 => '1 month', 60 => '2 months', 90 => '3 months')
         ),
         60 * 60 * 24 * 7 => array(
           'label' => 'week',
-          'data'  => array(8 => '2 months', 12 => '3 months', 16 => '4 months')
+          'data'  => array(8 => '2 months', 12 => '3 months', 26 => '6 months', 39 => '9 months', 52 => '12 months', 78 => '18 months', 104 => '24 months')
+        ),
+        60 * 60 * 24 * 30 => array(
+          'label' => 'month',
+          'data'  => array(12 => '1 year', 24 => '2 years', 36 => '3 years', 48 => '4 years')
         ),
       );
 
@@ -43,7 +47,7 @@
       $bp_data[] =
         array(
           'label' => "freelancer stats: {$value} count",
-          'desc'  => "number of {$value} / count",
+          'desc'  => "number of {$value} (for each freelancer) / count",
           'table' => "bp_freelancer_stats",
           'field' => "{$value}_count",
           'data'  => array(
@@ -64,6 +68,15 @@
               'data'  => array(10 => 10)
             ),
           ),
+        );
+
+      $bp_data[] =
+        array(
+          'label' => "freelancer stats: time since last {$value}",
+          'desc'  => "number of {$value} (for each freelancer) / time since freelance last {$value}",
+          'table' => "bp_freelancer_stats",
+          'field' => "atdf_{$value}_date",
+          'data'  => $std_atdf,
         );
     }
 
