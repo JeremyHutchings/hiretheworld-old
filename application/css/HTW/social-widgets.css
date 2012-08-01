@@ -51,18 +51,18 @@
 
 .social-widget a.share-icon-small {
   float: left;
-  height: 20px;
-  width: 100px;
+  height: 25px;
+  width: 109px;
   background: url('/application/images/social-g-f.png') no-repeat;
   padding-left: 20px;
   text-decoration: none;
 }
 .social-widget a.share-icon-full {
   float: left;
-  width: 200px;
+  width: 290px;
   background: url('/application/images/social-all.png') no-repeat;
   padding-left: 40px;
-  line-height: 37px;
+  height: 24px;
   font-size: 15px;
   display: none;
   text-decoration: none;
