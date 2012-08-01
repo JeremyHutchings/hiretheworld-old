@@ -68,6 +68,7 @@
 
     <link rel="shortcut icon" href="<?= site_url('application/images/favicon.ico') ?>?vers=1" type="image/x-icon" />
     <? include('analytics/head_bottom.php');?>
+    <? include('social-widgets/init.php'); ?>
   </head>
   <body class="word-wrap" itemscope="itemscope" itemType="http://schema.org/Corporation">
     <? include('analytics/body_top.php');?>
@@ -165,12 +166,12 @@
   <? endif ?>
 <!--- JavaScript -->
   <? include('basic_javascript.php'); ?>
+  <? include('social-widgets/render.php'); ?>
     <? // HTW JavaScript variables scope ?>
     <script type="text/javascript">
       var HTW = <?= (isset($this->jsData))?json_encode($this->jsData):"{}" ?>;
     </script>
     <? include('analytics/body_bottom.php');?>
-    <? include('social-widgets/init.php'); ?>
     <? if( ENVIRONMENT !== 'local' && ENVIRONMENT !== 'testing' && ($this->auth_user->isClient() || (!empty($showOlark) && $showOlark)) ): ?>
       <? include('application/views/includes/olark.php'); ?>
     <? endif ?>
