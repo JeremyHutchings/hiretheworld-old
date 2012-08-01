@@ -1,5 +1,5 @@
 <? $project_types = prepare_for_dropdown($this->db->select('name, id')->where('category_id !=', 32)->get('dt_project_types')->result(), 'name', 'id', 'All', 'all') ?>
-<? $niche_list = prepare_for_dropdown($this->db->select('niche_name, id')->get('mkt_metadata_niches')->result(), 'niche_name', 'id', 'All', 'all') ?>
+<? $niche_list = prepare_for_dropdown($this->db->select('niche_name, id')->order_by('niche_name')->get('mkt_metadata_niches')->result(), 'niche_name', 'id', 'All', 'all') ?>
 
 <?=form_label('main_image'.':', 'main_image') ?>
 <?=form_input('page_config[main_image]', $page_data['page_config']['main_image'], 'id='.'"main_image"'.($mode != 'edit' ? ' disabled="disabled"' : '')) ?>
