@@ -39,11 +39,18 @@ class Withdrawal extends BaseModel
     array('name'=>'PayPal', 'type'=>1, 'fee'=>1, 'start_date'=>'2010-12-15', 'end_date'=>'2011-11-02'),
     array('name'=>'Payoneer', 'type'=>2, 'fee'=>10, 'start_date'=>'2010-12-15', 'end_date'=>'2011-11-02'),
     array('name'=>'Western Union', 'type'=>3, 'fee'=>10, 'start_date'=>'2010-12-15', 'end_date'=>'2011-11-02'),
-    array('name'=>'PayPal', 'type'=>1, 'fee'=>1, 'start_date'=>'2011-11-03', 'end_date'=>null),
-    array('name'=>'Payoneer', 'type'=>2, 'fee'=>1, 'start_date'=>'2011-11-03', 'end_date'=>null),
-    array('name'=>'Western Union', 'type'=>3, 'fee'=>5, 'start_date'=>'2011-11-03', 'end_date'=>null),
-    array('name'=>'Mailed Cheque', 'type'=>4, 'fee'=>1, 'start_date'=>'2012-04-01', 'end_date'=>null),
-    array('name'=>'Email Money Transfer', 'type'=>5, 'fee'=>1, 'start_date'=>'2012-04-01', 'end_date'=>null),
+
+    array('name'=>'PayPal', 'type'=>1, 'fee'=>1, 'start_date'=>'2011-11-03', 'end_date'=>'2011-08-02'),
+    array('name'=>'Payoneer', 'type'=>2, 'fee'=>1, 'start_date'=>'2011-11-03', 'end_date'=>'2011-08-02'),
+    array('name'=>'Western Union', 'type'=>3, 'fee'=>5, 'start_date'=>'2011-11-03', 'end_date'=>'2011-08-02'),
+    array('name'=>'Mailed Cheque', 'type'=>4, 'fee'=>1, 'start_date'=>'2012-04-01', 'end_date'=>'2011-08-02'),
+    array('name'=>'Email Money Transfer', 'type'=>5, 'fee'=>1, 'start_date'=>'2012-04-01', 'end_date'=>'2011-08-02'),
+
+    array('name'=>'PayPal', 'type'=>1, 'fee'=>0, 'start_date'=>'2011-08-03', 'end_date'=>null),
+    array('name'=>'Payoneer', 'type'=>2, 'fee'=>0, 'start_date'=>'2011-08-03', 'end_date'=>null),
+    array('name'=>'Western Union', 'type'=>3, 'fee'=>5, 'start_date'=>'2011-08-03', 'end_date'=>null),
+    array('name'=>'Mailed Cheque', 'type'=>4, 'fee'=>0, 'start_date'=>'2011-08-03', 'end_date'=>null),
+    array('name'=>'Email Money Transfer', 'type'=>5, 'fee'=>0, 'start_date'=>'2011-08-03', 'end_date'=>null),
   );
   /** @var static array */
   static $_STATUS = array('Requested'=>1, 'Processed'=>2, 'Cancelled'=>3);
