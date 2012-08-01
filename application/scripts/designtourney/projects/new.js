@@ -340,7 +340,7 @@ function setup()
 
     $('#prize_1').rules('add', {
       required: true,
-      min: $('input[name="budget_type_id"]:checked').next('input[name="prize_amount"]').val(),
+      min: $('input[name="budget_type_id"]:checked').next('input[name="prize_amount"]').val()
     });
 
     $('#prizeList .number').rules('add', {
