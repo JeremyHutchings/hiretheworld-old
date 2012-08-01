@@ -1,0 +1,68 @@
+#landing-editor input#header_1,
+#landing-editor input#header_2 {
+  width: 400px;
+}
+
+#landing-editor textarea#content_block_1,
+#landing-editor textarea#content_block_2 {
+  height: 75px;
+}
+
+#landing-editor textarea#list_item_1,
+#landing-editor textarea#list_item_2,
+#landing-editor textarea#list_item_3 {
+  height: 60px;
+}
+
+#contest-page .page-description {
+  font-size:170%;
+  line-height: 30px;
+}
+
+#contest-page h2 {
+  text-align: left;
+  font-size:150%;
+  margin-bottom: 5px;
+}
+
+#contest-page .as-featured-in h4 {
+  text-align: left;
+  font-size:120%;
+  margin-bottom: 5px;
+}
+
+#contest-page .v-divider 
+{
+  border-left: 1px solid #DCDDDC;
+}
+
+#contest-page .credibility p {
+  font-size:18px;
+  text-align: center;
+}
+
+#contest-page .number 
+{
+  font-size: 180%;
+  color: #06c;
+  font-weight: bold;
+}
+
+#contest-page .credibility .number,
+#contest-page .credibility h4
+{
+  font-size: 300%;
+  margin-bottom: 0;
+  text-align: center;
+  line-height: 50px;
+}
+
+#contest-page .credibility div
+{
+  height:170px;
+}
+
+#contest-page .start-btn {
+  padding: 15px 20px 15px 20px;
+  margin: 40px 0 10px 30px;
+}

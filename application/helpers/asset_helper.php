@@ -1000,6 +1000,11 @@ function get_assets($path)
       $assets['style_sheets'] = array_merge(array('HTW/did-you-know.css', 'scalable-content/mkt.css', 'landing-pages/layout-1.css'), $viewCSS);
       $assets['scripts'] = array('');
       break;
+
+    case 'landing-pages/layout-2':
+      $assets['style_sheets'] = array_merge(array('HTW/did-you-know.css', 'scalable-content/mkt.css', 'landing-pages/layout-2.css', 'HTW/featured-in.css', 'HTW/contest-posting.css'), $viewCSS);
+      $assets['scripts'] = array('HTW/contest-posting.js');
+      break;
     }
 
   }

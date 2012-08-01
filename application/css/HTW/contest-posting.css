@@ -172,3 +172,7 @@
 .contest-posting.small .public-description {
   font-size:120%;
 }
+
+.contest-posting.small .public-description p {
+  font-size:120%;
+}

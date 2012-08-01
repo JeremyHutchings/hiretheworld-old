@@ -12,10 +12,12 @@
 ?>
 <? $call_to_action = site_url("/designtourney/projects/new/").(!is_numeric($page_data['page_config']["project_type_id"]) ? '' : '?pti='.$page_data['page_config']["project_type_id"].'&amp;step=2') ?>
 <div id="content" class="how-it-works contests">
-      <div class="container">
-        <div class="span-24 center">
-          <h2 class="sub"><?=page_text($page_data['page_text'], "header_1", $mode) ?></h2>
-          <h1><?=page_text($page_data['page_text'], "header_2", $mode) ?></h1>
+      <div id="contest-page" class="container">
+        <h1><?=page_text($page_data['page_text'], "header_1", $mode) ?></h1>
+        <p class="page-description"><em><?=page_text($page_data['page_text'], "header_2", $mode) ?></em></p>
+
+        <div class="span-13 last prepend-top left">
+          <img src="<?=$page_data['page_config']['main_image'] ?>" alt="<?=$page_data['page_config']['main_image_alt'] ?>" width="478px" height="410px">
         </div>
 
         <div class="span-10 append-1">
@@ -28,45 +30,9 @@
             <li><?=page_text($page_data['page_text'], "list_item_2", $mode, "textarea") ?></li>
             <li><?=page_text($page_data['page_text'], "list_item_3", $mode, "textarea") ?></li>
           </ul>
-
-        </div>
-        <div class="span-13 last prepend-top center">
-          <img src="<?=$page_data['page_config']['main_image'] ?>" alt="<?=$page_data['page_config']['main_image_alt'] ?>" width="478px" height="410px">
-          <div class="quiet prepend-top">
-            <p class="small">As featured in:<br>
-            <img src="https://ddx0up2kmekjw.cloudfront.net/images/generic/as-featured-in.png">
-            </p>
-          </div>
         </div>
 
-        <div class="span-18 center prepend-3 prepend-top">
-          <p><?=page_text($page_data['page_text'], "content_block_middle", $mode, "textarea") ?></p>
-            <h2>Join our thousands of satisfied customers...</h2>
-          <div class="button-container short"><a href="<?=$call_to_action ?>" class="action align-right large long">Get Your Perfect <?= page_text($page_data['page_config'], "niche", 'show') ?> Now!</a></div>
-        </div>
-
-        <div class="mini-how-it-works button-container silver span-24 append-bottom">
-          <div class="top span-24">
-            <h3 class="small">You can run a <?= page_text($page_data['page_config'], "niche", 'show') ?> design contests in three simple steps:</h3>
-            <img src="https://ddx0up2kmekjw.cloudfront.net/images/satisfaction-guarantee.png" class="guarantee" alt="100% satisfaction guarantee by HiretheWorld">
-          </div>
-          <div class="bottom span-24">
-            <ol>
-              <li>
-                <div class="number">1</div>
-                <div class="text"><?=page_text($page_data['page_text'], "step_1", $mode, 'textarea') ?></div>
-              </li>
-              <li>
-                <div class="number">2</div>
-                <div class="text"><?=page_text($page_data['page_text'], "step_2", $mode, 'textarea') ?></div>
-              </li>
-              <li>
-                <div class="number">3</div>
-                <div class="text"><?=page_text($page_data['page_text'], "step_3", $mode, 'textarea') ?></div>
-              </li>
-            </ol>
-          </div>
-        </div>
+      <hr>
 
       <div class="span-24 append-bottom credibility">
       <h2>What do you get when you use HiretheWorld for your <?= page_text($page_data['page_config'], "niche", 'show') ?> project?</h2>
@@ -92,7 +58,7 @@
 
     <? if(!empty($contests)): ?>
       <div id="contests" class="span-24 append-bottom">
-        <h2>More Example Contests</h2>
+        <h2>More Example <?= page_text($page_data['page_config'], "niche", 'show') ?> Contests</h2>
         <? foreach ($contests as $index => $contest): $contestObject->read($contest)?>
           <div class="span-24 prepend-top">
             <?=getContestPosting($contestObject) ?>

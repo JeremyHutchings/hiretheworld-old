@@ -187,6 +187,14 @@ class Landing_pages extends CI_Controller {
           $h1 = $page_text['header_2'];
           $image_alt = $page_config['main_image_alt'];
         }
+        elseif($page->layout == "layout-2")
+        {
+          $page_text = json_decode($page->page_text, true);
+          $page_config = json_decode($page->page_config, true);
+          $body = implode(' ', $page_text);
+          $h1 = $page_text['header_1'];
+          $image_alt = $page_config['main_image_alt'];
+        }
 
         //non keyword specific checks
         if(strlen($title) > 66)
