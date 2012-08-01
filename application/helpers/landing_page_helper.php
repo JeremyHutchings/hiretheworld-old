@@ -19,7 +19,7 @@ function page_text($data, $name, $mode = "show", $type = "input")
        }
        break; 
     default:
-      echo '<span id="'.$name.'">'.$data[$name].'</span>';
+      echo $data[$name];
       break;
   }
 }

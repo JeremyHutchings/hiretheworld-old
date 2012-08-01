@@ -1,11 +1,11 @@
 <?php
 /**
- * the scalable content controller
+ * the landing page creation controller
  *
- * Manages scalable content pages
+ * Manages landing page creation pages
  *
  * @package HTW
- * @subpackage scalable-content
+ * @subpackage landing-pages
  */
 class Landing_pages extends CI_Controller {
 
