@@ -14,6 +14,36 @@
   height: 60px;
 }
 
+#contest-selection {
+  position: absolute;
+  top:100%;
+  padding:5px;
+  width:550px;
+  height:600px;
+  background: white;
+  overflow: hidden;
+  box-shadow: 1px 5px 8px #888;
+}
+
+#contest-selection #contest-list {
+  overflow: auto;
+  width:550px;
+  height:560px;
+  margin-top:10px;
+}
+
+#contest-selection #contest-list .contest_winner {
+  display:inline;
+}
+
+#controls #contest-selection select {
+  min-width:80px;
+}
+
+#contest-selection #contest-list .contest_winner img {
+  border:2px solid transparent;
+}
+
 #contest-page .page-description {
   font-size:170%;
   line-height: 30px;
