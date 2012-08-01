@@ -257,7 +257,7 @@
     foreach ($keywords as $keyword) {
       $keyword_list = array_merge($keyword_list, $this->generateKeywords($keyword));
     }
-    $ci = &get_instance();
+    $ci =& get_instance();
     $ci->db->query('DROP TABLE IF EXISTS tmp_keywords');
     $ci->db->query('CREATE TEMPORARY TABLE tmp_keywords (text char(100), competition DECIMAL(3,2), monthly_search int(11), words int(2) ) ENGINE=MEMORY');
     $ci->db->insert_batch('tmp_keywords', $keyword_list);
@@ -290,15 +290,21 @@
    *
    * @param  int     $job_id         The job id to get data for
    * @param  int     $max_keywords   Maximum number of keywords to return
+   * @param  string  $site           Type of project to work from: 3 = freelance job| 2 = contest
    * @return array of keywords
    *
    */
   function generateKeywordsFromFile($job_id = null, $max_keywords = 10)
   {
-    if(empty($job_id))
+    if(empty($job_id)) {
       return array();
+    }
 
-    $dir = 'C:/Documents and Settings/Administrator/Desktop/adwords/'.$job_id.'/';
+    // You might need local-infile=1 in you /etc/mysql/my.cnf for this to work. Also, permissions.
+
+    // $dir = 'C:/Documents and Settings/Administrator/Desktop/adwords/'.$job_id.'/';
+    // $dir = '/home/duncan/adwords/'.$job_id.'/';
+    $dir = '/tmp/adwords/'.$site.'/'.$id.'/';
 
     if ($handle = opendir($dir)) {
       while (false !== ($entry = readdir($handle))) {
@@ -308,23 +314,49 @@
       closedir($handle);
     }
 
-    if(empty($files))
+    // echo var_dump($files); exit;
+
+    if(empty($files)) {
+      echo 'file not found';
       return array();
+    }
 
-    $ci = &get_instance();
-    $ci->load->model_only('job');
-    $job = $ci->job->read($job_id);
+    $ci =& get_instance();
 
-    if(empty($job->title))
-      return array();
+    switch ($site) {
+      case 2: // contest
+        $ci->load->model('project');
+        $ci->project->read($id);
+        $contest = $ci->project;
 
-    $title = $job->title;
-    $other_keywords = $job->description;
-    // foreach ($job->skills() as $skill) {
-    //   $other_keywords.= ' '.$skill->name;
-    // }
+        if(empty($contest->name)) {
+          return array();
+        }
 
-    $salt_words =$job->category()->name;
+        $title = $contest->name;
+        $other_keywords = $contest->public_description;
+        $salt_words = $contest->projectType()->name;
+
+        break;
+
+      default:
+      case 3: // freelance job
+        $ci->load->model('job');
+        $job = $ci->job->read($id);
+
+        if(empty($job->title)) {
+          return array();
+        }
+
+        $title = $job->title;
+        $other_keywords = $job->description;
+        // foreach ($job->skills() as $skill) {
+        //   $other_keywords.= ' '.$skill->name;
+        // }
+        $salt_words =$job->category()->name;
+
+        break;
+    }
 
     $salt_words = $this->stopWordFilter($salt_words);
 
@@ -341,29 +373,39 @@
       $other_keywords[$key].= ' '.$salt_words;
     }
 
+    // Create a temporary table, then load each CSV file into the table
     $ci->db->query('DROP TABLE IF EXISTS tmp_keywords');
-    $ci->db->query('CREATE TEMPORARY TABLE tmp_keywords (text char(100), competition DECIMAL(3,2), monthly_search int(11), words int(2) ) ENGINE=MEMORY');
-    //testing code
+    $ci->db->query('CREATE TEMPORARY TABLE `tmp_keywords` (
+                    `id` int(11) NOT NULL AUTO_INCREMENT,
+                    `text` char(100) DEFAULT NULL,
+                    `competition` decimal(3,2) DEFAULT NULL,
+                    `monthly_search` int(11) DEFAULT NULL,
+                    `words` int(2) DEFAULT NULL,
+                    PRIMARY KEY (`id`)
+                    ) ENGINE=Memory');
+
     foreach ($files as $file) {
       $ci->db->query('LOAD DATA LOCAL INFILE \''.$dir.$file.'\'
                       INTO TABLE tmp_keywords
                       FIELDS TERMINATED BY \',\'
                       LINES TERMINATED BY \'\n\'
                       IGNORE 2 LINES
-                      (text, competition, monthly_search, words);');
+                      (text, competition, monthly_search);');
     }
-    //fix the word count
-    $ci->db->query('UPDATE seo_keywords AS t1, (SELECT s2.id, SUM( LENGTH(s2.text) - LENGTH(REPLACE(s2.text, \' \', \'\'))+1) AS word_count
-FROM seo_keywords AS s2 GROUP BY id) AS t2 SET words = t2.word_count WHERE t1.id = t2.id;');
 
-    //do filtering here.
+    // Set the word count (to the number of spaces, plus one) for each row
+    $ci->db->query("update tmp_keywords set words = (length(text) - length(replace(text,' ','')) + 1);");
+
+    // Build Filters
+    //
+    // Create a filter that ensures that the results we get back contain a word from the project title, for relevance
     $nameFilter = 'text LIKE "%'.$filterWords[0].'%" ';
     for($i = 1; $i<count($filterWords); $i++)
     {
       $nameFilter.= 'OR text LIKE "%'.$filterWords[$i].'%" ';
     }
 
-    //for testing htw stopwords filter
+    // Create a filter that ensures that the results we get back don't contain any words from the HTW Stopwords list.
     include 'stopwords.php';
     $stopFilter = 'text NOT LIKE "%'.trim($htwStopWords[0]).'%" ';
     for($i = 1; $i<count($htwStopWords); $i++)
@@ -371,17 +413,55 @@ FROM seo_keywords AS s2 GROUP BY id) AS t2 SET words = t2.word_count WHERE t1.id
       $stopFilter.= 'AND text NOT LIKE "%'.trim($htwStopWords[$i]).'%" ';
     }
 
+    // Get the initial list of keywords
     $ci->db->where(array('words >' => 2, 'competition >=' => 0, 'monthly_search >=' => 1))
              ->where('('.$nameFilter.')')
              ->where($stopFilter);
 
-    $keyword_list = $ci->db->order_by('competition ASC, monthly_search DESC, words DESC')->group_by('text')->limit($max_keywords)->get('tmp_keywords')->result();
+    $keyword_list = $ci->db
+      ->order_by('competition ASC, monthly_search DESC, words DESC')
+      ->group_by('text')
+      ->limit($max_keywords)
+      ->get('tmp_keywords')
+      ->result_array();
 
-    if(count($keyword_list) < $max_keywords)
+    // echo '<pre>';
+    // echo var_dump($keyword_list);
+    // echo "\n";
+    // echo '</pre>';
+
+    // If we didn't get enough keywords initially, try again, without the $nameFilter.
+    // This will generally get you more results, at the expense of relevance.
+    //
+    // Don't fetch any of the initial results again, then concatenate the two lists.
+    if(count($keyword_list) > 0 && count($keyword_list) < $max_keywords)
     {
-      $keyword_list = array_merge($keyword_list, $ci->db->where(array('words >' => 2, 'competition >=' => 0, 'monthly_search >=' => 1))->where($stopFilter)->order_by('competition ASC, monthly_search DESC, words DESC')->group_by('text')->limit($max_keywords-count($keyword_list))->get('tmp_keywords')->result());
+      // Get a list of the ID's we initially fetched.
+      $ids = '';
+      $comma = '';
+      foreach ($keyword_list as $row)
+      {
+         $ids .= $comma.$row['id'];
+         $comma = ',';
+      }
+
+      $keyword_list = array_merge($keyword_list, $ci->db
+            ->where(array('words >' => 2, 'competition >=' => 0, 'monthly_search >=' => 1))
+            ->where($stopFilter)
+            ->where('id not in ('.$ids.')')
+            ->order_by('competition ASC, monthly_search DESC, words DESC')
+            ->group_by('text')
+            ->limit($max_keywords-count($keyword_list))
+            ->get('tmp_keywords')->result_array());
     }
     $ci->db->query('DROP TABLE tmp_keywords');
+
+    // echo '<pre>';
+    // echo var_dump($keyword_list);
+    // echo "\n";
+    // echo var_dump($ids);
+    // echo '</pre>';
+    // exit;
 
     return $keyword_list;
   }
@@ -389,7 +469,7 @@ FROM seo_keywords AS s2 GROUP BY id) AS t2 SET words = t2.word_count WHERE t1.id
   /*
   * generateKeywordList
   * Generates a list of keywords to put into adwords keyword tool
-  * @param  string  $title          Pagetitle that you're genereating keywords for
+  * @param  string  $title          Pagetitle that you're generating keywords for
   * @param  array   $other_keywords Any other keywords, that aren't part of the page title
   * @param  array   $salt_words     Any salt words that you want to add to every keyword before it gets fed to the API
   */
@@ -415,6 +495,8 @@ FROM seo_keywords AS s2 GROUP BY id) AS t2 SET words = t2.word_count WHERE t1.id
 
     $keywords = array_merge(array($title), $other_keywords);
 
+    header('Content-Encoding: UTF-8');
+    header('Content-type: text/html; charset=UTF-8');
     foreach ($keywords as $keyword) {
       echo $keyword.'<br/>';
     }

@@ -1913,8 +1913,7 @@ class Job extends BaseProject
   {
     $this->load->library('keyword_generator');
 
-
-    $keywords = $this->keyword_generator->generateKeywordsFromFile($this->id, $number);
+    $keywords = $this->keyword_generator->generateKeywordsFromFile($this->id, $number, 3);
 
     //$other_keywords = $this->description;
     // foreach ($this->skills() as $skill) {
@@ -1936,7 +1935,7 @@ class Job extends BaseProject
   */
   public function getKeywords($limit = 12)
   {
-    return $this->db->select('seo_keywords.id, seo_keywords.text')->join('seo_keywords', 'seo_parents.keyword_id = seo_keywords.id')->where('seo_parents.parent_id', $this->id)->limit($limit)->get('seo_parents')->result();
+    return $this->db->select('seo_keywords.id, seo_keywords.text')->join('seo_keywords', 'seo_parents.keyword_id = seo_keywords.id')->where(array('seo_parents.parent_id' => $this->id, 'seo_parents.parent_type' => 3, 'seo_keywords.blacklisted' => '0'))->limit($limit)->get('seo_parents')->result();
   }
 
   /**

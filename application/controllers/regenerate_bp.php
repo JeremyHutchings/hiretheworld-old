@@ -270,7 +270,12 @@ class Regenerate_BP extends CI_Controller
   protected function process_counters()
   {
     $this->createTable('bp_winners', '
-      SELECT e.designer_id AS user_id, MIN(IF(e.date = "0000-00-00 00:00:00", w.confirmed, COALESCE(e.date, w.confirmed))) AS mdate, MAX(COALESCE(w.confirmed, e.date)) AS date, COUNT(e.designer_id) AS count
+      SELECT
+        e.designer_id AS user_id,
+        MIN(IF(e.date = "0000-00-00 00:00:00", w.confirmed, COALESCE(e.date, w.confirmed))) AS mdate,
+        MAX(COALESCE(w.confirmed, e.date)) AS date,
+        COUNT(e.designer_id) AS count
+
       FROM dt_projects_winners AS w
       INNER JOIN dt_entries AS e ON w.entry_id = e.id
       INNER JOIN users AS u ON e.designer_id = u.id AND u.private = 0 AND u.banned = 0 AND u.exclude_from_analytics = 0
@@ -281,11 +286,14 @@ class Regenerate_BP extends CI_Controller
       SELECT
         e.designer_id AS user_id,
         CASE
-          WHEN p.start_date = "0000-00-00 00:00:00" THEN e.date
-          WHEN e.date = "0000-00-00 00:00:00" THEN p.start_date
-          ELSE LEAST(e.date, p.start_date)
+          WHEN p.start_date = "0000-00-00 00:00:00" THEN GREATEST(e.date, u.registration_date)
+          WHEN e.date = "0000-00-00 00:00:00" THEN GREATEST(p.start_date, u.registration_date)
+          WHEN p.start_date < u.registration_date THEN GREATEST(e.date, u.registration_date)
+          ELSE GREATEST(LEAST(e.date, p.start_date), u.registration_date)
         END AS mdate,
-        MAX(GREATEST(e.date, p.start_date)) AS date, COUNT(e.designer_id) AS count
+        MAX(GREATEST(e.date, p.start_date, u.registration_date)) AS date,
+        COUNT(e.designer_id) AS count
+
       FROM dt_entries AS e
       INNER JOIN dt_projects AS p ON e.project_id = p.id
       INNER JOIN users AS u ON e.designer_id = u.id AND u.private = 0 AND u.banned = 0 AND u.exclude_from_analytics = 0
@@ -294,7 +302,12 @@ class Regenerate_BP extends CI_Controller
     ', 'PRIMARY KEY (user_id)');
 
     $this->createTable('bp_applicants', '
-      SELECT user_id, MIN(date) AS mdate, MAX(date) AS date, COUNT(user_id) AS count
+      SELECT
+        user_id,
+        MIN(date) AS mdate,
+        MAX(date) AS date,
+        COUNT(user_id) AS count
+
       FROM fr_contract_terms AS t
       INNER JOIN users AS u ON t.user_id = u.id AND u.private = 0 AND u.banned = 0 AND u.exclude_from_analytics = 0
       WHERE user_id > 0
@@ -306,6 +319,7 @@ class Regenerate_BP extends CI_Controller
         CAST(IF(u.vo_last_update IS NULL, MIN(COALESCE(start_date, end_date)), LEAST(MIN(COALESCE(start_date, end_date)), u.vo_last_update)) AS DATETIME) AS mdate,
         CAST(IF(u.vo_last_update IS NULL, MAX(COALESCE(end_date, start_date)), GREATEST(MAX(COALESCE(end_date, start_date)), u.vo_last_update)) AS DATETIME) AS date,
         COUNT(provider_id) AS count
+
       FROM fr_assignments AS f
       INNER JOIN users AS u ON f.provider_id = u.id AND u.private = 0 AND u.banned = 0 AND u.exclude_from_analytics = 0
       GROUP BY provider_id;
@@ -313,7 +327,12 @@ class Regenerate_BP extends CI_Controller
 
     // list of invited users
     $this->createTable('bp_invited', '
-      SELECT t.freelancer_id AS user_id, COUNT(*) AS count, SUM(t.count) AS total_invites, MIN(t.date) AS mdate, MAX(t.date) AS date
+      SELECT
+        t.freelancer_id AS user_id,
+        MIN(t.date) AS mdate,
+        MAX(t.date) AS date,
+        COUNT(*) AS count,
+        SUM(t.count) AS total_invites
 
       FROM
       (
@@ -329,7 +348,11 @@ class Regenerate_BP extends CI_Controller
     ', 'PRIMARY KEY (user_id)');
 
     $this->createTable('bp_freelancer', '
-      SELECT id AS user_id, last_active AS date, 1 AS count
+      SELECT
+        id AS user_id,
+        last_active AS date,
+        1 AS count
+
       FROM users
       WHERE user_type_id = 2 AND private = 0 AND banned = 0 AND exclude_from_analytics = 0;
     ', 'PRIMARY KEY (user_id)');
@@ -347,6 +370,28 @@ class Regenerate_BP extends CI_Controller
       SELECT user_id FROM bp_invited
       UNION
       SELECT user_id FROM bp_freelancer;
+    ', 'PRIMARY KEY (user_id)');
+
+    // number of entries before winning
+    $this->createTable('bp_entries_before_winner', '
+      SELECT e.designer_id AS user_id, COUNT(*) AS count
+
+      FROM dt_entries AS e
+      INNER JOIN
+      (
+        SELECT
+          e.designer_id AS user_id,
+          MIN(entry_id) AS entry_id
+
+        FROM dt_projects_winners AS w
+        INNER JOIN dt_entries AS e ON w.entry_id = e.id
+        INNER JOIN users AS u ON e.designer_id = u.id
+        INNER JOIN projects AS p ON e.project_id = p.project_job_id AND p.project_type = 2 AND p.project_fraud = 0
+        WHERE e.deleted = 0 AND u.private = 0 AND u.banned = 0 AND u.exclude_from_analytics = 0
+        GROUP BY e.designer_id
+      ) AS t ON e.designer_id = t.user_id AND e.id <= t.entry_id
+
+      GROUP BY e.designer_id;
     ', 'PRIMARY KEY (user_id)');
 
     // freelancer stats
@@ -382,7 +427,16 @@ class Regenerate_BP extends CI_Controller
           WHEN winners.mdate IS NULL THEN ABS(TIMESTAMPDIFF(SECOND, freelancer.registration_date, worked.mdate))
           WHEN worked.mdate IS NULL THEN ABS(TIMESTAMPDIFF(SECOND, freelancer.registration_date, winners.mdate))
           ELSE ABS(TIMESTAMPDIFF(SECOND, freelancer.registration_date, LEAST(winners.mdate, worked.mdate)))
-        END AS time_to_worked
+        END AS time_to_worked,
+        CASE
+          WHEN winners.mdate IS NULL THEN NULL
+          ELSE ABS(TIMESTAMPDIFF(SECOND, freelancer.registration_date, winners.mdate))
+        END AS time_to_won,
+        entries_before_winner.count AS entries_before_winner,
+        CASE
+          WHEN entered.count IS NULL OR winners.count IS NULL THEN NULL
+          ELSE entered.count / winners.count
+        END AS entries_per_winner
 
       FROM bp_freelancers AS freelancers
       LEFT JOIN bp_winners AS winners ON freelancers.user_id = winners.user_id
@@ -390,6 +444,7 @@ class Regenerate_BP extends CI_Controller
       LEFT JOIN bp_applicants AS applicants ON freelancers.user_id = applicants.user_id
       LEFT JOIN bp_worked AS worked ON freelancers.user_id = worked.user_id
       LEFT JOIN bp_invited AS invited ON freelancers.user_id = invited.user_id
+      LEFT JOIN bp_entries_before_winner AS entries_before_winner ON freelancers.user_id = entries_before_winner.user_id
       LEFT JOIN users AS freelancer ON freelancers.user_id = freelancer.id;
     ', 'PRIMARY KEY (user_id)');
 
@@ -411,6 +466,9 @@ class Regenerate_BP extends CI_Controller
       'invited_count',
       'time_to_entered',
       'time_to_worked',
+      'time_to_won',
+      'entries_before_winner',
+      'entries_per_winner',
     ));
 
     // employers
@@ -419,6 +477,13 @@ class Regenerate_BP extends CI_Controller
 
       FROM
       (
+        SELECT d.owner_id AS user_id, p.project_id, COALESCE(p.project_modified, p.project_date) AS date, "c" AS type
+        FROM dt_projects AS d
+        INNER JOIN projects AS p ON d.id = p.project_job_id AND p.project_type = 2 AND p.project_deleted = 0 AND p.project_fraud = 0
+        WHERE d.start_date IS NOT NULL AND d.deleted = 0 AND d.refunded = 0 AND d.status IN (3, 4)
+
+        UNION
+
         SELECT d.owner_id AS user_id, p.project_id, COALESCE(p.project_modified, p.project_date) AS date, "d" AS type
         FROM dt_projects AS d
         INNER JOIN projects AS p ON d.id = p.project_job_id AND p.project_type = 2 AND p.project_deleted = 0 AND p.project_fraud = 0
@@ -447,6 +512,9 @@ class Regenerate_BP extends CI_Controller
     $this->createTable('bp_employer_stats', '
       SELECT
         e.user_id AS user_id,
+        c.count AS c_count,
+        c.mdate AS c_mdate,
+        c.date AS c_date,
         d.count AS d_count,
         d.mdate AS d_mdate,
         d.date AS d_date,
@@ -469,6 +537,13 @@ class Regenerate_BP extends CI_Controller
         INNER JOIN users AS u ON e.user_id = u.id
         GROUP BY user_id
       ) AS e
+
+      LEFT JOIN
+      (
+        SELECT user_id, COUNT(*) AS count, MIN(date) AS mdate, MAX(date) AS date FROM bp_employer_jobs
+        WHERE type = "c"
+        GROUP BY user_id
+      ) AS c ON e.user_id = c.user_id
 
       LEFT JOIN
       (
@@ -505,6 +580,7 @@ class Regenerate_BP extends CI_Controller
     ', 'PRIMARY KEY (user_id)');
 
     $this->createAbsTimeDiff('bp_employer_stats', array(
+      'c_date',
       'd_date',
       'j_date',
       'a_date',
@@ -514,6 +590,7 @@ class Regenerate_BP extends CI_Controller
     ));
 
     $this->createUserNormalizedFields('bp_employer_stats', array(
+      'c_count',
       'd_count',
       'j_count',
       'a_count',
