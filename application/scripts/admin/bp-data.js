@@ -18,9 +18,7 @@ $('#bp-form select[name=dataset]').live('change', function() {
     url     : window.location.href,
     data    : $('#bp-form').serialize(),
     success : function(data) {
-      console.log('in change');
       reload_form(data);
-      console.log('end change');
     }
   });
 });

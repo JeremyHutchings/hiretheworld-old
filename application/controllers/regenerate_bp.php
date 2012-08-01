@@ -386,7 +386,8 @@ class Regenerate_BP extends CI_Controller
         FROM dt_projects_winners AS w
         INNER JOIN dt_entries AS e ON w.entry_id = e.id
         INNER JOIN users AS u ON e.designer_id = u.id
-        WHERE u.private = 0 AND u.banned = 0 AND u.exclude_from_analytics = 0
+        INNER JOIN projects AS p ON e.project_id = p.project_job_id AND p.project_type = 2 AND p.project_fraud = 0
+        WHERE e.deleted = 0 AND u.private = 0 AND u.banned = 0 AND u.exclude_from_analytics = 0
         GROUP BY e.designer_id
       ) AS t ON e.designer_id = t.user_id AND e.id <= t.entry_id
 
