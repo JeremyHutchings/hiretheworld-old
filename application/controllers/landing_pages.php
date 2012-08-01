@@ -19,7 +19,7 @@ class Landing_pages extends CI_Controller {
 
   public function index()
   {
-    $this->new();
+    $this->editor();
   }
 
   public function view($page_url)
