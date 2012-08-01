@@ -714,6 +714,10 @@ function get_assets($path)
       $assets['style_sheets'] = array('HTW/button-tabs.css', 'admin/admin-header.css');
       $assets['scripts'] = array('admin/social.js');
       break;
+    case 'admin/bpdata':
+      $assets['style_sheets'] = array('HTW/button-tabs.css', 'admin/admin-header.css');
+      $assets['scripts'] = array('admin/bp-data.js');
+      break;
 
       /* assets for home controller */
     case 'home/howItWorks':
