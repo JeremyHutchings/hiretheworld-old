@@ -919,60 +919,6 @@ class Tasks extends CI_Controller {
 
     sendCronEmail(__FUNCTION__, $processed_objects);
   }
-  /**
-   * Generates adwords keywords for a list of jobs and inserts them into the
-   * database
-   *
-   * @param  int $verification
-   *
-   */
-  public function generateJobKeywords($verification = null)
-  {
-    if($verification != '6810006839')
-      return;
-
-    $ids = array(698, 489, 1170, 1588, 662, 704, 1572, 1425, 1410, 668);
-    $this->load->model('job', 'job', true);
-
-    foreach ($ids as $id) {
-      $job = $this->job->read($id);
-      $keyword_list = $job->generateKeywords(50);
-
-      foreach ($keyword_list as $keyword) {
-        $this->db->query('INSERT IGNORE INTO seo_keywords (text, competition, monthly_search, words) VALUES ("'.$keyword->text.'",'.$keyword->competition.','.$keyword->monthly_search.','.$keyword->words.')');
-        $this->db->where('text', $keyword->text)->set('fetch_count','fetch_count+1', false)->update('seo_keywords');
-        $keyword_id = $this->db->select('id')->where('text', $keyword->text)->get('seo_keywords')->row()->id;
-        $this->db->query('INSERT IGNORE INTO seo_parents (keyword_id, parent_id, parent_type, last_generated) VALUES ("'.$keyword_id.'",'.$job->id.', 3, NOW())');
-      }
-    }
-  }
-
-  /**
-   * Generates the keywords to input into the adwords tool for a job
-   *
-   * @param  int $verification
-   * @param  int $id
-   *
-   */
-  public function generateJobKeywordList($verification = null, $id = null)
-  {
-    if($verification != '6810006839')
-      return;
-    if($id==null)
-      return;
-
-    $this->load->model('job', 'job', true);
-
-    $job = $this->job->read($id);
-    $this->load->library('keyword_generator');
-
-    $other_keywords = $job->description;
-    // foreach ($job->skills() as $skill) {
-    //   $other_keywords.= ' '.$skill->name;
-    // }
-
-    $this->keyword_generator->generateKeywordList($job->title, $other_keywords, $job->category()->name);
-  }
 
 }
 ?>

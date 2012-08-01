@@ -45,7 +45,7 @@
               <h4>Start your project today:</h4>
               <p>If you have a good idea of what you need, simply post a project and our oursourcing experts will help you find qualified designers:</p>
               <div class="button-container center">
-                <a href="<?=site_url('freelance/jobs/create')?>" class="action medium">Start Your Project</a>
+                <a href="<?=site_url('start-a-design-project')?>" class="action medium">Start Your Project</a>
               </div>
             </div>
             <div class="align-center"><p>Remember, we'll be here to help, every step of the way.</p></div>

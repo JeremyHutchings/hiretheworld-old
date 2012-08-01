@@ -108,7 +108,7 @@
   $bar_px = (object)$bar_px;
 
   // should we show escrow action butons?
-  $show_escrow_buttons = (isset($show_escrow_buttons) && $show_escrow_buttons && ($assignment->isActive() || ($this->auth_user->owns($assignment) && $this->auth_user->isHacked())));
+  $show_escrow_buttons = (isset($show_escrow_buttons) && $show_escrow_buttons && ($assignment->isActive() || ($this->auth_user->owns($assignment) && $this->auth_user->hasAdmin())));
 
   // is the escrow container populated?  Used for display only
   $escrow_populated = false;

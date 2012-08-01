@@ -4014,7 +4014,7 @@ class Admin extends CI_Controller {
 
     $this->load->model('job');
     $this->load->model('project');
-    switch ($type) 
+    switch ($type)
     {
       case 'contest':
         $this->project->read($id);
@@ -4034,4 +4034,43 @@ class Admin extends CI_Controller {
         break;
     }
   }
+
+  /**
+   * BP data visualization
+   */
+  public function bpdata()
+  {
+    if( !$this->auth_user->isAdministrator() )
+    {
+      $this->session->set_usermsg(4, 'Sorry, only administrators and Darth Vader can see this page.');
+      redirect('users/login');
+      return;
+    }
+
+    $this->load->helper('form');
+    $this->load->helper('report');
+
+    // available data
+    // - label, optional description, table, field, bucket size => (<array> number of buckets)
+    $this->load->helper('bp_browse_data');
+    $data['bpdata'] = bp_browse_data();
+
+    // selected dataset
+    $data['selected_dataset'] = $this->input->post('dataset');
+    $data['selected_bucketsize'] = $this->input->post('bucketsize');
+    $data['selected_numbuckets'] = $this->input->post('numbuckets');
+    $data['selected_mode'] = $this->input->post('mode');
+
+    // Information about this view
+    $data['view_page'] = 'admin/bp-data';
+    $data['page'] = 'bp_data';
+    $data['assets'] = get_assets('admin/bpdata');
+    $data['page_title'] = 'BP Data';
+    $data['page_description'] = '';
+
+    // Default admin panel view information
+    $data['view'] = 'admin/wrapper';
+    $this->load->view('includes/main', $data);
+  }
+
 }

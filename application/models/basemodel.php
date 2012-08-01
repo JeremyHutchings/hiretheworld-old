@@ -482,7 +482,7 @@ class BaseModel extends CI_Model
 
   /**
    * returns a model object for a given property of the current model
-   * positionned on that property value
+   * positioned on that property value
    *
    * @param {string} $modelClass : a name of the resulting model class
    * @param {string} $propertyName : a name of this object's property containing id for the resulting model
@@ -501,7 +501,7 @@ class BaseModel extends CI_Model
     if ( ! property_exists($ci, $modelName) )
       $ci->load->model($modelClass, $modelName);
 
-    // Read the mo,del object if it is not read or if it's id has been changed
+    // Read the model object if it is not read or if it's id has been changed
     if( !$ci->$modelName->exists() or $ci->$modelName->getPK() !== $this->$propertyName )
       $ci->$modelName->read( $this->$propertyName );
 
