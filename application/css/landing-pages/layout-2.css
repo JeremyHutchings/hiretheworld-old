@@ -14,6 +14,10 @@
   height: 60px;
 }
 
+#landing-editor input#contest_ids {
+  width:120px;
+}
+
 #contest-selection {
   position: absolute;
   top:100%;
@@ -95,4 +99,22 @@
 #contest-page .start-btn {
   padding: 15px 20px 15px 20px;
   margin: 40px 0 10px 30px;
+}
+
+#contest-page .map {
+  padding-left: 10px;
+  text-align: center;
+}
+
+#contest-page .map a {
+  color:#3a3130;
+  text-decoration: none;
+}
+
+#contest-page .map img {
+  margin-top:5px;
+}
+
+#contest-page .tagcloud a {
+  text-decoration: none;
 }

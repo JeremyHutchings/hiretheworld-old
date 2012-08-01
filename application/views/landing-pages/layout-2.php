@@ -1,6 +1,6 @@
-<? if(!empty($page_data['page_config']["contest_ids"]))
+<? $ci = &get_instance();
+   if(!empty($page_data['page_config']["contest_ids"]))
    {
-     $ci = &get_instance();
      $ci->load->helper('project_posting');
      $contestObject = $ci->load->model_temp('project', true);
      foreach (explode(",", $page_data['page_config']["contest_ids"]) as $id) 
@@ -8,7 +8,34 @@
        $contestObject->read(intval($id));
        $contests[] = $contestObject->id;
      } 
-   } 
+   }
+   $niche = '';
+   $project_type = '';
+   $keyword_data['keywords'] = array();
+   if(!empty($page_data['page_config']["niche"]))
+   {
+    $niche_data = $ci->db->where('id', $page_data['page_config']["niche"])->get('mkt_metadata_niches')->row();
+
+    if(!empty($niche_data))
+    {
+      $niche = $niche_data->niche_name;
+      if(!empty($page_data['page_config']["geographic"]) && is_numeric($page_data['page_config']["project_type_id"]))
+        $weighting = 'IF(niche_id = '.$page_data['page_config']["niche"].', IF(geographic = "'.$page_data['page_config']["geographic"].'", 3, 2), IF(contest_type_id = "'.$page_data['page_config']["project_type_id"].'", 1, 0)) as weighting';
+      elseif(!empty($page_data['page_config']["geographic"]))
+        $weighting = 'IF(niche_id = '.$page_data['page_config']["niche"].', IF(geographic = "'.$page_data['page_config']["geographic"].'", 2, 1), 0) as weighting';
+      elseif(is_numeric($page_data['page_config']["project_type_id"]))
+        $weighting = 'IF(niche_id = '.$page_data['page_config']["niche"].', IF(contest_type_id = "'.$page_data['page_config']["project_type_id"].'", 2, 1), 0) as weighting';
+      else
+        $weighting = 'IF(niche_id = '.$page_data['page_config']["niche"].', 1, 0) as weighting';
+      $keyword_data['keywords'] = $ci->db->select('seo_contest.*, '.$weighting, false)->order_by('weighting DESC, c2 DESC')->limit(20)->get('seo_contest')->result();
+    }
+   }
+   if(is_numeric($page_data['page_config']["project_type_id"]))
+   {
+     $type_data = $ci->db->where('id', $page_data['page_config']["project_type_id"])->get('dt_project_types')->row();
+     if(!empty($type_data))
+       $project_type = $type_data->name;
+   }
 ?>
 <? $call_to_action = site_url("/designtourney/projects/new/").(!is_numeric($page_data['page_config']["project_type_id"]) ? '' : '?pti='.$page_data['page_config']["project_type_id"].'&amp;step=2') ?>
 <div id="content" class="how-it-works contests">
@@ -35,7 +62,7 @@
       <hr>
 
       <div class="span-24 append-bottom credibility">
-      <h2>What do you get when you use HiretheWorld for your <?= page_text($page_data['page_config'], "niche", 'show') ?> project?</h2>
+      <h2>What do you get when you use HiretheWorld for your <?= $niche ?> <?= $project_type ?> project?</h2>
       <div class="span-8">
         <h4>Experience</h4>
         <p class="number"><? include('mkt/static/includes/credibility_numbers/entries.txt') ?></p>
@@ -52,13 +79,24 @@
     </div>
     <hr>
     <div class="span-24 append-bottom">
+      <h2>Other <?= $niche ?> <?= $project_type ?> Design Contests</h2>
+      <div class="span-16 last">
+        <? $this->load->view('scalable-content/contest-keywords', $keyword_data) ?>
+      </div>
+      <div class="span-7 v-divider last map">
+        <h3><a href="<?= site_url('browse/people') ?>">Designers in <strong class="number"><? include('mkt/static/includes/credibility_numbers/countries.txt') ?></strong> countries</a></h3>
+        <a href="<?= site_url('browse/people') ?>"><img src="<?=site_url('mkt/images/home4/htw-users-chart.png') ?>" /></a>
+      </div>
+    </div>
+    <hr>
+    <div class="span-24 append-bottom">
       <? $this->load->view('includes/featured-in') ?>
     </div>
     <hr>
 
     <? if(!empty($contests)): ?>
       <div id="contests" class="span-24 append-bottom">
-        <h2>More Example <?= page_text($page_data['page_config'], "niche", 'show') ?> Contests</h2>
+        <h2>More Example <?= $niche ?> <?= $project_type ?> Contests</h2>
         <? foreach ($contests as $index => $contest): $contestObject->read($contest)?>
           <div class="span-24 prepend-top">
             <?=getContestPosting($contestObject) ?>
@@ -70,7 +108,7 @@
     <? $this->load->view('includes/did-you-know') ?>
 
         <div class="center">
-          <a href="<?=$call_to_action ?>" class="action large">Get Your Perfect <?= page_text($page_data['page_config'], "niche", 'show') ?> Now!</a>
+          <a href="<?=$call_to_action ?>" class="action large">Get Your Perfect <?= $niche ?> <?= $project_type ?> Now!</a>
         </div>
       </div> <!-- end container  -->
     </div>
