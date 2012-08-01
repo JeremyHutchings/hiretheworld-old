@@ -664,7 +664,7 @@ class Entry extends BaseProject
    */
   public function project_get_owner_id()
   {
-    return $this->designer_id;
+    return $this->project()->owner_id;
   }
 
   /**
