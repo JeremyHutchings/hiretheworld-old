@@ -476,6 +476,13 @@ class Regenerate_BP extends CI_Controller
 
       FROM
       (
+        SELECT d.owner_id AS user_id, p.project_id, COALESCE(p.project_modified, p.project_date) AS date, "c" AS type
+        FROM dt_projects AS d
+        INNER JOIN projects AS p ON d.id = p.project_job_id AND p.project_type = 2 AND p.project_deleted = 0 AND p.project_fraud = 0
+        WHERE d.start_date IS NOT NULL AND d.deleted = 0 AND d.refunded = 0 AND d.status IN (3, 4)
+
+        UNION
+
         SELECT d.owner_id AS user_id, p.project_id, COALESCE(p.project_modified, p.project_date) AS date, "d" AS type
         FROM dt_projects AS d
         INNER JOIN projects AS p ON d.id = p.project_job_id AND p.project_type = 2 AND p.project_deleted = 0 AND p.project_fraud = 0
@@ -504,6 +511,9 @@ class Regenerate_BP extends CI_Controller
     $this->createTable('bp_employer_stats', '
       SELECT
         e.user_id AS user_id,
+        c.count AS c_count,
+        c.mdate AS c_mdate,
+        c.date AS c_date,
         d.count AS d_count,
         d.mdate AS d_mdate,
         d.date AS d_date,
@@ -526,6 +536,13 @@ class Regenerate_BP extends CI_Controller
         INNER JOIN users AS u ON e.user_id = u.id
         GROUP BY user_id
       ) AS e
+
+      LEFT JOIN
+      (
+        SELECT user_id, COUNT(*) AS count, MIN(date) AS mdate, MAX(date) AS date FROM bp_employer_jobs
+        WHERE type = "c"
+        GROUP BY user_id
+      ) AS c ON e.user_id = c.user_id
 
       LEFT JOIN
       (
@@ -562,6 +579,7 @@ class Regenerate_BP extends CI_Controller
     ', 'PRIMARY KEY (user_id)');
 
     $this->createAbsTimeDiff('bp_employer_stats', array(
+      'c_date',
       'd_date',
       'j_date',
       'a_date',
@@ -571,6 +589,7 @@ class Regenerate_BP extends CI_Controller
     ));
 
     $this->createUserNormalizedFields('bp_employer_stats', array(
+      'c_count',
       'd_count',
       'j_count',
       'a_count',
