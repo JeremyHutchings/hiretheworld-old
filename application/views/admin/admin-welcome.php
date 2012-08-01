@@ -32,7 +32,7 @@
   <ul>
     <li><a href="<?= site_url('admin/campaigns') ?>">Campaigns</a></li>
     <li><a href="<?= site_url('admin/heard_about_us') ?>">Heard About Us</a></li>
-    <li><a href="<?= site_url('admin/new_landing_pages') ?>" target="_blank">Landing Pages</a></li>
+    <li><a href="<?= site_url('landing_pages/editor') ?>" target="_blank">Landing Pages</a></li>
     <li><a href="<?= site_url('admin/mkt/contest/waiting/1') ?>">Marketing Material</a></li>
     <li><a href="<?= site_url('admin/promoCodes') ?>">Promo Codes</a></li>
   </ul>

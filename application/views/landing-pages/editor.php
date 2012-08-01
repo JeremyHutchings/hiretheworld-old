@@ -21,15 +21,21 @@
             <?=form_label('Keywords:', 'keywords') ?>
             <?=form_input('keywords', $keywords, 'id='.'"keywords"'.($mode != 'edit' ? ' disabled="disabled"' : '')) ?>
             <br/>
-            <? $this->load->view('admin/landing-pages/'.$page_layout.'-config') ?>
+            <? $this->load->view('landing-pages/'.$page_layout.'-config') ?>
           <? endif ?>
         </div>
         <div class="span-2 last buttons">
           <? if($mode == 'new'): ?>
-            <a id="save-button" href="<?=site_url('admin/new_landing_pages')?>" class="action small multi-click">Create</a>
+            <a id="save-button" href="<?=site_url('landing_pages/editor')?>" class="action small multi-click">Create</a>
           <? else: ?>
-            <a id="<?= ($mode != 'edit' ? 'edit-button' : 'save-button') ?>" href="<?= $mode != 'edit' ? site_url('admin/new_landing_pages/'.$page_id.'/edit') : site_url('admin/new_landing_pages')?>" class="action small multi-click"><?= ($mode != 'edit' ? 'Edit' : 'Save') ?></a>
-            <a id="seo-button" href="<?=site_url('admin/landing_page_seo_check/'.$page_id) ?>" class="action small multi-click">SEO</a>
+            <a id="<?= ($mode != 'edit' ? 'edit-button' : 'save-button') ?>" href="<?= $mode != 'edit' ? site_url('landing_pages/editor/'.$page_id.'/edit') : site_url('landing_pages/editor')?>" class="action small multi-click"><?= ($mode != 'edit' ? 'Edit' : 'Save') ?></a>
+            <? if($mode != 'edit'): ?>
+              <a id="seo-button" href="<?=site_url('landing_pages/seo_check/'.$page_id) ?>" class="action small multi-click">SEO</a>
+              <a id="publish-button" href="<?=site_url('landing_pages/publish/'.$page_id) ?>" class="action small multi-click"><?=$published == 0 ? 'Publish' : 'Unpublish' ?></a>
+              <? if($published == 1): ?>
+                <a id="view-button" href="<?=site_url('landing_pages/view/'.$page_url) ?>" class="action small multi-click" target="_blank">View</a>
+              <? endif ?>
+            <? endif ?>
           <? endif ?>
         </div>
       </div>
@@ -37,8 +43,6 @@
     <div id="page-container">
       <? if($mode != 'new'): ?>
         <div id="page-content" class="span-24">
-          <? include('mkt/static/includes/common-meta-tags.php'); ?>
-          <link rel="stylesheet" href="<?=$css_path?>/did-you-know.css" type="text/css" />
           <? $this->load->view($page) ?>
         </div>
       <? endif ?>

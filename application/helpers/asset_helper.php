@@ -713,10 +713,6 @@ function get_assets($path)
       $assets['style_sheets'] = array('HTW/button-tabs.css', 'admin/admin-header.css');
       $assets['scripts'] = array('admin/social.js');
       break;
-    case 'admin/new_landing_pages':
-      $assets['style_sheets'] = array('admin/landing-pages/landing-pages.css');
-      $assets['scripts'] = array('landing-pages/landing-pages.js');
-      break;
 
       /* assets for home controller */
     case 'home/howItWorks':
@@ -993,6 +989,16 @@ function get_assets($path)
     case 'referrals/invite-your-friends':
       $assets['style_sheets'] = array_merge(array('HTW/widget.css', 'referrals/invite-your-friends.css', 'HTW/frames.css'), $viewCSS);
       $assets['scripts'] = array('HTW/form-helper.js', 'referrals/invite-your-friends.js');
+      break;
+
+    case 'landing-pages/editor':
+      $assets['style_sheets'] = array('landing-pages/landing-pages.css');
+      $assets['scripts'] = array('landing-pages/landing-pages.js');
+      break;
+
+    case 'landing-pages/layout-1':
+      $assets['style_sheets'] = array_merge(array('HTW/did-you-know.css', 'scalable-content/mkt.css', 'landing-pages/layout-1.css'), $viewCSS);
+      $assets['scripts'] = array('');
       break;
     }
 
