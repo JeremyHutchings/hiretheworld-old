@@ -1214,17 +1214,26 @@ class Admin extends CI_Controller {
     }
   }
 
-  function processWithdrawal($id)
+  function processWithdrawal($id, $mtcn = null)
   {
     if( $this->auth_user->isAdministrator() )
     {
       $this->load->model('withdrawal', 'withdrawal', true);
+      $this->load->model('notification');
       $this->withdrawal->read($id);
       if( $this->withdrawal->exists() )
       {
         $this->withdrawal->status = withdrawal::$_STATUS['Processed'];
-        $this->withdrawal->logClassMessage(Withdrawal::$_LOG_TYPES['withdrawal_processed'], json_encode(array('user_id' => $this->withdrawal->user_id, 'method_id' => $this->withdrawal->method()->name(), 'amount' => $this->withdrawal->amount)));
         $this->withdrawal->save();
+        if (isset($mtcn))
+        {
+          $this->notification->withdrawProcessed($this->withdrawal, $mtcn);
+        }
+
+        else
+        {
+          $this->notification->withdrawProcessed($this->withdrawal);
+        }
       }
       redirect('admin/withdrawals');
     }
