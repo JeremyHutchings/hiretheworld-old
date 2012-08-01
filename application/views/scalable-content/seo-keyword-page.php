@@ -45,7 +45,7 @@
         <? if(!empty($skill_id)): ?>
           <a href="<?= site_url('freelance/jobs/new_job/0/'.$skill_id) ?>" class="btn-project action align-right large wide">Start a Project</a><br/>
         <? else: ?>
-          <a href="<?= site_url('freelance/jobs/create') ?>" class="btn-project action align-right large wide">Start a Project</a><br/>
+          <a href="<?= site_url('start-a-design-project') ?>" class="btn-project action align-right large wide">Start a Project</a><br/>
         <? endif ?>
       </div>
     </div>
@@ -73,7 +73,7 @@
         <? if(!empty($skill_id)): ?>
           <a class="action silver medium browse span-6" href="<?= site_url('browse/people') ?>">Browse Designers</a><a class="span-6 action medium" href="<?= site_url('freelance/jobs/new_job/0/'.$skill_id) ?>">Start a Project</a>
         <? else: ?>
-          <a class="action silver medium browse span-6" href="<?= site_url('browse/people') ?>">Browse Designers</a><a class="span-6 action medium" href="<?= site_url('freelance/jobs/create') ?>">Start a Project</a>
+          <a class="action silver medium browse span-6" href="<?= site_url('browse/people') ?>">Browse Designers</a><a class="span-6 action medium" href="<?= site_url('start-a-design-project') ?>">Start a Project</a>
         <? endif ?>
       </div>
     </div>

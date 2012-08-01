@@ -703,7 +703,8 @@ class Project extends BaseProject
       $this->db->order_by('first_page', 'DESC');
     if(is_null($typeIds) or empty($typeIds))
       $typeIds=array('1','33','13','17','18','9','11','34','7','15','35');
-    return $this->db->select('dt_projects.*, (select count(*) from dt_entries where dt_entries.project_id = dt_projects.id) entryCount')
+    return $this->db->select('dt_projects.*, (select count(*) from dt_entries where dt_entries.project_id = dt_projects.id) entryCount, projects.project_id as global_id')
+            ->join('projects', 'projects.project_job_id = dt_projects.id AND projects.project_type = 2')
             ->join('mkt_metadata_contest', 'dt_projects.id=mkt_metadata_contest.contest_id')
             ->where('dt_projects.deleted',0)->where('dt_projects.refunded',0)
             ->where('dt_projects.id NOT IN (SELECT source_id FROM projects_features JOIN features_available ON features_available.id = projects_features.feature_id WHERE projects_features.site = '.config_item('sites')->designtourney.' AND features_available.code IN ( \'see\', \'nda\' ))')

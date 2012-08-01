@@ -9,8 +9,10 @@ $(function(){
     $(this).addClass('hover');
   });
 
-  $(document).click(function(){
-    $('.dropdown').removeClass('hover');
+  $('html, body').click(function(ev){
+    // If we click inside the dropdown box, keep the dropdown sticky
+    if( $(ev.target).closest('#div-login-dropdown').length == 0 )
+      $('.dropdown').removeClass('hover');
   });
 
   $('.dashboard-link').each(function() {
