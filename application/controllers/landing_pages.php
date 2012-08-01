@@ -88,7 +88,7 @@ class Landing_pages extends CI_Controller {
              $data['page_list'][$row->id] = $row->name;
            }
 
-          $data['layout_list'] = array('layout-1' => 'layout-1');
+          $data['layout_list'] = array('layout-1' => 'layout-1', 'layout-2' => 'layout-2');
           $data['view'] = 'landing-pages/editor';
           $data['assets'] = get_assets('landing-pages/editor');
           $data['page_title'] = 'Landing Page Maker 2000';
