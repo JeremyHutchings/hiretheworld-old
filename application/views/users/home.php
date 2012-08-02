@@ -97,7 +97,7 @@
     <? endif ?>
 
     <? /****************** Widget *****************/ ?>
-    <? if ( count($cl_contests) > 0 or count($cl_jobs) > 0 or $this->auth_user->hasRole('client') or ($this->auth_user->getUserSystemMessage('destiny_page')->action_id == 1) ): ?>
+    <? if ( count($cl_contests) > 0 or count($cl_jobs) > 0 or $this->auth_user->hasRole('client') or ($this->auth_user->getUserSystemMessage('destiny_page', 1)) ): ?>
 
     <? // CLIENT - CONTESTS ?>
     <div class="widget">
