@@ -5,7 +5,7 @@
 <br />
 <?= form_input(array('name' => 'room')) ?>
 <br />
-<?= form_submit('submit', 'Send Message') ?>
+<?= form_submit('submit', 'Join Room') ?>
 <?= form_close() ?>
 <br />
 <br />

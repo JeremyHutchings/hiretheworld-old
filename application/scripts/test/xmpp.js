@@ -51,7 +51,7 @@ function getFile(fileReadCompleteCallback)
 $(function()
 {
 	// Create XMPP connection
-	connection = new Strophe.Connection("http://localhost/http-bind/");
+	connection = new Strophe.Connection($("#base_url").val() + "http-bind/");
 	connection.addSASLMechanism("X-HIRETHEWORLD-SESSION", 
 	{
         'priority': 100000,
