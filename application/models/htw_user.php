@@ -3348,7 +3348,7 @@ class HTW_User extends BaseModel
     else
       $message_id = $message;
 
-    return $this->db->select('*')->where(array('message_id' => $message_id, 'user_id' => $this->id))->limit(1)->order_by('id DESC')->get('users_system_messages')->row();
+    return $this->db->select('*')->where(array('message_id' => $message_id, 'user_id' => $this->id))->limit(1)->order_by('date DESC')->get('users_system_messages')->row();
   }
 
   /**
