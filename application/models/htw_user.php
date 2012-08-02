@@ -4285,7 +4285,7 @@ class HTW_User extends BaseModel
   public static function heardAboutSources()
   {
     $ci = &get_instance();
-    return $ci->db->select('id, name')->where('show', 1)->order_by('id', 'ASC')->get('heard_about_us_sources')->result();
+    return $ci->db->select('id, name')->where('show >=', 1)->order_by('show', 'ASC')->get('heard_about_us_sources')->result();
   }
 
   /**
