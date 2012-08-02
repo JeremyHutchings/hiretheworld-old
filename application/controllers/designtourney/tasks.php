@@ -532,7 +532,7 @@ class Tasks extends CI_Controller {
         `contest_id` INT(11) NOT NULL,
         `desireability` FLOAT DEFAULT NULL,
         PRIMARY KEY (`contest_id`)
-      )');
+      )ENGINE=MEMORY');
 
       $this->db->query('INSERT INTO tmp_contest_weights (contest_id, desireability)
       SELECT contest, 1/COUNT(*) AS weight FROM
@@ -581,23 +581,23 @@ class Tasks extends CI_Controller {
         $this->db->query('UPDATE tmp_contest_weights SET desireability = 7*desireability WHERE contest_id IN
           (SELECT contest_id FROM contest_metadata WHERE geographic IN ('.implode(',', $geographic).') AND niche_id = '.$page->niche_id.')');
 
-      if(!empty($page->contest_type_id) && !empty($page->niche_id))
+      elseif(!empty($page->contest_type_id) && !empty($page->niche_id))
         $this->db->query('UPDATE tmp_contest_weights SET desireability = 6*desireability WHERE contest_id IN
           (SELECT contest_id FROM contest_metadata WHERE niche_id = '.$page->niche_id.' AND contest_type_id = '.$page->contest_type_id.')');
 
-      if(!empty($page->niche_id))
+      elseif(!empty($page->niche_id))
         $this->db->query('UPDATE tmp_contest_weights SET desireability = 5*desireability WHERE contest_id IN
           (SELECT contest_id FROM contest_metadata WHERE niche_id = '.$page->niche_id.')');
 
-      if(!empty($page->contest_type_id) && !empty($page->geographic))
+      elseif(!empty($page->contest_type_id) && !empty($page->geographic))
         $this->db->query('UPDATE tmp_contest_weights SET desireability = 4*desireability WHERE contest_id IN
           (SELECT contest_id FROM contest_metadata WHERE geographic IN ('.implode(',', $geographic).') AND contest_type_id = '.$page->contest_type_id.')');
 
-      if(!empty($page->geographic) && !empty($geographic))
+      elseif(!empty($page->geographic) && !empty($geographic))
         $this->db->query('UPDATE tmp_contest_weights SET desireability = 3*desireability WHERE contest_id IN
           (SELECT contest_id FROM contest_metadata WHERE geographic IN ('.implode(',', $geographic).'))');
 
-      if(!empty($page->contest_type_id))
+      elseif(!empty($page->contest_type_id))
         $this->db->query('UPDATE tmp_contest_weights SET desireability = 2*desireability WHERE contest_id IN
           (SELECT contest_id FROM contest_metadata WHERE contest_type_id = '.$page->contest_type_id.')');
 
