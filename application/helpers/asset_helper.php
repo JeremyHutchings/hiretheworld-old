@@ -993,7 +993,7 @@ function get_assets($path)
 
     case 'test/xmpp':
       $assets['style_sheets'] = $viewCSS;
-      $assets['scripts'] = array('jquery/strophe.js', 'test/xmpp.js');
+      $assets['scripts'] = array('jquery/strophe.js', 'jquery/strophe.muc.js', 'test/xmpp.js');
       break;
     }
 

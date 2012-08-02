@@ -1,5 +1,5 @@
 var connection;
-
+var room = null;
 function onConnect(status)
 {
     if (status == Strophe.Status.CONNECTING) 
@@ -21,23 +21,31 @@ function onConnect(status)
     else if (status == Strophe.Status.CONNECTED) 
     {
 		console.log('Strophe is connected.');
-		console.log('ECHOBOT: Send a message to ' + connection.jid + ' to talk to me.');
-
-		connection.addHandler(onIQ, null, 'iq', null, null,  null); 
+        connection.muc.init(connection);
     }
 }
 
-function onIQ(iq)
-{
-	if($(iq).find("comment").length > 0)
-	{
-		onComment($(iq).find("comment"));
-	}
+function userMessage(message)
+{ 
+    // Add the message to the chat list
+    if($(message).find('body').length > 0)
+    {
+        var text = $(message).find('body').text();
+        $('#chat-log').html($('#chat-log').html() + '<br />' + $(message).find('body').text());
+    }
+    return true; // Return true so we stay on the handlers list
 }
 
-function onComment(comment)
+function getFile(fileReadCompleteCallback)
 {
-	alert($(comment).find("message").text());
+    var reader = new FileReader();
+    var filename = $("#attachment")[0].files[0].name;
+    reader.onload = function(evt)
+    {  
+        fileReadCompleteCallback(filename, evt.target.result);
+    };
+    var attachment = $("#attachment");
+    reader.readAsBinaryString($("#attachment")[0].files[0]);
 }
 
 $(function()
@@ -48,6 +56,8 @@ $(function()
 	{
         'priority': 100000,
         'anonymous': true,
+        'success_handler': connection._sasl_success_cb,
+        'failure_handler': connection._sasl_failure_cb,
         'message_tree': function() 
         {
             return $build("auth", 
@@ -60,38 +70,61 @@ $(function()
         }
     });
 
-	connection.connect("kevinxmpp@hiretheworld.com", "1234", onConnect);
+	connection.connect($('#username').val()+"@hiretheworld.com", "1234", onConnect);
 
 	//Strophe.log = function (level, msg) { console.log('LOG: ' + msg); };
 	connection.rawInput = function (data) { console.log('RECV: ' + data); };
     connection.rawOutput = function (data) { console.log('SEND: ' + data); };
 
-	$('form#set').live('submit', function(ev)
+	$('form#join').live('submit', function(ev)
 	{
 		ev.preventDefault();
-		ev.stopPropagation();
-		var to = $('input[name="to"]').val();
-		var from = $('input[name="from"]').val();
-		var message = $('input[name="message"]').val();
 
-		var msg = new Strophe.Builder("iq", {'type': 'set'});
-		msg.c('query', {'xmlns':'com:hiretheworld:xmpp:iq:comment'}).up();
-		msg.c('comment', {'to':to, 'from':from});
-		msg.c('message', {}, message).up();
+        if($('input[name="room"]').val() == "")
+        {
+            alert("Please enter a room to join");
+            return;
+        }
 
-		connection.send(msg);
+        if(room != null)
+        {
+            connection.muc.leave(room+'@comments.local.hiretheworld.com', $('#username').val());
+        }
+
+        connection.muc.join( $('input[name="room"]').val()+'@comments.local.hiretheworld.com', $('#username').val(), userMessage);
+        room = $('input[name="room"]').val();
 	});
 
-	$('form#get').live('submit', function(ev)
+	$('form#send').live('submit', function(ev)
 	{
 		ev.preventDefault();
-		ev.stopPropagation();
-		var id = $('input[name="id"]').val();
-		var msg = new Strophe.Builder("iq", {'type': 'get'});
-		msg.c('query', {'xmlns':'com:hiretheworld:xmpp:iq:comment'}).up();
-		msg.c('comment', {'id':id});
 
-		connection.send(msg);
+        if(room == null)
+        {
+            alert("Please join a room first.");
+            return;
+        }
+
+        /* Old code for uploading a file with the message
+        var to = $('input[name="to"]').val();
+        var from = $('input[name="from"]').val();
+        var message = $('input[name="message"]').val();
+
+        var msg = new Strophe.Builder("iq", {'type': 'set'});
+        msg.c('query', {'xmlns':'com:hiretheworld:xmpp:iq:comment'}).up();
+        msg.c('comment', {'to':to, 'from':from});
+        msg.c('message', {}, message);
+
+        getFile(function(filename, file) 
+        {
+            if(typeof file != 'undefined' || typeof file != 'null')
+            {
+                msg.c('file', {'name': filename}, Base64.encode(file)).up();
+            }
+            connection.send(msg);
+        });*/
+
+        connection.muc.message(room+'@comments.local.hiretheworld.com', null, $('input[name="message"]').val(), null, "groupchat");
 	});
 });
 
@@ -105,8 +138,6 @@ encode : function (input) {
     var output = "";
     var chr1, chr2, chr3, enc1, enc2, enc3, enc4;
     var i = 0;
-
-    input = Base64._utf8_encode(input);
 
     while (i < input.length) {
 
@@ -165,8 +196,6 @@ decode : function (input) {
 
     }
 
-    output = Base64._utf8_decode(output);
-
     return output;
 
 },
@@ -196,35 +225,5 @@ _utf8_encode : function (string) {
     }
 
     return utftext;
-},
-
-// private method for UTF-8 decoding
-_utf8_decode : function (utftext) {
-    var string = "";
-    var i = 0;
-    var c = c1 = c2 = 0;
-
-    while ( i < utftext.length ) {
-
-        c = utftext.charCodeAt(i);
-
-        if (c < 128) {
-            string += String.fromCharCode(c);
-            i++;
-        }
-        else if((c > 191) && (c < 224)) {
-            c2 = utftext.charCodeAt(i+1);
-            string += String.fromCharCode(((c & 31) << 6) | (c2 & 63));
-            i += 2;
-        }
-        else {
-            c2 = utftext.charCodeAt(i+1);
-            c3 = utftext.charCodeAt(i+2);
-            string += String.fromCharCode(((c & 15) << 12) | ((c2 & 63) << 6) | (c3 & 63));
-            i += 3;
-        }
-
-    }
-    return string;
 }
 }

@@ -22,6 +22,7 @@
   <input type="hidden" id="login-status" value="" />
   <input type="hidden" id="logged-in" value="<?= $this->auth_user->exists() ? 'true' : 'false' ?>" />
   <? if(((ENVIRONMENT == 'production' && $this->input->server('HTTPS')) || (ENVIRONMENT != 'production')) && isset($IncludeSessionID)): ?>
+    <input type="hidden" id="username" value="<?= $this->auth_user->user_name; ?>" />
     <input type="hidden" id="sid" value="<?= $this->session->userdata('session_id'); ?>" />
   <? endif ?>
   <!--[if IE 7]>
