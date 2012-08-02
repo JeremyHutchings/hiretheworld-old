@@ -98,10 +98,13 @@
     {
       foreach ($data as $key => $val)
       {
-        $val = (object)$val;
-        if (property_exists($val, $subelement))
+        if (is_object($val) && property_exists($val, $subelement))
         {
           $ret[$key] = $val->$subelement;
+        }
+        elseif (is_array($val) && array_key_exists($subelement, $val))
+        {
+          $ret[$key] = $val[$subelement];
         }
 
       }
@@ -240,5 +243,13 @@
     }
 
     return $object;
+  }
+
+  function sanitize_integer_array($arr)
+  {
+    return
+      array_map(function($v) {
+        return (int)$v;
+      }, $arr);
   }
 ?>

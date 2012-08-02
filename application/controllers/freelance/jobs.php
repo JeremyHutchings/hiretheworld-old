@@ -13,7 +13,7 @@ class Jobs extends CI_Controller {
   {
     parent::__construct();
     $this->config->setSite('freelance');
-    $this->load->helper( array('form', 's3_auth', 'email') );
+    $this->load->helper( array('form', 's3_auth', 'email', 'cookie') );
     $this->load->library('form_validation');
     $this->load->model('job', 'job', true);
     $this->load->model('assignment', 'assignment', true);
@@ -244,6 +244,22 @@ class Jobs extends CI_Controller {
   }
 
   /**
+  * This function does a split to either the
+  * create function or the new_job function
+  * The purpose is to split test the two
+  * different views
+  */
+  public function startProject()
+  {
+    // Reirect all even IPs to create
+    // and all the odd ones to new_job
+    if( (ip2long($this->session->userdata('ip_address')) & 1) === 0 ) // Even ips
+      redirect('freelance/jobs/create');
+    else
+      redirect('freelance/jobs/new_job');
+  }
+
+  /**
    * create
    *
    * opens a new job posting form
@@ -273,7 +289,10 @@ class Jobs extends CI_Controller {
       $this->job->read( $cookie_job->id );
 
       if( $this->job->deleted )
+      {
         $this->job->clear();
+        expire_fr_cookie('htw_freelance_job');
+      }
 
       // If there actually is a job that corresponds to their cookies, then display a message ...
       if( $this->job->exists() and !$step and !$clear_cookie )
@@ -300,11 +319,7 @@ class Jobs extends CI_Controller {
       $step = 1;
       if( $clear_cookie )
       {
-        $job_cookie_name = 'htw_freelance_job';
-        $job_cookie_expire = 0;
-        $cookie_object->id = 0;
-        $job_cookie = pre_ci_encode_encrypt_object( $cookie_object );
-        $res = setcookie($job_cookie_name, $job_cookie, time() + $job_cookie_expire, '/');
+        expire_fr_cookie('htw_freelance_job');
         redirect('freelance/jobs/create');
       }
     }
@@ -481,7 +496,10 @@ class Jobs extends CI_Controller {
       $this->job->read( $cookie_job->id );
 
       if( $this->job->deleted )
+      {
         $this->job->clear();
+        expire_fr_cookie( 'htw_freelance_job' );
+      }
 
       // If there actually is a job that corresponds to their cookies, then display a message ...
       if( $this->job->exists() and !$step and !$clear_cookie )
@@ -1033,11 +1051,7 @@ class Jobs extends CI_Controller {
       if($this->input->post('cookie_name'))
         $job_cookie_name = $this->input->post('cookie_name');
 
-      $job_cookie_expire = 0;
-      $cookie_object = new stdClass();
-      $cookie_object->id = 0;
-      $job_cookie = pre_ci_encode_encrypt_object( $cookie_object );
-      $res = setcookie($job_cookie_name, $job_cookie, time() + $job_cookie_expire, '/');
+      expire_fr_cookie( $job_cookie_name );
     }
 
     // Saving user's contact info if necessary
