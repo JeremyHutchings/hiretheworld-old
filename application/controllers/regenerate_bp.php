@@ -372,6 +372,28 @@ class Regenerate_BP extends CI_Controller
       SELECT user_id FROM bp_freelancer;
     ', 'PRIMARY KEY (user_id)');
 
+    // number of entries before winning
+    $this->createTable('bp_entries_before_winner', '
+      SELECT e.designer_id AS user_id, COUNT(*) AS count
+
+      FROM dt_entries AS e
+      INNER JOIN
+      (
+        SELECT
+          e.designer_id AS user_id,
+          MIN(entry_id) AS entry_id
+
+        FROM dt_projects_winners AS w
+        INNER JOIN dt_entries AS e ON w.entry_id = e.id
+        INNER JOIN users AS u ON e.designer_id = u.id
+        INNER JOIN projects AS p ON e.project_id = p.project_job_id AND p.project_type = 2 AND p.project_fraud = 0
+        WHERE e.deleted = 0 AND u.private = 0 AND u.banned = 0 AND u.exclude_from_analytics = 0
+        GROUP BY e.designer_id
+      ) AS t ON e.designer_id = t.user_id AND e.id <= t.entry_id
+
+      GROUP BY e.designer_id;
+    ', 'PRIMARY KEY (user_id)');
+
     // freelancer stats
     $this->createTable('bp_freelancer_stats', '
       SELECT
@@ -405,7 +427,16 @@ class Regenerate_BP extends CI_Controller
           WHEN winners.mdate IS NULL THEN ABS(TIMESTAMPDIFF(SECOND, freelancer.registration_date, worked.mdate))
           WHEN worked.mdate IS NULL THEN ABS(TIMESTAMPDIFF(SECOND, freelancer.registration_date, winners.mdate))
           ELSE ABS(TIMESTAMPDIFF(SECOND, freelancer.registration_date, LEAST(winners.mdate, worked.mdate)))
-        END AS time_to_worked
+        END AS time_to_worked,
+        CASE
+          WHEN winners.mdate IS NULL THEN NULL
+          ELSE ABS(TIMESTAMPDIFF(SECOND, freelancer.registration_date, winners.mdate))
+        END AS time_to_won,
+        entries_before_winner.count AS entries_before_winner,
+        CASE
+          WHEN entered.count IS NULL OR winners.count IS NULL THEN NULL
+          ELSE entered.count / winners.count
+        END AS entries_per_winner
 
       FROM bp_freelancers AS freelancers
       LEFT JOIN bp_winners AS winners ON freelancers.user_id = winners.user_id
@@ -413,6 +444,7 @@ class Regenerate_BP extends CI_Controller
       LEFT JOIN bp_applicants AS applicants ON freelancers.user_id = applicants.user_id
       LEFT JOIN bp_worked AS worked ON freelancers.user_id = worked.user_id
       LEFT JOIN bp_invited AS invited ON freelancers.user_id = invited.user_id
+      LEFT JOIN bp_entries_before_winner AS entries_before_winner ON freelancers.user_id = entries_before_winner.user_id
       LEFT JOIN users AS freelancer ON freelancers.user_id = freelancer.id;
     ', 'PRIMARY KEY (user_id)');
 
@@ -434,6 +466,9 @@ class Regenerate_BP extends CI_Controller
       'invited_count',
       'time_to_entered',
       'time_to_worked',
+      'time_to_won',
+      'entries_before_winner',
+      'entries_per_winner',
     ));
 
     // employers
