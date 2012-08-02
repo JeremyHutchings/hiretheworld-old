@@ -3335,7 +3335,7 @@ class HTW_User extends BaseModel
     }
   }
 
-  public function getUserSystemMessage($message)
+  public function getUserSystemMessage($message, $action = null)
   {
     if( !$this->exists() ) return false;
 
@@ -3348,7 +3348,14 @@ class HTW_User extends BaseModel
     else
       $message_id = $message;
 
-    return $this->db->select('*')->where(array('message_id' => $message_id, 'user_id' => $this->id))->limit(1)->order_by('id DESC')->get('users_system_messages')->row();
+    if (isset($action))
+    {
+      if( !is_numeric($action) ) $action_id = SystemMessage::$_ACTIONS[$action];
+      else $action_id = $action;
+      $this->db->where('action_id', $action_id);
+    }
+
+    return $this->db->select('*')->where(array('message_id' => $message_id, 'user_id' => $this->id))->limit(1)->order_by('date DESC')->get('users_system_messages')->row();
   }
 
   /**

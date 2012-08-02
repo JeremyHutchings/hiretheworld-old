@@ -59,42 +59,6 @@
       </div>
     <? endif ?>
 
-    <div class="span-24 did-you-know">
-      <h2>Did you know?</h2>
-      <h3>Our clients use design contests for all of their graphic design needs, including:</h3>
-      <table class="span-24">
-        </tbody>
-          <tr>
-            <td id="logo-design">
-              <a href="<?= site_url('logo-design') ?>"><b>Logo Design</b><img src="<?= site_url('mkt/images/how-it-works/did-you-know/did-you-know-logo.png') ?>" /></a>
-            </td>
-            <td id="web-design">
-              <a href="<?= site_url('website-design') ?>"><b>Website Design</b><img src="<?= site_url('mkt/images/how-it-works/did-you-know/did-you-know-web.png') ?>" /></a>
-            </td>
-            <td id="stationery-design">
-              <a href="<?= site_url('stationery-design') ?>"><b>Stationery Design</b><img src="<?= site_url('mkt/images/how-it-works/did-you-know/did-you-know-stationery.png') ?>" /></a>
-            </td>
-          </tr>
-          <tr class="bottom">
-            <td id="book-cover-design">
-              <a href="<?= site_url('book-cover-design') ?>"><b>Book Cover Design</b><img src="<?= site_url('mkt/images/how-it-works/did-you-know/did-you-know-book.png') ?>" /></a>
-            </td>
-            <td id="print-design">
-              <a href="<?= site_url('print-design') ?>"><b>Print Design</b><img src="<?= site_url('mkt/images/how-it-works/did-you-know/did-you-know-print.png') ?>" /></a>
-            </td>
-            <td id="packaging-design">
-              <a href="<?= site_url('packaging-design') ?>"><b>Packaging Design</b><img src="<?= site_url('mkt/images/how-it-works/did-you-know/did-you-know-packaging.png') ?>" /></a>
-            </td>
-          </tr>
-        </tbody>
-      </table>
-      <div id="other-designs">
-        <a href=<?= site_url('browse/projects/DESIGN') ?>>Banner Ad Design</a>,
-        <a href=<?= site_url('browse/projects/DESIGN') ?>>Twitter Page Design</a>,
-        <a href=<?= site_url('browse/projects/DESIGN') ?>>Clothing Design</a>,
-        <a href=<?= site_url('browse/projects/DESIGN') ?>>Button &amp; Icon Design</a>,
-        <a href=<?= site_url('browse/projects/DESIGN') ?>>and more!</a>
-      </div>
-    </div>
+    <? $this->load->view('includes/did-you-know') ?>
   </div>
 </div>
