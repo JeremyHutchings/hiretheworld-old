@@ -1002,7 +1002,7 @@ function get_assets($path)
 
     case 'landing-pages/layout-1':
       $assets['style_sheets'] = array_merge(array('HTW/did-you-know.css', 'scalable-content/mkt.css', 'landing-pages/layout-1.css'), $viewCSS);
-      $assets['scripts'] = array('');
+      $assets['scripts'] = array();
       break;
 
     case 'landing-pages/layout-2':
