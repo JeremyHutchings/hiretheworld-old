@@ -33,7 +33,7 @@
               <a id="seo-button" href="<?=site_url('landing_pages/seo_check/'.$page_id) ?>" class="action small multi-click">SEO</a>
               <a id="publish-button" href="<?=site_url('landing_pages/publish/'.$page_id) ?>" class="action small multi-click"><?=$published == 0 ? 'Publish' : 'Unpublish' ?></a>
               <? if($published == 1): ?>
-                <a id="view-button" href="<?=site_url('landing_pages/view/'.$page_url) ?>" class="action small multi-click" target="_blank">View</a>
+                <a id="view-button" href="<?=site_url('design/'.$page_url) ?>" class="action small multi-click" target="_blank">View</a>
               <? endif ?>
             <? endif ?>
           <? endif ?>
