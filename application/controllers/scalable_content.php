@@ -92,8 +92,8 @@ class Scalable_content extends CI_Controller {
 
     $data['view'] = 'scalable-content/contest-page';
     $data['assets'] = get_assets('scalable-content/contestPage');
-    $data['page_title'] = $data['category'].' Design Made Easy!';
-    $data['page_description'] = 'World&#8217;s best logo, website, T-shirt and other creative contests. Hire the World for all your design needs!';
+    $data['page_title'] = (empty($data['niche']) ? '' : ucwords($data['niche']).' ').(empty($data['type']) ? '' : ucwords($data['type']).' ').'Design'.(empty($data['geographic']) ? '' : ' in '.ucwords($data['geographic']));
+    $data['page_description'] = 'Need a '.(empty($data['niche']) ? '' : ucwords($data['niche']).' ').'logo, website or graphic design? HiretheWorld is the #1 solution for affordable '.$data['page_title'].'! Money back guarantee!';
     $this->load->view('includes/main', $data);
   }
 
