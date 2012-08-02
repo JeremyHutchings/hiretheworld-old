@@ -1,0 +1,130 @@
+.congrats
+{
+  background: #E9F7FD;
+  padding: 20px;
+  border-radius: 15px;
+  -moz-border-radius: 15px;
+  -webkit-border-radius: 15px;
+  -khtml-border-radius: 15px;
+  text-align: center;
+}
+
+.congrats p
+{
+  font-size: 16px;
+  line-height: 1.5em;
+  color: #242424;
+  text-align: left;
+  padding: 25px;
+  margin-top: 10px;
+}
+
+.promo
+{
+  width: 330px;
+}
+
+.promo .coupon
+{
+  border: 5px dashed #0978BE;
+  padding: 10px;
+  background: #fff;
+}
+
+.promo h3
+{
+  text-align: center;
+  margin: 0 auto;
+  width: 100%;
+  display: block;
+}
+
+.promo .code
+{
+  text-align: center;
+  margin: 5px auto;
+  font-size: 14px;
+}
+
+.promo .blue-txt
+{
+  color: #0978BE;
+}
+
+.promo .code-note
+{
+  padding: 5px 15px;
+
+}
+
+.congrats h2.title
+{
+  text-align: left;
+  font-weight: bold;
+  margin-bottom: 5px;
+  margin-top: 0 !important;
+  color: #068CD0;
+  line-height: 1;
+  background: url('/application/images/icon/heart_18x18.png') no-repeat left;
+  padding-left: 25px;
+  padding-top: 2px;
+}
+
+
+.congrats .divider
+{
+  background: #068CD0;
+  height: 2px;
+  margin: 50px auto 10px auto;
+  text-align: center;
+  position: relative;
+}
+
+
+.congrats .divider span
+{
+  position: absolute;
+  left: 50%;
+  top: 0;
+  margin-top: -10px;
+  margin-left: -50px;
+  background: #E9F7FD;
+  font-size: 16px;
+  width: 100px;
+  height: 20px;
+}
+
+.congrats .owner-info
+{
+  font-size: 16px;
+  float: left;
+  clear: both;
+  text-align: left;
+  margin: 10px 0;
+}
+
+.congrats .project-images
+{
+  float: left;
+  width: 100%;
+}
+
+.congrats .project-images img
+{
+  display: inline;
+  width: 200px;
+  height: 200px;
+}
+
+.congrats .image-divider
+{
+  width: 50px;
+  height: 5px;
+  background: #068CD0;
+  display: inline-block;
+}
+
+.congrats .cnt-btn
+{
+  margin-top: 20px;
+}

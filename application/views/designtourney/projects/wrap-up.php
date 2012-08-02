@@ -223,6 +223,11 @@
                       <a href="<?= $projectWinner->entry()->contract()->link() ?>">Download Contract</a>
                     </div>
                     <div class="span-22 align-right prepend-top last">
+                      <a href="<?= profileLink($projectWinner->entry()->designer(), '#hire-me') ?>" class="action">
+                        Hire <?= $projectWinner->entry()->designer()->_html->displayName() ?> For More Work!
+                      </a>
+                      <br />
+                      <br />
                       <a href="<?= site_url('designtourney/projects/new') ?>" class="action">
                         Start a New Contest
                       </a>
