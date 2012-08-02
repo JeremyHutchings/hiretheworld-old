@@ -54,13 +54,13 @@ class WithdrawalMethod extends BaseModel
   /** @var static {array} array */
   static $_TYPES = array(
     1 => array(
-      'name'=>'PayPal', 'fee'=>0, 'type'=>1,
+      'name'=>'PayPal (Free)', 'fee'=>0, 'type'=>1,
       'credentials' => array(
         array('field' => 'credential1', 'label' => 'Registered Email Address:', 'validation' => 'email')
       )
     ),
     2 => array(
-      'name'=>'Payoneer', 'fee'=>0, 'type'=>2,
+      'name'=>'Payoneer (Free)', 'fee'=>0, 'type'=>2,
       'credentials' => array(
         array('field' => 'credential1', 'label' => 'Registered email address:', 'validation' => 'email'),
         array('field' => 'credential2', 'label' => 'Last 4 digits of your Payoneer Card:', 'validation' => 'digits', 'attributes'=>array('maxlength' => 4))
@@ -74,7 +74,7 @@ class WithdrawalMethod extends BaseModel
       )
     ),
     4 => array(
-      'name'=>'Mailed Cheque - US Only', 'fee'=>0, 'type'=>4,
+      'name'=>'Mailed Cheque - US Only (Free)', 'fee'=>0, 'type'=>4,
       'credentials' => array(
         array('field' => 'credential1', 'label' => 'First and Last Name:'),
         array('field' => 'credential2', 'label' => 'Street Address:'),
@@ -84,7 +84,7 @@ class WithdrawalMethod extends BaseModel
       )
     ),
     5 => array(
-      'name'=>'Email Money Transfer - Canada Only', 'fee'=>0, 'type'=>5,
+      'name'=>'Email Money Transfer - Canada Only (Free)', 'fee'=>0, 'type'=>5,
       'credentials' => array(
         array('field' => 'credential1', 'label' => 'Email Address:'),
       )
