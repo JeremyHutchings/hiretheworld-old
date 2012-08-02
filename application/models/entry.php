@@ -93,6 +93,7 @@ class Entry extends BaseProject
     $this->_project_type = 102; // arbitrary number
     $this->_project_field_status = '';
     $this->_project_field_deleted = '';
+    $this->_project_field_freelancer_id = 'designer_id';
     $this->_project_field_name = 'number';
   }
 
@@ -665,6 +666,16 @@ class Entry extends BaseProject
   public function project_get_owner_id()
   {
     return $this->project()->owner_id;
+  }
+
+  /**
+   * See superclass documentation.
+   *
+   * @return  int
+   */
+  public function project_get_parent_id()
+  {
+    return $this->project()->project_get_project_id();
   }
 
   /**
