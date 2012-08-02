@@ -715,6 +715,29 @@ class Project extends BaseProject
 
   }
 
+  public function exampleWrapupProjects($limit = 5)
+  {
+    $employer_ids = $this->db->query("
+      SELECT user_id from bp_employer_stats
+      where c_count > 1
+      order by rand()
+      limit {$limit}
+    ")->result();
+
+    $employer_ids = extract_subelements_from_array($employer_ids, 'user_id');
+
+
+    $contests = $this->db->where('owner_id IN('. implode(',', $employer_ids) . ')')->order_by('start_date ASC')->get('dt_projects')->result();
+    $ordered_contests = array();
+
+    foreach($contests as $contest)
+    {
+      $ordered_contests[$contest->owner_id][] = $contest;
+    }
+
+    return $ordered_contests;
+  }
+
   /**
    * Returns the number of example completed projects of the types given
    *

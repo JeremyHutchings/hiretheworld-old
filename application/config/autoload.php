@@ -54,6 +54,10 @@ $autoload['packages'] = array();
 
 $autoload['libraries'] = array('session','history','database','facebook','config','carabiner');
 
+if(ENVIRONMENT == 'local')
+  $autoload['libraries'][] = 'HTW_Debug';
+
+
 /*
 | -------------------------------------------------------------------
 |  Auto-load Helper Files
@@ -64,7 +68,6 @@ $autoload['libraries'] = array('session','history','database','facebook','config
 */
 
 $autoload['helper'] = array('url', 'asset', 'number', 'string', 'date', 'zenhelp', 'share', 'profilelink', 'array');
-
 
 /*
 | -------------------------------------------------------------------

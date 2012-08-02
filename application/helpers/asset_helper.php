@@ -155,6 +155,11 @@ function get_assets($path)
       $assets['scripts'] = array('jquery/rating.js', 'designtourney/projects/view.js', 'designtourney/projects/wrap-up.js', 'jquery/modal.js', 'jquery/timeago.js', 'designtourney/projects/comments.js',  'HTW/expander.js', 'designtourney/projects/contest-brief.js');
       $assets['category'] = 'projects';
       break;
+    case 'projects/congrats':
+      $assets['style_sheets'] = array('HTW/tooltip.css', 'HTW/headers.css', 'designtourney/congrats.css', 'HTW/icons.css', 'designtourney/header.css');
+      $assets['scripts'] = array('designtourney/projects/view.js', 'designtourney/projects/congrats.js');
+      $assets['category'] = 'projects';
+      break;
     case 'projects/mine':
       $assets['style_sheets'] = array_merge($listCSS, array('HTW/contests-vs-freelance.css'));
       $assets['category'] = 'mine';
