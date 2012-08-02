@@ -942,11 +942,17 @@ class Project extends BaseProject
     $winners_selected = $this->winnersSelected();
     $sort_sql =
       array(
-        'mkt'      => 'isWinner desc, dt_entries.winner_rank asc, dt_projects_winners.prize_rank asc, dt_entries.deleted asc, dt_entries.withdrawn asc, dt_entries.rating desc, dt_entries.position asc',
-        'rating'   => 'isWinner desc, dt_projects_winners.prize_rank asc, dt_entries.deleted asc, dt_entries.withdrawn asc, dt_entries.rating desc, dt_entries.position asc',
-        'number'   => 'dt_entries.deleted asc, dt_entries.withdrawn asc, dt_entries.number asc',
-        'newest'   => 'dt_entries.deleted asc, dt_entries.withdrawn asc, dt_entries.date desc',
-        'feedback' => 'dt_entries.deleted asc, dt_entries.withdrawn asc, total desc',
+        'mkt'          => 'isWinner desc, dt_entries.winner_rank asc, dt_projects_winners.prize_rank asc, dt_entries.deleted asc, dt_entries.withdrawn asc, dt_entries.rating desc, dt_entries.position asc',
+        'rating'       => 'isWinner desc, dt_projects_winners.prize_rank asc, dt_entries.deleted asc, dt_entries.withdrawn asc, dt_entries.rating desc, dt_entries.position asc',
+        'number'       => 'dt_entries.deleted asc, dt_entries.withdrawn asc, dt_entries.number asc',
+        'newest'       => 'dt_entries.deleted asc, dt_entries.withdrawn asc, dt_entries.date desc',
+        'feedback'     => 'dt_entries.deleted asc, dt_entries.withdrawn asc, total desc',
+        'dj_public'    => '(dt_entries.public_rate_total / dt_entries.public_rate_num) DESC',
+        'dj_friend'    => '(dt_entries.friends_rate_total / dt_entries.friends_rate_num) DESC',
+        'dj_designers' => '(dt_entries.designers_rate_total / dt_entries.designers_rate_num) DESC',
+        'dj'           => '(
+            (dt_entries.designers_rate_total + dt_entries.public_rate_total + dt_entries.friends_rate_total)
+            / (dt_entries.designers_rate_num + dt_entries.public_rate_num + dt_entries.friends_rate_num)) DESC',
       );
     if ( !isset($user) )
     {
