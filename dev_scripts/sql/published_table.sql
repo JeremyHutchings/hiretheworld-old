@@ -1,0 +1,1 @@
+ALTER TABLE `mkt_metadata_niche_landing_pages` ADD COLUMN `published_layout` VARCHAR(45) NULL, ADD COLUMN `published_page_config` TEXT NULL AFTER `published_layout`, ADD COLUMN `published_page_text` TEXT NULL AFTER `published_page_config`;

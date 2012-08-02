@@ -97,6 +97,8 @@ class HTW_User extends BaseModel
   var $referral_limit;
   /** @var int */
   var $zoho_id;
+  /** $var bool */
+  var $exclude_from_analytics;
 
 
   /**#@-*/
@@ -5681,5 +5683,18 @@ class HTW_User extends BaseModel
       return $contestTime;
     else
       return $freelanceTime;
+  }
+
+  /**
+  * Determines permissions for landing page editor, either admin, or having a confirmed htw email and the exclude from analytics flag
+  *
+  **/
+  public function isEditor()
+  {
+    if($this->isAdministrator())
+      return true;
+
+    if(preg_match('/@hiretheworld.com$/i', $this->email_address) && $this->confirmed && $this->exclude_from_analytics)
+      return true;
   }
 }
