@@ -7,3 +7,15 @@
   float: none;
   clear: both;
 }
+
+#other_thumbs
+{
+  background: #bbb;
+  height: 150px;
+
+}
+
+.jTscroller img.thumb
+{
+  width: 100px;
+}

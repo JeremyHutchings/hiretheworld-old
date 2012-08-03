@@ -1,6 +1,11 @@
 <div id="content" itemscope="itemscope" itemType="http://schema.org/CreativeWork" >
   <div id="entry-page" class="container">
     <? $this->load->view('projects/header') ?>
+    <?
+      $ci =& get_instance();
+      $thumb = $ci->load->model_temp('entry');
+      $dtuser = $ci->load->model_temp('dt_user')
+      ?>
     <? if( $this->auth_user->loggedIn() || empty( $og_title ) ): ?>
       <h2>
         <span itemprop="genre"><?= $entry->project()->projectType()->_html->name ?> Design </span> by
@@ -27,6 +32,24 @@
     <? endif ?>
     <div class = "span-24">
       <img itemprop="image" src="<?= $entry->file()->link() ?>" alt="<?= $entry->project()->winnersSelected() ? $ratingDescription.' by '.$entry->designer()->_html->user_name : 'Entry' ?>" class="prepend-top append-bottom entry hidden" />
+    </div>
+
+    <div id="tS2" class="jThumbnailScroller">
+      <div class="jTscrollerContainer">
+        <div class="jTscroller">
+          <?
+            $dtuser->load($entry->designer());
+            $entrylist = $entry->project()->entries(null, null, "designer_id = ".$entry->designer()->id." AND withdrawn = 0 AND old_withdrawn = 0");
+            foreach ($entrylist as $item):
+              $thumb->load($item); ?>
+              <? if ($thumb->id == $entry->id): ?>
+                <a class="current" href="<?= createEntryURL($thumb) ?>"><img itemprop="image" class="thumb" src="<?= $thumb->file()->thumb() ?>" /></a>
+              <? else: ?>
+                <a href="<?= createEntryURL($thumb) ?>"><img itemprop="image" class="thumb" src="<?= $thumb->file()->thumb() ?>" /></a>
+              <? endif ?>
+          <? endforeach ?>
+        </div>
+      </div>
     </div>
 
     <? if($this->auth_user->loggedIn() and !empty($entry->description) || empty($og_description)): ?>
