@@ -23,7 +23,7 @@
       </div>
 
       <div class="append-bottom span-13 append-10">
-        <?= form_label('What Industry are you in?', 'industries') ?>
+        <?= form_label('What Industry is your organization in?', 'industries') ?>
         <?= zenhelp('industries', ' Chose one or more industry or business areas. This helps designers find your contest - and points them in the right direction when designing.') ?>
         <? $project_industries = extract_subelements_from_array($project->industries(), 'niche_name') ?>
         <?= form_hidden('project_industries', json_encode($project_industries)) ?>
