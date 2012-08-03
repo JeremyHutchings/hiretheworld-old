@@ -100,7 +100,8 @@ class Blog_Integration extends CI_Controller {
     $json->footer = $this->load->view('includes/bottom', $data, true);
     $json->css = $this->load->view('includes/css', $data, true);
     $json->js = $this->load->view('includes/basic_javascript', $data, true);
-    $json->social_js = $this->load->view('includes/social-widgets/init', $data, true);
+    $json->social_js_init = $this->load->view('includes/social-widgets/init', $data, true);
+    $json->social_js_render = $this->load->view('includes/social-widgets/render', $data, true);
     $json->social_buttons_vert = $this->load->view('includes/social-widgets/social-widget-vert', $data, true);
     $json->social_buttons_hor = $this->load->view('includes/social-widgets/social-widget-hor', $data, true);
     $json->user_type = $data['user_type'];

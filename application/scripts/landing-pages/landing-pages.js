@@ -1,5 +1,5 @@
 function loadContestSelection() {
-  $.get($('#base_url').val() + 'admin/contest_selection/' + $('#niche_list').val() + '/' + $('#niche_type').val(), function (data) {
+  $.get($('#base_url').val() + 'landing_pages/contest_selection/' + $('#niche_list').val() + '/' + $('#niche_type').val(), function (data) {
     $('#contest-list').html(data.view);
     $('.contest_selection_checkbox').each(function (ev){
       var re = new RegExp("\\b(" + $(this).val() + ")\\b", 'g');
