@@ -102,8 +102,16 @@ class Comment extends BaseModel
    */
   public function project($project, $order_by = array('comments.date'=>'desc'))
   {
-    $this->db->join('dt_projects_comments', 'dt_projects_comments.comment_id=comments.id');
-    return $this->get( array('dt_projects_comments.project_id'=>$project->id, 'deleted'=>0), $order_by );
+    $project_id = $project->project_get_project_id();
+
+    $ci = &get_instance();
+    $ci->db
+      ->from('comments')
+      ->where('project_id', $project_id)
+      ->where('freelancer_id', null)
+      ->where('deleted', 0);
+
+    return $ci->db->get(null, $order_by);
   }
 
   /**
@@ -253,14 +261,14 @@ class Comment extends BaseModel
   }
 
    /**
-   * adds a comment's data for a design contest project into the dt_projects_comments table
+   * adds a comment's data for a design contest project
    *
    * @param object $project
    */
   public function toProject($project)
   {
+    $this->project_id = $project->project_get_project_id();
     $this->save();
-    $this->db->insert( 'dt_projects_comments', array('comment_id'=>$this->id, 'project_id'=>$project->id) );
   }
 
    /**
