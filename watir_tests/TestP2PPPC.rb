@@ -474,6 +474,11 @@ class TestP2PPPC < Test::Unit::TestCase
     assert_equal 'As mentioned above, we make magic and more magic.', $b.text_field(:name, 'question_38').value
     assert_equal 'People who like magic and more magic, as opposed to less magic.', $b.text_field(:name,'question_39').value
     assert_equal 'Im putting shit into question 41', $b.text_field(:name,'question_41').value
+
+    assert_true multiselect_selected 'industries', 'Beer'
+    assert_true multiselect_selected 'industries', 'Baby Care'
+    assert_true multiselect_selected 'industries', 'Magic'
+
     if !type.include? 'all-styles'
       assert_true $b.checkbox(:id,'style_id_4').checked?
     end

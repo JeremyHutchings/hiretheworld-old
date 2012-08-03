@@ -332,9 +332,9 @@ class Landing_pages extends CI_Controller {
     if( $this->auth_user->isEditor() )
     {
       if(is_numeric($niche))
-        $this->db->select('DISTINCT mkt_metadata_source_id', false)->where('mkt_metadata_type_id = 1')->where('mkt_metadata_niche_id', $niche)->from('mkt_metadata_all_niches');
+        $this->db->select('DISTINCT mkt_metadata_source_id', false)->join('mkt_metadata_contest', 'mkt_metadata_all_niches.mkt_metadata_source_id = mkt_metadata_contest.contest_id')->where('mkt_metadata_type_id = 1')->where('mkt_metadata_niche_id', $niche)->from('mkt_metadata_all_niches');
       else
-        $this->db->select('DISTINCT mkt_metadata_source_id', false)->where('mkt_metadata_type_id = 1')->from('mkt_metadata_all_niches');
+        $this->db->select('DISTINCT mkt_metadata_source_id', false)->join('mkt_metadata_contest', 'mkt_metadata_all_niches.mkt_metadata_source_id = mkt_metadata_contest.contest_id')->where('mkt_metadata_type_id = 1')->from('mkt_metadata_all_niches');
       if(is_numeric($type))
         $this->db->join('dt_projects', 'mkt_metadata_source_id = dt_projects.id')->where('project_type_id', $type);
 

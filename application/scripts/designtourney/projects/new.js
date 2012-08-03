@@ -433,6 +433,10 @@ function changeBudgetType(type)
 
 $(function()
 {
+  $('#industries').chosen({add_new_options: true}).change(function (ev) {
+    saveBrief();
+  });
+
   $('form').find('input, select, textarea').blur(function() {
     $(this).prevAll('label:first').removeClass('focused');
     // force 'eager' validation by calling validate element programmatically when:

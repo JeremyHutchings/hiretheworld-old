@@ -3015,4 +3015,60 @@ class Project extends BaseProject
     return $this->db->select('seo_keywords.id, seo_keywords.text')->join('seo_keywords', 'seo_parents.keyword_id = seo_keywords.id')->where(array('seo_parents.parent_id' => $this->id, 'seo_parents.parent_type' => 2, 'seo_keywords.blacklisted' => '0'))->limit($limit)->get('seo_parents')->result();
   }
 
+  /**
+  * industries
+  * returns the list of industries from the database for this job
+  *
+  * @return array of industries
+  */
+  public function industries()
+  {
+    return $this->db->join('mkt_metadata_niches', 'mkt_metadata_niche_id = mkt_metadata_niches.id')->where_in('niche_type', array(1, 2))->where(array('mkt_metadata_source_id' => $this->id, 'mkt_metadata_type_id' => 1))->get('mkt_metadata_all_niches')->result();
+  }
+
+  /**
+   * Saves any new industries from $industries to the niche db table.
+   *
+   * @param string $industries
+   */
+  public function saveIndustries($industries)
+  {
+    $this->db->delete('mkt_metadata_all_niches', array('mkt_metadata_source_id'=>$this->id, 'mkt_metadata_type_id' => 1));
+    if( count($industries) > 0 )
+    {
+      $ci = &get_instance();
+      $ci->load->model('skill', 'skill', true);
+      $addedIndustries = array();
+
+      foreach( $industries as $industry )
+      {
+        $industry = trim($industry);
+
+        if( $industry != '' && !in_array($industry, $addedIndustries))
+        {
+          $existingIndustry = $this->db->where('niche_url', Skill::generateURL($industry))->where_in('niche_type', array(1,2))->get('mkt_metadata_niches')->row();
+
+          if(!empty($existingIndustry->id))
+          {
+            $industry_id = $existingIndustry->id;
+          }
+          else
+          {
+            $this->db->insert('mkt_metadata_niches', array('niche_name' => $industry, 'niche_type' => 2, 'niche_url' => Skill::generateURL($industry), 'category_id' => 25));
+            $industry_id = $this->db->insert_id();
+          }
+
+          if(!empty($industry_id))
+          {
+            $this->db->insert('mkt_metadata_all_niches', array('mkt_metadata_source_id'=>$this->id, 'mkt_metadata_niche_id'=>$industry_id, 'mkt_metadata_type_id' => 1));
+            $addedIndustries[] = $industry;
+          }
+        }
+      }
+
+      //Free memory
+      unset($addedIndustries);
+    }
+  }
+
 }

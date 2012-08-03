@@ -4,6 +4,10 @@ module PathToPaymentFormHelper
       $b.text_field(:name, 'organization_name').set('Magic/More Magic')
       $b.text_field(:name, 'question_38').set('As mentioned above, we make magic and more magic.')
       $b.text_field(:name, 'question_39').set('People who like magic and more magic, as opposed to less magic.')
+      auto_complete 'industries', 'Baby Care'
+      auto_complete 'industries', 'beer'
+      auto_complete 'industries', 'Magic'
+
       $b.link(:id=> 'show-more').click
       $b.text_field(:name, 'question_41').set('Im putting shit into question 41')
       $b.text_field(:name, 'question_45').set('Im putting shit into question 45')
