@@ -33,7 +33,6 @@
           <?= form_label( $ex_web->question_text, $ex_web->id ); ?>
           <?= form_input( array('name'=>'question_'.$ex_web->id,'id'=>$ex_web->id, 'class'=>'project_field contest_question jesusbig','value'=>$project->getAnswer( $ex_web->id ), 'maxlength'=>$ex_web->max_length) ) ?>
         </div>
-        <hr />
       <? endif ?>
       <? if ( strtolower( $project_type->name ) == 'logo' ): ?>
       <div class="logo-style span-24 append-bottom">
@@ -69,8 +68,8 @@
           <? endforeach ?>
         </div>
       </div>
-      <hr/>
       <? endif ?>
+      <hr />
       <div class="span-18 append-13 values append-bottom">
         <h3> What values should your <?= strtolower( $project_type->name ) ?> communicate </h3>
         <?= zenhelp('values', 'Click and drag the sliders to indicate what values you\'d like in your design.') ?>

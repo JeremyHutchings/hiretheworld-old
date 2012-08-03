@@ -1,0 +1,40 @@
+#landing-editor #menu {
+  background: white;
+  position:fixed;
+  height:13%;
+  width:100%;
+  left:0px;
+  top:50px;
+  box-shadow: 0px 5px 5px #888;
+  z-index: 90;
+}
+
+#landing-editor #menu #controls {
+  width: 950px;
+  margin: 5px auto;
+}
+
+#landing-editor #menu.floating {
+  top:0px;
+}
+
+#landing-editor #page-container {
+  margin-top: 13%;
+}
+
+#controls label {
+  display:inline-block;
+  min-width:100px;
+}
+
+#controls select {
+  min-width:170px;
+}
+
+#controls input {
+  max-width:170px;
+}
+
+#controls .action {
+  margin-bottom:5px;
+}
