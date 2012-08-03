@@ -7,7 +7,12 @@
  * @package Application
  * @subpackage Models
  */
-class Entry extends BaseModel
+
+// project model depends on the BaseProject model
+$ci = &get_instance();
+$ci->load->model_only('BaseProject');
+
+class Entry extends BaseProject
 {
   // db attributes;
   /** @var integer dt_entries id */
@@ -71,8 +76,6 @@ class Entry extends BaseModel
   static $_PER_PAGE = 40;
   /** @var static integer */
   static $_PER_PAGE_CLOSED = 12;  // for closed contests
-  /** @var static array */
-  static $_SITES = array('hiretheworld'=>1, 'designtourney'=>2, 'freelance'=>3);
 
   // Voting types assigned to each vote
   public static $_VOTE_TYPES = array(
@@ -86,6 +89,12 @@ class Entry extends BaseModel
   {
     parent::__construct();
     $this->_table = 'dt_entries';
+
+    $this->_project_type = 102; // arbitrary number
+    $this->_project_field_status = '';
+    $this->_project_field_deleted = '';
+    $this->_project_field_freelancer_id = 'designer_id';
+    $this->_project_field_name = 'number';
   }
 
   /**
@@ -613,6 +622,108 @@ class Entry extends BaseModel
     return $entry;
   }
 
+  /****************************************************************
+   * BaseProject FUNCTIONALITY
+   ****************************************************************/
+
+  /**
+   * See superclass documentation.
+   *
+   * @return int
+   */
+  public function project_get_visible()
+  {
+    // entries should never be visible in browse
+    return 0;
+  }
+
+  /**
+   * return deleted flag
+   *
+   * @return int (0|1)
+   */
+  public function project_get_deleted()
+  {
+    return ($this->deleted || $this->withdrawn || $this->old_withdrawn) ? 1 : 0;
+  }
+
+  /**
+   * See superclass documentation.
+   *
+   * @return int
+   */
+  public function project_get_global_status()
+  {
+    // status is not currently used
+    return 0;
+  }
+
+  /**
+   * See superclass documentation.
+   *
+   * @return  int
+   */
+  public function project_get_owner_id()
+  {
+    return $this->project()->owner_id;
+  }
+
+  /**
+   * See superclass documentation.
+   *
+   * @return  int
+   */
+  public function project_get_parent_id()
+  {
+    return $this->project()->project_get_project_id();
+  }
+
+  /**
+   * See superclass documentation.
+   *
+   * @return date
+   */
+  public function project_get_date()
+  {
+    return $this->date;
+  }
+
+  /**
+   * See superclass documentation.
+   *
+   * @return int
+   */
+  public function project_get_amount()
+  {
+    // amount is currently not used
+    return 0;
+  }
+
+  /**
+   * See superclass documentation.
+   *
+   * @return int
+   */
+  public function project_get_total()
+  {
+    // total is currently not used
+    return 0;
+  }
+
+  /**
+   * See superclass documentation.
+   *
+   * @return int
+   */
+  public function project_get_entries()
+  {
+    // number of entries is always 1
+    return 1;
+  }
+
+  /****************************************************************
+   * BACK-END VALIDATION
+   ****************************************************************/
   public function validateChild()
   {
     $valid = true;

@@ -48,6 +48,10 @@ abstract class BaseProject extends BaseModel
   /** @var integer */
   protected $_project_owner_id;
   /** @var integer */
+  protected $_project_freelancer_id;
+  /** @var integer */
+  protected $_project_parent_id;
+  /** @var integer */
   protected $_project_status;
   /** @var string */
   protected $_project_name;
@@ -80,6 +84,10 @@ abstract class BaseProject extends BaseModel
   protected $_project_field_job_id = 'id';
   /** @var string */
   protected $_project_field_owner_id = 'owner_id';
+  /** @var string */
+  protected $_project_field_freelancer_id = '';
+  /** @var string */
+  protected $_project_field_parent_id = '';
   /** @var string */
   protected $_project_field_status = 'status';
   /** @var string */
@@ -215,6 +223,8 @@ abstract class BaseProject extends BaseModel
     }
 
     $this->_project_owner_id = $this->project_get_owner_id();
+    $this->_project_freelancer_id = $this->project_get_freelancer_id();
+    $this->_project_parent_id = $this->project_get_parent_id();
 
     if ($this->_project_field_status !== '')
     {
@@ -442,7 +452,29 @@ abstract class BaseProject extends BaseModel
    */
   public function project_get_owner_id()
   {
-    return ($this->_project_field_owner_id !== '') ? $this->{$this->_project_field_owner_id} : 0;
+    return ($this->_project_field_owner_id !== '') ? $this->{$this->_project_field_owner_id} : null;
+  }
+
+  /**
+   * return freelancer id
+   * (only for design entries and freelance assignments)
+   *
+   * @return int
+   */
+  public function project_get_freelancer_id()
+  {
+    return ($this->_project_field_freelancer_id !== '') ? $this->{$this->_project_field_freelancer_id} : null;
+  }
+
+  /**
+   * return parent (project) id
+   * (only for design entries and freelance assignments)
+   *
+   * @return int
+   */
+  public function project_get_parent_id()
+  {
+    return ($this->_project_field_parent_id !== '') ? $this->{$this->_project_field_parent_id} : null;
   }
 
   /**
@@ -975,7 +1007,7 @@ abstract class BaseProject extends BaseModel
       $ci->load->library('zoho');
       $ci->zoho->update_potential($systemproject->project_zoho_id, $options);
 
-      if($systemproject->project_global_status >= 8) 
+      if($systemproject->project_global_status >= 8)
       {
         $systemproject->project_zoho_closed = 1;
         return $systemproject->save_project();

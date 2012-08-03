@@ -124,6 +124,7 @@ class Assignment extends BaseProject
     $this->_project_type = 101; // arbitrary number
     $this->_project_field_status = '';
     $this->_project_field_deleted = '';
+    $this->_project_field_freelancer_id = 'provider_id';
     $this->_project_field_name = '';
   }
 
@@ -314,17 +315,6 @@ class Assignment extends BaseProject
   {
     return $this->getRelatedModel('fr_user', 'provider_id');
   }
-
-  /**
-   * See superclass documentation.
-   *
-   * @return int
-   */
-  public function project_get_subcategory_id()
-  {
-    return $this->job()->category_id;
-  }
-
 
   /**
    * returns an instance of the user model object for the assignment's owner
@@ -1503,6 +1493,17 @@ class Assignment extends BaseProject
   /****************************************************************
    * BaseProject FUNCTIONALITY
    ****************************************************************/
+
+  /**
+   * See superclass documentation.
+   *
+   * @return int
+   */
+  public function project_get_subcategory_id()
+  {
+    return $this->job()->category_id;
+  }
+
   /**
    * See superclass documentation.
    *
@@ -1541,6 +1542,16 @@ class Assignment extends BaseProject
   public function project_get_owner_id()
   {
     return $this->owner()->id;
+  }
+
+  /**
+   * See superclass documentation.
+   *
+   * @return  int
+   */
+  public function project_get_parent_id()
+  {
+    return $this->job()->project_get_project_id();
   }
 
   /**
@@ -1588,7 +1599,8 @@ class Assignment extends BaseProject
   }
 
   /****************************************************************
-    BACK-END VALIDATION */
+   * BACK-END VALIDATION
+   ****************************************************************/
   public function validateChild()
   {
     $valid = true;
