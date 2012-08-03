@@ -30,6 +30,45 @@ function removeAddon(el)
                    .siblings('.text').html('ADD');
 }
 
+function reCalculate()
+{
+
+  var previous_prize = $('input[name="previous_prize"]').val();
+  var new_prize = 0;
+  $('input[type="text"]','div.prize').each(function(index,element)
+  {
+    new_prize = parseFloat( $(element).val() )  + parseFloat( new_prize );
+  })
+  if( $('input[type="checkbox"]:checked','form#addons-form').length > 0  || new_prize > previous_prize )
+    $('input[type="hidden"][name="feature_selected"]').val('1');
+
+  $('form#addons-form').ajaxSubmit(
+  {
+    url: $('#base_url').val() + 'designtourney/projects/calculateAddonsPrice/' + $('input[name="project_id"]').val() + '/',
+    type: 'post',
+    dataType: 'json',
+    success: function(data)
+    {
+      if( data.success )
+      {
+        $('#subtotal').html(moneyFormat(data.amount));
+        $('#tax').html(moneyFormat(data.tax));
+        $('#total').html(moneyFormat(data.total));
+
+        if( parseInt(data.balance_credit) > 0 )
+        {
+          $('#credits').html('- ' + moneyFormat(data.balance_credit));
+          $('#credits-div').show();
+        }
+        else
+        {
+          $('#credits-div').hide();
+        }
+      }
+    }
+  });
+}
+
 
 $(function()
 {
@@ -43,14 +82,15 @@ $(function()
       if( $(this).parents('.addon-box').attr('id') == 'nda' )
         removeAddon($('#see').find('.add-btn'));
     }
-    else
+    else if( !$(this).hasClass('disabled') )
     {
       addAddon($(this), false);
 
       if( $(this).parents('.addon-box').attr('id') == 'nda' )
         addAddon($('#see').find('.add-btn'), true);
-
     }
+
+    reCalculate();
   });
 
   $('form#addons-form').validate(
@@ -94,12 +134,16 @@ $(function()
     $('div.hidden',new_prize).show();
 
     addMinPrizeWarning('#prize_' + number_of_prizes);
+
+    reCalculate();
   });
 
   $('a.remove-prize').live('click',function(ev)
   {
     ev.preventDefault();
     $(this).closest('div.prize').remove();
+
+    reCalculate();
   });
 
   //Setup Warning messages for prizes

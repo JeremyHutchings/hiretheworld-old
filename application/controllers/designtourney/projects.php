@@ -864,6 +864,99 @@ class Projects extends CI_Controller {
     }
   }
 
+  public function calculateAddonsPrice($id)
+  {
+    $this->project->read( $id );
+
+    $this->checkDeleted();
+
+    $this->checkType();
+    if( !$this->auth_user->owns($this->project) )
+    {
+      $data['success'] = false;
+    }
+    else
+    {
+      $this->load->model('paymentmethod', 'paymentMethod', true);
+      $this->load->model('country', 'country', true);
+      $this->load->model('province', 'province', true);
+      $this->load->model('ledger', 'ledger', true);
+
+      $balance_credit = Ledger::userBalance($this->auth_user->id);
+      if ( $balance_credit <= 0 ) $balance_credit = 0; // if balance_credit is over 0, that means there are credits to be applied.
+
+
+      $budgetType = $this->project->budgetType();
+      $data['features'] = $this->input->post('features');
+      $data['extend'] = $this->input->post('extend');
+      $data['prizes'] = $this->input->post('prize');
+
+      $amount = 0;
+      $tax = 0;
+      $subtotalFee = 0;
+      $newPrize = 0;
+      $prizeFee = 0;
+      $addOns = '';
+      $free_features = array();
+      if( $data['features'] )
+      {
+        foreach( $data['features'] as $feature_id )
+        {
+          $feature = $this->project->feature($feature_id);
+          if( !in_array($feature_id, $budgetType['features']) )
+          {
+            $amount += $feature['price'];
+            $tax += $this->project->taxRate() * $feature['price'];
+            $subtotalFee += $feature['price'];
+            $addOns['features'][] = array(
+              'price' => $feature['price'],
+              'name' => $feature['name'],
+              'code' => $feature['code']
+            );
+          }
+        }
+      }
+      if( $data['extend'] )
+      {
+        $amount += project::$_EXTENSION_FEE;
+        $tax += project::$_EXTENSION_FEE * $this->project->taxRate();
+        $subtotalFee += project::$_EXTENSION_FEE;
+        $addOns['extend'] = 1;
+      }
+      if( $data['prizes'] )
+      {
+        foreach( $data['prizes'] as $prize )
+        {
+          $newPrize += abs($prize); //Prevent negative numbers
+          $addOns['prizes'][] = $prize;
+        }
+        $newPrize -= $this->project->combinedPrizeAmounts();
+        $amount += $newPrize;
+        $tax += $newPrize * project::$_TOURNEY_PERCENT * $this->project->taxRate();
+        $prizeFee = $newPrize * project::$_TOURNEY_PERCENT;
+      }
+
+      $data['addons'] = $addOns;
+
+      $data['amount'] = $amount;
+      $data['balance_credit'] = min($balance_credit,$amount);
+      $data['tax'] = $tax;
+      $data['total'] = max($amount + $tax - $balance_credit, 0);
+
+      $data['subtotalFee'] = $subtotalFee;
+      $data['prizeFee'] = $prizeFee;
+      $data['newPrize'] = $newPrize;
+      $data['custom'] = json_encode($addOns);
+      $data['success'] = true;
+
+      $data['paypal_form'] = $this->setupPayPal('features', $data);
+    }
+
+
+    $data['data'] = json_encode($data);
+    $this->load->view('ajax-response', $data);
+  }
+
   public function payment($id, $addons = false)
   {
     $this->project->read( $id );

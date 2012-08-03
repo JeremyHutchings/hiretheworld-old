@@ -2,6 +2,7 @@
   <div id="content">
     <div class="container">
       <div class="span-23 prepend-top append-bottom border frame">
+        <?= form_hidden('project_id', $project->id); ?>
 
         <form id="addons-form" method="post" action="<?= site_url('designtourney/projects/payment/'.$project->id.'/true') ?>">
           <? // count if any features have been added, only show Added Features
@@ -18,7 +19,7 @@
            <? $addedFeatures++; ?>
           <? endif ?>
 
-          <? if ($addedFeatures < (count( $project->features('not-existing')))): ?>
+          <? if ($addedFeatures < (count( $project->features('not-existing'))) || 1): ?>
             <div class="span-22 prepend-top">
               <h3 class="title features">Add features</h3>
             </div>
@@ -144,9 +145,28 @@
               </div>
             </div>
           </div>
+          <hr class="prepend-top span-22"/>
+          <h2>Payment Details</h2>
+
+          <div class="amounts prepend-top">
+            <div class="span-10 amount-title">Subtotal</div>
+            <div class="span-10 amount" id="subtotal">$0.00</div>
+
+            <div class="span-10 amount-title">Tax</div>
+            <div class="span-10 amount" id="tax">$0.00</div>
+
+            <div id="credits-div" class="hidden">
+              <div class="span-10 amount-title">Existing Credits</div>
+              <div class="span-10 amount" id="credits">- $0.00</div>
+            </div>
+
+            <div class="span-10 amount-title"><strong>Total</strong></div>
+            <div class="span-10 amount" id="total">$0.00</div>
+          </div>
+
           <div class="span-22 prepnd-top-large align-right">
             <?= form_hidden('feature_selected','') ?>
-            <a href="#" class="action" id="continue">Continue</a>
+            <a href="#" class="action multi-click" id="continue">Continue</a>
           </div>
 
           <?= form_hidden('previous_prize', $project->combinedPrizeAmounts()) ?>

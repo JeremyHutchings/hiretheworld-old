@@ -4,6 +4,8 @@ function getTotalCreditCardCharge()
 {
     var fee = parseFloat($('#subtotalFee').html());
     var prize = parseFloat($('#prizeAmount').html());
+    var credits = parseFloat($('#existingCredit').html());
+
     var url = $('#base_url').val() + 'ajax/estimateTax/'+fee+'/'+prize+'/';
 
     $('.add-credit-card-form').parents('form').ajaxSubmit(
@@ -15,7 +17,7 @@ function getTotalCreditCardCharge()
         if( data.success === true && data.total)
         {
           $('span.tax').html(data.tax);
-          $('span.total').html(data.total);
+          $('span.total').html(moneFormat(data.raw_total - credits));
         }
       }
     });
