@@ -104,74 +104,6 @@ ul.links li a {
   padding: 0 0.8em 0 0;
 }
 
-.did-you-know {
-  margin-bottom: 2em;
-}
-
-.did-you-know a {
-  color: #0978be;
-  font-weight: bold;
-  text-decoration: none;
-  display: inline-block;
-}
-
-.did-you-know tbody tr:nth-child(2n) td,
-.did-you-know tbody tr.even td,
-.did-you-know td {
-  text-align: center;
-  background: none transparent;
-  display: inline-block;
-  padding: 0;
-  margin-right: 7px;
-  margin-bottom: 15px;
-}
-
-.did-you-know table {
-  margin-top: 1em;
-}
-
-.did-you-know table,
-.did-you-know tbody tr.bottom td {
-  margin-bottom: 0;
-}
-
-.did-you-know table a {
-  padding: 0;
-  border: 1px #000 solid;
-  background: #FFF;
-  width: 305px;
-  height: 230px;
-}
-.did-you-know table a b {
-  font-size: 22px;
-  background: #38302F url('/application/images/nav-bg.png') repeat-x;
-  display: block;
-  padding: 4px 0;
-  color: #fff;
-}
-.did-you-know table a img {
-  vertical-align: bottom;
-}
-.did-you-know table a:hover {
-  text-decoration: none;
-}
-
-.did-you-know h2,
-.did-you-know h3 {
-  font-weight: bold;
-  line-height: 1.2;
-  margin-bottom: 0;
-  text-align: left;
-}
-
-.did-you-know h3 {
-  margin-top: 0;
-}
-
-.did-you-know #other-designs {
-  font-size: 22px;
-}
-
 /*****************************
 *
 * Example design contest
@@ -262,10 +194,6 @@ ul.links li a {
   padding-left: 48px;
   font-size: 28px;
   font-weight: bold;
-}
-.did-you-know a:visited,
-#other-logos a.curve-arrow:visited {
-  color: #0978be;
 }
 
 #featured h2 {

@@ -169,6 +169,7 @@ $route['skills'] = "scalable_content";
 $route['design-contests/(:any)'] = "scalable_content/contestPage/$1";
 
 $route['referrals/(:num)/(:any)'] = 'referrals/referralLink/$1/$2';
+$route['design/(:any)'] = 'landing_pages/view/$1';
 
 // insert extra routes
 global $EXTRA_ROUTES;
