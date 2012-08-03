@@ -3015,13 +3015,19 @@ class Project extends BaseProject
     return $this->db->select('seo_keywords.id, seo_keywords.text')->join('seo_keywords', 'seo_parents.keyword_id = seo_keywords.id')->where(array('seo_parents.parent_id' => $this->id, 'seo_parents.parent_type' => 2, 'seo_keywords.blacklisted' => '0'))->limit($limit)->get('seo_parents')->result();
   }
 
+  /**
+  * industries
+  * returns the list of industries from the database for this job
+  *
+  * @return array of industries
+  */
   public function industries()
   {
     return $this->db->join('mkt_metadata_niches', 'mkt_metadata_niche_id = mkt_metadata_niches.id')->where_in('niche_type', array(1, 2))->where(array('mkt_metadata_source_id' => $this->id, 'mkt_metadata_type_id' => 1))->get('mkt_metadata_all_niches')->result();
   }
 
   /**
-   * Saves any new industries from $industries to the industries db table.
+   * Saves any new industries from $industries to the niche db table.
    *
    * @param string $industries
    */
