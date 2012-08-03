@@ -964,12 +964,12 @@ class Regenerate_BP extends CI_Controller
 
     // design contest public comments
     $this->createTable('bp_dt_pub_comments', '
-      SELECT f.user_id, t.project_id, COUNT(*) AS count, MAX(c.date) AS date
-      FROM dt_projects_comments AS t
-      INNER JOIN comments AS c ON t.comment_id = c.id
+      SELECT f.user_id, p.project_id, COUNT(*) AS count, MAX(c.date) AS date
+      FROM comments AS c
+      INNER JOIN projects AS p ON c.project_id = p.project_id AND p.project_type = 2 AND c.freelancer_id IS NULL
       INNER JOIN bp_freelancers AS f ON c.user_id = f.user_id
       WHERE c.deleted = 0
-      GROUP BY f.user_id, t.project_id;
+      GROUP BY f.user_id, p.project_id;
     ', 'KEY (user_id)');
 
     $this->createTable('bp_dt_pub_comment_stats', '
@@ -992,8 +992,9 @@ class Regenerate_BP extends CI_Controller
       LEFT JOIN
       (
         SELECT f.user_id, COUNT(*) AS count, SUM(dup.count) - COUNT(dup.count) AS total, MAX(c.date) AS date
-        FROM dt_projects_comments AS t
-        INNER JOIN bp_hash_comments AS c ON t.comment_id = c.id
+        FROM comments AS t
+        INNER JOIN projects AS p ON t.project_id = p.project_id AND p.project_id = 2 AND t.freelancer_id IS NULL
+        INNER JOIN bp_hash_comments AS c ON t.id = c.id
         INNER JOIN bp_freelancers AS f ON c.user_id = f.user_id
         INNER JOIN bp_duplicate_comments AS dup ON c.hash = dup.hash
         GROUP BY f.user_id

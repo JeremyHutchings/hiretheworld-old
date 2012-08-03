@@ -1203,7 +1203,7 @@ class Project extends BaseProject
    */
   public function commentsCount()
   {
-    return count($this->comments());
+    return countUserComments();
   }
 
   /*
@@ -1213,12 +1213,23 @@ class Project extends BaseProject
   * @param int $user_id
   * @return int
   */
-  public function countUserComments($user_id)
+  public function countUserComments($user_id = null)
   {
-    return $this->db->select('COUNT(*) AS cnt')
-                    ->join('comments', 'dt_projects_comments.comment_id = comments.id')
-                    ->where(array('comments.user_id' => $user_id, 'dt_projects_comments.project_id' => $this->id, 'comments.deleted' => 0))
-                    ->get('dt_projects_comments')->row()->cnt;
+    $project_id = $this->project_get_project_id();
+
+    $this->db
+      ->from('comments AS c')
+      ->join('projects AS p', 'c.project_id = p.project_id AND p.project_type = ' . SystemProject::type_id('designtourney') . ' AND p.project_deleted = 0')
+      ->where('c.freelancer_id', null)
+      ->where('c.deleted', 0)
+      ->where('c.project_id', $project_id);
+
+    if (!empty($user_id))
+    {
+      $this->db->where('c.user_id', $user_id);
+    }
+
+    return $this->db->count_all_results();
   }
 
   /**
@@ -1252,15 +1263,22 @@ class Project extends BaseProject
    */
   public function averageComments()
   {
-    return round($this->db
-    ->select('AVG(`comments_amount`) AS average_comments
-          FROM (SELECT COUNT(`dt_projects_comments`.`id`) AS comments_amount
-            FROM `dt_projects`
-              JOIN `dt_project_types` ON `dt_projects`.`project_type_id` = `dt_project_types`.`id`
-              JOIN `categories` ON `dt_project_types`.`category_id` = `categories`.`id`
-              JOIN `dt_projects_comments` ON `dt_projects_comments`.`project_id`=`dt_projects`.`id`
-                WHERE `categories`.`type` = '. $this->projectType()->category()->type .'
-                  GROUP BY `dt_projects`.`id`) AS t1')->get()->row()->average_comments);
+    $this->load->model_only('SystemProject');
+
+    $this->db
+      ->from('comments AS c')
+      ->join('projects AS p', 'c.project_id = p.project_id AND p.project_type = ' . SystemProject::type_id('designtourney') . ' AND p.project_deleted = 0')
+      ->where('c.freelancer_id', null)
+      ->where('c.deleted', 0);
+    $total_comments = $this->db->count_all_results();
+
+    $this->db
+      ->from('projects AS p')
+      ->where('p.project_type', SystemProject::type_id('designtourney'))
+      ->where('p.project_deleted', 0);
+    $total_projects = $this->db->count_all_results();
+
+    return (round($total_comments / $total_projects));
   }
 
   /**
@@ -2093,18 +2111,27 @@ class Project extends BaseProject
    */
   public function comments($deleted = 0)
   {
-    if( !isset($this->_custom_vars['_comments']) )
+    $index = '_comments_' . $this->id;
+    if(!isset($this->_custom_vars[$index]))
     {
-      $conditions = array('dt_projects_comments.project_id'=>$this->id);
-      if (empty($deleted) )
+      $project_id = $this->project_get_project_id();
+
+      $ci = &get_instance();
+      $ci->db
+        ->from('comments')
+        ->where('project_id', $project_id)
+        ->where('freelancer_id', null)
+        ->order_by('date', 'desc');
+
+      if (empty($deleted))
       {
-        $conditions['comments.deleted'] = 0;
+        $ci->db->where('deleted', 0);
       }
 
-      $this->_comments = $this->db->select('comments.*')->from('comments')->join('dt_projects_comments', 'dt_projects_comments.comment_id=comments.id')->where($conditions)->order_by('comments.date', 'desc')->get()->result();
-      $this->_custom_vars['_comments'] = true;
+      $this->_custom_vars[$index] = $this->db->get()->result();
     }
-    return $this->_comments;
+
+    return $this->_custom_vars[$index];
   }
 
   /**

@@ -76,19 +76,24 @@ class SystemProject extends BaseModel
 
   // classes associated with project type codes
   // - mapping found in config[sites] in config.php
-  //  'designtourney'   => 2,
-  //  'freelance'       => 3,
-  //  'idea_contests'   => 4,
-  //  'viral_contests'  => 5,
-  //  'assignment'      => 101,
   static $_PROJECT_MODEL =
     array
     (
+      // string --> id
+      'designtourney'   => 2,
+      'freelance'       => 3,
+      'idea_contests'   => 4,
+      'viral_contests'  => 5,
+      'assignment'      => 101,
+      'entry'           => 102,
+
+      // id --> string
       2   => 'project',
       3   => 'job',
       4   => 'project',
       5   => 'vt_contest',
       101 => 'assignment',
+      102 => 'entry',
     );
 
   // display bitfield values
@@ -129,6 +134,38 @@ class SystemProject extends BaseModel
     parent::__construct();
     $this->_table = 'projects';
     $this->_pk = 'project_id';
+  }
+
+  /**
+   * get type id from string
+   *
+   * @param string
+   * @return integer|false
+   */
+  public static function type_id($type)
+  {
+    if (is_numeric($type) && isset(self::$_PROJECT_MODEL[$type]))
+    {
+      return $type;
+    }
+    elseif ((!is_numeric($type)) && isset(self::$_PROJECT_MODEL[$type]))
+    {
+      return self::$_PROJECT_MODEL[$type];
+    }
+
+    // invalid type
+    return false;
+  }
+
+  /**
+   * get type name from string
+   *
+   * @param string
+   * @return string|false
+   */
+  public static function type_name($type)
+  {
+    return (empty($type)) ? false : self::$_PROJECT_MODEL[$type];
   }
 
   /**
@@ -428,13 +465,18 @@ class SystemProject extends BaseModel
    */
   public static function &factory($type, $id, $name = null)
   {
-    if ( ! isset(self::$_PROJECT_MODEL[$type]) )
+    $type = self::type_id($type);
+    if (empty($type))
     {
       $temp = false;
       return $temp;
     }
 
-    $model_name = self::$_PROJECT_MODEL[$type];
+    $model_name = self::type_name($type);
+    if (empty($model_name))
+    {
+      return false;
+    }
 
     // get $instance_name from $name
     $instance_name = $name;
