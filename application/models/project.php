@@ -2112,7 +2112,7 @@ class Project extends BaseProject
   public function comments($deleted = 0)
   {
     $index = '_comments_' . $this->id;
-    if(!isset($this->_custom_vars[$index]))
+    if (!isset($this->_custom_vars[$index]))
     {
       $project_id = $this->project_get_project_id();
 

@@ -31,6 +31,8 @@ class Comment extends BaseModel
   var $date;
   /** @var integer */
   var $deleted;
+  /** @var integer */
+  var $anonymous;
 
   // Any NON-DB Attribute MUST start with _
   /** @var string table name */
@@ -294,30 +296,21 @@ class Comment extends BaseModel
   }
 
    /**
-   * adds a comment's data for a job posting into the fr_job_comments table
+   * adds a comment's data for a job posting
    *
    * @param object $project
    */
   public function toJob($job, $isAnonymous=false)
   {
+    $this->project_id = $job->project_get_project_id();
+    $this->anonymous = ($isAnonymous) ? self::$_ANONYMOUS_COMMENT_STATUS['in_moderation'] : self::$_ANONYMOUS_COMMENT_STATUS['not_anonymous'];
     $this->save();
-    $values = array('comment_id'=>$this->id, 'job_id'=>$job->id);
-    if($isAnonymous === true)
-    {
-
-      $values['anonymous'] = self::$_ANONYMOUS_COMMENT_STATUS['in_moderation'];
-    }
-    else
-    {
-      $values['anonymous'] = self::$_ANONYMOUS_COMMENT_STATUS['not_anonymous'];
-    }
-
-    $this->db->insert( 'fr_job_comments', $values );
   }
 
-  public function approveJobComment($job)
+  public function approveJobComment()
   {
-    $this->db->set(array('anonymous'=> self::$_ANONYMOUS_COMMENT_STATUS['approved']))->where(array('comment_id'=>$this->id, 'job_id'=> $job->id))->update('fr_job_comments');
+    $this->anonymous = self::$_ANONYMOUS_COMMENT_STATUS['approved'];
+    $this->save();
   }
 
   /**
