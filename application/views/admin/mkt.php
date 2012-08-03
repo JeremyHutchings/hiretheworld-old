@@ -1,9 +1,3 @@
-<? if(count($niches_for_landing_page) > 0): ?>
-<div id="niches_for_landing_page" class="prepend-top append-bottom">
-  <?= form_label('Niches with 6 or more samples but no landing page: ', 'niches_for_landing_page') ?>
-  <?= form_dropdown('niches_for_landing_page', prepare_for_dropdown($niches_for_landing_page)) ?>
-</div>
-<? endif ?>
 <div id="tabbar" class="span-18 prepend-top">
   <ul id='tabs' class="buttons dark-grey">
     <li class="first <?= (isset($projects) && !isset($downloads)) ? ' current' : '' ?>"><a href="<?= site_url('admin/mkt/contest/'.$selected.'/1/'.$nicheFilter) ?>">Contests</a></li>
