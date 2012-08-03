@@ -43,7 +43,7 @@ module PathToHiredFormHelper
     end
 
     if type.include? 'free' or type.include? 'different_billing'
-      $b.wait_until { $b.text_field(:name, 'first_name').exists? }
+      $b.wait_until { $b.text_field(:name, 'first_name').visible? }
       fill_input $b.text_field(:name, 'first_name'), 'Han'
       fill_input $b.text_field(:name, 'last_name'), 'Solo'
 
@@ -53,7 +53,7 @@ module PathToHiredFormHelper
       countryCode = $b.select_list(:name, 'registration_countryCode')
     end
     if type.include? 'paid'
-      $b.wait_until { $b.text_field(:name, 'cardOwner').exists? }
+      $b.wait_until { $b.text_field(:name, 'cardOwner').visible? }
       if type.include? 'different_billing'
         fill_input $b.text_field(:name, 'cardOwner'), 'Not Name'
         fill_input $b.text_field(:name, 'area_code'), '604'
