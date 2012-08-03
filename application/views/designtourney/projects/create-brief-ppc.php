@@ -21,6 +21,21 @@
         <?= zenhelp('name', 'This name will appear in the title of your contest.') ?>
         <?= form_input( array('id'=>'organization_name','name'=>'organization_name', 'class'=>'required project_field jesusbig', 'maxlength'=>50), $project->organization_name ); ?>
       </div>
+
+      <div class="append-bottom span-13 append-10">
+        <?= form_label('What Industry is your organization in?', 'industries') ?>
+        <?= zenhelp('industries', ' Chose one or more industry or business areas. This helps designers find your contest - and points them in the right direction when designing.') ?>
+        <? $project_industries = extract_subelements_from_array($project->industries(), 'niche_name') ?>
+        <?= form_hidden('project_industries', json_encode($project_industries)) ?>
+        <? $industries = extract_subelements_from_array($industries, 'niche_name') ?>
+        <? $industries = array_unique(array_merge($industries, $project_industries)) ?>
+        <select id="industries" class="industries-dropdown" multiple="multiple" name="industries[]" data-placeholder="Chose any that apply, to guide designers" style="width:420px">
+          <? foreach($industries as $industry) : ?>
+            <option value="<?= $industry ?>" <?= ( in_array($industry, $project_industries) ) ? 'selected' : '' ?> ><?= $industry ?></option>
+          <? endforeach ?>
+        </select>
+      </div>
+
       <div class="append-bottom span-13 append-10">
         <? $org_desc = $project->question( 'organization_description' ); ?>
         <?= form_label( $org_desc->question_text, $org_desc->id ); ?>
