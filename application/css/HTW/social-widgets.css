@@ -2,21 +2,21 @@
   float: left;
 }
 /* SOCIAL BUTTONS HORIZONTAL */
-.social-sharing-widget-hor .g-plus-box {
+.social-sharing-widget-hor .g-plus-box.loaded {
   float:left;
   width: 60px;
   margin-right: 5px;
 }
-.social-sharing-widget-hor .tweet-box {
+.social-sharing-widget-hor .tweet-box.loaded {
   float:left;
   width: 77px;
   margin-right: 5px;
 }
-.social-sharing-widget-hor .linkedin-share-box {
+.social-sharing-widget-hor .linkedin-share-box.loaded {
   float:left;
   margin-right: 5px;
 }
-.social-sharing-widget-hor .fb-like-box {
+.social-sharing-widget-hor .fb-like-box.loaded {
   float:left;
   margin-right: 5px;
 }
@@ -49,28 +49,26 @@
   float:left;
 }
 
-.social-widget a.share-icon-ie.small {
+.social-widget a.share-icon-small {
   float: left;
-  width: 50px;
-  background: url('/application/images/share-icon-sm.png') no-repeat;
+  height: 25px;
+  width: 109px;
+  background: url('/application/images/social-g-f.png') no-repeat;
   padding-left: 20px;
-  line-height: 22px;
-  font-size: 15px;
-  display: none;
   text-decoration: none;
 }
-.social-widget a.share-icon-ie.large {
+.social-widget a.share-icon-full {
   float: left;
-  width: 50px;
-  background: url('/application/images/share-icon-l.png') no-repeat;
+  width: 290px;
+  background: url('/application/images/social-all.png') no-repeat;
   padding-left: 40px;
-  line-height: 37px;
+  height: 24px;
   font-size: 15px;
   display: none;
   text-decoration: none;
 }
-.social-widget a.share-icon-ie.small:hover,
-.social-widget a.share-icon-ie.large:hover {
+.social-widget a.share-icon-small:hover,
+.social-widget a.share-icon-full:hover {
   text-decoration: none;
 }
 .social-widget.incentives-start {
