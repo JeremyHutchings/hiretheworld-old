@@ -1,0 +1,59 @@
+#landing-editor input#header_1,
+#landing-editor input#header_2 {
+  width: 400px;
+}
+
+#landing-editor textarea#content_block_1,
+#landing-editor textarea#content_block_2 {
+  height: 75px;
+}
+
+#landing-editor textarea#list_item_1,
+#landing-editor textarea#list_item_2,
+#landing-editor textarea#list_item_3 {
+  height: 60px;
+}
+
+#landing-editor textarea#content_block_middle {
+  height: 100px;
+  margin: 0 auto;
+}
+
+#landing-editor textarea#step_1,
+#landing-editor textarea#step_2,
+#landing-editor textarea#step_3 {
+  height: 110px;
+  width: 210px;
+}
+
+#contest-selection {
+  position: absolute;
+  top:100%;
+  padding:5px;
+  width:550px;
+  height:600px;
+  background: white;
+  overflow: hidden;
+  box-shadow: 1px 5px 8px #888;
+}
+
+#contest-selection #contest-list {
+  overflow: auto;
+  width:550px;
+  height:560px;
+  margin-top:10px;
+}
+
+#contest-selection #contest-list .contest_winner {
+  display:inline;
+}
+
+#controls #contest-selection select {
+  min-width:80px;
+}
+
+#contest-selection #contest-list .contest_winner img {
+  border:2px solid transparent;
+}
+
+
