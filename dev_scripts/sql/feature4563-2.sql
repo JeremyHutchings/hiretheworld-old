@@ -1,10 +1,15 @@
 -- patch database to create new field for comments table and populate with appropriate system project id
 
--- temporarily allow new columns project_id to be null
+-- allow new columns project_id to be null
 ALTER TABLE `comments`
   ADD COLUMN `project_id` BIGINT  DEFAULT NULL COMMENT 'provides context for comment thread' AFTER `parent_id`,
   ADD COLUMN `freelancer_id` INTEGER  DEFAULT NULL COMMENT 'if null, the comment thread is public, otherwise, the thread is between the owner_id of project_id and freelancer_id' AFTER `project_id`,
   ADD COLUMN `feedback` TINYINT(1)  DEFAULT 0 COMMENT '0: not feedback; 2: employer to site; 3: employer to freelancer; 4: freelancer to site; 5: freelancer to employer' AFTER `date`;
+
+ALTER TABLE `comments`
+ ADD INDEX `project_id`(`project_id`),
+ ADD INDEX `freelancer_id`(`freelancer_id`),
+ ADD INDEX `user_id`(`user_id`);
 
 -- public contest comments (leave freelancer_id null)
 UPDATE dt_projects_comments AS t
