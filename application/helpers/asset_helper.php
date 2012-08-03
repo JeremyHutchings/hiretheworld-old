@@ -147,8 +147,8 @@ function get_assets($path)
       $assets['category'] = 'projects';
       break;
     case 'projects/addOns':
-      $assets['style_sheets'] = array('designtourney/add-ons.css', 'HTW/tooltip.css', 'HTW/headers.css', 'HTW/tables.css', 'HTW/frames.css', 'HTW/icons.css', 'HTW/button-tabs.css', 'designtourney/stats.css', 'designtourney/comments.css', 'designtourney/header.css', 'designtourney/contest-brief.css', 'HTW/slider.css');
-      $assets['scripts'] = array('designtourney/projects/view.js', 'designtourney/projects/add-ons.js', 'jquery/timeago.js',  'HTW/expander.js', 'designtourney/projects/contest-brief.js');
+      $assets['style_sheets'] = array('forms/new_credit_card.css', 'designtourney/add-ons.css', 'HTW/tooltip.css', 'HTW/headers.css', 'HTW/tables.css', 'HTW/frames.css', 'HTW/icons.css', 'HTW/button-tabs.css', 'designtourney/stats.css', 'designtourney/comments.css', 'designtourney/header.css', 'designtourney/contest-brief.css', 'HTW/slider.css');
+      $assets['scripts'] = array('designtourney/projects/view.js', 'designtourney/projects/add-ons.js', 'jquery/timeago.js',  'HTW/expander.js', 'designtourney/projects/contest-brief.js', 'HTW/form-helper.js', 'HTW/ip-auto-fill.js', 'jquery/jquery.maskedinput.js', 'forms/payment_verification.js', 'forms/new_credit_card.js');
       break;
     case 'projects/wrapUp':
       $assets['style_sheets'] = array('HTW/tooltip.css', 'HTW/slider.css', 'HTW/tables.css', 'HTW/headers.css', 'HTW/button-tabs.css', 'HTW/icons.css', 'HTW/frames.css', 'designtourney/stats.css', 'designtourney/wrap-up.css', 'HTW/rating.css', 'designtourney/comments.css', 'HTW/did-you-know.css',  'designtourney/mkt.css', 'designtourney/header.css', 'designtourney/contest-brief.css');

@@ -17,7 +17,7 @@ function getTotalCreditCardCharge()
         if( data.success === true && data.total)
         {
           $('span.tax').html(data.tax);
-          $('span.total').html(moneFormat(data.raw_total - credits));
+          $('span.total').html(moneyFormat(data.raw_total - credits));
         }
       }
     });
@@ -165,7 +165,7 @@ $(function()
     ev.preventDefault();
     $('form#payment-form').attr('action',$(this).attr('href'));
     $('div#payment-box').show();
-  })
+  });
   $('input[type="radio"][name="payment_method_id"]').change(function(ev)
   {
     if( $(this).val() == '' )

@@ -51,24 +51,58 @@ function reCalculate()
     {
       if( data.success )
       {
-        $('#subtotal').html(moneyFormat(data.amount));
-        $('#tax').html(moneyFormat(data.tax));
-        $('#total').html(moneyFormat(data.total));
+        var balance = parseFloat(data.balance_credit);
+        var total   = parseFloat(data.total);
+        var tax     = parseFloat(data.tax);
+        var amount  = parseFloat(data.amount);
 
-        if( parseInt(data.balance_credit) > 0 )
+        $('#subtotal').html(moneyFormat(amount));
+        $('#tax').html(moneyFormat(tax));
+        $('#total').html(moneyFormat(total));
+
+        // Update the paypal form
+        $('#paypal-container').html(data.paypal_form);
+
+        if( balance > 0 )
         {
-          $('#credits').html('- ' + moneyFormat(data.balance_credit));
+          $('#credits').html('- ' + moneyFormat(balance));
           $('#credits-div').show();
         }
         else
         {
           $('#credits-div').hide();
         }
+
+        if( total > 0 )
+        {
+          $('#payment-choice').show();
+          $('#no-payment-container').hide();
+
+          var payment_container = $('#payment-box');
+          payment_container.find('input[name="amount"]').val(amount + tax);
+          payment_container.find('input[name="addOns"]').val(data.custom);
+
+          $('span.tax').html(moneyFormat(tax));
+          $('span.total').html(moneyFormat(total));
+        }
+        else if( amount != 0 && balance > 0 )
+        {
+          $('#payment-choice').hide();
+          $('#payment-box').hide();
+
+          var payment_container = $('#no-payment-container');
+          payment_container.find('input[name="amount"]').val(amount + tax);
+          payment_container.find('input[name="addOns"]').val(data.custom);
+
+          $('#no-payment-container').show();
+        }
       }
+
+      // Revalidate the payment form
+      validateNewCreditCardForm('#payment-form');
     }
   });
 }
-
 
 $(function()
 {
@@ -148,6 +182,60 @@ $(function()
 
   //Setup Warning messages for prizes
   setupPrizes();
+
+  $('#pay-with-paypal').click(function(ev)
+  {
+    ev.preventDefault();
+    alert('Please note that PayPal payments could take up to 5 minutes to process. If you are told by PayPal that your payment was successfully posted, Your contest may not start right away. Please allow up to 5 minutes for our systems to communicate with PayPal. Please do not pay twice.')
+    $('form#paypal-form').submit();
+  });
+  $('a#pay-with-cc').click(function(ev)
+  {
+    ev.preventDefault();
+    $('form#payment-form').attr('action',$(this).attr('href'));
+    $('div#payment-box').show();
+  });
+
+  $('input[type="radio"][name="payment_method_id"]').change(function(ev)
+  {
+    if( $(this).val() == '' )
+      $('div#new-card').show();
+    else
+      $('div#new-card').hide();
+  });
+  $('a#submit-payment').click(function(ev)
+  {
+    ev.preventDefault();
+    $('form#payment-form').submit();
+  });
+  $('a#publish-contest').click(function(ev)
+  {
+    ev.preventDefault();
+    $('form#publish-form').submit();
+  });
+  $('select[name="countryCode"]').change();
+  $('a#pay-with-cc').show();
+  $('a#pay-with-paypal').show();
+
+  validateNewCreditCardForm('#payment-form');
+
+  // show new card info if there are no existing payment methods
+  var existing_pm = 0;
+  $(':radio[id^=payment_method_id]').each(function() {
+    var element = $(this);
+    if (element.attr('id').match(/^payment_method_id\d+/) && element.attr('checked'))
+    {
+      existing_pm++;
+      $('#new-card').hide();
+    }
+
+  });
+
+  if (existing_pm == 0)
+  {
+    $('#new-card').show();
+    $('#payment_method_id_new').click();
+  }
 })
 
 

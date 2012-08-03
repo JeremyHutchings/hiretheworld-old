@@ -842,7 +842,22 @@ class Projects extends CI_Controller {
     $this->checkType();
     if( $this->auth_user->owns($this->project) )
     {
+      $this->load->model('paymentmethod', 'paymentMethod', true);
+      $this->load->model('country', 'country', true);
+      $this->load->model('province', 'province', true);
+      $this->load->model('ledger', 'ledger', true);
       $this->load->model('comment', 'comment', true);
+
+      $data['countries'] = prepare_for_dropdown( $this->country->all(), 'name', 'code' );
+      $data['months'] = prepare_for_dropdown(paymentMethod::$_MONTHS);
+      $data['years'] = array();
+      for( $i = 0; $i <= 10; $i++ )
+      {
+        $year = date('y') + $i;
+        $data['years'][$year] = date('Y') + $i;
+      }
+
+
       $data['budgetType'] = $this->project->budgetType();
       $data['project'] = $this->project;
       $data['commentObject'] = $this->comment;
@@ -908,11 +923,7 @@ class Projects extends CI_Controller {
             $amount += $feature['price'];
             $tax += $this->project->taxRate() * $feature['price'];
             $subtotalFee += $feature['price'];
-            $addOns['features'][] = array(
-              'price' => $feature['price'],
-              'name' => $feature['name'],
-              'code' => $feature['code']
-            );
+            $addOns['features'][] = $feature_id;
           }
         }
       }
