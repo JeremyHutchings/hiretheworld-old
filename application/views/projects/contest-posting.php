@@ -76,6 +76,14 @@
           <p><?= $contest->_html->getAnswer($question->id) ?></p>
         <? endif?>
       <? endforeach?>
+      <? foreach ($contest->industries() as $industry): ?>
+        <? $industries[] = $industry->niche_name ?>
+      <? endforeach ?>
+      <? if( !empty($industries)): ?>
+        <hr/>
+        <h3>Industries</h3>
+        <p><?=implode(', ', $industries) ?></p>
+      <? endif ?>
     </div>
     <? // RIGHT SECTION ?>
     <div class="span-16 prepend-1 last">

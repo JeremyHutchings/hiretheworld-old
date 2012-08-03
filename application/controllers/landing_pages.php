@@ -28,29 +28,29 @@ class Landing_pages extends CI_Controller {
     $this->load->helper('form');
     $page = $this->db->where('url', $page_url)->get('mkt_metadata_niche_landing_pages')->row();
 
-    if(empty($page) || $page->published != 1)
+    if(empty($page) || $page->published != 1 || empty($page->published_layout) || empty($page->published_page_config) || empty($page->published_page_text))
       show_404();
 
-    $page_data['page_config'] = json_decode($page->page_config, true);
-    $page_data['page_text'] = json_decode($page->page_text, true);
+    $page_data['page_config'] = json_decode($page->published_page_config, true);
+    $page_data['page_text'] = json_decode($page->published_page_text, true);
 
     $data['page_name'] = $page->name;
-    $data['page_layout'] = $page->layout;
+    $data['page_layout'] = $page->published_layout;
     $data['page_url'] = $page->url;
     $data['page_title'] = $page->title;
     $data['page_description'] = $page->description;
     $data['keywords'] = $page->keywords;
     $data['page_data'] = $page_data;
     $data['mode'] = 'view';
-    $data['view'] = 'landing-pages/'.$page->layout;
-    $data['assets'] = get_assets('landing-pages/'.$page->layout);
+    $data['view'] = 'landing-pages/'.$page->published_layout;
+    $data['assets'] = get_assets('landing-pages/'.$page->published_layout);
           
     $this->load->view('includes/main', $data);
   }
 
   public function editor($page_id = "new", $mode = "show")
   {
-    if( $this->auth_user->isAdministrator() )
+    if( $this->auth_user->isEditor() )
     {
       $this->load->helper('landing_page');
       $this->load->helper('form');
@@ -136,7 +136,7 @@ class Landing_pages extends CI_Controller {
 
   public function publish($page_id)
   {
-    if( $this->auth_user->isAdministrator() )
+    if( $this->auth_user->isEditor() )
     {
       $page = $this->db->where('id', $page_id)->get('mkt_metadata_niche_landing_pages')->row();
       
@@ -144,7 +144,7 @@ class Landing_pages extends CI_Controller {
         return false;
 
       if($page->published == 0)
-        $this->db->where('id', $page_id)->update('mkt_metadata_niche_landing_pages', array('published' => 1));
+        $this->db->where('id', $page_id)->update('mkt_metadata_niche_landing_pages', array('published' => 1, 'published_layout' => $page->layout, 'published_page_config' => $page->page_config, 'published_page_text' => $page->page_text));
       else
         $this->db->where('id', $page_id)->update('mkt_metadata_niche_landing_pages', array('published' => 0));
       redirect('landing_pages/editor/'.$page->id);
@@ -159,7 +159,7 @@ class Landing_pages extends CI_Controller {
   /* checks the landing page with the id $page_id against some seo guidelines */
   public function seo_check($page_id)
   {
-    if( $this->auth_user->isAdministrator() )
+    if( $this->auth_user->isEditor() )
     {
       $errors = array();
       $page = $this->db->where('id', $page_id)->get('mkt_metadata_niche_landing_pages')->row();
@@ -329,12 +329,12 @@ class Landing_pages extends CI_Controller {
  */
   public function contest_selection($niche = null, $type = null)
   {
-    if( $this->auth_user->isAdministrator() )
+    if( $this->auth_user->isEditor() )
     {
       if(is_numeric($niche))
-        $this->db->select('DISTINCT mkt_metadata_source_id', false)->where('mkt_metadata_type_id = 1')->where('mkt_metadata_niche_id', $niche)->from('mkt_metadata_all_niches');
+        $this->db->select('DISTINCT mkt_metadata_source_id', false)->join('mkt_metadata_contest', 'mkt_metadata_all_niches.mkt_metadata_source_id = mkt_metadata_contest.contest_id')->where('mkt_metadata_type_id = 1')->where('mkt_metadata_niche_id', $niche)->from('mkt_metadata_all_niches');
       else
-        $this->db->select('DISTINCT mkt_metadata_source_id', false)->where('mkt_metadata_type_id = 1')->from('mkt_metadata_all_niches');
+        $this->db->select('DISTINCT mkt_metadata_source_id', false)->join('mkt_metadata_contest', 'mkt_metadata_all_niches.mkt_metadata_source_id = mkt_metadata_contest.contest_id')->where('mkt_metadata_type_id = 1')->from('mkt_metadata_all_niches');
       if(is_numeric($type))
         $this->db->join('dt_projects', 'mkt_metadata_source_id = dt_projects.id')->where('project_type_id', $type);
 
