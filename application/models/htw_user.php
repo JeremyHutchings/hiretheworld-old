@@ -97,6 +97,8 @@ class HTW_User extends BaseModel
   var $referral_limit;
   /** @var int */
   var $zoho_id;
+  /** $var bool */
+  var $exclude_from_analytics;
 
 
   /**#@-*/
@@ -3335,7 +3337,7 @@ class HTW_User extends BaseModel
     }
   }
 
-  public function getUserSystemMessage($message)
+  public function getUserSystemMessage($message, $action = null)
   {
     if( !$this->exists() ) return false;
 
@@ -3348,7 +3350,14 @@ class HTW_User extends BaseModel
     else
       $message_id = $message;
 
-    return $this->db->select('*')->where(array('message_id' => $message_id, 'user_id' => $this->id))->limit(1)->order_by('id DESC')->get('users_system_messages')->row();
+    if (isset($action))
+    {
+      if( !is_numeric($action) ) $action_id = SystemMessage::$_ACTIONS[$action];
+      else $action_id = $action;
+      $this->db->where('action_id', $action_id);
+    }
+
+    return $this->db->select('*')->where(array('message_id' => $message_id, 'user_id' => $this->id))->limit(1)->order_by('date DESC')->get('users_system_messages')->row();
   }
 
   /**
@@ -4278,7 +4287,7 @@ class HTW_User extends BaseModel
   public static function heardAboutSources()
   {
     $ci = &get_instance();
-    return $ci->db->select('id, name')->where('show', 1)->order_by('id', 'ASC')->get('heard_about_us_sources')->result();
+    return $ci->db->select('id, name')->where('show >=', 1)->order_by('show asc, name asc')->get('heard_about_us_sources')->result();
   }
 
   /**
@@ -5674,5 +5683,18 @@ class HTW_User extends BaseModel
       return $contestTime;
     else
       return $freelanceTime;
+  }
+
+  /**
+  * Determines permissions for landing page editor, either admin, or having a confirmed htw email and the exclude from analytics flag
+  *
+  **/
+  public function isEditor()
+  {
+    if($this->isAdministrator())
+      return true;
+
+    if(preg_match('/@hiretheworld.com$/i', $this->email_address) && $this->confirmed && $this->exclude_from_analytics)
+      return true;
   }
 }
