@@ -1203,7 +1203,7 @@ class Project extends BaseProject
    */
   public function commentsCount()
   {
-    return countUserComments();
+    return $this->countUserComments();
   }
 
   /*

@@ -75,12 +75,15 @@ class Comment extends BaseModel
   public function get($conditions, $order_by = array('comments.date'=>'desc'), $return_type = 'object')
   {
     $this->db->join('users', 'users.id=comments.user_id');
-    $this->db->select('comments.*, users.user_name as commenter, users.email_address');
+    $this->db->select('users.user_name as commenter, users.email_address');
     return parent::get( $conditions, $order_by, $return_type );
   }
 
    /**
    * returns an array of comment objects for a design contest designer in a specified order of dates
+   *
+   * $this->project_id MUST be set before this function is called, but
+   * it is not defined as a class variable.
    *
    * @param object $designer
    * @param array $order_by descending order of dates by default
@@ -88,13 +91,24 @@ class Comment extends BaseModel
    */
   public function designs($designer, $order_by = array('comments.date'=>'desc'), $deleted = 0)
   {
-    $this->db->join('dt_designs_comments', 'dt_designs_comments.comment_id=comments.id');
-    $conditions = array('dt_designs_comments.designer_id'=>$designer->id, 'dt_designs_comments.project_id'=>$this->project_id);
+    $ci = &get_instance();
+
+    $project = $ci->load->model_temp('project', true);
+    $project->read($this->project_id);
+
+    $project_id = $project->project_get_project_id();
+
+    $conditions = array(
+      'project_id' => $project_id,
+      'freelancer_id' => $designer->id,
+    );
+
     if (empty($deleted))
     {
       $conditions['deleted'] = 0;
     }
-    return $this->get( $conditions, $order_by );
+
+    return $this->get($conditions, $order_by);
   }
 
   /**
@@ -108,14 +122,13 @@ class Comment extends BaseModel
   {
     $project_id = $project->project_get_project_id();
 
-    $ci = &get_instance();
-    $ci->db
-      ->from('comments')
-      ->where('project_id', $project_id)
-      ->where('freelancer_id', null)
-      ->where('deleted', 0);
+    $conditions = array(
+      'project_id' => $project_id,
+      'freelancer_id' => null,
+      'deleted' => 0,
+    );
 
-    return $ci->db->get(null, $order_by);
+    return $this->get($conditions, $order_by);
   }
 
   /**
@@ -242,15 +255,20 @@ class Comment extends BaseModel
   }
 
    /**
-   * adds a comment's data for a design contest designer into the dt_designs_comments table
+   * adds a comment's data for a design contest designer
    *
    * @param integer $designer_id
    * @param integer $project_id
    */
   public function toDesigns($designer_id, $project_id)
   {
+    $ci = &get_instance();
+    $project = $ci->load->model_temp('project', true);
+    $project->read($project_id);
+
+    $this->project_id = $project->project_get_project_id();
+    $this->freelancer_id = $designer_id;
     $this->save();
-    $this->db->insert( 'dt_designs_comments', array('comment_id'=>$this->id, 'designer_id'=>$designer_id, 'project_id'=>$project_id) );
   }
 
   /**
