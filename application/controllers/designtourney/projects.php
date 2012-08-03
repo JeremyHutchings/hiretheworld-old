@@ -2080,6 +2080,7 @@ class Projects extends CI_Controller {
       exit;
     }
 
+    $data['industries'] = $this->db->where('niche_type', 1)->order_by('niche_name')->get('mkt_metadata_niches')->result();
     $data['project'] = $this->project;
     $data['paymentMethodObject'] = $this->paymentmethod;
     $data['fileObj'] = $this->file;
