@@ -1,5 +1,7 @@
 var connection;
 var room = null;
+var server = /https?:\/\/([^\/]*)\//.exec($('#base_url').val())[1];
+
 function onConnect(status)
 {
     if (status == Strophe.Status.CONNECTING) 
@@ -88,10 +90,10 @@ $(function()
 
         if(room != null)
         {
-            connection.muc.leave(room+'@comments.local.hiretheworld.com', $('#username').val());
+            connection.muc.leave(room+'@comments.'+server, $('#username').val());
         }
 
-        connection.muc.join( $('input[name="room"]').val()+'@comments.local.hiretheworld.com', $('#username').val(), userMessage);
+        connection.muc.join( $('input[name="room"]').val()+'@comments.'+server, $('#username').val(), userMessage);
         room = $('input[name="room"]').val();
 	});
 
@@ -124,7 +126,7 @@ $(function()
             connection.send(msg);
         });*/
 
-        connection.muc.message(room+'@comments.local.hiretheworld.com', null, $('input[name="message"]').val(), null, "groupchat");
+        connection.muc.message(room+'@comments.'+server, null, $('input[name="message"]').val(), null, "groupchat");
 	});
 });
 
