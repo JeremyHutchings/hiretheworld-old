@@ -18,6 +18,10 @@ class Comment extends BaseModel
   /** @var integer */
   var $parent_id;
   /** @var integer */
+  var $project_id;
+  /** @var integer */
+  var $freelancer_id;
+  /** @var integer */
   var $user_id;
   /** @var string */
   var $body;
