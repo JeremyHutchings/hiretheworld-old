@@ -1,3 +1,4 @@
+-- drop comment join tables because we won't need them anymore
 DROP TABLE IF EXISTS dt_projects_comments;
 DROP TABLE IF EXISTS dt_designs_comments;
 
@@ -10,3 +11,4 @@ INNER JOIN comments AS c ON f.comment_id = c.id
 SET c.anonymous = f.anonymous;
 
 DROP TABLE IF EXISTS fr_job_comments;
+DROP TABLE IF EXISTS fr_candidates_comments;
