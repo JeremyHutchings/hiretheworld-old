@@ -10,7 +10,7 @@
         <a class="container-block" href="https://www.hiretheworld.com/website-design"><b>Website Design</b><img src="/mkt/images/how-it-works/did-you-know/did-you-know-web.png"></a>
       </td>
       <td id="stationery-design" class="last">
-        <a class="container-block" href="https://www.hiretheworld.com/stationery-design"><b>Stationery Design</b><img src="/mkt/images/how-it-works/did-you-know/did-you-know-stationery.png"></a>
+        <a class="container-block" href="https://www.hiretheworld.com/stationery-design"><b>Business Card Design</b><img src="/mkt/images/how-it-works/did-you-know/did-you-know-stationery.png"></a>
       </td>
     </tr>
     <tr class="bottom">

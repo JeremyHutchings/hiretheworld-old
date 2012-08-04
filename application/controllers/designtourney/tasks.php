@@ -616,5 +616,18 @@ class Tasks extends CI_Controller {
     $this->db->query('DROP TABLE IF EXISTS contest_metadata');
   }
 
+  public function addSEOContestCities($verification =  null)
+  {
+    $this->db->query("INSERT IGNORE INTO seo_contest (url_fragment, geographic, niche_id, contest_type_id)
+    SELECT LOWER(CONCAT_WS('_', REPLACE(REPLACE(city, ' ', '-'), '/', '-'), niche_url, type_url)) AS url_fragment, 
+    LOWER(city) AS geographic, niches.id AS niche_id, dt_project_types.id AS contest_type_id FROM 
+    (SELECT seo_cities.* FROM seo_cities 
+    LEFT JOIN seo_contest ON city = geographic 
+    WHERE geographic IS NULL LIMIT 5) AS cities, 
+    dt_project_types, 
+    (SELECT id, niche_url FROM mkt_metadata_niches UNION SELECT NULL AS id, NULL AS niche_url) AS niches
+    WHERE dt_project_types.category_id != 32");
+  }
+
 }
 ?>
