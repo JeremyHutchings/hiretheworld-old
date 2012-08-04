@@ -82,6 +82,7 @@
  *
  * @param mixed $path
  */
+
 function get_assets($path)
 {
   $assets = array();
@@ -98,6 +99,8 @@ function get_assets($path)
   /* Patterns */
   $listCSS = array('HTW/pagination.css', 'HTW/headers.css', 'HTW/button-tabs.css', 'HTW/icons.css', 'HTW/tables.css', 'HTW/sidebar.css', 'HTW/completeness-bar.css');
   $viewCSS = array('HTW/headers.css', 'HTW/button-tabs.css', 'HTW/icons.css', 'HTW/tables.css', 'HTW/tooltip.css', 'HTW/frames.css');
+
+  $xmppJS = array('jquery/strophe.js', 'jquery/strophe.muc.js', 'jquery/base64.js', 'HTW/xmpp.js');
 
   $ci = &get_instance();
   $site = $ci->config->getSite();
@@ -894,7 +897,7 @@ function get_assets($path)
       break;
     case 'freelance/applications/view':
       $assets['style_sheets'] = array_merge($viewCSS, array('freelance/header.css', 'HTW/jquery.fancybox-1.3.4.css', 'HTW/mini-profiles.css', 'freelance/application.css', 'freelance/interview.css', 'freelance/message-box.css', 'freelance/discussion-board.css'));
-      $assets['scripts'] = array('HTW/screencast.js', 'jquery/jquery.htwscroll.js', 'freelance/applications/view.js');
+      $assets['scripts'] = array_merge($xmppJS, array('HTW/screencast.js', 'jquery/jquery.htwscroll.js', 'freelance/applications/view.js'));
       break;
     case 'freelance/applications/negotiation':
       $assets['style_sheets'] = array_merge($viewCSS, array('freelance/header.css', 'HTW/jquery.fancybox-1.3.4.css', 'HTW/mini-profiles.css', 'freelance/negotiation.css', 'forms/new_credit_card.css'));
@@ -926,7 +929,7 @@ function get_assets($path)
       break;
     case 'freelance/jobs/applicants':
       $assets['style_sheets'] = array_merge($viewCSS, array('freelance/header.css', 'HTW/jquery.fancybox-1.3.4.css', 'HTW/mini-profiles.css', 'freelance/candidates.css', 'freelance/interview.css', 'freelance/message-box.css', 'freelance/discussion-board.css' ));
-      $assets['scripts'] = array('jquery/jquery.htwscroll.js', 'freelance/jobs/view.js', 'freelance/jobs/applicants.js');
+      $assets['scripts'] = array_merge($xmppJS, array('jquery/jquery.htwscroll.js', 'freelance/jobs/view.js', 'freelance/jobs/applicants.js'));
       break;
 
       /* assets for assignments controller */
@@ -1009,12 +1012,12 @@ function get_assets($path)
       $assets['style_sheets'] = array_merge(array('HTW/did-you-know.css', 'scalable-content/mkt.css', 'landing-pages/layout-2.css', 'HTW/featured-in.css', 'HTW/contest-posting.css', 'scalable-content/skills-lists.css'), $viewCSS);
       $assets['scripts'] = array('HTW/contest-posting.js');
       break;
-    }
 
     case 'test/xmpp':
       $assets['style_sheets'] = $viewCSS;
       $assets['scripts'] = array('jquery/strophe.js', 'jquery/strophe.muc.js', 'test/xmpp.js');
       break;
+
     }
   }
   return $assets;

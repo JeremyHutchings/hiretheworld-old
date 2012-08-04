@@ -184,6 +184,7 @@
       <form id="message-box" name="message-box" action="<?= site_url('freelance/applications/interviewReply') ?>" method="post" enctype="multipart/form-data">
         <?= form_hidden('job_id', $job->id) ?>
         <?= form_hidden('application_id', $application->id) ?>
+        <?= form_hidden('freelancer_id', $application->provider_id) ?>
         <?= form_hidden('htw-fee-percent', $assignment->feeRateNow()) ?>
         <div class="bg-dark-grey message-box">
           <div class="span-12 last red bold <?= $message? '' : 'hidden'?>" id = "error-box">&nbsp</div>

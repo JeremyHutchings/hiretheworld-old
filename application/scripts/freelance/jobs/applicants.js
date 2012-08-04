@@ -151,4 +151,27 @@ $(function()
     // Remove the back button
     $(this).remove();
   });
+
+  $('form[name="message-box"]').each(function(index, element)
+  {
+    var project_id = $(element).find('input[name="job_id"]').val();
+    var freelancer_id = $(element).find('input[name="freelancer_id"]').val();
+
+    XMPPJoinRoom(project_id+"-"+freelancer_id, function(message)
+      {
+        var from = $(message).attr('from');
+        var matches =/\d+-(\d+)@[^\/]+\/(.*)/.exec(from);
+        if(matches.length == 0)
+        {
+          return;
+        }
+        var freelancer = matches[1];
+        var user = matches[2];
+        var time = $(message).find('time').text();
+        var message = $(message).find('body').text();
+        $('input[name="freelancer_id"][value="'+freelancer+'"]').parents('form#message-box').siblings('.interview').find('.comment').parent().append('<div class="comment append-bottom"><div>'+user+' said ('+time+'):</div><div>'+message+'</div></div>');
+        $('.interview-thread').scrollToEnd();
+        return true;
+      });
+  });
 });

@@ -184,6 +184,7 @@ class Jobs extends CI_Controller {
         $data['page'] = 'applicants';
         $data['page_title'] = $this->job->title;
         $data['page_description'] = '';
+        $data['IncludeSessionID'] = true;
 
         $this->load->view('includes/main', $data);
       }

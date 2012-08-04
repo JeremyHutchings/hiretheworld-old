@@ -132,45 +132,22 @@ $(function(){
     hide: 'blur'
   });
 
-  var inProgress = false;
-  $('a.btn-submit').click(function(ev) {
+  $('a.btn-submit').click(function(ev) 
+  {
     ev.preventDefault();
 
-    if( inProgress ) return;
-    inProgress = true;
-
     var form = $(this).parents('form#message-box');
-    var loader = form.parent().find('#ajax-loader-local');
-    var msgs = form.parent().find('div.interview');
-    var application_id = form.find('input[name = "application_id"]').val();
-    var job_id = form.find('input[name = "job_id"]').val();
-    var errorBox = form.parent().find('div#error-box');
-    loader.show();
-    msgs.change();
-    form.ajaxSubmit({
-      dataType: 'json',
-      success: function(data) {
-        loader.hide();
-        inProgress = false;
-        if(data.success == true) {
-          var ts = new Date().getTime();
-          $.get(base_url+'freelance/applications/interviewThread/'+job_id+'/'+application_id+'/', {NoCache: ts}, function(data){
-            msgs.find('div.interview-thread').html(data);
-            msgs.find('div.interview-thread').scrollToEnd();
-            form.find('.body').val('');
-          });
-          form.find('input[name="attachment"]').val('');
-          form.find('span#upload-file-name').html('');
-          form.find('span#delete-file-icon').hide();
-          errorBox.html('&nbsp');
-        }
-        else {
-          if( data.action == 'login') window.location = base_url+'/users/login';
-          else errorBox.html(data.message);
-        }
-      },
-      error: function(){loader.hide();inProgress = false;}
-    });
+    
+    var project_id = form.find('input[name="job_id"]').val();
+    var freelancer_id = form.find('input[name="freelancer_id"]').val();
+    var message = form.find('textarea[name="body"]').val();
+
+    if(message != "")
+    {
+      XMPPSendComment(project_id + '-' + freelancer_id, message);
+    }
+
+    form.find('textarea[name="body"]').val('');
   });
 
   $('a.offer-contract-button').click(function(ev){

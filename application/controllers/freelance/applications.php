@@ -111,6 +111,7 @@ class Applications extends CI_Controller
       $data['page'] = 'application';
       $data['page_title'] = $this->job->title.' &raquo Application';
       $data['page_description'] = '';
+      $data['IncludeSessionID'] = true;
 
       $this->load->view('includes/main', $data);
     }
