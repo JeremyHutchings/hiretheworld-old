@@ -1658,7 +1658,6 @@ class Projects extends CI_Controller {
       exit;
     }
 
-
     $this->comment->toWinner($this->entry);
 
     $this->load->model('notification', 'notification', true);
@@ -2661,6 +2660,4 @@ class Projects extends CI_Controller {
     }
   }
 
-
 }
-?>

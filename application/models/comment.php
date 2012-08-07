@@ -208,14 +208,19 @@ class Comment extends BaseModel
    */
   public function entry($entry, $order_by = array('comments.date'=>'desc'), $deleted = 0)
   {
-    $conditions = array('dt_winners_comments.entry_id'=>$entry->id);
+    $project_id = $entry->project_get_project_id();
+
+    $conditions = array(
+      'project_id' => $project_id,
+      'freelancer_id' => $entry->designer_id,
+    );
+
     if (empty($deleted))
     {
-      $conditions['comments.deleted'] = 0;
+      $conditions['deleted'] = 0;
     }
 
-    $this->db->join('dt_winners_comments', 'dt_winners_comments.comment_id=comments.id');
-    return $this->get( $conditions, $order_by );
+    return $this->get($conditions, $order_by);
   }
 
   /**
@@ -337,14 +342,15 @@ class Comment extends BaseModel
   }
 
   /**
-   * adds a comment's data for a design contest winner into the dt_winners_comments table
+   * adds a comment's data for a design contest winner
    *
    * @param object $winner
    */
-  public function toWinner($winner)
+  public function toWinner($entry)
   {
+    $this->project_id = $entry->project_get_project_id();
+    $this->freelancer_id = $entry->designer_id;
     $this->save();
-    $this->db->insert( 'dt_winners_comments', array('comment_id'=>$this->id, 'entry_id'=>$winner->id) );
   }
 
   /**

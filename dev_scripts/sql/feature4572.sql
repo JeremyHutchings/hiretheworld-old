@@ -21,4 +21,5 @@ INNER JOIN comments AS c ON f.comment_id = c.id
 SET c.seen = f.seen;
 
 DROP TABLE IF EXISTS fr_candidates_comments;
+DROP TABLE IF EXISTS dt_winners_comments;
 
