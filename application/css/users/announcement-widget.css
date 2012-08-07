@@ -111,3 +111,39 @@
   font-style: italic;
   margin: 12px 10px 25px 15px;
 }
+
+#no-fees h2
+{
+  text-align: center;
+  padding: 8px;
+  margin: 0;
+}
+
+#no-fees p
+{
+  text-align: center;
+  padding: 8px;
+  margin: 0;
+}
+
+#no-fees li
+{
+  display: block;
+  background-image: url('/application/images/check.png');
+}
+
+#no-fees ul
+{
+  margin-left: 38px;
+  margin-top: 20px;
+}
+
+#no-fees .pic
+{
+  width: 40px;
+  height: 40px;
+  background-image: url('/application/images/info.png');
+  background-size: 40px 40px;
+  margin: 0 auto;
+  margin-top: 13px;
+}

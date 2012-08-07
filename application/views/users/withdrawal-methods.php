@@ -11,7 +11,7 @@
     <div class="span-18">
       <form id="withdrawal-form" method="post" action="<?= site_url('users/saveWithdrawalMethods') ?>">
         <div class="span-18 append-bottom prepend-top">
-          <div class="span-9 align-right header-lg">
+          <div class="span-7 align-right header-lg">
           <?= form_label('Type:','type') ?>
           </div>
           <div class="span-9 last">
@@ -46,7 +46,7 @@
     <thead class="header">
       <tr>
         <th>Method</th>
-        <th>Fees</th>
+        <th>HTW Fee <?= zenhelp(false, 'Your transaction may still be subject to fees from the company you have chosen to transfer funds with.') ?></th>
         <th>Recipient</th>
         <th>Action</th>
       </tr>
@@ -64,4 +64,5 @@
     <? endforeach ?>
     </tbody>
   </table>
+  <p>Money will be transferred to your account in accordance with our <a href="https://hiretheworld.zendesk.com/entries/20702071-deposit-schedule">Deposit Schedule</a>.
 </div>

@@ -1038,6 +1038,11 @@ class Notification extends BaseModel
       'email' => 'emails/change-to-design',
       'label' => 'Email people about the changeover to Design based jobs'
     ),
+    '131' => array(
+      'parent' => '2',
+      'email' => 'emails/withdrawal-processed',
+      'label' => 'Email to notify people that their withdrawal was processed.'
+    ),
   );
 
   /** @var static array */
@@ -1541,6 +1546,21 @@ class Notification extends BaseModel
     $data['subject'] = 'Withdrawal Request Received';
     $withdrawal->logClassMessage(Withdrawal::$_LOG_TYPES['withdraw_request'], json_encode(array('user_id' => $data['user']->id, 'method_name' => $withdrawal->method()->name(), 'amount' => money($withdrawal->amount) )));
     $this->event('12', 'hiretheworld', $data);
+  }
+
+  public function withdrawProcessed($withdrawal, $mtcn = null)
+  {
+    $data['user'] = $withdrawal->owner();
+    $data['withdrawal'] = $withdrawal;
+    $data['source_id'] = $withdrawal->id;
+    $data['body'] = 'Your withdrawal of '.money($withdrawal->amount).' using '.$withdrawal->method()->name().' has been processed.';
+    $data['subject'] = 'Your withdrawal has been processed';
+    if (isset($mtcn))
+    {
+      $data['mtcn'] = $mtcn;
+    }
+    $withdrawal->logClassMessage(Withdrawal::$_LOG_TYPES['withdraw_processed'], json_encode(array('user_id' => $this->withdrawal->user_id, 'method_id' => $this->withdrawal->method()->name(), 'amount' => $this->withdrawal->amount)));
+    $this->event('131', 'hiretheworld', $data);
   }
 
   public function jobInvitation($job, $application)
