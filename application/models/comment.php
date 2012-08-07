@@ -142,43 +142,61 @@ class Comment extends BaseModel
    */
   public function application($candidate, $order_by = array('comments.date'=>'asc'), $conditions = null, $limit = null)
   {
-    $get_conditions = array(
-      'fr_candidates_comments.job_id' => $candidate->job_id,
-      'fr_candidates_comments.provider_id' => $candidate->provider_id,
-      'deleted'=>0
-    );
+    $ci = &get_instance();
 
-    // add any extra conditions
-    if( is_array($conditions) )
-      $get_conditions += $conditions;
+    $job = $ci->load->model_temp('Job', true);
+    $job->read($candidate->job_id);
 
-    if( !empty($limit) )
-      $this->db->limit($limit);
+    $project_id = $job->project_get_project_id();
 
-    $this->db->join('fr_candidates_comments', 'comment_id=comments.id');
-    return $this->get( $get_conditions , $order_by );
+    $condition = (empty($conditions)) ? array() : $conditions;
+    $conditions['project_id'] = $project_id;
+    $conditions['freelancer_id'] = $candidate->provider_id;
+    $conditions['deleted'] = 0;
+
+    if (!empty($limit))
+    {
+      $ci->db->limit($limit);
+    }
+
+    return $this->get($conditions, $order_by);
   }
 
   public function newApplicationMessages($candidate, $user_id)
   {
-    return $this->db->select('count(*) cnt')
-             ->where(array('fr_candidates_comments.job_id' => $candidate->job_id,
-                           'fr_candidates_comments.provider_id' => $candidate->provider_id,
-                           'deleted'=>0,
-                           'fr_candidates_comments.seen'=> 0,
-                           'comments.user_id !=' => $user_id))
-             ->join('fr_candidates_comments', 'comment_id = comments.id')
-             ->get('comments')->row()->cnt;
+    $ci = &get_instance();
+
+    $job = $ci->load->model_temp('Job', true);
+    $job->read($candidate->job_id);
+
+    $project_id = $job->project_get_project_id();
+
+    return $ci->db
+      ->from('comments')
+      ->where('project_id', $project_id)
+      ->where('freelancer_id', $candidate->provider_id)
+      ->where('deleted', 0)
+      ->where('seen', 0)
+      ->where('user_id !=', $user_id)
+      ->count_all_results();
   }
 
   public function setSeen($candidate, $user_id)
   {
-    $this->db->where(array('fr_candidates_comments.job_id' => $candidate->job_id,
-                           'fr_candidates_comments.provider_id' => $candidate->provider_id,
-                           'fr_candidates_comments.seen'=> 0,
-                           'comments.user_id != ' => $user_id))
-             ->set('seen',1)
-             ->update('fr_candidates_comments JOIN comments ON fr_candidates_comments.comment_id = comments.id');
+    $ci = &get_instance();
+
+    $job = $ci->load->model_temp('Job', true);
+    $job->read($candidate->job_id);
+
+    $project_id = $job->project_get_project_id();
+
+    $ci->db
+      ->where('project_id', $project_id)
+      ->where('freelancer_id', $candidate->provider_id)
+      ->where('seen', 0)
+      ->where('user_id !=', $user_id)
+      ->set('seen', 1)
+      ->update('comments');
   }
 
   /**
@@ -274,14 +292,19 @@ class Comment extends BaseModel
   }
 
   /**
-   * adds a comment's data for a freelance candidate into the fr_candidates_comments table
+   * adds a comment's data for a freelance candidate
    *
    * @param object $candidate
    */
   public function toApplication($candidate)
   {
+    $ci = &get_instance();
+    $job = $ci->load->model_temp('Job', true);
+    $job->read($candidate->job_id);
+
+    $this->project_id = $job->project_get_project_id();
+    $this->freelancer_id = $candidate->provider_id;
     $this->save();
-    $this->db->insert( 'fr_candidates_comments', array('comment_id'=>$this->id, 'job_id'=>$candidate->job_id, 'provider_id'=>$candidate->provider_id) );
   }
 
    /**
