@@ -1013,11 +1013,6 @@ function get_assets($path)
       $assets['scripts'] = array('HTW/contest-posting.js');
       break;
 
-    case 'test/xmpp':
-      $assets['style_sheets'] = $viewCSS;
-      $assets['scripts'] = array('jquery/strophe.js', 'jquery/strophe.muc.js', 'test/xmpp.js');
-      break;
-
     }
   }
   return $assets;
