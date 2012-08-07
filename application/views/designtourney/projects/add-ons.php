@@ -132,7 +132,7 @@
                     <?= form_label('Prize '.$prize->prize_rank) ?>
                   </div>
                   <div class="span-4">
-                    <?= form_input('prize['.$prize->prize_rank.']',$prize->amount,'class="required span-3 number" id="prize_' . $prize->prize_rank . '" min="'.$prize->amount.'"') ?>
+                    <?= form_input('prize['.$prize->prize_rank.']',$prize->amount,'class="required prize-box span-3 number" id="prize_' . $prize->prize_rank . '" min="'.$prize->amount.'"') ?>
                   </div>
                   <div class="span-3 last hidden">
                     <a href="#" class="remove-prize">remove</a>
@@ -164,9 +164,9 @@
             <div class="span-10 amount" id="total">$0.00</div>
           </div>
 
-          <div class="span-22 prepnd-top-large align-right">
+          <div class="span-22 prepnd-top-large ">
             <?= form_hidden('feature_selected','') ?>
-            <!-- <a href="#" class="action multi-click" id="continue">Continue</a> -->
+            <a href="<?= createProjectURL($project) ?>" class="left action multi-click cancel-btn">Cancel</a>
           </div>
 
           <?= form_hidden('previous_prize', $project->combinedPrizeAmounts()) ?>

@@ -20,7 +20,7 @@ function addAddon(el, disable)
 function removeAddon(el)
 {
   var box = el.parents('.addon-box');
-  box.find('input[type="checkbox"]').prop('checked', false);
+  box.find('input[type="checkbox"]').prop('checked', false).prop('disabled', false);
 
   el.removeClass('added')
      .removeClass('silver')
@@ -47,6 +47,10 @@ function reCalculate()
     url: $('#base_url').val() + 'designtourney/projects/calculateAddonsPrice/' + $('input[name="project_id"]').val() + '/',
     type: 'post',
     dataType: 'json',
+    beforeSubmit: function()
+    {
+      return $('#addons-form').valid();
+    },
     success: function(data)
     {
       if( data.success )
@@ -77,6 +81,7 @@ function reCalculate()
         {
           $('#payment-choice').show();
           $('#no-payment-container').hide();
+          $('.cancel-btn').hide();
 
           var payment_container = $('#payment-box');
           payment_container.find('input[name="amount"]').val(amount + tax);
@@ -89,12 +94,20 @@ function reCalculate()
         {
           $('#payment-choice').hide();
           $('#payment-box').hide();
+          $('.cancel-btn').hide();
 
           var payment_container = $('#no-payment-container');
           payment_container.find('input[name="amount"]').val(amount + tax);
           payment_container.find('input[name="addOns"]').val(data.custom);
 
           $('#no-payment-container').show();
+        }
+        else
+        {
+          $('#payment-choice').hide();
+          $('#payment-box').hide();
+
+          $('.cancel-btn').show();
         }
       }
 
@@ -178,6 +191,14 @@ $(function()
     $(this).closest('div.prize').remove();
 
     reCalculate();
+  });
+
+  $('.prize-box').live(
+  {
+    change: function()
+    {
+      reCalculate();
+    }
   });
 
   //Setup Warning messages for prizes
