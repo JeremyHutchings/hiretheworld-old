@@ -99,7 +99,7 @@ class ProjectType extends BaseModel
    */
   public function isPrintedType()
   {
-    return (strtolower($this->name) == 'stationery & print' ||
+    return (strtolower($this->name) == 'print' ||
        strtolower($this->name) == 'clothing' ||
        strtolower($this->name) == 'business card' ||
        strtolower($this->name) == 'book cover' ||

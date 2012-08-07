@@ -52,6 +52,10 @@
   text-align: left;
 }
 
+#mkt_banner .action.large {
+  padding: 5px 25px;
+}
+
 .how-it-works h2 {
     color: #000000;
     margin-left: 18px;
