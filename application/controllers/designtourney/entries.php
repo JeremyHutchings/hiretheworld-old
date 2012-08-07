@@ -299,18 +299,13 @@ class Entries extends CI_Controller {
     {
       $this->load->helper('s3_auth');
       $this->load->model('comment', 'comment', true);
-
+      $this->load->model('country', 'country', true);
       $this->load->model('dt_user', 'author', true);
+
       $this->comment->project_id = $this->project->id;
       $data['months'] = prepare_for_dropdown(paymentMethod::$_MONTHS);
-      $data['years'] = array();
-      for( $i = 0; $i <= 10; $i++ )
-      {
-        $year = date('y') + $i;
-        $data['years'][$year] = date('Y') + $i;
-      }
-      $this->load->model('country', 'country', true);
-      // #3333 reverted
+      $data['years'] = payment_years();
+
       $data['countries'] = prepare_for_dropdown( $this->country->all(), 'name', 'code' );
       $data['comments'] = $this->comment->designs( $this->entry->designer(), array('comments.date'=>'desc'), $this->auth_user->isAdministrator() );
       $data['author'] = $this->author;

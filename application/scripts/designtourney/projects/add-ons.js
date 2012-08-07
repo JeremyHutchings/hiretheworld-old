@@ -1,4 +1,3 @@
-
 function addAddon(el, disable)
 {
   if(disable)
