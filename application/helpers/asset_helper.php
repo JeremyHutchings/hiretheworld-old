@@ -656,6 +656,7 @@ function get_assets($path)
       break;
     case 'admin/withdrawals':
       $assets['style_sheets'] = array('HTW/button-tabs.css', 'admin/withdrawals.css', 'admin/admin-header.css');
+      $assets['scripts'] = array('admin/withdrawals.js');
       break;
     case 'admin/leaderboard':
       $assets['style_sheets'] = array('HTW/button-tabs.css', 'admin/leaderboard.css', 'HTW/modal.css', 'admin/admin-header.css');
