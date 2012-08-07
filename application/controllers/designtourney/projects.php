@@ -246,6 +246,9 @@ class Projects extends CI_Controller {
         $this->project->saveAnswers();
         $this->project->saveStyles( $this->input->post('style_id') );
 
+        if( $this->input->post('industries') )
+          $this->project->saveIndustries($this->input->post('industries'));
+
         if(empty($this->project->budget_type_id))
           $min_prize = round($this->project->budgetType('standard')->prize_multiplier * $this->project->minimumPrize());
         else
@@ -2080,6 +2083,7 @@ class Projects extends CI_Controller {
       exit;
     }
 
+    $data['industries'] = $this->db->where('niche_type', 1)->order_by('niche_name')->get('mkt_metadata_niches')->result();
     $data['project'] = $this->project;
     $data['paymentMethodObject'] = $this->paymentmethod;
     $data['fileObj'] = $this->file;
@@ -2248,7 +2252,7 @@ class Projects extends CI_Controller {
       redirect('designtourney/projects/new');
       exit;
     }
-
+    $data['industries'] = $this->db->where('niche_type', 1)->order_by('niche_name')->get('mkt_metadata_niches')->result();
     $data['showOlark'] = true;
     $data['project'] = $this->project;
     $data['paymentMethodObject'] = $this->paymentmethod;

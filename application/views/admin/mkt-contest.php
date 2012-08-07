@@ -74,7 +74,7 @@
           </td>
           <td>
             <?= form_open('admin/updateMktMaterial') ?>
-            <?= form_multiselect('niches[]',$niches, ($selected == 'selected' ? $project->getNiches() : array('0')), 'class="niche-list"') ?>
+            <?= form_multiselect('niches[]',$niches, $project->getNiches(), 'class="niche-list"') ?>
           </td>
           <td>
             <?= form_checkbox(array('name' => 'first-page', 'value' => true, 'checked' => $project->onFirstPage(), 'id' => 'first-page[]')) ?>
