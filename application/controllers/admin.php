@@ -1214,17 +1214,26 @@ class Admin extends CI_Controller {
     }
   }
 
-  function processWithdrawal($id)
+  function processWithdrawal($id, $mtcn = null)
   {
     if( $this->auth_user->isAdministrator() )
     {
       $this->load->model('withdrawal', 'withdrawal', true);
+      $this->load->model('notification');
       $this->withdrawal->read($id);
       if( $this->withdrawal->exists() )
       {
         $this->withdrawal->status = withdrawal::$_STATUS['Processed'];
-        $this->withdrawal->logClassMessage(Withdrawal::$_LOG_TYPES['withdrawal_processed'], json_encode(array('user_id' => $this->withdrawal->user_id, 'method_id' => $this->withdrawal->method()->name(), 'amount' => $this->withdrawal->amount)));
         $this->withdrawal->save();
+        if (isset($mtcn))
+        {
+          $this->notification->withdrawProcessed($this->withdrawal, $mtcn);
+        }
+
+        else
+        {
+          $this->notification->withdrawProcessed($this->withdrawal);
+        }
       }
       redirect('admin/withdrawals');
     }
@@ -1329,6 +1338,7 @@ class Admin extends CI_Controller {
         if($add)
         {
           $this->db->insert('mkt_metadata_contest', array('contest_id' => $contestId, 'first_page' => ($first ? 1 : 0)));
+          $this->db->delete('mkt_metadata_all_niches', array('mkt_metadata_source_id' => $contestId, 'mkt_metadata_type_id' => 1));
           if(!empty($niches))
           {
             foreach ($niches as $niche_id)
@@ -1453,17 +1463,6 @@ class Admin extends CI_Controller {
   {
     if( $this->auth_user->isAdministrator() )
     {
-      $query = $this->db->query('SELECT `id`, `niche_name` FROM `mkt_metadata_niches` WHERE `id` IN (SELECT nid FROM (SELECT DISTINCT COUNT(*) AS c, mkt_metadata_niche_id as nid FROM mkt_metadata_all_niches GROUP BY mkt_metadata_niche_id) AS dtable_1 WHERE c > 6) AND id NOT IN (SELECT DISTINCT niche FROM mkt_metadata_niche_landing_pages)');
-      $niches_for_landing_page = array();
-      if ($query->num_rows() > 0)
-      {
-         foreach ($query->result() as $row)
-         {
-            $niches_for_landing_page[$row->id] = $row->niche_name;
-         }
-      }
-      $data['niches_for_landing_page'] = $niches_for_landing_page;
-
       $nichePost = $this->input->post('nicheFilter');
       if($nichePost && $nichePost != 0)
         $niche = $nichePost;
@@ -1486,7 +1485,7 @@ class Admin extends CI_Controller {
           if($selected == 'selected')
           {
             if(!empty($niche))
-              $query = $this->db->query('SELECT `mkt_metadata_source_id` AS id, `mkt_metadata_contest_thumbs`.`x1` AS thumb FROM `mkt_metadata_all_niches` LEFT JOIN (`mkt_metadata_contest_thumbs` LEFT JOIN `dt_entries` ON mkt_metadata_contest_thumbs.entry_id = dt_entries.id) ON `mkt_metadata_all_niches`.`mkt_metadata_source_id` = `dt_entries`.`project_id` WHERE `mkt_metadata_niche_id` = '.$niche.' AND mkt_metadata_type_id = 1');
+              $query = $this->db->query('SELECT `mkt_metadata_source_id` AS id, `mkt_metadata_contest_thumbs`.`x1` AS thumb FROM `mkt_metadata_all_niches` JOIN mkt_metadata_contest ON mkt_metadata_all_niches.mkt_metadata_source_id = mkt_metadata_contest.contest_id LEFT JOIN (`mkt_metadata_contest_thumbs` LEFT JOIN `dt_entries` ON mkt_metadata_contest_thumbs.entry_id = dt_entries.id) ON `mkt_metadata_all_niches`.`mkt_metadata_source_id` = `dt_entries`.`project_id` WHERE `mkt_metadata_niche_id` = '.$niche.' AND mkt_metadata_type_id = 1');
             else
               $query = $this->db->query('SELECT `dt_projects`.`id` AS id, `mkt_metadata_contest_thumbs`.`x1` AS thumb FROM `dt_projects` LEFT JOIN (`mkt_metadata_contest_thumbs` JOIN `dt_entries` ON `mkt_metadata_contest_thumbs`.`entry_id` = `dt_entries`.`id`) ON `dt_entries`.`project_id` = `dt_projects`.`id` WHERE `dt_projects`.`id` IN (SELECT `contest_id` FROM `mkt_metadata_contest`)');
           }
@@ -3601,30 +3600,28 @@ class Admin extends CI_Controller {
  *
  */
 
-  public function contest_selection($niche = null)
+  public function contest_selection($niche = null, $type = null)
   {
     if( $this->auth_user->isAdministrator() )
     {
-      if(!is_numeric($niche))
-      {
-        $data['success'] = false;
-        $data['view'] = '';
-      }
+      if(is_numeric($niche))
+        $this->db->select('DISTINCT mkt_metadata_source_id', false)->where('mkt_metadata_type_id = 1')->where('mkt_metadata_niche_id', $niche)->from('mkt_metadata_all_niches');
       else
+        $this->db->select('DISTINCT mkt_metadata_source_id', false)->where('mkt_metadata_type_id = 1')->from('mkt_metadata_all_niches');
+      if(is_numeric($type))
+        $this->db->join('dt_projects', 'mkt_metadata_source_id = dt_projects.id')->where('project_type_id', $type);
+
+      $query = $this->db->get();
+
+      $contests = array();
+      $data['contests'] = array();
+      foreach ($query->result() as $row)
       {
-        $this->db->select('mkt_metadata_source_id')->where('mkt_metadata_type_id = 1')->where('mkt_metadata_niche_id', $niche)->from('mkt_metadata_all_niches');
-        $query = $this->db->get();
-
-        $contests = array();
-        $data['contests'] = array();
-        foreach ($query->result() as $row)
-        {
-          $data['contests'][] = $row->mkt_metadata_source_id;
-        }
-
-        $this->load->model('project');
-        $data['view'] = $this->load->view('admin/contest-selection', $data, true);
+        $data['contests'][] = $row->mkt_metadata_source_id;
       }
+
+      $this->load->model('project');
+      $data['view'] = $this->load->view('admin/contest-selection', $data, true);
 
       //AJAX return
       $data['data'] = json_encode($data, JSON_HEX_TAG|JSON_HEX_AMP|JSON_HEX_QUOT);
@@ -4034,4 +4031,43 @@ class Admin extends CI_Controller {
         break;
     }
   }
+
+  /**
+   * BP data visualization
+   */
+  public function bpdata()
+  {
+    if( !$this->auth_user->isAdministrator() )
+    {
+      $this->session->set_usermsg(4, 'Sorry, only administrators and Darth Vader can see this page.');
+      redirect('users/login');
+      return;
+    }
+
+    $this->load->helper('form');
+    $this->load->helper('report');
+
+    // available data
+    // - label, optional description, table, field, bucket size => (<array> number of buckets)
+    $this->load->helper('bp_browse_data');
+    $data['bpdata'] = bp_browse_data();
+
+    // selected dataset
+    $data['selected_dataset'] = $this->input->post('dataset');
+    $data['selected_bucketsize'] = $this->input->post('bucketsize');
+    $data['selected_numbuckets'] = $this->input->post('numbuckets');
+    $data['selected_mode'] = $this->input->post('mode');
+
+    // Information about this view
+    $data['view_page'] = 'admin/bp-data';
+    $data['page'] = 'bp_data';
+    $data['assets'] = get_assets('admin/bpdata');
+    $data['page_title'] = 'BP Data';
+    $data['page_description'] = '';
+
+    // Default admin panel view information
+    $data['view'] = 'admin/wrapper';
+    $this->load->view('includes/main', $data);
+  }
+
 }

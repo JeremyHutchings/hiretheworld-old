@@ -1424,6 +1424,7 @@ class Users extends CI_Controller {
   // Generate data to pass to the hire-me view
   private function hireMeData($data, $user, $job_draft)
   {
+    $this->load->helper('cookie');
     // Retrieve cookie information, if you can find it
     $cookie_name = 'htw_freelance_job_for_user_'.$user->id;
     $cookie = $this->input->cookie($cookie_name);
@@ -1432,7 +1433,10 @@ class Users extends CI_Controller {
       $this->job->read( $cookie_job->id );
 
       if( $this->job->deleted)
+      {
         $this->job->clear();
+        expire_fr_cookie($cookie_name);
+      }
     }
 
     if(is_numeric($job_draft))
@@ -2411,7 +2415,7 @@ class Users extends CI_Controller {
         {
           $this->load->model('notification', 'notification', true);
           $this->notification->withdrawRequested($this->withdrawal);
-          $this->session->set_usermsg(2, 'Your withdrawal request has been successfully submitted.');
+          $this->session->set_usermsg(2, "Your withdrawal request has been successfully submitted.  Your payment will be delivered to you, via the method you requested, according to HireTheWorld's <a href=\"https://hiretheworld.zendesk.com/entries/20702071-deposit-schedule\">Deposit Schedule</a>.");
         }
         else
         {

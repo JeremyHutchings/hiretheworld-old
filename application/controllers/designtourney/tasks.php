@@ -389,6 +389,7 @@ class Tasks extends CI_Controller {
     $this->db->query('INSERT INTO contest_metadata (contest_id, geographic, niche_id, contest_type_id)
     SELECT DISTINCT dt_projects.id, LOWER(countries.name), mkt_metadata_niches.id, dt_project_types.id FROM mkt_metadata_niches
     JOIN mkt_metadata_all_niches ON mkt_metadata_niches.id = mkt_metadata_all_niches.mkt_metadata_niche_id AND mkt_metadata_all_niches.mkt_metadata_type_id = 1
+    JOIN mkt_metadata_contest ON mkt_metadata_all_niches.mkt_metadata_source_id = mkt_metadata_contest.contest_id
     JOIN dt_projects ON mkt_metadata_all_niches.mkt_metadata_source_id = dt_projects.id
     JOIN dt_project_types ON dt_projects.project_type_id = dt_project_types.id
     JOIN addresses ON dt_projects.owner_id = addresses.user_id
@@ -397,6 +398,7 @@ class Tasks extends CI_Controller {
     $this->db->query('INSERT INTO contest_metadata (contest_id, geographic, niche_id, contest_type_id)
     SELECT DISTINCT dt_projects.id, LOWER(provinces.name), mkt_metadata_niches.id, dt_project_types.id FROM mkt_metadata_niches
     JOIN mkt_metadata_all_niches ON mkt_metadata_niches.id = mkt_metadata_all_niches.mkt_metadata_niche_id AND mkt_metadata_all_niches.mkt_metadata_type_id = 1
+    JOIN mkt_metadata_contest ON mkt_metadata_all_niches.mkt_metadata_source_id = mkt_metadata_contest.contest_id
     JOIN dt_projects ON mkt_metadata_all_niches.mkt_metadata_source_id = dt_projects.id
     JOIN dt_project_types ON dt_projects.project_type_id = dt_project_types.id
     JOIN addresses ON dt_projects.owner_id = addresses.user_id
@@ -406,6 +408,7 @@ class Tasks extends CI_Controller {
     $this->db->query('INSERT INTO contest_metadata (contest_id, geographic, niche_id, contest_type_id)
     SELECT DISTINCT dt_projects.id, LOWER(addresses.state), mkt_metadata_niches.id, dt_project_types.id FROM mkt_metadata_niches
     JOIN mkt_metadata_all_niches ON mkt_metadata_niches.id = mkt_metadata_all_niches.mkt_metadata_niche_id AND mkt_metadata_all_niches.mkt_metadata_type_id = 1
+    JOIN mkt_metadata_contest ON mkt_metadata_all_niches.mkt_metadata_source_id = mkt_metadata_contest.contest_id
     JOIN dt_projects ON mkt_metadata_all_niches.mkt_metadata_source_id = dt_projects.id
     JOIN dt_project_types ON dt_projects.project_type_id = dt_project_types.id
     JOIN addresses ON dt_projects.owner_id = addresses.user_id
@@ -414,6 +417,7 @@ class Tasks extends CI_Controller {
     $this->db->query('INSERT INTO contest_metadata (contest_id, geographic, niche_id, contest_type_id)
     SELECT DISTINCT dt_projects.id, LOWER(addresses.city), mkt_metadata_niches.id, dt_project_types.id FROM mkt_metadata_niches
     JOIN mkt_metadata_all_niches ON mkt_metadata_niches.id = mkt_metadata_all_niches.mkt_metadata_niche_id AND mkt_metadata_all_niches.mkt_metadata_type_id = 1
+    JOIN mkt_metadata_contest ON mkt_metadata_all_niches.mkt_metadata_source_id = mkt_metadata_contest.contest_id
     JOIN dt_projects ON mkt_metadata_all_niches.mkt_metadata_source_id = dt_projects.id
     JOIN dt_project_types ON dt_projects.project_type_id = dt_project_types.id
     JOIN addresses ON dt_projects.owner_id = addresses.user_id
