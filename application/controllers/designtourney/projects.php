@@ -697,7 +697,7 @@ class Projects extends CI_Controller {
     redirect(createProjectURL($project_id));
   }
 
-  public function view($id, $filter='all', $page_number=1, $rating=false)
+  public function view($id, $filter='all', $page_number=1, $rating=false, $userid=null)
   {
     $this->load->model_only('entry');
     $this->project->read( $id );
@@ -785,6 +785,7 @@ class Projects extends CI_Controller {
         $data['project'] = $this->project;
         $data['fileObj'] = $this->file;
         $data['page_number'] = $page_number;
+        $data['user_id'] = ($this->input->get('desid')) ? $this->input->get('desid') : null;
         $data['filter'] = $filter;
         $data['order'] = $this->input->get('order') ? $this->input->get('order') : 'rating';
         $data['rating'] = $rating;
@@ -792,6 +793,8 @@ class Projects extends CI_Controller {
           $data['page'] = 'brief';
         elseif( $rating )
           $data['page'] = 'rating';
+        elseif( $this->input->get('desid') )
+          $data['page'] = 'designer';
         else
           $data['page'] = 'view';
 /*        $data['content_file'] = 'projects/entriesList';*/

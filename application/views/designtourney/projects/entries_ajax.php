@@ -166,8 +166,8 @@
             <? $rel = ((!$isAdmin) && ($entry->deleted || $entry->old_withdrawn)) ? get_link($container, 'static'.'/withdrawn.png', false) : $entry->file()->thumb() ?>
             <? $href = ((!$isAdmin) && ($entry->deleted || $entry->withdrawn)) ? '#' : createEntryURL($entry) ?>
 
-            <li class="entries-block <?= $deleted_class ?> <?= $entry->isWinner() ? 'winner' : '' ?> <?= $runner_up_class ?>" itemscope="itemscope" itemType="http://schema.org/CreativeWork">
-            <div class="<?= $entry->isWinner() ? 'winner-ribbon' : '' ?> <?= $runner_up_class == 'runner-up' ? 'runner-up-ribbon' : '' ?>" ></div>
+            <li class="entries-block <?= $deleted_class ?> <?=($entry->isWinner() && $page != 'designer_entries') ? 'winner' : '' ?> <?= $runner_up_class ?>" itemscope="itemscope" itemType="http://schema.org/CreativeWork">
+            <div class="<?= ($entry->isWinner() && $page != 'designer_entries') ? 'winner-ribbon' : '' ?> <?= ($runner_up_class == 'runner-up' && $page != 'designer_entries') ? 'runner-up-ribbon' : '' ?>" ></div>
               <div class="hd <?= $project->winnersSelected() ? 'closed-contests-hd' : 'open-contests-hd' ?>">
                 <ul class="list-items">
                   <? if ( $isAdmin && $entry->deleted ) : ?>
@@ -176,7 +176,7 @@
                   <? if ( $canViewRatings || $this->auth_user->id == $entry->designer_id ): ?>
                     <meta itemprop="interactionCount" content="UserLikes:<?= $entry->numberOfVotes() ?>" />
                     <li class="rating">
-                      <? if ( $entry->isWinner() ): ?>
+                      <? if ( $entry->isWinner() && $page != 'designer_entries'): ?>
                         <div class="font-dark last">Winner <?= $entry->winner_rank; ?></div>
                       <? elseif ($entry->rating > -1 && !$entry->deleted && !$entry->withdrawn): ?>
                         <? for ( $k = 1; $k <= 5; $k++ ): ?>
@@ -241,7 +241,7 @@
                     </a>
                   </li>
                   <li class="name <?= $project->winnersSelected() ? 'closed-contest' : '' ?>">
-                    <a rel="author" href="<?= profileLink($entry->designer()) ?>" title="view <?= $entry->designer()->_html->user_name ?>'s profile" class="<?= $entry->isWinner() ? 'action small narrow' : '' ?>">
+                    <a rel="author" href="<?= createProjectURL($project).'?desid='.$entry->designer()->id ?>" title="View <?= $entry->designer()->_html->user_name ?>'s entries in this contest!" class="<?= $entry->isWinner() && $page != 'designer_entries' ? 'action small narrow' : '' ?>">
                       <span itemprop="author"><?=  $entry->designer()->_html->user_name ?></span>
                     </a>
                   </li>

@@ -39,7 +39,8 @@
         <div class="jTscroller">
           <?
             $dtuser->load($entry->designer());
-            $entrylist = $entry->project()->entries(null, null, "designer_id = ".$entry->designer()->id." AND withdrawn = 0 AND old_withdrawn = 0");
+            //$entrylist = $entry->project()->entries(null, null, "designer_id = ".$entry->designer()->id." AND withdrawn = 0 AND old_withdrawn = 0");
+            $entrylist = $entry->project()->entries(null, null, "withdrawn = 0 AND old_withdrawn = 0");
             foreach ($entrylist as $item):
               $thumb->load($item); ?>
               <? if ($thumb->id == $entry->id): ?>
@@ -51,6 +52,10 @@
         </div>
       </div>
     </div>
+
+    <a href="#" id="prev"><< Previous Entry</a>
+    <a href="#" id="next">Next Entry >></a>
+
 
     <? if($this->auth_user->loggedIn() and !empty($entry->description) || empty($og_description)): ?>
       <h5><?= $entry->project()->projectType()->_html->name ?> Description:</h5>

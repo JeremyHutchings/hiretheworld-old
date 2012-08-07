@@ -8,13 +8,20 @@
 
   <!-- OTHER TAB BUTTONS -->
   <ul id="tabs" class="buttons dark-grey light-grey">
-    <? if( $this->auth_user->owns($project) and !$project->ended() ): ?>
+    <? if( $this->auth_user->owns($project) and !$project->ended() and $page != 'designer' ): ?>
     <li class="first <?= ($page == 'view') ? 'current' : '' ?>">
       <a href="<?= createProjectURL($project) ?>" >View Entries</a>
     </li>
     <li class="last <?= ($page == 'rating') ? 'current' : '' ?>">
       <a href="<?= site_url('designtourney/entries/rate/'.$project->id) ?>">Rate Entries</a>
     </li>
+    <? elseif( $page == 'designer' ): ?>
+      <li class="first">
+        <a href="<?= createProjectURL($project) ?>" >View All Entries</a>
+      </li>
+      <li class="last">
+        <a href="<?= profileLink($user_id) ?>" >View Designer Profile</a>
+      </li>
     <? elseif( $page != 'view' ): ?>
       <li class="first last <?= ($page == 'view') ? 'current' : '' ?>">
         <a href="<?= createProjectURL($project) ?>" >View Entries</a>

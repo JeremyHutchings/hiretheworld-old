@@ -36,5 +36,20 @@ $(function(ev)
         autoScrollingDelay:500
     });
 
+  var prev = $('.current').prev().attr('href');
+  var next = $('.current').next().attr('href');
+  $('#next').attr('href', next);
+  $('#prev').attr('href', prev);
+
+  if (prev == undefined)
+  {
+    $('#prev').hide();
+  }
+
+  if (next == undefined)
+  {
+    $('#next').hide();
+  }
+
 });
 

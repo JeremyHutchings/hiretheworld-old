@@ -34,6 +34,8 @@
   <? elseif( $page == 'rating' ): ?>
     <input type="hidden" id="uri" value="entries/rate/<?= $project->id ?>" />
     <?= form_hidden('owner_is_rating', '1') ?>
+  <? elseif( $page == 'designer' ): ?>
+    <input type="hidden" name="designer_id" value="<?= $user_id ?>" />
   <? endif ?>
 
   <? // PROJECT MICRODATA  ?>
