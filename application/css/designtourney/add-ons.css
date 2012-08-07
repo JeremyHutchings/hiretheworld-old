@@ -34,11 +34,17 @@ h3.title.prizes
   border: 1px solid #CECECE;
   margin: 0 0 0.5em 1em;
   padding: 10px;
-  min-height: 120px;
+  min-height: 160px;
   -webkit-border-radius: 5px;
      -moz-border-radius: 5px;
           border-radius: 5px;
   position: relative;
+}
+
+.addon-box.no-border
+{
+  border: 0;
+  background: transparent;
 }
 
 .addon-box .addon-name
@@ -68,6 +74,9 @@ h3.title.prizes
   clear: both;
   padding: 5px;
   margin-top: 10px;
+  position: absolute;
+  bottom: 8px;
+  right: 0;
 }
 
 .addon-box .add-btn .icon,

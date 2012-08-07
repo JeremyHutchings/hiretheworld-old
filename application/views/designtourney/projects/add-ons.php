@@ -105,7 +105,7 @@
               <h3 class="title prizes">Add prizes</h3>
             </div>
 
-            <div class="span-10">
+            <div class="span-10 addon-box no-border">
               <p class="category-description small">
                 Larger prizes will attract a higher quality and quantity of
                 designers. You can increase the 1st place prize or award additional
@@ -123,7 +123,7 @@
             </div>
 
 
-            <div class="addon-box span-10 right">
+            <div class="addon-box span-10">
               <div class="span-10"><strong><p class="hint">The prize 1 amount was invoiced when you first started the contest. All additions here will be invoiced separately.</p></strong></div>
 
               <? foreach( $project->prizes() as $prize ): ?>

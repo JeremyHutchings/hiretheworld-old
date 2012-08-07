@@ -1,13 +1,9 @@
 
 function addAddon(el, disable)
 {
-  var box = el.parents('.addon-box');
-  var checkbox =  box.find('input[type="checkbox"]').prop('checked', true);
-
   if(disable)
   {
     el.addClass('disabled');
-    checkbox.prop('disabled', true);
   }
 
   el.addClass('added')
@@ -19,9 +15,6 @@ function addAddon(el, disable)
 
 function removeAddon(el)
 {
-  var box = el.parents('.addon-box');
-  box.find('input[type="checkbox"]').prop('checked', false).prop('disabled', false);
-
   el.removeClass('added')
      .removeClass('silver')
      .removeClass('disabled')
@@ -32,6 +25,12 @@ function removeAddon(el)
 
 function reCalculate()
 {
+  $('.add-btn').each(function()
+  {
+    $(this).siblings('input[type="checkbox"]')
+           .prop('checked', $(this).hasClass('added') )
+           .prop('disabled', $(this).hasClass('disabled') );
+  });
 
   var previous_prize = $('input[name="previous_prize"]').val();
   var new_prize = 0;
