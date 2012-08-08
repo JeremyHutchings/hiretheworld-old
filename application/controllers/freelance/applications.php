@@ -739,7 +739,7 @@ class Applications extends CI_Controller
    */
   public function interview()
   {
-    if( trim($this->input->post('body')) != '' or trim($_FILES['attachment']['name']) != '' )
+    if ((trim($this->input->post('body')) != '') || (isset($_FILES['attachment']['name']) && (trim($_FILES['attachment']['name']) != '')))
     {
       $ret = $this->saveComment();
 
@@ -756,7 +756,9 @@ class Applications extends CI_Controller
       }
     }
     else
-      $ret = array('success' => true);
+    {
+      $ret = array('success' => false);
+    }
 
     $this->load->view('ajax-response', array('data' => json_encode($ret)));
     return;
