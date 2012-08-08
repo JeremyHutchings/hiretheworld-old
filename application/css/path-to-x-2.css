@@ -173,6 +173,7 @@
 #post-a-job .ui-slider-horizontal {
   background: #efefef;
   border-color: #ccc;
+  border-top: 1px solid #878787;
   -webkit-border-radius: 5px;
   -khtml-border-radius: 5px;
   -moz-border-radius: 5px;
