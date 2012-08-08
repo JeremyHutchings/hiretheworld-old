@@ -59,7 +59,7 @@
     </div>
   <? else: $hidden = '' ?>
   <? endif ?>
-  <div id="new-card" class="<?= $hidden ?>">
+  <div id="new-card" class="<?= $hidden ?> container">
     <?= $this->load->view_escaped('forms/new_credit_card') ?>
   </div>
 </div>
