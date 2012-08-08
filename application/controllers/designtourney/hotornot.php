@@ -410,9 +410,9 @@ class Hotornot extends CI_Controller
       $now = dbtime();
 
       $entry_rating = ($this->input->post('rating') != false) ? $this->input->post('rating') : 0;
-      $friends = ($this->input->post('ask-friends') != false) ? $now : NULL;
-      $designers = ($this->input->post('ask-designers') != false) ? $now : NULL;
-      $public = ($this->input->post('ask-public') != false) ? $now : NULL;
+      $friends = ($this->input->post('ask-friends') != false) ? $now : '(null)';
+      $designers = ($this->input->post('ask-designers') != false) ? $now : '(null)';
+      $public = ($this->input->post('ask-public') != false) ? $now : '(null)';
       $code = mt_rand(100,2000) . mt_rand(100,2000);
       $share_link = hot_or_not_share($this->project, $code);
 
@@ -441,13 +441,13 @@ class Hotornot extends CI_Controller
             sendMassEmail('emails/contest-hon-invitation', $email_data);
           }
         }
+        $this->project->code = $code;
       }
 
       // They clearly have seen the unlock message!
       if( $this->auth_user->mustSee('hot_or_not_unlocked') && !$this->auth_user->isHacked() )
         $this->auth_user->recordSystemMessageAction('hot_or_not_unlocked', 1);
 
-      $this->project->code = $code;
       $this->project->hot_or_not_public = $public;
       $this->project->hot_or_not_friends = $friends;
       $this->project->hot_or_not_designers = $designers;
