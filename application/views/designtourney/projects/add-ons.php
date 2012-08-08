@@ -105,6 +105,10 @@
               <h3 class="title prizes">Add prizes</h3>
             </div>
 
+            <div class="span-22 category-description">
+              Add prizes for more &amp; better entries, or to buy extra designs.
+            </div>
+
             <div class="span-10 addon-box no-border">
               <p class="category-description small">
                 Larger prizes will attract a higher quality and quantity of
