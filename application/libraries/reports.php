@@ -200,8 +200,8 @@ class reports {
                         j.id
                       from fr_jobs j
                       JOIN fr_candidates a ON a.job_id = j.id
-                      JOIN fr_candidates_comments cc ON cc.job_id = j.id
-                      JOIN comments c ON cc.comment_id = c.id
+                      JOIN projects AS p ON j.id = p.project_job_id AND p.project_type = 3
+                      JOIN comments c ON p.project_id = c.project_id AND c.freelancer_id IS NOT NULL
                       where j.status IN (2,4)
                       and a.status IN (6,8)
                       and c.user_id = a.provider_id
@@ -215,12 +215,12 @@ class reports {
       'message' => array(
         'query' => 'SELECT
                       <SELECT>
-                    from fr_candidates_comments cc
-                    JOIN comments c ON cc.comment_id = c.id
-                    JOIN fr_jobs j ON cc.job_id = j.id
-                    JOIN fr_candidates can ON can.provider_id = cc.provider_id
-                      and can.job_id = cc.job_id
-                    where c.user_id != cc.provider_id
+                    FROM comments c
+                    JOIN projects AS p ON c.project_id = p.project_id AND p.project_type = 3 AND c.freelancer_id IS NOT NULL
+                    JOIN fr_jobs j ON p.project_job_id = j.id
+                    JOIN fr_candidates can ON can.provider_id = c.freelancer_id
+                      and can.job_id = p.project_job_id
+                    where c.user_id != c.freelancer_id
                       and j.status IN (2,4)
                       and can.status != 9
                       and j.deleted = 0

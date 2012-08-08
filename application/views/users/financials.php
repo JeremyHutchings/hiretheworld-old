@@ -22,9 +22,11 @@
       </ul>
 
       <? if (isset($action) && ($action == 'verify')): ?>
-        <a class="action-tab btn-add" href="<?= site_url('financials/payments/add') ?>">Add new method</a>
-      <? elseif (($filter_tab == 'payments') || ($filter_tab == 'withdrawals')): ?>
-        <a class="action-tab btn-add" href="#">Add new method</a>
+        <br /><a class="action-tab btn-add prepend-top" href="<?= site_url('financials/payments/add') ?>">Add New Payment Method</a>
+      <? elseif (($filter_tab == 'payments')): ?>
+        <br /><a class="action-tab btn-add prepend-top" href="#">Add New Payment Method</a>
+      <? elseif (($filter_tab == 'withdrawals')): ?>
+        <br /><a class="action-tab btn-add prepend-top" href="#">Add New Withdrawal Method</a>
       <? endif ?>
     </div>
 

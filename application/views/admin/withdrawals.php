@@ -25,7 +25,11 @@
             [<a href="<?= site_url('admin/loginAs/'.$withdrawal->method()->user_id.'/') ?>" target="_blank">login as user</a>]
             <? if( $withdrawal->status == withdrawal::$_STATUS['Requested'] ): ?>
               <br />
-              [<a href="<?= site_url('admin/processWithdrawal/'.$withdrawal->id.'/') ?>">Mark as Paid</a>]
+              <? if ($withdrawal->method()->type == 3): ?>
+                [<a href="#" id="<?= $withdrawal->id ?>" class="wu-confirm">Mark as Paid</a>]
+              <? else: ?>
+                [<a href="<?= site_url('admin/processWithdrawal/'.$withdrawal->id.'/') ?>">Mark as Paid</a>]
+              <? endif ?>
               <? if (!empty($withdrawal->invoice_id)): ?>
                 <br />
                 [<a href="<?= site_url('admin/processCancelWithdrawal/'.$withdrawal->id.'/') ?>">Cancel Withdrawal</a>]

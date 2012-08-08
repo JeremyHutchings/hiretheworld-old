@@ -43,7 +43,7 @@ class Comments extends CI_Controller {
   /**
    * When an admin approves an anonymous comment
    */
-  function approve($id,$job_id)
+  function approve($id, $job_id)
   {
     $this->history->exclude();
     $this->comment->read($id);
@@ -52,9 +52,9 @@ class Comments extends CI_Controller {
       $this->load->model('job','job',true);
       $this->load->model('notification', 'notification', true);
 
-      $this->job->read($job_id);
-      $this->comment->approveJobComment($this->job);
+      $this->comment->approveJobComment();
 
+      $this->job->read($job_id);
       if($this->comment->user_id != $this->job->owner()->id)
       {
         // Notify the employer that there is a new question

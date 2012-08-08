@@ -1038,6 +1038,11 @@ class Notification extends BaseModel
       'email' => 'emails/change-to-design',
       'label' => 'Email people about the changeover to Design based jobs'
     ),
+    '131' => array(
+      'parent' => '2',
+      'email' => 'emails/withdrawal-processed',
+      'label' => 'Email to notify people that their withdrawal was processed.'
+    ),
   );
 
   /** @var static array */
@@ -1249,9 +1254,12 @@ class Notification extends BaseModel
       break;
       case '34': // Interview process
       case '17':
+        $ci = &get_instance();
+        $ci->load->model_only('SystemProject');
+
         $index = '_link_interview_job';
         $name = $index.'_model';
-        $comment = $this->db->select('job_id, provider_id')->where( array('comment_id'=>$this->source_id) )->get('fr_candidates_comments')->row();
+        $comment = $this->db->select('projects.project_job_id AS job_id')->join('projects', 'projects.project_id = comments.project_id AND projects.project_type = ' . SystemProject::type_id('freelance'))->where('comments.id', $this->source_id)->get('comments')->row();
         $ci = &get_instance();
         $ci->load->model('job', $name, true);
         $ci->$name->read($comment->job_id);
@@ -1540,6 +1548,21 @@ class Notification extends BaseModel
     $this->event('12', 'hiretheworld', $data);
   }
 
+  public function withdrawProcessed($withdrawal, $mtcn = null)
+  {
+    $data['user'] = $withdrawal->owner();
+    $data['withdrawal'] = $withdrawal;
+    $data['source_id'] = $withdrawal->id;
+    $data['body'] = 'Your withdrawal of '.money($withdrawal->amount).' using '.$withdrawal->method()->name().' has been processed.';
+    $data['subject'] = 'Your withdrawal has been processed';
+    if (isset($mtcn))
+    {
+      $data['mtcn'] = $mtcn;
+    }
+    $withdrawal->logClassMessage(Withdrawal::$_LOG_TYPES['withdraw_processed'], json_encode(array('user_id' => $this->withdrawal->user_id, 'method_id' => $this->withdrawal->method()->name(), 'amount' => $this->withdrawal->amount)));
+    $this->event('131', 'hiretheworld', $data);
+  }
+
   public function jobInvitation($job, $application)
   {
     $data['user'] = $application->provider();
@@ -1731,7 +1754,7 @@ class Notification extends BaseModel
 
   public function counterOffer($application)
   {
-    $latest_terms = $application->terms();
+    $latest_terms = $application->terms(0, 'all', false, true);
 
     if ($latest_terms->user_id == $application->provider_id)
     {
@@ -1752,16 +1775,12 @@ class Notification extends BaseModel
     $expiry = new DateTime($latest_terms->expiry_date);
     $time_diff = $expiry->diff($now);
 
-    if( $time_diff->days > 0)
-      $time_limit = $time_diff->format('%a days');
-
     $data['body'] = $sender->displayName(true, false).' has sent a new offer for '.$application->job()->title;
     $data['subject'] = 'New Offer for "'.$application->job()->title.'"';
     $data['application'] = $application;
     $data['author'] = $receiver;
     $data['source_id'] = $application->job()->id;
     $data['user'] = $receiver;
-    $data['time_limit'] = $time_limit;
 
     $application->logClassMessage(contract::$_LOG_TYPES['counter_offer'], json_encode(array('job_id' => $application->job()->project_get_project_id(), 'application_id' => $application->id, 'sender_id' => $sender->id)));
     $this->event($event, 'freelance', $data);
