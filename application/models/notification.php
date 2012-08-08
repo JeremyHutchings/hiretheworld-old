@@ -1259,7 +1259,14 @@ class Notification extends BaseModel
 
         $index = '_link_interview_job';
         $name = $index.'_model';
-        $comment = $this->db->select('projects.project_job_id AS job_id')->join('projects', 'projects.project_id = comments.project_id AND projects.project_type = ' . SystemProject::type_id('freelance'))->where('comments.id', $this->source_id)->get('comments')->row();
+        $comment =
+          $this->db
+            ->select('projects.project_job_id AS job_id')
+            ->join('projects', 'projects.project_id = comments.project_id AND projects.project_type = ' . SystemProject::type_id('freelance'))
+            ->where('comments.id', $this->source_id)
+            ->where('comments.feedback', 0)
+            ->where('comments.deleted', 0)
+            ->get('comments')->row();
         $ci = &get_instance();
         $ci->load->model('job', $name, true);
         $ci->$name->read($comment->job_id);

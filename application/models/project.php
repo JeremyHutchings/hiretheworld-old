@@ -1221,6 +1221,7 @@ class Project extends BaseProject
       ->from('comments AS c')
       ->join('projects AS p', 'c.project_id = p.project_id AND p.project_type = ' . SystemProject::type_id('designtourney') . ' AND p.project_deleted = 0')
       ->where('c.freelancer_id', null)
+      ->where('c.feedback', 0)
       ->where('c.deleted', 0)
       ->where('c.project_id', $project_id);
 
@@ -1269,6 +1270,7 @@ class Project extends BaseProject
       ->from('comments AS c')
       ->join('projects AS p', 'c.project_id = p.project_id AND p.project_type = ' . SystemProject::type_id('designtourney') . ' AND p.project_deleted = 0')
       ->where('c.freelancer_id', null)
+      ->where('c.feedback', 0);
       ->where('c.deleted', 0);
     $total_comments = $this->db->count_all_results();
 
@@ -2121,6 +2123,7 @@ class Project extends BaseProject
         ->from('comments')
         ->where('project_id', $project_id)
         ->where('freelancer_id', null)
+        ->where('feedback', 0)
         ->order_by('date', 'desc');
 
       if (empty($deleted))
