@@ -930,7 +930,7 @@ class Regenerate_BP extends CI_Controller
       FROM comments AS c
       INNER JOIN projects AS p ON c.project_id = p.project_id AND p.project_type = 3 AND c.freelancer_id IS NOT NULL
       INNER JOIN bp_freelancers AS f ON c.user_id = f.user_id
-      WHERE c.deleted = 0
+      WHERE c.feedback = 0 AND c.deleted = 0
       GROUP BY f.user_id, p.project_job_id;
     ', 'KEY (user_id)');
 
@@ -959,6 +959,7 @@ class Regenerate_BP extends CI_Controller
         INNER JOIN bp_hash_comments AS c ON t.id = c.id
         INNER JOIN bp_freelancers AS f ON c.user_id = f.user_id
         INNER JOIN bp_duplicate_comments AS dup ON c.hash = dup.hash
+        WHERE t.feedback = 0 AND t.deleted = 0
         GROUP BY f.user_id
       ) AS d ON t.user_id = d.user_id;
     ', 'PRIMARY KEY (user_id)');
@@ -969,7 +970,7 @@ class Regenerate_BP extends CI_Controller
       FROM comments AS c
       INNER JOIN projects AS p ON c.project_id = p.project_id AND p.project_type = 2 AND c.freelancer_id IS NULL
       INNER JOIN bp_freelancers AS f ON c.user_id = f.user_id
-      WHERE c.deleted = 0
+      WHERE c.feedback = 0 AND c.deleted = 0
       GROUP BY f.user_id, p.project_id;
     ', 'KEY (user_id)');
 
@@ -998,6 +999,7 @@ class Regenerate_BP extends CI_Controller
         INNER JOIN bp_hash_comments AS c ON t.id = c.id
         INNER JOIN bp_freelancers AS f ON c.user_id = f.user_id
         INNER JOIN bp_duplicate_comments AS dup ON c.hash = dup.hash
+        WHERE t.feedback = 0 AND t.deleted = 0
         GROUP BY f.user_id
       ) AS d ON t.user_id = d.user_id;
     ', 'PRIMARY KEY (user_id)');
@@ -1008,7 +1010,7 @@ class Regenerate_BP extends CI_Controller
       FROM comments AS c
       INNER JOIN projects AS p ON c.project_id = p.project_id AND p.project_type = 2
       INNER JOIN bp_freelancers AS f ON c.user_id = f.user_id AND c.freelancer_id IS NOT NULL
-      WHERE c.deleted = 0
+      WHERE c.feedback = 0 AND c.deleted = 0
       GROUP BY f.user_id, c.project_id;
     ', 'KEY (user_id)');
 
@@ -1037,6 +1039,7 @@ class Regenerate_BP extends CI_Controller
         INNER JOIN bp_hash_comments AS c ON t.id = c.id
         INNER JOIN bp_freelancers AS f ON c.user_id = f.user_id
         INNER JOIN bp_duplicate_comments AS dup ON c.hash = dup.hash
+        WHERE t.feedback = 0 AND t.deleted = 0
         GROUP BY f.user_id
       ) AS d ON t.user_id = d.user_id;
     ', 'PRIMARY KEY (user_id)');

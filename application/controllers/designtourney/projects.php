@@ -762,24 +762,20 @@ class Projects extends CI_Controller {
 
         $this->load->model('comment', 'comment', true);
         $this->load->model('dt_user', 'author', true);
+        $this->load->model('country', 'country', true);
+        $this->load->model('entry', 'entry', true);
         $this->load->model('file');
+
         $this->comment->project_id = $this->project->id;
 
-        $this->load->model('entry', 'entry', true);
-
         $data['entryObject'] = $this->entry;
-
         $data['months'] = prepare_for_dropdown(paymentMethod::$_MONTHS);
-        $data['years'] = array();
-        for( $i = 0; $i <= 10; $i++ )
-        {
-          $year = date('y') + $i;
-          $data['years'][$year] = date('Y') + $i;
-        }
-        $this->load->model('country', 'country', true);
+        $data['years'] = payment_years();
+
         $data['paymentMethodObject'] = $this->paymentMethod;
         $data['project_type'] = $this->project->projectType();
         $data['budgetType'] = $this->project->budgetType();
+
         // #3333 reverted
         $data['countries'] = prepare_for_dropdown( $this->country->all(), 'name', 'code' );
         $data['commentObject'] = $this->comment;
@@ -842,7 +838,16 @@ class Projects extends CI_Controller {
     $this->checkType();
     if( $this->auth_user->owns($this->project) )
     {
+      $this->load->model('paymentmethod', 'paymentMethod', true);
+      $this->load->model('country', 'country', true);
+      $this->load->model('province', 'province', true);
+      $this->load->model('ledger', 'ledger', true);
       $this->load->model('comment', 'comment', true);
+
+      $data['countries'] = prepare_for_dropdown( $this->country->all(), 'name', 'code' );
+      $data['months'] = prepare_for_dropdown(paymentMethod::$_MONTHS);
+      $data['years'] = payment_years();
+
       $data['budgetType'] = $this->project->budgetType();
       $data['project'] = $this->project;
       $data['commentObject'] = $this->comment;
@@ -862,6 +867,95 @@ class Projects extends CI_Controller {
       $this->session->set_usermsg(9, 'Please log in as this contest\'s employer before adding features to it.');
       redirect('users/login');  // checked message and aware of problems
     }
+  }
+
+  public function calculateAddonsPrice($id)
+  {
+    $this->project->read( $id );
+
+    $this->checkDeleted();
+
+    $this->checkType();
+    if( !$this->auth_user->owns($this->project) )
+    {
+      $data['success'] = false;
+    }
+    else
+    {
+      $this->load->model('paymentmethod', 'paymentMethod', true);
+      $this->load->model('country', 'country', true);
+      $this->load->model('province', 'province', true);
+      $this->load->model('ledger', 'ledger', true);
+
+      $balance_credit = Ledger::userBalance($this->auth_user->id);
+      if ( $balance_credit <= 0 ) $balance_credit = 0; // if balance_credit is over 0, that means there are credits to be applied.
+
+
+      $budgetType = $this->project->budgetType();
+      $data['features'] = $this->input->post('features');
+      $data['extend'] = $this->input->post('extend');
+      $data['prizes'] = $this->input->post('prize');
+
+      $amount = 0;
+      $tax = 0;
+      $subtotalFee = 0;
+      $newPrize = 0;
+      $prizeFee = 0;
+      $addOns = '';
+      $free_features = array();
+      if( $data['features'] )
+      {
+        foreach( $data['features'] as $feature_id )
+        {
+          $feature = $this->project->feature($feature_id);
+          if( !in_array($feature_id, $budgetType['features']) )
+          {
+            $amount += $feature['price'];
+            $tax += $this->project->taxRate() * $feature['price'];
+            $subtotalFee += $feature['price'];
+            $addOns['features'][] = $feature_id;
+          }
+        }
+      }
+      if( $data['extend'] )
+      {
+        $amount += project::$_EXTENSION_FEE;
+        $tax += project::$_EXTENSION_FEE * $this->project->taxRate();
+        $subtotalFee += project::$_EXTENSION_FEE;
+        $addOns['extend'] = 1;
+      }
+      if( $data['prizes'] )
+      {
+        foreach( $data['prizes'] as $prize )
+        {
+          $newPrize += abs($prize); //Prevent negative numbers
+          $addOns['prizes'][] = $prize;
+        }
+        $newPrize -= $this->project->combinedPrizeAmounts();
+        $amount += $newPrize;
+        $tax += $newPrize * project::$_TOURNEY_PERCENT * $this->project->taxRate();
+        $prizeFee = $newPrize * project::$_TOURNEY_PERCENT;
+      }
+
+      $data['addons'] = $addOns;
+
+      $data['amount'] = $amount;
+      $data['balance_credit'] = min($balance_credit,$amount);
+      $data['tax'] = $tax;
+      $data['total'] = max($amount + $tax - $balance_credit, 0);
+
+      $data['subtotalFee'] = $subtotalFee;
+      $data['prizeFee'] = $prizeFee;
+      $data['newPrize'] = $newPrize;
+      $data['custom'] = json_encode($addOns);
+      $data['success'] = true;
+
+      $data['paypal_form'] = $this->setupPayPal('features', $data);
+    }
+
+
+    $data['data'] = json_encode($data);
+    $this->load->view('ajax-response', $data);
   }
 
   public function payment($id, $addons = false)
@@ -980,12 +1074,7 @@ class Projects extends CI_Controller {
       }
 
       $data['months'] = prepare_for_dropdown(paymentMethod::$_MONTHS);
-      $data['years'] = array();
-      for( $i = 0; $i <= 10; $i++ )
-      {
-        $year = date('y') + $i;
-        $data['years'][$year] = date('Y') + $i;
-      }
+      $data['years'] = payment_years();
 
       $data['addOns_exist'] = $addOns_exist;
       $data['balance_credit'] = $balance_credit;
@@ -2119,12 +2208,8 @@ class Projects extends CI_Controller {
       // #3333 reverted
       $data['countries'] = prepare_for_dropdown( $this->country->all('object', array('name'=>'ASC')), 'name', 'code' );
       $data['months'] = prepare_for_dropdown(paymentMethod::$_MONTHS);
-      $data['years'] = array();
-      for( $i = 0; $i <= 10; $i++ )
-      {
-        $year = date('y') + $i;
-        $data['years'][$year] = date('Y') + $i;
-      }
+      $data['years'] = payment_years();
+
       if( $this->auth_user->loggedIn() )
       {
         $this->load->model('ledger');
@@ -2289,12 +2374,8 @@ class Projects extends CI_Controller {
       // #3333 reverted
       $data['countries'] = prepare_for_dropdown( $this->country->all('object', array('name'=>'ASC')), 'name', 'code' );
       $data['months'] = prepare_for_dropdown(paymentMethod::$_MONTHS);
-      $data['years'] = array();
-      for( $i = 0; $i <= 10; $i++ )
-      {
-        $year = date('y') + $i;
-        $data['years'][$year] = date('Y') + $i;
-      }
+      $data['years'] = payment_years();
+
       if( $this->auth_user->loggedIn() )
       {
         $this->load->model('ledger');
@@ -2368,11 +2449,18 @@ class Projects extends CI_Controller {
     {
       $user = $this->get_rating_user();
 
+      // DEBUGGING user = 0 TO BE REMOVED
+      if( empty($user) )
+        error_log( json_encode($this->session->all_userdata()) );
+
       $this->project_love->clear();
       $this->project_love->project_id = $project_id;
       $this->project_love->user = $user;
       $this->project_love->value = $unlike ? 0 : 1;
       $this->project_love->date = dbtime();
+
+
+
       $result = $this->project_love->save();
 
       $loves =  Project_Love::projectLoves($project_id);

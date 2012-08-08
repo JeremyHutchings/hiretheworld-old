@@ -30,9 +30,13 @@ class Comment extends BaseModel
   /** @var string */
   var $date;
   /** @var integer */
+  var $feedback;
+  /** @var integer */
   var $deleted;
   /** @var integer */
   var $anonymous;
+  /** @var integer */
+  var $seen;
 
   // Any NON-DB Attribute MUST start with _
   /** @var string table name */
@@ -103,6 +107,7 @@ class Comment extends BaseModel
     $conditions = array(
       'project_id' => $project_id,
       'freelancer_id' => $designer->id,
+      'feedback' => 0,
     );
 
     if (empty($deleted))
@@ -127,6 +132,7 @@ class Comment extends BaseModel
     $conditions = array(
       'project_id' => $project_id,
       'freelancer_id' => null,
+      'feedback' => 0,
       'deleted' => 0,
     );
 
@@ -152,6 +158,7 @@ class Comment extends BaseModel
     $condition = (empty($conditions)) ? array() : $conditions;
     $conditions['project_id'] = $project_id;
     $conditions['freelancer_id'] = $candidate->provider_id;
+    $conditions['feedback'] = 0;
     $conditions['deleted'] = 0;
 
     if (!empty($limit))
@@ -175,6 +182,7 @@ class Comment extends BaseModel
       ->from('comments')
       ->where('project_id', $project_id)
       ->where('freelancer_id', $candidate->provider_id)
+      ->where('feedback', 0)
       ->where('deleted', 0)
       ->where('seen', 0)
       ->where('user_id !=', $user_id)
@@ -213,6 +221,7 @@ class Comment extends BaseModel
     $conditions = array(
       'project_id' => $project_id,
       'freelancer_id' => $entry->designer_id,
+      'feedback' => 0,
     );
 
     if (empty($deleted))

@@ -1478,6 +1478,7 @@ class Job extends BaseProject
         ->where('thread_id', null)
         ->where('project_id', $project_id)
         ->where('freelancer_id', null)
+        ->where('feedback', 0)
         ->order_by('date', 'desc');
 
       if (!$isAdmin)
@@ -1515,6 +1516,7 @@ class Job extends BaseProject
       ->where('thread_id', null)
       ->where('project_id', $project_id)
       ->where('freelancer_id', null)
+      ->where('feedback', 0)
       ->where('deleted', 0)
       ->where('anonymous !=', Comment::$_ANONYMOUS_COMMENT_STATUS['in_moderation'])
       ->where('user_id !=', $this->owner()->id);

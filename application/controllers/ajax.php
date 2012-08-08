@@ -492,6 +492,8 @@ Email='.$this->auth_user->email_address;
 
       $data['tax'] = money($tax);
       $data['total'] = money($fee + $prize + $tax);
+      $data['raw_tax'] = $tax;
+      $data['raw_total'] = $fee+$prize+$tax;
       $data['success'] = true;
     }
 

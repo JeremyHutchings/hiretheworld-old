@@ -201,7 +201,7 @@ class reports {
                       from fr_jobs j
                       JOIN fr_candidates a ON a.job_id = j.id
                       JOIN projects AS p ON j.id = p.project_job_id AND p.project_type = 3
-                      JOIN comments c ON p.project_id = c.project_id AND c.freelancer_id IS NOT NULL
+                      JOIN comments c ON p.project_id = c.project_id AND c.freelancer_id IS NOT NULL AND c.feedback = 0 AND c.deleted = 0
                       where j.status IN (2,4)
                       and a.status IN (6,8)
                       and c.user_id = a.provider_id
@@ -221,6 +221,8 @@ class reports {
                     JOIN fr_candidates can ON can.provider_id = c.freelancer_id
                       and can.job_id = p.project_job_id
                     where c.user_id != c.freelancer_id
+                      and c.feedback = 0
+                      and c.deleted = 0
                       and j.status IN (2,4)
                       and can.status != 9
                       and j.deleted = 0

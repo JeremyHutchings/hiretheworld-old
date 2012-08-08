@@ -365,6 +365,9 @@ class Jobs extends CI_Controller {
     $this->load->model('file');
     $this->load->model('budget_types');
     $this->load->model('paymentmethod');
+    $this->load->model_only('contract');
+    $this->load->model('country');
+    $this->load->model('province');
 
     if ( is_null($category_id) and is_numeric($this->job->category_id) )
       $category_id = $this->job->category_id;
@@ -383,19 +386,10 @@ class Jobs extends CI_Controller {
     $data['skills'] = $this->skills();
     $data['job'] = $this->job;
     $data['job_types'] = $this->job_types();
-    $this->load->model_only('paymentmethod');
     $data['months'] = prepare_for_dropdown(paymentmethod::$_MONTHS);
-    $data['years'] = array();
+    $data['years'] = payment_years();
     $data['years'][''] = 'Select One ...';
-    for( $i = 0; $i <= 10; $i++ )
-    {
-      $year = date('y') + $i;
-      $data['years'][$year] = date('Y') + $i;
-    }
 
-    $this->load->model_only('contract');
-    $this->load->model('country');
-    $this->load->model('province');
     // #3333 reverted
     $data['countries'] = prepare_for_dropdown( $this->country->all('object', array('name'=>'ASC')), 'name', 'code' );
     $data['showOlark'] = true;
@@ -592,6 +586,9 @@ class Jobs extends CI_Controller {
     $this->load->model('file');
     $this->load->model('budget_types');
     $this->load->model('paymentmethod');
+    $this->load->model_only('contract');
+    $this->load->model('country');
+    $this->load->model('province');
 
     if ( is_null($category_id) and is_numeric($this->job->category_id) )
       $category_id = $this->job->category_id;
@@ -610,19 +607,10 @@ class Jobs extends CI_Controller {
     $data['skills'] = $this->skills();
     $data['job'] = $this->job;
     $data['job_types'] = $this->job_types();
-    $this->load->model_only('paymentmethod');
     $data['months'] = prepare_for_dropdown(paymentmethod::$_MONTHS);
-    $data['years'] = array();
+    $data['years'] = payment_years();
     $data['years'][''] = 'Select One ...';
-    for( $i = 0; $i <= 10; $i++ )
-    {
-      $year = date('y') + $i;
-      $data['years'][$year] = date('Y') + $i;
-    }
 
-    $this->load->model_only('contract');
-    $this->load->model('country');
-    $this->load->model('province');
     $data['countries'] = prepare_for_dropdown( $this->country->all('object', array('name'=>'ASC')), 'name', 'code' );
     $data['showOlark'] = true;
 
