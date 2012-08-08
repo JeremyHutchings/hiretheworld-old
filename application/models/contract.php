@@ -334,7 +334,7 @@ class Contract extends BaseModel
    * @param  {string}  $side     which side of the contract {'all', 'freelacner', 'employer'}
    * @return {object}
    */
-  public function terms($revision = 0, $side = 'all', $nonAutoOnly = false)
+  public function terms($revision = 0, $side = 'all', $nonAutoOnly = false, $refresh = false)
   {
     $conditions = array();
 
@@ -356,7 +356,7 @@ class Contract extends BaseModel
     $order_by = array('date'=>'DESC');
 
     $index = $this->createIndex($conditions, $order_by, $revision, $side, $nonAutoOnly);
-    if( !isset( $this->_custom_vars[$index] ) )
+    if ($refresh || (!isset( $this->_custom_vars[$index])))
     {
       $this->db->where($conditions);
 
