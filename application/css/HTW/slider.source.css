@@ -19,7 +19,7 @@ fieldset .value-slider-container:last-of-type {
   border: none;
   background: transparent url('/application/images/slider-handle.png') no-repeat;
   height: 23px;
-  margin-top: -13px;
+  margin-top: -3px;
 
   -webkit-border-radius: 0;
   -moz-border-radius: 0;
@@ -30,12 +30,18 @@ fieldset .value-slider-container:last-of-type {
 
 /* Slider Track */
 div .value-slider.ui-slider.ui-slider-horizontal.ui-widget.ui-widget-content.ui-corner-all {
-  background: #c2c2c2;
+  background: #efefef;
+  border-color: #ccc;
   border-bottom: none;
   border-top: 1px solid #878787;
-  height: 4px;
+  height: 8px;
   position: relative;
   margin-top: 8px;
+
+  -webkit-border-radius: 5px;
+  -khtml-border-radius: 5px;
+  -moz-border-radius: 5px;
+  border-radius: 5px;
 }
 
 /* Color between tick marks for range sliders */

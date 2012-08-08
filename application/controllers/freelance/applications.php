@@ -1196,12 +1196,7 @@ class Applications extends CI_Controller
         $this->load->model('paymentmethod');
         $data['countries'] = prepare_for_dropdown( $this->country->all('object', array('name'=>'ASC')), 'name', 'code' );
         $data['months'] = prepare_for_dropdown(paymentMethod::$_MONTHS);
-        $data['years'] = array();
-        for( $i = 0; $i <= 10; $i++ )
-        {
-          $year = date('y') + $i;
-          $data['years'][$year] = date('Y') + $i;
-        }
+        $data['years'] = payment_years();
 
         $balance_credit = Ledger::userBalance($this->auth_user->id);
         if ( $balance_credit <= 0 )
@@ -1318,7 +1313,7 @@ class Applications extends CI_Controller
         }
 
         // If unlimited is selected for the limit to 0
-        $workload = $terms['workload'];
+        $workload = (isset($terms['workload'])) ? $terms['workload'] : 0; // '0' will be sanitized by assignment to $workload later
         $workload_setting = $this->input->post('workload_setting');
 
         // You have to own the job to be able to change the workload
@@ -1371,7 +1366,6 @@ class Applications extends CI_Controller
         $terms['workload'] = ($workload < 0 || empty($workload) || $workload > 168) ? $this->application->job()->workload : $workload;
 
         $this->contract_terms->set($terms, $this->application->id);
-
         $this->session->set_usermsg(2, 'You have successfully submitted a new contract offer.');
 
         $this->load->model('notification', 'notification', true);
