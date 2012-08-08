@@ -2450,11 +2450,18 @@ class Projects extends CI_Controller {
     {
       $user = $this->get_rating_user();
 
+      // DEBUGGING user = 0 TO BE REMOVED
+      if( empty($user) )
+        error_log( json_encode($this->session->all_userdata()) );
+
       $this->project_love->clear();
       $this->project_love->project_id = $project_id;
       $this->project_love->user = $user;
       $this->project_love->value = $unlike ? 0 : 1;
       $this->project_love->date = dbtime();
+
+
+
       $result = $this->project_love->save();
 
       $loves =  Project_Love::projectLoves($project_id);
