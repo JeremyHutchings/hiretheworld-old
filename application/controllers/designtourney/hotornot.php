@@ -529,16 +529,4 @@ class Hotornot extends CI_Controller
       redirect('home');
     }
   }
-
-  private function hot_or_not_available($project)
-  {
-    if($project->hot_or_not_public != NULL)
-      return true;
-    if($project->hot_or_not_designers != NULL && $this->auth_user->loggedIn())
-    {
-      $entry_count = $this->db->select('count(*) as count')->where(array('designer_id' => $this->auth_user->id, 'project_id' => $project->id, 'withdrawn' => 0, 'deleted' => 0))->get('dt_entries')->row()->count;
-      return $entry_count > 0;
-    }
-    return false;
-  }
 }
