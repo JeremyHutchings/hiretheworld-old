@@ -138,6 +138,11 @@ $(function(){
 
     var form = $(this).parents('form#message-box');
     
+    if(form.find('input[name="attachment"]').val() != '')
+    {
+      XMPPReadFile(form.find('input[name="attachment"]')[0]);
+    }
+
     var project_id = form.find('input[name="job_id"]').val();
     var freelancer_id = form.find('input[name="freelancer_id"]').val();
     var message = form.find('textarea[name="body"]').val();

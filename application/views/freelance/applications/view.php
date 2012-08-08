@@ -180,42 +180,7 @@
         </div>
       </div>
 
-      <? if( $message ): ?>
-      <form id="message-box" name="message-box" action="<?= site_url('freelance/applications/interviewReply') ?>" method="post" enctype="multipart/form-data">
-        <?= form_hidden('job_id', $job->id) ?>
-        <?= form_hidden('application_id', $application->id) ?>
-        <?= form_hidden('freelancer_id', $application->provider_id) ?>
-        <?= form_hidden('htw-fee-percent', $assignment->feeRateNow()) ?>
-        <div class="bg-dark-grey message-box">
-          <div class="span-12 last red bold <?= $message? '' : 'hidden'?>" id = "error-box">&nbsp</div>
-
-            <? if ($message): ?>
-              <div class = "span-10">
-                <?= form_textarea('body', set_value('body'), 'class="send-message body"') ?>
-              </div>
-            <? endif ?>
-
-            <div class="span-10 last fileinputs">
-              <input name = "attachment" type="file" class="file <?= $message?'':'hidden'?>" />
-              <? if ($message): ?>
-                <div class="fakefile span-10 last">
-                  <span class = "freelancer-attachment icon-attachment span-3 last">
-                    <span class = "bold">Attachment</span> <span class="hint">(Max 50MB)</span>
-                  </span>
-                </div>
-                <div class="span-10">
-                  <span class = "span-1 last hidden" id = "delete-file-icon">
-                    <img src = "/application/images/icon/list-item-delete.png">
-                  </span>
-                  <span class = "span-7 last" id = "upload-file-name"></span>
-                </div>
-              <? endif ?>
-            </div>
-            <div class = "span-2 last right"><a class="btn-submit multi-click action small" href="#" >Send</a></div>
-          </div>
-        </form>
-
-      <? elseif( $withdrawn ): ?>
+      <? if( $withdrawn ): ?>
         <div class="span-12 bg-dark-grey message-box short align-center ">
           <h3 id = "red">Application <?= $application->lastActivity() ?></h3>
           <a href="<?= site_url('freelance/applications/create/'.$job->id) ?>" class="btn-reaply action small right">Re-apply</a>
@@ -224,6 +189,36 @@
         <div class="span-12 bg-dark-grey message-box short align-center ">
           <h3 id = "red">Application <?= $application->lastActivity() ?></h3>
         </div>
+      <? else: ?>
+        <form id="message-box" name="message-box" action="<?= site_url('freelance/applications/interviewReply') ?>" method="post" enctype="multipart/form-data">
+          <?= form_hidden('job_id', $job->id) ?>
+          <?= form_hidden('application_id', $application->id) ?>
+          <?= form_hidden('freelancer_id', $application->provider_id) ?>
+          <?= form_hidden('htw-fee-percent', $assignment->feeRateNow()) ?>
+          <div class="bg-dark-grey message-box">
+            <div class="span-12 last red bold <?= $message? '' : 'hidden'?>" id = "error-box">&nbsp</div>
+
+            <div class = "span-10">
+              <?= form_textarea('body', set_value('body'), 'class="send-message body"') ?>
+            </div>
+
+            <div class="span-10 last fileinputs">
+              <input name = "attachment" type="file" class="file <?= $message?'':'hidden'?>" />
+              <div class="fakefile span-10 last">
+                <span class = "freelancer-attachment icon-attachment span-3 last">
+                  <span class = "bold">Attachment</span> <span class="hint">(Max 50MB)</span>
+                </span>
+              </div>
+              <div class="span-10">
+                <span class = "span-1 last hidden" id = "delete-file-icon">
+                  <img src = "/application/images/icon/list-item-delete.png">
+                </span>
+                <span class = "span-7 last" id = "upload-file-name"></span>
+              </div>
+            </div>
+            <div class = "span-2 last right"><a class="btn-submit multi-click action small" href="#" >Send</a></div>
+          </div>
+        </form>
       <? endif ?>
     </div>
 

@@ -165,7 +165,11 @@
       }
       msg.c("x", {
         xmlns: "jabber:x:event"
-      }).c("composing");
+      }).c("composing").up().up();
+      if(typeof attachFiles == "function")
+      {
+        attachFiles(msg);
+      }
       this._connection.send(msg);
       return msgid;
     },

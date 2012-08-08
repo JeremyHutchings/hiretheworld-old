@@ -168,8 +168,19 @@ $(function()
         var freelancer = matches[1];
         var user = matches[2];
         var time = $(message).find('time').text();
-        var message = $(message).find('body').text();
-        $('input[name="freelancer_id"][value="'+freelancer+'"]').parents('form#message-box').siblings('.interview').find('.comment').parent().append('<div class="comment append-bottom"><div>'+user+' said ('+time+'):</div><div>'+message+'</div></div>');
+        var body = $(message).find('body').text();
+
+        var commentDiv = '<div class="comment append-bottom"><div>'+user+' said ('+time+'):</div><div>'+body+'</div>';
+        $(message).find("file").each(function(key, file)
+        {
+          file = $(file);
+          var link = file.text();
+          var filename = file.attr('filename');
+          commentDiv += '<a href="'+link+'" title="Download '+filename+'" id="comment-file" class="icon-download" target="_blank">Download '+filename+'</a>';
+        });
+        commentDiv += '</div>';
+
+        $('input[name="freelancer_id"][value="'+freelancer+'"]').parents('form#message-box').siblings('.interview').find('.comment').parent().append(commentDiv);
         $('.interview-thread').scrollToEnd();
         return true;
       });

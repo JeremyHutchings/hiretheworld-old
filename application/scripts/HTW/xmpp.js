@@ -1,9 +1,13 @@
-// @todo Send presence packet every once in a while to show we are still in the room
 var connection;
 var server = /https?:\/\/([^\/]*)\//.exec($('#base_url').val())[1];
 var connected = false;
+
 var rooms = new Array();
 var callbacks = new Array();
+
+var fileReaders = new Array();
+var filenames = new Array();
+var fileData = new Array();
 
 function onConnect(status)
 {
@@ -72,30 +76,51 @@ function XMPPSendComment(room, message)
         return;
     }
 
+    while(fileReaders.length > 0)
+    {
+        if(fileReaders[0].readyState == 2)
+        {
+            fileReaders.splice(0, 1);
+        }
+        else
+        {
+            setTimeout( function() {
+                    XMPPSendComment(room, message);
+                },100);
+            return;
+        }
+    }
+
     connection.muc.message(room+'@comments.'+server, null, message, null, "groupchat");
 }
 
-function userMessage(message)
-{ 
-    // Add the message to the chat list
-    if($(message).find('body').length > 0)
-    {
-        var text = $(message).find('body').text();
-        $('#chat-log').html($('#chat-log').html() + '<br />' + $(message).find('body').text());
-    }
-    return true; // Return true so we stay on the handlers list
-}
-
-function getFile(fileReadCompleteCallback)
+function XMPPReadFile(field)
 {
     var reader = new FileReader();
-    var filename = $("#attachment")[0].files[0].name;
+    var filename = field.files[0].name;
     reader.onload = function(evt)
     {  
-        fileReadCompleteCallback(filename, evt.target.result);
+        filenames.push(filename);
+        fileData.push(evt.target.result);
     };
-    var attachment = $("#attachment");
-    reader.readAsBinaryString($("#attachment")[0].files[0]);
+    reader.readAsBinaryString(field.files[0]);
+    fileReaders.push(reader);
+}
+
+function attachFiles(msg)
+{
+    if(filenames.length != fileData.length)
+    {
+        return false;
+    }
+
+    for(i = 0; i < filenames.length; i++)
+    {
+        msg.c("file", {xmlns: "com:hiretheworld:xmpp", filename: filenames[i]}, Base64.encode(fileData[i])).up();
+    }
+    
+    filenames = new Array();
+    fileData = new Array();
 }
 
 $(function()
@@ -145,17 +170,4 @@ $(function()
         connection.flush();
         connection.disconnect();
     };
-
-    function sendComment()
-    {
-        /*getFile(function(filename, file) 
-        {
-            if(typeof file != 'undefined' || typeof file != 'null')
-            {
-                msg.c('file', {'name': filename}, Base64.encode(file)).up();
-            }
-            connection.send(msg);
-        });*/
-        //connection.muc.message(room+'@comments.'+server, null, $('input[name="message"]').val(), null, "groupchat");
-    }
 });

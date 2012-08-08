@@ -514,4 +514,22 @@ class Api extends CI_Controller
       return;
     echo getPosting($this->job->systemproject());
   }
+
+  function getMimeType($folder, $file, $verification)
+  {
+    if($verification != '6810006839') return;
+
+    $this->load->helper('file');
+    echo get_mime_by_info("./application/tmp/" . $folder . "/" . $file);
+  }
+
+  function getFileLink($fileID, $verification)
+  {
+    if($verification != '6810006839') return;
+
+    $this->load->model('file');
+    $this->file->read($fileID);
+    if($this->file->exists())
+      echo $this->file->link();
+  }
 }
