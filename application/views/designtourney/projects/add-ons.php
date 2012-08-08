@@ -132,7 +132,7 @@
                     <?= form_label('Prize '.$prize->prize_rank) ?>
                   </div>
                   <div class="span-4">
-                    <?= form_input('prize['.$prize->prize_rank.']',$prize->amount,'class="required prize-box span-3 number" id="prize_' . $prize->prize_rank . '" min="'.$prize->amount.'"') ?>
+                    <?= form_input('prize['.$prize->prize_rank.']',$prize->amount,'class="required prize-box span-3 number" id="prize_' . $prize->prize_rank . '" min="'.$prize->amount.'" max="5000"') ?>
                   </div>
                   <div class="span-3 last hidden">
                     <a href="#" class="remove-prize">remove</a>
