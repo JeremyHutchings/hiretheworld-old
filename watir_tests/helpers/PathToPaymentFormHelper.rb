@@ -66,7 +66,7 @@ module PathToPaymentFormHelper
     sleep 0.5 # Waiting for animation
     if type == 'good'
       $b.checkbox(:id, 'nda').set
-
+      wait_for_jquery
       $b.checkbox(:id, 'ps').set
 
       $b.text_field(:id, 'prize_1').set('500')
