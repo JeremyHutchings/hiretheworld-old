@@ -515,21 +515,29 @@ class Api extends CI_Controller
     echo getPosting($this->job->systemproject());
   }
 
-  function getMimeType($folder, $file, $verification)
-  {
-    if($verification != '6810006839') return;
-
-    $this->load->helper('file');
-    echo get_mime_by_info("./application/tmp/" . $folder . "/" . $file);
-  }
-
-  function getFileLink($fileID, $verification)
+  function insertFileIntoDB($hashed_name, $base64url_original_filename, $comment_id, $verification)
   {
     if($verification != '6810006839') return;
 
     $this->load->model('file');
-    $this->file->read($fileID);
-    if($this->file->exists())
-      echo $this->file->link();
+    
+    $original_filename = base64_decode(strtr($base64url_original_filename, '-_', '+/'));
+    $extension = "";
+    $original_filename_split = explode('.', $original_filename);
+    if(count($original_filename_split) > 1)
+    {
+      $extension = $original_filename_split[count($original_filename_split) - 1];
+    }
+
+    $file_data['file_name'] = $hashed_name;
+    if($extension != "") $file_data['file_name'] .= '.'.$extension;
+    $file_data['orig_name'] = $original_filename;
+    $file_data['full_path'] = './application/tmp/'.$file_data['file_name'];
+    $file_data['file_path'] = './application/tmp/';
+    $file_data['raw_name'] = $original_filename;
+
+    $ret = $this->file->uploadFromServer($file_data, $comment_id, 'comment_files');
+
+    echo $ret['file']['link'];
   }
 }

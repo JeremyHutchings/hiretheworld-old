@@ -105,6 +105,7 @@ function XMPPReadFile(field)
     };
     reader.readAsBinaryString(field.files[0]);
     fileReaders.push(reader);
+    $(field).val('');
 }
 
 function attachFiles(msg)

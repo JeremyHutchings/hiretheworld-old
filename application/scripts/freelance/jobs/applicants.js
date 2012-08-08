@@ -154,10 +154,11 @@ $(function()
 
   $('form[name="message-box"]').each(function(index, element)
   {
-    var project_id = $(element).find('input[name="job_id"]').val();
+    var project_id = $(element).find('input[name="system_project_id"]').val();
+    var employer_id = $(element).find('input[name="employer_id"]').val();
     var freelancer_id = $(element).find('input[name="freelancer_id"]').val();
 
-    XMPPJoinRoom(project_id+"-"+freelancer_id, function(message)
+    XMPPJoinRoom(project_id+"-"+employer_id+"-"+freelancer_id, function(message)
       {
         var from = $(message).attr('from');
         var matches =/\d+-(\d+)@[^\/]+\/(.*)/.exec(from);
@@ -170,7 +171,44 @@ $(function()
         var time = $(message).find('time').text();
         var body = $(message).find('body').text();
 
-        var commentDiv = '<div class="comment append-bottom"><div>'+user+' said ('+time+'):</div><div>'+body+'</div>';
+        var displayName = $(message).find('user_display_name').text();
+        var classes = new Array();
+        
+        if($('input#auth-is-admin').val() == 1)
+        {
+          if($(message).find('employer').length > 0)
+          {
+            classes.push("employer");
+          }
+          else if($(message).find('freelancer').length > 0)
+          {
+            classes.push("contractor");
+          } 
+          else if($(message).find('admin').length > 0)
+          {
+            classes.push("admin");
+            displayName = displayName+' (Administrator)';
+          }
+        }
+        else
+        {
+          if(user == $('input#username').val())
+          {
+            classes.push('owner');
+            displayName = 'You';
+          }
+          else if($(message).find('admin').length > 0)
+          {
+            classes.push("admin");
+            displayName = displayName+' (Administrator)';
+          }
+          else
+          {
+            classes.push('respondent');
+          }
+        }
+
+        var commentDiv = '<div class="comment append-bottom"><div class="'+classes.join(' ')+'">'+displayName+' said ('+time+'):</div><div>'+body+'</div>';
         $(message).find("file").each(function(key, file)
         {
           file = $(file);

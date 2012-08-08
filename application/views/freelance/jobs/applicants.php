@@ -225,6 +225,8 @@
         <? if( $acceptable and !$hired ): ?>
           <form id="message-box" name="message-box" action="<?= site_url('freelance/applications/interview') ?>" method="post" enctype="multipart/form-data">
             <?= form_hidden('job_id', $job->id) ?>
+            <?= form_hidden('system_project_id', $job->project_get_project_id()) ?>
+            <?= form_hidden('employer_id', $application->employer_id) ?>
             <?= form_hidden('freelancer_id', $application->provider_id) ?>
             <?= form_hidden('application_id', $application->id) ?>
             <div class="span-12 bg-dark-grey message-box">

@@ -143,16 +143,18 @@ $(function(){
       XMPPReadFile(form.find('input[name="attachment"]')[0]);
     }
 
-    var project_id = form.find('input[name="job_id"]').val();
+    var project_id = form.find('input[name="system_project_id"]').val();
+    var employer_id = form.find('input[name="employer_id"]').val();
     var freelancer_id = form.find('input[name="freelancer_id"]').val();
     var message = form.find('textarea[name="body"]').val();
 
     if(message != "")
     {
-      XMPPSendComment(project_id + '-' + freelancer_id, message);
+      XMPPSendComment(project_id + '-' + employer_id + '-' + freelancer_id, message);
     }
 
     form.find('textarea[name="body"]').val('');
+    form.find('span#delete-file-icon').click();
   });
 
   $('a.offer-contract-button').click(function(ev){
