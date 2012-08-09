@@ -71,6 +71,37 @@ class Rating extends BaseModel
   }
 
   /**
+   * get site from source
+   *
+   * If $site is specified, return $site directly, else try to extract
+   * the site id from $source.
+   *
+   * @param object
+   * @return integer
+   */
+  protected static function siteFromSource($source, $site = null)
+  {
+    $site = (isset(self::$_SITES[$site])) ? self::$_SITES[$site] : $site;
+    if ((!empty($site)) || (!is_object($source)))
+    {
+      return $site;
+    }
+
+    switch (get_class($source))
+    {
+      case 'Job':
+      case 'Assignment':
+        return self::$_SITES['freelance'];
+      case 'Project':
+      case 'Entry':
+      case 'ProjectWinner':
+        return self::$_SITES['designtourney'];
+    }
+
+    return $site;
+  }
+
+  /**
    * Method performs average ratings calculation.
    *
    * @param boolean $grouped : If 'false', returns all the rating criterias separately. Default 'true'.
@@ -90,23 +121,7 @@ class Rating extends BaseModel
     $sourceId = (is_object($source)) ? $source->id : $source;
     $projectId = (is_object($project)) ? $project->id : $project;
 
-    $site = (isset(self::$_SITES[$site])) ? self::$_SITES[$site] : $site;
-
-    if (!$site && is_object($source))
-    {
-      switch( get_class($source) )
-      {
-        case 'Job':
-        case 'Assignment':
-          $site = self::$_SITES['freelance'];
-          break;
-        case 'Project':
-        case 'Entry':
-        case 'ProjectWinner':
-          $site = self::$_SITES['designtourney'];
-          break;
-      }
-    }
+    $site = self::siteFromSource($source, $site);
 
     // enforce !empty($site) if !empty($source)
     if ((!empty($source)) && empty($site))
@@ -329,51 +344,58 @@ class Rating extends BaseModel
   /**
    * adds a rating's data for a provider into the provider_ratings table
    *
-   * @param object $rating
+   * @param integer $user_id
+   * @param object $source
+   * @param array $ratings
    */
-  public static function rateProvider($user_id, $source_id, $site, $ratings)
+  public static function rateProvider($user_id, $source, $ratings)
   {
     $ci = &get_instance();
+    $site = self::siteFromSource($source);
 
-    $res = $ci->db->get_where('provider_ratings', array('source_id'=>$source_id, 'site'=>$site));
+    $res = $ci->db->get_where('provider_ratings', array('source_id'=>$source->id, 'site'=>$site));
     $resarray = $res->result();
 
     if (empty($resarray))
     {
       foreach($ratings as $key=>$value)
-        $ci->db->insert( 'provider_ratings', array( 'source_id'=>$source_id, 'rating_id'=>$key, 'value'=>$value, 'date'=>dbtime(), 'site'=>$site ) );
+        $ci->db->insert( 'provider_ratings', array( 'source_id'=>$source->id, 'rating_id'=>$key, 'value'=>$value, 'date'=>dbtime(), 'site'=>$site ) );
     }
   }
 
   /**
    * adds a rating's data for a client into the client_ratings table
    *
-   * @param object $rating
+   * @param integer $user_id
+   * @param object $source
+   * @param array $ratings
    */
-  public static function rateClient($user_id, $source_id, $site, $ratings)
+  public static function rateClient($user_id, $source, $ratings)
   {
     $ci = &get_instance();
+    $site = self::siteFromSource($source);
 
-    $res = $ci->db->get_where('client_ratings', array('source_id'=>$source_id, 'site'=>$site));
+    $res = $ci->db->get_where('client_ratings', array('source_id'=>$source->id, 'site'=>$site));
     $resarray = $res->result();
 
     if (empty($resarray))
     {
       foreach($ratings as $key=>$value)
-        $ci->db->insert( 'client_ratings', array( 'source_id'=>$source_id, 'rating_id'=>$key, 'value'=>$value, 'date'=>dbtime(), 'site'=>$site ) );
+        $ci->db->insert( 'client_ratings', array( 'source_id'=>$source->id, 'rating_id'=>$key, 'value'=>$value, 'date'=>dbtime(), 'site'=>$site ) );
     }
   }
 
   /**
    * adds a rating's data for a site into the corresponding table
    *
+   * @param integer $user_id
    * @param object $source
    * @param array $ratings
-   * @param integer $site
    */
-  public static function rateSite($user_id, $source, $site, $ratings)
+  public static function rateSite($user_id, $source, $ratings)
   {
     $ci = &get_instance();
+    $site = self::siteFromSource($source);
 
     foreach($ratings as $key=>$value)
     {

@@ -1491,7 +1491,7 @@ class Assignment extends BaseProject
     $ci = &get_instance();
     $ci->load->model_only('Rating');
 
-    Rating::rateSite($user_id, $this, config_item('sites')->freelance, $ratings);
+    Rating::rateSite($user_id, $this, $ratings);
   }
 
   /**
