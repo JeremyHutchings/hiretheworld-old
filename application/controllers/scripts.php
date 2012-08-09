@@ -482,7 +482,7 @@ class Scripts extends CI_Controller {
 
     //Input what needs to be changed.
     $dbRes = $this->db->where("type IN ($in)")->where("id > $start AND id < $end")->get('files');
-
+    $fail_counter = 0;
     foreach ($dbRes->result() as $item)
     {
       // init. success variables
@@ -506,7 +506,7 @@ class Scripts extends CI_Controller {
         $pre = substr($item->hashed_name, 0, strrpos($item->hashed_name, '.')); //hashname
         $post = $ncheck . substr($orig_hname, strpos($orig_hname, '.')); //filename
         $str = $pre.'/'.$post ; //complete directory
-        $suc = $file->renameToS3($str); // write the file to the directory
+        $suc = $file->renameToS3($str, false); // write the file to the directory
 
         // if thumbnail is required...
         if ($suc && isset($file->type()->thumb_bucket) && $file->isImage())
@@ -528,6 +528,7 @@ class Scripts extends CI_Controller {
 
       if (!$suc || !$tbsuc || !$stbsuc) //if doesn't succeed, write out error messages.
       {
+        $fail_counter++;
         echo("File ID: ".($file->id)."\n");
         echo("Original Name: ".$orig_name."\n");
         echo("Initial Bucket: ".$bucketname."\n");

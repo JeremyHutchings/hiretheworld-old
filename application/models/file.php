@@ -556,7 +556,7 @@ class File extends BaseModel
     if( $this->is('confirmed') )
     {
       $content = $ci->s3->getObject($this->hashed_name, $this->type()->bucket);
-      $dirpos = strpos($this->hashed_name, '/') + 1;      
+      $dirpos = strpos($this->hashed_name, '/') + 1;
       $location = self::$_UPLOAD_PATH.$this->hashed_name;
       file_put_contents($location, $content);
     }
@@ -935,7 +935,7 @@ class File extends BaseModel
    * @param string
    * @return bool
    */
-  public function renameToS3($target)
+  public function renameToS3($target, $delete = true)
   {
     $target = trim($target);
     if (empty($target) || ($this->hashed_name == $target))
@@ -955,7 +955,8 @@ class File extends BaseModel
       $this->hashed_name = $target;
       $this->save();
 
-      $this->deleteObj($original_name);
+      if( $delete )
+        $this->deleteObj($original_name);
 
       return true;
     }
