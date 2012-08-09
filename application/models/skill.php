@@ -95,7 +95,7 @@ class Skill extends BaseModel
     else
       $this->db->where('category_id', $category_id);
 
-    return $this->db->order_by('category_id = '.$category_id, 'desc')
+    return $this->db->order_by('category_id', 'desc')
       ->order_by('name', 'asc')
       ->get($this->_table)->result();
   }

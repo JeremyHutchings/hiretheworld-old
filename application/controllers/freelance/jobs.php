@@ -520,7 +520,7 @@ class Jobs extends CI_Controller {
     // If we're starting with no step get parameter, then assume it's the first step.
     // Also make sure the job object is blank. Also clear the job, if we're clearing
     // an old cookie, and set the expiry of the cookie to 0.
-    if( $step === false or $clear_cookie )
+    if( $step == false or $clear_cookie )
     {
       $this->job->clear();
       $step = 1;
