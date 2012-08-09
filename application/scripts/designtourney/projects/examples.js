@@ -331,6 +331,12 @@ function setupQTips()
 /**/
 $(function()
 {
+  $('.design').each(function (ev) {
+    var target = $(this).children('a');
+    if(Math.random() >= 0.5 && !( target.hasClass('cycle-link') || target.hasClass('cta') || target.hasClass('love-btn'))) {
+      expandDesign($(this));
+    }
+  });
 
   $('#designs').imagesLoaded(function()
   {
@@ -357,6 +363,12 @@ $(function()
     $newElems.imagesLoaded(function()
     {
       $newElems.animate({ opacity: 1 });
+      $newElems.children('.design').each(function (ev) {
+        var target = $(this).children('a');
+        if(Math.random() >= 0.5 && !( target.hasClass('cycle-link') || target.hasClass('cta') || target.hasClass('love-btn') ) ) {
+          expandDesign($(this));
+        }
+      });
       $('#designs').masonry( 'appended', $newElems, true );
 
       setTimeout(function()

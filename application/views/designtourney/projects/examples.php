@@ -63,7 +63,7 @@
     <? endif ?>
 
     <div class="design-wrapper">
-      <div class="design" >
+      <div class="design">
         <div class="design-cycle">
           <div class="runner-up-ribbon hidden"></div>
           <div class="winner-ribbon hidden"></div>
@@ -88,22 +88,16 @@
           <?= $project->public_description ?>
         </div>
         <div class="project-stats">
-          <div class="center clearfix">
+          <div class="left">
+            <?= money($project->combinedPrizeAmounts(), true) ?> <?= $project->projectType()->name ?>
+          </div>
+          <div class="right clearfix">
             <a class="views" href="<?= createProjectURL($project) ?>">
               <?= form_hidden('project_global_id', $project_global_id) ?>
               <span class="count"><?= $view_count ?></span>
             </a>
             <a class="loves <?= $loved ? 'loved' : '' ?> love-btn" href="<?= site_url('designtourney/projects/love/'. $project_global_id . '/' . $loved)  ?>"><?= $love_count ?></a>
           </div>
-        </div>
-        <div class="project-name">
-          <p>
-            <? if( !empty($project->organization_name) ) : ?>
-              <?= $project->organization_name ?>
-            <? else : ?>
-              <?= $project->name ?>
-            <? endif ?>
-          </p>
         </div>
       </div>
     </div>

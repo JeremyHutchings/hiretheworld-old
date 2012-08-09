@@ -260,7 +260,11 @@
 
 .hover-project-info
 {
-  background: #fff;
+  background: url('/application/images/icon/expand.png') center center no-repeat #fff;
+  -webkit-background-size: 50%;
+  -moz-background-size: 50%;
+  -o-background-size: 50%;
+  background-size: 50%;
   opacity: 0.9;
   top: 0;
   left: 0;
