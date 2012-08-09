@@ -15,7 +15,7 @@
     <div class="pagination right append-bottom prepend-top"><?= $this->pagination->create_links() ?></div>
   <? endif ?>
 
-  <? if( $page != 'download' && $page != 'add'): ?>
+  <? if( $page != 'download' && $page != 'add'  && $page != 'designer'): ?>
     <?= $this->load->view('projects/discussion') ?>
   <? endif ?>
 

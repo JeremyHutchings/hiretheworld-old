@@ -155,3 +155,21 @@ a.locked
   margin-bottom: 0px;
   margin-top: 10px;
 }
+
+/* ----- */
+
+.statusbar .info-bar
+{
+  border-right: 0;
+  padding-top: 10px;
+  font-size: 12px;
+}
+
+.statusbar #date
+{
+  padding-left: 10px;
+  padding-top: 2px;
+  float: left;
+  font-weight: normal;
+  font-style: normal;
+}

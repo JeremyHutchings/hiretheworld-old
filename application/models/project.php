@@ -963,7 +963,6 @@ class Project extends BaseProject
     }
     else
     {
-      exit;
       $this->db->select('IF(`dt_projects_winners`.`id` is not null, "1", "0") as isWinner', false);
       $this->db->select('IF(`dt_entries`.`rating` = -1, "1", "0") as notInterested', false);
       $this->db->order_by($sort_sql[$order]);

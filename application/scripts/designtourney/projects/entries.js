@@ -51,7 +51,7 @@ $(document).ready(function() {
     ev.preventDefault();
   });
 
-  if(designer_id.length > 0)
+  if( designer_id.length > 0)
   {
     url +=designer_id.val()+'/';
   }

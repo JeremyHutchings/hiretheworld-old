@@ -761,6 +761,7 @@ class Projects extends CI_Controller {
         $this->pagination->initialize($config);
 
         $this->load->model('comment', 'comment', true);
+        $this->load->model('htw_user', 'designer', true);
         $this->load->model('dt_user', 'author', true);
         $this->load->model('file');
         $this->comment->project_id = $this->project->id;
@@ -788,6 +789,12 @@ class Projects extends CI_Controller {
         $data['project'] = $this->project;
         $data['fileObj'] = $this->file;
         $data['page_number'] = $page_number;
+        if ($this->input->get('desid'))
+        {
+          $this->designer->read($this->input->get('desid'));
+          $data['user_id'] = $this->input->get('desid');
+          $data['user_name'] = $this->designer->displayName(false);
+        }
         $data['user_id'] = ($this->input->get('desid')) ? $this->input->get('desid') : null;
         $data['filter'] = $filter;
         $data['order'] = $this->input->get('order') ? $this->input->get('order') : 'rating';
