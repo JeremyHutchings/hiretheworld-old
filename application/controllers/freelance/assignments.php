@@ -2601,7 +2601,7 @@ class Assignments extends CI_Controller
           $autobill_transactions = array();
 
         $proposed_ids = Ledger::listTransactionIds(array($data['employer_id'], $data['freelancer_id']), $data['project_id'], false, Ledger::$_STATUS['proposed'], null, false, false, false, Ledger::$_ATTR['cancelled'] | Ledger::$_ATTR['completed'] | Ledger::$_ATTR['reversed']);
-        $proposed_ids = array_diff($proposed_ids, $autobill_transactions);
+        $proposed_ids = (empty($proposed_ids)) ? array() : array_diff($proposed_ids, $autobill_transactions);
 
         Ledger::rejectTransfer($proposed_ids);
         Invoice::cancelByTransactionId($proposed_ids);
