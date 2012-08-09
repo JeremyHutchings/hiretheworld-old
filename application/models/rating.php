@@ -343,7 +343,7 @@ class Rating extends BaseModel
       foreach($ratings as $key=>$value)
         $ci->db->insert( 'provider_ratings', array( 'source_id'=>$source_id, 'rating_id'=>$key, 'value'=>$value, 'date'=>dbtime(), 'site'=>$site ) );
     }
- }
+  }
 
   /**
    * adds a rating's data for a client into the client_ratings table
