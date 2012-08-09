@@ -120,45 +120,53 @@ class ProjectWinner extends BaseModel
    * Returns the designtourney feedback comments from $table.
    *
    * @param string $table : Indicates which table to access (provider comments or client comments)
-   *
-   * @return array : stdClass (provider_comments JOIN comments | client_comments JOIN comments)
+   * @return string
    */
   protected function feedbackComments($table)
   {
     $index = '_'.$table.'_'.$this->id;
     if( !isset($this->_custom_vars[$index]) )
     {
-      $this->$index = '';
-      $res = $this->db->select('id')->from('dt_projects_winners')->where( array('entry_id'=>$this->id, 'project_id'=>$this->project_id) )->get()->row();
+      $ci = &get_instance();
+      $ci->load->model_only('Comment');
 
-      if (is_object($res))
+      // switch needs to be done early so we don't pollute $ci->db if
+      // $table is invalid
+      switch ($table)
       {
-        $winner_code = $res->id;
-      }
-      else
-      {
-        $winner_code = 0;
+        case 'client_comments' :
+          $ci->db->where('feedback', Comment::$_FEEDBACK_TYPE['freelancer_to_employer']);
+          break;
+        case 'provider_comments' :
+          $ci->db->where('feedback', Comment::$_FEEDBACK_TYPE['employer_to_freelancer']);
+          break;
+        default :
+          return '';
       }
 
-      if ($winner_code)
-      {
-        $res = $this->db
-          ->from($table)
-          ->join('comments', $table.'.comment_id=comments.id')
-          ->where('source_id = '.$this->id)
-          ->where('site = 2')
-          ->get()->row();
-        if (is_object($res)) $this->$index = $res->body;
-      }
-      $this->_custom_vars[$index] = true;
+      $project = $ci->load->model_temp('project', true);
+      $project->read($this->project_id);
+
+      $entry = $ci->load->model_temp('entry', true);
+      $entry->read($this->id);
+
+      $project_id = $project->project_get_project_id();
+      $ci->db
+        ->from('comments')
+        ->where('project_id', $project_id)
+        ->where('freelancer_id', $entry->designer_id);
+
+      $res = $ci->db->get()->row();
+      $this->_custom_vars[$index] = (is_object($res)) ? $res->body : '';
     }
-    return $this->$index;
+
+    return $this->_custom_vars[$index];
   }
 
   /**
    * Get designtourney feedback comments for providers.
    *
-   * @return array : stdClass (provider_comments JOIN comments)
+   * @return string
    */
   public function feedbackCommentsProvider()
   {
@@ -168,7 +176,7 @@ class ProjectWinner extends BaseModel
   /**
    * Get designtourney feedback comments for clients.
    *
-   * @return array : stdClass (client_comments JOIN comments)
+   * @return string
    */
   public function feedbackCommentsClient()
   {
@@ -179,8 +187,7 @@ class ProjectWinner extends BaseModel
    * Returns the designtourney feedback comments for $user.
    *
    * @param user object $user
-   *
-   * @return array : stdClass (provider_comments JOIN comments | client_comments JOIN comments)
+   * @return string
    */
   public function comments($user)
   {

@@ -1973,7 +1973,7 @@ class Project extends BaseProject
         $rating->score = rating::average(false, $user_id, null, $projectwinner, $this->id);
 
         // extracting the comment string from the comment object
-        $rating->comment = Comment::feedbackComments($projectwinner->id, config_item('sites')->designtourney, $user_type);
+        $rating->comment = Comment::feedbackComments($projectwinner, $user_type);
         $rating->comment = (is_object($rating->comment)) ? $rating->comment->body : null;
 
         /*

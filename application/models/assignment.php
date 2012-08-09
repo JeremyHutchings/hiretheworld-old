@@ -1325,7 +1325,7 @@ class Assignment extends BaseProject
     $rating->score = rating::average(false, $user_id, null, $assignment);
 
     // extracting the comment string from the comment object
-    $rating->comment = Comment::feedbackComments($source_id, config_item('sites')->freelance, $user_type);
+    $rating->comment = Comment::feedbackComments($this, $user_type);
     $rating->comment = (is_object($rating->comment)) ? $rating->comment->body : null;
 
     return array($rating);
@@ -1393,24 +1393,34 @@ class Assignment extends BaseProject
     $index = '_'.$table.'_'.$this->id;
     if( !isset($this->_custom_vars[$index]) )
     {
-      $res = $this->db
-        ->from($table)
-        ->join('comments', $table.'.comment_id=comments.id')
-        ->where('source_id = '.$this->id)
-        ->where('site = '.config_item('sites')->freelance)
-        ->get()->row();
+      $ci = &get_instance();
+      $ci->load->model_only('Comment');
 
-      if (is_object($res))
+      // switch needs to be done early so we don't pollute $ci->db if
+      // $table is invalid
+      switch ($table)
       {
-        $this->$index = $res->body;
+        case 'client_comments' :
+          $ci->db->where('feedback', Comment::$_FEEDBACK_TYPE['freelancer_to_employer']);
+          break;
+        case 'provider_comments' :
+          $ci->db->where('feedback', Comment::$_FEEDBACK_TYPE['employer_to_freelancer']);
+          break;
+        default :
+          return '';
       }
-      else
-      {
-        $this->$index = '';
-      }
-      $this->_custom_vars[$index] = true;
+
+      $project_id = $this->project_get_project_id();
+      $ci->db
+        ->from('comments')
+        ->where('project_id', $project_id)
+        ->where('freelancer_id', $this->provider_id);
+
+      $res = $ci->db->get()->row();
+      $this->_custom_vars[$index] = (is_object($res)) ? $res->body : '';
     }
-    return $this->$index;
+
+    return $this->_custom_vars[$index];
   }
 
   /**

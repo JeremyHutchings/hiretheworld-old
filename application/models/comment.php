@@ -61,6 +61,13 @@ class Comment extends BaseModel
     'approved'          => 2
   );
 
+  static $_FEEDBACK_TYPE = array(
+    'employer_to_site'        => 2,
+    'freelancer_to_site'      => 4,
+    'employer_to_freelancer'  => 3,
+    'freelancer_to_employer'  => 5,
+  );
+
   /**
    * calls parent constructor to construct a table named comments
    */
@@ -233,26 +240,6 @@ class Comment extends BaseModel
   }
 
   /**
-   * Returns the comments for a project winner object; uses the dt_projects_winners, client_comments and provider_comments tables.
-   *
-   * @param {mixed} $source : either the id or the projectwinner object
-   * @param string $user_type : Must be set to 'provider' or 'client'
-   */
-  public static function feedbackComments($source, $site, $user_type = 'client')
-  {
-    if (!isset($source)) return null;
-
-    if (is_object($source)) $source_id = $source->id;
-    else $source_id = $source;
-
-    $ci = &get_instance();
-    return $ci->db->join($user_type.'_comments', $user_type.'_comments.comment_id = comments.id')
-              ->where($user_type.'_comments.source_id', $source_id)
-              ->where($user_type.'_comments.site', $site)
-              ->get('comments')->row();
-  }
-
-  /**
    * Returns the file corresponding to the job.
    * @param takes id of record in files table as parameter in order to delete a file, intially set to null @todo unverified
    *
@@ -363,39 +350,113 @@ class Comment extends BaseModel
   }
 
   /**
-   * adds a comment's data for a provider into the provider_comments table
+   * Returns the comments for a project winner or assignment object
    *
-   * @param integer $source_id
-   * @param integer $site
+   * @param object
+   * @param string $user_type : Must be set to 'provider' or 'client'
+   * @return object
    */
-  public function toProvider($source_id, $site)
+  public static function feedbackComments($source, $user_type = 'client')
   {
-    $this->save();
-    $this->db->insert('provider_comments', array('comment_id'=>$this->id, 'source_id'=>$source_id, 'site'=>$site));
+    $ci = &get_instance();
+
+    switch (get_class($source))
+    {
+      case 'ProjectWinner' :
+        $project_id = $source->project()->project_get_project_id();
+        $freelancer_id = $source->entry()->designer_id;
+        break;
+      case 'Assignment' :
+        $project_id = $source->project_get_project_id();
+        $freelancer_id = $source->provider_id;
+        break;
+      default :
+        return null;
+    }
+
+    // need to check $user_type first to avoid polluting $ci->db
+    switch ($user_type)
+    {
+      case 'client' :
+        $ci->db->where('feedback', self::$_FEEDBACK_TYPE['freelancer_to_employer']);
+        break;
+      case 'provider' :
+        $ci->db->where('feedback', self::$_FEEDBACK_TYPE['employer_to_freelancer']);
+        break;
+      default :
+        return null;
+    }
+
+    $ci->db
+      ->from('comments')
+      ->where('project_id', $project_id)
+      ->where('freelancer_id', $freelancer_id);
+
+    return $ci->db->get()->row();
   }
 
   /**
-   * adds a comment's data for a client into the client_comments table
+   * helper for toProvider, toClient, and toSite
    *
-   * @param integer $source_id
-   * @param integer $site
+   * Populate $this->project_id, and $this->freeelancer_id according to
+   * $source.
+   *
+   * @param object
    */
-  public function toClient($source_id, $site)
+  private function toFeedbackHelper($source)
   {
-    $this->save();
-    $this->db->insert('client_comments', array('comment_id'=>$this->id, 'source_id'=>$source_id, 'site'=>$site));
+    switch (get_class($source))
+    {
+      case 'ProjectWinner' :
+        $this->project_id = $source->project()->project_get_project_id();
+        $this->freelancer_id = $source->entry()->designer_id;
+        break;
+      case 'Assignment' :
+        $this->project_id = $source->project_get_project_id();
+        $this->freelancer_id = $source->provider_id;
+        break;
+      default :
+        $this->project_id = null;
+        $this->freelancer_id = null;
+        break;
+    }
+
   }
 
   /**
-   * adds a comment's data for a site into the site_comments table
+   * adds a comment's data for a provider
    *
-   * @param integer $source_id
-   * @param integer $site
+   * @param object
    */
-  public function toSite($source_id, $site)
+  public function toProvider($source)
   {
+    $this->toFeedbackHelper($source);
+    $this->feedback = self::$_FEEDBACK_TYPE['employer_to_freelancer'];
     $this->save();
-    $this->db->insert('site_comments', array('comment_id'=>$this->id, 'source_id'=>$source_id, 'site'=>$site));
+  }
+
+  /**
+   * adds a comment's data for a client
+   *
+   * @param object
+   */
+  public function toClient($source)
+  {
+    $this->toFeedbackHelper($source);
+    $this->feedback = self::$_FEEDBACK_TYPE['freelancer_to_employer'];
+    $this->save();
+  }
+
+  /**
+   * adds a comment's data for a site
+   *
+   * @param object
+   */
+  public function toSite($source)
+  {
+    $this->toFeedbackHelper($source);
+    $this->feedback = ($this->freelancer_id == $this->user_id) ? self::$_FEEDBACK_TYPE['freelancer_to_site'] : self::$_FEEDBACK_TYPE['employer_to_site'];
+    $this->save();
   }
 
   /**
