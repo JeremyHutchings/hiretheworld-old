@@ -995,11 +995,14 @@ class Admin extends CI_Controller {
   } // designContests
 
   /**
-   * campaigns
+   * Campaigns Management page: Campaigns summary report with options to add/edit/expire campaigns.
    *
-   * campaigns management page: campaigns summary report with options to add/edit/expire campaigns
+   * @param  date    $startDate   Start of the date range for the summary campaigns list
+   * @param  date    $endDate     End of the date range for the summary campaigns list
+   * @param  boolean $all         Show all campaigns, including expired ones
+   * @param  boolean $onlyWinning Display only sucessful campaigns - i.e. ones which generated new users
    */
-  public function campaigns($startDate = null, $endDate = null, $all = false)
+  public function campaigns($startDate = null, $endDate = null, $all = false, $onlyWinning = false)
   {
     $this->checkAccess();
 
@@ -1009,7 +1012,7 @@ class Admin extends CI_Controller {
     $this->load->library('reports');
 
     // Get data for the given time period
-    $data['campaigns'] = $this->reports->summaryCampaigns($all, $startDate, $endDate);
+    $data['campaigns'] = $this->reports->summaryCampaigns($all, $startDate, $endDate, $onlyWinning);
 
     $data['start_date'] = $startDate;
     $data['end_date'] = $endDate;
