@@ -380,7 +380,7 @@ class Text_Frame_Reflower extends Frame_Reflower {
     }
 
     $max = Font_Metrics::get_text_width($str, $font, $size, $spacing);
-    
+
     $delta = $style->length_in_pt(array($style->margin_left,
                                         $style->border_left_width,
                                         $style->padding_left,

@@ -14,7 +14,7 @@ $(document).ready(function() {
   var designer_id = $('input[name="designer_id"]');
   var token = String((new Date()).getTime()).replace(/\D/gi,'');
   var rating = $('input[name="owner_is_rating"]').val();
-  var url = $('#base_url').val()+'/application/scripts/jquery/validate.js';
+  var url = $('#base_url').val()+'application/scripts/jquery/jquery.validate.js';
   var is_rating;
   var base_url = $('#base_url').val();
 
@@ -198,7 +198,6 @@ $(document).ready(function() {
 
     $('a.thumb-up').click(function(ev)
     {
-      pushEvent('Vote for Entry');
       ev.preventDefault();
       var entry_id = $(this).attr('id');
       var designer_id = $('input[name="designer_id"]').val();

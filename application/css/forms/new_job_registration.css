@@ -1,0 +1,43 @@
+#account_information select,
+#account_information input
+{
+	margin-top: 3px;
+	margin-bottom: 3px;
+}
+#account_information select[name="registration_provinceCode"],
+#account_information select[name="registration_countryCode"]
+{
+  width:390px;
+}
+
+#account_information input[name="first_name"]
+{
+  width:150px;
+}
+
+#account_information input[name="last_name"]
+{
+  width: 172px;
+  float:right;
+}
+
+#account_information input[name="email"],
+#account_information input[name="registration_state"]
+{
+  width:362px;
+}
+
+#account_information input[name="registration_country_code"]
+{
+  width: 90px;
+}
+
+#account_information input[name="registration_area_code"]
+{
+  width: 70px;
+}
+
+#account_information input[name="registration_local_number"]
+{
+  width: 138px;
+}

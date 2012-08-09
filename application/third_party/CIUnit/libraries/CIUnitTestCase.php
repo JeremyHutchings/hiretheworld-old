@@ -47,7 +47,7 @@ class CIUnit_TestCase extends PHPUnit_Framework_TestCase
      *
      * @var object
      */
-    public $CI;
+    public $ci;
 
     // ------------------------------------------------------------------------
 

@@ -11,13 +11,15 @@
     <li <?= ($page == 'freelancers')? 'class="current"' : '' ?>><a href="<?= site_url('admin/freelancers') ?>">Freelancers</a></li>
     <li <?= ($page == 'employers')? 'class="current"' : '' ?>><a href="<?= site_url('admin/employers') ?>">Employers</a></li>
     <li <?= ($page == 'funnel')? 'class="current"' : '' ?>><a href="<?= site_url('admin/funnel') ?>">Projects Stats</a></li>
-    <li <?= ($page == 'revenue')? 'class="current"' : '' ?>><a href="<?= site_url('admin/revenue') ?>">Revenue</a></li>
-    <li <?= ($page == 'simulation')? 'class="current"' : '' ?>><a href="<?= site_url('admin/simulation') ?>">Simulation</a></li>
+    <li <?= ($page == 'revenue')? 'class="last current"' : 'class="last"' ?>><a href="<?= site_url('admin/revenue') ?>">Revenue</a></li>
+    <br/>
+    <li <?= ($page == 'simulation')? 'class="first current"' : 'class="first"' ?>><a href="<?= site_url('admin/simulation') ?>">Simulation</a></li>
     <li <?= ($page == 'mkt')? 'class="current"' : '' ?>><a href="<?= site_url('admin/mkt/contest/waiting/1') ?>">Mkt</a></li>
     <li <?= ($page == 'heard_about_us')? 'class="current"' : '' ?>><a href="<?= site_url('admin/heard_about_us') ?>">Heard About Us</a></li>
-    <li <?= ($page == 'landing_pages')? 'class=" current"' : '' ?>><a href="<?= site_url('admin/landing_pages') ?>">Landing Pages</a></li>
+    <li <?= ($page == 'landing_pages')? 'class=" current"' : '' ?>><a href="<?= site_url('landing_pages/editor') ?>" target="_blank">Landing Pages</a></li>
     <li <?= ($page == 'client_software_updates')? 'class="current"' : '' ?>><a href="<?= site_url('admin/client_software_updates') ?>">Client Software Updates</a></li>
     <li <?= ($page == 'client_software_errors')? 'class="current"' : '' ?>><a href="<?= site_url('admin/client_software_errors') ?>">Client Software Errors</a></li>
-    <li <?= ($page == 'social_clicks')? 'class="last current"' : 'class="last"' ?>><a href="<?= site_url('admin/social') ?>">Social Stats</a></li>
+    <li <?= ($page == 'social_clicks')? 'class="current"' : '' ?>><a href="<?= site_url('admin/social') ?>">Social Stats</a></li>
+    <li <?= ($page == 'bp_data')? 'class="last current"' : 'class="last"' ?>><a href="<?= site_url('admin/bpdata') ?>">BP Data</a></li>
   </ul>
 </div>

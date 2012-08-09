@@ -1,4 +1,4 @@
-<?php  if ( ! defined('BASEPATH')) exit('No direct script access allowed');
+<?php if (!defined('BASEPATH')) exit('No direct script access allowed');
 /**
  * CodeIgniter
  *
@@ -25,7 +25,7 @@
  * @link		http://codeigniter.com/user_guide/libraries/exceptions.html
  */
 class CIU_Exceptions extends CI_Exceptions {
-    
+
 	/**
 	 * Exception Logger
 	 *
@@ -92,7 +92,7 @@ class CIU_Exceptions extends CI_Exceptions {
 		{
 			ob_end_flush();
 		}
-		
+
 		echo "[CIUnit] Error: $status_code Message: $message\n";
 		return;
 	}
@@ -126,7 +126,7 @@ class CIU_Exceptions extends CI_Exceptions {
 		{
 			ob_end_flush();
 		}
-		
+
 		echo "[CIUnit] PHP Error: $severity - $message File Path: $filepath (line: $line)\n";
 	}
 

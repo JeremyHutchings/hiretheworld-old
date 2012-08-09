@@ -69,13 +69,13 @@ class  Cpdf {
    * used to ensure that a font is not loaded twice, among other things
    */
   public  $fonts = array();
-  
+
   /**
    * the default font metrics file to use if no other font has been loaded
    * the path to the directory containing the font metrics should be included
    */
   public  $defaultFont = './fonts/Helvetica.afm';
-  
+
   /**
    * a record of the current font
    */
@@ -136,12 +136,12 @@ class  Cpdf {
    * current line transparency (partial graphics state)
    */
   public $currentLineTransparency = array("mode" => "Normal", "opacity" => 1.0);
-  
+
   /**
    * current fill transparency (partial graphics state)
    */
   public $currentFillTransparency = array("mode" => "Normal", "opacity" => 1.0);
-  
+
   /**
    * an array which is used to save the state of the document, mainly the colours and styles
    * it is used to temporarily change to another state, the change back to what it was before
@@ -218,7 +218,7 @@ class  Cpdf {
    * the value of this array is initialised in the constuctor function.
    */
   public  $fontFamilies =  array();
- 
+
   /**
    * folder for php serialized formats of font metrics files.
    * If empty string, use same folder as original metrics files.
@@ -227,7 +227,7 @@ class  Cpdf {
    * Because of potential trouble with php safe mode, folder cannot be created at runtime.
    */
   public  $fontcache = '';
-  
+
   /**
    * The version of the font metrics cache file.
    * This value must be manually incremented whenever the internal font data structure is modified.
@@ -309,7 +309,7 @@ class  Cpdf {
    * whether the text passed in should be treated as Unicode or just local character set.
    */
   public  $isUnicode = false;
-  
+
   public  $javascript = '';
 
   /**
@@ -463,7 +463,7 @@ class  Cpdf {
         case  'outlines':
           $res.= "\n".'/Outlines '.$v.' 0 R';
           break;
-          
+
         case  'pages':
           $res.= "\n".'/Pages '.$v.' 0 R';
           break;
@@ -708,7 +708,7 @@ class  Cpdf {
         $toUnicodeId = ++$this->numObj;
         $this->o_contents($toUnicodeId, 'new', 'raw');
         $this->objects[$id]['info']['toUnicode'] = $toUnicodeId;
-        
+
         $stream =  "/CIDInit /ProcSet findresource begin\n";
         $stream.=  "12 dict begin\n";
         $stream.=  "begincmap\n";
@@ -739,7 +739,7 @@ class  Cpdf {
         $this->o_fontDescendentCID($cidFontId, 'new', $options);
         $this->objects[$id]['info']['cidFont'] = $cidFontId;
       }
-      
+
       // also tell the pages node about the new font
       $this->o_pages($this->currentNode, 'font', array('fontNum' => $fontNum, 'objNum' => $id));
       break;
@@ -1015,7 +1015,7 @@ class  Cpdf {
       return  $res;
     }
   }
-  
+
 
   /**
    * a font glyph to character map,  needed for unicode fonts
@@ -1057,7 +1057,7 @@ class  Cpdf {
       return  $res;
     }
   }
-  
+
 
   /**
    * the document procset, solves some problems with printing to old PS printers
@@ -1418,7 +1418,7 @@ class  Cpdf {
       return  $res;
     }
   }
-  
+
   protected function  o_javascript($id, $action, $code = '') {
     if  ($action !== 'new') {
       $o = & $this->objects[$id];
@@ -1504,7 +1504,7 @@ class  Cpdf {
               $this->objects[$id]['info']['Mask'] = $tmp;
               pre_r($tmp);
               break;
-              
+
             }
           }
         } else {
@@ -1522,7 +1522,7 @@ class  Cpdf {
                 $options['transparency']['b'] . ' ' . $options['transparency']['b'] .
                 ' ] ';
               $this->objects[$id]['info']['Mask'] = $tmp;
-              break;              
+              break;
             }
           }
           $this->objects[$id]['info']['ColorSpace'] = '/'.$options['color'];
@@ -1829,16 +1829,16 @@ class  Cpdf {
       // turn compression off
       $this->options['compression'] = 0;
     }
-    
+
     if ($this->javascript) {
       $this->numObj++;
-      
+
       $js_id = $this->numObj;
       $this->o_embedjs($js_id, 'new');
       $this->o_javascript(++$this->numObj, 'new', $this->javascript);
-      
+
       $id =  $this->catalogId;
-      
+
       $this->o_catalog($id, 'javascript', $js_id);
     }
 
@@ -1940,27 +1940,27 @@ class  Cpdf {
       $dir = substr($font, 0, $pos+1);
       $name = substr($font, $pos+1);
     }
-    
+
     $fontcache = $this->fontcache;
     if ($fontcache == '') {
     	$fontcache = $dir;
     }
-    
+
     //$name       filename without folder and extension of font metrics
     //$dir		  folder of font metrics
     //$fontcache  folder of runtime created php serialized version of font metrics.
     //            If this is not given, the same folder as the font metrics will be used.
     //            Storing and reusing serialized versions improves speed much
-    
+
     $this->addMessage('openFont: '.$font.' - '.$name);
 
     $metrics_name = $name . (($this->isUnicode) ? '.ufm' : '.afm');
-    
+
     // Core fonts don't currently work with composite fonts (for Unicode support).
     // The .ufm files have been removed so we need to check whether or not to use the
     // .ufm or .afm.
     if ($this->isUnicode && !file_exists($dir . '/' . $metrics_name)) { $metrics_name = $name . '.afm'; }
-    
+
     $cache_name = 'php_' . $metrics_name;
     $this->addMessage('metrics: '.$metrics_name.', cache: '.$cache_name);
     if  (file_exists($fontcache . $cache_name)) {
@@ -1979,11 +1979,11 @@ class  Cpdf {
       // then rebuild the php_<font>.afm file from the <font>.afm file
       $this->addMessage('openFont: build php file from ' . $dir . $metrics_name);
       $data =  array();
-      
+
       // Since we're not going to enable Unicode for the core fonts we need to use a font-based
       // setting for Unicode support rather than a global setting.
       $data['isUnicode'] = (strtolower(substr($metrics_name, -3)) !== 'afm');
-      
+
       $cidtogid = '';
       if ($data['isUnicode']) {
         $cidtogid = str_pad('', 256*256*2, "\x00");
@@ -2055,7 +2055,7 @@ class  Cpdf {
             if  (!isset($data['MissingWidth']) && $cc == -1 && $dtmp['N'] === '.notdef') {
               $data['MissingWidth'] = $width;
             }
-            
+
             break;
 
           case  'U': // Found in UFM files
@@ -2093,7 +2093,7 @@ class  Cpdf {
               } else {
                 $data['C'][$dtmp['N']] = $dtmp;
               }
-              
+
               if  (!isset($data['MissingWidth']) && $cc == -1 && $dtmp['N'] === '.notdef') {
                 $data['MissingWidth'] = $width;
               }
@@ -2125,7 +2125,7 @@ class  Cpdf {
         file_put_contents($fontcache . $cache_name,  '$this->fonts[$font]=' . var_export($data,  true)  . ';');
       }
     }
-    
+
     if  (!isset($this->fonts[$font])) {
       $this->addMessage("openFont: no font file found for $font.  Do you need to run load_font.php?");
       //echo 'Font not Found '.$font;
@@ -2322,16 +2322,16 @@ class  Cpdf {
 
           $flags+=  pow(2, 5); // assume non-sybolic
           $list =  array(
-            'Ascent' => 'Ascender', 
-            'CapHeight' => 'CapHeight', 
-            'MissingWidth' => 'MissingWidth', 
-            'Descent' => 'Descender', 
-            'FontBBox' => 'FontBBox', 
+            'Ascent' => 'Ascender',
+            'CapHeight' => 'CapHeight',
+            'MissingWidth' => 'MissingWidth',
+            'Descent' => 'Descender',
+            'FontBBox' => 'FontBBox',
             'ItalicAngle' => 'ItalicAngle'
           );
           $fdopt =  array(
-            'Flags' => $flags, 
-            'FontName' => $adobeFontName, 
+            'Flags' => $flags,
+            'FontName' => $adobeFontName,
             'StemV' => $stemV
           );
 
@@ -2516,7 +2516,7 @@ class  Cpdf {
 
     if ( !in_array($mode, $blend_modes) )
       $mode = "Normal";
-    
+
     // Only create a new graphics state if required
     if ( $mode == $this->currentLineTransparency["mode"]  &&
          $opacity == $this->currentLineTransparency["opacity"] )
@@ -2527,7 +2527,7 @@ class  Cpdf {
 
     $this->setGraphicsState($options);
   }
-  
+
   /**
    * Set current blend mode & opacity for filled objects.
    *
@@ -2555,7 +2555,7 @@ class  Cpdf {
 
     $options = array("BM" => "/$mode",
                      "ca" => (float)$opacity);
-    
+
     $this->setGraphicsState($options);
   }
 
@@ -2880,7 +2880,7 @@ class  Cpdf {
     if  (!$this->numFonts) {
       $this->selectFont($this->defaultFont);
     }
-    
+
     // for the current font, and the given size, what is the height of the font in user units
     $h =  $this->fonts[$this->currentFont]['FontBBox'][3]-$this->fonts[$this->currentFont]['FontBBox'][1];
 
@@ -2929,7 +2929,7 @@ class  Cpdf {
     if (!$this->numFonts) {
       $this->selectFont($this->defaultFont);
     }
-    
+
   	$cf = $this->currentFont;
     if (isset($this->fonts[$cf]) and $this->fonts[$cf]['isUnicode']) {
       $text = html_entity_decode($text, ENT_QUOTES, 'UTF-8');
@@ -2966,7 +2966,7 @@ class  Cpdf {
     $unicode = array(); // array containing unicode values
     $bytes = array(); // array containing single character byte sequences
     $numbytes = 1; // number of octetc needed to represent the UTF-8 character
-    
+
     for ($i = 0; $i < $length; $i++) {
       $c = ord($text[$i]); // get one string character at time
       if (count($bytes) == 0) { // get starting octect
@@ -3037,7 +3037,7 @@ class  Cpdf {
     $cf =  $this->currentFont;
     if (!$this->fonts[$cf]['isUnicode']) return $text;
     $out = $bom ? "\xFE\xFF" : '';
-    
+
     $unicode = $this->utf8toCodePointsArray($text);
     foreach ($unicode as $c) {
       if ($c == 0xFFFD) {
@@ -3236,13 +3236,13 @@ class  Cpdf {
               $tmp =  $this->PRVTgetTextPosition($x, $y, $angle, $size, $wordSpaceAdjust, mb_substr($text, 0, $i));
 
               $info =  array(
-                'x' => $tmp[0], 
-                'y' => $tmp[1], 
-                'angle' => $angle, 
-                'status' => 'start', 
-                'p' => $parm, 
-                'f' => $func, 
-                'height' => $this->getFontHeight($size), 
+                'x' => $tmp[0],
+                'y' => $tmp[1],
+                'angle' => $angle,
+                'status' => 'start',
+                'p' => $parm,
+                'f' => $func,
+                'height' => $this->getFontHeight($size),
                 'descender' => $this->getFontDescender($size)
               );
               $x =  $tmp[0];
@@ -3379,13 +3379,13 @@ class  Cpdf {
         // call each function
         $tmp =  $this->PRVTgetTextPosition($x, $y, $angle, $size, $wordSpaceAdjust, $text);
         $info =  array(
-          'x' => $tmp[0], 
-          'y' => $tmp[1], 
+          'x' => $tmp[0],
+          'y' => $tmp[1],
           'angle' => $angle,
-          'status' => 'eol', 
-          'p' => $this->callback[$i]['p'], 
-          'nCallback' => $this->callback[$i]['nCallback'], 
-          'height' => $this->callback[$i]['height'], 
+          'status' => 'eol',
+          'p' => $this->callback[$i]['p'],
+          'nCallback' => $this->callback[$i]['nCallback'],
+          'height' => $this->callback[$i]['height'],
           'descender' => $this->callback[$i]['descender']
         );
         $func =  $this->callback[$i]['f'];
@@ -3668,8 +3668,8 @@ class  Cpdf {
     } else {
       $this->nStateStack++;
       $this->stateStack[$this->nStateStack] =  array(
-        'col' => $this->currentColour, 
-        'str' => $this->currentStrokeColour, 
+        'col' => $this->currentColour,
+        'str' => $this->currentStrokeColour,
         'lin' => $this->currentLineStyle
       );
     }
@@ -3691,7 +3691,7 @@ class  Cpdf {
       unset($this->stateStack[$n]);
       $this->nStateStack--;
     }
-    
+
     $this->objects[$this->currentContents]['c'].=  "\nQ";
   }
 
@@ -3904,7 +3904,7 @@ class  Cpdf {
 	  //imagealphablending($img, true);
 	  //default, but explicitely set to ensure pdf compatibility
       imagesavealpha($img, false);
-      
+
       $error =  0;
       //DEBUG_IMG_TEMP
       //debugpng
@@ -4113,7 +4113,7 @@ class  Cpdf {
             // b from truecolor
 
             $transparency['type'] = 'color-key';
-            
+
           } else {
             //unsupported transparency type
             //debugpng
@@ -4394,7 +4394,7 @@ class  Cpdf {
     $id =  $this->catalogId;
     $this->o_catalog($id, 'openHere', $this->numObj);
   }
-  
+
   function addJavascript($code) {
     $this->javascript .= $code;
   }

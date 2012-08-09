@@ -41,7 +41,12 @@ function clearDraft()
   $('#files-container .file .file-remover').click();
 }
 
+var page_title;
+
 $(function(){
+  // Set the page title
+  page_title = $('title').html();
+
   $('ul#tabs li#overview').addClass('current');
 
   $('#hire-me.action-tab').live('click', function(ev){
@@ -54,7 +59,7 @@ $(function(){
     ev.preventDefault();
     var id = $(this).parents('.portfolio-box').find('input[name="field_id"]').val();
     var parent = $(this).parents('#section-container');
-    $.getJSON($('#base_url').val()+'users/openPortfolioItem/'+id, function(data)
+    $.getJSON($('#base_url').val()+'users/openPortfolioItem/'+id+'/', function(data)
     {
       parent.hide();
       parent.next('#portfolio-detail').html(data.view).show();
@@ -91,17 +96,25 @@ $(function(){
     if($(this).hasClass('disabled') || job_id < 1)
       return;
     $('#ajax-loader').modal({close:false,maxHeight:70,maxWidth:120});
+    var candidate_name = $('input[name="candidate_name"]').val();
     var candidate_id = $('input[name="candidate_id"]').val();
     var invMsg = $('textarea[name="invite_msg"]').val();
-    var url = $('#base_url').val() + 'freelance/jobs/invite/' + candidate_id + '/' + job_id;
+    var url = $('#base_url').val() + 'freelance/jobs/invite/' + candidate_id + '/' + job_id+'/';
     var job_name = $('select[name="job_id"] option:selected').text();
     var self = $(this);
     $.getJSON(url, {msg: invMsg}, function(data){
         if( data === true )
         {
-          var invite_msg = 'Invited to \"<a href="'+$('#base_url').val()+'freelance/jobs/view/'+job_id+'/invited/#applicants">'+job_name+'</a>\"<br />';
+          var invite_msg = 'Congratulations! You\'ve invited ' + candidate_name + ' to \"<a href="'+$('#base_url').val()+'freelance/jobs/view/'+job_id+'/invited/#applicants">'+job_name+'</a>\"<br />';
           $.fallr('show', {
-            content: invite_msg
+             content: invite_msg,
+             buttons: {
+                button1: {text: 'OK',
+                               onclick: function()  {
+                                window.history.back();
+                               }
+                             }
+             }
           });
           // remove option from dropdown menu to prevent employer from re-inviting freelancer without refreshing
           $('select[name="job_id"] option:selected').remove();
@@ -141,6 +154,7 @@ $(function(){
   $(window).bind('statechange',
     function()
     {
+
       var name = History.getState().data.state;
       $('a.add-info:not(.hidden)').show();
       $('div#body:not(.hidden)').show();
@@ -148,6 +162,7 @@ $(function(){
       $('#hire-me.action-tab').removeClass('current');
       if(name == 'hire-me')
       {
+        pushEvent('Hire Me');
         $('#hire-me.action-tab').addClass('current');
         $('#portfolio-sidebar-container').hide();
         showHireMe();
@@ -165,6 +180,9 @@ $(function(){
 
       $('div.page-container').hide();
       $('div#tabs-container').nextAll('div.page-container#'+name).show();
+
+      // Make sure that the page title is set correctly
+      $('title').html(page_title);
     }
   );
 
@@ -172,9 +190,9 @@ $(function(){
   if(re.test(window.location.search))
     window.History.Adapter.trigger(window, 'statechange');
   else if(hash)
-    window.History.replaceState({state:hash.substring(1)}, null, '?'+hash.substring(1));
+    window.History.replaceState({state:hash.substring(1)}, page_title, '?'+hash.substring(1));
   else if(window.History.getState().data.state)
     window.History.Adapter.trigger(window, 'statechange');
   else
-    window.History.replaceState({state:'overview'}, null, '?overview');
+    window.History.replaceState({state:'overview'}, page_title, '?overview');
 })

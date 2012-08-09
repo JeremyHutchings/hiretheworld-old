@@ -80,6 +80,7 @@
 }
 
 #dashboard .widgets .virtual-office {
+  margin-top:10px;
   padding-left: 40px;
   background: url("/application/images/htw-avatar-small.png") left no-repeat;
 }

@@ -5,7 +5,7 @@ $(document).ready(function(){
 	var designer_id = $('input[name="designer_id"]');
 	var token = String((new Date()).getTime()).replace(/\D/gi,'');
 	var rating = $('input[name="rating"]').val();
-	var url = $('#base_url').val()+'/application/scripts/jquery/validate.js';
+	var url = $('#base_url').val()+'application/scripts/jquery/jquery.validate.js';
 	$.getScript(url+='?'+token);
 	if( rating )
 	{
@@ -63,8 +63,8 @@ $(document).ready(function(){
 				$('#winner_selection').dialog('close');
 				$('#ajax-loader').modal({close:false,maxHeight:70,maxWidth:120});
 				form.submit();
-			} 
-		});	
+			}
+		});
 		$('#winner_selection').dialog(
 		{
 			autoOpen: false,
@@ -74,7 +74,7 @@ $(document).ready(function(){
 			draggable: true,
 			hide: 'slide',
 			title: 'Select a winner',
-			buttons: 
+			buttons:
 			{
 				'Award this entry': function()
 				{
@@ -82,7 +82,7 @@ $(document).ready(function(){
 				}
 			}
 		});
-		$('a.winner').click(function(ev) 
+		$('a.winner').click(function(ev)
 		{
 			ev.preventDefault();
 			if( $(this).hasClass('non-guaranteed') )
@@ -90,7 +90,7 @@ $(document).ready(function(){
 			else
 				$('#winner_selection').dialog('open').find('input[name="id"]').val($(this).siblings('input[name="entry_id"]').val());
 		});
-		
+
 		$('a.thumb-up').click(function(ev)
 		{
 			ev.preventDefault();
@@ -103,8 +103,8 @@ $(document).ready(function(){
 			{
 				$(element).fadeOut();
 				$.post(base_url+'idea-contests/entries/voteUp', { "id": entry_id, "name": name}, function(response){
-					if(response == '')																	
-						voteUp(element);	
+					if(response == '')
+						voteUp(element);
 				});
 			}
 			});

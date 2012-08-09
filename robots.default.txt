@@ -2,4 +2,11 @@ User-agent: *
 Allow: /
 Disallow: /designtourney/projects/saveBrief
 Disallow: /users/processLogin/true
+
+
+User-agent: rogerbot
+Disallow: /browse/
+Disallow: */contests/*/entry/*
+
+
 Sitemap: https://www.hiretheworld.com/sitemaps/sitemap.xml

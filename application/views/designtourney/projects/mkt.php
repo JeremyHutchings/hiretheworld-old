@@ -74,6 +74,15 @@
       </div>
     </div>
   <? endif ?>
+
+  <? if(!empty($keywords)): ?>
+    <div class="span-24 append-bottom">
+      <h2>Related Design Contests</h2>
+      <div class="span-24 last">
+        <? $this->load->view('scalable-content/contest-keywords') ?>
+      </div>
+    </div>
+  <? endif ?>
   <div class="span-24 prepend-top frame border how-it-works">
       <h2>How Design Contests Work</h2>
       <ul class="center">
@@ -84,43 +93,9 @@
       </ul>
       <a href="<?= site_url('how-it-works/contests-employers') ?>" id="learn-more" class="align-right">Learn more</a>
   </div>
-  <div class="span-24 prepend-top did-you-know">
-    <h2>Did you know?</h2>
-    <h3>Our clients use design contests for all of their graphic design needs, including:</h3>
-    <table class="span-24">
-      </tbody>
-        <tr>
-          <td id="logo-design">
-            <a href="<?= site_url('logo-design') ?>"><b>Logo Design</b><img src="<?= site_url('mkt/images/how-it-works/did-you-know/did-you-know-logo.png') ?>" /></a>
-          </td>
-          <td id="web-design">
-            <a href="<?= site_url('website-design') ?>"><b>Website Design</b><img src="<?= site_url('mkt/images/how-it-works/did-you-know/did-you-know-web.png') ?>" /></a>
-          </td>
-          <td id="stationery-design">
-            <a href="<?= site_url('stationery-design') ?>"><b>Stationery Design</b><img src="<?= site_url('mkt/images/how-it-works/did-you-know/did-you-know-stationery.png') ?>" /></a>
-          </td>
-        </tr>
-        <tr class="bottom">
-          <td id="book-cover-design">
-            <a href="<?= site_url('book-cover-design') ?>"><b>Book Cover Design</b><img src="<?= site_url('mkt/images/how-it-works/did-you-know/did-you-know-book.png') ?>" /></a>
-          </td>
-          <td id="print-design">
-            <a href="<?= site_url('print-design') ?>"><b>Print Design</b><img src="<?= site_url('mkt/images/how-it-works/did-you-know/did-you-know-print.png') ?>" /></a>
-          </td>
-          <td id="packaging-design">
-            <a href="<?= site_url('packaging-design') ?>"><b>Packaging Design</b><img src="<?= site_url('mkt/images/how-it-works/did-you-know/did-you-know-packaging.png') ?>" /></a>
-          </td>
-        </tr>
-      </tbody>
-    </table>
-    <div id="other-designs">
-      <a href=<?= site_url('browse/Design-Contests~(ALL-DESIGN)') ?>>Banner Ad Design</a>,
-      <a href=<?= site_url('browse/Design-Contests~(ALL-DESIGN)') ?>>Twitter Page Design</a>,
-      <a href=<?= site_url('browse/Design-Contests~(ALL-DESIGN)') ?>>Clothing Design</a>,
-      <a href=<?= site_url('browse/Design-Contests~(ALL-DESIGN)') ?>>Button &amp; Icon Design</a>,
-      <a href=<?= site_url('browse/Design-Contests~(ALL-DESIGN)') ?>>and more!</a>
-    </div>
-  </div>
+
+  <? $this->load->view('includes/did-you-know') ?>
+  
   <? $contests = $this->project->exampleProjects( $projectTypeId , 10, 0, $projectId) ?>
   <? if(count($contests)<10): ?>
   <? $typeIds=array('1','33','13','17','18','9','11','34','7','15','35') ?>
@@ -181,7 +156,7 @@
       <div class="span-12">
         <strong>If I just want to work with one designer, is that ok?</strong><br />
         <span class="blue-exclamation">Yes!</span>
-        If you have a favorite graphic designer that you would like to have dedicate his full time to your logo project, you can do that by either <a href=<?= site_url('contractors/browse-by-category') ?> >hiring them directly</a> via their profile or by <a href=<?= site_url('freelance/jobs/create') ?> >posting a project</a> and inviting them to apply.
+        If you have a favorite graphic designer that you would like to have dedicate his full time to your logo project, you can do that by either <a href=<?= site_url('browse/people') ?> >hiring them directly</a> via their profile or by <a href=<?= site_url('start-a-design-project') ?> >posting a project</a> and inviting them to apply.
       </div>
       <div class="span-12 last">
         <strong>I really like a specific concept, but need to get a few tweaks done... is that ok?</strong><br />

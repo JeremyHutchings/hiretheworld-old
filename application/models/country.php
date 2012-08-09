@@ -95,10 +95,11 @@ class Country extends BaseModel
     return $valid;
   }
 
-  public function countryDropDownList()
+  public function countryDropDownList($selectOne = true)
   {
     $countries = $this->all('object', array('name'=>'ASC'));
-    $temp[''] = 'Select One ...';
+    if($selectOne)
+      $temp[''] = 'Select One ...';
     /*$temp['0233'] = 'United States';
     $temp['039'] = 'Canada';
     $temp['0247'] = 'United Kingdom';

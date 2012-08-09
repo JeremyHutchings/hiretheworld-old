@@ -1,6 +1,18 @@
 var i;
 var baseURL = $('#base_url').val();
 
+
+/**
+ * This function removes the characters specifed by the regex
+ *
+ * @param field The input on which to check/change the value
+ * @param regex The regex epression matching the characters which are invalid for this field
+ */
+function validateInputCharacters(field, regex)
+{
+  $(field).val($(field).val().replace(regex,''));
+}
+
 /**
  * functions for the default validator callbacks.  See the style guide for
  * more detailed comments on how to use/when they're fired.
@@ -11,7 +23,8 @@ function makeZen(element) {
 function suck(element) {
   makeZen(element);
   var elem = $(element);
-  if( elem.is('input:text, input:password, input:checkbox, select, textarea') ) {
+  //if( elem.is('input:text, input:password, input:checkbox, select, textarea, input:radio') ) {
+  if( elem.is(':input') ) {
     elem.addClass('notok').prev('label').addClass('notok');
   }
   replaceDummyButtons(); //replaces the buttons that were disabled on click
@@ -19,6 +32,12 @@ function suck(element) {
 function notsuck(element) {
   makeZen(element);
   var elem = $(element);
+
+  var original_element = elem;
+  if(elem.attr('aria-labelledby'))
+  {
+    elem = $('#'+elem.attr('aria-labelledby'));
+  }
 
   // only destroy if the htmlfor matches the field name
   if (typeof(elem.data('qtip')) == 'object')
@@ -34,7 +53,7 @@ function notsuck(element) {
           (typeof(element_name) == 'undefined') ||
           (qtip_htmlfor == element_name))
       {
-        error_delete_qtip(qtip_htmlfor, element);
+        error_delete_qtip(qtip_htmlfor, elem, original_element);
       }
 
     }
@@ -42,7 +61,7 @@ function notsuck(element) {
   }
 
   // only show checkmark if the field has stuff in it
-  if( elem.is('input:text, input:password, select, textarea') && elem.val() != '' ) {
+  if( elem.is('input:text, input:password, input[type="email"], select, textarea') && elem.val() != '' ) {
     elem.addClass('ok').prev('label').addClass('ok');
   }
 }
@@ -55,7 +74,12 @@ function notsuck(element) {
  * that case, look for an error entry for that source.  The error object
  * that is passed in must have an 'htmlfor' property.
  */
-function feedbackPlacement(error, element, style) {
+function feedbackPlacement(error, element, style, original_element) {
+  var original_elem = element;
+  if(typeof original_element != undefined)
+  {
+    original_elem = original_element;
+  }
   // if invalid or blank error message, delete it, else populate a qtip
   // with the error
   var error_htmlfor = error.attr('htmlfor');
@@ -85,9 +109,9 @@ function feedbackPlacement(error, element, style) {
   }
 
   // Check for error_placment override
-  if(elem.next('.error_placement').length == 1)
+  if(elem.siblings('.error_placement').length == 1)
   {
-    elem = elem.next('.error_placement');
+    elem = elem.siblings('.error_placement');
   }
   else if(elem.siblings().length == 0 && elem.parent().siblings().find('.error_placement').length == 1)
   {
@@ -104,7 +128,20 @@ function feedbackPlacement(error, element, style) {
 
   // if the element is in a fallr show the error over everything else
   var fallr = elem.parents('#fallr-wrapper').length;
-  var container = (fallr) ? elem.parents('#fallr-wrapper').parents('body') : elem.closest('.container');
+  var simplemodal = elem.parents("#simplemodal-container").length
+  var container;
+  if(fallr)
+  {
+    container = elem.parents('#fallr-wrapper').parents('body');
+  } 
+  else if(simplemodal)
+  {
+    container = elem.parents('#simplemodal-container').parents('body');
+  }
+  else
+  {
+    container = elem.closest('.container');
+  }
 
   elem.qtip({
     overwrite: false,
@@ -131,6 +168,10 @@ function feedbackPlacement(error, element, style) {
 
   // writeback
   elem.data('error_buffer', error_buffer);
+  if(typeof original_element != 'undefined')
+  {
+    original_element.attr('aria-labelledby', $(elem).attr('id'));
+  }
 }
 
 /**
@@ -138,27 +179,27 @@ function feedbackPlacement(error, element, style) {
  *
  * error_htmlfor is a string
  */
-function error_delete_qtip(error_htmlfor, element)
+function error_delete_qtip(error_htmlfor, element, original_element)
 {
   var elem = $(element);
 
   // Try to use the label for a checkbox
-  if(elem.is('input:checkbox'))
+  if(elem.is('input:checkbox') && typeof(elem.data('qtip')) != 'object')
   {
     if(elem.next('label[for="'+elem.attr('name')+'"]').length == 1)
     {
         elem = elem.next('label[for="'+elem.attr('name')+'"]');
     }
-    else if(elem.siblings().length == 0 && elem.parent().siblings().find('label[for="'+elem.attr('name')+'"]').length == 1)
+    else if(elem.siblings().length == 0 && elem.parent().siblings().find('label[for="'+elem.attr('name')+'"]').length == 1 && !elem.is(".noqtip"))
     {
         elem = elem.parent().siblings().find('label[for="'+elem.attr('name')+'"]');
     }
   }
 
   // Check for error_placment override
-  if(elem.next('.error_placement').length == 1)
+  if(elem.siblings('.error_placement').length == 1)
   {
-    elem = elem.next('.error_placement');
+    elem = elem.siblings('.error_placement');
   }
   else if(elem.siblings().length == 0 && elem.parent().siblings().find('.error_placement').length == 1)
   {
@@ -198,17 +239,17 @@ function error_delete_qtip(error_htmlfor, element)
           {
             elem.qtip('destroy');
           }
-
         }
-
       }
-
     }
-
   }
 
   // writeback
   elem.data('error_buffer', error_buffer);
+  if(typeof original_elem != 'undefined')
+  {
+    original_elem.removeAttr('aria-labelledby');
+  }
 }
 
 // End validator callback functions
@@ -289,14 +330,29 @@ jQuery.validator.addMethod("currency", function(value, element) {
 );
 
 jQuery.validator.addMethod("alphanumeric", function(value, element) {
-  return this.optional(element) || /^[0-9A-Za-z]*$/.test(value);
+  return this.optional(element) || /^[0-9A-Za-z\u00A0-\uD7FF\uF900-\uFDCF\uFDF0-\uFFEF]*$/.test(value);
 }, "Please use letters and numbers only"
 );
 
 jQuery.validator.addMethod("alpha", function(value, element) {
-  return this.optional(element) || /^[A-Za-z]*$/.test(value);
+  return this.optional(element) || /^[A-Za-z\u00A0-\uD7FF\uF900-\uFDCF\uFDF0-\uFFEF]*$/.test(value);
 }, "Please use letters only"
 );
+
+/**
+ * Allows space,dash,alpha,unicode
+ */
+jQuery.validator.addMethod("names", function(value, element) {
+  return this.optional(element) || /^[A-Za-z\u00A0-\uD7FF\uF900-\uFDCF\uFDF0-\uFFEF \-]*$/.test(value);
+}, "Please use letters only"
+);
+
+jQuery.validator.addMethod("notEqual", function(value, element, param) {
+  return this.optional(element) || value != $(param).val();
+}, "These values must not be equal."
+);
+
+
 
 // Beanstream accepts MasterCard (International Diners?), Visa (Visa Electron?), American Express, Discover
 // We accept MasterCard, Visa ?
@@ -313,10 +369,25 @@ jQuery.validator.addMethod("limitedcreditcard", function(value, element) {
 }, "Please enter a valid Visa or MasterCard number"
 );
 
+// Ensure the maximum length of the phone number is 15 digits
+jQuery.validator.addMethod("partialphone", function(value, element)
+{
+  var phone = $(element).val();
+  $(element).siblings('.partialphone').each(function() { phone += $(this).val(); } );
+  return this.optional(element) || phone.length <= 15;
+}, "Your Phone Number May Not Be Longer Than 15 Digits"
+);
+
+// validate url on google plus social tabs
+jQuery.validator.addMethod("gplus", function(value, element) {
+  return this.optional(element) ||  /^https:\/\/plus.google.com\/\d+/.test(value);
+}, "The address should look something like this: https://plus.google.com/1234567890/");
+
 // setting defaults for le validator
 jQuery.validator.setDefaults({
   errorClass: 'error-message',
   errorElement: 'span',
+  ignore: ':hidden:not(.validate-hidden)',
 
   highlight: function(element, errorClass) { suck(element); },
 
@@ -325,4 +396,19 @@ jQuery.validator.setDefaults({
   errorPlacement: function(error, element) { feedbackPlacement(error, element); },
 
   success: $.noop // Odd workaround for errorPlacement not firing!
+});
+
+
+// If a field has the class placeholder, ithas not been filled in thus the required check should fail
+jQuery.validator.addMethod("placeholder", function(value, element) 
+{
+   return (this.optional(element) || !($(element).hasClass('required') || $(element).hasClass('needed')) || (($(element).hasClass('required') || $(element).hasClass('needed')) && !$(element).hasClass('placeholder')));
+}, "This field is required.");
+
+// Clear placeholders on form submit
+$(function()
+{
+  $('form').live('submit', function() {
+    $('.placeholder').val('');
+  });
 });

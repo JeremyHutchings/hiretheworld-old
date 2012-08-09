@@ -10,10 +10,10 @@
 
     <? if(!empty($portfolio)): ?>
       <? foreach ($portfolio as $cur): $cur = $portfolioObj->load($cur); ?>
-        <?= $this->load->view('profile/portfolio-item', array('portfolio' => $cur, 'edit' => $edit)) ?>
+        <?= $this->load->view_escaped('profile/portfolio-item', array('portfolio' => $cur, 'edit' => $edit)) ?>
       <? endforeach ?>
     <? endif ?>
-  <div id="add-message" <?= !empty($portfolio) ? 'class="hidden"' : '' ?>><?= $this->load->view('profile/portfolio-message'); ?></div>
+  <div id="add-message" <?= !empty($portfolio) ? 'class="hidden"' : '' ?>><?= $this->load->view_escaped('profile/portfolio-message'); ?></div>
   </div>
 </div>
 

@@ -1,7 +1,7 @@
 function addEmailtoPaymentForm(email) {
   var email_input = $('<input type="hidden" name="email" value="'+email+'" />');
   $('#payment-form').append( email_input );
-  $('div.user-form').parent().remove();
+  $('div.user-form').remove();
 }
 
 function registerUserAJAX()
@@ -45,12 +45,13 @@ function registerUserAJAX()
 function saveProjectAJAX()
 {
   $('#ajax-loader').modal({close:false, maxHeight:70, maxWidth:120});
-  if($('div.user-form').length > 0)
+  //register/save user if login form is there or registration form is there and it is a free job or it is a paid job and the different account checkbox is checked
+  if($('div.login-form').length > 0 || ($('div.registration-form').children().length > 0 && ($(":radio[value=7]").is(':checked') || $('#different_billing').is(':checked'))))
   {
     registerUserAJAX();
     return;
   }
-
+  
   $('form#job-form').append($('<input type="hidden" name="jscheck" />').val('something'));
   $('#job-form').ajaxSubmit(
   {
@@ -92,6 +93,7 @@ function payForProjectAJAX(id)
       }
       else if(data.rejected === true)
       {
+        $.modal.close();
         $.fallr('show', {
           icon    : 'error',
           position: 'center',
@@ -115,7 +117,7 @@ function payForProjectAJAX(id)
 function inviteContractorAJAX(id)
 {
   var candidate_id = $('input[name="user_id"]').val();
-  var url = $('#base_url').val() + 'freelance/jobs/invite/' + candidate_id + '/' + id;
+  var url = $('#base_url').val() + 'freelance/jobs/invite/' + candidate_id + '/' + id + '/';
   $.getJSON(url, function(data) {
     if( data === true ) {
       window.location = $('#base_url').val()+'freelance/jobs/applicants/'+id;

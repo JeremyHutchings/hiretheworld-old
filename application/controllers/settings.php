@@ -306,6 +306,7 @@ class Settings extends CI_Controller {
     $email['subject'] = 'HiretheWorld Confirmation Email';
     $email['view'] = 'emails/confirmation';
     $this->load->helper('email');
+    $email['email_type'] = 97;
     sendEmail($email);
 
     // Update the user's email on mailchimp
@@ -387,11 +388,18 @@ class Settings extends CI_Controller {
     $this->checkLogged('Please log in to setup you social settings');
 
     $this->load->library( array('facebook', 'twitter', 'linkedin') );
+    $this->load->model('users_links');
     $data['filter_tab'] = 'social';
     $data['assets'] = get_assets('settings/social');
     $data['view'] = 'settings/view';
     $data['page_title'] = 'Social Settings - Connect with the world!';
     $data['page_description'] = '';
+    $data['url'] = "";
+
+    $u_links = $this->db->where(array('user_id' => $this->auth_user->id, 'link_name' => 'Google+'))->get('users_links')->row();
+    if (!empty($u_links))
+      $data['url'] = $u_links->url;     // on load: populate url field with google link if in database
+
     $this->load->view('includes/main', $data);
   }
 
@@ -483,7 +491,7 @@ class Settings extends CI_Controller {
       return;
     }
 
-    $config['callback_url'] = current_url();
+    $config['callback_url'] = current_page();
     $this->load->library('linkedin', $config);
 
     if( !$this->input->get('oauth_token') )
@@ -521,9 +529,10 @@ class Settings extends CI_Controller {
   */
   public function saveSocialSettings()
   {
-    $this->checkLogged('Please log in to setup you social settings');
+    $this->checkLogged('Please log in to setup your social settings');
 
     $this->load->model('subscription');
+    $this->load->model('users_links');
     $this->load->model_only('systemlog');
     $input_actions = $this->input->post('share_actions');
     // If they're not sharing anything, set the input actions to an empty array
@@ -540,7 +549,7 @@ class Settings extends CI_Controller {
         // if subscription doesn't already exist, then write it
         if( !$this->auth_user->isSharing($action) )
         {
-          $today = date('Y-m-d H:i:s', strtotime('today'));
+          $today = dbtime(strtotime('today'));
           $this->subscription->add( $this->auth_user->id, 'HTW_User', SystemLog::getMessageOffset('HTW_User', htw_user::$_LOG_TYPES[$action->log_index]), $this->auth_user->id, 1, $today );
         }
       }
@@ -551,17 +560,54 @@ class Settings extends CI_Controller {
           $subscription->remove( $subscription->id, $this->auth_user->id );
       }
     }
-    if( $this->auth_user->isConnected() )
-    {
+
+    if( $this->auth_user->isConnected() ) {
       if( count($this->auth_user->autoShares()) > 0 )
         $this->session->set_usermsg(2, 'Awesome! We will begin sharing your work with the world.');
       else
         $this->session->set_usermsg(2, 'You\'re not sharing anything with the world anymore :(');
+    } else {
+      $this->session->set_usermsg(3, 'You don\'t seem to be connected to any networks. Make sure you do that, so we can start sharing your work with the world!');
     }
-    else
-      $this->session->set_usermsg(3, 'you don\'t seem to be connected to any networks. Make sure you do that, so we can start sharing your work with the world!');
+
+    /**
+    *  If user has a Google+ record in users_links table, populate the url field with their profile link on page load and remove record if url field is cleared
+    */
+    $u_links = $this->db->where(array('user_id' => $this->auth_user->id, 'link_name' => 'Google+'))->get('users_links')->result();
+
+    if (count($u_links) > 0) {
+        if (empty($_POST[url])) { // if profile link is removed from field, remove the user's record
+           $this->db->delete('users_links', array('user_id' => $this->auth_user->id));
+           $this->session->set_usermsg(2, 'Success! Your Google+ account information has been removed');
+         }
+    }
+
+    /* when new user puts in a correct google link, add record */
+    if ((count($u_links) == 0)  && (preg_match('/^https:\/\/plus.google.com\/\d+/', $this->input->post("url"), $matches))) {
+        $this->session->set_usermsg(2, 'Success! Your Google+ account information has been updated');
+        $this->users_links->user_id = $this->auth_user->id;
+        $this->users_links->link_name = "Google+";
+        $this->users_links->url = $matches[0];
+        $this->users_links->about_me = 1;
+        $this->users_links->save();
+    }
+
     redirect('settings/social');
-    return;
   }
+
+  /**
+  * Clear a user's Google+ linked profile
+  */
+  public function clearGoogle()
+  {
+    $this->load->model('users_links');
+
+    if ($this->db->where(array('user_id' => $this->auth_user->id, 'link_name' => 'Google+'))->get('users_links')->num_rows() == 1) {
+      $this->db->delete('users_links', array('user_id' => $this->auth_user->id, 'link_name' => 'Google+'));
+      $this->session->set_usermsg(2, 'Success! Your Google+ account information has been removed');
+    }
+    redirect('profile/'.$this->auth_user->user_name);
+  }
+
 }
 ?>

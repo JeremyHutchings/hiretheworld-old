@@ -66,12 +66,12 @@
   </table>
   <hr />
   <h3>Add a new Promo Code</h3>
-  <form id="promo-form" method="post" action="<?= site_url('admin/addPromo') ?>">  
+  <form id="promo-form" method="post" action="<?= site_url('admin/addPromo') ?>">
     <?= form_label('Code', 'code') ?>
-    <?= form_input('code', '', 'class="required" maxlength=10') ?> 
+    <?= form_input('code', '', 'class="required" maxlength=10') ?>
     <br />
     <?= form_label('Description', 'description') ?>
-    <?= form_textarea('description', '', 'class="required" maxlength=250') ?> 
+    <?= form_textarea('description', '', 'class="required" maxlength=250') ?>
     <br />
     <?= form_label('Expiration Date', 'expiry') ?>
     <?= form_input('expiry', '', 'class="dateISO date required"') ?>
@@ -80,7 +80,7 @@
     <div>
       <?= form_label('Discount Percentage', 'amount', array('id'=>'amount_label')) ?>
       <?= form_dropdown('type', array( 1 => 'percentage', 2 => 'credit' ), promocode::$_TYPES['percentage'], 'id="promo_type"') ?>
-      <?= form_input('amount', '', 'class="digits" min="1" max="100" id="amount_input" value=""') ?>   
+      <?= form_input('amount', '', 'class="digits" min="1" max="100" id="amount_input" value=""') ?>
     </div>
 
     <br />

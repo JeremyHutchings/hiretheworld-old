@@ -19,7 +19,7 @@
   text-align:left;
 }
 #seo-page h4 {
-  font-size: 140%;
+  font-size: 130%;
 }
 
 #seo-page .free,
@@ -104,4 +104,8 @@
   -moz-box-shadow: 3px 3px 4px #CBCBCB;
   -webkit-box-shadow: 3px 3px 4px #CBCBCB;
   box-shadow: 3px 3px 4px #CBCBCB;
+}
+
+#fancybox-outer {
+  height: 576px;
 }

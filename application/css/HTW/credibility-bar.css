@@ -1,0 +1,55 @@
+/*************************
+*
+* Video and get started section
+*
+*************************/
+
+#credibility-bar #video-widget h3,
+#credibility-bar #get-started-widget h3 {
+  margin: 0.4em;
+}
+#credibility-bar #video-widget h3 a,
+#credibility-bar #get-started-widget h3 a {
+  color: #3A3130;
+}
+#credibility-bar #get-started-widget .action {
+  padding: 15px 20px 15px 20px;
+  margin: 10px 0 10px 0;
+}
+#credibility-bar #get-started-widget p {
+  font-size:120%;
+}
+#simplemodal-overlay {background-color:#000; cursor:wait;}
+
+#player {
+  width:1024px;
+  height:576px;
+}
+/*************************
+*
+* Workers in countries section
+*
+*************************/
+
+#credibility-bar #workers-countries-widget {
+  margin-left: 20px;
+  border-left: 1px solid #efe6e6;
+  border-right: 1px solid #e5e6e6;
+  margin-right:20px;
+}
+
+#credibility-bar #workers-countries-widget img {
+  width:230px;
+}
+
+#credibility-bar #workers-countries-widget h3 {
+  margin: 0 0 10px 0;
+}
+#credibility-bar #workers-countries-widget h3 a {
+  color: #3A3130;
+}
+
+#credibility-bar strong.number {
+  font-size:140%;
+  color: #0978BE;
+}

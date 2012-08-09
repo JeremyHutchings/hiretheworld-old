@@ -34,7 +34,7 @@
         </li>
      </ul>
 
-      <a class="action-tab right" href="<?= site_url('freelance/jobs/create/') ?>" title="Start a Project">Start a Project</a>
+      <a class="action-tab right" href="<?= site_url('start-a-design-project') ?>" title="Start a Project">Start a Project</a>
     </div>
 
     <? // LIST CONTENT ?>
@@ -48,15 +48,17 @@
               <div class="title <?= $job->getTypeIcon() ?>">
                 <? if($this->job->is('draft') && !empty($this->job->hire_me_user_to_invite)): ?>
                   <? $link = site_url('profile/'.$this->job->hire_me_user_to_invite.'/'.$this->job->id).'#hire-me'; ?>
-                <? elseif($this->job->is('draft')): ?>
-                  <? $link = site_url('freelance/jobs/create/'.$job->id); ?>
+                <? elseif($this->job->is('draft') && $this->job->P2H1_version == 1): ?>
+                  <? $link = site_url('freelance/jobs/new_job/'.$job->id.'/?step=1'); ?>
+                <? elseif( $this->job->is('draft') ): ?>
+                  <? $link = site_url('freelance/jobs/applicants/'.$job->id); ?>
                 <? else: ?>
                   <? $link = createFreelanceJobURL($job); ?>
                 <? endif ?>
 
                 <a class="name" href="<?=$link?>"><?= $job->_html->title ?></a>
                 <span class="category">
-                  <?= $job->subcategory()->category()->_html->name ?>s&nbsp;&raquo;&nbsp;<?= $job->subcategory()->_html->name ?>
+                  <?= $job->category()->_html->name ?>
                 </span>
               </div>
             </div>
@@ -77,7 +79,7 @@
                 </thead>
                 <tbody>
                   <tr>
-                    <td><?= $job->terms('short') ?></td>
+                    <td><?= ($job->budget == null) ? 'Flexible' : $job->terms('short') ?></td>
                     <td><?= $job->numberOfCandidates('active') ?></td>
                     <td class = "last-child"><?= $job->lastActivity() ?></td>
                   </tr>

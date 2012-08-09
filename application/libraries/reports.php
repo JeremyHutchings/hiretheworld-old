@@ -64,19 +64,19 @@ class reportPeriod implements Iterator
 
   public function set( $date )
   {
-    //return date('Y-m-d',strtotime($start_date.' -1 '.$period))
+    //return dbdate(strtotime($start_date.' -1 '.$period))
     if ( $this->type == 'month' )
     {
       $this->firstDate = strtotime( date( 'Y-m', strtotime($date) ) );
-      $this->lastDate = strtotime( date( 'Y-m-d', $this->firstDate ).' +1 month -1 day' );
+      $this->lastDate = strtotime( dbdate($this->firstDate ).' +1 month -1 day' );
     }
     elseif( $this->type == 'week' )
     {
       $day = date('w', strtotime($date));
       if ( $day == 0 ) $day = 7; // Sunday
       $day--;
-      $this->firstDate = strtotime( date( 'Y-m-d', strtotime($date) ).' -'.$day.' days' );
-      $this->lastDate = strtotime( date( 'Y-m-d', strtotime($date) ).' +'.(6-$day).' days' );
+      $this->firstDate = strtotime( dbdate(strtotime($date) ).' -'.$day.' days' );
+      $this->lastDate = strtotime( dbdate(strtotime($date) ).' +'.(6-$day).' days' );
     }
     elseif( $this->type == 'day' )
     {
@@ -90,14 +90,14 @@ class reportPeriod implements Iterator
 
   public function next()
   {
-    if ( strtotime( date( 'Y-m-d', $this->firstDate ).' +1 '.$this->type ) > $this->endDate )
+    if ( strtotime( dbdate($this->firstDate ).' +1 '.$this->type ) > $this->endDate )
     {
       $this->lastDate = NULL;
       return NULL;
     }
     else
     {
-      $this->set( date( 'Y-m-d', $this->firstDate ).' +1 '.$this->type );
+      $this->set( dbdate($this->firstDate ).' +1 '.$this->type );
       return $this->name();
     }
   }
@@ -126,22 +126,22 @@ class reportPeriod implements Iterator
 
   public function firstDate()
   {
-    return date( 'Y-m-d', $this->firstDate );
+    return dbdate($this->firstDate );
   }
 
   public function lastDate()
   {
-    return date( 'Y-m-d', $this->lastDate );
+    return dbdate($this->lastDate );
   }
 
   public function startDate()
   {
-    return date( 'Y-m-d', $this->startDate );
+    return dbdate($this->startDate );
   }
 
   public function endDate()
   {
-    return date( 'Y-m-d', $this->endDate );
+    return dbdate($this->endDate );
   }
 
   // Iteration
@@ -162,6 +162,100 @@ class reportPeriod implements Iterator
 }
 
 class reports {
+
+  /**
+   * Holds report queries
+   * @var array
+   */
+  public static $_QUERIES = array(
+    'realtime' => array(
+
+      'drafts' => array(
+        'query' => 'select
+                      <SELECT>
+                    from fr_jobs j
+                    where j.status IN (1,3)
+                      and date(j.last_change_date) >= date_sub(curdate(), interval 7 day)
+                      and j.deleted = 0',
+        'select' => 'distinct j.id'),
+
+      'posted' => array(
+        'query' => 'SELECT
+                     <SELECT>
+                  from fr_jobs j
+                  LEFT JOIN fr_candidates a ON a.job_id = j.id
+                  where j.status = 4
+                    and date(j.expiry_date) >= curdate()
+                    and j.deleted = 0
+                    and a.provider_id IS NULL',
+        'select' => 'distinct j.id'),
+
+      'applicants' => array(
+        'query' => 'SELECT
+                      <SELECT>
+                    from fr_jobs jj
+                    join (
+                      SELECT
+                        count(c.id) as c_cnt,
+                        j.id
+                      from fr_jobs j
+                      JOIN fr_candidates a ON a.job_id = j.id
+                      JOIN fr_candidates_comments cc ON cc.job_id = j.id
+                      JOIN comments c ON cc.comment_id = c.id
+                      where j.status IN (2,4)
+                      and a.status IN (6,8)
+                      and c.user_id = a.provider_id
+                      and j.deleted = 0
+                      and j.publish_date >= date_sub(curdate(), interval 30 day)
+                      group by j.id
+                    ) as i on jj.id = i.id
+                    where i.c_cnt = 1',
+        'select' => 'distinct jj.id'),
+
+      'message' => array(
+        'query' => 'SELECT
+                      <SELECT>
+                    from fr_candidates_comments cc
+                    JOIN comments c ON cc.comment_id = c.id
+                    JOIN fr_jobs j ON cc.job_id = j.id
+                    JOIN fr_candidates can ON can.provider_id = cc.provider_id
+                      and can.job_id = cc.job_id
+                    where c.user_id != cc.provider_id
+                      and j.status IN (2,4)
+                      and can.status != 9
+                      and j.deleted = 0
+                      and j.publish_date >= date_sub(curdate(), interval 30 day)',
+        'select' => 'distinct j.id'),
+    )
+  );
+
+  /**
+   * Returns a report query. if $count is set then the query is constructed so that
+   * the count is returned.
+   *
+   * the return value of the count is named "cnt"
+   *
+   * @param  query type $type
+   * @param  name of the query $name
+   * @param  boolean $count
+   * @return string
+   */
+  public static function getQuery($type, $name, $count)
+  {
+    $object = self::$_QUERIES[$type][$name];
+    $query = $object['query'];
+    $return = $query;
+
+    // If we have a special select in the query
+    if( isset($object['select']) )
+    {
+      $select = ($count) ? 'count(' . $object['select'] . ') as cnt' : $object['select'];
+      $return = str_replace('<SELECT>', $select, $query);
+    }
+
+    return $return;
+  }
+
   /**
    * summaryCampaigns
    *
@@ -172,7 +266,7 @@ class reports {
    *
    * @return {array:object} : ->campaign, ->total_users, ->new_users
    */
-  public function summaryCampaigns($all = false, $startDate = null, $endDate = null)
+  public function summaryCampaigns($all = false, $startDate = null, $endDate = null, $onlyWinning = false)
   {
     if ( !$all )
     {
@@ -186,12 +280,12 @@ class reports {
     }
 
     // Apply date filters if necessary
-    $jobDate = '';
-    $contestDate = '';
-    $userDate = '';
+    $jobDate = ' and jobs.project_date IS NOT NULL';
+    $contestDate = ' and contests.project_date IS NOT NULL';
+    $userDate = ' and u.registration_date IS NOT NULL';
     if( $startDate )
     {
-      $startDate = date('Y-m-d', strtotime($startDate));
+      $startDate = date('Y-m-d 00:00:00', strtotime($startDate));
       $jobDate .= " and jobs.project_date >= '$startDate'";
       $contestDate .= " and contests.project_date >= '$startDate'";
       $userDate .= " and u.registration_date >= '$startDate'";
@@ -199,13 +293,13 @@ class reports {
 
     if( $endDate )
     {
-      $endDate = date('Y-m-d', strtotime($endDate));
+      $endDate = date('Y-m-d 23:59:59', strtotime($endDate));
       $jobDate .= " and jobs.project_date <= '$endDate'";
       $contestDate .= " and contests.project_date <= '$endDate'";
       $userDate .= " and u.registration_date <= '$endDate'";
     }
 
-    if( $userDate ) $userDate = ' where exists (select * from users u where u.id=uc.user_id'.$userDate.')';
+    if( $onlyWinning ) $userDate .= ' where exists (select * from users u where u.id=uc.user_id'.$userDate.')';
 
     $query = "
       select $group campaign, $id campaign_id, if(c.expiry > now(), 0, 1) campaign_expired, c.code,
@@ -238,6 +332,7 @@ class reports {
       left outer join (select e.designer_id from dt_entries e
                         where e.deleted = 0 group by e.designer_id) entries
                    on uc.user_id=entries.designer_id
+      left outer join users u on u.id=uc.user_id
       $userDate group by $group order by 3 asc, 1 asc";
 
     $ci = &get_instance();
@@ -333,62 +428,15 @@ class reports {
   {
     $realtime = array();
     $ci = &get_instance();
-    $ci->load->helper('array_helper');
 
-    $realtime['drafts'] = $ci->db->query("
-      select count(*) cnt
-      from fr_jobs
-      where status IN (1,3)
-        and date(last_change_date) >= date_sub(curdate(), interval 7 day)
-        and deleted = 0;
-    ")->row()->cnt;
-
-    $realtime['posted'] = $ci->db->query("
-      SELECT count(*) cnt
-      from fr_jobs j
-      LEFT JOIN fr_candidates a ON a.job_id = j.id
-      where j.status = 4
-        and date(j.expiry_date) >= curdate()
-        and j.deleted = 0
-        and a.provider_id IS NULL
-    ")->row()->cnt;
+    $realtime['drafts'] = $ci->db->query( self::getQuery('realtime','drafts',true) )->row()->cnt;
+    $realtime['posted'] = $ci->db->query( self::getQuery('realtime','posted',true) )->row()->cnt;
 
     // we are assuming the very first comment is the coverletter sent by the freelancer
-    $realtime['applicants'] = $ci->db->query("
-      SELECT count(distinct jj.id) as cnt from fr_jobs jj
-      join (
-        SELECT count(c.id) as c_cnt, j.id from fr_jobs j
-        JOIN fr_candidates a ON a.job_id = j.id
-        JOIN fr_candidates_comments cc ON cc.job_id = j.id
-        JOIN comments c ON cc.comment_id = c.id
-        where j.status IN (2,4)
-        and a.status IN (6,8)
-        and c.user_id = a.provider_id
-        and j.deleted = 0
-        and j.publish_date >= date_sub(curdate(), interval 30 day)
-        group by j.id
-      ) as i on jj.id = i.id
-      where i.c_cnt = 1
-    ")->row()->cnt;
+    $realtime['applicants'] = $ci->db->query( self::getQuery('realtime','applicants',true) )->row()->cnt;
 
     // We are counting applications with employer messages
-    $realtime['message'] = $ci->db->query("
-      SELECT count(distinct jj.id) as cnt from fr_jobs jj
-      join (
-        SELECT count(c.id) as c_cnt, j.id from fr_jobs j
-        JOIN fr_candidates a ON a.job_id = j.id
-        JOIN fr_candidates_comments cc ON cc.job_id = j.id
-        JOIN comments c ON cc.comment_id = c.id
-        where j.status IN (2,4)
-        and a.status IN (6,8)
-        and c.user_id != a.provider_id
-        and j.deleted = 0
-        and j.publish_date >= date_sub(curdate(), interval 30 day)
-        group by j.id
-        order by j.id desc
-      ) as i on jj.id = i.id
-      where i.c_cnt >= 1
-    ")->row()->cnt;
+    $realtime['message'] = $ci->db->query(self::getQuery('realtime', 'message', true) )->row()->cnt;
 
     /********************************************
      * l => all projects that have a payment \
@@ -405,7 +453,9 @@ class reports {
      ********************************************/
 
     $projects_only_escrow = $ci->db->query("
-      select count(distinct a.project_id) cnt, sum(credit) escrow from ledger a
+      select
+        count(distinct a.project_id) cnt
+        ,sum(credit) escrow from ledger a
         inner join
         (
         select s.project_id, s.project_job_id from
@@ -442,7 +492,9 @@ class reports {
     $realtime['projects_only_escrow'] = $projects_only_escrow;
 
     $projects_with_payment = $ci->db->query("
-      select count(distinct a.project_id) cnt, sum(credit)-sum(debit) as escrow from ledger a
+      select
+        count(distinct a.project_id) cnt
+        ,sum(credit)-sum(debit) as escrow from ledger a
         inner join
         (
             select distinct p2.project_id, p2.project_job_id from projects as p2
@@ -517,14 +569,26 @@ class reports {
       select date_format(l.modified, '{$period->SQLkeyFormat}') array_key, l.type,
              if(p.project_type = 3 or p.project_type = 101, 'freelance', 'contests') project_type_key,
              p.project_subcategory_id subcategory_id,
-             l.type, sum(if(l.attr = 4, -1, 1)*l.debit) amount
-        from ledger l, projects p
-       where l.project_id IS NOT NULL
-         and l.credit = 0
+             l.type, sum(if(l.attr = 4, -1, 1) * (l.debit - l.credit)) amount
+        from ledger l
+        join projects p on p.project_id = l.project_id
+        join invoices inv on inv.id = l.invoice_id
+       where
+         (
+           (
+            l.credit = 0
+            and ((attr = 4 and l.project_id=l.x_project_id and l.user_id=l.x_user_id)
+            or ((x_user_id is null or l.user_id != l.x_user_id) and x_project_id is not null))
+           )
+           or
+           (
+             inv.action & 0xff000108 = 0x7d000108
+             and l.x_user_id IS NULL
+           )
+         )
+
          and l.status = 1
-         and p.project_id = l.project_id
-         and ((attr = 4 and l.project_id=l.x_project_id and l.user_id=l.x_user_id)
-           or ((x_user_id is null or user_id!=x_user_id) and x_project_id is not null))
+         and p.project_fraud = 0
          and (attr & 32768 = 0)
          and date(l.modified) >= '{$period->startDate()}'
          and date(l.modified) <= '{$period->endDate()}'

@@ -15,3 +15,30 @@
 #start-a-contest textarea {
   background: none;
 }
+
+#post-a-job div.features a.action {
+  width: 184px;
+  margin-left: 5px;
+  font-size: 120%;
+}
+
+#design-categories .contest-types td
+{
+  margin-bottom: 0px;
+  margin-right: 0px;
+  padding-bottom: 15px;
+  padding-right: 7px;
+}
+
+#signup-form-form .user-pass,
+#signup-form-form .pass-confirm,
+#signup-form-form .user-email,
+#login-form .user-pass
+{
+  width: 150px;
+}
+
+.freelance-application-fallr-text
+{
+  width: 280px;
+}

@@ -2,7 +2,7 @@
 <hr style="border: 0; color:#dfdfdf; background-color:#dfdfdf; height:3px; margin-top:0" />
 <p>Hello <?= $user->_html->first_name ?>,</p>
 <p>
-Unfortunately, the project posting "<?= $job->_html->title ?>" was closed since it violated our <a href="http://hiretheworld.zendesk.com/entries/20249796-job-posting-rules">project board guidelines</a>. Please feel free to apply to other projects on our <a href="<?=email_url($email_address, 'freelance/jobs/browse-by-category')?>">project board</a>.
+Unfortunately, the project posting "<?= $job->_html->title ?>" was closed since it violated our <a href="http://hiretheworld.zendesk.com/entries/20249796-job-posting-rules">project board guidelines</a>. Please feel free to apply to other projects on our <a href="<?=email_url($email_address, 'browse/projects')?>">project board</a>.
 </p>
 <p>
 Thanks!

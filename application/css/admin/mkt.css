@@ -51,3 +51,7 @@
 .selected-box {
   display:inline-block;
 }
+
+.niche-list {
+  height:500px;
+}

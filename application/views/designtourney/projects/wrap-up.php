@@ -26,7 +26,7 @@
           $budgetType = $project->budgetType();
           $minimum_prize = $project->minimumPrize() * $budgetType['prize_multiplier'];
         ?>
-        <? if( ( $project->prize( $winner->prize_rank )->amount >=  $minimum_prize ) and ( $this->auth_user->owns($project) or $this->auth_user->owns($projectWinner->entry()) ) ): ?>
+        <? if( ( $project->prize( $winner->prize_rank )->amount >=  $minimum_prize  ) and ( $this->auth_user->owns($project) or $this->auth_user->owns($projectWinner->entry()) ) ): ?>
           <div class="span-24 append-bottom" id="prize-<?= $winner->prize_rank ?>">
             <div class="section span-24">
               <div class="section-header">
@@ -124,7 +124,7 @@
                               <?= form_label('Accept the transfer of rights <a href="'.$projectWinner->entry()->contract()->link().'" target="_blank">contract</a>','accept-' . $winner->prize_rank) ?>
                             </div>
                           </div>
-                          <div class="span-11 align-right prepend-top">
+                          <div>
                             <a href="#" class="action upload-file">Upload Final Files</a>
                           </div>
                           <?= form_hidden('entry_id',$projectWinner->entry()->id) ?>
@@ -305,7 +305,7 @@
                     <div class="span-22 last">
                       <?= form_textarea('body','','class="span-21 box required"') ?>
                     </div>
-                    <div class="span-18 prepend-top">
+                    <div class="span-17 prepend-top">
                       <? if( $this->auth_user->owns($project)): ?>
                         Did you know that HiretheWorld makes it easy to hire your designers for ongoing work? Our hiring tools, like our escrow system, are 100% free to use.
                         <?= zenhelp(false, 'No fees for employers, ever. HiretheWorld makes money by charging our community of freelancers a small fee for using our site and having access to our job board. If you\'d like to learn more about hiring individual workers, click <a target="_blank" href="' . site_url('how-it-works/projects-employers') . '">here</a>.') ?>
@@ -314,7 +314,7 @@
                       <? endif ?>
                     </div>
                     <div class="span-3 prepend-small align-right prepend-top last">
-                      <a href="#" class="action submit-comment">Submit</a>
+                      <a href="#" class="action silver submit-comment">Add Comment</a>
                     </div>
                     <?= form_hidden('entry_id',$projectWinner->entry()->id) ?>
                     <?= form_hidden('user_id',$this->auth_user->id) ?>
@@ -361,7 +361,7 @@
                         </div>
                         <? if( $this->auth_user->owns($comment) ): ?>
                           <div class="span-2 last">
-                          <a href="<?= site_url('designtourney/comments/delete/'.$comment->id) ?>" class="icon-delete" title="delete">Delete</a>
+                          <a href="<?= site_url('designtourney/comments/delete/'.$comment->id) ?>" class="icon-delete delete-comment" title="delete">Delete</a>
                           </div>
                         <? endif ?>
                         <hr />

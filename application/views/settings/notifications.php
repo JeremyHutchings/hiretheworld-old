@@ -45,13 +45,13 @@
               <? foreach($filters as $filter): ?>
                 <? $filter = $filterObj->load($filter) ?>
                 <div class="span-11 last">
-                  <a href = "<?= site_url('browse/'.$this->auth_user->user_name.'/'.$filter->_uri->name) ?>" title = "Find Work" class="filter-label"><?= $filter->_html->name ?></a>
+                  <a href = "<?= site_url('browse/projects/userfilter-'.$this->auth_user->user_name.'-'.$filter->_uri->name) ?>" title = "Find Work" class="filter-label"><?= $filter->_html->name ?></a>
                   <?= form_checkbox('filters[]', $filter->id, $this->auth_user->hasSubscribed($filter, 50004), 'id="filter_'.$filter->id.'" class="span-1"') ?>
                 </div>
               <? endforeach ?>
             </div>
 
-            <div class="span-11 last append-6 prepend-top">
+            <div class="span-11 last append-6 prepend-top hidden">
               <a href = "<?= site_url('browse/OPEN') ?>">Go to the "Find Work" page to customize and create new lists</a>
             </div>
             <hr class = "span-11 prepend-top">

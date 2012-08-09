@@ -1,4 +1,4 @@
-<?php  if ( ! defined('BASEPATH')) exit('No direct script access allowed');
+<?php if (!defined('BASEPATH')) exit('No direct script access allowed');
 
   function search_array($needle, $haystack)
   {
@@ -93,12 +93,20 @@
   function extract_subelements_from_array($data, $subelement)
   {
     $ret = array();
-    foreach ($data as $key => $val)
+
+    if (is_array($data) || is_object($data))
     {
-      $val = (object)$val;
-      if (property_exists($val, $subelement))
+      foreach ($data as $key => $val)
       {
-        $ret[$key] = $val->$subelement;
+        if (is_object($val) && property_exists($val, $subelement))
+        {
+          $ret[$key] = $val->$subelement;
+        }
+        elseif (is_array($val) && array_key_exists($subelement, $val))
+        {
+          $ret[$key] = $val[$subelement];
+        }
+
       }
 
     }
@@ -159,4 +167,89 @@
     return $default;
   }
 
+  /**
+   * Converts an array to a string and then takes the hash of it to generate a unique string
+   *
+   * @param mixed (array)
+   * @return string
+   */
+  function arrayToUniqueString($array)
+  {
+    return md5(print_r($array, true));
+  }
+
+  /**
+   * Takes an array and escapes all values for display as html
+   *
+   * @param array The array to clean
+   */
+  function prepare_array_for_view($array)
+  {
+    $ci = &get_instance();
+    $ci->load->helper('encoding');
+
+    if (is_object($array))
+    {
+      echo 'You passed in an object to prepare_array_for_view(). Please use prepare_object_for_view()';
+      exit();
+    }
+
+    foreach($array as $key => $value)
+    {
+      if(empty($value))
+        continue;
+      elseif(is_array($value))
+        $array[$key] = prepare_array_for_view($value);
+      elseif(is_object($value))
+        $array[$key] = prepare_object_for_view($value);
+      else
+        $array[$key] = _htmltransform($value);
+    }
+    return $array;
+  }
+
+  /**
+   * Takes an object and escapes all properties for display as html
+   *
+   * @param object The object to clean
+   */
+  function prepare_object_for_view($object)
+  {
+    $ci = &get_instance();
+    $ci->load->helper('encoding');
+    $ci->load->model('HTMLEscapeWrapper');
+
+    if (is_object($object) && $object instanceof BaseModel)
+      return new HTMLEscapeWrapper($object);
+    elseif(is_object($object) && get_class($object) != 'stdClass')
+      return $object;
+    elseif(is_array($object))
+    {
+      echo 'You passed in an array to prepare_object_for_view(). Please use prepare_array_for_view()';
+      exit();
+    }
+
+    $array = get_object_vars($object);
+    foreach($array as $key => $value)
+    {
+      if(empty($value))
+        continue;
+      elseif(is_array($value))
+        $object->$key = prepare_array_for_view($value);
+      elseif(is_object($value))
+        $object->$key = prepare_object_for_view($value);
+      else
+        $object->$key = _htmltransform($value);
+    }
+
+    return $object;
+  }
+
+  function sanitize_integer_array($arr)
+  {
+    return
+      array_map(function($v) {
+        return (int)$v;
+      }, $arr);
+  }
 ?>

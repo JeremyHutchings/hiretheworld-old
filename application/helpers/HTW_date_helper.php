@@ -1,4 +1,4 @@
-<?php  if ( ! defined('BASEPATH')) exit('No direct script access allowed');
+<?php if (!defined('BASEPATH')) exit('No direct script access allowed');
 
   function format($date = null, $format = 'M j, Y g:i:s A', $null_text = null)
   {
@@ -72,7 +72,7 @@
       $month = date('m');
     if( is_null($year) )
       $year = date('Y');
-    return date('Y-m-d', strtotime($month.'/01/'.$year.' 00:00:00'));
+    return dbdate(strtotime($month.'/01/'.$year.' 00:00:00'));
   }
 
   function lastDayOfMonth($month = null, $year = null)
@@ -81,7 +81,7 @@
       $month = date('m');
     if( is_null($year) )
       $year = date('Y');
-    return date('Y-m-d', strtotime('-1 second',strtotime('+1 month',strtotime($month.'/01/'.$year.' 00:00:00'))));
+    return dbdate(strtotime('-1 second',strtotime('+1 month',strtotime($month.'/01/'.$year.' 00:00:00'))));
   }
 
   function is_date( $str )
@@ -109,9 +109,24 @@
     return array('Monday'=>1, 'Tuesday'=>2, 'Wednesday'=>3, 'Thursday'=>4, 'Friday'=>5, 'Saturday'=>6, 'Sunday'=>7);
   }
 
-  function months()
+  function months($names = true)
   {
-    return array('01'=>'January','02'=>'February','03'=>'March','04'=>'April','05'=>'May','06'=>'June','07'=>'July','08'=>'August','09'=>'September','10'=>'October','11'=>'November','12'=>'December');
+    if( $names )
+      return array('01'=>'January','02'=>'February','03'=>'March','04'=>'April','05'=>'May','06'=>'June','07'=>'July','08'=>'August','09'=>'September','10'=>'October','11'=>'November','12'=>'December');
+    else
+      return array('01'=>'01', '02'=>'02', '03'=>'03', '04'=>'04', '05'=>'05', '06'=>'06', '07'=>'07', '08'=>'08', '09'=>'09', '10'=>'10', '11'=>'11', '12'=>'12');
+  }
+
+  function payment_years($num_years = 10)
+  {
+    $years = array();
+    for( $i = 0; $i <= $num_years; $i++ )
+    {
+      $year = date('y') + $i;
+      $years[$year] = date('Y') + $i;
+    }
+
+    return $years;
   }
 
   function years($start, $end = null)
@@ -253,8 +268,8 @@
 
   function time_compare($t1, $op, $t2)
   {
-    if( is_int($t1) ) $t1 = date('Y-m-d', $t1);
-    if( is_int($t2) ) $t2 = date('Y-m-d', $t2);
+    if( is_int($t1) ) $t1 = dbdate($t1);
+    if( is_int($t2) ) $t2 = dbdate($t2);
     $t1 = new Datetime($t1);
     $t2 = new Datetime($t2);
     switch($op)
@@ -331,9 +346,41 @@
     if( empty($time) || empty($offset) )
       return null;
 
-    $date = DateTime::createFromFormat($format, $time, new DateTimeZone('America/Vancouver'));
+    $date = DateTime::createFromFormat($format, $time, new DateTimeZone('UTC'));
 
     $ci = &get_instance();
     $date->add(DateInterval::createFromDateString($offset . ' seconds'));
     return $date->format($format);
+  }
+
+  /**
+   * convert time into database date format
+   */
+  function dbdate($time = null)
+  {
+    return (empty($time)) ? date('Y-m-d') : date('Y-m-d', $time);
+  }
+
+  /**
+   * convert time into database datetime format
+   */
+  function dbtime($time = null)
+  {
+    return (empty($time)) ? date('Y-m-d H:i:s') : date('Y-m-d H:i:s', $time);
+  }
+
+  /**
+   * convert time into database date format (gmtime version)
+   */
+  function dbgmdate($time = null)
+  {
+    return (empty($time)) ? gmdate('Y-m-d') : gmdate('Y-m-d', $time);
+  }
+
+  /**
+   * convert time into database datetime format (gmtime version)
+   */
+  function dbgmtime($time = null)
+  {
+    return (empty($time)) ? gmdate('Y-m-d H:i:s') : gmdate('Y-m-d H:i:s', $time);
   }

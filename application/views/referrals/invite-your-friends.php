@@ -23,7 +23,7 @@
       </div>
       <div class="span-8 how">
         <h2>How do I get started?</h2>
-        <p>Use the tools below to share your personal referral link. When someone new to HiretheWorld clicks your link and either starts a contest, hires a freelancer or completes work as a freelancer you earn cash!</p>
+        <p>Use the tools below to share your personal referral link. When someone new to HiretheWorld clicks your link and either starts a contest, hires a designer or completes work as a designer you earn cash!</p>
       </div>
       <div class="span-8 how last">
         <h2>When will I get paid?</h2>
@@ -77,7 +77,7 @@
       <div class="foot">
         <table cellpadding="0" cellspacing="0">
           <? $totals = $this->auth_user->getReferralTotals() ?>
-          <tr><th>Email Invites</th><th class="registrations">Registrations</th><th colspan="2" class="employer-action">Employer Actions</th><th class="freelance-action">Freelancer Actions</th><th>Total Earned <?= zenhelp(false, 'These totals include your pending referral earnings. Pending earnings are made available after three weeks if you have an account in good standing.  To view what you have been paid out, visit your <a href="'.site_url('financials').'">financial activities page</a>.') ?></th></tr>
+          <tr><th>Email Invites</th><th class="registrations">Registrations</th><th colspan="2" class="employer-action">Employer Actions</th><th class="freelance-action">Designer Actions</th><th>Total Earned <?= zenhelp(false, 'These totals include your pending referral earnings. Pending earnings are made available after three weeks if you have an account in good standing.  To view what you have been paid out, visit your <a href="'.site_url('financials').'">financial activities page</a>.') ?></th></tr>
           <tr><td></td><td class="registrations"></td><td class="employer-action"><em>Contests</em></td><td class="employer-action"><em>Project Payments</em></td><td class="freelance-action"></td><td></td></tr>
           <tr class="last"><td><?=$this->auth_user->countEmailInvites() ?></td><td class="registrations"><?=$this->auth_user->countReferrals() ?></td><td class="employer-action"><?=money($totals['contest']) ?></td><td class="employer-action"><?=money($totals['employer']) ?></td><td class="freelance-action"><?=money($totals['freelancer']) ?></td><td><?=money($totals['total']) ?></td></tr>
         </table>

@@ -1,4 +1,4 @@
-<?php if ( ! defined('BASEPATH')) exit('No direct script access allowed');
+<?php if (!defined('BASEPATH')) exit('No direct script access allowed');
 class Notification extends BaseModel
 {
   // db attributes;
@@ -38,7 +38,7 @@ class Notification extends BaseModel
   <p>Friend Us: <a href="facebook.com/Hiretheworld">facebook.com/Hiretheworld</a><br />
   Follow Us: <a href="twitter.com/hiretheworld">twitter.com/hiretheworld</a><br />
   Read our Small Business <a href="http://hiretheworld.com/blog/?sig=blog1">Blog</a></p>
-  <p><a href="https://www.hiretheworld.com/how-it-works/?sig=DesignContest">Design Contest</a> | <a href="https://www.hiretheworld.com/how-it-works/freelance/?sig=Freelance">Hire a  Designer</a> | <a href="https://www.hiretheworld.com/how-it-works/freelance/?sig=Freelance">Hire a Programmer</a> | <a href="http://hiretheworld.com/blog/?sig=blog2">Blog</a></p>';
+  <p><a href="https://www.hiretheworld.com/how-it-works/?sig=DesignContest">Design Contest</a> | <a href="https://www.hiretheworld.com/how-it-works/freelance/?sig=Freelance">Hire a  Designer</a> | <a href="http://hiretheworld.com/blog/?sig=blog2">Blog</a></p>';
 
   /** @var static array Notifications groupings */
   static $_GROUPS = array(
@@ -178,7 +178,7 @@ class Notification extends BaseModel
         'user'         => 'c',
         'default'      => true,
         'display'      => true,
-        'tip'          => 'One of your invited freelancer has declined your project offer'
+        'tip'          => 'One of your invited freelancers has declined your project offer'
 
       ),
       '14' => array(
@@ -808,6 +808,241 @@ class Notification extends BaseModel
       'email' => 'emails/freelancer-counter-offer',
       'label' => 'Counter Offer for Job Application'
     ),
+    '85' => array(
+      'parent'  => '',
+      'email' => 'emails/contest-approve',
+      'label' => 'Contest is approved by admin'
+    ),
+    '86' => array(
+      'parent' => '',
+      'email' =>'emails/contest-moderation',
+      'label' =>'User is notified of contest going to moderation'
+    ),
+    '87' => array(
+      'parent' => '',
+      'email' => 'emails/admin/contest-moderation',
+      'label' => 'Admin is notified of contest going to moderation'
+    ),
+    '88' => array(
+      'parent' => '',
+      'email' => 'emails/job-first-applicant',
+      'label' => 'Email from Admin on first applicant'
+    ),
+    '89' => array(
+      'parent'  => '',
+      'email' => 'emails/first-time-paid',
+      'label' => 'User gets paid for the first time'
+    ),
+    '90' => array(
+      'parent' => '',
+      'email' => 'freelance-dispute-payment-request',
+      'lable' => 'Email to admin upon dispute of escrow'
+    ),
+    '91' => array(
+      'parent' => '',
+      'email' => 'emails/freelance-dispute-generic',
+      'lable' => 'Email to freelancer upon dispute of escrow'
+    ),
+    '92' => array(
+      'parent' => '',
+      'email' => 'emails/admin/anonymous-comment',
+      'lable' => 'Email to Admin for anonymous comments'
+    ),
+    '93' => array(
+      'parent' => '',
+      'email' => 'emails/admin/new-job-posted',
+      'label' => 'Email to Admin for a new job posted'
+    ),
+    '94' => array(
+      'parent' => '',
+      'email' => 'emails/admin/auto-bill-fail',
+      'label' => 'Email to Admin for a failed autobill'
+    ),
+    '95' => array(
+      'parent' => '',
+      'email' => '',
+      'label' => 'Email to zendesk for a support ticket'
+    ),
+    '96' => array(
+      'parent' => '',
+      'email' => 'emails/referral-limit',
+      'label' => 'Email to admin when referral limit is reached'
+    ),
+    '97' => array(
+      'parent' => '',
+      'email' => 'emails/confirmation',
+      'label' => 'Email for changing email address'
+    ),
+    '98' => array(
+      'parent' => '',
+      'email' => 'emails/admin/new-payment-method',
+      'label' => 'Email to admin when new payment method is added'
+    ),
+    '99' => array(
+      'parent' => '',
+      'email' => 'emails/admin/payment-verification-failure',
+      'label' => 'Email to admin when payment method verification fails'
+    ),
+    '100' => array(
+      'parent' => '',
+      'email' => 'emails/confirmation',
+      'label' => 'Welcome and confirmation email'
+    ),
+    '101' => array(
+      'parent' => '',
+      'email' => 'emails/new-user',
+      'label' => 'Email to a new user with username and password'
+    ),
+    '102' => array(
+      'parent' => '',
+      'email' => 'emails/admin/funduser-success',
+      'label' => 'Email to admin when payment is made'
+    ),
+    '103' => array(
+      'parent' => '',
+      'email' => 'emails/admin/funduser-fail',
+      'label' => 'Email to a admin when payment fails'
+    ),
+    '104' => array(
+      'parent' => '',
+      'email' => 'emails/admin/funding-recorded',
+      'label' => 'Email to admin for payment made outside of site (e.g paypal)'
+    ),
+    '105' => array(
+      'parent' => '',
+      'email' => 'emails/contest-hon-invitation',
+      'label' => 'Email to participants for hot or not invitation'
+    ),
+    '106' => array(
+      'parent' => '',
+      'email' => 'emails/batch-new-entries',
+      'label' => 'Email to contest owner for new entries'
+    ),
+    '107' => array(
+      'parent' => '',
+      'email' => 'emails/batch-first-entry',
+      'label' => 'Email to contest owner for first entry'
+    ),
+    '108' => array(
+      'parent' => '',
+      'email' => 'emails/contest-needs-feedback',
+      'label' => 'Email to contest owner for feedback reminder'
+    ),
+    '109' => array(
+      'parent' => '',
+      'email' => 'emails/contest-near-complete',
+      'label' => 'Email to contest owner for extension reminder'
+    ),
+    '110' => array(
+      'parent' => '',
+      'email' => 'emails/contest-upload-reminder',
+      'label' => 'Email to contest owner for uploaded files reminder'
+    ),
+    '111' => array(
+      'parent' => '',
+      'email' => 'emails/contest-hon-unlocked',
+      'label' => 'Email to contest owner forhot or not reminder'
+    ),
+    '112' => array(
+      'parent' => '',
+      'email' => 'emails/batch-job-activity-owner',
+      'label' => 'Email to job owner and freelancers on clarification board updates'
+    ),
+    '113' => array(
+      'parent' => '',
+      'email' => 'emails/batch-comment-reply',
+      'label' => 'Email to user for direct reply to clarification board comment'
+    ),
+    '114' => array(
+      'parent' => '',
+      'email' => 'emails/batch-job-first-comment',
+      'label' => 'Email to project owner for first comment on clarification board'
+    ),
+    '115' => array(
+      'parent' => '',
+      'email' => 'emails/job-draft-saved',
+      'label' => 'Email to project owner for saved draft'
+    ),
+    '116' => array(
+      'parent' => '',
+      'email' => 'emails/how-to-get-hired',
+      'label' => 'Email to first applicants on tips on how to get hired'
+    ),
+    '117' => array(
+      'parent' => '',
+      'email' => 'emails/job-applicant-reminder',
+      'label' => 'Email to project owner when more than 2 applicants and no reaction'
+    ),
+    '118' => array(
+      'parent' => '',
+      'email' => 'emails/candidate-tips',
+      'label' => 'Email to project owner for tips on finding a good candidate'
+    ),
+    '119' => array(
+      'parent' => '',
+      'email' => 'emails/job-expiry-reminder',
+      'label' => 'Email to project owner if project is left open'
+    ),
+    '120' => array(
+      'parent' => '',
+      'email' => 'emails/job-expiry-reminder',
+      'label' => 'Email to project owner for stalled expired jobs'
+    ),
+    '121' => array(
+      'parent' => '',
+      'email' => 'emails/freelance-auto-bill-employer',
+      'label' => 'Email to project owner autobill'
+    ),
+    '122' => array(
+      'parent' => '',
+      'email' => 'emails/freelance-auto-bill-freelancer',
+      'label' => 'Email to freelancer for autobill'
+    ),
+    '123' => array(
+      'parent' => '',
+      'email' => 'emails/referral',
+      'label' => 'Referral emails ( invite your friends )'
+    ),
+    '124' => array(
+      'parent' => '',
+      'email' => 'emails/batch-projects',
+      'label' => 'Daily digest emails'
+    ),
+    '125' => array(
+      'parent' => '',
+      'email' => 'emails/welcome',
+      'label' => 'Email to new sign ups after 24 hours of no activity'
+    ),
+    '126' => array(
+      'parent' => '',
+      'email' => 'emails/payment-method-expiring',
+      'label' => 'Email for expiring credit cards'
+    ),
+    '127' => array(
+      'parent' => '',
+      'email' => 'emails/payment-method-expired',
+      'label' => 'Email expired credit cards'
+    ),
+    '128' => array(
+      'parent' => '',
+      'email' => 'emails/payment-method-added',
+      'label' => 'Email to new credit cards that havent been verified'
+    ),
+    '129' => array(
+      'parent' => '',
+      'email' => 'emails/admin/cron-completed',
+      'label' => 'cron emails'
+    ),
+    '130' => array(
+      'parent' => '',
+      'email' => 'emails/change-to-design',
+      'label' => 'Email people about the changeover to Design based jobs'
+    ),
+    '131' => array(
+      'parent' => '2',
+      'email' => 'emails/withdrawal-processed',
+      'label' => 'Email to notify people that their withdrawal was processed.'
+    ),
   );
 
   /** @var static array */
@@ -855,7 +1090,7 @@ class Notification extends BaseModel
    */
   function forUser($user, $limit=null, $unreadOnly = false)
   {
-    $ci = & get_instance();
+    $ci = &get_instance();
 
     $this->db->where('`user_id` = '.$user->id.' AND `deleted` = 0 ');
 
@@ -949,7 +1184,7 @@ class Notification extends BaseModel
       $this->read = 0;
       $this->deleted = 0;
       $this->site = config_item('sites')->$site;
-      $this->date = date('Y-m-d H:i:s');
+      $this->date = dbtime();
       if( isset($data['source_id']) ) $this->source_id = $data['source_id'];
 
       $this->user_id = $userId;
@@ -960,7 +1195,6 @@ class Notification extends BaseModel
         $result = $this->db->where( array('user_id'=>$userId, 'type'=>$this->type, 'site'=>$this->site) )->get($this->_table);
         if( $result->num_rows() > 0 ) $this->id = $result->row()->id;
       }
-
       $this->save();
     }
 
@@ -970,9 +1204,8 @@ class Notification extends BaseModel
     if (array_key_exists('email', self::$_NOTIFICATIONS[$type]) and $this->userWantsEmail($userId, $parent) )
     {
       if (!array_key_exists('view', $data)) $data['view'] = self::$_NOTIFICATIONS[$type]['email'];
-      $this->load->model('SystemLog', 'systemlog', true);
-      $this->systemlog->log('CI_Email', 0, 0, 0, 998, json_encode(array('message' => $data['view'], 'receiver_id' => $data['user']->id)));
       $this->loadEmailHelper();
+      $data['email_type'] = $type;
       sendEmail($data);
     }
   }
@@ -1059,49 +1292,49 @@ class Notification extends BaseModel
       break;
       //source id here is a project id
       case '15':
-        $CI =& get_instance();
-        $CI->load->model('project', 'project', true);
-        $CI->project->read($this->source_id);
-        return site_url( contest_uri($CI->project ) . 'entries/rate/' . $this->source_id );
+        $ci = &get_instance();
+        $ci->load->model('project', 'project', true);
+        $ci->project->read($this->source_id);
+        return site_url( contest_uri($ci->project ) . 'entries/rate/' . $this->source_id );
       break;
       //source id here is a projectwinner id
       case '23':
       case '24':
-        $CI = &get_instance();
-        $CI->load->model('projectWinner', 'projectWinner', true);
-        $CI->projectWinner->read($this->source_id);
-        $project = $CI->projectWinner->project();
+        $ci = &get_instance();
+        $ci->load->model('projectWinner', 'projectWinner', true);
+        $ci->projectWinner->read($this->source_id);
+        $project = $ci->projectWinner->project();
         return site_url( contest_uri( $project ) . 'projects/wrap-up/' . $project->id );
       break;
       // source_id here is a project ID
       case '25':
       case '29':
-        $CI = &get_instance();
-        $CI->load->model('project', 'project', true);
-        $CI->project->read($this->source_id);
-        if( !$CI->project->refunded )
-          return site_url( contest_uri( $CI->project ) . 'projects/wrap-up/' . $this->source_id );
+        $ci = &get_instance();
+        $ci->load->model('project', 'project', true);
+        $ci->project->read($this->source_id);
+        if( !$ci->project->refunded )
+          return site_url( contest_uri( $ci->project ) . 'projects/wrap-up/' . $this->source_id );
         else
           return site_url('financials');
       break;
       // source_id here is an entry id
       case '27':
-        $CI =& get_instance();
-        $CI->load->model('entry', 'entry', true);
-        $CI->entry->read($this->source_id);
-        $CI->load->model('project', 'project', true);
-        $CI->project = $CI->entry->project();
-        return site_url( contest_uri( $CI->project ) . 'projects/wrap-up/'.$CI->project->id.'/#prize-'.$CI->entry->isWinner());
+        $ci = &get_instance();
+        $ci->load->model('entry', 'entry', true);
+        $ci->entry->read($this->source_id);
+        $ci->load->model('project', 'project', true);
+        $ci->project = $ci->entry->project();
+        return site_url( contest_uri( $ci->project ) . 'projects/wrap-up/'.$ci->project->id.'/#prize-'.$ci->entry->isWinner());
       break;
       case '26':
       case '35':
       case '36':
-        $CI =& get_instance();
-        $CI->load->model('entry', 'entry', true);
-        $CI->entry->read($this->source_id);
-        $CI->load->model('project', 'project', true);
-        $CI->project = $CI->entry->project();
-        return site_url( contest_uri( $CI->project ) . 'entries/view/' . $this->source_id );
+        $ci = &get_instance();
+        $ci->load->model('entry', 'entry', true);
+        $ci->entry->read($this->source_id);
+        $ci->load->model('project', 'project', true);
+        $ci->project = $ci->entry->project();
+        return site_url( contest_uri( $ci->project ) . 'entries/view/' . $this->source_id );
       break;
       case '39': // Assignment Ended for employer
         return site_url('freelance/assignments/view/'.$this->source_id);
@@ -1116,10 +1349,10 @@ class Notification extends BaseModel
       break;
       //source_id here is a project id
       case '28':
-        $CI = &get_instance();
-        $CI->load->model('project', 'project', true);
-        $CI->project->read($this->source_id);
-        return site_url( contest_uri( $CI->project ) .  'project/' . url_title($CI->project->name) . '/' . $this->source_id );
+        $ci = &get_instance();
+        $ci->load->model('project', 'project', true);
+        $ci->project->read($this->source_id);
+        return site_url( contest_uri( $ci->project ) .  'project/' . url_title($ci->project->name) . '/' . $this->source_id );
       break;
       case '42':
         return site_url('viral-contests/contests/approve-pitches/'.$this->source_id);
@@ -1157,7 +1390,7 @@ class Notification extends BaseModel
         return 'http://hiretheworld.zendesk.com/entries/20249796-job-posting-rules';
         break;
       case '54':
-        return site_url('freelance/jobs/browse-by-category/');
+        return site_url('browse/projects');
         break;
       case '58':
         $ci = &get_instance();
@@ -1312,6 +1545,21 @@ class Notification extends BaseModel
     $this->event('12', 'hiretheworld', $data);
   }
 
+  public function withdrawProcessed($withdrawal, $mtcn = null)
+  {
+    $data['user'] = $withdrawal->owner();
+    $data['withdrawal'] = $withdrawal;
+    $data['source_id'] = $withdrawal->id;
+    $data['body'] = 'Your withdrawal of '.money($withdrawal->amount).' using '.$withdrawal->method()->name().' has been processed.';
+    $data['subject'] = 'Your withdrawal has been processed';
+    if (isset($mtcn))
+    {
+      $data['mtcn'] = $mtcn;
+    }
+    $withdrawal->logClassMessage(Withdrawal::$_LOG_TYPES['withdraw_processed'], json_encode(array('user_id' => $this->withdrawal->user_id, 'method_id' => $this->withdrawal->method()->name(), 'amount' => $this->withdrawal->amount)));
+    $this->event('131', 'hiretheworld', $data);
+  }
+
   public function jobInvitation($job, $application)
   {
     $data['user'] = $application->provider();
@@ -1331,7 +1579,7 @@ class Notification extends BaseModel
     $data['job'] = $application->job();
     $data['sender'] = $application->provider();
     $data['source_id'] = $application->id;
-    $data['body'] = $application->provider()->displayName().' has accepted your invitation for '.$application->job()->title;
+    $data['body'] = $application->provider()->displayName(true, false).' has accepted your invitation for '.$application->job()->title;
     $data['subject'] = 'Project Invitation Accepted';
     $application->logClassMessage(Contract::$_LOG_TYPES['invitation_accepted'], json_encode(array('job_id' => $data['job']->project_get_project_id())));
     $this->event('33', 'freelance', $data);
@@ -1346,14 +1594,13 @@ class Notification extends BaseModel
     $data['candidate'] = $application->provider();
     $data['source_id'] = $job->id;
 
-    if ($number = 1)
+    if ($number == 1)
     {
-      $data['body'] = 'You have '.$number.' candidate for "'.$job->title.'"';
+      $data['body'] = 'You have '.$number.' applicant for "'.$job->title.'"';
     }
-
     else
     {
-      $data['body'] = 'You have '.$number.' candidates for "'.$job->title.'"';
+      $data['body'] = 'You have '.$number.' applicants for "'.$job->title.'"';
     }
 
     $data['subject'] = 'New Candidate for "'.$job->title.'"';
@@ -1366,7 +1613,7 @@ class Notification extends BaseModel
     $data['user'] = $application->provider();
     $data['job'] = $application->job();
     $data['source_id'] = $application->job()->id;
-    $data['body'] = $author->displayName().' has rejected your application for '.$application->job()->title;
+    $data['body'] = $author->displayName(true, false).' has rejected your application for '.$application->job()->title;
     $data['subject'] = 'Application for "'.$application->job()->title.'" was Declined';
     $application->logClassMessage(Contract::$_LOG_TYPES['application_declined'], json_encode(array('job_id' => $data['job']->project_get_project_id())));
     $this->event('18', 'freelance', $data, true);
@@ -1381,7 +1628,7 @@ class Notification extends BaseModel
     $data['sender'] = $author;
     $data['source_id'] = $comment->id;
     $data['subject'] = 'New Message in "'.$job->title.'"';
-    $data['body'] = $author->displayName().' has commented on the project application for '.$job->title;
+    $data['body'] = $author->displayName(true, false).' has commented on the project application for '.$job->title;
 
     if( $author->owns($job) )
     {
@@ -1430,7 +1677,7 @@ class Notification extends BaseModel
     $data['job'] = $application->job();
     $data['sender'] = $author;
     $data['source_id'] = $application->job()->id;
-    $data['body'] = $author->displayName().' has rejected your project offer for '.$application->job()->title;
+    $data['body'] = $author->displayName(true, false).' has rejected your project offer for '.$application->job()->title;
     $data['subject'] = 'Offer for "'.$application->job()->title.'" was Declined';
     $application->logClassMessage(Contract::$_LOG_TYPES['job_offer_declined'], json_encode(array('job_id' => $data['job']->project_get_project_id())));
     $this->event('41', 'freelance', $data);
@@ -1451,7 +1698,7 @@ class Notification extends BaseModel
     $ci = &get_instance();
     $ci->load->model_only('systemlog');
     $user = $assignment->provider();
-    systemlog::log( $user->logGetGlobalClass(), 0, 'HTW_User', $user->id, htw_user::$_LOG_TYPES['user_hired'], json_encode(array('assignment_id'=>$assignment->id, 'job_id'=>$assignment->job()->id, 'job_private'=>$assignment->job()->has('sej'),'job_type'=>$assignment->job()->subcategory()->name)), false, true );
+    systemlog::log( $user->logGetGlobalClass(), 0, 'HTW_User', $user->id, htw_user::$_LOG_TYPES['user_hired'], json_encode(array('assignment_id'=>$assignment->id, 'job_id'=>$assignment->job()->id, 'job_private'=>$assignment->job()->has('sej'),'job_type'=>$assignment->job()->category()->name)), false, true );
   }
 
   // notify the job owner the assignment has started
@@ -1496,7 +1743,7 @@ class Notification extends BaseModel
     $data['author'] = $author;
     $data['assignment'] = $assignment;
     $data['source_id'] = $assignment->id;
-    $data['body'] = $author->displayName().' has commented on the contract for '.$assignment->job()->title;
+    $data['body'] = $author->displayName(true, false).' has commented on the contract for '.$assignment->job()->title;
     $data['subject'] = 'New Message for "'.$assignment->job()->title.'"';
     $comment->logClassMessage(Comment::$_LOG_TYPES['assignment_comment'], json_encode(array('job_id' => $assignment->job()->project_get_project_id(), 'assignment_id' => $assignment->id, 'sender_id' => $author->id)));
     $this->event('19', 'freelance', $data);
@@ -1504,7 +1751,7 @@ class Notification extends BaseModel
 
   public function counterOffer($application)
   {
-    $latest_terms = $application->terms();
+    $latest_terms = $application->terms(0, 'all', false, true);
 
     if ($latest_terms->user_id == $application->provider_id)
     {
@@ -1521,22 +1768,18 @@ class Notification extends BaseModel
       $sender->logClassMessage(HTW_User::$_LOG_TYPES['employer_sent_counter_offer'], json_encode(array('job_id' => $application->job()->id)));
     }
 
-    $now = new DateTime(date('Y-m-d H:i:s'));
+    $now = new DateTime(dbtime());
     $expiry = new DateTime($latest_terms->expiry_date);
     $time_diff = $expiry->diff($now);
 
-    if( $time_diff->days > 0)
-      $time_limit = $time_diff->format('%a days');
-
-    $data['body'] = $sender->displayName().' has sent a new offer for '.$application->job()->title;
+    $data['body'] = $sender->displayName(true, false).' has sent a new offer for '.$application->job()->title;
     $data['subject'] = 'New Offer for "'.$application->job()->title.'"';
     $data['application'] = $application;
     $data['author'] = $receiver;
     $data['source_id'] = $application->job()->id;
     $data['user'] = $receiver;
-    $data['time_limit'] = $time_limit;
 
-    $application->logClassMessage(contract::$_LOG_TYPES['counter_offer'], json_encode(array('job_id' => $application->job()->project_get_project_id(), 'application_id' => $application->id, 'sender_id' => $author->id)));
+    $application->logClassMessage(contract::$_LOG_TYPES['counter_offer'], json_encode(array('job_id' => $application->job()->project_get_project_id(), 'application_id' => $application->id, 'sender_id' => $sender->id)));
     $this->event($event, 'freelance', $data);
   }
 
@@ -1587,6 +1830,7 @@ class Notification extends BaseModel
     if($attach)
       $data['attachment'] = './application/files/How_to_get_more_Designs.pdf';
     //Pre-event log already handled as 50004
+    $project->logMessage(project::$_LOG_TYPES['new_project']);
 
     $this->event('28', $project->site(), $data);
   }
@@ -1985,7 +2229,7 @@ class Notification extends BaseModel
     $data['comment'] = $comment;
     $data['sender'] = $application->provider();
     $data['source_id'] = $application->id;
-    $data['body'] = $application->provider()->displayName() . '\'s bid for project '.$job->title.' has been changed';
+    $data['body'] = $application->provider()->displayName(true, false) . '\'s bid for project '.$job->title.' has been changed';
     $data['subject'] = 'Project Bid Change';
     $application->logClassMessage(Contract::$_LOG_TYPES['job_bid_changed'], json_encode(array('job_id' => $data['job']->project_get_project_id())));
     $this->event('58', 'freelance', $data);
@@ -1997,7 +2241,7 @@ class Notification extends BaseModel
     $data['job'] = $application->job();
     $data['sender'] = $author;
     $data['source_id'] = $application->job()->id;
-    $data['body'] = $author->displayName() . ' has restored your application for project ' . $application->job->title;
+    $data['body'] = $author->displayName(true, false) . ' has restored your application for project ' . $application->job->title;
     $data['subject'] = 'Application Restored';
     $application->logClassMessage(Contract::$_LOG_TYPES['application_restored'], json_encode(array('job_id' => $data['job']->project_get_project_id())));
     $this->event('59', 'freelance', $data);
@@ -2021,6 +2265,7 @@ class Notification extends BaseModel
     $data['body'] = "Freelancer has requested an escrow deposit of $amount for contract: " . $assignment->application()->provider_title;
     $data['subject'] = 'Escrow Requested for ' . $assignment->application()->provider_title;
     $data['user'] = $assignment->client();
+    $data['requester'] = $assignment->provider();
     $this->event('62', 'freelance', $data);
   }
 
@@ -2033,6 +2278,7 @@ class Notification extends BaseModel
     $data['body'] = "Freelancer has requested a payment of $amount for contract: " . $assignment->application()->provider_title;
     $data['subject'] = 'Release Funds Requested for ' . $assignment->application()->provider_title;
     $data['user'] = $assignment->client();
+    $data['requester'] = $assignment->provider();
     $this->event('63', 'freelance', $data);
   }
 
@@ -2064,7 +2310,7 @@ class Notification extends BaseModel
     $ci = &get_instance();
     $ci->load->model_only('systemlog');
     $user = $this->assignment->provider();
-    systemlog::log( $user->logGetGlobalClass(), 0, 'HTW_User', $user->id, htw_user::$_LOG_TYPES['user_got_paid'], json_encode(array('assignment_id'=>$assignment->id,'job_id'=>$assignment->job()->id, 'job_private'=>$assignment->job()->has('sej'), 'job_type'=>$assignment->job()->subcategory()->name)), false, true );
+    systemlog::log( $user->logGetGlobalClass(), 0, 'HTW_User', $user->id, htw_user::$_LOG_TYPES['user_got_paid'], json_encode(array('assignment_id'=>$assignment->id,'job_id'=>$assignment->job()->id, 'job_private'=>$assignment->job()->has('sej'), 'job_type'=>$assignment->job()->category()->name)), false, true );
   }
 
   public function fundEscrow($assignment, $amount)
@@ -2095,7 +2341,7 @@ class Notification extends BaseModel
     $ci = &get_instance();
     $ci->load->model_only('systemlog');
     $user = $this->assignment->provider();
-    systemlog::log( $user->logGetGlobalClass(), 0, 'HTW_User', $user->id, htw_user::$_LOG_TYPES['user_got_paid'], json_encode(array('assignment_id'=>$assignment->id,'job_id'=>$assignment->job()->id, 'job_private'=>$assignment->job()->has('sej'), 'job_type'=>$assignment->job()->subcategory()->name)), false, true );
+    systemlog::log( $user->logGetGlobalClass(), 0, 'HTW_User', $user->id, htw_user::$_LOG_TYPES['user_got_paid'], json_encode(array('assignment_id'=>$assignment->id,'job_id'=>$assignment->job()->id, 'job_private'=>$assignment->job()->has('sej'), 'job_type'=>$assignment->job()->category()->name)), false, true );
   }
 
   public function newEntries($project)

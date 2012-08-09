@@ -1,4 +1,4 @@
-<?php  if ( ! defined('BASEPATH')) exit('No direct script access allowed');
+<?php if (!defined('BASEPATH')) exit('No direct script access allowed');
 /*
 * Returns a url that gets passed to all social
 * sharing widgets. The url is produced for projects,
@@ -37,7 +37,7 @@ function hot_or_not_share( $project, $hon_code )
 }
 
 /*
-* Sets open grap data to be used
+* Sets open graph data to be used
 * in the main template
 */
 function set_OG_data( $object, &$data )
@@ -52,7 +52,14 @@ function set_OG_data( $object, &$data )
     else
       $data['og_title'] = $user->displayName(false).' wants you to join them on HiretheWorld!';
     $data['og_img'] = share_img_url();
-    $data['og_description'] = '1000\'s of online freelancers are ready to work on your project at HiretheWorld';
+    $data['og_description'] = '1000\'s of online designers are ready to work on your project at HiretheWorld';
+  }
+  elseif( !is_object($object) && $object == 'design-gallery' )
+  {
+    $ci->load->model('entry');
+    $data['og_title'] = 'HiretheWorld\'s Design Contest Gallery';
+    $data['og_description'] = 'Start your own risk-free and affordable design contest today!';
+    $data['og_img'] = entry::randomEntry()->file()->thumb();
   }
   elseif( strstr(get_class($object), 'User') )
   {
@@ -63,14 +70,14 @@ function set_OG_data( $object, &$data )
       $data['og_title'] = 'Hire freelancer '.$object->displayName(false).' to help work on your '.$skills[0]->name.' projects';
     else
       $data['og_title'] = 'Hire freelancer '.$object->displayName(false).' to help work on your projects';
-    $data['og_description'] = '1000\'s of online freelancers are ready to work on your project at HiretheWorld';
+    $data['og_description'] = '1000\'s of online designers are ready to work on your project at HiretheWorld';
   }
   elseif( strstr(get_class($object), 'Entry') )
   {
     $project_type = $object->project()->projectType()->name;
     $data['og_img'] = $object->file()->thumb();
     $data['og_title'] = $project_type.' design '.'created by professional graphic designer '. $object->designer()->displayName(false);
-    $data['og_description'] = '1000\'s of online freelancers are ready to work on your project at HiretheWorld';
+    $data['og_description'] = '1000\'s of online designers are ready to work on your project at HiretheWorld';
   }
   elseif( strstr(get_class($object), 'Project') )
   {
@@ -125,7 +132,7 @@ function set_OG_data( $object, &$data )
   }
   elseif( strstr(get_class($object), 'Job') )
   {
-    $project_type = $object->subcategory()->name;
+    $project_type = $object->category()->name;
     $data['og_img'] = share_img_url();
     if( $object->is('open') )
     {

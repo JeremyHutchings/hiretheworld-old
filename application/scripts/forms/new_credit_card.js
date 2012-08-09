@@ -59,8 +59,12 @@ function validateNewCreditCardForm(f)
       // setTimeout(0) is needed to delay it just enough for the $() selector to not return null
       setTimeout(function()
       {
-        var top = $(':input.notok:first').offset().top;
-        $('html,body').animate({scrollTop:top-20}, 'fast');
+        var notok = $(':input.notok:first');
+        if( notok.length )
+        {
+          var top = notok.offset().top;
+          $('html,body').animate({scrollTop:top-20}, 'fast');
+        }
       }, 0);
     }
   });
@@ -68,10 +72,31 @@ function validateNewCreditCardForm(f)
 
 $(function()
 {
+  var ipcon="";
   setRequired();
 
-  $('input[name="cardNumber"]').keyup(validateNumericEntries);
-  $('input[name="CVDNumber"]').keyup(validateNumericEntries);
+  $('input[name="cardNumber"]').keyup(function() { validateInputCharacters($('input[name="cardNumber"]'), /[^\d]/g) });
+  $('input[name="CVDNumber"]').keyup(function() { validateInputCharacters($('input[name="CVDNumber"]'), /[^\d]/g) });
+  $('input[name="postalCode"]').keyup(function() { validateInputCharacters($('input[name="postalCode"]'), /[^\da-zA-Z\- ]/g) });
+
+  $('.partialphone').live('change', function()
+    {
+      if(!($(this).attr('name') == 'registration_country_code' && $('input[name="registration_area_code"]').val() == '' && $('input[name="registration_number"]').val() == '')
+        && !($(this).attr('name') == 'country_code' && $('input[name="area_code"]').val() == '' && $('input[name="number"]').val() == ''))
+      {
+        $('.partialphone:visible').valid();
+      }
+    });
+  $('input[name="country_code"]').keyup(function() { validateInputCharacters($('input[name="country_code"]'), /[^\d]/g) });
+  $('input[name="area_code"]').keyup(function() { validateInputCharacters($('input[name="area_code"]'), /[^\d]/g) });
+  $('input[name="number"]').keyup(function() { validateInputCharacters($('input[name="number"]'), /[^\d]/g) });
+
+  // This is done because IE doesn't call the change handler properly.  This ensures that
+  // the phone number is generated correctly.
+  $('div.add-credit-card-form').parents('form').live('submit', function(ev) {
+    $('input[name="number"]').change();
+    setTimeout(function() { return true; }, 100);
+  });
 
   // Get the estimated charge with tax
   $('select[name="countryCode"], select[name="paypal-country"], select[name="provinceCode"], select[name="paypal-province"]').live('change', function(ev) {
@@ -101,7 +126,10 @@ $(function()
   // Event handler for getting province / state details
   $('select[name="countryCode"]').live('change', function(ev) {
     var i, url = $('#base_url').val()+'ajax/provinces/'+$(this).val()+'/';
-
+    if (ipcon == '')
+    {
+      ipcon = $('select[name="countryCode"]').val();
+    }
     // Get Province List
     $.getJSON(url,function(data) {
       $('#province_input_div').html('');
@@ -130,10 +158,13 @@ $(function()
         $('#paypal_province_input_div').find('label').append('<span style="color: red;"> *</span>');
         $('#paypal_province_input_div').append(select);
 
-        select.autoFill( { type: 'province', callChange : true } );
-        select.change();
-        $('select[name="provinceCode"]').val(select.val());
-        $('select[name="provinceCode"]').change();
+        if( ipcon == $('select[name="countryCode"]').val() )
+        {
+          $('select[name="provinceCode"]').autoFill( { type: 'province', callChange : true } );
+          $('select[name="provinceCode"]').change();
+          select.autoFill( { type: 'province', callChange : true } );
+          select.change();
+        }
       }
       else
       {
@@ -152,8 +183,11 @@ $(function()
         $('#paypal_province_input_div').append(label);
         $('#paypal_province_input_div').append(input);
 
-        $('input[name="state"]').autoFill( { type: 'province', callChange : true } );
-        $('input[name="state"]', input).change();
+        if( ipcon == $('select[name="countryCode"]').val() )
+        {
+          $('input[name="state"]').autoFill( { type: 'province', callChange : true } );
+          $('input[name="state"]', input).change();
+        }
       }
 
       if($('#province_input_div').length > 0)
@@ -178,6 +212,12 @@ $(function()
 
   $('select[name="countryCode"]').change(function(ev) {
     ev.preventDefault();
+
+    if (ipcon == '')
+    {
+      ipcon = $('select[name="countryCode"]').val();
+    }
+
     fillCountryCode($('select[name="countryCode"]').val());
   });
 
@@ -195,6 +235,10 @@ $(function()
   var number = $('input[name="country_code"]').val() + '-' + $('input[name="area_code"]').val() + '-' + $('input[name="number"]').val();
   $('input[name="phone"]').val( number );
   $('input[name="country_code"], input[name="area_code"], input[name="number"]').change(function(ev) {
+    if (ipcon == '')
+    {
+      ipcon = $('select[name="countryCode"]').val();
+    }
     var number = $('input[name="country_code"]').val() + '-' + $('input[name="area_code"]').val() + '-' + $('input[name="number"]').val();
     $('input[name="phone"]').val( number );
   });

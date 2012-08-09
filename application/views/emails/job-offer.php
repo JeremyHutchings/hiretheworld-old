@@ -3,7 +3,7 @@
 <p>Congratulations <?= $user->_html->first_name ?>!</p>
 <p>
   Congratulations!<br>
-  <?= $job->owner()->_html->displayName() ?> wants to hire you for their project <?= $job->_html->title ?>. Nice work! Once you've reviewed the terms of the contract and accepted the offer, be sure to get in touch with the employer as soon as possible to begin working on the project.
+  <?= $job->owner()->_html->displayName(true, false) ?> wants to hire you for their project <?= $job->_html->title ?>. Nice work! Once you've reviewed the terms of the contract and accepted the offer, be sure to get in touch with the employer as soon as possible to begin working on the project.
 </p>
 <p>
   Please click <a href="<?= email_url($email_address, createFreelanceJobURL($job)) ?>">here</a> to view the project:

@@ -51,6 +51,10 @@ class UserFilter extends BaseModel
   /** @var string table name */
   var $_table;
 
+  // current category for autofilters
+  var $_auto_type;
+  var $_auto_category;
+
   /**
    * calls parent constructor to construct a table named expenses
    */
@@ -62,7 +66,7 @@ class UserFilter extends BaseModel
     // need constants from the SystemProject class
     $ci = &get_instance();
     $ci->load->model_only(array('Category', 'SystemProject'));
-    $ci->load->helper(array('array', 'encoding'));
+    $ci->load->helper('encoding');
   }
 
   /**
@@ -149,6 +153,7 @@ class UserFilter extends BaseModel
     $tempUser = $ci->load->model_temp('HTW_User', true);
     if ($tempUser->read(array('user_name' => $user_name)))
     {
+      $filter_name = html_entity_decode($filter_name);
       if ($this->read(array('user_id' => $tempUser->id, 'name' => $filter_name)))
       {
         // successful load of a named user filter, so don't fall through
@@ -223,7 +228,9 @@ class UserFilter extends BaseModel
           {
             $this->name = $tempCategory->name;
             $this->global_status_mask = self::getStatusGroup('OPEN');
-            $this->subcategory_list_freelance = json_encode(array($number => $number));
+
+            $this->_auto_type = 'f';
+            $this->_auto_category = $number;
 
             return true;
           }
@@ -239,11 +246,29 @@ class UserFilter extends BaseModel
             {
               $this->name = $tempCategory->name . ' - ' . $tempSubcategory->name;
               $this->global_status_mask = self::getStatusGroup('OPEN');
-              $this->subcategory_list_freelance = json_encode(array($tempSubcategory->category_id => array($number => $number)));
+
+              $this->_auto_type = 'f';
+              $this->_auto_category = $tempSubcategory->category_id;
 
               return true;
             }
 
+          }
+
+        };
+        break;
+
+        // add autofilter for default show closed jobs from mkthome4 browse by category links
+        // note: does not need subcategories
+        case 'M' :
+        {
+          if ($tempCategory->read(array('id' => $number, 'fr_ready' => 1)))
+          {
+            $this->name = $tempCategory->name;
+            $this->global_status_mask = self::getStatusGroup('OPEN') | self::getStatusGroup('CLOSE');
+            $this->subcategory_list_freelance = json_encode(array($number => $number));
+
+            return true;
           }
 
         };
@@ -813,7 +838,8 @@ class UserFilter extends BaseModel
     {
       // handle subcategories
       $tempCategory->read($category->id);
-      $subdata = $tempCategory->subCategories(true);
+      //$subdata = $tempCategory->subCategories(true);
+      $subdata = array();
 
       $subcategories = array();
       foreach ($subdata as $subcategory)
@@ -935,7 +961,7 @@ class UserFilter extends BaseModel
   }
 
   /**
-   * get list of all contest subcategories matched in this filter
+   * get list of all contest project types matched in this filter
    *
    * @return array
    */
@@ -1012,7 +1038,7 @@ class UserFilter extends BaseModel
   }
 
   /**
-   * get list of all job subcategories matched in this filter
+   * get list of all job categories matched in this filter
    *
    * @return array
    */
@@ -1045,33 +1071,7 @@ class UserFilter extends BaseModel
 
     }
 
-    // handle categories
-    $list = array();
-    foreach ($categories as $category_id => $subcategories)
-    {
-      if (!is_array($subcategories))
-      {
-        // handle subcategories
-        $tempCategory->read($category_id);
-        $subdata = $tempCategory->subCategories(true);
-
-        foreach ($subdata as $subcategory)
-        {
-          $list[] = $subcategory->id;
-        }
-
-        continue;
-      }
-
-      // handle individual subcategories
-      foreach ($subcategories as $subcategory_id => $subcategory_value)
-      {
-        $list[] = $subcategory_id;
-      }
-
-    }
-
-    return $list;
+    return $categories;
   }
 
   /**
@@ -1110,7 +1110,8 @@ class UserFilter extends BaseModel
       {
         $data[] = (object)array(
           'text' => 'Contest',
-          'auto' => 'All-Contests~(CONTESTS)'
+          'auto' => 'All-Contests~(CONTESTS)',
+          'url' => 'contest'
         );
 
         $type_data = new stdClass();
@@ -1119,13 +1120,15 @@ class UserFilter extends BaseModel
           case $sites->designtourney :
             $type_data = (object)array(
               'text' => 'Design Contests',
-              'auto' => 'Design-Contests~(DESIGN)'
+              'auto' => 'Design-Contests~(DESIGN)',
+              'url' => 'DESIGN'
             );
             break;
           case $sites->idea_contests :
             $type_data = (object)array(
               'text' => 'Idea Contests',
-              'auto' => 'Idea-Contests~(IDEA)'
+              'auto' => 'Idea-Contests~(IDEA)',
+              'url' => ''
             );
             break;
         }
@@ -1140,7 +1143,8 @@ class UserFilter extends BaseModel
           {
             $data[] = (object)array(
               'text' => $tempSubcategory->_html->name,
-              'auto' => url_title("{$tempSubcategory->name} {$type_data->text}") . "~(c{$tempSubcategory->id})"
+              'auto' => url_title("{$tempSubcategory->name} {$type_data->text}") . "~(c{$tempSubcategory->id})",
+              'url' => 'contest-'.$tempSubcategory->type_url
             );
 
           }
@@ -1153,12 +1157,14 @@ class UserFilter extends BaseModel
       {
         $data[] = (object)array(
           'text' => 'Contest',
-          'auto' => 'All-Contests~(CONTESTS)'
+          'auto' => 'All-Contests~(CONTESTS)',
+          'url' => ''
         );
 
         $data[] = (object)array(
           'text' => 'Video Contests',
-          'auto' => 'Video-Contests~(VIDEO)'
+          'auto' => 'Video-Contests~(VIDEO)',
+          'url' => ''
         );
       };
       break;
@@ -1166,29 +1172,22 @@ class UserFilter extends BaseModel
       {
         $data[] = (object)array(
           'text' => 'Projects',
-          'auto' => 'Freelance-Jobs~(FREELANCE)'
+          'auto' => 'Freelance-Jobs~(FREELANCE)',
+          'url' => 'FREELANCE'
         );
 
         $tempCategory = $ci->load->model_temp('Category', true);
-        $tempSubcategory = $ci->load->model_temp('SubCategory', true);
 
-        if ($tempSubcategory->read(array('id' => $subcategory_id, 'fr_ready' => 1)))
+        if ( $tempCategory->read($subcategory_id) )
         {
-          if ($tempCategory->read(array('id' => $tempSubcategory->category_id, 'fr_ready' => 1)))
-          {
-            $data[] = (object)array(
-              'text' => $tempCategory->_html->name,
-              'auto' => url_title($tempCategory->name) . "~(F{$tempCategory->id})"
-            );
-
-            $data[] = (object)array(
-              'text' => $tempSubcategory->_html->name,
-              'auto' => url_title($tempSubcategory->name) . "~(f{$tempSubcategory->id})"
-            );
-
-          }
+          $data[] = (object)array(
+            'text' => $tempCategory->_html->name,
+            'auto' => url_title($tempCategory->name) . "~(F{$tempCategory->id})",
+            'url' => $tempCategory->category_url
+          );
 
         }
+
 
       };
       break;
@@ -1371,7 +1370,7 @@ class UserFilter extends BaseModel
       $status = parent::delete();
       if ($status)
       {
-        $ci = & get_instance();
+        $ci = &get_instance();
         $ci->load->model_only('Subscription');
 
         Subscription::removeAll(get_class(), true, $id);
@@ -1450,7 +1449,7 @@ class UserFilter extends BaseModel
     $options = (is_object($options)) ? $options : new stdClass;
     if (property_exists($options, 'show_reason'))
     {
-      return "$reason filtered by \"<a href=\"" . site_url("browse/$username/$filtername") . "\">{$this->_html->name}</a>\"";
+      return "$reason filtered by \"<a href=\"" . site_url('browsePeople/userfilter-'.$username.'-'.$filtername) . "\">{$this->_html->name}</a>\"";
     }
     elseif (property_exists($options, 'show_name'))
     {
@@ -1458,7 +1457,7 @@ class UserFilter extends BaseModel
     }
     else
     {
-      return "\"<a href=\"" . site_url("browse/$username/$filtername") . "\">{$this->_html->name}</a>\"";
+      return "\"<a href=\"" . site_url('browsePeople/userfilter-'.$username.'-'.$filtername) . "\">{$this->_html->name}</a>\"";
     }
 
   }

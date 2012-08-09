@@ -49,12 +49,40 @@
         <td><?= $cur->jobs ?></td>
         <td><?= money($cur->total_spent) ?></td>
         <td>
-          <a href="<?= site_url('profile/'.$cur->user_name) ?>" title="View User's Profile">[Profile]</a>
-          <a href="<?= site_url('admin/ledgerCredits/'.$cur->id) ?>" title="Add/Remove User Credits">[Credits]</a>
+          <a href="<?= site_url('profile/'.$cur->user_name) ?>" title="View User's Profile">Profile</a>
+          <a href="<?= site_url('admin/ledgerCredits/'.$cur->id) ?>" title="Add/Remove User Credits">Credits</a>
           <? if ($cur->banned): ?>
-            <a href="<?= site_url('admin/ban/' . $cur->id . '/0') ?>">[Unban]</a>
+            <a class="action tiny" href="<?= site_url('admin/ban/' . $cur->id . '/0') ?>">Unban</a>
           <? else: ?>
-            <a href="<?= site_url('admin/ban/' . $cur->id . '/1') ?>">[Ban]</a>
+            <a class="action tiny" href="<?= site_url('admin/ban/' . $cur->id . '/1') ?>">Ban</a>
+          <? endif ?>
+          <a class="action tiny" href="<?= site_url('admin/reset_password/'.$cur->id) ?>" title="Reset the Users Password to '1234'">Reset PWD</a>
+        </td>
+      </tr>
+      <tr>
+        <td colspan = 14>
+          <?
+          $skillarray = $userObject->skills();
+          $numItems = count($skillarray);
+          $ct = 1;
+          ?>
+          <? if ($numItems == 0): ?>
+            <?= 'No Skills Listed' ?>
+          <? else: ?>
+            <b> Skills: </b>
+            <? foreach ($skillarray as $item):?>
+              <? if ($ct != $numItems): ?>
+                <?= $item->name . ' (' . $item->level . '), ' ?>
+                <? $ct++; ?>
+              <? else: ?>
+                <?= $item->name . ' (' . $item->level . ')' ?>
+              <? endif ?>
+            <? endforeach ?>
+          <? endif ?>
+          <? if ($userObject->hourly_rate > 0): ?>
+            <br />
+            <b>Hourly Rate:</b>
+            $<?= $userObject->hourly_rate ?>/hr.
           <? endif ?>
         </td>
       </tr>

@@ -4,6 +4,10 @@ module PathToPaymentFormHelper
       $b.text_field(:name, 'organization_name').set('Magic/More Magic')
       $b.text_field(:name, 'question_38').set('As mentioned above, we make magic and more magic.')
       $b.text_field(:name, 'question_39').set('People who like magic and more magic, as opposed to less magic.')
+      auto_complete 'industries', 'Baby Care'
+      auto_complete 'industries', 'beer'
+      auto_complete 'industries', 'Magic'
+
       $b.link(:id=> 'show-more').click
       $b.text_field(:name, 'question_41').set('Im putting shit into question 41')
       $b.text_field(:name, 'question_45').set('Im putting shit into question 45')
@@ -38,24 +42,31 @@ module PathToPaymentFormHelper
   end
 
   def form_fill_mult_prize type = 'good'
+    $b.wait_until { $b.text_field(:id, 'prize_1').exists? }
+    sleep 0.5 # Waiting for animation
     if type == 'good'
       $b.link(:id, 'add-prizes').click
+      $b.wait_until { $b.text_field(:id, 'prize_2').exists? }
       $b.text_field(:id, 'prize_2').set('350')
 
     elsif type == 'non_numeric'
       $b.link(:id, 'add-prizes').click
+      $b.wait_until { $b.text_field(:id, 'prize_2').exists? }
       $b.text_field(:id, 'prize_2').set('sss')
 
     elsif type == 'below_minimum'
       $b.link(:id, 'add-prizes').click
+      $b.wait_until { $b.text_field(:id, 'prize_2').exists? }
       $b.text_field(:id, 'prize_2').set('200')
     end
   end
 
   def form_fill_second_page type = 'good'
+    $b.wait_until { $b.text_field(:id, 'prize_1').exists? }
+    sleep 0.5 # Waiting for animation
     if type == 'good'
       $b.checkbox(:id, 'nda').set
-
+      wait_for_jquery
       $b.checkbox(:id, 'ps').set
 
       $b.text_field(:id, 'prize_1').set('500')
@@ -104,18 +115,21 @@ module PathToPaymentFormHelper
           #click countryCode
           countryCode.select 'Canada'
           $b.div(:id, 'ajax-loader').wait_while_present
+          $b.wait_until { $b.select_list(:name, 'provinceCode').exists? }
           $b.select_list(:name, 'provinceCode').select 'British Columbia'
           $b.div(:id, 'ajax-loader').wait_while_present
         elsif type.include? 'US'
           #click countryCode
           countryCode.select 'United States'
           $b.div(:id, 'ajax-loader').wait_while_present
+          $b.wait_until { $b.select_list(:name, 'provinceCode').exists? }
           $b.select_list(:name, 'provinceCode').select 'California'
           $b.div(:id, 'ajax-loader').wait_while_present
         else
           #click countryCode
           countryCode.select 'Iran'
           $b.div(:id, 'ajax-loader').wait_while_present
+          $b.wait_until { $b.text_field(:name, 'state').exists? }
           $b.text_field(:name, 'state').set('Bermudian State')
         end
       end
@@ -143,6 +157,7 @@ module PathToPaymentFormHelper
     elsif type.include? 'bad_name'
       $b.link(:id, 'edit-contest-name').click
       $b.text_field(:name, 'name').set('Something thats not good')
+      wait_for_jquery
 
       $b.link(:id, 'edit-contest-summary').click
       $b.text_field(:name, 'cardNumber').set('abc')

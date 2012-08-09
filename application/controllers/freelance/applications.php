@@ -1,4 +1,4 @@
-<?php if( ! defined('BASEPATH')) exit('No direct script access allowed');
+<?php if (!defined('BASEPATH')) exit('No direct script access allowed');
 /**
  * the job application controller
  *
@@ -72,6 +72,7 @@ class Applications extends CI_Controller
   public function view($job_id)
   {
     $this->job->read($job_id);
+
     $this->application = $this->job->candidate($this->auth_user);
 
     // Redirect invited contractors to the job view page
@@ -225,12 +226,23 @@ class Applications extends CI_Controller
     $this->job->read($this->input->post('job_id'));
 
     // Ownership check
-    if( $this->auth_user->id == $this->job->owner_id )
+    if($this->auth_user->id == $this->job->owner_id )
     {
       $ret = array(
         'success' => false,
         'message' => 'You cannot apply to a project you have created.'
       );
+    }
+    elseif(!$this->job->exists())
+    {
+      $ret = array(
+        'success' => false,
+        'message' => 'This project does not exist.'
+      );
+    }
+    elseif( !$this->auth_user->loggedIn() )
+    {
+      $ret = array( 'success' => false );
     }
     else
     {
@@ -249,7 +261,7 @@ class Applications extends CI_Controller
       $coverLetter = trim($coverLetter);
 
       // default to 10 years. for user testing (or until Evan gets angry calls)
-      $terms['expiry_date']        = ( $this->input->post('expiry_date') !== false )        ? $this->input->post('expiry_date') : date('Y-m-d H:i:s', strtotime('+10 years'));
+      $terms['expiry_date']        = ( $this->input->post('expiry_date') !== false )        ? $this->input->post('expiry_date') : dbtime(strtotime('+10 years'));
       $terms['job_type']           = ( $this->input->post('job_type') !== false )           ? $this->input->post('job_type') : $this->job->type;
       $terms['workload']           = ( $this->input->post('workload') !== false )           ? $this->input->post('workload') : $this->job->workload;
       $terms['project_timeline']   = ( $this->input->post('project_timeline') !== false )   ? $this->input->post('project_timeline') : $this->job->project_timeline;
@@ -258,22 +270,30 @@ class Applications extends CI_Controller
       $terms['unit_name']          = ( $this->input->post('unit_name') !== false )          ? $this->input->post('unit_name') : $this->job->unit_name;
 
       // Forcing standard settings
-      if($this->input->post('auto-billing') == 's')
+      if($terms['job_type'] == 'h')
       {
-        $terms['project_timeline'] = 1;
-        $terms['interval'] = 10 * 60000;
+        if($this->input->post('auto-billing') == 's')
+        {
+          $terms['project_timeline'] = 1;
+          $terms['interval'] = 10 * 60000;
+        }
+      }
+      else
+      {
+        $terms['project_timeline'] = 0;
+        $terms['interval'] = 0;
       }
 
       if( isset($terms['delivery']) )
       {
-        $start = date('Y-m-d');
+        $start = dbdate();
         if( isset($this->job->estimated_start_date) )
         {
           $start = $this->job->estimated_start_date;
         }
 
         $this->load->model_only('contract_terms');
-        $terms['estimated_end_date'] = date('Y-m-d', strtotime('+' . contract_terms::$_DELIVERY_DAYS[$terms['delivery']] . ' days', strtotime($start)));
+        $terms['estimated_end_date'] = dbdate(strtotime('+' . contract_terms::$_DELIVERY_DAYS[$terms['delivery']] . ' days', strtotime($start)));
       }
       else
       {
@@ -285,54 +305,61 @@ class Applications extends CI_Controller
         }
         else
         {
-          $terms['estimated_end_date'] = date('Y-m-d', strtotime($this->input->post('deadline')));
+          $terms['estimated_end_date'] = dbdate(strtotime($this->input->post('deadline')));
         }
       }
 
       // Save draft application. If the file upload fails, the application will remain draft
-      $this->application->saveDraft( $this->job->id, $this->auth_user->id, $coverLetter, $terms );
+      $this->application = $this->application->saveDraft( $this->job->id, $this->auth_user->id, $coverLetter, $terms );
 
-      $ret = array(
-        'success' => true,
-        'message' => 'Your application draft has been saved.'
-      );
-
-      $this->auth_user->logClassMessage(htw_user::$_LOG_TYPES['draft_application']);
-
-      $this->load->model('comment');
-
-
-      // Save a comment only if there is something to upload or there is a text
-      $save_comment = ( !empty($coverLetter)  || (!empty( $_FILES ) and !empty($_FILES['attachment']['name'])) );
-
-      // Get latest comment
-      $comments = $this->comment->application($this->application, array('comments.date'=>'desc'), array('comments.user_id'=> $this->application->provider_id), 1);
-      if(count($comments) > 0)
+      if($this->application === false)
       {
-        $this->comment->load($comments[0]);
+        $ret = array( 'success' => false );
       }
       else
       {
-        $this->comment->clear();
-        $this->comment->user_id = $this->application->provider_id;
 
-        if($save_comment)
-          $this->comment->toApplication($this->application);
+        $ret = array(
+          'success' => true,
+          'message' => 'Your application draft has been saved.',
+          'application_id' => $this->application->id
+        );
+
+        $this->auth_user->logClassMessage(htw_user::$_LOG_TYPES['draft_application']);
+
+        $this->load->model('comment');
+
+        // Save a comment only if there is something to upload or there is a text
+        $save_comment = ( !empty($coverLetter)  || (!empty( $_FILES ) and !empty($_FILES['attachment']['name'])) );
+
+        // Get latest comment
+        $comments = $this->comment->application($this->application, array('comments.date'=>'desc'), array('comments.user_id'=> $this->auth_user->id), 1);
+        if(count($comments) > 0)
+        {
+          $this->comment->load($comments[0]);
+        }
+        else
+        {
+          $this->comment->clear();
+          $this->comment->user_id = $this->auth_user->id;
+
+          if($save_comment)
+            $this->comment->toApplication($this->application);
+        }
+
+        $this->comment->date = dbtime();
+        $this->comment->body = $coverLetter;
+
+        if( $save_comment )
+          $this->comment->save();
+
+        // Save file if necessary
+        if( !empty( $_FILES ) and !empty($_FILES['attachment']['name']) )
+        {
+          $this->load->model('file');
+          $ret = $this->file->upload('attachment', $this->comment, 'cf');
+        }
       }
-
-      $this->comment->date = date('Y-m-d H:i:s');
-      $this->comment->body = $coverLetter;
-
-      if( $save_comment )
-        $this->comment->save();
-
-      // Save file if necessary
-      if( !empty( $_FILES ) and !empty($_FILES['attachment']['name']) )
-      {
-        $this->load->model('file');
-        $ret = $this->file->upload('attachment', $this->comment, 'cf');
-      }
-
     }
 
     return $ret;
@@ -363,6 +390,13 @@ class Applications extends CI_Controller
   public function save()
   {
     $this->job->read($this->input->post('job_id'));
+
+    if( !$this->job->exists() )
+    {
+      $this->session->set_usermsg(4, 'This project does not exist.');
+      redirect();
+      return;
+    }
 
     // Ownership check
     if( $this->auth_user->id == $this->job->owner_id )
@@ -405,6 +439,17 @@ class Applications extends CI_Controller
 
     if( $ret['success'] )
     {
+      // If the user hasn't agreed to the expectations page, make them.
+      if ($this->auth_user->mustSee('expectations','confirm'))
+      {
+        if( array_key_exists('application_id', $ret) and !empty($ret['application_id']) )
+          $application_id = $ret['application_id'];
+        else
+          $application_id = null;
+        redirect('home/expPage/' . $this->job->id . '/' . $application_id);
+        return;
+      }
+
       //if this is the users first application set up email incase they don't get hired
       if($this->fr_user->numberOfJobsApplied('all')==1)
       {
@@ -427,9 +472,9 @@ class Applications extends CI_Controller
         $data['exclude_footer'] = true;
         $data['exclude_header'] = true;
         $data['job'] = $this->job;
+        $data['email_type'] = 88;
         sendEmail($data, false);
       }
-
 
       // If there were no errors, release the application
       $this->application->apply();
@@ -442,8 +487,53 @@ class Applications extends CI_Controller
     {
       $this->session->set_usermsg(2, $ret['message']);
       redirect('freelance/applications/create/'.$this->job->id);
+
     }
   } // save
+
+  // This function just finishes an application after agreeing to terms.  It's the last half of the save function.
+  public function finishApplication($applicationid)
+  {
+
+      $this->application->clear();
+      $this->application->read($applicationid);
+      $this->job->clear();
+      $this->job->read($this->application->job_id);
+      $this->load->model('fr_user', 'fr_user', true);
+      $this->fr_user->read($this->auth_user->id);
+
+      //if this is the users first application set up email incase they don't get hired
+      if($this->fr_user->numberOfJobsApplied('all')==1)
+      {
+        $this->load->model(array('Subscription','SystemLog'));
+        $this->Subscription->add($this->application->provider_id, 'Contract', SystemLog::getMessageOffset('Contract', Contract::$_LOG_TYPES['first_application']), $this->application->id, 1, true, Subscription::generateTrigger(2));
+        $this->application->logClassMessage(Contract::$_LOG_TYPES['first_application']);
+      }
+
+      //If this is the first applicant of the users first job, send an email
+      if($this->job->numberOfCandidates()==0 && $this->job->owner()->numberOfJobs()==1)
+      {
+        $this->load->model('notification', 'notification', true);
+        $this->load->helper('email');
+        $data['user'] = $this->job->owner();
+        $data['subject'] = 'You’ve Received Your First Applicant!';
+        $data['view'] = 'emails/job-first-applicant';
+        $data['from'] = notification::$_CUSTOM_EMAIL;
+        $data['from_name'] = notification::$_CUSTOM_EMAIL_NAME;
+        $data['signature'] = notification::$_CUSTOM_SIGNATURE;
+        $data['exclude_footer'] = true;
+        $data['exclude_header'] = true;
+        $data['job'] = $this->job;
+        $data['email_type'] = 88;
+        sendEmail($data, false);
+      }
+
+      $this->application->apply();
+      $this->session->set_usermsg(2, 'Success! You have submitted your application.');
+      $this->auth_user->logClassMessage(htw_user::$_LOG_TYPES['applied_to_job'], json_encode(array('job_id' => $this->job->id)));
+      $this->job->owner()->logClassMessage(htw_user::$_LOG_TYPES['got_an_application'], json_encode(array('job_id' => $this->job->id)));
+      redirect('freelance/applications/view/'.$this->job->id);
+  }
 
   public function withdraw($job_id)
   {
@@ -581,8 +671,11 @@ class Applications extends CI_Controller
 
       $this->comment->populate( $this->input );
       $this->comment->user_id = $this->auth_user->id;
-      $this->comment->date = date('Y-m-d H:i:s');
+      $this->comment->date = dbtime();
       $this->comment->toApplication($this->application);
+
+      // Update the activity date.
+      $this->application->saveActivity();
 
       if( !empty( $_FILES ) and !empty($_FILES['attachment']['name']) )
       {
@@ -652,7 +745,7 @@ class Applications extends CI_Controller
 
       if( $ret['success'] === true )
       {
-        if (trim($_FILES['attachment']['name']) != '')
+        if (isset($_FILES['attachment']) && trim($_FILES['attachment']['name']) != '')
         {
           $this->comment->logClassMessage(comment::$_LOG_TYPES['file_comment']);
         }
@@ -672,7 +765,7 @@ class Applications extends CI_Controller
   public function contractCommentSubmit($id)
   {
     // If it's an array, we have multiple files.  Otherwise, we probably just have one file.
-    if( is_array($_FILES['attachment']['name']) )
+    if( isset($_FILES['attachment']) && is_array($_FILES['attachment']['name']) )
     {
       //These loops cycle through the files array and removes files without names.
       foreach ($_FILES['attachment'] as $key => $value) {
@@ -691,7 +784,7 @@ class Applications extends CI_Controller
     {
       // If we have an array of strings, if the first string of the array isn't blank, set to true.
       // Otherwise false.
-      $has_files = trim($_FILES['attachment']['name']) != '';
+      $has_files =  isset($_FILES['attachment']) && trim($_FILES['attachment']['name']) != '';
     }
 
     if( trim($this->input->post('body')) != '' or $has_files)
@@ -713,6 +806,62 @@ class Applications extends CI_Controller
 
     $this->load->view('ajax-response', array('data' => json_encode($ret)));
     return;
+  }
+
+  // The AJAX cover letter save function.  Called when editing a cover letter.
+  public function ajaxSaveCoverLetter()
+  {
+    $this->load->model('comment');
+    $this->application->read($this->input->post('application_id'));
+
+    $hired = ($this->application->is('hired') or $this->application->is('completed') or $this->application->is('finalized'));
+
+    if ($this->auth_user->exists() && $this->application->exists() && !$hired && ($this->application->provider_id == $this->auth_user->id))
+    {
+      $coverLetter = ( $this->input->post('cover_letter') !== false ) ? $this->input->post('cover_letter') : '';
+      $coverLetter = trim($coverLetter);
+      $this->application->saveCoverLetter($coverLetter);
+
+      $save_comment = ( !empty($coverLetter)  || (!empty( $_FILES ) and !empty($_FILES['attachment']['name'])) );
+
+      // Get latest comment
+      $comments = $this->comment->application($this->application, array('comments.date'=>'desc'), array('comments.user_id'=> $this->auth_user->id), 1);
+      if(count($comments) > 0)
+      {
+        $this->comment->load($comments[0]);
+      }
+      else
+      {
+        $this->comment->clear();
+        $this->comment->user_id = $this->auth_user->id;
+
+        if($save_comment)
+          $this->comment->toApplication($this->application);
+      }
+
+      $this->comment->date = dbtime();
+      $this->comment->body = $coverLetter;
+
+      if( $save_comment )
+        $this->comment->save();
+
+      $ret = array('success' => true);
+
+      // Save file if necessary
+      if( !empty( $_FILES ) and !empty($_FILES['attachment']['name']) )
+      {
+        $this->load->model('file');
+        $ret = $this->file->upload('attachment', $this->comment, 'cf');
+      }
+
+      $this->load->view('ajax-response', array('data' => json_encode($ret)));
+    }
+
+    else
+    {
+      $ret = array('success' => false);
+      $this->load->view('ajax-response', array('data' => json_encode($ret)));
+    }
   }
 
   /**
@@ -874,7 +1023,7 @@ class Applications extends CI_Controller
       $assignment->job_id = $this->application->job_id;
       $assignment->provider_id = $this->application->provider_id;
       $assignment->application_id = $this->application->id;
-      $assignment->start_date = date('Y-m-d H:i:s');
+      $assignment->start_date = dbtime();
       $assignment->end_date = null;
 
       // Save the provider title
@@ -982,7 +1131,7 @@ class Applications extends CI_Controller
           $new_terms = $this->application->terms();
           $new_terms->id = '(null)';
           $new_terms->user_id = $this->application->provider_id;
-          $new_terms->date = date('Y-m-d H:i:s');
+          $new_terms->date = dbtime();
           $new_terms->save();
           $this->session->set_usermsg(2, 'You have successfully accepted the job offer!');
           redirect('freelance/applications/view/' . $this->application->job()->id );
@@ -990,7 +1139,7 @@ class Applications extends CI_Controller
         else
         {
           $this->session->set_usermsg(4, 'Escrow could not be successfully funded at this time.');
-          redirect('freelance/negotiation/' . $this->application->id);
+          redirect('freelance/applications/negotiation/' . $this->application->id);
           return;
         }
       }
@@ -1047,12 +1196,7 @@ class Applications extends CI_Controller
         $this->load->model('paymentmethod');
         $data['countries'] = prepare_for_dropdown( $this->country->all('object', array('name'=>'ASC')), 'name', 'code' );
         $data['months'] = prepare_for_dropdown(paymentMethod::$_MONTHS);
-        $data['years'] = array();
-        for( $i = 0; $i <= 10; $i++ )
-        {
-          $year = date('y') + $i;
-          $data['years'][$year] = date('Y') + $i;
-        }
+        $data['years'] = payment_years();
 
         $balance_credit = Ledger::userBalance($this->auth_user->id);
         if ( $balance_credit <= 0 )
@@ -1139,18 +1283,20 @@ class Applications extends CI_Controller
     if( $this->auth_user->owns($this->application) || $this->auth_user->owns($this->application->job()) )
     {
       // Can we make an offer on this application?
-      if( !$this->application->is('hired') and !$this->application->is('invited') and !$this->application->is('archived') )
+      if( !$this->application->is('hired') and !$this->application->is('invited') and !$this->application->is('archived') and !$this->application->is('completed') and !$this->application->is('finalized') )
       {
         $this->load->model('contract_terms');
         $terms = $this->input->post();
+
+        $last_terms = $this->application->terms();
 
         // Default to ~10 years if not set.
         $good_for = $this->input->post('good_for');
         $good_for = empty($good_for) || $good_for <= 0 ? '3650' : $good_for;
 
-        $terms['expiry_date'] = date('Y-m-d H:i:s', strtotime('+' . $good_for . ' days'));
+        $terms['expiry_date'] = dbtime(strtotime('+' . $good_for . ' days'));
         $terms['user_id'] = $this->auth_user->id;
-        $terms['estimated_end_date'] = date('Y-m-d H:i:s', strtotime($this->input->post('deadline')));
+        $terms['estimated_end_date'] = dbtime(strtotime($this->input->post('deadline')));
 
         // Standard settings
         if( $this->input->post('auto-billing') == 's' )
@@ -1166,13 +1312,60 @@ class Applications extends CI_Controller
           $terms['project_timeline'] = 0;
         }
 
+        // If unlimited is selected for the limit to 0
+        $workload = (isset($terms['workload'])) ? $terms['workload'] : 0; // '0' will be sanitized by assignment to $workload later
+        $workload_setting = $this->input->post('workload_setting');
+
+        // You have to own the job to be able to change the workload
+        if( !empty($workload_setting) && $this->auth_user->owns($this->application->job()) )
+        {
+          $workload = $workload_setting == 'u' ? 0 : $workload;
+        }
+        elseif ( !empty($workload_setting) )
+        {
+          $workload = $last_terms->workload;
+        }
+
+        // This saves a cover letter if it is included.
+        if (!$this->application->allowMessage($this->auth_user))
+        {
+          $coverLetter = ( $this->input->post('cover_letter') !== false ) ? $this->input->post('cover_letter') : '';
+          $coverLetter = trim($coverLetter);
+
+          $this->load->model('comment');
+
+          // Save a comment only if there is something to upload or there is a text
+          $save_comment = ( !empty($coverLetter) );
+
+          // Get latest comment
+          $comments = $this->comment->application($this->application, array('comments.date'=>'desc'), array('comments.user_id'=> $this->auth_user->id), 1);
+          if(count($comments) > 0)
+          {
+            $this->comment->load($comments[0]);
+          }
+          else
+          {
+            $this->comment->clear();
+            $this->comment->user_id = $this->auth_user->id;
+
+            if($save_comment)
+              $this->comment->toApplication($this->application);
+          }
+
+          $this->comment->date = dbtime();
+          $this->comment->body = $coverLetter;
+
+          if( $save_comment )
+            $this->application->saveCoverLetter($coverLetter);
+            $this->comment->save();
+        }
+
         // convert minutes into miliseconds
         $terms['interval'] = (empty($terms['interval']) || !is_numeric($terms['interval']) || $terms['interval'] <= 0 || $terms['interval'] > 1000 ) ? 600000 : $terms['interval'] * 60000;
         $terms['delivery'] = empty($terms['delivery']) ? $this->application->job()->duration : $terms['delivery'];
-        $terms['workload'] = empty($terms['workload']) ? $this->application->job()->workload : $terms['workload'];
+        $terms['workload'] = ($workload < 0 || empty($workload) || $workload > 168) ? $this->application->job()->workload : $workload;
 
-        $this->contract_terms->set($terms, $this->input->post('application_id'));
-
+        $this->contract_terms->set($terms, $this->application->id);
         $this->session->set_usermsg(2, 'You have successfully submitted a new contract offer.');
 
         $this->load->model('notification', 'notification', true);

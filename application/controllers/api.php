@@ -17,6 +17,7 @@ class Api extends CI_Controller
     1002 => 'Incorrect username',
     1003 => 'Incorrect password',
     1004 => 'Incorrect username or password',
+    1005 => 'Client version is not supported',
     1010 => 'Requested action is not supported'
   );
 
@@ -43,20 +44,33 @@ class Api extends CI_Controller
    */
   public function call($action)
   {
-    $action = strtolower($action);
+    $action = mb_strtolower($action);
 
-    // Special case: a dummy function
-    if( $action == 'ping' )
-      $ret = new response(array('success' => true));
+    // Check that we support this version of the client
+    $version = $this->input->get_post('version');
+    if(!$this->check_supported_client($version))
+    {
+      $ret = new response(array('serverUTC' => time()*1000));
+      $ret->success = false;
+      $ret->error_code = 1005;
+      $ret->message = self::$_ERROR_CODES[1005];
+    }
     else
-      $ret = $this->doAction($action);
+    {
+      // Special case: a dummy function
+      if( $action == 'ping' )
+        $ret = new response(array('success' => true, 'serverUTC' => time()*1000));
+      else
+        $ret = $this->doAction($action);
+    }
 
     $this->load->view('api/response-json', array('data' => $ret->toJSON()));
   }
 
   protected function doAction($action)
   {
-    $ret = new response();
+    //Send the current UTC time on the server to the client so the client can recompute its offset
+    $ret = new response(array('serverUTC' => time()*1000));
 
     // Check if the request is signed with username and password
     $username = $this->input->post('user_name');
@@ -88,10 +102,14 @@ class Api extends CI_Controller
       return $ret;
     }
 
+    // Update user's virtual office version
+    $this->api_user->updateVOLastUpdate($this->input->post('version'));
+
     // Parse requested action
     if( $action != 'checkModelAPI' and method_exists($this, $action) )
     {
       $ret = $this->$action();
+      $ret->serverUTC = time()*1000;
     }
     else
     {
@@ -177,11 +195,26 @@ class Api extends CI_Controller
     $className = $this->input->post('class');
     $ret = $this->checkModelAPI($className, 'apiGet');
 
+    $conditions = $this->input->post('conditions');
+    if(empty($conditions))
+      $conditions = array();
+
     if( $ret->success )
     {
-      $list = $this->$className->apiGet($this->api_user);
-      $ret->data_class = $className;
+      $list = $this->$className->apiGet($this->api_user, $conditions);
       $ret->data = $list;
+
+      if(method_exists($this->$className, 'apiClassName'))
+        $ret->data_class = $this->$className->apiClassName();
+      else
+        $ret->data_class = $className;
+
+      if(method_exists($this->$className, 'apiLastID'))
+      {
+        $ret->lastID = $this->$className->apiLastID();
+        if(empty($ret->lastID))
+          $ret->lastID = 0;
+      }
     }
 
     return $ret;
@@ -199,11 +232,11 @@ class Api extends CI_Controller
 
     if( $ret->success )
     {
-      $id = $this->input->post('id');
+      $conditions['id'] = $this->input->post('id');
       $ret->success = false;
       if( $id )
       {
-        $list = $this->$className->apiGet($this->api_user, $id);
+        $list = $this->$className->apiGet($this->api_user, $conditions);
         if( count($list) > 0 )
         {
           $ret->success = true;
@@ -224,36 +257,14 @@ class Api extends CI_Controller
 
     if( $ret->success )
     {
-      // this part is a hack because it modifies $_POST, but it
-      // shouldn't run unless the inuts client is giving us the wrong
-      // timestamp format
-      if (isset($_POST['timestamp']))
-      {
-        $timestamp = $_POST['timestamp'];
-        if (preg_match('/^\d+-\d+-\d+\s+\d+:\d+:\d+/', $timestamp, $matches))
-        {
-          $timestamp = strtotime($matches[0] . ' UTC') - $this->api_user->time_offset;
-          $_POST['timestamp'] = $timestamp * 1000;
-        }
-
-      }
-
       $res = $this->$className->apiPost($this->api_user, $this->input->post());
-
-      // Save files if necessary
-      if( $res and !empty( $_FILES ) and !empty($_FILES['attachment']['name']) )
+      if(is_array($res))
       {
-        $this->load->model('file');
-        // @todo : IMPORTANT! Here we have to handle any type of models.
-        // Currently the file type is hardcoded to 'wdf' - 'work_diary_files'
-        $res = $this->file->upload('attachment', $this->$className, 'wdf', '*', false);
-        if( $res['success'] and $this->file->isImage() )
+        foreach($res as $key => $value)
         {
-          $this->file->createThumb(120, 75);
-          $res = true;
-          $this->file->release();
+          $ret->$key = $value;
         }
-        else $res = false;
+        $res = true;
       }
 
       $ret->success = $res;
@@ -264,6 +275,17 @@ class Api extends CI_Controller
   }
 
   /**
+   *  Check that we support the version of the client that is connecting
+   *
+   *  @return bool true if we support the client
+   */
+  protected function check_supported_client($version)
+  {
+    $res = $this->db->query('SELECT `value` FROM `config_properties` WHERE `key`="virtual_office_minimum_version";');
+    return $version >= $res->row()->value;
+  }
+
+  /**
    * Returns the version string for the lastest version of iNUTS
    *
    * @return JSON
@@ -271,18 +293,34 @@ class Api extends CI_Controller
   public function check_client_version()
   {
     $client_version = $this->input->post('version');
+    $updater_version = $this->input->post('UpdaterVersion');
+    if(empty($updater_version))
+    {
+      $updater_version = "00.000.0000.00000";
+    }
 
     $windows = 'Virtual Office Updater/Windows';
     $osx = 'Virtual Office Updater/Mac OS X';
 
-    if(substr($_SERVER['HTTP_USER_AGENT'], 0, strlen($windows)) == $windows) // Windows
+    $windows_design_studio = 'Virtual Design Studio Updater/Windows';
+    $osx_design_studio = 'Virtual Design Studio Updater/Mac OS X';
+
+    if(mb_substr($_SERVER['HTTP_USER_AGENT'], 0, mb_strlen($windows)) == $windows || mb_substr($_SERVER['HTTP_USER_AGENT'], 0, mb_strlen($windows_design_studio)) == $windows_design_studio) // Windows
       $bucket = 'windows';
-    else if(substr($_SERVER['HTTP_USER_AGENT'], 0, strlen($osx)) == $osx) // Mac OS X
+    else if(mb_substr($_SERVER['HTTP_USER_AGENT'], 0, mb_strlen($osx)) == $osx || mb_substr($_SERVER['HTTP_USER_AGENT'], 0, mb_strlen($osx_design_studio)) == $osx_design_studio) // Mac OS X
       $bucket = 'osx';
     else // X11 (Linux, BSD, Solaris, etc.) or non updater
       $bucket = 'x11';
 
-    $this->db->select('id')->where('updater_change > 0')->where('version > ', $client_version)->order_by('version', 'DESC')->limit(1);
+    $this->db->select('id')->where($bucket.'_updater_change > 0')->order_by('version', 'DESC')->limit(1);
+    if($updater_version > $client_version)
+    {
+      $this->db->where('version > ', $updater_version);
+    }
+    else
+    {
+      $this->db->where('version > ', $client_version);
+    }
     $query = $this->db->get('client_software_versions');
     $query = $query->result();
     if(count($query) > 0)
@@ -293,7 +331,15 @@ class Api extends CI_Controller
     else
       $updateUpdater = false;
 
-    $this->db->select('id')->where('force_reinstall > 0')->where('version > ', $client_version)->order_by('version', 'DESC')->limit(1);
+    $this->db->select('id')->where('force_reinstall > 0')->order_by('version', 'DESC')->limit(1);
+    if($updater_version > $client_version)
+    {
+      $this->db->where('version > ', $updater_version);
+    }
+    else
+    {
+      $this->db->where('version > ', $client_version);
+    }
     $query = $this->db->get('client_software_versions');
     $query = $query->result();
     if(count($query) > 0)
@@ -424,6 +470,7 @@ class Api extends CI_Controller
       return;
 
     $this->load->model( 'htw_user', 'user', true );
+    $this->load->helper('miniprofile');
     $this->user->readFromUsernameOrEmail($username);
 
     if(empty($this->user->user_name))
@@ -447,12 +494,12 @@ class Api extends CI_Controller
       echo '<link rel="canonical" href="'.site_url('profile').$username.'/" />';
       echo '</head>';
       echo '<body style="margin: 6px 6px 0 0;">';
-      echo $this->user->getMiniProfile($scalable_content, $earned, '_parent');
+      echo getMiniProfile($this->user, $scalable_content, $earned, '_parent');
       echo '</body>';
       echo '</html>';
     } else {
       // Expect to be inside a page on the HTW site, so just output a fragment. All required CSS must be loaded by the page doing the calling.
-      echo $this->user->getMiniProfile($scalable_content, $earned);
+      echo getMiniProfile($this->user, $scalable_content, $earned);
     }
   }
 
@@ -461,9 +508,10 @@ class Api extends CI_Controller
     if(empty($job_id))
       return;
     $this->load->model( 'job', 'job', true );
+    $this->load->helper('project_posting');
     $this->job->read($job_id);
     if(empty($this->job->title))
       return;
-    echo $this->job->getPosting();
+    echo getPosting($this->job->systemproject());
   }
 }

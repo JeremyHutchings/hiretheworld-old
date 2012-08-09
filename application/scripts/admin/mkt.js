@@ -29,6 +29,32 @@ $(document).ready(function() {
     });
   });
 
+  $('.download-images').click(function(ev){
+    ev.preventDefault();
+    var epid = $(this).attr("id");
+    var pid;
+    var arr = [];
+
+    if ($('input[name="'+epid+'"].dlcheckbox').is(':checked'))
+    {
+      $('.dlcheckbox').each(function() {
+        if ($(this).is(':checked'))
+        {
+          var pid = $(this).attr("name").substr(8);
+          arr.push($('input[name="entries-' + pid + '"]').val());
+        }
+      });
+      $('input[name="all"]').val(JSON.stringify(arr));
+      $('#all-items').submit();
+    }
+
+    else
+    {
+      $('form.'+epid).submit();
+    }
+
+  });
+
   $('select[name="niches_for_landing_page"]').live('change', function ()
   {
     window.location.href = $('#base_url').val() + 'admin/landing_pages/';

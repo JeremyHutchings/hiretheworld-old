@@ -88,7 +88,7 @@
   <? if( $this->auth_user->owns($project) and $project->ended() ): ?>
     <?
       $end_date = strtotime($project->end_date().' + 7 days');
-      $end_date = date('Y-m-d H:i:s',$end_date);
+      $end_date = dbtime($end_date);
       $date = diff( $end_date );
     ?>
     <? if (!$project->winnersSelected()): ?>

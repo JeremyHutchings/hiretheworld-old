@@ -14,21 +14,39 @@
     {
       $userfilter->readUserFilter($user->user_name, $filterName);
       $catList = json_decode($userfilter->subcategory_list_freelance, true);
-      foreach ($catList as $key => $value)
+
+      // catlist might not be valid anymore, so detect for it and continue
+      // if it's not valid
+      if (empty($catList))
       {
-        if($key==0)
+        continue;
+      }
+
+      foreach ($catList as $key => $value)
         {
-          foreach (array(1,4,5,6,8,25) as $cat)
+          if($key==0)
           {
-            $categoryObject->read($cat);
-            if(!isset($categories[$categoryObject->_html->name]['count']))
+            $fr_categories = $categoryObject->all(category::$_TYPES['category'], true);
+            foreach ($fr_categories as $fr_cat)
             {
-              $categories[$categoryObject->_html->name]['count']=0;
-              $categories[$categoryObject->_html->name]['url']= site_url('browse').url_title($categoryObject->_html->name) . "~(F{$categoryObject->id})";
-              $categories[$categoryObject->_html->name]['jobs']=array();
+              $cat = $fr_cat->id;
+              $categoryObject->read($cat);
+              if(!isset($categories[$categoryObject->_html->name]['count']))
+              {
+                $categories[$categoryObject->_html->name]['count']=0;
+                $categories[$categoryObject->_html->name]['url']= site_url('browse/projects/'.$categoryObject->category_url);
+                $categories[$categoryObject->_html->name]['jobs']=array();
+              }
             }
+            break;
           }
-          break;
+          $categoryObject->read($key);
+          if(!isset($categories[$categoryObject->_html->name]['count']))
+          {
+            $categories[$categoryObject->_html->name]['count']=0;
+            $categories[$categoryObject->_html->name]['url']= site_url('browse/projects/'.$categoryObject->category_url);
+            $categories[$categoryObject->_html->name]['jobs']=array();
+          }
         }
         $categoryObject->read($key);
         if(!isset($categories[$categoryObject->_html->name]['count']))
@@ -38,7 +56,6 @@
           $categories[$categoryObject->_html->name]['jobs']=array();
         }
       }
-    }
 
     $this->SystemLog->load($entry->data, true, true);
     $proj = $this->SystemLog->_logged_object;
@@ -69,22 +86,29 @@
       $proj_end_date = '';
       $budgetLabel = 'Budget';
 
-      $money = money($proj->project_total, true);
+      $budget = $proj->obj->budget == null ? 'Flexible' : money($proj->project_total, true);
+
+      // breadcrumbs->text might not be valid anymore because of the
+      // categories --> skills change
+      if (empty($breadcrumbs[1]->text))
+      {
+        continue;
+      }
 
       $categories[$breadcrumbs[1]->text]['count']+=1;
 
       if($proj->obj->project_get_featured())
       {
         $categories[$breadcrumbs[1]->text]['jobs'] = array_merge(array(
-        "<table><tr><td style=\"font-family: Arial, sans-serif\"><b><a href=\"$proj_url\" style=\"font-family: Arial, sans-serif\">{$proj->_html->project_name}</a> ($money{$proj_type_string}) </b></td><td bgcolor=\"#ffff00\" style=\"font-family: Arial, sans-serif\"><b>FEATURED</b></td></tr></table>
-        ".substr($proj->obj->description,0,150).(strlen($proj->obj->description)>150 ? '...' : '')." <a href=\"$proj_url\">(details)</a><br/><br/>
+        "<table><tr><td style=\"font-family: Arial, sans-serif\"><b><a href=\"$proj_url\" style=\"font-family: Arial, sans-serif\">{$proj->_html->project_name}</a> ($budget{$proj_type_string}) </b></td><td bgcolor=\"#ffff00\" style=\"font-family: Arial, sans-serif\"><b>FEATURED</b></td></tr></table>
+        ".mb_substr($proj->obj->description,0,150).(mb_strlen($proj->obj->description)>150 ? '...' : '')." <a href=\"$proj_url\">(details)</a><br/><br/>
         "), $categories[$breadcrumbs[1]->text]['jobs']);
       }
       else
       {
         $categories[$breadcrumbs[1]->text]['jobs'][]=
-        "<table><tr><td style=\"font-family: Arial, sans-serif\"><b><a href=\"$proj_url\" style=\"font-family: Arial, sans-serif\">{$proj->_html->project_name}</a> ($money{$proj_type_string}) </b></td></tr></table>
-        ".substr($proj->obj->description,0,150).(strlen($proj->obj->description)>150 ? '...' : '')." <a href=\"$proj_url\">(details)</a><br/><br/>
+        "<table><tr><td style=\"font-family: Arial, sans-serif\"><b><a href=\"$proj_url\" style=\"font-family: Arial, sans-serif\">{$proj->_html->project_name}</a> ($budget{$proj_type_string}) </b></td></tr></table>
+        ".mb_substr($proj->obj->description,0,150).(mb_strlen($proj->obj->description)>150 ? '...' : '')." <a href=\"$proj_url\">(details)</a><br/><br/>
         ";
       }
     }
@@ -100,6 +124,11 @@
 <? else: ?>
   <p>Hi <?= $user->user_name ?></p>
 <? endif ?>
+<? if( $process_frequency !== false ): ?>
+  <p>
+    <strong>Important: You haven't <a href="<?= site_url('users/login') ?>">logged into your HiretheWorld account</a> for a while. You will now be receiving these project summary emails <?= $process_frequency ?>. If you would like to go back to your original preference, all you would have to do is <a href="<?= site_url('users/login') ?>">log into your HiretheWorld account</a>.</strong>
+  </p>
+<? endif ?>
 <p>
   Here are the newest projects posted to HiretheWorld. <b>(that match your notification preferences)</b>
 </p>
@@ -107,11 +136,11 @@
 
 <? if($contestCount): ?>
   <p>
-    <b><a href="<?= site_url('browse/Design-Contests~(DESIGN)') ?>">Design Contests:</a></b> <?= money( round($prizeTotal, -2),true ) ?> available across <?= $contestCount ?> contests <?=($newContests!=0 ? "(".$newContests." new)" : "") ?>
+    <b><a href="<?= site_url('browse/projects/DESIGN') ?>">Design Contests:</a></b> <?= money( round($prizeTotal, -2),true ) ?> available across <?= $contestCount ?> contests <?=($newContests!=0 ? "(".$newContests." new)" : "") ?>
   </p>
 <? endif ?>
 <? if(count($categories)): ?>
-  <b><a href="<?= site_url('browse/Freelance-Jobs~(FREELANCE)') ?>">Open Projects:</a></b>
+  <b><a href="<?= site_url('browse/projects/FREELANCE') ?>">Open Projects:</a></b>
   <? foreach ($categories as $name => $category): ?>
     <?='<a href="'.$category['url'].'">'.$name.' ('.$category['count'].')</a>'.($name == end(array_keys($categories)) ? '<br/><br/>' : ' |') ?>
   <? endforeach ?>

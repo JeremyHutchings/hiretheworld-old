@@ -1,6 +1,11 @@
 var ajax_running = false;
 
 function updateView( data ) {
+  if (data.id && $('input[type="hidden"][name="id"]').length)
+  {
+    $('input[type="hidden"][name="id"]').val(data.id);
+  }
+
   if( data.file ) {
     fileAdder(data);
   }
@@ -76,7 +81,7 @@ function saveJob( params ) {
 
     ajax_running = true;
     if( showLoader )
-      $('#ajax-loader').modal({close:false, maxHeight:70, maxWidth:120});
+      $('#ajax-loader').modal({close: false ,containerCss: { maxHeight: 50, maxWidth: 50}});
 
     var budgetField = $('input[name="budget"]');
     if( budgetField.length > 0 ) {
@@ -92,8 +97,13 @@ function saveJob( params ) {
       unitnameField.val(unitnameGeneralField.val());
     }
 
+    if( $('#workload_unlimited').attr('checked') )
+    {
+      $('input[name="workload"]').val(0);
+    }
+
     // save disabled attribute
-    ($(':input[disabled]')).each(function() {
+    ($(':input[disabled]').not('.budget_general')).each(function() {
       $(this).data('old-disabled', $(this).attr('disabled'));
     });
 
@@ -105,10 +115,8 @@ function saveJob( params ) {
         if( data.response === true ) {
           updateView( data );
 
-          if (!$('#file_input_container').length) {
-            // only one file input per page
-            $('input[type="file"]').wrap('<div id="file_input_container"></div>');
-          }
+          // only one file input per page
+          $('input[type="file"').replaceWith( $('input[type="file"]').clone(true) );
 
           if (onSuccess) {
             onSuccess();
@@ -147,6 +155,12 @@ $(function() {
 
   setRequired();
 
+  if( $('input[name="step"]').val() == 1 )
+  {
+    pushEvent('Path to Hired');
+  }
+
+
   $('form#job-form').validate({
     rules: {
       budget_general: {
@@ -159,6 +173,10 @@ $(function() {
       interval: {
         min: 1,
         max: 1000
+      },
+      workload: {
+        min: 1,
+        max: 168
       },
       user_name: {
         remote: $('#base_url').val() + 'validate/username'
@@ -235,79 +253,16 @@ $(function() {
   // set up validation on the job form
   $('#job-form').validate();
 
-  $('#skills').chosen({add_new_options: true}).change( function()
+  $('#skills').chosen({add_new_options: true}).live('change', function()
   {
     saveJob();
   });
 
-  // setting up the smart dropdowns and skills autocomplete
-  $('select[name="category_id"]').change(function(ev) {
-    var category_id = $(this).val();
-
-    // If they pick Design ( category_id 25 ), then display the consider contest banner
-    if( category_id == 25 )
-    {
-      $('#consider-contest').show('fast');
-    }
-    else
-    {
-      $('#consider-contest').hide();
-    }
-
-    var sub_select  = $('select[name="subcategory_id"]');
-    sub_select.html('<option value="">Select a category first!</option>');
-    if (category_id) {
-      var url = $('#base_url').val()+'freelance/jobs/subCategories/'+category_id+'/';
-      $.getJSON(url,function(data) {
-        sub_select.html('');
-        for(var i=0; i< data.length; i++) {
-          var selected = '';
-          var selected_subcategory_id = $('input[name="selected_subcategory_id"]').val();
-          if(data[i].id == selected_subcategory_id)
-            selected = 'selected="selected"';
-          var option = $('<option value="'+data[i].id+'" '+selected+'>'+data[i].name+'</option>');
-          sub_select.append(option);
-        }
-      });
-
-      url = $('#base_url').val()+'freelance/jobs/categorySkills/'+category_id+'/';
-      $.getJSON(url,function(data) {
-        if(data.length)
-        {
-          // Rebuild the skills list
-          var added = new Array();
-          var selected = $('#skills').val() || new Array();
-          var job_skills = JSON.parse($('input[name="job_skills"]').val());
-
-          $('#skills').html('');
-          $.each(data, function(index, skill)
-          {
-            if( $.inArray(skill.name, added) <= -1 )
-            {
-              var is_selected = ($.inArray(skill.name, selected) > -1) ? 'selected="selected"' : '';
-              $('#skills').append('<option ' + is_selected + '>' + skill.name + '</option>');
-              added.push(skill.name);
-            }
-          });
-
-          // add any new skills we have
-          $.each(job_skills, function(index, skill)
-          {
-            if( $.inArray(skill, added) <= -1 )
-            {
-              $('#skills').append('<option selected="selected" >' + skill + '</option>');
-            }
-          });
-
-          // Notify chosen we have updated
-          $('#skills').trigger('liszt:updated');
-        }
-      });
-    } else {
-    }
+  // Select "limtited" workload if not selected
+  $('input[name="workload"]').keyup(function()
+  {
+    $(this).siblings('#workload_limited').attr('checked', true);
   });
-
-  $('select[name="category_id"]').change();
 
   // hiding advanced options and making it toggle on click
   $('#advanced_options_toggle').click(function(ev) {
@@ -336,6 +291,34 @@ $(function() {
     if( $(this).is(':checked') )
       $('input[name="estimated_start_date"]').val('(null)');
   });
+
+  $('#choose_job_type').change(function(ev) {
+    if ( $('#budget_general').is(':visible') && !($('#budget_general').is(':disabled')) ) {
+      $('#budget_general').valid();
+    }
+  });
+
+  function checkFlexible()
+  {
+    if( $('input[name="flexible"]:checked').val() == 'y' )
+    {
+      $('#budget_general').val('').attr('disabled', true);
+
+      // Remove any validation on the budget field
+      notsuck($('#budget_general'));
+    }
+    else
+    {
+      $('#budget_general').attr('disabled', false);
+    }
+  }
+
+  $('input[name="flexible"]').click(function()
+  {
+    checkFlexible();
+  });
+
+  checkFlexible();
 
   $('#choose').change(function(ev) {
     if( $(this).is(':checked') )
@@ -391,7 +374,9 @@ $(function() {
   // Every time something inside the job form changes, save the changes
   // unless there is a nosave class on the field
   $('input:not(.nosave, :hidden), textarea:not(.nosave, :hidden), select:not(.nosave, :hidden)', '#job-form').live('change', function(ev) {
-    saveJob();
+    if(!$(this).parent().hasClass('search-field')) {
+      saveJob();
+    }
   });
 
   // Adding validation for budget fields
@@ -422,6 +407,7 @@ $(function() {
         $('div.price').hide();
         list_element = $('li.job_type');
         pricing_text = 'budget?';
+        $('#budget_general').removeClass('required').qtip('destroy');
         break;
     }
 
@@ -481,13 +467,29 @@ $(function() {
   // or payment is successfully processed )
   $('#account-info .confirm').click( function(ev) {
     ev.preventDefault();
-    var registration_url = $('#base_url').val() + 'ajax/autoRegister/';
-    var payment_url = $('#base_url').val() + 'freelance/jobs/pay/' + $('input[name="id"]').val();
 
-    $('#ajax-loader').modal({close:false, maxHeight:70, maxWidth:120});
+    $('#ajax-loader').modal({close: false ,containerCss: { maxHeight: 50, maxWidth: 50}});
     if( $('#job-form').valid() )
     {
-      $('#job-form').ajaxSubmit(
+      submitRegistration();
+    }
+    else {
+      $.modal.close();
+    }
+  });
+
+  function submitRegistration()
+  {
+    var registration_url = $('#base_url').val() + 'ajax/autoRegister/';
+    if(ajax_running)
+    {
+      setTimeout(submitRegistration, 500);
+      return;
+    }
+
+    ajax_running = true;
+
+    $('#job-form').ajaxSubmit(
       {
         url: registration_url,
         dataType: 'json',
@@ -495,24 +497,28 @@ $(function() {
         {
           if( data.response === true )
           {
-            $('#job-form').get(0).setAttribute('action', payment_url);
-            $('#job-form').submit();
+           submitPayment();
           }
           else
           {
             $.modal.close();
+            ajax_running = false;
           }
         },
         error: function()
         {
           $.modal.close();
+          ajax_running = false;
         }
       });
-    }
-    else {
-      $.modal.close();
-    }
-  });
+  }
+
+  function submitPayment()
+  {
+    var payment_url = $('#base_url').val() + 'freelance/jobs/pay/' + $('input[name="id"]').val();
+    $('#job-form').get(0).setAttribute('action', payment_url);
+    $('#job-form').submit();
+  }
 
   // event handler for displaying the new cc info
   $('.pmi input[type="radio"]').click(function(ev) {

@@ -43,14 +43,6 @@ class Home extends CI_Controller {
         exit;
       }
 
-      if( $this->auth_user->hasRole('provider')
-       and !$this->auth_user->hasRole('client')
-       and $this->auth_user->mustSee('complete_subscription') )
-      {
-        $this->showFreelanceSubscription();
-        return;
-      }
-
       $this->session->unset_userdata('action', null);
 
       $this->load->model('fr_user', 'fr_user', true);
@@ -63,12 +55,13 @@ class Home extends CI_Controller {
       $this->load->model('assignment', 'assignment', true);
       $this->load->model('projectWinner', 'projectWinner', true);
       $this->load->model_only('Ledger');
+      $this->load->model('ad', 'ad', true);
 
       $data['jobs'] = array();
       $data['applications'] = array();
       $data['contests'] = array();
 
-      $data['now'] = date('Y-m-d H:i:s', now());
+      $data['now'] = dbtime(now());
 
       // Contests
       $data['cl_contests'] = $this->project->get(array('status' => array('Open', 'Wrap Up', 'Moderation', 'Draft'), 'owner_id' => $this->auth_user->id, 'deleted' => 0), array('end_date' => 'DESC'), 5);
@@ -82,6 +75,8 @@ class Home extends CI_Controller {
 
       $data['pr_jobs'] = $this->fr_user->jobsApplied( 'hired', 5 );
       $data['pr_applications'] = $this->fr_user->jobsApplied( 'open', 5 );
+      $data['announcements'] = $this->ad->get($this->auth_user);
+      $data['ad_location'] = Ad::$_LOCATION['dashboard'];
 
       $data['htw_user'] = $this->auth_user;
       $data['dt_user'] = $this->dt_user;
@@ -93,12 +88,24 @@ class Home extends CI_Controller {
       $data['jobObject'] = $this->job;
       $data['assignmentObject'] = $this->assignment;
 
-      if( !$this->auth_user->hasRole('provider') and !$this->auth_user->hasRole('client') )
+      // If they haven't seen the destiny page, show it.  Otherwise, go to dashboard.
+      if ( $this->auth_user->mustSee('destiny_page') && !$this->auth_user->hasRole('client') )
+      {
+        $this->load->model('category', 'category', true);
+        $this->category->readByName('Graphic Design');
+        $skills = $this->db->select('skills_and_subcategories.skill_url, skills_and_subcategories.name, (select count(*) from users_skills where skill_id = skills_and_subcategories.id) as skill_weight')->where('category_id', $this->category->id)->group_by('skills_and_subcategories.id')->order_by('skills_and_subcategories.display_order, skills_and_subcategories.name')->get('skills_and_subcategories')->result();
         $data['view'] = 'users/home-choose';
+        $data['assets'] = get_assets('users/home-choose');
+        $data['split_point'] = ceil(sizeof($skills) / 3);  //The amount of skills in each column.
+        $data['skills'] = array("Graphic Design" => $skills);
+      }
       else
-        $data['view'] = 'users/home';
+      {
 
-      $data['assets'] = get_assets('users/home');
+        $data['view'] = 'users/home';
+        $data['assets'] = get_assets('users/home');
+      }
+
       $data['page_title'] ='My Home';
       $data['page_description'] = '';
       $data['sidebar'] = '';
@@ -126,6 +133,30 @@ class Home extends CI_Controller {
     $data['view'] = 'users/home-freelance';
     $data['assets'] = get_assets('users/home-freelance');
     $data['page_title'] ='My Home';
+    $data['page_description'] = '';
+    $data['sidebar'] = '';
+
+    $this->load->view('includes/main', $data);
+  }
+
+  public function expPage($jobid = null, $application_id = null)
+  {
+    $data['view'] = '/users/expectations-page';
+    $data['assets'] = get_assets('users/expectations-page');
+    $data['job_id'] = '';
+    $data['application_id'] = '';
+
+    if (!empty($jobid))
+    {
+      $data['job_id'] = $jobid;
+    }
+
+    if (!empty($application_id))
+    {
+      $data['application_id'] = $application_id;
+    }
+
+    $data['page_title'] ='Expectations of HireTheWorld';
     $data['page_description'] = '';
     $data['sidebar'] = '';
 
@@ -213,7 +244,7 @@ class Home extends CI_Controller {
     $data['reply_to'] = $this->input->post('email_address');
     $data['view'] = 'emails/contact-us';
     $data['exclude_footer'] = true;
-
+    $data['email_type'] = 95;
     sendEmail($data, false);
     $this->session->set_usermsg(2, 'Your ticket has been submitted! We\'ll respond within 24 hours.');
 
@@ -246,6 +277,7 @@ class Home extends CI_Controller {
   {
     $this->load->model('job','job',true);
     $this->load->model(array('systemproject','userfilter'));
+    $this->load->helper('project_posting');
     $this->userfilter->defaultFilter('FREELANCE');
     $data['projects'] = $this->systemproject->loadJobsByFilter($this->userfilter,10);
     $data['jobObject'] = $this->job;
@@ -256,5 +288,22 @@ class Home extends CI_Controller {
     $data['page_description'] = 'Sign up as a freelancer on Hiretheworld and start working and earning immediately.';
 
     $this->load->view('includes/main', $data);
+  }
+
+  function quickNoteSubmit()
+  {
+    $this->load->helper('email');
+    $user = new stdClass();
+    $user->email_address = 'support@hiretheworld.com';
+    $data['user'] = $user;
+    $data['subject'] = "A Quick Note from our Learn More page!";
+    $data['message'] = $this->input->post('message');
+    $data['email'] = $this->input->post('email_address');
+    $data['from'] = $this->input->post('email_address');
+    $data['reply_to'] = $this->input->post('email_address');
+    $data['view'] = 'emails/quick-note';
+    $data['exclude_footer'] = true;
+    $data['email_type'] = 95;
+    sendEmail($data, false);
   }
 }

@@ -560,7 +560,8 @@ a.button.yellow
   color: #192029;
 }
 
-#profile #settings-link
+#profile #settings-link,
+#profile #country-link
 {
   color: inherit;
   text-decoration: none;

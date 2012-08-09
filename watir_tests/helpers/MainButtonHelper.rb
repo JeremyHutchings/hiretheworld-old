@@ -35,15 +35,12 @@ module MainButtonHelper
     load_link($timeout_length){ $b.goto $site + "/users/logout" }
   end
 
-  def wait_for_ajax
-    $b.div(:id, 'ajax-loader').wait_while_present
-  end
-
   def auto_complete element, value
     $b.text_field(:xpath => "//div[@id='" + element + "_chzn']/ul/li/input").click
     $b.text_field(:xpath => "//div[@id='" + element + "_chzn']/ul/li/input").set(value)
     sleep 0.5
-    $b.li(:xpath, "//div[@id='" + element + "_chzn']/div/ul/li[contains(@class,'highlighted')]").click
+    $b.li(:class, 'highlighted').wait_until_present
+    $b.li(:class, 'highlighted').click
   end
 
   def multiselect_selected element, value

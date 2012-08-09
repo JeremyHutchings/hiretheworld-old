@@ -36,7 +36,7 @@ class Blog_Integration extends CI_Controller {
       $data['jobs'] = $this->fr_user->recentJobs('active', true);
       $data['jobObject'] = $this->job;
 
-      $data['now'] = date('Y-m-d H:i:s', now());
+      $data['now'] = dbtime(now());
       $data['assignments'] = $this->fr_user->recentAssignments();
       $data['contests'] = $this->dt_user->recentProjects();
       $data['htw_user'] = $this->auth_user;
@@ -50,6 +50,17 @@ class Blog_Integration extends CI_Controller {
       $data['assets'] = get_assets('blog');
       $data['page_title'] ='My Home';
       $data['page_description'] = '';
+
+      if ($this->auth_user->hasRole('client') || !$this->auth_user->hasRole('provider'))
+      {
+        $data['user_type'] = 'none';
+      }
+
+      else
+      {
+        $data['user_type'] = 'designer';
+      }
+
     }
     else
     {
@@ -57,6 +68,7 @@ class Blog_Integration extends CI_Controller {
       $data['assets'] = get_assets('blog');
       $data['page_title'] ='Logo Design, Website Design and Other Custom Designs';
       $data['page_description'] = '';
+      $data['user_type'] = 'none';
     }
 
     $data['fb_config'] = config_item('facebook');
@@ -88,9 +100,11 @@ class Blog_Integration extends CI_Controller {
     $json->footer = $this->load->view('includes/bottom', $data, true);
     $json->css = $this->load->view('includes/css', $data, true);
     $json->js = $this->load->view('includes/basic_javascript', $data, true);
-    $json->social_js = $this->load->view('includes/social-widgets/init', $data, true);
+    $json->social_js_init = $this->load->view('includes/social-widgets/init', $data, true);
+    $json->social_js_render = $this->load->view('includes/social-widgets/render', $data, true);
     $json->social_buttons_vert = $this->load->view('includes/social-widgets/social-widget-vert', $data, true);
     $json->social_buttons_hor = $this->load->view('includes/social-widgets/social-widget-hor', $data, true);
+    $json->user_type = $data['user_type'];
 
     echo json_encode($json);
   }

@@ -66,10 +66,10 @@ class Invoice extends BaseModel
   //   5  -
   //   6  -
   //   7  -
-  //   8  -
-  //   9  -
-  //   A  -
-  //   B  -
+  //   8  - system.refund type
+  //   9  - system.refund type
+  //   A  - system.refund type
+  //   B  - system.refund type
   //   C  - unverified
   //   D  - unverified cleared
   //   E  - direct payment
@@ -123,6 +123,7 @@ class Invoice extends BaseModel
     'fr_autobill'             => 0x00000008,  // autobill
     'fr_autobill_review'      => 0x00000010,  // auto bill invoice in review period
     'fr_autobill_locked'      => 0x00000020,  // auto bill paid to the freelancer
+    'fr_autobill_overtime'    => 0x00000040,  // invoice is for autobilled overtime
 
     // freelance combined constants
     'fr_f_escrow'             => 0x02100001,  // freelancer created escrow request
@@ -134,6 +135,7 @@ class Invoice extends BaseModel
     'fr_posting_payment'      => 0x02200004,
     'fr_autobill_in_review'   => 0x02400018,  // system autobill pending
     'fr_autobill_paid'        => 0x02400028,  // system autobill released
+    'fr_autobill_ot_in_review'=> 0x02400058,  // system autobill pending
 
     // design contest constants
     'dc_payment'              => 0x00000001,
@@ -150,6 +152,8 @@ class Invoice extends BaseModel
     'sys_htwcredit'           => 0x00000002,
     'sys_htwdiscount'         => 0x00000004,
     'sys_refund'              => 0x00000008,
+    'sys_refund_dc'           => 0x00000100,
+    'sys_refund_fr'           => 0x00000200,
 
     // referral separated constants
     'referral_payment'        => 0x00000001,
@@ -252,7 +256,7 @@ class Invoice extends BaseModel
     }
 
     // need to join into the ledger to get payment method id
-    $data = $ci->db->select('invoices.*')->from($this->_table)->join('ledger', 'invoices.payment_transaction_id=ledger.transaction_id')->where('(invoices.action & ' . (self::$_ACTION['subsystem_payment'] | self::$_ACTION['pay_temp']) . ')=', self::$_ACTION['subsystem_payment'] | self::$_ACTION['pay_temp'])->where('ledger.payment_method_id', $payment_method_id)->get()->result();
+    $data = $ci->db->select('invoices.*')->from($this->_table)->join('ledger', 'invoices.payment_transaction_id=ledger.transaction_id')->where('(invoices.action & ' . (self::$_ACTION['enumeration_mask'] | self::$_ACTION['pay_temp']) . ')=', self::$_ACTION['subsystem_payment'] | self::$_ACTION['pay_temp'])->where('ledger.payment_method_id', $payment_method_id)->get()->result();
 
     if (count($data))
     {
@@ -294,7 +298,7 @@ class Invoice extends BaseModel
    */
   public function setCreated()
   {
-    $this->created = (empty($this->created)) ? date('Y-m-d H:i:s') : $this->created;
+    $this->created = (empty($this->created)) ? dbtime() : $this->created;
     return $this->created;
   }
 
@@ -307,8 +311,8 @@ class Invoice extends BaseModel
    */
   public function setModified()
   {
-    $ci = & get_instance();
-    $this->modified = date('Y-m-d H:i:s');
+    $ci = &get_instance();
+    $this->modified = dbtime();
     return $this->modified;
   }
 
@@ -328,7 +332,7 @@ class Invoice extends BaseModel
     // - amount for htw
     // - amount that goes into escrow
     // - tax
-    $ci = & get_instance();
+    $ci = &get_instance();
     $ci->load->library('operation');
     $amounts = $ci->operation->rawFRAmountParts($assignment, $raw_amount);
 
@@ -598,76 +602,179 @@ class Invoice extends BaseModel
   }
 
   /**
-   * get a list of all temporary invoices
+   * get total temp invoices in invoices_id
    *
    * So far, all the temporary invoices we're interested in have the
    * user_id in the secondary_user_id field (March 15, 2012).
    *
-   * @param integer project id
-   * @param bool
-   * @return array
+   * Return an object in amountParts format.
+   *
+   * @param integer
+   * @param array
+   * @return object
    */
-  public static function tempInvoices($user_id, $order_by_date = true)
+  public static function totalTempInvoices($user_id, $invoice_ids = null)
   {
     $self = new self;
     $ci = &get_instance();
 
-    $ci->db->where('secondary_user_id', $user_id);
-
-    $mask = self::$_ACTION['subsystem_payment'] | self::$_ACTION['pay_temp'];
-    $ci->db->where("action & $mask =", $mask);
-
-    if ($order_by_date)
+    if (is_numeric($invoice_ids))
     {
-      $ci->db->order_by('modified DESC, created DESC');
+      $invoice_ids = array($invoice_ids);
     }
 
-    return $ci->db->get($self->_table)->result();
-  }
-
-  /**
-   * get the total of all temporary invoices
-   *
-   * Return an array in amountParts format
-   *
-   * @param integer
-   * @return array
-   */
-  public static function totalTempInvoices($user_id)
-  {
-    $ci = &get_instance();
-    $ci->load->model_only('Ledger');
-    $invoice = $ci->load->model_temp('Invoice', true);
-
-    $amt_htw = 0;
-    $amt_freelancer = 0;
-    $amt_tax = 0;
-    $amt_total = 0;
-    $amt_raw = 0;
-
-    $data = self::tempInvoices($user_id, false);
-    foreach ($data as $row)
+    if ((!empty($invoice_ids)) && is_array($invoice_ids))
     {
-      $invoice->load($row);
-      if ($invoice->exists() && (!$invoice->isAction('flag_fail')))
-      {
-        $amt_htw += $invoice->amt_htw;
-        $amt_freelancer += $invoice->amt_freelancer;
-        $amt_tax += $invoice->amt_tax;
-        $amt_total += $invoice->amt_htw + $invoice->amt_tax + $invoice->amt_freelancer;
-        $amt_raw += $invoice->amt_htw + $invoice->amt_freelancer;
-      }
+      $ci->db->where_in('id', $invoice_ids);
+    }
 
+    $ci->db->where('secondary_user_id', $user_id);
+
+    $mask = self::$_ACTION['enumeration_mask'] | self::$_ACTION['pay_temp'] | self::$_ACTION['flag_fail'];
+    $ci->db->where("(action & $mask) =", self::$_ACTION['subsystem_payment'] | self::$_ACTION['pay_temp']);
+
+    $ci->db->select_sum('amt_htw');
+    $ci->db->select_sum('amt_freelancer');
+    $ci->db->select_sum('amt_tax');
+    $ci->db->select_sum('amt_total');
+
+    $row = $ci->db->get($self->_table)->row();
+    if (empty($row) || is_null($row->amt_total))
+    {
+      $ci->load->library('operation');
+      return $ci->operation->zeroAmountParts();
     }
 
     // build return object
     return
       (object)array(
-        'htw' => Ledger::roundExternal($amt_htw),
-        'freelancer' => Ledger::roundExternal($amt_freelancer),
-        'tax' => Ledger::roundExternal($amt_tax),
-        'total' => Ledger::roundExternal($amt_total),
-        'raw' => Ledger::roundExternal($amt_raw),
+        'htw' => Ledger::roundExternal($row->amt_htw),
+        'freelancer' => Ledger::roundExternal($row->amt_freelancer),
+        'tax' => Ledger::roundExternal($row->amt_tax),
+        'total' => Ledger::roundExternal($row->amt_total),
+        'raw' => Ledger::roundExternal($row->amt_htw + $row->amt_freelancer),
+      );
+  }
+
+  /**
+   * get total amount on unverified projects associated with invoices in
+   * invoice_ids
+   *
+   * If $project_type is not null, filter by project_type id.
+   *
+   * Return an object in amountParts format.
+   *
+   * @param integer
+   * @param array
+   * @return object
+   */
+  public static function totalUnverifiedProjects($user_id, $project_type = null, $invoice_ids = null)
+  {
+    $self = new self;
+    $ci = &get_instance();
+
+    if (empty($user_id))
+    {
+      $ci->db->where('project_owner_id IS NOT NULL');
+    }
+    else
+    {
+      $ci->db->where('project_owner_id', $user_id);
+    }
+
+    if (!empty($project_type))
+    {
+      $ci->db->where('project_type', $project_type);
+    }
+
+    if (is_numeric($invoice_ids))
+    {
+      $invoice_ids = array($invoice_ids);
+    }
+
+    if ((!empty($invoice_ids)) && is_array($invoice_ids))
+    {
+      $ci->db->where_in('id', $invoice_ids);
+    }
+
+    $ci->db->join('projects', "projects.project_id = {$self->_table}.project_id");
+    $ci->db->where('project_has_unverified_funds >', 0);
+
+    $mask = self::$_ACTION['flag_fail'];
+    $ci->db->where("(action & $mask) =", 0);
+
+    $ci->db->select_sum('amt_htw');
+    $ci->db->select_sum('amt_freelancer');
+    $ci->db->select_sum('amt_tax');
+    $ci->db->select_sum('amt_total');
+
+    $row = $ci->db->get($self->_table)->row();
+    if (empty($row) || is_null($row->amt_total))
+    {
+      $ci->load->library('operation');
+      return $ci->operation->zeroAmountParts();
+    }
+
+    // build return object
+    return
+      (object)array(
+        'htw' => Ledger::roundExternal($row->amt_htw),
+        'freelancer' => Ledger::roundExternal($row->amt_freelancer),
+        'tax' => Ledger::roundExternal($row->amt_tax),
+        'total' => Ledger::roundExternal($row->amt_total),
+        'raw' => Ledger::roundExternal($row->amt_htw + $row->amt_freelancer),
+      );
+  }
+
+  /**
+   * get the total of all queued invoices in invoice_ids
+   *
+   * Return an object in amountParts format.
+   *
+   * @param integer
+   * @param array
+   * @return object
+   */
+  public static function totalQueuedInvoices($user_id, $invoice_ids = null)
+  {
+    $self = new self;
+    $ci = &get_instance();
+
+    if (is_numeric($invoice_ids))
+    {
+      $invoice_ids = array($invoice_ids);
+    }
+
+    if ((!empty($invoice_ids)) && is_array($invoice_ids))
+    {
+      $ci->db->where_in('id', $invoice_ids);
+    }
+
+    $ci->db->where('secondary_user_id', $user_id);
+
+    $mask = self::$_ACTION['flag_unverified'] | self::$_ACTION['flag_unverified_cleared'] | self::$_ACTION['flag_fail'];
+    $ci->db->where("(action & $mask) =", self::$_ACTION['flag_unverified']);
+
+    $ci->db->select_sum('amt_htw');
+    $ci->db->select_sum('amt_freelancer');
+    $ci->db->select_sum('amt_tax');
+    $ci->db->select_sum('amt_total');
+
+    $row = $ci->db->get($self->_table)->row();
+    if (empty($row) || is_null($row->amt_total))
+    {
+      $ci->load->library('operation');
+      return $ci->operation->zeroAmountParts();
+    }
+
+    // build return object
+    return
+      (object)array(
+        'htw' => Ledger::roundExternal($row->amt_htw),
+        'freelancer' => Ledger::roundExternal($row->amt_freelancer),
+        'tax' => Ledger::roundExternal($row->amt_tax),
+        'total' => Ledger::roundExternal($row->amt_total),
+        'raw' => Ledger::roundExternal($row->amt_htw + $row->amt_freelancer),
       );
   }
 
@@ -1038,6 +1145,11 @@ class Invoice extends BaseModel
   /**
    * cancel transactions provided by transaction ids
    *
+   * This method should only be called on invoices that have NOT YET
+   * been completed, or else kissmetrics will get confused.  Use
+   * cancelByInvoiceId to manually cancel invoices and also create
+   * balancing reversed invoices.
+   *
    * @param array
    */
   public static function cancelByTransactionId($transaction_ids)
@@ -1057,6 +1169,89 @@ class Invoice extends BaseModel
   }
 
   /**
+   * cancel all transactions attached to invoice_ids
+   *
+   * Read in transaction_ids to abstract out invoice cancellation.  Also
+   * creates balancing reversed invoices for all invoices that are in
+   * the completed status, for kissmetrics support.  Invoices that are
+   * not in the completed status do not need to be reversed because
+   * kissmetrics will not have picked them up.
+   *
+   * If $force is true, then create reversed invoices even if the
+   * source invoice is not completed.
+   *
+   * If $balance is true, then also create balancing invoices.
+   *
+   * @param array
+   * @param boolean
+   */
+  public static function cancelByInvoiceId($invoice_ids, $force = false, $balance = true)
+  {
+    if (empty($invoice_ids))
+    {
+      return;
+    }
+
+    $ci = &get_instance();
+    $ci->load->model('ledger', 'ledger', true);
+
+    $txids = Ledger::listTransactionIds(false, false, false, false, false, false, $invoice_ids);
+    if (empty($txids) && (!$force))
+    {
+      return;
+    }
+
+    $count = Ledger::reverseTransactionIds($txids);
+    if ($count || $force)
+    {
+      if ($balance)
+      {
+        // also create balancing reversed invoices
+        $self = new self;
+        foreach ($invoice_ids as $invoice_id)
+        {
+          // don't negate twice
+          if ($self->readFirstRow(array('parent_invoice' => $invoice_id, '(status & ' . Ledger::$_STATUS['reversed'] . ') = ' => Ledger::$_STATUS['reversed'])))
+          {
+            continue;
+          }
+
+          if ($self->read($invoice_id) && ($force || ($self->status == Ledger::$_STATUS['completed'])))
+          {
+            $self->action |= self::$_ACTION['flag_fail'];
+            $self->status |= Ledger::$_STATUS['reversed'];
+            $self->parent_invoice = $self->id;
+            $self->id = '(null)'; // create a new invoice record
+
+            // negate all amount fields
+            $fields = array('amt_freelancer', 'amt_htw', 'amt_tax', 'amt_total', 'prj_subtotal', 'prj_total');
+            foreach ($fields as $field)
+            {
+              $self->$field *= -1;
+            }
+
+            $self->save();
+          }
+
+        }
+
+      }
+
+      // patch the invoices that were passed in
+      if (empty($txids) && ($force))
+      {
+        $ci->db->query('UPDATE invoices AS I SET I.action = I.action | 0x00008000, I.status = 2 WHERE I.id IN ('. join(',', $invoice_ids) .')');
+      }
+      elseif (!empty($txids))
+      {
+        $ci->db->query('UPDATE ledger AS L INNER JOIN invoices AS I ON L.invoice_id = I.id SET I.action = I.action | 0x00008000, I.status = 2 WHERE L.transaction_id IN ('. join(',', $txids) .')');
+      }
+
+    }
+
+  }
+
+  /**
    * unfail ratio parts invoices for a payment method id
    *
    * @param integer
@@ -1064,7 +1259,7 @@ class Invoice extends BaseModel
   public static function unfailRatioInvoices($payment_method_id)
   {
     $ci = &get_instance();
-    return $ci->db->set('invoices.action', '(invoices.action & ~' . self::$_ACTION['flag_fail'] . ')', false)->where('(invoices.action & ' . (self::$_ACTION['subsystem_payment'] | self::$_ACTION['pay_parts']) . ')=', self::$_ACTION['subsystem_payment'] | self::$_ACTION['pay_parts'])->where('ledger.payment_method_id', $payment_method_id)->update('invoices INNER JOIN ledger ON invoices.payment_transaction_id=ledger.transaction_id');
+    return $ci->db->set('invoices.action', '(invoices.action & ~' . self::$_ACTION['flag_fail'] . ')', false)->where('(invoices.action & ' . (self::$_ACTION['enumeration_mask'] | self::$_ACTION['pay_parts']) . ')=', self::$_ACTION['subsystem_payment'] | self::$_ACTION['pay_parts'])->where('ledger.payment_method_id', $payment_method_id)->update('invoices INNER JOIN ledger ON invoices.payment_transaction_id=ledger.transaction_id');
   }
 
   /**
@@ -1215,38 +1410,90 @@ class Invoice extends BaseModel
     $ci->load->model_only('Ledger');
 
     $status = (is_null($status)) ? Ledger::$_STATUS['completed'] : $status;
+    $mask = self::$_ACTION['enumeration_mask'] | self::$_ACTION['fr_payment'];
 
-    $results = $ci->db->where('project_id', $project_id)->where('status', $status)->where('(action & ' . self::$_ACTION['enumeration_mask'] . ') = ' . self::$_ACTION['subsystem_fr'])->where('(action & ' . self::$_ACTION['flag_fail'] . ') = 0')->get($invoice->_table)->result();
+    $ci->db->select_sum('amt_htw');
+    $ci->db->select_sum('amt_freelancer');
+    $ci->db->select_sum('amt_tax');
+    $ci->db->select_sum('amt_total');
 
-    $amt_htw = 0;
-    $amt_freelancer = 0;
-    $amt_tax = 0;
-    $amt_total = 0;
-    $amt_raw = 0;
+    $ci->db->where('project_id', $project_id);
+    $ci->db->where('status', $status);
+    $ci->db->where("(action & $mask) =", self::$_ACTION['subsystem_fr'] | self::$_ACTION['fr_payment']);
+    $ci->db->where('(action & ' . self::$_ACTION['flag_fail'] . ') = 0');
 
-    foreach ($results as $row)
+    $row = $ci->db->get($invoice->_table)->row();
+
+    if (empty($row) || is_null($row->amt_total))
     {
-      $invoice->load($row);
-
-      if ($invoice->isAction('fr_payment'))
-      {
-        $amt_htw += $invoice->amt_htw;
-        $amt_freelancer += $invoice->amt_freelancer;
-        $amt_tax += $invoice->amt_tax;
-        $amt_total += $invoice->amt_htw + $invoice->amt_tax + $invoice->amt_freelancer;
-        $amt_raw += $invoice->amt_htw + $invoice->amt_freelancer;
-      }
-
+      $ci->load->library('operation');
+      return $ci->operation->zeroAmountParts();
     }
 
     // build return object
     $cache[$index] =
       (object)array(
-        'htw' => Ledger::roundExternal($amt_htw),
-        'freelancer' => Ledger::roundExternal($amt_freelancer),
-        'tax' => Ledger::roundExternal($amt_tax),
-        'total' => Ledger::roundExternal($amt_total),
-        'raw' => Ledger::roundExternal($amt_raw),
+        'htw' => Ledger::roundExternal($row->amt_htw),
+        'freelancer' => Ledger::roundExternal($row->amt_freelancer),
+        'tax' => Ledger::roundExternal($row->amt_tax),
+        'total' => Ledger::roundExternal($row->amt_total),
+        'raw' => Ledger::roundExternal($row->amt_htw + $row->amt_freelancer),
+      );
+
+    return $cache[$index];
+  }
+
+  /**
+   * Gets refunded invoices for a project
+   *
+   * Return an array in amountParts format
+   *
+   * @param integer
+   * @return object
+   */
+  public static function getRefundAmounts($project_id, $status = null)
+  {
+    static $cache = array();
+    $index = "_refundamount_{$project_id}";
+    if (isset($cache[$index]))
+    {
+      return $cache[$index];
+    }
+
+    $invoice = new self;
+
+    $ci = &get_instance();
+    $ci->load->model_only('Ledger');
+
+    $status = (is_null($status)) ? Ledger::$_STATUS['completed'] : $status;
+    $mask = self::$_ACTION['enumeration_mask'] | self::$_ACTION['sys_refund'];
+
+    $ci->db->select_sum('amt_htw');
+    $ci->db->select_sum('amt_freelancer');
+    $ci->db->select_sum('amt_tax');
+    $ci->db->select_sum('amt_total');
+
+    $ci->db->where('project_id', $project_id);
+    $ci->db->where('status', $status);
+    $ci->db->where("(action & $mask) =", self::$_ACTION['subsystem_system'] | self::$_ACTION['sys_refund'] );
+    $ci->db->where('(action & ' . self::$_ACTION['flag_fail'] . ') = 0');
+
+    $row = $ci->db->get($invoice->_table)->row();
+
+    if (empty($row) || is_null($row->amt_total))
+    {
+      $ci->load->library('operation');
+      return $ci->operation->zeroAmountParts();
+    }
+
+    // build return object
+    $cache[$index] =
+      (object)array(
+        'htw' => Ledger::roundExternal($row->amt_htw),
+        'freelancer' => Ledger::roundExternal($row->amt_freelancer),
+        'tax' => Ledger::roundExternal($row->amt_tax),
+        'total' => Ledger::roundExternal($row->amt_total),
+        'raw' => Ledger::roundExternal($row->amt_htw + $row->amt_freelancer),
       );
 
     return $cache[$index];

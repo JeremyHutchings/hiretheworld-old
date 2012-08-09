@@ -50,6 +50,12 @@ class Contract extends BaseModel
   public $cover_letter;
 
   /**
+   * @var {datetime} date the application was submitted
+   * @access  public
+   */
+  public $application_date;
+
+  /**
    * @var {string} employer's invitation message
    * @access public
    */
@@ -98,7 +104,8 @@ class Contract extends BaseModel
     'hired'          => 9,  // Job offer was accepted, contract started
     'completed'      => 10, // The contract is completed. A freelancer needs to provide feedback
     'finalized'      => 11,  // Feedback is provided by both sides
-    'invitation_declined' => 12 // Freelancer declined the invitation
+    'invitation_declined' => 12, // Freelancer declined the invitation
+    'invited_draft' => 13 // The freelancer was invited and created a draft
   );
 
   static $_LOG_TYPES = array(
@@ -119,10 +126,12 @@ class Contract extends BaseModel
   // Map model's fields to API request's fields
   public static $_API_FIELDS = array(
     'fr_candidates.id'              => 'id',
+    'fr_candidates.job_id'          => 'job_id',
     'fr_candidates.provider_title'  => 'name',
     'fr_candidates.terms_id'        => 'terms_id',
     'fr_contract_terms.interval'    => 'update_interval',
-    'fr_contract_terms.project_timeline'    => 'project_timeline'
+    'fr_contract_terms.project_timeline'    => 'project_timeline',
+    'fr_contract_terms.workload'    => 'workload'
   );
 
   /**
@@ -186,14 +195,14 @@ class Contract extends BaseModel
    *
    * @return {boolean}
    */
-  public function apiGet( $user, $id = 0 )
+  public function apiGet( $user, $conditions = array() )
   {
     $userId = self::checkId($user);
     if( !$userId ) return array();
 
-    $this->db->join('fr_contract_terms', 'fr_candidates.id = fr_contract_terms.application_id');
-    $conditions = array('provider_id' => $userId);
-    if( $id ) $conditions['id'] = $id;
+    $this->db->join('fr_contract_terms', 'fr_candidates.terms_id = fr_contract_terms.id');
+    $condition = array('provider_id' => $userId);
+    $conditions = array_merge($conditions, $condition);
     $ret = $this->get($conditions, null, null, null, 'array', self::$_API_FIELDS);
 
     return $ret;
@@ -225,7 +234,7 @@ class Contract extends BaseModel
 
   public function logMessageList($messageType, $lastProcessed = null, $options = null)
   {
-    $ci = & get_instance();
+    $ci = &get_instance();
     $obj = $ci->load->model_temp('systemlog');
     $table = $obj->_table;
 
@@ -260,7 +269,7 @@ class Contract extends BaseModel
     if ( isset($conditions['status']) )
       $conditions['status'] = self::statusFilter($conditions['status']);
 
-    return parent::count( $conditions );
+    return parent::count( $conditions, null, true );
   }
 
   /**
@@ -325,7 +334,7 @@ class Contract extends BaseModel
    * @param  {string}  $side     which side of the contract {'all', 'freelacner', 'employer'}
    * @return {object}
    */
-  public function terms($revision = 0, $side = 'all')
+  public function terms($revision = 0, $side = 'all', $nonAutoOnly = false, $refresh = false)
   {
     $conditions = array();
 
@@ -338,11 +347,16 @@ class Contract extends BaseModel
       $conditions['user_id'] = $this->employer_id;
     }
 
+    if ($nonAutoOnly)
+    {
+      $conditions['auto'] = '0';
+    }
+
     $conditions['application_id'] = $this->id;
     $order_by = array('date'=>'DESC');
 
-    $index = $this->createIndex($conditions, $order_by, $revision, $side);
-    if( !isset( $this->_custom_vars[$index] ) )
+    $index = $this->createIndex($conditions, $order_by, $revision, $side, $nonAutoOnly);
+    if ($refresh || (!isset( $this->_custom_vars[$index])))
     {
       $this->db->where($conditions);
 
@@ -435,10 +449,10 @@ class Contract extends BaseModel
   {
     if( !$this->exists() ) return false;
     $name = '_assignment_for_'.$this->id;
-    $CI = &get_instance();
-    $CI->load->model('assignment', $name, true);
-    $CI->$name->read( array('application_id' => $this->id) );
-    return $CI->$name;
+    $ci = &get_instance();
+    $ci->load->model('assignment', $name, true);
+    $ci->$name->read( array('application_id' => $this->id) );
+    return $ci->$name;
   }
 
   /**
@@ -449,6 +463,12 @@ class Contract extends BaseModel
   public function previewCoverLetter()
   {
     return substr($this->cover_letter, 0, 300).' ...';
+  }
+
+  public function saveCoverLetter($coverletter)
+  {
+    $this->cover_letter = $coverletter;
+    $this->save();
   }
 
   /**
@@ -572,7 +592,7 @@ class Contract extends BaseModel
   {
     if( !$this->exists() ) return 'No activity';
 
-    $now = date('Y-m-d H:i:s');
+    $now = dbtime();
     if( $this->status == self::$_STATUS['hired'] )
     {
       $diff = diffToString(diff($now, $this->assignment()->start_date));
@@ -598,7 +618,7 @@ class Contract extends BaseModel
       elseif( $this->status == self::$_STATUS['withdrawn'] )
         return 'Withdrawn '.$diff;
 
-      elseif( ($this->status == self::$_STATUS['draft'] ) )
+      elseif( ($this->status == self::$_STATUS['draft'] ) || ($this->status == self::$_STATUS['invited_draft'] ) )
         return 'Draft';
 
       elseif( $this->status == self::$_STATUS['applied'] )
@@ -633,6 +653,7 @@ class Contract extends BaseModel
         $cur = self::$_STATUS[$cur];
 
       if( $this->status == $cur ) return true;
+      if($cur == self::$_STATUS['draft'] && $this->status == self::$_STATUS['invited_draft']) return true;
     }
 
     return false;
@@ -710,7 +731,7 @@ class Contract extends BaseModel
 
     if( $this->provider_id ==  $userId )
       return ($this->status != self::$_STATUS['withdrawn']
-          and $this->status != self::$_STATUS['applied']
+          and (($this->status != self::$_STATUS['applied']) or ($this->terms(0, 'employer', true)->exists()))
           and $this->status != self::$_STATUS['rejected']);
     else
       return false;
@@ -736,7 +757,7 @@ class Contract extends BaseModel
     $index = '_application_files_'.$this->id;
     if( !isset( $this->_custom_vars[$index] ) )
     {
-      $ci = & get_instance();
+      $ci = &get_instance();
       $ci->load->model('file');
       if( $this->exists() )
         $this->_custom_vars[$index] = $ci->file->get( array('source_id'=>$this->id, 'type'=>$ci->file->type('fjaf')->id, 'deleted'=>0) );
@@ -744,6 +765,30 @@ class Contract extends BaseModel
         $this->_custom_vars[$index] = array();
     }
     return $this->_custom_vars[$index];
+  }
+
+  /**
+   * returns files related to cover letters (or the first comment on an application).
+   */
+  public function coverLetterFiles()
+  {
+    $arr = array();
+
+    if ($this->exists())
+    {
+      $ci = &get_instance();
+      $comment = $ci->load->model_temp('comment');
+
+      $comments = $comment->application($this, array('comments.date'=>'desc'), array('comments.user_id'=> $this->auth_user->id), 1);
+
+      if(count($comments) > 0)
+      {
+        $comment->load($comments[0]);
+        $arr = $comment->files();
+      }
+    }
+
+    return $arr;
   }
 
   /**
@@ -782,22 +827,31 @@ class Contract extends BaseModel
    */
   public function saveDraft($jobId, $user, $coverLetter, $terms)
   {
+    if( empty($jobId) )
+      return false;
+
     if( is_object($user) ) $userId = $user->getPK();
     else $userId = $user;
+
+    if( empty($userId) )
+      return false;
 
     // We don't support multiple applications for the same contractor for now,
     // so whenever a new application  is created, if there is a previous
     // application for the same user and the same job,  we use that one
     // and rewrite it's content.
     $currentApplication = $this->db->where( array('provider_id' => $userId, 'job_id' => $jobId) )->get($this->_table);
-    if( $currentApplication->num_rows() == 1 )
-      $this->read($currentApplication->row()->id);
+    if( $currentApplication->num_rows >= 1 )
+    {
+      $app_id = $currentApplication->row()->id;
+      $this->read($app_id);
+    }
 
     // IDs should be set explicitly. No real reason, though... Just in case
     $this->job_id = $jobId;
     $this->provider_id = $userId;
     $this->cover_letter = $coverLetter;
-    $this->status = self::$_STATUS['draft'];
+    $this->setStatusDraft();
     $this->save();
 
     // If this is the first time saving the terms
@@ -810,7 +864,7 @@ class Contract extends BaseModel
         'bid'             => $job->budget,
         'upfront_payment' => $terms['upfront_payment'], // employer does not set an upfront payment value
         'delivery'        => $job->duration,
-        'expiry_date'     => date('Y-m-d H:i:s', strtotime('+10 years')),
+        'expiry_date'     => dbtime(strtotime('+10 years')),
         'interval'        => $job->interval,
         'job_type'        => $job->type,
         'workload'        => $job->workload,
@@ -825,18 +879,20 @@ class Contract extends BaseModel
     // If any contract terms were proposed - save them.
     // This will also save current record once again.
     $terms['user_id'] = $userId;
+    $terms['auto'] = 0;
     if( count($terms) > 0 ) $this->changeTerms($terms);
 
     return $this;
   } // saveDraft
 
   /**
-   * sets the application status to 'applied'.
+   * Sets the application status to 'applied'.
    * Subscribes the applicant to clarification board notification emails for this job.
    */
   public function apply()
   {
     $this->status = self::$_STATUS['applied'];
+    $this->application_date = dbtime();
     $this->save();
 
     // Trigger the 'new applicant' event
@@ -903,6 +959,15 @@ class Contract extends BaseModel
   {
     if( !$this->is('hired') and !$this->is('pending') and !$this->is('completed') and !$this->is('finalized') )
       $this->status = self::$_STATUS['interviewing'];
+    $this->save();
+  }
+
+  /**
+   * Will update the activity date of the application. Only calls the save function
+   * because the save is overwritten and updates the dates.
+   */
+  public function saveActivity()
+  {
     $this->save();
   }
 
@@ -990,7 +1055,7 @@ class Contract extends BaseModel
     $assignment->job_id = $this->job_id;
     $assignment->provider_id = $this->provider_id;
     $assignment->application_id = $this->id;
-    $assignment->start_date = date('Y-m-d H:i:s');
+    $assignment->start_date = dbtime();
     $assignment->end_date = null;
     $assignment->save();
   }
@@ -1015,6 +1080,20 @@ class Contract extends BaseModel
     $this->save();
   }
 
+  // Set the status as draft.
+  public function setStatusDraft()
+  {
+    if($this->status == self::$_STATUS['invited'] || $this->status == self::$_STATUS['invited_draft'])
+    {
+      $this->status = self::$_STATUS['invited_draft'];
+    }
+    else
+    {
+      $this->status = self::$_STATUS['draft'];
+    }
+    $this->save();
+  }
+
   /**
    * Passes the save call up to parent::save().
    *
@@ -1028,7 +1107,7 @@ class Contract extends BaseModel
   public function save()
   {
     // Last activity date is now
-    $this->activity_date = date('Y-m-d H:i:s');
+    $this->activity_date = dbtime();
 
     $this->employer_id = $this->job()->owner_id;
 
@@ -1038,9 +1117,9 @@ class Contract extends BaseModel
     // update SystemProject model whenever the candidate model changes
     $entries = $this->count( array('job_id' => $this->job_id, 'status' => 'active') );
 
-    $CI = & get_instance();
-    $CI->load->model_only('SystemProject');
-    SystemProject::update_job_entries($CI->config->item('sites')->freelance, $this->job_id, $entries);
+    $ci = &get_instance();
+    $ci->load->model_only('SystemProject');
+    SystemProject::update_job_entries($ci->config->item('sites')->freelance, $this->job_id, $entries);
 
     return $ret;
   }

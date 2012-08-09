@@ -153,6 +153,12 @@
   background: #f9cedc;
 }
 
+#content.negotiation .workload_hours
+{
+  width: 25px;
+  margin: 0 5px;
+}
+
 #content.negotiation .term-title
 {
   float: left;
@@ -265,4 +271,26 @@
 #content.negotiation .valign-bottom
 {
   vertical-align: bottom;
+}
+
+#content.negotiation #cover_letter {
+  width: 320px;
+  max-width: 320px;
+  margin-bottom: 3px;
+}
+
+#content.negotiation label {
+  font-weight: normal;
+}
+
+div #player, div #fancybox-outer{
+  width: 640px;
+  height: 360px;
+}
+
+/** Applying to a job **/
+#content #brief .employer-payment-fact
+{
+  padding-right: 5px; 
+  vertical-align: middle;
 }

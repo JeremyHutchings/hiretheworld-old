@@ -1,4 +1,4 @@
-<?php  if ( ! defined('BASEPATH')) exit('No direct script access allowed');
+<?php if (!defined('BASEPATH')) exit('No direct script access allowed');
 
   function sendEmail($data, $bcc = TRUE)
   {
@@ -52,19 +52,27 @@
 
     $ci->email->subject($data['subject']);
     $ci->email->message( $ci->load->view('emails/email',$data,true) );
-    if (array_key_exists('attachment', $data)) $ci->email->attach($data['attachment']);
-      $ci->email->send();
+    if (array_key_exists('attachment', $data))
+    {
+      $ci->email->attach($data['attachment']);
+    }
+
+    $ci->email->send();
+    $user = $ci->load->model_temp('htw_user', true);
+    $user->read( array('email_address'=>$email_to) );
+    if( $user->exists() )
+      $ci->db->insert('outgoing_emails', array('email_type'=>$data['email_type'], 'subject'=>$data['subject'], 'receiver_email'=>$email_to, 'user_id'=>$user->id, 'date_sent'=>dbtime()));
   }
 
   function sendMassEmail($view, $data)
   {
-    $ci = & get_instance();
+    $ci = &get_instance();
 
     $data['view'] = $view;
 
     $emails = array();
 
-    $email['modified'] = date('Y-m-d H:i:s');
+    $email['modified'] = dbtime();
     $email['subject'] = $data['subject'];
     $email['body'] = $ci->load->view('emails/email', $data, true);
 
@@ -97,6 +105,7 @@
 
     $blank_recipient_count = 0;
     $recipients = (is_array($data['recipients'])) ? $data['recipients'] : explode(',', $data['recipients']);
+    $user = $ci->load->model_temp('htw_user', true);
     foreach ($recipients as $email_address)
     {
       $email['to'] = trim($email_address);
@@ -113,6 +122,12 @@
       }
 
       $emails[] = $email;
+
+      // Log in the database that this email went out
+      $user->clear();
+      $user->read( array('email_address'=>$email['to']) );
+      if( $user->exists() )
+        $ci->db->insert('outgoing_emails', array('email_type'=>$data['email_type'], 'subject'=>$email['subject'], 'receiver_email'=>$email['to'], 'user_id'=>$user->id, 'date_sent'=>dbtime()));
     }
 
     if (count($emails) && $blank_recipient_count)
@@ -130,9 +145,11 @@
   function sendCronEmail($subject = '', $processed_subscriptions = 1)
   {
     $data['processed_objects'] = $processed_subscriptions;
+    $data['user']->email_address = new stdClass;
     $data['user']->email_address = (ENVIRONMENT == 'production' ? 'crons@hiretheworld.com' : 'htwcrons@mailinator.com');
     $data['view'] = 'emails/admin/cron-completed';
     $data['subject'] = $subject.' Cron Completed';
+    $data['email_type'] = 129;
     sendEmail($data, false);
   }
 ?>

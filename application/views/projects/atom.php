@@ -22,7 +22,7 @@
       $breadcrumbStr = '';
       foreach ($breadcrumbs as $breadcrumb)
       {
-        $url = site_url('browse/' . $breadcrumb->auto);
+        $url = site_url('browse/projects/' . $breadcrumb->url);
 
         $breadcrumbStr .= ($breadcrumbStr != '') ? ' &#187; ' : '';
         $breadcrumbStr .= "<a href=\"$url\">{$breadcrumb->text}</a>";
@@ -37,8 +37,7 @@
       <summary type="xhtml" xml:lang="en">
         <div class="article" xmlns="http://www.w3.org/1999/xhtml">
           <strong>Project Terms</strong>: <?= $proj->obj->_xml->terms() ?><br />
-          <strong>Project Category</strong>: <?= $proj->obj->subcategory()->category()->_xml->name ?><br />
-          <strong>Project Subcategory</strong>: <?= $proj->obj->subcategory()->_xml->name ?><br />
+          <strong>Project Category</strong>: <?= $proj->obj->category()->_xml->name ?><br />
           <strong>Project Description</strong>: <?= nl2br($proj->obj->_xml->description) ?><br /><br />
           <?= $breadcrumbStr ?>
         </div>

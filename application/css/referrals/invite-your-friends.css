@@ -103,7 +103,7 @@
 
 #invite-friends .share .side-table.empty {
   background:#fff;
-  height:630px;
+  height:650px;
 }
 
 #invite-friends .share .bottom {
@@ -147,7 +147,7 @@
 #invite-friends .share .bottom .right-side {
   background:#fff;
   padding: 20px 0 10px 10px;
-  height:620px;
+  height:650px;
   border: 1px transparent;
   -webkit-border-top-right-radius: 5px;
   -moz-border-top-right-radius: 5px;

@@ -10,7 +10,7 @@
             <div class="span-3 last">
                 <p class="first">1-888-771-9675</p><br />
                 <p class="second">9am - 5pm PST</p>
-            </div>  
+            </div>
         </div>
       </div>
     </div>
@@ -56,9 +56,9 @@
         </div>
       </form>
     </div>
-    <footer class='span-21 powered_by'>
+    <div class='span-21 powered_by'>
       <a href="http://www.zendesk.com?source=dropbox" target="_new">Help Desk Software</a>
       by Zendesk
-    </footer>
+    </div>
   </div>
 </div>

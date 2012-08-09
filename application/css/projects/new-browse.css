@@ -1,0 +1,207 @@
+#browse h1 {
+  color: 
+  black;
+  font: bold 24px/30px Arial;
+  font-size: 13pt;
+  margin: 0 0 10px 15px;
+}
+
+#browse .portalContent .filters .filterHead {
+  font: bold 18px/30px Arial;
+  color:black;
+  margin: 0;
+  background: url('/application/images/navigation/nav-profile-active.png') right center no-repeat;
+  cursor: pointer;
+}
+
+#browse .portalContent .filters .filterHead.up {
+  background: url('/application/images/navigation/nav-profile-active-up.png') right no-repeat;
+}
+
+#browse .portalContent {
+  padding-bottom: 0;
+}
+
+#browse .portalHeader .match-skills {
+  position: absolute;
+  background: url('/application/images/buttons/match-skills.png') no-repeat;
+  width: 86px;
+  height: 30px;
+  right:10px;
+  top:-6px;
+}
+
+#browse .portalHeader .match-skills:hover {
+  background: url('/application/images/buttons/match-skills-hover.png') no-repeat;
+}
+
+#browse .portalHeader {
+  background: #E5E6E6;
+  position: relative;
+}
+
+#browse .portalHeader h3 {
+  color: black;
+  font: bold 24px/30px Arial;
+  font-size: 13pt;
+  margin: 0 0 10px 15px;
+}
+
+#browse .portalContent .filters h3 {
+  font: bold 14px/28px Arial;
+  margin: 0;
+}
+
+#browse .stars {
+  float:right;
+  padding-top: 7px;
+}
+
+#browse .filter {
+  margin-bottom:20px;
+  padding-top: 0;
+}
+
+#browse div.slider {
+  margin:10px;
+}
+
+#browse .skills-select,
+#browse .contest-type-select {
+  margin-left:20px;
+}
+
+#browse label.category-label,
+#browse label.contest-type-label {
+  font-weight: normal;
+}
+
+#browse .pagination {
+  margin-bottom: 10px;
+}
+
+#browse .cta-widget img.avatar {
+  float: left;
+  border: 1px solid #ccc;
+  padding: 4px;
+  margin: 0 1em 0 0;
+
+  -webkit-box-shadow: 3px 3px 8px rgba(50, 50, 50, 0.36);
+  -moz-box-shadow:    3px 3px 8px rgba(50, 50, 50, 0.36);
+  box-shadow:         3px 3px 8px rgba(50, 50, 50, 0.36);
+}
+
+#browse .cta-widget p {
+  font-size: 1.3em;
+  margin-bottom: 0;
+  line-height: 18px;
+}
+
+#browse .cta-widget h4 {
+  font-size: 1.9em;
+  margin: 0 auto 0.5em auto;
+  font-weight: normal;
+  /*text-align: center;*/
+}
+#content .cta-widget .button-container {
+  margin: 1em auto;
+}
+
+#browse .cta-widget .divider {
+  line-height: 150px;
+  border-left: 1px solid #ccc;
+}
+
+#browse .cta-widget .divider span {
+  background-color: #f5f7f6;
+  margin-left: -1.5em;
+  padding: 0.5em 1em;
+
+  font-size: 2em;
+  color: #ccc;
+  font-family: 'Gochi Hand', cursive;
+  font-weight: bold;
+}
+
+#browse #filters-sidebar {
+  margin-left:10px;
+}
+
+#browse .top-controls {
+  margin-bottom:10px;
+}
+
+/* for old filter compatibility */
+
+#browse .filter-form .action-right {
+  margin-top: 30px;
+}
+
+.user-filter-icon-divider
+{
+  display: block;
+  float: left;
+  height: 16px;
+  font-size: 12px;
+  padding: 2px 6px 2px 6px;
+}
+.user-filter-pencil-icon-placeholder
+{
+  display: block;
+  float: left;
+  background: url('/application/images/icon/pencil.png') no-repeat;
+  width: 12px;
+  height: 16px;
+  padding-top: 2px;
+}
+.user-filter-delete-icon-placeholder
+{
+  display: block;
+  float: left;
+  background: url('/application/images/icon/list-item-delete.png') no-repeat;
+  background-position:center;
+  width: 12px;
+  height: 16px;
+  padding-top: 2px;
+}
+.user-filter-email-icon-placeholder
+{
+  display: block;
+  float: left;
+  width: 93px;
+  height: 16px;
+  padding-top: 2px;
+}
+.user-filter-email-icon-placeholder .email-text
+{
+  display:block;
+}
+.email-on
+{
+  background: url('/application/images/icon/list-item-email.png') no-repeat;
+  background-position:right;
+}
+.email-off
+{
+  background: url('/application/images/icon/list-item-email-off.png') no-repeat;
+  background-position:right;
+}
+img.sub-icon
+{
+  margin-right: 5px;
+  vertical-align:middle;
+}
+
+#default-filters h4,
+#user-filters h4 {
+  margin-bottom: 8px;
+  color: #555555;
+}
+#user-filters h4 {
+  margin-top: 40px;
+}
+#default-filters span,
+#user-filters span
+{
+  margin-bottom: 5px;
+}

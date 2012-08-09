@@ -112,7 +112,7 @@ class Admin extends CI_Controller {
     {
       $start_date = strtotime($start_date);
     }
-    $start_date = date('Y-m-d H:i:s', strtotime('midnight', $start_date));
+    $start_date = dbtime(strtotime('midnight', $start_date));
 
     if( is_null($end_date) )
     {
@@ -122,7 +122,7 @@ class Admin extends CI_Controller {
     {
       $end_date = strtotime($end_date);
     }
-    $end_date = date('Y-m-d H:i:s', strtotime('23:59:59', $end_date));
+    $end_date = dbtime(strtotime('23:59:59', $end_date));
 
     return (object)array(
       'start_date' => $start_date,
@@ -179,16 +179,59 @@ class Admin extends CI_Controller {
     ")->result();
 
     $repeat_employers = $this->db->query("
-      select  date_format(e1.date, '{$period->SQLkeyFormat}') array_key, count(distinct e1.user_id) cnt
-        from reports_employers e1, reports_employers e2
-       WHERE e1.user_id = e2.user_id
-         and date(e1.date) >= '{$dates->start_date}' and date(e1.date) <= '{$dates->end_date}'
-         and (
-          ( MONTH(date(e2.date)) < MONTH(date(e1.date)) AND YEAR(date(e2.date)) = YEAR(date(e1.date)) )
-          OR YEAR(date(e2.date)) < YEAR(date(e1.date))
-         )
-       GROUP BY date_format(e1.date, '{$period->SQLkeyFormat}') ASC
-    ")->result();
+      select date_format(l.modified, '{$period->SQLkeyFormat}') array_key, count(distinct l.user_id) cnt
+        from ledger l
+      where l.credit = 0
+        and l.status = 1
+        and l.type IN (0, 16)
+        and (l.x_user_id is null or l.user_id != l.x_user_id) and l.x_project_id is not null
+        and l.user_id IS NOT NULL
+        and (l.attr & 32768 = 0)
+        and date(l.modified) >= '{$dates->start_date}' and date(l.modified) <= '{$dates->end_date}'
+        and exists
+        (
+          select l2.user_id
+          from ledger l2
+          where l2.credit = 0
+            and l2.status = 1
+            and l2.type IN (0, 16)
+            and (l2.x_user_id is null or l2.user_id!=l2.x_user_id) and l2.x_project_id is not null
+            and l2.user_id IS NOT NULL
+            and l2.user_id = l.user_id
+            and (l2.attr & 32768 = 0)
+            and date_format(l2.modified, '{$period->SQLkeyFormat}') < date_format(l.modified, '{$period->SQLkeyFormat}')
+        )
+        GROUP BY array_key ASC
+     ")->result();
+
+    $repeat_employers_freelance = $this->db->query("
+      select date_format(l.modified, '{$period->SQLkeyFormat}') array_key, count(distinct l.user_id) cnt
+        from ledger l
+        join projects p on p.project_id = l.project_id
+      where l.credit = 0
+        and l.status = 1
+        and l.type IN (0, 16)
+        and (l.x_user_id is null or l.user_id != l.x_user_id) and l.x_project_id is not null
+        and l.user_id IS NOT NULL
+        and (l.attr & 32768 = 0)
+        and date(l.modified) >= '{$dates->start_date}' and date(l.modified) <= '{$dates->end_date}'
+        and p.project_type IN (3,101)
+        and p.project_fraud = 0
+        and exists
+        (
+          select l2.user_id
+          from ledger l2
+          where l2.credit = 0
+            and l2.status = 1
+            and l2.type IN (0, 16)
+            and (l2.x_user_id is null or l2.user_id!=l2.x_user_id) and l2.x_project_id is not null
+            and l2.user_id IS NOT NULL
+            and l2.user_id = l.user_id
+            and (l2.attr & 32768 = 0)
+            and date_format(l2.modified, '{$period->SQLkeyFormat}') < date_format(l.modified, '{$period->SQLkeyFormat}')
+        )
+        GROUP BY array_key ASC
+     ")->result();
 
     $new_inactive_employers = $this->db->query("
       SELECT date_format(date, '{$period->SQLkeyFormat}') array_key, count(*) cnt
@@ -280,14 +323,26 @@ class Admin extends CI_Controller {
 
     $total_spend = $this->db->query("
       select date_format(l.modified, '{$period->SQLkeyFormat}') array_key,
-             sum(if(type in (1024, 1040, 1056), l.debit, 0)) htw, sum(l.debit) total
-        from ledger l, projects p
-       where l.project_id IS NOT NULL
-         and l.credit = 0
+             sum(if(type in (1024, 1040, 1056), (l.debit - l.credit) , 0)) htw, sum( l.debit - l.credit ) total
+        from ledger l
+        join projects p on p.project_id = l.project_id
+        join invoices inv on inv.id = l.invoice_id
+       where
+         (
+           (
+             l.credit = 0
+             and ((attr = 4 and l.project_id=l.x_project_id and l.user_id=l.x_user_id)
+             or ((x_user_id is null or l.user_id != l.x_user_id) and x_project_id is not null))
+           )
+           or
+           (
+             inv.action & 0xff000108 = 0x7d000108
+             and l.x_user_id IS NULL
+           )
+         )
+
+         and p.project_fraud = 0
          and l.status = 1
-         and p.project_id = l.project_id
-         and ((attr = 4 and l.project_id=l.x_project_id and l.user_id=l.x_user_id)
-           or ((x_user_id is null or user_id!=x_user_id) and x_project_id is not null))
          and (attr & 32768 = 0)
          and date(l.modified) >= '{$dates->start_date}'
          and date(l.modified) <= '{$dates->end_date}'
@@ -307,6 +362,7 @@ class Admin extends CI_Controller {
     $data['active_employers'] = $active_employers;
     $data['new_employers'] = $new_employers;
     $data['repeat_employers'] = $repeat_employers;
+    $data['repeat_employers_freelance'] = $repeat_employers_freelance;
     $data['new_inactive_employers'] = $new_inactive_employers;
 
     $data['start_employer_count'] = $start_employer_count;
@@ -564,12 +620,12 @@ class Admin extends CI_Controller {
       $contest_types[$type->id] = $type->name;
     }
 
-    $this->load->model('subcategory', 'subcategory', true);
-    $subcategories = $this->subcategory->get();
+    $this->load->model('category', 'category', true);
+    $categories = $this->category->get();
     $job_types = array();
-    foreach($subcategories as $subcategory)
+    foreach($categories as $category)
     {
-      $job_types[$subcategory->id] = $subcategory->name;
+      $job_types[$category->id] = $category->name;
     }
 
     $data['contest_types'] = $contest_types;
@@ -939,11 +995,14 @@ class Admin extends CI_Controller {
   } // designContests
 
   /**
-   * campaigns
+   * Campaigns Management page: Campaigns summary report with options to add/edit/expire campaigns.
    *
-   * campaigns management page: campaigns summary report with options to add/edit/expire campaigns
+   * @param  date    $startDate   Start of the date range for the summary campaigns list
+   * @param  date    $endDate     End of the date range for the summary campaigns list
+   * @param  boolean $all         Show all campaigns, including expired ones
+   * @param  boolean $onlyWinning Display only sucessful campaigns - i.e. ones which generated new users
    */
-  public function campaigns($startDate = null, $endDate = null, $all = false)
+  public function campaigns($startDate = null, $endDate = null, $all = false, $onlyWinning = false)
   {
     $this->checkAccess();
 
@@ -953,7 +1012,7 @@ class Admin extends CI_Controller {
     $this->load->library('reports');
 
     // Get data for the given time period
-    $data['campaigns'] = $this->reports->summaryCampaigns($all, $startDate, $endDate);
+    $data['campaigns'] = $this->reports->summaryCampaigns($all, $startDate, $endDate, $onlyWinning);
 
     $data['start_date'] = $startDate;
     $data['end_date'] = $endDate;
@@ -1006,7 +1065,7 @@ class Admin extends CI_Controller {
     $this->history->push('admin/promoCodes');
     $this->load->model('promocode', 'promoCode', true);
 
-    $now = date('Y-m-d H:i:s');
+    $now = dbtime();
     $data['promo_codes'] = $this->promoCode->get( array('expiry >='=>$now) );
     $data['used_codes'] = $this->promoCode->getUsed();
     $data['expired_codes'] = $this->promoCode->get( array('expiry < '=>$now) );
@@ -1158,17 +1217,26 @@ class Admin extends CI_Controller {
     }
   }
 
-  function processWithdrawal($id)
+  function processWithdrawal($id, $mtcn = null)
   {
     if( $this->auth_user->isAdministrator() )
     {
       $this->load->model('withdrawal', 'withdrawal', true);
+      $this->load->model('notification');
       $this->withdrawal->read($id);
       if( $this->withdrawal->exists() )
       {
         $this->withdrawal->status = withdrawal::$_STATUS['Processed'];
-        $this->withdrawal->logClassMessage(Withdrawal::$_LOG_TYPES['withdrawal_processed'], json_encode(array('user_id' => $this->withdrawal->user_id, 'method_id' => $this->withdrawal->method()->name(), 'amount' => $this->withdrawal->amount)));
         $this->withdrawal->save();
+        if (isset($mtcn))
+        {
+          $this->notification->withdrawProcessed($this->withdrawal, $mtcn);
+        }
+
+        else
+        {
+          $this->notification->withdrawProcessed($this->withdrawal);
+        }
       }
       redirect('admin/withdrawals');
     }
@@ -1273,6 +1341,7 @@ class Admin extends CI_Controller {
         if($add)
         {
           $this->db->insert('mkt_metadata_contest', array('contest_id' => $contestId, 'first_page' => ($first ? 1 : 0)));
+          $this->db->delete('mkt_metadata_all_niches', array('mkt_metadata_source_id' => $contestId, 'mkt_metadata_type_id' => 1));
           if(!empty($niches))
           {
             foreach ($niches as $niche_id)
@@ -1397,22 +1466,11 @@ class Admin extends CI_Controller {
   {
     if( $this->auth_user->isAdministrator() )
     {
-      $query = $this->db->query('SELECT `id`, `niche_name` FROM `mkt_metadata_niches` WHERE `id` IN (SELECT nid FROM (SELECT DISTINCT COUNT(*) AS c, mkt_metadata_niche_id as nid FROM mkt_metadata_all_niches GROUP BY mkt_metadata_niche_id) AS dtable_1 WHERE c > 6) AND id NOT IN (SELECT DISTINCT niche FROM mkt_metadata_niche_landing_pages)');
-      $niches_for_landing_page = array();
-      if ($query->num_rows() > 0)
-      {
-         foreach ($query->result() as $row)
-         {
-            $niches_for_landing_page[$row->id] = $row->niche_name;
-         }
-      }
-      $data['niches_for_landing_page'] = $niches_for_landing_page;
-
       $nichePost = $this->input->post('nicheFilter');
       if($nichePost && $nichePost != 0)
         $niche = $nichePost;
       $data['nicheFilter'] = $niche;
-      if($type == 'contest')
+      if($type == 'contest' || $type == 'downloads')
       {
         $this->load->model('project', 'project', true);
         $this->load->model('entry', 'entry', true);
@@ -1430,7 +1488,7 @@ class Admin extends CI_Controller {
           if($selected == 'selected')
           {
             if(!empty($niche))
-              $query = $this->db->query('SELECT `mkt_metadata_source_id` AS id, `mkt_metadata_contest_thumbs`.`x1` AS thumb FROM `mkt_metadata_all_niches` LEFT JOIN (`mkt_metadata_contest_thumbs` LEFT JOIN `dt_entries` ON mkt_metadata_contest_thumbs.entry_id = dt_entries.id) ON `mkt_metadata_all_niches`.`mkt_metadata_source_id` = `dt_entries`.`project_id` WHERE `mkt_metadata_niche_id` = '.$niche.' AND mkt_metadata_type_id = 1');
+              $query = $this->db->query('SELECT `mkt_metadata_source_id` AS id, `mkt_metadata_contest_thumbs`.`x1` AS thumb FROM `mkt_metadata_all_niches` JOIN mkt_metadata_contest ON mkt_metadata_all_niches.mkt_metadata_source_id = mkt_metadata_contest.contest_id LEFT JOIN (`mkt_metadata_contest_thumbs` LEFT JOIN `dt_entries` ON mkt_metadata_contest_thumbs.entry_id = dt_entries.id) ON `mkt_metadata_all_niches`.`mkt_metadata_source_id` = `dt_entries`.`project_id` WHERE `mkt_metadata_niche_id` = '.$niche.' AND mkt_metadata_type_id = 1');
             else
               $query = $this->db->query('SELECT `dt_projects`.`id` AS id, `mkt_metadata_contest_thumbs`.`x1` AS thumb FROM `dt_projects` LEFT JOIN (`mkt_metadata_contest_thumbs` JOIN `dt_entries` ON `mkt_metadata_contest_thumbs`.`entry_id` = `dt_entries`.`id`) ON `dt_entries`.`project_id` = `dt_projects`.`id` WHERE `dt_projects`.`id` IN (SELECT `contest_id` FROM `mkt_metadata_contest`)');
           }
@@ -1475,6 +1533,11 @@ class Admin extends CI_Controller {
         $data['projects'] = $projects;
         $data['projectObject'] = $this->project;
         $data['entryObject'] = $this->entry;
+
+        if ($type == 'downloads')
+        {
+          $data['downloads'] = true;
+        }
       }
       elseif($type == 'job')
       {
@@ -1550,7 +1613,7 @@ class Admin extends CI_Controller {
       }
 
         $data['niches'] = array('None');
-        $niches = $this->db->query('SELECT id, niche_name FROM mkt_metadata_niches')->result();
+        $niches = $this->db->query('SELECT id, niche_name FROM mkt_metadata_niches ORDER BY niche_name')->result();
         foreach ($niches as $value) {
           $data['niches'][$value->id] = $value->niche_name;
         }
@@ -1693,13 +1756,13 @@ class Admin extends CI_Controller {
       }
       else
       $start_date = strtotime($start_date);
-      $start_date = date('Y-m-d H:i:s', strtotime('midnight', $start_date));
+      $start_date = dbtime(strtotime('midnight', $start_date));
 
       if( is_null($end_date) )
       $end_date = strtotime('23:59:59');
       else
       $end_date = strtotime($end_date);
-      $end_date = date('Y-m-d H:i:s', strtotime('23:59:59', $end_date));
+      $end_date = dbtime(strtotime('23:59:59', $end_date));
 
       $testYear = date('Y');
       for( $i = $testYear - 5; $i <= $testYear; $i++ )
@@ -1755,13 +1818,13 @@ class Admin extends CI_Controller {
       }
       else
         $start_date = strtotime($start_date);
-      $start_date = date('Y-m-d H:i:s', strtotime('midnight', $start_date));
+      $start_date = dbtime(strtotime('midnight', $start_date));
 
       if( is_null($end_date) )
         $end_date = strtotime('23:59:59');
       else
         $end_date = strtotime($end_date);
-      $end_date = date('Y-m-d H:i:s', strtotime('23:59:59', $end_date));
+      $end_date = dbtime(strtotime('23:59:59', $end_date));
 
       $testYear = date('Y');
       for( $i = $testYear - 5; $i <= $testYear; $i++ )
@@ -1810,13 +1873,13 @@ class Admin extends CI_Controller {
       }
       else
         $start_date = strtotime($start_date);
-      $start_date = date('Y-m-d H:i:s', strtotime('midnight', $start_date));
+      $start_date = dbtime(strtotime('midnight', $start_date));
 
       if( is_null($end_date) )
       $end_date = strtotime('23:59:59');
       else
       $end_date = strtotime($end_date);
-      $end_date = date('Y-m-d H:i:s', strtotime('23:59:59', $end_date));
+      $end_date = dbtime(strtotime('23:59:59', $end_date));
 
       $testYear = date('Y');
       for( $i = $testYear - 5; $i <= $testYear; $i++ )
@@ -2144,11 +2207,22 @@ class Admin extends CI_Controller {
 
       if ($amount < 0)
       {
+        if (!empty($project_id))
+        {
+          $status = Ledger::transfer(abs($amount), $user_id, $project_id, Ledger::$_TYPE['default'], Ledger::$_ATTR[$ledger_attr], $user_id, null, Ledger::$_TYPE['default'], null, null, $this->invoice->note, $this->invoice->id);
+        }
+
         $status = Ledger::transfer(abs($amount), $user_id, null, Ledger::$_TYPE['default'], Ledger::$_ATTR[$ledger_attr], null, null, Ledger::$_TYPE[$ledger_type], null, null, $this->invoice->note, $this->invoice->id);
       }
       else
       {
         $status = Ledger::transfer($amount, null, null, Ledger::$_TYPE[$ledger_type], Ledger::$_ATTR[$ledger_attr], $user_id, null, Ledger::$_TYPE['default'], null, null, $this->invoice->note, $this->invoice->id);
+
+        if (!empty($project_id))
+        {
+          $status = Ledger::transfer($amount, $user_id, null, Ledger::$_TYPE['default'], Ledger::$_ATTR[$ledger_attr], $user_id, $project_id, Ledger::$_TYPE['default'], null, null, $this->invoice->note, $this->invoice->id);
+        }
+
       }
 
       if ($status === false)
@@ -2330,7 +2404,7 @@ class Admin extends CI_Controller {
   {
     if( $this->auth_user->isAdministrator() )
     {
-
+      $this->load->helper('form');
       $this->load->model('notification', 'notification', true);
 
     // This part handles reloading the different forms for
@@ -3295,6 +3369,7 @@ class Admin extends CI_Controller {
 
         // Load the email view
         $data['view'] = notification::$_NOTIFICATIONS[$id]['email'];
+        $data['email_type'] = $id;
         $this->session->set_usermsg(1, 'Email Sent');
         // Send the email
         $this->load->helper('email');
@@ -3528,30 +3603,28 @@ class Admin extends CI_Controller {
  *
  */
 
-  public function contest_selection($niche = null)
+  public function contest_selection($niche = null, $type = null)
   {
     if( $this->auth_user->isAdministrator() )
     {
-      if(!is_numeric($niche))
-      {
-        $data['success'] = false;
-        $data['view'] = '';
-      }
+      if(is_numeric($niche))
+        $this->db->select('DISTINCT mkt_metadata_source_id', false)->where('mkt_metadata_type_id = 1')->where('mkt_metadata_niche_id', $niche)->from('mkt_metadata_all_niches');
       else
+        $this->db->select('DISTINCT mkt_metadata_source_id', false)->where('mkt_metadata_type_id = 1')->from('mkt_metadata_all_niches');
+      if(is_numeric($type))
+        $this->db->join('dt_projects', 'mkt_metadata_source_id = dt_projects.id')->where('project_type_id', $type);
+
+      $query = $this->db->get();
+
+      $contests = array();
+      $data['contests'] = array();
+      foreach ($query->result() as $row)
       {
-        $this->db->select('mkt_metadata_source_id')->where('mkt_metadata_type_id = 1')->where('mkt_metadata_niche_id', $niche)->from('mkt_metadata_all_niches');
-        $query = $this->db->get();
-
-        $contests = array();
-        $data['contests'] = array();
-        foreach ($query->result() as $row)
-        {
-          $data['contests'][] = $row->mkt_metadata_source_id;
-        }
-
-        $this->load->model('project');
-        $data['view'] = $this->load->view('admin/contest-selection', $data, true);
+        $data['contests'][] = $row->mkt_metadata_source_id;
       }
+
+      $this->load->model('project');
+      $data['view'] = $this->load->view('admin/contest-selection', $data, true);
 
       //AJAX return
       $data['data'] = json_encode($data, JSON_HEX_TAG|JSON_HEX_AMP|JSON_HEX_QUOT);
@@ -3575,15 +3648,12 @@ class Admin extends CI_Controller {
 
       if( !empty( $_FILES ) and !empty($_FILES['main']['name']) )
       {
-        $updater = 0;
         $reinstall = 0;
 
         // Check for updater updates
-        if(
-          (!empty($_FILES['updaterWindows']['name']) || !empty($_FILES['updaterSigWindows']['name']) ||
-          !empty($_FILES['updaterOSX']['name']) || !empty($_FILES['updaterSigOSX']['name']) ||
-          !empty($_FILES['updaterX11']['name']) || !empty($_FILES['updaterSigX11']['name'])))
-          $updater = true;
+        $windows_updater = !empty($_FILES['updaterWindows']['name']) && !empty($_FILES['updaterSigWindows']['name']);
+        $osx_updater = !empty($_FILES['updaterOSX']['name']) && !empty($_FILES['updaterSigOSX']['name']);
+        $x11_updater = !empty($_FILES['updaterX11']['name']) && !empty($_FILES['updaterSigX11']['name']);
 
         // Check for reinstall
         if($this->input->post('reinstall'))
@@ -3597,11 +3667,25 @@ class Admin extends CI_Controller {
           exit();
         }
 
-        if($updater && (empty($_FILES['updaterSigWindows']['name']) || empty($_FILES['updaterSigOSX']['name']) || empty($_FILES['updaterSigX11']['name'])))
+        if($windows_updater && empty($_FILES['updaterSigWindows']['name']))
         {
-          $this->session->set_usermsg('1', 'A signature file was missing.');
+          $this->session->set_usermsg('1', 'The Windows signature file was missing.');
           redirect('admin/client_software_updates');
-          exit();
+          return;
+        }
+
+        if($osx_updater && empty($_FILES['updaterSigOSX']['name']))
+        {
+          $this->session->set_usermsg('1', 'The OS X signature file was missing.');
+          redirect('admin/client_software_updates');
+          return;
+        }
+
+        if($x11_updater && empty($_FILES['updaterSigX11']['name']))
+        {
+          $this->session->set_usermsg('1', 'The X11 signature file was missing.');
+          redirect('admin/client_software_updates');
+          return;
         }
 
         // Get Version
@@ -3630,7 +3714,9 @@ class Admin extends CI_Controller {
         // Create entry in DB
         $this->db->set('client_software', 'virtualoffice');
         $this->db->set('version', $version);
-        $this->db->set('updater_change', $updater);
+        $this->db->set('windows_updater_change', $windows_updater);
+        $this->db->set('osx_updater_change', $osx_updater);
+        $this->db->set('x11_updater_change', $x11_updater);
         $this->db->set('force_reinstall', $reinstall);
         $this->db->insert('client_software_versions');
 
@@ -3652,7 +3738,7 @@ class Admin extends CI_Controller {
           $this->session->set_usermsg('1', 'Upload Error - Main Jar Signature: '.$ret['message']);
         }
 
-        if($updater)
+        if($windows_updater)
         {
           $ret = $this->file->upload('updaterWindows', $id, 'client-updater-windows');
           if( !$ret['success'] )
@@ -3667,7 +3753,10 @@ class Admin extends CI_Controller {
             $error = true;
             $this->session->set_usermsg('1', 'Upload Error - Windows Updater Signature: '.$ret['message']);
           }
+        }
 
+        if($osx_updater)
+        {
           $ret = $this->file->upload('updaterOSX', $id, 'client-updater-osx');
           if( !$ret['success'] )
           {
@@ -3681,7 +3770,10 @@ class Admin extends CI_Controller {
             $error = true;
             $this->session->set_usermsg('1', 'Upload Error - OS X Updater Signature: '.$ret['message']);
           }
+        }
 
+        if($x11_updater)
+        {
           $ret = $this->file->upload('updaterX11', $id, 'client-updater-x11');
           if( !$ret['success'] )
           {
@@ -3837,6 +3929,33 @@ class Admin extends CI_Controller {
   }
 
   /**
+   * Reset the users password
+   *
+   * @param integer User Id
+   * @param string New password
+   */
+  public function reset_password($user_id, $new_password = '1234')
+  {
+    if (!$this->auth_user->isAdministrator())
+    {
+      $this->session->set_usermsg(4, 'Sorry, only administrators and The Doctor can see this page.');
+      redirect('users/login');
+      return;
+    }
+
+    $user = $this->load->model_temp('htw_user', true);
+    $user->read($user_id);
+
+    $user->changePassword($new_password);
+    // Not sure what this does? Would be nice if it made them change this password next time they login, but it doesn't seem to do anything atm.
+    $user->reset_password = 1;
+    $user->save();
+
+    $this->history->push();
+    redirect($this->history->pop());
+  }
+
+  /**
   * Display stats on social clicks
   */
   public function social()
@@ -3882,6 +4001,76 @@ class Admin extends CI_Controller {
     $data['view'] = 'admin/wrapper';
     $this->load->view('includes/main', $data);
 
+  }
+
+  public function sendToZoho($type, $id)
+  {
+    if( !$this->auth_user->isAdministrator() )
+    {
+      $this->session->set_usermsg(4, 'Sorry, only administrators and Darth Vader can see this page.');
+      redirect('users/login');
+      return;
+    }
+
+    $this->load->model('job');
+    $this->load->model('project');
+    switch ($type)
+    {
+      case 'contest':
+        $this->project->read($id);
+        if(empty($this->project->systemProject()->project_zoho_id))
+          $this->project->createZohoPotential();
+        else
+          $this->project->updateZohoPotential();
+        redirect('admin/designContests');
+        break;
+      case 'freelance':
+        $this->job->read($id);
+        if(empty($this->job->systemProject()->project_zoho_id))
+          $this->job->createZohoPotential();
+        else
+          $this->job->updateZohoPotential();
+        redirect('admin/jobs');
+        break;
+    }
+  }
+
+  /**
+   * BP data visualization
+   */
+  public function bpdata()
+  {
+    if( !$this->auth_user->isAdministrator() )
+    {
+      $this->session->set_usermsg(4, 'Sorry, only administrators and Darth Vader can see this page.');
+      redirect('users/login');
+      return;
+    }
+
+    $this->load->helper('form');
+    $this->load->helper('report');
+
+    // available data
+    // - label, optional description, table, field, bucket size => (<array> number of buckets)
+    $this->load->helper('bp_browse_data');
+    $data['bpdata'] = bp_browse_data();
+
+    // selected dataset
+    $data['selected_dataset'] = $this->input->post('dataset');
+    $data['selected_bucketsize'] = $this->input->post('bucketsize');
+    $data['selected_numbuckets'] = $this->input->post('numbuckets');
+    $data['selected_mode'] = $this->input->post('mode');
+
+    // Information about this view
+    $data['view_page'] = 'admin/bp-data';
+    $data['page'] = 'bp_data';
+    $data['assets'] = get_assets('admin/bpdata');
+    $data['page_title'] = 'BP Data';
+    $data['page_description'] = '';
+
+    // Default admin panel view information
+    $data['view'] = 'admin/wrapper';
+    $this->load->view('includes/main', $data);
   }
 
 }

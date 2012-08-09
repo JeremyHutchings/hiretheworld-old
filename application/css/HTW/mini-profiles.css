@@ -3,140 +3,58 @@
 * Mini Profile Styles
 *
 ***********************************/
-
-
 div.mini-profile {
   margin-bottom: 10px;
-  padding:13px;
+  padding:10px 0 0 0;
+  font-size:11px;
   position: relative;
 }
 
-.mini-profile h2 {
-  color: #000;
-  font-size: 18px;
+div.mini-profile.browse.related {
+  border-color:#A7AACA;
+  background-color: #E7EAFA;
 }
 
-
-.mini-profile a,
-.mini-profile a:hover {
-  text-decoration: none;
-  color: #000;
-}
-
-.mini-profile h3 {
-  font-size: 18px;
-  font-weight: bold;
-  margin: 0;
-  color: black;
-}
-
-.mini-profile hr {
-  margin: 7px 0;
-}
-
-.mini-profile h4 {
-  font-size: 13px;
-  font-weight: bold;
-  margin: 2px 0 3px;
-  color: black;
-}
-
-/* Avatar Box */
-.mini-profile div.avatar {
-  display: block;
-  position: relative;
-  width: 70px;
-  height: 70px;
-  float: left;
-}
-.mini-profile div.avatar img{
-  width: 70px;
-  height: 70px;
-}
-.mini-profile div.avatar img.badge {
-  position: absolute;
-  z-index: 10;
-  width: 27px;
-  height: 27px;
-  right: -10px;
-  bottom: -10px;
-}
-
-/* Stuff to the left of the avatar */
-.span-8 .mini-profile div.left {
-  margin-left: 14px;
-  width: 65%;
-  height:100px;
-}
-
-.span-10 .mini-profile div.left,
-.span-12 .mini-profile div.left {
-  margin-left: 14px;
-  width: 73%;
-}
-
-.mini-profile div.left p {
-  margin: 0;
-  line-height: auto;
-}
-
-
-.mini-profile p {
-  line-height: 18px;
-  font-size: 12px;
-}
-.mini-profile p.about {
-  clear: both;
-  height: 11ex;
-  width: 100%;
-  margin:0;
-}
-.span-8 .mini-profile p.about {
-  height: 9ex;
+.mini-profile .profile-head,
+.mini-profile.small .about div,
+.mini-profile .skills,
+.mini-profile .social {
+  padding: 0 10px;
   overflow: hidden;
 }
 
-.span-10 .mini-profile p.about {
-  height: 5.8ex;
-  overflow: hidden;
-}
-.span-12 .mini-profile p.about {
-  height: 6ex;
-  overflow: hidden;
+.mini-profile.browse .name h3 {
+  font-size:200%;
+  color:#06c;
 }
 
-.mini-profile img.stars {
-  display: block;
-  margin-top: 3px;
+.mini-profile .social {
+  margin-bottom:5px;
 }
 
-/* Skills section */
-.span-8 .mini-profile div.skills {
-  height: 8ex;
+.mini-profile .profile-head {
+  height:95px;
 }
 
-.span-10 .mini-profile div.skills {
-  height: 5ex;
+.mini-profile .about div {
+  height:65px;
 }
-.span-12 .mini-profile div.skills {
-  height: 5ex;
-}
-.mini-profile a.action.yellow {
-  font-size: 10px;
-  margin-right: 2px;
-  margin-bottom: 4px;
-  padding: 0 0.5em;
+
+.mini-profile .invite-button {
+  position:absolute;
+  right:0;
 }
 
 .mini-profile .hire-me {
   position:absolute;
   top:-6px;
-  right:-6px;
+  right:-7px;
   background-image: url('/application/images/hire-me.png');
   background-repeat: no-repeat;
   background-position: top right;
   width:73px;
   height:72px;
+  overflow: hidden;
 }
 
 .mini-profile:hover .hire-me {
@@ -147,4 +65,111 @@ div.mini-profile {
   -o-transition: background linear 0.2s;
   -ms-transition: background linear 0.2s;
   transition: background linear 0.2s;
+}
+
+.mini-profile div.avatar {
+  position: relative;
+  height:95px;
+}
+
+.mini-profile div.avatar img{
+  width: 70px;
+  height: 70px;
+}
+
+.mini-profile div.avatar img.badge {
+  position: absolute;
+  z-index: 100;
+  width: 27px;
+  height: 27px;
+  left: 50px;
+  top: 50px;
+}
+
+.mini-profile .stats img {
+  margin-top:2px;
+  vertical-align: top;
+}
+
+.mini-profile div.skills hr {
+  margin-bottom:10px;
+}
+
+.mini-profile.small div.skills {
+  height:75px;
+}
+
+.mini-profile a.action.yellow,
+.mini-profile a.action.yellow:visited  {
+  font-size: 10px;
+  margin-right: 2px;
+  margin-bottom: 4px;
+  padding: 0 0.5em;
+}
+
+.mini-profile .profile-head a,
+.mini-profile .profile-head a:hover,
+.mini-profile .profile-head a:visited,
+.mini-profile .profile-head a:visited:hover,
+.mini-profile .about,
+.mini-profile .about:hover,
+.mini-profile .about:visited,
+.mini-profile .about:visited:hover {
+  text-decoration: none;
+  color: #000;
+  cursor: pointer;
+}
+
+.mini-profile .country {
+  font-size:110%;
+}
+
+/* IE FIXES */
+
+.action.yellow {
+  background: #FDBD04 url('/application/images/buttons/cta-yellow-button-bg.png') repeat-x 50% 0\9; /* IE fix */
+}
+
+.action.yellow:hover,
+.action-right.yellow:hover {
+  background: #EC9E04 url('/application/images/buttons/cta-yellow-button-bg-hover.png') repeat-x 50% 0\9; /* IE fix */
+}
+
+/* Makes visited action buttons look the same as unvisited ones */
+.action.yellow:visited,
+a.action.yellow:visited {
+  color: #192029\9; /* IE fix */
+  background: #FDBD04 url('/application/images/buttons/cta-yellow-button-bg.png') repeat-x 50% 0\9; /* IE fix */
+  border: 1px solid #fdbc04\9; /* IE fix */
+}
+
+.mini-profile a:hover .hire-me {
+  background-image: url('/application/images/hire-me-highlight.png')\9;  /* IE fix */
+  cursor: pointer\9; /* IE fix */
+}
+
+/**************************
+  EXPANDABLE MINI PROFILES
+***************************/
+.mini-profile.expand .stats
+{
+  float: left;
+  width: 65%;
+}
+
+.mini-profile.expand .avatar-link
+{
+  float: left;
+  width: 25%;
+}
+
+.mini-profile.expand .user-desc
+{
+  height: auto;
+}
+
+.mini-profile.expand div.skills
+{
+  height: auto;
+  padding-bottom: 10px;
 }

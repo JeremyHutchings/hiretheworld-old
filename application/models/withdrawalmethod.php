@@ -54,27 +54,27 @@ class WithdrawalMethod extends BaseModel
   /** @var static {array} array */
   static $_TYPES = array(
     1 => array(
-      'name'=>'PayPal', 'fee'=>1, 'type'=>1,
+      'name'=>'PayPal (Free)', 'fee'=>0, 'type'=>1,
       'credentials' => array(
         array('field' => 'credential1', 'label' => 'Registered Email Address:', 'validation' => 'email')
       )
     ),
     2 => array(
-      'name'=>'Payoneer', 'fee'=>1, 'type'=>2,
+      'name'=>'Payoneer (Free)', 'fee'=>0, 'type'=>2,
       'credentials' => array(
         array('field' => 'credential1', 'label' => 'Registered email address:', 'validation' => 'email'),
         array('field' => 'credential2', 'label' => 'Last 4 digits of your Payoneer Card:', 'validation' => 'digits', 'attributes'=>array('maxlength' => 4))
       )
     ),
     3 => array(
-      'name'=>'Western Union', 'fee'=>5, 'type'=>3,
+      'name'=>'Western Union ($5 fee)', 'fee'=>5, 'type'=>3,
       'credentials' => array(
         array('field' => 'credential1', 'label' => 'Registered Full Name:'),
         array('field' => 'credential2', 'label' => 'Registered Country:', 'field_type'=>'dropdown', 'options'=>'countries')
       )
     ),
     4 => array(
-      'name'=>'Mailed Cheque - US Only', 'fee'=>1, 'type'=>4,
+      'name'=>'Mailed Cheque - US Only (Free)', 'fee'=>0, 'type'=>4,
       'credentials' => array(
         array('field' => 'credential1', 'label' => 'First and Last Name:'),
         array('field' => 'credential2', 'label' => 'Street Address:'),
@@ -84,7 +84,7 @@ class WithdrawalMethod extends BaseModel
       )
     ),
     5 => array(
-      'name'=>'Email Money Transfer - Canada Only', 'fee'=>1, 'type'=>5,
+      'name'=>'Email Money Transfer - Canada Only (Free)', 'fee'=>0, 'type'=>5,
       'credentials' => array(
         array('field' => 'credential1', 'label' => 'Email Address:'),
       )
@@ -140,7 +140,7 @@ class WithdrawalMethod extends BaseModel
       {
         if( array_key_exists('options', $cur) and $cur['options'] == 'countries' )
         {
-          $ci = & get_instance();
+          $ci = &get_instance();
           $country = '_country_'.$this->id.'_model';
           $ci->load->model('country', $country);
           $ci->$country->read( $this->{$cur['field']} );
@@ -192,7 +192,7 @@ class WithdrawalMethod extends BaseModel
     {
       $this->type = self::$_UNKNOWN_TYPE;
       $this->user_id = $owner_id;
-      $this->date = date('Y-m-d H:i:s');
+      $this->date = dbtime();
       $this->deleted = 0;
       $this->save();
     }

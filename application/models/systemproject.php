@@ -63,6 +63,8 @@ class SystemProject extends BaseModel
   var $project_fr_workload;
   /** @var integer */
   var $project_has_unverified_funds;
+  /** @var integer */
+  var $project_zoho_id;
 
   // Any NON-DB Attribute MUST start with _
   /** @var string table name */
@@ -494,7 +496,21 @@ class SystemProject extends BaseModel
     }
 
     // project subcategories are implemented as an IN condition to avoid a join
-    if (count($contest_subcategories) && count($freelance_subcategories))
+    if (isset($filter->_auto_category))
+    {
+      $this->db->where('project_subcategory_id', $filter->_auto_category);
+      switch ($filter->_auto_type)
+      {
+        case 'c' :
+          $this->db->where_in('project_type', array(2, 4, 5));
+          break;
+        case 'f' :
+          $this->db->where_in('project_type', array(3));
+          break;
+      }
+
+    }
+    elseif (count($contest_subcategories) && count($freelance_subcategories))
     {
       // the numbers are taken from config.php $config['sites']
       $where  = '((`project_subcategory_id` IN (' . implode(',', $contest_subcategories) . ')) AND (`project_type` IN (' . implode(',', array(2, 4, 5)) . ')))';
@@ -525,16 +541,16 @@ class SystemProject extends BaseModel
 
     if ($filter->modified_low != -1)
     {
-      $this->db->where('project_modified >=', date('Y-m-d H:i:s', time() + $filter->modified_low));
+      $this->db->where('project_modified >=', dbtime(time() + $filter->modified_low));
     }
     if ($filter->modified_high != -1)
     {
-      $this->db->where('project_modified <=', date('Y-m-d H:i:s', time() + $filter->modified_high));
+      $this->db->where('project_modified <=', dbtime(time() + $filter->modified_high));
     }
 
     // sorting on calculated absolute time difference: original code below
-    //$this->db->where('project_date >=', date('Y-m-d H:i:s', time() + $filter->time_low));
-    //$this->db->where('project_date <=', date('Y-m-d H:i:s', time() + $filter->time_high));
+    //$this->db->where('project_date >=', dbtime(time() + $filter->time_low));
+    //$this->db->where('project_date <=', dbtime(time() + $filter->time_high));
     if ($filter->time_low != -1)
     {
       $this->db->where('ABS(TIMESTAMPDIFF(SECOND, project_date, NOW())) >=', $filter->time_low);
@@ -546,20 +562,20 @@ class SystemProject extends BaseModel
 
     if ($filter->amount_low != -1)
     {
-      $this->db->where('project_amount >=', $filter->amount_low);
+      $this->db->where("(project_amount IS NULL OR project_amount >=" . (int)$filter->amount_low . ")");
     }
     if ($filter->amount_high != -1)
     {
-      $this->db->where('project_amount <=', $filter->amount_high);
+      $this->db->where("(project_amount IS NULL OR project_amount <=" . (int)$filter->amount_high . ")");
     }
 
     if ($filter->total_low != -1)
     {
-      $this->db->where('project_total >=', $filter->total_low);
+      $this->db->where("(project_total IS NULL OR project_total >=" . (int)$filter->total_low . ")");
     }
     if ($filter->total_high != -1)
     {
-      $this->db->where('project_total <=', $filter->total_high);
+      $this->db->where("(project_total IS NULL OR project_total <=" . (int)$filter->total_high . ")");
     }
 
     if ($filter->entries_low != -1)
@@ -661,7 +677,7 @@ class SystemProject extends BaseModel
   {
     $paymentMethod->setIpValidationIfNull();
 
-    $ci = & get_instance();
+    $ci = &get_instance();
     $projectsPaymentMethod = $ci->load->model_temp('ProjectsPaymentMethod', true);
 
     $projectsPaymentMethod->loadByIds($this->{$this->_pk}, $paymentMethod->id);
@@ -692,7 +708,7 @@ class SystemProject extends BaseModel
    */
   public function paymentConfidenceFromLedger($project_id, $transaction_ids)
   {
-    $ci = & get_instance();
+    $ci = &get_instance();
     $query = $ci->db->where_in('transaction_id', $transaction_ids)
                   ->where('payment_method_id IS NOT NULL', null)
                   ->limit(1)
@@ -732,7 +748,7 @@ class SystemProject extends BaseModel
   */
   public function paymentMethod( $type, $include_external = true )
   {
-    $ci = & get_instance();
+    $ci = &get_instance();
     $temp_paymentmethod = $ci->load->model_temp('paymentmethod', true);
 
     switch( $type )
@@ -782,6 +798,35 @@ class SystemProject extends BaseModel
   {
     return $this->db->query('SELECT SUM(project_total) AS prize_total, COUNT(*) AS project_count FROM projects
       WHERE project_type = 2 AND project_global_status = 4 AND project_visible = 1 AND project_deleted = 0 AND project_date IS NOT NULL')->row();
+  }
+
+  /**
+  * Returns a string of the global project status
+  *
+  * @return string
+  */
+  public function getGlobalStatus()
+  {
+    switch ($this->project_global_status) {
+      case 1:
+        return 'Draft';
+        break;
+      case 2:
+        return 'Moderation';
+        break;
+      case 4:
+        return 'Open';
+        break;
+      case 8:
+        return 'Closed';
+        break;
+      case 16:
+        return 'Archive';
+        break;
+      default:
+        return 'Unknown';
+        break;
+    }
   }
 
 }

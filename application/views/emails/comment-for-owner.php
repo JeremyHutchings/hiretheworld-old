@@ -1,8 +1,8 @@
-<h3>Comment on Your Contest</h3>
+<h3>Comment on Your Design Contest</h3>
 <hr style="border: 0; color:#dfdfdf; background-color:#dfdfdf; height:3px; margin-top:0" />
 <p>Hello <?= $user->_html->first_name ?>,</p>
 <p>
-  <?= $designer->_html->displayName() ?> has commented on your project. This is a private comment and is only viewable by yourself and <?= $designer->_html->displayName() ?>, the designer:
+  <?= $designer->_html->displayName(true, false) ?> has commented on your design contest. This is a private comment and is only viewable by yourself and <?= $designer->_html->displayName(true, false) ?>, the designer:
 </p>
 <p>
   <?= nl2br( $comment->body ) ?>

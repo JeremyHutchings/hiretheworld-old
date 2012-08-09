@@ -26,7 +26,7 @@ git merge master
 git push
 
 # check for git conflicts before continuing
-GITCONFLICTS=`find | egrep -i "(\/crons|\.(css|js|php|pl|py|rb|sh|sql|txt|xml))$" | xargs egrep "^(<{7}|={7}|>{7})(\s|$)"`
+GITCONFLICTS=`find | egrep -i "(\/crons|\.(css|js|php|pl|py|rb|sh|sql|txt|xml))$" | xargs -d\\\n egrep "^(<{7}|={7}|>{7})(\s|$)"`
 if [ "$GITCONFLICTS" != "" ]; then  
   echo "FOUND GIT CONFLICT MARKERS!" 
   echo "$GITCONFLICTS"

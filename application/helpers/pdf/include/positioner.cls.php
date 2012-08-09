@@ -48,10 +48,10 @@
  * @package dompdf
  */
 abstract class Positioner {
-  
+
   // protected members
   protected $_frame;
-  
+
   //........................................................................
 
   function __construct(Frame_Decorator $frame) {
@@ -61,6 +61,6 @@ abstract class Positioner {
   //........................................................................
 
   abstract function position();
-  
+
 }
 ?>

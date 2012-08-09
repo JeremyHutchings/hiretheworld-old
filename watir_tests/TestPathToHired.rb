@@ -12,9 +12,7 @@ ARGV.each { |arg|
         $browser = 'chrome'
     elsif arg.downcase.include? 'firefox'
         $browser = 'firefox'
-    elsif arg.downcase.include? 'ff'
-        $browser = 'firefox'
-    elsif arg.downcase.include? 'ie'
+    elsif arg.downcase.include? 'internetexplorer'
         $browser = 'ie'
     elsif arg.downcase.include? 'headless'
         $headless = true 
@@ -46,7 +44,7 @@ class TestPathToHired < Test::Unit::TestCase
   end
 
   def browse_to_new_job
-    load_link($timeout_length){ $b.goto $site + "/freelance/jobs/create" }
+    load_link($timeout_length){ $b.goto $site + "/freelance/jobs/new_job" }
   end
 
   def browse_to_register
@@ -66,7 +64,7 @@ class TestPathToHired < Test::Unit::TestCase
   end
 
   def browse_to_jobs
-    load_link($timeout_length){ $b.goto $site + "/browse/OPEN" }
+    load_link($timeout_length){ $b.goto $site + "/browse/projects/OPEN" }
   end
 
   def browse_home
@@ -95,16 +93,17 @@ class TestPathToHired < Test::Unit::TestCase
 
     p2hform_fill_first_page
     p2hfirst_page_asserts
-    $b.link(:id, 'from-job-description').click
-    $b.link(:id, '7').wait_until_present
     # Post a free job
     $b.link(:id, '7').click
-    wait_for_ajax
+    wait_for_jquery
+
+    p2hsign_up
+    wait_for_jquery
 
     p2hform_fill_third_page 'free'
     p2hthird_page_asserts
-    $b.link(:id, 'post-job').click
-    wait_for_ajax
+    $b.button(:id, 'post-job').click
+    wait_for_jquery
 
     assert $b.text.include? 'Congratulations'
 
@@ -117,17 +116,19 @@ class TestPathToHired < Test::Unit::TestCase
     browse_to_new_job
 
     p2hform_fill_first_page 'good hourly'
-    p2hfirst_page_asserts
-    $b.link(:id, 'from-job-description').click
-    $b.link(:id, '8').wait_until_present
+    p2hfirst_page_asserts 'hourly'
+
     # Post a deposit job
     $b.link(:id, '8').click
-    wait_for_ajax
+    wait_for_jquery
+
+    p2hsign_up
+    wait_for_jquery
 
     p2hform_fill_third_page 'paid Canada'
     p2hthird_page_asserts 'paid'
-    $b.link(:id, 'post-job').click
-    wait_for_ajax
+    $b.button(:id, 'post-job').click
+    wait_for_jquery
 
     assert $b.text.include? 'Congratulations'
 
@@ -139,17 +140,19 @@ class TestPathToHired < Test::Unit::TestCase
     browse_to_new_job
 
     p2hform_fill_first_page 'good hourly'
-    p2hfirst_page_asserts
-    $b.link(:id, 'from-job-description').click
-    $b.link(:id, '8').wait_until_present
+    p2hfirst_page_asserts 'hourly'
+
     # Post a deposit job
     $b.link(:id, '8').click
-    wait_for_ajax
+    wait_for_jquery
+
+    p2hsign_up
+    wait_for_jquery
 
     p2hform_fill_third_page 'paid autofill'
     p2hthird_page_asserts 'paid'
-    $b.link(:id, 'post-job').click
-    wait_for_ajax
+    $b.button(:id, 'post-job').click
+    wait_for_jquery
 
     assert $b.text.include? 'Congratulations'
 
@@ -161,16 +164,18 @@ class TestPathToHired < Test::Unit::TestCase
     browse_to_new_job
 
     p2hform_fill_first_page 'good hourly'
-    p2hfirst_page_asserts
-    $b.link(:id, 'from-job-description').click
-    $b.link(:id, '8').wait_until_present
+    p2hfirst_page_asserts 'hourly'
+
     # Post a deposit job
     $b.link(:id, '8').click
-    wait_for_ajax
+    wait_for_jquery
+
+    p2hsign_up
+    wait_for_jquery
 
     p2hform_fill_third_page 'paid autofill different_billing'
-    $b.link(:id, 'post-job').click
-    wait_for_ajax
+    $b.button(:id, 'post-job').click
+    wait_for_jquery
 
     assert $b.text.include? 'Congratulations'
 
@@ -181,18 +186,20 @@ class TestPathToHired < Test::Unit::TestCase
   def test_highlighted_job_logged_out
     browse_to_new_job
 
-    p2hform_fill_first_page 'good per_unit'
+    p2hform_fill_first_page 'good'
     p2hfirst_page_asserts
-    $b.link(:id, 'from-job-description').click
-    $b.link(:id, '9').wait_until_present
+    
     # Post a highlighted job
     $b.link(:id, '9').click
-    wait_for_ajax
+    wait_for_jquery
+
+    p2hsign_up
+    wait_for_jquery
 
     p2hform_fill_third_page 'paid US'
     p2hthird_page_asserts 'paid'
-    $b.link(:id, 'post-job').click
-    wait_for_ajax
+    $b.button(:id, 'post-job').click
+    wait_for_jquery
 
     assert $b.text.include? 'Congratulations'
 
@@ -208,27 +215,29 @@ class TestPathToHired < Test::Unit::TestCase
 
 #    browse_to_admin_jobs
  #   click $driver[:link_text, '[Approve]']
-#    wait_for_ajax
+#    wait_for_jquery
 
     browse_to_jobs
-    assert_true $b.div(:xpath, "//div[@id='results']/div[3]").class_name.include? 'featured highlight'
+    assert_true $b.div(:xpath, "//div[@id='project-list']/div[2]/div[1]").class_name.include? 'featured highlight'
   end
 
   def test_highlighted_job_logged_out_autofill
     browse_to_new_job
 
-    p2hform_fill_first_page 'good per_unit'
+    p2hform_fill_first_page 'good'
     p2hfirst_page_asserts
-    $b.link(:id, 'from-job-description').click
-    $b.link(:id, '9').wait_until_present
+    
     # Post a highlighted job
     $b.link(:id, '9').click
-    wait_for_ajax
+    wait_for_jquery
+
+    p2hsign_up
+    wait_for_jquery
 
     p2hform_fill_third_page 'paid autofill'
     p2hthird_page_asserts 'paid'
-    $b.link(:id, 'post-job').click
-    wait_for_ajax
+    $b.button(:id, 'post-job').click
+    wait_for_jquery
 
     assert $b.text.include? 'Congratulations'
 
@@ -244,45 +253,36 @@ class TestPathToHired < Test::Unit::TestCase
 
 #    browse_to_admin_jobs
 #    click $driver[:link_text, '[Approve]']
-#    wait_for_ajax
+#    wait_for_jquery
 
     browse_to_jobs
-    assert_true $b.div(:xpath, "//div[@id='results']/div[3]").class_name.include? 'featured highlight'
+    assert_true $b.div(:xpath, "//div[@id='project-list']/div[2]/div[1]").class_name.include? 'featured highlight'
   end
 
   def test_highlighted_job_logged_out_different_billing
     browse_to_new_job
 
-    p2hform_fill_first_page 'good per_unit'
+    p2hform_fill_first_page 'good'
     p2hfirst_page_asserts
-    $b.link(:id, 'from-job-description').click
-    $b.link(:id, '9').wait_until_present
+    
     # Post a highlighted job
     $b.link(:id, '9').click
-    wait_for_ajax
+    wait_for_jquery
+
+    p2hsign_up
+    wait_for_jquery
 
     p2hform_fill_third_page 'paid autofill different_billing'
-    $b.link(:id, 'post-job').click
-    wait_for_ajax
+    $b.button(:id, 'post-job').click
+    wait_for_jquery
 
     assert $b.text.include? 'Congratulations'
 
     browse_to_settings
     p2hprofile_asserts 'Canada'
 
-#    browse_to_logout
-#    browse_to_register
-#    register_form_fill_hansolo
-
-    # Make this guy the admin
-#    $dbh.query("UPDATE users SET user_type_id = 3 WHERE user_name = 'hansolo'")
-
-#    browse_to_admin_jobs
-#    click $driver[:link_text, '[Approve]']
-#    wait_for_ajax
-
     browse_to_jobs
-    assert_true $b.div(:xpath, "//div[@id='results']/div[3]").class_name.include? 'featured highlight'
+    assert_true $b.div(:xpath, "//div[@id='project-list']/div[2]/div[1]").class_name.include? 'featured highlight'
   end
 
   def test_free_logged_in
@@ -292,15 +292,15 @@ class TestPathToHired < Test::Unit::TestCase
     browse_to_new_job
 
     p2hform_fill_first_page 'hourly'
-    p2hfirst_page_asserts
-    $b.link(:id, 'from-job-description').click
-    $b.link(:id, '7').wait_until_present
+    p2hfirst_page_asserts 'hourly'
+
     # Post a free job
     $b.link(:id, '7').click
-    wait_for_ajax
+    wait_for_jquery
+
     p2hform_fill_third_page 'free', true
-    $b.link(:id, 'post-job').click
-    wait_for_ajax
+    $b.button(:id, 'post-job').click
+    wait_for_jquery
 
     assert $b.text.include? 'Congratulations'
 
@@ -316,16 +316,15 @@ class TestPathToHired < Test::Unit::TestCase
 
     p2hform_fill_first_page
     p2hfirst_page_asserts
-    $b.link(:id, 'from-job-description').click
-    $b.link(:id, '8').wait_until_present
+
     # Post a deposit job
     $b.link(:id, '8').click
-    wait_for_ajax
+    wait_for_jquery
 
-    p2hform_fill_third_page 'paid', true
-    p2hthird_page_asserts 'paid', true
-    $b.link(:id, 'post-job').click
-    wait_for_ajax
+    p2hform_fill_third_page 'paid'
+    p2hthird_page_asserts 'paid'
+    $b.button(:id, 'post-job').click
+    wait_for_jquery
 
     assert $b.text.include? 'Congratulations'
 
@@ -341,17 +340,15 @@ class TestPathToHired < Test::Unit::TestCase
 
     p2hform_fill_first_page
     p2hfirst_page_asserts
-    $b.link(:id, 'from-job-description').click
 
-    $b.link(:id, '8').wait_until_present
     # Post a deposit job
     $b.link(:id, '8').click
-    wait_for_ajax
+    wait_for_jquery
 
-    p2hform_fill_third_page 'paid autofill', true
-    p2hthird_page_asserts 'paid', true
-    $b.link(:id, 'post-job').click
-    wait_for_ajax
+    p2hform_fill_third_page 'paid autofill'
+    p2hthird_page_asserts 'paid'
+    $b.button(:id, 'post-job').click
+    wait_for_jquery
 
     assert $b.text.include? 'Congratulations'
 
@@ -367,16 +364,14 @@ class TestPathToHired < Test::Unit::TestCase
 
     p2hform_fill_first_page
     p2hfirst_page_asserts
-    $b.link(:id, 'from-job-description').click
-
-    $b.link(:id, '8').wait_until_present
+    
     # Post a deposit job
     $b.link(:id, '8').click
-    wait_for_ajax
+    wait_for_jquery
 
     p2hform_fill_third_page 'paid autofill different_billing', true
-    $b.link(:id, 'post-job').click
-    wait_for_ajax
+    $b.button(:id, 'post-job').click
+    wait_for_jquery
 
     assert $b.text.include? 'Congratulations'
 
@@ -390,19 +385,17 @@ class TestPathToHired < Test::Unit::TestCase
 
     browse_to_new_job
 
-    p2hform_fill_first_page 'good per_unit'
+    p2hform_fill_first_page 'good'
     p2hfirst_page_asserts
-    $b.link(:id, 'from-job-description').click
-
-    $b.link(:id, '9').wait_until_present
+    
     # Post a highlighted job
     $b.link(:id, '9').click
-    wait_for_ajax
+    wait_for_jquery
 
-    p2hform_fill_third_page 'paid', true
-    p2hthird_page_asserts 'paid', true
-    $b.link(:id, 'post-job').click
-    wait_for_ajax
+    p2hform_fill_third_page 'paid'
+    p2hthird_page_asserts 'paid'
+    $b.button(:id, 'post-job').click
+    wait_for_jquery
 
     assert $b.text.include? 'Congratulations'
 
@@ -418,10 +411,10 @@ class TestPathToHired < Test::Unit::TestCase
 
 #    browse_to_admin_jobs
 #    click $driver[:link_text, '[Approve]']
-#    wait_for_ajax
+#    wait_for_jquery
 
     browse_to_jobs
-    assert_true $b.div(:xpath, "//div[@id='results']/div[3]").class_name.include? 'featured highlight'
+    assert_true $b.div(:xpath, "//div[@id='project-list']/div[2]/div[1]").class_name.include? 'featured highlight'
   end
 
   def test_verified_logged_in_verified_payment_method
@@ -432,17 +425,15 @@ class TestPathToHired < Test::Unit::TestCase
 
     p2hform_fill_first_page
     p2hfirst_page_asserts
-    $b.link(:id, 'from-job-description').click
-
-    $b.link(:id, '8').wait_until_present
+    
     # Post a deposit job
     $b.link(:id, '8').click
-    wait_for_ajax
+    wait_for_jquery
 
-    p2hform_fill_third_page 'paid', true
-    p2hthird_page_asserts 'paid', true
-    $b.link(:id, 'post-job').click
-    wait_for_ajax
+    p2hform_fill_third_page 'paid'
+    p2hthird_page_asserts 'paid'
+    $b.button(:id, 'post-job').click
+    wait_for_jquery
 
     assert $b.text.include? 'Congratulations'
 
@@ -458,7 +449,7 @@ class TestPathToHired < Test::Unit::TestCase
 
 #    browse_to_admin_jobs
 #    click $driver[:link_text, '[Approve]']
-#    wait_for_ajax
+#    wait_for_jquery
 
     browse_to_logout
     browse_to_login
@@ -469,12 +460,10 @@ class TestPathToHired < Test::Unit::TestCase
 
     p2hform_fill_first_page
     p2hfirst_page_asserts
-    $b.link(:id, 'from-job-description').click
-
-    $b.link(:id, '8').wait_until_present
+    
     # Post a deposit job
     $b.link(:id, '8').click
-    wait_for_ajax
+    wait_for_jquery
 
     assert $b.text.include? 'Congratulations'
 
@@ -485,69 +474,51 @@ class TestPathToHired < Test::Unit::TestCase
 
     p2hform_fill_first_page
     p2hfirst_page_asserts
-    $b.link(:id, 'from-job-description').click
 
     browse_to_register
     register_form_fill_lando
     assert_true $b.link(:xpath, "//div[@id='dashboard']/div[2]/div[3]/div[2]/table/tbody/tr/td[1]/a").visible?
   end
 
+  #fix
   def test_save_for_later
     browse_to_new_job
 
     p2hform_fill_first_page
     p2hfirst_page_asserts
-    $b.link(:id, 'save-for-later').click
-    wait_for_ajax
-
-    $b.div(:id, 'fallr').wait_until_present
-    assert_true $b.div(:id, 'fallr').visible?
 
     browse_to_new_job
 
     $b.div(:id, 'fallr').wait_until_present
-    assert_true $b.div(:id, 'fallr').visible?
-    $b.wait_until{ $b.execute_script('return $(\'#fallr-wrapper\').is(\':animated\')') == false }
-    sleep 0.5
+    wait_for_jquery
     $b.link(:id, 'fallr-button-yes').click
     $b.div(:id, 'fallr-overlay').wait_while_present
 
     p2hfirst_page_asserts
 
-    $b.link(:id, 'from-job-description').click
-    $b.link(:id, '7').wait_until_present
-
     # Post a free job
     $b.link(:id, '7').click
-    wait_for_ajax
-
-    $b.link(:id, 'save-for-later').click
-    wait_for_ajax
-
-    $b.div(:id, 'fallr').wait_until_present
-    assert_true $b.div(:id, 'fallr').visible?
+    wait_for_jquery
 
     browse_to_new_job
 
     $b.div(:id, 'fallr').wait_until_present
-    assert_true $b.div(:id, 'fallr').visible?
-    $b.wait_until{ $b.execute_script('return $(\'#fallr-wrapper\').is(\':animated\')') == false }
-    sleep 0.5
+    wait_for_jquery
     $b.link(:id, 'fallr-button-yes').click
     $b.div(:id, 'fallr-overlay').wait_while_present
 
     p2hfirst_page_asserts
 
-    $b.link(:id, 'from-job-description').click
-    $b.link(:id, '7').wait_until_present
-
     # Post a free job
     $b.link(:id, '7').click
-    wait_for_ajax
+    wait_for_jquery
+
+    p2hsign_up
+    wait_for_jquery
 
     p2hform_fill_third_page
-    $b.link(:id, 'post-job').click
-    wait_for_ajax
+    $b.button(:id, 'post-job').click
+    wait_for_jquery
 
     assert $b.text.include? 'Congratulations'
 
@@ -555,6 +526,7 @@ class TestPathToHired < Test::Unit::TestCase
     p2hprofile_asserts
   end
 
+  #fix
   def test_cookie
     browse_to_new_job
 
@@ -564,15 +536,14 @@ class TestPathToHired < Test::Unit::TestCase
     browse_to_new_job
     
     $b.div(:id, 'fallr').wait_until_present
-    assert_true $b.div(:id, 'fallr').visible?
-    $b.wait_until{ $b.execute_script('return $(\'#fallr-wrapper\').is(\':animated\')') == false }
-    sleep 0.5
+    wait_for_jquery
     $b.link(:id, 'fallr-button-yes').click
     $b.div(:id, 'fallr-overlay').wait_while_present
 
     p2hfirst_page_asserts
   end
 
+  #fix
   def test_cookie_logged_in
     browse_to_register
     register_form_fill_lando
@@ -597,98 +568,48 @@ class TestPathToHired < Test::Unit::TestCase
 
     p2hform_fill_first_page 'private'
     p2hfirst_page_asserts 'private'
-    $b.link(:id, 'from-job-description').click
-    $b.link(:id, '7').wait_until_present
+    
 
     # Post a free job
     $b.link(:id, '7').click
-    wait_for_ajax
+    wait_for_jquery
+
+    p2hsign_up
+    wait_for_jquery
 
     p2hform_fill_third_page 'free'
     p2hthird_page_asserts
-    $b.link(:id, 'post-job').click
-    wait_for_ajax
+    $b.button(:id, 'post-job').click
+    wait_for_jquery
 
     assert $b.text.include? 'Congratulations'
 
     browse_to_settings
     p2hprofile_asserts
-  end
-
-  def test_no_search_engine
-    browse_to_new_job
-
-    p2hform_fill_first_page 'no_search_engine'
-    p2hfirst_page_asserts 'no_search_engine'
-    $b.link(:id, 'from-job-description').click
-    $b.link(:id, '7').wait_until_present
-
-    # Post a free job
-    $b.link(:id, '7').click
-    wait_for_ajax
-
-    p2hform_fill_third_page 'free'
-    p2hthird_page_asserts
-    $b.link(:id, 'post-job').click
-    wait_for_ajax
-
-    assert $b.text.include? 'Congratulations'
-
-    browse_to_settings
-    p2hprofile_asserts
-
-    browse_to_logout
-    browse_to_register
-    register_form_fill_hansolo
-
-    # Make this guy the admin
-    $dbh.query("UPDATE users SET user_type_id = 3 WHERE user_name = 'hansolo'")
-
-    browse_to_admin_jobs
-    $b.link(:text, '[Approve]').click
-    wait_for_ajax
-
-    browse_to_logout
-
-    browse_to_jobs
-    $b.link(:xpath, "//div[@id='results']/div[3]/div[1]/a").click
-    $b.div(:id, "notification-messages").wait_until_present
-    assert $b.text.include? "login"
   end
 
   def p2hfirst_page_asserts type = 'regular'
     assert_equal 'Magic/More Magic Job', $b.text_field(:id, 'title').value
     assert_true $b.div(:id, 'consider-contest').visible?
     assert_equal 'Lorizzle ipsum dolizzle shizznit amet', $b.text_field(:id, 'description').value
-    assert_equal 'ass adipiscing mofo. Nullam sapizzle velizzle, rizzle volutpizzle', $b.text_field(:id, 'deliverables').value
     
+    if type.include? 'hourly'
+      assert $b.span(:id, 'job-amount').text.include? '$35'
+    else
+      assert $b.span(:id, 'job-amount').text.include? '$300'
+    end
+
     assert_true multiselect_selected 'skills', 'Photoshop'
     assert_true multiselect_selected 'skills', 'Illustrator'
     assert_true multiselect_selected 'skills', 'skill that doesnt exist'
-    assert_false multiselect_selected 'skills', 'I made this up'
 
-    assert_equal '300.00', $b.text_field(:id, 'budget_general').value
     if type.include? 'private'
-      assert_true $b.radio(:id, 'private').set?
-    end
-    if type.include? 'no_search_engine'
-      assert_true $b.checkbox(:id, 'feature[sej]').checked?
+      assert_true $b.checkbox(:id, 'private').set?
     end
   end
 
-  def p2hthird_page_asserts type = 'free', logged_in = false
-    if( !logged_in )
-      assert_equal 'han_solo1@mailinator.com', $b.text_field(:id, 'email').value
-    end
-    if( !logged_in )
-      assert_equal 'han_solo1', $b.text_field(:xpath, "//div[contains(@class, 'registration-form')]//input[@name='user_name']").value
-    end
-    if( !logged_in )
-      assert_equal '1234', $b.text_field(:xpath, "//div[contains(@class, 'registration-form')]//input[@name='password']").value
-    end
-    if( !logged_in )
-      assert_equal '1234', $b.text_field(:name, 'confirm_password').value
-    end
+  def p2hthird_page_asserts type = 'free'
+
     assert_equal '778', $b.text_field(:id, 'area_code').value
     assert_equal '1234567', $b.text_field(:id, 'number').value
 

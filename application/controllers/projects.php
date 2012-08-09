@@ -1,4 +1,4 @@
-<?php if ( ! defined('BASEPATH')) exit('No direct script access allowed');
+<?php if (!defined('BASEPATH')) exit('No direct script access allowed');
 /**
  * unified project controller
  *
@@ -25,7 +25,83 @@ class Projects extends CI_Controller
    */
   public function index()
   {
-    $this->browse();
+    $this->newBrowse();
+  }
+
+  public function newBrowse($filter_name = 'ALL', $page_number = 1)
+  {
+    $this->load->model(array('rating', 'category', 'skill', 'projectfilter', 'ad', 'job'));
+    $this->load->helper('array_helper');
+    $this->load->helper('project_posting');
+    $this->load->library('pagination');
+
+    //assume posted data implies an ajax call
+    $ajax = $this->input->post('budget_range');
+    $userSkillsFilter = $this->input->post('user-skills');
+
+    if($ajax)
+      $filter = $this->projectfilter->makeFilterFromPost($this->input->post());
+    elseif(!empty($userSkillsFilter))
+      $filter = $this->projectfilter->makeFilterForUser($this->auth_user);
+    else
+      $filter = $this->projectfilter->defaultFilter($filter_name);
+
+    $contest_types = array();
+    foreach ($this->category->all(category::$_TYPES['dt_project']) as $contestCategory) {
+      $contestCategory = $this->category->load($contestCategory);
+      $contest_types = array_merge($contest_types, $contestCategory->projectTypes());
+    }
+
+    //if you post a value in invite, than the hire-me buttons will say invite instead, for the invite freelancers button
+    $data['invite'] = $this->input->post('invite');
+    $data['filter'] = $filter;
+    $data['filter_name'] = $filter_name;
+    $data['contest_types'] = $contest_types;
+
+    $data['categories'] = $this->category->all(category::$_TYPES['category'], true);
+    // only use graphic design category: graphic design is in the 0 position
+    $data['categories'] = array($data['categories'][0]);
+
+    $data['projectObject'] = $this->SystemProject;
+    $data['skillObject'] = $this->skill;
+    $data['job_types'] = array(''=>'All') + job::$_TYPES;
+
+    // hide option for per-unit type
+    unset($data['job_types']['p']);
+
+    $offset = ($page_number-1)*10;
+    $data['projects'] = $filter->getProjects(($offset > 0 ? $offset : 0));
+    $data['projectCount'] = $filter->countProjects();
+
+    $data['announcements'] = $this->ad->get($this->auth_user);
+    $data['ad_location'] = Ad::$_LOCATION['browse-projects'];
+
+    $data['filters'] = $this->auth_user->filters();
+    $data['user_filter'] = $this->UserFilter;
+
+    $projPerPage = 10;
+
+    $config['per_page'] = 1;
+    $config['num_links'] = 3;
+    $config['uri_segment'] = 4;
+    $config['total_rows'] = ceil($data['projectCount']/$projPerPage);
+    $config['base_url'] = site_url('browse/projects/'.$filter_name);
+    $this->pagination->initialize($config);
+
+    if($page_number>$config['total_rows'] && $config['total_rows'] > 0)
+      $page_number=$config['total_rows'];
+
+    $data['page_number'] = $page_number;
+    $data['assets'] = get_assets('projects/newBrowse');
+    $data['page_title'] = 'Find Design Work';
+    $data['page_description'] = 'Find Work';
+    $data['view'] = 'projects/browse/browse-view';
+    $data['ajax'] = $ajax;
+
+    if($ajax)
+      $this->load->view($data['view'], $data);
+    else
+      $this->load->view('includes/main', $data);
   }
 
   /**
@@ -57,8 +133,6 @@ class Projects extends CI_Controller
 
     // keep track of the page we're on to handle the 'back' button
     $this->session->set_userdata('current_filter_page', $per_page);
-
-    $data['filters'] = $this->auth_user->filters();
 
     // load data by page, but reset to first page if there are no results
     $data['projects'] = $this->SystemProject->loadJobsByFilter($this->UserFilter, 10, $begin_page * 10, $search_term);
@@ -94,9 +168,7 @@ class Projects extends CI_Controller
     $config['cur_page'] = $per_page;
     $config['page_query_string'] = true;
     $this->pagination->initialize($config);
-    $data['links'] = $this->pagination->create_links();
-    $data['rel_links'] = $this->pagination->prev_next_links();
-    
+
     // keep track of the actual page number so that we can jump back to
     // the 'current' page after the 'back' button is clicked
     $data['thispage'] = $per_page;
@@ -113,6 +185,7 @@ class Projects extends CI_Controller
    */
   public function browse($username = null, $filter = null)
   {
+    $this->load->model('ad', 'ad', true);
     // If we are searching, then return search results
     if( $username === 'search-projects' )
     {
@@ -150,6 +223,10 @@ class Projects extends CI_Controller
       $this->auth_user->save();
     }
 
+    $data['announcements'] = $this->ad->get($this->auth_user);
+    $data['ad_location'] = Ad::$_LOCATION['browse-projects'];
+
+    $data['filters'] = $this->auth_user->filters();
     $data['assets'] = get_assets('projects/browse');
     $data['page_title'] = 'Find Work';
     $data['page_description'] = 'Find Work';
@@ -182,10 +259,10 @@ class Projects extends CI_Controller
     $data['update_data'] = $this->getUpdateData($lastpage, $username, $filter, $search_term);
     $data['update_view'] = 'projects/update';
     $data['postdata'] = $postdata;
-    
-    $data['rel_next'] = $data['update_data']['rel_links']['next'];
-    $data['rel_prev'] = $data['update_data']['rel_links']['prev'];
-    $data['canonical'] = current_url();
+
+    $data['rel_next'] = true;
+    $data['rel_prev'] = true;
+    $data['canonical'] = current_page();
 
     // Are we searching?
     $data['search_term'] = $search_term;
@@ -338,11 +415,11 @@ class Projects extends CI_Controller
     }
     elseif(($username == 'freelance-jobs' || $username == 'jobs') && is_null($filter))
     {
-      $username = 'Freelance-Jobs~(FREELANCE)';
+      $username = 'FREELANCE';
     }
     elseif(($username == 'design-contests' || $username == 'contests') && is_null($filter))
     {
-      $username = 'Design-Contests~(DESIGN)';
+      $username = 'DESIGN';
     }
 
     $this->UserFilter->readUserFilter($username, $filter);
@@ -355,8 +432,13 @@ class Projects extends CI_Controller
 
     $data['feed_name'] = $feed_name;
     // Set feed url here so it is the same as the url visited so the validator doesn't throw an error
-    $data['feed_url'] = current_url();
-    $data['site_url'] = site_url("projects/browse/$username/$filter");
+    $data['feed_url'] = current_page();
+
+    if(empty($filter))
+      $data['site_url'] = site_url("browse/projects/$username");
+    else
+      $data['site_url'] = site_url('browse/projects/userfilter-'.$username.'-'.$filter);
+
     $data['page_description'] = 'Active contests and freelance projects on HiretheWorld.com';
     $data['page_language'] = 'en-ca';
     $data['copyright'] = 'Copyright ' . gmdate("Y", time()) . ' HiretheWorld.com';

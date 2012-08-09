@@ -32,7 +32,7 @@ class Expense extends BaseModel
     parent::__construct();
     $this->_table = 'expenses';
   }
-  
+
   public function validateChild()
   {
     $valid = true;

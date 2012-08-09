@@ -992,7 +992,7 @@ if (!class_exists("ApiError", FALSE)) {
 /**
  * The API error base class that provides details about an error that occurred
  * while processing a service request.
- * 
+ *
  * <p>The OGNL field path is provided for parsers to identify the request data
  * element that may have caused the error.</p>
  * @package GoogleApiAdsAdWords
@@ -3078,11 +3078,11 @@ class UserStatus {
 if (!class_exists("AdGroupCriterionServiceGet", FALSE)) {
 /**
  * <span class="constraint Required">This field is required and should not be {@code null}.</span>
- * 
- * 
- * 
+ *
+ *
+ *
  * Gets adgroup criteria.
- * 
+ *
  * @param serviceSelector filters the adgroup criteria to be returned.
  * @return a page (subset) view of the criteria selected
  * @throws ApiException when there is at least one error with the request
@@ -3120,7 +3120,7 @@ class AdGroupCriterionServiceGet {
 
 if (!class_exists("AdGroupCriterionServiceGetResponse", FALSE)) {
 /**
- * 
+ *
  * @package GoogleApiAdsAdWords
  * @subpackage v201109
  */
@@ -3159,11 +3159,11 @@ if (!class_exists("AdGroupCriterionServiceMutate", FALSE)) {
  * <span class="constraint DistinctIds">Elements in this field must have distinct IDs for following {@link Operator}s : SET, REMOVE.</span>
  * <span class="constraint NotEmpty">This field must contain at least one element.</span>
  * <span class="constraint Required">This field is required and should not be {@code null}.</span>
- * 
- * 
- * 
+ *
+ *
+ *
  * Adds, removes or updates adgroup criteria.
- * 
+ *
  * @param operations operations to do
  * during checks on keywords to be added.
  * @return added and updated adgroup criteria (without optional parts)
@@ -3202,7 +3202,7 @@ class AdGroupCriterionServiceMutate {
 
 if (!class_exists("AdGroupCriterionServiceMutateResponse", FALSE)) {
 /**
- * 
+ *
  * @package GoogleApiAdsAdWords
  * @subpackage v201109
  */
@@ -4809,13 +4809,13 @@ class DatabaseError extends ApiError {
 if (!class_exists("PolicyViolationError", FALSE)) {
 /**
  * Represents violations of a single policy by some text in a field.
- * 
+ *
  * Violations of a single policy by the same string in multiple places
  * within a field is reported in one instace of this class and only one
  * exemption needs to be filed.
  * Violations of a single policy by two different strings is reported
  * as two separate instances of this class.
- * 
+ *
  * e.g. If 'ACME' violates 'capitalization' and occurs twice in a text ad it
  * would be represented by one instance. If the ad also contains 'INC' which
  * also violates 'capitalization' it would be represented in a separate
@@ -5692,11 +5692,11 @@ class AdGroupCriterionService extends AdWordsSoapClient {
 
   /**
    * <span class="constraint Required">This field is required and should not be {@code null}.</span>
-   * 
-   * 
-   * 
+   *
+   *
+   *
    * Gets adgroup criteria.
-   * 
+   *
    * @param serviceSelector filters the adgroup criteria to be returned.
    * @return a page (subset) view of the criteria selected
    * @throws ApiException when there is at least one error with the request
@@ -5713,11 +5713,11 @@ class AdGroupCriterionService extends AdWordsSoapClient {
    * <span class="constraint DistinctIds">Elements in this field must have distinct IDs for following {@link Operator}s : SET, REMOVE.</span>
    * <span class="constraint NotEmpty">This field must contain at least one element.</span>
    * <span class="constraint Required">This field is required and should not be {@code null}.</span>
-   * 
-   * 
-   * 
+   *
+   *
+   *
    * Adds, removes or updates adgroup criteria.
-   * 
+   *
    * @param operations operations to do
    * during checks on keywords to be added.
    * @return added and updated adgroup criteria (without optional parts)

@@ -1,4 +1,4 @@
-<div id="report" class="container">
+<div id="report" class="span-24">
   <div class="span-24 prepend-top">
     <? if($selected == 'selected' ): ?>
       <p>These contests have been selected fo use in marketing. You can change their niche, select the thumbnail to use when displaying them on the front page or remove them from the list of marketing contests.</p>
@@ -12,12 +12,10 @@
     <table>
       <thead>
         <tr>
-          <th class="first span-1">Top Entries</th>
-          <th class="span-5">Contest</th>
-          <th class="span-4">Owner</th>
+          <th class="first span-6">Top Entries</th>
+          <th class="span-4">Contest</th>
           <th class="span-2">Niche</th>
-          <th class="span-1">First Page</th>
-          <th class="span-2">Flag for Marketing?</th>
+          <th class="span-3">Flag for Marketing?</th>
         </tr>
       </thead>
       <tbody>
@@ -61,6 +59,13 @@
                 </div>
               </div>
               <? endforeach ?>
+              <br/>
+              <? $leftquestions = $project->briefQuestions(0); ?>
+              <? foreach( $leftquestions as $question ): ?>
+                <? if( $project->getAnswer($question->id ) != null): ?>
+                  <p><?= $project->_html->getAnswer($question->id) ?></p>
+                <? endif?>
+              <? endforeach?>
             </div>
           </td>
           <td>
@@ -68,21 +73,12 @@
             Type: <?= $project->projectType()->_html->name ?><br />Prize: <?= money($project->combinedPrizeAmounts()) ?><br />Entries: <?= $project->numberOfEntries() ?>
           </td>
           <td>
-            <a href="<?= site_url('admin/loginAs/'.$project->owner_id.'/') ?>" target="_blank" title="Login as User">
-              <?= $project->owner()->_html->user_name ?>
-            </a><br />
-            <?= $project->owner()->_html->first_name.' '.$project->owner()->_html->last_name ?><br />
-            <?= $project->owner()->_html->email_address ?><br />
-            <?= $project->owner()->address()->phone_number ?><br />
-          </td>
-          <td>
             <?= form_open('admin/updateMktMaterial') ?>
-            <?= form_multiselect('niches[]',$niches, ($selected == 'selected' ? $project->getNiches() : array('0'))) ?>
+            <?= form_multiselect('niches[]',$niches, $project->getNiches(), 'class="niche-list"') ?>
           </td>
           <td>
-            <?= form_checkbox('first-page', true, $project->onFirstPage()) ?>
-          </td>
-          <td>
+            <?= form_checkbox(array('name' => 'first-page', 'value' => true, 'checked' => $project->onFirstPage(), 'id' => 'first-page[]')) ?>
+            <?= form_label('First Page', 'first-page[]') ?>
             <?= form_hidden('contest-id', $project->id) ?>
             <?= form_hidden('url', $url.'/'.$nicheFilter) ?>
             <? if($selected == 'waiting'): ?>

@@ -6,11 +6,11 @@
 // has executed.
 
 //function setup_history() {
-//    $ci = & get_instance();
+//    $ci = &get_instance();
 //    $ci->load->library('history');
 //}
 //function push_history() {
-//    $ci = & get_instance();
+//    $ci = &get_instance();
 //    $ci->history->push($ci->uri->uri_string());
-//} 
+//}
 ?>

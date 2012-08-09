@@ -204,7 +204,7 @@ class Projects extends CI_Controller
           $paid_features[] = $feature['id'];
       }
       $this->project->code = $this->project->getCode();
-      $this->project->saved = date('Y-m-d H:i:s');
+      $this->project->saved = dbtime();
       $this->project->status = project::$_STATUS['Draft'];
       $this->project->save();
       $this->project->saveAnswers();
@@ -375,20 +375,21 @@ class Projects extends CI_Controller
       else
       {
         $this->load->model('paymentmethod', 'paymentMethod', true);
+        $this->load->model('country', 'country', true);
+        $this->load->model('comment', 'comment', true);
+        $this->load->model('entry', 'entry', true);
+        $this->load->model('rating', 'feedbackRating', true);
         $this->load->library('pagination');
+
         $config['per_page'] = 1;
         $config['uri_segment'] = 7;
         $config['total_rows'] = floor( $this->project->numberOfEntries($filter) / 40 + 1) ;
         $config['base_url'] = site_url('idea-contests/project/'.url_title($this->project->name).'/entries/'.$this->project->id.'/'.$filter);
         $this->pagination->initialize($config);
 
-        $this->load->model('comment', 'comment', true);
         $data['winners'] = $this->project->winners();
         $data['projectWinnerObject'] = $this->projectWinner;
         $this->comment->project_id = $this->project->id;
-
-        $this->load->model('entry', 'entry', true);
-        $this->load->model('rating', 'feedbackRating', true);
 
         $data['provider_ratings'] = $this->feedbackRating->provider();
         $data['client_ratings'] = $this->feedbackRating->client();
@@ -397,15 +398,11 @@ class Projects extends CI_Controller
         $data['entryObject'] = $this->entry;
 
         $data['months'] = prepare_for_dropdown(paymentMethod::$_MONTHS);
-        $data['years'] = array();
-        for( $i = 0; $i <= 10; $i++ )
-        {
-          $year = date('y') + $i;
-          $data['years'][$year] = date('Y') + $i;
-        }
-        $this->load->model('country', 'country', true);
+        $data['years'] = payment_years();
+
         $data['paymentMethodObject'] = $this->paymentMethod;
         $data['budgetType'] = $this->project->budgetType();
+
         // #3333 reverted
         $data['countries'] = prepare_for_dropdown( $this->country->all(), 'name', 'code' );
         $data['commentObject'] = $this->comment;
@@ -607,17 +604,13 @@ class Projects extends CI_Controller
       }
 
       $data['months'] = prepare_for_dropdown(paymentMethod::$_MONTHS);
-      $data['years'] = array();
-      for( $i = 0; $i <= 10; $i++ )
-      {
-        $year = date('y') + $i;
-        $data['years'][$year] = date('Y') + $i;
-      }
+      $data['years'] = payment_years();
 
       $data['addOns_exist'] = $addOns_exist;
       $data['balance_credit'] = $balance_credit;
       $data['budgetType'] = $this->project->budgetType();
       $data['paymentMethodObject'] = $this->paymentMethod;
+
       // #3333 reverted
       $data['countries'] = prepare_for_dropdown( $this->country->all(), 'name', 'code' );
       $data['project'] = $this->project;
@@ -793,7 +786,7 @@ class Projects extends CI_Controller
         $this->payment->source_id = $this->project->id;
         $this->payment->site = config_item('sites')->idea_contests;
         $this->payment->amount = $amount;
-        $this->payment->date = date('Y-m-d H:i:s');
+        $this->payment->date = dbtime();
         $this->payment->type = payment::$_TYPES['idea contest fee'];
         $this->payment->note = 'Credit transfer to HiretheWorld for idea contest "'.$this->project->name.'"';
         $this->funded = 1;
@@ -804,7 +797,7 @@ class Projects extends CI_Controller
         $this->payment->source_id = $this->paymentMethod->id;
         $this->payment->site = config_item('sites')->idea_contests;
         $this->payment->amount = $amount - $balance_credit; // when paying it off, we pay what our existing credits can't pay off
-        $this->payment->date = date('Y-m-d H:i:s');
+        $this->payment->date = dbtime();
         $this->payment->type = payment::$_TYPES['payment method'];
         $this->payment->funded = 1;
         switch( $purpose )
@@ -812,7 +805,7 @@ class Projects extends CI_Controller
         case 'publish':
           if( !$this->project->published() )
           {
-            $this->project->start_date = date('Y-m-d H:i:s');
+            $this->project->start_date = dbtime();
             $this->project->status = project::$_STATUS['Open'];
             $this->project->save();
             $this->project->saveFeatures(null, null, $date);
@@ -1338,7 +1331,7 @@ class Projects extends CI_Controller
       $this->entry->rating = 5;
       $this->entry->save();
       $this->projectWinner->load( $this->project->winners( $this->input->post('prize_rank') ) );
-      $this->projectWinner->confirmed = date('Y-m-d H:i:s');
+      $this->projectWinner->confirmed = dbtime();
       $this->projectWinner->save();
 
       $this->load->model('notification', 'notification', true);
@@ -1370,24 +1363,24 @@ class Projects extends CI_Controller
     {
       $this->load->model('rating', 'rating', true);
       if( $provider_rating = $this->input->post('provider_rating') )
-        $this->rating->rateProvider( $this->projectWinner->id, $this->projectWinner->entry()->designer_id, 4, $provider_rating );
+        $this->rating->rateProvider($this->projectWinner->entry()->designer_id, $this->projectWinner->id, $this->config->item('sites')->idea_contests, $provider_rating);
       elseif( $client_rating = $this->input->post('client_rating') )
-        $this->rating->rateClient( $this->projectWinner->id, $this->projectWinner->project()->owner_id, 4, $client_rating );
+        $this->rating->rateClient($this->projectWinner->project()->owner_id, $this->projectWinner->id, $this->config->item('sites')->idea_contests, $client_rating);
       if( $site_rating = $this->input->post('site_rating') )
-        $this->rating->rateSite($this->projectWinner, $site_rating, $this->config->item('sites')->idea_contests);
+        $this->rating->rateSite($this->auth_user->id, $this->projectWinner, $this->config->item('sites')->idea_contests, $site_rating);
 
       $this->load->model('comment', 'comment', true);
       if( trim( $this->input->post('comments_for_provider') ) != '' )
       {
         $this->comment->body = trim( $this->input->post('comments_for_provider') );
-        $this->comment->date = date('Y-m-d H:i:s');
+        $this->comment->date = dbtime();
         $this->comment->user_id = $this->auth_user->id;
         $this->comment->toProvider($this->projectWinner->id, $this->config->item('sites')->idea_contests);
       }
       elseif( trim( $this->input->post('comments_for_client') ) != '' )
       {
         $this->comment->body = trim( $this->input->post('comments_for_client') );
-        $this->comment->date = date('Y-m-d H:i:s');
+        $this->comment->date = dbtime();
         $this->comment->user_id = $this->auth_user->id;
         $this->comment->toClient($this->projectWinner->id, $this->config->item('sites')->idea_contests);
       }
@@ -1395,7 +1388,7 @@ class Projects extends CI_Controller
       {
         $this->comment->clear();
         $this->comment->body = trim( $this->input->post('site_comments') );
-        $this->comment->date = date('Y-m-d H:i:s');
+        $this->comment->date = dbtime();
         $this->comment->user_id = $this->auth_user->id;
         $this->comment->toSite($this->projectWinner->id, $this->config->item('sites')->idea_contests);
       }
@@ -1429,7 +1422,7 @@ class Projects extends CI_Controller
           }
         }
       }
-      $this->project->last_rated = date('Y-m-d H:i:s');
+      $this->project->last_rated = dbtime();
       $this->project->save();
 
       // Now that the project is saved, let's make sure it's
@@ -1555,12 +1548,8 @@ class Projects extends CI_Controller
       $data['commentObject'] = $this->comment;
       $data['firm_logos'] = $this->auth_user->firmLogos();
       $data['months'] = prepare_for_dropdown(paymentMethod::$_MONTHS);
-      $data['years'] = array();
-      for( $i = 0; $i <= 10; $i++ )
-      {
-        $year = date('y') + $i;
-        $data['years'][$year] = date('Y') + $i;
-      }
+      $data['years'] = payment_years();
+
       $this->load->model('country', 'country', true);
       $data['paymentMethodObject'] = $this->paymentMethod;
       $data['countries'] = prepare_for_dropdown( $this->country->all(), 'name', 'code' );

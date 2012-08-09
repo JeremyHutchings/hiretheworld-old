@@ -1,4 +1,4 @@
-<?php  if (!defined('BASEPATH')) exit('No direct script access allowed');
+<?php if (!defined('BASEPATH')) exit('No direct script access allowed');
 
 /***
  * XML library for CodeIgniter
@@ -93,4 +93,4 @@ class Xml {
   } /* END node_to_array */
 }
 
-?>   
+?>

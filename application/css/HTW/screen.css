@@ -23,6 +23,8 @@ blockquote:before, blockquote:after, q:before, q:after {content:'';}
 blockquote, q {quotes:"" "";}
 a img {border:none;}
 :focus {outline:0;}
+select {color: #000;}
+input {background:#FFF;}
 
 /* typography.css */
 html {font-size:100.01%;}
@@ -270,6 +272,7 @@ input.span-24, textarea.span-24 {width:938px;}
 .push-1, .push-2, .push-3, .push-4, .push-5, .push-6, .push-7, .push-8, .push-9, .push-10, .push-11, .push-12, .push-13, .push-14, .push-15, .push-16, .push-17, .push-18, .push-19, .push-20, .push-21, .push-22, .push-23, .push-24 {float:left;position:relative;}
 div.prepend-top, .prepend-top {margin-top:1.5em;}
 div.prepnd-top-small, .prepend-top-small{margin-top: 1em;}
+div.prepnd-top-large, .prepend-top-large{margin-top: 2.5em;}
 div.append-bottom, .append-bottom {margin-bottom:1.5em;}
 div#feedback-form.prepend-top {height:350px;}
 hr {background:#ddd;color:#ddd;clear:both;float:none;width:100%;height:1px;margin:0 0 1.45em;border:none;}

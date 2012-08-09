@@ -88,6 +88,7 @@ function addContests()
 */
 function removeContests()
 {
+  $('input[name="CONTESTS[ids]"]').val('');
   $('input[type="checkbox"].contest_selection_checkbox').attr('checked', false);
 }
 
@@ -147,7 +148,7 @@ $(function()
 
     if($(this).val() != "")
     {
-      var url = $('#base_url').val()+'admin/landing_pages/'+encodeURIComponent($(this).val());
+      var url = $('#base_url').val()+'admin/landing_pages/'+encodeURIComponent($(this).val())+'/';
       $.get(url, function(data)
       {
         // CONFIG_INFO
@@ -212,7 +213,7 @@ $(function()
   {
     if($(this).val() != "")
     {
-      var url = $('#base_url').val()+'admin/contest_selection/'+$(this).val();
+      var url = $('#base_url').val()+'admin/contest_selection/'+$(this).val()+'/';
       $.get(url, function(data)
       {
         $('#contest_selection_list').html(data.view);
@@ -362,6 +363,8 @@ $(function()
        $('#list_items_container').append('<div><div class="span-4 first"><label for="LIST[list_item]['+i+']">List Item:</label></div><div class="span-10"><input type="text" name="LIST[list_item]['+i+']" class="list_item" /></div><br /></div>');
        i++;
     }
+
+    $('select[name="niche"]').change();
   });
 
   // Input Synchronization

@@ -1,0 +1,63 @@
+#changes
+{
+  margin-top: 60px;
+  margin-bottom: 70px;
+}
+
+#changes h1
+{
+  font-weight: bold;
+  margin-bottom: 5px;
+  margin-top: 0 !important;
+  color: #068CD0;
+  line-height: 1;
+}
+
+#changes p
+{
+  font-size: 16px;
+  line-height: 1.5em;
+  color: #242424;
+}
+
+#changes b
+{
+  font-size: 16px;
+  line-height: 1.5em;
+  color: #000000;
+}
+
+#both-bottom .text a
+{
+  color: #000000;
+  text-decoration: none;
+}
+
+#changes #date
+{
+  font-size: 16px;
+  color: #666666;
+  margin-bottom: 12px;
+}
+
+#changes .outer-box
+{
+  background: #E9F7FD;
+  padding: 20px;
+  border-radius: 15px;
+  -moz-border-radius: 15px;
+  -webkit-border-radius: 15px;
+  -khtml-border-radius: 15px;
+}
+
+#changes .action
+{
+  margin-top: 20px;
+}
+
+#changes .heading
+{
+  vertical-align: top;
+  margin-bottom: 10px;
+  height: 22px;
+}

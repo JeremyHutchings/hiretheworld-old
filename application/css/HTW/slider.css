@@ -19,23 +19,30 @@ body .ui-slider-horizontal .ui-slider-handle {
 border:none;
 background:transparent url(/application/images/slider-handle.png) no-repeat;
 height:23px;
-margin-top:-13px;
+margin-top:-3px;
 -webkit-border-radius:0;
 -moz-border-radius:0;
 border-radius:0;
+cursor:pointer;
 }
 
 body div .value-slider.ui-slider.ui-slider-horizontal.ui-widget.ui-widget-content.ui-corner-all {
-background:#c2c2c2;
+background:#efefef;
 border-bottom:none;
 border-top:1px solid #878787;
-height:4px;
+height:8px;
 position:relative;
 margin-top:8px;
+-webkit-border-radius:5px;
+-khtml-border-radius:5px;
+-moz-border-radius:5px;
+border-radius:5px;
+border-color:#ccc;
 }
 
 body .ui-slider-range {
-background:#000;
+background:gray;
+border-radius:6px;
 }
 
 body div .value-slider.ui-slider.ui-slider-horizontal.ui-widget.ui-widget-content.ui-corner-all:before {

@@ -9,20 +9,20 @@
       <? if( $status == 'open' ): ?>
         <? if( $projectTypeObject->exists() ): ?>
           <div class="span-14 last space-bottom">
-            <a href="<?= str_replace('open','list',current_url()) ?>" class="font-white">Show Open and Closed "<?= $projectTypeObject->_html->name ?>" Design Contests</a>
+            <a href="<?= str_replace('open','list',current_page()) ?>" class="font-white">Show Open and Closed "<?= $projectTypeObject->_html->name ?>" Design Contests</a>
           </div>
         <? endif ?>
         <div class="span-14 last">
-          <a href="<?= site_url('browse/Design-Contests~(DESIGN)') ?>" class="font-white">Show All Open and Closed Design Contests</a>
+          <a href="<?= site_url('browse/projects/DESIGN') ?>" class="font-white">Show All Open and Closed Design Contests</a>
         </div>
       <? else: ?>
         <? if( $projectTypeObject->exists() ): ?>
           <div class="span-14 space-bottom last">
-            <a href="<?= str_replace('list','open',current_url()) ?>" class="font-white">Show Open "<?= $projectTypeObject->_html->name ?>" Design Contests Only</a>
+            <a href="<?= str_replace('list','open',current_page()) ?>" class="font-white">Show Open "<?= $projectTypeObject->_html->name ?>" Design Contests Only</a>
           </div>
         <? endif ?>
         <div class="span-14 last">
-          <a href="<?= site_url('browse/Design-Contests~(DESIGN)') ?>" class="font-white">Show All Open Design Contests</a>
+          <a href="<?= site_url('browse/projects/DESIGN') ?>" class="font-white">Show All Open Design Contests</a>
         </div>
       <? endif ?>
       <? if( !$this->auth_user->loggedIn() ): ?>

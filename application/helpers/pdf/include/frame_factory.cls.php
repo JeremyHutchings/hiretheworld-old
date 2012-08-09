@@ -64,13 +64,13 @@ class Frame_Factory {
     if ( is_null($dompdf) )
       throw new Exception("foo");
     switch ($frame->get_style()->display) {
-      
+
     case "block":
-      $positioner = "Block";        
+      $positioner = "Block";
       $decorator = "Block";
       $reflower = "Block";
       break;
-    
+
     case "inline-block":
       $positioner = "Inline";
       $decorator = "Block";
@@ -86,14 +86,14 @@ class Frame_Factory {
         $decorator = "Inline";
         $reflower = "Inline";
       }
-      break;   
+      break;
 
     case "table":
       $positioner = "Block";
       $decorator = "Table";
       $reflower = "Table";
       break;
-      
+
     case "inline-table":
       $positioner = "Inline";
       $decorator = "Table";
@@ -107,7 +107,7 @@ class Frame_Factory {
       $decorator = "Table_Row_Group";
       $reflower = "Table_Row_Group";
       break;
-      
+
     case "table-row":
       $positioner = "Null";
       $decorator = "Table_Row";
@@ -119,7 +119,7 @@ class Frame_Factory {
       $decorator = "Table_Cell";
       $reflower = "Table_Cell";
       break;
-        
+
     case "list-item":
       $positioner = "Block";
       $decorator  = "Block";
@@ -129,14 +129,14 @@ class Frame_Factory {
     case "-dompdf-list-bullet":
       if ( $frame->get_style()->list_style_position == "inside" )
         $positioner = "Inline";
-      else        
+      else
         $positioner = "List_Bullet";
 
       if ( $frame->get_style()->list_style_image != "none" )
         $decorator = "List_Bullet_Image";
       else
         $decorator = "List_Bullet";
-      
+
       $reflower = "List_Bullet";
       break;
 
@@ -145,7 +145,7 @@ class Frame_Factory {
       $decorator = "Image";
       $reflower = "Image";
       break;
-      
+
     case "-dompdf-br":
       $positioner = "Inline";
       $decorator = "Inline";
@@ -169,7 +169,7 @@ class Frame_Factory {
     $deco = new $decorator($frame, $dompdf);
     $deco->set_positioner( new $positioner($deco) );
     $reflow = new $reflower($deco);
-    
+
     // Generated content is a special case
     if ( $frame->get_node()->nodeName == "_dompdf_generated" ) {
       // Decorate the reflower
@@ -177,7 +177,7 @@ class Frame_Factory {
       $gen->set_reflower( $reflow );
       $reflow = $gen;
     }
-    
+
     $deco->set_reflower( $reflow );
 
     // Images are a special case
@@ -186,7 +186,7 @@ class Frame_Factory {
 //       // FIXME: This is a hack
 //       $node =$frame->get_node()->ownerDocument->createElement("img_sub");
 //       $node->setAttribute("src", $frame->get_node()->getAttribute("src"));
-      
+
 //       $img_frame = new Frame( $node );
 
 //       $style = $frame->get_style()->get_stylesheet()->create_style();
@@ -197,10 +197,10 @@ class Frame_Factory {
 //       $img_deco->set_reflower( new Image_Frame_Reflower($img_deco) );
 //       $deco->append_child($img_deco);
 
-//     }   
-    
+//     }
+
     return $deco;
   }
-  
+
 }
 ?>

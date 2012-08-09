@@ -810,7 +810,7 @@ if (!class_exists("ApiError", FALSE)) {
 /**
  * The API error base class that provides details about an error that occurred
  * while processing a service request.
- * 
+ *
  * <p>The OGNL field path is provided for parsers to identify the request data
  * element that may have caused the error.</p>
  * @package GoogleApiAdsAdWords
@@ -1807,13 +1807,13 @@ class SortOrder {
 if (!class_exists("ConversionTrackerServiceGet", FALSE)) {
 /**
  * <span class="constraint Required">This field is required and should not be {@code null}.</span>
- * 
- * 
- * 
+ *
+ *
+ *
  * Returns a list of the conversion trackers that match the selector. The
  * actual objects contained in the page's list of entries will be specific
  * subclasses of the abstract {@ConversionTracker} class.
- * 
+ *
  * @param serviceSelector the selector specifying the
  * {@link ConversionTracker}s to return.
  * @return list of conversion trackers specified by the selector.
@@ -1853,7 +1853,7 @@ class ConversionTrackerServiceGet {
 
 if (!class_exists("ConversionTrackerServiceGetResponse", FALSE)) {
 /**
- * 
+ *
  * @package GoogleApiAdsAdWords
  * @subpackage v201109
  */
@@ -1893,13 +1893,13 @@ if (!class_exists("ConversionTrackerServiceMutate", FALSE)) {
  * <span class="constraint NotEmpty">This field must contain at least one element.</span>
  * <span class="constraint Required">This field is required and should not be {@code null}.</span>
  * <span class="constraint SupportedOperators">The following {@link Operator}s are supported: ADD, SET.</span>
- * 
- * 
- * 
+ *
+ *
+ *
  * Applies the list of mutate operations such as adding or updating conversion trackers.
  * <p class="note"><b>Note:</b> {@link ConversionTrackerOperation} does not support the
  * <code>REMOVE</code> operator.</p>
- * 
+ *
  * @param operations a list of mutate operations to perform.
  * @return the list of the conversion trackers as they appear after mutation,
  * in the same order as they appeared in the list of operations.
@@ -1939,7 +1939,7 @@ class ConversionTrackerServiceMutate {
 
 if (!class_exists("ConversionTrackerServiceMutateResponse", FALSE)) {
 /**
- * 
+ *
  * @package GoogleApiAdsAdWords
  * @subpackage v201109
  */
@@ -3249,13 +3249,13 @@ class ConversionTrackerService extends AdWordsSoapClient {
 
   /**
    * <span class="constraint Required">This field is required and should not be {@code null}.</span>
-   * 
-   * 
-   * 
+   *
+   *
+   *
    * Returns a list of the conversion trackers that match the selector. The
    * actual objects contained in the page's list of entries will be specific
    * subclasses of the abstract {@ConversionTracker} class.
-   * 
+   *
    * @param serviceSelector the selector specifying the
    * {@link ConversionTracker}s to return.
    * @return list of conversion trackers specified by the selector.
@@ -3275,13 +3275,13 @@ class ConversionTrackerService extends AdWordsSoapClient {
    * <span class="constraint NotEmpty">This field must contain at least one element.</span>
    * <span class="constraint Required">This field is required and should not be {@code null}.</span>
    * <span class="constraint SupportedOperators">The following {@link Operator}s are supported: ADD, SET.</span>
-   * 
-   * 
-   * 
+   *
+   *
+   *
    * Applies the list of mutate operations such as adding or updating conversion trackers.
    * <p class="note"><b>Note:</b> {@link ConversionTrackerOperation} does not support the
    * <code>REMOVE</code> operator.</p>
-   * 
+   *
    * @param operations a list of mutate operations to perform.
    * @return the list of the conversion trackers as they appear after mutation,
    * in the same order as they appeared in the list of operations.

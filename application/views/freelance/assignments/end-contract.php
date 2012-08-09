@@ -31,7 +31,7 @@
       </div>
 
       <div class="span-24 prepend-top last">
-        <span class="span-6-5 prepend-3 last header-lg align-right">Freelancer:</span>
+        <span class="span-6-5 prepend-3 last header-lg align-right">Designer:</span>
         <span class="required-spacer">&nbsp;</span>
         <div class="span-10 header-lg blue">
           <a href="<?= profileLink($assignment->provider()) ?>"><?= $assignment->provider()->_html->displayName() ?></a>
@@ -66,7 +66,7 @@
         <div class="span-10">
           <?= form_input('amount_number', ($amount_unpaid + $amount_inescrow > 0) ? str_replace('$', '', money($amount_unpaid + $amount_inescrow)) : 0, 'class="forget required"') ?>
           <?= form_hidden('amount', $amount_unpaid + $amount_inescrow) ?>
-          <?= zenhelp('final-payment', 'The amount suggested in the \'Payment Amount\' field will pay out everything left in the contract terms.') ?>
+          <div class="error_placement"><?= zenhelp('final-payment', 'The amount suggested in the \'Payment Amount\' field will pay out everything left in the contract terms.') ?></div>
           <div class="unpaid-warning hidden"><span><b>Warning</b>: This amount exceeds the remaining budget for this project.</span></div>
           <span class="unpaid-warning-amount hidden" id="unpaid-warning-amount"><?= money($amount_unpaid_warn + $amount_inescrow) ?></span>
           <div class="overpaid-warning hidden"><span>warning: overpayment by <span class="overpaid-warning-amount" id="overpaid-warning-amount"><?= money($amount_warn) ?> (from original contract terms)</span></span></div>
@@ -92,7 +92,7 @@
       <div class="span-24 last append-bottom<?= ($assignment->feeRateNow() * $assignment->taxRateNow() > 0) ? '' : ' hidden' ?>">
         <span class="span-6-5 prepend-3 last align-right">+ Tax:</span>
         <span class="span-2-5 align-right bold" id="tax"><?= money($tax_amount) ?></span>
-        <?= zenhelp('tax', 'Sorry! Employers based in Canada are required to pay provincial taxes on the success fee charged to freelancers. <a href="http://hiretheworld.zendesk.com/entries/20972133-death-and-taxes" target="_blank">Click here to learn more</a>.') ?>
+        <?= zenhelp('tax', 'Sorry! Employers based in Canada are required to pay provincial taxes on the success fee charged to designers. <a href="http://hiretheworld.zendesk.com/entries/20972133-death-and-taxes" target="_blank">Click here to learn more</a>.') ?>
       </div>
 
       <div class="span-17 prepend-7 append-bottom last<?= (($amount_unapproved > 0) || ($amount_inescrow > 0) || ($assignment->feeRateNow() * $assignment->taxRateNow() > 0)) ? '' : ' hidden' ?>">
@@ -117,14 +117,14 @@
         </div>
       <? endif ?>
 
-      <div class="span-24 append-bottom last">
+      <div class="span-24 append-bottom last container" id="account-charged-message">
         <span class="span-6-5 prepend-3 last align-right">&nbsp;</span>
         <span class="required-spacer">&nbsp;</span>
         <div class="span-10">
           <?= form_checkbox('agree', '', false, 'class="required" id="agree"') ?>
           <span class="required">*</span>
           <?= form_label('I understand my account will be charged', 'agree') ?>
-          <?= zenhelp('contract', 'For more information about how your account will be charged, click <a href="http://hiretheworld.zendesk.com/entries/20892126-how-does-hiretheworld-charge-my-account" target="_blank">here</a>.') ?>
+          <div class="error_placement"><?= zenhelp('contract', 'For more information about how your account will be charged, click <a href="http://hiretheworld.zendesk.com/entries/20892126-how-does-hiretheworld-charge-my-account" target="_blank">here</a>.') ?></div>
         </div>
       </div>
 

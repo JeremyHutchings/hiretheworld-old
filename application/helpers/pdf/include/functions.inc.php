@@ -112,7 +112,7 @@ function pdf_build_url($protocol, $host, $base_path, $url) {
     $host = "";
     $base_path = realpath($base_path);
   }
-  
+
   if ( $url{0} === "/" )
     // Absolute path
     $ret .= $host . $url;
@@ -361,7 +361,7 @@ function bt() {
 
   array_shift($bt); // remove actual bt() call
   echo "\n";
-  
+
   $i = 0;
   foreach ($bt as $call) {
     $file = basename($call["file"]) . " (" . $call["line"] . ")";
@@ -370,7 +370,7 @@ function bt() {
     } else {
       $func = $call["function"] . "()";
     }
-    
+
     echo "#" . str_pad($i, 2, " ", STR_PAD_RIGHT) . ": " . str_pad($file.":", 42) . " $func\n";
     $i++;
   }

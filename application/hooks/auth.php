@@ -1,7 +1,7 @@
 <?php
 function load_user()
 {
-  $ci = & get_instance();
+  $ci = &get_instance();
   $site = $ci->config->getSite();
   if( $site == 2 )
   {
@@ -30,10 +30,12 @@ function load_user()
 
     if(!$ci->input->is_ajax_request())
       $ci->session->add_event('Log in', array());
+
     // If we're logged in as Admin ( admin_id is set in the session ),
-    // but we're looking into someone else's account
-    // Then do not update the auth_users' last_active date.
-    if( !$ci->auth_user->isHacked() )
+    // but we're looking into someone else's account, then do not update
+    // the auth_users' last_active date.  Also don't update the last
+    // active date if this is an ajax request.
+    if ((!$ci->auth_user->isHacked()) && (!$ci->input->is_ajax_request()))
     {
       $ci->auth_user->recordActivity();
     }
@@ -59,7 +61,7 @@ function load_user()
  */
 function verifyUserEmail()
 {
-  $ci = & get_instance();
+  $ci = &get_instance();
   $get = $ci->input->get('em');
   $sess = $ci->session->userdata('em');
 

@@ -180,7 +180,7 @@ class Users extends CI_Controller {
         $info['user_name'] = $fb_user->username;
 
       // If there is already an account here with the same email address or facebook id, then continue.
-      if( $this->auth_user->read(array('email_address'=>$fb_user->email)) or $this->auth_user->read( array('fb_id'=>$fb_user->id) ) )
+      if( !empty($fb_user->email) && $this->auth_user->read(array('email_address'=>$fb_user->email)) || $this->auth_user->read( array('fb_id'=>$fb_user->id) ) )
       {
         $this->auth_user->fb_id = $fb_user->id;
         if( empty($this->auth_user->first_name) )
@@ -210,7 +210,7 @@ class Users extends CI_Controller {
           $info['user_name'] = $this->auth_user->generateUsername();
         }
       }
-      if( !$this->auth_user->exists() and $this->user->createNew($fb_user->email, $info) )
+      if( !$this->auth_user->exists() && !empty($fb_user->email) && $this->user->createNew($fb_user->email, $info) )
       {
         $result = $this->addressFromFB( $fb_user );
         if( $result !== false )
@@ -251,97 +251,60 @@ class Users extends CI_Controller {
       else
       {
         $this->session->set_usermsg(4, 'Could not acquire proper permissions from facebook');
-        redirect('home/blank?fb_login=true', true);
+        redirect('home/blank?fb_login=false', true);
       }
     }
     else
     {
       $this->session->set_usermsg(4, 'Could not acquire proper permissions from facebook');
-      redirect('home/blank?fb_login=true', true);
+      redirect('home/blank?fb_login=false', true);
     }
   }
 
-
-  public function subscribe()
+  /**
+  * subscribe
+  *
+  * This function now facilitates the destiny page.  This is called
+  * if a user needs to subscribe to the daily digest emails.
+  *
+  */
+  public function subscribe($contest, $project)
   {
-    if( $this->auth_user->loggedIn() )
+    $filter = $this->load->model_temp('userfilter', true);
+    $subscription = $this->load->model_temp('subscription', true);
+    $category = $this->load->model_temp('category', true);
+    $filter->clear();
+    // Put the default values for a filter into it
+    $filter->defaultFilter( 'ALL' );
+    if ($contest)
     {
-      $fr_categories = $this->input->post('jobs');
-      $contest_categories = $this->input->post('contests');
-      // check if use has select anything at all
-      if( !empty($fr_categories) or !empty($contest_categories) )
-      {
-        if($this->input->post('freq') == 0)
-          $this->auth_user->notifications = '26_1|26_2|26_3|26_4|26_5|26_6|26_7|';
-        else
-          $this->auth_user->notifications = implode($this->input->post('notifications'), '|');
-        $this->auth_user->save();
-
-        $filter = $this->load->model_temp('userfilter', true);
-        $subscription = $this->load->model_temp('subscription', true);
-        $category = $this->load->model_temp('category', true);
-        $filter->clear();
-        // Put the default values for a filter into it
-        $filter->defaultFilter( 'ALL' );
-        $contest_categories = array();
-
-        // creates a filter for all design contests
-        if($this->input->post('contests')){
-          $contest_categories[ $category :: $_TYPES['dt_project'] ] = $category :: $_TYPES['dt_project'];
-          $filter->subcategory_list_contest = json_encode( (object)$contest_categories );
-        }
-
-        foreach ($fr_categories as $key => $value)
-          $temp[$value] = $fr_categories[$key];
-        $fr_categories = $temp;
-        unset($temp);
-
-        // if user subscribe anything relates to new job/contest
-        // 26 needs to be there
-
-        $filter->subcategory_list_freelance = json_encode( (object) $fr_categories );
-
-        $filter->user_id = $this->auth_user->id;
-        $filter->name = 'My Personalized Filter';
-        // Set status to open
-        $filter->global_status_mask = userfilter::getStatusGroup('OPEN');
-        $filter->save();
-
-        $objectClass = get_class( $filter );
-        $messageType = 50004; // This is for a new open system project
-
-        // Subscribe to the filter we just created
-        if( $filter->exists() )
-          $subscription->add($this->auth_user->id, $objectClass, $messageType, $filter->id);
-
-        $this->auth_user->subscribe(26);
-        $this->auth_user->recordSystemMessageAction('complete_subscription', 'confirm');
-        redirect('home/dashboard');
-      }
-      else
-        $this->skip();
+      $filter->subcategory_list_contest = '{"3":3}';
     }
-    else
+
+    if ($project)
     {
-      $this->session->set_usermsg(9, 'Please log in before subscribing your notifications');
-      redirect('users/login');
+      $filter->subcategory_list_freelance = '{"0":0}';
     }
+
+    // if user subscribe anything relates to new job/contest
+    // 26 needs to be there
+
+    $filter->user_id = $this->auth_user->id;
+    $filter->name = 'My Personalized Filter';
+    // Set status to open
+    $filter->global_status_mask = userfilter::getStatusGroup('OPEN');
+    $filter->save();
+
+    $objectClass = get_class( $filter );
+    $messageType = 50004; // This is for a new open system project
+
+    // Subscribe to the filter we just created
+    if( $filter->exists() )
+      $subscription->add($this->auth_user->id, $objectClass, $messageType, $filter->id);
+
+    $this->auth_user->subscribe(26);
   }
 
-  // user clicked skip link or unchecked everything
-  public function skip()
-  {
-    if( $this->auth_user->loggedIn() )
-    {
-      $this->auth_user->recordSystemMessageAction('complete_subscription', 'close');
-      redirect('home/dashboard');
-    }
-    else
-    {
-      $this->session->set_usermsg(9, 'Please log in before subscribing your notifications');
-      redirect('users/login');
-    }
-  }
 
   // user clicked 'Start Hiring' or 'Start Working'
   public function start($activity)
@@ -477,11 +440,25 @@ class Users extends CI_Controller {
       // If there is a job or a contest floating in the session, assign it to the new user
       $this->load->helper('session');
       assignFloatingProjects();
+      assignFloatingLoves();
+      assignFloatingViews();
 
       // Redirect admins directly to their page
       if ( $this->auth_user->isAdministrator() )
-        redirect('home');
-      else if(!$ajax)
+      {
+        if($ajax != 'true')
+        {
+          redirect('home');
+        }
+        else
+        {
+          $data['success'] = true;
+          $data['email'] = $this->auth_user->email_address;
+          $data['data'] = json_encode($data);
+          $this->load->view('ajax-response', $data);
+        }
+      }
+      elseif($ajax  != 'true')
       {
         $prelogin_request_uri = $this->session->userdata('prelogin_request_uri');
         $this->session->unset_userdata('prelogin_request_uri');
@@ -501,19 +478,23 @@ class Users extends CI_Controller {
       }
       else
       {
+        $data['success'] = true;
         $data['email'] = $this->auth_user->email_address;
         $data['data'] = json_encode($data);
         $this->load->view('ajax-response', $data);
       }
+
     }
-    elseif($dropdown)
-    {
-      header('HTTP/1.0 500 Invalid username or password');
-    }
-    else
+    elseif($ajax != 'true')
     {
       $this->session->set_usermsg(4, 'Invalid username or password');
       redirect('users/login/');
+    }
+    else
+    {
+      $data['success'] = false;
+      $data['data'] = json_encode($data);
+      $this->load->view('ajax-response', $data);
     }
   }
 
@@ -907,10 +888,10 @@ class Users extends CI_Controller {
         'action'  => 'error',
         'message' => 'Your employment history failed to save; please make sure the time period entered is correct.'
       );
-      $error = time_compare($this->employment->start_date, '>', date("Y-m-d")); // start_date can't happen after today
+      $error = time_compare($this->employment->start_date, '>', dbdate()); // start_date can't happen after today
       if ( !$error and !isNull($this->employment->end_date) ) // Not null; there is end date
       { // start_date can't be bigger than end_date, end_date can't be bigger than today
-        if (time_compare($this->employment->start_date, '>', $this->employment->end_date) or time_compare($this->employment->end_date, '>', date("Y-m-d")))
+        if (time_compare($this->employment->start_date, '>', $this->employment->end_date) or time_compare($this->employment->end_date, '>', dbdate()))
         {
           $error = true;
         }
@@ -994,7 +975,7 @@ class Users extends CI_Controller {
    */
   function getDate()
   {
-    $data['date'] = date("Y-m-d");
+    $data['date'] = dbdate();
     $data['data'] = json_encode($data);
     $this->load->view('ajax-response', $data);
   }
@@ -1030,10 +1011,10 @@ class Users extends CI_Controller {
           'action'  => 'error',
           'message' => 'Your education history failed to save; please make sure the time period entered is correct.'
         );
-      $error = time_compare($this->education->start_date, '>', date("Y-m-d")); // start_date can't happen after today
+      $error = time_compare($this->education->start_date, '>', dbdate()); // start_date can't happen after today
       if ( !isNull($this->education->end_date) ) // Not null; there is end date
       { // start_date can't be bigger than end_date
-        if (time_compare($this->education->start_date, '>', $this->education->end_date) or time_compare($this->education->end_date, '>', date("Y-m-d")))
+        if (time_compare($this->education->start_date, '>', $this->education->end_date) or time_compare($this->education->end_date, '>', dbdate()))
         {
           $error = true;
         }
@@ -1432,7 +1413,7 @@ class Users extends CI_Controller {
     $data['categories'] = prepare_for_dropdown($this->category->all(category::$_TYPES['category'], true), 'name', 'id');
     $data['portfolio'] = $this->portfolio->get(array('user_id' => $this->user->id, 'deleted' => 0), array('ddate' => 'DESC'));
 
-    $data['canonical'] = current_url();
+    $data['canonical'] = current_page();
     $data['assets'] = get_assets(($data['edit'])?'users/profileEdit':'users/profile');
     $data['update_data'] = $this->getUserFeedback($this->user);
     $data['update_view'] = 'profile/update';
@@ -1443,15 +1424,19 @@ class Users extends CI_Controller {
   // Generate data to pass to the hire-me view
   private function hireMeData($data, $user, $job_draft)
   {
+    $this->load->helper('cookie');
     // Retrieve cookie information, if you can find it
-    $cookie_name = 'htw_freelance_job_for_user_'.$user->user_name;
+    $cookie_name = 'htw_freelance_job_for_user_'.$user->id;
     $cookie = $this->input->cookie($cookie_name);
     if(!$this->job->exists() and $cookie and $cookie_job = pre_ci_decode_decrypt_object( $cookie ))
     {
       $this->job->read( $cookie_job->id );
 
       if( $this->job->deleted)
+      {
         $this->job->clear();
+        expire_fr_cookie($cookie_name);
+      }
     }
 
     if(is_numeric($job_draft))
@@ -1471,8 +1456,6 @@ class Users extends CI_Controller {
     $this->load->library('recaptcha');
     $this->lang->load('recaptcha');
 
-    $this->load->helper('array_helper');
-
     $this->load->model_only('ledger');
     $this->load->model_only('contract_terms');
     $this->load->model('skill');
@@ -1481,26 +1464,24 @@ class Users extends CI_Controller {
     $this->load->model('paymentMethod');
 
     $category_id = null;
-    if ( is_numeric($this->job->subcategory()->category_id) )
-      $category_id = $this->job->subcategory()->category_id;
+    if ( is_numeric($this->job->category_id) )
+      $category_id = $this->job->category_id;
 
     $data['category_id'] = $category_id;
     $data['cookie_name'] = $cookie_name;
     $data['displayName'] = $user->displayName();
     $data['job'] = $this->job;
-    $data['job_types'] = array(''=>'Select One') + job:: $_TYPES;;
+
+    $data['job_types'] = array(''=>'Select One') + job:: $_TYPES;
+    unset($data['job_types']['p']);
+
     $data['durations'] = array(''=>'Select One') + contract_terms::$_DELIVERY;;
     $data['workloads'] = array(''=>'Select One') + job:: $_WORK_LOADS;
-    $data['skills'] = $this->skill->all();
+    $data['skills'] = $this->skill->categorySkills(25, false);
     $data['countries'] = prepare_for_dropdown( $this->country->all(), 'name', 'code' );
 
     $data['months'] = prepare_for_dropdown(paymentMethod::$_MONTHS);
-    $data['years'] = array();
-    for( $i = 0; $i <= 10; $i++ )
-    {
-      $year = date('y') + $i;
-      $data['years'][$year] = date('Y') + $i;
-    }
+    $data['years'] = payment_years();
 
     switch($this->job->type)
     {
@@ -1535,25 +1516,12 @@ class Users extends CI_Controller {
     {
       case 'all':
         break;
-      case 'c':
-        $conditions['type'] = '2, 4';
+      case 'design_contests':
+        $conditions['type'] = 2;
         break;
-      case 'd':
-        $conditions['type'] = '2';
-        break;
-      case 'i':
-        $conditions['type'] = '4';
-        break;
-      case 'cc':
-        $conditions['type'] = '2, 4';
-        $conditions['status'] = '4';
-        break;
-      case 'j':
-        $conditions['type'] = '3, 101';
-        break;
-      case 'cj':
-        $conditions['type'] = '101';
-        $conditions['status'] = '2';
+      case 'design_projects':
+        $conditions['type'] = 101;
+        $conditions['project_subcategory_id'] = '25';
         break;
     }
     $base_url = 'users/updateFeedback/'.$username.'/'.$entry_filter.'/'.$order_by;
@@ -1595,31 +1563,6 @@ class Users extends CI_Controller {
     }
   }
 
-  public function browseCategories()
-  {
-    $this->load->model('category', 'category', true);
-    $this->load->model('contract', 'candidate', true);
-    $this->load->model('subcategory', 'subcategory', true);
-    $data['categories'] = $this->category->all(category::$_TYPES['category'], true);
-    $data['contractors'] = array();
-    $data['searching'] = false;
-    $data['filter_parameters']['search'] = null;
-
-    $data['categoryObject'] = $this->category;
-    $data['subcategoryObject'] = $this->subcategory;
-    $data['contractorObject'] = $this->fr_user;
-
-    $data['assets'] = get_assets('users/browse');
-    $data['view'] = 'users/browse-view';
-    $data['view_tab'] = 'users/browse-provider-category';
-    $data['page'] = 'provider-category';
-    $data['page_title'] = 'Browse People';
-    $data['page_subtitle'] = ' ';
-    $data['page_description'] = 'World&#8217;s best freelancers for your creative needs! Post a project for free and hire professionals from all over the globe.';
-
-    $this->load->view('includes/main', $data);
-  }
-
   public function inviteContractor($job_id)
   {
     $this->load->model('job', 'job', true);
@@ -1649,7 +1592,7 @@ class Users extends CI_Controller {
         exit;
       }
       $this->load->model('address', 'address', true);
-      $this->input->set_post('date', date('Y-m-d H:i:s'));
+      $this->input->set_post('date', dbtime());
       $this->address->populate($this->input);
 
 
@@ -1678,139 +1621,69 @@ class Users extends CI_Controller {
     }
   }
 
-  public function browse($type = null, $id = null, $page_number = 1, $ajax = null)
+  public function browse($filter_name = 'ALL', $page_number = 1)
   {
-    $this->load->helper('array');
-    $data['filter_parameters']['search'] = null;
-    if( $this->input->post('page_number') )
-      $page_number = $this->input->post('page_number');
+    $this->load->model(array('rating', 'country', 'category', 'skill', 'peoplefilter'));
+    $this->load->helper('array_helper');
+    $this->load->helper('miniprofile');
+    $this->load->library('pagination');
 
-    // if there is post content, that means we are using the filters on the page
-    if( !is_array($id) )
-      if( isNull($id) ) $id = array();
-      else $id = array($id);
+    //assume posted data implies an ajax call
+    $ajax = $this->input->post('hourly_range') || $this->input->post('search-term');
+    $ajax &= (!$this->input->post('noajax'));
 
-    // categories_all should override subcategories
-    if( $this->input->post('subcategories') and !($this->input->post('categories_all')) )
+    if($ajax)
+      $filter = $this->peoplefilter->makeFilterFromPost($this->input->post());
+    else
+      $filter = $this->peoplefilter->defaultFilter($filter_name);
+
+    //if you post a value in invite, than the hire-me buttons will say invite instead and set the skills from the job if any, for the invite freelancers button
+    $data['invite'] = $this->input->post('invite');
+    if(!empty($data['invite']) && !$ajax)
     {
-      $type = 'subcategories';
-      foreach( $this->input->post('subcategories') as $subcategory_id )
-        $id[] = $subcategory_id;
-    }
-    elseif( $this->input->post('categories') or $this->input->post('categories_all') )
-    {
-      $type = 'categories';
-      if( $this->input->post('categories') )
-      {
-        foreach( $this->input->post('categories') as $category_id )
-          $id[] = $category_id;
-      }
+      $skills = $this->input->post('skills');
+      if(!empty($skills))
+        $filter->skills = $this->input->post('skills');
     }
 
-    $conditions = array();
-    $subcategories = '';
-    $pagination['base_url'] = site_url('users/browse/(NULL)/(NULL)/');
+    $data['filter'] = $filter;
+    $data['filter_name'] = $filter_name;
+    $data['countries'] = $this->db->select('DISTINCT country_id, countries.name, count(bp_addresses.user_id) as num', false)
+                                  ->join('countries', 'bp_addresses.country_id = countries.id')
+                                  ->join('bp_user_stats', 'bp_addresses.user_id = bp_user_stats.user_id')
+                                  ->join('bp_category_summary', 'bp_addresses.user_id = bp_category_summary.user_id')
+                                  ->where(array('freelancer' => 1, 'has_avatar' => 1, 'has_blurb' => 1))->where('c25 IS NOT NULL')
+                                  ->group_by('country_id')->order_by('num', 'DESC')->get('bp_addresses')->result();
+    $data['userObject'] = $this->user;
+    $data['skillObject'] = $this->skill;
 
-    switch( $type )
-    {
-      case 'categories':
-        if( count($id) > 0 )
-        {
-          $id = (int)$id[0];
-          $data['filter_parameters']['categories'] = array($id);
-          $conditions[] = '`categories`.`id` = '.$id;
-        }
-        $pagination['base_url'] = site_url('contractors/browse-by-category/categories/'.$id);
-        break;
-      case 'subcategories':
-        $this->load->model('subcategory', 'subcategory', true);
-        $this->subcategory->read(is_array($id)?$id[0]:$id);
-        $data['filter_parameters']['categories'] = array($this->subcategory->category_id);
-        $data['filter_parameters']['subcategories'] = $id;
-        $conditions[] = '`categories`.`id` = '.$this->subcategory->category_id;
-        $subcategories = $id;
-        $pagination['base_url'] = site_url('contractors/browse-by-category/subcategories/'.$id[0]);
-        break;
-      case 'featured_skill':
-        if( count($id) > 0 )
-        {
-          $id = $id[0];
-          $data['filter_parameters']['featured_skill'] = array($id);
-          $conditions[] = '`users`.id IN (SELECT `user_id` FROM `users_skills` WHERE `featured`=1 && `skill_id`='.$id.')';
-        }
-        $pagination['base_url'] = site_url('contractors/browse-by-category/featured_skill/'.$id);
-    }
-    if( !isNull($this->input->post('search'), true) or $type == 'search' )
-    {
-      $keyword = $this->input->post('search');
-      $data['filter_parameters']['search'] = $keyword;
-      $keyword = $this->db->escape_like_str($keyword);
-      $conditions[] = "
-      (
-       users.title like '%$keyword%'
-       OR users.user_name like '%$keyword%'
-       OR ( users.first_name like '%$keyword%' AND users.show_name = 1 )
-       OR ( users.last_name like '%$keyword%' AND users.show_name = 1 )
-       OR skills.name like '%$keyword%'
-      )";
-    }
-    if( $ratings = $this->input->post('rate') )
-    {
-      foreach( $ratings as $rating )
-        $ratings_conditions[] = fr_user::optionValue('rate', $rating);
-      $data['filter_parameters']['rate'] = $ratings;
-      $conditions[] = '( '.implode(' OR ', $ratings_conditions).' )';
-    }
+    $offset = ($page_number-1)*10;
+    $data['users'] = $filter->getUsers(($offset > 0 ? $offset : 0));
+    $data['userCount'] = $filter->countUsers();
 
-    if( count( $conditions ) > 0 )
-      $conditions = implode(' AND ', $conditions);
+    $projPerPage = 10;
 
-    $data['contractors'] = $this->htw_user->contractors( $conditions, $subcategories, $page_number );
-    $data['contractorObject'] = $this->fr_user;
-    $data['resultCount'] = $this->htw_user->numberOfContractors($conditions);
+    $config['per_page'] = 1;
+    $config['uri_segment'] = 4;
+    $config['total_rows'] = ceil($data['userCount']/$projPerPage);
+    $config['base_url'] = site_url('browse/people/'.$filter_name);
+    $this->pagination->initialize($config);
 
-    $pagination['uri_segment'] = 5;
-    $pagination['total_rows'] = ceil( $data['resultCount'] / 20 );
-    $pagination['per_page'] = 1;
-    $pagination['cur_page'] = $page_number;
-    $this->load->library('pagination', $pagination);
-    $data['pagination'] = $this->pagination;
-
-    $rel_links = $this->pagination->prev_next_links();
-    $data['rel_next'] = $rel_links['next'];
-    $data['rel_prev'] = $rel_links['prev'];
-
-    if( count($data['contractors']) == 0 )
-      $data['error'] = 'No freelancers matched your search criteria.';
-
-    $data['openJobs'] = array();
-    if( $this->auth_user->childModel('fr_user')->numberOfJobs('open', true) > 0 )
-    {
-      $openJobs = $this->auth_user->childModel('fr_user')->jobs('open', true);
-      $data['openJobs'] = prepare_for_dropdown($openJobs, 'title', 'id');
-      $data['openRestrictedJobs'] = $this->job->open_restricted($this->auth_user);
-    }
-
-    $this->load->model('job', 'job', true);
-    $data['jobObject'] = $this->job;
+    if($page_number>$config['total_rows'] && $config['total_rows'] > 0)
+      $page_number=$config['total_rows'];
 
     $data['page_number'] = $page_number;
-
     $data['assets'] = get_assets('users/browse');
-    $data['page_title'] = 'Browse People';
-    $data['page_subtitle'] = ' ';
-    $data['page_description'] = 'World&#8217;s best freelancers for your creative needs! Post a project for free and hire professionals from all over the globe.';
+    $data['page_title'] = 'Browse Designers';
+    $data['page_description'] = 'World&#8217;s best designers for your creative needs! Post a project for free and hire professionals from all over the globe.';
     $data['view'] = 'users/browse-view';
-    $data['view_tab'] = 'users/browse-provider-list';
-    $data['page'] = 'provider-category';
     $data['ajax'] = $ajax;
 
-    if( $ajax )
-      $this->load->view('users/browse-provider-list', $data);
+    if($ajax)
+      $this->load->view($data['view'], $data);
     else
       $this->load->view('includes/main', $data);
   }
-
 
   public function invoice($id)
   {
@@ -1896,8 +1769,8 @@ class Users extends CI_Controller {
 
       if( !$start_date = $this->input->post('start_date') )
       {
-        $start_date = date('Y-m-d H:i:s', strtotime('-1 month 12:00 AM'));
-        $end_date = date('Y-m-d H:i:s', now());
+        $start_date = dbtime(strtotime('-1 month 12:00 AM'));
+        $end_date = dbtime(now());
       }
       else
         $end_date = $this->input->post('end_date');
@@ -1952,7 +1825,7 @@ class Users extends CI_Controller {
         $data['showForm'] = true;
         $this->session->unset_userdata('payment_method_add_failed');
       }
-      elseif ((count($paymentMethods) == 1) && ($paymentMethods[0]->status == PaymentMethod::$_STATUSES['inProgress']) && ($paymentMethods[0]->tried < 3) && (!$paymentMethods[0]->external) && (!$paymentMethods[0]->deleted) && ($paymentMethods[0]->expired > date('Y-m-d')))
+      elseif ((count($paymentMethods) == 1) && ($paymentMethods[0]->status == PaymentMethod::$_STATUSES['inProgress']) && ($paymentMethods[0]->tried < 3) && (!$paymentMethods[0]->external) && (!$paymentMethods[0]->deleted) && ($paymentMethods[0]->expired > dbdate()))
       {
         // redirect to the verification page if there is only one
         // payment method, and the payment method is unverified
@@ -1967,13 +1840,7 @@ class Users extends CI_Controller {
       // #3333 reverted
       $data['countries'] = prepare_for_dropdown( $this->country->all(), 'name', 'code' );
       $data['months'] = prepare_for_dropdown(paymentMethod::$_MONTHS);
-      $data['years'] = array();
-
-      for( $i = 0; $i <= 10; $i++ )
-      {
-        $year = date('y') + $i;
-        $data['years'][$year] = date('Y') + $i;
-      }
+      $data['years'] = payment_years();
 
       $data['page_title'] = 'Financials &raquo; Payment Methods';
       $data['page_description'] = '';
@@ -2072,6 +1939,7 @@ class Users extends CI_Controller {
             $data['subject'] = 'New Payment method was added';
           $data['paymentMethod'] = $paymentMethod;
           $data['view'] = 'emails/admin/new-payment-method';
+          $data['email_type'] = 98;
           sendEmail($data, false);
         }
 
@@ -2272,6 +2140,7 @@ class Users extends CI_Controller {
           }
 
           $this->load->helper('email');
+          $data['email_type'] = 99;
           sendEmail($data, false);
         }
 
@@ -2463,7 +2332,7 @@ class Users extends CI_Controller {
       $this->load->model('withdrawalmethod', 'withdrawalMethod', true);
       $this->withdrawalMethod->populate($this->input);
       $this->withdrawalMethod->user_id = $this->auth_user->id;
-      $this->withdrawalMethod->date = date('Y-m-d H:i:s');
+      $this->withdrawalMethod->date = dbtime();
 
       // save ip geolocation only
       $this->load->library('ip_validation');
@@ -2510,7 +2379,7 @@ class Users extends CI_Controller {
       $this->load->model('withdrawalmethod');
 
       // Check to see if there are enough credits to withdraw
-      if( $this->auth_user->withdrawable() >= $this->input->post('amount') )
+      if( $this->auth_user->withdrawable() >= $this->input->post('amount') &&  $this->input->post('amount') > 0 )
       {
         $this->load->library('operation');
         // If Admin is withdrawing on behalf of the user,
@@ -2527,7 +2396,7 @@ class Users extends CI_Controller {
           $this->withdrawal->amount = $this->withdrawal->amount - $this->withdrawal->method()->fee();
         }
         $this->withdrawal->user_id = $this->auth_user->id;
-        $this->withdrawal->date = date('Y-m-d H:i:s');
+        $this->withdrawal->date = dbtime();
         $this->withdrawal->status = withdrawal::$_STATUS['Requested'];
         $this->withdrawal->save();
 
@@ -2537,7 +2406,7 @@ class Users extends CI_Controller {
         {
           $this->load->model('notification', 'notification', true);
           $this->notification->withdrawRequested($this->withdrawal);
-          $this->session->set_usermsg(2, 'Your withdrawal request has been successfully submitted.');
+          $this->session->set_usermsg(2, "Your withdrawal request has been successfully submitted.  Your payment will be delivered to you, via the method you requested, according to HireTheWorld's <a href=\"https://hiretheworld.zendesk.com/entries/20702071-deposit-schedule\">Deposit Schedule</a>.");
         }
         else
         {
@@ -2621,6 +2490,7 @@ class Users extends CI_Controller {
       $data['user'] = $this->auth_user;
       $data['subject'] = 'HiretheWorld Confirmation Email';
       $data['view'] = 'emails/confirmation';
+      $data['email_type'] = 100;
       sendEmail($data);
       $this->auth_user->updateProfileCompleteness();
     }
@@ -2654,12 +2524,12 @@ class Users extends CI_Controller {
 
       $this->load->library('pagination');
       $config['per_page'] = 1;
-      $config['uri_segment'] = 4;
+      $config['uri_segment'] = 5;
       $config['total_rows'] = ceil($this->auth_user->countMyFreelancers(($data['deleted'] ? 1 : 0))/$freelancersPerPage);
       $config['base_url'] = site_url('users/myFreelancers/'.$tab.'/'.$filter);
       $this->pagination->initialize($config);
 
-      $data['filter'] = array('name' => 'Name', 'earned' => 'Money Earned', 'projects' => 'Projects Completed', 'contests' => 'Contests Won');
+      $data['filter'] = array('name' => 'Name', 'earned' => 'Money Earned', 'projects' => 'Projects Paid', 'contests' => 'Contests Won');
       $data['currentFilter'] = $filter;
 
       $data['view'] = 'users/my-freelancers';
@@ -2906,7 +2776,7 @@ class Users extends CI_Controller {
     {
       redirect('home');
     }
-    $this->auth_user->vo_last_update = date('Y-m-d H:i:s');
+    $this->auth_user->vo_last_update = dbtime();
     $this->auth_user->save();
     redirect('tools');
   }
@@ -2995,7 +2865,7 @@ class Users extends CI_Controller {
         $address->city = $fb_address->city;
         $changed_array[] = 'city';
       }
-      if( !empty($fb_address->country) and strtolower($address->country()->name) != strtolower($fb_address->country) )
+      if( !empty($fb_address->country) and mb_strtolower($address->country()->name) != mb_strtolower($fb_address->country) )
       {
         $country->read( array('name'=>$fb_address->country) );
         $address->country_id = $country->id;
@@ -3022,6 +2892,166 @@ class Users extends CI_Controller {
         return false;
     }
     return false;
+  }
+
+  // Called when a user agrees to the expectations page.
+  function agreeToTerms($application_id = null)
+  {
+    if ($this->auth_user->mustSee('expectations','confirm'))
+    {
+      $this->auth_user->recordSystemMessageAction('expectations','confirm');
+      if (!empty($application_id))
+      {
+        redirect('/freelance/applications/finishApplication/' . $application_id);
+      }
+      else
+      {
+        redirect('/home/dashboard');
+      }
+    }
+    else
+    {
+      redirect('/home/dashboard');
+    }
+  }
+
+  // Called when a user disagrees to the expectations page.
+  function disagreeToTerms($jobid = null)
+  {
+    if ($this->auth_user->mustSee('expectations','confirm'))
+    {
+      $this->auth_user->recordSystemMessageAction('expectations','close');
+      // If there's a jobid set, send them to the job page, otherwise, the dashboard.
+      if (!empty($jobid))
+      {
+        redirect('/freelance/applications/view/' . $jobid);
+        $this->session->set_usermsg(4, 'You must agree to the terms in order to apply to projects.');
+        return;
+      }
+
+      else
+      {
+        redirect('/home/dashboard');
+        return;
+      }
+    }
+
+    else
+    {
+      redirect('/home/dashboard');
+    }
+  }
+
+  /**
+  * infoSubmit
+  *
+  * This function is called when a decision is made from the destiny page.
+  * It directs the information gathered to where it needs to go, much like
+  * one's digestive system.
+  *
+  */
+  function infoSubmit($button = null)
+  {
+
+    $ret = array();  //initialize json return array
+
+    // return false if no button is given, or if they're not logged in.
+    if(!$this->auth_user->loggedIn() || !isset($button))
+    {
+      $ret = array('success' => false);
+    }
+
+    $intent = $this->input->post('type');  //employer, freelancer, or both
+    $days = $this->input->post('days');  //days for the daily digest emails
+    $skills = $this->input->post('skills');  //skills selected for their profile
+    $projects = $this->input->post('projects');  //selected to receive project-related emails
+    $contests = $this->input->post('contests');  //selected to receive contest-related emails
+    $dayarray = array();  //initialize array for days
+    $toSubscribe = ((isset($projects) || isset($contests)) && !empty($days));  //whether they chose to subscribe to emails
+    $addSkills = !empty($skills);  //whether they selected any skills
+
+    //If they are an employer, just record their choice and redirect them.
+    if ($intent == 'employer')
+    {
+      $this->auth_user->recordSystemMessageAction('destiny_page', 1);  //made their choice
+      $ret = array('success' => true);
+    }
+
+    //If they are a freelancer or both, take some info down.
+    else
+    {
+      $this->auth_user->recordSystemMessageAction('destiny_page', 2);  //made their choice
+      $this->auth_user->recordSystemMessageAction('complete_subscription', 'close');
+
+      //If both, mark them down as both.
+      if($intent == 'both')
+      {
+        $this->auth_user->recordSystemMessageAction('destiny_page', 1);
+      }
+
+      //If they chose to subscribe, take down the days they want to receive the emails and
+      //subscribe them to the list.
+      if ($toSubscribe)
+      {
+        foreach ($days as $day)
+        {
+          switch($day)
+          {
+            case 'Mo':
+              array_push($dayarray, '26_1');
+              break;
+            case 'Tu':
+              array_push($dayarray, '26_2');
+              break;
+            case 'We':
+              array_push($dayarray, '26_3');
+              break;
+            case 'Th':
+              array_push($dayarray, '26_4');
+              break;
+            case 'Fr':
+              array_push($dayarray, '26_5');
+              break;
+            case 'Sa':
+              array_push($dayarray, '26_6');
+              break;
+            case 'Su':
+              array_push($dayarray, '26_7');
+              break;
+          }
+        }
+        $this->auth_user->notifications = implode($dayarray, '|');
+        $this->auth_user->save();
+        $this->subscribe(isset($contests), isset($projects));
+      }
+
+      //If they chose skills, add them to their profile with a level of 0.  They can
+      //change this at a later time.
+      if ($addSkills)
+      {
+        foreach($skills as $skill)
+        {
+          $this->auth_user->saveSkill($skill, array('level' => 0, 'featured' => 0));
+        }
+      }
+
+      //Record their choice in terms of the expectations page depending on what button
+      //was chosen.
+      switch($button)
+      {
+        case 4:
+          $this->auth_user->recordSystemMessageAction('expectations','confirm');
+          $ret = array('success' => true);
+          break;
+        case 5:
+          $this->auth_user->recordSystemMessageAction('expectations','close');
+          $ret = array('success' => true);
+          break;
+      }
+    }
+    // return json and redirect via js
+    $data['data'] = json_encode($ret);
+    $this->load->view('ajax-response', $data);
   }
 }
 ?>

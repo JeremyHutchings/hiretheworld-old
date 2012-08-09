@@ -1,7 +1,7 @@
 <div>
   <div class="container">
     <h1>Withdrawals</h1>
-    <? $this->load->view('admin/admin-header') ?>
+    <? $this->load->view_escaped('admin/admin-header') ?>
   </div>
 </div>
 <div id="content">
@@ -25,7 +25,11 @@
             [<a href="<?= site_url('admin/loginAs/'.$withdrawal->method()->user_id.'/') ?>" target="_blank">login as user</a>]
             <? if( $withdrawal->status == withdrawal::$_STATUS['Requested'] ): ?>
               <br />
-              [<a href="<?= site_url('admin/processWithdrawal/'.$withdrawal->id.'/') ?>">Mark as Paid</a>]
+              <? if ($withdrawal->method()->type == 3): ?>
+                [<a href="#" id="<?= $withdrawal->id ?>" class="wu-confirm">Mark as Paid</a>]
+              <? else: ?>
+                [<a href="<?= site_url('admin/processWithdrawal/'.$withdrawal->id.'/') ?>">Mark as Paid</a>]
+              <? endif ?>
               <? if (!empty($withdrawal->invoice_id)): ?>
                 <br />
                 [<a href="<?= site_url('admin/processCancelWithdrawal/'.$withdrawal->id.'/') ?>">Cancel Withdrawal</a>]

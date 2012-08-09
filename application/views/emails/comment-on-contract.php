@@ -2,7 +2,7 @@
 <hr style="border: 0; color:#dfdfdf; background-color:#dfdfdf; height:3px; margin-top:0" />
 <p>Hello <?= $user->_html->first_name ?>,</p>
 <p>
-  <?= $author->_html->displayName() ?> has sent you a message about the project "<?= $assignment->job()->_html->title ?>". If you wish to respond to this message, be sure to log back into your account or simply click the link below.
+  <?= $author->_html->displayName(true, false) ?> has sent you a message about the project "<?= $assignment->job()->_html->title ?>". If you wish to respond to this message, be sure to log back into your account or simply click the link below.
 </p>
 <p><?= nl2br($comment->_html->body) ?></p>
 <p>

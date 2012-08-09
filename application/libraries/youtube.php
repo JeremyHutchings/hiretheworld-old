@@ -84,7 +84,7 @@ class youtube
         }
         else
         {
-          $oauth_tokens = $this->CI->config->item('youtube_tokens'); 
+          $oauth_tokens = $this->CI->config->item('youtube_tokens');
           $this->_oauth['key'] = $oauth_tokens['consumer_key'];
           $this->_oauth['secret'] = $oauth_tokens['consumer_key_secret'];
           $this->_oauth['algorithm'] = 'RSA-SHA1';
@@ -125,10 +125,10 @@ class youtube
         $opts = array(self::SCHEME=>array('method'=>self::METHOD, 'header'=>$this->_build_header()));
         $context = stream_context_create($opts);
         $handle = stream_socket_client($connect.'://'.$host.':'.$port, $errno, $errstr, 10, STREAM_CLIENT_CONNECT, $context);
-        
+
         return $handle;
     }
-    
+
     /**
      * Checks that the response from the server after we make our request is good.
      * If it isn't then we log the response we got and return false.
@@ -158,7 +158,7 @@ class youtube
         }
         return true;
     }
-    
+
     private function _read($handle)
     {
         if($this->_check_status($handle) !== true)return false;
@@ -168,9 +168,9 @@ class youtube
         //Convert hex chunk size to int
         if(ctype_xdigit($chunksize))$chunksize = hexdec($chunksize);
         else $chunksize = 0;
-        
+
         if(self::DEBUG)error_log("\nCHUNKSIZE: {$chunksize}");
-        
+
         while($chunksize > 0 && !$this->_timedout($handle))
         {
             $line = fgets($handle, $chunksize);
@@ -181,19 +181,19 @@ class youtube
 
             $response .= rtrim($line);
             if(self::DEBUG)error_log("\nCHUNK: {$line}");
-            
+
             $chunksize = rtrim(fgets($handle));
             //If we have a valid number for chunksize and we
             //didn't get an error while reading the last line
             if(ctype_xdigit($chunksize) && $line !== false)$chunksize = hexdec($chunksize);
             else break;
-            
+
             if(self::DEBUG)error_log("\nCHUNKSIZE: {$chunksize}");
         }
         if(self::DEBUG)error_log("\nRESPONSE: {$response}");
         return $response;
     }
-    
+
     /**
      * Writes the specified request to the file handle.
      **/
@@ -203,7 +203,7 @@ class youtube
         fwrite($handle, $request);
         return $request;
     }
-    
+
     /**
      * Checks that the specified file handle hasn't timed out.
      **/
@@ -265,7 +265,6 @@ class youtube
     {
       $response = $this->getVideoEntry($videoId,true);
       $this->CI->load->library('simplexml');
-      $this->CI->load->helper('array');
       $data = $this->CI->simplexml->xml_parse($response);
       $keys = get_array_keys('http://gdata.youtube.com/schemas/2007#insight.views',$data);
       array_pop($keys);
@@ -275,9 +274,8 @@ class youtube
 
     public function videoState( $video_id )
     {
-      $response = $this->getVideoEntry( $video_id, true ); 
+      $response = $this->getVideoEntry( $video_id, true );
       $this->CI->load->library('simplexml');
-      $this->CI->load->helper('array');
       $data = $this->CI->simplexml->xml_parse($response);
       $response = array();
       $status = 'available';
@@ -305,37 +303,37 @@ class youtube
         break;
         case 'inappropriate':
           return 'The video contains inappropriate content.';
-        break; 
+        break;
         case 'duplicate':
           return 'The video is a duplicate of another uploaded video.';
-        break; 
+        break;
         case 'termsOfUse':
           return 'The video commits a terms of use violate.';
-        break; 
+        break;
         case 'suspended':
           return 'The account associated with the video has been suspended.';
-        break; 
+        break;
         case 'tooLong':
           return 'The video exceeds the maximum duration of 10 minutes.';
-        break; 
+        break;
         case 'blocked':
           return 'The video has been blocked by the content owner.';
-        break; 
+        break;
         case 'cantProcess':
           return 'YouTube is unable to convert the video file.';
-        break; 
+        break;
         case 'invalidFormat':
           return 'The uploaded video is in an invalid file format.';
-        break; 
+        break;
         case 'unsupportedCodec':
           return 'The video uses an unsupported codec.';
-        break; 
+        break;
         case 'empty':
           return 'The uploaded file is empty.';
-        break; 
+        break;
         case 'tooSmall':
           return 'The uploaded file is too small.';
-        break; 
+        break;
       }
     }
 
@@ -377,7 +375,7 @@ class youtube
     {
         return $this->_response_request("/{$this->_uris['STANDARD_TOP_RATED_URI']}");
     }
-    
+
     public function getMostViewedVideoFeed()
     {
         return $this->_response_request("/{$this->_uris['STANDARD_MOST_VIEWED_URI']}");
@@ -441,7 +439,7 @@ class youtube
         if($this->_access !== false)return $this->_response_request("/{$this->_uris['FRIEND_ACTIVITY_FEED_URI']}");
         else return false;
     }
-    
+
     /**
      * Get a feed of the currently authenticated users inbox.
      *
@@ -470,17 +468,17 @@ class youtube
             $extra = "Content-Type: application/atom+xml; charset={$encoding}".self::LINE_END;
             $extra .= "GData-Version: 2.0".self::LINE_END;
             mb_internal_encoding($encoding);
-            
+
             $extra .= "Content-Length: ".mb_strlen($metadata.self::LINE_END).self::LINE_END.self::LINE_END;
             $fullrequest = $this->_build_header($url, $header, $extra, $method);
             $fullrequest .= $metadata.self::LINE_END;
             $handle = $this->_connect();
             $this->_write($handle, $fullrequest);
             $output = $this->_read($handle);
-            
+
             fclose($handle);
             $handle = null;
-            
+
             return $output;
         }
         return false;
@@ -511,7 +509,7 @@ class youtube
             $this->CI->load->helper('string');
             $boundry = random_string();
             $extra .= "Content-Type: multipart/related; boundary=\"{$boundry}\"".self::LINE_END;
-            
+
             //Build out the data portion of the request
             $data = "--".$boundry.self::LINE_END;
             $data .= "Content-Type: application/atom+xml; charset=UTF-8".self::LINE_END.self::LINE_END;
@@ -521,24 +519,24 @@ class youtube
             $data .= "Content-Transfer-Encoding: binary".self::LINE_END.self::LINE_END;
             $data .= file_get_contents($path).self::LINE_END;
             $data .= "--{$boundry}--".self::LINE_END;
-            
+
             //Calculate the size of the data portion.
             $extra .= "Content-Length: ".strlen($data).self::LINE_END.self::LINE_END;
             $this->_header['Host'] = $host;//Swap the default host
             $fullrequest = $this->_build_header($url, $header, $extra, 'POST');
             $this->_header['Host'] = self::HOST;//Revert the default host.
             $fullrequest .= $data;
-            
+
             $handle = null;
             //Connect to the special upload host
             $handle = $this->_connect($host);
-            
+
             $this->_write($handle, $fullrequest);
             $output = $this->_read($handle);
-            
+
             fclose($handle);
             $handle = null;
-            
+
             return $output;
         }
         return false;
@@ -558,7 +556,7 @@ class youtube
     {
         return $this->_data_request("/{$this->_uris['UPLOAD_TOKEN_REQUEST']}", $metadata);
     }
-    
+
     /**
      * Add a comment to a video or a reply to another comment.
      * To reply to a comment you must specify the commentId
@@ -571,17 +569,17 @@ class youtube
      **/
     public function addComment($videoId, $comment, $commentId = false)
     {
-        
+
             $uri = "/{$this->_uris['VIDEO_URI']}/{$videoId}/comments";
             $url = self::URI_BASE.substr($uri, 1);
-            
+
             $xml = "<?xml version='1.0' encoding='UTF-8'?><entry xmlns='http://www.w3.org/2005/Atom' xmlns:yt='http://gdata.youtube.com/schemas/2007'>";
             if($commentId !== false)$xml .= "<link rel='http://gdata.youtube.com/schemas/2007#in-reply-to' type='application/atom+xml' href='{$url}/{$commentId}'/>";
             $xml .= "<content>{$comment}</content></entry>";
-            
+
             return $this->_data_request($uri, $xml);
     }
-    
+
     /**
      * Add a video response to another video.
      *
@@ -593,10 +591,10 @@ class youtube
     {
         $uri = "/{$this->_uris['VIDEO_URI']}/{$videoId}/responses";
         $xml = "<?xml version='1.0' encoding='UTF-8'?><entry xmlns='http://www.w3.org/2005/Atom'><id>{$responseId}</id></entry>";
-        
+
         return $this->_data_request($uri, $xml);
     }
-    
+
     /**
      * Adds a numeric rating between 1 and 5 to the specified video
      *
@@ -613,7 +611,7 @@ class youtube
         }
         return false;
     }
-    
+
     /**
      * Adds a like or dislike rating to the specified video.
      *

@@ -16,7 +16,7 @@
       <ul id="tabs" class="buttons dark-grey">
         <li class="first<?=($deleted ? '' : ' current') ?>">
           <a href="<?= site_url('users/myFreelancers/all/name') ?>" title="My Freelancers">
-            My Freelancers (<?=$usersCount ?>)
+            My Design Team (<?=$usersCount ?>)
           </a>
         </li>
         <li class="last<?=($deleted ? ' current' : '') ?>">
@@ -38,8 +38,8 @@
     <div id="my-freelancers">
       <? if($deleted && $deletedUsersCount == 0): ?>
         <hr class="space"/>
-        <h2>You have no removed freelancers</h2><br/>
-            When you remove a freelancer from your My Freelancers list they will be kept here so you can always re-add them or keep track of who you worked with.
+        <h2>You have no removed designers</h2><br/>
+            When you remove a designer from your My Design Team list they will be kept here so you can always re-add them or keep track of who you worked with.
       <? else: ?>
 
       <? // LIST CONTENT ?>
@@ -48,7 +48,8 @@
           <? $badge = $frUserObject->getBadge('htw-approved') ?>
           <? $hiredJobs = $frUserObject->numberOfAssignments('completed') ?>
           <? $contestsWon = $dtUserObject->countTourneysWon() ?>
-          <? $feedbackScore = round($frUserObject->feedbackScore('provider'),0) ?>
+          <? $rawFeedbackScore = $frUserObject->feedbackScore('provider') ?>
+          <? $feedbackScore = round($rawFeedbackScore, 0) ?>
           <div class="freelancer-info span-18 last">
             <div class="freelancer-avatar span-2">
               <a href="<?= profileLink($frUserObject) ?>">
@@ -62,7 +63,7 @@
             <div class="span-11 last freelancer-name-container">
               <img src="<?= site_url('application/images/flags/'.$frUserObject->address()->country()->_uri->flag()) ?>"  title="<?= $frUserObject->address()->country()->_html->name ?>" />
               <a href="<?= profileLink($frUserObject) ?>" class="freelancer-name"><?= $frUserObject->_html->displayName(false) ?></a>
-              <span class="<?=($feedbackScore ? 'stars' : 'stars0') ?>"><?=starRating($feedbackScore) ?>(<?=number_format($frUserObject->rating_provider,1) ?>)</span>
+              <span class="<?=($feedbackScore ? 'stars' : 'stars0') ?>"><?=starRating($feedbackScore) ?>(<?=number_format($rawFeedbackScore, 1) ?>)</span>
               <? if($feedbackScore): ?>
                 <div class="feedback-summary hidden">
                   <? $feedbackFull = $frUserObject->feedbackFull() ?>
@@ -84,7 +85,7 @@
             </div>
 
             <div class="span-14 last">
-              <b>For You: </b> Total Earned: <span class="money-display"><?= money((isset($user->total_earned) ? $user->total_earned : 0))  ?></span> | Projects Completed: <span class="number-display"><?= $user->projects_completed ?></span> | Contests Won: <span class="number-display"><?= $user->contests_won ?></span>
+              <b>For You: </b> Total Earned: <span class="money-display"><?= money((isset($user->total_earned) ? $user->total_earned : 0))  ?></span> | Projects Paid: <span class="number-display"><?= $user->projects_completed ?></span> | Contests Won: <span class="number-display"><?= $user->contests_won ?></span>
             </div>
 
             <div class="span-2 last add-remove-button right align-right">
@@ -96,7 +97,7 @@
             </div>
           </div>
           <div class ="global-info span-17">
-            <b>&nbsp;All HiretheWorld: </b>Total Earned: <span class="money-display"><?=money($frUserObject->totalEarned()) ?></span> | Projects Completed: <span class="number-display"><?=$hiredJobs ?></span> | Contests Won: <span class="number-display"><?=$contestsWon ?></span>
+            <b>&nbsp;All HiretheWorld: </b>Total Earned: <span class="money-display"><?=money($user->htw_total_earned) ?></span> | Projects Paid: <span class="number-display"><?= $user->htw_projects_completed ?></span> | Contests Won: <span class="number-display"><?= $user->htw_contests_won ?></span>
           </div>
         </div>
       <? endforeach ?>

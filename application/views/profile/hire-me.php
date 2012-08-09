@@ -29,9 +29,10 @@
   <?= form_dropdown('job_id', $filteredJobs, '', 'class="prepend-top span-8"') ?>
 </div>
 <div class="span-23 box hidden container" id="invite-box">
-  <h3 class="span-23">Invite <?= $displayName ?> to work</h3>
+  <h3 class="span-23">Invite <?= $displayName ?> To Your Design Project</h3>
   <hr class="dark" />
   <div class="span-14 prepend-top">
+    <?= form_hidden('candidate_name',$displayName) ?>
     <?= form_hidden('candidate_id',$user->id) ?>
     <div>
       <?= form_label('Message (Optional)', 'invite_msg', array('class'=>'span-4')) ?>
@@ -44,33 +45,32 @@
       </div>
     </div>
   </div>
-  <div class = "prepend-3 span-7 hidden red" id = "disabled-tooltip">You can only invite contractors once the project is approved.</div>
+  <div class = "prepend-3 span-7 hidden red" id = "disabled-tooltip">You can only invite designers once the project is approved.</div>
 </div>
 <? endif ?>
 
 <div class="span-23 box container <?= (!$loadJob && count($filteredJobs) > 1) ? 'hidden' : '' ?>" id="post-a-job">
-  <h3> Offer a Project to <?= $displayName ?>:</h3>
+  <h3> Offer a Design Project to <?= $displayName ?>:</h3>
 
-  <? if( !$this->auth_user->loggedIn()): ?>
-  <div>
-    <div class="prepend-top append-bottom user-form" >
-      <?= form_radio(array('name' => 'existing_user', 'value' => 'register', 'checked' => TRUE)) ?>
-      <?= form_label('I am a new user', 'existing_user') ?>
+  <div class="prepend-top append-bottom user-form" >
+    <? if( !$this->auth_user->loggedIn()): ?>
+    <?= form_radio(array('name' => 'existing_user', 'value' => 'register', 'checked' => TRUE)) ?>
+    <?= form_label('I am a new user', 'existing_user') ?>
 
-      <?= form_radio(array('name' => 'existing_user', 'value' => 'login', 'checked' => FALSE)) ?>
-      <?= form_label('I am a returning user', 'existing_user') ?>
-    </div>
+    <?= form_radio(array('name' => 'existing_user', 'value' => 'login', 'checked' => FALSE)) ?>
+    <?= form_label('I am a returning user', 'existing_user') ?>
 
     <div class="prepend-top append-bottom hidden" >
-      <?= $this->load->view('forms/login') ?>
+      <?= $this->load->view_escaped('forms/login') ?>
     </div>
+    <? endif ?>
+
     <div class="prepend-top append-bottom" >
       <form id="registration-form" method="post" >
-        <?= $this->load->view('forms/registration') ?>
+        <?= $this->load->view_escaped('forms/registration') ?>
       </form>
     </div>
   </div>
-  <? endif ?>
 
   <div id="job-info">
     <hr class="dark" />
@@ -79,36 +79,19 @@
     <form id="job-form" action="<?= site_url('freelance/jobs/save') ?>" method="post" enctype="multipart/form-data">
       <div class="append-bottom span-13 append-10">
         <?= form_label('Project Title:', 'title') ?>
-        <?= zenhelp('title', 'The project title is the first thing that contractors see when looking at your posting. Try to be as specific as possible.') ?>
+        <?= zenhelp('title', 'The project title is the first thing that designers see when looking at your posting. Try to be as specific as possible.') ?>
         <?= form_input( array('id' => 'title', 'name' => 'title', 'class' => 'required description_field jesusbig', 'maxlength' => 60), $job->title ) ?>
       </div>
-      <div class="append-bottom span-13 append-10">
-        <?= form_label('Project Category:', 'category_id') ?>
-        <?= zenhelp('category', 'Choosing the proper category allows contractors to find your project more easily.') ?>
-        <?= form_dropdown('category_id', $categories, $category_id, 'id="category_id" class="required description_field"') ?>
-      </div>
-      <div class="append-bottom span-13 append-10">
-        <?= form_hidden('selected_subcategory_id', $job->subcategory_id) ?>
-        <?= form_label('Project Subcategory:', 'subcategory_id') ?>
-        <select id="subcategory_id" name="subcategory_id" class="required description_field">
-          <option>Select One</option>
-        </select>
-      </div>
-
+      <input type="hidden" name="category_id" value="25" id="category_id">
       <div class="prepend-top append-bottom span-13 append-6">
         <?= form_label('Specify the detailed project requirements. Be clear and concise about what kind of help you’re looking for:','description') ?>
         <?= zenhelp('description', 'What does the task involve? Describe:<ul><li>Detailed project responsibilities and requirements</li><li>Your expected timeline </li><li>What portfolio items or work samples you’re looking for</li></ul><p>Click <a href="http://hiretheworld.zendesk.com/entries/20296186-writing-an-effective-job-title">here</a> for more information</p><p>Note: To protect you from spam we ask that project postings not include any form of contact information</p>') ?>
         <?= form_textarea( array('id' => 'description','name' => 'description','class' => 'required jesusbig'), $job->description ) ?>
       </div>
-      <div class="append-bottom span-13 append-6">
-        <?= form_label('Describe what the end deliverables are for your project:','deliverables') ?>
-        <?= zenhelp('deliverables', 'When the project is finished, what will it be? Describe:<ul><li>File type</li><li>Functionality</li><li>Other relevant characteristics</li></ul>Click <a href="http://hiretheworld.zendesk.com/entries/20296186-writing-an-effective-job-title">here</a> for more information') ?>
-        <?= form_textarea(array('id' => 'deliverables', 'name' => 'deliverables', 'class' => 'required jesusbig'), $job->deliverables) ?>
-      </div>
       <div class="append-bottom span-13 append-10">
         <?= form_label('Skills Required:', 'skills') ?>
         <?= zenhelp('skills', 'Describe the skills you are looking for in a successful applicant. Separate them with a comma “,” to ensure they display properly.') ?>
-        <div>E.g. Programming, Photoshop, HTML</div>
+        <div>E.g. Logo Design, Photoshop, Illustration</div>
         <? $job_skills = extract_subelements_from_array($job->skills(), 'name') ?>
         <?= form_hidden('job_skills', json_encode($job_skills)) ?>
         <? $skills = extract_subelements_from_array($skills, 'name') ?>
@@ -121,7 +104,7 @@
       </div>
       <div class="files span-13 append-10 last prepend-top append-bottom">
         <?= form_label('Upload File(s):') ?>
-        <?= zenhelp(false, 'Upload any files you think would be useful for applicants.') ?>
+        <?= zenhelp(false, 'Upload any files you think would be useful for designers.') ?>
 
         <div id="files-container">
         <? foreach($job->files() as $file): ?>
@@ -148,13 +131,11 @@
           <div class="hourly job_type hidden last span-7">
             <?= form_label('How long will your project last?', 'duration', array('class'=>'lite')) ?>
             <?= form_dropdown('duration', $durations, ($job->isHourly() ? $job->duration : ''), 'id="duration" class="job_type '.($job->isHourly() ? 'required' : '').'"') ?>
-
-            <?= form_label('How many hours a week?', 'workload', array('class'=>'lite')) ?>
-            <?= form_dropdown('workload', $workloads, ($job->isHourly() ? $job->workload : ''), 'id="workload" class="job_type '.($job->isHourly() ? 'required' : '').'"') ?>
           </div>
+
           <div class="per_unit job_type hidden last span-7">
             <?= form_label('Please provide a brief definition of your unit:', 'unit_name', array('class'=>'lite')) ?>
-            <?= form_input('unit_name_general', $job->unit_name, 'id="unit_name" maxlength="10"') ?>
+            <?= form_input('unit_name_general', $job->unit_name, 'id="unit_name" maxlength="30"') ?>
           </div>
           <div class="price hidden span-7">
             <?= form_label('What is your '.$pricing_text, 'budget_general', array('class'=>'lite')) ?>
@@ -169,16 +150,11 @@
 
           <li class="job_type hourly span-7 prepend-top">
             <?= form_label('Hourly Pricing', 'hourly') ?>
-            <p class="hint">Perfect for ongoing work and projects with an evolving scope.</p>
-          </li>
-
-          <li class="job_type per_unit span-7 prepend-top">
-            <?= form_label('Per Unit', 'per_unit') ?>
-            <p class="hint">If you have a large amount of repetitive work and want it done fast, this is for you!</p>
+            <p class="hint">Perfect for ongoing work and design projects with an evolving scope.</p>
           </li>
         </ul>
       </div>
-      <span class="hint"><strong>Important: </strong>All fixed budget projects must be a minimum of $10.  Hourly and per-unit rates must be a minimum of $5.</span>
+      <span class="hint"><strong>Important: </strong>All fixed budget projects must be a minimum of $10.  Hourly rates must be a minimum of $5.</span>
 
       <hr class="bottom"/>
 
@@ -196,7 +172,7 @@
             <div>
               <?= form_radio( array('id' => 'choose', 'name'=>'now_or_later', 'value'=>2, 'checked'=> !$job->startsImmediately() ) ); ?>
               <?= form_label('Choose start date.', 'choose') ?>
-              <?= zenhelp(false, 'Use this to give your applicants an idea of when they will be expected to begin working.') ?>
+              <?= zenhelp(false, 'Use this to give your designers an idea of when they will be expected to begin working.') ?>
               <?= form_input( array('name' => 'chosen_start_date','id' => 'chosen_start_date','value' => format($job->estimated_start_date,'Y-m-d'), 'class' => 'dateISO') ) ?>
             </div>
           </div>
@@ -228,7 +204,7 @@
             <div class="span-10 append-bottom">
               <?= form_radio(array('name' => 'budget_type', 'value' => '7', 'checked' => TRUE)) ?>
               <?= form_label('Basic (Free)', 'price') ?>
-              <div class="prepend-25px hint">A basic posting will pass through a moderation process to ensure it meets our quality standards. You'll need to add a verified payment method before hiring a contractor.</div>
+              <div class="prepend-25px hint">A basic posting will pass through a moderation process to ensure it meets our quality standards. You'll need to add a verified payment method before hiring a designer.</div>
             </div>
             <div class="span-10 append-bottom">
               <?= form_radio(array('name' => 'budget_type', 'value' => '8')) ?>
@@ -239,7 +215,7 @@
         </div>
 
         <div id="payment-methods" class="hidden container">
-          <?= $this->load->view('forms/payment_methods') ?>
+          <?= $this->load->view_escaped('forms/payment_methods') ?>
         </div>
 
         <div id="total" class="span-12 append-bottom hidden">
@@ -247,7 +223,7 @@
         </div>
       <? endif ?>
       <div class="span-16">
-        By inviting this contractor, you agree to the HiretheWorld <a href="#">terms of service</a>.
+        By inviting this designer, you agree to the HiretheWorld <a href="#">terms of service</a>.
       </div>
       <?= form_hidden('cookie_name', $cookie_name) ?>
     </form>

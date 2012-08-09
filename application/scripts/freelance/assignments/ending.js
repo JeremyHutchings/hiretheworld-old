@@ -56,6 +56,10 @@ $(function(){
     },
     invalidHandler: function(form) {
       setTimeout(function() {
+        if($('input.error:first').length < 1)
+        {
+          return;
+        }
         var top = $('input.error:first').offset().top;
         $(document).scrollTop(top - 20);
       }, 0);
@@ -74,6 +78,11 @@ $(function(){
       t.val($('input[name=initial-remaining]').val()).keyup();
     }
   });
+
+  if($('input[name="amount_number"]').val() == 0)
+  {
+    $('#account-charged-message').hide();
+  }
 
   $('input[name="amount_number"]').keyup(function(ev) {
     var initial_unpaid = parseFloat($('input[name="initial-unpaid"]').val());
@@ -96,6 +105,17 @@ $(function(){
     $('#subtotal').html('$' + subtotal.toFixed(2));
     $('#tax').html('$' + tax.toFixed(2));
     $('#total-charge').html('$' + total_charge.toFixed(2));
+
+    if(amount > 0)
+    {
+      $('#account-charged-message').find('input').addClass("required");
+      $('#account-charged-message').slideDown();
+    }
+    else
+    {
+      $('#account-charged-message').slideUp();
+      $('#account-charged-message').find('input').removeClass("required");
+    }
 
     // don't need to warn if not fixed
     if (job_type != 'f')
@@ -120,7 +140,7 @@ $(function(){
     if ((amount > unpaid_amount) && (unpaid_amount >= 0))
     {
       var clone = $('.unpaid-warning').clone();
-      feedbackPlacement(clone, ctrl, 'reminder');
+      feedbackPlacement(clone.html(), ctrl, 'reminder');
     }
 
     var ctrl = $('#total-charge');
@@ -128,7 +148,7 @@ $(function(){
     if ((unpaid_amount > 0) && (overpaid_amount > 0))
     {
       var clone = $('#overpaid-warning-amount').closest('div').clone();
-      feedbackPlacement(clone, ctrl, 'reminder');
+      feedbackPlacement(clone.html(), ctrl, 'reminder');
     }
 
   }).keyup();

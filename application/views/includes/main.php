@@ -36,7 +36,7 @@
     <? else: ?>
     <meta property="og:type" content="website" />
     <? endif ?>
-    <meta property="og:url" content="<?= current_url() ?>" />
+    <meta property="og:url" content="<?= current_page() ?>" />
     <meta property="og:site_name" content="HiretheWorld" />
     <meta property="og:description" content="<?= !empty($og_description)? $og_description : $page_description ?>" />
     <? $fb_config = config_item('facebook'); ?>
@@ -45,11 +45,14 @@
     <? if ( !empty( $canonical ) ) : ?>
       <link rel="canonical" href="<?= canonicalize_url($canonical) ?>" />
     <? endif ?>
-    <? if ( !empty( $rel_prev ) ) : ?>
-      <link rel="prev" href="<?= $rel_prev ?>" />
+    <? if (!empty($this->pagination)): ?>
+      <? $rel_links = $this->pagination->prev_next_links() ?>
     <? endif ?>
-    <? if ( !empty( $rel_next ) ) : ?>
-      <link rel="next" href="<?= $rel_next ?>" />
+    <? if(!empty($rel_prev) && !empty($rel_links['prev'])) : ?>
+      <link rel="prev" href="<?= $rel_links['prev'] ?>" />
+    <? endif ?>
+    <? if (!empty($rel_next) && !empty($rel_links['next'])) : ?>
+      <link rel="next" href="<?= $rel_links['next'] ?>" />
     <? endif ?>
     <? if ( !empty( $robots ) ) : ?>
       <meta name="robots" content="<?=$robots?>">
@@ -65,6 +68,7 @@
 
     <link rel="shortcut icon" href="<?= site_url('application/images/favicon.ico') ?>?vers=1" type="image/x-icon" />
     <? include('analytics/head_bottom.php');?>
+    <? include('social-widgets/init.php'); ?>
   </head>
   <body class="word-wrap" itemscope="itemscope" itemType="http://schema.org/Corporation">
     <? include('analytics/body_top.php');?>
@@ -74,7 +78,7 @@
 <!-- Header Ends -->
 
     <?
-      if($_SERVER['REMOTE_ADDR'] != '24.84.201.210' && ENVIRONMENT == 'production' )
+      if( ($_SERVER['REMOTE_ADDR'] != '24.84.201.210' && ENVIRONMENT == 'production') || ($_SERVER['REMOTE_ADDR'] = '24.84.201.210' && ENVIRONMENT == 'development') )
       {
         // stack of events
         $events = array();
@@ -162,11 +166,14 @@
   <? endif ?>
 <!--- JavaScript -->
   <? include('basic_javascript.php'); ?>
+  <? include('social-widgets/render.php'); ?>
     <? // HTW JavaScript variables scope ?>
     <script type="text/javascript">
       var HTW = <?= (isset($this->jsData))?json_encode($this->jsData):"{}" ?>;
     </script>
     <? include('analytics/body_bottom.php');?>
-    <? include('social-widgets/init.php'); ?>
+    <? if( ENVIRONMENT !== 'local' && ENVIRONMENT !== 'testing' && ($this->auth_user->isClient() || (!empty($showOlark) && $showOlark)) ): ?>
+      <? include('application/views/includes/olark.php'); ?>
+    <? endif ?>
   </body>
 </html>

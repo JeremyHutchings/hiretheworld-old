@@ -34,7 +34,7 @@ a#comment-file:hover {
   text-decoration: underline;
 }
 
-span.client-attachement {
+span.client-attachment {
   width: 150px;
   float: left;
 }
@@ -50,7 +50,15 @@ div#message-box-area {
 }
 
 .message-box textarea{
+  max-width: 680px;
   width: 680px;
+}
+
+@-moz-document url-prefix() {
+  .message-box textarea {
+    max-width: 702px;
+    width: 702px;
+  }
 }
 
 div.fakefile {

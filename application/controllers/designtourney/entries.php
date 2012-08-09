@@ -1,4 +1,4 @@
-<?php if ( ! defined('BASEPATH')) exit('No direct script access allowed');
+<?php if (!defined('BASEPATH')) exit('No direct script access allowed');
 /**
  * the entries controller
  *
@@ -87,6 +87,7 @@ class Entries extends CI_Controller {
       $data['provinces'] = prepare_for_dropdown($data['provinces'], 'name', 'code');
     }
 
+    $data['numberOfEntriesToday'] = $this->auth_user->entriesPerProject($this->project, true);
     $data['comments'] = $this->project->comments();
     $data['author'] = $this->author;
     $data['entryObject'] = $this->entry;
@@ -185,7 +186,7 @@ class Entries extends CI_Controller {
       $this->entry->number = $this->entry->number();
       $this->entry->position = $this->project->numberOfEntries('unrated');
       $this->entry->description = quotes_to_entities(strip_tags(trim($this->entry->description)));
-      $this->entry->date = date('Y-m-d H:i:s');
+      $this->entry->date = dbtime();
       $this->entry->rating = 0;
       $this->entry->disclaimer = $disclaimer;
 
@@ -275,6 +276,20 @@ class Entries extends CI_Controller {
       return;
     }
 
+    $this->project = $this->entry->project();
+
+    // If a redirect from closed has been requested, do that instead
+    if
+    (
+      !empty($this->project->owner_url) &&
+      $this->project->owner_url_page_redirect &&
+      !$this->auth_user->loggedIn()
+    )
+    {
+      redirect($this->project->owner_url, false, false, 301);
+      return;
+    }
+
     if( !$this->auth_user->canView($this->entry) )
     {
       $this->session->set_usermsg(9, 'Sorry, you do not have access to view this entry.');
@@ -282,37 +297,15 @@ class Entries extends CI_Controller {
     }
     else
     {
-      $this->project = $this->entry->project();
-
-      // If a redirect from closed has been requested, do that instead
-      if
-      (
-        !$this->auth_user->isAdministrator() &&
-        !empty($this->project->owner_url) &&
-        $this->project->owner_url_page_redirect &&
-        (
-          (!$this->auth_user->loggedIn()) ||
-          $this->project->winnersSelected()
-        )
-      )
-      {
-        redirect($this->project->owner_url, false, false, 301);
-      }
-
       $this->load->helper('s3_auth');
       $this->load->model('comment', 'comment', true);
-
+      $this->load->model('country', 'country', true);
       $this->load->model('dt_user', 'author', true);
+
       $this->comment->project_id = $this->project->id;
       $data['months'] = prepare_for_dropdown(paymentMethod::$_MONTHS);
-      $data['years'] = array();
-      for( $i = 0; $i <= 10; $i++ )
-      {
-        $year = date('y') + $i;
-        $data['years'][$year] = date('Y') + $i;
-      }
-      $this->load->model('country', 'country', true);
-      // #3333 reverted
+      $data['years'] = payment_years();
+
       $data['countries'] = prepare_for_dropdown( $this->country->all(), 'name', 'code' );
       $data['comments'] = $this->comment->designs( $this->entry->designer(), array('comments.date'=>'desc'), $this->auth_user->isAdministrator() );
       $data['author'] = $this->author;
@@ -328,7 +321,7 @@ class Entries extends CI_Controller {
       $data['page'] = 'entries';
       $data['mktBanner'] = false;
 
-      $data['canonical'] = current_url();
+      $data['canonical'] = current_page();
       $data['assets'] = get_assets('entries/view');
       // $data['robots'] = 'noindex';
       $data['view'] = 'entries/view';

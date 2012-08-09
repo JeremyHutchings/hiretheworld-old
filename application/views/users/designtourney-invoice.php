@@ -125,7 +125,7 @@ table.invoice-list td.c5
       <? endif ?>
     <? endforeach ?>
   <? endif ?>
-  
+
   <? if( is_array($discounts) && count($discounts) > 0 ) : ?>
     <? foreach($discounts as $discount) : ?>
       <? $subtotal -= $discount->amount; ?>
@@ -137,7 +137,7 @@ table.invoice-list td.c5
         </tr>
     <? endforeach ?>
   <? endif ?>
-  
+
   <tr><td class="vspacer" colspan="5">&nbsp;</td></tr>
   <tr>
     <td class="" colspan="2">&nbsp;</td>

@@ -306,7 +306,7 @@ class File extends BaseModel
    */
   public function link()
   {
-    $ci = & get_instance();
+    $ci = &get_instance();
     $ci->load->helper('s3_auth');
 
     if( $this->hashed_name ) $name = $this->hashed_name;
@@ -326,7 +326,7 @@ class File extends BaseModel
    */
   public function link_parts()
   {
-    $ci = & get_instance();
+    $ci = &get_instance();
     $ci->load->helper('s3_auth');
 
     if( $this->hashed_name ) $name = $this->hashed_name;
@@ -354,7 +354,7 @@ class File extends BaseModel
       return '';
     }
 
-    $ci = & get_instance();
+    $ci = &get_instance();
     $ci->load->helper('s3_auth');
 
     $name = (empty($this->hashed_name)) ? $this->name : $this->hashed_name;
@@ -447,6 +447,10 @@ class File extends BaseModel
     {
       $mime_type = $extensions[$extension];
     }
+    elseif ($mime_type == "application/pdf" && $extension == "ai")
+    {
+      $mime_type = "application/illustrator";
+    }
 
     return $mime_type;
   }
@@ -490,8 +494,8 @@ class File extends BaseModel
     else
       return 'Not a supported size';
 
-    $CI = &get_instance();
-    $CI->load->library('s3');
+    $ci = &get_instance();
+    $ci->load->library('s3');
 
     if( $this->is('confirmed') && $size == 'normal' )
     {
@@ -518,14 +522,14 @@ class File extends BaseModel
     $config['wm_opacity'] = '100';
     $config['quality'] = 100;
 
-    $CI->load->library('image_lib');
-    $CI->image_lib->clear();
-    $CI->image_lib->initialize($config);
-    $CI->image_lib->watermark();
+    $ci->load->library('image_lib');
+    $ci->image_lib->clear();
+    $ci->image_lib->initialize($config);
+    $ci->image_lib->watermark();
 
     $contents = file_get_contents($location);
     $filetype = $this->get_mime_by_info($location);
-    if( $CI->s3->putObject($this->hashed_name, $contents, $bucket, $this->type()->s3_acl, $filetype, null, true) )
+    if( $ci->s3->putObject($this->hashed_name, $contents, $bucket, $this->type()->s3_acl, $filetype, null, true) )
       unlink($location);
   }
 
@@ -545,16 +549,15 @@ class File extends BaseModel
       $aspect = true;
     }
 
-    $CI = &get_instance();
-    $CI->load->library('s3');
-    $CI->load->library('image_lib');
+    $ci = &get_instance();
+    $ci->load->library('s3');
+    $ci->load->library('image_lib');
 
     if( $this->is('confirmed') )
     {
-      $content = $CI->s3->getObject($this->hashed_name, $this->type()->bucket);
-      $dirpos = strpos($this->hashed_name, '/') + 1;
-      $location = self::$_UPLOAD_PATH.substr($this->hashed_name, $dirpos, strlen($this->hashed_name));
-
+      $content = $ci->s3->getObject($this->hashed_name, $this->type()->bucket);
+      $dirpos = strpos($this->hashed_name, '/') + 1;      
+      $location = self::$_UPLOAD_PATH.$this->hashed_name;
       file_put_contents($location, $content);
     }
     else
@@ -590,21 +593,21 @@ class File extends BaseModel
     else
       $bucketname = $this->type()->thumb_bucket;
 
-    $CI->image_lib->clear();
-    $CI->image_lib->initialize($image_config);
+    $ci->image_lib->clear();
+    $ci->image_lib->initialize($image_config);
     $success = false;
-    if($CI->image_lib->resize())
+    if($ci->image_lib->resize())
     {
       if($watermark_image != null)
       {
-        $CI->image_lib->clear();
-        $CI->image_lib->initialize($watermark_config);
-        $CI->image_lib->image_overlay();
+        $ci->image_lib->clear();
+        $ci->image_lib->initialize($watermark_config);
+        $ci->image_lib->image_overlay();
       }
       $objectdata = file_get_contents($image_config['new_image']);
       $content_type = $this->get_mime_by_info($image_config['new_image']);
 
-      if($CI->s3->putObject($this->hashed_name, $objectdata, $bucketname, $this->type()->s3_acl, $content_type, null, true))
+      if($ci->s3->putObject($this->hashed_name, $objectdata, $bucketname, $this->type()->s3_acl, $content_type, null, true))
         $success = true;
     }
 
@@ -695,10 +698,10 @@ class File extends BaseModel
     $this->type = $purpose->id;
     $this->source_id = $sourceId;
     $this->owner_id = $this->auth_user->id;
-    $this->date = date('Y-m-d H:i:s');
-    $this->name = $file_data['orig_name'];
+    $this->date = dbtime();
+    $this->name =  preg_replace('/[^a-zA-Z0-9_\-\.~\/]+/', '_', $file_data['orig_name']);
     $this->hashed_name = $file_data['file_name'];
-    $this->temp_path = $file_data['full_path'];
+    $this->temp_path =  $file_data['full_path'];
     $this->mime_type = $this->get_mime_by_info( $this->temp_path );
 
     // IF we're dealing with an image that's not a png,
@@ -781,6 +784,12 @@ class File extends BaseModel
       $this->routes->save();
 
       unlink($this->temp_path);
+      // remove empty folder
+      $pinfo = pathinfo($this->temp_path);
+      if(!preg_match('/\/tmp\/?$/', $pinfo['dirname']) && count(scandir($pinfo['dirname'])) <= 2)
+      {
+        rmdir($pinfo['dirname']);
+      }
     }
   }
 
@@ -825,7 +834,7 @@ class File extends BaseModel
          'tmp_name' => $file_array['tmp_name'][$i],
          'error' => $file_array['error'][$i]
       );
-      $ci = & get_instance();
+      $ci = &get_instance();
       $ci->load->model('file');
 
       $response = $ci->file->upload($pseudo_field_name, $source, $purpose, $allowedTypes);
@@ -1208,7 +1217,7 @@ class File extends BaseModel
       $ret = $ci->s3->getObject($key, $this->type()->bucket);
       $ret = (array) simplexml_load_string($ret);
 
-      if( isset($ret['Code']) and $ret['Code'] == 'NoSuchKey' ) return false;
+      if( isset($ret['Code']) ) return false;
     }
 
     return true;

@@ -1,4 +1,4 @@
-<?php  if ( ! defined('BASEPATH')) exit('No direct script access allowed');
+<?php if (!defined('BASEPATH')) exit('No direct script access allowed');
 
   function prepare_for_dropdown($array_of_objects,$name_field=NULL,$value_field=NULL,$default_label='Select One ...',$default_value='')
   {
@@ -31,24 +31,36 @@
     }
   }
 
-if ( ! function_exists('set_value'))
-{
-	function set_value($field = '', $default = '')
-	{
-		if (FALSE === ($OBJ =& _get_validation_object()))
-		{
-			$ci = & get_instance();
-			$session_field = $ci->session->flashdata('form_field_'.$field);
-			if ( ! isset($_POST[$field]) and ! $session_field )
-			{
-				return $default;
-			}
-			elseif( isset($_POST[$field] ) )
-				return form_prep($_POST[$field], $field);
-			return form_prep($session_field);
-		}
-		return form_prep($OBJ->set_value($field, $default), $field);
-	}
+  // ------------------------------------------------------------------------
+
+  /**
+   * Form Value
+   *
+   * Grabs a value from flash data else from the post data
+   * for the specified field so you can re-populate an input field or textarea.
+   *
+   * @access  public
+   * @param string
+   * @return  mixed
+   */
+  if ( ! function_exists('set_value'))
+  {
+  	function set_value($field = '', $default = '')
+  	{
+  		if (FALSE === ($OBJ =& _get_validation_object()))
+  		{
+  			$ci = &get_instance();
+  			$session_field = $ci->session->flashdata('form_field_'.$field);
+  			if ( ! isset($_POST[$field]) and ! $session_field )
+  			{
+  				return $default;
+  			}
+  			elseif( isset($_POST[$field] ) )
+  				return form_prep($_POST[$field], $field);
+  			return form_prep($session_field);
+  		}
+  		return form_prep($OBJ->set_value($field, $default), $field);
+  	}
 
   function checked($value,$values)
   {

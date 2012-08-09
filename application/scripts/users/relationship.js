@@ -1,17 +1,17 @@
   $('.provider-relationship-counter').live({
     mouseover: function(){
-      $(this).parent().children('.provider-content-tooltip').css('display','inline');
+      $(this).parent().children('.provider-content-tooltip').show();
     },
     mouseout: function(){
-      $(this).parent().children('.provider-content-tooltip').css('display','none');
+      $(this).parent().children('.provider-content-tooltip').hide();
     }
   });
 
   $('.provider-content-tooltip').live({
     mouseover: function(){
-      $(this).css('display','inline');
+      $(this).show();
     },
     mouseout: function(){
-      $(this).css('display','none');
+      $(this).hide();
     }
   });

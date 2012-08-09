@@ -1,0 +1,806 @@
+/**
+ * Inputs CSS overrides
+ * - Should be merged into inputs.css when finalized
+ */
+
+#ajax-loader {
+  position: absolute;
+  top:50%;
+  left:50%;
+  z-index: 10000;
+}
+
+#job-desc .container {
+  padding-left: 0;
+  padding-right: 0;
+}
+
+#post-a-job {
+  margin-top: -25px;
+}
+
+#post-a-job textarea.jesusbig {
+  font-size: 1.5em;
+}
+#post-a-job label {
+  font-weight: normal;
+  font-size: 1.5em;
+}
+
+#post-a-job .input.has_counter {
+  /*display: inline-block;*/
+}
+#post-a-job .counter {
+  position: relative;
+  right: -10px;
+  top: 10%;
+  font-size: 145%;
+  color: #ddd;
+}
+#post-a-job .counter.warning  { color: #800;}
+#post-a-job .counter.exceeded { color: #d00;}
+
+
+#post-a-job fieldset {
+  padding-top: 1em;
+  margin: 0 0 0 0;
+  /*width: 75%;*/
+  width: 95%;
+}
+#post-a-job fieldset legend {
+  font-size: 2.4em;
+  color: #3A3130;
+  border-bottom: 1px solid #ccc;
+  width: 98%;
+  margin-left:20px;
+}
+#post-a-job fieldset ul {
+  /*overflow: visible;*/
+}
+
+/**
+ * Buttons CSS overrides
+ * - Should be merged into buttons.css when finalized
+ */
+.action.wrap, .action-right.wrap {
+  /*padding: 0.4em 1em;*/
+  font-size: 1.2em;
+}
+.action.wrap span, .action-right.wrap span {
+  display: block;
+  font-size: 1.6em;
+}
+
+.zenhelp {
+  /*TODO: fix these*/
+  float: right;
+  margin-right: 4px;
+}
+
+/**
+ *
+ * Content
+ *
+ */
+
+
+/* Skills dropdown (chosen) */
+
+#post-a-job .chzn-container {
+  font-size: 1.3em;
+}
+#post-a-job .chzn-choices {
+  font-size: 1.1em;
+  padding: 0.4em 1.9em 0.4em 0.4em;
+}
+#post-a-job .chzn-container-multi .chzn-choices {
+  /*override the above fieldset overflow thing*/
+  /*overflow: hidden;*/
+}
+#post-a-job .chzn-container-multi .chzn-choices .search-choice {
+  padding: 3px 20px 3px 5px;
+  padding: 0.4em 1.9em 0.4em 0.4em;
+}
+
+#post-a-job .chzn-container-multi .chzn-choices .search-choice .search-choice-close {
+  top: 8px;
+}
+
+/* Form labels on step one */
+
+#post-a-job #skills_field p.hint {
+  margin-left: 180px;
+  width: 70%;
+}
+
+
+
+#category_field label { width: 160px; }
+#skills_field   label { width: 160px; }
+#job_types      label { width: 150px; }
+
+#job_types label {
+  margin-right: 0;
+}
+#job_types label span {
+  float: right;
+  color: #aaa;
+  font-weight: bold;
+  padding-left: 0.5em;
+  text-align: right;
+}
+#job_types #choose_job_type {
+  /*width: 30%;*/
+}
+
+#post-a-job #job_types #hourly_budget_hint,
+#post-a-job #job_types #fixed_budget_hint {
+  margin-left: 0;
+  width: 100%;
+}
+
+#post-a-job #job_types #job_type_budget_label {
+  font-weight: bold;
+  font-size: 1.2em;
+  margin-bottom: 0.8em;
+}
+#post-a-job #job_types #job_type_budget_label span {
+  font-weight: normal;
+}
+
+
+#post-a-job p.hint {
+  color: #999;
+  padding: 0.3em 0.2em;
+  margin: 0 0 0.5em 1.5em;
+  font-size: 100%;
+  font-style: italic;
+  line-height: 1.1;
+  width: 80%;
+}
+
+
+/*
+
+  Cusomtize the slider a bit for p2h
+
+*/
+
+/* Slider Thumb/handle */
+#post-a-job .ui-slider-horizontal .ui-slider-handle {
+  margin-top: -3px;
+}
+#post-a-job .ui-slider-horizontal {
+  background: #efefef;
+  border-color: #ccc;
+  border-top: 1px solid #878787;
+  -webkit-border-radius: 5px;
+  -khtml-border-radius: 5px;
+  -moz-border-radius: 5px;
+  border-radius: 5px;
+}
+
+/* Styles for colouring hovered options on step one */
+#post-a-job div.tabContent,
+#start-a-contest div.tabContent {
+  padding: 0;
+}
+#post-a-job h2{
+  text-align: left;
+  margin: 0;
+}
+#post-a-job div.tabContent,
+#start-a-contest div.tabContent {
+  background: white;
+  border: none;
+}
+#post-a-job div.box,
+#start-a-contest div.box {
+  border: 1px solid black;
+  border-radius: 5px;
+  padding: 20px 0 0 0;
+}
+#post-a-job .grey-box,
+#start-a-contest .grey-box {
+  border: 1px solid #d3d3d3;
+  padding: 5px;
+}
+#post-a-job .box div.boxContent,
+#start-a-contest .box div.boxContent {
+  padding: 15px 30px;
+}
+#post-a-job .logo-style-box,
+#start-a-contest .logo-style-box {
+  height: 200px;
+  margin-right: 40px;
+}
+.logo-style-box img {
+  width: 302px;
+  height: auto;
+}
+#post-a-job .grey,
+#start-a-contest .grey {
+  color: #808080;
+}
+#post-a-job label span,
+#start-a-contest label span {
+  font-weight: normal;
+}
+#post-a-job .satisfaction-guaranteed-banner img,
+#start-a-contest .satisfaction-guaranteed-banner img {
+  position: relative;
+  left: -39px;
+}
+
+#post-a-job a#advanced_options_toggle,
+#start-a-contest a#show-more {
+  background: url('/mkt/images/budget-level/advanced-options-point.png') no-repeat center right;
+  padding-right: 18px;
+}
+
+#start-a-contest .budget-level th.first {
+  font-size: 180%;
+}
+#post-a-job .silver,
+#start-a-contest .silver {
+  background: #e6e6e6 url('/mkt/images/cta-silver-button-bg.png') repeat-x 50% 0;
+  border: 1px solid #ccc;
+
+  -webkit-border-radius: 5px;
+  -khtml-border-radius: 5px;
+  -moz-border-radius: 5px;
+  border-radius: 5px;
+}
+#post-a-job .button-container,
+#start-a-contest .button-container {
+  padding: 15px 15px;
+}
+#post-a-job #job-desc #consider-contest p {
+  font-size: 20px;
+  margin-top: 10px;
+  margin-bottom: 0.8em
+}
+#post-a-job #job-desc #consider-contest ul.ticks {
+  list-style-type: none;
+  list-style-position: inside;
+  font-size: 20px;
+  margin: 0 0 1em 0;
+  padding: 0;
+  list-style-image: url('/mkt/images/check-box.png');
+}
+#post-a-job #job-desc #consider-contest {
+  position: relative;
+  margin-left: 10px;
+}
+#post-a-job #job-desc #consider-contest img {
+  position: absolute;
+  right: -12px;
+  top: -20px
+}
+#post-a-job #job-desc #close {
+  margin-right: 20px;
+}
+#post-a-job #consider-contest ul.ticks li {
+  margin-bottom: 0.5em;
+}
+#start-a-contest .button-container h5 {
+  margin: 0;
+}
+#start-a-contest .button-container p {
+  font-size: 110%;
+  margin: 0;
+}
+#start-a-contest .logo-style label {
+  margin-top: -3px;
+}
+#start-a-contest .text-right {
+  text-align: right;
+}
+#start-a-contest .center {
+  text-align: center;
+}
+#start-a-contest .contest-name {
+  font-size: 180%;
+}
+#start-a-contest .edit-contest-name {
+  font-size: 80%;
+}
+#start-a-contest #new-card div.span-23 {
+  padding: 5px 0;
+}
+#start-a-contest label img {
+  margin: 0 1px;
+}
+#start-a-contest .large {
+  font-size: 180%;
+}
+#start-a-contest .price-summary hr {
+  margin: 0;
+}
+
+#start-a-contest #email_address {
+  width: 375px;
+}
+
+#start-a-contest #start-contest fieldset {
+  padding: 0;
+}
+
+/**
+ *
+ * Freelance Job Posting Page (path-to-hired only)
+ *
+ */
+#post-a-job h3 {
+  display: block;
+}
+
+#post-a-job input.description_field {
+  /*width: 600px;*/
+  width: 85%;
+}
+
+#post-a-job select{
+  width: 210px;
+  width: 80%;
+}
+
+#start-contest #paypal-section select {
+  width: 185px;
+}
+
+#post-a-job select.description_field {
+  /*width: 465px;*/
+  /*width: 65%;*/
+  width: 69%;
+}
+
+#post-a-job textarea {
+  height: 200px;
+  /*width: 600px;*/
+  width: 85%;
+}
+
+#post-a-job #job_types li {
+  list-style-type: none;
+}
+
+#post-a-job #job_types input,
+#post-a-job div#advanced_options input {
+  width: auto;
+}
+
+#post-a-job #job_types label{
+  margin-left: 30px;
+}
+
+#post-a-job #job_types .hint {
+  margin-left: 52px;
+}
+
+#post-a-job div#advanced_options .workload_hours
+{
+  width: 25px;
+  margin: 0 5px;
+}
+
+
+#post-a-job #job_types label.hint {
+  margin: 0 0 0 30px;
+  line-height: 1.5em;
+}
+
+#post-a-job #job_types span.dollar,
+#post-a-job input#unit_name {
+  float: left;
+}
+
+#post-a-job label#no_search{
+  padding-left:30px;
+}
+#post-a-job #job_types input.price {
+  width: 50px;
+  margin-left: 5px;
+}
+
+
+
+#post-a-job #chosen_start_date {
+  display: block;
+}
+
+/**
+ *
+ * Design Project Type Page (path-to-payment only)
+ *
+ */
+#start-a-contest div.design-item.center h2 {
+  text-align: center;
+  margin: 0;
+}
+#start-a-contest div.design-item p {
+  font-size: 130%;
+}
+
+#start-a-contest input.project_field {
+  width: 375px;
+}
+
+/**
+ *
+ * Blue ribbon header (path-to-payment only)
+ *
+ */
+#start-a-contest .ribbon-img {
+  padding: 10px 15px 10px 10px;
+  height: 51px;
+  position: relative;
+  margin-left:-28px;
+}
+#start-a-contest .ribbon-img h1 {
+  font-weight: bold;
+  font-size: 25px;
+  margin-top: 0;
+}
+#start-a-contest .ribbon-img p {
+  font-weight: normal;
+}
+
+#start-a-contest .ribbon-img.blue {
+  background-color: #0878bd;
+  color: #fff;
+}
+#start-a-contest .ribbon-img.blue h1,
+#start-a-contest .ribbon-img.blue a,
+#start-a-contest .ribbon-img.blue p {
+  color: #fff;
+}
+#start-a-contest .ribbon-img.blue h1,
+#start-a-contest .ribbon-img.blue p {
+  margin-bottom: 0;
+}
+
+
+/**
+ *
+ * Images at either end of the blue ribbon-img (path-to-payment only)
+ *
+ */
+#start-a-contest .ribbon-img.blue span.ribbon-img-left {
+  background: url('/application/images/ribbon-left.png') no-repeat 0 50%;
+  width: 17px;
+  height: 89px;
+  display: inline-block;
+  position: absolute;
+  left: -15px;
+  top: 0;
+}
+#start-a-contest .ribbon-img.blue span.ribbon-img-right {
+  background: url('/application/images/ribbon-right.png') no-repeat 0 50%;
+  width: 20px;
+  height: 71px;
+  display: inline-block;
+  position: absolute;
+  right: -20px;
+  top: 0;
+}
+#start-a-contest #create-brief a.file,
+#post-a-job #job-desc a.file,
+#application a.file {
+  display: block;
+  width: 300px;
+  float: left;
+  margin-right: 10px;
+  margin-bottom: 5px;
+}
+
+#start-a-contest #create-brief .files hr,
+#post-a-job #job-desc .files hr,
+#application .files hr {
+  height: 0;
+  margin: 5px 0 0 0;
+}
+
+#start-a-contest #start-contest a.help {
+  padding-top:5px;
+  display:block;
+}
+
+#start-a-contest #num-pages label {
+  display: block;
+  padding: 10px 0 0 0;
+  font-weight: normal;
+}
+
+#start-a-contest #num-pages input {
+  vertical-align: top;
+  margin-top: 2px;
+  margin-right: 10px;
+  line-height: 30px;
+}
+
+#start-a-contest textarea {
+  height: 100px;
+}
+
+#post-a-job #price-breakdown-link {
+  font-size: 18px;
+  margin-left: 20px;
+
+}
+
+#post-a-job #choose_job_type {
+  display: inline-block;
+}
+
+/*****************************
+*
+* Contest Types section
+*
+*****************************/
+
+#design-categories .frame h2 {
+  text-align:center;
+}
+
+/* Major Header */
+#design-categories .contest-types h2 {
+  color: #000;
+  font-size: 24px;
+  margin-bottom: 0;
+}
+/* Minor header */
+#design-categories .contest-types h3{
+  color: #000;
+  margin-top: 0;
+}
+
+/* Font rules for whole section */
+#design-categories .contest-types div {
+  font-size: 22px;
+  font-weight: bold;
+}
+/* Links for section, though in practice only the bottom links */
+#design-categories .contest-types a {
+  color: #0978be;
+  font-weight: bold;
+  text-decoration: none;
+  display: inline-block;
+}
+#design-categories .contest-types a:hover {
+  text-decoration: underline;
+}
+
+/* table rules for Did you know previews */
+#design-categories .contest-types td {
+  text-align: center;
+  display: inline-block;
+  padding: 0;
+  margin-right: 7px;
+  margin-bottom: 15px;
+}
+}
+#design-categories .contest-types table.examples-table td,
+#design-categories .contest-types table.examples-table td a {
+  display: inline-block;
+  width: 100%;
+  height: 31.5px;
+  padding: 0;
+  margin: 0;
+}
+#design-categories .contest-types table.examples-table td a {
+  padding-top: 7px;
+  padding-left: 5px;
+  text-align: left;
+  font-weight: normal;
+  color: #000;
+}
+#design-categories .contest-types table tbody tr.bottom td {
+  background-color: transparent;
+}
+
+/* Table cell container link. This defines explicit width and height in case the image isn't there, so that the design isn't ruined */
+#design-categories .contest-types table a.container-block {
+  padding: 0;
+  background: #FFF;
+  height: 230px;
+  width: 305px;
+  border: 1px black solid;
+}
+/* Link text rules and background */
+#design-categories .contest-types table a.container-block b {
+  font-size: 22px;
+  background: #38302F url('/application/images/nav-bg.png') repeat-x;
+  display: block;
+  padding: 4px 0;
+  color: #fff;
+}
+/* Link image */
+#design-categories .contest-types table a.container-block img {
+  vertical-align: bottom;
+}
+#design-categories .contest-types table a.container-block:hover {
+  text-decoration: none;
+}
+
+#design-categories .contest-types table tr td {
+  position:relative;
+}
+
+#design-categories .contest-types table tr td .price-265,
+#design-categories .contest-types table tr td .price-365,
+#design-categories .contest-types table tr td .price-465 {
+  position:absolute;
+  width:86px;
+  height:87px;
+  right:-15px;
+  top:-5px;
+  z-index: 1;
+}
+
+#design-categories .contest-types table tr td .price-265{
+  background: url('/mkt/images/pricing/pricing265.png') no-repeat;
+}
+
+#design-categories .contest-types table tr td .price-365{
+  background: url('/mkt/images/pricing/pricing365.png') no-repeat;
+}
+
+#design-categories .contest-types table tr td .price-465 {
+  background: url('/mkt/images/pricing/pricing465.png') no-repeat;
+}
+
+#design-categories .contest-types .empty .container-block {
+  height:68px;
+}
+
+#design-categories .contest-types .empty .container-block b{
+  height:60px;
+}
+
+.reminder p {
+  font-size: 12px;
+  line-height: 12px;
+  margin: 1px 0;
+  padding: 0;
+}
+
+
+
+#simplemodal-overlay {
+  background-color: #333;
+  opacity: 0.5;
+}
+#simplemodal-container {
+  background: #fff;
+  border: 1px solid #ccc;
+
+  -webkit-border-radius: 10px;
+  border-radius: 10px;
+
+  -webkit-box-shadow: 4px 4px 10px 4px rgba(0, 0, 0, 0.4);
+  box-shadow: 4px 4px 10px 4px rgba(0, 0, 0, 0.4);
+
+  width: 315px;
+  height: 395px;
+  height: 500px\9;
+}
+#signup-form h1,
+#login-form h1
+{
+  margin-top: 0;
+  font-size: 2em;
+}
+
+#signup-form-form fieldset {
+  margin-bottom: 0;
+}
+
+#signup-form-form hr,
+#login-form hr
+{
+  margin: 10px 0;
+}
+
+#signup-form-form .login-link,
+#login-form .signup-link
+{
+  margin-top: 2px;
+}
+
+#new-user-form,
+#new-user-external
+{
+  background: #eee;
+  border: 1px solid #ccc;
+  -webkit-border-radius: 5px;
+  -khtml-border-radius: 5px;
+  -moz-border-radius: 5px;
+  border-radius: 5px;
+  margin: 10px auto;
+}
+
+#new-user-external .fb-login
+{
+  margin: 0;
+}
+
+#new-user-form
+{
+  margin-bottom: 20px;
+}
+
+#new-user-form .new-user-title-htw,
+#new-user-external .new-user-title-import
+{
+  font-size: 1.05em;
+  color: #000;
+  margin-top: 6px;
+  margin-left: 2px;
+  font-weight: bold;
+}
+
+#new-user-external .new-user-title-import
+{
+  margin: 0 0 5px 0;
+}
+
+#new-user-form .htw-logo
+{
+  float: left;
+  vertical-align: middle;
+}
+
+#new-user-form .user-pass,
+#new-user-form .user-email,
+#login-form .user-pass
+{
+  margin-top: 5px;
+}
+
+#signup-form-form .user-pass
+{
+  margin-top: 5px;
+}
+
+#new-user-form input
+{
+  width: 200px;
+}
+
+#new-user-external .inactive
+{
+  padding: 5px;
+
+  border: 1px solid #ccc;
+  -webkit-border-radius: 5px;
+  -khtml-border-radius: 5px;
+  -moz-border-radius: 5px;
+  border-radius: 5px;
+  width: 140px;
+
+  text-shadow: 0 1px 1px #fff;
+}
+
+#job-form select.jesusbig
+{
+  padding-right: 0.4em;
+}
+
+#private-highlighted-message
+{
+  margin: 10px auto 5px auto;
+  font-size: 85%;
+
+  background: transparent url('/application/images/icon/error.png') no-repeat left -1px;
+  padding-left: 20px;
+  width: 80%;
+}
+
+#login-form-form hr.spacer,
+#signup-form-form hr.spacer
+{
+    clear: both;
+    visibility: hidden;
+    height: 0px;
+}

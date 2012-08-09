@@ -1,3 +1,58 @@
+/* Set_usermsg styling for invite your friends notification */
+img.usermsg {
+  height: 30px;
+  width: 30px;
+}
+
+p.tagline {
+  font-weight: bold;
+}
+
+div.bubble {
+  position: relative;
+  background: none repeat scroll 0 0 #FFFFFF;
+  border: 1px solid #CECECE;
+  margin: 0;
+  padding: 0.3em 1.5em 1.5em 1.5em;
+
+  -webkit-border-radius: 5px;
+     -moz-border-radius: 5px;
+          border-radius: 5px;
+
+  -webkit-box-shadow: 1px 1px 3px #484848;
+     -moz-box-shadow: 1px 1px 3px #484848;
+          box-shadow: 1px 1px 3px #484848;  
+}
+
+/* bubble arrow */
+.bubble:before {
+  content: '';
+  position: absolute;
+  width: 0;
+  height: 0;
+  border-width: 5px 11px 5px 5px;
+  border-style: solid;
+  border-color: transparent #CECECE transparent transparent;
+  left: 9px;
+  top: -12px;
+  -moz-transform:rotate(90deg);
+  -webkit-transform:rotate(90deg);
+}
+.bubble:after {
+  content: '';
+  position: absolute;
+  width: 0;
+  height: 0;
+  border-width: 5px 11px 5px 5px;
+  border-style: solid;
+  border-color: transparent #FFFFFF transparent transparent;
+  left: 8px;
+  top: -12px;
+  -moz-transform:rotate(90deg);
+  -webkit-transform:rotate(90deg);
+}
+
+
 /* LOGIN and REGISTRATION */
 
 .login-box {

@@ -45,6 +45,13 @@ $(function()
     }
   });
 
+  pushEvent('Visited a Contest Page');
+
+  if ( $('#mkt_banner').length )
+  {
+    pushEvent('Visited a Contest Page MKT Banner');
+  }
+
   $('#message-box').dialog(
   {
     autoOpen: false,
@@ -65,6 +72,14 @@ $(function()
   $('a.delete-project').click(function(ev)
   {
      if( !confirm('Are you sure you want to permanently delete this project?') )
+     {
+       ev.preventDefault();
+     }
+  });
+
+  $('a.delete-comment').click(function(ev)
+  {
+     if( !confirm('Are you sure you want to permanently delete this comment?') )
      {
        ev.preventDefault();
      }
@@ -113,6 +128,32 @@ $(function()
         }
       });
     }
+  }
+
+  if( $('.close-btn').hasClass('locked') )
+  {
+    $('.close-btn').click(function(ev)
+    {
+      ev.preventDefault();
+    });
+
+    $('.close-btn').qtip(
+    {
+      content: 'You can\'t close a contest with no entries. If you have questions or would like to pause this contest please give us a call at 1-888-771-9675.',
+      style :
+      {
+        classes : 'ui-tooltip-dark ui-tooltip-rounded',
+        tip:
+        {
+          width: 13
+        }
+      },
+      position :
+      {
+        my: 'top center',
+        at: 'bottom center',
+      }
+    });
   }
 
 

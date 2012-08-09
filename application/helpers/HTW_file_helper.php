@@ -1,4 +1,4 @@
-<?php  if ( ! defined('BASEPATH')) exit('No direct script access allowed');
+<?php if (!defined('BASEPATH')) exit('No direct script access allowed');
 
 function delete_directory($directory)
 {
@@ -37,6 +37,10 @@ function get_mime_by_info($file)
   if (in_array($mime_type, $zipTypes) && in_array($extension['extension'], $extensions))
   {
     $mime_type = $extensions[$extension['extension']];
+  }
+  elseif ($mime_type == "application/pdf" && $extension == ".ai")
+  {
+    $mime_type = "application/illustrator";
   }
 
   return $mime_type;

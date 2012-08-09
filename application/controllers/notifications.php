@@ -67,7 +67,7 @@ class Notifications extends CI_Controller {
     $data['page_title'] = 'Notifications (see all)';
     $this->load->view('notifications/top-list', $data);
   }
- 
+
   public function delete($id, $view = "notifications")
   {
     if( ! $this->auth_user->loggedIn() )
@@ -90,7 +90,7 @@ class Notifications extends CI_Controller {
     $this->notification->read($id);
 
     // If we're not accessing the user's account through
-    // the admin panel, mark the notification as read 
+    // the admin panel, mark the notification as read
     if( !$this->auth_user->isHacked() )
     {
       $this->notification->read = 1;

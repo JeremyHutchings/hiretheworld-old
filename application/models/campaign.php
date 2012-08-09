@@ -162,7 +162,7 @@ class Campaign extends BaseModel
     $index = '_promo_code_'.$this->promo_code_id.'_'.$this->id;
     if( !isset($this->_custom_vars[$index]) )
     {
-      $ci = & get_instance();
+      $ci = &get_instance();
       $ci->load->model('promocode', 'promocode', true);
       $ci->promocode->read($this->promo_code_id);
       $this->_custom_vars[$index] = true;
@@ -177,7 +177,7 @@ class Campaign extends BaseModel
    */
   public function expired()
   {
-    return time_compare( $this->expiry, '<', date('Y-m-d H:i:s') );
+    return time_compare( $this->expiry, '<', dbtime() );
   }
 
   /**
@@ -190,7 +190,7 @@ class Campaign extends BaseModel
    */
   public function expire()
   {
-    $this->expiry = date('Y-m-d', strtotime('yesterday'));
+    $this->expiry = dbdate(strtotime('yesterday'));
     $this->save();
     return 'Campaign "'.$this->description.'" is now expired!';
   } // expire
@@ -232,7 +232,7 @@ class Campaign extends BaseModel
     if( $this->exists() and !$this->expired() )
     {
       // Update DB
-      $this->db->insert('users_campaigns', array('date_added'=>date('Y-m-d H:i:s'), 'user_id'=>$user->id, 'campaign_id'=>$this->id));
+      $this->db->insert('users_campaigns', array('date_added'=>dbtime(), 'user_id'=>$user->id, 'campaign_id'=>$this->id));
 
       // Send out an related email if it exists.
       if( $this->hasEmail() )
@@ -241,7 +241,7 @@ class Campaign extends BaseModel
         $data['subject'] = $this->email_subject;
         $data['view'] = self::$_EMAIL_FOLDER. $this->email_file;
 
-        $ci = & get_instance();
+        $ci = &get_instance();
         if( isset( $this->email_attachment ) )
         {
           $ci->load->library('s3');
@@ -260,7 +260,7 @@ class Campaign extends BaseModel
       $promoCode = $this->promoCode();
       if( isset($promoCode) and $user->usePromoCode($promoCode) )
       {
-        $ci = & get_instance();
+        $ci = &get_instance();
         $ci->session->set_usermsg(2, 'The promo code has been accepted and credits have been added to your account.');
       }
 

@@ -127,13 +127,13 @@
                   echo '</tr>';
                   echo '<tr>';
                     echo '<td colspan="2">';
-                      echo $job_link.$jobObject->subcategory()->name.': '.htmlspecialchars($jobObject->title).'</a>';
+                      echo $job_link.$jobObject->category()->name.': '.htmlspecialchars($jobObject->title).'</a>';
                     echo '</td>';
                   echo '</tr>';
 
                 } else {
 
-                  echo 'In '.$jobObject->subcategory()->name.': ';
+                  echo 'In '.$jobObject->category()->name.': ';
                   if($jobObject->type() == 'Fixed Budget'):
                     echo '$'.$jobObject->budget;
                   else:

@@ -1,4 +1,4 @@
-<?php  if ( ! defined('BASEPATH')) exit('No direct script access allowed');
+<?php if (!defined('BASEPATH')) exit('No direct script access allowed');
 /**
  * CodeIgniter
  *
@@ -28,10 +28,28 @@
  */
 class HTW_Loader extends CI_Loader {
 
+
+  /**
+   * Extend the default load view function so that we can track if we are in a view currently
+   * and escape output from the db if we are in a view
+   *
+   * @see system/core/Loader
+   */
+  function view_escaped($view, $vars = array(), $return = false)
+  {
+    $ci = &get_instance();
+
+    // Clean vars
+    if($view != 'ajax-response' && $view != 'api/response-json')
+      $vars = prepare_array_for_view($vars);
+
+    $this->view($view, $vars, $return);
+  }
+
   function view($view, $vars = array(), $return = false)
   {
-    $CI = &get_instance();
-    $folder = $CI->config->getSiteFolder();
+    $ci = &get_instance();
+    $folder = $ci->config->getSiteFolder();
     if ($folder != '')
     {
       if ( file_exists(APPPATH.'views/'.$folder.'/'.$view.EXT) )
@@ -78,7 +96,7 @@ class HTW_Loader extends CI_Loader {
       $model = substr($model, $last_slash + 1);
     }
 
-    $CI =& get_instance();
+    $ci = &get_instance();
 
     $model = strtolower($model);
 
@@ -118,11 +136,11 @@ class HTW_Loader extends CI_Loader {
    * A temporary model is exactly the same as the default model except
    * that it follows a different naming convention.  The name of the
    * temporary model is tmp_$name.  An object of that name is cached as
-   * a member variable inside the global $CI object.
+   * a member variable inside the global $ci object.
    *
    * The exception is for detached models.  These are created when the
    * $detached parameter is true.  A detached model is a self-contained
-   * object that is NOT attached to the global $CI object.
+   * object that is NOT attached to the global $ci object.
    *
    * A $model object is returned.  This may be a reference to the cached
    * temporary object, or a newly created object.
@@ -149,8 +167,8 @@ class HTW_Loader extends CI_Loader {
     // of the temp object if it already exist, but always create one
     // instance of the temp object so that we know the model has been
     // loaded.
-    $CI =& get_instance();
-    if ( ! property_exists($CI, $name) )
+    $ci = &get_instance();
+    if ( ! property_exists($ci, $name) )
     {
       $this->model($model, $name, $db_conn);
     }
@@ -166,7 +184,7 @@ class HTW_Loader extends CI_Loader {
       // return a pointer to the global temp object
       // - modifying the member variables of the returned object will
       //   also modify the member variables of the global temp object
-      return $CI->$name;
+      return $ci->$name;
     }
 
   }

@@ -1,6 +1,6 @@
 <div id="edit" class="span-24 prepend-top last">
   <h3><a href="<?= site_url('admin/' . $page) ?>"><?= ucfirst($page) ?></a>&nbsp;&gt;&nbsp;<?= $page_description ?></h3>
-  <form id="edit-form" method="post" action="<?= site_url('admin/processLedgerCredits/' . $user->id) ?>">
+  <form id="credits-form" method="post" action="<?= site_url('admin/processLedgerCredits/' . $user->id) ?>">
     <?= form_label('Username', 'username') ?>
     <span><?= $user->user_name ?></span>
     <br />

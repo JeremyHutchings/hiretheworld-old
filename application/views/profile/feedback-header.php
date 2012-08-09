@@ -34,18 +34,18 @@
     <div class="span-2 last align-right bold"><?= $numberOfActivities ?></div>
     <hr>
     <div class="span-4 last bold">Contests Won</div>
-    <div class="span-2 last align-right bold"><?= $dt_user->numberOfTourneysWon() ?></div>
+    <div class="span-2 last align-right bold"><?= $user->earnStats('d')->count ?></div>
     <hr>
-    <div class="span-4 last bold">Projects Completed</div>
-    <div class="span-2 last align-right bold"><?= $fr_user->numberOfAssignments('completed') ?></div>
+    <div class="span-4 last bold">Projects Paid</div>
+    <div class="span-2 last align-right bold"><?= $user->earnStats('f')->count ?></div>
     <hr>
     <div class="span-3 last">Member Since</div>
     <div class="span-3 last align-right"><?= dateShort($user->registration_date) ?></div>
     <hr>
     <div class="span-3 last">Last Worked</div>
     <div class="span-3 last align-right">
-      <? if(strtotime($user->last_active) > 0) :?>
-        <?= dateShort($user->last_active) ?>
+      <? if(strtotime($user->lastWorked()) > 0) :?>
+        <?= dateShort($user->lastWorked()) ?>
       <? else : ?>
         -
       <? endif ?>

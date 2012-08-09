@@ -1,5 +1,6 @@
 <script type="text/javascript">var switchTo5x=false;</script>
 <?
+  //  NB: If you add new site wide files here, please add it to the comment at the top of asset_helper.php as a reminder.
   $base_external_scripts = array(
     'https://ajax.googleapis.com/ajax/libs/jquery/1.7.2/jquery.min.js',
     'https://ajax.googleapis.com/ajax/libs/jqueryui/1.8.19/jquery-ui.min.js'
@@ -10,6 +11,7 @@
     'jquery/dropdown.js',
     'jquery/fallr.js',
     'jquery/form.js',
+    'jquery/singleClickReset.form.js',
     'jquery/jquery.autoresize.js',
     'jquery/json2.js',
     'jquery/viewport.js',

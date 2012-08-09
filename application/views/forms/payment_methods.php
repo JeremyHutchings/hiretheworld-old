@@ -1,6 +1,6 @@
 <? $ci = &get_instance(); $ci->load->model('paymentMethod'); ?>
 <div class="payment-methods" />
-  <?= $this->load->view('forms/payment_verification.php') ?>
+  <?= $this->load->view_escaped('forms/payment_verification.php') ?>
   <? if( $this->auth_user->loggedIn() and count( $this->auth_user->paymentMethods() ) > 0 ): ?>
     <?
       $count = 1;
@@ -59,7 +59,7 @@
     </div>
   <? else: $hidden = '' ?>
   <? endif ?>
-  <div id="new-card" class="<?= $hidden ?>">
-    <?= $this->load->view('forms/new_credit_card') ?>
+  <div id="new-card" class="<?= $hidden ?> container">
+    <?= $this->load->view_escaped('forms/new_credit_card') ?>
   </div>
 </div>

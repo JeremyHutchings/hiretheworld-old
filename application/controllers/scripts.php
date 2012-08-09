@@ -13,7 +13,7 @@ class Scripts extends CI_Controller {
   {
     parent::__construct();
     $this->config->setSite('hiretheworld');
-    // ini_set('memory_limit', '64M');
+    ini_set('memory_limit', '512M');
   }
 
   function createEntryThumb($entryId, $pass = null)
@@ -96,9 +96,9 @@ class Scripts extends CI_Controller {
       $end_timestamp = $start_timestamp + 600;
       $last_end = $end_timestamp;
 
-      $workdiary->start_timestamp = date('Y-m-d H:i:s', $start_timestamp);
-      $workdiary->end_timestamp = date('Y-m-d H:i:s', $end_timestamp);
-      $workdiary->timestamp = date('Y-m-d H:i:s', mt_rand($start_timestamp, $end_timestamp));
+      $workdiary->start_timestamp = dbtime($start_timestamp);
+      $workdiary->end_timestamp = dbtime($end_timestamp);
+      $workdiary->timestamp = dbtime(mt_rand($start_timestamp, $end_timestamp));
 
 
       $workdiary->percent_complete = mt_rand(0,100);
@@ -107,6 +107,11 @@ class Scripts extends CI_Controller {
       $workdiary->deleted = mt_rand(0,1);
       $workdiary->interval = 100000;
       $workdiary->pay_period = date('YW', $start_timestamp);
+      $workdiary->client_guid = 'SYSTEM';
+      $workdiary->new_offset = 0;
+      $workdiary->old_offset = 0;
+      $workdiary->created_date = dbtime();
+
 
       $workdiary->save();
 
@@ -133,15 +138,19 @@ class Scripts extends CI_Controller {
 
         $workdiary->assignment_id = $assignment_id;
         $workdiary->comment = 'AUTO GENERATED UPDATE';
-        $workdiary->start_timestamp = date('Y-m-d H:i:s', $start_time);
-        $workdiary->end_timestamp = date('Y-m-d H:i:s', $last_end);
-        $workdiary->timestamp = date('Y-m-d H:i:s', mt_rand($start_time, $last_end));
+        $workdiary->start_timestamp = dbtime($start_time);
+        $workdiary->end_timestamp = dbtime($last_end);
+        $workdiary->timestamp = dbtime(mt_rand($start_time, $last_end));
         $workdiary->percent_complete = mt_rand(0,100);
         $workdiary->status = 3;
         $workdiary->type = 2;
         $workdiary->deleted = 0;
         $workdiary->interval = 100000;
         $workdiary->pay_period = date('YW', $start_time);
+        $workdiary->client_guid = 'SYSTEM';
+        $workdiary->new_offset = 0;
+        $workdiary->old_offset = 0;
+        $workdiary->created_date = dbtime();
 
         $workdiary->save();
 
@@ -183,7 +192,7 @@ class Scripts extends CI_Controller {
           $month = $matches[1];
           $year = $matches[2];
 
-          $this->paymentMethod->expired = date('Y-m-d', strtotime("20{$year}-{$month}-01 first day of next month"));
+          $this->paymentMethod->expired = dbdate(strtotime("20{$year}-{$month}-01 first day of next month"));
           $this->paymentMethod->save();
         }
       }
@@ -264,27 +273,27 @@ class Scripts extends CI_Controller {
   }
 
   /**
-   * reverse a list of transaction ids
+   * reverse a list of invoice ids
    *
-   * manually populate elements inside $txids
+   * manually populate elements inside $invids
    */
-  function reverseTransactions()
+  function reverseInvoices()
   {
-    $this->load->model('ledger', 'ledger', true);
-    $txids = array(32359);
+    // invoice ids to cancel
+    $invids = array(
+      3538, 3539
+    );
 
-    if (empty($txids))
+    if (empty($invids))
     {
       return;
     }
 
-    $count = Ledger::reverseTransactionIds(32359);
-    var_dump($count);
+    $this->load->model('ledger', 'ledger', true);
+    $this->load->model('invoice', 'invoice', true);
 
-    if ($count)
-    {
-      var_dump($this->db->query('UPDATE ledger AS L INNER JOIN invoices AS I ON L.invoice_id = I.id SET I.action = I.action | 0x00008000, I.status = 2 WHERE L.transaction_id IN ('. join(',', $txids) .')'));
-    }
+    // call Invoice::cancelByTransactionId to cancel
+    Invoice::cancelByInvoiceId($invids, true, false);
   }
 
   /**
@@ -325,25 +334,138 @@ class Scripts extends CI_Controller {
   }
 
   /**
-   * populate social_clicks.source_id
+   * Sets all caps to unlimited.
    */
-  public function populateSCSourceId()
+  public function fixHourlyCap()
   {
-    $ci = &get_instance();
-    $sc = $ci->load->model_temp('socialclick', true);
+    $this->db->set('workload', 0)
+             ->update('fr_contract_terms');
+  }
 
-    $data = $this->db->get('social_clicks')->result();
-    foreach ($data as $row)
+  /**
+  * Go throught all jobs, grab their category_id
+  * and save it in the db
+  */
+  public function addCategoryIds()
+  {
+    $this->load->model( array('job', 'assignment') );
+    $jobs = $this->db->where('subcategory_id IS NOT NULL', null)->get('fr_jobs')->result();
+    $upa = 0;
+    $upj = 0;
+    foreach( $jobs as $job )
     {
-      $sc->load($row);
-      if (preg_match('/^http/', $sc->link))
-      {
-        $sc->source_id = socialclick::getSourceId($sc->link, $sc->page);
-        $sc->save();
-      }
+      $this->job->clear();
+      $this->job->load( $job );
+      $cat_id = $this->db->select('subcategories.category_id')->where('subcategories.id', $this->job->subcategory_id)->join('subcategories', 'subcategories.id = fr_jobs.subcategory_id')->group_by('subcategories.category_id')->get('fr_jobs');
 
+      // Do an sql update, because I don't want to update the dates
+      // on the job
+      if( $cat_id->num_rows == 1 )
+      {
+        $cat_id = $cat_id->row()->category_id;
+        $this->db->update('fr_jobs', array('category_id'=>$cat_id), array('id'=>$job->id) );
+        $this->db->update('projects', array('project_subcategory_id'=>$cat_id), array('project_job_id'=>$job->id, 'project_type'=>3) );
+        $upj++;
+      }
+      elseif( empty($job->category_id) )
+        echo 'failed for job '.$this->job->id.': '.$this->db->last_query().'<br />';
     }
 
+    // Now do the same for assignments
+    $assignments = $this->db->where('project_type', 101)->get('projects')->result();
+    foreach( $assignments as $assignment )
+    {
+      $this->assignment->clear();
+      $this->assignment->read( $assignment->project_job_id );
+      $job = $this->assignment->job();
+      $cat_id = $this->db->select('subcategories.*')->where('subcategories.id', $job->subcategory_id)->join('subcategories', 'subcategories.id = fr_jobs.subcategory_id')->group_by('subcategories.category_id')->get('fr_jobs');
+
+      if( $cat_id->num_rows == 1 )
+      {
+        $cat_id = $cat_id->row()->category_id;
+        $this->db->update('projects', array('project_subcategory_id'=>$cat_id), array('project_job_id'=>$assignment->project_job_id, 'project_type'=>101) );
+        $upa++;
+      }
+      else
+        echo 'failed for assignment:'.$this->assignment->id.'<br />';
+    }
+    echo 'updated '.$upj.' Jobs and '.$upa.' assignments';
+  }
+
+  /*
+  * Fix user filters to not have subcategory_ids
+  * for freelance projects
+  */
+  function fixUserFilters()
+  {
+    $ufs = $this->db->where('subcategory_list_freelance !=', '')->where('subcategory_list_freelance IS NOT NULL', null)->where('subcategory_list_freelance !=', '{"0":0}')->get('users_filters')->result();
+    foreach( $ufs as $uf )
+    {
+      $output = array();
+      $update = false;
+      $uf_ar = (array) json_decode($uf->subcategory_list_freelance);
+      foreach( $uf_ar as $cat_id => $value )
+      {
+        if( !empty($cat_id) )
+        {
+          $output["$cat_id"] = $cat_id;
+        }
+        else
+          echo 'failed on '.$uf->id.'<br />';
+        if( is_object($value) )
+        {
+          $update = true;
+          //echo 'fixing '.$uf->id.'<br />';
+        }
+      }
+      if( $update )
+      {
+        $output = json_encode($output);
+        echo 'changing id '.$uf->id.' from '.$uf->subcategory_list_freelance.' to '.$output.'<br />';
+        $this->db->update('users_filters', array('subcategory_list_freelance'=>$output), array('id'=>$uf->id));
+      }
+    }
+  }
+
+  function imagezip($pid)
+  {
+    $this->load->library('zip');
+    $entry = $this->load->model_temp('entry');
+
+    if(is_numeric($pid))
+    {
+      $entries = json_decode($this->input->post('entries-'.$pid));
+
+      foreach ($entries as $index => $item)
+      {
+        $entry->load($item);
+        $string = file_get_contents($entry->file()->link());
+        $this->zip->add_data(($index+1).'.png', $string);
+      }
+
+      $this->zip->download('project-'.$pid.'.zip');
+    }
+
+    else
+    {
+      $sets = json_decode($this->input->post('all'));
+
+      foreach($sets as $set)
+      {
+        $entries = json_decode($set);
+        $dir = 'project-'.($entries[0]->project_id);
+
+        foreach ($entries as $index => $item)
+        {
+          $entry->load($item);
+          $string = file_get_contents($entry->file()->link());
+          $this->zip->add_data($dir.'/'.($index+1).'.png', $string);
+        }
+      }
+
+      $date = date("MdY-H-i-s");
+      $this->zip->download('selection-'.$date.'.zip');
+    }
   }
 
 

@@ -97,7 +97,7 @@
     <? endif ?>
 
     <? /****************** Widget *****************/ ?>
-    <? if ( count($cl_contests) > 0 or count($cl_jobs) > 0 or $this->auth_user->hasRole('client') ): ?>
+    <? if ( count($cl_contests) > 0 or count($cl_jobs) > 0 or $this->auth_user->hasRole('client') or ($this->auth_user->getUserSystemMessage('destiny_page', 1)) ): ?>
 
     <? // CLIENT - CONTESTS ?>
     <div class="widget">
@@ -212,7 +212,7 @@
         <img class="type" src="<?= site_url('application/images/widget/dashboard-widgets-jobs.png')?>" alt="" />
         <h4>Projects I Am Managing
         <span class="status">
-          ( <?= $fr_user->numberOfJobs('draft', true); ?> Draft
+          ( <?= $fr_user->numberOfJobs('draft', true) + $fr_user->numberOfJobs('invited_draft', true); ?> Draft
           <span class="divide"></span>
           <?= $fr_user->numberOfJobs('active', true); ?> Active
           <span class="divide"></span>
@@ -251,6 +251,8 @@
             <? endif ?>
               <? if($this->job->is('draft') && !empty($this->job->hire_me_user_to_invite)): ?>
                 <? $link = site_url('profile/'.$this->job->hire_me_user_to_invite.'/'.$this->job->id).'#hire-me'; ?>
+              <? elseif($this->job->is('draft') && $this->job->P2H1_version == 1): ?>
+                <? $link = site_url('freelance/jobs/new_job/'.$job->id.'/?step=1'); ?>
               <? else: ?>
                 <? $link = site_url('freelance/jobs/applicants/'.$job->id); ?>
               <? endif ?>
@@ -342,7 +344,7 @@
       <div class="foot">
         <div class="bluetext"><a href="<?= site_url('freelance/jobs/mine/active') ?>" class="bluelink">View All</a></div>
         <span class="divide"></span>
-        <div class="bluetext"><a href="<?= site_url('freelance/jobs/create/') ?>" class="bluelink"> Post a New Project</a></div>
+        <div class="bluetext"><a href="<?= site_url('start-a-design-project') ?>" class="bluelink"> Post a New Project</a></div>
       </div>
     </div>
     <? endif ?>
@@ -449,7 +451,7 @@
       <div class="foot">
         <div class="bluetext"><a href="<?= site_url('designtourney/projects/mine/provider') ?>" class="bluelink">View All</a></div>
         <span class="divide"></span>
-        <div class="bluetext"><a href="<?= site_url('/browse/Design-Contests:(DESIGN)/') ?>" class="bluelink last">Browse Contests</a></div>
+        <div class="bluetext"><a href="<?= site_url('/browse/projects/DESIGN/') ?>" class="bluelink last">Browse Contests</a></div>
       </div>
     </div>
 
@@ -521,7 +523,7 @@
       <div class="foot">
         <div class="bluetext"><a href="<?= site_url('freelance/applications/mine/hired') ?>" class="bluelink">View All</a></div>
         <span class="divide"></span>
-        <div class="bluetext"><a href="<?= site_url('browse/Freelance-Jobs:(FREELANCE)/') ?>" class="bluelink">Browse Projects</a></div>
+        <div class="bluetext"><a href="<?= site_url('browse/projects/FREELANCE/') ?>" class="bluelink">Browse Projects</a></div>
       </div>
     </div>
 
@@ -596,22 +598,17 @@
       <div class="foot">
         <div class="bluetext"><a href="<?= site_url('freelance/applications/') ?>" class="bluelink">View All</a></div>
         <span class="divide"></span>
-        <div class="bluetext"><a href="<?= site_url('browse/Freelance-Jobs:(FREELANCE)/') ?>" class="bluelink">Browse Projects</a></div>
+        <div class="bluetext"><a href="<?= site_url('browse/projects/FREELANCE/') ?>" class="bluelink">Browse Projects</a></div>
       </div>
     </div>
     <? endif ?>
   </div>
   <div class="span-5 last widgets">
-    <? if( $this->auth_user->isClient() ): ?>
-      <? $this->load->view('announcements/escrow') ?>
-    <? endif ?>
-    <? if( $this->auth_user->isProvider() ): ?>
-      <? $this->load->view('announcements/new-withdrawals') ?>
-      <? if( empty($this->auth_user->vo_last_update) ): ?>
-        <div class="span-5 last virtual-office">
-          Download the HiretheWorld<br/><a href="<?=site_url('tools') ?>">Virtual Office</a> application
-        </div>
-      <? endif ?>
+    <? $this->load->view('announcements/announcement-widget') ?>
+    <? if( $this->auth_user->isProvider() && empty($this->auth_user->vo_last_update) ): ?>
+      <div class="span-5 last virtual-office">
+        Download the HiretheWorld<br/><a href="<?=site_url('tools') ?>">Virtual Design Studio</a> application
+      </div>
     <? endif ?>
   </div>
 </div>

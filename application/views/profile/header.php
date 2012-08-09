@@ -25,12 +25,12 @@
                 <? if(!empty($user->address()->country()->_html->name)): ?>
                   <? if($edit): ?>
                     <a id="settings-link" href="<?= site_url('settings') ?>">
+                  <? else: ?>
+                    <a id="country-link" href="<?= site_url('browse/people/'.str_replace(' ', '-', $user->address()->country()->name)) ?>">
                   <? endif ?>
-                  <img itemprop="image" class="flag" src="<?= site_url('application/images/flags/'.$user->address()->country()->_uri->flag()) ?>" alt="" title="<?= $user->address()->country()->_html->name ?>" />
-                  <span itemprop="name"><?= $user->address()->country()->_html->name ?></span>
-                  <? if($edit): ?>
-                    </a>
-                  <? endif ?>
+                    <img itemprop="image" class="flag" src="<?= site_url('application/images/flags/'.$user->address()->country()->_uri->flag()) ?>" alt="" title="<?= $user->address()->country()->_html->name ?>" />
+                    <span itemprop="name"><?= $user->address()->country()->_html->name ?></span>
+                  </a>
                 <? endif ?>
               </div>
             <?
@@ -38,7 +38,7 @@
               $freelancer = $ci->load->model_temp('fr_user');
               $freelancer->read($user->id);
             ?>
-            <? if ($freelancer->numberOfJobs()): ?>
+            <? if ( $freelancer->numberOfJobs(array('closed', 'open')) > 0 ): ?>
               </div>
               <div class="span-13 absolute" id="country_span">
                 <span class="span-5 last">
@@ -51,17 +51,17 @@
                     <span class="red">No payment method</span>
                   <? endif ?>
                 </span>
-                <?= $this->load->view('profile/hourly-rate-section'); ?>
+                <?= $this->load->view_escaped('profile/hourly-rate-section'); ?>
               </div>
             <? else: ?>
-              <?= $this->load->view('profile/hourly-rate-section'); ?>
+              <?= $this->load->view_escaped('profile/hourly-rate-section'); ?>
               </div>
             <? endif ?>
             <hr id="country_span_spacer">
-            <?= $this->load->view('profile/keywords-section'); ?>
+            <?= $this->load->view_escaped('profile/keywords-section'); ?>
           </div>
-          <? if($edit or !empty($featuredSkills)): ?>
-            <h3 class = "span-15 header-lg">FEATURED SKILLS &#38; SERVICES</h3>
+          <? if($edit or (!empty($featuredSkills) and $user->sectionVisible('skills')) ): ?>
+            <h3 class = "span-15 header-lg">FEATURED SKILLS</h3>
             <div id="featured-skills-container">
               <input type="hidden" name="section_name" value="featured_skills" />
               <? if(empty($featuredSkills)): ?>
@@ -70,7 +70,7 @@
                 <? foreach($featuredSkills as $skill): ?>
                   <div class="featured-skill" id = "body">
                     <?= form_hidden('skill_id', $skill->id) ?>
-                    <a <? if (!$edit): ?>href="<?= site_url('contractors/browse-by-category/featured_skill/'.$skill->id) ?>"<? endif ?> class = "action yellow narrow small append-bottom1"><?= htmlentities($skill->name) ?></a>
+                    <a <? if (!$edit): ?>href="<?= site_url('browse/people/'.$skill->skill_url) ?>"<? endif ?> class = "action yellow narrow small append-bottom1"><?= htmlentities($skill->name) ?></a>
                   </div>
                 <? endforeach ?>
               <? endif ?>
@@ -88,7 +88,7 @@
             <a href="<?= site_url('profile/'.$user->user_name) ?>">Edit Your Profile</a>
           </div>
         <? endif ?>
-        <?= $this->load->view('profile/feedback-header', array("user" => $user)) ?>
+        <?= $this->load->view_escaped('profile/feedback-header', array("user" => $user)) ?>
       </div>
     </div>
   </div>
@@ -99,7 +99,7 @@
     $data['assets']['share_ref'] = 'profile-page';
     $data['assets']['share_link'] = share_url( $user );
     $this->session->set_userdata('social_ref', 'profile-page');
-    $this->load->view('includes/social-widgets/social-widget-vert', $data);
+    $this->load->view_escaped('includes/social-widgets/social-widget-vert', $data);
   }
 ?>
 

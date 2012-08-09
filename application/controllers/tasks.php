@@ -1,4 +1,11 @@
-<?php
+<?php if (!defined('BASEPATH')) exit('No direct script access allowed');
+/**
+ * the Task controller
+ *
+ * Script authentication by script_auth helper in constructor.
+ *
+ * @package HTW
+ */
 class Tasks extends CI_Controller {
 
   function __construct()
@@ -6,66 +13,133 @@ class Tasks extends CI_Controller {
     parent::__construct();
     $this->load->library('email');
 
+    $this->load->helper('script_auth');
+    script_auth();
+
     // bump memory limit for the entire controller
-    ini_set('memory_limit', '256M');
+    ini_set('memory_limit', '512M');
   }
 
-  function sendEmails( $verification = null )
+  function sendEmails($verification = null)
   {
-    // UPC code of crystal light.
-    if( $verification != '6810006839' )
-      return;
     if ( ENVIRONMENT == 'production' )
+    {
       $config = array(
         'mailtype' => 'html',
         'newline'  => "\r\n"
       );
+    }
     else
+    {
       $config = array(
         'protocol' => 'smtp',
         'smtp_host' => 'ssl://edge27.inmotionhosting.com',
         'smtp_port' => 465,
         'smtp_user' => 'sendmail@hiretheworld.com',
         'smtp_pass' => 'i~Vd=d{tJWgS',
-        'mailtype'=>'html',
+        'mailtype' => 'html',
         'newline' => "\r\n"
       );
+    }
 
     $this->email->initialize($config);
     $time = time();
-    $this->db->update('email_queue', array('in_process' => $time), array('in_process <' => $time - 60 * 60));
-    $emails = $this->db->from('email_queue')->where('in_process', $time)->get()->result();
-    $processed_email_ids = array();
 
-    foreach( $emails as $key => $email )
+    // Set the in_process time to now for all the queue entries we'll
+    // be trying to process.  If we don't end up processing the message,
+    // the in_process value will be reset to 0.
+    // - limit the number of emails processed per call to this function
+    // - disable retries (failed > 0) for now until we sort out the
+    //   email problem
+    $this->db->update('email_queue', array('in_process' => $time), array('in_process <' => $time - (60 * 60), 'failed' => 0));
+    $emails = $this->db->from('email_queue')->where('in_process', $time)->limit(10000)->get()->result();
+
+    $processed_email_ids = array();
+    $failed_email_ids = array();
+
+    foreach ($emails as $key => $email)
     {
       if (preg_match('/\.disabled$/', $email->to))
       {
         continue;
       }
 
-      // for every 500 emails, extend the execution time limit by 30 seconds
-      if( $key % 500 == 0 )
+      // for every 500 emails, extend the execution time limit by 30
+      // seconds
+      if ($key % 500 == 0)
+      {
         set_time_limit(30);
+
+        // Do database processing in chunks in case we run out of
+        // memory before we reach the end of the function.  The rest of
+        // this condition body is
+
+        // delete all processed emails
+        if (count($processed_email_ids))
+        {
+          $this->db->where_in('id', $processed_email_ids);
+          $this->db->delete('email_queue');
+
+          // reset list
+          $processed_email_ids = array();
+        }
+
+        // increment fail counter for failed emails
+        if (count($failed_email_ids))
+        {
+          $this->db->where_in('id', $failed_email_ids);
+          $this->db->set('failed', 'failed + 1', false);
+          $this->db->update('email_queue');
+
+          // reset list
+          $failed_email_ids = array();
+        }
+
+      }
+
       $this->email->clear(true);
       $this->email->from($email->from, $email->from_label);
       $this->email->to($email->to, $email->to_label);
       $this->email->reply_to($email->reply_to, $email->reply_to_label);
       $this->email->subject($email->subject);
       $this->email->message($email->body);
-      if( !is_null($email->attachment) )
+
+      if (!is_null($email->attachment))
+      {
         $this->email->attach($email->attachment);
-      if( $this->email->send() )
+      }
+
+      if ($this->email->send())
+      {
+        // eventually remove all processed emails from the queue
         $processed_email_ids[] = $email->id;
+      }
+      else
+      {
+        // log failure
+        $failed_email_ids[] = $email->id;
+      }
+
     }
 
-    if( count( $processed_email_ids ) )
+    // delete all processed emails
+    if (count($processed_email_ids))
     {
       $this->db->where_in('id', $processed_email_ids);
       $this->db->delete('email_queue');
     }
 
-    $this->db->update('email_queue', array('in_process'=>0), array('in_process'=>$time));
+    // increment fail counter for failed emails
+    if (count($failed_email_ids))
+    {
+      $this->db->where_in('id', $failed_email_ids);
+      $this->db->set('failed', 'failed + 1', false);
+      $this->db->update('email_queue');
+    }
+
+    // reset in_process to 0 for all remaining emails (excluding failed
+    // emails
+    $this->db->update('email_queue', array('in_process' => 0), array('in_process' => $time, 'failed' => 0));
   }
 
   /**
@@ -76,9 +150,8 @@ class Tasks extends CI_Controller {
    */
   function processSubscriptions($verification = null, $user_id = null)
   {
-    // UPC code of crystal light.
-    if( $verification != '6810006839' )
-      return;
+    $now = time();
+    $one_day_in_seconds = 60 * 60 *24;
 
     $this->load->helper('email');
     $this->load->model(array('HTW_User', 'category', 'systemproject', 'userfilter', 'Subscription', 'SystemLog'));
@@ -89,33 +162,85 @@ class Tasks extends CI_Controller {
     $number_of_users = 0;
     $projectTotals = $this->systemproject->getContestTotals();
 
-    $user_ids = (is_null($user_id)) ? $this->Subscription->getSubscribedUsers() : array((int)$user_id);
-    foreach( $user_ids as $user_id )
+    $subscriptions = subscription::getPendingSubscriptions($user_id, 100, 50004);
+    foreach( $subscriptions as $subscription )
     {
+      $process_time = 'regular';
+
+      $user_id = $subscription->user_id;
       if( empty($user_id) ) continue;
 
-      $logEntries = $this->Subscription->runPendingSubscriptions($user_id, 100, 50004, $options); //This is the object_type and message_type for new jobs/contests subscriptions
-      if( count($logEntries) )
+      // Get the absolute time difference for the last time the
+      // user was online, so we can decide whether to process
+      // this user's subscription or not
+      $atdf = $this->db->select('atdf_last_online')->from('bp_user_stats')->where('user_id', $user_id)->get();
+      if( $atdf->num_rows == 1 )
       {
-        // load each user individually
-        $this->HTW_User->read($user_id);
+        $atdf = $atdf->row()->atdf_last_online;
+        // If atdf is null, then the user has not been online for a very long time
+        // We'll treat them the same as people that haven't logged in the last 28 days
+        if( is_null($atdf) || floor( $atdf / $one_day_in_seconds ) >= 28 )
+          $process_time = 'monthly';
+        elseif( floor( $atdf / $one_day_in_seconds ) >= 14 )
+          $process_time = 'bi-weekly';
+        elseif( floor( $atdf / $one_day_in_seconds ) >= 7 )
+          $process_time = 'weekly';
+        else
+          $process_time = 'regular';
+      }
+      // If there are no rows in the bp table for this user
+      // then we know that they have registered in the past
+      // hour, therefore we'll process their subscriptions regularly
+      else
+        $process_time = 'regular';
 
-        // emit email through standard email view
-        $data['subject'] = 'New Projects at HiretheWorld';
-        $data['recipients'] = $this->HTW_User->email_address;
+      // Now get the subscription for this user and see if we have to run it
+      $last_processed = strtotime($subscription->processed);
+      $data['process_frequency'] = false;
+      if( $process_time == 'regular' )
+        $next_process_time = $now;
+      elseif( $process_time == 'weekly' )
+      {
+        $data['process_frequency'] = 'once a week';
+        $next_process_time = $last_processed + ( 7 * 24 * 60 * 60 );
+      }
+      elseif( $process_time == 'bi-weekly' )
+      {
+        $data['process_frequency'] = 'once every two weeks';
+        $next_process_time = $last_processed + ( 14 * 24 * 60 * 60 );
+      }
+      elseif( $process_time == 'monthly' )
+      {
+        $data['process_frequency'] = 'once every four weeks';
+        $next_process_time = $last_processed + ( 28 * 24 * 60 * 60 );
+      }
 
-        $data['prizeTotal'] = $projectTotals->prize_total;
-        $data['categoryObject'] = $this->category;
-        $data['userfilter'] = $this->userfilter;
-        $data['contestCount'] = $projectTotals->project_count;
+      // Only process the subscriptions if the next processed time has passed
+      if( $next_process_time <= $now )
+      {
+        $logEntries = subscription::runPendingSubscriptions($user_id, 100, 50004, $options, $subscription); //This is the object_type and message_type for new jobs/contests subscriptions
+        if( count($logEntries) )
+        {
+          // load each user individually
+          $this->HTW_User->read($user_id);
 
-        $data['logEntries'] = $logEntries;
-        $data['user'] = $this->HTW_User;
-        sendMassEmail('emails/batch-projects', $data);
-        $number_of_users++;
+          // emit email through standard email view
+          $data['subject'] = 'New Projects at HiretheWorld';
+          $data['recipients'] = $this->HTW_User->email_address;
+
+          $data['prizeTotal'] = $projectTotals->prize_total;
+          $data['categoryObject'] = $this->category;
+          $data['userfilter'] = $this->userfilter;
+          $data['contestCount'] = $projectTotals->project_count;
+
+          $data['logEntries'] = $logEntries;
+          $data['user'] = $this->HTW_User;
+          $data['email_type'] = 124;
+          sendMassEmail('emails/batch-projects', $data);
+          $number_of_users++;
+        }
       }
     }
-
     sendCronEmail(__FUNCTION__, $number_of_users);
   }
 
@@ -124,10 +249,6 @@ class Tasks extends CI_Controller {
    */
   function processLedgerPendingTransactions($verification = null)
   {
-    // UPC code of crystal light.
-    if( $verification != '6810006839' )
-      return;
-
     $this->load->model_only('Ledger');
     Ledger::completeTransfer();
 
@@ -142,10 +263,6 @@ class Tasks extends CI_Controller {
    */
   public function sendFilesToS3($verification = null, $verbose = false)
   {
-    // UPC code of crystal light.
-    if( $verification != '6810006839' )
-      return;
-
     $this->load->model('file');
     $conditions = array('status' => 0); // Ready files
     $files = $this->file->get($conditions);
@@ -168,10 +285,6 @@ class Tasks extends CI_Controller {
    */
   public function confirmFilesOnS3($verification = null, $verbose = false)
   {
-    // UPC code of crystal light.
-    if( $verification != '6810006839' )
-      return;
-
     $this->load->model('file');
     $conditions = array('status' => 1); // Sent files
     $this->db->limit(50); // No more than 50 requests at a time.
@@ -198,10 +311,6 @@ class Tasks extends CI_Controller {
   // Run this script nightly to produce the new sitemap files for search engines
   function generateXMLSitemap($verification = null)
   {
-    // UPC code of crystal light.
-    if( $verification != '6810006839' )
-      return;
-
     $newLine = '<br />';
 
     $base_location = 'sitemaps/';
@@ -232,12 +341,6 @@ class Tasks extends CI_Controller {
 
     $this->db->where('category_id > 0');
     $this->db->select('id, category_id');
-    $subcategories_db = $this->db->get('skills_and_subcategories');
-    $subcategories = array();
-    foreach ($subcategories_db->result() as $row)
-    {
-      $subcategories[$row->id] = $row->category_id;
-    }
 
     $this->db->select('id, name');
     $project_types_db = $this->db->get('dt_project_types');
@@ -249,7 +352,7 @@ class Tasks extends CI_Controller {
 
     echo 'Generating Jobs XML'.$newLine;
 
-    $this->db->where('`deleted` = 0 AND `private` = 0 AND `status` IN (2,4) AND `last_change_date` IS NOT NULL AND subcategory_id IS NOT NULL AND subcategory_id IN (SELECT id FROM skills_and_subcategories)');
+    $this->db->where('`deleted` = 0 AND `private` = 0 AND `status` IN (2,4) AND `last_change_date` IS NOT NULL AND category_id IS NOT NULL AND category_id IN (SELECT id FROM categories)');
     $this->db->from('fr_jobs');
     $count = $this->db->count_all_results();
 
@@ -257,7 +360,7 @@ class Tasks extends CI_Controller {
 
     for($i = 0; $i < ceil($count/$perFile); $i++)
     {
-      $this->db->where('`deleted` = 0 AND `private` = 0 AND `status` IN (2,4) AND `last_change_date` IS NOT NULL AND subcategory_id IS NOT NULL AND subcategory_id IN (SELECT id FROM skills_and_subcategories)');
+      $this->db->where('`deleted` = 0 AND `private` = 0 AND `status` IN (2,4) AND `last_change_date` IS NOT NULL AND category_id IS NOT NULL AND category_id IN (SELECT id FROM categories)');
       $this->db->limit($perFile, $i*$perFile);
       $result = $this->db->get('fr_jobs');
 
@@ -282,7 +385,7 @@ class Tasks extends CI_Controller {
         xml_add_child(
           $url,
           'loc', site_url(
-              pre_ci_run_db_routing_helper_url_segment($categories[$subcategories[$row->subcategory_id]]).
+              pre_ci_run_db_routing_helper_url_segment($categories[$row->category_id]).
               '/projects/'.
               pre_ci_run_db_routing_helper_url_segment($row->title).
               '/view/'.$row->id.'/'
@@ -498,10 +601,6 @@ class Tasks extends CI_Controller {
   // Creates cropped images from winning design contest entries to display on the front page
   function generateMarketingThumbnails($verification = null)
   {
-    // UPC code of crystal light.
-    if( $verification != '6810006839' )
-      return;
-
     $this->load->library('image_lib');
     $this->load->library('s3');
     $this->load->model('file');
@@ -636,10 +735,6 @@ class Tasks extends CI_Controller {
   // Updates the credibility numbers which are shown on the home page
   function updateCredibilityNumbers($verification = null)
   {
-    // UPC code of crystal light.
-    if( $verification != '6810006839' )
-      return;
-
     $this->load->library('s3');
     $this->s3->setContainerBucket('htw-mkt');
     $this->load->model('file');
@@ -729,9 +824,6 @@ class Tasks extends CI_Controller {
    */
   function processUserWelcome($verification = null)
   {
-    if($verification != '6810006839')
-      return;
-
     $this->load->helper('email');
     $this->load->model(array('HTW_User', 'fr_user', 'Subscription', 'SystemLog', 'notification'));
 
@@ -756,7 +848,7 @@ class Tasks extends CI_Controller {
         $data['signature'] = notification::$_CUSTOM_SIGNATURE;
         $data['exclude_footer'] = true;
         $data['exclude_header'] = true;
-
+        $data['email_type'] = 125;
         sendMassEmail('emails/welcome', $data);
       }
       $numProcessed++;
@@ -776,10 +868,6 @@ class Tasks extends CI_Controller {
    */
   function preExpirePaymentMethods($verification = null)
   {
-    // UPC code of crystal light.
-    if( $verification != '6810006839' )
-      return;
-
     $this->load->model_only('systemlog');
 
     $this->load->model('paymentmethod', 'paymentMethod', true);
@@ -819,9 +907,6 @@ class Tasks extends CI_Controller {
    */
   function processPreExpirePaymentMethods($verification = null)
   {
-    if($verification != '6810006839')
-      return;
-
     $this->load->helper('email');
     $this->load->model(array('HTW_User', 'Notification', 'PaymentMethod', 'Subscription', 'SystemLog'));
 
@@ -849,7 +934,7 @@ class Tasks extends CI_Controller {
       $data['reply_to']['email_address']  = 'support@hiretheworld.com';
       $data['reply_to']['name'] = 'HiretheWorld Team';
       $data['signature'] = notification::$_CUSTOM_SIGNATURE;
-
+      $data['email_type'] = 126;
       sendMassEmail('emails/payment-method-expiring', $data);
 
       $numProcessed++;
@@ -867,10 +952,6 @@ class Tasks extends CI_Controller {
    */
   function expirePaymentMethods($verification = null)
   {
-    // UPC code of crystal light.
-    if( $verification != '6810006839' )
-      return;
-
     // loop through the expired cards so that we can have the chance to
     // set a new primary payment method and to notify somebody
     $this->load->model('paymentmethod', 'paymentMethod', true);
@@ -918,9 +999,6 @@ class Tasks extends CI_Controller {
    */
   function processExpiredPaymentMethods($verification = null)
   {
-    if($verification != '6810006839')
-      return;
-
     $this->load->helper('email');
     $this->load->model(array('HTW_User', 'Notification', 'PaymentMethod', 'Subscription', 'SystemLog'));
 
@@ -948,7 +1026,7 @@ class Tasks extends CI_Controller {
       $data['reply_to']['email_address']  = 'support@hiretheworld.com';
       $data['reply_to']['name'] = 'HiretheWorld Team';
       $data['signature'] = notification::$_CUSTOM_SIGNATURE;
-
+      $data['email_type'] = 127;
       sendMassEmail('emails/payment-method-expired', $data);
 
       $numProcessed++;
@@ -966,10 +1044,6 @@ class Tasks extends CI_Controller {
    */
   function processContestReferrals($verification = null)
   {
-    // UPC code of crystal light.
-    if( $verification != '6810006839' )
-      return;
-
     $this->load->model('htw_user', 'user', true);
     $this->load->model('invoice', 'invoice', true);
     $this->load->library('operation');
@@ -1003,10 +1077,6 @@ class Tasks extends CI_Controller {
    */
   function processJobReferrals($verification = null)
   {
-    // UPC code of crystal light.
-    if( $verification != '6810006839' )
-      return;
-
     $this->load->model('htw_user', 'user', true);
     $this->load->model('invoice', 'invoice', true);
     $this->load->library('operation');
@@ -1066,12 +1136,9 @@ class Tasks extends CI_Controller {
    */
   function processReferralPayments($verification = null)
   {
-    // UPC code of crystal light.
-    if( $verification != '6810006839' )
-      return;
     $this->load->model(array('ledger', 'invoice'));
     $this->load->library('operation');
-    $invoices = $this->db->select('id')->where('(invoices.action & ' . (invoice::$_ACTION['enumeration_mask'] | invoice::$_ACTION['referral_payment'] | invoice::$_ACTION['flag_fail'] ) .')=', invoice::$_ACTION['subsystem_referral'] | invoice::$_ACTION['referral_payment'])->where(array('trigger_date <' => date('Y-m-d H:i:s'), 'status' => Ledger::$_STATUS['proposed']))->get('invoices')->result();
+    $invoices = $this->db->select('id')->where('(invoices.action & ' . (invoice::$_ACTION['enumeration_mask'] | invoice::$_ACTION['referral_payment'] | invoice::$_ACTION['flag_fail'] ) .')=', invoice::$_ACTION['subsystem_referral'] | invoice::$_ACTION['referral_payment'])->where(array('trigger_date <' => dbtime(), 'status' => Ledger::$_STATUS['proposed']))->get('invoices')->result();
     foreach ($invoices as $invoice)
     {
       $this->operation->completeReferralPayment($invoice->id);
@@ -1085,10 +1152,6 @@ class Tasks extends CI_Controller {
    */
   public function processAutoShares( $verification =  null )
   {
-    // UPC code of crystal light.
-    if( $verification != '6810006839' )
-      return;
-
     // Process only 5 subscriptions at a time
     $limit = 5;
 
@@ -1178,12 +1241,6 @@ class Tasks extends CI_Controller {
    */
   function processPaymentVerificationEmail ($verification = null)
   {
-    // UPC code of crystal light.
-    if( $verification != '6810006839' )
-    {
-      return;
-    }
-
     $this->load->helper('email');
     $this->load->model('htw_user', 'user', true);
     $this->load->model('paymentmethod', 'paymentmethod');
@@ -1208,7 +1265,7 @@ class Tasks extends CI_Controller {
       $data['reply_to']['email_address']  = 'support@hiretheworld.com';
       $data['reply_to']['name'] = 'HiretheWorld Team';
       $data['signature'] = notification::$_CUSTOM_SIGNATURE;
-
+      $data['email_type'] = 128;
       sendMassEmail('emails/payment-method-added', $data);
       $numProcessed++;
       $this->subscription->remove($this->subscription->id);
@@ -1216,5 +1273,260 @@ class Tasks extends CI_Controller {
 
     sendCronEmail(__FUNCTION__, $numProcessed);
   }
+
+
+  function increaseEmailLimit ($verification = null)
+  {
+    /* up people who are hired or won a contest or hired someone or posted a contest with that had a winner to max limit */
+    $this->db->query('UPDATE users
+    JOIN fr_candidates ON users.id = fr_candidates.provider_id AND fr_candidates.status >= 9
+    SET referral_limit = 200
+    WHERE referral_limit < 200');
+
+    $this->db->query('UPDATE users
+    JOIN fr_jobs ON users.id = fr_jobs.owner_id
+    JOIN fr_candidates ON fr_jobs.id = fr_candidates.job_id AND fr_candidates.status >= 9
+    SET referral_limit = 200
+    WHERE referral_limit < 200');
+
+    $this->db->query('UPDATE users
+    JOIN dt_entries ON users.id = dt_entries.designer_id
+    JOIN dt_projects_winners ON dt_projects_winners.entry_id = dt_entries.id
+    SET referral_limit = 200
+    WHERE referral_limit < 200');
+
+    $this->db->query('UPDATE users
+    JOIN dt_projects ON users.id = dt_projects.owner_id
+    JOIN dt_projects_winners ON dt_projects_winners.project_id = dt_projects.id
+    SET referral_limit = 200
+    WHERE referral_limit < 200');
+
+    /* up people who have applied to a job or contest or posted a job to tier 2 */
+    $this->db->query('UPDATE users
+    JOIN fr_candidates ON users.id = fr_candidates.provider_id AND fr_candidates.status < 9
+    JOIN fr_jobs ON fr_candidates.job_id = fr_jobs.id AND fr_jobs.deleted = 0 AND (fr_jobs.status = 4 OR fr_jobs.status = 2)
+    SET referral_limit = 50
+    WHERE referral_limit = 10');
+
+    $this->db->query('UPDATE users
+    JOIN dt_entries ON users.id = dt_entries.designer_id
+    SET referral_limit = 50
+    WHERE referral_limit = 10');
+
+    $this->db->query('UPDATE users
+    JOIN fr_jobs ON users.id = fr_jobs.owner_id AND deleted = 0 AND (fr_jobs.status = 4 OR fr_jobs.status = 2)
+    SET referral_limit = 50
+    WHERE referral_limit = 10');
+
+  }
+
+  /**
+   * Uploads any new jobs from the current day and their corresponding users to zoho
+   */
+  function updateZoho ($verification = null)
+  {
+    $this->load->model('job');
+    $this->load->model('project');
+
+    //2012-07-25 is the date this was updated to include contests
+    $open_projects = $this->db->select('project_job_id, project_type')->where('project_zoho_id IS NULL')->where(array('project_modified >=' =>  '2012-07-25', 'project_deleted' => 0, 'project_global_status' => 4))->limit(50)->get('projects')->result();
+    foreach ($open_projects as $project) 
+    {
+      switch ($project->project_type) 
+      {
+        case 3: //freelance
+          $this->job->read($project->project_job_id);
+          $this->job->createZohoPotential();
+          break;
+        case 2: //contest
+          $this->project->read($project->project_job_id);
+          $this->project->createZohoPotential();
+          break;
+      }
+    }
+    //2012-06-07 is the date this feature launched
+    $closed_projects = $this->db->select('project_job_id, project_type')->where('project_zoho_id IS NOT NULL')->where(array('project_zoho_closed' => 0, 'project_modified >=' =>  '2012-06-07', 'project_deleted' => 0, 'project_global_status >=' => 8))->limit(5)->get('projects')->result();
+    foreach ($closed_projects as $project) 
+    {
+      switch ($project->project_type) 
+      {
+        case 3: //freelance
+          $this->job->read($project->project_job_id);
+          $this->job->updateZohoPotential();
+          break;
+        case 2: //contest
+          $this->project->read($project->project_job_id);
+          $this->project->updateZohoPotential();
+          break;
+      }
+    }
+  }
+
+  /**
+   * check avatars
+   *
+   * Check external avatars to see if they are non-default.  Recommended
+   * check frequency is once every 15 minutes.  If the check period is
+   * changed, rate_limit and db_limit should also be changed.
+   *
+   * Only supports gravatar for now.
+   */
+  function checkAvatars($verification = null)
+  {
+    // check users who have been active in the last n days
+    $last_active_days = 30;
+
+    // check users who have not been checked in the last n days
+    $last_check_days = 3;
+
+    // rate limit requests: sleep for n seconds after request
+    $rate_limit = 1;
+
+    // number of users to check per run
+    $db_limit = 300;
+
+    $this->load->model('htw_user', 'user', true);
+
+    // get a list of users who we haven't recently checked for the
+    // existence of non-default external avatars
+    $users = $this->db
+      ->where('avatar_type', 1) // only handle gravatar for now
+      ->where('avatar_custom', 0)
+      ->where('last_active >', dbtime(strtotime("-$last_active_days day")))
+      ->where('(avatar_check_time IS NULL OR avatar_check_time < \'' . dbtime(strtotime("-$last_check_days day")) . '\')')
+      ->order_by('avatar_check_time') // null will be ordered before times
+      ->order_by('last_active', 'DESC')
+      ->limit($db_limit)
+      ->get('users')->result();
+
+    foreach ($users as $user)
+    {
+      $this->user->load($user);
+
+      // check the avatar_check_time again to make sure another process
+      // isn't trying to check the avatar at the same time
+      if ((!empty($this->avatar_check_time)) && ($this->avatar_check_time > dbtime(strtotime("-$last_check_days day"))))
+      {
+        continue;
+      }
+
+      // bump the avatar_check_time to 'lock' this check
+      $this->user->avatar_check_time = dbtime();
+      $this->user->save();
+
+      $url = 'http://www.gravatar.com/avatar/' . md5(strtolower($this->user->email_address)) . '?d=404';
+
+      $ch = curl_init($url);
+      curl_setopt($ch, CURLOPT_HEADER, true);
+      curl_setopt($ch, CURLOPT_NOBODY, true);
+      curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
+      curl_exec($ch);
+
+      $error = curl_getinfo($ch, CURLINFO_HTTP_CODE);
+      curl_close($ch);
+
+      // if gravatar returns a 200, the user has a valid non-default
+      // gravatar; if the user doesn't have a non-default gravatar,
+      // gravatar.com will return 404
+      if ($error == 200)
+      {
+        $this->user->avatar_custom = 1;
+        $this->user->save();
+      }
+
+      // rate limiting to be nice to gravatar
+      sleep($rate_limit);
+
+      // reset time limit because this may be a long running task
+      set_time_limit(30);
+    }
+
+  }
+
+
+
+ /**
+   * Generates adwords keywords for a list of jobs or contests and inserts them into the database
+   *
+   * @param  int     $verification
+   * @param  string  $site           Type of project to work from: 3 = freelance job| 2 = contest
+   *
+   */
+  public function generateKeywords($verification = null, $site = 3)
+  {
+    if($verification != '6810006839') {
+      return;
+    }
+
+    // Which things would you like to generate keywords for?
+    // These should be either freelance job ids or contest ids, depending on $site - not a mixture of both.
+    $ids = array(1788,1786,1805,1761,1814);
+
+    switch ($site) {
+      case 2: // contest
+        $this->load->model('project', 'thing', true);
+        break;
+
+      case 3: // freelance job
+      default:
+        $this->load->model('job', 'thing', true);
+        break;
+    }
+
+
+    foreach ($ids as $id) {
+      $this->thing->read($id);
+      $keyword_list = $this->thing->generateKeywords(50);
+
+      foreach ($keyword_list as $keyword) {
+        $this->db->query('INSERT IGNORE INTO seo_keywords (text, competition, monthly_search, words) VALUES ("'.$keyword['text'].'",'.$keyword['competition'].','.$keyword['monthly_search'].','.$keyword['words'].')');
+        $this->db->where('text', $keyword['text'])->set('fetch_count','fetch_count + 1', false)->set('last_fetched', date('Y-m-d H:i:s'))->update('seo_keywords');
+        $keyword_id = $this->db->select('id')->where('text', $keyword['text'])->get('seo_keywords')->row()->id;
+        $this->db->query('INSERT IGNORE INTO seo_parents (keyword_id, parent_id, parent_type, last_generated) VALUES ("'.$keyword_id.'",'.$this->thing->id.', '.$site.', NOW())');
+      }
+      $this->thing->clear();
+    }
+  }
+
+  /**
+   * Generates the keywords for manual input into the adwords tool for a job or contest
+   *
+   * @param  int     $verification
+   * @param  string  $site           Type of project to work from: 3 = freelance job| 2 = contest
+   * @param  int     $id
+   *
+   */
+  public function generateKeywordList($verification = null, $site = 3, $id = null)
+  {
+    if($verification != '6810006839') {
+      return;
+    }
+    if($id == null) {
+      return;
+    }
+
+    $this->load->library('keyword_generator');
+
+    switch ($site) {
+      case 2: // contest
+        $this->load->model('project', 'project', true);
+        $this->project->read($id);
+        $other_keywords = $this->project->public_description;
+        $this->keyword_generator->generateKeywordList($this->project->name, $other_keywords, $this->project->projectType()->name);
+        break;
+
+      case 3: // freelance project
+      default:
+        $this->load->model('job', 'job', true);
+        $this->job->read($id);
+        $other_keywords = $this->job->description;
+        // foreach ($job->skills() as $skill) {
+        //   $other_keywords.= ' '.$skill->name;
+        // }
+        $this->keyword_generator->generateKeywordList($this->job->title, $other_keywords, $this->job->category()->name);
+        break;
+    }
+  }
+
 
 }

@@ -23,7 +23,7 @@ function changeTerm(el)
 }
 
 function getTotalCreditCardCharge(){
-  var url = $('#base_url').val() + 'ajax/estimateTax/0/'+ $('input[name=total]').val();
+  var url = $('#base_url').val() + 'ajax/estimateTax/0/'+ $('input[name=total]').val()+'/';
     $('div.add-credit-card-form').parents('form').ajaxSubmit(
     {
       url: url,
@@ -39,11 +39,10 @@ function getTotalCreditCardCharge(){
     });
 }
 
-
-
 $(function()
 {
-	$('.contract-body input').each(function()
+
+	$('.contract-body input,.contract-body textarea').each(function()
 	{
 		$(this).keydown(function()
 		{
@@ -55,13 +54,16 @@ $(function()
       changeTerm($(this));
     });
 
-		$(this).addClass('required');
+    if( !$(this).hasClass('not-required') )
+		  $(this).addClass('required');
 	});
 
 	$('select').change(function()
 	{
 		changeTerm($(this));
 	});
+
+  $('input.char-count , textarea.char-count').keyup(countChars).keyup();
 
 	$('#deadline').datepicker(
 	{
@@ -216,6 +218,12 @@ $(function()
     dpDate: true
   };
 
+  formValidator.rules.workload =
+  {
+    min: 1,
+    max: 168
+  };
+
   $('form#contract-form').validate(formValidator);
 
 	function calculate_upfront()
@@ -293,6 +301,7 @@ $(function()
       value = $(element).val().replace(/\,/g,'');
       $(element).val( value );
     });
+
     $('form#contract-form').submit();
   });
 
@@ -317,6 +326,12 @@ $(function()
     {
       $('#interval-row').hide();
     }
+  });
+
+  // Select "limtited" workload if not selected
+  $('input[name="workload"]').keyup(function()
+  {
+    $(this).siblings('#workload_limited').attr('checked', true);
   });
 
   $('input[type="radio"][name="payment_method_id"]').change(function(ev)
@@ -360,4 +375,25 @@ $(function()
   }
 
   validateNewCreditCardForm($('form#payment-form'));
+
+  $('a.file-remover').live('click', fileRemover);
+
+  $('input[name="attachment"]').live('change', function(ev){
+    ev.preventDefault();
+    $('form#contract-form').ajaxSubmit({
+      url: baseURL+'freelance/applications/ajaxSaveCoverLetter',
+      dataType: 'json',
+      success: function(data) {
+        if(data.success)
+        {
+          fileAdder(data, 9);
+        }
+        else
+        {
+          if( data.message )
+            showMessage(data.message);
+        }
+      }
+    });
+  });
 });

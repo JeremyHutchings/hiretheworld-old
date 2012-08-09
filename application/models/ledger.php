@@ -149,6 +149,7 @@ class Ledger extends BaseModel
     'disputed'  => 16,
     'pending'   => 32,
     'proposed'  => 48,
+    'reversed'  => 32768, // for invoices only: invoices with this bit set are balancing invoices for manual cancellation kissmetrics support
   );
 
   // First three bits are reserved for htwcredit, external debits and
@@ -1613,7 +1614,6 @@ class Ledger extends BaseModel
       // send failure email to admin
       if ($amount > 0)
       {
-
         $ci->ledger_email->failure($amount, $user_id, $payment_method, $currency, $note, $invoice_id, $parent_id);
       }
 
@@ -2975,8 +2975,8 @@ class Ledger extends BaseModel
    */
   protected function setModified()
   {
-    $ci = & get_instance();
-    $this->modified = date('Y-m-d H:i:s');
+    $ci = &get_instance();
+    $this->modified = dbtime();
     return $this->modified;
   }
 
@@ -3171,19 +3171,13 @@ class Ledger extends BaseModel
       $ci->db->where("(attr & $attr) = $attr");
     }
 
-    if ($invoice_id !== false)
+    if (is_numeric($invoice_id))
     {
-      if( is_array($invoice_id) )
-      {
-        if( count($invoice_id) > 0 )
-        {
-          $ci->db->where_in('invoice_id', $invoice_id);
-        }
-      }
-      else
-      {
-        $ci->db->where('invoice_id', $invoice_id);
-      }
+      $ci->db->where('invoice_id', $invoice_id);
+    }
+    elseif ((!empty($invoice_id)) && is_array($invoice_id))
+    {
+      $ci->db->where_in('invoice_id', $invoice_id);
     }
 
     if ($parent_id !== false)
@@ -3957,7 +3951,7 @@ class Ledger extends BaseModel
 
       if( !$payment_method->exists() )
       {
-        $payment_methods = $payment_method->get(array('status' => 'inProgress'), array('date' =>'desc'), 1);
+        $payment_methods = $payment_method->get(array('user_id' => $user_id, 'status' => 'inProgress'), array('date' =>'desc'), 1);
 
         if (count($payment_methods))
           $payment_method->load($payment_methods[0]);
@@ -4120,7 +4114,7 @@ class Ledger extends BaseModel
         $payment->source_id = $payment_method->id;
         $payment->site = config_item('sites')->freelance;
         $payment->amount = $amount;
-        $payment->date = date('Y-m-d H:i:s');
+        $payment->date = dbtime();
         $payment->type = payment::$_TYPES['payment method'];
         $payment->note = 'charging queued payments';
         $payment->funded = 1;

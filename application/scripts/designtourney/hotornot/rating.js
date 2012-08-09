@@ -4,9 +4,10 @@ $(function(){
   $('.rate-btn').click(function(ev)
   {
     ev.preventDefault();
+	var rating = parseInt($(this).children('input[name="rate-value"]').val());
+    pushEvent('Vote for Entry', {'Rating':rating});
     if( !rating_clicked )
     {
-      var rating = parseInt($(this).children('input[name="rate-value"]').val());
       if(rating)
       {
         $('input[name="rating"]').val(rating);
@@ -44,7 +45,7 @@ $(function(){
 
             $.ajaxSetup({ cache: false });
             $('#email-form').ajaxSubmit({
-              url: $('#base_url').val() + 'designtourney/hotornot/registerUserEmail/' + project_id + '/' + code,
+              url: $('#base_url').val() + 'designtourney/hotornot/registerUserEmail/' + project_id + '/' + code + '/',
               type: 'POST',
               dataType: 'json',
               beforeSubmit: function()

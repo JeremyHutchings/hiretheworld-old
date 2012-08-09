@@ -42,7 +42,7 @@
   <?= form_hidden('tourney-charge-percent',project::$_TOURNEY_PERCENT) ?>
 </div>
 
-<script type="text/javascript" src="<?= site_url('application/scripts/jquery/validate.js') ?>?vers=<?= $this->config->item('version') ?>"></script>
+<script type="text/javascript" src="<?= site_url('application/scripts/jquery/jquery.validate.js') ?>?vers=<?= $this->config->item('version') ?>"></script>
 <? if($page != 'brief'): ?>
 	<script type="text/javascript" src="<?= site_url('application/scripts/projects/brief.js') ?>?vers=<?= $this->config->item('version') ?>"></script>
 <? endif ?>

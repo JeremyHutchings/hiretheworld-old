@@ -17,8 +17,16 @@ form fieldset {
 
 input[type=text],
 input[type=password],
+input[type=tel],
+input[type=email],
+input[type=url],
+input[type=search],
+input[type=color],
+input[type=number],
+input[type=date],
 textarea,
-select {
+select
+{
   font-size: 13px;
   border: 2px solid #8a8a8a;
   -webkit-border-radius: 3px;
@@ -39,7 +47,15 @@ label[disabled=disabled] {
 
 input[type=text],
 input[type=password],
-textarea {
+input[type=tel],
+input[type=email],
+input[type=url],
+input[type=search],
+input[type=color],
+input[type=number],
+input[type=date],
+textarea
+{
   padding: 2px 20px 2px 4px;
 }
 
@@ -89,8 +105,16 @@ label.notok {
 
 input[type=text].notok,
 input[type=password].notok,
+input[type=tel].notok,
+input[type=email].notok,
+input[type=url].notok,
+input[type=search].notok,
+input[type=color].notok,
+input[type=number].notok,
+input[type=date].notok,
 textarea.notok,
-select.notok {
+select.notok
+{
   border: 2px solid #ED1C24;
 }
 
@@ -106,7 +130,15 @@ label.ok {
 
 input[type=text].ok,
 input[type=password].ok,
-textarea.ok {
+input[type=tel].ok,
+input[type=email].ok,
+input[type=url].ok,
+input[type=search].ok,
+input[type=color].ok,
+input[type=number].ok,
+input[type=date].ok,
+textarea.ok
+{
   border: 2px solid #46A612;
   background-image: url('/application/images/validation-ok-sm.png');
   background-repeat: no-repeat;
@@ -124,9 +156,21 @@ select.ok {
  *
  ----------------------------------------*/
 input[type=text].jesusbig,
-input[type=password].jesusbig {
+input[type=password].jesusbig,
+input[type=tel].jesusbig,
+input[type=email].jesusbig,
+input[type=url].jesusbig,
+input[type=search].jesusbig,
+input[type=color].jesusbig,
+input[type=number].jesusbig,
+input[type=date].jesusbig
+{
   padding: 0.4em 1.9em 0.4em 0.4em;
   font-size: 1.5em;
+}
+select.jesusbig {
+  font-size: 1.5em;
+  padding: 0.4em 1.8em 0.4em 0.4em;
 }
 
 textarea.jesusbig {
@@ -135,7 +179,15 @@ textarea.jesusbig {
 
 input[type=text].jesusbig.ok,
 input[type=password].jesusbig.ok,
-textarea.jesusbig.ok {
+input[type=tel].jesusbig.ok,
+input[type=email].jesusbig.ok,
+input[type=url].jesusbig.ok,
+input[type=search].jesusbig.ok,
+input[type=color].jesusbig.ok,
+input[type=number].jesusbig.ok,
+input[type=date].jesusbig.ok,
+textarea.jesusbig.ok
+{
   background-image: url('/application/images/validation-ok.png');
 }
 
@@ -148,13 +200,16 @@ textarea.jesusbig.ok {
 form fieldset ul {
   list-style-type: none;
   margin: 0;
-  overflow: auto;
+  /*overflow: auto;*/
 }
 form fieldset li.fieldrow {
   margin: 0.6em 0;
   position: relative;
   float: left;
   width: 100%;
+}
+form fieldset li.fieldrow.right {
+  text-align: right;
 }
 form fieldset li.fieldrow.under {
   margin-top: -8px;
@@ -164,17 +219,39 @@ form fieldset li.fieldrow label {
   float: left;
   text-align: right;
 }
+
+/*
+ Intended for fieldrows that look like this:
+
+    [x] Label goes here
+
+  i.e control followed by label, rather than the other way around,
+  which is the default.
+  This is also used to style labels for right aligned fieldrows:
+
+              Label Goes here [ inputs here ]
+
+ */
+form fieldset li.fieldrow.flip label,
+form fieldset li.fieldrow.right label {
+  margin: 0.2em 1em 0 0;
+  float: none;
+  display: inline-block;
+  text-align: left;
+}
+
 form fieldset li.fieldrow button {
   font-size: 15px;
   padding: 0.3em 0.2em;
 }
 form fieldset li.fieldrow p.hint {
-  color: #ccc;
+  color: #999;
   padding: 0.3em 0.2em;
   margin: 0 0 0 165px;
   font-size: 100%;
   font-style: italic;
   line-height: 1.1;
+  width: 80%;
 }
 form fieldset li.fieldrow p.hint.active {
   color: #444;
@@ -197,8 +274,16 @@ label.focused {
 
 input[type=text]:focus,
 input[type=password]:focus,
+input[type=tel]:focus,
+input[type=email]:focus,
+input[type=url]:focus,
+input[type=search]:focus,
+input[type=color]:focus,
+input[type=number]:focus,
+input[type=date]:focus,
 textarea:focus,
-select:focus {
+select:focus
+{
   border: 2px solid #0978BE;
 }
 
@@ -207,7 +292,7 @@ select:focus {
  * Hacks
  *
  ----------------------------------------*/
-.dollar-sign{
+.dollar-sign {
   padding-top: 2px;
   margin-right: 5px;
   display: inline;

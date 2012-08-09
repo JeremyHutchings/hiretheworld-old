@@ -1,0 +1,179 @@
+.contest-posting.small {
+  border: 1px solid #ddd;
+  -webkit-border-radius: 5px;
+  -moz-border-radius: 5px;
+  border-radius: 5px;
+  padding: 10px;
+  position: relative;
+  background-color: #f5f6f7;
+}
+
+.contest-posting.large {
+  border: 1px solid #ddd;
+  box-shadow: 0 0 8px #c1c1c1;
+  padding: 10px;
+  position: relative;
+  background-color: #FFF;
+  font-size:12px;
+}
+
+.contest-posting-tabs {
+  box-shadow: 0 0 8px #c1c1c1;
+  position: relative;
+  margin-bottom: -1px;
+}
+
+.contest-posting-tabs div {
+  border: 1px solid #ddd;
+  border-bottom:none;
+  text-align: center;
+  font-size: 150%;
+  background: #FFF;
+}
+
+.contest-posting-tabs div:hover {
+  background: #F5F5F5;
+}
+
+.contest-posting-tabs .current div {
+  border-bottom: none;
+  position: relative;
+  z-index: 2;
+}
+
+.contest-posting-tabs a:not(.current) {
+  color: #7F7F7F;
+}
+
+.contest-posting.large .winner img{
+  background-color:white;
+  width:250px;
+  height:190px;
+}
+
+.contest-posting.large .winner {
+  padding:40px 60px;
+  background:url('/application/images/stack_of_photos.png') no-repeat;
+}
+
+.contest-posting.large .winner.stack-1 {
+  background:url('/application/images/stack_of_photos.png') no-repeat;
+}
+
+.contest-posting.large .winner.stack-2 {
+  background:url('/application/images/stack_of_photos2.png') no-repeat;
+}
+
+.contest-posting.large .winner.stack-3 {
+  background:url('/application/images/stack_of_photos3.png') no-repeat;
+}
+
+.contest-posting.large .winner.stack-4 {
+  background:url('/application/images/stack_of_photos4.png') no-repeat;
+}
+
+.contest-posting.small .winner img{
+  background-color:white;
+  margin:5px;
+  width:150px;
+  height:110px;
+}
+
+.contest-posting .winner {
+  position: relative;
+}
+
+.contest-posting.small .winner {
+  background-color:white;
+  margin:0 80px;
+  box-shadow: 0 0 10px #c1c1c1;
+  border:1px solid #c1c1c1\9;
+}
+
+.contest-posting .winner-ribbon {
+  content: " ";
+  position: absolute;
+  top: -8px;
+  right: -10px;
+  width: 57px;
+  height: 91px;
+  background: url('/mkt/images/how-it-works/ribbon-winner.png') no-repeat 100%;
+  z-index: 1;
+}
+
+.contest-posting.large .winner-ribbon {
+  top: 30px;
+  right: 40px;
+}
+
+.contest-posting .title-box img {
+  vertical-align: top;
+  margin-right: 10px
+}
+
+.contest-posting.large .title-box {
+  margin-top:30px;
+  height:80px;
+}
+
+.contest-posting.small .title-box {
+  height:60px;
+}
+
+.contest-posting .large {
+  font-size:220%;
+  font-weight: bold;
+  line-height: 1;
+}
+
+.contest-posting .giant {
+  font-size:250%;
+  font-weight: bold;
+}
+
+.contest-posting.large .giant {
+  font-size:300%;
+}
+
+.contest-posting .v-divider
+{
+  border-left: 1px solid #DCDDDC;
+  padding-left: 10px
+}
+
+.contest-posting .results {
+  margin-top: 10px;
+}
+
+.contest-posting .results p {
+  font-size: 18px;
+  line-height: 27px;
+}
+
+.contest-posting .description-toggler
+{
+  color:#413C3C;
+  text-decoration: none;
+  font-size:16px;
+  font-weight: bold;
+  padding-right: 25px;
+  height:25px;
+}
+
+.contest-posting .description-toggler.closed
+{
+  background: url('/application/images/icon/expand-dark.png') right center no-repeat;
+}
+
+.contest-posting .description-toggler.open
+{
+  background: url('/application/images/icon/collapse-dark.png') right center no-repeat;
+}
+
+.contest-posting.small .public-description {
+  font-size:120%;
+}
+
+.contest-posting.small .public-description p {
+  font-size:120%;
+}

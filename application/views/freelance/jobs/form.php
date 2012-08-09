@@ -14,7 +14,7 @@
         <? if( $job->published() ): ?>
           <h1>Edit Project Posting</h1>
         <? else: ?>
-          <h1>Start a Project</h1>
+          <h1>Start a Design Project</h1>
         <? endif ?>
       </div>
       <? $this->load->view('includes/contact-us'); ?>
@@ -44,7 +44,7 @@
             <li class="<?= $class[3] ?> <?= ( $step < 3 )? 'hidden' : '' ?> "><a href="<?= site_url('freelance/jobs/create/?step=3', true) ?>" id="step3"><span>3</span>Payment Information</a></li>
           <? endif ?>
           <li class="right">
-            <a href="<?= site_url('browse/Freelance-Jobs~(FREELANCE)/') ?>" id="nostep">Looking for work instead?</a>
+            <a href="<?= site_url('browse/projects/FREELANCE/') ?>" id="nostep">Looking for work instead?</a>
           <li>
         </ul>
       <? endif ?>

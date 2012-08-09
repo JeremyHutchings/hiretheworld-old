@@ -55,12 +55,12 @@ class Table_Row_Group_Frame_Reflower extends Frame_Reflower {
     $page = $this->_frame->get_root();
 
     $style = $this->_frame->get_style();
-    
+
     // Our width is equal to the width of our parent table
     $table = Table_Frame_Decorator::find_parent_table($this->_frame);
-    
+
     $cb = $this->_frame->get_containing_block();
-    
+
     foreach ( $this->_frame->get_children() as $child) {
       // Bail if the page is full
       if ( $page->is_full() )
@@ -71,7 +71,7 @@ class Table_Row_Group_Frame_Reflower extends Frame_Reflower {
 
       // Check if a split has occured
       $page->check_page_break($child);
-      
+
     }
 
     $cellmap = $table->get_cellmap();
@@ -79,11 +79,11 @@ class Table_Row_Group_Frame_Reflower extends Frame_Reflower {
     $style->height = $cellmap->get_frame_height($this->_frame);
 
     $this->_frame->set_position($cellmap->get_frame_position($this->_frame));
-    
-    if ( $table->get_style()->border_collapse === "collapse" ) 
+
+    if ( $table->get_style()->border_collapse === "collapse" )
       // Unset our borders because our cells are now using them
       $style->border_style = "none";
- 
+
   }
 
 }

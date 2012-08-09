@@ -9,7 +9,7 @@ function setNoStandards() {
 }
 
 function getNewBrowser() {
-  $.get('/ajax/form', {
+  $.get('/ajax/form/', {
     form_name: 'users/get-new-browser'
   }, function(data) {
     $.fallr('show', {

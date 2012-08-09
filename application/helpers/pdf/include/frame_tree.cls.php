@@ -51,7 +51,7 @@
  * @access protected
  */
 class Frame_Tree {
-    
+
   /**
    * Tags to ignore while parsing the tree
    *
@@ -59,7 +59,7 @@ class Frame_Tree {
    */
   static protected $_HIDDEN_TAGS = array("area", "base", "basefont", "head", "style",
                                          "meta", "title", "colgroup",
-                                         "noembed", "noscript", "param", "#comment");  
+                                         "noembed", "noscript", "param", "#comment");
   /**
    * The main DomDocument
    *
@@ -81,7 +81,7 @@ class Frame_Tree {
    * @var array
    */
   protected $_registry;
-  
+
 
   /**
    * Class constructor
@@ -122,7 +122,7 @@ class Frame_Tree {
    * @return FrameTreeList
    */
   function get_frames() { return new FrameTreeList($this->_root); }
-      
+
   /**
    * Builds the tree
    */
@@ -150,17 +150,17 @@ class Frame_Tree {
    * @return Frame
    */
   protected function _build_tree_r(DomNode $node) {
-    
+
     $frame = new Frame($node);
     $id = $frame->get_id();
     $this->_registry[ $id ] = $frame;
-    
+
     if ( !$node->hasChildNodes() )
       return $frame;
 
     // Fixes 'cannot access undefined property for object with
     // overloaded access', fix by Stefan radulian
-    // <stefan.radulian@symbion.at>    
+    // <stefan.radulian@symbion.at>
     //foreach ($node->childNodes as $child) {
 
     // Store the children in an array so that the tree can be modified
@@ -172,7 +172,7 @@ class Frame_Tree {
       // Skip non-displaying nodes
       if ( in_array( mb_strtolower($child->nodeName), self::$_HIDDEN_TAGS) )  {
         if ( mb_strtolower($child->nodeName) != "head" &&
-             mb_strtolower($child->nodeName) != "style" ) 
+             mb_strtolower($child->nodeName) != "style" )
           $child->parentNode->removeChild($child);
         continue;
       }
@@ -191,13 +191,13 @@ class Frame_Tree {
       // Add a container frame for images
       if ( $child->nodeName == "img" ) {
         $img_node = $child->ownerDocument->createElement("img_inner");
-     
-        // Move attributes to inner node        
+
+        // Move attributes to inner node
         foreach ( $child->attributes as $attr => $attr_node ) {
           // Skip style, but move all other attributes
           if ( $attr == "style" )
             continue;
-       
+
           $img_node->setAttribute($attr, $attr_node->value);
         }
 
@@ -209,11 +209,11 @@ class Frame_Tree {
 
         $child->appendChild($img_node);
       }
-   
+
       $frame->append_child($this->_build_tree_r($child), false);
 
     }
-    
+
     return $frame;
   }
 }

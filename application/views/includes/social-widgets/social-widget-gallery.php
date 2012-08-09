@@ -5,11 +5,11 @@
   if( empty($share_ref) )
     $share_ref = 'unspecified';
   if( empty( $share_link ) )
-    $share_link = current_url();
+    $share_link = current_page();
 ?>
 <div class="social-widget pending social-sharing-widget-gal prepend-top-small">
   <span class="data-holder hidden" data-url="<?= $share_link ?>" data-count-tw="horizontal" data-counter-li="right" data-onsuccess-li="linkedInClicks"></span>
-  <a href="#" class="share share-icon-ie small">Share</a>
+  <a href="#" class="share share-icon-small">&nbsp;</a>
   <div class="g-plus-box">
     <div class="g-plusone" data-size="medium" data-href="<?= $share_link ?>" data-callback="googleClicks"></div>
   </div>

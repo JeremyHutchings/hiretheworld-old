@@ -1,11 +1,12 @@
 <?
+  $province_model = $this->load->model_temp('province', true);
   $country = set_value('registration_countryCode');
   $province = set_value('registration_state');
   if(empty($province))
     $province = set_value('registration_provinceCode');
 
   if(!empty($country))
-    $provinces = $this->province->getByCountryCode($country);
+    $provinces = $province_model->getByCountryCode($country);
   else
     $provinces = array();
 
@@ -48,7 +49,7 @@
 
       <div class="span-12 append-bottom">
         <?= form_label('Username', 'user_name') ?>
-        <?= form_input('user_name', set_value('username'), 'class="required account-info nosave" maxlength="20"') ?>
+        <?= form_input('user_name', set_value('user_name'), 'class="required account-info nosave" maxlength="20"') ?>
       </div>
 
       <div class="span-12 append-bottom">
@@ -85,7 +86,7 @@
         <div class="span-8 left last">
           <?= form_input('registration_country_code', set_value('registration_country_code'), 'class="needed country-code digits" id="country_code"') ?>
           <?= form_input('registration_area_code', set_value('registration_area_code'), 'class="needed area-code digits" id="area_code"') ?>
-          <?= form_input('registration_number', set_value('registration_phone_number'), 'class="needed local-number digits" id="number"') ?>
+          <?= form_input('registration_number', set_value('registration_number'), 'class="needed local-number digits" id="number"') ?>
           <div class="country-code hint">(Country Code)</div>
           <div class="area-code hint">(Area Code)</div>
           <div class="local-number hint">(Dialing Number)</div>

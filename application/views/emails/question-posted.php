@@ -2,7 +2,7 @@
 <hr style="border: 0; color:#dfdfdf; background-color:#dfdfdf; height:3px; margin-top:0" />
 <p>Hello <?= $user->_html->first_name ?>,</p>
 <p>
-  <?= $sender->_html->displayName() ?> has asked a question about the project "<?= $job->_html->title ?>":
+  <?= $sender->_html->displayName(true, false) ?> has asked a question about the project "<?= $job->_html->title ?>":
 </p>
 <p><?= nl2br($comment->_html->body) ?></p>
 <hr />

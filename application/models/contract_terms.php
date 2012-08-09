@@ -1,4 +1,4 @@
-<?php if( ! defined('BASEPATH')) exit('No direct script access allowed');
+<?php if (!defined('BASEPATH')) exit('No direct script access allowed');
 /**
  * the contract_terms model
  *
@@ -403,6 +403,25 @@ class contract_terms extends BaseModel
   {
     switch($type)
     {
+      case 'no-prefix':
+        if( $this->isFixed() )
+        {
+          return money($this->bid);
+        }
+        elseif ($this->isHourly() )
+        {
+          return money($this->bid).'/ hr';
+        }
+        elseif ($this->isPerUnit() )
+        {
+          $unit = (isset($this->unit_name)) ? $this->unit_name : (empty($this->job()->unit_name) ? 'unit' : $this->job()->unit_name);
+          return money($this->bid).' / '. $unit ;
+        }
+        else
+        {
+          return money($this->bid);
+        }
+      break;
       case 'short':
         if( $this->isFixed() )
         {
@@ -421,6 +440,7 @@ class contract_terms extends BaseModel
         {
           return money($this->bid);
         }
+      break;
       case 'full':
         if( $this->isFixed() )
         {
@@ -439,6 +459,7 @@ class contract_terms extends BaseModel
         {
           return money($this->bid).' USD (Delivery in '.$this->delivery().')';
         }
+      break;
       default:
         return number_format($this->bid, 2, '.', '');
     }
@@ -583,7 +604,7 @@ class contract_terms extends BaseModel
     {
       // Additional information and foreign keys
       $this->application_id = $applicationId;
-      $this->date = ( is_null($date) ) ? date('Y-m-d H:i:s') : date('Y-m-d H:i:s', strtotime($date));
+      $this->date = ( is_null($date) ) ? dbtime() : dbtime(strtotime($date));
       //if( is_object($comment) ) $this->comment_id = $comment->getPK();
       //else $this->comment_id = $comment;
 

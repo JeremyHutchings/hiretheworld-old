@@ -1,4 +1,4 @@
-<?php  if ( ! defined('BASEPATH')) exit('No direct script access allowed');
+<?php if (!defined('BASEPATH')) exit('No direct script access allowed');
 /**
  * Changed some things in here for CIUnit
  */
@@ -120,15 +120,15 @@
     function &load_class($class, $directory = 'libraries', $prefix = 'CI_')
     {
         static $_classes = array();
-        
+
         // Does the class exist?  If so, we're done...
         if (isset($_classes[$class]))
         {
             return $_classes[$class];
         }
-        
+
         $name = FALSE;
-        
+
         // Look for the class first in the native system/libraries folder
         // thenin the local application/libraries folder
         // then in the ciunit/core folder
@@ -157,7 +157,7 @@
                 require(APPPATH.$directory.'/'.config_item('subclass_prefix').$class.EXT);
             }
         }
-        
+
         // Does the class have a CIU class extension?
         if (file_exists(CIUPATH.'/core/'.config_item('ciu_subclass_prefix').$class.EXT))
         {
@@ -234,7 +234,7 @@
         {
             require(APPPATH.'config/config'.EXT);
         }
-        
+
         // Fetch the CIU config file
         if ( ! file_exists(CIUPATH .'config/config'.EXT))
         {
@@ -277,18 +277,18 @@
     function config_item($item)
     {
         static $_config_item = array();
-        
+
         if ( ! isset($_config_item[$item]))
         {
             $config =& get_config();
-            
+
             if ( ! isset($config[$item]))
             {
                 return FALSE;
             }
             $_config_item[$item] = $config[$item];
         }
-        
+
         return $_config_item[$item];
     }
 

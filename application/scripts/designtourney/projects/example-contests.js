@@ -46,28 +46,38 @@ $('document').ready(function() {
       }
     }
 
-    $('#ajax-loader').show();
-    $('#projects').hide();
-    $('#projects').load(url+values+page+' #projects', function(){
-        $('.thumb').each(function() {
-         $(this).qtip({
-            content: $(this).children('.image-tip'),
-            position: {
-              my: 'top center',
-              at: 'bottom center',
-              adjust: {
-                method: "flip flip"
+
+    // If IE, load page completely, else, load by ajax.
+    if($.browser.msie)  //Check for IE
+    {
+      document.location.href = url+values+page;
+    }
+
+    else
+    {
+      $('#ajax-loader').show();
+      $('#projects').hide();
+      $('#projects').load(url+values+page+' #projects', function(){
+          $('.thumb').each(function() {
+           $(this).qtip({
+              content: $(this).children('.image-tip'),
+              position: {
+                my: 'top center',
+                at: 'bottom center',
+                adjust: {
+                  method: "flip flip"
+                },
+                viewport: $(window)
               },
-              viewport: $(window)
-            },
-           style: {
-              classes: 'ui-tooltip-light'
-           }
+             style: {
+                classes: 'ui-tooltip-light'
+             }
+          });
         });
+        $('#projects').show();
+        $('#ajax-loader').hide();
       });
-      $('#projects').show();
-      $('#ajax-loader').hide();
-    });
+    }
   });
 
 });

@@ -1,6 +1,6 @@
 $(function()
 {
-  var url = $('#base_url').val()+'ajax/featuredEntries/0/6';
+  var url = $('#base_url').val()+'ajax/featuredEntries/0/6/';
   $.getJSON(url,function(data)
   {
     for(var i = 0; i < data.length; i++)

@@ -1,13 +1,16 @@
 <div id="seo-page" class="container">
   <?= form_hidden('expand-img', site_url('application/images/icon/expand.png')) ?>
   <?= form_hidden('collapse-img', site_url('application/images/icon/collapse.png')) ?>
+  <? if(!empty($skill_id)): ?>
+    <?= form_hidden('skill_id', $skill_id) ?>
+  <? endif ?>
   <div class="span-24">
     <div id="title-box" class="frame border prepend-top append-bottom span-24">
       <div class="span-13">
         <h1><?=$title ?></h1>
-        <h4>Use HiretheWorld to hire and manage freelance workers online.</h4>
+        <h4>Use HiretheWorld to hire and manage freelance designers online.</h4>
         <ul class="blue-ok">
-          <li>Access top <?=(isset($freelancer_title) ? '<strong>'.$freelancer_title.'</strong>' : '<strong>'.ucwords($keyword).'</strong> Freelancers' ) ?> within your budget</li>
+          <li>Access top <?=(isset($freelancer_title) ? '<strong>'.$freelancer_title.'</strong>' : '<strong>'.ucwords($keyword).'</strong> Designers' ) ?> within your budget</li>
           <li>Work tools ensure your projects stay on track</li>
           <li>Payments are only released when results are approved</li>
         </ul>
@@ -23,7 +26,7 @@
           <div class="free">
             <h3>100% free to Hire:</h3>
             <p>
-             Search and hire the perfect <?=(isset($freelancer_title) ? '<strong>'.$freelancer_title.'</strong>' : '<strong>'.ucwords($keyword).'</strong> Freelancers' ) ?> for free. Only pay for the time actually worked at the price you and your freelancer agree on.
+             Search and hire the perfect <?=(isset($freelancer_title) ? '<strong>'.$freelancer_title.'</strong>' : '<strong>'.ucwords($keyword).'</strong> designers' ) ?> for free. Only pay for the time actually worked at the price you and your designer agree on.
             </p>
           </div>
           <div class="support">
@@ -39,7 +42,11 @@
             </p>
           </div>
         </div>
-        <a href="<?= site_url('freelance/jobs/create') ?>" class="btn-project action align-right large wide">Start a Project</a><br/>
+        <? if(!empty($skill_id)): ?>
+          <a href="<?= site_url('freelance/jobs/new_job/0/'.$skill_id) ?>" class="btn-project action align-right large wide">Start a Project</a><br/>
+        <? else: ?>
+          <a href="<?= site_url('start-a-design-project') ?>" class="btn-project action align-right large wide">Start a Project</a><br/>
+        <? endif ?>
       </div>
     </div>
 
@@ -49,24 +56,25 @@
 
     <div id="freelancers" class="span-24 prepend-top append-bottom">
       <div class="span-24">
-        <div class="span-17"><h2>Top 9 <?=(isset($freelancer_title) ? '<strong>'.$freelancer_title.'</strong>' : '<strong>'.ucwords($keyword).'</strong> Freelancers' ) ?> <span class="total hint">(<?= $userCount ?> total)</span></h2></div>
+        <div class="span-17"><h2>Top <?=count($users)?> <?=(isset($freelancer_title) ? '<strong>'.$freelancer_title.'</strong>' : '<strong>'.ucwords($keyword).'</strong> designers' ) ?><? if ($userCount > 9): ?> <span class="total hint">(<?= $userCount ?> total)</span><? endif ?></h2></div>
         <div class="freelancer-search right span-7 last">
-              <form id="search-form" method="post" action="<?= site_url('contractors/browse-by-category/search/') ?>">
-              <?= form_input('search',$filter_parameters['search'],'class="required span-4" placeholder="I am looking for a..."') ?>
-              <a class="action small" id="search-button" href="#">Search</a>
-              <?= form_close() ?>
-          </form>
+          <?= form_input('search', '','class="span-4" id="search" placeholder="I am looking for a..."') ?>
+          <a class="action small" id="search-button" href="#">Search</a>
         </div>
       </div>
       <div class="span-24">
-        <? foreach ($users as $index => $user): $user = $userObject->read($user->id) ?>
+        <? foreach ($users as $index => $user): $user = $userObject->read($user->user_id) ?>
           <div class="span-8 <?=($index % 3 == 2 ? ' last' : '') ?>">
-            <?= $user->getMiniProfile(true, false) ?>
+            <?= getMiniProfile($user, true, false) ?>
           </div>
         <? endforeach ?>
       </div>
       <div class="span-24 freelancer-btns">
-        <a class="action silver medium browse span-6" href="<?= site_url('contractors/browse-by-category') ?>">Browse Freelancers</a><a class="span-6 action medium" href="<?= site_url('freelance/jobs/create') ?>">Start a Project</a>
+        <? if(!empty($skill_id)): ?>
+          <a class="action silver medium browse span-6" href="<?= site_url('browse/people') ?>">Browse Designers</a><a class="span-6 action medium" href="<?= site_url('freelance/jobs/new_job/0/'.$skill_id) ?>">Start a Project</a>
+        <? else: ?>
+          <a class="action silver medium browse span-6" href="<?= site_url('browse/people') ?>">Browse Designers</a><a class="span-6 action medium" href="<?= site_url('start-a-design-project') ?>">Start a Project</a>
+        <? endif ?>
       </div>
     </div>
 
@@ -78,7 +86,7 @@
       <h2>Recent <?=ucwords($keyword) ?> Projects:</h2>
       <? foreach ($jobs as $index => $job): $job = $jobObject->read($job->id)?>
         <div class="span-12<?=($index % 2 == 0 ? '' : ' last') ?>">
-          <?=$job->getPosting(($type == 'niche' ? false : true)) ?>
+          <?=getPosting($job->systemproject(), ($type == 'niche' ? false : true)) ?>
         </div>
       <? endforeach ?>
     </div>

@@ -1,0 +1,84 @@
+<fieldset style="width: 95%" id="posting_type">
+  <legend>3. Supercharge Your Project Posting &amp; Get More Applications</legend>
+  <p class="hint">Choose a project posting type:</p>
+  <ul id="posting-levels">
+    <? if( count( $this->auth_user->paymentMethods('active') ) === 0 && count( $this->auth_user->paymentMethods('inProgress') ) === 0  ): ?>
+      <li id="basic" class="span-7">
+        <div class="posting-type">
+          Basic
+          <?= zenhelp('free', 'A free posting allows you to post your project, but you\'ll still need to verify your payment method before hiring a designer.') ?>
+        </div>
+        <div class="posting-level-top">Free</div>
+        <div class="posting-level-bottom"></div>
+
+        <div class="features">
+          <a href="<?= site_url('freelance/jobs/new_job_account_information/'.$job->id, true) ?>" class="button action wrap budget_type" id="<?= $job->budgetType('basic')->id ?>">Post a <span>Basic Project</span></a>
+        </div>
+      </li>
+    <? endif ?>
+
+    <? if( count( $this->auth_user->paymentMethods('active') ) > 0 || count( $this->auth_user->paymentMethods('inProgress') ) > 0 ) $class="space-left"; else $class=''; ?>
+    <li id="verified" class="span-7 <?= $class ?>">
+    <? if( count( $this->auth_user->paymentMethods('active') ) === 0 && count( $this->auth_user->paymentMethods('inProgress') ) === 0  ): ?>
+      <div class="posting-type">
+	Verified
+	<?= zenhelp('verified', 'A verified posting uses a $10 deposit towards your project to verify your payment method immediately. This allows you to hire faster and shows designers you are committed to this project.') ?>
+  </div>
+      <div class="posting-level-top">
+          $10 deposit
+          <p class="fine-print">$10 is credited towards your project</p>
+        </div>
+      <? else: ?>
+        <div class="posting-type">
+          Verified
+          <?= zenhelp('verified', 'A verified posting allows you to hire faster and shows designers you are committed to this project.') ?>
+        </div>
+        <div class="posting-level-top">
+          Free
+        </div>
+      <? endif ?>
+      <div class="posting-level-bottom"></div>
+
+      <div class="features">
+        <ul>
+          <li>Verified Payment</li>
+          <li>Faster Process</li>
+          <li>More Applicants</li>
+        </ul>
+        <a href="<?= site_url('freelance/jobs/new_job_account_information/'.$job->id) ?>" class="button action wrap budget_type" id="<?= $job->budgetType('verified')->id ?>">Post a <span>Verified Project</span></a>
+      </div>
+    </li>
+
+    <li id="highlighted" class="span-7 last append-bottom">
+      <? if( count( $this->auth_user->paymentMethods('active') ) === 0 && count( $this->auth_user->paymentMethods('inProgress') ) === 0  ): ?>
+      <div class="posting-type">
+          Highlighted
+          <?= zenhelp('highlighted', 'A highlighted posting gets your project featured at the top of all project searches so designers can\'t miss it. <br/><br/>$10 of your payment acts as a deposit towards your project to verify your payment method immediately: allowing you to hire faster and show designers your committment to your project.') ?>
+        </div>
+      <div class="posting-level-top">
+          $30
+          <p class="fine-print">$10 is credited towards your project</p>
+        </div>
+      <? else: ?>
+        <div class="posting-type">
+          Highlighted
+          <?= zenhelp('highlighted', 'A highlighted posting gets your project featured at the top of all project searches so designers can\'t miss it.') ?>
+        </div>
+        <div class="posting-level-top">
+          $20
+        </div>
+      <? endif ?>
+      <div class="posting-level-bottom"></div>
+      <div class="features">
+        <ul>
+          <li>Highlighted Posting</li>
+          <li>Verified Payment</li>
+          <li>Faster Process</li>
+          <li><em>Way</em> More Applicants</li>
+        </ul>
+        <a href="<?= site_url('freelance/jobs/new_job_account_information/'.$job->id, true) ?>" class="button action wrap budget_type" id="<?= $job->budgetType('highlighted')->id ?>">Post a <span>Highlighted Project</span></a>
+        <p class="fine-print hidden" id="private-highlighted-message">Sorry, you can't highlight Private projects.</p>
+      </div>
+    </li>
+  <ul>
+</fieldset>

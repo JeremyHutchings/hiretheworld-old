@@ -33,9 +33,9 @@ require_once dirname(__FILE__) . "/../Lib/AdWordsSoapClient.php";
 if (!class_exists("Address", FALSE)) {
 /**
  * <span class="constraint StringLength">This string must not be empty.</span>
- * 
- * 
- * 
+ *
+ *
+ *
  * <span class="constraint Selectable">This field can be selected using the value "LandscapeType".</span><span class="constraint Filterable">This field can be filtered on.</span>
  * <span class="constraint Required">This field is required and should not be {@code null}.</span>
  * @package GoogleApiAdsAdWords
@@ -116,12 +116,12 @@ if (!class_exists("ApiError", FALSE)) {
 /**
  * The API error base class that provides details about an error that occurred
  * while processing a service request.
- * 
+ *
  * <p>The OGNL field path is provided for parsers to identify the request data
  * element that may have caused the error.</p>
- * 
- * 
- * 
+ *
+ *
+ *
  * <span class="constraint Selectable">This field can be selected using the value "LandscapeType".</span><span class="constraint Filterable">This field can be filtered on.</span>
  * <span class="constraint Required">This field is required and should not be {@code null}.</span>
  * @package GoogleApiAdsAdWords
@@ -212,9 +212,9 @@ class ApiError {
 if (!class_exists("ApplicationException", FALSE)) {
 /**
  * Base class for exceptions.
- * 
- * 
- * 
+ *
+ *
+ *
  * <span class="constraint Selectable">This field can be selected using the value "LandscapeType".</span><span class="constraint Filterable">This field can be filtered on.</span>
  * <span class="constraint Required">This field is required and should not be {@code null}.</span>
  * @package GoogleApiAdsAdWords
@@ -291,9 +291,9 @@ class ApplicationException {
 if (!class_exists("AuthenticationError", FALSE)) {
 /**
  * Errors returned when Authentication failed.
- * 
- * 
- * 
+ *
+ *
+ *
  * <span class="constraint Selectable">This field can be selected using the value "LandscapeType".</span><span class="constraint Filterable">This field can be filtered on.</span>
  * <span class="constraint Required">This field is required and should not be {@code null}.</span>
  * @package GoogleApiAdsAdWords
@@ -335,9 +335,9 @@ class AuthenticationError extends ApiError {
 if (!class_exists("AuthorizationError", FALSE)) {
 /**
  * Errors encountered when trying to authorize a user.
- * 
- * 
- * 
+ *
+ *
+ *
  * <span class="constraint Selectable">This field can be selected using the value "LandscapeType".</span><span class="constraint Filterable">This field can be filtered on.</span>
  * <span class="constraint Required">This field is required and should not be {@code null}.</span>
  * @package GoogleApiAdsAdWords
@@ -380,9 +380,9 @@ if (!class_exists("BidLandscapeLandscapePoint", FALSE)) {
 /**
  * <span class="constraint Selectable">This field can be selected using the value "Bid".</span><span class="constraint Filterable">This field can be filtered on.</span>
  * <span class="constraint Required">This field is required and should not be {@code null}.</span>
- * 
- * 
- * 
+ *
+ *
+ *
  * <span class="constraint Selectable">This field can be selected using the value "LandscapeType".</span><span class="constraint Filterable">This field can be filtered on.</span>
  * <span class="constraint Required">This field is required and should not be {@code null}.</span>
  * @package GoogleApiAdsAdWords
@@ -448,9 +448,9 @@ class BidLandscapeLandscapePoint {
 if (!class_exists("ClientTermsError", FALSE)) {
 /**
  * Error due to user not accepting the AdWords terms of service.
- * 
- * 
- * 
+ *
+ *
+ *
  * <span class="constraint Selectable">This field can be selected using the value "LandscapeType".</span><span class="constraint Filterable">This field can be filtered on.</span>
  * <span class="constraint Required">This field is required and should not be {@code null}.</span>
  * @package GoogleApiAdsAdWords
@@ -492,9 +492,9 @@ class ClientTermsError extends ApiError {
 if (!class_exists("ComparableValue", FALSE)) {
 /**
  * Comparable types for constructing ranges with.
- * 
- * 
- * 
+ *
+ *
+ *
  * <span class="constraint Selectable">This field can be selected using the value "LandscapeType".</span><span class="constraint Filterable">This field can be filtered on.</span>
  * <span class="constraint Required">This field is required and should not be {@code null}.</span>
  * @package GoogleApiAdsAdWords
@@ -565,9 +565,9 @@ if (!class_exists("Criterion", FALSE)) {
 /**
  * <span class="constraint Selectable">This field can be selected using the value "Id".</span><span class="constraint Filterable">This field can be filtered on.</span>
  * <span class="constraint Required">This field is required and should not be {@code null} when it is contained within {@link Operator}s : SET, REMOVE.</span>
- * 
- * 
- * 
+ *
+ *
+ *
  * <span class="constraint Selectable">This field can be selected using the value "LandscapeType".</span><span class="constraint Filterable">This field can be filtered on.</span>
  * <span class="constraint Required">This field is required and should not be {@code null}.</span>
  * @package GoogleApiAdsAdWords
@@ -651,9 +651,9 @@ class Criterion {
 if (!class_exists("DatabaseError", FALSE)) {
 /**
  * Errors that are thrown due to a database access problem.
- * 
- * 
- * 
+ *
+ *
+ *
  * <span class="constraint Selectable">This field can be selected using the value "LandscapeType".</span><span class="constraint Filterable">This field can be filtered on.</span>
  * <span class="constraint Required">This field is required and should not be {@code null}.</span>
  * @package GoogleApiAdsAdWords
@@ -695,9 +695,9 @@ class DatabaseError extends ApiError {
 if (!class_exists("Gender", FALSE)) {
 /**
  * <p>A criterion of this type can only be created using an ID.
- * 
- * 
- * 
+ *
+ *
+ *
  * <span class="constraint Selectable">This field can be selected using the value "LandscapeType".</span><span class="constraint Filterable">This field can be filtered on.</span>
  * <span class="constraint Required">This field is required and should not be {@code null}.</span>
  * @package GoogleApiAdsAdWords
@@ -738,9 +738,9 @@ class Gender extends Criterion {
 if (!class_exists("GeoPoint", FALSE)) {
 /**
  * <span class="constraint Required">This field is required and should not be {@code null}.</span>
- * 
- * 
- * 
+ *
+ *
+ *
  * <span class="constraint Selectable">This field can be selected using the value "LandscapeType".</span><span class="constraint Filterable">This field can be filtered on.</span>
  * <span class="constraint Required">This field is required and should not be {@code null}.</span>
  * @package GoogleApiAdsAdWords
@@ -787,9 +787,9 @@ if (!class_exists("InternalApiError", FALSE)) {
  * Indicates that a server-side error has occured. {@code InternalApiError}s
  * are generally not the result of an invalid request or message sent by the
  * client.
- * 
- * 
- * 
+ *
+ *
+ *
  * <span class="constraint Selectable">This field can be selected using the value "LandscapeType".</span><span class="constraint Filterable">This field can be filtered on.</span>
  * <span class="constraint Required">This field is required and should not be {@code null}.</span>
  * @package GoogleApiAdsAdWords
@@ -833,9 +833,9 @@ if (!class_exists("Keyword", FALSE)) {
  * <span class="constraint Selectable">This field can be selected using the value "KeywordText".</span><span class="constraint Filterable">This field can be filtered on.</span>
  * <span class="constraint MatchesRegex">This string must match the regular expression '[^\x00]*'</span>
  * <span class="constraint Required">This field is required and should not be {@code null} when it is contained within {@link Operator}s : ADD.</span>
- * 
- * 
- * 
+ *
+ *
+ *
  * <span class="constraint Selectable">This field can be selected using the value "LandscapeType".</span><span class="constraint Filterable">This field can be filtered on.</span>
  * <span class="constraint Required">This field is required and should not be {@code null}.</span>
  * @package GoogleApiAdsAdWords
@@ -883,9 +883,9 @@ class Keyword extends Criterion {
 if (!class_exists("Language", FALSE)) {
 /**
  * <p>A criterion of this type can only be created using an ID.
- * 
- * 
- * 
+ *
+ *
+ *
  * <span class="constraint Selectable">This field can be selected using the value "LandscapeType".</span><span class="constraint Filterable">This field can be filtered on.</span>
  * <span class="constraint Required">This field is required and should not be {@code null}.</span>
  * @package GoogleApiAdsAdWords
@@ -933,9 +933,9 @@ class Language extends Criterion {
 if (!class_exists("Location", FALSE)) {
 /**
  * <p>A criterion of this type can only be created using an ID.
- * 
- * 
- * 
+ *
+ *
+ *
  * <span class="constraint Selectable">This field can be selected using the value "LandscapeType".</span><span class="constraint Filterable">This field can be filtered on.</span>
  * <span class="constraint Required">This field is required and should not be {@code null}.</span>
  * @package GoogleApiAdsAdWords
@@ -997,9 +997,9 @@ class Location extends Criterion {
 if (!class_exists("Money", FALSE)) {
 /**
  * Represents a money amount.
- * 
- * 
- * 
+ *
+ *
+ *
  * <span class="constraint Selectable">This field can be selected using the value "LandscapeType".</span><span class="constraint Filterable">This field can be filtered on.</span>
  * <span class="constraint Required">This field is required and should not be {@code null}.</span>
  * @package GoogleApiAdsAdWords
@@ -1038,9 +1038,9 @@ class Money extends ComparableValue {
 if (!class_exists("NotWhitelistedError", FALSE)) {
 /**
  * Indicates that the customer is not whitelisted for accessing the API.
- * 
- * 
- * 
+ *
+ *
+ *
  * <span class="constraint Selectable">This field can be selected using the value "LandscapeType".</span><span class="constraint Filterable">This field can be filtered on.</span>
  * <span class="constraint Required">This field is required and should not be {@code null}.</span>
  * @package GoogleApiAdsAdWords
@@ -1082,9 +1082,9 @@ class NotWhitelistedError extends ApiError {
 if (!class_exists("NullError", FALSE)) {
 /**
  * Errors associated with violation of a NOT NULL check.
- * 
- * 
- * 
+ *
+ *
+ *
  * <span class="constraint Selectable">This field can be selected using the value "LandscapeType".</span><span class="constraint Filterable">This field can be filtered on.</span>
  * <span class="constraint Required">This field is required and should not be {@code null}.</span>
  * @package GoogleApiAdsAdWords
@@ -1126,9 +1126,9 @@ class NullError extends ApiError {
 if (!class_exists("NumberValue", FALSE)) {
 /**
  * Number value types for constructing number valued ranges.
- * 
- * 
- * 
+ *
+ *
+ *
  * <span class="constraint Selectable">This field can be selected using the value "LandscapeType".</span><span class="constraint Filterable">This field can be filtered on.</span>
  * <span class="constraint Required">This field is required and should not be {@code null}.</span>
  * @package GoogleApiAdsAdWords
@@ -1160,9 +1160,9 @@ class NumberValue extends ComparableValue {
 if (!class_exists("OperatingSystemVersion", FALSE)) {
 /**
  * <p>A criterion of this type can only be created using an ID.
- * 
- * 
- * 
+ *
+ *
+ *
  * <span class="constraint Selectable">This field can be selected using the value "LandscapeType".</span><span class="constraint Filterable">This field can be filtered on.</span>
  * <span class="constraint Required">This field is required and should not be {@code null}.</span>
  * @package GoogleApiAdsAdWords
@@ -1196,9 +1196,9 @@ class OperatingSystemVersion extends Criterion {
 if (!class_exists("Paging", FALSE)) {
 /**
  * <span class="constraint InRange">This field must be greater than or equal to 0.</span>
- * 
- * 
- * 
+ *
+ *
+ *
  * <span class="constraint Selectable">This field can be selected using the value "LandscapeType".</span><span class="constraint Filterable">This field can be filtered on.</span>
  * <span class="constraint Required">This field is required and should not be {@code null}.</span>
  * @package GoogleApiAdsAdWords
@@ -1244,9 +1244,9 @@ if (!class_exists("Placement", FALSE)) {
 /**
  * <span class="constraint Selectable">This field can be selected using the value "PlacementUrl".</span><span class="constraint Filterable">This field can be filtered on.</span>
  * <span class="constraint Required">This field is required and should not be {@code null} when it is contained within {@link Operator}s : ADD.</span>
- * 
- * 
- * 
+ *
+ *
+ *
  * <span class="constraint Selectable">This field can be selected using the value "LandscapeType".</span><span class="constraint Filterable">This field can be filtered on.</span>
  * <span class="constraint Required">This field is required and should not be {@code null}.</span>
  * @package GoogleApiAdsAdWords
@@ -1288,9 +1288,9 @@ if (!class_exists("Platform", FALSE)) {
 /**
  * <span class="constraint Selectable">This field can be selected using the value "PlatformName".</span>
  * <span class="constraint ReadOnly">This field is read only and should not be set.  If this field is sent to the API, it will be ignored.</span>
- * 
- * 
- * 
+ *
+ *
+ *
  * <span class="constraint Selectable">This field can be selected using the value "LandscapeType".</span><span class="constraint Filterable">This field can be filtered on.</span>
  * <span class="constraint Required">This field is required and should not be {@code null}.</span>
  * @package GoogleApiAdsAdWords
@@ -1332,9 +1332,9 @@ if (!class_exists("Polygon", FALSE)) {
 /**
  * <span class="constraint Selectable">This field can be selected using the value "Vertices".</span>
  * <span class="constraint ReadOnly">This field is read only and should not be set.  If this field is sent to the API, it will be ignored.</span>
- * 
- * 
- * 
+ *
+ *
+ *
  * <span class="constraint Selectable">This field can be selected using the value "LandscapeType".</span><span class="constraint Filterable">This field can be filtered on.</span>
  * <span class="constraint Required">This field is required and should not be {@code null}.</span>
  * @package GoogleApiAdsAdWords
@@ -1376,9 +1376,9 @@ if (!class_exists("Product", FALSE)) {
 /**
  * <span class="constraint Selectable">This field can be selected using the value "Text".</span>
  * <span class="constraint ReadOnly">This field is read only and should not be set.  If this field is sent to the API, it will be ignored.</span>
- * 
- * 
- * 
+ *
+ *
+ *
  * <span class="constraint Selectable">This field can be selected using the value "LandscapeType".</span><span class="constraint Filterable">This field can be filtered on.</span>
  * <span class="constraint Required">This field is required and should not be {@code null}.</span>
  * @package GoogleApiAdsAdWords
@@ -1427,9 +1427,9 @@ if (!class_exists("ProductCondition", FALSE)) {
 /**
  * <span class="constraint Selectable">This field can be selected using the value "Argument".</span>
  * <span class="constraint Required">This field is required and should not be {@code null}.</span>
- * 
- * 
- * 
+ *
+ *
+ *
  * <span class="constraint Selectable">This field can be selected using the value "LandscapeType".</span><span class="constraint Filterable">This field can be filtered on.</span>
  * <span class="constraint Required">This field is required and should not be {@code null}.</span>
  * @package GoogleApiAdsAdWords
@@ -1476,9 +1476,9 @@ if (!class_exists("ProductConditionOperand", FALSE)) {
  * <span class="constraint Selectable">This field can be selected using the value "Operand".</span>
  * <span class="constraint Required">This field is required and should not be {@code null}.</span>
  * <span class="constraint StringLength">This string must not be empty.</span>
- * 
- * 
- * 
+ *
+ *
+ *
  * <span class="constraint Selectable">This field can be selected using the value "LandscapeType".</span><span class="constraint Filterable">This field can be filtered on.</span>
  * <span class="constraint Required">This field is required and should not be {@code null}.</span>
  * @package GoogleApiAdsAdWords
@@ -1517,9 +1517,9 @@ if (!class_exists("Proximity", FALSE)) {
 /**
  * <span class="constraint Selectable">This field can be selected using the value "GeoPoint".</span>
  * <span class="constraint Required">This field is required and should not be {@code null} when it is contained within {@link Operator}s : ADD.</span>
- * 
- * 
- * 
+ *
+ *
+ *
  * <span class="constraint Selectable">This field can be selected using the value "LandscapeType".</span><span class="constraint Filterable">This field can be filtered on.</span>
  * <span class="constraint Required">This field is required and should not be {@code null}.</span>
  * @package GoogleApiAdsAdWords
@@ -1581,9 +1581,9 @@ class Proximity extends Criterion {
 if (!class_exists("QuotaCheckError", FALSE)) {
 /**
  * Encapsulates the errors thrown during developer quota checks.
- * 
- * 
- * 
+ *
+ *
+ *
  * <span class="constraint Selectable">This field can be selected using the value "LandscapeType".</span><span class="constraint Filterable">This field can be filtered on.</span>
  * <span class="constraint Required">This field is required and should not be {@code null}.</span>
  * @package GoogleApiAdsAdWords
@@ -1625,9 +1625,9 @@ class QuotaCheckError extends ApiError {
 if (!class_exists("RateExceededError", FALSE)) {
 /**
  * Signals that a call failed because a measured rate exceeded.
- * 
- * 
- * 
+ *
+ *
+ *
  * <span class="constraint Selectable">This field can be selected using the value "LandscapeType".</span><span class="constraint Filterable">This field can be filtered on.</span>
  * <span class="constraint Required">This field is required and should not be {@code null}.</span>
  * @package GoogleApiAdsAdWords
@@ -1691,9 +1691,9 @@ if (!class_exists("RequestError", FALSE)) {
 /**
  * Encapsulates the generic errors thrown when there's an error with user
  * request.
- * 
- * 
- * 
+ *
+ *
+ *
  * <span class="constraint Selectable">This field can be selected using the value "LandscapeType".</span><span class="constraint Filterable">This field can be filtered on.</span>
  * <span class="constraint Required">This field is required and should not be {@code null}.</span>
  * @package GoogleApiAdsAdWords
@@ -1735,9 +1735,9 @@ class RequestError extends ApiError {
 if (!class_exists("RequiredError", FALSE)) {
 /**
  * Errors due to missing required field.
- * 
- * 
- * 
+ *
+ *
+ *
  * <span class="constraint Selectable">This field can be selected using the value "LandscapeType".</span><span class="constraint Filterable">This field can be filtered on.</span>
  * <span class="constraint Required">This field is required and should not be {@code null}.</span>
  * @package GoogleApiAdsAdWords
@@ -1779,9 +1779,9 @@ class RequiredError extends ApiError {
 if (!class_exists("SizeLimitError", FALSE)) {
 /**
  * Indicates that the number of entries in the request or response exceeds the system limit.
- * 
- * 
- * 
+ *
+ *
+ *
  * <span class="constraint Selectable">This field can be selected using the value "LandscapeType".</span><span class="constraint Filterable">This field can be filtered on.</span>
  * <span class="constraint Required">This field is required and should not be {@code null}.</span>
  * @package GoogleApiAdsAdWords
@@ -1967,9 +1967,9 @@ if (!class_exists("DataEntry", FALSE)) {
  * Indicates that this instance is a subtype of DataEntry.
  * Although this field is returned in the response, it is ignored on input
  * and cannot be selected. Specify xsi:type instead.
- * 
- * 
- * 
+ *
+ *
+ *
  * <span class="constraint Selectable">This field can be selected using the value "LandscapeType".</span><span class="constraint Filterable">This field can be filtered on.</span>
  * <span class="constraint Required">This field is required and should not be {@code null}.</span>
  * @package GoogleApiAdsAdWords
@@ -2039,9 +2039,9 @@ class DataEntry {
 if (!class_exists("CriterionUserInterest", FALSE)) {
 /**
  * <span class="constraint Selectable">This field can be selected using the value "UserInterestId".</span>
- * 
- * 
- * 
+ *
+ *
+ *
  * <span class="constraint Selectable">This field can be selected using the value "LandscapeType".</span><span class="constraint Filterable">This field can be filtered on.</span>
  * <span class="constraint Required">This field is required and should not be {@code null}.</span>
  * @package GoogleApiAdsAdWords
@@ -2089,9 +2089,9 @@ class CriterionUserInterest extends Criterion {
 if (!class_exists("CriterionUserList", FALSE)) {
 /**
  * <span class="constraint Selectable">This field can be selected using the value "UserListId".</span>
- * 
- * 
- * 
+ *
+ *
+ *
  * <span class="constraint Selectable">This field can be selected using the value "LandscapeType".</span><span class="constraint Filterable">This field can be filtered on.</span>
  * <span class="constraint Required">This field is required and should not be {@code null}.</span>
  * @package GoogleApiAdsAdWords
@@ -2146,9 +2146,9 @@ class CriterionUserList extends Criterion {
 if (!class_exists("Vertical", FALSE)) {
 /**
  * <span class="constraint Selectable">This field can be selected using the value "Path".</span>
- * 
- * 
- * 
+ *
+ *
+ *
  * <span class="constraint Selectable">This field can be selected using the value "LandscapeType".</span><span class="constraint Filterable">This field can be filtered on.</span>
  * <span class="constraint Required">This field is required and should not be {@code null}.</span>
  * @package GoogleApiAdsAdWords
@@ -2218,9 +2218,9 @@ class AdGroupBidLandscapeType {
 if (!class_exists("AgeRangeAgeRangeType", FALSE)) {
 /**
  * <span class="constraint Rejected">Used for return value only. An enumeration could not be processed, typically due to incompatibility with your WSDL version.</span>
- * 
- * 
- * 
+ *
+ *
+ *
  * <span class="constraint Selectable">This field can be selected using the value "LandscapeType".</span><span class="constraint Filterable">This field can be filtered on.</span>
  * <span class="constraint Required">This field is required and should not be {@code null}.</span>
  * @package GoogleApiAdsAdWords
@@ -2251,9 +2251,9 @@ class AgeRangeAgeRangeType {
 if (!class_exists("AuthenticationErrorReason", FALSE)) {
 /**
  * The single reason for the authentication failure.
- * 
- * 
- * 
+ *
+ *
+ *
  * <span class="constraint Selectable">This field can be selected using the value "LandscapeType".</span><span class="constraint Filterable">This field can be filtered on.</span>
  * <span class="constraint Required">This field is required and should not be {@code null}.</span>
  * @package GoogleApiAdsAdWords
@@ -2284,9 +2284,9 @@ class AuthenticationErrorReason {
 if (!class_exists("AuthorizationErrorReason", FALSE)) {
 /**
  * The reasons for the database error.
- * 
- * 
- * 
+ *
+ *
+ *
  * <span class="constraint Selectable">This field can be selected using the value "LandscapeType".</span><span class="constraint Filterable">This field can be filtered on.</span>
  * <span class="constraint Required">This field is required and should not be {@code null}.</span>
  * @package GoogleApiAdsAdWords
@@ -2318,9 +2318,9 @@ if (!class_exists("ClientTermsErrorReason", FALSE)) {
 /**
  * Enums for the various reasons an error can be thrown as a result of
  * ClientTerms violation.
- * 
- * 
- * 
+ *
+ *
+ *
  * <span class="constraint Selectable">This field can be selected using the value "LandscapeType".</span><span class="constraint Filterable">This field can be filtered on.</span>
  * <span class="constraint Required">This field is required and should not be {@code null}.</span>
  * @package GoogleApiAdsAdWords
@@ -2351,9 +2351,9 @@ class ClientTermsErrorReason {
 if (!class_exists("CriterionType", FALSE)) {
 /**
  * <span class="constraint Rejected">Used for return value only. An enumeration could not be processed, typically due to incompatibility with your WSDL version.</span>
- * 
- * 
- * 
+ *
+ *
+ *
  * <span class="constraint Selectable">This field can be selected using the value "LandscapeType".</span><span class="constraint Filterable">This field can be filtered on.</span>
  * <span class="constraint Required">This field is required and should not be {@code null}.</span>
  * @package GoogleApiAdsAdWords
@@ -2384,9 +2384,9 @@ class CriterionType {
 if (!class_exists("DatabaseErrorReason", FALSE)) {
 /**
  * The reasons for the database error.
- * 
- * 
- * 
+ *
+ *
+ *
  * <span class="constraint Selectable">This field can be selected using the value "LandscapeType".</span><span class="constraint Filterable">This field can be filtered on.</span>
  * <span class="constraint Required">This field is required and should not be {@code null}.</span>
  * @package GoogleApiAdsAdWords
@@ -2446,9 +2446,9 @@ class GenderGenderType {
 if (!class_exists("InternalApiErrorReason", FALSE)) {
 /**
  * The single reason for the internal API error.
- * 
- * 
- * 
+ *
+ *
+ *
  * <span class="constraint Selectable">This field can be selected using the value "LandscapeType".</span><span class="constraint Filterable">This field can be filtered on.</span>
  * <span class="constraint Required">This field is required and should not be {@code null}.</span>
  * @package GoogleApiAdsAdWords
@@ -2508,9 +2508,9 @@ class KeywordMatchType {
 if (!class_exists("NotWhitelistedErrorReason", FALSE)) {
 /**
  * The single reason for the whitelist error.
- * 
- * 
- * 
+ *
+ *
+ *
  * <span class="constraint Selectable">This field can be selected using the value "LandscapeType".</span><span class="constraint Filterable">This field can be filtered on.</span>
  * <span class="constraint Required">This field is required and should not be {@code null}.</span>
  * @package GoogleApiAdsAdWords
@@ -2541,9 +2541,9 @@ class NotWhitelistedErrorReason {
 if (!class_exists("NullErrorReason", FALSE)) {
 /**
  * The reasons for the validation error.
- * 
- * 
- * 
+ *
+ *
+ *
  * <span class="constraint Selectable">This field can be selected using the value "LandscapeType".</span><span class="constraint Filterable">This field can be filtered on.</span>
  * <span class="constraint Required">This field is required and should not be {@code null}.</span>
  * @package GoogleApiAdsAdWords
@@ -2604,9 +2604,9 @@ if (!class_exists("QuotaCheckErrorReason", FALSE)) {
 /**
  * Enums for all the reasons an error can be thrown to the user during
  * billing quota checks.
- * 
- * 
- * 
+ *
+ *
+ *
  * <span class="constraint Selectable">This field can be selected using the value "LandscapeType".</span><span class="constraint Filterable">This field can be filtered on.</span>
  * <span class="constraint Required">This field is required and should not be {@code null}.</span>
  * @package GoogleApiAdsAdWords
@@ -2637,9 +2637,9 @@ class QuotaCheckErrorReason {
 if (!class_exists("RateExceededErrorReason", FALSE)) {
 /**
  * The reason for the rate exceeded error.
- * 
- * 
- * 
+ *
+ *
+ *
  * <span class="constraint Selectable">This field can be selected using the value "LandscapeType".</span><span class="constraint Filterable">This field can be filtered on.</span>
  * <span class="constraint Required">This field is required and should not be {@code null}.</span>
  * @package GoogleApiAdsAdWords
@@ -2670,9 +2670,9 @@ class RateExceededErrorReason {
 if (!class_exists("RequestErrorReason", FALSE)) {
 /**
  * Error reason is unknown.
- * 
- * 
- * 
+ *
+ *
+ *
  * <span class="constraint Selectable">This field can be selected using the value "LandscapeType".</span><span class="constraint Filterable">This field can be filtered on.</span>
  * <span class="constraint Required">This field is required and should not be {@code null}.</span>
  * @package GoogleApiAdsAdWords
@@ -2703,9 +2703,9 @@ class RequestErrorReason {
 if (!class_exists("RequiredErrorReason", FALSE)) {
 /**
  * The reasons for the target error.
- * 
- * 
- * 
+ *
+ *
+ *
  * <span class="constraint Selectable">This field can be selected using the value "LandscapeType".</span><span class="constraint Filterable">This field can be filtered on.</span>
  * <span class="constraint Required">This field is required and should not be {@code null}.</span>
  * @package GoogleApiAdsAdWords
@@ -2736,9 +2736,9 @@ class RequiredErrorReason {
 if (!class_exists("SizeLimitErrorReason", FALSE)) {
 /**
  * The reasons for Ad Scheduling errors.
- * 
- * 
- * 
+ *
+ *
+ *
  * <span class="constraint Selectable">This field can be selected using the value "LandscapeType".</span><span class="constraint Filterable">This field can be filtered on.</span>
  * <span class="constraint Required">This field is required and should not be {@code null}.</span>
  * @package GoogleApiAdsAdWords
@@ -2974,7 +2974,7 @@ class BooleanAttribute extends Attribute {
 
 if (!class_exists("BulkOpportunityPage", FALSE)) {
 /**
- * 
+ *
  * @package GoogleApiAdsAdWords
  * @subpackage v201109
  */
@@ -3066,7 +3066,7 @@ class BulkOpportunitySelector {
 
 if (!class_exists("BulkOpportunityServiceError", FALSE)) {
 /**
- * 
+ *
  * @package GoogleApiAdsAdWords
  * @subpackage v201109
  */
@@ -3624,7 +3624,7 @@ class MonthlySearchVolumeAttribute extends Attribute {
 
 if (!class_exists("Opportunity", FALSE)) {
 /**
- * 
+ *
  * @package GoogleApiAdsAdWords
  * @subpackage v201109
  */
@@ -3702,7 +3702,7 @@ class OpportunityAttribute_AttributeMapEntry {
 
 if (!class_exists("OpportunityError", FALSE)) {
 /**
- * 
+ *
  * @package GoogleApiAdsAdWords
  * @subpackage v201109
  */
@@ -4040,7 +4040,7 @@ class WebpageDescriptorAttribute extends Attribute {
 
 if (!class_exists("BulkOpportunityServiceErrorReason", FALSE)) {
 /**
- * 
+ *
  * @package GoogleApiAdsAdWords
  * @subpackage v201109
  */
@@ -4068,7 +4068,7 @@ class BulkOpportunityServiceErrorReason {
 
 if (!class_exists("IdeaType", FALSE)) {
 /**
- * 
+ *
  * @package GoogleApiAdsAdWords
  * @subpackage v201109
  */
@@ -4157,7 +4157,7 @@ class OpportunityAttributeType {
 
 if (!class_exists("OpportunityErrorReason", FALSE)) {
 /**
- * 
+ *
  * @package GoogleApiAdsAdWords
  * @subpackage v201109
  */
@@ -4185,7 +4185,7 @@ class OpportunityErrorReason {
 
 if (!class_exists("OpportunityIdeaType", FALSE)) {
 /**
- * 
+ *
  * @package GoogleApiAdsAdWords
  * @subpackage v201109
  */
@@ -4271,24 +4271,24 @@ class SiteConstantsPlacementType {
 if (!class_exists("BulkOpportunityServiceGet", FALSE)) {
 /**
  * <span class="constraint Required">This field is required and should not be {@code null}.</span>
- * 
- * 
- * 
+ *
+ *
+ *
  * Returns a page of opportunities that match the query described by the
  * specified {@link BulkOpportunitySelector}.
- * 
+ *
  * The selector must specify a Paging value, with {@code numberResults} set to
  * 20 or less. Large result sets must be composed through multiple calls to
  * this method, advancing the Paging {@code startIndex} value by
  * {@code numberResults} with each call.
- * 
+ *
  * BulkOpportunityService is available only to a limited set of advertisers.
  * If you are not eligible to use this service, you will receive
  * an error when calling it. Addtionally, please read this
  * <a href="https://adwords.google.com/support/aw/bin/answer.py?hl=en&answer=1152907">
  * important notice</a>
  * before you use the results returned by this API.
- * 
+ *
  * @param selector Query describing the bulk opportunities to return.
  * @return A {@link BulkOpportunityPage} of results, that is a subset of the
  * list of possible opportunities meeting the criteria of the
@@ -4328,7 +4328,7 @@ class BulkOpportunityServiceGet {
 
 if (!class_exists("BulkOpportunityServiceGetResponse", FALSE)) {
 /**
- * 
+ *
  * @package GoogleApiAdsAdWords
  * @subpackage v201109
  */
@@ -4364,9 +4364,9 @@ class BulkOpportunityServiceGetResponse {
 if (!class_exists("AgeRange", FALSE)) {
 /**
  * <p>A criterion of this type can only be created using an ID.
- * 
- * 
- * 
+ *
+ *
+ *
  * <span class="constraint Selectable">This field can be selected using the value "LandscapeType".</span><span class="constraint Filterable">This field can be filtered on.</span>
  * <span class="constraint Required">This field is required and should not be {@code null}.</span>
  * @package GoogleApiAdsAdWords
@@ -4407,9 +4407,9 @@ class AgeRange extends Criterion {
 if (!class_exists("ApiException", FALSE)) {
 /**
  * Exception class for holding a list of service errors.
- * 
- * 
- * 
+ *
+ *
+ *
  * <span class="constraint Selectable">This field can be selected using the value "LandscapeType".</span><span class="constraint Filterable">This field can be filtered on.</span>
  * <span class="constraint Required">This field is required and should not be {@code null}.</span>
  * @package GoogleApiAdsAdWords
@@ -4449,9 +4449,9 @@ class ApiException extends ApplicationException {
 if (!class_exists("BidLandscape", FALSE)) {
 /**
  * <span class="constraint Selectable">This field can be selected using the value "CampaignId".</span><span class="constraint Filterable">This field can be filtered on.</span>
- * 
- * 
- * 
+ *
+ *
+ *
  * <span class="constraint Selectable">This field can be selected using the value "LandscapeType".</span><span class="constraint Filterable">This field can be filtered on.</span>
  * <span class="constraint Required">This field is required and should not be {@code null}.</span>
  * @package GoogleApiAdsAdWords
@@ -4518,9 +4518,9 @@ class BidLandscape extends DataEntry {
 if (!class_exists("Carrier", FALSE)) {
 /**
  * <p>A criterion of this type can only be created using an ID.
- * 
- * 
- * 
+ *
+ *
+ *
  * <span class="constraint Selectable">This field can be selected using the value "LandscapeType".</span><span class="constraint Filterable">This field can be filtered on.</span>
  * <span class="constraint Required">This field is required and should not be {@code null}.</span>
  * @package GoogleApiAdsAdWords
@@ -4568,9 +4568,9 @@ class Carrier extends Criterion {
 if (!class_exists("CriterionBidLandscape", FALSE)) {
 /**
  * <span class="constraint Selectable">This field can be selected using the value "CriterionId".</span><span class="constraint Filterable">This field can be filtered on.</span>
- * 
- * 
- * 
+ *
+ *
+ *
  * <span class="constraint Selectable">This field can be selected using the value "LandscapeType".</span><span class="constraint Filterable">This field can be filtered on.</span>
  * <span class="constraint Required">This field is required and should not be {@code null}.</span>
  * @package GoogleApiAdsAdWords
@@ -4614,9 +4614,9 @@ class CriterionBidLandscape extends BidLandscape {
 if (!class_exists("DoubleValue", FALSE)) {
 /**
  * Number value type for constructing double valued ranges.
- * 
- * 
- * 
+ *
+ *
+ *
  * <span class="constraint Selectable">This field can be selected using the value "LandscapeType".</span><span class="constraint Filterable">This field can be filtered on.</span>
  * <span class="constraint Required">This field is required and should not be {@code null}.</span>
  * @package GoogleApiAdsAdWords
@@ -4655,9 +4655,9 @@ class DoubleValue extends NumberValue {
 if (!class_exists("LongValue", FALSE)) {
 /**
  * Number value type for constructing long valued ranges.
- * 
- * 
- * 
+ *
+ *
+ *
  * <span class="constraint Selectable">This field can be selected using the value "LandscapeType".</span><span class="constraint Filterable">This field can be filtered on.</span>
  * <span class="constraint Required">This field is required and should not be {@code null}.</span>
  * @package GoogleApiAdsAdWords
@@ -4733,9 +4733,9 @@ if (!class_exists("AdGroupBidLandscape", FALSE)) {
 /**
  * <span class="constraint Selectable">This field can be selected using the value "LandscapeType".</span><span class="constraint Filterable">This field can be filtered on.</span>
  * <span class="constraint Required">This field is required and should not be {@code null}.</span>
- * 
- * 
- * 
+ *
+ *
+ *
  * <span class="constraint Selectable">This field can be selected using the value "LandscapeType".</span><span class="constraint Filterable">This field can be filtered on.</span>
  * <span class="constraint Required">This field is required and should not be {@code null}.</span>
  * @package GoogleApiAdsAdWords
@@ -4928,24 +4928,24 @@ class BulkOpportunityService extends AdWordsSoapClient {
 
   /**
    * <span class="constraint Required">This field is required and should not be {@code null}.</span>
-   * 
-   * 
-   * 
+   *
+   *
+   *
    * Returns a page of opportunities that match the query described by the
    * specified {@link BulkOpportunitySelector}.
-   * 
+   *
    * The selector must specify a Paging value, with {@code numberResults} set to
    * 20 or less. Large result sets must be composed through multiple calls to
    * this method, advancing the Paging {@code startIndex} value by
    * {@code numberResults} with each call.
-   * 
+   *
    * BulkOpportunityService is available only to a limited set of advertisers.
    * If you are not eligible to use this service, you will receive
    * an error when calling it. Addtionally, please read this
    * <a href="https://adwords.google.com/support/aw/bin/answer.py?hl=en&answer=1152907">
    * important notice</a>
    * before you use the results returned by this API.
-   * 
+   *
    * @param selector Query describing the bulk opportunities to return.
    * @return A {@link BulkOpportunityPage} of results, that is a subset of the
    * list of possible opportunities meeting the criteria of the

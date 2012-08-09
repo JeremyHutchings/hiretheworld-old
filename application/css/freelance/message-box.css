@@ -4,11 +4,22 @@
 
 .message-box textarea {
   width: 590px;
+  max-width: 590px;
   float: left;
   height: 80px;
   padding: 0 22px 0 0;
   margin-bottom: 3px;
 }
+
+/*For Mozilla-rendered pages only.  Padding on resizable text boxes doesn't render properly.*/
+@-moz-document url-prefix() {
+  .message-box textarea {
+    padding: 0;
+    width: 612px;
+    max-width: 612px;
+  }
+}
+
 .message-box div.fileinputs {
   position: relative;
 }
@@ -30,4 +41,9 @@
   position: absolute;
   width: 205px;
   float: left;
+}
+
+.message-box textarea.send-message.body {
+  width: 440px;
+  max-width: 440px;
 }

@@ -2,6 +2,7 @@
 <? $thumbs = array(); ?>
 <? $total_mins = 0; ?>
 <? $update_ids = array(); ?>
+<? $has_overtime = false; ?>
 <? foreach( $updates as $update ) :
     $updateObject->load($update);
 
@@ -12,6 +13,9 @@
       $thumbs[] = $updateObject->file()->thumb();
     }
 
+    if( isset($ot_times[$update->id]) && $ot_times[$update->id]->overtime > 30 )
+      $has_overtime = true;
+
     $total_mins += (strtotime($updateObject->end_timestamp) - strtotime($updateObject->start_timestamp));
   endforeach;
 ?>
@@ -20,14 +24,14 @@
   <? $updateObject->load($update) ?>
   <? if( $number == 0 ) : ?>
     <? $type_class = strtolower($updateObject->typeName()); ?>
-    <? if( $updateObject->is('delayed') )
-        $background = 'back-grey';
-      else if ( $updateObject->is('pending') )
-        $background = 'back-yellow';
-      else if ( $updateObject->is('overtime') || $updateObject->is('rejected') )
+    <?
+      $background = '';
+      if ( $updateObject->is('rejected') )
         $background = 'back-red';
-      else
-        $background = '';
+      if( $updateObject->is('delayed') )
+        $background = 'back-grey';
+      if ( $updateObject->is('pending') )
+        $background = 'back-yellow';
     ?>
     <? $narrow_class = (!$updateObject->file()->exists() ||  ($updateObject->is('delayed') && $this->auth_user->owns($assignment))) ? 'narrow' : ''; ?>
     <? $red_text = ( $updateObject->is('overtime') || $updateObject->is('pending') || $updateObject->is('delayed') ) ? 'urgent' : '' ?>
@@ -46,7 +50,7 @@
       <? if( $updateObject->file()->exists() && ( !$updateObject->is('delayed') || ($updateObject->is('delayed') && !$this->auth_user->owns($assignment)) )) : ?>
         <div class="update-screenshot">
           <? if( !$updateObject->is('delayed') || ($updateObject->is('delayed') && !$this->auth_user->owns($assignment) )  ) : ?>
-            <a href="<?= $updateObject->file()->link() ?>" target="_blank" alt="screenshot">
+            <a href="<?= $updateObject->file()->link() ?>" class="batch-screenshot" title="<?= $updateObject->typeName() . ' - ' . gmdate('M d,Y H:i', strtotime($updateObject->timestamp)) ?>" rel="timeline" alt="screenshot">
               <? $count = min(count($thumbs), 3); ?>
               <? for($i=0;$i<$count; $i++) : ?>
                 <img src="<?= $thumbs[$i] ?>" class="screenshot-<?= $i + 1 ?>" />
@@ -95,19 +99,44 @@
       </div>
       <div class="update-info span-5">
         <? if( $updateObject->isType('auto') ) : ?>
+          <? $total_time = secondsToString($total_mins) ?>
           <div class="update-interval">
-            <span class="update-total-time">
-              <img src="/application/images/icon/timeline-clock-segments.png" />
-              <?= secondsToString($total_mins)->string ?>
+            <span class="update-total-time <?= $has_overtime ? 'overtime' : '' ?>">
+              <? if( $has_overtime && ($total_time->mins > 0 || $total_time->hours > 0) ) : ?>
+                <img src="/application/images/icon/timeline-clock-overtime.png" />
+              <? elseif ($total_time->mins > 0 || $total_time->hours > 0) : ?>
+                <img src="/application/images/icon/timeline-clock-segments.png" />
+              <? endif ?>
+              <? if( $total_time->mins > 0 || $total_time->hours > 0 ) : ?>
+                <?= secondsToString($total_mins)->string ?>
+              <? endif ?>
             </span>
             <span class="update-single-time hidden">
-              <img src="/application/images/icon/timeline-clock-segments.png" />
-              <?= $time =  $updateObject->getTimeLogged()->string ?>
+              <? if( $updateObject->is('overtime') && isset($ot_times[$updateObject->id]) ) : ?>
+                <? if( $ot_times[$updateObject->id]->normal > 30 ) : ?>
+                  <img src="/application/images/icon/timeline-clock-segments.png" />
+                  <?= secondsToString($ot_times[$updateObject->id]->normal)->string ?>
+                <? endif ?>
+
+                <? if( $ot_times[$updateObject->id]->overtime > 30 ) : ?>
+                  <span class="overtime">
+                    <img src="/application/images/icon/timeline-clock-overtime.png" />
+                    <?= secondsToString($ot_times[$updateObject->id]->overtime)->string ?>
+                  </span>
+                <? endif ?>
+              <? else : ?>
+                <? $total_time = $updateObject->getTimeLogged() ?>
+                <? if( $total_time->mins > 0 || $total_time->hours > 0 ) : ?>
+                  <img src="/application/images/icon/timeline-clock-segments.png" />
+                  <?=  $total_time->string ?>
+                <? endif ?>
+              <? endif ?>
             </span>
           </div>
         <? endif ?>
         <div class="update-date">
-            <span class="start-time"><?= date('g:ia', strtotime(convertUTCtoLocalString($updates[count($updates) - 1]->timestamp))) ?>+</span><span class="update-time hidden"><?= date('g:ia', strtotime($updateObject->timestamp)) ?></span>,&nbsp;<span class="update-type"><?= $updateObject->typeName() ?></span>
+            <? $update_has_overtime = isset($ot_times[$updateObject->id]) && $ot_times[$updateObject->id]->overtime > 30 ?>
+            <span class="start-time"><?= convertUTCtoLocalString(date('g:ia', strtotime($updates[count($updates) - 1]->timestamp)), 'g:ia') ?>+</span><span class="update-time hidden <?= $updateObject->is('overtime') && $update_has_overtime ? 'overtime' : '' ?>"><?= date('g:ia', strtotime($updateObject->timestamp)) ?></span>,&nbsp;<span class="update-type"><?= $updateObject->typeName() ?></span>
             <? if( $updateObject->is('delayed') ) : ?>
               <br />
               <em>Delayed</em>

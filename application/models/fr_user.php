@@ -27,29 +27,7 @@ class FR_User extends HTW_User
       "label" => "Categories",
       "all" => "All Categories",
       'multiple' => 'false'
-    ),
-    array(
-      'name' => 'subcategories',
-      "type" => "checkbox",
-      "label" => "Subcategories",
-      "all" => "All Subcategories",
-      'parent' => 'categories',
-      'multiple' => 'true'
     )
-    /*array(
-      'name'    => 'feedback',
-      "type"    => "checkbox",
-      "label"   => "Feedback Score",
-      "all"     => "Any Score",
-      "options" => array(
-        "0"  => array("id" => 0, "name" => "No Feedback Yet", "filter" => "1=1"),
-        "5"  => array("id" => 5, "name" => "4.5 - 5.0 Stars", "filter" => "1=1"),
-        "4"  => array("id" => 4, "name" => "4.0 - 4.5 Stars", "filter" => "1=1"),
-        "3"  => array("id" => 3, "name" => "3.0 - 4.0 Stars", "filter" => "1=1"),
-        "2"  => array("id" => 2, "name" => "2.0 - 3.0 Stars", "filter" => "1=1"),
-        "1"  => array("id" => 1, "name" => "1.0 - 2.0 Stars", "filter" => "1=1")
-      )
-    ), */
   );
 
   /**
@@ -101,8 +79,8 @@ class FR_User extends HTW_User
    */
   protected function jobFilter($status, $includePrivate)
   {
-    $CI = &get_instance();
-    $CI->load->model('job', 'job', true);
+    $ci = &get_instance();
+    $ci->load->model('job', 'job', true);
     $filter = array(
       'owner_id'  => $this->id,
       'status'    => $status,
@@ -122,25 +100,9 @@ class FR_User extends HTW_User
   public function jobs($status = 'all', $includePrivate = false, $order_by = null, $limit = null)
   {
     if( !$this->exists() ) return array();
-    $CI = &get_instance();
+    $ci = &get_instance();
     $filter = $this->jobFilter($status, $includePrivate);
-    return $CI->job->get($filter, $order_by, $limit);
-  }
-
-  /**
-   * Counts the number of jobs owned by this user with optional job status in parameter
-   *
-   * @param mixed $status
-   * @access public
-   * @return integer
-   */
-  public function numberOfJobs($status = 'all', $includePrivate = false)
-  {
-    if( !$this->exists() ) return 0;
-    $CI = &get_instance();
-    $filter = $this->jobFilter($status, $includePrivate);
-    $r = $CI->job->count($filter);
-    return $r;
+    return $ci->job->get($filter, $order_by, $limit);
   }
 
   /**
@@ -183,9 +145,9 @@ class FR_User extends HTW_User
 
     if( !$job_id ) return false;
 
-    $CI = &get_instance();
-    $CI->load->model('assignment', 'assignment', true);
-    $cnt = $CI->assignment->count( array('job_id' => $job_id, 'provider_id' => $this->id) );
+    $ci = &get_instance();
+    $ci->load->model('assignment', 'assignment', true);
+    $cnt = $ci->assignment->count( array('job_id' => $job_id, 'provider_id' => $this->id) );
 
     return ( $cnt > 0 );
   }
@@ -355,7 +317,7 @@ class FR_User extends HTW_User
       if( $status == 'archive' )
         $this->_custom_vars[$index] = array_merge(
           $ci->$name->get( array('provider_id' => $this->auth_user, 'deleted' => 1), $sort ),
-          $ci->$name->get( array('provider_id' => $this->auth_user, 'deleted' => 0, 'status' => array(1, 2, 3), 'application_status' =>  array('draft', 'open')), $sort ),
+          $ci->$name->get( array('provider_id' => $this->auth_user, 'deleted' => 0, 'status' => array(1, 2, 3), 'application_status' =>  array('draft', 'open', 'invited_draft')), $sort ),
           $ci->$name->get( array('provider_id' => $this->auth_user, 'deleted' => 0, 'application_status' => 'archive'), $sort )
         );
       elseif( $status == 'hired' )
@@ -366,7 +328,7 @@ class FR_User extends HTW_User
         $this->_custom_vars[$index] = array_merge(
           $ci->$name->get( array('provider_id' => $this->auth_user, 'deleted' => 0, 'application_status' => 'invited'), $sort ),
           $ci->$name->get( array('provider_id' => $this->auth_user, 'deleted' => 0, 'application_status' => 'pending'), $sort ),
-          $ci->$name->get( array('provider_id' => $this->auth_user, 'status' => 'open', 'deleted' => 0, 'application_status' => array('draft', 'candidate')), $sort, $limit )
+          $ci->$name->get( array('provider_id' => $this->auth_user, 'status' => 'open', 'deleted' => 0, 'application_status' => array('draft', 'candidate', 'invited_draft')), $sort, $limit )
         );
       else
         $this->_custom_vars[$index] = $ci->$name->get( array('provider_id' => $this->auth_user, 'status' => 'open', 'deleted' => 0, 'application_status' => $status), $sort, $limit );
@@ -459,12 +421,6 @@ class FR_User extends HTW_User
         case 'categories':
           $ci->load->model('category');
           return $ci->db->order_by('display_order','ASC')->where( array('type'=>category::$_TYPES['category'], 'fr_ready'=>1) )->get('categories')->result_array();
-        break;
-        case 'subcategories':
-          if( isset($params) )
-            return $ci->db->order_by('display_order','ASC')->where_in('category_id', $params)->where( array('fr_ready'=>1) )->get('subcategories')->result_array();
-          else
-            return array();
         break;
       }
     }

@@ -1,15 +1,15 @@
 <? if($section == 'about'): ?>
-  <?= $this->load->view('profile/about-item', array('user' => $user, 'bodyedit' => $bodyedit, 'edit' => true)) ?>
+  <?= $this->load->view_escaped('profile/about-item', array('user' => $user, 'bodyedit' => $bodyedit, 'edit' => true)) ?>
 <? elseif($section == 'employment'): ?>
-  <?= $this->load->view('profile/employment-item', array('employment' => $employment, 'edit' => true)) ?>
+  <?= $this->load->view_escaped('profile/employment-item', array('employment' => $employment, 'edit' => true)) ?>
 <? elseif($section == 'education'): ?>
-  <?= $this->load->view('profile/education-item', array('education' => $education, 'edit' => true)) ?>
+  <?= $this->load->view_escaped('profile/education-item', array('education' => $education, 'edit' => true)) ?>
 <? elseif($section == 'hourly-rate'): ?>
-  <?= $this->load->view('profile/hourly-rate-item', array('user' => $this->auth_user, 'edit' => true)) ?>
+  <?= $this->load->view_escaped('profile/hourly-rate-item', array('user' => $this->auth_user, 'edit' => true)) ?>
 <? elseif($section == 'keywords'): ?>
-  <?= $this->load->view('profile/keywords-item', array('keyword_description_html' => $keyword_description_html, 'edit' => true)) ?>
+  <?= $this->load->view_escaped('profile/keywords-item', array('keyword_description_html' => $keyword_description_html, 'edit' => true)) ?>
 <? elseif($section == 'portfolio'): ?>
-  <?= $this->load->view('profile/portfolio-item', array('portfolio' => $portfolio, 'edit' => true)) ?>
+  <?= $this->load->view_escaped('profile/portfolio-item', array('portfolio' => $portfolio, 'edit' => true)) ?>
 <? elseif($section == 'skills'): ?>
   <? if($new_skill): ?>
   <div id="skills-table-row">

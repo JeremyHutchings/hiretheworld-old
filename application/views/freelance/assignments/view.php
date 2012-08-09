@@ -1,3 +1,6 @@
+<? // assignment_id used in common.js so include it in every page ?>
+<?= form_hidden('assignment_id', $assignment->id) ?>
+
 <div id="content" class="container prepend-top workroom">
   <? if( $assignment->contract_terms()->isHourly() &&
         $assignment->contract_terms()->project_timeline != 0 &&
@@ -29,7 +32,7 @@
       <div class="header-xlg span-11"><?= $tab_header ?></div>
       <div class="span-7 last">
         <div class="span-7 last">
-          <a href="<?= createFreelanceJobURL($job) ?>">
+          <a href="<?= createFreelanceJobURL($job) ?>" class="link">
             View original project posting and application
           </a>
         </div>

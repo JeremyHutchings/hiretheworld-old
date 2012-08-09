@@ -25,6 +25,12 @@
         </div>
       </div>
 
+      <? if(!empty($numberOfEntriesToday) && !$this->project->inLastDay() && !$this->project->extended): ?>
+        <div class="span-22 last append-bottom">
+          <span>You have made <?= $numberOfEntriesToday ?> entr<?= $numberOfEntriesToday > 1 ? 'ies' : 'y'?> today. You may make another <?= 10-$numberOfEntriesToday ?> entr<?= 10-$numberOfEntriesToday > 1 ? 'ies' : 'y'?> to this contest today.</span>
+        </div>
+      <? endif ?>
+
       <? // For logo contests, remove the radio button to choose stock images, and replace with 2 checkboxes
          // one for originality and one for no stock images ?>
       <? if (strtolower($project->projectType()->name) == 'logo' ): ?>
@@ -165,7 +171,7 @@
       <?= form_label('Source URL', 'url[]') ?>
     </div>
     <div class="span-7 text-left">
-      <?= form_input('url[]', '', 'class="required"') ?>
+      <?= form_input('url[]', '', 'class="url required"') ?>
     </div>
     <div class="span-1 text-left">
       <?= form_checkbox(array('name'=>'must_purchase[0]', 'id'=>'must_purchase[0]', 'value'=>0)) ?>
@@ -174,7 +180,7 @@
       <?= form_label('Must Purchase', 'must_purchase[0]') ?>
     </div>
     <div class="span-6 text-left hidden price">
-      $<?= form_input('price[]', '', 'class="digits"') ?>
+      $<?= form_input('price[]', '', 'class="required digits"') ?>
     </div>
     <div class="span-2 last">
       <a href="#" class="remove">remove</a>

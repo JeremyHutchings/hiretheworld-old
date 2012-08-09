@@ -90,7 +90,7 @@ img.badge {
   margin-right: 10px;
 }
 
-.workroom #tab-header a {
+.workroom #tab-header a.link {
   text-decoration: none;
   height: 15px;
   display: inline-block;
@@ -614,10 +614,6 @@ img.badge {
   width: 10px;
 }
 
-.workroom .unpaid-warning span {
-  background-color: #ffff00;
-}
-
 .workroom .unpaid-warning-amount {
   font-weight: bold
 }
@@ -628,7 +624,25 @@ img.badge {
 
 .workroom .payment-memo {
   width: 170px;
+  max-width: 250px;
   height: 48px;
 }
 
 .pwordfield {height: 20px; line-height: 1;}
+
+#work-diary .hourly-cap,
+#contract-terms .hourly-cap
+{
+  padding: 10px;
+  border-width: 1px 0;
+  border-color: #DDDDDD;
+  border-style: solid;
+  margin: 10px 0;
+}
+
+#work-diary .hourly-cap input[type="text"],
+#contract-terms .hourly-cap input[type="text"]
+{
+  width: 20px;
+  margin: 0 5px;
+}

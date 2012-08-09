@@ -25,7 +25,7 @@ class Contests extends CI_Controller
     $data['page_title'] = 'Browse Viral Contests';
     $data['page_description'] = '';
     $status = $this->contest->status('available');
-    $data['contests'] = $this->contest->get( array('status'=>$status, 'start_date <='=>date('Y-m-d')) );
+    $data['contests'] = $this->contest->get( array('status'=>$status, 'start_date <='=>dbdate()) );
     $data['contestObj'] = $this->contest;
     $data['og_img'] = $this->_og_img;
     $this->load->view('includes/main', $data);
@@ -134,7 +134,7 @@ class Contests extends CI_Controller
       $this->input->post('ul_period')+
       $this->input->post('tracking_period')+
       $this->input->post('prize_period');
-    $this->contest->end_date = date('Y-m-d', strtotime($this->input->post('start_date').'+'.$days.'days'));
+    $this->contest->end_date = dbdate(strtotime($this->input->post('start_date').'+'.$days.'days'));
     $this->contest->save();
     $this->contest->savePrizes($this->input->post('choice_prize'), vt_contest::$_PRIZE_TYPES['choice']);
     $this->contest->savePrizes($this->input->post('early_prize'), vt_contest::$_PRIZE_TYPES['early'], $this->input->post('early_prize_date'));
@@ -233,14 +233,10 @@ class Contests extends CI_Controller
       $this->load->model('payment');
       $this->load->model('country');
       $this->load->model('province');
+
       $data['paypal_form'] = $this->setupPayPal('initial');
       $data['months'] = prepare_for_dropdown(paymentMethod::$_MONTHS);
-      $data['years'] = array();
-      for( $i = 0;$i <= 10;$i++ )
-      {
-        $year = date('y') + $i;
-        $data['years'][$year] = date('Y') + $i;
-      }
+      $data['years'] = payment_years();
 
       $data['paymentMethodObject'] = $this->paymentMethod;
       $data['paymentObject'] = $this->payment;
@@ -334,7 +330,7 @@ class Contests extends CI_Controller
         $this->payment->source_id = $this->contest->id;
         $this->payment->site = config_item('sites')->viral_contests;
         $this->payment->amount = $amount;
-        $this->payment->date = date('Y-m-d H:i:s');
+        $this->payment->date = dbtime();
         $this->payment->type = payment::$_TYPES['viral contest fee'];
         $this->payment->note = 'Credit transfer to HiretheWorld for viral contest "'.$this->contest->name.'"';
         $this->payment->funded = 1;
@@ -345,7 +341,7 @@ class Contests extends CI_Controller
         $this->payment->source_id = $this->paymentMethod->id;
         $this->payment->site = config_item('sites')->viral_contests;
         $this->payment->amount = $amount;
-        $this->payment->date = date('Y-m-d H:i:s');
+        $this->payment->date = dbtime();
         $this->payment->type = payment::$_TYPES['payment method'];
         $this->payment->funded = 1;
         switch( $purpose )
@@ -354,7 +350,7 @@ class Contests extends CI_Controller
             $this->payment->note = 'Payment to start Viral Contest "'.$this->contest->name.'"';
             if( !$this->contest->is('available') and $this->contest->fullyPaid() )
             {
-              $this->contest->start_date = date('Y-m-d H:i:s');
+              $this->contest->start_date = dbtime();
               $this->contest->status = $this->contest->status('paid');
               $this->contest->save( $date );
               $this->session->set_usermsg(2, 'Congratulations on starting a new contest! Your contest will be available in the next 15 minutes!');
@@ -420,7 +416,7 @@ class Contests extends CI_Controller
           $data['fileObj'] = $this->file;
           $data['page'] = 'brief';
           $data['assets'] = get_assets('contests/brief');
-          
+
           // strip_tags because menshealth has a <br /> in its title
           $data['page_title'] = 'Brief for ' . strip_tags($this->contest->name);
           $data['page_description'] = '';
@@ -451,19 +447,19 @@ class Contests extends CI_Controller
   {
     $this->contest->read( $this->input->get('id') );
     $start_date = $this->contest->date('ul', 'Y-m-d');
-    $time = date("Y-m-d", strtotime($this->input->get('start')));
+    $time = dbdate(strtotime($this->input->get('start')));
     $stats = array();
     if ( !$this->input->get('source') or $this->input->get('source') == 'total' )
       $source = 'total';
     else
       $source = vt_entry::sourceType($this->input->get('source'));
-    while( $time < date("Y-m-d", strtotime($this->input->get('end'))) )
+    while( $time < dbdate(strtotime($this->input->get('end'))) )
     {
       $formatted_date = date('M j, Y', strtotime($time));
-      $values['num_of_videos'] = $this->contest->numberOfVideos('approved', $start_date, date("Y-m-d", strtotime($time.'+1 day')) );
-      $values['num_of_participants'] = $this->contest->numberOfParticipants( $start_date, date("Y-m-d", strtotime($time.'+1 day')) );
+      $values['num_of_videos'] = $this->contest->numberOfVideos('approved', $start_date, dbdate(strtotime($time.'+1 day')) );
+      $values['num_of_participants'] = $this->contest->numberOfParticipants( $start_date, dbdate(strtotime($time.'+1 day')) );
       $stats[$formatted_date] = $values;
-      $time = date("Y-m-d", strtotime($time.'+1 day'));
+      $time = dbdate(strtotime($time.'+1 day'));
     }
     $data['data'] = json_encode($stats);
     $this->load->view('ajax-response', $data);
@@ -487,10 +483,10 @@ class Contests extends CI_Controller
     {
       if($this->contest->exists())
       {
-        $time = date("Y-m-d", strtotime($this->input->get('start')));
+        $time = dbdate(strtotime($this->input->get('start')));
         $stats = array();
         $prev_total = 0;
-        while( $time <= date("Y-m-d", strtotime($this->input->get('end'))) )
+        while( $time <= dbdate(strtotime($this->input->get('end'))) )
         {
           $formatted_date = date('M j, Y', strtotime($time));
           $values['total'] = $this->contest->shares( $this->auth_user->id, $time, 'total' ) + $prev_total;
@@ -501,7 +497,7 @@ class Contests extends CI_Controller
           $values['max_rank'] = count($this->contest->sharesByDate($time, true));
 
           $stats[$formatted_date] = $values;
-          $time = date("Y-m-d", strtotime($time.'+1 day'));
+          $time = dbdate(strtotime($time.'+1 day'));
           $prev_total = $values['total'];
         }
         $data['data'] = json_encode($stats);
@@ -524,18 +520,18 @@ class Contests extends CI_Controller
         $this->entry->load($entry);
         if($this->entry->is('approved'))
         {
-          $time = date("Y-m-d", strtotime($this->input->get('start')));
+          $time = dbdate(strtotime($this->input->get('start')));
           $start_date = $this->entry->date;
           $stats = array();
 
-          while( $time < date("Y-m-d", strtotime($this->input->get('end'))) )
+          while( $time < dbdate(strtotime($this->input->get('end'))) )
           {
             $formatted_date = date('M j, Y', strtotime($time));
-            $values['points'] = $this->entry->points("total", $start_date, date("Y-m-d", strtotime($time.'+1 day')), "total");
-            $values['rank'] = $this->entry->viralRank(date("Y-m-d", strtotime($time.'+1 day')), "total", "total");
+            $values['points'] = $this->entry->points("total", $start_date, dbdate(strtotime($time.'+1 day')), "total");
+            $values['rank'] = $this->entry->viralRank(dbdate(strtotime($time.'+1 day')), "total", "total");
             $values['max_rank'] = $this->contest->numberOfVideos('approved');
             $stats[$formatted_date] = $values;
-            $time = date("Y-m-d", strtotime($time.'+1 day'));
+            $time = dbdate(strtotime($time.'+1 day'));
           }
           $result[$this->entry->title] = $stats;
         }
@@ -549,22 +545,22 @@ class Contests extends CI_Controller
   public function viewAnalytics()
   {
     $this->contest->read( $this->input->get('id') );
-    $time = date("Y-m-d", strtotime($this->input->get('start')));
+    $time = dbdate(strtotime($this->input->get('start')));
     $start_date = $this->contest->date('ul_period', 'Y-m-d');
     $stats = array();
     if ( !$this->input->get('source') or $this->input->get('source') == 'total' )
       $source = 'total';
     else
       $source = vt_entry::sourceType($this->input->get('source'));
-    while( $time < date("Y-m-d", strtotime($this->input->get('end'))) )
+    while( $time < dbdate(strtotime($this->input->get('end'))) )
     {
       $formatted_date = date('M j, Y', strtotime($time));
-      $values['total'] = $this->contest->views( 'total', $start_date, date("Y-m-d", strtotime($time.'+1 day')) );
-      $values['yt'] = $this->contest->views( 'youtube', $start_date, date("Y-m-d", strtotime($time.'+1 day')) );
-      $values['htw'] = $this->contest->views( 'hiretheworld', $start_date, date("Y-m-d", strtotime($time.'+1 day')) );
-      $values['other'] = $this->contest->views( 'other', $start_date, date("Y-m-d", strtotime($time.'+1 day')) );
+      $values['total'] = $this->contest->views( 'total', $start_date, dbdate(strtotime($time.'+1 day')) );
+      $values['yt'] = $this->contest->views( 'youtube', $start_date, dbdate(strtotime($time.'+1 day')) );
+      $values['htw'] = $this->contest->views( 'hiretheworld', $start_date, dbdate(strtotime($time.'+1 day')) );
+      $values['other'] = $this->contest->views( 'other', $start_date, dbdate(strtotime($time.'+1 day')) );
       $stats[$formatted_date] = $values;
-      $time = date("Y-m-d", strtotime($time.'+1 day'));
+      $time = dbdate(strtotime($time.'+1 day'));
     }
     $data['data'] = json_encode($stats);
     $this->load->view('ajax-response', $data);
@@ -847,7 +843,7 @@ class Contests extends CI_Controller
       $this->load->model('file');
       $this->pitch->populate($this->input);
       $this->pitch->status = $this->pitch->statusId('queued');
-      $this->pitch->submit_date = date('Y-m-d H:i:s', strtotime('now'));
+      $this->pitch->submit_date = dbtime(strtotime('now'));
       $this->pitch->user_id = $this->auth_user->id;
       $this->pitch->save();
       $this->load->model('notification', 'notification', true);
@@ -965,7 +961,7 @@ class Contests extends CI_Controller
     $this->load->model('vt_prize', 'prize', true);
     $this->load->model('vt_entry', 'entry', true);
     $data['contest'] = $this->contest;
-    $data['contestShares'] = $this->contest->sharesByDate(date('Y-m-d'), true);
+    $data['contestShares'] = $this->contest->sharesByDate(dbdate(), true);
     $data['min_share_date'] = $this->contest->getMinimumShareDate();
     $data['entries'] = $this->contest->videos('approved');
     $data['entryObject'] = $this->entry;
@@ -1078,7 +1074,7 @@ class Contests extends CI_Controller
       $data['page_title'] = 'Analytics for '.$this->contest->name;
       $data['page_description'] = '';
       $data['view'] = 'contests/client-analytics';
-      $data['today'] = date('Y-m-d H:i:s', strtotime('Today Midnight'));
+      $data['today'] = dbtime(strtotime('Today Midnight'));
       $data['og_img'] = $this->_og_img;
       $this->load->view('includes/main', $data);
     }

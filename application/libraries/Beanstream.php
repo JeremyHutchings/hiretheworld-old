@@ -1,7 +1,7 @@
 <?php if (!defined('BASEPATH')) exit('No direct script access allowed');
 class Beanstream
 {
-  var $CI = null;
+  var $ci = null;
 
   // DEV merchant ID
   var $_production_merchantId = '117493279';
@@ -31,7 +31,11 @@ class Beanstream
   var $postalCode;
   var $countryCode;
 
-
+  // Capture error reposonse
+  var $error_id;
+  var $error_messages;
+  var $error_card_identifier;
+  var $error_card_type;
 
   function Beanstream($config = array())
   {
@@ -83,6 +87,8 @@ class Beanstream
     $response = array();
     parse_str($txResult, $response);
 
+    $this->saveErrrors($response);
+
     return $response;
 
 
@@ -132,6 +138,8 @@ class Beanstream
     curl_close($ch);
     $response = array();
     parse_str($txResult, $response);
+
+    $this->saveErrrors($response);
 
     return $response;
 
@@ -184,6 +192,8 @@ class Beanstream
     $response = array();
     parse_str($txResult, $response);
 
+    $this->saveErrrors($response);
+
     return $response;
 
   }
@@ -219,6 +229,8 @@ class Beanstream
 
     $response = array();
     parse_str($txResult, $response);
+
+    $this->saveErrrors($response);
 
     return $response;
   }
@@ -266,6 +278,8 @@ class Beanstream
     $response = array();
     parse_str($txResult, $response);
 
+    $this->saveErrrors($response);
+
     return $response;
   }
 
@@ -301,6 +315,8 @@ class Beanstream
 
     $response = array();
     parse_str($txResult, $response);
+
+    $this->saveErrrors($response);
 
     return $response;
   }
@@ -338,6 +354,33 @@ class Beanstream
   {
     foreach($this->fields() as $field)
       $this->$field = NULL;
+  }
+
+  // Call this function after getting a response from Beanstream
+  // This function populates the error variables
+  private function saveErrrors($response)
+  {
+    $ci = &get_instance();
+    $paymentmethod = $ci->load->model_temp('paymentmethod', true);
+    if(!empty($this->cardNumber))
+    {
+      $this->error_card_identifier = $paymentmethod->extractIdentifier($this->cardNumber);
+    }
+
+    if(isset($response['messageId']))
+    {
+      $this->error_id = $response['messageId'];
+    }
+
+    if(!empty($response['messageText']))
+    {
+      $this->error_messages = $response['messageText'];
+    }
+
+    if(!empty($response['cardType']))
+    {
+      $this->error_card_type = $response['cardType'];
+    }
   }
 }
 ?>

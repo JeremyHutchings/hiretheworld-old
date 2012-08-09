@@ -18,6 +18,8 @@ class Category extends BaseModel
 	var $type;
 	/** @var integer a flag indicating if the category is ready to be used in the Freelance project or not */
 	var $fr_ready;
+	/** @var string */
+	var $category_url;
 
 	/** Any NON-DB Attribute MUST start with _
 	/** @var string table name */
@@ -43,18 +45,6 @@ class Category extends BaseModel
 	{
 		parent::__construct();
 		$this->_table = 'categories';
-	}
-
-	/**
-	 * returns subcategories based on the category
-	 *
-	 * @return array: stdObject
-	 */
-	public function subCategories($freelanceReadyOnly = false)
-	{
-    $CI = &get_instance();
-    $CI->load->model('subcategory', 'subcategory', true);
-    return $CI->subcategory->get( $this->id, $freelanceReadyOnly );
 	}
 
 	/**
@@ -105,9 +95,9 @@ class Category extends BaseModel
 	 */
 	protected function queryJobs($function)
 	{
-    $CI = &get_instance();
-    $CI->load->model('job', 'job', true);
-    return $CI->job->$function(array(
+    $ci = &get_instance();
+    $ci->load->model('job', 'job', true);
+    return $ci->job->$function(array(
       'status'         => 'open',
       'deleted'        => 0,
       'private'        => 0,
@@ -146,10 +136,10 @@ class Category extends BaseModel
 		if( !isset($this->_custom_vars[$index]) )
 		{
 			$name = $index.'_model';
-			$CI = & get_instance();
-			$CI->load->model('projectType', $name, true);
+			$ci = &get_instance();
+			$ci->load->model('projectType', $name, true);
 			$this->_custom_vars[$index] = true;
-			$this->$index = $CI->$name->get( array('category_id'=>$this->id) );
+			$this->$index = $ci->$name->get( array('category_id'=>$this->id) );
 		}
 		return $this->$index;
 	}

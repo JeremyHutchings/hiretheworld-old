@@ -1,5 +1,9 @@
-<? // USER WAS HIRED FOR THIS PROJECT BUT NOT CONFIRMED ?>
-<? if( !$this->auth_user->owns($job) and $job->candidate($this->auth_user)->is('pending') ): ?>
+<?
+  // Decide If we're going to show the MKT version of things, or not
+  $show_mkt = (!$this->auth_user->loggedIn() && count($job->assignments()) > 0);
+
+  // USER WAS HIRED FOR THIS PROJECT BUT NOT CONFIRMED
+  if( !$this->auth_user->owns($job) and $job->candidate($this->auth_user)->is('pending') ): ?>
   <div id="span-24 notification-message-container">
     <div class="notification-message-container notification-class-general">
       <div class="notification-message-content">
@@ -22,44 +26,57 @@
 <? endif ?>
 
 <?
-  // freelance => 3
-  $breadcrumbs = UserFilter::subcategoryBreadcrumbs(3, $this->job->subcategory_id);
+  if (!$show_mkt) {
+    // freelance => 3
+    $breadcrumbs = UserFilter::subcategoryBreadcrumbs(3, $this->job->category_id);
 
-  $breadcrumbStr = '';
-  foreach ($breadcrumbs as $breadcrumb)
-  {
-    $url = site_url('browse/' . $breadcrumb->auto);
+    $breadcrumbStr = '';
+    foreach ($breadcrumbs as $breadcrumb)
+    {
+      $url = site_url('browse/projects/' . $breadcrumb->url);
 
-    $breadcrumbStr .= ($breadcrumbStr != '') ? ' &raquo; ' : '';
-    $breadcrumbStr.= "<a href=\"$url\">{$breadcrumb->text}</a>";
+      $breadcrumbStr .= ($breadcrumbStr != '') ? ' &raquo; ' : '';
+      $breadcrumbStr.= "<a href=\"$url\">{$breadcrumb->text}</a>";
+    }
   }
 ?>
-<div id="page-header" itemscope="itemscope" itemtype="http://schema.org/Event">
+<div id="page-header" itemscope="itemscope" itemtype="http://schema.org/Event" class="mkt">
   <? // PROJECT TITLE ?>
   <div id = "page-title" class = "container span-24">
-    <h1 class="word-wrap">
-      <?= $job->_html->title ?>
-    </h1>
-    <div class = "span-20">Posted by:
-      <span itemprop="performers" itemscope="itemscope" itemType="http://schema.org/Person">
-        <a itemprop="url" rel="author" href="<?= profileLink($job->owner()) ?>">
-          <span itemprop="name"><?= $job->owner()->_html->displayName() ?></span></a>
-      </span>
-      <? if( $this->auth_user->canMessage($job->owner()) ): ?>
-       ( <a href="#" id="send-message">Send Message</a> )
-      <? endif ?>
-       &nbsp; in &nbsp;
-       <?= $breadcrumbStr ?>
-    </div>
+    <? if ($show_mkt) {?>
+      <h1 class="word-wrap">
+        <?= ucfirst($job->owner()->_html->displayName(false)).' successfully outsourced their '. $this->job->category()->name.' project, <span>"'.ucwords($job->_html->title).'"</span>, on HiretheWorld:' ?>
+      </h1>
+    <? } else { ?>
+      <h1 class="word-wrap"><?= $job->_html->title ?></h1>
+      <div class = "span-20">Posted by:
+        <span itemprop="performers" itemscope="itemscope" itemType="http://schema.org/Person">
+          <a itemprop="url" rel="author" href="<?= profileLink($job->owner()) ?>">
+            <span itemprop="name"><?= $job->owner()->_html->displayName() ?></span></a>
+        </span>
+        <? if( $this->auth_user->canMessage($job->owner()) ): ?>
+         ( <a href="#" id="send-message">Send Message</a> )
+        <? endif ?>
+         &nbsp; in &nbsp;
+         <?= $breadcrumbStr ?>
+      </div>
+      <? }
+    ?>
     <span class="<?= $job->getStatusIcon() ?> icon-right status right">
     <? if( $job->is('pending') ): ?>
       <a href="#" class="pending-project">Project Posting is <?= $job->status() ?></a>
-      <div class = "prepend-small span-6 hidden pending-content"> Your project posting is currently being reviewed to ensure it meets our <a href="http://hiretheworld.zendesk.com/entries/20704772-the-job-moderation-process" target="HiretheWorld Help Centre">quality standards</a>. Once your project has been approved, it will appear on the <a href=<?= site_url('browse/OPEN') ?> target="_blank">Find Work</a> page. Should your project require any changes before being approved, we'll contact you.</div>
-    <? else: ?>
+      <div class = "prepend-small span-6 hidden pending-content"> Your project posting is currently being reviewed to ensure it meets our <a href="http://hiretheworld.zendesk.com/entries/20704772-the-job-moderation-process" target="HiretheWorld Help Centre">quality standards</a>. Once your project has been approved, it will appear on the <a href=<?= site_url('browse/projects/OPEN') ?> target="_blank">Find Design Work</a> page. Should your project require any changes before being approved, we'll contact you.</div>
+    <? elseif( $this->auth_user->loggedIn() ) : ?>
       Project Posting is <?= $job->status();?>
     <?endif?>
     </span>
   </div>
+
+  <?
+    if($show_mkt):
+      $this->load->view('jobs/mkt');
+    endif
+  ?>
 
   <? if ($job->deleted): ?>
   <div class="span-17">
@@ -69,17 +86,27 @@
 
   <? // STATUS-BAR ?>
   <div id="status-bar"  class="frame toolbar grey span-24 append-bottom">
+    <div class="disabled-edit-help hidden">We are currently transitioning to offering design related projects only, if you need to edit this posting, please <a href="<?=site_url('contact-us')?>">contact us</a>!</div>
     <? if( $this->auth_user->owns($job) ): ?>
       <ul class="links right">
         <? if( $job->is('draft') ): ?>
-          <li><a href="<?= site_url('freelance/jobs/edit/'.$job->id) ?>" class="icon-edit">Edit Project</a></li>
+          <li><a href="<?= $job->category_id == 25 ? site_url('freelance/jobs/edit/'.$job->id) : '#' ?>" class="icon-edit<?= $job->category_id == 25 ? '' : ' disabled-edit' ?>">Edit Project</a></li>
           <li><a href="<?= site_url('freelance/jobs/delete/'.$job->id) ?>" class="icon-delete">Delete</a></li>
         <? elseif( $job->is('open') or $job->is('pending') ): ?>
-          <li><a href="<?= site_url('freelance/jobs/edit/'.$job->id) ?>" class="icon-edit">Edit Project</a></li>
+          <li><a href="<?= $job->category_id == 25 ? site_url('freelance/jobs/edit/'.$job->id) : '#' ?>" class="icon-edit<?= $job->category_id == 25 ? '' : ' disabled-edit' ?>">Edit Project</a></li>
+
+          <?  $budgetType = $job->budgetType();
+              if( $budgetType['name'] == 'Highlighted' ):
+                $locked = 'locked';
+                $title = 'You cannot make a highlighted design project private.';
+              else:
+                $locked = 'unlocked';
+                $title = '';
+              endif ?>
           <? if( $job->private ): ?>
-          <li><a href="<?= site_url('freelance/jobs/changeVisibility/'.$job->id) ?>" class="icon-unlock">Make Public</a></li>
+          <li><a href="<?= site_url('freelance/jobs/changeVisibility/'.$job->id) ?>" title="<?= $title ?>" class="icon-unlock <?= $locked ?>">Make Public</a></li>
           <? else: ?>
-          <li><a href="<?= site_url('freelance/jobs/changeVisibility/'.$job->id) ?>" class="icon-lock">Make Private</a></li>
+          <li><a href="<?= site_url('freelance/jobs/changeVisibility/'.$job->id) ?>" title="<?= $title ?>" class="icon-lock <?= $locked ?>">Make Private</a></li>
           <? endif ?>
         <? endif ?>
         <? if( !$job->is('closed') ): ?>
@@ -101,7 +128,13 @@
       </thead>
       <tbody>
         <tr>
-          <td><?= $job->terms() ?></td>
+          <td>
+            <? if( $job->budget == null ) : ?>
+              Flexible <span class="budget-small"><?= $job->terms(false) ?></span>
+            <? else : ?>
+              <?= $job->terms() ?>
+            <? endif ?>
+          </td>
           <td><?= $job->numberOfCandidates('active') ?></td>
           <td class = "last-child">
           <?= date('M d, Y', strtotime($job->publish_date)) ?>
@@ -129,15 +162,9 @@
   <? endif ?>
 
   <?
-    if( !$job->has('sej') and !$job->private )
-    {
-      $data['assets']['share_ref'] = 'project-description';
-      $data['assets']['share_link'] = share_url( $job );
-      $this->session->set_userdata('social_ref', 'project-description');
-      $this->load->view('includes/social-widgets/social-widget-vert', $data);
-    }
+    $data['job'] = $job;
+    $this->load->view('jobs/social-bar', $data);
   ?>
-
   <? // SUBNAVIGATION ?>
 <? if( $this->auth_user->owns($job) or ($this->auth_user->hasApplied($job) and !isset($this->applying)) ): ?>
   <ul id="tabs" class="buttons dark-grey">
@@ -157,12 +184,16 @@
   </ul>
 
   <? if( $this->auth_user->owns($job) ): ?>
-    <a href = "<?= site_url('contractors/browse-by-category/categories/'.$job->subcategory()->category()->id) ?>" class = "action-tab invite'?>">Invite Freelancers</a>
+    <?=form_open('browse/people/'.$job->category()->category_url.'/') ?>
+      <?= form_hidden('invite',true) ?>
+      <?= form_hidden('skills',json_encode($job->browseSkills())) ?>
+      <a href = "#" class = "action-tab invite">Invite Designers</a>
+    <?=form_close() ?>
   <? endif ?>
 
 <? elseif( !isset($this->applying) and $this->job->allowApplication($this->auth_user) ): ?>
   <a class="action-tab first" href="<?= site_url('freelance/applications/create/'.$job->id) ?>">Apply to this Project</a>
-  <a class="action link small" href="<?= site_url('freelance/jobs/create') ?>">Post Your Own Project</a>
+  <a class="action link small" href="<?= site_url('start-a-design-project') ?>">Post Your Own Design Project</a>
 <? endif ?>
 
 <? if( !isset($this->applying) and $job->candidate($this->auth_user)->allowWithdraw() ): ?>

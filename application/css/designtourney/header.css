@@ -14,7 +14,7 @@
   margin: 10px 0;
 }
 
-#vote.locked
+a.locked
 {
   zoom: 1;
   filter: alpha(opacity=50);

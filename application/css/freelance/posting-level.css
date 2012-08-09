@@ -10,7 +10,7 @@ ul#posting-levels li#basic,
 ul#posting-levels li#verified,
 ul#posting-levels li#highlighted {
   margin-right: 5px;
-  box-shadow: -3px 3px 5px #ccc;
+  box-shadow: 3px 3px 5px #ccc;
 }
 
 div.posting-type {
@@ -40,6 +40,7 @@ div.posting-level-top p.fine-print {
   font-size: 12px;
   margin: 0;
   padding: 0;
+  color: #fff;
 }
 
 div.posting-level-bottom {
@@ -90,7 +91,14 @@ div.span-12 {
 #post-a-job .skills-dropdown
 {
   width: 420px;
+}
 
+#post-a-job .smalltext
+{
+  font-size: 10px;
+  line-height: 12px;
+  padding-left: 10px;
+  padding-right: 10px;
 }
 
 #skills_chzn .chzn-choices

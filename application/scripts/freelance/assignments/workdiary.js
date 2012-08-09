@@ -55,6 +55,7 @@ function fetchWorkdiary(id, start_date, time_scale, clear, options, callback, ke
         }
 
         addSliders();
+        setupFancyBox();
       }
       else
       {
@@ -101,6 +102,7 @@ function fetchWorkdiary(id, start_date, time_scale, clear, options, callback, ke
     error: function(a,b,c)
     {
       loading = false;
+      $('#update-loading').hide();
     },
     dataType: 'json'
   });
@@ -125,6 +127,19 @@ function addSliders()
       }
     });
   });
+}
+
+function setupFancyBox()
+{
+  $("a[rel=timeline]").fancybox(
+  {
+    'titlePosition' : 'over',
+    'centerOnScroll' : true,
+    'titleFormat' : function(title, currentArray, currentIndex, currentOpts) 
+    {
+      return '<span id="fancybox-title-over"><strong>' + title + '</strong></span>';
+    }
+  }); 
 }
 
 function getNextMonth(date)
@@ -311,9 +326,11 @@ $(function()
     var updates_div = $(this).parents('#updates');
     var form = $(this).siblings('.action-form');
 
+    $('#update-loading').show();
+
     $.ajax(
     {
-      url: base_url + 'freelance/assignments/deleteUpdate/' + assignment_id + '/true',
+      url: base_url + 'freelance/assignments/deleteUpdate/' + assignment_id + '/true/',
       data: form.serialize(),
       type: 'post',
       dataType: 'json',
@@ -330,12 +347,18 @@ $(function()
             prev.hide();
           }
 
+          $('#update-loading').hide();
+
           update.fadeOut('fast', function()
           {
             //update the scrollbar
             updates_div.update();
           });
         }
+      },
+      error: function(a,b,c)
+      {
+        $('#update-loading').hide();
       }
     });
   });
@@ -377,7 +400,7 @@ $(function()
 
     $.ajax(
     {
-      url: base_url + 'freelance/assignments/editUpdate/' + assignment_id + '/true',
+      url: base_url + 'freelance/assignments/editUpdate/' + assignment_id + '/true/',
       data: form.serialize(),
       type: 'post',
       dataType: 'json',
@@ -435,7 +458,7 @@ $(function()
 
     $.ajax(
     {
-      url: base_url + 'freelance/assignments/sendUpdate/' + assignment_id + '/true',
+      url: base_url + 'freelance/assignments/sendUpdate/' + assignment_id + '/true/',
       data: form.serialize(),
       type: 'post',
       dataType: 'json',
@@ -511,6 +534,7 @@ $(function()
     if($(this).html() == 'expand')
     {
       $(this).html('collapse').addClass('collapse').removeClass('expand');
+      
       interval_div.find('.update-total-time').hide();
       interval_div.find('.update-single-time').show();
 
@@ -520,6 +544,8 @@ $(function()
 
       update_div.find('.start-time').hide();
       update_div.find('.update-time').show();
+
+      update_div.find('.batch-screenshot').addClass('expanded');
 
       // It is expanded don't update the whole batch
       update_div.find('input[name="batch_update"]').val('0');
@@ -534,6 +560,7 @@ $(function()
       update_div.find('.update-count').fadeIn('fast');
       update_div.find('.start-time').show();
       update_div.find('.update-time').hide();
+      update_div.find('.batch-screenshot').removeClass('expanded');
 
       // In collapse mode update the whole batch
       update_div.find('input[name="batch_update"]').val('1');
@@ -556,6 +583,17 @@ $(function()
     $(this).find('.update-number').stop(true, true).fadeOut('fast');
   });
 
+  $('.batch-screenshot').live('click', function(ev)
+  {
+    if( !$(this).hasClass('expanded') )
+    {
+      // Click on the exapnd button
+      ev.preventDefault();
+      $.fancybox.cancel();
+      
+      $(this).parents('.parent').find('.open-close-btn').click();
+    }
+  });
 
   $('.HTW-scroll').htwScroll().change(function(ev, y)
   {
@@ -581,4 +619,5 @@ $(function()
 
   // Get current updates
   fetchWorkdiary(assignment_id, current_date, current_scale, true);
+
 });

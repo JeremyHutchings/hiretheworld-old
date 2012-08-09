@@ -46,6 +46,7 @@ class SocialClick extends BaseModel
     array('id'=>5, 'code'=>'bl', 'name'=>'blog article', 'ref'=>array('single-article', 'article-list')),
     array('id'=>6, 'code'=>'rf', 'name'=>'referrals', 'ref'=>array('invite-your-friends')),
     array('id'=>7, 'code'=>'dj', 'name'=>'design jury', 'ref'=>array('graphic-design-jury')),
+    array('id'=>8, 'code'=>'dg', 'name'=>'design gallery', 'ref'=>array('design-examples')),
   );
 
   // Any NON-DB Attribute MUST start with _
@@ -167,6 +168,10 @@ class SocialClick extends BaseModel
           $obj = array('user' => $ci->auth_user, 'source_id' => $ci->auth_user->id);
         }
       break;
+      case 'dg':
+        $receiver->id = 0;
+        $obj = array('user' => $receiver, 'source_id' => null);
+      break;
     }
 
     $cache_url = $url;
@@ -245,6 +250,10 @@ class SocialClick extends BaseModel
     {
       return self::getPage('rf');
     }
+    elseif( preg_match('/.*\/graphic-design\/examples\/.*\/?$/', $url, $matches) )
+    {
+      return self::getPage('dg');
+    }
     return false;
 
   }
@@ -289,7 +298,7 @@ class SocialClick extends BaseModel
   */
   public static function clicks( $params = null )
   {
-    $ci = & get_instance();
+    $ci = &get_instance();
     if( array_key_exists('by_page', $params) )
       return $ci->db
               ->select('count(*) as clicks, social_clicks.page')
@@ -299,6 +308,15 @@ class SocialClick extends BaseModel
               ->order_by('clicks DESC')
               ->get('social_clicks')
               ->result();
+
+    if( array_key_exists('start_date', $params) )
+    {
+      $ci->db->where('created >=', $params['start_date']);
+    }
+    if( array_key_exists('group_by_network', $params) )
+    {
+      $ci->db->group_by('type');
+    }
     if( array_key_exists('clicker_id', $params) )
     {
       if( $params['clicker_id'] == 'logged_out')
@@ -371,7 +389,7 @@ class SocialClick extends BaseModel
   */
   public function totals( $type, $params = null )
   {
-    $ci = & get_instance();
+    $ci = &get_instance();
     if( $type == 'clickers' )
     {
       if( !empty($params['page']) )

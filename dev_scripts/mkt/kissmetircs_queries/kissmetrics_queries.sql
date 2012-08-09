@@ -11,7 +11,8 @@ user_name AS KM_PERSON,
 unix_timestamp(convert_tz(registration_date, 'America/Vancouver', 'UTC')) AS KM_TIME
 FROM users
 WHERE
-id > $KM_LAST_RAN_FOR_THIS_QUERY
+-- id > $KM_LAST_RAN_FOR_THIS_QUERY AND
+users.exclude_from_analytics = 0
 ;
 
 -- Event Name: Employer or Freelancer Chosen
@@ -263,7 +264,8 @@ select KM_LAST_RAN, KM_PERSON, `Is Employer`, KM_TIME from
   WHERE
   users.exclude_from_analytics = 0 AND
   -- system_log.id > $KM_LAST_RAN_FOR_THIS_QUERY AND
-  system_log.object_type = 2 AND system_log.message_type = 109
+  system_log.object_type = 2 AND system_log.message_type = 10
+  GROUP BY dt_projects.id
 ) as a
 ;
 
@@ -291,12 +293,12 @@ FROM system_log
 inner join fr_jobs on system_log.object_key = fr_jobs.id
 inner join users on fr_jobs.owner_id = users.id
 WHERE
-users.exclude_from_analytics = 0 AND
 system_log.id > $KM_LAST_RAN_FOR_THIS_QUERY AND
+users.exclude_from_analytics = 0 AND
 system_log.object_type = 3 AND system_log.message_type = 62
 ;
 
--- Event Name: Job Into Moderation
+-- Event Name: Job into Moderation
 
 SELECT
 system_log.id AS KM_LAST_RAN,
@@ -313,7 +315,8 @@ CASE fr_jobs.type
   WHEN 'h' THEN 'Hourly'
   WHEN 'p' THEN 'Per Unit'
   ELSE 'Unknown'
-END as 'Payment Type'
+END as 'Payment Type',
+fr_jobs.id as 'fr_jobs.id'
 FROM system_log
 inner join fr_jobs on system_log.object_key = fr_jobs.id
 inner join users on fr_jobs.owner_id = users.id
@@ -321,8 +324,8 @@ inner join skills_and_subcategories on fr_jobs.subcategory_id = skills_and_subca
 inner join categories on skills_and_subcategories.category_id = categories.id
 inner join budget_types on fr_jobs.budget_type_id = budget_types.id
 WHERE
+-- system_log.id > $KM_LAST_RAN_FOR_THIS_QUERY AND
 users.exclude_from_analytics = 0 AND
-system_log.id > $KM_LAST_RAN_FOR_THIS_QUERY AND
 system_log.object_type = 3 AND system_log.message_type = 60
 ;
 
@@ -343,17 +346,21 @@ CASE fr_jobs.type
   WHEN 'h' THEN 'Hourly'
   WHEN 'p' THEN 'Per Unit'
   ELSE 'Unknown'
-END as 'Payment Type'
+END as 'Payment Type',
+fr_jobs.id as 'fr_jobs.id'
 FROM system_log
 inner join fr_jobs on system_log.object_key = fr_jobs.id
 inner join users on fr_jobs.owner_id = users.id
+inner join skills_and_subcategories on fr_jobs.subcategory_id = skills_and_subcategories.id and skills_and_subcategories.is_subcategory = 1
+inner join categories on skills_and_subcategories.category_id = categories.id
+inner join budget_types on fr_jobs.budget_type_id = budget_types.id
 WHERE
+-- system_log.id > $KM_LAST_RAN_FOR_THIS_QUERY AND
 users.exclude_from_analytics = 0 AND
-system_log.id > $KM_LAST_RAN_FOR_THIS_QUERY AND
 system_log.object_type = 3 AND system_log.message_type = 61
 ;
 
--- Job Posting going Live on Site
+-- Event Name: Job Posting went Live
 
 SELECT
 system_log.id AS KM_LAST_RAN,
@@ -370,13 +377,17 @@ CASE fr_jobs.type
   WHEN 'h' THEN 'Hourly'
   WHEN 'p' THEN 'Per Unit'
   ELSE 'Unknown'
-END as 'Payment Type'
+END as 'Payment Type',
+fr_jobs.id as 'fr_jobs.id'
 FROM system_log
 inner join fr_jobs on system_log.object_key = fr_jobs.id
 inner join users on fr_jobs.owner_id = users.id
+inner join skills_and_subcategories on fr_jobs.subcategory_id = skills_and_subcategories.id and skills_and_subcategories.is_subcategory = 1
+inner join categories on skills_and_subcategories.category_id = categories.id
+inner join budget_types on fr_jobs.budget_type_id = budget_types.id
 WHERE
+-- system_log.id > $KM_LAST_RAN_FOR_THIS_QUERY AND
 users.exclude_from_analytics = 0 AND
-system_log.id > $KM_LAST_RAN_FOR_THIS_QUERY AND
 system_log.message_type = 3001
 ;
 
@@ -453,8 +464,9 @@ inner join users on dt_projects.owner_id = users.id
 inner join dt_project_types on dt_projects.project_type_id = dt_project_types.id
 WHERE
 users.exclude_from_analytics = 0 AND
-system_log.id > $KM_LAST_RAN_FOR_THIS_QUERY AND
+-- system_log.id > $KM_LAST_RAN_FOR_THIS_QUERY AND
 system_log.object_type = 2 AND system_log.message_type = 10
+GROUP BY dt_projects.id
 ;
 
 -- Event Name: Message Sent During Negotiation
@@ -541,8 +553,8 @@ inner join fr_assignments on system_log.object_key = fr_assignments.id
 inner join fr_candidates on fr_assignments.application_id = fr_candidates.id
 inner join users on fr_candidates.provider_id = users.id
 WHERE
-users.exclude_from_analytics = 0 AND
 system_log.id > $KM_LAST_RAN_FOR_THIS_QUERY AND
+users.exclude_from_analytics = 0 AND
 system_log.message_type = 31180
 ;
 
@@ -555,8 +567,8 @@ unix_timestamp(convert_tz(system_log.`modified`, 'America/Vancouver', 'UTC')) AS
 FROM system_log
 inner join users on system_log.object_key = users.id
 WHERE
-users.exclude_from_analytics = 0 AND
 system_log.id > $KM_LAST_RAN_FOR_THIS_QUERY AND
+users.exclude_from_analytics = 0 AND
 system_log.message_type = 12067
 ;
 
@@ -569,8 +581,8 @@ unix_timestamp(convert_tz(system_log.`modified`, 'America/Vancouver', 'UTC')) AS
 FROM system_log
 inner join users on system_log.object_key = users.id
 WHERE
-users.exclude_from_analytics = 0 AND
 system_log.id > $KM_LAST_RAN_FOR_THIS_QUERY AND
+users.exclude_from_analytics = 0 AND
 system_log.message_type = 12301
 ;
 
@@ -583,13 +595,40 @@ unix_timestamp(convert_tz(system_log.`modified`, 'America/Vancouver', 'UTC')) AS
 FROM system_log
 inner join users on system_log.object_key = users.id
 WHERE
-users.exclude_from_analytics = 0 AND
 system_log.id > $KM_LAST_RAN_FOR_THIS_QUERY AND
+users.exclude_from_analytics = 0 AND
 system_log.message_type = 12300
 ;
 
 
+-- Event Name: Campaign Code
+SELECT
+users_campaigns.id AS KM_LAST_RAN,
+users.user_name AS KM_PERSON,
+campaigns.code AS Campaign,
+unix_timestamp(convert_tz(users_campaigns.date_added, 'America/Vancouver', 'UTC')) AS KM_TIME
+FROM users_campaigns
+inner join users on users_campaigns.user_id = users.id
+inner join campaigns on users_campaigns.campaign_id = campaigns.id
+WHERE
+-- users_campaigns.id > $KM_LAST_RAN_FOR_THIS_QUERY AND
+users.exclude_from_analytics = 0
+;
 
+-- Event Name: Campaign Code: Wordpress
+SELECT
+users_campaigns.id AS KM_LAST_RAN,
+users.user_name AS KM_PERSON,
+campaigns.code AS Campaign,
+unix_timestamp(convert_tz(users_campaigns.date_added, 'America/Vancouver', 'UTC')) AS KM_TIME
+FROM users_campaigns
+inner join users on users_campaigns.user_id = users.id
+inner join campaigns on users_campaigns.campaign_id = campaigns.id
+WHERE
+-- users_campaigns.id > $KM_LAST_RAN_FOR_THIS_QUERY AND
+campaigns.code = 'word' AND
+users.exclude_from_analytics = 0
+;
 
 /*
 
@@ -600,13 +639,14 @@ system_log.message_type = 12300
 -- Event Name: Chose their Destiny
 
 -- Doing one of these three things makes you 'Activated'
-select KM_LAST_RAN, KM_PERSON, KM_TIME from
+select KM_LAST_RAN, KM_PERSON, KM_TIME, Destiny from
 (
 -- Choosing to be an employer (Starting a job or contest)
 SELECT
 system_log.id AS KM_LAST_RAN,
 users.user_name AS KM_PERSON,
-unix_timestamp(convert_tz(system_log.`modified`, 'America/Vancouver', 'UTC')) AS KM_TIME
+unix_timestamp(convert_tz(system_log.`modified`, 'America/Vancouver', 'UTC')) AS KM_TIME,
+'Employer' as Destiny
 FROM system_log
 inner join fr_jobs on system_log.object_key = fr_jobs.id
 inner join users on fr_jobs.owner_id = users.id
@@ -620,14 +660,16 @@ UNION ALL
 SELECT
 system_log.id AS KM_LAST_RAN,
 users.user_name AS KM_PERSON,
-unix_timestamp(convert_tz(system_log.`modified`, 'America/Vancouver', 'UTC')) AS KM_TIME
+unix_timestamp(convert_tz(system_log.`modified`, 'America/Vancouver', 'UTC')) AS KM_TIME,
+'Employer' as Destiny
 FROM system_log
 inner join dt_projects on system_log.object_key = dt_projects.id
 inner join users on dt_projects.owner_id = users.id
 WHERE
 -- system_log.id > $KM_LAST_RAN_FOR_THIS_QUERY AND
 users.exclude_from_analytics = 0 AND
-system_log.object_type = 2 AND system_log.message_type = 109
+system_log.object_type = 2 AND system_log.message_type = 10
+GROUP BY dt_projects.id
 
 UNION ALL
 
@@ -635,7 +677,8 @@ UNION ALL
 SELECT
 system_log.id AS KM_LAST_RAN,
 users.user_name AS KM_PERSON,
-unix_timestamp(convert_tz(system_log.`modified`, 'America/Vancouver', 'UTC')) AS KM_TIME
+unix_timestamp(convert_tz(system_log.`modified`, 'America/Vancouver', 'UTC')) AS KM_TIME,
+'Freelancer' as Destiny
 FROM system_log
 inner join users on system_log.object_key = users.id
 WHERE
@@ -774,7 +817,7 @@ WHERE
 -- social_clicks.id > $KM_LAST_RAN_FOR_THIS_QUERY AND
 users.exclude_from_analytics = 0 AND
 social_clicks.deleted = 0 AND
-clicker_id is not null AND
+social_clicks.clicker_id is not null AND
 social_clicks.type = 3
 ;
 

@@ -1,206 +1,134 @@
-#content td, th
-{
-  border: 1px solid !important;
+#browse h1 {
+	color: 
+	black;
+	font: bold 24px/30px Arial;
+	font-size: 18pt;
+	margin: 0 0 10px 15px;
 }
 
-#content table th
-{
-  background: #d6f0fb !important;
-  color: #000000 !important;
-  font-weight: bold !important;
-}
-#content table
-{
-  border-collapse:collapse !important;
-}
-#browse h1,
-#browse-contractor-header h1 a
-{
-  text-decoration:none;
-  font-size: 24px;
-  font-weight: bold;
-  color: #000;
-}
-#browse-contractor-header h1 a:hover
-{
-  text-decoration:underline;
-}
-#content h3 a
-{
-  text-decoration:none !important;
-  color: #000 !important;
-}
-#content h3 a:hover
-{
-  text-decoration:underline !important;
-}
-#content .tooltip
-{
-  display:none;
-  background: #d6f0fb !important;
-  border: 1px #000000 solid !important;
-  opacity: 0.9 !important;
-  padding: 5px !important;
-}
-#filter .portalContent {
-  text-align: left;
-}
-#content .invite-header
-{
-  font-weight: bold;
-  background: #FECC34;
-  font-size: 20px;
-  border: 1px solid #FECC34;
-  border-top-left-radius: 6px;
-  border-top-right-radius: 6px;
-  -moz-border-radius-topleft: 6px;
-  -moz-border-radius-topright: 6px;
-  width: 668px;
+#browse .portalContent .filters .filterHead {
+	font: bold 18px/30px Arial;
+	color:black;
+	margin: 0;
+	background: url('/application/images/navigation/nav-profile-active.png') right center no-repeat;
+	cursor: pointer;
 }
 
-#content .invite-box
-{
-  border-bottom-left-radius: 6px;
-  border-bottom-right-radius: 6px;
-  -moz-border-radius-bottomleft: 6px;
-  -moz-border-radius-bottomright: 6px;
-  background-color: #FEF99C;
-  border: 1px solid #FCDF3A;
-  color: #222222 !important;
-  width: 668px;
+#browse .portalContent .filters .filterHead.up {
+  background: url('/application/images/navigation/nav-profile-active-up.png') right no-repeat;
 }
 
-#content input[name='search']
-{
+#browse .portalContent {
+	padding-bottom: 0;
+}
+
+#browse .portalHeader {
+	background: #E5E6E6;
+}
+
+#browse .portalHeader h3 {
+	color: black;
+	font: bold 24px/30px Arial;
+	font-size: 13pt;
+	margin: 0 0 10px 15px;
+}
+
+#browse .portalContent .filters h3 {
+	font: bold 14px/28px Arial;
+	margin: 0;
+}
+
+#browse .stars {
+	float:right;
+	padding-top: 7px;
+}
+
+#browse .filter {
+	margin-bottom:20px;
+	padding-top: 0;
+}
+
+#browse div.slider {
+	margin:10px;
+}
+
+#browse .skills-select {
+	margin-left:20px;
+}
+
+#browse label.category-label {
+	font-weight: normal;
+}
+
+#browse .pagination {
+	margin-bottom: 10px;
+}
+
+#browse .cta-widget img.avatar {
+  float: left;
+  border: 1px solid #ccc;
   padding: 4px;
+  margin: 0 1em 0 0;
+
+  -webkit-box-shadow: 3px 3px 8px rgba(50, 50, 50, 0.36);
+  -moz-box-shadow:    3px 3px 8px rgba(50, 50, 50, 0.36);
+  box-shadow:         3px 3px 8px rgba(50, 50, 50, 0.36);
 }
 
-#content .provider-result-box-top-content
-{
-  padding: 1em;
-  width: 100%;
+#browse .cta-widget p {
+  font-size: 1.3em;
+  margin-bottom: 0;
+  line-height: 18px;
 }
 
-#content .provider-result-box-top-content .header-lg a {
-  font-size: 24px;
-  text-decoration: none;
+#browse .cta-widget h4 {
+  font-size: 1.9em;
+  margin: 0 auto 0.5em auto;
+  font-weight: normal;
+  /*text-align: center;*/
+}
+#content .cta-widget .button-container {
+  margin: 1em auto;
 }
 
-/* mini success feedback box when employer has invited freelancer to a job */
-
-#content .invited-message-box
-{
-  background-color: #DBFFB5;
-  border: 1px solid #40B740;
-  margin-top: 18px;
-  padding: 0.5em;
-  float: right;
-  position: relative;
-  left: -40px;
+#browse .cta-widget .divider {
+  line-height: 150px;
+  border-left: 1px solid #ccc;
 }
 
-#content .invited-x
-{
-  position: relative;
-  float: right;
-  font-family: sans-serif;
-  font-weight: bolder;
-  padding: 1px 4px 1px 5px;
-  text-decoration: none;
-}
+#browse .cta-widget .divider span {
+  background-color: #f5f7f6;
+  margin-left: -1.5em;
+  padding: 0.5em 1em;
 
-#content .invited-x:hover
-{
-  background-color: #FFFFFF;
-  border: inherit;
-  padding: 0px 3px 0px 4px;
-}
-
-/* size of 10.5 is needed; if the next job title is longer than the previous, it will wrap incorrectly */
-#invited-x-text
-{
-  color: #40B740;
-  font-size: 10.5px;
-}
-
-#content .invTxt
-{
-  width: 260px;
-  height: 160px;
-  font: 13px Arial, Helvetica, sans-serif;
-  padding: 3px;
-}
-
-#content .charRemaining {
-  font: 11px Arial, Helvetica, sans-serif;
-  color: #484848;
-}
-
-#content img.profile_avatar{
-  min-height: 80px;
-  max-height: 80px;
-  min-width: 80px;
-  max-width: 80px;
-}
-
-.badge
-{
-  position: relative;
-  z-index: 10;
-  left: 65px;
-  top: -25px;
-}
-
-#content .provider-result-box-top-content .facts span {
-  line-height: 11px;
-  color: #666;
-  display: block;
-  float: left;
-  margin-top: 5px;
-  margin-right: 6px;
-  padding-right: 6px;
-  border-right: 1px #666 solid;
-}
-
-#content .provider-result-box-top-content .facts span.star-rating {
-  margin-top: 4px;
-  border: none;
-  padding-right: 0;
-}
-#content .provider-result-box-top-content .facts span.portfolio-link {
+  font-size: 2em;
+  color: #ccc;
+  font-family: 'Gochi Hand', cursive;
   font-weight: bold;
-  padding-right: 0;
-  border: none;
-}
-#content .provider-result-box-top-content a.more-link {
-  text-decoration: none;
-}
-#content .provider-result-box-top-content a.more-link:hover {
-  text-decoration: underline;
-}
-#content .provider-result-box-top-content #featured-skills-container strong {
-  float: left;
-  line-height: 25px;
-  padding-right: 10px;
-}
-#content #featured-skills-container {
-  margin-top: 10px;
-  clear: left;
-}
-#content .provider-result-box-top-content span.already-invited {
-  font-weight:bold;
-  font-size: 12px;
-  line-height: 36px;
-}
-#content .provider-result-box.related {
-  background-color: #E7EAFA;
 }
 
-#content .fb_edge_comment_widget {
-  display: none !important;
+#browse .search-box {
+  padding: 10px 0 10px 10px;
+  background: #DAECF7;
+  margin-bottom: 10px;
 }
-#browse-contractor-header input[type="checkbox"] + label, input[type="radio"] + label
-{
-  display:inline;
-  word-wrap: break-word;
+
+#browse .search-box #search-top {
+  width: 450px;
+  margin-right: 10px;
+}
+
+#browse .search-box p {
+  margin-bottom: 0;
+  font-size: 18px;
+}
+
+#browse .search-box label {
+  font-weight: normal;
+  color: #8A8A8A;
+}
+
+#browse .search-box .action {
+    padding: 3px 50px;
+	
 }

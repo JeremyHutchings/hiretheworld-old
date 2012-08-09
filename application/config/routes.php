@@ -1,4 +1,4 @@
-<?php  if ( ! defined('BASEPATH')) exit('No direct script access allowed');
+<?php if (!defined('BASEPATH')) exit('No direct script access allowed');
 /*
 | -------------------------------------------------------------------------
 | URI ROUTING
@@ -49,8 +49,13 @@ $route['users/login/process'] = "users/processLogin";
 $route['notification/(:num)'] = "notifications/read/$1";
 
 $route['start-a-contest'] = "home/startContest";
+$route['start-a-design-project'] = 'freelance/jobs/startProject';
 
 $route['browse'] = "projects/browse";
+$route['browse/projects'] = 'projects/newBrowse';
+$route['browse/projects/(:any)'] = 'projects/newBrowse/$1';
+$route['browse/people'] = 'users/browse';
+$route['browse/people/(:any)'] = 'users/browse/$1';
 $route['browse/(:any)'] = "projects/browse/$1";
 
 $route['feed/(:any)'] = "projects/feed/$1";
@@ -83,7 +88,9 @@ $route['profile/privateProfile'] = 'users/privateProfile';
 //$route['contractors/browse-by-category'] = 'users/browseCategories';
 $route['contractors/browse-by-category'] = 'users/browse';
 $route['contractors/browse-by-category/search'] = 'users/browse/search';
+$route['contractors/browse-by-category/(:any)'] = 'users/browse/';
 $route['contractors/browse-by-category/(:any)/(:num)'] = 'users/browse/$1/$2';
+$route['contractors/browse-by-category/(:any)/(:num)/(:num)'] = 'users/browse/$1/$2';
 $route['contractors/search/(:any)/(:num)'] = 'users/searchContractors/$1/$2';
 $route['contractors/search'] = 'users/searchContractors';
 
@@ -95,6 +102,10 @@ $route['freelance/jobs/browse-by-category/(:any)/(:num)'] = 'freelance/jobs/brow
 $route['freelance/jobs/browse-by-category'] = 'freelance/jobs/browseCategories';
 $route['freelance/jobs/view-candidate/(:num)/(:num)'] = 'freelance/jobs/viewCandidate/$1/$2';
 $route['freelance/workroom/(:num)/(:any)'] = 'freelance/assignments/view/$1/$2';
+
+$route['freelance/projects/new'] = 'freelance/jobs/new_job';
+$route['freelance/projects/new/(:any)'] = 'freelance/jobs/new_job/$1';
+$route['freelance/projects/new/(:any)/(:any)'] = 'freelance/jobs/new_job/$1/$2';
 
 $route['idea-contests/(:num)'] = "idea-contests/projects/viewEntries/$1";
 $route['idea-contests/entries/rate/(:num)'] = "idea-contests/projects/viewEntries/$1/";
@@ -155,7 +166,10 @@ $route['freelance/related/(:any)'] = "scalable_content/createPage/keyword/$1";
 $route['freelancers/(:any)'] = "scalable_content/createPage/niche/$1";
 $route['skills'] = "scalable_content";
 
+$route['design-contests/(:any)'] = "scalable_content/contestPage/$1";
+
 $route['referrals/(:num)/(:any)'] = 'referrals/referralLink/$1/$2';
+$route['design/(:any)'] = 'landing_pages/view/$1';
 
 // insert extra routes
 global $EXTRA_ROUTES;

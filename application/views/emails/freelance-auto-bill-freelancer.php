@@ -1,5 +1,5 @@
 <p>
-Hi, <?= $assignment->provider()->displayName() ?>
+Hi, <?= $assignment->provider()->displayName(true, false) ?>
 <p>
 <p>
 The review period for job "<?= $assignment->job()->_html->title ?>" has started.

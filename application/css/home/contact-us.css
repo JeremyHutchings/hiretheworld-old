@@ -101,7 +101,7 @@ label[for="email_address"] {
   padding-top: 8px;
 }
 
-#contact-us footer.powered_by
+#contact-us div.powered_by
 {
   margin-left: 50px;
   padding-bottom: 10px;
@@ -109,7 +109,7 @@ label[for="email_address"] {
   color: #ADADAD;
 }
 
-#contact-us footer.powered_by a, #contact-us footer.powered_by a:visited
+#contact-us div.powered_by a, #contact-us div.powered_by a:visited
 {
   text-decoration: none;
   color: #ADADAD;

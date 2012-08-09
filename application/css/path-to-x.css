@@ -245,7 +245,6 @@
 }
 #post-a-job #job-desc #consider-contest {
   position: relative;
-  display:none;
   margin-left: 10px;
 }
 #post-a-job #job-desc #consider-contest img {
@@ -353,6 +352,13 @@
   line-height: 12px;
 }
 
+#post-a-job div#advanced_options .workload_hours
+{
+  width: 25px;
+  margin: 0 5px;
+}
+
+
 #post-a-job div#job_types label.hint {
   margin: 0 0 0 30px;
   line-height: 1.5em;
@@ -362,6 +368,11 @@
   margin: 12px 0 0 0;
   font-weight: normal;
   display: block;
+}
+
+#post-a-job div#job_types label.radio{
+  margin-left: 0;
+  font-weight: normal;
 }
 
 #post-a-job div#job_types span.dollar,

@@ -120,7 +120,7 @@ $(function(){
         },
         Ok: function() {
           $.getJSON(
-            $('#base_url').val() + 'projects/deleteFilter', {
+            $('#base_url').val() + 'projects/deleteFilter/', {
               id: id
             },
             function(data) {
@@ -200,7 +200,7 @@ $(function(){
     var input = $('#user-filters-rename input[type=text]');
 
     if ( form.valid() ) {
-      $.getJSON($('#base_url').val() + 'projects/renameFilter', {
+      $.getJSON($('#base_url').val() + 'projects/renameFilter/', {
         id: id,
         name: input.val()
       },
@@ -315,8 +315,11 @@ $(function(){
     $(this).toggleClass('up');
   });
 
-  $('#budget-range').data('updateUi', function() {
-    var ui = { values : $('#budget-range').slider('values') };
+  $('#budget-range').data('updateUi', function(ui) {
+    
+    if( typeof ui == 'undefined' )
+      var ui = { values : $('#budget-range').slider('values') };
+    
     $('input[name="budget_range"]').val(ui.values[0] + ',' + ui.values[1]);
 
     minlbl = ui.values[0];
@@ -334,13 +337,16 @@ $(function(){
     values: [$('#budget-range').attr('minval'), $('#budget-range').attr('maxval')],
     slide: function(event, ui) {
       does_filter_exist();
-      $(this).data('updateUi')();
+      $(this).data('updateUi')(ui);
     },
     change: update
   });
 
-  $('#end-date').data('updateUi', function() {
-    var ui = { value : $('#end-date').slider('value') };
+  $('#end-date').data('updateUi', function(ui) {
+
+    if( typeof ui == 'undefined' )
+      var ui = { value : $('#end-date').slider('value') };
+
     $('input[name="end_date"]').val(ui.value);
 
     maxlbl = '';
@@ -366,13 +372,16 @@ $(function(){
     max: 31, // 31 for ui leeway
     slide: function(event, ui) {
       does_filter_exist();
-      $(this).data('updateUi')();
+      $(this).data('updateUi')(ui);
     },
     change: update
   });
 
-  $('#posted-since').data('updateUi', function() {
-    var ui = { value : $('#posted-since').slider('value') };
+  $('#posted-since').data('updateUi', function(ui) {
+
+    if( typeof ui == 'undefined' )
+      var ui = { value : $('#posted-since').slider('value') };
+
     $('input[name="posted_since"]').val(ui.value);
 
     maxlbl = '';
@@ -398,7 +407,7 @@ $(function(){
     max: 31, // 31 for ui leeway
     slide: function(event, ui) {
       does_filter_exist();
-      $(this).data('updateUi')();
+      $(this).data('updateUi')(ui);
     },
     change: update
   });

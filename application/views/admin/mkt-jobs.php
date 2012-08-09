@@ -23,7 +23,7 @@
     <tbody>
     <? $jobTotal= count($jobs) ?>
     <? for($i=0; $i<$jobTotal; $i++): $job = $jobObject->load($jobs[$i]) ?>
-      <? 
+      <?
         if(!empty($jobs[$i]->user_name))
         {
           $candidates = array($jobs[$i]->user_name.'|'.$jobs[$i]->total_earned => $jobs[$i]->user_name.' - $'.$jobs[$i]->total_earned);
@@ -32,7 +32,7 @@
            $candidates[$jobs[$skip+1]->user_name.'|'.$jobs[$skip+1]->total_earned] = $jobs[$skip+1]->user_name.' - $'.$jobs[$skip+1]->total_earned;
             $skip++;
           }
-          $i=$skip; 
+          $i=$skip;
         }?>
       <tr>
         <td class="first">
@@ -40,7 +40,7 @@
         </td>
         <td>
           <a href="<?= site_url('/freelance/jobs/'.$job->id) ?>" title="View Job"><?= $job->_html->title ?></a><br />
-          Category: <?= $job->subcategory()->category()->_html->name ?> &raquo; <?= $job->subcategory()->_html->name ?><br />
+          Category: <?= $job->category()->_html->name ?><br />
         </td>
         <td>
           <?= $job->status() ?><br />

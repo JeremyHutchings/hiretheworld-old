@@ -146,6 +146,10 @@ a.action-right:visited {
   border: 1px solid #c5c5c5;
 }
 
+.action.silver.disabled,
+.action.silver.disabled:active,
+.action.silver.disabled:hover,
+
 .action.silver:active,
 #fallr .action.silver:active,
 .action.silver.current,
@@ -160,6 +164,16 @@ a.action-right:visited {
   background: linear-gradient(top, #6d6d6d 0%,#bdbebe 3%,#e6e7e7 5%,#f9f9f9 82%,#fbfbfb 97%,#e5e6e6 100%); /* W3C */
 
   border: 1px solid #e5e6e6;
+}
+
+.action.silver.disabled
+{
+  border: 1px solid #e5e6e6 !important;
+}
+
+.action.silver.disabled:hover
+{
+  color: #BFBFBF;
 }
 
 /* Makes visited action buttons look the same as unvisited ones */

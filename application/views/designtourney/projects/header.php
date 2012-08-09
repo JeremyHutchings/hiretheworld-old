@@ -96,7 +96,7 @@
       <? if( $project->published() ): ?> <!--  and $project->has('gt') -->
         <? if( !$project->refunded ): ?>
           <? if( !$project->ended() ): ?>
-          <li><a href="#" class="close icon-delete">Close Contest Early</a></li>
+          <li><a href="#" class="close icon-delete close-btn <?= $project->numberOfEntries(null, array('dt_entries.deleted' => 0)) == 0 ? 'locked' : '' ?>">Close Contest Early</a></li>
           <div id="close_div" class="hidden">
           <h5>End Contest</h5>
             Are you sure you want to end your contest early?  Notifications will be sent out to all participants.
@@ -185,7 +185,7 @@
 
             <div id="vote-qtip" class="hidden <?= $hon_unlocked ? 'unlocked' : 'locked' ?>">
               <? if( !$hon_unlocked ) : ?>
-                <?= Project::$_HOT_OR_NOT_ENTRY_THRESHOLD - $project->numberOfEntries() ?> more entries until<br />
+                <?= Project::$_HOT_OR_NOT_ENTRY_THRESHOLD - $project->numberOfEntries(null, array('dt_entries.deleted'=>0, 'dt_entries.withdrawn'=> 0)) ?> more entries until<br />
                 <strong>Design Jury</strong><br />
                 unlocks!
               <? endif ?>

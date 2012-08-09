@@ -204,7 +204,7 @@ class Ajax extends CI_Controller {
 
     $data['response'] = $this->auth_user->exists();
     $data['email'] = $this->auth_user->email_address;
-    $data['data'] = json_encode( $data );
+    $data['data'] = json_encode( $data, JSON_HEX_TAG|JSON_HEX_AMP|JSON_HEX_QUOT );
     $this->load->view('ajax-response', $data);
   }
 
@@ -401,7 +401,7 @@ Email='.$this->auth_user->email_address;
     }
     $this->sc->ref = $this->session->userdata('social_ref');
     $this->sc->link = $url;
-    $this->sc->created = date('Y-m-d H:i:s');
+    $this->sc->created = dbtime();
     $this->sc->save();
     $data['data'] = json_encode($data);
     $this->load->view('ajax-response', $data);
@@ -492,6 +492,8 @@ Email='.$this->auth_user->email_address;
 
       $data['tax'] = money($tax);
       $data['total'] = money($fee + $prize + $tax);
+      $data['raw_tax'] = $tax;
+      $data['raw_total'] = $fee+$prize+$tax;
       $data['success'] = true;
     }
 
@@ -518,5 +520,52 @@ Email='.$this->auth_user->email_address;
     }
   }
 
+  /**
+   * processAdImpression
+   *
+   * Processes an ad impression for in product ads, requires a posted ad_id
+   */
+  function processAdImpression()
+  {
+    $this->load->model('ad', 'ad', true);
+    $this->ad->read($this->input->post('ad_id'));
+    $this->ad->processInteraction($this->auth_user->id, Ad::$_INTERACTION_TYPES['impression'], $this->input->post('ad_location'));
+  }
+
+  /**
+   * processAdClick
+   *
+   * Processes an ad click for in product ads, requires a posted ad_id
+   */
+  function processAdClick()
+  {
+    $this->load->model('ad', 'ad', true);
+    $this->ad->read($this->input->post('ad_id'));
+    $this->ad->processInteraction($this->auth_user->id, Ad::$_INTERACTION_TYPES['click'], $this->input->post('ad_location'));
+  }
+
+  /**
+  * This function sends back a social widget
+  * in html format
+  */
+  public function getSocialWidget()
+  {
+    $this->history->exclude();
+    $this->load->helper('form');
+
+    // For now, we're only dealing with jobs
+    // but the objectType parameter could be
+    // entry, project, job or user
+    $objectType = $this->input->get('objectType');
+    switch( strtolower($objectType) )
+    {
+      case 'job':
+        $this->load->model( 'job' );
+        $this->job->read( $this->input->get('objectId') );
+        $data['job'] = $this->job;
+        $this->load->view('freelance/jobs/social-bar', $data);
+      break;
+    }
+  }
 }
 ?>

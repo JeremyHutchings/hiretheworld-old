@@ -40,12 +40,21 @@ class Skill extends BaseModel
    * Returns the skill with the name $name.
    *
    * @param string $name : The name used to read the skill entry
-   *
-   * @return @todo
    */
   public function readByName($name)
   {
     $result = $this->db->from($this->_table)->where('name', $name)->get()->row_array();
+    $this->populate($result);
+  }
+
+  /**
+   * Returns the skill with skill_url $name
+   *
+   * @param string
+   */
+  public function readByUrl($name)
+  {
+    $result = $this->db->from($this->_table)->where('skill_url', $name)->get()->row_array();
     $this->populate($result);
   }
 
@@ -60,11 +69,11 @@ class Skill extends BaseModel
     if( !isset($this->_custom_vars[$index]) )
     {
       $name = $index.'_model';
-      $CI = & get_instance();
-      $CI->load->model('category', $name, true);
-      $CI->$name->read($this->category_id);
+      $ci = &get_instance();
+      $ci->load->model('category', $name, true);
+      $ci->$name->read($this->category_id);
       $this->_custom_vars[$index] = true;
-      $this->$index = $CI->$name;
+      $this->$index = $ci->$name;
     }
     return $this->$index;
   }
@@ -79,12 +88,32 @@ class Skill extends BaseModel
     return $this->db->where('category_id IS NOT null')->group_by('name')->get($this->_table)->result();
   }
 
-  public function categorySkills($category_id)
+  public function categorySkills($category_id, $includeOthers = true)
   {
-    return $this->db->where('category_id IS NOT null')
-      ->order_by('category_id = '.$category_id, 'desc')
+    if($includeOthers)
+      $this->db->where('category_id IS NOT null');
+    else
+      $this->db->where('category_id', $category_id);
+
+    return $this->db->order_by('category_id = '.$category_id, 'desc')
       ->order_by('name', 'asc')
-      ->group_by('name')
+      ->get($this->_table)->result();
+  }
+
+  public function skillsWithUsers($category_id = null, $browse = true)
+  {
+    if($browse)
+      $this->db->where('avatar_blurb_count >', 0);
+    else
+      $this->db->where('count >', 0);
+
+    if(empty($category_id))
+      $this->db->where('category_id IS NOT NULL');
+    else
+      $this->db->where('category_id', $category_id);
+
+    return $this->db->join('bp_skill_user_count', 'bp_skill_user_count.skill_id = skills_and_subcategories.id')
+      ->order_by('name', 'asc')
       ->get($this->_table)->result();
   }
 
@@ -115,16 +144,16 @@ class Skill extends BaseModel
     if( !isset($this->_custom_vars[$index]) )
     {
       $name = $index.'_model';
-      $CI = &get_instance();
-      $CI->load->model('job', $name, true);
+      $ci = &get_instance();
+      $ci->load->model('job', $name, true);
       $this->$index = $this->db->select('fr_jobs.*')->join('fr_jobs_skills', 'fr_jobs_skills.job_id=fr_jobs.id')->where('fr_jobs.private = 0 AND fr_jobs.deleted = 0 AND fr_jobs.status = '.job::$_STATUS['open'].' AND fr_jobs_skills.skill_id = '.$this->id)->group_by('fr_jobs.id')->get('fr_jobs')->result();
       $this->_custom_vars[$index] = true;
     }
     return $this->$index;
   }
 
-	public function validateChild()
-	{
+  public function validateChild()
+  {
     $valid = true;
     if( !$this->_ov->valid_id_not_required( $this->id ) )
     {
@@ -147,7 +176,7 @@ class Skill extends BaseModel
       $valid = false;
     }
     return $valid;
-	}
+  }
 
   public function setSkillURL()
   {

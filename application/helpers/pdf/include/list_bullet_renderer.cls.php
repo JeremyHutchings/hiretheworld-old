@@ -46,7 +46,7 @@
  * @package dompdf
  */
 class List_Bullet_Renderer extends Abstract_Renderer {
-  
+
   //........................................................................
 
   function render(Frame $frame) {
@@ -64,24 +64,24 @@ class List_Bullet_Renderer extends Abstract_Renderer {
       $y += $line_height / 2 - $h / 2;
 
       $this->_canvas->image( $frame->get_image_url(), $frame->get_image_ext(), $x, $y, $w, $h);
-      
+
     } else {
 
       $bullet_style = $style->list_style_type;
       $bullet_size = List_Bullet_Frame_Decorator::BULLET_SIZE;
 
       $fill = false;
-      
+
       switch ($bullet_style) {
-      
+
       default:
       case "disc":
         $fill = true;
-        
+
       case "circle":
         if ( !$fill )
           $fill = false;
-      
+
         list($x,$y) = $frame->get_position();
         $x += $bullet_size / 2 + List_Bullet_Frame_Decorator::BULLET_PADDING;
         $y += $line_height - $bullet_size;

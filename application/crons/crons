@@ -42,3 +42,16 @@ MAILTO=""
 35 */12 * * * wget -O /dev/null https://www.hiretheworld.com/freelance/tasks/processJobReferrals/6810006839/
 # Auto sharing crons
 */15 * * * * wget -O /dev/null https://www.hiretheworld.com/tasks/processAutoShares/6810006839/
+0 6 * * * wget -O /dev/null https://www.hiretheworld.com/tasks/increaseEmailLimit/6810006839/
+# periodically check for non-default gravatars
+*/15 * * * * wget -O /dev/null https://www.hiretheworld.com/tasks/checkAvatars/6810006839/
+# update zoho
+*/15 * * * * wget -O /dev/null https://www.hiretheworld.com/tasks/updateZoho/6810006839/
+# update bp_* tables
+0 * * * * wget -O /dev/null https://www.hiretheworld.com/regenerate_bp/process/6810006839/
+*/5 * * * * wget -O /dev/null https://www.hiretheworld.com/regenerate_bp/process_online/6810006839/
+*/5 * * * * wget -O /dev/null https://www.hiretheworld.com/regenerate_bp/process_iptracking/6810006839/
+*/15 * * * * wget -O /dev/null https://www.hiretheworld.com/regenerate_bp/process_ipgeo/6810006839/
+# Pending Ledger Transactions
+0 */8 * * * wget -O /dev/null https://www.hiretheworld.com/tasks/processLedgerPendingTransactions/6810006839/
+

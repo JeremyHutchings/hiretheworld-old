@@ -1,4 +1,4 @@
-<?php if( ! defined('BASEPATH')) exit('No direct script access allowed');
+<?php if (!defined('BASEPATH')) exit('No direct script access allowed');
 /**
  * the assignment model
  *
@@ -13,8 +13,8 @@
  */
 
 // project model depends on the BaseProject model
-$CI = & get_instance();
-$CI->load->model_only('BaseProject');
+$ci = &get_instance();
+$ci->load->model_only('BaseProject');
 
 class Assignment extends BaseProject
 {
@@ -136,13 +136,14 @@ class Assignment extends BaseProject
    *
    * @return {array} : a list of assignments (an empty array in case of an error)
    */
-  public function apiGet( $user, $id = 0 )
+  public function apiGet( $user, $conditions = array() )
   {
     $userId = self::checkId($user);
     if( !$userId ) return array();
 
-    $conditions = array('provider_id' => $userId);
-    if( $id ) $conditions['id'] = $id;
+    $condition = array('provider_id' => $userId);
+    $conditions = array_merge($conditions, $condition);
+
     $ret = $this->get($conditions, null, null, null, 'array', self::$_API_FIELDS);
 
     // For now: assignments list only works for contractors
@@ -246,7 +247,7 @@ class Assignment extends BaseProject
    */
   public function lastActivity()
   {
-    $now = date('Y-m-d H:i:s');
+    $now = dbtime();
     if( $this->isActive() )
     {
       $started = diffToString(diff($now, $this->start_date));
@@ -321,7 +322,7 @@ class Assignment extends BaseProject
    */
   public function project_get_subcategory_id()
   {
-    return $this->job()->subcategory_id;
+    return $this->job()->category_id;
   }
 
 
@@ -446,7 +447,7 @@ class Assignment extends BaseProject
    */
   public function taxRateNow($date = null)
   {
-    return parent::taxRate(is_null($date) ? date('Y-m-d H:i:s') : $date);
+    return parent::taxRate(is_null($date) ? dbtime() : $date);
   }
 
   /**
@@ -542,8 +543,8 @@ class Assignment extends BaseProject
     if( !isset($this->_custom_vars[$index]) )
     {
       $name = $index.'_model';
-      $CI = &get_instance();
-      $CI->load->model('payment', $name, true);
+      $ci = &get_instance();
+      $ci->load->model('payment', $name, true);
       $this->_custom_vars[$index] = true;
       $withheld_payments = $this->db->from('payments')->where('source_id', $this->id)->where('type = '.payment::$_TYPES['freelance final payment'])->get()->result();
       $this->$index = 0;
@@ -566,8 +567,8 @@ class Assignment extends BaseProject
     if( !isset($this->_custom_vars[$index]) )
     {
       $name = $index.'_model';
-      $CI = &get_instance();
-      $CI->load->model('payment', $name, true);
+      $ci = &get_instance();
+      $ci->load->model('payment', $name, true);
       $this->_custom_vars[$index] = true;
       $this->$index = $this->db->from('payments')->where( array('source_id'=>$this->id, 'type'=>payment::$_TYPES['refund']) )->get()->result();
     }
@@ -586,8 +587,8 @@ class Assignment extends BaseProject
     if( !isset($this->_custom_vars[$index]) )
     {
       $name = $index.'_model';
-      $CI = &get_instance();
-      $CI->load->model('payment', $name, true);
+      $ci = &get_instance();
+      $ci->load->model('payment', $name, true);
       $this->_custom_vars[$index] = true;
       if( $outstanding )
       {
@@ -688,7 +689,7 @@ class Assignment extends BaseProject
   private function calculateIntervalHeights($start_time, &$working_hours, &$result, $intervals, $increments, $increment_seconds)
   {
     // Manually adding an end time which is NOW.
-    $date_now = date('Y-m-d H:i:s');
+    $date_now = dbtime();
 
     $start = strtotime($start_time);
     $last_start = $start;
@@ -744,7 +745,7 @@ class Assignment extends BaseProject
         {
           // If this is a start record and falls in this interval
           // set the working flag and the height of this interval
-          if( $time >= $start && $time <= $end )
+          if( ($time >= ($start - 30) || $index == 0) && $time <= $end )
           {
             $working = true;
             // Do not need this record anymore
@@ -782,9 +783,9 @@ class Assignment extends BaseProject
     // We will add the last end record to working_hours at the end of this for each
     $working_hours = array();
     $last_end_timestamp = null;
-    foreach( $messages as $message )
+    foreach( $messages as $index => $message )
     {
-      if( $message->start_timestamp != $last_end_timestamp )
+      if( abs(strtotime($message->start_timestamp) - strtotime($last_end_timestamp)) > 30 || $index == 0 )
       {
         if( $last_end_timestamp !== null)
         {
@@ -815,9 +816,6 @@ class Assignment extends BaseProject
       $last_end_timestamp = $message->end_timestamp;
 
     }
-
-    if( isset($end_record) )
-      $working_hours[] = $end_record;
 
     // Working_hours is changed inside the function
     // result array is set inside the function
@@ -853,7 +851,7 @@ class Assignment extends BaseProject
       'deleted'       => 0
     );
 
-    $ret = $this->workdiary->get($conditions, array('timestamp' => 'desc', 'type'=> 'asc'), 20, ($page - 1) * 20);
+    $ret = $this->workdiary->get($conditions, array('timestamp' => 'desc', 'type'=> 'asc', 'overtime' => 'desc'), 20, ($page - 1) * 20);
     return $ret;
   }
 
@@ -895,7 +893,7 @@ class Assignment extends BaseProject
       );
 
     return array(
-      'result'    => $this->workdiary->get($conditions, array('timestamp' => 'desc', 'type'=> 'asc'), 20, 0),
+      'result'    => $this->workdiary->get($conditions, array('timestamp' => 'desc', 'type'=> 'asc', 'overtime' => 'desc'), 20, 0),
       'day_start' => $day_start,
       'day_end'   => $day_end,
       'new_date'  => $new_day
@@ -946,116 +944,233 @@ class Assignment extends BaseProject
   }
 
   /**
+   * Returns number of seconds the freelancer has worked for this assignment
+   * Uses the timeBillable() function
+   *
+   * if a workdiary object is passed as for $include_extra_update it will be
+   * included in the calculation. This is used when a new workdiary is received
+   * so that we can tell if it is an overtime update or not, before actually
+   * saving the update into the database.
+   *
+   * @param string $period
+   * @param WorkDiary $include_extra_update
+   * @return integer total seconds
+   */
+  public function timeWorked($period = null, $recalculate = false, $limit_date = null, $page = null)
+  {
+    if( !$this->exists() )
+      return 0;
+
+    // using the same timeBillable rules here
+    // but forcing the function to inlclude all updates instead of only approved
+    // updates
+    $time = $this->timeBillable($period, true, $recalculate, $limit_date, $page);
+
+    return $time;
+  }
+
+  /**
    * Amount of time billable for the provided pay period
    *   defaults to current pay period
    *
-   * @param  {string} $period YYYYWW
-   * @return {integer} total seconds
+   * recalculate forces a re calculate ignoring the indexed values.
+   *
+   * @param  string    $period    YYYYWW
+   * @return {integer}            total seconds
    */
-  public function timeBillable($period = null)
+  public function timeBillable($period = null, $include_all = false, $recalculate = false, $limit_date = null, $page = null)
   {
-    $index = $this->createIndex( $this->id, $period, 'time_billable' );
-
-    if( isset($this->_custom_vars[$index]) )
-      return $this->_custom_vars[$index];
-
     if( !$this->exists() )
       return 0;
 
     if( $period === null )
       $period = date('YW');
 
-    $this->load->model('workdiary');
+    $extra = !empty($include_extra_update) && isset($include_extra_update->timestamp) ? $include_extra_update->timestamp : '0';
+    $index = $this->createIndex( $this->id, $period, ($include_all ? 'include_all': ''), $extra, 'time_billable' );
 
-    $conditions = array(
-      'work_diary.assignment_id' => $this->id,
-      'work_diary.deleted'       => 0,
-      'work_diary.type'          => array(WorkDiary::$_TYPES['auto'],WorkDiary::$_TYPES['manual'],WorkDiary::$_TYPES['time']),
-      'work_diary.status'        => WorkDiary::$_STATUS['approved'],
-      'work_diary.pay_period'    => $period
-    );
+    if( isset($this->_custom_vars[$index]) && !$recalculate )
+      return $this->_custom_vars[$index];
 
-    $updates = $this->workdiary->updates($conditions, array('timestamp' => 'desc'));
     $terms = $this->application()->terms();
+    $cap = $terms->workload * 60 * 60;
 
-    // Should not autobill hourly jobs
+    $ci = &get_instance();
+    $workdiary = $ci->load->model_temp('workdiary', true);
+
+    // Should not autobill non hourly jobs
     if( $terms->job_type != 'h' )
       return 0;
 
+    $status = array();
+    $status[] = WorkDiary::$_STATUS['approved'];
+
+    if($include_all)
+    {
+      $status[] = WorkDiary::$_STATUS['locked'];
+      $status[] = WorkDiary::$_STATUS['delayed'];
+    }
+
     $total = 0;
+    $overtime = 0;
+    $update_ids = array();
 
     if( $terms->project_timeline == 2 || $terms->project_timeline == 3 )
     {
-      $last_update = null;
-      foreach( $updates as $first_key => $update1 )
+      $file = $this->load->model_temp('file', true);
+
+      // NEED to have files
+      $files_join = '';
+      $limit_date_query = '';
+      $page_query = '';
+
+      if( $terms->project_timeline == 2 )
       {
-        if( $update1->type == workdiary::$_TYPES['time'] )
-        {
-          foreach( $updates as $second_key => $update2 )
-          {
-            //$this->workdiary->load($update2);
-
-            $should_include = false;
-            switch( $terms->project_timeline )
-            {
-              case 2:
-                $should_include = ($update2->has_file && isset($update2->comment) && strlen($update2->comment) > 0);
-                break;
-              case 3:
-                $should_include = (isset($update2->comment) && strlen($update2->comment) > 0);
-                break;
-            }
-
-            if( $should_include &&
-                strtotime($update2->timestamp) >= strtotime($update1->start_timestamp) &&
-                strtotime($update2->timestamp) <= strtotime($update1->end_timestamp) )
-            {
-              $total += strtotime($update1->end_timestamp) - strtotime($update1->start_timestamp);
-              if( $last_update != null )
-              {
-                $diff = strtotime($update1->end_timestamp) - strtotime($last_update->start_timestamp);
-                if( $diff > 0 )
-                {
-                  $total -= $diff;
-                }
-              }
-              $last_update = $update1;
-
-              unset( $updates[$second_key] );
-              unset( $updates[$first_key] );
-              continue 2;
-            }
-          }
-        }
+        $files_join = 'join files on files.source_id = w_x.id and files.deleted =  0 and files.type = ' . $file->type('wdf')->id;
       }
-    }
-    else if ($terms->project_timeline == 1)
-    {
-      $last_update = null;
-      foreach( $updates as $update )
-      {
-        $should_include = ( $update->has_file && isset($update->comment) && strlen($update->comment) > 0);
 
-        if( $should_include && $update->type == WorkDiary::$_TYPES['auto'] && strtotime($update->end_timestamp) > strtotime($update->start_timestamp) )
+      if( $limit_date != null )
+      {
+        $limit_date_query =  " and w.timestamp <= '$limit_date'";
+        $limit_date_query .= " and w_x.timestamp <= '$limit_date'";
+      }
+
+      if( $page != null )
+      {
+        $page_query = 'limit ' . (20 * ($page - 1)) . ',18446744073709551615 ';
+      }
+
+      $valid_updates = $this->db->query('
+          select w.start_timestamp, w.end_timestamp, w.id, w.overtime
+          from work_diary w
+          join work_diary w_x on w_x.timestamp <= w.end_timestamp
+            and w_x.timestamp >= w.start_timestamp
+            and w_x.comment IS NOT NULL
+          ' . $files_join . '
+          where w.type = ' . WorkDiary::$_TYPES['time'] . '
+            ' . $limit_date_query . '
+            and w.assignment_id = ' . $this->id . '
+            and w.deleted = 0
+            and w.pay_period = ' . $period . '
+            and w.status IN (' . implode(',',$status) . ')
+            and w_x.status IN (' . implode(',',$status) . ')
+            and w_x.type IN (2,1)
+            and w_x.deleted = 0
+            and w_x.pay_period = ' . $period . '
+          group by w.id
+          order by w.start_timestamp desc
+          ' . $page_query)->result();
+
+      $last_update = null;
+      foreach( $valid_updates as $update )
+      {
+        $diff = strtotime($update->end_timestamp) - strtotime($update->start_timestamp);
+        if( $diff > 0 )
         {
-          $total += strtotime($update->end_timestamp) - strtotime($update->start_timestamp);
+          $is_overtime = $update->overtime == 1;
+
+          if( $is_overtime )
+            $overtime += $diff;
+          else
+            $total += $diff;
 
           if( $last_update != null )
           {
             $diff = strtotime($update->end_timestamp) - strtotime($last_update->start_timestamp);
             if( $diff > 0 )
             {
-              $total -= $diff;
+              if( $is_overtime )
+                $overtime -= $diff;
+              else
+                $total -= $diff;
             }
           }
+
           $last_update = $update;
+          $update_ids[] = $update->id;
+        }
+      }
+    }
+    else if ($terms->project_timeline == 1)
+    {
+      $conditions = array(
+        'work_diary.assignment_id' => $this->id,
+        'work_diary.deleted'       => 0,
+        'work_diary.type'          => array(WorkDiary::$_TYPES['auto'],WorkDiary::$_TYPES['manual'],WorkDiary::$_TYPES['time']),
+        'work_diary.status'        => $status,
+        'work_diary.pay_period'    => $period
+      );
+
+      if( $limit_date != null )
+      {
+        $conditions['work_diary.timestamp <='] = $limit_date;
+      }
+
+      $limit = null;
+      $start = null;
+      if( $page != null )
+      {
+        $limit = 1000000;
+        $start = 20 * ($page - 1);
+      }
+
+      $updates = $workdiary->updates($conditions, array('timestamp' => 'desc'), $limit, $start);
+
+      $last_update = null;
+      foreach( $updates as $update )
+      {
+
+        if (!property_exists($update, 'has_file'))
+          $should_include = false;
+        else
+          $should_include = ($update->has_file && isset($update->comment) && strlen($update->comment) > 0);
+
+        if( (($should_include && $update->type == WorkDiary::$_TYPES['auto']) || $include_all)
+          && isset($update->start_timestamp) && isset($update->end_timestamp)
+          && strtotime($update->end_timestamp) > strtotime($update->start_timestamp) )
+        {
+
+          $diff = strtotime($update->end_timestamp) - strtotime($update->start_timestamp);
+          $is_overtime = $update->overtime == 1;
+
+          if( $is_overtime )
+            $overtime += $diff;
+          else
+            $total += $diff;
+
+          if( $last_update != null )
+          {
+            $diff = strtotime($update->end_timestamp) - strtotime($last_update->start_timestamp);
+            if( $diff > 0 )
+            {
+              if( $is_overtime )
+                $overtime -= $diff;
+              else
+                $total -= $diff;
+            }
+          }
+
+          $last_update = $update;
+          $update_ids[] = $update->id;
         }
       }
     }
 
     $total = ( $total < 0 ) ? 0 : $total;
+    $overtime = ( $overtime < 0 ) ? 0 : $overtime;
+    $sum = $total + $overtime;
 
-    $this->_custom_vars[$index] = $total;
+    // if we have overtime then we should bill the whole cap.
+    $billable = ( $overtime > 0 && $terms->workload != 0) ? ($terms->workload * 60 * 60) : $total;
+
+    $ret = (object)array(
+      'total' => $total,
+      'billable' => $billable,
+      'overtime' => $overtime + $total - $billable,
+      'sum' => $sum,
+      'update_ids' => $update_ids);
+
+    $this->_custom_vars[$index] = $ret;
     return $this->_custom_vars[$index];
   }
 
@@ -1065,13 +1180,116 @@ class Assignment extends BaseProject
    * @param  {string} $period YYYYWW
    * @return {integer} total dollar value
    */
-  public function amountBillable($period = null)
+  public function amountBillable($period = null, $recalculate = false)
   {
-    $total_time = $this->timeBillable($period);
-    $hours = $total_time / 3600;
+    $time = $this->timeBillable($period, false, $recalculate);
 
-    $amount = $this->application()->bid() * $hours;
+    $total_hours = $time->total / 3600;
+    $overtime_hours = $time->overtime / 3600;
+    $billable_hours = $time->billable / 3600;
+
+    $bid = $this->application()->bid();
+
+    $amount = (object)array(
+      'total'=> $total_hours * $bid,
+      'overtime' => $overtime_hours * $bid,
+      'billable' => $billable_hours * $bid,
+      'sum' => ($total_hours + $overtime_hours) * $bid
+    );
+
     return $amount;
+  }
+
+  /**
+   * Will go through all OT updates for a pay period to see if they are still
+   * in overtime. if not it, will set overtime on the update to 0 and return
+   * the invoice id set on the update.
+   *
+   * used when an updates is deleted, or when hourly cap is changed by the
+   * employer
+   *
+   * @param  integer $period YYYYWW
+   */
+  public function adjustUpdates($period = null)
+  {
+    if( !$this->exists() )
+      return 0;
+
+    if( $period === null )
+      $period = date('YW');
+
+    $workdiary = $this->load->model_temp('workdiary', true);
+
+    // Delete any time updates that have nothing in the range
+    $delete_updates = $this->db->query("
+      select * from work_diary w
+      where w.id not in
+      (
+        select b.id from work_diary a join work_diary b
+        on a.assignment_id = b.assignment_id
+          and a.assignment_id = {$this->id}
+          and a.timestamp >= b.start_timestamp
+          and a.timestamp <= b.end_timestamp
+          and a.client_guid = b.client_guid
+        where a.type in (1,2)
+        and a.deleted = 0
+        group by b.id
+        having count(*) >= 1
+      )
+      and w.assignment_id= {$this->id} and w.type = " . WorkDiary::$_TYPES['time'] . "
+      and w.deleted = 0
+      and w.pay_period = {$period}
+    ")->result();
+
+
+    foreach($delete_updates as $update)
+    {
+      $workdiary->load($update);
+      $workdiary->deleted = 1;
+      $workdiary->save();
+    }
+
+    // Adjust OT now
+    $overtime_updates = $workdiary->get(array(
+      'deleted'       => 0,
+      'assignment_id' => $this->id,
+      'pay_period'    => $period,
+      'status'        => WorkDiary::$_STATUS['approved'],
+      'type'          => array(WorkDiary::$_TYPES['auto'], WorkDiary::$_TYPES['time']),
+      'overtime'      => '1'
+    ), array('timestamp' => 'asc'));
+
+    $time_worked = $this->timeWorked($period, true);
+    $new_time_worked = $time_worked->total;
+
+    $terms = $this->contract_terms();
+    $ot_invoice = null;
+
+    foreach($overtime_updates as $update)
+    {
+      $workdiary->load($update);
+
+      $new_time_worked += (strtotime($workdiary->end_timestamp) - strtotime($workdiary->start_timestamp));
+
+      // Workload is saved in hours, we need to convert to seconds
+      if( ($new_time_worked <= $terms->workload * 60 * 60) || $terms->workload == 0 )
+      {
+        if( $ot_invoice == null && isset($workdiary->invoice_id) )
+          $ot_invoice = $workdiary->invoice_id;
+
+        $workdiary->overtime = 0;
+        $workdiary->save();
+      }
+      else
+      {
+        // As soon as we have an update that makes time worked more than
+        // workload stop the loop
+        break;
+      }
+    }
+
+    // Return the invoice id if the OT update is part of an invoice
+    return $ot_invoice;
   }
 
   /**
@@ -1091,7 +1309,36 @@ class Assignment extends BaseProject
 
   public function feedback($user_id, $source_id)
   {
-    return $this->job()->feedback($user_id, $source_id);
+    if( !$this->exists() )
+      return false;
+
+    $ci = &get_instance();
+    $comment = $ci->load->model_only('comment');
+
+    $htw_user = $ci->load->model_temp('htw_user', true);
+    $assignment = $ci->load->model_temp('assignment', true);
+
+    $assignment->read($source_id);
+    if( $this->job()->owner_id == $user_id )
+    {
+      $user_type = 'client';
+      $htw_user->read($assignment->provider_id);
+    }
+    else
+    {
+      $user_type = 'provider';
+      $htw_user->read($assignment->client()->id);
+    }
+
+    $rating = new stdClass();
+    $rating->user_name = $htw_user->user_name;
+    $rating->score = rating::average(false, $user_id, null, $assignment);
+
+    // extracting the comment string from the comment object
+    $rating->comment = Comment::feedbackComments($source_id, config_item('sites')->freelance, $user_type);
+    $rating->comment = (is_object($rating->comment)) ? $rating->comment->body : null;
+
+    return array($rating);
   }
 
   /**
@@ -1103,46 +1350,20 @@ class Assignment extends BaseProject
    */
   public function feedbackScore($userType)
   {
-    $CI = &get_instance();
-    $CI->load->model('rating', 'rating', true);
+    $ci = &get_instance();
+    $ci->load->model('rating', 'rating', true);
     if ($userType == 'client' or $userType == 'cl')
     {
-      return rating::score($this->job()->owner_id, $this->id);
+      return rating::score($this->job()->owner_id, $this);
     }
     elseif ($userType == 'provider' or $userType == 'pr')
     {
-      return rating::score($this->provider_id, $this->id);
+      return rating::score($this->provider_id, $this);
     }
     else
     {
       return 0;
     }
-  }
-
-  /**
-   * returns the user's feedback score for an assignment if it has been scored, otherwise returns a message stating it's awaiting feedback
-   *
-   * @param {string} $userType : 'client' or 'provider'
-   *
-   * @return string
-   */
-  public function feedbackScoreText($userType)
-  {
-    $score = $this->feedbackScore($userType);
-    if ($score and ($userType == 'client' or $userType == 'cl'))
-    {
-      $text = 'Employer has scored '.round($score, 2).'/5 on this assignment';
-    }
-    elseif ($score and ($userType == 'provider' or $userType == 'pr'))
-    {
-      $text = 'freelancer has scored '.round($score, 2).'/5 on this assignment';
-    }
-    else
-    {
-      $text = 'This assignment is awaiting feedback';
-    }
-
-    return $text;
   }
 
   /**
@@ -1154,16 +1375,16 @@ class Assignment extends BaseProject
    */
   public function feedbackRatings($userType)
   {
-    $CI = &get_instance();
-    $CI->load->model('rating', 'rating', true);
+    $ci = &get_instance();
+    $ci->load->model('rating', 'rating', true);
 
     if ($userType == 'client' or $userType == 'cl')
     {
-      return rating::ratings($this->job()->owner_id, $this->id);
+      return rating::ratings($this->job()->owner_id, $this);
     }
     elseif ($userType == 'provider' or $userType == 'pr')
     {
-      return rating::ratings($this->provider_id, $this->id);
+      return rating::ratings($this->provider_id, $this);
     }
     else
     {
@@ -1223,7 +1444,8 @@ class Assignment extends BaseProject
   }
 
   /**
-   * returns feedback comments for the user, who is a provider or client, of a particular source
+   * returns feedback comments for the user, who is a provider or client, of a
+   * particular source
    *
    * @param object $user
    * @return string
@@ -1246,7 +1468,8 @@ class Assignment extends BaseProject
   }
 
   /**
-   * adds a rating's data for a site into the site_ratings table according to the user type
+   * adds a rating's data for a site into the site_ratings table according to
+   * the user type
    *
    * @param array $ratings
    * @param string $user_type 'client' or 'provider'
@@ -1259,7 +1482,7 @@ class Assignment extends BaseProject
       $user_id = $this->provider_id;
     foreach($ratings as $key=>$value)
     {
-      $this->db->insert( 'site_ratings', array( 'source_id'=>$this->id, 'rating_id'=>$key, 'user_id'=>$user_id, 'value'=>$value, 'date'=>date('Y-m-d H:i:s'), 'site'=>config_item('sites')->freelance ) );
+      $this->db->insert( 'site_ratings', array( 'source_id'=>$this->id, 'rating_id'=>$key, 'user_id'=>$user_id, 'value'=>$value, 'date'=>dbtime(), 'site'=>config_item('sites')->freelance ) );
     }
   }
 

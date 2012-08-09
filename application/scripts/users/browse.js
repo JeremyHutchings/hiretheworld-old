@@ -1,105 +1,210 @@
-$(function(){
-  var timeOut;
-  $('a.help').each(function() { $(this).qtip({content:{text: $(this).next('div.tooltip').html()}, show:{delay: 300}, position:{my:'bottom center', at: 'top center'}, style:{classes:'tooltip ui-tooltip-light ui-tooltip-rounded'} }); });
-  $('a.help').hover(function() { $(this).css('cursor','default'); });
-  $('a.help').click(function(ev){ev.preventDefault();});
+var base_url = $('#base_url').val() + 'browse/people/' + $('input[name="filter_name"]').val() +'/';
 
-  var submit = function()
+function sendSearchToGoogleAnalytics() {
+  var cat_string = '';
+  var skill_string = '';
+  var country_string = '';
+  var hourly_string = '\'bp_hourly\':\'' + $('input[name="hourly_range"]').val() + '\'';
+  var search_string = '';
+
+  $('.skills-dropdown').children('option:selected').each(function () {
+      if(skill_string.length == 0) {
+      skill_string += '\'bp_skill\':\'' + $(this).text() + '\'';
+    } else {
+      skill_string += ',\'bp_skill\':\'' + $(this).text() + '\'';
+    }
+  });
+
+  $('#countries-list option:selected').each(function () {
+    if(country_string.length == 0) {
+      country_string += '\'bp_country\':\'' + $(this).text() + '\'';
+    } else {
+      country_string += ',\'bp_skill\':\'' + $(this).text() + '\'';
+    }
+  });
+
+  if($('#search-top').val().length > 0) {
+    search_string = '\'bp_search\' :\'' + $('#search-top').val() + '\'';
+  }
+
+  var filter_string = '?hourly-rate=' + encodeURI(hourly_string);
+  var kmfilter_string = hourly_string;
+
+  if(skill_string.length > 0) {
+    filter_string += '&skill=' + encodeURI(skill_string);
+    kmfilter_string += ',' + skill_string;
+  }
+  if(country_string.length > 0) {
+    filter_string += '&country=' + encodeURI(country_string);
+    kmfilter_string += ',' + country_string;
+  }
+  if(search_string.length > 0) {
+    filter_string += '&bp_q=' + encodeURI(search_string);
+    kmfilter_string += ',' + search_string;
+  }
+
+  if(typeof _gaq != "undefined" && typeof _kmq != "undefined") {
+    _gaq.push(['_trackPageview', '/browse-people'+filter_string]);
+
+    _kmq.push(['record', 'Browse People Filter Change', '{' + kmfilter_string + '}']);
+
+    if(skill_string.length > 0) {
+      _kmq.push(['record', 'Browse People Skill Change', '{' + skill_string + '}']);
+    }
+    if(country_string.length > 0) {
+      _kmq.push(['record', 'Browse People Country Change', '{' + country_string + '}']);
+    }
+    if(hourly_string !== '0,200') {
+      _kmq.push(['record', 'Browse People Rate Change', '{' + hourly_string + '}']);
+    }
+    if(search_string.length > 0) {
+      _kmq.push(['record', 'Browse Search Change', '{' + search_string + '}']);
+    }
+
+  }
+}
+
+function searchPeople() {
+  var search_top = $('#search-top').val();
+  search_top = $.trim(search_top);
+  var browse_url = 'browse/people/';
+  browse_url += (search_top == '') ? '' : 'search-' + search_top.replace(/\W+/, '-') + '/';
+
+  // for modern browsers
+  if (window.history.pushState)
   {
-    $('#ajax-loader').modal({close:false,maxHeight:70,maxWidth:120});
-    $("form#filter-form").ajaxSubmit(
-    {
-      success: function(data){
-        $('#browse-results').html(data);
-        $('#browse-results .pagination a').attr('href','#');
-        $.modal.close();
-        $('a.help').each(function() { $(this).qtip({content:{text: $(this).next('div.tooltip').html()}, show:{delay: 300}, position:{my:'bottom center', at: 'top center'}, style:{classes:'tooltip ui-tooltip-light ui-tooltip-rounded'} }); });
-        $('a.help').hover(function() { $(this).css('cursor','default'); });
-        $('a.help').click(function(ev){ev.preventDefault();});
-        createExcerpts();
-        setupSocialHandlers();
-      }
-    });
-  };
-
-  $(':checkbox').live('change',function(ev){
-
-    var context = $(this).parents('div.portalContent');
-    if ($(this).is('.filterAll') || $(this).attr('allow_multiple') === 'false')
-    {
-      var name = $(this).attr('name').split('[');
-      name = name[0];
-      $(':checkbox',context).not(this).attr('checked',!$(this).attr('checked'));
-      $(':checkbox[parent="'+name+'"]').attr('checked','checked').change();
-    }
-    else {
-      $(':checkbox.filterAll',context).attr('checked',false);
+    if($('#keep_filter').is(':checked')) {
+      update(base_url + '1/');
+    } else {
+      update(base_url + '1/', true);
     }
 
-    $('input[name="page_number"]','form#filter-form').val(1);
+    window.history.pushState('', '', '/' + browse_url);
 
-    if (typeof timeOut !== 'undefined') {
-      clearTimeout(timeOut);
-    }
-    timeOut = setTimeout(submit, 600);
+    return;
+  }
+
+  // support for browsers that don't support the history object
+  browse_url = $('#base_url').val() + browse_url;
+
+  if($('#keep_filter').is(':checked')) {
+    $('#filter-form').attr('action', browse_url)
+    $('input[name=noajax]', '#filter-form').val(1);
+    $('#filter-form').submit();
+  } else {
+    window.location.href = browse_url;
+  }
+}
+
+function update(page_url, search) {
+  $('#search-filter').val($('#search-top').val());
+
+  $('#ajax-loader').modal({
+    close: false,
+    maxHeight: 70,
+    maxWidth: 120
   });
 
-  $('div.pagination a').live('click',function(ev)
-  {
-    ev.preventDefault();
-    var page_number = '';
-    if( $(this).parent('span').hasClass('next-link') )
-      page_number = $('div.pagination:first span.current-link').text() * 1 + 1;
-    else if( $(this).parent('span').hasClass('previous-link') )
-      page_number = $('div.pagination:first span.current-link').text() * 1 - 1;
-    else if( $(this).parent('span').hasClass('first-link') )
-      page_number = 1;
-    else if( $(this).parent('span').hasClass('last-link') )
-      page_number = $('input[name="last-page-number"]').val();
-    else
-      page_number = $(this).text();
-    $('input[name="page_number"]','form#filter-form').val(page_number);
-    setTimeout(submit,0);
-  });
+  sendSearchToGoogleAnalytics();
 
-  $('form#search-form').live('submit',function(ev)
-  {
-    var keyword = $('input[name="search"]',this).val();
-    if( $('form#filter-form').length === 1 )
-    {
-      ev.preventDefault();
-      $('input[name="search"]','form#filter-form').val(keyword);
-      timeOut = setTimeout(submit, 1);
-    }
-  });
+  if(typeof search == 'undefined') {
+    var form = $("#filter-form").serialize();
+    $('#keep_filter').prop("checked", true);
+  } else {
+    var form = $("#search-form").serialize();
+  }
 
-  $('a#search-button').live('click',function(ev)
-  {
-    ev.preventDefault();
-    $('form#search-form').submit();
-  });
-  $('a.show_more').live('click', function(ev) {
-    ev.preventDefault();
-    $(this).prev('span.hidden').show();
-    $(this).addClass('show_less').removeClass('show_more').html(' &laquo;less');
-  });
-  $('a.show_less').live('click', function(ev) {
-    ev.preventDefault();
-    $(this).prev('span.hidden').hide();
-    $(this).addClass('show_more').removeClass('show_less').html('more &raquo;');
-  });
-
-  createExcerpts();
-});
-
-function createExcerpts() {
-  var visibleText, hiddenText;;
-  $('.about').each(function(index, element) {
-    visibleText = $(element).html().substring(1, 250);
-    hiddenText = $(element).html().substring(250);
-    $(element).html(visibleText + ('<span class="hidden">' + hiddenText + '</span>'));
-    if( hiddenText != '' ) {
-      $(element).append(' <a href="#" class="show_more">more &raquo;</a>' );
-    }
+  $.post(page_url, form, function(data) {
+    $('#user-list').html($(data).find('#user-list').html());
+    $('.user-count').html($('input[name="user_count"]').val());
+    $.modal.close();
+    setupSocialHandlers();
+    makeBadgeTooltips();
   });
 }
+
+$(function () {
+  $('.pagination a').live('click', function (ev) {
+    ev.preventDefault();
+    update($(this).attr('href'));
+  });
+
+  $('.filterHead').click(function (ev) {
+    $(this).siblings('.filterOptions').slideToggle();
+    $(this).toggleClass('up');
+  });
+
+  $('#rate').slider();
+
+  $('#hourly-range').data('updateUi', function(ui) {
+    if( typeof ui == 'undefined' ) {
+      ui = { values : $('#hourly-range').slider('values') };
+    }
+    var minlbl = ui.values[0];
+    var maxlbl = ui.values[1];
+
+    minlbl = (minlbl > 0) ? '$' + minlbl : '$0';
+    maxlbl = (maxlbl < 200) ? '$' + maxlbl : 'unlimited';
+
+    $('input[name="hourly_range"]').val(ui.values[0] + ',' + ui.values[1]);
+    $('#hourly-range-values').html(minlbl + ' - ' + maxlbl);
+  });
+
+  $('#hourly-range').slider({
+    range: true,
+    min: 0,
+    max: 201,
+    values: [$('input[name="hourly_range"]').val().split(',')[0], $('input[name="hourly_range"]').val().split(',')[1]],
+    slide: function(event, ui) {
+      $(this).data('updateUi')(ui);
+    },
+    change: function() {
+      update(base_url + '1/');
+    }
+  });
+
+  $('.skills-dropdown').chosen();
+  $('#countries-list').chosen();
+
+  $('select').live('change', function (ev) {
+    update(base_url + '1/');
+  });
+
+  $('#search-top').live('keyup', function (ev) {
+    if( ev.keyCode == 13 ) {
+      searchPeople();
+    }
+  });
+
+  $('#search-top').live('change', function (ev) {
+    searchPeople();
+  });
+
+  $('.search-people').live('click', function (ev){
+    ev.preventDefault();
+    searchPeople();
+  });
+
+  $('#search-form').submit(function (ev) {
+    ev.preventDefault();
+  })
+
+  $('#keep_filter').live('change', function (ev) {
+    searchPeople();
+  })
+
+  if($('input[name="budget_range"]').val() != '0,200') {
+    var minlbl = $('input[name="hourly_range"]').val().split(',')[0];
+    var maxlbl = $('input[name="hourly_range"]').val().split(',')[1];
+    minlbl = (minlbl > 0) ? '$' + minlbl : '$0';
+    maxlbl = (maxlbl < 200) ? '$' + maxlbl : 'unlimited';
+    $('#hourly-range-values').html(minlbl + ' - ' + maxlbl);
+  }
+
+  if(typeof _kmq != "undefined") {
+    _kmq.push(['record', 'Visited Browse People']);
+  }
+
+  update(base_url + $('input[name="page_number"]').val() + '/');
+
+});

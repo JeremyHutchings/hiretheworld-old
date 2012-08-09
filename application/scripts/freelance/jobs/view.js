@@ -1,6 +1,48 @@
 $(function(){
   var base_url = $('#base_url').val();
 
+  $('.disabled-edit').qtip({
+    content: $('.disabled-edit-help'),
+    style: { 
+    classes: 'ui-tooltip-white ui-tooltip-rounded'},
+    position: {
+      my: 'top center',
+      at: 'bottom center',
+    },
+   show: 'mouseover',
+      hide: {
+        fixed: true,
+        delay: 100
+      }
+  });
+  $('.disabled-edit').click(function (ev) { ev.preventDefault();});
+
+
+  // For if making a job private is locked.
+  $('.links .locked').attr('href', '#');
+
+  $('.links .locked').qtip({
+    style: {
+      classes: 'ui-tooltip-dark ui-tooltip-tipsy'
+    },
+    position: {
+      my: 'top center',
+      at: 'bottom center',
+      adjust: {x : -2, y: 0}
+    },
+    show: 'mouseover',
+    hide: {
+      event: 'mouseout'
+    }
+  });
+
+  $('.links .locked').click(function(ev){
+      ev.preventDefault();
+  });
+
+  if( $('.mkt-header').length )
+    pushEvent('Visited a Job Page MKT Banner');
+
   $('form#formcomment-form').validate();
 
   $('form#hire-page').validate();
@@ -56,6 +98,11 @@ $(function(){
       event: 'mouseout',
       delay: 2000
     }
+  });
+
+  $('a.invite').click(function (ev) {
+    ev.preventDefault();
+    $(this).parents('form').submit();
   });
 
   $('.invite').qtip({
@@ -233,3 +280,41 @@ $('.notification-message-x').live('click',function(ev)
   ev.preventDefault();
   $(this).parent().hide();
 });
+
+// Display the fallr for incentives sharing
+// If there is a incentives-form element present
+// then display a slightly different fallr
+$('.incentives-link').live('click', function(ev) {
+  var content = $(this).next('.fallr-incentives-content').html();
+  if( $('#incentives-form').length ) {
+    $('#fallr-wrapper #incentives-form').validate();
+    ev.preventDefault();
+    $.fallr('show', {
+      content: content,
+      width: 450,
+      closeKey: true,
+      closeOverlay: true,
+      buttons: {
+         button1: { text: 'Submit', onclick: submitIncentivesForm },
+         button2: { text: 'Cancel' }
+      }
+    });
+
+    // I have to force a click on the labels to
+    // select the radio button , because fallr
+    // copies the content of the div and we now
+    // have two ids on the page
+    $('#fallr-wrapper label').live('click', function(ev) {
+      $(this).prev('input[type="radio"]').attr('checked', true);
+    });
+  }
+  else {
+    $.fallr('show', { content: content, width: 450, closeKey: true, closeOverlay: true } );
+  }
+});
+var submitIncentivesForm = function() {
+  if( $('#fallr-wrapper #incentives-form').valid() )
+    $('#fallr-wrapper #incentives-form').submit();
+};
+
+

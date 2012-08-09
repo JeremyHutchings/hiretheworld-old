@@ -69,21 +69,6 @@ class Routes extends BaseModel
   }
 
   /**
-   * initialization function for contractor browse by category
-   */
-  public function init_contractor_browse($uri, $id)
-  {
-    $this->id = '(null)';
-    $this->uri = $this->trim($uri);
-    $this->priority = 0;
-    $this->subsystem = 0;
-    $this->mode = '(null)';
-    $this->key = '(null)';
-    $this->target = "users/browse/subcategories/$id";
-    $this->auto = 1;
-  }
-
-  /**
    * initialization function for s3
    * - authenticated variant
    */

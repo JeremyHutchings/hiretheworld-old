@@ -14,7 +14,8 @@
         },
         position: {
           my: 'left center',
-          at: 'right center'
+          at: 'right center',
+          viewport: true
         },
         show: 'mouseover',
         hide: {

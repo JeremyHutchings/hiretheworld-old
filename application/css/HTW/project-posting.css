@@ -1,46 +1,127 @@
-.project-posting {
+ .project-posting {
   border: 1px solid #ddd;
   -webkit-border-radius: 5px;
   -moz-border-radius: 5px;
   border-radius: 5px;
   padding: 10px;
-  margin-top: 10px;
-  float: left;
+  margin-bottom: 10px;
   position: relative;
-  min-height:115px;
   background-color: #f5f6f7;
 }
-.project-posting.open.highlight
-{
-  background-color: #FFFFCC;
-  border-color: #FFE442;
-}
-.project-posting.open {
+ .project-posting.open {
   background: #f5f6f7 url('/application/images/employers-jobs-status-open.png') 99% 5px no-repeat;
 }
-.project-posting.closed {
+ .project-posting.closed {
   background: #f5f6f7 url('/application/images/employers-jobs-status-closed.png') 99% 5px no-repeat;
 }
-.project-posting .v-divider
-{
-  border-right: 1px solid #DCDDDC;
+ .project-posting > div > a {
+  vertical-align: top;
+  font-weight: bold;
 }
-.project-posting img.project-icon {
+ .project-posting img.project-icon {
   width: 40px;
   margin-right: 10px;
   float: left;
 }
-.project-posting .giant {
+ .project-posting img.lock-icon
+{
+  margin-left: 4px;
+}
+ .project-posting .small {
+  font-size: 11px;
+  vertical-align: top;
+}
+ .project-posting .small img {
+  margin-right: 4px;
+}
+ .project-posting .giant {
   font-size: 24px;
   line-height: 24px;
   font-weight: bold;
 }
-.project-posting .description-toggler {
+ .project-posting .hourly {
+  font-size: 13px;
+  color: grey;
+}
+ .project-posting .description-toggler {
   cursor: pointer;
   position: absolute;
   right: 10px;
   bottom: 5px;
 }
-.project-posting .title-box {
-  height:40px;
+ .project-posting .v-divider
+{
+  border-right: 1px solid #DCDDDC;
+}
+ .project-posting.featured .overlay
+{
+  background-image: url('/application/images/featured-project.png');
+  background-repeat: no-repeat;
+  font-size: 14px;
+  font-weight: bold;
+  padding-left: 14px;
+  padding-top: 2px;
+
+  position: absolute;
+  margin-left: 452px;
+  margin-top: 24px;
+  width: 82px;
+  height: 30px;
+  right: -11px;
+}
+ .project-posting.featured.has-dj .overlay
+{
+  margin-top: 6px;
+}
+ .project-posting.highlight
+{
+  background-color: #FFFFCC;
+  border-color: #FFE442;
+}
+
+.project-posting .design-jury-btn
+{
+  line-height: 15px;
+  margin-bottom: 10px;
+  margin-top: -25px;
+  padding: 0.2em 0.8em;
+}
+
+.project-posting .design-jury-btn .small
+{
+  font-weight: normal;
+}
+
+.project-posting .submit-entry-btn,
+.project-posting .apply-btn
+{
+  width: 80px;
+}
+
+.project-posting .submit-entry-btn.push-down,
+.project-posting .apply-btn.push-down
+{
+  margin-top: 20px;
+}
+
+.project-posting .payment-verified-icon
+{
+  float: right;
+  padding-right: 5px;
+  padding-top: 3px;
+}
+
+.project-posting .project-info
+{
+  min-height:40px;
+}
+
+.project-posting .title-box
+{
+  min-height:60px;
+}
+
+.span-12 .project-posting .action-div
+{
+  display:none;
 }

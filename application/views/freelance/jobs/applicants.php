@@ -39,17 +39,20 @@
       $change_text = '<div class="changed-by">Their change</div>';
     }
 
-    $now = new DateTime(date('Y-m-d H:i:s'));
+    $now = new DateTime(dbtime());
     $expiry = new DateTime($latest_terms->expiry_date);
     $time_diff = $expiry->diff($now);
     $expired = $latest_terms->isExpired();
+
+    // Fields that are allowed to be null as correct values
+    $can_be_null = array('bid', 'estimated_end_date');
 
     // what has changed?
     $changed = array();
     $no_change = true;
     foreach( contract_terms::$_TERMS_FIELDS as $field )
     {
-      if( $prev_terms->$field !== null && $latest_terms->$field !== $prev_terms->$field )
+      if( ($prev_terms->$field !== null || in_array($field, $can_be_null)) && $latest_terms->$field !== $prev_terms->$field )
       {
         $changed[$field] = true;
 
@@ -88,7 +91,7 @@
 
         <? // Current application status ?>
         <? if( $acceptable and !$pending and !$hired ) : ?>
-          <div class="offer-status">
+          <div class="offer-status hidden">
           <?
             /*
             <div class="current-status">
@@ -232,12 +235,14 @@
               <div class="span-10 last fileinputs">
                 <input name = "attachment" type="file" class="file" />
                 <div class="fakefile span-10 last">
-                  <span class = "client-attachement icon-attachment"><strong>Attachment</strong> <span class="hint">(Max 50MB)</span> </span>
-                    <br/>
-                    <span class = "span-1 last hidden" id = "delete-file-icon">
-                      <img src = "/application/images/icon/list-item-delete.png">
-                    </span>
-                    <span class = "span-5 last" id = "upload-file-name"></span>
+                  <span class = "client-attachment icon-attachment"><strong>Attachment</strong> <span class="hint">(Max 50MB)</span> </span>
+                  <br/>
+                </div>
+                <div class="span-10">
+                  <span class = "span-1 last hidden" id = "delete-file-icon">
+                    <img src = "/application/images/icon/list-item-delete.png">
+                  </span>
+                  <span class = "span-7 last" id = "upload-file-name"></span>
                 </div>
               </div>
               <div class = "span-2 last float-right"><a class="btn-submit multi-click action small" href="#" >Send</a></div>
@@ -258,8 +263,12 @@
                 <div class="term-value"><?= money($latest_terms->bid(), false) . '<span class="small">/hr</span>' ?></div>
               </div>
               <div class="term">
-                <div class="term-title">Hours/week:</div>
-                <div class="term-value"><?= contract_terms::$_WORK_LOADS[$latest_terms->workload] ?></div>
+                <div class="term-title">Maximum hours per week:</div>
+                <div class="term-value"><?= ($latest_terms->workload > 0) ? $latest_terms->workload : 'Not set' ?>
+                  <? if( !$hired && !$latest_terms->isExpired() && (!$no_change || !$prev_terms->exists()) ) : ?>
+                    <?= zenhelp(false, 'You change this value by proposing a <a href="' . site_url('freelance/applications/negotiation/' . $application->id . '/1') . '" alt="Counter Offer">counter offer</a>.') ?>
+                  <? endif ?>
+                </div>
               </div>
               <? // TURNING THIS OFF UNTIL WEEKLY CAP IS IMPLEMENTED // ?>
               <? if( $latest_terms->project_timeline != 0 && false ) : ?>
@@ -280,6 +289,7 @@
                 <div class="term-value"><?= money($latest_terms->bid(), false) ?></div>
               </div>
             <? endif ?>
+            <?= $job_changed ? $change_text : '' ?>
           </div>
           <? if( !$latest_terms->isHourly() ) : ?>
             <? $escrow_changed = ($prev_terms->upfront_payment !== null and $latest_terms->upfront_payment !== $prev_terms->upfront_payment) ? true : false ?>
@@ -289,7 +299,7 @@
               <?= $escrow_changed ? $change_text : '' ?>
             </div>
           <? endif ?>
-          <? $deadline_changed = ($prev_terms->estimated_end_date !== null and $latest_terms->estimated_end_date !== $prev_terms->estimated_end_date) ? true : false ?>
+          <? $deadline_changed = $changed['estimated_end_date'] ?>
           <div class="offer-row <?= $deadline_changed ? $changed_by : '' ?> clearfix">
             <div class="term-title">Deadline:</div>
             <? $deadline = empty($latest_terms->estimated_end_date) ? 'Not specified' :  date('M j, Y g:ia', strtotime($latest_terms->estimated_end_date)) ; ?>
@@ -389,9 +399,11 @@
         </div>
 
         <div class = "span-22 header-lg last">
-          <a href="<?= profileLink($candidate) ?>" title="view candidate"><strong><?= $candidate->_html->displayName(false) ?></strong></a>,
-          <?= $candidate->_html->title ?>
-          <h2 class="span-5 right">Invited</h2>
+          <div class="span-19 last">
+            <a href="<?= profileLink($candidate) ?>" title="view candidate"><strong><?= $candidate->_html->displayName(false) ?></strong></a>,
+            <?= $candidate->_html->title ?>
+          </div>
+          <h2 class="span-3 right">Invited</h2>
         </div>
 
         <div class = "span-22 last">

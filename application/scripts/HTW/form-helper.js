@@ -4,10 +4,17 @@ var baseURL = $('#base_url').val();
 function countChars(ev) {
   var current_length = $(this).val().length;
   var max_length = $(this).attr('maxlength');
-  var length_remaining = max_length - current_length;
+
+  //This value reflects the number of newline characters.  Browsers count it as 2 characters.
+  //However, Javascript counts it as 1.  This allows us to accurately tell the # of chars.
+  var value = (current_length - $(this).val().replace(/(\r\n|\n|\r)/g,"").length);
+  var length_remaining = max_length - current_length - value;
   var name = $(this).attr('name');
   var span = $('.char-count', 'label[for="'+name+'"]');
-  span.text(max_length - current_length);
+  span.text(length_remaining);
+
+  //This makes sure that copy and paste doesn't allow over 500 characters to be put in field.
+  $(this).val($(this).val().substring(0,(max_length - value)));
 
   if( length_remaining < 10 && !span.hasClass('error') )
     span.addClass('error');
@@ -16,7 +23,7 @@ function countChars(ev) {
 }
 
 function fillCountryCode(oSel, input) {
-  var url = $('#base_url').val() + 'ajax/countryCode/' + oSel;
+  var url = $('#base_url').val() + 'ajax/countryCode/' + oSel + '/';
 
   if(typeof input == 'undefined')
     input = $('input[name="country_code"]');
@@ -58,7 +65,6 @@ function setRequired() {
 function unsetRequired() {
   $('input.required, select.required, textarea.required, input.needed, select.needed, textarea.needed').each(function()
   {
-    console.log('unsetRequired - ' + $(this).attr('name'));
     $('span', $(this).siblings('label')).remove();
     $('span', $(this).parent().find('label')).remove();
     // TODO fix this to be a css rule later, once the style is finalised by michelle/dunc
@@ -97,7 +103,7 @@ function showMessage(message) {
 function fileRemover(ev){
   var link = $(this);
   ev.preventDefault();
-  var url = $('#base_url').val() + 'files/delete/' + $(this).attr('id');
+  var url = $('#base_url').val() + 'files/delete/' + $(this).attr('id') + '/';
   var ts = new Date().getTime();
   $.getJSON(url, {NoCache: ts}, function(data) {
     if( data.success ) link.parent().remove();
@@ -106,10 +112,11 @@ function fileRemover(ev){
 }
 
 // Adds a div for a given file description. Is used for multiple files upload
-function fileAdder(data){
+function fileAdder(data, spanLength){
+  spanLength = spanLength || 11;
   $('input[name="attachment"]').val('');
   $('div#files-container').append(
-     '<div class="span-11 last file">'
+     '<div class="span-' + spanLength + ' last file">'
     +'<a href="'+data.file.link+'" class="file" target="_blank">'+data.file.name+'</a>&nbsp;'
     +'<a href="#" class="file-remover" id="'+data.file.id+'">(-) Remove file</a>'
     +'</div>');

@@ -100,7 +100,7 @@ class BaseModel extends CI_Model
    */
   protected static function checkId( $object )
   {
-    if( $object instanceof BaseModel )
+    if( $object instanceof BaseModel || $object instanceof HTMLEscapeWrapper )
     {
       if( $object->exists() )
         return $object->getPK();
@@ -205,7 +205,7 @@ class BaseModel extends CI_Model
 
     $filters = $this->prepareFilters( $conditions );
     $query = $this->db->where( $filters['filter'] )->order_by($this->_pk, 'asc')->get( $this->_table );
-    if( $force or $query and $query->num_rows() === 1)
+    if( $query && ($force || $query->num_rows === 1) )
     {
       $this->populate( $query->row_array() );
       return $this;
@@ -310,15 +310,16 @@ class BaseModel extends CI_Model
    *
    * @param {array} $conditions : filters
    * @param {string} $field : a table field to count. Set to 'id' by default
+   * @param {boolean} $force : this flag forces the function to use an uncached value
    *
    * @return {integer}
    */
-  public function count( $conditions = null, $field = null )
+  public function count( $conditions = null, $field = null, $force = false )
   {
     $field = (is_null($field)) ? $this->_pk : $field;
     $filter = $this->prepareFilters( $conditions );
     $index = 'count'.$filter['key'];
-    if ( !isset($this->_custom_vars[$index]) )
+    if ( !isset($this->_custom_vars[$index]) || $force )
     {
       foreach ( $filter['filter'] as $name => $value )
       {
@@ -342,7 +343,7 @@ class BaseModel extends CI_Model
    *   table name
    *   primary key value
    *   and provided arguments
-   *   
+   *
    * @return {string] unique index
    */
   public function createIndex()
@@ -402,7 +403,7 @@ class BaseModel extends CI_Model
       }
 
       // Generate comma-separated list of fields
-      if( empty($fields) ) 
+      if( empty($fields) )
         $fields = $this->_table.'.*';
       elseif( is_array($fields) )
       {
@@ -469,7 +470,7 @@ class BaseModel extends CI_Model
 
   /**
    * returns a model object for a given property of the current model
-   * positionned on that property value
+   * positioned on that property value
    *
    * @param {string} $modelClass : a name of the resulting model class
    * @param {string} $propertyName : a name of this object's property containing id for the resulting model
@@ -479,20 +480,20 @@ class BaseModel extends CI_Model
   protected function getRelatedModel($modelClass, $propertyName)
   {
     $className = get_class($this);
-    $CI = & get_instance();
+    $ci = &get_instance();
 
     // Generate a unique name for this model so that it could coexist with other models of the same class within CI scope
     $modelName = '_'.$className.'_'.$modelClass.'_'.$this->$propertyName;
 
     // Check if this model has been already loaded
-    if ( ! property_exists($CI, $modelName) )
-      $CI->load->model($modelClass, $modelName);
+    if ( ! property_exists($ci, $modelName) )
+      $ci->load->model($modelClass, $modelName);
 
-    // Read the mo,del object if it is not read or if it's id has been changed
-    if( !$CI->$modelName->exists() or $CI->$modelName->getPK() !== $this->$propertyName )
-      $CI->$modelName->read( $this->$propertyName );
+    // Read the model object if it is not read or if it's id has been changed
+    if( !$ci->$modelName->exists() or $ci->$modelName->getPK() !== $this->$propertyName )
+      $ci->$modelName->read( $this->$propertyName );
 
-    return $CI->$modelName;
+    return $ci->$modelName;
   }
 
   /**
@@ -795,8 +796,8 @@ class BaseModel extends CI_Model
     $objClass = get_class($this);
 
     // need the activity log class only (not a model)
-    $CI = & get_instance();
-    $CI->load->model_only('SystemLog');
+    $ci = &get_instance();
+    $ci->load->model_only('SystemLog');
 
     return SystemLog::log($globalClass, $globalKey, $objClass, $this->{$this->_pk}, $type, $text, $textOnly, $customType);
   }
@@ -841,8 +842,8 @@ class BaseModel extends CI_Model
     $objClass = get_class($this);
 
     // need the activity log class only (not a model)
-    $CI = & get_instance();
-    $CI->load->model_only('SystemLog');
+    $ci = &get_instance();
+    $ci->load->model_only('SystemLog');
 
     return SystemLog::setSuccessor($successor, $objClass, $this->{$this->_pk}, $type, $exclude, $customType);
   }
@@ -882,8 +883,8 @@ class BaseModel extends CI_Model
     $objClass = get_class($this);
 
     // need the activity log class only (not a model)
-    $CI = & get_instance();
-    $CI->load->model_only('SystemLog');
+    $ci = &get_instance();
+    $ci->load->model_only('SystemLog');
 
     return SystemLog::getLastMessage($objClass, $this->{$this->_pk}, $type, $customType);
   }
