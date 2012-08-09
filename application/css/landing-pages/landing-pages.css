@@ -28,7 +28,8 @@
 }
 
 #controls select {
-  min-width:170px;
+  width:170px;
+  height:25px;
 }
 
 #controls input {
