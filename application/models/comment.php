@@ -352,6 +352,9 @@ class Comment extends BaseModel
   /**
    * Returns the comments for a project winner or assignment object
    *
+   * - $source is either a 'ProjectWinner' or 'Assignment' object.
+   * - $user_type is either 'client' or 'provider'
+   *
    * @param object
    * @param string $user_type : Must be set to 'provider' or 'client'
    * @return object
@@ -378,9 +381,11 @@ class Comment extends BaseModel
     switch ($user_type)
     {
       case 'client' :
+      case 'client_comments' :
         $ci->db->where('feedback', self::$_FEEDBACK_TYPE['freelancer_to_employer']);
         break;
       case 'provider' :
+      case 'provider_comments' :
         $ci->db->where('feedback', self::$_FEEDBACK_TYPE['employer_to_freelancer']);
         break;
       default :

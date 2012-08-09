@@ -141,8 +141,8 @@ class Assignments extends CI_Controller
         $this->load->model('reason');
         $data['provider_ratings'] = $this->assignment->feedbackRatings('provider');
         $data['client_ratings'] = $this->assignment->feedbackRatings('client');
-        $data['provider_comments'] = $this->assignment->feedbackCommentsProvider();
-        $data['client_comments'] = $this->assignment->feedbackCommentsClient();
+        $data['provider_comments'] = $this->assignment->feedbackComments('provider');
+        $data['client_comments'] = $this->assignment->feedbackComments('client');
       }
 
       $data['assets'] = get_assets('freelance/assignments/view');

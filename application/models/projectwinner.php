@@ -117,46 +117,22 @@ class ProjectWinner extends BaseModel
   }
 
   /**
-   * Returns the designtourney feedback comments from $table.
+   * returns feedback comments
    *
-   * @param string $table : Indicates which table to access (provider comments or client comments)
+   * $user_type may be eitehr 'client' or 'provider'.
+   *
+   * @param string
    * @return string
    */
-  protected function feedbackComments($table)
+  public function feedbackComments($user_type)
   {
-    $index = '_'.$table.'_'.$this->id;
+    $index = "_{$user_type}_{$this->id}";
     if( !isset($this->_custom_vars[$index]) )
     {
       $ci = &get_instance();
       $ci->load->model_only('Comment');
 
-      // switch needs to be done early so we don't pollute $ci->db if
-      // $table is invalid
-      switch ($table)
-      {
-        case 'client_comments' :
-          $ci->db->where('feedback', Comment::$_FEEDBACK_TYPE['freelancer_to_employer']);
-          break;
-        case 'provider_comments' :
-          $ci->db->where('feedback', Comment::$_FEEDBACK_TYPE['employer_to_freelancer']);
-          break;
-        default :
-          return '';
-      }
-
-      $project = $ci->load->model_temp('project', true);
-      $project->read($this->project_id);
-
-      $entry = $ci->load->model_temp('entry', true);
-      $entry->read($this->id);
-
-      $project_id = $project->project_get_project_id();
-      $ci->db
-        ->from('comments')
-        ->where('project_id', $project_id)
-        ->where('freelancer_id', $entry->designer_id);
-
-      $res = $ci->db->get()->row();
+      $res = Comment::feedbackComments($this, $user_type);
       $this->_custom_vars[$index] = (is_object($res)) ? $res->body : '';
     }
 
@@ -164,41 +140,29 @@ class ProjectWinner extends BaseModel
   }
 
   /**
-   * Get designtourney feedback comments for providers.
+   * returns feedback comments for the user
    *
-   * @return string
-   */
-  public function feedbackCommentsProvider()
-  {
-    return $this->feedbackComments('provider_comments');
-  }
-
-  /**
-   * Get designtourney feedback comments for clients.
+   * $user maybe be either a client or provider.
    *
-   * @return string
-   */
-  public function feedbackCommentsClient()
-  {
-    return $this->feedbackComments('client_comments');
-  }
-
-  /**
-   * Returns the designtourney feedback comments for $user.
-   *
-   * @param user object $user
+   * @param object $user
    * @return string
    */
   public function comments($user)
   {
-    if (!$user->owns($this->project()))
+    $user_id = self::checkId($user);
+    if (empty($user_id))
     {
-      return $this->feedbackComments('provider_comments');
+      return '';
+    }
+    elseif (!$user->owns($this->project()))
+    {
+      return $this->feedbackComments('provider');
     }
     else
     {
-      return $this->feedbackComments('client_comments');
+      return $this->feedbackComments('client');
     }
+
   }
 
   public function paid()
