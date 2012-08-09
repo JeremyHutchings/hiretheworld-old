@@ -375,20 +375,21 @@ class Projects extends CI_Controller
       else
       {
         $this->load->model('paymentmethod', 'paymentMethod', true);
+        $this->load->model('country', 'country', true);
+        $this->load->model('comment', 'comment', true);
+        $this->load->model('entry', 'entry', true);
+        $this->load->model('rating', 'feedbackRating', true);
         $this->load->library('pagination');
+
         $config['per_page'] = 1;
         $config['uri_segment'] = 7;
         $config['total_rows'] = floor( $this->project->numberOfEntries($filter) / 40 + 1) ;
         $config['base_url'] = site_url('idea-contests/project/'.url_title($this->project->name).'/entries/'.$this->project->id.'/'.$filter);
         $this->pagination->initialize($config);
 
-        $this->load->model('comment', 'comment', true);
         $data['winners'] = $this->project->winners();
         $data['projectWinnerObject'] = $this->projectWinner;
         $this->comment->project_id = $this->project->id;
-
-        $this->load->model('entry', 'entry', true);
-        $this->load->model('rating', 'feedbackRating', true);
 
         $data['provider_ratings'] = $this->feedbackRating->provider();
         $data['client_ratings'] = $this->feedbackRating->client();
@@ -397,15 +398,11 @@ class Projects extends CI_Controller
         $data['entryObject'] = $this->entry;
 
         $data['months'] = prepare_for_dropdown(paymentMethod::$_MONTHS);
-        $data['years'] = array();
-        for( $i = 0; $i <= 10; $i++ )
-        {
-          $year = date('y') + $i;
-          $data['years'][$year] = date('Y') + $i;
-        }
-        $this->load->model('country', 'country', true);
+        $data['years'] = payment_years();
+
         $data['paymentMethodObject'] = $this->paymentMethod;
         $data['budgetType'] = $this->project->budgetType();
+
         // #3333 reverted
         $data['countries'] = prepare_for_dropdown( $this->country->all(), 'name', 'code' );
         $data['commentObject'] = $this->comment;
@@ -607,17 +604,13 @@ class Projects extends CI_Controller
       }
 
       $data['months'] = prepare_for_dropdown(paymentMethod::$_MONTHS);
-      $data['years'] = array();
-      for( $i = 0; $i <= 10; $i++ )
-      {
-        $year = date('y') + $i;
-        $data['years'][$year] = date('Y') + $i;
-      }
+      $data['years'] = payment_years();
 
       $data['addOns_exist'] = $addOns_exist;
       $data['balance_credit'] = $balance_credit;
       $data['budgetType'] = $this->project->budgetType();
       $data['paymentMethodObject'] = $this->paymentMethod;
+
       // #3333 reverted
       $data['countries'] = prepare_for_dropdown( $this->country->all(), 'name', 'code' );
       $data['project'] = $this->project;
@@ -1555,12 +1548,8 @@ class Projects extends CI_Controller
       $data['commentObject'] = $this->comment;
       $data['firm_logos'] = $this->auth_user->firmLogos();
       $data['months'] = prepare_for_dropdown(paymentMethod::$_MONTHS);
-      $data['years'] = array();
-      for( $i = 0; $i <= 10; $i++ )
-      {
-        $year = date('y') + $i;
-        $data['years'][$year] = date('Y') + $i;
-      }
+      $data['years'] = payment_years();
+
       $this->load->model('country', 'country', true);
       $data['paymentMethodObject'] = $this->paymentMethod;
       $data['countries'] = prepare_for_dropdown( $this->country->all(), 'name', 'code' );
