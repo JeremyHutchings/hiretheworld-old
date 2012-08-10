@@ -1,0 +1,121 @@
+#landing-editor input#header_1,
+#landing-editor input#header_2 {
+  width: 400px;
+}
+
+#landing-editor textarea#content_block_1,
+#landing-editor textarea#content_block_2 {
+  height: 75px;
+}
+
+#landing-editor textarea#list_item_1,
+#landing-editor textarea#list_item_2,
+#landing-editor textarea#list_item_3 {
+  height: 60px;
+}
+
+#landing-editor textarea#content_block_middle {
+  height: 100px;
+  margin: 0 auto;
+}
+
+#landing-editor textarea#step_1,
+#landing-editor textarea#step_2,
+#landing-editor textarea#step_3 {
+  height: 110px;
+  width: 210px;
+}
+
+#landing-editor input#contest_ids {
+  width:100px;
+}
+
+#contest-selection {
+  position: absolute;
+  top:100%;
+  padding:5px;
+  width:550px;
+  height:600px;
+  background: white;
+  overflow: hidden;
+  box-shadow: 1px 5px 8px #888;
+}
+
+#contest-selection #contest-list {
+  overflow: auto;
+  width:550px;
+  height:560px;
+  margin-top:10px;
+}
+
+#contest-selection #contest-list .contest_winner {
+  display:inline;
+}
+
+#controls #contest-selection select {
+  min-width:80px;
+}
+
+#contest-selection #contest-list .contest_winner img {
+  border:2px solid transparent;
+}
+
+.layout-3 p {
+  font-size: 140%;
+  margin-bottom: 5px;
+}
+
+.layout-3 h2 {
+  margin-top:0;
+  font-size: 270%;
+}
+
+.layout-3 h2.sub {
+  font-size: 200%;
+  font-weight: normal;
+}
+
+.layout-3 h3 {
+  font-size: 200%;
+}
+
+.layout-3 .featured {
+  margin-bottom: 0;
+}
+
+.layout-3 .how-it-works {
+  background:#f7f7f7;
+  padding:30px 30px 20px 10px;
+}
+
+.layout-3 #contests {
+  padding:30px 30px 20px 10px;
+  background: #ffffff;
+  background: -moz-linear-gradient(top, #ffffff 0%, #e5e6e6 100%);
+  background: -webkit-gradient(linear, left top, left bottom, color-stop(0%,#ffffff), color-stop(100%,#e5e6e6));
+  background: -webkit-linear-gradient(top, #ffffff 0%,#e5e6e6 100%);
+  background: -o-linear-gradient(top, #ffffff 0%,#e5e6e6 100%);
+  background: -ms-linear-gradient(top, #ffffff 0%,#e5e6e6 100%);
+  background: linear-gradient(to bottom, #ffffff 0%,#e5e6e6 100%);
+  filter: progid:DXImageTransform.Microsoft.gradient( startColorstr='#ffffff', endColorstr='#e5e6e6',GradientType=0 );
+}
+
+.layout-3 .yellow {
+  color: #f1ac02;
+}
+
+.layout-3 .start-btn {
+  margin: 25px 0;
+}
+
+.layout-3 .contest-description {
+  margin-top: 15px;
+}
+
+.v-divider 
+{
+  border-left: 1px solid #DCDDDC;
+  padding-left: 50px;
+}
+
+
