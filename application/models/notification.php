@@ -1751,7 +1751,7 @@ class Notification extends BaseModel
 
   public function counterOffer($application)
   {
-    $latest_terms = $application->terms();
+    $latest_terms = $application->terms(0, 'all', false, true);
 
     if ($latest_terms->user_id == $application->provider_id)
     {
@@ -1772,16 +1772,12 @@ class Notification extends BaseModel
     $expiry = new DateTime($latest_terms->expiry_date);
     $time_diff = $expiry->diff($now);
 
-    if( $time_diff->days > 0)
-      $time_limit = $time_diff->format('%a days');
-
     $data['body'] = $sender->displayName(true, false).' has sent a new offer for '.$application->job()->title;
     $data['subject'] = 'New Offer for "'.$application->job()->title.'"';
     $data['application'] = $application;
     $data['author'] = $receiver;
     $data['source_id'] = $application->job()->id;
     $data['user'] = $receiver;
-    $data['time_limit'] = $time_limit;
 
     $application->logClassMessage(contract::$_LOG_TYPES['counter_offer'], json_encode(array('job_id' => $application->job()->project_get_project_id(), 'application_id' => $application->id, 'sender_id' => $sender->id)));
     $this->event($event, 'freelance', $data);
