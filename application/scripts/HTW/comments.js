@@ -5,12 +5,20 @@ function receiveMessageHandler(message)
   var base_url = $('#base_url').val();
 
   var from = $(message).attr('from');
-  var matches =/\d+-(\d+)@[^\/]+\/(.*)/.exec(from);
+  var matches =/([-\d]+)@[^\/]+\/(.*)/.exec(from);
   if(matches.length == 0)
   {
     return;
   }
-  var freelancer = matches[1];
+  var freelancer = matches[1].split("-");
+  if(freelancer.length > 2)
+  {
+   freelancer = freelancer[2];
+  }
+  else
+  {
+    freelancer = null;
+  }
   var user = matches[2];
   var time = $(message).find('time').text();
   var body = $(message).find('body').text();
@@ -39,25 +47,31 @@ function receiveMessageHandler(message)
 
   if(user == $('input#username').val())
   {
+    classes.push("owner");
     displayName = 'You';
     user_highlight_text = "YOU";
   }
 
+  var files = new Array();
+  $(message).find("file").each(function(key, file)
+  {
+    file = $(file);
+    var link = file.text();
+    var filename = file.attr('filename');
+    files.push('<a href="'+link+'" title="Download '+filename+'" id="comment-file" class="icon-download" target="_blank">Download '+filename+'</a>');
+  });
+
   var commentDiv = 
     '<div class="comment append-bottom">'+
       '<div class="comment-avatar">'+
-        '<a rel="author" href="'+base_url+'/profile/'+user+'/">'+
-          '<img src="<?= $user->avatar(35) ?>" alt="Avatar of '+displayName+'">'+
+        '<a rel="author" href="'+base_url+'profile/'+user+'/">'+
+          '<img src="'+base_url+'ajax/avatar/'+user+'/" alt="Avatar of '+displayName+'">'+
         '</a>'+
       '</div>'+
       '<div class="last box '+classes.join(' ')+'">'+
         '<div class="comment-header">'+
-          '<a rel="author" href="'+base_url+'/profile/'+user+'/">'+
-            displayName+
-          '</a>'+
-          '<span>'+
-            user_highlight_text+
-          '</span>'+
+          '<a rel="author" href="'+base_url+'profile/'+user+'/">'+displayName+'</a>'+
+          ' <span>'+user_highlight_text+'</span>'+ // The space at the beginning is important. It seperates the a border from the span border
           '<p class="comment-time right">'+
             time+
           '</p>'+
@@ -65,11 +79,26 @@ function receiveMessageHandler(message)
         '<hr>'+
         '<div>'+
           body+
-        '</div>';
+        '</div>'+
+        files.join('<hr class="space spacer"/>')+
+      '</div>'+
+    '</div>';
 
-  $('input[name="freelancer_id"][value="'+freelancer+'"]').parents('form#message-box').siblings('.comments').find('.comment').parent().append(commentDiv);
-  $('input[name="freelancer_id"][value="'+freelancer+'"]').parents('form#message-box').siblings('.comments').find('.comment-thread').children('b').remove();
-  $('.comment-thread').scrollToEnd();
+  var comments = $('input[name="freelancer_id"][value="'+freelancer+'"]').parents('form.message-box').siblings('.comments');  
+  if(comments.length != 0)
+  {
+    // Freelance (interview/workroom)
+    comments.find('.comment').parent().append(commentDiv);
+    comments.find('.comment-thread').children('b').remove();
+    comments.find('.comment-thread').scrollToEnd();  
+  }
+  else
+  {
+    // Contest
+    comments = $('.contest.comments');
+    comments.find('.comment').parent().prepend(commentDiv);
+  }
+
   return true;
 }
 
@@ -79,7 +108,11 @@ $(function()
   {
     var project_id = $(element).find('input[name="system_project_id"]').val();
     var employer_id = $(element).find('input[name="employer_id"]').val();
-    var freelancer_id = $(element).find('input[name="freelancer_id"]').val();
+    var freelancer_id ='';
+    if($(element).find('input[name="freelancer_id"]').length > 0)
+    {
+      freelancer_id = $(element).find('input[name="freelancer_id"]').val();
+    }
 
     var room_id = project_id+"-"+employer_id;
     if(freelancer_id != "")
@@ -94,18 +127,32 @@ $(function()
   {
     ev.preventDefault();
 
-    var uploadFile = false;
-    var form = $(this).parents('form#message-box');
-    if(form.find('input[name="attachment"]').val() != '')
+    var form = $(this).parents('form.message-box');
+    // Don't let freelancers start the converstation
+    if( $(this).parents('.application-form').length > 0 && form.siblings('.comments').find('.comment-thread').children('b').length > 0)
     {
-      XMPPReadFile(form.find('input[name="attachment"]')[0]);
-      uploadFile = true;
+      return;
     }
+
+    var uploadFile = false;
+    $(form.find('input[name="attachment[]"]')).each(function(index, element)
+    {
+      if($(element).val() != "")
+      {
+        XMPPReadFile(element);
+        uploadFile = true;        
+      }
+    });
 
     var message = form.find('textarea[name="body"]').val();
     var project_id = form.find('input[name="system_project_id"]').val();
     var employer_id = form.find('input[name="employer_id"]').val();
-    var freelancer_id = form.find('input[name="freelancer_id"]').val();
+    var freelancer_id ='';
+    if(form.find('input[name="freelancer_id"]').length > 0)
+    {
+      freelancer_id = form.find('input[name="freelancer_id"]').val();
+    }
+
 
     var room_id = project_id+"-"+employer_id;
     if(freelancer_id != "")
@@ -119,6 +166,59 @@ $(function()
     }
 
     form.find('textarea[name="body"]').val('');
-    form.find('span#delete-file-icon').click();
+
+    form.find('img.delete-icon').parent().remove();
+  });
+
+  //fix for change function in IE
+  (function($) {
+      if ($.browser.msie == false)
+          return;
+      $('input[type=file]').live('click', function(e) {
+          var self = this;
+          var blur = function() {
+              $(self).blur();
+          }
+          setTimeout(blur, 0);
+      });
+  })(jQuery);
+
+  $('input[name = "attachment\\[\\]"]').live('change',function(ev){
+    ev.preventDefault();
+    //check if file already there
+    var attachName = $(this).val();
+    var nameFound = 0;
+    $('input[name = "attachment\\[\\]"]').each(function(e) {
+      if( $(this).val().indexOf(attachName) >= 0 ){
+        nameFound++;
+      }
+    });
+
+    if(nameFound > 1)
+    {
+      $(this).val('');
+      $('div#error-box').html("You have already selected this file!");
+    }
+    else
+    {
+      $('div#error-box').html("");
+      $(this).closest('div.fileinputs').append('<div id="file">'+
+        '<span class = "freelancer-attachment icon-attachment span-3 last">'+
+          '<span class = "bold">Attachment</span> <span class="hint">(Max 50MB)</span>'+
+        '</span>'+
+        '<input name = "attachment[]" type="file" class="file" />'+
+      '</div>');
+      $(this).css({'visibility':'hidden'});
+      $(this).siblings('.freelancer-attachment').remove();
+      var filename = $(this).val();
+      filename = filename.substring(filename.lastIndexOf('\\')+1);
+      var deleteIcon ='<img class="delete-icon" src = "/application/images/icon/list-item-delete.png"> ';
+      $(this).parent().prepend(deleteIcon+filename);
+    }
+  });
+
+  $('img.delete-icon').live('click',function(ev)
+  {
+    $(this).parent().remove();
   });
 });

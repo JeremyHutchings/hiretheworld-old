@@ -123,7 +123,7 @@ function get_assets($path)
       break;
     case 'entries/view':
       $assets['style_sheets'] = array('HTW/comments.css', 'HTW/headers.css', 'HTW/tables.css', 'HTW/frames.css', 'HTW/icons.css', 'HTW/button-tabs.css', 'HTW/rating.css', 'designtourney/stats.css', 'designtourney/comments.css', 'HTW/did-you-know.css', 'designtourney/mkt.css', 'designtourney/entry.css', 'designtourney/header.css', 'designtourney/contest-brief.css', 'HTW/slider.css');
-      $assets['scripts'] = array('jquery/reverseorder.js', 'jquery/form.js', 'jquery/modal.js', 'jquery/imagecenter.js',  'HTW/expander.js', 'designtourney/projects/view.js', 'designtourney/entries/view.js', 'designtourney/projects/comments.js', 'jquery/timeago.js', 'designtourney/projects/contest-brief.js');
+      $assets['scripts'] = array_merge($xmppJS, array('jquery/reverseorder.js', 'jquery/form.js', 'jquery/modal.js', 'jquery/imagecenter.js',  'HTW/expander.js', 'designtourney/projects/view.js', 'designtourney/entries/view.js', 'designtourney/projects/comments.js', 'jquery/timeago.js', 'designtourney/projects/contest-brief.js'));
       $assets['category'] = 'projects';
       break;
     case 'entries/codeofconduct':
@@ -146,7 +146,7 @@ function get_assets($path)
       break;
     case 'projects/view':
       $assets['style_sheets'] = array_merge($viewCSS, array('HTW/comments.css', 'scalable-content/skills-lists.css', 'HTW/pagination.css', 'HTW/rating.css', 'HTW/slider.css', 'designtourney/stats.css', 'designtourney/entries.css', 'designtourney/rate.css', 'designtourney/comments.css', 'HTW/did-you-know.css',  'designtourney/mkt.css', 'designtourney/mkt_banner.css' , 'designtourney/header.css', 'designtourney/contest-brief.css'));
-      $assets['scripts'] = array('jquery/modal.js', 'jquery/reverseorder.js', 'jquery/rating.js', 'jquery/dragsort.js', 'HTW/expander.js', 'designtourney/projects/view.js', 'designtourney/projects/entries.js', 'designtourney/projects/comments.js', 'designtourney/projects/contest-brief.js', 'designtourney/projects/example-contests.js', 'jquery/timeago.js');
+      $assets['scripts'] = array_merge($xmppJS, array('jquery/modal.js', 'jquery/reverseorder.js', 'jquery/rating.js', 'jquery/dragsort.js', 'HTW/expander.js', 'designtourney/projects/view.js', 'designtourney/projects/entries.js', 'designtourney/projects/comments.js', 'designtourney/projects/contest-brief.js', 'designtourney/projects/example-contests.js', 'jquery/timeago.js'));
       $assets['category'] = 'projects';
       break;
     case 'projects/addOns':
@@ -154,8 +154,8 @@ function get_assets($path)
       $assets['scripts'] = array('designtourney/projects/view.js', 'designtourney/projects/add-ons.js', 'jquery/timeago.js',  'HTW/expander.js', 'designtourney/projects/contest-brief.js', 'HTW/form-helper.js', 'HTW/ip-auto-fill.js', 'jquery/jquery.maskedinput.js', 'forms/payment_verification.js', 'forms/new_credit_card.js');
       break;
     case 'projects/wrapUp':
-      $assets['style_sheets'] = array('HTW/tooltip.css', 'HTW/slider.css', 'HTW/tables.css', 'HTW/headers.css', 'HTW/button-tabs.css', 'HTW/icons.css', 'HTW/frames.css', 'designtourney/stats.css', 'designtourney/wrap-up.css', 'HTW/rating.css', 'designtourney/comments.css', 'HTW/did-you-know.css',  'designtourney/mkt.css', 'designtourney/header.css', 'designtourney/contest-brief.css');
-      $assets['scripts'] = array('jquery/rating.js', 'designtourney/projects/view.js', 'designtourney/projects/wrap-up.js', 'jquery/modal.js', 'jquery/timeago.js', 'designtourney/projects/comments.js',  'HTW/expander.js', 'designtourney/projects/contest-brief.js');
+      $assets['style_sheets'] = array('HTW/comments.css', 'HTW/tooltip.css', 'HTW/slider.css', 'HTW/tables.css', 'HTW/headers.css', 'HTW/button-tabs.css', 'HTW/icons.css', 'HTW/frames.css', 'designtourney/stats.css', 'designtourney/wrap-up.css', 'HTW/rating.css', 'designtourney/comments.css', 'HTW/did-you-know.css',  'designtourney/mkt.css', 'designtourney/header.css', 'designtourney/contest-brief.css');
+      $assets['scripts'] =  array_merge($xmppJS, array('jquery/rating.js', 'designtourney/projects/view.js', 'designtourney/projects/wrap-up.js', 'jquery/modal.js', 'jquery/timeago.js', 'designtourney/projects/comments.js',  'HTW/expander.js', 'designtourney/projects/contest-brief.js'));
       $assets['category'] = 'projects';
       break;
     case 'projects/mine':

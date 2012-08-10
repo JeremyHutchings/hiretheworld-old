@@ -94,8 +94,38 @@ function XMPPSendComment(room, message)
     connection.muc.message(room+'@comments.'+server, null, message, null, "groupchat");
 }
 
+
+function XMPPDeleteComment(room, commentID)
+{
+    // Check that we are in the room
+    if(rooms.indexOf(room) == -1)
+    {
+        return;
+    }
+
+    //connection.muc.message(room+'@comments.'+server, null, message, null, "groupchat");
+    var msg, msgid, parent, room_nick;
+    room_nick = connection.muc.test_append_nick(room, nick);
+    msg = $msg({
+        to: room_nick,
+        from: connection.jid,
+        type: "groupchat",
+        id: connection.getUniqueId()
+      }).c("body", { xmlns: Strophe.NS.CLIENT }).t("");
+      msg.up();
+    
+    msg.c("base_url", {xmlns: "com:hiretheworld:xmpp"}, $('#base_url').val());
+    msg.c("delete", {xmlns: "com:hiretheworld:xmpp"}, commentID);
+    connection.send(msg);
+}
+
 function XMPPReadFile(field)
 {
+    if(typeof field == "undefined")
+    {
+        return;
+    }
+
     var reader = new FileReader();
     var filename = field.files[0].name;
     reader.onload = function(evt)
@@ -110,6 +140,7 @@ function XMPPReadFile(field)
 
 function attachFiles(msg)
 {
+    msg.c("base_url", {xmlns: "com:hiretheworld:xmpp"}, $('#base_url').val());
     if(filenames.length != fileData.length)
     {
         return false;
@@ -117,8 +148,9 @@ function attachFiles(msg)
 
     for(i = 0; i < filenames.length; i++)
     {
-        msg.c("file", {xmlns: "com:hiretheworld:xmpp", filename: filenames[i]}, Base64.encode(fileData[i])).up();
+        msg.c("file", {xmlns: "com:hiretheworld:xmpp", filename: filenames[i]}, Base64.encode(fileData[i]));
     }
+    msg.up();
     
     filenames = new Array();
     fileData = new Array();

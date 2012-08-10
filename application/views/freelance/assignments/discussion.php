@@ -1,6 +1,3 @@
-<div id="ajax-loader-local" class="noprint hidden">
-  <img src="<?= site_url('application/images/ajax.gif?vers=1.0', true) ?>" alt="ajax-loader" />
-</div>
 <div class = "comments workroom tall">
   <? $comments = $this->comment->application( $application ) ?>
   <div class="comment-thread">
@@ -14,8 +11,10 @@
 </div>
 
 <? //if( $application->allowMessage($this->auth_user) ): ?>
-<div id="message-box-area">
-  <? $this->load->view('chat/message-box'); ?>
+  <?= $this->load->view('comments/form', array(
+        'system_project_id' => $system_project_id,
+        'employer_id' => $employer_id,
+        'freelancer_id' => $freelancer_id
+      )); ?>
   <br class="clear">
-</div>
 <? //endif ?>

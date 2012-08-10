@@ -132,17 +132,17 @@
           }
         }
       ?>
-      <div class="span-12 last interview <?= $interview_height ?>">
-        <div class="interview-thread">
+      <div class="span-12 last comments interview <?= $interview_height ?>">
+        <div class="comment-thread">
         <?
           $comments = $this->comment->application( $application );
 
           if (count($comments) != 0)
           {
-            $this->load->view('chat/comment-thread');
+            $this->load->view('comments/list');
           }
 
-          if (!$message)
+          if (count($comments) == 1)
           {
             if ($this->auth_user->id == $application->provider_id)
             {
@@ -190,37 +190,11 @@
           <h3 id = "red">Application <?= $application->lastActivity() ?></h3>
         </div>
       <? else: ?>
-        <form id="message-box" name="message-box" action="<?= site_url('freelance/applications/interviewReply') ?>" method="post" enctype="multipart/form-data">
-          <?= form_hidden('job_id', $job->id) ?>
-          <?= form_hidden('system_project_id', $job->project_get_project_id()) ?>
-          <?= form_hidden('application_id', $application->id) ?>
-          <?= form_hidden('employer_id', $application->employer_id) ?>
-          <?= form_hidden('freelancer_id', $application->provider_id) ?>
-          <?= form_hidden('htw-fee-percent', $assignment->feeRateNow()) ?>
-          <div class="bg-dark-grey message-box">
-            <div class="span-12 last red bold <?= $message? '' : 'hidden'?>" id = "error-box">&nbsp</div>
-
-            <div class = "span-10">
-              <?= form_textarea('body', set_value('body'), 'class="send-message body"') ?>
-            </div>
-
-            <div class="span-10 last fileinputs">
-              <input name = "attachment" type="file" class="file <?= $message?'':'hidden'?>" />
-              <div class="fakefile span-10 last">
-                <span class = "freelancer-attachment icon-attachment span-3 last">
-                  <span class = "bold">Attachment</span> <span class="hint">(Max 50MB)</span>
-                </span>
-              </div>
-              <div class="span-10">
-                <span class = "span-1 last hidden" id = "delete-file-icon">
-                  <img src = "/application/images/icon/list-item-delete.png">
-                </span>
-                <span class = "span-7 last" id = "upload-file-name"></span>
-              </div>
-            </div>
-            <div class = "span-2 last right"><a class="btn-submit multi-click action small" href="#" >Send</a></div>
-          </div>
-        </form>
+          <?= $this->load->view('comments/form', array(
+            'system_project_id' => $job->project_get_project_id(),
+            'employer_id' => $application->employer_id,
+            'freelancer_id' => $application->provider_id
+          )); ?>
       <? endif ?>
     </div>
 

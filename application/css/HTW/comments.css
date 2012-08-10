@@ -4,16 +4,23 @@
   font-weight: bold;
 }
 
-.comment .contractor .comment-header 
+/*.comment .owner .comment-header a,*/
+.interview .comment .contractor .comment-header a,
+.workroom .comment .contractor .comment-header a,
+.interview .comment .contractor .comment-header,
+.workroom .comment .contractor .comment-header 
 {
   color: #3cb878;
 }
 
+/*.comment .respondent .comment-header a,*/
+.comment .employer .comment-header a,
 .comment .employer .comment-header 
 {
   color: #f06eaa;
 }
 
+.comment .admin .comment-header a,
 .comment .admin .comment-header 
 {
   color: #00aeef;
@@ -24,24 +31,8 @@
   text-decoration: none;
 }
 
-.comment .owner .comment-header a,
-.comment .contractor .comment-header a 
-{
-  color: #3cb878;
-}
-
-.comment .respondent .comment-header a,
-.comment .employer .comment-header a 
-{
-  color: #f06eaa;
-}
-
-.comment .admin .comment-header a 
-{
-  color: #00aeef;
-}
-
-.comment .comment-header .comment-time 
+.comment .comment-header .comment-time,
+#wrap-up-page .section-actions p.comment-time /* Override the font change*/
 {
   font-weight: bold;
   font-size: 13px;
@@ -84,15 +75,6 @@ div#ajax-loader-local {
   top:60%;
 }
 
-div#message-box-area {
-  background-color: #E6E6E6;
-}
-
-.message-box textarea{
-  max-width: 680px;
-  width: 680px;
-}
-
 @-moz-document url-prefix() {
   .message-box textarea {
     max-width: 702px;
@@ -114,6 +96,14 @@ div.fakefile {
   text-decoration: none;
 }
 
+.message-box hr.spacer,
+.comment hr.spacer
+{
+  height: 0;
+  margin: 0;
+  padding: 0;
+}
+
 /*----------------------------------------
  *
  * Commenter Role Label Styles
@@ -129,19 +119,25 @@ div.fakefile {
   padding: 2px 5px;
 }
 
-.contest .comment .employer .comment-header a 
-{
-  border-color: #E7569E;
-}
-
 .contest .comment .admin .comment-header a 
 {
   border-color: #F5C82C;
 }
 
+.contest .comment .employer .comment-header a 
+{
+  border-color: #E7569E;
+}
+
 .contest .comment .owner .comment-header a
 {
   border-color: #72BE8D;
+}
+
+.contest .comment .contractor .comment-header,
+.contest .comment .owner .comment-header
+{
+  color: inherit;
 }
 
 /*Styles for Contest Holder, Admin, and current user label */
@@ -246,6 +242,35 @@ div.fakefile {
   z-index: 10;
   top: 20px;
   left: 20px;
+}
+
+/* Contest Overrides */
+.contest .message-box label[for="body"]
+{
+  display: none;
+}
+
+.contest .message-box .fileinputs
+{
+  display: none;
+}
+
+.contest .message-box textarea
+{
+  max-width: 900px;
+  width: 900px;
+}
+
+.contest.wrapup .message-box textarea,
+#wrap-up-page .message-box textarea
+{
+  max-width: 850px;
+  width: 850px;
+}
+
+.contest.wrapup .comment .box
+{
+  width: 780px;
 }
 
 /* Freelance Overrides */

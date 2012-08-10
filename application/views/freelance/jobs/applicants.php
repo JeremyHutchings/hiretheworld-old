@@ -191,12 +191,12 @@
         <? $comments = $this->comment->application( $application ) ?>
         <div class="comment-thread">
           <?
-            if( count($comments) != 0 )
+            if( count($comments) > 0 )
             {
               $this->load->view('comments/list', array('comments' => $comments));
             }
-
-            if( !$hired && !$application->allowMessage($application->provider()) )
+            
+            if( count($comments) == 1 && !$hired && !$application->allowMessage($application->provider()) )
             {
               if( $this->auth_user->owns($job) )
               {
@@ -223,34 +223,11 @@
           </div>
         </div>
         <? if( $acceptable and !$hired ): ?>
-          <form id="message-box" name="message-box" action="<?= site_url('freelance/applications/interview') ?>" method="post" enctype="multipart/form-data">
-            <?= form_hidden('job_id', $job->id) ?>
-            <?= form_hidden('system_project_id', $job->project_get_project_id()) ?>
-            <?= form_hidden('employer_id', $application->employer_id) ?>
-            <?= form_hidden('freelancer_id', $application->provider_id) ?>
-            <?= form_hidden('application_id', $application->id) ?>
-            <div class="span-12 bg-dark-grey message-box">
-              <div class = "span-12 red bold" id = "error-box">&nbsp</div>
-              <div class = "span-10">
-                <?= form_textarea('body', set_value('body'), 'class="body"') ?>
-              </div>
-
-              <div class="span-10 last fileinputs">
-                <input name = "attachment" type="file" class="file" />
-                <div class="fakefile span-10 last">
-                  <span class = "client-attachment icon-attachment"><strong>Attachment</strong> <span class="hint">(Max 50MB)</span> </span>
-                  <br/>
-                </div>
-                <div class="span-10">
-                  <span class = "span-1 last hidden" id = "delete-file-icon">
-                    <img src = "/application/images/icon/list-item-delete.png">
-                  </span>
-                  <span class = "span-7 last" id = "upload-file-name"></span>
-                </div>
-              </div>
-              <div class = "span-2 last float-right"><a class="btn-submit multi-click action small" href="#" >Send</a></div>
-            </div>
-          </form>
+          <?= $this->load->view('comments/form', array(
+            'system_project_id' => $job->project_get_project_id(),
+            'employer_id' => $application->employer_id,
+            'freelancer_id' => $application->provider_id
+          )); ?>
         <? endif ?>
       </div>
 

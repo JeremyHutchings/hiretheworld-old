@@ -15,11 +15,7 @@
           Show <?= form_dropdown('comment_sorter',array("desc"=>"newest first","asc"=>"oldest first","ph"=>"only contest holder")) ?>
         </div>
       </div>
-      <div class="span-24">
-        <form id="formcomment-form" action="<?= site_url('designtourney/project/add/comment') ?>" method="post">
-          <?= form_textarea('body', '', 'class="span-23 chat box"') ?>
-          <?= form_hidden('project_id',$project->id) ?>
-          <?= form_hidden('user_id',$this->auth_user->id) ?>
+      <div class="span-24 contest">
         <div id="discussion_rules" class="span-20">
           <? if( $this->auth_user->owns($project) ): ?>
             <p>This is a public discussion with all of the designers in your contest. If you would like to speak privately with a designer, or about a specific design, click on an entry to find a private chat box.</p>
@@ -28,14 +24,16 @@
             title="Help Center" target="_blank">Help Center</a> or through support@hiretheworld.com.</p>
           <? endif ?>
         </div>
-        <div class="prepend-small span-3 align-right prepend-top append-bottom last">
-          <a class="btn-post-comment action" href="#">Submit</a>
-        </div>
-        </form>
+        <?= $this->load->view('comments/form', array(
+          'system_project_id' => $project->project_get_project_id(),
+          'employer_id' => $project->owner_id
+        )); ?>
       </div>
     <? endif ?>
     <div class="span-24 contest comments">
-      <?= $this->load->view('comments/list'); ?>
+      <div class="comment-thread">
+        <?= $this->load->view('comments/list'); ?>
+      </div>
     </div>
   </div>
 </div>

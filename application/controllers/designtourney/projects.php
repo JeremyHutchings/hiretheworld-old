@@ -805,6 +805,7 @@ class Projects extends CI_Controller {
         $data['canonical'] = current_page();
         $data['rel_next'] = true;
         $data['rel_prev'] = true;
+        $data['IncludeSessionID'] = true;
 
         $data['assets'] = get_assets('projects/view');
         $this->session->set_flashdata('body_bottom_code', self::getConversionCode('p2p-completion'));
@@ -1837,6 +1838,7 @@ class Projects extends CI_Controller {
         $data['assets'] = get_assets('projects/wrapUp');
         $data['page_title'] = 'Download Files';
         $data['page_description'] = '';
+        $data['IncludeSessionID'] = true;
         $this->load->view('includes/main', $data);
       }
     }

@@ -2,12 +2,15 @@
   
   <?= form_hidden('system_project_id', $system_project_id) ?>
   <?= form_hidden('employer_id', $employer_id) ?>
-  <?= form_hidden('freelancer_id', $provider_id) ?>
+  <? if(!empty($freelancer_id)): ?>
+    <?= form_hidden('freelancer_id', $freelancer_id) ?>
+  <? endif ?>
 
   <?= form_label('Message','body') ?>
+  <hr class="space spacer"/>
   <?= form_textarea('body', set_value('body'), 'class="body"') ?>
-
-  <div class="span-12 last fileinputs">
+  <hr class="space spacer"/>
+  <div class="fileinputs">
     <div id="file">
       <span class = "freelancer-attachment icon-attachment span-3 last">
         <span class = "bold">Attachment</span> <span class="hint">(Max 50MB)</span>
@@ -16,6 +19,6 @@
     </div>
   </div>
 
-  <a class="btn-submit action multi-click small right" href="#" >Send</a>
-  <div class = "red bold span-17" id = "error-box">&nbsp</div>
+  <a class="btn-submit action multi-click small right prepend-top" href="#" >Send</a>
+  <div class = "red bold clear" id = "error-box">&nbsp</div>
 </form>

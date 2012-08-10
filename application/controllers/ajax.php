@@ -567,5 +567,18 @@ Email='.$this->auth_user->email_address;
       break;
     }
   }
+
+  public function avatar($user)
+  {
+    if(is_numeric($user))
+    {
+      $this->htw_user->read($user);
+    }
+    else
+    {
+      $this->htw_user->readFromUsername($user);
+    }
+    redirect($this->htw_user->avatar());
+  }
 }
 ?>

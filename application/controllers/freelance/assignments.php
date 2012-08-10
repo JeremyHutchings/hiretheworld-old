@@ -360,6 +360,9 @@ class Assignments extends CI_Controller
       $data['comments'] = $this->comment->application( $application );
       $data['commentObject'] = $this->comment;
       $data['fileObj'] = $this->file;
+      $data['system_project_id'] = $data['job']->project_get_project_id();
+      $data['employer_id'] = $application->employer_id;
+      $data['freelancer_id'] = $application->provider_id;
 
 
       $num_new_messages = $this->comment->newApplicationMessages($application, $this->auth_user->id);

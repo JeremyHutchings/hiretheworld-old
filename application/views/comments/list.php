@@ -6,7 +6,14 @@
 
       $colourClass = array();
       $authorText = $author->_html->displayName(false);
-      $highlight_text = "";
+      $highlight_text = "";  
+
+      if ($comment->author()->isAdministrator())
+      {
+        $highlight_text = 'ADMIN';
+        $colourClass[] = 'admin';
+        $authorText = $author->_html->displayName(false).' (Administrator)';
+      }
       
       if (!empty($project) && $project->exists() && $comment->author()->owns($project, true))
       {
@@ -23,19 +30,13 @@
         $colourClass[] = 'contractor';
       }
 
-      if ($comment->author()->isAdministrator())
-      {
-        $highlight_text = 'ADMIN';
-        $colourClass[] = 'admin';
-        $authorText = $author->_html->displayName(false).' (Administrator)';
-      }
-
       if ($this->auth_user->owns($comment, true))
       {
         $highlight_text = 'YOU';
+        $colourClass[] = 'owner';
         $authorText = 'You';
       }
-      
+
       $body = $comment->_html->body;
 
       // Turn URL's into links
