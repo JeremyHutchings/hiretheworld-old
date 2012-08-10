@@ -9,7 +9,8 @@
     <div class="span-22 prepend-1 append-1 prepend-top last">
       <table class="span-22 last">
         <tr>
-          <th class="first">User</th>
+          <th class="first">Inv#</th>
+          <th>User</th>
           <th>Method</th>
           <th>Address</th>
           <th>Amount</th>
@@ -18,6 +19,7 @@
         </tr>
         <? foreach($withdrawals as $withdrawal): $withdrawal = $withdrawalObject->load($withdrawal) ?>
           <tr>
+          <td><?= $withdrawal->_html->invoice_id ?></td>
           <td><?= $withdrawal->method()->owner()->_html->user_name ?></td>
           <td><?= $withdrawal->method()->_html->name() ?></td>
           <td><?= $withdrawal->method()->_html->credentials() ?></td>
