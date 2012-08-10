@@ -21,41 +21,24 @@ class HTW_Input extends CI_Input {
    */
   function post($index = '', $xss_clean = false)
   {
-    if ($index == '')
+    // Check if a field has been provided
+    if ($index === NULL && ! empty($_POST))
     {
-      return $this->post_array($xss_clean);
-    }
-    else
-    {
-      $return = $this->_fetch_from_array($_POST, $index, $xss_clean);
-      $ci = &get_instance();
-      $ci->session->set_flashdata('form_field_'.$index, $return);
+      $post = array();
 
-      return $return;
-    }
-
-  }
-
-  /**
-   * return entire post array
-   *
-   * @access public
-   * @param  bool
-   * @return array
-   */
-  function post_array($xss_clean = false)
-  {
-    $array = array();
-    foreach( $_POST as $key=>$value )
-    {
-      // prevent infinite recursion (see function post()'s default $index)
-      if ($key != '')
+      // Loop through the full _POST array and return it
+      foreach (array_keys($_POST) as $key)
       {
-        $array[$key] = $this->post($key, $xss_clean);
+        $post[$key] = $this->_fetch_from_array($_POST, $key, $xss_clean);
       }
+      return $post;
     }
 
-    return $array;
+    $return = $this->_fetch_from_array($_POST, $index, $xss_clean);
+    $ci = &get_instance();
+    $ci->session->set_flashdata('form_field_'.$index, $return);
+
+    return $return;
   }
 
   /**
