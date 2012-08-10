@@ -469,5 +469,78 @@ class Scripts extends CI_Controller {
   }
 
 
+  /**
+   * Move all images in a particular type over to the new naming convention for S3.
+   */
+  function moveImagesToFolders($start, $end, $in)
+  {
+    echo('<pre>'); //format output
 
+    $CI = &get_instance();
+    $file = $CI->load->model_temp('file');
+    $CI->load->library('s3');
+
+    //Input what needs to be changed.
+    $dbRes = $this->db->where("type IN ($in)")->where("id > $start AND id < $end")->get('files');
+    $fail_counter = 0;
+    foreach ($dbRes->result() as $item)
+    {
+      // init. success variables
+      $suc = true; //file write
+      $tbsuc = true; //thumbnail write
+      $stbsuc = true; //small thumbnail write
+
+      //read the file and record original variables
+      $file->read($item->id); //read ID from DB query
+      $orig_name = $file->name; //original name
+      $orig_hname = $file->hashed_name; //original path (hname)
+      $bucketname = $file->type()->bucket; //bucket name
+      $ncheck = substr($orig_name, 0, strrpos($orig_name, '.')); //name without extension
+      $hncheck = substr($orig_hname, 0, strrpos($orig_hname, '.')); //hname without extension
+      $strstr = strstr($orig_hname, '/'); //check if the item is already in a directory
+
+      // if the name (w/o ext) and the hname (w/o ext) are not equal, the name isn't null,
+      // and it is not already in a directory...
+      if ($ncheck != $hncheck && !is_null($orig_name) && !$strstr)
+      {
+        $pre = substr($item->hashed_name, 0, strrpos($item->hashed_name, '.')); //hashname
+        $post = $ncheck . substr($orig_hname, strpos($orig_hname, '.')); //filename
+        $str = $pre.'/'.$post ; //complete directory
+        $suc = $file->renameToS3($str, false); // write the file to the directory
+
+        // if thumbnail is required...
+        if ($suc && isset($file->type()->thumb_bucket) && $file->isImage())
+        {
+          $tbuck1 = $file->type()->thumb_bucket . '/' . $pre . '/'; //destination (thumb_bucket + )
+          //create the folder and copy the thumbnail
+          $CI->s3->putBucket($tbuck1);
+          $tbsuc = $CI->s3->putObjectCopy($file->hashed_name, $orig_hname, $file->type()->thumb_bucket);
+        }
+
+        if ($suc && isset($file->type()->small_thumb_bucket) && $file->isImage())
+        {
+          $tbuck2 = $file->type()->small_thumb_bucket . '/' . $pre . '/'; //destination
+          //create the folder and copy the thumbnail
+          $CI->s3->putBucket($tbuck2);
+          $stbsuc = $CI->s3->putObjectCopy($file->hashed_name, $orig_hname, $file->type()->small_thumb_bucket);
+        }
+      }
+
+      if (!$suc || !$tbsuc || !$stbsuc) //if doesn't succeed, write out error messages.
+      {
+        $fail_counter++;
+        echo("File ID: ".($file->id)."\n");
+        echo("Original Name: ".$orig_name."\n");
+        echo("Initial Bucket: ".$bucketname."\n");
+        echo("Initial Path: ". $orig_hname."\n");
+        echo("Final Bucket: ".($file->type()->bucket)."\n");
+        echo("Expected Final Path: ".$str."\n");
+        echo("Final Path: ".$file->hashed_name."\n");
+        var_dump($suc);
+        var_dump((bool) $tbsuc);
+        var_dump((bool) $stbsuc);
+        echo("\n");
+      }
+    }
+  }
 }
