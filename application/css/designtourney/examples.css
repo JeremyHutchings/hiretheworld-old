@@ -332,3 +332,24 @@
   left:50%;
   top:30%;
 }
+
+#expanded {
+  background: #FFF;
+  width: 950px;
+}
+
+#expanded .expanded-image{
+  background: #000;
+  float:left;
+}
+
+#expanded #examples div {
+  width:700px;
+  overflow:hidden;
+  text-align: center;
+  height:600px;
+}
+
+#expanded #examples div img {
+  margin: auto;
+}

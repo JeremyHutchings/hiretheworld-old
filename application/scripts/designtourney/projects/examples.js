@@ -268,6 +268,12 @@ function applyFilters(filters)
   $('#designs').css({ opacity: 0 });
   $('#designs').load(url+values+' #designs', function()
   {
+    $('.design').each(function (ev) {
+      var target = $(this).children('a');
+      if(Math.random() >= 0.5 && !( target.hasClass('cycle-link') || target.hasClass('cta') || target.hasClass('love-btn'))) {
+        expandDesign($(this));
+      }
+    });
     $('#designs').imagesLoaded(function()
     {
       $('#designs').animate({ opacity: 1 });
@@ -328,6 +334,15 @@ function setupQTips()
   });
 }
 
+function resizeImage() {
+  var maxWidth = 700;
+  if(this.width > maxWidth) {
+    var newHeight = img.height/img.width*maxWidth
+    this.height = newHeight;
+    this.width = maxWidth;
+  }
+}
+
 /**/
 $(function()
 {
@@ -382,20 +397,75 @@ $(function()
 
   $('.design').live('click', function(ev)
   {
-    // If the user has clicked on a cycle link we will ignore
-    // the event, so that people can manually cycle through
-    // the runner-up thumbnails
-    //
-    //  - We will also perform the default event for CTA and LOVE buttons
-    var target = $(ev.target);
-    if( target.hasClass('cycle-link') || target.hasClass('cta') || target.hasClass('love-btn') )
-      return;
+    var info = $(this).find('.project-info').html();
+    var slides = '<div id="examples">';
+    $(this).find('input[name = "entry_img\\[\\]"]').each(function() {
+      slides += '<div>' + $(this).val() + '</div>';
+    });
+    slides += '</div>';
+    $.fancybox(
+        '<div id="expanded"><div class="expanded-image">' + slides + '</div><div class="project-info">' + info + '</div></div>',
+        {
+          'centerOnScroll' : true,
+          'showNavArrows' : false,
+          'onComplete' : function() {
+            $('#examples').cycle({before: function(inc, out, opt) {
+              $('#examples').cycle('pause');
+              var img = new Image();
+               img.onload = function() {
+                  var maxWidth = 700;
+                  if(img.width > maxWidth) {
+                    var newHeight = img.height/img.width*maxWidth
+                    img.height = newHeight;
+                    img.width = maxWidth;
+                  }
+                  console.log('loaded');
+                  $(inc).html(img);
+                  $('#examples').cycle('resume');
+                }
+                img.src = $(inc).html();
+              }
+            });
+          }
+        }
+      );
 
-    // Expand/Collapse
-    if( $(this).hasClass('expand') )
-      collapseDesign($(this));
-    else
-      expandDesign($(this));
+
+
+    // var img = new Image();
+    // var info = $(this).find('.project-info').html();
+    // img.onload = function() {
+    //   var maxWidth = 700;
+    //   if(img.width > maxWidth) {
+    //     var newHeight = img.height/img.width*maxWidth
+    //     img.height = newHeight;
+    //     img.width = maxWidth;
+    //   }
+    //   $.fancybox(
+    //     '<div id="expanded"><div class="expanded-image" style="width:' + maxWidth + 'px"><img id="example-image" src="' + img.src + '" width="' + img.width + '" height="' + img.height + '"/></div><div class="project-info">' + info + '</div></div>',
+    //     {
+    //       'centerOnScroll' : true,
+    //       'showNavArrows' : false
+    //     }
+    //   );
+    // }
+    // img.src = $(this).find('input[name = "entry_img\\[\\]"]').val();
+
+    
+    // // If the user has clicked on a cycle link we will ignore
+    // // the event, so that people can manually cycle through
+    // // the runner-up thumbnails
+    // //
+    // //  - We will also perform the default event for CTA and LOVE buttons
+    // var target = $(ev.target);
+    // if( target.hasClass('cycle-link') || target.hasClass('cta') || target.hasClass('love-btn') )
+    //   return;
+
+    // // Expand/Collapse
+    // if( $(this).hasClass('expand') )
+    //   collapseDesign($(this));
+    // else
+    //   expandDesign($(this));
   });
 
   $('.design').live({
