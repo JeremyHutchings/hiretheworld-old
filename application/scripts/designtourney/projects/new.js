@@ -5,20 +5,6 @@ var queuedSave = false;
 var queuedSaveModal = false;
 var queuedSaveCallbacks = new Array();
 
-function ordinal(n) {
-  var rem = n % 10, str = "";
-  if (rem === 1 && n !== 11) {
-    str = n + "st";
-  } else if (rem === 2 && n !== 12) {
-    str = n + "nd";
-  } else if (rem === 3 && n !== 13) {
-    str = n + "rd";
-  } else {
-    str = n + "th";
-  }
-  return str;
-}
-
 
 function registerUser( new_location ) {
   if( $.trim( $('input[name="email_address"]').val() ) != '' ) {

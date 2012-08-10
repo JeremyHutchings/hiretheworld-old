@@ -312,6 +312,21 @@ function moneyFormat(amount, no_decimal, currency)
   return money;
 }
 
+
+function ordinal(n) {
+  var rem = n % 10, str = "";
+  if (rem === 1 && n !== 11) {
+    str = n + "st";
+  } else if (rem === 2 && n !== 12) {
+    str = n + "nd";
+  } else if (rem === 3 && n !== 13) {
+    str = n + "rd";
+  } else {
+    str = n + "th";
+  }
+  return str;
+}
+
 //restore disabled buttons
 function replaceDummyButtons()
 {

@@ -115,8 +115,42 @@ function reCalculate()
   });
 }
 
+
+function addSlider(el)
+{
+  var min = parseInt($(el).attr('minval'));
+  var val = parseInt($(el).attr('value'));
+
+  $(el).slider(
+  {
+    range: 'min',
+    value: val,
+    step: 25,
+    min: min,
+    max: 1000,
+    slide: function(event, ui)
+    {
+      var value = ui.value;
+      $(this).siblings('.prize-value').html(moneyFormat(value, true));
+      $(this).siblings('input').val(value);
+
+    },
+    change: function()
+    {
+      reCalculate();
+    }
+  });
+}
+
 $(function()
 {
+
+  $('.prize-slider').each(function()
+  {
+    addSlider($(this));
+  });
+
+
   $('.add-btn').click(function(ev)
   {
     ev.preventDefault();
@@ -165,18 +199,23 @@ $(function()
       $('input[type="hidden"][name="feature_selected"]').val('1');
     $('form#addons-form').submit();
   });
+
   $('a#add-prizes').click(function(ev)
   {
     ev.preventDefault();
-    var new_prize = $('div.prize:last').clone();
-    var number_of_prizes = parseInt( $('div.prize').length + 1 );
-    $('input[type="text"]',new_prize).removeClass('required').attr('min','0');
-    $('label',new_prize).html('Prize '+ number_of_prizes);
-    $('input[type="text"]',new_prize)
-      .attr('name','prize['+number_of_prizes+']')
-      .attr('id', 'prize_' + number_of_prizes);
-    $('div.prize:last').after(new_prize);
-    $('div.hidden',new_prize).show();
+
+    var prize_count = parseInt( $('div.prize').length + 1 );
+    var new_prize = $(
+        '<div class="prize">' +
+          '<label for="prize_' + prize_count + '" class="span-3 clear bold">' + ordinal( prize_count ) + ' Place Prize</label>' +
+          '<div class="prize-slider value-slider span-5" maxval="5000" minval="0" value="0"></div>' +
+          '<div class="prize-value">' + moneyFormat(0, true) + '</div>' +
+          '<input type="hidden" name="prize['+prize_count+']" id="prize_'+prize_count+'" class="span-2 number">' +
+        '</div>');
+
+    $('#prizeList').append(new_prize);
+
+    addSlider($('.prize-slider', new_prize));
 
     addMinPrizeWarning('#prize_' + number_of_prizes);
 
@@ -198,6 +237,7 @@ $(function()
       reCalculate();
     }
   });
+
 
   //Setup Warning messages for prizes
   setupPrizes();
