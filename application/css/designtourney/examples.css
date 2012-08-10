@@ -343,11 +343,16 @@
   float:left;
 }
 
+#expanded #examples {
+  position: relative;
+}
+
 #expanded #examples div {
   width:700px;
   overflow:hidden;
   text-align: center;
   height:600px;
+  top:50% !important;
 }
 
 #expanded #examples div img {

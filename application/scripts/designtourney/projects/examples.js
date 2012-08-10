@@ -398,58 +398,56 @@ $(function()
   $('.design').live('click', function(ev)
   {
     var info = $(this).find('.project-info').html();
-    var slides = '<div id="examples">';
-    $(this).find('input[name = "entry_img\\[\\]"]').each(function() {
-      slides += '<div>' + $(this).val() + '</div>';
+    var slides = '';
+    var firstSlide;
+
+    $(this).find('input[name = "entry_img\\[\\]"]').each(function (index, value) {
+      if(index == 0) {
+        firstSlide = $(this).val();
+      } else {
+        slides += '<div class="example" title="' + $(this).val() + '"></div>';
+      }
     });
-    slides += '</div>';
-    $.fancybox(
-        '<div id="expanded"><div class="expanded-image">' + slides + '</div><div class="project-info">' + info + '</div></div>',
+
+    var img = new Image();
+    img.onload = function() {
+      var maxWidth = 700;
+      if(img.width > maxWidth) {
+        var newHeight = img.height/img.width*maxWidth
+        img.height = newHeight;
+        img.width = maxWidth;
+      }
+      $.fancybox(
+        '<div id="expanded"><div class="expanded-image"><div id="examples"><div class="example" style="top:50% !important;margin-top:-' + img.height/2 + 'px"><img src ="' + img.src + '" width="' + img.width + '" height="' + img.height + '" /></div>' + slides + '</div></div><div class="project-info">' + info + '</div></div>',
         {
           'centerOnScroll' : true,
           'showNavArrows' : false,
           'onComplete' : function() {
-            $('#examples').cycle({before: function(inc, out, opt) {
-              $('#examples').cycle('pause');
-              var img = new Image();
-               img.onload = function() {
-                  var maxWidth = 700;
-                  if(img.width > maxWidth) {
-                    var newHeight = img.height/img.width*maxWidth
-                    img.height = newHeight;
-                    img.width = maxWidth;
+            $('#examples').cycle({after: function(curr, next, opt) {
+              next = $(next).next('.example');
+              if($(next).length != 0 && $(next).find('img').length == 0){
+                $('#examples').cycle('pause');
+                var nextImg = new Image();
+                 nextImg.onload = function() {
+                    var maxWidth = 700;
+                    if(nextImg.width > maxWidth) {
+                      var newHeight = nextImg.height/nextImg.width*maxWidth
+                      $(nextImg).height(newHeight);
+                      $(nextImg).width(maxWidth);
+                    }
+                    $(next).append(nextImg).attr('title', '');
+                    $(next).css({'top': '50%!important', 'margin-top': '-' + nextImg.height/2 + 'px'})
+                    $('#examples').cycle('resume');
                   }
-                  console.log('loaded');
-                  $(inc).html(img);
-                  $('#examples').cycle('resume');
+                  nextImg.src = $(next).attr('title');
                 }
-                img.src = $(inc).html();
               }
             });
           }
         }
       );
-
-
-
-    // var img = new Image();
-    // var info = $(this).find('.project-info').html();
-    // img.onload = function() {
-    //   var maxWidth = 700;
-    //   if(img.width > maxWidth) {
-    //     var newHeight = img.height/img.width*maxWidth
-    //     img.height = newHeight;
-    //     img.width = maxWidth;
-    //   }
-    //   $.fancybox(
-    //     '<div id="expanded"><div class="expanded-image" style="width:' + maxWidth + 'px"><img id="example-image" src="' + img.src + '" width="' + img.width + '" height="' + img.height + '"/></div><div class="project-info">' + info + '</div></div>',
-    //     {
-    //       'centerOnScroll' : true,
-    //       'showNavArrows' : false
-    //     }
-    //   );
-    // }
-    // img.src = $(this).find('input[name = "entry_img\\[\\]"]').val();
+    }
+    img.src = firstSlide;
 
     
     // // If the user has clicked on a cycle link we will ignore
