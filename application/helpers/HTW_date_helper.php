@@ -109,9 +109,24 @@
     return array('Monday'=>1, 'Tuesday'=>2, 'Wednesday'=>3, 'Thursday'=>4, 'Friday'=>5, 'Saturday'=>6, 'Sunday'=>7);
   }
 
-  function months()
+  function months($names = true)
   {
-    return array('01'=>'January','02'=>'February','03'=>'March','04'=>'April','05'=>'May','06'=>'June','07'=>'July','08'=>'August','09'=>'September','10'=>'October','11'=>'November','12'=>'December');
+    if( $names )
+      return array('01'=>'January','02'=>'February','03'=>'March','04'=>'April','05'=>'May','06'=>'June','07'=>'July','08'=>'August','09'=>'September','10'=>'October','11'=>'November','12'=>'December');
+    else
+      return array('01'=>'01', '02'=>'02', '03'=>'03', '04'=>'04', '05'=>'05', '06'=>'06', '07'=>'07', '08'=>'08', '09'=>'09', '10'=>'10', '11'=>'11', '12'=>'12');
+  }
+
+  function payment_years($num_years = 10)
+  {
+    $years = array();
+    for( $i = 0; $i <= $num_years; $i++ )
+    {
+      $year = date('y') + $i;
+      $years[$year] = date('Y') + $i;
+    }
+
+    return $years;
   }
 
   function years($start, $end = null)

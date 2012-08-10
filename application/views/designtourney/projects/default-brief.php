@@ -49,7 +49,7 @@
       <? endif ?>
       <? if( !$project->winnersSelected() ): ?>
         <div id="upgrade-button" class="span-5">
-          <a class="action <?= ($page == 'addons') ? 'current' : '' ?>" href="<?= site_url('designtourney/projects/add-ons/'.$project->id) ?>">Upgrade Contest</a>
+          <a class="action <?= ($page == 'addons') ? 'current' : '' ?>" href="<?= site_url('designtourney/projects/add-ons/'.$project->id) ?>">Upgrades &amp; Add-ons</a>
         </div>
       <? endif ?>
 

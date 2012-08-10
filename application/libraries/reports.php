@@ -266,7 +266,7 @@ class reports {
    *
    * @return {array:object} : ->campaign, ->total_users, ->new_users
    */
-  public function summaryCampaigns($all = false, $startDate = null, $endDate = null)
+  public function summaryCampaigns($all = false, $startDate = null, $endDate = null, $onlyWinning = false)
   {
     if ( !$all )
     {
@@ -299,7 +299,7 @@ class reports {
       $userDate .= " and u.registration_date <= '$endDate'";
     }
 
-    if( $userDate ) $userDate = ' where exists (select * from users u where u.id=uc.user_id'.$userDate.')';
+    if( $onlyWinning ) $userDate .= ' where exists (select * from users u where u.id=uc.user_id'.$userDate.')';
 
     $query = "
       select $group campaign, $id campaign_id, if(c.expiry > now(), 0, 1) campaign_expired, c.code,
@@ -332,6 +332,7 @@ class reports {
       left outer join (select e.designer_id from dt_entries e
                         where e.deleted = 0 group by e.designer_id) entries
                    on uc.user_id=entries.designer_id
+      left outer join users u on u.id=uc.user_id
       $userDate group by $group order by 3 asc, 1 asc";
 
     $ci = &get_instance();
