@@ -20,7 +20,7 @@
         <div class="bucket-inside-corner right-header-image"></div>
         <div class="bucket-box containsoverflow">
           <ul class="list" id="list<?= $i ?>">
-            <? foreach ($project->entries(null, 1, array('dt_entries.rating' => $i, 'dt_entries.deleted' => 0, 'dt_entries.withdrawn' => 0), null) as $entry): ?>
+            <? foreach ($project->entries(null, null, array('dt_entries.rating' => $i, 'dt_entries.deleted' => 0, 'dt_entries.withdrawn' => 0), null) as $entry): ?>
               <? $entry = $entryObject->load($entry) ?>
               <? $container = $this->config->item('container_bucket') ?>
               <? $rel = $entry->file()->thumb() ?>

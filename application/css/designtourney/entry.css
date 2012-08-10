@@ -21,7 +21,9 @@
 }
 
 #entry-page h2#scroller-title,
-#entry-page h2#mini-profile-title
+#entry-page h2#mini-profile-title,
+#entry-page h2#desc-title,
+#entry-page h2#disc-title
 {
   font-size: 16px;
   font-weight: bold;
@@ -31,6 +33,12 @@
 #entry-page h2#mini-profile-title
 {
   margin-bottom: 10px;
+}
+
+#entry-page h2#desc-title,
+#entry-page h2#disc-title
+{
+  margin-bottom: 20px;
 }
 
 #entry-page #next
@@ -51,4 +59,11 @@
   height: 91px;
   z-index:2;
   background: url('/application/images/projects/winner-entry.png') no-repeat 100%;
+}
+
+h2#did-you-know-title
+{
+  margin-bottom: 0;
+  font-weight: bold;
+  font-size: 22px;
 }

@@ -749,13 +749,27 @@ class Projects extends CI_Controller {
         $this->load->library('pagination');
         $config['per_page'] = 1;
         $config['uri_segment'] = 6;
-        if( $this->project->winnersSelected() )
+        if ($this->input->get('desid'))
         {
-          $config['total_rows'] = ceil($this->project->numberOfEntries($filter, $conditions) / 12);
+          if( $this->project->winnersSelected() )
+          {
+            $config['total_rows'] = ceil($this->project->numberOfEntries($filter, array_merge($conditions, array('dt_entries.designer_id' => $this->input->get('desid'))), id ) / 12);
+          }
+          else
+          {
+            $config['total_rows'] = ceil($this->project->numberOfEntries($filter, array_merge($conditions, array('dt_entries.designer_id' => $this->input->get('desid')))) / entry::$_PER_PAGE);
+          }
         }
         else
         {
-          $config['total_rows'] = ceil($this->project->numberOfEntries($filter, $conditions) / entry::$_PER_PAGE);
+          if( $this->project->winnersSelected() )
+          {
+            $config['total_rows'] = ceil($this->project->numberOfEntries($filter, $conditions) / 12);
+          }
+          else
+          {
+            $config['total_rows'] = ceil($this->project->numberOfEntries($filter, $conditions) / entry::$_PER_PAGE);
+          }
         }
         $config['base_url'] = createProjectURL($this->project).$filter;
         $this->pagination->initialize($config);

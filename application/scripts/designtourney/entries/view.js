@@ -14,6 +14,9 @@ $(function(ev)
     scaleToFit: false
   }).show();
 
+  var offset = $('img.entry').css("margin-left");
+  $('.winner-ribbon').css("margin-left", offset).show();
+
   $('a#comment').click(function(ev)
   {
     ev.preventDefault();

@@ -32,18 +32,19 @@
     <? else: ?>
       <? $ratingDescription = $project->projectType()->_html->name.' design' ?>
     <? endif ?>
-    <div class = "span-24 image-container">
-      <div class="<?= ($entry->isWinner()) ? 'winner-ribbon' : '' ?>" ></div>
-      <img itemprop="image" src="<?= $entry->file()->link() ?>" alt="<?= $entry->project()->winnersSelected() ? $ratingDescription.' by '.$entry->designer()->_html->user_name.' - '.$entry->_html->description : 'Entry '.$entry->number.' - '.$entry->_html->description ?>" class="prepend-top append-bottom entry hidden" />
+
+    <div class="images prepend-top append-bottom">
+      <div class="<?= ($entry->isWinner()) ? 'winner-ribbon hidden' : '' ?>" ></div>
+      <img itemprop="image" src="<?= $entry->file()->link() ?>" alt="<?= $entry->project()->projectType()->_html->name . ' Design by ' . $entry->designer()->_html->displayName(false) . ' - Entry No. ' . $entry->number . ' in the ' . $entry->project()->projectType()->_html->name . ' Design Contest '. $entry->project()->_html->name . '.' ?>" class="entry hidden" />
     </div>
 
     <? if($this->auth_user->loggedIn() and !empty($entry->description) || empty($og_description)): ?>
-      <h5><?= $entry->project()->projectType()->_html->name ?> Description:</h5>
+      <h2 id="desc-title"><?= $entry->project()->projectType()->_html->name ?> Description:</h2>
       <p><span itemprop="description"><?= $entry->_html->description ?></span></p>
     <? endif ?>
 
     <? if(!empty($entry->disclaimer)): ?>
-      <h5>Disclaimer:</h5>
+      <h2 id="disc-title">Disclaimer:</h2>
       <p><?= nl2br(auto_link($entry->_html->disclaimer, 'both', true)) ?></p>
     <? endif ?>
 
@@ -102,6 +103,7 @@
       <div class="span-18 prepend-2 center last">
         <a class="action span-18 prepend-3 large" href="<?= site_url('designtourney/projects/new') . '?pti=' . $project->projectType()->id . '&amp;step=2' ?>">Get Your Perfect <?= ($name=='custom' ? ucwords($name).' Design' : ucwords($name) ) ?> Now!</a>
       </div>
+      <? $this->load->view('includes/did-you-know') ?>
     <? endif ?>
   </div>
 </div>

@@ -281,7 +281,12 @@
               </ul>
             </div>
             <div id="date">
-              Entry Submitted on: <b><?= date("F j, Y  g:i a", strtotime($entry->date)) ?></b>
+              <?
+              $this->load->helper('date');
+              $utc = convertLocaltoUTCString($entry->date, 'Y-m-d H:i:s', true);
+              $local = convertUTCtoLocalString($utc, 'Y-m-d H:i:s', false);
+              ?>
+              Entry Submitted on: <b><?= date("F j, Y  g:i a", strtotime($local)) ?></b>
             </div>
           </td>
         </tr>
