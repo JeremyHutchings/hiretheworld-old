@@ -556,14 +556,14 @@ class File extends BaseModel
     if( $this->is('confirmed') )
     {
       $content = $ci->s3->getObject($this->hashed_name, $this->type()->bucket);
-      $dirpos = strpos($this->hashed_name, '/') + 1;
       $location = self::$_UPLOAD_PATH.$this->hashed_name;
       file_put_contents($location, $content);
     }
     else
       $location = self::$_UPLOAD_PATH.$this->hashed_name;
 
-    $thumb = self::$_UPLOAD_PATH.'thumb_'.$this->hashed_name;
+    $file_info = pathinfo($this->hashed_name);
+    $thumb = self::$_UPLOAD_PATH.$file_info['dirname'].'/thumb_'.$file_info['basename'];
 
     // Resizes image to 190px max on height or width while maintaining aspect ratio
     unset($image_config);
@@ -589,7 +589,7 @@ class File extends BaseModel
     }
 
     if(!empty($thumbBucketName))
-      $bucketname = $thumbBucketName;
+      $bucketname = $this->type()->$thumbBucketName;
     else
       $bucketname = $this->type()->thumb_bucket;
 
