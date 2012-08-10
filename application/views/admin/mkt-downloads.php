@@ -62,7 +62,7 @@
                 </div>
               </div>
               <? endforeach ?>
-              <form id="imagelist" class="project-<?= $project->id ?>" method="POST" action="<?= site_url('scripts/imagezip/'.$project->id) ?>" >
+              <form id="imagelist" class="project-<?= $project->id ?>" method="POST" action="<?= site_url('admin/imagezip/'.$project->id) ?>" >
                   <?= form_hidden('entries-'.$project->id, json_encode($entries)) ?>
               </form>
               <br/>
@@ -81,13 +81,13 @@
           <td>
 
             <a href="#" id="project-<?= $project->id ?>" class="download-images action multi-click small append-bottom" >Download Images</a>
-            <a href="<?= site_url('scripts/downloadAllImages/'.$project->id) ?>" id="all" class="download-all-images action multi-click small" >Download All From Contest</a>
+            <a href="<?= site_url('admin/downloadAllImages/'.$project->id) ?>" id="all" class="download-all-images action multi-click small" >Download All From Contest</a>
           </td>
         </tr>
       <? endforeach ?>
       </tbody>
     </table>
-    <form id="all-items" method="POST" action="<?= site_url('scripts/imagezip/all') ?>" >
+    <form id="all-items" method="POST" action="<?= site_url('admin/imagezip/all') ?>" >
       <?= form_hidden('all', '0') ?>
     </form>
     <div class="pagination right append-top prepend-bottom"><?= $this->pagination->create_links(); ?></div>
