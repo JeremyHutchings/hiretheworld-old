@@ -245,18 +245,18 @@ if (defined('ENVIRONMENT'))
 		chdir(dirname(__FILE__));
 	}
 
-	if (($_temp = realpath($system_path)) !== FALSE)
+  $_temp = realpath($system_path);
+	if ($_temp !== FALSE)
 	{
-		$system_path = $_temp.'/';
+		$system_path = $_temp . '/';
 	}
-	else
-	{
-		// Ensure there's a trailing slash
-		$system_path = rtrim($system_path, '/').'/';
-	}
+  unset($_temp);
+
+  // Ensure there's a trailing slash
+  $system_path = rtrim($system_path, '/') . '/';
 
 	// Is the system path correct?
-	if ( ! is_dir($system_path))
+	if (!is_dir($system_path))
 	{
 		header('HTTP/1.1 503 Service Unavailable.', TRUE, 503);
 		exit('Your system folder path does not appear to be set correctly. Please open the following file and correct this: '.pathinfo(__FILE__, PATHINFO_BASENAME));
@@ -281,6 +281,7 @@ if (defined('ENVIRONMENT'))
 ////////////////////////////////////////////////////////////
 require_once('index_mkt.php'); // marketing wrapper wedge //
 ////////////////////////////////////////////////////////////
+
 	// The path to the "application" folder
 	if (is_dir($application_folder))
 	{
