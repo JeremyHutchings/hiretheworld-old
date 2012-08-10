@@ -124,15 +124,15 @@ $(function()
     if( $(this).hasClass('added') && !$(this).hasClass('disabled') )
     {
       removeAddon($(this));
-      if( $(this).parents('.addon-box').attr('id') == 'nda' )
-        removeAddon($('#see').find('.add-btn'));
+      if( $(this).parents('.addon-box').attr('id') == 'nda-box' )
+        removeAddon($('#see-box').find('.add-btn'));
     }
     else if( !$(this).hasClass('disabled') )
     {
       addAddon($(this), false);
 
-      if( $(this).parents('.addon-box').attr('id') == 'nda' )
-        addAddon($('#see').find('.add-btn'), true);
+      if( $(this).parents('.addon-box').attr('id') == 'nda-box' )
+        addAddon($('#see-box').find('.add-btn'), true);
     }
 
     reCalculate();

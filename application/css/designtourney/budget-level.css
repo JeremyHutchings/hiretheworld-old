@@ -196,6 +196,8 @@
 .contest-additional-features .value-slider-container
 {
   float: left;
+  padding-bottom: 0;
+  margin: 50px 0 0 10px;
 }
 
 .contest-timeline-label

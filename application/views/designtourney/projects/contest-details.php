@@ -183,6 +183,14 @@
       </div>
 
       <div class="span-23 contest-additional-features">
+
+        <? $this->new_contest = true ?>
+
+        <? $this->load->view('designtourney/projects/addons/features.php', $this) ?>
+
+
+
+        <? /*
         <h2>Contest Preferences. You have selected a <span id="contest-budget-type-label"><? $budgetType = $project->budgetType(); echo $budgetType['name'] ?></span> <strong><?=_htmltransform($project_type->name)?> Contest <?= $project_type->name == 'Web Page' ? "(Uncoded)" : ""; ?></strong></h2>
         <p>Customize your settings below or choose a different feature set.</p>
 
@@ -192,7 +200,7 @@
 
         <div class="span-1">
           <? $nda = $project->feature('nda', true) ?>
-          <?= form_checkbox( array( 'name' => 'feature['.$nda->id.']', 'id' => $nda->code, 'value' => $nda->id, 'checked' => $project->has('nda') ) ); ?>
+          <?= form_checkbox( array( 'name' => 'features['.$nda->id.']', 'id' => $nda->code, 'value' => $nda->id, 'checked' => $project->has('nda') ) ); ?>
         </div>
         <div class="span-22 append-bottom last">
           <?= form_label('Stealth Mode ('.( $project->inBudgetType('nda')? 'Included' : money($nda->price, true) ).')', $nda->code); ?>
@@ -201,7 +209,7 @@
 
         <div class="span-1">
           <? $see = $project->feature('see', true) ?>
-          <?= form_checkbox( array( 'name' => 'feature['.$see->id.']', 'id' => $see->code, 'value' => $see->id, 'checked' => $project->has('see') ) ); ?>
+          <?= form_checkbox( array( 'name' => 'features['.$see->id.']', 'id' => $see->code, 'value' => $see->id, 'checked' => $project->has('see') ) ); ?>
         </div>
         <div class="span-22 last append-bottom">
           <?= form_label('Search Engine Exclusion ('.( $project->inBudgetType('see')? 'Included' : 'Included in Stealth Mode or available separately for ' . money($see->price, true) ).')', $see->code) ?>
@@ -213,7 +221,7 @@
 
         <div class="span-1">
           <? $ps = $project->feature('ps', true) ?>
-          <?= form_checkbox( array( 'name' => 'feature['.$ps->id.']', 'id' => $ps->code, 'value' => $ps->id, 'checked' => $project->has('ps') ) ); ?>
+          <?= form_checkbox( array( 'name' => 'features['.$ps->id.']', 'id' => $ps->code, 'value' => $ps->id, 'checked' => $project->has('ps') ) ); ?>
         </div>
         <div class="span-22 append-bottom last">
           <? $ps = $project->feature('ps', true) ?>
@@ -226,14 +234,16 @@
 
         <div class="span-1">
           <? $ptd = $project->feature('ptd', true) ?>
-          <?= form_checkbox( array( 'name' => 'feature['.$ptd->id.']', 'id' => $ptd->code, 'value' => $ptd->id, 'checked' => $project->has('ptd') ) ); ?>
+          <?= form_checkbox( array( 'name' => 'features['.$ptd->id.']', 'id' => $ptd->code, 'value' => $ptd->id, 'checked' => $project->has('ptd') ) ); ?>
         </div>
         <div class="span-22 append-bottom last">
           <?= form_label('Email notification to our top designers ('.( $project->inBudgetType('ptd')? 'Included' : money($ptd->price, true) ).')', $ptd->code); ?>
           <?= zenhelp('email', 'Generates more awareness of your contest, maximizing the quantity and quality of your entries.') ?>
         </div>
+        */ ?>
 
-         <? $tl = $project->feature('tl', true); ?>
+        <? /*
+        <? $tl = $project->feature('tl', true); ?>
         <h3>Contest Timeline <?= zenhelp('timeline', 'In a Standard Contest, the contest length is 7 days. However if you need a faster contest or would like to take more time then you may choose a custom length between 3 to 11 days. (' . ($project->inBudgetType('tl')) ? 'Included' : money($tl->price, true) . ')') ?></h3>
         <br/><br/>
           <div class="span-11 value-slider-container last">
@@ -246,7 +256,11 @@
 
         <div class="span-11 contest-length"></div>
         <?= form_hidden ('length', $project->length ) ?>
+        */ ?>
 
+        <? $this->load->view('designtourney/projects/addons/prizes.php', $this) ?>
+
+        <? /*
         <hr class="space" />
         <h3>Prize Options <?= zenhelp('prize', 'Larger prizes will attract a higher quality and quantity of designers. You can increase the 1st place prize or award additional prizes of any size to encourage participation.') ?></h3>
         <?
@@ -258,6 +272,7 @@
         ?>
         <?= form_hidden('page_count', $number_of_pages) ?>
         <p id="prize-note">Ownership: For your <?= $budgetType['name'].' '.( $project_type->name == 'Web Page' ? $number_of_pages.' page ' : '' ).$project_type->name ?> Design Contest, you will automatically obtain ownership of a second design if you offer a secondary prize equal to or greater than <?= money( $min_prize, true ) ?></p>
+
 
         <div class="span-11 prizes prepend-1">
           <div id="prizeList">
@@ -273,6 +288,7 @@
             </div>
           <a id="add-prizes" class="span-4 clear" href="#">Add more prizes</a>
         </div>
+        */ ?>
         <div class="span-5">
           <h3>Total: <span class="subtotal-amount"><?= money( $project->amount( false ) ) ?></span><br /></h3>
         </div>
@@ -294,7 +310,7 @@
     $gt = $project->feature('gt', true);
     $tp = $project->feature('tp', true);
   ?>
-  <?= form_hidden( 'feature['.$lc->id.']', $lc->id ) ?>
-  <?= form_hidden( 'feature['.$gt->id.']', $gt->id ) ?>
-  <?= form_hidden( 'feature['.$tp->id.']', $tp->id ) ?>
+  <?/*<?= form_hidden( 'features['.$lc->id.']', $lc->id ) ?>
+  <?= form_hidden( 'features['.$gt->id.']', $gt->id ) ?>
+  <?= form_hidden( 'features['.$tp->id.']', $tp->id ) */?>
 </div>

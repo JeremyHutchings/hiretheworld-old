@@ -222,12 +222,12 @@ class Projects extends CI_Controller {
         $free_features = array();
         foreach( $this->project->features('existing') as $feature )
         {
-          if( $this->input->post('feature') and in_array($feature['id'], $this->input->post('feature')) )
+          if( $this->input->post('features') and in_array($feature['id'], $this->input->post('features')) )
             $free_features[] = $feature['id'];
         }
         foreach( $this->project->features('not-existing') as $feature )
         {
-          if( $this->input->post('feature') and in_array($feature['id'], $this->input->post('feature')) )
+          if( $this->input->post('features') and in_array($feature['id'], $this->input->post('features')) )
             $paid_features[] = $feature['id'];
         }
         $budgetType = (object)$this->project->budgetType();
