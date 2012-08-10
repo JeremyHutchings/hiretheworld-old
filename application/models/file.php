@@ -35,6 +35,7 @@ class File extends BaseModel
       'code'                => 'vcbf',
       'bucket'              => 'vt-contests-files',
       'source'              => '',
+      'retain_name'         => true,
       's3_acl'              => 'authenticated-read'
     ),
     array(
@@ -44,6 +45,7 @@ class File extends BaseModel
       'bucket'              => 'vt-contests-logos',
       'source'              => '',
       'convert'             => true,
+      'retain_name'         => true,
       's3_acl'              => 'authenticated-read'
     ),
     array(
@@ -52,6 +54,7 @@ class File extends BaseModel
       'code'                => 'static',
       'bucket'              => 'static',
       'source'              => '',
+      'retain_name'         => true,
       's3_acl'              => 'public-read'
     ),
     array(
@@ -60,6 +63,7 @@ class File extends BaseModel
       'code'                => 'dcbf',
       'bucket'              => 'dt-projects-files',
       'source'              => 'project',
+      'retain_name'         => true,
       's3_acl'              => 'authenticated-read'
     ),
     array(
@@ -68,6 +72,7 @@ class File extends BaseModel
       'code'                => 'fjpf',
       'bucket'              => 'fr-jobs-files',
       'source'              => 'job',
+      'retain_name'         => true,
       's3_acl'              => 'authenticated-read'
     ),
     array(
@@ -76,6 +81,7 @@ class File extends BaseModel
       'code'                => 'dcwu',
       'bucket'              => 'dt-projects-winning-files',
       'source'              => 'ProjectWinner',
+      'retain_name'         => true,
       's3_acl'              => 'authenticated-read'
     ),
     array(
@@ -84,6 +90,7 @@ class File extends BaseModel
       'code'                => 'fjaf',
       'bucket'              => 'fr-candidates-files',
       'source'              => 'contract',
+      'retain_name'         => true,
       's3_acl'              => 'authenticated-read'
     ),
     array(
@@ -92,6 +99,7 @@ class File extends BaseModel
       'code'                => 'mf',
       'bucket'              => 'messages-files',
       'source'              => 'message',
+      'retain_name'         => true,
       's3_acl'              => 'authenticated-read'
     ),
     array(
@@ -109,6 +117,7 @@ class File extends BaseModel
       'code'                => 'vcpf',
       'bucket'              => 'vt-pitches-files',
       'source'              => '',
+      'retain_name'         => true,
       's3_acl'              => 'authenticated-read'
     ),
     array(
@@ -119,6 +128,7 @@ class File extends BaseModel
       'thumb_bucket'        => 'portfolio-images/thumbs',
       'source'              => 'portfolio',
       'convert'             => true,
+      'retain_name'         => true,
       's3_acl'              => 'public-read'
     ),
     array(
@@ -126,6 +136,7 @@ class File extends BaseModel
       'purpose'             => 'idea_contest_brief_files',
       'code'                => 'icbf',
       'bucket'              => 'dt-projects-files',
+      'retain_name'         => true,
       's3_acl'              => 'authenticated-read'
     ),
     array(
@@ -136,6 +147,7 @@ class File extends BaseModel
       'thumb_bucket'        => 'dt-contest-entries/thumbs',
       'small_thumb_bucket'  => 'dt-contest-entries/thumbs/small',
       'convert'             => true,
+      'retain_name'         => true,
       's3_acl'              => 'public-read'
     ),
     array(
@@ -145,6 +157,7 @@ class File extends BaseModel
       'bucket'              => 'avatars',
       'thumb_bucket'        => 'avatars/thumbs',
       'convert'             => true,
+      'retain_name'         => true,
       's3_acl'              => 'public-read'
     ),
     array(
@@ -161,6 +174,7 @@ class File extends BaseModel
       'bucket'              => 'work-diary',
       'thumb_bucket'        => 'work-diary/thumbs',
       'convert'             => true,
+      'retain_name'         => true,
       's3_acl'              => 'authenticated-read'
     ),
     array(
@@ -168,6 +182,7 @@ class File extends BaseModel
       'purpose'             => 'client-software-windows',
       'code'                => 'client-software-windows',
       'bucket'              => 'client-software/windows',
+      'retain_name'         => true,
       's3_acl'              => 'public-read'
       ),
     array(
@@ -175,6 +190,7 @@ class File extends BaseModel
       'purpose'             => 'client-updater-windows',
       'code'                => 'client-updater-windows',
       'bucket'              => 'client-updater/windows',
+      'retain_name'         => true,
       's3_acl'              => 'public-read'
       ),
     array(
@@ -182,6 +198,7 @@ class File extends BaseModel
       'purpose'             => 'client-installer-windows',
       'code'                => 'client-installer-windows',
       'bucket'              => 'client-installer/windows',
+      'retain_name'         => true,
       's3_acl'              => 'public-read'
       ),
     array(
@@ -189,6 +206,7 @@ class File extends BaseModel
       'purpose'             => 'client-software-osx',
       'code'                => 'client-software-osx',
       'bucket'              => 'client-software/osx',
+      'retain_name'         => true,
       's3_acl'              => 'public-read'
       ),
     array(
@@ -196,6 +214,7 @@ class File extends BaseModel
       'purpose'             => 'client-updater-osx',
       'code'                => 'client-updater-osx',
       'bucket'              => 'client-updater/osx',
+      'retain_name'         => true,
       's3_acl'              => 'public-read'
       ),
     array(
@@ -203,6 +222,7 @@ class File extends BaseModel
       'purpose'             => 'client-installer-osx',
       'code'                => 'client-installer-osx',
       'bucket'              => 'client-installer/osx',
+      'retain_name'         => true,
       's3_acl'              => 'public-read'
       ),
     array(
@@ -210,6 +230,7 @@ class File extends BaseModel
       'purpose'             => 'client-software-x11',
       'code'                => 'client-software-x11',
       'bucket'              => 'client-software/x11',
+      'retain_name'         => true,
       's3_acl'              => 'public-read'
       ),
     array(
@@ -217,6 +238,7 @@ class File extends BaseModel
       'purpose'             => 'client-updater-x11',
       'code'                => 'client-updater-x11',
       'bucket'              => 'client-updater/x11',
+      'retain_name'         => true,
       's3_acl'              => 'public-read'
       ),
     array(
@@ -224,6 +246,7 @@ class File extends BaseModel
       'purpose'             => 'client-installer-x11',
       'code'                => 'client-installer-x11',
       'bucket'              => 'client-installer/x11',
+      'retain_name'         => true,
       's3_acl'              => 'public-read'
       )
  );
@@ -539,7 +562,8 @@ class File extends BaseModel
     else
       $location = self::$_UPLOAD_PATH.$this->hashed_name;
 
-    $thumb = self::$_UPLOAD_PATH.'thumb_'.$this->hashed_name;
+    $file_info = pathinfo($this->hashed_name);
+    $thumb = self::$_UPLOAD_PATH.$file_info['dirname'].'/thumb_'.$file_info['basename'];
 
     // Resizes image to 190px max on height or width while maintaining aspect ratio
     unset($image_config);
@@ -591,7 +615,9 @@ class File extends BaseModel
       unlink($thumb);
 
     if( $this->is('confirmed') )
-        unlink($location);
+    {
+      unlink($location);
+    }
 
     return $success;
     // @todo: create a small thumbnail for sidebar portfolio section
@@ -909,9 +935,9 @@ class File extends BaseModel
    * Return true if the rename succeeded.
    *
    * @param string
-   * @param bool
+   * @return bool
    */
-  public function renameToS3($target)
+  public function renameToS3($target, $delete = true)
   {
     $target = trim($target);
     if (empty($target) || ($this->hashed_name == $target))
@@ -931,7 +957,8 @@ class File extends BaseModel
       $this->hashed_name = $target;
       $this->save();
 
-      $this->deleteObj($original_name);
+      if( $delete )
+        $this->deleteObj($original_name);
 
       return true;
     }
