@@ -541,13 +541,15 @@ class BaseModel extends CI_Model
    */
   public function count( $conditions = null, $field = null, $force = false )
   {
+    $ci = &get_instance();
+
     // $force NEEDS to be evalulated after cache_get!
     if ($this->cache_get($value, __METHOD__, array_slice(func_get_args(), 0, 2)) && (!$force))
     {
       // Descendant classes could've set some extra joins and/or where conditions
       // before caling this function, so we need to remove them if we don't perform
       // the actual database request
-      $this->db->_reset_select();
+      $ci->db->_reset_select();
 
       return $value;
     }
@@ -559,17 +561,17 @@ class BaseModel extends CI_Model
     {
       if ( is_array($value) )
       {
-        $this->db->where_in($name, $value);
+        $ci->db->where_in($name, $value);
       }
       else
       {
-        $this->db->where($name, $value);
+        $ci->db->where($name, $value);
       }
 
     }
 
     return $this->cache_set(
-      $this->db
+      $ci->db
            ->select( 'COUNT(DISTINCT '.$this->_table.'.'.$field.') cnt' )
            ->get( $this->_table )->row()->cnt
     );
@@ -619,12 +621,14 @@ class BaseModel extends CI_Model
    */
   public function get( $conditions = null, $order_by = null, $return_type = 'object', $fields = null )
   {
+    $ci = &get_instance();
+
     if ($this->cache_get($value, __METHOD__, func_get_args()))
     {
       // Descendant classes could've set some extra joins and/or where conditions
       // before caling this function, so we need to remove them if we don't perform
       // the actual database request
-      $this->db->_reset_select();
+      $ci->db->_reset_select();
 
       return $value;
     }
@@ -635,15 +639,15 @@ class BaseModel extends CI_Model
     // Generate 'order by' clause
     foreach( $order_by as $key => $value )
     {
-      if( strlen($key) > 1 ) $this->db->order_by( $key, $value );
-      else $this->db->order_by( $key );
+      if( strlen($key) > 1 ) $ci->db->order_by( $key, $value );
+      else $ci->db->order_by( $key );
     }
 
     // Generate 'where' clause
     foreach ( $filter['filter'] as $name => $value )
     {
-      if ( is_array($value) ) $this->db->where_in($name, $value);
-      else $this->db->where($name, $value);
+      if ( is_array($value) ) $ci->db->where_in($name, $value);
+      else $ci->db->where($name, $value);
     }
 
     // Generate comma-separated list of fields
@@ -662,7 +666,7 @@ class BaseModel extends CI_Model
     }
 
     // Execute database query
-    $query = $this->db->select( $fields )->get( $this->_table );
+    $query = $ci->db->select( $fields )->get( $this->_table );
 
     if( $return_type == 'array' )
     {
