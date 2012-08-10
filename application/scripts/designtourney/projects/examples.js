@@ -436,7 +436,7 @@ $(function()
                       $(nextImg).width(maxWidth);
                     }
                     $(next).append(nextImg).attr('title', '');
-                    $(next).css({'top': '50%!important', 'margin-top': '-' + nextImg.height/2 + 'px'})
+                    $(next).css({'top': '50%', 'margin-top': '-' + nextImg.height/2 + 'px'})
                     $('#examples').cycle('resume');
                   }
                   nextImg.src = $(next).attr('title');
