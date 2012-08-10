@@ -468,6 +468,23 @@ class Scripts extends CI_Controller {
     }
   }
 
+  function downloadAllImages($pid)
+  {
+    $this->load->library('zip');
+    $project = $this->load->model_temp('project');
+    $entry = $this->load->model_temp('entry');
+    $project->read($pid);
+    $result = $project->entries(null, null, array('dt_entries.deleted' => 0, 'dt_entries.withdrawn' => 0));
+
+    foreach ($result as $index => $item)
+    {
+      $entry->load($item);
+      $string = file_get_contents($entry->file()->link());
+      $this->zip->add_data(($index+1).'.png', $string);
+    }
+
+    $this->zip->download('all-project-'.$pid.'.zip');
+  }
 
   /**
    * Move all images in a particular type over to the new naming convention for S3.

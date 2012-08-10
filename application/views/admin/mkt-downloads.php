@@ -80,7 +80,8 @@
           </td>
           <td>
 
-            <a href="#" id="project-<?= $project->id ?>" class="download-images action multi-click small" >Download Images</a>
+            <a href="#" id="project-<?= $project->id ?>" class="download-images action multi-click small append-bottom" >Download Images</a>
+            <a href="<?= site_url('scripts/downloadAllImages/'.$project->id) ?>" id="all" class="download-all-images action multi-click small" >Download All From Contest</a>
           </td>
         </tr>
       <? endforeach ?>

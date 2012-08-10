@@ -13,6 +13,7 @@
           <th>Method</th>
           <th>Address</th>
           <th>Amount</th>
+          <th>Request Date</th>
           <th>&nbsp;</th>
         </tr>
         <? foreach($withdrawals as $withdrawal): $withdrawal = $withdrawalObject->load($withdrawal) ?>
@@ -21,6 +22,7 @@
           <td><?= $withdrawal->method()->_html->name() ?></td>
           <td><?= $withdrawal->method()->_html->credentials() ?></td>
           <td><?= money($withdrawal->amount) ?></td>
+          <td><?= $withdrawal->_html->date ?></td>
           <td>
             [<a href="<?= site_url('admin/loginAs/'.$withdrawal->method()->user_id.'/') ?>" target="_blank">login as user</a>]
             <? if( $withdrawal->status == withdrawal::$_STATUS['Requested'] ): ?>
