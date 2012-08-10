@@ -1,5 +1,5 @@
 var connection;
-var server = /https?:\/\/([^\/]*)\//.exec($('#base_url').val())[1];
+var server = "chat.hiretheworld.com";
 var connected = false;
 
 var rooms = new Array();

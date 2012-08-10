@@ -317,7 +317,7 @@ class Entries extends CI_Controller {
       $data['commentObject'] = $this->comment;
       $data['paymentMethodObject'] = $this->paymentMethod;
       $data['project'] = $this->project;
-      $data['entry_discussion'] = $this->load->view('projects/entry_discussion', $data, true);
+      $data['entry_discussion'] = $this->load->view('comments/list', $data, true);
       $data['page'] = 'entries';
       $data['mktBanner'] = false;
 

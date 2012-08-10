@@ -517,7 +517,8 @@ class Api extends CI_Controller
 
   function insertFileIntoDB($hashed_name, $base64url_original_filename, $comment_id, $verification)
   {
-    if($verification != '6810006839') return;
+    $this->load->helper('script_auth');
+    script_auth();
 
     $this->load->model('file');
     

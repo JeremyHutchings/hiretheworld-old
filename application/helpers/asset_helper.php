@@ -100,7 +100,7 @@ function get_assets($path)
   $listCSS = array('HTW/pagination.css', 'HTW/headers.css', 'HTW/button-tabs.css', 'HTW/icons.css', 'HTW/tables.css', 'HTW/sidebar.css', 'HTW/completeness-bar.css');
   $viewCSS = array('HTW/headers.css', 'HTW/button-tabs.css', 'HTW/icons.css', 'HTW/tables.css', 'HTW/tooltip.css', 'HTW/frames.css');
 
-  $xmppJS = array('jquery/strophe.js', 'jquery/strophe.muc.js', 'jquery/base64.js', 'HTW/xmpp.js');
+  $xmppJS = array('jquery/strophe.js', 'jquery/strophe.muc.js', 'jquery/base64.js', 'HTW/xmpp.js', 'HTW/comments.js');
 
   $ci = &get_instance();
   $site = $ci->config->getSite();
@@ -122,7 +122,7 @@ function get_assets($path)
       $assets['category'] = 'projects';
       break;
     case 'entries/view':
-      $assets['style_sheets'] = array('HTW/headers.css', 'HTW/tables.css', 'HTW/frames.css', 'HTW/icons.css', 'HTW/button-tabs.css', 'HTW/rating.css', 'designtourney/stats.css', 'designtourney/comments.css', 'HTW/did-you-know.css', 'designtourney/mkt.css', 'designtourney/entry.css', 'designtourney/header.css', 'designtourney/contest-brief.css', 'HTW/slider.css');
+      $assets['style_sheets'] = array('HTW/comments.css', 'HTW/headers.css', 'HTW/tables.css', 'HTW/frames.css', 'HTW/icons.css', 'HTW/button-tabs.css', 'HTW/rating.css', 'designtourney/stats.css', 'designtourney/comments.css', 'HTW/did-you-know.css', 'designtourney/mkt.css', 'designtourney/entry.css', 'designtourney/header.css', 'designtourney/contest-brief.css', 'HTW/slider.css');
       $assets['scripts'] = array('jquery/reverseorder.js', 'jquery/form.js', 'jquery/modal.js', 'jquery/imagecenter.js',  'HTW/expander.js', 'designtourney/projects/view.js', 'designtourney/entries/view.js', 'designtourney/projects/comments.js', 'jquery/timeago.js', 'designtourney/projects/contest-brief.js');
       $assets['category'] = 'projects';
       break;
@@ -145,7 +145,7 @@ function get_assets($path)
       $assets['scripts'] = array('designtourney/projects/nda.js');
       break;
     case 'projects/view':
-      $assets['style_sheets'] = array_merge($viewCSS, array('scalable-content/skills-lists.css', 'HTW/pagination.css', 'HTW/rating.css', 'HTW/slider.css', 'designtourney/stats.css', 'designtourney/entries.css', 'designtourney/rate.css', 'designtourney/comments.css', 'HTW/did-you-know.css',  'designtourney/mkt.css', 'designtourney/mkt_banner.css' , 'designtourney/header.css', 'designtourney/contest-brief.css'));
+      $assets['style_sheets'] = array_merge($viewCSS, array('HTW/comments.css', 'scalable-content/skills-lists.css', 'HTW/pagination.css', 'HTW/rating.css', 'HTW/slider.css', 'designtourney/stats.css', 'designtourney/entries.css', 'designtourney/rate.css', 'designtourney/comments.css', 'HTW/did-you-know.css',  'designtourney/mkt.css', 'designtourney/mkt_banner.css' , 'designtourney/header.css', 'designtourney/contest-brief.css'));
       $assets['scripts'] = array('jquery/modal.js', 'jquery/reverseorder.js', 'jquery/rating.js', 'jquery/dragsort.js', 'HTW/expander.js', 'designtourney/projects/view.js', 'designtourney/projects/entries.js', 'designtourney/projects/comments.js', 'designtourney/projects/contest-brief.js', 'designtourney/projects/example-contests.js', 'jquery/timeago.js');
       $assets['category'] = 'projects';
       break;
@@ -897,7 +897,7 @@ function get_assets($path)
       }
       break;
     case 'freelance/applications/view':
-      $assets['style_sheets'] = array_merge($viewCSS, array('freelance/header.css', 'HTW/jquery.fancybox-1.3.4.css', 'HTW/mini-profiles.css', 'freelance/application.css', 'freelance/interview.css', 'freelance/message-box.css', 'freelance/discussion-board.css'));
+      $assets['style_sheets'] = array_merge($viewCSS, array('HTW/comments.css', 'freelance/header.css', 'HTW/jquery.fancybox-1.3.4.css', 'HTW/mini-profiles.css', 'freelance/application.css',  'freelance/message-box.css', 'freelance/discussion-board.css'));
       $assets['scripts'] = array_merge($xmppJS, array('HTW/screencast.js', 'jquery/jquery.htwscroll.js', 'freelance/applications/view.js'));
       break;
     case 'freelance/applications/negotiation':
@@ -929,7 +929,7 @@ function get_assets($path)
       $assets['external_scripts'] = array('https://www.youtube.com/player_api');
       break;
     case 'freelance/jobs/applicants':
-      $assets['style_sheets'] = array_merge($viewCSS, array('freelance/header.css', 'HTW/jquery.fancybox-1.3.4.css', 'HTW/mini-profiles.css', 'freelance/candidates.css', 'freelance/interview.css', 'freelance/message-box.css', 'freelance/discussion-board.css' ));
+      $assets['style_sheets'] = array_merge($viewCSS, array('HTW/comments.css', 'freelance/header.css', 'HTW/jquery.fancybox-1.3.4.css', 'HTW/mini-profiles.css', 'freelance/candidates.css',  'freelance/message-box.css', 'freelance/discussion-board.css' ));
       $assets['scripts'] = array_merge($xmppJS, array('jquery/jquery.htwscroll.js', 'freelance/jobs/view.js', 'freelance/jobs/applicants.js'));
       break;
 
@@ -939,12 +939,12 @@ function get_assets($path)
       $assets['scripts'] = array('forms/payment_verification.js', 'freelance/assignments/common.js');
       break;
     case 'freelance/assignments/discussion':
-      $assets['style_sheets'] = array_merge($viewCSS, array('HTW/sidebar.css', 'HTW/message-counter.css', 'freelance/assignment.css', 'freelance/message-box.css', 'freelance/interview.css', 'forms/new_credit_card.css'));
-      $assets['scripts'] = array('jquery/modal.js', 'freelance/assignments/discussion.js','freelance/assignments/message-box.js', 'forms/payment_verification.js', 'freelance/assignments/common.js', 'jquery/jquery.htwscroll.js');
+      $assets['style_sheets'] = array_merge($viewCSS, array('HTW/comments.css', 'HTW/sidebar.css', 'HTW/message-counter.css', 'freelance/assignment.css', 'freelance/message-box.css',  'forms/new_credit_card.css'));
+      $assets['scripts'] = array_merge($xmppJS, array('jquery/modal.js', 'freelance/assignments/discussion.js','freelance/assignments/message-box.js', 'forms/payment_verification.js', 'freelance/assignments/common.js', 'jquery/jquery.htwscroll.js'));
       break;
     case 'freelance/assignments/files':
-      $assets['style_sheets'] = array_merge($viewCSS, array('HTW/sidebar.css', 'HTW/message-counter.css', 'freelance/assignment.css', 'freelance/files.css', 'freelance/message-box.css', 'forms/new_credit_card.css'));
-      $assets['scripts'] = array('freelance/assignments/message-box.js','freelance/assignments/files.js', 'forms/payment_verification.js', 'freelance/assignments/common.js');
+      $assets['style_sheets'] = array_merge($viewCSS, array('HTW/comments.css', 'HTW/sidebar.css', 'HTW/message-counter.css', 'freelance/assignment.css', 'freelance/files.css', 'freelance/message-box.css', 'forms/new_credit_card.css'));
+      $assets['scripts'] = array_merge($xmppJS, array('freelance/assignments/message-box.js','freelance/assignments/files.js', 'forms/payment_verification.js', 'freelance/assignments/common.js'));
       break;
     case 'freelance/assignments/timeline':
       $assets['style_sheets'] = array_merge($viewCSS, array('HTW/jquery.fancybox-1.3.4.css', 'HTW/sidebar.css', 'HTW/message-counter.css', 'freelance/assignment.css', 'freelance/workdiary.css', 'HTW/slider.css', 'forms/new_credit_card.css'));

@@ -42,7 +42,7 @@
     <? endif ?>
 
     <? if( !$entry->project()->winnersSelected() or $this->auth_user->isAdministrator() ): ?>
-      <div class="discussion-div span-24 last">
+      <div class="contest comments span-24 last">
         <?= $entry_discussion ?>
       </div>
     <? else: ?>

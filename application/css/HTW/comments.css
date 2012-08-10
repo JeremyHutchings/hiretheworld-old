@@ -1,0 +1,460 @@
+.comment .comment-header
+{
+  font-size: 13px;
+  font-weight: bold;
+}
+
+.comment .contractor .comment-header 
+{
+  color: #3cb878;
+}
+
+.comment .employer .comment-header 
+{
+  color: #f06eaa;
+}
+
+.comment .admin .comment-header 
+{
+  color: #00aeef;
+}
+
+.comment .comment-header a
+{
+  text-decoration: none;
+}
+
+.comment .owner .comment-header a,
+.comment .contractor .comment-header a 
+{
+  color: #3cb878;
+}
+
+.comment .respondent .comment-header a,
+.comment .employer .comment-header a 
+{
+  color: #f06eaa;
+}
+
+.comment .admin .comment-header a 
+{
+  color: #00aeef;
+}
+
+.comment .comment-header .comment-time 
+{
+  font-weight: bold;
+  font-size: 13px;
+  margin-bottom: 0;
+}
+
+.comment hr
+{
+  margin-top: 5px;
+  margin-bottom: 5px;
+}
+
+.comments, #chat-box 
+{
+  padding: 0 10px;
+}
+
+.warning 
+{
+  color: red;
+  font-size: 11px;
+}
+
+a#comment-file {
+  color: #0987BE;
+}
+
+a#comment-file:hover {
+  text-decoration: underline;
+}
+
+span.client-attachment {
+  width: 150px;
+  float: left;
+}
+
+div#ajax-loader-local {
+  position: absolute;
+  left:50%;
+  top:60%;
+}
+
+div#message-box-area {
+  background-color: #E6E6E6;
+}
+
+.message-box textarea{
+  max-width: 680px;
+  width: 680px;
+}
+
+@-moz-document url-prefix() {
+  .message-box textarea {
+    max-width: 702px;
+    width: 702px;
+  }
+}
+
+div.fakefile {
+  padding-top: 6px;
+  position: absolute;
+  top: 0px;
+  left: 0px;
+  z-index: 1;
+  white-space: nowrap;
+}
+
+.comment a
+{
+  text-decoration: none;
+}
+
+/*----------------------------------------
+ *
+ * Commenter Role Label Styles
+ *
+ ----------------------------------------*/
+
+/*Styles for Contest Holder, Admin, and current user highlight */
+.contest .comment .employer .comment-header a,
+.contest .comment .admin .comment-header a,
+.contest .comment .owner .comment-header a
+{
+  border: 2px solid;
+  padding: 2px 5px;
+}
+
+.contest .comment .employer .comment-header a 
+{
+  border-color: #E7569E;
+}
+
+.contest .comment .admin .comment-header a 
+{
+  border-color: #F5C82C;
+}
+
+.contest .comment .owner .comment-header a
+{
+  border-color: #72BE8D;
+}
+
+/*Styles for Contest Holder, Admin, and current user label */
+.contest .comment .employer .comment-header span,
+.contest .comment .admin .comment-header span,
+.contest .comment .owner .comment-header span
+{
+  border: 2px solid;
+  font-weight: bold;
+  margin-left: -3px;
+  padding: 2px 5px;
+}
+
+.contest .comment .employer .comment-header span
+{
+  background-color: #E7569E;
+  border-color: #E7569E;
+  color: #fff;
+}
+
+.contest .comment .admin .comment-header span
+{
+  background-color: #F5C82C;
+  border-color: #F5C82C;
+  color: #000000;
+}
+
+.contest .comment .owner .comment-header span
+{
+  background-color: #72BE8D;
+  border-color: #72BE8D;
+  color: #FFFFFF;
+}
+
+/* Style for comment speech bubble */
+.box 
+{
+  position: relative;
+  background: none repeat scroll 0 0 #FFFFFF;
+  border: 1px solid #CECECE;
+  margin: 0 0 1.5em 1em;
+  padding: 0.3em 1.5em 1.5em 1.5em;
+  max-width: 865px;
+  -webkit-border-radius: 5px;
+     -moz-border-radius: 5px;
+          border-radius: 5px;
+
+  -webkit-box-shadow: 1px 1px 3px #484848;
+     -moz-box-shadow: 1px 1px 3px #484848;
+          box-shadow: 1px 1px 3px #484848;
+}
+
+/* Speech bubble arrow */
+.contest .comment .box:before 
+{
+  content: '';
+  position: absolute;
+  width: 0;
+  height: 0;
+  border-width: 5px 11px 5px 5px;
+  border-style: solid;
+  border-color: transparent #CECECE transparent transparent;
+  left: -18px;
+  top: 5px;
+}
+.contest .comment .box:after 
+{
+  content: '';
+  position: absolute;
+  width: 0;
+  height: 0;
+  border-width: 5px 10px 5px 5px;
+  border-style: solid;
+  border-color: transparent #FFFFFF transparent transparent;
+  left: -14px;
+  top: 5px;
+}
+
+.contest .comment .box
+{
+  display: inline-block;
+  width: 830px;
+}
+
+.comment .comment-avatar
+{
+    display: inline-block;
+    float: left;
+}
+
+/* Avatar styles */
+.comment .comment-avatar a img
+{
+  width: 35px;
+  height: 35px;
+}
+
+/** For the approval badge that appears beside all approved users' profile image */
+.comment .comment-avatar img.badge
+{
+  position: absolute;
+  z-index: 10;
+  top: 20px;
+  left: 20px;
+}
+
+/* Freelance Overrides */
+.interview .comment-avatar,
+.workroom .comment-avatar
+{
+  display: none;
+}
+
+.interview .comment-header span,
+.workroom .comment-header span
+{
+  display: none;
+}
+
+
+.workroom .comment
+{
+  padding-right: 30px;
+}
+
+.interview .comment
+{
+  padding-right: 0px;
+}
+
+.interview .box
+{
+  border: 0;
+  margin: 0;
+  padding: 0 15px 0 0;
+
+  -webkit-border-radius: 0;
+     -moz-border-radius: 0;
+          border-radius: 0;
+
+  -webkit-box-shadow: 0 0 0 #484848;
+     -moz-box-shadow: 0 0 0 #484848;
+          box-shadow: 0 0 0 #484848;
+}
+
+/*----------------------------------------
+ *
+ * Comment Box Styles
+ *
+ ----------------------------------------*/
+
+/*#discussion-board {
+  float: left;
+  margin-top: 30px;
+}
+
+#discussion-board textarea.chat {
+  height: 150px;
+  max-width: 920px;
+  max-height: 250px;
+  padding-bottom: 0;
+  padding-right: 10px;
+  margin: 0;
+  resize: none;
+}
+*/
+/* Padding for the comment sorting dropdown menus */
+/*#discussion-board .padding-dropDown
+{
+  padding-bottom: 5px;
+}
+
+#discussion-board .submit-btn
+{
+  float: right;
+}
+
+#discussion-board .padding-dropDown select {
+  margin-right: 0;
+}
+
+#discussion-board .pad-projectDiscussion-title
+{
+  padding-top: 5px;
+}*/
+
+/* Slight alignment for comment submit button */
+/*#discussion-board #formcomment-form .btn-post-comment {
+  margin-left: -1px;
+}
+
+/* Style for discussion guidelines text */
+/*#discussion-board #discussion_rules {
+  margin-top: 1.2em;
+}
+
+#discussion-board #discussion_rules p {
+  margin-bottom: 0;
+}*/
+
+/*----------------------------------------
+ *
+ * Comment Thread Styles
+ *
+ ----------------------------------------*/
+/*#discussion-board .comment {
+  position: relative;
+  clear: both;
+}
+
+#discussion-board .comment hr {
+  margin: 0 0 8px 0;
+}
+
+#discussion-board .comment p {
+  margin: 0;
+}
+
+#discussion-board .comment.reply {
+  margin: 0 0 0 80px;
+}
+#discussion-board .comment.reply .box
+{
+  max-width: 785px;
+}*/
+
+/* Additional styling to delete button, icon-delete also in icons.css */
+/*#discussion-board .comment a.icon-delete {
+  margin: 3px 0 0 22px;
+  padding: 2px 0 0 22px;
+  text-decoration: none;
+  text-align: right;
+}
+
+#discussion-board .comment a.icon-reply {
+  margin: 3px 0 0 22px;
+  padding: 2px 0 0 22px;
+  text-decoration: none;
+  text-align: right;
+}*/
+
+/* Styles for comment header */
+/*#discussion-board .comment #comment-header {
+  margin: 4px 0 6px 0;
+}
+
+#discussion-board .comment #comment-header a {
+  padding: 0 0 0 2px;
+  font-weight: bold;
+  text-decoration: none;
+}
+
+#discussion-board .comment #comment-header p {
+  margin: 0 0 0 1em;
+  display: inline-block;
+}*/
+
+/* Style for displaying comment date and time */
+/*#discussion-board .comment #comment-header .comment-time:before {
+  content: "( ";
+}
+
+#discussion-board .comment #comment-header .comment-time:after {
+  content: ")";
+}
+
+#discussion-board .comment #comment-header .comment-time {
+  font-weight: bold;
+  font-size: 12px;
+}
+
+
+#discussion-board .comment #comment-header .comment-reply {
+  font-weight: bold;
+  font-size: 12px;
+}*/
+
+/*
+#discussion-board .comment .box.deleted {
+  background-color: #E8E8E8;
+}*/
+
+/**********************************
+ * REPLY FORM
+ *********************************/
+/*#discussion-board .reply-form {
+  display: none;
+  margin: 10px 0 0 0;
+}
+
+#discussion-board .reply-form .chat {
+  height: 100px !important;
+}
+
+#discussion-board .reply-form .post-reply-btn
+{
+  float: right;
+  margin-right: 20px;
+}
+#discussion-board .reply-form strong
+{
+  font-size: 120%;
+  margin: 10px 0 10px 0;
+  float: left;
+}
+
+#discussion-board .board-title {
+  font-size: 200%;
+}
+
+#discussion-board #anonymous-checkbox
+{
+  margin: 15px 0 0 0;
+  clear: both;
+}
+*/

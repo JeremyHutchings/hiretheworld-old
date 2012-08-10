@@ -187,13 +187,13 @@
     <div class = "span-25 last <?= $hired ? 'hidden':'' ?>" id = "collapse">
       <div class="left-col span-12 last">
         <? // INTERVIEW  ?>
-        <div class = "span-12 last interview <?= ($acceptable and !$hired) ? '':'tall'?>">
+        <div class = "span-12 last comments interview <?= ($acceptable and !$hired) ? '':'tall'?>">
         <? $comments = $this->comment->application( $application ) ?>
-        <div class="interview-thread">
+        <div class="comment-thread">
           <?
             if( count($comments) != 0 )
             {
-              $this->load->view('chat/comment-thread');
+              $this->load->view('comments/list', array('comments' => $comments));
             }
 
             if( !$hired && !$application->allowMessage($application->provider()) )

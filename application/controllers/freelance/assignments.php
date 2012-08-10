@@ -377,6 +377,7 @@ class Assignments extends CI_Controller
       $data['tab_header'] = 'Messages';
       $data['page_title'] = 'Contract &raquo; ' .$this->assignment->application()->_html->title();
       $data['page_description'] = '';
+      $data['IncludeSessionID'] = true;
 
       $this->load->view('includes/main', $data);
     }
@@ -421,6 +422,7 @@ class Assignments extends CI_Controller
       $data['tab_header'] = 'Files';
       $data['page_title'] = 'Contract &raquo; ' .$this->job->title;
       $data['page_description'] = '';
+      $data['IncludeSessionID'] = true;
 
       $this->load->view('includes/main', $data);
     }

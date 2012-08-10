@@ -132,31 +132,6 @@ $(function(){
     hide: 'blur'
   });
 
-  $('a.btn-submit').click(function(ev) 
-  {
-    ev.preventDefault();
-
-    var form = $(this).parents('form#message-box');
-    
-    if(form.find('input[name="attachment"]').val() != '')
-    {
-      XMPPReadFile(form.find('input[name="attachment"]')[0]);
-    }
-
-    var project_id = form.find('input[name="system_project_id"]').val();
-    var employer_id = form.find('input[name="employer_id"]').val();
-    var freelancer_id = form.find('input[name="freelancer_id"]').val();
-    var message = form.find('textarea[name="body"]').val();
-
-    if(message != "")
-    {
-      XMPPSendComment(project_id + '-' + employer_id + '-' + freelancer_id, message);
-    }
-
-    form.find('textarea[name="body"]').val('');
-    form.find('span#delete-file-icon').click();
-  });
-
   $('a.offer-contract-button').click(function(ev){
     ev.preventDefault();
     var form = $(this).parents('form#message-box');
@@ -208,7 +183,7 @@ $(function(){
     {
       height = 220;
     }
-    var interview_thread = $(this).find('.interview-thread');
+    var interview_thread = $(this).find('.comment-thread');
 
     // Rejected/withdrawn/declined applicant's dont have an interview box
     if( interview_thread.length )
