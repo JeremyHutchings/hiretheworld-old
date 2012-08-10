@@ -451,7 +451,7 @@ function addSlider(el)
     value: val,
     step: 25,
     min: min,
-    max: 1000,
+    max: 5000,
     slide: function(event, ui)
     {
       var value = ui.value;
