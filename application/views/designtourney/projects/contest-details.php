@@ -188,113 +188,12 @@
 
         <? $this->load->view('designtourney/projects/addons/features.php', $this) ?>
 
-
-
-        <? /*
-        <h2>Contest Preferences. You have selected a <span id="contest-budget-type-label"><? $budgetType = $project->budgetType(); echo $budgetType['name'] ?></span> <strong><?=_htmltransform($project_type->name)?> Contest <?= $project_type->name == 'Web Page' ? "(Uncoded)" : ""; ?></strong></h2>
-        <p>Customize your settings below or choose a different feature set.</p>
-
-        <h3>Privacy Options</h3>
-        <p>Is your company currently in stealth mode? Customize your contest to meet
-        the unique needs of your business.</p>
-
-        <div class="span-1">
-          <? $nda = $project->feature('nda', true) ?>
-          <?= form_checkbox( array( 'name' => 'features['.$nda->id.']', 'id' => $nda->code, 'value' => $nda->id, 'checked' => $project->has('nda') ) ); ?>
-        </div>
-        <div class="span-22 append-bottom last">
-          <?= form_label('Stealth Mode ('.( $project->inBudgetType('nda')? 'Included' : money($nda->price, true) ).')', $nda->code); ?>
-          <?= zenhelp('stealth', 'Stealth mode requires every designer to sign a Non Disclosure Agreement prior to accessing your contest. Your contest is also excluded from search engines like Google and Bing.') ?>
-        </div>
-
-        <div class="span-1">
-          <? $see = $project->feature('see', true) ?>
-          <?= form_checkbox( array( 'name' => 'features['.$see->id.']', 'id' => $see->code, 'value' => $see->id, 'checked' => $project->has('see') ) ); ?>
-        </div>
-        <div class="span-22 last append-bottom">
-          <?= form_label('Search Engine Exclusion ('.( $project->inBudgetType('see')? 'Included' : 'Included in Stealth Mode or available separately for ' . money($see->price, true) ).')', $see->code) ?>
-          <?= zenhelp('search', 'Want to keep your contest out of Google and Bing searches? This gadget can do that.') ?>
-        </div>
-
-        <hr class="space" />
-        <p>Want to keep all of your entries between you and the designer?</p>
-
-        <div class="span-1">
-          <? $ps = $project->feature('ps', true) ?>
-          <?= form_checkbox( array( 'name' => 'features['.$ps->id.']', 'id' => $ps->code, 'value' => $ps->id, 'checked' => $project->has('ps') ) ); ?>
-        </div>
-        <div class="span-22 append-bottom last">
-          <? $ps = $project->feature('ps', true) ?>
-          <?= form_label('Blind Contest ('.( $project->inBudgetType('ps')? 'Included' : money($ps->price, true) ).')', $ps->code); ?>
-          <?= zenhelp('blind', 'A blind contest prevents contestants from viewing each others\' entries. This ensures that each of your designs are completely unique, but requires you to provide regular feedback so that designers will understand when they\'re on the right track. All entries will be made public at the end of the contest.') ?>
-        </div>
-
-        <h3>Promotion Options</h3>
-        <hr class="space" />
-
-        <div class="span-1">
-          <? $ptd = $project->feature('ptd', true) ?>
-          <?= form_checkbox( array( 'name' => 'features['.$ptd->id.']', 'id' => $ptd->code, 'value' => $ptd->id, 'checked' => $project->has('ptd') ) ); ?>
-        </div>
-        <div class="span-22 append-bottom last">
-          <?= form_label('Email notification to our top designers ('.( $project->inBudgetType('ptd')? 'Included' : money($ptd->price, true) ).')', $ptd->code); ?>
-          <?= zenhelp('email', 'Generates more awareness of your contest, maximizing the quantity and quality of your entries.') ?>
-        </div>
-        */ ?>
-
-        <? /*
-        <? $tl = $project->feature('tl', true); ?>
-        <h3>Contest Timeline <?= zenhelp('timeline', 'In a Standard Contest, the contest length is 7 days. However if you need a faster contest or would like to take more time then you may choose a custom length between 3 to 11 days. (' . ($project->inBudgetType('tl')) ? 'Included' : money($tl->price, true) . ')') ?></h3>
-        <br/><br/>
-          <div class="span-11 value-slider-container last">
-            <div id="length" class="value-slider"></div>
-            <div id="length-labels"></div>
-          </div>
-          <div class="contest-timeline-label">
-            Your Contest Length is: <span class="contest-timeline-length"><span id="contest-timeline-length-days">7</span> Days (<span id="contest-timeline-length-value">Included</span>)</span>
-          </div>
-
-        <div class="span-11 contest-length"></div>
-        <?= form_hidden ('length', $project->length ) ?>
-        */ ?>
-
         <? $this->load->view('designtourney/projects/addons/prizes.php', $this) ?>
 
-        <? /*
-        <hr class="space" />
-        <h3>Prize Options <?= zenhelp('prize', 'Larger prizes will attract a higher quality and quantity of designers. You can increase the 1st place prize or award additional prizes of any size to encourage participation.') ?></h3>
-        <?
-          $budgetType = $project->budgetType();
-          $min_prize = round( $budgetType['prize_multiplier'] * $project->minimumPrize() );
-          $number_of_pages = '';
-          if ($project_type->name == 'Web Page')
-            $number_of_pages = $project->getAnswer( $project->question('number_of_pages')->id );
-        ?>
-        <?= form_hidden('page_count', $number_of_pages) ?>
-        <p id="prize-note">Ownership: For your <?= $budgetType['name'].' '.( $project_type->name == 'Web Page' ? $number_of_pages.' page ' : '' ).$project_type->name ?> Design Contest, you will automatically obtain ownership of a second design if you offer a secondary prize equal to or greater than <?= money( $min_prize, true ) ?></p>
-
-
-        <div class="span-11 prizes prepend-1">
-          <div id="prizeList">
-            <? if( count( $project->prizes() ) == 0 ): ?>
-              <?= form_label('1st Place Prize $', 'prize_1', array('class' => 'span-3 clear bold')) . form_input(array('name'=>'prize[1]', 'id'=>'prize_1', 'value'=>'', 'class'=>'number span-2')); ?>
-            <? else: ?>
-              <? $count = 1; ?>
-              <? foreach ($project->prizes() as $prize): ?>
-                <?= form_label(ordinal($count) . ' Place Prize $','prize_'. $count, array('class' => 'span-3 clear bold')) . form_input(array('name'=>'prize['.$count.']', 'id'=>'prize_'.$count, 'value'=>$prize->amount, 'class'=>'number span-2')); ?>
-                <? $count++; ?>
-              <? endforeach ?>
-            <? endif ?>
-            </div>
-          <a id="add-prizes" class="span-4 clear" href="#">Add more prizes</a>
-        </div>
-        */ ?>
         <div class="span-5">
           <h3>Total: <span class="subtotal-amount"><?= money( $project->amount( false ) ) ?></span><br /></h3>
         </div>
-        <!-- <div class="span-10 last" id="guage">
-          <img src="<?= site_url('application/images/gauge-low.png') ?>"/>
-        </div> -->
+
       </div>
       <div class="span-24 align-left prepend-top append-bottom contest-additional-features">
         <a href="#" class="action multi-click save silver cancel">Save for Later</a>
@@ -305,12 +204,4 @@
       <img src="<?=site_url("application/images/banner-satisfaction-guarantee.png")?>"/>
     </div>
   </div>
-  <?
-    $lc = $project->feature('lc', true);
-    $gt = $project->feature('gt', true);
-    $tp = $project->feature('tp', true);
-  ?>
-  <?/*<?= form_hidden( 'features['.$lc->id.']', $lc->id ) ?>
-  <?= form_hidden( 'features['.$gt->id.']', $gt->id ) ?>
-  <?= form_hidden( 'features['.$tp->id.']', $tp->id ) */?>
 </div>

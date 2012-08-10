@@ -25,7 +25,6 @@
     </p>
   </div>
 
-
   <div class="addon-box span-10 prizes no-height">
 
     <? if( !$new_contest ) : ?>
@@ -33,7 +32,6 @@
     <? endif ?>
 
     <div id="prizeList">
-
       <? if( count( $project->prizes() ) == 0 ): ?>
         <?= form_label('1st Place Prize $', 'prize_1', array('class' => 'span-3 clear bold')) ?>
         <?= form_input(array('name'=>'prize[1]', 'id'=>'prize_1', 'value'=>'', 'class'=>'number span-2')); ?>
@@ -48,35 +46,9 @@
             <?= form_hidden('prize['.$count.']', $prize->amount); ?>
           </div>
           <? $count++ ?>
-          <? /*
-          <div class="prize">
-            <?= form_label(ordinal($count) . ' Place Prize $','prize_'. $count, array('class' => 'span-3 clear bold')) ?>
-            <?= form_hidden(array('name'=>'prize['.$count.']', 'id'=>'prize_'.$count, 'value'=>$prize->amount, 'class'=>'number span-2')); ?>
-            <? $count++; ?>
-            <div class="span-3 last hidden">
-              <a href="#" class="remove-prize">remove</a>
-            </div>
-          </div>
-           */ ?>
         <? endforeach ?>
       <? endif ?>
     </div>
-
-    <? foreach( $project->prizes() as $prize ): ?>
-      <? /*
-      <div class="span-10 append-bottom last prize">
-        <div class="span-2">
-          <?= form_label('Prize '.$prize->prize_rank) ?>
-        </div>
-        <div class="span-4">
-          <?= form_input('prize['.$prize->prize_rank.']',$prize->amount,'class="required prize-box span-3 number" id="prize_' . $prize->prize_rank . '" min="'.$prize->amount.'" max="5000"') ?>
-        </div>
-        <div class="span-3 last hidden">
-          <a href="#" class="remove-prize">remove</a>
-        </div>
-      </div>
-      */ ?>
-    <? endforeach ?>
 
     <div class="span-11 last">
       <a href="#" id="add-prizes" class="action multi-click">Add prize</a>
