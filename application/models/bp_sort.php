@@ -137,10 +137,7 @@ class bp_sort extends BaseModel
    * intercept a codeigniter query and puts the query into a temporary
    * table
    *
-   * Expects $this->db to be properly populated.  Calls the functions
-   * db->_compile_select and db->_reset_select.  These may be protected
-   * in future versions of CodeIgniter, and we'll have to deal with it
-   * then (probably by making the functions public).
+   * Expects $this->db to be properly populated.
    *
    * The pre-populated state of $this->db is required to select a single
    * field as `user_id`.  This field will be dumped into a temporary
@@ -174,18 +171,15 @@ class bp_sort extends BaseModel
    */
   public function runSort($offset = false, $limit = false, $sql = null, $return_array = false)
   {
-
     if( ENVIRONMENT == 'testing')
     {
       $this->db->get();
       return $this->db->select('users.id AS user_id')->get('users')->result();
     }
 
-
     if (empty($sql))
     {
-      $sql = $this->db->_compile_select();
-      $this->db->_reset_select();
+      $sql = $this->db->get_compiled_select();
     }
 
     // just in case codeigniter decides to insert a trailing semi-colon

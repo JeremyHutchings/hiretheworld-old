@@ -1498,7 +1498,7 @@ class Job extends BaseProject
     $this->load->model_temp('comment', true);
     $this->db->where(array('fr_job_comments.anonymous !='=> Comment::$_ANONYMOUS_COMMENT_STATUS['in_moderation'], 'comments.user_id !=' => $this->owner()->id ));
     $count = count($this->comments());
-    $this->db->_reset_select();
+    $this->db->reset_query();
     return $count;
   }
 

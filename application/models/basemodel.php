@@ -333,7 +333,10 @@ class BaseModel extends CI_Model
     // Descendant classes could've set some extra joins and/or where conditions
     // before caling this function, so we need to remove them if we don't perform
     // the actual database request
-    else $this->db->_reset_select();
+    else
+    {
+      $this->db->reset_query();
+    }
 
     return $this->_custom_vars[$index];
   }
@@ -425,10 +428,13 @@ class BaseModel extends CI_Model
       else
         $this->_custom_vars[$index] = $query->result();
     }
-    // Descendant classes could've set some extra joins and/or where conditions
-    // before caling this function, so we need to remove them if we don't perform
-    // the actual database request
-    else $this->db->_reset_select();
+    else
+    {
+      // Descendant classes could've set some extra joins and/or where
+      // conditions before calling this function, so we need to remove
+      // them if we don't perform the actual database request
+      $this->db->reset_query();
+    }
 
     return $this->_custom_vars[$index];
   }
