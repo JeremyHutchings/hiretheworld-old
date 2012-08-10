@@ -156,7 +156,11 @@ a.locked
   margin-top: 10px;
 }
 
-/* ----- */
+/*-----------------------------
+ *
+ * Second Row of Status Bar
+ *
+-------------------------- */
 
 .statusbar .info-bar
 {

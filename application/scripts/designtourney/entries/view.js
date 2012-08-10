@@ -1,10 +1,5 @@
 $(function(ev)
 {
-  var curr = 0;
-  var scrollleft = false;
-  var scrollright = false;
-
-
 	if( $('input[name="entry_number"]').length == 1 )
 		$('textarea[name="body"]','form#formcomment-form"').val('Regarding Entry #'+$('input[name="entry_number"]').val()+': ');
 

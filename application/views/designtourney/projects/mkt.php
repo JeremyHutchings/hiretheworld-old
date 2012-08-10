@@ -95,7 +95,7 @@
   </div>
 
   <? $this->load->view('includes/did-you-know') ?>
-
+  
   <? $contests = $this->project->exampleProjects( $projectTypeId , 10, 0, $projectId) ?>
   <? if(count($contests)<10): ?>
   <? $typeIds=array('1','33','13','17','18','9','11','34','7','15','35') ?>

@@ -700,7 +700,7 @@ class Projects extends CI_Controller {
     redirect(createProjectURL($project_id));
   }
 
-  public function view($id, $filter='all', $page_number=1, $rating=false, $userid=null)
+  public function view($id, $filter='all', $page_number=1, $rating=false)
   {
     $this->load->model_only('entry');
     $this->project->read( $id );

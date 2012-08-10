@@ -6,6 +6,7 @@
       $ci->load->helper('miniprofile');
       $thumb = $ci->load->model_temp('entry');
       $dtuser = $ci->load->model_temp('dt_user');
+      // This variable is set if we are coming from a designer page, rather than a contest page.
       $dset = $this->input->get('d');
       ?>
     <? if( $this->auth_user->loggedIn() || empty( $og_title ) ): ?>
