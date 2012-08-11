@@ -22,6 +22,7 @@
   // echo $_SERVER['SERVER_NAME'];
 
   // Setup the Google Analytics tracking codes for our different properties
+  $external_property = false;
   $google_analytics_property_codes = array(
     'hiretheworld.com'              => 'UA-16971460-2',
     'bookcoverdesign.me'            => 'UA-16971460-6',
@@ -33,12 +34,13 @@
     'howtodesignabookcover.org'     => 'UA-16971460-12',
     'howcanimakeabookcover.com'     => 'UA-16971460-13'
   );
+  // Use the appropriate tracking code for the current site
   if (array_key_exists($_SERVER['SERVER_NAME'], $google_analytics_property_codes)) {
     $google_analytics_account_code = $google_analytics_property_codes[$_SERVER['SERVER_NAME']];
+    $external_property = true;
   } else {
     $google_analytics_account_code = $google_analytics_property_codes['hiretheworld.com'];
   }
-
 
   if ($output_analytics_dev) {
   ?>
@@ -92,6 +94,8 @@
         _kms('//doug1izaerwt3.cloudfront.net/' + _kmk + '.1.js');
 
         <? if ($this->auth_user->loggedIn()): ?>_kmq.push(['identify', '<?= $this->auth_user->user_name?>']);
+        <? endif ?>
+        <? if ($external_property): ?>_kmq.push(['record', 'External Property Hit', {'External Site': '<?=$_SERVER['SERVER_NAME']?>'}]);
         <? endif ?>
       //]]>
       </script>
