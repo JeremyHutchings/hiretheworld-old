@@ -13,12 +13,12 @@
 }
 
 /*.comment .respondent .comment-header a,*/
-.comment .employer .comment-header 
+.comment .employer .comment-header a.author
 {
   color: #f06eaa;
 }
 
-.comment .admin .comment-header 
+.comment .admin .comment-header a.author
 {
   color: #00aeef;
 }
