@@ -98,7 +98,7 @@
 
         <? if ($this->auth_user->loggedIn()): ?>_kmq.push(['identify', '<?= $this->auth_user->user_name?>']);
         <? endif ?>
-        <? if ($external_property): ?>_kmq.push(['record', 'External Property Hit', {'External Site': '<?=$_SERVER['SERVER_NAME']?>'}]);
+        <? if ($external_property): ?>_kmq.push(['record', 'External Property Hit', {'External Site': '<?=$http_host?>'}]);
         <? endif ?>
       //]]>
       </script>
