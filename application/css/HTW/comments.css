@@ -8,6 +8,7 @@
 /*.comment .owner .comment-header a,*/
 .interview .comment .contractor .comment-header a.author,
 .workroom .comment .contractor .comment-header a.author
+{
   color: #3cb878;
 }
 
