@@ -116,6 +116,7 @@ div.fakefile {
 {
   font-weight: bold;
   font-size: 12px;
+  padding-left: 10px;
 }
 
 /* Additional styling to delete button, icon-delete also in icons.css */
