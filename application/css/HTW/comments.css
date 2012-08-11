@@ -2,25 +2,21 @@
 {
   font-size: 13px;
   font-weight: bold;
+  margin-top: 5px;
 }
 
 /*.comment .owner .comment-header a,*/
-.interview .comment .contractor .comment-header a,
-.workroom .comment .contractor .comment-header a,
-.interview .comment .contractor .comment-header,
-.workroom .comment .contractor .comment-header 
-{
+.interview .comment .contractor .comment-header a.author,
+.workroom .comment .contractor .comment-header a.author
   color: #3cb878;
 }
 
 /*.comment .respondent .comment-header a,*/
-.comment .employer .comment-header a,
 .comment .employer .comment-header 
 {
   color: #f06eaa;
 }
 
-.comment .admin .comment-header a,
 .comment .admin .comment-header 
 {
   color: #00aeef;
@@ -37,6 +33,7 @@
   font-weight: bold;
   font-size: 13px;
   margin-bottom: 0;
+  display: inline-block;
 }
 
 .comment hr
@@ -104,6 +101,42 @@ div.fakefile {
   padding: 0;
 }
 
+/* Style for displaying comment date and time */
+.comment .comment-header .comment-time:before 
+{
+  content: "(";
+}
+
+.comment .comment-header .comment-time:after 
+{
+  content: ")";
+}
+
+.comment .comment-header .comment-time 
+{
+  font-weight: bold;
+  font-size: 12px;
+}
+
+/* Additional styling to delete button, icon-delete also in icons.css */
+.comment a.icon-delete 
+{
+  font-weight: normal;
+  margin: 0px 0 0px 18px;
+  padding: 0px 0 0px 18px;
+  text-decoration: none;
+  text-align: right;
+}
+
+.comment a.icon-reply 
+{
+  font-weight: normal;
+  margin: 3px 0 3px 18px;
+  padding: 2px 0 2px 18px;
+  text-decoration: none;
+  text-align: right;
+}
+
 /*----------------------------------------
  *
  * Commenter Role Label Styles
@@ -111,33 +144,27 @@ div.fakefile {
  ----------------------------------------*/
 
 /*Styles for Contest Holder, Admin, and current user highlight */
-.contest .comment .employer .comment-header a,
-.contest .comment .admin .comment-header a,
-.contest .comment .owner .comment-header a
+.contest .comment .employer .comment-header a.author,
+.contest .comment .admin .comment-header a.author,
+.contest .comment .owner .comment-header a.author
 {
   border: 2px solid;
   padding: 2px 5px;
 }
 
-.contest .comment .admin .comment-header a 
+.contest .comment .admin .comment-header a.author 
 {
   border-color: #F5C82C;
 }
 
-.contest .comment .employer .comment-header a 
+.contest .comment .employer .comment-header a.author 
 {
   border-color: #E7569E;
 }
 
-.contest .comment .owner .comment-header a
+.contest .comment .owner .comment-header a.author
 {
   border-color: #72BE8D;
-}
-
-.contest .comment .contractor .comment-header,
-.contest .comment .owner .comment-header
-{
-  color: inherit;
 }
 
 /*Styles for Contest Holder, Admin, and current user label */
@@ -393,21 +420,6 @@ div.fakefile {
   max-width: 785px;
 }*/
 
-/* Additional styling to delete button, icon-delete also in icons.css */
-/*#discussion-board .comment a.icon-delete {
-  margin: 3px 0 0 22px;
-  padding: 2px 0 0 22px;
-  text-decoration: none;
-  text-align: right;
-}
-
-#discussion-board .comment a.icon-reply {
-  margin: 3px 0 0 22px;
-  padding: 2px 0 0 22px;
-  text-decoration: none;
-  text-align: right;
-}*/
-
 /* Styles for comment header */
 /*#discussion-board .comment #comment-header {
   margin: 4px 0 6px 0;
@@ -424,21 +436,7 @@ div.fakefile {
   display: inline-block;
 }*/
 
-/* Style for displaying comment date and time */
-/*#discussion-board .comment #comment-header .comment-time:before {
-  content: "( ";
-}
-
-#discussion-board .comment #comment-header .comment-time:after {
-  content: ")";
-}
-
-#discussion-board .comment #comment-header .comment-time {
-  font-weight: bold;
-  font-size: 12px;
-}
-
-
+/*
 #discussion-board .comment #comment-header .comment-reply {
   font-weight: bold;
   font-size: 12px;

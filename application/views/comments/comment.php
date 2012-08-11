@@ -6,11 +6,16 @@
   </div>
   <div class="last box <?= implode(' ', $user_highlight) ?>">
     <div class="comment-header">
-      <a rel="author" href="http://localhost/profile/<?= $user->_uri->user_name ?>/"><?= $authorName ?></a>
+      <a class="author" rel="author" href="http://localhost/profile/<?= $user->_uri->user_name ?>/"><?= $authorName ?></a>
       <span><?= $user_highlight_text ?></span>
-      <p class="comment-time right">
+      <p class="comment-time">
         <?= format($comment->date) ?>
       </p>
+      <? if($this->auth_user->isAdministrator() || $this->auth_user->owns($comment)): ?>
+        <div class="span-2 right last">
+          <a class="icon-delete" href="#" title="delete">Delete</a>
+        </div>
+      <? endif ?>
     </div>
 
     <hr>

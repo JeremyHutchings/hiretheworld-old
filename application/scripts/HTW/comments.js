@@ -70,11 +70,19 @@ function receiveMessageHandler(message)
       '</div>'+
       '<div class="last box '+classes.join(' ')+'">'+
         '<div class="comment-header">'+
-          '<a rel="author" href="'+base_url+'profile/'+user+'/">'+displayName+'</a>'+
+          '<a class="author" rel="author" href="'+base_url+'profile/'+user+'/">'+displayName+'</a>'+
           ' <span>'+user_highlight_text+'</span>'+ // The space at the beginning is important. It seperates the a border from the span border
-          '<p class="comment-time right">'+
+          '<p class="comment-time">'+
             time+
-          '</p>'+
+          '</p>';
+  if($('input[name="auth-is-admin"]').val() == '1' || user == $('input#username').val())
+  {
+    commentDiv += 
+          '<div class="span-2 right last">'+
+            '<a class="icon-delete" href="#" title="delete">Delete</a>'+
+          '</div>';
+  }
+  commentDiv += 
         '</div>'+
         '<hr>'+
         '<div>'+
