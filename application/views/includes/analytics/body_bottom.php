@@ -38,7 +38,7 @@
       case 1:
         # HiretheWorld
         // If we hit the hire me page, we will consider this a converstion for unbounce
-        if( $assets['path'] == 'users/profile' && $this->input->get('hire') !== false)
+        if(($assets['path'] == 'users/profile') && $this->input->get('hire'))
         {
       ?>
         <!-- Unbounce External Tracking Script -->
