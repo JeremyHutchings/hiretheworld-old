@@ -151,7 +151,7 @@ class Comment extends BaseModel
                            'fr_candidates_comments.seen'=> 0,
                            'comments.user_id != ' => $user_id))
              ->set('seen',1)
-             ->update('fr_candidates_comments JOIN comments ON fr_candidates_comments.comment_id = comments.id');
+             ->update('(fr_candidates_comments JOIN comments ON fr_candidates_comments.comment_id = comments.id)');
   }
 
   /**
