@@ -20,6 +20,7 @@
   // echo $assets['site'];
   // echo $assets['path'];
   // echo $_SERVER['SERVER_NAME'];
+  // echo $_SERVER['HTTP_X_FORWARDED_HOST'];
 
   // Setup the Google Analytics tracking codes for our different properties
   $external_property = false;
@@ -35,8 +36,10 @@
     'howcanimakeabookcover.com'     => 'UA-16971460-13'
   );
   // Use the appropriate tracking code for the current site
-  if (array_key_exists($_SERVER['SERVER_NAME'], $google_analytics_property_codes)) {
-    $google_analytics_account_code = $google_analytics_property_codes[$_SERVER['SERVER_NAME']];
+  $http_host = isset($_SERVER['HTTP_X_FORWARDED_HOST']) ? $_SERVER['HTTP_X_FORWARDED_HOST'] : 'hiretheworld.com';
+
+  if (array_key_exists($http_host, $google_analytics_property_codes)) {
+    $google_analytics_account_code = $google_analytics_property_codes[$http_host];
     $external_property = true;
   } else {
     $google_analytics_account_code = $google_analytics_property_codes['hiretheworld.com'];
