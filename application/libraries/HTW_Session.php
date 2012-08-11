@@ -328,6 +328,10 @@ class HTW_Session extends CI_Session
       return;
     }
 
+    // _set_cookie() will handle this for us if we aren't using database sessions
+    // by pushing all userdata to the cookie.
+    $cookie_data = NULL;
+
     /*
      * begin old_session_id_changes
      *
@@ -372,10 +376,6 @@ class HTW_Session extends CI_Session
     // Turn it into a hash and update the session data array
     $this->userdata['session_id'] = $new_sessid = md5(uniqid($new_sessid, TRUE));
     $this->userdata['last_activity'] = $this->now;
-
-    // _set_cookie() will handle this for us if we aren't using database sessions
-    // by pushing all userdata to the cookie.
-    $cookie_data = NULL;
 
     // Update the session ID and last_activity field in the DB if needed
     if ($this->sess_use_database === TRUE)
