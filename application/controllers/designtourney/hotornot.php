@@ -409,10 +409,10 @@ class Hotornot extends CI_Controller
 
       $now = dbtime();
 
-      $entry_rating = ($this->input->post('rating') != false) ? $this->input->post('rating') : 0;
-      $friends = ($this->input->post('ask-friends') != false) ? $now : NULL;
-      $designers = ($this->input->post('ask-designers') != false) ? $now : NULL;
-      $public = ($this->input->post('ask-public') != false) ? $now : NULL;
+      $entry_rating = ($this->input->post('rating')) ? $this->input->post('rating') : 0;
+      $friends = ($this->input->post('ask-friends')) ? $now : NULL;
+      $designers = ($this->input->post('ask-designers')) ? $now : NULL;
+      $public = ($this->input->post('ask-public')) ? $now : NULL;
       $code = mt_rand(100,2000) . mt_rand(100,2000);
       $share_link = hot_or_not_share($this->project, $code);
 

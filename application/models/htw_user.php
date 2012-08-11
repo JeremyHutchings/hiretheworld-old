@@ -1384,12 +1384,14 @@ class HTW_User extends BaseModel
       {
         $this->address()->phone_number = $phone;
       }
-      if(!empty($address) && empty( $this->address()->street))
+      if(!empty($address) && empty($this->address()->street))
       {
-        if($this->input->post('address2') != false)
+        if ($this->input->post('address2'))
+        {
           $address .= ' ' . $this->input->post('address2');
+        }
 
-        $this->address()->street =  $address;
+        $this->address()->street = $address;
       }
     }
     $this->address()->date = dbtime();
