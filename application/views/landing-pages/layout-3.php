@@ -3,11 +3,11 @@
      $ci = &get_instance();
      $ci->load->helper('project_posting');
      $contestObject = $ci->load->model_temp('project', true);
-     foreach (explode(",", $page_data['page_config']["contest_ids"]) as $id) 
+     foreach (explode(",", $page_data['page_config']["contest_ids"]) as $id)
      {
        $contestObject->read(intval($id));
        $contests[] = $contestObject->id;
-     } 
+     }
    }
    $price = '265';
    $keyword_data['keywords'] = array();
@@ -43,22 +43,22 @@
           <div class="top span-24">
             <h2 class="left">How it Works</h2>
             <p class="v-divider right">Don't wait for a design company to deliver your <?= page_text($page_data['page_config'], "niche", 'show') ?><br/>Tell our community what you need and get results fast</p>
-            <img src="<?= site_url('application/images/landing-pages/step123.png')?>" />
+            <img src="https://ddx0up2kmekjw.cloudfront.net/images/design-powered-by/step123.png" />
           </div>
           <div class="bottom prepend-top span-24">
             <div class="step-1 center span-8">
               <h3 class="yellow">Fill in the brief</h3>
-              <img src="<?= site_url('application/images/landing-pages/clock.png')?>" />
+              <img src="https://ddx0up2kmekjw.cloudfront.net/images/design-powered-by/clock.png" />
               <p>A few minutes:<br/>Fill out the design brief<br/>describing your book.</p>
             </div>
             <div class="step-2 center span-8">
               <h3 class="yellow">Get 100+ designs</h3>
-              <img src="<?= site_url('application/images/landing-pages/earth.png')?>" />
+              <img src="https://ddx0up2kmekjw.cloudfront.net/images/design-powered-by/earth.png" />
               <p>A few hours: <br/>Start seeing designs from all over the world. Get 100+ designs customized to your project.</p>
             </div>
             <div class="step-3 center span-8 last">
               <h3 class="yellow">Choose what you love</h3>
-              <img src="<?= site_url('application/images/landing-pages/bookcover.png')?>" />
+              <img src="https://ddx0up2kmekjw.cloudfront.net/images/design-powered-by/bookcover.png" />
               <p>A few days:<br/> Watch as the comminuty adjusts<br/>to your feedback. Only pay for your favorite design.</p>
             </div>
           </div>
@@ -81,7 +81,7 @@
           <div class="button-container short center"><a href="<?=$call_to_action ?>" class="action align-right large long">Get Your Perfect <?= page_text($page_data['page_config'], "niche", 'show') ?> Now!</a></div>
         </div>
 
-        <div class="span-24"><img src="<?= site_url('application/images/landing-pages/map.png')?>" width="950px" height="410px"></div>
+        <div class="span-24"><img src="https://ddx0up2kmekjw.cloudfront.net/images/design-powered-by/map.png" width="950px" height="410px"></div>
 
         <div class="span-24 append-bottom">
           <? $this->load->view('includes/featured-in') ?>

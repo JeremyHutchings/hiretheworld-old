@@ -6,17 +6,39 @@
   //
   //    Will be output just after <head>
   //
+  //    All Global analytics logic/flags, etc... should probably go in this file
+  //
   //
   ///////////////////////////////////////////////////////////
 
   // Decide if we should be outputting analytics stuff at all
   // Is set here in head_top & is used by all the other analytics includes.
-  $output_analytics = ($_SERVER['REMOTE_ADDR'] != '24.84.201.210' && ENVIRONMENT == 'production' );
-  $output_analytics_dev = ($_SERVER['REMOTE_ADDR'] = '24.84.201.210' && ENVIRONMENT == 'development' );
+  $output_analytics     = ($_SERVER['REMOTE_ADDR'] != '24.84.201.210' && ENVIRONMENT == 'production' );
+  $output_analytics_dev = ($_SERVER['REMOTE_ADDR']  = '24.84.201.210' && ENVIRONMENT == 'development' );
   // debug
   // $output_analytics = true;
   // echo $assets['site'];
   // echo $assets['path'];
+  // echo $_SERVER['SERVER_NAME'];
+
+  // Setup the Google Analytics tracking codes for our different properties
+  $google_analytics_property_codes = array(
+    'hiretheworld.com'              => 'UA-16971460-2',
+    'bookcoverdesign.me'            => 'UA-16971460-6',
+    'designyourownbook.org'         => 'UA-16971460-7',
+    'howcanimakeabookcover.com'     => 'UA-16971460-8',
+    'howtomakeabook.org'            => 'UA-16971460-9',
+    'makeyourownbook.ca'            => 'UA-16971460-10',
+    'bookdesigners.org'             => 'UA-16971460-11',
+    'howtodesignabookcover.org'     => 'UA-16971460-12',
+    'howcanimakeabookcover.com'     => 'UA-16971460-13'
+  );
+  if (array_key_exists($_SERVER['SERVER_NAME'], $google_analytics_property_codes)) {
+    $google_analytics_account_code = $google_analytics_property_codes[$_SERVER['SERVER_NAME']];
+  } else {
+    $google_analytics_account_code = $google_analytics_property_codes['hiretheworld.com'];
+  }
+
 
   if ($output_analytics_dev) {
   ?>
