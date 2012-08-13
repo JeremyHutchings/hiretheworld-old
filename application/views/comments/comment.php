@@ -1,4 +1,4 @@
-<div class="comment append-bottom">
+<div class="comment append-bottom" id="comment_<?= $comment->id ?>">
   <div class="comment-avatar">
     <a rel="author" href="http://localhost/profile/<?= $user->_uri->user_name ?>/">
       <img src="<?= $user->avatar(35) ?>" alt="Avatar of <?= $user->_html->displayname(false) ?>">
@@ -11,7 +11,7 @@
       <p class="comment-time">
         <?= format($comment->date) ?>
       </p>
-      <? if($this->auth_user->isAdministrator() || $this->auth_user->owns($comment)): ?>
+      <? if(($this->auth_user->isAdministrator() || $this->auth_user->owns($comment)) && !$comment->deleted): ?>
         <div class="span-2 right last">
           <a class="icon-delete" href="#" title="delete">Delete</a>
         </div>

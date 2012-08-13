@@ -103,11 +103,10 @@ function XMPPDeleteComment(room, commentID)
         return;
     }
 
-    //connection.muc.message(room+'@comments.'+server, null, message, null, "groupchat");
-    var msg, msgid, parent, room_nick;
-    room_nick = connection.muc.test_append_nick(room, nick);
+    room = room+'@comments.'+server;
+    var msg;
     msg = $msg({
-        to: room_nick,
+        to: room,
         from: connection.jid,
         type: "groupchat",
         id: connection.getUniqueId()
@@ -199,7 +198,6 @@ $(function()
         {
             connection.muc.leave(rooms[i]+'@comments.'+server, $('#username').val());
         }
-        return null;
         connection.flush();
         connection.disconnect();
     };

@@ -28,6 +28,12 @@
   text-decoration: none;
 }
 
+.comment .box.deleted 
+{
+  background-color: #E8E8E8;
+}
+
+
 .comment .comment-header .comment-time,
 #wrap-up-page .section-actions p.comment-time /* Override the font change*/
 {
@@ -442,11 +448,6 @@ div.fakefile {
 #discussion-board .comment #comment-header .comment-reply {
   font-weight: bold;
   font-size: 12px;
-}*/
-
-/*
-#discussion-board .comment .box.deleted {
-  background-color: #E8E8E8;
 }*/
 
 /**********************************

@@ -37,6 +37,11 @@
         $authorText = 'You';
       }
 
+      if($comment->deleted == 1)
+      {
+        $colourClass[] = 'deleted';
+      }
+
       $body = $comment->_html->body;
 
       // Turn URL's into links

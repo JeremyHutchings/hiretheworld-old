@@ -15,26 +15,28 @@
           Show <?= form_dropdown('comment_sorter',array("desc"=>"newest first","asc"=>"oldest first","ph"=>"only contest holder")) ?>
         </div>
       </div>
-      <div class="span-24 contest">
-        <div id="discussion_rules" class="span-20">
-          <? if( $this->auth_user->owns($project) ): ?>
-            <p>This is a public discussion with all of the designers in your contest. If you would like to speak privately with a designer, or about a specific design, click on an entry to find a private chat box.</p>
-          <? else: ?>
-            <p>This discussion is to communicate professionally and positively with the contest owner and other designers. Any disputes or complaints should be sent to HiretheWorld staff through <a href="http://hiretheworld.zendesk.com/anonymous_requests/new"
-            title="Help Center" target="_blank">Help Center</a> or through support@hiretheworld.com.</p>
-          <? endif ?>
-        </div>
-        <?= $this->load->view('comments/form', array(
-          'system_project_id' => $project->project_get_project_id(),
-          'employer_id' => $project->owner_id
-        )); ?>
-      </div>
     <? endif ?>
-    <div class="span-24 contest comments">
-      <div class="comment-thread">
-        <?= $this->load->view('comments/list'); ?>
+      <div class="span-24 contest">
+        <? if( $this->auth_user->loggedIn() ): ?>
+          <div id="discussion_rules" class="span-20">
+            <? if( $this->auth_user->owns($project) ): ?>
+              <p>This is a public discussion with all of the designers in your contest. If you would like to speak privately with a designer, or about a specific design, click on an entry to find a private chat box.</p>
+            <? else: ?>
+              <p>This discussion is to communicate professionally and positively with the contest owner and other designers. Any disputes or complaints should be sent to HiretheWorld staff through <a href="http://hiretheworld.zendesk.com/anonymous_requests/new"
+              title="Help Center" target="_blank">Help Center</a> or through support@hiretheworld.com.</p>
+            <? endif ?>
+          </div>
+          <?= $this->load->view('comments/form', array(
+            'system_project_id' => $project->project_get_project_id(),
+            'employer_id' => $project->owner_id
+          )); ?>
+        <? endif ?>
+        <div class="comments">
+          <div class="comment-thread">
+            <?= $this->load->view('comments/list'); ?>
+          </div>
+        </div>
       </div>
-    </div>
   </div>
 </div>
 <? endif ?>
