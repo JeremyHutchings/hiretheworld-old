@@ -14,7 +14,7 @@
       <? $add_label =  $project->has($feature) ? 'ADDED' : 'ADD' ?>
       <? $add_icon = $project->has($feature) ? 'check' : 'add' ?>
       <div class="addon-box span-10">
-        <?= form_checkbox(array('name'=>'features['.$feature['id'].']', 'id'=>'features['.$feature['id'].']','value'=>$feature['id'],'checked'=>false, 'class' => 'hidden')) ?>
+        <?= form_checkbox(array('name'=>'features['.$feature['id'].']', 'id'=>$feature['code'] ,'value'=>$feature['id'],'checked'=> $project->has($feature), 'class' => 'hidden')) ?>
         <div class="addon-name"><?= $feature['name'] ?></div>
         <div class="addon-price">Free</div>
         <div class="addon-description"><?= $feature['description'] ?></div>
@@ -36,7 +36,7 @@
       <? $add_icon = $has_feature  ? 'check' : 'add' ?>
 
       <div class="addon-box span-10" id="<?= $feature['code'] ?>-box">
-        <?= form_checkbox(array('name'=>'features['.$feature['id'].']', 'id'=>$feature['code'], 'value'=>$feature['id'], 'checked'=>false, 'class' => 'hidden' )) ?>
+        <?= form_checkbox(array('name'=>'features['.$feature['id'].']', 'id'=>$feature['code'], 'value'=>$feature['id'], 'checked'=> $has_feature, 'class' => 'hidden' )) ?>
         <div class="addon-name">
           <? if( $feature['code'] == 'nda' ) : ?>
             Stealth Mode

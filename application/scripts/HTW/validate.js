@@ -74,9 +74,9 @@ function notsuck(element) {
  * that case, look for an error entry for that source.  The error object
  * that is passed in must have an 'htmlfor' property.
  */
-function feedbackPlacement(error, element, style, original_element) {
+function feedbackPlacement(error, element, style, original_element, options) {
   var original_elem = element;
-  if(typeof original_element != undefined)
+  if( typeof original_element != undefined && original_element != null )
   {
     original_elem = original_element;
   }
@@ -133,7 +133,7 @@ function feedbackPlacement(error, element, style, original_element) {
   if(fallr)
   {
     container = elem.parents('#fallr-wrapper').parents('body');
-  } 
+  }
   else if(simplemodal)
   {
     container = elem.parents('#simplemodal-container').parents('body');
@@ -143,7 +143,7 @@ function feedbackPlacement(error, element, style, original_element) {
     container = elem.closest('.container');
   }
 
-  elem.qtip({
+  var defaults = {
     overwrite: false,
     content: error,
     position: {
@@ -160,7 +160,11 @@ function feedbackPlacement(error, element, style, original_element) {
     style: {
       classes: style
     }
-  }) // no semi-colon here! we'll chain it with the next statement for a slight performance gain
+  };
+
+  options = $.extend({} , defaults, options || {} );
+
+  elem.qtip(options) // no semi-colon here! we'll chain it with the next statement for a slight performance gain
 
   // If we have a tooltip on this element already, just update its content and style
   .qtip('option', 'content.text', error)
@@ -168,7 +172,7 @@ function feedbackPlacement(error, element, style, original_element) {
 
   // writeback
   elem.data('error_buffer', error_buffer);
-  if(typeof original_element != 'undefined')
+  if( typeof original_element != 'undefined' && original_element != null )
   {
     original_element.attr('aria-labelledby', $(elem).attr('id'));
   }
@@ -400,7 +404,7 @@ jQuery.validator.setDefaults({
 
 
 // If a field has the class placeholder, ithas not been filled in thus the required check should fail
-jQuery.validator.addMethod("placeholder", function(value, element) 
+jQuery.validator.addMethod("placeholder", function(value, element)
 {
    return (this.optional(element) || !($(element).hasClass('required') || $(element).hasClass('needed')) || (($(element).hasClass('required') || $(element).hasClass('needed')) && !$(element).hasClass('placeholder')));
 }, "This field is required.");

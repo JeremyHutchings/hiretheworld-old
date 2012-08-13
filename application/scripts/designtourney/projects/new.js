@@ -335,50 +335,9 @@ function setup()
     if( $('input[name="budget_type_id"]:checked').length === 0 ) {
       $('#standard').attr('checked','checked').change();
     }
-
-    //Add the warnings too all prize text boxes
-    setupPrizes();
   }
 }
 
-/* Setup Prize warnings on any additional prizes on the page */
-function setupPrizes()
-{
-
-  var prize_count = $('input[type="text"]','.prizes').length + 1;
-
-  //Loop through all the prize boxes except the first one.
-  for(var i=2; i<prize_count;i++)
-  {
-    //If the input box exists
-    if($('#prize_' + i).length)
-    {
-      addMinPrizeWarning('#prize_' + i);
-    }
-  }
-}
-
-function addMinPrizeWarning(elemName)
-{
-  $(elemName).keyup(function(ev)
-  {
-    var my_val = parseFloat($(this).val());
-    var prize_amount = parseFloat($('input[name="budget_type_id"]:checked').next('input[name="prize_amount"]').val());
-
-    if(my_val < prize_amount && my_val > 0 && my_val != '' )
-    {
-      if(typeof $(this).data('qtip') == 'undefined')
-      {
-        var amount = moneyFormat(prize_amount);
-        feedbackPlacement($('<span for="prize_' + i + '" ><p><strong>Reminder:</strong> Only prizes of ' + amount + ' and above will confer ownership of secondary designs.</p></span>'),$(this), 'reminder');
-      }
-    }
-    else
-    {
-      $(this).qtip('destroy');
-    }
-  });
-}
 
 function changeBudgetType(type)
 {
@@ -499,6 +458,33 @@ function addSlider(el)
       var value = ui.value;
       $(this).siblings('.prize-value').html(moneyFormat(value, true));
       $(this).siblings('input').val(value);
+
+      var min_prize_amount = parseFloat($('input[name="budget_type_id"]:checked').next('input[name="prize_amount"]').val());
+      var prize_value = $(this).siblings('.prize-value');
+
+      if(value < min_prize_amount && value > 0 && value != '' )
+      {
+        if(typeof prize_value.data('qtip') == 'undefined')
+        {
+          var amount = moneyFormat(min_prize_amount, true);
+          feedbackPlacement(
+            $('<p><strong>Reminder:</strong> Only prizes of ' + amount + ' and above will confer ownership of secondary designs.</p>'),
+            prize_value,
+            'reminder',
+            null,
+            {
+              position:
+              {
+                my: 'left center',
+                at: 'right center'
+              }
+            });
+        }
+      }
+      else
+      {
+        prize_value.qtip('destroy');
+      }
 
       saveBrief();
     }
@@ -806,20 +792,17 @@ $(function()
     var prize_count = $('.prize','.prizes').length + 1;
 
     var new_prize = $(
-        '<div class="prize">' +
+        '<div id="prize_' + prize_count + '" class="prize">' +
           '<label for="prize_' + prize_count + '" class="span-3 clear bold">' + ordinal( prize_count ) + ' Place Prize</label>' +
           '<div class="prize-slider value-slider span-5" maxval="5000" minval="0" value="0"></div>' +
-          '<div class="prize-value">' + moneyFormat(0, true) + '</div>' +
+          '<div class="prize-value flipIt">' + moneyFormat(0, true) + '</div>' +
           '<input type="hidden" name="prize['+prize_count+']" id="prize_'+prize_count+'" class="span-2 number">' +
           '<div class="remove-prize-btn"></div>' +
         '</div>');
 
 
     $('#prizeList').append(new_prize);
-
     addSlider($('.prize-slider', new_prize));
-
-    addMinPrizeWarning('#prize_' + prize_count);
   });
 
   $('.remove-prize-btn').live(

@@ -42,50 +42,77 @@ module PathToPaymentFormHelper
   end
 
   def form_fill_mult_prize type = 'good'
-    $b.wait_until { $b.text_field(:id, 'prize_1').exists? }
+    $b.wait_until { $b.div(:id, 'prize_1').exists? }
     sleep 0.5 # Waiting for animation
     if type == 'good'
       $b.link(:id, 'add-prizes').click
-      $b.wait_until { $b.text_field(:id, 'prize_2').exists? }
-      $b.text_field(:id, 'prize_2').set('350')
+      $b.wait_until { $b.div(:id, 'prize_2').exists? }
+
+      handle = $b.div(:id, 'prize_2').div(:class, 'prize-slider').link(:class, 'ui-slider-handle')
+      handle.click
+
+      while $b.execute_script("return $('#prize_2').find('input').val()") != '375'
+        handle.send_keys :arrow_right
+      end
 
     elsif type == 'non_numeric'
-      $b.link(:id, 'add-prizes').click
-      $b.wait_until { $b.text_field(:id, 'prize_2').exists? }
-      $b.text_field(:id, 'prize_2').set('sss')
-
+      # Cannot input non_numeric anymore
     elsif type == 'below_minimum'
       $b.link(:id, 'add-prizes').click
-      $b.wait_until { $b.text_field(:id, 'prize_2').exists? }
-      $b.text_field(:id, 'prize_2').set('200')
+      $b.wait_until { $b.div(:id, 'prize_2').exists? }
+
+      handle = $b.div(:id, 'prize_2').div(:class, 'prize-slider').link(:class, 'ui-slider-handle')
+      handle.click
+
+      while $b.execute_script("return $('#prize_2').find('input').val()") != '100'
+        handle.send_keys :arrow_right
+      end
     end
   end
 
   def form_fill_second_page type = 'good'
-    $b.wait_until { $b.text_field(:id, 'prize_1').exists? }
+    $b.wait_until { $b.div(:id, 'prize_1').exists? }
     sleep 0.5 # Waiting for animation
     if type == 'good'
-      $b.checkbox(:id, 'nda').set
+      $b.div(:id, 'nda-box').link(:class, 'add-btn').click
       wait_for_jquery
-      $b.checkbox(:id, 'ps').set
+      $b.div(:id, 'ps-box').link(:class, 'add-btn').click
 
-      $b.text_field(:id, 'prize_1').set('500')
+      handle = $b.div(:id, 'prize_1').div(:class, 'prize-slider').link(:class, 'ui-slider-handle')
+      handle.click
+
+      while $b.execute_script("return $('#prize_1').find('input').val()") != '800'
+        handle.send_keys :arrow_right
+      end
 
       $b.link(:id, 'add-prizes').click
-      $b.text_field(:id, 'prize_2').set('350')
+
+      handle = $b.div(:id, 'prize_2').div(:class, 'prize-slider').link(:class, 'ui-slider-handle')
+      handle.click
+
+      while $b.execute_script("return $('#prize_2').find('input').val()") != '375'
+        handle.send_keys :arrow_right
+      end
 
       $b.link(:id, 'add-prizes').click
     elsif type == 'non_numeric'
-      $b.text_field(:id, 'prize_1').set('abc')
-
-      $b.link(:id, 'add-prizes').click
-      $b.text_field(:id, 'prize_2').set('cde')
-
+      # Cannot input non_numeric any more
     elsif type == 'below_minimum'
-      $b.text_field(:id, 'prize_1').set('100')
+      handle = $b.div(:id, 'prize_1').div(:class, 'prize-slider').link(:class, 'ui-slider-handle')
+      handle.click
+
+      for i in 1..10
+        handle.send_keys :arrow_left
+      end
 
       $b.link(:id, 'add-prizes').click
-      $b.text_field(:id, 'prize_2').set('100')
+
+      handle = $b.div(:id, 'prize_2').div(:class, 'prize-slider').link(:class, 'ui-slider-handle')
+      handle.click
+
+      while $b.execute_script("return $('#prize_2').find('input').val()") != '100'
+        handle.send_keys :arrow_right
+      end
 
     end
   end

@@ -119,13 +119,13 @@
             <tr class="trailer">
               <td class="feature"></td>
               <td class="opt feature-col first">
-                <a class="continue-budget action wrap standalone" href="#">Continue with Budget</a>
+                <a class="continue-budget action wrap standalone" href="#" id="continue-budget">Continue with Budget</a>
               </td>
               <td class="inc feature-col popular">
-                <a class="continue-standard action wrap standalone" href="#">Continue with <span class="larger">Standard</span></a>
+                <a class="continue-standard action wrap standalone" href="#" id="continue-standard">Continue with <span class="larger">Standard</span></a>
               </td>
               <td class="inc feature-col">
-                <a class="continue-pro action wrap standalone" href="#">Continue with Pro</a>
+                <a class="continue-pro action wrap standalone" href="#" id="continue-pro">Continue with Pro</a>
               </td>
             </tr>
             <tr class="trailer">

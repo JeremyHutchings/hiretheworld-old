@@ -206,7 +206,7 @@ $(function()
 
     var prize_count = parseInt( $('div.prize').length + 1 );
     var new_prize = $(
-        '<div class="prize">' +
+        '<div id="prize_' + prize_count + '" class="prize">' +
           '<label for="prize_' + prize_count + '" class="span-3 clear bold">' + ordinal( prize_count ) + ' Place Prize</label>' +
           '<div class="prize-slider value-slider span-5" maxval="5000" minval="0" value="0"></div>' +
           '<div class="prize-value">' + moneyFormat(0, true) + '</div>' +

@@ -39,10 +39,10 @@
         <? $count = 1; ?>
         <? foreach ($project->prizes() as $prize): ?>
           <? $min = $new_contest ? ($count == 1 ? $min_prize : 0) : $prize->amount ?>
-          <div class="prize">
+          <div id="prize_<?= $count ?>" class="prize">
             <?= form_label(ordinal($count) . ' Place Prize','prize_'. $count, array('class' => 'span-3 clear bold')) ?>
             <div class="prize-slider addon-prize value-slider span-5" maxval="5000" minval="<?= $min ?>" value="<?= $count == 1 && empty($prize->amount) ? $min_prize : $prize->amount ?>"></div>
-            <div class="prize-value"><?= money($prize->amount, true) ?></div>
+            <div class="prize-value flipIt"><?= money($prize->amount, true) ?></div>
             <?= form_hidden('prize['.$count.']', $prize->amount); ?>
             <? if ( $count > 1 && $new_contest ) : ?>
               <div class="remove-prize-btn"></div>
