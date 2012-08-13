@@ -76,11 +76,10 @@ function notsuck(element) {
  */
 function feedbackPlacement(error, element, style, options) {
   var original_elem = element;
-  var original_element = options.original_element;
 
-  if( typeof original_element != 'undefined' )
+  if( typeof options != 'undefined' && typeof options.original_element != 'undefined' )
   {
-    original_elem = original_element;
+    original_elem = options.original_element;
   }
   // if invalid or blank error message, delete it, else populate a qtip
   // with the error
@@ -174,9 +173,9 @@ function feedbackPlacement(error, element, style, options) {
 
   // writeback
   elem.data('error_buffer', error_buffer);
-  if( typeof original_element != 'undefined' )
+  if( typeof options != 'undefined' &&  typeof options.original_element != 'undefined' )
   {
-    original_element.attr('aria-labelledby', $(elem).attr('id'));
+    options.original_element.attr('aria-labelledby', $(elem).attr('id'));
   }
 }
 
