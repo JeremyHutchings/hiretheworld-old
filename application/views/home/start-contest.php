@@ -12,7 +12,7 @@
       <div class="span-24 text-center" id="design">
         <a href= <?= site_url("designtourney/projects/new/?pti=1&step=2", true) ?>><h2>Logos</h2></a>
         <a href= <?= site_url("designtourney/projects/new/?pti=33&step=2", true) ?>><h2>Websites</h2></a>
-        <a href= <?= site_url("designtourney/projects/new/?pti=13&step=2", true) ?>><h2>Stationery</h2></a>
+        <a href= <?= site_url("designtourney/projects/new/?pti=13&step=2", true) ?>><h2>Business Cards</h2></a>
         <a href= <?= site_url("designtourney/projects/new") ?>><h2 class="last">Other</h2></a>
       </div>
       <div class="span-24 text-center prepend-top append-bottom">
