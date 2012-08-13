@@ -29,8 +29,10 @@ if (!Array.prototype.indexOf)
 }
 
 
-function addView(project_id, el)
+function addView(el)
 {
+  var project_id = el.find('input[name="project_global_id"]').val();
+
   if( !project_id )
     return false;
 
@@ -41,10 +43,12 @@ function addView(project_id, el)
     type: 'post',
     success: function(data)
     {
-      if( data.success )
+      if( data.success ) {
         el.find('.count').html(data.num_views);
+        window.location = el.attr('href');
+      }
     }
-  })
+  });
 }
 
 
@@ -57,7 +61,6 @@ function expandDesign(el)
 
   // Register User view
   var project_id = el.find('input[name="project_global_id"]').val();
-  addView(project_id, el.find('.views'));
 
   var clone    = el.clone();
   var wrapper  = el.parent();
@@ -335,20 +338,11 @@ function setupQTips()
   });
 }
 
-function resizeImage() {
-  var maxWidth = 700;
-  if(this.width > maxWidth) {
-    var newHeight = img.height/img.width*maxWidth
-    this.height = newHeight;
-    this.width = maxWidth;
-  }
-}
-
 function loadSlide(slide) {
   $('#examples').cycle('pause');
   var nextImg = new Image();
    nextImg.onload = function() {
-      var maxWidth = 700;
+      var maxWidth = 600;
       if(nextImg.width > maxWidth) {
         var newHeight = Math.round(nextImg.height/nextImg.width*maxWidth);
         nextImg.height = newHeight;
@@ -370,6 +364,16 @@ $(function()
       expandDesign($(this));
     }
   });
+
+  $('.title-view').live('click', function (ev) {
+    ev.preventDefault();
+    addView($(this).closest('#expanded').find('.views'));
+  });
+
+  $('.views').live('click', function (ev) {
+    ev.preventDefault();
+    addView($(this));
+  }); 
 
   $('#designs').imagesLoaded(function()
   {
@@ -421,7 +425,7 @@ $(function()
     //
     //  - We will also perform the default event for CTA and LOVE buttons
     var target = $(ev.target);
-    if( target.hasClass('cycle-link') || target.hasClass('cta') || target.hasClass('love-btn') )
+    if( target.hasClass('cycle-link') || target.hasClass('cta') || target.hasClass('love-btn') || target.hasClass('views') )
       return;
 
     $('#ajax-loader').modal({
@@ -431,6 +435,8 @@ $(function()
     });
 
     var info = $(this).find('.project-info').html();
+    var stats = $(this).find('.project-stats');
+    var title = $(this).find('.design-title').html();
     var slides = '';
     var firstSlide;
 
@@ -444,7 +450,7 @@ $(function()
 
     var img = new Image();
     img.onload = function() {
-      var maxWidth = 700;
+      var maxWidth = 600;
       if(img.width > maxWidth) {
         var newHeight = Math.round(img.height/img.width*maxWidth);
         img.height = newHeight;
@@ -452,12 +458,14 @@ $(function()
       }
       $.modal.close();
       $.fancybox(
-        '<div id="expanded"><div class="expanded-image"><div id="examples"><div class="example" style="margin-top:-' + Math.round(img.height/2) + 'px;height=' + img.height + 'px"><img src ="' + img.src + '" width="' + img.width + '" height="' + img.height + '" /></div>' + slides + '</div></div><div class="project-info">' + info + '</div></div>',
+        '<div id="expanded"><div class="expanded-image"><div id="examples"><div class="example" style="margin-top:-' + Math.round(img.height/2) + 'px;height=' + img.height + 'px"><img src ="' + img.src + '" width="' + img.width + '" height="' + img.height + '" /></div>' + slides + '</div></div><div class="example-info">' + title + '<br/>' + info + '</div><div class="project-stats">' + stats.html() + '</div></div>',
         {
           'centerOnScroll' : true,
           'showNavArrows' : false,
           'onComplete' : function() {
             $('.expanded-image').append('<div id="expand-nav" class="cycle-nav" class="span-5 align-center">');
+            $('#expanded .project-stats .short').hide();
+            $('#expanded .project-stats .extended').show();
             $('#examples').cycle({timeout: 2000,
                           pager:  '#expand-nav',
                           slideResize: false,
@@ -487,6 +495,9 @@ $(function()
           },
           'onCleanup' : function() {
             $('#examples').cycle('destroy');
+            $('#expanded .project-stats .short').show();
+            $('#expanded .project-stats .extended').hide();
+            stats.html($('#expanded .project-stats').html());
           }
         }
       );

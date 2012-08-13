@@ -193,9 +193,14 @@
   font-weight: bold;
   border-top: 1px solid #ccc;
   width: 100%;
-  padding: 7px 0 2px 0;
+  padding: 7px 0 2px 0px;
   background: #fff;
   text-align: center;
+}
+
+.project-stats .left
+{
+  padding-left:5px;
 }
 
 .project-stats .center
@@ -264,8 +269,8 @@
 
 .hover-project-info
 {
-  background: url('/application/images/icon/expand-big.png') center center no-repeat #fff;
-  opacity: 0.9;
+  background: #fff;
+  background: rgba(255,255,255,0.75);
   top: 0;
   left: 0;
   width: 250px;
@@ -276,7 +281,7 @@
 
 .hover-project-info p
 {
-  padding: 0;
+  padding: 10px;
   margin: 10px;
   font-size: 18px;
   font-weight: bold;
@@ -287,7 +292,7 @@
 
 .hover-project-info strong
 {
-  color: #f1ac02;
+  color: #0978BE;
 }
 
 .select-item
@@ -335,7 +340,7 @@
 
 #expanded {
   background: #FFF;
-  width: 950px;
+  width: 900px;
 }
 
 #expanded .expanded-image{
@@ -347,12 +352,12 @@
   background: #000;
   position: relative;
   overflow:hidden;
-  width:700px;
-  min-height: 700px;
+  width:600px;
+  min-height: 600px;
 }
 
 #expanded #examples div {
-  width:700px;
+  width:600px;
   overflow:hidden;
   text-align: center;
   top:50% !important;
@@ -360,4 +365,15 @@
 
 #expanded #examples div img {
   margin: auto;
+}
+
+#expanded .example-info {
+  float:left;
+  width:280px;
+  padding-left:20px;
+}
+
+#expanded .example-info h3 {
+  color:#0978BE;
+  padding-bottom: 5px;
 }

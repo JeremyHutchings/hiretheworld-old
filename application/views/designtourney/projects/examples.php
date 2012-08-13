@@ -64,6 +64,7 @@
 
     <div class="design-wrapper">
       <div class="design">
+        <div class="design-title hidden"><a class="title-view" href="#"><h3><?=$project->name ?></h3></a></div>
         <div class="design-cycle">
           <div class="runner-up-ribbon hidden"></div>
           <div class="winner-ribbon hidden"></div>
@@ -93,9 +94,10 @@
         </div>
         <div class="project-stats">
           <div class="left">
-            <?= money($project->combinedPrizeAmounts(), true) ?> <?= $project->projectType()->name ?>
+            <span class="short"><?= money($project->combinedPrizeAmounts(), true) ?> <?= $project->projectType()->name ?></span>
+            <span class="extended hidden"><a class="title-view" href="#"><?= $project->projectType()->name ?> design contest: <?= $numEntries ?> custom designs / <?= $project->designersCount() ?> designers / <?= $project->length ?> days - Only <?= money($project->combinedPrizeAmounts(), true) ?></a></span>
           </div>
-          <div class="right clearfix">
+          <div class="right clearfix views-loves">
             <a class="views" href="<?= createProjectURL($project) ?>">
               <?= form_hidden('project_global_id', $project_global_id) ?>
               <span class="count"><?= $view_count ?></span>
