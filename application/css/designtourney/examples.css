@@ -372,3 +372,7 @@
   color:#0978BE;
   padding-bottom: 5px;
 }
+
+#expanded a {
+  text-decoration: underline;
+}

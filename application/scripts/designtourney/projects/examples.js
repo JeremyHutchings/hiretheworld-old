@@ -1,5 +1,6 @@
 // If this is true we will ignore other animations
 var animating = false;
+var hover = false;
 
 
 // This is for browsers that don't support indexOf()
@@ -350,7 +351,9 @@ function loadSlide(slide) {
       }
       $(slide).append(nextImg).attr('title', '');
       $(slide).css({'top': '50%', 'margin-top': '-' + Math.round(nextImg.height/2) + 'px', 'height': nextImg.height + 'px'});
-      $('#examples').cycle('resume');
+      if(!hover) {
+        $('#examples').cycle('resume');
+      }
     }
     nextImg.src = $(slide).attr('title');
 }
@@ -469,7 +472,6 @@ $(function()
             $('#examples').cycle({timeout: 2000,
                           pager:  '#expand-nav',
                           slideResize: false,
-                          pause: 1,
                           pagerAnchorBuilder: function(idx, slide)
                           {
                             return '<a href="#" class="cycle-link">●</a>'
@@ -505,19 +507,32 @@ $(function()
     img.src = firstSlide;
   });
 
+  $('#examples').live({
+    mouseenter: function()
+    {
+      hover = true;
+      $('#examples').cycle('pause');
+    },
+    mouseleave: function()
+    {
+      hover = false;
+      $('#examples').cycle('resume');
+    }
+  });
+
   $('.design').live({
     mouseenter: function()
     {
-      if( !$(this).hasClass('expand') )
+      if( !$(this).hasClass('expand')  )
       {
-        $(this).find('.hover-project-info').stop().fadeIn();
+        $(this).find('.hover-project-info').stop(true, true).fadeIn();
       }
     },
     mouseleave: function()
     {
       if( !$(this).hasClass('expand') )
       {
-       $(this).find('.hover-project-info').stop().fadeOut();
+       $(this).find('.hover-project-info').stop(true, true).fadeOut();
       }
     }
   });
