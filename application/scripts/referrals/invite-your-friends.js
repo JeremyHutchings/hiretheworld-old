@@ -130,6 +130,11 @@ function processEmails(input) {
 }
 
 $(function () {
+
+  $(".collapse").collapse({
+    toggle: false
+  });
+
   //the login function for aol/plaxo
   var login = function () {
       var user = $(this).children('form').children('input[type="text"]').val(),

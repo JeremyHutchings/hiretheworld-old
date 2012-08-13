@@ -1,5 +1,58 @@
+#invite-friends .header-box {
+  height: 282px;
+  background: url('/application/images/invite-your-friends/money-guy.png') right bottom no-repeat;
+}
+
+#invite-friends .header-box h1#title{
+  font-size: 3.5em;
+  margin-bottom: 20px;
+  margin-top: 0;
+  line-height: 1;
+  font-weight: normal;
+}
+
 #invite-friends .header-box .how p {
   padding:0 20px 0 20px;
+}
+
+#invite-friends .how {
+  padding:10px 10px 10px 10px;
+  height: 125px;
+  margin-right: 33px;
+  margin-top: 20px;
+}
+
+#invite-friends .mkt-how {
+  padding:10px 10px 10px 10px;
+  height: 190px;
+  margin-top: 20px;
+  position: relative;
+}
+
+#invite-friends #how-it-works,
+#invite-friends #mkt-how-it-works {
+  width: 985px;
+}
+
+#invite-friends .how p,
+#invite-friends .mkt-how p,
+ {
+  margin: 0;
+}
+
+
+#invite-friends #ways #title
+{
+  margin-bottom: 10px;
+  margin-top: 10px;
+}
+
+#invite-friends .horz-rule
+{
+  margin-top: 2em;
+  float: left;
+  margin-left: 18px;
+  margin-bottom: 0;
 }
 
 #invite-friends .header-box .top {
@@ -12,12 +65,12 @@
 
 #invite-friends .header-box .top .left-side p {
   font-size:140%;
+  line-height: 1;
+  margin-bottom: 15px;
 }
 
-#invite-friends .header-box .top .right-side {
-  text-align:center;
-  background: url('/application/images/invite-your-friends/money-guy.png') no-repeat;
-  height:282px;
+#invite-friends .header-box .top .stretch p {
+  margin-bottom: 35px;
 }
 
 #invite-friends .header-box .top .right-side .action {
@@ -28,13 +81,13 @@
 }
 
 #invite-friends .link {
-  margin-top:20px;
+  margin-top:10px;
 }
 #invite-friends .link p,
 #invite-friends .link label {
   font-size:18px;
   font-weight:normal;
-  margin:20px 0 10px 0;
+  margin:0 0 10px 0;
 }
 
 #invite-friends .link input {
@@ -303,4 +356,71 @@
 
 #fallr-wrapper .invite-loader {
   padding-left:110px;
+}
+
+/*Accordian CSS*/
+
+#accordian
+{
+  width: 985px;
+  margin-right: 0;
+  float: left;
+}
+
+#accordian .accordian-toggle
+{
+  height: 40px;
+  display: block;
+  line-height: 40px;
+  font-size: 20px;
+  text-decoration: none;
+  background: #000 url("/application/images/nav-bg.png") repeat-x 50% 100%;
+  color: #fff;
+  text-align: center;
+  border-radius: 5px;
+}
+
+#accordian .accordian-container
+{
+  display: block;
+  font-size: 14px;
+  margin-bottom: 5px;
+  min-width: 900px;
+}
+
+.accordian-container .accordian-content
+{
+  padding-top: 10px;
+  padding-bottom: 10px;
+}
+
+#invite-friends .arrow-right {
+  width: 0;
+  height: 0;
+  margin-top: 125px;
+  margin-right: 5px;
+  margin-left: 5px;
+  border-top: 10px solid transparent;
+  border-bottom: 10px solid transparent;
+  border-left: 10px solid black;
+}
+
+#invite-friends h2.box-number
+{
+  margin-top: 0;
+}
+
+#invite-friends .bottom-box
+{
+  width: 100%;
+  text-align: center;
+  position: absolute;
+  bottom: 10px;
+  left: 0;
+  font-size: 95%;
+}
+
+#invite-friends .bottom-box.large-text
+{
+  font-size: 180%;
 }

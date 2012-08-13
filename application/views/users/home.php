@@ -602,7 +602,56 @@
       </div>
     </div>
     <? endif ?>
-  </div>
+
+
+    <? // Affiliate Program ?>
+    <? $totals = $this->auth_user->getReferralTotals() ?>
+      <div class="widget">
+        <div class="widget-header">
+          <img class="type" src="<?= site_url('application/images/widget/dashboard-widgets-jobs.png')?>" alt="" />
+          <h4>HiretheWorld Affiliate Program
+          <span class="status">
+            ( <?=money($totals['total']) ?> Total Income )
+          </span>
+          </h4>
+          <span class="down-arrow"></span>
+        </div>
+
+        <div class="widget-dropdown">
+          <table>
+            <thead>
+            <tr>
+              <th class="affiliate-headings">Email Invites</th>
+              <th class="affiliate-headings">Registrations</th>
+              <th class="affiliate-headings">Employer Income</th>
+              <th class="affiliate-headings">Designer Income</th>
+            </tr>
+            <tr><th colspan = '4'><hr></th></tr>
+            </thead>
+            <tfoot>
+            <tr><th colspan = '4'><hr></th></tr>
+            </tfoot>
+            <tbody>
+              <td class="affiliate-result bold"><?=$this->auth_user->countEmailInvites() ?></td>
+              <td class="affiliate-result bold"><?=$this->auth_user->countReferrals() ?></td>
+              <td class="affiliate-result bold"><?=money($totals['employer'] + $totals['contest']) ?></td>
+              <td class="affiliate-result bold"><?=money($totals['freelancer']) ?></td>
+            </tbody>
+          </table>
+        </div>
+        <? if (($this->auth_user->countEmailInvites() == 0) || ($this->auth_user->countReferrals() == 0) || ($totals['total'] == 0)): ?>
+          <div class="foot affiliate-foot">
+            It looks like you haven't started using our affiliate program!  If you would like to learn how to make money by referring your friends and colleagues to HiretheWorld, <div class="bluetext"><a href="<?= site_url('referrals/inviteYourFriends/') ?>" class="bluelink">CLICK HERE</a></div>.
+          </div>
+        <? else: ?>
+          <div class="foot">
+            <div class="bluetext"><a href="<?= site_url('referrals/inviteYourFriends/') ?>" class="bluelink">Details</a></div>
+          </div>
+        <? endif ?>
+      </div>
+
+    </div>
+
   <div class="span-5 last widgets">
     <? $this->load->view('announcements/announcement-widget') ?>
     <? if( $this->auth_user->isProvider() && empty($this->auth_user->vo_last_update) ): ?>

@@ -2,75 +2,104 @@
   <div class="frame border header-box span-24">
     <div class="span-24 top">
       <div class="span-11 left-side">
-        <h1>Invite Your Friends and Earn Money</h1>
+        <h1 id="title"><b>Hire</b>the<b>World</b><br />Affiliate Program</h1>
+        <? if( $this->auth_user->loggedIn() ): ?><div class="stretch"><? endif ?>
+        <p>Get paid for referring your friends and colleagues to our site!</p>
         <p>Earn 50% of the fees on all contests and projects your friends start or get hired for!*</p>
-        <p>It's our way of saying "Thank you" for spreading the word and helping more individuals get work completed online!</p>
+        <p>Make money through your website, your blog, email, Facebook, Twitter or Instant Messaging!</p>
+        <? if( $this->auth_user->loggedIn() ): ?></div><? endif ?>
         <? if( !$this->auth_user->loggedIn() ): ?>
           <p><a href="<?= site_url('users/login') ?>">Sign in</a> or <a href="<?= site_url('users/signup') ?>">create your free account</a> to start earning a passive income today.</p>
         <? endif ?>
       </div>
-      <div class="span-13 right-side last">
-        <? if( !$this->auth_user->loggedIn() ): ?>
-          <a href="<?= site_url('users/signup') ?>" class="action medium">Create Your Free Account</a>
-        <? endif ?>
-      </div>
-      <hr class="span-23"/>
     </div>
-    <div class="span-24 bottom">
-      <div class="span-8 how">
-        <h2>How does this work?</h2>
-        <p>You make 50% of the contest fees for every contest that your friends start. If your friends hire an individual or get hired you earn 50% of all project fees we collect.*</p>
-      </div>
-      <div class="span-8 how">
-        <h2>How do I get started?</h2>
-        <p>Use the tools below to share your personal referral link. When someone new to HiretheWorld clicks your link and either starts a contest, hires a designer or completes work as a designer you earn cash!</p>
-      </div>
-      <div class="span-8 how last">
-        <h2>When will I get paid?</h2>
-        <p>You can withdraw your earnings after a three week verification period as long as you have an account in good standing.</p>
-      </div>
-    </div>
-    <em class="right">*Excludes contest prizes and add-ons or project listing fees.</em>
   </div>
+
+  <? //IF LOGGED IN ?>
+
   <? if( $this->auth_user->loggedIn() ): ?>
-    <div class="span-24 link">
-      <?= form_label('Share your Personal Referral Link to your friends to start collecting rewards:', 'referral_link') ?><br/>
-      <?= form_input('referral_link', $referralLink, 'id="referral_link" readonly') ?>
-      <p>Or use these buttons to share your Personal Referral Link to your social networks:</p>
-      <input type="hidden" id="short-link" value="<?=$shortReferralLink ?>" />
+  <div id="how-it-works" class="bottom">
+    <div class="span-7 how frame border">
+      <h2>How does this work?</h2>
+      <p>You make 50% of the contest fees for every contest that your friends start. If your friends hire an individual or get hired you earn 50% of all project fees we collect.*</p>
     </div>
-    <div class="span-24 share">
-      <div class="span-5 btn-back<?=($this->auth_user->countEmailInvites() > 0 ? '' : ' current') ?>"><a href="#" class="action silver share-btn mail multi-click span-4"><img src="<?= site_url('application/images').'social-email.png' ?>" alt=""/>Mail it</a></div>
-      <div class="span-5 btn-back white"><a href="#" class="action silver share-btn facebook multi-click span-4 facebook-share"><img src="<?= site_url('application/images').'social-facebook.png' ?>" alt=""/>Share it on Facebook</a></div>
-      <div class="span-5 btn-back white"><a href="#" class="action silver share-btn tweet multi-click span-4 twitter-share"><img src="<?= site_url('application/images').'social-twitter.png' ?>" alt=""/>Tweet it</a></div>
-      <div class="span-24 bottom<?=($this->auth_user->countEmailInvites() > 0 ? ' hidden' : '') ?>">
-        <div class="span-6 side-table email">
-          <table>
-            <tr><td><a href="#" id="gmail" class="email-provider"><img src="<?= site_url('application/images/invite-your-friends').'gmail.png' ?>" alt="Gmail" class="center" height="45" /></a></td></tr>
-            <tr><td><a href="#" id="yahoo" class="email-provider"><img src="<?= site_url('application/images/invite-your-friends').'yahoo.png' ?>" alt="Yahoo" class="center" height="33" /></a></td></tr>
-            <tr><td><a href="#" id="windowslive" class="email-provider"><img src="<?= site_url('application/images/invite-your-friends').'hotmail.png' ?>" alt="Hotmail" class="center" height="38" /></a></td></tr>
-            <tr><td><a href="#" id="aol" class="email-provider"><img src="<?= site_url('application/images/invite-your-friends').'aol.png' ?>" alt="Aol" class="center" height="36" /></a></td></tr>
-            <tr><td><a href="#" id="plaxo" class="email-provider"><img src="<?= site_url('application/images/invite-your-friends').'plaxo.png' ?>" alt="Plaxo" class="center" height="33" /></a></td></tr>
-            <? if($platform == 'windows'): ?>
-              <tr><td><a href="#" id="outlook" class="email-provider"><img src="<?= site_url('application/images/invite-your-friends').'outlook.png' ?>" alt="Outlook" class="center" height="38" /></a></td></tr>
-            <? elseif($platform =='mac'): ?>
-              <tr><td><a href="#" id="addressbook" class="email-provider"><img src="<?= site_url('application/images/invite-your-friends').'addressbook.png' ?>" alt="Address Book" class="center" height="38" /></a></td></tr>
-            <? endif ?>
-            <tr><td class="last"><a href="#" id="manual"><p>Enter emails manually</p></a></td></tr>
-          </table>
+    <div class="span-7 how frame border">
+      <h2>How do I get started?</h2>
+      <p>Use the tools below to share your personal referral link. When someone new to HiretheWorld clicks your link and either starts a contest, hires a designer or completes work as a designer you earn cash!</p>
+    </div>
+    <div class="span-7 how frame border last">
+      <h2>When will I get paid?</h2>
+      <p>You can withdraw your earnings after a three week verification period as long as you have an account in good standing.</p>
+    </div>
+    <em class="right prepend-top">*Excludes contest prizes and add-ons or project listing fees.</em>
+  </div>
+
+  <hr class="span-24 prepend-top horz-rule">
+
+  <div id="ways" class="span-24 prepend-top">
+    <h1 id="title" class="align-center bold">Select your method of Advertisement</h1>
+  </div>
+
+
+  <div id="accordian" class="prepend-top">
+    <a id="title-1" class="accordian-toggle" data-toggle="collapse" data-parent="#accordian" href="#pgraph-1">1. Advertisement Banners</a>
+    <div id="pgraph-1" class="collapse accordian-container">
+      <div class="accordian-content">
+        CONTENT 1
+      </div>
+    </div>
+    <a id="title-2" class="accordian-toggle" data-toggle="collapse" data-parent="#accordian" href="#pgraph-2">2. Direct Links</a>
+    <div id="pgraph-2" class="collapse accordian-container">
+      <div class="accordian-content">
+        <div class="span-24 link append-bottom">
+          <?= form_label('Share your Personal Referral Link to your friends to start collecting rewards:', 'referral_link') ?><br/>
+          <?= form_input('referral_link', $referralLink, 'id="referral_link" readonly') ?>
         </div>
-        <div class="span-6 side-table empty hidden">
+      </div>
+    </div>
+    <a id="title-3" class="accordian-toggle" data-toggle="collapse" data-parent="#accordian" href="#pgraph-3">3. Email, Facebook or Twitter</a>
+    <div id="pgraph-3" class="collapse accordian-container">
+      <div class="accordian-content">
+
+        <div class="span-24 link">
+          <p>Use these buttons to share your Personal Referral Link to your social networks:</p>
+          <input type="hidden" id="short-link" value="<?=$shortReferralLink ?>" />
         </div>
-        <div class="span-18 right-side last">
-          <div class="span-15 email-info align-center">
-            <h2><?=($this->auth_user->countEmailInvites() > 0 ? 'Invite more friends! ' : '') ?>Choose an email provider to import and select which contacts you'd like to invite.</h2>
-            <p>Write them a personalized message then sit back and watch as your friends get works done - and you earn money!</p>
+        <div class="span-24 share">
+          <div class="span-5 btn-back<?=($this->auth_user->countEmailInvites() > 0 ? '' : ' current') ?>"><a href="#" class="action silver share-btn mail multi-click span-4"><img src="<?= site_url('application/images').'social-email.png' ?>" alt=""/>Mail it</a></div>
+          <div class="span-5 btn-back white"><a href="#" class="action silver share-btn facebook multi-click span-4 facebook-share"><img src="<?= site_url('application/images').'social-facebook.png' ?>" alt=""/>Share it on Facebook</a></div>
+          <div class="span-5 btn-back white"><a href="#" class="action silver share-btn tweet multi-click span-4 twitter-share"><img src="<?= site_url('application/images').'social-twitter.png' ?>" alt=""/>Tweet it</a></div>
+          <div class="span-24 bottom<?=($this->auth_user->countEmailInvites() > 0 ? ' hidden' : '') ?>">
+            <div class="span-6 side-table email">
+              <table>
+                <tr><td><a href="#" id="gmail" class="email-provider"><img src="<?= site_url('application/images/invite-your-friends').'gmail.png' ?>" alt="Gmail" class="center" height="45" /></a></td></tr>
+                <tr><td><a href="#" id="yahoo" class="email-provider"><img src="<?= site_url('application/images/invite-your-friends').'yahoo.png' ?>" alt="Yahoo" class="center" height="33" /></a></td></tr>
+                <tr><td><a href="#" id="windowslive" class="email-provider"><img src="<?= site_url('application/images/invite-your-friends').'hotmail.png' ?>" alt="Hotmail" class="center" height="38" /></a></td></tr>
+                <tr><td><a href="#" id="aol" class="email-provider"><img src="<?= site_url('application/images/invite-your-friends').'aol.png' ?>" alt="Aol" class="center" height="36" /></a></td></tr>
+                <tr><td><a href="#" id="plaxo" class="email-provider"><img src="<?= site_url('application/images/invite-your-friends').'plaxo.png' ?>" alt="Plaxo" class="center" height="33" /></a></td></tr>
+                <? if($platform == 'windows'): ?>
+                  <tr><td><a href="#" id="outlook" class="email-provider"><img src="<?= site_url('application/images/invite-your-friends').'outlook.png' ?>" alt="Outlook" class="center" height="38" /></a></td></tr>
+                <? elseif($platform =='mac'): ?>
+                  <tr><td><a href="#" id="addressbook" class="email-provider"><img src="<?= site_url('application/images/invite-your-friends').'addressbook.png' ?>" alt="Address Book" class="center" height="38" /></a></td></tr>
+                <? endif ?>
+                <tr><td class="last"><a href="#" id="manual"><p>Enter emails manually</p></a></td></tr>
+              </table>
+            </div>
+            <div class="span-6 side-table empty hidden">
+            </div>
+            <div class="span-18 right-side last">
+              <div class="span-15 email-info align-center">
+                <h2><?=($this->auth_user->countEmailInvites() > 0 ? 'Invite more friends! ' : '') ?>Choose an email provider to import and select which contacts you'd like to invite.</h2>
+                <p>Write them a personalized message then sit back and watch as your friends get works done - and you earn money!</p>
+              </div>
+            </div>
           </div>
         </div>
+
       </div>
     </div>
-    <hr class="space" />
-    <div class="span-24 widget your-friends">
+  </div>
+    <div class="span-24 widget your-friends prepend-top">
       <div class="widget-header">
         <h4>Your Invited Friends</h4>
       </div>
@@ -83,5 +112,107 @@
         </table>
       </div>
     </div>
+
+  <? //IF NOT LOGGED IN ?>
+  <? else: ?>
+  <div id="mkt-how-it-works" class="bottom">
+    <div class="span-5 mkt-how frame border">
+      <h2 class="box-number">1</h2>
+      <div class="bottom-box">
+        <h3>Sign up on HiretheWorld.com</h3>
+      </div>
+    </div>
+    <div class="arrow-right left">&nbsp;</div>
+    <div class="span-5 mkt-how frame border">
+      <h2 class="box-number">2</h2>
+      <div class="bottom-box">
+        <h3>Select your method of Advertising</h3>
+      </div>
+    </div>
+    <div class="arrow-right left">&nbsp;</div>
+    <div class="span-5 mkt-how frame border">
+      <h2 class="box-number">3</h2>
+      <div class="bottom-box">
+        <h3>Use this method to invite people to our site.</h3>
+      </div>
+    </div>
+    <div class="arrow-right left">&nbsp;</div>
+      <div class="span-5 mkt-how frame border last">
+      <h2 class="box-number">4</h2>
+      <div class="bottom-box large-text">
+        <h3>Earn cash!</h3>
+      </div>
+    </div>
+    <em class="right prepend-top">*Excludes contest prizes and add-ons or project listing fees.</em>
+
+
+  <hr class="span-24 prepend-top horz-rule">
+
+  <div id="ways" class="span-24 prepend-top">
+    <h1 id="title" class="align-center bold">Select your method of Advertisement</h1>
+  </div>
+
+
+  <div id="accordian" class="prepend-top">
+    <a id="title-1" class="accordian-toggle" data-toggle="collapse" data-parent="#accordian" href="#pgraph-1">1. Advertisement Banners</a>
+    <div id="pgraph-1" class="collapse accordian-container">
+      <div class="accordian-content">
+        CONTENT 1
+      </div>
+    </div>
+    <a id="title-2" class="accordian-toggle" data-toggle="collapse" data-parent="#accordian" href="#pgraph-2">2. Direct Links</a>
+    <div id="pgraph-2" class="collapse accordian-container">
+      <div class="accordian-content">
+        <div class="span-24 link append-bottom">
+          <?= form_label('Share your Personal Referral Link to your friends to start collecting rewards:', 'referral_link') ?><br/>
+          <?= form_input('referral_link', $referralLink, 'id="referral_link" readonly') ?>
+        </div>
+      </div>
+    </div>
+    <a id="title-3" class="accordian-toggle" data-toggle="collapse" data-parent="#accordian" href="#pgraph-3">3. Email, Facebook or Twitter</a>
+    <div id="pgraph-3" class="collapse accordian-container">
+      <div class="accordian-content">
+
+        <div class="span-24 link">
+          <p>Use these buttons to share your Personal Referral Link to your social networks:</p>
+          <input type="hidden" id="short-link" value="<?=$shortReferralLink ?>" />
+        </div>
+        <div class="span-24 share">
+          <div class="span-5 btn-back<?=($this->auth_user->countEmailInvites() > 0 ? '' : ' current') ?>"><a href="#" class="action silver share-btn mail multi-click span-4"><img src="<?= site_url('application/images').'social-email.png' ?>" alt=""/>Mail it</a></div>
+          <div class="span-5 btn-back white"><a href="#" class="action silver share-btn facebook multi-click span-4 facebook-share"><img src="<?= site_url('application/images').'social-facebook.png' ?>" alt=""/>Share it on Facebook</a></div>
+          <div class="span-5 btn-back white"><a href="#" class="action silver share-btn tweet multi-click span-4 twitter-share"><img src="<?= site_url('application/images').'social-twitter.png' ?>" alt=""/>Tweet it</a></div>
+          <div class="span-24 bottom<?=($this->auth_user->countEmailInvites() > 0 ? ' hidden' : '') ?>">
+            <div class="span-6 side-table email">
+              <table>
+                <tr><td><a href="#" id="gmail" class="email-provider"><img src="<?= site_url('application/images/invite-your-friends').'gmail.png' ?>" alt="Gmail" class="center" height="45" /></a></td></tr>
+                <tr><td><a href="#" id="yahoo" class="email-provider"><img src="<?= site_url('application/images/invite-your-friends').'yahoo.png' ?>" alt="Yahoo" class="center" height="33" /></a></td></tr>
+                <tr><td><a href="#" id="windowslive" class="email-provider"><img src="<?= site_url('application/images/invite-your-friends').'hotmail.png' ?>" alt="Hotmail" class="center" height="38" /></a></td></tr>
+                <tr><td><a href="#" id="aol" class="email-provider"><img src="<?= site_url('application/images/invite-your-friends').'aol.png' ?>" alt="Aol" class="center" height="36" /></a></td></tr>
+                <tr><td><a href="#" id="plaxo" class="email-provider"><img src="<?= site_url('application/images/invite-your-friends').'plaxo.png' ?>" alt="Plaxo" class="center" height="33" /></a></td></tr>
+                <? if($platform == 'windows'): ?>
+                  <tr><td><a href="#" id="outlook" class="email-provider"><img src="<?= site_url('application/images/invite-your-friends').'outlook.png' ?>" alt="Outlook" class="center" height="38" /></a></td></tr>
+                <? elseif($platform =='mac'): ?>
+                  <tr><td><a href="#" id="addressbook" class="email-provider"><img src="<?= site_url('application/images/invite-your-friends').'addressbook.png' ?>" alt="Address Book" class="center" height="38" /></a></td></tr>
+                <? endif ?>
+                <tr><td class="last"><a href="#" id="manual"><p>Enter emails manually</p></a></td></tr>
+              </table>
+            </div>
+            <div class="span-6 side-table empty hidden">
+            </div>
+            <div class="span-18 right-side last">
+              <div class="span-15 email-info align-center">
+                <h2><?=($this->auth_user->countEmailInvites() > 0 ? 'Invite more friends! ' : '') ?>Choose an email provider to import and select which contacts you'd like to invite.</h2>
+                <p>Write them a personalized message then sit back and watch as your friends get works done - and you earn money!</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+  </div>
+
+
   <? endif ?>
 </div>
