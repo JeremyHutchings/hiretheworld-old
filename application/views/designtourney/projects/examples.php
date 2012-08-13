@@ -63,7 +63,8 @@
     <? endif ?>
 
     <div class="design-wrapper">
-      <div class="design" >
+      <div class="design">
+        <div class="design-title hidden"><a class="title-view" href="#"><h3><?=$project->name ?></h3></a></div>
         <div class="design-cycle">
           <div class="runner-up-ribbon hidden"></div>
           <div class="winner-ribbon hidden"></div>
@@ -74,6 +75,10 @@
               <img alt="Design Contest Entry" src="<?= $entry->file()->thumb() ?>" style="width: 250px;" class="cycle runner-up hidden">
             <? endfor ?>
           </div>
+          <? foreach ($entries as $entry): ?>
+            <? $entry = $entryObject->load($entry); ?>
+            <?=form_hidden('entry_img[]', $entry->file()->link()) ?>
+          <? endforeach ?>
           <div class="hover-project-info hidden">
             <p>
               <?= ucwords($project->owner()->displayName()) ?> paid <strong><?= money($project->combinedPrizeAmounts(), true) ?></strong> and got <strong><?= $numEntries ?></strong> designs!
@@ -88,22 +93,17 @@
           <?= $project->public_description ?>
         </div>
         <div class="project-stats">
-          <div class="center clearfix">
+          <div class="left">
+            <span class="short"><?= money($project->combinedPrizeAmounts(), true) ?> <?= $project->projectType()->name ?></span>
+            <span class="extended hidden"><a class="title-view" href="#"><?= $project->projectType()->name ?> design contest: <?= $numEntries ?> custom designs / <?= $project->designersCount() ?> designers / <?= $project->length ?> days - Only <?= money($project->combinedPrizeAmounts(), true) ?></a></span>
+          </div>
+          <div class="right clearfix views-loves">
             <a class="views" href="<?= createProjectURL($project) ?>">
               <?= form_hidden('project_global_id', $project_global_id) ?>
               <span class="count"><?= $view_count ?></span>
             </a>
             <a class="loves <?= $loved ? 'loved' : '' ?> love-btn" href="<?= site_url('designtourney/projects/love/'. $project_global_id . '/' . $loved)  ?>"><?= $love_count ?></a>
           </div>
-        </div>
-        <div class="project-name">
-          <p>
-            <? if( !empty($project->organization_name) ) : ?>
-              <?= $project->organization_name ?>
-            <? else : ?>
-              <?= $project->name ?>
-            <? endif ?>
-          </p>
         </div>
       </div>
     </div>
