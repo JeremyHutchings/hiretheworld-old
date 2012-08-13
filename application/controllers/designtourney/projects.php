@@ -813,7 +813,11 @@ class Projects extends CI_Controller {
         $data['page_description'] = 'Number of entries: ' . $this->project->numberOfEntries() . '. Contest type: ' . $this->project->projectType()->_html->name . '. Entries page '.$page_number . '. Description: ' . $this->project->_html->public_description;
         set_OG_data($this->project, $data);
 
-        $data['keywords'] = $this->db->or_where(array('c1' => $this->project->id, 'c2' => $this->project->id, 'c3' => $this->project->id, 'c4' => $this->project->id, 'c5' => $this->project->id, 'b1' => $this->project->id, 'b2' => $this->project->id, 'b3' => $this->project->id, 'b4' => $this->project->id, 'b5' => $this->project->id))->limit(20)->get('seo_contest')->result();
+        $keywords = $this->db->or_where(array('c1' => $this->project->id, 'c2' => $this->project->id, 'c3' => $this->project->id, 'c4' => $this->project->id, 'c5' => $this->project->id))->limit(20)->get('seo_contest')->result();
+        if(count($keywords) < 20)
+          $keywords = array_merge($keywords, $this->db->or_where(array('b1' => $this->project->id, 'b2' => $this->project->id, 'b3' => $this->project->id, 'b4' => $this->project->id, 'b5' => $this->project->id))->limit(20 - count($keywords))->get('seo_contest')->result());
+        $data['keywords'] = $keywords;
+        $data['more_keywords'] = site_url('design-contests/related/'.$this->project->id.'/1');
 
         if(!$this->project->ended())
         {

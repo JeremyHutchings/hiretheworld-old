@@ -4,7 +4,7 @@
     $projectTypeId = $project->projectType()->id;
     $projectId = $this->project->id;
     $button_label = $project->projectType()->_html->name;
-    $mkt_count = $this->project->countExampleProjects($projectTypeId);
+    $mkt_count = $this->project->countExampleProjects($projectTypeId) - 1;
     if($mkt_count==0)
     {
       $mkt_count = $this->project->countExampleProjects();

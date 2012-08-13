@@ -15,7 +15,7 @@
       <option value="all">All Designs</option>
       <option value="logo">Logo Design</option>
       <option value="webpage">Web Page Design</option>
-      <option value="stationery">Stationery Design</option>
+      <option value="stationery">Business Card Design</option>
       <option value="other">Other</option>
     </select>
     <div class="select-values span-14"></div>

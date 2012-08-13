@@ -251,7 +251,9 @@ class Regenerate_BP extends CI_Controller
     $this->process_session();
     $this->process_payments();
     $this->process_misc();
+
     $this->process_search();
+    $this->process_project_stats();
 
     // bulk rename temporary tables into real tables
     if (!$this->bulkRename())
@@ -2588,6 +2590,40 @@ class Regenerate_BP extends CI_Controller
       LEFT JOIN countries AS c ON a.country_id = c.id
       GROUP BY f.user_id;
     ', 'search_terms TEXT NOT NULL, PRIMARY KEY (user_id)');
+  }
+
+  /**
+   * project-related data
+   */
+  public function process_project_stats()
+  {
+    $this->createTable('bp_project_entries_per_project', '
+      SELECT project_id, COUNT(*) AS count
+      FROM dt_entries
+      WHERE project_id > 0
+      GROUP BY project_id;
+    ', 'KEY (project_id)');
+
+    $this->createTable('bp_project_time_to_entry', '
+      SELECT
+        e.id AS entry_id,
+        e.project_id,
+        e.designer_id,
+        e.date,
+        p.start_date,
+        CASE
+          WHEN e.date < p.start_date THEN p.length * 24 * 60 * 60
+          ELSE TIMESTAMPDIFF(SECOND, p.start_date, e.date)
+        END AS time_to_entry,
+        CASE
+          WHEN e.date < p.start_date THEN 1
+          ELSE TIMESTAMPDIFF(SECOND, p.start_date, e.date) / (p.length * 24 * 60 * 60)
+        END AS percent_time_to_entry
+
+      FROM dt_entries AS e
+      INNER JOIN dt_projects AS p ON e.project_id = p.id AND p.start_date IS NOT NULL
+      WHERE e.deleted = 0 AND e.withdrawn = 0 AND e.old_withdrawn = 0;
+    ', 'KEY (project_id)');
   }
 
   /**
