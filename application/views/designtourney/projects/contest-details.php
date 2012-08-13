@@ -130,15 +130,15 @@
             </tr>
             <tr class="trailer">
               <td class="feature"></td>
-              <td class="opt feature-col first">
+              <td class="opt feature-col first customize-col">
                 <span class="center prepend-bottom">or</span>
                 <a class="action silver multi-click add-feature" id="features-budget" href="#">Customize</a>
               </td>
-              <td class="inc feature-col popular">
+              <td class="inc feature-col popular customize-col">
                 <span class="center prepend-bottom">or</span>
                 <a class="action silver multi-click add-feature" id="features-standard" href="#">Customize</a>
               </td>
-              <td class="inc feature-col">
+              <td class="inc feature-col customize-col">
                 <span class="center prepend-bottom">or</span>
                 <a class="action silver multi-click add-feature" id="features-pro" href="#">Customize</a>
               </td>

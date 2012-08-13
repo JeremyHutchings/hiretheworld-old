@@ -155,14 +155,11 @@ class TestDTPathToPayment < Test::Unit::TestCase
     wait_for_jquery
 
     $b.link(:id, 'features-standard').click
-    form_fill_second_page 'non_numeric'
-    # assert_true $b.div(:id, 'prize_1').class_name.include? "notok"
 
     # Ok now put some sane data in
     form_fill_second_page
 
     form_fill_second_page 'below_minimum'
-    # assert_true $b.div(:id, 'prize_1').class_name.include? "notok"
   end
 
   def test_bad_inputs_third_page

@@ -110,8 +110,13 @@ module PathToPaymentFormHelper
       handle = $b.div(:id, 'prize_2').div(:class, 'prize-slider').link(:class, 'ui-slider-handle')
       handle.click
 
+      direction = :arrow_right
+      if $b.execute_script("return $('#prize_2').find('input').val()").to_i > 100
+        direction = :arrow_left
+      end
+
       while $b.execute_script("return $('#prize_2').find('input').val()") != '100'
-        handle.send_keys :arrow_right
+        handle.send_keys direction
       end
 
     end

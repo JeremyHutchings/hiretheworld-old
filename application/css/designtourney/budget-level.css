@@ -13,6 +13,11 @@
   text-align: center;
 }
 
+.budget-level td.customize-col {
+  padding-top: 0;
+}
+
+
 .budget-level th {
   background: #fff;
   font-size: 140%;
