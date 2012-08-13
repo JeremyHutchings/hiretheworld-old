@@ -116,5 +116,26 @@
         'data'  => $std_count,
       );
 
+    $bp_data[] =
+      array(
+        'label' => 'project stats: time to entry',
+        'desc'  => 'number of entries / time to entry',
+        'table' => 'bp_project_time_to_entry',
+        'field' => 'time_to_entry',
+        'data'  => $std_atdf,
+      );
+
+    $bp_data[] =
+      array(
+        'label' => 'project stats: time to entry (skip entries without timestamp)',
+        'desc'  => 'number of entries / time to entry',
+        'table' => array(
+          'table' => 'bp_project_time_to_entry',
+          'filter' => array('percent_time_to_entry <' => 1),
+        ),
+        'field' => 'time_to_entry',
+        'data'  => $std_atdf,
+      );
+
     return $bp_data;
   }

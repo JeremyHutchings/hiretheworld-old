@@ -85,6 +85,12 @@ function bucket_values($table, $field, $values, $open_ended = false, $ignore_nul
 
   $ci = &get_instance();
 
+  if (is_array($table))
+  {
+    $filter = $table['filter'];
+    $table = $table['table'];
+  }
+
   $table = trim($table);
   $raw = preg_match('/^SELECT\s+\*\s+/', $table);
 
@@ -93,6 +99,11 @@ function bucket_values($table, $field, $values, $open_ended = false, $ignore_nul
     if (!empty($table))
     {
       $ci->db->from($table);
+    }
+
+    if (isset($filter))
+    {
+      $ci->db->where($filter);
     }
 
     if ($ignore_null)
