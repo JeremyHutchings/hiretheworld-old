@@ -342,14 +342,17 @@ $(function()
   });
 
   $('.value-slider:not(#length)').each( function(){
-    var id = $(this).attr('id');
-    $(this).slider({
-      min: 0,
-      max: 100,
-      step: 1,
-      value: $('input[name="'+id+'"]').val(),
-      disabled: true
-    });
+    if( !$(this).hasClass('addon-prize') )
+    {
+      var id = $(this).attr('id');
+      $(this).slider({
+        min: 0,
+        max: 100,
+        step: 1,
+        value: $('input[name="'+id+'"]').val(),
+        disabled: true
+      });
+    }
   });
 
   $('input#page_link').focus(function(ev)
