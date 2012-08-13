@@ -9,18 +9,22 @@
     <div class="span-22 prepend-1 append-1 prepend-top last">
       <table class="span-22 last">
         <tr>
-          <th class="first">User</th>
+          <th class="first">Inv#</th>
+          <th>User</th>
           <th>Method</th>
           <th>Address</th>
           <th>Amount</th>
+          <th>Request Date</th>
           <th>&nbsp;</th>
         </tr>
         <? foreach($withdrawals as $withdrawal): $withdrawal = $withdrawalObject->load($withdrawal) ?>
           <tr>
+          <td><?= $withdrawal->_html->invoice_id ?></td>
           <td><?= $withdrawal->method()->owner()->_html->user_name ?></td>
           <td><?= $withdrawal->method()->_html->name() ?></td>
           <td><?= $withdrawal->method()->_html->credentials() ?></td>
           <td><?= money($withdrawal->amount) ?></td>
+          <td><?= $withdrawal->_html->date ?></td>
           <td>
             [<a href="<?= site_url('admin/loginAs/'.$withdrawal->method()->user_id.'/') ?>" target="_blank">login as user</a>]
             <? if( $withdrawal->status == withdrawal::$_STATUS['Requested'] ): ?>

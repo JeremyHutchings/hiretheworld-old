@@ -9,6 +9,17 @@ var fileReaders = new Array();
 var filenames = new Array();
 var fileData = new Array();
 
+var pingInterval;
+
+function roomPing()
+{
+    // Send a presence avaliable packet to the room every minute to indicate we are still active
+    for(room in rooms)
+    {
+        connection.muc.setStatus(rooms[room]+'@comments.'+server, $('#username').val());
+    }
+}
+
 function onConnect(status)
 {
     if (status == Strophe.Status.CONNECTING) 
@@ -37,6 +48,10 @@ function onConnect(status)
         {
             connection.muc.join(rooms[i]+'@comments.'+server, $('#username').val(), callbacks[i]);
         }
+
+        pingInterval = setInterval(function() {
+            roomPing();
+        }, 60000);
     }
 }
 
@@ -190,9 +205,9 @@ $(function()
 	connection.rawInput = function (data) { console.log('RECV: ' + data); };
     connection.rawOutput = function (data) { console.log('SEND: ' + data); };
 
-
     window.onbeforeunload = function(e) 
     {
+        clearTimeout(pingInterval);
         connection.sync = true;
         for(i = 0; i < rooms.length; i++)
         {

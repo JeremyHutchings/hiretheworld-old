@@ -4,8 +4,8 @@
 // Twitter settings for HTW_Design account
 $config['tweet_dc_consumer_key'] = "KbHGbScsmW5QY6PjupxovQ";
 $config['tweet_dc_consumer_secret'] = "hzOSl9mhnsRu8QXAqztGqpPvKaM0AlhzTTFigvjlEkQ";
-$config['tweet_dc_access_token'] = "56950995-HUaFnGlhl9VwWLpMVvgVDmvRQSAFqlqXYWNRKGSR0";
-$config['tweet_dc_token_secret'] = "H3jWBZVrhLIYfh2Nofh6iPmqNExqXfKdyNGhpo9KQ";
+$config['tweet_dc_access_token'] = "56950995-HUaFnGlhl9VwWLpMVvgVDmvRQSAFqlqXYWNRKGSR0"; // oathu_token
+$config['tweet_dc_token_secret'] = "H3jWBZVrhLIYfh2Nofh6iPmqNExqXfKdyNGhpo9KQ"; // oath_token_secrect
 
 
 // Twitter settings for HTW_Projects account
