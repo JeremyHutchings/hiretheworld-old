@@ -114,41 +114,35 @@
               <div id="ask-container" class="hidden">
                 <div id="ask-div">
                   <?= form_hidden('project_code', $project->code) ?>
-                  <? if ( empty($project->code) ) : ?>
-                    <form id="js-ask-form" action="<?= site_url('designtourney/hotornot/generateLink/' . $project->id .'/') ?>" method="post">
-                      <?= form_hidden('project_id', $project->id) ?>
-                      <div class="js-ask-who">
-                        <h5>First, choose who you would like to rate your entries:</h5>
-                        <input type="checkbox" value="on" checked="checked" id="ask-friends" name="ask-friends"> <label for="ask-friends">Your invited friends</label><br />
-                        <input type="checkbox" value="on" id="ask-designers" name="ask-designers"> <label for="ask-designers">Designers who are competing in the contest</label><br />
-                        <input type="checkbox" value="on" id="ask-public" name="ask-public"> <label for="ask-public">The HiretheWorld community</label>
-                        <br /><br />
-                        <h5>And which entries would you like them to rate?</h5>
-                        <?
-                          $entry_conditions['dt_entries.deleted'] = 0;
-                          $entry_conditions['dt_entries.withdrawn'] = 0;
-                        ?>
-                        <? if( $project->numberOfEntries(5, $entry_conditions, true) > 0 ) : ?>
-                          <input type="radio" id="ask-5-stars" checked="checked" value="5" name="rating" /> <label for="ask-5-stars">Your rated 5 stars only (<?= $project->numberOfEntries(5, $entry_conditions, true) ?> entries)</label><br />
-                        <? endif ?>
-                        <? if( $project->numberOfEntries(4, $entry_conditions, true) > 0 ) : ?>
-                          <input type="radio" id="ask-4-stars" value="4" name="rating" /> <label for="ask-4-stars">Your rated 4 stars or higher (<?= $project->numberOfEntries(4, $entry_conditions, true) ?> entries)</label><br />
-                        <? endif ?>
-                        <? if( $project->numberOfEntries(3, $entry_conditions, true) > 0 ) : ?>
-                          <input type="radio" id="ask-3-stars" value="3" name="rating" /> <label for="ask-3-stars">Your rated 3 stars or higher (<?= $project->numberOfEntries(3, $entry_conditions, true) ?> entries)</label><br />
-                        <? endif ?>
-                        <? if( $project->numberOfEntries(2, $entry_conditions, true) > 0 ) : ?>
-                          <input type="radio" id="ask-2-stars" value="2" name="rating" /> <label for="ask-2-stars">Your rated 2 stars or higher (<?= $project->numberOfEntries(2, $entry_conditions, true) ?> entries)</label><br />
-                        <? endif ?>
-                        <? if( $project->numberOfEntries(1, $entry_conditions, true) > 0 ) : ?>
-                          <input type="radio" id="ask-1-stars" value="1" name="rating" /> <label for="ask-1-stars">Your rated 1 stars or higher (<?= $project->numberOfEntries(1, $entry_conditions, true) ?> entries)</label><br />
-                        <? endif ?>
-                        <? if( $project->numberOfEntries(1, $entry_conditions, true) <= 0 ) : ?>
-                          <input type="radio" id="ask-0-stars" checked="checked"  value="0" name="rating" /> <label for="ask-0-stars">All of your entries (<?= $project->numberOfEntries(0, $entry_conditions, true) ?> entries)</label><br />
-                        <? endif ?>
-                      </div>
-                    </form>
-                  <? endif ?>
+                  <form id="js-ask-form" action="<?= site_url('designtourney/hotornot/generateLink/' . $project->id .'/') ?>" method="post"<?=empty($project->code) ? '' : ' class="hidden"' ?>>
+                    <?= form_hidden('project_id', $project->id) ?>
+                    <div class="js-ask-who">
+                      <h5>First, choose who you would like to rate your entries:</h5>
+                      <?=form_checkbox(array('name' => 'ask-friends', 'value' => 'on', 'checked' => !empty($project->hot_or_not_friends), 'id' => 'ask-friends')) ?>
+                      <?=form_label('Your invited friends', 'ask-friends') ?><br />
+                      <?=form_checkbox(array('name' => 'ask-designers', 'value' => 'on', 'checked' => !empty($project->hot_or_not_designers), 'id' => 'ask-designers')) ?>
+                      <?=form_label('Designers who are competing in the contest', 'ask-designers') ?><br />
+                      <?=form_checkbox(array('name' => 'ask-public', 'value' => 'on', 'checked' => !empty($project->hot_or_not_public), 'id' => 'ask-public')) ?>
+                      <?=form_label('The HiretheWorld community', 'ask-public') ?>
+                      <br /><br />
+                      <h5>And which entries would you like them to rate?</h5>
+                      <?
+                        $entry_conditions['dt_entries.deleted'] = 0;
+                        $entry_conditions['dt_entries.withdrawn'] = 0;
+                      ?>
+                      <? if( $project->numberOfEntries(1, $entry_conditions, true) <= 0 ) : ?>
+                        <?=form_radio(array('name' => 'rating', 'value' => 0, 'checked' => $project->hot_or_not_entry_rating == 0, 'id' => 'ask-0-stars')) ?>
+                        <?=form_label('All of your entries('.$project->numberOfEntries(0, $entry_conditions, true).' entries)', 'ask-0-stars') ?><br />
+                      <? else: ?>
+                        <? for ($i=5; $i > 0; $i--): ?> 
+                          <? if( $project->numberOfEntries($i, $entry_conditions, true) > 0 ) : ?>
+                            <?=form_radio(array('name' => 'rating', 'value' => $i, 'checked' => $project->hot_or_not_entry_rating == $i, 'id' => 'ask-'.$i.'-stars')) ?>
+                            <?=form_label('Your rated '.$i.' stars only ('.$project->numberOfEntries($i, $entry_conditions, true).' entries)', 'ask-'.$i.'-stars') ?><br />
+                          <? endif ?>
+                        <? endfor ?>
+                      <? endif ?>
+                    </div>
+                  </form>
 
                   <div id="js-ask-links" class="<?= empty($project->code) ? 'hidden' : '' ?>">
                     <h5>How to get lots of feedback:</h5>

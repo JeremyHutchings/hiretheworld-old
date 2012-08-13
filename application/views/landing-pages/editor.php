@@ -9,7 +9,9 @@
           <?=form_dropdown('layout', $layout_list, $page_layout, 'id='.'layout'.($mode != 'edit' && $mode != 'new' ? ' disabled="disabled"' : '')) ?>
           <? if($mode == 'new'): ?>
             <?=form_label('Name:', 'name') ?>
-            <?=form_input('name', '', 'id='.'name') ?>
+            <?=form_input('name', '', 'id='.'name') ?><br/>
+            <?=form_label('Content:', 'content_id') ?>
+            <?=form_dropdown('content_id', $content_list, 'none', 'id='.'content_id') ?>
           <? else: ?>
             <?=form_label('URL:', 'url') ?>
             <?=form_input('url', $page_url, 'id='.'url'.($mode != 'edit' ? ' disabled="disabled"' : '')) ?>
