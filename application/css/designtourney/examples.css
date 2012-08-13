@@ -193,7 +193,7 @@
   font-weight: bold;
   border-top: 1px solid #ccc;
   width: 100%;
-  padding: 7px 0 2px 0px;
+  padding: 7px 0 2px 0;
   background: #fff;
   text-align: center;
 }
@@ -201,11 +201,6 @@
 .project-stats .left
 {
   padding-left:5px;
-}
-
-.project-stats .center
-{
-  margin: 0 auto;
   display: inline-block;
 }
 
