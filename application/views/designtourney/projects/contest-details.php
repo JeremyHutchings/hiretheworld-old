@@ -74,18 +74,6 @@
             </tr>
           </tfoot>
           <tbody>
-            <tr class="trailer">
-              <td class="feature"></td>
-              <td class="opt feature-col first">
-                <a class="continue-budget action wrap standalone" href="#" id="continue-budget">Continue with Budget</a>
-              </td>
-              <td class="inc feature-col popular">
-                <a class="continue-standard action wrap standalone" href="#" id="continue-standard">Continue with <span class="larger">Standard</span></a>
-              </td>
-              <td class="inc feature-col">
-                <a class="continue-pro action wrap standalone" href="#" id="continue-pro">Continue with Pro</a>
-              </td>
-            </tr>
             <tr>
               <td class="feature"><span>Legal Contract <?= zenhelp('contract', 'Unlike traditional design firms, purchasing a design through us grants you exclusive ownership rights. We take care of all that paperwork for you.') ?></span></td>
               <td class="inc feature-col first"><img src="/application/images/checkmark.png" alt="Included" /></td>
@@ -143,13 +131,16 @@
             <tr class="trailer">
               <td class="feature"></td>
               <td class="opt feature-col first">
-                <a class="add-feature" id="features-budget" href="#">Add Additional Features to this Package</a>
+                <span class="center prepend-bottom">or</span>
+                <a class="action silver multi-click add-feature" id="features-budget" href="#">Customize</a>
               </td>
               <td class="inc feature-col popular">
-                <a class="add-feature" id="features-standard" href="#">Add Additional Features to this Package</a>
+                <span class="center prepend-bottom">or</span>
+                <a class="action silver multi-click add-feature" id="features-standard" href="#">Customize</a>
               </td>
               <td class="inc feature-col">
-                <a class="add-feature" id="features-pro" href="#">Add Additional Features to this Package</a>
+                <span class="center prepend-bottom">or</span>
+                <a class="action silver multi-click add-feature" id="features-pro" href="#">Customize</a>
               </td>
             </tr>
           </tbody>

@@ -413,7 +413,7 @@ function changeBudgetType(type)
   // reset prize amounts
   //var min_prize = $('input[name=budget_type_id]:checked').next('input[name=prize_amount]').val();
   //$('#prize_1').val(min_prize);
-  //$('label[for^=prize_]').not('label[for=prize_1]').remove();
+  $('label[for^=prize_]').not('label[for=prize_1]').remove();
 }
 
 function addAddon(el, disable)
@@ -458,9 +458,48 @@ function addSlider(el)
       $(this).siblings('.prize-value').html(moneyFormat(value, true));
       $(this).siblings('input').val(value);
 
+      var first_prize = $('.prize:first').find('.prize-slider');
+      var first_prize_val = first_prize.slider('value');
+
+      if( $(this).siblings('input').attr('name') == first_prize.siblings('input').attr('name') )
+      {
+        $('.prize-slider').each(function()
+        {
+          if( $(this).slider('value') > first_prize_val )
+          {
+            $(this).slider('value', first_prize_val - 25);
+          }
+        });
+      }
+      else
+      {
+        if( value > first_prize_val )
+          first_prize.slider('value', value + 25);
+      }
     },
-    change: function()
+    stop: function(event, ui)
     {
+      var first_prize = $('.prize:first').find('.prize-slider');
+      var first_prize_val = first_prize.slider('value');
+
+      if( $(this).siblings('input').attr('name') == first_prize.siblings('input').attr('name') )
+      {
+        $('.prize-slider').each(function()
+        {
+          if( $(this).slider('value') > first_prize_val )
+          {
+            $(this).slider('value', first_prize_val - 25);
+          }
+        });
+      }
+    },
+    change: function(event, ui)
+    {
+      // Make sure we are updated
+      var value = ui.value;
+      $(this).siblings('.prize-value').html(moneyFormat(value, true));
+      $(this).siblings('input').val(value);
+
       saveBrief();
     }
   });

@@ -94,7 +94,7 @@
       <div class="addon-description">
         Your Contest Length is:
         <span class="contest-timeline-length">
-          <span id="contest-timeline-length-days">7</span> Days
+          <span id="contest-timeline-length-days"><?= empty($project->length) ? 7 : $project->length ?></span> Days
         </span>
         <div class="span-8 value-slider-container last">
           <div id="length" class="value-slider"></div>
