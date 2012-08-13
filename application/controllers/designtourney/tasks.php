@@ -615,7 +615,8 @@ class Tasks extends CI_Controller {
     }
     $this->db->query('DROP TABLE IF EXISTS contest_metadata');
   }
-
+  
+  /* adds the next 5 cities from the seo_cities table that do not have contest seo pages */
   public function addSEOContestCities($verification =  null)
   {
     $this->db->query("INSERT IGNORE INTO seo_contest (url_fragment, geographic, niche_id, contest_type_id)
