@@ -211,7 +211,9 @@ $(function()
           '<div class="prize-slider value-slider span-5" maxval="5000" minval="0" value="0"></div>' +
           '<div class="prize-value">' + moneyFormat(0, true) + '</div>' +
           '<input type="hidden" name="prize['+prize_count+']" id="prize_'+prize_count+'" class="span-2 number">' +
+          '<div class="remove-prize-btn"></div>' +
         '</div>');
+
 
     $('#prizeList').append(new_prize);
 
@@ -222,12 +224,13 @@ $(function()
     reCalculate();
   });
 
-  $('a.remove-prize').live('click',function(ev)
+  $('.remove-prize-btn').live(
   {
-    ev.preventDefault();
-    $(this).closest('div.prize').remove();
-
-    reCalculate();
+    click: function()
+    {
+      $(this).parent().remove();
+      reCalculate();
+    }
   });
 
   $('.prize-box').live(

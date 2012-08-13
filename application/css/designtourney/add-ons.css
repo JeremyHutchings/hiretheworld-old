@@ -114,6 +114,7 @@ h3.title.prizes
 {
   font-weight: bold;
   font-size: 14px;
+  float: left;
 }
 
 .amount-title,
@@ -125,4 +126,19 @@ h3.title.prizes
 #total
 {
   font-weight: bold;
+}
+
+.remove-prize-btn
+{
+  background: url('/application/images/icon/cancel_icon.png') no-repeat;
+  width: 14px;
+  height: 14px;
+  cursor: pointer;
+  margin-top: 2px;
+  float: right
+}
+
+.remove-prize-btn:hover
+{
+  background: url('/application/images/icon/cancel_hover_icon.png') no-repeat;
 }
