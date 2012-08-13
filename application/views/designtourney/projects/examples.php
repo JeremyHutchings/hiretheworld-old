@@ -69,13 +69,15 @@
           <div class="winner-ribbon hidden"></div>
           <div class="thumbs" style="display: inline-block;">
             <img alt="Design Contest Entry" src="<?= $entry->file()->thumb() ?>" style="width: <?= $width ?>px;" class="project-thumb">
-            <?=form_hidden('entry_img[]', $entry->file()->link()) ?>
             <? for($i = 1; $i < count($entries); $i++ ) : ?>
               <? $entry = $entryObject->load($entries[$i]); ?>
-              <?=form_hidden('entry_img[]', $entry->file()->link()) ?>
               <img alt="Design Contest Entry" src="<?= $entry->file()->thumb() ?>" style="width: 250px;" class="cycle runner-up hidden">
             <? endfor ?>
           </div>
+          <? foreach ($entries as $entry): ?>
+            <? $entry = $entryObject->load($entry); ?>
+            <?=form_hidden('entry_img[]', $entry->file()->link()) ?>
+          <? endforeach ?>
           <div class="hover-project-info hidden">
             <p>
               <?= ucwords($project->owner()->displayName()) ?> paid <strong><?= money($project->combinedPrizeAmounts(), true) ?></strong> and got <strong><?= $numEntries ?></strong> designs!

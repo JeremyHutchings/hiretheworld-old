@@ -124,19 +124,23 @@
   height: 30px;
 }
 
-.design .cycle-nav a
+.design .cycle-nav a,
+#expanded .cycle-nav a
 {
   text-decoration: none;
 }
 
-.design .cycle-nav a {
+.design .cycle-nav a,
+#expanded .cycle-nav a {
   text-decoration: none;
   color: #84BBDE;
   font-size:170%;
 }
 
 .design .cycle-nav a.activeSlide,
-.design .cycle-nav a:hover {
+.design .cycle-nav a:hover,
+#expanded .cycle-nav a.activeSlide,
+#expanded .cycle-nav a:hover {
   color: #0978BE;
 }
 
@@ -260,11 +264,7 @@
 
 .hover-project-info
 {
-  background: url('/application/images/icon/expand.png') center center no-repeat #fff;
-  -webkit-background-size: 50%;
-  -moz-background-size: 50%;
-  -o-background-size: 50%;
-  background-size: 50%;
+  background: url('/application/images/icon/expand-big.png') center center no-repeat #fff;
   opacity: 0.9;
   top: 0;
   left: 0;
@@ -287,7 +287,7 @@
 
 .hover-project-info strong
 {
-  color: #0978BE;
+  color: #f1ac02;
 }
 
 .select-item
@@ -339,19 +339,22 @@
 }
 
 #expanded .expanded-image{
-  background: #000;
   float:left;
+  text-align: center;
 }
 
 #expanded #examples {
+  background: #000;
   position: relative;
+  overflow:hidden;
+  width:700px;
+  min-height: 700px;
 }
 
 #expanded #examples div {
   width:700px;
   overflow:hidden;
   text-align: center;
-  height:600px;
   top:50% !important;
 }
 

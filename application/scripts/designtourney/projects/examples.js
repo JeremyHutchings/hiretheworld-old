@@ -77,6 +77,7 @@ function expandDesign(el)
   // Figure out the final width/height of the box
   clone.css({width: '500px', display: 'none'});
   clone.find('.thumbs').css({width: '250px', height: '250px'});
+  clone.find('.entry').css({width: '250px', height: '250px'});
   clone.find('.design-cycle').css({height: '280px'});
   clone.find('.project-thumb').css({width: '250px', height: '250px'});
   clone.find('.project-info').show();
@@ -343,6 +344,23 @@ function resizeImage() {
   }
 }
 
+function loadSlide(slide) {
+  $('#examples').cycle('pause');
+  var nextImg = new Image();
+   nextImg.onload = function() {
+      var maxWidth = 700;
+      if(nextImg.width > maxWidth) {
+        var newHeight = Math.round(nextImg.height/nextImg.width*maxWidth);
+        nextImg.height = newHeight;
+        nextImg.width = maxWidth;
+      }
+      $(slide).append(nextImg).attr('title', '');
+      $(slide).css({'top': '50%', 'margin-top': '-' + Math.round(nextImg.height/2) + 'px', 'height': nextImg.height + 'px'});
+      $('#examples').cycle('resume');
+    }
+    nextImg.src = $(slide).attr('title');
+}
+
 /**/
 $(function()
 {
@@ -397,6 +415,21 @@ $(function()
 
   $('.design').live('click', function(ev)
   {
+    // If the user has clicked on a cycle link we will ignore
+    // the event, so that people can manually cycle through
+    // the runner-up thumbnails
+    //
+    //  - We will also perform the default event for CTA and LOVE buttons
+    var target = $(ev.target);
+    if( target.hasClass('cycle-link') || target.hasClass('cta') || target.hasClass('love-btn') )
+      return;
+
+    $('#ajax-loader').modal({
+      close: false,
+      maxHeight: 70,
+      maxWidth: 120
+    });
+
     var info = $(this).find('.project-info').html();
     var slides = '';
     var firstSlide;
@@ -413,57 +446,52 @@ $(function()
     img.onload = function() {
       var maxWidth = 700;
       if(img.width > maxWidth) {
-        var newHeight = img.height/img.width*maxWidth
+        var newHeight = Math.round(img.height/img.width*maxWidth);
         img.height = newHeight;
         img.width = maxWidth;
       }
+      $.modal.close();
       $.fancybox(
-        '<div id="expanded"><div class="expanded-image"><div id="examples"><div class="example" style="top:50% !important;margin-top:-' + img.height/2 + 'px"><img src ="' + img.src + '" width="' + img.width + '" height="' + img.height + '" /></div>' + slides + '</div></div><div class="project-info">' + info + '</div></div>',
+        '<div id="expanded"><div class="expanded-image"><div id="examples"><div class="example" style="margin-top:-' + Math.round(img.height/2) + 'px;height=' + img.height + 'px"><img src ="' + img.src + '" width="' + img.width + '" height="' + img.height + '" /></div>' + slides + '</div></div><div class="project-info">' + info + '</div></div>',
         {
           'centerOnScroll' : true,
           'showNavArrows' : false,
           'onComplete' : function() {
-            $('#examples').cycle({after: function(curr, next, opt) {
-              next = $(next).next('.example');
-              if($(next).length != 0 && $(next).find('img').length == 0){
-                $('#examples').cycle('pause');
-                var nextImg = new Image();
-                 nextImg.onload = function() {
-                    var maxWidth = 700;
-                    if(nextImg.width > maxWidth) {
-                      var newHeight = nextImg.height/nextImg.width*maxWidth
-                      $(nextImg).height(newHeight);
-                      $(nextImg).width(maxWidth);
-                    }
-                    $(next).append(nextImg).attr('title', '');
-                    $(next).css({'top': '50%', 'margin-top': '-' + nextImg.height/2 + 'px'})
-                    $('#examples').cycle('resume');
-                  }
-                  nextImg.src = $(next).attr('title');
-                }
-              }
-            });
+            $('.expanded-image').append('<div id="expand-nav" class="cycle-nav" class="span-5 align-center">');
+            $('#examples').cycle({timeout: 2000,
+                          pager:  '#expand-nav',
+                          slideResize: false,
+                          pause: 1,
+                          pagerAnchorBuilder: function(idx, slide)
+                          {
+                            return '<a href="#" class="cycle-link">●</a>'
+                          },
+                          onPagerEvent: function(index, slide)
+                          {
+                            if($(slide).length != 0 && $(slide).find('img').length == 0) {
+                              loadSlide(slide);
+                            }
+                          },
+                          before: function(curr, next, opt) {
+                            if($('#examples').height() < $(this).height()) {
+                              $('#examples').animate({ height: $(this).height()});
+                            }
+                          },
+                          after: function(curr, next, opt) {
+                            next = $(next).next('.example');
+                            if($(next).length != 0 && $(next).find('img').length == 0){
+                              loadSlide(next);
+                            }
+                          }
+                        });
+          },
+          'onCleanup' : function() {
+            $('#examples').cycle('destroy');
           }
         }
       );
     }
     img.src = firstSlide;
-
-    
-    // // If the user has clicked on a cycle link we will ignore
-    // // the event, so that people can manually cycle through
-    // // the runner-up thumbnails
-    // //
-    // //  - We will also perform the default event for CTA and LOVE buttons
-    // var target = $(ev.target);
-    // if( target.hasClass('cycle-link') || target.hasClass('cta') || target.hasClass('love-btn') )
-    //   return;
-
-    // // Expand/Collapse
-    // if( $(this).hasClass('expand') )
-    //   collapseDesign($(this));
-    // else
-    //   expandDesign($(this));
   });
 
   $('.design').live({
