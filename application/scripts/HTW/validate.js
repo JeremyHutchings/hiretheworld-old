@@ -74,9 +74,11 @@ function notsuck(element) {
  * that case, look for an error entry for that source.  The error object
  * that is passed in must have an 'htmlfor' property.
  */
-function feedbackPlacement(error, element, style, original_element, options) {
+function feedbackPlacement(error, element, style, options) {
   var original_elem = element;
-  if( typeof original_element != undefined && original_element != null )
+  var original_element = options.original_element;
+
+  if( typeof original_element != 'undefined' )
   {
     original_elem = original_element;
   }
@@ -172,7 +174,7 @@ function feedbackPlacement(error, element, style, original_element, options) {
 
   // writeback
   elem.data('error_buffer', error_buffer);
-  if( typeof original_element != 'undefined' && original_element != null )
+  if( typeof original_element != 'undefined' )
   {
     original_element.attr('aria-labelledby', $(elem).attr('id'));
   }

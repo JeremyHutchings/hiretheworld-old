@@ -471,7 +471,6 @@ function addSlider(el)
             $('<p><strong>Reminder:</strong> Only prizes of ' + amount + ' and above will confer ownership of secondary designs.</p>'),
             prize_value,
             'reminder',
-            null,
             {
               position:
               {
