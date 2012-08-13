@@ -330,6 +330,9 @@
 									'access_secret' 	=> $this->_getAccessSecret()
 								);
 
+			// var_dump($this->_tokens);
+			// die();
+
 			$this->_checkLogin();
 		}
 
@@ -358,7 +361,7 @@
 			return ( $response === NULL ) ? FALSE : $response->_result;
     }
 
-		public function call($method, $path, $args = NULL,$user = NULL)
+		public function call($method, $path, $args = NULL, $user = NULL)
 		{
       if( $user )
       {
@@ -368,6 +371,7 @@
       }
 			$response = $this->_httpRequest(strtoupper($method), $this->_apiUrl.'/'.$path.'.json', $args);
 
+			// var_dump($this->getTokens());
 			// var_dump($response);
 			// die();
 
@@ -544,6 +548,10 @@
 		{
 			if( empty($method) || empty($url) ) return FALSE;
 			if ( empty($params['oauth_signature']) ) $params = $this->_prepareParameters($method, $url, $params);
+
+			// var_dump($url);
+			// var_dump($params);
+			// die;
 
 			$this->_connection = new tweetConnection();
 			try {
