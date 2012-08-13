@@ -52,6 +52,27 @@
         ),
       );
 
+    // standard percents
+    $std_percent =
+      array(
+        '0.01' => array(
+          'label' => '1%',
+          'data'  => array(100 => 100)
+        ),
+        '0.02' => array(
+          'label' => '2%',
+          'data'  => array(50 => 50)
+        ),
+        '0.05' => array(
+          'label' => '5%',
+          'data'  => array(20 => 20)
+        ),
+        '0.10' => array(
+          'label' => '10%',
+          'data'  => array(10 => 10)
+        ),
+      );
+
     // define bp browse data definitions
 
     // bp_user_stats
@@ -135,6 +156,16 @@
         ),
         'field' => 'time_to_entry',
         'data'  => $std_atdf,
+      );
+
+    $bp_data[] =
+      array(
+        'label' => 'project stats: percent time to entry',
+        'desc'  => 'number of entries / percent time to entry',
+        'table' => 'bp_project_time_to_entry',
+        'field' => 'percent_time_to_entry',
+        'data'  => $std_percent,
+        'offset' => 0,
       );
 
     return $bp_data;

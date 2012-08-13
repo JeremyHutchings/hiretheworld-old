@@ -14,12 +14,14 @@
   $dataset_bucketsize = array();
   $dataset_numbuckets = array();
   $dataset_mode = array('distribution', 'cumulative');
+  $dataset_offset = false;
 
   if (isset($bpdata[$selected_dataset]))
   {
     $dataset_description = empty($bpdata[$selected_dataset]['desc']) ? $bpdata[$selected_dataset]['label'] :$bpdata[$selected_dataset]['desc'];
     $dataset_table = $bpdata[$selected_dataset]['table'];
     $dataset_field = $bpdata[$selected_dataset]['field'];
+    $dataset_offset = (isset($bpdata[$selected_dataset]['offset'])) ? $bpdata[$selected_dataset]['offset'] : false;
 
     $dataset_bucketsize = extract_subelements_from_array($bpdata[$selected_dataset]['data'], 'label');
 
@@ -58,11 +60,11 @@
     <?
       if ((!empty($dataset_table)) && (!empty($selected_bucketsize)) && (!empty($selected_numbuckets)))
       {
-        $data = bucket_linear($dataset_table, $dataset_field, $selected_bucketsize, $selected_numbuckets, false, true, $selected_mode, true);
+        $data = bucket_linear($dataset_table, $dataset_field, $selected_bucketsize, $selected_numbuckets, false, true, $selected_mode, true, $dataset_offset);
         echo bargraph($data, array(
           'width' => 950,
           'height' => 400,
-          'stats' => bucket_stats(bucket_linear($dataset_table, $dataset_field, $selected_bucketsize, $selected_numbuckets)),
+          'stats' => bucket_stats(bucket_linear($dataset_table, $dataset_field, $selected_bucketsize, $selected_numbuckets, false, true, false, false, $dataset_offset)),
         ));
       }
     ?>

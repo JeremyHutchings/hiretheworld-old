@@ -20,12 +20,16 @@
  * @access public
  * @return array
  */
-function bucket_linear($table, $field, $interval, $count, $open_ended = false, $ignore_null = true, $cumulative = false, $object = false)
+function bucket_linear($table, $field, $interval, $count, $open_ended = false, $ignore_null = true, $cumulative = false, $object = false, $offset = false)
 {
   // $count needs to increase by 1 if not open_ended because we want to
   // generate the capping value
   $count += ($open_ended) ? 0 : 1;
-  $offset = ($ignore_null) ? 1 : 0;
+
+  if ($offset === false)
+  {
+    $offset = ($ignore_null) ? 1 : 0;
+  }
 
   $values = array();
   for ($i = 0; $i < $count; $i++)
