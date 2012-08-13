@@ -140,6 +140,21 @@ function addSlider(el)
       reCalculate();
     }
   });
+
+  // Add the remove button qtip
+  $(el).siblings('.remove-prize-btn').qtip(
+  {
+    content: 'Click to remove Prize',
+    style:
+    {
+      classes: 'ui-tooltip-rounded ui-tooltip-htw-red'
+    },
+    position:
+    {
+      my: 'left center',
+      at: 'right center'
+    }
+  });
 }
 
 $(function()
@@ -219,8 +234,6 @@ $(function()
 
     addSlider($('.prize-slider', new_prize));
 
-    addMinPrizeWarning('#prize_' + number_of_prizes);
-
     reCalculate();
   });
 
@@ -240,10 +253,6 @@ $(function()
       reCalculate();
     }
   });
-
-
-  //Setup Warning messages for prizes
-  setupPrizes();
 
   $('#pay-with-paypal').click(function(ev)
   {
@@ -298,43 +307,4 @@ $(function()
     $('#new-card').show();
     $('#payment_method_id_new').click();
   }
-})
-
-
-/* Setup Prize warnings on any additional prizes on the page */
-function setupPrizes()
-{
-  var prize_count = parseInt( $('div.prize').length + 1 );
-
-  //Loop through all the prize boxes except the first one.
-  for(var i=2; i<prize_count;i++)
-  {
-    //If the input box exists
-    if($('#prize_' + i).length)
-    {
-      addMinPrizeWarning('#prize_' + i);
-    }
-  }
-}
-
-function addMinPrizeWarning(elemName)
-{
-  $(elemName).keyup(function(ev)
-  {
-    var my_val = parseFloat($(this).val());
-    var prize_amount = parseFloat($('input[name="min_prize_amount"]').val());
-
-    if(my_val < prize_amount && my_val > 0 && my_val != '' )
-    {
-      if(typeof $(this).data('qtip') == 'undefined')
-      {
-        var amount = moneyFormat(prize_amount);
-        feedbackPlacement($('<span for="prize_' + i + '" ><p><strong>Reminder:</strong> Only prizes of ' + amount + ' and above will confer ownership of secondary designs.</p></span>'),$(this), 'reminder');
-      }
-    }
-    else
-    {
-      $(this).qtip('destroy');
-    }
-  });
-}
+});

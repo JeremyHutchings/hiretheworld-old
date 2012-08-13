@@ -489,6 +489,21 @@ function addSlider(el)
       saveBrief();
     }
   });
+
+  // Add the remove button qtip
+  $(el).siblings('.remove-prize-btn').qtip(
+  {
+    content: 'Click to remove Prize',
+    style:
+    {
+      classes: 'ui-tooltip-rounded ui-tooltip-htw-red'
+    },
+    position:
+    {
+      my: 'left center',
+      at: 'right center'
+    }
+  });
 }
 
 $(function()
