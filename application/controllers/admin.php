@@ -4073,4 +4073,77 @@ class Admin extends CI_Controller {
     $this->load->view('includes/main', $data);
   }
 
+  function imagezip($pid)
+  {
+
+    if( !$this->auth_user->isAdministrator() )
+    {
+      $this->session->set_usermsg(4, 'Sorry, only administrators and Darth Vader can see this page.');
+      redirect('users/login');
+      return;
+    }
+
+    $this->load->library('zip');
+    $entry = $this->load->model_temp('entry');
+
+    if(is_numeric($pid))
+    {
+      $entries = json_decode($this->input->post('entries-'.$pid));
+
+      foreach ($entries as $index => $item)
+      {
+        $entry->load($item);
+        $string = file_get_contents($entry->file()->link());
+        $this->zip->add_data(($index+1).'.png', $string);
+      }
+
+      $this->zip->download('project-'.$pid.'.zip');
+    }
+
+    else
+    {
+      $sets = json_decode($this->input->post('all'));
+
+      foreach($sets as $set)
+      {
+        $entries = json_decode($set);
+        $dir = 'project-'.($entries[0]->project_id);
+
+        foreach ($entries as $index => $item)
+        {
+          $entry->load($item);
+          $string = file_get_contents($entry->file()->link());
+          $this->zip->add_data($dir.'/'.($index+1).'.png', $string);
+        }
+      }
+
+      $date = date("MdY-H-i-s");
+      $this->zip->download('selection-'.$date.'.zip');
+    }
+  }
+
+  function downloadAllImages($pid)
+  {
+    if( !$this->auth_user->isAdministrator() )
+    {
+      $this->session->set_usermsg(4, 'Sorry, only administrators and Darth Vader can see this page.');
+      redirect('users/login');
+      return;
+    }
+
+    $this->load->library('zip');
+    $project = $this->load->model_temp('project');
+    $entry = $this->load->model_temp('entry');
+    $project->read($pid);
+    $result = $project->entries(null, null, array('dt_entries.deleted' => 0, 'dt_entries.withdrawn' => 0));
+
+    foreach ($result as $index => $item)
+    {
+      $entry->load($item);
+      $string = file_get_contents($entry->file()->link());
+      $this->zip->add_data(($index+1).'.png', $string);
+    }
+
+    $this->zip->download('all-project-'.$pid.'.zip');
+  }
 }
