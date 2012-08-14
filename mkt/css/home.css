@@ -1,0 +1,106 @@
+/*----------------------------------------
+ *
+ * Hompage Specific Styles
+ *
+ ----------------------------------------*/
+
+.header.home .bottom {
+  height: 5px;
+  position: relative;
+  background: #fdbd04 url('../images/header-yellow-bg-home.png') repeat-x 0 0;
+}
+.header.home .bottom span {
+/*  position: absolute;*/
+  display: inline-block;
+  background: url('../images/nav-arrow.png') no-repeat 50% 100%;
+  visibility: visible;
+  height: 14px;
+  width: 16px;
+/*  left: 250px;*/
+/*  top: 0;*/
+  z-index: 1;
+  margin-left: 85px;
+}
+
+.home .top-box {
+  background: #fff url('../images/home/top-box-bg.jpg') no-repeat 50% bottom;
+  margin-top: 4em;
+}
+.home .top-box h1 {
+  margin: 0;
+  font-size: 400%;
+}
+.home .top-box h2 {
+  font-weight: normal;
+}
+.home .top-box h2 em {
+  display: block;
+  color: #0978be;
+  font-size: 150%;
+  font-weight: bold;
+  font-style: normal;
+  text-align: right;
+}
+.home .top-box h3 {
+  margin-bottom: 0;
+  font-size: 220%;
+}
+.home .top-box p {
+  font-size: 150%;
+}
+.home .top-box p.large {
+  font-size: 280%;
+}
+
+#content.home .top-box div.button-container {
+  margin-bottom: 1em;
+}
+
+.home a.quiet {
+  margin-top: 0.8em;
+  display: inline-block;
+}
+.home .top-box a.quiet {
+  color: #fff;
+}
+
+
+.home .middle-box h2 {
+  color: #3a3130;
+  font-size: 230%;
+  margin: 0;
+}
+.home .middle-box p {
+  font-size: 160%;
+  line-height: 1.3;
+}
+.home .middle-box p strong {
+  font-size: 110%;
+}
+
+.home .middle-box p.large {
+  font-size: 180%;
+}
+.home .middle-box p.inline {
+  margin-right: 0.5em;
+}
+
+.home .middle-box .left-box {
+  background: #e6e6e6 url('../images/cta-silver-button-bg.png') repeat-x 50% 0;
+  border: 1px solid #ccc;
+  padding: 10px 0;
+
+  -webkit-border-radius: 5px;
+  -moz-border-radius: 5px;
+  border-radius: 5px;
+}
+.home .middle-box .left-box h4 {
+  color: #78787a;
+}
+.home .middle-box .left-box img {
+  margin-bottom: 1em;
+}
+.home .middle-box .left-box li {
+  font-size: 65%;
+  line-height: 0.8;
+}

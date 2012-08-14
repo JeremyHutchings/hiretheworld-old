@@ -1,0 +1,53 @@
+
+.fly-out-help {
+  background: #ddd url('../images/how-it-works/help/pull-out-help-body.png') no-repeat;
+  position: absolute;
+  top: 180px;
+  width: 326px;
+  height: 163px;
+  display: block;
+  padding-left: 70px;
+}
+.fly-out-help.in {
+  right: -335px;
+}
+.fly-out-help.out {
+  right: 0;
+}
+
+.fly-out-help .tab {
+  width: 60px;
+  height: 163px;
+  left: 0;
+  top: 0;
+  display: block;
+  position: absolute;
+  cursor: pointer;
+}
+
+.fly-out-help h4 {
+  text-align: center;
+  margin-bottom: 2em;
+}
+.fly-out-help p {
+  font-size: 110%;
+  float: left;
+  width: 30%;
+  height: 50px;
+  padding-top: 0.5em;
+  font-weight: bold;
+}
+.fly-out-help .phone {
+  padding-left: 55px;
+  background: url('../images/how-it-works/help/help-phone.png') no-repeat top left;
+}
+.fly-out-help p.quiet {
+  width: 5%;
+  margin: 0 1.5em 0 1em;
+  padding-top: 1em;
+}
+.fly-out-help .email {
+  padding-right: 50px;
+  width: 20%;
+  background: url('../images/how-it-works/help/help-email.png') no-repeat top right;
+}
