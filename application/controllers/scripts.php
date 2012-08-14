@@ -427,48 +427,6 @@ class Scripts extends CI_Controller {
     }
   }
 
-  function imagezip($pid)
-  {
-    $this->load->library('zip');
-    $entry = $this->load->model_temp('entry');
-
-    if(is_numeric($pid))
-    {
-      $entries = json_decode($this->input->post('entries-'.$pid));
-
-      foreach ($entries as $index => $item)
-      {
-        $entry->load($item);
-        $string = file_get_contents($entry->file()->link());
-        $this->zip->add_data(($index+1).'.png', $string);
-      }
-
-      $this->zip->download('project-'.$pid.'.zip');
-    }
-
-    else
-    {
-      $sets = json_decode($this->input->post('all'));
-
-      foreach($sets as $set)
-      {
-        $entries = json_decode($set);
-        $dir = 'project-'.($entries[0]->project_id);
-
-        foreach ($entries as $index => $item)
-        {
-          $entry->load($item);
-          $string = file_get_contents($entry->file()->link());
-          $this->zip->add_data($dir.'/'.($index+1).'.png', $string);
-        }
-      }
-
-      $date = date("MdY-H-i-s");
-      $this->zip->download('selection-'.$date.'.zip');
-    }
-  }
-
-
   /**
    * Move all images in a particular type over to the new naming convention for S3.
    */

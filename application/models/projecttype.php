@@ -105,7 +105,7 @@ class ProjectType extends BaseModel
   {
     return (strtolower($this->name) == 'print' ||
        strtolower($this->name) == 'clothing' ||
-       strtolower($this->name) == 'stationery' ||
+       strtolower($this->name) == 'business card' ||
        strtolower($this->name) == 'book cover' ||
        strtolower($this->name) == 'packaging');
   }
