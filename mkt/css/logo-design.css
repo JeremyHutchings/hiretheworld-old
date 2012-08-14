@@ -1,0 +1,9 @@
+.testimonials a {
+  text-decoration: none;
+  color: #3a3130;
+}
+
+.tooltip img, .tooltip {
+  max-width: 300px;
+  display: none;
+}
