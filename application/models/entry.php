@@ -814,4 +814,9 @@ class Entry extends BaseProject
     }
     return $valid;
   }
+
+  public function getDisplayTitle()
+  {
+    return $this->name;
+  }
 }

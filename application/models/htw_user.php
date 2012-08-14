@@ -5697,4 +5697,61 @@ class HTW_User extends BaseModel
     if(preg_match('/@hiretheworld.com$/i', $this->email_address) && $this->confirmed && $this->exclude_from_analytics)
       return true;
   }
+
+
+  /**
+   * updates a user's last seen date to a project in the projects_watchers table if s/he watches the project
+   *
+   * @param object $project
+   */
+  public function setVisit($project)
+  {
+    $project_id = $project->project_get_project_id();
+    if( $this->watches($project) )
+    {
+      $this->db->update('projects_watchers', array('last_seen'=>dbtime()), array('system_project_id'=>$project_id, 'user_id'=>$this->id));
+    }
+  }
+
+  /**
+   * records that a user is watching a project by adding his/her last visit date into the projects_watchers table
+   *
+   * @param object $project
+   */
+  public function watch($project)
+  {
+    $project_id = $project->project_get_project_id();
+    $this->db->delete( 'projects_watchers', array( 'system_project_id'=>$project_id, 'user_id'=>$this->id ) );
+    $this->db->insert( 'projects_watchers', array('system_project_id'=>$project_id, 'user_id'=>$this->id, 'last_seen'=>dbtime()) );
+  }
+
+  /**
+   * checks if a user is watching a project
+   *
+   * @param object $project
+   * @return boolean true if the user is watching the project, otherwise false
+   */
+  public function watches($project)
+  {
+    $project_id = $project->project_get_project_id();
+    $query = "
+      SELECT *
+      FROM projects_watchers
+      WHERE system_project_id = '".$project_id."'
+      AND user_id='".$this->id."'";
+
+    $result = $this->db->query( $query );
+    return $result->num_rows() == 1;
+  }
+
+  /**
+   * deletes a user's data in the projects_watchers table to indicate s/he has stopped watching a project
+   *
+   * @param object $project
+   */
+  public function stopWatching($project)
+  {
+    $project_id = $project->project_get_project_id();
+    $this->db->delete('projects_watchers', array('system_project_id'=>$project_id, 'user_id'=>$this->id));
+  }
 }

@@ -1022,4 +1022,31 @@ abstract class BaseProject extends BaseModel
     return false;
   }
 
+  /**
+   * Returns all undeleted comments since the last visit of $user.
+   *
+   * @param user object $user : Used to get the user id
+   *
+   * @return array : stdClass (comments)
+   */
+  public function commentsSinceLastVisit($user)
+  {
+    $comments = array();
+    $project_id = $this->project_get_project_id();
+    $last_visit = $this->db->select('last_seen')->from('projects_watchers')->where( array('system_project_id'=>$project_id, 'user_id'=>$user->id) )->get();
+    if( $last_visit->num_rows() > 0 )
+    {
+      $last_visit = $last_visit->row()->last_seen;
+
+      foreach($this->comments() as $comment)
+      {
+        if( $comment->date > $last_visit )
+          $comments[] = $comment;
+      }
+    }
+    elseif( $user->owns($this) )
+      $user->watch($this);
+    return $comments;
+  }
+
 }

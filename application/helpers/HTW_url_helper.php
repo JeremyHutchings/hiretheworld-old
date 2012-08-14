@@ -432,4 +432,9 @@ function share_img_url()
   return site_url('/application/images/og_logo.png');
 }
 
+function generateCommentEmailLink($email_address, $user_id, $project_id, $min_comment, $max_comment)
+{
+  return email_url($email_address, site_url('ajax/commentsRedirect/'.$user_id.'/'.$project_id.'/'.$min_comment.'/'.$max_comment));
+}
+
 ?>

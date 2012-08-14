@@ -580,5 +580,56 @@ Email='.$this->auth_user->email_address;
     }
     redirect($this->htw_user->avatar());
   }
+
+  public function commentsRedirect($user_id, $system_project_id, $min_comment_id, $max_comment_id)
+  {
+    $data = array(
+      'time' => dbtime(),
+      'user_id' => $user_id,
+      'project_id' => $system_project_id,
+      'minimum_comment_id' => $min_comment_id,
+      'maximum_comment_id' => $max_comment_id
+    );
+    $this->db->insert('comment_email_links', $data);
+
+    $this->load->model(array('htw_user', 'systemproject'));
+
+    $this->systemproject->read($system_project_id);
+    $project = $this->systemproject->project_factory();
+
+    if($project instanceof Job)
+    {
+      if($this->htw_user->owns($project))
+      {
+        redirect(site_url('freelance/jobs/applicants/'.$project->id));
+      }
+      else
+      {
+        redirect(site_url('freelance/applications/view/'.$project->id));
+      }
+    }
+    else if($project instanceof Assignment)
+    {
+      redirect(site_url('freelance/assignments/discussion/'.$project->id));
+    }
+    else if($project instanceof Project || $project instanceof Entry)
+    {
+      $contest = $project;
+      if($project instanceof Entry)
+      {
+        $contest = $project->project();
+      }
+
+      if($contest->status == Project::$_STATUS['Draft'] || $contest->status == Project::$_STATUS['Open'])
+      {
+        redirect(createProjectURL($contest));   
+      }
+      else
+      {
+        redirect('designtourney/projects/wrap-up/'.$contest->id);
+      }
+      
+    }
+  }
 }
 ?>

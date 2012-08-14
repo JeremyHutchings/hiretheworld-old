@@ -419,24 +419,6 @@ class DT_User extends HTW_User {
   }
 
   /**
-   * checks if a user is watching a project
-   *
-   * @param object $project
-   * @return boolean true if the user is watching the project, otherwise false
-   */
-  public function watches($project)
-  {
-    $query = "
-      SELECT *
-      FROM dt_projects_watchers
-      WHERE project_id = '".$project->id."'
-      AND designer_id='".$this->id."'";
-
-    $result = $this->db->query( $query );
-    return $result->num_rows() == 1;
-  }
-
-  /**
    * checks if a user has signed a project's non-disclosure agreement
    *
    * @param object $project
@@ -496,40 +478,6 @@ class DT_User extends HTW_User {
   public function deleteLogo($image)
   {
     $this->db->delete('dt_clients_logos', array('user_id'=>$this->id, 'image'=>$image));
-  }
-
-  /**
-   * updates a user's last visit date to a project in the dt_projects_watchers table if s/he watches the project
-   *
-   * @param object $project
-   */
-  public function setVisit($project)
-  {
-    if( $this->watches($project) )
-    {
-      $this->db->update('dt_projects_watchers', array('last_visit'=>dbtime()), array('project_id'=>$project->id, 'designer_id'=>$this->id));
-    }
-  }
-
-  /**
-   * records that a user is watching a project by adding his/her last visit date into the dt_projects_watchers table
-   *
-   * @param object $project
-   */
-  public function watch($project)
-  {
-    $this->db->delete( 'dt_projects_watchers', array( 'project_id'=>$project->id, 'designer_id'=>$this->id ) );
-    $this->db->insert( 'dt_projects_watchers', array('project_id'=>$project->id, 'designer_id'=>$this->id, 'last_visit'=>dbtime()) );
-  }
-
-  /**
-   * deletes a user's data in the dt_projects_watchers table to indicate s/he has stopped watching a project
-   *
-   * @param object $project
-   */
-  public function stopWatching($project)
-  {
-    $this->db->delete('dt_projects_watchers', array('project_id'=>$project->id, 'designer_id'=>$this->id));
   }
 
   public function rated($object, $type = 'user', $site = 'designtourney')

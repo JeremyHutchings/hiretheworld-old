@@ -80,6 +80,7 @@ class Applications extends CI_Controller
 
     if( $this->application->exists() )
     {
+      $this->auth_user->setVisit($this->job);
       // Redirect draft applications to the application form
       if( $this->application->is('draft') )
         return redirect('freelance/applications/create/'.$job_id);
@@ -479,6 +480,7 @@ class Applications extends CI_Controller
 
       // If there were no errors, release the application
       $this->application->apply();
+      $this->auth_user->watch($this->job);
       $this->session->set_usermsg(2, 'Success! You have submitted your application.');
       $this->auth_user->logClassMessage(htw_user::$_LOG_TYPES['applied_to_job'], json_encode(array('job_id' => $this->job->id)));
       $this->job->owner()->logClassMessage(htw_user::$_LOG_TYPES['got_an_application'], json_encode(array('job_id' => $this->job->id)));
@@ -493,6 +495,7 @@ class Applications extends CI_Controller
   } // save
 
   // This function just finishes an application after agreeing to terms.  It's the last half of the save function.
+  // @todo Make the save function call this function instead of maintaining two copies of the code
   public function finishApplication($applicationid)
   {
 
@@ -530,6 +533,7 @@ class Applications extends CI_Controller
       }
 
       $this->application->apply();
+      $this->auth_user->watch($this->job);
       $this->session->set_usermsg(2, 'Success! You have submitted your application.');
       $this->auth_user->logClassMessage(htw_user::$_LOG_TYPES['applied_to_job'], json_encode(array('job_id' => $this->job->id)));
       $this->job->owner()->logClassMessage(htw_user::$_LOG_TYPES['got_an_application'], json_encode(array('job_id' => $this->job->id)));
@@ -1113,6 +1117,10 @@ class Applications extends CI_Controller
 
         $this->application->terms_id = $this->application->terms()->id;
         $this->application->save();
+
+        // Make sure both the freelancer and employer get emails about new comments
+        $this->application->assignment()->provider()->watch($this->application->assignment());
+        $this->application->assignment()->client()->watch($this->application->assignment());
 
         if( $this->auth_user->owns($this->application->job()) )
         {

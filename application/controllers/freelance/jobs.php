@@ -81,6 +81,8 @@ class Jobs extends CI_Controller {
         exit;
       }
 
+      $this->auth_user->setVisit($this->job);
+
       $data['keywords'] = $this->job->getKeywords();
 
       $this->load->model('file');
@@ -164,6 +166,8 @@ class Jobs extends CI_Controller {
           $this->view($id);
           return;
         }
+
+        $this->auth_user->setVisit($this->job);
 
         $this->load->model('file');
         $this->load->model('comment', 'comment', true);
@@ -1114,6 +1118,9 @@ class Jobs extends CI_Controller {
           $this->Subscription->add($this->job->owner()->id, 'Job', SystemLog::getMessageOffset('Job', Job::$_LOG_TYPES['new_job']), $this->job->id, 1, true, Subscription::generateTrigger(2));
           $this->job->logClassMessage(Job::$_LOG_TYPES['new_job']);
 
+          // Send emails for new comments
+          $this->auth_user->watch($this->job);
+
           if( $payment_confidence == false )
           {
             $this->session->set_usermsg(3, 'Your payment was received, but has not been verified. Please visit your <a href="' . site_url('financials/payments') . '">financials</a> page and verify your payment method.');
@@ -1210,7 +1217,6 @@ class Jobs extends CI_Controller {
       {
         redirect(createFreelanceJobURL($this->job));
       }
-
     }
     else
     {

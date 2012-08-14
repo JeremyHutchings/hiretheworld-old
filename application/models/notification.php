@@ -1043,6 +1043,11 @@ class Notification extends BaseModel
       'email' => 'emails/withdrawal-processed',
       'label' => 'Email to notify people that their withdrawal was processed.'
     ),
+    '131' => array(
+      'parent' => '',
+      'email' => 'emails/messages-received',
+      'label' => 'New message digest email.'
+    ),
   );
 
   /** @var static array */

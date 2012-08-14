@@ -1528,5 +1528,107 @@ class Tasks extends CI_Controller {
     }
   }
 
+  /**
+   * Generates the new comment emails
+   */
+  public function processCommentEmails($verification = null)
+  {
+    $this->load->helper('email');
+    $this->load->model(array('htw_user', 'notification', 'systemproject'));
+
+    $sql = 
+    'SELECT p.system_project_id, p.user_id, s.project_owner_id,
+        COUNT(*) as count, MIN(c.id) as min_comment_id, MAX(c.id) as max_comment_id
+      FROM projects_watchers AS p 
+      INNER JOIN comments AS c ON p.system_project_id = c.project_id AND p.user_id != c.user_id 
+      INNER JOIN projects AS s ON s.project_id = p.system_project_id
+      WHERE c.date > p.last_seen AND c.date > p.last_emailed AND (c.freelancer_id = p.user_id OR c.freelancer_id IS NULL)
+      GROUP BY p.system_project_id AND p.user_id';
+
+    $query = $this->db->query($sql);
+    $results = array();
+    $count = 0;
+    foreach ($query->result() as $row)
+    {
+      $r = new stdClass();
+      $p = new stdClass();
+      if(!empty($results[$row->user_id]))
+      {
+        $r = $results[$row->user_id];
+      }
+      
+      if(empty($r->projects))
+      {
+        $r->projects = array();  
+      }
+      
+      $p->project_id = $row->system_project_id;
+      $p->count = $row->count;
+      $p->owner_id = $row->project_owner_id;
+      $p->min_comment_id = $row->min_comment_id;
+      $p->max_comment_id = $row->max_comment_id;
+
+      $r->projects[] = $p;
+
+      if(!isset($r->count))
+      {
+        $r->count = 1; 
+      }
+      else
+      {
+        $r->count++;
+      }
+
+      $count += $p->count;
+      $results[$row->user_id] = $r;
+    }
+
+    foreach($results as $user => $obj)
+    {
+      $this->htw_user->read($user);
+
+      $projectsList = array();
+      foreach($obj->projects as $key => $project)
+      {
+        $this->systemproject->read($project->project_id);
+        $projectObj = $this->systemproject->project_factory();
+        $project->obj = $projectObj;
+
+        if(($projectObj instanceof Job || $projectObj instanceof Assignment)&& $this->notification->userWantsEmail($user, 12) && $this->auth_user->id == $project->owner_id)
+        {
+          $projectsList[] = $project;
+        }
+        else if(($projectObj instanceof Job || $projectObj instanceof Assignment) && $this->notification->userWantsEmail($user, 7))
+        {
+          $projectsList[] = $project;
+        }
+        else if(($projectObj instanceof Project || $projectObj instanceof Entry) && $this->notification->userWantsEmail($user, 18) && $this->auth_user->id == $project->owner_id)
+        {
+          $projectsList[] = $project;
+        }
+        else if(($projectObj instanceof Project || $projectObj instanceof Entry) && $this->notification->userWantsEmail($user, 15 ))
+        {
+          $projectsList[] = $project;
+        }
+      }
+
+      $data['recipients'] = $this->htw_user->email_address;
+      $data['pending'] = true;                
+      $data['user'] = $this->htw_user;
+
+      $data['projects'] = $projectsList;
+      $data['count'] = $obj->count;
+
+      $plural = '';
+      if($count > 1) $plural = 's';
+      $data['subject'] = 'New Message'.$plural.' For You at HiretheWorld';
+      $data['email_type'] = 112;
+      sendMassEmail('emails/messages-received', $data);
+
+      $this->db->where('system_project_id', $row->system_project_id);
+      $this->db->where('user_id', $row->user_id);
+      $this->db->update('projects_watchers', array('last_emailed' => dbtime()));
+    }
+  }
 
 }

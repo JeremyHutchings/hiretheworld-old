@@ -844,14 +844,15 @@ class Project extends BaseProject
   }
 
   /**
-   * Joins dt_projects_watchers and match $user->id to the designer_id.
+   * Joins projects_watchers and match $user->id to the user_id.
    *
    * @param user object $user
    */
   public function setWatcher($user)
   {
-    $this->db->join('dt_projects_watchers', 'dt_projects_watchers.project_id=dt_projects.id', 'left');
-    $this->db->where( array('dt_projects_watchers.designer_id'=>$user->id) );
+    $this->db->join('projects', 'projects.project_id='.$this->_table.'.id');
+    $this->db->join('projects_watchers', 'projects_watchers.system_project_id=projects.id', 'left');
+    $this->db->where( array('projects_watchers.user_id'=>$user->id) );
   }
 
   /**
@@ -2137,32 +2138,6 @@ class Project extends BaseProject
   }
 
   /**
-   * Returns all undeleted comments since the last visit of $user.
-   *
-   * @param user object $user : Used to get the user id
-   *
-   * @return array : stdClass (comments)
-   */
-  public function commentsSinceLastVisit($user)
-  {
-    $comments = array();
-    $last_visit = $this->db->select('last_visit')->from('dt_projects_watchers')->where( array('project_id'=>$this->id, 'designer_id'=>$user->id) )->get();
-    if( $last_visit->num_rows() > 0 )
-    {
-      $last_visit = $last_visit->row()->last_visit;
-
-      foreach($this->comments() as $comment)
-      {
-        if( $comment->date > $last_visit )
-          $comments[] = $comment;
-      }
-    }
-    elseif( $user->owns($this) )
-      $user->watch($this);
-    return $comments;
-  }
-
-  /**
    * Returns number of all entries for this project, since the last rated date.
    *
    * @return {integer}
@@ -3099,5 +3074,9 @@ class Project extends BaseProject
       unset($addedIndustries);
     }
   }
-
+  
+  public function getDisplayTitle()
+  {
+    return $this->name;
+  }
 }
