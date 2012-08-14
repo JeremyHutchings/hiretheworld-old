@@ -169,12 +169,6 @@ function get_assets($path)
       $assets['category'] = 'projects';
       $assets['style_sheets_conditional'] = array('if IE 7'=>'path-to-x-ie7.css');
       break;
-    case 'projects/newProjectPPC':
-      $assets['style_sheets'] = array('HTW/contact-us.css', 'HTW/chosen.css', 'HTW/frames.css', 'HTW/slider.css', 'HTW/modal.css', 'HTW/button-tabs.css', 'designtourney/budget-level.css', 'path-to-x.css', 'forms/new_credit_card.css');
-      $assets['scripts'] = array('jquery/modal.js', 'jquery/chosen.jquery.js', 'designtourney/projects/new-ppc.js', 'HTW/form-helper.js', 'jquery/jquery.maskedinput.js', 'forms/payment_verification.js', 'forms/new_credit_card.js', 'HTW/ip-auto-fill.js');
-      $assets['category'] = 'projects';
-      $assets['style_sheets_conditional'] = array('if IE 7'=>'path-to-x-ie7.css');
-      break;
     case 'projects/exampleContests':
       $assets['style_sheets'] = array_merge($viewCSS, array('designtourney/examples.css', 'HTW/portal.css', 'HTW/jquery.fancybox-1.3.4.css', 'HTW/pagination.css', 'HTW/modal.css'));
       $assets['scripts'] = array('jquery/jquery.cycle.all.js', 'jquery/jquery.infinitescroll.min.js', 'jquery/jquery.masonry.min.js', 'designtourney/projects/examples.js', 'jquery/jquery.fancybox-1.3.4.pack.js', 'jquery/modal.js',);
