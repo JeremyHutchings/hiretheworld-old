@@ -173,12 +173,14 @@ $(function()
     if( $(this).hasClass('unlocked') && $('div#ask-container').length )
     {
       var has_code = ($('input[name="project_code"]').val() != '' || $('#share_link').val() != '' );
-
+      var button_text = "Ask Your Design Jury!";
+      var save_settings = false;
       // make sure we show the first page when the dialog opens
       if(has_code)
       {
         $('#js-ask-form').hide();
         $('#js-ask-links').show();
+        button_text = "Adjust Settings";
       }
       else
       {
@@ -193,13 +195,15 @@ $(function()
           buttons: {
             button1:
             {
-              text: 'Ask Your Design Jury!',
+              text: button_text,
               onclick: function()
               {
-                if(has_code)
+                if(has_code && !save_settings)
                 {
-                  $('div#ask-container').html($(this).html());
-                  $.fallr('hide');
+                  $('#js-ask-form').show();
+                  $('#js-ask-links').hide();
+                  $('#fallr-button-button1').html('Save Settings');
+                  save_settings = true;
                 }
                 else
                 {
@@ -234,7 +238,8 @@ $(function()
                                 text: 'Okay',
                                 onclick: function()
                                 {
-                                  $('div#ask-container').html($(this).html());
+                                  $('div#ask-container').load(base_url + 'designtourney/projects/view/' + project_id + '/ #ask-div');
+                                  setupSocialHandlers();
                                   $('input[name="share_link"]').val(data.link);
                                   $.fallr('hide');
                                 }
@@ -342,14 +347,17 @@ $(function()
   });
 
   $('.value-slider:not(#length)').each( function(){
-    var id = $(this).attr('id');
-    $(this).slider({
-      min: 0,
-      max: 100,
-      step: 1,
-      value: $('input[name="'+id+'"]').val(),
-      disabled: true
-    });
+    if( !$(this).hasClass('addon-prize') )
+    {
+      var id = $(this).attr('id');
+      $(this).slider({
+        min: 0,
+        max: 100,
+        step: 1,
+        value: $('input[name="'+id+'"]').val(),
+        disabled: true
+      });
+    }
   });
 
   $('input#page_link').focus(function(ev)
