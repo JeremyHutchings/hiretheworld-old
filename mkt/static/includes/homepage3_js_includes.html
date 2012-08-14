@@ -1,0 +1,48 @@
+<script type="text/javascript" src="/mkt/js/jquery.cycle.all.js"></script>
+<script type="text/javascript" src="/application/scripts/users/register.js"></script>
+<script type="text/javascript" src="/application/scripts/jquery/jquery.qtip.js"></script>
+
+<script type="text/javascript">
+  $(document).ready(function() {
+    $('.slideshow').cycle({
+      fx: 'fade',
+      speed: 500,
+      timeout: 0,
+      pager: '#nav',
+      containerResize: 1,
+      pause: 1,
+      pauseOnPagerHover: 1,
+      pagerEvent: 'click.cycle',
+      pagerAnchorBuilder: function(idx, slide) {
+        return '#nav a:eq(' + idx + ')';
+      }
+    });
+
+    // $('select[name="category_id"]').change(function(ev) {
+    //   updateSuggestedjobs();
+    // });
+
+    $('a.btn-project').click(function(ev){
+      ev.preventDefault();
+      var category_id = $('select[name="category_id"]').val();
+      var url_append = 'null/' + category_id;
+      if (category_id == '')
+        url_append = '';
+      var url = '/freelance/jobs/create/' + url_append;
+      $('form#job-options').attr('action', url);
+      $('form#job-options').submit();
+    });
+
+    //Run the subcategory update incase some one has pressed back
+    //updateSuggestedjobs();
+  });
+
+  function updateSuggestedjobs()
+  {
+    var category_id = $('select[name="category_id"]').val();
+    $('select.sub_job').removeAttr('name').hide();
+    var sub_select  = $('select[id="suggested_job_id_'+category_id+'"]');
+    sub_select.attr('name','suggested_job_id').val('').show();
+  }
+
+</script>

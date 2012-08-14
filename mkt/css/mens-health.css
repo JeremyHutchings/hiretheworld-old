@@ -1,0 +1,274 @@
+#mens-health #title
+{
+  float: left;
+  font-size: 500%;
+  margin-top: 40px;
+}
+#mens-health #logos
+{
+  text-align: center;
+  margin: 24px 0 18px 0;
+  float: right;
+}
+
+#mens-health #logos a
+{
+  text-decoration: none;
+}
+
+#mens-health #powered-by
+{
+  margin-top: 20px;
+  text-align: center;
+}
+#mens-health #powered-by h2
+{
+  font-size: 100%;
+  font-weight: normal;
+  margin: 0;
+}
+#mens-health #powered-by img
+{
+  margin: 0 auto;
+  width: 191px;
+  float: none;
+  margin-top: 5px;
+}
+#mens-health #big_prize
+{
+  font-size: 400%;
+  text-align: center;
+  margin: 0 0 40px 0;
+}
+#mens-health #description
+{
+  float: left;
+}
+
+#mens-health #info
+{
+  float: right;
+}
+
+#mens-health #description p
+{
+  font-size: 150%;
+}
+
+#mens-health ul
+{
+   list-style-type: none;
+}
+
+#mens-health #chances
+{
+  padding: 0;
+}
+
+#mens-health .blue-ok li
+{
+  background: url("../images/home3/blue-ok.png") no-repeat scroll left center transparent;
+    margin-top: 20px;
+    padding-left: 40px;
+    font-size: 18px;
+    line-height: 28px;
+}
+
+#mens-health .border
+{
+  border: 8px solid #E5E6E6;
+    border-radius: 20px 20px 20px 20px;
+    box-shadow: 4px 4px 4px #C1C1C1;
+}
+
+#mens-health #info .frame
+{
+  margin: 0;
+  width: 250px;
+}
+
+#mens-health #info p
+{
+  font-size: 110%;
+}
+
+#mens-health #info .frame.border
+{
+    background-color: #FFFFFF;
+    padding: 12px 0 19px 19px;
+}
+
+#mens-health .section
+{
+  float: left;
+  display: block;
+  clear: both;
+  margin: 0 0 20px 0;
+}
+
+
+#mens-health #how-to-enter
+{
+  height: 180px;
+}
+#mens-health .section h2
+{
+  margin: 18px 0 18px 18px;
+}
+
+#mens-health #prizes 
+{
+  margin-top: 40px;
+}
+#mens-health #prizes ul
+{
+  list-style-type: none;
+}
+
+#mens-health #buttons
+{
+  text-align: center;
+  width: 290px;
+  margin-top: 20px;
+}
+
+#mens-health #buttons .number
+{
+  font-size: 36px;
+  line-height: 30px;
+  margin-top: 8px;
+  float: left;
+}
+#mens-health #buttons .single-line
+{
+  height: 40px;
+}
+#mens-health #buttons .single-line .number
+{
+  margin-top: 6px;
+}
+#mens-health .action
+{
+  width: 205px;
+  font-size: 14px;
+}
+#mens-health .action .description
+{
+  margin-left: 15px;
+  margin-top: 3px;
+  float: left;
+  text-align: left;
+}
+#mens-health .action.single-line .description
+{
+  margin-top: 8px;
+}
+#how-to-enter li
+{
+  float: left;
+  width: 280px;
+  display: inline-block;
+  font-size: 140%;
+  margin-right: 10px;
+}
+
+#how-to-enter li p
+{
+  margin: 0;
+  padding: 0;
+  font-size: 110%;
+}
+
+#prizes ul
+{
+  float: left;
+}
+#prizes li
+{
+  float: left;
+  display: inline-block;
+  font-size: 140%;
+  line-height: 20px;
+}
+
+#prizes span
+{
+  font-size: 85%;
+}
+#prizes strong
+{
+  font-weight: bold;
+  font-size: 2em;
+  display: block;
+  margin: 5px 0 0 0;
+}
+
+#prizes .badge
+{
+  float: left;
+  margin: 0 20px 0 0;
+}
+
+#prizes #second
+{
+  margin-left: 150px;
+}
+
+#prizes #third
+{
+  margin-left: 130px;
+}
+
+#virality
+{
+  float: left;
+  width: 100%;
+  text-align: center;
+  font-size: 180%;
+  margin: 0 0 15px 0;
+}
+
+#virality #help
+{
+}
+
+#virality strong
+{
+  margin: 0 !important;
+  display: inline-block;
+  font-size: 110%;
+}
+
+#how-to-enter .step
+{
+  background: url('../images/mens-health/mens-health-steps.png') no-repeat;
+  width: 69px;
+  height: 80px;
+  padding-left: 15px;
+  float: left;
+}
+
+#how-to-enter .step span
+{
+  font-size: 300%;
+  font-weight: bold;
+  color: #3A3130;
+  margin: 0;
+  padding: 0;
+  line-height: 45px;
+  display: block;
+}
+
+#mens-health #message
+{
+  margin: 30px 0 30px 0;
+  font-size: 240%;
+  text-align: center;
+}
+
+#notice
+{
+  float: left;
+  font-size: 80%;
+  margin: 10px 0 20px 0;
+}
