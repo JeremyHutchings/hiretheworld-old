@@ -1,0 +1,32 @@
+<?
+
+// Default the cta if it hasn't been set.
+if (!isset($cta)) {
+  $cta = 'Start a Project';
+}
+if (!isset($cta_url)) {
+  $cta_url = '/start-a-design-project/';
+}
+
+?>
+
+<div class="cta-widget double span-24">
+  <div class="span-11 append-half">
+    <h4>Talk it over with the Experts:</h4>
+    <p><img src="/mkt/images/team-pics/evan_duxbury_100x100.jpg" alt="" class="avatar" />Have a free, no obligation chat with one of our friendly outsourcing experts:<br /><br /></p>
+    <p title="Call us anytime. We're around from 9am - 5pm PST, but you can leave a message anytime and we'll get right back to you ;)">1-888-771-9675</p>
+    <p><a href="mailto:evan@hiretheworld.com">evan@hiretheworld.com</a></p>
+  </div>
+  <div class="span-1 divider">
+    <span>or</span>
+  </div>
+  <div class="span-10 last">
+    <h4>Get this party started!</h4>
+    <p>If you're ready to get going now, that's great! Go ahead &amp; get started:</p>
+    <div class="button-container center">
+      <a href="<?=$cta_url?>" class="action medium"><?=$cta?></a>
+    </div>
+    <p>Remember, we'll be here to help, every step of the way.</p>
+  </div>
+  <br class="clear" />
+</div>

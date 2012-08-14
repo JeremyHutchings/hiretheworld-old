@@ -1,0 +1,114 @@
+/*copyright Hiretheworld.com 2011*/
+* {
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: Arial, Helvetica, sans-serif;
+  font-size: 18px;
+  font-style: normal;
+  font-weight: 400;
+  text-shadow: none;
+  text-decoration: none;
+  text-transform: none;
+  letter-spacing: 0;
+  word-spacing: 0;
+  line-height: 1.2;
+  background: #000 url(../images/freelancer-splash/background.jpg);
+  background-position: top center;
+  color: white;
+  padding: 0;
+  margin: 0;
+}
+
+
+/*----------------styles-------------------*/
+
+h1 {
+  font-size: 36px;
+}
+h2 {
+  margin-left: 52px;
+  font-weight: 100;
+  font-size: 22px;
+}
+h3 {
+  font-size: 30px;
+  width: 800px;
+  padding-left: 47px;
+}
+strong {
+  font-size: 24px;
+  font-weight: bold;
+  padding: 0;
+}
+
+
+
+/*--------------------head--------------------------*/
+#wrapper {
+  width: 980px;
+  height: 703px;
+  margin: 0 auto;
+}
+.logo {
+  width: 900px;
+  height: 100px;
+  float: left;
+  background: url(../images/freelancer-splash/logo.png) no-repeat;
+  margin-top: -10px;
+}
+.topblurb {
+  width: 910px;
+  height: 100px;
+  padding-left: 64px;
+  margin-bottom: 88px;
+}
+
+/*----------------------body-----------------------*/
+.center {
+  background: url(../images/freelancer-splash/mackbookPro.png) no-repeat;
+  width: 963px;
+  height: 285px;
+  float: right;
+}
+ul {
+  list-style: none;
+  margin-top: 20px;
+  margin-left: 90px;
+}
+ul .check {
+  list-style:url(../images/freelancer-splash/checkMark.png);
+}
+ul li {
+  margin-bottom: 30px;
+  font-family: Arial, Helvetica, sans-serif;
+}
+.center p {
+  padding-left: 47px;
+}
+
+/*-----------------------footer------------------*/
+.button {
+  width: 400px;
+  height: 80px;
+  float: right;
+  display: block;
+  margin-right: 28px;
+  margin-top: -20px;
+}
+.button p {
+  float: right;
+  padding-right: 90px;
+  font-size: 20px;
+  font-style: italic;
+  margin-top: 0;
+}
+.lower {
+  width: 980px;
+  height:100px;
+  clear: both;
+  padding-left: 17px;
+}
+

@@ -10,6 +10,8 @@
 /application/config/database.php
 /application/tmp
 /application/logs
+/mkt/blog
+/mkt/static/preview/*
 /dev_scripts/sql/done
 /sitemaps/*.gz
 /sitemaps/sitemap.xml

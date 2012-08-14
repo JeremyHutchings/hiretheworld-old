@@ -1,0 +1,483 @@
+.homepage ul {
+  list-style-type: none;
+  margin-bottom: 0;
+  padding-left: 0px;
+}
+
+.homepage a img.normal,
+.homepage a:hover img.invert {
+  display: inline;
+}
+
+.homepage a img.invert,
+.homepage a:hover img.normal {
+  display: none;
+}
+
+.homepage .border {
+  border: 8px solid #e5e6e6;
+
+  border-radius: 20px;
+  -webkit-border-radius: 20px;
+  -moz-border-radius: 20px;
+
+  box-shadow: 4px 4px 4px #c1c1c1;
+  -webkit-box-shadow: 4px 4px 4px #c1c1c1;
+  -moz-box-shadow: 4px 4px 4px #c1c1c1;
+}
+
+
+/*************************
+*
+* Homepage sections
+*
+*************************/
+.homepage .section {
+  display: block;
+  float: left;
+  width: 926px;
+  margin-top: 1.5em;
+  margin-bottom: 1.5em;
+}
+
+.homepage .section.long {
+  width: 950px;
+}
+
+.homepage .border {
+  padding: 0;
+}
+
+.homepage div#nav-subsections {
+  background: #e5e6e6;
+  padding: 0;
+  margin: 0;
+  position: relative;
+}
+
+.homepage #nav-subsections strong {
+  text-align: center;
+  font-weight: normal;
+  display: inline-block;
+  width: 33%;
+  font-size: 12px;
+  padding: 0;
+  margin: 0;
+  border-right: 1px solid #fff;
+}
+
+.homepage #nav-subsections strong.final {
+  border: 0;
+  margin-right: -20px;
+}
+
+.homepage #nav {
+  background: #e5e6e6 url('../images/home3/header-grad.png') 50%;
+}
+
+.homepage #nav a {
+  display: inline-block;
+  color: #3f3938;
+  height: 51px;
+  width: 103px;
+  vertical-align: top;
+  text-align: center;
+  margin-right: -1px;
+  padding: 20px 25px 0;
+  border-right: 1px solid #e5e6e6;
+  text-decoration: none;
+  font-weight: bolder;
+  font-size: 110%;
+  line-height: 1;
+}
+
+.homepage #nav a.force_two_lines {
+  width:7.9%;
+  padding: 20px 38px 0;
+}
+
+.homepage #nav a#work-how-you-want {
+  width:8.3%;
+}
+
+.homepage #nav a#escrow-workers {
+  width:8.2%;
+}
+
+.homepage #nav a#escrow-employers {
+  width:8.2%;
+}
+
+.homepage #nav a#do-what-you-love {
+  width:8.2%;
+}
+
+.homepage #nav a:hover {
+  background-image: url('../images/home3/header-grad-hover.png');
+}
+
+.homepage #nav a.activeSlide {
+  background: #fff;
+  border-right: 1px solid transparent;
+}
+
+.homepage #nav a.first {
+  border-bottom-left-radius: 10px;
+}
+.homepage #nav a.final {
+  border-bottom-right-radius: 10px;
+  border-right: 0;
+  margin-right: -20px;
+  width: 107px;
+}
+
+.homepage #nav div#new-flag {
+  top:0;
+  margin-left:0;
+  left:0;
+  width:25px;
+  padding: 1px 5px 1px 5px;
+}
+
+.homepage #slides .slide {
+  display: block;
+  padding-left: 30px;
+  width: 896px;
+  height: 330px;
+  overflow: hidden;
+}
+
+.homepage #slides .top-text {
+  margin-top: 30px;
+}
+
+.homepage #slides h1 {
+  color: #3A3130;
+  margin-top: 0;
+  line-height: 1;
+}
+
+.homepage #slides p {
+  margin-top: 10px;
+  margin-bottom: 12px;
+}
+
+
+.homepage #slides ul {
+  padding-left: 0;
+}
+
+.homepage #slides p,
+.homepage .blue-ok li {
+  font-size: 18px;
+}
+
+.homepage .blue-ok .one-line li {
+  margin-top: 10px;
+}
+
+.homepage .blue-ok li {
+  padding-left: 40px;
+  margin-top: 20px;
+  background: url('../images/home3/blue-ok.png') left top no-repeat;
+  line-height: 22px;
+}
+.homepage .one-line.blue-ok li,
+.homepage .blue-ok li.one-line {
+  background-position: left center;
+  line-height: 28px;
+}
+
+.homepage #slides select {
+  width: 90%;
+}
+
+.homepage #slides .action {
+  position: relative;
+  top: 150px;
+  margin-left: 35px;
+  left: 15px;
+  width: 73%;
+}
+
+.homepage #slides .board {
+  display: block;
+  float: left;
+  width: 240px;
+  padding: 20px;
+  margin: 80px 0 0 56px;
+}
+
+.homepage #slides .board h2 {
+  margin-bottom: 10px;
+  padding: 0 0.5em;
+}
+
+.homepage #slides .board .action {
+  position: absolute;
+  top: 270px;
+  left: 510px;
+  width: 250px;
+}
+
+
+/**********************************
+*
+* Homepage Slide specific styles
+*
+**********************************/
+/* Hire Online Workers Slide */
+.homepage #slides div#online-pros {
+  background: url('../images/home3/hp-slides-bg-0.jpg') 103% 100% no-repeat;
+}
+.homepage #slides div#online-pros p.subhead {
+  font-size: 180%;
+  padding-right: 1em;
+}
+.homepage #slides div#online-pros h1 {
+  font-size: 370%;
+}
+.homepage #slides div#online-pros ul {
+  margin-top: 2em;
+}
+
+/* Get Work Done Slide */
+.homepage #slides div#work-done {
+  background: url('../images/home3/hp-slides-bg-1.jpg') 94% 2% no-repeat;
+}
+
+/* Do What You Love Slide */
+.homepage #slides div#what-love {
+  background: url('../images/home3/hp-slides-bg-2.jpg') 95.3% bottom no-repeat;
+}
+
+/* Escrow For Workers */
+.homepage #slides div#escrow-workers {
+  background: url('../images/home3/hp-slides-bg-2.jpg') 100% bottom no-repeat;
+}
+
+/* Escrow For Employers */
+.homepage #slides div#escrow-employers {
+  background: url('../images/home3/escrow-slide-lock.jpg') 96% 36% no-repeat;
+}
+
+.homepage #slides #escrow-employers #about-design-contests {
+  font-size: 90%;
+  font-style: italic;
+  margin: 20px 0 0 0;
+}
+.homepage #slides #escrow-employers .action {
+  float: left;
+  top: -22px;
+  left: 25px;
+  width: 85%;
+}
+
+/* Work How You Want Slide */
+.homepage #slides div#how-you-want {
+  background: url('../images/home3/hp-slides-bg-3.jpg') 96% 26% no-repeat;
+}
+.homepage #slides #how-you-want .action {
+  padding-left: 5px;
+  top: 260px;
+  width: 85%;
+}
+
+/* About Contests Slide */
+.homepage #slides div#about-contests {
+  background: url('../images/home3/hp-slides-bg-4.jpg') 94.3% 1% no-repeat;
+}
+.homepage.home3 #slides #about-contests .action {
+  top: 260px;
+  left: 20px;
+}
+
+/* No Paperwork Slide */
+.homepage #slides div#no-paperwork {
+  background: url('../images/home3/hp-slides-bg-5.jpg') 94% bottom no-repeat;
+}
+.homepage #slides #no-paperwork .action {
+  top: 130px;
+}
+
+/* Virtual Office Slide */
+.homepage #slides div#virtual-office {
+  background: url('../images/virtual-office.png') 94% no-repeat;
+}
+.homepage #slides #virtual-office .action {
+  top: 130px;
+}
+
+
+/*************************
+*
+* How it works box
+*
+*************************/
+.homepage #how-it-works h2 {
+  color: #3A3130;
+  margin-left: 18px;
+}
+
+.homepage #how-it-works ul {
+  font-size: 14px;
+  font-weight: bold;
+  margin: 40px 8px 15px 8px;
+}
+
+.homepage #how-it-works li {
+  background: url('../images/home3/arrow.png') no-repeat left 35%;
+  display: inline-block;
+  width: 125px;
+  margin-right: 10px;
+  padding-left: 45px;
+  vertical-align: top;
+}
+.homepage #how-it-works li.first {
+  padding-left: 0;
+  background: none;
+}
+.homepage #how-it-works li#money {
+  margin-top: -10px;
+}
+.homepage #how-it-works li#check {
+  width: 150px;
+}
+.homepage #how-it-works li#time {
+  margin-top: -5px;
+}
+
+.homepage #how-it-works a li {
+  color: #3A3130;
+}
+
+.homepage #how-it-works img {
+  display: block;
+  padding-left: 30px;
+  margin-bottom: 10px;
+}
+
+/*************************
+*
+* Benefits section
+*
+*************************/
+.homepage #benefits .border {
+  height: 356px;
+}
+
+.homepage .hire-work,
+.homepage .register {
+  width: 31%;
+  display: inline-block;
+  float: left;
+}
+
+.homepage .hire-work {
+  padding-right: 30px;
+}
+
+.homepage .hire-work h3,
+.homepage .register h3 {
+  font-size: 22px;
+  margin-left: 18px;
+  margin-bottom: -10px;
+}
+
+.homepage .hire-work .action,
+.homepage .register .action {
+  width: 62%;
+  margin: 20px 0 16px 22px;
+}
+
+.homepage .hire-work ul {
+  margin-bottom: 10px;
+  margin-right: 10px;
+  margin-left: 10px;
+}
+
+.homepage .hire-work li {
+  font-size: 18px;
+  line-height: 20px;
+  margin-right: 12px;
+  padding: 20px 0px 0 64px;
+  background: no-repeat left 65%;
+}
+
+.homepage li#hire-price {
+  background-image: url('../images/home3/price-tag.png');
+}
+.homepage li#hire-time {
+  background-image: url('../images/home3/mini-time.png');
+}
+.homepage li#hire-paperwork {
+  background-image: url('../images/home3/inbox.png');
+}
+.homepage li#work-world {
+  background-image: url('../images/home3/mini-globe.png');
+}
+.homepage li#work-people {
+  background-image: url('../images/home3/heads.png');
+}
+.homepage li#work-gears {
+  background-image: url('../images/home3/gear.png');
+}
+
+.homepage .register fieldset {
+  border: 0;
+  padding: 0;
+  margin-top: 20px;
+  margin-bottom: 0;
+  margin-left: 10px;
+}
+.homepage .register fieldset ul {
+  margin-right: 1.5em;
+}
+
+.homepage .register li.fieldrow {
+  margin: 0;
+}
+
+.homepage .register input {
+  width: 80%;
+  margin: 0;
+  margin-bottom: 10px;
+}
+
+.homepage .register input::-webkit-input-placeholder {
+    color: #C8C8C8;
+    font-style: italic;
+}
+.homepage .register input:-moz-placeholder {
+    color: #C8C8C8;
+    font-style: italic;
+}
+
+.homepage .register .agreement {
+  margin-left: 18px;
+  margin-top: 4px;
+}
+
+.homepage .register #user_agreement {
+  vertical-align: top;
+  width: auto;
+}
+
+.homepage .register label {
+  font-weight: normal;
+  line-height: 13px;
+  text-decoration: none;
+}
+
+.homepage .quote {
+  font-style: italic;
+  color: #000;
+  margin: 60px 5px 10px 8px;
+  font-size: 16px;
+  line-height: 22px;
+}
+
+.homepage .quote-by {
+  color: #777;
+  margin-bottom: 30px;
+}
