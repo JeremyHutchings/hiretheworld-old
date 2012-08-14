@@ -1,0 +1,49 @@
+<?
+
+// Default the cta if it hasn't been set.
+if (!isset($cta)) {
+  $cta = 'Start a Project';
+}
+if (!isset($cta_url)) {
+  $cta_url = '/start-a-design-project/';
+}
+
+?>
+
+<div class="cta-widget triple span-24">
+  <div class="span-7 append-half">
+    <h4>Talk it over with us:</h4>
+    <p><img src="/mkt/images/team-pics/evan_duxbury_100x100.jpg" alt="" class="avatar" />Have a free, no obligation chat with one of our friendly outsourcing experts:<br /><br /></p>
+    <p title="Call us anytime. We're around from 9am - 5pm PST, but you can leave a message anytime and we'll get right back to you ;)">1-888-771-9675</p>
+    <p><a href="mailto:evan@hiretheworld.com">evan@hiretheworld.com</a></p>
+  </div>
+  <div class="span-1 divider">
+    <span>or</span>
+  </div>
+  <div class="span-7 last">
+    <div class="form">
+      <h4>Send us a quick note:</h4>
+      <form action="<?= site_url('home/quickNoteSubmit') ?>" method="post" id="quicknote">
+        <input type="text" name="email_address" class="email required" placeholder="Email Address" />
+        <textarea name="message" name="message" class="required" id="message" cols="10" rows="5" placeholder="Message"></textarea>
+        <a href="#" class="btn-submit action small">Send</a>
+      </form>
+    </div>
+    <div class="hidden">
+      <h4>Thank You!</h4>
+      <p> We will be in contact shortly!</p>
+    </div>
+  </div>
+  <div class="span-1 divider">
+    <span>or</span>
+  </div>
+  <div class="span-7 last">
+    <h4>Get stuff done, right now:</h4>
+    <p>If you're ready to get going now, that's great! Go ahead &amp; get started:</p>
+    <div class="button-container center">
+      <a href="<?=$cta_url?>" class="action medium"><?=$cta?></a>
+    </div>
+    <p>Remember, we'll be here to help, every step of the way.</p>
+  </div>
+  <br class="clear" />
+</div>
