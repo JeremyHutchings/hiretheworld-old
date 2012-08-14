@@ -13,4 +13,16 @@ $(function()
     }
   });
 
+  $('.coupon').on(
+  {
+    mouseenter: function()
+    {
+      $('.code', this).addClass('highlight');
+    },
+    mouseleave: function()
+    {
+      $('.code', this).removeClass('highlight');
+    }
+  });
+
 });
