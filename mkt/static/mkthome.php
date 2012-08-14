@@ -61,12 +61,13 @@
 
       <div id="second-row" class="section long">
         <? include('mkt/static/includes/widgets/graphic-designs.php'); ?>
-        <? include('mkt/static/includes/widgets/featured-profile.php'); ?>
+        <div class="register right">
+          <? include('mkt/static/includes/widgets/register.php'); ?>
+        </div>
       </div>
 
       <div id="benefits" class="section long">
-        <div class="hire-work">
-          <? include('mkt/static/includes/widgets/hire-online.php'); ?>
+        <div class="span-8">
           <div class="quote">
             "HiretheWorld is a promising global business that is more about customer relationships than technology..."
           </div>
@@ -76,8 +77,7 @@
           </div>
         </div>
 
-        <div class="hire-work">
-          <? include('mkt/static/includes/widgets/work-online.php'); ?>
+        <div class="span-8">
           <div class="quote">
             "My online designer continues to save me time and money. I wish I'd known about HiretheWorld years ago."
           </div>
@@ -88,8 +88,7 @@
           </div>
         </div>
 
-        <div class="register right">
-          <? include('mkt/static/includes/widgets/register.php'); ?>
+        <div class="span-8 last">
           <div class="quote">
             "I created a profile and was earning money from home in less than 24 hours. Thanks HiretheWorld!"
           </div>
@@ -101,7 +100,7 @@
       </div>
 
       <hr />
-      <div class="section long center">
+      <div class="span-24 center">
         <? include('mkt/static/includes/as-featured-in-home3.php'); ?>
       </div>
 

@@ -350,7 +350,9 @@ function changeBudgetType(type)
   $('#contest-budget-type-label').html(type);
 
   // also uncheck relevant options
-  $('#nda, #see, #ps').attr('checked', false).change();
+  removeAddon($('#nda-box').find('.add-btn'));
+  removeAddon($('#see-box').find('.add-btn'));
+  removeAddon($('#ps-box').find('.add-btn'));
 
   // reset length back to 7 or 11, depending on type.
 
@@ -370,8 +372,18 @@ function changeBudgetType(type)
   $('#contest-timeline-length-value').html('Included');
 
   // reset prize amounts
-  //var min_prize = $('input[name=budget_type_id]:checked').next('input[name=prize_amount]').val();
-  //$('#prize_1').val(min_prize);
+  var min_prize = parseInt($('input[name=budget_type_id]:checked').next('input[name=prize_amount]').val());
+  var prize_slider = $('#prize_1').find('.prize-slider');
+
+  prize_slider.attr('minval',min_prize)
+              .slider('option',
+              {
+                min: min_prize,
+                value: min_prize
+              });
+
+  $('#prize_1').find('input').val(min_prize);
+
   $('label[for^=prize_]').not('label[for=prize_1]').remove();
 }
 
@@ -983,7 +995,7 @@ $(function()
         $('#see:checked').length ||
         $('#ps:checked').length ||
         ($('input[name=length]').val() != 7) ||
-        ($('#prize_1').val() != min_prize) ||
+        ($('#prize_1').find('input').val() != min_prize) ||
         $('#prize_2').length)
     {
       $('.contest-additional-features').show();
