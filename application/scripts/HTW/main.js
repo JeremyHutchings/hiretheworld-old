@@ -290,12 +290,13 @@ function resendEmailConfirmation() {
  * Reference: Daok from http://stackoverflow.com/questions/149055/how-can-i-format-numbers-as-money-in-javascript
  */
 
-function moneyFormat(amount, currency)
+function moneyFormat(amount, no_decimal, currency)
 {
   //default to $
   var currency = (typeof currency == 'undefined') ? '$' : currency;
+  var no_decimal = (typeof no_decimal == 'undefined') ? false : no_decimal;
   var sign = (amount < 0) ? '-' : '';
-  var abs = Math.abs(amount).toFixed(2);
+  var abs = Math.abs(amount).toFixed(no_decimal ? 0 : 2);
   var amntString = parseInt(abs) + '';
   var j = ((j = amntString.length) > 3) ? j % 3 : 0;
 
@@ -304,9 +305,26 @@ function moneyFormat(amount, currency)
               + currency
               + (j ? amntString.substr(0, j) + ',' : '')
               + amntString.substr(j).replace(/(\d{3})(?=\d)/g, "$1" + ',')
-              + '.'
-              + Math.abs(abs - amntString).toFixed(2).slice(2);
+              + ( !no_decimal ?
+                  '.'
+                  + Math.abs(abs - amntString).toFixed(2).slice(2)
+                : '' );
   return money;
+}
+
+
+function ordinal(n) {
+  var rem = n % 10, str = "";
+  if (rem === 1 && n !== 11) {
+    str = n + "st";
+  } else if (rem === 2 && n !== 12) {
+    str = n + "nd";
+  } else if (rem === 3 && n !== 13) {
+    str = n + "rd";
+  } else {
+    str = n + "th";
+  }
+  return str;
 }
 
 //restore disabled buttons

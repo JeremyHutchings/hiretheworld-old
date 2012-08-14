@@ -1,0 +1,18 @@
+<script type="text/javascript">
+  $(function() {
+    $('#fake-select').children('a').click(function(ev) {
+      ev.preventDefault();
+      $('#fake-select ul').show();
+      $('.dropdown').removeClass('hover'); //In case a header element is pinned open when we click this
+      ev.stopPropagation();
+    });
+
+    $('.dropdown').click(function(ev) {
+      $('#fake-select ul').hide(); //In case a this is pinned open when we click a header element
+    });
+
+    $(document).click(function(){
+      $('#fake-select ul').hide();
+    });
+  });
+</script>
