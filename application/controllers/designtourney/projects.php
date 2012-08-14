@@ -2011,7 +2011,7 @@ class Projects extends CI_Controller {
       $this->project->last_rated = dbtime();
       $this->project->save();
 
-      if( $this->auth_user->owns($project) )
+      if( $this->auth_user->owns($this->project) )
         redirect('designtourney/projects/congrats/' . $this->project->id );
       else
         redirect('designtourney/projects/wrap-up/'.$this->project->id.'/#prize-'.$this->projectWinner->prize_rank, true);
