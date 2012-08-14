@@ -1,0 +1,239 @@
+.landing-page {
+  text-rendering: optimizeLegibility;
+  font-family: 'PT Sans', sans-serif;
+}
+
+.landing-page h1,
+.landing-page h2,
+.landing-page h3 {
+  /*font-family: 'PT Serif', serif;*/
+  text-align: left;
+  line-height: 1;
+}
+
+.landing-page h1 {
+  font-size: 3.5em;
+  margin-bottom: 0.3em;
+}
+.landing-page h2 {
+  font-size: 2.8em;
+}
+.landing-page h3 {
+  font-size: 2.2em;
+  border-bottom: 1px dotted #efefef;
+}
+
+.landing-page #TOC {
+  border-top: 1px dotted #efefef;
+  border-bottom: 1px dotted #efefef;
+  padding-bottom: 0;
+  margin: 1em 0;
+
+  float: none;
+  clear: both;
+}
+
+.landing-page #TOC li {
+  font-size: 1.2em;
+}
+
+.landing-page ul {
+  list-style-position: inside;
+}
+
+.landing-page p,
+.landing-page ul li {
+  font-size: 1.2rem;
+  font-family: 'PT Sans', sans-serif;
+}
+.landing-page li li,
+.landing-page li p {
+  font-size: 1em;
+}
+
+
+.case-study blockquote {
+  margin-left: 0;
+}
+.case-study blockquote p {
+  /*font-family: 'PT Serif', serif;*/
+  margin-bottom: 0;
+}
+
+.case-study {
+  clear: both;
+  float: none;
+}
+.case-study div.figure {
+  float: left;
+  margin: 1em 2.5em 1em 0;
+
+  padding: 8px;
+  border: 1px solid #ccc;
+
+  -webkit-box-shadow: 4px 4px 11px rgba(50, 50, 50, 0.36);
+  -moz-box-shadow:    4px 4px 11px rgba(50, 50, 50, 0.36);
+  box-shadow:         4px 4px 11px rgba(50, 50, 50, 0.36);
+
+  -webkit-transform: rotate(-1deg);
+  -moz-transform: rotate(-1deg);
+  -o-transform: rotate(-1deg);
+  -ms-transform: rotate(-1deg);
+  transform: rotate(-1deg);
+}
+.case-study div.figure p.caption {
+  /*font-family: 'Permanent Marker', cursive;*/
+  font-family: 'Gochi Hand', cursive;
+  font-size: 1.9em;
+  margin: 0.2em 0 0.5em 0.2em;
+}
+
+
+
+.intro p {
+  margin-bottom: 0.8em;
+}
+
+a.top {
+  float: right;
+  color: #aaa;
+  margin-top: 0.75em;
+}
+
+img.avatar {
+  float: left;
+  border: 1px solid #ccc;
+  padding: 4px;
+  margin: 0 1em 0 0;
+
+  -webkit-box-shadow: 3px 3px 8px rgba(50, 50, 50, 0.36);
+  -moz-box-shadow:    3px 3px 8px rgba(50, 50, 50, 0.36);
+  box-shadow:         3px 3px 8px rgba(50, 50, 50, 0.36);
+}
+
+
+.cta-boxout-top {
+  float: right;
+  margin: 0 0 1em 1em;
+  background: #efefef;
+  padding: 1em 2em;
+
+  -webkit-border-radius: 5px;
+  -moz-border-radius: 5px;
+  border-radius: 5px;
+
+  border: 1px solid #ccc;
+}
+
+.cta-widget {
+  background-color: #efefef;
+  padding: 1em;
+
+  -webkit-border-radius: 5px;
+  -moz-border-radius: 5px;
+  border-radius: 5px;
+
+  border: 1px solid #ccc;
+  margin-bottom: 2em;
+}
+.cta-widget p {
+  font-size: 1.3em;
+  margin-bottom: 0;
+}
+.cta-widget h4 {
+  font-size: 1.9em;
+  margin: 0 auto 0.5em auto;
+  /*text-align: center;*/
+}
+#content .cta-widget .button-container {
+  margin: 1em auto;
+}
+
+.divider {
+  line-height: 150px;
+  border-left: 1px solid #ccc;
+}
+.triple .divider {
+  line-height: 200px;
+}
+.divider span {
+  background-color: #efefef;
+  margin-left: -1.5em;
+  padding: 0.5em 1em;
+
+  font-size: 2em;
+  color: #ccc;
+  font-family: 'Gochi Hand', cursive;
+  font-weight: bold;
+}
+.triple form input {
+  width: 200px;
+}
+.triple form textarea {
+  width: 200px;
+  height: 120px;
+  margin-bottom: 0.2em;
+}
+
+
+.sidebar {
+  /*background: #efefef;*/
+}
+.sidebar .widget {
+  font-size: 100%;
+  padding-bottom: 1em;
+  margin-bottom: 1em;
+  border-bottom: 1px solid #ccc;
+}
+.sidebar .widget p {
+  font-size: 120%;
+  margin-bottom: 0.2em;
+}
+
+.sidebar .widget.contact p span {
+  font-weight: bold;
+}
+
+/* sharing icons */
+.sidebar ul.sharing {
+  margin-bottom: 0;
+  padding-left: 0;
+}
+.sidebar .sharing li {
+  list-style-type: none;
+  display: inline;
+}
+.sidebar .sharing a {
+  padding-left: 25px;
+  margin-right: 4px;
+}
+.sidebar .sharing a#twitter    { background: url('/mkt/images/twitter-icon.png') no-repeat left; }
+.sidebar .sharing a#facebook   { background: url('/mkt/images/facebook-icon.png') no-repeat left; }
+.sidebar .sharing a#googleplus { background: url('/mkt/images/google-plus-icon.png') no-repeat left; }
+.sidebar .sharing a#youtube    { background: url('/mkt/images/youtube-icon.png') no-repeat left; }
+.sidebar .sharing a#linkedin   { background: url('/mkt/images/linkedin-icon.png') no-repeat left; }
+
+.sidebar .widget .testimonial{
+
+  margin-top:10px;
+}
+
+.sidebar .widget .testimonial hr {
+
+  margin-top:15px;
+}
+
+.sidebar .widget .testimonial .author {
+  vertical-align: middle;
+  font-size: 120%;
+  margin-top:10px;
+}
+
+.sidebar .widget .testimonial .author-name {
+  font-weight:bold;
+}
+
+.sidebar .widget .testimonial .author-title {
+  font-style:italic;
+}
+
