@@ -71,6 +71,10 @@
           'label' => '10%',
           'data'  => array(10 => 10)
         ),
+        '0.142857' => array(
+          'label' => '14% (100/7)',
+          'data'  => array(7 => 7)
+        ),
       );
 
     // define bp browse data definitions
@@ -160,9 +164,12 @@
 
     $bp_data[] =
       array(
-        'label' => 'project stats: percent time to entry',
+        'label' => 'project stats: percent time to entry (skip entries without timestamp)',
         'desc'  => 'number of entries / percent time to entry',
-        'table' => 'bp_project_time_to_entry',
+        'table' => array(
+          'table' => 'bp_project_time_to_entry',
+          'filter' => array('percent_time_to_entry <' => 1),
+        ),
         'field' => 'percent_time_to_entry',
         'data'  => $std_percent,
         'offset' => 0,
