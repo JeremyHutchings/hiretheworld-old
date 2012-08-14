@@ -2044,7 +2044,7 @@ class Projects extends CI_Controller {
 
       if( !$this->promoCode->exists() )
       {
-        $this->promoCode->expiry = dbtime(strtotime('+30 days'));
+        $this->promoCode->expiry = dbtime(strtotime('+10 days'));
         $this->promoCode->amount = 10;
         $this->promoCode->type = PromoCode::$_TYPES['percentage'];
         $this->promoCode->randomCode();
@@ -2065,7 +2065,7 @@ class Projects extends CI_Controller {
         sendMassEmail('emails/contest-congrats', $email_data);
       }
 
-      $examples = $this->project->exampleWrapupProjects(3);
+      $examples = $this->project->exampleWrapupProjects(200);
 
       $data['promo'] = $this->promoCode;
       $data['project'] = $this->project;
