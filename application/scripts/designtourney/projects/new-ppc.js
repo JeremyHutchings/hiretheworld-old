@@ -2,21 +2,6 @@ var project_type_id;
 var validator;
 var active_element;
 
-function ordinal(n) {
-  var rem = n % 10, str = "";
-  if (rem === 1 && n !== 11) {
-    str = n + "st";
-  } else if (rem === 2 && n !== 12) {
-    str = n + "nd";
-  } else if (rem === 3 && n !== 13) {
-    str = n + "rd";
-  } else {
-    str = n + "th";
-  }
-  return str;
-}
-
-
 function registerUser( new_location ) {
   if( $.trim( $('input[name="email_address"]').val() ) != '' ) {
     var reg_url = $('#base_url').val()+'ajax/autoRegister/';
@@ -366,7 +351,7 @@ $(function()
   $('#industries').chosen({add_new_options: true}).change(function (ev) {
     saveBrief();
   });
-  
+
   $('form').find('input, select, textarea').blur(function() {
     $(this).prevAll('label:first').removeClass('focused');
     // force 'eager' validation by calling validate element programmatically when:
