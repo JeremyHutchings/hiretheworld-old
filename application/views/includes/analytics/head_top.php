@@ -36,13 +36,14 @@
     'howcanimakeabookcover.com'     => 'UA-16971460-13'
   );
   // Use the appropriate tracking code for the current site
-  $http_host = isset($_SERVER['HTTP_X_FORWARDED_HOST']) ? $_SERVER['HTTP_X_FORWARDED_HOST'] : 'hiretheworld.com';
+  $http_host = isset($_SERVER['HTTP_X_FORWARDED_HOST']) ? $_SERVER['HTTP_X_FORWARDED_HOST'] : '';
 
   if (array_key_exists($http_host, $google_analytics_property_codes)) {
     $google_analytics_account_code = $google_analytics_property_codes[$http_host];
     $external_property = true;
   } else {
     $google_analytics_account_code = $google_analytics_property_codes['hiretheworld.com'];
+    $external_property = false;
   }
 
   if ($output_analytics_dev) {
@@ -98,7 +99,7 @@
 
         <? if ($this->auth_user->loggedIn()): ?>_kmq.push(['identify', '<?= $this->auth_user->user_name?>']);
         <? endif ?>
-        <? if ($external_property): ?>_kmq.push(['record', 'External Property Hit', {'External Site': '<?=$http_host?>'}]);
+        <? if ($external_property): ?>_kmq.push(['record', 'External Property Referral', {'External Site': '<?=$http_host?>'}]);
         <? endif ?>
       //]]>
       </script>
