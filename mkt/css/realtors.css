@@ -1,0 +1,95 @@
+/*************************
+*
+* Real estate landing page
+*
+*************************/
+.homepage.realtor_home #slides .slide{
+  height: auto;
+  padding-bottom: 20px;
+}
+
+.homepage.realtor_home #slides .action {
+  margin-left: -2px;
+  top: 70px;
+}
+
+.homepage.realtor_home #slides span {
+  position: relative;
+  font-style: italic;
+  vertical-align: bottom;
+  top: 90px;
+  left: 50px;
+}
+
+.homepage.realtor_home #slides .board {
+  margin: 110px 0 0 56px;
+}
+
+.homepage.realtor_home #slides .slide {
+  height: 340px;
+}
+
+.homepage.realtor_home #examples img {
+  margin-right: 100px;
+}
+.homepage.realtor_home #examples img.last {
+  margin-right: 0;
+}
+.homepage.realtor_home #slides div#online-pros {
+  background: url('../images/home3/hp-slides-bg-0.png') 103% 100%  no-repeat;
+}
+.homepage .top-box div#seo {
+  background: url('../images/realtor/realtor-slides-2_03.png') 94% top no-repeat;
+}
+.homepage .top-box div#social-media {
+  background: url('../images/realtor/realtor-slides-3_03.png') 92% 10% no-repeat;
+}
+.homepage .top-box div#posting-monitoring {
+  background: url('../images/realtor/realtor-slides-4_03.png') 94% 10% no-repeat;
+}
+.homepage.realtor_home #slides div#no-paperwork {
+  background: url('../images/home3/hp-slides-bg-5.png') 94% bottom no-repeat;
+  height: 94%;padding-top: 0px;
+}
+.homepage.realtor_home h2.leaders {
+  font-size: 18px;
+  color: #3A3130;
+}
+
+.homepage .looking-else {
+  display: block;
+  float: left;
+}
+.homepage .looking-else ul {
+  margin-bottom: 10px;
+  margin-right: 10px;
+  margin-left: 10px;
+}
+
+.homepage .looking-else h3 {
+  font-size: 22px;
+  margin-left: 18px;
+  margin-bottom: 0;
+}
+
+.homepage .looking-else span {
+  font-size: 18px;
+  margin: 24px auto 11px;
+}
+
+.homepage .looking-else a {
+  position: relative;
+  left: 375px;
+  margin-bottom: 10px;
+
+}
+
+.homepage.realtor_home #slides #about-contests .action {
+  top: 253px;
+  left: 52px;
+}
+
+.homepage.realtor_home #slides .board .action {
+  top: 300px;
+  left: 587px;
+}
