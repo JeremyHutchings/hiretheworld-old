@@ -127,23 +127,6 @@
           </div>
         </div>
 
-        <div class="span-24 frame border projects">
-          <h2>Hire a Designer</h2>
-          <div class="span-10">
-            <div class="span-6 paper">
-              <div class="paper-badge"></div>
-              <div class="span-6 paper-text">
-                <p class="paper-title">Did you know? You<br/>can now work with an<br/>individual designer on<br/>your own custom project and it's <b>100% free</b>!</p>
-                <p>No surprises or hidden fees, the price you negotiate with your worker is what you pay.</p>
-                <p>Our design community contributes both their time and a small part of their earnings to help us develop new tools to make working online even better.</p>
-              </div>
-           </div>
-          </div>
-          <div class="span-14 last projects-right">
-            <a href="<?= site_url('start-a-design-project') ?>" class="action large">Start a Design Project</a>
-          </div>
-        </div>
-
       </div> <!-- end container  -->
     </div>
     <? include('mkt/static/includes/footer.php'); ?>
