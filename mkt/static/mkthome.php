@@ -100,7 +100,7 @@
       </div>
 
       <hr />
-      <div class="section long center">
+      <div class="span-24 center">
         <? include('mkt/static/includes/as-featured-in-home3.php'); ?>
       </div>
 
