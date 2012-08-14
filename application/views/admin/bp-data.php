@@ -64,7 +64,7 @@
         echo bargraph($data, array(
           'width' => 950,
           'height' => 400,
-          'stats' => bucket_stats(bucket_linear($dataset_table, $dataset_field, $selected_bucketsize, $selected_numbuckets, false, true, false, false, $dataset_offset)),
+          'stats' => bucket_stats(bucket_linear($dataset_table, $dataset_field, $selected_bucketsize, $selected_numbuckets, false, true, false, true, $dataset_offset)),
         ));
       }
     ?>

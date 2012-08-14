@@ -140,7 +140,10 @@
       array(
         'label' => 'freelancer stats: number of entries per winning entry',
         'desc'  => 'number of users / number of entries per winning entry',
-        'table' => 'bp_freelancer_stats',
+        'table' => array(
+          'table' => 'bp_project_time_to_entry',
+          'normalize' => 'project_id',
+        ),
         'field' => 'entries_per_winner',
         'data'  => $std_count,
       );
@@ -161,6 +164,7 @@
         'table' => array(
           'table' => 'bp_project_time_to_entry',
           'filter' => array('percent_time_to_entry <' => 1),
+          'normalize' => 'project_id',
         ),
         'field' => 'time_to_entry',
         'data'  => $std_atdf,
@@ -173,6 +177,46 @@
         'table' => array(
           'table' => 'bp_project_time_to_entry',
           'filter' => array('percent_time_to_entry <' => 1),
+          'normalize' => 'project_id',
+        ),
+        'field' => 'percent_time_to_entry',
+        'data'  => $std_percent,
+        'offset' => 0,
+      );
+
+    $bp_data[] =
+      array(
+        'label' => 'project stats: time to designer',
+        'desc'  => 'number of designers / time to first entry',
+        'table' => array(
+          'table' => 'bp_project_time_to_designer',
+          'normalize' => 'project_id',
+        ),
+        'field' => 'time_to_entry',
+        'data'  => $std_atdf,
+      );
+
+    $bp_data[] =
+      array(
+        'label' => 'project stats: time to designer (skip entries without timestamp)',
+        'desc'  => 'number of designers / time to first entry',
+        'table' => array(
+          'table' => 'bp_project_time_to_designer',
+          'filter' => array('percent_time_to_entry <' => 1),
+          'normalize' => 'project_id',
+        ),
+        'field' => 'time_to_entry',
+        'data'  => $std_atdf,
+      );
+
+    $bp_data[] =
+      array(
+        'label' => 'project stats: percent time to designer (skip entries without timestamp)',
+        'desc'  => 'number of designers / percent time to first entry',
+        'table' => array(
+          'table' => 'bp_project_time_to_designer',
+          'filter' => array('percent_time_to_entry <' => 1),
+          'normalize' => 'project_id',
         ),
         'field' => 'percent_time_to_entry',
         'data'  => $std_percent,

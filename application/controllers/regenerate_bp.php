@@ -2624,6 +2624,12 @@ class Regenerate_BP extends CI_Controller
       INNER JOIN dt_projects AS p ON e.project_id = p.id AND p.start_date IS NOT NULL
       WHERE e.deleted = 0 AND e.withdrawn = 0 AND e.old_withdrawn = 0;
     ', 'KEY (project_id)');
+
+    $this->createTable('bp_project_time_to_designer', '
+      SELECT project_id, designer_id, MIN(date) AS date, MIN(start_date) AS start_date, MIN(time_to_entry) AS time_to_entry, MIN(percent_time_to_entry) AS percent_time_to_entry
+      FROM bp_project_time_to_entry
+      GROUP BY project_id, designer_id;
+    ', 'KEY (project_id)');
   }
 
   /**
