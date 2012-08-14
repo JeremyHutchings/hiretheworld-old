@@ -24,5 +24,4 @@ $(function()
       $('.code', this).removeClass('highlight');
     }
   });
-
 });
