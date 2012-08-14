@@ -48,7 +48,7 @@
       case 2:
         # Design Contests
         // If we hit path to payment, we will consider this a converstion for unbounce
-        if( $assets['path'] == 'projects/newProjectPPC' || $assets['path'] == 'projects/newProject')
+        if( $assets['path'] == 'projects/newProject')
         {
       ?>
         <!-- Unbounce External Tracking Script -->
