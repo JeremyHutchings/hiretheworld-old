@@ -2598,37 +2598,39 @@ class Regenerate_BP extends CI_Controller
   public function process_project_stats()
   {
     $this->createTable('bp_project_entries_per_project', '
-      SELECT project_id, COUNT(*) AS count
-      FROM dt_entries
-      WHERE project_id > 0
-      GROUP BY project_id;
+      SELECT p.project_id, COUNT(*) AS count
+      FROM dt_entries AS e
+      INNER JOIN projects AS p ON e.project_id = p.project_job_id AND p.project_type = 2
+      WHERE e.project_id > 0
+      GROUP BY p.project_id;
     ', 'KEY (project_id)');
 
     $this->createTable('bp_project_time_to_entry', '
       SELECT
         e.id AS entry_id,
-        e.project_id,
-        e.designer_id,
+        p.project_id,
+        e.designer_id AS user_id,
         e.date,
-        p.start_date,
+        d.start_date,
         CASE
-          WHEN e.date < p.start_date THEN p.length * 24 * 60 * 60
-          ELSE TIMESTAMPDIFF(SECOND, p.start_date, e.date)
+          WHEN e.date < d.start_date THEN d.length * 24 * 60 * 60
+          ELSE TIMESTAMPDIFF(SECOND, d.start_date, e.date)
         END AS time_to_entry,
         CASE
-          WHEN e.date < p.start_date THEN 1
-          ELSE TIMESTAMPDIFF(SECOND, p.start_date, e.date) / (p.length * 24 * 60 * 60)
+          WHEN e.date < d.start_date THEN 1
+          ELSE TIMESTAMPDIFF(SECOND, d.start_date, e.date) / (d.length * 24 * 60 * 60)
         END AS percent_time_to_entry
 
       FROM dt_entries AS e
-      INNER JOIN dt_projects AS p ON e.project_id = p.id AND p.start_date IS NOT NULL
+      INNER JOIN dt_projects AS d ON e.project_id = d.id AND d.start_date IS NOT NULL
+      INNER JOIN projects AS p ON d.id = p.project_job_id AND p.project_type = 2
       WHERE e.deleted = 0 AND e.withdrawn = 0 AND e.old_withdrawn = 0;
     ', 'KEY (project_id)');
 
     $this->createTable('bp_project_time_to_designer', '
-      SELECT project_id, designer_id, MIN(date) AS date, MIN(start_date) AS start_date, MIN(time_to_entry) AS time_to_entry, MIN(percent_time_to_entry) AS percent_time_to_entry
+      SELECT project_id, user_id, MIN(date) AS date, MIN(start_date) AS start_date, MIN(time_to_entry) AS time_to_entry, MIN(percent_time_to_entry) AS percent_time_to_entry
       FROM bp_project_time_to_entry
-      GROUP BY project_id, designer_id;
+      GROUP BY project_id, user_id;
     ', 'KEY (project_id)');
   }
 
