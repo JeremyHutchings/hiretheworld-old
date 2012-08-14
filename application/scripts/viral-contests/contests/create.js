@@ -6,20 +6,6 @@ function width(n) {
   return parseFloat(n * 100) + "%";
 }
 
-function ordinal(n) {
-  var rem = n % 10, str = "";
-  if (rem === 1 && n !== 11) {
-    str = n + "st";
-  } else if (rem === 2 && n !== 12) {
-    str = n + "nd";
-  } else if (rem === 3 && n !== 13) {
-    str = n + "rd";
-  } else {
-    str = n + "th";
-  }
-  return str;
-}
-
 function updatePickers() {
   var cur_year = new Date(), cur_date, old_date;
   cur_year = cur_year.getFullYear();

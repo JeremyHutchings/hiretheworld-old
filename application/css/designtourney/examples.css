@@ -124,19 +124,23 @@
   height: 30px;
 }
 
-.design .cycle-nav a
+.design .cycle-nav a,
+#expanded .cycle-nav a
 {
   text-decoration: none;
 }
 
-.design .cycle-nav a {
+.design .cycle-nav a,
+#expanded .cycle-nav a {
   text-decoration: none;
   color: #84BBDE;
   font-size:170%;
 }
 
 .design .cycle-nav a.activeSlide,
-.design .cycle-nav a:hover {
+.design .cycle-nav a:hover,
+#expanded .cycle-nav a.activeSlide,
+#expanded .cycle-nav a:hover {
   color: #0978BE;
 }
 
@@ -194,9 +198,9 @@
   text-align: center;
 }
 
-.project-stats .center
+.project-stats .left
 {
-  margin: 0 auto;
+  padding-left:5px;
   display: inline-block;
 }
 
@@ -261,7 +265,7 @@
 .hover-project-info
 {
   background: #fff;
-  opacity: 0.9;
+  background: rgba(255,255,255,0.75);
   top: 0;
   left: 0;
   width: 250px;
@@ -272,7 +276,7 @@
 
 .hover-project-info p
 {
-  padding: 0;
+  padding: 10px;
   margin: 10px;
   font-size: 18px;
   font-weight: bold;
@@ -327,4 +331,48 @@
   position:absolute;
   left:50%;
   top:30%;
+}
+
+#expanded {
+  background: #FFF;
+  width: 900px;
+}
+
+#expanded .expanded-image{
+  float:left;
+  text-align: center;
+}
+
+#expanded #examples {
+  background: #000;
+  position: relative;
+  overflow:hidden;
+  width:600px;
+  min-height: 600px;
+}
+
+#expanded #examples div {
+  width:600px;
+  overflow:hidden;
+  text-align: center;
+  top:50% !important;
+}
+
+#expanded #examples div img {
+  margin: auto;
+}
+
+#expanded .example-info {
+  float:left;
+  width:280px;
+  padding-left:20px;
+}
+
+#expanded .example-info h3 {
+  color:#0978BE;
+  padding-bottom: 5px;
+}
+
+#expanded a {
+  text-decoration: underline;
 }
