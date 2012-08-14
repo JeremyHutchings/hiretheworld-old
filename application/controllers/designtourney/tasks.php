@@ -389,6 +389,7 @@ class Tasks extends CI_Controller {
     $this->db->query('INSERT INTO contest_metadata (contest_id, geographic, niche_id, contest_type_id)
     SELECT DISTINCT dt_projects.id, LOWER(countries.name), mkt_metadata_niches.id, dt_project_types.id FROM mkt_metadata_niches
     JOIN mkt_metadata_all_niches ON mkt_metadata_niches.id = mkt_metadata_all_niches.mkt_metadata_niche_id AND mkt_metadata_all_niches.mkt_metadata_type_id = 1
+    JOIN mkt_metadata_contest ON mkt_metadata_all_niches.mkt_metadata_source_id = mkt_metadata_contest.contest_id
     JOIN dt_projects ON mkt_metadata_all_niches.mkt_metadata_source_id = dt_projects.id
     JOIN dt_project_types ON dt_projects.project_type_id = dt_project_types.id
     JOIN addresses ON dt_projects.owner_id = addresses.user_id
@@ -397,6 +398,7 @@ class Tasks extends CI_Controller {
     $this->db->query('INSERT INTO contest_metadata (contest_id, geographic, niche_id, contest_type_id)
     SELECT DISTINCT dt_projects.id, LOWER(provinces.name), mkt_metadata_niches.id, dt_project_types.id FROM mkt_metadata_niches
     JOIN mkt_metadata_all_niches ON mkt_metadata_niches.id = mkt_metadata_all_niches.mkt_metadata_niche_id AND mkt_metadata_all_niches.mkt_metadata_type_id = 1
+    JOIN mkt_metadata_contest ON mkt_metadata_all_niches.mkt_metadata_source_id = mkt_metadata_contest.contest_id
     JOIN dt_projects ON mkt_metadata_all_niches.mkt_metadata_source_id = dt_projects.id
     JOIN dt_project_types ON dt_projects.project_type_id = dt_project_types.id
     JOIN addresses ON dt_projects.owner_id = addresses.user_id
@@ -406,6 +408,7 @@ class Tasks extends CI_Controller {
     $this->db->query('INSERT INTO contest_metadata (contest_id, geographic, niche_id, contest_type_id)
     SELECT DISTINCT dt_projects.id, LOWER(addresses.state), mkt_metadata_niches.id, dt_project_types.id FROM mkt_metadata_niches
     JOIN mkt_metadata_all_niches ON mkt_metadata_niches.id = mkt_metadata_all_niches.mkt_metadata_niche_id AND mkt_metadata_all_niches.mkt_metadata_type_id = 1
+    JOIN mkt_metadata_contest ON mkt_metadata_all_niches.mkt_metadata_source_id = mkt_metadata_contest.contest_id
     JOIN dt_projects ON mkt_metadata_all_niches.mkt_metadata_source_id = dt_projects.id
     JOIN dt_project_types ON dt_projects.project_type_id = dt_project_types.id
     JOIN addresses ON dt_projects.owner_id = addresses.user_id
@@ -414,6 +417,7 @@ class Tasks extends CI_Controller {
     $this->db->query('INSERT INTO contest_metadata (contest_id, geographic, niche_id, contest_type_id)
     SELECT DISTINCT dt_projects.id, LOWER(addresses.city), mkt_metadata_niches.id, dt_project_types.id FROM mkt_metadata_niches
     JOIN mkt_metadata_all_niches ON mkt_metadata_niches.id = mkt_metadata_all_niches.mkt_metadata_niche_id AND mkt_metadata_all_niches.mkt_metadata_type_id = 1
+    JOIN mkt_metadata_contest ON mkt_metadata_all_niches.mkt_metadata_source_id = mkt_metadata_contest.contest_id
     JOIN dt_projects ON mkt_metadata_all_niches.mkt_metadata_source_id = dt_projects.id
     JOIN dt_project_types ON dt_projects.project_type_id = dt_project_types.id
     JOIN addresses ON dt_projects.owner_id = addresses.user_id
@@ -532,7 +536,7 @@ class Tasks extends CI_Controller {
         `contest_id` INT(11) NOT NULL,
         `desireability` FLOAT DEFAULT NULL,
         PRIMARY KEY (`contest_id`)
-      )');
+      )ENGINE=MEMORY');
 
       $this->db->query('INSERT INTO tmp_contest_weights (contest_id, desireability)
       SELECT contest, 1/COUNT(*) AS weight FROM
@@ -560,35 +564,45 @@ class Tasks extends CI_Controller {
       GROUP BY 1');
 
       $contests =  array_filter(array($page->c1, $page->c2, $page->c3, $page->c4, $page->c5));
-      $geo_locations = $this->db->select('geographic')->where_in('contest_id', $contests)->get('contest_metadata')->result();
-      foreach ( $geo_locations as $location) {
-        $geographic[] = '"'.$location->geographic.'"';
+
+      if(!empty($contests))
+      {
+        $geo_locations = $this->db->select('geographic')->where_in('contest_id', $contests)->get('contest_metadata')->result();
+        foreach ( $geo_locations as $location) 
+        {
+          $geographic[] = '"'.$location->geographic.'"';
+        }
+        $this->db->query('DELETE FROM tmp_contest_weights WHERE contest_id IN ('.implode(',', $contests).')');
+      }
+      elseif(!empty($page->geographic))
+      {
+        $location = $this->db->where('city', $page->geographic)->get('seo_cities')->row();
+        if(!empty($location))
+          $geographic = array('"'.$location->city.'"', '"'.$location->state.'"', '"'.$location->country.'"');
       }
 
-      $this->db->query('DELETE FROM tmp_contest_weights WHERE contest_id IN ('.implode(',', $contests).')');;
-
-      if(!empty($page->geographic) && !empty($page->niche_id))
-        $this->db->query('UPDATE tmp_contest_weights SET desireability = 7*desireability WHERE contest_id IN
+      if(!empty($page->geographic) && !empty($geographic) && !empty($page->niche_id))
+        $this->db->query('UPDATE tmp_contest_weights SET desireability = 1.15*desireability WHERE contest_id IN
           (SELECT contest_id FROM contest_metadata WHERE geographic IN ('.implode(',', $geographic).') AND niche_id = '.$page->niche_id.')');
 
-      if(!empty($page->contest_type_id) && !empty($page->niche_id))
-        $this->db->query('UPDATE tmp_contest_weights SET desireability = 6*desireability WHERE contest_id IN
+      elseif(!empty($page->contest_type_id) && !empty($page->niche_id))
+        $this->db->query('UPDATE tmp_contest_weights SET desireability = 1.125*desireability WHERE contest_id IN
           (SELECT contest_id FROM contest_metadata WHERE niche_id = '.$page->niche_id.' AND contest_type_id = '.$page->contest_type_id.')');
 
-      if(!empty($page->niche_id))
-        $this->db->query('UPDATE tmp_contest_weights SET desireability = 5*desireability WHERE contest_id IN
+      elseif(!empty($page->niche_id))
+        $this->db->query('UPDATE tmp_contest_weights SET desireability = 1.10*desireability WHERE contest_id IN
           (SELECT contest_id FROM contest_metadata WHERE niche_id = '.$page->niche_id.')');
 
-      if(!empty($page->contest_type_id) && !empty($page->geographic))
-        $this->db->query('UPDATE tmp_contest_weights SET desireability = 4*desireability WHERE contest_id IN
+      elseif(!empty($page->contest_type_id) && !empty($page->geographic))
+        $this->db->query('UPDATE tmp_contest_weights SET desireability = 1.075*desireability WHERE contest_id IN
           (SELECT contest_id FROM contest_metadata WHERE geographic IN ('.implode(',', $geographic).') AND contest_type_id = '.$page->contest_type_id.')');
 
-      if(!empty($page->geographic))
-        $this->db->query('UPDATE tmp_contest_weights SET desireability = 3*desireability WHERE contest_id IN
+      elseif(!empty($page->geographic) && !empty($geographic))
+        $this->db->query('UPDATE tmp_contest_weights SET desireability = 1.05*desireability WHERE contest_id IN
           (SELECT contest_id FROM contest_metadata WHERE geographic IN ('.implode(',', $geographic).'))');
 
-      if(!empty($page->contest_type_id))
-        $this->db->query('UPDATE tmp_contest_weights SET desireability = 2*desireability WHERE contest_id IN
+      elseif(!empty($page->contest_type_id))
+        $this->db->query('UPDATE tmp_contest_weights SET desireability = 1.025*desireability WHERE contest_id IN
           (SELECT contest_id FROM contest_metadata WHERE contest_type_id = '.$page->contest_type_id.')');
 
       $most_desirable = $this->db->select('contest_id')->order_by('desireability', 'DESC')->limit(5)->get('tmp_contest_weights')->result();
@@ -600,6 +614,20 @@ class Tasks extends CI_Controller {
       $this->db->query('DROP TABLE IF EXISTS tmp_contest_weights');
     }
     $this->db->query('DROP TABLE IF EXISTS contest_metadata');
+  }
+  
+  /* adds the next 5 cities from the seo_cities table that do not have contest seo pages */
+  public function addSEOContestCities($verification =  null)
+  {
+    $this->db->query("INSERT IGNORE INTO seo_contest (url_fragment, geographic, niche_id, contest_type_id)
+    SELECT LOWER(CONCAT_WS('_', REPLACE(REPLACE(city, ' ', '-'), '/', '-'), niche_url, type_url)) AS url_fragment, 
+    LOWER(city) AS geographic, niches.id AS niche_id, dt_project_types.id AS contest_type_id FROM 
+    (SELECT seo_cities.* FROM seo_cities 
+    LEFT JOIN seo_contest ON city = geographic 
+    WHERE geographic IS NULL LIMIT 5) AS cities, 
+    dt_project_types, 
+    (SELECT id, niche_url FROM mkt_metadata_niches UNION SELECT NULL AS id, NULL AS niche_url) AS niches
+    WHERE dt_project_types.category_id != 32");
   }
 
 }

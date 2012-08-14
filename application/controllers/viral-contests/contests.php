@@ -233,14 +233,10 @@ class Contests extends CI_Controller
       $this->load->model('payment');
       $this->load->model('country');
       $this->load->model('province');
+
       $data['paypal_form'] = $this->setupPayPal('initial');
       $data['months'] = prepare_for_dropdown(paymentMethod::$_MONTHS);
-      $data['years'] = array();
-      for( $i = 0;$i <= 10;$i++ )
-      {
-        $year = date('y') + $i;
-        $data['years'][$year] = date('Y') + $i;
-      }
+      $data['years'] = payment_years();
 
       $data['paymentMethodObject'] = $this->paymentMethod;
       $data['paymentObject'] = $this->payment;

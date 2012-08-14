@@ -942,8 +942,8 @@ class Project extends BaseProject
     $winners_selected = $this->winnersSelected();
     $sort_sql =
       array(
-        'mkt'      => 'isWinner desc, dt_entries.winner_rank asc, dt_projects_winners.prize_rank asc, dt_entries.deleted asc, dt_entries.withdrawn asc, dt_entries.rating desc, dt_entries.position asc',
-        'rating'   => 'isWinner desc, dt_projects_winners.prize_rank asc, dt_entries.deleted asc, dt_entries.withdrawn asc, dt_entries.rating desc, dt_entries.position asc',
+        'mkt'      => 'dt_entries.deleted asc, dt_entries.withdrawn asc, isWinner desc, dt_entries.winner_rank asc, dt_projects_winners.prize_rank asc, dt_entries.rating desc, dt_entries.position asc',
+        'rating'   => 'dt_entries.deleted asc, dt_entries.withdrawn asc, isWinner desc, dt_projects_winners.prize_rank asc, dt_entries.rating desc, dt_entries.position asc',
         'number'   => 'dt_entries.deleted asc, dt_entries.withdrawn asc, dt_entries.number asc',
         'newest'   => 'dt_entries.deleted asc, dt_entries.withdrawn asc, dt_entries.date desc',
         'feedback' => 'dt_entries.deleted asc, dt_entries.withdrawn asc, total desc',
@@ -1891,6 +1891,7 @@ class Project extends BaseProject
       $this->$index->read( $typeId );
     }
     return $this->$index;
+    // return $this->getRelatedModel('projecttype', 'project_type_id');
   }
 
   /**
@@ -2977,4 +2978,97 @@ class Project extends BaseProject
     }
     return $niche_array;
   }
+
+  /**
+   * generateKeywords
+   * Generate adwords keywords for this contest
+   *
+   * @param  int $number
+   * @return array of keywords
+   */
+  public function generateKeywords($number = 10)
+  {
+    $this->load->library('keyword_generator');
+
+    $keywords = $this->keyword_generator->generateKeywordsFromFile($this->id, $number, 2);
+
+    //$other_keywords = $this->description;
+    // foreach ($this->skills() as $skill) {
+    //   $other_keywords.= ' '.$skill->name;
+    // }
+
+    //if(empty($keywords))
+      //$keywords = $this->keyword_generator->generateKeywordsForPage($this->title, $other_keywords, $number, $job->subcategory()->name);
+
+    return $keywords;
+  }
+
+  /**
+  * getKeywords
+  * returns the list of keywords from the database for this job
+  *
+  * @param int $limit the number of keywords to return
+  * @return array of keywords
+  */
+  public function getKeywords($limit = 12)
+  {
+    return $this->db->select('seo_keywords.id, seo_keywords.text')->join('seo_keywords', 'seo_parents.keyword_id = seo_keywords.id')->where(array('seo_parents.parent_id' => $this->id, 'seo_parents.parent_type' => 2, 'seo_keywords.blacklisted' => '0'))->limit($limit)->get('seo_parents')->result();
+  }
+
+  /**
+  * industries
+  * returns the list of industries from the database for this job
+  *
+  * @return array of industries
+  */
+  public function industries()
+  {
+    return $this->db->join('mkt_metadata_niches', 'mkt_metadata_niche_id = mkt_metadata_niches.id')->where_in('niche_type', array(1, 2))->where(array('mkt_metadata_source_id' => $this->id, 'mkt_metadata_type_id' => 1))->get('mkt_metadata_all_niches')->result();
+  }
+
+  /**
+   * Saves any new industries from $industries to the niche db table.
+   *
+   * @param string $industries
+   */
+  public function saveIndustries($industries)
+  {
+    $this->db->delete('mkt_metadata_all_niches', array('mkt_metadata_source_id'=>$this->id, 'mkt_metadata_type_id' => 1));
+    if( count($industries) > 0 )
+    {
+      $ci = &get_instance();
+      $ci->load->model('skill', 'skill', true);
+      $addedIndustries = array();
+
+      foreach( $industries as $industry )
+      {
+        $industry = trim($industry);
+
+        if( $industry != '' && !in_array($industry, $addedIndustries))
+        {
+          $existingIndustry = $this->db->where('niche_url', Skill::generateURL($industry))->where_in('niche_type', array(1,2))->get('mkt_metadata_niches')->row();
+
+          if(!empty($existingIndustry->id))
+          {
+            $industry_id = $existingIndustry->id;
+          }
+          else
+          {
+            $this->db->insert('mkt_metadata_niches', array('niche_name' => $industry, 'niche_type' => 2, 'niche_url' => Skill::generateURL($industry), 'category_id' => 25));
+            $industry_id = $this->db->insert_id();
+          }
+
+          if(!empty($industry_id))
+          {
+            $this->db->insert('mkt_metadata_all_niches', array('mkt_metadata_source_id'=>$this->id, 'mkt_metadata_niche_id'=>$industry_id, 'mkt_metadata_type_id' => 1));
+            $addedIndustries[] = $industry;
+          }
+        }
+      }
+
+      //Free memory
+      unset($addedIndustries);
+    }
+  }
+
 }

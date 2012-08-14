@@ -1,0 +1,227 @@
+<?php if (!defined('BASEPATH')) exit('No direct script access allowed');
+  /**
+   * because we shouldn't know what context $bp_browse_data is defined
+   * in, return the array in the following function
+   *
+   * @return array
+   */
+  function bp_browse_data()
+  {
+    // main buffer array to return
+    $bp_data = array();
+
+    // standard atdf values
+    $std_atdf =
+      array(
+        60 * 60 => array(
+          'label' => 'hour',
+          'data'  => array(24 * 7 => '1 week', 24 * 14 => '2 weeks')
+        ),
+        60 * 60 * 24 => array(
+          'label' => 'day',
+          'data'  => array(30 => '1 month', 60 => '2 months', 90 => '3 months')
+        ),
+        60 * 60 * 24 * 7 => array(
+          'label' => 'week',
+          'data'  => array(8 => '2 months', 12 => '3 months', 26 => '6 months', 39 => '9 months', 52 => '12 months', 78 => '18 months', 104 => '24 months')
+        ),
+        60 * 60 * 24 * 30 => array(
+          'label' => 'month',
+          'data'  => array(12 => '1 year', 24 => '2 years', 36 => '3 years', 48 => '4 years')
+        ),
+      );
+
+    // standard counts
+    $std_count =
+      array(
+        1 => array(
+          'label' => 1,
+          'data'  => array(10 => 10, 25 => 25, 50 => 50, 100 => 100, 250 => 250)
+        ),
+        2 => array(
+          'label' => 2,
+          'data'  => array(10 => 10, 25 => 25, 50 => 50, 100 => 100, 250 => 250)
+        ),
+        5 => array(
+          'label' => 5,
+          'data'  => array(10 => 10, 25 => 25, 50 => 50, 100 => 100)
+        ),
+        10 => array(
+          'label' => 10,
+          'data'  => array(10 => 10, 25 => 25, 50 => 50)
+        ),
+      );
+
+    // standard percents
+    $std_percent =
+      array(
+        '0.01' => array(
+          'label' => '1%',
+          'data'  => array(100 => 100)
+        ),
+        '0.02' => array(
+          'label' => '2%',
+          'data'  => array(50 => 50)
+        ),
+        '0.05' => array(
+          'label' => '5%',
+          'data'  => array(20 => 20)
+        ),
+        '0.10' => array(
+          'label' => '10%',
+          'data'  => array(10 => 10)
+        ),
+        '0.142857' => array(
+          'label' => '14% (100/7)',
+          'data'  => array(7 => 7)
+        ),
+        '0.07142857' => array(
+          'label' => '7% (100/14)',
+          'data'  => array(14 => 14)
+        ),
+      );
+
+    // define bp browse data definitions
+
+    // bp_user_stats
+    $bp_data[] =
+      array(
+        'label' => 'user stats: time since users were last online',
+        'desc'  => 'number of users / time since users were last online',
+        'table' => 'bp_user_stats',
+        'field' => 'atdf_last_online',
+        'data'  => $std_atdf,
+      );
+
+    // bp_freelancer_stats
+    foreach(array('winners', 'entered', 'applicants', 'worked', 'invited') as $value)
+    {
+      $bp_data[] =
+        array(
+          'label' => "freelancer stats: {$value} count",
+          'desc'  => "number of {$value} (for each freelancer) / count",
+          'table' => "bp_freelancer_stats",
+          'field' => "{$value}_count",
+          'data'  => $std_count,
+        );
+
+      $bp_data[] =
+        array(
+          'label' => "freelancer stats: time since last {$value}",
+          'desc'  => "number of {$value} (for each freelancer) / time since freelance last {$value}",
+          'table' => "bp_freelancer_stats",
+          'field' => "atdf_{$value}_date",
+          'data'  => $std_atdf,
+        );
+    }
+
+    foreach(array('entered', 'worked', 'won') as $value)
+    {
+      $bp_data[] =
+        array(
+          'label' => "freelancer stats: time from registration until {$value}",
+          'desc'  => "number of {$value} (for each freelancer) / time from registration until {$value}",
+          'table' => "bp_freelancer_stats",
+          'field' => "time_to_{$value}",
+          'data'  => $std_atdf,
+        );
+    }
+
+    $bp_data[] =
+      array(
+        'label' => 'freelancer stats: number of entries before winning entry',
+        'desc'  => 'number of users / number of entries before winning entry',
+        'table' => 'bp_freelancer_stats',
+        'field' => 'entries_before_winner',
+        'data'  => $std_count,
+      );
+
+    $bp_data[] =
+      array(
+        'label' => 'freelancer stats: number of entries per winning entry',
+        'desc'  => 'number of users / number of entries per winning entry',
+        'table' => array(
+          'table' => 'bp_project_time_to_entry',
+          'normalize' => 'project_id',
+        ),
+        'field' => 'entries_per_winner',
+        'data'  => $std_count,
+      );
+
+    $bp_data[] =
+      array(
+        'label' => 'project stats: time to entry',
+        'desc'  => 'number of entries / time to entry',
+        'table' => 'bp_project_time_to_entry',
+        'field' => 'time_to_entry',
+        'data'  => $std_atdf,
+      );
+
+    $bp_data[] =
+      array(
+        'label' => 'project stats: time to entry (skip entries without timestamp)',
+        'desc'  => 'number of entries / time to entry',
+        'table' => array(
+          'table' => 'bp_project_time_to_entry',
+          'filter' => array('percent_time_to_entry <' => 1),
+          'normalize' => 'project_id',
+        ),
+        'field' => 'time_to_entry',
+        'data'  => $std_atdf,
+      );
+
+    $bp_data[] =
+      array(
+        'label' => 'project stats: percent time to entry (skip entries without timestamp)',
+        'desc'  => 'number of entries / percent time to entry',
+        'table' => array(
+          'table' => 'bp_project_time_to_entry',
+          'filter' => array('percent_time_to_entry <' => 1),
+          'normalize' => 'project_id',
+        ),
+        'field' => 'percent_time_to_entry',
+        'data'  => $std_percent,
+        'offset' => 0,
+      );
+
+    $bp_data[] =
+      array(
+        'label' => 'project stats: time to designer',
+        'desc'  => 'number of designers / time to first entry',
+        'table' => array(
+          'table' => 'bp_project_time_to_designer',
+          'normalize' => 'project_id',
+        ),
+        'field' => 'time_to_entry',
+        'data'  => $std_atdf,
+      );
+
+    $bp_data[] =
+      array(
+        'label' => 'project stats: time to designer (skip entries without timestamp)',
+        'desc'  => 'number of designers / time to first entry',
+        'table' => array(
+          'table' => 'bp_project_time_to_designer',
+          'filter' => array('percent_time_to_entry <' => 1),
+          'normalize' => 'project_id',
+        ),
+        'field' => 'time_to_entry',
+        'data'  => $std_atdf,
+      );
+
+    $bp_data[] =
+      array(
+        'label' => 'project stats: percent time to designer (skip entries without timestamp)',
+        'desc'  => 'number of designers / percent time to first entry',
+        'table' => array(
+          'table' => 'bp_project_time_to_designer',
+          'filter' => array('percent_time_to_entry <' => 1),
+          'normalize' => 'project_id',
+        ),
+        'field' => 'percent_time_to_entry',
+        'data'  => $std_percent,
+        'offset' => 0,
+      );
+
+    return $bp_data;
+  }

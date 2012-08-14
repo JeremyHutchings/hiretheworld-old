@@ -13,7 +13,7 @@ class Jobs extends CI_Controller {
   {
     parent::__construct();
     $this->config->setSite('freelance');
-    $this->load->helper( array('form', 's3_auth', 'email') );
+    $this->load->helper( array('form', 's3_auth', 'email', 'cookie') );
     $this->load->library('form_validation');
     $this->load->model('job', 'job', true);
     $this->load->model('assignment', 'assignment', true);
@@ -289,7 +289,10 @@ class Jobs extends CI_Controller {
       $this->job->read( $cookie_job->id );
 
       if( $this->job->deleted )
+      {
         $this->job->clear();
+        expire_fr_cookie('htw_freelance_job');
+      }
 
       // If there actually is a job that corresponds to their cookies, then display a message ...
       if( $this->job->exists() and !$step and !$clear_cookie )
@@ -316,11 +319,7 @@ class Jobs extends CI_Controller {
       $step = 1;
       if( $clear_cookie )
       {
-        $job_cookie_name = 'htw_freelance_job';
-        $job_cookie_expire = 0;
-        $cookie_object->id = 0;
-        $job_cookie = pre_ci_encode_encrypt_object( $cookie_object );
-        $res = setcookie($job_cookie_name, $job_cookie, time() + $job_cookie_expire, '/');
+        expire_fr_cookie('htw_freelance_job');
         redirect('freelance/jobs/create');
       }
     }
@@ -365,6 +364,9 @@ class Jobs extends CI_Controller {
     $this->load->model('file');
     $this->load->model('budget_types');
     $this->load->model('paymentmethod');
+    $this->load->model_only('contract');
+    $this->load->model('country');
+    $this->load->model('province');
 
     if ( is_null($category_id) and is_numeric($this->job->category_id) )
       $category_id = $this->job->category_id;
@@ -383,19 +385,10 @@ class Jobs extends CI_Controller {
     $data['skills'] = $this->skills();
     $data['job'] = $this->job;
     $data['job_types'] = $this->job_types();
-    $this->load->model_only('paymentmethod');
     $data['months'] = prepare_for_dropdown(paymentmethod::$_MONTHS);
-    $data['years'] = array();
+    $data['years'] = payment_years();
     $data['years'][''] = 'Select One ...';
-    for( $i = 0; $i <= 10; $i++ )
-    {
-      $year = date('y') + $i;
-      $data['years'][$year] = date('Y') + $i;
-    }
 
-    $this->load->model_only('contract');
-    $this->load->model('country');
-    $this->load->model('province');
     // #3333 reverted
     $data['countries'] = prepare_for_dropdown( $this->country->all('object', array('name'=>'ASC')), 'name', 'code' );
     $data['showOlark'] = true;
@@ -497,7 +490,10 @@ class Jobs extends CI_Controller {
       $this->job->read( $cookie_job->id );
 
       if( $this->job->deleted )
+      {
         $this->job->clear();
+        expire_fr_cookie( 'htw_freelance_job' );
+      }
 
       // If there actually is a job that corresponds to their cookies, then display a message ...
       if( $this->job->exists() and !$step and !$clear_cookie )
@@ -589,6 +585,9 @@ class Jobs extends CI_Controller {
     $this->load->model('file');
     $this->load->model('budget_types');
     $this->load->model('paymentmethod');
+    $this->load->model_only('contract');
+    $this->load->model('country');
+    $this->load->model('province');
 
     if ( is_null($category_id) and is_numeric($this->job->category_id) )
       $category_id = $this->job->category_id;
@@ -607,19 +606,10 @@ class Jobs extends CI_Controller {
     $data['skills'] = $this->skills();
     $data['job'] = $this->job;
     $data['job_types'] = $this->job_types();
-    $this->load->model_only('paymentmethod');
     $data['months'] = prepare_for_dropdown(paymentmethod::$_MONTHS);
-    $data['years'] = array();
+    $data['years'] = payment_years();
     $data['years'][''] = 'Select One ...';
-    for( $i = 0; $i <= 10; $i++ )
-    {
-      $year = date('y') + $i;
-      $data['years'][$year] = date('Y') + $i;
-    }
 
-    $this->load->model_only('contract');
-    $this->load->model('country');
-    $this->load->model('province');
     $data['countries'] = prepare_for_dropdown( $this->country->all('object', array('name'=>'ASC')), 'name', 'code' );
     $data['showOlark'] = true;
 
@@ -1049,11 +1039,7 @@ class Jobs extends CI_Controller {
       if($this->input->post('cookie_name'))
         $job_cookie_name = $this->input->post('cookie_name');
 
-      $job_cookie_expire = 0;
-      $cookie_object = new stdClass();
-      $cookie_object->id = 0;
-      $job_cookie = pre_ci_encode_encrypt_object( $cookie_object );
-      $res = setcookie($job_cookie_name, $job_cookie, time() + $job_cookie_expire, '/');
+      expire_fr_cookie( $job_cookie_name );
     }
 
     // Saving user's contact info if necessary

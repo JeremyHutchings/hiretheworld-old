@@ -1,0 +1,13 @@
+#vertical-ticker,
+.vertical-ticker {
+  display: none;
+}
+
+/* Stephanie Carter Slide */
+.slide-sc .slide_caption {
+  left: -50px;
+}
+.slide-sc .slide_caption .line1 {
+  display: inline;
+  margin-left: 0;
+}

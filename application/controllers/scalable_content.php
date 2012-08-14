@@ -41,6 +41,70 @@ class Scalable_content extends CI_Controller {
     $this->load->view('includes/main', $data);
   }
 
+  public function relatedContests($id, $page_number = 1)
+  {
+    $this->load->helper('project_posting');
+    $this->load->model('project', 'project', true);
+    $this->load->library('pagination');
+
+    $projPerPage = 20;
+
+    for ($i=1; $i <= 5; $i++) {
+      $this->db->or_where(array('c'.$i => $id, 'b'.$i => $id));
+    }
+    $pages = $this->db->limit($projPerPage, ($page_number-1))->get('seo_contest')->result();
+
+    for ($i=1; $i <= 5; $i++) {
+      $this->db->or_where(array('c'.$i => $id, 'b'.$i => $id));
+    }
+    $page_count = $this->db->select('count(*) as count')->get('seo_contest')->row()->count;
+
+    //For each page we want to pick a contest id that has not been picked for the other pages
+    $ids = array();
+    $offset = $page_number % 9;
+    foreach ($pages as $page) {
+      for ($i=$offset; $i <= 10+$offset; $i++) {
+        if($i > 10)
+          $index = $i-10;
+        else
+          $index = $i;
+
+        if($index <= 5)
+        {
+          if(!empty($page->{'c'.$index}) && !in_array($page->{'c'.$index}, $ids))
+          {
+            $ids[$page->url_fragment] = $page->{'c'.$index};
+            break;
+          }
+        }
+        else
+        {
+          if(!empty($page->{'b'.($index-5)}) && !in_array($page->{'b'.($index-5)}, $ids))
+          {
+            $ids[$page->url_fragment] = $page->{'b'.($index-5)};
+            break;
+          }
+        }
+      }
+    }
+    $data['ids'] = $ids;
+
+    $config['per_page'] = 1;
+    $config['uri_segment'] = 4;
+    $config['total_rows'] = ceil($page_count/$projPerPage);
+    $config['base_url'] = site_url('design-contests/related/'.$id);
+    $this->pagination->initialize($config);
+
+    if($page_number>$config['total_rows'])
+      $page_number=$config['total_rows'];
+
+    $data['view'] = 'scalable-content/related-contests';
+    $data['assets'] = get_assets('scalable-content/relatedContests');
+    $data['page_title'] = 'Related contests';
+    $data['page_description'] = 'Related contests';
+    $this->load->view('includes/main', $data);
+  }
+
   /**
   * The SEO contest pages, shows the page based on the url fragment in $name
   */
@@ -69,7 +133,8 @@ class Scalable_content extends CI_Controller {
         $contests[] = intval($contest_data->{'b'.$i});
     }
 
-    $data['main_contests'] = $main_contests;
+    if(!empty($main_contests))
+      $data['main_contests'] = $main_contests;
 
     if(!empty($contests))
       $data['contests'] = $contests;
@@ -81,9 +146,18 @@ class Scalable_content extends CI_Controller {
       $filter[] = 'niche_id = '.$contest_data->niche_id;
 
     /* assuming filter does not need to be escaped. favour pages that have at least 2 matching contests*/
-    $data['keywords'] = $this->db->where('c1 !=', $contest_data->c1)->where('id != '.$contest_data->id.( empty($filter) ? '' : ' AND ('.implode(' OR ', $filter).')'))->order_by('c2', 'desc')->limit(20)->get('seo_contest')->result();
-    if(count($data['keywords']) < 20)
-      $data['keywords'] = array_merge($data['keywords'], $this->db->where(array('c1 !=' => $contest_data->c1, 'id !=' => $contest_data->id, 'contest_type_id' => $contest_data->contest_type_id))->order_by('c2', 'desc')->limit(20-count($data['keywords']))->get('seo_contest')->result());
+    if(!empty($contest_data->c1))
+      $this->db->where('c1 !=', $contest_data->c1);
+    $keywords = $this->db->where('id != '.$contest_data->id.( empty($filter) ? '' : ' AND ('.implode(' OR ', $filter).')'))->order_by('c2', 'desc')->limit(20)->get('seo_contest')->result();
+    
+    if(count($keywords) < 20)
+    {
+      if(!empty($contest_data->c1))
+        $this->db->where('c1 !=', $contest_data->c1);
+      $keywords = array_merge($keywords, $this->db->where(array('id !=' => $contest_data->id, 'contest_type_id' => $contest_data->contest_type_id))->order_by('c2', 'desc')->limit(20-count($keywords))->get('seo_contest')->result());
+    }
+
+    $data['keywords'] = $keywords;
 
     $data['contestObject'] = $this->project;
     $data['entryObject'] = $this->entry;
@@ -92,8 +166,8 @@ class Scalable_content extends CI_Controller {
 
     $data['view'] = 'scalable-content/contest-page';
     $data['assets'] = get_assets('scalable-content/contestPage');
-    $data['page_title'] = $data['category'].' Design Made Easy!';
-    $data['page_description'] = 'World&#8217;s best logo, website, T-shirt and other creative contests. Hire the World for all your design needs!';
+    $data['page_title'] = (empty($data['niche']) ? '' : ucwords($data['niche']).' ').(empty($data['type']) ? '' : ucwords($data['type']).' ').'Design'.(empty($data['geographic']) ? '' : ' in '.ucwords($data['geographic']));
+    $data['page_description'] = 'Need a '.(empty($data['niche']) ? '' : ucwords($data['niche']).' ').'logo, website or graphic design? HiretheWorld is the #1 solution for affordable '.$data['page_title'].'! Money back guarantee!';
     $this->load->view('includes/main', $data);
   }
 

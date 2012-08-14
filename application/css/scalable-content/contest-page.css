@@ -1,3 +1,7 @@
+body {
+  overflow-x:hidden;
+}
+
 #contest-page h1 {
   margin-top:20px;
 }
@@ -26,6 +30,38 @@
   text-align: left;
   font-size:150%;
   margin-bottom: 5px;
+}
+
+#contest-page #examples {
+  background: url('/application/images/Landing.jpg') center no-repeat;
+  height: 625px;
+  padding: 0 487px 0 487px;
+  margin: -70px -487px -60px -487px;
+}
+
+#contest-page #example-text {
+  margin-top:80px;
+}
+
+#contest-page #example-text h2 {
+  font-size: 300%;
+  margin-top: 0;
+  line-height: 40px
+}
+
+#contest-page #example-text p {
+  font-size: 150%;
+  padding: 0 25px;
+  margin: -10px 0 0 0;
+  height:55px;
+}
+
+#contest-page #example-text .v-divider {
+  margin-top:10px;
+}
+
+#contest-page #example-text .yellow {
+  color:#f1ac02;
 }
 
 #contest-page .as-featured-in h4 {

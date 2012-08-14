@@ -21,19 +21,34 @@
         <?= zenhelp('name', 'This name will appear in the title of your contest.') ?>
         <?= form_input( array('id'=>'organization_name','name'=>'organization_name', 'class'=>'required project_field jesusbig', 'maxlength'=>50), $project->organization_name ); ?>
       </div>
+
+      <div class="append-bottom span-13 append-10">
+        <?= form_label('What Industry is your organization in?', 'industries') ?>
+        <?= zenhelp('industries', ' Chose one or more industry or business areas. This helps designers find your contest - and points them in the right direction when designing.') ?>
+        <? $project_industries = extract_subelements_from_array($project->industries(), 'niche_name') ?>
+        <?= form_hidden('project_industries', json_encode($project_industries)) ?>
+        <? $industries = extract_subelements_from_array($industries, 'niche_name') ?>
+        <? $industries = array_unique(array_merge($industries, $project_industries)) ?>
+        <select id="industries" class="industries-dropdown" multiple="multiple" name="industries[]" data-placeholder="Chose any that apply, to guide designers" style="width:420px">
+          <? foreach($industries as $industry) : ?>
+            <option value="<?= $industry ?>" <?= ( in_array($industry, $project_industries) ) ? 'selected' : '' ?> ><?= $industry ?></option>
+          <? endforeach ?>
+        </select>
+      </div>
+
       <div class="append-bottom span-13 append-10">
         <? $org_desc = $project->question( 'organization_description' ); ?>
         <?= form_label( $org_desc->question_text, $org_desc->id ); ?>
         <?= zenhelp('organization', 'A thorough description will give your designers the best chance of creating something that fits your expectations.') ?>
         <?= form_textarea( array('name'=>'question_'.$org_desc->id,'id'=>$org_desc->id, 'class'=>'required contest_question jesusbig','value'=>$project->getAnswer( $org_desc->id ), 'maxlength'=>$org_desc->max_length) ); ?>
       </div>
+
       <? if( strtolower( $project_type->name ) == 'web page'): ?>
         <div class="append-bottom span-13 append-10">
           <? $ex_web = $project->question( 'existing_website' ); ?>
           <?= form_label( $ex_web->question_text, $ex_web->id ); ?>
           <?= form_input( array('name'=>'question_'.$ex_web->id,'id'=>$ex_web->id, 'class'=>'project_field contest_question jesusbig','value'=>$project->getAnswer( $ex_web->id ), 'maxlength'=>$ex_web->max_length) ) ?>
         </div>
-        <hr />
       <? endif ?>
       <? if ( strtolower( $project_type->name ) == 'logo' ): ?>
       <div class="logo-style span-24 append-bottom">
@@ -69,8 +84,8 @@
           <? endforeach ?>
         </div>
       </div>
-      <hr/>
       <? endif ?>
+      <hr />
       <div class="span-18 append-13 values append-bottom">
         <h3> What values should your <?= strtolower( $project_type->name ) ?> communicate </h3>
         <?= zenhelp('values', 'Click and drag the sliders to indicate what values you\'d like in your design.') ?>

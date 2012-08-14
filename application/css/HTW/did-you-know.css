@@ -1,0 +1,100 @@
+/*****************************
+*
+* Did you know section
+*
+*****************************/
+
+/* Major Header */
+.did-you-know h2 {
+  color: #000;
+  font-size: 24px;
+  margin-bottom: 0;
+  text-align: left;
+}
+/* Minor header */
+.did-you-know h3{
+  color: #000;
+  margin-top: 0;
+}
+
+/* Font rules for whole section */
+.did-you-know div {
+  font-size: 22px;
+  font-weight: bold;
+}
+/* Links for section, though in practice only the bottom links */
+.did-you-know a {
+  color: #0978be;
+  font-weight: bold;
+  text-decoration: none;
+  display: inline-block;
+}
+.did-you-know a:hover {
+  text-decoration: underline;
+}
+
+/* table rules for Did you know previews */
+.did-you-know td {
+  text-align: center;
+  display: inline-block;
+  padding: 0;
+  margin-right: 7px;
+  margin-bottom: 15px;
+}
+.did-you-know table,
+.did-you-know .bottom td,
+#how-it-works-projects-employers .did-you-know tr.bottom table.examples-table td {
+  margin-bottom: 0;
+}
+#how-it-works-projects-employers .did-you-know tr.bottom td {
+  margin-top: 25px;
+}
+#how-it-works-projects-employers .did-you-know tr.bottom table.examples-table td {
+  margin-top: 0;
+}
+.did-you-know table.examples-table td,
+.did-you-know table.examples-table td a {
+  display: inline-block;
+  width: 100%;
+  height: 31.5px;
+  padding: 0;
+  margin: 0;
+}
+.did-you-know table.examples-table td a {
+  padding-top: 7px;
+  padding-left: 5px;
+  text-align: left;
+  font-weight: normal;
+  color: #000;
+}
+.did-you-know table tbody tr.bottom td {
+  background-color: transparent;
+}
+.did-you-know table.examples-table tbody tr:nth-child(2n) td,
+.did-you-know table.examples-table tbody tr.even td {
+    background-color: #E5ECF9;
+}
+
+/* Table cell container link. This defines explicit width and height in case the image isn't there, so that the design isn't ruined */
+.did-you-know table a.container-block {
+  padding: 0;
+  background: #FFF;
+  height: 230px;
+  width: 305px;
+  border: 1px black solid;
+}
+/* Link text rules and background */
+.did-you-know table a.container-block b {
+  font-size: 22px;
+  background: #38302F url('/application/images/nav-bg.png') repeat-x;
+  display: block;
+  padding: 4px 0;
+  color: #fff;
+}
+/* Link image */
+.did-you-know table a.container-block img {
+  vertical-align: bottom;
+}
+.did-you-know table a.container-block:hover {
+  text-decoration: none;
+}
