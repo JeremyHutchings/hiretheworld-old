@@ -307,10 +307,10 @@ class VT_Contest extends BaseProject
         $ci->load->model('pitch');
         $status = $ci->pitch->statusId($status);
       }
-      return $this->db->get_where('vt_pitches', array('contest_id'=>$this->id, 'status'=>$status))->num_rows;
+      return $this->db->get_where('vt_pitches', array('contest_id'=>$this->id, 'status'=>$status))->num_rows();
     }
     else
-      return $this->db->get_where('vt_pitches', array('contest_id'=>$this->id))->num_rows;
+      return $this->db->get_where('vt_pitches', array('contest_id'=>$this->id))->num_rows();
   }
 
   public function status( $code )
@@ -634,7 +634,7 @@ class VT_Contest extends BaseProject
         ->join('vt_entries', 'vt_entries.id=vt_entries_bonuses.entry_id')
         ->where( array('vt_entries.contest_id'=>$this->id, 'vt_entries_bonuses.date'=>$date) )
         ->get('vt_entries_bonuses')
-        ->num_rows >= 1;
+        ->num_rows() >= 1;
   }
 
   public function pitches()
@@ -705,7 +705,7 @@ class VT_Contest extends BaseProject
         ->where( array('contest_id'=>$this->id, 'status'=>$ci->$index->statusId('approved')) )
         ->group_by('user_id')
         ->get('vt_entries')
-        ->num_rows;
+        ->num_rows();
     }
     return intval($this->$index);
   }
@@ -718,12 +718,12 @@ class VT_Contest extends BaseProject
       {
         if ( in_array($tone_id, $tones) )
         {
-          if ( ! $this->db->get_where('vt_contests_tones', array('contest_id'=>$this->id, 'tone_id'=>$tone_id))->num_rows )
+          if ( ! $this->db->get_where('vt_contests_tones', array('contest_id'=>$this->id, 'tone_id'=>$tone_id))->num_rows() )
             $this->db->insert('vt_contests_tones', array('contest_id'=>$this->id, 'tone_id'=>$tone_id));
         }
         else
         {
-          if ( $this->db->get_where('vt_contests_tones', array('contest_id'=>$this->id, 'tone_id'=>$tone_id))->num_rows )
+          if ( $this->db->get_where('vt_contests_tones', array('contest_id'=>$this->id, 'tone_id'=>$tone_id))->num_rows() )
             $this->db->delete('vt_contests_tones', array('contest_id'=>$this->id, 'tone_id'=>$tone_id));
         }
       }
@@ -863,7 +863,7 @@ class VT_Contest extends BaseProject
                        ->where('user_agent is not null', NULL)
                        ->group_by('date')
                        ->get('vt_contests_shares');
-    if($result->num_rows > 0)
+    if($result->num_rows() > 0)
     {
       return $result->row()->clicks;
     }
@@ -1431,7 +1431,7 @@ class VT_Contest extends BaseProject
 
   public function validIdentifier($identifier, $id)
   {
-    return $this->db->get_where('vt_entries', array('contest_id'=>$id, 'identifier'=>$identifier))->num_rows;
+    return $this->db->get_where('vt_entries', array('contest_id'=>$id, 'identifier'=>$identifier))->num_rows();
   }
 
   /**

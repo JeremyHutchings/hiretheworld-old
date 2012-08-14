@@ -511,7 +511,7 @@ class HTW_User extends BaseModel
       $site_id = config_item("sites")->$site;
     }
 
-    return $this->db->from('code_of_conduct')->where('user_id', $this->id)->where('site', $site_id)->get()->num_rows == 1;
+    return $this->db->from('code_of_conduct')->where('user_id', $this->id)->where('site', $site_id)->get()->num_rows() == 1;
   }
 
   /**
@@ -4052,7 +4052,7 @@ class HTW_User extends BaseModel
    */
   public function checkEmailExists($email)
   {
-    return $this->db->get_where('users', array('email_address'=>$email))->num_rows > 0;
+    return $this->db->get_where('users', array('email_address'=>$email))->num_rows() > 0;
   }
 
   /**
@@ -4257,7 +4257,7 @@ class HTW_User extends BaseModel
         $inviter = (int)$this->input->cookie('referral');
         if($inviter)
         {
-          if($this->db->where('id', $inviter)->get('users')->num_rows > 0)
+          if($this->db->where('id', $inviter)->get('users')->num_rows() > 0)
           {
             $this->db->query('INSERT IGNORE INTO users_referral_connections (inviter_id, invitee_id, created) VALUES('.$inviter.', '.$this->id.', NOW())');
 
@@ -4300,7 +4300,7 @@ class HTW_User extends BaseModel
 
   public function hasHeardSource()
   {
-    return $this->db->where('user_id', $this->id)->get('users_heard_about_us')->num_rows > 0;
+    return $this->db->where('user_id', $this->id)->get('users_heard_about_us')->num_rows() > 0;
   }
 
   /**
@@ -4325,7 +4325,7 @@ class HTW_User extends BaseModel
   public function saveHeardSource($source_id,  $description)
   {
     // Make sure we have max one row per user
-    if ( $this->db->where('user_id', $this->id)->get('users_heard_about_us')->num_rows == 0 )
+    if ( $this->db->where('user_id', $this->id)->get('users_heard_about_us')->num_rows() == 0 )
       $this->db->insert('users_heard_about_us', array('user_id'=>$this->id, 'heard_id'=>$source_id, 'description'=>$description ) );
       }
 

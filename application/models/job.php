@@ -1743,7 +1743,7 @@ class Job extends BaseProject
     else
     {
       $budgetType = $this->budgetType();
-      return $this->db->where('feature_id', $feature['id'])->where('budget_type_id', $budgetType['id'])->where('default', 1)->get('job_budget_types_features')->num_rows == 1;
+      return $this->db->where('feature_id', $feature['id'])->where('budget_type_id', $budgetType['id'])->where('default', 1)->get('job_budget_types_features')->num_rows() == 1;
     }
     return false;
   }

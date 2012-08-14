@@ -157,7 +157,7 @@ class PromoCode extends BaseModel
 
     $current_promo_code = $this->db->from('users_promo_codes')->where($conditions)->get();
 
-    if( $current_promo_code->num_rows == 0 )
+    if( $current_promo_code->num_rows() == 0 )
     {
       $conditions['user_id'] = $user_id;
       $this->db->insert('users_promo_codes', $conditions);

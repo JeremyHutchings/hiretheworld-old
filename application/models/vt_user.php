@@ -65,12 +65,12 @@ class VT_User extends HTW_User
   public function hasJoined($contest)
   {
     ( is_numeric($contest) )? $contest_id = $contest : $contest_id = $contest->id;
-    return $this->db->where( array('contest_id'=>$contest_id, 'user_id'=>$this->id) )->get('vt_contests_participants')->num_rows == 1;
+    return $this->db->where( array('contest_id'=>$contest_id, 'user_id'=>$this->id) )->get('vt_contests_participants')->num_rows() == 1;
   }
 
   public function hasShared($contest)
   {
-    return $this->db->where( array('contest_id'=>$contest->id, 'user_id'=>$this->id) )->limit(1)->get('vt_contests_shares')->num_rows >= 1;
+    return $this->db->where( array('contest_id'=>$contest->id, 'user_id'=>$this->id) )->limit(1)->get('vt_contests_shares')->num_rows() >= 1;
   }
 
   public function saveShareRank($contest_id, $rank, $date)
@@ -127,10 +127,10 @@ class VT_User extends HTW_User
     {
       $array = vt_contest::$_STATUSES;
       $status = array_search('draft', $array);
-      return $this->db->get_where('vt_contests', array('user_id'=>$this->id, 'contest_type'=>$type, 'status'=>$status))->num_rows;
+      return $this->db->get_where('vt_contests', array('user_id'=>$this->id, 'contest_type'=>$type, 'status'=>$status))->num_rows();
     }
     else
-      return $this->db->get_where('vt_contests', array('user_id'=>$this->id, 'contest_type'=>$type))->num_rows;
+      return $this->db->get_where('vt_contests', array('user_id'=>$this->id, 'contest_type'=>$type))->num_rows();
   }
 
   function contest($type, $status = 'draft')
@@ -145,8 +145,8 @@ class VT_User extends HTW_User
       return $this->db->get_where('vt_contests', array('user_id'=>$this->id, 'contest_type'=>$type))->row();
   }
 
-	public function validateChild()
-	{
+  public function validateChild()
+  {
     $valid = true;
     if( !$this->_ov->is_natural_no_zero( $this->user_id ) )
     {
@@ -159,5 +159,5 @@ class VT_User extends HTW_User
       $valid = false;
     }
     return $valid;
-	}
+  }
 }

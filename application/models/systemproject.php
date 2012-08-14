@@ -643,6 +643,8 @@ class SystemProject extends BaseModel
 
     $this->db->select('COUNT(*) AS num_rows, ABS(TIMESTAMPDIFF(SECOND, project_date, NOW())) AS project_tsdiff');
 
+    // this should actually be the num_rows property (and not the
+    // num_rows() function
     return (int)$this->db->get()->row()->num_rows;
   }
 

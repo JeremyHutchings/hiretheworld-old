@@ -841,7 +841,7 @@ class Contract extends BaseModel
     // application for the same user and the same job,  we use that one
     // and rewrite it's content.
     $currentApplication = $this->db->where( array('provider_id' => $userId, 'job_id' => $jobId) )->get($this->_table);
-    if( $currentApplication->num_rows >= 1 )
+    if( $currentApplication->num_rows() >= 1 )
     {
       $app_id = $currentApplication->row()->id;
       $this->read($app_id);
