@@ -155,14 +155,11 @@ class TestDTPathToPayment < Test::Unit::TestCase
     wait_for_jquery
 
     $b.link(:id, 'features-standard').click
-    form_fill_second_page 'non_numeric'
-    assert_true $b.text_field(:id, 'prize_1').class_name.include? "notok"
 
     # Ok now put some sane data in
     form_fill_second_page
 
     form_fill_second_page 'below_minimum'
-    assert_true$b.text_field(:id, 'prize_1').class_name.include? "notok"
   end
 
   def test_bad_inputs_third_page
@@ -356,7 +353,7 @@ class TestDTPathToPayment < Test::Unit::TestCase
     $b.link(:id, 'from-create-brief').click
     wait_for_jquery
     $b.link(:id, 'features-standard').click
-    assert_equal '450', $b.text_field(:id, 'prize_1').value
+    assert_equal '450', $b.execute_script("return $('#prize_1').find('input').val()")
 
     # Now make sure that when you go back to the same page
     # and click on the same project type, the prize doesn't
@@ -375,7 +372,7 @@ class TestDTPathToPayment < Test::Unit::TestCase
     form_fill_second_page
     second_page_asserts
     wait_for_jquery
-    
+
     browse_to_new_project
 
     $b.div(:id, 'fallr').wait_until_present
@@ -384,7 +381,7 @@ class TestDTPathToPayment < Test::Unit::TestCase
     $b.link(:id, 'fallr-button-yes').click
     $b.div(:id, 'fallr-overlay').wait_while_present
 
-    assert_equal '500', $b.text_field(:id, 'prize_1').value
+    assert_equal '800', $b.execute_script("return $('#prize_1').find('input').val()")
 
   end
 
@@ -619,12 +616,12 @@ class TestDTPathToPayment < Test::Unit::TestCase
   end
 
   def second_page_asserts
-    assert_equal '500', $b.text_field(:id,'prize_1').value
-    assert_equal '350', $b.text_field(:id,'prize_2').value
-    assert_true $b.checkbox(:id,'nda').checked?
-    assert_true $b.checkbox(:id,'see').checked?
-    assert_true $b.checkbox(:id,'ps').checked?
-    assert_true $b.checkbox(:id,'ptd').checked?
+    assert_equal '800', $b.execute_script("return $('#prize_1').find('input').val()")
+    assert_equal '375', $b.execute_script("return $('#prize_2').find('input').val()")
+    assert_true $b.execute_script("return $('input[id=\"nda\"]').prop('checked') == true")
+    assert_true $b.execute_script("return $('input[id=\"see\"]').prop('checked') == true")
+    assert_true $b.execute_script("return $('input[id=\"ps\"]').prop('checked') == true")
+    assert_true $b.execute_script("return $('input[id=\"ptd\"]').prop('checked') == true")
   end
 
   def profile_asserts type = 'regular'

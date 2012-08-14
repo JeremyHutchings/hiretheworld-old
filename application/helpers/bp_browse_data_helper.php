@@ -52,6 +52,35 @@
         ),
       );
 
+    // standard percents
+    $std_percent =
+      array(
+        '0.01' => array(
+          'label' => '1%',
+          'data'  => array(100 => 100)
+        ),
+        '0.02' => array(
+          'label' => '2%',
+          'data'  => array(50 => 50)
+        ),
+        '0.05' => array(
+          'label' => '5%',
+          'data'  => array(20 => 20)
+        ),
+        '0.10' => array(
+          'label' => '10%',
+          'data'  => array(10 => 10)
+        ),
+        '0.142857' => array(
+          'label' => '14% (100/7)',
+          'data'  => array(7 => 7)
+        ),
+        '0.07142857' => array(
+          'label' => '7% (100/14)',
+          'data'  => array(14 => 14)
+        ),
+      );
+
     // define bp browse data definitions
 
     // bp_user_stats
@@ -111,9 +140,87 @@
       array(
         'label' => 'freelancer stats: number of entries per winning entry',
         'desc'  => 'number of users / number of entries per winning entry',
-        'table' => 'bp_freelancer_stats',
+        'table' => array(
+          'table' => 'bp_project_time_to_entry',
+          'normalize' => 'project_id',
+        ),
         'field' => 'entries_per_winner',
         'data'  => $std_count,
+      );
+
+    $bp_data[] =
+      array(
+        'label' => 'project stats: time to entry',
+        'desc'  => 'number of entries / time to entry',
+        'table' => 'bp_project_time_to_entry',
+        'field' => 'time_to_entry',
+        'data'  => $std_atdf,
+      );
+
+    $bp_data[] =
+      array(
+        'label' => 'project stats: time to entry (skip entries without timestamp)',
+        'desc'  => 'number of entries / time to entry',
+        'table' => array(
+          'table' => 'bp_project_time_to_entry',
+          'filter' => array('percent_time_to_entry <' => 1),
+          'normalize' => 'project_id',
+        ),
+        'field' => 'time_to_entry',
+        'data'  => $std_atdf,
+      );
+
+    $bp_data[] =
+      array(
+        'label' => 'project stats: percent time to entry (skip entries without timestamp)',
+        'desc'  => 'number of entries / percent time to entry',
+        'table' => array(
+          'table' => 'bp_project_time_to_entry',
+          'filter' => array('percent_time_to_entry <' => 1),
+          'normalize' => 'project_id',
+        ),
+        'field' => 'percent_time_to_entry',
+        'data'  => $std_percent,
+        'offset' => 0,
+      );
+
+    $bp_data[] =
+      array(
+        'label' => 'project stats: time to designer',
+        'desc'  => 'number of designers / time to first entry',
+        'table' => array(
+          'table' => 'bp_project_time_to_designer',
+          'normalize' => 'project_id',
+        ),
+        'field' => 'time_to_entry',
+        'data'  => $std_atdf,
+      );
+
+    $bp_data[] =
+      array(
+        'label' => 'project stats: time to designer (skip entries without timestamp)',
+        'desc'  => 'number of designers / time to first entry',
+        'table' => array(
+          'table' => 'bp_project_time_to_designer',
+          'filter' => array('percent_time_to_entry <' => 1),
+          'normalize' => 'project_id',
+        ),
+        'field' => 'time_to_entry',
+        'data'  => $std_atdf,
+      );
+
+    $bp_data[] =
+      array(
+        'label' => 'project stats: percent time to designer (skip entries without timestamp)',
+        'desc'  => 'number of designers / percent time to first entry',
+        'table' => array(
+          'table' => 'bp_project_time_to_designer',
+          'filter' => array('percent_time_to_entry <' => 1),
+          'normalize' => 'project_id',
+        ),
+        'field' => 'percent_time_to_entry',
+        'data'  => $std_percent,
+        'offset' => 0,
       );
 
     return $bp_data;
