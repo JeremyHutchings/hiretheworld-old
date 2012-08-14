@@ -12,9 +12,9 @@
             <div class="price-465"></div>
             <a id="33" class="web-design container-block" href="<?= site_url('designtourney/projects/new/?pti=33&step=2', true) ?>"><b>Website Design</b><img src="/mkt/images/how-it-works/did-you-know/did-you-know-web.png" /></a>
           </td>
-          <td id="stationery-design" class="last">
+          <td id="business-card-design" class="last">
             <div class="price-265"></div>
-            <a id="13" class="other-design container-block" href="<?= site_url('designtourney/projects/new/?pti=13&step=2', true) ?>"><b>Stationery Design</b><img src="/mkt/images/how-it-works/did-you-know/did-you-know-stationery.png" /></a>
+            <a id="13" class="other-design container-block" href="<?= site_url('designtourney/projects/new/?pti=13&step=2', true) ?>"><b>Business Card Design</b><img src="/mkt/images/how-it-works/did-you-know/did-you-know-stationery.png" /></a>
           </td>
         </tr>
         <tr>

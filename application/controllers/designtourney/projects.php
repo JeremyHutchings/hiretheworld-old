@@ -222,12 +222,12 @@ class Projects extends CI_Controller {
         $free_features = array();
         foreach( $this->project->features('existing') as $feature )
         {
-          if( $this->input->post('feature') and in_array($feature['id'], $this->input->post('feature')) )
+          if( $this->input->post('features') and in_array($feature['id'], $this->input->post('features')) )
             $free_features[] = $feature['id'];
         }
         foreach( $this->project->features('not-existing') as $feature )
         {
-          if( $this->input->post('feature') and in_array($feature['id'], $this->input->post('feature')) )
+          if( $this->input->post('features') and in_array($feature['id'], $this->input->post('features')) )
             $paid_features[] = $feature['id'];
         }
         $budgetType = (object)$this->project->budgetType();
@@ -813,7 +813,11 @@ class Projects extends CI_Controller {
         $data['page_description'] = 'Number of entries: ' . $this->project->numberOfEntries() . '. Contest type: ' . $this->project->projectType()->_html->name . '. Entries page '.$page_number . '. Description: ' . $this->project->_html->public_description;
         set_OG_data($this->project, $data);
 
-        $data['keywords'] = $this->db->or_where(array('c1' => $this->project->id, 'c2' => $this->project->id, 'c3' => $this->project->id, 'c4' => $this->project->id, 'c5' => $this->project->id, 'b1' => $this->project->id, 'b2' => $this->project->id, 'b3' => $this->project->id, 'b4' => $this->project->id, 'b5' => $this->project->id))->limit(20)->get('seo_contest')->result();
+        $keywords = $this->db->or_where(array('c1' => $this->project->id, 'c2' => $this->project->id, 'c3' => $this->project->id, 'c4' => $this->project->id, 'c5' => $this->project->id))->limit(20)->get('seo_contest')->result();
+        if(count($keywords) < 20)
+          $keywords = array_merge($keywords, $this->db->or_where(array('b1' => $this->project->id, 'b2' => $this->project->id, 'b3' => $this->project->id, 'b4' => $this->project->id, 'b5' => $this->project->id))->limit(20 - count($keywords))->get('seo_contest')->result());
+        $data['keywords'] = $keywords;
+        $data['more_keywords'] = site_url('design-contests/related/'.$this->project->id.'/1');
 
         if(!$this->project->ended())
         {
@@ -2056,191 +2060,9 @@ class Projects extends CI_Controller {
     $this->load->view('projects/budget_box', $data);
   }
 
-  /*
-  * This function is only used for the PPC
-  * Landing page. It displays the pricing
-  * page as the first step
-  */
-  public function newProjectPPC( $id = null )
-  {
-    $this->load->helper( array('encoding', 'form', 'cookie') );
-    $this->load->model('file');
-    $this->load->model('country');
-    $this->load->model('province');
-    $this->load->model('category');
-    $this->load->model('paymentmethod');
-
-    if( is_numeric( $id ) )
-      $this->project->read( $id );
-    if( $this->project->exists() and !$this->project->isDeleted() and !$this->input->get('step') )
-    {
-      redirect( 'designtourney/projects/new/'.$this->project->id.'/?pti='.$this->project->project_type_id.'&step=2', true );
-      exit;
-    }
-    elseif ($this->project->isDeleted())
-    {
-      redirect(site_url('designtourney/projects/new/?clear_old_contest=1', true));
-      exit;
-    }
-
-    if( !$this->project->exists() and !$this->input->get('clear_old_contest') and $this->input->cookie('htw_design_contest') and $contest_cookie = pre_ci_decode_decrypt_object( $this->input->cookie('htw_design_contest') ) )
-    {
-      $this->project->read( $contest_cookie->id );
-
-      // If the project exists and it's published then let's just
-      // delete the cookie
-      if( $this->project->exists() and ( $this->project->published() or $this->project->isDeleted() ) )
-      {
-        redirect('designtourney/projects/new/?clear_old_contest=1');
-        exit;
-      }
-      if( $this->project->exists() and !$this->project->isDeleted() and !$this->input->get('step') )
-      {
-        $link = '';
-        if( $contest_cookie->step <= 2 or !isset( $contest_cookie->step ) )
-          $link = site_url('designtourney/projects/new/?pti='.$this->project->project_type_id.'&step=2', true);
-        elseif( $contest_cookie->step == 3 )
-          $link = site_url('designtourney/projects/new/?pti='.$this->project->project_type_id.'&step=3', true);
-        elseif( $contest_cookie->step == 4 )
-          $link = site_url('designtourney/projects/new/?pti='.$this->project->project_type_id.'&step=4', true);
-
-        $message = "<strong>We've saved the last project description you were working on. Would you like to continue editing it?</strong>";
-        $buttons = json_encode
-        (
-          array
-          (
-            'no' => array('text' => 'No thanks!', 'onclick' => 'window.location="'.site_url('designtourney/projects/new/?clear_old_contest=1', true).'"'),
-            'yes' => array('text' => 'YES, that\'s awesome!', 'onclick' => 'window.location="'.$link.'"')
-          )
-        );
-        $this->session->set_fallr('info', $message, $buttons);
-      }
-    }
-
-    if( $this->input->get('pti') and $this->project->project_type_id != $this->input->get('pti') )
-    {
-      // If this is the first time and we don't have a project
-      // then we should create a default one
-      if( !$this->project->exists() )
-      {
-        $this->project->saved = dbtime();
-        $this->project->project_type_id = $this->input->get('pti');
-        $this->project->initializeProject( $this->project->project_type_id );
-        $this->project->budget_type_id = $this->project->budgetType('standard')->id;
-        $this->project->length = $this->project->budgetType('standard')->max_length;
-        $this->project->name = project::$_GENERATED_TITLES[ mt_rand(1, 5) ];
-        $this->project->changeStatus(project::$_STATUS['Draft']);
-        $this->project->savePrizes( array( round($this->project->budgetType('standard')->prize_multiplier * $this->project->minimumPrize()) ) );
-        $budgetType = $this->project->budgetType();
-        $this->project->saveFeatures( null, $budgetType['features'] );
-      }
-      $this->project->project_type_id = $this->input->get('pti');
-      $this->project->name = project::$_GENERATED_TITLES[ mt_rand(1, 5) ];
-      $this->project->save();
-      $budgetType = $this->project->budgetType( 'standard' );
-      $this->project->savePrizes( array( round($budgetType->prize_multiplier * $this->project->minimumPrize()) ) );
-      $this->project->saveFeatures( null, $budgetType->features );
-    }
-    $this->project->initializeProject( $this->project->project_type_id, $this->project->budget_type_id );
-
-    $contest_cookie_name = 'htw_design_contest';
-
-    if( $this->input->get('clear_old_contest') )
-      $contest_cookie_expire = 0;
-    else
-      $contest_cookie_expire = 5 * 365 * 24 * 60 * 60;
-
-    $cookie_object = new stdClass();
-    $cookie_object->id = $this->project->id;
-
-    if( $this->input->get('step') )
-      $cookie_object->step = $this->input->get('step');
-    elseif( isset( $contest_cookie ) and $contest_cookie !== false )
-      $cookie_object->step = $contest_cookie->step;
-    else
-      $cookie_object->step = 2;
-
-    $contest_cookie = pre_ci_encode_encrypt_object( $cookie_object );
-    setcookie($contest_cookie_name, $contest_cookie, time() + $contest_cookie_expire, '/');
-
-    if( $this->input->get('clear_old_contest') )
-    {
-      redirect('designtourney/projects/new');
-      exit;
-    }
-
-    $data['industries'] = $this->db->where('niche_type', 1)->order_by('niche_name')->get('mkt_metadata_niches')->result();
-    $data['project'] = $this->project;
-    $data['paymentMethodObject'] = $this->paymentmethod;
-    $data['fileObj'] = $this->file;
-    $data['categoryObject'] = $this->category;
-    $data['categories'] = $this->category->all(category::$_TYPES['dt_project']);
-    $data['project_type'] = $this->project->projectType();
-    $data['view'] = 'projects/new-ppc';
-    $data['styles'] = $this->getStyles();
-    $data['assets'] = get_assets('projects/newProjectPPC');
-    $data['page_title'] = 'Start a New Contest';
-    $data['page_description'] = 'Start a new design project. You can choose from a variety of categories such as logo design, website design, stationery design, T-shirt design and many more.';
-
-    $step = $this->input->get('step');
-
-// stopping ab test
- /*   if( $step == null || $step == 1 || $step == 2 ) {
-      // Put the google conversion code in.
-      $this->session->set_flashdata('head_top_code', self::getConversionCode('home-to-start-a-contest'));
-    }
-*/
-    if( $step == 2 )
-    {
-      $data['mandatoryQuestions'] = $this->project->questions('mandatory');
-      $data['optionalQuestions'] = $this->project->questions('optional');
-      $data['sliderQuestions'] = $this->project->questions( false, 'slider' );
-      $data['paymentMethodObject'] = $this->paymentmethod;
-    }
-
-    if( $step == 4 )
-    {
-      if( !$this->project->exists() )
-      {
-        redirect('home');
-        exit;
-      }
-
-      // #3333 reverted
-      $data['countries'] = prepare_for_dropdown( $this->country->all('object', array('name'=>'ASC')), 'name', 'code' );
-      $data['months'] = prepare_for_dropdown(paymentMethod::$_MONTHS);
-      $data['years'] = payment_years();
-
-      if( $this->auth_user->loggedIn() )
-      {
-        $this->load->model('ledger');
-        $balance_credit = Ledger::userBalance($this->auth_user->id);
-        if ( $balance_credit <= 0 )
-          $balance_credit = 0; // if balance_credit is over 0, that means there are credits to be applied.
-      }
-      else
-        $balance_credit = 0;
-
-      if( ENVIRONMENT == 'production' )
-        create_conversion_cookie( $this->project );
-
-      $data['balance_credit'] = $balance_credit;
-      $data['amount'] = $this->project->amount();
-      $custom['amount'] = $data['amount'];
-      $data['custom'] = json_encode( $custom );
-    }
-    $this->load->view('includes/main', $data);
-  }
 
   public function newProject( $id = null )
   {
-    // If this needs to be handled by the newProjectPPC function
-    // Just call that function from here
-    if( $this->input->get('ppc') )
-    {
-      self::newProjectPPC($id);
-      return;
-    }
     $this->load->helper( array('encoding', 'form', 'cookie') );
     $this->load->model('file');
     $this->load->model('country');

@@ -115,8 +115,57 @@ function reCalculate()
   });
 }
 
+
+function addSlider(el)
+{
+  var min = parseInt($(el).attr('minval'));
+  var val = parseInt($(el).attr('value'));
+
+  $(el).slider(
+  {
+    range: 'min',
+    value: val,
+    step: 25,
+    min: min,
+    max: 5000,
+    slide: function(event, ui)
+    {
+      var value = ui.value;
+      $(this).siblings('.prize-value').html(moneyFormat(value, true));
+      $(this).siblings('input').val(value);
+
+    },
+    change: function()
+    {
+      reCalculate();
+    }
+  });
+
+  // Add the remove button qtip
+  $(el).siblings('.remove-prize-btn').qtip(
+  {
+    content: 'Click to remove Prize',
+    style:
+    {
+      classes: 'ui-tooltip-rounded ui-tooltip-htw-red'
+    },
+    position:
+    {
+      my: 'left center',
+      at: 'right center'
+    }
+  });
+}
+
 $(function()
 {
+
+  $('.prize-slider').each(function()
+  {
+    addSlider($(this));
+  });
+
+
   $('.add-btn').click(function(ev)
   {
     ev.preventDefault();
@@ -124,15 +173,15 @@ $(function()
     if( $(this).hasClass('added') && !$(this).hasClass('disabled') )
     {
       removeAddon($(this));
-      if( $(this).parents('.addon-box').attr('id') == 'nda' )
-        removeAddon($('#see').find('.add-btn'));
+      if( $(this).parents('.addon-box').attr('id') == 'nda-box' )
+        removeAddon($('#see-box').find('.add-btn'));
     }
     else if( !$(this).hasClass('disabled') )
     {
       addAddon($(this), false);
 
-      if( $(this).parents('.addon-box').attr('id') == 'nda' )
-        addAddon($('#see').find('.add-btn'), true);
+      if( $(this).parents('.addon-box').attr('id') == 'nda-box' )
+        addAddon($('#see-box').find('.add-btn'), true);
     }
 
     reCalculate();
@@ -165,30 +214,36 @@ $(function()
       $('input[type="hidden"][name="feature_selected"]').val('1');
     $('form#addons-form').submit();
   });
+
   $('a#add-prizes').click(function(ev)
   {
     ev.preventDefault();
-    var new_prize = $('div.prize:last').clone();
-    var number_of_prizes = parseInt( $('div.prize').length + 1 );
-    $('input[type="text"]',new_prize).removeClass('required').attr('min','0');
-    $('label',new_prize).html('Prize '+ number_of_prizes);
-    $('input[type="text"]',new_prize)
-      .attr('name','prize['+number_of_prizes+']')
-      .attr('id', 'prize_' + number_of_prizes);
-    $('div.prize:last').after(new_prize);
-    $('div.hidden',new_prize).show();
 
-    addMinPrizeWarning('#prize_' + number_of_prizes);
+    var prize_count = parseInt( $('div.prize').length + 1 );
+    var new_prize = $(
+        '<div id="prize_' + prize_count + '" class="prize">' +
+          '<label for="prize_' + prize_count + '" class="span-3 clear bold">' + ordinal( prize_count ) + ' Place Prize</label>' +
+          '<div class="prize-slider value-slider span-5" maxval="5000" minval="0" value="0"></div>' +
+          '<div class="prize-value">' + moneyFormat(0, true) + '</div>' +
+          '<input type="hidden" name="prize['+prize_count+']" id="prize_'+prize_count+'" class="span-2 number">' +
+          '<div class="remove-prize-btn"></div>' +
+        '</div>');
+
+
+    $('#prizeList').append(new_prize);
+
+    addSlider($('.prize-slider', new_prize));
 
     reCalculate();
   });
 
-  $('a.remove-prize').live('click',function(ev)
+  $('.remove-prize-btn').live(
   {
-    ev.preventDefault();
-    $(this).closest('div.prize').remove();
-
-    reCalculate();
+    click: function()
+    {
+      $(this).parent().remove();
+      reCalculate();
+    }
   });
 
   $('.prize-box').live(
@@ -198,9 +253,6 @@ $(function()
       reCalculate();
     }
   });
-
-  //Setup Warning messages for prizes
-  setupPrizes();
 
   $('#pay-with-paypal').click(function(ev)
   {
@@ -255,43 +307,4 @@ $(function()
     $('#new-card').show();
     $('#payment_method_id_new').click();
   }
-})
-
-
-/* Setup Prize warnings on any additional prizes on the page */
-function setupPrizes()
-{
-  var prize_count = parseInt( $('div.prize').length + 1 );
-
-  //Loop through all the prize boxes except the first one.
-  for(var i=2; i<prize_count;i++)
-  {
-    //If the input box exists
-    if($('#prize_' + i).length)
-    {
-      addMinPrizeWarning('#prize_' + i);
-    }
-  }
-}
-
-function addMinPrizeWarning(elemName)
-{
-  $(elemName).keyup(function(ev)
-  {
-    var my_val = parseFloat($(this).val());
-    var prize_amount = parseFloat($('input[name="min_prize_amount"]').val());
-
-    if(my_val < prize_amount && my_val > 0 && my_val != '' )
-    {
-      if(typeof $(this).data('qtip') == 'undefined')
-      {
-        var amount = moneyFormat(prize_amount);
-        feedbackPlacement($('<span for="prize_' + i + '" ><p><strong>Reminder:</strong> Only prizes of ' + amount + ' and above will confer ownership of secondary designs.</p></span>'),$(this), 'reminder');
-      }
-    }
-    else
-    {
-      $(this).qtip('destroy');
-    }
-  });
-}
+});
