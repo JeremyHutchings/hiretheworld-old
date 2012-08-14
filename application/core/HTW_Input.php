@@ -19,7 +19,7 @@ class HTW_Input extends CI_Input {
    * @param  bool
    * @return string | array
    */
-  function post($index = '', $xss_clean = false)
+  function post($index = NULL, $xss_clean = false)
   {
     // Check if a field has been provided
     if ($index === NULL && ! empty($_POST))
