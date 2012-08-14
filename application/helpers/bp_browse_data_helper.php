@@ -75,6 +75,10 @@
           'label' => '14% (100/7)',
           'data'  => array(7 => 7)
         ),
+        '0.07142857' => array(
+          'label' => '7% (100/14)',
+          'data'  => array(14 => 14)
+        ),
       );
 
     // define bp browse data definitions
