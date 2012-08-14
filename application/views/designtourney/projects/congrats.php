@@ -1,17 +1,11 @@
 <div id="content">
   <div class="container">
-    <div id="page-title" class="container span-24">
-      <h1 itemprop="name"><?= $project->_html->name ?></h1>
-    </div>
-    <div class="container span-24 congrats">
+    <div class="container span-24 congrats prepend-top">
       <h2 class="title span-24">Congratulations <?= $this->auth_user->displayName(false) ?>!</h2>
       <p>
-        Lorem ipsum dolor sit amet, consectetur adipiscing elit. Curabitur
-        adipiscing mi vel quam pulvinar dapibus. Curabitur egestas suscipit sem,
-        quis eleifend libero rutrum vitae. Integer nec metus massa. Maecenas
-        mollis quam ullamcorper turpis faucibus et convallis risus volutpat.
-        Donec nibh eros, facilisis a eleifend at, elementum vitae quam. Suspendisse
-        potenti. Quisque congue urna eget turpis porta lobortis.
+        You just got yourself an awesome new <?= $project->type() ?>! If you enjoyed the process
+        and you or a friend needs something designed, use this code to take 10% off
+        the price of another contest!
       </p>
 
       <div class="center promo">
@@ -23,14 +17,12 @@
           </div>
         </div>
         <div class="code-note">
-          * Your promo code is valid until <strong><?= date('M/d/Y', strtotime($promo->expiry)) ?></strong>.
+          This code can be used multiple times, but it does expire on <strong><?= date('F d Y', strtotime($promo->expiry)) ?></strong>
+          so be sure to act fast!
         </div>
       </div>
 
-
-      <div class="divider">
-        <span>Examples</span>
-      </div>
+      <a href="<?= site_url('designtourney/projects/wrap-up/'.$this->project->id) ?>" class="action cnt-btn">Yes, I've saved my code</a>
 
       <? $ci = &get_instance() ?>
       <? $project_1 =  $ci->load->model_temp('project', true) ?>
@@ -62,7 +54,7 @@
       <? endforeach ?>
 
 
-      <a href="<?= site_url('designtourney/projects/wrap-up/'.$this->project->id) ?>" class="action silver cnt-btn">Continue to my files</a>
+
     </div>
   </div>
 </div>

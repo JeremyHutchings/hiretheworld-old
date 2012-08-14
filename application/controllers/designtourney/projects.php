@@ -1807,6 +1807,7 @@ class Projects extends CI_Controller {
 
     $this->checkType();
     $this->load->model('projectWinner', 'projectWinner', true);
+
     if( $this->auth_user->mustCompleteWrapUp($this->project) )
     {
       if( !$this->auth_user->hasCompleted('email') )
@@ -2025,9 +2026,13 @@ class Projects extends CI_Controller {
     $this->checkDeleted();
     $this->checkType();
 
+    error_log(date('Y-m-d H:i:s'));
+
+
     if( $this->auth_user->owns($this->project) )
     {
       $this->load->model('promocode', 'promoCode', true);
+      $this->load->helper('email');
 
       $global_id = $this->project->project_get_project_id();
 
@@ -2045,13 +2050,18 @@ class Projects extends CI_Controller {
 
         // Since this the first time we are generating the code
         // send them an email
-        $email_data['user'] = $this->project->owner();
-        $email_data['subject'] = 'Thank you for using HiretheWorld.com';
-        $email_data['view'] = 'emails/contest-congrats';
-        $email_data['project'] = $this->project;
-        $email_data['promo'] = $this->promoCode;
-        sendEmail($email_data);
+
       }
+
+      $email_data['user'] = $this->project->owner();
+      $email_data['recipients'] = $this->project->owner()->email_address;
+      $email_data['subject'] = 'Thank you for using HiretheWorld.com';
+      $email_data['project'] = $this->project;
+      $email_data['promo'] = $this->promoCode;
+      $email_data['from']['email_address'] = 'andrew@hiretheworld.com';
+      $email_data['from']['name'] = 'Andrew King';
+      $email_data['email_type'] = 0;
+      sendMassEmail('emails/contest-congrats', $email_data);
 
       $examples = $this->project->exampleWrapupProjects(3);
 
@@ -2063,6 +2073,7 @@ class Projects extends CI_Controller {
       $data['assets'] = get_assets('projects/congrats');
       $data['page_title'] = 'Congratulations!';
       $data['page_description'] = '';
+
       $this->load->view('includes/main', $data);
     }
     else
