@@ -11,7 +11,7 @@
     $current = 'contests-employers';
     include('mkt/static/includes/common-meta-tags.php');
   ?>
-    <link rel="stylesheet" type="text/css" href="<?=$css_path?>/how-it-works.css" />
+    <link rel="stylesheet" type="text/css" href="<?=$css_path?>/how-it-works-new.css" />
   </head>
 
   <body <?= $corp_microdata ?>>
@@ -22,6 +22,10 @@
       <? include('mkt/static/includes/how-it-works/process.php'); ?>
       <? include('mkt/static/includes/how-it-works/risk-free.php'); ?>
       <? include('mkt/static/includes/how-it-works/map.php'); ?>
+      <div class="span-24 center prepend-top">
+        <h2>Have Fun Watching <span class="yellow">Your Ideas</span> Come to Life!</h2>
+        <a href="<?= site_url('designtourney/projects/new') ?>" class="action large">Get Your Perfect Design Now!</a>
+      </div>
     </div>
     <? include('mkt/static/includes/footer.php'); ?>
     <? include('mkt/static/includes/how-it-works-includes.html'); ?>
