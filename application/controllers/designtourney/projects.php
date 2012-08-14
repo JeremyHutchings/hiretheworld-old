@@ -2050,18 +2050,16 @@ class Projects extends CI_Controller {
 
         // Since this the first time we are generating the code
         // send them an email
-
+        $email_data['user'] = $this->project->owner();
+        $email_data['recipients'] = $this->project->owner()->email_address;
+        $email_data['subject'] = 'Thank you for using HiretheWorld.com';
+        $email_data['project'] = $this->project;
+        $email_data['promo'] = $this->promoCode;
+        $email_data['from']['email_address'] = 'andrew@hiretheworld.com';
+        $email_data['from']['name'] = 'Andrew King';
+        $email_data['email_type'] = 0;
+        sendMassEmail('emails/contest-congrats', $email_data);
       }
-
-      $email_data['user'] = $this->project->owner();
-      $email_data['recipients'] = $this->project->owner()->email_address;
-      $email_data['subject'] = 'Thank you for using HiretheWorld.com';
-      $email_data['project'] = $this->project;
-      $email_data['promo'] = $this->promoCode;
-      $email_data['from']['email_address'] = 'andrew@hiretheworld.com';
-      $email_data['from']['name'] = 'Andrew King';
-      $email_data['email_type'] = 0;
-      sendMassEmail('emails/contest-congrats', $email_data);
 
       $examples = $this->project->exampleWrapupProjects(3);
 

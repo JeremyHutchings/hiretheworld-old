@@ -156,7 +156,7 @@ function get_assets($path)
       $assets['category'] = 'projects';
       break;
     case 'projects/congrats':
-      $assets['style_sheets'] = array('HTW/tooltip.css', 'HTW/headers.css', 'designtourney/congrats.css', 'HTW/icons.css', 'designtourney/header.css');
+      $assets['style_sheets'] = array('HTW/frames.css', 'HTW/tooltip.css', 'HTW/headers.css', 'designtourney/congrats.css', 'HTW/icons.css', 'designtourney/header.css');
       $assets['scripts'] = array('designtourney/projects/view.js', 'designtourney/projects/congrats.js');
       $assets['category'] = 'projects';
       break;

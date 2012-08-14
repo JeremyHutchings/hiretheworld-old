@@ -8,21 +8,22 @@
         the price of another contest!
       </p>
 
-      <div class="center promo">
-        <div class="coupon">
-          <h3>10% OFF ANY DESIGN CONTEST</h3>
-
+      <div class="promo span-24">
+        <div class="coupon clearfix">
+          <h3>10% OFF</h3>
+          <div class="press">
+              ANY DESIGN CONTEST
+          </div>
           <div class="code">
-            Your code: <span class="blue-txt"><?= $promo->code ?></span>
+            <span class="label">Promo Code:</span><span class="code-box"><?= $promo->code ?></span>
           </div>
         </div>
-        <div class="code-note">
+        <div class="code-note span-24">
           This code can be used multiple times, but it does expire on <strong><?= date('F d Y', strtotime($promo->expiry)) ?></strong>
           so be sure to act fast!
         </div>
+        <a href="<?= site_url('designtourney/projects/wrap-up/'.$this->project->id) ?>" class="action cnt-btn">Yes, I've saved my code</a>
       </div>
-
-      <a href="<?= site_url('designtourney/projects/wrap-up/'.$this->project->id) ?>" class="action cnt-btn">Yes, I've saved my code</a>
 
       <? $ci = &get_instance() ?>
       <? $project_1 =  $ci->load->model_temp('project', true) ?>
@@ -40,16 +41,17 @@
 
         <? $user->read($example_ower) ?>
 
-        <span class="owner-info">
-          <?= ucwords($user->displayName(false)) ?> ran a successful <strong><?= $project_1->type() ?></strong> Design Contest for <?= $name_1 ?>,
-          and later did <?= $prefix ?> <strong><?= $project_2->type() ?></strong> Design Contest for <?= $name_2 ?>.
-        </span>
+        <div class="example-project span-24 frame border">
+          <span class="owner-info span-8">
+            <?= ucwords($user->displayName(false)) ?> ran a successful <strong><?= $project_1->type() ?></strong> Design Contest for <?= $name_1 ?>,
+            and later did <?= $prefix ?> <strong><?= $project_2->type() ?></strong> Design Contest for <?= $name_2 ?>.
+          </span>
 
 
-        <div class="project-images">
-          <img src="<?= $project_1->winners(1)->entry()->file()->thumb() ?>"/>
-          <div class="image-divider"></div>
-          <img src="<?= $project_2->winners(1)->entry()->file()->thumb() ?>"/>
+          <div class="project-images">
+            <img src="<?= $project_1->winners(1)->entry()->file()->thumb() ?>"/>
+            <img src="<?= $project_2->winners(1)->entry()->file()->thumb() ?>"/>
+          </div>
         </div>
       <? endforeach ?>
 
