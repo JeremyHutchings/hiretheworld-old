@@ -1,4 +1,4 @@
-<div id="graphic-designs-widget" class="span-15 border first prepend-top">
+<div id="graphic-designs-widget" class="span-15 border first">
   <div class="span-15">
     <div class="first span-11">
       <h3><a href="<?= site_url('graphic-design/examples/all') ?>"><strong class="number"><? include('mkt/static/includes/credibility_numbers/entries.txt') ?></strong> Graphic Designs completed</a></h3>

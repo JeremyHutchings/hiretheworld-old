@@ -3,712 +3,253 @@
 * How it works pages
 *
 ************************************/
-
-
-/* Small link to freelancer page at top */
-a#earn-money {
-  padding-top: 45px;
-  text-decoration: none;
-  font-weight: bold;
+body {
+  overflow-x:hidden;
 }
 
-/* Top header */
-#how-it-works-contests-employers h1,
-#how-it-works-projects-employers h1 {
-  font-size: 24px;
-  display: inline;
-  color: #000;
+#how-it-works {
+  margin-top:0;
 }
 
-/* Fake dropdown items */
-#how-it-works-contests-employers div#fake-select,
-#how-it-works-projects-employers div#fake-select {
-  position: relative;
-  z-index: 1;
-}
-/* Dropdown container */
-#how-it-works-contests-employers #fake-select a,
-#how-it-works-projects-employers #fake-select a {
-  font-size: 24px;
-  line-height: 24px;
-  display: inline-block;
-  text-decoration: none;
-  margin-left: 10px;
-  margin-top: 9px;
-  color: #000;
-  background-color: white;
-}
-/* Dropdown text */
-#how-it-works-contests-employers #fake-select b,
-#how-it-works-projects-employers #fake-select b {
-  display: inline;
-  padding: 3px 0 4px 8px;
-  width: 205px;
-  border: 2px #8a8a8a solid;
-  border-right: none;
-  border-top-left-radius: 3px;
-  border-bottom-left-radius: 3px;
-  -moz-border-radius: 3px 0 0 3px;
-  -webkit-border-top-left-radius: 3px;
-  -webkit-border-bottom-left-radius: 3px;
-}
-/* Arrow at right of dropdown */
-#how-it-works-contests-employers #fake-select img,
-#how-it-works-projects-employers #fake-select img {
-  display: inline;
-  padding: 14px 10px 11px 10px;
-  background: #0978be url('/application/images/cta-blue-button-bg.png');
-  border: 2px #0978be solid;
-  border-top-right-radius: 3px;
-  border-bottom-right-radius: 3px;
-  -moz-border-radius: 0 3px 3px 0;
-  -webkit-border-top-right-radius: 3px;
-  -webkit-border-bottom-right-radius: 3px;
-}
-/* Fake dropdown items list, for when you click on it */
-#how-it-works-contests-employers #fake-select ul,
-#how-it-works-projects-employers #fake-select ul {
-  padding: 0;
-  margin: 0;
-  position: absolute;
-  list-style-type: none;
-  top: 42px;
-  left: 171px;
-}
-/* Override from parent */
-#how-it-works-contests-employers #fake-select ul a,
-#how-it-works-projects-employers #fake-select ul a {
-  margin: 0;
-}
-/* Text inside dropdown list. Needs some overrides from parent */
-#how-it-works-contests-employers #fake-select ul b,
-#how-it-works-projects-employers #fake-select ul b {
-  border-right: 2px #8a8a8a solid;
-  display: inline-block;
-  border-bottom-right-radius: 3px;
-  -webkit-border-top-right-radius: 3px;
-  -moz-border-radius: 0 3px 3px 3px;
+#how-it-works p {
+  font-size: 140%;
+  margin-bottom: 5px;
 }
 
-/* Grey border around elements. Should probably be in mkt.css */
-.frame.border {
-  border: 8px solid #e5e6e6;
-  background-color: #FFF;
-  border-radius: 20px;
-  -moz-border-radius: 20px;
-  -webkit-border-radius: 20px;
-  box-shadow: 4px 4px 4px #c1c1c1;
-  padding: 12px 0 19px 19px;
+#how-it-works h2 {
+  margin-top:0;
+  font-size: 270%;
 }
 
-/* This section only needs padding on the bottom, as nav links get messed up by top-level padding */
-.frame.border.how-it-works {
-  padding: 0;
-  padding-bottom: 30px;
+#how-it-works h3 {
+  font-size: 200%;
 }
 
-/* Per-slide header text */
-.how-it-works h3 {
-  color: #000;
-  margin-left: 18px;
-  font-size: 24px;
-  width: 470px;
-}
-/* Slide body text */
-.how-it-works p {
-  font-size: 18px;
-  margin-left: 18px;
-  margin-bottom: 16px;
-}
-/* Aligns slide lists with body text */
-.how-it-works .slide ul {
-  font-size: 18px;
-  margin-top: 16px;
-  margin-left: 12px;
+#how-it-works .yellow {
+  color: #f1ac02;
 }
 
-/* General list fonts */
-.how-it-works ul {
-  font-size: 14px;
-  font-weight: bold;
-  padding: 0;
-}
-/* Slider page selector specific overrides */
-.how-it-works ul#nav {
-  width: 100%;
-  height: 149px;
+#how-it-works .orange {
+  color: #ff9600;
 }
 
-/* Slider page selector container */
-.how-it-works #nav {
-  background: #FFF url('../images/how-it-works/slider-gradient-idle.png') top repeat-x;
-  border-top-left-radius: 12px;
-  border-top-right-radius: 12px;
-  -moz-border-radius: 12px 12px 0 0;
-  -webkit-border-top-left-radius: 12px;
-  -webkit-border-top-right-radius: 12px;
-}
-/* Slider page selector link */
-.how-it-works #nav.five-elements a,
-.how-it-works #nav.five-elements div {
-  display: inline-block;
-  height: 49px;
-  width: 100%;
-  padding-top: 100px;
-}
-
-.how-it-works #nav.four-elements a,
-.how-it-works #nav.four-elements div {
-  display: inline-block;
-  height: 49px;
-  width: 100%;
-  padding-top: 100px;
-}
-.how-it-works #nav.five-elements a,
-.how-it-works #nav.four-elements a {
-  position: relative;
-  text-decoration: none;
-}
-
-/* Pushes left-most element enough to the left to reach the border when hovered/active */
-.how-it-works #nav.four-elements li.first {
-  width: 238px;
-  margin-left:0px;
-}
-
-.how-it-works #nav.four-elements li.last {
-  width: 238px;
-  margin-right:-1px;
-}
-
-.how-it-works #nav.five-elements li.first {
-  width: 189px;
-  margin-left:0px;
-}
-
-.how-it-works #nav.five-elements li.last {
-  width: 189px;
-  margin-right:-1px;
-}
-
-/* Link images */
-.how-it-works #nav #list div {
-  background: transparent url('../images/list.png') center 38% no-repeat;
-}
-.how-it-works #nav #world div {
-  background: transparent url('../images/how-it-works/globe.png') center 35% no-repeat;
-}
-.how-it-works #nav #speech-bubble div {
-  background: transparent url('../images/how-it-works/say-smile.png') center 38% no-repeat;
-}
-.how-it-works #nav #ribbon div {
-  background: transparent url('../images/how-it-works/ribbon-blue.png') center 34% no-repeat;
-}
-.how-it-works #nav #time div {
-  background: transparent url('../images/time.png') center 38% no-repeat;
-}
-.how-it-works #nav #handshake div {
-  background: transparent url('../images/handshake.png') center 38% no-repeat;
-}
-.how-it-works #nav #money div {
-  background: transparent url('../images/money.png') center 38% no-repeat;
-}
-.how-it-works #nav #say-check div {
-  background: transparent url('../images/say-check.png') center 38% no-repeat;
-}
-.how-it-works #nav #profile div {
-  background: transparent url('../images/how-it-works/profile.png') center 35% no-repeat;
-}
-.how-it-works #nav #magnify div {
-  background: transparent url('../images/how-it-works/magnify.png') center 35% no-repeat;
-}
-.how-it-works #nav #conversation div {
-  background: transparent url('../images/how-it-works/conversation.png') center 35% no-repeat;
-}
-.how-it-works #nav #graph div {
-  background: transparent url('../images/how-it-works/graph.png') center 35% no-repeat;
-}
-/* Slider page selector text and image container */
-.how-it-works #nav.five-elements a div,
-.how-it-works #nav.four-elements a div {
-  position: absolute;
-  top: 0;
-  left: 0;
-  border-right: 1px #e5e6e6 solid;
-}
-
-/* Hover state for link. Only affects the anchor background. This is why the Link images are backgrounds of the li elements */
-.how-it-works #nav a:hover {
-  background: #FFF url('../images/how-it-works/slider-gradient.png') repeat-x;
-}
-
-.how-it-works #nav li.activeSlide a:hover {
-  background: #FFF;
-}
-
-.how-it-works #nav a:hover,
-.how-it-works #nav a:visited {
-  text-decoration: none;
-}
-/* Make background color white when active */
-.how-it-works #nav li.activeSlide
+.v-divider 
 {
-  background: #fff;
-}
-/* Make sure the borders on the left and right side of the slider page selector are rounded properly */
-.how-it-works #nav li.first,
-.how-it-works #nav li a.first,
-.how-it-works #nav li a div.first {
-  border-top-left-radius: 12px;
-  -moz-border-radius: 12px 0 0 0;
-  -webkit-border-top-left-radius: 12px;
-}
-.how-it-works #nav li.last,
-.how-it-works #nav li a.last,
-.how-it-works #nav li a div.last {
-  border-top-right-radius: 12px;
-  -moz-border-radius: 0 12px 0 0;
-  -webkit-border-top-right-radius: 12px;
-}
-/* Remove border from last element */
-.how-it-works #nav a.last div {
-  border: none;
+  border-left: 1px solid #DCDDDC;
+  padding-left: 50px;
 }
 
-.how-it-works #nav.five-elements li {
-  width: 188px;
-  margin-right:1px;
-  margin-left:1px;
-  padding:0;
-}
-
-.how-it-works #nav.four-elements li {
-  width: 234px;
-  margin-right:1px;
-  margin-left:1px;
-  padding:0;
-}
-
-/* Set the width for each slide. The cycle plugin works best if this is explicitly defined */
-.how-it-works .slide {
-  width: 875px;
-  margin: 20px 0px 30px 55px;
-}
-/* Position for right-hand image in each slide */
-.how-it-works .slide img {
-  margin: 22px 0 40px;
-}
-/* Position and specific size for call-to-action in each slide */
-.how-it-works .slide a.action {
-  margin-left: 12px;
-  padding-left: 0;
-  padding-right: 0;
-  display: inline-block;
-  width: 328px;
-}
-/* List for slider page selector and slides */
-.how-it-works li {
-  position: relative;
-  text-align: center;
-  list-style-type: none;
-  padding-left: 20px;
-  width: 210px;
-  display: inline-block;
-}
-/* Specific override for slider page selector. There are other overrides with the links above as well */
-.how-it-works #nav li,
-.how-it-works #nav a,
-.how-it-works #nav div {
-  padding: 0;
-}
-/* Specific overrides for in-slide lists */
-.how-it-works .slide li {
-  position: static;
-  text-align: left;
-  width: auto;
-  width: 400px;
-  padding-left: 36px;
-  display: block;
-  font-weight: normal;
-}
-
-/* Add green checkmark next to slide list elements */
-.how-it-works li.ok {
-  background: transparent url('../images/how-it-works/ok.png') left -60% no-repeat;
-  margin-bottom: 10px;
-  line-height: 22px;
-}
-/* Makes green checkmark display without getting cut off if there is only one line of text */
-.how-it-works li.ok.oneline {
-  line-height: 34px;
-}
-
-/* Add an arrow after each image in the how it works box */
-/*.how-it-works li:after {
-  content: " ";
-  position: absolute;
-  z-index: 10;
-  top: 20px;
-  right: -30px;
-  width: 36px;
-  height: 36px;
-  background: url('../images/arrow.png') no-repeat 100%;
-}
-*//* Position overrides for slider page selector */
-.how-it-works #nav.four-elements li:after {
-  top: 55px;
-  left: 220px;
-}
-.how-it-works #nav.five-elements li:after {
-  top: 55px;
-  left: 170px;
-}
-
-/* Reduces how often zooming will throw off the last element's alignment */
-.how-it-works li.last {
-  margin-left: 0px;
-}
-
-/* No arrow after the last list element or any lists in the slide */
-.how-it-works li.last:after,
-.how-it-works a.last li:after,
-.how-it-works .slide li:after {
-  background: none repeat scroll 0 0 transparent;
-}
-
-/* Make how it works links grey */
-.how-it-works a div {
-  color: #3A3130;
-  text-decoration: none;
-}
-/* Image rules for how it works list. At this point using css-specific images, so this is probably not needed */
-/*.how-it-works li img {
-  display: block;
-  margin-bottom: 10px;
-  margin-left: 75px;
-}
-.how-it-works li.last img {
-  display: block;
-  margin-bottom: 10px;
-  margin-left: 80px;
-}
-
-.how-it-works img {
-  display: block;
-}*/
-
-/* Learn more link at bottom right */
-.how-it-works a#learn-more {
-  display: block;
-  text-align: right;
-  text-decoration: none;
-  font-weight: bold;
-  padding: 0 20px 0 0;
-}
-
-/*****************************
-*
-* Example design contest
-*
-*****************************/
-
-/* Header for Example contests section */
-#other-logos h2 {
-  font-weight: bold;
-  font-size: 1.9em;
-  color: #000;
-}
-
-/* General rule for all images in Example designs section */
-#other-logos .example-design img {
-  position: relative;
-  border: 1px solid #808080;
-  z-index: -1;
-}
-
-#other-logos .example-design {
-  position: relative;
-}
-
-/* Spacing and sizing for winner image */
-#other-logos #primary .example-design  {
-  margin: 0 8px 0 0;
-}
-#other-logos #primary .example-design img {
-  min-height: 310px;
-  min-width: 310px;
-  max-height: 310px;
-  max-width: 310px;
-}
 /*
-#other-logos #secondary .example-design  {
-  margin: 35px 0 0 0;
-}*/
+* Steps section
+*/
 
-/* Spacing and sizing for runner up images */
-#other-logos #secondary .example-design img {
-  margin: 0 8px 0 0;
-  min-height: 192px;
-  min-width: 192px;
-  max-height: 192px;
-  max-width: 192px;
+#how-it-works .how-it-works {
+  background:#f7f7f7;
+  padding: 30px 487px 20px 487px;
+  margin: 0 -487px 0 -487px;
 }
 
-#other-logos #secondary .example-design img.first {
-  margin-left: 14px;
+#how-it-works .how-it-works .top img {
+  margin-top:30px;
 }
 
-#other-logos .example-design .winner,
-#other-logos .example-design .runner-up {
+/*
+* Affordable section
+*/
+
+#how-it-works #examples {
+  background: url('https://ddx0up2kmekjw.cloudfront.net/images/how-it-works/landing.jpg') center no-repeat;
+  height: 625px;
+  padding: 0 487px 0 487px;
+  margin: 0 -487px 0 -487px;
+}
+
+#how-it-works #example-text {
+  margin-top:80px;
+}
+
+/*
+* Process section
+*/
+
+#how-it-works .process {
+  position: relative;
+  background: url('https://ddx0up2kmekjw.cloudfront.net/images/how-it-works/process/process.jpg') center no-repeat;
+  height: 625px;
+}
+
+#how-it-works .process h2 {
+  margin-top:40px;
+}
+
+#how-it-works .process .feedback {
+  position: absolute;
+}
+
+#how-it-works .process .employer {
+  background: url('https://ddx0up2kmekjw.cloudfront.net/images/how-it-works/process/person1.png') left no-repeat;
+  padding: 5px 0 0 45px;
+  height:40px;
+}
+
+#how-it-works .process .designer-1 {
+  background: url('https://ddx0up2kmekjw.cloudfront.net/images/how-it-works/process/person2.png') left no-repeat;
+  padding: 5px 0 0 45px;
+  height:40px;
+}
+
+#how-it-works .process .designer-2 {
+  background: url('https://ddx0up2kmekjw.cloudfront.net/images/how-it-works/process/person3.png') left no-repeat;
+  padding: 5px 0 0 45px;
+  height:40px;
+}
+
+#how-it-works .process .country {
+  background: url('https://ddx0up2kmekjw.cloudfront.net/images/how-it-works/process/marker.png') left no-repeat;
+  padding-left: 15px;
+}
+
+#how-it-works .process .speech-1 {
+  position: absolute;
+  background: url('https://ddx0up2kmekjw.cloudfront.net/images/how-it-works/process/speech1.png') center no-repeat;
+  width:223px;
+  height:100px;
+  z-index: 5;
+  top:-15px;
+  left:65px;
+  font-size: 125%;
+  padding:14px 0 0 5px;
+}
+
+#how-it-works .process .speech-2 {
+  position: absolute;
+  background: url('https://ddx0up2kmekjw.cloudfront.net/images/how-it-works/process/speech2.png') center no-repeat;
+  width:214px;
+  height:47px;
+  z-index: 5;
+  top:-10px;
+  left:65px;
+  font-size: 125%;
+  padding:22px 0 0 5px;
+}
+
+#how-it-works .process .speech-3 {
+  position: absolute;
+  background: url('https://ddx0up2kmekjw.cloudfront.net/images/how-it-works/process/speech3.png') center no-repeat;
+  width:246px;
+  height:65px;
+  z-index: 5;
+  top:45px;
+  left:-30px;
+  font-size: 125%;
+  padding:25px 0 0 5px;
+}
+
+#how-it-works .process #feedback-1 {
+  left:50px;
+  top:320px;
+}
+
+#how-it-works .process #feedback-2 {
+  left:300px;
+  top:450px;
+}
+
+#how-it-works .process #feedback-3 {
+  left:700px;
+  top:520px;
+}
+
+#how-it-works .process #feedback-4 {
+  left:380px;
+  top:100px;
+}
+
+#how-it-works .process #feedback-5 {
+  left:700px;
+  top:200px;
+}
+
+
+/*
+* Risk Free section
+*/
+
+#how-it-works #risk-free {
+  background: url('https://ddx0up2kmekjw.cloudfront.net/images/how-it-works/risk-free.jpg') center no-repeat;
+  height: 623px;
+  padding: 0 487px 0 487px;
+  margin: 0 -487px 0 -487px;
+}
+
+#how-it-works #risk-free h2,
+#how-it-works #risk-free p {
+  margin-top:60px;
+}
+
+/*
+* Map section
+*/
+
+#how-it-works .map {
+  background: url('https://ddx0up2kmekjw.cloudfront.net/images/counter/map.png') center no-repeat;
+  height: 625px;
+  padding: 0 487px 0 487px;
+  margin: 0 -487px -50px -487px;
+}
+
+#how-it-works .map .top {
+  margin-top: 200px;
+}
+
+#how-it-works .counter {
   display: inline-block;
-  position: relative;
+  width:500px;
 }
 
-/* Add ribbon for winner and runner up tag for runners up */
-#other-logos .example-design .winner:after {
-  content: " ";
-  position: absolute;
-  top: -16px;
-  right: -12px;
-  width: 57px;
-  height: 91px;
-  background: url('../images/how-it-works/ribbon-winner.png') no-repeat 100%;
-  z-index: 1;
-}
-#other-logos .example-design .runner-up:after {
-  content: " ";
-  position: absolute;
-  top: -6px;
-  right: 2px;
-  width: 78px;
-  height: 77px;
-  background: url('../images/how-it-works/runner-up.png') no-repeat 100%;
-  z-index: 1;
-}
-
-/* Rules for See More Sample link */
-#other-logos a {
-  text-decoration: none;
-}
-#other-logos a.curve-arrow {
-  margin-top: 30px;
-  padding-left: 48px;
-  font-size: 28px;
-  font-weight: bold;
-}
-.did-you-know a:visited,
-#other-logos a.curve-arrow:visited {
-  color: #0978be;
-}
-
-/*****************************
-*
-* Example projects section
-*
-*****************************/
-/* table rules for Did you know previews */
-.example-projects div.example-section {
-  display: block;
-  margin-right: 16px;
-  margin-bottom: 25px;
-}
-
-.example-projects div.example-section.last {
-  margin-right: 0;
-}
-
-.example-projects div.example-section div {
-  position: relative;
-  display: block;
-  height: 250px;
-  box-shadow: 0 0 10px #c1c1c1;
-  border:1px solid #c1c1c1\9;
-  margin: 5px 10px 5px 0;
-  margin-right:5px\9;
-}
-
-.example-projects .example-logo {
-  background: url('/mkt/images/how-it-works/freelance/frog_g.png') no-repeat center center;
-}
-
-.example-projects .example-website {
-  background: url('/mkt/images/how-it-works/freelance/website_g.png') no-repeat center center;
-}
-
-.example-projects .example-book {
-  background: url('/mkt/images/how-it-works/freelance/eye_g.png') no-repeat center center;
-}
-
-.example-projects .example-packaging {
-  background: url('/mkt/images/how-it-works/freelance/packaging_g.png') no-repeat center center;
-}
-
-.example-projects .example-print {
-  background: url('/mkt/images/how-it-works/freelance/print_g.png') no-repeat center center;
-}
-
-.example-projects .example-stationery {
-  background: url('/mkt/images/how-it-works/freelance/card_g.png') no-repeat center center;
-}
-
-.example-projects .example-logo:hover {
-  background: url('/mkt/images/how-it-works/freelance/frog.png') no-repeat center center;
-  -webkit-transition: background linear 0.2s;
-  -moz-transition: background linear 0.2s;
-  -o-transition: background linear 0.2s;
-  -ms-transition: background linear 0.2s;
-  transition: background linear 0.2s;
-}
-
-.example-projects .example-website:hover {
-  background: url('/mkt/images/how-it-works/freelance/website.png') no-repeat center center;
-  -webkit-transition: background linear 0.2s;
-  -moz-transition: background linear 0.2s;
-  -o-transition: background linear 0.2s;
-  -ms-transition: background linear 0.2s;
-  transition: background linear 0.2s;
-}
-
-.example-projects .example-book:hover {
-  background: url('/mkt/images/how-it-works/freelance/eye.png') no-repeat center center;
-  -webkit-transition: background linear 0.2s;
-  -moz-transition: background linear 0.2s;
-  -o-transition: background linear 0.2s;
-  -ms-transition: background linear 0.2s;
-  transition: background linear 0.2s;
-}
-
-.example-projects .example-packaging:hover {
-  background: url('/mkt/images/how-it-works/freelance/packaging.png') no-repeat center center;
-  -webkit-transition: background linear 0.2s;
-  -moz-transition: background linear 0.2s;
-  -o-transition: background linear 0.2s;
-  -ms-transition: background linear 0.2s;
-  transition: background linear 0.2s;
-}
-
-.example-projects .example-print:hover {
-  background: url('/mkt/images/how-it-works/freelance/print.png') no-repeat center center;
-  -webkit-transition: background linear 0.2s;
-  -moz-transition: background linear 0.2s;
-  -o-transition: background linear 0.2s;
-  -ms-transition: background linear 0.2s;
-  transition: background linear 0.2s;
-}
-
-.example-projects .example-stationery:hover {
-  background: url('/mkt/images/how-it-works/freelance/card.png') no-repeat center center;
-  -webkit-transition: background linear 0.2s;
-  -moz-transition: background linear 0.2s;
-  -o-transition: background linear 0.2s;
-  -ms-transition: background linear 0.2s;
-  transition: background linear 0.2s;
-}
-
-.example-projects .example-label {
-  position: absolute;
-  bottom:6px;
-  box-shadow: none;
-  background-color:rgba(0,0,0,0.75);
-  background-color:#000\9;
-  text-align: center;
-  color:#FFF;
-  font-size: 20px;
-  font-weight: bold;
-  padding:3px 0;
-  width:295px;
-  margin:0 8px;
-  display: none;
-}
-
-.example-projects .example-section div:hover .example-label {
-  display:inline;
-}
-
-
-/***********************************
-*
-* Featured HiretheWorld Contractors
-*
-***********************************/
-
-#featured-contractors h2 {
-  color: #000;
-  font-size: 24px;
-}
-
-#featured-contractors td {
+#how-it-works .counter-number {
+  width:100px;
+  height:100px;
+  margin-right:-15px;
   display: inline-block;
-  background: #f5f7f6;
-  padding: 10px 10px 3px;
-  font-size: 12px;
-  margin-right: 7px;
-  width: 285px;
-  border: 1px #e5e6e6 solid;
-  border-radius: 5px;
-  -moz-border-radius: 5px;
-  -webkit-border-radius: 5px;
 }
 
-#featured-contractors div.left {
-  margin-left: 14px;
+#how-it-works .counter-number-0 {
+  background: url('https://ddx0up2kmekjw.cloudfront.net/images/counter/0.png') no-repeat;
 }
 
-#featured-contractors a,
-#featured-contractors a:hover {
-  text-decoration: none;
-  color: #000;
+#how-it-works .counter-number-1 {
+  background: url('https://ddx0up2kmekjw.cloudfront.net/images/counter/1.png') no-repeat;
 }
 
-#featured-contractors h3 {
-  font-size: 24px;
-  font-weight: bold;
-  margin: 0;
-  color: black;
+#how-it-works .counter-number-2 {
+  background: url('https://ddx0up2kmekjw.cloudfront.net/images/counter/2.png') no-repeat;
 }
 
-#featured-contractors p {
-  margin: 10px 0;
-  line-height: 18px;
-  font-size: 12px;
+#how-it-works .counter-number-3 {
+  background: url('https://ddx0up2kmekjw.cloudfront.net/images/counter/3.png') no-repeat;
 }
 
-#featured-contractors hr {
-  margin: 7px 0;
+#how-it-works .counter-number-4 {
+  background: url('https://ddx0up2kmekjw.cloudfront.net/images/counter/4.png') no-repeat;
 }
 
-#featured-contractors h4 {
-  font-size: 18px;
-  margin: 4px 0 7px;
-  color: black;
+#how-it-works .counter-number-5 {
+  background: url('https://ddx0up2kmekjw.cloudfront.net/images/counter/5.png') no-repeat;
 }
 
-#featured-contractors div.avatar {
-  position: relative;
+#how-it-works .counter-number-6 {
+  background: url('https://ddx0up2kmekjw.cloudfront.net/images/counter/6.png') no-repeat;
 }
 
-#featured-contractors div.approved {
-  content: " ";
-  position: relative;
-  z-index: 10;
-  top: 62px;
-  left: 66px;
-  width: 27px;
-  height: 27px;
-  background: url('/application/images/badges/htw-approved.png') no-repeat bottom;
+#how-it-works .counter-number-7 {
+  background: url('https://ddx0up2kmekjw.cloudfront.net/images/counter/7.png') no-repeat;
 }
 
-#featured-contractors img.stars {
-  display: block;
-  margin-top: 5px;
+#how-it-works .counter-number-8 {
+  background: url('https://ddx0up2kmekjw.cloudfront.net/images/counter/8.png') no-repeat;
 }
 
-#featured-contractors a.action.yellow {
-  font-size: 10px;
-  margin-right: 7px;
-  margin-bottom: 7px;
-}
-
-#featured-contractors div.skills {
-  display: none;
+#how-it-works .counter-number-9 {
+  background: url('https://ddx0up2kmekjw.cloudfront.net/images/counter/9.png') no-repeat;
 }
