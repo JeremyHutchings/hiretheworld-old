@@ -1,0 +1,1 @@
+<?php/** * the Test controller * * .gitignore'd test controller * * @package HTW * @subpackage Test */class Test extends CI_Controller{  function __construct()  {    parent::__construct();  }  function index()  {    echo '[mkt] in test index function';  }  function abc($p1 = null)  {    echo '[mkt] in test abc function';    echo "\n";    var_dump($p1);  }}?>
