@@ -20,51 +20,22 @@
 
 .promo .coupon
 {
-  font-family: "Arial Black";
-  padding: 10px 20px;
-  background: #664a89;
-}
-
-.promo h3
-{
-  font-family: inherit;
-  text-shadow: 1px 1px 0 #3c2b51;
-  color: #fff;
-  text-align: center;
-  display: block;
-  font-size: 75px;
-  float: left;
-  font-weight: normal;
-  letter-spacing: -0.06em;
-}
-
-.promo .press
-{
-  text-shadow: 0px 1px 0 #946abb;
-  font-size: 30px;
-  font-style: italic;
-  color: #422f56;
-  float: right;
+  background: url('/application/images/promo_code.png') no-repeat;
+  width: 901px;
+  height: 108px;
+  position: relative;
+  margin: 0 auto;
 }
 
 .promo .code
 {
-  float: right;
-}
-
-.promo .label
-{
-  color: #fff;
   font-size: 30px;
-  margin-right: 10px;
-}
-
-.promo .code-box
-{
-  background: #fff;
+  font-family: "Arial Black",inherit;
   color: #6f5092;
-  padding: 0 5px;
-  font-size: 25px;
+  position: absolute;
+  bottom: 20px;
+  right: 30px;
+  line-height: 1;
 }
 
 .promo .code-note
@@ -148,12 +119,71 @@
   margin-right: 20px;
 }
 
-.congrats .project-images img
+.congrats .project-image
+{
+  float: left;
+  margin-left: 5px;
+  position: relative;
+}
+
+.congrats .project-image .badge
+{
+  width: 95px;
+  height: 95px;
+  position: absolute;
+}
+
+.congrats .project-image .badge.logo
+{
+  background: url('/application/images/pricing/logo_badge.png') no-repeat;
+}
+
+.congrats .project-image .badge.custom
+{
+  background: url('/application/images/pricing/custom_badge.png') no-repeat;
+}
+
+.congrats .project-image .badge.button-and-icon
+{
+  background: url('/application/images/pricing/icon_badge.png') no-repeat;
+}
+
+.congrats .project-image .badge.banner-ad,
+.congrats .project-image .badge.print
+{
+  background: url('/application/images/pricing/print_badge.png') no-repeat;
+}
+
+.congrats .project-image .badge.stationery
+{
+  background: url('/application/images/pricing/stationery_badge.png') no-repeat;
+}
+
+.congrats .project-image .badge.book-cover
+{
+  background: url('/application/images/pricing/bookcover_badge.png') no-repeat;
+}
+
+.congrats .project-image .badge.packaging
+{
+  background: url('/application/images/pricing/packaging_badge.png') no-repeat;
+}
+
+.congrats .project-image .badge.web-page
+{
+  background: url('/application/images/pricing/website_badge.png') no-repeat;
+}
+
+.congrats .project-image .badge.clothing
+{
+  background: url('/application/images/pricing/clothing_badge.png') no-repeat;
+}
+
+
+.congrats .project-image img
 {
   width: 180px;
   height: 180px;
-  float: left;
-  margin-left: 5px;
 }
 
 .congrats .image-divider

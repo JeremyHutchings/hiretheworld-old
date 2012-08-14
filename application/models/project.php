@@ -2371,9 +2371,12 @@ class Project extends BaseProject
     }
   }
 
-  public function type()
+  public function type($url = false)
   {
-    return $this->projectType()->name;
+    if($url)
+      return $this->projectType()->type_url;
+    else
+      return $this->projectType()->name;
   }
 
   public function typeFull()

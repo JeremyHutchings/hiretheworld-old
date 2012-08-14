@@ -10,13 +10,7 @@
 
       <div class="promo span-24">
         <div class="coupon clearfix">
-          <h3>10% OFF</h3>
-          <div class="press">
-              ANY DESIGN CONTEST
-          </div>
-          <div class="code">
-            <span class="label">Promo Code:</span><span class="code-box"><?= $promo->code ?></span>
-          </div>
+          <div class="code"><?= $promo->code ?></div>
         </div>
         <div class="code-note span-24">
           This code can be used multiple times, but it does expire on <strong><?= date('F d Y', strtotime($promo->expiry)) ?></strong>
@@ -49,8 +43,15 @@
 
 
           <div class="project-images">
-            <img src="<?= $project_1->winners(1)->entry()->file()->thumb() ?>"/>
-            <img src="<?= $project_2->winners(1)->entry()->file()->thumb() ?>"/>
+            <div class="project-image">
+              <div class="badge <?= strtolower($project_1->type(true)) ?>">&nbsp;</div>
+              <img src="<?= $project_1->winners(1)->entry()->file()->thumb() ?>"/>
+            </div>
+
+            <div class="project-image">
+              <div class="badge <?= strtolower($project_2->type(true)) ?>">&nbsp;</div>
+              <img src="<?= $project_2->winners(1)->entry()->file()->thumb() ?>"/>
+            </div>
           </div>
         </div>
       <? endforeach ?>
