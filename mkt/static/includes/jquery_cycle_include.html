@@ -1,0 +1,18 @@
+<script type="text/javascript" src="/mkt/js/jquery.cycle.all.js"></script>
+<script type="text/javascript">
+$(document).ready(function() {
+    $('.slideshow')
+      .cycle({
+        fx: 'scrollHorz',
+        timeout: 200,
+        pager: '#nav',
+        containerResize: 1,
+        pause: 1,
+        pauseOnPagerHover: 1,
+        pagerAnchorBuilder: function(idx, slide) {
+          return '<a href="#"></a>';
+        }
+      })
+  ;
+});
+</script>
