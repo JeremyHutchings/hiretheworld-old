@@ -117,12 +117,18 @@
 {
   float: right;
   margin-right: 20px;
+  position: relative;
+}
+
+.congrats .project-images .arrow
+{
+  position: absolute;
 }
 
 .congrats .project-image
 {
   float: left;
-  margin-left: 5px;
+  margin-right: 20px;
   position: relative;
 }
 
@@ -131,6 +137,9 @@
   width: 95px;
   height: 95px;
   position: absolute;
+  right: -35px;
+  top: -15px;
+  z-index: 10;
 }
 
 .congrats .project-image .badge.logo

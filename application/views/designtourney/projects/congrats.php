@@ -47,7 +47,7 @@
               <div class="badge <?= strtolower($project_1->type(true)) ?>">&nbsp;</div>
               <img src="<?= $project_1->winners(1)->entry()->file()->thumb() ?>"/>
             </div>
-
+            <div class="arrow"></div>
             <div class="project-image">
               <div class="badge <?= strtolower($project_2->type(true)) ?>">&nbsp;</div>
               <img src="<?= $project_2->winners(1)->entry()->file()->thumb() ?>"/>
@@ -55,9 +55,6 @@
           </div>
         </div>
       <? endforeach ?>
-
-
-
     </div>
   </div>
 </div>
