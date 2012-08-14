@@ -1,0 +1,144 @@
+h3.title
+{
+  font-size: 32px;
+  padding-left: 45px;
+}
+
+h3.title.features
+{
+  background: url('/application/images/icon/add-on-features.png') no-repeat left;
+}
+
+h3.title.prizes
+{
+  background: url('/application/images/icon/add-on-prizes.png') no-repeat left;
+}
+
+.category-description
+{
+  font-size: 16px;
+  margin: 10px 5px;
+}
+
+.category-description.small
+{
+  font-size: 13px;
+  margin: 5px;
+  clear: right:
+}
+
+.addon-box
+{
+  position: relative;
+  background: none repeat scroll 0 0 #F5F7F6;
+  border: 1px solid #CECECE;
+  margin: 0 0 0.5em 1em;
+  padding: 10px;
+  min-height: 160px;
+  -webkit-border-radius: 5px;
+     -moz-border-radius: 5px;
+          border-radius: 5px;
+  position: relative;
+}
+
+.addon-box.no-height
+{
+  min-height: 0;
+  height: auto;
+}
+
+.addon-box.no-border
+{
+  border: 0;
+  background: transparent;
+}
+.addon-box .addon-name
+{
+  font-size: 18px;
+  font-weight: bold;
+  float: left;
+}
+
+.addon-box .addon-price
+{
+  float: right;
+  font-weight: bold;
+  font-size: 20px;
+}
+
+.addon-box .addon-description
+{
+  float: left;
+  clear: both;
+  font-size: 14px;
+}
+
+.addon-box .add-btn
+{
+  float: right;
+  clear: both;
+  padding: 5px;
+  margin-top: 10px;
+  position: absolute;
+  bottom: 8px;
+  right: 0;
+}
+
+.addon-box .add-btn .icon,
+.addon-box .add-btn .text
+{
+  float: left;
+}
+
+.addon-box .add-btn .icon.check
+{
+  background: url('/application/images/icon/add-on-check.png') no-repeat;
+  width: 31px;
+  height: 23px;
+}
+
+.addon-box .add-btn .icon.add
+{
+  background: url('/application/images/icon/add-on-add.png') no-repeat;
+  width: 23px;
+  height: 23px;
+  margin-right: 7px;
+}
+
+.addon-box .prize
+{
+  margin: 15px 0;
+}
+
+.addon-box .prize-value
+{
+  font-weight: bold;
+  font-size: 14px;
+  float: left;
+}
+
+.amount-title,
+.amount
+{
+  font-size: 16px;
+}
+
+#total
+{
+  font-weight: bold;
+}
+
+.remove-prize-btn
+{
+  background: url('/application/images/icon/cancel_icon.png') no-repeat;
+  width: 14px;
+  height: 14px;
+  cursor: pointer;
+  margin-top: 2px;
+  float: right
+}
+
+.remove-prize-btn:hover
+{
+  background: url('/application/images/icon/cancel_hover_icon.png') no-repeat;
+}

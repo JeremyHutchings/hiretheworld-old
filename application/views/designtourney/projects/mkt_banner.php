@@ -37,9 +37,7 @@
       <div class="span-14 prepend-top append-bottom prepend-1 align-center">
         <a href="<?= site_url('designtourney/projects/new') . '?pti=' . $project->projectType()->id . '&amp;step=2' ?>" class="action large">Start a <?= $button_label ?> Design Contest</a>
         <br/>
-        <? if( ($name == 'stationery') or (substr($name,-1,1) == 's') ): ?>
-          <? $name_plural = $name; ?>
-        <? elseif($name == 'custom'): ?>
+        <? if($name == 'custom'): ?>
           <? $name_plural = $name.' designs'; ?>
         <? else: ?>
           <? $name_plural = $name.'s'; ?>

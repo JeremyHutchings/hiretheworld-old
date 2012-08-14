@@ -6,17 +6,45 @@
   //
   //    Will be output just after <head>
   //
+  //    All Global analytics logic/flags, etc... should probably go in this file
+  //
   //
   ///////////////////////////////////////////////////////////
 
   // Decide if we should be outputting analytics stuff at all
   // Is set here in head_top & is used by all the other analytics includes.
-  $output_analytics = ($_SERVER['REMOTE_ADDR'] != '24.84.201.210' && ENVIRONMENT == 'production' );
-  $output_analytics_dev = ($_SERVER['REMOTE_ADDR'] = '24.84.201.210' && ENVIRONMENT == 'development' );
+  $output_analytics     = ($_SERVER['REMOTE_ADDR'] != '24.84.201.210' && ENVIRONMENT == 'production' );
+  $output_analytics_dev = ($_SERVER['REMOTE_ADDR']  = '24.84.201.210' && ENVIRONMENT == 'development' );
   // debug
   // $output_analytics = true;
   // echo $assets['site'];
   // echo $assets['path'];
+  // echo $_SERVER['SERVER_NAME'];
+  // echo $_SERVER['HTTP_X_FORWARDED_HOST'];
+
+  // Setup the Google Analytics tracking codes for our different properties
+  $external_property = false;
+  $google_analytics_property_codes = array(
+    'hiretheworld.com'              => 'UA-16971460-2',
+    'bookcoverdesign.me'            => 'UA-16971460-6',
+    'designyourownbook.org'         => 'UA-16971460-7',
+    'howcanimakeabookcover.com'     => 'UA-16971460-8',
+    'howtomakeabook.org'            => 'UA-16971460-9',
+    'makeyourownbook.ca'            => 'UA-16971460-10',
+    'bookdesigners.org'             => 'UA-16971460-11',
+    'howtodesignabookcover.org'     => 'UA-16971460-12',
+    'howcanimakeabookcover.com'     => 'UA-16971460-13'
+  );
+  // Use the appropriate tracking code for the current site
+  $http_host = isset($_SERVER['HTTP_X_FORWARDED_HOST']) ? $_SERVER['HTTP_X_FORWARDED_HOST'] : '';
+
+  if (array_key_exists($http_host, $google_analytics_property_codes)) {
+    $google_analytics_account_code = $google_analytics_property_codes[$http_host];
+    $external_property = true;
+  } else {
+    $google_analytics_account_code = $google_analytics_property_codes['hiretheworld.com'];
+    $external_property = false;
+  }
 
   if ($output_analytics_dev) {
   ?>
@@ -70,6 +98,8 @@
         _kms('//doug1izaerwt3.cloudfront.net/' + _kmk + '.1.js');
 
         <? if ($this->auth_user->loggedIn()): ?>_kmq.push(['identify', '<?= $this->auth_user->user_name?>']);
+        <? endif ?>
+        <? if ($external_property): ?>_kmq.push(['record', 'External Property Referral', {'External Site': '<?=$http_host?>'}]);
         <? endif ?>
       //]]>
       </script>

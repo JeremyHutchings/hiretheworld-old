@@ -43,9 +43,13 @@ class Landing_pages extends CI_Controller {
     $data['page_data'] = $page_data;
     $data['mode'] = 'view';
     $data['view'] = 'landing-pages/'.$page->published_layout;
+    $data['external_domain'] = $page->external_domain;
     $data['assets'] = get_assets('landing-pages/'.$page->published_layout);
-          
-    $this->load->view('includes/main', $data);
+    
+    if(empty($page->external_domain))
+      $this->load->view('includes/main', $data);
+    else
+      $this->load->view('includes/external', $data);
   }
 
   public function editor($page_id = "new", $mode = "show")
@@ -73,8 +77,17 @@ class Landing_pages extends CI_Controller {
           }
           else
           {
-            $page_data['name'] = $post['name'];
+            if(is_numeric($post['content_id']))
+            {
+              $page = $this->db->where('id', $post['content_id'])->get('mkt_metadata_niche_landing_pages')->row();
+              $page_data['title'] = $page->title;
+              $page_data['description'] = $page->description;
+              $page_data['keywords'] = $page->keywords;
+              $page_data['page_text'] = $page->page_text;
+              $page_data['page_config'] = $page->page_config;
+            }
             $page_data['layout'] = $post['layout'];
+            $page_data['name'] = $post['name'];
             $this->db->insert('mkt_metadata_niche_landing_pages', $page_data);
             $this->load->view('ajax-response', array('data' => $this->db->insert_id()));
             return true;
@@ -84,11 +97,13 @@ class Landing_pages extends CI_Controller {
         default:
            $page_list = $this->db->select('id, name')->get('mkt_metadata_niche_landing_pages')->result();
            $data['page_list']['new'] = "New Page";
+           $data['content_list']['none'] = 'Blank';
            foreach ($page_list as $row) {
              $data['page_list'][$row->id] = $row->name;
+             $data['content_list'][$row->id] = $row->name;
            }
 
-          $data['layout_list'] = array('layout-1' => 'layout-1', 'layout-2' => 'layout-2');
+          $data['layout_list'] = array('layout-1' => 'layout-1', 'layout-2' => 'layout-2', 'layout-3' => 'layout-3');
           $data['view'] = 'landing-pages/editor';
           $data['assets'] = get_assets('landing-pages/editor');
           $data['page_title'] = 'Landing Page Maker 2000';
