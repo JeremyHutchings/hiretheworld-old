@@ -1,0 +1,902 @@
+#content {
+  min-height: 600px;
+  color: #3a3130;
+  padding-top: 1em;
+}
+
+.logo {
+  display: inline-block;
+}
+
+.as-featured-in {
+  margin: 3em 0 2em 0;
+}
+
+/* Hides elements. */
+.hidden {
+  display: none;
+}
+
+/*----------------------------------------
+ *
+ * Header Styles
+ *
+ ----------------------------------------*/
+
+.header {
+  background-color: #000;
+  width: 100%;
+  position: relative;
+}
+.header ul {
+  list-style-type: none;
+}
+.header ul li {
+  display: inline;
+  position: relative;
+}
+.header .button-container {
+  text-align: right;
+}
+.header a.action, .header a.action-right {
+  font-size: 150%;
+}
+
+/*      Header: Top Half        */
+
+.header .top {
+  position: relative;
+  background: #000 url('../images/nav-bg.png') repeat-x 0 0;
+  height: 65px;
+}
+.header .top a {
+  color: #fff;
+}
+.header .top .button-container {
+  padding: 0;
+  padding-top: 20px;
+}
+
+/* Top Menu */
+.header .top ul {
+  margin: 30px 0 0 0;
+  padding-left: 0;
+}
+.header .top ul li a {
+  font-weight: bold;
+  padding: 20px;
+  text-decoration: none;
+}
+.header .top ul li a:hover {
+  background-color: #fff;
+  color: #000;
+}
+
+/*    Header: Top Menu    */
+/* Current item button triangle */
+.header .top ul li a span {
+  visibility: hidden;
+}
+.header .top ul li.current a span {
+  position: absolute;
+  display: inline-block;
+  background: url('../images/nav-arrow.png') no-repeat 50% 100%;
+  visibility: visible;
+  height: 14px;
+  width: 100%;
+  left: 0;
+  top: 33px;
+  z-index: 1;
+}
+.header .top ul li.current a:hover span {
+  visibility: hidden;
+}
+
+/*  Header: Top login & register buttons  */
+.header .top a.button {
+  display: inline-block;
+  background: #fff url('../images/header-top-button-bg.png') repeat-x 50% 100%;
+  padding: 3px 5px;
+  text-decoration: none;
+  color: #000;
+  border: 1px solid #bbb;
+
+  -webkit-border-radius: 5px;
+  -moz-border-radius: 5px;
+  border-radius: 5px;
+}
+.header .top a.button:hover {
+  text-decoration: underline;
+}
+
+
+/*      Header: Bottom half     */
+
+.header .bottom {
+  position: relative;
+  height: 74px;
+  background: #fdbd04 url('../images/header-yellow-bg.png') repeat-x 0 0;
+}
+.header .bottom .button-container {
+  float: right;
+  margin: 20px auto 0 auto;
+}
+
+/* Bottom Menu */
+.header .bottom ul {
+  float: right;
+  margin: 29px 0 0 0;
+  position: relative;
+}
+.header .bottom ul li
+{
+  display: block;
+  float: right;
+}
+.header .bottom li a {
+  color: #000;
+}
+.header .bottom ul li a {
+  font-weight: bold;
+  padding: 20px 10px;
+  text-decoration: none;
+
+  -webkit-border-radius: 5px;
+  -moz-border-radius: 5px;
+  border-radius: 5px;
+}
+.header .bottom ul li a {
+/*  border-left: 2px solid #f00;*/
+  background: transparent url('../images/header-menu-divider.png') no-repeat 100% 50%;
+}
+.header .bottom ul li:first-of-type a {
+  background: none;
+}
+.header .bottom ul li a:hover,
+.header .bottom ul li.current a:hover {
+  background: #fff;
+  color: #000;
+}
+
+.header .bottom ul li.current a {
+  background: rgb(252, 204, 66);
+  background: rgba(255, 255, 255, 0.25);
+}
+
+
+/*----------------------------------------
+ *
+ * Footer Styles
+ *
+ ----------------------------------------*/
+
+.footer {
+  background: #110E0E url('../images/footer-bg.png') repeat-x 50% 100%;
+  color: #fff;
+  min-height: 200px;
+  padding-top: 20px;
+  min-height: 270px;
+}
+
+.footer .logo {
+  padding: 0 10px 10px 0;
+  margin-top: -10px;
+}
+
+.footer a {
+  color: #fff;
+  text-decoration: none;
+}
+.footer a:hover {
+  color: #3baee3;
+}
+.footer ul {
+  list-style-type: none;
+  padding-left: 0;
+}
+.footer li a {
+  font-size: 15px;
+  line-height: 0.8;
+}
+
+.footer p {
+  margin-bottom: 0.8em;
+}
+.footer p strong,
+.footer li strong a {
+  line-height: 0.8;
+  font-weight: bold;
+  font-size: 17px;
+  text-transform: uppercase;
+}
+
+.footer em a {
+  color: #0892c6;
+  font-style: normal;
+}
+
+/*----------------------------------------
+ *
+ * How It Works Styles
+ *
+ ----------------------------------------*/
+
+.screenshot {
+  float: left;
+  margin: 0 13px 13px 0;
+  border: 1px solid #e5e6e6;
+}
+
+.callout {
+  background-color: #fdbd04;
+  position: absolute;
+  right: 0;
+  top: -12px;
+  width: 135px;
+  padding: 5px 15px 10px 15px;
+
+  -webkit-border-bottom-right-radius: 5px;
+  -webkit-border-bottom-left-radius: 5px;
+  -moz-border-radius-bottomright: 5px;
+  -moz-border-radius-bottomleft: 5px;
+  border-bottom-right-radius: 5px;
+  border-bottom-left-radius: 5px;
+}
+.callout h4 {
+  position: relative;
+  color: #3a3130;
+  font-size: 180%;
+  margin: 0 auto 0.2em 0;
+  line-height: 1;
+}
+.callout a {
+  color: #3a3130;
+  margin: 0 auto;
+}
+
+.center {
+  text-align: center;
+}
+.right {
+  float: right;
+}
+.inline {
+  display: inline;
+}
+
+#content .button-container {
+  margin: 3em auto 4em auto;
+}
+#content .button-container.silver {
+  background: #e6e6e6 url('../images/cta-silver-button-bg.png') repeat-x 50% 0;
+  border: 1px solid #ccc;
+  padding: 15px 0;
+
+  -webkit-border-radius: 5px;
+  -moz-border-radius: 5px;
+  border-radius: 5px;
+}
+#content .button-container p {
+  margin-bottom: 0;
+}
+#content .button-container.short {
+  margin: 1em auto 1em auto;
+}
+
+h1,
+h2,
+h3,
+h4,
+h5 {
+  font-weight: bold;
+  line-height: 1.2;
+  color: #3a3130;
+  margin: 0.5em 0 0.8em 0;
+}
+h1 {
+  font-size: 300%;
+  margin-bottom: 0.1em;
+}
+h4 {
+  font-size: 150%;
+}
+h5 {
+  font-size: 130%;
+}
+p {
+  font-size: 180%;
+  line-height: 1.2;
+}
+
+a {
+  text-decoration: none;
+}
+a:hover {
+  text-decoration: underline;
+}
+
+p.quiet {
+  font-size: 130%;
+  line-height: 1.2;
+}
+a.quiet {
+  color: #999a9b;
+}
+
+.home .left-box ul,
+ul#tabs,
+ul.ticks,
+ul.links,
+ul.small,
+ul.see-more-links li {
+  list-style-type: none;
+  list-style-position: inside;
+  font-size: 180%;
+  margin: 0;
+  padding: 0;
+}
+.home .left-box ul li,
+ul.ticks li,
+ul.links li {
+  margin-bottom: 0.5em;
+}
+.home .left-box ul li,
+ul.ticks li em,
+ul.links li em {
+  color: #0978be;
+  font-style: normal;
+  font-weight: bold;
+  line-height: 1;
+}
+ul.ticks {
+  list-style-image: url('../images/check-box.png');
+}
+ul.see-more-links li {
+  display: inline;
+  list-style-type: none;
+}
+ul.see-more-links li a {
+  padding: 0 0.8em 0 0;
+}
+
+div.benefits {
+  position: relative;
+  margin-top: 2em;
+}
+div.benefits table {
+  background: #e5e6e6 url('../images/how-it-works/silver-box-bg.png') repeat-x 50% 0;
+  border: 1px solid #e5e6e6;
+  padding: 0 1em;
+
+  -webkit-border-radius: 5px;
+  -moz-border-radius: 5px;
+  border-radius: 5px;
+}
+div.benefits table td {
+  background: none;
+  font-size: 210%;
+  padding: 0.6em 0.4em;
+  line-height: 1;
+  border-bottom: 1px solid #e5e6e6;
+}
+div.benefits table tr.last td {
+  border: none;
+}
+div.benefits table td em {
+  font-weight: bold;
+  font-style: normal;
+}
+div.benefits table td:first-child {
+  text-align: center;
+}
+
+.middle-box {
+  margin-bottom: 3em;
+}
+.middle-box div.text {
+  margin-top: 2.2em;
+}
+.middle-box img {
+  margin-bottom: 0.5em;
+  vertical-align: middle;
+  margin: 0 2em;
+}
+.middle-box img.right {
+  margin-right: 4em;
+}
+.middle-box h2 {
+  font-size: 280%;
+  color: #0978be;
+}
+.middle-box h3 {
+  font-size: 190%;
+  color: #000;
+}
+.middle-box p {
+  font-size: 135%;
+  line-height: 1.5;
+}
+
+.questions div strong {
+  font-size: 120%;
+  line-height: 0.9;
+}
+
+
+
+.satisfaction-guaranteed {
+  position: absolute;
+  right: -15px;
+  top: -25px;
+  background: url('../images/how-it-works/satisfaction-guaranteed.png') no-repeat top right;
+  width: 225px;
+  height: 89px;
+  display: block;
+}
+
+
+
+/* How It Works: Contests specific styles */
+
+.contests .middle-box h2 {
+  color: #0978be;
+  margin: 10px 0 0.2em 32px;
+  line-height: 1;
+  font-size: 210%;
+}
+.contests .middle-box p {
+  font-size: 140%;
+  margin-left: 32px;
+}
+
+.contests p.action {
+  display: inline;
+  font-weight: bold;
+  font-size: 250%;
+}
+
+/* How It Works: Freelance specific styles */
+
+.callout h4 {
+  font-size: 110%;
+  line-height: 1.2;
+}
+
+
+/* How It Works: Freelance specific styles */
+
+.viral img.top-right {
+  border: 1px solid #bebcbc;
+  padding: 2px;
+  margin-top: 2.5em;
+}
+
+
+/* How It Works: Pricing specific styles */
+
+#content.pricing {
+  padding-top: 0;
+}
+.pricing .tabs-container {
+  background: #fdbd04;
+  width: 100%;
+}
+
+.pricing>.container {
+  padding-bottom: 4em;
+}
+
+.pricing-box {
+  background: #fff url('../images/pricing/pricing-box-bg.png') repeat-y;
+  margin-top: 1.5em;
+  border: 1px solid #3a3130;
+
+  -webkit-border-radius: 5px;
+  -moz-border-radius: 5px;
+  border-radius: 5px;
+}
+
+.pricing-box .tab {
+  background: #3a3130;
+  color: #fff;
+}
+.pricing-box .tab h3 {
+  padding: 0 1em;
+  color: #fff;
+}
+
+.pricing-box .price-item {
+  float: left;
+  border-right: 1px solid #e5e6e6;
+  padding: 0 1em 0 2em;
+  margin: 1em 0;
+  height: 100px;
+  width: 28%;
+}
+/* no border for every 3rd one, and the last one */
+/*
+.pricing-box .price-item:nth-of-type(3),
+.pricing-box .price-item:nth-of-type(6),
+.pricing-box .price-item:nth-of-type(9),
+*/
+.pricing-box .price-item:nth-of-type(4n-1),
+.pricing-box .price-item:last-of-type {
+  border: none;
+}
+.pricing-box .price-item h4 {
+  margin-bottom: 0.1em;
+}
+.pricing-box .price-item p {
+  font-size: 100%;
+  margin-bottom: 0.7em;
+  height: 3em;
+}
+
+
+/*----------------------------------------
+ *
+ * Basic tabs styles
+ *
+ ----------------------------------------*/
+ul#tabs {
+  list-style-type: none;
+  margin: 30px 0 -4px 0;
+  padding: 0 0 0.3em 0;
+}
+ul#tabs li {
+  display: inline;
+}
+ul#tabs li a {
+  color: #fff;
+  background-color: #000;
+  padding: 0.3em 0.8em;
+  text-decoration: none;
+}
+ul#tabs li a:hover {
+  background-color: #fff;
+  color: #000;
+}
+ul#tabs li a.selected {
+  color: #000;
+  background-color: #fff;
+  font-weight: bold;
+  padding: 0.7em 0.8em 0.38em 0.8em;
+}
+div.tabContent {
+  border: 1px solid #c9c3ba;
+  padding: 0.5em;
+  background-color: #f1f0ee;
+}
+div.tabContent.hide {
+  display: none;
+}
+
+
+/* How It Works: Design > lv2 Contests specific styles */
+
+.contests ul.ticks li {
+  font-size: 75%;
+}
+.contests ul.ticks li em {
+/*  display: block;*/
+  font-size: 120%;
+}
+
+.contests div.screenshots div {
+  margin: 0 auto;
+}
+.contests div.screenshots div.two {
+  width: 50%;
+}
+.contests div.screenshots div.three {
+  width: 75%;
+}
+.contests a img.screenshot {
+  margin-right: 35px;
+}
+.contests a img.screenshot.last {
+  margin-right: 0;
+}
+
+.contests h4.large {
+  font-size: 250%;
+  margin-bottom: 0;
+  font-weight: normal;
+}
+.contests h5.large
+{
+  font-size: 200%;
+  margin-bottom: 0;
+  margin-top: 0;
+}
+
+.contests div.mini-how-it-works {
+  background: #e6e6e6 url('../images/cta-silver-button-bg.png') repeat-x 50% 0;
+  border-top: 1px solid #e5e6e6;
+  border-top: 1px solid #eff0f0;
+  padding-bottom: 1em;
+}
+.contests div.mini-how-it-works ol {
+  list-style-type: none;
+  width: 70%;
+  margin: 0 auto;
+  padding-left: 0;
+}
+.contests div.mini-how-it-works ol li {
+  display: inline-block;
+  font-size: 140%;
+  font-weight: bold;
+  margin: 0 0.8em 0 0;
+  width: 31%;
+  vertical-align: top;
+  line-height: 1;
+}
+.contests div.mini-how-it-works ol li div.number {
+  background: #feca02;
+  border: 1px solid #fdbc04;
+  padding: 4px;
+  margin-right: 0.5em;
+  font-size: 145%;
+  width: 0.7em;
+  float: left;
+  text-align: center;
+}
+.contests div.mini-how-it-works ol li div.text {
+  float: left;
+  width: 80%;
+}
+
+.contests div.mini-how-it-works h4 {
+  margin-left: 15%;
+  font-size: 180%;
+}
+
+
+/*----------------------------------------
+ *
+ * Logo/etc long Landing page specific styles
+ *
+ ----------------------------------------*/
+#content ul.small {
+  font-size: 120%;
+  list-style-position: outside;
+}
+#content ul.small li {
+  background: url('../images/check-box.png') no-repeat top left;
+  padding: 5px 0 0 35px;
+  margin-bottom: 20px;
+  list-style-type: none;
+}
+#content ul.small li em {
+  color: #0978be;
+  font-weight: bold;
+  font-style: normal;
+}
+h3.small {
+  font-size: 110%;
+}
+
+p.small {
+  font-size: 120%;
+  line-height: 1.5;
+}
+.blue-exclamation {
+  color: #0978BE;
+  float: left;
+  margin-right: 10px;
+  font-weight: bold;
+  font-size: 200%;
+}
+div.logo-sample {
+  height:200px;
+  border: 1px solid black;
+  border-radius: 5px;
+  background-image: url('../images/generic/sample-logo-ElToroLoco.png');
+  background-repeat: no-repeat;
+  background-position: 50% 30px;
+  padding-bottom: 50px;
+  cursor: pointer;
+}
+
+
+/* Individual coloured slide styles */
+.white-slide {
+  background-color: white;
+}
+.yellow-slide {
+  background-color: #F3B327;
+}
+.black-slide {
+  background-color: black;
+}
+.black-slide h3 {
+  color: white;
+}
+#nanaimo div.logo-sample {
+  height:200px;
+  border: 1px solid black;
+  border-radius: 5px;
+  background-image: url('../images/nanaimo/sample-logo-RealistRealty.png');
+  padding-bottom: 50px;
+  cursor: pointer;
+}
+
+
+div.mini-how-it-works.button-container ol {
+  width: 90%;
+}
+div.mini-how-it-works h3 {
+  font-size: 120%;
+  margin: 10px 0 0 40px;
+  font-weight: bold;
+  float: left;
+}
+div.mini-how-it-works img.guarantee {
+  float: right;
+  position: relative;
+  left: 12px;
+  display: inline;
+}
+.contests div.mini-how-it-works ol li div.text {
+  font-size: 80%;
+  font-weight: normal;
+  line-height: 1.5;
+}
+
+.testimonials div.logo {
+  height: 110px;
+  vertical-align: middle;
+  display: table-cell;
+  width: inherit;
+  padding: 0;
+}
+.testimonials .logo img {
+  margin: auto;
+}
+.testimonials div.contest-info {
+  padding-bottom: 10px;
+}
+.testimonials div.details {
+  background: #FECD02 url('../images/cta-yellow-button-bg.png') repeat-x;
+  border: 1px solid #FDC103;
+}
+.testimonials img.owner-pic {
+  float: left;
+  margin-right: 13px;
+  margin-left: 5px;
+}
+.testimonials div.name {
+  font-size: 180%;
+  line-height: 1;
+  padding-right: 4px;
+}
+.testimonials .paid {
+  border-right: 1px solid black;
+}
+.testimonials .designs, .testimonials .paid {
+  margin: 5px 0;
+}
+.testimonials .details div.unit {
+  font-size: 110%;
+  line-height: 1;
+}
+.testimonials .details div.amount {
+  font-size: 180%;
+  line-height: 1.1;
+}
+.testimonials div.quotebox {
+  background: url('../images/top-quote.png') no-repeat center top;
+  padding-top: 6px;
+}
+.testimonials div.quote {
+  border: 1.5px solid #EBECEC;
+  border-radius: 5px;
+  border-top: none;
+  margin-left: 5px;
+  padding: 14px;
+}
+.examples div.example-logo {
+  height: 320px;
+  position: relative;
+}
+.examples img.view-ribbon {
+  z-index: 5;
+  position: absolute;
+  right: 26px;
+  top: -9px;
+}
+#content .button-container.silver.more {
+  padding: 20px;
+}
+#content .button-container.silver.more em {
+  font-size: 200%;
+  font-weight: bold;
+  font-style: normal;
+}
+
+/* Recent Logo Contest Table */
+table.logo-design-projects {
+  font-size: 110%;
+}
+.logo-design-projects th {
+  background: #3A3130;
+  color: white;
+  font-size: 110%;
+  padding: 5px 0;
+}
+.logo-design-projects th.prize, .logo-design-projects th.entries {
+  text-align: center;
+}
+.logo-design-projects td.prize, .logo-design-projects td.entries {
+  text-align: center;
+  font-weight: bold;
+  font-size: 140%;
+  height: 66px;
+}
+.logo-design-projects .first {
+  padding-left: 20px;
+}
+.logo-design-projects td div.title {
+  font-size: 105%;
+  font-weight: bold;
+}
+.logo-design-projects img {
+  margin-top: 3px;
+}
+.logo-design-projects a {
+  text-decoration: none;
+  color: #3A3130;
+}
+
+/* Pagination */
+.contests .pagination {
+  overflow: hidden;
+  margin: -50px 0 40px 0;
+}
+.contests .pagination span,
+.contests .pagination a {
+  background: url("/application/images/paging-bg.png") no-repeat left top;
+  display: inline-block;
+  color: #070707;
+  margin-right: 3px;
+  margin-bottom: 3px;
+  width: 20px;
+  height: 19px;
+  line-height: 19px;
+  text-align: center;
+  text-decoration: none;
+  font-size: 11px;
+  cursor: pointer;
+  font-weight: bold;
+}
+.contests .pagination span.current{
+  background: url("/application/images/paging-current.png") no-repeat left top;
+}
+
+/* Learn More link */
+a#how-it-works-project-learn-more {
+  display: block;
+  text-align: right;
+  padding-right: 20px;
+  padding-bottom: 15px;
+  font-weight: bold;
+  /*text-decoration: none;*/
+}
+/*a#how-it-works-project-learn-more:hover {
+  text-decoration: underline;
+}
+*/
+
+div.sample-image {
+  min-width:370px;
+}
+
+div.sample-image img{
+  width:350px;
+  height:350px;
+}
+
+/* Specific to Olark */
+p.habla_conversation_p_item {
+  font-size: 100%
+}
