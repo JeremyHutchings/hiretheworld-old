@@ -127,7 +127,12 @@
       $user->clear();
       $user->read( array('email_address'=>$email['to']) );
       if( $user->exists() )
+      {
+        if( !isset($data['email_type']) )
+          $data['email_type'] = '(null)';
+
         $ci->db->insert('outgoing_emails', array('email_type'=>$data['email_type'], 'subject'=>$email['subject'], 'receiver_email'=>$email['to'], 'user_id'=>$user->id, 'date_sent'=>dbtime()));
+      }
     }
 
     if (count($emails) && $blank_recipient_count)
