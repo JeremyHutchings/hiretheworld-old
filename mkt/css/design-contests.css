@@ -1,0 +1,272 @@
+/**********************************
+*
+* design contest styles
+*
+**********************************/
+/* Navigation tab Styles */
+.design-contests .border {
+  border: 8px solid #e5e6e6;
+
+  -webkit-border-radius: 20px;
+  -moz-border-radius: 20px;
+  border-radius: 20px;
+
+  -webkit-box-shadow: 4px 4px 4px #c1c1c1;
+  -moz-box-shadow: 4px 4px 4px #c1c1c1;
+  box-shadow: 4px 4px 4px #c1c1c1;
+  padding:30px 0 0 0;
+}
+
+.design-contests div#nav-subsections {
+  background: #e5e6e6;
+  padding: 0;
+  margin: 0;
+  position: relative;
+}
+
+.design-contests #nav-subsections strong {
+  text-align: center;
+  font-weight: normal;
+  display: inline-block;
+  width: 33%;
+  font-size: 12px;
+  padding: 0;
+  margin: 0;
+  border-right: 1px solid #fff;
+}
+
+.design-contests #nav-subsections strong.final {
+  border: 0;
+  margin-right: -20px;
+}
+
+.design-contests #nav {
+  background: #e5e6e6 url('../images/home3/header-grad.png') 50%;
+}
+
+.design-contests #nav a {
+  display: inline-block;
+  color: #3f3938;
+  height: 51px;
+  width: 103px;
+  vertical-align: top;
+  text-align: center;
+  margin-right: -1px;
+  padding: 20px 25px 0;
+  border-right: 1px solid #e5e6e6;
+  text-decoration: none;
+  font-weight: bolder;
+  font-size: 125%;
+  line-height: 1;
+}
+
+.design-contests #nav a.force_two_lines {
+  width: 7.9%;
+  padding: 20px 38px 0;
+}
+
+.design-contests #nav a#work-how-you-want {
+  width:8.3%;
+}
+
+.design-contests #nav a#do-what-you-love {
+  width:8.2%;
+}
+
+.design-contests #nav a#escrow-workers {
+  width:8.2%;
+}
+
+.design-contests #nav a#escrow-employers {
+  width:8.2%;
+}
+
+.design-contests #nav a:hover {
+  background-image: url('../images/home3/header-grad-hover.png');
+}
+
+.design-contests #nav a.activeSlide {
+  background: #fff;
+  border-right: 1px solid transparent;
+}
+
+.design-contests #nav a.first {
+  border-bottom-left-radius: 10px;
+}
+.design-contests #nav a.final {
+  border-bottom-right-radius: 10px;
+  border-right: 0;
+  margin-right: -20px;
+  width: 107px;
+}
+
+.design-contests #nav div#new-flag {
+  top:0;
+  margin-left:0;
+  left:0;
+  width:25px;
+  padding: 1px 5px 1px 5px;
+}
+
+/* Main Slideshow container styles */
+.design-contests #slides {
+  position: relative;
+  margin: 80px 0 30px 0;
+}
+.design-contests #slides .slide {
+  display: block;
+  padding-left: 30px;
+  width: 896px;
+  height: 330px;
+  overflow: hidden;
+}
+
+.design-contests #slides .top-text {
+  margin-top: 30px;
+}
+
+
+.design-contests #slides h1 {
+  color: #3A3130;
+  margin-top: 0;
+  line-height: 1;
+}
+
+.design-contests #slides p {
+  margin-top: 10px;
+  margin-bottom: 12px;
+}
+
+
+.design-contests #slides ul {
+  padding-left: 0;
+}
+
+.design-contests #slides p,
+.design-contests .blue-ok li {
+  font-size: 18px;
+}
+
+.design-contests .blue-ok .one-line li {
+  margin-top: 10px;
+}
+
+.design-contests .blue-ok li {
+  padding-left: 40px;
+  margin-top: 20px;
+  background: url('../images/home3/blue-ok.png') left top no-repeat;
+  line-height: 22px;
+}
+.design-contests .one-line.blue-ok li,
+.design-contests .blue-ok li.one-line {
+  background-position: left center;
+  line-height: 28px;
+}
+
+.design-contests #slides select {
+  width: 90%;
+}
+
+.design-contests #slides option {
+  font-style: italic;
+}
+
+.design-contests #slides .board {
+  display: block;
+  float: left;
+  width: 240px;
+  padding: 20px;
+  margin: 80px 0 0 56px;
+}
+
+.design-contests #slides .board h2 {
+  margin-bottom: 20px;
+  padding: 0 0.5em;
+}
+
+/* Slider next/previsou button styles */
+.design-contests #slides .slider-left,
+.design-contests #slides .slider-right {
+  position: absolute;
+  top: 135px;
+  z-index: 10;
+}
+.design-contests #slides .slider-left {
+  left: 0;
+}
+.design-contests #slides .slider-right {
+  right: 0;
+}
+
+#content.design-contests .button-container.contact-us {
+	margin:0;
+}
+
+.design-contests #slides .guarantee {
+  position:absolute;
+  left:-20px;
+  top:350px;
+  z-index:10;
+}
+
+.design-contests #slides .slide {
+  padding-bottom:50px;
+}
+
+.design-contests #slides .slide .center {
+  font-size:130%;
+}
+
+.design-contests #slides .slide .center a {
+  text-decoration:underline;
+}
+
+.design-contests #slides .slide img {
+  border: 1px solid #E5E6E6;
+  margin-left:40px;
+}
+
+.design-contests #slides .slide img.book {
+  margin-left:100px;
+}
+
+.design-contests #slides .slide ol {
+  padding:20px 0 20px 30px;
+}
+
+.design-contests #slides .slide ol li {
+  font-size:200%;
+}
+
+.design-contests #slides .slide a.action {
+  padding: 5px 25px 5px 25px;
+}
+
+.design-contests #slides .slide .start-contest {
+  height:286px;
+}
+
+.design-contests .stats strong.number {
+  font-size:230%;
+  color:#0978be;
+}
+
+.design-contests .testimonials a{
+  color:black;
+}
+
+.design-contests .stats {
+	font-size:150%;
+	line-height:1;
+	padding-top:10px;
+}
+
+.as-featured-in {
+  margin:30px 0 40px 0;
+}
+
+.guarantee-tip {
+  font-size:16px;
+  line-height:125%;
+  max-width:590px;
+}
