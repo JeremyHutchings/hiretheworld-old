@@ -967,6 +967,11 @@ class Project extends BaseProject
         'number'   => 'dt_entries.deleted asc, dt_entries.withdrawn asc, dt_entries.number asc',
         'newest'   => 'dt_entries.deleted asc, dt_entries.withdrawn asc, dt_entries.date desc',
         'feedback' => 'dt_entries.deleted asc, dt_entries.withdrawn asc, total desc',
+        'dj_public'    => '(dt_entries.public_rate_total / dt_entries.public_rate_num) DESC',
+        'dj_friend'    => '(dt_entries.friends_rate_total / dt_entries.friends_rate_num) DESC',
+        'dj_designers' => '(dt_entries.designers_rate_total / dt_entries.designers_rate_num) DESC',
+        'dj'           => '((dt_entries.designers_rate_total + dt_entries.public_rate_total + dt_entries.friends_rate_total)
+                            / (dt_entries.designers_rate_num + dt_entries.public_rate_num + dt_entries.friends_rate_num)) DESC',
       );
     if ( !isset($user) )
     {
