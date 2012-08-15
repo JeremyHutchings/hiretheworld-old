@@ -35,6 +35,7 @@ function updateCounter(num) {
   });
 }
 
+//The counter can count anything, make more functions like this to count different things
 function designCounter() {
   $.get($('#base_url').val() + '/ajax/designCount', function(data) {
     updateCounter(data.count);
