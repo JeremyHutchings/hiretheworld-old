@@ -35,7 +35,6 @@ class HTW_Session extends CI_Session
   /**
    * Fetch the current session data if it exists
    *
-   * @access  public
    * @return  bool
    */
   public function sess_read()
@@ -74,7 +73,7 @@ class HTW_Session extends CI_Session
     $session = $this->_unserialize($session);
 
     // Is the session data we unserialized an array with the correct format?
-    if ( ! is_array($session) OR ! isset($session['session_id']) OR ! isset($session['ip_address']) OR ! isset($session['user_agent']) OR ! isset($session['last_activity']))
+		if ( ! is_array($session) OR ! isset($session['session_id'], $session['ip_address'], $session['user_agent'], $session['last_activity']))
     {
       $this->sess_destroy();
       return FALSE;
@@ -198,7 +197,6 @@ class HTW_Session extends CI_Session
   /**
    * Write the session data
    *
-   * @access  public
    * @return  void
    */
   public function sess_write()
@@ -269,7 +267,6 @@ class HTW_Session extends CI_Session
   /**
    * Create a new session
    *
-   * @access  public
    * @return  void
    */
   public function sess_create()
@@ -309,7 +306,6 @@ class HTW_Session extends CI_Session
   /**
    * Update an existing session
    *
-   * @access  public
    * @return  void
    */
   public function sess_update()
@@ -448,7 +444,6 @@ class HTW_Session extends CI_Session
    * Write the session cookie
    * - ONLY if cookie data has been changed
    *
-   * @access  public
    * @return  void
    */
   public function _set_cookie($cookie_data = NULL)
@@ -522,7 +517,7 @@ class HTW_Session extends CI_Session
    *
    * ** THIS IS NOT PART OF THE CODEIGNITER CLASS SPECIFICATION **
    *
-   * @access    array
+   * @param    array
    * @return    void
    */
   public function unset_flashdata($newdata = array())
@@ -560,7 +555,6 @@ class HTW_Session extends CI_Session
    * - 5: object validation error (red)
    * - 9: special class just for login redirection messages (currently handled as a warning)
    *
-   * @access    public
    * @param    int
    * @param    string
    * @return    void
@@ -593,7 +587,6 @@ class HTW_Session extends CI_Session
   /**
    * get the entire stack of user messages
    *
-   * @access    public
    * @return    array of user messages
    */
   public function get_usermsg()
@@ -604,7 +597,6 @@ class HTW_Session extends CI_Session
   /**
    * pop $num user mssages off the stack
    *
-   * @access    public
    * @param    int
    * @return    void
    */
@@ -631,7 +623,6 @@ class HTW_Session extends CI_Session
   /**
    * clear all user messages
    *
-   * @access    public
    * @return    void
    */
   public function clear_usermsg()
@@ -660,7 +651,6 @@ class HTW_Session extends CI_Session
    * available), but if the $cor_name field is not given, $cor_desc will
    * not do anything.
    *
-   * @access    public
    * @param    string
    * @param    string
    * @return    void
@@ -676,7 +666,6 @@ class HTW_Session extends CI_Session
    * Set a fallr to display to the user
    * Only one fallr is allowed at a time so any previously set fallrs will be removed
    *
-   * @access    public
    * @param     string icon type for fallr to display
    * @param     string the message to display in the fallr
    * @param     string a js object represeting the buttons for the fallr to display
@@ -693,7 +682,6 @@ class HTW_Session extends CI_Session
   /**
    * Gets the fallr to display to the user and clears the value
    *
-   * @access    public
    * @return    array 'icon' => icon type for fallr to display, 'message' => the message for the fallr to display, 'buttons' => the buttons for the fallr to display
    */
   public function get_fallr()
@@ -709,7 +697,6 @@ class HTW_Session extends CI_Session
    *
    * Each subsequent call to this function adds to the stack of events to be pushed
    *
-   * @access    public
    * @param     string
    * @param     associative array
    * @return    void
@@ -732,7 +719,6 @@ class HTW_Session extends CI_Session
   /**
    * Get the entire stack of events
    *
-   * @access    public
    * @return    array of events
    */
   public function get_events()
@@ -743,7 +729,6 @@ class HTW_Session extends CI_Session
   /**
    * Clear all events
    *
-   * @access    public
    * @return    void
    */
   public function clear_events()
