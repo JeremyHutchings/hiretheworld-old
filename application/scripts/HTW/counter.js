@@ -1,4 +1,5 @@
 function updateCounter(num) {
+  num = num < 0 ? 0 : num;
   var oldValue = $('input[name="counter"]').val().toString().split("").map(function(t){return parseInt(t)});
   var newValue = num.toString().split("").map(function(t){return parseInt(t)});
   var lengthDiff = oldValue.length - newValue.length;
@@ -20,7 +21,6 @@ function updateCounter(num) {
       var number = $(this);
       number.css('background-color', 'black');
       $(this).flip({
-        direction:'tb',
         color:'black',
         speed:150,
         dontChangeColor: true,
