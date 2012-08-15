@@ -1,3 +1,7 @@
+body {
+  overflow-x:hidden;
+}
+
 #landing-editor input#header_1,
 #landing-editor input#header_2 {
   width: 400px;
@@ -85,7 +89,8 @@
 
 .layout-3 .how-it-works {
   background:#f7f7f7;
-  padding:30px 30px 20px 10px;
+  padding: 30px 487px 20px 487px;
+  margin: 0 -487px 0 -487px;
 }
 
 .layout-3 #contests {

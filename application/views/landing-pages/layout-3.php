@@ -48,12 +48,12 @@
           <div class="bottom prepend-top span-24">
             <div class="step-1 center span-8">
               <h3 class="yellow">Fill in the brief</h3>
-              <img src="https://ddx0up2kmekjw.cloudfront.net/images/design-powered-by/clock.png" />
+              <img src="https://ddx0up2kmekjw.cloudfront.net/images/design-powered-by/clock-2.png" />
               <p>A few minutes:<br/>Fill out the design brief<br/>describing your book.</p>
             </div>
             <div class="step-2 center span-8">
               <h3 class="yellow">Get 100+ designs</h3>
-              <img src="https://ddx0up2kmekjw.cloudfront.net/images/design-powered-by/earth.png" />
+              <img src="https://ddx0up2kmekjw.cloudfront.net/images/design-powered-by/earth-2.png" />
               <p>A few hours: <br/>Start seeing designs from all over the world. Get 100+ designs customized to your project.</p>
             </div>
             <div class="step-3 center span-8 last">
@@ -81,7 +81,7 @@
           <div class="button-container short center"><a href="<?=$call_to_action ?>" class="action align-right large long">Get Your Perfect <?= page_text($page_data['page_config'], "niche", 'show') ?> Now!</a></div>
         </div>
 
-        <div class="span-24"><img src="https://ddx0up2kmekjw.cloudfront.net/images/design-powered-by/map.png" width="950px" height="410px"></div>
+        <? include('mkt/static/includes/how-it-works/map.php'); ?>
 
         <div class="span-24 append-bottom">
           <? $this->load->view('includes/featured-in') ?>
