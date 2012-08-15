@@ -1,6 +1,7 @@
-CREATE  TABLE `projects_watchers` (
-  `system_project_id` BIGINT(20) NULL ,
-  `user_id` INT(11) NULL ,
-  `last_seen` DATETIME 0 ,
-  `last_emailed` DATETIME 0 ,
-  PRIMARY KEY id (`system_project_id` ASC, `user_id` ASC) );
+CREATE TABLE `projects_watchers` (
+  `system_project_id` bigint(20) NOT NULL DEFAULT '0',
+  `user_id` int(11) NOT NULL DEFAULT '0',
+  `last_seen` datetime DEFAULT '0000-00-00 00:00:00',
+  `last_emailed` datetime DEFAULT '0000-00-00 00:00:00',
+  PRIMARY KEY (`system_project_id`,`user_id`)
+)
