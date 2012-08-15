@@ -52,7 +52,7 @@ $autoload['packages'] = array();
 | $autoload['libraries'] = array('database', 'session', 'xmlrpc');
 */
 
-$autoload['libraries'] = array('session','history','database','facebook','config','carabiner');
+$autoload['libraries'] = array('session','history','database','facebook','config','carabiner', 'HTW_Debug');
 
 /*
 | -------------------------------------------------------------------
@@ -64,7 +64,6 @@ $autoload['libraries'] = array('session','history','database','facebook','config
 */
 
 $autoload['helper'] = array('url', 'asset', 'number', 'string', 'date', 'zenhelp', 'share', 'profilelink', 'array');
-
 
 /*
 | -------------------------------------------------------------------
