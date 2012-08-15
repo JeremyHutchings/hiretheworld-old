@@ -711,29 +711,54 @@ class File extends BaseModel
       $this->convert_to_png($file_data['full_path']);
       $this->temp_path = $file_data['file_path'].$file_data['raw_name'].'.png';
       $this->hashed_name = $file_data['raw_name'].'.png';
+      $this->name = preg_replace("/\\.[^.\\s]{3,4}$/", "", $file_data['orig_name']).'.png';
     }
-
     // for $purpose that should retain names, change the hashed_name
     // field to contain the original filename
     if (isset($purpose->retain_name) && $purpose->retain_name)
     {
-      // modify hashed name to be used for s3
-      $hash = $this->hashed_name;
-      $hash = preg_replace('/(\.\w+)$/', '', $hash);
-
-      $this->hashed_name = $hash . '/' . $this->name;
-
-      // modify temp_path, move file, and create the target directory if
-      // it doesn't already exist
-      $temp_dir = preg_replace('/(\/[^\/]+)$/', '', $this->temp_path) . '/' . $hash;
-      if (!is_dir($temp_dir))
+      if( $purpose->code == 'dce')
       {
-        mkdir($temp_dir);
-      }
+        $ci = & get_instance();
+        $entry = $ci->load->model_temp('entry');
+        $entry->read( $this->source_id );
+        $contest = $entry->project();
+        $industries = $contest->industries();
+        $name = '';
+        $separator = '';
+        if( $contest->owner()->address()->country()->exists() )
+          $name .= strtolower($contest->owner()->address()->country()->name).$separator;
+        $separator = '-';
+        foreach( $industries as $industry )
+          $name .= $separator.$industry->niche_url;
+        $name .= $separator.strtolower($contest->projectType()->name).'-design-'.$contest->id;
 
-      $temp_path = $temp_dir . '/' . $this->name;
-      rename($this->temp_path, $temp_path);
-      $this->temp_path = $temp_path;
+        $name .= $separator.$entry->number.'.png';
+        rename($this->temp_path, self::$_UPLOAD_PATH.$name);
+        $this->temp_path = realpath(self::$_UPLOAD_PATH.$name);
+        $this->hashed_name = $name;
+        $this->name = $name;
+      }
+      else
+      {
+        // modify hashed name to be used for s3
+        $hash = $this->hashed_name;
+        $hash = preg_replace('/(\.\w+)$/', '', $hash);
+
+        $this->hashed_name = $hash . '/' . $this->name;
+
+        // modify temp_path, move file, and create the target directory if
+        // it doesn't already exist
+        $temp_dir = preg_replace('/(\/[^\/]+)$/', '', $this->temp_path) . '/' . $hash;
+        if (!is_dir($temp_dir))
+        {
+          mkdir($temp_dir);
+        }
+
+        $temp_path = $temp_dir . '/' . $this->name;
+        rename($this->temp_path, $temp_path);
+        $this->temp_path = $temp_path;
+      }
     }
 
     $this->save();
