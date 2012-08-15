@@ -12,6 +12,11 @@
           <p><a href="<?= site_url('users/login') ?>">Sign in</a> or <a href="<?= site_url('users/signup') ?>">create your free account</a> to start earning a passive income today.</p>
         <? endif ?>
       </div>
+      <div class="span-13 right-side last">
+        <? if( !$this->auth_user->loggedIn() ): ?>
+          <a href="<?= site_url('users/signup') ?>" class="action medium">Create Your Free Account</a>
+        <? endif ?>
+      </div>
     </div>
   </div>
 
@@ -36,7 +41,7 @@
 
   <hr class="span-24 prepend-top horz-rule">
 
-  <div id="ways" class="span-24 prepend-top">
+  <div id="ways" class="page-width prepend-top">
     <h1 id="title" class="align-center bold">Select your method of Advertisement</h1>
   </div>
 
@@ -45,7 +50,119 @@
     <a id="title-1" class="accordian-toggle" data-toggle="collapse" data-parent="#accordian" href="#pgraph-1">1. Advertisement Banners</a>
     <div id="pgraph-1" class="collapse accordian-container">
       <div class="accordian-content">
-        CONTENT 1
+        <h3 class="prepend-top"><b>Choose a target audience for your advertisement banner.</b></h3>
+        <div id="choosers" class="span-24 prepend-top append-bottom">
+          <a href="#" id="ec-choose" class="chooser">Employers - Contests</a>
+          <a href="#" id="ep-choose" class="chooser">Employers - Projects</a>
+          <a href="#" id="fl-choose" class="chooser">Freelancers</a>
+        </div>
+        <hr id="line" class="span-24 hidden" />
+
+        <div id="empl-contest" class="contest-type span-24 hidden">
+          <div id="sq-small" class="span-24">
+            <div><b>300x250</b></div>
+            <img src="http://placehold.it/300x250">
+            <div class="code">
+              <div class="code-title">Copy and Paste this in to your code:</div>
+              &lt;a href="<?= $referralLink ?>"&gt;&lt;img src="http://www.hiretheworld.com/images/affiliate/emp1-banner-300x250.gif" width=300 height=250 alt="Start a Design Contest on Hiretheworld Today!" border=0 /&gt;&lt;/a&gt;
+            </div>
+          </div>
+          <div id="sq-large" class="span-24">
+            <div><b>336x280</b></div>
+            <img src="http://placehold.it/336x280">
+            <div class="code">
+              <div class="code-title">Copy and Paste this in to your code:</div>
+              &lt;a href="<?= $referralLink ?>"&gt;&lt;img src="http://www.hiretheworld.com/images/affiliate/emp1-banner-336x280.gif" width=336 height=280 alt="Start a Design Contest on Hiretheworld Today!" border=0 /&gt;&lt;/a&gt;
+            </div>
+          </div>
+          <div id="rc-small" class="span-24">
+            <div><b>468x60</b></div>
+            <img src="http://placehold.it/468x60">
+            <div class="code">
+              <div class="code-title">Copy and Paste this in to your code:</div>
+              &lt;a href="<?= $referralLink ?>"&gt;&lt;img src="http://www.hiretheworld.com/images/affiliate/emp1-banner-468x60.gif" width=468 height=60 alt="Start a Design Contest on Hiretheworld Today!" border=0 /&gt;&lt;/a&gt;
+            </div>
+          </div>
+          <div id="rc-large" class="span-24">
+            <div><b>728x90</b></div>
+            <img src="http://placehold.it/728x90">
+            <div class="code">
+              <div class="code-title">Copy and Paste this in to your code:</div>
+              &lt;a href="<?= $referralLink ?>"&gt;&lt;img src="http://www.hiretheworld.com/images/affiliate/emp1-banner-728x90.gif" width=728 height=90 alt="Start a Design Contest on Hiretheworld Today!" border=0 /&gt;&lt;/a&gt;
+            </div>
+          </div>
+        </div>
+
+        <div id="empl-project" class="contest-type span-24 hidden">
+          <div id="sq-small" class="span-24">
+            <div><b>300x250</b></div>
+            <img src="http://placehold.it/300x250">
+            <div class="code">
+                <div class="code-title">Copy and Paste this in to your code:</div>
+                &lt;a href="<?= $referralLink ?>"&gt;&lt;img src="http://www.hiretheworld.com/images/affiliate/emp2-banner-300x250.gif" width=300 height=250 alt="Hire Designers on Hiretheworld Today!" border=0 /&gt;&lt;/a&gt;
+            </div>
+          </div>
+          <div id="sq-large" class="span-24">
+            <div><b>336x280</b></div>
+            <img src="http://placehold.it/336x280">
+            <div class="code">
+                <div class="code-title">Copy and Paste this in to your code:</div>
+                &lt;a href="<?= $referralLink ?>"&gt;&lt;img src="http://www.hiretheworld.com/images/affiliate/emp2-banner-336x280.gif" width=336 height=280 alt="Hire Designers on Hiretheworld Today!" border=0 /&gt;&lt;/a&gt;
+            </div>
+          </div>
+          <div id="rc-small" class="span-24">
+            <div><b>468x60</b></div>
+            <img src="http://placehold.it/468x60">
+            <div class="code">
+                <div class="code-title">Copy and Paste this in to your code:</div>
+                &lt;a href="<?= $referralLink ?>"&gt;&lt;img src="http://www.hiretheworld.com/images/affiliate/emp2-banner-468x60.gif" width=468 height=60 alt="Hire Designers on Hiretheworld Today!" border=0 /&gt;&lt;/a&gt;
+            </div>
+          </div>
+          <div id="rc-large" class="span-24">
+            <div><b>728x90</b></div>
+            <img src="http://placehold.it/728x90">
+            <div class="code">
+                <div class="code-title">Copy and Paste this in to your code:</div>
+                &lt;a href="<?= $referralLink ?>"&gt;&lt;img src="http://www.hiretheworld.com/images/affiliate/emp2-banner-728x90.gif" width=728 height=90 alt="Hire Designers on Hiretheworld Today!" border=0 /&gt;&lt;/a&gt;
+            </div>
+          </div>
+        </div>
+
+        <div id="freelance" class="contest-type span-24 hidden">
+          <div id="sq-small" class="span-24">
+            <div><b>300x250</b></div>
+            <img src="http://placehold.it/300x250">
+            <div class="code">
+                <div class="code-title">Copy and Paste this in to your code:</div>
+                &lt;a href="<?= $referralLink ?>"&gt;&lt;img src="http://www.hiretheworld.com/images/affiliate/fl-banner-300x250.gif" width=300 height=250 alt="Come design on Hiretheworld today!" border=0 /&gt;&lt;/a&gt;
+            </div>
+          </div>
+          <div id="sq-large" class="span-24">
+            <div><b>336x280</b></div>
+            <img src="http://placehold.it/336x280">
+            <div class="code">
+                <div class="code-title">Copy and Paste this in to your code:</div>
+                &lt;a href="<?= $referralLink ?>"&gt;&lt;img src="http://www.hiretheworld.com/images/affiliate/fl-banner-336x280.gif" width=336 height=280 alt="Come design on Hiretheworld today!" border=0 /&gt;&lt;/a&gt;
+            </div>
+          </div>
+          <div id="rc-small" class="span-24">
+            <div><b>468x60</b></div>
+            <img src="http://placehold.it/468x60">
+            <div class="code">
+                <div class="code-title">Copy and Paste this in to your code:</div>
+                &lt;a href="<?= $referralLink ?>"&gt;&lt;img src="http://www.hiretheworld.com/images/affiliate/fl-banner-468x60.gif" width=468 height=60 alt="Come design on Hiretheworld today!" border=0 /&gt;&lt;/a&gt;
+            </div>
+          </div>
+          <div id="rc-large" class="span-24">
+            <div><b>728x90</b></div>
+            <img src="http://placehold.it/728x90">
+            <div class="code">
+                <div class="code-title">Copy and Paste this in to your code:</div>
+                &lt;a href="<?= $referralLink ?>"&gt;&lt;img src="http://www.hiretheworld.com/images/affiliate/fl-banner-728x90.gif" width=728 height=90 alt="Come design on Hiretheworld today!" border=0 /&gt;&lt;/a&gt;
+            </div>
+          </div>
+        </div>
+
       </div>
     </div>
     <a id="title-2" class="accordian-toggle" data-toggle="collapse" data-parent="#accordian" href="#pgraph-2">2. Direct Links</a>
@@ -148,65 +265,37 @@
 
   <hr class="span-24 prepend-top horz-rule">
 
-  <div id="ways" class="span-24 prepend-top">
-    <h1 id="title" class="align-center bold">Select your method of Advertisement</h1>
+  <div id="ways" class="page-width prepend-top">
+    <h1 id="title" class="align-center bold">Ways to Advertise</h1>
+    <p id="explanation" class="center">HiretheWorld makes it easy to use our affiliate program.  We provide you with multiple ways of advertising so you can share your link in a way that suits your needs easily.</p>
   </div>
 
 
   <div id="accordian" class="prepend-top">
     <a id="title-1" class="accordian-toggle" data-toggle="collapse" data-parent="#accordian" href="#pgraph-1">1. Advertisement Banners</a>
-    <div id="pgraph-1" class="collapse accordian-container">
+    <div id="pgraph-1" class="collapse accordian-container in">
       <div class="accordian-content">
         CONTENT 1
       </div>
     </div>
     <a id="title-2" class="accordian-toggle" data-toggle="collapse" data-parent="#accordian" href="#pgraph-2">2. Direct Links</a>
-    <div id="pgraph-2" class="collapse accordian-container">
+    <div id="pgraph-2" class="collapse accordian-container in">
       <div class="accordian-content">
         <div class="span-24 link append-bottom">
           <?= form_label('Share your Personal Referral Link to your friends to start collecting rewards:', 'referral_link') ?><br/>
-          <?= form_input('referral_link', $referralLink, 'id="referral_link" readonly') ?>
+          <div class="temp-link">&nbsp;</div>
         </div>
       </div>
     </div>
     <a id="title-3" class="accordian-toggle" data-toggle="collapse" data-parent="#accordian" href="#pgraph-3">3. Email, Facebook or Twitter</a>
-    <div id="pgraph-3" class="collapse accordian-container">
+    <div id="pgraph-3" class="collapse accordian-container in">
       <div class="accordian-content">
 
         <div class="span-24 link">
           <p>Use these buttons to share your Personal Referral Link to your social networks:</p>
           <input type="hidden" id="short-link" value="<?=$shortReferralLink ?>" />
         </div>
-        <div class="span-24 share">
-          <div class="span-5 btn-back<?=($this->auth_user->countEmailInvites() > 0 ? '' : ' current') ?>"><a href="#" class="action silver share-btn mail multi-click span-4"><img src="<?= site_url('application/images').'social-email.png' ?>" alt=""/>Mail it</a></div>
-          <div class="span-5 btn-back white"><a href="#" class="action silver share-btn facebook multi-click span-4 facebook-share"><img src="<?= site_url('application/images').'social-facebook.png' ?>" alt=""/>Share it on Facebook</a></div>
-          <div class="span-5 btn-back white"><a href="#" class="action silver share-btn tweet multi-click span-4 twitter-share"><img src="<?= site_url('application/images').'social-twitter.png' ?>" alt=""/>Tweet it</a></div>
-          <div class="span-24 bottom<?=($this->auth_user->countEmailInvites() > 0 ? ' hidden' : '') ?>">
-            <div class="span-6 side-table email">
-              <table>
-                <tr><td><a href="#" id="gmail" class="email-provider"><img src="<?= site_url('application/images/invite-your-friends').'gmail.png' ?>" alt="Gmail" class="center" height="45" /></a></td></tr>
-                <tr><td><a href="#" id="yahoo" class="email-provider"><img src="<?= site_url('application/images/invite-your-friends').'yahoo.png' ?>" alt="Yahoo" class="center" height="33" /></a></td></tr>
-                <tr><td><a href="#" id="windowslive" class="email-provider"><img src="<?= site_url('application/images/invite-your-friends').'hotmail.png' ?>" alt="Hotmail" class="center" height="38" /></a></td></tr>
-                <tr><td><a href="#" id="aol" class="email-provider"><img src="<?= site_url('application/images/invite-your-friends').'aol.png' ?>" alt="Aol" class="center" height="36" /></a></td></tr>
-                <tr><td><a href="#" id="plaxo" class="email-provider"><img src="<?= site_url('application/images/invite-your-friends').'plaxo.png' ?>" alt="Plaxo" class="center" height="33" /></a></td></tr>
-                <? if($platform == 'windows'): ?>
-                  <tr><td><a href="#" id="outlook" class="email-provider"><img src="<?= site_url('application/images/invite-your-friends').'outlook.png' ?>" alt="Outlook" class="center" height="38" /></a></td></tr>
-                <? elseif($platform =='mac'): ?>
-                  <tr><td><a href="#" id="addressbook" class="email-provider"><img src="<?= site_url('application/images/invite-your-friends').'addressbook.png' ?>" alt="Address Book" class="center" height="38" /></a></td></tr>
-                <? endif ?>
-                <tr><td class="last"><a href="#" id="manual"><p>Enter emails manually</p></a></td></tr>
-              </table>
-            </div>
-            <div class="span-6 side-table empty hidden">
-            </div>
-            <div class="span-18 right-side last">
-              <div class="span-15 email-info align-center">
-                <h2><?=($this->auth_user->countEmailInvites() > 0 ? 'Invite more friends! ' : '') ?>Choose an email provider to import and select which contacts you'd like to invite.</h2>
-                <p>Write them a personalized message then sit back and watch as your friends get works done - and you earn money!</p>
-              </div>
-            </div>
-          </div>
-        </div>
+        <div class="span-24 temp-share">&nbsp;</div>
 
       </div>
     </div>

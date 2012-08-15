@@ -368,4 +368,39 @@ $(function () {
     var param = { 'href' : encodeURIComponent($('#referral_link').val()), 'state' : 'on'};
     captureClicks(param, 'tw');
   });
+
+  $('#ec-choose').click(function (ev){
+    ev.preventDefault();
+    $('#line').show();
+    $('#empl-project').hide();
+    $('#freelance').hide();
+    $('#empl-contest').show('fast');
+  });
+
+  $('#ep-choose').click(function (ev){
+    ev.preventDefault();
+    $('#line').show();
+    $('#empl-contest').hide();
+    $('#freelance').hide();
+    $('#empl-project').show('fast');
+  });
+
+  $('#fl-choose').click(function (ev){
+    ev.preventDefault();
+    $('#line').show();
+    $('#empl-project').hide();
+    $('#empl-contest').hide();
+    $('#freelance').show('fast');
+  });
+
+  $('#title-1').click(function (ev){
+    if ($('#pgraph-1').hasClass('in'))
+    {
+      $('#line').hide();
+      $('#empl-project').hide();
+      $('#empl-contest').hide();
+      $('#freelance').hide();
+    }
+  });
+
 });
