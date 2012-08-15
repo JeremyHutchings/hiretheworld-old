@@ -17,15 +17,19 @@
     ?>
     <link rel="stylesheet" type="text/css" href="<?=$css_path?>/home5.css?vers=<?= $version ?>" />
     <link rel="stylesheet" type="text/css" href="<?=$css_path?>/as-featured-in.css?vers=<?= $version ?>" />
+    <link rel="stylesheet" type="text/css" href="<?=$css_path?>/design-counter.css?vers=<?= $version ?>" />
     <link rel="stylesheet" type="text/css" href="/application/css/HTW/mini-profiles.css?vers=<?= $version ?>" />
     <link rel="stylesheet" type="text/css" href="/application/css/HTW/fallr.css?vers=<?= $version ?>" />
     <link rel="stylesheet" type="text/css" href="/application/css/HTW/credibility-bar.css?vers=<?= $version ?>" />
     <link rel="stylesheet" type="text/css" href="/application/css/HTW/jquery.fancybox-1.3.4.css?vers=<?= $version ?>" />
+    <link rel="stylesheet" type="text/css" href="/application/css/HTW/counter.css?vers=<?= $version ?>" />
     <!--[if lt IE 8]><link rel="stylesheet" type="text/css" href="<?=$css_path?>/home2-ie7.css" /><![endif]-->
     <!--[if IE 8]><link rel="stylesheet" type="text/css" href="<?=$css_path?>/home2-ie8.css" /><![endif]-->
     <script src="//www.youtube.com/player_api"></script>
     <script src="/application/scripts/HTW/how-it-works.js?vers=<?= $version ?>"></script>
     <script src="/application/scripts/jquery/jquery.placeholder.js?vers=<?= $version ?>"></script>
+    <script src="/application/scripts/jquery/jquery.flip.min.js?vers=<?= $version ?>"></script>
+    <script src="/application/scripts/HTW/counter.js?vers=<?= $version ?>"></script>
     <script type="text/javascript">var hv = 5;  $(function(){ $('input').placeholder(); }); </script>
   </head>
   <body <?= $corp_microdata ?>>
@@ -54,7 +58,7 @@
         </ul>
       </div>
       <div id="credibility-bar">
-        <? include('mkt/static/includes/widgets/video.php'); ?>
+        <? include('mkt/static/includes/widgets/design-counter.php'); ?>
         <? include('mkt/static/includes/widgets/workers-countries-top.php'); ?>
         <? include('mkt/static/includes/widgets/get-started.php'); ?>
       </div>
