@@ -28,32 +28,55 @@
       <? $user = $ci->load->model_temp('htw_user', true) ?>
 
       <? foreach($examples as $example_ower => $projects) : ?>
-        <? $user->read($example_ower) ?>
-        <? $image_class = count($projects) > 2 ? 'small' : '' ?>
-        <? $project_model->load($projects[0]) ?>
-        <? $name = !empty($project_model->organization_name) ? $project_model->organization_name : $project_model->name ?>
+        <?
+          $user->read($example_ower);
+          $image_class = count($projects) > 2 ? 'small' : '';
+          $project_model->load($projects[0]);
+          $name = !empty($project_model->organization_name) ? $project_model->organization_name : $project_model->name;
+
+          $images = '';
+          $designs = '';
+          $first_design = '';
+
+          foreach($projects as $i => $p)
+          {
+            $project_model->load($p);
+
+            $images .= '
+              <div class="project-image ' . $image_class . '">
+                <div class="badge '. strtolower($project_model->type(true)). '">&nbsp;</div>
+                <img src="' . $project_model->winners(1)->entry()->file()->thumb() . '"/>
+              </div>';
+
+            if( $i != count($projects) - 1)
+            {
+              $images .= '<div class="arrow"></div>';
+            }
+
+            if( $i > 0 )
+            {
+              $designs .= (($i > 1) ? ' and a ' : '' ) . '<strong>' . $project_model->type() . '</strong>';
+            }
+            else
+            {
+              $first_design = $project_model->type();
+            }
+          }
+        ?>
 
         <div class="example-project span-24 frame border">
           <span class="owner-info span-9 <?= $image_class ?>">
-            <?= ucwords($user->displayName(false)) ?> got a great <strong><?= $project_model->type() ?></strong> designed for <?= $name ?>
+            <?= ucwords($user->displayName(false)) ?> got a great <strong><?= $first_design?></strong> designed for <?= $name ?>
             <br />
             <br />
-            Then he got a cool <strong><?= $project_model->type() ?></strong> designed!.
+            Then he got a cool <?= $designs ?> designed!.
           </span>
 
           <div class="project-images">
-            <? foreach($projects as $i => $p) : ?>
-              <? $project_model->load($p) ?>
-              <div class="project-image <?= $image_class ?>">
-                <div class="badge <?= strtolower($project_model->type(true)) ?>">&nbsp;</div>
-                <img src="<?= $project_model->winners(1)->entry()->file()->thumb() ?>"/>
-              </div>
-              <? if ($i != count($projects) - 1) : ?>
-                <div class="arrow"></div>
-              <? endif ?>
-            <? endforeach ?>
+            <?= $images ?>
           </div>
         </div>
+
       <? endforeach ?>
     </div>
   </div>
