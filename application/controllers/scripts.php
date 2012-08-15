@@ -479,8 +479,8 @@ class Scripts extends CI_Controller {
         $file->name = $name;
         $str = $name;
         $suc = $file->renameToS3($name, false); // write the file to the directory
-        $tbsuc = $CI->s3->putObjectCopy($name, $orig_hname, $file->type()->thumb_bucket);
-        $stbsuc = $CI->s3->putObjectCopy($name, $orig_hname, $file->type()->small_thumb_bucket);
+        $tbsuc = $CI->s3->putObjectCopy($name, $orig_hname, $file->type()->thumb_bucket, $file->type()->s3_acl);
+        $stbsuc = $CI->s3->putObjectCopy($name, $orig_hname, $file->type()->small_thumb_bucket, $file->type()->s3_acl);
       }
       // if the name (w/o ext) and the hname (w/o ext) are not equal, the name isn't null,
       // and it is not already in a directory...
@@ -498,7 +498,7 @@ class Scripts extends CI_Controller {
           $tbuck1 = $file->type()->thumb_bucket . '/' . $pre . '/'; //destination (thumb_bucket + )
           //create the folder and copy the thumbnail
           $CI->s3->putBucket($tbuck1);
-          $tbsuc = $CI->s3->putObjectCopy($file->hashed_name, $orig_hname, $file->type()->thumb_bucket);
+          $tbsuc = $CI->s3->putObjectCopy($file->hashed_name, $orig_hname, $file->type()->thumb_bucket, $file->type()->s3_acl);
         }
 
         if ($suc && isset($file->type()->small_thumb_bucket) && $file->isImage())
@@ -506,7 +506,7 @@ class Scripts extends CI_Controller {
           $tbuck2 = $file->type()->small_thumb_bucket . '/' . $pre . '/'; //destination
           //create the folder and copy the thumbnail
           $CI->s3->putBucket($tbuck2);
-          $stbsuc = $CI->s3->putObjectCopy($file->hashed_name, $orig_hname, $file->type()->small_thumb_bucket);
+          $stbsuc = $CI->s3->putObjectCopy($file->hashed_name, $orig_hname, $file->type()->small_thumb_bucket, $file->type()->s3_acl);
         }
       }
 
