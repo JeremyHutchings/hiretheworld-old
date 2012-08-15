@@ -76,7 +76,6 @@
   position: relative;
 }
 
-
 .congrats .divider span
 {
   position: absolute;
@@ -100,19 +99,6 @@
 {
   margin-top: 20px;
   padding: 20px 0;
- /*
-  background: #fff;
-  border: 1px solid #CECECE;
-  padding: 20px 0;
-
-  -webkit-border-radius: 5px;
-     -moz-border-radius: 5px;
-          border-radius: 5px;
-
-  -webkit-box-shadow: 1px 1px 3px #484848;
-     -moz-box-shadow: 1px 1px 3px #484848;
-          box-shadow: 1px 1px 3px #484848;
-*/
 }
 
 .congrats .owner-info

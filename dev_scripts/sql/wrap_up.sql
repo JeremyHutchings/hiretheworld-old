@@ -9,3 +9,6 @@ update dt_projects set show_in_wrapup = 1 where owner_id IN(
   select id from users where
     user_name IN ('rchopra','ReaList', 'Meshmonkey')
 );
+
+ALTER TABLE `promo_codes`
+ADD UNIQUE INDEX `unique_code` (`code` ASC) ;

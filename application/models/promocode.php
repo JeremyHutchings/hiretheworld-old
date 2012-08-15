@@ -65,7 +65,12 @@ class PromoCode extends BaseModel
    */
   public function randomCode()
   {
-    $this->code = substr(md5(mt_rand(0,99999)), 0, 8);
+    do
+    {
+      $this->code = randomString(7);
+      $temp = new self();
+      $temp->readByCode($this->code);
+    } while( $temp->exists() );
   }
 
 

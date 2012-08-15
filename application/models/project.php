@@ -717,17 +717,14 @@ class Project extends BaseProject
 
   public function exampleWrapupProjects($limit = 5)
   {
-    $employer_ids = $this->db->query("
-      SELECT user_id from bp_employer_stats
-      where c_wcount > 1
-      order by rand()
-      limit {$limit}
-    ")->result();
+    $employer_ids = $this->db->select('user_id')
+    ->where('c_wcount >' , 1)->order_by('rand()')->limit($limit)
+    ->get('bp_employer_stats')->result();
 
     $employer_ids = extract_subelements_from_array($employer_ids, 'user_id');
 
+    $contests = $this->db->where_in('owner_id', $employer_ids)->order_by('start_date ASC')->get('dt_projects')->result();
 
-    $contests = $this->db->where('owner_id IN('. implode(',', $employer_ids) . ')')->order_by('start_date ASC')->get('dt_projects')->result();
     $ordered_contests = array();
 
     foreach($contests as $contest)

@@ -494,7 +494,6 @@ if ( ! function_exists('_exception_handler'))
 		}
 
 		$_error->log_exception($severity, $message, $filepath, $line);
-
 	}
 }
 
