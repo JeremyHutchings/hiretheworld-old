@@ -63,12 +63,11 @@
         <? include('mkt/static/includes/widgets/get-started.php'); ?>
       </div>
 
-      <div id="second-row" class="section long">
-        <? include('mkt/static/includes/widgets/graphic-designs.php'); ?>
-        <div class="register right">
-          <? include('mkt/static/includes/widgets/register.php'); ?>
-        </div>
+      <div class="span-24 center">
+        <? include('mkt/static/includes/as-featured-in-home3.php'); ?>
       </div>
+
+      <hr/>
 
       <div id="benefits" class="section long">
         <div class="span-8">
@@ -101,11 +100,6 @@
             Cranberry Blue Websites and logos
           </div>
         </div>
-      </div>
-
-      <hr />
-      <div class="span-24 center">
-        <? include('mkt/static/includes/as-featured-in-home3.php'); ?>
       </div>
 
     </div><!-- end container  -->

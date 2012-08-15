@@ -399,8 +399,6 @@ $(function()
       maxWidth: 120
     });
 
-    addView($(this).find('.views'), false);
-
     var info = $(this).find('.project-info').html();
     var stats = $(this).find('.project-stats');
     var title = $(this).find('.design-title').html();
@@ -433,6 +431,7 @@ $(function()
             $('.expanded-image').append('<div id="expand-nav" class="cycle-nav" class="span-5 align-center">');
             $('#expanded .project-stats .short').hide();
             $('#expanded .project-stats .extended').show();
+            addView($('#expanded').find('.views'), false);
             setupQTips();
             $('#examples').cycle({timeout: 2000,
                           pager:  '#expand-nav',
