@@ -273,12 +273,6 @@ function applyFilters(filters)
   $('#designs').css({ opacity: 0 });
   $('#designs').load(url+values+' #designs', function()
   {
-    $('.design').each(function (ev) {
-      var target = $(this).children('a');
-      if(Math.random() >= 0.5 && !( target.hasClass('cycle-link') || target.hasClass('cta') || target.hasClass('love-btn'))) {
-        expandDesign($(this));
-      }
-    });
     $('#designs').imagesLoaded(function()
     {
       $('#designs').animate({ opacity: 1 });
@@ -361,13 +355,6 @@ function loadSlide(slide) {
 /**/
 $(function()
 {
-  $('.design').each(function (ev) {
-    var target = $(this).children('a');
-    if(Math.random() >= 0.5 && !( target.hasClass('cycle-link') || target.hasClass('cta') || target.hasClass('love-btn'))) {
-      expandDesign($(this));
-    }
-  });
-
   $('.title-view').live('click', function (ev) {
     ev.preventDefault();
     addView($(this).closest('#expanded').find('.views'));
@@ -403,12 +390,6 @@ $(function()
     $newElems.imagesLoaded(function()
     {
       $newElems.animate({ opacity: 1 });
-      $newElems.children('.design').each(function (ev) {
-        var target = $(this).children('a');
-        if(Math.random() >= 0.5 && !( target.hasClass('cycle-link') || target.hasClass('cta') || target.hasClass('love-btn') ) ) {
-          expandDesign($(this));
-        }
-      });
       $('#designs').masonry( 'appended', $newElems, true );
 
       setTimeout(function()

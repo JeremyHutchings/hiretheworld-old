@@ -1,0 +1,340 @@
+/*----------------------------------------
+ *
+ * Hompage Specific Styles
+ *
+ ----------------------------------------*/
+
+.home2 .bottom {
+  height: 5px;
+  position: relative;
+  background: #fdbd04 url('../images/header-yellow-bg-home.png') repeat-x 0 0;
+}
+.home2 .bottom span {
+  display: none;
+}
+
+.home2 .top-box {
+  margin-top: 0;
+}
+.home2 .top-box h1 {
+  font-size: 340%;
+}
+.home2 .top-box h2 {
+  font-size: 200%;
+  font-weight: normal;
+  line-height: 1.1;
+}
+.home2 .top-box h3 {
+  font-size: 175%;
+  line-height: 1.1;
+}
+
+.home2 .top-box ul {
+  margin-right: 0;
+  list-style: none;
+  padding-left: 0;
+}
+.home2 .top-box li {
+  font-size: 175%;
+  line-height: 1.1;
+  margin: 0 0 0.75em 0;
+  background: transparent url('../images/home2/icons/icon-safe.png') no-repeat left top;
+  padding-left: 55px;
+}
+.home2 .top-box li em {
+  color: #0978BE;
+  display: block;
+  font-style: normal;
+  font-weight: bold;
+}
+/* Per-item icons */
+.home2 .top-box li.safe { background: transparent url('../images/home2/icons/icon-safe.png') no-repeat left top; }
+.home2 .top-box li.flexible { background: transparent url('../images/home2/icons/icon-flexible.png') no-repeat left top; }
+.home2 .top-box li.efficient { background: transparent url('../images/home2/icons/icon-efficient.png') no-repeat left top; }
+.home2 .top-box li.lower-costs { background: transparent url('../images/home2/icons/icon-costs.png') no-repeat left top; }
+
+.home2 a.sub-action {
+  line-height: 1.3;
+  display: inline-block;
+  margin-top: 0.5em;
+}
+
+/*----------------------------------------
+ *
+ * Hompage Slideshow Styles
+ *
+ ----------------------------------------*/
+.home2 .middle-box {
+  margin: 3em 0 0 0;
+}
+.slideshow {
+  position: relative;
+  height: 300px;
+  width: 950px;
+}
+.slide {
+  display: none;
+  background: #EAEBEB url('../images/home2/slideshow/sliders-bg.png');
+  border: 5px solid #494949;
+  height: 290px;
+  width: 940px;
+  overflow: hidden;
+}
+.slide.contest h4 a,
+.slide.contest li a,
+.slide .slide_caption a,
+.slide .img_caption a {
+  text-decoration: none;
+  color: inherit;
+}
+
+.slide.first {
+  /* Initially hide all slides except the first one */
+  display: block;
+}
+
+.slide .img_caption {
+  /*position: relative;*/
+  /*left: 280px;*/
+  /*bottom: 10px;*/
+  line-height: 1;
+  font-size: 120%;
+  margin: 250px 0 0 0;
+}
+.slide .slide_caption {
+  position: relative;
+  /*top: 35px;*/
+  /*left: 320px;*/
+  font-weight: normal;
+  font-size: 270%;
+  color: #494949;
+  line-height: 1.05;
+  top: -250px;
+  left: 300px;
+}
+.slide .slide_caption strong {
+  display: block;
+  font-size: 140%;
+}
+.slide a.action-right {
+  position: absolute;
+  right: 15px;
+  bottom: 50px;
+  width: 230px;
+}
+.slide a.sub-action {
+  position: absolute;
+  right: 70px;
+  bottom: 30px;
+  text-decoration: none;
+}
+.slide a.sub-action:hover {
+  text-decoration: underline;
+}
+
+/* People slide styles */
+.slide.person {
+  /*padding-left: 280px;*/
+}
+.slide.person img {
+  /*position: relative;*/
+  margin: 12px 10px 0 0;
+  /*left: 0;*/
+  /*bottom: 0;*/
+  float: left;
+}
+.slide.person .slide_caption {
+  width: 630px;
+  background: url('../images/home2/slideshow/quotes_left.png') no-repeat top left, url('../images/home2/slideshow/quotes_right.png') no-repeat bottom right;
+}
+
+
+/* Stephanie Carter Slide */
+.slide-sc .slide_caption {
+  top: -270px;
+}
+.slide-sc .slide_caption strong {
+  font-style: italic;
+}
+.slide-sc .slide_caption .line1 {
+  display: inline-block;
+  margin-left: -15ex;
+  padding-top: 0.5em;
+}
+.slide-sc .slide_caption .line2 {
+  display: block;
+  padding-left: 8ex;
+}
+.slide-sc .slide_caption .line3 {
+  display: block;
+  padding-left: 4ex;
+}
+.slide-sc .slide_caption .line4 {
+  display: block;
+  padding-left: 15.5ex;
+}
+
+/* Joyce Smith Slide */
+.slide-js .img_caption {
+  margin-top: 240px;
+}
+.slide.person.slide-js .slide_caption {
+  left: 230px;
+  top: -240px;
+  width: 710px;
+}
+.slide-js .slide_caption .line1 {
+  margin-left: 4ex;
+}
+.slide-js .slide_caption .line2 {
+  display: block;
+  padding-left: 1ex;
+}
+.slide-js .slide_caption .line3 {
+  display: block;
+}
+
+/* Donald Ferguson Slide */
+.slide.person.slide-df .slide_caption {
+  left: 350px;
+  width: 560px;
+}
+.slide-df .slide_caption strong {
+  font-style: italic;
+}
+.slide-df .slide_caption .line1 {
+  /*margin-left: -17ex;*/
+  margin-left: 2ex;
+  margin-top: 1ex;
+  display: inline-block;
+}
+.slide-df .slide_caption .line2 {
+  display: block;
+  padding-left: 4ex;
+}
+.slide-df .slide_caption .line3 {
+  padding-left: -2ex;
+  display: inline-block;
+}
+
+
+/* Contest slide styles */
+.slide.contest {
+  /*padding-left: 500px;*/
+}
+.slide.contest img {
+  float: left;
+  margin: 0 40px 0 0;
+}
+.slide.contest h4 {
+  font-size: 300%;
+  padding: 0 2em 0 0;
+  margin: 0.5em 0 0.2em 0;
+  line-height: 1;
+}
+.slide.contest ul {
+  list-style-type: none;
+  font-size: 220%;
+  padding-left: 0;
+}
+.slide.contest li {
+  line-height: 1.25;
+}
+.slide.contest li em {
+  color: #0064B3;
+  font-style: normal;
+}
+
+/* Captherm Slide */
+.slide.contest.slide-ct {
+  /*padding-left: 525px;*/
+}
+.slide.contest.slide-ct h4 {
+  padding-right: 1em;
+}
+
+#nav {
+  position: relative;
+  right: -780px;
+  top: -30px;
+  z-index: 99;
+  width: 180px;
+}
+#nav a {
+  display: inline-block;
+  margin: 0 6px 0 0;
+  border: 1px solid #3a3130;
+  background: #423d3c url('../images/home2/slideshow/nav-inactive-bg.png') repeat-x top left;
+  width: 22px;
+  height: 12px;
+}
+#nav a:hover {
+  background: #0978BE;
+}
+#nav a.activeSlide {
+  border: 1px solid #0064B3;
+  background: #0978BE url('../images/home2/slideshow/nav-active-bg.png') repeat-x top left;
+}
+
+
+/*----------------------------------------
+ *
+ * Hompage sub-heading vertical ticker Styles
+ *
+ ----------------------------------------*/
+ul#vertical-ticker {
+  overflow: hidden;
+  position: relative;
+  top: 8px;
+  height: 30px;
+  text-align: center;
+  padding: 0;
+  display: inline-block;
+  padding-top: 5px;
+  margin: 0;
+
+  -webkit-border-radius: 5px;
+  -moz-border-radius: 5px;
+  border-radius: 5px;
+
+  -webkit-box-shadow: inset 0px 5px 10px 0px #ccc, inset 0px -5px 10px 0px #ccc;
+  -moz-box-shadow: inset 0px 5px 10px 0px #ccc, inset 0px -5px 10px 0px #ccc;
+  box-shadow: inset 0px 5px 10px 0px #ccc, inset 0px -5px 10px 0px #ccc;
+}
+#vertical-ticker li {
+  width: 15ex;
+  background: none;
+  font-size: 100%;
+  /*padding-left: 0.4em;*/
+  /*padding-right: 0.2em;*/
+  padding: 0 0.3em;
+  margin: 0 auto;
+}
+#vertical-ticker li a {
+  text-decoration: none;
+  color: inherit;
+}
+
+/*----------------------------------------
+ *
+ * Hompage As Featured In Styles
+ *
+ ----------------------------------------*/
+.as-featured-in {
+  margin: 3em 0 2em 0;
+}
+.as-featured-in ul {
+  margin: 0;
+  padding: 0;
+}
+.as-featured-in p {
+  margin-bottom: 0;
+}
+.as-featured-in li {
+  display: inline;
+  list-style-type: none;
+  margin: 0 25px 0 0;
+}
+.as-featured-in li:last-of-type {
+  margin: 0;
+}

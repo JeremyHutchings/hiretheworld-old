@@ -1,0 +1,36 @@
+.as-featured-in {
+  margin: 3em 0 2em 0;
+}
+
+.as-featured-in a {
+  text-decoration: none;
+}
+
+.as-featured-in ul {
+  margin: 0;
+  padding: 0;
+}
+
+.as-featured-in p {
+  margin-bottom: 0;
+}
+
+.as-featured-in li {
+  display: inline;
+  list-style-type: none;
+  margin: 0 25px 0 0;
+}
+
+.as-featured-in li:last-of-type {
+  margin: 0;
+}
+
+.as-featured-in a img.normal,
+.as-featured-in a:hover img.invert {
+  display: inline;
+}
+
+.as-featured-in a img.invert,
+.as-featured-in a:hover img.normal {
+  display: none;
+}
