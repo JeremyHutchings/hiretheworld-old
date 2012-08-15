@@ -61,39 +61,11 @@ function expandDesign(el)
   animating = true;
 
   // Register User view
-  var project_id = el.find('input[name="project_global_id"]').val();
-
-  var clone    = el.clone();
-  var wrapper  = el.parent();
   var img      = el.find('.project-thumb');
-  var info     = el.find('.project-info');
-  var h_info   = el.find('.hover-project-info');
-  var name     = el.find('.project-name');
   var thumbs   = el.find('.thumbs');
-  var view_btn = el.find('.view-btn');
 
   // We'll create a random ID so that cycle nav's don't collide
   var rand     = Math.floor(Math.random()*200);
-
-  var final_width;
-  var final_height;
-
-  // Figure out the final width/height of the box
-  clone.css({width: '500px', display: 'none'});
-  clone.find('.thumbs').css({width: '250px', height: '250px'});
-  clone.find('.entry').css({width: '250px', height: '250px'});
-  clone.find('.design-cycle').css({height: '280px'});
-  clone.find('.project-thumb').css({width: '250px', height: '250px'});
-  clone.find('.project-info').show();
-  $('body').append(clone);
-
-  final_width = clone.outerWidth(true);
-  final_height = clone.outerHeight(true);
-  clone.remove();
-
-  // Expand the wrapper to the final size and reload masonry
-  wrapper.css({width: final_width, height: final_height, zIndex: '20'});
-  $('#designs').masonry('reload');
 
   // Add 'expand' class to the element and resize the thumbs wrapper
   el.addClass('expand');
@@ -102,22 +74,6 @@ function expandDesign(el)
   // Let's add the navigation div before resizing, for smooth transition
   thumbs.after('<div id="nav-' + rand +'" class="cycle-nav" class="span-5 align-center">');
 
-  // Slide project info, a little later than the animation
-  info.delay(250).show('slide', {direction: 'right'}, 'fast');
-  h_info.fadeOut(50);
-
-  // Resize the element and change the arrow image
-  el.animate( {
-    width: '500px'
-  }, function() {
-    name.css(
-    {
-      'background-image' : 'url("/application/images/designboard/close.png")'
-    });
-    view_btn.show();
-  });
-
-  // Save the original width/height so we can shrink the image
   img.data('old-w', img.width());
   img.data('old-h', img.height());
 
@@ -273,6 +229,12 @@ function applyFilters(filters)
   $('#designs').css({ opacity: 0 });
   $('#designs').load(url+values+' #designs', function()
   {
+    $('.design').each(function (ev) {
+      var target = $(this).children('a');
+      if(Math.random() >= 0.5 && !( target.hasClass('cycle-link') || target.hasClass('cta') || target.hasClass('love-btn'))) {
+        expandDesign($(this));
+      }
+    });
     $('#designs').imagesLoaded(function()
     {
       $('#designs').animate({ opacity: 1 });
@@ -355,6 +317,13 @@ function loadSlide(slide) {
 /**/
 $(function()
 {
+  $('.design').each(function (ev) {
+    var target = $(this).children('a');
+    if(Math.random() >= 0.5 && !( target.hasClass('cycle-link') || target.hasClass('cta') || target.hasClass('love-btn'))) {
+      expandDesign($(this));
+    }
+  });
+
   $('.title-view').live('click', function (ev) {
     ev.preventDefault();
     addView($(this).closest('#expanded').find('.views'));
@@ -390,6 +359,12 @@ $(function()
     $newElems.imagesLoaded(function()
     {
       $newElems.animate({ opacity: 1 });
+      $newElems.children('.design').each(function (ev) {
+        var target = $(this).children('a');
+        if(Math.random() >= 0.5 && !( target.hasClass('cycle-link') || target.hasClass('cta') || target.hasClass('love-btn') ) ) {
+          expandDesign($(this));
+        }
+      });
       $('#designs').masonry( 'appended', $newElems, true );
 
       setTimeout(function()
@@ -504,17 +479,11 @@ $(function()
   $('.design').live({
     mouseenter: function()
     {
-      if( !$(this).hasClass('expand')  )
-      {
-        $(this).find('.hover-project-info').stop(true, true).fadeIn();
-      }
+      $(this).find('.hover-project-info').stop(true, true).fadeIn();
     },
     mouseleave: function()
     {
-      if( !$(this).hasClass('expand') )
-      {
-       $(this).find('.hover-project-info').stop(true, true).fadeOut();
-      }
+      $(this).find('.hover-project-info').stop(true, true).fadeOut();
     }
   });
 
