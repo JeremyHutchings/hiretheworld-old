@@ -727,7 +727,7 @@ class File extends BaseModel
         $name = '';
         $separator = '';
         if( $contest->owner()->address()->country()->exists() )
-          $name .= strtolower($contest->owner()->address()->country()->name).$separator;
+          $name .= strtolower(url_title($contest->owner()->address()->country()->name)).$separator;
         $separator = '-';
         foreach( $industries as $industry )
           $name .= $separator.$industry->niche_url;

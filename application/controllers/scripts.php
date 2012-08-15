@@ -436,10 +436,11 @@ class Scripts extends CI_Controller {
 
     $CI = &get_instance();
     $file = $CI->load->model_temp('file');
+    $this->load->model('entry');
     $CI->load->library('s3');
 
     //Input what needs to be changed.
-    $dbRes = $this->db->where("type IN ($in)")->where("id > $start AND id < $end")->get('files');
+    $dbRes = $this->db->where("type IN ($in)")->where("id > $start AND id < $end")->where('status', 3)->get('files');
     $fail_counter = 0;
     foreach ($dbRes->result() as $item)
     {
@@ -457,10 +458,35 @@ class Scripts extends CI_Controller {
       $hncheck = substr($orig_hname, 0, strrpos($orig_hname, '.')); //hname without extension
       $strstr = strstr($orig_hname, '/'); //check if the item is already in a directory
 
+      // for design contest entries, lets have custom names
+      if( $file->type == 13 )
+      {
+        $this->entry->clear();
+        $this->entry->read( $file->source_id );
+        $contest = $this->entry->project();
+        $industries = $contest->industries();
+        $name = '';
+        $separator = '';
+        if( $contest->owner()->address()->country()->exists() )
+          $name .= strtolower(url_title($contest->owner()->address()->country()->name)).$separator;
+        $separator = '-';
+        foreach( $industries as $industry )
+          $name .= $separator.$industry->niche_url;
+        $name .= $separator.strtolower($contest->projectType()->name).'-design-'.$contest->id;
+
+        $ext = '.'. preg_replace('/^.*\.([^.]+)$/D', '$1', $orig_hname);
+        $name .= $separator.$this->entry->number.$ext;
+        $file->name = $name;
+        $str = $name;
+        $suc = $file->renameToS3($name, false); // write the file to the directory
+        $tbsuc = $CI->s3->putObjectCopy($name, $orig_hname, $file->type()->thumb_bucket);
+        $stbsuc = $CI->s3->putObjectCopy($name, $orig_hname, $file->type()->small_thumb_bucket);
+      }
       // if the name (w/o ext) and the hname (w/o ext) are not equal, the name isn't null,
       // and it is not already in a directory...
-      if ($ncheck != $hncheck && !is_null($orig_name) && !$strstr)
+      elseif ($ncheck != $hncheck && !is_null($orig_name) && !$strstr)
       {
+
         $pre = substr($item->hashed_name, 0, strrpos($item->hashed_name, '.')); //hashname
         $post = $ncheck . substr($orig_hname, strpos($orig_hname, '.')); //filename
         $str = $pre.'/'.$post ; //complete directory
