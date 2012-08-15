@@ -1,0 +1,8 @@
+ul#vertical-ticker {
+  background: transparent url('../images/home2/homepage-ticker-overlay.png') no-repeat;
+  width: 204px;
+}
+
+.slide-df .slide_caption .line1 {
+  margin-left: -2ex;
+}

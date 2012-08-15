@@ -1,0 +1,69 @@
+/* Grey border around elements. Should probably be in mkt.css */
+#tools .frame.border {
+  border: 8px solid #e5e6e6;
+  background-color: #FFF;
+  border-radius: 20px;
+  -moz-border-radius: 20px;
+  -webkit-border-radius: 20px;
+  box-shadow: 4px 4px 4px #c1c1c1;
+  padding: 12px 19px 19px 19px;
+  margin-bottom:20px;
+}
+
+#tools .page-head {
+  margin:15px 0 30px 0;
+}
+
+#tools .page-head .contact-us {
+  margin:5px 0 0 0;
+  font-size:80%;
+}
+
+#tools .virtual-office .top {
+  background: url('../images/virtual-office.png') 84% top no-repeat;
+  height: 300px;
+  padding-left:40px;
+}
+
+#tools .small {
+  font-size: 70%;
+  margin-bottom: 0;
+}
+
+#tools .also-available {
+  margin-top: 20px;
+  font-size: 95%;
+}
+
+#tools .also-available a {
+  text-decoration:underline;
+}
+
+#tools .vo-details p {
+  font-size: 115%;
+  font-weight: normal;
+}
+
+#tools .vo-details div {
+  padding-left: 60px;
+}
+
+#tools .vo-details h3 {
+  font-size:120%;
+}
+
+#tools .vo-details .auto {
+  background: url('../images/home3/inbox.png') left top no-repeat;
+}
+
+#tools .vo-details .guaranteed {
+  background: url('../images/home3/price-tag.png') left top no-repeat;
+}
+
+#tools .vo-details .relationship {
+  background: url('../images/home3/heads.png') left top no-repeat;
+}
+
+#tools .about {
+  font-size: 50%;
+}

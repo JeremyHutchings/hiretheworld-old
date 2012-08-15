@@ -7,7 +7,6 @@
 <div class="contest-posting <?=$size ?> span-24">
   <?= form_hidden('expand-img', site_url('application/images/icon/expand.png')) ?>
   <?= form_hidden('collapse-img', site_url('application/images/icon/collapse.png')) ?>
-  <? $proj_url = createProjectURL($contest) ?>
   <div class="project-summary span-24">
     <div class="winner left stack-<?=rand(1,4) ?>">
       <a href="<?= $proj_url ?>">

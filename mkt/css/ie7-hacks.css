@@ -1,0 +1,22 @@
+.header .top ul {
+  top: 63px;
+  left: 150px;
+}
+.header .top ul li a:hover {
+  background: #fff;
+  color: #000;
+}
+.header .top ul li.current a span {
+  top: 63px;
+  z-index: -999;
+}
+
+.home .top-box {
+  padding-bottom: 1em;
+}
+.contests div.mini-how-it-works ol li {
+  display: inline;
+}
+.more {
+  float: none;
+}
