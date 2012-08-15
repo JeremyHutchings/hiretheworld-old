@@ -479,21 +479,21 @@ class Regenerate_BP extends CI_Controller
 
       FROM
       (
-        SELECT d.owner_id AS user_id, p.project_id, COALESCE(p.project_modified, p.project_date) AS date, "c" AS type, d.mkt_material_checked
+        SELECT d.owner_id AS user_id, p.project_id, COALESCE(p.project_modified, p.project_date) AS date, "c" AS type, d.mkt_material_checked, d.show_in_wrapup
         FROM dt_projects AS d
         INNER JOIN projects AS p ON d.id = p.project_job_id AND p.project_type = 2 AND p.project_deleted = 0 AND p.project_fraud = 0
         WHERE d.start_date IS NOT NULL AND d.deleted = 0 AND d.refunded = 0 AND d.status IN (3, 4)
 
         UNION
 
-        SELECT d.owner_id AS user_id, p.project_id, COALESCE(p.project_modified, p.project_date) AS date, "d" AS type, d.mkt_material_checked
+        SELECT d.owner_id AS user_id, p.project_id, COALESCE(p.project_modified, p.project_date) AS date, "d" AS type, d.mkt_material_checked, d.show_in_wrapup
         FROM dt_projects AS d
         INNER JOIN projects AS p ON d.id = p.project_job_id AND p.project_type = 2 AND p.project_deleted = 0 AND p.project_fraud = 0
         WHERE d.start_date IS NOT NULL AND d.deleted = 0 AND d.refunded = 0 AND d.status IN (2, 3, 4)
 
         UNION
 
-        SELECT j.owner_id AS user_id, p.project_id, COALESCE(p.project_modified, p.project_date) AS date, "j" AS type, 0 AS mkt_material_checked
+        SELECT j.owner_id AS user_id, p.project_id, COALESCE(p.project_modified, p.project_date) AS date, "j" AS type, 0 AS mkt_material_checked, 0 AS show_in_wrapup
         FROM fr_jobs AS j
         INNER JOIN projects AS p ON j.id = p.project_job_id AND p.project_type = 3 AND p.project_deleted = 0 AND p.project_fraud = 0
         WHERE j.deleted = 0 AND j.approved = 1 AND j.status IN (2, 4)
@@ -501,7 +501,7 @@ class Regenerate_BP extends CI_Controller
 
         UNION
 
-        SELECT j.owner_id AS user_id, p.project_id, COALESCE(p.project_modified, p.project_date) AS date, "a" AS type, 0 AS mkt_material_checked
+        SELECT j.owner_id AS user_id, p.project_id, COALESCE(p.project_modified, p.project_date) AS date, "a" AS type, 0 AS mkt_material_checked, 0 AS show_in_wrapup
         FROM fr_assignments AS f
         INNER JOIN fr_jobs AS j ON f.job_id = j.id
         INNER JOIN projects AS p ON j.id = p.project_job_id AND p.project_type = 3 AND p.project_deleted = 0 AND p.project_fraud = 0
@@ -518,10 +518,12 @@ class Regenerate_BP extends CI_Controller
         c.mdate AS c_mdate,
         c.date AS c_date,
         c.mcount AS c_mcount,
+        c.wcount AS c_wcount,
         d.count AS d_count,
         d.mdate AS d_mdate,
         d.date AS d_date,
         d.mcount AS d_mcount,
+        d.wcount AS d_wcount,
         j.count AS j_count,
         j.mdate AS j_mdate,
         j.date AS j_date,
@@ -545,7 +547,7 @@ class Regenerate_BP extends CI_Controller
 
       LEFT JOIN
       (
-        SELECT user_id, COUNT(*) AS count, MIN(date) AS mdate, MAX(date) AS date, SUM(mkt_material_checked) AS mcount
+        SELECT user_id, COUNT(*) AS count, MIN(date) AS mdate, MAX(date) AS date, SUM(mkt_material_checked) AS mcount, SUM(show_in_wrapup) AS wcount
         FROM bp_employer_jobs
         WHERE type = "c"
         GROUP BY user_id
@@ -553,7 +555,7 @@ class Regenerate_BP extends CI_Controller
 
       LEFT JOIN
       (
-        SELECT user_id, COUNT(*) AS count, MIN(date) AS mdate, MAX(date) AS date, SUM(mkt_material_checked) AS mcount
+        SELECT user_id, COUNT(*) AS count, MIN(date) AS mdate, MAX(date) AS date, SUM(mkt_material_checked) AS mcount, SUM(show_in_wrapup) AS wcount
         FROM bp_employer_jobs
         WHERE type = "d"
         GROUP BY user_id

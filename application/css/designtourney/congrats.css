@@ -132,25 +132,17 @@
 
 .congrats .project-images .arrow
 {
-  position: absolute;
   background: url('/application/images/arrow_curve.png') no-repeat;
   width: 71px;
   height: 29px;
-  left: 215px;
-  top: 80px;
-  z-index: 12;
+  float: left;
+  margin: 75px 10px 0;
 }
 
 .congrats .project-image
 {
   float: left;
-  margin-right: 20px;
   position: relative;
-}
-
-.congrats .project-image:first-child
-{
-  margin-right: 135px;
 }
 
 .congrats .project-image .badge
@@ -184,7 +176,8 @@
   background: url('/application/images/pricing/print_badge.png') no-repeat;
 }
 
-.congrats .project-image .badge.stationery
+.congrats .project-image .badge.stationery,
+.congrats .project-image .badge.business_card
 {
   background: url('/application/images/pricing/stationery_badge.png') no-repeat;
 }
@@ -216,6 +209,16 @@
   height: 180px;
   border: 1px solid #dedede;
   display: block;
+}
+
+.congrats .project-image.small img
+{
+  width: 120px;
+  height: 120px;
+}
+.congrats .owner-info.small
+{
+  margin-top: 15px;
 }
 
 .congrats .image-divider

@@ -719,7 +719,7 @@ class Project extends BaseProject
   {
     $employer_ids = $this->db->query("
       SELECT user_id from bp_employer_stats
-      where c_count > 1
+      where c_wcount > 1
       order by rand()
       limit {$limit}
     ")->result();

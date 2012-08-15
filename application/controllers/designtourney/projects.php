@@ -2030,9 +2030,6 @@ class Projects extends CI_Controller {
     $this->checkDeleted();
     $this->checkType();
 
-    error_log(date('Y-m-d H:i:s'));
-
-
     if( $this->auth_user->owns($this->project) )
     {
       $this->load->model('promocode', 'promoCode', true);
@@ -2065,7 +2062,7 @@ class Projects extends CI_Controller {
         sendMassEmail('emails/contest-congrats', $email_data);
       }
 
-      $examples = $this->project->exampleWrapupProjects(200);
+      $examples = $this->project->exampleWrapupProjects(3);
 
       $data['promo'] = $this->promoCode;
       $data['project'] = $this->project;
