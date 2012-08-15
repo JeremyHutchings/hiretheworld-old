@@ -1471,20 +1471,17 @@ class Users extends CI_Controller {
     $data['cookie_name'] = $cookie_name;
     $data['displayName'] = $user->displayName();
     $data['job'] = $this->job;
+
     $data['job_types'] = array(''=>'Select One') + job:: $_TYPES;
-  unset($data['job_types']['p']);
+    unset($data['job_types']['p']);
+
     $data['durations'] = array(''=>'Select One') + contract_terms::$_DELIVERY;;
     $data['workloads'] = array(''=>'Select One') + job:: $_WORK_LOADS;
     $data['skills'] = $this->skill->categorySkills(25, false);
     $data['countries'] = prepare_for_dropdown( $this->country->all(), 'name', 'code' );
 
     $data['months'] = prepare_for_dropdown(paymentMethod::$_MONTHS);
-    $data['years'] = array();
-    for( $i = 0; $i <= 10; $i++ )
-    {
-      $year = date('y') + $i;
-      $data['years'][$year] = date('Y') + $i;
-    }
+    $data['years'] = payment_years();
 
     switch($this->job->type)
     {
@@ -1843,13 +1840,7 @@ class Users extends CI_Controller {
       // #3333 reverted
       $data['countries'] = prepare_for_dropdown( $this->country->all(), 'name', 'code' );
       $data['months'] = prepare_for_dropdown(paymentMethod::$_MONTHS);
-      $data['years'] = array();
-
-      for( $i = 0; $i <= 10; $i++ )
-      {
-        $year = date('y') + $i;
-        $data['years'][$year] = date('Y') + $i;
-      }
+      $data['years'] = payment_years();
 
       $data['page_title'] = 'Financials &raquo; Payment Methods';
       $data['page_description'] = '';
@@ -2415,7 +2406,7 @@ class Users extends CI_Controller {
         {
           $this->load->model('notification', 'notification', true);
           $this->notification->withdrawRequested($this->withdrawal);
-          $this->session->set_usermsg(2, 'Your withdrawal request has been successfully submitted.');
+          $this->session->set_usermsg(2, "Your withdrawal request has been successfully submitted.  Your payment will be delivered to you, via the method you requested, according to HireTheWorld's <a href=\"https://hiretheworld.zendesk.com/entries/20702071-deposit-schedule\">Deposit Schedule</a>.");
         }
         else
         {

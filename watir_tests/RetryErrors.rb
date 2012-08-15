@@ -24,7 +24,7 @@ if errors.length > 0
 		try+=1
 	end
 	File.open('errors.log', 'w'){|f|
-	  errors.each{|errors|
+	  errors.each{|error|
 	    f << error
 	    f << "\n"
 	  }

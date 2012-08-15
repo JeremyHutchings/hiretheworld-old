@@ -20,12 +20,16 @@
  * @access public
  * @return array
  */
-function bucket_linear($table, $field, $interval, $count, $open_ended = false, $ignore_null = true, $cumulative = false, $object = false)
+function bucket_linear($table, $field, $interval, $count, $open_ended = false, $ignore_null = true, $cumulative = false, $object = false, $offset = false)
 {
   // $count needs to increase by 1 if not open_ended because we want to
   // generate the capping value
   $count += ($open_ended) ? 0 : 1;
-  $offset = ($ignore_null) ? 1 : 0;
+
+  if ($offset === false)
+  {
+    $offset = ($ignore_null) ? 1 : 0;
+  }
 
   $values = array();
   for ($i = 0; $i < $count; $i++)
@@ -85,6 +89,21 @@ function bucket_values($table, $field, $values, $open_ended = false, $ignore_nul
 
   $ci = &get_instance();
 
+  if (is_array($table))
+  {
+    if (isset($table['filter']))
+    {
+      $filter = $table['filter'];
+    }
+
+    if (isset($table['normalize']))
+    {
+      $normalize = $table['normalize'];
+    }
+
+    $table = $table['table'];
+  }
+
   $table = trim($table);
   $raw = preg_match('/^SELECT\s+\*\s+/', $table);
 
@@ -93,6 +112,11 @@ function bucket_values($table, $field, $values, $open_ended = false, $ignore_nul
     if (!empty($table))
     {
       $ci->db->from($table);
+    }
+
+    if (isset($filter))
+    {
+      $ci->db->where($filter);
     }
 
     if ($ignore_null)
@@ -133,6 +157,16 @@ function bucket_values($table, $field, $values, $open_ended = false, $ignore_nul
     $labels_str[] = $label;
   }
 
+  if (isset($normalize))
+  {
+    $expr = "COUNT(DISTINCT {$normalize}) AS normalize_count";
+
+    $ci->db->select($expr, false);
+
+    $select_str[] = $expr;
+    $labels_str[] = "count distinct";
+  }
+
   // run query on database, and unpack summary fields into array
   if ($raw)
   {
@@ -150,10 +184,17 @@ function bucket_values($table, $field, $values, $open_ended = false, $ignore_nul
     $value = (empty($row) || empty($row->{"b{$i}"})) ? 0 : $row->{"b{$i}"};
     if ($object)
     {
-      $ret[$i] = (object)array(
+      $row_data = (object)array(
         'value' => $value,
         'label' => $labels_str[$i],
       );
+
+      if (isset($normalize))
+      {
+        $row_data->normalize_count = $row->normalize_count;
+      }
+
+      $ret[$i] = $row_data;
     }
     else
     {
@@ -242,10 +283,22 @@ function bargraph($values, $pprop = null)
     $title = $value;
     if (is_object($value))
     {
-      $label = $value->label;
-      $value = $value->value;
+      $title = array();
 
-      $title = "value: {$value}; bucket condition: {$label}";
+      $title[] = "value: {$value->value}";
+
+      if (isset($value->normalize_count))
+      {
+        $normalized_value = round($value->value / $value->normalize_count, 2);
+        $title[] = "normalized: {$normalized_value}";
+      }
+
+      $title[] = "bucket condition: {$value->label}";
+
+      $title = join('; ', $title);
+
+      // set $value to match expected semantics
+      $value = $value->value;
     }
 
     $h1 = (int)(($value / $prop->scale) * $prop->height);
@@ -267,7 +320,20 @@ function bargraph($values, $pprop = null)
   $buf .= '<tr style="font-size: 1px">' . join('', $tr_bars) . '</tr>';
   $buf .= ($prop->values_bottom) ? '<tr>' . join('', $tr_values) . '</tr>' : '';
   $buf .= '</table>';
-  $buf .= (is_object($prop->stats)) ? "<p>max: {$prop->stats->max}; mean: {$prop->stats->mean}; median: {$prop->stats->median}; stddev: {$prop->stats->stddev}; count: {$prop->stats->count}</p>" : '';
+
+  if (is_object($prop->stats))
+  {
+    if (isset($prop->stats->normalized_count))
+    {
+      $buf .= "<p>max: {$prop->stats->max} ({$prop->stats->normalized_max}); mean: {$prop->stats->mean} ({$prop->stats->normalized_mean}); median: {$prop->stats->median} ({$prop->stats->normalized_median}); stddev: {$prop->stats->stddev} ({$prop->stats->normalized_stddev}); count: {$prop->stats->count} ({$prop->stats->normalized_count})</p>";
+    }
+    else
+    {
+      $buf .= "<p>max: {$prop->stats->max}; mean: {$prop->stats->mean}; median: {$prop->stats->median}; stddev: {$prop->stats->stddev}; count: {$prop->stats->count}</p>";
+    }
+
+  }
+
 
   return $buf;
 }
@@ -283,6 +349,16 @@ function bargraph($values, $pprop = null)
  */
 function bucket_stats($values, $round = 1)
 {
+  $normalize = false;
+  if (is_object($values[0]))
+  {
+    // decide if we want to normalize
+    $normalize = (isset($values[0]->normalize_count)) ? $values[0]->normalize_count : false;
+
+    // collapse objects into values if necessary
+    $values = extract_subelements_from_array($values, 'value');
+  }
+
   // stats
   sort($values);
 
@@ -300,16 +376,22 @@ function bucket_stats($values, $round = 1)
     }, $values);
   $stddev = sqrt(array_sum($ssd) / $length);
 
-  $max = round($max, $round);
-  $mean = round($mean, $round);
-  $median = round($median, $round);
-  $stddev = round($stddev, $round);
-
-  return (object)array(
+  $stats = (object)array(
     'count' => $count,
-    'max' => $max,
-    'mean' => $mean,
-    'median' => $median,
-    'stddev' => $stddev,
+    'max' => round($max, $round),
+    'mean' => round($mean, $round),
+    'median' => round($median, $round),
+    'stddev' => round($stddev, $round),
   );
+
+  if ($normalize !== false)
+  {
+    $stats->normalized_count = round($count / $normalize, $round);
+    $stats->normalized_max = round($max / $normalize, $round);
+    $stats->normalized_mean = round($mean / $normalize, $round);
+    $stats->normalized_median = round($median / $normalize, $round);
+    $stats->normalized_stddev = round($stddev / $normalize, $round);
+  }
+
+  return $stats;
 }

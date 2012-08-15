@@ -1,0 +1,27 @@
+<script type="text/javascript" src="/mkt/js/jquery.totemticker.js"></script>
+<script type="text/javascript" src="/mkt/js/jquery.cycle.all.js"></script>
+
+<script type="text/javascript">
+  $(document).ready(function() {
+    $('#vertical-ticker').totemticker({
+      row_height: '30px',
+      max_items: 1,
+      speed: 600,
+      interval: 1800,
+      mousestop: true
+    });
+
+    $('.slideshow').cycle({
+      fx: 'scrollHorz',
+      speed: 2000,
+      timeout: 6000,
+      pager: '#nav',
+      containerResize: 1,
+      pause: 1,
+      pauseOnPagerHover: 1,
+      pagerAnchorBuilder: function(idx, slide) {
+        return '<a href="#"></a>';
+      }
+    });
+  });
+</script>

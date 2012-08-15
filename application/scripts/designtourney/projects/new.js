@@ -5,20 +5,6 @@ var queuedSave = false;
 var queuedSaveModal = false;
 var queuedSaveCallbacks = new Array();
 
-function ordinal(n) {
-  var rem = n % 10, str = "";
-  if (rem === 1 && n !== 11) {
-    str = n + "st";
-  } else if (rem === 2 && n !== 12) {
-    str = n + "nd";
-  } else if (rem === 3 && n !== 13) {
-    str = n + "rd";
-  } else {
-    str = n + "th";
-  }
-  return str;
-}
-
 
 function registerUser( new_location ) {
   if( $.trim( $('input[name="email_address"]').val() ) != '' ) {
@@ -87,8 +73,26 @@ function saveBrief( closeModal, onsuccess ) {
     $(this).data('old-disabled', $(this).attr('disabled'));
   });
 
+  // Set the check-mark on all added features
+  $('.add-btn').each(function()
+  {
+    $(this).siblings('input[type="checkbox"]')
+           .prop('checked', $(this).hasClass('added') )
+           .prop('disabled', $(this).hasClass('disabled') );
+  });
+
   $('#brief-form').ajaxSubmit({
     dataType: 'json',
+    beforeSubmit: function() {
+      if ($('input[name="step"]').val() == 3 )
+      {
+        if (!$('#brief-form').valid())
+        {
+          $('#brief-form #ajax-saving').remove();
+        }
+        return $('#brief-form').valid();
+      }
+    },
     success: function(data)
     {
       // escape out of draft if contest is live
@@ -328,57 +332,12 @@ function setup()
       $('#see').attr('checked', true).attr('disabled', true);
     }
 
-    $('#prize_1').rules('add', {
-      required: true,
-      min: $('input[name="budget_type_id"]:checked').next('input[name="prize_amount"]').val()
-    });
     if( $('input[name="budget_type_id"]:checked').length === 0 ) {
       $('#standard').attr('checked','checked').change();
     }
-
-    //Add the warnings too all prize text boxes
-    setupPrizes();
   }
 }
 
-/* Setup Prize warnings on any additional prizes on the page */
-function setupPrizes()
-{
-
-  var prize_count = $('input[type="text"]','.prizes').length + 1;
-
-  //Loop through all the prize boxes except the first one.
-  for(var i=2; i<prize_count;i++)
-  {
-    //If the input box exists
-    if($('#prize_' + i).length)
-    {
-      addMinPrizeWarning('#prize_' + i);
-    }
-  }
-}
-
-function addMinPrizeWarning(elemName)
-{
-  $(elemName).keyup(function(ev)
-  {
-    var my_val = parseFloat($(this).val());
-    var prize_amount = parseFloat($('input[name="budget_type_id"]:checked').next('input[name="prize_amount"]').val());
-
-    if(my_val < prize_amount && my_val > 0 && my_val != '' )
-    {
-      if(typeof $(this).data('qtip') == 'undefined')
-      {
-        var amount = moneyFormat(prize_amount);
-        feedbackPlacement($('<span for="prize_' + i + '" ><p><strong>Reminder:</strong> Only prizes of ' + amount + ' and above will confer ownership of secondary designs.</p></span>'),$(this), 'reminder');
-      }
-    }
-    else
-    {
-      $(this).qtip('destroy');
-    }
-  });
-}
 
 function changeBudgetType(type)
 {
@@ -391,7 +350,9 @@ function changeBudgetType(type)
   $('#contest-budget-type-label').html(type);
 
   // also uncheck relevant options
-  $('#nda, #see, #ps').attr('checked', false).change();
+  removeAddon($('#nda-box').find('.add-btn'));
+  removeAddon($('#see-box').find('.add-btn'));
+  removeAddon($('#ps-box').find('.add-btn'));
 
   // reset length back to 7 or 11, depending on type.
 
@@ -411,13 +372,179 @@ function changeBudgetType(type)
   $('#contest-timeline-length-value').html('Included');
 
   // reset prize amounts
-  //var min_prize = $('input[name=budget_type_id]:checked').next('input[name=prize_amount]').val();
-  //$('#prize_1').val(min_prize);
+  var min_prize = parseInt($('input[name=budget_type_id]:checked').next('input[name=prize_amount]').val());
+  var prize_slider = $('#prize_1').find('.prize-slider');
+
+  prize_slider.attr('minval',min_prize)
+              .slider('option',
+              {
+                min: min_prize,
+                value: min_prize
+              });
+
+  $('#prize_1').find('input').val(min_prize);
+
   $('label[for^=prize_]').not('label[for=prize_1]').remove();
+}
+
+function addAddon(el, disable)
+{
+  if(disable)
+  {
+    el.addClass('disabled');
+  }
+
+  el.addClass('added')
+     .addClass('silver')
+     .find('.icon').addClass('check')
+                   .removeClass('add')
+                   .siblings('.text').html('ADDED');
+}
+
+function removeAddon(el)
+{
+  el.removeClass('added')
+     .removeClass('silver')
+     .removeClass('disabled')
+     .find('.icon').removeClass('check')
+                   .addClass('add')
+                   .siblings('.text').html('ADD');
+}
+
+function addSlider(el)
+{
+  var min = parseInt($(el).attr('minval'));
+  var val = parseInt($(el).attr('value'));
+
+  $(el).slider(
+  {
+    range: 'min',
+    value: val,
+    step: 25,
+    min: min,
+    max: 5000,
+    slide: function(event, ui)
+    {
+      var value = ui.value;
+      $(this).siblings('.prize-value').html(moneyFormat(value, true));
+      $(this).siblings('input').val(value);
+
+      var first_prize = $('.prize:first').find('.prize-slider');
+      var first_prize_val = first_prize.slider('value');
+
+      if( $(this).siblings('input').attr('name') == first_prize.siblings('input').attr('name') )
+      {
+        $('.prize-slider').each(function()
+        {
+          if( $(this).slider('value') > first_prize_val )
+          {
+            $(this).slider('value', first_prize_val - 25);
+          }
+        });
+      }
+      else
+      {
+        if( value > first_prize_val )
+          first_prize.slider('value', value + 25);
+      }
+    },
+    stop: function(event, ui)
+    {
+      var first_prize = $('.prize:first').find('.prize-slider');
+      var first_prize_val = first_prize.slider('value');
+
+      if( $(this).siblings('input').attr('name') == first_prize.siblings('input').attr('name') )
+      {
+        $('.prize-slider').each(function()
+        {
+          if( $(this).slider('value') > first_prize_val )
+          {
+            $(this).slider('value', first_prize_val - 25);
+          }
+        });
+      }
+    },
+    change: function(event, ui)
+    {
+      // Make sure we are updated
+      var value = ui.value;
+      $(this).siblings('.prize-value').html(moneyFormat(value, true));
+      $(this).siblings('input').val(value);
+
+      var min_prize_amount = parseFloat($('input[name="budget_type_id"]:checked').next('input[name="prize_amount"]').val());
+      var prize_value = $(this).siblings('.prize-value');
+
+      if(value < min_prize_amount && value > 0 && value != '' )
+      {
+        if(typeof prize_value.data('qtip') == 'undefined')
+        {
+          var amount = moneyFormat(min_prize_amount, true);
+          feedbackPlacement(
+            $('<p><strong>Reminder:</strong> Only prizes of ' + amount + ' and above will confer ownership of secondary designs.</p>'),
+            prize_value,
+            'reminder',
+            {
+              position:
+              {
+                my: 'left center',
+                at: 'right center'
+              }
+            });
+        }
+      }
+      else
+      {
+        prize_value.qtip('destroy');
+      }
+
+      saveBrief();
+    }
+  });
+
+  // Add the remove button qtip
+  $(el).siblings('.remove-prize-btn').qtip(
+  {
+    content: 'Click to remove Prize',
+    style:
+    {
+      classes: 'ui-tooltip-rounded ui-tooltip-htw-red'
+    },
+    position:
+    {
+      my: 'left center',
+      at: 'right center'
+    }
+  });
 }
 
 $(function()
 {
+
+  $('.add-btn').click(function(ev)
+  {
+    ev.preventDefault();
+
+    if( $(this).hasClass('added') && !$(this).hasClass('disabled') )
+    {
+      removeAddon($(this));
+      if( $(this).parents('.addon-box').attr('id') == 'nda-box' )
+        removeAddon($('#see-box').find('.add-btn'));
+    }
+    else if( !$(this).hasClass('disabled') )
+    {
+      addAddon($(this), false);
+
+      if( $(this).parents('.addon-box').attr('id') == 'nda-box' )
+        addAddon($('#see-box').find('.add-btn'), true);
+    }
+
+    saveBrief();
+  });
+
+  $('#industries').chosen({add_new_options: true}).change(function (ev) {
+    saveBrief();
+  });
+
   $('form').find('input, select, textarea').blur(function() {
     $(this).prevAll('label:first').removeClass('focused');
     // force 'eager' validation by calling validate element programmatically when:
@@ -680,13 +807,37 @@ $(function()
     }
   });
 
-  $('#add-prizes').live('click', function(ev){
+  $('.prize-slider').each(function()
+  {
+    addSlider($(this));
+  });
+
+  $('#add-prizes').live('click', function(ev)
+  {
     ev.preventDefault();
-    var prize_count = $('input[type="text"]','.prizes').length + 1;
-    $('#prizeList').append('<label for="prize_' + prize_count + '" class="span-3 clear bold">' + ordinal( prize_count ) + ' Place Prize $</label><input type="text" name="prize['+prize_count+']" id="prize_'+prize_count+'" class="span-2 number">');
+    var prize_count = $('.prize','.prizes').length + 1;
 
-    addMinPrizeWarning('#prize_' + prize_count);
+    var new_prize = $(
+        '<div id="prize_' + prize_count + '" class="prize">' +
+          '<label for="prize_' + prize_count + '" class="span-3 clear bold">' + ordinal( prize_count ) + ' Place Prize</label>' +
+          '<div class="prize-slider value-slider span-5" maxval="5000" minval="0" value="0"></div>' +
+          '<div class="prize-value flipIt">' + moneyFormat(0, true) + '</div>' +
+          '<input type="hidden" name="prize['+prize_count+']" id="prize_'+prize_count+'" class="span-2 number">' +
+          '<div class="remove-prize-btn"></div>' +
+        '</div>');
 
+
+    $('#prizeList').append(new_prize);
+    addSlider($('.prize-slider', new_prize));
+  });
+
+  $('.remove-prize-btn').live(
+  {
+    click: function()
+    {
+      $(this).parent().remove();
+      saveBrief();
+    }
   });
 
   $('a[class^="continue-"]').click(function() {
@@ -844,7 +995,7 @@ $(function()
         $('#see:checked').length ||
         $('#ps:checked').length ||
         ($('input[name=length]').val() != 7) ||
-        ($('#prize_1').val() != min_prize) ||
+        ($('#prize_1').find('input').val() != min_prize) ||
         $('#prize_2').length)
     {
       $('.contest-additional-features').show();

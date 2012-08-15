@@ -995,11 +995,14 @@ class Admin extends CI_Controller {
   } // designContests
 
   /**
-   * campaigns
+   * Campaigns Management page: Campaigns summary report with options to add/edit/expire campaigns.
    *
-   * campaigns management page: campaigns summary report with options to add/edit/expire campaigns
+   * @param  date    $startDate   Start of the date range for the summary campaigns list
+   * @param  date    $endDate     End of the date range for the summary campaigns list
+   * @param  boolean $all         Show all campaigns, including expired ones
+   * @param  boolean $onlyWinning Display only sucessful campaigns - i.e. ones which generated new users
    */
-  public function campaigns($startDate = null, $endDate = null, $all = false)
+  public function campaigns($startDate = null, $endDate = null, $all = false, $onlyWinning = false)
   {
     $this->checkAccess();
 
@@ -1009,7 +1012,7 @@ class Admin extends CI_Controller {
     $this->load->library('reports');
 
     // Get data for the given time period
-    $data['campaigns'] = $this->reports->summaryCampaigns($all, $startDate, $endDate);
+    $data['campaigns'] = $this->reports->summaryCampaigns($all, $startDate, $endDate, $onlyWinning);
 
     $data['start_date'] = $startDate;
     $data['end_date'] = $endDate;
@@ -1214,17 +1217,26 @@ class Admin extends CI_Controller {
     }
   }
 
-  function processWithdrawal($id)
+  function processWithdrawal($id, $mtcn = null)
   {
     if( $this->auth_user->isAdministrator() )
     {
       $this->load->model('withdrawal', 'withdrawal', true);
+      $this->load->model('notification');
       $this->withdrawal->read($id);
       if( $this->withdrawal->exists() )
       {
         $this->withdrawal->status = withdrawal::$_STATUS['Processed'];
-        $this->withdrawal->logClassMessage(Withdrawal::$_LOG_TYPES['withdrawal_processed'], json_encode(array('user_id' => $this->withdrawal->user_id, 'method_id' => $this->withdrawal->method()->name(), 'amount' => $this->withdrawal->amount)));
         $this->withdrawal->save();
+        if (isset($mtcn))
+        {
+          $this->notification->withdrawProcessed($this->withdrawal, $mtcn);
+        }
+
+        else
+        {
+          $this->notification->withdrawProcessed($this->withdrawal);
+        }
       }
       redirect('admin/withdrawals');
     }
@@ -1329,6 +1341,7 @@ class Admin extends CI_Controller {
         if($add)
         {
           $this->db->insert('mkt_metadata_contest', array('contest_id' => $contestId, 'first_page' => ($first ? 1 : 0)));
+          $this->db->delete('mkt_metadata_all_niches', array('mkt_metadata_source_id' => $contestId, 'mkt_metadata_type_id' => 1));
           if(!empty($niches))
           {
             foreach ($niches as $niche_id)
@@ -1453,17 +1466,6 @@ class Admin extends CI_Controller {
   {
     if( $this->auth_user->isAdministrator() )
     {
-      $query = $this->db->query('SELECT `id`, `niche_name` FROM `mkt_metadata_niches` WHERE `id` IN (SELECT nid FROM (SELECT DISTINCT COUNT(*) AS c, mkt_metadata_niche_id as nid FROM mkt_metadata_all_niches GROUP BY mkt_metadata_niche_id) AS dtable_1 WHERE c > 6) AND id NOT IN (SELECT DISTINCT niche FROM mkt_metadata_niche_landing_pages)');
-      $niches_for_landing_page = array();
-      if ($query->num_rows() > 0)
-      {
-         foreach ($query->result() as $row)
-         {
-            $niches_for_landing_page[$row->id] = $row->niche_name;
-         }
-      }
-      $data['niches_for_landing_page'] = $niches_for_landing_page;
-
       $nichePost = $this->input->post('nicheFilter');
       if($nichePost && $nichePost != 0)
         $niche = $nichePost;
@@ -1486,7 +1488,7 @@ class Admin extends CI_Controller {
           if($selected == 'selected')
           {
             if(!empty($niche))
-              $query = $this->db->query('SELECT `mkt_metadata_source_id` AS id, `mkt_metadata_contest_thumbs`.`x1` AS thumb FROM `mkt_metadata_all_niches` LEFT JOIN (`mkt_metadata_contest_thumbs` LEFT JOIN `dt_entries` ON mkt_metadata_contest_thumbs.entry_id = dt_entries.id) ON `mkt_metadata_all_niches`.`mkt_metadata_source_id` = `dt_entries`.`project_id` WHERE `mkt_metadata_niche_id` = '.$niche.' AND mkt_metadata_type_id = 1');
+              $query = $this->db->query('SELECT `mkt_metadata_source_id` AS id, `mkt_metadata_contest_thumbs`.`x1` AS thumb FROM `mkt_metadata_all_niches` JOIN mkt_metadata_contest ON mkt_metadata_all_niches.mkt_metadata_source_id = mkt_metadata_contest.contest_id LEFT JOIN (`mkt_metadata_contest_thumbs` LEFT JOIN `dt_entries` ON mkt_metadata_contest_thumbs.entry_id = dt_entries.id) ON `mkt_metadata_all_niches`.`mkt_metadata_source_id` = `dt_entries`.`project_id` WHERE `mkt_metadata_niche_id` = '.$niche.' AND mkt_metadata_type_id = 1');
             else
               $query = $this->db->query('SELECT `dt_projects`.`id` AS id, `mkt_metadata_contest_thumbs`.`x1` AS thumb FROM `dt_projects` LEFT JOIN (`mkt_metadata_contest_thumbs` JOIN `dt_entries` ON `mkt_metadata_contest_thumbs`.`entry_id` = `dt_entries`.`id`) ON `dt_entries`.`project_id` = `dt_projects`.`id` WHERE `dt_projects`.`id` IN (SELECT `contest_id` FROM `mkt_metadata_contest`)');
           }
@@ -4071,4 +4073,77 @@ class Admin extends CI_Controller {
     $this->load->view('includes/main', $data);
   }
 
+  function imagezip($pid)
+  {
+
+    if( !$this->auth_user->isAdministrator() )
+    {
+      $this->session->set_usermsg(4, 'Sorry, only administrators and Darth Vader can see this page.');
+      redirect('users/login');
+      return;
+    }
+
+    $this->load->library('zip');
+    $entry = $this->load->model_temp('entry');
+
+    if(is_numeric($pid))
+    {
+      $entries = json_decode($this->input->post('entries-'.$pid));
+
+      foreach ($entries as $index => $item)
+      {
+        $entry->load($item);
+        $string = file_get_contents($entry->file()->link());
+        $this->zip->add_data(($index+1).'.png', $string);
+      }
+
+      $this->zip->download('project-'.$pid.'.zip');
+    }
+
+    else
+    {
+      $sets = json_decode($this->input->post('all'));
+
+      foreach($sets as $set)
+      {
+        $entries = json_decode($set);
+        $dir = 'project-'.($entries[0]->project_id);
+
+        foreach ($entries as $index => $item)
+        {
+          $entry->load($item);
+          $string = file_get_contents($entry->file()->link());
+          $this->zip->add_data($dir.'/'.($index+1).'.png', $string);
+        }
+      }
+
+      $date = date("MdY-H-i-s");
+      $this->zip->download('selection-'.$date.'.zip');
+    }
+  }
+
+  function downloadAllImages($pid)
+  {
+    if( !$this->auth_user->isAdministrator() )
+    {
+      $this->session->set_usermsg(4, 'Sorry, only administrators and Darth Vader can see this page.');
+      redirect('users/login');
+      return;
+    }
+
+    $this->load->library('zip');
+    $project = $this->load->model_temp('project');
+    $entry = $this->load->model_temp('entry');
+    $project->read($pid);
+    $result = $project->entries(null, null, array('dt_entries.deleted' => 0, 'dt_entries.withdrawn' => 0));
+
+    foreach ($result as $index => $item)
+    {
+      $entry->load($item);
+      $string = file_get_contents($entry->file()->link());
+      $this->zip->add_data(($index+1).'.png', $string);
+    }
+
+    $this->zip->download('all-project-'.$pid.'.zip');
+  }
 }

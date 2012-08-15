@@ -7,7 +7,6 @@
 <div class="contest-posting <?=$size ?> span-24">
   <?= form_hidden('expand-img', site_url('application/images/icon/expand.png')) ?>
   <?= form_hidden('collapse-img', site_url('application/images/icon/collapse.png')) ?>
-  <? $proj_url = createProjectURL($contest) ?>
   <div class="project-summary span-24">
     <div class="winner left stack-<?=rand(1,4) ?>">
       <a href="<?= $proj_url ?>">
@@ -77,6 +76,14 @@
           <p><?= $contest->_html->getAnswer($question->id) ?></p>
         <? endif?>
       <? endforeach?>
+      <? foreach ($contest->industries() as $industry): ?>
+        <? $industries[] = $industry->niche_name ?>
+      <? endforeach ?>
+      <? if( !empty($industries)): ?>
+        <hr/>
+        <h3>Industries</h3>
+        <p><?=implode(', ', $industries) ?></p>
+      <? endif ?>
     </div>
     <? // RIGHT SECTION ?>
     <div class="span-16 prepend-1 last">
