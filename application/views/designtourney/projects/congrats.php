@@ -1,0 +1,83 @@
+<div id="content">
+  <div class="container">
+    <div class="container span-24 congrats prepend-top">
+      <h2 class="title span-24">Congratulations <?= $this->auth_user->first_name ?>!</h2>
+      <p class="span-24 desc">
+        You just got yourself an awesome new <?= $project->type() ?> Design! If you enjoyed the process
+        and you or a friend needs something designed, use this code to take 10% off
+        the price of another contest!
+      </p>
+
+      <div class="promo span-24">
+        <div class="coupon clearfix">
+          <div class="code"><?= $promo->code ?></div>
+        </div>
+        <div class="code-note span-24">
+          This code can be used for multiple contests, but it does expire on <strong><?= date('F d Y', strtotime($promo->expiry)) ?></strong>
+          so be sure to act fast!
+        </div>
+        <a href="<?= site_url('designtourney/projects/wrap-up/'.$this->project->id) ?>" class="action cnt-btn">Yes, I've saved my code</a>
+      </div>
+
+      <p class="span-24 examples-note">
+        Check out some examples of how our other clients have used design contests:
+      </p>
+
+      <? $ci = &get_instance() ?>
+      <? $project_model =  $ci->load->model_temp('project', true) ?>
+      <? $user = $ci->load->model_temp('htw_user', true) ?>
+
+      <? foreach($examples as $example_ower => $projects) : ?>
+        <?
+          $user->read($example_ower);
+          $image_class = count($projects) > 2 ? 'small' : '';
+          $project_model->load($projects[0]);
+          $name = !empty($project_model->organization_name) ? $project_model->organization_name : $project_model->name;
+
+          $images = '';
+          $designs = '';
+          $first_design = '';
+
+          foreach($projects as $i => $p)
+          {
+            $project_model->load($p);
+
+            $images .= '
+              <div class="project-image ' . $image_class . '">
+                <div class="badge '. strtolower($project_model->type(true)). '">&nbsp;</div>
+                <img src="' . $project_model->winners(1)->entry()->file()->thumb() . '"/>
+              </div>';
+
+            if( $i != count($projects) - 1)
+            {
+              $images .= '<div class="arrow"></div>';
+            }
+
+            if( $i > 0 )
+            {
+              $designs .= (($i > 1) ? ' and a ' : '' ) . '<strong>' . $project_model->type() . '</strong>';
+            }
+            else
+            {
+              $first_design = $project_model->type();
+            }
+          }
+        ?>
+
+        <div class="example-project span-24 frame border">
+          <span class="owner-info span-9 <?= $image_class ?>">
+            <?= ucwords($user->displayName(false)) ?> got a great <strong><?= $first_design?></strong> designed for <?= $name ?>
+            <br />
+            <br />
+            Then he got a cool <?= $designs ?> designed!.
+          </span>
+
+          <div class="project-images">
+            <?= $images ?>
+          </div>
+        </div>
+
+      <? endforeach ?>
+    </div>
+  </div>
+</div>

@@ -25,6 +25,10 @@ class PromoCode extends BaseModel
   var $type;
   /** @var string */
   var $domain;
+  /** @var integer */
+  var $project_id;
+  /**  @var timestamp */
+  var $created_date;
 
   // Any NON-DB Attribute MUST start with _
   /** @var string table name */
@@ -54,6 +58,21 @@ class PromoCode extends BaseModel
   {
     $this->load( $this->db->where('code', $code)->get($this->_table)->row() );
   }
+
+  /**
+   * Generates a random code for this promo code
+   *
+   */
+  public function randomCode()
+  {
+    do
+    {
+      $this->code = randomString(7);
+      $temp = new self();
+      $temp->readByCode($this->code);
+    } while( $temp->exists() );
+  }
+
 
   /**
    * gets the row of the specified domain from the promo_codes table
@@ -127,6 +146,16 @@ class PromoCode extends BaseModel
     $this->clear();
     $res = $this->db->where('project_id', $project_id)->get('users_promo_codes')->row();
     if( count($res) > 0 ) $this->read( $res->promo_code_id );
+  }
+
+  /**
+   * Reads a promocode based on which project created it
+   */
+  public function readByOriginProject($project_id)
+  {
+
+    $this->load( $this->db->where('project_id', $project_id)->get($this->_table)->row() );
+
   }
 
   /**
