@@ -715,6 +715,26 @@ class Project extends BaseProject
 
   }
 
+  public function exampleWrapupProjects($limit = 5)
+  {
+    $employer_ids = $this->db->select('user_id')
+    ->where('c_wcount >' , 1)->order_by('rand()')->limit($limit)
+    ->get('bp_employer_stats')->result();
+
+    $employer_ids = extract_subelements_from_array($employer_ids, 'user_id');
+
+    $contests = $this->db->where_in('owner_id', $employer_ids)->order_by('start_date ASC')->get('dt_projects')->result();
+
+    $ordered_contests = array();
+
+    foreach($contests as $contest)
+    {
+      $ordered_contests[$contest->owner_id][] = $contest;
+    }
+
+    return $ordered_contests;
+  }
+
   /**
    * Returns the number of example completed projects of the types given
    *
@@ -947,6 +967,11 @@ class Project extends BaseProject
         'number'   => 'dt_entries.deleted asc, dt_entries.withdrawn asc, dt_entries.number asc',
         'newest'   => 'dt_entries.deleted asc, dt_entries.withdrawn asc, dt_entries.date desc',
         'feedback' => 'dt_entries.deleted asc, dt_entries.withdrawn asc, total desc',
+        'dj_public'    => '(dt_entries.public_rate_total / dt_entries.public_rate_num) DESC',
+        'dj_friend'    => '(dt_entries.friends_rate_total / dt_entries.friends_rate_num) DESC',
+        'dj_designers' => '(dt_entries.designers_rate_total / dt_entries.designers_rate_num) DESC',
+        'dj'           => '((dt_entries.designers_rate_total + dt_entries.public_rate_total + dt_entries.friends_rate_total)
+                            / (dt_entries.designers_rate_num + dt_entries.public_rate_num + dt_entries.friends_rate_num)) DESC',
       );
     if ( !isset($user) )
     {
@@ -2348,9 +2373,12 @@ class Project extends BaseProject
     }
   }
 
-  public function type()
+  public function type($url = false)
   {
-    return $this->projectType()->name;
+    if($url)
+      return $this->projectType()->type_url;
+    else
+      return $this->projectType()->name;
   }
 
   public function typeFull()
