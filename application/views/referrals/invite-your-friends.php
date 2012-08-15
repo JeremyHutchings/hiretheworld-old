@@ -5,7 +5,7 @@
         <h1 id="title"><b>Hire</b>the<b>World</b><br />Affiliate Program</h1>
         <? if( $this->auth_user->loggedIn() ): ?><div class="stretch"><? endif ?>
         <p>Get paid for referring your friends and colleagues to our site!</p>
-        <p>Earn 50% of the fees on all contests and projects your friends start or get hired for!*</p>
+        <p>Earn 50% of the fees on all contests and projects your referrals start or get hired for!*</p>
         <p>Make money through your website, your blog, email, Facebook, Twitter or Instant Messaging!</p>
         <? if( $this->auth_user->loggedIn() ): ?></div><? endif ?>
         <? if( !$this->auth_user->loggedIn() ): ?>
@@ -26,7 +26,7 @@
   <div id="how-it-works" class="bottom">
     <div class="span-7 how frame border">
       <h2>How does this work?</h2>
-      <p>You make 50% of the contest fees for every contest that your friends start. If your friends hire an individual or get hired you earn 50% of all project fees we collect.*</p>
+      <p>You make 50% of the contest fees for every contest that your referrals start. If your referral hires an individual or gets hired, you earn 50% of all project fees we collect.*</p>
     </div>
     <div class="span-7 how frame border">
       <h2>How do I get started?</h2>
@@ -39,14 +39,28 @@
     <em class="right prepend-top">*Excludes contest prizes and add-ons or project listing fees.</em>
   </div>
 
-  <hr class="span-24 prepend-top horz-rule">
+  <hr class="page-width prepend-top horz-rule">
 
-  <div id="ways" class="page-width prepend-top">
-    <h1 id="title" class="align-center bold">Select your method of Advertisement</h1>
+  <div class="page-width widget your-friends prepend-top">
+    <div class="widget-header">
+      <h4>Affiliate Program Results for <?= $this->auth_user->user_name ?></h4>
+    </div>
+    <div class="foot">
+      <table cellpadding="0" cellspacing="0">
+        <? $totals = $this->auth_user->getReferralTotals() ?>
+        <tr><th>Email Invites</th><th class="registrations">Registrations</th><th colspan="2" class="employer-action">Employer Actions</th><th class="freelance-action">Designer Actions</th><th>Total Earned <?= zenhelp(false, 'These totals include your pending referral earnings. Pending earnings are made available after three weeks if you have an account in good standing.  To view what you have been paid out, visit your <a href="'.site_url('financials').'">financial activities page</a>.') ?></th></tr>
+        <tr><td></td><td class="registrations"></td><td class="employer-action"><em>Contests</em></td><td class="employer-action"><em>Project Payments</em></td><td class="freelance-action"></td><td></td></tr>
+        <tr class="last"><td><?=$this->auth_user->countEmailInvites() ?></td><td class="registrations"><?=$this->auth_user->countReferrals() ?></td><td class="employer-action"><?=money($totals['contest']) ?></td><td class="employer-action"><?=money($totals['employer']) ?></td><td class="freelance-action"><?=money($totals['freelancer']) ?></td><td><?=money($totals['total']) ?></td></tr>
+      </table>
+    </div>
   </div>
 
+  <div id="ways" class="page-width prepend-top">
+    <h1 id="title" class="align-center bold">Increase your Affiliate Income</h1>
+    <p id="explanation" class="center align-center">Use these tools to share your referral link.</p>
+  </div>
 
-  <div id="accordian" class="prepend-top">
+  <div id="accordian" class="prepend-top append-bottom">
     <a id="title-1" class="accordian-toggle" data-toggle="collapse" data-parent="#accordian" href="#pgraph-1">1. Advertisement Banners</a>
     <div id="pgraph-1" class="collapse accordian-container">
       <div class="accordian-content">
@@ -216,19 +230,6 @@
       </div>
     </div>
   </div>
-    <div class="span-24 widget your-friends prepend-top">
-      <div class="widget-header">
-        <h4>Your Invited Friends</h4>
-      </div>
-      <div class="foot">
-        <table cellpadding="0" cellspacing="0">
-          <? $totals = $this->auth_user->getReferralTotals() ?>
-          <tr><th>Email Invites</th><th class="registrations">Registrations</th><th colspan="2" class="employer-action">Employer Actions</th><th class="freelance-action">Designer Actions</th><th>Total Earned <?= zenhelp(false, 'These totals include your pending referral earnings. Pending earnings are made available after three weeks if you have an account in good standing.  To view what you have been paid out, visit your <a href="'.site_url('financials').'">financial activities page</a>.') ?></th></tr>
-          <tr><td></td><td class="registrations"></td><td class="employer-action"><em>Contests</em></td><td class="employer-action"><em>Project Payments</em></td><td class="freelance-action"></td><td></td></tr>
-          <tr class="last"><td><?=$this->auth_user->countEmailInvites() ?></td><td class="registrations"><?=$this->auth_user->countReferrals() ?></td><td class="employer-action"><?=money($totals['contest']) ?></td><td class="employer-action"><?=money($totals['employer']) ?></td><td class="freelance-action"><?=money($totals['freelancer']) ?></td><td><?=money($totals['total']) ?></td></tr>
-        </table>
-      </div>
-    </div>
 
   <? //IF NOT LOGGED IN ?>
   <? else: ?>
@@ -263,45 +264,63 @@
     <em class="right prepend-top">*Excludes contest prizes and add-ons or project listing fees.</em>
 
 
-  <hr class="span-24 prepend-top horz-rule">
+  <hr class="page-width prepend-top horz-rule">
 
   <div id="ways" class="page-width prepend-top">
     <h1 id="title" class="align-center bold">Ways to Advertise</h1>
-    <p id="explanation" class="center">HiretheWorld makes it easy to use our affiliate program.  We provide you with multiple ways of advertising so you can share your link in a way that suits your needs easily.</p>
+    <p id="explanation" class="center">HiretheWorld provides multiple ways of advertising so you can share your link in a way that works for you.</p>
   </div>
 
 
-  <div id="accordian" class="prepend-top">
+  <div id="accordian" class="prepend-top append-bottom">
     <a id="title-1" class="accordian-toggle" data-toggle="collapse" data-parent="#accordian" href="#pgraph-1">1. Advertisement Banners</a>
     <div id="pgraph-1" class="collapse accordian-container in">
       <div class="accordian-content">
-        CONTENT 1
+        <p>Choose from several sizes of advertisements for use on your blog or website. Copy and paste the HTML code provided on to your webpage, and you're ready to start sharing!</p>
+        <div class="example">EXAMPLE</div>
+        <div id="rc-small" class="span-24">
+          <div><b>468x60</b></div>
+          <img src="http://placehold.it/468x60">
+          <div class="temp-code">&nbsp;</div>
+        </div>
       </div>
     </div>
     <a id="title-2" class="accordian-toggle" data-toggle="collapse" data-parent="#accordian" href="#pgraph-2">2. Direct Links</a>
-    <div id="pgraph-2" class="collapse accordian-container in">
+    <div id="pgraph-2" class="collapse accordian-container">
       <div class="accordian-content">
         <div class="span-24 link append-bottom">
-          <?= form_label('Share your Personal Referral Link to your friends to start collecting rewards:', 'referral_link') ?><br/>
+          <p>Direct links allow you to manually copy and paste a unique URL provided to you onto any site for sharing.</p>
+          <div class="example">EXAMPLE</div>
           <div class="temp-link">&nbsp;</div>
         </div>
       </div>
     </div>
     <a id="title-3" class="accordian-toggle" data-toggle="collapse" data-parent="#accordian" href="#pgraph-3">3. Email, Facebook or Twitter</a>
-    <div id="pgraph-3" class="collapse accordian-container in">
+    <div id="pgraph-3" class="collapse accordian-container">
       <div class="accordian-content">
 
         <div class="span-24 link">
-          <p>Use these buttons to share your Personal Referral Link to your social networks:</p>
+          <p>The provided tool allows you to automatically share your like via email, Facebook and/or Twitter!</p>
           <input type="hidden" id="short-link" value="<?=$shortReferralLink ?>" />
         </div>
+        <div class="example">EXAMPLE</div>
         <div class="span-24 temp-share">&nbsp;</div>
 
       </div>
     </div>
   </div>
+
+  <hr class="page-width prepend-top horz-rule">
+
+  <div id="ways" class="page-width prepend-top">
+    <h1 id="title" class="align-center bold">Keeping Track of Your Earnings</h1>
+    <p id="explanation" class="center">Your earnings are always visible so it's easy to track your progress. Log in to see a quick update on your dashboard or go to the Affiliate Program page for an in-depth breakdown of your earnings and new ways to increase your cash flow.</p>
   </div>
 
-
+  <div class="page-width">
+    <div class="example">EXAMPLE</div>
+    <div class="info-example">&nbsp;</div>
+  </div>
+  </div>
   <? endif ?>
 </div>

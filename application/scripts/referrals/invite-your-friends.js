@@ -371,35 +371,38 @@ $(function () {
 
   $('#ec-choose').click(function (ev){
     ev.preventDefault();
+    ev.stopPropagation();
     $('#line').show();
     $('#empl-project').hide();
     $('#freelance').hide();
-    $('#empl-contest').show('fast');
+    $('#empl-contest').fadeIn('slow');
   });
 
   $('#ep-choose').click(function (ev){
     ev.preventDefault();
+    ev.stopPropagation();
     $('#line').show();
     $('#empl-contest').hide();
     $('#freelance').hide();
-    $('#empl-project').show('fast');
+    $('#empl-project').fadeIn('slow');
   });
 
   $('#fl-choose').click(function (ev){
     ev.preventDefault();
+    ev.stopPropagation();
     $('#line').show();
     $('#empl-project').hide();
     $('#empl-contest').hide();
-    $('#freelance').show('fast');
+    $('#freelance').fadeIn('slow');
   });
 
   $('#title-1').click(function (ev){
     if ($('#pgraph-1').hasClass('in'))
     {
-      $('#line').hide();
-      $('#empl-project').hide();
-      $('#empl-contest').hide();
-      $('#freelance').hide();
+      $('#line').hide('slow');
+      $('#empl-project').hide('slow');
+      $('#empl-contest').hide('slow');
+      $('#freelance').hide('slow');
     }
   });
 
