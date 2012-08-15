@@ -1015,7 +1015,7 @@ function get_assets($path)
       break;
 
     case 'landing-pages/layout-3':
-      $assets['style_sheets'] = array_merge(array('HTW/did-you-know.css', 'scalable-content/mkt.css', 'landing-pages/layout-3.css', 'HTW/contest-posting.css', 'HTW/featured-in.css'), $viewCSS);
+      $assets['style_sheets'] = array_merge(array('HTW/did-you-know.css', 'scalable-content/mkt.css', 'landing-pages/layout-3.css', 'HTW/map.css', 'HTW/contest-posting.css', 'HTW/featured-in.css'), $viewCSS);
       $assets['scripts'] = array('HTW/contest-posting.js');
       break;
     }

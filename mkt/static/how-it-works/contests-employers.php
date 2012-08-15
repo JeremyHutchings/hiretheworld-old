@@ -12,6 +12,7 @@
     include('mkt/static/includes/common-meta-tags.php');
   ?>
     <link rel="stylesheet" type="text/css" href="<?=$css_path?>/how-it-works-new.css" />
+    <link rel="stylesheet" type="text/css" href="/application/css/HTW/map.css?vers=<?= $version ?>" />
   </head>
 
   <body <?= $corp_microdata ?>>

@@ -33,10 +33,10 @@ body {
 }
 
 #contest-page #examples {
-  background: url('/application/images/Landing.jpg') center no-repeat;
+  background: url('https://ddx0up2kmekjw.cloudfront.net/images/how-it-works/landing.jpg') center no-repeat;
   height: 625px;
   padding: 0 487px 0 487px;
-  margin: -70px -487px -60px -487px;
+  margin: -70px -487px 25px -487px;
 }
 
 #contest-page #example-text {
