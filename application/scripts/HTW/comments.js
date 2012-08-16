@@ -117,7 +117,7 @@ function receiveMessageHandler(message)
   else
   {
     // Contest
-    comments = $('.contest .comments');
+    comments = $('.contest .comments, .contest.comments');
     comments.find('.comment-thread').prepend(commentDiv);
   }
 
