@@ -158,7 +158,7 @@
           <p>We will use your email address to create an account and save your progress, so you can come back to it anytime.</p>
           <?= form_label('Email Address', 'email_address') ?>
           <br />
-          <?= form_input( array('id'=>'email_address','name'=>'email_address', 'class'=>'jesusbig') ); ?>
+          <?= form_input( array('id'=>'email_address','name'=>'email_address', 'class'=>'nosave jesusbig') ); ?>
           <p class="or">
             <strong>OR</strong>
           </p>
