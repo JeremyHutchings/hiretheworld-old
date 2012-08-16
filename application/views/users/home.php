@@ -1,7 +1,3 @@
-<? $this->load->helper('image') ?>
-<?=  pricing_badge('ICON', '$500') ?>
-<img src="<?= pricing_badge('ICON', '$500') ?>" />
-
 <? $dt_user = $this->auth_user->childModel('dt_user'); ?>
 <? $fr_user = $this->auth_user->childModel('fr_user'); ?>
 
