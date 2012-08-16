@@ -26,6 +26,7 @@
       <? $ci = &get_instance() ?>
       <? $project_model =  $ci->load->model_temp('project', true) ?>
       <? $user = $ci->load->model_temp('htw_user', true) ?>
+      <? $this->load->helper('image') ?>
 
       <? foreach($examples as $example_ower => $projects) : ?>
         <?
@@ -41,10 +42,19 @@
           foreach($projects as $i => $p)
           {
             $project_model->load($p);
+            $project_model->start_date = null;
+            $project_model->initializeProject($project_model->project_type_id, $project_model->budget_type_id);
+
+            $budgetType = $project_model->budgetType('Budget');
+
+            $min = money(
+              $project_model->minimumPrize(null, true) *
+              $budgetType->prize_multiplier +
+              $budgetType->fee, true );
 
             $images .= '
               <div class="project-image ' . $image_class . '">
-                <div class="badge '. strtolower($project_model->type(true)). '">&nbsp;</div>
+                <div class="badge '. strtolower($project_model->type(true)). '" style="background: url(' . pricing_badge(strtoupper($project_model->type()), 'FROM ' . $min) . ')">&nbsp;</div>
                 <img src="' . $project_model->winners(1)->entry()->file()->thumb() . '"/>
               </div>';
 

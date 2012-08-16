@@ -26,13 +26,16 @@ function resize_image_to_width($img, $width)
   return $new_image;
 }
 
-function crop_image_to_width($img, $width)
+function crop_image($img, $width, $height = null)
 {
   $img_width = imagesx($img);
   $img_height = imagesy($img);
 
-  $ratio = $width / $img_width;
-  $height = $img_height * $ratio;
+  if( !isset($height) )
+  {
+    $ratio = $width / $img_width;
+    $height = $img_height * $ratio;
+  }
 
   $new_image = imagecreatetruecolor($width, $height);
 
@@ -58,8 +61,8 @@ function pricing_badge($label, $price, $angle = 18, $empty_file = 'images/icon/e
     return '';
 
   // Remove any special characters for the file name
-  $file_label = preg_replace('/[^0-9a-zA-Z]/', '', $label);
-  $file_price = preg_replace('/[^0-9a-zA-Z]/', '', $price);
+  $file_label = preg_replace('/[^0-9a-zA-Z]+/', '_', $label);
+  $file_price = preg_replace('/[^0-9a-zA-Z]+/', '_', $price);
 
   $file_name =  strtolower($file_label . '_' . $file_price . '.png');
   $file_path = APPPATH . '../assets_cache/images/' . $file_name;
@@ -130,7 +133,7 @@ function pricing_badge($label, $price, $angle = 18, $empty_file = 'images/icon/e
 
     // Rotate the image back
     $badge = imagerotate($badge, -1 * $angle, $transparent);
-    $badge = crop_image_to_width($badge, $orig_width);
+    $badge = crop_image($badge, $orig_width, $orig_height);
 
     imagecopy($badge_empty, $badge, 0, 0, 0, 0, $orig_width, $orig_height);
 
