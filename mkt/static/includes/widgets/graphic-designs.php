@@ -1,10 +1,6 @@
 <div id="graphic-designs-widget" class="span-15 border first">
   <div class="span-15">
     <div class="first span-11">
-      <h3><a href="<?= site_url('graphic-design/examples/all') ?>"><strong class="number"><? include('mkt/static/includes/credibility_numbers/entries.txt') ?></strong> Graphic Designs completed</a></h3>
-    </div>
-    <div id="examples-link" class="right last span-4">
-      <a href="<?= site_url('graphic-design/examples/all') ?>">See more examples</a>
     </div>
   </div>
   <div>
@@ -50,5 +46,8 @@
     echo '<a href="'.site_url('graphic-design/examples/all').'"><img class="'.$classes.'" src="'.$img_path.'/featured-marketing-cropped/contest_entries/'.$thumbs[$count].'" /></a>';
   }
 ?>
+  </div>
+  <div id="examples-link" class="right last span-4">
+    <a href="<?= site_url('graphic-design/examples/all') ?>">See more examples</a>
   </div>
 </div>

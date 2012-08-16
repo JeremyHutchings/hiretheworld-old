@@ -47,7 +47,7 @@
           <ul class="list">
             <li class="first-element"><a href="<?= site_url('designtourney/projects/new/') ?>">Start a Design Contest</a></li>
             <li><a href="<?= site_url('how-it-works/contests-employers') ?>">How Contests Work</a></li>
-            <li><a href="<?= site_url('pricing') ?>">Pricing</a></li>
+            <li><a href="<?= site_url('designtourney/projects/new/') ?>">Pricing</a></li>
             <li><a href="<?= site_url('start-a-design-project') ?>">Start a Design Project</a></li>
             <li class="last-element"><a href="<?= site_url('how-it-works/projects-employers') ?>">How Projects Work</a></li>
           </ul>
