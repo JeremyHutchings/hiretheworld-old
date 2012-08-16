@@ -99,5 +99,6 @@
       <? endif ?>
       <? endforeach ?>
     </div>
+    <a href="<?=createProjectURL($contest) ?>" class="contest-link">View Contest</a>
   </div>
 </div>

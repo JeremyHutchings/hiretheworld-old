@@ -1811,6 +1811,7 @@ class Projects extends CI_Controller {
 
     $this->checkType();
     $this->load->model('projectWinner', 'projectWinner', true);
+
     if( $this->auth_user->mustCompleteWrapUp($this->project) )
     {
       if( !$this->auth_user->hasCompleted('email') )
@@ -2010,12 +2011,73 @@ class Projects extends CI_Controller {
       $this->project->last_rated = dbtime();
       $this->project->save();
 
-      redirect('designtourney/projects/wrap-up/'.$this->project->id.'/#prize-'.$this->projectWinner->prize_rank, true);
+      if( $this->auth_user->owns($this->project) )
+        redirect('designtourney/projects/congrats/' . $this->project->id );
+      else
+        redirect('designtourney/projects/wrap-up/'.$this->project->id.'/#prize-'.$this->projectWinner->prize_rank, true);
     }
     else
     {
       $this->session->set_usermsg(9, 'Please log in before saving the rating.');
       redirect('users/login');
+    }
+  }
+
+  public function congrats($project_id = null)
+  {
+    $this->project->read($project_id);
+
+    $this->checkDeleted();
+    $this->checkType();
+
+    if( $this->auth_user->owns($this->project) )
+    {
+      $this->load->model('promocode', 'promoCode', true);
+      $this->load->helper('email');
+
+      $global_id = $this->project->project_get_project_id();
+
+      $this->promoCode->readByOriginProject($global_id);
+
+      if( !$this->promoCode->exists() )
+      {
+        $this->promoCode->expiry = dbtime(strtotime('+10 days'));
+        $this->promoCode->amount = 10;
+        $this->promoCode->type = PromoCode::$_TYPES['percentage'];
+        $this->promoCode->randomCode();
+        $this->promoCode->description = 'promo code for ending a contest';
+        $this->promoCode->project_id = $global_id;
+        $this->promoCode->save();
+
+        // Since this the first time we are generating the code
+        // send them an email
+        $email_data['user'] = $this->project->owner();
+        $email_data['recipients'] = $this->project->owner()->email_address;
+        $email_data['subject'] = 'Thank you for using HiretheWorld.com';
+        $email_data['project'] = $this->project;
+        $email_data['promo'] = $this->promoCode;
+        $email_data['from']['email_address'] = 'andrew@hiretheworld.com';
+        $email_data['from']['name'] = 'Andrew King';
+        $email_data['email_type'] = 0;
+        sendMassEmail('emails/contest-congrats', $email_data);
+      }
+
+      $examples = $this->project->exampleWrapupProjects(3);
+
+      $data['promo'] = $this->promoCode;
+      $data['project'] = $this->project;
+      $data['examples'] = $examples;
+
+      $data['view'] = 'projects/congrats';
+      $data['assets'] = get_assets('projects/congrats');
+      $data['page_title'] = 'Congratulations!';
+      $data['page_description'] = '';
+
+      $this->load->view('includes/main', $data);
+    }
+    else
+    {
+      redirect('designtourney/projects/wrap-up/'.$this->project->id);
     }
   }
 
@@ -2279,7 +2341,7 @@ class Projects extends CI_Controller {
       $this->project_love->clear();
       $this->project_love->project_id = $project_id;
       $this->project_love->user = $user;
-      $this->project_love->value = $unlike ? 0 : 1;
+      $this->project_love->value = $unlike ? -1 : 1;
       $this->project_love->date = dbtime();
 
 
