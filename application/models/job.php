@@ -2013,4 +2013,9 @@ class Job extends BaseProject
     }
     return $job_skills;
   }
+
+  public function getDisplayTitle()
+  {
+    return $this->title;
+  }
 }
