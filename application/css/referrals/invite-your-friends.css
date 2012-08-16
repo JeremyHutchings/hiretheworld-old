@@ -514,12 +514,14 @@
   background-color: #FCF8E3;
   margin-top: 5px;
   margin-bottom: 30px;
+  font-family: monospace;
 }
 
 #invite-friends .code-title
 {
   color: #000;
   font-weight: bold;
+  font-family: sans-serif;
 }
 
 #invite-friends .code-title

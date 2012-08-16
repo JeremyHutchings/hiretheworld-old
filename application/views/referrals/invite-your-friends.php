@@ -313,7 +313,7 @@
   <hr class="page-width prepend-top horz-rule">
 
   <div id="ways" class="page-width prepend-top">
-    <h1 id="title" class="align-center bold">Keeping Track of Your Earnings</h1>
+    <h1 id="title" class="align-center bold">Keep Track of Your Earnings</h1>
     <p id="explanation" class="center">Your earnings are always visible so it's easy to track your progress. Log in to see a quick update on your dashboard or go to the Affiliate Program page for an in-depth breakdown of your earnings and new ways to increase your cash flow.</p>
   </div>
 

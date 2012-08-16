@@ -405,5 +405,4 @@ $(function () {
       $('#freelance').hide('slow');
     }
   });
-
 });
