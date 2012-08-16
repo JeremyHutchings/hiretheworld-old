@@ -42,18 +42,7 @@
     <? endif ?>
 
     <? if( !$entry->project()->winnersSelected() or $this->auth_user->isAdministrator() ): ?>
-      <div class="contest">
-        <?= $this->load->view('comments/form', array(
-          'system_project_id' => $entry->project()->project_get_project_id(),
-          'employer_id' => $entry->project()->owner_id,
-          'freelancer_id' => $entry->designer_id
-        )); ?>
-      </div>
-      <div class="contest comments span-24 last">
-        <div class="comment-thread">
-          <?= $this->load->view('comments/list'); ?>
-        </div class="comment-thread">
-      </div>
+      <?= $this->load->view('designtourney/projects/entry_discussion') ?>
     <? else: ?>
       <h3 class="align-center center">Want a unique <?= $name ?> design like this one?</h3>
       <div class="span-18 prepend-2 center last">
