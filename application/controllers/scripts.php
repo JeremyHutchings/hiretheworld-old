@@ -433,15 +433,18 @@ class Scripts extends CI_Controller {
   function moveImagesToFolders($start, $end, $in)
   {
     echo('<pre>'); //format output
+    $this->output->enable_profiler(TRUE);
 
+    $start_time = time();
     $CI = &get_instance();
     $file = $CI->load->model_temp('file');
     $this->load->model('entry');
     $CI->load->library('s3');
 
     //Input what needs to be changed.
-    $dbRes = $this->db->where("type IN ($in)")->where("id > $start AND id < $end")->where('status', 3)->get('files');
+    $dbRes = $this->db->where("type IN ($in)")->where("id >= $start AND id < $end")->where('status !=', 0)->get('files');
     $fail_counter = 0;
+    $good_counter = 0;
     foreach ($dbRes->result() as $item)
     {
       // init. success variables
@@ -450,13 +453,15 @@ class Scripts extends CI_Controller {
       $stbsuc = true; //small thumbnail write
 
       //read the file and record original variables
-      $file->read($item->id); //read ID from DB query
+      $file->clear();
+      $file->load( $item );
       $orig_name = $file->name; //original name
       $orig_hname = $file->hashed_name; //original path (hname)
       $bucketname = $file->type()->bucket; //bucket name
       $ncheck = substr($orig_name, 0, strrpos($orig_name, '.')); //name without extension
       $hncheck = substr($orig_hname, 0, strrpos($orig_hname, '.')); //hname without extension
       $strstr = strstr($orig_hname, '/'); //check if the item is already in a directory
+      $ext = '.'. preg_replace('/^.*\.([^.]+)$/D', '$1', $orig_hname);
 
       // for design contest entries, lets have custom names
       if( $file->type == 13 )
@@ -465,17 +470,16 @@ class Scripts extends CI_Controller {
         $this->entry->read( $file->source_id );
         $contest = $this->entry->project();
         $industries = $contest->industries();
-        $name = '';
+        $name = $this->entry->id.'/';
         $separator = '';
         if( $contest->owner()->address()->country()->exists() )
           $name .= strtolower(url_title($contest->owner()->address()->country()->name)).$separator;
         $separator = '-';
         foreach( $industries as $industry )
           $name .= $separator.$industry->niche_url;
-        $name .= $separator.strtolower($contest->projectType()->name).'-design-'.$contest->id;
+        $name .= $separator.strtolower(url_title($contest->projectType()->name)).'-design';
 
-        $ext = '.'. preg_replace('/^.*\.([^.]+)$/D', '$1', $orig_hname);
-        $name .= $separator.$this->entry->number.$ext;
+        $name .= $ext;
         $file->name = $name;
         $str = $name;
         $suc = $file->renameToS3($name, false); // write the file to the directory
@@ -486,9 +490,8 @@ class Scripts extends CI_Controller {
       // and it is not already in a directory...
       elseif ($ncheck != $hncheck && !is_null($orig_name) && !$strstr)
       {
-
         $pre = substr($item->hashed_name, 0, strrpos($item->hashed_name, '.')); //hashname
-        $post = $ncheck . substr($orig_hname, strpos($orig_hname, '.')); //filename
+        $post = $ncheck . $ext; //filename
         $str = $pre.'/'.$post ; //complete directory
         $suc = $file->renameToS3($str, false); // write the file to the directory
 
@@ -525,6 +528,13 @@ class Scripts extends CI_Controller {
         var_dump((bool) $stbsuc);
         echo("\n");
       }
+      else
+        $good_counter++;
     }
+    $end_time = time();
+    $time_count = ($end_time - $start_time);
+    $total_count = $fail_counter + $good_counter;
+    echo "Took $time_count seconds to loop through $total_count entries<br />";
+    echo "Completed $good_counter entries and failed $fail_counter";
   }
 }

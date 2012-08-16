@@ -713,6 +713,7 @@ class File extends BaseModel
       $this->hashed_name = $file_data['raw_name'].'.png';
       $this->name = preg_replace("/\\.[^.\\s]{3,4}$/", "", $file_data['orig_name']).'.png';
     }
+
     // for $purpose that should retain names, change the hashed_name
     // field to contain the original filename
     if (isset($purpose->retain_name) && $purpose->retain_name)
@@ -724,16 +725,16 @@ class File extends BaseModel
         $entry->read( $this->source_id );
         $contest = $entry->project();
         $industries = $contest->industries();
-        $name = '';
+        $name = $entry->id.'/';
         $separator = '';
         if( $contest->owner()->address()->country()->exists() )
           $name .= strtolower(url_title($contest->owner()->address()->country()->name)).$separator;
         $separator = '-';
         foreach( $industries as $industry )
           $name .= $separator.$industry->niche_url;
-        $name .= $separator.strtolower($contest->projectType()->name).'-design-'.$contest->id;
+        $name .= $separator.strtolower(url_title($contest->projectType()->name)).'-design';
 
-        $name .= $separator.$entry->number.'.png';
+        $name .= '.png';
         rename($this->temp_path, self::$_UPLOAD_PATH.$name);
         $this->temp_path = realpath(self::$_UPLOAD_PATH.$name);
         $this->hashed_name = $name;
