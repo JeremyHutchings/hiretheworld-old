@@ -726,6 +726,7 @@ class File extends BaseModel
         $contest = $entry->project();
         $industries = $contest->industries();
         $name = $entry->id.'/';
+        mkdir(self::$_UPLOAD_PATH.$name);
         $separator = '';
         if( $contest->owner()->address()->country()->exists() )
           $name .= strtolower(url_title($contest->owner()->address()->country()->name)).$separator;
