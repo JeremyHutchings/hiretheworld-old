@@ -24,11 +24,13 @@ class VT_User extends HTW_User
    */
   function read($id)
   {
+    $ci = &get_instance();
+
     parent::read($id);
     if( $this->exists() )
     {
       $htw_notifications = $this->notifications;
-      $this->populate( $this->db->where('user_id = '.$id)->get('vt_users')->row_array() );
+      $this->populate( $ci->db->where('user_id = '.$id)->get('vt_users')->row_array() );
       $this->notifications = $htw_notifications;
     }
   }
@@ -38,9 +40,11 @@ class VT_User extends HTW_User
    */
   public function addInterest()
   {
-    if( !$this->db->where('vt_users.user_id = '.$this->id)->get('vt_users')->num_rows() )
+    $ci = &get_instance();
+
+    if( !$ci->db->where('vt_users.user_id = '.$this->id)->get('vt_users')->num_rows() )
     {
-      $this->db->insert('vt_users', array('user_id'=>$this->id));
+      $ci->db->insert('vt_users', array('user_id'=>$this->id));
     }
   }
 
@@ -51,41 +55,53 @@ class VT_User extends HTW_User
    */
   public function saveOrganisation($organisation)
   {
-    $this->db->update('vt_users', array('organisation_id'=>$organisation->id), array('user_id'=>$this->id));
+    $ci = &get_instance();
+
+    $ci->db->update('vt_users', array('organisation_id'=>$organisation->id), array('user_id'=>$this->id));
   }
 
   public function joinContest($contest)
   {
+    $ci = &get_instance();
+
     if( !$this->hasJoined($contest) )
     {
-      $this->db->insert('vt_contests_participants', array('contest_id'=>$contest->id, 'user_id'=>$this->id));
+      $ci->db->insert('vt_contests_participants', array('contest_id'=>$contest->id, 'user_id'=>$this->id));
     }
   }
 
   public function hasJoined($contest)
   {
+    $ci = &get_instance();
+
     ( is_numeric($contest) )? $contest_id = $contest : $contest_id = $contest->id;
-    return $this->db->where( array('contest_id'=>$contest_id, 'user_id'=>$this->id) )->get('vt_contests_participants')->num_rows() == 1;
+    return $ci->db->where( array('contest_id'=>$contest_id, 'user_id'=>$this->id) )->get('vt_contests_participants')->num_rows() == 1;
   }
 
   public function hasShared($contest)
   {
-    return $this->db->where( array('contest_id'=>$contest->id, 'user_id'=>$this->id) )->limit(1)->get('vt_contests_shares')->num_rows() >= 1;
+    $ci = &get_instance();
+
+    return $ci->db->where( array('contest_id'=>$contest->id, 'user_id'=>$this->id) )->limit(1)->get('vt_contests_shares')->num_rows() >= 1;
   }
 
   public function saveShareRank($contest_id, $rank, $date)
   {
+    $ci = &get_instance();
+
     if($this->exists())
     {
-      $this->db->insert('vt_contests_share_ranks', array('user_id'=>$this->id, 'contest_id'=>$contest_id, 'rank'=>$rank, 'date'=>$date));
+      $ci->db->insert('vt_contests_share_ranks', array('user_id'=>$this->id, 'contest_id'=>$contest_id, 'rank'=>$rank, 'date'=>$date));
     }
   }
 
   public function getSharingRank($contest,$date)
   {
+    $ci = &get_instance();
+
     if($this->exists())
     {
-      $row = $this->db->where(array('contest_id'=>$contest->id,'user_id'=>$this->id,'date'=>$date))->limit(1)->get('vt_contests_share_ranks')->row();
+      $row = $ci->db->where(array('contest_id'=>$contest->id,'user_id'=>$this->id,'date'=>$date))->limit(1)->get('vt_contests_share_ranks')->row();
       if($row)
       {
         return $row->rank;
@@ -99,12 +115,16 @@ class VT_User extends HTW_User
 
   public function pitches($contest)
   {
-    return $this->db->where( array('contest_id'=>$contest->id, 'user_id'=>$this->id) )->order_by('status asc, response_id asc, submit_date desc')->get('vt_pitches')->result();
+    $ci = &get_instance();
+
+    return $ci->db->where( array('contest_id'=>$contest->id, 'user_id'=>$this->id) )->order_by('status asc, response_id asc, submit_date desc')->get('vt_pitches')->result();
   }
 
   public function videos($contest)
   {
-    return $this->db->where( array('contest_id'=>$contest->id, 'user_id'=>$this->id) )->order_by('status asc, date desc')->get('vt_entries')->result();
+    $ci = &get_instance();
+
+    return $ci->db->where( array('contest_id'=>$contest->id, 'user_id'=>$this->id) )->order_by('status asc, date desc')->get('vt_entries')->result();
   }
 
   public function voterType()
@@ -123,26 +143,30 @@ class VT_User extends HTW_User
 
   function hasContest($type, $status = 'draft')
   {
+    $ci = &get_instance();
+
     if ( $status )
     {
       $array = vt_contest::$_STATUSES;
       $status = array_search('draft', $array);
-      return $this->db->get_where('vt_contests', array('user_id'=>$this->id, 'contest_type'=>$type, 'status'=>$status))->num_rows();
+      return $ci->db->get_where('vt_contests', array('user_id'=>$this->id, 'contest_type'=>$type, 'status'=>$status))->num_rows();
     }
     else
-      return $this->db->get_where('vt_contests', array('user_id'=>$this->id, 'contest_type'=>$type))->num_rows();
+      return $ci->db->get_where('vt_contests', array('user_id'=>$this->id, 'contest_type'=>$type))->num_rows();
   }
 
   function contest($type, $status = 'draft')
   {
+    $ci = &get_instance();
+
     if ( $status )
     {
       $array = vt_contest::$_STATUSES;
       $status = array_search('draft', $array);
-      return $this->db->get_where('vt_contests', array('user_id'=>$this->id, 'contest_type'=>$type, 'status'=>$status))->row();
+      return $ci->db->get_where('vt_contests', array('user_id'=>$this->id, 'contest_type'=>$type, 'status'=>$status))->row();
     }
     else
-      return $this->db->get_where('vt_contests', array('user_id'=>$this->id, 'contest_type'=>$type))->row();
+      return $ci->db->get_where('vt_contests', array('user_id'=>$this->id, 'contest_type'=>$type))->row();
   }
 
   public function validateChild()

@@ -112,7 +112,9 @@ class Portfolio extends BaseModel
    */
   public function makeFeatured()
   {
-    $this->db->update($this->_table, array('featured'=>0), array('user_id'=>$this->user_id));
+    $ci = &get_instance();
+
+    $ci->db->update($this->_table, array('featured'=>0), array('user_id'=>$this->user_id));
     $this->featured = 1;
     $this->save();
   }

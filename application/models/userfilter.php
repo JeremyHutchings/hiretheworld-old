@@ -1205,13 +1205,15 @@ class UserFilter extends BaseModel
    */
   public function updateDisplayOrder()
   {
-    $this->db->set('display_order', 'display_order + 1', false);
-    $this->db->where('user_id', $this->user_id);
-    $this->db->update($this->_table);
+    $ci = &get_instance();
 
-    $this->db->set('display_order', 1);
-    $this->db->where('id', $this->id);
-    $this->db->update($this->_table);
+    $ci->db->set('display_order', 'display_order + 1', false);
+    $ci->db->where('user_id', $this->user_id);
+    $ci->db->update($this->_table);
+
+    $ci->db->set('display_order', 1);
+    $ci->db->where('id', $this->id);
+    $ci->db->update($this->_table);
 
     $this->compactDisplayOrder();
   }
@@ -1225,14 +1227,16 @@ class UserFilter extends BaseModel
    */
   public function compactDisplayOrder()
   {
+    $ci = &get_instance();
+
     $sql = '
       UPDATE ' . $this->_table . ' AS u
       INNER JOIN
       (SELECT @rownum := @rownum + 1 AS rank, u.id FROM ' . $this->_table . ' AS u, (SELECT @rownum := 0) AS r ORDER BY display_order) AS t
       ON u.id = t.id
       SET u.display_order = t.rank
-      WHERE u.user_id = ' . $this->db->escape($this->user_id);
-    $this->db->query($sql);
+      WHERE u.user_id = ' . $ci->db->escape($this->user_id);
+    $ci->db->query($sql);
   }
 
   /**

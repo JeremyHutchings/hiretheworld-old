@@ -244,9 +244,9 @@ class Invoice extends BaseModel
    */
   public function readRatioTemp($payment_method_id)
   {
-    $this->clear();
-
     $ci = &get_instance();
+
+    $this->clear();
 
     $payment_method = $ci->load->model_temp('paymentmethod', true);
     $payment_method->read($payment_method_id);

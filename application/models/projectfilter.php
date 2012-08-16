@@ -57,6 +57,8 @@ class ProjectFilter extends BaseModel
   */
   private function filterDB()
   {
+    $ci = &get_instance();
+
     /*Checks if all categories is checked, and if it is, loads the skills, if any, in the all categories skill box
     * Otherwise, iterates through list of categories selected and if they have skills selected, add the skills to the skill list
     * and if no skills are selected, add the category to the category list. Then do a where category in category list OR skills in skill list.
@@ -115,11 +117,11 @@ class ProjectFilter extends BaseModel
     }
 
     if(!empty($job_where) && !empty($contest_where))
-      $this->db->where('('.$job_where.' OR '.$contest_where.')');
+      $ci->db->where('('.$job_where.' OR '.$contest_where.')');
     elseif(!empty($job_where))
-      $this->db->where($job_where);
+      $ci->db->where($job_where);
     elseif(!empty($contest_where))
-      $this->db->where($contest_where);
+      $ci->db->where($contest_where);
 
     if(!empty($this->min_budget) && $this->min_budget > 1)
       $min_budget = 'project_amount >= '.$this->min_budget;
@@ -128,33 +130,35 @@ class ProjectFilter extends BaseModel
       $max_budget = 'project_amount <= '.$this->max_budget;
 
     if(!empty($min_budget) && !empty($max_budget))
-      $this->db->where('(('.$min_budget.' AND '.$max_budget.') OR project_amount IS NULL)');
+      $ci->db->where('(('.$min_budget.' AND '.$max_budget.') OR project_amount IS NULL)');
     elseif(!empty($min_budget))
-      $this->db->where('('.$min_budget.' OR project_amount IS NULL)');
+      $ci->db->where('('.$min_budget.' OR project_amount IS NULL)');
     elseif(!empty($max_budget))
-      $this->db->where('('.$max_budget.' OR project_amount IS NULL)');
+      $ci->db->where('('.$max_budget.' OR project_amount IS NULL)');
 
     if(!empty($this->status))
     {
       $status = array_keys(json_decode($this->status, true));
-      $this->db->where_in('projects.project_global_status', $status);
+      $ci->db->where_in('projects.project_global_status', $status);
     }
     else
     {
-      $this->db->where_in('projects.project_global_status', array(2, 4, 8, 16));
+      $ci->db->where_in('projects.project_global_status', array(2, 4, 8, 16));
     }
 
     if(!empty($this->search_term))
     {
-      $this->db->where('projects.project_name LIKE "%'.preg_replace('/\W/', '', $this->search_term).'%"');
+      $ci->db->where('projects.project_name LIKE "%'.preg_replace('/\W/', '', $this->search_term).'%"');
     }
 
   }
 
   public function getProjects($offset = 0, $limit = 10)
   {
+    $ci = &get_instance();
+
     $this->filterDB();
-    return $this->db->select('DISTINCT project_id', false)
+    return $ci->db->select('DISTINCT project_id', false)
                     ->join('fr_jobs_skills', 'projects.project_job_id = fr_jobs_skills.job_id AND projects.project_type = 3', 'left')
                     ->join('fr_jobs', 'projects.project_job_id = fr_jobs.id', 'left')
                     ->where(array('project_visible' => 1, 'project_deleted' => 0))->where('project_date IS NOT NULL')
@@ -163,8 +167,10 @@ class ProjectFilter extends BaseModel
 
   public function countProjects()
   {
+    $ci = &get_instance();
+
     $this->filterDB();
-    return $this->db->select('count(DISTINCT project_id) AS cnt', false)
+    return $ci->db->select('count(DISTINCT project_id) AS cnt', false)
                     ->join('fr_jobs_skills', 'projects.project_job_id = fr_jobs_skills.job_id AND projects.project_type = 3', 'left')
                     ->join('fr_jobs', 'projects.project_job_id = fr_jobs.id', 'left')
                     ->where(array('project_visible' => 1, 'project_deleted' => 0))->where('project_date IS NOT NULL')
@@ -181,7 +187,6 @@ class ProjectFilter extends BaseModel
   {
     $this->name = $name;
     $ci = &get_instance();
-
 
     $name = html_entity_decode($name);
 
@@ -208,7 +213,7 @@ class ProjectFilter extends BaseModel
         $userFilter = explode('-', $typedName[1], 2);
         if(!empty($userFilter))
         {
-          $userFilter = $this->db->join('users', 'users_filters.user_id = users.id')->where(array('users.user_name' => $userFilter[0], 'name' => $userFilter[1]))->get('users_filters')->row();
+          $userFilter = $ci->db->join('users', 'users_filters.user_id = users.id')->where(array('users.user_name' => $userFilter[0], 'name' => $userFilter[1]))->get('users_filters')->row();
           if(!empty($userFilter))
           {
             $this->makeFromUserFilter($userFilter);

@@ -262,18 +262,20 @@ class Project extends BaseProject
    */
   public function get( $conditions = null, $order_by = null, $limit = null, $start = null )
   {
+    $ci = &get_instance();
+
     $conditions = self::parseConditions($conditions);
 
-    $this->db->select('dt_projects.*, ADDDATE(dt_projects.start_date, dt_projects.length) as end_date, ABS( DATEDIFF( NOW(), ADDDATE(dt_projects.start_date, dt_projects.length) ) ) as sort, IF(ADDDATE(dt_projects.start_date, dt_projects.length) <= NOW(), "0", "1") as active', false);
-    $this->db->join('dt_project_types', 'dt_project_types.id = dt_projects.project_type_id');
-    $this->db->join('categories', 'dt_project_types.category_id = categories.id');
-    $this->db->group_by('dt_projects.id');
+    $ci->db->select('dt_projects.*, ADDDATE(dt_projects.start_date, dt_projects.length) as end_date, ABS( DATEDIFF( NOW(), ADDDATE(dt_projects.start_date, dt_projects.length) ) ) as sort, IF(ADDDATE(dt_projects.start_date, dt_projects.length) <= NOW(), "0", "1") as active', false);
+    $ci->db->join('dt_project_types', 'dt_project_types.id = dt_projects.project_type_id');
+    $ci->db->join('categories', 'dt_project_types.category_id = categories.id');
+    $ci->db->group_by('dt_projects.id');
 
     if ( is_null($order_by) ) $order_by = array( 'end_date' => 'DESC' );
     if ( !is_null($limit) )
     {
-      if ( !is_null($start) ) $this->db->limit( $limit, $start );
-      else $this->db->limit( $limit );
+      if ( !is_null($start) ) $ci->db->limit( $limit, $start );
+      else $ci->db->limit( $limit );
     }
 
     return parent::get( $conditions, $order_by );
@@ -302,6 +304,8 @@ class Project extends BaseProject
    */
   public function initializeProject($new_project_type_id, $new_budget_type_id = 6)
   {
+    $ci = &get_instance();
+
     $this->_budget_types = array();
     $this->_features = array();
     $this->_feature_types = array();
@@ -310,7 +314,7 @@ class Project extends BaseProject
     $new_project_type_id = intval($new_project_type_id);
     $new_budget_type_id = intval($new_budget_type_id);
 
-    foreach ($this->db->query('select id, name from feature_types')->result_array() as $row)
+    foreach ($ci->db->query('select id, name from feature_types')->result_array() as $row)
     {
       $this->_feature_types[] = array('name'=> $row['name'], 'id'=> $row['id']);
     }
@@ -320,7 +324,7 @@ class Project extends BaseProject
     else
       $date = dbdate();
     $features =
-      $this->db
+      $ci->db
       ->select('features_available.id, code, name, can_edit, price, default, description')
       ->from('features_available')
       ->join('contest_budget_types_features_project_types', ' features_available.id = contest_budget_types_features_project_types.feature_id')
@@ -334,7 +338,7 @@ class Project extends BaseProject
       $this->_features[] = array('name'=>$feature['name'], 'code'=>$feature['code'], 'id'=>$feature['id'], 'can_edit'=>$feature['can_edit']==1, 'default'=>$feature['default']==1, 'price'=>$feature['price'], 'description'=>$feature['description']);
     }
 
-    $budget_types = $this->db
+    $budget_types = $ci->db
       ->from('budget_types')
       ->where('( budget_types.site = '.config_item('sites')->designtourney.' AND budget_types.start_date <= \''.$date.'\' AND ( budget_types.end_date > \''.$date.'\' OR budget_types.end_date IS NULL ) )')
       ->get()
@@ -343,7 +347,7 @@ class Project extends BaseProject
     foreach ($budget_types as $type)
     {
       $cur_budget_type_features = array();
-      $features = $this->db
+      $features = $ci->db
         ->select('feature_id')
         ->from('contest_budget_types_features_project_types')
         ->where('budget_type_id', $type['id'])
@@ -366,10 +370,12 @@ class Project extends BaseProject
    */
   public function requiresRating()
   {
+    $ci = &get_instance();
+
     $index = '_requires_rating_project_'.$this->id;
     if( !isset($this->_custom_vars[$index]) )
     {
-      $this->$index = $this->db->from('dt_projects_winners')->where( array('dt_projects_winners.project_id'=>$this->id, 'dt_projects_winners.confirmed IS null'=>null) )->get()->num_rows() == 0;
+      $this->$index = $ci->db->from('dt_projects_winners')->where( array('dt_projects_winners.project_id'=>$this->id, 'dt_projects_winners.confirmed IS null'=>null) )->get()->num_rows() == 0;
       $this->_custom_vars[$index] = true;
     }
     return $this->$index;
@@ -382,16 +388,18 @@ class Project extends BaseProject
    */
   public function fileFormats()
   {
+    $ci = &get_instance();
+
     $index = '_file_formats_'.$this->id;
     if( !isset($this->_custom_vars[$index]) )
     {
       if( $this->exists() )
       {
-        $this->$index = $this->db->select('dt_file_formats.*')->join('dt_file_formats', 'dt_file_formats.id = dt_projects_file_formats.file_format_id')->where('dt_projects_file_formats.project_id = '.$this->id)->get('dt_projects_file_formats')->result();
+        $this->$index = $ci->db->select('dt_file_formats.*')->join('dt_file_formats', 'dt_file_formats.id = dt_projects_file_formats.file_format_id')->where('dt_projects_file_formats.project_id = '.$this->id)->get('dt_projects_file_formats')->result();
       }
       else
       {
-        $this->$index = $this->db->select('dt_file_formats.*')->join('dt_project_types_file_formats', 'dt_project_types_file_formats.file_format_id = dt_file_formats.id')->where('dt_project_types_file_formats.project_type_id = '.$this->project_type_id)->get('dt_file_formats')->result();
+        $this->$index = $ci->db->select('dt_file_formats.*')->join('dt_project_types_file_formats', 'dt_project_types_file_formats.file_format_id = dt_file_formats.id')->where('dt_project_types_file_formats.project_type_id = '.$this->project_type_id)->get('dt_file_formats')->result();
       }
       $this->_custom_vars[$index] = true;
     }
@@ -405,6 +413,8 @@ class Project extends BaseProject
    */
   public function styles()
   {
+    $ci = &get_instance();
+
     if( $this->exists() )
     {
       $query = '
@@ -413,7 +423,7 @@ class Project extends BaseProject
           JOIN dt_styles ON dt_projects_styles.style_id = dt_styles.id
           AND dt_projects_styles.project_id = '.$this->id;
 
-      $query = $this->db->query( $query );
+      $query = $ci->db->query( $query );
 
       return $query->result();
     }
@@ -429,11 +439,13 @@ class Project extends BaseProject
   */
   public function hasStylePrefs()
   {
+    $ci = &get_instance();
+
     $index = '_project_has_style_prefs_'.$this->id;
     if( !isset( $this->_custom_vars[$index] ) )
     {
       $num_project_styles = count( $this->styles() );
-      $num_styles = $this->db->count_all('dt_styles');
+      $num_styles = $ci->db->count_all('dt_styles');
       $this->_custom_vars[$index] = ( $num_project_styles > 0 and $num_project_styles < $num_styles );
     }
     return $this->_custom_vars[$index];
@@ -477,26 +489,30 @@ class Project extends BaseProject
    */
   public function saveAnswers()
   {
+    $ci = &get_instance();
+
     $questions = $this->questions( null, null );
     foreach ($questions as $question)
     {
-      $this->db->delete('contest_answers', array ('project_id' => $this->id, 'question_id' => $question->id) );
+      $ci->db->delete('contest_answers', array ('project_id' => $this->id, 'question_id' => $question->id) );
       $answer = $this->input->post('question_' . $question->id);
       if( $answer !== false and trim($answer) != '' )
       {
       $values = array('project_id' => $this->id, 'question_id' => $question->id, 'answer' => $answer);
-      $this->db->insert('contest_answers', $values);
+      $ci->db->insert('contest_answers', $values);
     }
   }
   }
 
   public function saveStyles($style_ids)
   {
-      $this->db->where( array('project_id'=>$this->id) )->delete('dt_projects_styles');
+    $ci = &get_instance();
+
+      $ci->db->where( array('project_id'=>$this->id) )->delete('dt_projects_styles');
     if( $style_ids )
     {
       foreach( $style_ids as $style_id )
-        $this->db->insert( 'dt_projects_styles', array('project_id'=>$this->id, 'style_id'=>$style_id) );
+        $ci->db->insert( 'dt_projects_styles', array('project_id'=>$this->id, 'style_id'=>$style_id) );
   }
   }
 
@@ -509,23 +525,25 @@ class Project extends BaseProject
    */
   public function saveFileFormats($file_formats)
   {
-    $this->db->delete('dt_projects_file_formats', array('project_id'=>$this->id));
+    $ci = &get_instance();
+
+    $ci->db->delete('dt_projects_file_formats', array('project_id'=>$this->id));
     $file_formats = explode(',', $file_formats);
     foreach( $file_formats as $format )
     {
       $format = trim( $format );
       if( $format != '' )
       {
-        $result = $this->db->where( array('name'=>$format) )->get('dt_file_formats');
+        $result = $ci->db->where( array('name'=>$format) )->get('dt_file_formats');
         if( $result->num_rows() == 0 )
         {
-          $this->db->insert('dt_file_formats', array('name'=>$format));
-          $format_id = $this->db->insert_id();
+          $ci->db->insert('dt_file_formats', array('name'=>$format));
+          $format_id = $ci->db->insert_id();
         }
         else
           $format_id = $result->row()->id;
 
-        $this->db->insert('dt_projects_file_formats', array('project_id'=>$this->id, 'file_format_id'=>$format_id));
+        $ci->db->insert('dt_projects_file_formats', array('project_id'=>$this->id, 'file_format_id'=>$format_id));
       }
     }
   }
@@ -539,6 +557,8 @@ class Project extends BaseProject
    */
   public function savePrizes($prizes = null, $date = null)
   {
+    $ci = &get_instance();
+
     if( is_array($prizes) )
     {
       $prize_rank = 1;
@@ -547,24 +567,24 @@ class Project extends BaseProject
       {
         if( is_numeric($prize) )
         {
-          $current_prize = $this->db->select('dt_prizes.date, dt_prizes.prize_rank, sum(amount) as amount')->where( array('project_id'=>$this->id, 'prize_rank'=>$prize_rank) )->group_by('dt_prizes.prize_rank')->get('dt_prizes');
+          $current_prize = $ci->db->select('dt_prizes.date, dt_prizes.prize_rank, sum(amount) as amount')->where( array('project_id'=>$this->id, 'prize_rank'=>$prize_rank) )->group_by('dt_prizes.prize_rank')->get('dt_prizes');
           if( $current_prize->num_rows() == 1 and isset( $current_prize->row()->date ) )
           {
             if( $prize - $current_prize->row()->amount > 0 )
-              $this->db->insert('dt_prizes', array('project_id'=>$this->id, 'amount'=>$prize - $current_prize->row()->amount, 'prize_rank'=>$prize_rank, 'date'=>$date));
+              $ci->db->insert('dt_prizes', array('project_id'=>$this->id, 'amount'=>$prize - $current_prize->row()->amount, 'prize_rank'=>$prize_rank, 'date'=>$date));
           }
           elseif( $current_prize->num_rows() == 0 )
-            $this->db->insert('dt_prizes', array('project_id'=>$this->id, 'amount'=>$prize, 'prize_rank'=>$prize_rank, 'date'=>$date));
+            $ci->db->insert('dt_prizes', array('project_id'=>$this->id, 'amount'=>$prize, 'prize_rank'=>$prize_rank, 'date'=>$date));
           else
-            $this->db->update('dt_prizes', array('amount'=>$prize, 'date'=>$date), array('project_id'=>$this->id, 'prize_rank'=>$prize_rank));
+            $ci->db->update('dt_prizes', array('amount'=>$prize, 'date'=>$date), array('project_id'=>$this->id, 'prize_rank'=>$prize_rank));
           $prize_rank++;
         }
       }
-      $this->db->delete('dt_prizes', array('project_id'=>$this->id, 'prize_rank >='=>$prize_rank));
+      $ci->db->delete('dt_prizes', array('project_id'=>$this->id, 'prize_rank >='=>$prize_rank));
     }
     if( !is_array($prizes) and isset($date) )
     {
-      $this->db->update('dt_prizes', array('date'=>$date), array('project_id'=>$this->id));
+      $ci->db->update('dt_prizes', array('date'=>$date), array('project_id'=>$this->id));
     }
   }
 
@@ -615,7 +635,9 @@ class Project extends BaseProject
    */
   public function isConfirmed($prize_rank)
   {
-    $result = $this->db->select('id')->from('dt_projects_winners')->where(array('project_id'=>$this->id, 'confirmed IS NOT null'=>null, 'prize_rank'=>$prize_rank))->get();
+    $ci = &get_instance();
+
+    $result = $ci->db->select('id')->from('dt_projects_winners')->where(array('project_id'=>$this->id, 'confirmed IS NOT null'=>null, 'prize_rank'=>$prize_rank))->get();
     return $result->num_rows() >= 1;
   }
 
@@ -630,12 +652,14 @@ class Project extends BaseProject
    */
   public function file( $file_id = null)
   {
+    $ci = &get_instance();
+
     $index = '_file_'.$file_id;
     if( !isset($this->_custom_vars[$index]) )
     {
       if( is_numeric($file_id) )
       {
-        $this->$index = $this->db->select('dt_files.*, dt_entries.designer_id')->join('dt_projects_winners', 'dt_projects_winners.id=dt_files.projects_winners_id')->join('dt_entries', 'dt_entries.id=dt_projects_winners.entry_id')->where( array('dt_files.id'=>$file_id) )->get('dt_files');
+        $this->$index = $ci->db->select('dt_files.*, dt_entries.designer_id')->join('dt_projects_winners', 'dt_projects_winners.id=dt_files.projects_winners_id')->join('dt_entries', 'dt_entries.id=dt_projects_winners.entry_id')->where( array('dt_files.id'=>$file_id) )->get('dt_files');
         if( $this->$index->num_rows() == 1 )
           $this->$index = $this->$index->row();
         else
@@ -643,7 +667,7 @@ class Project extends BaseProject
       }
       else
       {
-        $this->$index = $this->db->where( array('project_id'=>$this->id) )->get('dt_projects_files');
+        $this->$index = $ci->db->where( array('project_id'=>$this->id) )->get('dt_projects_files');
         if( $this->$index->num_rows() == 1 )
           $this->$index = $this->$index->row();
         else
@@ -699,11 +723,13 @@ class Project extends BaseProject
    */
   public function exampleProjects( $typeIds = null, $limit = null, $offset = 0, $exclude = -1, $firstPage = false )
   {
+    $ci = &get_instance();
+
     if($firstPage)
-      $this->db->order_by('first_page', 'DESC');
+      $ci->db->order_by('first_page', 'DESC');
     if(is_null($typeIds) or empty($typeIds))
       $typeIds=array('1','33','13','17','18','9','11','34','7','15','35');
-    return $this->db->select('dt_projects.*, (select count(*) from dt_entries where dt_entries.project_id = dt_projects.id) entryCount, projects.project_id as global_id')
+    return $ci->db->select('dt_projects.*, (select count(*) from dt_entries where dt_entries.project_id = dt_projects.id) entryCount, projects.project_id as global_id')
             ->join('projects', 'projects.project_job_id = dt_projects.id AND projects.project_type = 2')
             ->join('mkt_metadata_contest', 'dt_projects.id=mkt_metadata_contest.contest_id')
             ->where('dt_projects.deleted',0)->where('dt_projects.refunded',0)
@@ -743,10 +769,12 @@ class Project extends BaseProject
    */
   public function countExampleProjects( $typeIds = null)
   {
+    $ci = &get_instance();
+
     if(is_null($typeIds) or empty($typeIds))
       $typeIds=array('1','33','13','17','18','9','11','34','7','15','35');
 
-    return $this->db->select('count(*) cnt')
+    return $ci->db->select('count(*) cnt')
     ->join('mkt_metadata_contest', 'dt_projects.id=mkt_metadata_contest.contest_id')
             ->where_in('dt_projects.project_type_id',$typeIds)
             ->where('dt_projects.deleted',0)->where('dt_projects.refunded',0)
@@ -762,7 +790,9 @@ class Project extends BaseProject
  */
   public function onFirstPage()
   {
-    return $this->db->select('count(*) as cnt')->where(array('contest_id' => $this->id, 'first_page' => 1))->get('mkt_metadata_contest')->row()->cnt > 0;
+    $ci = &get_instance();
+
+    return $ci->db->select('count(*) as cnt')->where(array('contest_id' => $this->id, 'first_page' => 1))->get('mkt_metadata_contest')->row()->cnt > 0;
   }
 
   /**
@@ -772,12 +802,16 @@ class Project extends BaseProject
  */
   public function countOnFirstPage()
   {
-    return $this->db->select('count(*) as cnt')->where(array('first_page' => 1))->get('mkt_metadata_contest')->row()->cnt;
+    $ci = &get_instance();
+
+    return $ci->db->select('count(*) as cnt')->where(array('first_page' => 1))->get('mkt_metadata_contest')->row()->cnt;
   }
 
   public function newsletterJobs( $limit=3 )
   {
-    return $this->db->select('mkt_metadata_job.user_name, mkt_metadata_job.total_earned, categories.name as category_name, fr_jobs.*')
+    $ci = &get_instance();
+
+    return $ci->db->select('mkt_metadata_job.user_name, mkt_metadata_job.total_earned, categories.name as category_name, fr_jobs.*')
       ->join('mkt_metadata_job', 'fr_jobs.id=mkt_metadata_job.job_id')
       ->join('skills_and_subcategories', 'fr_jobs.category_id=skills_and_subcategories.category_id')
       ->join('categories', 'skills_and_subcategories.category_id=categories.id')
@@ -800,13 +834,15 @@ class Project extends BaseProject
    */
   public function paidProjects($page_number = null, $project_type_id = null, $status = null, $category_type = null)
   {
+    $ci = &get_instance();
+
     $index = '_paid_projects_'.$page_number.'_'.$project_type_id.'_'.$status;
     if( !isset($this->_custom_vars[$index]) )
     {
       $conditions['start_date !='] = 'null';
       $conditions['deleted'] = 0;
       if( is_numeric($page_number) )
-        $this->db->limit(self::$_PER_PAGE, ($page_number -1 ) * self::$_PER_PAGE);
+        $ci->db->limit(self::$_PER_PAGE, ($page_number -1 ) * self::$_PER_PAGE);
       if( is_numeric($project_type_id) )
         $conditions['project_type_id'] = $project_type_id;
       if( $status == 'open' )
@@ -832,6 +868,8 @@ class Project extends BaseProject
    */
   public function numberOfPaidProjects($project_type_id = null, $status = null, $category_type = null)
   {
+    $ci = &get_instance();
+
     $index = '_number_of_paid_projects_'.$project_type_id.'_'.$status;
     if( !isset($this->_custom_vars[$index]) )
     {
@@ -843,24 +881,26 @@ class Project extends BaseProject
         $conditions['ADDDATE(dt_projects.start_date, dt_projects.length) >'] = dbtime();
       if( is_numeric($category_type) )
       {
-        $this->db->join('dt_project_types', 'dt_project_types.id = dt_projects.project_type_id');
-        $this->db->join('categories', 'dt_project_types.category_id = categories.id');
+        $ci->db->join('dt_project_types', 'dt_project_types.id = dt_projects.project_type_id');
+        $ci->db->join('categories', 'dt_project_types.category_id = categories.id');
         $conditions['categories.type'] = $category_type;
       }
-      $this->$index = $this->db->select('count(distinct dt_projects.id) as num')->from('dt_projects')->where( $conditions )->get()->row()->num;
+      $this->$index = $ci->db->select('count(distinct dt_projects.id) as num')->from('dt_projects')->where( $conditions )->get()->row()->num;
       $this->_custom_vars[$index] = true;
     }
     return $this->$index;
   }
 
   /**
-   * Sets a 'where' clause in $this->db to match to the $user->id to owner_id.
+   * Sets a 'where' clause in $ci->db to match to the $user->id to owner_id.
    *
    * @param user object $user
    */
   public function setOwner($user)
   {
-    $this->db->where( array('owner_id'=>$user->id) );
+    $ci = &get_instance();
+
+    $ci->db->where( array('owner_id'=>$user->id) );
   }
 
   /**
@@ -870,8 +910,10 @@ class Project extends BaseProject
    */
   public function setWatcher($user)
   {
-    $this->db->join('dt_projects_watchers', 'dt_projects_watchers.project_id=dt_projects.id', 'left');
-    $this->db->where( array('dt_projects_watchers.designer_id'=>$user->id) );
+    $ci = &get_instance();
+
+    $ci->db->join('dt_projects_watchers', 'dt_projects_watchers.project_id=dt_projects.id', 'left');
+    $ci->db->where( array('dt_projects_watchers.designer_id'=>$user->id) );
   }
 
   /**
@@ -921,8 +963,10 @@ class Project extends BaseProject
    */
   public function archived($order_by = array('dt_projects.id'=>'asc'))
   {
-    $this->db->join('dt_projects_winners', 'dt_projects_winners.project_id=dt_projects.id', 'left');
-    $this->db->where('dt_projects_winners.entry_id !=', 'null');
+    $ci = &get_instance();
+
+    $ci->db->join('dt_projects_winners', 'dt_projects_winners.project_id=dt_projects.id', 'left');
+    $ci->db->where('dt_projects_winners.entry_id !=', 'null');
     return $this->get( array('ADDDATE(dt_projects.start_date, dt_projects.length) <'=>dbtime(), 'dt_projects_winners.confirmed IS NOT null'=>null), $order_by );
   }
 
@@ -935,9 +979,11 @@ class Project extends BaseProject
    */
   public function recent($order_by = array('dt_projects.id'=>'asc'))
   {
-    $this->db->select('dt_projects.*, dt_projects_winners.*');
-    $this->db->join('dt_projects_winners', 'dt_projects_winners.project_id=dt_projects.id', 'left');
-    $this->db->where('(dt_projects_winners.entry_id IS null OR dt_projects_winners.confirmed IS null)');
+    $ci = &get_instance();
+
+    $ci->db->select('dt_projects.*, dt_projects_winners.*');
+    $ci->db->join('dt_projects_winners', 'dt_projects_winners.project_id=dt_projects.id', 'left');
+    $ci->db->where('(dt_projects_winners.entry_id IS null OR dt_projects_winners.confirmed IS null)');
     return $this->get( array('ADDDATE(dt_projects.start_date, dt_projects.length) <'=>dbtime(), 'start_date !='=>'null'), $order_by );
   }
 
@@ -959,6 +1005,8 @@ class Project extends BaseProject
    */
   public function entries($filter=null, $page=1, $condition=null, $or_condition=null, $user = null, $order = 'rating', $limit = null)
   {
+    $ci = &get_instance();
+
     $winners_selected = $this->winnersSelected();
     $sort_sql =
       array(
@@ -975,39 +1023,39 @@ class Project extends BaseProject
       );
     if ( !isset($user) )
     {
-      $this->db->select('IF(`dt_projects_winners`.`id` is not null, "1", "0") as isWinner', false);
-      $this->db->select('count(dt_entries_votes.name) as total');
-      $this->db->order_by($sort_sql[$order]);
+      $ci->db->select('IF(`dt_projects_winners`.`id` is not null, "1", "0") as isWinner', false);
+      $ci->db->select('count(dt_entries_votes.name) as total');
+      $ci->db->order_by($sort_sql[$order]);
     }
     elseif( $user->designedFor($this) )
     {
-      $this->db->select('IF(`dt_entries`.`designer_id` = '.$user->id.', `dt_entries`.`rating` + 1, "0") as isMine', false);
-      $this->db->select('IF(`dt_projects_winners`.`prize_rank` is not null, `dt_projects_winners`.`prize_rank`, "0") as prizeRank', false);
-      $this->db->select('IF(`dt_entries`.`rating` = -1, "1", "0") as notInterested', false);
-      $this->db->order_by('prizeRank desc, isMine desc, dt_entries.deleted asc, dt_entries.withdrawn asc, notInterested asc, dt_entries.number desc ');
+      $ci->db->select('IF(`dt_entries`.`designer_id` = '.$user->id.', `dt_entries`.`rating` + 1, "0") as isMine', false);
+      $ci->db->select('IF(`dt_projects_winners`.`prize_rank` is not null, `dt_projects_winners`.`prize_rank`, "0") as prizeRank', false);
+      $ci->db->select('IF(`dt_entries`.`rating` = -1, "1", "0") as notInterested', false);
+      $ci->db->order_by('prizeRank desc, isMine desc, dt_entries.deleted asc, dt_entries.withdrawn asc, notInterested asc, dt_entries.number desc ');
     }
     else
     {
-      $this->db->select('IF(`dt_projects_winners`.`id` is not null, "1", "0") as isWinner', false);
-      $this->db->select('IF(`dt_entries`.`rating` = -1, "1", "0") as notInterested', false);
-      $this->db->order_by($sort_sql[$order]);
+      $ci->db->select('IF(`dt_projects_winners`.`id` is not null, "1", "0") as isWinner', false);
+      $ci->db->select('IF(`dt_entries`.`rating` = -1, "1", "0") as notInterested', false);
+      $ci->db->order_by($sort_sql[$order]);
     }
 
     if( $filter == 'unrated' )
-      $this->db->where( array('dt_entries.rating'=>'0') );
+      $ci->db->where( array('dt_entries.rating'=>'0') );
     elseif( $filter == 'rated' )
-      $this->db->where( 'dt_entries.rating != 0' );
+      $ci->db->where( 'dt_entries.rating != 0' );
     else
     {
       $filter = explode('-', $filter);
       $filter = end($filter);
       if( is_numeric($filter) )
-        $this->db->where( array('dt_entries.group_id'=>$filter) );
+        $ci->db->where( array('dt_entries.group_id'=>$filter) );
     }
     if( isset($condition) )
-      $this->db->where( $condition );
+      $ci->db->where( $condition );
     if( isset($or_condition) )
-      $this->db->or_where( $or_condition );
+      $ci->db->or_where( $or_condition );
 
     if( isset($page) )
     {
@@ -1031,19 +1079,21 @@ class Project extends BaseProject
           $offset = entry::$_PER_PAGE;
         }
       }
-      $this->db->limit($offset, $start);
+      $ci->db->limit($offset, $start);
     }
     elseif( !empty( $limit ) )
-      $this->db->limit($limit);
-    $this->db->select('dt_entries.*, users.user_name as designer');
-    $this->db->where('dt_entries.project_id = '.$this->id);
-    return $this->db->join('dt_entries_votes', 'dt_entries_votes.entry_id=dt_entries.id', 'left')->join('users', 'users.id=dt_entries.designer_id')->join('dt_projects_winners', 'dt_projects_winners.entry_id=dt_entries.id', 'left')->group_by('dt_entries.id')->get('dt_entries')->result();
+      $ci->db->limit($limit);
+    $ci->db->select('dt_entries.*, users.user_name as designer');
+    $ci->db->where('dt_entries.project_id = '.$this->id);
+    return $ci->db->join('dt_entries_votes', 'dt_entries_votes.entry_id=dt_entries.id', 'left')->join('users', 'users.id=dt_entries.designer_id')->join('dt_projects_winners', 'dt_projects_winners.entry_id=dt_entries.id', 'left')->group_by('dt_entries.id')->get('dt_entries')->result();
   }
 
   public function hot_or_not_entries($check_user = null, $page = false, $limit = null, $entry_rating = 0)
   {
+    $ci = &get_instance();
+
     $check_user = mysql_real_escape_string($check_user);
-    $this->db->select("dt_entries.*, IF(dt_hot_or_not.id IS NULL, 0, 1) as rated, dt_hot_or_not.rating", false)
+    $ci->db->select("dt_entries.*, IF(dt_hot_or_not.id IS NULL, 0, 1) as rated, dt_hot_or_not.rating", false)
              ->join('dt_hot_or_not', " dt_entries.id = dt_hot_or_not.entry_id AND dt_hot_or_not.user = '{$check_user}' ", 'left')
              ->where('dt_entries.project_id',$this->id)
              ->where('dt_entries.deleted', 0)
@@ -1065,14 +1115,14 @@ class Project extends BaseProject
         $offset = entry::$_PER_PAGE;
       }
 
-      $this->db->limit($offset, $start);
+      $ci->db->limit($offset, $start);
     }
     else if( $limit !== null )
     {
-      $this->db->limit($limit);
+      $ci->db->limit($limit);
     }
 
-    return $this->db->get('dt_entries')->result();
+    return $ci->db->get('dt_entries')->result();
   }
 
   /**
@@ -1082,7 +1132,7 @@ class Project extends BaseProject
    */
   public function userVoteStats($user)
   {
-    return $this->db->select('count(*) cnt, MAX(dt_hot_or_not.modified) last_rated')
+    return $ci->db->select('count(*) cnt, MAX(dt_hot_or_not.modified) last_rated')
              ->where('user',$user)
              ->where('dt_projects.id', $this->id)
              ->join('dt_entries', 'dt_entries.id = dt_hot_or_not.entry_id')
@@ -1105,6 +1155,8 @@ class Project extends BaseProject
    */
   public function pdfEntries($five, $four, $three, $two, $one, $unrated)
   {
+    $ci = &get_instance();
+
     $condition = '';
     if($five)
     {
@@ -1156,7 +1208,7 @@ class Project extends BaseProject
     if($condition !='')
       $query .= ' AND '.$condition.')';
     $query .= ' order by dt_entries.rating, dt_entries.position';
-    $result = $this->db->query($query);
+    $result = $ci->db->query($query);
     return $result->result();
   }
 
@@ -1188,6 +1240,8 @@ class Project extends BaseProject
    */
   public function numberOfEntries($filter = null, $condition = null, $include_higher = false)
   {
+    $ci = &get_instance();
+
     $index = '_numberOfEntries_' . $this->id;
     if (isset($condition))
     {
@@ -1199,21 +1253,21 @@ class Project extends BaseProject
     if( !isset($this->_custom_vars[$index]) or !isset($this->_custom_vars[$filter_index]) or ($this->_custom_vars[$filter_index] != $filter) )
     {
       if ( isset($condition) )
-        $this->db->where( $condition );
+        $ci->db->where( $condition );
 
       if( $filter == 'unrated' )
-        $this->db->where( array('dt_entries.rating'=>'0') );
+        $ci->db->where( array('dt_entries.rating'=>'0') );
       elseif( $filter == 'rated' )
-        $this->db->where( 'dt_entries.rating !=', '0' );
+        $ci->db->where( 'dt_entries.rating !=', '0' );
       elseif( $filter == '1' || $filter == '2' || $filter == '3' || $filter == '4' || $filter == '5' || $filter == '-1' )
       {
         if( $include_higher )
-          $this->db->where( array('dt_entries.rating >='=>$filter) );
+          $ci->db->where( array('dt_entries.rating >='=>$filter) );
         else
-          $this->db->where( array('dt_entries.rating'=>$filter) );
+          $ci->db->where( array('dt_entries.rating'=>$filter) );
       }
 
-      $result = $this->db->select('Count(id) as number')->from('dt_entries')->where( array('project_id'=>$this->id) )->get();
+      $result = $ci->db->select('Count(id) as number')->from('dt_entries')->where( array('project_id'=>$this->id) )->get();
       $this->_custom_vars[$index] = true;
       $this->_custom_vars[$filter_index] = $filter;
       $this->$index = $result->row()->number;
@@ -1240,7 +1294,9 @@ class Project extends BaseProject
   */
   public function countUserComments($user_id)
   {
-    return $this->db->select('COUNT(*) AS cnt')
+    $ci = &get_instance();
+
+    return $ci->db->select('COUNT(*) AS cnt')
                     ->join('comments', 'dt_projects_comments.comment_id = comments.id')
                     ->where(array('comments.user_id' => $user_id, 'dt_projects_comments.project_id' => $this->id, 'comments.deleted' => 0))
                     ->get('dt_projects_comments')->row()->cnt;
@@ -1253,7 +1309,9 @@ class Project extends BaseProject
    */
   public function designersCount()
   {
-    return $this->db->select('COUNT(DISTINCT `designer_id`) as designer_count')->from('dt_entries')->where(array('project_id'=>$this->id))->get()->row()->designer_count;
+    $ci = &get_instance();
+
+    return $ci->db->select('COUNT(DISTINCT `designer_id`) as designer_count')->from('dt_entries')->where(array('project_id'=>$this->id))->get()->row()->designer_count;
   }
 
   /**
@@ -1263,7 +1321,9 @@ class Project extends BaseProject
    */
   public function designers()
   {
-    return $this->db->select('designer_id')
+    $ci = &get_instance();
+
+    return $ci->db->select('designer_id')
                     ->from('dt_entries')
                     ->where(array('project_id'=>$this->id))
                     ->group_by('designer_id')
@@ -1277,7 +1337,9 @@ class Project extends BaseProject
    */
   public function averageComments()
   {
-    return round($this->db
+    $ci = &get_instance();
+
+    return round($ci->db
     ->select('AVG(`comments_amount`) AS average_comments
           FROM (SELECT COUNT(`dt_projects_comments`.`id`) AS comments_amount
             FROM `dt_projects`
@@ -1295,7 +1357,9 @@ class Project extends BaseProject
    */
   public function averageEntryCount($all = false)
   {
-    return round($this->db
+    $ci = &get_instance();
+
+    return round($ci->db
     ->select('AVG(`designer_amount`) AS average_designers
           FROM (SELECT COUNT(`dt_entries`.`designer_id`) AS designer_amount
             FROM `dt_projects`
@@ -1313,7 +1377,9 @@ class Project extends BaseProject
    */
   public function averageDesignerCount($all = false)
   {
-    return round($this->db
+    $ci = &get_instance();
+
+    return round($ci->db
     ->select('AVG(`designer_amount`) AS average_designers
           FROM (SELECT COUNT(DISTINCT `dt_entries`.`designer_id`) AS designer_amount
             FROM `dt_projects`
@@ -1331,7 +1397,9 @@ class Project extends BaseProject
    */
   public function averageAwardAmount()
   {
-    return round($this->db
+    $ci = &get_instance();
+
+    return round($ci->db
     ->select('AVG(`award_amount`) AS average_award_amount
           FROM (SELECT SUM(`dt_prizes`.`amount`) AS award_amount
             FROM `dt_projects`
@@ -1417,9 +1485,11 @@ class Project extends BaseProject
    */
   public function referralCode()
   {
+    $ci = &get_instance();
+
     if( isset($this->users_codes_id) )
     {
-      return $this->db->from('users_codes')->where( array('id'=>$this->users_codes_id) )->get()->row()->code;
+      return $ci->db->from('users_codes')->where( array('id'=>$this->users_codes_id) )->get()->row()->code;
     }
     return false;
   }
@@ -1433,13 +1503,15 @@ class Project extends BaseProject
    */
   public function referralCodeId($referral_code)
   {
+    $ci = &get_instance();
+
     if( trim($referral_code) == '' )
     {
       return null;
     }
     else
     {
-      $result = $this->db->from('users_codes')->where( array('code'=>$referral_code) )->get();
+      $result = $ci->db->from('users_codes')->where( array('code'=>$referral_code) )->get();
       if( $result->num_rows() > 0 )
       {
         $result = $result->result();
@@ -1476,20 +1548,22 @@ class Project extends BaseProject
    */
   public function combinedPrizeAmounts()
   {
+    $ci = &get_instance();
+
     if (!$this->exists())
     {
       return 0;
     }
 
-    $this->db->select('sum(dt_prizes.amount) as num')->from('dt_prizes')->where('dt_prizes.project_id = '.$this->id);
+    $ci->db->select('sum(dt_prizes.amount) as num')->from('dt_prizes')->where('dt_prizes.project_id = '.$this->id);
     if (!$this->status('Draft'))
     {
       // necessary to make sure that we display the correct prize amount
       // for contests that have started
-      $this->db->where('date IS NOT NULL');
+      $ci->db->where('date IS NOT NULL');
     }
 
-    return $this->db->get()->row(0)->num;
+    return $ci->db->get()->row(0)->num;
   }
 
   /**
@@ -1615,10 +1689,12 @@ class Project extends BaseProject
    */
   function prize($prize_rank)
   {
+    $ci = &get_instance();
+
     $index = '_prize_'.$this->id.'_'.$prize_rank;
     if( !isset($this->_custom_vars[$index]) )
     {
-      $this->$index = $this->db->select('dt_prizes.id, dt_prizes.project_id, dt_prizes.prize_rank, dt_prizes.confirmed, dt_prizes.date, SUM(dt_prizes.amount) as amount')->where(array('project_id'=>$this->id, 'prize_rank'=>$prize_rank ) )->group_by('dt_prizes.prize_rank')->get('dt_prizes')->row();
+      $this->$index = $ci->db->select('dt_prizes.id, dt_prizes.project_id, dt_prizes.prize_rank, dt_prizes.confirmed, dt_prizes.date, SUM(dt_prizes.amount) as amount')->where(array('project_id'=>$this->id, 'prize_rank'=>$prize_rank ) )->group_by('dt_prizes.prize_rank')->get('dt_prizes')->row();
       $this->_custom_vars[$index] = true;
     }
 
@@ -1641,7 +1717,9 @@ class Project extends BaseProject
    */
   function prizeRankFromId($prize_id)
   {
-    return $this->db->select('dt_prizes.prize_rank')->from('dt_prizes')->where(array('dt_prizes.id'=>$prize_id))->get()->row();
+    $ci = &get_instance();
+
+    return $ci->db->select('dt_prizes.prize_rank')->from('dt_prizes')->where(array('dt_prizes.id'=>$prize_id))->get()->row();
   }
 
   /**
@@ -1653,7 +1731,9 @@ class Project extends BaseProject
    */
   function prizeIsGiven($prize_id)
   {
-    return $this->db->select('id')->from('dt_projects_winners')->where(array('prize_id'=>$prize_id))->get()->num_rows() == 1;
+    $ci = &get_instance();
+
+    return $ci->db->select('id')->from('dt_projects_winners')->where(array('prize_id'=>$prize_id))->get()->num_rows() == 1;
   }
 
   /**
@@ -1666,22 +1746,24 @@ class Project extends BaseProject
    */
   function prizes($available = false, $all = false)
   {
+    $ci = &get_instance();
+
     $index = '_prizes'.$this->id.'_'.$available.'_'.$all;
     if( !isset($this->_custom_vars[$index]) )
     {
       if($available)
       {
         if( $all )
-          $this->$index = $this->db->select('dt_prizes.*')->from('dt_prizes')->where('dt_prizes.project_id ='.$this->id.' AND `dt_prizes`.`prize_rank` NOT IN (SELECT `prize_rank` FROM `dt_projects_winners` WHERE `project_id` = '.$this->id.')')->order_by('prize_rank', 'asc')->get()->result();
+          $this->$index = $ci->db->select('dt_prizes.*')->from('dt_prizes')->where('dt_prizes.project_id ='.$this->id.' AND `dt_prizes`.`prize_rank` NOT IN (SELECT `prize_rank` FROM `dt_projects_winners` WHERE `project_id` = '.$this->id.')')->order_by('prize_rank', 'asc')->get()->result();
         else
-          $this->$index = $this->db->select('dt_prizes.project_id, dt_prizes.prize_rank, dt_prizes.confirmed, dt_prizes.date, sum(amount) as amount')->from('dt_prizes')->where('dt_prizes.project_id ='.$this->id.' AND `dt_prizes`.`prize_rank` NOT IN (SELECT `prize_rank` FROM `dt_projects_winners` WHERE `project_id` = '.$this->id.')')->group_by('prize_rank')->order_by('prize_rank', 'asc')->get()->result();
+          $this->$index = $ci->db->select('dt_prizes.project_id, dt_prizes.prize_rank, dt_prizes.confirmed, dt_prizes.date, sum(amount) as amount')->from('dt_prizes')->where('dt_prizes.project_id ='.$this->id.' AND `dt_prizes`.`prize_rank` NOT IN (SELECT `prize_rank` FROM `dt_projects_winners` WHERE `project_id` = '.$this->id.')')->group_by('prize_rank')->order_by('prize_rank', 'asc')->get()->result();
       }
       else
       {
         if( $all )
-          $this->$index = $this->db->select('dt_prizes.*')->where( array('project_id'=>$this->id))->order_by('prize_rank', 'asc')->get('dt_prizes')->result();
+          $this->$index = $ci->db->select('dt_prizes.*')->where( array('project_id'=>$this->id))->order_by('prize_rank', 'asc')->get('dt_prizes')->result();
         else
-          $this->$index = $this->db->select('dt_prizes.project_id, dt_prizes.prize_rank, dt_prizes.confirmed, dt_prizes.date, sum(amount) as amount')->where( array('dt_prizes.project_id'=>$this->id))->group_by('prize_rank')->order_by('prize_rank', 'asc')->get('dt_prizes')->result();
+          $this->$index = $ci->db->select('dt_prizes.project_id, dt_prizes.prize_rank, dt_prizes.confirmed, dt_prizes.date, sum(amount) as amount')->where( array('dt_prizes.project_id'=>$this->id))->group_by('prize_rank')->order_by('prize_rank', 'asc')->get('dt_prizes')->result();
       }
       $this->_custom_vars[$index] = true;
     }
@@ -1695,8 +1777,10 @@ class Project extends BaseProject
    */
   public function numberOfPrizes()
   {
+    $ci = &get_instance();
+
     if (empty($this->id)) return self::$_DEFAULT_PRIZE_COUNT;
-    else return $this->db->select('count(distinct dt_prizes.prize_rank) as num')->from('dt_prizes')->where('dt_prizes.project_id = '.$this->id)->get()->row(0)->num;
+    else return $ci->db->select('count(distinct dt_prizes.prize_rank) as num')->from('dt_prizes')->where('dt_prizes.project_id = '.$this->id)->get()->row(0)->num;
   }
 
   /**
@@ -1706,11 +1790,13 @@ class Project extends BaseProject
    */
   public function winnersSelected()
   {
+    $ci = &get_instance();
+
     $index = '_closed_'.$this->id;
     if( !isset($this->_custom_vars[$index]) )
     {
-      $winners_result = $this->db->select('id')->from('dt_projects_winners')->where( array('project_id'=>$this->id) )->get();
-      $prizes_result = $this->db->select('id')->from('dt_prizes')->where( array('project_id'=>$this->id) )->group_by('prize_rank')->get();
+      $winners_result = $ci->db->select('id')->from('dt_projects_winners')->where( array('project_id'=>$this->id) )->get();
+      $prizes_result = $ci->db->select('id')->from('dt_prizes')->where( array('project_id'=>$this->id) )->group_by('prize_rank')->get();
       $this->_custom_vars[$index] = true;
       $this->$index = ($prizes_result->num_rows() == $winners_result->num_rows());
     }
@@ -1723,12 +1809,14 @@ class Project extends BaseProject
    */
   public function fileUploaded($user_id = null)
   {
-    $this->db->select('COUNT(*) cnt')->from('files')->join('dt_projects_winners', 'files.source_id = dt_projects_winners.id')->where('files.type = 6 AND dt_projects_winners.project_id = '.$this->id);
+    $ci = &get_instance();
+
+    $ci->db->select('COUNT(*) cnt')->from('files')->join('dt_projects_winners', 'files.source_id = dt_projects_winners.id')->where('files.type = 6 AND dt_projects_winners.project_id = '.$this->id);
 
     if( !is_null($user_id) )
-      $this->db->join('dt_entries', 'dt_projects_winners.entry_id = dt_entries.id')->where( array('dt_entries.designer_id' => $user_id) );
+      $ci->db->join('dt_entries', 'dt_projects_winners.entry_id = dt_entries.id')->where( array('dt_entries.designer_id' => $user_id) );
 
-    return $this->db->get()->row()->cnt;
+    return $ci->db->get()->row()->cnt;
   }
 
   /**
@@ -1740,10 +1828,12 @@ class Project extends BaseProject
    */
   public function winners($prize_rank = null)
   {
+    $ci = &get_instance();
+
     $index = '_winners_'.$prize_rank.'_'.$this->id;
     if( !isset($_custom_vars[$index] ) )
     {
-      $result = $this->db->select('dt_projects_winners.*')->from('dt_projects_winners');
+      $result = $ci->db->select('dt_projects_winners.*')->from('dt_projects_winners');
       if( isset($prize_rank) )
       {
         $name = $index.'_model';
@@ -1771,10 +1861,12 @@ class Project extends BaseProject
    */
   public function updateEntriesRanks()
   {
+    $ci = &get_instance();
+
     // Set rank for all the entries to the number of designers in this contest + 1
-    $defaultRank = $this->db->query("select count(distinct designer_id) cnt from dt_entries where project_id=?", array($this->id))->row()->cnt;
+    $defaultRank = $ci->db->query("select count(distinct designer_id) cnt from dt_entries where project_id=?", array($this->id))->row()->cnt;
     $defaultRank = $defaultRank + 1;
-    $this->db->query('update dt_entries set is_winner = 0, winner_rank = ? where project_id=?', array($defaultRank, $this->id));
+    $ci->db->query('update dt_entries set is_winner = 0, winner_rank = ? where project_id=?', array($defaultRank, $this->id));
 
     // Find best entries. One top-rated entry for each participating designer
     $query = '
@@ -1794,27 +1886,29 @@ class Project extends BaseProject
             group by e1.designer_id, e1.rating+if(w1.id is null, 0, 5/w1.prize_rank)
        order by 3 desc) u';
 
-    $this->db->query('set @num := 0');
-    $res = $this->db->query($query, array($this->id))->result();
+    $ci->db->query('set @num := 0');
+    $res = $ci->db->query($query, array($this->id))->result();
 
     // Set rank for qualified entries
     foreach( $res as $cur )
     {
-      $this->db->query('update dt_entries set is_winner = ?, winner_rank = ? where id = ?', array($cur->is_winner, $cur->rownum, $cur->entry_id));
+      $ci->db->query('update dt_entries set is_winner = ?, winner_rank = ? where id = ?', array($cur->is_winner, $cur->rownum, $cur->entry_id));
     }
   }
 
   public function numberOfWinners($prize_rank = null)
   {
+    $ci = &get_instance();
+
     $index = '_number_of_winners_'.$prize_rank.'_'.$this->id;
     if( !isset($_custom_vars[$index] ) )
     {
-      $this->db->select('COUNT(dt_projects_winners.id) cnt')->from('dt_projects_winners');
+      $ci->db->select('COUNT(dt_projects_winners.id) cnt')->from('dt_projects_winners');
       if( !is_null($prize_rank) )
       {
-        $this->db->where(array('dt_projects_winners.prize_rank' => $prize_rank));
+        $ci->db->where(array('dt_projects_winners.prize_rank' => $prize_rank));
       }
-      $this->$index = $this->db->where( array('dt_projects_winners.project_id'=>$this->id) )->get()->row()->cnt;
+      $this->$index = $ci->db->where( array('dt_projects_winners.project_id'=>$this->id) )->get()->row()->cnt;
       $this->_custom_vars[$index] = true;
     }
     return $this->$index;
@@ -1851,12 +1945,14 @@ class Project extends BaseProject
    */
   public function affiliate()
   {
+    $ci = &get_instance();
+
     $this->users_codes_id = 121;
     $index = '_affiliate_'.$this->users_codes_id;
     if( !isset($this->_custom_vars[$index]) )
     {
       $name = $index.'_model';
-      $result = $this->db->from('users_codes')->where( array('id'=>$this->users_codes_id) )->get();
+      $result = $ci->db->from('users_codes')->where( array('id'=>$this->users_codes_id) )->get();
       $result = $result->result();
       $ci = &get_instance();
       $ci->load->model('dt_user', $name, true);
@@ -1895,8 +1991,10 @@ class Project extends BaseProject
    */
   public function setConfirmed($prize_rank)
   {
-    $this->db->where( array('project_id'=>$this->id, 'prize_rank'=>$prize_rank) );
-    $this->db->update('dt_projects_winners', array('confirmed'=>dbtime()));
+    $ci = &get_instance();
+
+    $ci->db->where( array('project_id'=>$this->id, 'prize_rank'=>$prize_rank) );
+    $ci->db->update('dt_projects_winners', array('confirmed'=>dbtime()));
   }
 
   /**
@@ -1927,13 +2025,14 @@ class Project extends BaseProject
    */
   public function minimumPrize( $typeId = null, $true_minimum = false )
   {
+    $ci = &get_instance();
 
     // If wer'e dealing with a project that's of type web page,
     // then the minimum prize amount is the minimum of the project type
     // + $150 for each additional pages.
     if( strtolower( $this->projectType( $typeId )->name ) == 'web page' && !$true_minimum )
     {
-      $question_id = $this->db->where('question_name', 'number_of_pages')->where('project_type_id', $this->projectType( $typeId )->id)->get('contest_questions')->row()->id;
+      $question_id = $ci->db->where('question_name', 'number_of_pages')->where('project_type_id', $this->projectType( $typeId )->id)->get('contest_questions')->row()->id;
       $number_of_pages = $this->getAnswer( $question_id );
       return $this->projectType( $typeId )->minimum_price + ( $number_of_pages - 1 ) * 150;
     }
@@ -2028,9 +2127,11 @@ class Project extends BaseProject
    */
   public function contestPayMethod()
   {
-    $contestPayment = $this->db->get_where('payments', array('project_id'=>$this->id))->row();
-    $contestPaymentMethod = $this->db->get_where('payment_methods', array('id'=>$contestPayment->source_id, 'deleted'=>0))->row();
-    $this->load->model('paymentmethod', 'paymentMethod', true);
+    $ci = &get_instance();
+
+    $contestPayment = $ci->db->get_where('payments', array('project_id'=>$this->id))->row();
+    $contestPaymentMethod = $ci->db->get_where('payment_methods', array('id'=>$contestPayment->source_id, 'deleted'=>0))->row();
+    $ci->load->model('paymentmethod', 'paymentMethod', true);
     return $this->paymentMethod->load($contestPaymentMethod);
   }
 
@@ -2042,7 +2143,9 @@ class Project extends BaseProject
    */
   public function signNDA($user)
   {
-    $this->db->insert('dt_ndas', array('designer_id'=>$user->id, 'project_id'=>$this->id));
+    $ci = &get_instance();
+
+    $ci->db->insert('dt_ndas', array('designer_id'=>$user->id, 'project_id'=>$this->id));
   }
 
   /**
@@ -2064,9 +2167,11 @@ class Project extends BaseProject
    */
   public function getCode()
   {
+    $ci = &get_instance();
+
     if( $this->exists() )
     {
-      $result = $this->db->select('code')->from('dt_projects')->where( array('id'=>$this->id) )->get();
+      $result = $ci->db->select('code')->from('dt_projects')->where( array('id'=>$this->id) )->get();
       $result = $result->row();
       return $result->code;
     }
@@ -2118,6 +2223,8 @@ class Project extends BaseProject
    */
   public function comments($deleted = 0)
   {
+    $ci = &get_instance();
+
     if( !isset($this->_custom_vars['_comments']) )
     {
       $conditions = array('dt_projects_comments.project_id'=>$this->id);
@@ -2126,7 +2233,7 @@ class Project extends BaseProject
         $conditions['comments.deleted'] = 0;
       }
 
-      $this->_comments = $this->db->select('comments.*')->from('comments')->join('dt_projects_comments', 'dt_projects_comments.comment_id=comments.id')->where($conditions)->order_by('comments.date', 'desc')->get()->result();
+      $this->_comments = $ci->db->select('comments.*')->from('comments')->join('dt_projects_comments', 'dt_projects_comments.comment_id=comments.id')->where($conditions)->order_by('comments.date', 'desc')->get()->result();
       $this->_custom_vars['_comments'] = true;
     }
     return $this->_comments;
@@ -2141,8 +2248,10 @@ class Project extends BaseProject
    */
   public function commentsSinceLastVisit($user)
   {
+    $ci = &get_instance();
+
     $comments = array();
-    $last_visit = $this->db->select('last_visit')->from('dt_projects_watchers')->where( array('project_id'=>$this->id, 'designer_id'=>$user->id) )->get();
+    $last_visit = $ci->db->select('last_visit')->from('dt_projects_watchers')->where( array('project_id'=>$this->id, 'designer_id'=>$user->id) )->get();
     if( $last_visit->num_rows() > 0 )
     {
       $last_visit = $last_visit->row()->last_visit;
@@ -2165,6 +2274,8 @@ class Project extends BaseProject
    */
   public function entriesSinceLastRated()
   {
+    $ci = &get_instance();
+
     $index = '_entries_since_last_rated_'.$this->id;
 
     if( !isset($this->_custom_vars[$index]) )
@@ -2173,9 +2284,9 @@ class Project extends BaseProject
         $this->last_rated = $this->start_date;
 
       if( !is_null( $this->last_rated ) )
-        $this->db->where( array('date >= ' => $this->last_rated) );
+        $ci->db->where( array('date >= ' => $this->last_rated) );
 
-      $this->_custom_vars[$index] = $this->db
+      $this->_custom_vars[$index] = $ci->db
         ->select('COUNT(*) cnt')
         ->where( array('project_id' => $this->id) )
         ->get('dt_entries')->row()->cnt;
@@ -2191,7 +2302,9 @@ class Project extends BaseProject
    */
   private function promotionalRate()
   {
-    $result = $this->db->select('rate')->from('users_codes')->where( array('id'=>$this->users_codes_id) )->get();
+    $ci = &get_instance();
+
+    $result = $ci->db->select('rate')->from('users_codes')->where( array('id'=>$this->users_codes_id) )->get();
     return $result->row()->rate;
   }
 
@@ -2203,7 +2316,9 @@ class Project extends BaseProject
    */
   public function getAnswer($question_id = null)
   {
-    $result = $this->db->select('answer')->from('contest_answers')->where( array('question_id'=>$question_id) )->where( array('project_id'=>$this->id) )->get();
+    $ci = &get_instance();
+
+    $result = $ci->db->select('answer')->from('contest_answers')->where( array('question_id'=>$question_id) )->where( array('project_id'=>$this->id) )->get();
 
     //no answers are saved for this id or id is null
     if ($result->num_rows() > 0)
@@ -2225,10 +2340,12 @@ class Project extends BaseProject
    */
   public function question( $question_id )
   {
+    $ci = &get_instance();
+
     if( is_numeric( $question_id ) )
-      return $this->db->from('contest_questions')->where( 'id', $question_id )->get()->row();
+      return $ci->db->from('contest_questions')->where( 'id', $question_id )->get()->row();
     else
-      return $this->db->from('contest_questions')->where( 'question_name', $question_id )->where( 'project_type_id', $this->project_type_id )->get()->row();
+      return $ci->db->from('contest_questions')->where( 'question_name', $question_id )->where( 'project_type_id', $this->project_type_id )->get()->row();
   }
 
   /**
@@ -2239,7 +2356,9 @@ class Project extends BaseProject
    */
   public function briefQuestions( $side )
   {
-    $result = $this->db->select('question_name, question_text, id, brief_statement, display_side')->from('contest_questions')->where( array('display_side'=>$side) )->where( array('project_type_id'=>$this->project_type_id, 'type'=>self::$_QUESTION_TYPES['text']) )->order_by('display_order')->get();
+    $ci = &get_instance();
+
+    $result = $ci->db->select('question_name, question_text, id, brief_statement, display_side')->from('contest_questions')->where( array('display_side'=>$side) )->where( array('project_type_id'=>$this->project_type_id, 'type'=>self::$_QUESTION_TYPES['text']) )->order_by('display_order')->get();
     return $result->result();
   }
 
@@ -2251,14 +2370,16 @@ class Project extends BaseProject
    */
   public function questions( $where = null, $type = 'text, radio' )
   {
+    $ci = &get_instance();
+
     if ( $where )
       switch ( $where )
       {
         case 'mandatory':
-          $this->db->where( array('mandatory'=>1) );
+          $ci->db->where( array('mandatory'=>1) );
           break;
         case 'optional':
-          $this->db->where( array('mandatory'=>0) );
+          $ci->db->where( array('mandatory'=>0) );
           break;
         default:
           break;
@@ -2268,10 +2389,10 @@ class Project extends BaseProject
       $types_array = explode(',', $type);
       foreach( $types_array as $type )
         $types[] = self::$_QUESTION_TYPES[ trim( $type ) ];
-      $this->db->where_in('type', $types);
+      $ci->db->where_in('type', $types);
     }
 
-    return $this->db->select('question_name, question_text, id, brief_statement, max_length, options, type')->from('contest_questions')->where( array('project_type_id'=>$this->project_type_id) )->order_by('display_order')->get()->result();
+    return $ci->db->select('question_name, question_text, id, brief_statement, max_length, options, type')->from('contest_questions')->where( array('project_type_id'=>$this->project_type_id) )->order_by('display_order')->get()->result();
 
   }
 
@@ -2283,6 +2404,8 @@ class Project extends BaseProject
    */
   public function getContestType()
   {
+    $ci = &get_instance();
+
     if( !$this->exists() )
       return false;
 
@@ -2291,7 +2414,7 @@ class Project extends BaseProject
         INNER JOIN dt_projects p ON p.project_type_id = pt.id
           WHERE p.id = ' . $this->id ;
 
-    return $this->db->query($query)->row()->type;
+    return $ci->db->query($query)->row()->type;
   }
 
   /**
@@ -2302,6 +2425,8 @@ class Project extends BaseProject
    */
   public function getContestTypeName()
   {
+    $ci = &get_instance();
+
     if( !$this->exists() )
       return false;
 
@@ -2310,7 +2435,7 @@ class Project extends BaseProject
         INNER JOIN dt_projects p ON p.project_type_id = pt.id
           WHERE p.id = ' . $this->id ;
 
-    return $this->db->query($query)->row()->name;
+    return $ci->db->query($query)->row()->name;
   }
 
   /**
@@ -2460,14 +2585,16 @@ class Project extends BaseProject
    */
   public function getAllEntries()
   {
-    $this->db->order_by('isWinner desc, dt_projects_winners.prize_rank asc, dt_entries.deleted asc, dt_entries.withdrawn asc, dt_entries.rating desc, dt_entries.position asc');
-    $this->db->select('IF(`dt_projects_winners`.`id` is not null, "1", "0") as isWinner', false);
+    $ci = &get_instance();
 
-    $this->db->select('dt_entries.*, users.user_name as designer');
-    $this->db->where('dt_entries.project_id', $this->id);
-    $this->db->where('dt_entries.deleted', 0);
+    $ci->db->order_by('isWinner desc, dt_projects_winners.prize_rank asc, dt_entries.deleted asc, dt_entries.withdrawn asc, dt_entries.rating desc, dt_entries.position asc');
+    $ci->db->select('IF(`dt_projects_winners`.`id` is not null, "1", "0") as isWinner', false);
 
-    return $this->db->join('users', 'users.id=dt_entries.designer_id')->join('dt_projects_winners', 'dt_projects_winners.entry_id=dt_entries.id', 'left')->get('dt_entries')->result();
+    $ci->db->select('dt_entries.*, users.user_name as designer');
+    $ci->db->where('dt_entries.project_id', $this->id);
+    $ci->db->where('dt_entries.deleted', 0);
+
+    return $ci->db->join('users', 'users.id=dt_entries.designer_id')->join('dt_projects_winners', 'dt_projects_winners.entry_id=dt_entries.id', 'left')->get('dt_entries')->result();
   }
 
   /**
@@ -2479,6 +2606,7 @@ class Project extends BaseProject
    */
   public function getUniqueEntries($limit = 4)
   {
+    $ci = &get_instance();
 
     $query = 'SELECT u.user_name, e1.*
       FROM users u, dt_entries e1
@@ -2491,7 +2619,7 @@ class Project extends BaseProject
 
       LIMIT '.$limit;
 
-      return $this->db->query($query)->result();
+      return $ci->db->query($query)->result();
   }
 
   /**
@@ -2504,6 +2632,8 @@ class Project extends BaseProject
    */
   public function getMoreEntries($filter, $limit = 1)
   {
+    $ci = &get_instance();
+
     $query = 'SELECT u.user_name, e1.*
       FROM users u, dt_entries e1
       WHERE u.id = e1.designer_id AND e1.project_id='.$this->id.' AND e1.deleted=0 AND e1.withdrawn=0 AND e1.rating >=0
@@ -2512,7 +2642,7 @@ class Project extends BaseProject
 
       LIMIT '.$limit;
 
-      return $this->db->query($query)->result();
+      return $ci->db->query($query)->result();
   }
 
   public function site()
@@ -2534,7 +2664,9 @@ class Project extends BaseProject
 
   public function listParticipants()
   {
-    return $this->db->select('users.*')->join('users', 'dt_entries.designer_id = users.id')->where( array('dt_entries.project_id'=>$this->id) )->group_by('users.id')->get('dt_entries')->result();
+    $ci = &get_instance();
+
+    return $ci->db->select('users.*')->join('users', 'dt_entries.designer_id = users.id')->where( array('dt_entries.project_id'=>$this->id) )->group_by('users.id')->get('dt_entries')->result();
   }
 
   public function remainingTime($format = 'full')
@@ -2748,8 +2880,10 @@ class Project extends BaseProject
   */
   public function getBudgetNameFromID($id = null)
   {
+    $ci = &get_instance();
+
     $id = (is_null($id)) ? $this->budget_type_id : $id;
-    return $this->db->select('name')->from('budget_types')->where('id', $id)->get()->row();
+    return $ci->db->select('name')->from('budget_types')->where('id', $id)->get()->row();
   }
 
   /**
@@ -2833,7 +2967,9 @@ class Project extends BaseProject
    */
   public function getEntryByNumber($entry_numbers)
   {
-    return (empty($entry_numbers)) ? array() : $this->db->where(array('project_id'=>$this->id, 'deleted'=>0))->where_in('number',$entry_numbers)->get('dt_entries')->result();
+    $ci = &get_instance();
+
+    return (empty($entry_numbers)) ? array() : $ci->db->where(array('project_id'=>$this->id, 'deleted'=>0))->where_in('number',$entry_numbers)->get('dt_entries')->result();
   }
 
   /**
@@ -2871,7 +3007,7 @@ class Project extends BaseProject
   {
     $ci = &get_instance();
     $entry = $ci->load->model_temp('entry', true);
-    $row = $this->db->where('project_id', $this->id)->where('deleted', 0)->where('withdrawn', 0)->order_by('rating', 'desc')->limit(1)->get('dt_entries')->row();
+    $row = $ci->db->where('project_id', $this->id)->where('deleted', 0)->where('withdrawn', 0)->order_by('rating', 'desc')->limit(1)->get('dt_entries')->row();
     $entry->load( $row );
     return $entry;
   }
@@ -2997,7 +3133,9 @@ class Project extends BaseProject
   */
   public function getNiches()
   {
-    $niches = $this->db->select('mkt_metadata_niche_id')->where(array('mkt_metadata_source_id' => $this->id, 'mkt_metadata_type_id' => 1))->get('mkt_metadata_all_niches')->result();
+    $ci = &get_instance();
+
+    $niches = $ci->db->select('mkt_metadata_niche_id')->where(array('mkt_metadata_source_id' => $this->id, 'mkt_metadata_type_id' => 1))->get('mkt_metadata_all_niches')->result();
     if(empty($niches))
       return array('0');
     $niche_array = array();

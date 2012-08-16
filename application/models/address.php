@@ -53,6 +53,8 @@ class Address extends BaseModel
    */
   public function readForUser($user, $date = null)
   {
+    $ci = &get_instance();
+
     if (is_object($user)) $userId = $user->id;
     else $userId = $user;
 
@@ -63,7 +65,7 @@ class Address extends BaseModel
     {
       if( is_null($date) ) $date = dbtime();
 
-      $res = $this->db->where( array('user_id'=>$userId, 'date <='=>$date) )->order_by('change_date', 'desc')->limit(1)->get('addresses');
+      $res = $ci->db->where( array('user_id'=>$userId, 'date <='=>$date) )->order_by('change_date', 'desc')->limit(1)->get('addresses');
       if ($res->num_rows()>0)
       {
         $this->load($res->row());
@@ -73,7 +75,7 @@ class Address extends BaseModel
       {
         // try to load an address anyway if we have one: the address
         // that is closest to the date given
-        $res = $this->db->where( array('user_id'=>$userId, 'date >='=>$date) )->order_by('change_date', 'asc')->limit(1)->get('addresses');
+        $res = $ci->db->where( array('user_id'=>$userId, 'date >='=>$date) )->order_by('change_date', 'asc')->limit(1)->get('addresses');
         if ($res->num_rows()>0)
         {
           $this->load($res->row());
@@ -180,6 +182,8 @@ class Address extends BaseModel
    */
   public function save()
   {
+    $ci = &get_instance();
+
     if ($this->validate())
     {
       // Remember the date this record was updated
@@ -191,7 +195,7 @@ class Address extends BaseModel
       }
       else
       {
-        $active_address = $this->db->where(array('user_id' => $this->user_id, 'date <' => dbtime()))->order_by('date', 'desc')->limit(1)->get('addresses');
+        $active_address = $ci->db->where(array('user_id' => $this->user_id, 'date <' => dbtime()))->order_by('date', 'desc')->limit(1)->get('addresses');
         if($active_address->num_rows() == 1)
         {
           $active_address = $active_address->row();
