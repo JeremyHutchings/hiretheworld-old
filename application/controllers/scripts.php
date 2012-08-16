@@ -468,6 +468,8 @@ class Scripts extends CI_Controller {
       {
         $this->entry->clear();
         $this->entry->read( $file->source_id );
+        if( preg_replace('/^(\d+)\/.+$/', '$1', $file->hashed_name) == $this->entry->id )
+          continue;
         $contest = $this->entry->project();
         $industries = $contest->industries();
         $name = $this->entry->id.'/';
