@@ -110,7 +110,7 @@ function receiveMessageHandler(message)
   if(comments.length != 0)
   {
     // Freelance (interview/workroom)
-    comments.find('.comment').parent().append(commentDiv);
+    comments.find('.comment-thread').append(commentDiv);
     comments.find('.comment-thread').children('b').remove();
     comments.find('.comment-thread').scrollToEnd();
   }
@@ -118,7 +118,7 @@ function receiveMessageHandler(message)
   {
     // Contest
     comments = $('.contest .comments');
-    comments.find('.comment').parent().prepend(commentDiv);
+    comments.find('.comment-thread').prepend(commentDiv);
   }
 
   return true;
