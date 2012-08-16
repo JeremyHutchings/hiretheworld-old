@@ -1925,13 +1925,13 @@ class Project extends BaseProject
    * @param: $typeId int
    * @return double
    */
-  public function minimumPrize( $typeId = null )
+  public function minimumPrize( $typeId = null, $true_minimum = false )
   {
 
     // If wer'e dealing with a project that's of type web page,
     // then the minimum prize amount is the minimum of the project type
     // + $150 for each additional pages.
-    if( strtolower( $this->projectType( $typeId )->name ) == 'web page' )
+    if( strtolower( $this->projectType( $typeId )->name ) == 'web page' && !$true_minimum )
     {
       $question_id = $this->db->where('question_name', 'number_of_pages')->where('project_type_id', $this->projectType( $typeId )->id)->get('contest_questions')->row()->id;
       $number_of_pages = $this->getAnswer( $question_id );
