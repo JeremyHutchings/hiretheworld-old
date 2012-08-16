@@ -155,16 +155,16 @@
         <div class="span-13 append-10 last prepend-top">
           <hr />
           <h3>Contact Information</h3>
-          <p>We will use your email address to create you an account. You can skip this until the last step. Or even better, you can sign in with facebook!</p>
+          <p>We will use your email address to create an account and save your progress, so you can come back to it anytime.</p>
+          <?= form_label('Email Address', 'email_address') ?>
+          <br />
+          <?= form_input( array('id'=>'email_address','name'=>'email_address', 'class'=>'jesusbig') ); ?>
+          <p class="or">
+            <strong>OR</strong>
+          </p>
           <p>
             <a href="<?= site_url('users/fbLogin') ?>" class="fb-login">&nbsp;</a>
           </p>
-          <p>
-            <strong>OR</strong>
-          </p>
-          <?= form_label('Email Address', 'email_address') ?>
-          <br />
-          <?= form_input( array('id'=>'email_address','name'=>'email_address', 'class'=>'nosave jesusbig') ); ?>
         </div>
       <? endif ?>
       <div class="span-24 align-left prepend-top append-bottom">
