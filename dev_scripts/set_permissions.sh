@@ -25,7 +25,7 @@ function setPermissions()
 }
 
 # assets_cache
-setPermissions "." "assets_cache"
+setPermissions "." "assets_cache assets_cache/images"
 
 # app upload
 setPermissions "application" "tmp"
