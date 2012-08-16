@@ -294,7 +294,8 @@ class Regenerate_BP extends CI_Controller
           ELSE GREATEST(LEAST(e.date, p.start_date), u.registration_date)
         END AS mdate,
         MAX(GREATEST(e.date, p.start_date, u.registration_date)) AS date,
-        COUNT(e.designer_id) AS count
+        COUNT(e.designer_id) AS count,
+        COUNT(DISTINCT e.project_id) AS contest_count
 
       FROM dt_entries AS e
       INNER JOIN dt_projects AS p ON e.project_id = p.id
@@ -406,6 +407,7 @@ class Regenerate_BP extends CI_Controller
         entered.mdate AS entered_mdate,
         entered.date AS entered_date,
         entered.count AS entered_count,
+        entered.contest_count AS entered_contest_count,
         applicants.mdate AS applicants_mdate,
         applicants.date AS applicants_date,
         applicants.count AS applicants_count,
