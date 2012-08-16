@@ -1,9 +1,10 @@
 <a href="#" class="btn-upload action multi-click small right span-3">Upload Files</a>
 <div id="uploads" class="hidden span-17 prepend-1 append-1">
-  <div id="ajax-loader-local" class="noprint hidden">
-    <img src="<?= site_url('application/images/ajax.gif?vers=1.0', true) ?>" alt="ajax-loader" />
-  </div>
-  <? $this->load->view('chat/message-box'); ?>
+  <?= $this->load->view('comments/form', array(
+      'system_project_id' => $system_project_id,
+      'employer_id' => $employer_id,
+      'freelancer_id' => $freelancer_id
+    )); ?>
 </div>
 <div id="files" class="span-17 prepend-1 append-1">
   <? $files = $this->comment->application( $application ) ?>

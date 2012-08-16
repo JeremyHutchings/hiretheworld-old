@@ -114,11 +114,35 @@ function receiveMessageHandler(message)
     comments.find('.comment-thread').children('b').remove();
     comments.find('.comment-thread').scrollToEnd();
   }
-  else
+  else if($('.contest .comments').length != 0)
   {
     // Contest
-    comments = $('.contest .comments, .contest.comments');
+    comments = $('.contest .comments');
     comments.find('.comment-thread').prepend(commentDiv);
+  }
+  else if($('#files').length != 0)
+  {
+    $(message).find("file").each(function(key, file)
+    {
+      file = $(file);
+      var link = file.text();
+      var filename = file.attr('filename');
+      var fileDiv = 
+      '<tr>'+
+        '<td class="t-user">'+
+          user+
+        '</td>'+
+        '<td class="t-date date">'+
+          time+
+        '</td>'+
+        '<td class="t-file">'+
+          '<a href="'+link+'" title="Download '+filename+'" id="comment-file" class="icon-file-generic" target="_blank">'+
+            filename+
+          '</a>'+
+        '</td>'+
+      '</tr>';
+      $('#files').find('tbody').append(fileDiv);
+    });
   }
 
   return true;
