@@ -30,8 +30,12 @@ if (!Array.prototype.indexOf)
 }
 
 
-function addView(el)
+function addView(el, gotoContest)
 {
+  if(typeof gotoContest === 'undefined') {
+    gotoContest = true;
+  }
+
   var project_id = el.find('input[name="project_global_id"]').val();
 
   if( !project_id )
@@ -46,7 +50,9 @@ function addView(el)
     {
       if( data.success ) {
         el.find('.count').html(data.num_views);
-        window.location = el.attr('href');
+        if(gotoContest == true) {
+          window.location = el.attr('href');
+        }
       }
     }
   });
@@ -425,6 +431,8 @@ $(function()
             $('.expanded-image').append('<div id="expand-nav" class="cycle-nav" class="span-5 align-center">');
             $('#expanded .project-stats .short').hide();
             $('#expanded .project-stats .extended').show();
+            addView($('#expanded').find('.views'), false);
+            setupQTips();
             $('#examples').cycle({timeout: 2000,
                           pager:  '#expand-nav',
                           slideResize: false,

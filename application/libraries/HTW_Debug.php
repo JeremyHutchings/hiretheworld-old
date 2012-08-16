@@ -14,12 +14,11 @@ class htw_debug
 
   public function __construct()
   {
-    $this->_debugging = true;
+    $this->_debugging = (ENVIRONMENT == 'local');
   }
 
   public function dump($v, $t='')
   {
-
     if( $this->_debugging )
     {
       echo $t . '<pre>';
@@ -55,13 +54,16 @@ class htw_debug
 
   public function error($v, $t = '')
   {
-    ob_start();
-    $this->dump($v,$t);
-    $err = ob_get_contents();
-    ob_end_clean();
+    if( $this->_debugging )
+    {
+      ob_start();
+      $this->dump($v,$t);
+      $err = ob_get_contents();
+      ob_end_clean();
 
-    $err = str_replace('\n', "\r\n", $err);
+      $err = str_replace('\n', "\r\n", $err);
 
-    error_log($err);
+      error_log($err);
+    }
   }
 }
