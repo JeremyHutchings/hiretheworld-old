@@ -104,7 +104,7 @@ function receiveMessageHandler(message)
           '</div>'+
           '<hr>'+
           '<div>'+
-            body+
+            body.replace(/(\r\n|\n|\r)/gm,"<br />");+
           '</div>'+
           files.join('<hr class="space spacer"/>')+
         '</div>'+
