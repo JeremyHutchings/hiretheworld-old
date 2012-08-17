@@ -1092,9 +1092,9 @@ class Project extends BaseProject
   {
     $ci = &get_instance();
 
-    $check_user = mysql_real_escape_string($check_user);
+    $check_user = $ci->db->escape($check_user);
     $ci->db->select("dt_entries.*, IF(dt_hot_or_not.id IS NULL, 0, 1) as rated, dt_hot_or_not.rating", false)
-             ->join('dt_hot_or_not', " dt_entries.id = dt_hot_or_not.entry_id AND dt_hot_or_not.user = '{$check_user}' ", 'left')
+             ->join('dt_hot_or_not', " dt_entries.id = dt_hot_or_not.entry_id AND dt_hot_or_not.user = {$check_user}", 'left')
              ->where('dt_entries.project_id',$this->id)
              ->where('dt_entries.deleted', 0)
              ->where('dt_entries.withdrawn', 0)
