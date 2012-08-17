@@ -1135,11 +1135,6 @@ class PaymentMethod extends BaseModel
     // compare ratios
     $verification_ratio = $r1 / $rt;
 
-echo "$amount1, $amount2\n";
-echo "xr: $xr\n";
-var_dump($tolerance);
-var_dump(abs($ratio - $verification_ratio));
-var_dump(abs($ratio - $verification_ratio) < $tolerance);
     if (abs($ratio - $verification_ratio) > $tolerance)
     {
       return false;
