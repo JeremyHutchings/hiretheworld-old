@@ -173,6 +173,12 @@ div.fakefile {
 .contest .comment .owner .comment-header a.author
 {
   border-color: #72BE8D;
+  color: #72BE8D;
+}
+
+.contest .comment .contractor .comment-header a.author,
+{
+  color: inherit;
 }
 
 /*Styles for Contest Holder, Admin, and current user label */
