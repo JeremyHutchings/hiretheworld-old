@@ -1,0 +1,129 @@
+<script type="text/javascript" src="/application/scripts/jquery/jquery.fancybox-1.3.4.pack.js?vers=<?= $version ?>"></script>
+<script type="text/javascript" src="/application/scripts/users/register.js?vers=<?= $version ?>"></script>
+<script type="text/javascript" src="/application/scripts/jquery/jquery.qtip.js?vers=<?= $version ?>"></script>
+
+<script type="text/javascript">
+  var hovering = false;
+  var nextHover = false;
+  var hoverTimeout = false;
+
+  function showMenu(click) {
+    click = click || false;
+    $('.level-2').hide();
+    $('#people .menu').removeClass('menu-hover');
+    hovering.parent().addClass('menu-hover');
+    hovering.show();
+    var label = $(hovering).siblings('p').html();
+    if(typeof _gaq != "undefined" && typeof _kmq != "undefined") {
+      if(click) {
+        _gaq.push(['_trackEvent', 'Click-Home-Menu', label]);
+        _kmq.push(['record', 'Click-Home-Menu', label]);
+      } else {
+        _gaq.push(['_trackEvent', 'Hover-Home-Menu', label]);
+        _kmq.push(['record', 'Hover-Home-Menu', label]);
+      }
+    }
+  }
+
+  var move_interval = null;
+  var mouse_over_designs = false;
+
+  function moveDesigns()
+  {
+    if( mouse_over_designs )
+      return;
+
+
+    var thumbs = $('#designs').find('.thumbs');
+
+    var top = Math.abs(parseInt(thumbs.css('top')));
+    var scroll_amount = Math.min(380, Math.abs(thumbs.height() - top - 380));
+    var force = scroll_amount <= 0 ? true : false;
+    scroll_amount = scroll_amount <= 0 ? top : scroll_amount;
+
+
+    var next_top = ( top + scroll_amount + 20 > thumbs.height() || force ) ? '+=' + scroll_amount : '-=' + scroll_amount;
+
+    thumbs.animate(
+    {
+      top: next_top
+    }, 1000, 'easeInOutQuint');
+  }
+
+  $(document).ready(function() {
+    designCounter();
+    setInterval(function() { designCounter() }, 5000);
+
+    $('#people .menu').hover(
+      function (ev)
+      {
+        $(this).addClass('menu-hover');
+        if(typeof _gaq != "undefined" && typeof _kmq != "undefined")
+        {
+          _gaq.push(['_trackEvent', 'Hover-Home-Menu', $(this).find('p').find('a').html()]);
+          _kmq.push(['record', 'Hover-Home-Menu', $(this).find('p').find('a').html()]);
+        }
+      },
+      function (ev) {
+        $(this).removeClass('menu-hover');
+      });
+
+    $('#people .menu').click(function (ev) {
+      if(typeof _gaq != "undefined" && typeof _kmq != "undefined")
+      {
+        _gaq.push(['_trackEvent', 'Click-Home-Menu', $(this).find('p').find('a').html()]);
+        _kmq.push(['record', 'Click-Home-Menu', $(this).find('p').find('a').html()]);
+      }
+    });
+
+    if(move_interval == null)
+      move_interval = setInterval("moveDesigns()", 5000);
+
+    $('#designs').hover(function()
+    {
+      mouse_over_designs = true;
+    }, function() {
+      mouse_over_designs = false;
+    });
+
+    var fade_in = 80;
+    $('.design-thumb').each(function()
+    {
+      fade_in += 80;
+      $(this).fadeIn(fade_in, 'easeInExpo');
+    });
+
+   /* $('.design-thumb').hover(function()
+    {
+      var clone = $(this).clone();
+      $(this).after(clone);
+
+      $(this).css({
+        position: 'absolute',
+        zIndex: 8
+      }).animate({
+        height: "250",
+        width: "250",
+        left: "-=50",
+        top: "-=50"
+      }, "fast");
+    }, function() {
+
+      $(this).css({
+        zIndex: 6
+      }).animate({
+        height: "120",
+        width: "120",
+        left: "+=50",
+        top: "+=50"
+      }, "fast", function() {
+        $(this).css({
+          position: 'static'
+        });
+
+        //remove clone
+        $(this).next().remove();
+      });
+    });*/
+  });
+</script>

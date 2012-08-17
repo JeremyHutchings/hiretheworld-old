@@ -427,62 +427,24 @@ class Scripts extends CI_Controller {
     }
   }
 
-  function imagezip($pid)
-  {
-    $this->load->library('zip');
-    $entry = $this->load->model_temp('entry');
-
-    if(is_numeric($pid))
-    {
-      $entries = json_decode($this->input->post('entries-'.$pid));
-
-      foreach ($entries as $index => $item)
-      {
-        $entry->load($item);
-        $string = file_get_contents($entry->file()->link());
-        $this->zip->add_data(($index+1).'.png', $string);
-      }
-
-      $this->zip->download('project-'.$pid.'.zip');
-    }
-
-    else
-    {
-      $sets = json_decode($this->input->post('all'));
-
-      foreach($sets as $set)
-      {
-        $entries = json_decode($set);
-        $dir = 'project-'.($entries[0]->project_id);
-
-        foreach ($entries as $index => $item)
-        {
-          $entry->load($item);
-          $string = file_get_contents($entry->file()->link());
-          $this->zip->add_data($dir.'/'.($index+1).'.png', $string);
-        }
-      }
-
-      $date = date("MdY-H-i-s");
-      $this->zip->download('selection-'.$date.'.zip');
-    }
-  }
-
-
   /**
    * Move all images in a particular type over to the new naming convention for S3.
    */
   function moveImagesToFolders($start, $end, $in)
   {
     echo('<pre>'); //format output
+    $this->output->enable_profiler(TRUE);
 
+    $start_time = time();
     $CI = &get_instance();
     $file = $CI->load->model_temp('file');
+    $this->load->model('entry');
     $CI->load->library('s3');
 
     //Input what needs to be changed.
-    $dbRes = $this->db->where("type IN ($in)")->where("id > $start AND id < $end")->get('files');
+    $dbRes = $this->db->where("type IN ($in)")->where("id >= $start AND id < $end")->where('status !=', 0)->get('files');
     $fail_counter = 0;
+    $good_counter = 0;
     foreach ($dbRes->result() as $item)
     {
       // init. success variables
@@ -491,20 +453,47 @@ class Scripts extends CI_Controller {
       $stbsuc = true; //small thumbnail write
 
       //read the file and record original variables
-      $file->read($item->id); //read ID from DB query
+      $file->clear();
+      $file->load( $item );
       $orig_name = $file->name; //original name
       $orig_hname = $file->hashed_name; //original path (hname)
       $bucketname = $file->type()->bucket; //bucket name
       $ncheck = substr($orig_name, 0, strrpos($orig_name, '.')); //name without extension
       $hncheck = substr($orig_hname, 0, strrpos($orig_hname, '.')); //hname without extension
       $strstr = strstr($orig_hname, '/'); //check if the item is already in a directory
+      $ext = '.'. preg_replace('/^.*\.([^.]+)$/D', '$1', $orig_hname);
 
+      // for design contest entries, lets have custom names
+      if( $file->type == 13 )
+      {
+        $this->entry->clear();
+        $this->entry->read( $file->source_id );
+        if( preg_replace('/^(\d+)\/.+$/', '$1', $file->hashed_name) == $this->entry->id )
+          continue;
+        $contest = $this->entry->project();
+        $industries = $contest->industries();
+        $name = $this->entry->id.'/';
+        $separator = '';
+        if( $contest->owner()->address()->country()->exists() )
+          $name .= strtolower(url_title($contest->owner()->address()->country()->name)).$separator;
+        $separator = '-';
+        foreach( $industries as $industry )
+          $name .= $separator.$industry->niche_url;
+        $name .= $separator.strtolower(url_title($contest->projectType()->name)).'-design';
+
+        $name .= $ext;
+        $file->name = $name;
+        $str = $name;
+        $suc = $file->renameToS3($name, false); // write the file to the directory
+        $tbsuc = $CI->s3->putObjectCopy($name, $orig_hname, $file->type()->thumb_bucket, $file->type()->s3_acl);
+        $stbsuc = $CI->s3->putObjectCopy($name, $orig_hname, $file->type()->small_thumb_bucket, $file->type()->s3_acl);
+      }
       // if the name (w/o ext) and the hname (w/o ext) are not equal, the name isn't null,
       // and it is not already in a directory...
-      if ($ncheck != $hncheck && !is_null($orig_name) && !$strstr)
+      elseif ($ncheck != $hncheck && !is_null($orig_name) && !$strstr)
       {
         $pre = substr($item->hashed_name, 0, strrpos($item->hashed_name, '.')); //hashname
-        $post = $ncheck . substr($orig_hname, strpos($orig_hname, '.')); //filename
+        $post = $ncheck . $ext; //filename
         $str = $pre.'/'.$post ; //complete directory
         $suc = $file->renameToS3($str, false); // write the file to the directory
 
@@ -514,7 +503,7 @@ class Scripts extends CI_Controller {
           $tbuck1 = $file->type()->thumb_bucket . '/' . $pre . '/'; //destination (thumb_bucket + )
           //create the folder and copy the thumbnail
           $CI->s3->putBucket($tbuck1);
-          $tbsuc = $CI->s3->putObjectCopy($file->hashed_name, $orig_hname, $file->type()->thumb_bucket);
+          $tbsuc = $CI->s3->putObjectCopy($file->hashed_name, $orig_hname, $file->type()->thumb_bucket, $file->type()->s3_acl);
         }
 
         if ($suc && isset($file->type()->small_thumb_bucket) && $file->isImage())
@@ -522,7 +511,7 @@ class Scripts extends CI_Controller {
           $tbuck2 = $file->type()->small_thumb_bucket . '/' . $pre . '/'; //destination
           //create the folder and copy the thumbnail
           $CI->s3->putBucket($tbuck2);
-          $stbsuc = $CI->s3->putObjectCopy($file->hashed_name, $orig_hname, $file->type()->small_thumb_bucket);
+          $stbsuc = $CI->s3->putObjectCopy($file->hashed_name, $orig_hname, $file->type()->small_thumb_bucket, $file->type()->s3_acl);
         }
       }
 
@@ -541,6 +530,13 @@ class Scripts extends CI_Controller {
         var_dump((bool) $stbsuc);
         echo("\n");
       }
+      else
+        $good_counter++;
     }
+    $end_time = time();
+    $time_count = ($end_time - $start_time);
+    $total_count = $fail_counter + $good_counter;
+    echo "Took $time_count seconds to loop through $total_count entries<br />";
+    echo "Completed $good_counter entries and failed $fail_counter";
   }
 }

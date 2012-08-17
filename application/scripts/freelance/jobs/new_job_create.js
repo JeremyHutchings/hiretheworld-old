@@ -305,7 +305,7 @@ $(function() {
       switch (element.attr('name'))
       {
         case 'skills[]':
-          feedbackPlacement(error, $('#skills_chzn'), undefined, element);
+          feedbackPlacement(error, $('#skills_chzn'), undefined, {original_element: element});
           break;
         case 'country_code' :
         case 'area_code' :

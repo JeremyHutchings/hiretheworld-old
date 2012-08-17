@@ -43,9 +43,13 @@ class Landing_pages extends CI_Controller {
     $data['page_data'] = $page_data;
     $data['mode'] = 'view';
     $data['view'] = 'landing-pages/'.$page->published_layout;
+    $data['external_domain'] = $page->external_domain;
     $data['assets'] = get_assets('landing-pages/'.$page->published_layout);
-          
-    $this->load->view('includes/main', $data);
+    
+    if(empty($page->external_domain))
+      $this->load->view('includes/main', $data);
+    else
+      $this->load->view('includes/external', $data);
   }
 
   public function editor($page_id = "new", $mode = "show")
@@ -99,7 +103,7 @@ class Landing_pages extends CI_Controller {
              $data['content_list'][$row->id] = $row->name;
            }
 
-          $data['layout_list'] = array('layout-1' => 'layout-1', 'layout-2' => 'layout-2');
+          $data['layout_list'] = array('layout-1' => 'layout-1', 'layout-2' => 'layout-2', 'layout-3' => 'layout-3');
           $data['view'] = 'landing-pages/editor';
           $data['assets'] = get_assets('landing-pages/editor');
           $data['page_title'] = 'Landing Page Maker 2000';

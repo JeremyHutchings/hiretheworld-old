@@ -1,0 +1,15 @@
+#map {
+  background: url('https://ddx0up2kmekjw.cloudfront.net/images/counter/map.png') center no-repeat;
+  height: 625px;
+  padding: 0 487px 0 487px;
+  margin: 0 -487px 0 -487px;
+}
+
+#map .top {
+  margin-top: 200px;
+}
+
+#map .counter-large {
+  display: inline-block;
+  width:500px;
+}

@@ -457,3 +457,15 @@ div#sub-tabs {
   padding: 10px 10px 9px 35px;
 }
 
+.external-domain p {
+  margin: 5px 0;
+  color:#fff;
+  font-size:180%;
+  width:280px;
+  float:left;
+}
+
+.external-domain b {
+  font-size: 55%;
+}
+

@@ -18,12 +18,13 @@
     $ci->load->view('projects/project-posting', $data);
   }
 
-  function getContestPosting($contest, $size = 'small')
+  function getContestPosting($contest, $size = 'small', $alt_link = null)
   {
     $ci = &get_instance();
 
     $data['contest'] = $contest;
     $data['size'] = $size;
+    $data['proj_url'] = (empty($alt_link) ? createProjectURL($contest) : $alt_link);
 
     $winner = $ci->load->model_temp('entry');
     $winner->read($contest->winners(1)->entry_id);

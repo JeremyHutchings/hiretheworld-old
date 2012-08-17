@@ -15,7 +15,7 @@
       <option value="all">All Designs</option>
       <option value="logo">Logo Design</option>
       <option value="webpage">Web Page Design</option>
-      <option value="stationery">Stationery Design</option>
+      <option value="stationery">Business Card Design</option>
       <option value="other">Other</option>
     </select>
     <div class="select-values span-14"></div>
@@ -45,8 +45,10 @@
       $numEntries = $project->entryCount;
       $project_global_id = $project->global_id;
       $project = $projectObject->load($project);
+      $project->initializeProject( $project->project_type_id, $project->budget_type_id);
       $entries = $project->getUniqueEntries();
       $entry = $entryObject->load($entries[0]);
+      $cost = money($project->amount(false), true);
       $width = round(min(450 * sqrt(pow($numEntries, 0.8) / 250), 250));
       $show_cta = ((mt_rand(0, 1000) / 10) > 70); // 30% chance, So we get a random position on each page
       $love_count = isset($project_loves[$project_global_id]) ? $project_loves[$project_global_id] : 0;
@@ -63,7 +65,8 @@
     <? endif ?>
 
     <div class="design-wrapper">
-      <div class="design" >
+      <div class="design">
+        <div class="design-title hidden"><a class="title-view" href="#"><h3><?=$project->name ?></h3></a></div>
         <div class="design-cycle">
           <div class="runner-up-ribbon hidden"></div>
           <div class="winner-ribbon hidden"></div>
@@ -74,36 +77,35 @@
               <img alt="Design Contest Entry" src="<?= $entry->file()->thumb() ?>" style="width: 250px;" class="cycle runner-up hidden">
             <? endfor ?>
           </div>
+          <? foreach ($entries as $entry): ?>
+            <? $entry = $entryObject->load($entry); ?>
+            <?=form_hidden('entry_img[]', $entry->file()->link()) ?>
+          <? endforeach ?>
           <div class="hover-project-info hidden">
             <p>
-              <?= ucwords($project->owner()->displayName()) ?> paid <strong><?= money($project->combinedPrizeAmounts(), true) ?></strong> and got <strong><?= $numEntries ?></strong> designs!
+              <?= ucwords($project->owner()->displayName()) ?> paid <strong><?= $cost ?></strong> and got <strong><?= $numEntries ?></strong> designs!
             </p>
           </div>
         </div>
         <div class="project-info hidden">
           <b>Contest Type:</b> <?= $project->projectType()->name ?><br/>
-          <b>Cost:</b> <?= money($project->combinedPrizeAmounts(), true) ?><br/>
+          <b>Cost:</b> <?=$cost ?><br/>
           <b>Entries:</b> <?= $numEntries ?><br/>
           <b>Description: </b><br />
           <?= $project->public_description ?>
         </div>
         <div class="project-stats">
-          <div class="center clearfix">
+          <div class="left">
+            <span class="short"><?= $cost ?> <?= $project->projectType()->name ?></span>
+            <span class="extended hidden"><a class="title-view" href="#"><?= $project->projectType()->name ?> design contest: <?= $numEntries ?> custom designs / <?= $project->designersCount() ?> designers / <?= $project->length ?> days - Only <?= money($project->combinedPrizeAmounts(), true) ?></a></span>
+          </div>
+          <div class="right clearfix views-loves">
             <a class="views" href="<?= createProjectURL($project) ?>">
               <?= form_hidden('project_global_id', $project_global_id) ?>
               <span class="count"><?= $view_count ?></span>
             </a>
             <a class="loves <?= $loved ? 'loved' : '' ?> love-btn" href="<?= site_url('designtourney/projects/love/'. $project_global_id . '/' . $loved)  ?>"><?= $love_count ?></a>
           </div>
-        </div>
-        <div class="project-name">
-          <p>
-            <? if( !empty($project->organization_name) ) : ?>
-              <?= $project->organization_name ?>
-            <? else : ?>
-              <?= $project->name ?>
-            <? endif ?>
-          </p>
         </div>
       </div>
     </div>
