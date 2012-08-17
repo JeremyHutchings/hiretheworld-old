@@ -1098,86 +1098,174 @@ class PaymentMethod extends BaseModel
       return false;
     }
 
-    // dynamically calculate tolerance
-    if (!is_numeric($tolerance))
-    {
-      // old tolerance calculations centered around 0.5
-      //$tolerance = 0.05 / ($this->ratio_amt_1 + $this->ratio_amt_2);
-
-      // new tolerance calculations
-      $r1 = $this->ratio_amt_1;
-      $r2 = $this->ratio_amt_2;
-      $rt = $r1 + $r2;
-      $at = 0.05;  // this is the absolute tolerance in cents
-
-      $tolerance = ($r1 / ($rt - $at)) - ($r1 / $rt);
-    }
-
+    // if only one amount is given, do a direct match to either amount
+    // within tolerance
     if (empty($amount2))
     {
-      // calculate ratio using only one value
-      $ratio = $amount1 / $this->verification_amount;
-      if ($ratio >= 1)
+      $tolerance = (empty($tolerance)) ? 0.01 : $tolerance;
+      if
+      (!(
+        ((($amount1 - $tolerance) < $this->ratio_amt_1) && (($amount1 + $tolerance) > $this->ratio_amt_1)) ||
+        ((($amount1 - $tolerance) < $this->ratio_amt_2) && (($amount1 + $tolerance) > $this->ratio_amt_2))
+      ))
       {
         return false;
       }
 
-      $ratio = ($ratio < 0.5) ? $ratio : (1 - $ratio);
     }
-    else
+
+    $r1 = $this->ratio_amt_1;
+    $r2 = $this->ratio_amt_2;
+
+    // normalize amounts
+    if ($amount1 > $amount2)
     {
-      // calculate ratio using both values
-      $ratio = min($amount1, $amount2) / ($amount1 + $amount2);
+      list($amount1, $amount2) = array($amount2, $amount1);
     }
+
+    if ($r1 > $r2)
+    {
+      list($r1, $r2) = array($r2, $r1);
+    }
+
+    // dynamically calculate tolerance
+    $rt = $r1 + $r2;
+    $xr = $amount1 / $r1;
+
+    if (!is_numeric($tolerance))
+    {
+      $tolerance = $this->xrTolerance($xr);
+    }
+
+    // calculate ratio using both values
+    $ratio = $amount1 / ($amount1 + $amount2);
 
     // compare ratios
-    $verification_ratio = min($this->ratio_amt_1, $this->ratio_amt_2) / ($this->ratio_amt_1 + $this->ratio_amt_2);
-    if (abs($ratio - $verification_ratio) < $tolerance)
+    $verification_ratio = $r1 / $rt;
+
+    if (abs($ratio - $verification_ratio) > $tolerance)
     {
-      $ci = &get_instance();
-      $ci->load->model_only('Ledger');
-
-      // reveal the actual invoices and fail the temporary invoice
-      $invoice = $ci->load->model_temp('Invoice', true, true);
-      $invoice->readRatioTemp($this->id);
-      if (!$invoice->exists())
-      {
-        return false;
-      }
-
-      $invoice->action |= Invoice::$_ACTION['flag_fail'];
-      $invoice->save();
-
-      Invoice::unfailRatioInvoices($this->id);
-
-      // clear ratio_amt_* fields because we use those to calculate how
-      // much in unverified liabilites we have
-      $this->ratio_amt_1 = 0;
-      $this->ratio_amt_2 = 0;
-
-      $this->status = self::$_STATUSES['active'];
-      $this->confidence = 1;
-      $this->save();
-
-      // Remove subscription for unverified payment methods
-      $ci->load->model(array('Subscription', 'SystemLog'));
-      $logId =$this->owner()->logClassMessage(htw_user::$_LOG_TYPES['payment_method_verified'])->id;
-      SystemLog::setSuccessor($logId, 'HTW_User', $this->user_id, SystemLog::getMessageOffset('HTW_User', htw_user::$_LOG_TYPES['payment_method_unverified']));
-      $this->Subscription->removeSubscription($this->user_id, 'HTW_User', SystemLog::getMessageOffset('HTW_User', htw_user::$_LOG_TYPES['payment_method_unverified']), $this->id);
-
-      // if there is no primary payment method, make this the primary
-      // payment method
-      $current_primary = $ci->load->model_temp('paymentmethod', true);
-      $current_primary->readPrimary($this->user_id);
-      if ((!$current_primary->exists()) || (!$current_primary->is('active')))
-      {
-        $this->markPrimary();
-      }
-
-      return true;
+      return false;
     }
 
-    return false;
+    $ci = &get_instance();
+    $ci->load->model_only('Ledger');
+
+    // reveal the actual invoices and fail the temporary invoice
+    $invoice = $ci->load->model_temp('Invoice', true, true);
+    $invoice->readRatioTemp($this->id);
+    if (!$invoice->exists())
+    {
+      return false;
+    }
+
+    $invoice->action |= Invoice::$_ACTION['flag_fail'];
+    $invoice->save();
+
+    Invoice::unfailRatioInvoices($this->id);
+
+    // clear ratio_amt_* fields because we use those to calculate how
+    // much in unverified liabilites we have
+    $this->ratio_amt_1 = 0;
+    $this->ratio_amt_2 = 0;
+
+    $this->status = self::$_STATUSES['active'];
+    $this->confidence = 1;
+    $this->save();
+
+    // Remove subscription for unverified payment methods
+    $ci->load->model(array('Subscription', 'SystemLog'));
+    $logId =$this->owner()->logClassMessage(htw_user::$_LOG_TYPES['payment_method_verified'])->id;
+    SystemLog::setSuccessor($logId, 'HTW_User', $this->user_id, SystemLog::getMessageOffset('HTW_User', htw_user::$_LOG_TYPES['payment_method_unverified']));
+    $this->Subscription->removeSubscription($this->user_id, 'HTW_User', SystemLog::getMessageOffset('HTW_User', htw_user::$_LOG_TYPES['payment_method_unverified']), $this->id);
+
+    // if there is no primary payment method, make this the primary
+    // payment method
+    $current_primary = $ci->load->model_temp('paymentmethod', true);
+    $current_primary->readPrimary($this->user_id);
+    if ((!$current_primary->exists()) || (!$current_primary->is('active')))
+    {
+      $this->markPrimary();
+    }
+
+    return true;
+  }
+
+  /**
+   * calculate tolerance for verifyRatio
+   *
+   * Takes $xr exchange rate as a parameter, and returns a tolerance
+   * bound.
+   *
+   * @param float
+   * @return float
+   */
+  private function xrTolerance($xr)
+  {
+    $r1 = $this->ratio_amt_1;
+    $r2 = $this->ratio_amt_2;
+    $rt = $r1 + $r2;
+
+    if ($r1 > $r2)
+    {
+      list($r1, $r2) = array($r2, $r1);
+    }
+
+    // old tolerance calculations centered around 0.5
+    //$tolerance = 0.02 / ($this->ratio_amt_1 + $this->ratio_amt_2);
+
+    // new tolerance calculations
+    // - 0.04 is sort of a magic number that represents cents, but not
+    //   quite.  It needs to be tweaked to account for rounding error.
+    $at = 0.04;
+
+    if ($xr < 0.05)
+    {
+      $at *= 2.9;
+    }
+    if ($xr < 0.15)
+    {
+      $at *= 2.8;
+    }
+    if ($xr < 0.25)
+    {
+      $at *= 2.7;
+    }
+    elseif ($xr < 0.30)
+    {
+      $at *= 2.0;
+    }
+    elseif ($xr < 0.35)
+    {
+      $at *= 1.9;
+    }
+    elseif ($xr < 0.50)
+    {
+      $at *= 1.8;
+    }
+    if ($xr < 0.55)
+    {
+      $at *= 1.7;
+    }
+    elseif ($xr < 0.65)
+    {
+      $at *= 1.6;
+    }
+    elseif ($xr < 0.75)
+    {
+      $at *= 1.4;
+    }
+    elseif ($xr < 0.80)
+    {
+      $at *= 1.3;
+    }
+    elseif ($xr < 0.95)
+    {
+      $at *= 1.1;
+    }
+
+    $tolerance = ($r1 / ($rt - $at)) - ($r1 / $rt);
+    return $tolerance;
   }
 
   /**
