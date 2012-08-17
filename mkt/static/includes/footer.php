@@ -21,25 +21,25 @@
       <div class="span-16 last footer-mid-top">
         <ul class="span-4">
           <li><a href="<?= site_url('blog/about-us') ?>">About Us</a></li>
-          <li><a href="<?= site_url('blog/category/in-the-news') ?>">In The News</a></li>
-          <li><a href="<?= site_url('blog/category/press-release') ?>">Press Releases</a></li>
-          <li><a href="<?= site_url('blog/media-center') ?>">Media Kit</a></li>
-        </ul>
-        <ul class="span-4">
-          <li><a href="http://hiretheworld.zendesk.com" target="_blank">Help Center</a></li>
-          <li><a href="<?= site_url('contests-vs-freelance') ?>">Looking for Designers?</a></li>
-          <li><a href="<?= site_url('tools') ?>">Tools</a></li>
-          <li><a href="<?= site_url('contact-us') ?>">Contact Us</a></li>
-        </ul>
-        <ul class="span-4">
-          <li><a href="<?= site_url('forum') ?>">Forum</a></li>
           <? if (isset($type) && $type == 'designer'): ?>
             <li><a href="<?= site_url('blog/category/designers') ?>">Blog</a></li>
           <? else: ?>
             <li><a href="<?= site_url('blog') ?>">Blog</a></li>
           <? endif ?>
+          <li><a href="<?= site_url('blog/category/press-release') ?>">Press Releases</a></li>
+          <li><a href="<?= site_url('blog/media-center') ?>">Media Kit</a></li>
+        </ul>
+        <ul class="span-4">
+          <li><a href="http://hiretheworld.zendesk.com" target="_blank">Help Center</a></li>
+          <li><a href="<?= site_url('tools') ?>">Virtual Design Studio</a></li>
+          <li><a href="<?= site_url('referrals/inviteyourfriends') ?>">Affiliate Program</a></li>
+          <li><a href="<?= site_url('contact-us') ?>">Contact Us</a></li>
+        </ul>
+        <ul class="span-4">
+          <li><a href="<?= site_url('forum') ?>">Forum</a></li>
           <li><a href="<?= site_url('browse/people/') ?>">Browse Designers</a></li>
-          <li><a href="<?= site_url('users/signup') ?>">Sign up</a></li>
+          <li><a href="<?= site_url('skills/') ?>">Browse Skills</a></li>
+          <li><a href="<?= site_url('browse/projects/') ?>">Browse Projects</a></li>
         </ul>
         <ul class="span-3 sharing last">
           <li><a href="http://twitter.com/#!/hiretheworld" id="twitter" target="_blank">Twitter</a></li>
@@ -53,6 +53,7 @@
       <div class="span-16 last footer-mid-bottom">
         <ul class="span-4 ">
           <li><a href="<?= site_url('graphic-design/examples/all') ?>">Design Contest Examples</a></li>
+          <li><a href="<?= site_url('start-a-design-project') ?>">Start a Design Project</a></li>
         </ul>
         <ul class="span-4 ">
           <li><a href="<?= site_url('book-cover-design') ?>">Book Cover Design</a></li>

@@ -567,5 +567,12 @@ Email='.$this->auth_user->email_address;
       break;
     }
   }
+
+  public function designCount() 
+  {
+    $data['count'] = $this->db->select('count(*) AS count', false)->get('dt_entries')->row()->count;
+    $data['data'] = json_encode($data);
+    $this->load->view('ajax-response', $data);
+  }
 }
 ?>

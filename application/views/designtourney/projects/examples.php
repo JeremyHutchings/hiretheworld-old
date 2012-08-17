@@ -45,8 +45,10 @@
       $numEntries = $project->entryCount;
       $project_global_id = $project->global_id;
       $project = $projectObject->load($project);
+      $project->initializeProject( $project->project_type_id, $project->budget_type_id);
       $entries = $project->getUniqueEntries();
       $entry = $entryObject->load($entries[0]);
+      $cost = money($project->amount(false), true);
       $width = round(min(450 * sqrt(pow($numEntries, 0.8) / 250), 250));
       $show_cta = ((mt_rand(0, 1000) / 10) > 70); // 30% chance, So we get a random position on each page
       $love_count = isset($project_loves[$project_global_id]) ? $project_loves[$project_global_id] : 0;
@@ -81,20 +83,20 @@
           <? endforeach ?>
           <div class="hover-project-info hidden">
             <p>
-              <?= ucwords($project->owner()->displayName()) ?> paid <strong><?= money($project->combinedPrizeAmounts(), true) ?></strong> and got <strong><?= $numEntries ?></strong> designs!
+              <?= ucwords($project->owner()->displayName()) ?> paid <strong><?= $cost ?></strong> and got <strong><?= $numEntries ?></strong> designs!
             </p>
           </div>
         </div>
         <div class="project-info hidden">
           <b>Contest Type:</b> <?= $project->projectType()->name ?><br/>
-          <b>Cost:</b> <?= money($project->combinedPrizeAmounts(), true) ?><br/>
+          <b>Cost:</b> <?=$cost ?><br/>
           <b>Entries:</b> <?= $numEntries ?><br/>
           <b>Description: </b><br />
           <?= $project->public_description ?>
         </div>
         <div class="project-stats">
           <div class="left">
-            <span class="short"><?= money($project->combinedPrizeAmounts(), true) ?> <?= $project->projectType()->name ?></span>
+            <span class="short"><?= $cost ?> <?= $project->projectType()->name ?></span>
             <span class="extended hidden"><a class="title-view" href="#"><?= $project->projectType()->name ?> design contest: <?= $numEntries ?> custom designs / <?= $project->designersCount() ?> designers / <?= $project->length ?> days - Only <?= money($project->combinedPrizeAmounts(), true) ?></a></span>
           </div>
           <div class="right clearfix views-loves">

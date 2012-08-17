@@ -1,0 +1,201 @@
+/************************************
+*
+* How it works pages
+*
+************************************/
+body {
+  overflow-x:hidden;
+}
+
+#how-it-works {
+  margin-top:0;
+}
+
+#how-it-works p {
+  font-size: 140%;
+  margin-bottom: 5px;
+}
+
+#how-it-works h2 {
+  margin-top:0;
+  font-size: 270%;
+}
+
+#how-it-works h3 {
+  font-size: 200%;
+}
+
+#how-it-works .yellow {
+  color: #f1ac02;
+}
+
+#how-it-works .orange {
+  color: #ff9600;
+}
+
+.v-divider 
+{
+  border-left: 1px solid #DCDDDC;
+  padding-left: 50px;
+}
+
+/*
+* Steps section
+*/
+
+#how-it-works .how-it-works {
+  background:#f7f7f7;
+  padding: 30px 487px 20px 487px;
+  margin: 0 -487px 0 -487px;
+}
+
+#how-it-works .how-it-works a,
+#how-it-works .how-it-works h1 {
+  margin-top:5px;
+}
+
+#how-it-works .how-it-works a {
+  margin-left:20px;
+}
+
+#how-it-works .how-it-works .v-divider {
+  padding-left: 20px;
+}
+
+#how-it-works .how-it-works .top img {
+  margin-top:30px;
+}
+
+/*
+* Affordable section
+*/
+
+#how-it-works #examples {
+  background: url('https://ddx0up2kmekjw.cloudfront.net/images/how-it-works/landing.jpg') center no-repeat;
+  height: 625px;
+  padding: 0 487px 0 487px;
+  margin: 0 -487px 0 -487px;
+}
+
+#how-it-works #example-text {
+  margin-top:80px;
+}
+
+/*
+* Process section
+*/
+
+#how-it-works .process {
+  position: relative;
+  background: url('https://ddx0up2kmekjw.cloudfront.net/images/how-it-works/process/process.jpg') center no-repeat;
+  height: 625px;
+}
+
+#how-it-works .process h2 {
+  margin-top:40px;
+}
+
+#how-it-works .process .feedback {
+  position: absolute;
+}
+
+#how-it-works .process .employer {
+  background: url('https://ddx0up2kmekjw.cloudfront.net/images/how-it-works/process/person1.png') left no-repeat;
+  padding: 5px 0 0 45px;
+  height:40px;
+}
+
+#how-it-works .process .designer-1 {
+  background: url('https://ddx0up2kmekjw.cloudfront.net/images/how-it-works/process/person2.png') left no-repeat;
+  padding: 5px 0 0 45px;
+  height:40px;
+}
+
+#how-it-works .process .designer-2 {
+  background: url('https://ddx0up2kmekjw.cloudfront.net/images/how-it-works/process/person3.png') left no-repeat;
+  padding: 5px 0 0 45px;
+  height:40px;
+}
+
+#how-it-works .process .country {
+  background: url('https://ddx0up2kmekjw.cloudfront.net/images/how-it-works/process/marker.png') left no-repeat;
+  padding-left: 15px;
+}
+
+#how-it-works .process .speech-1 {
+  position: absolute;
+  background: url('https://ddx0up2kmekjw.cloudfront.net/images/how-it-works/process/speech1.png') center no-repeat;
+  width:223px;
+  height:100px;
+  z-index: 5;
+  top:-15px;
+  left:65px;
+  font-size: 125%;
+  padding:14px 0 0 5px;
+}
+
+#how-it-works .process .speech-2 {
+  position: absolute;
+  background: url('https://ddx0up2kmekjw.cloudfront.net/images/how-it-works/process/speech2.png') center no-repeat;
+  width:214px;
+  height:47px;
+  z-index: 5;
+  top:-10px;
+  left:65px;
+  font-size: 125%;
+  padding:22px 0 0 5px;
+}
+
+#how-it-works .process .speech-3 {
+  position: absolute;
+  background: url('https://ddx0up2kmekjw.cloudfront.net/images/how-it-works/process/speech3.png') center no-repeat;
+  width:246px;
+  height:65px;
+  z-index: 5;
+  top:45px;
+  left:-30px;
+  font-size: 125%;
+  padding:25px 0 0 5px;
+}
+
+#how-it-works .process #feedback-1 {
+  left:50px;
+  top:320px;
+}
+
+#how-it-works .process #feedback-2 {
+  left:300px;
+  top:450px;
+}
+
+#how-it-works .process #feedback-3 {
+  left:700px;
+  top:520px;
+}
+
+#how-it-works .process #feedback-4 {
+  left:380px;
+  top:100px;
+}
+
+#how-it-works .process #feedback-5 {
+  left:700px;
+  top:200px;
+}
+
+
+/*
+* Risk Free section
+*/
+
+#how-it-works #risk-free {
+  background: url('https://ddx0up2kmekjw.cloudfront.net/images/how-it-works/risk-free.jpg') center no-repeat;
+  height: 623px;
+  padding: 0 487px 0 487px;
+  margin: 0 -487px 0 -487px;
+}
+
+#how-it-works #risk-free h2,
+#how-it-works #risk-free p {
+  margin-top:60px;
+}
