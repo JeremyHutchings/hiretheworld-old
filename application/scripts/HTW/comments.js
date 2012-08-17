@@ -104,7 +104,7 @@ function receiveMessageHandler(message)
           '</div>'+
           '<hr>'+
           '<div>'+
-            body.replace(/(\r\n|\n|\r)/gm,"<br />");+
+            body.replace(/(\r\n|\n|\r)/gm,"<br />")+
           '</div>'+
           files.join('<hr class="space spacer"/>')+
         '</div>'+
@@ -122,7 +122,14 @@ function receiveMessageHandler(message)
     {
       // Contest
       comments = $('.contest .comments');
-      commentDiv = $(commentDiv).prependTo(comments.find('.comment-thread'));
+      if($('#current_sorter').length > 0 && $('#current_sorter').val() == 'asc')
+      {
+        commentDiv = $(commentDiv).appendTo(comments.find('.comment-thread'));
+      }
+      else
+      {
+        commentDiv = $(commentDiv).prependTo(comments.find('.comment-thread'));
+      }
     }
     else if($('#files').length != 0)
     {
