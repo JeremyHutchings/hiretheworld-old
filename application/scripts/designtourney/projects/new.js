@@ -24,7 +24,9 @@ function registerUser( new_location ) {
         $.modal.close();
         registration_form.remove();
         if( data.response === true ) {
-          window.location.href = new_location;
+          if(typeof new_location !== 'undefined') {
+            window.location.href = new_location;
+          }
         }
         else {
           validator.showErrors({'email_address' : data.message});
@@ -36,11 +38,14 @@ function registerUser( new_location ) {
     });
   }
   else {
-    window.location.href = new_location;
+    if(typeof new_location !== 'undefined') {
+      window.location.href = new_location;
+    }
   }
 }
 
 function saveBrief( closeModal, onsuccess ) {
+  registerUser();
   if($('#brief-form #ajax-saving').length > 0)
   {
     queuedSave = true;
@@ -894,7 +899,7 @@ $(function()
     if( $('#brief-form').valid() ) {
       //save the brief, and then execute the code inside
       $('#ajax-loader').modal({close: false ,containerCss: { maxHeight: 50, maxWidth: 50}});
-      saveBrief( true, new function() { registerUser($('#tab3').attr('href')) } );
+      saveBrief( true, new function() { window.location.href = $('#tab3').attr('href') } );
     }
   });
 

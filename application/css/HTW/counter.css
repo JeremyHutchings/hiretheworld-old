@@ -1,0 +1,92 @@
+.counter-small .counter-number {
+  width:42px;
+  height:45px;
+  display: inline-block;
+}
+
+.counter-small .counter-number-0 {
+  background: url('/mkt/images/counter/0-small.png') center center no-repeat;
+}
+
+.counter-small .counter-number-1 {
+  background: url('/mkt/images/counter/1-small.png') center center no-repeat;
+}
+
+.counter-small .counter-number-2 {
+  background: url('/mkt/images/counter/2-small.png') center center no-repeat;
+}
+
+.counter-small .counter-number-3 {
+  background: url('/mkt/images/counter/3-small.png') center center no-repeat;
+}
+
+.counter-small .counter-number-4 {
+  background: url('/mkt/images/counter/4-small.png') center center no-repeat;
+}
+
+.counter-small .counter-number-5 {
+  background: url('/mkt/images/counter/5-small.png') center center no-repeat;
+}
+
+.counter-small .counter-number-6 {
+  background: url('/mkt/images/counter/6-small.png') center center no-repeat;
+}
+
+.counter-small .counter-number-7 {
+  background: url('/mkt/images/counter/7-small.png') center center no-repeat;
+}
+
+.counter-small .counter-number-8 {
+  background: url('/mkt/images/counter/8-small.png') center center no-repeat;
+}
+
+.counter-small .counter-number-9 {
+  background: url('/mkt/images/counter/9-small.png') center center no-repeat;
+}
+
+.counter-large .counter-number {
+  width:90px;
+  height:100px;
+  margin-right:-8px;
+  display: inline-block;
+}
+
+.counter-large .counter-number-0 {
+  background: url('https://ddx0up2kmekjw.cloudfront.net/images/counter/0.png') center center no-repeat;
+}
+
+.counter-large .counter-number-1 {
+  background: url('https://ddx0up2kmekjw.cloudfront.net/images/counter/1.png') center center no-repeat;
+}
+
+.counter-large .counter-number-2 {
+  background: url('https://ddx0up2kmekjw.cloudfront.net/images/counter/2.png') center center no-repeat;
+}
+
+.counter-large .counter-number-3 {
+  background: url('https://ddx0up2kmekjw.cloudfront.net/images/counter/3.png') center center no-repeat;
+}
+
+.counter-large .counter-number-4 {
+  background: url('https://ddx0up2kmekjw.cloudfront.net/images/counter/4.png') center center no-repeat;
+}
+
+.counter-large .counter-number-5 {
+  background: url('https://ddx0up2kmekjw.cloudfront.net/images/counter/5.png') center center no-repeat;
+}
+
+.counter-large .counter-number-6 {
+  background: url('https://ddx0up2kmekjw.cloudfront.net/images/counter/6.png') center center no-repeat;
+}
+
+.counter-large .counter-number-7 {
+  background: url('https://ddx0up2kmekjw.cloudfront.net/images/counter/7.png') center center no-repeat;
+}
+
+.counter-large .counter-number-8 {
+  background: url('https://ddx0up2kmekjw.cloudfront.net/images/counter/8.png') center center no-repeat;
+}
+
+.counter-large .counter-number-9 {
+  background: url('https://ddx0up2kmekjw.cloudfront.net/images/counter/9.png') center center no-repeat;
+}
