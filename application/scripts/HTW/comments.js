@@ -158,6 +158,10 @@ function receiveMessageHandler(message)
 
     linkReplace(commentDiv);
   }
+  catch(e)
+  {
+    console.Log(e);
+  }
   finally
   {
     return true;
@@ -167,77 +171,86 @@ function receiveMessageHandler(message)
 function linkReplace(element)
 {
   // Usernames
-  var usernames = /\@\S+/.exec(element.html())
-  $.each(usernames, function(u)
+  var re = /\@[^\s<>]+/gm;
+  var str = element.html();
+  while(u = re.exec(str))
   {
-    var username = usernames[u];
-
+    username = u[0];
     if(username in userProfileCache)
     {
       if(userProfileCache[username] != null)
       {
-        element.html(element.html().replace(username, userProfileCache[username]));
+        element.html(element.html().replace(new RegExp(username, 'gm'), userProfileCache[username]));
       }
     }
     else
     {
       userProfileCache[username] = null;
-      $.get($('#base_url').val()+"ajax/userProfileLink/"+username.substr(1)+"/", null, function(data)
+      var ajaxProfileFunction = function(username)
       {
-        if(typeof data.html == 'undefined')
+        $.get($('#base_url').val()+"ajax/userProfileLink/"+username.substr(1)+"/", null, function(data)
         {
-          if(userProfileCache[username] == null)
+          if(typeof data.html == 'undefined')
           {
-            userProfileCache.splice(username, 1);
+            if(userProfileCache[username] == null)
+            {
+              userProfileCache.splice(username, 1);
+            }
+            return;
           }
-          return;
-        }
 
-        userProfileCache[username] = data.html;
-        element.html(element.html().replace(username, userProfileCache[username]));
-      }, 'json');
+          userProfileCache[username] = data.html;
+          element.html(element.html().replace(new RegExp(username, 'gm'), userProfileCache[username]));
+        }, 'json');
+      };
+      ajaxProfileFunction(username);
     }
-  });
+  }
 
   // Contest Entries
-  var entries = /#\d+/.exec(element.html())
-  $.each(entries, function(e)
+  var re = /#\d+/gm;
+  var str = element.html();
+  while(e = re.exec(str))
   {
-    var entry = entries[e];
+    entry = e[0];
 
     if(entry in entryCache)
     {
       if(entryCache[entry] != null)
       {
-        element.html(element.html().replace(entry, entryCache[entry]));
+        element.html(element.html().replace(new RegExp(entry, 'gm'), entryCache[entry]));
       }
     }
     else
     {
       entryCache[entry] = null;
-      $.get($('#base_url').val()+"ajax/contestEntry/"+$('#username').val()+"/"+$('input[name="system_project_id"]').val()+"/"+entry.substr(1)+"/", null, function(data)
+      var ajaxEntryFunction = function(entry)
       {
-        if(typeof data.html == 'undefined' && data.html != '')
+        $.get($('#base_url').val()+"ajax/contestEntry/"+$('#username').val()+"/"+$('input[name="system_project_id"]').val()+"/"+entry.substr(1)+"/", null, function(data)
         {
-          if(entryCache[entry] == null)
+          if(typeof data.html == 'undefined' && data.html != '')
           {
-            entryCache.splice(entry, 1);
+            if(entryCache[entry] == null)
+            {
+              entryCache.splice(entry, 1);
+            }
+            return;
           }
-          return;
-        }
 
-        entryCache[entry] = data.html;
-        element.html(element.html().replace(entry, entryCache[entry]));
-        
-        $('.tooltip-comment').each(function()
-        {
-          $(this).qtip("destroy");
-          $(this).qtip({ content: $(this).next('.hidden').html(), position: { my: 'bottom center', at: 'top center', adjust: { method: "flip flip" }, viewport: $(window) }, style: { classes: 'ui-tooltip-light ui-tooltip-rounded' } });
-        });
+          entryCache[entry] = data.html;
+          element.html(element.html().replace(new RegExp(entry, 'gm'), entryCache[entry]));
+          
+          $('.tooltip-comment').each(function()
+          {
+            $(this).qtip("destroy");
+            $(this).qtip({ content: $(this).next('.hidden').html(), position: { my: 'bottom center', at: 'top center', adjust: { method: "flip flip" }, viewport: $(window) }, style: { classes: 'ui-tooltip-light ui-tooltip-rounded' } });
+          });
 
-      }, 'json');
+        }, 'json');
+      };
+      ajaxEntryFunction(entry);
     }
-  });
+  }
 }
 
 $(function() 
