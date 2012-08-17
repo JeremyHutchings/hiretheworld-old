@@ -296,7 +296,7 @@ $(function()
         sorter = $(this).val();
     if( sorter === 'ph' )
     {
-      $('.comment').not('.owner').fadeOut();
+      $('.comment .box:not(.employer)').parents('.comment').fadeOut();
     }
     else if( (current_sorter === 'desc' && sorter === 'asc') || (current_sorter === 'asc' && sorter === 'desc') )
     {
