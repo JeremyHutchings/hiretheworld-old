@@ -1,5 +1,5 @@
 <div class="span-24 prepend-top append-bottom did-you-know">
-  <h2>Did you know?</h2>
+  <h2 id="did-you-know-title">Did you know?</h2>
   <h3>Our clients use design contests for all of their graphic design needs, including:</h3>
   <table class="span-24">
     <tr>

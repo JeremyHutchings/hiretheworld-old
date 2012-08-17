@@ -12,6 +12,11 @@
     include('mkt/static/includes/common-meta-tags.php');
   ?>
     <link rel="stylesheet" type="text/css" href="<?=$css_path?>/how-it-works-new.css" />
+    <link rel="stylesheet" type="text/css" href="/application/css/HTW/map.css?vers=<?= $version ?>" />
+    <link rel="stylesheet" type="text/css" href="/application/css/HTW/counter.css?vers=<?= $version ?>" />
+    <script src="/application/scripts/jquery/jquery.flip.min.js?vers=<?= $version ?>"></script>
+    <script src="/application/scripts/HTW/counter.js?vers=<?= $version ?>"></script>
+    <script src="/application/scripts/HTW/map.js?vers=<?= $version ?>"></script>
   </head>
 
   <body <?= $corp_microdata ?>>

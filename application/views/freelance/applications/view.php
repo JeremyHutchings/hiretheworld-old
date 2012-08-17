@@ -8,6 +8,7 @@
     $hired = ($application->is('hired') or $application->is('completed') or $application->is('finalized'));
     $withdrawn = $application->is('withdrawn') || $application->is('invitation_declined');
     $rejected = $application->is('rejected');
+    $htw_fee = $assignment->feeRateNow();
 
     if ( isset($employer_terms) && strtotime($freelancer_terms->date) < strtotime($employer_terms->date) )
     {
@@ -222,6 +223,10 @@
             <div class="term">
               <div class="term-title">Budget:</div>
               <div class="term-value"><?= money($latest_terms->bid(), false) ?></div>
+            </div>
+            <div class="term">
+              <div class="term-title">- <?= $htw_fee * 100 ?>% HiretheWorld fee:</div>
+              <div class="term-value"><?= money($latest_terms->bid() * (1 - $htw_fee), false) ?> (Freelancer)</div>
             </div>
           <? endif ?>
         </div>

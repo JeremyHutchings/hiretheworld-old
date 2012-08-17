@@ -123,6 +123,22 @@
     <? // HTW JavaScript variables scope ?>
     <script type="text/javascript">
       var HTW = <?= (isset($this->jsData))?json_encode($this->jsData):"{}" ?>;
+      <? if(!empty($campaign)): ?>
+        $('a[href]').attr('href', function(index, href) {
+
+          if(href.match(/\bhiretheworld\.com\b/) == null)
+            return href; 
+
+          var param = "c=" + '<?=$campaign ?>';
+
+          if (href.charAt(href.length - 1) === '?') //Very unlikely
+              return href + param;
+          else if (href.indexOf('?') > 0)
+              return href + '&' + param;
+          else
+              return href + '?' + param;
+        });
+      <? endif ?>
     </script>
     <? include('analytics/body_bottom.php');?>
   </body>

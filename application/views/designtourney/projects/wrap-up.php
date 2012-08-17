@@ -223,6 +223,11 @@
                       <a href="<?= $projectWinner->entry()->contract()->link() ?>">Download Contract</a>
                     </div>
                     <div class="span-22 align-right prepend-top last">
+                      <a href="<?= profileLink($projectWinner->entry()->designer(), '#hire-me') ?>" class="action">
+                        Hire <?= $projectWinner->entry()->designer()->_html->displayName() ?> For More Work!
+                      </a>
+                      <br />
+                      <br />
                       <a href="<?= site_url('designtourney/projects/new') ?>" class="action">
                         Start a New Contest
                       </a>
@@ -306,7 +311,7 @@
                       Did you know that HiretheWorld makes it easy to hire your designers for ongoing work? Our hiring tools, like our escrow system, are 100% free to use.
                       <?= zenhelp(false, 'No fees for employers, ever. HiretheWorld makes money by charging our community of freelancers a small fee for using our site and having access to our job board. If you\'d like to learn more about hiring individual workers, click <a target="_blank" href="' . site_url('how-it-works/projects-employers') . '">here</a>.') ?>
                     <? else: ?>
-                      Remember, any payment for ongoing or maintenance work should be handled through HiretheWorld. Using our escrow service will help keep you secure and help us find more clients for you. It's also an important part of our <a target='_blank' href='<?= site_url('https://hiretheworld.zendesk.com/entries/20247661-contractor-code-of-conduct') ?>' rel='guidelines'>user guidelines</a>.
+                        Remember, any payment for ongoing or maintenance work should be handled through HiretheWorld. Using our escrow service will help keep you secure and help us find more clients for you. It's also an important part of our <a target="_blank" href="https://hiretheworld.zendesk.com/entries/20247661-contractor-code-of-conduct" rel="guidelines">user guidelines</a>.
                     <? endif ?>
                   </div>
                 </div>

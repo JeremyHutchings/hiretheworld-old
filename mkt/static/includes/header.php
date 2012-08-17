@@ -39,7 +39,7 @@
         <a href="<?= site_url('graphic-design/examples/all') ?>">Design Gallery</a>
       </div>
       <div class="menu">
-        <a href="<?= site_url('pricing') ?>">Pricing</a>
+        <a href="<?= site_url('designtourney/projects/new/') ?>">Pricing</a>
       </div>
     </div>
     <div class="right signed-out">

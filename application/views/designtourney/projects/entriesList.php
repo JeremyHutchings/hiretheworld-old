@@ -7,7 +7,7 @@
       )
     ): ?>
     <?= form_label('Sort by:', 'ordering') ?>
-    <?= form_dropdown('ordering', array('rating'=>'Rating', 'number'=>'Submission #', 'newest'=>'Newest', 'feedback'=>'Feedback'), $order) ?>
+    <?= form_dropdown('ordering', array('rating'=>'Rating', 'number'=>'Submission #', 'newest'=>'Newest', 'feedback'=>'Feedback', 'dj'=>'Design Jury Rating'), $order) ?>
   <? endif ?>
 </div>
 <div class="pagination right">

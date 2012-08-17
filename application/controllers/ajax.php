@@ -568,6 +568,13 @@ Email='.$this->auth_user->email_address;
     }
   }
 
+  public function designCount() 
+  {
+    $data['count'] = $this->db->select('count(*) AS count', false)->get('dt_entries')->row()->count;
+    $data['data'] = json_encode($data);
+    $this->load->view('ajax-response', $data);
+  }
+
   public function commentsRedirect($user_id, $system_project_id, $min_comment_id, $max_comment_id)
   {
     $data = array(

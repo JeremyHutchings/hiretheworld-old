@@ -30,6 +30,13 @@
     // blank anchor tag.  Otherwise, provide the link to their
     // profile.
 
+    if (is_numeric($user))
+    {
+      $userobj = $ci->load->model_temp('htw_user');
+      $userobj->read($user);
+      $user = $userobj;
+    }
+
     if ($user->isPrivate() && ($user->id != $ci->auth_user->id) && !$ci->auth_user->loggedIn())
     {
       return site_url('profile/privateProfile');
