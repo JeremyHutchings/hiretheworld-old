@@ -59,6 +59,13 @@
       <? else: ?>
         <?= form_hidden('step', 1) ?>
       <? endif ?>
+
+      <? if( $this->input->get('coupon') ): ?>
+        <?= form_hidden('coupon', $this->input->get('coupon')) ?>
+      <? else: ?>
+        <?= form_hidden('coupon', $this->input->cookie('project-coupon')) ?>
+      <? endif ?>
+
     </form>
     <? if( !$this->auth_user->loggedIn() ): ?>
       <form id="new-user-form" action="<?= site_url('ajax/autoRegister') ?>" method="post" />

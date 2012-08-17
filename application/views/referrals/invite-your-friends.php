@@ -234,28 +234,28 @@
   <? //IF NOT LOGGED IN ?>
   <? else: ?>
   <div id="mkt-how-it-works" class="bottom">
-    <div class="span-5 mkt-how frame border">
+    <div id="hiw-1" class="span-5 mkt-how frame border">
       <h2 class="box-number">1</h2>
       <div class="bottom-box">
         <h3>Sign up on HiretheWorld.com</h3>
       </div>
     </div>
     <div class="arrow-right left">&nbsp;</div>
-    <div class="span-5 mkt-how frame border">
+    <div id="hiw-2" class="span-5 mkt-how frame border">
       <h2 class="box-number">2</h2>
       <div class="bottom-box">
         <h3>Select your method of Advertising</h3>
       </div>
     </div>
     <div class="arrow-right left">&nbsp;</div>
-    <div class="span-5 mkt-how frame border">
+    <div id="hiw-3" class="span-5 mkt-how frame border">
       <h2 class="box-number">3</h2>
       <div class="bottom-box">
         <h3>Use this method to invite people to our site.</h3>
       </div>
     </div>
     <div class="arrow-right left">&nbsp;</div>
-      <div class="span-5 mkt-how frame border last">
+      <div id="hiw-4" class="span-5 mkt-how frame border last">
       <h2 class="box-number">4</h2>
       <div class="bottom-box large-text">
         <h3>Earn cash!</h3>

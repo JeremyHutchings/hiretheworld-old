@@ -974,6 +974,16 @@ $(function()
     $(this).closest('form').submit();
   });
 
+  if ($('input[name="coupon"]').val() != '')
+  {
+    setTimeout(function()
+    {
+      $('#add-promo-code').click();
+      $('input[name="promo_code"]').val($('input[name=coupon]').val()).change();
+      $('#ok-promo').click();
+    }, 1000);
+  }
+
   $('#contest-details input:not(.nosave), #create-brief input[type="text"]:not(.nosave), #create-brief textarea:not(.nosave), #create-brief input[type="checkbox"]:not(.nosave)').live('change', function(ev) {
     saveBrief();
   });

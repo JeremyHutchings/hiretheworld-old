@@ -1135,6 +1135,11 @@ class Projects extends CI_Controller {
 
     $this->checkDeleted();
 
+    if ( $this->input->cookie('project-coupon') )
+    {
+      $this->input->set_cookie('project-coupon', '0', '1');
+    }
+
     // If an auth_user exists, then make sure to save the owner for that
     // project. Then clear the project_id in the session and also the cookie.
     if( $this->auth_user->loggedIn() )
@@ -2242,6 +2247,12 @@ class Projects extends CI_Controller {
 */
     if( $step == 2 )
     {
+      if( $this->input->get('coupon') )
+      {
+        $this->session->set_usermsg(2, 'Success!  Your coupon code has been activated!');
+        $this->input->set_cookie('project-coupon', $this->input->get('coupon'), '3600');
+      }
+
       $data['mandatoryQuestions'] = $this->project->questions('mandatory');
       $data['optionalQuestions'] = $this->project->questions('optional');
       $data['sliderQuestions'] = $this->project->questions( false, 'slider' );

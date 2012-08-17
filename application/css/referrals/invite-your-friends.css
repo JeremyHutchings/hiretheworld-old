@@ -529,3 +529,34 @@
   color: #000;
   font-weight: bold;
 }
+
+#invite-friends #hiw-1
+{
+  background-image: url("/application/images/sign_up-icon.png");
+  background-repeat: no-repeat;
+  background-position-x: 33px;
+  background-position-y: 10px;
+}
+
+#invite-friends #hiw-2
+{
+  background-image: url("/application/images/choice-icon.png");
+  background-repeat: no-repeat;
+  background-position-x: 30px;
+}
+
+#invite-friends #hiw-3
+{
+  background-image: url("/application/images/invite_friend-icon.png");
+  background-repeat: no-repeat;
+  background-position-x: 25px;
+  background-position-y: 8px;
+}
+
+#invite-friends #hiw-4
+{
+  background-image: url("/application/images/earn_cash-icon.png");
+  background-repeat: no-repeat;
+  background-position-x: 31px;
+  background-position-y: 16px;
+}
