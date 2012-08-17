@@ -34,6 +34,8 @@ class Landing_pages extends CI_Controller {
     $page_data['page_config'] = json_decode($page->published_page_config, true);
     $page_data['page_text'] = json_decode($page->published_page_text, true);
 
+    $campaign = $this->input->get('c');
+    $data['campaign'] = empty($campaign) ? '' : str_replace(array('\'', '"'), '', $campaign);
     $data['page_name'] = $page->name;
     $data['page_layout'] = $page->published_layout;
     $data['page_url'] = $page->url;

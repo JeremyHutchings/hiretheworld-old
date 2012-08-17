@@ -23,7 +23,7 @@ class Home extends CI_Controller {
     $data['assets'] = get_assets('home/howItWorks');
     if ($section == 'design')
     {
-      redirect('graphic-design', 301);
+      redirect('how-it-works/contests-employers', 301);
       return; // patch to new mkt page
 
       $data['page_title'] = 'How Design Contests Work';

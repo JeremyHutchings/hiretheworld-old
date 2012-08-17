@@ -22,8 +22,8 @@
 .expander:after {
   content: " ";
   position: absolute;
-  top: 32px;
-  left: 136px;
+  top: 19px;
+  left: 129px;
   width: 11px;
   height: 6px;
   background: transparent url('/application/images/nav-arrow-up-white.png') no-repeat 100%;
@@ -32,8 +32,8 @@
 .expander.closed:after {
   content: " ";
   position: absolute;
-  top: 32px;
-  left: 136px;
+  top: 19px;
+  left: 129px;
   width: 11px;
   height: 6px;
   background: transparent url('/application/images/nav-arrow-down-white.png') no-repeat 100%;
@@ -44,7 +44,6 @@
 }
 
 #tabs.buttons {
-  padding: 1.2em;
   margin-bottom: -2px;
 }
 
@@ -76,9 +75,6 @@
   padding-right: 30px;
 }
 
-#contest-button, #entry-button, #rate-button, #upgrade-button, #wrap-button {
-  padding: 6px 0px 5px 6px;
-}
 #contest-button a, #entry-button a, #rate-button a, #upgrade-button a, #wrap-button a{
   padding: 0.4em 1em;
 }
@@ -88,7 +84,4 @@
 #contest-button {
   position: relative;
   left: -12px;
-}
-#button-controls {
-  padding: 8px;
 }
