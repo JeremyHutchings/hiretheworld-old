@@ -749,18 +749,33 @@ class Projects extends CI_Controller {
         $this->load->library('pagination');
         $config['per_page'] = 1;
         $config['uri_segment'] = 6;
-        if( $this->project->winnersSelected() )
+        if ($this->input->get('desid'))
         {
-          $config['total_rows'] = ceil($this->project->numberOfEntries($filter, $conditions) / 12);
+          if( $this->project->winnersSelected() )
+          {
+            $config['total_rows'] = ceil($this->project->numberOfEntries($filter, array_merge($conditions, array('dt_entries.designer_id' => $this->input->get('desid'))), id ) / 12);
+          }
+          else
+          {
+            $config['total_rows'] = ceil($this->project->numberOfEntries($filter, array_merge($conditions, array('dt_entries.designer_id' => $this->input->get('desid')))) / entry::$_PER_PAGE);
+          }
         }
         else
         {
-          $config['total_rows'] = ceil($this->project->numberOfEntries($filter, $conditions) / entry::$_PER_PAGE);
+          if( $this->project->winnersSelected() )
+          {
+            $config['total_rows'] = ceil($this->project->numberOfEntries($filter, $conditions) / 12);
+          }
+          else
+          {
+            $config['total_rows'] = ceil($this->project->numberOfEntries($filter, $conditions) / entry::$_PER_PAGE);
+          }
         }
         $config['base_url'] = createProjectURL($this->project).$filter;
         $this->pagination->initialize($config);
 
         $this->load->model('comment', 'comment', true);
+        $this->load->model('htw_user', 'designer', true);
         $this->load->model('dt_user', 'author', true);
         $this->load->model('country', 'country', true);
         $this->load->model('entry', 'entry', true);
@@ -784,6 +799,13 @@ class Projects extends CI_Controller {
         $data['project'] = $this->project;
         $data['fileObj'] = $this->file;
         $data['page_number'] = $page_number;
+        if ($this->input->get('desid'))
+        {
+          $this->designer->read($this->input->get('desid'));
+          $data['user_id'] = $this->input->get('desid');
+          $data['user_name'] = $this->designer->displayName(false);
+        }
+        $data['user_id'] = ($this->input->get('desid')) ? $this->input->get('desid') : null;
         $data['filter'] = $filter;
         $data['order'] = $this->input->get('order') ? $this->input->get('order') : 'rating';
         $data['rating'] = $rating;
@@ -791,6 +813,8 @@ class Projects extends CI_Controller {
           $data['page'] = 'brief';
         elseif( $rating )
           $data['page'] = 'rating';
+        elseif( $this->input->get('desid') )
+          $data['page'] = 'designer';
         else
           $data['page'] = 'view';
 /*        $data['content_file'] = 'projects/entriesList';*/
