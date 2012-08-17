@@ -15,8 +15,10 @@
   // Is set here in head_top & is used by all the other analytics includes.
   $output_analytics     = ($_SERVER['REMOTE_ADDR'] != '24.84.201.210' && ENVIRONMENT == 'production' );
   $output_analytics_dev = ($_SERVER['REMOTE_ADDR']  = '24.84.201.210' && ENVIRONMENT == 'development' );
+
   // debug
-  // $output_analytics = true;
+  $output_analytics = true;
+  $output_analytics_dev = false;
   // echo $assets['site'];
   // echo $assets['path'];
   // echo $_SERVER['SERVER_NAME'];
@@ -73,10 +75,13 @@
 
   if ($output_analytics) {
     // Output any conversion codes or events set by controllers
-    $head_top_code = $this->session->flashdata('head_top_code');
-    if ($head_top_code) {
-      echo $head_top_code;
-    }
+    //
+    // These can either be same-request, in which case they should be set using the $head_top_code variable,
+    // or they can be set using flashdata, if you need the data to surivive a redirect
+
+    $flash_head_top_code = $this->session->flashdata('head_top_code');
+    if (isset($assets['head_top_code']) && !empty($assets['head_top_code'])) { echo $assets['head_top_code']; }
+    if (isset($flash_head_top_code) && $flash_head_top_code) { echo $flash_head_top_code; }
 
     // Output the default head top code which is output on every page
     // Output default KISSMetrics
