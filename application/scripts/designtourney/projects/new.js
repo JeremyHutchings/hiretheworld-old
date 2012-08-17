@@ -45,7 +45,6 @@ function registerUser( new_location ) {
 }
 
 function saveBrief( closeModal, onsuccess ) {
-  registerUser();
   if($('#brief-form #ajax-saving').length > 0)
   {
     queuedSave = true;
@@ -633,7 +632,7 @@ $(function()
     ev.preventDefault();
     var content = $('#save-content').html();
     $.fallr('show', { content: content } );
-    saveBrief();
+    saveBrief( true, new function() { registerUser() } );
   });
 
  $('input[name="attachment"], input[name="promo_code"], input[name="name"], textarea[name="public_description"]').live('change', function(ev) {
@@ -899,7 +898,7 @@ $(function()
     if( $('#brief-form').valid() ) {
       //save the brief, and then execute the code inside
       $('#ajax-loader').modal({close: false ,containerCss: { maxHeight: 50, maxWidth: 50}});
-      saveBrief( true, new function() { window.location.href = $('#tab3').attr('href') } );
+      saveBrief( true, new function() { registerUser($('#tab3').attr('href')) } );
     }
   });
 

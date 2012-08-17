@@ -34,6 +34,8 @@
   <? elseif( $page == 'rating' ): ?>
     <input type="hidden" id="uri" value="entries/rate/<?= $project->id ?>" />
     <?= form_hidden('owner_is_rating', '1') ?>
+  <? elseif( $page == 'designer' ): ?>
+    <input type="hidden" name="designer_id" value="<?= $user_id ?>" />
   <? endif ?>
 
   <? // PROJECT MICRODATA  ?>
@@ -60,7 +62,11 @@
   <? // TITLE ?>
   <div id="page-title" class="container span-24">
     <!-- <a href="<?= $_SERVER['HTTP_REFERER'] ?>">&lt;&nbsp;Back</a> -->
-    <h1 itemprop="name"><?= $project->_html->name ?></h1>
+    <? if ($page == 'designer'): ?>
+      <h1 itemprop="name"><?= $user_name."'s entries for ".$project->_html->name ?></h1>
+    <? else: ?>
+      <h1 itemprop="name"><?= $project->_html->name ?></h1>
+    <? endif ?>
     <div class = "span-16">Held by:
     <span itemprop="performers" itemscope="itemscope" itemType="http://schema.org/Person">
       <a itemprop="url" rel="author" href="<?= profileLink($project->owner()) ?>">
@@ -73,7 +79,7 @@
   </div>
   <? // Show project status bar and toolbar only for contest owners, contest winners and for open projects ?>
   <? // For other users on closed projects show marketing banner ?>
-  <? if( $project->winnersSelected() and !$this->auth_user->owns($project) and !$this->auth_user->wins($project) ): ?>
+  <? if( $project->winnersSelected() and !$this->auth_user->owns($project) and !$this->auth_user->wins($project) and $page != 'entries' ): ?>
   <?  $this->load->view('projects/mkt_banner') ?>
   <? else: ?>
 
@@ -254,6 +260,32 @@
           <td class = "last-child"></td>
         </tr>
       </tbody>
+      <? if ($page == 'entries'): ?>
+      <tfoot>
+        <tr>
+          <td colspan="4" class="info-bar">
+            <div id="dsubmit">
+              <meta itemprop="interactionCount" content="UserLikes:<?= $entry->numberOfVotes() ?>" />
+              <ul class="list-items left">
+                <li class="rating">
+                  <? for ( $k = 1; $k <= 5; $k++ ): ?>
+                    <?= form_radio('rating_'.$entry->id, $k, $entry->rating == $k, 'class="star" disabled="disabled"') ?>
+                  <? endfor ?>
+                </li>
+              </ul>
+            </div>
+            <div id="date">
+              <?
+              $this->load->helper('date');
+              $utc = convertLocaltoUTCString($entry->date, 'Y-m-d H:i:s', true);
+              $local = convertUTCtoLocalString($utc, 'Y-m-d H:i:s', false);
+              ?>
+              Entry Submitted on: <b><?= date("F j, Y  g:i a", strtotime($local)) ?></b>
+            </div>
+          </td>
+        </tr>
+      </tfoot>
+    <? endif ?>
     </table>
   </div>
   <? endif ?>
