@@ -1,151 +1,236 @@
+var userProfileCache = new Array();
+var entryCache = new Array();
 
 // Return true so we aren't removed from the list of handlers
 function receiveMessageHandler(message)
 {
-  var base_url = $('#base_url').val();
-  var commentID;
-  // Deleting comments
-  $(message).find("delete").each(function(key, obj)
+  try
+  {
+    var base_url = $('#base_url').val();
+    var commentID;
+    // Deleting comments
+    $(message).find("delete").each(function(key, obj)
+      {
+        commentID = $(obj).text();
+        $('#comment_'+commentID).remove();
+      });
+
+    // Nothing to show
+    if(($(message).find('body').text() == null || $(message).find('body').text() == '') && $(message).find("file").length == 0)
     {
-      commentID = $(obj).text();
-      $('#comment_'+commentID).remove();
-    });
+      return true;
+    }
 
-  // Nothing to show
-  if(($(message).find('body').text() == null || $(message).find('body').text() == '') && $(message).find("file").length == 0)
-  {
-    return true;
-  }
+    var from = $(message).attr('from');
+    var matches =/([-\d]+)@[^\/]+\/(.*)/.exec(from);
+    if(matches.length == 0)
+    {
+      return true;
+    }
+    var freelancer = matches[1].split("-");
+    if(freelancer.length > 2)
+    {
+     freelancer = freelancer[2];
+    }
+    else
+    {
+      freelancer = null;
+    }
+    var user = matches[2];
+    var time = $(message).find('time').text();
+    var body = $(message).find('body').text();
+    commentID = $(message).find('commentID').text();
 
-  var from = $(message).attr('from');
-  var matches =/([-\d]+)@[^\/]+\/(.*)/.exec(from);
-  if(matches.length == 0)
-  {
-    return true;
-  }
-  var freelancer = matches[1].split("-");
-  if(freelancer.length > 2)
-  {
-   freelancer = freelancer[2];
-  }
-  else
-  {
-    freelancer = null;
-  }
-  var user = matches[2];
-  var time = $(message).find('time').text();
-  var body = $(message).find('body').text();
-  commentID = $(message).find('commentID').text();
+    var displayName = $(message).find('user_display_name').text();
+    var classes = new Array();
+    var user_highlight_text = "";
+    
+    if($(message).find('employer').length > 0)
+    {
+      classes.push("employer");
+      user_highlight_text = "CONTEST HOLDER";
+    }
+    
+    if($(message).find('freelancer').length > 0)
+    {
+      classes.push("contractor");
+    } 
+    
+    if($(message).find('admin').length > 0)
+    {
+      classes.push("admin");
+      displayName = displayName+' (Administrator)';
+      user_highlight_text = "ADMIN";
+    }
 
-  var displayName = $(message).find('user_display_name').text();
-  var classes = new Array();
-  var user_highlight_text = "";
-  
-  if($(message).find('employer').length > 0)
-  {
-    classes.push("employer");
-    user_highlight_text = "CONTEST HOLDER";
-  }
-  
-  if($(message).find('freelancer').length > 0)
-  {
-    classes.push("contractor");
-  } 
-  
-  if($(message).find('admin').length > 0)
-  {
-    classes.push("admin");
-    displayName = displayName+' (Administrator)';
-    user_highlight_text = "ADMIN";
-  }
+    if(user == $('input#username').val())
+    {
+      classes.push("owner");
+      displayName = 'You';
+      user_highlight_text = "YOU";
+    }
 
-  if(user == $('input#username').val())
-  {
-    classes.push("owner");
-    displayName = 'You';
-    user_highlight_text = "YOU";
-  }
-
-  var files = new Array();
-  $(message).find("file").each(function(key, file)
-  {
-    file = $(file);
-    var link = file.text();
-    var filename = file.attr('filename');
-    files.push('<a href="'+link+'" title="Download '+filename+'" id="comment-file" class="icon-download" target="_blank">Download '+filename+'</a>');
-  });
-
-  var commentDiv = 
-    '<div class="comment append-bottom" id="comment_'+commentID+'">'+
-      '<div class="comment-avatar">'+
-        '<a rel="author" href="'+base_url+'profile/'+user+'/">'+
-          '<img src="'+base_url+'ajax/avatar/'+user+'/" alt="Avatar of '+displayName+'">'+
-        '</a>'+
-      '</div>'+
-      '<div class="last box '+classes.join(' ')+'">'+
-        '<div class="comment-header">'+
-          '<a class="author" rel="author" href="'+base_url+'profile/'+user+'/">'+displayName+'</a>'+
-          ' <span>'+user_highlight_text+'</span>'+ // The space at the beginning is important. It seperates the a border from the span border
-          '<p class="comment-time">'+
-            time+
-          '</p>';
-  if($('input#auth-is-admin').val() == '1' || user == $('input#username').val())
-  {
-    commentDiv += 
-          '<div class="span-2 right last">'+
-            '<a class="icon-delete" href="#" title="delete">Delete</a>'+
-          '</div>';
-  }
-  commentDiv += 
-        '</div>'+
-        '<hr>'+
-        '<div>'+
-          body+
-        '</div>'+
-        files.join('<hr class="space spacer"/>')+
-      '</div>'+
-    '</div>';
-
-  var comments = $('input[name="freelancer_id"][value="'+freelancer+'"]').parents('form.message-box').siblings('.comments');  
-  if(comments.length != 0)
-  {
-    // Freelance (interview/workroom)
-    comments.find('.comment-thread').append(commentDiv);
-    comments.find('.comment-thread').children('b').remove();
-    comments.find('.comment-thread').scrollToEnd();
-  }
-  else if($('.contest .comments').length != 0)
-  {
-    // Contest
-    comments = $('.contest .comments');
-    comments.find('.comment-thread').prepend(commentDiv);
-  }
-  else if($('#files').length != 0)
-  {
+    var files = new Array();
     $(message).find("file").each(function(key, file)
     {
       file = $(file);
       var link = file.text();
       var filename = file.attr('filename');
-      var fileDiv = 
-      '<tr>'+
-        '<td class="t-user">'+
-          user+
-        '</td>'+
-        '<td class="t-date date">'+
-          time+
-        '</td>'+
-        '<td class="t-file">'+
-          '<a href="'+link+'" title="Download '+filename+'" id="comment-file" class="icon-file-generic" target="_blank">'+
-            filename+
-          '</a>'+
-        '</td>'+
-      '</tr>';
-      $('#files').find('tbody').append(fileDiv);
+      files.push('<a href="'+link+'" title="Download '+filename+'" id="comment-file" class="icon-download" target="_blank">Download '+filename+'</a>');
     });
-  }
 
-  return true;
+    var commentDiv = 
+      '<div class="comment append-bottom" id="comment_'+commentID+'">'+
+        '<div class="comment-avatar">'+
+          '<a rel="author" href="'+base_url+'profile/'+user+'/">'+
+            '<img src="'+base_url+'ajax/avatar/'+user+'/" alt="Avatar of '+displayName+'">'+
+          '</a>'+
+        '</div>'+
+        '<div class="last box '+classes.join(' ')+'">'+
+          '<div class="comment-header">'+
+            '<a class="author" rel="author" href="'+base_url+'profile/'+user+'/">'+displayName+'</a>'+
+            ' <span>'+user_highlight_text+'</span>'+ // The space at the beginning is important. It seperates the a border from the span border
+            '<p class="comment-time">'+
+              time+
+            '</p>';
+    if($('input#auth-is-admin').val() == '1' || user == $('input#username').val())
+    {
+      commentDiv += 
+            '<div class="span-2 right last">'+
+              '<a class="icon-delete" href="#" title="delete">Delete</a>'+
+            '</div>';
+    }
+    commentDiv += 
+          '</div>'+
+          '<hr>'+
+          '<div>'+
+            body+
+          '</div>'+
+          files.join('<hr class="space spacer"/>')+
+        '</div>'+
+      '</div>';
+
+    var comments = $('input[name="freelancer_id"][value="'+freelancer+'"]').parents('form.message-box').siblings('.comments');  
+    if(comments.length != 0)
+    {
+      // Freelance (interview/workroom)
+      commentDiv = $(commentDiv).appendTo(comments.find('.comment-thread'));
+      comments.find('.comment-thread').children('b').remove();
+      comments.find('.comment-thread').scrollToEnd();
+    }
+    else if($('.contest .comments').length != 0)
+    {
+      // Contest
+      comments = $('.contest .comments');
+      commentDiv = $(commentDiv).prependTo(comments.find('.comment-thread'));
+    }
+    else if($('#files').length != 0)
+    {
+      $(message).find("file").each(function(key, file)
+      {
+        file = $(file);
+        var link = file.text();
+        var filename = file.attr('filename');
+        var fileDiv = 
+        '<tr>'+
+          '<td class="t-user">'+
+            user+
+          '</td>'+
+          '<td class="t-date date">'+
+            time+
+          '</td>'+
+          '<td class="t-file">'+
+            '<a href="'+link+'" title="Download '+filename+'" id="comment-file" class="icon-file-generic" target="_blank">'+
+              filename+
+            '</a>'+
+          '</td>'+
+        '</tr>';
+        $('#files').find('tbody').append(fileDiv);
+      });
+    }
+
+    linkReplace(commentDiv);
+  }
+  finally
+  {
+    return true;
+  }
+}
+
+function linkReplace(element)
+{
+  // Usernames
+  var usernames = /\@\S+/.exec(element.html())
+  $.each(usernames, function(u)
+  {
+    var username = usernames[u];
+
+    if(username in userProfileCache)
+    {
+      if(userProfileCache[username] != null)
+      {
+        element.html(element.html().replace(username, userProfileCache[username]));
+      }
+    }
+    else
+    {
+      userProfileCache[username] = null;
+      $.get($('#base_url').val()+"ajax/userProfileLink/"+username.substr(1)+"/", null, function(data)
+      {
+        if(typeof data.html == 'undefined')
+        {
+          if(userProfileCache[username] == null)
+          {
+            userProfileCache.splice(username, 1);
+          }
+          return;
+        }
+
+        userProfileCache[username] = data.html;
+        element.html(element.html().replace(username, userProfileCache[username]));
+      }, 'json');
+    }
+  });
+
+  // Contest Entries
+  var entries = /#\d+/.exec(element.html())
+  $.each(entries, function(e)
+  {
+    var entry = entries[e];
+
+    if(entry in entryCache)
+    {
+      if(entryCache[entry] != null)
+      {
+        element.html(element.html().replace(entry, entryCache[entry]));
+      }
+    }
+    else
+    {
+      entryCache[entry] = null;
+      $.get($('#base_url').val()+"ajax/contestEntry/"+$('#username').val()+"/"+$('input[name="system_project_id"]').val()+"/"+entry.substr(1)+"/", null, function(data)
+      {
+        if(typeof data.html == 'undefined' && data.html != '')
+        {
+          if(entryCache[entry] == null)
+          {
+            entryCache.splice(entry, 1);
+          }
+          return;
+        }
+
+        entryCache[entry] = data.html;
+        element.html(element.html().replace(entry, entryCache[entry]));
+        
+        $('.tooltip-comment').each(function()
+        {
+          $(this).qtip("destroy");
+          $(this).qtip({ content: $(this).next('.hidden').html(), position: { my: 'bottom center', at: 'top center', adjust: { method: "flip flip" }, viewport: $(window) }, style: { classes: 'ui-tooltip-light ui-tooltip-rounded' } });
+        });
+
+      }, 'json');
+    }
+  });
 }
 
 $(function() 

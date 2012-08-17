@@ -379,7 +379,7 @@ function correct_url($address)
  * @param string $comment , array $entries
  * @return string $comment
  */
-function entry_urls($comment, $entries)
+function entries_urls($comment, $entries)
 {
   $ci = &get_instance();
   $entryObject = $ci->load->model_temp('entry', true);
@@ -387,17 +387,29 @@ function entry_urls($comment, $entries)
   foreach( $entries as $entry )
   {
     $entry = $entryObject->load($entry);
-    $rel = $entry->file()->thumb();
-    $rel_small = $entry->file()->thumb('small_thumb_bucket');
-
     if($ci->auth_user->canView($entry))
     {
-      $comment = preg_replace("/#".$entry->number."/", "<a class='tooltip-comment' href=".createEntryURL($entry).">#".$entry->number."</a> <div class='hidden'> <img src='$rel'' alt='#$entry->number' /> </div>" , $comment);
+      $comment = preg_replace("/#".$entry->number."/", entry_urls($entry, $ci->auth_user), $comment);
     }
   }
 
   return $comment;
 }
+
+function entry_urls($entry, $user)
+{
+  $ci = &get_instance();
+  $entryObject = $ci->load->model_temp('entry', true);
+
+  if($user instanceof DT_User && $user->canView($entry))
+  {
+    $rel = $entry->file()->thumb();
+    return '<a class="tooltip-comment" href="'.createEntryURL($entry).'">#'.$entry->number.'</a> <div class="hidden"> <img src="'.$rel.'" alt="#'.$entry->number.'" /> </div>';
+  }
+
+  return "#".$entry->number;
+}
+
 
 /**
  * Searches a comment for any string (username), and uses the passed in array of user objects to automatically turn it into a link to the user profile

@@ -52,7 +52,7 @@
       {
         $entry_numbers = $comment->entry_numbers();
         $entries = $project->getEntryByNumber($entry_numbers);
-        $body = entry_urls($body, $entries);
+        $body = entries_urls($body, $entries);
       }
 
       // Link to @username to user's profile

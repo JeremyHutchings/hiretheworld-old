@@ -568,19 +568,6 @@ Email='.$this->auth_user->email_address;
     }
   }
 
-  public function avatar($user)
-  {
-    if(is_numeric($user))
-    {
-      $this->htw_user->read($user);
-    }
-    else
-    {
-      $this->htw_user->readFromUsername($user);
-    }
-    redirect($this->htw_user->avatar());
-  }
-
   public function commentsRedirect($user_id, $system_project_id, $min_comment_id, $max_comment_id)
   {
     $data = array(
@@ -630,6 +617,61 @@ Email='.$this->auth_user->email_address;
       }
       
     }
+  }
+
+  public function avatar($user)
+  {
+    if(is_numeric($user))
+    {
+      $this->htw_user->read($user);
+    }
+    else
+    {
+      $this->htw_user->readFromUsername($user);
+    }
+    redirect($this->htw_user->avatar());
+  }
+
+  public function userProfileLink($user)
+  {
+    $this->htw_user->readFromUsername($user);
+    $data = array();
+    if($this->htw_user->exists())
+    {
+      $data['html'] = '<a href="'.site_url('profile/'.$this->htw_user->user_name).'">@'.$user.'</a>';
+    }
+    else
+    {
+      $data['html'] = '@'.$user;
+    }
+
+    $this->load->view('ajax-response', array('data' => json_encode($data)));
+  }
+
+  public function contestEntry($user, $contest, $entry_number)
+  {
+    $this->load->model(array('dt_user', 'systemproject', 'entry'));
+
+    $this->systemproject->read($contest);
+    $project = $this->systemproject->project_factory();
+
+    $data = array();
+    $this->dt_user->readFromUsername($user);
+
+    if($this->dt_user->exists() && $project instanceof Project)
+    {
+      $entry = $project->getEntryByNumber(array($entry_number));
+      if(count($entry) > 0)
+      {
+        $this->entry->load($entry[0]);
+        if($this->entry->exists())
+        {
+          $data['html'] = entry_urls($this->entry, $this->dt_user);
+        }
+      }
+    }
+    
+    $this->load->view('ajax-response', array('data' => json_encode($data)));
   }
 }
 ?>
