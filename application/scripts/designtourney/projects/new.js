@@ -24,7 +24,9 @@ function registerUser( new_location ) {
         $.modal.close();
         registration_form.remove();
         if( data.response === true ) {
-          window.location.href = new_location;
+          if(typeof new_location !== 'undefined') {
+            window.location.href = new_location;
+          }
         }
         else {
           validator.showErrors({'email_address' : data.message});
@@ -36,7 +38,9 @@ function registerUser( new_location ) {
     });
   }
   else {
-    window.location.href = new_location;
+    if(typeof new_location !== 'undefined') {
+      window.location.href = new_location;
+    }
   }
 }
 
@@ -628,7 +632,7 @@ $(function()
     ev.preventDefault();
     var content = $('#save-content').html();
     $.fallr('show', { content: content } );
-    saveBrief();
+    saveBrief( true, new function() { registerUser() } );
   });
 
  $('input[name="attachment"], input[name="promo_code"], input[name="name"], textarea[name="public_description"]').live('change', function(ev) {

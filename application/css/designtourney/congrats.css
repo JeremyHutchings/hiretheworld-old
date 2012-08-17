@@ -141,54 +141,6 @@
   z-index: 10;
 }
 
-.congrats .project-image .badge.logo
-{
-  background: url('/application/images/pricing/logo_badge.png') no-repeat;
-}
-
-.congrats .project-image .badge.custom
-{
-  background: url('/application/images/pricing/custom_badge.png') no-repeat;
-}
-
-.congrats .project-image .badge.button-and-icon
-{
-  background: url('/application/images/pricing/icon_badge.png') no-repeat;
-}
-
-.congrats .project-image .badge.banner-ad,
-.congrats .project-image .badge.print
-{
-  background: url('/application/images/pricing/print_badge.png') no-repeat;
-}
-
-.congrats .project-image .badge.stationery,
-.congrats .project-image .badge.business_card
-{
-  background: url('/application/images/pricing/stationery_badge.png') no-repeat;
-}
-
-.congrats .project-image .badge.book-cover
-{
-  background: url('/application/images/pricing/bookcover_badge.png') no-repeat;
-}
-
-.congrats .project-image .badge.packaging
-{
-  background: url('/application/images/pricing/packaging_badge.png') no-repeat;
-}
-
-.congrats .project-image .badge.web-page
-{
-  background: url('/application/images/pricing/website_badge.png') no-repeat;
-}
-
-.congrats .project-image .badge.clothing
-{
-  background: url('/application/images/pricing/clothing_badge.png') no-repeat;
-}
-
-
 .congrats .project-image img
 {
   width: 180px;
