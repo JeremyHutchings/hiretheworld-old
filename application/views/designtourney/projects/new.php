@@ -60,10 +60,13 @@
         <?= form_hidden('step', 1) ?>
       <? endif ?>
 
+      <? // FOR COUPON CODES ?>
       <? if( $this->input->get('coupon') ): ?>
         <?= form_hidden('coupon', $this->input->get('coupon')) ?>
-      <? else: ?>
+      <? elseif ( $this->input->cookie('project-coupon') ): ?>
         <?= form_hidden('coupon', $this->input->cookie('project-coupon')) ?>
+      <? else: ?>
+        <?= form_hidden('coupon', '') ?>
       <? endif ?>
 
     </form>

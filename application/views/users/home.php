@@ -645,7 +645,7 @@
           </div>
         <? else: ?>
           <div class="foot">
-            <div class="bluetext"><a href="<?= site_url('referrals/inviteYourFriends/') ?>" class="bluelink">Affiliate Details</a></div>
+            <div class="bluetext"><a href="<?= site_url('referrals/affiliate-program/') ?>" class="bluelink">Affiliate Details</a></div>
           </div>
         <? endif ?>
       </div>

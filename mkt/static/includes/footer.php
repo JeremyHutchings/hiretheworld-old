@@ -32,7 +32,7 @@
         <ul class="span-4">
           <li><a href="http://hiretheworld.zendesk.com" target="_blank">Help Center</a></li>
           <li><a href="<?= site_url('tools') ?>">Virtual Design Studio</a></li>
-          <li><a href="<?= site_url('referrals/affiliateProgram') ?>">Affiliate Program</a></li>
+          <li><a href="<?= site_url('referrals/affiliate-program') ?>">Affiliate Program</a></li>
           <li><a href="<?= site_url('contact-us') ?>">Contact Us</a></li>
         </ul>
         <ul class="span-4">

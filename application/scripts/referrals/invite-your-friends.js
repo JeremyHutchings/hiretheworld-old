@@ -369,6 +369,8 @@ $(function () {
     captureClicks(param, 'tw');
   });
 
+// Selecting the type of ad banner. 
+
   $('#ec-choose').click(function (ev){
     ev.preventDefault();
     ev.stopPropagation();

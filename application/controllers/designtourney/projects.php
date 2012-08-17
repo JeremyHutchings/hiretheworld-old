@@ -278,6 +278,14 @@ class Projects extends CI_Controller {
 
         $data['step'] = 2;
       }
+
+      if ( $this->input->cookie('project-coupon') )
+      {
+        $this->load->model('promocode', 'promoCode', true);
+        $this->promoCode->readByCode($this->input->cookie('project-coupon'));
+        $this->promoCode->register($this->auth_user, config_item('sites')->designtourney, $this->project);
+        $this->input->set_cookie('project-coupon', '0', '1');
+      }
     }
     elseif ($this->project->exists())
     {
@@ -1158,11 +1166,6 @@ class Projects extends CI_Controller {
     $this->project->read($id);
 
     $this->checkDeleted();
-
-    if ( $this->input->cookie('project-coupon') )
-    {
-      $this->input->set_cookie('project-coupon', '0', '1');
-    }
 
     // If an auth_user exists, then make sure to save the owner for that
     // project. Then clear the project_id in the session and also the cookie.
@@ -2263,6 +2266,12 @@ class Projects extends CI_Controller {
 
     $step = $this->input->get('step');
 
+    if( $this->input->get('coupon') )
+    {
+      $this->session->set_usermsg(2, 'Success!  Your coupon code has been activated!  Your discount will be applied at checkout.');
+      $this->input->set_cookie('project-coupon', $this->input->get('coupon'), '3600');
+    }
+
 // stopping ab test
  /*   if( $step == null || $step == 1 || $step == 2 ) {
       // Put the google conversion code in.
@@ -2271,12 +2280,6 @@ class Projects extends CI_Controller {
 */
     if( $step == 2 )
     {
-      if( $this->input->get('coupon') )
-      {
-        $this->session->set_usermsg(2, 'Success!  Your coupon code has been activated!');
-        $this->input->set_cookie('project-coupon', $this->input->get('coupon'), '3600');
-      }
-
       $data['mandatoryQuestions'] = $this->project->questions('mandatory');
       $data['optionalQuestions'] = $this->project->questions('optional');
       $data['sliderQuestions'] = $this->project->questions( false, 'slider' );
