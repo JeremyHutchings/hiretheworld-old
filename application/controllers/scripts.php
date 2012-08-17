@@ -281,7 +281,7 @@ class Scripts extends CI_Controller {
   {
     // invoice ids to cancel
     $invids = array(
-      3538, 3539
+      3098, 3085
     );
 
     if (empty($invids))
@@ -293,7 +293,22 @@ class Scripts extends CI_Controller {
     $this->load->model('invoice', 'invoice', true);
 
     // call Invoice::cancelByTransactionId to cancel
-    Invoice::cancelByInvoiceId($invids, true, false);
+    Invoice::cancelByInvoiceId($invids, false, false);
+  }
+
+  /**
+   * cancel a list of invoices
+   *
+   * manually populate elements inside $trxIds
+   */
+  function cancelByTransactionId()
+  {
+    $trx_ids = array(36367, 36447);
+
+    $this->load->model('ledger', 'ledger', true);
+    $this->load->model('invoice');
+    invoice::cancelByTransactionId($trx_ids);
+
   }
 
 }
