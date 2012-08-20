@@ -23,7 +23,7 @@
 .navbar .menu a {
   color: inherit;
   text-decoration: none;
-  padding: 8px 0 10px 14px;
+  padding: 8px 5px 10px 5px;
   border: 1px solid transparent;
 }
 
@@ -97,7 +97,7 @@
 }
 
 /* Signup link text shadow */
-.navbar a#signup {
+.navbar a.menu {
   text-shadow: -1px 1px 2px #000;
 }
 
@@ -134,7 +134,7 @@ a#login {color: #fff;}
 
 /* Specific properties on the profile menu arrow image */
 .navbar .menu img.nav-arrow {
-  padding-right: 11px;
+  padding-right: 8px;
 }
 
 /* Styles for the facebook login button */
