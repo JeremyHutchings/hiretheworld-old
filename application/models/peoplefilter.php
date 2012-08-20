@@ -116,7 +116,7 @@ class PeopleFilter extends BaseModel
       $query = array();
       foreach (explode(' ', str_replace('-', ' ', $this->search_term)) as $term) {
         $term = preg_replace('/\W/', '', $term);
-        $query[] = 'bp_search_terms.search_terms LIKE "%'.$term.'%"';
+        $query[] = '(bp_search_terms.search_terms LIKE "%'.$term.'%")';
       }
 
       if(!empty($query))

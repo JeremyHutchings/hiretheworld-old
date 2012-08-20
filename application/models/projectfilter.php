@@ -148,7 +148,7 @@ class ProjectFilter extends BaseModel
 
     if(!empty($this->search_term))
     {
-      $ci->db->where('projects.project_name LIKE "%'.preg_replace('/\W/', '', $this->search_term).'%"');
+      $ci->db->like('projects.project_name', preg_replace('/\W/', '', $this->search_term));
     }
 
   }
