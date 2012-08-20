@@ -110,6 +110,33 @@
   }
 
   /**
+   * handle promo codes in url
+   *
+   * Look for the promo codes in the url and set a cookie to hold that promo
+   * code for use in any upcoming project or contest.
+   */
+  function index_mkt_handle_promocodes()
+  {
+    $coupon_get_trigger = 'coupon';
+    $coupon_cookie_name = 'coupon';
+    $coupon_cookie_expire = 60 * 60;
+
+    // if there is data in the get, then conditionally set the coupon cookie.
+    if (isset($_GET[$coupon_get_trigger]))
+    {
+      $data = trim($_GET[$coupon_get_trigger]);
+      if (!empty($data))
+      {
+        setcookie($coupon_cookie_name, $data, time() + $coupon_cookie_expire, '/');
+
+        // This variable will be used inside the auth hook function checkCouponCode() to display a success message.
+        global $coupon_check;
+        $coupon_check = true;
+      }
+    }
+  }
+
+  /**
    * handle root document
    *
    * Return the name of the root file ($mkt_root) or the empty string if
@@ -429,6 +456,7 @@
   // Handle campaign cookies for both the marketing and application
   // pages.
   index_mkt_handle_campaign();
+  index_mkt_handle_promocodes();
 
   // Recall that $request_uri was set at the top of this file.
 

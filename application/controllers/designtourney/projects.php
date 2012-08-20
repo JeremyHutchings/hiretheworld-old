@@ -279,12 +279,12 @@ class Projects extends CI_Controller {
         $data['step'] = 2;
       }
 
-      if ( $this->input->cookie('project-coupon') )
+      if ( $this->input->cookie('coupon') )
       {
         $this->load->model('promocode', 'promoCode', true);
-        $this->promoCode->readByCode($this->input->cookie('project-coupon'));
+        $this->promoCode->readByCode($this->input->cookie('coupon'));
         $this->promoCode->register($this->auth_user, config_item('sites')->designtourney, $this->project);
-        $this->input->set_cookie('project-coupon', '0', '1');
+        $this->input->set_cookie('coupon', '0', '1');
       }
     }
     elseif ($this->project->exists())
@@ -2265,12 +2265,6 @@ class Projects extends CI_Controller {
     $data['page_description'] = 'Start a new design project. You can choose from a variety of categories such as logo design, website design, stationery design, T-shirt design and many more.';
 
     $step = $this->input->get('step');
-
-    if( $this->input->get('coupon') )
-    {
-      $this->session->set_usermsg(2, 'Success!  Your coupon code has been activated!  Your discount will be applied at checkout.');
-      $this->input->set_cookie('project-coupon', $this->input->get('coupon'), '3600');
-    }
 
 // stopping ab test
  /*   if( $step == null || $step == 1 || $step == 2 ) {
