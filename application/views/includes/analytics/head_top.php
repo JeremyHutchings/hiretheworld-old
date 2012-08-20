@@ -17,8 +17,8 @@
   $output_analytics_dev = ($_SERVER['REMOTE_ADDR']  = '24.84.201.210' && ENVIRONMENT == 'development' );
 
   // debug
-  $output_analytics = true;
-  $output_analytics_dev = false;
+  // $output_analytics = true;
+  // $output_analytics_dev = false;
   // echo $assets['site'];
   // echo $assets['path'];
   // echo $_SERVER['SERVER_NAME'];
