@@ -51,6 +51,9 @@
   }
 
   $(document).ready(function() {
+    designCounter();
+    setInterval(function() { designCounter() }, 5000);
+
     $('#people .menu').hover(
       function (ev)
       {

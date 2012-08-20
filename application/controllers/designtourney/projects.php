@@ -632,6 +632,8 @@ class Projects extends CI_Controller {
       $data['isAdmin'] = true;
     }
 
+    $this->session->set_userdata('entries_order_' . $project_id, $order);
+
     if ( $this->input->get('rating')=='yes' )
     {
       $data['rating'] = 'yes';
@@ -749,18 +751,33 @@ class Projects extends CI_Controller {
         $this->load->library('pagination');
         $config['per_page'] = 1;
         $config['uri_segment'] = 6;
-        if( $this->project->winnersSelected() )
+        if ($this->input->get('desid'))
         {
-          $config['total_rows'] = ceil($this->project->numberOfEntries($filter, $conditions) / 12);
+          if( $this->project->winnersSelected() )
+          {
+            $config['total_rows'] = ceil($this->project->numberOfEntries($filter, array_merge($conditions, array('dt_entries.designer_id' => $this->input->get('desid'))), id ) / 12);
+          }
+          else
+          {
+            $config['total_rows'] = ceil($this->project->numberOfEntries($filter, array_merge($conditions, array('dt_entries.designer_id' => $this->input->get('desid')))) / entry::$_PER_PAGE);
+          }
         }
         else
         {
-          $config['total_rows'] = ceil($this->project->numberOfEntries($filter, $conditions) / entry::$_PER_PAGE);
+          if( $this->project->winnersSelected() )
+          {
+            $config['total_rows'] = ceil($this->project->numberOfEntries($filter, $conditions) / 12);
+          }
+          else
+          {
+            $config['total_rows'] = ceil($this->project->numberOfEntries($filter, $conditions) / entry::$_PER_PAGE);
+          }
         }
         $config['base_url'] = createProjectURL($this->project).$filter;
         $this->pagination->initialize($config);
 
         $this->load->model('comment', 'comment', true);
+        $this->load->model('htw_user', 'designer', true);
         $this->load->model('dt_user', 'author', true);
         $this->load->model('country', 'country', true);
         $this->load->model('entry', 'entry', true);
@@ -784,13 +801,27 @@ class Projects extends CI_Controller {
         $data['project'] = $this->project;
         $data['fileObj'] = $this->file;
         $data['page_number'] = $page_number;
+        if ($this->input->get('desid'))
+        {
+          $this->designer->read($this->input->get('desid'));
+          $data['user_id'] = $this->input->get('desid');
+          $data['user_name'] = $this->designer->displayName(false);
+        }
+        $data['user_id'] = ($this->input->get('desid')) ? $this->input->get('desid') : null;
         $data['filter'] = $filter;
-        $data['order'] = $this->input->get('order') ? $this->input->get('order') : 'rating';
+
+        // If there is a ordering saved in the session default to that.
+        $session_order = $this->session->userdata('entries_order_' . $this->project->id);
+        $session_order = !$session_order ? 'rating' : $session_order;
+
+        $data['order'] = $this->input->get('order') ? $this->input->get('order') : $session_order;
         $data['rating'] = $rating;
         if (!$this->project->published())
           $data['page'] = 'brief';
         elseif( $rating )
           $data['page'] = 'rating';
+        elseif( $this->input->get('desid') )
+          $data['page'] = 'designer';
         else
           $data['page'] = 'view';
 /*        $data['content_file'] = 'projects/entriesList';*/
@@ -807,7 +838,7 @@ class Projects extends CI_Controller {
         $data['rel_prev'] = true;
 
         $data['assets'] = get_assets('projects/view');
-        $this->session->set_flashdata('body_bottom_code', self::getConversionCode('p2p-completion'));
+        $data['assets']['body_bottom_code'] = self::getConversionCode('p2p-completion');
 
         $data['page_title'] = $this->project->projectType()->name.' Design Contests &raquo; '.$this->project->name.' &raquo; Page '.$page_number;
         $data['page_description'] = 'Number of entries: ' . $this->project->numberOfEntries() . '. Contest type: ' . $this->project->projectType()->_html->name . '. Entries page '.$page_number . '. Description: ' . $this->project->_html->public_description;
@@ -1810,6 +1841,7 @@ class Projects extends CI_Controller {
 
     $this->checkType();
     $this->load->model('projectWinner', 'projectWinner', true);
+
     if( $this->auth_user->mustCompleteWrapUp($this->project) )
     {
       if( !$this->auth_user->hasCompleted('email') )
@@ -2009,12 +2041,73 @@ class Projects extends CI_Controller {
       $this->project->last_rated = dbtime();
       $this->project->save();
 
-      redirect('designtourney/projects/wrap-up/'.$this->project->id.'/#prize-'.$this->projectWinner->prize_rank, true);
+      if( $this->auth_user->owns($this->project) )
+        redirect('designtourney/projects/congrats/' . $this->project->id );
+      else
+        redirect('designtourney/projects/wrap-up/'.$this->project->id.'/#prize-'.$this->projectWinner->prize_rank, true);
     }
     else
     {
       $this->session->set_usermsg(9, 'Please log in before saving the rating.');
       redirect('users/login');
+    }
+  }
+
+  public function congrats($project_id = null)
+  {
+    $this->project->read($project_id);
+
+    $this->checkDeleted();
+    $this->checkType();
+
+    if( $this->auth_user->owns($this->project) )
+    {
+      $this->load->model('promocode', 'promoCode', true);
+      $this->load->helper('email');
+
+      $global_id = $this->project->project_get_project_id();
+
+      $this->promoCode->readByOriginProject($global_id);
+
+      if( !$this->promoCode->exists() )
+      {
+        $this->promoCode->expiry = dbtime(strtotime('+10 days'));
+        $this->promoCode->amount = 10;
+        $this->promoCode->type = PromoCode::$_TYPES['percentage'];
+        $this->promoCode->randomCode();
+        $this->promoCode->description = 'promo code for ending a contest';
+        $this->promoCode->project_id = $global_id;
+        $this->promoCode->save();
+
+        // Since this the first time we are generating the code
+        // send them an email
+        $email_data['user'] = $this->project->owner();
+        $email_data['recipients'] = $this->project->owner()->email_address;
+        $email_data['subject'] = 'Thank you for using HiretheWorld.com';
+        $email_data['project'] = $this->project;
+        $email_data['promo'] = $this->promoCode;
+        $email_data['from']['email_address'] = 'andrew@hiretheworld.com';
+        $email_data['from']['name'] = 'Andrew King';
+        $email_data['email_type'] = 0;
+        sendMassEmail('emails/contest-congrats', $email_data);
+      }
+
+      $examples = $this->project->exampleWrapupProjects(3);
+
+      $data['promo'] = $this->promoCode;
+      $data['project'] = $this->project;
+      $data['examples'] = $examples;
+
+      $data['view'] = 'projects/congrats';
+      $data['assets'] = get_assets('projects/congrats');
+      $data['page_title'] = 'Congratulations!';
+      $data['page_description'] = '';
+
+      $this->load->view('includes/main', $data);
+    }
+    else
+    {
+      redirect('designtourney/projects/wrap-up/'.$this->project->id);
     }
   }
 
@@ -2171,14 +2264,10 @@ class Projects extends CI_Controller {
 
     $step = $this->input->get('step');
 
-// stopping ab test
- /*   if( $step == null || $step == 1 || $step == 2 ) {
+    if( $step == 2 ) {
       // Put the google conversion code in.
-      $this->session->set_flashdata('head_top_code', self::getConversionCode('home-to-start-a-contest'));
-    }
-*/
-    if( $step == 2 )
-    {
+      $data['assets']['head_top_code'] = self::getConversionCode('p2p-step-2');
+
       $data['mandatoryQuestions'] = $this->project->questions('mandatory');
       $data['optionalQuestions'] = $this->project->questions('optional');
       $data['sliderQuestions'] = $this->project->questions( false, 'slider' );
@@ -2278,7 +2367,7 @@ class Projects extends CI_Controller {
       $this->project_love->clear();
       $this->project_love->project_id = $project_id;
       $this->project_love->user = $user;
-      $this->project_love->value = $unlike ? 0 : 1;
+      $this->project_love->value = $unlike ? -1 : 1;
       $this->project_love->date = dbtime();
 
 
@@ -2505,7 +2594,33 @@ class Projects extends CI_Controller {
   private function getConversionCode( $type )
   {
     switch ($type) {
+      case 'p2p-step-2':
+        // Called during P2P newProject(), on step 2
+        return '
+          <!-- Google Code for Path to Payment: Step 2 Conversion Page -->
+          <script type="text/javascript">
+          /* <![CDATA[ */
+          var google_conversion_id = 1025899625;
+          var google_conversion_language = "en";
+          var google_conversion_format = "3";
+          var google_conversion_color = "ffffff";
+          var google_conversion_label = "aYT2COH4ugMQ6fiX6QM";
+          var google_conversion_value = 0;
+          /* ]]> */
+          </script>
+          <script type="text/javascript" src="_https://www.googleadservices.com/pagead/conversion.js">
+          </script>
+          <noscript>
+          <div style="display:inline;">
+          <img height="1" width="1" style="border-style:none;" alt="" src="_https://www.googleadservices.com/pagead/conversion/1025899625/?value=0&amp;label=aYT2COH4ugMQ6fiX6QM&amp;guid=ON&amp;script=0"/>
+          </div>
+          </noscript>';
+        break;
+
       case 'p2p-completion':
+        // Called when viewing a Contest page. Only passes all these checks and actually returns something if you've just
+        // gone through P2P and bought a contest; this will output the conversion js on the first view of the contest page
+        // after the end of P2P.
         if
         (
           ENVIRONMENT == 'production' and
@@ -2515,36 +2630,27 @@ class Projects extends CI_Controller {
           pre_ci_decode_decrypt_object( $this->input->cookie('conversion_cookie') )->id === $this->project->id
         )
         {
-          if( $this->input->get('p2p') )
-          {
-            $this->load->helper('cookie');
-            expire_conversion_cookie( $this->project );
-            //return '
-              //<!-- Google Code for Completed Path to Payment (Design Contest) Conversion Page -->
-              //<script type="text/javascript">
-              ///* <![CDATA[ */
-              //var google_conversion_id = 956779500;
-              //var google_conversion_language = "en";
-              //var google_conversion_format = "3";
-              //var google_conversion_color = "ffffff";
-              //var google_conversion_label = "Ay5YCMzIgwMQ7JedyAM";
-              //var google_conversion_value = 0;
-              ///* ]]> */
-              //</script>
-              //<script type="text/javascript" src="https://www.googleadservices.com/pagead/conversion.js">
-              //</script>
-              //<noscript>
-              //<div style="display:inline;">
-              //<img height="1" width="1" style="border-style:none;" alt="" src="https://www.googleadservices.com/pagead/conversion/956779500/?label=Ay5YCMzIgwMQ7JedyAM&amp;guid=ON&amp;script=0"/>
-              //</div>
-              //</noscript>';
-              return '';
-          }
-          else
-          {
-            redirect( current_url().'?p2p=success', true );
-            exit;
-          }
+          $this->load->helper('cookie');
+          expire_conversion_cookie( $this->project );
+          return '
+            <!-- Google Code for Purchase Conversion Page -->
+            <script type="text/javascript">
+            /* <![CDATA[ */
+            var google_conversion_id = 1025899625;
+            var google_conversion_language = "en";
+            var google_conversion_format = "3";
+            var google_conversion_color = "ffffff";
+            var google_conversion_label = "TNebCInEsgEQ6fiX6QM";
+            var google_conversion_value = 0;
+            /* ]]> */
+            </script>
+            <script type="text/javascript" src="_https://www.googleadservices.com/pagead/conversion.js">
+            </script>
+            <noscript>
+            <div style="display:inline;">
+            <img height="1" width="1" style="border-style:none;" alt="" src="_https://www.googleadservices.com/pagead/conversion/1025899625/?value=0&amp;label=TNebCInEsgEQ6fiX6QM&amp;guid=ON&amp;script=0"/>
+            </div>
+            </noscript>';
         }
         return '';
 

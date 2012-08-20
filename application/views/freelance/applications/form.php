@@ -183,7 +183,7 @@
             </div>
           <? endif ?>
           <div class="span-13 last prepend-3 prepend-top">
-            <strong class="span-6 header-sm">- 10% HiretheWorld fee:</strong>
+            <strong class="span-6 header-sm">- <?= contract_terms::feeRate() * 100 ?>% HiretheWorld fee:</strong>
             <div class="span-6" id="htw-fee"><?= money(0)?></div>
           </div>
           <div class="span-10 prepend-2">
