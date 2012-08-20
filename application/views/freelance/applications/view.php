@@ -135,45 +135,45 @@
       ?>
       <div class="span-12 last comments interview <?= $interview_height ?>">
         <div class="comment-thread">
-        <?
-          $comments = $this->comment->application( $application );
+          <?
+            $comments = $this->comment->application( $application );
 
-          if (count($comments) != 0)
-          {
-            $this->load->view('comments/list');
-          }
+            if (count($comments) != 0)
+            {
+              $this->load->view('comments/list');
+            }
 
-          if (count($comments) == 1)
-          {
-            if ($this->auth_user->id == $application->provider_id)
-            {
-              echo '<b>If the Employer decides to initiate contact, their message will show here.</b>';
-            }
-            elseif ($this->auth_user->isAdministrator())
-            {
-              echo '<b>The freelancer\'s application status has been changed, and they cannot currently send messages</b>';
-            }
-            elseif (!$application->is(array('hired', 'completed', 'finalized')))
+            if (count($comments) == 1)
             {
               if ($this->auth_user->id == $application->provider_id)
               {
-                echo '<b>You have not sent any messages. Enter your message below to initiate a conversation.</b>';
+                echo '<b>If the Employer decides to initiate contact, their message will show here.</b>';
               }
               elseif ($this->auth_user->isAdministrator())
               {
-                echo '<b>There has been no messages sent</b>';
+                echo '<b>The freelancer\'s application status has been changed, and they cannot currently send messages</b>';
+              }
+              elseif (!$application->is(array('hired', 'completed', 'finalized')))
+              {
+                if ($this->auth_user->id == $application->provider_id)
+                {
+                  echo '<b>You have not sent any messages. Enter your message below to initiate a conversation.</b>';
+                }
+                elseif ($this->auth_user->isAdministrator())
+                {
+                  echo '<b>There has been no messages sent</b>';
+                }
               }
             }
-          }
-        ?>
+          ?>
 
-        <? if( $application->is(array('hired', 'completed', 'finalized')) ): ?>
-          <? if( $this->auth_user->id == $application->provider_id ): ?>
-            <b>You can continue to send messages in the <a href = "<?= site_url('freelance/assignments/discussion/'.$application->assignment()->id.'/') ?>">workroom</a></b>
-          <? elseif ($this->auth_user->isAdministrator()): ?>
-            <b><a href = "<?= site_url('freelance/assignments/discussion/'.$application->assignment()->id.'/') ?>">View workroom</a></b>
+          <? if( $application->is(array('hired', 'completed', 'finalized')) ): ?>
+            <? if( $this->auth_user->id == $application->provider_id ): ?>
+              <b>You can continue to send messages in the <a href = "<?= site_url('freelance/assignments/discussion/'.$application->assignment()->id.'/') ?>">workroom</a></b>
+            <? elseif ($this->auth_user->isAdministrator()): ?>
+              <b><a href = "<?= site_url('freelance/assignments/discussion/'.$application->assignment()->id.'/') ?>">View workroom</a></b>
+            <? endif ?>
           <? endif ?>
-        <? endif ?>
         </div>
 
         <div id="ajax-loader-local" class="noprint hidden">
@@ -191,11 +191,13 @@
           <h3 id = "red">Application <?= $application->lastActivity() ?></h3>
         </div>
       <? else: ?>
+        <div class="interview">
           <?= $this->load->view('comments/form', array(
             'system_project_id' => $job->project_get_project_id(),
             'employer_id' => $application->employer_id,
             'freelancer_id' => $application->provider_id
           )); ?>
+        </div>
       <? endif ?>
     </div>
 

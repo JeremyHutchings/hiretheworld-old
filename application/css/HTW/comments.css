@@ -347,7 +347,7 @@ div.fakefile {
   padding-right: 0px;
 }
 
-.interview .box
+.interview .comment .box
 {
   border: 0;
   margin: 0;
@@ -360,6 +360,15 @@ div.fakefile {
   -webkit-box-shadow: 0 0 0 #484848;
      -moz-box-shadow: 0 0 0 #484848;
           box-shadow: 0 0 0 #484848;
+}
+
+.interview .message-box textarea 
+{
+  width: 440px;
+  max-width: 440px;
+  height: 80px;
+  padding: 0 22px 0 0;
+  margin-bottom: 3px;
 }
 
 /*----------------------------------------

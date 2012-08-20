@@ -223,11 +223,13 @@
           </div>
         </div>
         <? if( $acceptable and !$hired ): ?>
-          <?= $this->load->view('comments/form', array(
-            'system_project_id' => $job->project_get_project_id(),
-            'employer_id' => $application->employer_id,
-            'freelancer_id' => $application->provider_id
-          )); ?>
+          <div class="interview">
+            <?= $this->load->view('comments/form', array(
+              'system_project_id' => $job->project_get_project_id(),
+              'employer_id' => $application->employer_id,
+              'freelancer_id' => $application->provider_id
+            )); ?>
+          </div>
         <? endif ?>
       </div>
 

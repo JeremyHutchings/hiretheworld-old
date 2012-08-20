@@ -267,14 +267,6 @@
   width: 120px;
 }
 
-#content.applicants .message-box textarea {
-  width: 440px;
-  max-width: 440px;
-  height: 80px;
-  padding: 0 22px 0 0;
-  margin-bottom: 3px;
-}
-
 @-moz-document url-prefix() {
   #content.applicants .message-box textarea {
     padding: 0;

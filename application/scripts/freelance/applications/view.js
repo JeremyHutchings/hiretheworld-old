@@ -338,6 +338,11 @@ $(function(){
   var height = $('.interview').height();
   $('.comment-thread').htwScroll({height: height+ 'px', width: '475px'});
   $('.comment-thread').scrollToEnd();
+  $('.right-col').each(function(index, obj)
+  {
+    $(obj).height($(obj).siblings('.left-col').height());
+  });
+
 });
 
 function checkHeight(){
