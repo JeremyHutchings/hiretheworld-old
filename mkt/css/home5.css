@@ -416,7 +416,7 @@
 .homepage .quote {
   font-style: italic;
   color: #000;
-  margin: 60px 5px 10px 8px;
+  margin: 10px 5px 10px 8px;
   font-size: 16px;
   line-height: 22px;
 }
@@ -434,6 +434,7 @@
 
 .homepage #graphic-designs-widget {
   width: 601px;
+  padding-bottom: 15px;
 }
 
 .homepage #graphic-designs-widget h3 {
@@ -445,7 +446,7 @@
 
 .homepage #graphic-designs-widget #examples-link {
   text-align: right;
-  margin-right: 15px;
+  padding-right: 25px;
   margin-top: 15px;
   font-size: 130%;
 }

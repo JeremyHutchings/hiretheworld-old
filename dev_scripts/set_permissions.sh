@@ -25,7 +25,7 @@ function setPermissions()
 }
 
 # assets_cache
-setPermissions "." "assets_cache"
+setPermissions "." "assets_cache assets_cache/images"
 
 # app upload
 setPermissions "application" "tmp"
@@ -41,7 +41,7 @@ setPermissions "mkt" "images static"
 setPermissions "dev_scripts/mkt" "landing-pages"
 
 # blog
-setPermissions "mkt/blog/wp-content/" "uploads"
+setPermissions "mkt/blog/wp-content/" "plugins themes upgrade uploads"
 
 # forum
 setPermissions "forum" "cache conf uploads"

@@ -10,7 +10,7 @@
           <? $winners = $contestObject->getUniqueEntries() ?>
           <div class="span-24 main-contest">
             <div class="span-24">
-              <?=getContestPosting($contestObject, 'large')?>
+              <?=getContestPosting($contestObject, 'large', site_url('how-it-works/contests-employers'))?>
             </div>
           </div>
         <? endforeach ?>
@@ -27,12 +27,12 @@
     <div class="span-24 append-bottom credibility">
       <h2>What do you get when you use HiretheWorld for your <?=$category ?> project?</h2>
       <div class="span-8">
-        <h4>Experience</h4>
+        <h4>Experience:</h4>
         <p class="number"><? include('mkt/static/includes/credibility_numbers/entries.txt') ?></p>
         <p>Designs Completed Total</p>
       </div>
       <div class="span-8 v-divider last">
-        <h4>Choice</h4>
+        <h4>Choice:</h4>
         <p class="number"><? include('mkt/static/includes/credibility_numbers/entries-per-contest.txt') ?></p>
         <p>Average Designs/Contest</p>
       </div>
@@ -47,8 +47,8 @@
         <? $this->load->view('scalable-content/contest-keywords') ?>
       </div>
       <div class="span-7 v-divider last map">
-        <h3><a href="<?= site_url('browse/people') ?>">Designers in <strong class="number"><? include('mkt/static/includes/credibility_numbers/countries.txt') ?></strong> countries</a></h3>
-        <a href="<?= site_url('browse/people') ?>"><img src="<?=site_url('mkt/images/home4/htw-users-chart.png') ?>" /></a>
+        <h3>Designers in <strong class="number"><? include('mkt/static/includes/credibility_numbers/countries.txt') ?></strong> countries</h3>
+        <img src="<?=site_url('mkt/images/home4/htw-users-chart.png') ?>" />
       </div>
     </div>
     <hr>
@@ -62,7 +62,7 @@
         <h2><?=(empty($main_contests) ? '' : 'More ')?>Example Design Contests</h2>
         <? foreach ($contests as $index => $contest): $contestObject->read($contest)?>
           <div class="span-24 prepend-top">
-            <?=getContestPosting($contestObject) ?>
+            <?=getContestPosting($contestObject, 'small', site_url('how-it-works/contests-employers')) ?>
           </div>
         <? endforeach ?>
       </div>

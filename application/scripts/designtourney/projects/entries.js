@@ -14,20 +14,24 @@ $(document).ready(function() {
   var designer_id = $('input[name="designer_id"]');
   var token = String((new Date()).getTime()).replace(/\D/gi,'');
   var rating = $('input[name="owner_is_rating"]').val();
-  var url = $('#base_url').val()+'application/scripts/jquery/jquery.validate.js';
   var is_rating;
   var base_url = $('#base_url').val();
 
-  $.getScript(url+='?'+token);
-  if( rating ) {
+  if( rating )
+  {
     url = base_url+'designtourney/projects/entries_ajax/'+project_id+'/'+filter+'/NULL/';
     is_rating = 'yes';
-  } else {
+  }
+  else
+  {
     url = base_url+'designtourney/projects/entries_ajax/'+project_id+'/'+filter+'/'+page+'/';
     is_rating = 'no';
   }
-  if ( $('select[name="ordering"]').length ) {
-    $('select[name="ordering"]').live('change', function(ev) {
+
+  if ( $('select[name="ordering"]').length )
+  {
+    $('select[name="ordering"]').live('change', function(ev)
+    {
       var url_split = $('#current_url').val().split('%2F');
       var page = url_split[url_split.length - 2];
 
@@ -41,7 +45,9 @@ $(document).ready(function() {
         window.location.href = decodeURIComponent($('#current_url').val()) + '?order=' + $('select[name="ordering"]').val();
       }
     });
-    $('.pagination a').live('click', function(ev) {
+
+    $('.pagination a').live('click', function(ev)
+    {
       ev.preventDefault();
       window.location.href = $(this).attr('href') + '?order=' + $('select[name="ordering"]').val();
     });

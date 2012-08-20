@@ -160,7 +160,7 @@ a.action.yellow:visited {
 .mini-profile.expand .avatar-link
 {
   float: left;
-  width: 25%;
+  padding-right: 10px;
 }
 
 .mini-profile.expand .user-desc

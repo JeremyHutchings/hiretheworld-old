@@ -8,6 +8,7 @@
     $hired = ($application->is('hired') or $application->is('completed') or $application->is('finalized'));
     $withdrawn = $application->is('withdrawn') || $application->is('invitation_declined');
     $rejected = $application->is('rejected');
+    $htw_fee = $assignment->feeRateNow();
 
     if ( isset($employer_terms) && strtotime($freelancer_terms->date) < strtotime($employer_terms->date) )
     {
@@ -184,9 +185,9 @@
       <form id="message-box" name="message-box" action="<?= site_url('freelance/applications/interviewReply') ?>" method="post" enctype="multipart/form-data">
         <?= form_hidden('job_id', $job->id) ?>
         <?= form_hidden('application_id', $application->id) ?>
-        <?= form_hidden('htw-fee-percent', $assignment->feeRateNow()) ?>
+        <?= form_hidden('htw-fee-percent', $htw_fee) ?>
         <div class="bg-dark-grey message-box">
-          <div class="span-12 last red bold <?= $message? '' : 'hidden'?>" id = "error-box">&nbsp</div>
+          <div class="span-12 last red bold <?= $message? '' : 'hidden'?>" id = "error-box">&nbsp;</div>
 
             <? if ($message): ?>
               <div class = "span-10">
@@ -250,6 +251,10 @@
             <div class="term">
               <div class="term-title">Budget:</div>
               <div class="term-value"><?= money($latest_terms->bid(), false) ?></div>
+            </div>
+            <div class="term">
+              <div class="term-title">- <?= $htw_fee * 100 ?>% HiretheWorld fee:</div>
+              <div class="term-value"><?= money($latest_terms->bid() * (1 - $htw_fee), false) ?> (Freelancer)</div>
             </div>
           <? endif ?>
         </div>
