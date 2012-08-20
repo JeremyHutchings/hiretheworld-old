@@ -374,8 +374,13 @@ class Tasks extends CI_Controller {
     sendCronEmail(__FUNCTION__, $processed_contests);
   }
 
+  /*
+  * createContestMetadata
+  * Builds a temporary table of contest metadata including niches, countries, states, cities, and contest types
+  * This table is used for many of the SEO contest page building functions
+  */
   private function createContestMetadata()
- {
+  {
     $this->db->query('DROP TABLE IF EXISTS contest_metadata');
     $this->db->query('CREATE TEMPORARY TABLE contest_metadata (
                         `id` INT(11) NOT NULL AUTO_INCREMENT,
@@ -424,6 +429,12 @@ class Tasks extends CI_Controller {
     WHERE city IS NOT NULL');
  }
 
+ /*
+ * addNewContestPages
+ * Takes any contests in the contest metadata table which are not on a SEO Contest page and adds the contests to existing SEO Contest Pages or generates new ones
+ * After new contests are approved for marketing and put into niches, this can be run to add new SEO pages
+ * If the seo_contest table is truncated, running this function will regenerate the table data
+ */
  public function addNewContestPages($verification =  null)
  {
     $this->createContestMetadata();
@@ -524,6 +535,13 @@ class Tasks extends CI_Controller {
     $this->db->query('DROP TABLE IF EXISTS contest_metadata');
  }
 
+ /*
+ * backFillNewContestPages
+ * This function sets the backfilled contests(columns b1-b5) on all pages in the seo_contest table
+ * The algorithm weights all available contests based on the number of pages they appear on and how relevant the contest is to the current page
+ * The factors that determine relevance is the same geographic area(city, state, country), the same niches, and the same contest types
+ * This should create a relatively even distribution of contests on SEO pages
+ */
  public function backfillNewContestPages($verification =  null)
   {
     $this->createContestMetadata();
@@ -616,7 +634,7 @@ class Tasks extends CI_Controller {
     $this->db->query('DROP TABLE IF EXISTS contest_metadata');
   }
   
-  /* adds the next 5 cities from the seo_cities table that do not have contest seo pages */
+  /* adds the next 5 cities from the seo_cities table that do not have contest seo pages in every combination of niche and contest type */
   public function addSEOContestCities($verification =  null)
   {
     $this->db->query("INSERT IGNORE INTO seo_contest (url_fragment, geographic, niche_id, contest_type_id)
