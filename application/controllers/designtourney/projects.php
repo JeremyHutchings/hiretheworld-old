@@ -632,6 +632,8 @@ class Projects extends CI_Controller {
       $data['isAdmin'] = true;
     }
 
+    $this->session->set_userdata('entries_order_' . $project_id, $order);
+
     if ( $this->input->get('rating')=='yes' )
     {
       $data['rating'] = 'yes';
@@ -807,7 +809,12 @@ class Projects extends CI_Controller {
         }
         $data['user_id'] = ($this->input->get('desid')) ? $this->input->get('desid') : null;
         $data['filter'] = $filter;
-        $data['order'] = $this->input->get('order') ? $this->input->get('order') : 'rating';
+
+        // If there is a ordering saved in the session default to that.
+        $session_order = $this->session->userdata('entries_order_' . $this->project->id);
+        $session_order = !$session_order ? 'rating' : $session_order;
+
+        $data['order'] = $this->input->get('order') ? $this->input->get('order') : $session_order;
         $data['rating'] = $rating;
         if (!$this->project->published())
           $data['page'] = 'brief';
@@ -831,7 +838,7 @@ class Projects extends CI_Controller {
         $data['rel_prev'] = true;
 
         $data['assets'] = get_assets('projects/view');
-        $this->session->set_flashdata('body_bottom_code', self::getConversionCode('p2p-completion'));
+        $data['assets']['body_bottom_code'] = self::getConversionCode('p2p-completion');
 
         $data['page_title'] = $this->project->projectType()->name.' Design Contests &raquo; '.$this->project->name.' &raquo; Page '.$page_number;
         $data['page_description'] = 'Number of entries: ' . $this->project->numberOfEntries() . '. Contest type: ' . $this->project->projectType()->_html->name . '. Entries page '.$page_number . '. Description: ' . $this->project->_html->public_description;
@@ -2258,14 +2265,10 @@ class Projects extends CI_Controller {
 
     $step = $this->input->get('step');
 
-// stopping ab test
- /*   if( $step == null || $step == 1 || $step == 2 ) {
+    if( $step == 2 ) {
       // Put the google conversion code in.
-      $this->session->set_flashdata('head_top_code', self::getConversionCode('home-to-start-a-contest'));
-    }
-*/
-    if( $step == 2 )
-    {
+      $data['assets']['head_top_code'] = self::getConversionCode('p2p-step-2');
+
       $data['mandatoryQuestions'] = $this->project->questions('mandatory');
       $data['optionalQuestions'] = $this->project->questions('optional');
       $data['sliderQuestions'] = $this->project->questions( false, 'slider' );
@@ -2592,7 +2595,33 @@ class Projects extends CI_Controller {
   private function getConversionCode( $type )
   {
     switch ($type) {
+      case 'p2p-step-2':
+        // Called during P2P newProject(), on step 2
+        return '
+          <!-- Google Code for Path to Payment: Step 2 Conversion Page -->
+          <script type="text/javascript">
+          /* <![CDATA[ */
+          var google_conversion_id = 1025899625;
+          var google_conversion_language = "en";
+          var google_conversion_format = "3";
+          var google_conversion_color = "ffffff";
+          var google_conversion_label = "aYT2COH4ugMQ6fiX6QM";
+          var google_conversion_value = 0;
+          /* ]]> */
+          </script>
+          <script type="text/javascript" src="_https://www.googleadservices.com/pagead/conversion.js">
+          </script>
+          <noscript>
+          <div style="display:inline;">
+          <img height="1" width="1" style="border-style:none;" alt="" src="_https://www.googleadservices.com/pagead/conversion/1025899625/?value=0&amp;label=aYT2COH4ugMQ6fiX6QM&amp;guid=ON&amp;script=0"/>
+          </div>
+          </noscript>';
+        break;
+
       case 'p2p-completion':
+        // Called when viewing a Contest page. Only passes all these checks and actually returns something if you've just
+        // gone through P2P and bought a contest; this will output the conversion js on the first view of the contest page
+        // after the end of P2P.
         if
         (
           ENVIRONMENT == 'production' and
@@ -2602,36 +2631,27 @@ class Projects extends CI_Controller {
           pre_ci_decode_decrypt_object( $this->input->cookie('conversion_cookie') )->id === $this->project->id
         )
         {
-          if( $this->input->get('p2p') )
-          {
-            $this->load->helper('cookie');
-            expire_conversion_cookie( $this->project );
-            //return '
-              //<!-- Google Code for Completed Path to Payment (Design Contest) Conversion Page -->
-              //<script type="text/javascript">
-              ///* <![CDATA[ */
-              //var google_conversion_id = 956779500;
-              //var google_conversion_language = "en";
-              //var google_conversion_format = "3";
-              //var google_conversion_color = "ffffff";
-              //var google_conversion_label = "Ay5YCMzIgwMQ7JedyAM";
-              //var google_conversion_value = 0;
-              ///* ]]> */
-              //</script>
-              //<script type="text/javascript" src="https://www.googleadservices.com/pagead/conversion.js">
-              //</script>
-              //<noscript>
-              //<div style="display:inline;">
-              //<img height="1" width="1" style="border-style:none;" alt="" src="https://www.googleadservices.com/pagead/conversion/956779500/?label=Ay5YCMzIgwMQ7JedyAM&amp;guid=ON&amp;script=0"/>
-              //</div>
-              //</noscript>';
-              return '';
-          }
-          else
-          {
-            redirect( current_url().'?p2p=success', true );
-            exit;
-          }
+          $this->load->helper('cookie');
+          expire_conversion_cookie( $this->project );
+          return '
+            <!-- Google Code for Purchase Conversion Page -->
+            <script type="text/javascript">
+            /* <![CDATA[ */
+            var google_conversion_id = 1025899625;
+            var google_conversion_language = "en";
+            var google_conversion_format = "3";
+            var google_conversion_color = "ffffff";
+            var google_conversion_label = "TNebCInEsgEQ6fiX6QM";
+            var google_conversion_value = 0;
+            /* ]]> */
+            </script>
+            <script type="text/javascript" src="_https://www.googleadservices.com/pagead/conversion.js">
+            </script>
+            <noscript>
+            <div style="display:inline;">
+            <img height="1" width="1" style="border-style:none;" alt="" src="_https://www.googleadservices.com/pagead/conversion/1025899625/?value=0&amp;label=TNebCInEsgEQ6fiX6QM&amp;guid=ON&amp;script=0"/>
+            </div>
+            </noscript>';
         }
         return '';
 
