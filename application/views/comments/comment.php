@@ -6,8 +6,7 @@
   </div>
   <div class="last box <?= implode(' ', $user_highlight) ?>">
     <div class="comment-header">
-      <a class="author" rel="author" href="http://localhost/profile/<?= $user->_uri->user_name ?>/"><?= $authorName ?></a>
-      <span><?= $user_highlight_text ?></span>
+      <a class="author" rel="author" href="http://localhost/profile/<?= $user->_uri->user_name ?>/"><?= $authorName ?></a><span><?= $user_highlight_text ?></span>
       <p class="comment-time">
         <?= format($comment->date) ?>
       </p>

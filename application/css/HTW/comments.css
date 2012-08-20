@@ -276,6 +276,15 @@ div.fakefile {
   height: 35px;
 }
 
+.message-box textarea.chat 
+{
+  height: 150px;
+  max-height: 250px;
+  padding-bottom: 0;
+  padding-right: 10px;
+  margin: 0;
+}
+
 /** For the approval badge that appears beside all approved users' profile image */
 .comment .comment-avatar img.badge
 {

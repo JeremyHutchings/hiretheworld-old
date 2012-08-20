@@ -89,7 +89,7 @@ function receiveMessageHandler(message)
         '<div class="last box '+classes.join(' ')+'">'+
           '<div class="comment-header">'+
             '<a class="author" rel="author" href="'+base_url+'profile/'+user+'/">'+displayName+'</a>'+
-            ' <span>'+user_highlight_text+'</span>'+ // The space at the beginning is important. It seperates the a border from the span border
+            '<span>'+user_highlight_text+'</span>'+
             '<p class="comment-time">'+
               time+
             '</p>';
@@ -141,7 +141,7 @@ function receiveMessageHandler(message)
         var fileDiv = 
         '<tr>'+
           '<td class="t-user">'+
-            user+
+            $(message).find('user_display_name').text()+
           '</td>'+
           '<td class="t-date date">'+
             time+

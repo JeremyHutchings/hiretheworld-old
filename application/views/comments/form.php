@@ -8,7 +8,7 @@
 
   <?= form_label('Message','body') ?>
   <hr class="space spacer"/>
-  <?= form_textarea('body', set_value('body'), 'class="body"') ?>
+  <?= form_textarea('body', set_value('body'), 'class="body chat box"') ?>
   <hr class="space spacer"/>
   <div class="fileinputs">
     <div id="file">
