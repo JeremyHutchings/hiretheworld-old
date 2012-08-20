@@ -10,7 +10,7 @@
       <p class="comment-time">
         <?= format($comment->date) ?>
       </p>
-      <? if(($this->auth_user->isAdministrator() || $this->auth_user->owns($comment)) && !$comment->deleted): ?>
+      <? if(($this->auth_user->isAdministrator() || ($this->auth_user->owns($comment) && $canDelete)) && !$comment->deleted): ?>
         <div class="span-2 right last">
           <a class="icon-delete" href="#" title="delete">Delete</a>
         </div>

@@ -140,7 +140,7 @@
 
             if (count($comments) != 0)
             {
-              $this->load->view('comments/list');
+              $this->load->view('comments/list', array('isCoverletter' => true));
             }
 
             if (count($comments) == 1)
@@ -191,7 +191,7 @@
           <h3 id = "red">Application <?= $application->lastActivity() ?></h3>
         </div>
       <? else: ?>
-        <div class="interview">
+        <div class="interview <?= count($comments) > 1 ? '' : 'hidden' ?>">
           <?= $this->load->view('comments/form', array(
             'system_project_id' => $job->project_get_project_id(),
             'employer_id' => $application->employer_id,

@@ -1,7 +1,13 @@
-
 <? foreach($comments as $comment): $comment = $commentObject->load($comment); ?>
 
 		<?
+      $canDelete = true;
+      if($isCoverletter)
+      {
+        $canDelete = false;
+        $isCoverletter = false;
+      }
+
       $author = $comment->author();
 
       $colourClass = array();
@@ -73,8 +79,9 @@
           'user_highlight_text' => $highlight_text,
           'authorName' => $authorText,
           'comment' => $comment,
-          '$fileObj' => $fileObj, 
-          'body' => $body
+          '$fileObj' => $fileObj,
+          'body' => $body,
+          'canDelete' => $canDelete
           ));
     ?>  
 <? endforeach ?>

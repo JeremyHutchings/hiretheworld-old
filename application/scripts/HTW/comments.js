@@ -116,6 +116,7 @@ function receiveMessageHandler(message)
       // Freelance (interview/workroom)
       commentDiv = $(commentDiv).appendTo(comments.find('.comment-thread'));
       comments.find('.comment-thread').children('b').remove();
+      comments.siblings('.interview').find('.message-box').slideDown();
       comments.find('.comment-thread').scrollToEnd();
     }
     else if($('.contest .comments').length != 0)

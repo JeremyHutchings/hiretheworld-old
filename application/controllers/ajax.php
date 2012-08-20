@@ -602,11 +602,11 @@ Email='.$this->auth_user->email_address;
         redirect(site_url('freelance/applications/view/'.$project->id));
       }
     }
-    else if($project instanceof Assignment)
+    elseif($project instanceof Assignment)
     {
       redirect(site_url('freelance/assignments/discussion/'.$project->id));
     }
-    else if($project instanceof Project || $project instanceof Entry)
+    elseif($project instanceof Project || $project instanceof Entry)
     {
       $contest = $project;
       if($project instanceof Entry)
@@ -628,22 +628,19 @@ Email='.$this->auth_user->email_address;
 
   public function avatar($user)
   {
-    if(is_numeric($user))
+    $this->htw_user->readFromUsername($user);
+    if($this->htw_user->exists())
     {
-      $this->htw_user->read($user);
+      redirect($this->htw_user->avatar());
     }
-    else
-    {
-      $this->htw_user->readFromUsername($user);
-    }
-    redirect($this->htw_user->avatar());
+    redirect('http://www.gravatar.com/avatar/?f=y&d=mm');
   }
 
   public function userProfileLink($user)
   {
     $this->htw_user->readFromUsername($user);
     $data = array();
-    if($this->htw_user->exists())
+    if($this->htw_user->exists() && !$this->htw_user->isPrivate())
     {
       $data['html'] = '<a href="'.site_url('profile/'.$this->htw_user->user_name).'">@'.$user.'</a>';
     }
