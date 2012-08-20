@@ -445,7 +445,7 @@ class Tasks extends CI_Controller {
  {
     $this->createContestMetadata();
 
-    //select ay contests in contest metadata that are not on a seo_contest page
+    //select any contests in contest metadata that are not on a seo_contest page
     $contests = $this->db->query('SELECT contest_id, niche_id, niche_url, contest_type_id, type_url, geographic FROM contest_metadata
       JOIN mkt_metadata_niches ON niche_id = mkt_metadata_niches.id
       JOIN dt_project_types ON contest_type_id = dt_project_types.id
