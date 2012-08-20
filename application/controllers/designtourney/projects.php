@@ -751,9 +751,11 @@ class Projects extends CI_Controller {
         $config['uri_segment'] = 6;
         if ($this->input->get('desid'))
         {
+
           if( $this->project->winnersSelected() )
           {
-            $config['total_rows'] = ceil($this->project->numberOfEntries($filter, array_merge($conditions, array('dt_entries.designer_id' => $this->input->get('desid'))), id ) / 12);
+            $config['base_url'] = createProjectURL($this->project).'?desid='.$this->input->get('desid');
+            $config['total_rows'] = ceil($this->project->numberOfEntries($filter, array_merge($conditions, array('dt_entries.designer_id' => $this->input->get('desid')))) / 12);
           }
           else
           {
@@ -762,6 +764,7 @@ class Projects extends CI_Controller {
         }
         else
         {
+          $config['base_url'] = createProjectURL($this->project).$filter;
           if( $this->project->winnersSelected() )
           {
             $config['total_rows'] = ceil($this->project->numberOfEntries($filter, $conditions) / 12);
@@ -771,7 +774,6 @@ class Projects extends CI_Controller {
             $config['total_rows'] = ceil($this->project->numberOfEntries($filter, $conditions) / entry::$_PER_PAGE);
           }
         }
-        $config['base_url'] = createProjectURL($this->project).$filter;
         $this->pagination->initialize($config);
 
         $this->load->model('comment', 'comment', true);
