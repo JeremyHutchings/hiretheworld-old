@@ -632,6 +632,8 @@ class Projects extends CI_Controller {
       $data['isAdmin'] = true;
     }
 
+    $this->session->set_userdata('entries_order_' . $project_id, $order);
+
     if ( $this->input->get('rating')=='yes' )
     {
       $data['rating'] = 'yes';
@@ -807,7 +809,12 @@ class Projects extends CI_Controller {
         }
         $data['user_id'] = ($this->input->get('desid')) ? $this->input->get('desid') : null;
         $data['filter'] = $filter;
-        $data['order'] = $this->input->get('order') ? $this->input->get('order') : 'rating';
+
+        // If there is a ordering saved in the session default to that.
+        $session_order = $this->session->userdata('entries_order_' . $this->project->id);
+        $session_order = !$session_order ? 'rating' : $session_order;
+
+        $data['order'] = $this->input->get('order') ? $this->input->get('order') : $session_order;
         $data['rating'] = $rating;
         if (!$this->project->published())
           $data['page'] = 'brief';
