@@ -103,12 +103,15 @@ function receiveMessageHandler(message)
     commentDiv += 
           '</div>'+
           '<hr>'+
-          '<div>'+
-            body.replace(/(\r\n|\n|\r)/gm,"<br />")+
-          '</div>'+
+          '<div class="body"></div>'+
           files.join('<hr class="space spacer"/>')+
         '</div>'+
       '</div>';
+
+    commentDiv = $(commentDiv);
+    commentBody = commentDiv.find('div.body');
+    commentBody.text(body.replace(/(\r\n|\n|\r)/gm,"<br />"));
+    commentBody.html(commentBody.text());
 
     var comments = $('input[name="freelancer_id"][value="'+freelancer+'"]').parents('form.message-box').siblings('.comments');  
     if(comments.length != 0)

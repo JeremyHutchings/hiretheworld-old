@@ -2,7 +2,7 @@
 
 		<?
       $canDelete = true;
-      if($isCoverletter)
+      if(isset($isCoverletter) && $isCoverletter)
       {
         $canDelete = false;
         $isCoverletter = false;
