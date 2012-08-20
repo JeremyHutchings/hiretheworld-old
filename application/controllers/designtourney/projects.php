@@ -802,8 +802,9 @@ class Projects extends CI_Controller {
         if ($this->input->get('desid'))
         {
           $this->designer->read($this->input->get('desid'));
-          $data['user_id'] = $this->input->get('desid');
           $data['user_name'] = $this->designer->displayName(false);
+          $data['designer'] = $this->designer;
+          $data['comments'] = $this->comment->designs( $this->designer, array('comments.date'=>'desc'), $this->auth_user->isAdministrator() );
         }
         $data['user_id'] = ($this->input->get('desid')) ? $this->input->get('desid') : null;
         $data['filter'] = $filter;
@@ -814,7 +815,9 @@ class Projects extends CI_Controller {
         elseif( $rating )
           $data['page'] = 'rating';
         elseif( $this->input->get('desid') )
+        {
           $data['page'] = 'designer';
+        }
         else
           $data['page'] = 'view';
 /*        $data['content_file'] = 'projects/entriesList';*/
