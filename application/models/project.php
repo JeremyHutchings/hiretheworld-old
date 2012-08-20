@@ -973,6 +973,10 @@ class Project extends BaseProject
         'dj'           => '((dt_entries.designers_rate_total + dt_entries.public_rate_total + dt_entries.friends_rate_total)
                             / (dt_entries.designers_rate_num + dt_entries.public_rate_num + dt_entries.friends_rate_num)) DESC',
       );
+
+    if( !isset($sort_sql[$order]) )
+      $order = 'rating';
+
     if ( !isset($user) )
     {
       $this->db->select('IF(`dt_projects_winners`.`id` is not null, "1", "0") as isWinner', false);
