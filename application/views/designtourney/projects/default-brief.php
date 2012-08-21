@@ -8,16 +8,23 @@
 
   <!-- OTHER TAB BUTTONS -->
   <ul id="tabs" class="buttons dark-grey light-grey">
-    <? if( $this->auth_user->owns($project) and !$project->ended() ): ?>
+    <? if( $this->auth_user->owns($project) and !$project->ended() and $page != 'designer' ): ?>
     <li class="first <?= ($page == 'view') ? 'current' : '' ?>">
       <a href="<?= createProjectURL($project) ?>" >View Entries</a>
     </li>
     <li class="last <?= ($page == 'rating') ? 'current' : '' ?>">
       <a href="<?= site_url('designtourney/entries/rate/'.$project->id) ?>">Rate Entries</a>
     </li>
+    <? elseif( $page == 'designer' ): ?>
+      <li class="first">
+        <a href="<?= createProjectURL($project) ?>" >View All Entries</a>
+      </li>
+      <li class="last">
+        <a href="<?= profileLink($user_id) ?>" >View Profile</a>
+      </li>
     <? elseif( $page != 'view' ): ?>
       <li class="first last <?= ($page == 'view') ? 'current' : '' ?>">
-        <a href="<?= createProjectURL($project) ?>" >View Entries</a>
+        <a href="<?= createProjectURL($project) ?>" >View All Entries</a>
       </li>
     <? endif ?>
 </ul>
@@ -59,8 +66,8 @@
       <? endif ?>
       <? if( !$this->auth_user->loggedIn() ): ?>
         <!-- START A CONTEST BUTTON -->
-        <div id="contest-button" class="span-8">
-          <a href="<?= site_url('designtourney/projects/new') . '?pti=' . $project->projectType()->id . '&amp;step=2' ?>" class="action">Start a <?= $project->projectType()->_html->name ?> Design Contest</a>
+        <div id="contest-button" class="span-5">
+          <a href="<?= site_url('designtourney/projects/new') . '?pti=' . $project->projectType()->id . '&amp;step=2' ?>" class="action">Start Your Own Contest</a>
         </div>
       <? endif ?>
     <? endif ?>

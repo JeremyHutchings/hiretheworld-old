@@ -1,6 +1,6 @@
-<? if(!empty($page_data['page_config']["contest_ids"]))
+<? $ci = &get_instance(); 
+  if(!empty($page_data['page_config']["contest_ids"]))
    {
-     $ci = &get_instance();
      $ci->load->helper('project_posting');
      $contestObject = $ci->load->model_temp('project', true);
      foreach (explode(",", $page_data['page_config']["contest_ids"]) as $id)
@@ -27,7 +27,7 @@
         </div>
 
         <div class="span-24 last center">
-          <img src="<?=$page_data['page_config']['main_image'] ?>" alt="<?=$page_data['page_config']['main_image_alt'] ?>" width="628px" height="356px">
+          <img src="<?=(empty($page_data['page_config']['main_image']) ? '' : $page_data['page_config']['main_image']) ?>" alt="<?=(empty($page_data['page_config']['main_image_alt']) ? '' : $page_data['page_config']['main_image_alt']) ?>" width="628px" height="356px">
         </div>
 
         <div class="span-24">
@@ -48,12 +48,12 @@
           <div class="bottom prepend-top span-24">
             <div class="step-1 center span-8">
               <h3 class="yellow">Fill in the brief</h3>
-              <img src="https://ddx0up2kmekjw.cloudfront.net/images/design-powered-by/clock.png" />
+              <img src="https://ddx0up2kmekjw.cloudfront.net/images/design-powered-by/clock-2.png" />
               <p>A few minutes:<br/>Fill out the design brief<br/>describing your book.</p>
             </div>
             <div class="step-2 center span-8">
               <h3 class="yellow">Get 100+ designs</h3>
-              <img src="https://ddx0up2kmekjw.cloudfront.net/images/design-powered-by/earth.png" />
+              <img src="https://ddx0up2kmekjw.cloudfront.net/images/design-powered-by/earth-2.png" />
               <p>A few hours: <br/>Start seeing designs from all over the world. Get 100+ designs customized to your project.</p>
             </div>
             <div class="step-3 center span-8 last">
@@ -81,7 +81,7 @@
           <div class="button-container short center"><a href="<?=$call_to_action ?>" class="action align-right large long">Get Your Perfect <?= page_text($page_data['page_config'], "niche", 'show') ?> Now!</a></div>
         </div>
 
-        <div class="span-24"><img src="https://ddx0up2kmekjw.cloudfront.net/images/design-powered-by/map.png" width="950px" height="410px"></div>
+        <? include('mkt/static/includes/how-it-works/map.php'); ?>
 
         <div class="span-24 append-bottom">
           <? $this->load->view('includes/featured-in') ?>
@@ -102,7 +102,7 @@
         <div class="span-24">
           <h2 class="left yellow prepend-top">Risk Free</h2>
           <p class="v-divider right">We're a pretty confident bunch, but if you don't find your dream<br/>design, our <strong class="yellow">moneyback guarantee</strong> has you covered. We refund <br/>100% of your prize amount if you aren't satisfied with the results.</p>
-          <img src="<?=$page_data['page_config']['bottom_image'] ?>" class="prepend-top" width="950px" height="400px">
+          <img src="<?=(empty($page_data['page_config']['bottom_image']) ? '' : $page_data['page_config']['bottom_image']) ?>" class="prepend-top" width="950px" height="400px">
         </div>
 
         <div class="span-24 center">

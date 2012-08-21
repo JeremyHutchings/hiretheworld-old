@@ -15,7 +15,7 @@
   <? $country = $user->address()->country() ?>
   <? $public = !($user->private && !$this->auth_user->loggedIn() ) ?>
 
-  <? if( $showHireMe ) : ?>
+  <? if( $showHireMe && ($this->auth_user->loggedIn() || !$user->isPrivate()) ) : ?>
     <a href="<?=site_url('profile').$user->user_name.'/?hire=true#hire-me' ?>" itemprop="url"<?=(!empty($target) ? ' target="'.$target.'" ' : '') ?> >
       <div class="hire-me"></div>
     </a>

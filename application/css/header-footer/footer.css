@@ -175,6 +175,10 @@
   margin: 0px;
 }
 
+.nav-footer #copyright hr {
+  width: 880px;
+}
+
 /* sharing icons */
 .nav-footer .footer-mid-top .sharing a {
   padding-left: 24px;

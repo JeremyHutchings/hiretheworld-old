@@ -9,12 +9,15 @@
  */
 class Landing_pages extends CI_Controller {
 
+  var $layouts;
+
   function __construct()
   {
     parent::__construct();
     $this->config->setSite('hiretheworld');
     $this->load->helper(array('form', 's3_auth'));
     $this->load->library('form_validation');
+    $this->layouts = array('layout-1' => 'layout-1', 'layout-2' => 'layout-2', 'layout-3' => 'layout-3');
   }
 
   public function index()
@@ -34,6 +37,8 @@ class Landing_pages extends CI_Controller {
     $page_data['page_config'] = json_decode($page->published_page_config, true);
     $page_data['page_text'] = json_decode($page->published_page_text, true);
 
+    $campaign = $this->input->get('c');
+    $data['campaign'] = empty($campaign) ? '' : str_replace(array('\'', '"'), '', $campaign);
     $data['page_name'] = $page->name;
     $data['page_layout'] = $page->published_layout;
     $data['page_url'] = $page->url;
@@ -103,7 +108,7 @@ class Landing_pages extends CI_Controller {
              $data['content_list'][$row->id] = $row->name;
            }
 
-          $data['layout_list'] = array('layout-1' => 'layout-1', 'layout-2' => 'layout-2', 'layout-3' => 'layout-3');
+          $data['layout_list'] = $this->layouts;
           $data['view'] = 'landing-pages/editor';
           $data['assets'] = get_assets('landing-pages/editor');
           $data['page_title'] = 'Landing Page Maker 2000';
