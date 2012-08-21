@@ -37,9 +37,9 @@ MAILTO=""
 # Design Jury crons
 0 5 * * * wget -O /dev/null https://www.hiretheworld.com/freelance/tasks/processHotOrNotReminder/6810006839/
 # Invite your friends crons
-30 3 * * * wget -O /dev/null https://www.hiretheworld.com/freelance/tasks/processReferralPayments/6810006839/
-25 */12 * * * wget -O /dev/null https://www.hiretheworld.com/freelance/tasks/processContestReferrals/6810006839/
-35 */12 * * * wget -O /dev/null https://www.hiretheworld.com/freelance/tasks/processJobReferrals/6810006839/
+30 3 * * * wget -O /dev/null https://www.hiretheworld.com/tasks/processReferralPayments/6810006839/
+25 */12 * * * wget -O /dev/null https://www.hiretheworld.com/tasks/processContestReferrals/6810006839/
+35 */12 * * * wget -O /dev/null https://www.hiretheworld.com/tasks/processJobReferrals/6810006839/
 # Auto sharing crons
 */15 * * * * wget -O /dev/null https://www.hiretheworld.com/tasks/processAutoShares/6810006839/
 0 6 * * * wget -O /dev/null https://www.hiretheworld.com/tasks/increaseEmailLimit/6810006839/
