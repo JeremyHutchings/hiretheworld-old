@@ -523,27 +523,20 @@ class Api extends CI_Controller
    *
    * @see File model's uploadFromServer function
    *
-   * @param $hashed_name The random md5 hash which the file has been named without extension
-   * @param $base64url_original_filename The base64 encoded filename with extension
+   * @param $hashed_name The random md5 hash which the file has been named with the original extension
+   * @param $url_original_filename The base64 encoded filename with extension
    * @param $comment_id The id of the comment to which this file belongs
    */
-  function insertFileIntoDB($hashed_name, $base64url_original_filename, $comment_id, $verification)
+  function insertFileIntoDB($hashed_name, $url_original_filename, $comment_id, $verification)
   {
     $this->load->helper('script_auth');
     script_auth();
 
     $this->load->model('file');
     
-    $original_filename = base64_decode(strtr($base64url_original_filename, '-_', '+/'));
-    $extension = "";
-    $original_filename_split = explode('.', $original_filename);
-    if(count($original_filename_split) > 1)
-    {
-      $extension = $original_filename_split[count($original_filename_split) - 1];
-    }
-
+    $original_filename = urldecode($url_original_filename);
+    
     $file_data['file_name'] = $hashed_name;
-    if($extension != "") $file_data['file_name'] .= '.'.$extension;
     $file_data['orig_name'] = $original_filename;
     $file_data['full_path'] = './application/tmp/'.$file_data['file_name'];
     $file_data['file_path'] = './application/tmp/';
