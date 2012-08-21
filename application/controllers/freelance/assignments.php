@@ -342,7 +342,7 @@ class Assignments extends CI_Controller
       $this->assignment->read($id);
       $application = $this->assignment->application();
 
-      $this->auth_user->setVisit($this->assignment);
+      $this->auth_user->setVisit($this->assignment->job());
 
       if( $application->is('pending') )
       {

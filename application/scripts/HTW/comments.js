@@ -41,8 +41,8 @@ function receiveMessageHandler(message)
     var time = $(message).find('time').text();
     var body = $(message).find('body').text();
     commentID = $(message).find('commentID').text();
-
     var displayName = $(message).find('user_display_name').text();
+    
     var classes = new Array();
     var user_highlight_text = "";
     
@@ -67,7 +67,10 @@ function receiveMessageHandler(message)
     if(user == $('input#username').val())
     {
       classes.push("owner");
-      displayName = 'You';
+      if($('.contest .comments').length == 0)
+      {
+        displayName = 'You';  
+      }
       user_highlight_text = "YOU";
     }
 
@@ -211,7 +214,7 @@ function linkReplace(element)
   var str = element.html();
   while(u = re.exec(str))
   {
-    username = u[0];
+    var username = u[0];
     if(username in userProfileCache)
     {
       if(userProfileCache[username] != null)
@@ -315,11 +318,6 @@ $(function()
     ev.preventDefault();
 
     var form = $(this).parents('form.message-box');
-    // Don't let freelancers start the converstation
-    if( $(this).parents('.application-form').length > 0 && form.siblings('.comments').find('.comment-thread').children('b').length > 0)
-    {
-      return;
-    }
 
     var uploadFile = false;
     $(form.find('input[name="attachment[]"]')).each(function(index, element)

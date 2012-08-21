@@ -864,18 +864,6 @@ class Project extends BaseProject
   }
 
   /**
-   * Joins projects_watchers and match $user->id to the user_id.
-   *
-   * @param user object $user
-   */
-  public function setWatcher($user)
-  {
-    $this->db->join('projects', 'projects.project_id='.$this->_table.'.id');
-    $this->db->join('projects_watchers', 'projects_watchers.system_project_id=projects.id', 'left');
-    $this->db->where( array('projects_watchers.user_id'=>$user->id) );
-  }
-
-  /**
    * Retrieves active (start date before current date, end date after current date) projects, ordered by $order_by.
    *
    * @param array $order_by : String array. Default value is array('dt_projects.id'=>'asc')

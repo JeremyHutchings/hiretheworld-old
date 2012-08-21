@@ -1118,10 +1118,6 @@ class Applications extends CI_Controller
         $this->application->terms_id = $this->application->terms()->id;
         $this->application->save();
 
-        // Make sure both the freelancer and employer get emails about new comments
-        $this->application->assignment()->provider()->watch($this->application->assignment());
-        $this->application->assignment()->client()->watch($this->application->assignment());
-
         if( $this->auth_user->owns($this->application->job()) )
         {
           $this->session->set_usermsg(2, 'You have successfully hired ' . $this->application->provider()->displayName() . '!');

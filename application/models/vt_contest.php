@@ -1424,11 +1424,6 @@ class VT_Contest extends BaseProject
     $this->db->where('user_id', $user->id);
   }
 
-  function setWatcher( $user )
-  {
-    return null;
-  }
-
   public function validIdentifier($identifier, $id)
   {
     return $this->db->get_where('vt_entries', array('contest_id'=>$id, 'identifier'=>$identifier))->num_rows;

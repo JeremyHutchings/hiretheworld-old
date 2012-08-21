@@ -40,7 +40,11 @@
       {
         $highlight_text = 'YOU';
         $colourClass[] = 'owner';
-        $authorText = 'You';
+        
+        if(!empty($application) && $application->exists())
+        {
+          $authorText = 'You';
+        }
       }
 
       if($comment->deleted == 1)
