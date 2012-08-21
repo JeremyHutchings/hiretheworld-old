@@ -74,7 +74,7 @@
 
     $email['modified'] = dbtime();
     $email['subject'] = $data['subject'];
-    $email['body'] = $ci->load->view('emails/email', $data, true);
+
 
     if (isset($data['from']))
     {
@@ -108,7 +108,15 @@
     $user = $ci->load->model_temp('htw_user', true);
     foreach ($recipients as $email_address)
     {
+      // View has to be loaded for each recipient. This is because the view might be
+      // refering to the user or the email addres.
       $email['to'] = trim($email_address);
+
+      // Set the view email_address information to be the same as the one we are
+      // sending this email to
+      $data['email_address'] = $email['to'];
+      $email['body'] = $ci->load->view('emails/email', $data, true);
+
       if (preg_match('/\.disabled$/', $email['to']))
       {
         // completely ignore disabled email addresses
