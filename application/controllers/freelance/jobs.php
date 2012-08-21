@@ -694,7 +694,10 @@ class Jobs extends CI_Controller {
 
     // Calculate the user's existing credits, if user is logged in
     // A positive balance indicates that the user has credits they could use
-    $balance_credit = Ledger::userBalance($this->auth_user->id);
+
+    // We can't fund projects using credits. to make sure users are verfied we require
+    // them to pay with cash ant not HTW credits.
+    $balance_credit = Ledger::userBalance($this->auth_user->id, null, null, ledger::$_ATTR['default']);
     if ( $balance_credit <= 0 ) $balance_credit = 0;
 
     // How much does the freelancer owe
