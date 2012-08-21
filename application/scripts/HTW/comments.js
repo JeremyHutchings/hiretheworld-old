@@ -1,5 +1,6 @@
 var userProfileCache = new Array();
 var entryCache = new Array();
+var oldTitle;
 
 // Return true so we aren't removed from the list of handlers
 function receiveMessageHandler(message)
@@ -172,6 +173,37 @@ function receiveMessageHandler(message)
   }
 }
 
+function receivePresenceHandler(presence)
+{
+  try
+  {
+    var from = $(presence).attr('from');
+    var matches =/([-\d]+)@[^\/]+\/(.*)/.exec(from);
+    if(matches.length < 3)
+    {
+      return true;
+    }
+
+    var person = matches[1] + "_" + matches[2];
+    if($(presence).attr('type') == "unavailable")
+    {
+     $('.presence_'+person).removeClass('online');
+    }
+    else
+    {
+      $('.presence_'+person).addClass('online');
+    }
+  }
+  catch(e)
+  {
+    console.Log(e);
+  }
+  finally
+  {
+    return true;
+  }
+}
+
 function linkReplace(element)
 {
   // Usernames
@@ -275,7 +307,7 @@ $(function()
       room_id += "-" + freelancer_id;
     }
 
-    XMPPJoinRoom(room_id, receiveMessageHandler);
+    XMPPJoinRoom(room_id, receiveMessageHandler, receivePresenceHandler);
   });
 
   $('a.btn-submit').click(function(ev) 

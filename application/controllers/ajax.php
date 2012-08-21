@@ -575,6 +575,11 @@ Email='.$this->auth_user->email_address;
     $this->load->view('ajax-response', $data);
   }
 
+  /**
+   * When we generate links to comments in the comments digest email, we call this function
+   * This function saves the details about the link the user clicked
+   * then redirects the user to the page where they can see the comment
+   */
   public function commentsRedirect($user_id, $system_project_id, $min_comment_id, $max_comment_id)
   {
     $data = array(
@@ -626,6 +631,12 @@ Email='.$this->auth_user->email_address;
     }
   }
 
+  /**
+   * This function redirects to the user's avatar file
+   * If the user doesn't exists, the gravatar mm avatar is used
+   *
+   * @param $user The user id
+   */
   public function avatar($user)
   {
     $this->htw_user->readFromUsername($user);
@@ -636,11 +647,18 @@ Email='.$this->auth_user->email_address;
     redirect('http://www.gravatar.com/avatar/?f=y&d=mm');
   }
 
+  /** 
+   * Checks if a user exists then returns an a tag linking to the user's profile
+   * If the user doesn't exists, we return the original input
+   *
+   * @param $user The user id
+   * @return The a tag which links to the user if the user exists
+   */
   public function userProfileLink($user)
   {
     $this->htw_user->readFromUsername($user);
     $data = array();
-    if($this->htw_user->exists() && !$this->htw_user->isPrivate())
+    if($this->htw_user->exists())
     {
       $data['html'] = '<a href="'.site_url('profile/'.$this->htw_user->user_name).'">@'.$user.'</a>';
     }
@@ -652,6 +670,15 @@ Email='.$this->auth_user->email_address;
     $this->load->view('ajax-response', array('data' => json_encode($data)));
   }
 
+  /**
+   * Generates the html required for the qtip preview of a contest entry
+   * If the user can't view the entry or the entry doesn't exists, an empty JSON object is returned
+   *
+   * @param $user_id The id of the user who is viewing the page
+   * @param $contest The system project id of the contest
+   * @param $entry_number The entry number in the contest
+   * @return The html with the link and the divs required to create the qtip preview of the entry on hover
+   */
   public function contestEntry($user, $contest, $entry_number)
   {
     $this->load->model(array('dt_user', 'systemproject', 'entry'));

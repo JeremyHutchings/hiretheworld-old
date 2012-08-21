@@ -371,6 +371,33 @@ div.fakefile {
   margin-bottom: 3px;
 }
 
+/*
+ * Presence Indicators
+ */
+
+.presence
+{
+  width: 10px;
+  height: 10px;
+  background: gray;
+  border: solid black 1px;
+  margin: 0;
+  padding: 0;
+
+  -webkit-border-radius: 5px;
+     -moz-border-radius: 5px;
+          border-radius: 5px;
+
+  -webkit-box-shadow: 0 0 0 #484848;
+     -moz-box-shadow: 0 0 0 #484848;
+          box-shadow: 0 0 0 #484848;
+}
+
+.presence.online
+{
+  background: green;
+}
+
 /*----------------------------------------
  *
  * Comment Box Styles

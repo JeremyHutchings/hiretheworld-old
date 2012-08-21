@@ -335,6 +335,8 @@
     {
       parent::__construct($container, $store, $mode);
 
+      // ENT_HTML5 was introduced in PHP 5.4. Without setting this flag, &apos will be double escaped in PHP 5.4
+      // PHP 5.3 doesn't double escape &apos when only using the ENT_QUOTES flag
       if(defined("ENT_HTML5"))
       {
         $flags = $flags | ENT_HTML5;

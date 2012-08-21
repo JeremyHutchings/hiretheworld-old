@@ -3,7 +3,8 @@ var server = "chat.hiretheworld.com";
 var connected = false;
 
 var rooms = new Array();
-var callbacks = new Array();
+var msgCallbacks = new Array();
+var presenceCallbacks = new Array();
 
 var fileReaders = new Array();
 var filenames = new Array();
@@ -46,7 +47,7 @@ function onConnect(status)
 
         for(i = 0; i < rooms.length; i++)
         {
-            connection.muc.join(rooms[i]+'@comments.'+server, $('#username').val(), callbacks[i]);
+            connection.muc.join(rooms[i]+'@comments.'+server, $('#username').val(), msgCallbacks[i], presenceCallbacks[i]);
         }
 
         pingInterval = setInterval(function() {
@@ -55,14 +56,15 @@ function onConnect(status)
     }
 }
 
-function XMPPJoinRoom(room, callback)
+function XMPPJoinRoom(room, msgCallback, presenceCallback)
 {
     rooms.push(room);
-    callbacks.push(callback);
+    msgCallbacks.push(msgCallback);
+    presenceCallbacks.push(presenceCallback);
     
     if(connected)
     {
-        connection.muc.join(room+'@comments.'+server, $('#username').val(), callback);
+        connection.muc.join(room+'@comments.'+server, $('#username').val(), msgCallback, presenceCallback);
     }
 }
 
@@ -75,7 +77,8 @@ function XMPPLeaveRoom(room)
     }
 
     rooms.splice(i, 1);
-    callbacks.splice(i, 1);
+    msgCallbacks.splice(i, 1);
+    presenceCallbacks.splice(i, 1);
 
     if(connected)
     {

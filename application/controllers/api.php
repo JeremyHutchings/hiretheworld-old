@@ -515,6 +515,18 @@ class Api extends CI_Controller
     echo getPosting($this->job->systemproject());
   }
 
+  /**
+   * Called by Openfire to complete file upload
+   * Insertion into the db and upload is handled by uploadFromServer
+   *
+   * @pre Openfire has saved the file to the application/tmp folder
+   *
+   * @see File model's uploadFromServer function
+   *
+   * @param $hashed_name The random md5 hash which the file has been named without extension
+   * @param $base64url_original_filename The base64 encoded filename with extension
+   * @param $comment_id The id of the comment to which this file belongs
+   */
   function insertFileIntoDB($hashed_name, $base64url_original_filename, $comment_id, $verification)
   {
     $this->load->helper('script_auth');
