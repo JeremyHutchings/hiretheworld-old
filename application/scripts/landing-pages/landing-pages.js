@@ -32,7 +32,7 @@ function loadContestSelection() {
 $(document).ready( function() {
 
     $(window).scroll( function() {
-        if ($(window).scrollTop() > $('.navbar').offset().top)
+        if ($(window).scrollTop() > $('.navbar').height())
             $('#menu').addClass('floating');
         else
             $('#menu').removeClass('floating');
