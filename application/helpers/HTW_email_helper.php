@@ -106,6 +106,7 @@
     $blank_recipient_count = 0;
     $recipients = (is_array($data['recipients'])) ? $data['recipients'] : explode(',', $data['recipients']);
     $user = $ci->load->model_temp('htw_user', true);
+
     foreach ($recipients as $email_address)
     {
       // View has to be loaded for each recipient. This is because the view might be
