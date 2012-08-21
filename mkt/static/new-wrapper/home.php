@@ -13,7 +13,7 @@
 
   <meta name="viewport" content="width=device-width">
 
-  <link rel="stylesheet/less" href="<?= site_url('application/css/style.less') ?>">
+  <link rel="stylesheet/less" href="<?= site_url('application/css/bootstrap/bootstrap.less') ?>">
   <script src="<?= site_url('application/scripts/less-1.3.0.min.js') ?>"></script>
 
   <!-- Use SimpLESS (Win/Linux/Mac) or LESS.app (Mac) to compile your .less files
