@@ -301,7 +301,14 @@
    */
   function _htmltransform($text)
   {
-    return htmlentities($text, ENT_COMPAT, "UTF-8", false);
+    $flags = ENT_QUOTES;
+
+    if(defined("ENT_HTML5"))
+    {
+      $flags = $flags | ENT_HTML5;
+    }
+
+    return htmlentities($text, $flags, "UTF-8", false);
   }
 
   /**
@@ -327,6 +334,11 @@
     function __construct($container, $store = null, $mode = true, $flags = ENT_QUOTES, $charset = 'UTF-8')
     {
       parent::__construct($container, $store, $mode);
+
+      if(defined("ENT_HTML5"))
+      {
+        $flags = $flags | ENT_HTML5;
+      }
 
       $this->flags = $flags;
       $this->charset = $charset;
