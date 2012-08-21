@@ -41,6 +41,10 @@ class Scalable_content extends CI_Controller {
     $this->load->view('includes/main', $data);
   }
 
+  /* 
+  * Shows a hidden index page disguised as a contest gallery
+  * Lists every seo_contest page that the contest $id is in and shows a contest from each
+  */
   public function relatedContests($id, $page_number = 1)
   {
     $this->load->helper('project_posting');
