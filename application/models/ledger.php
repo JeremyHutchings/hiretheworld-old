@@ -1761,6 +1761,9 @@ class Ledger extends BaseModel
           if (empty($payment_method_id->ratio_amt_2))
           {
             $invoice1->note = "ratio verification attempt failed.  Full amount of $amount was NOT charged!";
+
+            // check this right before we return to force a return false
+            $preRatioFail = true;
           }
           else
           {
@@ -1837,7 +1840,7 @@ class Ledger extends BaseModel
 
     }
 
-    return $transaction_ids;
+    return (isset($preRatioFail) && $preRatioFail) ? false : $transaction_ids;
   }
 
   /**
