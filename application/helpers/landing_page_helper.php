@@ -10,16 +10,16 @@ function page_text($data, $name, $mode = "show", $type = "input")
        echo form_label($name, $name);
        switch ($type) {
          case 'textarea':
-           echo form_textarea('page_text['.$name.']', $data[$name], 'id='.$name);
+           echo form_textarea('page_text['.$name.']', (empty($data[$name]) ? '' : $data[$name]), 'id='.$name);
            break;
          
          default:
-           echo form_input('page_text['.$name.']', $data[$name], 'id='.$name);
+           echo form_input('page_text['.$name.']', (empty($data[$name]) ? '' : $data[$name]), 'id='.$name);
            break;
        }
        break; 
     default:
-      echo $data[$name];
+      echo (empty($data[$name]) ? '' : $data[$name]);
       break;
   }
 }
