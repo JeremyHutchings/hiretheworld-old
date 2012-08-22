@@ -363,7 +363,7 @@ if( ENVIRONMENT == 'production' )
 else
   $config['container_bucket'] = 'htwdev';
 
-$config['version'] = '11.0.11';
+$config['version'] = '11.4.0';
 $config['sites'] = (object) array(
   'hiretheworld'    => 1,
   'designtourney'   => 2,
