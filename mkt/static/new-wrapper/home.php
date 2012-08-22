@@ -43,7 +43,7 @@
 
       <div class="row overlay-container">
         <h2>What Our Global Community is Working on Right Now</h2>
-        <div class="bottom-overlay"><a class="btn btn-primary btn-large">View More in the Gallery</a></div>
+        <div class="bottom-overlay"><a class="btn btn-primary btn-xlarge">View More in the Gallery</a></div>
       </div>
 
       <div class="row">
@@ -56,7 +56,7 @@
       </div>
 
       <div class="row">
-        <a class="btn btn-success btn-large">Create Your Contest Now!</a>
+        <a class="btn btn-success btn-xlarge">Create Your Contest Now!</a>
         <div class="span5 pull-right">OR <a class="btn btn-link btn-large">Check out How it Works</a></div>
       </div>
 
