@@ -85,7 +85,7 @@ class Rating extends BaseModel
 
     if (!$site && is_object($source))
     {
-      switch( get_class($source) )
+      switch( $source->getClass() )
       {
         case 'Job':
         case 'Assignment':
@@ -237,7 +237,7 @@ class Rating extends BaseModel
 
     if (is_object($source))
     {
-      switch( get_class($source) )
+      switch( $source->getClass() )
       {
         case 'Assignment':
           $ci->db->where(array('source_id' => $source->getPK(), 'site' => self::$_SITES['freelance']));

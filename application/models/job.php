@@ -454,7 +454,7 @@ class Job extends BaseProject
 
     $ci->load->model_only('systemlog');
 
-    $message_type = SystemLog::getMessageOffset(get_class($this), self::$_LOG_TYPES['pending_expiry_message']);
+    $message_type = SystemLog::getMessageOffset($this->getClass(), self::$_LOG_TYPES['pending_expiry_message']);
     $pending_job_expiry = $ci->db->select('system_log.object_key')->from('system_log')->where('message_type', $message_type)->where('successor', null)->get()->result_array(); //Figure out which jobs have had notifications sent already
 
     $pending_job_ids = extract_subelements_from_array($pending_job_expiry, 'object_key');
@@ -476,7 +476,7 @@ class Job extends BaseProject
 
     $ci->load->model_only('systemlog');
 
-    $message_type = SystemLog::getMessageOffset(get_class($this), self::$_LOG_TYPES['job_has_expired']);
+    $message_type = SystemLog::getMessageOffset($this->getClass(), self::$_LOG_TYPES['job_has_expired']);
     $pending_job_expiry = $ci->db->select('system_log.object_key')->from('system_log')->where('message_type', $message_type)->where('successor', null)->get()->result_array(); //Figure out which jobs have had notifications sent already
 
     $pending_job_ids = extract_subelements_from_array($pending_job_expiry, 'object_key');
@@ -1786,7 +1786,7 @@ class Job extends BaseProject
     $obj = $ci->load->model_temp('systemlog');
     $table = $obj->_table;
 
-    $objType = SystemLog::getObjectType(get_class($this));
+    $objType = SystemLog::getObjectType($this->getClass());
 
     $conditions['successor'] = null;
     $conditions['object_type'] = $objType;
