@@ -14,7 +14,7 @@
           <li><a href="#contact">Gallery</a></li>
         </ul>
       </div><!--/.nav-collapse -->
-      <div class="pull-right">
+      <div class="buttons pull-right">
         <a href="#" class="btn btn-large">Sign In</a>
         <a href="#" class="btn btn-large btn-primary">Start a Contest</a>
       </div>

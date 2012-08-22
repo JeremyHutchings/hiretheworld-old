@@ -35,9 +35,9 @@
       <!-- Main hero unit for a primary marketing message or call to action -->
       <div id="home-hero" class="hero-unit overlay-container">
         <h1 class="right">The Easy Way to<br/>Get Quality<br/>Brochure Design.</h1>
-        <p class="right">Our design contests crowdsource world class<br/>designers to create great looking designs and<br/> more! Got a project in mind? Let's get started!</p>
-        <p class="right"><a class="btn btn-success btn-large">Start a Design Contest</a></p>
-        <div class="bottom-overlay"><p>Freelancers from 132 Countries have completed over <strong>55,087 designs</strong> for our contests.</p></div>
+        <p class="right">Our design contests crowdsource world-class<br/>designers to create great looking logos, websites and<br/> more! Got a project in mind? Let's get going!</p>
+        <p class="right"><a class="btn btn-success btn-xlarge">Start a Design Contest</a><br/><b class="small-font">Don't worry, you'll love the results!</b></p>
+        <div class="bottom-overlay"><p>Freelancers from 132 Countries have completed over <strong class="underlined">55,087 designs</strong> for our contests.</p></div>
       </div>
 
       <div class="row">
@@ -55,7 +55,7 @@
 
       <div class="row">
         <h2>Your Imagination is the Only Limit!</h2>
-        <p>A few examples of how to get hundreds of crowdsourced designers on your next big project!</p>
+        <p><b>A few examples of how to get hundreds of crowdsourced designers on your next big project!</b></p>
       </div>
 
       <div class="row">

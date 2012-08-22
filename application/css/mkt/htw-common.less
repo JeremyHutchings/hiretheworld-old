@@ -1,26 +1,65 @@
 body { padding-top: @navbarHeight; }
 
-.brand {
+.navbar .brand {
   background: @logoUrl center no-repeat;
   width:210px;
   height:29px;
+  margin-left:100px;
 }
 
-.bottom-overlay {
-  position: absolute;
-  bottom: 0;
-  left: 0;
-  background: @overlayColor;
-  width:100%;
-  text-align: center;
-  height:@overlayHeight;
+.navbar .buttons {
+  margin-right:100px;
+}
 
+.nav li {
+  font-weight: bold;
+  font-size: round(@baseFontSize * 1.1);
+  line-height: @navbarHeight - 30;
 }
 
 .hero-unit {
-  p.right, h1.right { padding-left:45%; }
+  p { font-size: round(@baseFontSize * 1.5); margin-top:18px; }
+  h1 { font-size: round(@baseFontSize * 4.5); }
+  p.right, h1.right { margin-left:48%; }
+
 }
 
 .overlay-container {
   position: relative;
+  .bottom-overlay {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    background: @overlayColor;
+    width:100%;
+    text-align: center;
+    height:@overlayHeight;
+    p { line-height: @overlayHeight; padding:0; margin:0; }
+  }
+}
+
+.small-font {
+  font-size: @smallFontSize;
+}
+
+//buttons
+.btn {
+  font-weight: bold;
+  .box-shadow(~"inset 0 0 5px rgba(255,255,255,.5), 0 1px 2px rgba(0,0,0,.2)");
+  color: @white;
+  text-shadow: 0 2px 2px rgba(0,0,0,.20);
+}
+
+.btn-success {
+  .box-shadow(~"inset 0 1px 1px rgba(255,255,255,.7), 0 1px 2px rgba(0,0,0,.3)");
+}
+
+.btn-xlarge {
+  padding: 18px 40px;
+  font-size: @baseFontSize + 6px;
+  line-height: normal;
+  .border-radius(5px);
+}
+.btn-xlarge [class^="icon-"] {
+  margin-top: 4px;
 }
