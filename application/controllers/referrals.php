@@ -26,7 +26,7 @@ class Referrals extends CI_Controller {
   * referralLink
   * Creates a cookie linking the invitee to the inviter, so that when they sign up, those accounts will be linked
   */
-  public function referralLink($userId = null, $username = null)
+  public function referralLink($userId = null, $username = null, $destination = 'signup')
   {
     if(!$this->auth_user->loggedIn() )
     {
@@ -37,10 +37,16 @@ class Referrals extends CI_Controller {
         //check that userId and username match
         if($this->user->exists() && strcasecmp($user->user_name, $username) == 0)
         {
-          setcookie("referral", $userId, time()+60*60*24*30, '/');
-          $this->session->set_usermsg(1, '<img src='.$user->avatar().' class="usermsg left append-quarter" /><p class="tagline">'
-                                                                                  .$user->displayName().' thinks you should use HiretheWorld to help you work smarter!</p>'
-                                                                                  );
+          if ($destination == 'signup')
+          {
+            setcookie("referral", $userId, time()+60*60*24*30, '/');
+            $this->session->set_usermsg(1, '<img src='.$user->avatar().' class="usermsg left append-quarter" /><p class="tagline">'.$user->displayName().' thinks you should use HiretheWorld to help you work smarter!</p>');
+          }
+
+          else if ($destination == 'cc')
+          {
+            setcookie("contest-referral", $userId, time()+60*60*24*30, '/');
+          }
         }
         else
         {
@@ -53,10 +59,24 @@ class Referrals extends CI_Controller {
         $this->session->set_usermsg(9, 'Invalid referral!');
         $userId = null;
       }
-      redirect('users/signup/'.$userId);
-    } else {
+
+      if ($destination == 'signup')
+      {
+        redirect('users/signup/'.$userId);
+      }
+
+      if ($destination == 'cc')
+      {
+        redirect('referrals/contestContest/'.$userId);
+      }
+
+    }
+
+    else
+    {
       redirect('home/dashboard');
     }
+
   }
 
   /**
@@ -97,18 +117,13 @@ class Referrals extends CI_Controller {
   * The page for the contest contest.
   *
   */
-  public function contestContest()
+  public function contestContest($userId = null)
   {
-      $this->load->library('bitly');
-
-      $this->session->set_userdata('social_ref', 'invite-your-friends');
-      $data['referralLink'] = $this->auth_user->getReferralLink();
-      $data['shortReferralLink'] = $this->bitly->shorten($data['referralLink']);
-      $data['view'] = 'referrals/contest-contest';
-      $data['page_title'] = 'Book Contest Contest';
-      $data['page_description'] = '';
-      $data['assets'] = get_assets('referrals/contest-contest');
-      $this->load->view('includes/main', $data);
+    $data['view'] = 'referrals/contest-contest';
+    $data['page_title'] = 'Book Contest Contest';
+    $data['page_description'] = '';
+    $data['assets'] = get_assets('referrals/contest-contest');
+    $this->load->view('includes/main', $data);
   }
 
   /**

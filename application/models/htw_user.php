@@ -4357,6 +4357,12 @@ class HTW_User extends BaseModel
         assignFloatingLoves();
         assignFloatingViews();
 
+        // If this user is in a contest contest, give them one ballot.
+        if ($this->input->post('contest-ballot'))
+        {
+          $ci->db->query('INSERT IGNORE INTO users_cc_referrals (inviter_id, invitee_id, created) VALUES('.$this->id.', '.$this->id.', NOW())');
+        }
+
         // If this user was referred, connect them
         $inviter = (int)$this->input->cookie('referral');
         if($inviter)
@@ -4380,9 +4386,13 @@ class HTW_User extends BaseModel
         $contest_inviter = (int)$this->input->cookie('contest-referral');
         if($contest_inviter)
         {
-          if($this->db->where('id', $contest_inviter)->get('users')->num_rows > 0)
+          error_log($contest_inviter);
+          $query = $ci->db->where('id ='.$contest_inviter)->get('users')->num_rows > 0;
+          error_log($ci->db->last_query());
+          if($ci->db->where('id', $contest_inviter)->get('users')->num_rows() > 0)
           {
-            $this->db->query('INSERT IGNORE INTO users_referral_connections (inviter_id, invitee_id, created) VALUES('.$contest_inviter.', '.$this->id.', NOW())');
+            error_log($contest_inviter);
+            $ci->db->query('INSERT IGNORE INTO users_cc_referrals (inviter_id, invitee_id, created) VALUES('.$contest_inviter.', '.$this->id.', NOW())');
 
             $this->load->model('UserConnection', 'userconnection', true);
             $this->userconnection->primary_user_id = $contest_inviter;

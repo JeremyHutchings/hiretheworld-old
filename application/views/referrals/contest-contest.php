@@ -1,6 +1,6 @@
 <div id="contest-contest" class="container prepend-top">
   <div id="signup" class="span-18 center yellow">
-    <div id="signup-form">
+    <div id="signup-form" class="container">
       <h1>Free Book Cover Contest Brief</h1>
       <form id="project-info" action="<?= site_url('designtourney/projects/saveBrief') ?>" method="post">
         <?= form_input('title', '', 'class="span-17 signup-form center required" placeholder="Title of your Book"') ?>
@@ -15,20 +15,21 @@
         <div class="double">
           <?= form_password('password', '', 'class="span-8 signup-form first required" placeholder="Password"') ?>
           <?= form_password('confirm_password', '', 'class="span-8 signup-form" placeholder="Re-enter Password"') ?>
-          <?= form_hidden('user_agreement', '0') ?>
+          <?= form_hidden('user_agreement', '1') ?>
           <?= form_hidden('confirmed', '0') ?>
           <?= form_hidden('selected_product', '0') ?>
           <?= form_hidden('newsletter', '0') ?>
+          <?= form_hidden('contest-ballot', '1') ?>
         </div>
       </form>
       <a href="#" id="submit-button" class="action signup-form multi-click">Submit my Entry!</a>
     </div>
     <div id="success" class="hidden">
       <h1>Thanks for your entry!</h1>
-      <p><b>(Username)</b>, here is your <b>Referral URL</b>.</p>
-      <p class="code">http://www.hiretheworld.com/referral/woot-woot-woot</p>
+      <p><b id="username">(Username)</b>, here is your <b>Referral URL</b>.</p>
+      <p id="url" class="code">http://www.hiretheworld.com/referral/woot-woot-woot</p>
       <p>This will track how many people you refer.  Every person who enters their book details through your link gives you an <b>extra ballot</b>.  If you can't wait to start your book cover contest, feel free to proceed.
-      <a href="#" class="action signup-form multi-click">Go to the Dashboard</a>
+      <a href="<?= site_url('/') ?>" class="action signup-form multi-click">Go to the Dashboard</a>
     </div>
   </div>
 </div>

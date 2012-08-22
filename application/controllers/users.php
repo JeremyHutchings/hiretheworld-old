@@ -138,6 +138,8 @@ class Users extends CI_Controller {
       if( $this->user->exists() )
       {
         $data['response'] = $this->user->exists();
+        $data['username'] = $this->user->user_name;
+        $data['link'] = $this->user->getReferralLink();
         $data['data'] = json_encode($data);
         $this->load->view('ajax-response', $data);
       }
