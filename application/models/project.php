@@ -1136,6 +1136,8 @@ class Project extends BaseProject
    */
   public function userVoteStats($user)
   {
+    $ci = &get_instance();
+
     return $ci->db->select('count(*) cnt, MAX(dt_hot_or_not.modified) last_rated')
              ->where('user',$user)
              ->where('dt_projects.id', $this->id)
