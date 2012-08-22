@@ -22,11 +22,13 @@ class ST_User extends HTW_User
    */
   function read($id)
   {
+    $ci = &get_instance();
+
     parent::read($id);
     if( $this->exists() )
     {
       $htw_notifications = $this->notifications;
-      $this->populate( $this->db->where('user_id = '.$id)->get('st_users')->row_array() );
+      $this->populate( $ci->db->where('user_id = '.$id)->get('st_users')->row_array() );
       $this->notifications = $htw_notifications;
     }
   }
@@ -36,8 +38,10 @@ class ST_User extends HTW_User
    */
   public function addInterest()
   {
-    if( !$this->db->where('st_users.user_id = '.$this->id)->get('st_users')->num_rows() )
-      $this->db->insert('st_users', array('user_id'=>$this->id));
+    $ci = &get_instance();
+
+    if( !$ci->db->where('st_users.user_id = '.$this->id)->get('st_users')->num_rows() )
+      $ci->db->insert('st_users', array('user_id'=>$this->id));
   }
 
 	public function validateChild()

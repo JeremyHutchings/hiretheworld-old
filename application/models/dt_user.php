@@ -26,6 +26,8 @@ class DT_User extends HTW_User {
    */
   public function lastNotified()
   {
+    $ci = &get_instance();
+
     $today = date('N');
     $preferred_days = '';
     $notifications = explode('|', $this->notifications);
@@ -41,7 +43,7 @@ class DT_User extends HTW_User {
     $last = $preferred_days[$last];
     $time = date('H:i:s');
 
-    $this->load->helper('date_helper');
+    $ci->load->helper('date_helper');
     foreach( weekDays() as $text_day => $day )
     {
       if( $day == $last )
@@ -71,8 +73,10 @@ class DT_User extends HTW_User {
    */
   public function addInterest()
   {
-    if( !$this->db->where('dt_users.user_id = '.$this->id)->get('dt_users')->num_rows() )
-      $this->db->insert('dt_users', array('user_id'=>$this->id));
+    $ci = &get_instance();
+
+    if( !$ci->db->where('dt_users.user_id = '.$this->id)->get('dt_users')->num_rows() )
+      $ci->db->insert('dt_users', array('user_id'=>$this->id));
   }
 
   /**
@@ -82,10 +86,12 @@ class DT_User extends HTW_User {
    */
   public function entries()
   {
+    $ci = &get_instance();
+
     $index = '_entries_'.$this->id;
     if( !isset($this->_custom_vars[$index]) )
     {
-      $this->$index = $this->db->select('dt_entries.*')->from('dt_entries')->join('users', 'users.id=dt_entries.designer_id')->join('dt_projects', 'dt_projects.id=dt_entries.project_id')->join('dt_projects_winners', 'dt_projects_winners.entry_id=dt_entries.id')->where('dt_entries.private = 0')->where('dt_entries.designer_id = '.$this->id)->where('dt_projects.deleted', 0)->get()->result();
+      $this->$index = $ci->db->select('dt_entries.*')->from('dt_entries')->join('users', 'users.id=dt_entries.designer_id')->join('dt_projects', 'dt_projects.id=dt_entries.project_id')->join('dt_projects_winners', 'dt_projects_winners.entry_id=dt_entries.id')->where('dt_entries.private = 0')->where('dt_entries.designer_id = '.$this->id)->where('dt_projects.deleted', 0)->get()->result();
       $this->_custom_vars[$index] = true;
     }
     return $this->$index;
@@ -98,10 +104,12 @@ class DT_User extends HTW_User {
    */
   public function numberOfEntries()
   {
+    $ci = &get_instance();
+
     $index = '_number_of_entries_'.$this->id;
     if( !isset($this->_custom_vars[$index]) )
     {
-      $this->$index = $this->db->from('dt_entries')->join('users', 'users.id=dt_entries.designer_id')->join('dt_projects', 'dt_projects.id=dt_entries.project_id')->join('dt_projects_winners', 'dt_projects_winners.entry_id=dt_entries.id')->where('dt_entries.private = 0')->where('dt_entries.designer_id = '.$this->id)->where('dt_projects.deleted', 0)->count_all_results();
+      $this->$index = $ci->db->from('dt_entries')->join('users', 'users.id=dt_entries.designer_id')->join('dt_projects', 'dt_projects.id=dt_entries.project_id')->join('dt_projects_winners', 'dt_projects_winners.entry_id=dt_entries.id')->where('dt_entries.private = 0')->where('dt_entries.designer_id = '.$this->id)->where('dt_projects.deleted', 0)->count_all_results();
       $this->_custom_vars[$index] = true;
     }
     return $this->$index;
@@ -114,6 +122,8 @@ class DT_User extends HTW_User {
    */
   public function feedback()
   {
+    $ci = &get_instance();
+
     $index = '_won_entries_'.$this->id;
     $ci = &get_instance();
     if( !isset($this->_custom_vars[$index]) )
@@ -126,7 +136,7 @@ class DT_User extends HTW_User {
         JOIN dt_prizes z ON z.project_id=e.project_id AND w.prize_rank=z.prize_rank
         JOIN dt_project_types t ON p.project_type_id=t.id
        WHERE e.designer_id = '.$this->id.' AND p.deleted = 0';
-      $this->$index = $this->db->query($query)->result();
+      $this->$index = $ci->db->query($query)->result();
       $this->_custom_vars[$index] = true;
     }
     return $this->$index;
@@ -139,10 +149,12 @@ class DT_User extends HTW_User {
    */
   public function tourneysWon()
   {
+    $ci = &get_instance();
+
     $index = '_tourneys_won_'.$this->id;
     if( !isset($this->_custom_vars[$index]) )
     {
-      $this->$index = $this->db->select('dt_projects.*')->from('dt_projects_winners')->join('dt_entries', 'dt_entries.id=dt_projects_winners.entry_id')->join('dt_projects', 'dt_projects.id=dt_projects_winners.project_id')->where( array('dt_entries.designer_id'=>$this->id, 'dt_projects.deleted'=>0) )->group_by('dt_projects.id')->get()->result();
+      $this->$index = $ci->db->select('dt_projects.*')->from('dt_projects_winners')->join('dt_entries', 'dt_entries.id=dt_projects_winners.entry_id')->join('dt_projects', 'dt_projects.id=dt_projects_winners.project_id')->where( array('dt_entries.designer_id'=>$this->id, 'dt_projects.deleted'=>0) )->group_by('dt_projects.id')->get()->result();
       $this->_custom_vars[$index] = true;
     }
     return $this->$index;
@@ -155,10 +167,12 @@ class DT_User extends HTW_User {
    */
   public function countTourneysWon()
   {
+    $ci = &get_instance();
+
     $index = '_tourneys_won_count_'.$this->id;
     if( !isset($this->_custom_vars[$index]) )
     {
-      $this->_custom_vars[$index] = $this->db
+      $this->_custom_vars[$index] = $ci->db
         ->select('COUNT(*) as cnt')
         ->join('dt_entries', 'dt_projects_winners.entry_id = dt_entries.id AND dt_entries.designer_id = '.$this->id)
         ->get('dt_projects_winners')->row()->cnt;
@@ -173,10 +187,12 @@ class DT_User extends HTW_User {
    */
   public function tourneysParticipated()
   {
+    $ci = &get_instance();
+
     $index = '_tourneys_participated_'.$this->id;
     if( !isset($this->_custom_vars[$index]) )
     {
-      $this->$index = $this->db->select('dt_projects.*')->from('dt_entries')->join('dt_projects', 'dt_projects.id=dt_entries.project_id')->where('dt_entries.designer_id = '.$this->id)->where('dt_projects.deleted', 0)->group_by('dt_projects.id')->get()->result();
+      $this->$index = $ci->db->select('dt_projects.*')->from('dt_entries')->join('dt_projects', 'dt_projects.id=dt_entries.project_id')->where('dt_entries.designer_id = '.$this->id)->where('dt_projects.deleted', 0)->group_by('dt_projects.id')->get()->result();
       $this->_custom_vars[$index] = true;
     }
     return $this->$index;
@@ -189,10 +205,12 @@ class DT_User extends HTW_User {
    */
   public function numberOfTourneysParticipated()
   {
+    $ci = &get_instance();
+
     $index = '_number_of_tourneys_participated_'.$this->id;
     if( !isset($this->_custom_vars[$index]) )
     {
-      $this->$index = $this->db->select('count(distinct dt_projects.id) as nom')->from('dt_entries')->join('dt_projects', 'dt_projects.id=dt_entries.project_id')->where('dt_entries.designer_id = '.$this->id)->where('dt_projects.deleted', 0)->get()->row()->nom;
+      $this->$index = $ci->db->select('count(distinct dt_projects.id) as nom')->from('dt_entries')->join('dt_projects', 'dt_projects.id=dt_entries.project_id')->where('dt_entries.designer_id = '.$this->id)->where('dt_projects.deleted', 0)->get()->row()->nom;
       $this->_custom_vars[$index] = true;
     }
     return $this->$index;
@@ -260,13 +278,15 @@ class DT_User extends HTW_User {
    */
   public function recentProjects()
   {
+    $ci = &get_instance();
+
     if( $this->hasRole('provider') )
     {
-      return $this->db->select('dt_projects.*')->join('dt_entries', 'dt_entries.project_id=dt_projects.id')->where('dt_entries.designer_id = '.$this->id)->group_by('dt_projects.id')->limit(5)->order_by('dt_projects.start_date', 'DESC')->get('dt_projects')->result();
+      return $ci->db->select('dt_projects.*')->join('dt_entries', 'dt_entries.project_id=dt_projects.id')->where('dt_entries.designer_id = '.$this->id)->group_by('dt_projects.id')->limit(5)->order_by('dt_projects.start_date', 'DESC')->get('dt_projects')->result();
     }
     else
     {
-      return $this->db->select('dt_projects.*')->where('dt_projects.owner_id = '.$this->id)->limit(5)->order_by('dt_projects.start_date', 'DESC')->get('dt_projects')->result();
+      return $ci->db->select('dt_projects.*')->where('dt_projects.owner_id = '.$this->id)->limit(5)->order_by('dt_projects.start_date', 'DESC')->get('dt_projects')->result();
     }
   }
 
@@ -277,9 +297,11 @@ class DT_User extends HTW_User {
    */
   public function tourneysStarted()
   {
+    $ci = &get_instance();
+
     if( !isset($this->_custom_vars['_tourneysStarted']) )
     {
-      $result = $this->db->select('dt_projects.*')->from('dt_projects')->where( array('dt_projects.owner_id'=>$this->id, 'start_date !='=>'null') )->where('dt_projects.deleted', 0)->get();
+      $result = $ci->db->select('dt_projects.*')->from('dt_projects')->where( array('dt_projects.owner_id'=>$this->id, 'start_date !='=>'null') )->where('dt_projects.deleted', 0)->get();
       $this->_custom_vars['_tourneysStarted'] = true;
       $this->_tourneysStarted = $result->result();
     }
@@ -303,6 +325,8 @@ class DT_User extends HTW_User {
    */
   public function futureProject()
   {
+    $ci = &get_instance();
+
     $query = '
       SELECT *
       FROM dt_projects
@@ -310,7 +334,7 @@ class DT_User extends HTW_User {
       AND owner_id = '.$this->id.'
       ORDER BY id desc
       LIMIT 1';
-    $result = $this->db->query( $query );
+    $result = $ci->db->query( $query );
     if( $result->num_rows() > 0 )
     {
       $result = $result->row();
@@ -389,10 +413,12 @@ class DT_User extends HTW_User {
    */
   public function designedFor($project)
   {
+    $ci = &get_instance();
+
     $index = '_designed_for_'.$this->id.'_'.$project->id;
     if( !isset($this->_custom_vars[$index]) )
     {
-      $this->$index = $this->db->where( array('dt_entries.project_id'=>$project->id, 'dt_entries.designer_id'=>$this->id) )->get('dt_entries')->num_rows() > 0;
+      $this->$index = $ci->db->where( array('dt_entries.project_id'=>$project->id, 'dt_entries.designer_id'=>$this->id) )->get('dt_entries')->num_rows() > 0;
       $this->_custom_vars[$index] = true;
     }
     return $this->$index;
@@ -406,13 +432,15 @@ class DT_User extends HTW_User {
    */
   public function wins($project)
   {
+    $ci = &get_instance();
+
     $index = '_user_wins_proejct_'.$this->id.'_'.$project->id;
     if( !isset($this->_custom_vars[$index]) )
     {
       if($this->isAdministrator())
         $this->$index = true;
       else
-        $this->$index = $this->db->select('dt_projects_winners.id')->from('dt_projects_winners')->join('dt_entries', 'dt_entries.id=dt_projects_winners.entry_id')->where( array('dt_projects_winners.project_id'=>$project->id, 'dt_entries.designer_id'=>$this->id) )->get()->num_rows() > 0;
+        $this->$index = $ci->db->select('dt_projects_winners.id')->from('dt_projects_winners')->join('dt_entries', 'dt_entries.id=dt_projects_winners.entry_id')->where( array('dt_projects_winners.project_id'=>$project->id, 'dt_entries.designer_id'=>$this->id) )->get()->num_rows() > 0;
       $this->_custom_vars[$index] = true;
     }
     return $this->$index;
@@ -426,13 +454,15 @@ class DT_User extends HTW_User {
    */
   public function signedNDA($project)
   {
+    $ci = &get_instance();
+
     if( $this->owns($project) )
     {
       return true;
     }
     else
     {
-      $result = $this->db->from('dt_ndas')->where( array('designer_id'=>$this->id, 'project_id'=>$project->id) )->get();
+      $result = $ci->db->from('dt_ndas')->where( array('designer_id'=>$this->id, 'project_id'=>$project->id) )->get();
       return $result->num_rows() == 1;
     }
   }
@@ -444,7 +474,9 @@ class DT_User extends HTW_User {
    */
   public function firmLogos()
   {
-    $result = $this->db->from('dt_clients_logos')->where( array('user_id'=>$this->id) )->get();
+    $ci = &get_instance();
+
+    $result = $ci->db->from('dt_clients_logos')->where( array('user_id'=>$this->id) )->get();
     return $result->result();
   }
 
@@ -455,7 +487,9 @@ class DT_User extends HTW_User {
    */
   public function saveLogo($data)
   {
-    $this->db->insert('dt_clients_logos', array( 'user_id'=>$this->id, 'image'=>$data['file_name'], 'name'=>$data['orig_name'] ));
+    $ci = &get_instance();
+
+    $ci->db->insert('dt_clients_logos', array( 'user_id'=>$this->id, 'image'=>$data['file_name'], 'name'=>$data['orig_name'] ));
   }
 
   /**
@@ -465,7 +499,9 @@ class DT_User extends HTW_User {
    */
   public function getLogo($image)
   {
-    $result = $this->db->select('dt_clients_logos.image')->from('dt_clients_logos')->where( array('user_id'=>$this->id, 'image'=>$image) )->get();
+    $ci = &get_instance();
+
+    $result = $ci->db->select('dt_clients_logos.image')->from('dt_clients_logos')->where( array('user_id'=>$this->id, 'image'=>$image) )->get();
     $result = $result->result();
     $result = $result[0]->image;
   }
@@ -477,7 +513,9 @@ class DT_User extends HTW_User {
    */
   public function deleteLogo($image)
   {
-    $this->db->delete('dt_clients_logos', array('user_id'=>$this->id, 'image'=>$image));
+    $ci = &get_instance();
+
+    $ci->db->delete('dt_clients_logos', array('user_id'=>$this->id, 'image'=>$image));
   }
 
   public function rated($object, $type = 'user', $site = 'designtourney')
@@ -495,16 +533,18 @@ class DT_User extends HTW_User {
    */
   public function entriesPerProject($project, $daily = false)
   {
+    $ci = &get_instance();
+
     if ( $daily )
     {
       $last_24_hours = dbtime(strtotime('-24 hours') );
-      $this->db->where( array( 'date >=' => $last_24_hours ) );
+      $ci->db->where( array( 'date >=' => $last_24_hours ) );
     }
-    $this->db->where( array(  'designer_id' => $this->id,
+    $ci->db->where( array(  'designer_id' => $this->id,
                               'project_id' => $project->id,
                               'deleted' => 0) );
 
-    return $this->db->count_all_results('dt_entries');
+    return $ci->db->count_all_results('dt_entries');
   }
 
    /**
@@ -517,7 +557,7 @@ class DT_User extends HTW_User {
     $ci = &get_instance();
     $ci->load->model('category');
     $ci->load->model('project');
-    return $this->db->select('dt_projects.*')
+    return $ci->db->select('dt_projects.*')
       ->select('ADDDATE(dt_projects.start_date, dt_projects.length) as end_date', false)
       ->join('dt_project_types', 'dt_project_types.id=dt_projects.project_type_id')
       ->join('categories', 'dt_project_types.category_id=categories.id')

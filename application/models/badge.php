@@ -43,7 +43,9 @@ class Badge extends BaseModel
    */
   public function all()
   {
-    return $this->db->get($this->_table)->result_array();
+    $ci = &get_instance();
+
+    return $ci->db->get($this->_table)->result_array();
   }
 
   /**

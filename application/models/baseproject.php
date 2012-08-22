@@ -133,6 +133,8 @@ abstract class BaseProject extends BaseModel
    */
   public function save()
   {
+    $ci = &get_instance();
+
     // determine the operation type first from exists before save
     // invalidates the result
     $exists = $this->exists();
@@ -161,7 +163,7 @@ abstract class BaseProject extends BaseModel
           // violation.  We should recover by deleting all records with
           // matching type and job id.  This action should not be
           // exposed in the model.
-          $this->db->delete($tempSystemProject->_table, array('project_type' => $this->_project_type, 'project_job_id' => $this->_project_job_id));
+          $ci->db->delete($tempSystemProject->_table, array('project_type' => $this->_project_type, 'project_job_id' => $this->_project_job_id));
         }
 
       }
@@ -647,8 +649,10 @@ abstract class BaseProject extends BaseModel
    */
   public function saveFeatures($site, $paid_features = null, $free_features = null, $date = null )
   {
+    $ci = &get_instance();
+
     if( !is_array($paid_features) and !is_array($free_features) and isset($date) )
-      $this->db->update('projects_features', array('date'=>$date), array('source_id'=>$this->id, 'site'=>$site));
+      $ci->db->update('projects_features', array('date'=>$date), array('source_id'=>$this->id, 'site'=>$site));
     else
     {
       if( is_null($paid_features) )
@@ -657,12 +661,12 @@ abstract class BaseProject extends BaseModel
         $free_features = array();
       $combined_features = $free_features + $paid_features;
       // Delete all the features that are not confirmed yet
-      $this->db->delete('projects_features', array('source_id'=>$this->id, 'date IS NULL'=>null, 'site'=>$site));
+      $ci->db->delete('projects_features', array('source_id'=>$this->id, 'date IS NULL'=>null, 'site'=>$site));
       // Delete all the features that are not going to be saved
       if( is_array( $combined_features ) and count( $combined_features ) > 0)
       {
-        $this->db->where( array('source_id'=>$this->id, 'site'=>$site) )->where_in('feature_id', $combined_features);
-        $this->db->delete('projects_features');
+        $ci->db->where( array('source_id'=>$this->id, 'site'=>$site) )->where_in('feature_id', $combined_features);
+        $ci->db->delete('projects_features');
       }
     }
     if( is_array($paid_features) )
@@ -670,7 +674,7 @@ abstract class BaseProject extends BaseModel
       foreach( $paid_features as $feature_id )
       {
         $values = array('source_id'=>$this->id, 'feature_id'=>$feature_id, 'feature_type'=>$this->featureType('paid')->id, 'date'=>$date, 'site'=>$site);
-        $this->db->insert('projects_features', $values);
+        $ci->db->insert('projects_features', $values);
       }
     }
     if( is_array($free_features) )
@@ -678,7 +682,7 @@ abstract class BaseProject extends BaseModel
       foreach( $free_features as $feature_id )
       {
         $values = array('source_id'=>$this->id, 'feature_id'=>$feature_id, 'feature_type'=>$this->featureType('free')->id, 'date'=>$date, 'site'=>$site);
-        $this->db->insert('projects_features', $values);
+        $ci->db->insert('projects_features', $values);
       }
     }
   }
@@ -713,6 +717,8 @@ abstract class BaseProject extends BaseModel
    */
   public function features($type, $site, $date = null)
   {
+    $ci = &get_instance();
+
     $index = '_features_'.$type.'_'.$this->id.'_'.$site;
     if( !isset( $this->_custom_vars[$index] ) )
     {
@@ -721,8 +727,8 @@ abstract class BaseProject extends BaseModel
       if( $type == 'paid' )
       {
         if( isset($date) )
-          $this->db->where( array('date'=>$date) );
-        $features = $this->db->where( array('source_id'=>$this->id, 'feature_type'=>$this->featureType('paid')->id, 'site'=>$site) )->get('projects_features')->result();
+          $ci->db->where( array('date'=>$date) );
+        $features = $ci->db->where( array('source_id'=>$this->id, 'feature_type'=>$this->featureType('paid')->id, 'site'=>$site) )->get('projects_features')->result();
         foreach( $features as $feature )
         {
           $feature = $this->feature($feature->feature_id);
@@ -731,7 +737,7 @@ abstract class BaseProject extends BaseModel
       }
       elseif( $type == 'free' )
       {
-        $features = $this->db->where( array('source_id'=>$this->id, 'feature_type'=>$this->featureType('free')->id, 'site'=>$site) )->get('projects_features')->result();
+        $features = $ci->db->where( array('source_id'=>$this->id, 'feature_type'=>$this->featureType('free')->id, 'site'=>$site) )->get('projects_features')->result();
         foreach( $features as $feature )
         {
           if( is_numeric( $feature_id ) )
@@ -770,6 +776,8 @@ abstract class BaseProject extends BaseModel
    */
   public function has( $code, $site )
   {
+    $ci = &get_instance();
+
     $budgetType = $this->budgetType();
     if( is_array($code) )
       $feature = $code;
@@ -780,7 +788,7 @@ abstract class BaseProject extends BaseModel
     if( !isset($this->_custom_vars[$index]) )
     {
       if( $this->exists() )
-        $this->_custom_vars[$index] = $this->db->where( array('source_id'=>$this->id, 'feature_id'=>$feature['id'], 'site'=>$site) )->get('projects_features')->num_rows() == 1;
+        $this->_custom_vars[$index] = $ci->db->where( array('source_id'=>$this->id, 'feature_id'=>$feature['id'], 'site'=>$site) )->get('projects_features')->num_rows() == 1;
       elseif( $budgetType and in_array($feature['id'], $budgetType['features']) )
         $this->_custom_vars[$index] = $feature['default'];
       else

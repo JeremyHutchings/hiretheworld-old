@@ -1066,8 +1066,10 @@ class Notification extends BaseModel
   */
   function createDefaultSetting($user_id)
   {
+    $ci = &get_instance();
+
     foreach (self::$_SUB_GROUPS as $id => $val)
-      $this->db->insert('users_settings', array( 'user_id'=>$user_id, 'event_id'=>$id, 'wants_email'=>array_key_exists('default', $val) ));
+      $ci->db->insert('users_settings', array( 'user_id'=>$user_id, 'event_id'=>$id, 'wants_email'=>array_key_exists('default', $val) ));
   }
 
   /**
@@ -1076,11 +1078,13 @@ class Notification extends BaseModel
   */
   function updateEmailSetting($user_id, $notifications)
   {
+    $ci = &get_instance();
+
     $notifications = (is_array($notifications)) ? $notifications : array();
     foreach( self::$_SUB_GROUPS as $id => $val )
     {
       if( array_key_exists('email_forced', $val) ) continue;
-      $this->db->update('users_settings', array('wants_email'=>in_array($id, $notifications)?1:0), array('user_id'=>$user_id, 'event_id'=>$id));
+      $ci->db->update('users_settings', array('wants_email'=>in_array($id, $notifications)?1:0), array('user_id'=>$user_id, 'event_id'=>$id));
     }
   }
 
@@ -1097,17 +1101,17 @@ class Notification extends BaseModel
   {
     $ci = &get_instance();
 
-    $this->db->where('`user_id` = '.$user->id.' AND `deleted` = 0 ');
+    $ci->db->where('`user_id` = '.$user->id.' AND `deleted` = 0 ');
 
-    if( isset($limit) ) $this->db->limit($limit);
-    if( $unreadOnly ) $this->db->where( 'read = 0' );
+    if( isset($limit) ) $ci->db->limit($limit);
+    if( $unreadOnly ) $ci->db->where( 'read = 0' );
 
-    $result = $this->db->order_by('read ASC, date DESC')->get($this->_table)->result();
+    $result = $ci->db->order_by('read ASC, date DESC')->get($this->_table)->result();
 
     // If we're not accessing the user's account through
     // the admin panel, mark the notification as read
     if ( !isset($limit) and !$ci->auth_user->isHacked() )
-      $this->db->where('`user_id` = '.$user->id.' AND `deleted` = 0')->update($this->_table, array('read' => 1) );
+      $ci->db->where('`user_id` = '.$user->id.' AND `deleted` = 0')->update($this->_table, array('read' => 1) );
 
     return $result;
   }
@@ -1135,11 +1139,13 @@ class Notification extends BaseModel
    */
   function trash($user, $limit=null)
   {
-    if( isset($limit) )
-      $this->db->limit($limit);
+    $ci = &get_instance();
 
-    $this->db->where('`user_id` = '.$user->id.' AND `deleted` = 1 AND ( `site` = '.self::$_SITES['freelance'].' OR `site` = '.self::$_SITES['hiretheworld'].' OR `site` = '.self::$_SITES['idea_contests'].' OR `site` = '.self::$_SITES['designtourney'].')');
-    return $this->db->order_by('read ASC, date DESC')->get($this->_table)->result();
+    if( isset($limit) )
+      $ci->db->limit($limit);
+
+    $ci->db->where('`user_id` = '.$user->id.' AND `deleted` = 1 AND ( `site` = '.self::$_SITES['freelance'].' OR `site` = '.self::$_SITES['hiretheworld'].' OR `site` = '.self::$_SITES['idea_contests'].' OR `site` = '.self::$_SITES['designtourney'].')');
+    return $ci->db->order_by('read ASC, date DESC')->get($this->_table)->result();
   }
 
   /**
@@ -1152,13 +1158,15 @@ class Notification extends BaseModel
    */
   public function userWantsEmail($user_id, $preference)
   {
+    $ci = &get_instance();
+
     $preferenceCode = explode('_', $preference);
     $preferenceCode = $preferenceCode[0];
 
     if ( !isset(self::$_SUB_GROUPS[$preferenceCode]) ) return false;
     if ( array_key_exists('email_forced', self::$_SUB_GROUPS[$preferenceCode]) ) return true;
 
-    $res = $this->db->where(array('user_id'=>$user_id, 'event_id'=>$preferenceCode))->get('users_settings')->result();
+    $res = $ci->db->where(array('user_id'=>$user_id, 'event_id'=>$preferenceCode))->get('users_settings')->result();
 
     if( count($res) > 0 and $res[0]->wants_email == 1 )
       return true;
@@ -1179,6 +1187,8 @@ class Notification extends BaseModel
    */
   function event($type, $site, $data, $reuseId = false)
   {
+    $ci = &get_instance();
+
     $userId = $data['user']->id;
 
     // Generate notification message if the body was defined
@@ -1197,7 +1207,7 @@ class Notification extends BaseModel
 
       if( $reuseId )
       {
-        $result = $this->db->where( array('user_id'=>$userId, 'type'=>$this->type, 'site'=>$this->site) )->get($this->_table);
+        $result = $ci->db->where( array('user_id'=>$userId, 'type'=>$this->type, 'site'=>$this->site) )->get($this->_table);
         if( $result->num_rows() > 0 ) $this->id = $result->row()->id;
       }
       $this->save();
@@ -1245,6 +1255,8 @@ class Notification extends BaseModel
    */
   function link()
   {
+    $ci = &get_instance();
+
     // Some notifications always point to certain controllers
     if (array_key_exists('link', self::$_NOTIFICATIONS[$this->type]))
       return site_url(self::$_NOTIFICATIONS[$this->type]['link']);
@@ -1385,7 +1397,7 @@ class Notification extends BaseModel
         return site_url('viral-contests/contests/my-pitches/'.$this->source_id);
       break;
       case '51':
-        $contest = $this->db->select('id, project_type_id, budget_type_id')->where( array('id'=>$this->source_id) )->get('dt_projects')->row();
+        $contest = $ci->db->select('id, project_type_id, budget_type_id')->where( array('id'=>$this->source_id) )->get('dt_projects')->row();
         $ci = &get_instance();
         $ci->load->model('project', 'project', true);
         $ci->project->read($contest->id);
@@ -1395,7 +1407,7 @@ class Notification extends BaseModel
           return site_url( contest_uri($ci->project).'projects/create/'.$contest->project_type_id.'/'.$contest->budget_type_id.'/'.$contest->id );
       break;
       case '53':
-        $contest = $this->db->select('id, name')->where( array('id'=>$this->source_id) )->get('dt_projects')->row();
+        $contest = $ci->db->select('id, name')->where( array('id'=>$this->source_id) )->get('dt_projects')->row();
         $ci = &get_instance();
         $ci->load->model('project', 'project', true);
         $ci->project->read($contest->id);
@@ -2162,9 +2174,11 @@ class Notification extends BaseModel
 
   public function paymentMethodMissing($user)
   {
+    $ci = &get_instance();
+
     $data['user'] = $user;
     $data['subject'] = 'Payment Method Missing.';
-    $this->load->model('ledger');
+    $ci->load->model('ledger');
     $data['balance'] = Ledger::userBalance($user->id);
     $data['body'] = 'Please set up your payment method.';
     $user->logClassMessage(HTW_User::$_LOG_TYPES['payment_method_missing']);
@@ -2190,9 +2204,11 @@ class Notification extends BaseModel
 
   public function savedJobDraft($job)
   {
+    $ci = &get_instance();
+
     if(!empty($job->owner_id) && $this->auth_user->exists())
     {
-      $this->load->model(array('Subscription', 'SystemLog'));
+      $ci->load->model(array('Subscription', 'SystemLog'));
 
       $this->Subscription->add($job->owner_id, 'Job', SystemLog::getMessageOffset('Job', Job::$_LOG_TYPES['first_draft_job']), $job->id, 1, true, Subscription::generateTrigger(1));
 

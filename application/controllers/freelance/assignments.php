@@ -1419,8 +1419,8 @@ class Assignments extends CI_Controller
         $data['initial_unpaid'] = round(($data['amount_unpaid'] + $data['amount_unapproved'] + $data['amount_inescrow']) - $data['amount_warn'], 2);
 
         $data['reasons'] = $this->reason->assignmentTermination();
-        $data['provider_ratings'] = $this->rating->provider();
-        $data['site_ratings'] = $this->rating->site();
+        $data['provider_ratings'] = Rating::provider();
+        $data['site_ratings'] = Rating::site();
 
         $data['assets']     = get_assets('freelance/assignments/ending');
         $data['view']       = 'assignments/end-contract';
@@ -2619,7 +2619,7 @@ class Assignments extends CI_Controller
         Invoice::cancelByTransactionId($proposed_ids);
 
         // payment complete; handle ratings
-        $this->rating->rateProvider($this->assignment->provider_id, $this->assignment->id, 3, $this->input->post('provider_rating'));
+        Rating::rateProvider($this->assignment->provider_id, $this->assignment, $this->input->post('provider_rating'));
         $this->assignment->rateSite( $this->input->post('site_rating'), 'client' );
         $this->assignment->reason_id = $this->input->post('reason_id');
         $this->assignment->end_date = dbtime();
@@ -2687,8 +2687,8 @@ class Assignments extends CI_Controller
             $data['page_description'] = '';
 
             $data['assignment'] = $this->assignment;
-            $data['client_ratings'] = $this->rating->client();
-            $data['site_ratings'] = $this->rating->site();
+            $data['client_ratings'] = Rating::client();
+            $data['site_ratings'] = Rating::site();
 
             $this->load->view('includes/main', $data);
           }
@@ -2741,7 +2741,7 @@ class Assignments extends CI_Controller
         {
           $this->load->model('rating', 'rating', true);
 
-          $this->rating->rateClient($this->assignment->job()->owner_id, $this->assignment->id, 3, $this->input->post('client_rating'));
+          Rating::rateClient($this->assignment->job()->owner_id, $this->assignment, $this->input->post('client_rating'));
           $this->assignment->rateSite( $this->input->post('site_rating'), 'provider' );
           $this->assignment->save();
 

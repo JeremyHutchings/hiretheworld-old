@@ -38,8 +38,10 @@ class Province extends BaseModel
    */
   function getByCountryCode($country_code)
   {
-    $this->db->where('provinces.country_id = (SELECT id FROM countries WHERE code = \''.$country_code.'\' LIMIT 1)');
-    return $this->db->get('provinces')->result();
+    $ci = &get_instance();
+
+    $ci->db->where('provinces.country_id = (SELECT id FROM countries WHERE code = \''.$country_code.'\' LIMIT 1)');
+    return $ci->db->get('provinces')->result();
   }
 
   /**
@@ -51,8 +53,10 @@ class Province extends BaseModel
    */
   function getByCountryId($id)
   {
-    $this->db->where('provinces.country_id = '.$id);
-    return $this->db->get('provinces')->result();
+    $ci = &get_instance();
+
+    $ci->db->where('provinces.country_id = '.$id);
+    return $ci->db->get('provinces')->result();
   }
 
 	public function validateChild()

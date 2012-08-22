@@ -56,18 +56,20 @@ class Ad extends BaseModel
    */
   public function get($user)
   {
+    $ci = &get_instance();
+
     if(empty($user))
       return false;
 
     if($user->loggedIn())
     {
       if($user->isProvider() && !$user->isClient())
-       $this->db->where('target = '.Ad::$_TARGET['freelancer'].' OR '.'target = '.Ad::$_TARGET['all']);
+       $ci->db->where('target = '.Ad::$_TARGET['freelancer'].' OR '.'target = '.Ad::$_TARGET['all']);
       elseif($user->isClient() && !$user->isProvider())
-        $this->db->where('target = '.Ad::$_TARGET['employer'].' OR '.'target = '.Ad::$_TARGET['all']);
+        $ci->db->where('target = '.Ad::$_TARGET['employer'].' OR '.'target = '.Ad::$_TARGET['all']);
     }
 
-  	return $this->db->where('disabled', 0)->get($this->_table)->result();
+  	return $ci->db->where('disabled', 0)->get($this->_table)->result();
   }
 
   /**
@@ -79,9 +81,11 @@ class Ad extends BaseModel
   */
   public function processInteraction($user_id, $type, $location)
   {
+    $ci = &get_instance();
+
     if(empty($location))
-  	  $this->db->insert('in_product_ads_interactions', array('ad_id' => $this->id, 'user_id' => $user_id, 'type' => $type, 'date' => dbtime()));
+  	  $ci->db->insert('in_product_ads_interactions', array('ad_id' => $this->id, 'user_id' => $user_id, 'type' => $type, 'date' => dbtime()));
     else
-      $this->db->insert('in_product_ads_interactions', array('ad_id' => $this->id, 'user_id' => $user_id, 'type' => $type, 'location' => $location, 'date' => dbtime()));
+      $ci->db->insert('in_product_ads_interactions', array('ad_id' => $this->id, 'user_id' => $user_id, 'type' => $type, 'location' => $location, 'date' => dbtime()));
   }
 }

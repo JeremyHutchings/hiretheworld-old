@@ -93,7 +93,7 @@
 </table>
 <hr />
 <h2><a href="#" class="toggle" data-toggle="receiver_stats">Content Owner Stats</a></h2>
-<table id="receiver_stats" class="<?= ($this->input->get('receiver_id') !== false) ? '' : 'hidden' ?>">
+<table id="receiver_stats" class="<?= ($this->input->get('receiver_id')) ? '' : 'hidden' ?>">
   <tr>
     <th>Owner</th>
     <th># Clicks</th>

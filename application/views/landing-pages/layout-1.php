@@ -32,7 +32,7 @@
 
         </div>
         <div class="span-13 last prepend-top center">
-          <img src="<?=$page_data['page_config']['main_image'] ?>" alt="<?=$page_data['page_config']['main_image_alt'] ?>" width="478px" height="410px">
+          <img src="<?=(empty($page_data['page_config']['main_image']) ? '' : $page_data['page_config']['main_image']) ?>" alt="<?=(empty($page_data['page_config']['main_image_alt']) ? '' : $page_data['page_config']['main_image_alt']) ?>" width="478px" height="410px">
           <div class="quiet prepend-top">
             <p class="small">As featured in:<br>
             <img src="https://ddx0up2kmekjw.cloudfront.net/images/generic/as-featured-in.png">

@@ -244,9 +244,9 @@ class Invoice extends BaseModel
    */
   public function readRatioTemp($payment_method_id)
   {
-    $this->clear();
-
     $ci = &get_instance();
+
+    $this->clear();
 
     $payment_method = $ci->load->model_temp('paymentmethod', true);
     $payment_method->read($payment_method_id);
@@ -1259,7 +1259,12 @@ class Invoice extends BaseModel
   public static function unfailRatioInvoices($payment_method_id)
   {
     $ci = &get_instance();
-    return $ci->db->set('invoices.action', '(invoices.action & ~' . self::$_ACTION['flag_fail'] . ')', false)->where('(invoices.action & ' . (self::$_ACTION['enumeration_mask'] | self::$_ACTION['pay_parts']) . ')=', self::$_ACTION['subsystem_payment'] | self::$_ACTION['pay_parts'])->where('ledger.payment_method_id', $payment_method_id)->update('invoices INNER JOIN ledger ON invoices.payment_transaction_id=ledger.transaction_id');
+    return
+      $ci->db
+        ->set('invoices.action', '(invoices.action & ~' . self::$_ACTION['flag_fail'] . ')', false)
+        ->where('(invoices.action & ' . (self::$_ACTION['enumeration_mask'] | self::$_ACTION['pay_parts']) . ')=', self::$_ACTION['subsystem_payment'] | self::$_ACTION['pay_parts'])
+        ->where('ledger.payment_method_id', $payment_method_id)
+        ->update('(invoices INNER JOIN ledger ON invoices.payment_transaction_id=ledger.transaction_id)');
   }
 
   /**

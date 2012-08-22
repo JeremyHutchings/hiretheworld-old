@@ -299,6 +299,8 @@ class VT_Contest extends BaseProject
 
   public function numberOfPitches($status=null)
   {
+    $ci = &get_instance();
+
     if ($status)
     {
       if ( !is_numeric($status) )
@@ -307,10 +309,10 @@ class VT_Contest extends BaseProject
         $ci->load->model('pitch');
         $status = $ci->pitch->statusId($status);
       }
-      return $this->db->get_where('vt_pitches', array('contest_id'=>$this->id, 'status'=>$status))->num_rows;
+      return $ci->db->get_where('vt_pitches', array('contest_id'=>$this->id, 'status'=>$status))->num_rows();
     }
     else
-      return $this->db->get_where('vt_pitches', array('contest_id'=>$this->id))->num_rows;
+      return $ci->db->get_where('vt_pitches', array('contest_id'=>$this->id))->num_rows();
   }
 
   public function status( $code )
@@ -393,14 +395,18 @@ class VT_Contest extends BaseProject
 
   public function prizeAmount($type = null)
   {
+    $ci = &get_instance();
+
     if (!$type)
-      return $this->db->select('SUM(`amount`) as total')->where(array('contest_id'=>$this->id))->get('vt_prizes')->row()->total;
+      return $ci->db->select('SUM(`amount`) as total')->where(array('contest_id'=>$this->id))->get('vt_prizes')->row()->total;
     else
-      return $this->db->select('SUM(`amount`) as total')->where(array('contest_id'=>$this->id, 'type'=>self::$_PRIZE_TYPES[$type]))->get('vt_prizes')->row()->total;
+      return $ci->db->select('SUM(`amount`) as total')->where(array('contest_id'=>$this->id, 'type'=>self::$_PRIZE_TYPES[$type]))->get('vt_prizes')->row()->total;
   }
 
   public function count($of = 'entries')
   {
+    $ci = &get_instance();
+
     switch ($of)
     {
       case 'entries':
@@ -416,7 +422,7 @@ class VT_Contest extends BaseProject
         $table = 'vt_contests_participants';
         break;
     }
-    return $this->db->select('COUNT(`id`) as count')->get_where($table, array('contest_id'=>$this->id))->row()->count;
+    return $ci->db->select('COUNT(`id`) as count')->get_where($table, array('contest_id'=>$this->id))->row()->count;
   }
 
   public function timeLeft()
@@ -441,14 +447,16 @@ class VT_Contest extends BaseProject
 
   public function mustHaves( $type = 'all' )
   {
+    $ci = &get_instance();
+
     if( $type == 'all' )
-      return $this->db->select('vt_must_haves.*')->join('vt_must_haves', 'vt_must_haves.id=vt_contests_must_haves.must_have_id')->get_where('vt_contests_must_haves', array('contest_id'=>$this->id))->result();
+      return $ci->db->select('vt_must_haves.*')->join('vt_must_haves', 'vt_must_haves.id=vt_contests_must_haves.must_have_id')->get_where('vt_contests_must_haves', array('contest_id'=>$this->id))->result();
     elseif( $type == 'custom' )
     {
       $ci = &get_instance();
       $name = '_must_have_'.$type.'_'.$this->id.'_model';
       $ci->load->model('vt_must_have', $name, true);
-      $must_have = $this->db->select('vt_must_haves.*')->join('vt_must_haves', 'vt_must_haves.id=vt_contests_must_haves.must_have_id')->get_where('vt_contests_must_haves', array('contest_id'=>$this->id, 'vt_must_haves.default'=>0))->row();
+      $must_have = $ci->db->select('vt_must_haves.*')->join('vt_must_haves', 'vt_must_haves.id=vt_contests_must_haves.must_have_id')->get_where('vt_contests_must_haves', array('contest_id'=>$this->id, 'vt_must_haves.default'=>0))->row();
       $ci->$name->load( $must_have );
       return $ci->$name;
     }
@@ -456,16 +464,18 @@ class VT_Contest extends BaseProject
 
   public function fileFormats($contest_type = '2', $format = true)
   {
+    $ci = &get_instance();
+
     if( $this->exists() )
       $file_formats =
-        $this->db
+        $ci->db
           ->select('vt_file_formats.*')
           ->join('vt_contests_file_formats', 'vt_contests_file_formats.file_format_id=vt_file_formats.id')
           ->where('vt_contests_file_formats.contest_id', $this->id)
           ->get('vt_file_formats')
           ->result();
     else
-      $file_formats = $this->db->where('default', '1')->where('contest_type', $contest_type)->get('vt_file_formats')->result();
+      $file_formats = $ci->db->where('default', '1')->where('contest_type', $contest_type)->get('vt_file_formats')->result();
     if ( $format )
     {
       $formats = array();
@@ -492,46 +502,52 @@ class VT_Contest extends BaseProject
 
   public function saveMustHaves($must_haves, $other_must_have = false)
   {
-    $this->db->delete('vt_contests_must_haves', array('contest_id'=>$this->id));
+    $ci = &get_instance();
+
+    $ci->db->delete('vt_contests_must_haves', array('contest_id'=>$this->id));
     if ( $must_haves )
     {
       foreach( $must_haves as $must_have )
       {
-        $this->db->insert('vt_contests_must_haves', array('contest_id'=>$this->id, 'must_have_id'=>$must_have));
+        $ci->db->insert('vt_contests_must_haves', array('contest_id'=>$this->id, 'must_have_id'=>$must_have));
       }
       if( $other_must_have )
       {
-        $this->db->insert('vt_must_haves', array('name'=>$other_must_have, 'default'=>0) );
-        $this->db->insert('vt_contests_must_haves', array('contest_id'=>$this->id, 'must_have_id'=>$this->db->insert_id()));
+        $ci->db->insert('vt_must_haves', array('name'=>$other_must_have, 'default'=>0) );
+        $ci->db->insert('vt_contests_must_haves', array('contest_id'=>$this->id, 'must_have_id'=>$ci->db->insert_id()));
       }
     }
   }
 
   public function saveFileFormats($file_formats)
   {
-    $this->db->delete('vt_contests_file_formats', array('contest_id'=>$this->id));
+    $ci = &get_instance();
+
+    $ci->db->delete('vt_contests_file_formats', array('contest_id'=>$this->id));
     foreach( $file_formats as $file_format )
     {
       $file_format = trim($file_format);
-      $result = $this->db->where('name', $file_format)->get('vt_file_formats');
+      $result = $ci->db->where('name', $file_format)->get('vt_file_formats');
       if ( $result->num_rows() == 1 )
         $id = $result->row()->id;
       else
       {
-        $this->db->insert('vt_file_formats', array('name'=>$file_format, 'default'=>0));
-        $id = $this->db->insert_id();
+        $ci->db->insert('vt_file_formats', array('name'=>$file_format, 'default'=>0));
+        $id = $ci->db->insert_id();
       }
-      $this->db->insert('vt_contests_file_formats', array('contest_id'=>$this->id, 'file_format_id'=>$id));
+      $ci->db->insert('vt_contests_file_formats', array('contest_id'=>$this->id, 'file_format_id'=>$id));
     }
   }
 
   public function earlyPrizes()
   {
+    $ci = &get_instance();
+
     $index = '_prizes_'.$this->id;
     if( !isset($this->_custom_vars[$index]) )
     {
       $this->_custom_vars[$index] = true;
-      $prizes = $this->db->get_where('vt_prizes', array('contest_id'=>$this->id, 'type'=>self::$_PRIZE_TYPES['early']))->result();
+      $prizes = $ci->db->get_where('vt_prizes', array('contest_id'=>$this->id, 'type'=>self::$_PRIZE_TYPES['early']))->result();
       $this->$index=array();
       foreach($prizes as $prize)
       {
@@ -629,22 +645,25 @@ class VT_Contest extends BaseProject
 
   public function bonusCalculated($date)
   {
+    $ci = &get_instance();
+
     return
-      $this->db
+      $ci->db
         ->join('vt_entries', 'vt_entries.id=vt_entries_bonuses.entry_id')
         ->where( array('vt_entries.contest_id'=>$this->id, 'vt_entries_bonuses.date'=>$date) )
         ->get('vt_entries_bonuses')
-        ->num_rows >= 1;
+        ->num_rows() >= 1;
   }
 
   public function pitches()
   {
+    $ci = &get_instance();
+
     $index = '_pitches_'.$this->id;
     if( !isset($this->_custom_vars[$index]) )
     {
-      $ci = &get_instance();
       $ci->load->model('pitch', $index, true);
-      $this->$index = $this->db->where( array('contest_id'=>$this->id, 'status'=>pitch::$_STATUS['0']['id']) )->order_by('id', 'asc')->get('vt_pitches')->result();
+      $this->$index = $ci->db->where( array('contest_id'=>$this->id, 'status'=>pitch::$_STATUS['0']['id']) )->order_by('id', 'asc')->get('vt_pitches')->result();
       $this->_custom_vars[$index] = true;
     }
     return $this->$index;
@@ -652,31 +671,33 @@ class VT_Contest extends BaseProject
 
   public function videos($status = 'queued', $start = null, $count = null)
   {
+    $ci = &get_instance();
+
     $index = '_videos_'.$this->id.'_'.$status.'_'.$start.'_'.$count;
     if( !isset($this->_custom_vars[$index]) )
     {
       $this->_custom_vars[$index] = true;
-      $ci = &get_instance();
       $ci->load->model('vt_entry', $index, true);
       if( is_numeric($start) and is_numeric($count) )
-        $this->db->limit($count, $start);
-      $this->$index = $this->db->where( array('contest_id'=>$this->id, 'status'=>$ci->$index->statusId($status)) )->order_by('date', 'desc')->get('vt_entries')->result();
+        $ci->db->limit($count, $start);
+      $this->$index = $ci->db->where( array('contest_id'=>$this->id, 'status'=>$ci->$index->statusId($status)) )->order_by('date', 'desc')->get('vt_entries')->result();
     }
     return $this->$index;
   }
 
   public function numberOfVideos($status = 'queued', $start_date = null, $end_date = null)
   {
+    $ci = &get_instance();
+
     $index = '_number_of_videos_'.$this->id.'_'.$status.'_'.$start_date.'_'.$end_date;
     if( !isset($this->_custom_vars[$index]) )
     {
       $this->_custom_vars[$index] = true;
-      $ci = &get_instance();
       $ci->load->model('vt_entry', $index, true);
       if( is_null($start_date) )
         $this->$index = count( $this->videos( $status ) );
       else
-        $this->$index = $this->db->select('count(`id`) as total', false)
+        $this->$index = $ci->db->select('count(`id`) as total', false)
           ->where( array('contest_id'=>$this->id, 'status'=>$ci->$index->statusId($status), 'date >='=>$start_date, 'date <'=>$end_date) )
           ->get('vt_entries')
           ->row()->total;
@@ -691,40 +712,43 @@ class VT_Contest extends BaseProject
 
   public function numberOfParticipants( $start_date = null, $end_date = null )
   {
+    $ci = &get_instance();
+
     $index = '_number_of_participants_'.$this->id.'_'.$start_date.'_'.$end_date;
     if( !isset($this->_custom_vars[$index]) )
     {
       $this->_custom_vars[$index] = true;
-      $ci = &get_instance();
       $ci->load->model('vt_entry', $index, true);
       if( !is_null($start_date) )
-        $this->db->where( array('date >='=>$start_date) );
+        $ci->db->where( array('date >='=>$start_date) );
       if( !is_null($end_date) )
-        $this->db->where( array('date <'=>$end_date) );
-      $this->$index = $this->db->select('user_id')
+        $ci->db->where( array('date <'=>$end_date) );
+      $this->$index = $ci->db->select('user_id')
         ->where( array('contest_id'=>$this->id, 'status'=>$ci->$index->statusId('approved')) )
         ->group_by('user_id')
         ->get('vt_entries')
-        ->num_rows;
+        ->num_rows();
     }
     return intval($this->$index);
   }
 
   public function saveTones($tones)
   {
+    $ci = &get_instance();
+
     if ( $tones )
     {
       foreach(self::$_TONE_AND_MANNER as $tone_id=>$tone)
       {
         if ( in_array($tone_id, $tones) )
         {
-          if ( ! $this->db->get_where('vt_contests_tones', array('contest_id'=>$this->id, 'tone_id'=>$tone_id))->num_rows )
-            $this->db->insert('vt_contests_tones', array('contest_id'=>$this->id, 'tone_id'=>$tone_id));
+          if ( ! $ci->db->get_where('vt_contests_tones', array('contest_id'=>$this->id, 'tone_id'=>$tone_id))->num_rows() )
+            $ci->db->insert('vt_contests_tones', array('contest_id'=>$this->id, 'tone_id'=>$tone_id));
         }
         else
         {
-          if ( $this->db->get_where('vt_contests_tones', array('contest_id'=>$this->id, 'tone_id'=>$tone_id))->num_rows )
-            $this->db->delete('vt_contests_tones', array('contest_id'=>$this->id, 'tone_id'=>$tone_id));
+          if ( $ci->db->get_where('vt_contests_tones', array('contest_id'=>$this->id, 'tone_id'=>$tone_id))->num_rows() )
+            $ci->db->delete('vt_contests_tones', array('contest_id'=>$this->id, 'tone_id'=>$tone_id));
         }
       }
     }
@@ -732,11 +756,13 @@ class VT_Contest extends BaseProject
 
   public function tones()
   {
+    $ci = &get_instance();
+
     $index = '_tones_'.$this->id;
     if( !isset($this->_custom_vars[$index]) )
     {
       $tones = array();
-      foreach ( $this->db->get_where('vt_contests_tones', array('contest_id'=>$this->id))->result() as $tone)
+      foreach ( $ci->db->get_where('vt_contests_tones', array('contest_id'=>$this->id))->result() as $tone)
         $tones[] = $tone->tone_id;
       $this->_custom_vars[$index] = $tones;
     }
@@ -745,33 +771,41 @@ class VT_Contest extends BaseProject
 
   public function saveCriterias($crits)
   {
+    $ci = &get_instance();
+
     foreach( $crits as $key=>$crit )
     {
       if( is_numeric($crit) )
       {
-        if ($this->db->get_where('vt_contests_criterias', array('contest_id'=>$this->id, 'criteria_id'=>$key))->num_rows())
-          $this->db->update('vt_contests_criterias', array('value'=>$crit), array('contest_id'=>$this->id, 'criteria_id'=>$key));
+        if ($ci->db->get_where('vt_contests_criterias', array('contest_id'=>$this->id, 'criteria_id'=>$key))->num_rows())
+          $ci->db->update('vt_contests_criterias', array('value'=>$crit), array('contest_id'=>$this->id, 'criteria_id'=>$key));
         else
-          $this->db->insert('vt_contests_criterias', array('contest_id'=>$this->id, 'criteria_id'=>$key, 'value'=>$crit));
+          $ci->db->insert('vt_contests_criterias', array('contest_id'=>$this->id, 'criteria_id'=>$key, 'value'=>$crit));
       }
     }
   }
 
   public function criteria($id)
   {
+    $ci = &get_instance();
+
     $criteria->value = '';
-    if ($this->db->get_where('vt_contests_criterias', array('contest_id'=>$this->id, 'criteria_id'=>$id))->num_rows())
-      $criteria = $this->db->get_where('vt_contests_criterias', array('contest_id'=>$this->id, 'criteria_id'=>$id))->row();
+    if ($ci->db->get_where('vt_contests_criterias', array('contest_id'=>$this->id, 'criteria_id'=>$id))->num_rows())
+      $criteria = $ci->db->get_where('vt_contests_criterias', array('contest_id'=>$this->id, 'criteria_id'=>$id))->row();
     return $criteria;
   }
 
   public function criterias()
   {
-    return $this->db->order_by('value', 'desc')->get_where('vt_contests_criterias', array('contest_id'=>$this->id))->result();
+    $ci = &get_instance();
+
+    return $ci->db->order_by('value', 'desc')->get_where('vt_contests_criterias', array('contest_id'=>$this->id))->result();
   }
 
   public function savePrizes( $prizes, $type, $dates=array() )
   {
+    $ci = &get_instance();
+
     if( !empty($dates) )
     {
       asort($dates);
@@ -782,25 +816,27 @@ class VT_Contest extends BaseProject
     }
     else
       arsort( $prizes );
-    $this->db->delete( 'vt_prizes', array('contest_id'=>$this->id, 'type'=>$type) );
+    $ci->db->delete( 'vt_prizes', array('contest_id'=>$this->id, 'type'=>$type) );
     foreach( $prizes as $id=>$prize_amount )
     {
       if ($prize_amount)
       {
         if ( !isset($dates[$id]) )
           $dates[$id] = null;
-        $this->db->insert('vt_prizes', array('contest_id'=>$this->id, 'amount'=>$prize_amount, 'type'=>$type, 'award_date'=>$dates[$id]));
+        $ci->db->insert('vt_prizes', array('contest_id'=>$this->id, 'amount'=>$prize_amount, 'type'=>$type, 'award_date'=>$dates[$id]));
       }
     }
   }
 
   public function saveGeoBonuses($countries, $mults)
   {
-    $this->db->delete( 'vt_contests_geo_bonuses', array('contest_id'=>$this->id) );
+    $ci = &get_instance();
+
+    $ci->db->delete( 'vt_contests_geo_bonuses', array('contest_id'=>$this->id) );
     foreach( $countries as $id=>$country_id )
     {
       if ($country_id)
-        $this->db->insert('vt_contests_geo_bonuses', array('contest_id'=>$this->id, 'country_id'=>$country_id, 'multiplier'=>$mults[$id]));
+        $ci->db->insert('vt_contests_geo_bonuses', array('contest_id'=>$this->id, 'country_id'=>$country_id, 'multiplier'=>$mults[$id]));
     }
   }
 
@@ -808,7 +844,7 @@ class VT_Contest extends BaseProject
   {
     $ci = &get_instance();
     $ci->load->model('country');
-    $result = $this->db->get_where('vt_contests_geo_bonuses', array('contest_id'=>$this->id))->result();
+    $result = $ci->db->get_where('vt_contests_geo_bonuses', array('contest_id'=>$this->id))->result();
     foreach ($result as $b)
     {
       $b->country = $ci->country->read($b->country_id)->name;
@@ -818,7 +854,9 @@ class VT_Contest extends BaseProject
 
   public function numberOfGeoBonuses()
   {
-    return $this->db->get_where('vt_contests_geo_bonuses', array('contest_id'=>$this->id))->num_rows();
+    $ci = &get_instance();
+
+    return $ci->db->get_where('vt_contests_geo_bonuses', array('contest_id'=>$this->id))->num_rows();
   }
 
   public function sexualContent()
@@ -833,20 +871,24 @@ class VT_Contest extends BaseProject
 
   public function prizes( $type = null )
   {
+    $ci = &get_instance();
+
     if (is_string($type))
-      $this->db->where('type', self::$_PRIZE_TYPES[$type]);
-    return $this->db->order_by('id', 'asc')->get_where('vt_prizes', array('contest_id'=>$this->id))->result();
+      $ci->db->where('type', self::$_PRIZE_TYPES[$type]);
+    return $ci->db->order_by('id', 'asc')->get_where('vt_prizes', array('contest_id'=>$this->id))->result();
   }
 
   public function shares($user_id,$date=null, $referer = null)
   {
+    $ci = &get_instance();
+
     if (!is_null($referer) && $referer != 'total')
     {
       $referer = self::sourceType($referer);
-      $this->db->where( array('referer_id'=> $referer->id) );
+      $ci->db->where( array('referer_id'=> $referer->id) );
     }
 
-    $result = $this->db->select('COUNT(*) as clicks, date', false)
+    $result = $ci->db->select('COUNT(*) as clicks, date', false)
                        ->where( array('user_id'=>$user_id, 'contest_id'=>$this->id, 'date'=>$date) )
                        ->not_like( 'user_agent', 'bot')
                        ->not_like( 'user_agent', 'http')
@@ -863,7 +905,7 @@ class VT_Contest extends BaseProject
                        ->where('user_agent is not null', NULL)
                        ->group_by('date')
                        ->get('vt_contests_shares');
-    if($result->num_rows > 0)
+    if($result->num_rows() > 0)
     {
       return $result->row()->clicks;
     }
@@ -875,15 +917,17 @@ class VT_Contest extends BaseProject
 
   public function sharesByDate($date, $total=false)
   {
+    $ci = &get_instance();
+
     if($total === true)
     {
-      $this->db->where(array('date <='=>$date));
+      $ci->db->where(array('date <='=>$date));
     }
     else
     {
-      $this->db->where( array('date'=>$date) );
+      $ci->db->where( array('date'=>$date) );
     }
-    return $this->db->select('COUNT(*) as clicks, user_id, user_name', false)
+    return $ci->db->select('COUNT(*) as clicks, user_id, user_name', false)
                     ->join('users', 'users.id = vt_contests_shares.user_id')
                     ->where( array('contest_id'=>$this->id) )
                     ->not_like( 'user_agent', 'bot')
@@ -911,7 +955,9 @@ class VT_Contest extends BaseProject
    */
   public function getMinimumShareDate()
   {
-    $result = $this->db->select('DATE_FORMAT(MIN(date), \'%M %e, %Y\') as min_date', false)
+    $ci = &get_instance();
+
+    $result = $ci->db->select('DATE_FORMAT(MIN(date), \'%M %e, %Y\') as min_date', false)
                     ->where(array('contest_id'=> $this->id))
                     ->limit(1)
                     ->get('vt_contests_shares')->row();
@@ -928,7 +974,9 @@ class VT_Contest extends BaseProject
 
   public function obtainablePrizes()
   {
-    $early_entry_prizes = $this->db->get_where('vt_prizes', array('contest_id'=>$this->id, 'type' => self::$_PRIZE_TYPES['early'], 'award_date >=' => dbdate()))->result();
+    $ci = &get_instance();
+
+    $early_entry_prizes = $ci->db->get_where('vt_prizes', array('contest_id'=>$this->id, 'type' => self::$_PRIZE_TYPES['early'], 'award_date >=' => dbdate()))->result();
     $prizes = array_merge($early_entry_prizes, $this->prizes('choice'), $this->prizes('viral'), $this->prizes('sharing'));
 
     return $prizes;
@@ -936,9 +984,11 @@ class VT_Contest extends BaseProject
 
   public function numberOfPrizes( $type = null )
   {
+    $ci = &get_instance();
+
     if (is_string($type))
-      $this->db->where('type', self::$_PRIZE_TYPES[$type]);
-    return $this->db->order_by('id', 'asc')->get_where('vt_prizes', array('contest_id'=>$this->id))->num_rows();
+      $ci->db->where('type', self::$_PRIZE_TYPES[$type]);
+    return $ci->db->order_by('id', 'asc')->get_where('vt_prizes', array('contest_id'=>$this->id))->num_rows();
   }
 
   public static function sourceType($source)
@@ -978,15 +1028,17 @@ class VT_Contest extends BaseProject
     $source_type = $this->sourceType($referer);
     $referer_id = $source_type->id;
     $user_agent = $ci->session->userdata('user_agent');
-    $this->db->insert('vt_contests_shares', array('contest_id'=>$this->id, 'user_id'=>$user->id, 'ip'=>$ip, 'user_agent'=>$user_agent, 'referer_id'=>$referer_id, 'date'=>dbdate(), 'raw_referrer'=>$_SERVER['HTTP_REFERER']) );
+    $ci->db->insert('vt_contests_shares', array('contest_id'=>$this->id, 'user_id'=>$user->id, 'ip'=>$ip, 'user_agent'=>$user_agent, 'referer_id'=>$referer_id, 'date'=>dbdate(), 'raw_referrer'=>$_SERVER['HTTP_REFERER']) );
   }
 
   public function clientBonuses()
   {
+    $ci = &get_instance();
+
     $index = '_client_bonuses_'.$this->id;
     if( !isset($this->_custom_vars[$index]) )
     {
-      $this->$index = $this->db->where( array('contest_id'=>$this->id) )->get('vt_contests_geo_bonuses')->result();
+      $this->$index = $ci->db->where( array('contest_id'=>$this->id) )->get('vt_contests_geo_bonuses')->result();
       $this->_custom_vars[$index] = true;
     }
     return $this->$index;
@@ -994,15 +1046,17 @@ class VT_Contest extends BaseProject
 
   public function topCountries()
   {
+    $ci = &get_instance();
+
     $index = '_top_countries_'.$this->id;
     if( !isset($this->_custom_vars[$index]) )
     {
       $data = array();
-      $results = $this->db->join('vt_entries', 'vt_entries_views.entry_id=vt_entries.id')->where( array('vt_entries.contest_id'=>$this->id))->get('vt_entries_views')->result();
+      $results = $ci->db->join('vt_entries', 'vt_entries_views.entry_id=vt_entries.id')->where( array('vt_entries.contest_id'=>$this->id))->get('vt_entries_views')->result();
       foreach($results as $result)
       {
         $country_id = $result->country_id;
-        $country = $this->db->where(array('id'=>$country_id))->get('countries')->row();
+        $country = $ci->db->where(array('id'=>$country_id))->get('countries')->row();
         if (!isset($data[$country->name]))
           $data[$country->name] = 0;
         $data[$country->name] += $result->views;
@@ -1123,6 +1177,8 @@ class VT_Contest extends BaseProject
 
   public function weeklyWinner($week_number)
   {
+    $ci = &get_instance();
+
     $index = '_weekly_winner_'.$this->id.'_'.$week_number;
     if( !isset($this->_custom_vars[$index]) )
     {
@@ -1140,7 +1196,7 @@ class VT_Contest extends BaseProject
         GROUP BY vt_entries.id
         ORDER BY points DESC
       ';
-      $result = $this->db->query($query);
+      $result = $ci->db->query($query);
       if( $result->num_rows() )
         $ci->$name->load($result->row());
       $this->$index = $ci->$name;
@@ -1173,13 +1229,15 @@ class VT_Contest extends BaseProject
 
   public function entries($status, $start_date, $end_date)
   {
+    $ci = &get_instance();
+
     $index = '_entries_'.$this->id.'_'.$status.'_'.$start_date.'_'.$end_date;
     if( !isset($this->_custom_vars[$index]) )
     {
       $name = $index.'_model';
       $ci = &get_instance();
       $ci->load->model('vt_entry', $name, true);
-      $this->$index = $this->db->where( array('contest_id'=>$this->id, 'status'=>vt_entry::statusId($status), 'date >='=>$start_date, 'date <'=>$end_date) )->get('vt_entries')->result();
+      $this->$index = $ci->db->where( array('contest_id'=>$this->id, 'status'=>vt_entry::statusId($status), 'date >='=>$start_date, 'date <'=>$end_date) )->get('vt_entries')->result();
       $this->_custom_vars[$index] = true;
     }
     return $this->$index;
@@ -1267,6 +1325,8 @@ class VT_Contest extends BaseProject
 
   public function has($type, $property = null)
   {
+    $ci = &get_instance();
+
     switch($type)
     {
       case 'videos':
@@ -1276,7 +1336,7 @@ class VT_Contest extends BaseProject
         return ( $this->numberOfVideos($property) > 0 );
         break;
       case 'must_have':
-        return $this->exists() and $this->db->where('must_have_id', $property->id)->where('contest_id', $this->id)->get('vt_contests_must_haves')->num_rows() == 1;
+        return $this->exists() and $ci->db->where('must_have_id', $property->id)->where('contest_id', $this->id)->get('vt_contests_must_haves')->num_rows() == 1;
       break;
       case 'tone':
         return in_array($property, $this->tones());
@@ -1386,9 +1446,11 @@ class VT_Contest extends BaseProject
    */
   public function save( $date = null )
   {
+    $ci = &get_instance();
+
     if( parent::save() and $date )
     {
-      $this->db->update( 'vt_prizes', array('date'=>$date), array('vt_prizes.contest_id'=>$this->id, 'date IS NULL'=>null) );
+      $ci->db->update( 'vt_prizes', array('date'=>$date), array('vt_prizes.contest_id'=>$this->id, 'date IS NULL'=>null) );
       return true;
     }
     return false;
@@ -1421,12 +1483,16 @@ class VT_Contest extends BaseProject
 
   function setOwner( $user )
   {
-    $this->db->where('user_id', $user->id);
+    $ci = &get_instance();
+
+    $ci->db->where('user_id', $user->id);
   }
 
   public function validIdentifier($identifier, $id)
   {
-    return $this->db->get_where('vt_entries', array('contest_id'=>$id, 'identifier'=>$identifier))->num_rows;
+    $ci = &get_instance();
+
+    return $ci->db->get_where('vt_entries', array('contest_id'=>$id, 'identifier'=>$identifier))->num_rows();
   }
 
   /**
@@ -1476,7 +1542,9 @@ class VT_Contest extends BaseProject
    */
   public function project_get_amount()
   {
-    $this->load->helper('array');
+    $ci = &get_instance();
+
+    $ci->load->helper('array');
 
     $prizes = extract_subelements_from_array($this->obtainablePrizes(), 'amount');
     rsort($prizes);
