@@ -65,7 +65,9 @@ class Routes extends BaseModel
    */
   public function countExisting($uri)
   {
-    return $this->db->from($this->_table)->where('uri', $uri)->count_all_results();
+    $ci = &get_instance();
+
+    return $ci->db->from($this->_table)->where('uri', $uri)->count_all_results();
   }
 
   /**

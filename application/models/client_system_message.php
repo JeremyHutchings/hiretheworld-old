@@ -89,8 +89,10 @@ class Client_System_Message extends BaseModel
    */
   public function apiLastID()
   {
-    $this->db->select_max('id');
-    $query = $this->db->get($this->_table);
+    $ci = &get_instance();
+
+    $ci->db->select_max('id');
+    $query = $ci->db->get($this->_table);
     return $query->row()->id;
   }
 
@@ -145,27 +147,29 @@ class Client_System_Message extends BaseModel
    */
   public function get( $conditions = null, $order_by = null, $limit = null, $start = null, $format = 'object', $fields = null )
   {
+    $ci = &get_instance();
+
     if(isset($conditions['version']))
     {
-      $this->db->where('("'.$this->db->escape_str($conditions['version']).'" >= minimum_version OR minimum_version IS NULL) AND ("'.$this->db->escape_str($conditions['version']).'" <= maximum_version OR maximum_version IS NULL)');
+      $ci->db->where('("'.$ci->db->escape_str($conditions['version']).'" >= minimum_version OR minimum_version IS NULL) AND ("'.$ci->db->escape_str($conditions['version']).'" <= maximum_version OR maximum_version IS NULL)');
       unset($conditions['version']);
     }
     else
     {
-      $this->db->where('minimum_version IS NULL AND maximum_version IS NULL');
+      $ci->db->where('minimum_version IS NULL AND maximum_version IS NULL');
     }
 
     if(isset($conditions['user_id']))
     {
-      $this->db->where('(users IS NULL OR users LIKE "%'.$this->db->escape_like_str($conditions['user_id']).'%")');
+      $ci->db->where('(users IS NULL OR users LIKE "%'.$ci->db->escape_like_str($conditions['user_id']).'%")');
       unset($conditions['user_id']);
     }
 
     if ( is_null($order_by) ) $order_by = array( 'id' => 'DESC' );
     if ( !is_null($limit) )
     {
-      if ( !is_null($start) ) $this->db->limit( $limit, $start );
-      else $this->db->limit( $limit );
+      if ( !is_null($start) ) $ci->db->limit( $limit, $start );
+      else $ci->db->limit( $limit );
     }
     return parent::get( $conditions, $order_by, $format, $fields );
   }

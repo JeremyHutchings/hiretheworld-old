@@ -82,6 +82,8 @@ class ProjectWinner extends BaseModel
    */
   public function requiresRating()
   {
+    $ci = &get_instance();
+
     $index = '_requires_rating_user_'.$this->id;
     if( !isset($this->_custom_vars[$index]) )
     {
@@ -93,22 +95,22 @@ class ProjectWinner extends BaseModel
       elseif ( $this->project()->projectType()->category()->is('dt_project') )
       {
         $designer_id = $this->entry()->designer_id;
-        $this->db
+        $ci->db
           ->select('`dt_projects_winners`.`confirmed`, IF (`dt_projects_winners`.`confirmed` IS null, "2", "1") as isConfirmed', false)
           ->from('dt_projects_winners')
           ->join('dt_entries', 'dt_entries.id=dt_projects_winners.entry_id')
           ->where( array('dt_projects_winners.project_id'=>$this->project_id, 'dt_entries.designer_id' => $designer_id) )
           ->order_by('isConfirmed DESC, confirmed DESC');
 
-        $this->$index = $this->db->get()->row();
+        $this->$index = $ci->db->get()->row();
         $this->$index = ( $this->$index->isConfirmed == 1 and $this->$index->confirmed == $this->confirmed );
       }
       else
       {
-        $this->db->select('confirmed');
-        $this->db->order_by('confirmed ASC');
-        $this->db->where('`dt_entries`.`designer_id` IN ( SELECT `designer_id` FROM `dt_entries` WHERE `id` = '.$this->entry_id.')');
-        $this->$index = $this->db->from('dt_projects_winners')->join('dt_entries', 'dt_entries.id=dt_projects_winners.entry_id')->where( array('dt_projects_winners.project_id'=>$this->project_id) )->get()->row();
+        $ci->db->select('confirmed');
+        $ci->db->order_by('confirmed ASC');
+        $ci->db->where('`dt_entries`.`designer_id` IN ( SELECT `designer_id` FROM `dt_entries` WHERE `id` = '.$this->entry_id.')');
+        $this->$index = $ci->db->from('dt_projects_winners')->join('dt_entries', 'dt_entries.id=dt_projects_winners.entry_id')->where( array('dt_projects_winners.project_id'=>$this->project_id) )->get()->row();
         $this->$index = ( $this->$index->confirmed == $this->confirmed );
       }
       $this->_custom_vars[$index] = true;
@@ -125,11 +127,13 @@ class ProjectWinner extends BaseModel
    */
   protected function feedbackComments($table)
   {
+    $ci = &get_instance();
+
     $index = '_'.$table.'_'.$this->id;
     if( !isset($this->_custom_vars[$index]) )
     {
       $this->$index = '';
-      $res = $this->db->select('id')->from('dt_projects_winners')->where( array('entry_id'=>$this->id, 'project_id'=>$this->project_id) )->get()->row();
+      $res = $ci->db->select('id')->from('dt_projects_winners')->where( array('entry_id'=>$this->id, 'project_id'=>$this->project_id) )->get()->row();
 
       if (is_object($res))
       {
@@ -142,7 +146,7 @@ class ProjectWinner extends BaseModel
 
       if ($winner_code)
       {
-        $res = $this->db
+        $res = $ci->db
           ->from($table)
           ->join('comments', $table.'.comment_id=comments.id')
           ->where('source_id = '.$this->id)
@@ -196,12 +200,14 @@ class ProjectWinner extends BaseModel
 
   public function paid()
   {
+    $ci = &get_instance();
+
     $index = '_project_winner_paid'.$this->id;
     if( !isset($this->_custom_vars[$index]) )
     {
       $ci = &get_instance();
       $ci->load->model('payment', 'payment');
-      $this->$index = $this->db->where( array('source_id'=>$this->id, 'type'=>payment::$_TYPES['idea contest']) )->get('payments')->num_rows() == 1;
+      $this->$index = $ci->db->where( array('source_id'=>$this->id, 'type'=>payment::$_TYPES['idea contest']) )->get('payments')->num_rows() == 1;
       $this->_custom_vars[$index] = true;
 
     }
@@ -215,11 +221,13 @@ class ProjectWinner extends BaseModel
    */
   public function fileUploaded()
   {
+    $ci = &get_instance();
+
     if( !$this->exists() ) return false;
 
     if( !isset($this->_custom_vars['_fileUploaded']) )
     {
-      $result = $this->db->select('COUNT(*) cnt')->from('files')->where( array('files.type' => 6, 'files.source_id' => $this->id) )->get()->row()->cnt;
+      $result = $ci->db->select('COUNT(*) cnt')->from('files')->where( array('files.type' => 6, 'files.source_id' => $this->id) )->get()->row()->cnt;
       $this->_custom_vars['_fileUploaded'] = true;
       $this->_fileUploaded = $result > 0;
     }
