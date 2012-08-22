@@ -13,7 +13,9 @@
 
   <meta name="viewport" content="width=device-width">
 
-  <link rel="stylesheet/less" href="<?= site_url('application/css/bootstrap/bootstrap.less') ?>">
+  <link rel="stylesheet/less" href="<?= site_url('application/css/style.less') ?>">
+
+  <link rel="stylesheet/less" href="<?= site_url('application/css/bootstrap/responsive.less') ?>">
   <script src="<?= site_url('application/scripts/less-1.3.0.min.js') ?>"></script>
 
   <!-- Use SimpLESS (Win/Linux/Mac) or LESS.app (Mac) to compile your .less files
@@ -31,28 +33,33 @@
 
       <!-- Main hero unit for a primary marketing message or call to action -->
       <div class="hero-unit">
-        <h1>Hello, world!</h1>
-        <p>This is a template for a simple marketing or informational website. It includes a large callout called the hero unit and three supporting pieces of content. Use it as a starting point to create something more unique.</p>
-        <p><a class="btn btn-primary btn-large">Learn more &raquo;</a></p>
+        <h1>The Easy Way to<br/>Get Quality<br/>Brochure Design.</h1>
+        <p>Our design contests crowdsource world class<br/>designers to create great looking designs and<br/> more! Got a project in mind? Let's get started!</p>
+        <p><a class="btn btn-success btn-large">Start a Design Contest</a></p>
+        <div class="bottom-overlay"><p>Freelancers from 132 Countries have completed over <strong>55,087 designs</strong> for our contests.</p></div>
       </div>
 
-      <!-- Example row of columns -->
       <div class="row">
-        <div class="span4">
-          <h2>Heading</h2>
-           <p>Donec id elit non mi porta gravida at eget metus. Fusce dapibus, tellus ac cursus commodo, tortor mauris condimentum nibh, ut fermentum massa justo sit amet risus. Etiam porta sem malesuada magna mollis euismod. Donec sed odio dui. </p>
-          <p><a class="btn" href="#">View details &raquo;</a></p>
-        </div>
-        <div class="span4">
-          <h2>Heading</h2>
-           <p>Donec id elit non mi porta gravida at eget metus. Fusce dapibus, tellus ac cursus commodo, tortor mauris condimentum nibh, ut fermentum massa justo sit amet risus. Etiam porta sem malesuada magna mollis euismod. Donec sed odio dui. </p>
-          <p><a class="btn" href="#">View details &raquo;</a></p>
-       </div>
-        <div class="span4">
-          <h2>Heading</h2>
-          <p>Donec sed odio dui. Cras justo odio, dapibus ac facilisis in, egestas eget quam. Vestibulum id ligula porta felis euismod semper. Fusce dapibus, tellus ac cursus commodo, tortor mauris condimentum nibh, ut fermentum massa justo sit amet risus.</p>
-          <p><a class="btn" href="#">View details &raquo;</a></p>
-        </div>
+        Featured in:
+      </div>
+
+      <div class="row">
+        <h2>What Our Global Community is Working on Right Now</h2>
+        <div class="bottom-overlay"><a class="btn btn-primary btn-large">View More in the Gallery</a></div>
+      </div>
+
+      <div class="row">
+        <h2>Smart Entrepreneurs &amp; Businesses Love Our Contests:</h2>
+      </div>
+
+      <div class="row">
+        <h2>Your Imagination is the Only Limit!</h2>
+        <p>A few examples of how to get hundreds of crowdsourced designers on your next big project!</p>
+      </div>
+
+      <div class="row">
+        <a class="btn btn-success btn-large">Create Your Contest Now!</a>
+        <div class="span5 pull-right">OR <a class="btn btn-link btn-large">Check out How it Works</a></div>
       </div>
 
       <hr>
