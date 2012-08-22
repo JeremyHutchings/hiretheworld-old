@@ -743,13 +743,15 @@ class Project extends BaseProject
 
   public function exampleWrapupProjects($limit = 5)
   {
-    $employer_ids = $this->db->select('user_id')
-    ->where('c_wcount >' , 1)->order_by('rand()')->limit($limit)
-    ->get('bp_employer_stats')->result();
+    $ci = &get_instance();
+
+    $employer_ids = $ci->db->select('user_id')
+      ->where('c_wcount >' , 1)->order_by('rand()')->limit($limit)
+      ->get('bp_employer_stats')->result();
 
     $employer_ids = extract_subelements_from_array($employer_ids, 'user_id');
 
-    $contests = $this->db->where_in('owner_id', $employer_ids)->order_by('start_date ASC')->get('dt_projects')->result();
+    $contests = $ci->db->where_in('owner_id', $employer_ids)->order_by('start_date ASC')->get('dt_projects')->result();
 
     $ordered_contests = array();
 
@@ -1136,6 +1138,8 @@ class Project extends BaseProject
    */
   public function userVoteStats($user)
   {
+    $ci = &get_instance();
+
     return $ci->db->select('count(*) cnt, MAX(dt_hot_or_not.modified) last_rated')
              ->where('user',$user)
              ->where('dt_projects.id', $this->id)
@@ -3158,7 +3162,8 @@ class Project extends BaseProject
    */
   public function generateKeywords($number = 10)
   {
-    $this->load->library('keyword_generator');
+    $ci = &get_instance();
+    $ci->load->library('keyword_generator');
 
     $keywords = $this->keyword_generator->generateKeywordsFromFile($this->id, $number, 2);
 
@@ -3182,7 +3187,8 @@ class Project extends BaseProject
   */
   public function getKeywords($limit = 12)
   {
-    return $this->db->select('seo_keywords.id, seo_keywords.text')->join('seo_keywords', 'seo_parents.keyword_id = seo_keywords.id')->where(array('seo_parents.parent_id' => $this->id, 'seo_parents.parent_type' => 2, 'seo_keywords.blacklisted' => '0'))->limit($limit)->get('seo_parents')->result();
+    $ci = &get_instance();
+    return $ci->db->select('seo_keywords.id, seo_keywords.text')->join('seo_keywords', 'seo_parents.keyword_id = seo_keywords.id')->where(array('seo_parents.parent_id' => $this->id, 'seo_parents.parent_type' => 2, 'seo_keywords.blacklisted' => '0'))->limit($limit)->get('seo_parents')->result();
   }
 
   /**
@@ -3193,7 +3199,8 @@ class Project extends BaseProject
   */
   public function industries()
   {
-    return $this->db->join('mkt_metadata_niches', 'mkt_metadata_niche_id = mkt_metadata_niches.id')->where_in('niche_type', array(1, 2))->where(array('mkt_metadata_source_id' => $this->id, 'mkt_metadata_type_id' => 1))->get('mkt_metadata_all_niches')->result();
+    $ci = &get_instance();
+    return $ci->db->join('mkt_metadata_niches', 'mkt_metadata_niche_id = mkt_metadata_niches.id')->where_in('niche_type', array(1, 2))->where(array('mkt_metadata_source_id' => $this->id, 'mkt_metadata_type_id' => 1))->get('mkt_metadata_all_niches')->result();
   }
 
   /**
@@ -3203,10 +3210,10 @@ class Project extends BaseProject
    */
   public function saveIndustries($industries)
   {
-    $this->db->delete('mkt_metadata_all_niches', array('mkt_metadata_source_id'=>$this->id, 'mkt_metadata_type_id' => 1));
+    $ci = &get_instance();
+    $ci->db->delete('mkt_metadata_all_niches', array('mkt_metadata_source_id'=>$this->id, 'mkt_metadata_type_id' => 1));
     if( count($industries) > 0 )
     {
-      $ci = &get_instance();
       $ci->load->model('skill', 'skill', true);
       $addedIndustries = array();
 
@@ -3216,7 +3223,7 @@ class Project extends BaseProject
 
         if( $industry != '' && !in_array($industry, $addedIndustries))
         {
-          $existingIndustry = $this->db->where('niche_url', Skill::generateURL($industry))->where_in('niche_type', array(1,2))->get('mkt_metadata_niches')->row();
+          $existingIndustry = $ci->db->where('niche_url', Skill::generateURL($industry))->where_in('niche_type', array(1,2))->get('mkt_metadata_niches')->row();
 
           if(!empty($existingIndustry->id))
           {
@@ -3224,13 +3231,13 @@ class Project extends BaseProject
           }
           else
           {
-            $this->db->insert('mkt_metadata_niches', array('niche_name' => $industry, 'niche_type' => 2, 'niche_url' => Skill::generateURL($industry), 'category_id' => 25));
-            $industry_id = $this->db->insert_id();
+            $ci->db->insert('mkt_metadata_niches', array('niche_name' => $industry, 'niche_type' => 2, 'niche_url' => Skill::generateURL($industry), 'category_id' => 25));
+            $industry_id = $ci->db->insert_id();
           }
 
           if(!empty($industry_id))
           {
-            $this->db->insert('mkt_metadata_all_niches', array('mkt_metadata_source_id'=>$this->id, 'mkt_metadata_niche_id'=>$industry_id, 'mkt_metadata_type_id' => 1));
+            $ci->db->insert('mkt_metadata_all_niches', array('mkt_metadata_source_id'=>$this->id, 'mkt_metadata_niche_id'=>$industry_id, 'mkt_metadata_type_id' => 1));
             $addedIndustries[] = $industry;
           }
         }
