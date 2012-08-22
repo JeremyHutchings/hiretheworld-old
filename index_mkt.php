@@ -44,6 +44,7 @@
   $mkt_path = 'mkt';
   $mkt_path_static = 'mkt/static';
   $mkt_path_app = 'mkt/application';
+  $mkt_path_view = $mkt_path_app . '/views';
 
   // read in list of application paths (directly into array $appdirs)
   require_once('app_paths.php');
@@ -278,8 +279,8 @@
     $full_mkt_path_app = $root_path . '/' . $mkt_path_app;
     $full_mkt_path_static = $root_path . '/' . $mkt_path_static;
 
-  // Get user data from session
-  $user_data = index_mkt_session_data();
+    // Get user data from session
+    $user_data = index_mkt_session_data();
 
     ////////////////////////////////////////////////////////
     // handle statics                                     //
@@ -491,13 +492,14 @@
     // change application path to marketing/aplication
     $mkt_path_app = $root_path . '/' . $mkt_path_app;
     define('APPPATH', $mkt_path_app . '/');
+    define('VIEWPATH', $mkt_path_view . '/');
 
     // this needs to be defined as well for compatibility
     define('APPNAME', 'HTW');
 
     // Done after we go to marketing.  Do NOT fall through to the
     // application because we have already run a code igniter loop.
-    require_once BASEPATH . 'core/CodeIgniter' . EXT;
+    require_once BASEPATH . 'core/CodeIgniter.php';
     exit();
   }
 

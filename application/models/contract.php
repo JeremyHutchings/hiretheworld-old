@@ -197,10 +197,12 @@ class Contract extends BaseModel
    */
   public function apiGet( $user, $conditions = array() )
   {
+    $ci = &get_instance();
+
     $userId = self::checkId($user);
     if( !$userId ) return array();
 
-    $this->db->join('fr_contract_terms', 'fr_candidates.terms_id = fr_contract_terms.id');
+    $ci->db->join('fr_contract_terms', 'fr_candidates.terms_id = fr_contract_terms.id');
     $condition = array('provider_id' => $userId);
     $conditions = array_merge($conditions, $condition);
     $ret = $this->get($conditions, null, null, null, 'array', self::$_API_FIELDS);
@@ -220,14 +222,16 @@ class Contract extends BaseModel
    */
   public function get( $conditions = null, $order_by = null, $limit = null, $start = null, $format = 'object', $fields = null )
   {
+    $ci = &get_instance();
+
     if ( isset($conditions['status']) )
       $conditions['status'] = self::statusFilter($conditions['status']);
 
     if ( is_null($order_by) ) $order_by = array( 'activity_date' => 'DESC' );
     if ( !is_null($limit) )
     {
-      if ( !is_null($start) ) $this->db->limit( $limit, $start );
-      else $this->db->limit( $limit );
+      if ( !is_null($start) ) $ci->db->limit( $limit, $start );
+      else $ci->db->limit( $limit );
     }
     return parent::get( $conditions, $order_by, $format, $fields );
   }
@@ -281,7 +285,9 @@ class Contract extends BaseModel
    */
   public function open_rejected($provider_id)
   {
-    $xlist = $this->db
+    $ci = &get_instance();
+
+    $xlist = $ci->db
       ->select('fr_candidates.job_id')
       ->from('fr_candidates')->join('fr_jobs', 'fr_candidates.job_id = fr_jobs.id')
       ->where('fr_jobs.deleted = 0 AND fr_jobs.status = 1 AND fr_candidates.status IN (3,12) AND fr_candidates.provider_id = ' . $provider_id)
@@ -336,6 +342,8 @@ class Contract extends BaseModel
    */
   public function terms($revision = 0, $side = 'all', $nonAutoOnly = false, $refresh = false)
   {
+    $ci = &get_instance();
+
     $conditions = array();
 
     if( $side == 'freelancer' )
@@ -358,24 +366,24 @@ class Contract extends BaseModel
     $index = $this->createIndex($conditions, $order_by, $revision, $side, $nonAutoOnly);
     if ($refresh || (!isset( $this->_custom_vars[$index])))
     {
-      $this->db->where($conditions);
+      $ci->db->where($conditions);
 
       if( $revision >= 0)
       {
-        $this->db->limit(1, $revision);
-        $this->db->order_by('date', 'DESC');
+        $ci->db->limit(1, $revision);
+        $ci->db->order_by('date', 'DESC');
       }
       else if( $revision == -1 || $revision === false)
       {
-        $this->db->limit(1);
-        $this->db->order_by('date', 'ASC');
+        $ci->db->limit(1);
+        $ci->db->order_by('date', 'ASC');
       }
 
-      $this->db->order_by('id', 'desc');
-      $terms = $this->db->get('fr_contract_terms');
+      $ci->db->order_by('id', 'desc');
+      $terms = $ci->db->get('fr_contract_terms');
 
       // Create a new contract term object and load it
-      $contract_terms = $this->load->model_temp('contract_terms', true);
+      $contract_terms = $ci->load->model_temp('contract_terms', true);
       $result = ( $terms->num_rows() > 0 ) ? current($terms->result()) : null;
       $contract_terms->load($result);
 
@@ -391,16 +399,18 @@ class Contract extends BaseModel
    */
   public function getTermsRevisions()
   {
+    $ci = &get_instance();
+
     $conditions = array();
     $conditions['application_id'] = $this->id;
 
     $index = $this->createIndex('revisions', $conditions, 'DESC');
     if( !isset( $this->_custom_vars[$index] ) )
     {
-      $terms = $this->db->where($conditions)->order_by('date','DESC')->order_by('id', 'desc')->get('fr_contract_terms')->result();
+      $terms = $ci->db->where($conditions)->order_by('date','DESC')->order_by('id', 'desc')->get('fr_contract_terms')->result();
       $last_user_id = null;
       $revisions = array();
-      $this->load->model('HTW_user', 'htw_user');
+      $ci->load->model('HTW_user', 'htw_user');
 
       foreach( $terms as $term )
       {
@@ -742,7 +752,7 @@ class Contract extends BaseModel
     $index = '_application_new_messages_' . $this->id . '_' . $user_id;
     if( !isset( $this->_custom_vars[$index] ) )
     {
-      $comment = $this->load->model_temp('comment');
+      $comment = $ci->load->model_temp('comment');
       $this->_custom_vars[$index] = $comment->newApplicationMessages($this, $user_id);
     }
 
@@ -827,6 +837,8 @@ class Contract extends BaseModel
    */
   public function saveDraft($jobId, $user, $coverLetter, $terms)
   {
+    $ci = &get_instance();
+
     if( empty($jobId) )
       return false;
 
@@ -840,8 +852,8 @@ class Contract extends BaseModel
     // so whenever a new application  is created, if there is a previous
     // application for the same user and the same job,  we use that one
     // and rewrite it's content.
-    $currentApplication = $this->db->where( array('provider_id' => $userId, 'job_id' => $jobId) )->get($this->_table);
-    if( $currentApplication->num_rows >= 1 )
+    $currentApplication = $ci->db->where( array('provider_id' => $userId, 'job_id' => $jobId) )->get($this->_table);
+    if( $currentApplication->num_rows() >= 1 )
     {
       $app_id = $currentApplication->row()->id;
       $this->read($app_id);
@@ -923,6 +935,8 @@ class Contract extends BaseModel
    */
   public function invite($jobId, $user, $msg = '')
   {
+    $ci = &get_instance();
+
     if(!$msg) $msg = '';
     if( is_object($user) ) $userId = $user->getPK();
     else $userId = $user;
@@ -930,7 +944,7 @@ class Contract extends BaseModel
     // We don't support multiple applications for the same contractor for now, so whenever a new application
     // is created, if there is a previous application for the same user and the same job,
     // we use that one and rewrite it's content.
-    $currentApplication = $this->db->where( array('provider_id' => $userId, 'job_id' => $jobId) )->get($this->_table);
+    $currentApplication = $ci->db->where( array('provider_id' => $userId, 'job_id' => $jobId) )->get($this->_table);
     if( $currentApplication->num_rows() == 1 )
       $this->read($currentApplication->row()->id);
 
@@ -940,7 +954,7 @@ class Contract extends BaseModel
     $this->invite_msg = $msg;
     $this->invited = 1;
 
-    $this->load->model('job');
+    $ci->load->model('job');
     $this->job->read($jobId);
 
     if($this->job->is('open'))

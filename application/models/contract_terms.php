@@ -230,9 +230,11 @@ class contract_terms extends BaseModel
 
   public function get( $conditions = null, $order_by = null, $limit = null )
   {
+    $ci = &get_instance();
+
     if( !is_null($limit) )
     {
-      $this->db->limit( $limit );
+      $ci->db->limit( $limit );
     }
 
     return parent::get( $conditions, $order_by );
