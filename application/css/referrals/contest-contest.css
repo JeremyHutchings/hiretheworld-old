@@ -17,6 +17,11 @@ body
   background: rgba(255,255,255,0.8);
 }
 
+#contest-contest #signup-form
+{
+  width: auto !important;
+}
+
 #contest-contest #signup-form h1
 {
   padding-top: 15px;

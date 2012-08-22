@@ -29,11 +29,12 @@ $(function(){
     }
   });
 
+  $('#project-info').validate();
+
   $('#submit-button').live('click', function(ev)
   {
-
-    $('form#register').append($('<input type="hidden" name="jscheck" />').val($('#email_address').val()));
     ev.preventDefault();
+    $('form#register').append($('<input type="hidden" name="jscheck" />').val($('#email_address').val()));
     $('form#project-info').ajaxSubmit(
     {
       url: $('#base_url').val() + 'designtourney/projects/saveBrief/',
@@ -41,7 +42,6 @@ $(function(){
       dataType: 'json',
       beforeSubmit: function()
       {
-        $('#project-info').validate();
         return $('#project-info').valid();
       },
       success: function(data)

@@ -3,9 +3,11 @@
     <div id="signup-form" class="container">
       <h1>Free Book Cover Contest Brief</h1>
       <form id="project-info" action="<?= site_url('designtourney/projects/saveBrief') ?>" method="post">
-        <?= form_input('title', '', 'class="span-17 signup-form center required" placeholder="Title of your Book"') ?>
-        <?= form_textarea('description', '', 'class="span-17 signup-form center required" placeholder="Describe your book in one or two sentences"') ?>
+        <?= form_input('organization_name', '', 'class="span-17 signup-form center required" placeholder="Title of your Book"') ?>
+        <?= form_textarea('question_62', '', 'class="span-17 signup-form center required" placeholder="Describe your book in one or two sentences"') ?>
         <?= form_hidden('project_type_id', '15'); ?>
+        <?= form_hidden('save-brief', '1'); ?>
+        <?= form_hidden('step', '2'); ?>
       </form>
       <form id="register" action="<?= site_url('users/add') ?>" method="post">
         <div class="double">
@@ -28,7 +30,7 @@
       <h1>Thanks for your entry!</h1>
       <p><b id="username">(Username)</b>, here is your <b>Referral URL</b>.</p>
       <p id="url" class="code">http://www.hiretheworld.com/referral/woot-woot-woot</p>
-      <p>This will track how many people you refer.  Every person who enters their book details through your link gives you an <b>extra ballot</b>.  If you can't wait to start your book cover contest, feel free to proceed.
+      <p>This will track how many people you refer.  Every person who enters their book details through your link gives you an <b>extra ballot</b>.  If you can't wait to start your book cover contest, feel free to proceed.  It is saved as a draft project on the dashboard.
       <a href="<?= site_url('/') ?>" class="action signup-form multi-click">Go to the Dashboard</a>
     </div>
   </div>

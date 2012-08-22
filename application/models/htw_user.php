@@ -4386,12 +4386,8 @@ class HTW_User extends BaseModel
         $contest_inviter = (int)$this->input->cookie('contest-referral');
         if($contest_inviter)
         {
-          error_log($contest_inviter);
-          $query = $ci->db->where('id ='.$contest_inviter)->get('users')->num_rows > 0;
-          error_log($ci->db->last_query());
           if($ci->db->where('id', $contest_inviter)->get('users')->num_rows() > 0)
           {
-            error_log($contest_inviter);
             $ci->db->query('INSERT IGNORE INTO users_cc_referrals (inviter_id, invitee_id, created) VALUES('.$contest_inviter.', '.$this->id.', NOW())');
 
             $this->load->model('UserConnection', 'userconnection', true);
