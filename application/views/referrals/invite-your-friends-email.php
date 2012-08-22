@@ -61,6 +61,6 @@
   <?= form_label('<span class="char-count">1500</span><span> characters left</span>', 'personal-message') ?>
   <hr class="space" />
   <a href="#" class="action send-emails<?=(is_array($emails) && count($emails) > 0 ? '' : ' disabled ').($over_limit ? ' over-limit' : '')?> align-right">Send Invites!</a>
-  <a href="#" class="do-later action silver">Do Later</a>
+  <a href="#" class="do-later action silver">Cancel</a>
   <?= form_close() ?>
 <? endif ?>

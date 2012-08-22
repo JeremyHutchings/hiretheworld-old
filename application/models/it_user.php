@@ -24,12 +24,14 @@ class IT_User extends DT_User
    */
   function read($id)
   {
+    $ci = &get_instance();
+
     parent::read($id);
     if( $this->exists() )
     {
       $htw_notifications = $this->notifications;
       $this->notifications = null;
-      $this->populate( $this->db->where('user_id = '.$id)->get('it_users')->row_array() );
+      $this->populate( $ci->db->where('user_id = '.$id)->get('it_users')->row_array() );
       $this->notifications = $htw_notifications.$this->notifications;
     }
   }
@@ -39,9 +41,11 @@ class IT_User extends DT_User
    */
   public function addInterest()
   {
-    if( !$this->db->where('it_users.user_id = '.$this->id)->get('it_users')->num_rows() )
+    $ci = &get_instance();
+
+    if( !$ci->db->where('it_users.user_id = '.$this->id)->get('it_users')->num_rows() )
     {
-      $this->db->insert('it_users', array('user_id'=>$this->id));
+      $ci->db->insert('it_users', array('user_id'=>$this->id));
     }
   }
 

@@ -21,11 +21,13 @@ class Tag extends BaseModel
    */
   public function readByName($name)
   {
-    $this->load( $this->db->where( array('name'=>$name) )->get($this->_table)->row() );
+    $ci = &get_instance();
+
+    $this->load( $ci->db->where( array('name'=>$name) )->get($this->_table)->row() );
   }
 
-	public function validateChild()
-	{
+  public function validateChild()
+  {
     $valid = true;
     if( !$this->_ov->valid_id_not_required( $this->id ) )
     {
@@ -48,5 +50,5 @@ class Tag extends BaseModel
       $valid = false;
     }
     return $valid;
-	}
+  }
 }

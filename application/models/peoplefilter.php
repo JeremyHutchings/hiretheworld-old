@@ -58,6 +58,8 @@ class PeopleFilter extends BaseModel
   */
   private function filterDB()
   {
+    $ci = &get_instance();
+
     /*Checks if all categories is checked, and if it is, loads the skills, if any, in the all categories skill box
     * Otherwise, iterates through list of categories selected and if they have skills selected, add the skills to the skill list
     * and if no skills are selected, add the category to the category list. Then do a where category in category list OR skills in skill list.
@@ -72,7 +74,7 @@ class PeopleFilter extends BaseModel
       if(!empty($categories['all']) && !empty($skills['all']))
       {
         $skill_ids = array_keys($skills['all']);
-        $this->db->where_in('users_skills.skill_id', $skill_ids);
+        $ci->db->where_in('users_skills.skill_id', $skill_ids);
       }
       elseif(empty($categories['all']))
       {
@@ -85,14 +87,14 @@ class PeopleFilter extends BaseModel
         }
         if(empty($skill_ids))
         {
-          $this->db->where_in('bp_categories.category_id', $category_ids);
+          $ci->db->where_in('bp_categories.category_id', $category_ids);
         }
         else
         {
           if(empty($category_ids))
-            $this->db->where_in('users_skills.skill_id', $skill_ids);
+            $ci->db->where_in('users_skills.skill_id', $skill_ids);
           else
-            $this->db->where('(bp_categories.category_id IN ('.implode(',', $category_ids).') OR users_skills.skill_id IN ('.implode(',', $skill_ids).'))');
+            $ci->db->where('(bp_categories.category_id IN ('.implode(',', $category_ids).') OR users_skills.skill_id IN ('.implode(',', $skill_ids).'))');
         }
       }
     }
@@ -101,24 +103,24 @@ class PeopleFilter extends BaseModel
     $this->_bp_skills = (empty($skill_ids)) ? null : $skill_ids;
 
     if(!empty($this->min_hourly) && $this->min_hourly > 1)
-      $this->db->where('hourly_rate >=', $this->min_hourly);
+      $ci->db->where('hourly_rate >=', $this->min_hourly);
 
     if(!empty($this->max_hourly) && $this->max_hourly < 200)
-      $this->db->where('hourly_rate <=', $this->max_hourly);
+      $ci->db->where('hourly_rate <=', $this->max_hourly);
 
     if(!empty($this->countries))
-      $this->db->where_in('country_id', array_keys(json_decode($this->countries, true)));
+      $ci->db->where_in('country_id', array_keys(json_decode($this->countries, true)));
 
     if(!empty($this->search_term))
     {
       $query = array();
       foreach (explode(' ', str_replace('-', ' ', $this->search_term)) as $term) {
         $term = preg_replace('/\W/', '', $term);
-        $query[] = 'bp_search_terms.search_terms LIKE "%'.$term.'%"';
+        $query[] = '(bp_search_terms.search_terms LIKE "%'.$term.'%")';
       }
 
       if(!empty($query))
-        $this->db->where('('.implode(' AND ', $query).')');
+        $ci->db->where('('.implode(' AND ', $query).')');
     }
 
   }
@@ -130,7 +132,9 @@ class PeopleFilter extends BaseModel
   **/
   protected function filterJoins()
   {
-    return $this->db->join('bp_addresses', 'bp_user_stats.user_id = bp_addresses.user_id', 'left')
+    $ci = &get_instance();
+
+    return $ci->db->join('bp_addresses', 'bp_user_stats.user_id = bp_addresses.user_id', 'left')
       ->join('bp_categories', 'bp_user_stats.user_id = bp_categories.user_id', 'left')
       ->join('users_skills', 'bp_user_stats.user_id = users_skills.user_id', 'left')
       ->join('bp_search_terms', 'bp_user_stats.user_id = bp_search_terms.user_id')
@@ -173,9 +177,11 @@ class PeopleFilter extends BaseModel
   */
   public function countUsers()
   {
+    $ci = &get_instance();
+
     if( ENVIRONMENT == 'testing')
     {
-      return $this->db->select('count(*) AS cnt')->get('users')->row()->cnt;
+      return $ci->db->select('count(*) AS cnt')->get('users')->row()->cnt;
     }
 
     $this->filterDB();

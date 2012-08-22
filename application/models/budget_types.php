@@ -28,7 +28,9 @@ class Budget_types extends BaseModel
    */
   public function all()
   {
-    return $this->db->get($this->_table)->result_array();
+    $ci = &get_instance();
+
+    return $ci->db->get($this->_table)->result_array();
   }
 
   /**
@@ -39,7 +41,9 @@ class Budget_types extends BaseModel
    */
   public function get($budget_type_id)
   {
-    return $this->db->get_where($this->_table, array('id' => $budget_type_id))->row_array();
+    $ci = &get_instance();
+
+    return $ci->db->get_where($this->_table, array('id' => $budget_type_id))->row_array();
   }
 
   /**

@@ -400,7 +400,7 @@ class SocialClick extends BaseModel
               ->where('page !=', 0)
               ->group_by('social_clicks.clicker_id')
               ->get('social_clicks')
-              ->num_rows;
+              ->num_rows();
     }
     elseif( $type == 'clicks' )
       return $ci->db

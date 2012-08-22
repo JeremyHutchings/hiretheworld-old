@@ -1,7 +1,7 @@
 #landing-editor #menu {
   background: white;
-  position:fixed;
-  height:13%;
+  position:absolute;
+  height:120px;
   width:100%;
   left:0px;
   top:50px;
@@ -15,6 +15,7 @@
 }
 
 #landing-editor #menu.floating {
+  position:fixed;
   top:0px;
 }
 
