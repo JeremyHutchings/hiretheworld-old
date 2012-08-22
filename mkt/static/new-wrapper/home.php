@@ -14,7 +14,8 @@
   <meta name="viewport" content="width=device-width">
 
   <link rel="stylesheet/less" href="<?= site_url('application/css/style.less') ?>">
-
+  <link rel="stylesheet/less" href="<?= site_url('application/css/mkt/home.less') ?>">
+  <!-- responsive.less MUST BE INCLUDED LAST! -->
   <link rel="stylesheet/less" href="<?= site_url('application/css/bootstrap/responsive.less') ?>">
   <script src="<?= site_url('application/scripts/less-1.3.0.min.js') ?>"></script>
 
@@ -32,10 +33,10 @@
     <div class="container">
 
       <!-- Main hero unit for a primary marketing message or call to action -->
-      <div class="hero-unit">
-        <h1>The Easy Way to<br/>Get Quality<br/>Brochure Design.</h1>
-        <p>Our design contests crowdsource world class<br/>designers to create great looking designs and<br/> more! Got a project in mind? Let's get started!</p>
-        <p><a class="btn btn-success btn-large">Start a Design Contest</a></p>
+      <div id="home-hero" class="hero-unit overlay-container">
+        <h1 class="right">The Easy Way to<br/>Get Quality<br/>Brochure Design.</h1>
+        <p class="right">Our design contests crowdsource world class<br/>designers to create great looking designs and<br/> more! Got a project in mind? Let's get started!</p>
+        <p class="right"><a class="btn btn-success btn-large">Start a Design Contest</a></p>
         <div class="bottom-overlay"><p>Freelancers from 132 Countries have completed over <strong>55,087 designs</strong> for our contests.</p></div>
       </div>
 
@@ -43,7 +44,7 @@
         Featured in:
       </div>
 
-      <div class="row">
+      <div class="row overlay-container">
         <h2>What Our Global Community is Working on Right Now</h2>
         <div class="bottom-overlay"><a class="btn btn-primary btn-large">View More in the Gallery</a></div>
       </div>
