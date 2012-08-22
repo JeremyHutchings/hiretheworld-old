@@ -340,7 +340,7 @@ class Operation
     }
 
     // Now fund the project account with the total for features
-    if( ledger::pushTransactions($transaction_ids, ledger::fundProject( ($amount+$tax) , $contest->owner_id, $global_project_id, null, 'Payment to add features to design contest '.$contest->name, $invoice->id, null, true, $payment_info) ) === false )
+    if (ledger::pushTransactions($transaction_ids, ledger::fundProject(($amount+$tax), $contest->owner_id, $global_project_id, null, 'Payment to add features to design contest ' . $contest->name, $invoice->id, null, true, $payment_info, true)) === false)
     {
       $invoice->setActionFlag('flag_fail', true);
       return array('status' => false,'confidence' => false);

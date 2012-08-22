@@ -247,27 +247,27 @@ class Applications extends CI_Controller
     else
     {
       $terms = array('upfront_payment' => 0);
-      if( $this->input->post('upfront_payment') != '')
+      if($this->input->post('upfront_payment'))
         $terms['upfront_payment'] = $this->input->post('upfront_payment');
-      if( $this->input->post('upfront_percent') !== false )
+      if($this->input->post('upfront_percent'))
         $terms['upfront_percent'] = $this->input->post('upfront_percent');
-      if( $this->input->post('bid') !== false )
+      if($this->input->post('bid'))
         $terms['bid'] = $this->input->post('bid');
-      if( $this->input->post('delivery') !== false )
+      if($this->input->post('delivery'))
         $terms['delivery'] = $this->input->post('delivery');
       else
         $terms['delivery'] = $this->job->duration;
-      $coverLetter = ( $this->input->post('cover_letter') !== false ) ? $this->input->post('cover_letter') : '';
+      $coverLetter = ($this->input->post('cover_letter')) ? $this->input->post('cover_letter') : '';
       $coverLetter = trim($coverLetter);
 
       // default to 10 years. for user testing (or until Evan gets angry calls)
-      $terms['expiry_date']        = ( $this->input->post('expiry_date') !== false )        ? $this->input->post('expiry_date') : dbtime(strtotime('+10 years'));
-      $terms['job_type']           = ( $this->input->post('job_type') !== false )           ? $this->input->post('job_type') : $this->job->type;
-      $terms['workload']           = ( $this->input->post('workload') !== false )           ? $this->input->post('workload') : $this->job->workload;
-      $terms['project_timeline']   = ( $this->input->post('project_timeline') !== false )   ? $this->input->post('project_timeline') : $this->job->project_timeline;
-      $terms['interval']           = ( $this->input->post('interval') !== false )           ? $this->input->post('interval') * 60000 : $this->job->interval;
-      $terms['position_title']     = ( $this->input->post('provider_title') !== false )     ? $this->input->post('provider_title') : $this->job->title;
-      $terms['unit_name']          = ( $this->input->post('unit_name') !== false )          ? $this->input->post('unit_name') : $this->job->unit_name;
+      $terms['expiry_date']        = ($this->input->post('expiry_date'))        ? $this->input->post('expiry_date') : dbtime(strtotime('+10 years'));
+      $terms['job_type']           = ($this->input->post('job_type'))           ? $this->input->post('job_type') : $this->job->type;
+      $terms['workload']           = ($this->input->post('workload'))           ? $this->input->post('workload') : $this->job->workload;
+      $terms['project_timeline']   = ($this->input->post('project_timeline'))   ? $this->input->post('project_timeline') : $this->job->project_timeline;
+      $terms['interval']           = ($this->input->post('interval'))           ? $this->input->post('interval') * 60000 : $this->job->interval;
+      $terms['position_title']     = ($this->input->post('provider_title'))     ? $this->input->post('provider_title') : $this->job->title;
+      $terms['unit_name']          = ($this->input->post('unit_name'))          ? $this->input->post('unit_name') : $this->job->unit_name;
 
       // Forcing standard settings
       if($terms['job_type'] == 'h')
@@ -818,7 +818,7 @@ class Applications extends CI_Controller
 
     if ($this->auth_user->exists() && $this->application->exists() && !$hired && ($this->application->provider_id == $this->auth_user->id))
     {
-      $coverLetter = ( $this->input->post('cover_letter') !== false ) ? $this->input->post('cover_letter') : '';
+      $coverLetter = ($this->input->post('cover_letter')) ? $this->input->post('cover_letter') : '';
       $coverLetter = trim($coverLetter);
       $this->application->saveCoverLetter($coverLetter);
 
@@ -1329,7 +1329,7 @@ class Applications extends CI_Controller
         // This saves a cover letter if it is included.
         if (!$this->application->allowMessage($this->auth_user))
         {
-          $coverLetter = ( $this->input->post('cover_letter') !== false ) ? $this->input->post('cover_letter') : '';
+          $coverLetter = ($this->input->post('cover_letter')) ? $this->input->post('cover_letter') : '';
           $coverLetter = trim($coverLetter);
 
           $this->load->model('comment');

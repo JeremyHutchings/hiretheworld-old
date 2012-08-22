@@ -1880,7 +1880,8 @@ class Ledger extends BaseModel
    * $use_credits is true, use any amount from the user's credits
    * subaccount first.  If $use_credits is a number, use that value
    * as the credit amount.  Credits are transferred as credits (not as
-   * cash).
+   * cash) EXCEPT if $convert_credits is true in which case credits and
+   * discounts are converted to cash inside the project account.
    *
    * If $autofund is false, check the balance of the user's default
    * account first and return false if there are not enough funds.
@@ -1907,9 +1908,10 @@ class Ledger extends BaseModel
    * @param integer
    * @param mixed double|bool
    * @param mixed integer|object|bool
+   * @param bool
    * @return mixed array|false
    */
-  public static function fundProject($amount, $user_id, $project_id, $currency = null, $note = null, $invoice_id = null, $parent_id = null, $use_credits = true, $autofund = true)
+  public static function fundProject($amount, $user_id, $project_id, $currency = null, $note = null, $invoice_id = null, $parent_id = null, $use_credits = true, $autofund = true, $convert_credits = false)
   {
     if (is_null($user_id))
     {
@@ -1967,6 +1969,17 @@ class Ledger extends BaseModel
         return false;
       }
 
+      // convert to cash
+      if ($convert_credits)
+      {
+        $last_transaction_ids = self::transfer($segment_amount, $user_id, $project_id, self::$_TYPE['default'], self::$_ATTR['htwcredit'], $user_id, $project_id, null, self::$_ATTR['default'], $currency, $note, $invoice_id, $parent_id);
+        if (self::pushTransactions($transaction_ids, $last_transaction_ids) === false)
+        {
+          return false;
+        }
+
+      }
+
     }
 
     // use discount
@@ -1982,6 +1995,17 @@ class Ledger extends BaseModel
       if (self::pushTransactions($transaction_ids, $last_transaction_ids) === false)
       {
         return false;
+      }
+
+      // convert to cash
+      if ($convert_credits)
+      {
+        $last_transaction_ids = self::transfer($segment_amount, $user_id, $project_id, self::$_TYPE['default'], self::$_ATTR['htwdiscount'], $user_id, $project_id, null, self::$_ATTR['default'], $currency, $note, $invoice_id, $parent_id);
+        if (self::pushTransactions($transaction_ids, $last_transaction_ids) === false)
+        {
+          return false;
+        }
+
       }
 
     }

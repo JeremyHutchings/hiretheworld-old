@@ -53,6 +53,8 @@ class Message extends BaseModel
    */
   public function inbox($receiver_id)
   {
+    $ci = &get_instance();
+
     $query = "
       SELECT m1.*, senders.user_name as sender, receivers.user_name as receiver
       FROM messages m1
@@ -69,7 +71,7 @@ class Message extends BaseModel
       ORDER BY m1.date_sent desc
       ";
 
-    $messages = $this->db->query( $query );
+    $messages = $ci->db->query( $query );
     return $messages->result();
   }
 
@@ -82,6 +84,8 @@ class Message extends BaseModel
    */
   public function sent($sender_id)
   {
+    $ci = &get_instance();
+
     $query = "
       SELECT m1.*, senders.user_name AS sender, receivers.user_name AS receiver
       FROM messages m1
@@ -98,7 +102,7 @@ class Message extends BaseModel
       ORDER BY m1.date_sent DESC
       ";
 
-    $messages = $this->db->query( $query );
+    $messages = $ci->db->query( $query );
     return $messages->result();
   }
 
@@ -112,6 +116,8 @@ class Message extends BaseModel
    */
   public function unread($user_id, $number = 3)
   {
+    $ci = &get_instance();
+
     $query = "
       SELECT messages.*, senders.user_name AS sender
       FROM messages
@@ -121,7 +127,7 @@ class Message extends BaseModel
       LIMIT 0, $number
       ";
 
-    $messages = $this->db->query( $query );
+    $messages = $ci->db->query( $query );
     return $messages->result();
   }
 
@@ -134,6 +140,8 @@ class Message extends BaseModel
    */
   public function trash($user_id)
   {
+    $ci = &get_instance();
+
     $query = "
       SELECT m1.*, senders.user_name AS sender, receivers.user_name AS receiver
       FROM messages m1
@@ -151,7 +159,7 @@ class Message extends BaseModel
       ORDER BY m1.date_sent DESC
       ";
 
-    $messages = $this->db->query( $query );
+    $messages = $ci->db->query( $query );
     return $messages->result();
   }
 
@@ -162,8 +170,10 @@ class Message extends BaseModel
    */
   public function thread_id()
   {
-    $this->db->select_max('thread_id');
-    $result = $this->db->get('messages');
+    $ci = &get_instance();
+
+    $ci->db->select_max('thread_id');
+    $result = $ci->db->get('messages');
     return $result->row()->thread_id + 1;
   }
 
@@ -196,15 +206,19 @@ class Message extends BaseModel
    */
   public function readByThread($thread_id)
   {
-    $this->db->select('messages.*, LEFT(messages.body, 70) as excerpt, users.user_name as sender', false)->join('users', 'users.id=messages.sender_id');
+    $ci = &get_instance();
+
+    $ci->db->select('messages.*, LEFT(messages.body, 70) as excerpt, users.user_name as sender', false)->join('users', 'users.id=messages.sender_id');
     return $this->get( array('thread_id'=>$thread_id), array('thread_id, date_sent'=>'asc') );
   }
 
   /** Marks the message as read. */
   public function markRead()
   {
-    $this->db->where( array('thread_id'=>$this->thread_id, 'receiver_id'=>$this->receiver_id) );
-    $this->db->update('messages', array('read'=>1));
+    $ci = &get_instance();
+
+    $ci->db->where( array('thread_id'=>$this->thread_id, 'receiver_id'=>$this->receiver_id) );
+    $ci->db->update('messages', array('read'=>1));
   }
 
   /**

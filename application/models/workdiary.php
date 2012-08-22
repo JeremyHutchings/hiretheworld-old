@@ -119,6 +119,8 @@ class WorkDiary extends BaseModel
    */
   public function apiPost( $user, $postData )
   {
+    $ci = &get_instance();
+
     // We are not doing self::checkId($user) here because
     // we expect the $user variable to be of a certain type
     if( ! $user instanceof HTW_User ) return false;
@@ -160,7 +162,7 @@ class WorkDiary extends BaseModel
 
     // Fix the timestamps
     // vo_last_update
-    $this->load->helper('date_helper');
+    $ci->load->helper('date_helper');
 
     $o_timestamp = $postData['timestamp'] - $postData['old_offset'];
 
@@ -327,7 +329,7 @@ class WorkDiary extends BaseModel
       $res = true;
       if( !empty( $_FILES ) and !empty($_FILES['attachment']['name']) )
       {
-        $file = $this->load->model_temp('file', true);
+        $file = $ci->load->model_temp('file', true);
 
         $res = $file->upload('attachment', $this, 'wdf', '*', false);
         if( $res['success'] and $file->isImage() )
@@ -372,10 +374,12 @@ class WorkDiary extends BaseModel
    */
   public function get( $conditions = null, $order_by = null, $limit = null, $start = null )
   {
+    $ci = &get_instance();
+
     if( !is_null($limit) )
     {
-      if( !is_null($start) ) $this->db->limit( $limit, $start );
-      else $this->db->limit( $limit );
+      if( !is_null($start) ) $ci->db->limit( $limit, $start );
+      else $ci->db->limit( $limit );
     }
 
     return parent::get( $conditions, $order_by );
@@ -389,7 +393,7 @@ class WorkDiary extends BaseModel
   {
     $ci = &get_instance();
     $file = $ci->load->model_temp('file', true);
-    $this->db->select('files.id as has_file')->join('files', 'files.source_id = work_diary.id and files.type = ' . $file->type('wdf')->id . ' and files.deleted = 0', 'left');
+    $ci->db->select('files.id as has_file')->join('files', 'files.source_id = work_diary.id and files.type = ' . $file->type('wdf')->id . ' and files.deleted = 0', 'left');
     return $this->get($conditions, $order_by, $limit, $start);
   }
 
@@ -450,13 +454,15 @@ class WorkDiary extends BaseModel
    */
   public function findNextUpdate($assignment_id, $start_date = null, $end_date = null)
   {
+    $ci = &get_instance();
+
     $conditions = array('assignment_id' => $assignment_id, 'deleted =' => 0);
 
     // Find the closest update after the start date
     if( isset($start_date) && $start_date != null )
     {
       $conditions['timestamp >='] = $start_date;
-      $ret = $this->db->where($conditions)
+      $ret = $ci->db->where($conditions)
                ->select('timestamp as maximum_date', false)
                ->limit(1)
                ->order_by('timestamp', 'asc')
@@ -467,7 +473,7 @@ class WorkDiary extends BaseModel
     if( isset($end_date) && $end_date != null )
     {
       $conditions['timestamp <='] = $end_date;
-      $ret = $this->db->where($conditions)
+      $ret = $ci->db->where($conditions)
                ->select('MAX(timestamp) as maximum_date', false)
                ->limit(1)
                ->order_by('timestamp', 'desc')
@@ -512,9 +518,11 @@ class WorkDiary extends BaseModel
    */
   public function delete()
   {
+    $ci = &get_instance();
+
     if( $this->exists() && !$this->is('locked') )
     {
-      $this->load->library('operation', true);
+      $ci->load->library('operation', true);
       $assignment = $this->assignment();
 
       // save the invoice id before deleting.
@@ -550,7 +558,7 @@ class WorkDiary extends BaseModel
         if( !empty($update_invoice) && count($billable_time->update_ids) )
         {
           // Update the invoice ids
-          $this->db->set('invoice_id',  $update_invoice)
+          $ci->db->set('invoice_id',  $update_invoice)
                    ->where('assignment_id', $this->assignment_id)
                    ->where_in('id', $billable_time->update_ids)
                    ->where('pay_period', $this->pay_period)
@@ -571,7 +579,7 @@ class WorkDiary extends BaseModel
           if( count($billable_time->update_ids) )
           {
             $ci = &get_instance();
-            $update = $this->db->where('assignment_id', $this->assignment_id)
+            $update = $ci->db->where('assignment_id', $this->assignment_id)
                              ->where('invoice_id IS NOT NULL')
                              ->where('pay_period', $this->pay_period)
                              ->where_in('id', $billable_time->update_ids)
@@ -607,10 +615,12 @@ class WorkDiary extends BaseModel
    */
   public function file()
   {
+    $ci = &get_instance();
+
     $index = '_work_diary_file_'.$this->id;
     if( !isset($this->_custom_vars[$index]) )
     {
-      $file = $this->load->model_temp('file', true);
+      $file = $ci->load->model_temp('file', true);
       $file->read( array('source_id' => $this->id, 'type' => $file->type('wdf')->id, 'deleted'=>0) );
       $this->_custom_vars[$index] = $file;
     }
