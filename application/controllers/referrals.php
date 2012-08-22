@@ -19,7 +19,7 @@ class Referrals extends CI_Controller {
 
   public function index()
   {
-    $this->inviteYourFriends();
+    $this->affiliateProgram();
   }
 
   /**
@@ -64,7 +64,7 @@ class Referrals extends CI_Controller {
   * The invite your friends page
   *
   */
-  public function inviteYourFriends()
+  public function affiliateProgram()
   {
       $u_agent = $_SERVER['HTTP_USER_AGENT'];
       $platform = 'Unknown';
@@ -86,7 +86,7 @@ class Referrals extends CI_Controller {
       $data['referralLink'] = $this->auth_user->getReferralLink();
       $data['shortReferralLink'] = $this->bitly->shorten($data['referralLink']);
       $data['view'] = 'referrals/invite-your-friends';
-      $data['page_title'] = 'Invite Your Friends';
+      $data['page_title'] = 'Affiliate Program';
       $data['page_description'] = '';
       $data['assets'] = get_assets('referrals/invite-your-friends');
       $this->load->view('includes/main', $data);
@@ -333,7 +333,7 @@ class Referrals extends CI_Controller {
 
           $message_id = $this->db->insert_id();
 
-          $this->db->query('INSERT IGNORE INTO users_email_referrals (user_id, email_address, created, message_id) VALUES('.$user->id.', "'.mysql_real_escape_string($email).'", NOW(),"'.$message_id.'")');
+          $this->db->query('INSERT IGNORE INTO users_email_referrals (user_id, email_address, created, message_id) VALUES('.$user->id.', '.$this->db->escape($email).', NOW(),"'.$message_id.'")');
           $data['recipients'] = $email;
           $data['pending'] = true;
           $data['subject'] = $user->displayName(false).' has invited you to HiretheWorld!';

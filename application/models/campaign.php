@@ -151,7 +151,9 @@ class Campaign extends BaseModel
    */
   public function readByCode($code)
   {
-    $this->load( $this->db->where( array('code'=>$code) )->get('campaigns')->row() );
+    $ci = &get_instance();
+
+    $this->load( $ci->db->where( array('code'=>$code) )->get('campaigns')->row() );
   }
 
   /**
@@ -228,11 +230,13 @@ class Campaign extends BaseModel
    */
   public function addUser($user)
   {
+    $ci = &get_instance();
+
     // We don't assign expired campaigns
     if( $this->exists() and !$this->expired() )
     {
       // Update DB
-      $this->db->insert('users_campaigns', array('date_added'=>dbtime(), 'user_id'=>$user->id, 'campaign_id'=>$this->id));
+      $ci->db->insert('users_campaigns', array('date_added'=>dbtime(), 'user_id'=>$user->id, 'campaign_id'=>$this->id));
 
       // Send out an related email if it exists.
       if( $this->hasEmail() )

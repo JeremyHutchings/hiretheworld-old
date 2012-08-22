@@ -80,8 +80,10 @@ class Comment extends BaseModel
    */
   public function get($conditions, $order_by = array('comments.date'=>'desc'), $return_type = 'object')
   {
-    $this->db->join('users', 'users.id=comments.user_id');
-    $this->db->select('users.user_name as commenter, users.email_address');
+    $ci = &get_instance();
+
+    $ci->db->join('users', 'users.id=comments.user_id');
+    $ci->db->select('users.user_name as commenter, users.email_address');
     return parent::get( $conditions, $order_by, $return_type );
   }
 
@@ -281,11 +283,13 @@ class Comment extends BaseModel
    */
   public function getChildren($deleted)
   {
+    $ci = &get_instance();
+
     if (empty($deleted) )
     {
-      $this->db->where(array('comments.deleted'=> 0));
+      $ci->db->where(array('comments.deleted'=> 0));
     }
-    return $this->db->where( array('thread_id'=>$this->id) )->order_by('date','asc')->get('comments')->result();
+    return $ci->db->where( array('thread_id'=>$this->id) )->order_by('date','asc')->get('comments')->result();
   }
 
    /**
@@ -370,8 +374,10 @@ class Comment extends BaseModel
    */
   public function toProvider($source_id, $site)
   {
+    $ci = &get_instance();
+
     $this->save();
-    $this->db->insert('provider_comments', array('comment_id'=>$this->id, 'source_id'=>$source_id, 'site'=>$site));
+    $ci->db->insert('provider_comments', array('comment_id'=>$this->id, 'source_id'=>$source_id, 'site'=>$site));
   }
 
   /**
@@ -382,8 +388,10 @@ class Comment extends BaseModel
    */
   public function toClient($source_id, $site)
   {
+    $ci = &get_instance();
+
     $this->save();
-    $this->db->insert('client_comments', array('comment_id'=>$this->id, 'source_id'=>$source_id, 'site'=>$site));
+    $ci->db->insert('client_comments', array('comment_id'=>$this->id, 'source_id'=>$source_id, 'site'=>$site));
   }
 
   /**
@@ -394,8 +402,10 @@ class Comment extends BaseModel
    */
   public function toSite($source_id, $site)
   {
+    $ci = &get_instance();
+
     $this->save();
-    $this->db->insert('site_comments', array('comment_id'=>$this->id, 'source_id'=>$source_id, 'site'=>$site));
+    $ci->db->insert('site_comments', array('comment_id'=>$this->id, 'source_id'=>$source_id, 'site'=>$site));
   }
 
   /**
@@ -426,21 +436,27 @@ class Comment extends BaseModel
 
   function getUnixTime ()
   {
+    $ci = &get_instance();
+
     $query = 'SELECT UNIX_TIMESTAMP(`date`) AS date FROM comments WHERE comments.id = ' . $this->id;
-    return $this->db->query($query)->row();
+    return $ci->db->query($query)->row();
   }
 
   public function toVideo($entry)
   {
+    $ci = &get_instance();
+
     $this->save();
-    $this->db->insert('vt_entries_comments', array('comment_id'=>$this->id, 'entry_id'=>$entry->id));
+    $ci->db->insert('vt_entries_comments', array('comment_id'=>$this->id, 'entry_id'=>$entry->id));
   }
 
   public function videos($entry, $order_by = array('comments.date'=>'desc'))
   {
-    $this->db->select('DATE_FORMAT(comments.date, \'%M %e, %Y\') as formatted_date', false);
-    $this->db->join('vt_entries_comments', 'vt_entries_comments.comment_id=comments.id');
-    $this->db->select('users.avatar_type, MD5(LOWER(users.email_address)) as gravatar_identifier, (users.user_type_id=3) as isAdmin');
+    $ci = &get_instance();
+
+    $ci->db->select('DATE_FORMAT(comments.date, \'%M %e, %Y\') as formatted_date', false);
+    $ci->db->join('vt_entries_comments', 'vt_entries_comments.comment_id=comments.id');
+    $ci->db->select('users.avatar_type, MD5(LOWER(users.email_address)) as gravatar_identifier, (users.user_type_id=3) as isAdmin');
     return $this->get( array('vt_entries_comments.entry_id'=>$entry->id, 'deleted'=>0), $order_by );
   }
 
