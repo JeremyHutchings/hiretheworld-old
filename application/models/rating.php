@@ -300,6 +300,9 @@ class Rating extends BaseModel
         case 'Project':
           $ci->db->where(array('project_id' => $source->getPK(), 'site' => self::$_SITES['designtourney']));
           break;
+        default:
+          error_log("invalid source object provided for rating::rated");
+          return false;
       }
     }
     else
