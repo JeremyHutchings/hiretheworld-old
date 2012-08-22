@@ -19,7 +19,7 @@ class Referrals extends CI_Controller {
 
   public function index()
   {
-    $this->affiliateProgram();
+    $this->inviteYourFriends();
   }
 
   /**

@@ -1,0 +1,86 @@
+body
+{
+  background: yellow;
+}
+
+#contest-contest #signup
+{
+  -webkit-border-radius: 5px;
+     -moz-border-radius: 5px;
+          border-radius: 5px;
+  -webkit-box-shadow: 4px 4px 5px rgba(0,0,0,0.4);
+     -moz-box-shadow: 4px 4px 5px rgba(0,0,0,0.4);
+          box-shadow: 4px 4px 5px rgba(0,0,0,0.4);
+  float: none;
+  text-align: center;
+  height: 400px;
+  background: rgba(255,255,255,0.8);
+}
+
+#contest-contest #signup-form h1
+{
+  padding-top: 15px;
+  margin-bottom: 20px;
+  font-size: 35px;
+  font-weight: bold;
+  text-align: center;
+}
+
+#contest-contest #success h1
+{
+  margin-bottom: 20px;
+  font-size: 35px;
+  font-weight: bold;
+  text-align: center;
+}
+
+#contest-contest .signup-form
+{
+  font-size: 20px;
+  float:none;
+  margin-bottom: 15px;
+  text-align: left;
+}
+
+#contest-contest .first.signup-form
+{
+  margin-right: 32px;
+}
+
+#contest-contest .double
+{
+  margin-left: 9px;
+}
+
+#contest-contest textarea.signup-form
+{
+  width: 674px;
+  height: 100px;
+  border-left-width: 2px;
+  border-right-width: 2px;
+  resize: none;
+}
+
+#contest-contest #signup #success
+{
+  padding: 15px;
+  text-align: left;
+  font-size: 16px
+}
+
+#contest-contest #signup #success
+{
+  padding: 15px;
+  text-align: left;
+  font-size: 16px;
+}
+
+#contest-contest .code
+{
+  font-family: monospace;
+}
+
+#contest-contest #signup #success a
+{
+  margin-top: 40px;
+}

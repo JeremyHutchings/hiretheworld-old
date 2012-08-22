@@ -4340,7 +4340,7 @@ class HTW_User extends BaseModel
             $data['view'] = 'emails/confirmation';
             $data['email_type'] = 100;
           }
-          //sendEmail($data);
+          sendEmail($data);
 
           //Log that confirmation email was sent
           $ci->load->model('systemlog', 'systemlog', true);
