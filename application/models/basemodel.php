@@ -51,27 +51,29 @@ class BaseModel extends CI_Model
    */
   function __get($name)
   {
+    $ci = &get_instance();
+
     // dynamically initialize Readonly objects
     switch ($name)
     {
       case '_raw' :
-        $this->load->helper('encoding');
+        $ci->load->helper('encoding');
         $this->$name = new Readonly($this);
         break;
       case '_html' :
-        $this->load->helper('encoding');
+        $ci->load->helper('encoding');
         $this->$name = new Readonly_htmlentities($this, null, true, ENT_QUOTES, $this->config->item('charset'));
         break;
       case '_xml' :
-        $this->load->helper('encoding');
+        $ci->load->helper('encoding');
         $this->$name = new Readonly_xmlentities($this, null, true);
         break;
       case '_uri' :
-        $this->load->helper('encoding');
+        $ci->load->helper('encoding');
         $this->$name = new Readonly_uri($this);
         break;
       case '_js' :
-        $this->load->helper('encoding');
+        $ci->load->helper('encoding');
         $this->$name = new Readonly_js($this);
         break;
     }
@@ -86,6 +88,231 @@ class BaseModel extends CI_Model
       $ci = &get_instance();
       return $ci->$name;
     }
+  }
+
+  /********************************************************************
+   * cache functions provide support for caching inside
+   * $this->_custom_vars
+   ********************************************************************/
+
+  /**
+   * cache a value in $this->_custom_vars
+   *
+   * The calling method should be structured as follows:
+   *
+   * function cacheable($x, ...)
+   * {
+       $self = $this;
+       return $this->cache(__METHOD__, function($x) use ($self) {
+         <function body using $self instead of $this>
+       }, func_get_args());
+   * }
+   *
+   * $self is used instead of $this because the function body is an
+   * anonymous function instead of an anonymous method.
+   *
+   * $calling_method should be given by the magic constant __METHOD__,
+   * $function should be a closure, $args should be the result of
+   * func_get_args(), and $force is optional.  Set $force to true to
+   * override the cached value.
+   *
+   * If $onCache is a function, call it if cache succeeds.
+   *
+   * @param string
+   * @param closure
+   * @param array
+   * @param boolean
+   * @param closure
+   * @return mixed
+   */
+  protected function cache($calling_method, $function, $args = null, $force = false, $onCache = null)
+  {
+    $args = (is_array($args)) ? $args : array();
+
+    $key = $this->cache_key($calling_method, $args);
+    if ((!$force) && isset($this->_custom_vars[$key]))
+    {
+      if (is_callable($onCache))
+      {
+        call_user_func_array($onCache, $args);
+      }
+
+      return $this->_custom_vars[$key];
+    }
+
+    $this->_custom_vars[$key] = call_user_func_array($function, $args);
+
+    return $this->_custom_vars[$key];
+  }
+
+  /**
+   * creates a cache key and stores it in $this->_cache_key
+   *
+   * Should be called with the magic constant __METHOD__ and
+   * func_get_args().  If both $calling_method and $args is null, return
+   * the stored $this->_cache_key.
+   *
+   * @param string
+   * @param array
+   * @return string
+   */
+  protected function cache_key($calling_method = null, $args = null)
+  {
+    if (empty($calling_method) && empty($args))
+    {
+      if (!isset($this->_cache_key))
+      {
+        $this->_cache_key = 'NO CURRENT CACHE KEY';
+      }
+
+    }
+    else
+    {
+      $this->_cache_key = $calling_method . '-' . md5(serialize($args));
+    }
+
+    return $this->_cache_key;
+  }
+
+  /**
+   * sets $value into the cache
+   *
+   * Returns $value after setting it into the proper cache key element
+   * of $this->_custom_vars.
+   *
+   * @param mixed
+   * @param string
+   * @param array
+   * @return mixed
+   */
+  protected function cache_set($value, $calling_method = null, $args = null)
+  {
+    $this->_custom_vars[$this->cache_key($calling_method, $args)] = $value;
+    return $value;
+  }
+
+  /**
+   * gets a value from the cache
+   *
+   * Retrieve $value from $this->_custom_vars using the cache key
+   * returned by cache_key.  Returns if $the relevant element is set
+   *
+   * @param mixed (by reference)
+   * @param string
+   * @param array
+   * @return boolean
+   */
+  protected function cache_get(&$value, $calling_method = null, $args = null)
+  {
+    $key = $this->cache_key($calling_method, $args);
+    if (isset($this->_custom_vars[$key]))
+    {
+      $value = $this->_custom_vars[$key];
+      return true;
+    }
+
+    return false;
+  }
+
+  /********************************************************************
+   * Static cache functions are the same as normal cache functions
+   * except that they cache in a static inside BaseModel instead of
+   * $this->_custom_vars.
+   *
+   * Cache is static _cache
+   ********************************************************************/
+  static $_scache = array();
+  static $_scache_key = 'NO CURRENT CACHE KEY';
+
+  /**
+   * see self::cache
+   */
+  protected static function scache($calling_method, $function, $args = null, $force = false)
+  {
+    $args = (is_array($args)) ? $args : array();
+
+    $key = self::scache_key($calling_method, $args);
+    if ((!$force) && isset(self::$_scache[$key]))
+    {
+      return self::$_scache[$key];
+    }
+
+    self::$_scache[$key] = call_user_func_array($function, $args);
+
+    return self::$_scache[$key];
+  }
+
+  /**
+   * see self::cache_key
+   */
+  protected static function scache_key($calling_method = null, $args = null)
+  {
+    if ((!empty($calling_method)) || (!empty($args)))
+    {
+      self::$_scache_key = $calling_method . '-' . md5(serialize($args));
+    }
+
+    return self::$_scache_key;
+  }
+
+  /**
+   * see self::cache_set
+   */
+  protected function scache_set($value, $calling_method = null, $args = null)
+  {
+    self::$_scache[self::scache_key($calling_method, $args)] = $value;
+    return $value;
+  }
+
+  /**
+   * see self::cache_get
+   */
+  protected function scache_get(&$value, $calling_method = null, $args = null)
+  {
+    $key = self::scache_key($calling_method, $args);
+    if (isset(self::$_scache[$key]))
+    {
+      $value = self::$_scache[$key];
+      return true;
+    }
+
+    return false;
+  }
+
+  /**
+   * return a cached version of $class
+   *
+   * @param string (pass in __CLASS__)
+   * @return object
+   */
+  protected static function self($class)
+  {
+    static $cache = array();
+    if (!isset($cache[$class]))
+    {
+      $cache[$class] = new $class;
+    }
+
+    return $cache[$class];
+  }
+
+  /**
+   * return the value of $this->_table if it exists, but this method may
+   * be used in the static scope
+   *
+   * @param string (pass in __CLASS__)
+   * @return string
+   */
+  protected static function table($class)
+  {
+    static $cache = array();
+    if (!isset($cache[$class]))
+    {
+      $self = self::self($class);
+      $cache[$class] = (isset($self->_table)) ? $self->_table : null;
+    }
+
+    return $cache[$class];
   }
 
   /**
@@ -201,11 +428,13 @@ class BaseModel extends CI_Model
    */
   public function readFirstRow( $conditions, $force = false )
   {
+    $ci = &get_instance();
+
     $this->clear();
 
     $filters = $this->prepareFilters( $conditions );
-    $query = $this->db->where( $filters['filter'] )->order_by($this->_pk, 'asc')->get( $this->_table );
-    if( $query && ($force || $query->num_rows === 1) )
+    $query = $ci->db->where( $filters['filter'] )->order_by($this->_pk, 'asc')->get( $this->_table );
+    if( $query && ($force || $query->num_rows() === 1) )
     {
       $this->populate( $query->row_array() );
       return $this;
@@ -221,7 +450,9 @@ class BaseModel extends CI_Model
    */
   public function delete()
   {
-    $this->db->delete($this->_table, array($this->_pk => $this->{$this->_pk}));
+    $ci = &get_instance();
+
+    $ci->db->delete($this->_table, array($this->_pk => $this->{$this->_pk}));
     return true;
   }
 
@@ -232,7 +463,7 @@ class BaseModel extends CI_Model
    * @param {array} $conditions : an array of filter conditions
    *  <field name> => <an object, a single id or an array of objects/IDs for filtering>
    *
-   * @return {array} : ['filter'] - a parsed filter ready to be passed to $this->db->where()
+   * @return {array} : ['filter'] - a parsed filter ready to be passed to $ci->db->where()
    *                   ['key'] - a string summary of the filter that can be used as a key for the cache
    */
   protected function prepareFilters( $conditions )
@@ -316,26 +547,40 @@ class BaseModel extends CI_Model
    */
   public function count( $conditions = null, $field = null, $force = false )
   {
+    $ci = &get_instance();
+
+    // $force NEEDS to be evalulated after cache_get!
+    if ($this->cache_get($value, __METHOD__, array_slice(func_get_args(), 0, 2)) && (!$force))
+    {
+      // Descendant classes could've set some extra joins and/or where conditions
+      // before caling this function, so we need to remove them if we don't perform
+      // the actual database request
+      $ci->db->reset_query();
+
+      return $value;
+    }
+
     $field = (is_null($field)) ? $this->_pk : $field;
     $filter = $this->prepareFilters( $conditions );
-    $index = 'count'.$filter['key'];
-    if ( !isset($this->_custom_vars[$index]) || $force )
-    {
-      foreach ( $filter['filter'] as $name => $value )
-      {
-        if ( is_array($value) ) $this->db->where_in($name, $value);
-        else $this->db->where($name, $value);
-      }
-      $this->_custom_vars[$index] = $this->db
-        ->select( 'COUNT(DISTINCT '.$this->_table.'.'.$field.') cnt' )
-        ->get( $this->_table )->row()->cnt;
-    }
-    // Descendant classes could've set some extra joins and/or where conditions
-    // before caling this function, so we need to remove them if we don't perform
-    // the actual database request
-    else $this->db->_reset_select();
 
-    return $this->_custom_vars[$index];
+    foreach ( $filter['filter'] as $name => $value )
+    {
+      if (is_array($value))
+      {
+        $ci->db->where_in($name, $value);
+      }
+      else
+      {
+        $ci->db->where($name, $value);
+      }
+
+    }
+
+    return $this->cache_set(
+      $ci->db
+         ->select('COUNT(DISTINCT ' . $this->_table . '.' . $field . ') cnt')
+         ->get($this->_table)->row()->cnt
+    );
   }
 
   /**
@@ -382,55 +627,62 @@ class BaseModel extends CI_Model
    */
   public function get( $conditions = null, $order_by = null, $return_type = 'object', $fields = null )
   {
-    $order_by = (is_null($order_by)) ? array($this->_pk => 'ASC') : $order_by;
+    $ci = &get_instance();
 
-    $filter = $this->prepareFilters( $conditions );
-    $index = 'list'.$filter['key'];
-    if ( !isset($this->_custom_vars[$index]) )
+    if ($this->cache_get($value, __METHOD__, func_get_args()))
     {
-      // Generate 'order by' clause
-      foreach( $order_by as $key => $value )
-      {
-        if( strlen($key) > 1 ) $this->db->order_by( $key, $value );
-        else $this->db->order_by( $key );
-      }
+      // Descendant classes could've set some extra joins and/or where conditions
+      // before caling this function, so we need to remove them if we don't perform
+      // the actual database request
+      $ci->db->reset_query();
 
-      // Generate 'where' clause
-      foreach ( $filter['filter'] as $name => $value )
-      {
-        if ( is_array($value) ) $this->db->where_in($name, $value);
-        else $this->db->where($name, $value);
-      }
-
-      // Generate comma-separated list of fields
-      if( empty($fields) )
-        $fields = $this->_table.'.*';
-      elseif( is_array($fields) )
-      {
-        $str = '';
-        $separator = '';
-        foreach( $fields as $name => $alias )
-        {
-          $str .= $separator .$name .' ' .$alias;
-          $separator = ',';
-        }
-        $fields = $str;
-      }
-
-      // Execure database query
-      $query = $this->_custom_vars[$index] = $this->db->select( $fields )->get( $this->_table );
-
-      if( $return_type == 'array' )
-        $this->_custom_vars[$index] = $query->result_array();
-      else
-        $this->_custom_vars[$index] = $query->result();
+      return $value;
     }
-    // Descendant classes could've set some extra joins and/or where conditions
-    // before caling this function, so we need to remove them if we don't perform
-    // the actual database request
-    else $this->db->_reset_select();
 
-    return $this->_custom_vars[$index];
+    $order_by = (is_null($order_by)) ? array($this->_pk => 'ASC') : $order_by;
+    $filter = $this->prepareFilters( $conditions );
+
+    // Generate 'order by' clause
+    foreach( $order_by as $key => $value )
+    {
+      if( strlen($key) > 1 ) $ci->db->order_by( $key, $value );
+      else $ci->db->order_by( $key );
+    }
+
+    // Generate 'where' clause
+    foreach ( $filter['filter'] as $name => $value )
+    {
+      if ( is_array($value) ) $ci->db->where_in($name, $value);
+      else $ci->db->where($name, $value);
+    }
+
+    // Generate comma-separated list of fields
+    if( empty($fields) )
+      $fields = $this->_table.'.*';
+    elseif( is_array($fields) )
+    {
+      $str = '';
+      $separator = '';
+      foreach( $fields as $name => $alias )
+      {
+        $str .= $separator .$name .' ' .$alias;
+        $separator = ',';
+      }
+      $fields = $str;
+    }
+
+    // Execute database query
+    $query = $ci->db->select( $fields )->get( $this->_table );
+
+    if( $return_type == 'array' )
+    {
+      return $this->cache_set($query->result_array());
+    }
+    else
+    {
+      return $this->cache_set($query->result());
+    }
+
   }
 
   /**
@@ -443,16 +695,18 @@ class BaseModel extends CI_Model
    */
   public function all($return_type = 'object', $order_by = null)
   {
+    $ci = &get_instance();
+
     if( isset($order_by) )
     {
       foreach($order_by as $key=>$value)
       {
-        if( strlen($key) > 1 ) $this->db->order_by($key, $value);
-        else $this->db->order_by($key);
+        if( strlen($key) > 1 ) $ci->db->order_by($key, $value);
+        else $ci->db->order_by($key);
       }
     }
 
-    $query = $this->db->get($this->_table);
+    $query = $ci->db->get($this->_table);
 
     if( $return_type == 'array' ) return $query->result_array();
     else return $query->result();
@@ -601,8 +855,10 @@ class BaseModel extends CI_Model
    */
   protected function create()
   {
-    $this->db->insert($this->_table, $this->values());
-    $this->{$this->_pk} = $this->db->insert_id();
+    $ci = &get_instance();
+
+    $ci->db->insert($this->_table, $this->values());
+    $this->{$this->_pk} = $ci->db->insert_id();
 
     return true;
   }
@@ -614,8 +870,10 @@ class BaseModel extends CI_Model
    */
   protected function update()
   {
-    $this->db->protect_identifiers($this->_table, true);
-    $this->db->update($this->_table, $this->values(), array($this->_pk => $this->{$this->_pk}));
+    $ci = &get_instance();
+
+    $ci->db->protect_identifiers($this->_table, true);
+    $ci->db->update($this->_table, $this->values(), array($this->_pk => $this->{$this->_pk}));
     return true;
   }
 

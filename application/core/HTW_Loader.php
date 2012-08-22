@@ -52,7 +52,7 @@ class HTW_Loader extends CI_Loader {
     $folder = $ci->config->getSiteFolder();
     if ($folder != '')
     {
-      if ( file_exists(APPPATH.'views/'.$folder.'/'.$view.EXT) )
+      if ( file_exists(APPPATH.'views/'.$folder.'/'.$view.'.php') )
         $view = $folder.'/'.$view;
     }
     return $this->_ci_load(array('_ci_view' => $view, '_ci_vars' => $this->_ci_object_to_array($vars), '_ci_return' => $return));
