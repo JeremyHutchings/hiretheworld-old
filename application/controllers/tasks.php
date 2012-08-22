@@ -1544,7 +1544,7 @@ class Tasks extends CI_Controller {
       INNER JOIN comments AS c ON p.system_project_id = c.project_id AND p.user_id != c.user_id 
       INNER JOIN projects AS s ON s.project_id = p.system_project_id
       WHERE c.date > p.last_seen AND c.date > p.last_emailed 
-        AND (s.owner_id = p.user_id OR c.freelancer_id = p.user_id OR c.freelancer_id IS NULL)
+        AND (s.project_owner_id = p.user_id OR c.freelancer_id = p.user_id OR c.freelancer_id IS NULL)
       GROUP BY p.system_project_id AND p.user_id';
 
     $query = $this->db->query($sql);
@@ -1610,6 +1610,95 @@ class Tasks extends CI_Controller {
       $this->db->where('system_project_id', $row->system_project_id);
       $this->db->where('user_id', $row->user_id);
       $this->db->update('projects_watchers', array('last_emailed' => dbtime()));
+    }
+  }
+
+  /*
+   * Cron job to check that Openfire is running
+   * and the HiretheWorld Authentication Plugin is loaded
+   *
+   * Emails crons@hiretheworld.com if there is a problem
+   */
+  public function checkOpenfireIsRunning($verification)
+  {
+    try
+    {
+      $port = 5222; // The default port
+      // If the port hasn't been changed, there will be no entry in the ofProperty table
+
+      $this->db->select('propValue');
+      $this->db->where('name', 'xmpp.socket.plain.port');
+      $query = $this->db->get('ofProperty');
+      
+      foreach($query->result() as $row)
+      {
+        $port = $row->propValue;
+      }
+
+      // Minimum XML to send to get a response
+      $startStream = "<?xml version='1.0'?><stream:stream to='chat.hiretheworld.com' xmlns='jabber:client' xmlns:stream='http://etherx.jabber.org/streams' version='1.0'>";
+      // XML to send to close the connection
+      $closeStream = "</stream:stream>";
+
+      // Try to open the socket
+      $sock = socket_create(AF_INET, SOCK_STREAM, SOL_TCP);
+      if(!socket_connect($sock, "127.0.0.1", $port))
+        throw new Exception('Could not connect to Openfire');
+
+      // Write the start XML
+      socket_write($sock, $startStream);
+      
+      // Set the socket to blocking so we don't have to loop to receive the response
+      if (!socket_set_block($sock))
+        throw new Exception('Unable to set blocking mode for socket');
+
+      // Read the response into $buf
+      $bytes_received = socket_recv($sock, $buf, 65536, 0);
+
+      // If we didn't receive anything, it is probably a PHP error
+      if ($bytes_received == -1)
+        throw new Exception('An error occured while receiving from the socket');
+
+      // Check if Openfire sent a response
+      if ($bytes_received == 0)
+        throw new Exception('Openfire did not send a reponse');
+
+      // Close the connection
+      socket_write($sock, $closeStream);
+      socket_close($sock);
+
+      // This should be the first part of the response we received
+      $startOfResponse = '<stream:stream xmlns:stream="http://etherx.jabber.org/streams" xmlns="jabber:client"';
+      // This indicates that the domain has been set on the server properly
+      $serverString = 'from="chat.hiretheworld.com"';
+      // This indicates that the HiretheWorld Authentication plugin is loaded
+      $HTWMechanism = '<mechanism>X-HIRETHEWORLD-SESSION</mechanism>';
+      
+      if(mb_strpos($buf, $startOfResponse) === FALSE)
+        throw new Exception("Openfire not sending start of stream");
+
+      if(mb_strpos($buf, $serverString) === FALSE)
+        throw new Exception("Openfire not configured for the chat.Hiretheworld.com domain");
+
+      if(mb_strpos($buf, $HTWMechanism) === FALSE)
+        throw new Exception("Openfire not sending X-HIRETHEWORLD-SESSION SASL mechanism");
+
+      print "Openfire is running normally";
+    }
+    catch(Exception $e)
+    {
+      print $e->getMessage();
+
+      // Send error email
+      $this->load->helper('email');
+      
+      $data = array();
+      $data['user'] = new stdClass();
+      $data['user']->email_address = (ENVIRONMENT == 'production' ? 'arash@hiretheworld.com' : 'htwcrons@mailinator.com');
+      $data['error'] = $e->getMessage();
+      $data['view'] = 'emails/admin/openfire-error';
+      $data['subject'] = 'An Error Has Occurred While Checking Openfire';
+      sendEmail($data, false);
     }
   }
 

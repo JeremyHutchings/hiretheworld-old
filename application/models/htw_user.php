@@ -5853,10 +5853,7 @@ class HTW_User extends BaseModel
   public function setVisit($project)
   {
     $project_id = $project->project_get_project_id();
-    if( $this->watches($project) )
-    {
-      $this->db->update('projects_watchers', array('last_seen'=>dbtime()), array('system_project_id'=>$project_id, 'user_id'=>$this->id));
-    }
+    $this->db->update('projects_watchers', array('last_seen'=>dbtime()), array('system_project_id'=>$project_id, 'user_id'=>$this->id));
   }
 
   /**
@@ -5867,8 +5864,7 @@ class HTW_User extends BaseModel
   public function watch($project)
   {
     $project_id = $project->project_get_project_id();
-    $this->db->delete( 'projects_watchers', array( 'system_project_id'=>$project_id, 'user_id'=>$this->id ) );
-    $this->db->insert( 'projects_watchers', array('system_project_id'=>$project_id, 'user_id'=>$this->id, 'last_seen'=>dbtime()) );
+    $this->db->query('INSERT INTO `projects_watchers` (system_project_id, user_id, last_seen) VALUES ("'.$project_id.'", "'.$this->id.'", "'.dbtime().'",) ON DUPLICATE KEY UPDATE `last_seen` = "'.dbtime().'"');
   }
 
   /**
@@ -5879,15 +5875,17 @@ class HTW_User extends BaseModel
    */
   public function watches($project)
   {
-    $project_id = $project->project_get_project_id();
-    $query = "
-      SELECT *
-      FROM projects_watchers
-      WHERE system_project_id = '".$project_id."'
-      AND user_id='".$this->id."'";
+    $this->db->select('COUNT(*) AS cnt');
+    $this->db->where('system_project_id', $project->project_get_project_id());
+    $this->db->where('user_id', $this->id);
+    $result = $this->db->get('projects_watchers');
 
-    $result = $this->db->query( $query );
-    return $result->num_rows() == 1;
+    if(count($result) > 0)
+    {
+      return $result->row()->cnt > 0;
+    }
+
+    return false;
   }
 
   /**

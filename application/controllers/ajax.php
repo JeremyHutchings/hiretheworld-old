@@ -644,7 +644,10 @@ Email='.$this->auth_user->email_address;
     {
       redirect($this->htw_user->avatar());
     }
-    redirect('http://www.gravatar.com/avatar/?f=y&d=mm');
+    else
+    {
+      redirect('http://www.gravatar.com/avatar/?f=y&d=mm');
+    }
   }
 
   /** 
@@ -691,14 +694,10 @@ Email='.$this->auth_user->email_address;
 
     if($this->dt_user->exists() && $project instanceof Project)
     {
-      $entry = $project->getEntryByNumber(array($entry_number));
-      if(count($entry) > 0)
+      $entry = $project->getEntryByNumber($entry_number);
+      if($entry->exists())
       {
-        $this->entry->load($entry[0]);
-        if($this->entry->exists())
-        {
-          $data['html'] = entry_urls($this->entry, $this->dt_user);
-        }
+        $data['html'] = entry_urls($entry, $this->dt_user);
       }
     }
     

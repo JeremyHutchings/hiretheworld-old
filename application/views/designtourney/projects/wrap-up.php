@@ -321,9 +321,11 @@
                     'employer_id' => $project->owner_id,
                     'freelancer_id' => $projectWinner->entry()->designer_id
                   )); ?>
-                  <div class="comment-thread">
-                    <? $comments = $commentObject->entry($projectWinner->entry(), array('comments.date'=>'desc'), $this->auth_user->isAdministrator()); ?>
-                    <?= $this->load->view('comments/list', array('comments' => $comments)) ?>
+                  <div class="comments">
+                    <div class="comment-thread">
+                      <? $comments = $commentObject->entry($projectWinner->entry(), array('comments.date'=>'desc'), $this->auth_user->isAdministrator()); ?>
+                      <?= $this->load->view('comments/list', array('comments' => $comments)) ?>
+                    </div>
                   </div>
                 </div>
               </div>

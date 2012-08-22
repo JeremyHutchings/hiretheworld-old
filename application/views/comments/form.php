@@ -4,6 +4,8 @@
   <?= form_hidden('employer_id', $employer_id) ?>
   <? if(!empty($freelancer_id)): ?>
     <?= form_hidden('freelancer_id', $freelancer_id) ?>
+  <? else: ?>
+    <?= form_hidden('freelancer_id', 0) ?>
   <? endif ?>
 
   <?= form_label('Message','body') ?>

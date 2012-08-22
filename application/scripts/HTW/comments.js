@@ -121,15 +121,6 @@ function receiveMessageHandler(message)
     if(comments.length != 0)
     {
       // Freelance (interview/workroom)
-      commentDiv = $(commentDiv).appendTo(comments.find('.comment-thread'));
-      comments.find('.comment-thread').children('b').remove();
-      comments.siblings('.interview').find('.message-box').slideDown();
-      comments.find('.comment-thread').scrollToEnd();
-    }
-    else if($('.contest .comments').length != 0)
-    {
-      // Contest
-      comments = $('.contest .comments');
       if($('#current_sorter').length > 0 && $('#current_sorter').val() == 'asc')
       {
         commentDiv = $(commentDiv).appendTo(comments.find('.comment-thread'));
@@ -138,6 +129,10 @@ function receiveMessageHandler(message)
       {
         commentDiv = $(commentDiv).prependTo(comments.find('.comment-thread'));
       }
+
+      comments.find('.comment-thread').children('b').remove();
+      comments.siblings('.interview').find('.message-box').slideDown();
+      comments.find('.comment-thread').scrollToEnd();
     }
 
     linkReplace(commentDiv);
@@ -185,108 +180,136 @@ function receivePresenceHandler(presence)
 
 function linkReplace(element)
 {
+  replaceUserNames(element);
+  replaceEntryNumbers(element);
+}
+
+function replaceUserNames(element)
+{
   // Usernames
-  var re = /\@[^\s<>]+/gm;
+  var re = /(\@[^\s\<\>]+)([\s\<\>])/gm;
   var str = element.html();
   while(u = re.exec(str))
   {
-    var username = u[0];
+    var username = u[1];
     if(username in userProfileCache)
     {
       if(userProfileCache[username] != null)
       {
-        element.html(element.html().replace(new RegExp(username, 'gm'), userProfileCache[username]));
+        element.html(element.html().replace(new RegExp(username+"([\\s<>])", 'gm'), userProfileCache[username]+"$1"));
       }
     }
     else
     {
       userProfileCache[username] = null;
-      var ajaxProfileFunction = function(username)
-      {
-        $.get($('#base_url').val()+"ajax/userProfileLink/"+username.substr(1)+"/", null, function(data)
-        {
-          if(typeof data.html == 'undefined')
-          {
-            if(userProfileCache[username] == null)
-            {
-              userProfileCache.splice(username, 1);
-            }
-            return;
-          }
-
-          userProfileCache[username] = data.html;
-          element.html(element.html().replace(new RegExp(username, 'gm'), userProfileCache[username]));
-        }, 'json');
-      };
-      ajaxProfileFunction(username);
+      ajaxProfile(username, element);
     }
   }
+}
 
+function ajaxProfile(username, element)
+{
+  $.get($('#base_url').val()+"ajax/userProfileLink/"+username.substr(1)+"/", null, function(data)
+  {
+    if(typeof data.html == 'undefined')
+    {
+      if(userProfileCache[username] == null)
+      {
+        userProfileCache.splice(username, 1);
+      }
+      return;
+    }
+
+    userProfileCache[username] = data.html;
+    element.html(element.html().replace(new RegExp(username+"([\\s<>])", 'gm'), userProfileCache[username]+"$1"));
+  }, 'json');
+};
+
+
+function replaceEntryNumbers(element)
+{
   // Contest Entries
-  var re = /#\d+/gm;
+  var re = /(#\d+)(\D)/gm;
   var str = element.html();
   while(e = re.exec(str))
   {
-    entry = e[0];
+    entry = e[1];
 
     if(entry in entryCache)
     {
       if(entryCache[entry] != null)
       {
-        element.html(element.html().replace(new RegExp(entry, 'gm'), entryCache[entry]));
+        element.html(element.html().replace(new RegExp(entry+"(\\D)", 'gm'), entryCache[entry]+"$1"));
       }
     }
     else
     {
       entryCache[entry] = null;
-      var ajaxEntryFunction = function(entry)
-      {
-        $.get($('#base_url').val()+"ajax/contestEntry/"+$('#username').val()+"/"+$('input[name="system_project_id"]').val()+"/"+entry.substr(1)+"/", null, function(data)
-        {
-          if(typeof data.html == 'undefined' && data.html != '')
-          {
-            if(entryCache[entry] == null)
-            {
-              entryCache.splice(entry, 1);
-            }
-            return;
-          }
-
-          entryCache[entry] = data.html;
-          element.html(element.html().replace(new RegExp(entry, 'gm'), entryCache[entry]));
-          
-          $('.tooltip-comment').each(function()
-          {
-            $(this).qtip("destroy");
-            $(this).qtip({ content: $(this).next('.hidden').html(), position: { my: 'bottom center', at: 'top center', adjust: { method: "flip flip" }, viewport: $(window) }, style: { classes: 'ui-tooltip-light ui-tooltip-rounded' } });
-          });
-
-        }, 'json');
-      };
-      ajaxEntryFunction(entry);
+      ajaxEntry(entry, element);
     }
   }
+
+  $('.tooltip-comment').each(function()
+  {
+    $(this).qtip("destroy");
+    $(this).qtip({ content: $(this).next('.hidden').html(), position: { my: 'bottom center', at: 'top center', adjust: { method: "flip flip" }, viewport: $(window) }, style: { classes: 'ui-tooltip-light ui-tooltip-rounded' } });
+  });
+}
+
+function ajaxEntry(entry, element)
+{
+  $.get($('#base_url').val()+"ajax/contestEntry/"+$('#username').val()+"/"+$('input[name="system_project_id"]').val()+"/"+entry.substr(1)+"/", null, function(data)
+  {
+    if(typeof data.html == 'undefined' && data.html != '')
+    {
+      if(entryCache[entry] == null)
+      {
+        entryCache.splice(entry, 1);
+      }
+      return;
+    }
+
+    entryCache[entry] = data.html;
+    element.html(element.html().replace(new RegExp(entry+"(\\D)", 'gm'), entryCache[entry]+"$1" ));
+
+    $('.tooltip-comment').each(function()
+    {
+      $(this).qtip("destroy");
+      $(this).qtip({ content: $(this).next('.hidden').html(), position: { my: 'bottom center', at: 'top center', adjust: { method: "flip flip" }, viewport: $(window) }, style: { classes: 'ui-tooltip-light ui-tooltip-rounded' } });
+    });
+  }, 'json');
+};
+
+function getRoomID(form)
+{
+  form = $(form);
+  var project_id = form.find('input[name="system_project_id"]').val();
+  var employer_id = form.find('input[name="employer_id"]').val();
+  var freelancer_id ='';
+  if(form.find('input[name="freelancer_id"]').length > 0)
+  {
+    freelancer_id = form.find('input[name="freelancer_id"]').val();
+  }
+
+  var room_id = project_id+"-"+employer_id;
+  if(freelancer_id != "")
+  {
+    room_id += "-" + freelancer_id;
+  }
+
+  return room_id;
+}
+
+function fileTooLarge(filename, filesize)
+{
+  alert("The file "+filename+" is larger than 20mb and wasn't uploaded.");
 }
 
 $(function() 
 {
   $('form[name="message-box"]').each(function(index, element)
   {
-    var project_id = $(element).find('input[name="system_project_id"]').val();
-    var employer_id = $(element).find('input[name="employer_id"]').val();
-    var freelancer_id ='';
-    if($(element).find('input[name="freelancer_id"]').length > 0)
-    {
-      freelancer_id = $(element).find('input[name="freelancer_id"]').val();
-    }
-
-    var room_id = project_id+"-"+employer_id;
-    if(freelancer_id != "")
-    {
-      room_id += "-" + freelancer_id;
-    }
-
-    XMPPJoinRoom(room_id, receiveMessageHandler, receivePresenceHandler);
+    XMPPJoinRoom(getRoomID(element), receiveMessageHandler, receivePresenceHandler);
   });
 
   $('a.btn-submit').click(function(ev) 
@@ -306,24 +329,11 @@ $(function()
     });
 
     var message = form.find('textarea[name="body"]').val();
-    var project_id = form.find('input[name="system_project_id"]').val();
-    var employer_id = form.find('input[name="employer_id"]').val();
-    var freelancer_id ='';
-    if(form.find('input[name="freelancer_id"]').length > 0)
-    {
-      freelancer_id = form.find('input[name="freelancer_id"]').val();
-    }
 
 
-    var room_id = project_id+"-"+employer_id;
-    if(freelancer_id != "")
+    if(/\S/.test(message) || uploadFile)
     {
-      room_id += "-" + freelancer_id;
-    }
-
-    if(message != "" || uploadFile)
-    {
-      XMPPSendComment(room_id, message);
+      XMPPSendComment(getRoomID(form), message);
     }
 
     form.find('textarea[name="body"]').val('');
@@ -398,20 +408,6 @@ $(function()
     var commentID = regex_matches[1];
     
     var form = $(this).parents('.comments').siblings('form.message-box');
-    var project_id = form.find('input[name="system_project_id"]').val();
-    var employer_id = form.find('input[name="employer_id"]').val();
-    var freelancer_id ='';
-    if(form.find('input[name="freelancer_id"]').length > 0)
-    {
-      freelancer_id = form.find('input[name="freelancer_id"]').val();
-    }
-
-    var room_id = project_id+"-"+employer_id;
-    if(freelancer_id != "")
-    {
-      room_id += "-" + freelancer_id;
-    }
-
-    XMPPDeleteComment(room_id, commentID);
+    XMPPDeleteComment(getRoomID(form), commentID);
   });
 });

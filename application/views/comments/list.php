@@ -54,6 +54,9 @@
 
       $body = $comment->_html->body;
 
+      // Decode # and @ and new line
+      $body = preg_replace(array("/\&num;/", "/\&commat;/", "/\&NewLine;/"), array("#", "@", "\r\n"), $body);
+
       // Turn URL's into links
       $body = auto_link($body,'url',true);
 
@@ -61,7 +64,7 @@
       if(!empty($project) && $project->exists())
       {
         $entry_numbers = $comment->entry_numbers();
-        $entries = $project->getEntryByNumber($entry_numbers);
+        $entries = $project->getEntriesByNumber($entry_numbers);
         $body = entries_urls($body, $entries);
       }
 

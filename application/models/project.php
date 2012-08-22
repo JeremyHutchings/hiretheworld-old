@@ -144,7 +144,7 @@ class Project extends BaseProject
   static $_REFUND_PCT_EMP = 0.85;
   static $_MIN_REFUND_AMT = 20;
 
-  // min number of entries befor HON is unlocked
+// min number of entries befor HON is unlocked
   public static $_HOT_OR_NOT_ENTRY_THRESHOLD = 20;
 
   // min number of hours before HON is unlocked
@@ -2953,13 +2953,38 @@ class Project extends BaseProject
   }
 
   /**
+   * Performs a database query load the entry corresponding to a certain entry number in this project
+   * Exludes deleted entries
+   *
+   * @param $entry_number The number of the entry to get
+   * @return The entry
+   */
+  public function getEntryByNumber($entry_number)
+  {
+    $ci = &get_instance();
+    $entryObj = $ci->load->model_temp('entry', true);
+
+    $ci->db->where('project_id', $this->id);
+    $ci->db->where('deleted', 0);
+    $ci->db->where('number', $entry_number);
+    $result = $ci->db->get('dt_entries')->row();
+    
+    if(count($result) > 0)
+    {
+      $entryObj->load($result);
+    }
+
+    return $entryObj;
+  }
+
+  /**
    * Performs a database query to return all the rows corresponding to $entry_numbers
    * Exludes deleted entries
    *
    * @param array $entry_numbers
    * @return array of stdObject
    */
-  public function getEntryByNumber($entry_numbers)
+  public function getEntriesByNumber($entry_numbers)
   {
     $ci = &get_instance();
 
@@ -3232,10 +3257,5 @@ class Project extends BaseProject
       //Free memory
       unset($addedIndustries);
     }
-  }
-  
-  public function getDisplayTitle()
-  {
-    return $this->name;
   }
 }

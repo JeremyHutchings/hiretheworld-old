@@ -1039,21 +1039,34 @@ abstract class BaseProject extends BaseModel
    */
   public function commentsSinceLastVisit($user)
   {
-    $comments = array();
+    $ci = &get_instance();
+    $commentObj = $ci->load->model_temp('comment', true);
     $project_id = $this->project_get_project_id();
-    $last_visit = $this->db->select('last_seen')->from('projects_watchers')->where( array('system_project_id'=>$project_id, 'user_id'=>$user->id) )->get();
-    if( $last_visit->num_rows() > 0 )
-    {
-      $last_visit = $last_visit->row()->last_seen;
 
-      foreach($this->comments() as $comment)
-      {
-        if( $comment->date > $last_visit )
-          $comments[] = $comment;
-      }
+    $this->db->select('c.id');
+    $this->db->from('projects_watchers AS p');
+    $this->db->join('comments AS c', 'p.system_project_id = c.project_id AND p.user_id != c.user_id');
+    $this->db->join('projects AS s', 's.project_id = p.system_project_id');
+    $this->db->where('c.date > p.last_seen');
+    $this->db->where('(s.project_owner_id = p.user_id OR c.freelancer_id = p.user_id OR c.freelancer_id IS NULL)');
+    $this->db->where('p.system_project_id', $project_id);
+    $this->db->where('p.user_id', $user->id);
+
+    $query = $this->db->get();
+    $comments = array();
+
+    foreach ($query->result() as $row)
+    {
+      $comments[] = $commentObj->read($row->id);
     }
-    elseif( $user->owns($this) )
+    
+    // Make the designer watch his entries
+    // @todo Remove this from this function
+    if(count($comments) == 0 && $user->owns($this))
+    {
       $user->watch($this);
+    }
+
     return $comments;
   }
 

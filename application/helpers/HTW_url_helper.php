@@ -389,7 +389,8 @@ function entries_urls($comment, $entries)
     $entry = $entryObject->load($entry);
     if($ci->auth_user->canView($entry))
     {
-      $comment = preg_replace("/#".$entry->number."/", entry_urls($entry, $ci->auth_user), $comment);
+      $entryDiv = entry_urls($entry, $ci->auth_user);
+      $comment = preg_replace("/#".$entry->number."(\D|$)/", $entryDiv."$1", $comment);
     }
   }
 
@@ -409,7 +410,7 @@ function entry_urls($entry, $user)
   if($user instanceof DT_User && $user->canView($entry))
   {
     $rel = $entry->file()->thumb();
-    return '<a class="tooltip-comment" href="'.createEntryURL($entry).'">#'.$entry->number.'</a> <div class="hidden"> <img src="'.$rel.'" alt="#'.$entry->number.'" /> </div>';
+    return '<a class="tooltip-comment" href="'.createEntryURL($entry).'">#'.$entry->number.'</a> <div class="hidden"> <img src="'.$rel.'" alt="#'.$entry->number.'" /></div>';
   }
 
   return "#".$entry->number;

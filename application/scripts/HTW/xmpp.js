@@ -136,7 +136,7 @@ function XMPPDeleteComment(room, commentID)
     connection.send(msg);
 }
 
-function XMPPReadFile(field)
+function XMPPReadFile(field, fileTooLargeCallback)
 {
     if(typeof field == "undefined")
     {
@@ -146,9 +146,21 @@ function XMPPReadFile(field)
     var reader = new FileReader();
     var filename = field.files[0].name;
     reader.onload = function(evt)
-    {  
-        filenames.push(filename);
-        fileData.push(evt.target.result);
+    { 
+        // Check the file size
+        // Max file size 20M
+        if(evt.total > 20971520)
+        {
+            if(typeof fileTooLargeCallback == "function")
+            {
+                fileTooLargeCallback(filename, evt.total);
+            }
+        }
+        else
+        {
+            filenames.push(filename);
+            fileData.push(evt.target.result);            
+        }
     };
     reader.readAsBinaryString(field.files[0]);
     fileReaders.push(reader);
