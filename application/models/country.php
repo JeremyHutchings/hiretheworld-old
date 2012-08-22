@@ -48,11 +48,13 @@ class Country extends BaseModel
    */
   function readByCode($code)
   {
+    $ci = &get_instance();
+
     if(is_numeric($code))
-      $this->db->where(array('id' => $code));
+      $ci->db->where(array('id' => $code));
     else
-      $this->db->where(array('code' => $code));
-    $this->load( $this->db->get($this->_table)->row() );
+      $ci->db->where(array('code' => $code));
+    $this->load( $ci->db->get($this->_table)->row() );
   }
 
   /**
@@ -60,7 +62,9 @@ class Country extends BaseModel
    */
   public function all($return_type = 'object', $order_by = null)
   {
-    $this->db->where(array('code !=' => 'ZZ'));
+    $ci = &get_instance();
+
+    $ci->db->where(array('code !=' => 'ZZ'));
     return parent::all($return_type, $order_by);
   }
 

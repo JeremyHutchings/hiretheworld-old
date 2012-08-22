@@ -19,8 +19,10 @@ class V_Leaderboard extends BaseModel
   /** constructor */
   function __construct()
   {
+    $ci = &get_instance();
+
     parent::__construct();
-    $this->load->model('participant', 'participant', true);
+    $ci->load->model('participant', 'participant', true);
     foreach ($this->_participantNames as $name)
     {
       $participant = new participant();
@@ -60,12 +62,14 @@ class V_Leaderboard extends BaseModel
   /** Determine the amounts (number of recruitments) for each participant. */
   function detAmounts($start_date, $end_date)
   {
+    $ci = &get_instance();
+
     foreach($this->_participants as $participant)
     {
       $participant->setAmount(0);
     }
 
-    $query = $this->db->query("SELECT users.first_name, users.last_name, organisations.name AS school, campaigns.name, users.registration_date, users.email_address
+    $query = $ci->db->query("SELECT users.first_name, users.last_name, organisations.name AS school, campaigns.name, users.registration_date, users.email_address
         FROM users
         JOIN vt_users ON users.id = vt_users.user_id
          LEFT JOIN organisations ON organisations.id = vt_users.organisation_id

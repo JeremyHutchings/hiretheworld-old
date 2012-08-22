@@ -137,12 +137,9 @@ class bp_sort extends BaseModel
    * intercept a codeigniter query and puts the query into a temporary
    * table
    *
-   * Expects $this->db to be properly populated.  Calls the functions
-   * db->_compile_select and db->_reset_select.  These may be protected
-   * in future versions of CodeIgniter, and we'll have to deal with it
-   * then (probably by making the functions public).
+   * Expects $ci->db to be properly populated.
    *
-   * The pre-populated state of $this->db is required to select a single
+   * The pre-populated state of $ci->db is required to select a single
    * field as `user_id`.  This field will be dumped into a temporary
    * table with primary key on user_id so user_id must be unique.
    *
@@ -156,7 +153,7 @@ class bp_sort extends BaseModel
    * db->from().  Apply limit and offset statements directly to the
    * final query string.
    *
-   * If $sql is set, use $sql instead of $this->db.  If $sql is an
+   * If $sql is set, use $sql instead of $ci->db.  If $sql is an
    * array, use that to populate the temporary table.  If $sql is an
    * array, the array will be bulk inserted as a single sql statement.
    * This statement is subject to sql's maximum packet size (currently
@@ -174,18 +171,16 @@ class bp_sort extends BaseModel
    */
   public function runSort($offset = false, $limit = false, $sql = null, $return_array = false)
   {
-
+    $ci = &get_instance();
     if( ENVIRONMENT == 'testing')
     {
-      $this->db->get();
-      return $this->db->select('users.id AS user_id')->get('users')->result();
+      $ci->db->get();
+      return $ci->db->select('users.id AS user_id')->get('users')->result();
     }
-
 
     if (empty($sql))
     {
-      $sql = $this->db->_compile_select();
-      $this->db->_reset_select();
+      $sql = $ci->db->get_compiled_select();
     }
 
     // just in case codeigniter decides to insert a trailing semi-colon
@@ -201,7 +196,7 @@ class bp_sort extends BaseModel
     $temp_table = 'bp_tmp_sort_' . substr(md5(microtime()), 0, 8);
 
     // drop table if it exists - too bad for anyone we collided with...
-    $this->db->query("DROP TEMPORARY TABLE IF EXISTS $temp_table;");
+    $ci->db->query("DROP TEMPORARY TABLE IF EXISTS $temp_table;");
 
     // create temporary table
     $buf = '';
@@ -213,15 +208,15 @@ class bp_sort extends BaseModel
     if (is_string($sql))
     {
       $buf .= $sql;
-      $this->db->query($buf);
+      $ci->db->query($buf);
     }
     elseif (is_array($sql))
     {
       // run create table query first
-      $this->db->query($buf);
+      $ci->db->query($buf);
 
       // insert array through code igniter's bulk insert
-      $this->db->insert_batch($temp_table, $sql);
+      $ci->db->insert_batch($temp_table, $sql);
     }
     else
     {
@@ -257,7 +252,7 @@ class bp_sort extends BaseModel
       $buf .= " LIMIT $limit OFFSET $offset";
     }
 
-    $result = $this->db->query($buf)->result();
+    $result = $ci->db->query($buf)->result();
     $this->_last_query = $buf;
     if ($this->_debug)
     {
@@ -265,7 +260,7 @@ class bp_sort extends BaseModel
     }
 
     // clean up - should be unnecessary, but it doesn't hurt
-    $this->db->query("DROP TEMPORARY TABLE IF EXISTS $temp_table;");
+    $ci->db->query("DROP TEMPORARY TABLE IF EXISTS $temp_table;");
 
     if ($return_array)
     {

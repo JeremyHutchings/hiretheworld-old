@@ -473,15 +473,17 @@ class SystemProject extends BaseModel
   /**
    * create job filter query
    *
-   * Modifies $this->db directly; mainly adds where conditions.
+   * Modifies $ci->db directly; mainly adds where conditions.
    *
    * @param object filter object
    * @return void
    */
   public function createJobFilterQuery($filter, $search_term = null)
   {
+    $ci = &get_instance();
+
     // Need to load subcategory lists first because they interfere with
-    // $this->db.
+    // $ci->db.
 
     // filter by categories
     $contest_subcategories = $filter->getContestSubcategories();
@@ -490,26 +492,26 @@ class SystemProject extends BaseModel
     // create query from filter data
     $global_status_mask = (int)$filter->global_status_mask;
 
-    $this->db->from($this->_table);
+    $ci->db->from($this->_table);
 
     // job types
     $job_types = $filter->getJobTypes();
     if (count($job_types))
     {
-      $this->db->where_in('project_type', $job_types);
+      $ci->db->where_in('project_type', $job_types);
     }
 
     // project subcategories are implemented as an IN condition to avoid a join
     if (isset($filter->_auto_category))
     {
-      $this->db->where('project_subcategory_id', $filter->_auto_category);
+      $ci->db->where('project_subcategory_id', $filter->_auto_category);
       switch ($filter->_auto_type)
       {
         case 'c' :
-          $this->db->where_in('project_type', array(2, 4, 5));
+          $ci->db->where_in('project_type', array(2, 4, 5));
           break;
         case 'f' :
-          $this->db->where_in('project_type', array(3));
+          $ci->db->where_in('project_type', array(3));
           break;
       }
 
@@ -522,80 +524,80 @@ class SystemProject extends BaseModel
       $where .= '((`project_subcategory_id` IN (' . implode(',', $freelance_subcategories) . ')) AND (`project_type` IN (' . implode(',', array(3)) . ')))';
 
       // enclosing parentheses are important because of the 'OR'!
-      $this->db->where("($where)");
+      $ci->db->where("($where)");
     }
     elseif (count($contest_subcategories))
     {
-      $this->db->where_in('project_subcategory_id', $contest_subcategories);
-      $this->db->where_in('project_type', array(2, 4, 5));
+      $ci->db->where_in('project_subcategory_id', $contest_subcategories);
+      $ci->db->where_in('project_type', array(2, 4, 5));
     }
     elseif (count($freelance_subcategories))
     {
-      $this->db->where_in('project_subcategory_id', $freelance_subcategories);
-      $this->db->where_in('project_type', array(3));
+      $ci->db->where_in('project_subcategory_id', $freelance_subcategories);
+      $ci->db->where_in('project_type', array(3));
     }
 
-    $this->db
+    $ci->db
       ->where('project_visible', 1)
       ->where('project_deleted', 0)
       ->where("(project_global_status & $global_status_mask) > 0");
 
     // project date should not be null
-    $this->db->where('project_date IS NOT NULL');
+    $ci->db->where('project_date IS NOT NULL');
 
     if ($filter->modified_low != -1)
     {
-      $this->db->where('project_modified >=', dbtime(time() + $filter->modified_low));
+      $ci->db->where('project_modified >=', dbtime(time() + $filter->modified_low));
     }
     if ($filter->modified_high != -1)
     {
-      $this->db->where('project_modified <=', dbtime(time() + $filter->modified_high));
+      $ci->db->where('project_modified <=', dbtime(time() + $filter->modified_high));
     }
 
     // sorting on calculated absolute time difference: original code below
-    //$this->db->where('project_date >=', dbtime(time() + $filter->time_low));
-    //$this->db->where('project_date <=', dbtime(time() + $filter->time_high));
+    //$ci->db->where('project_date >=', dbtime(time() + $filter->time_low));
+    //$ci->db->where('project_date <=', dbtime(time() + $filter->time_high));
     if ($filter->time_low != -1)
     {
-      $this->db->where('ABS(TIMESTAMPDIFF(SECOND, project_date, NOW())) >=', $filter->time_low);
+      $ci->db->where('ABS(TIMESTAMPDIFF(SECOND, project_date, NOW())) >=', $filter->time_low);
     }
     if ($filter->time_high != -1)
     {
-      $this->db->where('ABS(TIMESTAMPDIFF(SECOND, project_date, NOW())) <=', $filter->time_high);
+      $ci->db->where('ABS(TIMESTAMPDIFF(SECOND, project_date, NOW())) <=', $filter->time_high);
     }
 
     if ($filter->amount_low != -1)
     {
-      $this->db->where("(project_amount IS NULL OR project_amount >=" . (int)$filter->amount_low . ")");
+      $ci->db->where("(project_amount IS NULL OR project_amount >=" . (int)$filter->amount_low . ")");
     }
     if ($filter->amount_high != -1)
     {
-      $this->db->where("(project_amount IS NULL OR project_amount <=" . (int)$filter->amount_high . ")");
+      $ci->db->where("(project_amount IS NULL OR project_amount <=" . (int)$filter->amount_high . ")");
     }
 
     if ($filter->total_low != -1)
     {
-      $this->db->where("(project_total IS NULL OR project_total >=" . (int)$filter->total_low . ")");
+      $ci->db->where("(project_total IS NULL OR project_total >=" . (int)$filter->total_low . ")");
     }
     if ($filter->total_high != -1)
     {
-      $this->db->where("(project_total IS NULL OR project_total <=" . (int)$filter->total_high . ")");
+      $ci->db->where("(project_total IS NULL OR project_total <=" . (int)$filter->total_high . ")");
     }
 
     if ($filter->entries_low != -1)
     {
-      $this->db->where('project_entries >=', $filter->entries_low);
+      $ci->db->where('project_entries >=', $filter->entries_low);
     }
     if ($filter->entries_high != -1)
     {
-      $this->db->where('project_entries <=', $filter->entries_high);
+      $ci->db->where('project_entries <=', $filter->entries_high);
     }
     if( !empty( $search_term ) )
     {
-      $this->db->like('project_name', $search_term);
+      $ci->db->like('project_name', $search_term);
     }
 
-    return $this->db;
+    return $ci->db;
   }
 
   /**
@@ -606,6 +608,8 @@ class SystemProject extends BaseModel
    */
   public function loadJobsByFilter($filter, $limit_count = null, $limit_offset = null, $search_term = null)
   {
+    $ci = &get_instance();
+
     $this->createJobFilterQuery($filter, $search_term);
 
     // process order
@@ -613,14 +617,14 @@ class SystemProject extends BaseModel
     if ($sort_order)
     {
       $sort_order = 'project_global_status,project_featured DESC,project_rank DESC,' . $sort_order;
-      $this->db->order_by($sort_order);
+      $ci->db->order_by($sort_order);
 
       // if we order-by, we also want to calculate ts_diff
-      $this->db->select('*, ABS(TIMESTAMPDIFF(SECOND, project_date, NOW())) AS project_tsdiff');
+      $ci->db->select('*, ABS(TIMESTAMPDIFF(SECOND, project_date, NOW())) AS project_tsdiff');
     }
     else
     {
-      $this->db->order_by('project_global_status,project_featured DESC,project_rank DESC');
+      $ci->db->order_by('project_global_status,project_featured DESC,project_rank DESC');
     }
 
     // pass limits directly into query
@@ -629,10 +633,10 @@ class SystemProject extends BaseModel
       $limit_count = (int)$limit_count;
       $limit_offset = (!is_null($limit_offset)) ? (int)$limit_offset : '';
 
-      $this->db->limit($limit_count, $limit_offset);
+      $ci->db->limit($limit_count, $limit_offset);
     }
 
-    return $this->db->get()->result_array();
+    return $ci->db->get()->result_array();
   }
 
   /**
@@ -643,11 +647,15 @@ class SystemProject extends BaseModel
    */
   public function countJobsByFilter($filter, $search_term = null)
   {
+    $ci = &get_instance();
+
     $this->createJobFilterQuery($filter, $search_term);
 
-    $this->db->select('COUNT(*) AS num_rows, ABS(TIMESTAMPDIFF(SECOND, project_date, NOW())) AS project_tsdiff');
+    $ci->db->select('COUNT(*) AS num_rows, ABS(TIMESTAMPDIFF(SECOND, project_date, NOW())) AS project_tsdiff');
 
-    return (int)$this->db->get()->row()->num_rows;
+    // this should actually be the num_rows property (and not the
+    // num_rows() function
+    return (int)$ci->db->get()->row()->num_rows;
   }
 
   /**
@@ -762,10 +770,10 @@ class SystemProject extends BaseModel
       // with this project.
       case 'initial':
         if( !$include_external )
-          $this->db->where('payment_methods.external', 0);
+          $ci->db->where('payment_methods.external', 0);
 
         $result =
-          $this->db
+          $ci->db
           ->select('payment_methods.*')
           ->join('payment_methods', 'payment_methods.id = projects_payment_methods.payment_method_id')
           ->where('projects_payment_methods.project_id', $this->{$this->_pk})
@@ -800,7 +808,9 @@ class SystemProject extends BaseModel
 
   public function getContestTotals()
   {
-    return $this->db->query('SELECT SUM(project_total) AS prize_total, COUNT(*) AS project_count FROM projects
+    $ci = &get_instance();
+
+    return $ci->db->query('SELECT SUM(project_total) AS prize_total, COUNT(*) AS project_count FROM projects
       WHERE project_type = 2 AND project_global_status = 4 AND project_visible = 1 AND project_deleted = 0 AND project_date IS NOT NULL')->row();
   }
 

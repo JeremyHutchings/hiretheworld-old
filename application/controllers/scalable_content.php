@@ -41,6 +41,10 @@ class Scalable_content extends CI_Controller {
     $this->load->view('includes/main', $data);
   }
 
+  /* 
+  * Shows a hidden index page disguised as a contest gallery
+  * Lists every seo_contest page that the contest $id is in and shows a contest from each
+  */
   public function relatedContests($id, $page_number = 1)
   {
     $this->load->helper('project_posting');
@@ -149,7 +153,7 @@ class Scalable_content extends CI_Controller {
     if(!empty($contest_data->c1))
       $this->db->where('c1 !=', $contest_data->c1);
     $keywords = $this->db->where('id != '.$contest_data->id.( empty($filter) ? '' : ' AND ('.implode(' OR ', $filter).')'))->order_by('c2', 'desc')->limit(20)->get('seo_contest')->result();
-    
+
     if(count($keywords) < 20)
     {
       if(!empty($contest_data->c1))
@@ -229,7 +233,7 @@ class Scalable_content extends CI_Controller {
           foreach ($jobs as $job) {
             $jobList[]=$job->id;
           }
-          $this->db->where_in('fr_jobs.id NOT', $jobList);
+          $this->db->where_not_in('fr_jobs.id', $jobList);
         }
         $jobs = array_merge($jobs, $jobs = $this->db->select('fr_jobs.id')->join('categories', 'fr_jobs.category_id = categories.id AND categories.id = '.$niche_category->id)->where($jobWhere)->order_by($jobOrder)->get('fr_jobs')->result());
       }
@@ -252,7 +256,7 @@ class Scalable_content extends CI_Controller {
             foreach ($jobs as $job) {
               $jobList[]=$job->id;
             }
-            $this->db->where_in('fr_jobs.id NOT', $jobList);
+            $this->db->where_not_in('fr_jobs.id', $jobList);
           }
           $jobs = array_merge($jobs, $jobs = $this->db->select('id')->where('category_id IS NOT NULL')->where($jobWhere)->where('category_id', $jobs[0]->category_id)->order_by($jobOrder)->get('fr_jobs')->result());
           break;
@@ -263,7 +267,7 @@ class Scalable_content extends CI_Controller {
             foreach ($jobs as $job) {
               $jobList[]=$job->id;
             }
-            $this->db->where_in('fr_jobs.id NOT', $jobList);
+            $this->db->where_not_in('fr_jobs.id', $jobList);
           }
           $jobs = array_merge($jobs, $jobs = $this->db->select('id')->where('category_id IS NOT NULL')->where($jobWhere)->order_by($jobOrder)->get('fr_jobs')->result());
           break;
@@ -273,7 +277,7 @@ class Scalable_content extends CI_Controller {
             foreach ($jobs as $job) {
               $jobList[]=$job->id;
             }
-            $this->db->where_in('fr_jobs.id NOT', $jobList);
+            $this->db->where_not_in('fr_jobs.id', $jobList);
           }
           $jobs = array_merge($jobs, $this->db->select('id')->where('category_id IS NOT NULL')->where($jobWhere)->order_by($jobOrder)->get('fr_jobs')->result());
           break;
@@ -384,7 +388,7 @@ class Scalable_content extends CI_Controller {
         foreach ($keywords as $word) {
           $keywordList[]=$word->id;
         }
-        $this->db->where_in('seo_keywords.id NOT', $keywordList);
+        $this->db->where_not_in('seo_keywords.id', $keywordList);
       }
       $keywords = array_merge($keywords, $this->db->select('DISTINCT seo_keywords.id, seo_keywords.text', false)->join('seo_keywords', 'seo_keywords.id = seo_parents.keyword_id')->where_in('parent_id',$jobList)->order_by('fetch_count desc, competition asc, monthly_search desc')->limit(12-count($keywords))->get('seo_parents')->result());
     }

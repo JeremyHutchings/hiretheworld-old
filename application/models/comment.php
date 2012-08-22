@@ -74,8 +74,10 @@ class Comment extends BaseModel
    */
   public function get($conditions, $order_by = array('comments.date'=>'desc'), $return_type = 'object')
   {
-    $this->db->join('users', 'users.id=comments.user_id');
-    $this->db->select('comments.*, users.user_name as commenter, users.email_address');
+    $ci = &get_instance();
+
+    $ci->db->join('users', 'users.id=comments.user_id');
+    $ci->db->select('comments.*, users.user_name as commenter, users.email_address');
     return parent::get( $conditions, $order_by, $return_type );
   }
 
@@ -88,7 +90,9 @@ class Comment extends BaseModel
    */
   public function designs($designer, $order_by = array('comments.date'=>'desc'), $deleted = 0)
   {
-    $this->db->join('dt_designs_comments', 'dt_designs_comments.comment_id=comments.id');
+    $ci = &get_instance();
+
+    $ci->db->join('dt_designs_comments', 'dt_designs_comments.comment_id=comments.id');
     $conditions = array('dt_designs_comments.designer_id'=>$designer->id, 'dt_designs_comments.project_id'=>$this->project_id);
     if (empty($deleted))
     {
@@ -106,7 +110,9 @@ class Comment extends BaseModel
    */
   public function project($project, $order_by = array('comments.date'=>'desc'))
   {
-    $this->db->join('dt_projects_comments', 'dt_projects_comments.comment_id=comments.id');
+    $ci = &get_instance();
+
+    $ci->db->join('dt_projects_comments', 'dt_projects_comments.comment_id=comments.id');
     return $this->get( array('dt_projects_comments.project_id'=>$project->id, 'deleted'=>0), $order_by );
   }
 
@@ -119,6 +125,8 @@ class Comment extends BaseModel
    */
   public function application($candidate, $order_by = array('comments.date'=>'asc'), $conditions = null, $limit = null)
   {
+    $ci = &get_instance();
+
     $get_conditions = array(
       'fr_candidates_comments.job_id' => $candidate->job_id,
       'fr_candidates_comments.provider_id' => $candidate->provider_id,
@@ -130,15 +138,17 @@ class Comment extends BaseModel
       $get_conditions += $conditions;
 
     if( !empty($limit) )
-      $this->db->limit($limit);
+      $ci->db->limit($limit);
 
-    $this->db->join('fr_candidates_comments', 'comment_id=comments.id');
+    $ci->db->join('fr_candidates_comments', 'comment_id=comments.id');
     return $this->get( $get_conditions , $order_by );
   }
 
   public function newApplicationMessages($candidate, $user_id)
   {
-    return $this->db->select('count(*) cnt')
+    $ci = &get_instance();
+
+    return $ci->db->select('count(*) cnt')
              ->where(array('fr_candidates_comments.job_id' => $candidate->job_id,
                            'fr_candidates_comments.provider_id' => $candidate->provider_id,
                            'deleted'=>0,
@@ -150,12 +160,14 @@ class Comment extends BaseModel
 
   public function setSeen($candidate, $user_id)
   {
-    $this->db->where(array('fr_candidates_comments.job_id' => $candidate->job_id,
+    $ci = &get_instance();
+
+    $ci->db->where(array('fr_candidates_comments.job_id' => $candidate->job_id,
                            'fr_candidates_comments.provider_id' => $candidate->provider_id,
                            'fr_candidates_comments.seen'=> 0,
                            'comments.user_id != ' => $user_id))
              ->set('seen',1)
-             ->update('fr_candidates_comments JOIN comments ON fr_candidates_comments.comment_id = comments.id');
+             ->update('(fr_candidates_comments JOIN comments ON fr_candidates_comments.comment_id = comments.id)');
   }
 
   /**
@@ -167,13 +179,15 @@ class Comment extends BaseModel
    */
   public function entry($entry, $order_by = array('comments.date'=>'desc'), $deleted = 0)
   {
+    $ci = &get_instance();
+
     $conditions = array('dt_winners_comments.entry_id'=>$entry->id);
     if (empty($deleted))
     {
       $conditions['comments.deleted'] = 0;
     }
 
-    $this->db->join('dt_winners_comments', 'dt_winners_comments.comment_id=comments.id');
+    $ci->db->join('dt_winners_comments', 'dt_winners_comments.comment_id=comments.id');
     return $this->get( $conditions, $order_by );
   }
 
@@ -226,11 +240,13 @@ class Comment extends BaseModel
    */
   public function getChildren($deleted)
   {
+    $ci = &get_instance();
+
     if (empty($deleted) )
     {
-      $this->db->where(array('comments.deleted'=> 0));
+      $ci->db->where(array('comments.deleted'=> 0));
     }
-    return $this->db->where( array('thread_id'=>$this->id) )->order_by('date','asc')->get('comments')->result();
+    return $ci->db->where( array('thread_id'=>$this->id) )->order_by('date','asc')->get('comments')->result();
   }
 
    /**
@@ -241,8 +257,10 @@ class Comment extends BaseModel
    */
   public function toDesigns($designer_id, $project_id)
   {
+    $ci = &get_instance();
+
     $this->save();
-    $this->db->insert( 'dt_designs_comments', array('comment_id'=>$this->id, 'designer_id'=>$designer_id, 'project_id'=>$project_id) );
+    $ci->db->insert( 'dt_designs_comments', array('comment_id'=>$this->id, 'designer_id'=>$designer_id, 'project_id'=>$project_id) );
   }
 
   /**
@@ -252,8 +270,10 @@ class Comment extends BaseModel
    */
   public function toApplication($candidate)
   {
+    $ci = &get_instance();
+
     $this->save();
-    $this->db->insert( 'fr_candidates_comments', array('comment_id'=>$this->id, 'job_id'=>$candidate->job_id, 'provider_id'=>$candidate->provider_id) );
+    $ci->db->insert( 'fr_candidates_comments', array('comment_id'=>$this->id, 'job_id'=>$candidate->job_id, 'provider_id'=>$candidate->provider_id) );
   }
 
    /**
@@ -263,8 +283,10 @@ class Comment extends BaseModel
    */
   public function toProject($project)
   {
+    $ci = &get_instance();
+
     $this->save();
-    $this->db->insert( 'dt_projects_comments', array('comment_id'=>$this->id, 'project_id'=>$project->id) );
+    $ci->db->insert( 'dt_projects_comments', array('comment_id'=>$this->id, 'project_id'=>$project->id) );
   }
 
    /**
@@ -274,6 +296,8 @@ class Comment extends BaseModel
    */
   public function toJob($job, $isAnonymous=false)
   {
+    $ci = &get_instance();
+
     $this->save();
     $values = array('comment_id'=>$this->id, 'job_id'=>$job->id);
     if($isAnonymous === true)
@@ -286,12 +310,12 @@ class Comment extends BaseModel
       $values['anonymous'] = self::$_ANONYMOUS_COMMENT_STATUS['not_anonymous'];
     }
 
-    $this->db->insert( 'fr_job_comments', $values );
+    $ci->db->insert( 'fr_job_comments', $values );
   }
 
   public function approveJobComment($job)
   {
-    $this->db->set(array('anonymous'=> self::$_ANONYMOUS_COMMENT_STATUS['approved']))->where(array('comment_id'=>$this->id, 'job_id'=> $job->id))->update('fr_job_comments');
+    $ci->db->set(array('anonymous'=> self::$_ANONYMOUS_COMMENT_STATUS['approved']))->where(array('comment_id'=>$this->id, 'job_id'=> $job->id))->update('fr_job_comments');
   }
 
   /**
@@ -301,8 +325,10 @@ class Comment extends BaseModel
    */
   public function toWinner($winner)
   {
+    $ci = &get_instance();
+
     $this->save();
-    $this->db->insert( 'dt_winners_comments', array('comment_id'=>$this->id, 'entry_id'=>$winner->id) );
+    $ci->db->insert( 'dt_winners_comments', array('comment_id'=>$this->id, 'entry_id'=>$winner->id) );
   }
 
   /**
@@ -313,8 +339,10 @@ class Comment extends BaseModel
    */
   public function toProvider($source_id, $site)
   {
+    $ci = &get_instance();
+
     $this->save();
-    $this->db->insert('provider_comments', array('comment_id'=>$this->id, 'source_id'=>$source_id, 'site'=>$site));
+    $ci->db->insert('provider_comments', array('comment_id'=>$this->id, 'source_id'=>$source_id, 'site'=>$site));
   }
 
   /**
@@ -325,8 +353,10 @@ class Comment extends BaseModel
    */
   public function toClient($source_id, $site)
   {
+    $ci = &get_instance();
+
     $this->save();
-    $this->db->insert('client_comments', array('comment_id'=>$this->id, 'source_id'=>$source_id, 'site'=>$site));
+    $ci->db->insert('client_comments', array('comment_id'=>$this->id, 'source_id'=>$source_id, 'site'=>$site));
   }
 
   /**
@@ -337,8 +367,10 @@ class Comment extends BaseModel
    */
   public function toSite($source_id, $site)
   {
+    $ci = &get_instance();
+
     $this->save();
-    $this->db->insert('site_comments', array('comment_id'=>$this->id, 'source_id'=>$source_id, 'site'=>$site));
+    $ci->db->insert('site_comments', array('comment_id'=>$this->id, 'source_id'=>$source_id, 'site'=>$site));
   }
 
   /**
@@ -369,21 +401,27 @@ class Comment extends BaseModel
 
   function getUnixTime ()
   {
+    $ci = &get_instance();
+
     $query = 'SELECT UNIX_TIMESTAMP(`date`) AS date FROM comments WHERE comments.id = ' . $this->id;
-    return $this->db->query($query)->row();
+    return $ci->db->query($query)->row();
   }
 
   public function toVideo($entry)
   {
+    $ci = &get_instance();
+
     $this->save();
-    $this->db->insert('vt_entries_comments', array('comment_id'=>$this->id, 'entry_id'=>$entry->id));
+    $ci->db->insert('vt_entries_comments', array('comment_id'=>$this->id, 'entry_id'=>$entry->id));
   }
 
   public function videos($entry, $order_by = array('comments.date'=>'desc'))
   {
-    $this->db->select('DATE_FORMAT(comments.date, \'%M %e, %Y\') as formatted_date', false);
-    $this->db->join('vt_entries_comments', 'vt_entries_comments.comment_id=comments.id');
-    $this->db->select('users.avatar_type, MD5(LOWER(users.email_address)) as gravatar_identifier, (users.user_type_id=3) as isAdmin');
+    $ci = &get_instance();
+
+    $ci->db->select('DATE_FORMAT(comments.date, \'%M %e, %Y\') as formatted_date', false);
+    $ci->db->join('vt_entries_comments', 'vt_entries_comments.comment_id=comments.id');
+    $ci->db->select('users.avatar_type, MD5(LOWER(users.email_address)) as gravatar_identifier, (users.user_type_id=3) as isAdmin');
     return $this->get( array('vt_entries_comments.entry_id'=>$entry->id, 'deleted'=>0), $order_by );
   }
 

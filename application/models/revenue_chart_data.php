@@ -17,15 +17,17 @@ class Revenue_Chart_Data extends BaseModel
 
   function detNum($startDate, $endDate, $interval)
   {
+    $ci = &get_instance();
+
     switch( $interval )
     {
       case 'month':
       case 'months':
-        $query = $this->db->query("SELECT COUNT(DISTINCT MONTH(last_rated)) AS total FROM dt_projects WHERE STATUS = 4 AND last_rated >= '$startDate' AND last_rated <= '$endDate'")->result();
+        $query = $ci->db->query("SELECT COUNT(DISTINCT MONTH(last_rated)) AS total FROM dt_projects WHERE STATUS = 4 AND last_rated >= '$startDate' AND last_rated <= '$endDate'")->result();
         break;
       case 'week':
       case 'weeks':
-        $query = $this->db->query("SELECT COUNT(DISTINCT WEEK(last_rated)) AS total FROM dt_projects WHERE STATUS = 4 AND last_rated >= '$startDate' AND last_rated <= '$endDate'")->result();
+        $query = $ci->db->query("SELECT COUNT(DISTINCT WEEK(last_rated)) AS total FROM dt_projects WHERE STATUS = 4 AND last_rated >= '$startDate' AND last_rated <= '$endDate'")->result();
         break;
       case 'day':
       case 'days':
@@ -39,11 +41,11 @@ class Revenue_Chart_Data extends BaseModel
   {
     $ci = &get_instance();
     $ci->load->model('project', 'project', true);
-    $this->load->model('category', 'category', true);
-    $this->load->model('payment', 'payment', true);
-    $this->load->model('assignment', 'assignment', true);
+    $ci->load->model('category', 'category', true);
+    $ci->load->model('payment', 'payment', true);
+    $ci->load->model('assignment', 'assignment', true);
 
-    $query =$this->db->query("SELECT categories.type, dt_projects.id, MONTH(last_rated) AS end_month, YEAR(last_rated) AS end_year, WEEK(last_rated) AS end_week, last_rated
+    $query =$ci->db->query("SELECT categories.type, dt_projects.id, MONTH(last_rated) AS end_month, YEAR(last_rated) AS end_year, WEEK(last_rated) AS end_week, last_rated
       FROM dt_projects
               JOIN dt_project_types ON dt_projects.project_type_id = dt_project_types.id
               JOIN categories ON categories.id = dt_project_types.category_id
@@ -51,8 +53,8 @@ class Revenue_Chart_Data extends BaseModel
               AND last_rated >= '$startDate' AND last_rated <= '$endDate'
               ORDER BY end_year, end_month, end_week, last_rated, categories.type ")->result();
 
-    $payments = $this->db->query("SELECT payments.* FROM fr_assignments JOIN payments WHERE payments.source_id = fr_assignments.id AND payments.date >='$startDate' and payments.date <= '$endDate' ORDER BY payments.id ASC")->result();
-    $assignments = $this->db->query("SELECT fr_assignments.* FROM fr_assignments JOIN payments WHERE payments.source_id = fr_assignments.id AND payments.date >='$startDate' and payments.date <= '$endDate' ORDER BY payments.id ASC")->result();
+    $payments = $ci->db->query("SELECT payments.* FROM fr_assignments JOIN payments WHERE payments.source_id = fr_assignments.id AND payments.date >='$startDate' and payments.date <= '$endDate' ORDER BY payments.id ASC")->result();
+    $assignments = $ci->db->query("SELECT fr_assignments.* FROM fr_assignments JOIN payments WHERE payments.source_id = fr_assignments.id AND payments.date >='$startDate' and payments.date <= '$endDate' ORDER BY payments.id ASC")->result();
 
     $prevCount = 0;
     $counter = 1;
@@ -264,7 +266,9 @@ class Revenue_Chart_Data extends BaseModel
 
   public function detNumContest($startDate, $endDate, $contestType)
   {
-    $query = $this->db->query("SELECT COUNT(DISTINCT dt_projects.id) num
+    $ci = &get_instance();
+
+    $query = $ci->db->query("SELECT COUNT(DISTINCT dt_projects.id) num
                             FROM dt_projects
                             JOIN dt_project_types ON dt_project_types.id = dt_projects.project_type_id
                             JOIN categories ON dt_project_types.category_id = categories.id
@@ -275,7 +279,9 @@ class Revenue_Chart_Data extends BaseModel
 
   public function detNumFreelanceAssignments($startDate, $endDate)
   {
-    $query = $this->db->query("SELECT COUNT(DISTINCT fr_assignments.id) num FROM fr_assignments WHERE end_date >= '$startDate' and end_date <= '$endDate'")->result();
+    $ci = &get_instance();
+
+    $query = $ci->db->query("SELECT COUNT(DISTINCT fr_assignments.id) num FROM fr_assignments WHERE end_date >= '$startDate' and end_date <= '$endDate'")->result();
     return $query[0]->num;
   }
 
