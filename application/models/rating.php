@@ -282,14 +282,13 @@ class Rating extends BaseModel
   public static function rated($user, $source, $site = null)
   {
     $user_id = (is_object($user)) ? $user->id : $user;
-    $site = (isset(self::$_SITES[$site])) ? self::$_SITES[$site] : $site;
 
     $ci = &get_instance();
     $ci->db->select('count(*) cnt')->where('rated_by', $user_id);
 
     if (is_object($source))
     {
-      switch( get_class($source) )
+      switch (get_class($source))
       {
         case 'Assignment':
           $ci->db->where(array('source_id' => $source->getPK(), 'site' => self::$_SITES['freelance']));
@@ -307,6 +306,7 @@ class Rating extends BaseModel
     }
     else
     {
+      $site = (isset(self::$_SITES[$site])) ? self::$_SITES[$site] : $site;
       if (empty($site))
       {
         error_log("no site provided for rating::rated");
