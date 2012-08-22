@@ -4340,7 +4340,7 @@ class HTW_User extends BaseModel
             $data['view'] = 'emails/confirmation';
             $data['email_type'] = 100;
           }
-          sendEmail($data);
+          //sendEmail($data);
 
           //Log that confirmation email was sent
           $ci->load->model('systemlog', 'systemlog', true);
@@ -4374,6 +4374,25 @@ class HTW_User extends BaseModel
           }
           $ci->load->helper('cookie');
           delete_cookie('referral');
+        }
+
+        // If this user was referred via the contest contest, connect them
+        $contest_inviter = (int)$this->input->cookie('contest-referral');
+        if($contest_inviter)
+        {
+          if($this->db->where('id', $contest_inviter)->get('users')->num_rows > 0)
+          {
+            $this->db->query('INSERT IGNORE INTO users_referral_connections (inviter_id, invitee_id, created) VALUES('.$contest_inviter.', '.$this->id.', NOW())');
+
+            $this->load->model('UserConnection', 'userconnection', true);
+            $this->userconnection->primary_user_id = $contest_inviter;
+            $this->userconnection->secondary_user_id = $this->id;
+            $this->userconnection->medium = UserConnection::$_MEDIA['referred'];
+            $this->userconnection->setCreated();
+            $this->userconnection->save();
+          }
+          $this->load->helper('cookie');
+          delete_cookie('contest-referral');
         }
 
         return $this;

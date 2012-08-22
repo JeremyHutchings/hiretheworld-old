@@ -19,7 +19,7 @@ class Referrals extends CI_Controller {
 
   public function index()
   {
-    $this->inviteYourFriends();
+    $this->affiliateProgram();
   }
 
   /**
@@ -89,6 +89,25 @@ class Referrals extends CI_Controller {
       $data['page_title'] = 'Invite Your Friends';
       $data['page_description'] = '';
       $data['assets'] = get_assets('referrals/invite-your-friends');
+      $this->load->view('includes/main', $data);
+  }
+
+  /**
+  * contestContest
+  * The page for the contest contest.
+  *
+  */
+  public function contestContest()
+  {
+      $this->load->library('bitly');
+
+      $this->session->set_userdata('social_ref', 'invite-your-friends');
+      $data['referralLink'] = $this->auth_user->getReferralLink();
+      $data['shortReferralLink'] = $this->bitly->shorten($data['referralLink']);
+      $data['view'] = 'referrals/contest-contest';
+      $data['page_title'] = 'Book Contest Contest';
+      $data['page_description'] = '';
+      $data['assets'] = get_assets('referrals/contest-contest');
       $this->load->view('includes/main', $data);
   }
 
