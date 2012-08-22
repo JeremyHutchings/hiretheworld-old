@@ -139,30 +139,6 @@ function receiveMessageHandler(message)
         commentDiv = $(commentDiv).prependTo(comments.find('.comment-thread'));
       }
     }
-    else if($('#files').length != 0)
-    {
-      $(message).find("file").each(function(key, file)
-      {
-        file = $(file);
-        var link = file.text();
-        var filename = file.attr('filename');
-        var fileDiv = 
-        '<tr>'+
-          '<td class="t-user">'+
-            $(message).find('user_display_name').text()+
-          '</td>'+
-          '<td class="t-date date">'+
-            time+
-          '</td>'+
-          '<td class="t-file">'+
-            '<a href="'+link+'" title="Download '+filename+'" id="comment-file" class="icon-file-generic" target="_blank">'+
-              filename+
-            '</a>'+
-          '</td>'+
-        '</tr>';
-        $('#files').find('tbody').append(fileDiv);
-      });
-    }
 
     linkReplace(commentDiv);
   }
