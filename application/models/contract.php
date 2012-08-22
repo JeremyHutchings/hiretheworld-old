@@ -749,6 +749,8 @@ class Contract extends BaseModel
 
   public function newMessages($user_id)
   {
+    $ci = &get_instance();
+
     $index = '_application_new_messages_' . $this->id . '_' . $user_id;
     if( !isset( $this->_custom_vars[$index] ) )
     {
