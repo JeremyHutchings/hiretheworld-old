@@ -1688,6 +1688,124 @@ class Job extends BaseProject
     return $this->status;
   }
 
+  /**
+   * getNiches
+   *
+   * returns an array of all the niches for a job. Returns 0 if no
+   * niches are found to select the 'none' item in the admin mkt panel
+   * select box.
+   *
+   * @return array of niche ids
+   */
+  public function getNiches()
+  {
+    $ci = &get_instance();
+
+    $niches = $ci->db->select('mkt_metadata_niche_id')->where(array('mkt_metadata_source_id' => $this->id, 'mkt_metadata_type_id' => 2))->get('mkt_metadata_all_niches')->result();
+    if(empty($niches))
+      return array('0');
+    $niche_array = array();
+    foreach ($niches as $row) {
+      $niche_array[] = $row->mkt_metadata_niche_id;
+    }
+    return $niche_array;
+  }
+
+  /**
+   * generateKeywords
+   *
+   * Generate adwords keywords for this job
+   *
+   * @param  int $number
+   * @return array of keywords
+   */
+  public function generateKeywords($number = 10)
+  {
+    $ci = &get_instance();
+
+    $ci->load->library('keyword_generator');
+
+    $keywords = $this->keyword_generator->generateKeywordsFromFile($this->id, $number, 3);
+
+    //$other_keywords = $this->description;
+    // foreach ($this->skills() as $skill) {
+    //   $other_keywords.= ' '.$skill->name;
+    // }
+
+    //if(empty($keywords))
+      //$keywords = $this->keyword_generator->generateKeywordsForPage($this->title, $other_keywords, $number, $job->subcategory()->name);
+
+    return $keywords;
+  }
+
+  /**
+   * getKeywords
+   *
+   * Returns the list of keywords from the database for this job.
+   *
+   * @param int $limit the number of keywords to return
+   * @return array of keywords
+   */
+  public function getKeywords($limit = 12)
+  {
+    $ci = &get_instance();
+    return $ci->db->select('seo_keywords.id, seo_keywords.text')->join('seo_keywords', 'seo_parents.keyword_id = seo_keywords.id')->where(array('seo_parents.parent_id' => $this->id, 'seo_parents.parent_type' => 3, 'seo_keywords.blacklisted' => '0'))->limit($limit)->get('seo_parents')->result();
+  }
+
+  /**
+   * Return social clicks for this job given the parameters.
+   *
+   * Parameters could be an optional array of option.
+   */
+  public function socialClicks( $params = array() )
+  {
+    $ci = &get_instance();
+    $sc = $ci->load->model_temp('socialClick');
+    $sc_params = array();
+    $sc_params['clicker_id'] = $this->owner_id;
+
+    // Do we need to group by network ( i.e. facebook, twitter etc )?
+    if( !empty($params['by_network']) )
+    {
+      $sc_params['group_by_network'] = true;
+    }
+    // Do we to get clicks after a certain date?
+    if( !empty($params['start_date']) )
+    {
+      $sc_params['start_date'] = $params['start_date'];
+    }
+    return socialclick::clicks( $sc_params );
+  }
+
+  /**
+   * Returns true if this job has already received a social incentive
+   */
+  public function hasIncentive()
+  {
+    // If job doesn't exist return false
+    if( !$this->exists() )
+      return false;
+    $ci = &get_instance();
+    $ci->load->model_only('socialincentive');
+    return count( socialincentive::forJob($this) ) > 0;
+  }
+
+  /**
+   * Returns an array of this job's skills in the format of the browse
+   * people/project page
+   *
+   * array[category_id][skill_id] = skill_id
+   */
+  public function browseSkills()
+  {
+    $job_skills = array();
+    foreach ($this->skills() as $skill) {
+      if(!empty($skill->category_id))
+        $job_skills[$skill->category_id][$skill->id] = $skill->id;
+    }
+    return $job_skills;
+  }
+
   /****************************************************************
    * BaseProject FUNCTIONALITY
    ****************************************************************/
@@ -1921,116 +2039,4 @@ class Job extends BaseProject
     return $valid;
   }
 
-  /*
-  * getNiches
-  * returns an array of all the niches for a job. Returns 0 if no niches are found to select the 'none' item in the admin mkt panel select box.
-  *
-  * @return array of niche ids
-  */
-  public function getNiches()
-  {
-    $ci = &get_instance();
-
-    $niches = $ci->db->select('mkt_metadata_niche_id')->where(array('mkt_metadata_source_id' => $this->id, 'mkt_metadata_type_id' => 2))->get('mkt_metadata_all_niches')->result();
-    if(empty($niches))
-      return array('0');
-    $niche_array = array();
-    foreach ($niches as $row) {
-      $niche_array[] = $row->mkt_metadata_niche_id;
-    }
-    return $niche_array;
-  }
-
-  /**
-   * generateKeywords
-   * Generate adwords keywords for this job
-   *
-   * @param  int $number
-   * @return array of keywords
-   */
-  public function generateKeywords($number = 10)
-  {
-    $ci = &get_instance();
-
-    $ci->load->library('keyword_generator');
-
-    $keywords = $this->keyword_generator->generateKeywordsFromFile($this->id, $number, 3);
-
-    //$other_keywords = $this->description;
-    // foreach ($this->skills() as $skill) {
-    //   $other_keywords.= ' '.$skill->name;
-    // }
-
-    //if(empty($keywords))
-      //$keywords = $this->keyword_generator->generateKeywordsForPage($this->title, $other_keywords, $number, $job->subcategory()->name);
-
-    return $keywords;
-  }
-
-  /**
-  * getKeywords
-  * returns the list of keywords from the database for this job
-  *
-  * @param int $limit the number of keywords to return
-  * @return array of keywords
-  */
-  public function getKeywords($limit = 12)
-  {
-    $ci = &get_instance();
-    return $ci->db->select('seo_keywords.id, seo_keywords.text')->join('seo_keywords', 'seo_parents.keyword_id = seo_keywords.id')->where(array('seo_parents.parent_id' => $this->id, 'seo_parents.parent_type' => 3, 'seo_keywords.blacklisted' => '0'))->limit($limit)->get('seo_parents')->result();
-  }
-
-  /**
-  * Return social clicks for this
-  * job given the parameters. parameters
-  * could be an optional array of option.
-  */
-  public function socialClicks( $params = array() )
-  {
-    $ci = &get_instance();
-    $sc = $ci->load->model_temp('socialClick');
-    $sc_params = array();
-    $sc_params['clicker_id'] = $this->owner_id;
-
-    // Do we need to group by network ( i.e. facebook, twitter etc )?
-    if( !empty($params['by_network']) )
-    {
-      $sc_params['group_by_network'] = true;
-    }
-    // Do we to get clicks after a certain date?
-    if( !empty($params['start_date']) )
-    {
-      $sc_params['start_date'] = $params['start_date'];
-    }
-    return socialclick::clicks( $sc_params );
-  }
-
-  /**
-  * Returns true if this job has
-  * already received a social
-  * incentive
-  */
-  public function hasIncentive()
-  {
-    // If job doesn't exist return false
-    if( !$this->exists() )
-      return false;
-    $ci = &get_instance();
-    $ci->load->model_only('socialincentive');
-    return count( socialincentive::forJob($this) ) > 0;
-  }
-
-  /**
-  * Returns an array of this job's skills in the format of the browse people/project page
-  * array[category_id][skill_id] = skill_id
-  */
-  public function browseSkills()
-  {
-    $job_skills = array();
-    foreach ($this->skills() as $skill) {
-      if(!empty($skill->category_id))
-        $job_skills[$skill->category_id][$skill->id] = $skill->id;
-    }
-    return $job_skills;
-  }
 }
