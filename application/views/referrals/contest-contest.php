@@ -1,4 +1,6 @@
 <div id="contest-contest" class="container prepend-top">
+
+  <? if (!$this->auth_user->loggedIn()): ?>
   <div id="signup" class="span-18 center yellow">
     <div id="signup-form" class="container">
       <h1>Free Book Cover Contest Brief</h1>
@@ -34,4 +36,6 @@
       <a href="<?= site_url('/') ?>" class="action signup-form multi-click">Go to the Dashboard</a>
     </div>
   </div>
+  <? endif ?>
+
 </div>
