@@ -71,4 +71,12 @@ class HTMLEscapeWrapper
 
   	return isset($this->_object->$name);
   }
+
+  /**
+  * Return the class of the original object
+  */
+  public function getClass()
+  {
+    return get_class( $this->_object );
+  }
 }

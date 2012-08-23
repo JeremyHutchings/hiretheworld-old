@@ -1437,7 +1437,7 @@ class Project extends BaseProject
     $obj = $ci->load->model_temp('systemlog');
     $table = $obj->_table;
 
-    $objType = SystemLog::getObjectType(get_class($this));
+    $objType = SystemLog::getObjectType($this->getClass());
 
     $conditions['successor'] = null;
     $conditions['object_type'] = $objType;

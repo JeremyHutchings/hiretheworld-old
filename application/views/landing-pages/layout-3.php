@@ -59,7 +59,7 @@
             <div class="step-3 center span-8 last">
               <h3 class="yellow">Choose what you love</h3>
               <img src="https://ddx0up2kmekjw.cloudfront.net/images/design-powered-by/bookcover.png" />
-              <p>A few days:<br/> Watch as the comminuty adjusts<br/>to your feedback. Only pay for your favorite design.</p>
+              <p>A few days:<br/> Watch as the community adjusts<br/>to your feedback. Only pay for your favorite design.</p>
             </div>
           </div>
         </div>
