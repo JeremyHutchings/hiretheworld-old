@@ -3177,6 +3177,8 @@ class HTW_User extends BaseModel
    */
   public function changePrivacy($private)
   {
+    if( empty($private) )
+      $private = 0;
     $this->private = $private;
     $this->save();
   }
@@ -3186,6 +3188,8 @@ class HTW_User extends BaseModel
    */
   public function changeShowName($show_name)
   {
+    if( empty($show_name) )
+      $show_name = 0;
     $this->show_name = $show_name;
     $this->save();
   }
