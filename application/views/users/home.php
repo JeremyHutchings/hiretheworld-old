@@ -206,6 +206,8 @@
       </div>
     </div>
 
+    <? if (count($cl_jobs) > 0): ?>
+
     <? // CLIENT - JOBS ?>
     <div class="widget">
       <div class="widget-header">
@@ -347,6 +349,7 @@
         <div class="bluetext"><a href="<?= site_url('start-a-design-project') ?>" class="bluelink"> Post a New Project</a></div>
       </div>
     </div>
+    <? endif ?>
     <? endif ?>
 
     <? if( count($pr_contests) > 0 or count($pr_jobs) > 0 or count($pr_applications) > 0 or $this->auth_user->hasRole('provider') ): ?>
@@ -603,9 +606,10 @@
     </div>
     <? endif ?>
 
+    <? $totals = $this->auth_user->getReferralTotals() ?>
+    <? if( (count($pr_contests) > 0 or count($pr_jobs) > 0 or count($pr_applications) > 0 or $this->auth_user->hasRole('provider')) || !(($this->auth_user->countEmailInvites() == 0) && ($this->auth_user->countReferrals() == 0) && ($totals['total'] == 0)) ): ?>
 
     <? // Affiliate Program ?>
-    <? $totals = $this->auth_user->getReferralTotals() ?>
       <div class="widget">
         <div class="widget-header">
           <img class="type" src="<?= site_url('application/images/widget/dashboard-widgets-jobs.png')?>" alt="" />
@@ -649,6 +653,7 @@
           </div>
         <? endif ?>
       </div>
+      <? endif ?>
 
     <? // Contest Contest Widget ?>
     <? $ci = &get_instance();
@@ -684,6 +689,8 @@
 
   </div>
 
+  <? if( (count($pr_contests) > 0 or count($pr_jobs) > 0 or count($pr_applications) > 0 or $this->auth_user->hasRole('provider')) ): ?>
+
   <div class="span-5 last widgets">
     <? $this->load->view('announcements/announcement-widget') ?>
     <? if( $this->auth_user->isProvider() && empty($this->auth_user->vo_last_update) ): ?>
@@ -692,4 +699,5 @@
       </div>
     <? endif ?>
   </div>
+  <? endif ?>
 </div>
