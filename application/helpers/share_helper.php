@@ -6,17 +6,17 @@
 */
 function share_url( $object )
 {
-  if( strstr(get_class($object), 'User') )
+  if( strstr($object->getClass(), 'User') )
     return site_url('profile/'. $object->user_name);
-  elseif( strstr(get_class($object), 'Entry') )
+  elseif( strstr($object->getClass(), 'Entry') )
   {
     return createEntryURL($object);
   }
-  elseif( strstr(get_class($object), 'Project') )
+  elseif( strstr($object->getClass(), 'Project') )
   {
     return createProjectURL($object);
   }
-  elseif( strstr(get_class($object), 'Job') )
+  elseif( strstr($object->getClass(), 'Job') )
   {
     return createFreelanceJobURL($object);
   }
@@ -61,7 +61,7 @@ function set_OG_data( $object, &$data )
     $data['og_description'] = 'Start your own risk-free and affordable design contest today!';
     $data['og_img'] = entry::randomEntry()->file()->thumb();
   }
-  elseif( strstr(get_class($object), 'User') )
+  elseif( strstr($object->getClass(), 'User') )
   {
     $data['og_type'] = 'profile';
     $skills = $object->getFeaturedSkills();
@@ -72,14 +72,14 @@ function set_OG_data( $object, &$data )
       $data['og_title'] = 'Hire freelancer '.$object->displayName(false).' to help work on your projects';
     $data['og_description'] = '1000\'s of online designers are ready to work on your project at HiretheWorld';
   }
-  elseif( strstr(get_class($object), 'Entry') )
+  elseif( strstr($object->getClass(), 'Entry') )
   {
     $project_type = $object->project()->projectType()->name;
     $data['og_img'] = $object->file()->thumb();
     $data['og_title'] = $project_type.' design '.'created by professional graphic designer '. $object->designer()->displayName(false);
     $data['og_description'] = '1000\'s of online designers are ready to work on your project at HiretheWorld';
   }
-  elseif( strstr(get_class($object), 'Project') )
+  elseif( strstr($object->getClass(), 'Project') )
   {
     $project_type = $object->projectType()->name;
 
@@ -130,7 +130,7 @@ function set_OG_data( $object, &$data )
 
 
   }
-  elseif( strstr(get_class($object), 'Job') )
+  elseif( strstr($object->getClass(), 'Job') )
   {
     $project_type = $object->category()->name;
     $data['og_img'] = share_img_url();

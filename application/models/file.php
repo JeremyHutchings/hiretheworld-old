@@ -794,6 +794,8 @@ class File extends BaseModel
    */
   public function confirm()
   {
+    $ci = &get_instance();
+
     if( $this->is('sent') )
     {
       $this->status = self::$_STATUS['confirmed'];
@@ -806,7 +808,7 @@ class File extends BaseModel
       }
 
       // Add a 301 redirect for the temporary path to the 'routes' table
-      $this->load->model('routes');
+      $ci->load->model('routes');
       $this->routes->init_s3_auth(self::$_TEMP_PATH.$this->hashed_name, $link_parts->container, $link_parts->resource);
       $this->routes->save();
 
@@ -1025,7 +1027,9 @@ class File extends BaseModel
 
   public function belongsTo( $contest )
   {
-    return $this->db->where( 'project_id', $contest->id )->where( 'id', $this->id )->get('files')->num_rows() == 1;
+    $ci = &get_instance();
+
+    return $ci->db->where( 'project_id', $contest->id )->where( 'id', $this->id )->get('files')->num_rows() == 1;
   }
 
   /**

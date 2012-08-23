@@ -60,7 +60,7 @@
         <p class="page-description"><em><?=page_text($page_data['page_text'], "header_2", $mode) ?></em></p>
 
         <div class="span-13 last prepend-top left">
-          <img src="<?=$page_data['page_config']['main_image'] ?>" alt="<?=$page_data['page_config']['main_image_alt'] ?>" width="478px" height="410px">
+          <img src="<?=(empty($page_data['page_config']['main_image']) ? '' : $page_data['page_config']['main_image']) ?>" alt="<?=(empty($page_data['page_config']['main_image_alt']) ? '' : $page_data['page_config']['main_image_alt']) ?>" width="478px" height="410px">
         </div>
 
         <div class="span-10 append-1">

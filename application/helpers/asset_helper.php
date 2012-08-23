@@ -95,6 +95,11 @@ function get_assets($path)
   $assets['share_ref'] = '';
   $assets['share_link'] = '';
 
+  $assets['head_top_code'] = '';
+  $assets['head_bottom_code'] = '';
+  $assets['body_top_code'] = '';
+  $assets['body_bottom_code'] = '';
+
   /* Patterns */
   $listCSS = array('HTW/pagination.css', 'HTW/headers.css', 'HTW/button-tabs.css', 'HTW/icons.css', 'HTW/tables.css', 'HTW/sidebar.css', 'HTW/completeness-bar.css');
   $viewCSS = array('HTW/headers.css', 'HTW/button-tabs.css', 'HTW/icons.css', 'HTW/tables.css', 'HTW/tooltip.css', 'HTW/frames.css');
@@ -995,8 +1000,8 @@ function get_assets($path)
       break;
 
     case 'referrals/invite-your-friends':
-      $assets['style_sheets'] = array_merge(array('HTW/widget.css', 'referrals/invite-your-friends.css', 'HTW/frames.css'), $viewCSS);
-      $assets['scripts'] = array('HTW/form-helper.js', 'referrals/invite-your-friends.js');
+      $assets['style_sheets'] = array_merge(array('HTW/widget.css', 'referrals/invite-your-friends.css', 'HTW/frames.css', 'HTW/bootstrap.css'), $viewCSS);
+      $assets['scripts'] = array('HTW/form-helper.js', 'referrals/invite-your-friends.js', 'jquery/bootstrap-collapse.js', 'jquery/bootstrap-transition.js');
       break;
 
     case 'landing-pages/editor':

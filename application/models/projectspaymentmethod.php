@@ -58,7 +58,9 @@ class ProjectsPaymentMethod extends BaseModel
    */
   public function loadFirstProjectPaymentMethod($project_id)
   {
-    $row = $this->db->where('project_id', $project_id)->order_by('id')->limit(1)->get($this->_table)->row();
+    $ci = &get_instance();
+
+    $row = $ci->db->where('project_id', $project_id)->order_by('id')->limit(1)->get($this->_table)->row();
     if (empty($row))
     {
       return false;

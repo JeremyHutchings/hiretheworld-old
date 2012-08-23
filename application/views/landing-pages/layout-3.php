@@ -1,6 +1,6 @@
-<? if(!empty($page_data['page_config']["contest_ids"]))
+<? $ci = &get_instance(); 
+  if(!empty($page_data['page_config']["contest_ids"]))
    {
-     $ci = &get_instance();
      $ci->load->helper('project_posting');
      $contestObject = $ci->load->model_temp('project', true);
      foreach (explode(",", $page_data['page_config']["contest_ids"]) as $id)
@@ -27,7 +27,7 @@
         </div>
 
         <div class="span-24 last center">
-          <img src="<?=$page_data['page_config']['main_image'] ?>" alt="<?=$page_data['page_config']['main_image_alt'] ?>" width="628px" height="356px">
+          <img src="<?=(empty($page_data['page_config']['main_image']) ? '' : $page_data['page_config']['main_image']) ?>" alt="<?=(empty($page_data['page_config']['main_image_alt']) ? '' : $page_data['page_config']['main_image_alt']) ?>" width="628px" height="356px">
         </div>
 
         <div class="span-24">
@@ -59,7 +59,7 @@
             <div class="step-3 center span-8 last">
               <h3 class="yellow">Choose what you love</h3>
               <img src="https://ddx0up2kmekjw.cloudfront.net/images/design-powered-by/bookcover.png" />
-              <p>A few days:<br/> Watch as the comminuty adjusts<br/>to your feedback. Only pay for your favorite design.</p>
+              <p>A few days:<br/> Watch as the community adjusts<br/>to your feedback. Only pay for your favorite design.</p>
             </div>
           </div>
         </div>
@@ -102,7 +102,7 @@
         <div class="span-24">
           <h2 class="left yellow prepend-top">Risk Free</h2>
           <p class="v-divider right">We're a pretty confident bunch, but if you don't find your dream<br/>design, our <strong class="yellow">moneyback guarantee</strong> has you covered. We refund <br/>100% of your prize amount if you aren't satisfied with the results.</p>
-          <img src="<?=$page_data['page_config']['bottom_image'] ?>" class="prepend-top" width="950px" height="400px">
+          <img src="<?=(empty($page_data['page_config']['bottom_image']) ? '' : $page_data['page_config']['bottom_image']) ?>" class="prepend-top" width="950px" height="400px">
         </div>
 
         <div class="span-24 center">

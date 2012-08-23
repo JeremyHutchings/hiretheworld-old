@@ -28,7 +28,7 @@ class Ledger_email extends Ledger
     $this->_ci->load->library('beanstream');
 
     $this->_user = $this->_ci->load->model_temp('HTW_User', true);
-    $this->_payment_method = $this->load->model_temp('PaymentMethod', true);
+    $this->_payment_method = $this->_ci->load->model_temp('PaymentMethod', true);
   }
 
   /**
