@@ -1,5 +1,12 @@
 //custom classes
 
+.guarantee {
+  position: absolute;
+  background: url('/mkt/images/new-wrapper/money-back.png') no-repeat;
+  width: 143px;
+  height: 143px;
+}
+
 .overlay-container {
   position: relative;
   .bottom-overlay {
@@ -18,13 +25,13 @@
   font-size: @smallFontSize;
 }
 
-.btn-xlarge {
+.btn.btn-xlarge {
   padding: 18px 40px;
-  font-size: @baseFontSize + 6px;
+  font-size: @baseFontSize + 4px;
   line-height: normal;
   .border-radius(5px);
 }
-.btn-xlarge [class^="icon-"] {
+.btn.btn-xlarge [class^="icon-"] {
   margin-top: 4px;
 }
 
@@ -45,21 +52,22 @@
   }  
   .nav li {
     font-weight: bold;
-    font-size: round(@baseFontSize * 1.1);
+    font-size: @baseFontSize;
     line-height: @navbarHeight - 30;
   }
 }
 
 //hero unit
 .hero-unit {
-  p { font-size: round(@baseFontSize * 1.5); margin-top:18px; }
-  h1 { font-size: round(@baseFontSize * 4.5); }
+  p { font-size: round(@baseFontSize * 1.4); margin-top:18px; }
+  h1 { font-size: round(@baseFontSize * 4); }
   p.right, h1.right { margin-left:48%; }
 
 }
 
 //buttons
 .btn {
+  font-size: @baseFontSize;
   font-weight: bold;
   .box-shadow(~"inset 0 0 5px rgba(255,255,255,.5), 0 1px 2px rgba(0,0,0,.2)");
   color: @white;
@@ -142,4 +150,11 @@
   color: @linkColorHover;
   text-decoration: underline;
   background-color: transparent;
+}
+
+.popover {
+  .gradientBar(@popoverBackground, @popoverBackgroundHighlight, @white, ~"0 2px 2px rgba(0,0,0,.20)");
+  .box-shadow(~"inset 0 0 15px rgba(255,255,255,.7)");
+  .border-radius(8px);
+  font-weight: bold;
 }

@@ -34,6 +34,7 @@
         <h1 class="right">The Easy Way to<br/>Get Quality<br/>Brochure Design.</h1>
         <p class="right">Our design contests crowdsource world-class<br/>designers to create great looking logos, websites and<br/> more! Got a project in mind? Let's get going!</p>
         <p class="right"><a class="btn btn-success btn-xlarge">Start a Design Contest</a><br/><b class="small-font">Don't worry, you'll love the results!</b></p>
+        <div class="guarantee" rel="popover" data-content="We guarantee you'll love the design or else get a full refund! See details."></div>
         <div class="bottom-overlay"><p>Freelancers from 132 Countries have completed over <strong class="underlined">55,087 designs</strong> for our contests.</p></div>
       </div>
 
@@ -70,6 +71,9 @@
 <script src="//ajax.googleapis.com/ajax/libs/jquery/1.7.2/jquery.min.js"></script>
 
 <script src="<?= site_url('application/scripts/bootstrap/bootstrap.min.js') ?>"></script>
+<script src="<?= site_url('application/scripts/bootstrap/tooltip.js') ?>"></script>
+<script src="<?= site_url('application/scripts/bootstrap/popover.js') ?>"></script>
+<script src="<?= site_url('application/scripts/mkt/common.js') ?>"></script>
 
 <script>
   var _gaq=[['_setAccount','UA-XXXXX-X'],['_trackPageview']];
