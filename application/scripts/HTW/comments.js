@@ -123,11 +123,11 @@ function receiveMessageHandler(message)
       // Freelance (interview/workroom)
       if($('#current_sorter').length > 0 && $('#current_sorter').val() == 'asc')
       {
-        commentDiv = $(commentDiv).appendTo(comments.find('.comment-thread'));
+        commentDiv = $(commentDiv).prependTo(comments.find('.comment-thread')); 
       }
       else
       {
-        commentDiv = $(commentDiv).prependTo(comments.find('.comment-thread'));
+        commentDiv = $(commentDiv).appendTo(comments.find('.comment-thread'));
       }
 
       comments.find('.comment-thread').children('b').remove();
