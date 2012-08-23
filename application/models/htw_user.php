@@ -5864,7 +5864,7 @@ class HTW_User extends BaseModel
   public function watch($project)
   {
     $project_id = $project->project_get_project_id();
-    $this->db->query('INSERT INTO `projects_watchers` (system_project_id, user_id, last_seen) VALUES ("'.$project_id.'", "'.$this->id.'", "'.dbtime().'",) ON DUPLICATE KEY UPDATE `last_seen` = "'.dbtime().'"');
+    $this->db->query('INSERT INTO `projects_watchers` (system_project_id, user_id, last_seen) VALUES ("'.$project_id.'", "'.$this->id.'", "'.dbtime().'") ON DUPLICATE KEY UPDATE `last_seen` = "'.dbtime().'"');
   }
 
   /**
