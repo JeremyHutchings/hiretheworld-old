@@ -43,7 +43,9 @@ class Skill extends BaseModel
    */
   public function readByName($name)
   {
-    $result = $this->db->from($this->_table)->where('name', $name)->get()->row_array();
+    $ci = &get_instance();
+
+    $result = $ci->db->from($this->_table)->where('name', $name)->get()->row_array();
     $this->populate($result);
   }
 
@@ -54,7 +56,9 @@ class Skill extends BaseModel
    */
   public function readByUrl($name)
   {
-    $result = $this->db->from($this->_table)->where('skill_url', $name)->get()->row_array();
+    $ci = &get_instance();
+
+    $result = $ci->db->from($this->_table)->where('skill_url', $name)->get()->row_array();
     $this->populate($result);
   }
 
@@ -85,34 +89,40 @@ class Skill extends BaseModel
    */
   public function all()
   {
-    return $this->db->where('category_id IS NOT null')->group_by('name')->get($this->_table)->result();
+    $ci = &get_instance();
+
+    return $ci->db->where('category_id IS NOT null')->group_by('name')->get($this->_table)->result();
   }
 
   public function categorySkills($category_id, $includeOthers = true)
   {
-    if($includeOthers)
-      $this->db->where('category_id IS NOT null');
-    else
-      $this->db->where('category_id', $category_id);
+    $ci = &get_instance();
 
-    return $this->db->order_by('category_id = '.$category_id, 'desc')
+    if($includeOthers)
+      $ci->db->where('category_id IS NOT null');
+    else
+      $ci->db->where('category_id', $category_id);
+
+    return $ci->db->order_by('category_id', 'desc')
       ->order_by('name', 'asc')
       ->get($this->_table)->result();
   }
 
   public function skillsWithUsers($category_id = null, $browse = true)
   {
+    $ci = &get_instance();
+
     if($browse)
-      $this->db->where('avatar_blurb_count >', 0);
+      $ci->db->where('avatar_blurb_count >', 0);
     else
-      $this->db->where('count >', 0);
+      $ci->db->where('count >', 0);
 
     if(empty($category_id))
-      $this->db->where('category_id IS NOT NULL');
+      $ci->db->where('category_id IS NOT NULL');
     else
-      $this->db->where('category_id', $category_id);
+      $ci->db->where('category_id', $category_id);
 
-    return $this->db->join('bp_skill_user_count', 'bp_skill_user_count.skill_id = skills_and_subcategories.id')
+    return $ci->db->join('bp_skill_user_count', 'bp_skill_user_count.skill_id = skills_and_subcategories.id')
       ->order_by('name', 'asc')
       ->get($this->_table)->result();
   }
@@ -124,10 +134,12 @@ class Skill extends BaseModel
    */
   public function numberOfJobs()
   {
+    $ci = &get_instance();
+
     $index = '_jobs_'.$this->id;
     if( !isset($this->_custom_vars[$index]) )
     {
-      $this->$index = $this->db->join('fr_jobs_skills', 'fr_jobs_skills.job_id=fr_jobs.id')->where('fr_jobs.private = 0 AND fr_jobs.deleted = 0 AND fr_jobs.status = '.job::$_STATUS['open'].' AND fr_jobs_skills.skill_id = '.$this->id)->group_by('fr_jobs.id')->count_all_results('fr_jobs');
+      $this->$index = $ci->db->join('fr_jobs_skills', 'fr_jobs_skills.job_id=fr_jobs.id')->where('fr_jobs.private = 0 AND fr_jobs.deleted = 0 AND fr_jobs.status = '.job::$_STATUS['open'].' AND fr_jobs_skills.skill_id = '.$this->id)->group_by('fr_jobs.id')->count_all_results('fr_jobs');
       $this->_custom_vars[$index] = true;
     }
     return $this->$index;
@@ -140,13 +152,15 @@ class Skill extends BaseModel
    */
   public function jobs()
   {
+    $ci = &get_instance();
+
     $index = '_jobs_'.$this->id;
     if( !isset($this->_custom_vars[$index]) )
     {
       $name = $index.'_model';
       $ci = &get_instance();
       $ci->load->model('job', $name, true);
-      $this->$index = $this->db->select('fr_jobs.*')->join('fr_jobs_skills', 'fr_jobs_skills.job_id=fr_jobs.id')->where('fr_jobs.private = 0 AND fr_jobs.deleted = 0 AND fr_jobs.status = '.job::$_STATUS['open'].' AND fr_jobs_skills.skill_id = '.$this->id)->group_by('fr_jobs.id')->get('fr_jobs')->result();
+      $this->$index = $ci->db->select('fr_jobs.*')->join('fr_jobs_skills', 'fr_jobs_skills.job_id=fr_jobs.id')->where('fr_jobs.private = 0 AND fr_jobs.deleted = 0 AND fr_jobs.status = '.job::$_STATUS['open'].' AND fr_jobs_skills.skill_id = '.$this->id)->group_by('fr_jobs.id')->get('fr_jobs')->result();
       $this->_custom_vars[$index] = true;
     }
     return $this->$index;

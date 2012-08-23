@@ -44,6 +44,7 @@
   $mkt_path = 'mkt';
   $mkt_path_static = 'mkt/static';
   $mkt_path_app = 'mkt/application';
+  $mkt_path_view = $mkt_path_app . '/views';
 
   // read in list of application paths (directly into array $appdirs)
   require_once('app_paths.php');
@@ -63,12 +64,13 @@
     $campaign_cookie_name = 'campaign';
     $campaign_cookie_expire = 5 * 365 * 24 * 60 * 60;
 
-    /** If the campaign trigger is set in the URL, see if there's a cookie already.
-     *  If so, check if the cookie is old-style (string) or new-style (array).  Convert
-     *  old-style to new, and append the campaign code to the list.  If not, create a
-     *  cookie and add the value.
+    /**
+     * If the campaign trigger is set in the URL, see if there's a
+     * cookie already.  If so, check if the cookie is old-style (string)
+     * or new-style (array).  Convert old-style to new, and append the
+     * campaign code to the list.  If not, create a cookie and add the
+     * value.
      */
-
     if (isset($_GET[$campaign_get_trigger]))
     {
       $data = trim($_GET[$campaign_get_trigger]);
@@ -105,8 +107,42 @@
           $cookie = pre_ci_encode_encrypt_object($campaign);
           setcookie($campaign_cookie_name, $cookie, time() + $campaign_cookie_expire, '/');
         }
+
       }
+
     }
+
+  }
+
+  /**
+   * handle promo codes in url
+   *
+   * Look for the promo codes in the url and set a cookie to hold that
+   * promo code for use in any upcoming project or contest.
+   */
+  function index_mkt_handle_promocodes()
+  {
+    $coupon_get_trigger = 'coupon';
+    $coupon_cookie_name = 'coupon';
+    $coupon_cookie_expire = 60 * 60;
+
+    // if there is data in the get, then conditionally set the coupon
+    // cookie.
+    if (isset($_GET[$coupon_get_trigger]))
+    {
+      $data = trim($_GET[$coupon_get_trigger]);
+      if (!empty($data))
+      {
+        setcookie($coupon_cookie_name, $data, time() + $coupon_cookie_expire, '/');
+
+        // This variable will be used inside the auth hook function
+        // checkCouponCode() to display a success message.
+        global $coupon_check;
+        $coupon_check = true;
+      }
+
+    }
+
   }
 
   /**
@@ -278,8 +314,8 @@
     $full_mkt_path_app = $root_path . '/' . $mkt_path_app;
     $full_mkt_path_static = $root_path . '/' . $mkt_path_static;
 
-  // Get user data from session
-  $user_data = index_mkt_session_data();
+    // Get user data from session
+    $user_data = index_mkt_session_data();
 
     ////////////////////////////////////////////////////////
     // handle statics                                     //
@@ -429,6 +465,7 @@
   // Handle campaign cookies for both the marketing and application
   // pages.
   index_mkt_handle_campaign();
+  index_mkt_handle_promocodes();
 
   // Recall that $request_uri was set at the top of this file.
 
@@ -491,13 +528,14 @@
     // change application path to marketing/aplication
     $mkt_path_app = $root_path . '/' . $mkt_path_app;
     define('APPPATH', $mkt_path_app . '/');
+    define('VIEWPATH', $mkt_path_view . '/');
 
     // this needs to be defined as well for compatibility
     define('APPNAME', 'HTW');
 
     // Done after we go to marketing.  Do NOT fall through to the
     // application because we have already run a code igniter loop.
-    require_once BASEPATH . 'core/CodeIgniter' . EXT;
+    require_once BASEPATH . 'core/CodeIgniter.php';
     exit();
   }
 

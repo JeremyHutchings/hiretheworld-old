@@ -35,23 +35,22 @@ class HTW_Session extends CI_Session
   /**
    * Fetch the current session data if it exists
    *
-   * @access  public
    * @return  bool
    */
-  function sess_read()
+  public function sess_read()
   {
     // Fetch the cookie
     $session = $this->CI->input->cookie($this->sess_cookie_name);
 
     // No cookie?  Goodbye cruel world!...
-    if ($session === FALSE)
+    if ($session === NULL)
     {
       log_message('debug', 'A session cookie was not found.');
       return FALSE;
     }
 
     // Decrypt the cookie data
-    if ($this->sess_encrypt_cookie == TRUE)
+    if ($this->sess_encrypt_cookie === TRUE)
     {
       $session = $this->CI->encrypt->decode($session);
     }
@@ -74,7 +73,7 @@ class HTW_Session extends CI_Session
     $session = $this->_unserialize($session);
 
     // Is the session data we unserialized an array with the correct format?
-    if ( ! is_array($session) OR ! isset($session['session_id']) OR ! isset($session['ip_address']) OR ! isset($session['user_agent']) OR ! isset($session['last_activity']))
+		if ( ! is_array($session) OR ! isset($session['session_id'], $session['ip_address'], $session['user_agent'], $session['last_activity']))
     {
       $this->sess_destroy();
       return FALSE;
@@ -87,15 +86,15 @@ class HTW_Session extends CI_Session
       return FALSE;
     }
 
-    // Does the IP Match?
-    if ($this->sess_match_ip == TRUE AND $session['ip_address'] != $this->CI->input->ip_address())
+    // Does the IP match?
+    if ($this->sess_match_ip === TRUE && $session['ip_address'] !== $this->CI->input->ip_address())
     {
       $this->sess_destroy();
       return FALSE;
     }
 
     // Does the User Agent Match?
-    if ($this->sess_match_useragent == TRUE AND trim($session['user_agent']) != trim(substr($this->CI->input->user_agent(), 0, 120)))
+    if ($this->sess_match_useragent === TRUE && trim($session['user_agent']) !== trim(substr($this->CI->input->user_agent(), 0, 120)))
     {
       $this->sess_destroy();
       return FALSE;
@@ -136,20 +135,20 @@ class HTW_Session extends CI_Session
        * end old_session_id_changes
        */
 
-      if ($this->sess_match_ip == TRUE)
+      if ($this->sess_match_ip === TRUE)
       {
         $this->CI->db->where('ip_address', $session['ip_address']);
       }
 
-      if ($this->sess_match_useragent == TRUE)
+      if ($this->sess_match_useragent === TRUE)
       {
         $this->CI->db->where('user_agent', $session['user_agent']);
       }
 
-      $query = $this->CI->db->get($this->sess_table_name);
+      $query = $this->CI->db->limit(1)->get($this->sess_table_name);
 
       // No result?  Kill it!
-      if ($query->num_rows() == 0)
+      if ($query->num_rows() === 0)
       {
         $this->sess_destroy();
         return FALSE;
@@ -157,7 +156,7 @@ class HTW_Session extends CI_Session
 
       // Is there custom data?  If so, add it to the main session array
       $row = $query->row();
-      if (isset($row->user_data) AND $row->user_data != '')
+      if ( ! empty($row->user_data))
       {
         $custom_data = $this->_unserialize($row->user_data);
 
@@ -198,15 +197,22 @@ class HTW_Session extends CI_Session
   /**
    * Write the session data
    *
-   * @access  public
    * @return  void
    */
-  function sess_write()
+  public function sess_write()
   {
     // Are we saving custom data to the DB?  If not, all we do is update the cookie
     if ($this->sess_use_database === FALSE)
     {
       $this->_set_cookie();
+      return;
+    }
+
+    // If the sess_destroy had previously been called in the same
+    // connection, $this->userdata['session_id'] will not be available
+    // so we won't be able to complete the rest of this function.
+    if (!isset($this->userdata['session_id']))
+    {
       return;
     }
 
@@ -261,16 +267,16 @@ class HTW_Session extends CI_Session
   /**
    * Create a new session
    *
-   * @access  public
    * @return  void
    */
-  function sess_create()
+  public function sess_create()
   {
     $sessid = '';
-    while (strlen($sessid) < 32)
+    do
     {
       $sessid .= mt_rand(0, mt_getrandmax());
     }
+    while (strlen($sessid) < 32);
 
     // To make the session ID even more secure we'll combine it with the user's IP
     $sessid .= $this->CI->input->ip_address();
@@ -295,13 +301,14 @@ class HTW_Session extends CI_Session
     $this->_set_cookie();
   }
 
+  // --------------------------------------------------------------------
+
   /**
    * Update an existing session
    *
-   * @access  public
    * @return  void
    */
-  function sess_update()
+  public function sess_update()
   {
     // retain original session id
     // - only needs to be here during the transition period (starting July 20, and ending August 4)
@@ -316,6 +323,10 @@ class HTW_Session extends CI_Session
     {
       return;
     }
+
+    // _set_cookie() will handle this for us if we aren't using database sessions
+    // by pushing all userdata to the cookie.
+    $cookie_data = NULL;
 
     /*
      * begin old_session_id_changes
@@ -349,24 +360,18 @@ class HTW_Session extends CI_Session
     // update in the database if we need it
     $old_sessid = $this->userdata['session_id'];
     $new_sessid = '';
-    while (strlen($new_sessid) < 32)
+    do
     {
       $new_sessid .= mt_rand(0, mt_getrandmax());
     }
+    while (strlen($new_sessid) < 32);
 
     // To make the session ID even more secure we'll combine it with the user's IP
     $new_sessid .= $this->CI->input->ip_address();
 
-    // Turn it into a hash
-    $new_sessid = md5(uniqid($new_sessid, TRUE));
-
-    // Update the session data in the session data array
-    $this->userdata['session_id'] = $new_sessid;
+    // Turn it into a hash and update the session data array
+    $this->userdata['session_id'] = $new_sessid = md5(uniqid($new_sessid, TRUE));
     $this->userdata['last_activity'] = $this->now;
-
-    // _set_cookie() will handle this for us if we aren't using database sessions
-    // by pushing all userdata to the cookie.
-    $cookie_data = NULL;
 
     // Update the session ID and last_activity field in the DB if needed
     if ($this->sess_use_database === TRUE)
@@ -439,10 +444,9 @@ class HTW_Session extends CI_Session
    * Write the session cookie
    * - ONLY if cookie data has been changed
    *
-   * @access  public
    * @return  void
    */
-  function _set_cookie($cookie_data = NULL)
+  public function _set_cookie($cookie_data = NULL)
   {
     if (is_null($cookie_data))
     {
@@ -513,10 +517,10 @@ class HTW_Session extends CI_Session
    *
    * ** THIS IS NOT PART OF THE CODEIGNITER CLASS SPECIFICATION **
    *
-   * @access    array
+   * @param    array
    * @return    void
    */
-  function unset_flashdata($newdata = array())
+  public function unset_flashdata($newdata = array())
   {
     if (is_string($newdata))
     {
@@ -551,12 +555,11 @@ class HTW_Session extends CI_Session
    * - 5: object validation error (red)
    * - 9: special class just for login redirection messages (currently handled as a warning)
    *
-   * @access    public
    * @param    int
    * @param    string
    * @return    void
    */
-  function set_usermsg($type, $msg)
+  public function set_usermsg($type, $msg)
   {
     switch ($type)
     {
@@ -584,10 +587,9 @@ class HTW_Session extends CI_Session
   /**
    * get the entire stack of user messages
    *
-   * @access    public
    * @return    array of user messages
    */
-  function get_usermsg()
+  public function get_usermsg()
   {
     return $this->userdata('global_message');
   }
@@ -595,11 +597,10 @@ class HTW_Session extends CI_Session
   /**
    * pop $num user mssages off the stack
    *
-   * @access    public
    * @param    int
    * @return    void
    */
-  function pop_usermsg($num = 1)
+  public function pop_usermsg($num = 1)
   {
     $msgs = $this->get_usermsg();
 
@@ -622,10 +623,9 @@ class HTW_Session extends CI_Session
   /**
    * clear all user messages
    *
-   * @access    public
    * @return    void
    */
-  function clear_usermsg()
+  public function clear_usermsg()
   {
     $this->unset_userdata('global_message');
   }
@@ -651,12 +651,11 @@ class HTW_Session extends CI_Session
    * available), but if the $cor_name field is not given, $cor_desc will
    * not do anything.
    *
-   * @access    public
    * @param    string
    * @param    string
    * @return    void
    */
-  function set_validationmsg($msg = null, $cor_name = null, $cor_val = null, $cor_desc = null)
+  public function set_validationmsg($msg = null, $cor_name = null, $cor_val = null, $cor_desc = null)
   {
     return $this->set_usermsg(5, $msg);
     // todo: should call set_usermsg
@@ -667,13 +666,12 @@ class HTW_Session extends CI_Session
    * Set a fallr to display to the user
    * Only one fallr is allowed at a time so any previously set fallrs will be removed
    *
-   * @access    public
    * @param     string icon type for fallr to display
    * @param     string the message to display in the fallr
    * @param     string a js object represeting the buttons for the fallr to display
    * @return    void
    */
-  function set_fallr($icon, $msg, $buttons = null)
+  public function set_fallr($icon, $msg, $buttons = null)
   {
     if(empty($buttons))
       $this->set_userdata('fallr_message', array('icon' => $icon, 'message' => $msg));
@@ -684,10 +682,9 @@ class HTW_Session extends CI_Session
   /**
    * Gets the fallr to display to the user and clears the value
    *
-   * @access    public
    * @return    array 'icon' => icon type for fallr to display, 'message' => the message for the fallr to display, 'buttons' => the buttons for the fallr to display
    */
-  function get_fallr()
+  public function get_fallr()
   {
     $ret = $this->userdata('fallr_message');
     $this->unset_userdata('fallr_message');
@@ -700,12 +697,11 @@ class HTW_Session extends CI_Session
    *
    * Each subsequent call to this function adds to the stack of events to be pushed
    *
-   * @access    public
    * @param     string
    * @param     associative array
    * @return    void
    */
-  function add_event($type, $param)
+  public function add_event($type, $param)
   {
 
     $events = $this->get_events();
@@ -723,10 +719,9 @@ class HTW_Session extends CI_Session
   /**
    * Get the entire stack of events
    *
-   * @access    public
    * @return    array of events
    */
-  function get_events()
+  public function get_events()
   {
     return $this->userdata('user_events');
   }
@@ -734,10 +729,9 @@ class HTW_Session extends CI_Session
   /**
    * Clear all events
    *
-   * @access    public
    * @return    void
    */
-  function clear_events()
+  public function clear_events()
   {
     $this->unset_userdata('user_events');
   }

@@ -373,13 +373,15 @@ class Job extends BaseProject
    */
   public function get( $conditions = null, $order_by = null, $limit = null, $start = null, $format = 'object', $fields = null )
   {
+    $ci = &get_instance();
+
     $conditions = self::parseConditions($conditions);
-    $this->db->group_by($this->_table.'.id');
+    $ci->db->group_by($this->_table.'.id');
     if ( is_null($order_by) ) $order_by = array( 'publish_date' => 'DESC' );
     if ( !is_null($limit) )
     {
-      if ( !is_null($start) ) $this->db->limit( $limit, $start );
-      else $this->db->limit( $limit );
+      if ( !is_null($start) ) $ci->db->limit( $limit, $start );
+      else $ci->db->limit( $limit );
     }
     return parent::get( $conditions, $order_by, $format, $fields );
   }
@@ -411,14 +413,16 @@ class Job extends BaseProject
    */
   public function open_restricted($owner)
   {
+    $ci = &get_instance();
+
     if (is_object($owner)) $ownerId = $owner->id;
     else $ownerId = $owner;
 
     if( !$ownerId ) return array();
 
-    $this->load->model_only('contract');
+    $ci->load->model_only('contract');
 
-    $xlist = $this->db
+    $xlist = $ci->db
       ->select('fr_candidates.job_id, fr_candidates.provider_id')
       ->where( array('fr_jobs.owner_id' => $ownerId, 'fr_jobs.deleted' => 0, 'fr_jobs.status' => 4) )
       ->join('fr_candidates', 'fr_candidates.job_id = fr_jobs.id and fr_candidates.status NOT IN (' . implode(',', array(contract::$_STATUS['withdrawn'], contract::$_STATUS['draft'], contract::$_STATUS['invited_draft'])) . ')')
@@ -446,16 +450,18 @@ class Job extends BaseProject
    */
   public function soonExpiring()
   {
-    $this->load->model_only('systemlog');
+    $ci = &get_instance();
 
-    $message_type = SystemLog::getMessageOffset(get_class($this), self::$_LOG_TYPES['pending_expiry_message']);
-    $pending_job_expiry = $this->db->select('system_log.object_key')->from('system_log')->where('message_type', $message_type)->where('successor', null)->get()->result_array(); //Figure out which jobs have had notifications sent already
+    $ci->load->model_only('systemlog');
+
+    $message_type = SystemLog::getMessageOffset($this->getClass(), self::$_LOG_TYPES['pending_expiry_message']);
+    $pending_job_expiry = $ci->db->select('system_log.object_key')->from('system_log')->where('message_type', $message_type)->where('successor', null)->get()->result_array(); //Figure out which jobs have had notifications sent already
 
     $pending_job_ids = extract_subelements_from_array($pending_job_expiry, 'object_key');
     if( !empty($pending_job_ids) )
-      $this->db->where_not_in('id', $pending_job_ids);
+      $ci->db->where_not_in('id', $pending_job_ids);
 
-    return $this->db->where('expiry_date <=', dbtime(strtotime("+3 day")))->where('expiry_date >=', dbtime())->where('close_date', null)->where('status', 4)->get($this->_table)->result();
+    return $ci->db->where('expiry_date <=', dbtime(strtotime("+3 day")))->where('expiry_date >=', dbtime())->where('close_date', null)->where('status', 4)->get($this->_table)->result();
   }
 
 
@@ -466,16 +472,18 @@ class Job extends BaseProject
    */
   public function hasExpired()
   {
-    $this->load->model_only('systemlog');
+    $ci = &get_instance();
 
-    $message_type = SystemLog::getMessageOffset(get_class($this), self::$_LOG_TYPES['job_has_expired']);
-    $pending_job_expiry = $this->db->select('system_log.object_key')->from('system_log')->where('message_type', $message_type)->where('successor', null)->get()->result_array(); //Figure out which jobs have had notifications sent already
+    $ci->load->model_only('systemlog');
+
+    $message_type = SystemLog::getMessageOffset($this->getClass(), self::$_LOG_TYPES['job_has_expired']);
+    $pending_job_expiry = $ci->db->select('system_log.object_key')->from('system_log')->where('message_type', $message_type)->where('successor', null)->get()->result_array(); //Figure out which jobs have had notifications sent already
 
     $pending_job_ids = extract_subelements_from_array($pending_job_expiry, 'object_key');
     if( !empty($pending_job_ids) )
-      $this->db->where_not_in('id', $pending_job_ids);
+      $ci->db->where_not_in('id', $pending_job_ids);
 
-    return $this->db->where('expiry_date <=', dbtime())->where('close_date', null)->where('status', 4)->get($this->_table)->result();
+    return $ci->db->where('expiry_date <=', dbtime())->where('close_date', null)->where('status', 4)->get($this->_table)->result();
   }
 
   /**
@@ -485,16 +493,18 @@ class Job extends BaseProject
    */
   public function footer_jobs()
   {
+    $ci = &get_instance();
+
     $index = '_footer_jobs';
 
     if( !isset($this->_custom_vars[$index]) )
     {
-      $this->db->limit( 6);
-      $this->db->where('fr_jobs.status = '.self::$_STATUS['open']);
-      $this->db->where('fr_jobs.private = 0 ');
-      $this->db->where('fr_jobs.deleted = 0 ');
-      $this->db->group_by('fr_jobs.publish_date DESC');
-      $this->$index = $this->db->select('fr_jobs.id, fr_jobs.title')->get('fr_jobs')->result();
+      $ci->db->limit( 6);
+      $ci->db->where('fr_jobs.status = '.self::$_STATUS['open']);
+      $ci->db->where('fr_jobs.private = 0 ');
+      $ci->db->where('fr_jobs.deleted = 0 ');
+      $ci->db->group_by('fr_jobs.publish_date DESC');
+      $this->$index = $ci->db->select('fr_jobs.id, fr_jobs.title')->get('fr_jobs')->result();
       $this->_custom_vars[$index] = true;
       foreach($this->$index as $job)
       {
@@ -564,12 +574,14 @@ class Job extends BaseProject
    */
   public function skills()
   {
+    $ci = &get_instance();
+
     if( !$this->exists() ) return array();
 
     $index = '_skills_job_'.$this->id;
     if( !isset($this->_custom_vars[$index]) )
     {
-      $this->_custom_vars[$index] = $this->db
+      $this->_custom_vars[$index] = $ci->db
         ->from('skills_and_subcategories AS skills')
         ->join('fr_jobs_skills', 'fr_jobs_skills.skill_id = skills.id')
         ->where(array('fr_jobs_skills.job_id' => $this->id))
@@ -914,9 +926,11 @@ class Job extends BaseProject
    */
   public function duration()
   {
+    $ci = &get_instance();
+
     if( !$this->exists() or empty($this->duration) ) return '';
 
-    $this->load->model_only('contract_terms');
+    $ci->load->model_only('contract_terms');
     if( !isset(contract_terms::$_DELIVERY[$this->duration]) ) return '';
 
     return contract_terms::$_DELIVERY[$this->duration];
@@ -1252,7 +1266,9 @@ class Job extends BaseProject
    */
   public function saveSkills($skills)
   {
-    $this->db->delete('fr_jobs_skills', array('job_id'=>$this->id));
+    $ci = &get_instance();
+
+    $ci->db->delete('fr_jobs_skills', array('job_id'=>$this->id));
     if( count($skills) > 0 )
     {
       $ci = &get_instance();
@@ -1266,7 +1282,7 @@ class Job extends BaseProject
         if( $skill != '' && !in_array($skill, $addedSkills))
         {
           $ci->skill->clear();
-          $existingSkill = $this->db->where('skill_url', Skill::generateURL($skill))->get('skills_and_subcategories')->row();
+          $existingSkill = $ci->db->where('skill_url', Skill::generateURL($skill))->get('skills_and_subcategories')->row();
 
           if(!empty($existingSkill->name))
             $skill = $existingSkill->name;
@@ -1278,10 +1294,10 @@ class Job extends BaseProject
             $ci->skill->setSkillURL();
             $ci->skill->save();
           }
-          $existingSkill = $this->db->select('skill_id')->where(array('skill_id' => $ci->skill->id, 'job_id' => $this->id))->get('fr_jobs_skills')->row();
+          $existingSkill = $ci->db->select('skill_id')->where(array('skill_id' => $ci->skill->id, 'job_id' => $this->id))->get('fr_jobs_skills')->row();
           if(empty($existingSkill->skill_id))
           {
-            $this->db->insert('fr_jobs_skills', array('job_id'=>$this->id, 'skill_id'=>$ci->skill->id));
+            $ci->db->insert('fr_jobs_skills', array('job_id'=>$this->id, 'skill_id'=>$ci->skill->id));
 
             $addedSkills[] = $skill;
           }
@@ -1361,6 +1377,8 @@ class Job extends BaseProject
    */
   public function openPosting()
   {
+    $ci = &get_instance();
+
     if( !$this->exists() or $this->deleted or $this->is('draft') or $this->is('pending') ) return false;
 
     $this->status = self::$_STATUS['open'];
@@ -1370,7 +1388,7 @@ class Job extends BaseProject
     $expiry_log = $this->logClassMessage(self::$_LOG_TYPES['expiry_date_changed']);
     $this->save();
 
-    $this->load->model(array('Subscription', 'SystemLog'));
+    $ci->load->model(array('Subscription', 'SystemLog'));
     //Set this expiry date changed message as the successor to any other expiry related messages
     $this->logSetClassSuccessor($expiry_log->id, self::$_LOG_TYPES['expiry_date_changed']);
     $this->logSetClassSuccessor($expiry_log->id, self::$_LOG_TYPES['pending_expiry_message']);
@@ -1383,7 +1401,7 @@ class Job extends BaseProject
     $this->Subscription->add($this->owner_id, 'Job', SystemLog::getMessageOffset('Job', self::$_LOG_TYPES['job_clarification_activity']), $this->id, 1);
 
     // Re-add first_reply
-    $this->load->model('comment');
+    $ci->load->model('comment');
     $comments = $this->comments();
 
     $added_users = array();
@@ -1419,17 +1437,19 @@ class Job extends BaseProject
    */
   public function closePosting()
   {
+    $ci = &get_instance();
+
     if( !$this->exists() or $this->deleted ) return false;
 
     $this->status = self::$_STATUS['closed'];
     $this->close_date = dbtime();
 
     //Remove all the subscriptions to this job
-    $this->load->model(array('Subscription', 'SystemLog'));
+    $ci->load->model(array('Subscription', 'SystemLog'));
     $this->Subscription->removeAll('Job', SystemLog::getMessageOffset('Job', self::$_LOG_TYPES['job_clarification_activity']), $this->id);
     $this->Subscription->removeAll('Job', SystemLog::getMessageOffset('Job', self::$_LOG_TYPES['job_first_comment']), $this->id);
 
-    $this->load->model('comment');
+    $ci->load->model('comment');
     $comments = $this->comments();
 
     // Remove comment subscriptions for this job
@@ -1467,6 +1487,8 @@ class Job extends BaseProject
    */
   public function comments($isAdmin = false)
   {
+    $ci = &get_instance();
+
     if( !isset($this->_custom_vars['_comments']) )
     {
       $conditions = array('fr_job_comments.job_id'=>$this->id, 'comments.thread_id' => null);
@@ -1475,7 +1497,7 @@ class Job extends BaseProject
         $conditions['comments.deleted'] = 0;
       }
 
-      $this->_comments = $this->db->select('comments.*, fr_job_comments.anonymous')->from('comments')->join('fr_job_comments', 'fr_job_comments.comment_id=comments.id')->where($conditions)->order_by('comments.date', 'desc')->get()->result();
+      $this->_comments = $ci->db->select('comments.*, fr_job_comments.anonymous')->from('comments')->join('fr_job_comments', 'fr_job_comments.comment_id=comments.id')->where($conditions)->order_by('comments.date', 'desc')->get()->result();
       $this->_custom_vars['_comments'] = true;
     }
     return $this->_comments;
@@ -1484,7 +1506,9 @@ class Job extends BaseProject
 
   public function isCommentAnonymous($comment_id)
   {
-    return $this->db->select('anonymous')->where( array('job_id' => $this->id, 'comment_id'=> $comment_id) )->get('fr_job_comments')->row()->anonymous;
+    $ci = &get_instance();
+
+    return $ci->db->select('anonymous')->where( array('job_id' => $this->id, 'comment_id'=> $comment_id) )->get('fr_job_comments')->row()->anonymous;
   }
 
   /**
@@ -1493,12 +1517,14 @@ class Job extends BaseProject
    */
   public function numberOfQuestions()
   {
+    $ci = &get_instance();
+
     // make sure we don't count non-approved anonymous comments
     // make sure we don't count owner's posts as "questions"
-    $this->load->model_temp('comment', true);
-    $this->db->where(array('fr_job_comments.anonymous !='=> Comment::$_ANONYMOUS_COMMENT_STATUS['in_moderation'], 'comments.user_id !=' => $this->owner()->id ));
+    $ci->load->model_temp('comment', true);
+    $ci->db->where(array('fr_job_comments.anonymous !='=> Comment::$_ANONYMOUS_COMMENT_STATUS['in_moderation'], 'comments.user_id !=' => $this->owner()->id ));
     $count = count($this->comments());
-    $this->db->_reset_select();
+    $ci->db->reset_query();
     return $count;
   }
 
@@ -1514,6 +1540,8 @@ class Job extends BaseProject
   */
   public function initialize( $budget_type_id = null )
   {
+    $ci = &get_instance();
+
     if( !is_numeric( $budget_type_id ) and !$this->exists() )
     {
       $this->status = self::$_STATUS['draft'];
@@ -1524,7 +1552,7 @@ class Job extends BaseProject
     $this->_feature_types = array();
     $this->_features = array();
 
-    $this->_feature_types = $this->db->query('select id, name from feature_types;')->result_array();
+    $this->_feature_types = $ci->db->query('select id, name from feature_types;')->result_array();
 
     // If the start date for this job object
     // is not set, then set it to today
@@ -1533,7 +1561,7 @@ class Job extends BaseProject
     else
       $date = dbdate();
 
-    $this->_features = $this->db
+    $this->_features = $ci->db
       ->select('features_available.*')
       ->from('features_available')
       ->join('job_budget_types_features', 'job_budget_types_features.feature_id = features_available.id')
@@ -1544,7 +1572,7 @@ class Job extends BaseProject
       ->get()
       ->result_array();
 
-    $budget_types = $this->db
+    $budget_types = $ci->db
       ->select('budget_types.*')
       ->from('budget_types')
       ->where('site', config_item('sites')->freelance)
@@ -1557,7 +1585,7 @@ class Job extends BaseProject
     foreach ($budget_types as $type)
     {
       $cur_budget_type_features = array();
-      $features = $this->db
+      $features = $ci->db
         ->select('feature_id')
         ->from('job_budget_types_features')
         ->where('budget_type_id', $type['id'])
@@ -1664,10 +1692,12 @@ class Job extends BaseProject
    */
   public function deposit()
   {
+    $ci = &get_instance();
+
     if(count( $this->owner()->paymentMethods('active') ) > 0 || count( $this->owner()->paymentMethods('inProgress') ) > 0)
       return 0;
 
-    $budgetType = $this->load->model_temp('budget_types', true);
+    $budgetType = $ci->load->model_temp('budget_types', true);
     $budgetType->read( $this->budget_type_id );
     return $budgetType->deposit;
   }
@@ -1738,12 +1768,14 @@ class Job extends BaseProject
    */
   public function inBudgetType( $feature, $is_default = false )
   {
+    $ci = &get_instance();
+
     if( !$is_default )
       return parent::inBudgetType($feature);
     else
     {
       $budgetType = $this->budgetType();
-      return $this->db->where('feature_id', $feature['id'])->where('budget_type_id', $budgetType['id'])->where('default', 1)->get('job_budget_types_features')->num_rows == 1;
+      return $ci->db->where('feature_id', $feature['id'])->where('budget_type_id', $budgetType['id'])->where('default', 1)->get('job_budget_types_features')->num_rows() == 1;
     }
     return false;
   }
@@ -1754,7 +1786,7 @@ class Job extends BaseProject
     $obj = $ci->load->model_temp('systemlog');
     $table = $obj->_table;
 
-    $objType = SystemLog::getObjectType(get_class($this));
+    $objType = SystemLog::getObjectType($this->getClass());
 
     $conditions['successor'] = null;
     $conditions['object_type'] = $objType;
@@ -1892,7 +1924,9 @@ class Job extends BaseProject
   */
   public function getNiches()
   {
-    $niches = $this->db->select('mkt_metadata_niche_id')->where(array('mkt_metadata_source_id' => $this->id, 'mkt_metadata_type_id' => 2))->get('mkt_metadata_all_niches')->result();
+    $ci = &get_instance();
+
+    $niches = $ci->db->select('mkt_metadata_niche_id')->where(array('mkt_metadata_source_id' => $this->id, 'mkt_metadata_type_id' => 2))->get('mkt_metadata_all_niches')->result();
     if(empty($niches))
       return array('0');
     $niche_array = array();
@@ -1911,7 +1945,9 @@ class Job extends BaseProject
    */
   public function generateKeywords($number = 10)
   {
-    $this->load->library('keyword_generator');
+    $ci = &get_instance();
+
+    $ci->load->library('keyword_generator');
 
     $keywords = $this->keyword_generator->generateKeywordsFromFile($this->id, $number, 3);
 
@@ -1935,7 +1971,8 @@ class Job extends BaseProject
   */
   public function getKeywords($limit = 12)
   {
-    return $this->db->select('seo_keywords.id, seo_keywords.text')->join('seo_keywords', 'seo_parents.keyword_id = seo_keywords.id')->where(array('seo_parents.parent_id' => $this->id, 'seo_parents.parent_type' => 3, 'seo_keywords.blacklisted' => '0'))->limit($limit)->get('seo_parents')->result();
+    $ci = &get_instance();
+    return $ci->db->select('seo_keywords.id, seo_keywords.text')->join('seo_keywords', 'seo_parents.keyword_id = seo_keywords.id')->where(array('seo_parents.parent_id' => $this->id, 'seo_parents.parent_type' => 3, 'seo_keywords.blacklisted' => '0'))->limit($limit)->get('seo_parents')->result();
   }
 
   /**
