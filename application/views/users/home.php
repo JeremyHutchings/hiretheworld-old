@@ -657,7 +657,7 @@
 
     <? // Contest Contest Widget ?>
     <? $ci = &get_instance();
-    $rowcount = $ci->db->where('inviter_id', $this->auth_user->id)->get('users_cc_referrals')->num_rows()?>
+    $rowcount = $ci->db->where('inviter_id', $this->auth_user->id)->get('users_cc_referrals')->num_rows(); ?>
     <? if ($rowcount > 0): ?>
       <div class="widget">
         <div class="widget-header">
