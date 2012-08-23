@@ -1,6 +1,49 @@
-body
+#contest-contest
 {
-  background: blanchedalmond;
+  height: 2100px;
+  background-image: url('/application/images/contest-contest/bg.png');
+}
+
+#contest-contest #top
+{
+  height: 984px;
+  background-image: url('/application/images/contest-contest/top.png');
+}
+
+#contest-contest #ribbon
+{
+  height: 314px;
+  background-image: url('/application/images/contest-contest/banner.png');
+  margin-top: -110px;
+  z-index: 2;
+}
+
+#contest-contest #ribbon-lin
+{
+  height: 375px;
+  background-image: url('/application/images/contest-contest/banner.png');
+  background-position: center;
+  background-repeat: no-repeat;
+}
+
+#contest-contest #disclaimer
+{
+  width: 715px;
+  height: 518px;
+  background-image: url('/application/images/contest-contest/bottom.png');
+  margin: 0 auto;
+}
+
+#contest-contest #disclaimer #text
+{
+  padding-top: 60px;
+  padding-left: 60px;
+  padding-right: 52px;
+}
+
+#contest-contest .numeric
+{
+  list-style-type: decimal;
 }
 
 #contest-contest #signup
@@ -13,7 +56,7 @@ body
           box-shadow: 4px 4px 5px rgba(0,0,0,0.4);
   float: none;
   text-align: center;
-  height: 400px;
+  height: 500px;
   background: rgba(255,255,255,0.8);
 }
 

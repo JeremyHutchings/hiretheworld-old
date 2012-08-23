@@ -650,19 +650,16 @@
         <? endif ?>
       </div>
 
-    </div>
-
-
     <? // Contest Contest Widget ?>
     <? $ci = &get_instance();
     $rowcount = $ci->db->where('inviter_id', $this->auth_user->id)->get('users_cc_referrals')->num_rows()?>
     <? if ($rowcount > 0): ?>
       <div class="widget">
         <div class="widget-header">
-          <img class="type" src="<?= site_url('application/images/widget/dashboard-widgets-jobs.png')?>" alt="" />
+          <img class="type" src="<?= site_url('application/images/widget/dashboard-widgets-book.png')?>" alt="" />
           <h4>Book Cover Contest Contest
           <span class="status">
-            ( <?= $rowcount ?> Ballots Total )
+            ( Total Ballots: <?= $rowcount ?> )
           </span>
           </h4>
           <span class="down-arrow"></span>

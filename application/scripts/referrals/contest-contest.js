@@ -48,7 +48,7 @@ $(function(){
       {
         $('form#register').ajaxSubmit(
         {
-          url: $('#base_url').val() + 'users/add/true',
+          url: $('#base_url').val() + 'users/add/true/true/',
           type: 'POST',
           dataType: 'json',
           beforeSubmit: function()
@@ -60,6 +60,8 @@ $(function(){
             $('input[name="jscheck"]').remove();
             $('#username').text(data.username);
             $('#url').text(data.link + 'cc/');
+            $('#social-stuff').html(data.share);
+            setupSocialHandlers();
             $('#signup-form').hide();
             $('#success').fadeIn()
           },

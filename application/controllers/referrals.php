@@ -425,7 +425,5 @@ class Referrals extends CI_Controller {
 
     $this->load->view('ajax-response', array('data' => json_encode($data)));
   }
-
-
 }
 ?>
