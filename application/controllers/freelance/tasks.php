@@ -32,7 +32,7 @@ class Tasks extends CI_Controller {
     foreach($jobs as $job)
     {
       $this->job->load($job);
-      $job_class = get_class($this->job);
+      $job_class = $this->job->getClass();
 
 	    //send email when users job is about to expire
       $this->load->model('Subscription','Subscription', true);
@@ -64,7 +64,7 @@ class Tasks extends CI_Controller {
       $this->job->clear();
       $this->job->load($job);
 
-      $job_class = get_class($this->job);
+      $job_class = $this->job->getClass();
       $this->job->initialize( $this->job->budget_type_id );
 
 	    //send weekly email if users job is expired

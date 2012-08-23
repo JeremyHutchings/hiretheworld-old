@@ -761,9 +761,11 @@ class Projects extends CI_Controller {
         $config['uri_segment'] = 6;
         if ($this->input->get('desid'))
         {
+
           if( $this->project->winnersSelected() )
           {
-            $config['total_rows'] = ceil($this->project->numberOfEntries($filter, array_merge($conditions, array('dt_entries.designer_id' => $this->input->get('desid'))), id ) / 12);
+            $config['base_url'] = createProjectURL($this->project).'?desid='.$this->input->get('desid');
+            $config['total_rows'] = ceil($this->project->numberOfEntries($filter, array_merge($conditions, array('dt_entries.designer_id' => $this->input->get('desid')))) / 12);
           }
           else
           {
@@ -772,6 +774,7 @@ class Projects extends CI_Controller {
         }
         else
         {
+          $config['base_url'] = createProjectURL($this->project).$filter;
           if( $this->project->winnersSelected() )
           {
             $config['total_rows'] = ceil($this->project->numberOfEntries($filter, $conditions) / 12);
@@ -781,7 +784,6 @@ class Projects extends CI_Controller {
             $config['total_rows'] = ceil($this->project->numberOfEntries($filter, $conditions) / entry::$_PER_PAGE);
           }
         }
-        $config['base_url'] = createProjectURL($this->project).$filter;
         $this->pagination->initialize($config);
 
         $this->load->model('comment', 'comment', true);
@@ -812,8 +814,9 @@ class Projects extends CI_Controller {
         if ($this->input->get('desid'))
         {
           $this->designer->read($this->input->get('desid'));
-          $data['user_id'] = $this->input->get('desid');
           $data['user_name'] = $this->designer->displayName(false);
+          $data['designer'] = $this->designer;
+          $data['comments'] = $this->comment->designs( $this->designer, array('comments.date'=>'desc'), $this->auth_user->isAdministrator() );
         }
         $data['user_id'] = ($this->input->get('desid')) ? $this->input->get('desid') : null;
         $data['filter'] = $filter;
@@ -829,7 +832,9 @@ class Projects extends CI_Controller {
         elseif( $rating )
           $data['page'] = 'rating';
         elseif( $this->input->get('desid') )
+        {
           $data['page'] = 'designer';
+        }
         else
           $data['page'] = 'view';
 /*        $data['content_file'] = 'projects/entriesList';*/
@@ -2607,7 +2612,7 @@ class Projects extends CI_Controller {
       case 'p2p-step-2':
         // Called during P2P newProject(), on step 2
         return '
-          <!-- Google Code for Path to Payment: Step 2 Conversion Page -->
+          <!-- Google Code for "Path to Payment: Step 2" Conversion Page -->
           <script type="text/javascript">
           /* <![CDATA[ */
           var google_conversion_id = 1025899625;
@@ -2643,7 +2648,7 @@ class Projects extends CI_Controller {
           $this->load->helper('cookie');
           expire_conversion_cookie( $this->project );
           return '
-            <!-- Google Code for Purchase Conversion Page -->
+            <!-- Google Code for "Purchase" Conversion Page -->
             <script type="text/javascript">
             /* <![CDATA[ */
             var google_conversion_id = 1025899625;
@@ -2651,7 +2656,7 @@ class Projects extends CI_Controller {
             var google_conversion_format = "3";
             var google_conversion_color = "ffffff";
             var google_conversion_label = "TNebCInEsgEQ6fiX6QM";
-            var google_conversion_value = 0;
+            var google_conversion_value = '.$this->project->fees().';
             /* ]]> */
             </script>
             <script type="text/javascript" src="_https://www.googleadservices.com/pagead/conversion.js">

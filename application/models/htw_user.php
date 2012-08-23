@@ -2039,7 +2039,7 @@ class HTW_User extends BaseModel
       }
       elseif( $type == 'site' )
       {
-        switch( get_class($object) )
+        switch( $object->getClass() )
         {
         case 'ProjectWinner':
           $projectWinner = $object;
@@ -3652,7 +3652,7 @@ class HTW_User extends BaseModel
     if( !$this->loggedIn() )
       return false;
 
-    switch ( get_class($object) )
+    switch ( $object->getClass() )
     {
     case 'Job':
       return ( $this->id == $object->owner_id ) or ( !$strict && $this->isAdministrator() );
@@ -4478,7 +4478,7 @@ class HTW_User extends BaseModel
       $systemLog = $ci->load->model_temp('systemlog', true);
       $conditions['user_id'] = $this->id;
       $conditions['object_key'] = $userFilter->id;
-      $conditions['object_type'] = SystemLog::getObjectType( get_class($userFilter) );
+      $conditions['object_type'] = SystemLog::getObjectType( $userFilter->getClass() );
 
       $subscription->read( $conditions );
       $this->_custom_vars[$index] = $subscription->exists();
@@ -5625,7 +5625,7 @@ class HTW_User extends BaseModel
     $obj = $ci->load->model_temp('systemlog');
     $table = $obj->_table;
 
-    $objType = SystemLog::getObjectType(get_class($this));
+    $objType = SystemLog::getObjectType($this->getClass());
 
     $conditions['successor'] = null;
     $conditions['object_type'] = $objType;
