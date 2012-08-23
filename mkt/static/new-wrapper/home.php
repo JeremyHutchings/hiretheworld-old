@@ -27,44 +27,160 @@
 <body>
 <!--[if lt IE 7]><p class=chromeframe>Your browser is <em>ancient!</em> <a href="http://browsehappy.com/">Upgrade to a different browser</a> or <a href="http://www.google.com/chromeframe/?redirect=true">install Google Chrome Frame</a> to experience this site.</p><![endif]-->
     <? include('mkt/static/new-wrapper/includes/header.php'); ?>
-    <div class="container">
+    <div id="home" class="container">
 
       <!-- Main hero unit for a primary marketing message or call to action -->
       <div id="home-hero" class="hero-unit overlay-container">
-        <h1 class="right">The Easy Way to<br/>Get Quality<br/>Brochure Design.</h1>
+        <h1 class="right">The Easy Way to<br/>Get Quality<br/>Design.</h1>
         <p class="right">Our design contests crowdsource world-class<br/>designers to create great looking logos, websites and<br/> more! Got a project in mind? Let's get going!</p>
         <p class="right"><a class="btn btn-success btn-xlarge">Start a Design Contest</a><br/><b class="small-font">Don't worry, you'll love the results!</b></p>
-        <div class="guarantee" rel="popover" data-content="We guarantee you'll love the design or else get a full refund! See details."></div>
+        <div class="guarantee" rel="popover" data-content="We guarantee you'll love the design or else get a full refund! See <?=htmlspecialchars('<a href="#">details</a>')?>."></div>
         <div class="bottom-overlay"><p>Freelancers from 132 Countries have completed over <strong class="underlined">55,087 designs</strong> for our contests.</p></div>
       </div>
 
       <div class="row">
-        Featured in:
-      </div>
-
-      <div class="row overlay-container">
-        <h2>What Our Global Community is Working on Right Now</h2>
-        <div class="bottom-overlay"><a class="btn btn-primary btn-xlarge">View More in the Gallery</a></div>
+        <div class="span-8 offset2">
+          <? include('mkt/static/new-wrapper/includes/featured-in.php'); ?>
+        </div>
       </div>
 
       <div class="row">
-        <h2>Smart Entrepreneurs &amp; Businesses Love Our Contests:</h2>
+        <div class="span12 community overlay-container">
+          <h2>What Our Global Community is Working on Right Now</h2>
+          <div class="bottom-overlay blue"><p><a class="btn btn-primary btn-xlarge">View More in the Gallery</a></p></div>
+        </div>
       </div>
 
       <div class="row">
-        <h2>Your Imagination is the Only Limit!</h2>
-        <p><b>A few examples of how to get hundreds of crowdsourced designers on your next big project!</b></p>
+        <div class="span12 testimonials background-light-blue">
+          <h2>Smart Entrepreneurs &amp; Businesses Love Our Contests:</h2>
+        </div>
       </div>
 
       <div class="row">
-        <a class="btn btn-success btn-xlarge">Create Your Contest Now!</a>
-        <div class="span5 pull-right">OR <a class="btn btn-link btn-large">Check out How it Works</a></div>
+        <div class="span12">
+          <h2>Your Imagination is the Only Limit!</h2>
+          <p class="sub-heading"><b>A few examples of how to get hundreds of crowdsourced designers on your next big project!</b></p>
+          <div class="row contest-examples">
+            <div class="span10 offset1">
+              <div class="row">
+                <a href="#">
+                  <div class="span2 contest-example">
+                    <div class="row">
+                      <div class="span2 print-icon">
+                        <p>Print Design Contest</p>
+                      </div>
+                    </div>
+                    <div class="row">
+                      <div class="span2 bottom">
+                        <p class="small">from</p>
+                        <p>$365</p>
+                      </div>
+                    </div>
+                  </div>
+                </a>
+
+                <a href="#">
+                  <div class="span2 contest-example">
+                    <div class="row">
+                      <div class="span2 packaging-icon">
+                        <p>Packaging Design Contest</p>
+                      </div>
+                    </div>
+                    <div class="row">
+                      <div class="span2 bottom">
+                        <p class="small">from</p>
+                        <p>$465</p>
+                      </div>
+                    </div>
+                  </div>
+                </a>
+
+                <a href="#">
+                  <div class="span2 contest-example highlight">
+                    <p class="popular">MOST POPULAR</p>
+                    <div class="row">
+                      <div class="span2 logo-icon">
+                        <p>Logo Design Contest</p>
+                      </div>
+                    </div>
+                    <div class="row">
+                      <div class="span2 bottom">
+                        <p class="small">from</p>
+                        <p>$265</p>
+                      </div>
+                    </div>
+                  </div>
+                </a>
+
+                <a href="#">
+                  <div class="span2 contest-example">
+                    <div class="row">
+                      <div class="span2 website-icon">
+                        <p>Website Design Contest</p>
+                      </div>
+                    </div>
+                    <div class="row">
+                      <div class="span2 bottom">
+                        <p class="small">from</p>
+                        <p>$465</p>
+                      </div>
+                    </div>
+                  </div>
+                </a>
+
+                <a href="#">
+                  <div class="span2 contest-example">
+                    <div class="row">
+                      <div class="span2 business-card-icon">
+                        <p>Business Card Design Contest</p>
+                      </div>
+                    </div>
+                    <div class="row">
+                      <div class="span2 bottom">
+                        <p class="small">from</p>
+                        <p>$265</p>
+                      </div>
+                    </div>
+                  </div>
+                </a>
+
+              </div>
+            </div>
+          </div>
+        </div>
       </div>
 
-      <hr>
+      <div class="row">
+        <div class="span12 get-started background-light-blue">
+          <div class="row">
+            <div class="span8 offset4">
+              <a class="btn btn-success btn-xlarge">Create Your Contest Now!</a>
+              <b>OR</b><a class="btn btn-link btn-large">Check out How it Works</a>
+            </div>
+          </div>
+        </div>
+      </div>
 
       <footer>
-        <p>&copy; Company 2012</p>
+        <div class="row">
+          <div class="span12 footer">
+            <div class="row">
+              <div class="span12">
+                <a href="#"><div class="brand pull-left"></div></a>
+                <div class="pull-left">
+                  <a href="#">About</a><a href="#">Help</a><a href="#">Blog</a><a href="#">Jobs</a><a href="#">Press</a>
+                </div>
+                <span class="pull-right social"><a href="#">FACEBOOK</a><a href="#">TWITTER</a></span>
+              </div>
+            </div>
+            <div class="row">
+              <div class="copyright span12">
+                <p>&copy; 2012 HIRETHEWORLD.COM ALL RIGHTS RESERVED.</p>
+              </div>
+            </div>
+          </div>
+        </div>
       </footer>
 
     </div> <!-- /container -->
