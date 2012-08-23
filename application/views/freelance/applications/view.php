@@ -302,5 +302,4 @@
         </div>
     </div>
   </div>
-  <? //$this->load->view('jobs/discussion-board') ?>
 </div>
