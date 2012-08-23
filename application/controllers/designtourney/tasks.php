@@ -679,5 +679,12 @@ class Tasks extends CI_Controller {
     WHERE dt_project_types.category_id != 32");
   }
 
+  /* removes all backfilled contests from seo contest pages and rebackfills to get a better distribution, best to do this locally */
+  public function backfillAllContestPages($verification =  null) 
+  {
+    $this->db->update('seo_contest', array('b1' => NULL, 'b2' => NULL, 'b3' => NULL, 'b4' => NULL, 'b5' => NULL));
+    $this->backfillNewContestPages($verification);
+  }
+
 }
 ?>
