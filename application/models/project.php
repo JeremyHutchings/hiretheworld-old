@@ -3024,6 +3024,9 @@ class Project extends BaseProject
     return $this->numberOfEntries();
   }
 
+  /****************************************************************
+   * BACK-END VALIDATION
+   ****************************************************************/
   public function validateChild()
   {
     $valid = true;
