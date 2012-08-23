@@ -92,3 +92,14 @@ function verifyUserEmail()
     $ci->session->set_userdata('em', $get);
   }
 }
+
+function checkCouponCode()
+{
+  $ci = &get_instance();
+  global $coupon_check;
+
+  if ($coupon_check)
+  {
+    $ci->session->set_usermsg(2, 'Success!  Your coupon code has been activated!  Your discount will be applied at checkout.');
+  }
+}
