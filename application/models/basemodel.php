@@ -733,7 +733,7 @@ class BaseModel extends CI_Model
    */
   protected function getRelatedModel($modelClass, $propertyName)
   {
-    $className = get_class($this);
+    $className = $this->getClass();
     $ci = &get_instance();
 
     // Generate a unique name for this model so that it could coexist with other models of the same class within CI scope
@@ -971,7 +971,7 @@ class BaseModel extends CI_Model
    */
   public function subscriptionIdentifyClass($messageType, $options = null)
   {
-    return get_class($this);
+    return $this->getClass();
   }
 
   /**
@@ -997,7 +997,7 @@ class BaseModel extends CI_Model
    */
   public function logMessageList($messageType, $lastProcessed = null, $options = null)
   {
-    $objType = SystemLog::getObjectType(get_class($this));
+    $objType = SystemLog::getObjectType($this->getClass());
     return SystemLog::getMatchingObjectMessages($objType, $messageType, $lastProcessed);
   }
 
@@ -1051,7 +1051,7 @@ class BaseModel extends CI_Model
 
     // the class of the object calling the function
     // - should not be 'BaseModel'
-    $objClass = get_class($this);
+    $objClass = $this->getClass();
 
     // need the activity log class only (not a model)
     $ci = &get_instance();
@@ -1097,7 +1097,7 @@ class BaseModel extends CI_Model
 
     // the class of the object calling the function
     // - should not be 'BaseModel'
-    $objClass = get_class($this);
+    $objClass = $this->getClass();
 
     // need the activity log class only (not a model)
     $ci = &get_instance();
@@ -1138,7 +1138,7 @@ class BaseModel extends CI_Model
 
     // the class of the object calling the function
     // - should not be 'BaseModel'
-    $objClass = get_class($this);
+    $objClass = $this->getClass();
 
     // need the activity log class only (not a model)
     $ci = &get_instance();
@@ -1359,6 +1359,14 @@ class BaseModel extends CI_Model
     }
 
     return ($compactTrace) ? join($compactTrace, $trace) : $trace;
+  }
+
+  /**
+  * Return the class of this object
+  */
+  public function getClass()
+  {
+    return get_class( $this );
   }
 
 }
