@@ -1504,14 +1504,22 @@ class Assignment extends BaseProject
   {
     $ci = &get_instance();
 
-    if( $user_type == 'client' )
-      $user_id = $this->job()->owner()->id;
-    else
-      $user_id = $this->provider_id;
-    foreach($ratings as $key=>$value)
+    switch ($user_type)
     {
-      $ci->db->insert( 'site_ratings', array( 'source_id'=>$this->id, 'rating_id'=>$key, 'user_id'=>$user_id, 'value'=>$value, 'date'=>dbtime(), 'site'=>config_item('sites')->freelance ) );
+      case 'client' :
+        $user_id = $this->job()->owner()->id;
+        break;
+      case 'provider' :
+        $user_id = $this->provider_id;
+        break;
+      default :
+        return;
     }
+
+    $ci = &get_instance();
+    $ci->load->model_only('Rating');
+
+    Rating::rateSite($user_id, $this, $ratings);
   }
 
   /**

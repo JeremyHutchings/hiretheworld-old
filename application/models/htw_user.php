@@ -2030,11 +2030,12 @@ class HTW_User extends BaseModel
     $index = '_rated_'.$type.'_'.$this->id.'_'.$object->id.'_'.$site;
     if( !isset($this->_custom_vars[$index]) )
     {
+      $ci = &get_instance();
+      $ci->load->model_only('rating');
+
       if( $type == 'user' )
       {
-        $ci = &get_instance();
-        $ci->load->model('rating', 'rating', true);
-        $this->$index = $ci->rating->rated($this->id, $object, $site);
+        $this->$index = Rating::rated($this->id, $object, $site);
       }
       elseif( $type == 'site' )
       {
@@ -2045,9 +2046,7 @@ class HTW_User extends BaseModel
           $this->$index = $ci->db->from('site_ratings')->where( array('source_id'=>$projectWinner->id, 'site' => Rating::$_SITES['designtourney'], 'user_id'=>$this->id) )->get()->num_rows() > 0;
           break;
         case 'Project':
-          $ci = &get_instance();
-          $ci->load->model('rating', 'rating', true);
-          $this->$index = $ci->rating->rated($this->id, $object);
+          $this->$index = Rating::rated($this->id, $object);
           break;
         }
       }
@@ -2457,6 +2456,7 @@ class HTW_User extends BaseModel
   public function getPageDescription()
   {
     $ci = &get_instance();
+
     $skill = $ci->load->model_temp('skill', true);
     $job = $ci->load->model_temp('job', true);
     $skills = array(); //Init. of skills array for printing at the end

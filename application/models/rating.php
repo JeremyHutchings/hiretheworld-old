@@ -36,9 +36,13 @@ class Rating extends BaseModel
    *
    * @return array : stdClass (ratings)
    */
-  public function provider()
+  public static function provider()
   {
-    return get_instance()->db->where('type', self::$_TYPES['provider'])->get($this->_table)->result();
+    $self = self::self(__CLASS__);
+    return self::scache(__METHOD__, function() use ($self)
+    {
+      return get_instance()->db->where('type', $self::$_TYPES['provider'])->get($self->_table)->result();
+    }, func_get_args());
   }
 
   /**
@@ -46,9 +50,13 @@ class Rating extends BaseModel
    *
    * @return array : stdClass (ratings)
    */
-  public function client()
+  public static function client()
   {
-    return get_instance()->db->where('type', self::$_TYPES['client'])->get($this->_table)->result();
+    $self = self::self(__CLASS__);
+    return self::scache(__METHOD__, function() use ($self)
+    {
+      return get_instance()->db->where('type', $self::$_TYPES['client'])->get($self->_table)->result();
+    }, func_get_args());
   }
 
   /**
@@ -56,9 +64,44 @@ class Rating extends BaseModel
    *
    * @return array : stdClass (ratings)
    */
-  public function site()
+  public static function site()
   {
-    return get_instance()->db->where('type', self::$_TYPES['site'])->get($this->_table)->result();
+    $self = self::self(__CLASS__);
+    return self::scache(__METHOD__, function() use ($self)
+    {
+      return get_instance()->db->where('type', $self::$_TYPES['site'])->get($self->_table)->result();
+    }, func_get_args());
+  }
+
+  /**
+   * get site from source
+   *
+   * If $site is specified, return $site directly, else try to extract
+   * the site id from $source.
+   *
+   * @param object
+   * @return integer
+   */
+  protected static function siteFromSource($source, $site = null)
+  {
+    $site = (isset(self::$_SITES[$site])) ? self::$_SITES[$site] : $site;
+    if ((!empty($site)) || (!is_object($source)))
+    {
+      return $site;
+    }
+
+    switch (get_class($source))
+    {
+      case 'Job':
+      case 'Assignment':
+        return self::$_SITES['freelance'];
+      case 'Project':
+      case 'Entry':
+      case 'ProjectWinner':
+        return self::$_SITES['designtourney'];
+    }
+
+    return $site;
   }
 
   /**
@@ -81,23 +124,7 @@ class Rating extends BaseModel
     $sourceId = (is_object($source)) ? $source->id : $source;
     $projectId = (is_object($project)) ? $project->id : $project;
 
-    $site = (isset(self::$_SITES[$site])) ? self::$_SITES[$site] : $site;
-
-    if (!$site && is_object($source))
-    {
-      switch( $source->getClass() )
-      {
-        case 'Job':
-        case 'Assignment':
-          $site = self::$_SITES['freelance'];
-          break;
-        case 'Project':
-        case 'Entry':
-        case 'ProjectWinner':
-          $site = self::$_SITES['designtourney'];
-          break;
-      }
-    }
+    $site = self::siteFromSource($source, $site);
 
     // enforce !empty($site) if !empty($source)
     if ((!empty($source)) && empty($site))
@@ -157,7 +184,11 @@ class Rating extends BaseModel
    */
   public static function providerRatings($user)
   {
-    return self::average(false, $user, 'pr');
+    $self = self::self(__CLASS__);
+    return self::scache(__METHOD__, function($user) use ($self)
+    {
+      return $self::average(false, $user, 'pr');
+    }, func_get_args());
   }
 
   /**
@@ -169,7 +200,11 @@ class Rating extends BaseModel
    */
   public static function providerAverage($user)
   {
-    return self::average(true, $user, 'pr');
+    $self = self::self(__CLASS__);
+    return self::scache(__METHOD__, function($user) use ($self)
+    {
+      return $self::average(true, $user, 'pr');
+    }, func_get_args());
   }
 
   /**
@@ -181,7 +216,11 @@ class Rating extends BaseModel
    */
   public static function clientRatings($user)
   {
-    return self::average(false, $user, 'cl');
+    $self = self::self(__CLASS__);
+    return self::scache(__METHOD__, function($user) use ($self)
+    {
+      return $self::average(false, $user, 'cl');
+    }, func_get_args());
   }
 
   /**
@@ -193,7 +232,11 @@ class Rating extends BaseModel
    */
   public static function clientAverage($user)
   {
-    return self::average(true, $user, 'cl');
+    $self = self::self(__CLASS__);
+    return self::scache(__METHOD__, function($user) use ($self)
+    {
+      return $self::average(true, $user, 'cl');
+    }, func_get_args());
   }
 
   /**
@@ -205,8 +248,13 @@ class Rating extends BaseModel
    */
   public static function overallAverage($user)
   {
-    return self::average(false, $user);
+    $self = self::self(__CLASS__);
+    return self::scache(__METHOD__, function($user) use ($self)
+    {
+      return $self::average(false, $user);
+    }, func_get_args());
   }
+
   /**
    * returns detailed ratings for the user
    *
@@ -216,7 +264,11 @@ class Rating extends BaseModel
    */
   public static function overallRatings($user)
   {
-    return self::average(false, $user);
+    $self = self::self(__CLASS__);
+    return self::scache(__METHOD__, function($user) use ($self)
+    {
+      return $self::average(false, $user);
+    }, func_get_args());
   }
 
   /**
@@ -276,7 +328,11 @@ class Rating extends BaseModel
    */
   public static function ratings($user, $source)
   {
-    return self::average(false, $user, null, $source, 0, null, false);
+    $self = self::self(__CLASS__);
+    return self::scache(__METHOD__, function($user, $source) use ($self)
+    {
+      return $self::average(false, $user, null, $source, 0, null, false);
+    }, func_get_args());
   }
 
   /**
@@ -289,57 +345,68 @@ class Rating extends BaseModel
    */
   public static function score($user, $source, $project = null, $grouped = true)
   {
-    return self::average($grouped, $user, null, $source, $project);
+    $self = self::self(__CLASS__);
+    return self::scache(__METHOD__, function($user, $source, $project = null, $grouped = true) use ($self)
+    {
+      return $self::average($grouped, $user, null, $source, $project);
+    }, func_get_args());
   }
 
   /**
    * adds a rating's data for a provider into the provider_ratings table
    *
-   * @param object $rating
+   * @param integer $user_id
+   * @param object $source
+   * @param array $ratings
    */
-  public function rateProvider($user_id, $source_id, $site, $ratings)
+  public static function rateProvider($user_id, $source, $ratings)
   {
     $ci = &get_instance();
+    $site = self::siteFromSource($source);
 
-    $res = $ci->db->get_where('provider_ratings', array('source_id'=>$source_id, 'site'=>$site));
+    $res = $ci->db->get_where('provider_ratings', array('source_id'=>$source->id, 'site'=>$site));
     $resarray = $res->result();
 
     if (empty($resarray))
     {
       foreach($ratings as $key=>$value)
-        $ci->db->insert( 'provider_ratings', array( 'source_id'=>$source_id, 'rating_id'=>$key, 'value'=>$value, 'date'=>dbtime(), 'site'=>$site ) );
+        $ci->db->insert( 'provider_ratings', array( 'source_id'=>$source->id, 'rating_id'=>$key, 'value'=>$value, 'date'=>dbtime(), 'site'=>$site ) );
     }
- }
+  }
 
   /**
    * adds a rating's data for a client into the client_ratings table
    *
-   * @param object $rating
+   * @param integer $user_id
+   * @param object $source
+   * @param array $ratings
    */
-  public function rateClient($user_id, $source_id, $site, $ratings)
+  public static function rateClient($user_id, $source, $ratings)
   {
     $ci = &get_instance();
+    $site = self::siteFromSource($source);
 
-    $res = $ci->db->get_where('client_ratings', array('source_id'=>$source_id, 'site'=>$site));
+    $res = $ci->db->get_where('client_ratings', array('source_id'=>$source->id, 'site'=>$site));
     $resarray = $res->result();
 
     if (empty($resarray))
     {
       foreach($ratings as $key=>$value)
-        $ci->db->insert( 'client_ratings', array( 'source_id'=>$source_id, 'rating_id'=>$key, 'value'=>$value, 'date'=>dbtime(), 'site'=>$site ) );
+        $ci->db->insert( 'client_ratings', array( 'source_id'=>$source->id, 'rating_id'=>$key, 'value'=>$value, 'date'=>dbtime(), 'site'=>$site ) );
     }
   }
 
   /**
    * adds a rating's data for a site into the corresponding table
    *
+   * @param integer $user_id
    * @param object $source
    * @param array $ratings
-   * @param integer $site
    */
-  function rateSite($user_id, $source, $site, $ratings)
+  public static function rateSite($user_id, $source, $ratings)
   {
     $ci = &get_instance();
+    $site = self::siteFromSource($source);
 
     foreach($ratings as $key=>$value)
     {
@@ -352,7 +419,11 @@ class Rating extends BaseModel
    */
   public static function numberOfReviews($user)
   {
-    return get_instance()->db->select('count( distinct project_id ) as cnt')->from('summary_rating')->where('user_id', $user->id)->get()->row()->cnt;
+    $self = self::self(__CLASS__);
+    return self::scache(__METHOD__, function($user) use ($self)
+    {
+      return get_instance()->db->select('count( distinct project_id ) as cnt')->from('summary_rating')->where('user_id', $user->id)->get()->row()->cnt;
+    }, func_get_args());
   }
 
   public function validateChild()
