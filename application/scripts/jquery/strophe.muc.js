@@ -81,10 +81,15 @@ Strophe.addConnectionPlugin('muc', {
             }
           }
         }
-        for (id in handlers) {
-          handler = handlers[id];
-          if (!handler(stanza, room)) {
-            delete handlers[id];
+        for (id in handlers) 
+        {
+          try {
+            handler = handlers[id];
+            if (!handler(stanza, room)) {
+              delete handlers[id];
+            }
+          } catch(e) {
+            // Prevent us from being removed from the handlers list if any of our handlers throw an error
           }
         }
         return true;
