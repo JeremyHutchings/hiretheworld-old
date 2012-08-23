@@ -297,7 +297,7 @@ class Users extends CI_Controller {
     $filter->global_status_mask = userfilter::getStatusGroup('OPEN');
     $filter->save();
 
-    $objectClass = get_class( $filter );
+    $objectClass = $filter->getClass();
     $messageType = 50004; // This is for a new open system project
 
     // Subscribe to the filter we just created

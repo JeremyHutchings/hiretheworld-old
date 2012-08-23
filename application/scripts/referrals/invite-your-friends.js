@@ -130,6 +130,11 @@ function processEmails(input) {
 }
 
 $(function () {
+
+  $(".collapse").collapse({
+    toggle: false
+  });
+
   //the login function for aol/plaxo
   var login = function () {
       var user = $(this).children('form').children('input[type="text"]').val(),
@@ -362,5 +367,44 @@ $(function () {
     window.open('http://twitter.com/share?via=hiretheworld&url='+encodeURIComponent($('#short-link').val())+'&text='+encodeURIComponent('I\'m on HiretheWorld, and you should be too!'), "Share", 'height=500,width=900,location=no,scrollbars=no,menubar=no,resizable=no,status=no,toolbar=no');
     var param = { 'href' : encodeURIComponent($('#referral_link').val()), 'state' : 'on'};
     captureClicks(param, 'tw');
+  });
+
+// Selecting the type of ad banner. 
+
+  $('#ec-choose').click(function (ev){
+    ev.preventDefault();
+    ev.stopPropagation();
+    $('#line').show();
+    $('#empl-project').hide();
+    $('#freelance').hide();
+    $('#empl-contest').fadeIn('slow');
+  });
+
+  $('#ep-choose').click(function (ev){
+    ev.preventDefault();
+    ev.stopPropagation();
+    $('#line').show();
+    $('#empl-contest').hide();
+    $('#freelance').hide();
+    $('#empl-project').fadeIn('slow');
+  });
+
+  $('#fl-choose').click(function (ev){
+    ev.preventDefault();
+    ev.stopPropagation();
+    $('#line').show();
+    $('#empl-project').hide();
+    $('#empl-contest').hide();
+    $('#freelance').fadeIn('slow');
+  });
+
+  $('#title-1').click(function (ev){
+    if ($('#pgraph-1').hasClass('in'))
+    {
+      $('#line').hide('slow');
+      $('#empl-project').hide('slow');
+      $('#empl-contest').hide('slow');
+      $('#freelance').hide('slow');
+    }
   });
 });

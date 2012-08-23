@@ -344,7 +344,7 @@ class Subscription extends BaseModel
   {
     // make sure that $obj is a supported class first
     $gblType = SystemLog::getGlobalType($obj->logGetGlobalClass());
-    $objType = SystemLog::getObjectType(get_class($obj));
+    $objType = SystemLog::getObjectType($obj->getClass());
     if (($gblType === false) && ($objType === false))
     {
       return false;

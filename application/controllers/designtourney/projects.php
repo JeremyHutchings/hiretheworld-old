@@ -278,6 +278,14 @@ class Projects extends CI_Controller {
 
         $data['step'] = 2;
       }
+
+      if ( $this->input->cookie('coupon') )
+      {
+        $this->load->model('promocode', 'promoCode', true);
+        $this->promoCode->readByCode($this->input->cookie('coupon'));
+        $this->promoCode->register($this->auth_user, config_item('sites')->designtourney, $this->project);
+        $this->input->set_cookie('coupon', '0', '1');
+      }
     }
     elseif ($this->project->exists())
     {
@@ -1858,11 +1866,11 @@ class Projects extends CI_Controller {
         $data['commentObject'] = $this->comment;
 
         if( $this->auth_user->owns($this->project) )
-          $data['provider_ratings'] = $this->rating->provider();
+          $data['provider_ratings'] = Rating::provider();
         elseif( $this->auth_user->wins($this->project) )
-          $data['client_ratings'] = $this->rating->client();
+          $data['client_ratings'] = Rating::client();
 
-        $data['site_ratings'] = $this->rating->site();
+        $data['site_ratings'] = Rating::site();
         $data['project'] = $this->project;
         $data['winners'] = $this->project->winners();
         $data['fileObj'] = $this->file;
@@ -1977,11 +1985,11 @@ class Projects extends CI_Controller {
     {
       $this->load->model('rating', 'rating', true);
       if( $provider_rating = $this->input->post('provider_rating') )
-        $this->rating->rateProvider($this->projectWinner->entry()->designer_id, $this->projectWinner->id, $this->config->item('sites')->designtourney, $provider_rating);
+        Rating::rateProvider($this->projectWinner->entry()->designer_id, $this->projectWinner, $provider_rating);
       elseif( $client_rating = $this->input->post('client_rating') )
-        $this->rating->rateClient($this->projectWinner->project()->owner_id, $this->projectWinner->id, $this->config->item('sites')->designtourney, $client_rating );
+        Rating::rateClient($this->projectWinner->project()->owner_id, $this->projectWinner, $client_rating );
       if( $site_rating = $this->input->post('site_rating') )
-        $this->rating->rateSite($this->auth_user->id, $this->projectWinner, $this->config->item('sites')->designtourney, $site_rating);
+        Rating::rateSite($this->auth_user->id, $this->projectWinner, $site_rating);
 
       $this->load->model('comment', 'comment', true);
       if( trim( $this->input->post('comments_for_provider') ) != '' )
@@ -2598,7 +2606,7 @@ class Projects extends CI_Controller {
       case 'p2p-step-2':
         // Called during P2P newProject(), on step 2
         return '
-          <!-- Google Code for Path to Payment: Step 2 Conversion Page -->
+          <!-- Google Code for "Path to Payment: Step 2" Conversion Page -->
           <script type="text/javascript">
           /* <![CDATA[ */
           var google_conversion_id = 1025899625;
@@ -2634,7 +2642,7 @@ class Projects extends CI_Controller {
           $this->load->helper('cookie');
           expire_conversion_cookie( $this->project );
           return '
-            <!-- Google Code for Purchase Conversion Page -->
+            <!-- Google Code for "Purchase" Conversion Page -->
             <script type="text/javascript">
             /* <![CDATA[ */
             var google_conversion_id = 1025899625;
@@ -2642,7 +2650,7 @@ class Projects extends CI_Controller {
             var google_conversion_format = "3";
             var google_conversion_color = "ffffff";
             var google_conversion_label = "TNebCInEsgEQ6fiX6QM";
-            var google_conversion_value = 0;
+            var google_conversion_value = '.$this->project->fees().';
             /* ]]> */
             </script>
             <script type="text/javascript" src="_https://www.googleadservices.com/pagead/conversion.js">

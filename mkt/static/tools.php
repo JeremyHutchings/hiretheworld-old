@@ -7,7 +7,7 @@
   <head>
   <?
     $page_title = 'Tools';
-    $page_description = 'HiretheWorld Outsourcing Tools: Virtual Office, your automatic billing and management tool for hourly work.';
+    $page_description = 'HiretheWorld Outsourcing Tools: Virtual Design Studio, your automatic billing and management tool for hourly work.';
     $current = 'tools';
     include('mkt/static/includes/common-meta-tags.php');
   ?>
@@ -44,7 +44,7 @@
         </div>
         <div class="span-24 frame border virtual-office">
           <div class="span-24 top">
-            <h2>Virtual Office</h2>
+            <h2>Virtual Design Studio</h2>
             <p>Your automatic billing tool<br/>for hourly work.</p>
             <a href="https://s3.amazonaws.com/htw/static/virtual_design_studio.msi" class="action medium multi-click">Download Now<b><p class="small">For Windows</p></a>
             <p class="also-available">Also available for <a href="https://s3.amazonaws.com/htw/static/virtual_design_studio.tar.gz">Linux</a> and <a href="https://s3.amazonaws.com/htw/static/virtual_design_studio.dmg">Mac OS X</a>
@@ -53,11 +53,11 @@
           <div class="span-24 vo-details">
             <div class="span-6 auto">
               <h3>AutoBilling</h3>
-              <p>Employers are billed weekly for the hours you recorded in the Virtual Office. No more uncertainty about when you'll be paid.</p>
+              <p>Employers are billed weekly for the hours you recorded in the Virtual Design Studio. No more uncertainty about when you'll be paid.</p>
             </div>
             <div class="span-6 guaranteed">
               <h3>Guaranteed Payment</h3>
-              <p>Payment is guaranteed for hours recorded in the Virtual Office so you can work with confidence.</p>
+              <p>Payment is guaranteed for hours recorded in the Virtual Design Studio so you can work with confidence.</p>
             </div>
             <div class="span-6 relationship last">
               <h3>Stronger Employer Relationships</h3>
