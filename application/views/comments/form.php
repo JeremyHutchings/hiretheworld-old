@@ -15,7 +15,7 @@
   <div class="fileinputs">
     <div id="file" class="span-6">
       <span class = "freelancer-attachment icon-attachment span-3 last">
-        <span class = "bold">Attachment</span> <span class="hint">(Max 50MB)</span>
+        <span class = "bold">Attachment</span> <span class="hint">(Max 20MB)</span>
       </span>
       <input name = "attachment[]" type="file" class="file" />
     </div>
