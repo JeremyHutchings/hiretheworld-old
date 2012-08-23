@@ -657,7 +657,7 @@
 
     </div>
 
-  <? if( (count($pr_contests) > 0 or count($pr_jobs) > 0 or count($pr_applications) > 0 or $this->auth_user->hasRole('provider')) || !(($this->auth_user->countEmailInvites() == 0) && ($this->auth_user->countReferrals() == 0) && ($totals['total'] == 0)) ): ?>
+  <? if( (count($pr_contests) > 0 or count($pr_jobs) > 0 or count($pr_applications) > 0 or $this->auth_user->hasRole('provider')) ): ?>
 
   <div class="span-5 last widgets">
     <? $this->load->view('announcements/announcement-widget') ?>
