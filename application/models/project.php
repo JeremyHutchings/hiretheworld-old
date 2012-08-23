@@ -2767,109 +2767,6 @@ class Project extends BaseProject
     return $this->_custom_vars[$index];
   }
 
-  /**
-   * See superclass documentation.
-   *
-   * @return int
-   */
-  public function project_get_global_status()
-  {
-    $ci = &get_instance();
-    $ci->load->model_only('SystemProject');
-
-    if (is_null($this->start_date))
-    {
-      return SystemProject::$_GLOBAL_STATUS['draft'];
-    }
-
-    switch ((int)$this->status)
-    {
-      case self::$_STATUS['Draft'] : return SystemProject::$_GLOBAL_STATUS['draft'];
-      case self::$_STATUS['Open'] : return SystemProject::$_GLOBAL_STATUS['open'];
-      case self::$_STATUS['Wrap Up'] : return SystemProject::$_GLOBAL_STATUS['close'];
-      case self::$_STATUS['Complete'] : return SystemProject::$_GLOBAL_STATUS['archive'];
-      case self::$_STATUS['Refund'] : return SystemProject::$_GLOBAL_STATUS['unset'];
-      case self::$_STATUS['Moderation'] : return SystemProject::$_GLOBAL_STATUS['draft'];
-      default: return SystemProject::$_GLOBAL_STATUS['unset'];
-    }
-
-  }
-
-  /**
-   * See superclass documentation.
-   *
-   * @return int
-   */
-  public function project_get_subcategory_id()
-  {
-    return $this->project_type_id;
-  }
-
-  /**
-   * See superclass documentation.
-   *
-   * @return int
-   */
-  public function project_get_type()
-  {
-    // map contest types to config.site ids
-    switch ($this->getContestType())
-    {
-      case 8:
-        return $this->_project_type = $this->config->item('sites')->idea_contests;
-      default:
-        return $this->_project_type = $this->config->item('sites')->designtourney;
-    }
-
-  }
-
-  /**
-   * See superclass documentation.
-   *
-   * @return date
-   */
-  public function project_get_date()
-  {
-    switch ($this->status)
-    {
-      case 1:
-        return $this->start_date;
-      default:
-        return $this->end_date();
-    }
-
-  }
-
-  /**
-   * See superclass documentation.
-   *
-   * @return int
-   */
-  public function project_get_amount()
-  {
-    return $this->prize(1)->amount;
-  }
-
-  /**
-   * See superclass documentation.
-   *
-   * @return int
-   */
-  public function project_get_total()
-  {
-    return $this->combinedPrizeAmounts();
-  }
-
-  /**
-   * See superclass documentation.
-   *
-   * @return int
-   */
-  public function project_get_entries()
-  {
-    return $this->numberOfEntries();
-  }
-
   public function has( $code )
   {
     return parent::has( $code, config_item('sites')->designtourney );
@@ -2892,43 +2789,6 @@ class Project extends BaseProject
 
     $id = (is_null($id)) ? $this->budget_type_id : $id;
     return $ci->db->select('name')->from('budget_types')->where('id', $id)->get()->row();
-  }
-
-  /**
-   * See superclass documentation.
-   *
-   * @return int
-   */
-  public function project_get_visible()
-  {
-    // if an owner url page redirect exists, then we should not show the
-    // contest in browse
-    if (!empty($this->owner_url_page_redirect))
-    {
-      return 0;
-    }
-
-    return parent::project_get_visible();
-  }
-
-  /**
-   * Set the project featured status to true if the budget type is Pro
-   *
-   * @return bool
-   */
-  public function project_get_featured()
-  {
-    return $this->getBudgetNameFromID()->name == 'Pro';
-  }
-
-  /**
-   * Set the project highlight status to true if the budget type is Pro
-   *
-   * @return bool
-   */
-  public function project_get_display()
-  {
-    return $this->getBudgetNameFromID()->name == 'Pro';
   }
 
  /**
@@ -3018,6 +2878,150 @@ class Project extends BaseProject
     $row = $ci->db->where('project_id', $this->id)->where('deleted', 0)->where('withdrawn', 0)->order_by('rating', 'desc')->limit(1)->get('dt_entries')->row();
     $entry->load( $row );
     return $entry;
+  }
+
+  /****************************************************************
+   * BaseProject FUNCTIONALITY
+   ****************************************************************/
+
+  /**
+   * See superclass documentation.
+   *
+   * @return int
+   */
+  public function project_get_subcategory_id()
+  {
+    return $this->project_type_id;
+  }
+
+  /**
+   * See superclass documentation.
+   *
+   * @return int
+   */
+  public function project_get_type()
+  {
+    // map contest types to config.site ids
+    switch ($this->getContestType())
+    {
+      case 8:
+        return $this->_project_type = $this->config->item('sites')->idea_contests;
+      default:
+        return $this->_project_type = $this->config->item('sites')->designtourney;
+    }
+
+  }
+
+  /**
+   * See superclass documentation.
+   *
+   * @return int
+   */
+  public function project_get_visible()
+  {
+    // if an owner url page redirect exists, then we should not show the
+    // contest in browse
+    if (!empty($this->owner_url_page_redirect))
+    {
+      return 0;
+    }
+
+    return parent::project_get_visible();
+  }
+
+  /**
+   * Set the project featured status to true if the budget type is Pro
+   *
+   * @return bool
+   */
+  public function project_get_featured()
+  {
+    return $this->getBudgetNameFromID()->name == 'Pro';
+  }
+
+  /**
+   * Set the project highlight status to true if the budget type is Pro
+   *
+   * @return bool
+   */
+  public function project_get_display()
+  {
+    return $this->getBudgetNameFromID()->name == 'Pro';
+  }
+
+  /**
+   * See superclass documentation.
+   *
+   * @return int
+   */
+  public function project_get_global_status()
+  {
+    $ci = &get_instance();
+    $ci->load->model_only('SystemProject');
+
+    if (is_null($this->start_date))
+    {
+      return SystemProject::$_GLOBAL_STATUS['draft'];
+    }
+
+    switch ((int)$this->status)
+    {
+      case self::$_STATUS['Draft'] : return SystemProject::$_GLOBAL_STATUS['draft'];
+      case self::$_STATUS['Open'] : return SystemProject::$_GLOBAL_STATUS['open'];
+      case self::$_STATUS['Wrap Up'] : return SystemProject::$_GLOBAL_STATUS['close'];
+      case self::$_STATUS['Complete'] : return SystemProject::$_GLOBAL_STATUS['archive'];
+      case self::$_STATUS['Refund'] : return SystemProject::$_GLOBAL_STATUS['unset'];
+      case self::$_STATUS['Moderation'] : return SystemProject::$_GLOBAL_STATUS['draft'];
+      default: return SystemProject::$_GLOBAL_STATUS['unset'];
+    }
+
+  }
+
+  /**
+   * See superclass documentation.
+   *
+   * @return date
+   */
+  public function project_get_date()
+  {
+    switch ($this->status)
+    {
+      case 1:
+        return $this->start_date;
+      default:
+        return $this->end_date();
+    }
+
+  }
+
+  /**
+   * See superclass documentation.
+   *
+   * @return int
+   */
+  public function project_get_amount()
+  {
+    return $this->prize(1)->amount;
+  }
+
+  /**
+   * See superclass documentation.
+   *
+   * @return int
+   */
+  public function project_get_total()
+  {
+    return $this->combinedPrizeAmounts();
+  }
+
+  /**
+   * See superclass documentation.
+   *
+   * @return int
+   */
+  public function project_get_entries()
+  {
+    return $this->numberOfEntries();
   }
 
   public function validateChild()
