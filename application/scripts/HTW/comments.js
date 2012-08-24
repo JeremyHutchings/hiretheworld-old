@@ -121,7 +121,7 @@ function receiveMessageHandler(message)
     if(comments.length != 0)
     {
       // Freelance (interview/workroom)
-      if($('#current_sorter').length > 0 && $('#current_sorter').val() == 'asc')
+      if($('#current_sorter').length > 0 && $('#current_sorter').val() == 'desc')
       {
         commentDiv = $(commentDiv).prependTo(comments.find('.comment-thread')); 
       }
@@ -132,7 +132,11 @@ function receiveMessageHandler(message)
 
       comments.find('.comment-thread').children('b').remove();
       comments.siblings('.interview').find('.message-box').slideDown();
-      comments.find('.comment-thread').scrollToEnd();
+      try 
+      {
+        comments.find('.comment-thread').scrollToEnd();
+      }
+      catch(e) {}
     }
 
     linkReplace(commentDiv);
@@ -333,7 +337,7 @@ $(function()
       return;
     }
 
-    if(uploadFile && typeof FileReader != "undefined")
+    if(uploadFile && typeof FileReader == "undefined")
     {
       // AJAXSubmit fallback
       if( AJAXInProgress ) return;
@@ -429,7 +433,7 @@ $(function()
   });
 
   // File Upload Delete
-  $('.comment img.delete-icon').live('click',function(ev)
+  $('.message-box img.delete-icon').live('click',function(ev)
   {
     $(this).parent().remove();
   });
