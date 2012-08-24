@@ -578,11 +578,6 @@ class DT_User extends HTW_User {
     $ci->db->delete('dt_projects_watchers', array('project_id'=>$project->id, 'designer_id'=>$this->id));
   }
 
-  public function rated($object, $type = 'user', $site = 'designtourney')
-  {
-    return parent::rated($object, $type, $site);
-  }
-
   /**
    * this is now called in both design contests and idea contests, it will return the number of entries for a specific project,
    * the daily flag set to true will restrict it so it counts entries since the beginning of the day
