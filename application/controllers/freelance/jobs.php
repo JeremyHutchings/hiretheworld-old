@@ -1345,7 +1345,7 @@ class Jobs extends CI_Controller {
           $message = '#jobs ' . $this->job->terms() . ' ' . $this->job->title .' '. $this->bitly->shorten(createFreelanceJobURL($this->job)) .' '. '#' . preg_replace('/[^a-z0-9]/i', '', $this->job->category()->name);
         }
 
-        tweet('projects', $message);
+        tweet('design', $message);
       }
 
       $this->job->approve();
