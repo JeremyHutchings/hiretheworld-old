@@ -39,6 +39,7 @@ class Regenerate_BP extends CI_Controller
     // bp_online is optimized to only consider the last 24 hours of
     // session_length.  The sub-select exists to let mysql create a
     // smaller temporary table using the index on 'modified'.
+    // ** This is a MEMORY table! **
     $this->createTable('bp_online', '
       SELECT
         t.user_id,
@@ -52,7 +53,7 @@ class Regenerate_BP extends CI_Controller
       ) AS t
 
       GROUP BY t.user_id;
-    ', 'PRIMARY KEY (user_id)');
+    ', 'PRIMARY KEY (user_id)', 'MEMORY');
 
     // bulk rename temporary tables into real tables
     if (!$this->bulkRename())
@@ -2677,11 +2678,12 @@ class Regenerate_BP extends CI_Controller
    * @param string
    * @return boolean
    */
-  protected function createTable($name, $sql, $options = null)
+  protected function createTable($name, $sql, $options = null, $engine = null)
   {
     $name = trim($name);
     $sql = trim($sql);
     $options = trim($options);
+    $engine = (empty($engine)) ? 'MyISAM' : trim($engine);
 
     $sql = preg_replace('/([^;])\s*$/', '$1;', $sql);
     $sql = preg_replace('/(\s)(bp_\w)/', '$1tmp_$2', $sql);
@@ -2694,7 +2696,7 @@ class Regenerate_BP extends CI_Controller
     $buf = '';
     $buf .= "CREATE TABLE tmp_{$name}";
     $buf .= (empty($options)) ? ' ' : "({$options})";
-    $buf .= "ENGINE=MyISAM";
+    $buf .= "ENGINE=$engine";
     $buf .= ' ';
     $buf .= $sql;
 

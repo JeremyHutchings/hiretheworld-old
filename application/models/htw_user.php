@@ -1636,6 +1636,8 @@ class HTW_User extends BaseModel
    */
   public function credits($start_date, $end_date, $limit = null, $funded = null, $include_promo_credits = true)
   {
+    $ci = &get_instance();
+
     $start_date .=' 00:00:00';
     $end_date .=' 23:59:59';
     $index = '_credits_'.$this->id.'_'.$start_date.'_'.$end_date.'_'.$limit.'_'.$funded.'_'.$include_promo_credits;
@@ -3177,6 +3179,8 @@ class HTW_User extends BaseModel
    */
   public function changePrivacy($private)
   {
+    if( empty($private) )
+      $private = 0;
     $this->private = $private;
     $this->save();
   }
@@ -3186,6 +3190,8 @@ class HTW_User extends BaseModel
    */
   public function changeShowName($show_name)
   {
+    if( empty($show_name) )
+      $show_name = 0;
     $this->show_name = $show_name;
     $this->save();
   }
