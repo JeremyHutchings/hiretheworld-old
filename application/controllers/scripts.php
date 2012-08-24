@@ -13,13 +13,15 @@ class Scripts extends CI_Controller {
   {
     parent::__construct();
     $this->config->setSite('hiretheworld');
+
+    $this->load->helper('script_auth');
+    script_auth();
+
     ini_set('memory_limit', '512M');
   }
 
   function createEntryThumb($entryId, $pass = null)
   {
-    if( $pass !== '6810006839' )
-      return;
     $this->load->model('entry');
     $this->load->library('s3');
     $this->load->helper('s3_auth');
@@ -31,8 +33,6 @@ class Scripts extends CI_Controller {
 
   function saveJob($jobId, $pass = null)
   {
-    if( $pass !== '6810006839' )
-      return;
     $this->load->model('job');
     $this->job->read($jobId);
     $this->job->save();
@@ -40,8 +40,6 @@ class Scripts extends CI_Controller {
 
   function saveContest($contestId, $pass = null)
   {
-    if( $pass !== '6810006839' )
-      return;
     $this->load->model('project');
     $this->project->read($contestId);
     $this->project->save();
@@ -52,9 +50,6 @@ class Scripts extends CI_Controller {
 
   function generateWorkDiary($assignment_id, $entries, $pass=null)
   {
-    if( $pass !== '6810006839' )
-      return;
-
     $workdiary = $this->load->model_temp('workdiary');
     $lorem = 'Lorem ipsum dolor sit amet, consectetur adipiscing elit. Vivamus molestie lacinia libero. Aenean sit amet erat et nulla elementum lobortis. Aliquam viverra porta egestas. Maecenas ullamcorper, libero eu molestie porta, urna erat ultrices turpis, id faucibus metus magna ac sapien. Curabitur commodo magna sapien, egestas consequat erat. Quisque dapibus urna vitae est vehicula tincidunt. Sed facilisis ullamcorper consectetur. Ut vehicula ullamcorper lectus, vitae tempor odio tempus ac. Suspendisse fermentum vulputate urna non dignissim. Aliquam adipiscing sem vel neque dignissim cursus. Lorem ipsum dolor sit amet, consectetur adipiscing elit. Mauris a dolor non turpis porttitor mollis.';
     $lorem_len = strlen($lorem);
@@ -172,9 +167,6 @@ class Scripts extends CI_Controller {
    */
   function patchExpiryDates($pass = null)
   {
-    if( $pass !== '6810006839' )
-      return;
-
     $this->load->library('beanstream');
     $this->load->model('paymentmethod', 'paymentMethod', true);
 
@@ -204,9 +196,6 @@ class Scripts extends CI_Controller {
    */
   function updateUserBadges($pass = null)
   {
-    if( $pass !== '6810006839' )
-      return;
-
     ini_set('memory_limit', '256M');
 
     $this->load->model('htw_user', 'user', true);
