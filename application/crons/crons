@@ -49,7 +49,7 @@ MAILTO=""
 */15 * * * * wget -O /dev/null https://www.hiretheworld.com/tasks/updateZoho/6810006839/
 # update bp_* tables
 0 * * * * wget -O /dev/null https://www.hiretheworld.com/regenerate_bp/process/6810006839/
-*/5 * * * * wget -O /dev/null https://www.hiretheworld.com/regenerate_bp/process_online/6810006839/
+*/4 * * * * wget -O /dev/null https://www.hiretheworld.com/regenerate_bp/process_online/6810006839/
 */5 * * * * wget -O /dev/null https://www.hiretheworld.com/regenerate_bp/process_iptracking/6810006839/
 */15 * * * * wget -O /dev/null https://www.hiretheworld.com/regenerate_bp/process_ipgeo/6810006839/
 # Pending Ledger Transactions
