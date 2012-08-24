@@ -13,7 +13,7 @@
   <?= form_textarea('body', set_value('body'), 'class="body chat box"') ?>
   <hr class="space spacer"/>
   <div class="fileinputs">
-    <div id="file" class="span-6">
+    <div id="file">
       <span class = "freelancer-attachment icon-attachment span-3 last">
         <span class = "bold">Attachment</span> <span class="hint">(Max 20MB)</span>
       </span>
