@@ -58,12 +58,18 @@ class Tasks extends CI_Controller {
       $this->project->read($project->id);
       foreach( $this->project->winners() as $winner )
       {
-
         $this->projectWinner->load($winner);
-        if( //If this winner has a prize greater than minimum but one or both parties has not completed wrapup, or not all prizes are given out, stay in wrapup
-           ($this->projectWinner->requiresRating()
-           and !( $this->project->owner()->rated($this->projectWinner) and $this->projectWinner->entry()->designer()->rated($this->projectWinner)))
-           or ( count($this->project->prizes(true)) > 0 ) )
+        if
+        ( // If this winner has a prize greater than minimum but one or both parties has not completed wrapup, or not all prizes are given out, stay in wrapup
+          (
+            $this->projectWinner->requiresRating() &&
+            (!(
+              $this->projectWinner->ratedBy($this->project->owner()) &&
+              $this->projectWinner->ratedBy($this->projectWinner->entry()->designer())
+            ))
+          ) ||
+          (count($this->project->prizes(true)) > 0)
+        )
         {
           $this->project->status = project::$_STATUS['Wrap Up'];
           break;
@@ -606,7 +612,7 @@ class Tasks extends CI_Controller {
       {
         //get all the geographic data for the contests on this page(city, state, country)
         $geo_locations = $this->db->select('geographic')->where_in('contest_id', $contests)->get('contest_metadata')->result();
-        foreach ( $geo_locations as $location) 
+        foreach ( $geo_locations as $location)
         {
           $geographic[] = '"'.$location->geographic.'"';
         }
@@ -664,17 +670,17 @@ class Tasks extends CI_Controller {
     }
     $this->db->query('DROP TABLE IF EXISTS contest_metadata');
   }
-  
+
   /* adds the next 5 cities from the seo_cities table that do not have contest seo pages in every combination of niche and contest type */
   public function addSEOContestCities($verification =  null)
   {
     $this->db->query("INSERT IGNORE INTO seo_contest (url_fragment, geographic, niche_id, contest_type_id)
-    SELECT LOWER(CONCAT_WS('_', REPLACE(REPLACE(city, ' ', '-'), '/', '-'), niche_url, type_url)) AS url_fragment, 
-    LOWER(city) AS geographic, niches.id AS niche_id, dt_project_types.id AS contest_type_id FROM 
-    (SELECT seo_cities.* FROM seo_cities 
-    LEFT JOIN seo_contest ON city = geographic 
-    WHERE geographic IS NULL LIMIT 5) AS cities, 
-    dt_project_types, 
+    SELECT LOWER(CONCAT_WS('_', REPLACE(REPLACE(city, ' ', '-'), '/', '-'), niche_url, type_url)) AS url_fragment,
+    LOWER(city) AS geographic, niches.id AS niche_id, dt_project_types.id AS contest_type_id FROM
+    (SELECT seo_cities.* FROM seo_cities
+    LEFT JOIN seo_contest ON city = geographic
+    WHERE geographic IS NULL LIMIT 5) AS cities,
+    dt_project_types,
     (SELECT id, niche_url FROM mkt_metadata_niches UNION SELECT NULL AS id, NULL AS niche_url) AS niches
     WHERE dt_project_types.category_id != 32");
   }

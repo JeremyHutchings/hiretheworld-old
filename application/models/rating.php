@@ -82,7 +82,7 @@ class Rating extends BaseModel
    * @param object
    * @return integer
    */
-  protected static function siteFromSource($source, $site = null)
+  public static function siteFromSource($source, $site = null)
   {
     $site = (isset(self::$_SITES[$site])) ? self::$_SITES[$site] : $site;
     if ((!empty($site)) || (!is_object($source)))
@@ -281,44 +281,102 @@ class Rating extends BaseModel
    */
   public static function rated($user, $source, $site = null)
   {
-    $user_id = (is_object($user)) ? $user->id : $user;
-
-    $ci = &get_instance();
-    $ci->db->select('count(*) cnt')->where('rated_by', $user_id);
-
-    if (is_object($source))
+    if
+    (
+      (is_object($user) && (!$user->exists())) ||
+      (is_object($source) && (!$source->exists())) ||
+      ((!is_object($source)) && empty($site))
+    )
     {
-      switch ($source->getClass())
+      return false;
+    }
+
+    $self = self::self(__CLASS__);
+    return self::scache(__METHOD__, function($user, $source) use ($self)
+    {
+      $ci = &get_instance();
+
+      if (is_object($source))
+      {
+        switch ($source->getClass())
+        {
+          case 'Assignment':
+          case 'ProjectWinner':
+            $ci->db->where(array('source_id' => $source->getPK(), 'site' => $self::siteFromSource($source)));
+            break;
+          case 'Project':
+            $ci->db->where(array('project_id' => $source->getPK(), 'site' => $self::$_SITES['designtourney']));
+            break;
+          default:
+            error_log("invalid source object provided for rating::rated");
+            return false;
+        }
+
+      }
+      else
+      {
+        $site = (isset(self::$_SITES[$site])) ? self::$_SITES[$site] : $site;
+        if (empty($site))
+        {
+          error_log("no site provided for rating::rated");
+          $site = 0;
+        }
+
+        $ci->db->where(array('source_id' => $source, 'site' => $site));
+      }
+
+      $user_id = (is_object($user)) ? $user->id : $user;
+      $ci->db->where('rated_by', $user_id);
+
+      $ret = $ci->db->from('summary_rating')->count_all_results();
+
+      return ($ret > 0);
+    }, func_get_args());
+  }
+
+  /**
+   * checks to see if a user has given site ratings associated with
+   * $object
+   *
+   * @param mixed object|integer
+   * @param object
+   * @return boolean
+   */
+  public static function ratedSite($user, $object)
+  {
+    if
+    (
+      (is_object($user) && (!$user->exists())) ||
+      (is_object($object) && (!$object->exists())) ||
+      (!is_object($object))
+    )
+    {
+      return false;
+    }
+
+    $self = self::self(__CLASS__);
+    return self::scache(__METHOD__, function($user, $object) use ($self)
+    {
+      $ci = &get_instance();
+
+      switch ($object->getClass())
       {
         case 'Assignment':
-          $ci->db->where(array('source_id' => $source->getPK(), 'site' => self::$_SITES['freelance']));
-          break;
         case 'ProjectWinner':
-          $ci->db->where(array('source_id' => $source->getPK(), 'site' => self::$_SITES['designtourney']));
-          break;
-        case 'Project':
-          $ci->db->where(array('project_id' => $source->getPK(), 'site' => self::$_SITES['designtourney']));
+          $ci->db->where(array('source_id' => $object->getPK(), 'site' => $self::siteFromSource($object)));
           break;
         default:
-          error_log("invalid source object provided for rating::rated");
+          error_log("invalid source object provided for rating::ratedSite");
           return false;
       }
-    }
-    else
-    {
-      $site = (isset(self::$_SITES[$site])) ? self::$_SITES[$site] : $site;
-      if (empty($site))
-      {
-        error_log("no site provided for rating::rated");
-        $site = 0;
-      }
 
-      $ci->db->where(array('source_id' => $source, 'site' => $site));
-    }
+      $user_id = (is_object($user)) ? $user->id : $user;
+      $ci->db->where('user_id', $user_id);
 
-    $ret = $ci->db->get('summary_rating')->row()->cnt;
+      $ret = $ci->db->from('site_ratings')->count_all_results();
 
-    return ($ret > 0);
+      return ($ret > 0);
+    }, func_get_args());
   }
 
   /**

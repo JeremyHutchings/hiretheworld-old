@@ -119,7 +119,7 @@
 
 <? if ($assignment->isEnded()): ?>
 <div id="feedback-box" class="span-17 prepend-top append-bottom prepend-1">
-  <? if( $assignment->client()->rated($assignment) and $assignment->provider()->rated($assignment) ): ?>
+  <? if ($assignment->ratedBy($assignment->client()) && $assignment->ratedBy($assignment->provider())): ?>
     <div class="header-xlg span-11">Feedback for Employer</div>
     <hr />
     <div class="span-7 last append-bottom">
@@ -135,7 +135,16 @@
     </div>
   <? endif ?>
 
-  <? if (($assignment->client()->rated($assignment) and $assignment->provider()->rated($assignment)) or $this->auth_user->owns($assignment)): ?>
+  <?
+    if
+    (
+      (
+        $assignment->ratedBy($assignment->client()) &&
+        $assignment->ratedBy($assignment->provider())
+      ) ||
+      $this->auth_user->owns($assignment)
+    ):
+  ?>
     <div class="header-xlg span-11">Feedback for Designer</div>
     <hr />
     <div class="span-7 last append-bottom">

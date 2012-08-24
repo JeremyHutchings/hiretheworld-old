@@ -2657,7 +2657,7 @@ class Assignments extends CI_Controller
     {
       if ($this->auth_user->id == $this->assignment->provider_id) // check if auth_user is the provider
       {
-        if( !$this->auth_user->rated($this->assignment) )
+        if (!$this->assignment->ratedBy($this->auth_user))
         {
           // may not leave feedback resulting in funds transfer if
           // employer does not have a valid payment method
@@ -2720,7 +2720,7 @@ class Assignments extends CI_Controller
 
     if( $this->contract->is('completed') )
     {
-      if(!$this->auth_user->rated($this->assignment))
+      if (!$this->assignment->ratedBy($this->auth_user))
       {
         // may not leave feedback resulting in funds transfer if
         // employer does not have a valid payment method

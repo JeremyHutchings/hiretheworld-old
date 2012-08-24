@@ -1409,7 +1409,15 @@ class Projects extends CI_Controller
         foreach( $this->project->winners() as $winner )
         {
           $this->projectWinner->load($winner);
-          if( !( $this->projectWinner->requiresRating() and $this->project->owner()->rated($this->projectWinner, 'user', 'idea_contests') and $this->projectWinner->entry()->designer()->rated($this->projectWinner, 'user', 'idea_contests') or !$this->projectWinner->requiresRating() ) )
+          if
+          (!(
+            (
+              $this->projectWinner->requiresRating() &&
+              $this->projectWinner->ratedBy($this->project->owner()) &&
+              $this->projectWinner->ratedBy($this->projectWinner->entry()->designer())
+            ) ||
+            (!$this->projectWinner->requiresRating())
+          ))
           {
             $this->project->status = project::$_STATUS['Wrap Up'];
             break;

@@ -3001,6 +3001,23 @@ class Project extends BaseProject
   }
 
   /****************************************************************
+   * Rating FUNCTIONALITY
+   ****************************************************************/
+
+  /**
+   * See superclass documentation.
+   *
+   * @param mixed object|integer
+   * @param string
+   * @access public
+   * @return bolean
+   */
+  public function ratedBy($user, $type = 'user')
+  {
+    return parent::ratedBy($user, $type);
+  }
+
+  /****************************************************************
    * BaseProject FUNCTIONALITY
    ****************************************************************/
 

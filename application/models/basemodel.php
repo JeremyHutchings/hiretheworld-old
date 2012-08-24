@@ -1369,4 +1369,44 @@ class BaseModel extends CI_Model
     return get_class( $this );
   }
 
+  /****************************************************************
+   * Rating FUNCTIONALITY
+   *
+   * These functions are intended to be exposed as public by models that
+   * tie into the rating system (currently Assignment and
+   * ProjectWinner).
+   *
+   * Ideally, this section should have gone in BaseProject, but
+   * ProjectWinner is subclassed from BaseModel.
+   ****************************************************************/
+
+  /**
+   * determines whether this object has been rated by $user
+   *
+   * If $type is 'site', return if there is a site rating given by the
+   * $user associated with this object.
+   *
+   * @param mixed object|integer
+   * @param string
+   * @access public
+   * @return bolean
+   */
+  protected function ratedBy($user, $type = 'user')
+  {
+    $ci = &get_instance();
+    $ci->load->model_only('rating');
+
+    switch ($type)
+    {
+      case 'user' :
+        return Rating::rated($user, $this);
+      case 'site' :
+        return Rating::ratedSite($user, $this);
+        break;
+      default :
+        return false;
+    }
+
+  }
+
 }
