@@ -1636,6 +1636,8 @@ class HTW_User extends BaseModel
    */
   public function credits($start_date, $end_date, $limit = null, $funded = null, $include_promo_credits = true)
   {
+    $ci = &get_instance();
+
     $start_date .=' 00:00:00';
     $end_date .=' 23:59:59';
     $index = '_credits_'.$this->id.'_'.$start_date.'_'.$end_date.'_'.$limit.'_'.$funded.'_'.$include_promo_credits;
