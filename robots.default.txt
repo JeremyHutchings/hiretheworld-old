@@ -7,6 +7,8 @@ Disallow: /users/processLogin/true
 User-agent: rogerbot
 Disallow: /browse/
 Disallow: */contests/*/entry/*
+Disallow: */users/updateFeedback/*
+
 
 
 Sitemap: https://www.hiretheworld.com/sitemaps/sitemap.xml
