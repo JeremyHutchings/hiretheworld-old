@@ -121,7 +121,7 @@ function receiveMessageHandler(message)
     if(comments.length != 0)
     {
       // Freelance (interview/workroom)
-      if($('#current_sorter').length > 0 && $('#current_sorter').val() == 'desc')
+      if(($('#current_sorter').length > 0 && $('#current_sorter').val() == 'desc') || $('.comments.wrapup').length > 0)
       {
         commentDiv = $(commentDiv).prependTo(comments.find('.comment-thread')); 
       }
