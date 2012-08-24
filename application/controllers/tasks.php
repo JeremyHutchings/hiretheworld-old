@@ -238,6 +238,13 @@ class Tasks extends CI_Controller {
           $data['email_type'] = 124;
           sendMassEmail('emails/batch-projects', $data);
           $number_of_users++;
+
+          // increase timeout
+          if ($number_of_users % 100 == 0)
+          {
+            set_time_limit(30);
+          }
+
         }
       }
     }
