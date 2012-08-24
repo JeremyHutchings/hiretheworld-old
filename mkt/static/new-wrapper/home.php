@@ -54,6 +54,65 @@
       <div class="row">
         <div class="span12 testimonials background-light-blue">
           <h2>Smart Entrepreneurs &amp; Businesses Love Our Contests:</h2>
+          <div class="row">
+            <div class="span10 offset1">
+              <div class="row">
+                <div class="span6">
+                  <div class="row">
+                    <div class="span6 speech top">
+                      <p>“Lorem ipsum dolor sit amet, consectetur adipisicing elit, sed do eiusmod
+                      tempor incididunt ut labore.”</p>
+                      <div class="arrow"></div>
+                    </div>
+                  </div>
+                  <div class="row">
+                    <div class="span3">
+                      <div class="row">
+                        <div class="span3 user">
+                          <p><a href="#" class="name">Some Guy</a><br/>CEO of <a href="#" class="company">Some Company</a></p>
+                        </div>
+                      </div>
+                      <div class="row">
+                        <div class="span3 facebook">
+                          <div class="like">
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                    <div class="span3">
+                      <div class="row">
+                        <div class="span3 speech bottom">
+                          <p>“Lorem ipsum dolor sit amet, consectetur adipisicing elit, sed do eiusmod
+                          tempor incididunt ut labore et dolore magna aliqua.”</p>
+                          <div class="arrow"></div>
+                        </div>
+                      </div>
+                      <div class="row">
+                        <div class="span3 user">
+                          <p><a href="#" class="name">Some Guy</a><br/>CEO of <a href="#" class="company">Some Company</a></p>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+                <div class="span4">
+                  <div class="row">
+                    <div class="span4 speech right">
+                      <p>“Lorem ipsum dolor sit amet, consectetur adipisicing elit, sed do eiusmod
+                      tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam,
+                      quis nostrud exercitation.”</p>
+                      <div class="arrow"></div>
+                    </div>
+                  </div>
+                  <div class="row">
+                    <div class="span4 user">
+                      <p><a href="#" class="name">Some Guy</a><br/>CEO of <a href="#" class="company">Some Company</a></p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
         </div>
       </div>
 
@@ -156,7 +215,7 @@
           <div class="row">
             <div class="span8 offset4">
               <a class="btn btn-success btn-xlarge">Create Your Contest Now!</a>
-              <b>OR</b><a class="btn btn-link btn-large">Check out How it Works</a>
+              <b>OR <a href="#">Check out How it Works</a></b>
             </div>
           </div>
         </div>
