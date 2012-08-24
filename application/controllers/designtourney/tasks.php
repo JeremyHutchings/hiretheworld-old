@@ -12,6 +12,7 @@ class Tasks extends CI_Controller {
     parent::__construct();
     $this->config->setSite('designtourney');
     $this->load->helper('email');
+
     $this->load->helper('script_auth');
     script_auth();
 
@@ -686,7 +687,7 @@ class Tasks extends CI_Controller {
   }
 
   /* removes all backfilled contests from seo contest pages and rebackfills to get a better distribution, best to do this locally */
-  public function backfillAllContestPages($verification =  null) 
+  public function backfillAllContestPages($verification =  null)
   {
     $this->db->update('seo_contest', array('b1' => NULL, 'b2' => NULL, 'b3' => NULL, 'b4' => NULL, 'b5' => NULL));
     $this->backfillNewContestPages($verification);
