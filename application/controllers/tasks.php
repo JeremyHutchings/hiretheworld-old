@@ -1455,10 +1455,6 @@ class Tasks extends CI_Controller {
    */
   public function generateKeywords($verification = null, $site = 3)
   {
-    if($verification != '6810006839') {
-      return;
-    }
-
     // Which things would you like to generate keywords for?
     // These should be either freelance job ids or contest ids, depending on $site - not a mixture of both.
     $ids = array(1788,1786,1805,1761,1814);
@@ -1499,10 +1495,8 @@ class Tasks extends CI_Controller {
    */
   public function generateKeywordList($verification = null, $site = 3, $id = null)
   {
-    if($verification != '6810006839') {
-      return;
-    }
-    if($id == null) {
+    if($id == null)
+    {
       return;
     }
 
