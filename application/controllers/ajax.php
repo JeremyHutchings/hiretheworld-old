@@ -703,5 +703,56 @@ Email='.$this->auth_user->email_address;
     
     $this->load->view('ajax-response', array('data' => json_encode($data)));
   }
+
+  /**
+   * Fallback method for saving a comment.
+   * Use AJAX to submit a comment form to this function
+   *
+   * @return A JSON encoded object with the success of the operation and the commentID if the operation was successful
+   */
+  public function saveComment()
+  {
+    $this->load->model(array('systemproject', 'comment', 'file'));
+    $freelancer = $this->load->model_temp('htw_user', true);
+
+    $project_id = $this->input->post('system_project_id');
+    $freelancer_id = $this->input->post('freelancer_id');
+
+    $this->systemproject->read($project_id);
+    $freelancer->read($freelancer_id);
+
+    $data['success'] = false;
+
+    if($this->systemproject->exists() && $freelancer->exists() && $this->auth_user->exists())
+    {
+      $this->comment->clear();
+
+      $this->comment->project_id = $this->systemproject->project_id;
+      $this->comment->freelancer_id = $freelancer->id;
+      $this->comment->user_id = $this->auth_user->id;
+      $this->comment->body = $this->input->post('body');
+      
+      if($this->comment->save())
+      {
+        $commentID = $this->comment->id;
+        
+        $files = $this->input->post('attachment');
+
+        if(is_array($_FILES['attachment']['name']))
+        {
+          $ret = file::bulkUpload('attachment', $this->comment, 'cf');
+        }
+        else
+        {
+          $ret = $this->file->upload('attachment', $this->comment, 'cf');
+        }
+
+        $data['commentID'] = $commentID;
+        $data['success'] = true;
+      }
+    }
+    
+    $this->load->view('ajax-response', array('data' => json_encode($data)));
+  }
 }
 ?>

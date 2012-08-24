@@ -113,6 +113,28 @@ function XMPPSendComment(room, message)
 }
 
 
+function XMPPSendCommentNotification(room, commentID)
+{
+    // Check that we are in the room
+    if(rooms.indexOf(room) == -1)
+    {
+        return;
+    }
+
+    room = room+'@comments.'+server;
+    msg = $msg({
+        to: room,
+        from: connection.jid,
+        type: "groupchat",
+        id: connection.getUniqueId()
+      }).c("body", { xmlns: Strophe.NS.CLIENT }).t("");
+      msg.up();
+    
+    msg.c("base_url", {xmlns: "com:hiretheworld:xmpp"}, $('#base_url').val());
+    msg.c("new_comment", {xmlns: "com:hiretheworld:xmpp"}, commentID.toString());
+    connection.send(msg);
+}
+
 function XMPPDeleteComment(room, commentID)
 {
     // Check that we are in the room
@@ -132,7 +154,7 @@ function XMPPDeleteComment(room, commentID)
       msg.up();
     
     msg.c("base_url", {xmlns: "com:hiretheworld:xmpp"}, $('#base_url').val());
-    msg.c("delete", {xmlns: "com:hiretheworld:xmpp"}, commentID);
+    msg.c("delete", {xmlns: "com:hiretheworld:xmpp"}, commentID.toString());
     connection.send(msg);
 }
 

@@ -546,4 +546,32 @@ class Api extends CI_Controller
 
     echo $ret['file']['link'];
   }
+
+
+  /**
+   * Called by Openfire to get a list of files for a given comment
+   * Used to support file upload AJAX fallback
+   * Echos the filename on one line and the file link on the next
+   *
+   * @param $comment_id The id of the comment from which to get files
+   */
+  function getCommentFiles($comment_id, $verification = 0)
+  {
+    $this->load->helper('script_auth');
+    script_auth();
+
+    $this->load->model(array('comment', 'file'));
+    $this->comment->read($comment_id);
+
+    if($this->comment->exists())
+    {
+      $files = $this->comment->files();
+      foreach($files as $key => $f)
+      {
+        $file = $this->file->load($f);
+        echo $file->name."\r\n";
+        echo $file->link()."\r\n";
+      }
+    }
+  }
 }

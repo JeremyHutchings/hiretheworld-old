@@ -312,33 +312,73 @@ $(function()
     XMPPJoinRoom(getRoomID(element), receiveMessageHandler, receivePresenceHandler);
   });
 
+  var AJAXInProgress = false;
   $('a.btn-submit').click(function(ev) 
   {
     ev.preventDefault();
 
     var form = $(this).parents('form.message-box');
-
     var uploadFile = false;
     $(form.find('input[name="attachment[]"]')).each(function(index, element)
-    {
-      if($(element).val() != "")
       {
-        XMPPReadFile(element);
-        uploadFile = true;        
-      }
-    });
-
+        if($(element).val() != "")
+        {
+          uploadFile = true;
+        }
+      });
     var message = form.find('textarea[name="body"]').val();
 
-
-    if(/\S/.test(message) || uploadFile)
+    if(!(/\S/.test(message) || uploadFile))
     {
-      XMPPSendComment(getRoomID(form), message);
+      return;
     }
 
-    form.find('textarea[name="body"]').val('');
+    if(uploadFile && typeof FileReader != "undefined")
+    {
+      // AJAXSubmit fallback
+      if( AJAXInProgress ) return;
+      AJAXInProgress = true;
 
-    form.find('img.delete-icon').parent().remove();
+      var loader = $('#ajax-loader-local');
+      loader.show();
+
+      form.ajaxSubmit(
+      {
+        url: $('#base_url').val() + 'ajax/saveComment/',
+        dataType: 'json',
+        success: function(data) 
+        {
+          loader.hide();
+          AJAXInProgress = false;
+          
+          if(data.success == true && data.commentID)
+          {
+            XMPPSendCommentNotification(getRoomID(form), data.commentID);
+            form.find('textarea[name="body"]').val('');
+            form.find('img.delete-icon').parent().remove();
+          }
+        },
+        error: function()
+        {
+          loader.hide();
+          AJAXInProgress = false;
+        } 
+      });
+    }
+    else
+    {      
+      $(form.find('input[name="attachment[]"]')).each(function(index, element)
+      {
+        if($(element).val() != "")
+        {
+          XMPPReadFile(element);
+        }
+      });
+
+      XMPPSendComment(getRoomID(form), message);
+      form.find('textarea[name="body"]').val('');
+      form.find('img.delete-icon').parent().remove();
+    }
   });
 
   //fix for change function in IE
