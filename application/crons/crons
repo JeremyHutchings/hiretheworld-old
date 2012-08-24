@@ -1,57 +1,56 @@
 MAILTO=""
-*/30 * * * * wget -O /dev/null https://www.hiretheworld.com/designtourney/tasks/contestEnded/6810006839/
-0 0 * * * wget -O /dev/null https://www.hiretheworld.com/designtourney/tasks/processNewEntries/6810006839/
-*/10 * * * * wget -O /dev/null https://www.hiretheworld.com/designtourney/tasks/processFirstEntry/6810006839/
-0 */12 * * * wget -O /dev/null https://www.hiretheworld.com/freelance/tasks/processJobActivity/6810006839/
-*/10 * * * * wget -O /dev/null https://www.hiretheworld.com/freelance/tasks/processDirectReply/6810006839/
-*/10 * * * * wget -O /dev/null https://www.hiretheworld.com/freelance/tasks/processFirstComment/6810006839/
-0 0 * * * wget -O /dev/null https://www.hiretheworld.com/tasks/processSubscriptions/6810006839/
-*/15 * * * * wget -O /dev/null https://www.hiretheworld.com/tasks/sendEmails/6810006839/
-*/15 * * * * wget -O /dev/null https://www.hiretheworld.com/tasks/sendFilesToS3/6810006839/
-*/30 * * * * wget -O /dev/null https://www.hiretheworld.com/tasks/confirmFilesOnS3/6810006839/
-0 0 * * * wget -O /dev/null https://www.hiretheworld.com/tasks/generateXMLSitemap/6810006839/
-0 0 * * * wget -O /dev/null https://www.hiretheworld.com/tasks/generateMarketingThumbnails/6810006839/
-0 0 * * * wget -O /dev/null https://www.hiretheworld.com/tasks/updateCredibilityNumbers/6810006839/
-0 */12 * * * wget -O /dev/null https://www.hiretheworld.com/tasks/processUserWelcome/6810006839/
-0 12 * * * wget -O /dev/null https://www.hiretheworld.com/designtourney/tasks/processUploadReminder/6810006839/
-30 */6 * * * wget -O /dev/null https://www.hiretheworld.com/designtourney/tasks/processExtensionReminder/6810006839/
-0 9 * * * wget -O /dev/null https://www.hiretheworld.com/designtourney/tasks/processFeedbackReminder/6810006839/
-5 */6 * * * wget -O /dev/null https://www.hiretheworld.com/freelance/tasks/processUpcomingJobExpiry/6810006839/
-10 */6 * * * wget -O /dev/null https://www.hiretheworld.com/freelance/tasks/processJobsExpired/6810006839/
-20 */6 * * * wget -O /dev/null https://www.hiretheworld.com/freelance/tasks/processExpiryReminder/6810006839/
-0 8 * * * wget -O /dev/null https://www.hiretheworld.com/freelance/tasks/processExpiredReminder/6810006839/
-15 8 * * * wget -O /dev/null https://www.hiretheworld.com/freelance/tasks/processApplicationReminder/6810006839/
-20 8 * * * wget -O /dev/null https://www.hiretheworld.com/freelance/tasks/processFirstApplication/6810006839/
-25 8 * * * wget -O /dev/null https://www.hiretheworld.com/freelance/tasks/processDraftJobs/6810006839/
+*/30 * * * * wget -O /dev/null https://www.hiretheworld.com/designtourney/tasks/contestEnded/
+0 0 * * * wget -O /dev/null https://www.hiretheworld.com/designtourney/tasks/processNewEntries/
+*/10 * * * * wget -O /dev/null https://www.hiretheworld.com/designtourney/tasks/processFirstEntry/
+0 */12 * * * wget -O /dev/null https://www.hiretheworld.com/freelance/tasks/processJobActivity/
+*/10 * * * * wget -O /dev/null https://www.hiretheworld.com/freelance/tasks/processDirectReply/
+*/10 * * * * wget -O /dev/null https://www.hiretheworld.com/freelance/tasks/processFirstComment/
+0 0 * * * wget -O /dev/null https://www.hiretheworld.com/tasks/processSubscriptions/
+*/15 * * * * wget -O /dev/null https://www.hiretheworld.com/tasks/sendEmails/
+*/15 * * * * wget -O /dev/null https://www.hiretheworld.com/tasks/sendFilesToS3/
+*/30 * * * * wget -O /dev/null https://www.hiretheworld.com/tasks/confirmFilesOnS3/
+0 0 * * * wget -O /dev/null https://www.hiretheworld.com/tasks/generateXMLSitemap/
+0 0 * * * wget -O /dev/null https://www.hiretheworld.com/tasks/generateMarketingThumbnails/
+0 0 * * * wget -O /dev/null https://www.hiretheworld.com/tasks/updateCredibilityNumbers/
+0 */12 * * * wget -O /dev/null https://www.hiretheworld.com/tasks/processUserWelcome/
+0 12 * * * wget -O /dev/null https://www.hiretheworld.com/designtourney/tasks/processUploadReminder/
+30 */6 * * * wget -O /dev/null https://www.hiretheworld.com/designtourney/tasks/processExtensionReminder/
+0 9 * * * wget -O /dev/null https://www.hiretheworld.com/designtourney/tasks/processFeedbackReminder/
+5 */6 * * * wget -O /dev/null https://www.hiretheworld.com/freelance/tasks/processUpcomingJobExpiry/
+10 */6 * * * wget -O /dev/null https://www.hiretheworld.com/freelance/tasks/processJobsExpired/
+20 */6 * * * wget -O /dev/null https://www.hiretheworld.com/freelance/tasks/processExpiryReminder/
+0 8 * * * wget -O /dev/null https://www.hiretheworld.com/freelance/tasks/processExpiredReminder/
+15 8 * * * wget -O /dev/null https://www.hiretheworld.com/freelance/tasks/processApplicationReminder/
+20 8 * * * wget -O /dev/null https://www.hiretheworld.com/freelance/tasks/processFirstApplication/
+25 8 * * * wget -O /dev/null https://www.hiretheworld.com/freelance/tasks/processDraftJobs/
 # payment methods
-0 1 18 * * wget -O /dev/null https://www.hiretheworld.com/tasks/preExpirePaymentMethods/6810006839/
-0 2 18 * * wget -O /dev/null https://www.hiretheworld.com/tasks/processPreExpirePaymentMethods/6810006839/
-0 1 1 * * wget -O /dev/null https://www.hiretheworld.com/tasks/expirePaymentMethods/6810006839/
-0 2 1 * * wget -O /dev/null https://www.hiretheworld.com/tasks/processExpiredPaymentMethods/6810006839/
-0 3 * * * wget -O /dev/null https://www.hiretheworld.com/tasks/processPaymentVerificationEmail/6810006839/
+0 1 18 * * wget -O /dev/null https://www.hiretheworld.com/tasks/preExpirePaymentMethods/
+0 2 18 * * wget -O /dev/null https://www.hiretheworld.com/tasks/processPreExpirePaymentMethods/
+0 1 1 * * wget -O /dev/null https://www.hiretheworld.com/tasks/expirePaymentMethods/
+0 2 1 * * wget -O /dev/null https://www.hiretheworld.com/tasks/processExpiredPaymentMethods/
+0 3 * * * wget -O /dev/null https://www.hiretheworld.com/tasks/processPaymentVerificationEmail/
 # Timeline crons
-*/30 * * * * wget -O /dev/null https://www.hiretheworld.com/freelance/tasks/processTimelineUpdates/6810006839/
-0 0 * * 1 wget -O /dev/null https://www.hiretheworld.com/freelance/tasks/autoBillAssignments/6810006839/
-3 0 * * * wget -O /dev/null https://www.hiretheworld.com/freelance/tasks/processAutoBillInvoices/6810006839/
-5 0 * * * wget -O /dev/null https://www.hiretheworld.com/freelance/tasks/releaseAutobillFunds/6810006839/
+*/30 * * * * wget -O /dev/null https://www.hiretheworld.com/freelance/tasks/processTimelineUpdates/
+0 0 * * 1 wget -O /dev/null https://www.hiretheworld.com/freelance/tasks/autoBillAssignments/
+3 0 * * * wget -O /dev/null https://www.hiretheworld.com/freelance/tasks/processAutoBillInvoices/
+5 0 * * * wget -O /dev/null https://www.hiretheworld.com/freelance/tasks/releaseAutobillFunds/
 # Design Jury crons
-0 5 * * * wget -O /dev/null https://www.hiretheworld.com/freelance/tasks/processHotOrNotReminder/6810006839/
+0 5 * * * wget -O /dev/null https://www.hiretheworld.com/freelance/tasks/processHotOrNotReminder/
 # Invite your friends crons
-30 3 * * * wget -O /dev/null https://www.hiretheworld.com/tasks/processReferralPayments/6810006839/
-25 */12 * * * wget -O /dev/null https://www.hiretheworld.com/tasks/processContestReferrals/6810006839/
-35 */12 * * * wget -O /dev/null https://www.hiretheworld.com/tasks/processJobReferrals/6810006839/
+30 3 * * * wget -O /dev/null https://www.hiretheworld.com/tasks/processReferralPayments/
+25 */12 * * * wget -O /dev/null https://www.hiretheworld.com/tasks/processContestReferrals/
+35 */12 * * * wget -O /dev/null https://www.hiretheworld.com/tasks/processJobReferrals/
 # Auto sharing crons
-*/15 * * * * wget -O /dev/null https://www.hiretheworld.com/tasks/processAutoShares/6810006839/
-0 6 * * * wget -O /dev/null https://www.hiretheworld.com/tasks/increaseEmailLimit/6810006839/
+*/15 * * * * wget -O /dev/null https://www.hiretheworld.com/tasks/processAutoShares/
+0 6 * * * wget -O /dev/null https://www.hiretheworld.com/tasks/increaseEmailLimit/
 # periodically check for non-default gravatars
-*/15 * * * * wget -O /dev/null https://www.hiretheworld.com/tasks/checkAvatars/6810006839/
+*/15 * * * * wget -O /dev/null https://www.hiretheworld.com/tasks/checkAvatars/
 # update zoho
-*/15 * * * * wget -O /dev/null https://www.hiretheworld.com/tasks/updateZoho/6810006839/
+*/15 * * * * wget -O /dev/null https://www.hiretheworld.com/tasks/updateZoho/
 # update bp_* tables
-0 * * * * wget -O /dev/null https://www.hiretheworld.com/regenerate_bp/process/6810006839/
-*/4 * * * * wget -O /dev/null https://www.hiretheworld.com/regenerate_bp/process_online/6810006839/
-*/5 * * * * wget -O /dev/null https://www.hiretheworld.com/regenerate_bp/process_iptracking/6810006839/
-*/15 * * * * wget -O /dev/null https://www.hiretheworld.com/regenerate_bp/process_ipgeo/6810006839/
+0 * * * * wget -O /dev/null https://www.hiretheworld.com/regenerate_bp/process/
+*/4 * * * * wget -O /dev/null https://www.hiretheworld.com/regenerate_bp/process_online/
+*/5 * * * * wget -O /dev/null https://www.hiretheworld.com/regenerate_bp/process_iptracking/
+*/15 * * * * wget -O /dev/null https://www.hiretheworld.com/regenerate_bp/process_ipgeo/
 # Pending Ledger Transactions
-0 */8 * * * wget -O /dev/null https://www.hiretheworld.com/tasks/processLedgerPendingTransactions/6810006839/
-
+0 */8 * * * wget -O /dev/null https://www.hiretheworld.com/tasks/processLedgerPendingTransactions/
