@@ -67,7 +67,7 @@ class Referrals extends CI_Controller {
 
       if ($destination == 'cc')
       {
-        redirect('referrals/contestContest/'.$userId);
+        redirect('book-cover-contest/'.$userId);
       }
 
     }
@@ -120,9 +120,18 @@ class Referrals extends CI_Controller {
   public function contestContest($userId = null)
   {
     $data['view'] = 'referrals/contest-contest';
-    $data['page_title'] = 'Book Contest Contest';
+    $data['page_title'] = 'Book Cover Contest';
     $data['page_description'] = '';
     $data['assets'] = get_assets('referrals/contest-contest');
+
+    if( $this->auth_user->loggedIn() )
+    {
+      $data['assets']['share_ref'] = 'contest-contest';
+      $data['assets']['share_link'] = $this->auth_user->getReferralLink().'cc/';
+      $this->session->set_userdata('social_ref', 'contest-contest');
+      $data['share'] = $this->load->view('includes/social-widgets/social-widget-vert', $data, true);
+    }
+
     $this->load->view('includes/main', $data);
   }
 

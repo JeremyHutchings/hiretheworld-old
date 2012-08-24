@@ -32,9 +32,9 @@
     <div id="success" class="hidden">
       <h1>Thanks for your entry!</h1>
       <div id="social-stuff"></div>
-      <p><b id="username">(Username)</b>, here is your <b>Referral URL</b>.</p>
-      <p id="url" class="code">http://www.hiretheworld.com/referral/woot-woot-woot</p>
-      <p>This will track how many people you refer.  Every person who enters their book details through your link gives you an <b>extra ballot</b>.  If you can't wait to start your book cover contest, feel free to proceed.  It is saved as a draft project on the <a href="<?= site_url() ?>"><b>dashboard</b></a>.</p>
+      <p>Awesome <b id="username">(Username)</b>!  You are now entered into the contest!</p>
+      <p id="url" class="code">YOUR REFERRAL LINK</p>
+      <p>Did you know you can get more entries if you tell your friends? By sharing your unique URL (see above) via Facebook, Twitter, email or any other method you like, you'll get one extra ballot for every author you signs up for the contest through your link. You can check your progress on the <a href="<?= site_url() ?>"><b>DASHBOARD</b></a> by logging into HiretheWorld with the username and password you entered into this contest page.  Happy Sharing!</p>
     </div>
   </div>
   <div id="ribbon"></div>
@@ -44,10 +44,15 @@
 
   <div id="disclaimer">
       <div id="text">
-      <p>Self publishing is tough so we’d like to make it a little easier. We’re giving away a <b>FREE pro book cover design</b> contests to authors (a <b>$1195 value</b>).</p>
+        <? $ci = &get_instance(); ?>
+        <? $rowcount = $ci->db->where('inviter_id', $this->auth_user->id)->get('users_cc_referrals')->num_rows(); ?>
+        <? if ($this->auth_user->loggedIn() && $rowcount > 0): ?>
+        <div id="social-stuff-li"><?= $share ?></div>
+        <? endif ?>
+      <p>Self publishing is tough so we’re going to make it a little easier! We’re giving away two FREE standard book cover design contests to authors with a story (total value of $1090).  Here’s how to enter:</p>
       <ul class="numeric">
-        <li><b>Submit your story</b> a quick description of your book is all that‘s necessary to create a draft contest. This earns you one ballot for the random draw. Limit one story per author.</li>
-        <li><b>Share the contest</b> after submitting your story you will receive a unique URL. This will earn you one extra ballot for every friend of yours who uses it to submit their story idea, giving you many more chances to win.</li>
+        <li><b>Share your story</b> a quick description of your book is all that’s necessary to create a draft contest. This earns you one ballot for the random draw. Limit one story per author.</li>
+        <li><b>Share the contest</b> after submitting your story you will receive a unique URL. This URL will earn you 1 extra ballot for every friend of yours who uses it to submit their story idea, giving you many more chances to win.</li>
         <li><b>Win!</b>
           <ul>
             <li><b>Book Cover Contest #1 - will be determined by a random draw from the pool of ballots.</b></li>

@@ -42,6 +42,7 @@ $(function(){
       dataType: 'json',
       beforeSubmit: function()
       {
+        $('#ajax-loader').modal({close: false ,containerCss: { maxHeight: 50, maxWidth: 50}});
         return $('#project-info').valid();
       },
       success: function(data)
@@ -63,18 +64,20 @@ $(function(){
             $('#social-stuff').html(data.share);
             setupSocialHandlers();
             $('#signup-form').hide();
-            $('#success').fadeIn()
+            $.modal.close();
+            $('#success').fadeIn();
           },
           error: function(xhr, options, err)
           {
             $('input[name="jscheck"]').remove();
+            $.modal.close();
           }
         });
 
       },
       error: function(xhr, options, err)
       {
-
+        $.modal.close();
       }
     });
   });

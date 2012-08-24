@@ -1006,7 +1006,7 @@ function get_assets($path)
 
     case 'referrals/contest-contest':
       $assets['style_sheets'] = array_merge(array('HTW/widget.css', 'referrals/contest-contest.css', 'HTW/frames.css'), $viewCSS);
-      $assets['scripts'] = array('HTW/form-helper.js', 'referrals/contest-contest.js');
+      $assets['scripts'] = array('HTW/form-helper.js', 'referrals/contest-contest.js', 'jquery/modal.js');
       break;
 
     case 'landing-pages/editor':

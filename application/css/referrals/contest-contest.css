@@ -132,3 +132,12 @@
 {
   margin-top: 40px;
 }
+
+#simplemodal-overlay {
+  background-color: #333;
+  opacity: 0.5;
+}
+
+#contest-contest #signup #success p
+{
+  margin-bottom: 15px;
