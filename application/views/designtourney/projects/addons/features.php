@@ -13,7 +13,7 @@
       <? $add_classes =  $project->has($feature) ? 'added silver' : '' ?>
       <? $add_label =  $project->has($feature) ? 'ADDED' : 'ADD' ?>
       <? $add_icon = $project->has($feature) ? 'check' : 'add' ?>
-      <div class="addon-box span-10">
+      <div class="addon-box span-10" id="<?= $feature['code'] ?>-box">
         <?= form_checkbox(array('name'=>'features['.$feature['id'].']', 'id'=>$feature['code'] ,'value'=>$feature['id'],'checked'=> $project->has($feature), 'class' => 'hidden')) ?>
         <div class="addon-name"><?= $feature['name'] ?></div>
         <div class="addon-price">Free</div>
