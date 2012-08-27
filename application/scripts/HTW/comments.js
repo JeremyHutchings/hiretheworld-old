@@ -119,8 +119,7 @@ function receiveMessageHandler(message)
 
     var comments = $('input[name="freelancer_id"][value="'+freelancer+'"]').parents('form.message-box').siblings('.comments');  
     if(comments.length != 0)
-    {
-      // Freelance (interview/workroom)
+    {    
       if(($('#current_sorter').length > 0 && $('#current_sorter').val() == 'desc') || $('.comments.wrapup').length > 0)
       {
         commentDiv = $(commentDiv).prependTo(comments.find('.comment-thread')); 
@@ -128,6 +127,11 @@ function receiveMessageHandler(message)
       else
       {
         commentDiv = $(commentDiv).appendTo(comments.find('.comment-thread'));
+      }
+
+      if($('select[name="comment_sorter"] option:selected').val() == "ph" && $(message).find('employer').length == 0)
+      {
+        commentDiv.fadeOut();
       }
 
       comments.find('.comment-thread').children('b').remove();
