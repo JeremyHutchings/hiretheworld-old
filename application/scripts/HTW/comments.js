@@ -136,6 +136,8 @@ function receiveMessageHandler(message)
 
       comments.find('.comment-thread').children('b').remove();
       comments.siblings('.interview').find('.message-box').slideDown();
+
+      // Only works in freelance      
       try 
       {
         comments.find('.comment-thread').scrollToEnd();

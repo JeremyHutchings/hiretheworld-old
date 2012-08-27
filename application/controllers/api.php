@@ -553,9 +553,11 @@ class Api extends CI_Controller
    * Used to support file upload AJAX fallback
    * Echos the filename on one line and the file link on the next
    *
+   * We don't use xml since the overhead of generating and parsing isn't worth it
+   *
    * @param $comment_id The id of the comment from which to get files
    */
-  function getCommentFiles($comment_id, $verification = 0)
+  function getCommentFiles($comment_id, $verification = null)
   {
     $this->load->helper('script_auth');
     script_auth();
