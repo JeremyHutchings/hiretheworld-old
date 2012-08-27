@@ -178,6 +178,25 @@ class Comment extends BaseModel
     return $this->get($conditions, $order_by);
   }
 
+  /**
+   * Set the deleted flag on all comments for this application
+   * Used to clear the interview when a freelancer withdraws and reapplies
+   *
+   * @param object $candidate
+   */
+  public function deleteApplicationComments($candidate)
+  {
+    $ci = &get_instance();
+
+    $job = $ci->load->model_temp('Job', true);
+    $job->read($candidate->job_id);
+    $project_id = $job->project_get_project_id();
+
+    $ci->db->where('project_id', $project_id);
+    $ci->db->where('freelancer_id', $candidate->provider_id);
+    $ci->db->update($this->_table, array('deleted' => 1));
+  }
+
   public function newApplicationMessages($candidate, $user_id)
   {
     $ci = &get_instance();
