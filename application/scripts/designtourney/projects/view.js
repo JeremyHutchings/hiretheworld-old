@@ -168,49 +168,28 @@ $(function()
   });
 
   // Health status qtip
-  var health_qtip_text = '';
   var health_progress_bar = $('.health-progress');
   var health_qtip_class = 'ui-tooltip-htw-green';
 
   if(health_progress_bar.hasClass('progress-info'))
   {
-    health_qtip_text =
-    'The health status of your project is calculated based on your engagement with \
-    the designers involved in the contest. A contest is considered healthy if it has \
-    comments and designs are rated frequently. Having a healthy contest attracts more designers.';
     health_qtip_class = 'ui-tooltip-htw-blue';
   }
   else if( health_progress_bar.hasClass('progress-danger') )
   {
-    health_qtip_text =
-    'You can improve the health status of your project by providing more feedback \
-    for your designers, and rating your designs frequently. Having a good health \
-    status indicates your engagement and encourages designers to submit more and \
-    better designs.';
     health_qtip_class = 'ui-tooltip-htw-red';
   }
   else if( health_progress_bar.hasClass('progress-warning') )
   {
-    health_qtip_text =
-    'You can improve the health status of your project by providing more feedback \
-    for your designers, and rating your designs frequently. Having a good health \
-    status indicates your engagement and encourages designers to submit more and \
-    better designs.';
     health_qtip_class = 'ui-tooltip-htw-yellow';
   }
   else
   {
-    health_qtip_text =
-    'This means that you have been checking on your contest frequently, and have \
-    been providing feedback for your designers. Keep up the good work and you are \
-    guaranteed a great design.';
-
     health_qtip_class = 'ui-tooltip-htw-green';
   }
 
-  $('.health-progress').qtip(
+  health_progress_bar.qtip(
   {
-    content: health_qtip_text,
     style:
     {
       classes: health_qtip_class + ' health-qtip ui-tooltip-rounded'

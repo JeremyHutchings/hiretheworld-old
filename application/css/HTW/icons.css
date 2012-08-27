@@ -155,13 +155,6 @@
   display: inline-block;
 }
 
-.icon-happy {
-  background: url("/application/images/icon/icon-happy.png") no-repeat left;
-  padding-left: 28px;
-  min-height: 20px;
-  display: inline-block;
-}
-
 .icon-mail {
   background: url("/application/images/icon/mail.png") no-repeat left;
   padding-left: 35px;

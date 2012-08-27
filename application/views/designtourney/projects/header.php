@@ -241,28 +241,34 @@
               {
                 $health_color = 'info';
                 $health_text = 'AWAITING ENTRIES';
+                $health_title = 'The health status of your project is calculated based on your engagement with the designers involved in the contest. A contest is considered healthy if it has comments and designs are rated frequently. Having a healthy contest attracts more designers.';
                 $health_active = false;
               }
               elseif( $health > 50 )
               {
                 $health_color = 'success';
                 $health_text = 'HEALTHY';
+                $health_title = 'This means that you have been checking on your
+                contest frequently, and have been providing feedback for your designers.
+                Keep up the good work and you are guaranteed a great design.';
                 $health_active = true;
               }
               elseif ($health > 40)
               {
                 $health_color = 'warning';
                 $health_text = 'NEEDS ATTENTION';
+                $health_title = 'You can improve the health status of your project by providing more feedback for your designers, and rating your designs frequently. Having a good health status indicates your engagement and encourages designers to submit more and better designs.';
                 $health_active = true;
               }
               else
               {
                 $health_color = 'danger';
                 $health_text = 'UNHEALTHY';
+                $health_title = 'You can improve the health status of your project by providing more feedback for your designers, and rating your designs frequently. Having a good health status indicates your engagement and encourages designers to submit more and better designs.';
                 $health_active = true;
               }
             ?>
-            <div class="health-progress progress <?= $health_active ? 'active' : '' ?> span-4 progress-<?= $health_color ?>">
+            <div title="<?= $health_title ?>" class="health-progress progress <?= $health_active ? 'active' : '' ?> span-4 progress-<?= $health_color ?>">
               <div class="bar" style="width: 100%"><?= $health_text ?></div>
             </div>
           </td>

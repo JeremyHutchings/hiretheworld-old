@@ -2590,14 +2590,13 @@ class Project extends BaseProject
   public function healthiness()
   {
     $ci = &get_instance();
-    $row = $ci->db->where('project_id', $this->id)
+    $row = $ci->db->where('project_id', $this->project_get_project_id())
                   ->get('bp_dt_healthy')->row();
 
     if( !$row )
       return 0;
 
     return round($row->total_health);
-
   }
 
   /**

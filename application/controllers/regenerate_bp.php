@@ -2647,7 +2647,7 @@ class Regenerate_BP extends CI_Controller
 
     $this->createTable('bp_dt_healthy', '
       SELECT
-        c.project_id,
+        projects.project_id,
         c.owner_id,
         c.contest_cmnt_cnt,
         e.entry_cmnt_cnt,
@@ -2665,7 +2665,11 @@ class Regenerate_BP extends CI_Controller
         LEAST(TIMESTAMPDIFF(SECOND, c.last_rated, NOW()) / (2 * 60 * 60) * 100, 100) * 0.02 as d,
         LEAST(ABS(TIMESTAMPDIFF(SECOND, comp_date, last_online)) / (1 * 60 * 60) * 100, 100) * 0.02 as e
 
-      FROM
+      FROM dt_projects dt
+
+      INNER JOIN projects ON dt.id = projects.project_job_id AND projects.project_type = 2
+
+      INNER JOIN
       (
         SELECT
           c.id AS project_id,
@@ -2677,7 +2681,7 @@ class Regenerate_BP extends CI_Controller
         JOIN comments co ON cc.comment_id = co.id
         JOIN dt_projects c ON co.user_id = c.owner_id
         GROUP  BY c.id
-      ) AS c
+      ) AS c ON c.project_id = dt.id
 
       LEFT JOIN
       (
@@ -2689,7 +2693,7 @@ class Regenerate_BP extends CI_Controller
         JOIN comments co ON cc.comment_id = co.id
         JOIN dt_projects c ON co.user_id = c.owner_id
         GROUP  BY c.id
-      ) AS e ON c.project_id = e.project_id
+      ) AS e ON dt.id = e.project_id
 
       LEFT JOIN
       (
@@ -2697,24 +2701,22 @@ class Regenerate_BP extends CI_Controller
         FROM   dt_entries de
         WHERE  de.rating > 0
         GROUP  BY de.project_id
-      ) AS r ON c.project_id = r.project_id
+      ) AS r ON dt.id = r.project_id
 
       LEFT JOIN
       (
         SELECT de.project_id, count(*) AS num_entries, count(distinct designer_id) as num_designers
         FROM   dt_entries de
         GROUP  BY de.project_id
-      ) AS n ON c.project_id = n.project_id
+      ) AS n ON dt.id = n.project_id
 
-      LEFT JOIN bp_user_stats o ON user_id = c.owner_id
-
-      LEFT JOIN dt_projects dt ON dt.id = c.project_id
+      LEFT JOIN bp_user_stats o ON user_id = c.owner_id;
     ', 'PRIMARY KEY (project_id)');
 
     $this->createAbsTimeDiff('bp_dt_healthy', 'project_id', 'last_rated');
     $this->addRatingColumns('bp_dt_healthy', 'total_health');
     $this->updateColumns('bp_dt_healthy', array(
-      'total_health' => 'IF(a IS NULL, 0, a) + IF(b IS NULL, 0, b) + IF(c IS NULL, 0, c) + IF(d IS NULL, 0, d) + IF(e IS NULL, 0, e)'
+      'total_health' => 'COALESCE(a, 0) + COALESCE(b, 0) + COALESCE(c, 0) + COALESCE(d, 0) + COALESCE(e, 0)'
     ));
   }
 
