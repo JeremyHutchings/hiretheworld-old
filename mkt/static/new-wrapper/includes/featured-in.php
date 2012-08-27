@@ -1,4 +1,4 @@
-<div class="as-featured-in">
+<div class="span10 as-featured-in">
   <p>Featured in:</p>
   <a href="http://www.bcbusinessonline.ca/innovation/hire-world-enterprises-inc" class="bcbusiness"></a>
   <a href="http://business.financialpost.com/2011/09/26/from-geek-speak-to-global-business/" class="financial-post"></a>

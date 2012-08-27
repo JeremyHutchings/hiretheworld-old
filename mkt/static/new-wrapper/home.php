@@ -27,86 +27,201 @@
 <body>
 <!--[if lt IE 7]><p class=chromeframe>Your browser is <em>ancient!</em> <a href="http://browsehappy.com/">Upgrade to a different browser</a> or <a href="http://www.google.com/chromeframe/?redirect=true">install Google Chrome Frame</a> to experience this site.</p><![endif]-->
     <? include('mkt/static/new-wrapper/includes/header.php'); ?>
-    <div id="home" class="container">
+
+    <div id="home">
 
       <!-- Main hero unit for a primary marketing message or call to action -->
-      <div id="home-hero" class="hero-unit overlay-container">
-        <h1 class="right">The Easy Way to<br/>Get Quality<br/>Design.</h1>
-        <p class="right">Our design contests crowdsource world-class<br/>designers to create great looking logos, websites and<br/> more! Got a project in mind? Let's get going!</p>
-        <p class="right"><a class="btn btn-success btn-xlarge">Start a Design Contest</a><br/><b class="small-font">Don't worry, you'll love the results!</b></p>
-        <div class="guarantee" rel="popover" data-content="We guarantee you'll love the design or else get a full refund! See <?=htmlspecialchars('<a href="#">details</a>')?>."></div>
+      <div class="chalkboard overlay-container">
+        <div class="container overlay-container">
+          <div id="home-hero" class="hero-unit">
+            <h1 class="span5 right">The Easy Way to Get Quality Design.</h1>
+            <p class="span5 right">Our design contests crowdsource world-class designers to create great looking logos, websites and more! Got a project in mind? Let's get going!</p>
+            <p class="span5 right"><a href="<?=site_url('designtourney/projects/new')?>" class="btn btn-success btn-xlarge">Start a Design Contest</a><br/><b class="small-font">Don't worry, you'll love the results!</b></p>
+            <div class="guarantee" rel="popover" data-content="We guarantee you'll love the design or else get a full refund! See <?=htmlspecialchars('<a href="#">details</a>')?>."></div>
+          </div>
+        </div>
         <div class="bottom-overlay"><p>Freelancers from 132 Countries have completed over <strong class="underlined">55,087 designs</strong> for our contests.</p></div>
       </div>
 
-      <div class="row">
-        <div class="span-8 offset2">
-          <? include('mkt/static/new-wrapper/includes/featured-in.php'); ?>
-        </div>
-      </div>
-
-      <div class="row">
-        <div class="span12 community overlay-container">
-          <h2>What Our Global Community is Working on Right Now</h2>
-          <div class="bottom-overlay blue"><p><a class="btn btn-primary btn-xlarge">View More in the Gallery</a></p></div>
-        </div>
-      </div>
-
-      <div class="row">
-        <div class="span12 testimonials background-light-blue">
-          <h2>Smart Entrepreneurs &amp; Businesses Love Our Contests:</h2>
+      <div class="overlay-container">
+        <div class="container">
           <div class="row">
-            <div class="span10 offset1">
+            <div class="span-8 offset2">
+              <? include('mkt/static/new-wrapper/includes/featured-in.php'); ?>
+            </div>
+          </div>
+
+          <div class="row">
+            <div class="span12 community overlay-container">
+              <h2>What Our Global Community is Working on Right Now</h2>
               <div class="row">
-                <div class="span6">
+                <div class="span4">
+
                   <div class="row">
-                    <div class="span6 speech top">
-                      <p>“Lorem ipsum dolor sit amet, consectetur adipisicing elit, sed do eiusmod
-                      tempor incididunt ut labore.”</p>
-                      <div class="arrow"></div>
-                    </div>
-                  </div>
-                  <div class="row">
-                    <div class="span3">
+                    <div class="span4">
                       <div class="row">
-                        <div class="span3 user">
-                          <p><a href="#" class="name">Some Guy</a><br/>CEO of <a href="#" class="company">Some Company</a></p>
+                        <div class="span4 design-example">
+                          <img src="https://s3.amazonaws.com/htw/dt-contest-entries/54584/canada-logo-design.png" />
+                          <div class="price-tag"><p class="price">$395</p><p class="type">Logo</p></div>
                         </div>
                       </div>
                       <div class="row">
-                        <div class="span3 facebook">
-                          <div class="like">
+                        <div class="span3 user testimonial-1">
+                          <p><span class="name"><img src="https://s3.amazonaws.com/htw/avatars/thumbs/8cf2dba29f7107f8dbb885d50f03e57c.png" />Lefteris Batzolis</span><br/><span class="country">Greece</span></p>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="row">
+                    <div class="span4">
+                      <div class="row">
+                        <div class="span4 design-example">
+                          <img src="https://s3.amazonaws.com/htw/dt-contest-entries/54122/canada-print-design.png" />
+                          <div class="price-tag"><p class="price">$545</p><p class="type">Logo</p></div>
+                        </div>
+                      </div>
+                      <div class="row">
+                        <div class="span3 user testimonial-1">
+                          <p><span class="name"><img src="https://s3.amazonaws.com/htw/avatars/thumbs/20b8e621b38d7e217b1121ff568d86f6.png" />Kowreck</span><br/><span class="country">Philippines</span></p>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+
+                </div>
+                <div class="span4">
+
+                  <div class="row">
+                    <div class="span4">
+                      <div class="row">
+                        <div class="span4 design-example">
+                          <img src="https://s3.amazonaws.com/htw/dt-contest-entries/53434/canada-marketing-corporate-logo-design.png" />
+                          <div class="price-tag"><p class="price">$265</p><p class="type">Logo</p></div>
+                        </div>
+                      </div>
+                      <div class="row">
+                        <div class="span3 user testimonial-1">
+                          <p><span class="name"><img src="https://s3.amazonaws.com/htw/avatars/thumbs/6468.png" />Muhammad Nasrulhasib</span><br/><span class="country">Indonesia</span></p>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+
+                   <div class="row">
+                    <div class="span4">
+                      <div class="row">
+                        <div class="span4 design-example">
+                          <img src="https://s3.amazonaws.com/htw/dt-contest-entries/53141/canada-mobile-business-software-logo-design.png" />
+                          <div class="price-tag"><p class="price">$395</p><p class="type">Logo</p></div>
+                        </div>
+                      </div>
+                      <div class="row">
+                        <div class="span3 user testimonial-1">
+                          <p><span class="name"><img src="https://s3.amazonaws.com/htw/avatars/thumbs/275d6d47c241047a020110d28a5d344a.png" />InspiraSign</span><br/><span class="country">Indonesia</span></p>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                  
+                </div>
+                <div class="span4">
+
+                  <div class="row">
+                    <div class="span4">
+                      <div class="row">
+                        <div class="span4 design-example">
+                          <img src="https://s3.amazonaws.com/htw/dt-contest-entries/53927/canada-chinese-beauty-logo-design.png" />
+                          <div class="price-tag"><p class="price">$395</p><p class="type">Logo</p></div>
+                        </div>
+                      </div>
+                      <div class="row">
+                        <div class="span3 user testimonial-1">
+                          <p><span class="name"><img src="https://secure.gravatar.com/avatar/1ce380f3c0e233a1d27097bbd3b4e7a4?s=120&d=mm" />AngelKus</span><br/><span class="country">Viet Nam</span></p>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="row">
+                    <div class="span4">
+                      <div class="row">
+                        <div class="span4 design-example">
+                          <img src="https://s3.amazonaws.com/htw/dt-contest-entries/55131/united-states-consulting-logo-design.png" />
+                          <div class="price-tag"><p class="price">$265</p><p class="type">Logo</p></div>
+                        </div>
+                      </div>
+                      <div class="row">
+                        <div class="span3 user testimonial-1">
+                          <p><span class="name"><img src="https://s3.amazonaws.com/htw/avatars/thumbs/8cf78771a8c3d5f893e460300439b654.png" />moisesf</span><br/><span class="country">Brazil</span></p>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="bottom-overlay blue"><p><a href="<?=site_url('graphic-design/examples/all')?>" class="btn btn-primary btn-xlarge">View More in the Gallery</a></p></div>
+    </div>
+
+    <div class="background-light-blue">
+      <div class="container">
+        <div class="row">
+          <div class="span12 testimonials">
+            <h2>Smart Entrepreneurs &amp; Businesses Love Our Contests:</h2>
+            <div class="row">
+              <div class="span10 offset1">
+                <div class="row">
+                  <div class="span6">
+                    <div class="row">
+                      <div class="span6 speech top">
+                        <p>“I created a profile and was earning money from home in less than 24 hours. Thanks HiretheWorld!”</p>
+                        <div class="arrow"></div>
+                      </div>
+                    </div>
+                    <div class="row">
+                      <div class="span3">
+                        <div class="row">
+                          <div class="span3 user">
+                            <p><span class="name"><img src="https://s3.amazonaws.com/htw/avatars/thumbs/d1ba90cdeb71f8572a78b2e5842e2a99.png" />Melissa Jackson</span><br/>Owner of <span class="company">Cranberry Blue</span></p>
+                          </div>
+                        </div>
+                        <div class="row">
+                          <div class="span3 facebook">
+                            <div class="like">
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                      <div class="span3">
+                        <div class="row">
+                          <div class="span3 speech bottom">
+                            <p>“Using a single logo designer was too expensive and time consuming. With a design contest, we had logos we loved in hours.”</p>
+                            <div class="arrow"></div>
+                          </div>
+                        </div>
+                        <div class="row">
+                          <div class="span3 user">
+                            <p><span class="name"><img src="https://ddx0up2kmekjw.cloudfront.net/images/testimonials/nadine.png" />Nadine Shemilt</span><br/>Agent at <span class="company">Realist Realty</span></p>
                           </div>
                         </div>
                       </div>
                     </div>
-                    <div class="span3">
-                      <div class="row">
-                        <div class="span3 speech bottom">
-                          <p>“Lorem ipsum dolor sit amet, consectetur adipisicing elit, sed do eiusmod
-                          tempor incididunt ut labore et dolore magna aliqua.”</p>
-                          <div class="arrow"></div>
-                        </div>
-                      </div>
-                      <div class="row">
-                        <div class="span3 user">
-                          <p><a href="#" class="name">Some Guy</a><br/>CEO of <a href="#" class="company">Some Company</a></p>
-                        </div>
+                  </div>
+                  <div class="span4">
+                    <div class="row">
+                      <div class="span4 speech right">
+                        <p>“The whole process was a lot of fun and I got tons of ideas and concepts that I would never have considered on my own. This is one of the best decisions I made for my business.”</p>
+                        <div class="arrow"></div>
                       </div>
                     </div>
-                  </div>
-                </div>
-                <div class="span4">
-                  <div class="row">
-                    <div class="span4 speech right">
-                      <p>“Lorem ipsum dolor sit amet, consectetur adipisicing elit, sed do eiusmod
-                      tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam,
-                      quis nostrud exercitation.”</p>
-                      <div class="arrow"></div>
-                    </div>
-                  </div>
-                  <div class="row">
-                    <div class="span4 user">
-                      <p><a href="#" class="name">Some Guy</a><br/>CEO of <a href="#" class="company">Some Company</a></p>
+                    <div class="row">
+                      <div class="span4 user">
+                        <p><span class="name"><img src="https://ddx0up2kmekjw.cloudfront.net/images/testimonials/bobbie.png" />Bobbie Buckle</span><br/>Owner of <span class="company">Elite Gaming Entertainment</span></p>
+                      </div>
                     </div>
                   </div>
                 </div>
@@ -115,7 +230,9 @@
           </div>
         </div>
       </div>
+    </div>
 
+    <div class="container">
       <div class="row">
         <div class="span12">
           <h2>Your Imagination is the Only Limit!</h2>
@@ -123,7 +240,7 @@
           <div class="row contest-examples">
             <div class="span10 offset1">
               <div class="row">
-                <a href="#">
+                <a href="<?=site_url('designtourney/projects/new').'?pti=17&step=2' ?>">
                   <div class="span2 contest-example">
                     <div class="row">
                       <div class="span2 print-icon">
@@ -139,7 +256,7 @@
                   </div>
                 </a>
 
-                <a href="#">
+                <a href="<?=site_url('designtourney/projects/new').'?pti=18&step=2' ?>">
                   <div class="span2 contest-example">
                     <div class="row">
                       <div class="span2 packaging-icon">
@@ -155,7 +272,7 @@
                   </div>
                 </a>
 
-                <a href="#">
+                <a href="<?=site_url('designtourney/projects/new').'?pti=1&step=2' ?>">
                   <div class="span2 contest-example highlight">
                     <p class="popular">MOST POPULAR</p>
                     <div class="row">
@@ -172,7 +289,7 @@
                   </div>
                 </a>
 
-                <a href="#">
+                <a href="<?=site_url('designtourney/projects/new').'?pti=33&step=2' ?>">
                   <div class="span2 contest-example">
                     <div class="row">
                       <div class="span2 website-icon">
@@ -188,7 +305,7 @@
                   </div>
                 </a>
 
-                <a href="#">
+                <a href="<?=site_url('designtourney/projects/new').'?pti=13&step=2' ?>">
                   <div class="span2 contest-example">
                     <div class="row">
                       <div class="span2 business-card-icon">
@@ -209,25 +326,32 @@
           </div>
         </div>
       </div>
+    </div>
 
-      <div class="row">
-        <div class="span12 get-started background-light-blue">
-          <div class="row">
-            <div class="span8 offset4">
-              <a class="btn btn-success btn-xlarge">Create Your Contest Now!</a>
-              <b>OR <a href="#">Check out How it Works</a></b>
+    <div class="background-light-blue">
+      <div class="container">
+        <div class="row">
+          <div class="span12 get-started background-light-blue">
+            <div class="row">
+              <div class="span8 offset4">
+                <a href="<?=site_url('designtourney/projects/new')?>" class="btn btn-success btn-xlarge">Create Your Contest Now!</a>
+                <b>OR <a href="<?=site_url('how-it-works/contests-employers')?>">Check out How it Works</a></b>
+              </div>
             </div>
           </div>
         </div>
       </div>
+    </div>
 
+    <div class="container">
       <footer>
         <div class="row">
           <? include('mkt/static/new-wrapper/includes/footer.php'); ?>
         </div>
       </footer>
+    </div>
 
-    </div> <!-- /container -->
+  </div>
 <script src="//ajax.googleapis.com/ajax/libs/jquery/1.7.2/jquery.min.js"></script>
 
 <script src="<?= site_url('application/scripts/bootstrap/bootstrap.min.js') ?>"></script>
