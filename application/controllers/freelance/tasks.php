@@ -11,9 +11,13 @@ class Tasks extends CI_Controller {
   {
     parent::__construct();
     $this->config->setSite('freelance');
-		$this->load->helper( array('email') );
+    $this->load->helper( array('email') );
+
+    $this->load->helper('script_auth');
+    script_auth();
+
     ini_set('memory_limit', '256M');
-	}
+  }
 
   /**
    * Run through all jobs and put log entries in for all jobs that will expire
@@ -21,9 +25,6 @@ class Tasks extends CI_Controller {
    */
   public function processUpcomingJobExpiry($verification = null)
   {
-    // UPC code of crystal light.
-    if( $verification != '6810006839' )
-      return;
     $this->load->model('job', 'job', true);
     $this->load->model_only('systemlog');
 
@@ -32,9 +33,9 @@ class Tasks extends CI_Controller {
     foreach($jobs as $job)
     {
       $this->job->load($job);
-      $job_class = get_class($this->job);
+      $job_class = $this->job->getClass();
 
-	    //send email when users job is about to expire
+      //send email when users job is about to expire
       $this->load->model('Subscription','Subscription', true);
       $this->Subscription->add($this->job->owner()->id, 'Job', SystemLog::getMessageOffset('Job', Job::$_LOG_TYPES['pending_expiry_message']), $this->job->id, 1, true, Subscription::generateTrigger(2));
 
@@ -51,9 +52,6 @@ class Tasks extends CI_Controller {
    */
  public function processJobsExpired($verification = null)
   {
-    // UPC code of crystal light.
-    if( $verification != '6810006839' )
-      return;
     $this->load->model('job', 'job', true);
     $this->load->model_only('systemlog');
 
@@ -64,10 +62,10 @@ class Tasks extends CI_Controller {
       $this->job->clear();
       $this->job->load($job);
 
-      $job_class = get_class($this->job);
+      $job_class = $this->job->getClass();
       $this->job->initialize( $this->job->budget_type_id );
 
-	    //send weekly email if users job is expired
+      //send weekly email if users job is expired
       $this->load->model('Subscription','Subscription', true);
       $this->Subscription->add($this->job->owner()->id, 'Job', SystemLog::getMessageOffset('Job', Job::$_LOG_TYPES['job_has_expired']), $this->job->id, 1, true, Subscription::generateTrigger(2));
 
@@ -98,9 +96,6 @@ class Tasks extends CI_Controller {
    */
  public function processJobActivity($verification = null)
   {
-    if($verification != '6810006839')
-      return;
-
     $this->load->helper('email');
     $this->load->model(array('HTW_User', 'Subscription', 'SystemLog', 'job', 'notification'));
 
@@ -195,9 +190,6 @@ class Tasks extends CI_Controller {
    */
  public function processDirectReply($verification = null)
   {
-    if($verification != '6810006839')
-      return;
-
     $this->load->helper('email');
     $this->load->model(array('HTW_User', 'Subscription', 'SystemLog', 'comment', 'notification', 'job'));
 
@@ -290,9 +282,6 @@ class Tasks extends CI_Controller {
    */
  public function processFirstComment($verification = null)
   {
-    if($verification != '6810006839')
-      return;
-
     $this->load->helper('email');
     $this->load->model(array('HTW_User', 'Subscription', 'SystemLog', 'job', 'notification', 'comment'));
 
@@ -344,9 +333,6 @@ class Tasks extends CI_Controller {
    */
  public function processDraftJobs($verification = null)
   {
-    if($verification != '6810006839')
-      return;
-
     $this->load->helper('email');
     $this->load->model(array('HTW_User', 'Subscription', 'SystemLog', 'job', 'notification'));
 
@@ -390,9 +376,6 @@ class Tasks extends CI_Controller {
    */
  public function processFirstApplication($verification = null)
   {
-    if($verification != '6810006839')
-      return;
-
     $this->load->helper('email');
     $this->load->model(array('HTW_User', 'Subscription', 'SystemLog', 'job', 'contract', 'notification'));
 
@@ -437,9 +420,6 @@ class Tasks extends CI_Controller {
    */
  public function processApplicationReminder($verification = null)
   {
-    if($verification != '6810006839')
-      return;
-
     $this->load->helper('email');
     $this->load->model(array('HTW_User', 'Subscription', 'SystemLog', 'job', 'notification'));
 
@@ -515,9 +495,6 @@ class Tasks extends CI_Controller {
    */
  public function processExpiryReminder($verification = null)
   {
-    if($verification != '6810006839')
-      return;
-
     $this->load->helper('email');
     $this->load->model(array('HTW_User', 'Subscription', 'SystemLog', 'job', 'notification'));
 
@@ -560,9 +537,6 @@ class Tasks extends CI_Controller {
    */
  public function processExpiredReminder($verification = null)
   {
-    if($verification != '6810006839')
-      return;
-
     $this->load->helper('email');
     $this->load->model(array('HTW_User', 'Subscription', 'SystemLog', 'job', 'notification'));
 
@@ -604,9 +578,6 @@ class Tasks extends CI_Controller {
    */
   public function processTimelineUpdates($verification = null)
   {
-    // UPC code of crystal light.
-    if( $verification != '6810006839' )
-      return;
     $now = strtotime(dbtime());
 
     // 1 HOUR
@@ -667,10 +638,6 @@ class Tasks extends CI_Controller {
    */
   public function autoBillAssignments($verification = null, $assignment_id = null)
   {
-    // UPC code of crystal light.
-    if( $verification != '6810006839' )
-      return;
-
     $this->load->model('assignment');
     $this->load->model('invoice');
     $this->load->model('ledger');
@@ -770,10 +737,6 @@ class Tasks extends CI_Controller {
    */
   public function processAutoBillInvoices($verification = null)
   {
-    // UPC code of crystal light.
-    if( $verification != '6810006839' )
-      return;
-
     ///////////////////////////////////////////////
     //
     // CHARGE EMPLOYERS FOR PREVIOUS WEEK's WORK
@@ -874,10 +837,6 @@ class Tasks extends CI_Controller {
    */
   public function releaseAutobillFunds($verification = null)
   {
-    // UPC code of crystal light.
-    if( $verification != '6810006839' )
-      return;
-
     $this->load->model('invoice');
     $this->load->model('ledger');
     $this->load->model('systemproject');

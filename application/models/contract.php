@@ -242,7 +242,7 @@ class Contract extends BaseModel
     $obj = $ci->load->model_temp('systemlog');
     $table = $obj->_table;
 
-    $objType = SystemLog::getObjectType(get_class($this));
+    $objType = SystemLog::getObjectType($this->getClass());
 
     $conditions['successor'] = null;
     $conditions['object_type'] = $objType;
@@ -749,6 +749,8 @@ class Contract extends BaseModel
 
   public function newMessages($user_id)
   {
+    $ci = &get_instance();
+
     $index = '_application_new_messages_' . $this->id . '_' . $user_id;
     if( !isset( $this->_custom_vars[$index] ) )
     {
