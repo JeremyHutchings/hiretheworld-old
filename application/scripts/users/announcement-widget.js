@@ -1,6 +1,15 @@
 $(function () {
 	var seenAds = new Array();
 	var currentAd;
+
+	function processImpression(curr, next, opts) {
+		currentAd = this.id;
+		if ($.inArray(this.id, seenAds) < 0 ) {
+			seenAds.push(this.id);
+			$(this).children('form').ajaxSubmit({url: $('#base_url').val()+'ajax/processAdImpression/', type: 'post'});
+		}
+	}
+
 	if( $('.announcement-widget').length ) {
 		$('.announcement-widget').after('<div id="announce-nav" class="span-5 align-center">')
 		.cycle({
@@ -16,14 +25,6 @@ $(function () {
 		});
 
 		$('#announce-nav a:only-child' ).hide();
-
-		function processImpression(curr, next, opts) {
-			currentAd = this.id;
-			if ($.inArray(this.id, seenAds) < 0 ) {
-				seenAds.push(this.id);
-				$(this).children('form').ajaxSubmit({url: $('#base_url').val()+'ajax/processAdImpression/', type: 'post'});
-			}
-		}
 
 		$('.announcement-widget .announcement a').click(function (ev){
 			ev.preventDefault();
