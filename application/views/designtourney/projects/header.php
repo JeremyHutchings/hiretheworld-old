@@ -237,34 +237,76 @@
           </td>
           <td class="last-child">
             <?
-              if( diff('now', $project->start_date)->days <= 1 )
+              if( diff('now', $project->start_date)->days <= 2 )
               {
                 $health_color = 'info';
                 $health_text = 'AWAITING ENTRIES';
-                $health_title = 'The health status of your project is calculated based on your engagement with the designers involved in the contest. A contest is considered healthy if it has comments and designs are rated frequently. Having a healthy contest attracts more designers.';
+                if( $this->auth_user->owns($project) )
+                {
+                  $health_title = 'The health status of your project is calculated
+                  based on your engagement with the designers involved in the contest.
+                  A contest is considered healthy if it has comments and designs are
+                  rated frequently. Having a healthy contest attracts more designers.';
+                }
+                else
+                {
+                  $health_title = 'Health status of a contest is calculated based on
+                  a contest holder\'s engagement with the designers. It is too early
+                  to calculate the status.';
+                }
+
                 $health_active = false;
               }
               elseif( $health > 50 )
               {
                 $health_color = 'success';
                 $health_text = 'HEALTHY';
-                $health_title = 'This means that you have been checking on your
-                contest frequently, and have been providing feedback for your designers.
-                Keep up the good work and you are guaranteed a great design.';
+
+                if( $this->auth_user->owns($project) )
+                {
+                  $health_title = 'You\'ve been checking on your contest frequently,
+                  and have been providing regular feedback for your designers.
+                  Awesome job! You\'re on track for a great design!';
+                }
+                else
+                {
+                  $health_title = 'This contest holder is super active!';
+                }
+
                 $health_active = true;
               }
               elseif ($health > 40)
               {
                 $health_color = 'warning';
                 $health_text = 'NEEDS ATTENTION';
-                $health_title = 'You can improve the health status of your project by providing more feedback for your designers, and rating your designs frequently. Having a good health status indicates your engagement and encourages designers to submit more and better designs.';
+                if( $this->auth_user->owns($project) )
+                {
+                  $health_title = 'A healthy contest encourages designers to submit
+                  more and better designs. You can improve the health of your contest
+                  by providing feedback and rating your designs more often.';
+                }
+                else
+                {
+                  $health_title = 'The contest holder is taking a breather, hopefully they\'ll be back shortly.';
+                }
+
                 $health_active = true;
               }
               else
               {
                 $health_color = 'danger';
                 $health_text = 'UNHEALTHY';
-                $health_title = 'You can improve the health status of your project by providing more feedback for your designers, and rating your designs frequently. Having a good health status indicates your engagement and encourages designers to submit more and better designs.';
+                if( $this->auth_user->owns($project) )
+                {
+                  $health_title = 'A healthy contest encourages designers to submit
+                  more and better designs. You can improve the health of your contest
+                  by providing feedback and rating your designs more often.';
+                }
+                else
+                {
+                  $health_title = 'The contest holder isn\'t very active.';
+                }
+
                 $health_active = true;
               }
             ?>
