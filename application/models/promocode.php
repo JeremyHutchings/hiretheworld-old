@@ -163,9 +163,8 @@ class PromoCode extends BaseModel
    */
   public function readByOriginProject($project_id)
   {
-
-    $this->load( $this->db->where('project_id', $project_id)->get($this->_table)->row() );
-
+    $ci = &get_instance();
+    $this->load( $ci->db->where('project_id', $project_id)->get($this->_table)->row() );
   }
 
   /**

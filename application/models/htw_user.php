@@ -1636,6 +1636,8 @@ class HTW_User extends BaseModel
    */
   public function credits($start_date, $end_date, $limit = null, $funded = null, $include_promo_credits = true)
   {
+    $ci = &get_instance();
+
     $start_date .=' 00:00:00';
     $end_date .=' 23:59:59';
     $index = '_credits_'.$this->id.'_'.$start_date.'_'.$end_date.'_'.$limit.'_'.$funded.'_'.$include_promo_credits;
@@ -2030,24 +2032,23 @@ class HTW_User extends BaseModel
     $index = '_rated_'.$type.'_'.$this->id.'_'.$object->id.'_'.$site;
     if( !isset($this->_custom_vars[$index]) )
     {
+      $ci = &get_instance();
+      $ci->load->model_only('rating');
+
       if( $type == 'user' )
       {
-        $ci = &get_instance();
-        $ci->load->model('rating', 'rating', true);
-        $this->$index = $ci->rating->rated($this->id, $object, $site);
+        $this->$index = Rating::rated($this->id, $object, $site);
       }
       elseif( $type == 'site' )
       {
-        switch( get_class($object) )
+        switch( $object->getClass() )
         {
         case 'ProjectWinner':
           $projectWinner = $object;
           $this->$index = $ci->db->from('site_ratings')->where( array('source_id'=>$projectWinner->id, 'site' => Rating::$_SITES['designtourney'], 'user_id'=>$this->id) )->get()->num_rows() > 0;
           break;
         case 'Project':
-          $ci = &get_instance();
-          $ci->load->model('rating', 'rating', true);
-          $this->$index = $ci->rating->rated($this->id, $object);
+          $this->$index = Rating::rated($this->id, $object);
           break;
         }
       }
@@ -2457,6 +2458,7 @@ class HTW_User extends BaseModel
   public function getPageDescription()
   {
     $ci = &get_instance();
+
     $skill = $ci->load->model_temp('skill', true);
     $job = $ci->load->model_temp('job', true);
     $skills = array(); //Init. of skills array for printing at the end
@@ -3177,6 +3179,8 @@ class HTW_User extends BaseModel
    */
   public function changePrivacy($private)
   {
+    if( empty($private) )
+      $private = 0;
     $this->private = $private;
     $this->save();
   }
@@ -3186,6 +3190,8 @@ class HTW_User extends BaseModel
    */
   public function changeShowName($show_name)
   {
+    if( empty($show_name) )
+      $show_name = 0;
     $this->show_name = $show_name;
     $this->save();
   }
@@ -3652,7 +3658,7 @@ class HTW_User extends BaseModel
     if( !$this->loggedIn() )
       return false;
 
-    switch ( get_class($object) )
+    switch ( $object->getClass() )
     {
     case 'Job':
       return ( $this->id == $object->owner_id ) or ( !$strict && $this->isAdministrator() );
@@ -4478,7 +4484,7 @@ class HTW_User extends BaseModel
       $systemLog = $ci->load->model_temp('systemlog', true);
       $conditions['user_id'] = $this->id;
       $conditions['object_key'] = $userFilter->id;
-      $conditions['object_type'] = SystemLog::getObjectType( get_class($userFilter) );
+      $conditions['object_type'] = SystemLog::getObjectType( $userFilter->getClass() );
 
       $subscription->read( $conditions );
       $this->_custom_vars[$index] = $subscription->exists();
@@ -5625,7 +5631,7 @@ class HTW_User extends BaseModel
     $obj = $ci->load->model_temp('systemlog');
     $table = $obj->_table;
 
-    $objType = SystemLog::getObjectType(get_class($this));
+    $objType = SystemLog::getObjectType($this->getClass());
 
     $conditions['successor'] = null;
     $conditions['object_type'] = $objType;

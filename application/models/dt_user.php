@@ -358,7 +358,7 @@ class DT_User extends HTW_User {
   {
 
     // object is a project
-    if( get_class($object) == 'Project' )
+    if( $object->getClass() == 'Project' )
     {
       if( $object->has('nda') )
       {
@@ -376,7 +376,7 @@ class DT_User extends HTW_User {
       }
     }
     // object is an entry
-    elseif( get_class($object) == 'Entry' )
+    elseif( $object->getClass() == 'Entry' )
     {
       if( $this->owns($object->project()) )
         return true;

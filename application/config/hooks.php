@@ -49,6 +49,12 @@ $hook['post_controller_constructor'][] = array(
                                 );
 
 $hook['post_controller_constructor'][] = array(
+                                'function' => 'checkCouponCode',
+                                'filename' => 'auth.php',
+                                'filepath' => 'hooks',
+                                );
+
+$hook['post_controller_constructor'][] = array(
                                 'function' => 'checkFileUploadsComplete',
                                 'filename' => 'upload.php',
                                 'filepath' => 'hooks',
