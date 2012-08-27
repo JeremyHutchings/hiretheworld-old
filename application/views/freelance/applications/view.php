@@ -143,7 +143,7 @@
               $this->load->view('comments/list', array('isCoverletter' => true));
             }
 
-            if (count($comments) == 1)
+            if (count($comments) == 0 || (count($comments) == 1 && $comments[0]->user_id != $application->employer_id))
             {
               if ($this->auth_user->id == $application->provider_id)
               {
