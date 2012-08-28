@@ -352,16 +352,15 @@ $(function()
       if( AJAXInProgress ) return;
       AJAXInProgress = true;
 
-      var loader = $('#ajax-loader-local');
-      loader.show();
-
+      $('#ajax-loader').modal({close: false ,containerCss: { maxHeight: 50, maxWidth: 50}});
+      
       form.ajaxSubmit(
       {
         url: $('#base_url').val() + 'ajax/saveComment/',
         dataType: 'json',
         success: function(data) 
         {
-          loader.hide();
+          $.modal.close();
           AJAXInProgress = false;
           
           if(data.success == true && data.commentID)
@@ -373,7 +372,7 @@ $(function()
         },
         error: function()
         {
-          loader.hide();
+          $.modal.close();
           AJAXInProgress = false;
         } 
       });
