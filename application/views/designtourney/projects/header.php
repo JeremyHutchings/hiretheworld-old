@@ -59,6 +59,9 @@
     </div>
   <? endif ?>
 
+  <? $health = $project->healthiness() ?>
+  <?= form_hidden('health', $health); ?>
+
   <? // TITLE ?>
   <div id="page-title" class="container span-24">
     <!-- <a href="<?= $_SERVER['HTTP_REFERER'] ?>">&lt;&nbsp;Back</a> -->
@@ -82,6 +85,7 @@
   <? if( $project->winnersSelected() and !$this->auth_user->owns($project) and !$this->auth_user->wins($project) and $page != 'entries' ): ?>
   <?  $this->load->view('projects/mkt_banner') ?>
   <? else: ?>
+
 
   <? // STATUS BAR AND ACTIONS ?>
   <div id="status-bar"  class="frame toolbar grey span-23 append-bottom last">
@@ -140,7 +144,7 @@
                         <?=form_radio(array('name' => 'rating', 'value' => 0, 'checked' => $project->hot_or_not_entry_rating == 0, 'id' => 'ask-0-stars')) ?>
                         <?=form_label('All of your entries('.$project->numberOfEntries(0, $entry_conditions, true).' entries)', 'ask-0-stars') ?><br />
                       <? else: ?>
-                        <? for ($i=5; $i > 0; $i--): ?> 
+                        <? for ($i=5; $i > 0; $i--): ?>
                           <? if( $project->numberOfEntries($i, $entry_conditions, true) > 0 ) : ?>
                             <?=form_radio(array('name' => 'rating', 'value' => $i, 'checked' => $project->hot_or_not_entry_rating == $i, 'id' => 'ask-'.$i.'-stars')) ?>
                             <?=form_label('Your rated '.$i.' stars only ('.$project->numberOfEntries($i, $entry_conditions, true).' entries)', 'ask-'.$i.'-stars') ?><br />
@@ -207,9 +211,10 @@
           <? if( $project->ended() ): ?>
           <th><span class="icon-time">date ended</span></th>
           <? else: ?>
-          <th><span class="icon-time">time remaining</span></th>
+          <th><span class="icon-time">time left</span></th>
           <? endif ?>
-          <th class="last-child"><span class="icon-rated">last rated</span></th>
+          <th><span class="icon-rated">last rated</span></th>
+          <th class="last-child"><span class="icon-profile-add">health status</span></th>
         </tr>
       </thead>
       <tbody>
@@ -219,16 +224,95 @@
           </td>
           <td><?= $project->numberOfEntries(null, array('dt_entries.deleted' => 0)) ?></td>
           <? if( $project->ended() ): ?>
-          <td><?= dateShort($project->end_date()) ?></td>
+            <td><?= dateShort($project->end_date()) ?></td>
           <? else: ?>
-          <td><?= $project->remainingTime('short') ?></td>
+            <td><?= $project->remainingTime('short') ?></td>
           <? endif ?>
-          <td class = "last-child">
-          <? if( is_null($project->last_rated) ): ?>
-            Not rated yet
-          <? else: ?>
-             <abbr class="timeago" title="<?=$project->last_rated ?>"></abbr>
-          <? endif?>
+          <td>
+            <? if( is_null($project->last_rated) ): ?>
+              Not rated yet
+            <? else: ?>
+               <abbr class="timeago" title="<?=$project->last_rated ?>"></abbr>
+            <? endif?>
+          </td>
+          <td class="last-child">
+            <?
+              if( diff('now', $project->start_date)->days <= 2 )
+              {
+                $health_color = 'info';
+                $health_text = 'AWAITING ENTRIES';
+                if( $this->auth_user->owns($project) )
+                {
+                  $health_title = 'The health status of your project is calculated
+                  based on your engagement with the designers involved in the contest.
+                  A contest is considered healthy if it has comments and designs are
+                  rated frequently. Having a healthy contest attracts more designers.';
+                }
+                else
+                {
+                  $health_title = 'Health status of a contest is calculated based on
+                  a contest holder\'s engagement with the designers. It is too early
+                  to calculate the status.';
+                }
+
+                $health_active = false;
+              }
+              elseif( $health > 50 )
+              {
+                $health_color = 'success';
+                $health_text = 'HEALTHY';
+
+                if( $this->auth_user->owns($project) )
+                {
+                  $health_title = 'You\'ve been checking on your contest frequently,
+                  and have been providing regular feedback for your designers.
+                  Awesome job! You\'re on track for a great design!';
+                }
+                else
+                {
+                  $health_title = 'This contest holder is super active!';
+                }
+
+                $health_active = true;
+              }
+              elseif ($health > 40)
+              {
+                $health_color = 'warning';
+                $health_text = 'NEEDS ATTENTION';
+                if( $this->auth_user->owns($project) )
+                {
+                  $health_title = 'A healthy contest encourages designers to submit
+                  more and better designs. You can improve the health of your contest
+                  by providing feedback and rating your designs more often.';
+                }
+                else
+                {
+                  $health_title = 'The contest holder is taking a breather, hopefully they\'ll be back shortly.';
+                }
+
+                $health_active = true;
+              }
+              else
+              {
+                $health_color = 'danger';
+                $health_text = 'UNHEALTHY';
+                if( $this->auth_user->owns($project) )
+                {
+                  $health_title = 'A healthy contest encourages designers to submit
+                  more and better designs. You can improve the health of your contest
+                  by providing feedback and rating your designs more often.';
+                }
+                else
+                {
+                  $health_title = 'The contest holder isn\'t very active.';
+                }
+
+                $health_active = true;
+              }
+            ?>
+            <div title="<?= $health_title ?>" class="health-progress progress <?= $health_active ? 'active' : '' ?> span-4 progress-<?= $health_color ?>">
+              <div class="bar" style="width: 100%"><?= $health_text ?></div>
+            </div>
           </td>
         </tr>
         <tr>
@@ -257,6 +341,7 @@
               </div>
               <? endif ?>
           </td>
+          <td></td>
           <td class = "last-child"></td>
         </tr>
       </tbody>

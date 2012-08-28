@@ -840,6 +840,14 @@ $(function()
     click: function()
     {
       $(this).parent().remove();
+
+      var prize_num = 1;
+      $('.prize').each(function()
+      {
+        $('label', this).html( ordinal(prize_num) + ' Place Prize' );
+        prize_num++;
+      });
+
       saveBrief();
     }
   });

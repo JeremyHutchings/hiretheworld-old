@@ -46,6 +46,14 @@ class htw_debug
     }
   }
 
+  public function last_query()
+  {
+    if( $this->_debugging )
+    {
+      $ci = &get_instance();
+      $this->dump($ci->last_query());
+    }
+  }
 
   public function off()
   {
