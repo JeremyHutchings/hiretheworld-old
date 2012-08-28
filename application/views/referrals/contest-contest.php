@@ -31,10 +31,10 @@
     </div>
     <div id="success" class="hidden">
       <h1>Thanks for your entry!</h1>
-      <div id="social-stuff"></div>
-      <p>Awesome <b id="username">(Username)</b>!  You are now entered into the contest!</p>
+      <p>Awesome <b id="username">(Username)</b>!  You are now entered into the contest!  Did you know you can get more entries if you tell your friends? By sharing your unique URL (see above) via Facebook, Twitter, email or any other method you like, you'll get one extra ballot for every author you signs up for the contest through your link.</p>
       <p id="url" class="code">YOUR REFERRAL LINK</p>
-      <p>Did you know you can get more entries if you tell your friends? By sharing your unique URL (see above) via Facebook, Twitter, email or any other method you like, you'll get one extra ballot for every author you signs up for the contest through your link. You can check your progress on the <a href="<?= site_url() ?>"><b>DASHBOARD</b></a> by logging into HiretheWorld with the username and password you entered into this contest page.  Happy Sharing!</p>
+      <div id="social-stuff"></div>
+      <p>You can check your progress on the <a href="<?= site_url() ?>"><b>DASHBOARD</b></a> by logging into HiretheWorld with the username and password you entered into this contest page.  Happy Sharing!</p>
     </div>
   </div>
   <div id="ribbon"></div>

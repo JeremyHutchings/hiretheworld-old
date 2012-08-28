@@ -126,6 +126,7 @@
 #contest-contest .code
 {
   font-family: monospace;
+  text-align: center;
 }
 
 #contest-contest #signup #success a
@@ -141,3 +142,10 @@
 #contest-contest #signup #success p
 {
   margin-bottom: 15px;
+}
+
+#contest-contest #social-stuff
+{
+  margin: 0 auto;
+  width: 244px;
+}
