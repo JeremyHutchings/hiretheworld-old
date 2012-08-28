@@ -13,14 +13,15 @@ class Tasks extends CI_Controller {
     $this->config->setSite('viral_contests');
     $this->load->model('htw_user', 'user', true);
     $this->load->helper('email');
+
+    $this->load->helper('script_auth');
+    script_auth();
+
     ini_set('memory_limit', '256M');
   }
 
   function youtubeStats( $verification = null )
   {
-    // UPC code of crystal light.
-    if( $verification != '6810006839' )
-      return;
     $this->load->library('youtube');
     $this->load->library('csv');
     $this->load->helper('array');
@@ -94,9 +95,6 @@ class Tasks extends CI_Controller {
 
   function weeklyBonus( $verification = null )
   {
-    // UPC code of crystal light.
-    if( $verification != '6810006839' )
-      return;
     $this->load->model('vt_contest', 'contest', true);
     $this->load->model('vt_entry', 'entry', true);
     $this->load->model('vt_entry', 'most_view', true);
@@ -230,9 +228,6 @@ class Tasks extends CI_Controller {
 
   function socialStats( $verification = null )
   {
-    // UPC code of crystal light.
-    if( $verification != '6810006839' )
-      return;
     $this->load->library( array('facebook', 'tweet', 'linkedin', 'simplexml') );
     $this->load->model('vt_contest', 'contest', true);
     $this->load->model('vt_entry', 'entry', true);
@@ -273,9 +268,6 @@ class Tasks extends CI_Controller {
 
   function feedbackStats( $verification = null )
   {
-    // UPC code of crystal light.
-    if( $verification != '6810006839' )
-      return;
     $this->load->library( array('stumbleupon', 'reddit', 'digg') );
     $this->load->model('vt_contest', 'contest', true);
     $this->load->model('vt_entry', 'entry', true);
@@ -307,10 +299,6 @@ class Tasks extends CI_Controller {
 
   function dailyRanks( $verification = null )
   {
-    // UPC code of crystal light.
-    if( $verification != '6810006839' )
-      return;
-
     echo '<pre>';
     $this->load->model('vt_contest', 'contest', true);
     $this->load->model('vt_entry', 'entry', true);
@@ -383,9 +371,6 @@ class Tasks extends CI_Controller {
 
   function directorsPackage( $verification = null )
   {
-    // UPC code of crystal light.
-    if( $verification != '6810006839' )
-      return;
     $this->load->model('vt_contest', 'contest', true);
     $paid_contests = $this->contest->get ( array('status'=>$this->contest->statusId('paid') ) );
     $processed_objects = 0;
@@ -443,9 +428,6 @@ class Tasks extends CI_Controller {
 
   public function processVideos( $verification = null )
   {
-    // UPC code of crystal light.
-    if( $verification != '6810006839' )
-      return;
     $this->load->library('youtube');
     $this->load->library('csv');
     $this->load->helper('array');

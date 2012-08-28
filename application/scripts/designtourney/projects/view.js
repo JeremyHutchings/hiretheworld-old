@@ -167,6 +167,40 @@ $(function()
     $(this).select();
   });
 
+  // Health status qtip
+  var health_progress_bar = $('.health-progress');
+  var health_qtip_class = 'ui-tooltip-htw-green';
+
+  if(health_progress_bar.hasClass('progress-info'))
+  {
+    health_qtip_class = 'ui-tooltip-htw-blue';
+  }
+  else if( health_progress_bar.hasClass('progress-danger') )
+  {
+    health_qtip_class = 'ui-tooltip-htw-red';
+  }
+  else if( health_progress_bar.hasClass('progress-warning') )
+  {
+    health_qtip_class = 'ui-tooltip-htw-yellow';
+  }
+  else
+  {
+    health_qtip_class = 'ui-tooltip-htw-green';
+  }
+
+  health_progress_bar.qtip(
+  {
+    style:
+    {
+      classes: health_qtip_class + ' health-qtip ui-tooltip-rounded'
+    },
+    position:
+    {
+      my: 'left center',
+      at: 'right center'
+    }
+  });
+
   $('a#vote').click(function(ev) {
     ev.preventDefault();
 

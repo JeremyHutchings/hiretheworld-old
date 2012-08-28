@@ -13,6 +13,7 @@
 /mkt/blog
 /mkt/static/preview/*
 /dev_scripts/sql/done
+/doc
 /sitemaps/*.gz
 /sitemaps/sitemap.xml
 /phpunit_tests/artefacts/*

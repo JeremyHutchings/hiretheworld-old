@@ -255,11 +255,11 @@
                   </li>
                   <li class="name <?= $project->winnersSelected() ? 'closed-contest' : '' ?>">
                     <? if (!$this->auth_user->loggedIn() && $entry->designer()->isPrivate()): ?>
-                      <a rel="author" href="<?= createProjectURL($project).'?desid='.$entry->designer()->id ?>" title="View this user's entries in this contest!" class="<?= $entry->isWinner() && $page != 'designer_entries' ? 'action small narrow' : '' ?>">
+                      <a rel="author" href="<?= createProjectURL($project).'?desid='.$entry->designer()->id ?>" title="View this designer's entries in this contest." class="<?= $entry->isWinner() && $page != 'designer_entries' ? 'action small narrow' : '' ?>">
                         <span itemprop="author">Private User</span>
                       </a>
                     <? else : ?>
-                      <a rel="author" href="<?= createProjectURL($project).'?desid='.$entry->designer()->id ?>" title="View <?= $entry->designer()->_html->user_name ?>'s entries in this contest!" class="<?= $entry->isWinner() && $page != 'designer_entries' ? 'action small narrow' : '' ?>">
+                      <a rel="author" href="<?= createProjectURL($project).'?desid='.$entry->designer()->id ?>" title="View <?= $entry->designer()->_html->user_name ?>'s entries in this contest." class="<?= $entry->isWinner() && $page != 'designer_entries' ? 'action small narrow' : '' ?>">
                         <span itemprop="author"><?=  $entry->designer()->_html->user_name ?></span>
                       </a>
                     <? endif ?>

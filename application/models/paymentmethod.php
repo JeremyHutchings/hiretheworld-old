@@ -605,8 +605,8 @@ class PaymentMethod extends BaseModel
    */
   public function chargeProfile(&$amount)
   {
-    // check expired in case the credit card is expired, and the status
-    // hasn't changed yet
+    // Check expired in case the credit card is expired, and the status
+    // hasn't changed yet.
     if ((!$this->exists()) || $this->isExpired())
     {
       return false;
@@ -626,9 +626,18 @@ class PaymentMethod extends BaseModel
       return false;
     }
 
-    // if a credit card keeps on failing for some reason, there's
-    // probably something wrong with it that we should be looking into
+    // If a credit card keeps on failing for some reason, there's
+    // probably something wrong with it that we should be looking into.
     if ($this->overFailLimit())
+    {
+      return false;
+    }
+
+    // Another (final?) check to see if we're trying to charge a card in
+    // the preRatio state.  This should never happen because cards in
+    // process of ratio verification charge the credit card directly
+    // (instead of the profile)
+    if ($this->status == self::$_STATUSES['preRatio'])
     {
       return false;
     }
