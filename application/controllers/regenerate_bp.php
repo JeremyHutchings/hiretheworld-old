@@ -2671,14 +2671,17 @@ class Regenerate_BP extends CI_Controller
         LEAST(TIMESTAMPDIFF(SECOND, c.last_rated, NOW()) / (2 * 60 * 60) * 100, 100) * 0.02 as d,
         LEAST(ABS(TIMESTAMPDIFF(SECOND, comp_date, last_online)) / (1 * 60 * 60) * 100, 100) * 0.02 as e
 
-      FROM dt_projects AS dt
-
-      INNER JOIN projects AS p ON dt.id = p.project_job_id AND p.project_type = 2
+      FROM
+      (
+        SELECT project_id
+        FROM projects
+        WHERE project_type = 2
+      ) AS p
 
       INNER JOIN
       (
         SELECT
-          d.id AS project_id,
+          p.project_id,
           d.owner_id,
           COUNT(*) AS contest_cmnt_cnt,
           d.last_rated AS last_rated,
@@ -2689,12 +2692,12 @@ class Regenerate_BP extends CI_Controller
         INNER JOIN dt_projects AS d ON p.project_job_id = d.id
         WHERE c.user_id = d.owner_id
         GROUP BY d.id
-      ) AS c ON c.project_id = dt.id
+      ) AS c ON p.project_id = c.project_id
 
       LEFT JOIN
       (
         SELECT
-          d.id AS project_id,
+          p.project_id,
           COUNT(*) AS entry_cmnt_cnt,
           COUNT(DISTINCT c.freelancer_id) AS designer_cmnt_cnt
 
@@ -2704,29 +2707,31 @@ class Regenerate_BP extends CI_Controller
         INNER JOIN dt_projects AS d ON p2.project_job_id = d.id
         WHERE c.freelancer_id = c.user_id
         GROUP BY d.id
-      ) AS e ON dt.id = e.project_id
+      ) AS e ON p.project_id = e.project_id
 
       LEFT JOIN
       (
         SELECT
-          de.project_id,
+          p.project_id,
           COUNT(*) AS num_rated
 
         FROM dt_entries AS de
+        INNER JOIN projects AS p ON de.project_id = p.project_job_id AND p.project_type = 2
         WHERE de.rating > 0
         GROUP BY de.project_id
-      ) AS r ON dt.id = r.project_id
+      ) AS r ON p.project_id = r.project_id
 
       LEFT JOIN
       (
         SELECT
-          de.project_id,
+          p.project_id,
           COUNT(*) AS num_entries,
           COUNT(DISTINCT designer_id) AS num_designers
 
         FROM dt_entries AS de
+        INNER JOIN projects AS p ON de.project_id = p.project_job_id AND p.project_type = 2
         GROUP BY de.project_id
-      ) AS n ON dt.id = n.project_id
+      ) AS n ON p.project_id = n.project_id
 
       LEFT JOIN bp_user_stats AS o ON user_id = c.owner_id;
     ', 'PRIMARY KEY (project_id)');
