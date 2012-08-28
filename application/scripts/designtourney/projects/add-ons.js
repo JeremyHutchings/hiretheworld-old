@@ -307,4 +307,12 @@ $(function()
     $('#new-card').show();
     $('#payment_method_id_new').click();
   }
+
+  $('.cancel-btn').live(
+  {
+    click: function()
+    {
+      $('#addons-form').submit();
+    }
+  });
 });

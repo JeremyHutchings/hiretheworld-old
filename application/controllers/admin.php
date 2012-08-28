@@ -724,8 +724,8 @@ class Admin extends CI_Controller {
     if ( isset($filter['promo_code_id']) and empty($filter['promo_code_id']) ) unset($filter['promo_code_id']);
 
     // Sorting order
-    $data['sort_by'] = 'user_name';
-    $data['sort_order'] = 'ASC';
+    $data['sort_by'] = 'id';
+    $data['sort_order'] = 'DESC';
     $sortBy = self::prepareSortOrder($filter, $data);
 
     // Pagination
@@ -957,7 +957,7 @@ class Admin extends CI_Controller {
     if( isset($filter['status']) ) $filter['status'] = array_keys($filter['status']);
 
     // Sorting order
-    $data['sort_by'] = 'start_date';
+    $data['sort_by'] = 'id';
     $data['sort_order'] = 'DESC';
     $sortBy = self::prepareSortOrder($filter, $data);
 
