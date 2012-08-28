@@ -100,28 +100,26 @@ class Regenerate_BP extends CI_Controller
       $modified = dbtime($session->last_activity);
       $ip_address = ip2long($session->ip_address);
 
-      if( $ip_address > 0 && $ip_address != false )
+      if (isset($iptracks[$user_id][$ip_address]))
       {
-        if (isset($iptracks[$user_id][$ip_address]))
+        if ($iptracks[$user_id][$ip_address]->modified < $modified)
         {
-          if ($iptracks[$user_id][$ip_address]->modified < $modified)
-          {
-            // immediate update
-            $this->db->where('id', $iptracks[$user_id][$ip_address]->id)->update('bp_iptrack', array('modified' => $modified));
-          }
+          // immediate update
+          $this->db->where('id', $iptracks[$user_id][$ip_address]->id)->update('bp_iptrack', array('modified' => $modified));
+        }
 
-        }
-        else
-        {
-          // buffer batch inserts
-          $iptrack_insert[] = array(
-            'user_id' => $user_id,
-            'time_begin' => $modified,
-            'modified' => $modified,
-            'ip_address' => $ip_address,
-          );
-        }
       }
+      else
+      {
+        // buffer batch inserts
+        $iptrack_insert[] = array(
+          'user_id' => $user_id,
+          'time_begin' => $modified,
+          'modified' => $modified,
+          'ip_address' => $ip_address,
+        );
+      }
+
     }
 
     // batch insert
