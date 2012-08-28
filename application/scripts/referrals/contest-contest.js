@@ -43,6 +43,8 @@ $(function(){
       beforeSubmit: function()
       {
         $('#ajax-loader').modal({close: false ,containerCss: { maxHeight: 50, maxWidth: 50}});
+        if( !$('#project-info').valid() )
+          $.modal.close();
         return $('#project-info').valid();
       },
       success: function(data)
@@ -54,6 +56,8 @@ $(function(){
           dataType: 'json',
           beforeSubmit: function()
           {
+            if( !$('#register').valid() )
+              $.modal.close();
             return $('#register').valid();
           },
           success: function(data)
