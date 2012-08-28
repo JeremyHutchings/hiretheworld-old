@@ -189,3 +189,6 @@ RewriteRule how-it-works/design/stationery-contests /stationery-design [R=301,L]
 RewriteRule how-it-works/design/website-design-contests /website-design [R=301,L]
 
 RewriteRule nanaimo-logo-contest /nanaimo-logo-design-contest [R=301,L]
+
+RewriteRule stationery-design /business-card-design [R=301,L]
+
