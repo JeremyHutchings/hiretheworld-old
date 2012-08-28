@@ -661,7 +661,39 @@
       </div>
       <? endif ?>
 
-    </div>
+    <? // Contest Contest Widget ?>
+    <? $ci = &get_instance();
+    $rowcount = $ci->db->where('inviter_id', $this->auth_user->id)->get('users_cc_referrals')->num_rows(); ?>
+    <? if ($rowcount > 0): ?>
+      <div class="widget">
+        <div class="widget-header">
+          <img class="type" src="<?= site_url('application/images/widget/dashboard-widgets-book.png')?>" alt="" />
+          <h4>Book Cover Contest Contest
+          <span class="status">
+            ( Total Ballots: <?= $rowcount ?> )
+          </span>
+          </h4>
+          <span class="down-arrow"></span>
+        </div>
+
+        <div class="widget-dropdown">
+          <table>
+            <thead>
+            <tr>
+              <th>Referral URL</th>
+            </tr>
+            <tr><th colspan = '4'><hr></th></tr>
+            </thead>
+            <tbody>
+              <td><b><?=$this->auth_user->getReferralLink().'cc/' ?></b><br/>
+              Use this URL to gain more ballots in this contest!  See details <div class="bluetext"><a href="<?= site_url('referrals/contestContest/') ?>" class="bluelink">HERE</a></div>!</td>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    <? endif ?>
+
+  </div>
 
   <? if( (count($pr_contests) > 0 or count($pr_jobs) > 0 or count($pr_applications) > 0 or $this->auth_user->hasRole('provider')) ): ?>
 
