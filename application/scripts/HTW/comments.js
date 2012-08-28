@@ -29,6 +29,9 @@ function receiveMessageHandler(message)
       return true;
     }
     var freelancer = matches[1].split("-");
+    
+    project_id = freelancer[0];
+
     if(freelancer.length > 2)
     {
      freelancer = freelancer[2];
@@ -117,7 +120,7 @@ function receiveMessageHandler(message)
     commentBody.text(body.replace(/(\r\n|\n|\r)/gm,"<br />"));
     commentBody.html(commentBody.text());
 
-    var comments = $('input[name="freelancer_id"][value="'+freelancer+'"]').parents('form.message-box').siblings('.comments');  
+    var comments = $('input[name="freelancer_id"][value="'+freelancer+'"]').siblings('input[name="system_project_id"][value="'+project_id+'"]').parents('form.message-box').siblings('.comments');  
     if(comments.length != 0)
     {    
       if(($('#current_sorter').length > 0 && $('#current_sorter').val() == 'desc') || $('.comments.wrapup').length > 0)
