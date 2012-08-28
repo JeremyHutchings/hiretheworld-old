@@ -197,7 +197,7 @@ function linkReplace(element)
 function replaceUserNames(element)
 {
   // Usernames
-  var re = /(\@[^\s\<\>]+)([\s\<\>])/gm;
+  var re = /(\@[^\s\<\>\#]+)([\s\<\>\#])/gm;
   var str = element.html();
   while(u = re.exec(str))
   {
