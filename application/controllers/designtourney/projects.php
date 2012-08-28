@@ -110,7 +110,7 @@ class Projects extends CI_Controller {
     redirect(createProjectURL($this->project));
   }
 
-  public function saveBrief ()
+  public function saveBrief()
   {
     $data = array();
     if( $this->input->cookie('htw_design_contest') and $contest_project = pre_ci_decode_decrypt_object( $this->input->cookie('htw_design_contest') ) )

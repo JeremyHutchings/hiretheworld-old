@@ -54,3 +54,6 @@ MAILTO=""
 */15 * * * * wget -O /dev/null https://www.hiretheworld.com/regenerate_bp/process_ipgeo/
 # Pending Ledger Transactions
 0 */8 * * * wget -O /dev/null https://www.hiretheworld.com/tasks/processLedgerPendingTransactions/
+# Tweet when 48 hours left in contest
+* */8 * * * wget -O /dev/null https://www.hiretheworld.com/tasks/fourtyEightHourTweet/
+
