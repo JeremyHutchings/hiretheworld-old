@@ -191,13 +191,13 @@
           <h3 id = "red">Application <?= $application->lastActivity() ?></h3>
         </div>
       <? else: ?>
-        <div class="interview <?= count($comments) > 1 ? '' : 'hidden' ?>">
-          <?= $this->load->view('comments/form', array(
-            'system_project_id' => $job->project_get_project_id(),
-            'employer_id' => $application->employer_id,
-            'freelancer_id' => $application->provider_id
-          )); ?>
-        </div>
+        <? $classes = count($comments) > 1 ? 'interview' : 'interview hidden' ?>
+        <?= $this->load->view('comments/form', array(
+          'system_project_id' => $job->project_get_project_id(),
+          'employer_id' => $application->employer_id,
+          'freelancer_id' => $application->provider_id,
+          'classes' => $classes
+        )); ?>
       <? endif ?>
     </div>
 
