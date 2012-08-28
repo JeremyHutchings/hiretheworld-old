@@ -197,6 +197,8 @@ $route['design-contests/(:any)'] = "scalable_content/contestPage/$1";
 
 $route['referrals/(:num)/(:any)'] = 'referrals/referralLink/$1/$2';
 $route['referrals/affiliate-program'] = 'referrals/affiliateProgram';
+$route['book-cover-contest'] = 'referrals/contestContest';
+$route['book-cover-contest/(:num)'] = 'referrals/contestContest/$1';
 $route['design/(:any)'] = 'landing_pages/view/$1';
 
 // insert extra routes
