@@ -20,7 +20,7 @@
 
 .comment .admin .comment-header a.author
 {
-  color: #00aeef;
+  color: #F5C82C;
 }
 
 .comment .comment-header a
@@ -203,7 +203,7 @@ div.fakefile {
 {
   background-color: #F5C82C;
   border-color: #F5C82C;
-  color: #000000;
+  color: #FFFFFF;
 }
 
 .contest .comment .owner .comment-header span
