@@ -4095,7 +4095,13 @@ class Ledger extends BaseModel
         $payment_method->read($payment_method_id);
       }
 
-      if ((!is_object($payment_method)) || (!$payment_method->exists()))
+      // also don't attempt to charge if payment_method is in preRatio
+      if
+      (
+        (!is_object($payment_method)) ||
+        (!$payment_method->exists()) ||
+        ($payment_method->status == PaymentMethod::$_STATUSES['preRatio'])
+      )
       {
         return false;
       }
