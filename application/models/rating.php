@@ -8,6 +8,10 @@
  *
  * This class manages the table for ratings.
  *
+ * - providerRatings are left by employers for freelancers
+ * - clientRatings are left by freelancers for employers
+ * - siteRatings are left by employers or freelancers for the site
+ *
  * @package Application
  * @subpackage Models
  */
@@ -608,40 +612,39 @@ class RatingProxy
   /**
    * rate the freelancer
    *
-   * Store $ratings for freelancer from $user for this object.  $user is
-   * not actually used, but is provided for consistency with rateSite().
+   * Store $ratings for freelancer from $user for this object.
    *
    * @param mixed object|integer
    * @param array
    */
-  protected function rateFreelancer($user, $ratings)
+  public function rateFreelancer($ratings)
   {
-    Rating::rateFreelancer($user, $this->_source, $ratings);
+    Rating::rateFreelancer(null, $this->_source, $ratings);
   }
 
   /**
    * rate the employer
    *
-   * Store $ratings for freelancer from $user for this object.  $user is
-   * not actually used, but is provided for consistency with rateSite().
+   * Store $ratings for freelancer from $user for this object.
    *
    * @param mixed object|integer
    * @param array
    */
-  protected function rateEmployer($user, $ratings)
+  public function rateEmployer($ratings)
   {
-    Rating::rateEmployer($user, $this->_source, $ratings);
+    Rating::rateEmployer(null, $this->_source, $ratings);
   }
 
   /**
    * rate the site
    *
-   * Store $ratings for the site from $user for this object.
+   * Store $ratings for the site from $user for this object.  $user is
+   * the user providing ratings to the site.
    *
    * @param mixed object|integer
    * @param array
    */
-  protected function rateSite($user, $ratings)
+  public function rateSite($user, $ratings)
   {
     Rating::rateSite($user, $this->_source, $ratings);
   }

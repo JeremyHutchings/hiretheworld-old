@@ -1494,35 +1494,6 @@ class Assignment extends BaseProject
   }
 
   /**
-   * adds a rating's data for a site into the site_ratings table according to
-   * the user type
-   *
-   * @param array $ratings
-   * @param string $user_type 'client' or 'provider'
-   */
-  public function rateSite($ratings, $user_type)
-  {
-    $ci = &get_instance();
-
-    switch ($user_type)
-    {
-      case 'client' :
-        $user_id = $this->job()->owner()->id;
-        break;
-      case 'provider' :
-        $user_id = $this->provider_id;
-        break;
-      default :
-        return;
-    }
-
-    $ci = &get_instance();
-    $ci->load->model_only('Rating');
-
-    Rating::rateSite($user_id, $this, $ratings);
-  }
-
-  /**
    * Passes the save call up to parent::save().
    *
    * @return boolean
