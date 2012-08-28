@@ -1004,6 +1004,11 @@ function get_assets($path)
       $assets['scripts'] = array('HTW/form-helper.js', 'referrals/invite-your-friends.js', 'jquery/bootstrap-collapse.js', 'jquery/bootstrap-transition.js');
       break;
 
+    case 'referrals/contest-contest':
+      $assets['style_sheets'] = array_merge(array('HTW/widget.css', 'referrals/contest-contest.css', 'HTW/frames.css'), $viewCSS);
+      $assets['scripts'] = array('HTW/form-helper.js', 'referrals/contest-contest.js', 'jquery/modal.js');
+      break;
+
     case 'landing-pages/editor':
       $assets['style_sheets'] = array('landing-pages/landing-pages.css');
       $assets['scripts'] = array('landing-pages/landing-pages.js');
