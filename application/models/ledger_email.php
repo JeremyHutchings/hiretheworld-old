@@ -157,6 +157,13 @@ class Ledger_email extends Ledger
       return;
     }
 
+    // add preRatio to $note if in status
+    if ($payment_method->status == PaymentMethod::$_STATUSES['preRatio'])
+    {
+      $note = (empty($note)) ? '' : $note . '; ';
+      $note .= 'payment method is in status preRatio (half of ratio verification failed): payment method was not charged';
+    }
+
     $beanstream = $this->_ci->beanstream;
 
     $data['user_name'] = $this->_user->user_name;
