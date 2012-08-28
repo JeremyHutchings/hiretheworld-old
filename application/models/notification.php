@@ -1851,7 +1851,7 @@ class Notification extends BaseModel
     $this->load->library('bitly');
     $this->load->helper('twitter_helper');
 
-    $message = money($entry->project()->prize(1), true) . ' awarded to ' . $designer->user_name . ' for the best entry in ' . $this->project->name .'! '. $this->bitly->shorten(createProjectURL($this->project)) .' #contests';
+    $message = money($entry->project()->prize(1)->amount) . ' awarded to ' . $designer->user_name . ' for the best entry in ' . $this->project->name .'! '. $this->bitly->shorten(createProjectURL($this->project)) .' #contests';
     tweet('design', $message);
     tweet('main', $message);
   }
