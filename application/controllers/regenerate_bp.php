@@ -2653,7 +2653,7 @@ class Regenerate_BP extends CI_Controller
 
     $this->createTable('bp_dt_healthy', '
       SELECT
-        projects.project_id,
+        p.project_id,
         c.owner_id,
         c.contest_cmnt_cnt,
         e.entry_cmnt_cnt,
@@ -2671,52 +2671,64 @@ class Regenerate_BP extends CI_Controller
         LEAST(TIMESTAMPDIFF(SECOND, c.last_rated, NOW()) / (2 * 60 * 60) * 100, 100) * 0.02 as d,
         LEAST(ABS(TIMESTAMPDIFF(SECOND, comp_date, last_online)) / (1 * 60 * 60) * 100, 100) * 0.02 as e
 
-      FROM dt_projects dt
+      FROM dt_projects AS dt
 
-      INNER JOIN projects ON dt.id = projects.project_job_id AND projects.project_type = 2
+      INNER JOIN projects AS p ON dt.id = p.project_job_id AND p.project_type = 2
 
       INNER JOIN
       (
         SELECT
-          c.id AS project_id,
-          c.owner_id,
-          count(*) AS contest_cmnt_cnt,
-          c.last_rated AS last_rated,
-          LEAST(NOW(), DATE_ADD(c.start_date, INTERVAL c.length DAY)) comp_date
-        FROM dt_projects_comments cc
-        JOIN comments co ON cc.comment_id = co.id
-        JOIN dt_projects c ON co.user_id = c.owner_id
-        GROUP  BY c.id
+          d.id AS project_id,
+          d.owner_id,
+          COUNT(*) AS contest_cmnt_cnt,
+          d.last_rated AS last_rated,
+          LEAST(NOW(), DATE_ADD(d.start_date, INTERVAL d.length DAY)) AS comp_date
+
+        FROM comments AS c
+        INNER JOIN projects AS p ON c.project_id = p.project_id AND p.project_type = 2
+        INNER JOIN dt_projects AS d ON p.project_job_id = d.id
+        WHERE c.user_id = d.owner_id
+        GROUP BY d.id
       ) AS c ON c.project_id = dt.id
 
       LEFT JOIN
       (
         SELECT
-          c.id AS project_id,
-          count(*) AS entry_cmnt_cnt,
-          count(distinct cc.designer_id) AS designer_cmnt_cnt
-        FROM dt_designs_comments cc
-        JOIN comments co ON cc.comment_id = co.id
-        JOIN dt_projects c ON co.user_id = c.owner_id
-        GROUP  BY c.id
+          d.id AS project_id,
+          COUNT(*) AS entry_cmnt_cnt,
+          COUNT(DISTINCT c.freelancer_id) AS designer_cmnt_cnt
+
+        FROM comments AS c
+        INNER JOIN projects AS p ON c.project_id = p.project_id AND p.project_type = 102
+        INNER JOIN projects AS p2 ON p.project_parent_id = p2.project_id
+        INNER JOIN dt_projects AS d ON p2.project_job_id = d.id
+        WHERE c.freelancer_id = c.user_id
+        GROUP BY d.id
       ) AS e ON dt.id = e.project_id
 
       LEFT JOIN
       (
-        SELECT de.project_id, count(*) AS num_rated
-        FROM   dt_entries de
-        WHERE  de.rating > 0
-        GROUP  BY de.project_id
+        SELECT
+          de.project_id,
+          COUNT(*) AS num_rated
+
+        FROM dt_entries AS de
+        WHERE de.rating > 0
+        GROUP BY de.project_id
       ) AS r ON dt.id = r.project_id
 
       LEFT JOIN
       (
-        SELECT de.project_id, count(*) AS num_entries, count(distinct designer_id) as num_designers
-        FROM   dt_entries de
-        GROUP  BY de.project_id
+        SELECT
+          de.project_id,
+          COUNT(*) AS num_entries,
+          COUNT(DISTINCT designer_id) AS num_designers
+
+        FROM dt_entries AS de
+        GROUP BY de.project_id
       ) AS n ON dt.id = n.project_id
 
-      LEFT JOIN bp_user_stats o ON user_id = c.owner_id;
+      LEFT JOIN bp_user_stats AS o ON user_id = c.owner_id;
     ', 'PRIMARY KEY (project_id)');
 
     $this->createAbsTimeDiff('bp_dt_healthy', 'project_id', 'last_rated');
