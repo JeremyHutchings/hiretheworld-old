@@ -453,7 +453,7 @@ class Regenerate_BP extends CI_Controller
       LEFT JOIN users AS freelancer ON freelancers.user_id = freelancer.id;
     ', 'PRIMARY KEY (user_id)');
 
-    $this->createAbsTimeDiff('bp_freelancer_stats', array(
+    $this->createAbsTimeDiff('bp_freelancer_stats', 'user_id', array(
       'winners_date',
       'entered_date',
       'applicants_date',
@@ -463,7 +463,7 @@ class Regenerate_BP extends CI_Controller
       'registration_date',
     ));
 
-    $this->createUserNormalizedFields('bp_freelancer_stats', array(
+    $this->createUserNormalizedFields('bp_freelancer_stats', 'user_id', array(
       'winners_count',
       'entered_count',
       'applicants_count',
@@ -593,7 +593,7 @@ class Regenerate_BP extends CI_Controller
       ) AS jc ON e.user_id = jc.user_id;
     ', 'PRIMARY KEY (user_id)');
 
-    $this->createAbsTimeDiff('bp_employer_stats', array(
+    $this->createAbsTimeDiff('bp_employer_stats', 'user_id', array(
       'c_date',
       'd_date',
       'j_date',
@@ -603,7 +603,7 @@ class Regenerate_BP extends CI_Controller
       'registration_date',
     ));
 
-    $this->createUserNormalizedFields('bp_employer_stats', array(
+    $this->createUserNormalizedFields('bp_employer_stats', 'user_id', array(
       'c_count',
       'd_count',
       'j_count',
@@ -715,7 +715,7 @@ class Regenerate_BP extends CI_Controller
       WHERE tf.user_id IS NOT NULL OR td.user_id IS NOT NULL;
     ', 'PRIMARY KEY (user_id)');
 
-    $this->createAbsTimeDiff('bp_earned', array(
+    $this->createAbsTimeDiff('bp_earned', 'user_id', array(
       'fr_date',
       'dt_date',
       'single_date',
@@ -723,7 +723,7 @@ class Regenerate_BP extends CI_Controller
       'earned_date',
     ));
 
-    $this->createUserNormalizedFields('bp_earned', array(
+    $this->createUserNormalizedFields('bp_earned', 'user_id', array(
       'fr_count',
       'fr_amount',
       'dt_count',
@@ -790,7 +790,7 @@ class Regenerate_BP extends CI_Controller
       LEFT JOIN bp_duplicate_coverletters AS c ON a.user_id = c.user_id
     ', 'PRIMARY KEY (user_id)');
 
-    $this->createAbsTimeDiff('bp_application_summary', array(
+    $this->createAbsTimeDiff('bp_application_summary', 'user_id', array(
       'cl_date',
       'activity_date',
       'invite_date',
@@ -800,7 +800,7 @@ class Regenerate_BP extends CI_Controller
       'cl_dup_date',
     ));
 
-    $this->createUserNormalizedFields('bp_application_summary', array(
+    $this->createUserNormalizedFields('bp_application_summary', 'user_id', array(
       'cl_count',
       'activity_count',
       'invite_count',
@@ -927,11 +927,11 @@ class Regenerate_BP extends CI_Controller
       'bayes_next' => "ABS(TIMESTAMPDIFF(SECOND, TIMESTAMPADD(SECOND, bayes, date), NOW()))"
     ));
 
-    $this->createAbsTimeDiff('bp_comment_time_stats', array(
+    $this->createAbsTimeDiff('bp_comment_time_stats', 'user_id', array(
       'date',
     ));
 
-    $this->createUserNormalizedFields('bp_comment_time_stats', array(
+    $this->createUserNormalizedFields('bp_comment_time_stats', 'user_id', array(
       'count',
       'average',
       'bayes',
@@ -1079,7 +1079,7 @@ class Regenerate_BP extends CI_Controller
       WHERE fr.user_id IS NOT NULL OR dtpub.user_id IS NOT NULL OR dtpri.user_id IS NOT NULL;
     ', 'PRIMARY KEY (user_id)');
 
-    $this->createAbsTimeDiff('bp_comments', array(
+    $this->createAbsTimeDiff('bp_comments', 'user_id', array(
       'fr_date',
       'fr_ddate',
       'dtpub_date',
@@ -1090,7 +1090,7 @@ class Regenerate_BP extends CI_Controller
       'comment_ddate',
     ));
 
-    $this->createUserNormalizedFields('bp_comments', array(
+    $this->createUserNormalizedFields('bp_comments', 'user_id', array(
       'fr_count',
       'fr_total',
       'fr_dcount',
@@ -1287,13 +1287,13 @@ class Regenerate_BP extends CI_Controller
     // update with wilson and bayesian ratings
     $this->ratingSummaryWilsonBayesian('bp_f_ratings_summary', 1, 5);
 
-    $this->createAbsTimeDiff('bp_f_ratings_summary', array(
+    $this->createAbsTimeDiff('bp_f_ratings_summary', 'user_id', array(
       'fr_date',
       'dt_date',
       'date',
     ));
 
-    $this->createUserNormalizedFields('bp_f_ratings_summary', array(
+    $this->createUserNormalizedFields('bp_f_ratings_summary', 'user_id', array(
       'fr_count',
       'fr_ra',
       'fr_amount',
@@ -1481,13 +1481,13 @@ class Regenerate_BP extends CI_Controller
     // update with wilson and bayesian ratings
     $this->ratingSummaryWilsonBayesian('bp_e_ratings_summary', 8, 12);
 
-    $this->createAbsTimeDiff('bp_e_ratings_summary', array(
+    $this->createAbsTimeDiff('bp_e_ratings_summary', 'user_id', array(
       'fr_date',
       'dt_date',
       'date',
     ));
 
-    $this->createUserNormalizedFields('bp_e_ratings_summary', array(
+    $this->createUserNormalizedFields('bp_e_ratings_summary', 'user_id', array(
       'fr_count',
       'fr_ra',
       'fr_amount',
@@ -1605,12 +1605,12 @@ class Regenerate_BP extends CI_Controller
       LEFT JOIN bp_hn_summary AS hn ON ch.user_id = hn.user_id;
     ', 'PRIMARY KEY (user_id)');
 
-    $this->createAbsTimeDiff('bp_de_summary', array(
+    $this->createAbsTimeDiff('bp_de_summary', 'user_id', array(
       'ch_date',
       'hn_date',
     ));
 
-    $this->createUserNormalizedFields('bp_de_summary', array(
+    $this->createUserNormalizedFields('bp_de_summary', 'user_id', array(
       'ch_project_count',
       'ch_entry_count',
       'ch_rating',
@@ -1714,13 +1714,13 @@ class Regenerate_BP extends CI_Controller
       ) AS r ON s.user_id = r.user_id
     ', 'PRIMARY KEY (user_id)');
 
-    $this->createAbsTimeDiff('bp_social_summary', array(
+    $this->createAbsTimeDiff('bp_social_summary', 'user_id', array(
       'c_date',
       'r_date',
       'date',
     ));
 
-    $this->createUserNormalizedFields('bp_social_summary', array(
+    $this->createUserNormalizedFields('bp_social_summary', 'user_id', array(
       'c_count',
       'c_total_types',
       'c_total_pages',
@@ -1799,7 +1799,7 @@ class Regenerate_BP extends CI_Controller
       HAVING count > 0;
     ', 'PRIMARY KEY (user_id)');
 
-    $this->createAbsTimeDiff('bp_social_connection_summary', array(
+    $this->createAbsTimeDiff('bp_social_connection_summary', 'user_id', array(
       'fb',
       'tw',
       'li',
@@ -1980,7 +1980,7 @@ class Regenerate_BP extends CI_Controller
       WHERE t.user_id IS NOT NULL;
     ', 'PRIMARY KEY (user_id)');
 
-    $this->createUserNormalizedFields('bp_category_summary', array(
+    $this->createUserNormalizedFields('bp_category_summary', 'user_id', array(
       'c1',
       'c4',
       'c5',
@@ -2081,7 +2081,7 @@ class Regenerate_BP extends CI_Controller
       WHERE t.user_id IS NOT NULL;
     ', 'PRIMARY KEY (user_id)');
 
-    $this->createUserNormalizedFields('bp_paid_category_summary', array(
+    $this->createUserNormalizedFields('bp_paid_category_summary', 'user_id', array(
       'c1',
       'c4',
       'c5',
@@ -2212,12 +2212,12 @@ class Regenerate_BP extends CI_Controller
       'bayes_next' => "IF((bayes_diff IS NULL) OR (TIMESTAMPDIFF(SECOND, modified, NOW()) < ABS(TIMESTAMPDIFF(SECOND, TIMESTAMPADD(SECOND, bayes_diff, modified), NOW()))), TIMESTAMPDIFF(SECOND, modified, NOW()), ABS(TIMESTAMPDIFF(SECOND, TIMESTAMPADD(SECOND, bayes_diff, modified), NOW())))"
     ));
 
-    $this->createAbsTimeDiff('bp_session_stats', array(
+    $this->createAbsTimeDiff('bp_session_stats', 'user_id', array(
       'time_begin',
       'modified',
     ));
 
-    $this->createUserNormalizedFields('bp_session_stats', array(
+    $this->createUserNormalizedFields('bp_session_stats', 'user_id', array(
       'avg_updates',
       'max_updates',
       'avg_duration',
@@ -2492,7 +2492,7 @@ class Regenerate_BP extends CI_Controller
         multiple.user_id IS NOT NULL
     ', 'PRIMARY KEY (user_id)');
 
-    $this->createUserNormalizedFields('bp_employer_count', array(
+    $this->createUserNormalizedFields('bp_employer_count', 'user_id', array(
       'my',
       'fr_single',
       'fr_multiple',
@@ -2526,11 +2526,11 @@ class Regenerate_BP extends CI_Controller
       LEFT JOIN users_badges AS b1 ON u.id = b1.user_id AND b1.badge_id = 1;
     ', 'PRIMARY KEY (user_id)');
 
-    $this->createAbsTimeDiff('bp_user_stats', array(
+    $this->createAbsTimeDiff('bp_user_stats', 'user_id', array(
       'last_online',
     ));
 
-    $this->createUserNormalizedFields('bp_user_stats', array(
+    $this->createUserNormalizedFields('bp_user_stats', 'user_id', array(
       'hourly_rate',
       'availability',
       'profile_completeness',
@@ -2650,6 +2650,80 @@ class Regenerate_BP extends CI_Controller
       FROM bp_project_time_to_entry
       GROUP BY project_id, user_id;
     ', 'KEY (project_id)');
+
+    $this->createTable('bp_dt_healthy', '
+      SELECT
+        projects.project_id,
+        c.owner_id,
+        c.contest_cmnt_cnt,
+        e.entry_cmnt_cnt,
+        e.designer_cmnt_cnt,
+        r.num_rated,
+        n.num_entries,
+        n.num_designers,
+        o.last_online,
+        o.atdf_last_online,
+        c.last_rated,
+        c.comp_date,
+        LEAST(((num_rated * 100 * 100 ) / (num_entries * 70)), 100) * 0.50 AS a,
+        LEAST(((designer_cmnt_cnt * 100 * 100 ) / (num_designers * 50)), 100) * 0.10 AS b,
+        LEAST((contest_cmnt_cnt / 5) * 100, 100) * 0.36 AS c,
+        LEAST(TIMESTAMPDIFF(SECOND, c.last_rated, NOW()) / (2 * 60 * 60) * 100, 100) * 0.02 as d,
+        LEAST(ABS(TIMESTAMPDIFF(SECOND, comp_date, last_online)) / (1 * 60 * 60) * 100, 100) * 0.02 as e
+
+      FROM dt_projects dt
+
+      INNER JOIN projects ON dt.id = projects.project_job_id AND projects.project_type = 2
+
+      INNER JOIN
+      (
+        SELECT
+          c.id AS project_id,
+          c.owner_id,
+          count(*) AS contest_cmnt_cnt,
+          c.last_rated AS last_rated,
+          LEAST(NOW(), DATE_ADD(c.start_date, INTERVAL c.length DAY)) comp_date
+        FROM dt_projects_comments cc
+        JOIN comments co ON cc.comment_id = co.id
+        JOIN dt_projects c ON co.user_id = c.owner_id
+        GROUP  BY c.id
+      ) AS c ON c.project_id = dt.id
+
+      LEFT JOIN
+      (
+        SELECT
+          c.id AS project_id,
+          count(*) AS entry_cmnt_cnt,
+          count(distinct cc.designer_id) AS designer_cmnt_cnt
+        FROM dt_designs_comments cc
+        JOIN comments co ON cc.comment_id = co.id
+        JOIN dt_projects c ON co.user_id = c.owner_id
+        GROUP  BY c.id
+      ) AS e ON dt.id = e.project_id
+
+      LEFT JOIN
+      (
+        SELECT de.project_id, count(*) AS num_rated
+        FROM   dt_entries de
+        WHERE  de.rating > 0
+        GROUP  BY de.project_id
+      ) AS r ON dt.id = r.project_id
+
+      LEFT JOIN
+      (
+        SELECT de.project_id, count(*) AS num_entries, count(distinct designer_id) as num_designers
+        FROM   dt_entries de
+        GROUP  BY de.project_id
+      ) AS n ON dt.id = n.project_id
+
+      LEFT JOIN bp_user_stats o ON user_id = c.owner_id;
+    ', 'PRIMARY KEY (project_id)');
+
+    $this->createAbsTimeDiff('bp_dt_healthy', 'project_id', 'last_rated');
+    $this->addRatingColumns('bp_dt_healthy', 'total_health');
+    $this->updateColumns('bp_dt_healthy', array(
+      'total_health' => 'COALESCE(a, 0) + COALESCE(b, 0) + COALESCE(c, 0) + COALESCE(d, 0) + COALESCE(e, 0)'
+    ));
   }
 
   /**
@@ -2849,14 +2923,14 @@ class Regenerate_BP extends CI_Controller
    * @param string|array
    * @param bool
    */
-  protected function createAbsTimeDiff($table, $field, $normalize = true)
+  protected function createAbsTimeDiff($table, $join_field, $field, $normalize = true)
   {
     // array adapter
     if (is_array($field))
     {
       foreach ($field AS $f)
       {
-        $this->{__FUNCTION__}($table, $f);
+        $this->{__FUNCTION__}($table, $join_field, $f, $normalize);
       }
 
       return;
@@ -2867,7 +2941,8 @@ class Regenerate_BP extends CI_Controller
       "atdf_$field" => "ABS(TIMESTAMPDIFF(SECOND, NOW(), $field))"
     ));
 
-    $this->createUserNormalizedFields($table, "atdf_$field");
+    if( $normalize )
+      $this->createUserNormalizedFields($table, $join_field, "atdf_$field");
   }
 
   /**
@@ -2945,14 +3020,14 @@ class Regenerate_BP extends CI_Controller
    * @param string
    * @param string|array
    */
-  protected function createUserNormalizedFields($table, $field)
+  protected function createUserNormalizedFields($table, $join_field, $field)
   {
     // array adapter
     if (is_array($field))
     {
       foreach ($field AS $f)
       {
-        $this->{__FUNCTION__}($table, $f);
+        $this->{__FUNCTION__}($table, $join_field, $f);
       }
 
       return;
@@ -2975,12 +3050,12 @@ class Regenerate_BP extends CI_Controller
       CREATE TEMPORARY TABLE $temp_table
       (
         tmp_id INTEGER NOT NULL AUTO_INCREMENT,
-        user_id INTEGER NOT NULL,
+        $join_field INTEGER NOT NULL,
         amt FLOAT NOT NULL,
         tmp_nl FLOAT NOT NULL DEFAULT 0,
         tmp_np FLOAT NOT NULL DEFAULT 0,
         PRIMARY KEY (tmp_id),
-        UNIQUE KEY user_id (user_id)
+        UNIQUE KEY $join_field ($join_field)
       ) ENGINE=MyISAM";
     $buf .= ' ';
 
@@ -2988,11 +3063,11 @@ class Regenerate_BP extends CI_Controller
     $buf .= "
       SELECT
         NULL AS tmp_id,
-        user_id,
+        $join_field,
         $field AS amt
       FROM $tmp_bp_table
       WHERE $field IS NOT NULL
-      ORDER BY $field, user_id";
+      ORDER BY $field, $join_field";
 
     $this->db->query($buf);
 
@@ -3027,7 +3102,7 @@ class Regenerate_BP extends CI_Controller
     $this->addRatingColumns($table, "nl_$field, np_$field");
     $this->db->query("
       UPDATE $tmp_bp_table AS b
-      INNER JOIN $temp_table AS t ON b.user_id = t.user_id
+      INNER JOIN $temp_table AS t ON b.$join_field = t.$join_field
       SET
         b.nl_$field = t.tmp_nl,
         b.np_$field = t.tmp_np
