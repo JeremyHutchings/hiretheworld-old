@@ -62,13 +62,13 @@
                     <div class="span4">
                       <div class="row">
                         <div class="span4 design-example">
-                          <img src="https://s3.amazonaws.com/htw/dt-contest-entries/54584/canada-logo-design.png" />
-                          <div class="price-tag"><p class="price">$395</p><p class="type">Logo</p></div>
+                          <img src="<?=site_url('mkt/images/new-wrapper/').'united-states-health-yoga-logo-design.png' ?>" />
+                          <div class="price-tag"><p class="price">$265</p><p class="type">Logo</p></div>
                         </div>
                       </div>
                       <div class="row">
                         <div class="span3 user testimonial-1">
-                          <p><span class="name"><img src="https://s3.amazonaws.com/htw/avatars/thumbs/8cf2dba29f7107f8dbb885d50f03e57c.png" />Lefteris Batzolis</span><br/><span class="country">Greece</span></p>
+                          <p><span class="name"><img src="https://s3.amazonaws.com/htw/avatars/thumbs/b25513b56c964be48c96a8260cea979f.png" />Rares Tutuianu</span><br/><span class="country">Romainia</span></p>
                         </div>
                       </div>
                     </div>
@@ -78,13 +78,13 @@
                     <div class="span4">
                       <div class="row">
                         <div class="span4 design-example">
-                          <img src="https://s3.amazonaws.com/htw/dt-contest-entries/54122/canada-print-design.png" />
-                          <div class="price-tag"><p class="price">$545</p><p class="type">Logo</p></div>
+                          <img src="<?=site_url('mkt/images/new-wrapper/').'canada-education-it-social-network-print-design.png' ?>" />
+                          <div class="price-tag"><p class="price">$340</p><p class="type">Print</p></div>
                         </div>
                       </div>
                       <div class="row">
                         <div class="span3 user testimonial-1">
-                          <p><span class="name"><img src="https://s3.amazonaws.com/htw/avatars/thumbs/20b8e621b38d7e217b1121ff568d86f6.png" />Kowreck</span><br/><span class="country">Philippines</span></p>
+                          <p><span class="name"><img src="https://s3.amazonaws.com/htw/avatars/thumbs/3421.png" />Thomas Paul</span><br/><span class="country">India</span></p>
                         </div>
                       </div>
                     </div>
@@ -97,7 +97,23 @@
                     <div class="span4">
                       <div class="row">
                         <div class="span4 design-example">
-                          <img src="https://s3.amazonaws.com/htw/dt-contest-entries/53434/canada-marketing-corporate-logo-design.png" />
+                          <img src="<?=site_url('mkt/images/new-wrapper/').'india-web-page-design.png' ?>" />
+                          <div class="price-tag"><p class="price">$1370</p><p class="type">Website</p></div>
+                        </div>
+                      </div>
+                      <div class="row">
+                        <div class="span3 user testimonial-1">
+                          <p><span class="name"><img src="https://secure.gravatar.com/avatar/c595bddb79dd8f383bea89f5b1d00e51?s=120&d=mm" />Oliver WangHo</span><br/><span class="country">Japan</span></p>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="row">
+                    <div class="span4">
+                      <div class="row">
+                        <div class="span4 design-example">
+                          <img src="<?=site_url('mkt/images/new-wrapper/').'united-states-media-marketing-corporate-production-logo-design.png' ?>" />
                           <div class="price-tag"><p class="price">$265</p><p class="type">Logo</p></div>
                         </div>
                       </div>
@@ -109,17 +125,11 @@
                     </div>
                   </div>
 
-                   <div class="row">
+                  <div class="row last visible-desktop">
                     <div class="span4">
                       <div class="row">
                         <div class="span4 design-example">
-                          <img src="https://s3.amazonaws.com/htw/dt-contest-entries/53141/canada-mobile-business-software-logo-design.png" />
-                          <div class="price-tag"><p class="price">$395</p><p class="type">Logo</p></div>
-                        </div>
-                      </div>
-                      <div class="row">
-                        <div class="span3 user testimonial-1">
-                          <p><span class="name"><img src="https://s3.amazonaws.com/htw/avatars/thumbs/275d6d47c241047a020110d28a5d344a.png" />InspiraSign</span><br/><span class="country">Indonesia</span></p>
+                          <img src="<?=site_url('mkt/images/new-wrapper/').'canada-marketing-corporate-logo-design.png' ?>" />
                         </div>
                       </div>
                     </div>
@@ -132,13 +142,13 @@
                     <div class="span4">
                       <div class="row">
                         <div class="span4 design-example">
-                          <img src="https://s3.amazonaws.com/htw/dt-contest-entries/53927/canada-chinese-beauty-logo-design.png" />
-                          <div class="price-tag"><p class="price">$395</p><p class="type">Logo</p></div>
+                          <img src="<?=site_url('mkt/images/new-wrapper/').'canada-mining-finance-logo-design.png' ?>" />
+                          <div class="price-tag"><p class="price">$895</p><p class="type">Logo</p></div>
                         </div>
                       </div>
                       <div class="row">
                         <div class="span3 user testimonial-1">
-                          <p><span class="name"><img src="https://secure.gravatar.com/avatar/1ce380f3c0e233a1d27097bbd3b4e7a4?s=120&d=mm" />AngelKus</span><br/><span class="country">Viet Nam</span></p>
+                          <p><span class="name"><img src="https://s3.amazonaws.com/htw/avatars/thumbs/77.png" />Number-Eight-Design</span><br/><span class="country">United States</span></p>
                         </div>
                       </div>
                     </div>
@@ -148,13 +158,13 @@
                     <div class="span4">
                       <div class="row">
                         <div class="span4 design-example">
-                          <img src="https://s3.amazonaws.com/htw/dt-contest-entries/55131/united-states-consulting-logo-design.png" />
-                          <div class="price-tag"><p class="price">$265</p><p class="type">Logo</p></div>
+                          <img src="<?=site_url('mkt/images/new-wrapper/').'energy-website.png' ?>" />
+                          <div class="price-tag"><p class="price">$1535</p><p class="type">Website</p></div>
                         </div>
                       </div>
                       <div class="row">
                         <div class="span3 user testimonial-1">
-                          <p><span class="name"><img src="https://s3.amazonaws.com/htw/avatars/thumbs/8cf78771a8c3d5f893e460300439b654.png" />moisesf</span><br/><span class="country">Brazil</span></p>
+                          <p><span class="name"><img src="https://secure.gravatar.com/avatar/8f74814f5d4776892ec98a90871646b7?s=70&d=mm" />Vladimir Koncos</span><br/><span class="country">Serbia</span></p>
                         </div>
                       </div>
                     </div>
@@ -342,8 +352,8 @@
         <div class="row">
           <div class="span12 get-started background-light-blue">
             <div class="row">
-              <div class="span8 offset4">
-                <a href="<?=site_url('designtourney/projects/new')?>" class="btn btn-success btn-xlarge">Create Your Contest Now!</a>
+              <div class="span8 offset3">
+                <a href="<?=site_url('designtourney/projects/new')?>" class="btn btn-success btn-xlarge">Create Your Contest Now!</a><br class="hidden-desktop" />
                 <b>OR <a href="<?=site_url('how-it-works/contests-employers')?>">Check out How it Works</a></b>
               </div>
             </div>

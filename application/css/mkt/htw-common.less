@@ -47,6 +47,7 @@ h2 { font-size: @h2FontSize; }
   .box-shadow(1px 1px 5px rgba(0,0,0,.1));
   img { width:350px; display: block; margin: 10px auto; text-align: center; }
   position: relative;
+  margin-left: -2px;
   .price-tag {
     position: absolute;
     bottom: -30px;
@@ -80,7 +81,9 @@ h2 { font-size: @h2FontSize; }
   background-color: @white;
   border: 1px solid @grayLight;
   color: #929292;
-  font-size: @baseFontSize * 1.4;
+  font-size: round(@baseFontSize * 1.2);
+  @media (max-width: 979px) { font-size: floor(@baseFontSize * 1.1); }
+  @media (min-width: 1200px) { font-size: round(@baseFontSize * 1.4); }
   line-height: 1.2;
   .box-shadow(1px 1px 5px rgba(0,0,0,.1));
   min-height: 50px;
@@ -114,9 +117,10 @@ h2 { font-size: @h2FontSize; }
   .border-radius(10px);
   height:200px;
   font-weight: bold;
-  font-size: round(@baseFontSize * 1.4);
+  font-size: round(@baseFontSize * 1.2);
   line-height: 1.1;
   .box-shadow(0 1px 4px rgba(0,0,0,.2));
+  p { margin-bottom: 5px; }
   .logo-icon { .example-icon; background: url('/mkt/images/new-wrapper/logo-icon-highlight.png') top center no-repeat; }
   .print-icon { .example-icon; background: url('/mkt/images/new-wrapper/print-icon.png') top center no-repeat; }
   .packaging-icon { .example-icon; background: url('/mkt/images/new-wrapper/packaging-icon.png') top center no-repeat; }
@@ -139,7 +143,7 @@ h2 { font-size: @h2FontSize; }
     height: 220px;
     border-color: @htwBlue;
     color: #557898;
-    font-size: round(@baseFontSize * 1.6);
+    font-size: round(@baseFontSize * 1.4);
     .box-shadow(0 0 8px @htwBlue);
     .popular { font-size: @smallFontSize; margin-top:-22px; }
     .bottom { 
@@ -220,6 +224,11 @@ h2 { font-size: @h2FontSize; }
     background: @logoUrl center no-repeat;
     width:210px;
     height:29px;
+    @media (max-width: 480px) { 
+      background: @logoSmallUrl center no-repeat;
+      width:140px;
+      height:20px;
+    }
   }
   .buttons {
     float:right;
@@ -231,7 +240,7 @@ h2 { font-size: @h2FontSize; }
     line-height: @navbarHeight - 30;
   }
   .btn-navbar {
-    margin: 10px;
+    margin: 20px 10px;
   }
 }
 
