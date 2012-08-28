@@ -1531,6 +1531,36 @@ class Tasks extends CI_Controller {
   }
 
   /**
+   * CRON job for tweeting when a contest has less than 48 hours left.
+   *
+   */
+  public function fourtyEightHourTweet($verification = null)
+  {
+
+    $ci = &get_instance();
+    $contest = $ci->load->model_temp('project');
+    $this->load->library('bitly');
+    $this->load->helper('twitter_helper');
+
+    $query = "SELECT *, DATE_ADD(p.start_date, INTERVAL p.length DAY) AS end_date FROM dt_projects p WHERE p.start_date IS NOT NULL AND p.status = 2";
+    $result = $ci->db->query($query)->result();
+    $now = time();
+
+    foreach ($result as $item)
+    {
+      $end = strtotime($item->end_date);
+      $diff = ($end-$now) / 3600;
+
+      if ($diff >= 40 && $diff < 48)
+      {
+        $contest->read($item->id);
+        $message = 'Less than 48 Hours Left!  Hurry and submit your entries for ' . $contest->name . '. ' . $this->bitly->shorten(createProjectURL($contest)) .' #contests';
+        tweet('design', $message);
+      }
+    }
+  }
+
+  /**
    * Generates the new comment emails
    */
   public function processCommentEmails($verification = null)

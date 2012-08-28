@@ -1352,7 +1352,7 @@ class PaymentMethod extends BaseModel
             $message = '#jobs ' . $job->terms() . ' ' . $job->title . ' ' . $this->bitly->shorten(createFreelanceJobURL($job)) . '#' . preg_replace('/[^a-z0-9]/i', '', $job->category()->name);
           }
 
-          tweet('projects', $message);
+          tweet('design', $message);
         }
 
         $job->approve();
