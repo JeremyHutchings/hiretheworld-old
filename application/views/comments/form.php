@@ -1,4 +1,4 @@
-<form class="message-box <?= empty($classes) '' : $classes ?>" name="message-box" action="" method="post" enctype="multipart/form-data">
+<form class="message-box <?= empty($classes) ? '' : $classes ?>" name="message-box" action="" method="post" enctype="multipart/form-data">
   
   <?= form_hidden('system_project_id', $system_project_id) ?>
   <?= form_hidden('employer_id', $employer_id) ?>
