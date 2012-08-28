@@ -763,7 +763,7 @@ class Projects extends CI_Controller {
         {
           if( $this->project->winnersSelected() )
           {
-            $config['total_rows'] = ceil($this->project->numberOfEntries($filter, array_merge($conditions, array('dt_entries.designer_id' => $this->input->get('desid'))), id ) / 12);
+            $config['total_rows'] = ceil($this->project->numberOfEntries($filter, array_merge($conditions, array('dt_entries.designer_id' => $this->input->get('desid'))), $id ) / 12);
           }
           else
           {

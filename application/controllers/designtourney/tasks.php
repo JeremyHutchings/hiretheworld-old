@@ -354,18 +354,22 @@ class Tasks extends CI_Controller {
       $this->Subscription->load($subscription);
       $this->project->read($this->Subscription->object_key);
 
+      // make sure HoN is unlocked and they haven't started it yet.
       if( $this->project->isHoNUnlocked() )
       {
-        $owner = $this->project->owner();
-        $data['recipients'] = $owner->email_address;
+        if( $this->project->hot_or_not_public == null && $this->project->hot_or_not_designers  == null && $this->project->hot_or_not_friends  == null )
+        {
+          $owner = $this->project->owner();
+          $data['recipients'] = $owner->email_address;
 
-        $data['subject'] = 'Congratulations: Design Jury is now unlocked for your design contest!';
-        $data['user']= $owner;
-        $data['project']=$this->project;
-        $data['num_entries'] = $num_entries;
-        $data['link'] = share_url($this->project);
-        $data['email_type'] = 111;
-        sendMassEmail('emails/contest-hon-unlocked', $data);
+          $data['subject'] = 'Congratulations: Design Jury is now unlocked for your design contest!';
+          $data['user']= $owner;
+          $data['project']=$this->project;
+          $data['num_entries'] = $num_entries;
+          $data['link'] = share_url($this->project);
+          $data['email_type'] = 111;
+          sendMassEmail('emails/contest-hon-unlocked', $data);
+        }
 
         $this->Subscription->remove($this->Subscription->id);
         $processed_contests++;
