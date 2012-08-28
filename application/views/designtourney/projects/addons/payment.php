@@ -19,7 +19,7 @@
 
 <div class="span-22 prepnd-top-large ">
   <?= form_hidden('feature_selected','') ?>
-  <a href="<?= createProjectURL($project) ?>" class="left action multi-click cancel-btn">Cancel</a>
+  <a href="#" class="left action multi-click cancel-btn">Continue</a>
 </div>
 
 <div id="payment-choice" class="hidden">
