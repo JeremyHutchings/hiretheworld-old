@@ -36,8 +36,9 @@
           <div id="home-hero" class="hero-unit">
             <h1 class="span5 right">The Easy Way to Get Quality Design.</h1>
             <p class="span5 right">Our design contests crowdsource world-class designers to create great looking logos, websites and more! Got a project in mind? Let's get going!</p>
-            <p class="span5 right"><a href="<?=site_url('designtourney/projects/new')?>" class="btn btn-success btn-xlarge">Start a Design Contest</a><br/><b class="small-font">Don't worry, you'll love the results!</b></p>
-            <div class="guarantee" rel="popover" data-content="We guarantee you'll love the design or else get a full refund! See <?=htmlspecialchars('<a href="#">details</a>')?>."></div>
+            <div class="span5 right"><a href="<?=site_url('designtourney/projects/new')?>" class="btn btn-success btn-xlarge">Start a Design Contest</a><br/><b class="small-font">Don't worry, you'll love the results!</b>
+              <div class="guarantee" rel="popover" data-content="We guarantee you'll love the design or else get a full refund! See <?=htmlspecialchars('<a href="#">details</a>')?>."></div>
+            </div>
           </div>
         </div>
         <div class="bottom-overlay"><p>Freelancers from 132 Countries have completed over <strong class="underlined">55,087 designs</strong> for our contests.</p></div>
@@ -189,9 +190,10 @@
                             <p><span class="name"><img src="https://s3.amazonaws.com/htw/avatars/thumbs/d1ba90cdeb71f8572a78b2e5842e2a99.png" />Melissa Jackson</span><br/>Owner of <span class="company">Cranberry Blue</span></p>
                           </div>
                         </div>
-                        <div class="row">
+                        <div class="row visible-desktop">
                           <div class="span3 facebook">
                             <div class="like">
+                              <div class="fb-like" data-href="https://www.hiretheworld.com" data-send="false" data-layout="button_count" data-width="450" data-show-faces="false"></div>
                             </div>
                           </div>
                         </div>
@@ -221,6 +223,13 @@
                     <div class="row">
                       <div class="span4 user">
                         <p><span class="name"><img src="https://ddx0up2kmekjw.cloudfront.net/images/testimonials/bobbie.png" />Bobbie Buckle</span><br/>Owner of <span class="company">Elite Gaming Entertainment</span></p>
+                      </div>
+                    </div>
+                    <div class="row hidden-desktop">
+                      <div class="span4 facebook">
+                        <div class="like">
+                          <div class="fb-like" data-href="https://www.hiretheworld.com" data-send="false" data-layout="button_count" data-width="450" data-show-faces="false"></div>
+                        </div>
                       </div>
                     </div>
                   </div>
@@ -358,6 +367,15 @@
 <script src="<?= site_url('application/scripts/bootstrap/tooltip.js') ?>"></script>
 <script src="<?= site_url('application/scripts/bootstrap/popover.js') ?>"></script>
 <script src="<?= site_url('application/scripts/mkt/common.js') ?>"></script>
+
+<div id="fb-root"></div>
+<script>(function(d, s, id) {
+var js, fjs = d.getElementsByTagName(s)[0];
+if (d.getElementById(id)) return;
+js = d.createElement(s); js.id = id;
+js.src = "//connect.facebook.net/en_GB/all.js#xfbml=1&appId=193500527337762";
+fjs.parentNode.insertBefore(js, fjs);
+}(document, 'script', 'facebook-jssdk'));</script>
 
 <script>
   var _gaq=[['_setAccount','UA-XXXXX-X'],['_trackPageview']];
