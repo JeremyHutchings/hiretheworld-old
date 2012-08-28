@@ -185,7 +185,7 @@
                   elseif
                   (
                     $contest->winnersSelected() &&
-                    (!$contest->ratedBy($this->auth_user)) &&
+                    (!$contest->rating()->ratedBy($this->auth_user)) &&
                     $contest->requiresRating()
                   ):
                 ?>
@@ -438,7 +438,7 @@
                   <br /><a class="action yellow tiny" href="<?= site_url(contest_uri($contest).'projects/wrap-up/'.$contest->id) ?>">
                     <?= $contest->getContestType() == category::$_TYPES['dt_project'] ? "upload files!" : "click here!" ?>
                   </a>
-                <? elseif ((!$contest->ratedBy($this->auth_user)) && $contest->requiresRating()): ?>
+                <? elseif ((!$contest->rating()->ratedBy($this->auth_user)) && $contest->requiresRating()): ?>
                   <br /><a class="action yellow tiny" href="<?= site_url(contest_uri($contest).'projects/wrap-up/'.$contest->id) ?>">
                     <?= $contest->getContestType() == category::$_TYPES['dt_project'] ? "provide feedback!" : "click here!" ?>
                   </a>

@@ -1543,14 +1543,11 @@ class Assignment extends BaseProject
   /**
    * See superclass documentation.
    *
-   * @param mixed object|integer
-   * @param string
-   * @access public
-   * @return bolean
+   * @return object
    */
-  public function ratedBy($user, $type = 'user')
+  public function rating()
   {
-    return parent::ratedBy($user, $type);
+    return parent::rating();
   }
 
   /****************************************************************

@@ -553,7 +553,7 @@ class BaseModel extends CI_Model
     if ($this->cache_get($value, __METHOD__, array_slice(func_get_args(), 0, 2)) && (!$force))
     {
       // Descendant classes could've set some extra joins and/or where conditions
-      // before caling this function, so we need to remove them if we don't perform
+      // before calling this function, so we need to remove them if we don't perform
       // the actual database request
       $ci->db->reset_query();
 
@@ -632,7 +632,7 @@ class BaseModel extends CI_Model
     if ($this->cache_get($value, __METHOD__, func_get_args()))
     {
       // Descendant classes could've set some extra joins and/or where conditions
-      // before caling this function, so we need to remove them if we don't perform
+      // before calling this function, so we need to remove them if we don't perform
       // the actual database request
       $ci->db->reset_query();
 
@@ -1381,32 +1381,20 @@ class BaseModel extends CI_Model
    ****************************************************************/
 
   /**
-   * determines whether this object has been rated by $user
+   * creates a RatingProxy object
    *
-   * If $type is 'site', return if there is a site rating given by the
-   * $user associated with this object.
-   *
-   * @param mixed object|integer
-   * @param string
-   * @access public
-   * @return bolean
+   * @return object
    */
-  protected function ratedBy($user, $type = 'user')
+  protected function rating()
   {
-    $ci = &get_instance();
-    $ci->load->model_only('rating');
-
-    switch ($type)
+    $self = $this;
+    return $this->cache(__METHOD__, function() use ($self)
     {
-      case 'user' :
-        return Rating::rated($user, $this);
-      case 'site' :
-        return Rating::ratedSite($user, $this);
-        break;
-      default :
-        return false;
-    }
+      $ci = &get_instance();
+      $ci->load->model_only('Rating');
 
+      return new RatingProxy($self);
+    }, $this->getPK());
   }
 
 }

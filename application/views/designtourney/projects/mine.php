@@ -130,7 +130,7 @@
                       elseif
                       (
                         $project->winnersSelected() &&
-                        (!$project->ratedBy($this->auth_user)) &&
+                        (!$project->rating()->ratedBy($this->auth_user)) &&
                         $project->requiresRating()
                       )
                       {
@@ -147,7 +147,7 @@
                       {
                         $ret = $project->getContestType() == category::$_TYPES['dt_project'] ? 'upload files!' : 'click here!';
                       }
-                      elseif ((!$project->ratedBy($this->auth_user)) && $project->requiresRating())
+                      elseif ((!$project->rating()->ratedBy($this->auth_user)) && $project->requiresRating())
                       {
                         $ret = $project->getContestType() == category::$_TYPES['dt_project'] ? 'provide feedback!' : 'click here!';
                       }

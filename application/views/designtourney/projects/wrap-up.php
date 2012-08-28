@@ -16,7 +16,7 @@
                       $winner->confirmed &&
                       (
                         (!$winner->requiresRating()) ||
-                        $winner->ratedBy($this->auth_user)
+                        $winner->rating()->ratedBy($this->auth_user)
                       )
                     )
                   ):
@@ -56,7 +56,7 @@
                       (
                         ($project->status != project::$_STATUS['Complete']) &&
                         $projectWinner->requiresRating() &&
-                        (!$projectWinner->ratedBy($this->auth_user))
+                        (!$projectWinner->rating()->ratedBy($this->auth_user))
                       ):
                     ?>
                       <img src="<?= site_url('application/images/wrapup-progressbar-client-step3.png') ?>" alt="Step 3" />
@@ -66,7 +66,7 @@
                   <? else: ?>
                     <? if( !$projectWinner->confirmed ): ?>
                       <img src="<?= site_url('application/images/wrapup-progressbar-designer-step2.png') ?>" alt="Step 2" />
-                    <? elseif ($projectWinner->requiresRating() && (!$projectWinner->ratedBy($this->auth_user))): ?>
+                    <? elseif ($projectWinner->requiresRating() && (!$projectWinner->rating()->ratedBy($this->auth_user))): ?>
                       <img src="<?= site_url('application/images/wrapup-progressbar-designer-step3.png') ?>" alt="Step 3" />
                     <? else: ?>
                       <img src="<?= site_url('application/images/wrapup-progressbar-designer-complete.png') ?>" alt="Complete" />
@@ -82,7 +82,7 @@
                       (
                         ($project->status != project::$_STATUS['Complete']) &&
                         $projectWinner->requiresRating() &&
-                        (!$projectWinner->ratedBy($this->auth_user))
+                        (!$projectWinner->rating()->ratedBy($this->auth_user))
                       ):
                     ?>
                       <p>Please fill out the feedback form below to complete the wrap up for this prize and obtain your contract.</p>
@@ -98,7 +98,7 @@
                       (
                         ($project->status != project::$_STATUS['Complete']) &&
                         $projectWinner->requiresRating() &&
-                        (!$projectWinner->ratedBy($this->auth_user))
+                        (!$projectWinner->rating()->ratedBy($this->auth_user))
                       ):
                     ?>
                       <p>Please fill out the feedback from below to transfer the prize into your account</p>
@@ -182,7 +182,7 @@
                     (
                       ($project->status != project::$_STATUS['Complete']) &&
                       $projectWinner->requiresRating() &&
-                      (!$projectWinner->ratedBy($this->auth_user))
+                      (!$projectWinner->rating()->ratedBy($this->auth_user))
                     ):
                   ?>
                     <form class="rating-form" method="post" action="<?= site_url('designtourney/projects/saveRating') ?>">
@@ -218,7 +218,7 @@
                           if
                           (
                             $project->requiresRating() &&
-                            (!$projectWinner->ratedBy($this->auth_user, 'site')) &&
+                            (!$projectWinner->rating()->ratedBy($this->auth_user, 'site')) &&
                             (count($project->prizes(true)) == 0)
                           ):
                         ?>
@@ -281,7 +281,7 @@
                     </div>
                   <? endif ?>
                 <? elseif( $this->auth_user->owns($projectWinner->entry() ) ): ?>
-                  <? if ($projectWinner->requiresRating() && (!$projectWinner->ratedBy($this->auth_user))): ?>
+                  <? if ($projectWinner->requiresRating() && (!$projectWinner->rating()->ratedBy($this->auth_user))): ?>
                     <form class="rating-form" method="post" action="<?= site_url('designtourney/projects/saveRating') ?>">
                       <div class="span-22 last">
                         <div class="span-22 last">

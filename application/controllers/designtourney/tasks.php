@@ -65,8 +65,8 @@ class Tasks extends CI_Controller {
           (
             $this->projectWinner->requiresRating() &&
             (!(
-              $this->projectWinner->ratedBy($this->project->owner()) &&
-              $this->projectWinner->ratedBy($this->projectWinner->entry()->designer())
+              $this->projectWinner->rating()->ratedBy($this->project->owner()) &&
+              $this->projectWinner->rating()->ratedBy($this->projectWinner->entry()->designer())
             ))
           ) ||
           (count($this->project->prizes(true)) > 0)

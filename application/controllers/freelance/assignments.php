@@ -2607,7 +2607,7 @@ class Assignments extends CI_Controller
         Invoice::cancelByTransactionId($proposed_ids);
 
         // payment complete; handle ratings
-        Rating::rateProvider($this->assignment->provider_id, $this->assignment, $this->input->post('provider_rating'));
+        Rating::rateFreelancer($this->assignment->provider_id, $this->assignment, $this->input->post('provider_rating'));
         $this->assignment->rateSite( $this->input->post('site_rating'), 'client' );
         $this->assignment->reason_id = $this->input->post('reason_id');
         $this->assignment->end_date = dbtime();
@@ -2657,7 +2657,7 @@ class Assignments extends CI_Controller
     {
       if ($this->auth_user->id == $this->assignment->provider_id) // check if auth_user is the provider
       {
-        if (!$this->assignment->ratedBy($this->auth_user))
+        if (!$this->assignment->rating()->ratedBy($this->auth_user))
         {
           // may not leave feedback resulting in funds transfer if
           // employer does not have a valid payment method
@@ -2720,7 +2720,7 @@ class Assignments extends CI_Controller
 
     if( $this->contract->is('completed') )
     {
-      if (!$this->assignment->ratedBy($this->auth_user))
+      if (!$this->assignment->rating()->ratedBy($this->auth_user))
       {
         // may not leave feedback resulting in funds transfer if
         // employer does not have a valid payment method
@@ -2729,7 +2729,7 @@ class Assignments extends CI_Controller
         {
           $this->load->model('rating', 'rating', true);
 
-          Rating::rateClient($this->assignment->job()->owner_id, $this->assignment, $this->input->post('client_rating'));
+          Rating::rateEmployer($this->assignment->job()->owner_id, $this->assignment, $this->input->post('client_rating'));
           $this->assignment->rateSite( $this->input->post('site_rating'), 'provider' );
           $this->assignment->save();
 

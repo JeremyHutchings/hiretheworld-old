@@ -2,11 +2,11 @@
 <div class="portalContent winner-feedback">
   <p> Congratulations! Your entry has been selected as the winner.  </p>
 
-  <? if ((!$entryObject->winner()->ratedBy($this->auth_user)) && (!$entryObject->winner()->ratedBy($this->auth_user, 'site'))): ?>
+  <? if ((!$entryObject->winner()->rating()->ratedBy($this->auth_user)) && (!$entryObject->winner()->rating()->ratedBy($this->auth_user, 'site'))): ?>
   <p> Please fill out he following feedback survery for the Contest Holder to complete the contest and receive your payment.</p>
     <form class="winner-feedback" method="post" action="<?= site_url('idea-contests/projects/saveRating') ?>">
       <div class="span-22 last">
-        <? if (!$entryObject->winner()->ratedBy($this->auth_user)): ?>
+        <? if (!$entryObject->winner()->rating()->ratedBy($this->auth_user)): ?>
           <div class="span-22 last">
             <div class="span-22 last">
               <?= form_label('How would you rate the employer?') ?>
@@ -35,7 +35,7 @@
             </div>
           </div>
         <? endif ?>
-        <? if (!$entryObject->winner()->ratedBy($this->auth_user, 'site')): ?>
+        <? if (!$entryObject->winner()->rating()->ratedBy($this->auth_user, 'site')): ?>
           <div class="span-22 last">
             <div class="span-22 last">
               <?= form_label('How would you rate Hiretheworld.com?') ?>
