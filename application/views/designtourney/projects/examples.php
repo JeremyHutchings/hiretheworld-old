@@ -31,7 +31,8 @@
     $data['incentives_class'] = '';
 
     $this->session->set_userdata('social_ref', 'design-examples');
-    $this->load->view('includes/social-widgets/social-widget-hor', $data);
+    if( !$this->input->is_ajax_request() )
+      $this->load->view('includes/social-widgets/social-widget-hor', $data);
   ?>
 </div>
 
@@ -42,15 +43,20 @@
   <? foreach($projects as $project) : ?>
     <?
       $this->load->helper('string');
+
       $numEntries = $project->entryCount;
+      $cost = money($project->prize_amount, true);
+      $project_type = $project->project_type;
       $project_global_id = $project->global_id;
+
       $project = $projectObject->load($project);
-      $project->initializeProject( $project->project_type_id, $project->budget_type_id);
-      $entries = $project->getUniqueEntries();
-      $entry = $entryObject->load($entries[0]);
-      $cost = money($project->amount(false), true);
+      $winner = $project->winners(1);
+      $winner_entry = $winner->entry();
+
       $width = round(min(450 * sqrt(pow($numEntries, 0.8) / 250), 250));
+
       $show_cta = ((mt_rand(0, 1000) / 10) > 70); // 30% chance, So we get a random position on each page
+
       $love_count = isset($project_loves[$project_global_id]) ? $project_loves[$project_global_id] : 0;
       $view_count = isset($project_views[$project_global_id]) ? $project_views[$project_global_id] : 0;
       $loved = (isset($user_loves[$project_global_id]) && $user_loves[$project_global_id] == 1);
@@ -58,7 +64,7 @@
     <? if( $show_cta && !$seen_cta) : ?>
       <? $seen_cta = true ?>
       <div class="design-wrapper">
-        <div class="design" >
+        <div class="design cta-box" >
           <a href="<?= site_url('designtourney/projects/new/') ?>" class="action huge cta">Start a Design Contest</a>
         </div>
       </div>
@@ -66,29 +72,22 @@
 
     <div class="design-wrapper">
       <div class="design">
+        <?= form_hidden('project_id', $project->id); ?>
         <div class="design-title hidden"><a class="title-view" href="#"><h3><?=$project->name ?></h3></a></div>
         <div class="design-cycle">
           <div class="runner-up-ribbon hidden"></div>
           <div class="winner-ribbon hidden"></div>
           <div class="thumbs" style="display: inline-block;">
-            <img alt="Design Contest Entry" src="<?= $entry->file()->thumb() ?>" style="width: <?= $width ?>px;" class="project-thumb">
-            <? for($i = 1; $i < count($entries); $i++ ) : ?>
-              <? $entry = $entryObject->load($entries[$i]); ?>
-              <img alt="Design Contest Entry" src="<?= $entry->file()->thumb() ?>" style="width: 250px;" class="cycle runner-up hidden">
-            <? endfor ?>
+            <img alt="Design Contest Entry" src="<?= $winner_entry->file()->thumb() ?>" style="width: <?= $width ?>px;" width="<?= $width ?>" height="<?= $width ?>" class="project-thumb">
           </div>
-          <? foreach ($entries as $entry): ?>
-            <? $entry = $entryObject->load($entry); ?>
-            <?=form_hidden('entry_img[]', $entry->file()->link()) ?>
-          <? endforeach ?>
           <div class="hover-project-info hidden">
             <p>
-              <?= ucwords($project->owner()->displayName()) ?> paid <strong><?= $cost ?></strong> and got <strong><?= $numEntries ?></strong> designs!
+            <?= ucwords($project->owner(true)->displayName()) ?> paid <strong><?= $cost ?></strong> and got <strong><?= $numEntries ?></strong> designs!
             </p>
           </div>
         </div>
         <div class="project-info hidden">
-          <b>Contest Type:</b> <?= $project->projectType()->name ?><br/>
+          <b>Contest Type:</b> <?= $project_type ?><br/>
           <b>Cost:</b> <?=$cost ?><br/>
           <b>Entries:</b> <?= $numEntries ?><br/>
           <b>Description: </b><br />
@@ -96,8 +95,8 @@
         </div>
         <div class="project-stats">
           <div class="left">
-            <span class="short"><?= $cost ?> <?= $project->projectType()->name ?></span>
-            <span class="extended hidden"><a class="title-view" href="#"><?= $project->projectType()->name ?> design contest: <?= $numEntries ?> custom designs / <?= $project->designersCount() ?> designers / <?= $project->length ?> days - Only <?= money($project->combinedPrizeAmounts(), true) ?></a></span>
+            <span class="short"><?= $cost ?> <?= $project_type ?></span>
+            <span class="extended hidden"><a class="title-view" href="#"><?= $project_type ?> design contest: <?= $numEntries ?> custom designs / <?= $project->designersCount() ?> designers / <?= $project->length ?> days - Only <?= money($cost, true) ?></a></span>
           </div>
           <div class="right clearfix views-loves">
             <a class="views" href="<?= createProjectURL($project) ?>">
@@ -111,3 +110,4 @@
     </div>
   <? endforeach ?>
 </div>
+<? //$this->htw_debug->profile() ?>

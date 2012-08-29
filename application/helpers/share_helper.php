@@ -59,7 +59,7 @@ function set_OG_data( $object, &$data )
     $ci->load->model('entry');
     $data['og_title'] = 'HiretheWorld\'s Design Contest Gallery';
     $data['og_description'] = 'Start your own risk-free and affordable design contest today!';
-    $data['og_img'] = entry::randomEntry()->file()->thumb();
+    //$data['og_img'] = entry::randomEntry()->file()->thumb();
   }
   elseif( strstr($object->getClass(), 'User') )
   {
