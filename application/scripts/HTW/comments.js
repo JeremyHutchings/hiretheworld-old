@@ -388,9 +388,16 @@ $(function()
         }
       });
 
-      XMPPSendComment(getRoomID(form), message);
-      form.find('textarea[name="body"]').val('');
-      form.find('img.delete-icon').parent().remove();
+      if(!XMPPSendComment(getRoomID(form), message))
+      {
+        $.modal.close();
+        $.fallr('show', { content: "Could not send message. Please try to send it again or reload the page." });
+      }
+      else
+      {
+        form.find('textarea[name="body"]').val('');
+        form.find('img.delete-icon').parent().remove();
+      }
     }
   });
 
