@@ -48,4 +48,6 @@ setPermissions "forum" "cache conf uploads"
 
 # openfire
 setPermissions "openfire" "lock logs run"
+# openfire also needs write permission to its own directory (only)
+sudo chown www-data openfire
 
