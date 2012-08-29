@@ -46,7 +46,7 @@
       <div class="overlay-container">
         <div class="container">
           <div class="row">
-            <div class="span-10 offset2">
+            <div class="span10 offset2">
               <? include('mkt/static/new-wrapper/includes/featured-in.php'); ?>
             </div>
           </div>
@@ -67,7 +67,7 @@
                       </div>
                       <div class="row">
                         <div class="span3 user testimonial-1">
-                          <p><span class="name"><img src="https://s3.amazonaws.com/htw/avatars/thumbs/b25513b56c964be48c96a8260cea979f.png" />Rares Tutuianu</span><br/><span class="country">Romainia</span></p>
+                          <p><span class="name"><img src="https://s3.amazonaws.com/htw/avatars/thumbs/b25513b56c964be48c96a8260cea979f.png" />Rares Tutuianu</span><br/><span class="country">Romania</span></p>
                         </div>
                       </div>
                     </div>
