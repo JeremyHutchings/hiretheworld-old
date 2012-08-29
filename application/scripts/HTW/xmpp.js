@@ -25,23 +25,23 @@ function onConnect(status)
 {
     if (status == Strophe.Status.CONNECTING) 
     {
-		console.log('Strophe is connecting.');
+		//console.log('Strophe is connecting.');
     } 
     else if (status == Strophe.Status.CONNFAIL) 
     {
-		console.log('Strophe failed to connect.');
+		//console.log('Strophe failed to connect.');
     }
     else if (status == Strophe.Status.DISCONNECTING) 
     {
-		console.log('Strophe is disconnecting.');
+		//console.log('Strophe is disconnecting.');
     }
     else if (status == Strophe.Status.DISCONNECTED) 
     {
-		console.log('Strophe is disconnected.');
+		//console.log('Strophe is disconnected.');
     }
     else if (status == Strophe.Status.CONNECTED) 
     {
-		console.log('Strophe is connected.');
+		//console.log('Strophe is connected.');
         connection.muc.init(connection);
         connected = true;
 
@@ -110,6 +110,7 @@ function XMPPSendComment(room, message)
     }
 
     connection.muc.message(room+'@comments.'+server, null, message, null, "groupchat");
+    $.modal.close();
 }
 
 
@@ -239,8 +240,8 @@ $(function()
 	connection.connect($('#username').val()+"@hiretheworld.com", "", onConnect);
 
 	//Strophe.log = function (level, msg) { console.log('LOG: ' + msg); };
-	connection.rawInput = function (data) { console.log('RECV: ' + data); };
-    connection.rawOutput = function (data) { console.log('SEND: ' + data); };
+	//connection.rawInput = function (data) { console.log('RECV: ' + data); };
+    //connection.rawOutput = function (data) { console.log('SEND: ' + data); };
 
     window.onbeforeunload = function(e) 
     {
