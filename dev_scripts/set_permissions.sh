@@ -47,7 +47,7 @@ setPermissions "mkt/blog/wp-content/" "plugins themes upgrade uploads"
 setPermissions "forum" "cache conf uploads"
 
 # openfire
-setPermissions "openfire" "lock logs run"
+setPermissions "openfire" "conf lock logs run"
 # openfire also needs write permission to its own directory (only)
 sudo chown www-data openfire
 
