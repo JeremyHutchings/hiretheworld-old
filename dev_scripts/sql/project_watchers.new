@@ -5,3 +5,16 @@ CREATE TABLE `projects_watchers` (
   `last_emailed` datetime DEFAULT '0000-00-00 00:00:00',
   PRIMARY KEY (`system_project_id`,`user_id`)
 )
+
+-- move entries from dt_project_watchers to project_watchers
+
+INSERT INTO projects_watchers (system_project_id, user_id, last_seen)
+SELECT
+  p.project_id AS system_project_id,
+  d.designer_id AS user_id,
+  d.last_visit AS last_seen
+
+FROM htw.dt_projects_watchers AS d
+INNER JOIN projects AS p ON d.project_id = p.project_job_id 
+WHERE p.project_type = 2;
+
