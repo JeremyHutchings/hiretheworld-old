@@ -595,6 +595,7 @@ Email='.$this->auth_user->email_address;
 
     $this->systemproject->read($system_project_id);
     $project = $this->systemproject->project_factory();
+    $this->htw_user->read($user_id);
 
     if($project instanceof Job)
     {
