@@ -12,6 +12,7 @@ class Tasks extends CI_Controller {
     parent::__construct();
     $this->config->setSite('designtourney');
     $this->load->helper('email');
+
     $this->load->helper('script_auth');
     script_auth();
 
@@ -353,18 +354,22 @@ class Tasks extends CI_Controller {
       $this->Subscription->load($subscription);
       $this->project->read($this->Subscription->object_key);
 
+      // make sure HoN is unlocked and they haven't started it yet.
       if( $this->project->isHoNUnlocked() )
       {
-        $owner = $this->project->owner();
-        $data['recipients'] = $owner->email_address;
+        if( $this->project->hot_or_not_public == null && $this->project->hot_or_not_designers  == null && $this->project->hot_or_not_friends  == null )
+        {
+          $owner = $this->project->owner();
+          $data['recipients'] = $owner->email_address;
 
-        $data['subject'] = 'Congratulations: Design Jury is now unlocked for your design contest!';
-        $data['user']= $owner;
-        $data['project']=$this->project;
-        $data['num_entries'] = $num_entries;
-        $data['link'] = share_url($this->project);
-        $data['email_type'] = 111;
-        sendMassEmail('emails/contest-hon-unlocked', $data);
+          $data['subject'] = 'Congratulations: Design Jury is now unlocked for your design contest!';
+          $data['user']= $owner;
+          $data['project']=$this->project;
+          $data['num_entries'] = $num_entries;
+          $data['link'] = share_url($this->project);
+          $data['email_type'] = 111;
+          sendMassEmail('emails/contest-hon-unlocked', $data);
+        }
 
         $this->Subscription->remove($this->Subscription->id);
         $processed_contests++;
@@ -606,7 +611,7 @@ class Tasks extends CI_Controller {
       {
         //get all the geographic data for the contests on this page(city, state, country)
         $geo_locations = $this->db->select('geographic')->where_in('contest_id', $contests)->get('contest_metadata')->result();
-        foreach ( $geo_locations as $location) 
+        foreach ( $geo_locations as $location)
         {
           $geographic[] = '"'.$location->geographic.'"';
         }
@@ -664,23 +669,23 @@ class Tasks extends CI_Controller {
     }
     $this->db->query('DROP TABLE IF EXISTS contest_metadata');
   }
-  
+
   /* adds the next 5 cities from the seo_cities table that do not have contest seo pages in every combination of niche and contest type */
   public function addSEOContestCities($verification =  null)
   {
     $this->db->query("INSERT IGNORE INTO seo_contest (url_fragment, geographic, niche_id, contest_type_id)
-    SELECT LOWER(CONCAT_WS('_', REPLACE(REPLACE(city, ' ', '-'), '/', '-'), niche_url, type_url)) AS url_fragment, 
-    LOWER(city) AS geographic, niches.id AS niche_id, dt_project_types.id AS contest_type_id FROM 
-    (SELECT seo_cities.* FROM seo_cities 
-    LEFT JOIN seo_contest ON city = geographic 
-    WHERE geographic IS NULL LIMIT 5) AS cities, 
-    dt_project_types, 
+    SELECT LOWER(CONCAT_WS('_', REPLACE(REPLACE(city, ' ', '-'), '/', '-'), niche_url, type_url)) AS url_fragment,
+    LOWER(city) AS geographic, niches.id AS niche_id, dt_project_types.id AS contest_type_id FROM
+    (SELECT seo_cities.* FROM seo_cities
+    LEFT JOIN seo_contest ON city = geographic
+    WHERE geographic IS NULL LIMIT 5) AS cities,
+    dt_project_types,
     (SELECT id, niche_url FROM mkt_metadata_niches UNION SELECT NULL AS id, NULL AS niche_url) AS niches
     WHERE dt_project_types.category_id != 32");
   }
 
   /* removes all backfilled contests from seo contest pages and rebackfills to get a better distribution, best to do this locally */
-  public function backfillAllContestPages($verification =  null) 
+  public function backfillAllContestPages($verification =  null)
   {
     $this->db->update('seo_contest', array('b1' => NULL, 'b2' => NULL, 'b3' => NULL, 'b4' => NULL, 'b5' => NULL));
     $this->backfillNewContestPages($verification);

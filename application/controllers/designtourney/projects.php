@@ -110,7 +110,7 @@ class Projects extends CI_Controller {
     redirect(createProjectURL($this->project));
   }
 
-  public function saveBrief ()
+  public function saveBrief()
   {
     $data = array();
     if( $this->input->cookie('htw_design_contest') and $contest_project = pre_ci_decode_decrypt_object( $this->input->cookie('htw_design_contest') ) )
@@ -763,7 +763,7 @@ class Projects extends CI_Controller {
         {
           if( $this->project->winnersSelected() )
           {
-            $config['total_rows'] = ceil($this->project->numberOfEntries($filter, array_merge($conditions, array('dt_entries.designer_id' => $this->input->get('desid'))), id ) / 12);
+            $config['total_rows'] = ceil($this->project->numberOfEntries($filter, array_merge($conditions, array('dt_entries.designer_id' => $this->input->get('desid'))), $id ) / 12);
           }
           else
           {
@@ -2393,6 +2393,35 @@ class Projects extends CI_Controller {
       $data['success'] = $result;
       $data['unlove'] = $unlike && $result ? 0 : 1;
       $data['project_id'] = $project_id;
+    }
+    else
+    {
+      $data['success'] = false;
+    }
+
+    $data['data'] = json_encode($data);
+    $this->load->view('ajax-response', $data);
+  }
+
+  public function exampleSlides($thumbs = false)
+  {
+    $this->project->read($this->input->post('project_id'));
+
+    if( $this->project->exists() )
+    {
+      $this->load->model('entry', 'entry', true);
+      $data['success'] = true;
+
+      $entries = $this->project->getUniqueEntries();
+
+      foreach($entries as $e)
+      {
+        $this->entry->load($e);
+        if( $thumbs )
+          $data['entries'][] = $this->entry->file()->thumb();
+        else
+          $data['entries'][] = $this->entry->file()->link();
+      }
     }
     else
     {
