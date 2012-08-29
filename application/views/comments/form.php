@@ -21,6 +21,6 @@
     </div>
   </div>
 
-  <a class="btn-submit action multi-click small right append-top" href="#" >Send</a>
+  <a class="btn-submit action multi-click small right prepend-top" href="#" >Send</a>
   <div class = "red bold clear" id = "error-box">&nbsp</div>
 </form>
