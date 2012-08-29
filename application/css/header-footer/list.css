@@ -8,9 +8,10 @@
 .navbar ul.list {
   display: none;
   position: absolute;
-  top: 27px;
+  top: 26px;
   padding: 0px;
   margin: 0px;
+  z-index: -1;
 }
 
 /* CSS-driven dropdown menus */
@@ -19,6 +20,11 @@
 .navbar .menu.hover ul.list,
 .navbar .icon.hover ul.list {
   display: block;
+  border-bottom-right-radius: 4px;
+  -moz-border-bottom-right-radius: 4px;
+  -webkit-border-bottom-right-radius: 4px;
+  -webkit-box-shadow: 1px 1px 2px  #e5e5e5;
+  box-shadow: 1px 1px 2px #e5e5e5;
 }
 
 /* Sets up elements for dropdown lists. Financials works mostly like text menu items */
@@ -31,28 +37,11 @@
   height: auto;
   margin: 0px;
   list-style-type: none;
-  min-width: 160px;
+  min-width: 175px;
   width: auto;
 }
 
-/* Username dropdown list needs to always be bigger than username */
-/* Only affects username dropdown because that is the only right-side menu right now */
-.navbar .right .menu ul.list {
-  min-width: 120px;
-  width: 110%;
-}
 
-/* Username dropdown list can be thinner than most */
-.navbar .right .menu .list li {
-  min-width: 120px;
-  width: auto;
-}
-
-/* Dropdown location properties */
-.navbar .icon ul.list,
-.navbar .right .menu ul {
-  right: 0;
-}
 
 /* Sets icon list position */
 .navbar .icon ul.list {
@@ -76,18 +65,16 @@
 .navbar .icon#financials .list a,
 .navbar .icon#financials:hover .list a,
 .navbar .icon#financials.hover .list a {
-  background: #494848;
-  color: #FFFFFF;
+  background: white;
+  color: #555555;
   margin: 0;
   display: block;
   width: auto;
+  font-weight: bold;
   border-radius: 0;
   -moz-border-radius: 0;
   -webkit-border-radius: 0;
-  padding: 10px 13px 10px 11px;
-  border: 1px solid #3a3130;
-  border-bottom: 1px solid #282727;
-  border-top: 1px solid #626161;
+  padding: 5px 10px;
   text-decoration: none;
 }
 
@@ -95,7 +82,7 @@
 .navbar .icon .list a,
 .navbar .icon:hover .list a,
 .navbar .icon.hover .list a {
-  border: 1px solid #c5c5c5;
+  border: 1px solid #c0c0c0;
   border-top: 0;
   border-radius: 0;
   -moz-border-radius: 0;
@@ -108,34 +95,21 @@
 .navbar .menu .list a:hover,
 .navbar .icon .list a:hover,
 .navbar .icon#financials .list a:hover {
-  background: #efefef;
-  color: #494848;
+  background: #2f96ea;
+  color: white;
   border-radius: 0;
   -moz-border-radius: 0;
   -webkit-border-radius: 0;
-  padding: 10px 13px 10px 11px;
+  padding: 5px 10px;;
 }
 
 /* Set top-right corner radius for first element in a list */
 .navbar .menu .list .first-element a,
 .navbar .menu .list .first-element a:hover{
+  border-top: solid 1px #c0c0c0;
   border-top-right-radius: 5px;
   -moz-border-radius: 0 5px 0 0;
   -webkit-border-top-right-radius: 5px;
-}
-
-/* Set top-left corner radius for first element in a list on the right */
-.navbar .right .menu .list .first-element a,
-.navbar .icon .list .first-element a,
-.navbar .icon#financials .list .first-element a,
-.navbar .right .menu .list .first-element a:hover,
-.navbar .icon .list .first-element a:hover,
-.navbar .icon#financials .first-element a:hover {
-  border-top-right-radius: 0;
-  -webkit-border-top-right-radius: 0;
-  border-top-left-radius: 5px;
-  -webkit-border-top-left-radius: 5px;
-  -moz-border-radius: 5px 0 0 0;
 }
 
 /* Set bottom corner radii for last element in a list */
@@ -145,6 +119,7 @@
 .navbar .menu .list .last-element a:hover,
 .navbar .icon .list .last-element a:hover,
 .navbar .icon#financials .list .last-element a:hover  {
+  border-bottom: solid 1px #c0c0c0;
   border-bottom-left-radius: 5px;
   -webkit-border-bottom-left-radius: 5px;
   border-bottom-right-radius: 5px;
@@ -204,7 +179,7 @@
 .navbar .icon .mdd {
   background: #fcfcfc;
   text-align: left;
-  border-color: #c5c5c5;
+  border-color: #c0c0c0;
   border-top-left-radius: 5px;
   border-top-right-radius: 0;
   border-bottom-right-radius: 5px;
@@ -224,7 +199,7 @@
 .navbar .icon:hover a.mdd-top,
 .navbar .icon.hover a.mdd-top {
   border: 0;
-  border-bottom: 1px solid black;
+  border-bottom: 1px solid #c0c0c0;
   border-radius: 0;
   -moz-border-radius: 0;
   -webkit-border-radius: 0;
@@ -252,6 +227,56 @@
 
 .navbar .icon div#messagesDropdown,
 .navbar .icon div#notificationsDropdown {
-  top: 42px;
+  top: 45px;
   right: 0;
+}
+
+.navbar .menu .list li.icon-dashboard a {
+  background: white url('/mkt/images/new-wrapper/Nav/Dashboard.png') 8% no-repeat;
+  padding-left:45px;
+}
+
+.navbar .menu .list li.icon-profile a {
+  background: white url('/mkt/images/new-wrapper/Nav/Profile.png') 8% no-repeat;
+  padding-left:45px;
+}
+
+.navbar .menu .list li.icon-balance a {
+  background: white url('/mkt/images/new-wrapper/Nav/AccountBalance.png') 8% no-repeat;
+  padding-left:45px;
+}
+
+.navbar .menu .list li.icon-settings a {
+  background: white url('/mkt/images/new-wrapper/Nav/Setting.png') 8% no-repeat;
+  padding-left:45px;
+}
+
+.navbar .menu .list li.icon-logout a {
+  background: white url('/mkt/images/new-wrapper/Nav/Logout.png') 8% no-repeat;
+  padding-left:45px;
+}
+
+.navbar .menu .list li.icon-dashboard:hover a {
+  background: #2f96ea url('/mkt/images/new-wrapper/Nav_hover/Dashboard_hover.png') 8% no-repeat;
+  padding-left:45px;
+}
+
+.navbar .menu .list li.icon-profile:hover a {
+  background: #2f96ea url('/mkt/images/new-wrapper/Nav_hover/Profile_hover.png') 8% no-repeat;
+  padding-left:45px;
+}
+
+.navbar .menu .list li.icon-balance:hover a {
+  background: #2f96ea url('/mkt/images/new-wrapper/Nav_hover/AccountBalance_hover.png') 8% no-repeat;
+  padding-left:45px;
+}
+
+.navbar .menu .list li.icon-settings:hover a {
+  background: #2f96ea url('/mkt/images/new-wrapper/Nav_hover/Setting_hover.png') 8% no-repeat;
+  padding-left:45px;
+}
+
+.navbar .menu .list li.icon-logout:hover a {
+  background: #2f96ea url('/mkt/images/new-wrapper/Nav_hover/Logout_hover.png') 8% no-repeat;
+  padding-left:45px;
 }
