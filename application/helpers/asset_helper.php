@@ -105,7 +105,7 @@ function get_assets($path)
   $listCSS = array('HTW/pagination.css', 'HTW/headers.css', 'HTW/button-tabs.css', 'HTW/icons.css', 'HTW/tables.css', 'HTW/sidebar.css', 'HTW/completeness-bar.css');
   $viewCSS = array('HTW/headers.css', 'HTW/button-tabs.css', 'HTW/icons.css', 'HTW/tables.css', 'HTW/tooltip.css', 'HTW/frames.css');
 
-  $xmppJS = array('jquery/strophe.js', 'jquery/strophe.muc.js', 'jquery/base64.js', 'HTW/xmpp.js', 'HTW/comments.js');
+  $xmppJS = array('jquery/strophe.js', 'jquery/strophe.muc.js', 'jquery/base64.js', 'HTW/xmpp.js', 'HTW/comments.js', 'jquery/modal.js');
 
   $ci = &get_instance();
   $site = $ci->config->getSite();

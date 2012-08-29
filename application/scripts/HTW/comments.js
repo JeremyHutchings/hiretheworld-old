@@ -29,6 +29,9 @@ function receiveMessageHandler(message)
       return true;
     }
     var freelancer = matches[1].split("-");
+    
+    project_id = freelancer[0];
+
     if(freelancer.length > 2)
     {
      freelancer = freelancer[2];
@@ -117,7 +120,7 @@ function receiveMessageHandler(message)
     commentBody.text(body.replace(/(\r\n|\n|\r)/gm,"<br />"));
     commentBody.html(commentBody.text());
 
-    var comments = $('input[name="freelancer_id"][value="'+freelancer+'"]').parents('form.message-box').siblings('.comments');  
+    var comments = $('input[name="freelancer_id"][value="'+freelancer+'"]').siblings('input[name="system_project_id"][value="'+project_id+'"]').parents('form.message-box').siblings('.comments');  
     if(comments.length != 0)
     {    
       if(($('#current_sorter').length > 0 && $('#current_sorter').val() == 'desc') || $('.comments.wrapup').length > 0)
@@ -135,7 +138,7 @@ function receiveMessageHandler(message)
       }
 
       comments.find('.comment-thread').children('b').remove();
-      comments.siblings('.interview').find('.message-box').slideDown();
+      comments.siblings('.message-box').slideDown();
 
       // Only works in freelance      
       try 
@@ -349,16 +352,15 @@ $(function()
       if( AJAXInProgress ) return;
       AJAXInProgress = true;
 
-      var loader = $('#ajax-loader-local');
-      loader.show();
-
+      $('#ajax-loader').modal({close: false ,containerCss: { maxHeight: 50, maxWidth: 50}});
+      
       form.ajaxSubmit(
       {
         url: $('#base_url').val() + 'ajax/saveComment/',
         dataType: 'json',
         success: function(data) 
         {
-          loader.hide();
+          $.modal.close();
           AJAXInProgress = false;
           
           if(data.success == true && data.commentID)
@@ -370,13 +372,14 @@ $(function()
         },
         error: function()
         {
-          loader.hide();
+          $.modal.close();
           AJAXInProgress = false;
         } 
       });
     }
     else
-    {      
+    {
+      $('#ajax-loader').modal({close: false ,containerCss: { maxHeight: 50, maxWidth: 50}});      
       $(form.find('input[name="attachment[]"]')).each(function(index, element)
       {
         if($(element).val() != "")
@@ -385,9 +388,16 @@ $(function()
         }
       });
 
-      XMPPSendComment(getRoomID(form), message);
-      form.find('textarea[name="body"]').val('');
-      form.find('img.delete-icon').parent().remove();
+      if(!XMPPSendComment(getRoomID(form), message))
+      {
+        $.modal.close();
+        $.fallr('show', { content: "Could not send message. Please try to send it again or reload the page." });
+      }
+      else
+      {
+        form.find('textarea[name="body"]').val('');
+        form.find('img.delete-icon').parent().remove();
+      }
     }
   });
 
@@ -425,7 +435,7 @@ $(function()
       $('div#error-box').html("");
       $(this).closest('div.fileinputs').append('<div id="file">'+
         '<span class = "freelancer-attachment icon-attachment span-3 last">'+
-          '<span class = "bold">Attachment</span> <span class="hint">(Max 50MB)</span>'+
+          '<span class = "bold">Attachment</span> <span class="hint">(Max 20MB)</span>'+
         '</span>'+
         '<input name = "attachment[]" type="file" class="file" />'+
       '</div>');

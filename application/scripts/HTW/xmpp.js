@@ -1,6 +1,10 @@
 var connection;
 var server = "chat.hiretheworld.com";
+
 var connected = false;
+var connectionFailed = false;
+var closing = false;
+var debug = true;
 
 var rooms = new Array();
 var msgCallbacks = new Array();
@@ -25,31 +29,62 @@ function onConnect(status)
 {
     if (status == Strophe.Status.CONNECTING) 
     {
-		console.log('Strophe is connecting.');
+		if(debug) 
+        {
+            console.log('Strophe is connecting.');
+        }
+        connected = false;
+        connectionFailed = false;
     } 
     else if (status == Strophe.Status.CONNFAIL) 
     {
-		console.log('Strophe failed to connect.');
+        if(debug) 
+        {
+		  console.log('Strophe failed to connect.');
+        }
+        connected = false;
+        connectionFailed = true;
     }
     else if (status == Strophe.Status.DISCONNECTING) 
     {
-		console.log('Strophe is disconnecting.');
+        if(debug) 
+        {
+		  console.log('Strophe is disconnecting.');
+        }
+        connected = false;
+        connectionFailed = false;
     }
     else if (status == Strophe.Status.DISCONNECTED) 
     {
-		console.log('Strophe is disconnected.');
+        if(debug) 
+        {
+		  console.log('Strophe is disconnected.');
+        }
+        connected = false;
+        connectionFailed = false;
+
+        if(!closing)
+        {
+            connection.connect($('#username').val()+"@hiretheworld.com", "", onConnect);
+        }
     }
     else if (status == Strophe.Status.CONNECTED) 
     {
-		console.log('Strophe is connected.');
+        if(debug) 
+        {
+		  console.log('Strophe is connected.');
+        }
+
         connection.muc.init(connection);
         connected = true;
+        connectionFailed = false;
 
         for(i = 0; i < rooms.length; i++)
         {
             connection.muc.join(rooms[i]+'@comments.'+server, $('#username').val(), msgCallbacks[i], presenceCallbacks[i]);
         }
 
+        clearTimeout(pingInterval);
         pingInterval = setInterval(function() {
             roomPing();
         }, 60000);
@@ -109,7 +144,21 @@ function XMPPSendComment(room, message)
         }
     }
 
+    if(!connection && !connectionFailed)
+    {
+        setTimeout( function() {
+            XMPPSendComment(room, message);
+        },100);
+        return false;
+    }
+    else if(connectionFailed)
+    {
+        return false;
+    }
+
     connection.muc.message(room+'@comments.'+server, null, message, null, "groupchat");
+    $.modal.close();
+    return true;
 }
 
 
@@ -119,6 +168,18 @@ function XMPPSendCommentNotification(room, commentID)
     if(rooms.indexOf(room) == -1)
     {
         return;
+    }
+
+    if(!connection && !connectionFailed)
+    {
+        setTimeout( function() {
+            XMPPSendCommentNotification(room, commentID);
+        },100);
+        return true;
+    }
+    else if(connectionFailed)
+    {
+        return false;
     }
 
     room = room+'@comments.'+server;
@@ -133,6 +194,8 @@ function XMPPSendCommentNotification(room, commentID)
     msg.c("base_url", {xmlns: "com:hiretheworld:xmpp"}, $('#base_url').val());
     msg.c("new_comment", {xmlns: "com:hiretheworld:xmpp"}, commentID.toString());
     connection.send(msg);
+
+    return true;
 }
 
 function XMPPDeleteComment(room, commentID)
@@ -141,6 +204,18 @@ function XMPPDeleteComment(room, commentID)
     if(rooms.indexOf(room) == -1)
     {
         return;
+    }
+
+    if(!connection && !connectionFailed)
+    {
+        setTimeout( function() {
+            XMPPSendCommentNotification(room, commentID);
+        },100);
+        return true;
+    }
+    else if(connectionFailed)
+    {
+        return false;
     }
 
     room = room+'@comments.'+server;
@@ -156,6 +231,7 @@ function XMPPDeleteComment(room, commentID)
     msg.c("base_url", {xmlns: "com:hiretheworld:xmpp"}, $('#base_url').val());
     msg.c("delete", {xmlns: "com:hiretheworld:xmpp"}, commentID.toString());
     connection.send(msg);
+    return true;
 }
 
 function XMPPReadFile(field, fileTooLargeCallback)
@@ -238,12 +314,15 @@ $(function()
     // Use blank password since we will authenticate using the session ID
 	connection.connect($('#username').val()+"@hiretheworld.com", "", onConnect);
 
-	//Strophe.log = function (level, msg) { console.log('LOG: ' + msg); };
-	connection.rawInput = function (data) { console.log('RECV: ' + data); };
-    connection.rawOutput = function (data) { console.log('SEND: ' + data); };
+    if(debug)
+    {
+        connection.rawInput = function (data) { console.log('RECV: ' + data); };
+        connection.rawOutput = function (data) { console.log('SEND: ' + data); };
+    }
 
     window.onbeforeunload = function(e) 
     {
+        closing = true;
         clearTimeout(pingInterval);
         connection.sync = true;
         for(i = 0; i < rooms.length; i++)

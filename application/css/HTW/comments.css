@@ -1,3 +1,8 @@
+.message-box.hidden
+{
+  display: none;
+}
+
 .comment .comment-header
 {
   font-size: 13px;
@@ -362,7 +367,7 @@ div.fakefile {
           box-shadow: 0 0 0 #484848;
 }
 
-.interview .message-box textarea 
+.interview.message-box textarea 
 {
   width: 440px;
   max-width: 440px;

@@ -185,9 +185,9 @@
 
     <? // MAIN PART ?>
     <div class = "span-25 last <?= $hired ? 'hidden':'' ?>" id = "collapse">
-      <div class="left-col span-12 last">
+      <div class="left-col span-12 last interview">
         <? // INTERVIEW  ?>
-        <div class = "span-12 last comments interview <?= ($acceptable and !$hired) ? '':'tall'?>">
+        <div class = "span-12 last comments <?= ($acceptable and !$hired) ? '':'tall'?>">
         <? $comments = $this->comment->application( $application ) ?>
         <div class="comment-thread">
           <?
@@ -223,13 +223,12 @@
           </div>
         </div>
         <? if( $acceptable and !$hired ): ?>
-          <div class="interview">
-            <?= $this->load->view('comments/form', array(
-              'system_project_id' => $job->project_get_project_id(),
-              'employer_id' => $application->employer_id,
-              'freelancer_id' => $application->provider_id
-            )); ?>
-          </div>
+          <?= $this->load->view('comments/form', array(
+            'system_project_id' => $job->project_get_project_id(),
+            'employer_id' => $application->employer_id,
+            'freelancer_id' => $application->provider_id,
+            'classes' => 'interview'
+          )); ?>
         <? endif ?>
       </div>
 
