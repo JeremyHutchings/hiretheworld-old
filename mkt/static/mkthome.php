@@ -77,7 +77,7 @@
                     <div class="span4">
                       <div class="row">
                         <div class="span4 design-example">
-                          <img src="https://ddx0up2kmekjw.cloudfront.net/images/new-wrapper/canada-education-it-social-network-print-design.png" />
+                          <img src="https://ddx0up2kmekjw.cloudfront.net/images/new-wrapper/canada-education-it-social-network-print-design.jpg" />
                           <div class="price-tag"><p class="price">$340</p><p class="type">Print</p></div>
                         </div>
                       </div>
@@ -96,7 +96,7 @@
                     <div class="span4">
                       <div class="row">
                         <div class="span4 design-example">
-                          <img src="https://ddx0up2kmekjw.cloudfront.net/images/new-wrapper/india-web-page-design.png" />
+                          <img src="https://ddx0up2kmekjw.cloudfront.net/images/new-wrapper/india-web-page-design.jpg" />
                           <div class="price-tag"><p class="price">$1370</p><p class="type">Website</p></div>
                         </div>
                       </div>
@@ -157,7 +157,7 @@
                     <div class="span4">
                       <div class="row">
                         <div class="span4 design-example">
-                          <img src="https://ddx0up2kmekjw.cloudfront.net/images/new-wrapper/energy-website.png" />
+                          <img src="https://ddx0up2kmekjw.cloudfront.net/images/new-wrapper/energy-website.jpg" />
                           <div class="price-tag"><p class="price">$1535</p><p class="type">Website</p></div>
                         </div>
                       </div>
