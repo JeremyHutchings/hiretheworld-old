@@ -61,7 +61,7 @@
                     <div class="span4">
                       <div class="row">
                         <div class="span4 design-example">
-                          <img src="<?=site_url('mkt/images/new-wrapper/').'united-states-health-yoga-logo-design.png' ?>" />
+                          <img src="https://ddx0up2kmekjw.cloudfront.net/images/new-wrapper/united-states-health-yoga-logo-design.png" />
                           <div class="price-tag"><p class="price">$265</p><p class="type">Logo</p></div>
                         </div>
                       </div>
@@ -77,7 +77,7 @@
                     <div class="span4">
                       <div class="row">
                         <div class="span4 design-example">
-                          <img src="<?=site_url('mkt/images/new-wrapper/').'canada-education-it-social-network-print-design.png' ?>" />
+                          <img src="https://ddx0up2kmekjw.cloudfront.net/images/new-wrapper/canada-education-it-social-network-print-design.png" />
                           <div class="price-tag"><p class="price">$340</p><p class="type">Print</p></div>
                         </div>
                       </div>
@@ -96,7 +96,7 @@
                     <div class="span4">
                       <div class="row">
                         <div class="span4 design-example">
-                          <img src="<?=site_url('mkt/images/new-wrapper/').'india-web-page-design.png' ?>" />
+                          <img src="https://ddx0up2kmekjw.cloudfront.net/images/new-wrapper/india-web-page-design.png" />
                           <div class="price-tag"><p class="price">$1370</p><p class="type">Website</p></div>
                         </div>
                       </div>
@@ -112,7 +112,7 @@
                     <div class="span4">
                       <div class="row">
                         <div class="span4 design-example">
-                          <img src="<?=site_url('mkt/images/new-wrapper/').'united-states-media-marketing-corporate-production-logo-design.png' ?>" />
+                          <img src="https://ddx0up2kmekjw.cloudfront.net/images/new-wrapper/united-states-media-marketing-corporate-production-logo-design.png" />
                           <div class="price-tag"><p class="price">$265</p><p class="type">Logo</p></div>
                         </div>
                       </div>
@@ -128,7 +128,7 @@
                     <div class="span4">
                       <div class="row">
                         <div class="span4 design-example">
-                          <img src="<?=site_url('mkt/images/new-wrapper/').'brewery-logo.png' ?>" />
+                          <img src="https://ddx0up2kmekjw.cloudfront.net/images/new-wrapper/brewery-logo.png" />
                         </div>
                       </div>
                     </div>
@@ -141,7 +141,7 @@
                     <div class="span4">
                       <div class="row">
                         <div class="span4 design-example">
-                          <img src="<?=site_url('mkt/images/new-wrapper/').'united-states-investor-finance-logo-design.png' ?>" />
+                          <img src="https://ddx0up2kmekjw.cloudfront.net/images/new-wrapper/united-states-investor-finance-logo-design.png" />
                           <div class="price-tag"><p class="price">$265</p><p class="type">Logo</p></div>
                         </div>
                       </div>
@@ -157,7 +157,7 @@
                     <div class="span4">
                       <div class="row">
                         <div class="span4 design-example">
-                          <img src="<?=site_url('mkt/images/new-wrapper/').'energy-website.png' ?>" />
+                          <img src="https://ddx0up2kmekjw.cloudfront.net/images/new-wrapper/energy-website.png" />
                           <div class="price-tag"><p class="price">$1535</p><p class="type">Website</p></div>
                         </div>
                       </div>
@@ -373,8 +373,6 @@
 <script src="//ajax.googleapis.com/ajax/libs/jquery/1.7.2/jquery.min.js"></script>
 
 <script src="<?= site_url('application/scripts/bootstrap/bootstrap.min.js') ?>"></script>
-<script src="<?= site_url('application/scripts/bootstrap/tooltip.js') ?>"></script>
-<script src="<?= site_url('application/scripts/bootstrap/popover.js') ?>"></script>
 <script src="<?= site_url('application/scripts/mkt/common.js') ?>"></script>
 
 <div id="fb-root"></div>
@@ -385,13 +383,6 @@ js = d.createElement(s); js.id = id;
 js.src = "//connect.facebook.net/en_GB/all.js#xfbml=1&appId=193500527337762";
 fjs.parentNode.insertBefore(js, fjs);
 }(document, 'script', 'facebook-jssdk'));</script>
-
-<script>
-  var _gaq=[['_setAccount','UA-XXXXX-X'],['_trackPageview']];
-  (function(d,t){var g=d.createElement(t),s=d.getElementsByTagName(t)[0];
-  g.src=('https:'==location.protocol?'//ssl':'//www')+'.google-analytics.com/ga.js';
-  s.parentNode.insertBefore(g,s)}(document,'script'));
-</script>
 
 </body>
 </html>

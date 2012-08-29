@@ -7990,7 +7990,7 @@ h2 {
   font-size: 16px;
 }
 .footer .brand {
-  background: url('/mkt/images/new-wrapper/logo-gray.png') left top no-repeat;
+  background: url('https://ddx0up2kmekjw.cloudfront.net/images/new-wrapper/logo-gray.png') left top no-repeat;
   height: 32px;
 }
 .footer a.hover,
@@ -8032,7 +8032,7 @@ h2 {
   background: #f7f9fb url('/mkt/images/linkedin-icon.png') no-repeat left;
 }
 .facebook {
-  background: url('/mkt/images/new-wrapper/facebook.png') no-repeat;
+  background: url('https://ddx0up2kmekjw.cloudfront.net/images/new-wrapper/facebook.png') no-repeat;
   height: 106px;
   position: relative;
 }
@@ -8083,7 +8083,7 @@ h2 {
   width: 101px;
   height: 48px;
   padding-top: 10px;
-  background: url('/mkt/images/new-wrapper/price-tag.png') no-repeat;
+  background: url('https://ddx0up2kmekjw.cloudfront.net/images/new-wrapper/price-tag.png') no-repeat;
 }
 .design-example .price-tag p {
   -webkit-transform: rotate(5deg);
@@ -8131,7 +8131,7 @@ h2 {
   color: #4d80af;
 }
 .user .country {
-  background: url('/mkt/images/new-wrapper/location-marker.png') left no-repeat;
+  background: url('https://ddx0up2kmekjw.cloudfront.net/images/new-wrapper/location-marker.png') left no-repeat;
   padding-left: 10px;
 }
 .speech {
@@ -8213,27 +8213,27 @@ h2 {
 .contest-example .logo-icon {
   margin-top: 30px;
   padding-top: 55px;
-  background: url('/mkt/images/new-wrapper/logo-icon-highlight.png') top center no-repeat;
+  background: url('https://ddx0up2kmekjw.cloudfront.net/images/new-wrapper/logo-icon-highlight.png') top center no-repeat;
 }
 .contest-example .print-icon {
   margin-top: 30px;
   padding-top: 55px;
-  background: url('/mkt/images/new-wrapper/print-icon.png') top center no-repeat;
+  background: url('https://ddx0up2kmekjw.cloudfront.net/images/new-wrapper/print-icon.png') top center no-repeat;
 }
 .contest-example .packaging-icon {
   margin-top: 30px;
   padding-top: 55px;
-  background: url('/mkt/images/new-wrapper/packaging-icon.png') top center no-repeat;
+  background: url('https://ddx0up2kmekjw.cloudfront.net/images/new-wrapper/packaging-icon.png') top center no-repeat;
 }
 .contest-example .website-icon {
   margin-top: 30px;
   padding-top: 55px;
-  background: url('/mkt/images/new-wrapper/website-icon.png') top center no-repeat;
+  background: url('https://ddx0up2kmekjw.cloudfront.net/images/new-wrapper/website-icon.png') top center no-repeat;
 }
 .contest-example .business-card-icon {
   margin-top: 30px;
   padding-top: 55px;
-  background: url('/mkt/images/new-wrapper/business-card-icon.png') top center no-repeat;
+  background: url('https://ddx0up2kmekjw.cloudfront.net/images/new-wrapper/business-card-icon.png') top center no-repeat;
 }
 .contest-example .bottom {
   width: 100%;
@@ -8285,7 +8285,7 @@ h2 {
 }
 .guarantee {
   position: absolute;
-  background: url('/mkt/images/new-wrapper/money-back.png') no-repeat;
+  background: url('https://ddx0up2kmekjw.cloudfront.net/images/new-wrapper/money-back.png') no-repeat;
   width: 143px;
   height: 143px;
 }
@@ -8362,27 +8362,27 @@ h2 {
 .as-featured-in .bcbusiness {
   width: 93px;
   height: 21px;
-  background: url('/mkt/images/new-wrapper/bcbusiness.png') no-repeat;
+  background: url('https://ddx0up2kmekjw.cloudfront.net/images/new-wrapper/bcbusiness.png') no-repeat;
 }
 .as-featured-in .financial-post {
   width: 137px;
   height: 22px;
-  background: url('/mkt/images/new-wrapper/financial-post.png') no-repeat;
+  background: url('https://ddx0up2kmekjw.cloudfront.net/images/new-wrapper/financial-post.png') no-repeat;
 }
 .as-featured-in .bnn {
   width: 50px;
   height: 22px;
-  background: url('/mkt/images/new-wrapper/bnn.png') no-repeat;
+  background: url('https://ddx0up2kmekjw.cloudfront.net/images/new-wrapper/bnn.png') no-repeat;
 }
 .as-featured-in .oxford {
   width: 79px;
   height: 26px;
-  background: url('/mkt/images/new-wrapper/oxford.png') no-repeat;
+  background: url('https://ddx0up2kmekjw.cloudfront.net/images/new-wrapper/oxford.png') no-repeat;
 }
 .as-featured-in .ctv {
   width: 74px;
   height: 24px;
-  background: url('/mkt/images/new-wrapper/ctv.png') no-repeat;
+  background: url('https://ddx0up2kmekjw.cloudfront.net/images/new-wrapper/ctv.png') no-repeat;
 }
 @media (max-width: 979px) {
   .as-featured-in a {
@@ -8400,13 +8400,13 @@ h2 {
   margin-bottom: 0px;
 }
 .navbar .brand {
-  background: url('/mkt/images/new-wrapper/logo.png') center no-repeat;
+  background: url('https://ddx0up2kmekjw.cloudfront.net/images/new-wrapper/logo.png') center no-repeat;
   width: 210px;
   height: 29px;
 }
 @media (max-width: 480px) {
   .navbar .brand {
-    background: url('/mkt/images/new-wrapper/logo-small.png') center no-repeat;
+    background: url('https://ddx0up2kmekjw.cloudfront.net/images/new-wrapper/logo-small.png') center no-repeat;
     width: 140px;
     height: 20px;
   }
@@ -11971,11 +11971,11 @@ h2 {
   text-align: center;
 }
 #home .chalkboard {
-  background: url('/mkt/images/new-wrapper/background.jpg') bottom center;
+  background: url('https://ddx0up2kmekjw.cloudfront.net/images/new-wrapper/background.jpg') bottom center;
 }
 #home .chalkboard .underlined {
   padding-bottom: 8px;
-  background: url('/mkt/images/new-wrapper/underline.png') bottom center no-repeat;
+  background: url('https://ddx0up2kmekjw.cloudfront.net/images/new-wrapper/underline.png') bottom center no-repeat;
   font-size: 130%;
   margin: 0 5px;
 }
@@ -12093,7 +12093,7 @@ h2 {
 }
 #home .community h2 {
   padding-bottom: 30px;
-  background: url('/mkt/images/new-wrapper/down-arrow.png') 90% bottom no-repeat;
+  background: url('https://ddx0up2kmekjw.cloudfront.net/images/new-wrapper/down-arrow.png') 90% bottom no-repeat;
 }
 #home .community .design-example {
   margin-top: 20px;
