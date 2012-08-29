@@ -1,97 +1,112 @@
-<!doctype html>
-<!--[if lt IE 7]> <html class="no-js lt-ie9 lt-ie8 lt-ie7" lang="en"> <![endif]-->
-<!--[if IE 7]>    <html class="no-js lt-ie9 lt-ie8" lang="en"> <![endif]-->
-<!--[if IE 8]>    <html class="no-js lt-ie9" lang="en"> <![endif]-->
-<!--[if gt IE 8]><!--> <html class="no-js" lang="en"> <!--<![endif]-->
-<head>
-  <meta charset="utf-8">
-  <meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1">
+<?
+  $config = pre_ci_load_config();
+  $version = $config['version'];
+?>
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:og="http://ogp.me/ns#"
+      xmlns:fb="http://www.facebook.com/2008/fbml"
+      xml:lang="en" lang="en">
 
-  <title></title>
-  <meta name="description" content="">
-  <meta name="author" content="">
+  <head>
+    <?
+      $page_title = 'Logo Design, Website Design and Other Custom Designs';
+      $page_description = 'Hiretheworld is a global service marketplace that allows businesses and individuals to hire, manage, and pay remote freelancers or teams. Submit a free job posting and hire professionals from over 100 countries.';
+      $current = 'home5';
+      include('mkt/static/includes/common-meta-tags.php');
+    ?>
+    <link rel="stylesheet" type="text/css" href="<?=$css_path?>/home5.css?vers=<?= $version ?>" />
+    <link rel="stylesheet" type="text/css" href="<?=$css_path?>/as-featured-in.css?vers=<?= $version ?>" />
+    <link rel="stylesheet" type="text/css" href="<?=$css_path?>/design-counter.css?vers=<?= $version ?>" />
+    <link rel="stylesheet" type="text/css" href="/application/css/HTW/mini-profiles.css?vers=<?= $version ?>" />
+    <link rel="stylesheet" type="text/css" href="/application/css/HTW/fallr.css?vers=<?= $version ?>" />
+    <link rel="stylesheet" type="text/css" href="/application/css/HTW/credibility-bar.css?vers=<?= $version ?>" />
+    <link rel="stylesheet" type="text/css" href="/application/css/HTW/jquery.fancybox-1.3.4.css?vers=<?= $version ?>" />
+    <link rel="stylesheet" type="text/css" href="/application/css/HTW/counter.css?vers=<?= $version ?>" />
+    <!--[if lt IE 8]><link rel="stylesheet" type="text/css" href="<?=$css_path?>/home2-ie7.css" /><![endif]-->
+    <!--[if IE 8]><link rel="stylesheet" type="text/css" href="<?=$css_path?>/home2-ie8.css" /><![endif]-->
+    <script src="//www.youtube.com/player_api"></script>
+    <script src="/application/scripts/HTW/how-it-works.js?vers=<?= $version ?>"></script>
+    <script src="/application/scripts/jquery/jquery.placeholder.js?vers=<?= $version ?>"></script>
+    <script src="/application/scripts/jquery/jquery.flip.min.js?vers=<?= $version ?>"></script>
+    <script src="/application/scripts/HTW/counter.js?vers=<?= $version ?>"></script>
+    <script type="text/javascript">var hv = 5;  $(function(){ $('input').placeholder(); }); </script>
+  </head>
+  <body <?= $corp_microdata ?>>
+    <? include('mkt/static/includes/header.php'); ?>
 
-  <meta name="viewport" content="width=device-width">
+    <div id="content" class="<?=$current?> homepage container">
 
-  <link rel="stylesheet/less" href="<?= site_url('application/css/style.less') ?>">
-  <script src="<?= site_url('application/scripts/less-1.3.0.min.js') ?>"></script>
+      <div id="people" class="section border top-box append-bottom">
+        <div class="title-design-background">&nbsp;</div>
+        <h1 class="title-design">Find the world's top graphic designers here.</h1>
 
-  <!-- Use SimpLESS (Win/Linux/Mac) or LESS.app (Mac) to compile your .less files
-  to style.css, and replace the 2 lines above by this one:
-
-  <link rel="stylesheet" href="less/style.css">
-   -->
-
-  <script src="<?= site_url('application/scripts/modernizr-2.5.3-respond-1.1.0.min.js') ?>"></script>
-</head>
-<body>
-<!--[if lt IE 7]><p class=chromeframe>Your browser is <em>ancient!</em> <a href="http://browsehappy.com/">Upgrade to a different browser</a> or <a href="http://www.google.com/chromeframe/?redirect=true">install Google Chrome Frame</a> to experience this site.</p><![endif]-->
-
-    <div class="navbar navbar-fixed-top">
-      <div class="navbar-inner">
-        <div class="container">
-          <a class="btn btn-navbar" data-toggle="collapse" data-target=".nav-collapse">
-            <span class="icon-bar"></span>
-            <span class="icon-bar"></span>
-            <span class="icon-bar"></span>
-          </a>
-          <a class="brand" href="#">Project name</a>
-          <div class="nav-collapse">
-            <ul class="nav">
-              <li class="active"><a href="#">Home</a></li>
-              <li><a href="#about">About</a></li>
-              <li><a href="#contact">Contact</a></li>
-            </ul>
-          </div><!--/.nav-collapse -->
-        </div>
+        <ul>
+          <li class="blue"><img src="<?=site_url('mkt/images/home5/').'ribbon-left-small.png' ?>" alt="" class="ribbon-left"/><p>Start a Design Contest</p></li>
+          <li class="menu"><p class="no-arrow"><a href="<?= site_url('designtourney/projects/new/?pti=1&step=2') ?>">Logo Contest</a></p></li>
+          <li class="menu"><p class="no-arrow"><a href="<?= site_url('designtourney/projects/new/?pti=33&step=2') ?>">Website Contest</a></p></li>
+          <li class="menu"><p class="no-arrow"><a href="<?= site_url('designtourney/projects/new/?pti=15&step=2') ?>">Book Cover Contest</a></p></li>
+          <li class="menu"><p class="no-arrow"><a href="<?= site_url('designtourney/projects/new/?pti=13&step=2') ?>">Business Card Contest</a></p></li>
+          <li class="menu"><p class="no-arrow"><a href="<?= site_url('designtourney/projects/new/?pti=33&step=2') ?>">Blog Contest</a></p></li>
+          <li class="menu"><p class="no-arrow"><a href="<?= site_url('designtourney/projects/new/?pti=17&step=2') ?>">Print Design</a></p></li>
+          <li class="menu"><p class="no-arrow"><a href="<?= site_url('designtourney/projects/new/') ?>">Other</a></p></li>
+          <li class="spacer"></li>
+          <li class="blue"><img src="<?=site_url('mkt/images/home5/').'ribbon-left-small.png' ?>" alt="" class="ribbon-left"/><p>Or Hire a Designer Directly</p></li>
+          <li class="menu last">
+            <p class="no-arrow"><a href="<?= site_url('start-a-design-project') ?>">Start a Design Project</a></p>
+          </li>
+        </ul>
       </div>
-    </div>
-
-    <div class="container">
-
-      <!-- Main hero unit for a primary marketing message or call to action -->
-      <div class="hero-unit">
-        <h1>Hello, world!</h1>
-        <p>This is a template for a simple marketing or informational website. It includes a large callout called the hero unit and three supporting pieces of content. Use it as a starting point to create something more unique.</p>
-        <p><a class="btn btn-primary btn-large">Learn more &raquo;</a></p>
-      </div>
-
-      <!-- Example row of columns -->
-      <div class="row">
-        <div class="span4">
-          <h2>Heading</h2>
-           <p>Donec id elit non mi porta gravida at eget metus. Fusce dapibus, tellus ac cursus commodo, tortor mauris condimentum nibh, ut fermentum massa justo sit amet risus. Etiam porta sem malesuada magna mollis euismod. Donec sed odio dui. </p>
-          <p><a class="btn" href="#">View details &raquo;</a></p>
-        </div>
-        <div class="span4">
-          <h2>Heading</h2>
-           <p>Donec id elit non mi porta gravida at eget metus. Fusce dapibus, tellus ac cursus commodo, tortor mauris condimentum nibh, ut fermentum massa justo sit amet risus. Etiam porta sem malesuada magna mollis euismod. Donec sed odio dui. </p>
-          <p><a class="btn" href="#">View details &raquo;</a></p>
-       </div>
-        <div class="span4">
-          <h2>Heading</h2>
-          <p>Donec sed odio dui. Cras justo odio, dapibus ac facilisis in, egestas eget quam. Vestibulum id ligula porta felis euismod semper. Fusce dapibus, tellus ac cursus commodo, tortor mauris condimentum nibh, ut fermentum massa justo sit amet risus.</p>
-          <p><a class="btn" href="#">View details &raquo;</a></p>
-        </div>
+      <div id="credibility-bar">
+        <? include('mkt/static/includes/widgets/design-counter.php'); ?>
+        <? include('mkt/static/includes/widgets/workers-countries-top.php'); ?>
+        <? include('mkt/static/includes/widgets/get-started.php'); ?>
       </div>
 
-      <hr>
+      <div class="span-24 center">
+        <? include('mkt/static/includes/as-featured-in-home3.php'); ?>
+      </div>
 
-      <footer>
-        <p>&copy; Company 2012</p>
-      </footer>
+      <hr/>
 
-    </div> <!-- /container -->
-<script src="//ajax.googleapis.com/ajax/libs/jquery/1.7.2/jquery.min.js"></script>
+      <div id="benefits" class="section long">
+        <div class="span-8">
+          <div class="quote">
+            "HiretheWorld is a promising global business that is more about customer relationships than technology..."
+          </div>
+          <div class="quote-by span-3 right">
+            <b>-Rick Spence</b><br />
+            The Financial Post
+          </div>
+        </div>
 
-<script src="<?= site_url('application/scripts/bootstrap/bootstrap.min.js') ?>"></script>
+        <div class="span-8">
+          <div class="quote">
+            "My online designer continues to save me time and money. I wish I'd known about HiretheWorld years ago."
+          </div>
+          <div class="quote-by span-3 right">
+            <b>-Joyce Smith</b><br />
+            JASmith Business <br />
+            Solutions Group
+          </div>
+        </div>
 
-<script>
-  var _gaq=[['_setAccount','UA-XXXXX-X'],['_trackPageview']];
-  (function(d,t){var g=d.createElement(t),s=d.getElementsByTagName(t)[0];
-  g.src=('https:'==location.protocol?'//ssl':'//www')+'.google-analytics.com/ga.js';
-  s.parentNode.insertBefore(g,s)}(document,'script'));
-</script>
+        <div class="span-8 last">
+          <div class="quote">
+            "I created a profile and was earning money from home in less than 24 hours. Thanks HiretheWorld!"
+          </div>
+          <div class="quote-by span-3 right">
+            <b>-Melissa Jackson</b><br />
+            Cranberry Blue Websites and logos
+          </div>
+        </div>
+      </div>
 
-</body>
+    </div><!-- end container  -->
+
+    <?
+      include('mkt/static/includes/footer.php');
+      include('mkt/static/includes/homepage5_js_includes.html');
+    ?>
+  </body>
 </html>
