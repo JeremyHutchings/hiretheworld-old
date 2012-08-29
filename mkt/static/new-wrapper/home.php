@@ -129,7 +129,7 @@
                     <div class="span4">
                       <div class="row">
                         <div class="span4 design-example">
-                          <img src="<?=site_url('mkt/images/new-wrapper/').'canada-marketing-corporate-logo-design.png' ?>" />
+                          <img src="<?=site_url('mkt/images/new-wrapper/').'brewery-logo.png' ?>" />
                         </div>
                       </div>
                     </div>
