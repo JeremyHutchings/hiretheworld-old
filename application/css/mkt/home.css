@@ -8288,7 +8288,6 @@ h2 {
   background: url('/mkt/images/new-wrapper/money-back.png') no-repeat;
   width: 143px;
   height: 143px;
-  cursor: pointer;
 }
 .overlay-container {
   position: relative;
@@ -12020,7 +12019,7 @@ h2 {
 }
 #home #home-hero .guarantee {
   margin-top: -100px;
-  margin-left: 300px;
+  margin-left: 320px;
   position: absolute;
 }
 @media (max-width: 979px) {

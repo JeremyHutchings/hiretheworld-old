@@ -2,7 +2,7 @@
   <div class="navbar-inner">
     <div class="container">
       <!-- Be sure to leave the brand out there if you want it shown -->
-      <a class="brand" href="#"></a>
+      <a class="brand" href="<?=site_url('') ?>"></a>
  
       <!-- .btn-navbar is used as the toggle for collapsed navbar content -->
       <a class="btn btn-navbar" data-toggle="collapse" data-target=".nav-collapse">

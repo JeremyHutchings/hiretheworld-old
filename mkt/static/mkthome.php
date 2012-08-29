@@ -36,7 +36,7 @@
             <h1 class="span5 right">The Easy Way to Get Quality Design.</h1>
             <p class="span5 right">Our design contests crowdsource world-class designers to create great looking logos, websites and more! Got a project in mind? Let's get going!</p>
             <div class="span5 right"><a href="<?=site_url('designtourney/projects/new')?>" class="btn btn-success btn-xlarge">Start a Design Contest</a><br/><b class="small-font">Don't worry, you'll love the results!</b>
-              <div class="guarantee" rel="popover" data-content="We guarantee you'll love the design or else get a full refund! See <?=htmlspecialchars('<a href="#">details</a>')?>."></div>
+              <div class="guarantee"></div>
             </div>
           </div>
         </div>

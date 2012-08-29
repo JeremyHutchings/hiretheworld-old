@@ -36,10 +36,10 @@
         <a href="<?= site_url('how-it-works/contests-employers') ?>">How It Works</a>
       </div>
       <div class="menu">
-        <a href="<?= site_url('graphic-design/examples/all') ?>">Design Gallery</a>
+        <a href="<?= site_url('designtourney/projects/new/') ?>">Pricing</a>
       </div>
       <div class="menu">
-        <a href="<?= site_url('designtourney/projects/new/') ?>">Pricing</a>
+        <a href="<?= site_url('graphic-design/examples/all') ?>">Gallery</a>
       </div>
     </div>
     <div class="right signed-out">
