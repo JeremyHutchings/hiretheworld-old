@@ -42,9 +42,12 @@
   // - recognize:
   //   - -u<username>
   //   - -p<password>
+  //   - --filtered (use table filtering)
   //   - database name as the first argument that doesn't start with '-'
   $args = array();
   $arg_tables = array();
+
+  $filtered = false;
 
   $found_dbname = false;
   $capture_user = false;
@@ -56,7 +59,11 @@
     {
       $value = trim($value);
 
-      if (preg_match('/^-(.*)$/', $value, $matches))
+      if ($value == '--filtered')
+      {
+        $filtered = true;
+      }
+      elseif (preg_match('/^-(.*)$/', $value, $matches))
       {
         $capture_user = false;
 
@@ -134,18 +141,29 @@
   {
     if
     (
-      preg_match('/^GDN_/', $table) ||
-      //preg_match('/^bp_/', $table) ||
-      preg_match('/^vt_/', $table) ||
-      preg_match('/^wp_/', $table) ||
-      preg_match('/^tmp_/', $table) ||
-      preg_match('/^comments$/', $table) ||
-      preg_match('/^messages$/', $table) ||
-      preg_match('/^notifications$/', $table) ||
-      preg_match('/^users_email_referrals$/', $table) ||
-      preg_match('/^users_filters$/', $table) ||
-      preg_match('/^sessions$/', $table) ||
-      preg_match('/^system_log$/', $table)
+      preg_match('/^of[A-Z]/', $table)
+    )
+    {
+      // always ignore openfire tables
+      $ignore_table[] = "--ignore-table $db_name_local.$table";
+    }
+    elseif
+    (
+      $filtered &&
+      (
+        preg_match('/^GDN_/', $table) ||
+        //preg_match('/^bp_/', $table) ||
+        preg_match('/^vt_/', $table) ||
+        preg_match('/^wp_/', $table) ||
+        preg_match('/^tmp_/', $table) ||
+        preg_match('/^comments$/', $table) ||
+        preg_match('/^messages$/', $table) ||
+        preg_match('/^notifications$/', $table) ||
+        preg_match('/^users_email_referrals$/', $table) ||
+        preg_match('/^users_filters$/', $table) ||
+        preg_match('/^sessions$/', $table) ||
+        preg_match('/^system_log$/', $table)
+      )
     )
     {
       if (!in_array($table, $views))
