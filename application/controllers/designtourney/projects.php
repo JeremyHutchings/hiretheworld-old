@@ -110,7 +110,7 @@ class Projects extends CI_Controller {
     redirect(createProjectURL($this->project));
   }
 
-  public function saveBrief ()
+  public function saveBrief()
   {
     $data = array();
     if( $this->input->cookie('htw_design_contest') and $contest_project = pre_ci_decode_decrypt_object( $this->input->cookie('htw_design_contest') ) )
@@ -763,7 +763,7 @@ class Projects extends CI_Controller {
         {
           if( $this->project->winnersSelected() )
           {
-            $config['total_rows'] = ceil($this->project->numberOfEntries($filter, array_merge($conditions, array('dt_entries.designer_id' => $this->input->get('desid'))), id ) / 12);
+            $config['total_rows'] = ceil($this->project->numberOfEntries($filter, array_merge($conditions, array('dt_entries.designer_id' => $this->input->get('desid'))), $id ) / 12);
           }
           else
           {

@@ -238,6 +238,13 @@ class Tasks extends CI_Controller {
           $data['email_type'] = 124;
           sendMassEmail('emails/batch-projects', $data);
           $number_of_users++;
+
+          // increase timeout
+          if ($number_of_users % 100 == 0)
+          {
+            set_time_limit(30);
+          }
+
         }
       }
     }
@@ -1455,10 +1462,6 @@ class Tasks extends CI_Controller {
    */
   public function generateKeywords($verification = null, $site = 3)
   {
-    if($verification != '6810006839') {
-      return;
-    }
-
     // Which things would you like to generate keywords for?
     // These should be either freelance job ids or contest ids, depending on $site - not a mixture of both.
     $ids = array(1788,1786,1805,1761,1814);
@@ -1499,10 +1502,8 @@ class Tasks extends CI_Controller {
    */
   public function generateKeywordList($verification = null, $site = 3, $id = null)
   {
-    if($verification != '6810006839') {
-      return;
-    }
-    if($id == null) {
+    if($id == null)
+    {
       return;
     }
 
@@ -1529,5 +1530,33 @@ class Tasks extends CI_Controller {
     }
   }
 
+  /**
+   * CRON job for tweeting when a contest has less than 48 hours left.
+   *
+   */
+  public function fourtyEightHourTweet($verification = null)
+  {
 
+    $ci = &get_instance();
+    $contest = $ci->load->model_temp('project');
+    $this->load->library('bitly');
+    $this->load->helper('twitter_helper');
+
+    $query = "SELECT *, DATE_ADD(p.start_date, INTERVAL p.length DAY) AS end_date FROM dt_projects p WHERE p.start_date IS NOT NULL AND p.status = 2";
+    $result = $ci->db->query($query)->result();
+    $now = time();
+
+    foreach ($result as $item)
+    {
+      $end = strtotime($item->end_date);
+      $diff = ($end-$now) / 3600;
+
+      if ($diff >= 40 && $diff < 48)
+      {
+        $contest->read($item->id);
+        $message = 'Less than 48 Hours Left!  Hurry and submit your entries for ' . $contest->name . '. ' . $this->bitly->shorten(createProjectURL($contest)) .' #contests';
+        tweet('design', $message);
+      }
+    }
+  }
 }

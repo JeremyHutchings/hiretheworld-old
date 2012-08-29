@@ -840,6 +840,14 @@ $(function()
     click: function()
     {
       $(this).parent().remove();
+
+      var prize_num = 1;
+      $('.prize').each(function()
+      {
+        $('label', this).html( ordinal(prize_num) + ' Place Prize' );
+        prize_num++;
+      });
+
       saveBrief();
     }
   });
@@ -851,7 +859,7 @@ $(function()
 
     // wait for changeBudgetType to complete, then click the 'continue'
     // button
-    $('#ajax-loader').modal({close: false ,containerCss: { maxHeight: 50, maxWidth: 50}});
+    $('#ajax-loader').modal({close: false, containerCss: { maxHeight: 50, maxWidth: 50}});
 
     setTimeout(function() {
       $('#from-contest-details').click();

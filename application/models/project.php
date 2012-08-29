@@ -2584,6 +2584,22 @@ class Project extends BaseProject
   }
 
   /**
+   * Looks at the bp tables that has the pre calculated healthiness of contests
+   *
+   */
+  public function healthiness()
+  {
+    $ci = &get_instance();
+    $row = $ci->db->where('project_id', $this->project_get_project_id())
+                  ->get('bp_dt_healthy')->row();
+
+    if( !$row )
+      return 0;
+
+    return round($row->total_health);
+  }
+
+  /**
    * Retrieves all entries (that haven't been deleted) for a given contest, regardless of query result size
    * This is used in Idea Contests as pagination there is done via jquery
    *

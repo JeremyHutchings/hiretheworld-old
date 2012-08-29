@@ -8,7 +8,7 @@
 .ui-tooltip-dark .ui-tooltip-icon{border-color:#444;}
 .ui-tooltip-dark .ui-tooltip-titlebar .ui-state-hover{border-color:#303030;}
 
-
+/* HTW YELLOW */
 .ui-tooltip-htw-yellow .ui-tooltip-titlebar,
 .ui-tooltip-htw-yellow .ui-tooltip-content
 {
@@ -42,7 +42,7 @@
 }
 
 
-
+/* HTW RED */
 .ui-tooltip-htw-red .ui-tooltip-titlebar,
 .ui-tooltip-htw-red .ui-tooltip-content
 {
@@ -76,7 +76,73 @@
   border-color:#FF0000;
 }
 
+/* HTW GREEN */
+.ui-tooltip-htw-green .ui-tooltip-titlebar,
+.ui-tooltip-htw-green .ui-tooltip-content
+{
+  color: #fff;
+  border: 1px solid #5cb435;
+  /*text-shadow: 1px 1px 2px #631010;*/
+  font-weight: bold;
 
+  background: #5cb435; /* Old browsers */
+  background: -moz-linear-gradient(top, #5cb435 0%, #378f10 100%); /* FF3.6+ */
+  background: -webkit-gradient(linear, left top, left bottom, color-stop(0%,#ffda00), color-stop(100%,#378f10)); /* Chrome,Safari4+ */
+  background: -webkit-linear-gradient(top, #5cb435 0%,#378f10 100%); /* Chrome10+,Safari5.1+ */
+  background: -o-linear-gradient(top, #5cb435 0%,#378f10 100%); /* Opera 11.10+ */
+  background: -ms-linear-gradient(top, #5cb435 0%,#378f10 100%); /* IE10+ */
+  background: linear-gradient(top, #5cb435 0%,#378f10 100%); /* W3C */
+}
+
+.ui-tooltip-htw-green .ui-tooltip-tip
+{
+  border-color: #5cb435 !important;
+  background: #5cb435 !important;
+}
+
+.ui-tooltip-htw-green .ui-tooltip-icon
+{
+  border-color:#5cb435;
+}
+
+.ui-tooltip-htw-green .ui-tooltip-titlebar .ui-state-hover
+{
+  border-color:#5cb435;
+}
+
+/* HTW BLUE */
+.ui-tooltip-htw-blue .ui-tooltip-titlebar,
+.ui-tooltip-htw-blue .ui-tooltip-content
+{
+  color: #fff;
+  border: 1px solid #44bcca;
+  /*text-shadow: 1px 1px 2px #631010;*/
+  font-weight: bold;
+
+  background: #44bcca; /* Old browsers */
+  background: -moz-linear-gradient(top, #44bcca 0%, #1e96a4 100%); /* FF3.6+ */
+  background: -webkit-gradient(linear, left top, left bottom, color-stop(0%,#ffda00), color-stop(100%,#1e96a4)); /* Chrome,Safari4+ */
+  background: -webkit-linear-gradient(top, #44bcca 0%,#1e96a4 100%); /* Chrome10+,Safari5.1+ */
+  background: -o-linear-gradient(top, #44bcca 0%,#1e96a4 100%); /* Opera 11.10+ */
+  background: -ms-linear-gradient(top, #44bcca 0%,#1e96a4 100%); /* IE10+ */
+  background: linear-gradient(top, #44bcca 0%,#1e96a4 100%); /* W3C */
+}
+
+.ui-tooltip-htw-blue .ui-tooltip-tip
+{
+  border-color: #44bcca !important;
+  background: #44bcca !important;
+}
+
+.ui-tooltip-htw-blue .ui-tooltip-icon
+{
+  border-color:#44bcca;
+}
+
+.ui-tooltip-htw-blue .ui-tooltip-titlebar .ui-state-hover
+{
+  border-color:#44bcca;
+}
 
 /*!Cream tooltip style */
 .ui-tooltip-cream .ui-tooltip-titlebar,
