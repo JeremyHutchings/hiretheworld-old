@@ -831,21 +831,22 @@ class Applications extends CI_Controller
       if(count($comments) > 0)
       {
         $this->comment->load($comments[0]);
+        $this->comment->deleted = 1;
+        $this->comment->save();
       }
-      else
-      {
-        $this->comment->clear();
-        $this->comment->user_id = $this->auth_user->id;
 
-        if($save_comment)
-          $this->comment->toApplication($this->application);
-      }
+      // Save new cover letter if there is one
+      $this->comment->clear();
+      $this->comment->user_id = $this->auth_user->id;
 
       $this->comment->date = dbtime();
       $this->comment->body = $coverLetter;
 
       if( $save_comment )
+      {
+        $this->comment->toApplication($this->application);
         $this->comment->save();
+      }
 
       $ret = array('success' => true);
 
@@ -1344,22 +1345,22 @@ class Applications extends CI_Controller
           if(count($comments) > 0)
           {
             $this->comment->load($comments[0]);
+            $this->comment->deleted = 1;
+            $this->comment->save();
           }
-          else
-          {
-            $this->comment->clear();
-            $this->comment->user_id = $this->auth_user->id;
 
-            if($save_comment)
-              $this->comment->toApplication($this->application);
-          }
+          // Save new cover letter if there is one
+          $this->comment->clear();
+          $this->comment->user_id = $this->auth_user->id;
 
           $this->comment->date = dbtime();
           $this->comment->body = $coverLetter;
 
           if( $save_comment )
-            $this->application->saveCoverLetter($coverLetter);
+          {
+            $this->comment->toApplication($this->application);
             $this->comment->save();
+          }
         }
 
         // convert minutes into miliseconds
