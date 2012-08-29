@@ -4,7 +4,7 @@ var server = "chat.hiretheworld.com";
 var connected = false;
 var connectionFailed = false;
 var closing = false;
-var debug = false;
+var debug = true;
 
 var rooms = new Array();
 var msgCallbacks = new Array();
@@ -149,11 +149,16 @@ function XMPPSendComment(room, message)
         setTimeout( function() {
             XMPPSendComment(room, message);
         },100);
-        return;
+        return false;
+    }
+    else if(connectionFailed)
+    {
+        return false;
     }
 
     connection.muc.message(room+'@comments.'+server, null, message, null, "groupchat");
     $.modal.close();
+    return true;
 }
 
 
@@ -170,7 +175,7 @@ function XMPPSendCommentNotification(room, commentID)
         setTimeout( function() {
             XMPPSendCommentNotification(room, commentID);
         },100);
-        return;
+        return true;
     }
     else if(connectionFailed)
     {
@@ -189,6 +194,8 @@ function XMPPSendCommentNotification(room, commentID)
     msg.c("base_url", {xmlns: "com:hiretheworld:xmpp"}, $('#base_url').val());
     msg.c("new_comment", {xmlns: "com:hiretheworld:xmpp"}, commentID.toString());
     connection.send(msg);
+
+    return true;
 }
 
 function XMPPDeleteComment(room, commentID)
@@ -204,7 +211,7 @@ function XMPPDeleteComment(room, commentID)
         setTimeout( function() {
             XMPPSendCommentNotification(room, commentID);
         },100);
-        return;
+        return true;
     }
     else if(connectionFailed)
     {
@@ -224,6 +231,7 @@ function XMPPDeleteComment(room, commentID)
     msg.c("base_url", {xmlns: "com:hiretheworld:xmpp"}, $('#base_url').val());
     msg.c("delete", {xmlns: "com:hiretheworld:xmpp"}, commentID.toString());
     connection.send(msg);
+    return true;
 }
 
 function XMPPReadFile(field, fileTooLargeCallback)
