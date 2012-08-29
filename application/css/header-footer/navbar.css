@@ -122,9 +122,14 @@ ul.dropdown li.hover a.aTop {
 
 .navbar .right {
   position: relative;
-  top: 15px;
+  top: 12px;
   z-index: 95;
 }
+
+.navbar .right .buttons {
+  margin-top: 3px;
+}
+
 
 /* Divider in the left-hand menus*/
 .navbar .divider {
@@ -156,6 +161,9 @@ ul.dropdown li.hover a.aTop {
   font-size: 12px;
   -webkit-box-shadow: 1px 0px 2px  #e5e5e5;
   box-shadow: 1px -2px 2px #e5e5e5;
+}
+.mdd a {
+  font-size: 12px;
 }
 .mdd-top {
   border-bottom: 1px solid black;

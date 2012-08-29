@@ -141,13 +141,13 @@
                     <div class="span4">
                       <div class="row">
                         <div class="span4 design-example">
-                          <img src="<?=site_url('mkt/images/new-wrapper/').'canada-mining-finance-logo-design.png' ?>" />
-                          <div class="price-tag"><p class="price">$895</p><p class="type">Logo</p></div>
+                          <img src="<?=site_url('mkt/images/new-wrapper/').'united-states-investor-finance-logo-design.png' ?>" />
+                          <div class="price-tag"><p class="price">$265</p><p class="type">Logo</p></div>
                         </div>
                       </div>
                       <div class="row">
                         <div class="span3 user testimonial-1">
-                          <p><span class="name"><img src="https://s3.amazonaws.com/htw/avatars/thumbs/77.png" />Number-Eight-Design</span><br/><span class="country">United States</span></p>
+                          <p><span class="name"><img src="https://secure.gravatar.com/avatar/28186e1a76e6edaf5056221e1a607a01?s=120&d=mm" />OriQ</span><br/><span class="country">Indonesia</span></p>
                         </div>
                       </div>
                     </div>
