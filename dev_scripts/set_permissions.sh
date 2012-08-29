@@ -45,3 +45,7 @@ setPermissions "mkt/blog/wp-content/" "plugins themes upgrade uploads"
 
 # forum
 setPermissions "forum" "cache conf uploads"
+
+# openfire
+setPermissions "openfire" "lock logs run"
+
