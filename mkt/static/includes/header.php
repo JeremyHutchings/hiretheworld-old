@@ -43,39 +43,10 @@
       </div>
     </div>
     <div class="right signed-out">
-      <div class="menu">
-        <a href="/users/signup" id="signup">Sign Up</a>
+      <div class="buttons">
+        <a href="<?=site_url('users/login')?>" class="btn btn-large">Sign In</a>
+        <a href="<?=site_url('designtourney/projects/new')?>" class="btn btn-large btn-primary">Start a Contest</a>
       </div>
-      <? // if server is secure (a non blog page) ?>
-      <? if (isset($protocol) && ($protocol == 'http')) : ?>
-        <div class="menu">
-          <a href="/users/login" id="signup">Login</a>
-        </div>
-      <? else: ?>
-        <div id="div-login-dropdown" class="dropdown">
-          <b id="login">Login</b>
-          <div class="login-box">
-            <div id="login-fail"></div>
-            <form id="login-dropdown" action="<?= site_url('users/processLogin/true/true/') ?>" method="post" novalidate="novalidate">
-            <div>
-              <label for="drowpdown-user-name">Username:</label>
-              <input type="text" id="drowpdown-user-name" name="user_name" value="" class="login-input span-3" minlength="2" />
-              <input type="hidden" value="" name="login_action">
-            </div>
-            <div>
-              <label for="drowpdown-password">Password:</label>
-              <input type="password" id="drowpdown-password" name="password" value="" class="login-input span-3" minlength="2" />
-            </div>
-              <a href="#" class="action align-right small btn-login-dropdown" id="login-btn">Login</a>
-            </form>
-            <div class="nologin">
-              <a href="<?= site_url('users/fbLogin') ?>" class="fb-login">&nbsp;</a><br />
-              <a href="<?= site_url('users/forgot') ?>">Forgot Password?</a><br />
-              <a href="<?= site_url('users/signup') ?>">Don't have an account? Sign up now!</a>
-            </div>
-          </div>
-        </div>
-      <? endif ?>
     </div>
   </div>
 </div>

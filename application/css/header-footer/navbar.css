@@ -122,9 +122,8 @@ ul.dropdown li.hover a.aTop {
 
 .navbar .right {
   position: relative;
-  top: 11px;
+  top: 15px;
   z-index: 95;
-  padding-right:100px;
 }
 
 /* Divider in the left-hand menus*/
