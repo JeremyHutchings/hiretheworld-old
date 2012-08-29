@@ -378,7 +378,8 @@ $(function()
       });
     }
     else
-    {      
+    {
+      $('#ajax-loader').modal({close: false ,containerCss: { maxHeight: 50, maxWidth: 50}});      
       $(form.find('input[name="attachment[]"]')).each(function(index, element)
       {
         if($(element).val() != "")
@@ -427,7 +428,7 @@ $(function()
       $('div#error-box').html("");
       $(this).closest('div.fileinputs').append('<div id="file">'+
         '<span class = "freelancer-attachment icon-attachment span-3 last">'+
-          '<span class = "bold">Attachment</span> <span class="hint">(Max 50MB)</span>'+
+          '<span class = "bold">Attachment</span> <span class="hint">(Max 20MB)</span>'+
         '</span>'+
         '<input name = "attachment[]" type="file" class="file" />'+
       '</div>');
