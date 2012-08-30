@@ -88,7 +88,7 @@
       <? endfor ?>
     </div>
     <? $entry->load($rating_entry) ?>
-    <img src="<?= $entry->file()->thumb() ?>" />
+    <img src="<?= $entry->file()->link() ?>" />
     <div class="rating-entry-buttons">
       <?
         $data['assets']['share_ref'] = 'hot-or-not-page';
