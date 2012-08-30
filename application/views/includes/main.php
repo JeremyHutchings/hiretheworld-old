@@ -165,8 +165,8 @@
 <!-- Footer Ends -->
   <? endif ?>
 <!--- JavaScript -->
-  <? include('basic_javascript.php'); ?>
-  <? include('social-widgets/render.php'); ?>
+    <? include('basic_javascript.php'); ?>
+    <? include('social-widgets/render.php'); ?>
     <? // HTW JavaScript variables scope ?>
     <script type="text/javascript">
       var HTW = <?= (isset($this->jsData))?json_encode($this->jsData):"{}" ?>;
