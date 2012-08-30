@@ -5,6 +5,9 @@
   // pass through all mysqldump options; capture username, password,
   // and selected database
 
+  // options:
+  // - localgroup=xxx: override the $local_group variable
+
   // restrict access to cli invocation only
   // - when we are on a server, we have a REQUEST_URI
   if (isset($_SERVER['REQUEST_URI']))
@@ -14,8 +17,6 @@
 
   //////////////////////////////////////////////////////////////////////
 
-  $local_group = (isset($local_group)) ? $local_group : 'local';
-
   // script constants
   $script_path = dirname(realpath($argv[0]));
   $app_path = realpath("$script_path/../application");
@@ -23,19 +24,6 @@
 
   $MYSQL = '/usr/bin/mysql';
   $MYSQLDUMP = '/usr/bin/mysqldump';
-
-  // log into database
-  define('ENVIRONMENT', 'dummy');
-  define('BASEPATH', 'dummy');
-  require_once($configfile);
-
-  $db_creds_local = $db[$local_group];
-  $db_name_local = $db_creds_local['database'];
-
-  $username_local = $db_creds_local['username'];
-  $password_local = $db_creds_local['password'];
-
-  $hostname_local = $db_creds_local['hostname'];
 
   // parse command line for overrides
   // - recognize:
@@ -49,7 +37,11 @@
     {
       $value = trim($value);
 
-      if (preg_match('/^-(.*)$/', $value, $matches))
+      if (preg_match('/^localgroup=(.+)$/', $value, $matches))
+      {
+        $local_group = $matches[1];
+      }
+      elseif (preg_match('/^-(.*)$/', $value, $matches))
       {
         // process option
         $args[] = $value;
@@ -66,6 +58,21 @@
   }
 
   $args_str = join(' ', $args);
+
+  // log into database
+  $local_group = (isset($local_group)) ? $local_group : 'local';
+
+  define('ENVIRONMENT', 'dummy');
+  define('BASEPATH', 'dummy');
+  require_once($configfile);
+
+  $db_creds_local = $db[$local_group];
+  $db_name_local = $db_creds_local['database'];
+
+  $username_local = $db_creds_local['username'];
+  $password_local = $db_creds_local['password'];
+
+  $hostname_local = $db_creds_local['hostname'];
 
   // local mysql login
   $MYSQL_LOGIN = "-u'$username_local'";
