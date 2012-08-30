@@ -2409,6 +2409,35 @@ class Projects extends CI_Controller {
     $this->load->view('ajax-response', $data);
   }
 
+  public function exampleSlides($thumbs = false)
+  {
+    $this->project->read($this->input->post('project_id'));
+
+    if( $this->project->exists() )
+    {
+      $this->load->model('entry', 'entry', true);
+      $data['success'] = true;
+
+      $entries = $this->project->getUniqueEntries();
+
+      foreach($entries as $e)
+      {
+        $this->entry->load($e);
+        if( $thumbs )
+          $data['entries'][] = $this->entry->file()->thumb();
+        else
+          $data['entries'][] = $this->entry->file()->link();
+      }
+    }
+    else
+    {
+      $data['success'] = false;
+    }
+
+    $data['data'] = json_encode($data);
+    $this->load->view('ajax-response', $data);
+  }
+
   public function exampleContests( $type = 'all', $page_number = 1 )
   {
     $this->load->model('entry', 'entry', true);
@@ -2434,7 +2463,7 @@ class Projects extends CI_Controller {
     }
     $data['filter']=$filter;
 
-    $projPerPage = 20;
+    $projPerPage = 40;
 
     $config['per_page'] = 1;
     $config['uri_segment'] = 4;

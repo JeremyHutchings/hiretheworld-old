@@ -573,7 +573,7 @@ Email='.$this->auth_user->email_address;
     }
   }
 
-  public function designCount() 
+  public function designCount()
   {
     $data['count'] = $this->db->select('count(*) AS count', false)->get('dt_entries')->row()->count;
     $data['data'] = json_encode($data);
@@ -627,13 +627,13 @@ Email='.$this->auth_user->email_address;
 
       if($contest->status == Project::$_STATUS['Draft'] || $contest->status == Project::$_STATUS['Open'])
       {
-        redirect(createProjectURL($contest));   
+        redirect(createProjectURL($contest));
       }
       else
       {
         redirect('designtourney/projects/wrap-up/'.$contest->id);
       }
-      
+
     }
   }
 
@@ -656,7 +656,7 @@ Email='.$this->auth_user->email_address;
     }
   }
 
-  /** 
+  /**
    * Checks if a user exists then returns an a tag linking to the user's profile
    * If the user doesn't exists, we return the original input
    *
@@ -706,7 +706,7 @@ Email='.$this->auth_user->email_address;
         $data['html'] = entry_urls($entry, $this->dt_user);
       }
     }
-    
+
     $this->load->view('ajax-response', array('data' => json_encode($data)));
   }
 
@@ -729,26 +729,26 @@ Email='.$this->auth_user->email_address;
 
     $data['success'] = false;
 
-    if($this->systemproject->exists() && $freelancer->exists() && $this->auth_user->exists())
+    if($this->systemproject->exists() && ($freelancer->exists() || $freelancer_id == 0) && $this->auth_user->exists())
     {
       $this->comment->clear();
 
       $this->comment->project_id = $this->systemproject->project_id;
-      $this->comment->freelancer_id = $freelancer->id;
+      $this->comment->freelancer_id = (empty($freelancer_id)) ? null : $freelancer_id;
       $this->comment->user_id = $this->auth_user->id;
       $this->comment->body = $this->input->post('body');
-      
+
       if($this->comment->save())
       {
         $commentID = $this->comment->id;
-        
+
         $files = $this->input->post('attachment');
 
-        if(is_array($_FILES['attachment']['name']))
+        if(!empty($files) && !empty($_FILES['attachment']) && is_array($_FILES['attachment']['name']))
         {
           $ret = file::bulkUpload('attachment', $this->comment, 'cf');
         }
-        else
+        elseif(!empty($files) && !empty($_FILES['attachment']))
         {
           $ret = $this->file->upload('attachment', $this->comment, 'cf');
         }
@@ -757,7 +757,7 @@ Email='.$this->auth_user->email_address;
         $data['success'] = true;
       }
     }
-    
+
     $this->load->view('ajax-response', array('data' => json_encode($data)));
   }
 }
