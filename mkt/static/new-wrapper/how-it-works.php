@@ -12,7 +12,7 @@
   ?>
   <meta name="viewport" content="width=device-width">
 
-  <link rel="stylesheet/less" href="<?= site_url('application/css/mkt/home.less') ?>?vers=<?= $version ?>">
+  <link rel="stylesheet/less" href="<?= site_url('application/css/mkt/how-it-works.less') ?>?vers=<?= $version ?>">
   <script src="<?= site_url('application/scripts/less-1.3.0.min.js') ?>"></script>
 
   <!-- Use SimpLESS (Win/Linux/Mac) or LESS.app (Mac) to compile your .less files
@@ -27,13 +27,20 @@
 <!--[if lt IE 7]><p class=chromeframe>Your browser is <em>ancient!</em> <a href="http://browsehappy.com/">Upgrade to a different browser</a> or <a href="http://www.google.com/chromeframe/?redirect=true">install Google Chrome Frame</a> to experience this site.</p><![endif]-->
     <? include('mkt/static/new-wrapper/includes/header.php'); ?>
 
-    <div id="home">
+    <div id="how-it-works">
 
       <!-- Main hero unit for a primary marketing message or call to action -->
       <div class="chalkboard overlay-container">
         <div class="container overlay-container">
-          
+          <div id="home-hero" class="hero-unit">
+            <h1 class="span12">Start a Contest</h1>
+            <p class="span10 offset1">Our design contests crowdsource world-class designers to create great looking logos, websites and more! Got a project in mind? Let's get going!</p>
+            <div class="span5 right"><a href="<?=site_url('designtourney/projects/new')?>" class="btn btn-success btn-xlarge">Start a Design Contest</a><br/><b class="small-font">Don't worry, you'll love the results!</b>
+              <div class="guarantee"></div>
+            </div>
+          </div>
         </div>
+        <div class="bottom-overlay"><p>Freelancers from 132 Countries have completed over <strong class="underlined">55,087 designs</strong> for our contests.</p></div>
       </div>
 
     </div>
