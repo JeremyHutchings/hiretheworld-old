@@ -140,7 +140,7 @@ function XMPPSendComment(room, message)
             setTimeout( function() {
                     XMPPSendComment(room, message);
                 },100);
-            return;
+            return true;
         }
     }
 
@@ -149,7 +149,7 @@ function XMPPSendComment(room, message)
         setTimeout( function() {
             XMPPSendComment(room, message);
         },100);
-        return false;
+        return true;
     }
     else if(connectionFailed)
     {
