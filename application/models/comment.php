@@ -117,6 +117,7 @@ class Comment extends BaseModel
       'project_id' => $project_id,
       'freelancer_id' => $designer->id,
       'feedback' => 0,
+      'deleted' => 0,
     );
 
     if (empty($deleted))
