@@ -29,7 +29,7 @@ function receiveMessageHandler(message)
       return true;
     }
     var freelancer = matches[1].split("-");
-    
+
     project_id = freelancer[0];
 
     if(freelancer.length > 2)
@@ -45,21 +45,21 @@ function receiveMessageHandler(message)
     var body = $(message).find('body').text();
     commentID = $(message).find('commentID').text();
     var displayName = $(message).find('user_display_name').text();
-    
+
     var classes = new Array();
     var user_highlight_text = "";
-    
+
     if($(message).find('employer').length > 0)
     {
       classes.push("employer");
       user_highlight_text = "CONTEST HOLDER";
     }
-    
+
     if($(message).find('freelancer').length > 0)
     {
       classes.push("contractor");
-    } 
-    
+    }
+
     if($(message).find('admin').length > 0)
     {
       classes.push("admin");
@@ -72,7 +72,7 @@ function receiveMessageHandler(message)
       classes.push("owner");
       if($('.contest .comments').length == 0)
       {
-        displayName = 'You';  
+        displayName = 'You';
       }
       user_highlight_text = "YOU";
     }
@@ -86,7 +86,7 @@ function receiveMessageHandler(message)
       files.push('<a href="'+link+'" title="Download '+filename+'" id="comment-file" class="icon-download" target="_blank">Download '+filename+'</a>');
     });
 
-    var commentDiv = 
+    var commentDiv =
       '<div class="comment append-bottom" id="comment_'+commentID+'">'+
         '<div class="comment-avatar">'+
           '<a rel="author" href="'+base_url+'profile/'+user+'/">'+
@@ -102,12 +102,12 @@ function receiveMessageHandler(message)
             '</p>';
     if($('input#auth-is-admin').val() == '1' || user == $('input#username').val())
     {
-      commentDiv += 
+      commentDiv +=
             '<div class="span-2 right last">'+
               '<a class="icon-delete" href="#" title="delete">Delete</a>'+
             '</div>';
     }
-    commentDiv += 
+    commentDiv +=
           '</div>'+
           '<hr>'+
           '<div class="body"></div>'+
@@ -120,12 +120,12 @@ function receiveMessageHandler(message)
     commentBody.text(body.replace(/(\r\n|\n|\r)/gm,"<br />"));
     commentBody.html(commentBody.text());
 
-    var comments = $('input[name="freelancer_id"][value="'+freelancer+'"]').siblings('input[name="system_project_id"][value="'+project_id+'"]').parents('form.message-box').siblings('.comments');  
+    var comments = $('input[name="freelancer_id"][value="'+freelancer+'"]').siblings('input[name="system_project_id"][value="'+project_id+'"]').parents('form.message-box').siblings('.comments');
     if(comments.length != 0)
-    {    
+    {
       if(($('#current_sorter').length > 0 && $('#current_sorter').val() == 'desc') || $('.comments.wrapup').length > 0)
       {
-        commentDiv = $(commentDiv).prependTo(comments.find('.comment-thread')); 
+        commentDiv = $(commentDiv).prependTo(comments.find('.comment-thread'));
       }
       else
       {
@@ -140,8 +140,8 @@ function receiveMessageHandler(message)
       comments.find('.comment-thread').children('b').remove();
       comments.siblings('.message-box').slideDown();
 
-      // Only works in freelance      
-      try 
+      // Only works in freelance
+      try
       {
         comments.find('.comment-thread').scrollToEnd();
       }
@@ -318,7 +318,7 @@ function fileTooLarge(filename, filesize)
   alert("The file "+filename+" is larger than 20mb and wasn't uploaded.");
 }
 
-$(function() 
+$(function()
 {
   $('form[name="message-box"]').each(function(index, element)
   {
@@ -326,7 +326,7 @@ $(function()
   });
 
   var AJAXInProgress = false;
-  $('a.btn-submit').click(function(ev) 
+  $('a.btn-submit').click(function(ev)
   {
     ev.preventDefault();
 
@@ -346,23 +346,23 @@ $(function()
       return;
     }
 
-    if(uploadFile && typeof FileReader == "undefined")
+    if (true || (uploadFile && typeof FileReader == "undefined"))
     {
       // AJAXSubmit fallback
       if( AJAXInProgress ) return;
       AJAXInProgress = true;
 
       $('#ajax-loader').modal({close: false ,containerCss: { maxHeight: 50, maxWidth: 50}});
-      
+
       form.ajaxSubmit(
       {
         url: $('#base_url').val() + 'ajax/saveComment/',
         dataType: 'json',
-        success: function(data) 
+        success: function(data)
         {
           $.modal.close();
           AJAXInProgress = false;
-          
+
           if(data.success == true && data.commentID)
           {
             XMPPSendCommentNotification(getRoomID(form), data.commentID);
@@ -374,12 +374,12 @@ $(function()
         {
           $.modal.close();
           AJAXInProgress = false;
-        } 
+        }
       });
     }
     else
     {
-      $('#ajax-loader').modal({close: false ,containerCss: { maxHeight: 50, maxWidth: 50}});      
+      $('#ajax-loader').modal({close: false ,containerCss: { maxHeight: 50, maxWidth: 50}});
       $(form.find('input[name="attachment[]"]')).each(function(index, element)
       {
         if($(element).val() != "")
@@ -466,7 +466,7 @@ $(function()
       return;
     }
     var commentID = regex_matches[1];
-    
+
     var form = $(this).parents('.comments').siblings('form.message-box');
     XMPPDeleteComment(getRoomID(form), commentID);
   });
