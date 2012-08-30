@@ -8,7 +8,7 @@
 .navbar .menu,
 .navbar .dropdown,
 .navbar .home {
-  color: #FFFFFF;
+  color: #555555;
   display: inline-block;
   font: 14px Arial, Helvetica, sans-serif;
   vertical-align: middle;
@@ -27,18 +27,6 @@
   border: 1px solid transparent;
 }
 
-/* Flips images next to dropdowns based on hover state of dropdown */
-.navbar img.arrow-normal,
-.navbar .menu:hover img.arrow-invert,
-.navbar .menu.hover img.arrow-invert {
-  display: inline;
-}
-.navbar img.arrow-invert,
-.navbar .menu:hover img.arrow-normal,
-.navbar .menu.hover img.arrow-normal {
-  display: none;
-}
-
 /* Avoid showing text hover cursor on non-link dropdown menus */
 .navbar .dropdown b:hover {
   cursor: default;
@@ -52,29 +40,57 @@
   padding: 7px 4px 8px 0;
 }
 
+.navbar .menu:hover a,
+.navbar .menu.hover a {
+  color:#333;
+}
 /* Sets dropdown menu border and background for hover state. Hover state on parent element maintains hover state look for the navbar element while hovering in the dropdown list */
 .navbar .dropdown:hover b,
-.navbar .menu:hover a,
 .navbar .dropdown.hover b,
-.navbar .menu.hover a,
-.navbar .home:hover a  {
-  background: #494848;
-  color: #FFFFFF;
-  border: 1px solid #3a3130;
-  border-bottom: 1px solid #282727;
-  border-top: 1px solid #626161;
-  border-top-left-radius: 5px;
-  border-top-right-radius: 5px;
+.navbar .dropdown:hover li a,
+.navbar .dropdown.hover li a,
+.navbar .home:hover a,
+.navbar .dropdown.hover .user,
+.navbar .dropdown:hover .user  {
+  background: white;
+  color: #2f96ea;
+  border: 1px solid #c0c0c0;
+  border-bottom: none;
+  border-top: none;
+  border-top-left-radius: 4px;
+  border-top-right-radius: 4px;
   border-bottom-right-radius: 0;
   border-bottom-left-radius: 0;
-  -moz-border-radius: 5px 5px 0 0;
-  -webkit-border-top-left-radius: 5px;
-  -webkit-border-top-right-radius: 5px;
+  -moz-border-radius: 4px 4px 0 0;
+  -webkit-border-top-left-radius: 4px;
+  -webkit-border-top-right-radius: 4px;
   -webkit-border-bottom-right-radius: 0;
   -webkit-border-bottom-left-radius: 0;
 }
 .navbar .home:hover a {
   border-radius: 5px;
+}
+
+.navbar .dropdown:hover b,
+.navbar .dropdown.hover b,
+.navbar .dropdown.hover .user,
+.navbar .dropdown:hover .user {
+  border: 1px solid #c0c0c0;
+  border-bottom: 1px solid transparent;
+  -webkit-box-shadow: 1px 0px 2px  #e5e5e5;
+  box-shadow: 1px -2px 2px #e5e5e5;
+}
+
+.navbar .dropdown .user,
+.navbar .dropdown .user {
+  background: url('/mkt/images/new-wrapper/Nav/Arrow_noclick.png') 90% 45% no-repeat;
+  padding-right:25px;
+}
+
+.navbar .dropdown.hover .user,
+.navbar .dropdown:hover .user {
+  background: white url('/mkt/images/new-wrapper/Nav_hover/Arrow_click.png') 90% 45% no-repeat;
+  padding-right:25px;
 }
 
 
@@ -103,27 +119,26 @@
 
 /* Hover state for login dropdown menu and signup link */
 .navbar .dropdown:hover b#login,
-.navbar .dropdown.hover b#login,
-.navbar a#signup:hover {
-  background: #fcfcfc;
+.navbar .dropdown.hover b#login {
+  background: white;
   text-shadow: -1px 1px 2px #fff;
   border-color: #c5c5c5;
-  border-radius: 5px;
-  -moz-border-radius: 5px;
-  -webkit-border-radius: 5px;
+  border-radius: 4px;
+  -moz-border-radius: 4px;
+  -webkit-border-radius: 4px;
   color: #000;
 }
 
 /* Gives login box a border to transition to box */
 .navbar .signed-out .dropdown:hover b#login,
 .navbar .signed-out .dropdown.hover b#login {
-  border-top-left-radius: 5px;
-  border-top-right-radius: 5px;
+  border-top-left-radius: 4px;
+  border-top-right-radius: 4px;
   border-bottom-right-radius: 0;
   border-bottom-left-radius: 0;
-  -moz-border-radius: 5px 5px 0 0;
-  -webkit-border-top-left-radius: 5px;
-  -webkit-border-top-right-radius: 5px;
+  -moz-border-radius: 4px 4px 0 0;
+  -webkit-border-top-left-radius: 4px;
+  -webkit-border-top-right-radius: 4px;
   -webkit-border-bottom-right-radius: 0;
   -webkit-border-bottom-left-radius: 0;
   border-bottom: none;
