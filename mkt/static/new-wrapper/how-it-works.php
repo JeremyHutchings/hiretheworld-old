@@ -33,15 +33,16 @@
       <!-- Main hero unit for a primary marketing message or call to action -->
       <div class="chalkboard overlay-container">
         <div class="container overlay-container">
-          <div id="home-hero" class="hero-unit">
-            <h1 class="span12">Start a Contest</h1>
-            <p class="span10 offset1">Our design contests crowdsource world-class designers to create great looking logos, websites and more! Got a project in mind? Let's get going!</p>
-            <div class="span5 right"><a href="<?=site_url('designtourney/projects/new')?>" class="btn btn-success btn-xlarge">Start a Design Contest</a><br/><b class="small-font">Don't worry, you'll love the results!</b>
-              <div class="guarantee"></div>
+          <div class="hero-unit">
+            <h1>Start a Contest &amp; Get 100+ Designs</h1>
+            <p>Our global design community will start showing you concepts that'll know your socks off!</p>
+            <div class="process">
+              <img src="<?=site_url('mkt/images/new-wrapper/process.png') ?>"/>
             </div>
+            <div class="guarantee"></div>
           </div>
         </div>
-        <div class="bottom-overlay"><p>Freelancers from 132 Countries have completed over <strong class="underlined">55,087 designs</strong> for our contests.</p></div>
+        <div class="bottom-overlay"><p><a href="<?=site_url('designtourney/projects/new')?>" class="btn btn-success btn-xlarge">Get Started Now</a></p></div>
       </div>
 
       <? include('mkt/static/new-wrapper/includes/i-will-know.php'); ?>
