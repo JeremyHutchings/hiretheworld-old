@@ -13,6 +13,7 @@
   <meta name="viewport" content="width=device-width">
 
   <link rel="stylesheet/less" href="<?= site_url('application/css/mkt/how-it-works.less') ?>?vers=<?= $version ?>">
+  <link rel="stylesheet/less" href="<?= site_url('application/css/mkt/how-it-works-jared.less') ?>?vers=<?= $version ?>">
   <script src="<?= site_url('application/scripts/less-1.3.0.min.js') ?>"></script>
 
   <!-- Use SimpLESS (Win/Linux/Mac) or LESS.app (Mac) to compile your .less files
@@ -43,6 +44,8 @@
         </div>
         <div class="bottom-overlay"><p><a href="<?=site_url('designtourney/projects/new')?>" class="btn btn-success btn-xlarge">Get Started Now</a></p></div>
       </div>
+
+      <? include('mkt/static/new-wrapper/includes/i-will-know.php'); ?>
 
     </div>
 
