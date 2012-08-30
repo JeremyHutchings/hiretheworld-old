@@ -51,7 +51,7 @@
         </ul>
       </div>
       <div id="copyright" class="span-24 last footer-mid-bottom">
-        <span class="span-6">&copy; COPYWRITE 2012 HIRETHEWORLD.COM</span>
+        <span class="span-6">&copy; COPYRIGHT 2012 HIRETHEWORLD.COM</span>
         <span class="span-4"><a href="http://www.vanmade.ca/" taget="_blank">Proudly made in Vancouver</a></span>
         <span class="span-3 right"><a href="http://hiretheworld.zendesk.com/entries/20691726-what-is-hiretheworld-s-privacy-policy" target="_blank">Privacy Policy</a></span>
       </div>
