@@ -368,7 +368,7 @@ class Comment extends BaseModel
   {
     $ci = &get_instance();
 
-    switch (get_class($source))
+    switch ($source->getClass())
     {
       case 'ProjectWinner' :
         $project_id = $source->project()->project_get_project_id();
@@ -415,7 +415,7 @@ class Comment extends BaseModel
    */
   private function toFeedbackHelper($source)
   {
-    switch (get_class($source))
+    switch ($source->getClass())
     {
       case 'ProjectWinner' :
         $this->project_id = $source->project()->project_get_project_id();
