@@ -26,8 +26,7 @@ function receiveMessageHandler(message)
     }
 
     var from = $(message).attr('from');
-    var regex = RegExp("([-\\d]+)@[^\\/]+\\/(.*?)(-[\\da-f]{8})?$", "");
-    var matches = regex.exec(from);
+    var matches =/([-\d]+)@[^\/]+\/(.*)-[0-9a-f]{8}$/.exec(from);
     if(matches.length == 0)
     {
       return true;

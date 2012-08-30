@@ -5,7 +5,7 @@ var connected = false;
 var connectionFailed = false;
 var closing = false;
 var initMUC = true;
-var debug = true;
+var debug = false;
 
 var rooms = new Array();
 var msgCallbacks = new Array();
@@ -329,7 +329,6 @@ $(function()
 
   // Use blank password since we will authenticate using the session ID
   connection.connect($('#username').val()+"@"+server, "", onConnect);
-  initMUC = true;
 
   if(debug)
   {
