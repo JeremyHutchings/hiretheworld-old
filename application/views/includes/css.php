@@ -17,7 +17,9 @@
         'HTW/qtip.css',
         'HTW/inputs.css',
         'HTW/message-counter.css',
-        'HTW/social-widgets.css'
+        'HTW/social-widgets.css',
+        'mkt/type/proximanova.css',
+        'HTW/bootstrap-buttons.css'
       );
       if( ENVIRONMENT == 'testing' || ENVIRONMENT == 'production' || ENVIRONMENT == 'development' )
       {

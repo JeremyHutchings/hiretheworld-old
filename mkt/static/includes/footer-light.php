@@ -10,18 +10,15 @@
         </div>
       <? endif ?>
         <span class="span-7 logo">
-          <a href="<?= site_url('') ?>" class="logo"><img class="logo" src="<?= site_url('mkt/images/logo-footer.png') ?>" alt="htw-logo"/></a>
+          <a href="<?= site_url('') ?>" class="logo"><img class="logo" src="<?= site_url('mkt/images/new-wrapper/logo-gray.png') ?>" alt="htw-logo"/></a>
         </span>
       </div>
     </div>
   </div>
   <div class="footer-bottom-bg">
     <div class="container" style="position: relative;">
-      <div class="span-6 mkt-text">
-        <p>Currently active in <? include('mkt/static/includes/credibility_numbers/countries.txt') ?> countries, HiretheWorld is an award winning, online resource that connects a network of thousands of creative professionals with employers on a global scale.</p>
-      </div>
-      <div id="copyright" class="span-16 last footer-mid-htwinfo" style="padding-top: 2em;">
-        <span class="span-12">&copy; Copyright 2012 HiretheWorld</span>
+      <div id="copyright" class="span-24 last footer-mid-bottom" style="padding-top: 2em;">
+        <span class="span-21">&copy; Copyright 2012 HiretheWorld</span>
         <a style="display: inline;" href="http://hiretheworld.zendesk.com/entries/20691726-what-is-hiretheworld-s-privacy-policy" target="_blank">Privacy Policy</a> |
         <a style="display: inline;" href="http://hiretheworld.zendesk.com/" target="_blank">Help</a>
       </div>

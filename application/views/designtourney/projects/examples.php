@@ -1,14 +1,13 @@
 <div id="page-header-wrapper">
   <div class="page-header container">
-    <h1>Design Contests Gallery</h1>
-    <h2>The easiest &amp; most affordable way to buy custom graphic design</h2>
+    <h1>Design Contest Gallery</h1>
     <div class="header-cta left span-24">
       <ol class="steps left">
         <li>Tell us what you need designed</li>
         <li>Get 50 - 200+ designs created in a few days</li>
         <li>Choose the design you love or your money back</li>
       </ol>
-      <a class="action medium right header-start-btn" href="<?= site_url('designtourney/projects/new/') ?>">Start a Design Contest</a>
+      <a class="btn btn-success btn-xlarge right header-start-btn" href="<?= site_url('designtourney/projects/new/') ?>">Start a Design Contest</a>
     </div>
     <?= form_hidden('selected_filters', json_encode($filters)) ?>
     <select class="filters span-4 htw">
