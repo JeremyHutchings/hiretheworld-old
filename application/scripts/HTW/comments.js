@@ -369,11 +369,17 @@ $(function()
             form.find('textarea[name="body"]').val('');
             form.find('img.delete-icon').parent().remove();
           }
+
+          // temporary force page request until we figure out the session problem
+          window.location.reload();
         },
         error: function()
         {
           $.modal.close();
           AJAXInProgress = false;
+
+          // temporary force page request until we figure out the session problem
+          window.location.reload();
         }
       });
     }
