@@ -9,8 +9,12 @@ cp index.default.php index.php
 cp application/config/config.default.php application/config/config.php
 cp application/config/database.default.php application/config/database.php
 
-git submodule init
-git submodule update
+git clone ssh://git@hiretheworld.repositoryhosting.com/hiretheworld/openfire.git
+cp openfire/conf/openfire.xml.default openfire/conf/openfire.xml
+
+cd mkt
+git clone ssh://git@hiretheworld.repositoryhosting.com/hiretheworld/htw-blog.git blog
+cd ..
 
 php list_app_paths.php > app_paths.php
 
