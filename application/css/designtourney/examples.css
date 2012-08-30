@@ -1,12 +1,13 @@
 body
 {
-  background: #F8F9FB;
+  background: #F8F9FB !important;
 }
 
 #designs
 {
   margin-top: 50px;
   margin-left: 20px;
+  background: #F8F9FB;
 }
 
 #page-header-wrapper
@@ -19,7 +20,10 @@ body
 .page-header
 {
   position: relative;
+  background: url('/application/images/design_gallery_arrow.png') no-repeat;
+  background-position: 805px 50px;
 }
+
 .page-header h1
 {
   color: #433f3e;
@@ -54,6 +58,7 @@ body
 #page-social
 {
   float: right;
+  margin-right: 40px;
 }
 
 .design
@@ -89,7 +94,6 @@ body
 
 .design .thumbs
 {
-  float: none;
   margin: 10px auto;
 }
 
@@ -98,7 +102,6 @@ body
   width: 250px;
   display: inline-block;
   position: relative;
-
 }
 
 .design .cycle-nav
@@ -128,15 +131,6 @@ body
   color: #0978BE;
 }
 
-.design .project-thumbs,
-.design .cycles
-{
-  box-shadow: 0 0 10px rgba(0,0,0,0.1);
-  -moz-box-shadow: 0 0 10px rgba(0,0,0,0.1);
-  -webkit-box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
-  border: 1px solid #CCC;
-}
-
 .runner-up-ribbon
 {
   background: url("/application/images/projects/runner-up.png") no-repeat;
@@ -144,8 +138,8 @@ body
   height: 77px;
   position: absolute;
   top: -6px;
-  right: -8px;
-  z-index: 20;
+  right: -32px;
+  z-index: 201;
 }
 
 .winner-ribbon
@@ -156,7 +150,7 @@ body
   position: absolute;
   top: -6px;
   right: -8px;
-  z-index: 20;
+  z-index: 201;
 }
 
 .project-name
@@ -179,12 +173,12 @@ body
   width: 100%;
   padding: 0;
   text-align: center;
+  margin-bottom: 10px;
 }
 
 .project-stats .left
 {
-  display: inline-block;
-  margin-left: 25px;
+  margin-left: 20px;
 }
 
 .project-stats .views,
@@ -284,6 +278,11 @@ body
   border: 1px solid #cdcdcd;
 }
 
+.select-value
+{
+  margin-top: 2px;
+}
+
 .item-val
 {
   display: none;
@@ -327,7 +326,7 @@ body
 }
 
 #expanded #examples {
-  background: #000;
+  background: #F8F9FB;
   position: relative;
   overflow:hidden;
   width:600px;
@@ -371,7 +370,7 @@ body
   color: #687681;
   font-family: "ProximaNovaRegular";
   line-height: 20px;
-  z-index: 60;
+  z-index: 200;
 }
 .price-tag p {
   -webkit-transform: rotate(5deg);

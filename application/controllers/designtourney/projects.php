@@ -2457,7 +2457,7 @@ class Projects extends CI_Controller {
     }
     $data['filter']=$filter;
 
-    $projPerPage = 20;
+    $projPerPage = 10;
 
     $config['per_page'] = 1;
     $config['uri_segment'] = 4;

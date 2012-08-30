@@ -3,7 +3,7 @@
     <h1>Design Contest Gallery</h1>
     <h2>Check Out Projects Completed by Our Global Community</h2>
     <?= form_hidden('selected_filters', json_encode($filters)) ?>
-    <select class="filters span-4 htw">
+    <select class="filters span-5 htw">
       <option value="all">All Designs</option>
       <option value="logo">Logo Design</option>
       <option value="webpage">Web Page Design</option>
