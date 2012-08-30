@@ -1,4 +1,5 @@
 <div class="navbar navbar-static-top">
+  <input type="hidden" id="base_url" value="<?=HTW?>" />
   <div class="navbar-inner">
     <div class="container">
       <!-- Be sure to leave the brand out there if you want it shown -->

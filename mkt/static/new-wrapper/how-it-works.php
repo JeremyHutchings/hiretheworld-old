@@ -13,7 +13,6 @@
   <meta name="viewport" content="width=device-width">
 
   <link rel="stylesheet/less" href="<?= site_url('application/css/mkt/how-it-works.less') ?>?vers=<?= $version ?>">
-  <link rel="stylesheet/less" href="<?= site_url('application/css/mkt/how-it-works-jared.less') ?>?vers=<?= $version ?>">
   <script src="<?= site_url('application/scripts/less-1.3.0.min.js') ?>"></script>
 
   <!-- Use SimpLESS (Win/Linux/Mac) or LESS.app (Mac) to compile your .less files
@@ -85,6 +84,9 @@
 
 <script src="<?= site_url('application/scripts/bootstrap/bootstrap.min.js') ?>"></script>
 <script src="<?= site_url('application/scripts/mkt/common.js') ?>"></script>
+<script src="<?= site_url('application/scripts/jquery/jquery.flip.min.js') ?>"></script>
+<script src="<?= site_url('application/scripts/mkt/counter.js') ?>"></script>
+<script src="<?= site_url('application/scripts/mkt/how-it-works.js') ?>"></script>
 
 <div id="fb-root"></div>
 <script>(function(d, s, id) {
