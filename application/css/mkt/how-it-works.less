@@ -3,23 +3,27 @@
 #how-it-works {
 
   .chalkboard {
-    background: url('/mkt/images/new-wrapper/how-it-works.jpg') bottom center;
+    background: url('/mkt/images/new-wrapper/blackboard.jpg') bottom center;
     min-height: 700px;
     .hero-unit {
       p { font-weight: bold; }
       background-color: transparent;
       color: white;
       text-align: center;
-      padding-bottom: 25px;
+      padding-bottom: 0;
     }
     .process {
       color: @white;
       text-align: center;
       h2 { color: @white; }
-      img { height:190px; }
-      margin-bottom:80px;
+      .step-1, .step-2, .step-3 { h2 { padding-top:300px; } }
+      .step-1 { width:383px; background: url('/mkt/images/new-wrapper/step-1.png') top left no-repeat; }
+      .step-2 { width:380px; background: url('/mkt/images/new-wrapper/step-2.png') center right no-repeat; }
+      .step-3 { width:370px; background: url('/mkt/images/new-wrapper/step-3.png') top left no-repeat; }
+      img { margin-top: 20%; }
+      margin-bottom:150px;
     }
-    .guarantee { bottom: -90px; right: 20%; }
+    .guarantee { bottom:0; right: 20%; }
   }
 
 
