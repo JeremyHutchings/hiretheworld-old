@@ -1,6 +1,6 @@
 @import "../style.less";
 
-#how-it-works { 
+#how-it-works {
 
   .chalkboard {
     background: url('/mkt/images/new-wrapper/how-it-works.jpg') bottom center;
@@ -23,9 +23,47 @@
   }
 
 
-  //JAREDS STUFFFFF
-  
-	@import "how-it-works-jared.less";
+  //JAREDS STUFF
+
+	.redfrog
+  {
+    background-image: url('/mkt/images/new-wrapper/how-it-works/mid-bg.png');
+    min-height: 880px;
+
+    h1
+    {
+      text-align: center;
+      margin:70px 0 20px;
+      font-size: round(@baseFontSize * 3);
+      font-weight: bold;
+    }
+
+    p.sub-heading
+    {
+      text-align: center;
+      font-weight: bold;
+      font-size: round(@baseFontSize * 1.3);
+      line-height: 1.3;
+      margin-bottom: 50px;
+    }
+
+    .redfrog-splash
+    {
+      background: url('/mkt/images/new-wrapper/how-it-works/redfrog-splash.png') top center no-repeat;
+      min-height: 358px;
+      margin-bottom: 40px;
+    }
+
+    .mb-guarantee
+    {
+      min-height: 204px;
+      width: 204px;
+      margin-left: 30px;
+      background: url('/mkt/images/new-wrapper/how-it-works/money-back-guarantee.png') top center no-repeat;
+    }
+  }
+
+  // END JAREDS STUFF
 }
 
 @import "../bootstrap/responsive.less";
