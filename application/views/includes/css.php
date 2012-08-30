@@ -31,9 +31,23 @@
       }
       else
       {
+        $ci = &get_instance();
+        $ci->load->library('lessc', 'lessc');
+
         $style_sheets = array_merge($base_styles, $assets['style_sheets']);
         foreach( $style_sheets as $sheet )
-          echo '<link rel="stylesheet" type="text/css" href="'.site_url('application/css/'.$sheet).'" media="all" />';
+        {
+          if( end(explode('.', $sheet)) == 'less' )
+          {
+            $new_name = str_replace('.less', '.css', $sheet);
+            $ci->lessc->compileFile(APPPATH . 'css/'. $sheet, APPPATH . 'css/' . $new_name);
+            echo '<link rel="stylesheet" type="text/css" href="'.site_url('application/css/'.$new_name).'" media="all" />';
+          }
+          else
+          {
+            echo '<link rel="stylesheet" type="text/css" href="'.site_url('application/css/'.$sheet).'" media="all" />';
+          }
+        }
 
         // echo '<link rel="stylesheet" type="text/css" href="'.site_url('application/css/HTW/print.css').'" media="print" />';
       }

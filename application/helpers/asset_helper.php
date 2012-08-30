@@ -776,7 +776,7 @@ function get_assets($path)
       $assets['scripts'] = array('users/register.js');
       break;
     case 'users/login':
-      $assets['style_sheets'] = array('home/login-registration.css', 'home/help.css');
+      $assets['style_sheets'] = array('home/test.less', 'home/login-registration.css', 'home/help.css');
       $assets['scripts'] = array('users/login.js');
       break;
     case 'users/forgot':
