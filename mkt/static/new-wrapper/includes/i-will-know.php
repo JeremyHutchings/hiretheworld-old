@@ -92,7 +92,31 @@
         </div>
 
         <div class="row"><hr /></div>
-        <div class="row">Woo</div>
+        <div class="row">
+          <h2>FAQs</h2>
+          <div class="span10 offset1">
+            <div class="row">
+              <div class="span5">
+                <h3>General Questions</h3>
+                  <a href="#">What is HiretheWorld?</a>
+                  <a href="#">What can I do without signing up?</a>
+                  <a href="#">How do you sign up as a Designer or Employer?</a>
+                  <a href="#">I didn't get an activation email. What gives?</a>
+                  <a href="#">How do I change my email and password?</a>
+                <h3>Help for Employers</h3>
+                  <a href="#">Why should you use Hiretheworld for your design needs?</a>
+                  <a href="#">What types of design projects can you post?</a>
+                  <a href="#">Can you post a project in multiple categories?</a>
+                  <a href="#">I don't see the category I need for my project.</a>
+                  <a href="#">Why are web design projects design only (uncoded)?</a>
+              </div>
+              <div class="span5">
+                <h3>Payment Questions</h3>
+                  <a href="#">What payment methods can I use?</a>
+              </div>
+            </div>
+          </div>
+        </div>
       </div>
     </div>
   </div>
