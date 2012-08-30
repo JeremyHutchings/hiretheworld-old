@@ -22,7 +22,7 @@
         'HTW/bootstrap-buttons.css'
       );
 
-      if( true ||  ENVIRONMENT == 'testing' || ENVIRONMENT == 'production' || ENVIRONMENT == 'development' )
+      if( ENVIRONMENT == 'testing' || ENVIRONMENT == 'production' || ENVIRONMENT == 'development' )
       {
         $ci = &get_instance();
         $ci->load->library('lessc', 'lessc');
@@ -58,8 +58,6 @@
             echo '<link rel="stylesheet" type="text/css" href="'.site_url('application/css/'.$sheet).'" media="all" />';
           }
         }
-
-        // echo '<link rel="stylesheet" type="text/css" href="'.site_url('application/css/HTW/print.css').'" media="print" />';
       }
     ?>
     <!--[if IE 7]>
