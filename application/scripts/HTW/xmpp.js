@@ -67,7 +67,6 @@ function onConnect(status)
     if(!closing)
     {
       connection.connect($('#username').val()+"@hiretheworld.com", "", onConnect);
-      initMUC = true;
     }
   }
   else if (status == Strophe.Status.CONNECTED)
@@ -80,13 +79,16 @@ function onConnect(status)
     connected = true;
     connectionFailed = false;
 
-    if(initMUC)
+    connection.muc.init(connection);
+    for(i = 0; i < rooms.length; i++)
     {
-      initMUC = false;
-      connection.muc.init(connection);
-      for(i = 0; i < rooms.length; i++)
+      if(initMUC)
       {
         connection.muc.join(rooms[i]+'@comments.'+server, $('#username').val(), msgCallbacks[i], presenceCallbacks[i]);
+      }
+      else
+      {
+       connection.muc.join(rooms[i]+'@comments.'+server, $('#username').val()); 
       }
     }
 
@@ -94,6 +96,7 @@ function onConnect(status)
     pingInterval = setInterval(function() {
       roomPing();
     }, 60000);
+    initMUC = false;
   }
 }
 
