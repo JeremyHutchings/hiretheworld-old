@@ -4,6 +4,7 @@ var server = "chat.hiretheworld.com";
 var connected = false;
 var connectionFailed = false;
 var closing = false;
+var initMUC = true;
 var debug = true;
 
 var rooms = new Array();
@@ -66,6 +67,7 @@ function onConnect(status)
         if(!closing)
         {
             connection.connect($('#username').val()+"@hiretheworld.com", "", onConnect);
+            initMUC = true;
         }
     }
     else if (status == Strophe.Status.CONNECTED) 
@@ -75,13 +77,17 @@ function onConnect(status)
 		  console.log('Strophe is connected.');
         }
 
-        connection.muc.init(connection);
         connected = true;
         connectionFailed = false;
 
-        for(i = 0; i < rooms.length; i++)
+        if(initMUC)
         {
-            connection.muc.join(rooms[i]+'@comments.'+server, $('#username').val(), msgCallbacks[i], presenceCallbacks[i]);
+            initMUC = false;
+            connection.muc.init(connection);
+            for(i = 0; i < rooms.length; i++)
+            {
+                connection.muc.join(rooms[i]+'@comments.'+server, $('#username').val(), msgCallbacks[i], presenceCallbacks[i]);
+            }
         }
 
         clearTimeout(pingInterval);
@@ -313,6 +319,7 @@ $(function()
 
     // Use blank password since we will authenticate using the session ID
 	connection.connect($('#username').val()+"@hiretheworld.com", "", onConnect);
+    initMUC = true;
 
     if(debug)
     {
