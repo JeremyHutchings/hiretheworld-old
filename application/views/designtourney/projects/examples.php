@@ -1,14 +1,7 @@
 <div id="page-header-wrapper">
   <div class="page-header container">
     <h1>Design Contest Gallery</h1>
-    <div class="header-cta left span-24">
-      <ol class="steps left">
-        <li>Tell us what you need designed</li>
-        <li>Get 50 - 200+ designs created in a few days</li>
-        <li>Choose the design you love or your money back</li>
-      </ol>
-      <a class="btn btn-success btn-xlarge right header-start-btn" href="<?= site_url('designtourney/projects/new/') ?>">Start a Design Contest</a>
-    </div>
+    <h2>Check Out Projects Completed by Our Global Community</h2>
     <?= form_hidden('selected_filters', json_encode($filters)) ?>
     <select class="filters span-4 htw">
       <option value="all">All Designs</option>
@@ -92,18 +85,19 @@
           <b>Description: </b><br />
           <?= $project->public_description ?>
         </div>
-        <div class="project-stats">
-          <div class="left">
-            <span class="short"><?= $cost ?> <?= $project_type ?></span>
-            <span class="extended hidden"><a class="title-view" href="#"><?= $project_type ?> design contest: <?= $numEntries ?> custom designs / <?= $project->designersCount() ?> designers / <?= $project->length ?> days - Only <?= money($cost, true) ?></a></span>
-          </div>
-          <div class="right clearfix views-loves">
-            <a class="views" href="<?= createProjectURL($project) ?>">
-              <?= form_hidden('project_global_id', $project_global_id) ?>
-              <span class="count"><?= $view_count ?></span>
-            </a>
-            <a class="loves <?= $loved ? 'loved' : '' ?> love-btn" href="<?= site_url('designtourney/projects/love/'. $project_global_id . '/' . $loved)  ?>"><?= $love_count ?></a>
-          </div>
+
+        <div class="price-tag"><p class="price"><?= $cost ?></p><p class="type"><?= $project_type ?></p></div>
+      </div>
+      <div class="project-stats">
+        <div class="left">
+          <span class="extended hidden"><a class="title-view" href="#"><?= $project_type ?> design contest: <?= $numEntries ?> custom designs / <?= $project->designersCount() ?> designers / <?= $project->length ?> days - Only <?= money($cost, true) ?></a></span>
+        </div>
+        <div class="left clearfix views-loves">
+          <a class="views" href="<?= createProjectURL($project) ?>">
+            <?= form_hidden('project_global_id', $project_global_id) ?>
+            <span class="count"><?= $view_count ?></span>
+          </a>
+          <a class="loves <?= $loved ? 'loved' : '' ?> love-btn" href="<?= site_url('designtourney/projects/love/'. $project_global_id . '/' . $loved)  ?>"><?= $love_count ?></a>
         </div>
       </div>
     </div>

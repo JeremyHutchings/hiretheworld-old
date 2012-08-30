@@ -1,12 +1,12 @@
-/*.design-wrapper
+body
 {
-  overflow: hidden;
+  background: #F8F9FB;
 }
-*/
 
 #designs
 {
   margin-top: 50px;
+  margin-left: 20px;
 }
 
 #page-header-wrapper
@@ -23,47 +23,26 @@
 .page-header h1
 {
   color: #433f3e;
-  font-weight: bold;
-  font-size: 80px;
-  margin-top: 0;
+  font-size: 50px;
+  font-family: 'ProximaNovaRegular';
+  text-align: center;
+  margin: 0;
 }
 
 .page-header h2
 {
-  background: #fff;
-  font-style: italic;
   font-weight: normal;
   width: auto;
-  text-align: left;
-  position: absolute;
-  font-size: 18px;
-  top: 0;
+  text-align: center;
+  font-size: 23px;
   padding: 0 5px;
-  left: 0;
-  margin-left: 220px;
-  margin-top: 72px;
-  letter-spacing: 2px;
-}
-
-.page-header .header-cta
-{
-  margin-bottom: 20px;
-}
-.page-header .steps
-{
-  margin-left: 220px;
-  font-weight: bold;
-  font-size: 14px;
-}
-
-.page-header .header-start-btn
-{
-  margin-top: 10px;
+  margin: 0;
+  font-family: 'ProximaNovaSemibold';
+  color: #687681;
 }
 
 .page-header select
 {
-  margin-top: -50px;
   border: 1px solid #ccc;
   border-radius: 0;
   padding: 5px 5px;
@@ -80,15 +59,17 @@
 .design
 {
   margin: 10px;
-  background: #eee;
+  background: #fff;
   float: left;
-  width: 250px;
-  box-shadow: 0 0 10px rgba(0,0,0,0.1);
-  -moz-box-shadow: 0 0 10px rgba(0,0,0,0.1);
-  -webkit-box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
-  border: 1px solid #CCC;
+  width: 300px;
+  box-shadow: 1px 1px 5px rgba(0,0,0,0.1);
+  -moz-box-shadow: 1px 1px 5px rgba(0,0,0,0.1);
+  -webkit-box-shadow: 1px 1px 5px rgba(0,0,0,0.1);
+  border: 1px solid #DCDCDC;
+  border-radius: 10px 10px 10px 10px;
   text-align: center;
   cursor: pointer;
+  position: relative;
 }
 
 .view-btn
@@ -109,6 +90,7 @@
 .design .thumbs
 {
   float: none;
+  margin: 10px auto;
 }
 
 .design .design-cycle
@@ -116,7 +98,7 @@
   width: 250px;
   display: inline-block;
   position: relative;
-  float: right;
+
 }
 
 .design .cycle-nav
@@ -191,19 +173,18 @@
 .project-stats
 {
   float: left;
+  clear: both;
   font-size: 120%;
   font-weight: bold;
-  border-top: 1px solid #ccc;
   width: 100%;
-  padding: 7px 0 2px 0;
-  background: #fff;
+  padding: 0;
   text-align: center;
 }
 
 .project-stats .left
 {
-  padding-left:5px;
   display: inline-block;
+  margin-left: 25px;
 }
 
 .project-stats .views,
@@ -377,4 +358,39 @@
 
 #expanded a {
   text-decoration: underline;
+}
+
+.price-tag {
+  position: absolute;
+  bottom: -30px;
+  right: -10px;
+  width: 101px;
+  height: 48px;
+  padding-top: 10px;
+  background: url('/mkt/images/new-wrapper/price-tag.png') no-repeat;
+  color: #687681;
+  font-family: "ProximaNovaRegular";
+  line-height: 20px;
+  z-index: 60;
+}
+.price-tag p {
+  -webkit-transform: rotate(5deg);
+  -moz-transform: rotate(5deg);
+  -ms-transform: rotate(5deg);
+  -o-transform: rotate(5deg);
+  transform: rotate(5deg);
+  -webkit-transform: rotate(5deg);
+  -moz-transform: rotate(5deg);
+  -ms-transform: rotate(5deg);
+  -o-transform: rotate(5deg);
+  transform: rotate(5deg);
+  margin-bottom: 2px;
+  text-align: center;
+}
+.price-tag p.price {
+  font-weight: bold;
+  font-size: 20.8px;
+}
+.price-tag p.type {
+  font-size: 14px;
 }

@@ -525,7 +525,7 @@ function setupMasonry()
     {
       itemSelector: '.design-wrapper',
       columnWidth:  5,
-      isAnimated: true
+      isAnimated: false
     });
   });
 }
