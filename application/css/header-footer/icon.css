@@ -41,6 +41,7 @@
   background: #fcfcfc;
   color: #000;
   border: 1px solid #c5c5c5;
+  border-bottom: 1px solid transparent;
   border-top-left-radius: 5px;
   border-top-right-radius: 5px;
   border-bottom-right-radius: 0;

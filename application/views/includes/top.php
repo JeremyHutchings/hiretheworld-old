@@ -28,8 +28,8 @@
   <div class="navbar">
     <div class="container">
       <div class="nav">
-        <div class="logo span-4">
-          <a href="<?= site_url('') ?>" title="Dashboard" class="dashboard-link"><? if( empty( $og_img ) ): ?><img itemprop="image" class="logo" src="<?= site_url('application/images/logo-header.png') ?>" alt="Hire the World" /><? else : ?><img class="logo" src="<?= site_url('application/images/logo-header.png') ?>" alt="Hire the World" /><? endif ?></a>
+        <div class="logo span-5">
+          <a href="<?= site_url('') ?>" title="Dashboard" class="dashboard-link"><? if( empty( $og_img ) ): ?><img itemprop="image" class="logo" src="<?= site_url('mkt/images/new-wrapper/logo.png') ?>" alt="Hire the World" /><? else : ?><img class="logo" src="<?= site_url('mkt/images/new-wrapper/logo.png') ?>" alt="Hire the World" /><? endif ?></a>
           <? if( empty($og_title) ) : ?>
           <meta itemprop="name" content="HiretheWorld" />
           <? else : ?>
@@ -43,7 +43,7 @@
           <? endif ?>
         </div>
         <div class="menu dropdown">
-          <b>Get Started <img class="nav-arrow arrow-normal" src="<?= site_url('application/images/navigation/nav-arrow-down-grey.png') ?>"/><img class="nav-arrow arrow-invert" src="<?= site_url('application/images/navigation/nav-arrow-down-white.png') ?>"/></b>
+          <b>Get Started</b>
           <ul class="list">
             <li class="first-element"><a href="<?= site_url('designtourney/projects/new/') ?>">Start a Design Contest</a></li>
             <li><a href="<?= site_url('how-it-works/contests-employers') ?>">How Contests Work</a></li>
@@ -53,7 +53,7 @@
           </ul>
         </div>
         <div class="menu dropdown">
-          <b>Our Work <img class="nav-arrow arrow-normal" src="<?= site_url('application/images/navigation/nav-arrow-down-grey.png') ?>"/><img class="nav-arrow arrow-invert" src="<?= site_url('application/images/navigation/nav-arrow-down-white.png') ?>"/></b>
+          <b>Our Work</b>
           <ul class="list">
             <li class="first-element"><a href="<?= site_url('graphic-design/examples/all') ?>">Design Gallery</a></li>
             <li><a href="<?= site_url('browse/projects/DESIGN') ?>">Open Contests</a></li>
@@ -63,14 +63,14 @@
           </ul>
         </div>
         <div class="menu dropdown">
-          <b>Earn Money <img class="nav-arrow arrow-normal" src="<?= site_url('application/images/navigation/nav-arrow-down-grey.png') ?>"/><img class="nav-arrow arrow-invert" src="<?= site_url('application/images/navigation/nav-arrow-down-white.png') ?>"/></b>
+          <b>Earn Money</b>
           <ul class="list">
             <li class="first-element"><a href="<?= site_url('browse/projects/OPEN') ?>">Find Design Work</a></li>
             <li class="last-element"><a href="<?= site_url('referrals/affiliate-program') ?>">Affiliate Program</a></li>
           </ul>
         </div>
         <div class="menu dropdown">
-          <b>Help <img class="nav-arrow arrow-normal" src="<?= site_url('application/images/navigation/nav-arrow-down-grey.png') ?>"/><img class="nav-arrow arrow-invert" src="<?= site_url('application/images/navigation/nav-arrow-down-white.png') ?>"/></b>
+          <b>Help</b>
           <ul class="list">
             <li class="first-element"><a href="<?= site_url('contests-vs-freelance') ?>">Looking for Designers?</a></li>
             <li><a href="<?= site_url('browse/projects/OPEN') ?>">Looking for Work?</a></li>
@@ -84,16 +84,25 @@
         </div>
       </div>
       <div class="right">
+        <div class="icon dropdown notifications" id="notifications">
+          <a id="navNotifications" href="<?= site_url('notifications/') ?>">
+            <div id="countUnreadNotifications" class="messageCount hidden"><?= $this->auth_user->newNotifications() ?></div>
+            <img class="nav-icon normal" src="<?= site_url('mkt/images/new-wrapper/Notification.png') ?>" alt="Notifications" />
+            <img class="nav-icon invert" src="<?= site_url('mkt/images/new-wrapper/Notification.png') ?>" alt="Notifications" />
+          </a>
+          <div id="notificationsDropdown" class="hide"></div>
+        </div>
         <div class="menu dropdown">
-          <a href="<?= site_url('profile/'.$this->auth_user->_uri->user_name.'/') ?>"><?= $this->auth_user->_html->user_name ?> <img class="nav-arrow arrow-normal" src="<?= site_url('application/images/navigation/nav-arrow-down-grey.png') ?>"/><img class="nav-arrow arrow-invert" src="<?= site_url('application/images/navigation/nav-arrow-down-white.png') ?>"/></a>
+          <a href="<?= site_url('profile/'.$this->auth_user->_uri->user_name.'/') ?>" class="user first-element"><?= $this->auth_user->_html->user_name ?></a>
           <ul class="list">
-            <li class="first-element"><a href="<?= site_url('/home/dashboard') ?>">Dashboard</a></li>
-            <li><a href="<?= site_url('profile/'.$this->auth_user->_uri->user_name.'/') ?>">Profile</a></li>
-            <li><a href="<?= site_url('settings/') ?>">Settings</a></li>
-            <li class="last-element"><a href="<?= site_url('users/logout/') ?>">Logout</a></li>
+            <li class="first-element icon-dashboard"><a href="<?= site_url('/home/dashboard') ?>">Dashboard</a></li>
+            <li class="icon-profile"><a href="<?= site_url('profile/'.$this->auth_user->_uri->user_name.'/') ?>">Profile</a></li>
+            <li class="icon-balance"><a href="<?= site_url('financials/') ?>">Account Balance</a></li>
+            <li class="icon-settings"><a href="<?= site_url('settings/') ?>">Settings</a></li>
+            <li class="last-element icon-logout"><a href="<?= site_url('users/logout/') ?>">Logout</a></li>
           </ul>
         </div>
-        <div class="menu home">
+<!--         <div class="menu home">
           <a href="/">
             <img itemprop="image" class="home dashboard-link" src="<?= site_url('application/images/navigation/home.png') ?>" alt="home">
           </a>
@@ -111,15 +120,7 @@
           <a id="navMessages" href="<?= site_url('messages/') ?>"><img class="nav-icon normal" src="<?= site_url('application/images/navigation/navigation-messages.png') ?>" alt="Messages (<?= $this->auth_user->newMessages() ?>)" /><img class="nav-icon invert" src="<?= site_url('application/images/navigation/navigation-messages-active.png') ?>" alt="Messages (<?= $this->auth_user->newMessages() ?>)" />
           </a>
           <div id="messagesDropdown" class="hide"></div>
-        </div>
-        <div class="icon dropdown notifications" id="notifications">
-          <a id="navNotifications" href="<?= site_url('notifications/') ?>">
-            <div id="countUnreadNotifications" class="messageCount hidden"><?= $this->auth_user->newNotifications() ?></div>
-            <img class="nav-icon normal" src="<?= site_url('application/images/navigation/navigation-notifications.png') ?>" alt="Notifications" />
-            <img class="nav-icon invert" src="<?= site_url('application/images/navigation/navigation-notifications-active.png') ?>" alt="Notifications" />
-          </a>
-          <div id="notificationsDropdown" class="hide"></div>
-        </div>
+        </div> -->
       </div>
       <!--[if IE 7]>
       <a href="#">

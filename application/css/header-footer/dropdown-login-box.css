@@ -15,12 +15,13 @@
   right: 0;
   padding: 8px 15px 12px 6px;
   margin: 0px;
-  border: 1px solid #c5c5c5;
-  border-top: 0;
+  border: 1px solid #c0c0c0;
   border-radius: 5px 0 5px 5px;
   -moz-border-radius: 5px 0 5px 5px;
   -webkit-border-radius: 5px 0 5px 5px;
-  z-index: 15010;
+  -webkit-box-shadow: 1px 0px 2px  #e5e5e5;
+  box-shadow: 1px -2px 2px #e5e5e5;
+  z-index: -1;
 }
 
 /* Shows login box when hovering over navbar element */
