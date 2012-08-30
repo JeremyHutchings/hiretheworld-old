@@ -102,10 +102,7 @@ function applyFilters() {
   $("#ajax-loader").show();
   $("#designs").css({opacity:0});
   $("#designs").load(b + a + " #designs", function() {
-    $(".design").each(function() {
-      var a = $(this).children("a");
-      Math.random() >= 0.5 && (!a.hasClass("cycle-link") && !a.hasClass("cta") && !a.hasClass("love-btn")) && expandDesign($(this))
-    });
+    expandRandom();
     $("#designs").imagesLoaded(function() {
       $("#designs").animate({opacity:1});
       $("#designs").masonry("reload");

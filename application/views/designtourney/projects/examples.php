@@ -103,4 +103,3 @@
     </div>
   <? endforeach ?>
 </div>
-<? //$this->htw_debug->profile() ?>
