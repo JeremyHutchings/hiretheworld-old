@@ -53,6 +53,11 @@ class Ajax extends CI_Controller {
       $this->auth_user->save();
     }
 
+    if((ENVIRONMENT == 'production' && $this->input->server('HTTPS')) || (ENVIRONMENT != 'production'))
+    {
+      $data->sessionID = $this->session->userdata('session_id');  
+    }
+
     // simple enough not to load a view
     echo json_encode($data);
   }
