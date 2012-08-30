@@ -21,13 +21,23 @@
         'mkt/type/proximanova.css',
         'HTW/bootstrap-buttons.css'
       );
-      if( ENVIRONMENT == 'testing' || ENVIRONMENT == 'production' || ENVIRONMENT == 'development' )
+
+      if( true ||  ENVIRONMENT == 'testing' || ENVIRONMENT == 'production' || ENVIRONMENT == 'development' )
       {
+        $ci = &get_instance();
+        $ci->load->library('lessc', 'lessc');
+
+        $ci->lessc->setFormatter("compressed");
+
+        $version = $this->config->item('version');
+
         $style_sheets = array_merge($assets['style_sheets'],$base_styles);
+
         foreach( $style_sheets as $sheet )
-          $this->carabiner->css( site_url('application/css/'.$sheet.'?vers='.$this->config->item('version'),true),'all' );
-        //$this->carabiner->css( site_url('application/css/print.css?vers='.$this->config->item('version'),true),'print' );
-        $this->carabiner->display('css');
+        {
+          $ci->lessc->addFile($sheet);
+        }
+        echo '<link rel="stylesheet" type="text/css" href="'.site_url($ci->lessc->compileAll(true, $version)).'" media="all" />';
       }
       else
       {
