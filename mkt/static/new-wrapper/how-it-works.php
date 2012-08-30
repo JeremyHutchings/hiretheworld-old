@@ -38,33 +38,26 @@
             <p>Our global design community will start showing you concepts that'll know your socks off!</p>
           </div>
             <div class="row">
-              <div class="process span11 offset1">
+              <div class="process span12">
                 <div class="row">
-                  <div class="span3">
-                    <img src="<?=site_url('mkt/images/new-wrapper/step-1.png') ?>"/>
+                  <div class="pull-left step-1">
+                    <img src="<?=site_url('mkt/images/new-wrapper/step-1-arrow.png') ?>" class="pull-right" />
                     <h2>Fill in the Brief</h2>
                     <p>Quickly tell us what you want.<br/>You'll be done in 3 minutes!</p>
                   </div>
-                  <div class="pull-left">
-                    <img src="<?=site_url('mkt/images/new-wrapper/step-1-arrow.png') ?>"/>
-                  </div>
-                  <div class="span3">
-                    <img src="<?=site_url('mkt/images/new-wrapper/step-2.png') ?>"/>
+                  <div class="pull-left step-2">
+                    <img src="<?=site_url('mkt/images/new-wrapper/step-2-arrow.png') ?>" class="pull-right" />
                     <h2>Get 100+ Designs</h2>
                     <p>Designers working around the world<br/>and around the clock to get you concepts!</p>
                   </div>
-                  <div class="pull-left">
-                    <img src="<?=site_url('mkt/images/new-wrapper/step-2-arrow.png') ?>"/>
-                  </div>
-                  <div class="span3">
-                    <img src="<?=site_url('mkt/images/new-wrapper/step-3.png') ?>"/>
+                  <div class="pull-left step-3">
                     <h2>Choose The Best</h2>
                     <p>Pick the best designs without any risk.<br/>You'll always find a winner from our entries.</p>
                   </div>
                 </div>
               </div>
+              <div class="guarantee"></div>
             </div>
-            <div class="guarantee"></div>
         </div>
         <div class="bottom-overlay"><p><a href="<?=site_url('designtourney/projects/new')?>" class="btn btn-success btn-xlarge">Get Started Now</a></p></div>
       </div>
