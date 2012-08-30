@@ -96,9 +96,7 @@
     </div>
 
     <? if( !$entry->project()->winnersSelected() or $this->auth_user->isAdministrator() ): ?>
-      <div class="discussion-div span-24 last">
-        <?= $entry_discussion ?>
-      </div>
+      <?= $this->load->view('designtourney/projects/entry_discussion') ?>
     <? else: ?>
       <h3 class="align-center center">Want a unique <?= $name ?> design like this one?</h3>
       <div class="span-18 prepend-2 center last">

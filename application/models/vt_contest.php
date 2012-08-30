@@ -1488,11 +1488,6 @@ class VT_Contest extends BaseProject
     $ci->db->where('user_id', $user->id);
   }
 
-  function setWatcher( $user )
-  {
-    return null;
-  }
-
   public function validIdentifier($identifier, $id)
   {
     $ci = &get_instance();

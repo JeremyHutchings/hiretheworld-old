@@ -124,6 +124,7 @@ class Assignment extends BaseProject
     $this->_project_type = 101; // arbitrary number
     $this->_project_field_status = '';
     $this->_project_field_deleted = '';
+    $this->_project_field_freelancer_id = 'provider_id';
     $this->_project_field_name = '';
   }
 
@@ -316,17 +317,6 @@ class Assignment extends BaseProject
   {
     return $this->getRelatedModel('fr_user', 'provider_id');
   }
-
-  /**
-   * See superclass documentation.
-   *
-   * @return int
-   */
-  public function project_get_subcategory_id()
-  {
-    return $this->job()->category_id;
-  }
-
 
   /**
    * returns an instance of the user model object for the assignment's owner
@@ -1359,8 +1349,7 @@ class Assignment extends BaseProject
     $rating->score = rating::average(false, $user_id, null, $assignment);
 
     // extracting the comment string from the comment object
-    $rating->comment = Comment::feedbackComments($source_id, config_item('sites')->freelance, $user_type);
-    $rating->comment = (is_object($rating->comment)) ? $rating->comment->body : null;
+    $rating->comment = $this->feedbackComments($user_type);
 
     return array($rating);
   }
@@ -1417,80 +1406,52 @@ class Assignment extends BaseProject
   }
 
   /**
-   * returns feedback comments of a particular source
+   * returns feedback comments
    *
-   * @param string $table
+   * $user_type may be eitehr 'client' or 'provider'.
+   *
+   * @param string
    * @return string
    */
-  protected function feedbackComments($table)
+  public function feedbackComments($user_type)
   {
-    $ci = &get_instance();
-
-    $index = '_'.$table.'_'.$this->id;
+    $index = "_{$user_type}_{$this->id}";
     if( !isset($this->_custom_vars[$index]) )
     {
-      $res = $ci->db
-        ->from($table)
-        ->join('comments', $table.'.comment_id=comments.id')
-        ->where('source_id = '.$this->id)
-        ->where('site = '.config_item('sites')->freelance)
-        ->get()->row();
+      $ci = &get_instance();
+      $ci->load->model_only('Comment');
 
-      if (is_object($res))
-      {
-        $this->$index = $res->body;
-      }
-      else
-      {
-        $this->$index = '';
-      }
-      $this->_custom_vars[$index] = true;
+      $res = Comment::feedbackComments($this, $user_type);
+      $this->_custom_vars[$index] = (is_object($res)) ? $res->body : '';
     }
-    return $this->$index;
+
+    return $this->_custom_vars[$index];
   }
 
   /**
-   * returns feedback comments for the provider
+   * returns feedback comments for the user
    *
-   * @return string
-   */
-  public function feedbackCommentsProvider()
-  {
-    return $this->feedbackComments('provider_comments');
-  }
-
-  /**
-   * returns feedback comments for the client
-   *
-   * @return string
-   */
-  public function feedbackCommentsClient()
-  {
-    return $this->feedbackComments('client_comments');
-  }
-
-  /**
-   * returns feedback comments for the user, who is a provider or client, of a
-   * particular source
+   * $user maybe be either a client or provider.
    *
    * @param object $user
    * @return string
    */
   public function comments($user)
   {
-    $ret = '';
     $user_id = self::checkId($user);
-    if( !$user_id ) return $ret;
-
-    if( $user_id == $this->provider_id )
+    if (empty($user_id))
     {
-      $ret = $this->feedbackComments('provider_comments');
+      return '';
+    }
+    elseif ($user_id == $this->provider_id)
+    {
+      return $this->feedbackComments('provider');
     }
     else
     {
-      $ret = $this->feedbackComments('client_comments');
+      return $this->feedbackComments('client');
     }
-    return $ret;
+
   }
 
   /**
@@ -1539,6 +1500,17 @@ class Assignment extends BaseProject
   /****************************************************************
    * BaseProject FUNCTIONALITY
    ****************************************************************/
+
+  /**
+   * See superclass documentation.
+   *
+   * @return int
+   */
+  public function project_get_subcategory_id()
+  {
+    return $this->job()->category_id;
+  }
+
   /**
    * See superclass documentation.
    *
@@ -1577,6 +1549,16 @@ class Assignment extends BaseProject
   public function project_get_owner_id()
   {
     return $this->owner()->id;
+  }
+
+  /**
+   * See superclass documentation.
+   *
+   * @return  int
+   */
+  public function project_get_parent_id()
+  {
+    return $this->job()->project_get_project_id();
   }
 
   /**
@@ -1624,7 +1606,8 @@ class Assignment extends BaseProject
   }
 
   /****************************************************************
-    BACK-END VALIDATION */
+   * BACK-END VALIDATION
+   ****************************************************************/
   public function validateChild()
   {
     $valid = true;

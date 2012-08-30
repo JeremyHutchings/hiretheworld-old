@@ -119,89 +119,56 @@ class ProjectWinner extends BaseModel
   }
 
   /**
-   * Returns the designtourney feedback comments from $table.
+   * returns feedback comments
    *
-   * @param string $table : Indicates which table to access (provider comments or client comments)
+   * $user_type may be eitehr 'client' or 'provider'.
    *
-   * @return array : stdClass (provider_comments JOIN comments | client_comments JOIN comments)
+   * @param string
+   * @return string
    */
-  protected function feedbackComments($table)
+  public function feedbackComments($user_type)
   {
-    $ci = &get_instance();
-
-    $index = '_'.$table.'_'.$this->id;
+    $index = "_{$user_type}_{$this->id}";
     if( !isset($this->_custom_vars[$index]) )
     {
-      $this->$index = '';
-      $res = $ci->db->select('id')->from('dt_projects_winners')->where( array('entry_id'=>$this->id, 'project_id'=>$this->project_id) )->get()->row();
+      $ci = &get_instance();
+      $ci->load->model_only('Comment');
 
-      if (is_object($res))
-      {
-        $winner_code = $res->id;
-      }
-      else
-      {
-        $winner_code = 0;
-      }
-
-      if ($winner_code)
-      {
-        $res = $ci->db
-          ->from($table)
-          ->join('comments', $table.'.comment_id=comments.id')
-          ->where('source_id = '.$this->id)
-          ->where('site = 2')
-          ->get()->row();
-        if (is_object($res)) $this->$index = $res->body;
-      }
-      $this->_custom_vars[$index] = true;
+      $res = Comment::feedbackComments($this, $user_type);
+      $this->_custom_vars[$index] = (is_object($res)) ? $res->body : '';
     }
-    return $this->$index;
+
+    return $this->_custom_vars[$index];
   }
 
   /**
-   * Get designtourney feedback comments for providers.
+   * returns feedback comments for the user
    *
-   * @return array : stdClass (provider_comments JOIN comments)
-   */
-  public function feedbackCommentsProvider()
-  {
-    return $this->feedbackComments('provider_comments');
-  }
-
-  /**
-   * Get designtourney feedback comments for clients.
+   * $user maybe be either a client or provider.
    *
-   * @return array : stdClass (client_comments JOIN comments)
-   */
-  public function feedbackCommentsClient()
-  {
-    return $this->feedbackComments('client_comments');
-  }
-
-  /**
-   * Returns the designtourney feedback comments for $user.
-   *
-   * @param user object $user
-   *
-   * @return array : stdClass (provider_comments JOIN comments | client_comments JOIN comments)
+   * @param object $user
+   * @return string
    */
   public function comments($user)
   {
-    if (!$user->owns($this->project()))
+    $user_id = self::checkId($user);
+    if (empty($user_id))
     {
-      return $this->feedbackComments('provider_comments');
+      return '';
+    }
+    elseif (!$user->owns($this->project()))
+    {
+      return $this->feedbackComments('provider');
     }
     else
     {
-      return $this->feedbackComments('client_comments');
+      return $this->feedbackComments('client');
     }
+
   }
 
   public function paid()
   {
-    $ci = &get_instance();
-
     $index = '_project_winner_paid'.$this->id;
     if( !isset($this->_custom_vars[$index]) )
     {
@@ -221,12 +188,11 @@ class ProjectWinner extends BaseModel
    */
   public function fileUploaded()
   {
-    $ci = &get_instance();
-
     if( !$this->exists() ) return false;
 
     if( !isset($this->_custom_vars['_fileUploaded']) )
     {
+      $ci = &get_instance();
       $result = $ci->db->select('COUNT(*) cnt')->from('files')->where( array('files.type' => 6, 'files.source_id' => $this->id) )->get()->row()->cnt;
       $this->_custom_vars['_fileUploaded'] = true;
       $this->_fileUploaded = $result > 0;

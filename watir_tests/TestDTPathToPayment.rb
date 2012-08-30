@@ -556,7 +556,7 @@ class TestDTPathToPayment < Test::Unit::TestCase
 
     browse_to_register
     register_form_fill_hansolo
-    assert_equal 'hansolo', $b.link(:xpath, "//div[@id='header']/div[1]/div/div[2]/div[1]/a").text
+    assert_equal 'hansolo', $b.div(:id, "header").link(:class, 'user').text
     browse_to_logout
 
     browse_to_new_project

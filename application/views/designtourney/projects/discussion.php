@@ -15,87 +15,28 @@
           Show <?= form_dropdown('comment_sorter',array("desc"=>"newest first","asc"=>"oldest first","ph"=>"only contest holder")) ?>
         </div>
       </div>
-      <div class="span-24">
-        <form id="formcomment-form" action="<?= site_url('designtourney/project/add/comment') ?>" method="post">
-          <?= form_textarea('body', '', 'class="span-23 chat box"') ?>
-          <?= form_hidden('project_id',$project->id) ?>
-          <?= form_hidden('user_id',$this->auth_user->id) ?>
-        <div id="discussion_rules" class="span-20">
-          <? if( $this->auth_user->owns($project) ): ?>
-            <p>This is a public discussion with all of the designers in your contest. If you would like to speak privately with a designer, or about a specific design, click on an entry to find a private chat box.</p>
-          <? else: ?>
-            <p>This discussion is to communicate professionally and positively with the contest owner and other designers. Any disputes or complaints should be sent to HiretheWorld staff through <a href="http://hiretheworld.zendesk.com/anonymous_requests/new"
-            title="Help Center" target="_blank">Help Center</a> or through support@hiretheworld.com.</p>
-          <? endif ?>
-        </div>
-        <div class="prepend-small span-3 align-right prepend-top append-bottom last">
-          <a class="btn-post-comment action" href="#">Submit</a>
-        </div>
-        </form>
-      </div>
     <? endif ?>
-    <div class="span-24 comments">
-      <? foreach($comments as $comment): ?>
-        <? $deleted = ($comment->deleted) ? 'deleted' : '' ?>
-        <? $comment = $commentObject->load($comment) ?>
-        <? if ($comment->author()->owns($project, true)): ?>
-          <div class="span-24 comment owner">
-        <? else: ?>
-          <div class="span-24 comment">
-        <? endif ?>
-          <div class="comment-avatar">
-            <a rel="author" href="<?= profileLink($comment->author()) ?>"><img src="<?= $comment->author()->avatar(35) ?>" alt="Avatar of <?= $comment->author()->_html->user_name ?>" /></a>
-            <? $badge = $comment->author()->getBadge('htw-approved'); ?>
-            <? if( $badge ): ?>
-              <img src="<?= $badge->small_url(); ?>" class="badge">
-              <div class="help-content hidden"><?= $badge->_html->description ?></div>
+      <div class="span-24 contest">
+        <? if( $this->auth_user->loggedIn() ): ?>
+          <div id="discussion_rules" class="span-20">
+            <? if( $this->auth_user->owns($project) ): ?>
+              <p>This is a public discussion with all of the designers in your contest. If you would like to speak privately with a designer, or about a specific design, click on an entry to find a private chat box.</p>
+            <? else: ?>
+              <p>This discussion is to communicate professionally and positively with the contest owner and other designers. Any disputes or complaints should be sent to HiretheWorld staff through <a href="http://hiretheworld.zendesk.com/anonymous_requests/new"
+              title="Help Center" target="_blank">Help Center</a> or through support@hiretheworld.com.</p>
             <? endif ?>
           </div>
-          <div class="span-21 last box <?= $deleted ?> <?= ($comment->user_id == $project->owner_id)? 'owner': '' ?>">
-            <div class="span-19" id="comment-header">
-              <? $profile = 'profile' ?>
-              <? $label= '' ?>
-              <? $highlight = '' ?>
-              <? $label_text = '' ?>
-              <? if ($comment->author()->owns($project, true)): ?>
-                <? $label = 'holder-label' ?>
-                <? $highlight = 'holder-highlight' ?>
-                <? $label_text = 'CONTEST HOLDER' ?>
-              <? endif ?>
-              <? if ($comment->author()->isAdministrator()): ?>
-                <? $label = 'admin-label' ?>
-                <? $highlight = 'admin-highlight' ?>
-                <? $label_text = 'ADMIN' ?>
-              <? endif ?>
-              <? if ($this->auth_user->owns($comment, true)): ?>
-                <? $label = 'commenter-label' ?>
-                <? $highlight = 'commenter-highlight' ?>
-                <? $label_text = 'YOU' ?>
-              <? endif ?>
-
-              <a  rel="author" href="<?= profileLink($comment->author()) ?>" class="<?= $highlight ?>"><?= $comment->author()->_html->user_name ?></a>
-              <? if ($label_text != ''): ?>
-                <span id="<?= $label ?>"><?= $label_text ?></span>
-              <? endif ?>
-              <p class="comment-time"><?= dateTime($comment->date)?></p>
-            </div>
-            <? if($this->auth_user->owns($comment) && ($deleted == '')): ?>
-              <div class="span-2 last">
-              <a href="<?= site_url('designtourney/comments/delete/'.$comment->id) ?>" class="icon-delete delete-comment" title="delete">Delete</a>
-              </div>
-            <? endif ?>
-            <hr />
-            <div class="span-21">
-              <? $entry_numbers = $comment->entry_numbers(); ?>
-              <? $entries = $project->getEntryByNumber($entry_numbers); ?>
-              <? $usernames = $comment->usernames(); ?>
-              <? $users = htw_user::getValidUsers($usernames); ?>
-              <?= nl2br(username_urls(entry_urls(auto_link($comment->_html->body,'url',true), $entries), $users)) ?>
-            </div>
+          <?= $this->load->view('comments/form', array(
+            'system_project_id' => $project->project_get_project_id(),
+            'employer_id' => $project->owner_id
+          )); ?>
+        <? endif ?>
+        <div class="comments">
+          <div class="comment-thread">
+            <?= $this->load->view('comments/list'); ?>
           </div>
         </div>
-      <? endforeach ?>
-    </div>
+      </div>
   </div>
 </div>
 <? endif ?>

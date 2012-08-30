@@ -37,10 +37,6 @@
   height: 532px;
 }
 
-.application-form .interview {
-  height: 400px; /*+95*/
-}
-
 .application-form .interview.full {
   height: 576px;
 }
@@ -66,7 +62,6 @@
 }
 
 .application-form .message-box {
-  display: block;
   float: left;
   padding: 10px 7px 10px 7px;
 }

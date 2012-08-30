@@ -1487,28 +1487,35 @@ class Job extends BaseProject
    */
   public function comments($isAdmin = false)
   {
-    $ci = &get_instance();
-
-    if( !isset($this->_custom_vars['_comments']) )
+    $index = '_comments_' . $this->id;
+    if (!isset($this->_custom_vars[$index]))
     {
-      $conditions = array('fr_job_comments.job_id'=>$this->id, 'comments.thread_id' => null);
+      $project_id = $this->project_get_project_id();
+
+      $ci = &get_instance();
+      $ci->db
+        ->from('comments')
+        ->where('thread_id', null)
+        ->where('project_id', $project_id)
+        ->where('freelancer_id', null)
+        ->where('feedback', 0)
+        ->order_by('date', 'desc');
+
       if (!$isAdmin)
       {
-        $conditions['comments.deleted'] = 0;
+        $ci->db->where('deleted', 0);
       }
 
-      $this->_comments = $ci->db->select('comments.*, fr_job_comments.anonymous')->from('comments')->join('fr_job_comments', 'fr_job_comments.comment_id=comments.id')->where($conditions)->order_by('comments.date', 'desc')->get()->result();
-      $this->_custom_vars['_comments'] = true;
+      $this->_custom_vars[$index] = $this->db->get()->result();
     }
-    return $this->_comments;
-  }
 
+    return $this->_custom_vars[$index];
+  }
 
   public function isCommentAnonymous($comment_id)
   {
     $ci = &get_instance();
-
-    return $ci->db->select('anonymous')->where( array('job_id' => $this->id, 'comment_id'=> $comment_id) )->get('fr_job_comments')->row()->anonymous;
+    return $ci->db->select('anonymous')->where('id', $comment_id)->get('comments')->row()->anonymous;
   }
 
   /**
@@ -1517,15 +1524,26 @@ class Job extends BaseProject
    */
   public function numberOfQuestions()
   {
-    $ci = &get_instance();
-
     // make sure we don't count non-approved anonymous comments
     // make sure we don't count owner's posts as "questions"
-    $ci->load->model_temp('comment', true);
-    $ci->db->where(array('fr_job_comments.anonymous !='=> Comment::$_ANONYMOUS_COMMENT_STATUS['in_moderation'], 'comments.user_id !=' => $this->owner()->id ));
-    $count = count($this->comments());
-    $ci->db->reset_query();
-    return $count;
+
+    $ci = &get_instance();
+    $ci->load->model_only('comment');
+
+    $project_id = $this->project_get_project_id();
+    $owner_id = $this->owner()->id;
+
+    $ci->db
+      ->from('comments')
+      ->where('thread_id', null)
+      ->where('project_id', $project_id)
+      ->where('freelancer_id', null)
+      ->where('feedback', 0)
+      ->where('deleted', 0)
+      ->where('anonymous !=', Comment::$_ANONYMOUS_COMMENT_STATUS['in_moderation'])
+      ->where('user_id !=', $owner_id);
+
+    return $ci->db->count_all_results();
   }
 
   public function has( $code )

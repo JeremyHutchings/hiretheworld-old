@@ -335,114 +335,14 @@ $(function(){
     });
   });
 
-  $('a.btn-submit').click(function(ev){
-    ev.preventDefault();
-
-    var form = $(this).parents('form#message-box');
-    var loader = form.parent().find('#ajax-loader-local');
-    var msgs = form.parent().find('div.interview');
-    var errorBox = form.parent().find('div#error-box');
-    var bid_increment = $('input[name="bid-increment"]');
-
-    if( $('input[name="bid"]').val() != null )
-      $('input[name="bid"]').val($('input[name="bid"]').val().replace(/,| /g, ''));
-    if( $('input[name="upfront_percent"]').val() == '')
-      if( $('input[name="bid"]').val().replace(/ /g, '') != '' )
-        $('input[name="upfront_percent"]').val( Math.ceil(100 * Number($('input[name="view-upfront-payment"]').val()) / Number($('input[name="bid"]').val())).toFixed(0) );
-      else
-        $('input[name="upfront_percent"]').val( Math.ceil(100 * $('input[name="upfront_payment"]').val()/$('input[name="view-bid"]').val()) );
-    var messageBoxValidator = messageBoxValidation();
-    if(messageBoxValidator.form()){
-      loader.show();
-      msgs.change();
-      form.ajaxSubmit({
-        dataType: 'json',
-        success: function(data) {
-          loader.hide();
-          if(data.success == true) {
-            if( 'bid' in data ) {
-              var temp = parseFloat(data.bid);
-              var bid = (isNaN(temp)) ? 0 : temp.toFixed(2);
-              var tail = $('input[name="bid-increment"]').val();
-              $('div#view-bid').html('$'+ bid + tail);
-              $('input[name="bid"]').val('');
-              $('input[name="view-bid"]').val(data.bid + ' ' + bid_increment);
-            }
-            if( 'upfront_payment' in data ) {
-              $('div#view-upfront-payment').html(data.upfront_payment);
-              $('input[name="view-upfront-payment"]').val(data.payment);
-              $('input[name="upfront_payment"]').val('');
-            }
-            if( 'delivery' in data) {
-              $('div#view-delivery').html(data.delivery);
-              $('select[name="delivery"]').val(0);
-            }
-
-            $('input[name ="upfront_percent"]').val('');
-
-            var raw_fields = ['bid', 'upfront_percent', 'upfront_payment', 'delivery'];
-            for (raw_field_idx in raw_fields)
-            {
-              var raw_field = raw_fields[raw_field_idx];
-              var raw_data_field = 'raw_' + raw_field;
-              if (raw_data_field in data)
-              {
-                var ctrl = $(':input[name=' + raw_field + ']');
-                ctrl.val(data[raw_data_field]);
-              }
-
-            }
-
-            var ts = new Date().getTime();
-            $.get(base_url+'freelance/applications/interviewThread/'+job_id+'/'+application_id+'/', {NoCache: ts}, function(data){
-              msgs.find('div.interview-thread').html(data);
-              msgs.find('.interview-thread').scrollToEnd();
-              form.find('.body').val('');
-            });
-
-            $('input[name="attachment"]').val('');
-            $('span#upload-file-name').html('');
-            $('span#delete-file-icon').hide();
-            errorBox.html('&nbsp');
-          }
-          else {
-            if( data.action == 'login' ) window.location = base_url+'/users/login';
-            else errorBox.html(data.message);
-          }
-          form.find('.ok').removeClass('ok');
-        },
-        error: function(){loader.hide();form.find('.ok').removeClass('ok');}
-      });
-    }
-  });
-
-  $('input[name = "attachment"]').change(function(ev){
-    var fileinputs = $(this).parents('div.fileinputs');
-    var filename = $(this).val();
-    filename = filename.substring(filename.lastIndexOf('\\')+1)
-    var displayname = fileinputs.find('span#upload-file-name');
-    var icon = fileinputs.find('span#delete-file-icon');
-    displayname.html(filename);
-    displayname.show();
-    icon.show();
-  });
-
-  $('span#delete-file-icon').live('click',function(ev)
-    {
-      var fileinputs = $(this).parents('div.fileinputs');
-      fileinputs.find('input[name = "attachment"]').val('');
-      fileinputs.find('span#upload-file-name').html('');
-      $(this).hide();
-    })
-
-  var height = 550;
-  if( $('.message-box').length )
+  var height = $('.interview').height();
+  $('.comment-thread').htwScroll({height: height+ 'px', width: '475px'});
+  $('.comment-thread').scrollToEnd();
+  $('.right-col').each(function(index, obj)
   {
-    height = 363;
-  }
+    $(obj).height($(obj).siblings('.left-col').height());
+  });
 
-  $('.interview-thread').htwScroll({height: height+ 'px', width: '475px'});
-  $('.interview-thread').scrollToEnd();
 });
 
 function checkHeight(){

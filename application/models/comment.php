@@ -18,6 +18,10 @@ class Comment extends BaseModel
   /** @var integer */
   var $parent_id;
   /** @var integer */
+  var $project_id;
+  /** @var integer */
+  var $freelancer_id;
+  /** @var integer */
   var $user_id;
   /** @var string */
   var $body;
@@ -26,7 +30,13 @@ class Comment extends BaseModel
   /** @var string */
   var $date;
   /** @var integer */
+  var $feedback;
+  /** @var integer */
   var $deleted;
+  /** @var integer */
+  var $anonymous;
+  /** @var integer */
+  var $seen;
 
   // Any NON-DB Attribute MUST start with _
   /** @var string table name */
@@ -51,6 +61,13 @@ class Comment extends BaseModel
     'approved'          => 2
   );
 
+  static $_FEEDBACK_TYPE = array(
+    'employer_to_site'        => 2,
+    'freelancer_to_site'      => 4,
+    'employer_to_freelancer'  => 3,
+    'freelancer_to_employer'  => 5,
+  );
+
   /**
    * calls parent constructor to construct a table named comments
    */
@@ -73,12 +90,15 @@ class Comment extends BaseModel
     $ci = &get_instance();
 
     $ci->db->join('users', 'users.id=comments.user_id');
-    $ci->db->select('comments.*, users.user_name as commenter, users.email_address');
+    $ci->db->select('users.user_name as commenter, users.email_address');
     return parent::get( $conditions, $order_by, $return_type );
   }
 
    /**
    * returns an array of comment objects for a design contest designer in a specified order of dates
+   *
+   * $this->project_id MUST be set before this function is called, but
+   * it is not defined as a class variable.
    *
    * @param object $designer
    * @param array $order_by descending order of dates by default
@@ -88,13 +108,24 @@ class Comment extends BaseModel
   {
     $ci = &get_instance();
 
-    $ci->db->join('dt_designs_comments', 'dt_designs_comments.comment_id=comments.id');
-    $conditions = array('dt_designs_comments.designer_id'=>$designer->id, 'dt_designs_comments.project_id'=>$this->project_id);
+    $project = $ci->load->model_temp('project', true);
+    $project->read($this->project_id);
+
+    $project_id = $project->project_get_project_id();
+
+    $conditions = array(
+      'project_id' => $project_id,
+      'freelancer_id' => $designer->id,
+      'feedback' => 0,
+      'deleted' => 0,
+    );
+
     if (empty($deleted))
     {
       $conditions['deleted'] = 0;
     }
-    return $this->get( $conditions, $order_by );
+
+    return $this->get($conditions, $order_by);
   }
 
   /**
@@ -106,10 +137,16 @@ class Comment extends BaseModel
    */
   public function project($project, $order_by = array('comments.date'=>'desc'))
   {
-    $ci = &get_instance();
+    $project_id = $project->project_get_project_id();
 
-    $ci->db->join('dt_projects_comments', 'dt_projects_comments.comment_id=comments.id');
-    return $this->get( array('dt_projects_comments.project_id'=>$project->id, 'deleted'=>0), $order_by );
+    $conditions = array(
+      'project_id' => $project_id,
+      'freelancer_id' => null,
+      'feedback' => 0,
+      'deleted' => 0,
+    );
+
+    return $this->get($conditions, $order_by);
   }
 
   /**
@@ -123,47 +160,80 @@ class Comment extends BaseModel
   {
     $ci = &get_instance();
 
-    $get_conditions = array(
-      'fr_candidates_comments.job_id' => $candidate->job_id,
-      'fr_candidates_comments.provider_id' => $candidate->provider_id,
-      'deleted'=>0
-    );
+    $job = $ci->load->model_temp('Job', true);
+    $job->read($candidate->job_id);
 
-    // add any extra conditions
-    if( is_array($conditions) )
-      $get_conditions += $conditions;
+    $project_id = $job->project_get_project_id();
 
-    if( !empty($limit) )
+    $condition = (empty($conditions)) ? array() : $conditions;
+    $conditions['project_id'] = $project_id;
+    $conditions['freelancer_id'] = $candidate->provider_id;
+    $conditions['feedback'] = 0;
+    $conditions['deleted'] = 0;
+
+    if (!empty($limit))
+    {
       $ci->db->limit($limit);
+    }
 
-    $ci->db->join('fr_candidates_comments', 'comment_id=comments.id');
-    return $this->get( $get_conditions , $order_by );
+    return $this->get($conditions, $order_by);
+  }
+
+  /**
+   * Set the deleted flag on all comments for this application
+   * Used to clear the interview when a freelancer withdraws and reapplies
+   *
+   * @param object $candidate
+   */
+  public function deleteApplicationComments($candidate)
+  {
+    $ci = &get_instance();
+
+    $job = $ci->load->model_temp('Job', true);
+    $job->read($candidate->job_id);
+    $project_id = $job->project_get_project_id();
+
+    $ci->db->where('project_id', $project_id);
+    $ci->db->where('freelancer_id', $candidate->provider_id);
+    $ci->db->update($this->_table, array('deleted' => 1));
   }
 
   public function newApplicationMessages($candidate, $user_id)
   {
     $ci = &get_instance();
 
-    return $ci->db->select('count(*) cnt')
-             ->where(array('fr_candidates_comments.job_id' => $candidate->job_id,
-                           'fr_candidates_comments.provider_id' => $candidate->provider_id,
-                           'deleted'=>0,
-                           'fr_candidates_comments.seen'=> 0,
-                           'comments.user_id !=' => $user_id))
-             ->join('fr_candidates_comments', 'comment_id = comments.id')
-             ->get('comments')->row()->cnt;
+    $job = $ci->load->model_temp('Job', true);
+    $job->read($candidate->job_id);
+
+    $project_id = $job->project_get_project_id();
+
+    return $ci->db
+      ->from('comments')
+      ->where('project_id', $project_id)
+      ->where('freelancer_id', $candidate->provider_id)
+      ->where('feedback', 0)
+      ->where('deleted', 0)
+      ->where('seen', 0)
+      ->where('user_id !=', $user_id)
+      ->count_all_results();
   }
 
   public function setSeen($candidate, $user_id)
   {
     $ci = &get_instance();
 
-    $ci->db->where(array('fr_candidates_comments.job_id' => $candidate->job_id,
-                           'fr_candidates_comments.provider_id' => $candidate->provider_id,
-                           'fr_candidates_comments.seen'=> 0,
-                           'comments.user_id != ' => $user_id))
-             ->set('seen',1)
-             ->update('(fr_candidates_comments JOIN comments ON fr_candidates_comments.comment_id = comments.id)');
+    $job = $ci->load->model_temp('Job', true);
+    $job->read($candidate->job_id);
+
+    $project_id = $job->project_get_project_id();
+
+    $ci->db
+      ->where('project_id', $project_id)
+      ->where('freelancer_id', $candidate->provider_id)
+      ->where('seen', 0)
+      ->where('user_id !=', $user_id)
+      ->set('seen', 1)
+      ->update('comments');
   }
 
   /**
@@ -175,36 +245,20 @@ class Comment extends BaseModel
    */
   public function entry($entry, $order_by = array('comments.date'=>'desc'), $deleted = 0)
   {
-    $ci = &get_instance();
+    $project_id = $entry->project_get_project_id();
 
-    $conditions = array('dt_winners_comments.entry_id'=>$entry->id);
+    $conditions = array(
+      'project_id' => $project_id,
+      'freelancer_id' => $entry->designer_id,
+      'feedback' => 0,
+    );
+
     if (empty($deleted))
     {
-      $conditions['comments.deleted'] = 0;
+      $conditions['deleted'] = 0;
     }
 
-    $ci->db->join('dt_winners_comments', 'dt_winners_comments.comment_id=comments.id');
-    return $this->get( $conditions, $order_by );
-  }
-
-  /**
-   * Returns the comments for a project winner object; uses the dt_projects_winners, client_comments and provider_comments tables.
-   *
-   * @param {mixed} $source : either the id or the projectwinner object
-   * @param string $user_type : Must be set to 'provider' or 'client'
-   */
-  public static function feedbackComments($source, $site, $user_type = 'client')
-  {
-    if (!isset($source)) return null;
-
-    if (is_object($source)) $source_id = $source->id;
-    else $source_id = $source;
-
-    $ci = &get_instance();
-    return $ci->db->join($user_type.'_comments', $user_type.'_comments.comment_id = comments.id')
-              ->where($user_type.'_comments.source_id', $source_id)
-              ->where($user_type.'_comments.site', $site)
-              ->get('comments')->row();
+    return $this->get($conditions, $order_by);
   }
 
   /**
@@ -246,7 +300,7 @@ class Comment extends BaseModel
   }
 
    /**
-   * adds a comment's data for a design contest designer into the dt_designs_comments table
+   * adds a comment's data for a design contest designer
    *
    * @param integer $designer_id
    * @param integer $project_id
@@ -254,119 +308,184 @@ class Comment extends BaseModel
   public function toDesigns($designer_id, $project_id)
   {
     $ci = &get_instance();
+    $project = $ci->load->model_temp('project', true);
+    $project->read($project_id);
 
+    $this->project_id = $project->project_get_project_id();
+    $this->freelancer_id = $designer_id;
     $this->save();
-    $ci->db->insert( 'dt_designs_comments', array('comment_id'=>$this->id, 'designer_id'=>$designer_id, 'project_id'=>$project_id) );
   }
 
   /**
-   * adds a comment's data for a freelance candidate into the fr_candidates_comments table
+   * adds a comment's data for a freelance candidate
    *
    * @param object $candidate
    */
   public function toApplication($candidate)
   {
     $ci = &get_instance();
+    $job = $ci->load->model_temp('Job', true);
+    $job->read($candidate->job_id);
 
+    $this->project_id = $job->project_get_project_id();
+    $this->freelancer_id = $candidate->provider_id;
     $this->save();
-    $ci->db->insert( 'fr_candidates_comments', array('comment_id'=>$this->id, 'job_id'=>$candidate->job_id, 'provider_id'=>$candidate->provider_id) );
   }
 
    /**
-   * adds a comment's data for a design contest project into the dt_projects_comments table
+   * adds a comment's data for a design contest project
    *
    * @param object $project
    */
   public function toProject($project)
   {
-    $ci = &get_instance();
-
+    $this->project_id = $project->project_get_project_id();
     $this->save();
-    $ci->db->insert( 'dt_projects_comments', array('comment_id'=>$this->id, 'project_id'=>$project->id) );
   }
 
    /**
-   * adds a comment's data for a job posting into the fr_job_comments table
+   * adds a comment's data for a job posting
    *
    * @param object $project
    */
   public function toJob($job, $isAnonymous=false)
   {
-    $ci = &get_instance();
-
+    $this->project_id = $job->project_get_project_id();
+    $this->anonymous = ($isAnonymous) ? self::$_ANONYMOUS_COMMENT_STATUS['in_moderation'] : self::$_ANONYMOUS_COMMENT_STATUS['not_anonymous'];
     $this->save();
-    $values = array('comment_id'=>$this->id, 'job_id'=>$job->id);
-    if($isAnonymous === true)
-    {
-
-      $values['anonymous'] = self::$_ANONYMOUS_COMMENT_STATUS['in_moderation'];
-    }
-    else
-    {
-      $values['anonymous'] = self::$_ANONYMOUS_COMMENT_STATUS['not_anonymous'];
-    }
-
-    $ci->db->insert( 'fr_job_comments', $values );
   }
 
-  public function approveJobComment($job)
+  public function approveJobComment()
   {
-    $ci->db->set(array('anonymous'=> self::$_ANONYMOUS_COMMENT_STATUS['approved']))->where(array('comment_id'=>$this->id, 'job_id'=> $job->id))->update('fr_job_comments');
+    $this->anonymous = self::$_ANONYMOUS_COMMENT_STATUS['approved'];
+    $this->save();
   }
 
   /**
-   * adds a comment's data for a design contest winner into the dt_winners_comments table
+   * adds a comment's data for a design contest winner
    *
    * @param object $winner
    */
-  public function toWinner($winner)
+  public function toWinner($entry)
   {
-    $ci = &get_instance();
-
+    $this->project_id = $entry->project_get_project_id();
+    $this->freelancer_id = $entry->designer_id;
     $this->save();
-    $ci->db->insert( 'dt_winners_comments', array('comment_id'=>$this->id, 'entry_id'=>$winner->id) );
   }
 
   /**
-   * adds a comment's data for a provider into the provider_comments table
+   * Returns the comments for a project winner or assignment object
    *
-   * @param integer $source_id
-   * @param integer $site
+   * - $source is either a 'ProjectWinner' or 'Assignment' object.
+   * - $user_type is either 'client' or 'provider'
+   *
+   * @param object
+   * @param string $user_type : Must be set to 'provider' or 'client'
+   * @return object
    */
-  public function toProvider($source_id, $site)
+  public static function feedbackComments($source, $user_type = 'client')
   {
     $ci = &get_instance();
 
-    $this->save();
-    $ci->db->insert('provider_comments', array('comment_id'=>$this->id, 'source_id'=>$source_id, 'site'=>$site));
+    switch ($source->getClass())
+    {
+      case 'ProjectWinner' :
+        $project_id = $source->project()->project_get_project_id();
+        $freelancer_id = $source->entry()->designer_id;
+        break;
+      case 'Assignment' :
+        $project_id = $source->project_get_project_id();
+        $freelancer_id = $source->provider_id;
+        break;
+      default :
+        return null;
+    }
+
+    // need to check $user_type first to avoid polluting $ci->db
+    switch ($user_type)
+    {
+      case 'client' :
+      case 'client_comments' :
+        $ci->db->where('feedback', self::$_FEEDBACK_TYPE['freelancer_to_employer']);
+        break;
+      case 'provider' :
+      case 'provider_comments' :
+        $ci->db->where('feedback', self::$_FEEDBACK_TYPE['employer_to_freelancer']);
+        break;
+      default :
+        return null;
+    }
+
+    $ci->db
+      ->from('comments')
+      ->where('project_id', $project_id)
+      ->where('freelancer_id', $freelancer_id);
+
+    return $ci->db->get()->row();
   }
 
   /**
-   * adds a comment's data for a client into the client_comments table
+   * helper for toProvider, toClient, and toSite
    *
-   * @param integer $source_id
-   * @param integer $site
+   * Populate $this->project_id, and $this->freeelancer_id according to
+   * $source.
+   *
+   * @param object
    */
-  public function toClient($source_id, $site)
+  private function toFeedbackHelper($source)
   {
-    $ci = &get_instance();
+    switch ($source->getClass())
+    {
+      case 'ProjectWinner' :
+        $this->project_id = $source->project()->project_get_project_id();
+        $this->freelancer_id = $source->entry()->designer_id;
+        break;
+      case 'Assignment' :
+        $this->project_id = $source->project_get_project_id();
+        $this->freelancer_id = $source->provider_id;
+        break;
+      default :
+        $this->project_id = null;
+        $this->freelancer_id = null;
+        break;
+    }
 
-    $this->save();
-    $ci->db->insert('client_comments', array('comment_id'=>$this->id, 'source_id'=>$source_id, 'site'=>$site));
   }
 
   /**
-   * adds a comment's data for a site into the site_comments table
+   * adds a comment's data for a provider
    *
-   * @param integer $source_id
-   * @param integer $site
+   * @param object
    */
-  public function toSite($source_id, $site)
+  public function toProvider($source)
   {
-    $ci = &get_instance();
-
+    $this->toFeedbackHelper($source);
+    $this->feedback = self::$_FEEDBACK_TYPE['employer_to_freelancer'];
     $this->save();
-    $ci->db->insert('site_comments', array('comment_id'=>$this->id, 'source_id'=>$source_id, 'site'=>$site));
+  }
+
+  /**
+   * adds a comment's data for a client
+   *
+   * @param object
+   */
+  public function toClient($source)
+  {
+    $this->toFeedbackHelper($source);
+    $this->feedback = self::$_FEEDBACK_TYPE['freelancer_to_employer'];
+    $this->save();
+  }
+
+  /**
+   * adds a comment's data for a site
+   *
+   * @param object
+   */
+  public function toSite($source)
+  {
+    $this->toFeedbackHelper($source);
+    $this->feedback = ($this->freelancer_id == $this->user_id) ? self::$_FEEDBACK_TYPE['freelancer_to_site'] : self::$_FEEDBACK_TYPE['employer_to_site'];
+    $this->save();
   }
 
   /**

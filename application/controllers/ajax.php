@@ -574,5 +574,186 @@ Email='.$this->auth_user->email_address;
     $data['data'] = json_encode($data);
     $this->load->view('ajax-response', $data);
   }
+
+  /**
+   * When we generate links to comments in the comments digest email, we call this function
+   * This function saves the details about the link the user clicked
+   * then redirects the user to the page where they can see the comment
+   */
+  public function commentsRedirect($user_id, $system_project_id, $min_comment_id, $max_comment_id)
+  {
+    $data = array(
+      'time' => dbtime(),
+      'user_id' => $user_id,
+      'project_id' => $system_project_id,
+      'minimum_comment_id' => $min_comment_id,
+      'maximum_comment_id' => $max_comment_id
+    );
+    $this->db->insert('comment_email_links', $data);
+
+    $this->load->model(array('htw_user', 'systemproject'));
+
+    $this->systemproject->read($system_project_id);
+    $project = $this->systemproject->project_factory();
+    $this->htw_user->read($user_id);
+
+    if($project instanceof Job)
+    {
+      if($this->htw_user->owns($project))
+      {
+        redirect(site_url('freelance/jobs/applicants/'.$project->id));
+      }
+      else
+      {
+        redirect(site_url('freelance/applications/view/'.$project->id));
+      }
+    }
+    elseif($project instanceof Assignment)
+    {
+      redirect(site_url('freelance/assignments/discussion/'.$project->id));
+    }
+    elseif($project instanceof Project || $project instanceof Entry)
+    {
+      $contest = $project;
+      if($project instanceof Entry)
+      {
+        $contest = $project->project();
+      }
+
+      if($contest->status == Project::$_STATUS['Draft'] || $contest->status == Project::$_STATUS['Open'])
+      {
+        redirect(createProjectURL($contest));   
+      }
+      else
+      {
+        redirect('designtourney/projects/wrap-up/'.$contest->id);
+      }
+      
+    }
+  }
+
+  /**
+   * This function redirects to the user's avatar file
+   * If the user doesn't exists, the gravatar mm avatar is used
+   *
+   * @param $user The user id
+   */
+  public function avatar($user)
+  {
+    $this->htw_user->readFromUsername($user);
+    if($this->htw_user->exists())
+    {
+      redirect($this->htw_user->avatar());
+    }
+    else
+    {
+      redirect('http://www.gravatar.com/avatar/?f=y&d=mm');
+    }
+  }
+
+  /** 
+   * Checks if a user exists then returns an a tag linking to the user's profile
+   * If the user doesn't exists, we return the original input
+   *
+   * @param $user The user id
+   * @return The a tag which links to the user if the user exists
+   */
+  public function userProfileLink($user)
+  {
+    $this->htw_user->readFromUsername($user);
+    $data = array();
+    if($this->htw_user->exists())
+    {
+      $data['html'] = '<a href="'.site_url('profile/'.$this->htw_user->user_name).'">@'.$user.'</a>';
+    }
+    else
+    {
+      $data['html'] = '@'.$user;
+    }
+
+    $this->load->view('ajax-response', array('data' => json_encode($data)));
+  }
+
+  /**
+   * Generates the html required for the qtip preview of a contest entry
+   * If the user can't view the entry or the entry doesn't exists, an empty JSON object is returned
+   *
+   * @param $user_id The id of the user who is viewing the page
+   * @param $contest The system project id of the contest
+   * @param $entry_number The entry number in the contest
+   * @return The html with the link and the divs required to create the qtip preview of the entry on hover
+   */
+  public function contestEntry($user, $contest, $entry_number)
+  {
+    $this->load->model(array('dt_user', 'systemproject', 'entry'));
+
+    $this->systemproject->read($contest);
+    $project = $this->systemproject->project_factory();
+
+    $data = array();
+    $this->dt_user->readFromUsername($user);
+
+    if($this->dt_user->exists() && $project instanceof Project)
+    {
+      $entry = $project->getEntryByNumber($entry_number);
+      if($entry->exists())
+      {
+        $data['html'] = entry_urls($entry, $this->dt_user);
+      }
+    }
+    
+    $this->load->view('ajax-response', array('data' => json_encode($data)));
+  }
+
+  /**
+   * Fallback method for saving a comment.
+   * Use AJAX to submit a comment form to this function
+   *
+   * @return A JSON encoded object with the success of the operation and the commentID if the operation was successful
+   */
+  public function saveComment()
+  {
+    $this->load->model(array('systemproject', 'comment', 'file'));
+    $freelancer = $this->load->model_temp('htw_user', true);
+
+    $project_id = $this->input->post('system_project_id');
+    $freelancer_id = $this->input->post('freelancer_id');
+
+    $this->systemproject->read($project_id);
+    $freelancer->read($freelancer_id);
+
+    $data['success'] = false;
+
+    if($this->systemproject->exists() && $freelancer->exists() && $this->auth_user->exists())
+    {
+      $this->comment->clear();
+
+      $this->comment->project_id = $this->systemproject->project_id;
+      $this->comment->freelancer_id = $freelancer->id;
+      $this->comment->user_id = $this->auth_user->id;
+      $this->comment->body = $this->input->post('body');
+      
+      if($this->comment->save())
+      {
+        $commentID = $this->comment->id;
+        
+        $files = $this->input->post('attachment');
+
+        if(is_array($_FILES['attachment']['name']))
+        {
+          $ret = file::bulkUpload('attachment', $this->comment, 'cf');
+        }
+        else
+        {
+          $ret = $this->file->upload('attachment', $this->comment, 'cf');
+        }
+
+        $data['commentID'] = $commentID;
+        $data['success'] = true;
+      }
+    }
+    
+    $this->load->view('ajax-response', array('data' => json_encode($data)));
+  }
 }
 ?>
