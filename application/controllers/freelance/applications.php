@@ -80,6 +80,7 @@ class Applications extends CI_Controller
 
     if( $this->application->exists() )
     {
+      $this->auth_user->setVisit($this->job);
       // Redirect draft applications to the application form
       if( $this->application->is('draft') )
         return redirect('freelance/applications/create/'.$job_id);
@@ -111,6 +112,7 @@ class Applications extends CI_Controller
       $data['page'] = 'application';
       $data['page_title'] = $this->job->title.' &raquo Application';
       $data['page_description'] = '';
+      $data['IncludeSessionID'] = true;
 
       $this->load->view('includes/main', $data);
     }
@@ -332,26 +334,21 @@ class Applications extends CI_Controller
         // Save a comment only if there is something to upload or there is a text
         $save_comment = ( !empty($coverLetter)  || (!empty( $_FILES ) and !empty($_FILES['attachment']['name'])) );
 
-        // Get latest comment
-        $comments = $this->comment->application($this->application, array('comments.date'=>'desc'), array('comments.user_id'=> $this->auth_user->id), 1);
-        if(count($comments) > 0)
-        {
-          $this->comment->load($comments[0]);
-        }
-        else
-        {
-          $this->comment->clear();
-          $this->comment->user_id = $this->auth_user->id;
-
-          if($save_comment)
-            $this->comment->toApplication($this->application);
-        }
+        // Delete existing interview comments
+        $this->comment->deleteApplicationComments($this->application);
+        
+        // Save new cover letter if there is one
+        $this->comment->clear();
+        $this->comment->user_id = $this->auth_user->id;
 
         $this->comment->date = dbtime();
         $this->comment->body = $coverLetter;
 
         if( $save_comment )
+        {
+          $this->comment->toApplication($this->application);
           $this->comment->save();
+        }          
 
         // Save file if necessary
         if( !empty( $_FILES ) and !empty($_FILES['attachment']['name']) )
@@ -478,6 +475,7 @@ class Applications extends CI_Controller
 
       // If there were no errors, release the application
       $this->application->apply();
+      $this->auth_user->watch($this->job);
       $this->session->set_usermsg(2, 'Success! You have submitted your application.');
       $this->auth_user->logClassMessage(htw_user::$_LOG_TYPES['applied_to_job'], json_encode(array('job_id' => $this->job->id)));
       $this->job->owner()->logClassMessage(htw_user::$_LOG_TYPES['got_an_application'], json_encode(array('job_id' => $this->job->id)));
@@ -492,6 +490,7 @@ class Applications extends CI_Controller
   } // save
 
   // This function just finishes an application after agreeing to terms.  It's the last half of the save function.
+  // @todo Make the save function call this function instead of maintaining two copies of the code
   public function finishApplication($applicationid)
   {
 
@@ -529,6 +528,7 @@ class Applications extends CI_Controller
       }
 
       $this->application->apply();
+      $this->auth_user->watch($this->job);
       $this->session->set_usermsg(2, 'Success! You have submitted your application.');
       $this->auth_user->logClassMessage(htw_user::$_LOG_TYPES['applied_to_job'], json_encode(array('job_id' => $this->job->id)));
       $this->job->owner()->logClassMessage(htw_user::$_LOG_TYPES['got_an_application'], json_encode(array('job_id' => $this->job->id)));
@@ -739,7 +739,7 @@ class Applications extends CI_Controller
    */
   public function interview()
   {
-    if( trim($this->input->post('body')) != '' or trim($_FILES['attachment']['name']) != '' )
+    if ((trim($this->input->post('body')) != '') || (isset($_FILES['attachment']['name']) && (trim($_FILES['attachment']['name']) != '')))
     {
       $ret = $this->saveComment();
 
@@ -756,7 +756,9 @@ class Applications extends CI_Controller
       }
     }
     else
-      $ret = array('success' => true);
+    {
+      $ret = array('success' => false);
+    }
 
     $this->load->view('ajax-response', array('data' => json_encode($ret)));
     return;
@@ -829,21 +831,22 @@ class Applications extends CI_Controller
       if(count($comments) > 0)
       {
         $this->comment->load($comments[0]);
+        $this->comment->deleted = 1;
+        $this->comment->save();
       }
-      else
-      {
-        $this->comment->clear();
-        $this->comment->user_id = $this->auth_user->id;
 
-        if($save_comment)
-          $this->comment->toApplication($this->application);
-      }
+      // Save new cover letter if there is one
+      $this->comment->clear();
+      $this->comment->user_id = $this->auth_user->id;
 
       $this->comment->date = dbtime();
       $this->comment->body = $coverLetter;
 
       if( $save_comment )
+      {
+        $this->comment->toApplication($this->application);
         $this->comment->save();
+      }
 
       $ret = array('success' => true);
 
@@ -1342,22 +1345,22 @@ class Applications extends CI_Controller
           if(count($comments) > 0)
           {
             $this->comment->load($comments[0]);
+            $this->comment->deleted = 1;
+            $this->comment->save();
           }
-          else
-          {
-            $this->comment->clear();
-            $this->comment->user_id = $this->auth_user->id;
 
-            if($save_comment)
-              $this->comment->toApplication($this->application);
-          }
+          // Save new cover letter if there is one
+          $this->comment->clear();
+          $this->comment->user_id = $this->auth_user->id;
 
           $this->comment->date = dbtime();
           $this->comment->body = $coverLetter;
 
           if( $save_comment )
-            $this->application->saveCoverLetter($coverLetter);
+          {
+            $this->comment->toApplication($this->application);
             $this->comment->save();
+          }
         }
 
         // convert minutes into miliseconds

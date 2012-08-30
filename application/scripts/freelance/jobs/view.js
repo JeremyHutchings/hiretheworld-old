@@ -132,47 +132,6 @@ $(function(){
     hide: 'blur'
   });
 
-  var inProgress = false;
-  $('a.btn-submit').click(function(ev) {
-    ev.preventDefault();
-
-    if( inProgress ) return;
-    inProgress = true;
-
-    var form = $(this).parents('form#message-box');
-    var loader = form.parent().find('#ajax-loader-local');
-    var msgs = form.parent().find('div.interview');
-    var application_id = form.find('input[name = "application_id"]').val();
-    var job_id = form.find('input[name = "job_id"]').val();
-    var errorBox = form.parent().find('div#error-box');
-    loader.show();
-    msgs.change();
-    form.ajaxSubmit({
-      dataType: 'json',
-      success: function(data) {
-        loader.hide();
-        inProgress = false;
-        if(data.success == true) {
-          var ts = new Date().getTime();
-          $.get(base_url+'freelance/applications/interviewThread/'+job_id+'/'+application_id+'/', {NoCache: ts}, function(data){
-            msgs.find('div.interview-thread').html(data);
-            msgs.find('div.interview-thread').scrollToEnd();
-            form.find('.body').val('');
-          });
-          form.find('input[name="attachment"]').val('');
-          form.find('span#upload-file-name').html('');
-          form.find('span#delete-file-icon').hide();
-          errorBox.html('&nbsp');
-        }
-        else {
-          if( data.action == 'login') window.location = base_url+'/users/login';
-          else errorBox.html(data.message);
-        }
-      },
-      error: function(){loader.hide();inProgress = false;}
-    });
-  });
-
   $('a.offer-contract-button').click(function(ev){
     ev.preventDefault();
     var form = $(this).parents('form#message-box');
@@ -224,7 +183,7 @@ $(function(){
     {
       height = 220;
     }
-    var interview_thread = $(this).find('.interview-thread');
+    var interview_thread = $(this).find('.comment-thread');
 
     // Rejected/withdrawn/declined applicant's dont have an interview box
     if( interview_thread.length )

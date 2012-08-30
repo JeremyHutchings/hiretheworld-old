@@ -133,47 +133,47 @@
           }
         }
       ?>
-      <div class="span-12 last interview <?= $interview_height ?>">
-        <div class="interview-thread">
-        <?
-          $comments = $this->comment->application( $application );
+      <div class="span-12 last comments interview <?= $interview_height ?>">
+        <div class="comment-thread">
+          <?
+            $comments = $this->comment->application( $application );
 
-          if (count($comments) != 0)
-          {
-            $this->load->view('chat/comment-thread');
-          }
+            if (count($comments) != 0)
+            {
+              $this->load->view('comments/list', array('isCoverletter' => true));
+            }
 
-          if (!$message)
-          {
-            if ($this->auth_user->id == $application->provider_id)
-            {
-              echo '<b>If the Employer decides to initiate contact, their message will show here.</b>';
-            }
-            elseif ($this->auth_user->isAdministrator())
-            {
-              echo '<b>The freelancer\'s application status has been changed, and they cannot currently send messages</b>';
-            }
-            elseif (!$application->is(array('hired', 'completed', 'finalized')))
+            if (count($comments) == 0 || (count($comments) == 1 && $comments[0]->user_id != $application->employer_id))
             {
               if ($this->auth_user->id == $application->provider_id)
               {
-                echo '<b>You have not sent any messages. Enter your message below to initiate a conversation.</b>';
+                echo '<b>If the Employer decides to initiate contact, their message will show here.</b>';
               }
               elseif ($this->auth_user->isAdministrator())
               {
-                echo '<b>There has been no messages sent</b>';
+                echo '<b>The freelancer\'s application status has been changed, and they cannot currently send messages</b>';
+              }
+              elseif (!$application->is(array('hired', 'completed', 'finalized')))
+              {
+                if ($this->auth_user->id == $application->provider_id)
+                {
+                  echo '<b>You have not sent any messages. Enter your message below to initiate a conversation.</b>';
+                }
+                elseif ($this->auth_user->isAdministrator())
+                {
+                  echo '<b>There has been no messages sent</b>';
+                }
               }
             }
-          }
-        ?>
+          ?>
 
-        <? if( $application->is(array('hired', 'completed', 'finalized')) ): ?>
-          <? if( $this->auth_user->id == $application->provider_id ): ?>
-            <b>You can continue to send messages in the <a href = "<?= site_url('freelance/assignments/discussion/'.$application->assignment()->id.'/') ?>">workroom</a></b>
-          <? elseif ($this->auth_user->isAdministrator()): ?>
-            <b><a href = "<?= site_url('freelance/assignments/discussion/'.$application->assignment()->id.'/') ?>">View workroom</a></b>
+          <? if( $application->is(array('hired', 'completed', 'finalized')) ): ?>
+            <? if( $this->auth_user->id == $application->provider_id ): ?>
+              <b>You can continue to send messages in the <a href = "<?= site_url('freelance/assignments/discussion/'.$application->assignment()->id.'/') ?>">workroom</a></b>
+            <? elseif ($this->auth_user->isAdministrator()): ?>
+              <b><a href = "<?= site_url('freelance/assignments/discussion/'.$application->assignment()->id.'/') ?>">View workroom</a></b>
+            <? endif ?>
           <? endif ?>
-        <? endif ?>
         </div>
 
         <div id="ajax-loader-local" class="noprint hidden">
@@ -181,41 +181,7 @@
         </div>
       </div>
 
-      <? if( $message ): ?>
-      <form id="message-box" name="message-box" action="<?= site_url('freelance/applications/interviewReply') ?>" method="post" enctype="multipart/form-data">
-        <?= form_hidden('job_id', $job->id) ?>
-        <?= form_hidden('application_id', $application->id) ?>
-        <?= form_hidden('htw-fee-percent', $htw_fee) ?>
-        <div class="bg-dark-grey message-box">
-          <div class="span-12 last red bold <?= $message? '' : 'hidden'?>" id = "error-box">&nbsp;</div>
-
-            <? if ($message): ?>
-              <div class = "span-10">
-                <?= form_textarea('body', set_value('body'), 'class="send-message body"') ?>
-              </div>
-            <? endif ?>
-
-            <div class="span-10 last fileinputs">
-              <input name = "attachment" type="file" class="file <?= $message?'':'hidden'?>" />
-              <? if ($message): ?>
-                <div class="fakefile span-10 last">
-                  <span class = "freelancer-attachment icon-attachment span-3 last">
-                    <span class = "bold">Attachment</span> <span class="hint">(Max 50MB)</span>
-                  </span>
-                </div>
-                <div class="span-10">
-                  <span class = "span-1 last hidden" id = "delete-file-icon">
-                    <img src = "/application/images/icon/list-item-delete.png">
-                  </span>
-                  <span class = "span-7 last" id = "upload-file-name"></span>
-                </div>
-              <? endif ?>
-            </div>
-            <div class = "span-2 last right"><a class="btn-submit multi-click action small" href="#" >Send</a></div>
-          </div>
-        </form>
-
-      <? elseif( $withdrawn ): ?>
+      <? if( $withdrawn ): ?>
         <div class="span-12 bg-dark-grey message-box short align-center ">
           <h3 id = "red">Application <?= $application->lastActivity() ?></h3>
           <a href="<?= site_url('freelance/applications/create/'.$job->id) ?>" class="btn-reaply action small right">Re-apply</a>
@@ -224,6 +190,14 @@
         <div class="span-12 bg-dark-grey message-box short align-center ">
           <h3 id = "red">Application <?= $application->lastActivity() ?></h3>
         </div>
+      <? else: ?>
+        <? $classes = count($comments) > 1 ? 'interview' : 'interview hidden' ?>
+        <?= $this->load->view('comments/form', array(
+          'system_project_id' => $job->project_get_project_id(),
+          'employer_id' => $application->employer_id,
+          'freelancer_id' => $application->provider_id,
+          'classes' => $classes
+        )); ?>
       <? endif ?>
     </div>
 
@@ -328,5 +302,4 @@
         </div>
     </div>
   </div>
-  <? //$this->load->view('jobs/discussion-board') ?>
 </div>

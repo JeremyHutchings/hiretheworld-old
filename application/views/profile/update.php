@@ -106,7 +106,7 @@
       ?>
       <? if(!empty($rating->score)): ?>
         <div id="feedback-comment">
-          <?= (_htmltransform($rating->comment)) ? _htmltransform($rating->comment): "No comment has been given" ?>
+          <?= ($rating->comment) ? _htmltransform($rating->comment): "No comment has been given" ?>
         </div>
       <? else: ?>
       <div id="feedback-comment">

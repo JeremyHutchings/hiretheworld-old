@@ -33,7 +33,7 @@ function get_mime_by_info($file)
     '.potx' => 'application/vnd.openxmlformats-officedocument.presentationml.template',
     '.ppsx' => 'application/vnd.openxmlformats-officedocument.presentationml.slideshow'
   );
-  $extension = pathinfo(realpath($file), PATHINFO_EXTENSION);
+  $extension = pathinfo(realpath($file));
   if (in_array($mime_type, $zipTypes) && in_array($extension['extension'], $extensions))
   {
     $mime_type = $extensions[$extension['extension']];

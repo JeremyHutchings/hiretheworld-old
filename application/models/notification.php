@@ -1043,6 +1043,11 @@ class Notification extends BaseModel
       'email' => 'emails/withdrawal-processed',
       'label' => 'Email to notify people that their withdrawal was processed.'
     ),
+    '131' => array(
+      'parent' => '',
+      'email' => 'emails/messages-received',
+      'label' => 'New message digest email.'
+    ),
   );
 
   /** @var static array */
@@ -1266,9 +1271,19 @@ class Notification extends BaseModel
       break;
       case '34': // Interview process
       case '17':
+        $ci = &get_instance();
+        $ci->load->model_only('SystemProject');
+
         $index = '_link_interview_job';
         $name = $index.'_model';
-        $comment = $ci->db->select('job_id, provider_id')->where( array('comment_id'=>$this->source_id) )->get('fr_candidates_comments')->row();
+        $comment =
+          $this->db
+            ->select('projects.project_job_id AS job_id')
+            ->join('projects', 'projects.project_id = comments.project_id AND projects.project_type = ' . SystemProject::type_id('freelance'))
+            ->where('comments.id', $this->source_id)
+            ->where('comments.feedback', 0)
+            ->where('comments.deleted', 0)
+            ->get('comments')->row();
         $ci = &get_instance();
         $ci->load->model('job', $name, true);
         $ci->$name->read($comment->job_id);

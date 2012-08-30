@@ -48,6 +48,10 @@ abstract class BaseProject extends BaseModel
   /** @var integer */
   protected $_project_owner_id;
   /** @var integer */
+  protected $_project_freelancer_id;
+  /** @var integer */
+  protected $_project_parent_id;
+  /** @var integer */
   protected $_project_status;
   /** @var string */
   protected $_project_name;
@@ -80,6 +84,10 @@ abstract class BaseProject extends BaseModel
   protected $_project_field_job_id = 'id';
   /** @var string */
   protected $_project_field_owner_id = 'owner_id';
+  /** @var string */
+  protected $_project_field_freelancer_id = '';
+  /** @var string */
+  protected $_project_field_parent_id = '';
   /** @var string */
   protected $_project_field_status = 'status';
   /** @var string */
@@ -217,6 +225,8 @@ abstract class BaseProject extends BaseModel
     }
 
     $this->_project_owner_id = $this->project_get_owner_id();
+    $this->_project_freelancer_id = $this->project_get_freelancer_id();
+    $this->_project_parent_id = $this->project_get_parent_id();
 
     if ($this->_project_field_status !== '')
     {
@@ -444,7 +454,29 @@ abstract class BaseProject extends BaseModel
    */
   public function project_get_owner_id()
   {
-    return ($this->_project_field_owner_id !== '') ? $this->{$this->_project_field_owner_id} : 0;
+    return ($this->_project_field_owner_id !== '') ? $this->{$this->_project_field_owner_id} : null;
+  }
+
+  /**
+   * return freelancer id
+   * (only for design entries and freelance assignments)
+   *
+   * @return int
+   */
+  public function project_get_freelancer_id()
+  {
+    return ($this->_project_field_freelancer_id !== '') ? $this->{$this->_project_field_freelancer_id} : null;
+  }
+
+  /**
+   * return parent (project) id
+   * (only for design entries and freelance assignments)
+   *
+   * @return int
+   */
+  public function project_get_parent_id()
+  {
+    return ($this->_project_field_parent_id !== '') ? $this->{$this->_project_field_parent_id} : null;
   }
 
   /**
@@ -996,6 +1028,46 @@ abstract class BaseProject extends BaseModel
       return true;
     }
     return false;
+  }
+
+  /**
+   * Returns all undeleted comments since the last visit of $user.
+   *
+   * @param user object $user : Used to get the user id
+   *
+   * @return array : stdClass (comments)
+   */
+  public function commentsSinceLastVisit($user)
+  {
+    $ci = &get_instance();
+    $commentObj = $ci->load->model_temp('comment', true);
+    $project_id = $this->project_get_project_id();
+
+    $this->db->select('c.id');
+    $this->db->from('projects_watchers AS p');
+    $this->db->join('comments AS c', 'p.system_project_id = c.project_id AND p.user_id != c.user_id');
+    $this->db->join('projects AS s', 's.project_id = p.system_project_id');
+    $this->db->where('c.date > p.last_seen');
+    $this->db->where('(s.project_owner_id = p.user_id OR c.freelancer_id = p.user_id OR c.freelancer_id IS NULL)');
+    $this->db->where('p.system_project_id', $project_id);
+    $this->db->where('p.user_id', $user->id);
+
+    $query = $this->db->get();
+    $comments = array();
+
+    foreach ($query->result() as $row)
+    {
+      $comments[] = $commentObj->read($row->id);
+    }
+    
+    // Make the designer watch his entries
+    // @todo Remove this from this function
+    if(count($comments) == 0 && $user->owns($this))
+    {
+      $user->watch($this);
+    }
+
+    return $comments;
   }
 
 }

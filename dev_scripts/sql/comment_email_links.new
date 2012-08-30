@@ -1,0 +1,9 @@
+CREATE  TABLE `comment_email_links` (
+  `id` INT NOT NULL  AUTO_INCREMENT,
+  `time` DATETIME NOT NULL ,
+  `user_id` INT(11) NOT NULL ,
+  `project_id` BIGINT(20) NOT NULL ,
+  `minimum_comment_id` INT(11) NULL ,
+  `maximum_comment_id` INT(11) NULL ,
+  PRIMARY KEY (`id`) );
+

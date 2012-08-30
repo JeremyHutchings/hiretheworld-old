@@ -28,13 +28,13 @@
   <div class="span-24 append-bottom prepend-top border mkt-header frame clearfix">
 
     <? // If the feedback is "good enough" // ?>
-    <? if( $assignment->feedbackScore('provider') >= 4 && $assignment->feedbackCommentsProvider() ) : ?>
+    <? if( $assignment->feedbackScore('provider') >= 4 && $assignment->feedbackComments('provider') ) : ?>
       <h2 class="align-left"><?=$subheading?></h2>
       <div class="span-12 last mkt-assignment-info">
         <div class="employer-testimonial span-10">
           <div class="testimonial-box span-7 frame grey last">
             <p>
-              <?= $assignment->feedbackCommentsProvider() ?>
+              <?= $assignment->feedbackComments('provider') ?>
             </p>
           </div>
           <div class="testimonial-avatar span-2 last">

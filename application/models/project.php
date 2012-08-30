@@ -144,7 +144,7 @@ class Project extends BaseProject
   static $_REFUND_PCT_EMP = 0.85;
   static $_MIN_REFUND_AMT = 20;
 
-  // min number of entries befor HON is unlocked
+// min number of entries befor HON is unlocked
   public static $_HOT_OR_NOT_ENTRY_THRESHOLD = 20;
 
   // min number of hours before HON is unlocked
@@ -906,19 +906,6 @@ class Project extends BaseProject
   }
 
   /**
-   * Joins dt_projects_watchers and match $user->id to the designer_id.
-   *
-   * @param user object $user
-   */
-  public function setWatcher($user)
-  {
-    $ci = &get_instance();
-
-    $ci->db->join('dt_projects_watchers', 'dt_projects_watchers.project_id=dt_projects.id', 'left');
-    $ci->db->where( array('dt_projects_watchers.designer_id'=>$user->id) );
-  }
-
-  /**
    * Retrieves active (start date before current date, end date after current date) projects, ordered by $order_by.
    *
    * @param array $order_by : String array. Default value is array('dt_projects.id'=>'asc')
@@ -1290,7 +1277,7 @@ class Project extends BaseProject
    */
   public function commentsCount()
   {
-    return count($this->comments());
+    return $this->countUserComments();
   }
 
   /*
@@ -1300,14 +1287,26 @@ class Project extends BaseProject
   * @param int $user_id
   * @return int
   */
-  public function countUserComments($user_id)
+  public function countUserComments($user_id = null)
   {
     $ci = &get_instance();
 
-    return $ci->db->select('COUNT(*) AS cnt')
-                    ->join('comments', 'dt_projects_comments.comment_id = comments.id')
-                    ->where(array('comments.user_id' => $user_id, 'dt_projects_comments.project_id' => $this->id, 'comments.deleted' => 0))
-                    ->get('dt_projects_comments')->row()->cnt;
+    $project_id = $this->project_get_project_id();
+
+    $ci->db
+      ->from('comments AS c')
+      ->join('projects AS p', 'c.project_id = p.project_id AND p.project_type = ' . SystemProject::type_id('designtourney') . ' AND p.project_deleted = 0')
+      ->where('c.freelancer_id', null)
+      ->where('c.feedback', 0)
+      ->where('c.deleted', 0)
+      ->where('c.project_id', $project_id);
+
+    if (!empty($user_id))
+    {
+      $ci->db->where('c.user_id', $user_id);
+    }
+
+    return $ci->db->count_all_results();
   }
 
   /**
@@ -1347,15 +1346,23 @@ class Project extends BaseProject
   {
     $ci = &get_instance();
 
-    return round($ci->db
-    ->select('AVG(`comments_amount`) AS average_comments
-          FROM (SELECT COUNT(`dt_projects_comments`.`id`) AS comments_amount
-            FROM `dt_projects`
-              JOIN `dt_project_types` ON `dt_projects`.`project_type_id` = `dt_project_types`.`id`
-              JOIN `categories` ON `dt_project_types`.`category_id` = `categories`.`id`
-              JOIN `dt_projects_comments` ON `dt_projects_comments`.`project_id`=`dt_projects`.`id`
-                WHERE `categories`.`type` = '. $this->projectType()->category()->type .'
-                  GROUP BY `dt_projects`.`id`) AS t1')->get()->row()->average_comments);
+    $ci->load->model_only('SystemProject');
+
+    $ci->db
+      ->from('comments AS c')
+      ->join('projects AS p', 'c.project_id = p.project_id AND p.project_type = ' . SystemProject::type_id('designtourney') . ' AND p.project_deleted = 0')
+      ->where('c.freelancer_id', null)
+      ->where('c.feedback', 0)
+      ->where('c.deleted', 0);
+    $total_comments = $this->db->count_all_results();
+
+    $ci->db
+      ->from('projects AS p')
+      ->where('p.project_type', SystemProject::type_id('designtourney'))
+      ->where('p.project_deleted', 0);
+    $total_projects = $this->db->count_all_results();
+
+    return (round($total_comments / $total_projects));
   }
 
   /**
@@ -2085,8 +2092,7 @@ class Project extends BaseProject
         $rating->score = rating::average(false, $user_id, null, $projectwinner, $this->id);
 
         // extracting the comment string from the comment object
-        $rating->comment = Comment::feedbackComments($projectwinner->id, config_item('sites')->designtourney, $user_type);
-        $rating->comment = (is_object($rating->comment)) ? $rating->comment->body : null;
+        $rating->comment = $projectwinner->feedbackComments($user_type);
 
         /*
            if the current stdClass object $rating..
@@ -2231,48 +2237,28 @@ class Project extends BaseProject
    */
   public function comments($deleted = 0)
   {
-    $ci = &get_instance();
-
-    if( !isset($this->_custom_vars['_comments']) )
+    $index = '_comments_' . $this->id;
+    if (!isset($this->_custom_vars[$index]))
     {
-      $conditions = array('dt_projects_comments.project_id'=>$this->id);
-      if (empty($deleted) )
+      $project_id = $this->project_get_project_id();
+
+      $ci = &get_instance();
+      $ci->db
+        ->from('comments')
+        ->where('project_id', $project_id)
+        ->where('freelancer_id', null)
+        ->where('feedback', 0)
+        ->order_by('date', 'desc');
+
+      if (empty($deleted))
       {
-        $conditions['comments.deleted'] = 0;
+        $ci->db->where('deleted', 0);
       }
 
-      $this->_comments = $ci->db->select('comments.*')->from('comments')->join('dt_projects_comments', 'dt_projects_comments.comment_id=comments.id')->where($conditions)->order_by('comments.date', 'desc')->get()->result();
-      $this->_custom_vars['_comments'] = true;
+      $this->_custom_vars[$index] = $ci->db->get()->result();
     }
-    return $this->_comments;
-  }
 
-  /**
-   * Returns all undeleted comments since the last visit of $user.
-   *
-   * @param user object $user : Used to get the user id
-   *
-   * @return array : stdClass (comments)
-   */
-  public function commentsSinceLastVisit($user)
-  {
-    $ci = &get_instance();
-
-    $comments = array();
-    $last_visit = $ci->db->select('last_visit')->from('dt_projects_watchers')->where( array('project_id'=>$this->id, 'designer_id'=>$user->id) )->get();
-    if( $last_visit->num_rows() > 0 )
-    {
-      $last_visit = $last_visit->row()->last_visit;
-
-      foreach($this->comments() as $comment)
-      {
-        if( $comment->date > $last_visit )
-          $comments[] = $comment;
-      }
-    }
-    elseif( $user->owns($this) )
-      $user->watch($this);
-    return $comments;
+    return $this->_custom_vars[$index];
   }
 
   /**
@@ -2983,13 +2969,38 @@ class Project extends BaseProject
   }
 
   /**
+   * Performs a database query load the entry corresponding to a certain entry number in this project
+   * Exludes deleted entries
+   *
+   * @param $entry_number The number of the entry to get
+   * @return The entry
+   */
+  public function getEntryByNumber($entry_number)
+  {
+    $ci = &get_instance();
+    $entryObj = $ci->load->model_temp('entry', true);
+
+    $ci->db->where('project_id', $this->id);
+    $ci->db->where('deleted', 0);
+    $ci->db->where('number', $entry_number);
+    $result = $ci->db->get('dt_entries')->row();
+    
+    if(count($result) > 0)
+    {
+      $entryObj->load($result);
+    }
+
+    return $entryObj;
+  }
+
+  /**
    * Performs a database query to return all the rows corresponding to $entry_numbers
    * Exludes deleted entries
    *
    * @param array $entry_numbers
    * @return array of stdObject
    */
-  public function getEntryByNumber($entry_numbers)
+  public function getEntriesByNumber($entry_numbers)
   {
     $ci = &get_instance();
 
@@ -3263,5 +3274,4 @@ class Project extends BaseProject
       unset($addedIndustries);
     }
   }
-
 }
