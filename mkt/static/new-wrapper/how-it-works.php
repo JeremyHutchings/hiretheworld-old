@@ -62,6 +62,12 @@
         <div class="bottom-overlay"><p><a href="<?=site_url('designtourney/projects/new')?>" class="btn btn-success btn-xlarge">Get Started Now</a></p></div>
       </div>
 
+      <div class="container">
+        <div class="row">
+          <? include('mkt/static/new-wrapper/includes/design-counter.php'); ?>
+        </div>
+      </div>
+
       <? include('mkt/static/new-wrapper/includes/i-will-know.php'); ?>
 
     </div>
