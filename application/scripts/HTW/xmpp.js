@@ -66,7 +66,7 @@ function onConnect(status)
 
     if(!closing)
     {
-      connection.connect($('#username').val()+"@hiretheworld.com", "", onConnect);
+      connection.connect("", "", onConnect);
     }
   }
   else if (status == Strophe.Status.CONNECTED)
@@ -84,11 +84,11 @@ function onConnect(status)
     {
       if(initMUC)
       {
-        connection.muc.join(rooms[i]+'@comments.'+server, $('#username').val(), msgCallbacks[i], presenceCallbacks[i]);
+        connection.muc.join(rooms[i]+'@comments.'+server, $('#username').val()+"-"+connection.sid, msgCallbacks[i], presenceCallbacks[i]);
       }
       else
       {
-       connection.muc.join(rooms[i]+'@comments.'+server, $('#username').val()); 
+       connection.muc.join(rooms[i]+'@comments.'+server, $('#username').val()+"-"+connection.sid); 
       }
     }
 
@@ -108,7 +108,7 @@ function XMPPJoinRoom(room, msgCallback, presenceCallback)
 
   if(connected)
   {
-    connection.muc.join(room+'@comments.'+server, $('#username').val(), msgCallback, presenceCallback);
+    connection.muc.join(room+'@comments.'+server, $('#username').val()+"-"+connection.sid, msgCallback, presenceCallback);
   }
 }
 
