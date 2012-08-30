@@ -55,13 +55,12 @@
         <li><b>Share the contest</b> after submitting your story you will receive a unique URL. This URL will earn you 1 extra ballot for every friend of yours who uses it to submit their story idea, giving you many more chances to win.</li>
         <li><b>Win!</b>
           <ul>
-            <li><b>Book Cover Contest #1 - will be determined by a random draw from the pool of ballots.</b></li>
-            <li><b>Book Cover Contest #2 - will be awarded to the individual who refers the most authors.</b></li>
+            <li><b>Book Cover Contest #1 - Random draw from pool of ballots (Drawn Sept 17)</b></li>
+            <li><b>Book Cover Contest #2 - Awarded to the individual who refers the most authors (Drawn Oct 17)</b></li>
           </ul>
         </li>
       </ul>
-      <p>The contest closes <b>Sept 10</b> and the winner will be announced <b>Sept 11</b> so get your entries in asap!</p>
-      <p>The design contests must be activated before Oct 30th.</p>
+      <p>The design contests must be activated before Nov 30th.</p>
       <p>Click <a href="<?= site_url('how-it-works/contests-employers/') ?>">here</a> to learn more about Design Contests.</p>
       </div>
   </div>
