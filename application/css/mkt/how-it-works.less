@@ -1,6 +1,6 @@
 @import "../style.less";
 
-#how-it-works {
+#how-it-works { 
 
   .chalkboard {
     background: url('/mkt/images/new-wrapper/blackboard.jpg') bottom center;
@@ -26,6 +26,40 @@
     .guarantee { bottom:0; right: 20%; }
   }
 
+  .design-counter {
+    margin-top: 70px;
+    margin-bottom: 70px;
+    text-align: center;
+    h2 { font-weight: normal; color: #586D82;}
+    .counter {
+      display:inline-block;
+      background-color: #E4EBF3;
+      .border-radius(5px);
+      padding:10px;
+      .numbers {
+        background-color: #304A65;
+        float:left;
+        .border-radius(5px);
+        .counter-number {
+          width:120px;
+          float:left;
+          margin-right:5px;
+          font-size: @baseFontSize * 10;
+          line-height: 1;
+          font-weight: bold;
+          color: white; 
+          #gradient > .split-vertical();
+          &:first-child {
+            .border-radius(5px 0 0 5px);
+          }
+          &:last-child {
+            margin-right: 0;
+            .border-radius(0 5px 5px 0);
+          }
+        }
+      }
+    }
+  }
 
   //JAREDS STUFF
 
