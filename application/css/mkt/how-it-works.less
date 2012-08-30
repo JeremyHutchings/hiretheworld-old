@@ -4,17 +4,28 @@
 
   .chalkboard {
     background: url('/mkt/images/new-wrapper/how-it-works.jpg') bottom center;
+    min-height: 700px;
     .hero-unit {
       p { font-weight: bold; }
-      min-height: 600px;
       background-color: transparent;
       color: white;
       text-align: center;
-      .guarantee { bottom:-20px; right: 20%; }
+      padding-bottom: 25px;
     }
+    .process {
+      color: @white;
+      text-align: center;
+      h2 { color: @white; }
+      img { height:190px; }
+      margin-bottom:80px;
+    }
+    .guarantee { bottom: -90px; right: 20%; }
   }
+
+
+  //JAREDS STUFFFFF
+  
 	@import "how-it-works-jared.less";
 }
-
 
 @import "../bootstrap/responsive.less";
