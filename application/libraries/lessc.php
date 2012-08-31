@@ -104,6 +104,10 @@ class lessc {
     		return $this->cache_dir . $cache_name;
     	}
 		}
+		else
+		{
+
+		}
 	}
 
 	// attempts to find the path of an import url, returns null for css files
