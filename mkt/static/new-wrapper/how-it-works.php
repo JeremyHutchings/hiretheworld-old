@@ -40,12 +40,12 @@
               <div class="process span12">
                 <div class="row">
                   <div class="pull-left step-1">
-                    <img src="<?=site_url('mkt/images/new-wrapper/step-1-arrow.png') ?>" class="pull-right" />
+                    <img src="https://ddx0up2kmekjw.cloudfront.net/images/new-wrapper/step-1-arrow.png" class="pull-right" />
                     <h2>Fill in the Brief</h2>
                     <p>Quickly tell us what you want.<br/>You'll be done in 3 minutes!</p>
                   </div>
                   <div class="pull-left step-2">
-                    <img src="<?=site_url('mkt/images/new-wrapper/step-2-arrow.png') ?>" class="pull-right" />
+                    <img src="https://ddx0up2kmekjw.cloudfront.net/images/new-wrapper/step-2-arrow.png" class="pull-right" />
                     <h2>Get 100+ Designs</h2>
                     <p>Designers working around the world<br/>and around the clock to get you concepts!</p>
                   </div>
@@ -79,7 +79,7 @@
                   <div class="span12">
                     <div class="row">
                       <div class="span5"><hr /><p>USE OUR RISK FREE DESIGN CONTESTS</p><hr /></div>
-                      <img class="mb-guarantee pull-left" src="<?=site_url('mkt/images/new-wrapper/how-it-works/money-back-guarantee.png') ?>"/>
+                      <img class="mb-guarantee pull-left" src="https://ddx0up2kmekjw.cloudfront.net/images/new-wrapper/how-it-works/money-back-guarantee.png"/>
                       <div class="span5 last"><hr /><p>AREN'T SATISFIED? GET A FULL REFUND</p><hr /></div>
                     </div>
                   </div>

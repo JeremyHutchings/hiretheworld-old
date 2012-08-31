@@ -11985,7 +11985,7 @@ h2 {
   text-align: center;
 }
 #home .chalkboard {
-  background: url('/mkt/images/new-wrapper/blackboard.jpg') bottom center;
+  background: url('https://ddx0up2kmekjw.cloudfront.net/images/new-wrapper/blackboard.jpg') bottom center;
 }
 #home .chalkboard .underlined {
   padding-bottom: 8px;
@@ -12001,7 +12001,7 @@ h2 {
   }
 }
 #home #home-hero {
-  background: url('/mkt/images/new-wrapper/home-overlay.png') bottom center;
+  background: url('https://ddx0up2kmekjw.cloudfront.net/images/new-wrapper/home-overlay.png') bottom center;
   background-color: transparent;
   margin-bottom: 0;
   color: white;
