@@ -11,34 +11,50 @@
       color: white;
       text-align: center;
       padding: 50px 0 0;
+      @media (max-width: 480px) {
+        h2 { font-size: @baseFontSize * 1.5; }
+        p { font-size: @baseFontSize * 0.9; }
+      }
     }
     .process {
       color: @white;
       text-align: center;
+      font-weight: bold;
       h2 { color: @white; }
       .step-1, .step-2, .step-3 { h2 { padding-top:300px; } }
-      .step-1 { width:383px; background: url('/mkt/images/new-wrapper/step-1.png') top right no-repeat; }
-      .step-2 { width:380px; background: url('/mkt/images/new-wrapper/step-2.png') center right no-repeat; }
-      .step-3 { width:370px; background: url('/mkt/images/new-wrapper/step-3.png') top right no-repeat; }
+      .step-1 { width:383px; background: url('/mkt/images/new-wrapper/step-1.png') top center no-repeat; }
+      .step-2 { width:380px; background: url('/mkt/images/new-wrapper/step-2.png') top right no-repeat; }
+      .step-3 { width:370px; background: url('/mkt/images/new-wrapper/step-3.png') top center no-repeat; }
       img { margin-top: 20%; }
       margin-bottom:150px;
       @media (max-width: 1199px) {
         .step-1 { width:330px; }
         .step-2 { width:330px; }
         .step-3 { width:300px; }
-        .guarantee { bottom:30px; }
+        .step-1, .step-2, .step-3 { .background-size(350px); h2 { padding-top:250px; } }
       }
       @media (max-width: 979px) {
-
+        .step-1 { width:240px; }
+        .step-2 { width:250px; }
+        .step-3 { width:230px; }
+        .step-1, .step-2, .step-3 { .background-size(300px); h2 { padding-top:200px; } }
+        h2 { font-size: @baseFontSize * 1.5; }
+        p { font-size: @baseFontSize * 0.9; }
       }
       @media (max-width: 767px) {
-
+        .step-1 { width:200px; }
+        .step-2 { width:240px; }
+        .step-3 { width:200px; }
       }
       @media (max-width: 480px) {
-
+        .step-1, .step-2, .step-3 { padding-left: 40px; }
       }
     }
     .guarantee { bottom:10px; right: 20%; }
+    @media (max-width: 480px) {
+      max-height: 1700px;
+      background: #3F4953;
+    }
   }
 
   .design-counter {
