@@ -203,7 +203,7 @@
             <div class="span12">
               <h2>Have Fun Watching <b class="green">Your Ideas</b> Come to Life!</h2>
               <div class="row">
-                <div class="span10 offset2">
+                <div class="span10 offset4">
                   <div class="row cont">
                     <a href="<?=site_url('designtourney/projects/new')?>" class="btn btn-success btn-xlarge pull-left">Get Your Perfect Design</a>
                     <div class="span4 questions pull-left">
