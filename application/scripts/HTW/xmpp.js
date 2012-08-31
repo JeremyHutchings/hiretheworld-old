@@ -93,11 +93,7 @@ function onConnect(status)
       }
       else
       {
-<<<<<<< HEAD
        connection.muc.join(rooms[i]+'@comments.'+server, getUsername());
-=======
-        connection.muc.join(rooms[i]+'@comments.'+server, $('#username').val()+"-"+connection.sid);
->>>>>>> 5e59ca4a37c8fa4e843e86944ac4e75f2fa9fa14
       }
     }
 
