@@ -155,7 +155,11 @@ function receiveMessageHandler(message)
   }
   catch(e)
   {
-    console.Log(e);
+    if (console.log)
+    {
+      console.log(e);
+    }
+
   }
   finally
   {
@@ -186,7 +190,11 @@ function receivePresenceHandler(presence)
   }
   catch(e)
   {
-    console.Log(e);
+    if (console.log)
+    {
+      console.log(e);
+    }
+
   }
   finally
   {
