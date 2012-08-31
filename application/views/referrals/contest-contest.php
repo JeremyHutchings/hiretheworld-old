@@ -46,17 +46,22 @@
       <div id="text">
         <? $ci = &get_instance(); ?>
         <? $rowcount = $ci->db->where('inviter_id', $this->auth_user->id)->get('users_cc_referrals')->num_rows(); ?>
-        <? if ($this->auth_user->loggedIn() && $rowcount > 0): ?>
-        <div id="social-stuff-li"><?= $share ?></div>
+        <? if ($this->auth_user->loggedIn()): ?>
+          <div id="social-stuff-li"><?= $share ?></div>
+
         <? endif ?>
       <p>Self publishing is tough so we’re going to make it a little easier! We’re giving away two FREE standard book cover design contests to authors with a story (total value of $1090).  Here’s how to enter:</p>
       <ul class="numeric">
         <li><b>Share your story</b> a quick description of your book is all that’s necessary to create a draft contest. This earns you one ballot for the random draw. Limit one story per author.</li>
-        <li><b>Share the contest</b> after submitting your story you will receive a unique URL. This URL will earn you 1 extra ballot for every friend of yours who uses it to submit their story idea, giving you many more chances to win.</li>
+        <li><b>Share the contest</b> after submitting your story you will receive a unique URL. This URL will earn you 1 extra ballot for every friend of yours who uses it to submit their story idea, giving you many more chances to win.
+        <? if ($this->auth_user->loggedIn()): ?>
+          <br /><br /><p>Your Unique URL: <b><?=$this->auth_user->getReferralLink().'cc/' ?></b></p>
+        <? endif ?>
+        </li>
         <li><b>Win!</b>
           <ul>
-            <li><b>Book Cover Contest #1 - Random draw from pool of ballots (Drawn Sept 17)</b></li>
-            <li><b>Book Cover Contest #2 - Awarded to the individual who refers the most authors (Drawn Oct 17)</b></li>
+            <li><b>Book Cover Contest #1 - Random draw from pool of ballots (Drawn Sept 24)</b></li>
+            <li><b>Book Cover Contest #2 - Awarded to the individual who refers the most authors (Drawn Oct 24)</b></li>
           </ul>
         </li>
       </ul>
