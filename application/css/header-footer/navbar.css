@@ -48,7 +48,7 @@ a.aTop {
   margin: 0;
   padding: 16px 15px 7px 15px;
   display: block;
-  font: 12px Arial, Helvetica, sans-serif;
+  font: 12px "ProximaNovaRegular", Helvetica, Arial, sans-serif;
   height: 24px;
 }
 a.aTop:hover {
@@ -225,10 +225,11 @@ a.mdd-top:hover {
 
 /* system messages */
 #system-messages {
-  background: #494949;
-  color: #FFF;
+  background: #ecedef;
+  color: #555555;
+  font-weight: bold;
+  font: 12px "ProximaNovaRegular", Helvetica, Arial, sans-serif;
   width: 100%;
-  border-bottom: 1px solid #434343;
 }
 
 #system-messages .system-message-container {

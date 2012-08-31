@@ -38,4 +38,16 @@
     <meta property="fb:admins" content="<?= $fb_admin_id ?>" />
 
     <link rel="shortcut icon" href="/application/images/favicon.ico" type="image/x-icon" />
-    <link rel="canonical" href="<?= site_url(parse_url($_SERVER['REQUEST_URI'],PHP_URL_PATH)) ?>" />
+    <link rel="canonical" href="<?= site_url(parse_url($_SERVER['REQUEST_URI'],PHP_URL_PATH)) ?>" />    
+    <script type="text/javascript" src="//ajax.googleapis.com/ajax/libs/jquery/1.7.2/jquery.min.js"></script>
+
+    
+    <? if(isset($user_data) && $user_data->logged_in): ?>
+        <link rel="stylesheet" type="text/css" href="/application/css/header-footer/list.css?vers=<?= $version ?>" media="all" />
+        <link rel="stylesheet" type="text/css" href="/application/css/header-footer/icon.css?vers=<?= $version ?>" media="all" />
+        <link rel="stylesheet" type="text/css" href="/application/css/header-footer/menu.css?vers=<?= $version ?>" media="all" />
+        <link rel="stylesheet" type="text/css" href="/application/css/header-footer/navbar.css?vers=<?= $version ?>" media="all" />
+        <link rel="stylesheet" type="text/css" href="/application/css/HTW/screen.css?vers=<?= $version ?>" media="all" />
+        <script type="text/javascript" src="/application/scripts/HTW/main.js?vers=<?= $version ?>"></script>
+        <script type="text/javascript" src="/application/scripts/HTW/navbar.js?vers=<?= $version ?>"></script>
+    <? endif ?>
