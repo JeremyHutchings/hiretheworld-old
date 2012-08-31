@@ -12150,6 +12150,9 @@ h2 {
 #home .testimonials .speech.bottom {
   height: 200px;
 }
+#home .testimonials .speech.bottom p {
+  padding-top: 12px;
+}
 #home .testimonials .speech.right {
   height: 250px;
   font-size: 22.4px;
@@ -12157,6 +12160,9 @@ h2 {
 }
 #home .testimonials .facebook {
   margin-top: 25px;
+}
+#home .testimonials img {
+  margin-bottom: 10px;
 }
 @media (min-width: 1200px) {
   #home .testimonials .speech.right {

@@ -187,7 +187,7 @@
                   <div class="span6">
                     <div class="row">
                       <div class="span6 speech top">
-                        <p>“I created a profile and was earning money from home in less than 24 hours. Thanks HiretheWorld!”</p>
+                        <p>“My online designer continues to save me time and money. I wish I’d know about HiretheWorld years ago.”</p>
                         <div class="arrow"></div>
                       </div>
                     </div>
@@ -195,7 +195,7 @@
                       <div class="span3">
                         <div class="row">
                           <div class="span3 user">
-                            <p><span class="name"><img src="https://s3.amazonaws.com/htw/avatars/thumbs/d1ba90cdeb71f8572a78b2e5842e2a99.png" />Melissa Jackson</span><br/>Owner of <span class="company">Cranberry Blue</span></p>
+                            <p><span class="name"><img src="https://ddx0up2kmekjw.cloudfront.net/images/new-wrapper/joyce.png"/>Joyce Smith</span><br/>CEO of <span class="company">J.A. Smith<br/>Business Solutions</span></p>
                           </div>
                         </div>
                         <div class="row visible-desktop">
