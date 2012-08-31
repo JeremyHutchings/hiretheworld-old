@@ -7983,6 +7983,7 @@ h2 {
 .footer li {
   list-style-type: none;
   line-height: 1.5;
+  padding-left: 0;
 }
 .footer ul.title b,
 .footer li.title b {
@@ -8003,6 +8004,7 @@ h2 {
   font-size: 14px;
   font-weight: bold;
   color: #939393;
+  text-decoration: none;
 }
 .footer .footer-bottom {
   margin-top: 10px;
@@ -8012,6 +8014,10 @@ h2 {
 .footer .footer-bottom span {
   font-size: 10px;
   color: #acacac;
+}
+.footer a:visited {
+  color: #939393;
+  text-decoration: none;
 }
 .footer .sharing a {
   padding-left: 20px;
@@ -8625,6 +8631,7 @@ h2 {
 
   filter: progid:DXImageTransform.Microsoft.gradient(enabled = false);
   filter: progid:DXImageTransform.Microsoft.gradient(enabled = false);
+  text-decoration: none;
 }
 .btn:hover,
 .btn:active,
