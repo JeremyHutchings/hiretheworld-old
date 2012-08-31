@@ -14,6 +14,8 @@
 {
   height: 314px;
   background-image: url('/application/images/contest-contest/banner.png');
+  background-repeat: no-repeat;
+  background-position: center;
   margin-top: -110px;
   z-index: 2;
 }
@@ -145,6 +147,12 @@
 }
 
 #contest-contest #social-stuff
+{
+  margin: 0 auto;
+  width: 244px;
+}
+
+#contest-contest #social-stuff-li
 {
   margin: 0 auto;
   width: 244px;

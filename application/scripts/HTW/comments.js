@@ -1,3 +1,6 @@
+var forceCommentAjaxReload = false;
+var forceCommentAjax = false;
+
 var userProfileCache = new Array();
 var entryCache = new Array();
 var oldTitle;
@@ -23,7 +26,7 @@ function receiveMessageHandler(message)
     }
 
     var from = $(message).attr('from');
-    var matches =/([-\d]+)@[^\/]+\/(.*)/.exec(from);
+    var matches =/([-\d]+)@[^\/]+\/(.*)-[0-9a-f]{8}$/.exec(from);
     if(matches.length == 0)
     {
       return true;
@@ -152,7 +155,11 @@ function receiveMessageHandler(message)
   }
   catch(e)
   {
-    console.Log(e);
+    if (console.log)
+    {
+      console.log(e);
+    }
+
   }
   finally
   {
@@ -183,7 +190,11 @@ function receivePresenceHandler(presence)
   }
   catch(e)
   {
-    console.Log(e);
+    if (console.log)
+    {
+      console.log(e);
+    }
+
   }
   finally
   {
@@ -346,7 +357,7 @@ $(function()
       return;
     }
 
-    if (true || (uploadFile && typeof FileReader == "undefined"))
+    if (forceCommentAjax || (uploadFile && typeof FileReader == "undefined"))
     {
       // AJAXSubmit fallback
       if( AJAXInProgress ) return;
@@ -370,16 +381,24 @@ $(function()
             form.find('img.delete-icon').parent().remove();
           }
 
-          // temporary force page request until we figure out the session problem
-          window.location.reload();
+          // force reload after comment submit for browser compatibility
+          if (forceCommentAjaxReload)
+          {
+            window.location.reload();
+          }
+
         },
         error: function()
         {
           $.modal.close();
           AJAXInProgress = false;
 
-          // temporary force page request until we figure out the session problem
-          window.location.reload();
+          // force reload after comment submit for browser compatibility
+          if (forceCommentAjaxReload)
+          {
+            window.location.reload();
+          }
+
         }
       });
     }

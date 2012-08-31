@@ -40,7 +40,7 @@
             </div>
           </div>
         </div>
-        <div class="bottom-overlay"><p>Freelancers from 132 Countries have completed over <strong class="underlined">55,087 designs</strong> for our contests.</p></div>
+        <div class="bottom-overlay"><p>Designers from <? include('./mkt/static/includes/credibility_numbers/countries.txt') ?> Countries have completed over <strong class="underlined"><? include('./mkt/static/includes/credibility_numbers/entries.txt') ?> designs</strong> for our contests.</p></div>
       </div>
 
       <div class="overlay-container">
@@ -370,7 +370,6 @@
     </div>
 
   </div>
-<script src="//ajax.googleapis.com/ajax/libs/jquery/1.7.2/jquery.min.js"></script>
 
 <script src="<?= site_url('application/scripts/bootstrap/bootstrap.min.js') ?>"></script>
 <script src="<?= site_url('application/scripts/mkt/common.js') ?>"></script>

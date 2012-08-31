@@ -200,7 +200,7 @@
   }
 
   // save openfire tables (to be restored at the end of the script)
-  system("php $script_path/mysqldump_openfire.php > $script_path/openfire.tmp.sql");
+  system("php $script_path/mysqldump_openfire.php localgroup=$local_group > $script_path/openfire.tmp.sql");
 
   // synchronize local database with data from remote database
   system("$MYSQL $MYSQL_LOGIN -e \"DROP DATABASE IF EXISTS $db_name_local; CREATE DATABASE $db_name_local;\"");
