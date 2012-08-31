@@ -89,7 +89,6 @@
           </div>
         </div>
       </div>
-
       <div class="faqs overlay-container">
         <div class="container">
           <div class="row">
@@ -98,69 +97,66 @@
                 <div class="span10 offset1 info">
 
                   <div class="row logos">
-                    <div id="world" class="span5">
+                    <div id="world" class="span5 info-span">
                       <div class="info-text">
                         <strong>Worldwide Talent</strong>
                         <p>Access hundreds of global designers</p>
                       </div>
                     </div>
-                    <div id="money" class="span5">
+                    <div id="money" class="span5 info-span">
                       <div class="info-text">
                         <strong>Great Value</strong>
                         <p>Affordable contests starting at $265</p>
                       </div>
                     </div>
                   </div>
-
                    <div class="row logos">
-                    <div id="guarantee" class="span5">
+                    <div id="guarantee" class="span5 info-span">
                       <div class="info-text">
                         <strong>Risk-free</strong>
                         <p>We guarantee you'll love the results</p>
                       </div>
                     </div>
-                    <div id="paper-clip" class="span5">
+                    <div id="paper-clip" class="span5 info-span">
                       <div class="info-text">
                         <strong>Professional Files</strong>
                         <p>Print & web ready file formats</p>
                       </div>
                     </div>
                   </div>
-
                    <div class="row logos">
-                    <div id="clock" class="span5">
+                    <div id="clock" class="span5 info-span">
                       <div class="info-text">
                         <strong>Quick Delivery</strong>
                         <p>Get finished results in days</p>
                       </div>
                     </div>
-                    <div id="key" class="span5">
+                    <div id="key" class="span5 info-span">
                       <div class="info-text">
                         <strong>Private</strong>
                         <p>Go stealth with our privacy settings</p>
                       </div>
                     </div>
                   </div>
-
                   <div class="row logos">
-                    <div id="idea" class="span5">
+                    <div id="idea" class="span5 info-span">
                       <div class="info-text">
                         <strong>Creative Ideas</strong>
                         <p>Diverse minds means unique designs</p>
                       </div>
                     </div>
-                    <div id="talk" class="span5">
+                    <div id="talk" class="span5 info-span">
                       <div class="info-text">
                         <strong>Great Support</strong>
                         <p>Our team is super friendly & helpful</p>
                       </div>
                     </div>
                   </div>
-
                 </div>
               </div>
 
               <div class="row"><hr /></div>
+
               <div class="row">
                 <h2>FAQs</h2>
                 <div class="span10 offset1">
@@ -192,6 +188,29 @@
                         <a href="#">Does HiretheWorld have Standard of Conduct for freelancers?</a><br />
                         <a href="#">How will you find out about new projects on HiretheWorld?</a><br />
                         <a href="#">Can you follow a project without participating in it?</a><br />
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="your-ideas overlay-container">
+        <div class="container">
+          <div class="row">
+            <div class="span12">
+              <h2>Have Fun Watching <b class="green">Your Ideas</b> Come to Life!</h2>
+              <div class="row">
+                <div class="span8 offset2">
+                  <div class="row">
+                    <div class="span4">
+                      <a href="<?=site_url('designtourney/projects/new')?>" class="btn btn-success btn-xlarge">Get Your Perfect Design</a>
+                    </div>
+                    <div class="span4 questions">
+                      <strong>Questions?  Call us at 1 888 771 9675</strong>
+                      <p>9am to 5pm PST</p>
                     </div>
                   </div>
                 </div>
