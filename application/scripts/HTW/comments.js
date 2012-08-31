@@ -154,7 +154,7 @@ function receiveMessageHandler(message)
       {
         commentDiv = $(commentDiv).prependTo(comments.find('.comment-thread'));
       }
-      else // Freelance comments are allows oldest first
+      else // Freelance comments are always oldest first
       {
         commentDiv = $(commentDiv).appendTo(comments.find('.comment-thread'));
       }

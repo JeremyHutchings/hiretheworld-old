@@ -1,4 +1,5 @@
-<? // Takes a array of comments and turns them in to HTML ?>
+<? // Takes a array of comments and turns them in to HTML
+   // This prerenders the existing comments. The PHP handles existing comments while the JS handles new comments.  ?>
 <? foreach($comments as $comment): $comment = $commentObject->load($comment); ?>
 		<?
       // Users can delete comments which they own unless it is the cover letter
@@ -61,7 +62,7 @@
       $body = preg_replace(array("/\&num;/", "/\&commat;/", "/\&NewLine;/"), array("#", "@", "\r\n"), $body);
 
       // Turn URL's into links
-      // @todo There is no corresponding function in Openfire. For consistancy, the functionality should be implemented in the Openfire plugin or this call should be removed
+      // @todo There is no corresponding function in Openfire. For consistancy, the functionality should be implemented in the Openfire plugin/JS or this call should be removed
       $body = auto_link($body,'url',true);
 
       // Show entry on hover
@@ -77,7 +78,7 @@
       $users = htw_user::getValidUsers($usernames);
       $body = username_urls($body, $users);
 
-      // Conver new lines to <br/> so they appear in the browser
+      // Convert new lines to <br/> so they appear in the browser
       $body = nl2br($body);
       
       // If this type of comments can have files, the controller will pass in $fileObj
