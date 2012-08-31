@@ -333,7 +333,7 @@ $(function()
     });
 
   // Use blank password since we will authenticate using the session ID
-  connection.connect("", "", onConnect);
+  connection.connect(getUsername(), "", onConnect);
 
   if(debug)
   {
