@@ -40,7 +40,7 @@
             </div>
           </div>
         </div>
-        <div class="bottom-overlay"><p>Freelancers from 132 Countries have completed over <strong class="underlined">55,087 designs</strong> for our contests.</p></div>
+        <div class="bottom-overlay"><p>Designers from <? include('./mkt/static/includes/credibility_numbers/countries.txt') ?> Countries have completed over <strong class="underlined"><? include('./mkt/static/includes/credibility_numbers/entries.txt') ?> designs</strong> for our contests.</p></div>
       </div>
 
       <div class="overlay-container">
