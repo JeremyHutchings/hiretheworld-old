@@ -85,3 +85,8 @@
   position: relative;
   left: -12px;
 }
+
+.price-box
+{
+  width: 100px;
+}
