@@ -77,37 +77,30 @@ class lessc {
 
 	public function compileAll($cache = false, $version = '')
 	{
-		if( $cache )
+		$file_names = '';
+		foreach($this->file_list as $file)
 		{
-			$file_names = '';
+      $file_names .= $file;
+		}
+
+		$cache_name = md5($file_names) . $version . '.css';
+    if( !file_exists($this->cache_dir . $cache_name) || !$cache )
+  	{
+  		$file_data = '';
+
 			foreach($this->file_list as $file)
 			{
-        $file_names .= $file;
+				$r = $this->style_path . $file;
+        $file_data .= file_get_contents( $r ) . "\n";
 			}
 
-			$cache_name = md5($file_names) . $version . '.css';
-      if( !file_exists($this->cache_dir . $cache_name) )
-    	{
-    		$file_data = '';
-
-				foreach($this->file_list as $file)
-				{
-					$r = $this->style_path . $file;
-	        $file_data .= file_get_contents( $r ) . "\n";
-				}
-
-				file_put_contents( $this->cache_dir . $cache_name, $this->compile($file_data) );
-				return $this->cache_dir . $cache_name;
-    	}
-    	else
-    	{
-    		return $this->cache_dir . $cache_name;
-    	}
-		}
-		else
-		{
-
-		}
+			file_put_contents( $this->cache_dir . $cache_name, $this->compile($file_data) );
+			return $this->cache_dir . $cache_name;
+  	}
+  	else
+  	{
+  		return $this->cache_dir . $cache_name;
+  	}
 	}
 
 	// attempts to find the path of an import url, returns null for css files
