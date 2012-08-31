@@ -131,7 +131,7 @@ function XMPPLeaveRoom(room)
 
   if(connected)
   {
-    connection.muc.leave(room+'@comments.'+server, getUsername();
+    connection.muc.leave(room+'@comments.'+server, getUsername());
   }
 }
 
