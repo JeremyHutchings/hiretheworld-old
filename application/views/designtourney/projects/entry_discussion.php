@@ -27,14 +27,13 @@
             'employer_id' => $entry->project()->owner_id,
             'freelancer_id' => $entry->designer_id
           )); ?>
+          <div class="comments last">
+            <div class="comment-thread">
+              <?= $this->load->view('comments/list'); ?>
+            </div class="comment-thread">
+          </div>
         </div>
       <? endif ?>
-      <div class="contest comments span-24 last">
-        <div class="comment-thread">
-          <?= $this->load->view('comments/list'); ?>
-        </div class="comment-thread">
-      </div>
-    </div>
-  <? endif ?>
   </div>
+  <? endif ?>
 </div>
