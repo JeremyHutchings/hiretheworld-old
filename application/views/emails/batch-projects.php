@@ -141,6 +141,20 @@
   <p>
     <b><a href="<?= site_url('browse/projects/DESIGN') ?>">Design Contests:</a></b> <?= money( round($prizeTotal, -2),true ) ?> available across <?= $contestCount ?> contests <?=($newContests!=0 ? "(".$newContests." new)" : "") ?>
   </p>
+
+  <table width="100%" cellpadding="3" cellspacing="3" style="width: 100%; border-top: 1px solid #000; border-left: 1px solid #000; border-right: 1px solid #000; background: #fff;">
+  <? foreach ($contest_array as $item): ?>
+    <? $link = str_replace(' ','-',$item->name); ?>
+    <tr>
+      <td style="border-bottom: 1px solid #000;"><a href="<?= createProjectURL($item->id) ?>"><?= $item->name ?></a></td>
+      <td style="border-bottom: 1px solid #000;"><?= $item->type ?> Design</td>
+      <td style="border-bottom: 1px solid #000;">$<?= $item->total ?> in Prizes</td>
+      <td style="border-bottom: 1px solid #000;"><?= $item->entries ?> entries</td>
+    </tr>
+  <? endforeach ?>
+  </table>
+  <br />
+
 <? endif ?>
 <? if(count($categories)): ?>
   <b><a href="<?= site_url('browse/projects/FREELANCE') ?>">Open Projects:</a></b>

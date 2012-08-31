@@ -1,9 +1,14 @@
 <?php  if ( ! defined('BASEPATH')) exit('No direct script access allowed');
 
+/**
+ * @param  string  $uri
+ * @param  boolean $has_anchor if set to true site_url will not append url_suffix
+ * @return [type]
+ */
 function site_url($uri = '',$has_anchor = false)
 {
-  $CI =& get_instance();
-  $buffer = $CI->config->site_url($uri,$has_anchor);
+  $ci = &get_instance();
+  $buffer = $ci->config->site_url($uri,$has_anchor);
   $position = strpos($uri, '?');
 
   if ($position !== false)
