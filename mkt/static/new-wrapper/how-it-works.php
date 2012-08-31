@@ -78,9 +78,9 @@
                 <div id="mbg" class="row">
                   <div class="span12">
                     <div class="row">
-                      <div class="span5"><hr />USE OUR RISK FREE DESIGN CONTESTS<hr /></div>
-                      <div class="mb-guarantee pull-left">&nbsp;</div>
-                      <div class="span5 last"><hr />AREN'T SATISFIED? GET A FULL REFUND<hr /></div>
+                      <div class="span5"><hr /><p>USE OUR RISK FREE DESIGN CONTESTS</p><hr /></div>
+                      <img class="mb-guarantee pull-left" src="<?=site_url('mkt/images/new-wrapper/how-it-works/money-back-guarantee.png') ?>"/>
+                      <div class="span5 last"><hr /><p>AREN'T SATISFIED? GET A FULL REFUND</p><hr /></div>
                     </div>
                   </div>
                 </div>

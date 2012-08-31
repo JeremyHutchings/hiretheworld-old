@@ -44,6 +44,7 @@
           width:120px;
           float:left;
           margin-right:5px;
+          padding-top:10px;
           font-size: @baseFontSize * 10;
           line-height: 1;
           font-weight: bold;
@@ -55,6 +56,11 @@
           &:last-child {
             margin-right: 0;
             .border-radius(0 5px 5px 0);
+          }
+          @media (max-width: 480px) {
+            font-size: @baseFontSize*2;
+            margin-right:1px;
+            width:40px;
           }
         }
       }
@@ -91,13 +97,7 @@
       margin-bottom: 40px;
     }
 
-    .mb-guarantee
-    {
-      min-height: 204px;
-      width: 204px;
-      margin-left: 8px;
-      background: url('/mkt/images/new-wrapper/how-it-works/money-back-guarantee.png') top center no-repeat;
-    }
+    
 
     #mbg
     {
@@ -112,6 +112,22 @@
         background-color: #97A0A7;
         height: 3px;
         border: 0;
+      }
+      .mb-guarantee { width: 204px; margin-left: 8px; }
+      @media (max-width: 1199px) {
+        .span5 { padding-top: 30px; }
+        .mb-guarantee { width: 160px; }
+      }
+      @media (max-width: 979px) {
+        p { font-size: @smallFontSize }
+        .span5 { padding-top: 20px; }
+        .mb-guarantee { width: 130px; }
+      }
+      @media (max-width: 767px) {
+        .mb-guarantee { position:absolute; bottom:7%; left: 40%; width:100px; }
+      }
+      @media (max-width: 480px) {
+        .mb-guarantee { bottom:8%; left: 30%; }
       }
     }
   }
