@@ -22,7 +22,7 @@ function roomPing()
   // Send a presence avaliable packet to the room every minute to indicate we are still active
   for(room in rooms)
   {
-    connection.muc.setStatus(rooms[room]+'@comments.'+server, $('#username').val() + '-' + connection.sid);
+    connection.muc.setStatus(rooms[room] + '@comments.' + server, $('#username').val() + '-' + connection.sid);
   }
 }
 
@@ -88,7 +88,7 @@ function onConnect(status)
       }
       else
       {
-       connection.muc.join(rooms[i]+'@comments.'+server, $('#username').val()+"-"+connection.sid);
+        connection.muc.join(rooms[i]+'@comments.'+server, $('#username').val()+"-"+connection.sid);
       }
     }
 
