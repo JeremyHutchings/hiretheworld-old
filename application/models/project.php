@@ -732,8 +732,8 @@ class Project extends BaseProject
     return $ci->db->select('dt_projects.*,
             bpd.num_entries entryCount,
             bpp.amount prize_amount,
-            pt.name project_type,
-            projects.project_id as global_id')
+            IF(pt.name = \'Business Card\', \'Bus. Card\', pt.name) project_type,
+            projects.project_id as global_id', false)
             ->join('projects', 'projects.project_job_id = dt_projects.id AND projects.project_type = 2')
             ->join('mkt_metadata_contest', 'dt_projects.id=mkt_metadata_contest.contest_id')
             ->join('bp_dt_healthy bpd', 'bpd.project_id = projects.project_id')
@@ -3003,7 +3003,7 @@ class Project extends BaseProject
     $ci->db->where('deleted', 0);
     $ci->db->where('number', $entry_number);
     $result = $ci->db->get('dt_entries')->row();
-    
+
     if(count($result) > 0)
     {
       $entryObj->load($result);
