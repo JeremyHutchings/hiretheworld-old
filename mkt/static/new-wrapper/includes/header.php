@@ -1,3 +1,12 @@
+<?php
+  include('mkt/blog/wp-content/plugins/htw_integration/htw_integration.php');
+  if(isset($user_data) && $user_data->logged_in)
+  {
+    htw_get_header();
+    return;
+  }
+?>
+
 <div class="navbar navbar-static-top">
   <input type="hidden" id="base_url" value="<?=HTW?>" />
   <div class="navbar-inner">

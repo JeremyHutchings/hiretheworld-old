@@ -12,8 +12,7 @@
   ?>
   <meta name="viewport" content="width=device-width">
 
-  <link rel="stylesheet/less" href="<?= site_url('application/css/mkt/how-it-works.less') ?>?vers=<?= $version ?>">
-  <script src="<?= site_url('application/scripts/less-1.3.0.min.js') ?>"></script>
+  <link rel="stylesheet" type="text/css" href="<?= site_url('application/css/mkt/how-it-works.css') ?>?vers=<?= $version ?>" />
 
   <!-- Use SimpLESS (Win/Linux/Mac) or LESS.app (Mac) to compile your .less files
   to style.css, and replace the 2 lines above by this one:
@@ -94,7 +93,7 @@
           <div class="row">
             <div class="span12">
               <div class="row">
-                <div class="span10 offset1 info">
+                <div class="span10 offset1 information">
 
                   <div class="row logos">
                     <div id="world" class="span5 info-span">
@@ -150,44 +149,6 @@
                         <strong>Great Support</strong>
                         <p>Our team is super friendly & helpful</p>
                       </div>
-                    </div>
-                  </div>
-                </div>
-              </div>
-
-              <div class="row"><hr /></div>
-
-              <div class="row">
-                <h2>FAQs</h2>
-                <div class="span10 offset1">
-                  <div class="row">
-                    <div class="span5">
-                      <h3>General Questions</h3>
-                        <a href="#">What is HiretheWorld?</a><br />
-                        <a href="#">What can I do without signing up?</a><br />
-                        <a href="#">How do you sign up as a Designer or Employer?</a><br />
-                        <a href="#">I didn't get an activation email. What gives?</a><br />
-                        <a href="#">How do I change my email and password?</a><br />
-                      <h3>Help for Employers</h3>
-                        <a href="#">Why should you use Hiretheworld for your design needs?</a><br />
-                        <a href="#">What types of design projects can you post?</a><br />
-                        <a href="#">Can you post a project in multiple categories?</a><br />
-                        <a href="#">I don't see the category I need for my project.</a><br />
-                        <a href="#">Why are web design projects design only (uncoded)?</a><br />
-                    </div>
-                    <div class="span5">
-                      <h3>Payment Questions</h3>
-                        <a href="#">What payment methods can I use?</a><br />
-                        <a href="#">Will your purchase be secure?</a><br />
-                        <a href="#">Why do you have to pay up front?</a><br />
-                        <a href="#">What is the HiretheWorld fee?</a><br />
-                        <a href="#">Can you get a receipt for your payment?</a><br />
-                      <h3>Help for Freelancers</h3>
-                        <a href="#">Why should you join HiretheWorld as a freelancer?</a><br />
-                        <a href="#">What will it cost you to be a freelancer on Hiretheworld?</a><br />
-                        <a href="#">Does HiretheWorld have Standard of Conduct for freelancers?</a><br />
-                        <a href="#">How will you find out about new projects on HiretheWorld?</a><br />
-                        <a href="#">Can you follow a project without participating in it?</a><br />
                     </div>
                   </div>
                 </div>

@@ -94,7 +94,7 @@
           <div class="row">
             <div class="span12">
               <div class="row">
-                <div class="span10 offset1 info">
+                <div class="span10 offset1 information">
 
                   <div class="row logos">
                     <div id="world" class="span5 info-span">
@@ -229,7 +229,6 @@
     </div>
 
   </div>
-<script src="//ajax.googleapis.com/ajax/libs/jquery/1.7.2/jquery.min.js"></script>
 
 <script src="<?= site_url('application/scripts/bootstrap/bootstrap.min.js') ?>"></script>
 <script src="<?= site_url('application/scripts/mkt/common.js') ?>"></script>
