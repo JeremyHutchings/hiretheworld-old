@@ -203,12 +203,10 @@
             <div class="span12">
               <h2>Have Fun Watching <b class="green">Your Ideas</b> Come to Life!</h2>
               <div class="row">
-                <div class="span8 offset2">
-                  <div class="row">
-                    <div class="span4">
-                      <a href="<?=site_url('designtourney/projects/new')?>" class="btn btn-success btn-xlarge">Get Your Perfect Design</a>
-                    </div>
-                    <div class="span4 questions">
+                <div class="span10 offset2">
+                  <div class="row cont">
+                    <a href="<?=site_url('designtourney/projects/new')?>" class="btn btn-success btn-xlarge pull-left">Get Your Perfect Design</a>
+                    <div class="span4 questions pull-left">
                       <strong>Questions?  Call us at 1 888 771 9675</strong>
                       <p>9am to 5pm PST</p>
                     </div>
