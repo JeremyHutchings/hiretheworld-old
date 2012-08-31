@@ -225,6 +225,11 @@ class Tasks extends CI_Controller {
           $this->HTW_User->read($user_id);
 
           // emit email through standard email view
+          $ci = &get_instance();
+          $query = "SELECT d.id AS id, d.name AS name, t.name AS type, SUM(p.amount) AS total, e.entries AS entries FROM dt_projects d JOIN dt_project_types t ON d.project_type_id = t.id JOIN dt_prizes p ON d.id = p.project_id LEFT JOIN (SELECT d.id AS id, COUNT(e.id) AS entries FROM dt_projects d JOIN dt_entries e ON d.id = e.project_id WHERE e.deleted = 0 AND e.withdrawn = 0 GROUP BY d.id) e ON d.id = e.id WHERE d.status = 2 AND d.start_date IS NOT NULL GROUP BY d.id ORDER BY e.entries ASC;";
+          $open_contest = $ci->db->query($query)->result();
+          $data['contest_array'] = $open_contest;
+
           $data['subject'] = 'New Projects at HiretheWorld';
           $data['recipients'] = $this->HTW_User->email_address;
 
@@ -1568,13 +1573,13 @@ class Tasks extends CI_Controller {
     $this->load->helper('email');
     $this->load->model(array('htw_user', 'notification', 'systemproject'));
 
-    $sql = 
+    $sql =
     'SELECT p.system_project_id, p.user_id, s.project_owner_id,
         COUNT(*) as count, MIN(c.id) as min_comment_id, MAX(c.id) as max_comment_id
-      FROM projects_watchers AS p 
-      INNER JOIN comments AS c ON p.system_project_id = c.project_id AND p.user_id != c.user_id 
+      FROM projects_watchers AS p
+      INNER JOIN comments AS c ON p.system_project_id = c.project_id AND p.user_id != c.user_id
       INNER JOIN projects AS s ON s.project_id = p.system_project_id
-      WHERE c.date > p.last_seen AND c.date > p.last_emailed 
+      WHERE c.date > p.last_seen AND c.date > p.last_emailed
         AND (s.project_owner_id = p.user_id OR c.freelancer_id = p.user_id OR c.freelancer_id IS NULL)
       GROUP BY p.system_project_id AND p.user_id';
 
@@ -1589,7 +1594,7 @@ class Tasks extends CI_Controller {
         $r->projects = array();
         $r->count = 0;
       }
-      
+
       $p = new stdClass();
       $p->project_id = $row->system_project_id;
       $p->count = $row->count;
@@ -1626,7 +1631,7 @@ class Tasks extends CI_Controller {
       }
 
       $data['recipients'] = $this->htw_user->email_address;
-      $data['pending'] = true;                
+      $data['pending'] = true;
       $data['user'] = $this->htw_user;
 
       $data['projects'] = $projectsList;
@@ -1660,7 +1665,7 @@ class Tasks extends CI_Controller {
       $this->db->select('propValue');
       $this->db->where('name', 'xmpp.socket.plain.port');
       $query = $this->db->get('ofProperty');
-      
+
       foreach($query->result() as $row)
       {
         $port = $row->propValue;
@@ -1678,7 +1683,7 @@ class Tasks extends CI_Controller {
 
       // Write the start XML
       socket_write($sock, $startStream);
-      
+
       // Set the socket to blocking so we don't have to loop to receive the response
       if (!socket_set_block($sock))
         throw new Exception('Unable to set blocking mode for socket');
@@ -1704,7 +1709,7 @@ class Tasks extends CI_Controller {
       $serverString = 'from="chat.hiretheworld.com"';
       // This indicates that the HiretheWorld Authentication plugin is loaded
       $HTWMechanism = '<mechanism>X-HIRETHEWORLD-SESSION</mechanism>';
-      
+
       if(mb_strpos($buf, $startOfResponse) === FALSE)
         throw new Exception("Openfire not sending start of stream");
 
@@ -1722,7 +1727,7 @@ class Tasks extends CI_Controller {
 
       // Send error email
       $this->load->helper('email');
-      
+
       $data = array();
       $data['user'] = new stdClass();
       $data['user']->email_address = (ENVIRONMENT == 'production' ? 'arash@hiretheworld.com' : 'htwcrons@mailinator.com');
