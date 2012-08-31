@@ -38,6 +38,11 @@ function checkUserMsgs() {
         $('#countUnreadNotifications').html(unreadNotifications).hide();
         // $('#navNotifications').addClass('nothingNew');
       }
+
+      if(data.sessionID)
+      {
+        $('#sid').val(data.sessionID);
+      }
       setTimeout(checkUserMsgs, checkTimeout);
     }
   });
