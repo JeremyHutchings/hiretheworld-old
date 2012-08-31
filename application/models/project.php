@@ -729,9 +729,16 @@ class Project extends BaseProject
       $ci->db->order_by('first_page', 'DESC');
     if(is_null($typeIds) or empty($typeIds))
       $typeIds=array('1','33','13','17','18','9','11','34','7','15','35');
-    return $ci->db->select('dt_projects.*, (select count(*) from dt_entries where dt_entries.project_id = dt_projects.id) entryCount, projects.project_id as global_id')
+    return $ci->db->select('dt_projects.*,
+            bpd.num_entries entryCount,
+            bpp.amount prize_amount,
+            pt.name project_type,
+            projects.project_id as global_id')
             ->join('projects', 'projects.project_job_id = dt_projects.id AND projects.project_type = 2')
             ->join('mkt_metadata_contest', 'dt_projects.id=mkt_metadata_contest.contest_id')
+            ->join('bp_dt_healthy bpd', 'bpd.project_id = projects.project_id')
+            ->join('bp_payment_by_project bpp', 'bpp.project_id = projects.project_id')
+            ->join('dt_project_types pt', 'pt.id = dt_projects.project_type_id')
             ->where('dt_projects.deleted',0)->where('dt_projects.refunded',0)
             ->where('dt_projects.id NOT IN (SELECT source_id FROM projects_features JOIN features_available ON features_available.id = projects_features.feature_id WHERE projects_features.site = '.config_item('sites')->designtourney.' AND features_available.code IN ( \'see\', \'nda\' ))')
             ->where_in('dt_projects.project_type_id',$typeIds)
@@ -1934,13 +1941,17 @@ class Project extends BaseProject
    *
    * @return dt_user Object
    */
-  public function owner()
+  public function owner($htw_user = false)
   {
-    $index = '_owner_'.$this->owner_id;
+    $index = '_owner_'.$this->owner_id. ($htw_user ? '_htw' : '');
     if( !isset($this->_custom_vars[$index]) )
     {
       $name = $index.'_model';
-      if ($this->isType('dt_project'))
+      if($htw_user)
+      {
+       $this->$index = $this->getRelatedModel( 'htw_user', 'owner_id' );
+      }
+      else if ($this->isType('dt_project'))
       {
         $this->$index = $this->getRelatedModel( 'dt_user', 'owner_id' );
       }
@@ -2618,16 +2629,24 @@ class Project extends BaseProject
   {
     $ci = &get_instance();
 
-    $query = 'SELECT u.user_name, e1.*
+    $query = "
+      SELECT u.user_name, e1.*
       FROM users u, dt_entries e1
-      WHERE u.id = e1.designer_id AND e1.project_id='.$this->id.' AND e1.deleted=0 AND e1.withdrawn=0 and e1.rating >=0
-      AND e1.winner_rank IN
-      (SELECT MIN(e2.winner_rank) FROM dt_entries e2
-      WHERE e1.project_id = e2.project_id AND e1.designer_id = e2.designer_id)
+      WHERE u.id = e1.designer_id
+        AND e1.project_id = {$this->id}
+        AND e1.deleted=0
+        AND e1.withdrawn=0
+        AND e1.rating >=0
+        AND e1.winner_rank IN
+        (
+          SELECT MIN(e2.winner_rank)
+          FROM dt_entries e2
+          WHERE e1.project_id = e2.project_id
+          AND e1.designer_id = e2.designer_id
+        )
       GROUP BY u.user_name, e1.winner_rank
       ORDER BY winner_rank ASC
-
-      LIMIT '.$limit;
+      LIMIT {$limit}";
 
       return $ci->db->query($query)->result();
   }

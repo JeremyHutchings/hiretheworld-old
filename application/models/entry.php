@@ -641,7 +641,7 @@ class Entry extends BaseProject
   {
     $ci = &get_instance();
     $entry = $ci->load->model_temp('entry', true);
-    $single_entry = $ci->db->select('dt_entries.*')->from('dt_entries')->join('mkt_metadata_contest', 'dt_entries.project_id = mkt_metadata_contest.contest_id')->where('dt_entries.is_winner', 1)->order_by('RAND()')->limit(1)->get()->row();
+    $single_entry = $ci->db->select('dt_entries.*')->from('dt_entries')->join('mkt_metadata_contest', 'dt_entries.project_id = mkt_metadata_contest.contest_id')->where('dt_entries.is_winner', 1)->order_by('dt_entries.id DESC')->limit(1)->get()->row();
     $entry->load( $single_entry );
     return $entry;
   }
