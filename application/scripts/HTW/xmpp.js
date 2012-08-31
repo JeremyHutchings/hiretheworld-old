@@ -19,7 +19,7 @@ var pingInterval;
 
 function getUsername()
 {
-    return $('#username').val() + '-' + connection.sid;
+  return $('#username').val() + '-' + connection.sid;
 }
 
 function roomPing()
@@ -27,7 +27,7 @@ function roomPing()
   // Send a presence avaliable packet to the room every minute to indicate we are still active
   for(room in rooms)
   {
-    connection.muc.setStatus(rooms[room]+'@comments.'+server, getUsername());
+    connection.muc.setStatus(rooms[room] + '@comments.' + server, getUsername());
   }
 }
 
@@ -89,11 +89,11 @@ function onConnect(status)
     {
       if(initMUC)
       {
-        connection.muc.join(rooms[i]+'@comments.'+server, getUsername(), msgCallbacks[i], presenceCallbacks[i]);
+        connection.muc.join(rooms[i] + '@comments.' + server, getUsername(), msgCallbacks[i], presenceCallbacks[i]);
       }
       else
       {
-       connection.muc.join(rooms[i]+'@comments.'+server, getUsername());
+       connection.muc.join(rooms[i] + '@comments.' + server, getUsername());
       }
     }
 
@@ -113,7 +113,7 @@ function XMPPJoinRoom(room, msgCallback, presenceCallback)
 
   if(connected)
   {
-    connection.muc.join(room+'@comments.'+server, getUsername(), msgCallback, presenceCallback);
+    connection.muc.join(room + '@comments.' + server, getUsername(), msgCallback, presenceCallback);
   }
 }
 
@@ -131,7 +131,7 @@ function XMPPLeaveRoom(room)
 
   if(connected)
   {
-    connection.muc.leave(room+'@comments.'+server, getUsername());
+    connection.muc.leave(room + '@comments.' + server, getUsername());
   }
 }
 
@@ -170,7 +170,7 @@ function XMPPSendComment(room, message)
     return false;
   }
 
-  connection.muc.message(room+'@comments.'+server, null, message, null, "groupchat");
+  connection.muc.message(room + '@comments.' + server, null, message, null, "groupchat");
   $.modal.close();
   return true;
 }
@@ -196,7 +196,7 @@ function XMPPSendCommentNotification(room, commentID)
     return false;
   }
 
-  room = room+'@comments.'+server;
+  room = room + '@comments.' + server;
   msg = $msg({
     to: room,
     from: connection.jid,
@@ -232,7 +232,7 @@ function XMPPDeleteComment(room, commentID)
     return false;
   }
 
-  room = room+'@comments.'+server;
+  room = room + '@comments.' + server;
   var msg;
   msg = $msg({
     to: room,
@@ -333,7 +333,7 @@ $(function()
     });
 
   // Use blank password since we will authenticate using the session ID
-  connection.connect("", "", onConnect);
+  connection.connect(getUsername(), "", onConnect);
 
   if(debug)
   {
@@ -348,7 +348,7 @@ $(function()
     connection.sync = true;
     for(i = 0; i < rooms.length; i++)
     {
-      connection.muc.leave(rooms[i]+'@comments.'+server, getUsername());
+      connection.muc.leave(rooms[i] + '@comments.' + server, getUsername());
     }
     connection.flush();
     connection.disconnect();
