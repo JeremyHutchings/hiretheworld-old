@@ -49,9 +49,9 @@
         {
           if( end(explode('.', $sheet)) == 'less' )
           {
-            $new_name = str_replace('.less', '.css', $sheet);
-            $ci->lessc->compileFile(APPPATH . 'css/'. $sheet, 'asset_cache/' . $new_name);
-            echo '<link rel="stylesheet" type="text/css" href="'.site_url('asset_cache/'.$new_name).'" media="all" />';
+            $new_name = str_replace(array('.less', '/'), array('.css', '-'), $sheet);
+            $ci->lessc->compileFile(APPPATH . 'css/'. $sheet, 'assets_cache/' . $new_name);
+            echo '<link rel="stylesheet" type="text/css" href="'.site_url('assets_cache/'.$new_name).'" media="all" />';
           }
           else
           {
