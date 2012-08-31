@@ -138,7 +138,7 @@ function get_assets($path)
 
       /* assets for projects controller */
     case 'projects/payment':
-    $assets['style_sheets'] = array('designtourney/payment.css', 'forms/new_credit_card.css');
+      $assets['style_sheets'] = array('designtourney/payment.css', 'forms/new_credit_card.css');
       $assets['scripts'] = array('designtourney/projects/payment.js', 'HTW/form-helper.js', 'HTW/ip-auto-fill.js', 'jquery/jquery.maskedinput.js', 'forms/payment_verification.js', 'forms/new_credit_card.js');
       break;
     case 'projects/featured':

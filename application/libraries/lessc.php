@@ -75,6 +75,11 @@ class lessc {
 		$this->file_list[] = $file_path;
 	}
 
+	public function clearFiles()
+	{
+		$this->file_list = array();
+	}
+
 	public function compileAll($cache = false, $version = '')
 	{
 		$file_names = '';
