@@ -17,12 +17,17 @@ var fileData = new Array();
 
 var pingInterval;
 
+function getUsername()
+{
+    return $('#username').val() + '-' + connection.sid;
+}
+
 function roomPing()
 {
   // Send a presence avaliable packet to the room every minute to indicate we are still active
   for(room in rooms)
   {
-    connection.muc.setStatus(rooms[room]+'@comments.'+server, $('#username').val() + '-' + connection.sid);
+    connection.muc.setStatus(rooms[room]+'@comments.'+server, getUsername());
   }
 }
 
@@ -84,11 +89,11 @@ function onConnect(status)
     {
       if(initMUC)
       {
-        connection.muc.join(rooms[i]+'@comments.'+server, $('#username').val()+"-"+connection.sid, msgCallbacks[i], presenceCallbacks[i]);
+        connection.muc.join(rooms[i]+'@comments.'+server, getUsername(), msgCallbacks[i], presenceCallbacks[i]);
       }
       else
       {
-       connection.muc.join(rooms[i]+'@comments.'+server, $('#username').val()+"-"+connection.sid);
+       connection.muc.join(rooms[i]+'@comments.'+server, getUsername());
       }
     }
 
@@ -108,7 +113,7 @@ function XMPPJoinRoom(room, msgCallback, presenceCallback)
 
   if(connected)
   {
-    connection.muc.join(room+'@comments.'+server, $('#username').val()+"-"+connection.sid, msgCallback, presenceCallback);
+    connection.muc.join(room+'@comments.'+server, getUsername(), msgCallback, presenceCallback);
   }
 }
 
@@ -126,7 +131,7 @@ function XMPPLeaveRoom(room)
 
   if(connected)
   {
-    connection.muc.leave(room+'@comments.'+server, $('#username').val());
+    connection.muc.leave(room+'@comments.'+server, getUsername();
   }
 }
 
@@ -328,7 +333,7 @@ $(function()
     });
 
   // Use blank password since we will authenticate using the session ID
-  connection.connect($('#username').val()+"@"+server, "", onConnect);
+  connection.connect("", "", onConnect);
 
   if(debug)
   {
@@ -343,7 +348,7 @@ $(function()
     connection.sync = true;
     for(i = 0; i < rooms.length; i++)
     {
-      connection.muc.leave(rooms[i]+'@comments.'+server, $('#username').val());
+      connection.muc.leave(rooms[i]+'@comments.'+server, getUsername());
     }
     connection.flush();
     connection.disconnect();
