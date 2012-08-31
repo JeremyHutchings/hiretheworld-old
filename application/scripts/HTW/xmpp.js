@@ -4,6 +4,7 @@ var server = "chat.hiretheworld.com";
 var connected = false;
 var connectionFailed = false;
 var closing = false;
+var initMUC = true;
 var debug = false;
 
 var rooms = new Array();
@@ -16,13 +17,18 @@ var fileData = new Array();
 
 var pingInterval;
 
+function getUsername()
+{
+  return $('#username').val() + '-' + connection.sid;
+}
+
 function roomPing()
 {
-    // Send a presence avaliable packet to the room every minute to indicate we are still active
-    for(room in rooms)
-    {
-        connection.muc.setStatus(rooms[room]+'@comments.'+server, $('#username').val());
-    }
+  // Send a presence avaliable packet to the room every minute to indicate we are still active
+  for(room in rooms)
+  {
+    connection.muc.setStatus(rooms[room] + '@comments.' + server, getUsername());
+  }
 }
 
 function onConnect(status)
@@ -65,7 +71,7 @@ function onConnect(status)
 
     if(!closing)
     {
-      connection.connect($('#username').val()+"@hiretheworld.com", "", onConnect);
+      connection.connect("", "", onConnect);
     }
   }
   else if (status == Strophe.Status.CONNECTED)
@@ -75,19 +81,27 @@ function onConnect(status)
       console.log('Strophe is connected.');
     }
 
-    connection.muc.init(connection);
     connected = true;
     connectionFailed = false;
 
+    connection.muc.init(connection);
     for(i = 0; i < rooms.length; i++)
     {
-      connection.muc.join(rooms[i]+'@comments.'+server, $('#username').val(), msgCallbacks[i], presenceCallbacks[i]);
+      if(initMUC)
+      {
+        connection.muc.join(rooms[i] + '@comments.' + server, getUsername(), msgCallbacks[i], presenceCallbacks[i]);
+      }
+      else
+      {
+       connection.muc.join(rooms[i] + '@comments.' + server, getUsername());
+      }
     }
 
     clearTimeout(pingInterval);
     pingInterval = setInterval(function() {
       roomPing();
     }, 60000);
+    initMUC = false;
   }
 }
 
@@ -99,7 +113,7 @@ function XMPPJoinRoom(room, msgCallback, presenceCallback)
 
   if(connected)
   {
-    connection.muc.join(room+'@comments.'+server, $('#username').val(), msgCallback, presenceCallback);
+    connection.muc.join(room + '@comments.' + server, getUsername(), msgCallback, presenceCallback);
   }
 }
 
@@ -117,7 +131,7 @@ function XMPPLeaveRoom(room)
 
   if(connected)
   {
-    connection.muc.leave(room+'@comments.'+server, $('#username').val());
+    connection.muc.leave(room + '@comments.' + server, getUsername());
   }
 }
 
@@ -156,7 +170,7 @@ function XMPPSendComment(room, message)
     return false;
   }
 
-  connection.muc.message(room+'@comments.'+server, null, message, null, "groupchat");
+  connection.muc.message(room + '@comments.' + server, null, message, null, "groupchat");
   $.modal.close();
   return true;
 }
@@ -182,7 +196,7 @@ function XMPPSendCommentNotification(room, commentID)
     return false;
   }
 
-  room = room+'@comments.'+server;
+  room = room + '@comments.' + server;
   msg = $msg({
     to: room,
     from: connection.jid,
@@ -218,7 +232,7 @@ function XMPPDeleteComment(room, commentID)
     return false;
   }
 
-  room = room+'@comments.'+server;
+  room = room + '@comments.' + server;
   var msg;
   msg = $msg({
     to: room,
@@ -311,8 +325,15 @@ $(function()
     }
   });
 
+  // Set the ping interval to 50 seconds and the server timeout interval to 100 seconds
+  connection.connectionmanager.configure(
+    {
+        receiveTimeout: 100, // in seconds
+        pingTimeout: 50, // in seconds
+    });
+
   // Use blank password since we will authenticate using the session ID
-  connection.connect($('#username').val()+"@hiretheworld.com", "", onConnect);
+  connection.connect(getUsername(), "", onConnect);
 
   if(debug)
   {
@@ -327,7 +348,7 @@ $(function()
     connection.sync = true;
     for(i = 0; i < rooms.length; i++)
     {
-      connection.muc.leave(rooms[i]+'@comments.'+server, $('#username').val());
+      connection.muc.leave(rooms[i] + '@comments.' + server, getUsername());
     }
     connection.flush();
     connection.disconnect();
