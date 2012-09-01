@@ -180,7 +180,8 @@
       <?= form_label('Must Purchase', 'must_purchase[0]') ?>
     </div>
     <div class="span-6 text-left hidden price">
-      $<?= form_input('price[]', '', 'class="required digits"') ?>
+      <?= form_dropdown('munit[]', array('$' => '$', 'Credits' => 'Credits'), '$') ?>
+      <?= form_input('price[]', '', 'class="required digits price-box"') ?>
     </div>
     <div class="span-2 last">
       <a href="#" class="remove">remove</a>
