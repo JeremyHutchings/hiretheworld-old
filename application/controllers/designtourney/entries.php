@@ -151,6 +151,7 @@ class Entries extends CI_Controller {
       $disclaimer = "I have used Clip Art and Stock images in my design. \nSource URLs are: \n";
 
       $urls = $this->input->post('url');
+      $units = $this->input->post('munit');
       $prices = $this->input->post('price');
       $must_purchase = $this->input->post('must_purchase');
 
@@ -160,13 +161,26 @@ class Entries extends CI_Controller {
         $disclaimer .= $br.trim($urls[$i]);
         if( in_array($i, $must_purchase) )
         {
+          $munit = trim( $units[$i] );
           $price = trim( $prices[$i] );
           if( $price != '' )
-            $disclaimer .= ' ( Must be Purchased at $'.$price.' )';
+          {
+            if ($munit == 'Credits')
+            {
+              $disclaimer .= ' ( Must be Purchased at '.$price.' Credits )';
+            }
+
+            else
+            {
+              $disclaimer .= ' ( Must be Purchased at $'.$price.' )';
+            }
+
+          }
+
           else
             $disclaimer .= ' ( Must be Purchased - Amount not specified )';
         }
-        $br = '<br/>';
+        $br = "\n";
       }
     }
 

@@ -17,20 +17,22 @@ var fileData = new Array();
 
 var pingInterval;
 
+// Generates the username as the HTW username - SessionID
 function getUsername()
 {
   return $('#username').val() + '-' + connection.sid;
 }
 
+// Send a presence avaliable packet to the room every minute to indicate we are still active
 function roomPing()
 {
-  // Send a presence avaliable packet to the room every minute to indicate we are still active
   for(room in rooms)
   {
     connection.muc.setStatus(rooms[room] + '@comments.' + server, getUsername());
   }
 }
 
+// Callback from Strophe when connection status changes
 function onConnect(status)
 {
   if (status == Strophe.Status.CONNECTING)
@@ -87,6 +89,8 @@ function onConnect(status)
     connection.muc.init(connection);
     for(i = 0; i < rooms.length; i++)
     {
+      // Only pass in callbacks on the first join
+      // If we pass in callbacks on reconnect, the handlers will be called multiple times
       if(initMUC)
       {
         connection.muc.join(rooms[i] + '@comments.' + server, getUsername(), msgCallbacks[i], presenceCallbacks[i]);
@@ -105,6 +109,13 @@ function onConnect(status)
   }
 }
 
+/**
+ * Call this function for join a comment room
+ *
+ * @param room The name of the room to join
+ * @param msgCallback This handler will be called when a new message arrives in the room
+ * @param presenceCallback This handler will be called when a new presence is received from the room
+ */
 function XMPPJoinRoom(room, msgCallback, presenceCallback)
 {
   rooms.push(room);
@@ -117,6 +128,10 @@ function XMPPJoinRoom(room, msgCallback, presenceCallback)
   }
 }
 
+/**
+ * Call this function to notify Openfire that we are leaving the room
+ * @param room The name of the room we are leaving
+ */
 function XMPPLeaveRoom(room)
 {
   var i = rooms.indexOf(room);
@@ -135,6 +150,12 @@ function XMPPLeaveRoom(room)
   }
 }
 
+/**
+ * Send a mesage to a room
+ *
+ * @param room The name of the room we are sending the message to
+ * @param message The text of the message we are sending
+ */
 function XMPPSendComment(room, message)
 {
   // Check that we are in the room
@@ -143,6 +164,7 @@ function XMPPSendComment(room, message)
     return;
   }
 
+  // Wait until FileReaders have finished reading the files to upload
   while(fileReaders.length > 0)
   {
     if(fileReaders[0].readyState == 2)
@@ -158,6 +180,7 @@ function XMPPSendComment(room, message)
     }
   }
 
+  // If we aren't connected set a timeout to try sending again in 100ms
   if(!connection && !connectionFailed)
   {
     setTimeout( function() {
@@ -165,17 +188,25 @@ function XMPPSendComment(room, message)
     },100);
     return true;
   }
-  else if(connectionFailed)
+  else if(connectionFailed) // If we couldn't connect to Openfire, we can't send messages
   {
     return false;
   }
 
+  // Send the message. Strophe.cm.js will prevent us from losing the message if the connection drops
   connection.muc.message(room + '@comments.' + server, null, message, null, "groupchat");
+
+  // Close the AJAX loader
   $.modal.close();
   return true;
 }
 
-
+/**
+ * Notify Openfire that we submitted a comment via AJAX
+ *
+ * @param room The name of the room we sent the message to
+ * @param commentID The id of comment which was saved into DB
+ */
 function XMPPSendCommentNotification(room, commentID)
 {
   // Check that we are in the room
@@ -212,6 +243,12 @@ function XMPPSendCommentNotification(room, commentID)
   return true;
 }
 
+/**
+ * Delete a comment
+ *
+ * @param room The name of the room we are deleting the message from
+ * @param commentID The id of comment which we are deleting
+ */
 function XMPPDeleteComment(room, commentID)
 {
   // Check that we are in the room
@@ -248,6 +285,13 @@ function XMPPDeleteComment(room, commentID)
   return true;
 }
 
+
+/**
+ * Use the FileReader api to read a file and store the data
+ *
+ * @param field The HTML input field
+ * @param fileTooLargeCallback The function called if the file exceeds 20MB
+ */
 function XMPPReadFile(field, fileTooLargeCallback)
 {
   if(typeof field == "undefined")
@@ -279,6 +323,11 @@ function XMPPReadFile(field, fileTooLargeCallback)
   $(field).val('');
 }
 
+/**
+ * Called by Strophe to attach files and base_url before sending a message
+ *
+ * @param msg The Strophe message object
+ */
 function attachFiles(msg)
 {
   msg.c("base_url", {xmlns: "com:hiretheworld:xmpp"}, $('#base_url').val());
@@ -341,6 +390,7 @@ $(function()
     connection.rawOutput = function (data) { console.log('SEND: ' + data); };
   }
 
+  // Before the window closings or we go to another page, leave all the rooms and disconnect
   window.onbeforeunload = function(e)
   {
     closing = true;
