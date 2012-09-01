@@ -385,6 +385,8 @@ class Tasks extends CI_Controller {
   * This table is used for many of the SEO contest page building functions
   * There is a single column for all the geographic data, the geographic column can be a country, state/province or city
   * The niches here are only niches with the industry type(1)
+  *
+  * TODO: Make this exclude private (nda, see, sej) contests. They shouldn't get into the mkt system, but just in case, we should exclude them here.
   */
   private function createContestMetadata()
   {
@@ -670,15 +672,15 @@ class Tasks extends CI_Controller {
     $this->db->query('DROP TABLE IF EXISTS contest_metadata');
   }
 
-  /* adds the next 5 cities from the seo_cities table that do not have contest seo pages in every combination of niche and contest type */
-  public function addSEOContestCities($verification =  null)
+  /* adds the next $city_count cities from the seo_cities table that do not have contest seo pages in every combination of niche and contest type */
+  public function addSEOContestCities($verification =  null, $city_count = 5)
   {
     $this->db->query("INSERT IGNORE INTO seo_contest (url_fragment, geographic, niche_id, contest_type_id)
     SELECT LOWER(CONCAT_WS('_', REPLACE(REPLACE(city, ' ', '-'), '/', '-'), niche_url, type_url)) AS url_fragment,
     LOWER(city) AS geographic, niches.id AS niche_id, dt_project_types.id AS contest_type_id FROM
     (SELECT seo_cities.* FROM seo_cities
     LEFT JOIN seo_contest ON city = geographic
-    WHERE geographic IS NULL LIMIT 5) AS cities,
+    WHERE geographic IS NULL LIMIT ".$city_count.") AS cities,
     dt_project_types,
     (SELECT id, niche_url FROM mkt_metadata_niches UNION SELECT NULL AS id, NULL AS niche_url) AS niches
     WHERE dt_project_types.category_id != 32");
