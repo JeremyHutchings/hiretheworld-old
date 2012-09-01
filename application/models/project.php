@@ -257,14 +257,18 @@ class Project extends BaseProject
    * @param {array} $order_by : descending order of activity dates by default
    * @param {integer} $limit :  limiting the result set (optional)
    * @param {integer} $start :  starting row for the result set (optional)
+   * @param {boolean} $visible :  whether to return contests that have seach engine exclusion/nda
    *
    * @return {array} : a list of contests satisfying giving criteria
    */
-  public function get( $conditions = null, $order_by = null, $limit = null, $start = null )
+  public function get( $conditions = null, $order_by = null, $limit = null, $start = null, $visible = false )
   {
     $ci = &get_instance();
 
     $conditions = self::parseConditions($conditions);
+
+    if($visible)
+      $ci->db->join('projects_features', 'dt_projects.id = projects_features.source_id AND site = 2 AND projects_features.feature_id IN (3, 4, 10, 11)', 'left')->where('projects_features.feature_id IS NULL');
 
     $ci->db->select('dt_projects.*, ADDDATE(dt_projects.start_date, dt_projects.length) as end_date, ABS( DATEDIFF( NOW(), ADDDATE(dt_projects.start_date, dt_projects.length) ) ) as sort, IF(ADDDATE(dt_projects.start_date, dt_projects.length) <= NOW(), "0", "1") as active', false);
     $ci->db->join('dt_project_types', 'dt_project_types.id = dt_projects.project_type_id');
