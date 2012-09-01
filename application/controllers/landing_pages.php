@@ -17,7 +17,7 @@ class Landing_pages extends CI_Controller {
     $this->config->setSite('hiretheworld');
     $this->load->helper(array('form', 's3_auth'));
     $this->load->library('form_validation');
-    $this->layouts = array('layout-1' => 'layout-1', 'layout-2' => 'layout-2', 'layout-3' => 'layout-3');
+    $this->layouts = array('layout-1' => 'layout-1', 'layout-2' => 'layout-2', 'layout-3' => 'layout-3', 'layout-4' => 'new-homepage');
   }
 
   public function index()
@@ -50,7 +50,7 @@ class Landing_pages extends CI_Controller {
     $data['view'] = 'landing-pages/'.$page->published_layout;
     $data['external_domain'] = $page->external_domain;
     $data['assets'] = get_assets('landing-pages/'.$page->published_layout);
-    
+
     if(empty($page->external_domain))
       $this->load->view('includes/main', $data);
     else
@@ -98,7 +98,7 @@ class Landing_pages extends CI_Controller {
             return true;
           }
           break;
-        
+
         default:
            $page_list = $this->db->select('id, name')->get('mkt_metadata_niche_landing_pages')->result();
            $data['page_list']['new'] = "New Page";
@@ -142,7 +142,7 @@ class Landing_pages extends CI_Controller {
             $data['page'] = 'landing-pages/'.$page->layout;
             $data['assets'] = array_merge_recursive($data['assets'], get_assets('landing-pages/'.$page->layout));
           }
-          
+
           $this->load->view('includes/main', $data);
           break;
       }
@@ -159,7 +159,7 @@ class Landing_pages extends CI_Controller {
     if( $this->auth_user->isEditor() )
     {
       $page = $this->db->where('id', $page_id)->get('mkt_metadata_niche_landing_pages')->row();
-      
+
       if(empty($page))
         return false;
 
@@ -183,7 +183,7 @@ class Landing_pages extends CI_Controller {
     {
       $errors = array();
       $page = $this->db->where('id', $page_id)->get('mkt_metadata_niche_landing_pages')->row();
-      
+
       if(empty($page))
         return false;
 
@@ -191,7 +191,7 @@ class Landing_pages extends CI_Controller {
       {
         $errors['keywords'][] = 'There are no keywords!';
       }
-      else 
+      else
       {
         $keywords = explode(',', $page->keywords);
 
@@ -223,7 +223,7 @@ class Landing_pages extends CI_Controller {
         if(strlen($description) > 156)
             $errors['description'][] = 'Please keep the length of the page description to under 156 characters';
 
-        if(empty($body)) 
+        if(empty($body))
         {
           $errors['body'][] = 'The page has no body text!';
         }

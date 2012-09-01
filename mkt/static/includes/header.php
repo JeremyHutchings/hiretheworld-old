@@ -15,7 +15,7 @@
 <input type="hidden" id="base_url" value="<?=HTW?>" />
 <input type="hidden" id="login-status" value="" />
 
-<div class="navbar">
+<div class="navbar navbar-static-top">
   <div class="container">
     <div class="nav">
       <div class="logo span-5">

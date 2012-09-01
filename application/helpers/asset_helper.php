@@ -776,7 +776,7 @@ function get_assets($path)
       $assets['scripts'] = array('users/register.js');
       break;
     case 'users/login':
-      $assets['style_sheets'] = array('home/test.less', 'home/login-registration.css', 'home/help.css');
+      $assets['style_sheets'] = array('home/login-registration.css', 'home/help.css');
       $assets['scripts'] = array('users/login.js');
       break;
     case 'users/forgot':
@@ -1031,6 +1031,10 @@ function get_assets($path)
       $assets['style_sheets'] = array_merge(array('HTW/did-you-know.css', 'scalable-content/mkt.css', 'landing-pages/layout-3.css', 'HTW/map.css', 'HTW/counter.css', 'HTW/contest-posting.css', 'HTW/featured-in.css'), $viewCSS);
       $assets['scripts'] = array('HTW/contest-posting.js', 'jquery/jquery.flip.min.js', 'HTW/map.js', 'HTW/counter.js');
       break;
+    case 'landing-pages/layout-4':
+      $assets['style_sheets'] = array('landing-pages/layout-4.less');
+      $assets['scripts'] = array('HTW/contest-posting.js', 'jquery/jquery.flip.min.js', 'HTW/map.js', 'HTW/counter.js');
+
     }
   }
   return $assets;
