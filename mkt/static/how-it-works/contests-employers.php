@@ -33,7 +33,7 @@
         <div class="container overlay-container">
           <div class="hero-unit">
             <h1>Start a Contest &amp; Get 100+ Designs</h1>
-            <p>Our global design community will start showing you concepts that'll know your socks off!</p>
+            <p>Our global design community will start showing you concepts that'll knock your socks off!</p>
           </div>
             <div class="row">
               <div class="process span12">
@@ -46,7 +46,7 @@
                   <div class="pull-left step-2">
                     <img src="https://ddx0up2kmekjw.cloudfront.net/images/new-wrapper/step-2-arrow.png" class="pull-right" />
                     <h2>Get 100+ Designs</h2>
-                    <p>Designers working around the world<br/>and around the clock to get you concepts!</p>
+                    <p>Designers working around the world<br/>&amp; around the clock to get you concepts!</p>
                   </div>
                   <div class="pull-left step-3">
                     <h2>Choose The Best</h2>
@@ -71,7 +71,7 @@
           <div class="row">
             <div class="span12">
               <h2>"I'll Know it When I See It"</h2>
-              <p class="sub-heading">Our contests are perfect for when you need something<br />but you aren't sure what it should look like yet.</p>
+              <p class="sub-heading">Our contests are perfect for when you need something<br />but you aren't <em>quite</em> sure what it should look like yet.</p>
               <div class="row">
                 <div class="redfrog-splash span12">&nbsp;</div>
                 <div id="mbg" class="row">
@@ -119,7 +119,7 @@
                     <div id="paper-clip" class="span5 info-span">
                       <div class="info-text">
                         <strong>Professional Files</strong>
-                        <p>Print & web ready file formats</p>
+                        <p>Print &amp; web ready file formats</p>
                       </div>
                     </div>
                   </div>
@@ -147,7 +147,7 @@
                     <div id="talk" class="span5 info-span">
                       <div class="info-text">
                         <strong>Great Support</strong>
-                        <p>Our team is super friendly & helpful</p>
+                        <p>Our team is super friendly &amp; helpful</p>
                       </div>
                     </div>
                   </div>
