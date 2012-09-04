@@ -248,7 +248,7 @@ function linkReplace(element)
 
 /**
  * Look for @username and replace it with a link to the user's profile
- * If the user isn't in the chache yet, do an AJAX call to get the data 
+ * If the user isn't in the cache yet, do an AJAX call to get the data
  *
  * @param element The element which to do the replace on
  */
@@ -302,7 +302,7 @@ function ajaxProfile(username, element)
 
 /**
  * Look for #number and attempt to replace it with the entry preview
- * If the entry isn't in the chache yet, do an AJAX call to get the data
+ * If the entry isn't in the cache yet, do an AJAX call to get the data
  *
  * @param element The element which to do the replace on
  */
@@ -370,23 +370,34 @@ function ajaxEntry(entry, element)
 
 /**
  * Grab data from the message form to generate the room id.
- * Room id is of the format system_project_id-project_owner_id-freelancer_id, for public comments (ex. contest) freelancer id is 0
+ * Room id is of the format
+ *
+ *   system_project_id-project_owner_id-freelancer_id
+ *
+ * For public comments (ex. contest) freelancer id is 0.  If project or
+ * employer id are not defined, return false.
  *
  * @param form The form to grab the data from
+ * @return string|false
  */
 function getRoomID(form)
 {
   form = $(form);
   var project_id = form.find('input[name="system_project_id"]').val();
   var employer_id = form.find('input[name="employer_id"]').val();
-  var freelancer_id ='';
-  if(form.find('input[name="freelancer_id"]').length > 0)
+  if ((project_id === undefined) || (employer_id === undefined))
+  {
+    return false;
+  }
+
+  var freelancer_id = '';
+  if (form.find('input[name="freelancer_id"]').length > 0)
   {
     freelancer_id = form.find('input[name="freelancer_id"]').val();
   }
 
-  var room_id = project_id+"-"+employer_id;
-  if(freelancer_id != "")
+  var room_id = project_id + "-" + employer_id;
+  if (freelancer_id != "")
   {
     room_id += "-" + freelancer_id;
   }
@@ -496,10 +507,15 @@ $(function()
         }
       });
 
-      if(!XMPPSendComment(getRoomID(form), message))
+      var roomId = getRoomID(form);
+      if(!XMPPSendComment(roomId, message))
       {
         $.modal.close();
-        $.fallr('show', { content: "Could not send message. Please try to send it again or reload the page." });
+        if (roomId !== false)
+        {
+          $.fallr('show', { content: "Could not send message. Please try to send it again or reload the page." });
+        }
+
       }
       else
       {
