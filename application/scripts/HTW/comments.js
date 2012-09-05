@@ -1,5 +1,5 @@
-var forceCommentAjaxReload = false;
-var forceCommentAjax = false;
+var forceCommentAjaxReload = true;
+var forceCommentAjax = true;
 
 var userProfileCache = new Array();
 var entryCache = new Array();
