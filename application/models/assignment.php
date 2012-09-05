@@ -1038,13 +1038,12 @@ class Assignment extends BaseProject
 
       if( $terms->project_timeline == 2 )
       {
-        $files_join = 'join files on files.source_id = w_x.id and files.deleted =  0 and files.type = ' . $file->type('wdf')->id;
+        $files_join = 'join files on files.source_id = w.id and files.deleted =  0 and files.type = ' . $file->type('wdf')->id;
       }
 
       if( $limit_date != null )
       {
         $limit_date_query =  " and w.timestamp <= '$limit_date'";
-        $limit_date_query .= " and w_x.timestamp <= '$limit_date'";
       }
 
       if( $page != null )
@@ -1053,55 +1052,61 @@ class Assignment extends BaseProject
       }
 
       $valid_updates = $ci->db->query('
-          select w.start_timestamp, w.end_timestamp, w.id, w.overtime
+          select w.timestamp, w.start_timestamp, w.end_timestamp, w.id, w.overtime
           from work_diary w
-          join work_diary w_x on w_x.timestamp <= w.end_timestamp
-            and w_x.timestamp >= w.start_timestamp
-            and w_x.comment IS NOT NULL
           ' . $files_join . '
-          where w.type = ' . WorkDiary::$_TYPES['time'] . '
+          where w.type = ' . WorkDiary::$_TYPES['manual'] . '
             ' . $limit_date_query . '
             and w.assignment_id = ' . $this->id . '
             and w.deleted = 0
             and w.pay_period = ' . $period . '
             and w.status IN (' . implode(',',$status) . ')
-            and w_x.status IN (' . implode(',',$status) . ')
-            and w_x.type IN (2,1)
-            and w_x.deleted = 0
-            and w_x.pay_period = ' . $period . '
           group by w.id
-          order by w.start_timestamp desc
+          order by w.timestamp asc
           ' . $page_query)->result();
 
       $last_update = null;
-      foreach( $valid_updates as $update )
+
+      // Loop through all the updates and account for updates that
+      // meet the interval set in contract terms
+      for( $i = 0; $i < count($valid_updates); $i++ )
       {
-        $diff = strtotime($update->end_timestamp) - strtotime($update->start_timestamp);
-        if( $diff > 0 )
+        $current = strtotime( $valid_updates[$i]->timestamp );
+
+        // This will only be empty on the first update
+        if( empty($start) )
         {
-          $is_overtime = $update->overtime == 1;
-
-          if( $is_overtime )
-            $overtime += $diff;
-          else
-            $total += $diff;
-
-          if( $last_update != null )
-          {
-            $diff = strtotime($update->end_timestamp) - strtotime($last_update->start_timestamp);
-            if( $diff > 0 )
-            {
-              if( $is_overtime )
-                $overtime -= $diff;
-              else
-                $total -= $diff;
-            }
-          }
-
-          $last_update = $update;
-          $update_ids[] = $update->id;
+          $start = strtotime( $valid_updates[$i]->timestamp );
         }
+        $end = strtotime( ($terms->interval / 1000).' seconds', $start );
+
+        // Every time our record falls between the start and end times
+        // that are specified by the contract terms, add to the total.
+        // If the update came after the expected interval, then add another
+        // hour to the total time. This would happen if the client is
+        // stopped and started again after the contract term interval has passed
+        if( $current >= $start && $current < $end || $current > $end )
+        {
+          if( $valid_updates[$i]->overtime )
+            $overtime += $terms->interval;
+          else
+            $total += $terms->interval;
+
+          // If this is the start of another stream of updates
+          // then set the next start time accordingly.
+          if( $current > $end )
+            $start = strtotime(($terms->interval / 1000).' seconds', $current);
+          else
+            $start = $end;
+        }
+        elseif( $current < $start )
+          continue;
+
+        $last_update = $end;
+        $update_ids[] = $valid_updates[$i+1]->id;
       }
+      $total = $total / 1000;
+      $overtime = $overtime / 1000;
     }
     else if ($terms->project_timeline == 1)
     {
