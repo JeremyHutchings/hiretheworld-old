@@ -380,7 +380,7 @@ class DT_User extends HTW_User {
     {
       if( $this->owns($object->project()) )
         return true;
-      elseif( !$object->project()->has('ps') or $object->project()->ended() )
+      elseif( $this->canView($object->project()) && ( !$object->project()->has('ps') || $object->project()->ended() ) )
         return true;
       elseif( $object->designer_id == $this->id )
         return true;
