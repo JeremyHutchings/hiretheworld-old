@@ -1,12 +1,12 @@
 <div class="comment append-bottom" id="comment_<?= $comment->id ?>">
   <div class="comment-avatar">
-    <a rel="author" href="http://localhost/profile/<?= $user->_uri->user_name ?>/">
+    <a rel="author" href="<?= site_url('profile/' . $user->_uri->user_name) ?>">
       <img src="<?= $user->avatar(35) ?>" alt="Avatar of <?= $user->_html->displayname(false) ?>">
     </a>
   </div>
   <div class="last box <?= implode(' ', $user_highlight) ?>">
     <div class="comment-header">
-      <a class="author" rel="author" href="http://localhost/profile/<?= $user->_uri->user_name ?>/"><?= $authorName ?></a><span><?= $user_highlight_text ?></span>
+      <a class="author" rel="author" href="<?= site_url('profile/' . $user->_uri->user_name) ?>"><?= $authorName ?></a><span><?= $user_highlight_text ?></span>
       <p class="comment-time">
         <?= format($comment->date) ?>
       </p>

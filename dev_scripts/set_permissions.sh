@@ -51,5 +51,8 @@ setPermissions "openfire" "conf lock logs run"
 # openfire also needs write permission to its own directory (only)
 sudo chown www-data openfire
 # openfire needs explicit permission to write to its config file
-touch openfire/conf/openfire.xml
+if [ ! -f openfire/conf/openfire.xml ];
+then
+  cp openfire/conf/openfire.xml.default openfire/conf/openfire.xml
+fi
 sudo chown www-data:www-data openfire/conf/openfire.xml

@@ -6,8 +6,16 @@
     <? if(!empty($main_contests)): ?>
       <h2>Example <?=$category ?> Contests</h2>
       <div id="main-contests" class="span-24 prepend-top">
-        <? foreach ($main_contests as $index => $contest): $contestObject->read($contest)?>
-          <? $winners = $contestObject->getUniqueEntries() ?>
+        <? foreach ($main_contests as $index => $contest): ?>
+          <?
+            $contestObject->read($contest);
+            if ($contestObject->has('see') || $contestObject->has('nda'))
+            {
+              continue;
+            }
+
+            $winners = $contestObject->getUniqueEntries();
+          ?>
           <div class="span-24 main-contest">
             <div class="span-24">
               <?=getContestPosting($contestObject, 'large', site_url('how-it-works/contests-employers'))?>
@@ -21,7 +29,7 @@
           <div class="span-10"><h2>World Class Design at<br/><span class="yellow">Affordable Prices</span></h2></div>
           <div class="span-10 last v-divider"><p>Getting quality graphic design can be<br/>expensive - but it doesn't have to be - <br/>Our contests start at <span class="yellow">$265</span></p></div>
         </div>
-      </div> 
+      </div>
     <? endif ?>
 
     <div class="span-24 append-bottom credibility">
@@ -60,7 +68,14 @@
     <? if(!empty($contests)): ?>
       <div id="contests" class="span-24 append-bottom">
         <h2><?=(empty($main_contests) ? '' : 'More ')?>Example Design Contests</h2>
-        <? foreach ($contests as $index => $contest): $contestObject->read($contest)?>
+        <? foreach ($contests as $index => $contest): ?>
+          <?
+            $contestObject->read($contest);
+            if ($contestObject->has('see') || $contestObject->has('nda'))
+            {
+              continue;
+            }
+          ?>
           <div class="span-24 prepend-top">
             <?=getContestPosting($contestObject, 'small', site_url('how-it-works/contests-employers')) ?>
           </div>

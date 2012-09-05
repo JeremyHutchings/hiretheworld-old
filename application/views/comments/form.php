@@ -1,10 +1,11 @@
 <form class="message-box <?= empty($classes) ? '' : $classes ?>" name="message-box" action="" method="post" enctype="multipart/form-data">
-  
+
   <?= form_hidden('system_project_id', $system_project_id) ?>
   <?= form_hidden('employer_id', $employer_id) ?>
   <? if(!empty($freelancer_id)): ?>
     <?= form_hidden('freelancer_id', $freelancer_id) ?>
   <? else: ?>
+    <? // If we don't have a freelancer id since this is a public discussion, use the freelancer id of 0 since the JS looks for the freelance_id input for inserting new comments into the DOM ?>
     <?= form_hidden('freelancer_id', 0) ?>
   <? endif ?>
 

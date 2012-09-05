@@ -1522,7 +1522,7 @@ class Admin extends CI_Controller {
 
         $filter['status'] = 4;
         $filter['deleted'] = 0;
-        $projects = (isset($noResults) ? array() : $this->project->get($filter, null, $projPerPage, ($page-1)*$projPerPage));
+        $projects = (isset($noResults) ? array() : $this->project->get($filter, null, $projPerPage, ($page-1)*$projPerPage, true));
 
         $config['per_page'] = 1;
         $config['uri_segment'] = 5;
