@@ -408,7 +408,9 @@ class Tasks extends CI_Controller {
     JOIN dt_projects ON mkt_metadata_all_niches.mkt_metadata_source_id = dt_projects.id
     JOIN dt_project_types ON dt_projects.project_type_id = dt_project_types.id
     JOIN addresses ON dt_projects.owner_id = addresses.user_id
-    JOIN countries ON addresses.country_id = countries.id');
+    JOIN countries ON addresses.country_id = countries.id
+    WHERE dt_projects.id NOT IN (SELECT `source_id` FROM `projects_features` WHERE site = 2 AND `feature_id` IN (3, 4, 10, 11, 18))
+    ');
 
     //contest id, provinces/states from the provinces table, niche id, contest type id
     $this->db->query('INSERT INTO contest_metadata (contest_id, geographic, niche_id, contest_type_id)
@@ -419,7 +421,9 @@ class Tasks extends CI_Controller {
     JOIN dt_project_types ON dt_projects.project_type_id = dt_project_types.id
     JOIN addresses ON dt_projects.owner_id = addresses.user_id
     JOIN provinces ON addresses.state = provinces.code
-    WHERE state IS NOT NULL AND state != "--" AND addresses.country_id IN (39, 233)');
+    WHERE state IS NOT NULL AND state != "--" AND addresses.country_id IN (39, 233)
+    AND dt_projects.id NOT IN (SELECT `source_id` FROM `projects_features` WHERE site = 2 AND `feature_id` IN (3, 4, 10, 11, 18))
+    ');
 
     //contest id, provinces/states NOT from the provinces table, niche id, contest type id
     $this->db->query('INSERT INTO contest_metadata (contest_id, geographic, niche_id, contest_type_id)
@@ -429,7 +433,9 @@ class Tasks extends CI_Controller {
     JOIN dt_projects ON mkt_metadata_all_niches.mkt_metadata_source_id = dt_projects.id
     JOIN dt_project_types ON dt_projects.project_type_id = dt_project_types.id
     JOIN addresses ON dt_projects.owner_id = addresses.user_id
-    WHERE state IS NOT NULL AND state != "--" AND addresses.country_id NOT IN (39, 233)');
+    WHERE state IS NOT NULL AND state != "--" AND addresses.country_id NOT IN (39, 233)
+    AND dt_projects.id NOT IN (SELECT `source_id` FROM `projects_features` WHERE site = 2 AND `feature_id` IN (3, 4, 10, 11, 18))
+    ');
 
     //contest id, city, niche id, contest type id
     $this->db->query('INSERT INTO contest_metadata (contest_id, geographic, niche_id, contest_type_id)
@@ -439,7 +445,9 @@ class Tasks extends CI_Controller {
     JOIN dt_projects ON mkt_metadata_all_niches.mkt_metadata_source_id = dt_projects.id
     JOIN dt_project_types ON dt_projects.project_type_id = dt_project_types.id
     JOIN addresses ON dt_projects.owner_id = addresses.user_id
-    WHERE city IS NOT NULL');
+    WHERE city IS NOT NULL
+    AND dt_projects.id NOT IN (SELECT `source_id` FROM `projects_features` WHERE site = 2 AND `feature_id` IN (3, 4, 10, 11, 18))
+    ');
  }
 
  /*
