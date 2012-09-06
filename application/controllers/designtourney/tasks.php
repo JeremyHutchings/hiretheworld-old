@@ -385,8 +385,6 @@ class Tasks extends CI_Controller {
   * This table is used for many of the SEO contest page building functions
   * There is a single column for all the geographic data, the geographic column can be a country, state/province or city
   * The niches here are only niches with the industry type(1)
-  *
-  * TODO: Make this exclude private (nda, see, sej) contests. They shouldn't get into the mkt system, but just in case, we should exclude them here.
   */
   private function createContestMetadata()
   {

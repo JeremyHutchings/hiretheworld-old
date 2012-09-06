@@ -257,7 +257,7 @@ class Project extends BaseProject
    * @param {array}   $order_by:     descending order of activity dates by default
    * @param {integer} $limit:        limiting the result set (optional)
    * @param {integer} $start:        starting row for the result set (optional)
-   * @param {boolean} $hide_private: whether to return just contests that have seach engine exclusion/nda
+   * @param {boolean} $hide_private: whether to return contests that have seach engine exclusion/nda
    *
    * @return {array} : a list of contests satisfying giving criteria
    */
