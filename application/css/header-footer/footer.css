@@ -105,6 +105,9 @@
   display: inline-block;
   width: 100%;
 }
+.nav-footer .footer-mid-top a.btn {
+  width: auto;
+}
 
 /* Margins under lowest element to avoid falling under mkt-text */
 .nav-footer .footer-mid-htwinfo {
