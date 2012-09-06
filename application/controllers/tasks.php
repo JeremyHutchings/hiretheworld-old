@@ -422,7 +422,7 @@ class Tasks extends CI_Controller {
     echo 'Finished Generating Jobs XML!'.$newLine;
 
     echo 'Generating Contests XML'.$newLine;
-    $this->db->where('`deleted` = 0 AND start_date IS NOT NULL AND `draft` = 0 AND `status` IN (2,3,4) AND id NOT IN (SELECT `source_id` FROM `projects_features` WHERE `feature_id` IN (3, 4, 10, 11, 18))');
+    $this->db->where('`deleted` = 0 AND start_date IS NOT NULL AND `draft` = 0 AND `status` IN (2,3,4) AND id NOT IN (SELECT `source_id` FROM `projects_features` WHERE site = 2 AND `feature_id` IN (3, 4, 10, 11, 18))');
     $this->db->from('dt_projects');
     $count = $this->db->count_all_results();
 
@@ -440,7 +440,7 @@ class Tasks extends CI_Controller {
       xml_add_attribute($urlset_entry, 'xmlns', 'http://www.sitemaps.org/schemas/sitemap/0.9');
       $entry_count = 0;
 
-      $this->db->where('`deleted` = 0 AND start_date IS NOT NULL AND `draft` = 0 AND `status` IN (2,3,4) AND id NOT IN (SELECT `source_id` FROM `projects_features` WHERE `feature_id` IN (3, 4, 10, 11, 18))');
+      $this->db->where('`deleted` = 0 AND start_date IS NOT NULL AND `draft` = 0 AND `status` IN (2,3,4) AND id NOT IN (SELECT `source_id` FROM `projects_features` WHERE site = 2 AND `feature_id` IN (3, 4, 10, 11, 18))');
       $this->db->limit($perFile, $i*$perFile);
       $result = $this->db->get('dt_projects');
       foreach ($result->result() as $row)
@@ -498,11 +498,11 @@ class Tasks extends CI_Controller {
         xml_add_child($url, 'priority', $priority);
 
         echo 'Generating sitemap for Contest Entries'.$newLine;
-        $this->db->where(array('project_id' => $row->id, 'deleted' => 0, 'withdrawn' => 0, 'date >' => 0));
         $this->db->from('dt_entries');
         $this->db->join('users', 'dt_entries.designer_id = users.id');
-        $this->db->select('dt_entries.id, users.user_name, dt_entries.date');
-        $result2 = $this->db->get();
+        $this->db->where(array('project_id' => $row->id, 'deleted' => 0, 'withdrawn' => 0, 'date >' => 0));
+
+        $result2 = $this->db->select('dt_entries.id, users.user_name, dt_entries.date')->get();
         foreach ($result2->result() as $row2)
         {
           $url_entry = xml_add_child($urlset_entry, 'url');
