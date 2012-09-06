@@ -110,6 +110,7 @@ function get_assets($path)
   $ci = &get_instance();
   $site = $ci->config->getSite();
   $assets['site'] = $site;
+  $assets['style_version'] = 1;
   if ($site == 2) // Design contests
   {
     switch($path)

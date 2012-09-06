@@ -1,7 +1,7 @@
 <!-- Styles  -->
     <?
       //  NB: If you add new site wide files here, please add it to the comment at the top of asset_helper.php as a reminder.
-      $base_styles = array(
+      $base_styles_v1 = array(
         'header-footer/menu.css',
         'header-footer/list.css',
         'header-footer/icon.css',
@@ -21,6 +21,14 @@
         'mkt/type/proximanova.css',
         'HTW/bootstrap-buttons.css'
       );
+      $base_styles_v2 = array(
+        'style.less'
+      );
+
+      if( $assets['style_version'] == 1 )
+        $style_sheets = array_merge($assets['style_sheets'],$base_styles_v1);
+      else
+        $style_sheets = array_merge($assets['style_sheets'],$base_styles_v2);
 
       if( ENVIRONMENT == 'testing' || ENVIRONMENT == 'production' || ENVIRONMENT == 'development' )
       {
@@ -30,8 +38,6 @@
         $ci->lessc->setFormatter("compressed");
 
         $version = $this->config->item('version');
-
-        $style_sheets = array_merge($assets['style_sheets'],$base_styles);
 
         foreach( $style_sheets as $sheet )
         {
@@ -43,8 +49,6 @@
       {
         $ci = &get_instance();
         $ci->load->library('lessc', 'lessc');
-
-        $style_sheets = array_merge($base_styles, $assets['style_sheets']);
         foreach( $style_sheets as $sheet )
         {
           if( end(explode('.', $sheet)) == 'less' )
