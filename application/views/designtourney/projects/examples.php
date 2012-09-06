@@ -37,11 +37,13 @@
       $this->load->helper('string');
 
       $numEntries = $project->entryCount;
-      $cost = money($project->prize_amount, true);
+      $cost = $project->prize_amount;
       $project_type = $project->project_type;
       $project_global_id = $project->global_id;
 
       $project = $projectObject->load($project);
+      $project->initializeProject($project->project_type_id, $project->budget_type_id);
+      $cost = money( $cost + $project->adminFee(), true );
       $winner = $project->winners(1);
       $winner_entry = $winner->entry();
 
