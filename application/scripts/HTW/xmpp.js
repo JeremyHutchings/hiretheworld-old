@@ -1,4 +1,4 @@
-var debug = true;
+var debug = false;
 
 var connection;
 var server = "chat.hiretheworld.com";
@@ -17,6 +17,11 @@ var filenames = new Array();
 var fileData = new Array();
 
 var pingInterval;
+
+// msgInFligh keeps track of the current message that has been sent, but
+// for which no response has been received.  There should only be one
+// message in flight at a time
+var msgInFlight = null;
 
 // Generates the username as the HTW username - SessionID
 function getUsername()
@@ -196,10 +201,9 @@ function XMPPSendComment(room, message)
 
   // Send the message.  Strophe.cm.js should prevent us from losing the
   // message if the connection drops, but this doesn't currently work.
-  connection.muc.message(room + '@comments.' + server, null, message, null, "groupchat");
+  // Only close #ajax-loader after msgInFlight is cleared
+  msgInFlight = connection.muc.message(room + '@comments.' + server, null, message, null, "groupchat");
 
-  // Close the AJAX loader
-  $.modal.close();
   return true;
 }
 

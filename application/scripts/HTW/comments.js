@@ -5,6 +5,10 @@ var userProfileCache = new Array();
 var entryCache = new Array();
 var oldTitle;
 
+// formInFlight should be a reference to the form that created the
+// current msgInFlight
+var formInFlight = null;
+
 /**
  * Handler for messages received from Openfire for our comment chatrooms.
  * Parses the XML response, generates the HTML for the new comment, and inserts the comment into the comment list
@@ -17,6 +21,19 @@ function receiveMessageHandler(message)
 {
   try
   {
+    // clear message in flight when we receive a response from the xmpp
+    // server (msgInFlight is from xmpp.js)
+    if (formInFlight && ($(message).attr('id') == formInFlight.data('msgInFlight')))
+    {
+      formInFlight.find('textarea[name="body"]').val('');
+      formInFlight.find('img.delete-icon').parent().remove();
+
+      formInFlight.removeData('msgInFlight');
+      formInFlight = null;
+
+      $.modal.close();
+    }
+
     var base_url = $('#base_url').val();
     var commentID;
 
@@ -500,7 +517,15 @@ $(function()
     }
     else
     {
-      // The AJAX loader will be close by XMPP.js after the message is queued to send
+      // we should only have one formInFlight at a time
+      if (formInFlight)
+      {
+        //console.log('block: ' + formInFlight.data('msgInFlight'));
+        return;
+      }
+
+      // The AJAX loader will be closed by receiveMessageHandler after
+      // we get a confirmation from the xmpp server
       $('#ajax-loader').modal({close: false ,containerCss: { maxHeight: 50, maxWidth: 50}});
       $(form.find('input[name="attachment[]"]')).each(function(index, element)
       {
@@ -522,8 +547,11 @@ $(function()
       }
       else
       {
-        form.find('textarea[name="body"]').val('');
-        form.find('img.delete-icon').parent().remove();
+        // formInFlight will be cleared by receiveMessageHandler
+        formInFlight = form;
+
+        // msgInFlight is from xmpp.js
+        formInFlight.data('msgInFlight', msgInFlight);
       }
     }
   });
