@@ -10,6 +10,22 @@ var oldTitle;
 var formInFlight = null;
 
 /**
+ * if there is a formInFlight and the connect state goes to false, we
+ * should send the message contents again in ajax mode
+ */
+$(function() {
+  onConnectedChange = function(connectedState) {
+    if (formInFlight && (!connectedState))
+    {
+      $('a.btn-submit', formInFlight).click();
+      return false;
+    }
+
+    return true;
+  }
+});
+
+/**
  * Handler for messages received from Openfire for our comment chatrooms.
  * Parses the XML response, generates the HTML for the new comment, and inserts the comment into the comment list
  *
@@ -23,7 +39,7 @@ function receiveMessageHandler(message)
   {
     // clear message in flight when we receive a response from the xmpp
     // server (msgInFlight is from xmpp.js)
-    if (formInFlight && ($(message).attr('id') == formInFlight.data('msgInFlight')))
+    if (formInFlight && ($(message).attr('id') >= formInFlight.data('msgInFlight')))
     {
       formInFlight.find('textarea[name="body"]').val('');
       formInFlight.find('img.delete-icon').parent().remove();
@@ -58,7 +74,7 @@ function receiveMessageHandler(message)
     // Strophe SID is a hexadecimal number using lowercase letters
     var from = $(message).attr('from');
     var matches =/([-\d]+)@[^\/]+\/(.*)-[0-9a-f]{8}$/.exec(from);
-    if(matches.length == 0)
+    if((!matches) || (matches.length == 0))
     {
       return true;
     }

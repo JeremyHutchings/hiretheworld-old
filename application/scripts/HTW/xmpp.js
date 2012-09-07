@@ -23,6 +23,12 @@ var pingInterval;
 // message in flight at a time
 var msgInFlight = null;
 
+// If onConnectedChange is not null, it should be a function that will
+// be called by onConnect if the 'connected' variable changes state.
+// Return false if this function handles the state change, else return
+// true to continue (with a possible re-connection)
+var onConnectedChange = null;
+
 // Generates the username as the HTW username - SessionID
 function getUsername()
 {
@@ -41,6 +47,9 @@ function roomPing()
 // Callback from Strophe when connection status changes
 function onConnect(status)
 {
+  var lastConnected = connected;
+  var doReconnect = false;
+
   if (status == Strophe.Status.CONNECTING)
   {
     if(debug)
@@ -77,9 +86,9 @@ function onConnect(status)
     connected = false;
     connectionFailed = false;
 
-    if(!closing)
+    if (!closing)
     {
-      connection.connect("", "", onConnect);
+      doReconnect = true;
     }
   }
   else if (status == Strophe.Status.CONNECTED)
@@ -113,6 +122,19 @@ function onConnect(status)
     }, 60000);
     initMUC = false;
   }
+
+  // extra callback to support comments.js
+  if (onConnectedChange && (lastConnected != connected))
+  {
+    doReconnect &= onConnectedChange(connected);
+  }
+
+  // attempt to reconnect? (set in DISCONNECTED handler)
+  if (doReconnect)
+  {
+    connection.connect(getUsername(), "", onConnect);
+  }
+
 }
 
 /**
