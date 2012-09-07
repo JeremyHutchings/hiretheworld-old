@@ -1,5 +1,5 @@
-var forceCommentAjaxReload = true;
-var forceCommentAjax = true;
+var forceCommentAjaxReload = false;
+var forceCommentAjax = false;
 
 var userProfileCache = new Array();
 var entryCache = new Array();
@@ -449,7 +449,8 @@ $(function()
     }
 
     // If we are uploading a file and the FileReader api isn't implemented in the browser, we fallback to AJAX submit
-    if (forceCommentAjax || (uploadFile && typeof FileReader == "undefined"))
+    // - 'connected' is from xmpp.js
+    if (forceCommentAjax || (!connected) || (uploadFile && typeof FileReader == "undefined"))
     {
       // AJAXSubmit fallback
       if( AJAXInProgress ) return;
@@ -475,7 +476,8 @@ $(function()
           }
 
           // force reload after comment submit for browser compatibility
-          if (forceCommentAjaxReload)
+          // - 'connected' is from xmpp.js
+          if (forceCommentAjaxReload || (!connected))
           {
             window.location.reload();
           }
@@ -487,7 +489,8 @@ $(function()
           AJAXInProgress = false;
 
           // force reload after comment submit for browser compatibility
-          if (forceCommentAjaxReload)
+          // - 'connected' is from xmpp.js
+          if (forceCommentAjaxReload || (!connected))
           {
             window.location.reload();
           }

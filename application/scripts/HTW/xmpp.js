@@ -1,3 +1,5 @@
+var debug = true;
+
 var connection;
 var server = "chat.hiretheworld.com";
 
@@ -5,7 +7,6 @@ var connected = false;
 var connectionFailed = false;
 var closing = false;
 var initMUC = true;
-var debug = false;
 
 var rooms = new Array();
 var msgCallbacks = new Array();
@@ -193,7 +194,8 @@ function XMPPSendComment(room, message)
     return false;
   }
 
-  // Send the message. Strophe.cm.js will prevent us from losing the message if the connection drops
+  // Send the message.  Strophe.cm.js should prevent us from losing the
+  // message if the connection drops, but this doesn't currently work.
   connection.muc.message(room + '@comments.' + server, null, message, null, "groupchat");
 
   // Close the AJAX loader
@@ -376,10 +378,10 @@ $(function()
 
   // Set the ping interval to 50 seconds and the server timeout interval to 100 seconds
   connection.connectionmanager.configure(
-    {
-        receiveTimeout: 100, // in seconds
-        pingTimeout: 50, // in seconds
-    });
+  {
+    receiveTimeout: 100, // in seconds
+    pingTimeout: 50, // in seconds
+  });
 
   // Use blank password since we will authenticate using the session ID
   connection.connect(getUsername(), "", onConnect);
