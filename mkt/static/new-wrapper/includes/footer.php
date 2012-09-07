@@ -14,6 +14,7 @@
     <div class="span12">
       <div class="row">
         <ul class="span3">
+          <li><a href="<?=site_url('users/signup')?>" class="btn btn-large">Sign up as a Designer</a></li>
           <li><a href="<?= site_url('how-it-works/contests-employers') ?>">How it Works</a></li>
           <li><a href="<?= site_url('graphic-design/examples/all') ?>">Design Gallery</a></li>
           <li><a href="<?= site_url('designtourney/projects/new/') ?>">Pricing</a></li>

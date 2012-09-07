@@ -51,6 +51,8 @@ h2 { font-size: @h2FontSize; }
   .linkedin {
     background: #f7f9fb url('/mkt/images/linkedin-icon.png') no-repeat left;
   }
+
+  a.btn { color: @white; }
 }
 
 .facebook {
@@ -206,11 +208,8 @@ h2 { font-size: @h2FontSize; }
     text-align: center;
     height:@overlayHeight;
     p { line-height: @overlayHeight; padding:0; margin:0; }
-    &.blue
-    {
-      background: fade(@grayBlueDark, 65%);
-      #gradient > .vertical-three-colors(fade(@grayBlueDark, 10%), fade(lighten(@grayBlueDark, 20%), 70%), 40%, lighten(@grayBlueDark, 25%));
-    }
+    &.blue { background: fade(@grayBlueDark, 65%);
+              #gradient > .vertical-three-colors(fade(@grayBlueDark, 10%), fade(lighten(@grayBlueDark, 20%), 70%), 40%, lighten(@grayBlueDark, 25%);}
   }
 }
 

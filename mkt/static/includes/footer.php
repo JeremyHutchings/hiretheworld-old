@@ -16,6 +16,7 @@
     <div class="container" style="position: relative;">
       <div class="span-24 last footer-mid-top">
         <ul class="span-7">
+          <li><a href="<?=site_url('users/signup')?>" class="btn">Sign up as a Designer</a></li>
           <li><a href="<?= site_url('how-it-works/contests-employers') ?>">How it Works</a></li>
           <li><a href="<?= site_url('graphic-design/examples/all') ?>">Design Gallery</a></li>
           <li><a href="<?= site_url('designtourney/projects/new/') ?>">Pricing</a></li>
