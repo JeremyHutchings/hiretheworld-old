@@ -1581,7 +1581,7 @@ class Tasks extends CI_Controller {
       INNER JOIN projects AS s ON s.project_id = p.system_project_id
       WHERE c.date > p.last_seen AND c.date > p.last_emailed
         AND (s.project_owner_id = p.user_id OR c.freelancer_id = p.user_id OR c.freelancer_id IS NULL)
-      GROUP BY p.system_project_id AND p.user_id';
+      GROUP BY p.system_project_id, p.user_id, s.project_owner_id';
 
     $query = $this->db->query($sql);
     $results = array();
@@ -1643,8 +1643,9 @@ class Tasks extends CI_Controller {
       $data['email_type'] = 112;
       sendMassEmail('emails/messages-received', $data);
 
-      $this->db->where('system_project_id', $row->system_project_id);
-      $this->db->where('user_id', $row->user_id);
+      $projectsList = extract_subelements_from_array($projectsList, 'project_id');
+      $this->db->where_in('system_project_id', $projectsList);
+      $this->db->where('user_id', $user);
       $this->db->update('projects_watchers', array('last_emailed' => dbtime()));
     }
   }
