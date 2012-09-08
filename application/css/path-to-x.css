@@ -617,7 +617,8 @@
 
 #design-categories .contest-types table tr td .price-265,
 #design-categories .contest-types table tr td .price-365,
-#design-categories .contest-types table tr td .price-465 {
+#design-categories .contest-types table tr td .price-465,
+#design-categories .contest-types table tr td .price-665 {
   position:absolute;
   width:86px;
   height:87px;
@@ -636,6 +637,9 @@
 
 #design-categories .contest-types table tr td .price-465 {
   background: url('/mkt/images/pricing/pricing465.png') no-repeat;
+}
+#design-categories .contest-types table tr td .price-665 {
+  background: url('/mkt/images/pricing/pricing665.png') no-repeat;
 }
 
 #design-categories .contest-types .empty .container-block {

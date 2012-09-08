@@ -81,7 +81,7 @@
 
     $flash_head_top_code = $this->session->flashdata('head_top_code');
     if (isset($assets['head_top_code']) && !empty($assets['head_top_code'])) { echo $assets['head_top_code']; }
-    if (isset($flash_head_top_code) && $flash_head_top_code) { echo $flash_head_top_code; }
+    if (isset($flash_head_top_code) && !empty($flash_head_top_code)) { echo $flash_head_top_code; }
 
     // Output the default head top code which is output on every page
     // Output default KISSMetrics
