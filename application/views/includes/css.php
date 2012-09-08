@@ -1,7 +1,7 @@
 <!-- Styles  -->
     <?
       //  NB: If you add new site wide files here, please add it to the comment at the top of asset_helper.php as a reminder.
-      $base_styles = array(
+      $base_styles_v1 = array(
         'header-footer/menu.css',
         'header-footer/list.css',
         'header-footer/icon.css',
@@ -21,6 +21,16 @@
         'mkt/type/proximanova.css',
         'HTW/bootstrap-buttons.css'
       );
+
+      // Version 2 includes bootstrap
+      $base_styles_v2 = array(
+        'style.less'
+      );
+
+      if( $assets['style_version'] == 1 )
+        $base_styles = $base_styles_v1;
+      else
+        $base_styles = $base_styles_v2;
 
       if( ENVIRONMENT == 'testing' || ENVIRONMENT == 'production' || ENVIRONMENT == 'development' )
       {

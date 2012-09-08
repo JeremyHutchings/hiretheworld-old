@@ -110,6 +110,7 @@ function get_assets($path)
   $ci = &get_instance();
   $site = $ci->config->getSite();
   $assets['site'] = $site;
+  $assets['style_version'] = 1;
   if ($site == 2) // Design contests
   {
     switch($path)
@@ -1032,6 +1033,7 @@ function get_assets($path)
       $assets['scripts'] = array('HTW/contest-posting.js', 'jquery/jquery.flip.min.js', 'HTW/map.js', 'HTW/counter.js');
       break;
     case 'landing-pages/layout-4':
+      $assets['style_version'] = 2;
       $assets['style_sheets'] = array('landing-pages/layout-4.less');
       $assets['scripts'] = array('HTW/contest-posting.js', 'jquery/jquery.flip.min.js', 'HTW/map.js', 'HTW/counter.js');
 
