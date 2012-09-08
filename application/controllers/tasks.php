@@ -1591,6 +1591,7 @@ class Tasks extends CI_Controller {
       INNER JOIN comments AS c ON w.system_project_id = c.project_id
       INNER JOIN projects AS p ON w.system_project_id = p.project_id
       WHERE
+        c.deleted = 0 AND
         c.date > w.last_seen AND
         c.date > w.last_emailed AND
         (
