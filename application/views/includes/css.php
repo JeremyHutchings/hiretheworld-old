@@ -30,6 +30,16 @@
       else
         $style_sheets = array_merge($assets['style_sheets'],$base_styles_v2);
 
+      // Version 2 includes bootstrap
+      $base_styles_v2 = array(
+        'style.less'
+      );
+
+      if( $assets['style_version'] == 1 )
+        $base_styles = $base_styles_v1;
+      else
+        $base_styles = $base_styles_v2;
+
       if( ENVIRONMENT == 'testing' || ENVIRONMENT == 'production' || ENVIRONMENT == 'development' )
       {
         $ci = &get_instance();

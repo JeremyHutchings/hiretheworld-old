@@ -8037,6 +8037,9 @@ h2 {
 .footer .linkedin {
   background: #f7f9fb url('/mkt/images/linkedin-icon.png') no-repeat left;
 }
+.footer a.btn {
+  color: #ffffff;
+}
 .facebook {
   background: url('https://ddx0up2kmekjw.cloudfront.net/images/new-wrapper/facebook.png') no-repeat;
   height: 106px;
