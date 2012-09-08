@@ -1567,87 +1567,130 @@ class Tasks extends CI_Controller {
 
   /**
    * Generates the new comment emails
+   *
+   * A comment email is sent to each project_watcher who hasn't seen the
+   * comment yet.
    */
   public function processCommentEmails($verification = null)
   {
     $this->load->helper('email');
     $this->load->model(array('htw_user', 'notification', 'systemproject'));
 
-    $sql =
-    'SELECT p.system_project_id, p.user_id, s.project_owner_id,
-        COUNT(*) as count, MIN(c.id) as min_comment_id, MAX(c.id) as max_comment_id
-      FROM projects_watchers AS p
-      INNER JOIN comments AS c ON p.system_project_id = c.project_id AND p.user_id != c.user_id
-      INNER JOIN projects AS s ON s.project_id = p.system_project_id
-      WHERE c.date > p.last_seen AND c.date > p.last_emailed
-        AND (s.project_owner_id = p.user_id OR c.freelancer_id = p.user_id OR c.freelancer_id IS NULL)
-      GROUP BY p.system_project_id, p.user_id, s.project_owner_id';
+    // comments for each watching (system_project_id, user_id) pair
+    // - report comment count, and min and max comment ids affected
+    $sql = '
+      SELECT
+        w.system_project_id AS project_id,
+        w.user_id,
+        MIN(p.project_owner_id) AS owner_id, -- only one project_owner_id per project
+        COUNT(*) AS count,
+        MIN(c.id) AS min_comment_id,
+        MAX(c.id) AS max_comment_id
 
+      FROM projects_watchers AS w
+      INNER JOIN comments AS c ON w.system_project_id = c.project_id
+      INNER JOIN projects AS p ON w.system_project_id = p.project_id
+      WHERE
+        c.date > w.last_seen AND
+        c.date > w.last_emailed AND
+        (
+          w.user_id = c.freelancer_id OR
+          w.user_id = p.project_owner_id OR
+          c.freelancer_id IS NULL
+        )
+      GROUP BY w.system_project_id, w.user_id;
+    ';
+
+    // create an array of project_ids (and comment count) for each user
     $query = $this->db->query($sql);
     $results = array();
     foreach ($query->result() as $row)
     {
-      $r = new stdClass();
-      if(!empty($results[$row->user_id]))
-      {
-        $r = $results[$row->user_id];
-        $r->projects = array();
-        $r->count = 0;
-      }
-
+      // keep stats on each project (per user)
       $p = new stdClass();
-      $p->project_id = $row->system_project_id;
+      $p->project_id = $row->project_id;
       $p->count = $row->count;
-      $p->owner_id = $row->project_owner_id;
+      $p->owner_id = $row->owner_id;
       $p->min_comment_id = $row->min_comment_id;
       $p->max_comment_id = $row->max_comment_id;
 
-      $r->projects[] = $p;
-      $r->count += $p->count;
+      // keep a dataset for each user_id
+      if (!isset($results[$row->user_id]))
+      {
+        $r = new stdClass();
+        $r->projects = array();
+        $r->count = 0;
 
-      $results[$row->user_id] = $r;
+        $results[$row->user_id] = $r;
+      }
+      $results[$row->user_id]->projects[] = $p;
+      $results[$row->user_id]->count += $p->count;
     }
 
+    // generate an email for each user
     foreach($results as $user => $obj)
     {
       $this->htw_user->read($user);
 
       $projectsList = array();
-      foreach($obj->projects as $key => $project)
+      foreach ($obj->projects as $project)
       {
         $this->systemproject->read($project->project_id);
         $projectObj = $this->systemproject->project_factory();
         $project->obj = $projectObj;
 
-        if(
-            (($projectObj instanceof Job || $projectObj instanceof Assignment)&& $this->notification->userWantsEmail($user, 12) && $this->auth_user->id == $project->owner_id) ||
-            (($projectObj instanceof Job || $projectObj instanceof Assignment) && $this->notification->userWantsEmail($user, 7)) ||
-            (($projectObj instanceof Project || $projectObj instanceof Entry) && $this->notification->userWantsEmail($user, 18) && $this->auth_user->id == $project->owner_id) ||
-            (($projectObj instanceof Project || $projectObj instanceof Entry) && $this->notification->userWantsEmail($user, 15 ))
+        // respect user preferences for emails
+        if
+        (
+          (
+            (($projectObj instanceof Job) || ($projectObj instanceof Assignment)) &&
+            (
+              (
+                ($this->notification->userWantsEmail($user, 12)) &&
+                ($user == $project->owner_id)
+              ) ||
+              ($this->notification->userWantsEmail($user, 7))
+            )
+          ) ||
+          (
+            (($projectObj instanceof Project) || ($projectObj instanceof Entry)) &&
+            (
+              (
+                ($this->notification->userWantsEmail($user, 18)) &&
+                ($user == $project->owner_id)
+              ) ||
+              ($this->notification->userWantsEmail($user, 15 ))
+            )
           )
+        )
         {
-          $projectsList[] = $project;
+          $projectsList[$project->project_id] = $project;
         }
+
       }
 
-      $data['recipients'] = $this->htw_user->email_address;
-      $data['pending'] = true;
-      $data['user'] = $this->htw_user;
+      // only send email if there is at least one interested
+      if (count($projectsList))
+      {
+        // consolidated email per user about multiple projects
+        $data['recipients'] = $this->htw_user->email_address;
+        $data['pending'] = true;
+        $data['user'] = $this->htw_user;
 
-      $data['projects'] = $projectsList;
-      $data['count'] = $obj->count;
+        $data['projects'] = $projectsList;
+        $data['count'] = $obj->count;
 
-      $plural = '';
-      if($obj->count > 1) $plural = 's';
-      $data['subject'] = 'New Message'.$plural.' For You at HiretheWorld';
-      $data['email_type'] = 112;
-      sendMassEmail('emails/messages-received', $data);
+        $data['subject'] = 'New Message'. (($obj->count > 1) ? 's' : '') .' For You at HiretheWorld';
+        $data['email_type'] = 112;
+        sendMassEmail('emails/messages-received', $data);
 
-      $projectsList = extract_subelements_from_array($projectsList, 'project_id');
-      $this->db->where_in('system_project_id', $projectsList);
-      $this->db->where('user_id', $user);
-      $this->db->update('projects_watchers', array('last_emailed' => dbtime()));
+        $this->db->where_in('system_project_id', array_keys($projectsList));
+        $this->db->where('user_id', $user);
+        $this->db->update('projects_watchers', array('last_emailed' => dbtime()));
+      }
+
     }
+
   }
 
   /*
