@@ -1215,7 +1215,7 @@ class Notification extends BaseModel
 
     $parent = self::$_NOTIFICATIONS[$type]['parent'];
 
-    // Sending an email to the user if hf is wants to get email notifications about this event
+    // Sending an email to the user if he wants to get email notifications about this event
     if (array_key_exists('email', self::$_NOTIFICATIONS[$type]) and $this->userWantsEmail($userId, $parent) )
     {
       if (!array_key_exists('view', $data)) $data['view'] = self::$_NOTIFICATIONS[$type]['email'];

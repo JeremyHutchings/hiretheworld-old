@@ -52,8 +52,8 @@
     <h2 id="mini-profile-title">Entry designed by:</h2>
     <div class="span-23">
       <?
-      $arr = array('user' => $entry->designer(), 'showStats' => true, 'limit' => 500);
-      $this->load->view('includes/mini-profile/mini-profile-expand', $arr);
+        $arr = array('user' => $entry->designer(), 'showStats' => true, 'limit' => 500);
+        $this->load->view('includes/mini-profile/mini-profile-expand', $arr);
       ?>
     </div>
 
@@ -97,8 +97,8 @@
       </div>
 
       <div id="entry-nav" class="append-bottom">
-      <a href="#" id="prev"><< Previous Entry</a>
-      <a href="#" id="next">Next Entry >></a>
+        <a href="#" id="prev"><< Previous Entry</a>
+        <a href="#" id="next">Next Entry >></a>
       </div>
 
       <? if( !$entry->project()->winnersSelected() or $this->auth_user->isAdministrator() ): ?>
