@@ -101,15 +101,23 @@
         <a href="#" id="next">Next Entry >></a>
       </div>
 
-      <? if( !$entry->project()->winnersSelected() or $this->auth_user->isAdministrator() ): ?>
-        <?= $this->load->view('designtourney/projects/entry_discussion') ?>
-      <? else: ?>
+      <? if( $entry->project()->winnersSelected() ): ?>
         <h3 class="align-center center">Want a unique <?= $name ?> design like this one?</h3>
         <div class="span-18 prepend-2 center last">
           <a class="action span-18 prepend-3 large" href="<?= site_url('designtourney/projects/new') . '?pti=' . $project->projectType()->id . '&amp;step=2' ?>">Get Your Perfect <?= ($name=='custom' ? ucwords($name).' Design' : ucwords($name) ) ?> Now!</a>
         </div>
         <? $this->load->view('includes/did-you-know') ?>
       <? endif ?>
+    <? endif ?>
+
+    <?
+      if
+      (
+        ($this->auth_user->owns($entry->project()) || $this->auth_user->owns($entry)) &&
+        ((!$entry->project()->winnersSelected()) || $this->auth_user->isAdministrator())
+      ):
+    ?>
+      <?= $this->load->view('designtourney/projects/entry_discussion') ?>
     <? endif ?>
   </div>
 </div>
