@@ -1035,7 +1035,7 @@ function get_assets($path)
     case 'landing-pages/layout-4':
       $assets['style_version'] = 2;
       $assets['style_sheets'] = array('landing-pages/layout-4.less');
-      $assets['scripts'] = array('HTW/contest-posting.js', 'jquery/jquery.flip.min.js', 'HTW/map.js', 'HTW/counter.js');
+      $assets['scripts'] = array('bootstrap/bootstrap.min.js');
 
     }
   }

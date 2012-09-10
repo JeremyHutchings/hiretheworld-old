@@ -22,13 +22,14 @@
         'HTW/bootstrap-buttons.css'
       );
       $base_styles_v2 = array(
-        'style.less'
+        'style.less',
+        'HTW/fallr.css',
       );
 
       if( $assets['style_version'] == 1 )
-        $style_sheets = array_merge($assets['style_sheets'],$base_styles_v1);
+        $style_sheets = array_merge($base_styles_v1, $assets['style_sheets']);
       else
-        $style_sheets = array_merge($assets['style_sheets'],$base_styles_v2);
+        $style_sheets = array_merge($base_styles_v2, $assets['style_sheets']);
 
       // Version 2 includes bootstrap
       $base_styles_v2 = array(
@@ -90,7 +91,7 @@
     ?>
 <?
   // if we're not logged in, emit the style sheets specific for marketing as well
-  if ( ! $this->auth_user->loggedIn() )
+  if ( ! $this->auth_user->loggedIn() && $assets['style_version'] == 1 )
   {
     // marketing css
     include('mkt/static/includes/common_variables.php');

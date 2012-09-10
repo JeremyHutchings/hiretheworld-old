@@ -140,7 +140,9 @@ class Landing_pages extends CI_Controller {
             $data['published'] = $page->published;
             $data['mode'] = $mode;
             $data['page'] = 'landing-pages/'.$page->layout;
-            $data['assets'] = array_merge_recursive($data['assets'], get_assets('landing-pages/'.$page->layout));
+            $page_assets = get_assets('landing-pages/'.$page->layout);
+            $data['assets']['style_sheets'] = array_merge($data['assets']['style_sheets'], $page_assets['style_sheets']);
+            $data['assets']['scripts'] = array_merge($data['assets']['scripts'], $page_assets['scripts']);
           }
 
           $this->load->view('includes/main', $data);

@@ -8,7 +8,10 @@
 <?=form_label('Chalkboard Button Text:', 'chalkboard_button') ?>
 <?=form_input('page_config[chalkboard_button]', (empty($page_data['page_config']['chalkboard_button']) ? '' : $page_data['page_config']['chalkboard_button']), 'id='.'"chalkboard_button"'.($mode != 'edit' ? ' disabled="disabled"' : '')) ?>
 
-<?=form_label('Melissa\'s Testimonial:', 'meliss_testimonial') ?>
+<?=form_label('Main image URL:', 'main_image') ?>
+<?=form_input('page_config[main_image]', (empty($page_data['page_config']['main_image']) ? '' : $page_data['page_config']['main_image']), 'id='.'"main_image"'.($mode != 'edit' ? ' disabled="disabled"' : '')) ?>
+
+<?=form_label('Joyce\'s Testimonial:', 'meliss_testimonial') ?>
 <?=form_input('page_config[meliss_testimonial]', (empty($page_data['page_config']['meliss_testimonial']) ? '' : $page_data['page_config']['meliss_testimonial']), 'id='.'"meliss_testimonial"'.($mode != 'edit' ? ' disabled="disabled"' : '')) ?>
 
 <?=form_label('Nadine\'s Testimonial:', 'nadine_testimonial') ?>

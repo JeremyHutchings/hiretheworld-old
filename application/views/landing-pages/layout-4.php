@@ -4,7 +4,7 @@
       <!-- Main hero unit for a primary marketing message or call to action -->
       <div class="chalkboard overlay-container">
         <div class="container overlay-container">
-          <div id="home-hero" class="hero-unit">
+          <div id="home-hero" class="hero-unit" style="background:url('<?= page_text($page_data['page_config'],'main_image', $mode) ?>') bottom center";>
             <h1 class="span5 right"><?= page_text($page_data['page_config'],'chalkboard_title', $mode) ?></h1>
             <p class="span5 right"><?= page_text($page_data['page_config'],'chalkboard_description', $mode) ?></p>
             <div class="span5 right"><a href="<?=site_url('designtourney/projects/new')?>" class="btn btn-success btn-xlarge"><?= page_text($page_data['page_config'],'chalkboard_button', $mode) ?></a><br/><b class="small-font">Don't worry, you'll love the results!</b>
@@ -168,7 +168,7 @@
                       <div class="span3">
                         <div class="row">
                           <div class="span3 user">
-                            <p><span class="name"><img src="https://s3.amazonaws.com/htw/avatars/thumbs/d1ba90cdeb71f8572a78b2e5842e2a99.png" />Melissa Jackson</span><br/>Owner of <span class="company">Cranberry Blue</span></p>
+                            <p><span class="name"><img src="https://s3.amazonaws.com/htw/avatars/thumbs/d1ba90cdeb71f8572a78b2e5842e2a99.png" />Joyce Smith</span><br/>CEO of <span class="company">J.A Smith Business Solutions</span></p>
                           </div>
                         </div>
                         <div class="row visible-desktop">
@@ -332,5 +332,3 @@
         </div>
       </div>
     </div>
-<script src="<?= site_url('application/scripts/bootstrap/bootstrap.min.js') ?>"></script>
-<script src="<?= site_url('application/scripts/mkt/common.js') ?>"></script>
