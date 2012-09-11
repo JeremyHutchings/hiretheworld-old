@@ -4,7 +4,7 @@
       <!-- Main hero unit for a primary marketing message or call to action -->
       <div class="chalkboard overlay-container">
         <div class="container overlay-container">
-          <div id="home-hero" class="hero-unit" style="background:url('<?= page_text($page_data['page_config'],'main_image', $mode) ?>') bottom center";>
+          <div id="home-hero" class="hero-unit" style="background:url('<?= page_text($page_data['page_config'],'main_image', $mode) ?>') no-repeat bottom center";>
             <h1 class="span5 right"><?= page_text($page_data['page_config'],'chalkboard_title', $mode) ?></h1>
             <p class="span5 right"><?= page_text($page_data['page_config'],'chalkboard_description', $mode) ?></p>
             <div class="span5 right"><a href="<?=site_url('designtourney/projects/new')?>" class="btn btn-success btn-xlarge"><?= page_text($page_data['page_config'],'chalkboard_button', $mode) ?></a><br/><b class="small-font">Don't worry, you'll love the results!</b>
@@ -173,7 +173,7 @@
                         </div>
                         <div class="row visible-desktop">
                           <div class="span3 facebook">
-                            <div class="like">
+                            <div class="like social-widget non-pending">
                               <div class="fb-like" data-href="https://www.hiretheworld.com" data-send="false" data-layout="button_count" data-width="450" data-show-faces="false"></div>
                             </div>
                           </div>
