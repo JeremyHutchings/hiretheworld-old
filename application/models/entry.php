@@ -632,11 +632,10 @@ class Entry extends BaseProject
     return $this->$index;
   }
 
-  /*
-  * This function returns a random entry
-  * from the projects that are elibigle
-  * for marketing
-  */
+  /**
+   * This function returns a random entry from the projects that are
+   * elibigle for marketing
+   */
   public static function randomEntry()
   {
     $ci = &get_instance();

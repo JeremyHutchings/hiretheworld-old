@@ -25,7 +25,8 @@
           <?= $this->load->view('comments/form', array(
             'system_project_id' => $entry->project()->project_get_project_id(),
             'employer_id' => $entry->project()->owner_id,
-            'freelancer_id' => $entry->designer_id
+            'freelancer_id' => $entry->designer_id,
+            'template' => "Regarding Entry #$entry->number: ",
           )); ?>
           <div class="comments last">
             <div class="comment-thread">

@@ -571,12 +571,14 @@ class Notification extends BaseModel
     '35' => array(
       'parent'  => '15',
       'email' => 'emails/comment-for-designer',
-      'label' => 'Comment on Your Entry'
+      'mass_email' => true,
+      'label' => 'Comment on Your Entry',
     ),
     '36' => array(
       'parent'  => '18',
       'email' => 'emails/comment-for-owner',
-      'label' => 'Comment on Your Contest'
+      'mass_email' => true,
+      'label' => 'Comment on Your Contest',
     ),
     '37' => array(
       'parent'  => '27',
@@ -1218,10 +1220,26 @@ class Notification extends BaseModel
     // Sending an email to the user if he wants to get email notifications about this event
     if (array_key_exists('email', self::$_NOTIFICATIONS[$type]) and $this->userWantsEmail($userId, $parent) )
     {
-      if (!array_key_exists('view', $data)) $data['view'] = self::$_NOTIFICATIONS[$type]['email'];
+      if (!array_key_exists('view', $data))
+      {
+        $data['view'] = self::$_NOTIFICATIONS[$type]['email'];
+      }
+
       $this->loadEmailHelper();
       $data['email_type'] = $type;
-      sendEmail($data);
+
+      if (isset(self::$_NOTIFICATIONS[$type]['mass_email']))
+      {
+        $view = (isset($data['view'])) ? $data['view'] : null;
+        $data['recipients'] = $data['user']->email_address;
+
+        sendMassEmail($view, $data);
+      }
+      else
+      {
+        sendEmail($data);
+      }
+
     }
   }
 

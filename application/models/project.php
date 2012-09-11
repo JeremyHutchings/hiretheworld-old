@@ -2992,6 +2992,39 @@ class Project extends BaseProject
   }
 
   /**
+   * get the last entry submitted by $freelancer_id
+   *
+   * @return object|null
+   */
+  public function getLastEntry($freelancer)
+  {
+    $freelancer_id = (is_object($freelancer)) ? $freelancer->id : $freelancer;
+
+    $ci = &get_instance();
+
+    $ci->db->where('project_id', $this->id);
+    $ci->db->where('designer_id', $freelancer_id);
+    $ci->db->where('deleted', 0);
+    $ci->db->select_max('id');
+    $id = $ci->db->get('dt_entries')->row()->id;
+
+    $entryObj = null;
+    if (!empty($id))
+    {
+      $entryObj = $ci->load->model_temp('entry', true);
+      $entryObj->read($id);
+
+      if (!$entryObj->exists())
+      {
+        $entryObj = null;
+      }
+
+    }
+
+    return $entryObj;
+  }
+
+  /**
    * Performs a database query load the entry corresponding to a certain entry number in this project
    * Exludes deleted entries
    *
