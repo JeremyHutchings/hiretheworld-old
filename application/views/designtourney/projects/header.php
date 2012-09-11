@@ -29,6 +29,8 @@
   <? // HIDDEN FIELDS ?>
   <input type="hidden" name="page_number" id="page_number" value="<?= isset($page_number)? $page_number : '1'?>" />
   <input type="hidden" name="project_id" value="<?= $project->id ?>" />
+  <input type="hidden" name="is_blind" id="is_blind" value="<?= $project->has('ps') ?>" />
+  <input type="hidden" name="entry_count" id="entry_count" value="<?= $project->numberOfEntries(null, array('dt_entries.deleted'=>0, 'dt_entries.withdrawn'=> 0)) ?>" />
   <? if( $page == 'entries' ): ?>
     <input type="hidden" id="uri" value="project/<?= url_title($project->name) .'/'. $project->id ?>" />
   <? elseif( $page == 'rating' ): ?>

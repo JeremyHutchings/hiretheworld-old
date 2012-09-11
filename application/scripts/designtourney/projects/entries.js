@@ -102,20 +102,39 @@ $(document).ready(function() {
       }
     });
 
-    // Do we have any entries ?
-    if( $('ul.entry').length <= 0 && is_rating == 'no')
+    // Do we have any entries at all, yet ?
+    if( $('input#entry_count').val() == 0 && is_rating == 'no')
     {
-      $('div#entries').append(
-          '<h2>Our global network of designers have their creativity caps on and will be submitting entries soon!</h2><br />'
-          + '<p class="no-entries">Want to start your own contest? <a href="' + base_url + 'designtourney/projects/new/">Click here</a> to get started. <br />'
-          + 'Want to submit your own design? <a href="' + base_url + 'designtourney/entries/add/' + project_id + '/">Click here</a> to submit your entry. <br /></p>');
+      //
+      // No, we have no entries at all yet.
+      //
+      if ($('input#is_blind').val() == 1) {
+        // Blind contest, no entries yet
+        $('div#entries').append(
+          '<h2>This is a blind contest, meaning only the contest holder is able to view the entries while the contest is running.</h2>'
+          + '<p class="no-entries">Want to start your own contest? <a href="' + base_url + 'designtourney/projects/new/">Click here</a> to get started.<br />'
+          + 'Want to submit your own design? <a href="' + base_url + 'designtourney/entries/add/' + project_id + '/">Click here</a> to submit your entry.</p>');
+      } else {
+        // NOT a blind contest, no entries yet
+        $('div#entries').append(
+          '<h2>Our global network of designers have their creativity caps on and will be submitting entries soon!</h2>'
+          + '<p class="no-entries">Want to start your own contest? <a href="' + base_url + 'designtourney/projects/new/">Click here</a> to get started.<br />'
+          + 'Want to submit your own design? <a href="' + base_url + 'designtourney/entries/add/' + project_id + '/">Click here</a> to submit your entry.</p>');
+      }
     }
-    // Is this a blind contest and I see no images?
-    else if( $('li.entries-block', 'ul.entry').length <= 0 && is_rating == 'no' ) {
+    //
+    // Yes, we have some entries, but...
+    //
+    else if( $('input#is_blind').val() == 1 && $('li.entries-block', 'ul.entry').length <= 0 && is_rating == 'no' ) {
+      // Is this a blind contest and I just *see* no entries (because they're not mine/I'm not the owner, probably)?
       $('div#entries').append(
-          '<h2>This is a blind contest, meaning only the contest holder is able to view the entries while the contest is running. The entries will be publicly visible once a winner has been selected.</h2><br />'
-          + '<p class="no-entries">Want to start your own contest? <a href="' + base_url + 'designtourney/projects/new/">Click here</a> to get started. <br />'
-          + 'Want to submit your own design? <a href="' + base_url + 'designtourney/entries/add/' + project_id + '/">Click here</a> to submit your entry. <br /></p>');
+          '<h2>This is a blind contest, meaning only the contest holder is able to view the entries while the contest is running. The entries will be publicly visible once a winner has been selected.</h2>'
+          + '<p class="no-entries">Want to start your own contest? <a href="' + base_url + 'designtourney/projects/new/">Click here</a> to get started.<br />'
+          + 'Want to submit your own design? <a href="' + base_url + 'designtourney/entries/add/' + project_id + '/">Click here</a> to submit your entry.</p>');
+    }
+    // Yes we have entries
+    else {
+      // Nothing to see here, move along...
     }
     $('a[href="#"]','div.bd').css('cursor','default');
     $('input.star').rating(
