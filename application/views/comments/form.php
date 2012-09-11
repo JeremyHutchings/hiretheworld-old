@@ -1,4 +1,4 @@
-<form class="message-box <?= empty($classes) ? '' : $classes ?>" name="message-box" action="" method="post" enctype="multipart/form-data">
+<form class="message-box<?= empty($classes) ? '' : ' ' . $classes ?>" name="message-box" action="" method="post" enctype="multipart/form-data">
 
   <?= form_hidden('system_project_id', $system_project_id) ?>
   <?= form_hidden('employer_id', $employer_id) ?>
@@ -22,6 +22,7 @@
     </div>
   </div>
 
+  <div class="hidden message-box-template"><?= (isset($template)) ? $template : '' ?></div>
   <a class="btn-submit action multi-click small right prepend-top" href="#" >Send</a>
   <div class = "red bold clear" id = "error-box">&nbsp</div>
 </form>

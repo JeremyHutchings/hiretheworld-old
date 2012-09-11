@@ -1566,87 +1566,164 @@ class Tasks extends CI_Controller {
   }
 
   /**
-   * Generates the new comment emails
+   * Generates the new comment notifications
+   *
+   * A comment notification is sent to each project_watcher who hasn't
+   * seen the comment yet.
    */
-  public function processCommentEmails($verification = null)
+  public function processCommentNotifications($verification = null)
   {
     $this->load->helper('email');
-    $this->load->model(array('htw_user', 'notification', 'systemproject'));
+    $this->load->model(array('comment', 'htw_user', 'notification', 'systemproject'));
 
-    $sql =
-    'SELECT p.system_project_id, p.user_id, s.project_owner_id,
-        COUNT(*) as count, MIN(c.id) as min_comment_id, MAX(c.id) as max_comment_id
-      FROM projects_watchers AS p
-      INNER JOIN comments AS c ON p.system_project_id = c.project_id AND p.user_id != c.user_id
-      INNER JOIN projects AS s ON s.project_id = p.system_project_id
-      WHERE c.date > p.last_seen AND c.date > p.last_emailed
-        AND (s.project_owner_id = p.user_id OR c.freelancer_id = p.user_id OR c.freelancer_id IS NULL)
-      GROUP BY p.system_project_id AND p.user_id';
+    // comments for each watching (system_project_id, user_id) pair
+    $sql = '
+      SELECT
+        p.project_id,
+        w.user_id,
+        p.project_owner_id AS employer_id,
+        c.freelancer_id,
+        p.project_type AS job_type,
+        p.project_job_id AS job_id,
+        c.id AS comment_id
 
+      FROM projects_watchers AS w
+      INNER JOIN projects AS p ON w.system_project_id = p.project_id
+      INNER JOIN comments AS c ON p.project_id = c.project_id
+      WHERE
+        w.user_id != c.user_id AND -- do not notify authors of their own comments
+        c.freelancer_id IS NOT NULL AND -- only consider private messaging
+        c.deleted = 0 AND
+        c.date > w.last_seen AND
+        c.date > w.last_emailed AND
+        (
+          w.user_id = c.freelancer_id OR
+          w.user_id = p.project_owner_id
+        )
+
+      ORDER BY project_id, user_id;
+    ';
+
+    // create an array of project_ids (and comment count) for each user
     $query = $this->db->query($sql);
     $results = array();
     foreach ($query->result() as $row)
     {
-      $r = new stdClass();
-      if(!empty($results[$row->user_id]))
+      // keep a dataset for each user_id
+      if (!isset($results[$row->user_id]))
       {
-        $r = $results[$row->user_id];
-        $r->projects = array();
-        $r->count = 0;
+        $new_r = new stdClass();
+        $new_r->projects = array();
+        $new_r->count = 0;
+
+        $results[$row->user_id] = $new_r;
       }
 
-      $p = new stdClass();
-      $p->project_id = $row->system_project_id;
-      $p->count = $row->count;
-      $p->owner_id = $row->project_owner_id;
-      $p->min_comment_id = $row->min_comment_id;
-      $p->max_comment_id = $row->max_comment_id;
+      $r = &$results[$row->user_id];
+      $r->count++;
 
-      $r->projects[] = $p;
-      $r->count += $p->count;
+      // keep stats on each project (per user)
+      if (!isset($r->projects[$row->project_id]))
+      {
+        $new_p = new stdClass();
 
-      $results[$row->user_id] = $r;
+        $new_p->project_id = $row->project_id;
+        $new_p->employer_id = $row->employer_id;
+        $new_p->freelancer_id = $row->freelancer_id;
+        $new_p->job_type = $row->job_type;
+        $new_p->job_id = $row->job_id;
+
+        $new_p->count = 0;
+        $new_p->messages = array();
+
+        $r->projects[$new_p->project_id] = $new_p;
+      }
+
+      $p = &$r->projects[$row->project_id];
+
+      $p->count++;
+      $p->messages[] = $row->comment_id;
+
+      // cleanup assignment by reference
+      unset($r);
+      unset($p);
     }
 
+    // generate a notification for each user
     foreach($results as $user => $obj)
     {
       $this->htw_user->read($user);
 
-      $projectsList = array();
-      foreach($obj->projects as $key => $project)
+      // generate a new notification for each project
+      foreach ($obj->projects as $project)
       {
-        $this->systemproject->read($project->project_id);
-        $projectObj = $this->systemproject->project_factory();
-        $project->obj = $projectObj;
-
-        if(
-            (($projectObj instanceof Job || $projectObj instanceof Assignment)&& $this->notification->userWantsEmail($user, 12) && $this->auth_user->id == $project->owner_id) ||
-            (($projectObj instanceof Job || $projectObj instanceof Assignment) && $this->notification->userWantsEmail($user, 7)) ||
-            (($projectObj instanceof Project || $projectObj instanceof Entry) && $this->notification->userWantsEmail($user, 18) && $this->auth_user->id == $project->owner_id) ||
-            (($projectObj instanceof Project || $projectObj instanceof Entry) && $this->notification->userWantsEmail($user, 15 ))
-          )
+        foreach ($project->messages as $message)
         {
-          $projectsList[] = $project;
+          $this->comment->read($message);
+          $temp_project = $this->systemproject->project_factory($project->project_id);
+
+          switch ($project->job_type)
+          {
+            case 2: // contest
+              // try to extract entry id from the comment (it'll be the
+              // first '#'), or use the latest entry id if we can't
+              if (preg_match('/#(\d+)/', $this->comment->body, $matches))
+              {
+                $entry = $temp_project->getEntryByNumber($matches[1]);
+              }
+              else
+              {
+                $entry = $temp_project->getLastEntry($project->freelancer_id);
+              }
+
+              // send appropriate notification to designer or employer
+              if ($user == $project->employer_id)
+              {
+                $this->notification->commentForOwner($entry, $this->comment);
+              }
+              else
+              {
+                $this->notification->commentForDesigner($entry, $this->comment);
+              }
+
+              break;
+            case 3: // job
+              $candidate = $temp_project->candidate($project->freelancer_id);
+              $assignment = $candidate->assignment();
+              if ($assignment->exists())
+              {
+                $this->notification->commentOnContract($this->comment, $assignment);
+              }
+              else
+              {
+                $this->notification->interview($this->comment, $candidate);
+              }
+
+              break;
+            case 102: // entry
+              // send appropriate notification to designer or employer
+              if ($user == $project->employer_id)
+              {
+                $this->notification->wrapupCommentForOwner($temp_project, $this->comment);
+              }
+              else
+              {
+                $this->notification->wrapupCommentForDesigner($temp_project, $this->comment);
+              }
+
+              break;
+          }
+
         }
+
       }
 
-      $data['recipients'] = $this->htw_user->email_address;
-      $data['pending'] = true;
-      $data['user'] = $this->htw_user;
-
-      $data['projects'] = $projectsList;
-      $data['count'] = $obj->count;
-
-      $plural = '';
-      if($obj->count > 1) $plural = 's';
-      $data['subject'] = 'New Message'.$plural.' For You at HiretheWorld';
-      $data['email_type'] = 112;
-      sendMassEmail('emails/messages-received', $data);
-
-      $this->db->where('system_project_id', $row->system_project_id);
-      $this->db->where('user_id', $row->user_id);
+      // set last_emailed
+      $this->db->where_in('system_project_id', array_keys($obj->projects));
+      $this->db->where('user_id', $user);
       $this->db->update('projects_watchers', array('last_emailed' => dbtime()));
     }
+
   }
 
   /*
