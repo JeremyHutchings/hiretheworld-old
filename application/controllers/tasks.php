@@ -1665,7 +1665,7 @@ class Tasks extends CI_Controller {
 
           switch ($project->job_type)
           {
-            case 2:
+            case 2: // contest
               // try to extract entry id from the comment (it'll be the
               // first '#'), or use the latest entry id if we can't
               if (preg_match('/#(\d+)/', $this->comment->body, $matches))
@@ -1688,7 +1688,7 @@ class Tasks extends CI_Controller {
               }
 
               break;
-            case 3:
+            case 3: // job
               $this->notification->commentOnContract($this->comment, $temp_project->candidate($project->freelancer_id)->assignment());
               break;
           }
