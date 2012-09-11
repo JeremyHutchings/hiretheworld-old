@@ -36,6 +36,7 @@
     <li><a href="<?= site_url('landing_pages/editor') ?>" target="_blank">Landing Pages</a></li>
     <li><a href="<?= site_url('admin/mkt/contest/waiting/1') ?>">Marketing Material</a></li>
     <li><a href="<?= site_url('admin/promoCodes') ?>">Promo Codes</a></li>
+    <li><a href="<?= site_url('admin/upload') ?>">Upload Images</a></li>
   </ul>
 
   <h2>Virtual Office</h2>
