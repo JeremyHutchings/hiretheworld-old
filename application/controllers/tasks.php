@@ -1689,7 +1689,17 @@ class Tasks extends CI_Controller {
 
               break;
             case 3: // job
-              $this->notification->commentOnContract($this->comment, $temp_project->candidate($project->freelancer_id)->assignment());
+              $candidate = $temp_project->candidate($project->freelancer_id);
+              $assignment = $candidate->assignment();
+              if ($assignment->exists())
+              {
+                $this->notification->commentOnContract($this->comment, $assignment);
+              }
+              else
+              {
+                $this->notification->interview($this->comment, $candidate);
+              }
+
               break;
           }
 
