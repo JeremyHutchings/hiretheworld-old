@@ -480,6 +480,10 @@ class Entries extends CI_Controller {
       $this->notification->pickWinner($this->entry);
       $this->session->set_usermsg(2, 'Congratulations! The contest winner has now been notified via email.');
 
+      // add watchers to winning entry
+      $this->entry->project()->owner()->watch($this->entry);
+      $this->entry->designer()->watch($this->entry);
+
       if( $this->project->winnersSelected() )
         redirect('designtourney/projects/wrap-up/'.$this->project->id);
       else

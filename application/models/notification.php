@@ -524,12 +524,14 @@ class Notification extends BaseModel
     '26' => array(
       'parent'  => '18',
       'email' => 'emails/wrapup-comment-for-owner',
-      'label' => 'Message From Winning Designer'
+      'mass_email' => true,
+      'label' => 'Message From Winning Designer',
     ),
     '27' => array(
       'parent'  => '15',
       'email' => 'emails/wrapup-comment-for-designer',
-      'label' => 'Comment on Your Winning Entry'
+      'mass_email' => true,
+      'label' => 'Comment on Your Winning Entry',
     ),
     '28' => array(
       'parent'  => '2',

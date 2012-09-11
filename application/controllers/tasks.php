@@ -1577,10 +1577,9 @@ class Tasks extends CI_Controller {
     $this->load->model(array('comment', 'htw_user', 'notification', 'systemproject'));
 
     // comments for each watching (system_project_id, user_id) pair
-    // - report comment count, and min and max comment ids affected
     $sql = '
       SELECT
-        w.system_project_id AS project_id,
+        p.project_id,
         w.user_id,
         p.project_owner_id AS employer_id,
         c.freelancer_id,
@@ -1589,8 +1588,8 @@ class Tasks extends CI_Controller {
         c.id AS comment_id
 
       FROM projects_watchers AS w
-      INNER JOIN comments AS c ON w.system_project_id = c.project_id
       INNER JOIN projects AS p ON w.system_project_id = p.project_id
+      INNER JOIN comments AS c ON p.project_id = c.project_id
       WHERE
         w.user_id != c.user_id AND -- do not notify authors of their own comments
         c.freelancer_id IS NOT NULL AND -- only consider private messaging
@@ -1599,10 +1598,10 @@ class Tasks extends CI_Controller {
         c.date > w.last_emailed AND
         (
           w.user_id = c.freelancer_id OR
-          w.user_id = p.project_owner_id OR
-          c.freelancer_id IS NULL
+          w.user_id = p.project_owner_id
         )
-      ORDER BY w.system_project_id, w.user_id;
+
+      ORDER BY project_id, user_id;
     ';
 
     // create an array of project_ids (and comment count) for each user
@@ -1680,11 +1679,11 @@ class Tasks extends CI_Controller {
               // send appropriate notification to designer or employer
               if ($user == $project->employer_id)
               {
-                $this->notification->commentForDesigner($entry, $this->comment);
+                $this->notification->commentForOwner($entry, $this->comment);
               }
               else
               {
-                $this->notification->commentForOwner($entry, $this->comment);
+                $this->notification->commentForDesigner($entry, $this->comment);
               }
 
               break;
@@ -1698,6 +1697,18 @@ class Tasks extends CI_Controller {
               else
               {
                 $this->notification->interview($this->comment, $candidate);
+              }
+
+              break;
+            case 102: // entry
+              // send appropriate notification to designer or employer
+              if ($user == $project->employer_id)
+              {
+                $this->notification->wrapupCommentForOwner($temp_project, $this->comment);
+              }
+              else
+              {
+                $this->notification->wrapupCommentForDesigner($temp_project, $this->comment);
               }
 
               break;
