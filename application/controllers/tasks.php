@@ -1660,14 +1660,14 @@ class Tasks extends CI_Controller {
       {
         foreach ($project->messages as $message)
         {
+          $this->comment->read($message);
+          $temp_project = $this->systemproject->project_factory($project->project_id);
+
           switch ($project->job_type)
           {
             case 2:
-              $this->comment->read($message);
-
               // try to extract entry id from the comment (it'll be the
               // first '#'), or use the latest entry id if we can't
-              $temp_project = $this->systemproject->project_factory($project->project_id);
               if (preg_match('/#(\d+)/', $this->comment->body, $matches))
               {
                 $entry = $temp_project->getEntryByNumber($matches[1]);
@@ -1689,6 +1689,7 @@ class Tasks extends CI_Controller {
 
               break;
             case 3:
+              $this->notification->commentOnContract($this->comment, $temp_project->candidate($project->freelancer_id)->assignment());
               break;
           }
 
@@ -1697,9 +1698,9 @@ class Tasks extends CI_Controller {
       }
 
       // set last_emailed
-//      $this->db->where_in('system_project_id', array_keys($obj->projects));
-//      $this->db->where('user_id', $user);
-//      $this->db->update('projects_watchers', array('last_emailed' => dbtime()));
+      $this->db->where_in('system_project_id', array_keys($obj->projects));
+      $this->db->where('user_id', $user);
+      $this->db->update('projects_watchers', array('last_emailed' => dbtime()));
     }
 
   }
