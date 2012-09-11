@@ -111,7 +111,7 @@ $(document).ready(function() {
       if ($('input#is_blind').val() == 1) {
         // Blind contest, no entries yet
         $('div#entries').append(
-          '<h2>This is a blind contest, meaning only the contest holder is able to view the entries while the contest is running.</h2>'
+          '<h2>This is a blind contest, meaning only the contest holder is able to view the entries while the contest is running. The entries will be publicly visible once a winner has been selected.</h2>'
           + '<p class="no-entries">Want to start your own contest? <a href="' + base_url + 'designtourney/projects/new/">Click here</a> to get started.<br />'
           + 'Want to submit your own design? <a href="' + base_url + 'designtourney/entries/add/' + project_id + '/">Click here</a> to submit your entry.</p>');
       } else {
@@ -134,7 +134,7 @@ $(document).ready(function() {
     }
     // Yes we have entries
     else {
-      // Nothing to see here, move along...
+      // Nothing to do here, move along...
     }
     $('a[href="#"]','div.bd').css('cursor','default');
     $('input.star').rating(
