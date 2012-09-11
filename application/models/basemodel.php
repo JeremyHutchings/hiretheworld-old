@@ -631,9 +631,9 @@ class BaseModel extends CI_Model
 
     if ($this->cache_get($value, __METHOD__, func_get_args()))
     {
-      // Descendant classes could've set some extra joins and/or where conditions
-      // before caling this function, so we need to remove them if we don't perform
-      // the actual database request
+      // Descendant classes could've set some extra joins and/or where
+      // conditions before calling this function, so we need to remove
+      // them if we don't perform the actual database request
       $ci->db->reset_query();
 
       return $value;
