@@ -417,7 +417,6 @@ class Projects extends CI_Controller
         else
           $data['page'] = 'entries';
         $data['content_file'] = 'projects/entries-list';
-        $data['project_discussion'] = $this->load->view('projects/discussion', $data, true);
         $data['view'] = 'projects/view';
 
         $data['assets'] = get_assets('projects/viewEntries');
@@ -1552,7 +1551,6 @@ class Projects extends CI_Controller
       $data['countries'] = prepare_for_dropdown( $this->country->all(), 'name', 'code' );
       $data['page'] = 'pdf';
       $data['content_file'] = 'projects/pdf';
-      $data['project_discussion'] = $this->load->view('projects/discussion', $data, true);
       $data['view'] = 'projects/view';
       $data['assets'] = get_assets('projects/pdf');
       $data['page_title'] = 'Contests &raquo; '.$this->project->name.' &raquo; '.$this->project->projectType()->category()->name.' - '.$this->project->projectType()->name.' &raquo; Generate PDF';

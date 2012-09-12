@@ -50,7 +50,6 @@ class Entries extends CI_Controller {
         $data['page'] = 'add';
         $data['content_file'] = 'entries/form';
         $data['error'] = $this->upload->display_errors();
-        $data['project_discussion'] = $this->load->view('projects/discussion', $data, true);
         $data['assets'] = get_assets('entries/add');
         $data['page_title'] = $this->entry->project()->name.' &raquo; Submit Idea';
         $data['page_description'] = '';
@@ -170,14 +169,14 @@ class Entries extends CI_Controller {
   public function saveRating()
   {
     $this->load->model('project', 'project', true);
-		$this->entry->read( $this->input->post('entry_id') );
-		$this->project->read( $this->entry->project_id );
+    $this->entry->read( $this->input->post('entry_id') );
+    $this->project->read( $this->entry->project_id );
     if( $this->auth_user->owns( $this->entry->project() ) )
     {
       $this->entry->rating = $this->input->post('rating');
       $this->entry->save();
-			$this->project->last_rated = date('Y-m-j H:i:s');
-			$this->project->save();
+      $this->project->last_rated = date('Y-m-j H:i:s');
+      $this->project->save();
       $data['response'] = true;
     }
     else

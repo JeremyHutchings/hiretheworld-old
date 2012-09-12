@@ -828,17 +828,21 @@ class Projects extends CI_Controller {
         $data['order'] = $this->input->get('order') ? $this->input->get('order') : $session_order;
         $data['rating'] = $rating;
         if (!$this->project->published())
+        {
           $data['page'] = 'brief';
+        }
         elseif( $rating )
+        {
           $data['page'] = 'rating';
+        }
         elseif( $this->input->get('desid') )
         {
           $data['page'] = 'designer';
         }
         else
+        {
           $data['page'] = 'view';
-/*        $data['content_file'] = 'projects/entriesList';*/
-        $data['project_discussion'] = $this->load->view('projects/discussion', $data, true);
+        }
 
         $data['mktBanner'] = true;
         $this->load->model('project', 'projectObject', true);
