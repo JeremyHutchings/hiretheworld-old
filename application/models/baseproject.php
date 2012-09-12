@@ -1048,7 +1048,16 @@ abstract class BaseProject extends BaseModel
     $project_id = $this->project_get_project_id();
 
     $last_seen_field = 'last_seen_';
-    $last_seen_field .= (empty($private)) ? 'public' : 'private';
+    if (empty($private))
+    {
+      $last_seen_field .= 'public';
+      $this->db->where('c.freelancer_id', NULL);
+    }
+    else
+    {
+      $last_seen_field .= 'private';
+      $this->db->where('c.freelancer_id IS NOT NULL', null, false);
+    }
 
     $this->db->select('c.id');
     $this->db->from('projects_watchers AS p');
@@ -1066,13 +1075,6 @@ abstract class BaseProject extends BaseModel
     foreach ($query->result() as $row)
     {
       $comments[] = $commentObj->read($row->id);
-    }
-
-    // Make the designer watch his entries
-    // @todo Remove this from this function
-    if(count($comments) == 0 && $user->owns($this))
-    {
-      $user->watch($this);
     }
 
     return $comments;
