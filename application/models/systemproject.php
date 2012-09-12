@@ -405,8 +405,9 @@ class SystemProject extends BaseModel
    *
    * $id is the project_id field in the projects table.
    *
-   * $name is passed into directly into job_factory, unless it is true.
-   * See job_factory's documentation.
+   * $name is passed into directly into factory method, unless it is
+   * true.
+   * See factory method's documentation.
    * - if true, call project_object_name
    *
    * @param int

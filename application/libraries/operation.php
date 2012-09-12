@@ -1420,9 +1420,27 @@ class Operation
     $invoice->amt_freelancer += $invoice->amt_htw;
     $invoice->amt_htw = 0;
 
+    // break the withdrawProject call out for credits and discounts:
+    // these are transferred out LAST, and are implemented as direct
+    // transfers (instead of using withdrawProject)
+    $credit_balance = Ledger::balance($employer_id, $project_id, Ledger::$_TYPE['default'], null, null, Ledger::$_ATTR['htwcredit']);
+    $discount_balance = Ledger::balance($employer_id, $project_id, Ledger::$_TYPE['default'], null, null, Ledger::$_ATTR['htwdiscount']);
+    $default_balance = $balance - $credit_balance - $discount_balance;
+
+    $transfer_amount = $invoice->amt_total;
+    if ($transfer_amount < $default_balance)
+    {
+      $default_balance = $transfer_amount;
+      $transfer_amount = 0;
+    }
+    else
+    {
+      $transfer_amount -= $default_balance;
+    }
+
     // withdraw invoice total from project
     $transaction_ids = array();
-    if (Ledger::pushTransactions($transaction_ids, Ledger::withdrawProject($invoice->amt_total, $employer_id, $project_id, null, $invoice->note, $invoice->id, $parent_id)) === false)
+    if (($default_balance > 0) && (Ledger::pushTransactions($transaction_ids, Ledger::withdrawProject($default_balance, $employer_id, $project_id, null, $invoice->note, $invoice->id, $parent_id)) === false))
     {
       // Cancel and set failed flag (should not need to be unset by
       // caller).
@@ -1432,6 +1450,62 @@ class Operation
 
       return false;
     }
+
+    // transfer out credits and discounts
+
+    // credits
+    if ($transfer_amount > 0)
+    {
+      if ($transfer_amount < $credit_balance)
+      {
+        $credit_balance = $transfer_amount;
+        $transfer_amount = 0;
+      }
+      else
+      {
+        $transfer_amount -= $credit_balance;
+      }
+
+      if (($credit_balance > 0) && (Ledger::pushTransactions($transaction_ids, Ledger::transfer($credit_balance, $employer_id, $project_id, Ledger::$_TYPE['default'], Ledger::$_ATTR['htwcredit'], $employer_id, null, null, null, null, $invoice->note, $invoice->id, $parent_id)) === false))
+      {
+        // Cancel and set failed flag (should not need to be unset by
+        // caller).
+        $invoice->setStatus('cancelled');
+        $invoice->setActionFlag('flag_fail');
+        $invoice->save();
+
+        return false;
+      }
+
+      // discounts
+      if ($transfer_amount > 0)
+      {
+        if ($transfer_amount < $discount_balance)
+        {
+          $discount_balance = $transfer_amount;
+          $transfer_amount = 0;
+        }
+        else
+        {
+          $transfer_amount -= $discount_balance;
+        }
+
+        if (($discount_balance > 0) && (Ledger::pushTransactions($transaction_ids, Ledger::transfer($discount_balance, $employer_id, $project_id, Ledger::$_TYPE['default'], Ledger::$_ATTR['htwdiscount'], $employer_id, null, null, null, null, $invoice->note, $invoice->id, $parent_id)) === false))
+        {
+          // Cancel and set failed flag (should not need to be unset by
+          // caller).
+          $invoice->setStatus('cancelled');
+          $invoice->setActionFlag('flag_fail');
+          $invoice->save();
+
+          return false;
+        }
+
+      }
+
+    }
+
+    // at this point, $transfer_amount should be 0
 
     // Set the status to completed: if the caller reverse the returned
     // transactions, it should also set the failed flag for $invoice.

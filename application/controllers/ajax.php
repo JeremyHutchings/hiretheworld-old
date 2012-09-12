@@ -55,7 +55,7 @@ class Ajax extends CI_Controller {
 
     if((ENVIRONMENT == 'production' && $this->input->server('HTTPS')) || (ENVIRONMENT != 'production'))
     {
-      $data->sessionID = $this->session->userdata('session_id');  
+      $data->sessionID = $this->session->userdata('session_id');
     }
 
     // simple enough not to load a view
@@ -629,9 +629,14 @@ Email='.$this->auth_user->email_address;
       {
         redirect(createProjectURL($contest));
       }
+// we should handle this case too, but user_id currently is not authenticated
+//      elseif ($this->htw_user->owns($contest))
+//      {
+//        redirect('designtourney/projects/wrap-up/'.$contest->id);
+//      }
       else
       {
-        redirect('designtourney/projects/wrap-up/'.$contest->id);
+        redirect('designtourney/projects/view/'.$contest->id);
       }
 
     }

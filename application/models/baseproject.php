@@ -1047,6 +1047,7 @@ abstract class BaseProject extends BaseModel
     $this->db->from('projects_watchers AS p');
     $this->db->join('comments AS c', 'p.system_project_id = c.project_id AND p.user_id != c.user_id');
     $this->db->join('projects AS s', 's.project_id = p.system_project_id');
+    $this->db->where('c.deleted', 0);
     $this->db->where('c.date > p.last_seen');
     $this->db->where('(s.project_owner_id = p.user_id OR c.freelancer_id = p.user_id OR c.freelancer_id IS NULL)');
     $this->db->where('p.system_project_id', $project_id);
@@ -1059,7 +1060,7 @@ abstract class BaseProject extends BaseModel
     {
       $comments[] = $commentObj->read($row->id);
     }
-    
+
     // Make the designer watch his entries
     // @todo Remove this from this function
     if(count($comments) == 0 && $user->owns($this))

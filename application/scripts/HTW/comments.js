@@ -481,6 +481,10 @@ $(function()
       return;
     }
 
+    // inject template into the message
+    var template = form.find('div.message-box-template').html();
+    message = template + message;
+
     // If we are uploading a file and the FileReader api isn't implemented in the browser, we fallback to AJAX submit
     // - 'connected' is from xmpp.js
     if (forceCommentAjax || (!connected) || (uploadFile && typeof FileReader == "undefined"))
@@ -490,6 +494,10 @@ $(function()
       AJAXInProgress = true;
 
       $('#ajax-loader').modal({close: false ,containerCss: { maxHeight: 50, maxWidth: 50}});
+
+      // inject template into textarea so that the template will get
+      // sent too
+      form.find('textarea[name="body"]').val(message);
 
       form.ajaxSubmit(
       {
@@ -502,7 +510,7 @@ $(function()
 
           if(data.success == true && data.commentID)
           {
-            // Tell Openfire that we did an AJAX commet submit so it can forward to message to everyone else
+            // Tell Openfire that we did an AJAX comment submit so it can forward to message to everyone else
             XMPPSendCommentNotification(getRoomID(form), data.commentID);
             form.find('textarea[name="body"]').val('');
             form.find('img.delete-icon').parent().remove();
