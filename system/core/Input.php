@@ -176,6 +176,34 @@ class CI_Input {
 	// --------------------------------------------------------------------
 
 	/**
+	 * Fetch an item from the POST array
+	 *
+	 * @param	string
+	 * @param	bool
+	 * @return	string
+	 */
+	public function post($index = NULL, $xss_clean = FALSE)
+	{
+		// Check if a field has been provided
+		if ($index === NULL && ! empty($_POST))
+		{
+			$post = array();
+
+			// Loop through the full _POST array and return it
+			foreach (array_keys($_POST) as $key)
+			{
+				$post[$key] = $this->_fetch_from_array($_POST, $key, $xss_clean);
+			}
+			return $post;
+		}
+
+		return $this->_fetch_from_array($_POST, $index, $xss_clean);
+	}
+
+
+	// --------------------------------------------------------------------
+
+	/**
 	 * Fetch an item from either the GET array or the POST
 	 *
 	 * @param	string	The index key
