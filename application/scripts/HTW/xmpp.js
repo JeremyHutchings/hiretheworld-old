@@ -234,8 +234,9 @@ function XMPPSendComment(room, message)
  *
  * @param room The name of the room we sent the message to
  * @param commentID The id of comment which was saved into DB
+ * @param files (optional) array of files (path, name)
  */
-function XMPPSendCommentNotification(room, commentID)
+function XMPPSendCommentNotification(room, commentID, files)
 {
   // Check that we are in the room
   if(rooms.indexOf(room) == -1)
@@ -246,8 +247,8 @@ function XMPPSendCommentNotification(room, commentID)
   if(!connection && !connectionFailed)
   {
     setTimeout( function() {
-      XMPPSendCommentNotification(room, commentID);
-    },100);
+      XMPPSendCommentNotification(room, commentID, files);
+    }, 100);
     return true;
   }
   else if(connectionFailed)
@@ -255,6 +256,7 @@ function XMPPSendCommentNotification(room, commentID)
     return false;
   }
 
+  // basic xmpp message
   room = room + '@comments.' + server;
   msg = $msg({
     to: room,
@@ -266,6 +268,18 @@ function XMPPSendCommentNotification(room, commentID)
 
   msg.c("base_url", {xmlns: "com:hiretheworld:xmpp"}, $('#base_url').val());
   msg.c("new_comment", {xmlns: "com:hiretheworld:xmpp"}, commentID.toString());
+
+  // add files
+  if (typeof(files) == "object")
+  {
+    for (var path in files)
+    {
+      var name = files[path];
+      msg.c("file", {xmlns: "com:hiretheworld:xmpp", filename: name}, path);
+    }
+
+  }
+
   connection.send(msg);
 
   return true;

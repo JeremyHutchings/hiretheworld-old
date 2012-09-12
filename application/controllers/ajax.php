@@ -761,6 +761,7 @@ Email='.$this->auth_user->email_address;
         $data['commentID'] = $commentID;
         $data['success'] = true;
       }
+
     }
 
     $this->load->view('ajax-response', array('data' => json_encode($data)));

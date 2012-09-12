@@ -795,16 +795,29 @@ class Applications extends CI_Controller
 
       if ($ret['success'] === true)
       {
+        $this->load->model('notification', 'notification', true);
+        $this->load->model('file', 'file', true);
+
         if ($has_files)
         {
           $this->comment->logClassMessage(comment::$_LOG_TYPES['file_comment_workroom']);
         }
 
-        $this->load->model('notification', 'notification', true);
         $this->notification->commentOnContract($this->comment, $this->application->assignment());
 
         // compatibility with xmpp
         $ret['commentID'] = $this->comment->id;
+
+        // populate files array for xmpp
+        $ret['files'] = array();
+
+        $files = $this->comment->files();
+        foreach ($files as $file)
+        {
+          $this->file->load($file);
+          $ret['files'][$this->file->link()] = $this->file->name;
+        }
+
       }
       else
       {
