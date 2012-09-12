@@ -803,7 +803,7 @@ class Applications extends CI_Controller
         $this->load->model('notification', 'notification', true);
         $this->notification->commentOnContract($this->comment, $this->application->assignment());
 
-        // compatibility with xmmp
+        // compatibility with xmpp
         $ret['commentID'] = $this->comment->id;
       }
       else
