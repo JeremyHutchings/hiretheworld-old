@@ -5884,17 +5884,30 @@ class HTW_User extends BaseModel
    * If $private is false, update last_seen_public, else update
    * last_seen_private.
    *
+   * Because of the way this method is called, optimize so that we only
+   * log one visit per run.
+   *
    * @param object|int $project
    * @param bool
    */
   public function setVisit($project, $private = false)
   {
+    // keep track of if we've been called before
+    static $setVisited = array();
+
     $project_id = (is_object($project)) ? $project->project_get_project_id() : $project;
 
     $last_seen_field = 'last_seen_';
     $last_seen_field .= (empty($private)) ? 'public' : 'private';
 
-    $this->db->update('projects_watchers', array($last_seen_field => dbtime()), array('system_project_id' => $project_id, 'user_id' => $this->id));
+    // also protect from multiple calls
+    $key = "{$last_seen_field}-{$this->id}-{$project_id}";
+    if (!isset($setVisited[$key]))
+    {
+      $this->db->update('projects_watchers', array($last_seen_field => dbtime()), array('system_project_id' => $project_id, 'user_id' => $this->id));
+      $setVisited[$key] = true;
+    }
+
   }
 
   /**
