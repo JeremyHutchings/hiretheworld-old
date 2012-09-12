@@ -176,34 +176,6 @@ class CI_Input {
 	// --------------------------------------------------------------------
 
 	/**
-	 * Fetch an item from the POST array
-	 *
-	 * @param	string
-	 * @param	bool
-	 * @return	string
-	 */
-	public function post($index = NULL, $xss_clean = FALSE)
-	{
-		// Check if a field has been provided
-		if ($index === NULL && ! empty($_POST))
-		{
-			$post = array();
-
-			// Loop through the full _POST array and return it
-			foreach (array_keys($_POST) as $key)
-			{
-				$post[$key] = $this->_fetch_from_array($_POST, $key, $xss_clean);
-			}
-			return $post;
-		}
-
-		return $this->_fetch_from_array($_POST, $index, $xss_clean);
-	}
-
-
-	// --------------------------------------------------------------------
-
-	/**
 	 * Fetch an item from either the GET array or the POST
 	 *
 	 * @param	string	The index key
@@ -333,7 +305,7 @@ class CI_Input {
 			$has_ranges = strpos($proxies, '/') !== false;
 			$proxies = preg_split('/[\s,]/', config_item('proxy_ips'), -1, PREG_SPLIT_NO_EMPTY);
 			$proxies = is_array($proxies) ? $proxies : array($proxies);
-		
+
 			if ($has_ranges)
 			{
 				$long_ip = ip2long($_SERVER['REMOTE_ADDR']);
