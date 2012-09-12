@@ -5878,14 +5878,23 @@ class HTW_User extends BaseModel
 
 
   /**
-   * updates a user's last seen date to a project in the projects_watchers table if s/he watches the project
+   * updates a user's last seen date to a project in the
+   * projects_watchers table if s/he watches the project
    *
-   * @param object $project
+   * If $private is false, update last_seen_public, else update
+   * last_seen_private.
+   *
+   * @param object|int $project
+   * @param bool
    */
-  public function setVisit($project)
+  public function setVisit($project, $private = false)
   {
     $project_id = (is_object($project)) ? $project->project_get_project_id() : $project;
-    $this->db->update('projects_watchers', array('last_seen'=>dbtime()), array('system_project_id'=>$project_id, 'user_id'=>$this->id));
+
+    $last_seen_field = 'last_seen_';
+    $last_seen_field .= (empty($private)) ? 'public' : 'private';
+
+    $this->db->update('projects_watchers', array($last_seen_field => dbtime()), array('system_project_id' => $project_id, 'user_id' => $this->id));
   }
 
   /**
@@ -5896,7 +5905,7 @@ class HTW_User extends BaseModel
   public function watch($project)
   {
     $project_id = $project->project_get_project_id();
-    $this->db->query('INSERT INTO `projects_watchers` (system_project_id, user_id, last_seen) VALUES ("'.$project_id.'", "'.$this->id.'", "'.dbtime().'") ON DUPLICATE KEY UPDATE `last_seen` = "'.dbtime().'"');
+    $this->db->query('INSERT INTO `projects_watchers` (system_project_id, user_id, last_seen_public) VALUES ("'.$project_id.'", "'.$this->id.'", "'.dbtime().'") ON DUPLICATE KEY UPDATE `last_seen_public` = "'.dbtime().'"');
   }
 
   /**

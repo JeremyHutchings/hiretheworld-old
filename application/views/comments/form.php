@@ -21,7 +21,7 @@
     )
   )
   {
-    $this->auth_user->setVisit($system_project_id);
+    $this->auth_user->setVisit($system_project_id, !empty($freelancer_id));
   }
 ?>
 <form class="message-box<?= empty($classes) ? '' : ' ' . $classes ?>" name="message-box" action="" method="post" enctype="multipart/form-data">
