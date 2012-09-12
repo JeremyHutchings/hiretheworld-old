@@ -91,6 +91,7 @@ class lessc {
 		$cache_name = md5($file_names) . $version . '.css';
     if( !file_exists($this->cache_dir . $cache_name) || !$cache )
   	{
+  		ini_set('memory_limit', '128M');
   		$file_data = '';
 
 			foreach($this->file_list as $file)

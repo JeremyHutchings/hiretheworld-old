@@ -1593,6 +1593,7 @@ class Tasks extends CI_Controller {
       WHERE
         w.user_id != c.user_id AND -- do not notify authors of their own comments
         c.freelancer_id IS NOT NULL AND -- only consider private messaging
+        c.feedback = 0 AND
         c.deleted = 0 AND
         c.date > w.last_seen AND
         c.date > w.last_emailed AND
