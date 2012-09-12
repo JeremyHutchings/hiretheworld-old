@@ -1,9 +1,29 @@
-var forceCommentAjaxReload = true;
-var forceCommentAjax = true;
+var forceCommentAjaxReload = false;
+var forceCommentAjax = false;
 
 var userProfileCache = new Array();
 var entryCache = new Array();
 var oldTitle;
+
+// formInFlight should be a reference to the form that created the
+// current msgInFlight
+var formInFlight = null;
+
+/**
+ * if there is a formInFlight and the connect state goes to false, we
+ * should send the message contents again in ajax mode
+ */
+$(function() {
+  onConnectedChange = function(connectedState) {
+    if (formInFlight && (!connectedState))
+    {
+      $('a.btn-submit', formInFlight).click();
+      return false;
+    }
+
+    return true;
+  }
+});
 
 /**
  * Handler for messages received from Openfire for our comment chatrooms.
@@ -17,6 +37,19 @@ function receiveMessageHandler(message)
 {
   try
   {
+    // clear message in flight when we receive a response from the xmpp
+    // server (msgInFlight is from xmpp.js)
+    if (formInFlight && ($(message).attr('id') >= formInFlight.data('msgInFlight')))
+    {
+      formInFlight.find('textarea[name="body"]').val('');
+      formInFlight.find('img.delete-icon').parent().remove();
+
+      formInFlight.removeData('msgInFlight');
+      formInFlight = null;
+
+      $.modal.close();
+    }
+
     var base_url = $('#base_url').val();
     var commentID;
 
@@ -41,7 +74,7 @@ function receiveMessageHandler(message)
     // Strophe SID is a hexadecimal number using lowercase letters
     var from = $(message).attr('from');
     var matches =/([-\d]+)@[^\/]+\/(.*)-[0-9a-f]{8}$/.exec(from);
-    if(matches.length == 0)
+    if((!matches) || (matches.length == 0))
     {
       return true;
     }
@@ -453,7 +486,8 @@ $(function()
     message = template + message;
 
     // If we are uploading a file and the FileReader api isn't implemented in the browser, we fallback to AJAX submit
-    if (forceCommentAjax || (uploadFile && typeof FileReader == "undefined"))
+    // - 'connected' is from xmpp.js
+    if (forceCommentAjax || (!connected) || (uploadFile && typeof FileReader == "undefined"))
     {
       // AJAXSubmit fallback
       if( AJAXInProgress ) return;
@@ -483,7 +517,8 @@ $(function()
           }
 
           // force reload after comment submit for browser compatibility
-          if (forceCommentAjaxReload)
+          // - 'connected' is from xmpp.js
+          if (forceCommentAjaxReload || (!connected))
           {
             window.location.reload();
           }
@@ -495,7 +530,8 @@ $(function()
           AJAXInProgress = false;
 
           // force reload after comment submit for browser compatibility
-          if (forceCommentAjaxReload)
+          // - 'connected' is from xmpp.js
+          if (forceCommentAjaxReload || (!connected))
           {
             window.location.reload();
           }
@@ -505,7 +541,15 @@ $(function()
     }
     else
     {
-      // The AJAX loader will be close by XMPP.js after the message is queued to send
+      // we should only have one formInFlight at a time
+      if (formInFlight)
+      {
+        //console.log('block: ' + formInFlight.data('msgInFlight'));
+        return;
+      }
+
+      // The AJAX loader will be closed by receiveMessageHandler after
+      // we get a confirmation from the xmpp server
       $('#ajax-loader').modal({close: false ,containerCss: { maxHeight: 50, maxWidth: 50}});
       $(form.find('input[name="attachment[]"]')).each(function(index, element)
       {
@@ -527,8 +571,11 @@ $(function()
       }
       else
       {
-        form.find('textarea[name="body"]').val('');
-        form.find('img.delete-icon').parent().remove();
+        // formInFlight will be cleared by receiveMessageHandler
+        formInFlight = form;
+
+        // msgInFlight is from xmpp.js
+        formInFlight.data('msgInFlight', msgInFlight);
       }
     }
   });
