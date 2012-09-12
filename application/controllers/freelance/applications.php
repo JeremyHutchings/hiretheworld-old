@@ -336,7 +336,7 @@ class Applications extends CI_Controller
 
         // Delete existing interview comments
         $this->comment->deleteApplicationComments($this->application);
-        
+
         // Save new cover letter if there is one
         $this->comment->clear();
         $this->comment->user_id = $this->auth_user->id;
@@ -348,7 +348,7 @@ class Applications extends CI_Controller
         {
           $this->comment->toApplication($this->application);
           $this->comment->save();
-        }          
+        }
 
         // Save file if necessary
         if( !empty( $_FILES ) and !empty($_FILES['attachment']['name']) )
@@ -793,18 +793,29 @@ class Applications extends CI_Controller
     {
       $ret = $this->saveComment();
 
-      if( $ret['success'] === true )
+      if ($ret['success'] === true)
       {
         if ($has_files)
-          {
-            $this->comment->logClassMessage(comment::$_LOG_TYPES['file_comment_workroom']);
-          }
+        {
+          $this->comment->logClassMessage(comment::$_LOG_TYPES['file_comment_workroom']);
+        }
+
         $this->load->model('notification', 'notification', true);
         $this->notification->commentOnContract($this->comment, $this->application->assignment());
+
+        // compatibility with xmmp
+        $ret['commentID'] = $this->comment->id;
       }
+      else
+      {
+        $ret['success'] = false;
+      }
+
     }
     else
+    {
       $ret['success'] = false;
+    }
 
     $this->load->view('ajax-response', array('data' => json_encode($ret)));
     return;

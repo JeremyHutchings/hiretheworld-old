@@ -16,6 +16,9 @@ $(function(){
     form.ajaxSubmit({
       dataType: 'json',
       success: function(data) {
+        // Tell Openfire that we did an AJAX comment submit so it can forward to message to everyone else
+        XMPPSendCommentNotification(getRoomID(form), data.commentID);
+
         loader.hide();
         inProgress = false;
         if(data.success == true) {

@@ -426,7 +426,7 @@ $(function()
 
   // Do comment submit
   var AJAXInProgress = false;
-  $('a.btn-submit').click(function(ev)
+  $('a.btn-submit-xmmp').click(function(ev)
   {
     ev.preventDefault();
 
