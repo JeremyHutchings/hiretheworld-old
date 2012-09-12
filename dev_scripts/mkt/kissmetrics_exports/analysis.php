@@ -9,6 +9,7 @@
   {
     // Process each .csv file in the input folder
     if(fnmatch('*.csv', $file)) {
+      echo $input_folder.$file.' -> ';
       $lines = file(realpath($input_folder.$file));
 
       // Setup totals
@@ -136,6 +137,7 @@
     } // endif
     // Write output to output file.
     file_put_contents($output_folder.pathinfo($input_folder.$file, PATHINFO_FILENAME).'.txt', $debug."\n\n\n\n".$results);
+    echo $output_folder.pathinfo($input_folder.$file, PATHINFO_FILENAME).'.txt'."\n";
   } // foreach
 
 ?>
