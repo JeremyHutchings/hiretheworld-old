@@ -428,7 +428,6 @@ class Projects extends CI_Controller
         {
           $data['global_message'] = 'There are '.$numberOfComments.' comments since your last visit. Please scroll to the bottom of the page to view them!';
         }
-        $this->auth_user->setVisit($this->project);
         $this->load->view('includes/main', $data);
       }
     }
@@ -665,7 +664,6 @@ class Projects extends CI_Controller
       {
         $data['global_message'] = 'There are '.$numberOfComments.' comments since your last visit. Please scroll to the bottom of the page to view them!';
       }
-      $this->auth_user->setVisit($this->project);
       $this->load->view('includes/main', $data);
     }
   }
@@ -1149,7 +1147,6 @@ class Projects extends CI_Controller
 
     $this->comment->toProject($this->project);
     $this->session->set_usermsg(2, 'Your comment has been sent.');
-    $this->auth_user->setVisit($this->project);
     redirect('idea-contests/project/'.url_title($this->project->name).'/entries/'.$this->project->id);
   }
 

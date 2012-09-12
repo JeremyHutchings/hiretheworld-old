@@ -1,3 +1,29 @@
+<?
+  // Cheat a bit and call set_visit here because we know that whenever a
+  // comment block is shown to a user, the user has seen the comment
+  // block.
+  if
+  (
+    isset($this->auth_user) &&
+    $this->auth_user->exists() &&
+    (!$this->auth_user->isHacked()) &&
+    (
+      // private conversations are between employers and freelancers
+      (
+        (!empty($freelancer_id)) &&
+        (
+          ($this->auth_user->id == $employer_id) ||
+          ($this->auth_user->id == $freelancer_id)
+        )
+      ) ||
+      // setVisit for all interested users of public discussions
+      empty($freelancer_id)
+    )
+  )
+  {
+    $this->auth_user->setVisit($system_project_id);
+  }
+?>
 <form class="message-box<?= empty($classes) ? '' : ' ' . $classes ?>" name="message-box" action="" method="post" enctype="multipart/form-data">
 
   <?= form_hidden('system_project_id', $system_project_id) ?>

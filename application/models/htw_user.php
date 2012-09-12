@@ -5884,7 +5884,7 @@ class HTW_User extends BaseModel
    */
   public function setVisit($project)
   {
-    $project_id = $project->project_get_project_id();
+    $project_id = (is_object($project)) ? $project->project_get_project_id() : $project;
     $this->db->update('projects_watchers', array('last_seen'=>dbtime()), array('system_project_id'=>$project_id, 'user_id'=>$this->id));
   }
 
