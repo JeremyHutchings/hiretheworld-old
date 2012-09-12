@@ -144,7 +144,11 @@
 
   <table width="100%" cellpadding="3" cellspacing="3" style="width: 100%; border-top: 1px solid #000; border-left: 1px solid #000; border-right: 1px solid #000; background: #fff;">
   <? foreach ($contest_array as $item): ?>
-    <? $link = str_replace(' ','-',$item->name); ?>
+    <?
+      $link = str_replace(' ','-',$item->name);
+      if( empty($item->entries) )
+        $item->entries = 0;
+    ?>
     <tr>
       <td style="border-bottom: 1px solid #000;"><a href="<?= createProjectURL($item->id) ?>"><?= $item->name ?></a></td>
       <td style="border-bottom: 1px solid #000;"><?= $item->type ?> Design</td>
