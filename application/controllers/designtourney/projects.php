@@ -852,7 +852,6 @@ class Projects extends CI_Controller {
         $data['IncludeSessionID'] = true;
 
         $data['assets'] = get_assets('projects/view');
-        $data['assets']['body_top_code'] = self::getConversionCode('p2p-completion');
 
         $data['page_title'] = $this->project->projectType()->name.' Design Contests &raquo; '.$this->project->name.' &raquo; Page '.$page_number;
         $data['page_description'] = 'Number of entries: ' . $this->project->numberOfEntries() . '. Contest type: ' . $this->project->projectType()->_html->name . '. Entries page '.$page_number . '. Description: ' . $this->project->_html->public_description;
@@ -1169,10 +1168,12 @@ class Projects extends CI_Controller {
 
   /**
    *
-   * @param  [type] $id      [description]
-   * @param  string $type    [description]
-   * @param  string $purpose [description]
-   * @return [type]
+   * Processes payments for new contests or contest upgrades. Old, long, convoluted & mission critical: coder beware.
+   *
+   * @param  integer  $id        Contest ID
+   * @param  string   $type      Type of payment method to use.
+   * @param  string   $purpose   What is the payment for? Currently supports 'publish' == new contest and 'features' == upgrade/feature purchase
+   * @return none
    */
   public function pay($id, $type = "credit card", $purpose = 'publish')
   {
@@ -1303,9 +1304,9 @@ class Projects extends CI_Controller {
                 $logId = $this->project->logClassMessage(Project::$_STATUS['Moderation'])->id;
                 SystemLog::setSuccessor($logId, 'SystemProject', $this->project->project_get_project_id(), 4, false, true);
 
-                //More specific contest start message. Not meaningful yet, but if we want
-                //A designtourney specific creation message, the type is here already.
-                //$this->project->logSetClassSuccessor($logId, project::$_LOG_TYPES['new_project']);
+                // More specific contest start message. Not meaningful yet, but if we want
+                // A designtourney specific creation message, the type is here already.
+                // $this->project->logSetClassSuccessor($logId, project::$_LOG_TYPES['new_project']);
 
                 // also send an email to the user and to admin about the
                 // contest being in moderation
@@ -1339,7 +1340,9 @@ class Projects extends CI_Controller {
                 $noTweet = true;
               }
 
+              // Contest has started - set notification and analytics/adwords/conversion stuff.
               $this->session->set_usermsg(2, 'Congratulations on starting a new contest! Be sure to check out some of our <a href="http://hiretheworld.zendesk.com/entries/20646268-running-a-design-contest-step-by-step-guide" target="_blank">best practices</a>!');
+              $this->session->set_flashdata('body_top_code', self::getConversionCode('p2p-completion'));
             }
           }
           break;
@@ -2277,49 +2280,57 @@ class Projects extends CI_Controller {
     $data['page_title'] = 'Start a New Contest';
     $data['page_description'] = 'Start a new design project. You can choose from a variety of categories such as logo design, website design, stationery design, T-shirt design and many more.';
 
+    // Do step specific stuff
     $step = $this->input->get('step');
+    switch ($step) {
+      case 2:
+        // Put the google conversion code in.
+        $data['assets']['body_top_code'] = self::getConversionCode('p2p-step-2');
 
-    if( $step == 2 ) {
-      // Put the google conversion code in.
-      $data['assets']['body_top_code'] = self::getConversionCode('p2p-step-2');
+        $data['mandatoryQuestions'] = $this->project->questions('mandatory');
+        $data['optionalQuestions'] = $this->project->questions('optional');
+        $data['sliderQuestions'] = $this->project->questions( false, 'slider' );
+        $data['paymentMethodObject'] = $this->paymentmethod;
+        break;
 
-      $data['mandatoryQuestions'] = $this->project->questions('mandatory');
-      $data['optionalQuestions'] = $this->project->questions('optional');
-      $data['sliderQuestions'] = $this->project->questions( false, 'slider' );
-      $data['paymentMethodObject'] = $this->paymentmethod;
-    }
+      case 3:
+        // Put the google conversion code in.
+        $data['assets']['body_top_code'] = self::getConversionCode('p2p-step-3');
+        break;
 
-    if( $step == 4 )
-    {
-      if( !$this->project->exists() )
-      {
-        redirect('home');
-        exit;
-      }
+      case 4:
+        if( !$this->project->exists() )
+        {
+          redirect('home');
+          exit;
+        }
 
-      // #3333 reverted
-      $data['countries'] = prepare_for_dropdown( $this->country->all('object', array('name'=>'ASC')), 'name', 'code' );
-      $data['months'] = prepare_for_dropdown(paymentMethod::$_MONTHS);
-      $data['years'] = payment_years();
+        // #3333 reverted
+        $data['countries'] = prepare_for_dropdown( $this->country->all('object', array('name'=>'ASC')), 'name', 'code' );
+        $data['months'] = prepare_for_dropdown(paymentMethod::$_MONTHS);
+        $data['years'] = payment_years();
 
-      if( $this->auth_user->loggedIn() )
-      {
-        $this->load->model('ledger');
-        $balance_credit = Ledger::userBalance($this->auth_user->id);
-        if ( $balance_credit <= 0 )
-          $balance_credit = 0; // if balance_credit is over 0, that means there are credits to be applied.
-      }
-      else
-        $balance_credit = 0;
+        if( $this->auth_user->loggedIn() )
+        {
+          $this->load->model('ledger');
+          $balance_credit = Ledger::userBalance($this->auth_user->id);
+          if ( $balance_credit <= 0 )
+            $balance_credit = 0; // if balance_credit is over 0, that means there are credits to be applied.
+        }
+        else {
+          $balance_credit = 0;
+        }
 
-      if( ENVIRONMENT == 'production' )
-        create_conversion_cookie( $this->project );
+        $data['balance_credit'] = $balance_credit;
+        $data['amount'] = $this->project->amount();
+        $custom['amount'] = $data['amount'];
+        $data['custom'] = json_encode( $custom );
+        break;
 
-      $data['balance_credit'] = $balance_credit;
-      $data['amount'] = $this->project->amount();
-      $custom['amount'] = $data['amount'];
-      $data['custom'] = json_encode( $custom );
-    }
+      default:
+        // Unknown step, or step requires no custom actions; do nothing.
+        break;
+    } // end switch on $step
 
     $this->load->view('includes/main', $data);
   }
@@ -2641,7 +2652,7 @@ class Projects extends CI_Controller {
       case 'p2p-step-2':
         // Called during P2P newProject(), on step 2
         return '
-          <!-- Google Code for "Path to Payment: Step 2" Conversion Page -->
+          <!-- Google Code for Path to Payment: Step 2 Conversion Page -->
           <script type="text/javascript">
           /* <![CDATA[ */
           var google_conversion_id = 1025899625;
@@ -2652,67 +2663,59 @@ class Projects extends CI_Controller {
           var google_conversion_value = 0;
           /* ]]> */
           </script>
-          <script type="text/javascript" src="_https://www.googleadservices.com/pagead/conversion.js">
+          <script type="text/javascript" src="https://www.googleadservices.com/pagead/conversion.js">
           </script>
           <noscript>
           <div style="display:inline;">
-          <img height="1" width="1" style="border-style:none;" alt="" src="_https://www.googleadservices.com/pagead/conversion/1025899625/?value=0&amp;label=aYT2COH4ugMQ6fiX6QM&amp;guid=ON&amp;script=0"/>
+          <img height="1" width="1" style="border-style:none;" alt="" src="https://www.googleadservices.com/pagead/conversion/1025899625/?value=0&amp;label=aYT2COH4ugMQ6fiX6QM&amp;guid=ON&amp;script=0"/>
+          </div>
+          </noscript>';
+        break;
+
+      case 'p2p-step-3':
+        // Called during P2P newProject(), on step 3
+        return '
+          <!-- Google Code for Path to Payment: Step 3 Conversion Page -->
+          <script type="text/javascript">
+          /* <![CDATA[ */
+          var google_conversion_id = 1025899625;
+          var google_conversion_language = "en";
+          var google_conversion_format = "3";
+          var google_conversion_color = "ffffff";
+          var google_conversion_label = "XopVCIHszAMQ6fiX6QM";
+          var google_conversion_value = 0;
+          /* ]]> */
+          </script>
+          <script type="text/javascript" src="http://www.googleadservices.com/pagead/conversion.js">
+          </script>
+          <noscript>
+          <div style="display:inline;">
+          <img height="1" width="1" style="border-style:none;" alt="" src="http://www.googleadservices.com/pagead/conversion/1025899625/?value=0&amp;label=XopVCIHszAMQ6fiX6QM&amp;guid=ON&amp;script=0"/>
           </div>
           </noscript>';
         break;
 
       case 'p2p-completion':
-        // Called when viewing a Contest page. Only passes all these checks and actually returns something if you've just
-        // gone through P2P and bought a contest; this will output the conversion js on the first view of the contest page
-        // after the end of P2P.
-        if
-        (
-          ENVIRONMENT == 'production' and
-          $this->project->published() and
-          $this->input->cookie('conversion_cookie') and
-          pre_ci_decode_decrypt_object( $this->input->cookie('conversion_cookie') ) and
-          pre_ci_decode_decrypt_object( $this->input->cookie('conversion_cookie') )->id === $this->project->id
-        )
-        {
-          $this->load->helper('cookie');
-          expire_conversion_cookie( $this->project );
-          return '
-            <!-- Google Code for "Purchase" Conversion Page -->
-            <script type="text/javascript">
-            /* <![CDATA[ */
-            var google_conversion_id = 1025899625;
-            var google_conversion_language = "en";
-            var google_conversion_format = "3";
-            var google_conversion_color = "ffffff";
-            var google_conversion_label = "TNebCInEsgEQ6fiX6QM";
-            var google_conversion_value = '.$this->project->fees().';
-            /* ]]> */
-            </script>
-            <script type="text/javascript" src="_https://www.googleadservices.com/pagead/conversion.js">
-            </script>
-            <noscript>
-            <div style="display:inline;">
-            <img height="1" width="1" style="border-style:none;" alt="" src="_https://www.googleadservices.com/pagead/conversion/1025899625/?value=0&amp;label=TNebCInEsgEQ6fiX6QM&amp;guid=ON&amp;script=0"/>
-            </div>
-            </noscript>';
-        }
-        return '';
-
-        break;
-
-      case 'home-to-start-a-contest':
-        // Homepage v3 vs Homepage v4
-        return "
-        <script type=\"text/javascript\">
-            var _gaq = _gaq || [];
-            _gaq.push(['gwo._setAccount', 'UA-16971460-1']);
-            _gaq.push(['gwo._trackPageview', '/2324835550/goal']);
-            (function() {
-              var ga = document.createElement('script'); ga.type = 'text/javascript'; ga.async = true;
-              ga.src = ('https:' == document.location.protocol ? 'https://ssl' : 'http://www') + '.google-analytics.com/ga.js';
-              var s = document.getElementsByTagName('script')[0]; s.parentNode.insertBefore(ga, s);
-            })();
-          </script>";
+        // Called when paying for a contest.
+        return '
+          <!-- Google Code for "Purchase" Conversion Page -->
+          <script type="text/javascript">
+          /* <![CDATA[ */
+          var google_conversion_id = 1025899625;
+          var google_conversion_language = "en";
+          var google_conversion_format = "3";
+          var google_conversion_color = "ffffff";
+          var google_conversion_label = "TNebCInEsgEQ6fiX6QM";
+          var google_conversion_value = '.$this->project->fees().';
+          /* ]]> */
+          </script>
+          <script type="text/javascript" src="_https://www.googleadservices.com/pagead/conversion.js">
+          </script>
+          <noscript>
+          <div style="display:inline;">
+          <img height="1" width="1" style="border-style:none;" alt="" src="_https://www.googleadservices.com/pagead/conversion/1025899625/?value='.$this->project->fees().'&amp;label=TNebCInEsgEQ6fiX6QM&amp;guid=ON&amp;script=0"/>
+          </div>
+          </noscript>';
         break;
 
       default:
