@@ -758,8 +758,21 @@ Email='.$this->auth_user->email_address;
           $ret = $this->file->upload('attachment', $this->comment, 'cf');
         }
 
-        $data['commentID'] = $commentID;
         $data['success'] = true;
+
+        // compatibility with xmpp
+        $data['commentID'] = $this->comment->id;
+
+        // populate files array for xmpp
+        $data['files'] = array();
+
+        $files = $this->comment->files();
+        foreach ($files as $file)
+        {
+          $this->file->load($file);
+          $data['files'][$this->file->link()] = $this->file->name;
+        }
+
       }
 
     }

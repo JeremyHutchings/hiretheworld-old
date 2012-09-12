@@ -791,9 +791,9 @@ class Applications extends CI_Controller
 
     if( trim($this->input->post('body')) != '' or $has_files)
     {
-      $ret = $this->saveComment();
+      $data = $this->saveComment();
 
-      if ($ret['success'] === true)
+      if ($data['success'] === true)
       {
         $this->load->model('notification', 'notification', true);
         $this->load->model('file', 'file', true);
@@ -806,31 +806,31 @@ class Applications extends CI_Controller
         $this->notification->commentOnContract($this->comment, $this->application->assignment());
 
         // compatibility with xmpp
-        $ret['commentID'] = $this->comment->id;
+        $data['commentID'] = $this->comment->id;
 
         // populate files array for xmpp
-        $ret['files'] = array();
+        $data['files'] = array();
 
         $files = $this->comment->files();
         foreach ($files as $file)
         {
           $this->file->load($file);
-          $ret['files'][$this->file->link()] = $this->file->name;
+          $data['files'][$this->file->link()] = $this->file->name;
         }
 
       }
       else
       {
-        $ret['success'] = false;
+        $data['success'] = false;
       }
 
     }
     else
     {
-      $ret['success'] = false;
+      $data['success'] = false;
     }
 
-    $this->load->view('ajax-response', array('data' => json_encode($ret)));
+    $this->load->view('ajax-response', array('data' => json_encode($data)));
     return;
   }
 

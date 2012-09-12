@@ -1,5 +1,5 @@
 var forceCommentAjaxReload = false;
-var forceCommentAjax = false;
+var forceCommentAjax = true;
 
 var userProfileCache = new Array();
 var entryCache = new Array();
@@ -243,8 +243,8 @@ function receivePresenceHandler(presence)
   try
   {
     var from = $(presence).attr('from');
-    var matches =/([-\d]+)@[^\/]+\/(.*)-[0-9a-f]{8}$/.exec(from);
-    if(matches.length < 3)
+    var matches = /([-\d]+)@[^\/]+\/(.*)-[0-9a-f]{8}$/.exec(from);
+    if((!matches) || (matches.length < 3))
     {
       return true;
     }
@@ -511,7 +511,7 @@ $(function()
           if(data.success == true && data.commentID)
           {
             // Tell Openfire that we did an AJAX comment submit so it can forward to message to everyone else
-            XMPPSendCommentNotification(getRoomID(form), data.commentID);
+            XMPPSendCommentNotification(getRoomID(form), data.commentID, data.files);
             form.find('textarea[name="body"]').val('');
             form.find('img.delete-icon').parent().remove();
           }
@@ -520,7 +520,11 @@ $(function()
           // - 'connected' is from xmpp.js
           if (forceCommentAjaxReload || (!connected))
           {
-            window.location.reload();
+            // small delay to let XMPPSendCommentNotification finish
+            $('#ajax-loader').modal({close: false ,containerCss: { maxHeight: 50, maxWidth: 50}});
+            setTimeout(function() {
+              window.location.reload();
+            }, 100);
           }
 
         },
