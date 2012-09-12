@@ -2,7 +2,7 @@
   <?= form_open('', array('id' => 'edit-form')) ?>
     <div id="menu">
       <div id="controls">
-        <div class="span-22 fields">
+        <div class="span-20 fields">
           <?=form_label('Page:', 'page_id') ?>
           <?=form_dropdown('page_id', $page_list, $page_id, 'id='.'page_id') ?>
           <?=form_label('Layout:', 'layout') ?>
@@ -44,9 +44,7 @@
     </div>
     <div id="page-container">
       <? if($mode != 'new'): ?>
-        <div id="page-content" class="span-24">
-          <? $this->load->view($page) ?>
-        </div>
+        <? $this->load->view($page) ?>
       <? endif ?>
     </div>
   <?= form_close() ?>

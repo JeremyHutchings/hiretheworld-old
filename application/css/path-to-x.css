@@ -83,37 +83,7 @@
   font-size: 1.4em;
   color: #0978BE;
 }
-/*#post-a-job #tabs.steps a.action,
-#start-a-contest #tabs.steps a.action {
-  background: #0978BE url('/mkt/images/cta-blue-button-bg.png') repeat-x 50% 0;
-  text-decoration: none;
-  color: #fff;
-  padding: 0.2em 1.5em;
-  display: inline-block;
-  text-align: center;
-  font-weight: bold;
-  font-size: 100%;
-  margin-right: 10px;
-  position: relative;
-  top: 10px;
-  white-space: nowrap;
-  border: 1px solid #0e76bc;
 
-  -webkit-border-radius: 5px;
-  -moz-border-radius: 5px;
-  border-radius: 5px;
-}
-#post-a-job #tabs.steps li.future a.action,
-#start-a-contest #tabs.steps li.future a.action {
-  background: #7f7f7f;
-  color: #bfbfbf;
-  border: none;
-}
-#post-a-job #tabs.steps a.right,
-#start-a-contest #tabs.steps a.right {
-  position: relative;
-  left: 7em;
-}*/
 
 /**
  *
@@ -449,6 +419,7 @@
 }
 
 
+
 /**
  *
  * Images at either end of the blue ribbon-img (path-to-payment only)
@@ -521,6 +492,7 @@
   display: inline-block;
 }
 
+
 /*****************************
 *
 * Contest Types section
@@ -567,7 +539,7 @@
   margin-right: 7px;
   margin-bottom: 15px;
 }
-}
+
 #design-categories .contest-types table.examples-table td,
 #design-categories .contest-types table.examples-table td a {
   display: inline-block;
