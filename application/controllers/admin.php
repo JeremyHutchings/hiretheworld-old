@@ -2268,13 +2268,11 @@ class Admin extends CI_Controller {
       // if this is a refund for a design contest
       if( $is_refund );
       {
-        $amount = $this->input->post('refund_amount');
         $project_id = $this->input->post('refund_project_id');
         $this->load->model('project');
         $this->project->read( $project_id );
-        $this->invoice->clear();
-        $this->invoice->read( array('user_id'=>$this->user->id, 'project_id'=>$this->project->project_get_project_id()) );
-        $parent_invoice_id = $this->invoice->id;
+        $global_project_id = $this->project->project_get_project_id();
+        $parent_invoice_id = $this->db->select('invoices.id')->where(array('user_id'=>$this->user->id, 'project_id'=>$global_project_id) )->where('action&0x00008000 = 0', null, false)->get('invoices')->row()->id;
 
         $this->invoice->clear();
         $this->invoice->user_id = $this->user->id;
@@ -2283,10 +2281,10 @@ class Admin extends CI_Controller {
         $this->invoice->status |= Ledger::$_STATUS['reversed'];
         $this->invoice->amt_htw = $default * -1;
         $this->invoice->amt_total = $default * -1;
-        $this->invoice->project_id = $this->project->project_get_project_id();
+        $this->invoice->project_id = $global_project_id;
         $this->invoice->parent_invoice = $parent_invoice_id;
-        $this->invoice->created = date('Y-m-d H:i:s');
-        $this->invoice->modified = date('Y-m-d H:i:s');
+        $this->invoice->created = dbtime();
+        $this->invoice->modified = dbtime();
         $this->invoice->note = $note;
         $this->invoice->save();
       }
