@@ -100,7 +100,7 @@
 
               // http://bookcoverdesign.me/?c=ad*
               // Came from the book cover design landing page with an adwords or facebook capaign code of some kind
-              case stripos($fr, '.bookcoverdesign.me/?c=ad'):
+              case stripos($fr, 'bookcoverdesign.me/?c=ad'):
                 $debug .= 'adwords: book cover: '.$fr."\n";
                 $total_paid++;
                 break;
