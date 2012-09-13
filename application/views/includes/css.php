@@ -60,6 +60,7 @@
       {
         $ci = &get_instance();
         $ci->load->library('lessc', 'lessc');
+        $ci->lessc->setFormatter("compressed");
         foreach( $style_sheets as $sheet )
         {
           if( end(explode('.', $sheet)) == 'less' )

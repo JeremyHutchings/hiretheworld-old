@@ -93,14 +93,14 @@ class lessc {
   	{
   		ini_set('memory_limit', '128M');
   		$file_data = '';
-
 			foreach($this->file_list as $file)
 			{
 				$r = $this->style_path . $file;
-        $file_data .= file_get_contents( $r ) . "\n";
+        $file_data .= $this->compileFile($r) . "\n";
 			}
 
-			file_put_contents( $this->cache_dir . $cache_name, $this->compile($file_data) );
+			file_put_contents($this->cache_dir . $cache_name, $file_data);
+			//$this->compileFile($this->cache_dir . 'tmp_'.$cache_name, $this->cache_dir .$cache_name);
 			return $this->cache_dir . $cache_name;
   	}
   	else
@@ -1643,6 +1643,7 @@ class lessc {
 			throw new Exception('load error: failed to find '.$fname);
 		}
 
+  	ini_set('memory_limit', '128M');
 		$pi = pathinfo($fname);
 
 		$oldImport = $this->importDir;

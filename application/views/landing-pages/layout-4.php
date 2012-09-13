@@ -7,12 +7,12 @@
           <div id="home-hero" class="hero-unit" style="background:url('<?= page_text($page_data['page_config'],'main_image', $mode) ?>') no-repeat bottom center";>
             <h1 class="span5 right"><?= page_text($page_data['page_config'],'chalkboard_title', $mode) ?></h1>
             <p class="span5 right"><?= page_text($page_data['page_config'],'chalkboard_description', $mode) ?></p>
-            <div class="span5 right"><a href="<?=site_url('designtourney/projects/new')?>" class="btn btn-success btn-xlarge"><?= page_text($page_data['page_config'],'chalkboard_button', $mode) ?></a><br/><b class="small-font">Don't worry, you'll love the results!</b>
+            <div class="span5 right"><a href="<?=site_url('designtourney/projects/new')?>" class="btn btn-success btn-xlarge" id="main-cta"><?= page_text($page_data['page_config'],'chalkboard_button', $mode) ?></a><br/><b class="small-font">Don't worry, you'll love the results!</b>
               <div class="guarantee"></div>
             </div>
           </div>
         </div>
-        <div class="bottom-overlay"><p>Designers from <? include('./mkt/static/includes/credibility_numbers/countries.txt') ?> Countries have completed over <strong class="underlined"><? include('./mkt/static/includes/credibility_numbers/entries.txt') ?> designs</strong> for our contests.</p></div>
+        <div class="bottom-overlay"><p><?= page_text($page_data['page_config'],'overlay_1', $mode) ?> <? include('./mkt/static/includes/credibility_numbers/countries.txt') ?> Countries <?= page_text($page_data['page_config'],'overlay_2', $mode) ?><strong class="underlined"><? include('./mkt/static/includes/credibility_numbers/entries.txt') ?> <?= page_text($page_data['page_config'],'overlay_3', $mode) ?></strong> <?= page_text($page_data['page_config'],'overlay_4', $mode) ?>.</p></div>
       </div>
 
       <div class="overlay-container">
@@ -146,7 +146,15 @@
             </div>
           </div>
         </div>
-        <div class="bottom-overlay blue"><p><a href="<?=site_url('graphic-design/examples/all')?>" class="btn btn-primary btn-xlarge">View More in the Gallery</a></p></div>
+        <div class="bottom-overlay blue">
+          <p>
+            <a href="<?=site_url('graphic-design/examples/all')?>" class="btn btn-primary btn-xlarge">View More in the Gallery</a>
+            <br class="hidden-desktop" />
+            <b class="font-normal">
+              OR <a href="<?=site_url('how-it-works/contests-employers')?>">Check out How it Works</a>
+            </b>
+          </p>
+        </div>
     </div>
 
     <div class="background-light-blue">
