@@ -38,8 +38,15 @@ function getUsername()
 // Send a presence avaliable packet to the room every minute to indicate we are still active
 function roomPing()
 {
-  for(room in rooms)
+  for (room in rooms)
   {
+    // IE javascript is dumb, and has an extra element at the end which
+    // we don't want
+    if (isNaN(parseFloat(room)))
+    {
+      break;
+    }
+
     connection.muc.setStatus(rooms[room] + '@comments.' + server, getUsername());
   }
 }
