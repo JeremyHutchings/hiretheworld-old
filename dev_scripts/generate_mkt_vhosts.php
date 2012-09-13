@@ -25,7 +25,7 @@
   foreach ($google_analytics_property_codes as $key => $value)
   {
     // suppress hiretheworld.com
-    if (preg_match('/[^\.]hiretheworld\.com$/', $key))
+    if ($key == 'hiretheworld.com')
     {
       continue;
     }
