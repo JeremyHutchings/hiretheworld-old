@@ -36,7 +36,7 @@ google: image search: http://www.google.co.ma/imgres?start=197&um=1&hl=ar&sa=X&t
 google: organic search: https://www.google.ca/url?sa=t&rct=j&q=&esrc=s&source=web&cd=2&ved=0CCkQjBAwAQ&url=https%3A%2F%2Fwww.hiretheworld.com%2Flogo-design%2F&ei=nWA8UOWBEuahiQK5hYCQBA&usg=AFQjCNHdfZ82rkI65xfchqu3kD9nqgiGbw&sig2=otxDX31a1rEqRLAu5LCHzQ
 google: organic search: http://www.google.ca/url?sa=t&rct=j&q=hire%20the%20world&source=web&cd=1&sqi=2&ved=0CB8QFjAA&url=https%3A%2F%2Fwww.hiretheworld.com%2F&ei=ipQ2UIHnHcaoywGa5YCADA&usg=AFQjCNEvuqz4Ce2gfH2Zbe9OBpQatTwepg
 google: adwords: http://www.google.co.uk/aclk?sa=l&ai=CXRj8Grs3UOetGOWX0wX3roGAAvnGtMMCmY33hUH-ifE9EAMoCFDojfLn______8BYLu-roPQCqAB6fiX6QPIAQGpAnm9LpBL6LA-qgQiT9B1XSs7Pw07X2ue6t2HoZsYxQ8bI2vTtcxZfgYD9sBFa7oFEwjB6NyV5oCyAhWkU7QKHU5DACnKBQA&num=6&rct=j&q=logo%20companies&ei=Grs3UMHzFqSn0QXOhoHIAg&sig=AOD64_0oCHOGr54sYmFPUEpdee2i_VWbHQ&sqi=2&ved=0CLsBENEM&adurl=http://Hiretheworld.com/%3Fc%3Dadwords4
-referral: http://bookcoverdesign.me/?c=adwords5&gclid=CMLvvLSni7ICFYcNfAodgXMAow
+adwords: book cover: http://bookcoverdesign.me/?c=adwords5&gclid=CMLvvLSni7ICFYcNfAodgXMAow
 google: image search: http://www.google.co.in/imgres?start=483&num=10&hl=en&biw=1366&bih=634&tbm=isch&tbnid=Qoieu4rLTl4ZpM:&imgrefurl=https://www.hiretheworld.com/logo-design/contests/fun-logo-design-for-abnousi-financial-consultants/1172/&imgurl=https://s3.amazonaws.com/htw/dt-contest-entries/thumbs/17953/united-states-education-logo-design.jpg&w=350&h=350&ei=Vng4UMubCoynrAezmIHgCQ&zoom=1&iact=hc&vpx=880&vpy=112&dur=4532&hovh=225&hovw=225&tx=109&ty=137&sig=100552685724557374974&page=20&tbnh=137&tbnw=137&ndsp=25&ved=1t:429,r:4,s
 direct
 google: organic search: http://www.google.ca/url?sa=t&rct=j&q=gutter%20logo&source=web&cd=7&ved=0CE8QFjAG&url=https%3A%2F%2Fwww.hiretheworld.com%2Flogo-design%2Fcontests%2Fthe-canadian-rain-gutter-company%2F394%2F&ei=Fk09UI2yOamujAKa3oD4Dw&usg=AFQjCNGAHQJpoHGQMx7rLYOa2s5hXfUxdg
@@ -55,8 +55,8 @@ direct
 ===================================================
    Total Search:                            15
    Total Direct:                            16
-   Total Referral:                          13
-   Total Paid:                              4
+   Total Referral:                          12
+   Total Paid:                              5
    Total Other:                             0
    Sub Total:                               48
 ---------------------------------------------------
