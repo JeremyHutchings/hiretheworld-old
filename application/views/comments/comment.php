@@ -1,4 +1,4 @@
-<div class="comment append-bottom" id="comment_<?= $comment->id ?>">
+<div class="comment <?= ($isNew) ? 'new-comment ' : '' ?>append-bottom" id="comment_<?= $comment->id ?>">
   <div class="comment-avatar">
     <a rel="author" href="<?= site_url('profile/' . $user->_uri->user_name) ?>">
       <img src="<?= $user->avatar(35) ?>" alt="Avatar of <?= $user->_html->displayname(false) ?>">

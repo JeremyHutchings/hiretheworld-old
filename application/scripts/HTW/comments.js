@@ -142,7 +142,7 @@ function receiveMessageHandler(message)
 
     // Generate the HTML for the comment div
     var commentDiv =
-      '<div class="comment append-bottom" id="comment_'+commentID+'">'+
+      '<div class="comment new-comment append-bottom" id="comment_'+commentID+'">'+
         '<div class="comment-avatar">'+
           '<a rel="author" href="'+base_url+'profile/'+user+'/">'+
             '<img src="'+base_url+'ajax/avatar/'+user+'/" alt="Avatar of '+displayName+'">'+

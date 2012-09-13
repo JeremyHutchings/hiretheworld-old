@@ -870,12 +870,17 @@ class Projects extends CI_Controller {
 
         if(!$this->project->ended())
         {
-          $numberOfComments = count( $this->project->commentsSinceLastVisit($this->auth_user) );
-          if( $numberOfComments > 0 )
+          $last_comments = $this->project->commentsSinceLastVisit($this->auth_user);
+          $data['last_comments'] = extract_subelements_from_array($last_comments, 'id');
+
+          $numberOfComments = count($last_comments);
+          if ($numberOfComments)
           {
-            $data['global_message'] = 'There are '.$numberOfComments.' comments since your last visit. Please scroll to the bottom of the page to view them!';
+            $data['global_message'] = "There are {$numberOfComments} comments since your last visit.";
           }
 
+          // watch the project if viewed
+          $this->auth_user->watch($this->project);
         }
         $this->load->view('includes/main', $data);
       }

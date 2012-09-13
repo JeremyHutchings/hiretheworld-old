@@ -5900,7 +5900,7 @@ class HTW_User extends BaseModel
     $last_seen_field = 'last_seen_';
     $last_seen_field .= (empty($private)) ? 'public' : 'private';
 
-    // also protect from multiple calls
+    // protect from multiple calls
     $key = "{$last_seen_field}-{$this->id}-{$project_id}";
     if (!isset($setVisited[$key]))
     {
@@ -5911,14 +5911,29 @@ class HTW_User extends BaseModel
   }
 
   /**
-   * records that a user is watching a project by adding his/her last visit date into the projects_watchers table
+   * records that a user is watching a project by adding his/her last
+   * visit date into the projects_watchers table
+   *
+   * Because of the way this method is called, optimize so that we only
+   * log one watch per run.
    *
    * @param object $project
    */
   public function watch($project)
   {
+    // keep track of if we've been called before
+    static $setWatched = array();
+
     $project_id = $project->project_get_project_id();
-    $this->db->query('INSERT INTO `projects_watchers` (system_project_id, user_id, last_seen_public) VALUES ("'.$project_id.'", "'.$this->id.'", "'.dbtime().'") ON DUPLICATE KEY UPDATE `last_seen_public` = "'.dbtime().'"');
+
+    // protect from multiple calls
+    $key = "{$this->id}-{$project_id}";
+    if (!isset($setWatched[$key]))
+    {
+      $this->db->query('INSERT INTO `projects_watchers` (system_project_id, user_id, last_seen_public) VALUES ("'.$project_id.'", "'.$this->id.'", "'.dbtime().'") ON DUPLICATE KEY UPDATE `last_seen_public` = "'.dbtime().'"');
+      $setWatched[$key] = true;
+    }
+
   }
 
   /**

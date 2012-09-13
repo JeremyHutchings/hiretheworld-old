@@ -33,7 +33,7 @@
   text-decoration: none;
 }
 
-.comment .box.deleted 
+.comment .box.deleted
 {
   background-color: #E8E8E8;
 }
@@ -54,12 +54,12 @@
   margin-bottom: 5px;
 }
 
-.comments, #chat-box 
+.comments, #chat-box
 {
   padding: 0 10px;
 }
 
-.warning 
+.warning
 {
   color: red;
   font-size: 11px;
@@ -114,17 +114,17 @@ div.fakefile {
 }
 
 /* Style for displaying comment date and time */
-.comment .comment-header .comment-time:before 
+.comment .comment-header .comment-time:before
 {
   content: "(";
 }
 
-.comment .comment-header .comment-time:after 
+.comment .comment-header .comment-time:after
 {
   content: ")";
 }
 
-.comment .comment-header .comment-time 
+.comment .comment-header .comment-time
 {
   font-weight: bold;
   font-size: 12px;
@@ -132,7 +132,7 @@ div.fakefile {
 }
 
 /* Additional styling to delete button, icon-delete also in icons.css */
-.comment a.icon-delete 
+.comment a.icon-delete
 {
   font-weight: normal;
   margin: 0px 0 0px 18px;
@@ -141,7 +141,7 @@ div.fakefile {
   text-align: right;
 }
 
-.comment a.icon-reply 
+.comment a.icon-reply
 {
   font-weight: normal;
   margin: 3px 0 3px 18px;
@@ -165,12 +165,12 @@ div.fakefile {
   padding: 2px 5px;
 }
 
-.contest .comment .admin .comment-header a.author 
+.contest .comment .admin .comment-header a.author
 {
   border-color: #F5C82C;
 }
 
-.contest .comment .employer .comment-header a.author 
+.contest .comment .employer .comment-header a.author
 {
   border-color: #E7569E;
 }
@@ -219,7 +219,7 @@ div.fakefile {
 }
 
 /* Style for comment speech bubble */
-.box 
+.box
 {
   position: relative;
   background: none repeat scroll 0 0 #FFFFFF;
@@ -236,8 +236,13 @@ div.fakefile {
           box-shadow: 1px 1px 3px #484848;
 }
 
+.comment.new-comment .box
+{
+  background-color: #ffffcc;
+}
+
 /* Speech bubble arrow */
-.contest .comment .box:before 
+.contest .comment .box:before
 {
   content: '';
   position: absolute;
@@ -249,7 +254,7 @@ div.fakefile {
   left: -18px;
   top: 5px;
 }
-.contest .comment .box:after 
+.contest .comment .box:after
 {
   content: '';
   position: absolute;
@@ -281,7 +286,7 @@ div.fakefile {
   height: 35px;
 }
 
-.message-box textarea.chat 
+.message-box textarea.chat
 {
   height: 150px;
   max-height: 250px;
@@ -367,7 +372,7 @@ div.fakefile {
           box-shadow: 0 0 0 #484848;
 }
 
-.interview.message-box textarea 
+.interview.message-box textarea
 {
   width: 440px;
   max-width: 440px;
