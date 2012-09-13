@@ -54,13 +54,14 @@ function receiveMessageHandler(message)
     var commentID;
 
     // Check to see if someone has deleted a comment
-    $(message).find("delete").each(function(key, obj)
-      {
-        // Remove the comment div since it has been deleted
-        // @todo We shouldn't remove the div for admins, only set the deleted class. This isn't a major problem since admins will see the comment on referesh.
-        commentID = $(obj).text();
-        $('#comment_'+commentID).remove();
-      });
+    $(message).find("delete").each(function(key, obj) {
+      // Remove the comment div since it has been deleted
+      // @todo We shouldn't remove the div for admins, only set the
+      // deleted class. This isn't a major problem since admins will see
+      // the comment on referesh.
+      commentID = $(obj).text();
+      $('#comment_' + commentID).remove();
+    });
 
     // If there is not body and no files, there is nothing to show the user
     if(($(message).find('body').text() == null || $(message).find('body').text() == '') && $(message).find("file").length == 0)
@@ -95,7 +96,7 @@ function receiveMessageHandler(message)
     // Grab info from the xml response
     var time = $(message).find('time').text();
     var body = $(message).find('body').text();
-    commentID = $(message).find('commentID').text();
+    commentID = $(message).find('new_comment').text();
     var displayName = $(message).find('user_display_name').text();
 
     // Generate the classes to apply to the header and the text to show in the header
@@ -142,32 +143,32 @@ function receiveMessageHandler(message)
 
     // Generate the HTML for the comment div
     var commentDiv =
-      '<div class="comment new-comment append-bottom" id="comment_'+commentID+'">'+
-        '<div class="comment-avatar">'+
-          '<a rel="author" href="'+base_url+'profile/'+user+'/">'+
-            '<img src="'+base_url+'ajax/avatar/'+user+'/" alt="Avatar of '+displayName+'">'+
-          '</a>'+
-        '</div>'+
-        '<div class="last box '+classes.join(' ')+'">'+
-          '<div class="comment-header">'+
-            '<a class="author" rel="author" href="'+base_url+'profile/'+user+'/">'+displayName+'</a>'+
-            '<span>'+user_highlight_text+'</span>'+
-            '<p class="comment-time">'+
-              time+
+      '<div class="comment new-comment append-bottom" id="comment_' + commentID +'">' +
+        '<div class="comment-avatar">' +
+          '<a rel="author" href="' + base_url + 'profile/' + user + '/">' +
+            '<img src="' + base_url + 'ajax/avatar/' + user + '/" alt="Avatar of ' + displayName + '">' +
+          '</a>' +
+        '</div>' +
+        '<div class="last box ' + classes.join(' ') + '">' +
+          '<div class="comment-header">' +
+            '<a class="author" rel="author" href="' + base_url + 'profile/' + user + '/">' + displayName + '</a>' +
+            '<span>' + user_highlight_text + '</span>' +
+            '<p class="comment-time">' +
+              time +
             '</p>';
     if($('input#auth-is-admin').val() == '1' || user == $('input#username').val())
     {
       commentDiv +=
-            '<div class="span-2 right last">'+
-              '<a class="icon-delete" href="#" title="delete">Delete</a>'+
+            '<div class="span-2 right last">' +
+              '<a class="icon-delete" href="#" title="delete">Delete</a>' +
             '</div>';
     }
     commentDiv +=
-          '</div>'+
-          '<hr>'+
-          '<div class="body"></div>'+
-          files.join('<hr class="space spacer"/>')+
-        '</div>'+
+          '</div>' +
+          '<hr>' +
+          '<div class="body"></div>' +
+          files.join('<hr class="space spacer"/>') +
+        '</div>' +
       '</div>';
 
     // Turn the text into a jQuery object
