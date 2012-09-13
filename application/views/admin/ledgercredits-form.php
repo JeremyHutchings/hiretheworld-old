@@ -38,6 +38,14 @@
     <?= form_label('Note', 'note') ?>
     <?= form_input('note', '') ?>
     <br />
+    <?= form_label( 'This is a refund for a design contest', 'refund' ) ?>
+    <?= form_checkbox( array('name'=>'refund', 'id'=>'refund')) ?>
+    <br />
+    <span class="hide" id="refund-data">
+      <?= form_label( 'Project Id', 'refund_project_id' ) ?>
+      <?= form_input( array('name'=>'refund_project_id', 'id'=>'refund_project_id')) ?>
+      <br />
+    </span>
 
     <a href="#" class="action">Save</a>
   </form>

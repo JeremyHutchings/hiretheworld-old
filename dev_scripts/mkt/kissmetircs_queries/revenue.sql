@@ -70,9 +70,8 @@ join projects p on inv.project_id = p.project_id
 join dt_project_types pt on p.project_subcategory_id = pt.id
 join dt_projects dt on p.project_job_id = dt.id
 join users u on u.id = inv.user_id
-where ((action & 0xff080002) = 0x02080002
-  or (action & 0xff040002) = 0x02040002)
-  and (inv.status = 1 or (inv.status & 0x00008000 > 1)) -- completed or reversed invoices only
+where (inv.action & 0x00000100 > 1 )
+  and (inv.status & 0x00008000 > 1) -- completed or reversed invoices only
   and u.exclude_from_analytics = 0
   and p.project_type = 2
   -- and l.id > $KM_LAST_RAN_FOR_THIS_QUERY

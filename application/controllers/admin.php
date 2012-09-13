@@ -2257,12 +2257,39 @@ class Admin extends CI_Controller {
       $discounts = $this->input->post('discounts');
       $default = $this->input->post('default');
       $note = $this->input->post('note');
+      $is_refund = $this->input->post('refund');
 
       $note = trim($note);
 
       $this->transferLedgerCredits($credits, $id, null, 'credits', $note);
       $this->transferLedgerCredits($discounts, $id, null, 'discounts', $note);
       $this->transferLedgerCredits($default, $id, null, 'default', $note);
+
+      // if this is a refund for a design contest
+      if( $is_refund );
+      {
+        $amount = $this->input->post('refund_amount');
+        $project_id = $this->input->post('refund_project_id');
+        $this->load->model('project');
+        $this->project->read( $project_id );
+        $this->invoice->clear();
+        $this->invoice->read( array('user_id'=>$this->user->id, 'project_id'=>$this->project->project_get_project_id()) );
+        $parent_invoice_id = $this->invoice->id;
+
+        $this->invoice->clear();
+        $this->invoice->user_id = $this->user->id;
+        $this->invoice->action =  Invoice::$_ACTION['subsystem_system'] | Invoice::$_ACTION['rel_system'] | Invoice::$_ACTION['sys_refund_dc'] | Invoice::$_ACTION['sys_refund'];
+        $this->invoice->action |= invoice::$_ACTION['flag_fail'];
+        $this->invoice->status |= Ledger::$_STATUS['reversed'];
+        $this->invoice->amt_htw = $default * -1;
+        $this->invoice->amt_total = $default * -1;
+        $this->invoice->project_id = $this->project->project_get_project_id();
+        $this->invoice->parent_invoice = $parent_invoice_id;
+        $this->invoice->created = date('Y-m-d H:i:s');
+        $this->invoice->modified = date('Y-m-d H:i:s');
+        $this->invoice->note = $note;
+        $this->invoice->save();
+      }
 
       redirect('admin/ledgerCredits/' . $id);
     }
