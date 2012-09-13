@@ -741,24 +741,9 @@ class HTW_Session extends CI_Session
   */
   public function preservePOSTFlashData()
   {
-    // Preserve all POST data currently in flashdata
-    $session_data = $this->all_userdata();
-    $key_length = strlen($this->flashdata_key.':old:'.'form_field_');
-    foreach($session_data as $key => $value)
-    {
-      if(substr($key, 0, $key_length) == $this->flashdata_key.':old:'.'form_field_')
-      {
-        $this->keep_flashdata($key);
-      }
-    }
-
     // Preserve POST data which was sumbitted to this page and hasn't been put into flashdata yet
     $ci = &get_instance();
-    $POST = $ci->input->post();
-    foreach($POST as $key => $value)
-    {
-      $ci->session->set_flashdata('form_field_'.$key, $value);
-    }
+    $ci->session->set_flashdata('form_flash_data', $ci->input->post());
   }
 
 }

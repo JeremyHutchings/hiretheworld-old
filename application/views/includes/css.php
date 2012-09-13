@@ -1,7 +1,7 @@
 <!-- Styles  -->
     <?
       //  NB: If you add new site wide files here, please add it to the comment at the top of asset_helper.php as a reminder.
-      $base_styles = array(
+      $base_styles_v1 = array(
         'header-footer/menu.css',
         'header-footer/list.css',
         'header-footer/icon.css',
@@ -21,21 +21,59 @@
         'mkt/type/proximanova.css',
         'HTW/bootstrap-buttons.css'
       );
+      $base_styles_v2 = array(
+        'style.less',
+        'HTW/fallr.css',
+      );
+
+      if( $assets['style_version'] == 1 )
+        $style_sheets = array_merge($base_styles_v1, $assets['style_sheets']);
+      else
+        $style_sheets = array_merge($base_styles_v2, $assets['style_sheets']);
+
+      // Version 2 includes bootstrap
+      $base_styles_v2 = array(
+        'style.less'
+      );
+
+      if( $assets['style_version'] == 1 )
+        $base_styles = $base_styles_v1;
+      else
+        $base_styles = $base_styles_v2;
+
       if( ENVIRONMENT == 'testing' || ENVIRONMENT == 'production' || ENVIRONMENT == 'development' )
       {
-        $style_sheets = array_merge($assets['style_sheets'],$base_styles);
+        $ci = &get_instance();
+        $ci->load->library('lessc', 'lessc');
+
+        $ci->lessc->setFormatter("compressed");
+
+        $version = $this->config->item('version');
+
         foreach( $style_sheets as $sheet )
-          $this->carabiner->css( site_url('application/css/'.$sheet.'?vers='.$this->config->item('version'),true),'all' );
-        //$this->carabiner->css( site_url('application/css/print.css?vers='.$this->config->item('version'),true),'print' );
-        $this->carabiner->display('css');
+        {
+          $ci->lessc->addFile($sheet);
+        }
+        echo '<link rel="stylesheet" type="text/css" href="'.site_url($ci->lessc->compileAll(true, $version)).'" media="all" />';
       }
       else
       {
-        $style_sheets = array_merge($base_styles, $assets['style_sheets']);
+        $ci = &get_instance();
+        $ci->load->library('lessc', 'lessc');
+        $ci->lessc->setFormatter("compressed");
         foreach( $style_sheets as $sheet )
-          echo '<link rel="stylesheet" type="text/css" href="'.site_url('application/css/'.$sheet).'" media="all" />';
-
-        // echo '<link rel="stylesheet" type="text/css" href="'.site_url('application/css/HTW/print.css').'" media="print" />';
+        {
+          if( end(explode('.', $sheet)) == 'less' )
+          {
+            $new_name = str_replace(array('.less', '/'), array('.css', '-'), $sheet);
+            $ci->lessc->compileFile(APPPATH . 'css/'. $sheet, 'assets_cache/' . $new_name);
+            echo '<link rel="stylesheet" type="text/css" href="'.site_url('assets_cache/'.$new_name).'" media="all" />';
+          }
+          else
+          {
+            echo '<link rel="stylesheet" type="text/css" href="'.site_url('application/css/'.$sheet).'" media="all" />';
+          }
+        }
       }
     ?>
     <!--[if IE 7]>
@@ -54,7 +92,7 @@
     ?>
 <?
   // if we're not logged in, emit the style sheets specific for marketing as well
-  if ( ! $this->auth_user->loggedIn() )
+  if ( ! $this->auth_user->loggedIn() && $assets['style_version'] == 1 )
   {
     // marketing css
     include('mkt/static/includes/common_variables.php');

@@ -30,12 +30,12 @@
     'hiretheworld.com'              => 'UA-16971460-2',
     'bookcoverdesign.me'            => 'UA-16971460-6',
     'designyourownbook.org'         => 'UA-16971460-7',
-    'howcanimakeabookcover.com'     => 'UA-16971460-8',
     'howtomakeabook.org'            => 'UA-16971460-9',
     'makeyourownbook.ca'            => 'UA-16971460-10',
     'bookdesigners.org'             => 'UA-16971460-11',
     'howtodesignabookcover.org'     => 'UA-16971460-12',
-    'howcanimakeabookcover.com'     => 'UA-16971460-13'
+    'howcanimakeabookcover.com'     => 'UA-16971460-13',
+    'logodesign.hiretheworld.com'   => 'UA-16971460-2'
   );
   // Use the appropriate tracking code for the current site
   $http_host = isset($_SERVER['HTTP_X_FORWARDED_HOST']) ? $_SERVER['HTTP_X_FORWARDED_HOST'] : '';
