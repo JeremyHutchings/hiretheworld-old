@@ -5,7 +5,7 @@
 
   <div class="comment append-bottom">
     <? // User's name colour and text ?>
-		<?
+    <?
       $author = $comment->author();
       $ownMessage = ( $author->id == $this->auth_user->id );
 
@@ -46,9 +46,9 @@
     </div>
 
     <? foreach( $comment->files() as $file ): $file = $fileObj->load( $file ) ?>
-      <div class="">
+      <div>
         <td class="t-file">
-          <a href="<?= $file->link() ?>" title="Download <?=$file->name ?>" id = "comment-file" class = "icon-download" target = "_blank">Download <?= $file->name ?></a>
+          <a href="<?= $file->link() ?>" title="Download <?=$file->name ?>" class="comment-file icon-download" target="_blank">Download <?= $file->name ?></a>
         </td>
       </div>
     <? endforeach ?>

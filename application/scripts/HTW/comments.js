@@ -137,7 +137,7 @@ function receiveMessageHandler(message)
       file = $(file);
       var link = file.text();
       var filename = file.attr('filename');
-      files.push('<a href="'+link+'" title="Download '+filename+'" id="comment-file" class="icon-download" target="_blank">Download '+filename+'</a>');
+      files.push('<a href="'+link+'" title="Download '+filename+'" class="comment-file icon-download" target="_blank">Download '+filename+'</a>');
     });
 
     // Generate the HTML for the comment div
@@ -622,18 +622,18 @@ $(function()
     else
     {
       $('div#error-box').html("");
-      $(this).closest('div.fileinputs').append('<div id="file">'+
-        '<span class = "freelancer-attachment icon-attachment span-3 last">'+
-          '<span class = "bold">Attachment</span> <span class="hint">(Max 20MB)</span>'+
-        '</span>'+
-        '<input name = "attachment[]" type="file" class="file" />'+
+      $(this).closest('div.fileinputs').append('<div class="comment-file-attachment">' +
+        '<span class = "freelancer-attachment icon-attachment span-3 last">' +
+          '<span class = "bold">Attachment</span> <span class="hint">(Max 20MB)</span>' +
+        '</span>' +
+        '<input name = "attachment[]" type="file" class="file" />' +
       '</div>');
       $(this).css({'visibility':'hidden'});
       $(this).siblings('.freelancer-attachment').remove();
       var filename = $(this).val();
-      filename = filename.substring(filename.lastIndexOf('\\')+1);
+      filename = filename.substring(filename.lastIndexOf('\\') + 1);
       var deleteIcon ='<img class="delete-icon" src = "/application/images/icon/list-item-delete.png"> ';
-      $(this).parent().prepend(deleteIcon+filename);
+      $(this).parent().prepend(deleteIcon + filename);
     }
   });
 

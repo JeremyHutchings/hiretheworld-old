@@ -25,7 +25,7 @@
           <?= 'project posting';//date_format(new DateTime($application->date), 'M d, Y, h:ia') ?>
         </td>
         <td class="t-file">
-          <a href="<?= $file->link() ?>" title="Download <?=$file->name ?>" id = "comment-file" class = "<?= $file->iconClass() ?>" target = "_blank"><?= $file->name ?></a>
+          <a href="<?= $file->link() ?>" title="Download <?=$file->name ?>" class="comment-file <?= $file->iconClass() ?>" target="_blank"><?= $file->name ?></a>
         </td>
       </tr>
     <? endforeach ?>
@@ -39,7 +39,7 @@
           <?= 'application';//date_format(new DateTime($application->date), 'M d, Y, h:ia') ?>
         </td>
         <td class="t-file">
-          <a href="<?= $file->link() ?>" title="Download <?=$file->name ?>" id = "comment-file" class = "<?= $file->iconClass() ?>" target = "_blank"><?= $file->name ?></a>
+          <a href="<?= $file->link() ?>" title="Download <?=$file->name ?>" class="comment-file <?= $file->iconClass() ?>" target="_blank"><?= $file->name ?></a>
         </td>
       </tr>
     <? endforeach ?>
@@ -54,7 +54,7 @@
             <?= date_format(new DateTime($comment->date), 'M d, Y, h:ia') ?>
           </td>
           <td class="t-file">
-            <a href="<?= $file->link() ?>" title="Download <?=$file->name ?>" id = "comment-file" class = "<?= $file->iconClass() ?>" target = "_blank"><?= $file->name ?></a>
+            <a href="<?= $file->link() ?>" title="Download <?=$file->name ?>" class="comment-file <?= $file->iconClass() ?>" target="_blank"><?= $file->name ?></a>
           </td>
         </tr>
       <? endforeach ?>

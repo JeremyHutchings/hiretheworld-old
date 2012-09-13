@@ -65,11 +65,11 @@
   font-size: 11px;
 }
 
-a#comment-file {
+a.comment-file {
   color: #0987BE;
 }
 
-a#comment-file:hover {
+a.comment-file:hover {
   text-decoration: underline;
 }
 
