@@ -818,6 +818,8 @@ class Applications extends CI_Controller
           $data['files'][$this->file->link()] = $this->file->name;
         }
 
+        // support IE because it can't handle empty arrays?
+        $data['files'] = (empty($data['files'])) ? false : $data['files'];
       }
       else
       {

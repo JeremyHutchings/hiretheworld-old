@@ -747,13 +747,11 @@ Email='.$this->auth_user->email_address;
       {
         $commentID = $this->comment->id;
 
-        $files = $this->input->post('attachment');
-
-        if(!empty($files) && !empty($_FILES['attachment']) && is_array($_FILES['attachment']['name']))
+        if (isset($_FILES['attachment']) && is_array($_FILES['attachment']['name']))
         {
           $ret = file::bulkUpload('attachment', $this->comment, 'cf');
         }
-        elseif(!empty($files) && !empty($_FILES['attachment']))
+        elseif (isset($_FILES['attachment']))
         {
           $ret = $this->file->upload('attachment', $this->comment, 'cf');
         }
@@ -773,6 +771,8 @@ Email='.$this->auth_user->email_address;
           $data['files'][$this->file->link()] = $this->file->name;
         }
 
+        // support IE because it can't handle empty arrays?
+        $data['files'] = (empty($data['files'])) ? false : $data['files'];
       }
 
     }
