@@ -727,7 +727,8 @@ class HTW_Form_validation extends CI_Form_validation {
 	function set_value($field = '', $default = '')
 	{
     $ci = &get_instance();
-    $session_data = $ci->session->flashdata('form_field_'.$field);
+    $form_flash_data = $ci->session->flashdata('form_flash_data');
+    $session_data = ( isset($form_flash_data[$field]) ? $form_flash_data[$field] : null );
     if( $session_data )
       $this->_field_data[$field]['postdata'] = $session_data;
 		if ( ! isset($this->_field_data[$field]))

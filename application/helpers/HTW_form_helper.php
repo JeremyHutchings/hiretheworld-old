@@ -50,8 +50,9 @@
   		if (FALSE === ($OBJ =& _get_validation_object()))
   		{
   			$ci = &get_instance();
-  			$session_field = $ci->session->flashdata('form_field_'.$field);
-  			if ( ! isset($_POST[$field]) and ! $session_field )
+            $form_flash_data = $ci->session->flashdata('form_flash_data');
+  			$session_field = ( isset($form_flash_data[$field]) ? $form_flash_data[$field] : null );
+  			if ( ! isset($_POST[$field]) and !$session_field )
   			{
   				return $default;
   			}
