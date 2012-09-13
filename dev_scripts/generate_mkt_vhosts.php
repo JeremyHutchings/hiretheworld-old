@@ -19,7 +19,7 @@
   // override mappings: if $google_analytics_property_codes value does
   // not start with 'UA-' then use the actual value for the target url
   $google_analytics_property_codes['bookcoverdesign.me'] = 'design/book-cover';
-  $google_analytics_property_codes['logodesign.hiretheworld.com'] = 'design/logo-specific';
+  $google_analytics_property_codes['logodesign.hiretheworld.com'] = 'design/logodesign';
 
   // generate
   foreach ($google_analytics_property_codes as $key => $value)

@@ -7,7 +7,7 @@
   {
     include('mkt/static/includes/footer-light.php');
   }
-  elseif ((!isset($assets['style_version'])) || ($assets['style_version'] == 1))
+  elseif ( (!isset($assets['style_version']) || $assets['style_version'] == 1) )
   {
     include('mkt/static/includes/footer.php');
   }
