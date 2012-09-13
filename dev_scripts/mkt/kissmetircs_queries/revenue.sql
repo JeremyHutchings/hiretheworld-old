@@ -51,6 +51,33 @@ where l.credit = 0
 ;
 
 /*********************************************************************************
+Refund a Contest
+  Event: Billed
+  Property: Purchase Type = Contest Type (Logo Design, etc...)
+  Property: Amount Billed = Total Charged for contest (without add-ons)
+  Property: Billing Description = Charge for Starting a Logo Design Contest
+*********************************************************************************/
+select
+  inv.user_id as KM_PERSON,
+  inv.id as KM_LAST_RAN,
+  unix_timestamp(convert_tz(inv.created, 'America/Vancouver', 'UTC')) as KM_TIME,
+  inv.amt_htw as 'billing amount',
+  concat(pt.name, ' Design Contest') as 'purchase type',
+  concat('Refund for a ', pt.name, ' Design Contest') as 'billing description',
+  inv.note as 'Billing Note'
+from invoices inv
+join projects p on inv.project_id = p.project_id
+join dt_project_types pt on p.project_subcategory_id = pt.id
+join dt_projects dt on p.project_job_id = dt.id
+join users u on u.id = inv.user_id
+where (inv.action & 0x00000100 > 1 )
+  and (inv.status & 0x00008000 > 1) -- completed or reversed invoices only
+  and u.exclude_from_analytics = 0
+  and p.project_type = 2
+  -- and l.id > $KM_LAST_RAN_FOR_THIS_QUERY
+;
+
+/*********************************************************************************
 Upgrades at Start
   Event: Billed
   Property: Purchase Type = Contest Initial Upgrade + (Extra Prize, Blind, etc...)
