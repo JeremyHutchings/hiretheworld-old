@@ -417,7 +417,6 @@ class Projects extends CI_Controller
         else
           $data['page'] = 'entries';
         $data['content_file'] = 'projects/entries-list';
-        $data['project_discussion'] = $this->load->view('projects/discussion', $data, true);
         $data['view'] = 'projects/view';
 
         $data['assets'] = get_assets('projects/viewEntries');
@@ -428,7 +427,6 @@ class Projects extends CI_Controller
         {
           $data['global_message'] = 'There are '.$numberOfComments.' comments since your last visit. Please scroll to the bottom of the page to view them!';
         }
-        $this->auth_user->setVisit($this->project);
         $this->load->view('includes/main', $data);
       }
     }
@@ -665,7 +663,6 @@ class Projects extends CI_Controller
       {
         $data['global_message'] = 'There are '.$numberOfComments.' comments since your last visit. Please scroll to the bottom of the page to view them!';
       }
-      $this->auth_user->setVisit($this->project);
       $this->load->view('includes/main', $data);
     }
   }
@@ -1149,7 +1146,6 @@ class Projects extends CI_Controller
 
     $this->comment->toProject($this->project);
     $this->session->set_usermsg(2, 'Your comment has been sent.');
-    $this->auth_user->setVisit($this->project);
     redirect('idea-contests/project/'.url_title($this->project->name).'/entries/'.$this->project->id);
   }
 
@@ -1565,7 +1561,6 @@ class Projects extends CI_Controller
       $data['countries'] = prepare_for_dropdown( $this->country->all(), 'name', 'code' );
       $data['page'] = 'pdf';
       $data['content_file'] = 'projects/pdf';
-      $data['project_discussion'] = $this->load->view('projects/discussion', $data, true);
       $data['view'] = 'projects/view';
       $data['assets'] = get_assets('projects/pdf');
       $data['page_title'] = 'Contests &raquo; '.$this->project->name.' &raquo; '.$this->project->projectType()->category()->name.' - '.$this->project->projectType()->name.' &raquo; Generate PDF';

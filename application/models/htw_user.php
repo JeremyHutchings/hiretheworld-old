@@ -5888,25 +5888,74 @@ class HTW_User extends BaseModel
 
 
   /**
-   * updates a user's last seen date to a project in the projects_watchers table if s/he watches the project
+   * updates a user's last seen date to a project in the
+   * projects_watchers table if s/he watches the project
    *
-   * @param object $project
+   * If $private is false, update last_seen_public, else update
+   * last_seen_private.
+   *
+   * Because of the way this method is called, optimize so that we only
+   * log one visit per run.
+   *
+   * @param object|int $project
+   * @param bool
    */
-  public function setVisit($project)
+  public function setVisit($project, $private = false)
   {
-    $project_id = $project->project_get_project_id();
-    $this->db->update('projects_watchers', array('last_seen'=>dbtime()), array('system_project_id'=>$project_id, 'user_id'=>$this->id));
+    // can't visit if not logged in
+    if (!$this->exists())
+    {
+      return;
+    }
+
+    // keep track of if we've been called before
+    static $setVisited = array();
+
+    $project_id = (is_object($project)) ? $project->project_get_project_id() : $project;
+
+    $last_seen_field = 'last_seen_';
+    $last_seen_field .= (empty($private)) ? 'public' : 'private';
+
+    // protect from multiple calls
+    $key = "{$last_seen_field}-{$this->id}-{$project_id}";
+    if (!isset($setVisited[$key]))
+    {
+      $this->db->update('projects_watchers', array($last_seen_field => dbtime()), array('system_project_id' => $project_id, 'user_id' => $this->id));
+      $setVisited[$key] = true;
+    }
+
   }
 
   /**
-   * records that a user is watching a project by adding his/her last visit date into the projects_watchers table
+   * records that a user is watching a project by adding his/her last
+   * visit date into the projects_watchers table
+   *
+   * Because of the way this method is called, optimize so that we only
+   * log one watch per run.
    *
    * @param object $project
    */
   public function watch($project)
   {
+    // can't watch if not logged in
+    if (!$this->exists())
+    {
+      return;
+    }
+
+    // keep track of if we've been called before
+    static $setWatched = array();
+
     $project_id = $project->project_get_project_id();
-    $this->db->query('INSERT INTO `projects_watchers` (system_project_id, user_id, last_seen) VALUES ("'.$project_id.'", "'.$this->id.'", "'.dbtime().'") ON DUPLICATE KEY UPDATE `last_seen` = "'.dbtime().'"');
+
+    // protect from multiple calls
+    $key = "{$this->id}-{$project_id}";
+    if (!isset($setWatched[$key]))
+    {
+      $this->db->query('INSERT INTO `projects_watchers` (system_project_id, user_id, last_seen_public) VALUES ("'.$project_id.'", "'.$this->id.'", "'.dbtime().'") ON DUPLICATE KEY UPDATE `last_seen_public` = "'.dbtime().'"');
+      $setWatched[$key] = true;
+    }
+
   }
 
   /**

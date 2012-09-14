@@ -2966,7 +2966,7 @@ class Project extends BaseProject
   /*
    * getNiches
    *
-   * returns an array of all the niches for a contest. Returns 0 if no
+   * Returns an array of all the niches for a contest. Returns 0 if no
    * niches are found to select the 'none' item in the admin mkt panel
    * select box.
    *
