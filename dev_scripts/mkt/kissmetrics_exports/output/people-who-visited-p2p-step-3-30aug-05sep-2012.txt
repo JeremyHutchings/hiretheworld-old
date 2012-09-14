@@ -5,7 +5,7 @@ google: organic search: http://www.google.ca/url?sa=t&rct=j&q=designs%20contests
 direct
 google: organic search: http://www.google.ca/url?sa=t&rct=j&q=logo%20design%20competition&source=web&cd=6&ved=0CGwQFjAF&url=https%3A%2F%2Fwww.hiretheworld.com%2Flogo-design%2F&ei=lwZAUKeZLePhiwKmq4GACA&usg=AFQjCNHdfZ82rkI65xfchqu3kD9nqgiGbw
 google: organic search: https://www.google.nl/url?sa=t&rct=j&q=&esrc=s&source=web&cd=12&ved=0CIIBEBYwCw&url=https%3A%2F%2Fwww.hiretheworld.com%2Fdesign-contests%2Fcanada_media_logo%2F&ei=49VDUN7bLtCV0QXO-oGoDA&usg=AFQjCNF6hWMK1h1McG99kqwNRNioejoKng&cad=rja
-referral: http://bookcoverdesign.me/?c=adwords5&gclid=COKTp4e3nLICFeXMtAodlDoAGA
+adwords: book cover: http://bookcoverdesign.me/?c=adwords5&gclid=COKTp4e3nLICFeXMtAodlDoAGA
 referral: https://www.facebook.com/
 direct
 direct
@@ -15,11 +15,11 @@ google: image search: http://www.google.com/imgres?num=10&hl=en&biw=1024&bih=653
 google: adwords: http://www.google.com.qa/aclk?sa=l&ai=CuKnf8XlHUIPfDYiWhgeRt4GQB7mgj8YCudPw00G1xo4GCAAQAigDUJKXucb8_____wFg-wSgAen4l-kDyAEBqQKnKEvOWfKwPqoEIU_Qx6PgQHMdsf8weOLipKvMIzGCTS6VBfuHSWJesnujhw&sig=AOD64_0i5Q3LNtLjtt_HE9DS5vAW_XCOYg&ved=0CCsQ0Qw&adurl=http://Hiretheworld.com/%3Fc%3Dadwords7&rct=j&q=logo+creator
 referral: http://search.iminent.com/SearchTheWeb/v4/1033/homepage/Default.aspx
 google: organic search: https://www.google.com.mx/url?sa=t&rct=j&q=&esrc=s&source=web&cd=1&sqi=2&ved=0CBgQFjAA&url=https%3A%2F%2Fwww.hiretheworld.com%2F&ei=1XRFUPazMK3riQLCz4Aw&usg=AFQjCNEvuqz4Ce2gfH2Zbe9OBpQatTwepg&sig2=iQPs9ZDC0TUOB8qCBKhcVw
-referral: http://bookcoverdesign.me/?c=adwords5&gclid=CMjX3oyInrICFYRLpgoddCkAYg
+adwords: book cover: http://bookcoverdesign.me/?c=adwords5&gclid=CMjX3oyInrICFYRLpgoddCkAYg
 referral: https://www.facebook.com/
 direct
 direct
-referral: http://bookcoverdesign.me/?c=adwords5&gclid=CPzzss3DkLICFcZrKgodCxgAOA
+adwords: book cover: http://bookcoverdesign.me/?c=adwords5&gclid=CPzzss3DkLICFcZrKgodCxgAOA
 google: organic search: http://www.google.com.pk/url?sa=t&rct=j&q=bookkeeping%20logos&source=web&cd=8&cad=rja&ved=0CEMQFjAH&url=https%3A%2F%2Fwww.hiretheworld.com%2Flogo-design%2Fcontests%2Funique-logo-design-wanted-for-buckle-down-bookkeeping-service%2F1169%2F&ei=GyZEUMfjMcratAaYg4DQDw&usg=AFQjCNG8O0C-lbndVuGou25X_zGtypYHRw
 referral: https://www.facebook.com/anandanimax/posts/454430897934435?ref=notif&notif_t=share_wall_create
 direct: https://www.hiretheworld.com/designtourney/projects/new/
@@ -41,8 +41,8 @@ search: http://search.incredibar.com/?q=logo+designs+based+on+electronics&lang=e
 ===================================================
    Total Search:                            12
    Total Direct:                            9
-   Total Referral:                          9
-   Total Paid:                              4
+   Total Referral:                          6
+   Total Paid:                              7
    Total Other:                             0
    Sub Total:                               34
 ---------------------------------------------------

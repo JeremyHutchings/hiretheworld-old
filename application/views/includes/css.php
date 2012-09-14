@@ -26,7 +26,7 @@
         'HTW/fallr.css',
       );
 
-      if( $assets['style_version'] == 1 )
+      if( (!isset($assets['style_version']) || $assets['style_version'] == 1) )
         $style_sheets = array_merge($base_styles_v1, $assets['style_sheets']);
       else
         $style_sheets = array_merge($base_styles_v2, $assets['style_sheets']);
@@ -36,7 +36,7 @@
         'style.less'
       );
 
-      if( $assets['style_version'] == 1 )
+      if( (!isset($assets['style_version']) || $assets['style_version'] == 1) )
         $base_styles = $base_styles_v1;
       else
         $base_styles = $base_styles_v2;
@@ -92,7 +92,7 @@
     ?>
 <?
   // if we're not logged in, emit the style sheets specific for marketing as well
-  if ( ! $this->auth_user->loggedIn() && $assets['style_version'] == 1 )
+  if ( ! $this->auth_user->loggedIn() && (!isset($assets['style_version']) || $assets['style_version'] == 1) )
   {
     // marketing css
     include('mkt/static/includes/common_variables.php');

@@ -8,7 +8,7 @@ referral: https://www.facebook.com/
 referral: http://www.facebook.com/ajax/emu/end.php?eid=AQKSqAMHNZWSWetdb03Eq6pyhRC5uta0qba6dqhi53cinjWr8MDFju4jIg1zL6V40nuukz8ec_JPVy9YEAp6nnRCuXzTtN8G_WEsWEIlS9yTuAC5EfXCGAl1_en3bPEHbHiUmXJY9OLqcp_EgHtI8ZhCg3xsm3qIp8My_WTjIIeB2rKjpz8flJNQ8l1lVj9CY9ZKdhpBtKKiahUE0IF21W8GcO95fcAbNxL9chcNRNZCcSVFFuX41dJwOrXOz9piytBg8ta_V3cZ6itJ2qcVc8M5xzI-2uf25yfYW9NJjGiPmS4i9dY1d_8y8HLDq-yiaVEt5e_gZU62K3AZzRNo0yApQ0WRvEH-VybvJwBdv144t07Hw05wtH21F6amO29zzZ3frxns-hdfX8MVkpqSUwpxZBAabyJ1iyvC0s2GbLEz8DzN_bi9vktdW_yCfq8Jo11Dia83AtMcxM46qF5
 direct: https://www.hiretheworld.com/logo-design/contests/hiretheworld-com/173/
 google: image search: http://www.google.com/imgres?num=10&hl=en&biw=1024&bih=653&tbm=isch&tbnid=A5isBjejnQ4EMM:&imgrefurl=https://www.hiretheworld.com/design-contests/burnaby,_education_book-cover/&imgurl=https://s3.amazonaws.com/htw/dt-contest-entries/thumbs/22812/canada-social-work-education-women-writing-book-cover-design.png&w=350&h=350&ei=JsVEUKiwO4XKtAa5zYHoBg&zoom=1&iact=rc&dur=204&sig=117940783696596977587&page=2&tbnh=129&tbnw=130&start=18&ndsp=21&ved=1t:429,r:4,s:18,i:148&tx=60&ty=64
-referral: http://bookcoverdesign.me/?c=adwords5&gclid=CMjX3oyInrICFYRLpgoddCkAYg
+adwords: book cover: http://bookcoverdesign.me/?c=adwords5&gclid=CMjX3oyInrICFYRLpgoddCkAYg
 referral: https://www.facebook.com/
 direct
 search: http://www.bing.com/search?q=hire+the+world&src=ie9tr
@@ -29,8 +29,8 @@ google: organic search: https://www.google.com/url?sa=t&rct=j&q=&esrc=s&source=w
 ===================================================
    Total Search:                            8
    Total Direct:                            5
-   Total Referral:                          8
-   Total Paid:                              1
+   Total Referral:                          7
+   Total Paid:                              2
    Total Other:                             0
    Sub Total:                               22
 ---------------------------------------------------

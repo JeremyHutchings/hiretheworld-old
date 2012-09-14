@@ -238,7 +238,7 @@ google: organic search: http://www.google.co.uk/search?source=mog&hl=en&gl=uk&ta
 google: organic search: http://www.google.ca/url?sa=t&rct=j&q=hire%20the%20world&source=web&cd=1&sqi=2&ved=0CB8QFjAA&url=https%3A%2F%2Fwww.hiretheworld.com%2F&ei=ipQ2UIHnHcaoywGa5YCADA&usg=AFQjCNEvuqz4Ce2gfH2Zbe9OBpQatTwepg
 direct: http://www.facebook.com/l.php?u=https%3A%2F%2Fwww.hiretheworld.com%2Fbook-cover-contest%2F&h=XDdNdHM8n
 google: organic search: http://www.google.com/url?sa=t&rct=j&q=office%20productivity%20using%20two%20computers&source=web&cd=16&ved=0CFEQFjAFOAo&url=http%3A%2F%2Fwww.hiretheworld.com%2Fblog%2Femployers%2Fbusiness-news%2F7-ways-to-improve-productivity-in-your-current-office&ei=LTY-UNOAA4fM6wGd44DQAw&usg=AFQjCNEObBXfLgQYxy8lVV7r2OwbACi4Iw
-referral: http://bookcoverdesign.me/?c=adwords5&gclid=CMm38ZicjbICFYXMtAodQy8AUA
+adwords: book cover: http://bookcoverdesign.me/?c=adwords5&gclid=CMm38ZicjbICFYXMtAodQy8AUA
 direct
 google: organic search: http://www.google.ca/url?sa=t&rct=j&q=%22business2mobile%22%20prince%20george&source=web&cd=4&ved=0CEUQFjAD&url=https%3A%2F%2Fwww.hiretheworld.com%2Flogo-design%2Fcontests%2Flogo-design-needed-for-exciting-new-company-business2mobile-b2m%2F1835%2F&ei=qG02UIiJGPDUyQGT0YCQBw&usg=AFQjCNEmu6G3DGTtFTpryF_8F7uDDH7t8A
 direct
@@ -375,7 +375,7 @@ direct
 google: image search: http://www.google.pl/imgres?q=logo+minerals&um=1&hl=pl&sa=N&biw=1280&bih=929&tbm=isch&tbnid=Eq9rZ974vyAZEM:&imgrefurl=https://www.hiretheworld.com/design-contests/united-states_mining_logo/&imgurl=https://s3.amazonaws.com/htw/dt-contest-entries/thumbs/37510/canada-mining-investor-logo-design.png&w=350&h=350&ei=nY4-UJm-KMjZsgarp4DgBA&zoom=1&iact=hc&vpx=563&vpy=426&dur=236&hovh=225&hovw=225&tx=117&ty=101&sig=104963311684356311708&page=1&tbnh=136&tbnw=136&start=0&ndsp=30&ved=1t:429,r:26,s:0,i:154
 google: organic search: http://www.google.com/url?sa=t&rct=j&q=retail%20packaging%20canada&source=web&cd=10&ved=0CHIQFjAJ&url=https%3A%2F%2Fwww.hiretheworld.com%2Fdesign-contests%2Fcanada_retail_packaging%2F&ei=7I0-UJf2DsK6qQHzj4CwDA&usg=AFQjCNF5-0BGv3iuCM9AL7UN9QEEXpfXZg
 google: organic search: http://www.google.co.id/url?sa=t&rct=j&q=logo+25+th&source=web&cd=1&ved=0CCMQFjAA&url=https%3A%2F%2Fwww.hiretheworld.com%2Flogo-design%2Fcontests%2F25th-anniversary-logo-contest%2F572%2F&ei=w9A-ULjZB4r5rQephIGgAQ&usg=AFQjCNEwCaLVyU0zFFEwedFh7SqmhGsRTQ
-referral: http://bookcoverdesign.me/?c=adwords5&gclid=CJ72n9HhjbICFal7QgodNzsAHQ
+adwords: book cover: http://bookcoverdesign.me/?c=adwords5&gclid=CJ72n9HhjbICFal7QgodNzsAHQ
 direct
 direct
 google: adwords: http://www.google.co.uk/aclk?sa=l&ai=CE70em4s-UP3VNYGb8APR7IH4BoGHm8UC8ZLXo0HS09YKCAAQASCmhvAXKAJQ2tDCiP______AWC7vq6D0AqgAen4l-kDyAEBqQIlD6BCxv2wPqoEIk_QtsWoQEzCJiNHLTDQLzLp9VCTStmVi8ugmuK9ootLv5WABZBO&sig=AOD64_3_Wr8quwWmK70kY2rAT2Uqf7_atw&ved=0CDIQ0Qw&adurl=http://Bookcoverdesign.me/%3Fc%3Dadwords5&rct=j&q=cover%20to%20cover%20designs
@@ -436,7 +436,7 @@ google: organic search: http://www.google.com.my/url?sa=t&rct=j&q=frozen%20seafo
 direct
 google: image search: http://www.google.com.eg/imgres?start=281&hl=ar&sa=N&tbm=isch&tbnid=S4pchIkFPSeiLM:&imgrefurl=https://www.hiretheworld.com/design-contests/home-decor_logo/&imgurl=https://s3.amazonaws.com/htw/dt-contest-entries/thumbs/19300/canada-health-non-profit-logo-design.jpg&w=350&h=350&ei=7Bo6ULLJGumm4gSisYDQBw&zoom=1&iact=hc&vpx=219&vpy=476&dur=47&hovh=225&hovw=225&tx=136&ty=133&sig=117144827705913842356&page=12&tbnh=165&tbnw=165&ndsp=25&ved=1t:429,r:3,s:281,i:15&biw=1258&bih=908
 direct
-referral: http://bookcoverdesign.me/?c=adwords5&gclid=CPyCyYDxibICFeZMpgodei4A8Q
+adwords: book cover: http://bookcoverdesign.me/?c=adwords5&gclid=CPyCyYDxibICFeZMpgodei4A8Q
 direct
 google: organic search: http://www.google.se/url?sa=t&rct=j&q=sataak%20fataak%2C&source=web&cd=41&ved=0CCEQFjAAOCg&url=https%3A%2F%2Fwww.hiretheworld.com%2Flogo-design%2Fcontests%2Flogo-design-needed-for-exciting-new-company-business2mobile-b2m%2Fsfataak%2Fentry%2F53005%2F&ei=MY03UPXAEs_b4QSw2IDoCA&usg=AFQjCNFFHfFfHm1vrN44yWtHvKbd5OmWpQ
 direct
@@ -458,7 +458,7 @@ google: image search: http://www.google.com/imgres?q=Pro+mix+logo+design&hl=en&b
 google: organic search: http://www.google.com/url?sa=t&rct=j&q=mechanical%20logo%20design&source=web&cd=10&cad=rja&ved=0CE0QFjAJ&url=https%3A%2F%2Fwww.hiretheworld.com%2Flogo-design%2Fcontests%2Fmount-benson-mechanical%2F611%2F&ei=_wg9UIzANs7PrQeW2oD4CQ&usg=AFQjCNG-U3eGX1PgmJ6sTwLuHEJc3iHeZA
 google: image search: http://www.google.co.in/imgres?imgurl=https://s3.amazonaws.com/htw/dt-contest-entries/thumbs/39462/canada-contractor-home-decor-construction-renovations-logo-design.png&imgrefurl=https://www.hiretheworld.com/logo-design/contests/logo-design-needed-for-exciting-new-company-shibi/1893/all/3/&usg=__8btNasN2sNhKk-dkhGk6fFIS-Vo=&h=350&w=350&sz=15&hl=en&start=58&zoom=1&tbnid=CL171CwkRSYbaM:&tbnh=120&tbnw=120&ei=RNQ8UOK4FovJrQfDtoGQAw&prev=/search%3Fq%3Dconstruction%2Bcompany%2Blogos%2Bexamples%26start%3D40%26um%3
 referral: http://www.facebook.com/ajax/emu/end.php?eid=AQKjWi1YV0w8d4qzVOzXjx1xjEYu95R4FXXP6HYM-DOeAli_09iCnGv2i5fqOC7fle4W4BwTarbtPQGTm-PHAA49LhnncpxhdysaNRlmtMDV_zNF_TuEWHnXAzWePX7W0XhJz8sdpw8YkKapazrBwAsfpsVDHatGDCleQQg2X6jEjRjD9V4WgsOo7fBax8_nsmyAQSL5aoc4Y5U2UWY_Jyynr8B0QZY5tgcMxz5wFLLZSVJPXPJXFxbW4nKlaXbUiT4eNvlAWlRakdEBdtDoUlNx1p1z-ugKJpyd-Xg0AxNKNGB6TNUxLUgUUkz6lZaYyrs35Yxl-_V6HKYtuLO9lpzocLcA8iE0ah568L9iUR0jSRe7klo_MRT_KZX6JeYcGUi3jhe6RRGAicmSKwwkFduDENpkAWVzTW8aykacwPSTC4bZt1SKC6n63DOozc88dwbShZEmMCjUNijoJJX
-referral: http://bookcoverdesign.me/?c=adwords5&gclid=CPfxvuGUirICFYQm3godMHEA1Q
+adwords: book cover: http://bookcoverdesign.me/?c=adwords5&gclid=CPfxvuGUirICFYQm3godMHEA1Q
 referral: http://www.facebook.com/ajax/emu/end.php?eid=AQKcRVXDdcpjw2owCGL_sEGOeOaufHqx0Rf3EeC22oP57DqwpbBlVkPZLoIKvvXBoHk43PsxrKPgJxQMYsxcjh2a0YNNEjSQHfgPa28UhW4zoWrshwagFA7PPB4LMPYXz35yDpI7zWXWC57z4f46jijdWiGh-LHD-UAnddGu6N5V1blQshaJ_fEcSktXvShDZVSEl_NA2BKiixN_C7gp_5gPcu1rKWd2fWHl4ZMP87a07wiwDCXkr9z0fMG8cvGvg8qVVMxn5ElvhJCovFOXLQSCPuJrLdfP5uXcFLDjXzxEHZHwl6CbF1k3aEAmWy4VgJwEmu5ozMN2MqJoC6Yp6RR-CrktxqXPtF2eFy1zf8_ON7_In7L9N7HCo0Iur6OtX7T2rqVjtY41rYUoefRLFL2eDpP8Rvq9EtVg2HEAqvU-xAoUgyVVAE9Ap9_VdSPMfqKrOlqe06nsHyvoDU5
 google: image search: http://www.google.com.ph/imgres?q=example+of+social&hl=fil&sa=X&biw=766&bih=539&tbm=isch&prmd=imvns&tbnid=gczsizuBLQR6wM:&imgrefurl=https://www.hiretheworld.com/design-contests/ontario_social-network_logo/&imgurl=https://s3.amazonaws.com/htw/dt-contest-entries/thumbs/41501/canada-small-business-online-services-social-network-marketing-logo-design.png&w=350&h=350&ei=j9Y8UPzHAcr3rQeljoEw&zoom=1&iact=rc&dur=591&sig=110099078034016359116&page=10&tbnh=168&tbnw=225&start=80&ndsp=9&ved=1t:429,r:4,s:80,i:358&tx=79&
 google: image search: http://www.google.com/imgres?start=205&num=10&um=1&hl=en&biw=1920&bih=971&tbm=isch&tbnid=DY48bEJAAMtyaM:&imgrefurl=https://www.hiretheworld.com/design-contests/canada_mining_logo/&imgurl=https://s3.amazonaws.com/htw/dt-contest-entries/thumbs/40584/united-states-education-mining-contractor-manufacturing-construction-logo-design.png&w=350&h=350&ei=AZg8UJrhEIicjALRxICACw&zoom=1&iact=hc&vpx=1354&vpy=268&dur=1941&hovh=225&hovw=225&tx=108&ty=126&sig=102320731376934209622&sqi=2&page=5&tbnh=146&tbnw=146&ndsp=52&ved
@@ -600,7 +600,7 @@ direct
 google: organic search: https://www.google.ca/url?sa=t&rct=j&q=&esrc=s&source=web&cd=1&ved=0CB8QFjAA&url=https%3A%2F%2Fwww.hiretheworld.com%2F&ei=C_k8UOSZN-WN6AG39IG4DQ&usg=AFQjCNEvuqz4Ce2gfH2Zbe9OBpQatTwepg
 google: adwords: http://www.google.co.uk/aclk?sa=l&ai=CDNP1OnQ9UJfaDoGf8APYg4DQBOmxkMICkZrJ5kDW_u4EEAggtlQoCFDfrLrcAWC7hr-D0AqgAen4l-kDyAEBqQJxyKVksfqwPqoEIU_Qaxr1JlevowtSNXpyIPgU8g0dnc_0yKdaGd-7bt1c34AFkE4&num=11&sig=AOD64_2ZymqXJIZIKp19HlSfy3ttWt89FA&ved=0CKwBENEM&adurl=https://www.hiretheworld.com/how-it-works/contests-employers/%3Fc%3Dadwords3&rct=j&q=logo+design+cheap
 referral: http://www.facebook.com/ajax/emu/end.php?eid=AQLlDWRM9uy5ydn7fiZipwBEA1ZjRC0KVZ0aEs_n2cSyYv_WvblER72Na2R-n_XNI_oAwlw1BJeSaoqYCOZvWOrB3qAtF9ShRIkuVgHm0zFHU2rr8swfZt248rNAY4Mrmla-q1pJOZrpr3SrW2ElAQgpfdD0jcBuZz0pwcVdKnFOV8B-20ekr09hdwmWAbF1Kqnqj0aSN-rfx1kLLbPw_XX0QnGActs-js5fKOEWXyUnISwNTSwQKYCHPEk757axV53kzIWKUerzl9wGKKr28_pGYCc_ZtdWXLcLE1Yj8sS9NBDfw8KXxuv4rGxQ5RvTPEcmsThtwmqbKpK4DjPYcORc4z_uF1XC9V1gTRZcb4enXY5prOfdpFnhwCZ2k853oY8oIbzDQXK6gD7ZmS74Z-KlXhHg8YmP4Y_dFHjFz-Az-Xgnzmwu-MBVlOBtOPYyIhQwe1GPcyNTv0p7aiN
-referral: http://bookcoverdesign.me/?c=adwords5&gclid=CPW83uCNi7ICFUJo4AodxnAApg
+adwords: book cover: http://bookcoverdesign.me/?c=adwords5&gclid=CPW83uCNi7ICFUJo4AodxnAApg
 direct
 direct
 google: image search: http://www.google.co.in/imgres?q=home+decor+logo+design&num=10&hl=en&biw=1280&bih=917&tbm=isch&tbnid=hI4CYg9rU-fbYM:&imgrefurl=https://www.hiretheworld.com/logo-design/contests/unique-logo-design-wanted-for-crossfit-wildlife/1254/&docid=xbLLfN2Jqkt4DM&imgurl=https://s3.amazonaws.com/htw/dt-contest-entries/thumbs/17706/canada-home-decor-renovations-logo-design.jpg&w=350&h=350&ei=CWk3UIv1OsaIrAeHkYDYBA&zoom=1&iact=hc&vpx=1014&vpy=536&dur=1911&hovh=225&hovw=225&tx=108&ty=85&sig=115416862329943611345&page=3&tbn
@@ -658,7 +658,7 @@ direct
 direct: https://www.facebook.com/l.php?u=https%3A%2F%2Fwww.hiretheworld.com%2Flogo-design%2Fcontests%2Fnew-logo-design-needed-for-company-advanced-lighting-systems-inc%2F2016%2F%3Fdesid%3D11577&h=HAQFVDwF1
 search: http://uk.ask.com/web?qsrc=1&o=10000995&l=sem&q=logos+maker&dm=all
 google: image search: http://www.google.co.in/imgres?hl=en&biw=1366&bih=634&tbm=isch&tbnid=9-2-vYM-vPJ3nM:&imgrefurl=https://www.hiretheworld.com/design-contests/canada_contractor_logo/&imgurl=https://s3.amazonaws.com/htw/dt-contest-entries/thumbs/39764/canada-contractor-home-decor-construction-renovations-logo-design.png&w=350&h=350&ei=2Fs8UO-BH8W8rAeFq4DoDA&zoom=1&iact=hc&vpx=536&vpy=136&dur=545&hovh=225&hovw=225&tx=80&ty=49&sig=102593675429292761064&page=1&tbnh=139&tbnw=151&start=0&ndsp=19&ved=1t:429,r:2,s:0,i:76
-referral: http://bookcoverdesign.me/?c=adwords5&gclid=CJ-P6MqSjbICFfBUpgod6i4Alw
+adwords: book cover: http://bookcoverdesign.me/?c=adwords5&gclid=CJ-P6MqSjbICFfBUpgod6i4Alw
 google: image search: http://www.google.co.in/imgres?hl=en&biw=1366&bih=589&tbm=isch&tbnid=dIwZZjey2eSCvM:&imgrefurl=https://www.hiretheworld.com/packaging-design/contests/logo-and-packaging-design/583/&imgurl=https://s3.amazonaws.com/htw/dt-contest-entries/thumbs/33620/united-states-health-food-packaging-design.png&w=350&h=350&ei=QsA8UOPdCIynrAft7IHQCw&zoom=1
 google: image search: http://www.google.com/imgres?um=1&hl=en&client=firefox-a&rls=org.mozilla:en-US:official&biw=1366&bih=624&tbm=isch&tbnid=svcpJOeB812ODM:&imgrefurl=https://www.hiretheworld.com/logo-design/contests/logo-design-needed-for-exciting-new-company-jlb-ranch-kansas/1864/all/4/&imgurl=https://s3.amazonaws.com/htw/dt-contest-entries/thumbs/17946/canada-real-estate-construction-logo-design.jpg&w=350&h=350&ei=0Pg9UKWPN5CqrAeWm4CACw&zoom=1&iact=hc&vpx=681&vpy=146&dur=2359&hovh=225&hovw=225&tx=79&ty=111&sig=11508947668038
 direct
@@ -728,7 +728,7 @@ google: image search: http://www.google.co.nz/imgres?start=152&hl=en&safe=off&sa
 direct
 google: organic search: https://www.google.ca/url?sa=t&rct=j&q=&esrc=s&source=web&cd=1&ved=0CCEQFjAA&url=https%3A%2F%2Fwww.hiretheworld.com%2F&ei=7F49UOb_AebpigLxgoGgAQ&usg=AFQjCNEvuqz4Ce2gfH2Zbe9OBpQatTwepg
 google: organic search: http://www.google.com/uds/afs?q=how%20to%20make%20the%20cover%20of%20a%20book%20&client=avg-visionize&channel=browser_ff%2Cos_win7%2Csap_nt%2Csap_nt_browser_ff%2CAVG%2Cds_avg%2CAVG_GB%2C11_1_0%2C11_1_0_GB%2Cno_ssl%2Cno_ssl_GB&hl=en&adsafe=high&oe=utf8&ie=utf8&r=m&adpage=1&adrep=2&fexp=21404%2C38724&format=p3%7Cn3&ad=n3a3&nocache=1345805018072&num=0&output=uds_ads_only&v=3&adlh=on&adext=as1%2Csr1&lines=3&rurl=http%3A%2F%2Fisearch.avg.com%2Fsearch%3Fq%3Dhow%2Bto%2Bmake%2Bthe%2Bcover%2Bof%2Ba%2Bbook%2B%26sap%3
-referral: http://bookcoverdesign.me/?c=adwords5&gclid=CIvbguGHi7ICFQMNfAod6FEA_w
+adwords: book cover: http://bookcoverdesign.me/?c=adwords5&gclid=CIvbguGHi7ICFQMNfAod6FEA_w
 direct
 referral: http://www.quora.com/Publishing/Who-do-publishers-go-to-for-book-cover-jacket-designs
 referral: http://www.quora.com/Selenium-testing-framework/Is-Selenium-the-only-viable-open-source-tool-for-automated-tests
@@ -753,7 +753,7 @@ google: image search: http://www.google.co.in/imgres?start=141&num=10&hl=en&biw=
 google: organic search: https://www.google.com/url?sa=t&rct=j&q=&esrc=s&source=web&cd=2&cad=rja&ved=0CCoQFjAB&url=https%3A%2F%2Fwww.hiretheworld.com%2Fbook-cover-design%2F&ei=vZM3UKqZN7O5yQGHnoDoAg&usg=AFQjCNERja150r3JOC2oDxnXm4x0QkiV1g
 google: organic search: http://www.google.com/url?sa=t&rct=j&q=tyra%20buburuz&source=web&cd=1&ved=0CB8QFjAA&url=https%3A%2F%2Fwww.hiretheworld.com%2Fprofile%2Furp2012%2F&ei=vV09UNOfLrKEygGc8YDoBg&usg=AFQjCNHltO6531-vqJZSHqS2yB_w1El46w
 google: image search: http://www.google.de/imgres?q=vouchers+site+logo&start=151&um=1&hl=pl&biw=1366&bih=605&tbm=isch&tbnid=s8GS3qMVssYxzM:&imgrefurl=https://www.hiretheworld.com/design-contests/canada_marketing_logo/&docid=nHvgzMBGVxDq4M&imgurl=https://s3.amazonaws.com/htw/dt-contest-entries/thumbs/19625/canada-marketing-social-work-advertising-logo-design.jpg&w=350&h=350&ei=cFw3UKfICOT44QT7y4CgAQ&zoom=1&iact=hc&vpx=868&vpy=241&dur=2391&hovh=225&hovw=225&tx=122&ty=134&sig=101508683042505122683&page=7&tbnh=146&tbnw=146&ndsp=27&v
-referral: http://bookcoverdesign.me/?c=adwords5&gclid=CLH4r4aNi7ICFahaMgodTG8AmQ
+adwords: book cover: http://bookcoverdesign.me/?c=adwords5&gclid=CLH4r4aNi7ICFahaMgodTG8AmQ
 google: organic search: http://www.google.co.kr/url?sa=t&rct=j&q=&esrc=s&source=web&cd=6&ved=0CD0QmAEwBQ&url=http%3A%2F%2Fwww.hiretheworld.com%2Fblog%2Ftech-blog%2Fcodeigniter-session-race-conditions&ei=GRk3UM_lK-mhigequ4CwBQ&usg=AFQjCNFfuyCQ56F5UEWGA2Hy_iMTEGSr_A&sig2=W4RrcmAHJ3_e1M3Reyw3Vg&cad=rjt
 google: image search: http://www.google.ro/imgres?hl=en&sa=X&biw=1680&bih=987&tbm=isch&prmd=imvns&tbnid=uGSUU-HKvrxyQM:&imgrefurl=https://www.hiretheworld.com/design-contests/british-columbia_beauty_logo/&imgurl=https://s3.amazonaws.com/htw/dt-contest-entries/thumbs/41922/canada-health-retail-beauty-logo-design.png&w=350&h=350&ei=QOs8UJj6AomChQebx4DIBw&zoom=1&iact=hc&vpx=348&vpy=483&dur=3475&hovh=225&hovw=225&tx=137&ty=136&sig=106427719357181476765&page=2&tbnh=152&tbnw=152&start=36&ndsp=44&ved=1t:429,r:37,s:36,i:303
 referral: http://bookcoverdesign.me/?adwords5&gclid=CIz_7PfBgLICFYcNfAodt04AeQ
@@ -779,7 +779,7 @@ direct: https://www.hiretheworld.com/
 direct
 google: organic search: https://www.google.nl/url?sa=t&rct=j&q=&esrc=s&source=web&cd=2&cad=rja&ved=0CCYQFjAB&url=https%3A%2F%2Fwww.hiretheworld.com%2Fwebsites-it-and-software%2Fprojects%2Fwordpress-buddypress-qr-code-generator%2Fview%2F3017%2F&ei=BvM8UIjNAsn80QXI-oDIBA&usg=AFQjCNHzK2Z9jlqPahfF8z3UbU9i72JehA
 direct
-referral: http://bookcoverdesign.me/?c=adwords5&gclid=CPnKhbujirICFRBTpgodClEAZQ
+adwords: book cover: http://bookcoverdesign.me/?c=adwords5&gclid=CPnKhbujirICFRBTpgodClEAZQ
 google: image search: http://www.google.ie/imgres?um=1&hl=en&biw=1279&bih=702&tbm=isch&tbnid=0djQxjML7ZPehM:&imgrefurl=https://www.hiretheworld.com/design-contests/daily-deal_logo/&docid=ZGUO4jLF0sSLhM&imgurl=https://s3.amazonaws.com/htw/dt-contest-entries/thumbs/33149/canada-daily-deal-online-services-retail-logo-design.png&w=350&h=350&ei=-Fk3UJmrLpGFhQeQroHgDg&zoom=1&iact=hc&vpx=199&vpy=296&dur=4722&hovh=225&hovw=225&tx=184&ty=70&sig=108015039684372574356&page=1&tbnh=151&tbnw=183&start=0&ndsp=17&ved=1t:429,r:12,s:0,i:104
 google: organic search: http://www.google.com.pk/url?sa=t&rct=j&q=&esrc=s&source=web&cd=2&ved=0CDIQFjAB&url=http%3A%2F%2Fwww.hiretheworld.com%2Fblog%2Ftech-blog%2Fimporting-contacts-with-cloudsponge-in-codeigniter&ei=cxo3UNf1JrHT4QSOiID4CA&usg=AFQjCNEoRnL1v2G-XWh-Z03aShJOe_FWHw&sig2=jgF9EESF-_JNP523_-OGMA&cad=rja
 referral: https://apps.facebook.com/ajax/emu/end.php?eid=AQLog5-dd9gp82e4QQPMgvtVySmUjWhmdbdCKq26DBXywq7_K4XgrjzqVi_ldFgQqQ6Us9TdAmtdOsFAAu-WsEEk1LO-R3fSKwEgxjOSUmQ1oPk-dZ-7Lzs9G4BssXmZWgpBDlOONDdhsAnv62IU8uuP2YjgnwF9v_i5Q_CEdyGAMao1QBiDIrxo1vGlMCGAxnX8q3keUIOPrK8456QjvYs5MTjUskCfNQ74SBqCLCUXKrZ-vfraGfazwAfTOCj5XCPgpzHLIxLchzdNRfCw5YFHvqvP-VwDZ2ZGcLfadX5w-aZ3bR5CYlkPry_MtyN95OdTSnszSH9fQgPHvQIRXFFcp47Bp3UHImhcS1pWW5Hbxx8R9goQID41V-0J_Qjx_yIm4kGPfbSRHaHLpz1GVEMarFe7gDnSwHdN4B_2-0hx8cRfJmxEJ2CX81QFijX2jOH_jS_IBA7OawHub
@@ -1017,7 +1017,7 @@ google: image search: http://www.google.com.vn/imgres?start=599&num=10&hl=vi&biw
 direct
 email referral: http://by167w.bay167.mail.live.com/mail/InboxLight.aspx?n=407012182
 google: image search: http://www.google.com/imgres?q=fashion+logo&start=231&um=1&hl=en&biw=1366&bih=634&tbm=isch&tbnid=Iaeo_ZNCMo4plM:&imgrefurl=https://www.hiretheworld.com/design-contests/canada_fashion_logo/&imgurl=https://s3.amazonaws.com/htw/dt-contest-entries/thumbs/14167/canada-clothing-fashion-women-logo-design.jpg&w=350&h=350&ei=zbM9UPPPJoyurAf6oYHwCA&zoom=1&iact=rc&dur=210&sig=114655515397588867094&page=10&tbnh=137&tbnw=137&ndsp=26&ved=1t:429,r:1,s:231,i:255&tx=72&ty=87
-referral: http://bookcoverdesign.me/?c=adwords5&gclid=CMLvvLSni7ICFYcNfAodgXMAow
+adwords: book cover: http://bookcoverdesign.me/?c=adwords5&gclid=CMLvvLSni7ICFYcNfAodgXMAow
 direct
 google: image search: http://www.google.com/imgres?q=origami+logo&start=401&um=1&hl=is&client=safari&sa=X&rls=en&biw=1394&bih=807&tbm=isch&tbnid=w6bLUx1VEw8HrM:&imgrefurl=https://www.hiretheworld.com/logo-design/contests/the-falls-golf-club-logo-design/eric-white/entry/51463/&imgurl=https://s3.amazonaws.com/htw/dt-contest-entries/51463/canada-sports-recreation-logo-design.png&w=1199&h=749&ei=D9Y9UJOTN8jZtAbZsYCgBg&zoom=1&iact=hc&vpx=390&vpy=32&dur=3702&hovh=177&hovw=284&tx=162&ty=106&sig=102643177847876316981&page=14&tbnh=139&tb
 google: organic search: http://www.google.com/url?sa=t&rct=j&q=productivity%20with%20two%20people%20in%20one%20office&source=web&cd=2&ved=0CCYQFjAB&url=http%3A%2F%2Fwww.hiretheworld.com%2Fblog%2Femployers%2Fbusiness-news%2F7-ways-to-improve-productivity-in-your-current-office&ei=x5E9UN6zBIis2gWhtoDoDg&usg=AFQjCNEObBXfLgQYxy8lVV7r2OwbACi4Iw
@@ -1030,7 +1030,7 @@ referral: http://www.facebook.com/
 referral: http://apps.facebook.com/ajax/emu/end.php?eid=AQIzXqB38kQgDTxPHZ7qOeJ4goMhWnc8vNayIMGzrRG5th6RT9ITEvIXknsPXlBLgA-fbI_qoVss4-w0nPLKGpVUxpKhFmf4s6r8RmfzagWAxtMs9zwwGIQ6yXlj7nqgMVf-oSmp97ZAreEYACDSFGqqiHCtgG9NMHL0fMeDTshX2AeuUNrHTbr1WBaMSKJMpssV9IWLtAangUmeBNV2OL1bnI6axciZW6_osVMvrWmSsrGxGeM5c71XcTIAi0DfGwZWqSE3YWGH5dufhdVV9GEWj0W_mbX8hkYQ1ccWLKC-7BZuaXxBlmJd0Dqtxcukz9FKYhVQGySVCykQa6Rj1ixNAjrLGAG3Wd5iZAhUO2o4RzlxAnessIDraqZYHTRxM_MLH9U3FIXQIwgEMTZZc4-7NK19ZHJF7lfCET9VP4QC4iMuWEbRhGyGhCXtxoU8VAmXM6Z34ZYun5eCuo
 google: organic search: http://www.google.com/search
 google: image search: http://www.google.com.mx/imgres?q=canadian+energy+company+logo+s&um=1&hl=es&tbm=isch&tbnid=bCiSlnO64wBvBM:&imgrefurl=https://www.hiretheworld.com/logo-design/contests/fun-logo-design-for-spacelyte/1929/all/2/&docid=45GWYhhvrl7CwM&imgurl=https://s3.amazonaws.com/htw/dt-contest-entries/thumbs/26227/canada-energy-contractor-renovations-logo-design.png&w=350&h=350&ei=VwI4UI-AA8Ki2wXPnYHQBQ&zoom=1&biw=1024&bih=389
-referral: http://bookcoverdesign.me/?c=adwords5&gclid=CLPV6MWxjLICFcYKfAod8FAAGg
+adwords: book cover: http://bookcoverdesign.me/?c=adwords5&gclid=CLPV6MWxjLICFcYKfAod8FAAGg
 referral: http://www.quora.com/What-are-some-crowdsourcing-services-similar-to-Amazon-Mechanical-Turk
 google: organic search: http://www.google.com/url?sa=t&rct=j&q=buddypress+qr+code&source=web&cd=6&ved=0CEMQFjAF&url=https%3A%2F%2Fwww.hiretheworld.com%2Fwebsites-it-and-software%2Fprojects%2Fwordpress-buddypress-qr-code-generator%2Fview%2F3017%2F&ei=HpA9UP_HEsaZyQGP-YCoCg&usg=AFQjCNHzK2Z9jlqPahfF8z3UbU9i72JehA
 google: image search: http://www.google.co.in/imgres?q=classic+graphic+design&start=350&num=10&hl=en&sa=X&biw=1600&bih=756&tbs=isz:l&tbm=isch&tbnid=a2hk6mkUEkl13M:&imgrefurl=https://www.hiretheworld.com/logo-design/contests/logo-design-needed-for-exciting-new-company-bombshell-beauty/johnlouie04/entry/46208/&docid=PTEQt-2w8aEwlM&imgurl=https://s3.amazonaws.com/htw/dt-contest-entries/b892bd7c6e4c9fd2b1d4a10b794307a3.png&w=1280&h=853&ei=wGo4UM_1LcSxrAe1rYHwBA&zoom=1&iact=hc&vpx=643&vpy=462&dur=3973&hovh=183&hovw=275&tx=129&ty=71&s
@@ -1166,7 +1166,7 @@ google: organic search: http://www.google.co.uk/url?sa=t&rct=j&q=hire%20the%20wo
 direct
 google: organic search: http://www.google.com.tw/url?sa=t&rct=j&q=tile+tool+Importer&source=web&cd=15&ved=0CGsQFjAEOAo&url=https%3A%2F%2Fwww.hiretheworld.com%2Fdesign-contests%2Fcanada_import-and-export_web-page%2F&ei=Dnk9UJafEOTEmAXLjIHADA&usg=AFQjCNGY5nmb2x4QKM50Xo1sw9Murvg-ug
 email referral: https://www.facebook.com/dialog/oauth?client_id=212001708841924&redirect_uri=https%3A%2F%2Fwww.hiretheworld.com%2Fusers%2FaddFacebook%2F&state=4bbbe7a2a63cc77e695572fbbf6610f9&scope=email
-referral: http://bookcoverdesign.me/?c=adwords5&gclid=CLeWucrLjLICFUXKtAod53cAZw
+adwords: book cover: http://bookcoverdesign.me/?c=adwords5&gclid=CLeWucrLjLICFUXKtAod53cAZw
 referral: http://accounts.usertesting.com/popups/PreviewJobNew.aspx?id=a1sltoBDgn0%3d
 direct
 google: image search: http://www.google.com.mx/imgres?q=oaxaca+clothing&start=766&um=1&hl=es&client=safari&rls=en&biw=1190&bih=626&tbm=isch&tbnid=vj9M5NoxPn0XlM:&imgrefurl=https://www.hiretheworld.com/design-contests/retail_logo/&docid=H18kYB-MjZqoKM&imgurl=https://s3.amazonaws.com/htw/dt-contest-entries/thumbs/3744/united-states-retail-clothing-fashion-women-logo-design.jpg&w=350&h=350&ei=eKs3UNvDDpTFqQGvkIHYAQ&zoom=1&iact=hc&vpx=637&vpy=275&dur=1700&hovh=225&hovw=225&tx=143&ty=162&sig=104096670964471604295&page=32&tbnh=132&tbn
@@ -2168,7 +2168,7 @@ google: organic search: http://www.google.com/url?sa=t&rct=j&q=real%20estate%20b
 google: organic search: http://www.google.co.uk/url?sa=t&rct=j&q=netherlands%20retailer%20logo&source=web&cd=1&ved=0CCMQFjAA&url=https%3A%2F%2Fwww.hiretheworld.com%2Fdesign-contests%2Fnetherlands_retail_logo%2F&ei=00E-UIrVAebP0QWi-IHICQ&usg=AFQjCNFUEfblxECCV-AUC4qbddoouyl_9Q
 google: organic search: http://www.google.ie/url?sa=t&rct=j&q=&esrc=s&source=web&cd=1&sqi=2&ved=0CB4QFjAA&url=http%3A%2F%2Fwww.hiretheworld.com%2Fblog%2Femployers%2Fbusiness-news%2Fentrepreneurship-top-280-books-of-all-time&ei=gHg-UNihDsjOhAfQg4AQ&usg=AFQjCNFNuGSzyUFkAF4KCd__CwDyK1SBLw&sig2=4HsUilRdoHpgOUn52Fh_8g
 google: image search: http://www.google.com.do/imgres?um=1&hl=es&biw=1366&bih=624&tbm=isch&tbnid=D2XqHPxEBZ0doM:&imgrefurl=https://www.hiretheworld.com/design-contests/united-states_food_packaging/&imgurl=https://s3.amazonaws.com/htw/dt-contest-entries/thumbs/903/canada-music-restaurant-food-nightclub-logo-design.png&w=350&h=350&ei=A0E-UOKXKoSh6gGFj4D4Dg&zoom=1&iact=hc&vpx=722&vpy=274&dur=13103&hovh=225&hovw=225&tx=57&ty=126&sig=115909488381382969919&page=4&tbnh=133&tbnw=133&start=70&ndsp=26&ved=1t:429,r:3,s:70,i:301
-referral: http://bookcoverdesign.me/?c=adwords5&gclid=CO7npsXcjbICFUYUKgodoB8AAA
+adwords: book cover: http://bookcoverdesign.me/?c=adwords5&gclid=CO7npsXcjbICFUYUKgodoB8AAA
 google: organic search: http://www.google.lk/url?sa=t&rct=j&q=worldsbest%20adobe%20illustrator%20designs&source=web&cd=1&sqi=2&ved=0CCIQFjAA&url=https%3A%2F%2Fwww.hiretheworld.com%2Fskill%2Fadobe-illustrator%2F&ei=hUc-UPPmLIrqrQeu6IDwAg&usg=AFQjCNHdbG4RsejIQNLxRIceitjiPXFlfQ
 google: organic search: http://www.google.co.th/url?sa=t&rct=j&q=electronic%20logo%20name%20design&source=web&cd=8&ved=0CGAQFjAH&url=https%3A%2F%2Fwww.hiretheworld.com%2Fdesign-contests%2Fcanada_electronics_logo%2F&ei=OEU-ULaDIsrQrQfV1YGYBg&usg=AFQjCNFrgsdotsxK8zNE9R6w9R1SRpvt8A&cad=rja
 google: organic search: http://www.google.com.ph/search?q=hiretheworld&rlz=1C1CHLW_tlPH497PH497&aq=0&oq=hirethew&sugexp=chrome,mod=14&sourceid=chrome&ie=UTF-8
@@ -2365,7 +2365,7 @@ google: image search: http://www.google.co.in/imgres?start=301&um=1&hl=en&sa=N&b
 referral: http://bookcoverdesign.me/?c=fb3e
 google: organic search: http://www.google.com.pk/url?sa=t&rct=j&q=&esrc=s&source=web&cd=1&ved=0CB4QFjAA&url=http%3A%2F%2Fwww.hiretheworld.com%2Fblog%2Femployers%2Fbusiness-news%2F10-creative-tasks-worth-outsourcing&ei=gs8-UO7TI4iw0AWp24HgDg&usg=AFQjCNE3Pb2JOYbr0uHj-HGr4kmj-Hytdw
 google: adwords: http://www.google.com/aclk?sa=l&ai=C24ZCgXo8ULTCI4avwgO074CwAamz38MC6ZPXo0Hgzv4ICAMQAVDa0MKI______8BYPHVg4a8H6AB6fiX6QPIAQGpAtDp01Sp7LA-qgQjT9D1SCQueg-8O93eA5CuPE49ArOzEl-FbZAsQY9Gu1uPybo&sig=AOD64_1Gqo9VoD2UZJ3oAyOggo2p9-8lBA&ved=0CDwQ0Qw&adurl=http://Bookcoverdesign.me/%3Fc%3Dadwords5&rct=j&q=Computer%20software%20training%20books%20design
-referral: http://bookcoverdesign.me/?c=adwords5&gclid=COHL_K3tibICFYF2cAodOCUAXQ
+adwords: book cover: http://bookcoverdesign.me/?c=adwords5&gclid=COHL_K3tibICFYF2cAodOCUAXQ
 google: image search: http://www.google.ae/imgres?q=project+page+design&hl=en&biw=1920&bih=880&tbm=isch&tbnid=5uFIeUrybTGIWM:&imgrefurl=https://www.hiretheworld.com/design-contests/united-states_vehicle_web-page/&imgurl=https://s3.amazonaws.com/htw/dt-contest-entries/thumbs/20197/united-states-vehicle-website-web-page-design.jpg&w=350&h=350&ei=wno8UOChDYuChQeL1YDgCQ&zoom=1&iact=hc&vpx=905&vpy=102&dur=2413&hovh=225&hovw=225&tx=96&ty=162&sig=105124918528369384926&page=2&tbnh=131&tbnw=140&start=53&ndsp=65&ved=1t:429,r:16,s:53,i:283
 google: image search: http://www.google.co.in/imgres?imgurl=https://s3.amazonaws.com/htw/dt-contest-entries/thumbs/045f8cd376cab34d3304cfac9f431a4c.png&imgrefurl=https://www.hiretheworld.com/web-page-design/contests/car-valuation-web-page-design/1560/&usg=__r5nfrLkJb2FTvSgXz11MTozmONQ=&h=350&w=350&sz=52&hl=en&start=82&zoom=1&tbnid=KR7MgF7RO62B4M:&tbnh=120&tbnw=120&ei=0no8UMebKu2aiAf44oCgCg&prev=/search%3Fq%3Dworld%2527s%2Bbest%2Bwebsites%2Bdesign%26start%3D80%26hl%3Den%26sa%3DN%26biw%3D1366%26bih%3D677%26tbm%3Disch%26prmd%3Dimvn
 google: adwords: http://www.google.com.au/aclk?sa=l&ai=CWwhyZX48UMXmNsWVmQWbioHwCamz38MC2ZXXo0HS09YKCAAQAyCFiN8GKANQ2tDCiP______AWCl-IiAjAGgAen4l-kDyAEBqQJJMsEP2e6wPqoEIU_QttTiDY4Q86-39fpVgCIJShuyVTTT1SKwunPwAHBWLoAFkE4&sig=AOD64_3ODzeQn9Ti3H-Uqk014FdkvWzHFg&ved=0CCsQ0Qw&adurl=http://Bookcoverdesign.me/%3Fc%3Dadwords5&rct=j&q=book%20cover%20design&cad=rja
@@ -2583,7 +2583,7 @@ search: http://www.ask.com/web?l=sem&ifr=1&qsrc=999&q=logos&siteid=13753&o=13753
 google: image search: http://www.google.co.uk/imgres?q=mining+news+logo+design&start=0&um=1&hl=en&newwindow=1&tbm=isch&tbnid=UfKD2EO_wOlQfM:&imgrefurl=https://www.hiretheworld.com/graphic-design/examples/all/&imgurl=https://s3.amazonaws.com/htw/dt-contest-entries/thumbs/43891/canada-mining-finance-logo-design.png&w=350&h=350&ei=c-A9UJ6oOuGliQKYk4GgCA&zoom=1&iact=hc&vpx=334&vpy=213&dur=425&hovh=225&hovw=225&tx=127&ty=125&sig=106373947090181893479&page=1&tbnh=134&tbnw=134&ndsp=48&ved=1t:429,r:21,s:0,i:9&biw=1920&bih=920
 email referral: http://36ohk6dgmcd1n-c.c.yom.mail.yahoo.net/om/api/1.0/openmail.app.invoke/36ohk6dgmcd1n/11/1.0.35/us/en-US/view.html/0
 google: organic search: http://www.google.com.au/url?sa=t&rct=j&q=embarrassing%20errors%20editors&source=web&cd=2&cad=rja&ved=0CCgQFjAB&url=http%3A%2F%2Fwww.hiretheworld.com%2Fblog%2Femployers%2Fbusiness-news%2Fthree-embarrassing-mistakes-to-edit-away&ei=L6U9UN0jzZSIB-PUgNAD&usg=AFQjCNFmiBsGzru7dwyk6-ef3njW7WLk5g
-referral: http://bookcoverdesign.me/?c=adwords5&gclid=CLaStPbXi7ICFcoumAodPicAkw
+adwords: book cover: http://bookcoverdesign.me/?c=adwords5&gclid=CLaStPbXi7ICFcoumAodPicAkw
 direct
 google: image search: http://www.google.com.au/imgres?q=corporate+logo+design+examples&start=0&hl=en&client=safari&sa=X&rls=en&biw=2560&bih=1254&tbm=isch&prmd=imvns&tbnid=vbdbXjg08igt9M:&imgrefurl=https://www.hiretheworld.com/design-contests/british-columbia_corporate_logo/&imgurl=https://s3.amazonaws.com/htw/dt-contest-entries/thumbs/42501/canada-mining-finance-corporate-business-logo-design.png&w=350&h=350&ei=EZ89UNmUOZGgiQf9y4HQDw&zoom=1&iact=hc&vpx=316&vpy=801&dur=1447&hovh=225&hovw=225&tx=131&ty=100&sig=10894341849096992986
 google: organic search: https://www.google.com/url?sa=t&rct=j&q=&esrc=s&source=web&cd=19&ved=0CFIQFjAIOAo&url=https%3A%2F%2Fwww.hiretheworld.com%2Fdesigntourney%2Fprojects%2Fnew%2F&ei=Hp03UKOiIaXk4QT8mIGgDg&usg=AFQjCNEDmjmQcIGCVLkRmiE9UnyLEU8C9A&sig2=yvCy8UnNGpzV9sR_wMaHMg&cad=rja
@@ -2720,7 +2720,7 @@ direct
 google: organic search: http://www.google.ca/search?q=hire+the+world&sugexp=chrome,mod=5&sourceid=chrome&ie=UTF-8
 google: organic search: http://www.google.com/url?sa=t&rct=j&q=logo%20design%20contest%20mexico&source=web&cd=3&ved=0CFkQFjAC&url=https%3A%2F%2Fwww.hiretheworld.com%2Flogo-design%2Fcontests%2Flogo-design-needed-for-mexican-handcrafts-website-viva-oaxaca-folk-art%2F1413%2F&ei=u8M3UIDQKYLd6wGOwoHgDg&usg=AFQjCNGGlRukVbMCUA8oqDYn50otvxohIw
 email referral: https://mail.google.com/mail/?ui=2&view=js&name=main,tlist&ver=GV_LJNMngw4.en.&am=!KcwtaCMVTONBBO16zY7kYaGgJ_iXdZsUhIAdxxdW_pHI8mCfiPXCtL3x-aodUjxRzxJ782A
-referral: http://bookcoverdesign.me/?c=adwords5&gclid=CM--nLvfjLICFWdxQgodiVQAKg
+adwords: book cover: http://bookcoverdesign.me/?c=adwords5&gclid=CM--nLvfjLICFWdxQgodiVQAKg
 direct: http://www.hiretheworld.com/blog/tech-blog/importing-contacts-with-cloudsponge-in-codeigniter
 direct
 referral: https://www.facebook.com/ajax/emu/end.php?eid=AQJYs4J2xCHm8UqKo-NKTw_g1RktT2pKgO_BR31UzTeErOATWN_ucsqYNi2YDT8lNrslooY5XSEWnPEQ3mkJE3kk65T50jiwm8NLkUPr2BOXupq8yVKdBxSKBKes6v2MeNeD_Gr2wx_Y2N0WhII5eH6O6XF2F974VERc0RP6nnYyGQlGBg3ReIoqIOQ3XLUIOyu1VdznDWppufebma8v-XQdzbw4xbT2stJ0aVnNSxTV2eV-HptW-PG7tWaj05Jz2HzLYMqJ8BDDPxx1J7O1sBCbrQUQg4hLLTkJsodY6LJjfK4K4VwA3jE3ozWH4aEYt-rFuB0imevybBnTIs9XZGMypPVbD2B--PI1dtUaIb5VgTEQ_8nct_INi8qFBfyY553ZoAGFMNZfE5VDylBrTYrrcCJifYlgBdb5fZo3meQvjcFObAfn9XtNGmL2M6577Z2wPXH_8UirlSZbA5
@@ -3111,7 +3111,7 @@ google: image search: http://www.google.com/imgres?start=189&um=1&hl=en&safe=off
 google: organic search: https://www.google.com/url?sa=t&rct=j&q=&esrc=s&source=web&cd=5&cad=rja&ved=0CD4QFjAE&url=https%3A%2F%2Fwww.hiretheworld.com%2Fskill%2Fpage-formatting-and-layout%2F&ei=5a02UIz2EaLM0AWS_4CAAg&usg=AFQjCNGOAmNxMOaoQe8T6mjKvAyxL5xesw&sig2=8sBAjyAiCfy_aHSZege0Xw
 google: image search: http://www.google.com.ar/imgres?start=148&um=1&hl=es&safe=off&client=firefox-a&sa=N&rls=org.mozilla:es-ES:official&biw=1440&bih=735&tbm=isch&tbnid=GjMh52-Z2RGMXM:&imgrefurl=https://www.hiretheworld.com/design-contests/related/1788/2/&imgurl=https://s3.amazonaws.com/htw/dt-contest-entries/thumbs/34775/united-states-media-advertising-corporate-tv-entertainment-production-logo-design.png&w=350&h=350&ei=wBc-UKaID4i26wG3o4GoBg&zoom=1&iact=hc&vpx=624&vpy=378&dur=1922&hovh=225&hovw=225&tx=120&ty=40&sig=11248096706
 google: organic search: http://www.google.no/search?q=logo+designers+for+hire&ie=UTF-8&oe=UTF-8&hl=nb&client=safari
-referral: http://bookcoverdesign.me/?c=adwords5&gclid=CJ7ojLfHjLICFcEc6wodx0cApQ
+adwords: book cover: http://bookcoverdesign.me/?c=adwords5&gclid=CJ7ojLfHjLICFcEc6wodx0cApQ
 referral: http://bookcoverdesign.me/?adwords5&gclid=CKf4uOP3grICFcUPfAod2BEAcg
 google: image search: http://www.google.co.in/imgres?q=jashith+logo&start=115&um=1&hl=en&sa=N&biw=1600&bih=814&tbm=isch&tbnid=YE60em7_HMynBM:&imgrefurl=https://www.hiretheworld.com/logo-design/contests/el-toro-loco/547/all/3/&docid=AzNCGKp7-tkQiM&imgurl=https://s3.amazonaws.com/htw/dt-contest-entries/thumbs/41326.png&w=350&h=350&ei=BAA3UI7SJ8HlrAeS1YDIBA&zoom=1&iact=hc&vpx=1344&vpy=310&dur=710&hovh=224&hovw=224&tx=164&ty=96&sig=103613197032215583830&page=4&tbnh=146&tbnw=126&ndsp=43&ved=1t:429,r:33,s:115,i:234
 google: organic search: https://www.google.co.in/url?sa=t&rct=j&q=&esrc=s&source=web&cd=3&ved=0CC4QFjAC&url=https%3A%2F%2Fwww.hiretheworld.com%2Fprofile%2Fshahbaz-shaikh%2F&ei=L5I4UMaTOMrXrQes8YD4BQ&usg=AFQjCNFewhTnAMaL9TAJEwg0GujpEkrcsA&sig2=F49MAqn5XzUC4Kmy1bKrCA&cad=rjt
@@ -3898,8 +3898,8 @@ google: image search: http://www.google.com/imgres?q=production+logo+design&um=1
 ===================================================
    Total Search:                            1979
    Total Direct:                            954
-   Total Referral:                          776
-   Total Paid:                              182
+   Total Referral:                          759
+   Total Paid:                              199
    Total Other:                             0
    Sub Total:                               3891
 ---------------------------------------------------
