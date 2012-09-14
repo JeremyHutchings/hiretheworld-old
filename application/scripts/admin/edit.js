@@ -45,4 +45,9 @@ $(function()
       $('input#amount_input').val('');
     }
   });
+
+  // For handling refunds in the ledger form
+  $('#refund').click(function(ev) {
+    $('#refund-data').toggle();
+  });
 });

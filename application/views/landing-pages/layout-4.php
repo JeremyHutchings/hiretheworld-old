@@ -161,7 +161,7 @@
       <div class="container">
         <div class="row">
           <div class="span12 testimonials">
-            <h2>Smart Entrepreneurs &amp; Businesses Love Our Contests:</h2>
+            <h2><?= page_text($page_data['page_config'],'testimonials_title', $mode) ?></h2>
             <div class="row">
               <div class="span10 offset1">
                 <div class="row">
@@ -176,7 +176,7 @@
                       <div class="span3">
                         <div class="row">
                           <div class="span3 user">
-                            <p><span class="name"><img src="https://s3.amazonaws.com/htw/avatars/thumbs/d1ba90cdeb71f8572a78b2e5842e2a99.png" />Joyce Smith</span><br/>CEO of <span class="company">J.A Smith Business Solutions</span></p>
+                            <p><span class="name"><img src="https://ddx0up2kmekjw.cloudfront.net/images/new-wrapper/joyce.png" />Joyce Smith</span><br/>CEO of <span class="company">J.A Smith Business Solutions</span></p>
                           </div>
                         </div>
                         <div class="row visible-desktop">

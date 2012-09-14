@@ -1489,7 +1489,7 @@ class Tasks extends CI_Controller {
 
       foreach ($keyword_list as $keyword) {
         $this->db->query('INSERT IGNORE INTO seo_keywords (text, competition, monthly_search, words) VALUES ("'.$keyword['text'].'",'.$keyword['competition'].','.$keyword['monthly_search'].','.$keyword['words'].')');
-        $this->db->where('text', $keyword['text'])->set('fetch_count','fetch_count + 1', false)->set('last_fetched', date('Y-m-d H:i:s'))->update('seo_keywords');
+        $this->db->where('text', $keyword['text'])->set('fetch_count','fetch_count + 1', false)->set('last_fetched', dbtime())->update('seo_keywords');
         $keyword_id = $this->db->select('id')->where('text', $keyword['text'])->get('seo_keywords')->row()->id;
         $this->db->query('INSERT IGNORE INTO seo_parents (keyword_id, parent_id, parent_type, last_generated) VALUES ("'.$keyword_id.'",'.$this->thing->id.', '.$site.', NOW())');
       }
