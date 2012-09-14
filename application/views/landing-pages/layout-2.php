@@ -1,26 +1,27 @@
-<? $ci = &get_instance();
-   if(!empty($page_data['page_config']["contest_ids"]))
-   {
-     $ci->load->helper('project_posting');
-     $contestObject = $ci->load->model_temp('project', true);
-     foreach (explode(",", $page_data['page_config']["contest_ids"]) as $id) 
-     {
-       $contestObject->read(intval($id));
-       $contests[] = $contestObject->id;
-     } 
-   }
-   $niche = '';
-   $project_type = '';
-   $keyword_data['keywords'] = array();
-   if(is_numeric($page_data['page_config']["project_type_id"]))
-   {
-     $type_data = $ci->db->where('id', $page_data['page_config']["project_type_id"])->get('dt_project_types')->row();
-     if(!empty($type_data))
-       $project_type = $type_data->name;
-   }
+<?
+  $ci = &get_instance();
+  if(!empty($page_data['page_config']["contest_ids"]))
+  {
+    $ci->load->helper('project_posting');
+    $contestObject = $ci->load->model_temp('project', true);
+    foreach (explode(",", $page_data['page_config']["contest_ids"]) as $id)
+    {
+      $contestObject->read(intval($id));
+      $contests[] = $contestObject->id;
+    }
+  }
+  $niche = '';
+  $project_type = '';
+  $keyword_data['keywords'] = array();
+  if(is_numeric($page_data['page_config']["project_type_id"]))
+  {
+    $type_data = $ci->db->where('id', $page_data['page_config']["project_type_id"])->get('dt_project_types')->row();
+    if(!empty($type_data))
+      $project_type = $type_data->name;
+  }
 
-   if(is_numeric($page_data['page_config']["niche"]))
-   {
+  if(is_numeric($page_data['page_config']["niche"]))
+  {
     $niche_data = $ci->db->where('id', $page_data['page_config']["niche"])->get('mkt_metadata_niches')->row();
 
     if(!empty($niche_data))
@@ -36,24 +37,24 @@
         $weighting = 'IF(niche_id = '.$page_data['page_config']["niche"].', 1, 0) as weighting';
       $keyword_data['keywords'] = $ci->db->select('seo_contest.*, '.$weighting, false)->order_by('weighting DESC, c2 DESC')->limit(20)->get('seo_contest')->result();
     }
-   }
-   elseif(!empty($page_data['page_config']["geographic"]))
-   {
-      if(is_numeric($page_data['page_config']["project_type_id"]))
-        $weighting = 'IF(geographic = "'.$page_data['page_config']["geographic"].'", IF(contest_type_id = "'.$page_data['page_config']["project_type_id"].'", 2, 1), 0) as weighting';
-      else
-        $weighting = 'IF(geographic = "'.$page_data['page_config']["geographic"].'", 1, 0) as weighting';
+  }
+  elseif(!empty($page_data['page_config']["geographic"]))
+  {
+    if(is_numeric($page_data['page_config']["project_type_id"]))
+      $weighting = 'IF(geographic = "'.$page_data['page_config']["geographic"].'", IF(contest_type_id = "'.$page_data['page_config']["project_type_id"].'", 2, 1), 0) as weighting';
+    else
+      $weighting = 'IF(geographic = "'.$page_data['page_config']["geographic"].'", 1, 0) as weighting';
 
-      $keyword_data['keywords'] = $ci->db->select('seo_contest.*, '.$weighting, false)->order_by('weighting DESC, c2 DESC')->limit(20)->get('seo_contest')->result();
-   }
-   elseif(!empty($project_type))
-   {
-      $weighting = 'IF(contest_type_id = '.$page_data['page_config']["project_type_id"].', 1, 0) as weighting';
-      $keyword_data['keywords'] = $ci->db->select('seo_contest.*, '.$weighting, false)->order_by('weighting DESC, c2 DESC')->limit(20)->get('seo_contest')->result();
-   }
-   
+    $keyword_data['keywords'] = $ci->db->select('seo_contest.*, '.$weighting, false)->order_by('weighting DESC, c2 DESC')->limit(20)->get('seo_contest')->result();
+  }
+  elseif(!empty($project_type))
+  {
+    $weighting = 'IF(contest_type_id = '.$page_data['page_config']["project_type_id"].', 1, 0) as weighting';
+    $keyword_data['keywords'] = $ci->db->select('seo_contest.*, '.$weighting, false)->order_by('weighting DESC, c2 DESC')->limit(20)->get('seo_contest')->result();
+  }
+
+  $call_to_action = site_url("/designtourney/projects/new/").(!is_numeric($page_data['page_config']["project_type_id"]) ? '' : '?pti='.$page_data['page_config']["project_type_id"].'&amp;step=2');
 ?>
-<? $call_to_action = site_url("/designtourney/projects/new/").(!is_numeric($page_data['page_config']["project_type_id"]) ? '' : '?pti='.$page_data['page_config']["project_type_id"].'&amp;step=2') ?>
 <div id="content" class="how-it-works contests">
       <div id="contest-page" class="container">
         <h1><?=page_text($page_data['page_text'], "header_1", $mode) ?></h1>

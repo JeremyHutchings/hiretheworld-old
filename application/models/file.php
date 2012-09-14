@@ -729,7 +729,7 @@ class File extends BaseModel
     {
       if( $purpose->code == 'dce')
       {
-        $ci = & get_instance();
+        $ci = &get_instance();
         $entry = $ci->load->model_temp('entry');
         $entry->read( $this->source_id );
         $contest = $entry->project();
