@@ -787,7 +787,7 @@ $(function()
   });
 
   $('.satisfaction-guarantee-ribbon').qtip({
-    content: "If your contest does not receive at least 25 submissions, we will refund 100% of the prize amount to you. If your contest receives 25+ submissions but you are not satisfied with the results, we will refund 85% of the prize amount to you.",
+    content: "We guarantee you will receive a design that you love! If you are not happy with any of your designs from your contest we will refund 100% of your prize amount. You only pay the posting fee and any optional features.",
     style: {
       classes: 'ui-tooltip-rounded ui-tooltip-shadow ui-tooltip-dark ui-tooltip-satisfaction'
     },
@@ -806,7 +806,7 @@ $(function()
   });
 
   $('.satisfaction-guaranteed-banner img').qtip({
-    content: "If your contest does not receive at least 25 submissions, we will refund 100% of the prize amount to you. If your contest receives 25+ submissions but you are not satisfied with the results, we will refund 85% of the prize amount to you.",
+    content: "We guarantee you will receive a design that you love! If you are not happy with any of your designs from your contest we will refund 100% of your prize amount. You only pay the posting fee and any optional features.",
     style: {
       classes: 'ui-tooltip-rounded ui-tooltip-shadow ui-tooltip-dark ui-tooltip-satisfaction'
     },

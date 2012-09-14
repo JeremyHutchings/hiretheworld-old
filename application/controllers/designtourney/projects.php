@@ -761,9 +761,11 @@ class Projects extends CI_Controller {
         $config['uri_segment'] = 6;
         if ($this->input->get('desid'))
         {
+
           if( $this->project->winnersSelected() )
           {
-            $config['total_rows'] = ceil($this->project->numberOfEntries($filter, array_merge($conditions, array('dt_entries.designer_id' => $this->input->get('desid'))), $id ) / 12);
+            $config['base_url'] = createProjectURL($this->project).'?desid='.$this->input->get('desid');
+            $config['total_rows'] = ceil($this->project->numberOfEntries($filter, array_merge($conditions, array('dt_entries.designer_id' => $this->input->get('desid')))) / 12);
           }
           else
           {
@@ -772,6 +774,7 @@ class Projects extends CI_Controller {
         }
         else
         {
+          $config['base_url'] = createProjectURL($this->project).$filter;
           if( $this->project->winnersSelected() )
           {
             $config['total_rows'] = ceil($this->project->numberOfEntries($filter, $conditions) / 12);
@@ -781,7 +784,6 @@ class Projects extends CI_Controller {
             $config['total_rows'] = ceil($this->project->numberOfEntries($filter, $conditions) / entry::$_PER_PAGE);
           }
         }
-        $config['base_url'] = createProjectURL($this->project).$filter;
         $this->pagination->initialize($config);
 
         $this->load->model('comment', 'comment', true);
@@ -812,8 +814,9 @@ class Projects extends CI_Controller {
         if ($this->input->get('desid'))
         {
           $this->designer->read($this->input->get('desid'));
-          $data['user_id'] = $this->input->get('desid');
           $data['user_name'] = $this->designer->displayName(false);
+          $data['designer'] = $this->designer;
+          $data['comments'] = $this->comment->designs( $this->designer, array('comments.date'=>'desc'), $this->auth_user->isAdministrator() );
         }
         $data['user_id'] = ($this->input->get('desid')) ? $this->input->get('desid') : null;
         $data['filter'] = $filter;
@@ -829,7 +832,9 @@ class Projects extends CI_Controller {
         elseif( $rating )
           $data['page'] = 'rating';
         elseif( $this->input->get('desid') )
+        {
           $data['page'] = 'designer';
+        }
         else
           $data['page'] = 'view';
 /*        $data['content_file'] = 'projects/entriesList';*/
@@ -844,9 +849,10 @@ class Projects extends CI_Controller {
         $data['canonical'] = current_page();
         $data['rel_next'] = true;
         $data['rel_prev'] = true;
+        $data['IncludeSessionID'] = true;
 
         $data['assets'] = get_assets('projects/view');
-        $data['assets']['body_bottom_code'] = self::getConversionCode('p2p-completion');
+        $data['assets']['body_top_code'] = self::getConversionCode('p2p-completion');
 
         $data['page_title'] = $this->project->projectType()->name.' Design Contests &raquo; '.$this->project->name.' &raquo; Page '.$page_number;
         $data['page_description'] = 'Number of entries: ' . $this->project->numberOfEntries() . '. Contest type: ' . $this->project->projectType()->_html->name . '. Entries page '.$page_number . '. Description: ' . $this->project->_html->public_description;
@@ -1790,7 +1796,6 @@ class Projects extends CI_Controller {
       exit;
     }
 
-
     $this->comment->toWinner($this->entry);
 
     $this->load->model('notification', 'notification', true);
@@ -1882,6 +1887,7 @@ class Projects extends CI_Controller {
         $data['assets'] = get_assets('projects/wrapUp');
         $data['page_title'] = 'Download Files';
         $data['page_description'] = '';
+        $data['IncludeSessionID'] = true;
         $this->load->view('includes/main', $data);
       }
     }
@@ -1999,14 +2005,14 @@ class Projects extends CI_Controller {
         $this->comment->body = trim( $this->input->post('comments_for_provider') );
         $this->comment->date = dbtime();
         $this->comment->user_id = $this->auth_user->id;
-        $this->comment->toProvider($this->projectWinner->id, $this->config->item('sites')->designtourney);
+        $this->comment->toProvider($this->projectWinner);
       }
       elseif( trim( $this->input->post('comments_for_client') ) != '' )
       {
         $this->comment->body = trim( $this->input->post('comments_for_client') );
         $this->comment->date = dbtime();
         $this->comment->user_id = $this->auth_user->id;
-        $this->comment->toClient($this->projectWinner->id, $this->config->item('sites')->designtourney);
+        $this->comment->toClient($this->projectWinner);
       }
       if( trim( $this->input->post('site_comments') ) != '' )
       {
@@ -2014,7 +2020,7 @@ class Projects extends CI_Controller {
         $this->comment->body = trim( $this->input->post('site_comments') );
         $this->comment->date = dbtime();
         $this->comment->user_id = $this->auth_user->id;
-        $this->comment->toSite($this->projectWinner->id, $this->config->item('sites')->designtourney);
+        $this->comment->toSite($this->projectWinner);
       }
       if( $provider_rating )
       {
@@ -2277,7 +2283,7 @@ class Projects extends CI_Controller {
 
     if( $step == 2 ) {
       // Put the google conversion code in.
-      $data['assets']['head_top_code'] = self::getConversionCode('p2p-step-2');
+      $data['assets']['body_top_code'] = self::getConversionCode('p2p-step-2');
 
       $data['mandatoryQuestions'] = $this->project->questions('mandatory');
       $data['optionalQuestions'] = $this->project->questions('optional');
@@ -2405,6 +2411,35 @@ class Projects extends CI_Controller {
     $this->load->view('ajax-response', $data);
   }
 
+  public function exampleSlides($thumbs = false)
+  {
+    $this->project->read($this->input->post('project_id'));
+
+    if( $this->project->exists() )
+    {
+      $this->load->model('entry', 'entry', true);
+      $data['success'] = true;
+
+      $entries = $this->project->getUniqueEntries();
+
+      foreach($entries as $e)
+      {
+        $this->entry->load($e);
+        if( $thumbs )
+          $data['entries'][] = $this->entry->file()->thumb();
+        else
+          $data['entries'][] = $this->entry->file()->link();
+      }
+    }
+    else
+    {
+      $data['success'] = false;
+    }
+
+    $data['data'] = json_encode($data);
+    $this->load->view('ajax-response', $data);
+  }
+
   public function exampleContests( $type = 'all', $page_number = 1 )
   {
     $this->load->model('entry', 'entry', true);
@@ -2430,7 +2465,7 @@ class Projects extends CI_Controller {
     }
     $data['filter']=$filter;
 
-    $projPerPage = 20;
+    $projPerPage = 40;
 
     $config['per_page'] = 1;
     $config['uri_segment'] = 4;
@@ -2687,6 +2722,4 @@ class Projects extends CI_Controller {
     }
   }
 
-
 }
-?>

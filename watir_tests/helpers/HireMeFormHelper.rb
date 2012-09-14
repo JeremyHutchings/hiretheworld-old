@@ -77,7 +77,7 @@ module HireMeFormHelper
       auto_complete 'skills', 'Web Design'
       $b.label(:for, 'skills').click
     end
-    
+
 
     if type.include? 'hourly'
       $b.select(:id, 'choose_job_type').select 'Hourly'

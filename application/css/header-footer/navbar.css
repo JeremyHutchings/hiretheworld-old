@@ -6,10 +6,11 @@
  ----------------------------------------*/
 #header {
   width: 100%;
-  height: 50px;
-  background: #000 url("/application/images/nav-bg.png") repeat-x 50% 100%;
+  height: 70px;
+  background: #ecedef;
   min-width: 970px;
 }
+
 #header-nav {
   height: 61px;
 }
@@ -47,7 +48,7 @@ a.aTop {
   margin: 0;
   padding: 16px 15px 7px 15px;
   display: block;
-  font: 12px Arial, Helvetica, sans-serif;
+  font: 12px "ProximaNovaRegular", Helvetica, Arial, sans-serif;
   height: 24px;
 }
 a.aTop:hover {
@@ -76,12 +77,17 @@ ul.dropdown li.hover a.aTop {
 
 /* Container */
 .navbar {
-  background: #38302f url('/application/images/nav-bg.png') top repeat-x;
+  background: #ecedef;
   display: block;
   padding-left: 12px;
   padding-right: 20px;
-  height: 50px;
+  height: 70px;
   min-width: 970px;
+}
+
+.navbar, .navbar p, .navbar a, .navbar b {
+  font-family: "ProximaNovaRegular", Helvetica, Arial, sans-serif;
+  font-size: 16px;
 }
 
 /* Image properties and properties for the logo */
@@ -107,7 +113,7 @@ ul.dropdown li.hover a.aTop {
 .navbar .nav {
   display: inline;
   position: relative;
-  top: 8px;
+  top: 18px;
   float: left;
   overflow: visible;
   white-space: nowrap;
@@ -116,9 +122,14 @@ ul.dropdown li.hover a.aTop {
 
 .navbar .right {
   position: relative;
-  top: 2px;
+  top: 12px;
   z-index: 95;
 }
+
+.navbar .right .buttons {
+  margin-top: 3px;
+}
+
 
 /* Divider in the left-hand menus*/
 .navbar .divider {
@@ -137,18 +148,21 @@ ul.dropdown li.hover a.aTop {
 #messagesDropdown,
 #notificationsDropdown {
   position: absolute;
-  top: 47px;
+  top: 50px;
   width: 250px;
   margin: 0;
-  z-index: 5;
+  z-index: -1;
   right: -1px;
 }
 .mdd {
   background-color: #fff;
   padding: 4px;
-  border-left: 1px solid black;
-  border-right: 1px solid black;
-  border-bottom: 1px solid black;
+  border: 1px solid black;
+  font-size: 12px;
+  -webkit-box-shadow: 1px 0px 2px  #e5e5e5;
+  box-shadow: 1px -2px 2px #e5e5e5;
+}
+.mdd a {
   font-size: 12px;
 }
 .mdd-top {
@@ -211,10 +225,11 @@ a.mdd-top:hover {
 
 /* system messages */
 #system-messages {
-  background: #494949;
-  color: #FFF;
+  background: #ecedef;
+  color: #555555;
+  font-weight: bold;
+  font: 12px "ProximaNovaRegular", Helvetica, Arial, sans-serif;
   width: 100%;
-  border-bottom: 1px solid #434343;
 }
 
 #system-messages .system-message-container {
@@ -459,8 +474,8 @@ div#sub-tabs {
 
 .external-domain p {
   margin: 5px 0;
-  color:#fff;
-  font-size:180%;
+  color:#555;
+  font-size:135%;
   width:280px;
   float:left;
 }

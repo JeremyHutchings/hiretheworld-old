@@ -151,6 +151,7 @@ class Entries extends CI_Controller {
       $disclaimer = "I have used Clip Art and Stock images in my design. \nSource URLs are: \n";
 
       $urls = $this->input->post('url');
+      $units = $this->input->post('munit');
       $prices = $this->input->post('price');
       $must_purchase = $this->input->post('must_purchase');
 
@@ -160,13 +161,26 @@ class Entries extends CI_Controller {
         $disclaimer .= $br.trim($urls[$i]);
         if( in_array($i, $must_purchase) )
         {
+          $munit = trim( $units[$i] );
           $price = trim( $prices[$i] );
           if( $price != '' )
-            $disclaimer .= ' ( Must be Purchased at $'.$price.' )';
+          {
+            if ($munit == 'Credits')
+            {
+              $disclaimer .= ' ( Must be Purchased at '.$price.' Credits )';
+            }
+
+            else
+            {
+              $disclaimer .= ' ( Must be Purchased at $'.$price.' )';
+            }
+
+          }
+
           else
             $disclaimer .= ' ( Must be Purchased - Amount not specified )';
         }
-        $br = '<br/>';
+        $br = "\n";
       }
     }
 
@@ -317,9 +331,9 @@ class Entries extends CI_Controller {
       $data['commentObject'] = $this->comment;
       $data['paymentMethodObject'] = $this->paymentMethod;
       $data['project'] = $this->project;
-      $data['entry_discussion'] = $this->load->view('projects/entry_discussion', $data, true);
       $data['page'] = 'entries';
       $data['mktBanner'] = false;
+      $data['IncludeSessionID'] = true;
 
       $data['canonical'] = current_page();
       $data['assets'] = get_assets('entries/view');
@@ -465,6 +479,10 @@ class Entries extends CI_Controller {
       $this->notification->winner($this->entry, $this->entry->designer());
       $this->notification->pickWinner($this->entry);
       $this->session->set_usermsg(2, 'Congratulations! The contest winner has now been notified via email.');
+
+      // add watchers to winning entry
+      $this->entry->project()->owner()->watch($this->entry);
+      $this->entry->designer()->watch($this->entry);
 
       if( $this->project->winnersSelected() )
         redirect('designtourney/projects/wrap-up/'.$this->project->id);

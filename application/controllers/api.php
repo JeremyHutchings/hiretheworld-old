@@ -514,4 +514,66 @@ class Api extends CI_Controller
       return;
     echo getPosting($this->job->systemproject());
   }
+
+  /**
+   * Called by Openfire to complete file upload
+   * Insertion into the db and upload is handled by uploadFromServer
+   *
+   * @pre Openfire has saved the file to the application/tmp folder
+   *
+   * @see File model's uploadFromServer function
+   *
+   * @param $hashed_name The random md5 hash which the file has been named with the original extension
+   * @param $url_original_filename The base64 encoded filename with extension
+   * @param $comment_id The id of the comment to which this file belongs
+   */
+  function insertFileIntoDB($hashed_name, $url_original_filename, $comment_id, $verification)
+  {
+    $this->load->helper('script_auth');
+    script_auth();
+
+    $this->load->model('file');
+    
+    $original_filename = urldecode($url_original_filename);
+    
+    $file_data['file_name'] = $hashed_name;
+    $file_data['orig_name'] = $original_filename;
+    $file_data['full_path'] = './application/tmp/'.$file_data['file_name'];
+    $file_data['file_path'] = './application/tmp/';
+    $file_data['raw_name'] = $original_filename;
+
+    $ret = $this->file->uploadFromServer($file_data, $comment_id, 'comment_files');
+
+    echo $ret['file']['link'];
+  }
+
+
+  /**
+   * Called by Openfire to get a list of files for a given comment
+   * Used to support file upload AJAX fallback
+   * Echos the filename on one line and the file link on the next
+   *
+   * We don't use xml since the overhead of generating and parsing isn't worth it
+   *
+   * @param $comment_id The id of the comment from which to get files
+   */
+  function getCommentFiles($comment_id, $verification = null)
+  {
+    $this->load->helper('script_auth');
+    script_auth();
+
+    $this->load->model(array('comment', 'file'));
+    $this->comment->read($comment_id);
+
+    if($this->comment->exists())
+    {
+      $files = $this->comment->files();
+      foreach($files as $key => $f)
+      {
+        $file = $this->file->load($f);
+        echo $file->name."\r\n";
+        echo $file->link()."\r\n";
+      }
+    }
+  }
 }

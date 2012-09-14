@@ -269,7 +269,10 @@
                       <img src="<?= site_url('application/images/flags/'.$entry->designer()->address()->country()->_uri->flag()) ?>" alt="Flag of <?= $entry->designer()->address()->country()->_html->name ?>" />
                     </li>
                   <? endif ?>
-
+                  <? /*<li>
+                    <? $room = $entry->project()->project_get_project_id()."-".$entry->project()->project_get_owner_id() ?>
+                    <div class="presence presence_<?= $room ?>_<?= $entry->designer()->user_name ?>">&nbsp;</div>
+                  </li> */ ?>
                   <? if (isset($project) && !$project->winnersSelected() && $this->auth_user->owns($project) && $entry->rating > -1 && !$entry->deleted && !$entry->withdrawn && !$entry->isWinner()): ?>
                     <? if ( ($project->ended() and !$project->status('Complete') ) || ( $project->refunded && $this->auth_user->isAdministrator() )  ): ?>
                       <li class="winner-select">

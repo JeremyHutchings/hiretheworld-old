@@ -49,9 +49,9 @@ WHERE skill_id IN (1645)
 
 SELECT * FROM subcategories;
 
-SELECT * FROM skills
+SELECT * FROM skills_and_subcategories
 -- where category_id = 3
-WHERE NAME LIKE '%trans%'
+WHERE NAME LIKE '%social%'
 ;
 
 SELECT * FROM users_skills
@@ -132,7 +132,7 @@ user_id NOT IN (SELECT id FROM users)
 *****************************************************/
 SELECT * FROM skills_overview
 WHERE 
-skill_name LIKE '%cover%'
+skill_name LIKE '%acrobat%'
 -- or skill_name like '%edit%'
 -- skill_name like '%spanish%'
 -- skill_name like '%maya%'
@@ -153,6 +153,8 @@ INNER JOIN skills_overview ON skills_overview.skill_id = users_skills.skill_id
 JOIN users ON users.id = user_id
 WHERE skill_name like '%translation%';
 
+select * from categories;
+
 
 /*****************************************************
 
@@ -172,4 +174,4 @@ skills_overview.*
 FROM users_skills
 INNER JOIN skills_overview ON skills_overview.skill_id = users_skills.skill_id
 JOIN users ON users.id = user_id
-WHERE user_id = 6829;
+WHERE user_id = 8694;

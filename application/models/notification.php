@@ -524,12 +524,14 @@ class Notification extends BaseModel
     '26' => array(
       'parent'  => '18',
       'email' => 'emails/wrapup-comment-for-owner',
-      'label' => 'Message From Winning Designer'
+      'mass_email' => true,
+      'label' => 'Message From Winning Designer',
     ),
     '27' => array(
       'parent'  => '15',
       'email' => 'emails/wrapup-comment-for-designer',
-      'label' => 'Comment on Your Winning Entry'
+      'mass_email' => true,
+      'label' => 'Comment on Your Winning Entry',
     ),
     '28' => array(
       'parent'  => '2',
@@ -571,12 +573,14 @@ class Notification extends BaseModel
     '35' => array(
       'parent'  => '15',
       'email' => 'emails/comment-for-designer',
-      'label' => 'Comment on Your Entry'
+      'mass_email' => true,
+      'label' => 'Comment on Your Entry',
     ),
     '36' => array(
       'parent'  => '18',
       'email' => 'emails/comment-for-owner',
-      'label' => 'Comment on Your Contest'
+      'mass_email' => true,
+      'label' => 'Comment on Your Contest',
     ),
     '37' => array(
       'parent'  => '27',
@@ -1043,6 +1047,11 @@ class Notification extends BaseModel
       'email' => 'emails/withdrawal-processed',
       'label' => 'Email to notify people that their withdrawal was processed.'
     ),
+    '131' => array(
+      'parent' => '',
+      'email' => 'emails/messages-received',
+      'label' => 'New message digest email.'
+    ),
   );
 
   /** @var static array */
@@ -1210,13 +1219,29 @@ class Notification extends BaseModel
 
     $parent = self::$_NOTIFICATIONS[$type]['parent'];
 
-    // Sending an email to the user if hf is wants to get email notifications about this event
+    // Sending an email to the user if he wants to get email notifications about this event
     if (array_key_exists('email', self::$_NOTIFICATIONS[$type]) and $this->userWantsEmail($userId, $parent) )
     {
-      if (!array_key_exists('view', $data)) $data['view'] = self::$_NOTIFICATIONS[$type]['email'];
+      if (!array_key_exists('view', $data))
+      {
+        $data['view'] = self::$_NOTIFICATIONS[$type]['email'];
+      }
+
       $this->loadEmailHelper();
       $data['email_type'] = $type;
-      sendEmail($data);
+
+      if (isset(self::$_NOTIFICATIONS[$type]['mass_email']))
+      {
+        $view = (isset($data['view'])) ? $data['view'] : null;
+        $data['recipients'] = $data['user']->email_address;
+
+        sendMassEmail($view, $data);
+      }
+      else
+      {
+        sendEmail($data);
+      }
+
     }
   }
 
@@ -1266,9 +1291,19 @@ class Notification extends BaseModel
       break;
       case '34': // Interview process
       case '17':
+        $ci = &get_instance();
+        $ci->load->model_only('SystemProject');
+
         $index = '_link_interview_job';
         $name = $index.'_model';
-        $comment = $ci->db->select('job_id, provider_id')->where( array('comment_id'=>$this->source_id) )->get('fr_candidates_comments')->row();
+        $comment =
+          $this->db
+            ->select('projects.project_job_id AS job_id')
+            ->join('projects', 'projects.project_id = comments.project_id AND projects.project_type = ' . SystemProject::type_id('freelance'))
+            ->where('comments.id', $this->source_id)
+            ->where('comments.feedback', 0)
+            ->where('comments.deleted', 0)
+            ->get('comments')->row();
         $ci = &get_instance();
         $ci->load->model('job', $name, true);
         $ci->$name->read($comment->job_id);

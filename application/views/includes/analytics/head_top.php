@@ -30,12 +30,12 @@
     'hiretheworld.com'              => 'UA-16971460-2',
     'bookcoverdesign.me'            => 'UA-16971460-6',
     'designyourownbook.org'         => 'UA-16971460-7',
-    'howcanimakeabookcover.com'     => 'UA-16971460-8',
     'howtomakeabook.org'            => 'UA-16971460-9',
     'makeyourownbook.ca'            => 'UA-16971460-10',
     'bookdesigners.org'             => 'UA-16971460-11',
     'howtodesignabookcover.org'     => 'UA-16971460-12',
-    'howcanimakeabookcover.com'     => 'UA-16971460-13'
+    'howcanimakeabookcover.com'     => 'UA-16971460-13',
+    'logodesign.hiretheworld.com'   => 'UA-16971460-2'
   );
   // Use the appropriate tracking code for the current site
   $http_host = isset($_SERVER['HTTP_X_FORWARDED_HOST']) ? $_SERVER['HTTP_X_FORWARDED_HOST'] : '';
@@ -81,7 +81,7 @@
 
     $flash_head_top_code = $this->session->flashdata('head_top_code');
     if (isset($assets['head_top_code']) && !empty($assets['head_top_code'])) { echo $assets['head_top_code']; }
-    if (isset($flash_head_top_code) && $flash_head_top_code) { echo $flash_head_top_code; }
+    if (isset($flash_head_top_code) && !empty($flash_head_top_code)) { echo $flash_head_top_code; }
 
     // Output the default head top code which is output on every page
     // Output default KISSMetrics
@@ -108,23 +108,6 @@
         <? endif ?>
       //]]>
       </script>
-      <!-- Google Code for Design contest landing page -->
-      <!-- Remarketing tags may not be associated with personally identifiable information or placed on pages related to sensitive categories. For instructions on adding this tag and more information on the above requirements, read the setup guide: google.com/ads/remarketingsetup -->
-      <script type="text/javascript">
-        /* <![CDATA[ */
-        var google_conversion_id = 1025899625;
-        var google_conversion_label = "1AWaCImQ9AIQ6fiX6QM";
-        var google_custom_params = window.google_tag_params;
-        var google_remarketing_only = true;
-        /* ]]> */
-      </script>
-        <script type="text/javascript" src="//www.googleadservices.com/pagead/conversion.js">
-      </script>
-      <noscript>
-        <div style="display:inline;">
-          <img height="1" width="1" style="border-style:none;" alt="" src="//googleads.g.doubleclick.net/pagead/viewthroughconversion/1025899625/?value=0&amp;label=1AWaCImQ9AIQ6fiX6QM&amp;guid=ON&amp;script=0"/>
-        </div>
-      </noscript>
     <?
 
     // Output any site/page specific head top analytics code

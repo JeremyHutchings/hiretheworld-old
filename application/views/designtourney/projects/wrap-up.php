@@ -350,83 +350,30 @@
                   <hr />
                 </div>
                 <div class="span-22 last">
-                  <form class="comment-form" method="post" action="<?= site_url('designtourney/projects/addWinnerComment') ?>">
-                    <div class="span-22 last">
-                      <p><strong>Entry Discussion</strong></p>
-                    </div>
-                    <div class="span-22 last">
-                      <?= form_textarea('body','','class="span-21 box required"') ?>
-                    </div>
-                    <div class="span-17 prepend-top">
-                      <? if( $this->auth_user->owns($project)): ?>
-                        Did you know that HiretheWorld makes it easy to hire your designers for ongoing work? Our hiring tools, like our escrow system, are 100% free to use.
-                        <?= zenhelp(false, 'No fees for employers, ever. HiretheWorld makes money by charging our community of freelancers a small fee for using our site and having access to our job board. If you\'d like to learn more about hiring individual workers, click <a target="_blank" href="' . site_url('how-it-works/projects-employers') . '">here</a>.') ?>
-                      <? else: ?>
+                  <div class="span-22 last">
+                    <p><strong>Entry Discussion</strong></p>
+                  </div>
+                  <div class="span-17 prepend-top">
+                    <? if( $this->auth_user->owns($project)): ?>
+                      Did you know that HiretheWorld makes it easy to hire your designers for ongoing work? Our hiring tools, like our escrow system, are 100% free to use.
+                      <?= zenhelp(false, 'No fees for employers, ever. HiretheWorld makes money by charging our community of freelancers a small fee for using our site and having access to our job board. If you\'d like to learn more about hiring individual workers, click <a target="_blank" href="' . site_url('how-it-works/projects-employers') . '">here</a>.') ?>
+                    <? else: ?>
                         Remember, any payment for ongoing or maintenance work should be handled through HiretheWorld. Using our escrow service will help keep you secure and help us find more clients for you. It's also an important part of our <a target="_blank" href="https://hiretheworld.zendesk.com/entries/20247661-contractor-code-of-conduct" rel="guidelines">user guidelines</a>.
-                      <? endif ?>
-                    </div>
-                    <div class="span-3 prepend-small align-right prepend-top last">
-                      <a href="#" class="action silver submit-comment">Add Comment</a>
-                    </div>
-                    <?= form_hidden('entry_id',$projectWinner->entry()->id) ?>
-                    <?= form_hidden('user_id',$this->auth_user->id) ?>
-                  </form>
+                    <? endif ?>
+                  </div>
                 </div>
-                <div class="span-22 prepend-top last">
-                  <? foreach( $commentObject->entry($projectWinner->entry(), array('comments.date'=>'desc'), $this->auth_user->isAdministrator()) as $comment ): $comment = $commentObject->load($comment) ?>
-                      <? $deleted = ($comment->deleted) ? 'deleted' : '' ?>
-                    <div class="comment clear">
-                      <div class="comment-avatar">
-                        <a rel="author" href="<?= profileLink($comment->author()) ?>"><img src="<?= $comment->author(35)->avatar() ?>" alt="Avatar of <?= $comment->author()->_html->user_name ?>" /></a>
-                        <? $badge = $comment->author()->getBadge('htw-approved'); ?>
-                        <? if( $badge ): ?>
-                          <img src="<?= $badge->small_url(); ?>" class="badge">
-                          <div class="help-content hidden"><?= $badge->_html->description ?></div>
-                        <? endif ?>
-                      </div>
-                      <div class="span-19 last box <?= $deleted ?> <?= ($comment->user_id == $project->owner_id)? 'owner': '' ?>">
-                        <div class="span-17" id="comment-header">
-                          <? $label= '' ?>
-                          <? $highlight = '' ?>
-                          <? $label_text = '' ?>
-                          <? if ($comment->author()->owns($project, true)): ?>
-                            <? $label = 'holder-label' ?>
-                            <? $highlight = 'holder-highlight' ?>
-                            <? $label_text = 'CONTEST HOLDER' ?>
-                          <? endif ?>
-                          <? if ($comment->author()->isAdministrator()): ?>
-                            <? $label = 'admin-label' ?>
-                            <? $highlight = 'admin-highlight' ?>
-                            <? $label_text = 'ADMIN' ?>
-                          <? endif ?>
-                          <? if ($this->auth_user->owns($comment, true)): ?>
-                            <? $label = 'commenter-label' ?>
-                            <? $highlight = 'commenter-highlight' ?>
-                            <? $label_text = 'YOU' ?>
-                          <? endif ?>
-
-                          <a  rel="author" href="<?= profileLink($comment->author()) ?>" class="<?= $highlight ?>"><?= $comment->author()->_html->user_name ?></a>
-                          <? if ($label_text != ''): ?>
-                            <span id="<?= $label ?>"><?= $label_text ?></span>
-                          <? endif ?>
-                          <p class="comment-time"><?= dateTime($comment->date)?> </p>
-                        </div>
-                        <? if( $this->auth_user->owns($comment) ): ?>
-                          <div class="span-2 last">
-                          <a href="<?= site_url('designtourney/comments/delete/'.$comment->id) ?>" class="icon-delete delete-comment" title="delete">Delete</a>
-                          </div>
-                        <? endif ?>
-                        <hr />
-                        <div class="span-19">
-                          <? $entry_numbers = $comment->entry_numbers(); ?>
-                          <? $entries = $project->getEntryByNumber($entry_numbers); ?>
-                          <? $usernames = $comment->usernames(); ?>
-                          <? $users = htw_user::getValidUsers($usernames); ?>
-                          <?= nl2br(username_urls(entry_urls(auto_link($comment->_html->body,'url',true), $entries), $users)) ?>
-                        </div>
-                      </div>
+                <div class="span-22 comments wrapup contest prepend-top last">
+                  <?= $this->load->view('comments/form', array(
+                    'system_project_id' => $projectWinner->entry()->project_get_project_id(),
+                    'employer_id' => $project->owner_id,
+                    'freelancer_id' => $projectWinner->entry()->designer_id
+                  )); ?>
+                  <div class="comments">
+                    <div class="comment-thread">
+                      <? $comments = $commentObject->entry($projectWinner->entry(), array('comments.date'=>'desc'), $this->auth_user->isAdministrator()); ?>
+                      <?= $this->load->view('comments/list', array('comments' => $comments)) ?>
                     </div>
-                  <? endforeach ?>
+                  </div>
                 </div>
               </div>
             </div>

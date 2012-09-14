@@ -7,26 +7,30 @@
 /* Container */
 .nav-footer {
   display: block;
-  color: #fff;
+  color: #939393;
   min-width: 1000px;
+  background: #f7f9fb;
+  padding: 25px 0 50px;
 }
 
 /* Sets link styles for footer */
 .nav-footer a,
 .nav-footer b {
   color: inherit;
-  font: 14px Arial, Helvetica, sans-serif;
+  font-family: "ProximaNovaRegular", Helvetica, Arial, sans-serif;
   text-decoration: none;
+  font-size: 14px;
+  font-weight: bold;
 }
 
 /* Overrides for hover and visited states */
 .nav-footer a:visited {
   text-decoration: none;
-  color: #fff;
+  color: #939393;
 }
 .nav-footer a:hover {
   text-decoration: none;
-  color: #00aeef;
+  color: #39aef1;
 }
 
 /* Container for top section */
@@ -35,7 +39,7 @@
   padding-left: 12px;
   position: relative;
   margin-bottom: -13px;
-  background: transparent url('/mkt/images/nav-bg.png') top repeat-x;
+  background: #f7f9fb;
   padding-right: 20px;
   vertical-align: middle;
   z-index: 5;
@@ -44,20 +48,9 @@
 /* Container for bottom section */
 .nav-footer .footer-bottom-bg {
   padding: 0 12px 1em 20px;
-  background: #494949;
+  background: #f7f9fb;
 }
 
-/* Positioning for logo. Needs to use negative margins so it can bleed over without messing up position of bottom half */
-.nav-footer .footer-top a.logo {
-  padding: 0;
-}
-.nav-footer .footer-top img.logo {
-  position: relative;
-  margin-bottom: -12px;
-  z-index: 7;
-  top: -10px;
-  left: 13px;
-}
 
 /* Shitt top half to match mockup */
 .nav-footer .footer-top {
@@ -83,24 +76,18 @@
   display: inline;
 }
 
-/* Text shadows for relevant links */
-.nav-footer .footer-mid-top a,
-.nav-footer .footer-top b {
-  -moz-text-shadow: 2px 1px 1px #000;
-  -webkit-text-shadow: 2px 1px 1px #000;
-  text-shadow: 2px 1px 1px #000;
-}
-
 /* Sizing for bottom links and copyright statement */
 .nav-footer .footer-mid-bottom,
 .nav-footer .footer-mid-htwinfo {
   font-size: 10px;
+  color: #bbbcbd;
 }
 .nav-footer .footer-mid-bottom a,
 .nav-footer .footer-mid-htwinfo a {
   font-size: 10px;
   display: inline-block;
   width: 100%;
+  color: #bbbcbd;
 }
 
 /* Set bottom link section margins and line spacing */
@@ -118,6 +105,9 @@
   display: inline-block;
   width: 100%;
 }
+.nav-footer .footer-mid-top a.btn {
+  width: auto;
+}
 
 /* Margins under lowest element to avoid falling under mkt-text */
 .nav-footer .footer-mid-htwinfo {
@@ -127,7 +117,7 @@
 /* Overrides for footer li elements */
 .nav-footer li {
   background: none;
-  color: #fff;
+  color: #939393;
   font-weight: bold;
   list-style-type: none;
 }
@@ -154,7 +144,7 @@
 .nav-footer p,
 .nav-footer .mkt-text a {
   color: #757575;
-  font: 10px Arial, Helvetica, sans-serif;
+  font-family: "ProximaNovaRegular", Helvetica, Arial, sans-serif;
   line-height: 14px;
   margin: 2em;
 }
@@ -170,7 +160,7 @@
 .nav-footer hr {
   display: inline-block;
   width: 600px;
-  background: #5c5c5c;
+  background: #f7f9fb;
   height: 1px;
   margin: 0px;
 }
@@ -185,17 +175,22 @@
 }
 
 .nav-footer #twitter {
-  background: #494949 url('/mkt/images/twitter-icon.png') no-repeat left;
+  background: #f7f9fb url('/mkt/images/twitter-icon.png') no-repeat left;
 }
 .nav-footer #facebook {
-  background: #494949 url('/mkt/images/facebook-icon.png') no-repeat left;
+  background: #f7f9fb url('/mkt/images/facebook-icon.png') no-repeat left;
 }
 .nav-footer #googleplus {
-  background: #494949 url('/mkt/images/google-plus-icon.png') no-repeat left;
+  background: #f7f9fb url('/mkt/images/google-plus-icon.png') no-repeat left;
 }
 .nav-footer #youtube {
-  background: #494949 url('/mkt/images/youtube-icon.png') no-repeat left;
+  background: #f7f9fb url('/mkt/images/youtube-icon.png') no-repeat left;
 }
 .nav-footer #linkedin {
-  background: #494949 url('/mkt/images/linkedin-icon.png') no-repeat left;
+  background: #f7f9fb url('/mkt/images/linkedin-icon.png') no-repeat left;
+}
+
+.nav-footer .external-domain p {
+  padding-top: 5px;
+  width: 208px;
 }

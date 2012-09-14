@@ -225,6 +225,11 @@ class Tasks extends CI_Controller {
           $this->HTW_User->read($user_id);
 
           // emit email through standard email view
+          $ci = &get_instance();
+          $query = "SELECT d.id AS id, d.name AS name, t.name AS type, SUM(p.amount) AS total, e.entries AS entries FROM dt_projects d JOIN dt_project_types t ON d.project_type_id = t.id JOIN dt_prizes p ON d.id = p.project_id LEFT JOIN (SELECT d.id AS id, COUNT(e.id) AS entries FROM dt_projects d JOIN dt_entries e ON d.id = e.project_id WHERE e.deleted = 0 AND e.withdrawn = 0 GROUP BY d.id) e ON d.id = e.id WHERE d.status = 2 AND d.start_date IS NOT NULL GROUP BY d.id ORDER BY e.entries ASC;";
+          $open_contest = $ci->db->query($query)->result();
+          $data['contest_array'] = $open_contest;
+
           $data['subject'] = 'New Projects at HiretheWorld';
           $data['recipients'] = $this->HTW_User->email_address;
 
@@ -417,7 +422,7 @@ class Tasks extends CI_Controller {
     echo 'Finished Generating Jobs XML!'.$newLine;
 
     echo 'Generating Contests XML'.$newLine;
-    $this->db->where('`deleted` = 0 AND start_date IS NOT NULL AND `draft` = 0 AND `status` IN (2,3,4) AND id NOT IN (SELECT `source_id` FROM `projects_features` WHERE `feature_id` IN (3, 4, 10, 11, 18))');
+    $this->db->where('`deleted` = 0 AND start_date IS NOT NULL AND `draft` = 0 AND `status` IN (2,3,4) AND id NOT IN (SELECT `source_id` FROM `projects_features` WHERE site = 2 AND `feature_id` IN (3, 4, 10, 11, 18))');
     $this->db->from('dt_projects');
     $count = $this->db->count_all_results();
 
@@ -435,7 +440,7 @@ class Tasks extends CI_Controller {
       xml_add_attribute($urlset_entry, 'xmlns', 'http://www.sitemaps.org/schemas/sitemap/0.9');
       $entry_count = 0;
 
-      $this->db->where('`deleted` = 0 AND start_date IS NOT NULL AND `draft` = 0 AND `status` IN (2,3,4) AND id NOT IN (SELECT `source_id` FROM `projects_features` WHERE `feature_id` IN (3, 4, 10, 11, 18))');
+      $this->db->where('`deleted` = 0 AND start_date IS NOT NULL AND `draft` = 0 AND `status` IN (2,3,4) AND id NOT IN (SELECT `source_id` FROM `projects_features` WHERE site = 2 AND `feature_id` IN (3, 4, 10, 11, 18))');
       $this->db->limit($perFile, $i*$perFile);
       $result = $this->db->get('dt_projects');
       foreach ($result->result() as $row)
@@ -493,11 +498,11 @@ class Tasks extends CI_Controller {
         xml_add_child($url, 'priority', $priority);
 
         echo 'Generating sitemap for Contest Entries'.$newLine;
-        $this->db->where(array('project_id' => $row->id, 'deleted' => 0, 'withdrawn' => 0, 'date >' => 0));
         $this->db->from('dt_entries');
         $this->db->join('users', 'dt_entries.designer_id = users.id');
-        $this->db->select('dt_entries.id, users.user_name, dt_entries.date');
-        $result2 = $this->db->get();
+        $this->db->where(array('project_id' => $row->id, 'deleted' => 0, 'withdrawn' => 0, 'date >' => 0));
+
+        $result2 = $this->db->select('dt_entries.id, users.user_name, dt_entries.date')->get();
         foreach ($result2->result() as $row2)
         {
           $url_entry = xml_add_child($urlset_entry, 'url');
@@ -1484,7 +1489,7 @@ class Tasks extends CI_Controller {
 
       foreach ($keyword_list as $keyword) {
         $this->db->query('INSERT IGNORE INTO seo_keywords (text, competition, monthly_search, words) VALUES ("'.$keyword['text'].'",'.$keyword['competition'].','.$keyword['monthly_search'].','.$keyword['words'].')');
-        $this->db->where('text', $keyword['text'])->set('fetch_count','fetch_count + 1', false)->set('last_fetched', date('Y-m-d H:i:s'))->update('seo_keywords');
+        $this->db->where('text', $keyword['text'])->set('fetch_count','fetch_count + 1', false)->set('last_fetched', dbtime())->update('seo_keywords');
         $keyword_id = $this->db->select('id')->where('text', $keyword['text'])->get('seo_keywords')->row()->id;
         $this->db->query('INSERT IGNORE INTO seo_parents (keyword_id, parent_id, parent_type, last_generated) VALUES ("'.$keyword_id.'",'.$this->thing->id.', '.$site.', NOW())');
       }
@@ -1559,4 +1564,256 @@ class Tasks extends CI_Controller {
       }
     }
   }
+
+  /**
+   * Generates the new comment notifications
+   *
+   * A comment notification is sent to each project_watcher who hasn't
+   * seen the comment yet.
+   */
+  public function processCommentNotifications($verification = null)
+  {
+    $this->load->helper('email');
+    $this->load->model(array('comment', 'htw_user', 'notification', 'systemproject'));
+
+    // comments for each watching (system_project_id, user_id) pair
+    $sql = '
+      SELECT
+        p.project_id,
+        w.user_id,
+        p.project_owner_id AS employer_id,
+        c.freelancer_id,
+        p.project_type AS job_type,
+        p.project_job_id AS job_id,
+        c.id AS comment_id
+
+      FROM projects_watchers AS w
+      INNER JOIN projects AS p ON w.system_project_id = p.project_id
+      INNER JOIN comments AS c ON p.project_id = c.project_id
+      WHERE
+        w.user_id != c.user_id AND -- do not notify authors of their own comments
+        c.freelancer_id IS NOT NULL AND -- only consider private messaging
+        c.feedback = 0 AND
+        c.deleted = 0 AND
+        c.date > w.last_seen AND
+        c.date > w.last_emailed AND
+        (
+          w.user_id = c.freelancer_id OR
+          w.user_id = p.project_owner_id
+        )
+
+      ORDER BY project_id, user_id;
+    ';
+
+    // create an array of project_ids (and comment count) for each user
+    $query = $this->db->query($sql);
+    $results = array();
+    foreach ($query->result() as $row)
+    {
+      // keep a dataset for each user_id
+      if (!isset($results[$row->user_id]))
+      {
+        $new_r = new stdClass();
+        $new_r->projects = array();
+        $new_r->count = 0;
+
+        $results[$row->user_id] = $new_r;
+      }
+
+      $r = &$results[$row->user_id];
+      $r->count++;
+
+      // keep stats on each project (per user)
+      if (!isset($r->projects[$row->project_id]))
+      {
+        $new_p = new stdClass();
+
+        $new_p->project_id = $row->project_id;
+        $new_p->employer_id = $row->employer_id;
+        $new_p->freelancer_id = $row->freelancer_id;
+        $new_p->job_type = $row->job_type;
+        $new_p->job_id = $row->job_id;
+
+        $new_p->count = 0;
+        $new_p->messages = array();
+
+        $r->projects[$new_p->project_id] = $new_p;
+      }
+
+      $p = &$r->projects[$row->project_id];
+
+      $p->count++;
+      $p->messages[] = $row->comment_id;
+
+      // cleanup assignment by reference
+      unset($r);
+      unset($p);
+    }
+
+    // generate a notification for each user
+    foreach($results as $user => $obj)
+    {
+      $this->htw_user->read($user);
+
+      // generate a new notification for each project
+      foreach ($obj->projects as $project)
+      {
+        foreach ($project->messages as $message)
+        {
+          $this->comment->read($message);
+          $temp_project = $this->systemproject->project_factory($project->project_id);
+
+          switch ($project->job_type)
+          {
+            case 2: // contest
+              // try to extract entry id from the comment (it'll be the
+              // first '#'), or use the latest entry id if we can't
+              if (preg_match('/#(\d+)/', $this->comment->body, $matches))
+              {
+                $entry = $temp_project->getEntryByNumber($matches[1]);
+              }
+              else
+              {
+                $entry = $temp_project->getLastEntry($project->freelancer_id);
+              }
+
+              // send appropriate notification to designer or employer
+              if ($user == $project->employer_id)
+              {
+                $this->notification->commentForOwner($entry, $this->comment);
+              }
+              else
+              {
+                $this->notification->commentForDesigner($entry, $this->comment);
+              }
+
+              break;
+            case 3: // job
+              $candidate = $temp_project->candidate($project->freelancer_id);
+              $assignment = $candidate->assignment();
+              if ($assignment->exists())
+              {
+                $this->notification->commentOnContract($this->comment, $assignment);
+              }
+              else
+              {
+                $this->notification->interview($this->comment, $candidate);
+              }
+
+              break;
+            case 102: // entry
+              // send appropriate notification to designer or employer
+              if ($user == $project->employer_id)
+              {
+                $this->notification->wrapupCommentForOwner($temp_project, $this->comment);
+              }
+              else
+              {
+                $this->notification->wrapupCommentForDesigner($temp_project, $this->comment);
+              }
+
+              break;
+          }
+
+        }
+
+      }
+
+      // set last_emailed
+      $this->db->where_in('system_project_id', array_keys($obj->projects));
+      $this->db->where('user_id', $user);
+      $this->db->update('projects_watchers', array('last_emailed' => dbtime()));
+    }
+
+  }
+
+  /*
+   * Cron job to check that Openfire is running
+   * and the HiretheWorld Authentication Plugin is loaded
+   *
+   * Emails crons@hiretheworld.com if there is a problem
+   */
+  public function checkOpenfireIsRunning($verification)
+  {
+    try
+    {
+      $port = 5222; // The default port
+      // If the port hasn't been changed, there will be no entry in the ofProperty table
+
+      $this->db->select('propValue');
+      $this->db->where('name', 'xmpp.socket.plain.port');
+      $query = $this->db->get('ofProperty');
+
+      foreach($query->result() as $row)
+      {
+        $port = $row->propValue;
+      }
+
+      // Minimum XML to send to get a response
+      $startStream = "<?xml version='1.0'?><stream:stream to='chat.hiretheworld.com' xmlns='jabber:client' xmlns:stream='http://etherx.jabber.org/streams' version='1.0'>";
+      // XML to send to close the connection
+      $closeStream = "</stream:stream>";
+
+      // Try to open the socket
+      $sock = socket_create(AF_INET, SOCK_STREAM, SOL_TCP);
+      if(!socket_connect($sock, "127.0.0.1", $port))
+        throw new Exception('Could not connect to Openfire');
+
+      // Write the start XML
+      socket_write($sock, $startStream);
+
+      // Set the socket to blocking so we don't have to loop to receive the response
+      if (!socket_set_block($sock))
+        throw new Exception('Unable to set blocking mode for socket');
+
+      // Read the response into $buf
+      $bytes_received = socket_recv($sock, $buf, 65536, 0);
+
+      // If we didn't receive anything, it is probably a PHP error
+      if ($bytes_received == -1)
+        throw new Exception('An error occured while receiving from the socket');
+
+      // Check if Openfire sent a response
+      if ($bytes_received == 0)
+        throw new Exception('Openfire did not send a reponse');
+
+      // Close the connection
+      socket_write($sock, $closeStream);
+      socket_close($sock);
+
+      // This should be the first part of the response we received
+      $startOfResponse = '<stream:stream xmlns:stream="http://etherx.jabber.org/streams" xmlns="jabber:client"';
+      // This indicates that the domain has been set on the server properly
+      $serverString = 'from="chat.hiretheworld.com"';
+      // This indicates that the HiretheWorld Authentication plugin is loaded
+      $HTWMechanism = '<mechanism>X-HIRETHEWORLD-SESSION</mechanism>';
+
+      if(mb_strpos($buf, $startOfResponse) === FALSE)
+        throw new Exception("Openfire not sending start of stream");
+
+      if(mb_strpos($buf, $serverString) === FALSE)
+        throw new Exception("Openfire not configured for the chat.Hiretheworld.com domain");
+
+      if(mb_strpos($buf, $HTWMechanism) === FALSE)
+        throw new Exception("Openfire not sending X-HIRETHEWORLD-SESSION SASL mechanism");
+
+      print "Openfire is running normally";
+    }
+    catch(Exception $e)
+    {
+      print $e->getMessage();
+
+      // Send error email
+      $this->load->helper('email');
+
+      $data = array();
+      $data['user'] = new stdClass();
+      $data['user']->email_address = (ENVIRONMENT == 'production' ? 'arash@hiretheworld.com' : 'htwcrons@mailinator.com');
+      $data['error'] = $e->getMessage();
+      $data['view'] = 'emails/admin/openfire-error';
+      $data['subject'] = 'An Error Has Occurred While Checking Openfire';
+      sendEmail($data, false);
+    }
+  }
+
 }

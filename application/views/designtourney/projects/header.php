@@ -29,6 +29,8 @@
   <? // HIDDEN FIELDS ?>
   <input type="hidden" name="page_number" id="page_number" value="<?= isset($page_number)? $page_number : '1'?>" />
   <input type="hidden" name="project_id" value="<?= $project->id ?>" />
+  <input type="hidden" name="is_blind" id="is_blind" value="<?= $project->has('ps') ?>" />
+  <input type="hidden" name="entry_count" id="entry_count" value="<?= $project->numberOfEntries() ?>" />
   <? if( $page == 'entries' ): ?>
     <input type="hidden" id="uri" value="project/<?= url_title($project->name) .'/'. $project->id ?>" />
   <? elseif( $page == 'rating' ): ?>
@@ -334,12 +336,13 @@
             <? endif ?>
           </td>
           <td></td>
-          <td><? if( $project->extended ): ?>
-                <a href="#" id="contest-extension">Contest Extended!</a>
-                <div class="hidden" id="contest-extension-content">
+          <td>
+            <? if( $project->extended ): ?>
+              <a href="#" id="contest-extension">Contest Extended!</a>
+              <div class="hidden" id="contest-extension-content">
                 <p>The contest holder has purchased a 5 days extension!</p>
               </div>
-              <? endif ?>
+            <? endif ?>
           </td>
           <td></td>
           <td class = "last-child"></td>
@@ -350,20 +353,34 @@
         <tr>
           <td colspan="4" class="info-bar">
             <div id="dsubmit">
-              <meta itemprop="interactionCount" content="UserLikes:<?= $entry->numberOfVotes() ?>" />
-              <ul class="list-items left">
-                <li class="rating">
-                  <? for ( $k = 1; $k <= 5; $k++ ): ?>
-                    <?= form_radio('rating_'.$entry->id, $k, $entry->rating == $k, 'class="star" disabled="disabled"') ?>
-                  <? endfor ?>
-                </li>
-              </ul>
+              <?
+                if
+                (
+                  $entry->project()->ended() ||
+                  (
+                    $this->auth_user->exists() &&
+                    (
+                      $this->auth_user->owns($entry) ||
+                      $this->auth_user->owns($entry->project())
+                    )
+                  )
+                ):
+              ?>
+                <meta itemprop="interactionCount" content="UserLikes:<?= $entry->numberOfVotes() ?>" />
+                <ul class="list-items left">
+                  <li class="rating">
+                    <? for ( $k = 1; $k <= 5; $k++ ): ?>
+                      <?= form_radio('rating_'.$entry->id, $k, $entry->rating == $k, 'class="star" disabled="disabled"') ?>
+                    <? endfor ?>
+                  </li>
+                </ul>
+              <? endif ?>
             </div>
             <div id="date">
               <?
-              $this->load->helper('date');
-              $utc = convertLocaltoUTCString($entry->date, 'Y-m-d H:i:s', true);
-              $local = convertUTCtoLocalString($utc, 'Y-m-d H:i:s', false);
+                $this->load->helper('date');
+                $utc = convertLocaltoUTCString($entry->date, 'Y-m-d H:i:s', true);
+                $local = convertUTCtoLocalString($utc, 'Y-m-d H:i:s', false);
               ?>
               Entry Submitted on: <b><?= date("F j, Y  g:i a", strtotime($local)) ?></b>
             </div>

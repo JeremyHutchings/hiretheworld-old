@@ -15,6 +15,7 @@
     }
     ?>
     <link rel="stylesheet" type="text/css" href="/application/css/header-footer/list.css?vers=<?= $version ?>" media="all" />
+    <link rel="stylesheet" type="text/css" href="/application/css/mkt/type/proximanova.css?vers=<?= $version ?>" media="all" />
     <link rel="stylesheet" type="text/css" href="/application/css/header-footer/icon.css?vers=<?= $version ?>" media="all" />
     <link rel="stylesheet" type="text/css" href="/application/css/header-footer/menu.css?vers=<?= $version ?>" media="all" />
     <link rel="stylesheet" type="text/css" href="/application/css/header-footer/navbar.css?vers=<?= $version ?>" media="all" />
@@ -24,6 +25,7 @@
     <link rel="stylesheet" type="text/css" href="/application/css/HTW/inputs.css?vers=<?= $version ?>" media="all" />
     <link rel="stylesheet" type="text/css" href="/application/css/HTW/print.css?vers=<?= $version ?>" media="print" />
     <link rel="stylesheet" type="text/css" href="/application/css/HTW/message-counter.css?vers=<?= $version ?>" media="all" />
+    <link rel="stylesheet" type="text/css" href="/application/css/HTW/bootstrap-buttons.css?vers=<?= $version ?>" media="all" />
     <link rel="stylesheet" type="text/css" href="<?=$css_path?>/mkt.css?vers=<?= $version ?>" />
     <link rel="stylesheet" type="text/css" href="/application/css/HTW/buttons.css?vers=<?= $version ?>" />
     <link rel="stylesheet" type="text/css" href="/application/css/HTW/qtip.css?vers=<?= $version ?>" />

@@ -1377,14 +1377,14 @@ class Projects extends CI_Controller
         $this->comment->body = trim( $this->input->post('comments_for_provider') );
         $this->comment->date = dbtime();
         $this->comment->user_id = $this->auth_user->id;
-        $this->comment->toProvider($this->projectWinner->id, $this->config->item('sites')->idea_contests);
+        $this->comment->toProvider($this->projectWinner);
       }
       elseif( trim( $this->input->post('comments_for_client') ) != '' )
       {
         $this->comment->body = trim( $this->input->post('comments_for_client') );
         $this->comment->date = dbtime();
         $this->comment->user_id = $this->auth_user->id;
-        $this->comment->toClient($this->projectWinner->id, $this->config->item('sites')->idea_contests);
+        $this->comment->toClient($this->projectWinner);
       }
       if( trim( $this->input->post('site_comments') ) != '' )
       {
@@ -1392,7 +1392,7 @@ class Projects extends CI_Controller
         $this->comment->body = trim( $this->input->post('site_comments') );
         $this->comment->date = dbtime();
         $this->comment->user_id = $this->auth_user->id;
-        $this->comment->toSite($this->projectWinner->id, $this->config->item('sites')->idea_contests);
+        $this->comment->toSite($this->projectWinner);
       }
       /*
       if( $provider_rating )

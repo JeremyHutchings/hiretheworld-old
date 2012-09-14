@@ -103,6 +103,7 @@ RedirectMatch 404 /phpunit_tests(/|$)
 RedirectMatch 404 /ant-build(/|$)
 RedirectMatch 404 /build.xml$
 RedirectMatch 404 /geocode(/|$)
+RedirectMatch 404 /openfire(/|$)
 
 # use custom 404
 # - This is a hack!  /error_404 doesn't exist, so it will get handled by
@@ -189,3 +190,5 @@ RewriteRule how-it-works/design/stationery-contests /stationery-design [R=301,L]
 RewriteRule how-it-works/design/website-design-contests /website-design [R=301,L]
 
 RewriteRule nanaimo-logo-contest /nanaimo-logo-design-contest [R=301,L]
+RewriteRule ^stationery-design$ /business-card-design [R=301,L]
+

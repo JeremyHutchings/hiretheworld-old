@@ -379,7 +379,7 @@ function correct_url($address)
  * @param string $comment , array $entries
  * @return string $comment
  */
-function entry_urls($comment, $entries)
+function entries_urls($comment, $entries)
 {
   $ci = &get_instance();
   $entryObject = $ci->load->model_temp('entry', true);
@@ -387,17 +387,35 @@ function entry_urls($comment, $entries)
   foreach( $entries as $entry )
   {
     $entry = $entryObject->load($entry);
-    $rel = $entry->file()->thumb();
-    $rel_small = $entry->file()->thumb('small_thumb_bucket');
-
     if($ci->auth_user->canView($entry))
     {
-      $comment = preg_replace("/#".$entry->number."/", "<a class='tooltip-comment' href=".createEntryURL($entry).">#".$entry->number."</a> <div class='hidden'> <img src='$rel'' alt='#$entry->number' /> </div>" , $comment);
+      $entryDiv = entry_urls($entry, $ci->auth_user);
+      $comment = preg_replace("/#".$entry->number."(\D|$)/", $entryDiv."$1", $comment);
     }
   }
 
   return $comment;
 }
+
+/**
+ * Checks that the user can view the entry
+ * then generates the html for previewing the entry in a qtip
+ *
+ * @param $entry The entry object
+ * @param $user The user object which is an instance of DT_user
+ * @return The html to display the entry preview qtip
+ */
+function entry_urls($entry, $user)
+{
+  if($user instanceof DT_User && $user->canView($entry))
+  {
+    $rel = $entry->file()->thumb();
+    return '<a class="tooltip-comment" href="'.createEntryURL($entry).'">#'.$entry->number.'</a> <div class="hidden"> <img src="'.$rel.'" alt="#'.$entry->number.'" /></div>';
+  }
+
+  return "#".$entry->number;
+}
+
 
 /**
  * Searches a comment for any string (username), and uses the passed in array of user objects to automatically turn it into a link to the user profile
@@ -430,6 +448,23 @@ function username_urls($comment, $users)
 function share_img_url()
 {
   return site_url('/application/images/og_logo.png');
+}
+
+
+/**
+ * Generates a link to a comment for use in the comment digest email
+ * This allows us to record which comments the user clicks on in the email
+ *
+ * @param $email_address The email address to which the email is being sent
+ * @param $user_id The user who will receive the email
+ * @param $project_id The system project id of the project to which the comment belongs
+ * @param $min_comment The comment id of the first comment in the discussion
+ * @param $max_comment The comment id of the most recent comment in the discussion
+ * @return The url to which to link in the email
+ */
+function generateCommentEmailLink($email_address, $user_id, $project_id, $min_comment, $max_comment)
+{
+  return email_url($email_address, site_url('ajax/commentsRedirect/'.$user_id.'/'.$project_id.'/'.$min_comment.'/'.$max_comment));
 }
 
 ?>

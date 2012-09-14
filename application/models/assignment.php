@@ -124,6 +124,7 @@ class Assignment extends BaseProject
     $this->_project_type = 101; // arbitrary number
     $this->_project_field_status = '';
     $this->_project_field_deleted = '';
+    $this->_project_field_freelancer_id = 'provider_id';
     $this->_project_field_name = '';
   }
 
@@ -1037,13 +1038,12 @@ class Assignment extends BaseProject
 
       if( $terms->project_timeline == 2 )
       {
-        $files_join = 'join files on files.source_id = w_x.id and files.deleted =  0 and files.type = ' . $file->type('wdf')->id;
+        $files_join = 'join files on files.source_id = w.id and files.deleted =  0 and files.type = ' . $file->type('wdf')->id;
       }
 
       if( $limit_date != null )
       {
         $limit_date_query =  " and w.timestamp <= '$limit_date'";
-        $limit_date_query .= " and w_x.timestamp <= '$limit_date'";
       }
 
       if( $page != null )
@@ -1052,55 +1052,61 @@ class Assignment extends BaseProject
       }
 
       $valid_updates = $ci->db->query('
-          select w.start_timestamp, w.end_timestamp, w.id, w.overtime
+          select w.timestamp, w.start_timestamp, w.end_timestamp, w.id, w.overtime
           from work_diary w
-          join work_diary w_x on w_x.timestamp <= w.end_timestamp
-            and w_x.timestamp >= w.start_timestamp
-            and w_x.comment IS NOT NULL
           ' . $files_join . '
-          where w.type = ' . WorkDiary::$_TYPES['time'] . '
+          where w.type = ' . WorkDiary::$_TYPES['manual'] . '
             ' . $limit_date_query . '
             and w.assignment_id = ' . $this->id . '
             and w.deleted = 0
             and w.pay_period = ' . $period . '
             and w.status IN (' . implode(',',$status) . ')
-            and w_x.status IN (' . implode(',',$status) . ')
-            and w_x.type IN (2,1)
-            and w_x.deleted = 0
-            and w_x.pay_period = ' . $period . '
           group by w.id
-          order by w.start_timestamp desc
+          order by w.timestamp asc
           ' . $page_query)->result();
 
       $last_update = null;
-      foreach( $valid_updates as $update )
+
+      // Loop through all the updates and account for updates that
+      // meet the interval set in contract terms
+      for( $i = 0; $i < count($valid_updates); $i++ )
       {
-        $diff = strtotime($update->end_timestamp) - strtotime($update->start_timestamp);
-        if( $diff > 0 )
+        $current = strtotime( $valid_updates[$i]->timestamp );
+
+        // This will only be empty on the first update
+        if( empty($start) )
         {
-          $is_overtime = $update->overtime == 1;
-
-          if( $is_overtime )
-            $overtime += $diff;
-          else
-            $total += $diff;
-
-          if( $last_update != null )
-          {
-            $diff = strtotime($update->end_timestamp) - strtotime($last_update->start_timestamp);
-            if( $diff > 0 )
-            {
-              if( $is_overtime )
-                $overtime -= $diff;
-              else
-                $total -= $diff;
-            }
-          }
-
-          $last_update = $update;
-          $update_ids[] = $update->id;
+          $start = strtotime( $valid_updates[$i]->timestamp );
         }
+        $end = strtotime( ($terms->interval / 1000).' seconds', $start );
+
+        // Every time our record falls between the start and end times
+        // that are specified by the contract terms, add to the total.
+        // If the update came after the expected interval, then add another
+        // hour to the total time. This would happen if the client is
+        // stopped and started again after the contract term interval has passed
+        if( $current >= $start && $current < $end || $current > $end )
+        {
+          if( $valid_updates[$i]->overtime )
+            $overtime += $terms->interval;
+          else
+            $total += $terms->interval;
+
+          // If this is the start of another stream of updates
+          // then set the next start time accordingly.
+          if( $current > $end )
+            $start = strtotime(($terms->interval / 1000).' seconds', $current);
+          else
+            $start = $end;
+        }
+        elseif( $current < $start )
+          continue;
+
+        $last_update = $end;
+        $update_ids[] = $valid_updates[$i+1]->id;
       }
+      $total = $total / 1000;
+      $overtime = $overtime / 1000;
     }
     else if ($terms->project_timeline == 1)
     {
@@ -1348,8 +1354,7 @@ class Assignment extends BaseProject
     $rating->score = rating::average(false, $user_id, null, $assignment);
 
     // extracting the comment string from the comment object
-    $rating->comment = Comment::feedbackComments($source_id, config_item('sites')->freelance, $user_type);
-    $rating->comment = (is_object($rating->comment)) ? $rating->comment->body : null;
+    $rating->comment = $this->feedbackComments($user_type);
 
     return array($rating);
   }
@@ -1406,80 +1411,52 @@ class Assignment extends BaseProject
   }
 
   /**
-   * returns feedback comments of a particular source
+   * returns feedback comments
    *
-   * @param string $table
+   * $user_type may be eitehr 'client' or 'provider'.
+   *
+   * @param string
    * @return string
    */
-  protected function feedbackComments($table)
+  public function feedbackComments($user_type)
   {
-    $ci = &get_instance();
-
-    $index = '_'.$table.'_'.$this->id;
+    $index = "_{$user_type}_{$this->id}";
     if( !isset($this->_custom_vars[$index]) )
     {
-      $res = $ci->db
-        ->from($table)
-        ->join('comments', $table.'.comment_id=comments.id')
-        ->where('source_id = '.$this->id)
-        ->where('site = '.config_item('sites')->freelance)
-        ->get()->row();
+      $ci = &get_instance();
+      $ci->load->model_only('Comment');
 
-      if (is_object($res))
-      {
-        $this->$index = $res->body;
-      }
-      else
-      {
-        $this->$index = '';
-      }
-      $this->_custom_vars[$index] = true;
+      $res = Comment::feedbackComments($this, $user_type);
+      $this->_custom_vars[$index] = (is_object($res)) ? $res->body : '';
     }
-    return $this->$index;
+
+    return $this->_custom_vars[$index];
   }
 
   /**
-   * returns feedback comments for the provider
+   * returns feedback comments for the user
    *
-   * @return string
-   */
-  public function feedbackCommentsProvider()
-  {
-    return $this->feedbackComments('provider_comments');
-  }
-
-  /**
-   * returns feedback comments for the client
-   *
-   * @return string
-   */
-  public function feedbackCommentsClient()
-  {
-    return $this->feedbackComments('client_comments');
-  }
-
-  /**
-   * returns feedback comments for the user, who is a provider or client, of a
-   * particular source
+   * $user maybe be either a client or provider.
    *
    * @param object $user
    * @return string
    */
   public function comments($user)
   {
-    $ret = '';
     $user_id = self::checkId($user);
-    if( !$user_id ) return $ret;
-
-    if( $user_id == $this->provider_id )
+    if (empty($user_id))
     {
-      $ret = $this->feedbackComments('provider_comments');
+      return '';
+    }
+    elseif ($user_id == $this->provider_id)
+    {
+      return $this->feedbackComments('provider');
     }
     else
     {
-      $ret = $this->feedbackComments('client_comments');
+      return $this->feedbackComments('client');
     }
-    return $ret;
+
   }
 
   /**
@@ -1562,6 +1539,16 @@ class Assignment extends BaseProject
   public function project_get_owner_id()
   {
     return $this->owner()->id;
+  }
+
+  /**
+   * See superclass documentation.
+   *
+   * @return  int
+   */
+  public function project_get_parent_id()
+  {
+    return $this->job()->project_get_project_id();
   }
 
   /**
