@@ -600,14 +600,13 @@ class Tasks extends CI_Controller {
 
 
     if(!write_file($sitemapindex_location.'sitemap.xml', xml_print($sitemapxml, true)))
-     echo 'COULD NOT WRITE XML SITEMAP!'.$newLine;
+      echo 'COULD NOT WRITE XML SITEMAP!'.$newLine;
     else
-     echo 'XML Sitemap Written!'.$newLine;
+      echo 'XML Sitemap Written!'.$newLine;
 
     echo 'Finished Generating XML Sitemap'.$newLine;
 
     echo 'Exiting'.$newLine;
-    exit();
   }
 
   // Creates cropped images from winning design contest entries to display on the front page

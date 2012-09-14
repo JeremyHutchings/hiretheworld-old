@@ -1666,7 +1666,7 @@ class Admin extends CI_Controller {
         {
           $this->session->set_usermsg(4, 'No such entry.');
           redirect('admin/mkt');
-          exit();
+          return;
         }
 
         $point1 = $this->input->post('point1');
@@ -1684,7 +1684,7 @@ class Admin extends CI_Controller {
         {
           $this->session->set_usermsg(4, 'Error with crop coordinates');
           redirect('admin/mkt');
-          exit();
+          return;
         }
 
         // Insert into database
@@ -1693,7 +1693,7 @@ class Admin extends CI_Controller {
         ', y1='.$y1.', x2='.$x2.', y2='.$y2.';');
 
         redirect('admin/mkt');
-        exit(true);
+        return;
       }
 
       // Grab contest_id and entry_id from POST if set
@@ -1721,7 +1721,7 @@ class Admin extends CI_Controller {
       {
         $this->session->set_usermsg(4, 'No such entry. Are you sure the contest has a winner selected?');
         redirect('admin/mkt');
-        exit();
+        return;
       }
 
       // Show view
@@ -1740,7 +1740,7 @@ class Admin extends CI_Controller {
     {
       $this->session->set_usermsg(4, 'Sorry, only administrators and Yoda can see this page.');
       redirect('users/login');
-      exit();
+      return;
     }
   }
 
@@ -3403,7 +3403,7 @@ class Admin extends CI_Controller {
         sendEmail($data);
         // Take them back to the simulation page
         redirect('admin/simulation');
-        exit();
+        return;
       }
 
       // Show the list of events and preload the form for event 1
@@ -3691,7 +3691,7 @@ class Admin extends CI_Controller {
         {
           $this->session->set_usermsg('1', 'No signature file found for the main jar');
           redirect('admin/client_software_updates');
-          exit();
+          return;
         }
 
         if($windows_updater && empty($_FILES['updaterSigWindows']['name']))
@@ -3721,7 +3721,7 @@ class Admin extends CI_Controller {
         {
           $this->session->set_usermsg('1', 'No version specified');
           redirect('admin/client_software_updates');
-          exit();
+          return;
         }
         else
         {
@@ -3822,7 +3822,7 @@ class Admin extends CI_Controller {
           $this->session->set_usermsg('1', 'Version '.$version.' uploaded successfully.');
 
         redirect('admin/client_software_updates');
-        exit();
+        return;
       }
 
       // Get Latest Version From DB
