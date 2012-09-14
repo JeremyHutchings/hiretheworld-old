@@ -2792,12 +2792,159 @@ class Project extends BaseProject
     return $this->_custom_vars[$index];
   }
 
+  /**
+   * Checks to see if the project is in it's last day before it ends.
+   * @return bool
+   */
+  public function inLastDay()
+  {
+    $end_date = $this->end_date();
+    $date = diff($end_date);
+
+    if( $date->days == 0 && $date->hours < 24)
+    {
+      return true;
+    }
+    return false;
+  }
+
+  /** Returns true if the designer's entry is in the array. Used in the feedback function only. For displaying purposes.
+   *
+   * @param integer $designer_id
+   * @param array $ratings
+   *
+   * @return integer | boolean
+   */
+  private function designer_array_search($designer_id, $ratings)
+  {
+    if (!empty($designer_id))
+    {
+      for ($i=0; $i<count($ratings); $i++)
+      {
+        if ($designer_id == $ratings[$i]->designer_id) return $i;
+      }
+    }
+    return false;
+  }
+
+  /**
+   * get the last entry submitted by $freelancer_id
+   *
+   * @return object|null
+   */
+  public function getLastEntry($freelancer)
+  {
+    $freelancer_id = (is_object($freelancer)) ? $freelancer->id : $freelancer;
+
+    $ci = &get_instance();
+
+    $ci->db->where('project_id', $this->id);
+    $ci->db->where('designer_id', $freelancer_id);
+    $ci->db->where('deleted', 0);
+    $ci->db->select_max('id');
+    $id = $ci->db->get('dt_entries')->row()->id;
+
+    $entryObj = null;
+    if (!empty($id))
+    {
+      $entryObj = $ci->load->model_temp('entry', true);
+      $entryObj->read($id);
+
+      if (!$entryObj->exists())
+      {
+        $entryObj = null;
+      }
+
+    }
+
+    return $entryObj;
+  }
+
+  /**
+   * Performs a database query load the entry corresponding to a certain entry number in this project
+   * Exludes deleted entries
+   *
+   * @param $entry_number The number of the entry to get
+   * @return The entry
+   */
+  public function getEntryByNumber($entry_number)
+  {
+    $ci = &get_instance();
+    $entryObj = $ci->load->model_temp('entry', true);
+
+    $ci->db->where('project_id', $this->id);
+    $ci->db->where('deleted', 0);
+    $ci->db->where('number', $entry_number);
+    $result = $ci->db->get('dt_entries')->row();
+
+    if(count($result) > 0)
+    {
+      $entryObj->load($result);
+    }
+
+    return $entryObj;
+  }
+
+  /**
+   * Performs a database query to return all the rows corresponding to $entry_numbers
+   * Exludes deleted entries
+   *
+   * @param array $entry_numbers
+   * @return array of stdObject
+   */
+  public function getEntriesByNumber($entry_numbers)
+  {
+    $ci = &get_instance();
+
+    return (empty($entry_numbers)) ? array() : $ci->db->where(array('project_id'=>$this->id, 'deleted'=>0))->where_in('number',$entry_numbers)->get('dt_entries')->result();
+  }
+
+  /**
+   * Updates the status of the contest to the provided status
+   *
+   * @param integer $status
+   */
+  public function changeStatus($status)
+  {
+    $this->status = $status;
+    $this->save();
+    $ci = &get_instance();
+    if($status == project::$_STATUS['Open'])
+    {
+      $ci->load->model_only('systemlog');
+      $subscription = $ci->load->model_temp('Subscription');
+      $subscription->add($this->owner_id, 'Project', SystemLog::getMessageOffset('Project', project::$_LOG_TYPES['new_entries']), $this->id, 1, true);
+      $subscription->add($this->owner_id, 'Project', SystemLog::getMessageOffset('Project', project::$_LOG_TYPES['first_entry']), $this->id, 1, true);
+      $subscription->add($this->owner_id, 'Project', SystemLog::getMessageOffset('Project', Project::$_LOG_TYPES['hot_or_not_unlocked']), $this->id, 1, true);
+    }
+    else if($status == project::$_STATUS['Wrap Up'])
+    {
+      $ci->load->model_only('systemlog');
+      $subscription = $ci->load->model_temp('Subscription');
+      $subscription->removeAll('Project', SystemLog::getMessageOffset('Project', project::$_LOG_TYPES['new_entries']), $this->id);
+      $subscription->removeAll('Project', SystemLog::getMessageOffset('Project', project::$_LOG_TYPES['first_entry']), $this->id);
+      $subscription->removeAll('Project', SystemLog::getMessageOffset('Project', project::$_LOG_TYPES['hot_or_not_unlocked']), $this->id);
+    }
+  }
+
+  /**
+   * Returns the highest rated entry from this project
+   */
+  public function highestRatedEntry()
+  {
+    $ci = &get_instance();
+    $entry = $ci->load->model_temp('entry', true);
+    $row = $ci->db->where('project_id', $this->id)->where('deleted', 0)->where('withdrawn', 0)->order_by('rating', 'desc')->limit(1)->get('dt_entries')->row();
+    $entry->load( $row );
+    return $entry;
+  }
+
   /*
-  * getNiches
-  * returns an array of all the niches for a contest. Returns 0 if no niches are found to select the 'none' item in the admin mkt panel select box.
-  *
-  * @return array of niche ids
-  */
+   * getNiches
+   * returns an array of all the niches for a contest. Returns 0 if no niches are found to select the 'none' item in the admin mkt panel select box.
+   *
+   * @return array of niche ids
+   */
   public function getNiches()
   {
     $ci = &get_instance();
@@ -2838,12 +2985,12 @@ class Project extends BaseProject
   }
 
   /**
-  * getKeywords
-  * returns the list of keywords from the database for this job
-  *
-  * @param int $limit the number of keywords to return
-  * @return array of keywords
-  */
+   * getKeywords
+   * returns the list of keywords from the database for this job
+   *
+   * @param int $limit the number of keywords to return
+   * @return array of keywords
+   */
   public function getKeywords($limit = 12)
   {
     $ci = &get_instance();
@@ -2851,11 +2998,11 @@ class Project extends BaseProject
   }
 
   /**
-  * industries
-  * returns the list of industries from the database for this job
-  *
-  * @return array of industries
-  */
+   * industries
+   * returns the list of industries from the database for this job
+   *
+   * @return array of industries
+   */
   public function industries()
   {
     $ci = &get_instance();
@@ -3073,153 +3220,6 @@ class Project extends BaseProject
   public function project_get_display()
   {
     return $this->getBudgetNameFromID()->name == 'Pro';
-  }
-
- /**
-  * Checks to see if the project is in it's last day before it ends.
-  * @return bool
-  */
-  public function inLastDay()
-  {
-    $end_date = $this->end_date();
-    $date = diff($end_date);
-
-    if( $date->days == 0 && $date->hours < 24)
-    {
-      return true;
-    }
-    return false;
-  }
-
-  /** Returns true if the designer's entry is in the array. Used in the feedback function only. For displaying purposes.
-   *
-   * @param integer $designer_id
-   * @param array $ratings
-   *
-   * @return integer | boolean
-   */
-  private function designer_array_search($designer_id, $ratings)
-  {
-    if (!empty($designer_id))
-    {
-      for ($i=0; $i<count($ratings); $i++)
-      {
-        if ($designer_id == $ratings[$i]->designer_id) return $i;
-      }
-    }
-    return false;
-  }
-
-  /**
-   * get the last entry submitted by $freelancer_id
-   *
-   * @return object|null
-   */
-  public function getLastEntry($freelancer)
-  {
-    $freelancer_id = (is_object($freelancer)) ? $freelancer->id : $freelancer;
-
-    $ci = &get_instance();
-
-    $ci->db->where('project_id', $this->id);
-    $ci->db->where('designer_id', $freelancer_id);
-    $ci->db->where('deleted', 0);
-    $ci->db->select_max('id');
-    $id = $ci->db->get('dt_entries')->row()->id;
-
-    $entryObj = null;
-    if (!empty($id))
-    {
-      $entryObj = $ci->load->model_temp('entry', true);
-      $entryObj->read($id);
-
-      if (!$entryObj->exists())
-      {
-        $entryObj = null;
-      }
-
-    }
-
-    return $entryObj;
-  }
-
-  /**
-   * Performs a database query load the entry corresponding to a certain entry number in this project
-   * Exludes deleted entries
-   *
-   * @param $entry_number The number of the entry to get
-   * @return The entry
-   */
-  public function getEntryByNumber($entry_number)
-  {
-    $ci = &get_instance();
-    $entryObj = $ci->load->model_temp('entry', true);
-
-    $ci->db->where('project_id', $this->id);
-    $ci->db->where('deleted', 0);
-    $ci->db->where('number', $entry_number);
-    $result = $ci->db->get('dt_entries')->row();
-
-    if(count($result) > 0)
-    {
-      $entryObj->load($result);
-    }
-
-    return $entryObj;
-  }
-
-  /**
-   * Performs a database query to return all the rows corresponding to $entry_numbers
-   * Exludes deleted entries
-   *
-   * @param array $entry_numbers
-   * @return array of stdObject
-   */
-  public function getEntriesByNumber($entry_numbers)
-  {
-    $ci = &get_instance();
-
-    return (empty($entry_numbers)) ? array() : $ci->db->where(array('project_id'=>$this->id, 'deleted'=>0))->where_in('number',$entry_numbers)->get('dt_entries')->result();
-  }
-
-  /**
-   * Updates the status of the contest to the provided status
-   *
-   * @param integer $status
-   */
-  public function changeStatus($status)
-  {
-    $this->status = $status;
-    $this->save();
-    $ci = &get_instance();
-    if($status == project::$_STATUS['Open'])
-    {
-      $ci->load->model_only('systemlog');
-      $subscription = $ci->load->model_temp('Subscription');
-      $subscription->add($this->owner_id, 'Project', SystemLog::getMessageOffset('Project', project::$_LOG_TYPES['new_entries']), $this->id, 1, true);
-      $subscription->add($this->owner_id, 'Project', SystemLog::getMessageOffset('Project', project::$_LOG_TYPES['first_entry']), $this->id, 1, true);
-      $subscription->add($this->owner_id, 'Project', SystemLog::getMessageOffset('Project', Project::$_LOG_TYPES['hot_or_not_unlocked']), $this->id, 1, true);
-    }
-    else if($status == project::$_STATUS['Wrap Up'])
-    {
-      $ci->load->model_only('systemlog');
-      $subscription = $ci->load->model_temp('Subscription');
-      $subscription->removeAll('Project', SystemLog::getMessageOffset('Project', project::$_LOG_TYPES['new_entries']), $this->id);
-      $subscription->removeAll('Project', SystemLog::getMessageOffset('Project', project::$_LOG_TYPES['first_entry']), $this->id);
-      $subscription->removeAll('Project', SystemLog::getMessageOffset('Project', project::$_LOG_TYPES['hot_or_not_unlocked']), $this->id);
-    }
-  }
-
-  /**
-  * Returns the highest rated entry from this project
-  */
-  public function highestRatedEntry()
-  {
-    $ci = &get_instance();
-    $entry = $ci->load->model_temp('entry', true);
-    $row = $ci->db->where('project_id', $this->id)->where('deleted', 0)->where('withdrawn', 0)->order_by('rating', 'desc')->limit(1)->get('dt_entries')->row();
-    $entry->load( $row );
-    return $entry;
   }
 
   /****************************************************************
