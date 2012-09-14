@@ -132,13 +132,25 @@ function receiveMessageHandler(message)
     }
 
     // Pre generate the files HTML before constructing the comment div
+    // - openfile may send us duplicated files, so we need to supress
+    //   them here (probably a bug in openfire)
+    var foundFiles = new Array();
+
     var files = new Array();
     $(message).find("file").each(function(key, file)
     {
       file = $(file);
       var link = file.text();
       var filename = file.attr('filename');
-      files.push('<a href="'+link+'" title="Download '+filename+'" class="comment-file icon-download" target="_blank">Download '+filename+'</a>');
+
+      // found a duplicated filename
+      if (foundFiles[filename])
+      {
+        return;
+      }
+      foundFiles[filename] = link;
+
+      files.push('<a href="' + link + '" title="Download ' + filename + '" class="comment-file icon-download" target="_blank">Download ' + filename + '</a>');
     });
 
     // Generate the HTML for the comment div
