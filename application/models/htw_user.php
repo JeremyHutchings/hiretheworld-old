@@ -5892,6 +5892,12 @@ class HTW_User extends BaseModel
    */
   public function setVisit($project, $private = false)
   {
+    // can't visit if not logged in
+    if (!$this->exists())
+    {
+      return;
+    }
+
     // keep track of if we've been called before
     static $setVisited = array();
 
@@ -5921,6 +5927,12 @@ class HTW_User extends BaseModel
    */
   public function watch($project)
   {
+    // can't watch if not logged in
+    if (!$this->exists())
+    {
+      return;
+    }
+
     // keep track of if we've been called before
     static $setWatched = array();
 
