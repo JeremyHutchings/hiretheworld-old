@@ -2802,12 +2802,12 @@ class Project extends BaseProject
     return parent::features($type, config_item('sites')->designtourney, $date);
   }
 
-  /**
-   * Gives the budget type name for the budget type id
-   *
-   * @param int
-   * @return string
-   */
+ /**
+  * Gives the budget type name for the budget type id
+  *
+  * @param int
+  * @return string
+  */
   public function getBudgetNameFromID($id = null)
   {
     $ci = &get_instance();
@@ -2816,10 +2816,10 @@ class Project extends BaseProject
     return $ci->db->select('name')->from('budget_types')->where('id', $id)->get()->row();
   }
 
-  /**
-   * Checks to see if the project is in it's last day before it ends.
-   * @return bool
-   */
+ /**
+  * Checks to see if the project is in it's last day before it ends.
+  * @return bool
+  */
   public function inLastDay()
   {
     $end_date = $this->end_date();
@@ -2965,7 +2965,10 @@ class Project extends BaseProject
 
   /*
    * getNiches
-   * returns an array of all the niches for a contest. Returns 0 if no niches are found to select the 'none' item in the admin mkt panel select box.
+   *
+   * Returns an array of all the niches for a contest. Returns 0 if no
+   * niches are found to select the 'none' item in the admin mkt panel
+   * select box.
    *
    * @return array of niche ids
    */
@@ -3010,7 +3013,8 @@ class Project extends BaseProject
 
   /**
    * getKeywords
-   * returns the list of keywords from the database for this job
+   *
+   * Returns the list of keywords from the database for this job.
    *
    * @param int $limit the number of keywords to return
    * @return array of keywords
@@ -3023,7 +3027,8 @@ class Project extends BaseProject
 
   /**
    * industries
-   * returns the list of industries from the database for this job
+   *
+   * Returns the list of industries from the database for this job.
    *
    * @return array of industries
    */
