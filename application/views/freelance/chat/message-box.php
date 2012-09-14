@@ -10,15 +10,15 @@
     <div><?= form_textarea('body', set_value('body'), 'class="body"') ?></div>
 
     <div class="span-12 last fileinputs">
-      <div id="file">
-        <span class = "freelancer-attachment icon-attachment span-3 last">
-          <span class = "bold">Attachment</span> <span class="hint">(Max 50MB)</span>
+      <div class="comment-file-attachment">
+        <span class="freelancer-attachment icon-attachment span-3 last">
+          <span class="bold">Attachment</span> <span class="hint">(Max 50MB)</span>
         </span>
-        <input name = "attachment[]" type="file" class="file" />
+        <input name="attachment[]" type="file" class="file" />
       </div>
     </div>
 
     <a class="btn-submit action multi-click small right" href="#" >Send</a>
-    <div class = "red bold span-17" id = "error-box">&nbsp</div>
+    <div class="red bold span-17" id="error-box">&nbsp</div>
   </div>
 </form>

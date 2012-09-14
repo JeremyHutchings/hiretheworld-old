@@ -143,8 +143,10 @@
       <?
         if (isset($light_header_footer) && $light_header_footer == true)  {
           include('mkt/static/includes/header-light.php');
-        } else {
+        } elseif( (!isset($assets['style_version']) || $assets['style_version'] == 1) ) {
           include('mkt/static/includes/header.php');
+        } elseif( $assets['style_version'] == 2 ) {
+          include('mkt/static/new-wrapper/includes/header.php');
         }
       ?>
     </div>

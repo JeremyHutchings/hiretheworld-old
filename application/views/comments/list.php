@@ -1,7 +1,7 @@
 <? // Takes a array of comments and turns them in to HTML
    // This prerenders the existing comments. The PHP handles existing comments while the JS handles new comments.  ?>
 <? foreach($comments as $comment): $comment = $commentObject->load($comment); ?>
-		<?
+    <?
       // Users can delete comments which they own unless it is the cover letter
       $canDelete = true;
       if(isset($isCoverletter) && $isCoverletter)
@@ -15,7 +15,7 @@
       // Set variable for the text to display and the css classes to apply to the header based on the commenter's relationship to the project
       $colourClass = array();
       $authorText = $author->_html->displayName(false);
-      $highlight_text = "";  
+      $highlight_text = "";
 
       if ($comment->author()->isAdministrator())
       {
@@ -23,7 +23,7 @@
         $colourClass[] = 'admin';
         $authorText = $author->_html->displayName(false).' (Administrator)';
       }
-      
+
       if (!empty($project) && $project->exists() && $comment->author()->owns($project, true))
       {
         $highlight_text = 'CONTEST HOLDER';
@@ -43,7 +43,7 @@
       {
         $highlight_text = 'YOU';
         $colourClass[] = 'owner';
-        
+
         if(!empty($application) && $application->exists())
         {
           $authorText = 'You';
@@ -80,7 +80,7 @@
 
       // Convert new lines to <br/> so they appear in the browser
       $body = nl2br($body);
-      
+
       // If this type of comments can have files, the controller will pass in $fileObj
       // If the controller doesn't pass in $fileObj, set it to null so we don't throw warnings when we pass it into the comment view
       if(empty($fileObj))
@@ -97,7 +97,8 @@
           'comment' => $comment,
           '$fileObj' => $fileObj,
           'body' => $body,
-          'canDelete' => $canDelete
+          'canDelete' => $canDelete,
+          'isNew' => (isset($last_comments) && in_array($comment->id, $last_comments)),
           ));
-    ?>  
+    ?>
 <? endforeach ?>
