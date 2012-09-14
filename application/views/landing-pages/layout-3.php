@@ -1,24 +1,26 @@
-<? $ci = &get_instance(); 
+<?
+  $ci = &get_instance();
   if(!empty($page_data['page_config']["contest_ids"]))
-   {
-     $ci->load->helper('project_posting');
-     $contestObject = $ci->load->model_temp('project', true);
-     foreach (explode(",", $page_data['page_config']["contest_ids"]) as $id)
-     {
-       $contestObject->read(intval($id));
-       $contests[] = $contestObject->id;
-     }
-   }
-   $price = '265';
-   $keyword_data['keywords'] = array();
-   if(is_numeric($page_data['page_config']["project_type_id"]))
-   {
-     $type_data = $ci->db->where('id', $page_data['page_config']["project_type_id"])->get('dt_project_types')->row();
-     if(!empty($type_data))
-       $price = $type_data->minimum_price + 65;
-   }
+  {
+    $ci->load->helper('project_posting');
+    $contestObject = $ci->load->model_temp('project', true);
+    foreach (explode(",", $page_data['page_config']["contest_ids"]) as $id)
+    {
+      $contestObject->read(intval($id));
+      $contests[] = $contestObject->id;
+    }
+  }
+  $price = '265';
+  $keyword_data['keywords'] = array();
+  if(is_numeric($page_data['page_config']["project_type_id"]))
+  {
+    $type_data = $ci->db->where('id', $page_data['page_config']["project_type_id"])->get('dt_project_types')->row();
+    if(!empty($type_data))
+      $price = $type_data->minimum_price + 65;
+  }
+
+  $call_to_action = site_url("/designtourney/projects/new/").(!is_numeric($page_data['page_config']["project_type_id"]) ? '' : '?pti='.$page_data['page_config']["project_type_id"].'&amp;step=2');
 ?>
-<? $call_to_action = site_url("/designtourney/projects/new/").(!is_numeric($page_data['page_config']["project_type_id"]) ? '' : '?pti='.$page_data['page_config']["project_type_id"].'&amp;step=2') ?>
 <div id="content" class="layout-3">
       <div class="container">
         <div class="span-24 center">

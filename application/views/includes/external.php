@@ -127,7 +127,7 @@
         $('a[href]').attr('href', function(index, href) {
 
           if(href.match(/\bhiretheworld\.com\b/) == null)
-            return href; 
+            return href;
 
           var param = "c=" + '<?=$campaign ?>';
 

@@ -442,7 +442,7 @@ class Hotornot extends CI_Controller
       $data['response'] = true;
       $data['hot_or_not_code'] = $this->project->code;
       $data['link'] = hot_or_not_share($this->project, $this->project->code);
-      
+
 
       // They clearly have seen the unlock message!
       if( $this->auth_user->mustSee('hot_or_not_unlocked') && !$this->auth_user->isHacked() )

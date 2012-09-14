@@ -533,9 +533,9 @@ class Api extends CI_Controller
     script_auth();
 
     $this->load->model('file');
-    
+
     $original_filename = urldecode($url_original_filename);
-    
+
     $file_data['file_name'] = $hashed_name;
     $file_data['orig_name'] = $original_filename;
     $file_data['full_path'] = './application/tmp/'.$file_data['file_name'];
