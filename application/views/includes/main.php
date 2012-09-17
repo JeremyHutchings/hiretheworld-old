@@ -66,7 +66,7 @@
       </script>
     <![endif]-->
 
-    <link rel="shortcut icon" href="<?= site_url('application/images/favicon.ico') ?>?vers=2" type="image/x-icon" />
+    <link rel="shortcut icon" href="<?= site_url('application/images/favicon.ico') ?>?vers=3" type="image/x-icon" />
     <? include('analytics/head_bottom.php');?>
     <? include('social-widgets/init.php'); ?>
   </head>
