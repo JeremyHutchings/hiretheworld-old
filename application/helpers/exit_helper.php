@@ -10,6 +10,7 @@
 function exit_cleanup($status = null)
 {
   // do whatever cleanup we need to do
+  exit_flushSessionUpdates();
 
   // call system exit
   if (is_int($status) || is_string($status))
@@ -19,6 +20,21 @@ function exit_cleanup($status = null)
   else
   {
     exit;
+  }
+
+}
+
+/**
+ * cleanup function called by post hook
+ */
+function exit_flushSessionUpdates()
+{
+  $ci = &get_instance();
+
+  if (isset($ci->session->batch_write) && $ci->session->batch_write)
+  {
+    $ci->session->batch_write = false;
+    $ci->session->sess_write();
   }
 
 }

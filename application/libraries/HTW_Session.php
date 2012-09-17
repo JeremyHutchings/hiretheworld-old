@@ -2,6 +2,17 @@
 
 class HTW_Session extends CI_Session
 {
+  /*
+   * begin batch-write changes
+   */
+  // If $batch_write is true, all database and cookie calls in
+  // sess_write will be delayed until a call to sess_write after
+  // $batch_write is set to false.
+  var $batch_write = true;
+  /*
+   * end batch-write changes
+   */
+
   // --------------------------------------------------------------------
 
   /**
@@ -73,7 +84,7 @@ class HTW_Session extends CI_Session
     $session = $this->_unserialize($session);
 
     // Is the session data we unserialized an array with the correct format?
-		if ( ! is_array($session) OR ! isset($session['session_id'], $session['ip_address'], $session['user_agent'], $session['last_activity']))
+    if ( ! is_array($session) OR ! isset($session['session_id'], $session['ip_address'], $session['user_agent'], $session['last_activity']))
     {
       $this->sess_destroy();
       return FALSE;
@@ -201,6 +212,17 @@ class HTW_Session extends CI_Session
    */
   public function sess_write()
   {
+    /*
+     * begin batch-write changes
+     */
+    if ($this->batch_write)
+    {
+      return;
+    }
+    /*
+     * end batch-write changes
+     */
+
     // Are we saving custom data to the DB?  If not, all we do is update the cookie
     if ($this->sess_use_database === FALSE)
     {
