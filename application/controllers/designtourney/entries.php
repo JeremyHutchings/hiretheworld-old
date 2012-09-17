@@ -96,7 +96,6 @@ class Entries extends CI_Controller {
     $data['page'] = 'add';
     $data['content_file'] = 'entries/form';
     $data['error'] = $this->upload->display_errors();
-    $data['project_discussion'] = $this->load->view('projects/discussion', $data, true);
     $data['assets'] = get_assets('entries/add');
     $data['page_title'] = $this->entry->project()->name.' &raquo; Submit Design';
     $data['page_description'] = '';

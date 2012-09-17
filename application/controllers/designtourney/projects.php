@@ -457,13 +457,8 @@ class Projects extends CI_Controller {
 
       $this->checkType();
       $this->project->refund();
-      $this->load->library('operation');
-      $this->load->model('invoice');
-      $ret = $this->operation->refundDC( $this->project );
-      if( $ret['status'] == true )
-        $this->session->set_usermsg(2, 'This contest has been refunded. <strong>MAKE SURE YOU SELECT THE WINNERS FOR THIS CONTEST</strong>.');
-      else
-        $this->session->set_usermsg(4, 'Couldn\'t refund the contest.');
+      $this->session->set_usermsg(2, 'This contest has been refunded.');
+
     }
     else
     {
@@ -828,17 +823,21 @@ class Projects extends CI_Controller {
         $data['order'] = $this->input->get('order') ? $this->input->get('order') : $session_order;
         $data['rating'] = $rating;
         if (!$this->project->published())
+        {
           $data['page'] = 'brief';
+        }
         elseif( $rating )
+        {
           $data['page'] = 'rating';
+        }
         elseif( $this->input->get('desid') )
         {
           $data['page'] = 'designer';
         }
         else
+        {
           $data['page'] = 'view';
-/*        $data['content_file'] = 'projects/entriesList';*/
-        $data['project_discussion'] = $this->load->view('projects/discussion', $data, true);
+        }
 
         $data['mktBanner'] = true;
         $this->load->model('project', 'projectObject', true);
@@ -866,12 +865,17 @@ class Projects extends CI_Controller {
 
         if(!$this->project->ended())
         {
-          $numberOfComments = count( $this->project->commentsSinceLastVisit($this->auth_user) );
-          if( $numberOfComments > 0 )
+          $last_comments = $this->project->commentsSinceLastVisit($this->auth_user);
+          $data['last_comments'] = extract_subelements_from_array($last_comments, 'id');
+
+          $numberOfComments = count($last_comments);
+          if ($numberOfComments)
           {
-            $data['global_message'] = 'There are '.$numberOfComments.' comments since your last visit. Please scroll to the bottom of the page to view them!';
+            $data['global_message'] = "There are {$numberOfComments} comments since your last visit.";
           }
-          $this->auth_user->setVisit($this->project);
+
+          // watch the project if viewed
+          $this->auth_user->watch($this->project);
         }
         $this->load->view('includes/main', $data);
       }
@@ -1774,7 +1778,6 @@ class Projects extends CI_Controller {
 
     $this->comment->toProject($this->project);
     $this->session->set_usermsg(2, 'Your comment has been sent.');
-    $this->auth_user->setVisit($this->project);
     redirect(createProjectURL($this->project));
   }
 

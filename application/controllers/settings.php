@@ -1,4 +1,4 @@
-<?php
+<?php if (!defined('BASEPATH')) exit('No direct script access allowed');
 /**
  * the settings controller
  *
@@ -347,8 +347,8 @@ class Settings extends CI_Controller {
       if($this->auth_user->avatarFile()->isImage())
       {
         $this->auth_user->avatarFile()->createThumb(120, './application/files/avatar.png');
-		    $this->file->release();
-  	  }
+        $this->file->release();
+      }
       else
         $this->auth_user->avatarFile()->delete();
 

@@ -3,7 +3,7 @@
  Ilya Braude ilya@drakontas.com
  */
 
-/*jslint browser: true, undef: true, bitwise: true, regexp: true, newcap: true, immed: true */ 
+/*jslint browser: true, undef: true, bitwise: true, regexp: true, newcap: true, immed: true */
 /*global Strophe, $iq*/
 
 Strophe.addConnectionPlugin('connectionmanager', {
@@ -29,7 +29,7 @@ Strophe.addConnectionPlugin('connectionmanager', {
 
         // if true (default), will automatically empty queue on successfull reconnect
         // (+/- 20 stanzas per packet, 2 seconds apart)
-        autoResend: true,
+        autoResend: false,
 
         receiveTimeout: 20, // in seconds
         pingTimeout: 10, // in seconds
@@ -91,7 +91,7 @@ Strophe.addConnectionPlugin('connectionmanager', {
                 //DF.console.log("NOT passing through queue call to Strophe Connection!");
             }
         };
-        
+
         var _onRequestStateChange = conn._onRequestStateChange;
         conn._onRequestStateChange = function(func, req){
             _onRequestStateChange.call(this, function(){
@@ -99,7 +99,7 @@ Strophe.addConnectionPlugin('connectionmanager', {
                 func(req);
             }, req);
         };
-        
+
         // build a reverse lookup of Strophe.Status states
         for(var s in Strophe.Status){
             if(Strophe.Status.hasOwnProperty(s)){
@@ -194,7 +194,7 @@ Strophe.addConnectionPlugin('connectionmanager', {
         if(!el){
             return;
         }
-        
+
 
         // only enqueue elements that are not used for authentication
         // or session establishment.
@@ -243,7 +243,7 @@ Strophe.addConnectionPlugin('connectionmanager', {
                     for(var j = 0; j < els.length; j++){
                         //if(this.element_queue[i] == els[j]){
                         if(this.element_queue[i] && els[j] && (
-                            this.element_queue[i].getAttribute("id") 
+                            this.element_queue[i].getAttribute("id")
                                 == els[j].getAttribute("id"))){  // use request id comparisons instead
                             //DF.console.info("removing from sent queue:", this.element_queue[i]);
                             this.element_queue.splice(i--, 1);
