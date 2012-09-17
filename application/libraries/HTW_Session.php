@@ -554,11 +554,16 @@ class HTW_Session extends CI_Session
   public function sess_gc()
   {
     $expire = $this->now - $this->sess_expiration;
+    $expire_nodata = $this->now - (15 * 60);
     $expire_bot = $this->now - (2 * 60 * 60);
 
     $this->CI->db->query('
       DELETE FROM ' . $this->sess_table_name . ' WHERE
       last_activity < ' . $expire . ' OR
+      (
+        last_activity < ' . $expire_nodata . ' AND
+        user_data = "a:1:{s:11:\"url_history\";a:0:{}}"
+      ) OR
       (
         last_activity < ' . $expire_bot . ' AND
         (

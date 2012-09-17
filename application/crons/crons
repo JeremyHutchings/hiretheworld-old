@@ -1,5 +1,5 @@
 MAILTO=""
-0 */4 * * * wget -O /dev/null https://www.hiretheworld.com/tasks/sessionGC/
+3 * * * * wget -O /dev/null https://www.hiretheworld.com/tasks/sessionGC/
 */30 * * * * wget -O /dev/null https://www.hiretheworld.com/designtourney/tasks/contestEnded/
 0 0 * * * wget -O /dev/null https://www.hiretheworld.com/designtourney/tasks/processNewEntries/
 */10 * * * * wget -O /dev/null https://www.hiretheworld.com/designtourney/tasks/processFirstEntry/
