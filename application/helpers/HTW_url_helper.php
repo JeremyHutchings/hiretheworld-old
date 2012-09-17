@@ -23,7 +23,7 @@ function site_url($uri = '', $has_anchor = false)
   }
   else
   {
-    $buffer = trim($buffer, '/') . '/';
+    $buffer = preg_replace('/^(.*?)\/+$/', '$1/', $buffer);
   }
 
   return $buffer;
