@@ -20,6 +20,16 @@ class Tasks extends CI_Controller {
     ini_set('memory_limit', '512M');
   }
 
+  /**
+   * session garbage collection
+   */
+  function sessionGC($verification = null)
+  {
+    // call manual session garbage collection because it won't be done
+    // automatically any more
+    $this->session->sess_gc();
+  }
+
   function sendEmails($verification = null)
   {
     if ( ENVIRONMENT == 'production' )

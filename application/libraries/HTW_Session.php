@@ -530,6 +530,64 @@ class HTW_Session extends CI_Session
         );
   }
 
+  // --------------------------------------------------------------------
+
+  /**
+   * Garbage collection
+   *
+   * Override so that garbage collection is NOT performed here any more
+   * because we want to do it manually.
+   *
+   * @return  void
+   */
+  protected function _sess_gc()
+  {
+    return;
+  }
+
+  /**
+   * Garbage collection
+   *
+   * Manual garbage collection is meant to be run on an interval from a
+   * cron job
+   */
+  public function sess_gc()
+  {
+    $expire = $this->now - $this->sess_expiration;
+    $expire_bot = $this->now - (2 * 60 * 60);
+
+    $this->CI->db->query('
+      DELETE FROM ' . $this->sess_table_name . ' WHERE
+      last_activity < ' . $expire . ' OR
+      (
+        last_activity < ' . $expire_bot . ' AND
+        (
+          ip_address = "50.57.110.189" OR
+          user_agent LIKE "Wget%" OR
+          user_agent LIKE "%Googlebot%" OR
+          user_agent LIKE "%bingbot%" OR
+          user_agent LIKE "%YandexBot%" OR
+          user_agent LIKE "%ezooms.bot%" OR
+          user_agent LIKE "%msnbot%" OR
+          user_agent LIKE "%LinkedInBot%" OR
+          user_agent LIKE "%AhrefsBot%" OR
+          user_agent LIKE "%MJ12bot%" OR
+          user_agent LIKE "%PaperLiBot%" OR
+          user_agent LIKE "%TweetmemeBot%" OR
+          user_agent LIKE "%bitlybot%" OR
+          user_agent LIKE "%TweetedTimes Bot%" OR
+          user_agent LIKE "%ShowyouBot%" OR
+          user_agent LIKE "%rogerBot%" OR
+          user_agent LIKE "%Twitterbot%" OR
+          user_agent LIKE "%Exabot%" OR
+          user_agent LIKE "%SeznamBot%"
+        )
+      )
+    ');
+
+    log_message('debug', 'Session garbage collection performed.');
+  }
+
   /*********************************************************************
    * end overrides to codeigniter session library
    *********************************************************************/
