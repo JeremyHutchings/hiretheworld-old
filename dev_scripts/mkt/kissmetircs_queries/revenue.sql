@@ -74,7 +74,7 @@ where (inv.action & 0x00000100 > 1 )
   and (inv.status & 0x00008000 > 1) -- completed or reversed invoices only
   and u.exclude_from_analytics = 0
   and p.project_type = 2
-  -- and l.id > $KM_LAST_RAN_FOR_THIS_QUERY
+  -- and inv.id > $KM_LAST_RAN_FOR_THIS_QUERY
 ;
 
 /*********************************************************************************
