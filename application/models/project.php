@@ -1365,13 +1365,13 @@ class Project extends BaseProject
       ->where('c.freelancer_id', null)
       ->where('c.feedback', 0)
       ->where('c.deleted', 0);
-    $total_comments = $this->db->count_all_results();
+    $total_comments = $ci->db->count_all_results();
 
     $ci->db
       ->from('projects AS p')
       ->where('p.project_type', SystemProject::type_id('designtourney'))
       ->where('p.project_deleted', 0);
-    $total_projects = $this->db->count_all_results();
+    $total_projects = $ci->db->count_all_results();
 
     return (round($total_comments / $total_projects));
   }
@@ -2792,109 +2792,6 @@ class Project extends BaseProject
     return $this->_custom_vars[$index];
   }
 
-  /**
-   * See superclass documentation.
-   *
-   * @return int
-   */
-  public function project_get_global_status()
-  {
-    $ci = &get_instance();
-    $ci->load->model_only('SystemProject');
-
-    if (is_null($this->start_date))
-    {
-      return SystemProject::$_GLOBAL_STATUS['draft'];
-    }
-
-    switch ((int)$this->status)
-    {
-      case self::$_STATUS['Draft'] : return SystemProject::$_GLOBAL_STATUS['draft'];
-      case self::$_STATUS['Open'] : return SystemProject::$_GLOBAL_STATUS['open'];
-      case self::$_STATUS['Wrap Up'] : return SystemProject::$_GLOBAL_STATUS['close'];
-      case self::$_STATUS['Complete'] : return SystemProject::$_GLOBAL_STATUS['archive'];
-      case self::$_STATUS['Refund'] : return SystemProject::$_GLOBAL_STATUS['unset'];
-      case self::$_STATUS['Moderation'] : return SystemProject::$_GLOBAL_STATUS['draft'];
-      default: return SystemProject::$_GLOBAL_STATUS['unset'];
-    }
-
-  }
-
-  /**
-   * See superclass documentation.
-   *
-   * @return int
-   */
-  public function project_get_subcategory_id()
-  {
-    return $this->project_type_id;
-  }
-
-  /**
-   * See superclass documentation.
-   *
-   * @return int
-   */
-  public function project_get_type()
-  {
-    // map contest types to config.site ids
-    switch ($this->getContestType())
-    {
-      case 8:
-        return $this->_project_type = $this->config->item('sites')->idea_contests;
-      default:
-        return $this->_project_type = $this->config->item('sites')->designtourney;
-    }
-
-  }
-
-  /**
-   * See superclass documentation.
-   *
-   * @return date
-   */
-  public function project_get_date()
-  {
-    switch ($this->status)
-    {
-      case 1:
-        return $this->start_date;
-      default:
-        return $this->end_date();
-    }
-
-  }
-
-  /**
-   * See superclass documentation.
-   *
-   * @return int
-   */
-  public function project_get_amount()
-  {
-    return $this->prize(1)->amount;
-  }
-
-  /**
-   * See superclass documentation.
-   *
-   * @return int
-   */
-  public function project_get_total()
-  {
-    return $this->combinedPrizeAmounts();
-  }
-
-  /**
-   * See superclass documentation.
-   *
-   * @return int
-   */
-  public function project_get_entries()
-  {
-    return $this->numberOfEntries();
-  }
-
   public function has( $code )
   {
     return parent::has( $code, config_item('sites')->designtourney );
@@ -2917,43 +2814,6 @@ class Project extends BaseProject
 
     $id = (is_null($id)) ? $this->budget_type_id : $id;
     return $ci->db->select('name')->from('budget_types')->where('id', $id)->get()->row();
-  }
-
-  /**
-   * See superclass documentation.
-   *
-   * @return int
-   */
-  public function project_get_visible()
-  {
-    // if an owner url page redirect exists, then we should not show the
-    // contest in browse
-    if (!empty($this->owner_url_page_redirect))
-    {
-      return 0;
-    }
-
-    return parent::project_get_visible();
-  }
-
-  /**
-   * Set the project featured status to true if the budget type is Pro
-   *
-   * @return bool
-   */
-  public function project_get_featured()
-  {
-    return $this->getBudgetNameFromID()->name == 'Pro';
-  }
-
-  /**
-   * Set the project highlight status to true if the budget type is Pro
-   *
-   * @return bool
-   */
-  public function project_get_display()
-  {
-    return $this->getBudgetNameFromID()->name == 'Pro';
   }
 
  /**
@@ -3092,8 +2952,8 @@ class Project extends BaseProject
   }
 
   /**
-  * Returns the highest rated entry from this project
-  */
+   * Returns the highest rated entry from this project
+   */
   public function highestRatedEntry()
   {
     $ci = &get_instance();
@@ -3103,6 +2963,273 @@ class Project extends BaseProject
     return $entry;
   }
 
+  /*
+   * getNiches
+   *
+   * Returns an array of all the niches for a contest. Returns 0 if no
+   * niches are found to select the 'none' item in the admin mkt panel
+   * select box.
+   *
+   * @return array of niche ids
+   */
+  public function getNiches()
+  {
+    $ci = &get_instance();
+
+    $niches = $ci->db->select('mkt_metadata_niche_id')->where(array('mkt_metadata_source_id' => $this->id, 'mkt_metadata_type_id' => 1))->get('mkt_metadata_all_niches')->result();
+    if(empty($niches))
+      return array('0');
+    $niche_array = array();
+    foreach ($niches as $row) {
+      $niche_array[] = $row->mkt_metadata_niche_id;
+    }
+    return $niche_array;
+  }
+
+  /**
+   * generateKeywords
+   * Generate adwords keywords for this contest
+   *
+   * @param  int $number
+   * @return array of keywords
+   */
+  public function generateKeywords($number = 10)
+  {
+    $ci = &get_instance();
+    $ci->load->library('keyword_generator');
+
+    $keywords = $this->keyword_generator->generateKeywordsFromFile($this->id, $number, 2);
+
+    //$other_keywords = $this->description;
+    // foreach ($this->skills() as $skill) {
+    //   $other_keywords.= ' '.$skill->name;
+    // }
+
+    //if(empty($keywords))
+      //$keywords = $this->keyword_generator->generateKeywordsForPage($this->title, $other_keywords, $number, $job->subcategory()->name);
+
+    return $keywords;
+  }
+
+  /**
+   * getKeywords
+   *
+   * Returns the list of keywords from the database for this job.
+   *
+   * @param int $limit the number of keywords to return
+   * @return array of keywords
+   */
+  public function getKeywords($limit = 12)
+  {
+    $ci = &get_instance();
+    return $ci->db->select('seo_keywords.id, seo_keywords.text')->join('seo_keywords', 'seo_parents.keyword_id = seo_keywords.id')->where(array('seo_parents.parent_id' => $this->id, 'seo_parents.parent_type' => 2, 'seo_keywords.blacklisted' => '0'))->limit($limit)->get('seo_parents')->result();
+  }
+
+  /**
+   * industries
+   *
+   * Returns the list of industries from the database for this job.
+   *
+   * @return array of industries
+   */
+  public function industries()
+  {
+    $ci = &get_instance();
+    return $ci->db->join('mkt_metadata_niches', 'mkt_metadata_niche_id = mkt_metadata_niches.id')->where_in('niche_type', array(1, 2))->where(array('mkt_metadata_source_id' => $this->id, 'mkt_metadata_type_id' => 1))->get('mkt_metadata_all_niches')->result();
+  }
+
+  /**
+   * Saves any new industries from $industries to the niche db table.
+   *
+   * @param string $industries
+   */
+  public function saveIndustries($industries)
+  {
+    $ci = &get_instance();
+    $ci->db->delete('mkt_metadata_all_niches', array('mkt_metadata_source_id'=>$this->id, 'mkt_metadata_type_id' => 1));
+    if( count($industries) > 0 )
+    {
+      $ci->load->model('skill', 'skill', true);
+      $addedIndustries = array();
+
+      foreach( $industries as $industry )
+      {
+        $industry = trim($industry);
+
+        if( $industry != '' && !in_array($industry, $addedIndustries))
+        {
+          $existingIndustry = $ci->db->where('niche_url', Skill::generateURL($industry))->where_in('niche_type', array(1,2))->get('mkt_metadata_niches')->row();
+
+          if(!empty($existingIndustry->id))
+          {
+            $industry_id = $existingIndustry->id;
+          }
+          else
+          {
+            $ci->db->insert('mkt_metadata_niches', array('niche_name' => $industry, 'niche_type' => 2, 'niche_url' => Skill::generateURL($industry), 'category_id' => 25));
+            $industry_id = $ci->db->insert_id();
+          }
+
+          if(!empty($industry_id))
+          {
+            $ci->db->insert('mkt_metadata_all_niches', array('mkt_metadata_source_id'=>$this->id, 'mkt_metadata_niche_id'=>$industry_id, 'mkt_metadata_type_id' => 1));
+            $addedIndustries[] = $industry;
+          }
+        }
+      }
+
+      //Free memory
+      unset($addedIndustries);
+    }
+  }
+
+  /****************************************************************
+   * BaseProject FUNCTIONALITY
+   ****************************************************************/
+
+  /**
+   * See superclass documentation.
+   *
+   * @return int
+   */
+  public function project_get_subcategory_id()
+  {
+    return $this->project_type_id;
+  }
+
+  /**
+   * See superclass documentation.
+   *
+   * @return int
+   */
+  public function project_get_type()
+  {
+    // map contest types to config.site ids
+    switch ($this->getContestType())
+    {
+      case 8:
+        return $this->_project_type = $this->config->item('sites')->idea_contests;
+      default:
+        return $this->_project_type = $this->config->item('sites')->designtourney;
+    }
+
+  }
+
+  /**
+   * See superclass documentation.
+   *
+   * @return int
+   */
+  public function project_get_visible()
+  {
+    // if an owner url page redirect exists, then we should not show the
+    // contest in browse
+    if (!empty($this->owner_url_page_redirect))
+    {
+      return 0;
+    }
+
+    return parent::project_get_visible();
+  }
+
+  /**
+   * Set the project featured status to true if the budget type is Pro
+   *
+   * @return bool
+   */
+  public function project_get_featured()
+  {
+    return $this->getBudgetNameFromID()->name == 'Pro';
+  }
+
+  /**
+   * Set the project highlight status to true if the budget type is Pro
+   *
+   * @return bool
+   */
+  public function project_get_display()
+  {
+    return $this->getBudgetNameFromID()->name == 'Pro';
+  }
+
+  /**
+   * See superclass documentation.
+   *
+   * @return int
+   */
+  public function project_get_global_status()
+  {
+    $ci = &get_instance();
+    $ci->load->model_only('SystemProject');
+
+    if (is_null($this->start_date))
+    {
+      return SystemProject::$_GLOBAL_STATUS['draft'];
+    }
+
+    switch ((int)$this->status)
+    {
+      case self::$_STATUS['Draft'] : return SystemProject::$_GLOBAL_STATUS['draft'];
+      case self::$_STATUS['Open'] : return SystemProject::$_GLOBAL_STATUS['open'];
+      case self::$_STATUS['Wrap Up'] : return SystemProject::$_GLOBAL_STATUS['close'];
+      case self::$_STATUS['Complete'] : return SystemProject::$_GLOBAL_STATUS['archive'];
+      case self::$_STATUS['Refund'] : return SystemProject::$_GLOBAL_STATUS['unset'];
+      case self::$_STATUS['Moderation'] : return SystemProject::$_GLOBAL_STATUS['draft'];
+      default: return SystemProject::$_GLOBAL_STATUS['unset'];
+    }
+
+  }
+
+  /**
+   * See superclass documentation.
+   *
+   * @return date
+   */
+  public function project_get_date()
+  {
+    switch ($this->status)
+    {
+      case 1:
+        return $this->start_date;
+      default:
+        return $this->end_date();
+    }
+
+  }
+
+  /**
+   * See superclass documentation.
+   *
+   * @return int
+   */
+  public function project_get_amount()
+  {
+    return $this->prize(1)->amount;
+  }
+
+  /**
+   * See superclass documentation.
+   *
+   * @return int
+   */
+  public function project_get_total()
+  {
+    return $this->combinedPrizeAmounts();
+  }
+
+  /**
+   * See superclass documentation.
+   *
+   * @return int
+   */
+  public function project_get_entries()
+  {
+    return $this->numberOfEntries();
+  }
+
+  /****************************************************************
+   * BACK-END VALIDATION
+   ****************************************************************/
   public function validateChild()
   {
     $valid = true;
@@ -3216,118 +3343,4 @@ class Project extends BaseProject
     return $valid;
   }
 
-  /*
-  * getNiches
-  * returns an array of all the niches for a contest. Returns 0 if no niches are found to select the 'none' item in the admin mkt panel select box.
-  *
-  * @return array of niche ids
-  */
-  public function getNiches()
-  {
-    $ci = &get_instance();
-
-    $niches = $ci->db->select('mkt_metadata_niche_id')->where(array('mkt_metadata_source_id' => $this->id, 'mkt_metadata_type_id' => 1))->get('mkt_metadata_all_niches')->result();
-    if(empty($niches))
-      return array('0');
-    $niche_array = array();
-    foreach ($niches as $row) {
-      $niche_array[] = $row->mkt_metadata_niche_id;
-    }
-    return $niche_array;
-  }
-
-  /**
-   * generateKeywords
-   * Generate adwords keywords for this contest
-   *
-   * @param  int $number
-   * @return array of keywords
-   */
-  public function generateKeywords($number = 10)
-  {
-    $ci = &get_instance();
-    $ci->load->library('keyword_generator');
-
-    $keywords = $this->keyword_generator->generateKeywordsFromFile($this->id, $number, 2);
-
-    //$other_keywords = $this->description;
-    // foreach ($this->skills() as $skill) {
-    //   $other_keywords.= ' '.$skill->name;
-    // }
-
-    //if(empty($keywords))
-      //$keywords = $this->keyword_generator->generateKeywordsForPage($this->title, $other_keywords, $number, $job->subcategory()->name);
-
-    return $keywords;
-  }
-
-  /**
-  * getKeywords
-  * returns the list of keywords from the database for this job
-  *
-  * @param int $limit the number of keywords to return
-  * @return array of keywords
-  */
-  public function getKeywords($limit = 12)
-  {
-    $ci = &get_instance();
-    return $ci->db->select('seo_keywords.id, seo_keywords.text')->join('seo_keywords', 'seo_parents.keyword_id = seo_keywords.id')->where(array('seo_parents.parent_id' => $this->id, 'seo_parents.parent_type' => 2, 'seo_keywords.blacklisted' => '0'))->limit($limit)->get('seo_parents')->result();
-  }
-
-  /**
-  * industries
-  * returns the list of industries from the database for this job
-  *
-  * @return array of industries
-  */
-  public function industries()
-  {
-    $ci = &get_instance();
-    return $ci->db->join('mkt_metadata_niches', 'mkt_metadata_niche_id = mkt_metadata_niches.id')->where_in('niche_type', array(1, 2))->where(array('mkt_metadata_source_id' => $this->id, 'mkt_metadata_type_id' => 1))->get('mkt_metadata_all_niches')->result();
-  }
-
-  /**
-   * Saves any new industries from $industries to the niche db table.
-   *
-   * @param string $industries
-   */
-  public function saveIndustries($industries)
-  {
-    $ci = &get_instance();
-    $ci->db->delete('mkt_metadata_all_niches', array('mkt_metadata_source_id'=>$this->id, 'mkt_metadata_type_id' => 1));
-    if( count($industries) > 0 )
-    {
-      $ci->load->model('skill', 'skill', true);
-      $addedIndustries = array();
-
-      foreach( $industries as $industry )
-      {
-        $industry = trim($industry);
-
-        if( $industry != '' && !in_array($industry, $addedIndustries))
-        {
-          $existingIndustry = $ci->db->where('niche_url', Skill::generateURL($industry))->where_in('niche_type', array(1,2))->get('mkt_metadata_niches')->row();
-
-          if(!empty($existingIndustry->id))
-          {
-            $industry_id = $existingIndustry->id;
-          }
-          else
-          {
-            $ci->db->insert('mkt_metadata_niches', array('niche_name' => $industry, 'niche_type' => 2, 'niche_url' => Skill::generateURL($industry), 'category_id' => 25));
-            $industry_id = $ci->db->insert_id();
-          }
-
-          if(!empty($industry_id))
-          {
-            $ci->db->insert('mkt_metadata_all_niches', array('mkt_metadata_source_id'=>$this->id, 'mkt_metadata_niche_id'=>$industry_id, 'mkt_metadata_type_id' => 1));
-            $addedIndustries[] = $industry;
-          }
-        }
-      }
-
-      //Free memory
-      unset($addedIndustries);
-    }
-  }
 }

@@ -1,4 +1,4 @@
-<?php
+<?php if (!defined('BASEPATH')) exit('No direct script access allowed');
 /**
  * the scalable content controller
  *
@@ -41,7 +41,7 @@ class Scalable_content extends CI_Controller {
     $this->load->view('includes/main', $data);
   }
 
-  /* 
+  /*
   * Shows a hidden index page disguised as a contest gallery
   * Lists every seo_contest page that the contest $id is in and shows a contest from each
   */

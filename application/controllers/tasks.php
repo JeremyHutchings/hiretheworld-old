@@ -1595,7 +1595,7 @@ class Tasks extends CI_Controller {
         c.freelancer_id IS NOT NULL AND -- only consider private messaging
         c.feedback = 0 AND
         c.deleted = 0 AND
-        c.date > w.last_seen AND
+        c.date > w.last_seen_private AND
         c.date > w.last_emailed AND
         (
           w.user_id = c.freelancer_id OR

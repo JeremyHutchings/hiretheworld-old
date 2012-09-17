@@ -1506,7 +1506,7 @@ class Job extends BaseProject
         $ci->db->where('deleted', 0);
       }
 
-      $this->_custom_vars[$index] = $this->db->get()->result();
+      $this->_custom_vars[$index] = $ci->db->get()->result();
     }
 
     return $this->_custom_vars[$index];

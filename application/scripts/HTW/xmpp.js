@@ -1,3 +1,5 @@
+var debug = false;
+
 var connection;
 var server = "chat.hiretheworld.com";
 
@@ -5,7 +7,6 @@ var connected = false;
 var connectionFailed = false;
 var closing = false;
 var initMUC = true;
-var debug = false;
 
 var rooms = new Array();
 var msgCallbacks = new Array();
@@ -17,6 +18,17 @@ var fileData = new Array();
 
 var pingInterval;
 
+// msgInFligh keeps track of the current message that has been sent, but
+// for which no response has been received.  There should only be one
+// message in flight at a time
+var msgInFlight = null;
+
+// If onConnectedChange is not null, it should be a function that will
+// be called by onConnect if the 'connected' variable changes state.
+// Return false if this function handles the state change, else return
+// true to continue (with a possible re-connection)
+var onConnectedChange = null;
+
 // Generates the username as the HTW username - SessionID
 function getUsername()
 {
@@ -26,8 +38,15 @@ function getUsername()
 // Send a presence avaliable packet to the room every minute to indicate we are still active
 function roomPing()
 {
-  for(room in rooms)
+  for (room in rooms)
   {
+    // IE javascript is dumb, and has an extra element at the end which
+    // we don't want
+    if (isNaN(parseFloat(room)))
+    {
+      break;
+    }
+
     connection.muc.setStatus(rooms[room] + '@comments.' + server, getUsername());
   }
 }
@@ -35,6 +54,9 @@ function roomPing()
 // Callback from Strophe when connection status changes
 function onConnect(status)
 {
+  var lastConnected = connected;
+  var doReconnect = false;
+
   if (status == Strophe.Status.CONNECTING)
   {
     if(debug)
@@ -71,9 +93,9 @@ function onConnect(status)
     connected = false;
     connectionFailed = false;
 
-    if(!closing)
+    if (!closing)
     {
-      connection.connect("", "", onConnect);
+      doReconnect = true;
     }
   }
   else if (status == Strophe.Status.CONNECTED)
@@ -107,6 +129,19 @@ function onConnect(status)
     }, 60000);
     initMUC = false;
   }
+
+  // extra callback to support comments.js
+  if (onConnectedChange && (lastConnected != connected))
+  {
+    doReconnect &= onConnectedChange(connected);
+  }
+
+  // attempt to reconnect? (set in DISCONNECTED handler)
+  if (doReconnect)
+  {
+    connection.connect(getUsername(), "", onConnect);
+  }
+
 }
 
 /**
@@ -193,11 +228,11 @@ function XMPPSendComment(room, message)
     return false;
   }
 
-  // Send the message. Strophe.cm.js will prevent us from losing the message if the connection drops
-  connection.muc.message(room + '@comments.' + server, null, message, null, "groupchat");
+  // Send the message.  Strophe.cm.js should prevent us from losing the
+  // message if the connection drops, but this doesn't currently work.
+  // Only close #ajax-loader after msgInFlight is cleared
+  msgInFlight = connection.muc.message(room + '@comments.' + server, null, message, null, "groupchat");
 
-  // Close the AJAX loader
-  $.modal.close();
   return true;
 }
 
@@ -206,8 +241,9 @@ function XMPPSendComment(room, message)
  *
  * @param room The name of the room we sent the message to
  * @param commentID The id of comment which was saved into DB
+ * @param files (optional) array of files (path, name)
  */
-function XMPPSendCommentNotification(room, commentID)
+function XMPPSendCommentNotification(room, commentID, files)
 {
   // Check that we are in the room
   if(rooms.indexOf(room) == -1)
@@ -218,8 +254,8 @@ function XMPPSendCommentNotification(room, commentID)
   if(!connection && !connectionFailed)
   {
     setTimeout( function() {
-      XMPPSendCommentNotification(room, commentID);
-    },100);
+      XMPPSendCommentNotification(room, commentID, files);
+    }, 100);
     return true;
   }
   else if(connectionFailed)
@@ -227,6 +263,7 @@ function XMPPSendCommentNotification(room, commentID)
     return false;
   }
 
+  // basic xmpp message
   room = room + '@comments.' + server;
   msg = $msg({
     to: room,
@@ -238,6 +275,18 @@ function XMPPSendCommentNotification(room, commentID)
 
   msg.c("base_url", {xmlns: "com:hiretheworld:xmpp"}, $('#base_url').val());
   msg.c("new_comment", {xmlns: "com:hiretheworld:xmpp"}, commentID.toString());
+
+  // add files
+  if (typeof(files) == "object")
+  {
+    for (var path in files)
+    {
+      var name = files[path];
+      msg.c("file", {xmlns: "com:hiretheworld:xmpp", filename: name}, path);
+    }
+
+  }
+
   connection.send(msg);
 
   return true;
@@ -376,10 +425,10 @@ $(function()
 
   // Set the ping interval to 50 seconds and the server timeout interval to 100 seconds
   connection.connectionmanager.configure(
-    {
-        receiveTimeout: 100, // in seconds
-        pingTimeout: 50, // in seconds
-    });
+  {
+    receiveTimeout: 100, // in seconds
+    pingTimeout: 50, // in seconds
+  });
 
   // Use blank password since we will authenticate using the session ID
   connection.connect(getUsername(), "", onConnect);
