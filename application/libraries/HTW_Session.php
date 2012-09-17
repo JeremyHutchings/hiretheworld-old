@@ -564,6 +564,16 @@ class HTW_Session extends CI_Session
         (
           ip_address = "50.57.110.189" OR
           user_agent LIKE "Wget%" OR
+          user_agent LIKE "curl%" OR
+          user_agent LIKE "Java%" OR
+          user_agent LIKE "Sogou web spider%" OR
+          user_agent LIKE "facebookexternalhit%" OR
+          user_agent LIKE "Feedfetcher%" OR
+          user_agent LIKE "SimplePie%" OR
+          user_agent LIKE "python-requests%" OR
+          user_agent LIKE "EventMachine%" OR
+          user_agent LIKE "Python-urllib%" OR
+          user_agent LIKE "LongURL%" OR
           user_agent LIKE "%Googlebot%" OR
           user_agent LIKE "%bingbot%" OR
           user_agent LIKE "%YandexBot%" OR
