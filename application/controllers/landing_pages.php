@@ -153,7 +153,9 @@ class Landing_pages extends CI_Controller {
     {
       $this->session->set_usermsg(4, 'Sorry, only administrators and Yoda can see this page.');
       redirect('users/login');
+      return;
     }
+
   }
 
   public function publish($page_id)
@@ -170,12 +172,15 @@ class Landing_pages extends CI_Controller {
       else
         $this->db->where('id', $page_id)->update('mkt_metadata_niche_landing_pages', array('published' => 0));
       redirect('landing_pages/editor/'.$page->id);
+      return;
     }
     else
     {
       $this->session->set_usermsg(4, 'Sorry, only administrators and Yoda can see this page.');
       redirect('users/login');
+      return;
     }
+
   }
 
   /* checks the landing page with the id $page_id against some seo guidelines */
@@ -340,7 +345,9 @@ class Landing_pages extends CI_Controller {
     {
       $this->session->set_usermsg(4, 'Sorry, only administrators and Yoda can see this page.');
       redirect('users/login');
+      return;
     }
+
   }
 
   /**
@@ -381,7 +388,9 @@ class Landing_pages extends CI_Controller {
     {
       $this->session->set_usermsg(4, 'Sorry, only administrators and Darth Vader can see this page.');
       redirect('users/login');
+      return;
     }
+
   }
+
 }
-?>

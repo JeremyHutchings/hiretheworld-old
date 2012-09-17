@@ -22,8 +22,11 @@ class Settings extends CI_Controller {
     {
       $this->session->set_usermsg(9, $errorMsg);
       redirect('users/login');
-      exit;
+
+      // need to exit because this method is called from another method
+      exit_cleanup();
     }
+
   }
 
   public function index()
@@ -222,6 +225,7 @@ class Settings extends CI_Controller {
     {
       $this->auth_user->set_usermsg(4, "Unexpected input parameter");
       redirect();
+      return;
     }
 
     $this->load->model('address', 'address', true);
@@ -230,6 +234,7 @@ class Settings extends CI_Controller {
     {
       $this->session->set_usermsg(4, "Unexpected input parameter");
       redirect();
+      return;
     }
 
     $this->address->save();
@@ -360,7 +365,9 @@ class Settings extends CI_Controller {
     {
       $this->session->set_usermsg(4, $this->upload->display_errors('', ''));
       redirect('profile/'.$this->auth_user->user_name);
+      return;
     }
+
   }
 
   function changePassword()
@@ -372,12 +379,15 @@ class Settings extends CI_Controller {
       $this->load->model('notification', 'notification', true);
       $this->notification->passwordChange($this->auth_user, $this->input->post('new_password'));
       redirect('settings');
+      return;
     }
     else
     {
       $this->session->set_usermsg(9, 'Please log in before changing your password.');
       redirect('users/login');
+      return;
     }
+
   }
 
   /**
@@ -610,4 +620,3 @@ class Settings extends CI_Controller {
   }
 
 }
-?>

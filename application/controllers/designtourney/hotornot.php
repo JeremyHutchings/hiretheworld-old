@@ -185,19 +185,25 @@ class Hotornot extends CI_Controller
         {
          $this->session->set_usermsg(4, 'Sorry, there are no entries to rate.');
          redirect('home');
+         return;
         }
+
       }
       else
       {
         $this->session->set_usermsg(9, 'Sorry, only invited people can participate.');
         redirect('users/login');
+        return;
       }
+
     }
     else
     {
       $this->session->set_usermsg(4, 'This contest does not exist.');
       redirect('home');
+      return;
     }
+
   }
 
   /**
@@ -231,21 +237,32 @@ class Hotornot extends CI_Controller
         }
         // Forward to the next page
         if( $this->input->post('next_id') )
+        {
           redirect( hot_or_not_share($this->project, $code) . $this->input->post('next_id') );
+          return;
+        }
         else
+        {
           redirect( hot_or_not_share($this->project, $code) . 'done/' );
+          return;
+        }
+
       }
       else
       {
         $this->session->set_usermsg(9, 'Sorry, only invited people can participate.');
         redirect('users/login');
+        return;
       }
+
     }
     else
     {
       $this->session->set_usermsg(4, 'This contest does not exist.');
       redirect('home');
+      return;
     }
+
   }
 
   /**
@@ -280,13 +297,17 @@ class Hotornot extends CI_Controller
       {
         $this->session->set_usermsg(9, 'Sorry, only invited people can participate.');
         redirect('users/login');
+        return;
       }
+
     }
     else
     {
       $this->session->set_usermsg(4, 'This contest does not exist.');
       redirect('home');
+      return;
     }
+
   }
 
   /**
@@ -383,13 +404,17 @@ class Hotornot extends CI_Controller
       {
         $this->session->set_usermsg(9, 'Sorry, only invited people can participate.');
         redirect('users/login');
+        return;
       }
+
     }
     else
     {
       $this->session->set_usermsg(4, 'This contest does not exist.');
       redirect('home');
+      return;
     }
+
   }
 
   /**
@@ -521,12 +546,17 @@ class Hotornot extends CI_Controller
       {
         $this->session->set_usermsg(9, 'Sorry, only invited people can participate.');
         redirect('users/login');
+        return;
       }
+
     }
     else
     {
       $this->session->set_usermsg(4, 'This contest does not exist.');
       redirect('home');
+      return;
     }
+
   }
+
 }

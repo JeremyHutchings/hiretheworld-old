@@ -63,11 +63,13 @@ class Referrals extends CI_Controller {
       if ($destination == 'signup')
       {
         redirect('users/signup/'.$userId);
+        return;
       }
 
       if ($destination == 'cc')
       {
         redirect('book-cover-contest/'.$userId);
+        return;
       }
 
     }
@@ -75,6 +77,7 @@ class Referrals extends CI_Controller {
     else
     {
       redirect('home/dashboard');
+      return;
     }
 
   }
@@ -160,7 +163,9 @@ class Referrals extends CI_Controller {
     {
       $this->session->set_usermsg(9, 'Please log in to continue.');
       redirect('users/login');
+      return;
     }
+
   }
 
   /**
@@ -239,7 +244,9 @@ class Referrals extends CI_Controller {
     {
       $this->session->set_usermsg(9, 'Please log in to continue.');
       redirect('users/login');
+      return;
     }
+
   }
 
   /**
@@ -298,7 +305,9 @@ class Referrals extends CI_Controller {
     {
       $this->session->set_usermsg(9, 'Please log in to continue.');
       redirect('users/login');
+      return;
     }
+
   }
 
   /**
@@ -402,7 +411,9 @@ class Referrals extends CI_Controller {
     {
       $this->session->set_usermsg(9, 'Please log in to continue.');
       redirect('users/login');
+      return;
     }
+
   }
 
   /**
@@ -434,5 +445,5 @@ class Referrals extends CI_Controller {
 
     $this->load->view('ajax-response', array('data' => json_encode($data)));
   }
+
 }
-?>

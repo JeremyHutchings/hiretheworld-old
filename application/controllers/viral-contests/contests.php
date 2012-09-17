@@ -56,7 +56,9 @@ class Contests extends CI_Controller
     {
       $this->session->set_usermsg(9, 'Please log in before starting a contest.');
       redirect('users/login');
+      return;
     }
+
   }
 
   public function create($type)
@@ -69,7 +71,7 @@ class Contests extends CI_Controller
         // disable video contests for now
         $this->session->set_usermsg(4, 'Invalid Contest Type');
         redirect('viral-contests/contests/new');
-        exit;
+        return;
 
         $data['type'] = vt_contest::$_CONTEST_TYPES[$type];
         $this->load->model('vt_must_have', 'must_have', true);
@@ -101,8 +103,9 @@ class Contests extends CI_Controller
       {
         $this->session->set_usermsg(4, 'Invalid Contest Type');
         redirect('viral-contests/contests/new');
-        exit;
+        return;
       }
+
       $this->load->model('file');
       $data['contestObj'] = $this->contest;
       $data['fileObj'] = $this->file;
@@ -115,7 +118,9 @@ class Contests extends CI_Controller
     {
       $this->session->set_usermsg(9, 'Please log in before starting a contest.');
       redirect('users/login');
+      return;
     }
+
   }
 
   public function add()
@@ -158,12 +163,15 @@ class Contests extends CI_Controller
     if ($this->input->post('next'))
     {
       redirect('viral-contests/contests/preview/'.$this->contest->id);
+      return;
     }
     else
     {
       $this->session->set_usermsg(2, 'Saved');
       redirect('viral-contests/contests/create/'.$this->contest->contestType());
+      return;
     }
+
   }
 
   public function preview($id)
@@ -185,7 +193,9 @@ class Contests extends CI_Controller
     {
       $this->session->set_usermsg(9, 'Please log in as the contest owner first.');
       redirect('users/login');
+      return;
     }
+
   }
 
   public function removeFile($file_id)
@@ -209,19 +219,25 @@ class Contests extends CI_Controller
         {
           $this->session->set_usermsg(9, 'You do not have permission to delete this file.');
           redirect('viral-contests/contests/create/viral');
+          return;
         }
+
       }
       else
       {
         $this->session->set_usermsg(9, 'Unable to bring up the requested page.');
         redirect('users/login');
+        return;
       }
+
     }
     else
     {
       $this->session->set_usermsg(9, 'Please log in before editing contest files.');
       redirect('users/login');
+      return;
     }
+
   }
 
   public function payment($id)
@@ -254,7 +270,9 @@ class Contests extends CI_Controller
     {
       $this->session->set_usermsg(9, 'Please log in as the contest owner first.');
       redirect('users/login');
+      return;
     }
+
   }
 
   public function pay($id, $type = "credit card", $purpose = 'publish')
@@ -287,6 +305,7 @@ class Contests extends CI_Controller
             {
               $this->session->set_usermsg(4, 'Sorry, your card was not accepted. You may try again. If you encounter an error again, please contact us via phone (1-888-771-9675) or email (support@hiretheworld.com).');
               redirect('designtourney/contests/payment/'.$this->contest->id);
+              return;
             }
             else
             {
@@ -379,16 +398,26 @@ class Contests extends CI_Controller
           sendEmail($data);
         }
         if( $this->contest->fullyPaid() )
+        {
           redirect('home');
+          return;
+        }
         else
+        {
           redirect('viral-contests/contests/payment/'.$this->contest->id);
+          return;
+        }
+
       }
       else
       {
         $this->session->set_usermsg(4, 'Sorry, there was a problem with the transaction. You may try again. If you encounter an error again, please contact us via phone (1-888-771-9675) or email (support@hiretheworld.com).');
         redirect('viral-contests/contests/payment/'.$this->contest->id);
+        return;
       }
+
     }
+
   }
 
   public function brief($id)
@@ -428,19 +457,25 @@ class Contests extends CI_Controller
         {
           $this->session->set_usermsg(9, "This contest is currently unavailable.  Please check back soon!");
           redirect();
+          return;
         }
+
       }
       else
       {
         $this->session->set_usermsg(9, "Invalid contest.");
         redirect();
+        return;
       }
+
     }
     else
     {
       $this->session->set_usermsg(9, "Invalid contest.");
       redirect();
+      return;
     }
+
   }
 
   public function rankAnalytics()
@@ -572,8 +607,9 @@ class Contests extends CI_Controller
     {
       $this->session->set_usermsg(9, 'The video you\'re trying to access does not exist.');
       redirect('viral-contests/contests/entries/'.$id);
-      exit;
+      return;
     }
+
     if ( is_numeric($id) )
     {
       $this->contest->read($id);
@@ -606,8 +642,9 @@ class Contests extends CI_Controller
             else
             {
               redirect('viral-contests/contests/entries/'.$id.'/no');
-              exit;
+              return;
             }
+
           }
           $this->load->library('pagination');
           $config['base_url'] = site_url('viral-contests/contests/getEntryList/'.$this->contest->id);
@@ -633,19 +670,25 @@ class Contests extends CI_Controller
         {
           $this->session->set_usermsg(9, 'This contest is currently unavailable. Please check back soon!');
           redirect();
+          return;
         }
+
       }
       else
       {
         $this->session->set_usermsg(9, 'Invalid contest.');
         redirect();
+        return;
       }
+
     }
     else
     {
       $this->session->set_usermsg(9, 'Invalid contest.');
       redirect();
+      return;
     }
+
   }
 
   public function getEntryList($id, $page)
@@ -682,24 +725,31 @@ class Contests extends CI_Controller
           $this->auth_user->addInterest();
           $this->session->set_usermsg(2, 'Success. You are now part of this contest.');
           redirect('viral-contests/contests/brief/'.$id.'/');
+          return;
         }
         else
         {
           $this->session->set_usermsg(9, 'This contest is no longer accepting entries.');
           redirect('home');
+          return;
         }
+
       }
       else
       {
         $this->session->set_usermsg(9, 'This contest is still a draft.  Please check back later!');
         redirect('home');
+        return;
       }
+
     }
     else
     {
       $this->session->set_usermsg(9, "Please log in before joining the contest");
       redirect('users/login');
+      return;
     }
+
   }
 
   public function submitPitch($id)
@@ -708,21 +758,24 @@ class Contests extends CI_Controller
     {
       $this->session->set_usermsg(9, 'Please log in before submitting your pitch.');
       redirect('users/login/');
-      exit;
+      return;
     }
+
     $this->contest->read($id);
     if ( $this->auth_user->owns( $this->contest ) )
     {
       $this->session->set_usermsg(9, 'You can\'t submit pitches to your own contest!');
       redirect('viral-contests/contests/brief/'.$id);
-      exit;
+      return;
     }
+
     if ( !$this->contest->is('available') )
     {
       $this->session->set_usermsg(9, 'This contest is currently unavailable.  Please check back soon!');
       redirect();
-      exit;
+      return;
     }
+
     if ( $this->contest->allowPitches() and $this->auth_user->hasJoined($this->contest) and ($this->auth_user->hasCompleted('contact') and $this->auth_user->hasCompleted('email')) )
     {
       $this->load->model('category', 'category', true);
@@ -745,18 +798,23 @@ class Contests extends CI_Controller
       {
         $this->session->set_usermsg(9, 'Please fill out your personal information before submitting your pitch.');
         redirect('settings');
+        return;
       }
       elseif ( !$this->auth_user->hasCompleted('email') )
       {
         $this->session->set_usermsg(9, 'Please confirm your email before submitting your pitch.');
         redirect('home');
+        return;
       }
       else
       {
         $this->session->set_usermsg(9, 'Please join this contest before submitting your pitch.');
         redirect('viral-contests/contests/brief/'.$id.'/');
+        return;
       }
+
     }
+
   }
 
   public function uploadEntry($id)
@@ -765,27 +823,31 @@ class Contests extends CI_Controller
     {
       $this->session->set_usermsg(9, 'Please log in before uploading your entry.');
       redirect('users/login/');
-      exit;
+      return;
     }
+
     $this->contest->read($id);
     if ( $this->auth_user->owns( $this->contest ) )
     {
       $this->session->set_usermsg(9, 'You can\'t submit entries to your own contest!');
       redirect('viral-contests/contests/brief/'.$id);
-      exit;
+      return;
     }
+
     if ( !$this->contest->is('available') )
     {
       $this->session->set_usermsg(9, 'This contest is still a draft.  Please check back later!');
       redirect();
-      exit;
+      return;
     }
+
     if ( !$this->contest->allowEntries() )
     {
       $this->session->set_usermsg(9, 'The contest is not in its upload period.');
       redirect('viral-contests/contests/brief/'.$id);
-      exit;
+      return;
     }
+
     if ( $this->auth_user->hasJoined( $this->contest ) and ($this->auth_user->hasCompleted('contact') and $this->auth_user->hasCompleted('email')) )
     {
       $this->contest->read($id);
@@ -810,18 +872,23 @@ class Contests extends CI_Controller
         $this->session->set_usermsg(9, 'Please fill out your personal information before submitting your pitch.');
         $this->history->push();
         redirect('settings');
+        return;
       }
       elseif ( !$this->auth_user->hasCompleted('email') )
       {
         $this->session->set_usermsg(9, 'Please confirm your email before submitting your pitch.');
         redirect('home');
+        return;
       }
       else
       {
         $this->session->set_usermsg(9, 'Please join this contest before submitting your pitch.');
         redirect('viral-contests/contests/brief/'.$id);
+        return;
       }
+
     }
+
   }
 
   public function processPitch()
@@ -860,42 +927,48 @@ class Contests extends CI_Controller
 
       $this->session->set_usermsg(2, 'Your pitch was successfully submitted!');
       redirect('viral-contests/contests/entries/'.$this->contest->id);
+      return;
     }
     else
     {
       $this->session->set_usermsg(9, 'Please log in before uploading your pitch.');
       redirect('users/login/');
+      return;
     }
+
   }
 
-	public function approvePitches($id)
-	{
-		$this->contest->read($id);
-		if ($this->auth_user->owns($this->contest) and ($this->auth_user->hasCompleted('contact') and $this->auth_user->hasCompleted('email')))
-		{
-			$data['page'] = 'approve-pitches';
-			$this->load->model('pitch', 'pitch', true);
-			$data['contest'] = $this->contest;
-			$data['pitches'] = $this->contest->pitches();
-			$data['pitchObject'] = $this->pitch;
-			$data['assets'] = get_assets('contests/approvePitches');
-			$data['page_title'] = 'Queued Pitches for '.$this->contest->name;
-			$data['page_description'] = '';
-			$data['view'] = 'contests/approve-pitches';
+  public function approvePitches($id)
+  {
+    $this->contest->read($id);
+    if ($this->auth_user->owns($this->contest) and ($this->auth_user->hasCompleted('contact') and $this->auth_user->hasCompleted('email')))
+    {
+      $data['page'] = 'approve-pitches';
+      $this->load->model('pitch', 'pitch', true);
+      $data['contest'] = $this->contest;
+      $data['pitches'] = $this->contest->pitches();
+      $data['pitchObject'] = $this->pitch;
+      $data['assets'] = get_assets('contests/approvePitches');
+      $data['page_title'] = 'Queued Pitches for '.$this->contest->name;
+      $data['page_description'] = '';
+      $data['view'] = 'contests/approve-pitches';
             $data['og_img'] = $this->_og_img;
-			$this->load->view('includes/main', $data);
-		}
-		elseif ( !$this->auth_user->loggedIn() )
-		{
-			$this->session->set_usermsg(9, 'Please log in before approving pitches.');
-			redirect('users/login/');
-		}
-		else
-		{
-			$this->session->set_usermsg(9, 'Please fill out your contact information before approving pitches.');
-			redirect('settings');
-		}
-	}
+      $this->load->view('includes/main', $data);
+    }
+    elseif ( !$this->auth_user->loggedIn() )
+    {
+      $this->session->set_usermsg(9, 'Please log in before approving pitches.');
+      redirect('users/login/');
+      return;
+    }
+    else
+    {
+      $this->session->set_usermsg(9, 'Please fill out your contact information before approving pitches.');
+      redirect('settings');
+      return;
+    }
+
+  }
 
   public function processReply()
   {
@@ -916,7 +989,9 @@ class Contests extends CI_Controller
     {
       $this->session->set_usermsg(9, 'Please log in before replying to the pitch.');
       redirect('users/login/');
+      return;
     }
+
   }
 
   public function approveVideos($id)
@@ -940,12 +1015,15 @@ class Contests extends CI_Controller
     {
       $this->session->set_usermsg(9, 'Please log in before approving your videos.');
       redirect('users/login/');
+      return;
     }
     else
     {
       $this->session->set_usermsg(9, 'Please fill out your contact information before approving your videos.');
       redirect('settings');
+      return;
     }
+
   }
 
   public function leaderboards($id)
@@ -955,7 +1033,9 @@ class Contests extends CI_Controller
     {
       $this->session->set_usermsg(9, 'This contest is still a draft.  Please check back later!');
       redirect();
+      return;
     }
+
     $data['page'] = 'leaderboards';
     $this->load->model('vt_user', 'user', true);
     $this->load->model('vt_prize', 'prize', true);
@@ -990,12 +1070,16 @@ class Contests extends CI_Controller
     {
       $this->session->set_usermsg(9, 'This contest is still a draft.  Please check back later!');
       redirect();
+      return;
     }
+
     if ( $this->auth_user->owns( $this->contest ) )
     {
       $this->session->set_usermsg(9, 'Approve your videos here.');
       redirect('viral-contests/contests/approve-videos/'.$id);
+      return;
     }
+
     if ( $this->auth_user->loggedIn() )
     {
       $data['page'] = 'my-pitches';
@@ -1021,7 +1105,9 @@ class Contests extends CI_Controller
     {
       $this->session->set_usermsg(9, 'Please log in before viewing your pitches.');
       redirect('users/login/');
+      return;
     }
+
   }
 
   public function withdrawPitch()
@@ -1034,12 +1120,15 @@ class Contests extends CI_Controller
       $this->pitch->status = $this->pitch->statusId('withdrawn');
       $this->pitch->save();
       redirect($this->input->post('url'));
+      return;
     }
     else
     {
       $this->session->set_usermsg(9, 'Please log in before withdrawing your pitch.');
       redirect('users/login/');
+      return;
     }
+
   }
 
   public function withdrawEntry()
@@ -1052,12 +1141,15 @@ class Contests extends CI_Controller
       $this->entry->status = vt_entry::$_STATUS[3]['id'];
       $this->entry->save();
       redirect($this->input->post('url'));
+      return;
     }
     else
     {
       $this->session->set_usermsg(9, 'Please log in before withdrawing your entry.');
       redirect('users/login/');
+      return;
     }
+
   }
 
   public function clientAnalytics($id)
@@ -1082,12 +1174,15 @@ class Contests extends CI_Controller
     {
       $this->session->set_usermsg(9, 'Please log in before viewing the contest analytics.');
       redirect('users/login/');
+      return;
     }
     else
     {
       $this->session->set_usermsg(9, 'Please fill out your contact information before viewing the contest analytics.');
       redirect('settings');
+      return;
     }
+
   }
 
   private function setupPayPal($type, $data = null)
@@ -1122,4 +1217,5 @@ class Contests extends CI_Controller
 
     return $this->paypal_lib->paypal_form();
   }
+
 }

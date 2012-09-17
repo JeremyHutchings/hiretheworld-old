@@ -607,15 +607,19 @@ Email='.$this->auth_user->email_address;
       if($this->htw_user->owns($project))
       {
         redirect(site_url('freelance/jobs/applicants/'.$project->id));
+        return;
       }
       else
       {
         redirect(site_url('freelance/applications/view/'.$project->id));
+        return;
       }
+
     }
     elseif($project instanceof Assignment)
     {
       redirect(site_url('freelance/assignments/discussion/'.$project->id));
+      return;
     }
     elseif($project instanceof Project || $project instanceof Entry)
     {
@@ -628,6 +632,7 @@ Email='.$this->auth_user->email_address;
       if($contest->status == Project::$_STATUS['Draft'] || $contest->status == Project::$_STATUS['Open'])
       {
         redirect(createProjectURL($contest));
+        return;
       }
 // we should handle this case too, but user_id currently is not authenticated
 //      elseif ($this->htw_user->owns($contest))
@@ -637,9 +642,11 @@ Email='.$this->auth_user->email_address;
       else
       {
         redirect('designtourney/projects/view/'.$contest->id);
+        return;
       }
 
     }
+
   }
 
   /**
@@ -654,11 +661,14 @@ Email='.$this->auth_user->email_address;
     if($this->htw_user->exists())
     {
       redirect($this->htw_user->avatar());
+      return;
     }
     else
     {
       redirect('http://www.gravatar.com/avatar/?f=y&d=mm');
+      return;
     }
+
   }
 
   /**
@@ -779,5 +789,5 @@ Email='.$this->auth_user->email_address;
 
     $this->load->view('ajax-response', array('data' => json_encode($data)));
   }
+
 }
-?>

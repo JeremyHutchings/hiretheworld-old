@@ -52,7 +52,9 @@ class Jobs extends CI_Controller {
     {
       $this->session->set_usermsg(9, 'Please log in to continue.');
       redirect('users/login');
+      return;
     }
+
   }
 
   public function view($id, $filter = 'description')
@@ -65,6 +67,7 @@ class Jobs extends CI_Controller {
     {
       $this->session->set_usermsg(9, 'The project posting you are trying to access has been deleted.');
       redirect();
+      return;
     }
     // If the user is trying to view his own draft job posting - redirect him to the job editor page instead
     elseif( $this->auth_user->owns($this->job) and $this->job->is('draft') )
@@ -78,7 +81,7 @@ class Jobs extends CI_Controller {
       {
         $this->session->set_usermsg(3, 'Please login to view this project posting.');
         redirect('users/login');
-        exit;
+        return;
       }
 
       $this->auth_user->setVisit($this->job);
@@ -116,7 +119,9 @@ class Jobs extends CI_Controller {
     {
       $this->session->set_usermsg(4, 'Sorry, you don\'t have permission to access this project posting.');
       redirect();
+      return;
     }
+
   }
 
   public function load_terms()
@@ -157,6 +162,7 @@ class Jobs extends CI_Controller {
       {
         $this->session->set_usermsg(9, 'The project posting you are trying to access has been deleted.');
         redirect();
+        return;
       }
       elseif( $this->auth_user->isAdministrator() or $this->auth_user->owns($this->job) )
       {
@@ -202,9 +208,10 @@ class Jobs extends CI_Controller {
     {
       $this->session->set_usermsg(9, 'The project posting you are trying to access does not exist.');
       redirect('home');
+      return;
     }
-  }
 
+  }
 
   public function lists($id, $tab)
   {
@@ -214,6 +221,7 @@ class Jobs extends CI_Controller {
     {
       $this->session->set_usermsg(9, 'The project posting you are trying to access has been deleted.');
       redirect();
+      return;
     }
     elseif( $this->auth_user->isAdministrator() or $this->auth_user->owns($this->job) )
     {
@@ -259,9 +267,16 @@ class Jobs extends CI_Controller {
     // Reirect all even IPs to create
     // and all the odd ones to new_job
     if( (ip2long($this->session->userdata('ip_address')) & 1) === 0 ) // Even ips
+    {
       redirect('freelance/jobs/create');
+      return;
+    }
     else
+    {
       redirect('freelance/jobs/new_job');
+      return;
+    }
+
   }
 
   /**
@@ -285,6 +300,7 @@ class Jobs extends CI_Controller {
         redirect('freelance/jobs/'.$this->job->id, true);
         return;
       }
+
     }
 
     // Retrieve cookie information, if you can find it
@@ -326,7 +342,9 @@ class Jobs extends CI_Controller {
       {
         expire_fr_cookie('htw_freelance_job');
         redirect('freelance/jobs/create');
+        return;
       }
+
     }
 
     // Initialize the budget types and the features
@@ -424,7 +442,10 @@ class Jobs extends CI_Controller {
   {
     $this->job->read($id);
     if( $this->auth_user->owns($this->job) )
+    {
       redirect('freelance/jobs/create/'.$this->job->id.'?step=1', true);
+      return;
+    }
     else
     {
       $this->session->set_usermsg(4, 'Please log in as this project\'s employer before editing it.');
@@ -486,6 +507,7 @@ class Jobs extends CI_Controller {
         redirect('freelance/jobs/'.$this->job->id, true);
         return;
       }
+
     }
 
     // Retrieve cookie information, if you can find it
@@ -531,7 +553,9 @@ class Jobs extends CI_Controller {
         $job_cookie = pre_ci_encode_encrypt_object( $cookie_object );
         $res = setcookie($job_cookie_name, $job_cookie, time() + $job_cookie_expire, '/');
         redirect('freelance/projects/new/0/'.$skill_id);
+        return;
       }
+
     }
 
     if(is_numeric($skill_id))
@@ -1058,11 +1082,18 @@ class Jobs extends CI_Controller {
       {
         $this->session->set_usermsg(4, 'There was a problem saving your details!');
         if($newP2H1 == 'false')
+        {
           redirect('freelance/jobs/create/'.$this->job->id.'/?step=3', true);
+          return;
+        }
         else
+        {
           redirect('freelance/jobs/new_job_account_information/'.$this->job->id.'/', true);
-        return;
+          return;
+        }
+
       }
+
     }
 
     // deposit amount is used to determine how much to transfer into
@@ -1171,11 +1202,18 @@ class Jobs extends CI_Controller {
           {
             $this->session->set_usermsg(4, 'Sorry, your card was not accepted. You may try again. If you encounter an error again, please contact us via phone (1-888-771-9675) or email (support@hiretheworld.com).');
             if($newP2H1 == 'false')
+            {
               redirect('freelance/jobs/create/'.$this->job->id.'/?step=3', true);
+              return;
+            }
             else
+            {
               redirect('freelance/jobs/new_job_account_information/'.$this->job->id.'/', true);
-            return;
+              return;
+            }
+
           }
+
         }
 
          // Let moderation know there is a new job
@@ -1219,13 +1257,17 @@ class Jobs extends CI_Controller {
       else
       {
         redirect(createFreelanceJobURL($this->job));
+        return;
       }
+
     }
     else
     {
       $this->session->set_usermsg(4, 'You must be the owner of this project to edit it');
-      redirect( 'home', true);
+      redirect('home', true);
+      return;
     }
+
   }
 
   public function deleteFile($id, $file_id)
@@ -1269,12 +1311,14 @@ class Jobs extends CI_Controller {
         $this->session->set_usermsg(2, 'You have successfully changed the visibility of your project posting.');
 
       redirect('freelance/jobs/'.$this->job->id);
+      return;
     }
     else
     {
       $this->session->set_usermsg(4, 'Please log in as this project\'s employer before changing the visibility.');
       $this->view($id);
     }
+
   }
 
   public function repost($id)
@@ -1286,12 +1330,15 @@ class Jobs extends CI_Controller {
       $this->job->openPosting();
       $this->session->set_usermsg(2, 'Your have successfully reposted your project.');
       redirect();
+      return;
     }
     else
     {
       $this->session->set_usermsg(9, 'Please log in as this project\'s employer before reposting it.');
       redirect('users/login');  // checked message and aware of problems
+      return;
     }
+
   }
 
   public function close($id)
@@ -1303,12 +1350,15 @@ class Jobs extends CI_Controller {
       $this->job->closePosting();
       $this->session->set_usermsg(2, 'Project posting has been closed.');
       redirect();
+      return;
     }
     else
     {
       $this->session->set_usermsg(9, 'Please log in as this project\'s employer before reposting it.');
       redirect('users/login');  // checked message and aware of problems
+      return;
     }
+
   }
 
   public function delete($id)
@@ -1324,13 +1374,17 @@ class Jobs extends CI_Controller {
       }
       else
         $this->session->set_usermsg(9, 'Posted project can not be deleted!');
+
       redirect('freelance/jobs/mine/draft');
+      return;
     }
     else
     {
       $this->session->set_usermsg(9, 'Please log in as this project\'s employer before deleting it!');
       redirect('users/login');  // checked message and aware of problems
+      return;
     }
+
   }
 
   public function adminApprove($id)
@@ -1360,12 +1414,15 @@ class Jobs extends CI_Controller {
       $this->session->set_usermsg(2, "You have approved ".$this->job->title.".");
 
       redirect('admin/jobs');
+      return;
     }
     else
     {
       $this->session->set_usermsg(9, 'Sorry, only administrators and Yoda can use this function.');
       redirect('users/login');
+      return;
     }
+
   }
 
   public function adminReview($id)
@@ -1379,12 +1436,15 @@ class Jobs extends CI_Controller {
       $this->session->set_usermsg(2, "You have reviewed ".$this->job->title.".");
 
       redirect('admin/jobs');
+      return;
     }
     else
     {
       $this->session->set_usermsg(9, 'Sorry, only administrators and Captain Sisko can use this function.');
       redirect('users/login');
+      return;
     }
+
   }
 
   public function adminDelete($id)
@@ -1409,13 +1469,17 @@ class Jobs extends CI_Controller {
         $user = $this->user->load($guy);
         $this->notification->adminDelete($this->job, $user, false);
       }
+
       redirect('admin/jobs');
+      return;
     }
     else
     {
       $this->session->set_usermsg(9, 'Sorry, only administrators and Yoda can use this function.');
       redirect('users/login');
+      return;
     }
+
   }
 
   public function adminRestore($id)
@@ -1426,12 +1490,15 @@ class Jobs extends CI_Controller {
       $this->job->restore();
       $this->session->set_usermsg(2, "You have successfully restored ".$this->job->title.".");
       redirect('admin/jobs');
+      return;
     }
     else
     {
       $this->session->set_usermsg(9, 'Sorry, only administrators and Yoda can use this function.');
       redirect('users/login');
+      return;
     }
+
   }
 
   /**
@@ -1446,15 +1513,16 @@ class Jobs extends CI_Controller {
     {
       $this->session->set_usermsg(9, 'Sorry, only administrators and Yoda can use this function.');
       redirect('users/login');
+      return;
     }
 
     $this->job->status = Job::$_STATUS['pending'];
     $this->job->save();
 
+    $this->job->logMessage(Job::$_LOG_TYPES['job_into_moderation']);
+
     $this->session->set_usermsg(2, "You have successfully put {$this->job->title} into moderation.");
     redirect('admin/jobs');
-
-    $this->job->logMessage(Job::$_LOG_TYPES['job_into_moderation']);
   }
 
   public function invite($candidate_id, $job_id)
@@ -1513,6 +1581,7 @@ class Jobs extends CI_Controller {
       redirect( $this->history->pop() );
       return;
     }
+
     $this->load->model('socialincentive', 'si');
     $this->si->source_id = $this->job->id;
     $this->si->source_type = socialincentive::sourceType('job')->id;
@@ -1639,7 +1708,8 @@ class Jobs extends CI_Controller {
       default:
         return '';
         break;
-      }
     }
-}
 
+  }
+
+}

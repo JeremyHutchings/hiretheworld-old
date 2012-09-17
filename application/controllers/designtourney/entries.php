@@ -27,9 +27,13 @@ class Entries extends CI_Controller {
       {
         $this->session->set_usermsg(4, 'Sorry, you can submit only a maximum of 10 entries per design contest per day. This is to avoid overwhelming the project owner and gives them time to give you feedback on your entries!');
         redirect(createProjectURL($this->project));
-        exit;
+
+        // need to exit because this method is called from another method
+        exit_cleanup();
       }
+
     }
+
   }
 
   function add($project_id)
@@ -122,8 +126,9 @@ class Entries extends CI_Controller {
       {
         $this->session->set_usermsg(4, 'reCaptcha entered incorrectly, please try again.');
         redirect('designtourney/entries/add/'.$this->project->id);
-        exit;
+        return;
       }
+
     }
 
     // Saving user's contact info if necessary
@@ -136,6 +141,7 @@ class Entries extends CI_Controller {
         redirect('designtourney/entries/add/'.$this->project->id);
         return;
       }
+
     }
 
     if( !$this->auth_user->hasAgreedCodeOfConduct('designtourney') )
@@ -223,7 +229,7 @@ class Entries extends CI_Controller {
     {
       $this->session->set_usermsg(4, 'No file selected to upload.');
       redirect('designtourney/entries/add/'.$this->project->id);
-      exit;
+      return;
     }
 
     if($ret['success'])
@@ -271,6 +277,7 @@ class Entries extends CI_Controller {
       $this->session->set_usermsg(4, $this->upload->display_errors());
       $this->history->push('designtourney/entries/add/'.$this->input->post('project_id'));
     }
+
     redirect();
   }
 
@@ -307,6 +314,7 @@ class Entries extends CI_Controller {
     {
       $this->session->set_usermsg(9, 'Sorry, you do not have access to view this entry.');
       redirect('users/login'); // checked message and aware of problems
+      return;
     }
     else
     {
@@ -411,14 +419,14 @@ class Entries extends CI_Controller {
     {
       $this->session->set_usermsg(9, 'Please log in as this contest\'s employer before picking a contest winner.');
       redirect('users/login');
-      exit;
+      return;
     }
     elseif ($this->entry->project()->systemProject()->project_has_unverified_funds)
     {
       $a = '<a href="' . site_url('/financials/payments/') . '">';
       $this->session->set_usermsg(3, 'This contest was funded with unverified funds.  Please verify your '.$a.'payment methods</a> before selecting a winner.');
       redirect('designtourney/projects/wrap-up/'.$this->entry->project()->id);
-      exit;
+      return;
     }
     else
     {
@@ -435,7 +443,7 @@ class Entries extends CI_Controller {
       {
         $this->session->set_usermsg(4, 'Unable to select this entry as the winner');
         redirect('designtourney/projects/wrap-up/'.$this->project->id);
-        exit;
+        return;
       }
       // If the prize is less than the required amount, or the contest is refunded
       // just release the prize to the freelancer
@@ -448,8 +456,9 @@ class Entries extends CI_Controller {
         {
           $this->session->set_usermsg(4, 'Unable to select this entry as the winner');
           redirect('designtourney/projects/wrap-up/'.$this->project->id);
-          exit;
+          return;
         }
+
       }
 
       $data['project'] = $this->project;
@@ -484,10 +493,18 @@ class Entries extends CI_Controller {
       $this->entry->designer()->watch($this->entry);
 
       if( $this->project->winnersSelected() )
+      {
         redirect('designtourney/projects/wrap-up/'.$this->project->id);
+        return;
+      }
       else
+      {
         redirect('designtourney/entries/rate/'.$this->project->id);
+        return;
+      }
+
     }
+
   }
 
   public function voteUp()
@@ -504,6 +521,7 @@ class Entries extends CI_Controller {
     {
       $this->session->set_usermsg(9, 'Please log in as this entry\'s provider before deleting it.');
       redirect('users/login'); // checked message and aware of problems
+      return;
     }
     else
     {
@@ -535,7 +553,9 @@ class Entries extends CI_Controller {
       SystemLog::setSuccessor($latest_log->id, 'HTW_User', $this->auth_user->id, SystemLog::getMessageOffset('HTW_User', htw_user::$_LOG_TYPES['new_dc_entry']));
       $this->session->set_usermsg(2, "You have successfully $action your entry.");
       redirect(createProjectURL($this->entry->project_id));
+      return;
     }
+
   }
 
   public function generatePDF()
@@ -581,5 +601,5 @@ class Entries extends CI_Controller {
     $this->load->helper('pdf');
     pdf_create($html, 'entries-'.$this->project->id, true);
   }
+
 }
-?>

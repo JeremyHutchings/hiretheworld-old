@@ -12,12 +12,12 @@ class Entries extends CI_Controller
     parent::__construct();
     $this->config->setSite('viral_contests');
     $this->load->model('vt_entry', 'entry', true);
-	}
+  }
 
-	function index()
-	{
+  function index()
+  {
     redirect('viral-contests/contests');
-	}
+  }
 
   function analytics()
   {
@@ -84,50 +84,54 @@ class Entries extends CI_Controller
     {
       $this->session->set_usermsg(9, 'Please log in before uploading your video.');
       redirect('users/login');
+      return;
     }
+
   }
 
   function setThumbnail($id)
   {
-		$this->load->model('vt_contest', 'contest', true);
-		$this->contest->read( $id );
-		if ($this->auth_user->hasJoined($this->contest))
-		{
-			$config['upload_path'] = './application/tmp/';
-			$config['allowed_types'] = '*';
-			$config['max_size'] = '4096';
-			$config['encrypt_name'] = true;
+    $this->load->model('vt_contest', 'contest', true);
+    $this->contest->read( $id );
+    if ($this->auth_user->hasJoined($this->contest))
+    {
+      $config['upload_path'] = './application/tmp/';
+      $config['allowed_types'] = '*';
+      $config['max_size'] = '4096';
+      $config['encrypt_name'] = true;
 
-			$this->load->library('upload');
-			$this->upload->initialize($config) ;
-			$upload_errors = false;
-			$file_data = array();
+      $this->load->library('upload');
+      $this->upload->initialize($config) ;
+      $upload_errors = false;
+      $file_data = array();
 
-			if( $_FILES['thumbnail']['name'] != '' )
-			{
-				if( $this->upload->do_upload('thumbnail') )
-					$file_data = $this->upload->data();
-				else
-					$upload_errors = $this->upload->display_errors();
-			}
-			if( !$upload_errors )
-			{
-				$this->entry->status = $this->entry->statusId('uploading');
-				$this->entry->saveImage($file_data);
-				$data['response'] = true;
-				$data['entry_id'] = $this->entry->id;
-			}
-			else
-				$data['response'] = false;
+      if( $_FILES['thumbnail']['name'] != '' )
+      {
+        if( $this->upload->do_upload('thumbnail') )
+          $file_data = $this->upload->data();
+        else
+          $upload_errors = $this->upload->display_errors();
+      }
+      if( !$upload_errors )
+      {
+        $this->entry->status = $this->entry->statusId('uploading');
+        $this->entry->saveImage($file_data);
+        $data['response'] = true;
+        $data['entry_id'] = $this->entry->id;
+      }
+      else
+        $data['response'] = false;
 
-			$data['data'] = json_encode($data);
-			$this->load->view('ajax-response', $data);
-		}
-		else
-		{
-			$this->session->set_usermsg(9, 'Please log in before uploading your video.');
-			redirect('users/login/');
-		}
+      $data['data'] = json_encode($data);
+      $this->load->view('ajax-response', $data);
+    }
+    else
+    {
+      $this->session->set_usermsg(9, 'Please log in before uploading your video.');
+      redirect('users/login/');
+      return;
+    }
+
   }
 
   function setIdentifier($id)
@@ -187,7 +191,9 @@ class Entries extends CI_Controller
     {
       $this->session->set_usermsg(9, 'Please log in before approving the video.');
       redirect('users/login/');
+      return;
     }
+
   }
 
   function decline()
@@ -208,7 +214,9 @@ class Entries extends CI_Controller
     {
       $this->session->set_usermsg(9, 'Please log in before declining the video.');
       redirect('users/login/');
+      return;
     }
+
   }
 
   function addComment()
@@ -234,7 +242,9 @@ class Entries extends CI_Controller
     {
       $this->session->set_usermsg(9, 'Please log in before commenting.');
       redirect('users/login/');
+      return;
     }
+
   }
 
   function deleteComment()
@@ -251,13 +261,17 @@ class Entries extends CI_Controller
       {
         $this->session->set_usermsg(4, 'Sorry, you cannot delete this comment.');
         redirect('users/login'); // checked message and aware of problems
+        return;
       }
+
     }
     else
     {
       $this->session->set_usermsg(9, 'Please log in before commenting.');
       redirect('users/login/');
+      return;
     }
+
   }
 
   function comments($id)
@@ -292,7 +306,9 @@ class Entries extends CI_Controller
     {
       $this->session->set_usermsg(9, 'Please log in before rating the video.');
       redirect('users/login/');
+      return;
     }
+
   }
 
   function publicVote()
@@ -315,4 +331,5 @@ class Entries extends CI_Controller
     $data['data'] = json_encode($data['page_number']);
     $this->load->view('ajax-response', $data);
   }
+
 }

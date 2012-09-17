@@ -58,7 +58,9 @@ class Applications extends CI_Controller
     {
       $this->session->set_usermsg(9, 'Please log in to continue.');
       redirect('users/login');  // checked message and aware of problems
+      return;
     }
+
   }
 
   /**
@@ -76,14 +78,21 @@ class Applications extends CI_Controller
     $this->application = $this->job->candidate($this->auth_user);
 
     // Redirect invited contractors to the job view page
-    if( $this->application->is('invited') ) return redirect('freelance/jobs/'.$job_id);
+    if ($this->application->is('invited'))
+    {
+      redirect('freelance/jobs/'.$job_id);
+      return;
+    }
 
     if( $this->application->exists() )
     {
       $this->auth_user->setVisit($this->job);
       // Redirect draft applications to the application form
-      if( $this->application->is('draft') )
-        return redirect('freelance/applications/create/'.$job_id);
+      if ($this->application->is('draft'))
+      {
+        redirect('freelance/applications/create/'.$job_id);
+        return;
+      }
 
       $this->load->model('assignment', 'assignment', true);
       $this->load->model('comment', 'comment', true);
@@ -120,7 +129,9 @@ class Applications extends CI_Controller
     {
       $this->session->set_usermsg(9, 'Please log in as freelancer to view your job application.');
       redirect('users/login');  // checked message and aware of problems
+      return;
     }
+
   }
 
   /**
@@ -159,11 +170,13 @@ class Applications extends CI_Controller
     {
       $this->session->set_usermsg(4, 'You cannot apply to a project you have created.');
       redirect(createFreelanceJobURL($this->job));
+      return;
     }
     elseif( !$this->job->acceptsApplications() )
     {
       $this->session->set_usermsg(4, 'This project doesn\'t accept applications.');
       redirect(createFreelanceJobURL($this->job));
+      return;
     }
     else
     {
@@ -210,8 +223,11 @@ class Applications extends CI_Controller
       {
         $this->session->set_usermsg(3, 'You\'ve already applied to this project!');
         redirect('freelance/applications/view/'.$jobID);
+        return;
       }
+
     }
+
   }
 
   /**
@@ -423,7 +439,9 @@ class Applications extends CI_Controller
       {
         $this->session->set_usermsg(4, 'This user name or email address is already in use!');
         redirect('freelance/applications/create/'.$this->job->id);
+        return;
       }
+
     }
 
     // Automatically add freelance to your list of candidate's interests
@@ -443,6 +461,7 @@ class Applications extends CI_Controller
           $application_id = $ret['application_id'];
         else
           $application_id = null;
+
         redirect('home/expPage/' . $this->job->id . '/' . $application_id);
         return;
       }
@@ -480,13 +499,15 @@ class Applications extends CI_Controller
       $this->auth_user->logClassMessage(htw_user::$_LOG_TYPES['applied_to_job'], json_encode(array('job_id' => $this->job->id)));
       $this->job->owner()->logClassMessage(htw_user::$_LOG_TYPES['got_an_application'], json_encode(array('job_id' => $this->job->id)));
       redirect('freelance/applications/view/'.$this->job->id);
+      return;
     }
     else
     {
       $this->session->set_usermsg(2, $ret['message']);
       redirect('freelance/applications/create/'.$this->job->id);
-
+      return;
     }
+
   } // save
 
   // This function just finishes an application after agreeing to terms.  It's the last half of the save function.
@@ -551,12 +572,15 @@ class Applications extends CI_Controller
         $this->session->set_usermsg(9, 'You can\'t withdraw this application.');
 
       redirect();
+      return;
     }
     else
     {
       $this->session->set_usermsg(9, 'Please log in as a freelancer before withdrawing your application for this project.');
       redirect('users/login');  // checked message and aware of problems
+      return;
     }
+
   }
 
   public function deleteDraft($job_id)
@@ -574,12 +598,15 @@ class Applications extends CI_Controller
         $this->session->set_usermsg(9, 'You can\'t delete this application draft.');
 
       redirect();
+      return;
     }
     else
     {
       $this->session->set_usermsg(9, 'Please log in as a freelancer before deleten your draft application.');
       redirect('users/login');  // checked message and aware of problems
+      return;
     }
+
   }
 
   public function declineInvitation($job_id)
@@ -597,12 +624,15 @@ class Applications extends CI_Controller
         $this->session->set_usermsg(9, 'You can\'t decline this invitation.');
 
       redirect();
+      return;
     }
     else
     {
       $this->session->set_usermsg(9, 'Please log in as a freelancer before declining an invitation for this project.');
       redirect('users/login');  // checked message and aware of problems
+      return;
     }
+
   }
 
   public function reject($id)
@@ -619,18 +649,23 @@ class Applications extends CI_Controller
 
         $this->session->set_usermsg(2, 'You have successfully rejected the freelancer\'s application.');
         redirect('freelance/jobs/applicants/' . $this->job->id);
+        return;
       }
       else
       {
         $this->session->set_usermsg(4, 'You can not reject a hired freelancer.');
         redirect('freelance/jobs/applicants/' . $this->job->id);
+        return;
       }
+
     }
     else
     {
       $this->session->set_usermsg(9, 'Please log in as this project\'s employer before rejecting the freelancer\'s application.');
       redirect('users/login');  // checked message and aware of problems
+      return;
     }
+
   }
 
   public function restore($id)
@@ -646,12 +681,15 @@ class Applications extends CI_Controller
 
       $this->session->set_usermsg(2, 'You have successfully restored the freelancer\'s application.');
       redirect('freelance/jobs/applicants/' . $this->job->id);
+      return;
     }
     else
     {
       $this->session->set_usermsg(9, 'Please log in as this project\'s employer before rejecting the freelancer\'s application.');
       redirect('users/login');  // checked message and aware of problems
+      return;
     }
+
   }
 
   protected function saveComment()
@@ -1148,6 +1186,7 @@ class Applications extends CI_Controller
         {
           $this->session->set_usermsg(2, 'Success! You are now hired for the project!');
         }
+
         redirect('freelance/assignments/view/'.$this->application->assignment()->id);
         return;
       }
@@ -1164,6 +1203,7 @@ class Applications extends CI_Controller
           $new_terms->save();
           $this->session->set_usermsg(2, 'You have successfully accepted the job offer!');
           redirect('freelance/applications/view/' . $this->application->job()->id );
+          return;
         }
         else
         {
@@ -1171,14 +1211,23 @@ class Applications extends CI_Controller
           redirect('freelance/applications/negotiation/' . $this->application->id);
           return;
         }
+
       }
+
     }
 
     // redirect for freelancer and the employer
     if( $this->auth_user->owns($this->application->job()) )
+    {
       redirect('freelance/jobs/applicants/' . $job_id);
+      return;
+    }
     else
+    {
       redirect('freelance/applications/view/' . $job_id);
+      return;
+    }
+
   }
 
   public function declineJobOffer($job_id)
@@ -1201,12 +1250,15 @@ class Applications extends CI_Controller
         $this->session->set_usermsg(9, 'Invalid application status');
 
       redirect();
+      return;
     }
     else
     {
       $this->session->set_usermsg(9, 'Please log in as a freelancer before declining this project offer.');
       redirect('users/login');  // checked message and aware of problems
+      return;
     }
+
   }
 
   public function negotiation($application_id, $editting=false)
@@ -1295,13 +1347,17 @@ class Applications extends CI_Controller
       {
         $this->session->set_usermsg(9, 'Invalid application status');
         redirect();
+        return;
       }
+
     }
     else
     {
       $this->session->set_usermsg(9, 'Please log in as a freelancer before viewing this offer.');
       redirect('users/login');  // checked message and aware of problems
+      return;
     }
+
   }
 
   public function createOffer()
@@ -1402,15 +1458,26 @@ class Applications extends CI_Controller
 
         // redirect for freelancer and the employer
         if( $this->auth_user->owns($this->application->job()) )
+        {
           redirect('freelance/jobs/applicants/' . $this->application->job()->id);
+          return;
+        }
         else
+        {
           redirect('freelance/applications/view/' . $this->application->job()->id);
+          return;
+        }
+
       }
+
     }
     else
     {
       $this->session->set_usermsg(9, 'You cannot make an offer on this application.');
       redirect('freelace/jobs/' . $this->job->id);  // checked message and aware of problems
+      return;
     }
+
   }
+
 }

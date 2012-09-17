@@ -44,9 +44,11 @@ function load_user()
     if ((!$ci->auth_user->isHacked()) && $ci->auth_user->banned)
     {
       redirect('/users/logout/');
+      return;
     }
 
   }
+
 }
 
 /**
@@ -102,4 +104,5 @@ function checkCouponCode()
   {
     $ci->session->set_usermsg(2, 'Success!  Your coupon code has been activated!  Your discount will be applied at checkout.');
   }
+
 }

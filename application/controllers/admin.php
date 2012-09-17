@@ -91,8 +91,11 @@ class Admin extends CI_Controller {
     {
       $this->session->set_usermsg(4, 'Sorry, only administrators and Yoda can see this page.');
       redirect('users/login');
-      exit();
+
+      // need to exit because this method is called from another method
+      exit_cleanup();
     }
+
   }
 
   /**
@@ -1097,6 +1100,7 @@ class Admin extends CI_Controller {
     {
       $this->session->set_usermsg(2, 'Promo code "'.$this->promoCode->code.'" is now active!');
     }
+
     redirect('admin/promoCodes');
   }
 
@@ -1157,6 +1161,7 @@ class Admin extends CI_Controller {
       else
         $this->session->set_usermsg(2, ucfirst($objectType).' '.$this->$objectType->code.' is now active!');
     }
+
     redirect();
   } // process
 
@@ -1173,13 +1178,13 @@ class Admin extends CI_Controller {
     {
       $msg = $this->$objectType->delete();
       $this->session->set_usermsg(2, $msg);
-      redirect();
     }
     else
     {
       $this->session->set_usermsg(4, $this->$objectType->msgDoesntExist());
-      redirect();
     }
+
+    redirect();
   } // delete
 
   public function loginAs($id)
@@ -1216,7 +1221,9 @@ class Admin extends CI_Controller {
     {
       $this->session->set_usermsg(4, 'Sorry, only administrators and Yoda can see this page.');
       redirect('users/login');
+      return;
     }
+
   }
 
   function processWithdrawal($id, $mtcn = null)
@@ -1240,13 +1247,17 @@ class Admin extends CI_Controller {
           $this->notification->withdrawProcessed($this->withdrawal);
         }
       }
+
       redirect('admin/withdrawals');
+      return;
     }
     else
     {
       $this->session->set_usermsg(4, 'Sorry, only administrators and Yoda can see this page.');
       redirect('users/login');
+      return;
     }
+
   }
 
   function processCancelWithdrawal($id)
@@ -1281,11 +1292,13 @@ class Admin extends CI_Controller {
       }
 
       redirect('admin/withdrawals');
+      return;
     }
     else
     {
       $this->session->set_usermsg(4, 'Sorry, only administrators and Yoda can see this page.');
       redirect('users/login');
+      return;
     }
 
   }
@@ -1309,13 +1322,17 @@ class Admin extends CI_Controller {
       {
         $this->db->insert('mkt_metadata_niches', array('niche_name' => $name, 'niche_url' => $nicheUrl, 'niche_type' => $nicheType, 'category_id' => $nicheCategory));
       }
+
       redirect($url);
+      return;
     }
     else
     {
       $this->session->set_usermsg(4, 'Sorry, only administrators and Yoda can see this page.');
       redirect('users/login');
+      return;
     }
+
   }
 
   /**
@@ -1373,6 +1390,7 @@ class Admin extends CI_Controller {
         }
         $this->db->where('id', $contestId)->update('dt_projects', array('mkt_material_checked' => 1));
         redirect($url);
+        return;
       }
       elseif($jobId)
         {
@@ -1413,6 +1431,7 @@ class Admin extends CI_Controller {
         $this->db->where('id', $jobId)->update('fr_jobs', array('mkt_material_checked' => 1));
 
         redirect($url);
+        return;
       }
       elseif($userId)
       {
@@ -1448,13 +1467,17 @@ class Admin extends CI_Controller {
         $this->db->where('id', $userId)->update('users', array('mkt_material_checked' => 1));
 
         redirect($url);
+        return;
       }
+
     }
     else
     {
       $this->session->set_usermsg(4, 'Sorry, only administrators and Yoda can see this page.');
       redirect('users/login');
+      return;
     }
+
   }
 
   /**
@@ -1647,7 +1670,9 @@ class Admin extends CI_Controller {
     {
       $this->session->set_usermsg(4, 'Sorry, only administrators and Yoda can see this page.');
       redirect('users/login');
+      return;
     }
+
   } // mkt
 
   function create_contest_thumb($contest_id = null, $entry_id = null)
@@ -1710,8 +1735,9 @@ class Admin extends CI_Controller {
         {
           $this->session->set_usermsg(4, 'No contest selected');
           redirect('admin/mkt');
-          exit();
+          return;
         }
+
         $this->project->read($contest_id);
         $entry_id = $this->project->winners('1')->entry_id;
       }
@@ -1742,6 +1768,7 @@ class Admin extends CI_Controller {
       redirect('users/login');
       return;
     }
+
   }
 
   function leaderboard($start_date = null, $end_date = null)
@@ -1803,7 +1830,9 @@ class Admin extends CI_Controller {
     {
       $this->session->set_usermsg(4, 'Sorry, only administrators and Yoda can see this page.');
       redirect('users/login');
+      return;
     }
+
   }
 
   function exportAccountsToExcel($start_date = null, $end_date = null)
@@ -1857,7 +1886,9 @@ class Admin extends CI_Controller {
     {
       $this->session->set_usermsg(4, 'Sorry, only administrators and Yoda can see this page.');
       redirect('users/login');
+      return;
     }
+
   }
 
   function exportContactsToExcel($start_date = null, $end_date = null)
@@ -1913,7 +1944,9 @@ class Admin extends CI_Controller {
     {
       $this->session->set_usermsg(4, 'Sorry, only administrators and Yoda can see this page.');
       redirect('users/login');
+      return;
     }
+
   }
 
   /**
@@ -1980,7 +2013,9 @@ class Admin extends CI_Controller {
     {
       $this->session->set_usermsg(4, 'Sorry, only administrators and Yoda can see this page.');
       redirect('users/login');
+      return;
     }
+
   }
 
   /**
@@ -2002,12 +2037,15 @@ class Admin extends CI_Controller {
       }
 
       redirect($_SERVER['HTTP_REFERER']);
+      return;
     }
     else
     {
       $this->session->set_usermsg(4, 'Sorry, only administrators and Yoda can see this page.');
       redirect('users/login');
+      return;
     }
+
   }
 
   /**
@@ -2025,11 +2063,13 @@ class Admin extends CI_Controller {
       $this->session->set_usermsg(2, 'The payment method has been reset');
 
       redirect($_SERVER['HTTP_REFERER']);
+      return;
     }
     else
     {
       $this->session->set_usermsg(4, 'Sorry, only administrators and Yoda can see this page.');
       redirect('users/login');
+      return;
     }
 
   }
@@ -2048,11 +2088,13 @@ class Admin extends CI_Controller {
       $this->session->set_usermsg(2, 'The payment method has been unlocked');
 
       redirect($_SERVER['HTTP_REFERER']);
+      return;
     }
     else
     {
       $this->session->set_usermsg(4, 'Sorry, only administrators and Yoda can see this page.');
       redirect('users/login');
+      return;
     }
 
   }
@@ -2078,7 +2120,9 @@ class Admin extends CI_Controller {
     {
       $this->session->set_usermsg(4, 'Sorry, only administrators and Yoda can see this page.');
       redirect('users/login');
+      return;
     }
+
   }
 
   function payUser($user_id, $project_id)
@@ -2092,12 +2136,15 @@ class Admin extends CI_Controller {
       $this->user->pay($this->project);
       $this->session->set_usermsg(2, 'Payment recorded in the database. Don\'t forget to submit the actual payment in PayPal!');
       redirect('admin/userDetails/'.$this->user->id);
+      return;
     }
     else
     {
       $this->session->set_usermsg(4, 'Sorry, only administrators and Yoda can see this page.');
       redirect('users/login');
+      return;
     }
+
   }
 
   function surveys($excel = false)
@@ -2138,7 +2185,9 @@ class Admin extends CI_Controller {
     {
       $this->session->set_usermsg(4, 'Sorry, only administrators and Yoda can see this page.');
       redirect('users/login');
+      return;
     }
+
   }
 
   /**
@@ -2173,6 +2222,7 @@ class Admin extends CI_Controller {
     {
       $this->session->set_usermsg(4, 'Sorry, only administrators and Yoda can see this page.');
       redirect('users/login');
+      return;
     }
 
   }
@@ -2290,12 +2340,15 @@ class Admin extends CI_Controller {
       }
 
       redirect('admin/ledgerCredits/' . $id);
+      return;
     }
     else
     {
       $this->session->set_usermsg(4, 'Sorry, only administrators and Yoda can see this page.');
       redirect('users/login');
+      return;
     }
+
   }
 
  /**
@@ -2424,7 +2477,9 @@ class Admin extends CI_Controller {
     {
       $this->session->set_usermsg(4, 'Sorry, only administrators and Yoda can see this page.');
       redirect('users/login');
+      return;
     }
+
   }
 
   function simulation($post = '', $id = 1)
@@ -3421,7 +3476,9 @@ class Admin extends CI_Controller {
     {
       $this->session->set_usermsg(4, 'Sorry, only administrators and Yoda can see this page.');
       redirect('users/login');
+      return;
     }
+
   }
 
 /**
@@ -3620,7 +3677,9 @@ class Admin extends CI_Controller {
     {
       $this->session->set_usermsg(4, 'Sorry, only administrators and Darth Vader can see this page.');
       redirect('users/login');
+      return;
     }
+
   }
 
 /**
@@ -3662,7 +3721,9 @@ class Admin extends CI_Controller {
     {
       $this->session->set_usermsg(4, 'Sorry, only administrators and Darth Vader can see this page.');
       redirect('users/login');
+      return;
     }
+
   }
 
   /**
@@ -3852,7 +3913,9 @@ class Admin extends CI_Controller {
     {
       $this->session->set_usermsg(4, 'Sorry, only administrators and Picard can see this page.');
       redirect('users/login');
+      return;
     }
+
   }
 
 
@@ -3914,7 +3977,9 @@ class Admin extends CI_Controller {
     {
       $this->session->set_usermsg(4, 'Sorry, only administrators and Kirk can see this page.');
       redirect('users/login');
+      return;
     }
+
   }
 
   /**
@@ -3993,6 +4058,7 @@ class Admin extends CI_Controller {
       redirect('users/login');
       return;
     }
+
     $this->load->model('socialclick', 'social');
 
     // If we are displaying the breakdown for a single clicker
@@ -4049,7 +4115,10 @@ class Admin extends CI_Controller {
           $this->project->createZohoPotential();
         else
           $this->project->updateZohoPotential();
+
         redirect('admin/designContests');
+        return;
+
         break;
       case 'freelance':
         $this->job->read($id);
@@ -4057,7 +4126,10 @@ class Admin extends CI_Controller {
           $this->job->createZohoPotential();
         else
           $this->job->updateZohoPotential();
+
         redirect('admin/jobs');
+        return;
+
         break;
     }
   }

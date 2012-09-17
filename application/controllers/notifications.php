@@ -24,7 +24,9 @@ class Notifications extends CI_Controller {
     {
       $this->session->set_usermsg(9, $errorMsg);
       redirect('users/login');
-      exit;
+
+      // need to exit because this method is called from another method
+      exit_cleanup();
     }
   }
 
@@ -74,6 +76,7 @@ class Notifications extends CI_Controller {
     {
       $this->session->set_usermsg(9, 'Please log in before deleting your notifications.');
       redirect('users/login');
+      return;
     }
     $this->notification->read($id);
     $this->notification->deleted = 1;
@@ -99,5 +102,5 @@ class Notifications extends CI_Controller {
     }
     redirect($this->notification->link());
   }
+
 }
-?>

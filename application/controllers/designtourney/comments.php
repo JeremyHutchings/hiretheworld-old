@@ -24,13 +24,15 @@ class Comments extends CI_Controller {
       $this->comment->delete();
       $this->session->set_usermsg(2, 'Your comment has been removed.');
       redirect($_SERVER['HTTP_REFERER']);
+      return;
     }
     else
     {
       $this->session->set_usermsg(4, 'Sorry, you cannot delete this comment.');
       redirect('users/login'); // checked message and aware of problems
+      return;
     }
+
   }
 
 }
-?>

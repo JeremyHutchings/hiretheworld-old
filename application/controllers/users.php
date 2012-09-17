@@ -49,6 +49,7 @@ class Users extends CI_Controller {
     if( $this->input->get('save_token') )
     {
       redirect('users/signup');
+      return;
     }
 
     $data['user_name'] = '';
@@ -132,6 +133,7 @@ class Users extends CI_Controller {
     if( !$ajax )
     {
       redirect();
+      return;
     }
     else
     {
@@ -166,7 +168,6 @@ class Users extends CI_Controller {
   public function fbLogin()
   {
     redirect( $this->facebook->getLoginUrl() );
-    exit;
   }
 
   /**
@@ -237,6 +238,7 @@ class Users extends CI_Controller {
 
         $this->session->set_usermsg( 2, $change_msg );
         redirect('home/blank?fb_login=true', true);
+        return;
       }
       elseif( $this->auth_user->exists() )
       {
@@ -256,18 +258,23 @@ class Users extends CI_Controller {
         }
 
         redirect('home/blank?fb_login=true', true);
+        return;
       }
       else
       {
         $this->session->set_usermsg(4, 'Could not acquire proper permissions from facebook');
         redirect('home/blank?fb_login=false', true);
+        return;
       }
+
     }
     else
     {
       $this->session->set_usermsg(4, 'Could not acquire proper permissions from facebook');
       redirect('home/blank?fb_login=false', true);
+      return;
     }
+
   }
 
   /**
@@ -324,20 +331,28 @@ class Users extends CI_Controller {
       {
         $this->auth_user->recordSystemMessageAction('destiny_page', 1);
         redirect('freelance/jobs/mine/active');
+        return;
       }
       elseif( $activity == 'working' )
       {
         $this->auth_user->recordSystemMessageAction('destiny_page', 2);
         redirect('home/freelance');
+        return;
       }
       else
+      {
         redirect('/dashboard');
+        return;
+      }
+
     }
     else
     {
       $this->session->set_usermsg(9, 'Please log in before taking this action');
       redirect('users/login');
+      return;
     }
+
   }
 
   /*
@@ -373,12 +388,12 @@ class Users extends CI_Controller {
       if( $login_action == 'vanilla' )
       {
         redirect('forum');
-        exit;
+        return;
       }
 
       $this->session->clear_usermsg();
       redirect('home');
-      exit;
+      return;
     }
     if( $this->input->get('start-a-contest') )
       $this->session->set_userdata('start-a-contest', true);
@@ -458,6 +473,7 @@ class Users extends CI_Controller {
         if($ajax != 'true')
         {
           redirect('home');
+          return;
         }
         else
         {
@@ -475,15 +491,17 @@ class Users extends CI_Controller {
         if ($prelogin_request_uri)
         {
           redirect($prelogin_request_uri);
-          exit;
+          return;
         }
+
         if ($login_action == 'vanilla')
         {
           redirect('forum');
-          exit;
+          return;
         }
+
         redirect();
-        exit;
+        return;
       }
       else
       {
@@ -498,6 +516,7 @@ class Users extends CI_Controller {
     {
       $this->session->set_usermsg(4, 'Invalid username or password');
       redirect('users/login/');
+      return;
     }
     else
     {
@@ -505,6 +524,7 @@ class Users extends CI_Controller {
       $data['data'] = json_encode($data);
       $this->load->view('ajax-response', $data);
     }
+
   }
 
   /*
@@ -587,7 +607,9 @@ class Users extends CI_Controller {
     {
       $this->session->set_usermsg(4, 'Please log in as a freelancer before selecting your project categories.');
       redirect('users/login');
+      return;
     }
+
   }
 
   function changePrivacyLevel($section, $level)
@@ -601,7 +623,9 @@ class Users extends CI_Controller {
     {
       $this->session->set_usermsg(4, 'Please log in to change your privacy level.');
       redirect('users/login');
+      return;
     }
+
   }
 
   function edit_about()
@@ -616,7 +640,9 @@ class Users extends CI_Controller {
     {
       $this->session->set_usermsg(4, 'Please log in before editing your profile.');
       redirect('users/login');
+      return;
     }
+
   }
 
   function edit_keywords()
@@ -632,7 +658,9 @@ class Users extends CI_Controller {
     {
       $this->session->set_usermsg(4, 'Please log in before editing your profile.');
       redirect('users/login');
+      return;
     }
+
   }
 
   function processProfileKeyword()
@@ -703,7 +731,6 @@ class Users extends CI_Controller {
       );
     }
     $this->load->view('ajax-response', array('data'=>json_encode($ret, JSON_HEX_TAG|JSON_HEX_AMP|JSON_HEX_QUOT)));
-    return;
   }
 
   function delete_about()
@@ -730,7 +757,6 @@ class Users extends CI_Controller {
       );
     }
     $this->load->view('ajax-response', array('data'=>json_encode($ret)));
-    return;
   }
 
   function edit_skills($skillId = '')
@@ -750,7 +776,9 @@ class Users extends CI_Controller {
     {
       $this->session->set_usermsg(4, 'Please log in as a freelancer before editing your skills.');
       redirect('users/login');
+      return;
     }
+
   }
 
   function processSkill()
@@ -785,7 +813,6 @@ class Users extends CI_Controller {
           'action' => 'login'
       );
     $this->load->view('ajax-response', array('data'=>json_encode($ret)));
-    return;
   }
 
   // use when user type a skill in the keyword description box
@@ -824,7 +851,6 @@ class Users extends CI_Controller {
       );
     }
     $this->load->view('ajax-response', array('data'=>json_encode($ret, JSON_HEX_TAG|JSON_HEX_AMP|JSON_HEX_QUOT)));
-    return;
   }
 
   function delete_skills($skill_id)
@@ -846,7 +872,6 @@ class Users extends CI_Controller {
       );
     }
     $this->load->view('ajax-response', array('data'=>json_encode($ret)));
-    return;
   }
 
   function addFeaturedSkill()
@@ -862,6 +887,7 @@ class Users extends CI_Controller {
     {
       $this->session->set_usermsg(4, 'Please log in before editing your employment history.');
       redirect('users/login');
+      return;
     }
 
   }
@@ -883,7 +909,9 @@ class Users extends CI_Controller {
     {
       $this->session->set_usermsg(4, 'Please log in before editing your employment history.');
       redirect('users/login');
+      return;
     }
+
   }
 
   function processEmployment()
@@ -933,7 +961,6 @@ class Users extends CI_Controller {
     }
 
     $this->load->view('ajax-response', array('data'=>json_encode($ret, JSON_HEX_TAG|JSON_HEX_AMP|JSON_HEX_QUOT)));
-    return;
   }
 
   function delete_employment($employment_id)
@@ -957,7 +984,6 @@ class Users extends CI_Controller {
       );
     }
     $this->load->view('ajax-response', array('data'=>json_encode($ret)));
-    return;
   }
 
   function edit_links($links_id = '')
@@ -975,7 +1001,9 @@ class Users extends CI_Controller {
     {
       $this->session->set_usermsg(4, 'Please log in before editing your skills.');
       redirect('users/login');
+      return;
     }
+
   }
 
   /**
@@ -1006,7 +1034,9 @@ class Users extends CI_Controller {
     {
       $this->session->set_usermsg(4, 'Please log in before editing your education.');
       redirect('users/login');
+      return;
     }
+
   }
 
   function processEducation()
@@ -1054,7 +1084,6 @@ class Users extends CI_Controller {
       );
     }
     $this->load->view('ajax-response', array('data'=>json_encode($ret, JSON_HEX_TAG|JSON_HEX_AMP|JSON_HEX_QUOT)));
-    return;
   }
 
   function delete_education($education_id)
@@ -1078,7 +1107,6 @@ class Users extends CI_Controller {
       );
     }
     $this->load->view('ajax-response', array('data'=>json_encode($ret)));
-    return;
   }
 
   function edit_hourlyRate()
@@ -1093,7 +1121,9 @@ class Users extends CI_Controller {
     {
       $this->session->set_usermsg(4, 'Please log in before editing your profile.');
       redirect('users/login');
+      return;
     }
+
   }
 
   function processHourlyRate()
@@ -1120,7 +1150,6 @@ class Users extends CI_Controller {
       );
     }
     $this->load->view('ajax-response', array('data'=>json_encode($ret, JSON_HEX_TAG|JSON_HEX_AMP|JSON_HEX_QUOT)));
-    return;
   }
 
   function edit_portfolio($portfolio_id = null)
@@ -1151,7 +1180,9 @@ class Users extends CI_Controller {
     {
       $this->session->set_usermsg(4, 'Please log in as a freelancer before editing your portfolio.');
       redirect('users/login');
+      return;
     }
+
   }
 
   function processPortfolio()
@@ -1241,7 +1272,6 @@ class Users extends CI_Controller {
         'view' => $this->load->view('profile/portfolio-item-detail', $data, true)
       );
     $this->load->view('ajax-response', array('data'=>json_encode($ret, JSON_HEX_TAG|JSON_HEX_AMP|JSON_HEX_QUOT)));
-    return;
   }
 
   function delete_portfolio($id)
@@ -1282,7 +1312,7 @@ class Users extends CI_Controller {
       );
       $this->load->view('ajax-response', array('data'=>json_encode($ret)));
     }
-    return;
+
   }
 
   function changeSectionOrder($origin, $next)
@@ -1553,7 +1583,9 @@ class Users extends CI_Controller {
     {
       $this->session->set_usermsg(4, 'Please log in before editing your profile.');
       redirect('users/login');
+      return;
     }
+
   }
 
   public function updateFeaturedPortfolio()
@@ -1569,7 +1601,9 @@ class Users extends CI_Controller {
     {
       $this->session->set_usermsg(4, 'Please log in before editing your profile.');
       redirect('users/login');
+      return;
     }
+
   }
 
   public function inviteContractor($job_id)
@@ -1598,7 +1632,7 @@ class Users extends CI_Controller {
       {
         $this->auth_user->set_usermsg(4, "Unexpected input parameter");
         redirect();
-        exit;
+        return;
       }
       $this->load->model('address', 'address', true);
       $this->input->set_post('date', dbtime());
@@ -1609,7 +1643,7 @@ class Users extends CI_Controller {
       {
         $this->auth_user->set_usermsg(4, "Unexpected input parameter");
         redirect();
-        exit;
+        return;
       }
 
       $this->address->save();
@@ -1627,7 +1661,9 @@ class Users extends CI_Controller {
     {
       $this->session->set_usermsg(4, 'Please log in to save your personal information.');
       redirect('users/login');
+      return;
     }
+
   }
 
   public function browse($filter_name = 'ALL', $page_number = 1)
@@ -1764,7 +1800,9 @@ class Users extends CI_Controller {
     {
       $this->session->set_usermsg(4, 'Sorry, you do not have access to this invoice.');
       redirect('financials');
+      return;
     }
+
   }
 
   public function financials()
@@ -1813,7 +1851,9 @@ class Users extends CI_Controller {
     {
       $this->session->set_usermsg(9, 'Please log in before viewing your financial activities.');
       redirect('users/login');
+      return;
     }
+
   }
 
   function paymentMethods($action = null)
@@ -1865,7 +1905,9 @@ class Users extends CI_Controller {
     {
       $this->session->set_usermsg(9, 'Please log in before viewing your payment methods.');
       redirect('users/login');
+      return;
     }
+
   }
 
   public function savePaymentMethod()
@@ -1956,11 +1998,13 @@ class Users extends CI_Controller {
         {
           $this->session->set_usermsg(2, 'Your payment method was saved and verified succesfully.');
           redirect('financials/payments');
+          return;
         }
         elseif ($paymentMethod->is('inProgress'))
         {
           $this->session->set_usermsg(3, 'Your payment was received, but has not been verified. Please verify your payment method.');
           redirect('users/verifyPaymentMethod/' . $paymentMethod->id);
+          return;
         }
 
       }
@@ -1976,13 +2020,17 @@ class Users extends CI_Controller {
         }
         $this->session->set_userdata('payment_method_add_failed', true);
         redirect('financials/payments');
+        return;
       }
+
     }
     else
     {
       $this->session->set_usermsg(9, 'Please log in before saving your payment method.');
       redirect('users/login');
+      return;
     }
+
   }
 
   /**
@@ -2020,6 +2068,7 @@ class Users extends CI_Controller {
         {
           $this->session->set_usermsg(4, 'You have exceeded the maximum number of verification attempts.  Please contact us by phone (1-888-771-9675) or email (support@hiretheworld.com) to complete the verification process.');
           redirect('financials/payments');
+          return;
         }
 
       }
@@ -2027,6 +2076,7 @@ class Users extends CI_Controller {
       {
         $this->session->set_usermsg(4, 'This payment method can not be verified.');
         redirect('financials/payments');
+        return;
       }
 
     }
@@ -2034,6 +2084,7 @@ class Users extends CI_Controller {
     {
       $this->session->set_usermsg(9, 'Please log in before viewing your payment methods.');
       redirect('users/login');
+      return;
     }
 
   }
@@ -2162,6 +2213,7 @@ class Users extends CI_Controller {
       if (!$isAjax)
       {
         redirect('users/verifyPaymentMethod/' . $id);
+        return;
       }
 
     }
@@ -2169,6 +2221,7 @@ class Users extends CI_Controller {
     {
       $this->session->set_usermsg(9, 'Please log in before viewing your payment methods.');
       redirect('users/login');
+      return;
     }
 
     // redirects don't return, so we need to check $isAjax
@@ -2218,11 +2271,13 @@ class Users extends CI_Controller {
       }
 
       redirect('financials/payments/');
+      return;
     }
     else
     {
       $this->session->set_usermsg(9, 'Please log in before viewing your payment methods.');
       redirect('users/login');
+      return;
     }
 
   }
@@ -2238,12 +2293,15 @@ class Users extends CI_Controller {
       $this->notification->paymentMethodPrimary($this->paymentMethod);
       $this->session->set_usermsg(2, 'Your primary payment method has been saved.');
       redirect('financials/payments');
+      return;
     }
     else
     {
       $this->session->set_usermsg(9, 'Please log in before choosing your primary payment method.');
       redirect('users/login');
+      return;
     }
+
   }
 
   public function deletePaymentMethod($id, $order_number)
@@ -2260,18 +2318,23 @@ class Users extends CI_Controller {
         $this->notification->paymentMethodRemoved($this->paymentMethod);
         $this->session->set_usermsg(2, 'Your payment method has now been removed.');
         redirect('financials/payments');
+        return;
       }
       else
       {
         $this->session->set_usermsg(4, 'Sorry, we were unable to remove this payment method. Please contact us via phone (1-888-771-9675) or email (support@hiretheworld.com ).');
         redirect('financials/payments');
+        return;
       }
+
     }
     else
     {
       $this->session->set_usermsg(9, 'Please log in before removing your payment method.');
       redirect('users/login');
+      return;
     }
+
   }
 
   public function withdrawalMethods()
@@ -2297,7 +2360,9 @@ class Users extends CI_Controller {
     {
       $this->session->set_usermsg(9, 'Please log in before viewing your withdrawal methods.');
       redirect('users/login');
+      return;
     }
+
   }
 
   public function withdrawalMethodForm($typeId)
@@ -2324,7 +2389,9 @@ class Users extends CI_Controller {
     {
       $this->session->set_usermsg(9, 'Please log in first.');
       redirect('users/login');
+      return;
     }
+
   }
 
   public function saveWithdrawalMethods()
@@ -2367,12 +2434,15 @@ class Users extends CI_Controller {
       }
 
       redirect('financials/withdrawals');
+      return;
     }
     else
     {
       $this->session->set_usermsg(9, 'Please log in before saving your withdrawal method.');
       redirect('users/login');
+      return;
     }
+
   }
 
   /**
@@ -2424,18 +2494,23 @@ class Users extends CI_Controller {
           $this->session->set_usermsg(4, 'Sorry, your withdrawal request was not successful. You may try again. If you encounter an error again, please contact us via phone (1-888-771-9675) or email (support@hiretheworld.com).');
         }
         redirect('financials');
+        return;
       }
       else
       {
         $this->session->set_usermsg(4, 'Sorry, you cannot request a withdrawal amount that is more than your balance.');
         redirect('financials');
+        return;
       }
+
     }
     else
     {
       $this->session->set_usermsg(9, 'Please log in before requesting a withdrawal.');
       redirect('users/login');
+      return;
     }
+
   }
 
   public function deleteWithdrawalMethod($id)
@@ -2452,12 +2527,15 @@ class Users extends CI_Controller {
       $this->notification->withdrawalMethodRemoved($this->withdrawalMethod);
       $this->session->set_usermsg(2, 'Your withdrawal method has been removed.');
       redirect('financials/withdrawals');
+      return;
     }
     else
     {
       $this->session->set_usermsg(9, 'Please log in before removing your withdrawal method.');
       redirect('users/login');
+      return;
     }
+
   }
 
   public function forgot()
@@ -2484,7 +2562,9 @@ class Users extends CI_Controller {
       $this->notification->passwordReset($this->user);
       $this->session->set_usermsg(2, 'You have successfully reset your password. A notification email with the new password has been sent to your email.');
       redirect('users/login');
+      return;
     }
+
   }
 
   public function updateEmail()
@@ -2507,7 +2587,9 @@ class Users extends CI_Controller {
     {
       $this->session->set_usermsg(9, 'Please log in before updating your email.');
       redirect('users/login');
+      return;
     }
+
   }
 
   public function setNoStandards()
@@ -2555,7 +2637,9 @@ class Users extends CI_Controller {
     {
       $this->session->set_usermsg(9, 'Please log in to continue.');
       redirect('users/login');
+      return;
     }
+
   }
 
   public function updateMyFreelancers($action = '', $id = null, $tab='all', $filter = 'name')
@@ -2584,12 +2668,15 @@ class Users extends CI_Controller {
       }
 
       redirect('users/myFreelancers/'.$tab.'/'.$filter);
+      return;
     }
     else
     {
       $this->session->set_usermsg(9, 'Please log in to continue.');
       redirect('users/login');
+      return;
     }
+
   }
 
   /**********************************************************
@@ -2784,7 +2871,9 @@ class Users extends CI_Controller {
     if( !$this->auth_user->loggedIn() )
     {
       redirect('home');
+      return;
     }
+
     $this->auth_user->vo_last_update = dbtime();
     $this->auth_user->save();
     redirect('tools');
@@ -2912,16 +3001,21 @@ class Users extends CI_Controller {
       if (!empty($application_id))
       {
         redirect('/freelance/applications/finishApplication/' . $application_id);
+        return;
       }
       else
       {
         redirect('/home/dashboard');
+        return;
       }
+
     }
     else
     {
       redirect('/home/dashboard');
+      return;
     }
+
   }
 
   // Called when a user disagrees to the expectations page.
@@ -2933,8 +3027,8 @@ class Users extends CI_Controller {
       // If there's a jobid set, send them to the job page, otherwise, the dashboard.
       if (!empty($jobid))
       {
-        redirect('/freelance/applications/view/' . $jobid);
         $this->session->set_usermsg(4, 'You must agree to the terms in order to apply to projects.');
+        redirect('/freelance/applications/view/' . $jobid);
         return;
       }
 
@@ -2943,12 +3037,15 @@ class Users extends CI_Controller {
         redirect('/home/dashboard');
         return;
       }
+
     }
 
     else
     {
       redirect('/home/dashboard');
+      return;
     }
+
   }
 
   /**
@@ -3062,5 +3159,5 @@ class Users extends CI_Controller {
     $data['data'] = json_encode($ret);
     $this->load->view('ajax-response', $data);
   }
+
 }
-?>
