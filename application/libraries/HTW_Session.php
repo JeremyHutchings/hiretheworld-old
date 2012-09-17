@@ -559,11 +559,14 @@ class HTW_Session extends CI_Session
 
     $this->CI->db->query('
       DELETE FROM ' . $this->sess_table_name . ' WHERE
+      -- normal expire
       last_activity < ' . $expire . ' OR
+      -- no user data
       (
         last_activity < ' . $expire_nodata . ' AND
         user_data = "a:1:{s:11:\"url_history\";a:0:{}}"
       ) OR
+      -- bots
       (
         last_activity < ' . $expire_bot . ' AND
         (
