@@ -43,7 +43,7 @@ function load_user()
     // Check if the user is not banned
     if ((!$ci->auth_user->isHacked()) && $ci->auth_user->banned)
     {
-      redirect('/users/logout/');
+      redirect('/users/logout');
       return;
     }
 

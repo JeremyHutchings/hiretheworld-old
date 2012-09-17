@@ -918,7 +918,7 @@ class Projects extends CI_Controller
       else
       {
         $this->session->set_usermsg(4, 'Sorry, there was a problem with the transaction. You may try again. If you encounter an error again, please contact us via phone (1-888-771-9675) or email (support@hiretheworld.com).');
-        redirect('idea-contests/projects/payment/'.$this->project->id.'/');
+        redirect('idea-contests/projects/payment/'.$this->project->id);
         return;
       }
 
@@ -1413,7 +1413,7 @@ class Projects extends CI_Controller
       $this->saveRating( $this->projectWinner );
 
       $this->session->set_usermsg(2, 'You have picked a winner!');
-      redirect('idea-contests/entries/rate/'.$this->project->id.'/');
+      redirect('idea-contests/entries/rate/'.$this->project->id);
       return;
     }
 

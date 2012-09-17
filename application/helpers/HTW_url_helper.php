@@ -5,10 +5,10 @@
  * @param  boolean $has_anchor if set to true site_url will not append url_suffix
  * @return [type]
  */
-function site_url($uri = '',$has_anchor = false)
+function site_url($uri = '', $has_anchor = false)
 {
   $ci = &get_instance();
-  $buffer = $ci->config->site_url($uri,$has_anchor);
+  $buffer = $ci->config->site_url($uri, $has_anchor);
   $position = strpos($uri, '?');
 
   if ($position !== false)
@@ -19,7 +19,13 @@ function site_url($uri = '',$has_anchor = false)
       $buffer = preg_replace('/([^\/])\?/', '$1/?', $buffer);
       $buffer = trim($buffer, '/');
     }
+
   }
+  else
+  {
+    $buffer = trim($buffer, '/') . '/';
+  }
+
   return $buffer;
 }
 

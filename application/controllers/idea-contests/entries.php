@@ -35,7 +35,7 @@ class Entries extends CI_Controller {
         elseif( $this->project->ended() )
         {
           $this->session->set_usermsg(4, 'Sorry, you can no longer submit entries because this contest is now closed.');
-          redirect('idea-contests/project/'.url_title($this->project->name).'/entries/'.$this->project->id.'/');
+          redirect('idea-contests/project/'.url_title($this->project->name).'/entries/'.$this->project->id);
           return;
         }
 

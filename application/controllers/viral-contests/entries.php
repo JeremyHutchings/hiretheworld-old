@@ -128,7 +128,7 @@ class Entries extends CI_Controller
     else
     {
       $this->session->set_usermsg(9, 'Please log in before uploading your video.');
-      redirect('users/login/');
+      redirect('users/login');
       return;
     }
 
@@ -190,7 +190,7 @@ class Entries extends CI_Controller
     else
     {
       $this->session->set_usermsg(9, 'Please log in before approving the video.');
-      redirect('users/login/');
+      redirect('users/login');
       return;
     }
 
@@ -213,7 +213,7 @@ class Entries extends CI_Controller
     else
     {
       $this->session->set_usermsg(9, 'Please log in before declining the video.');
-      redirect('users/login/');
+      redirect('users/login');
       return;
     }
 
@@ -241,7 +241,7 @@ class Entries extends CI_Controller
     else
     {
       $this->session->set_usermsg(9, 'Please log in before commenting.');
-      redirect('users/login/');
+      redirect('users/login');
       return;
     }
 
@@ -268,7 +268,7 @@ class Entries extends CI_Controller
     else
     {
       $this->session->set_usermsg(9, 'Please log in before commenting.');
-      redirect('users/login/');
+      redirect('users/login');
       return;
     }
 
@@ -305,7 +305,7 @@ class Entries extends CI_Controller
     else
     {
       $this->session->set_usermsg(9, 'Please log in before rating the video.');
-      redirect('users/login/');
+      redirect('users/login');
       return;
     }
 

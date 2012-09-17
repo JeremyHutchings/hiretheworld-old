@@ -29,7 +29,7 @@ class Home extends CI_Controller {
       // should go to '/' if we're currently at /home
       if( preg_match('/\/home\/?$/', $this->uri->uri_string) )
       {
-        redirect('/');
+        redirect();
         return;
       }
 
@@ -124,7 +124,7 @@ class Home extends CI_Controller {
       // should go to '/' if we're currently at /home
       if( preg_match('/\/home\/?$/', $this->uri->uri_string) or preg_match('/\/home\/dashboard\/?$/', $this->uri->uri_string) )
       {
-        redirect('/');
+        redirect();
         return;
       }
 
@@ -196,7 +196,7 @@ class Home extends CI_Controller {
       // should go to '/' if we're currently at /home
       if( preg_match('/\/home\/?$/', $this->uri->uri_string) or preg_match('/\/home\/dashboard\/?$/', $this->uri->uri_string) )
       {
-        redirect('/');
+        redirect();
         return;
       }
 

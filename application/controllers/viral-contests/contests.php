@@ -724,7 +724,7 @@ class Contests extends CI_Controller
           $this->auth_user->joinContest($this->contest);
           $this->auth_user->addInterest();
           $this->session->set_usermsg(2, 'Success. You are now part of this contest.');
-          redirect('viral-contests/contests/brief/'.$id.'/');
+          redirect('viral-contests/contests/brief/'.$id);
           return;
         }
         else
@@ -757,7 +757,7 @@ class Contests extends CI_Controller
     if ( !$this->auth_user->loggedIn() )
     {
       $this->session->set_usermsg(9, 'Please log in before submitting your pitch.');
-      redirect('users/login/');
+      redirect('users/login');
       return;
     }
 
@@ -809,7 +809,7 @@ class Contests extends CI_Controller
       else
       {
         $this->session->set_usermsg(9, 'Please join this contest before submitting your pitch.');
-        redirect('viral-contests/contests/brief/'.$id.'/');
+        redirect('viral-contests/contests/brief/'.$id);
         return;
       }
 
@@ -822,7 +822,7 @@ class Contests extends CI_Controller
     if ( !$this->auth_user->loggedIn() )
     {
       $this->session->set_usermsg(9, 'Please log in before uploading your entry.');
-      redirect('users/login/');
+      redirect('users/login');
       return;
     }
 
@@ -932,7 +932,7 @@ class Contests extends CI_Controller
     else
     {
       $this->session->set_usermsg(9, 'Please log in before uploading your pitch.');
-      redirect('users/login/');
+      redirect('users/login');
       return;
     }
 
@@ -958,7 +958,7 @@ class Contests extends CI_Controller
     elseif ( !$this->auth_user->loggedIn() )
     {
       $this->session->set_usermsg(9, 'Please log in before approving pitches.');
-      redirect('users/login/');
+      redirect('users/login');
       return;
     }
     else
@@ -988,7 +988,7 @@ class Contests extends CI_Controller
     else
     {
       $this->session->set_usermsg(9, 'Please log in before replying to the pitch.');
-      redirect('users/login/');
+      redirect('users/login');
       return;
     }
 
@@ -1014,7 +1014,7 @@ class Contests extends CI_Controller
     elseif ( !$this->auth_user->loggedIn() )
     {
       $this->session->set_usermsg(9, 'Please log in before approving your videos.');
-      redirect('users/login/');
+      redirect('users/login');
       return;
     }
     else
@@ -1104,7 +1104,7 @@ class Contests extends CI_Controller
     else
     {
       $this->session->set_usermsg(9, 'Please log in before viewing your pitches.');
-      redirect('users/login/');
+      redirect('users/login');
       return;
     }
 
@@ -1125,7 +1125,7 @@ class Contests extends CI_Controller
     else
     {
       $this->session->set_usermsg(9, 'Please log in before withdrawing your pitch.');
-      redirect('users/login/');
+      redirect('users/login');
       return;
     }
 
@@ -1146,7 +1146,7 @@ class Contests extends CI_Controller
     else
     {
       $this->session->set_usermsg(9, 'Please log in before withdrawing your entry.');
-      redirect('users/login/');
+      redirect('users/login');
       return;
     }
 
@@ -1173,7 +1173,7 @@ class Contests extends CI_Controller
     elseif ( !$this->auth_user->loggedIn() )
     {
       $this->session->set_usermsg(9, 'Please log in before viewing the contest analytics.');
-      redirect('users/login/');
+      redirect('users/login');
       return;
     }
     else

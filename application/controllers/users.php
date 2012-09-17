@@ -424,7 +424,7 @@ class Users extends CI_Controller {
     delete_cookie('VanillaSessionID');
     $this->session->add_event('Logout', array());
 
-    redirect('/');
+    redirect();
   }
 
   /*
@@ -515,7 +515,7 @@ class Users extends CI_Controller {
     elseif($ajax != 'true')
     {
       $this->session->set_usermsg(4, 'Invalid username or password');
-      redirect('users/login/');
+      redirect('users/login');
       return;
     }
     else
@@ -2270,7 +2270,7 @@ class Users extends CI_Controller {
         $this->session->set_usermsg(4, 'This payment method can not be cleared.');
       }
 
-      redirect('financials/payments/');
+      redirect('financials/payments');
       return;
     }
     else
