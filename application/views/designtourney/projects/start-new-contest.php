@@ -8,30 +8,24 @@
           <img src="https://ddx0up2kmekjw.cloudfront.net/images/new-wrapper/money-back.png" alt="100% Money Back Guarantee" />
         </div>
 
-        <!-- Progress Steps Start -->
-        <div id="steps" class="span12">
-          <div class="row">
-            <div class="active span">
-              <span class="step first">1</span>
-              What Do You Want?
-            </div>
-            <div class="inactive span">
-              <span class="step">2</span>
-              Design Brief
-            </div>
-            <div class="inactive span">
-              <span class="step">3</span>
-              Review &amp; Finalize
-            </div>
-          </div>
-        </div>
-<!--         <div class="span12" id="steps">
-          <li class="active"><span class="step">1</span>What Do You Want?</li>
-          <li class="inactive"><span class="step">2</span>Design Brief</li>
-          <li class="inactive"><span class="step">3</span>Review &amp; Finalize</li>
-        </div> -->
       </div>
     </div>
     <!-- Page Header Ends -->
+
+    <!-- Progress Steps Start -->
+    <div class="row" id="steps">
+      <div class="active span">
+        <span class="step first">1</span>
+        What Do You Want?
+      </div>
+      <div class="inactive span">
+        <span class="step">2</span>
+        Design Brief
+      </div>
+      <div class="inactive span">
+        <span class="step">3</span>
+        Review &amp; Finalize
+      </div>
+    </div>
   </div>
 </div>
