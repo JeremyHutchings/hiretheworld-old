@@ -71,23 +71,9 @@ class Ajax extends CI_Controller {
     view_buffer_output($data);
   }
 
-  /**
-   * @TODO: this method is not called by anyone, and doesn't seem to
-   * work on visual inspection.
-   */
-  public function projectTypeInfo( $project_type_id )
-  {
-    $this->load->model( 'project', 'project', true );
-    $this->project->populate( array('project_type_id'=>$project_type_id) );
-    $data['project_type'] = $this->project->projectType();
-    $data['data'] = json_encode( $this->projectType->attributes() );
-    $this->load->view('ajax-response', $data);
-  }
-
   private function getStyles()
   {
     $this->load->model('style', 'style', true);
     return $this->style->all();
   }
 }
-?>
