@@ -30,8 +30,9 @@ class Validate extends CI_Controller {
     {
       $this->session->set_usermsg(9, 'Please log in first.');
     }
-    $data['data'] = $this->auth_user->loggedIn();
-    $this->load->view('ajax-response', $data);
+
+    $data = $this->auth_user->loggedIn();
+    $this->load->view('buffer-output', array('data' => $data));
   }
 
   function unique($type, $current_value = false)
@@ -76,14 +77,15 @@ class Validate extends CI_Controller {
   function requiresEmail($withdrawal_method)
   {
     $this->history->exclude();
-    $data['data'] = true;
+    $data = true;
     $this->load->model('withdrawalmethod', 'withdrawalMethod', true);
     foreach( withdrawalMethod::$_TYPES as $method )
     {
       if( $method['name'] == 'Western Union' and $withdrawal_method == $method['type'] )
-        $data['data'] = false;
+        $data = false;
     }
-    $this->load->view('ajax-response', $data);
+
+    $this->load->view('buffer-output', array('data' => $data));
   }
 
   function emailExists()

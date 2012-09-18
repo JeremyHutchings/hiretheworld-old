@@ -1278,8 +1278,8 @@ class Jobs extends CI_Controller {
       $this->load->model('file', 'file', true);
       $file = $this->file->read($file_id);
       $file->delete();
-      $data['data'] = true;
-      $this->load->view('ajax-response', $data);
+      $data = true;
+      $this->load->view('buffer-output', array('data' => $data));
     }
     else
     {

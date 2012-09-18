@@ -7,17 +7,17 @@
  */
 class Ajax extends CI_Controller {
 
-	function __construct()
-	{
-		parent::__construct();
-	}
+  function __construct()
+  {
+    parent::__construct();
+  }
 
   function withdrawalFee($type)
   {
     $this->history->exclude();
     $this->load->model('withdrawal', 'withdrawal', true);
-    $data['data'] = $this->withdrawal->fee($type);
-    $this->load->view('ajax-response', $data);
+    $data = $this->withdrawal->fee($type);
+    $this->load->view('buffer-output', array('data' => $data));
   }
 
   function recipients($type=null)

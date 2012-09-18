@@ -7,17 +7,17 @@
  */
 class Ajax extends CI_Controller {
 
-	function __construct()
-	{
-		parent::__construct();
-	}
+  function __construct()
+  {
+    parent::__construct();
+  }
 
   function withdrawalFee($type)
   {
     $this->history->exclude();
     $this->load->model('withdrawal', 'withdrawal', true);
-    $data['data'] = $this->withdrawal->fee($type);
-    $this->load->view('ajax-response', $data);
+    $data = $this->withdrawal->fee($type);
+    $this->load->view('buffer-output', array('data' => $data));
   }
 
   function recipients($type=null)
@@ -52,13 +52,13 @@ class Ajax extends CI_Controller {
     $this->load->model('project', 'project', true);
     $this->project->populate(array('project_type_id'=>$project_type_id));
     $sliderQuestions = $this->project->questions(false, 'slider');
-    $data['data'] = '';
+    $data = '';
     $hidden_fields = '';
 
     foreach( $sliderQuestions as $slider )
     {
       $label = explode ( ', ', $slider->question_text );
-      $data['data'] .=
+      $data .=
         '<div class="span-23 last append-bottom">
           <div class="span-3">'.$label[0].'</div>
             <div id="question_'.$slider->id.'" class="span-8 value-slider center">
@@ -69,9 +69,9 @@ class Ajax extends CI_Controller {
         '<input type="hidden" name="question_'.$slider->id.'" value="50">';
     }
 
-    $data['data'] .= $hidden_fields;
+    $data .= $hidden_fields;
 
-    $this->load->view( 'ajax-response', $data );
+    $this->load->view('buffer-output', array('data' => $data));
   }
 
   public function projectTypeInfo( $project_type_id )

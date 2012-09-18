@@ -578,9 +578,10 @@ class Projects extends CI_Controller {
       $field = $this->input->post('field');
       $this->project->$field = $this->input->post('value');
       $this->project->save();
-      $data['data'] = $this->project->$field;
-      $this->load->view('ajax-response', $data);
+      $data = $this->project->$field;
+      $this->load->view('buffer-output', array('data' => $data));
     }
+
   }
 
   public function nda($project_id)
@@ -1044,7 +1045,6 @@ class Projects extends CI_Controller {
 
       $data['paypal_form'] = $this->setupPayPal('features', $data);
     }
-
 
     $data['data'] = json_encode($data);
     $this->load->view('ajax-response', $data);

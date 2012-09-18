@@ -223,7 +223,7 @@ class Entries extends CI_Controller {
       $this->entry->watermark('not-interested');
       $bucket = $this->project->thumbsBucket();
       $container = $this->config->item('container_bucket');
-      $data['data'] = htmlspecialchars_decode(get_link($container, $bucket.'/'.$entry->name())) . ' , ' . htmlspecialchars_decode(get_link($container, $this->project->thumbsBucket('small').'/'.$entry->name()));
+      $data = htmlspecialchars_decode(get_link($container, $bucket.'/'.$entry->name())) . ' , ' . htmlspecialchars_decode(get_link($container, $this->project->thumbsBucket('small').'/'.$entry->name()));
     }
     elseif($initial_rating == '-1' && $this->entry->rating != '-1')
     {
@@ -237,15 +237,16 @@ class Entries extends CI_Controller {
       $image = str_replace("\\", "/", realpath('./application/tmp/'.$entry->name()));
       $entry->createThumb($image);
       unlink($image);
-      $data['data'] = htmlspecialchars_decode(get_link($container, $this->project->thumbsBucket().'/'.$entry->name())) . ' , ' . htmlspecialchars_decode(get_link($container, $this->project->thumbsBucket('small').'/'.$entry->name()));
+      $data = htmlspecialchars_decode(get_link($container, $this->project->thumbsBucket().'/'.$entry->name())) . ' , ' . htmlspecialchars_decode(get_link($container, $this->project->thumbsBucket('small').'/'.$entry->name()));
     }
     else
     {
-      $data['data'] = true;
+      $data = true;
     }
     $this->project->last_rated = date('Y-m-j H:i:s');
     $this->project->save();
-    $this->load->view('ajax-response', $data);
+
+    $this->load->view('buffer-output', array('data' => $data));
   }
 
   public function winner()

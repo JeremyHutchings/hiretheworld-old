@@ -2175,8 +2175,7 @@ class Admin extends CI_Controller {
       {
         header("Content-type: application/x-msdownload");
         header("Content-Disposition: attachment; filename=clients.xls");
-        $data['data'] = $this->load->view('admin/archive-clients-excel', $data, true);
-        $this->load->view('ajax-response', $data);
+        $this->load->view('admin/archive-clients-excel', $data);
       }
       else
         $this->load->view('includes/main', $data);

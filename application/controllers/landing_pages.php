@@ -77,7 +77,10 @@ class Landing_pages extends CI_Controller {
             $page_data['page_text'] = json_encode($post['page_text']);
             $page_data['page_config'] = json_encode($post['page_config']);
             $this->db->where('id', $page_id)->update('mkt_metadata_niche_landing_pages', $page_data);
-            $this->load->view('ajax-response', array('data' => $page_id));
+
+            $data = $page_id;
+            $this->load->view('buffer-output', array('data' => $data));
+
             return true;
           }
           else
@@ -94,7 +97,10 @@ class Landing_pages extends CI_Controller {
             $page_data['layout'] = $post['layout'];
             $page_data['name'] = $post['name'];
             $this->db->insert('mkt_metadata_niche_landing_pages', $page_data);
-            $this->load->view('ajax-response', array('data' => $this->db->insert_id()));
+
+            $data = $this->db->insert_id();
+            $this->load->view('buffer-output', array('data' => $data));
+
             return true;
           }
           break;

@@ -317,9 +317,10 @@ class Projects extends CI_Controller
       $field = $this->input->post('field');
       $this->project->$field = $this->input->post('value');
       $this->project->save();
-      $data['data'] = $this->project->$field;
-      $this->load->view('ajax-response', $data);
+      $data = $this->project->$field;
+      $this->load->view('buffer-output', array('data' => $data));
     }
+
   }
 
   function nda($project_id)

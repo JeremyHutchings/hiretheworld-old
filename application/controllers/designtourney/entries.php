@@ -363,8 +363,8 @@ class Entries extends CI_Controller {
     if( !$this->auth_user->owns($this->project) )
     {
       $this->session->set_usermsg(9, 'Please log in as the contest holder before rating.');
-      $data['data'] = 'users/login'; // checked message and aware of problems
-      $this->load->view('ajax-response', $data);
+      $data = 'users/login'; // checked message and aware of problems
+      $this->load->view('buffer-output', array('data' => $data));
     }
     else
     {
@@ -372,9 +372,10 @@ class Entries extends CI_Controller {
       $this->entry->save();
       $this->project->last_rated = date('Y-m-j H:i:s');
       $this->project->save();
-      $data['data'] = true;
-      $this->load->view('ajax-response', $data);
+      $data = true;
+      $this->load->view('buffer-output', array('data' => $data));
     }
+
   }
 
   public function processMove($entry_id, $dragged_to_id, $new_position)
@@ -388,7 +389,7 @@ class Entries extends CI_Controller {
     {
       // ignore unauthorized rating
       $this->session->set_usermsg(9, 'Please log in as the contest holder before rating.');
-      $data['data'] = false;
+      $data = false;
     }
     else
     {
@@ -402,10 +403,10 @@ class Entries extends CI_Controller {
       $this->project->last_rated = date('Y-m-j H:i:s');
       $this->project->save();
 
-      $data['data'] = true;
+      $data = true;
     }
 
-    $this->load->view('ajax-response', $data);
+    $this->load->view('buffer-output', array('data' => $data));
   }
 
   public function winner()

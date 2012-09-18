@@ -616,8 +616,8 @@ class Users extends CI_Controller {
   {
     if( $this->auth_user->loggedIn() )
     {
-      $data['data'] = $this->auth_user->changePrivacyLevel($section, $level);
-      $this->load->view('ajax-response', $data);
+      $data = $this->auth_user->changePrivacyLevel($section, $level);
+      $this->load->view('buffer-output', array('data' => $data));
     }
     else
     {
@@ -1318,10 +1318,11 @@ class Users extends CI_Controller {
   function changeSectionOrder($origin, $next)
   {
     if($this->auth_user->loggedIn())
-      $data['data']=$this->auth_user->changeProfileSectionOrder($origin, $next);
+      $data = $this->auth_user->changeProfileSectionOrder($origin, $next);
     else
-      $data['data'] = false;
-    $this->load->view('ajax-response', $data);
+      $data = false;
+
+    $this->load->view('buffer-output', array('data' => $data));
   }
 
   function privateProfile()
@@ -1610,8 +1611,9 @@ class Users extends CI_Controller {
   {
     $this->load->model('job', 'job', true);
     $this->job->read($job_id);
-    $data['data'] = $this->job->status;
-    $this->load->view('ajax-response', $data);
+
+    $data = $this->job->status;
+    $this->load->view('buffer-output', array('data' => $data));
   }
 
   public function processBasicContact()
@@ -2683,15 +2685,15 @@ class Users extends CI_Controller {
     AJAX SUPPORT
    ***********************************************************/
   public function userConfirmed(){
-    $data['data'] = $this->auth_user->confirmed;
-    $this->load->view('ajax-response', $data);
+    $data = $this->auth_user->confirmed;
+    $this->load->view('buffer-output', array('data' => $data));
   }
 
   public function closeSystemMessage($message)
   {
     $this->auth_user->recordSystemMessageAction($message, 'close');
-    $data['data'] = true;
-    $this->load->view('ajax-response', $data);
+    $data = true;
+    $this->load->view('buffer-output', array('data' => $data));
   }
 
   public function addLinkedIn()
