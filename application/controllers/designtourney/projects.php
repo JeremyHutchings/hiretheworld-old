@@ -303,9 +303,7 @@ class Projects extends CI_Controller {
       $data['live_contest'] = createProjectURL($this->project);
     }
 
-
-    $data['data'] = json_encode ( $data );
-    $this->load->view('ajax-response', $data);
+    view_json_response($data);
   }
 
   /**
@@ -1046,8 +1044,7 @@ class Projects extends CI_Controller {
       $data['paypal_form'] = $this->setupPayPal('features', $data);
     }
 
-    $data['data'] = json_encode($data);
-    $this->load->view('ajax-response', $data);
+    view_json_response($data);
   }
 
   public function payment($id, $addons = false)
@@ -2233,23 +2230,22 @@ class Projects extends CI_Controller {
 
     $this->checkDeleted();
 
-    $data['data'] = true;
+    $data = true;
     if( !$this->auth_user->owns($this->project) and is_null($file_id) )
-      $data['data'] = false;
+      $data = false;
     elseif( is_numeric($file_id) )
     {
       $this->load->model('file');
       $this->file->read($file_id);
       if( $this->file->exists() and $this->auth_user->owns( $this->file->source()->entry() ) )
       {
-        $data['data'] = $this->file->delete();
+        $data = $this->file->delete();
       }
     }
     else
-      $data['data'] = false;
+      $data = false;
 
-    $data['data'] = json_encode($data['data']);
-    $this->load->view('ajax-response', $data);
+    view_json_response($data);
   }
 
   /**
@@ -2460,8 +2456,7 @@ class Projects extends CI_Controller {
       $data['success'] = false;
     }
 
-    $data['data'] = json_encode($data);
-    $this->load->view('ajax-response', $data);
+    view_json_response($data);
   }
 
   public function love($project_id = null, $unlike = false)
@@ -2506,8 +2501,7 @@ class Projects extends CI_Controller {
       $data['success'] = false;
     }
 
-    $data['data'] = json_encode($data);
-    $this->load->view('ajax-response', $data);
+    view_json_response($data);
   }
 
   public function exampleSlides($thumbs = false)
@@ -2535,8 +2529,7 @@ class Projects extends CI_Controller {
       $data['success'] = false;
     }
 
-    $data['data'] = json_encode($data);
-    $this->load->view('ajax-response', $data);
+    view_json_response($data);
   }
 
   public function exampleContests( $type = 'all', $page_number = 1 )

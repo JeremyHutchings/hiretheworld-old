@@ -344,8 +344,7 @@ class Landing_pages extends CI_Controller {
           $errors['body'][] = 'The page should contain a strong or em tag around a keyword.';
       }
 
-      $data['data'] = json_encode($errors);
-      $this->load->view('ajax-response', $data);
+      view_json_response($errors);
     }
     else
     {
@@ -386,8 +385,7 @@ class Landing_pages extends CI_Controller {
       $data['view'] = $this->load->view('admin/contest-selection', $data, true);
 
       //AJAX return
-      $data['data'] = json_encode($data, JSON_HEX_TAG|JSON_HEX_AMP|JSON_HEX_QUOT);
-      $this->load->view('ajax-response', $data);
+      view_json_response($data, JSON_HEX_TAG|JSON_HEX_AMP|JSON_HEX_QUOT);
       return;
     }
     else

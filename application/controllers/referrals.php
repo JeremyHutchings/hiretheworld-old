@@ -156,7 +156,7 @@ class Referrals extends CI_Controller {
       $username = $this->input->post('username');
       $password = $this->input->post('password');
 
-      $this->load->view('ajax-response', array('data' => json_encode($this->cloudsponge->requestContacts($plugin, $username, $password))));
+      view_json_response($this->cloudsponge->requestContacts($plugin, $username, $password));
       return;
     }
     else
@@ -263,7 +263,7 @@ class Referrals extends CI_Controller {
     {
       if(empty($import_id))
       {
-        $this->load->view('ajax-response', array('data' => json_encode(array('state'=>'no import id'))));
+        view_json_response(array('state'=>'no import id'));
         return;
       }
 
@@ -272,7 +272,7 @@ class Referrals extends CI_Controller {
 
       if(empty($status))
       {
-        $this->load->view('ajax-response', array('data' => json_encode(array('state'=>'no update'))));
+        view_json_response(array('state'=>'no update'));
         return;
       }
 
@@ -281,13 +281,13 @@ class Referrals extends CI_Controller {
       {
         if($state['status']=='ERROR')
         {
-          $this->load->view('ajax-response', array('data' => json_encode(array('state'=>'error'))));
+          view_json_response(array('state'=>'error'));
           return;
         }
 
         if($state['event_type'] == "COMPLETE" && $state['status'] == "COMPLETED" && $state['value'] == 0)
         {
-          $this->load->view('ajax-response', array('data' => json_encode(array('state'=>'complete'))));
+          view_json_response(array('state'=>'complete'));
           return;
         }
         elseif(($state['event_type']=='GATHERING') || ($state['event_type']=='INITIALIZING' && $state['status'] == "COMPLETED"))
@@ -296,9 +296,9 @@ class Referrals extends CI_Controller {
         }
       }
       if($gathering)
-        $this->load->view('ajax-response', array('data' => json_encode(array('state'=>'gathering'))));
+        view_json_response(array('state'=>'gathering'));
       else
-        $this->load->view('ajax-response', array('data' => json_encode(array('state'=>'initializing'))));
+        view_json_response(array('state'=>'initializing'));
       return;
     }
     else
@@ -363,7 +363,7 @@ class Referrals extends CI_Controller {
             $data['email_type'] = 96;
             sendEmail($data);
 
-            $this->load->view('ajax-response', array('data' => json_encode(array('success' => false, 'error' => 'You have exceeded your daily email limit.', 'emailsSent' => $emailsSent))));
+            view_json_response(array('success' => false, 'error' => 'You have exceeded your daily email limit.', 'emailsSent' => $emailsSent));
             return;
           }
           elseif ($weeklyEmailCount + $emailsSent >= $weeklyLimit)
@@ -377,7 +377,7 @@ class Referrals extends CI_Controller {
             $data['email_type'] = 96;
             sendEmail($data);
 
-            $this->load->view('ajax-response', array('data' => json_encode(array('success' => false, 'error' => 'You have exceeded your weekly email limit.', 'emailsSent' => $emailsSent))));
+            view_json_response(array('success' => false, 'error' => 'You have exceeded your weekly email limit.', 'emailsSent' => $emailsSent));
             return;
           }
 
@@ -400,11 +400,11 @@ class Referrals extends CI_Controller {
       }
       else
       {
-        $this->load->view('ajax-response', array('data' => json_encode(array('success' => false, 'emailsSent' => $emailsSent))));
+        view_json_response(array('success' => false, 'emailsSent' => $emailsSent));
         return;
       }
 
-      $this->load->view('ajax-response', array('data' => json_encode(array('success' => true, 'emailsSent' => $emailsSent))));
+      view_json_response(array('success' => true, 'emailsSent' => $emailsSent));
       return;
     }
     else
@@ -443,7 +443,7 @@ class Referrals extends CI_Controller {
     else
       $data['success'] = true;
 
-    $this->load->view('ajax-response', array('data' => json_encode($data)));
+    view_json_response($data);
   }
 
 }

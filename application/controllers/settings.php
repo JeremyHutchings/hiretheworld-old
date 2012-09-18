@@ -339,7 +339,8 @@ class Settings extends CI_Controller {
     }
     else
       $data['avatarlink'] = '';
-    $this->load->view('ajax-response', array('data'=>json_encode($data, JSON_HEX_AMP)));
+
+    view_json_response($data, JSON_HEX_AMP);
   }
 
   private function changeAvatar()

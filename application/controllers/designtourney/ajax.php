@@ -26,8 +26,7 @@ class Ajax extends CI_Controller {
     if( isset($type) )
     {
       $result = $this->auth_user->withdrawalMethods($type);
-      $data['data'] = json_encode($result);
-      $this->load->view('ajax-response', $data);
+      view_json_response($result);
     }
 
   }
@@ -35,16 +34,14 @@ class Ajax extends CI_Controller {
   function provinces($country_code)
   {
     $this->load->model('province', 'province', true);
-    $data['data'] = json_encode( $this->province->getByCountryCode($country_code) );
-    $this->load->view('ajax-response', $data);
+    view_json_response($this->province->getByCountryCode($country_code));
   }
 
   function minAward($id)
   {
     $this->load->model('projecttype', 'projectType', true);
     $this->projectType->read($id);
-    $data['data'] = json_encode( $this->projectType->attributes() );
-    $this->load->view('ajax-response', $data);
+    view_json_response($this->projectType->attributes());
   }
 
   public function sliderQuestions( $project_type_id )
@@ -74,6 +71,10 @@ class Ajax extends CI_Controller {
     view_buffer_output($data);
   }
 
+  /**
+   * @TODO: this method is not called by anyone, and doesn't seem to
+   * work on visual inspection.
+   */
   public function projectTypeInfo( $project_type_id )
   {
     $this->load->model( 'project', 'project', true );

@@ -138,8 +138,7 @@ class Hotornot extends CI_Controller
       $data['response'] = false;
     }
 
-    $view_data['data'] = json_encode($data);
-    $this->load->view('ajax-response', $view_data);
+    view_json_response($data);
   }
 
 
@@ -489,8 +488,7 @@ class Hotornot extends CI_Controller
       $data['response'] = false;
     }
 
-    $view_data['data'] = json_encode($data);
-    $this->load->view('ajax-response', $view_data);
+    view_json_response($data);
   }
 
   /**
