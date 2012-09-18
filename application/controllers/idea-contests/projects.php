@@ -318,7 +318,7 @@ class Projects extends CI_Controller
       $this->project->$field = $this->input->post('value');
       $this->project->save();
       $data = $this->project->$field;
-      view_buffer_output($data);
+      view_raw_response($data);
     }
 
   }

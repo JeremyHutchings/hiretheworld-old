@@ -113,28 +113,28 @@ class Blog_Integration extends CI_Controller {
   {
     $data = $this->getData($this->input->get('protocol'));
     $output = $this->load->view('includes/top', $data, true);
-    view_buffer_output($output);
+    view_raw_response($output);
   }
 
   function getFooter()
   {
     $data = $this->getData($this->input->get('protocol'));
     $output = $this->load->view('includes/bottom', $data, true);
-    view_buffer_output($output);
+    view_raw_response($output);
   }
 
   function getCSS()
   {
     $data = $this->getData($this->input->get('protocol'));
     $output = $this->load->view('includes/css', $data, true);
-    view_buffer_output($output);
+    view_raw_response($output);
   }
 
   function getJavascript()
   {
     $data = $this->getData($this->input->get('protocol'));
     $output = $this->load->view('includes/basic_javascript', $data, true);
-    view_buffer_output($output);
+    view_raw_response($output);
   }
 
 }

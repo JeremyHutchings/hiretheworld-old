@@ -618,7 +618,7 @@ class Users extends CI_Controller {
     if( $this->auth_user->loggedIn() )
     {
       $data = $this->auth_user->changePrivacyLevel($section, $level);
-      view_buffer_output($data);
+      view_raw_response($data);
     }
     else
     {
@@ -1340,7 +1340,7 @@ class Users extends CI_Controller {
     else
       $data = false;
 
-    view_buffer_output($data);
+    view_raw_response($data);
   }
 
   function privateProfile()
@@ -1631,7 +1631,7 @@ class Users extends CI_Controller {
     $this->job->read($job_id);
 
     $data = $this->job->status;
-    view_buffer_output($data);
+    view_raw_response($data);
   }
 
   public function processBasicContact()
@@ -2703,14 +2703,14 @@ class Users extends CI_Controller {
    ***********************************************************/
   public function userConfirmed(){
     $data = $this->auth_user->confirmed;
-    view_buffer_output($data);
+    view_raw_response($data);
   }
 
   public function closeSystemMessage($message)
   {
     $this->auth_user->recordSystemMessageAction($message, 'close');
     $data = true;
-    view_buffer_output($data);
+    view_raw_response($data);
   }
 
   public function addLinkedIn()

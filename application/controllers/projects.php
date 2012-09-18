@@ -444,7 +444,7 @@ class Projects extends CI_Controller
 
     $view_data = $this->load->view("projects/$type", $data, true);
     $data = $this->cleanEmptyTags($view_data);
-    view_buffer_output($data);
+    view_raw_response($data);
 
     // restore memory limit
     ini_set('memory_limit', $memory_limit);

@@ -5,10 +5,10 @@
  *
  * @param string
  */
-function view_buffer_output($data)
+function view_raw_response($data)
 {
   $ci = &get_instance();
-  $ci->load->view('buffer-output', array('data' => $data));
+  $ci->load->view('raw-response', array('data' => $data));
 }
 
 /**

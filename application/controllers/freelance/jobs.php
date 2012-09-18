@@ -1275,7 +1275,7 @@ class Jobs extends CI_Controller {
       $file = $this->file->read($file_id);
       $file->delete();
       $data = true;
-      view_buffer_output($data);
+      view_raw_response($data);
     }
     else
     {
