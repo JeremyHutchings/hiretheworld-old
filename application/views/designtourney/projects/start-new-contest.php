@@ -27,5 +27,20 @@
         Review &amp; Finalize
       </div>
     </div>
+    <!-- Progress Steps End -->
+
+    <!-- Select a project type -->
+    <div class="row" id="project-types">
+      <div class="span12">
+        <div class="well well-white">
+          <div class="row">
+            <div class="span3 first">
+              <h3>Choose a Project Type</h3>
+            </div>
+          </div>
+          <? require_once('mkt/static/new-wrapper/includes/contest-types.php'); ?>
+        </div>
+      </div>
+    </div>
   </div>
 </div>

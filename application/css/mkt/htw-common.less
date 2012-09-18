@@ -150,11 +150,21 @@ h2 { font-size: @h2FontSize; }
   line-height: 1.1;
   .box-shadow(0 1px 4px rgba(0,0,0,.2));
   p { margin-bottom: 5px; }
-  .logo-icon { .example-icon; background: url('https://ddx0up2kmekjw.cloudfront.net/images/new-wrapper/logo-icon-highlight.png') top center no-repeat; }
-  .print-icon { .example-icon; background: url('https://ddx0up2kmekjw.cloudfront.net/images/new-wrapper/print-icon.png') top center no-repeat; }
-  .packaging-icon { .example-icon; background: url('https://ddx0up2kmekjw.cloudfront.net/images/new-wrapper/packaging-icon.png') top center no-repeat; }
-  .website-icon { .example-icon; background: url('https://ddx0up2kmekjw.cloudfront.net/images/new-wrapper/website-icon.png') top center no-repeat; }
-  .business-card-icon { .example-icon; background: url('https://ddx0up2kmekjw.cloudfront.net/images/new-wrapper/business-card-icon.png') top center no-repeat; }
+  &.logo-icon {
+    background: url('https://ddx0up2kmekjw.cloudfront.net/images/new-wrapper/logo-icon.jpg') center 35px no-repeat;
+  }
+  &.print-icon {
+    background: url('https://ddx0up2kmekjw.cloudfront.net/images/new-wrapper/print-icon.png') center 35px no-repeat;
+  }
+  &.packaging-icon {
+    background: url('https://ddx0up2kmekjw.cloudfront.net/images/new-wrapper/packaging-icon.png') center 35px no-repeat;
+  }
+  &.website-icon {
+    background: url('https://ddx0up2kmekjw.cloudfront.net/images/new-wrapper/website-icon.png') center 35px no-repeat;
+  }
+  &.business-card-icon {
+    background: url('https://ddx0up2kmekjw.cloudfront.net/images/new-wrapper/business-card-icon.png') center 35px no-repeat;
+  }
   .bottom {
     width: 100%;
     background-color: @grayLighter;
@@ -167,20 +177,28 @@ h2 { font-size: @h2FontSize; }
     }
     .border-radius(0 0 10px 10px);
   }
-  &.highlight {
-    margin-top:-10px;
-    height: 220px;
+  &:hover, &.highlight {
     border-color: @htwBlue;
     color: #557898;
-    font-size: round(@baseFontSize * 1.4);
     .box-shadow(0 0 8px @htwBlue);
     .popular { font-size: @smallFontSize; margin-top:-22px; }
     .bottom {
       background-color: #e7eef6;
-      p {
-        font-size: round(@baseFontSize * 2.4);
-        &.small { font-size: @smallFontSize - 2; color: #557898;}
-      }
+    }
+    &.logo-icon {
+    background: url('https://ddx0up2kmekjw.cloudfront.net/images/new-wrapper/logo-icon-hover.jpg') center 35px no-repeat;
+    }
+    &.print-icon {
+      background: url('https://ddx0up2kmekjw.cloudfront.net/images/new-wrapper/print-icon-hover.jpg') center 35px no-repeat;
+    }
+    &.packaging-icon {
+      background: url('https://ddx0up2kmekjw.cloudfront.net/images/new-wrapper/packaging-icon-hover.jpg') center 35px no-repeat;
+    }
+    &.website-icon {
+      background: url('https://ddx0up2kmekjw.cloudfront.net/images/new-wrapper/website-icon-hover.jpg') center 35px no-repeat;
+    }
+    &.business-card-icon {
+      background: url('https://ddx0up2kmekjw.cloudfront.net/images/new-wrapper/business-card-hover.jpg') center 35px no-repeat;
     }
   }
 }
@@ -390,6 +408,12 @@ h2 { font-size: @h2FontSize; }
     line-height: 45px;
     font-size: round(@baseFontSize * 3.5);
     color: @white;
+  }
+}
+
+.well {
+  &.well-white {
+    background: @white;
   }
 }
 @media (max-width: 767px) {
