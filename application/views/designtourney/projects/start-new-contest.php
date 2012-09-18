@@ -37,30 +37,6 @@
             </div>
           </div>
           <? require_once('mkt/static/new-wrapper/includes/contest-types.php'); ?>
-          <hr />
-          <div class="row">
-            <div class="hr-or">OR</div>
-          </div>
-          <div class="row contest-examples">
-            <a href="#">
-              <div class="span contest-example small book-cover-icon first">Book Cover</div>
-            </a>
-            <a href="#">
-              <div class="span contest-example small twitter-icon">Twitter</div>
-            </a>
-            <a href="#">
-              <div class="span contest-example small buttons-icon-icon">Buttons &amp; Icons</div>
-            </a>
-            <a href="#">
-              <div class="span contest-example small banners-icon">Banners</div>
-            </a>
-            <a href="#">
-              <div class="span contest-example small clothing-icon">Clothing</div>
-            </a>
-            <a href="#">
-              <div class="span contest-example small custom-icon">Custom</div>
-            </a>
-          </div>
         </div>
 
         <!-- Contact Us -->
