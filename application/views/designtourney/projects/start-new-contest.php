@@ -10,7 +10,6 @@
 
       </div>
     </div>
-    <!-- Page Header Ends -->
 
     <!-- Progress Steps Start -->
     <div class="row" id="steps">
@@ -27,7 +26,6 @@
         Review &amp; Finalize
       </div>
     </div>
-    <!-- Progress Steps End -->
 
     <!-- Select a project type -->
     <div class="row" id="project-types">
@@ -39,8 +37,13 @@
             </div>
           </div>
           <? require_once('mkt/static/new-wrapper/includes/contest-types.php'); ?>
+          <hr />
+          <div class="row">
+            <div class="hr-or hidden-phone">OR</div>
+          </div>
         </div>
       </div>
     </div>
+
   </div>
 </div>
