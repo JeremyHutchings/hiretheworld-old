@@ -1550,23 +1550,22 @@ class Projects extends CI_Controller
 
     $this->checkDeleted();
 
-    $data['data'] = true;
+    $data = true;
     if( !$this->auth_user->owns($this->project) and is_null($file_id) )
-      $data['data'] = false;
+      $data = false;
     elseif( is_numeric($file_id) )
     {
       $this->load->model('file');
       $this->file->read($file_id);
       if( $this->file->exists() )
       {
-        $data['data'] = $this->file->delete();
+        $data = $this->file->delete();
       }
     }
     else
-      $data['data'] = false;
+      $data = false;
 
-    $data['data'] = json_encode($data['data']);
-    $this->load->view('ajax-response', $data);
+    view_json_response($data);
   }
 
   /**

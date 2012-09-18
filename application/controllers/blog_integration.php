@@ -106,7 +106,7 @@ class Blog_Integration extends CI_Controller {
     $json->social_buttons_hor = $this->load->view('includes/social-widgets/social-widget-hor', $data, true);
     $json->user_type = $data['user_type'];
 
-    $this->load->view('ajax-response', array('data' => json_encode($json)));
+    view_json_response($json);
   }
 
   function getHeader()

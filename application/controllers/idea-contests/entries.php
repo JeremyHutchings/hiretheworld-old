@@ -199,8 +199,8 @@ class Entries extends CI_Controller {
       $data['response'] = false;
       $data['redirect'] = site_url('users/login');
     }
-    $data['data'] = json_encode($data);
-    $this->load->view('ajax-response', $data);
+
+    view_json_response($data);
   }
 
   public function processMove($entry_id, $dragged_to_id, $new_position)

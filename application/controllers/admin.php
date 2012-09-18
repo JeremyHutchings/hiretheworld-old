@@ -1106,9 +1106,8 @@ class Admin extends CI_Controller {
 
   public function uniqueCode($objectType)
   {
-    $data['data'] = ( $this->db->where('code', $this->input->get('code'))->get( $objectType )->num_rows() == 0 );
-    $data['data'] = json_encode($data['data']);
-    $this->load->view('ajax-response', $data);
+    $data = ($this->db->where('code', $this->input->get('code'))->get( $objectType )->num_rows() == 0);
+    view_json_response($data);
   }
 
   /**
@@ -3617,10 +3616,10 @@ class Admin extends CI_Controller {
         }
 
         // AJAX return
-        $data['data'] = json_encode($data, JSON_HEX_TAG|JSON_HEX_AMP|JSON_HEX_QUOT);
-        $this->load->view('ajax-response', $data);
+        view_json_response($data, JSON_HEX_TAG|JSON_HEX_AMP|JSON_HEX_QUOT);
         return;
       }
+
       // Get the configuration from the file and return by ajax
       if(!empty($file))
       {
@@ -3631,8 +3630,7 @@ class Admin extends CI_Controller {
         $ini_array = parse_ini_file('./dev_scripts/mkt/landing-pages/'.$file, true);
 
         //AJAX return
-        $data['data'] = json_encode($ini_array, JSON_HEX_TAG|JSON_HEX_AMP|JSON_HEX_QUOT);
-        $this->load->view('ajax-response', $data);
+        view_json_response($ini_array, JSON_HEX_TAG|JSON_HEX_AMP|JSON_HEX_QUOT);
         return;
       }
 
@@ -3712,8 +3710,7 @@ class Admin extends CI_Controller {
       $data['view'] = $this->load->view('admin/contest-selection', $data, true);
 
       //AJAX return
-      $data['data'] = json_encode($data, JSON_HEX_TAG|JSON_HEX_AMP|JSON_HEX_QUOT);
-      $this->load->view('ajax-response', $data);
+      view_json_response($data, JSON_HEX_TAG|JSON_HEX_AMP|JSON_HEX_QUOT);
       return;
     }
     else

@@ -44,6 +44,7 @@ class HTW_Loader extends CI_Loader {
       case 'ajax-response' :
       case 'api/response-json' :
       case 'buffer-output' :
+      case 'json-response' :
         // these are excluded from prepare_array_for_view
         break;
       default :

@@ -852,9 +852,9 @@ class Assignments extends CI_Controller
       if( !$this->input->get('no_graph')  )
         $output['graph'] = $this->load->view('freelance/assignments/timeline_graph', $data, true);
 
-      $view_data['data'] = json_encode($output);
-      $this->load->view('ajax-response', $view_data);
+      view_json_response($output);
     }
+
   }
 
   /**
@@ -962,8 +962,8 @@ class Assignments extends CI_Controller
     if( $isAjax )
     {
       $data['success'] = $success;
-      $data['data'] = json_encode($data);
-      $this->load->view('ajax-response', $data);
+
+      view_json_response($data);
     }
     else
     {
@@ -1026,13 +1026,12 @@ class Assignments extends CI_Controller
 
       if( $isAjax )
       {
-        $data['data'] = json_encode(array(
+        view_json_response(array(
           'status'          => 'success',
           'update_percent'  => $this->input->post('percent_complete'),
           'new_percent'     => $this->assignment->percent_complete,
           'new_comment'     => $this->workdiary->_html->comment
           ));
-        $this->load->view('ajax-response', $data);
       }
       else
       {
@@ -1046,8 +1045,7 @@ class Assignments extends CI_Controller
     {
       if( $isAjax )
       {
-        $data['data'] = json_encode(array('status' => 'failed'));
-        $this->load->view('ajax-response', $data);
+        view_json_response(array('status' => 'failed'));
       }
       else
       {
@@ -1080,8 +1078,7 @@ class Assignments extends CI_Controller
 
       if( $isAjax )
       {
-        $data['data'] = json_encode(array('status' => 'success'));
-        $this->load->view('ajax-response', $data);
+        view_json_response(array('status' => 'success'));
       }
       else
       {
@@ -1095,8 +1092,7 @@ class Assignments extends CI_Controller
     {
       if( $isAjax )
       {
-        $data['data'] = json_encode(array('status' => 'failed'));
-        $this->load->view('ajax-response', $data);
+        view_json_response(array('status' => 'failed'));
       }
       else
       {
@@ -1128,8 +1124,7 @@ class Assignments extends CI_Controller
 
       if( $isAjax )
       {
-        $data['data'] = json_encode(array('status' => 'success'));
-        $this->load->view('ajax-response', $data);
+        view_json_response(array('status' => 'success'));
       }
       else
       {
@@ -1143,8 +1138,7 @@ class Assignments extends CI_Controller
     {
       if( $isAjax )
       {
-        $data['data'] = json_encode(array('status' => 'failed'));
-        $this->load->view('ajax-response', $data);
+        view_json_response(array('status' => 'failed'));
       }
       else
       {

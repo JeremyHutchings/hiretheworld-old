@@ -472,8 +472,8 @@ class Scalable_content extends CI_Controller {
       $data['success'] = false;
       $data['error'] = 'Niche url already exists!';
     }
-    $data['data'] = json_encode( $data );
-    $this->load->view('ajax-response', $data);
+
+    view_json_response($data);
   }
 
 }

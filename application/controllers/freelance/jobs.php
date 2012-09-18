@@ -148,8 +148,7 @@ class Jobs extends CI_Controller {
       $data['success'] = true;
     }
 
-    $data['data'] = json_encode($data);
-    $this->load->view('ajax-response', $data);
+    view_json_response($data);
   }
 
   public function applicants($id = null)
@@ -773,8 +772,7 @@ class Jobs extends CI_Controller {
      */
     if ( $this->input->post('jscheck') !== 'something' )
     {
-      $data['data'] = json_encode(array('success' => false, 'response' => false));
-      $this->load->view('ajax-response', $data);
+      view_json_response(array('success' => false, 'response' => false));
       return;
     }
 
@@ -1040,8 +1038,7 @@ class Jobs extends CI_Controller {
     }
 
     // Return the data to the view
-    $data['data'] = json_encode($data);
-    $this->load->view('ajax-response', $data);
+    view_json_response($data);
   }
 
   /**
@@ -1190,8 +1187,8 @@ class Jobs extends CI_Controller {
           {
             $data['response'] = false;
             $data['rejected'] = true;
-            $data['data'] = json_encode($data);
-            $this->load->view('ajax-response', $data);
+
+            view_json_response($data);
             return;
           }
           elseif (Ledger::$_duplicate_CC)
@@ -1251,8 +1248,7 @@ class Jobs extends CI_Controller {
 
       if ($ajax != 'false')
       {
-        $data['data'] = json_encode($data);
-        $this->load->view('ajax-response', $data);
+        view_json_response($data);
       }
       else
       {
@@ -1546,21 +1542,20 @@ class Jobs extends CI_Controller {
       if( $this->job->is('open'))
         $this->notification->jobInvitation($this->job, $this->application);
 
-      $data['data'] = true;
+      $data = true;
     }
     else
-      $data['data'] = false;
+      $data = false;
 
-    $data['data'] = json_encode($data['data']);
-    $this->load->view('ajax-response', $data);
+    view_json_response($data);
   }
 
   public function categorySkills($category_id)
   {
     $this->load->model('skill', 'skill', true);
     $return = $this->skill->categorySkills($category_id);
-    $data['data'] = json_encode($return);
-    $this->load->view('ajax-response', $data);
+
+    view_json_response($return);
   }
 
   /**
