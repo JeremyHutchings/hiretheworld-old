@@ -5,12 +5,27 @@
  * Optional parameter $status is pased onto the exit() call so that this
  * method follows the same semantics as the system exit call.
  *
+ * If $all_hooks is true, then include the display and cache override
+ * hooks.
+ *
  * @param int|string
+ * @param bool
  */
-function exit_cleanup($status = null)
+function exit_cleanup($status = null, $all_hooks = false)
 {
   // do whatever cleanup we need to do
-  exit_flushSessionUpdates();
+  // - call post hooks
+  $hooks = &load_class('Hooks');
+
+  $hooks->call_hook('post_controller');
+
+  if ($all_hooks)
+  {
+    $hooks->call_hook('display_override');
+    $hooks->call_hook('cache_override');
+  }
+
+  $hooks->call_hook('post_system');
 
   // call system exit
   if (is_int($status) || is_string($status))
@@ -20,21 +35,6 @@ function exit_cleanup($status = null)
   else
   {
     exit;
-  }
-
-}
-
-/**
- * cleanup function called by post hook
- */
-function exit_flushSessionUpdates()
-{
-  $ci = &get_instance();
-
-  if ($ci->session->sess_use_database && isset($ci->session->batch_write) && $ci->session->batch_write)
-  {
-    $ci->session->batch_write = false;
-    $ci->session->sess_write();
   }
 
 }
