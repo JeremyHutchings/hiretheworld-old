@@ -94,18 +94,23 @@
   <a href="#">
     <div class="span contest-example small book-cover-icon first text-left">Book Cover<br /><small>from $265</small></div>
   </a>
+  <hr class="visible-phone" />
   <a href="#">
     <div class="span contest-example small twitter-icon text-left">Twitter<br /><small>from $265</small></div>
   </a>
+  <hr class="visible-phone" />
   <a href="#">
     <div class="span contest-example small buttons-icon-icon text-left">Buttons &amp; Icons<br /><small>from $265</small></div>
   </a>
+  <hr class="visible-phone" />
   <a href="#">
     <div class="span contest-example small banners-icon text-left">Banners<br /><small>from $265</small></div>
   </a>
+  <hr class="visible-phone" />
   <a href="#">
     <div class="span contest-example small clothing-icon text-left">Clothing<br /><small>from $265</small></div>
   </a>
+  <hr class="visible-phone" />
   <a href="#">
     <div class="span contest-example small custom-icon text-left">Custom<br /><small>from $265</small></div>
   </a>
