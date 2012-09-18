@@ -1,23 +1,23 @@
 #start-new-contest {
-  background: url('/application/images/main-bg.png');
+  background: url('https://ddx0up2kmekjw.cloudfront.net/images/new-wrapper/main-bg.png');
   .guarantee-badge {
     margin-top: -30px;
   }
   #steps {
     margin-top: -80px;
     font-weight: bold;
-    font-size: 16px;
+    font-size: @baseFontSize;
     line-height: 34px;
     .inactive {
-      color: #939393;
-      background: url('/application/images/step-inactive.png') no-repeat;
+      color: @htwGray;
+      background: url('https://ddx0up2kmekjw.cloudfront.net/images/new-wrapper/step-inactive.png') no-repeat;
       .step {
         color: @grayLight;
       }
     }
     .active {
       color: @white;
-      background: url('/application/images/step-active.png') no-repeat;
+      background: url('https://ddx0up2kmekjw.cloudfront.net/images/new-wrapper/step-active.png') no-repeat;
     }
     .step {
       padding: 0 20px 0 12px;
@@ -42,9 +42,45 @@
       background: @white;
       margin-left: 543px;
       font-weight: bold;
-      font-size: 18px;
-      color: #939393;
+      font-size: @baseFontSize + 2;
+      color: @htwGray;
     }
+  }
+  #contact-us {
+    margin-top: 40px;
+    color: @grayLight;
+    font-size: @baseFontSize + 7px;
+    .handwriting {
+      font-family: "CoveredByYourGrace", Helvetica, Arial, sans-serif;
+      line-height: @baseLineHeight + 5px;
+    }
+    .slanted {
+      .rotate(5deg);
+    }
+    .arrow-right {
+      background: url('https://ddx0up2kmekjw.cloudfront.net/images/new-wrapper/arrow-right.png') top right no-repeat;
+    }
+    .arrow-left {
+      background: url('https://ddx0up2kmekjw.cloudfront.net/images/new-wrapper/arrow-left.png') bottom left no-repeat;
+      padding-left: 40px;
+      margin-left: 0;
+    }
+    .phone-number {
+      font-weight: bold;
+      font-szie: @baseFontSize + 2;
+      color: @white;
+      background: url('https://ddx0up2kmekjw.cloudfront.net/images/new-wrapper/phone.png') no-repeat;
+      padding-left: 65px;
+      height: 45px;
+      padding-top: 5px;
+      small {
+        font-size: @baseFontSize;
+        color: @grayLight;
+      }
+    }
+  }
+  .big-space {
+    margin-top: 50px;
   }
   @media (max-width: 767px) {
     .guarantee-badge { text-align: center; margin-top: 0; }
@@ -59,6 +95,11 @@
     }
     .contest-example {
       margin-bottom: 10px;
+    }
+    #contact-us {
+      .phone-number {
+        text-align: center;
+      }
     }
   }
 }

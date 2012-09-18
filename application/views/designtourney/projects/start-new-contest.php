@@ -41,11 +41,47 @@
           <div class="row">
             <div class="hr-or">OR</div>
           </div>
+          <div class="row contest-examples">
+            <a href="#">
+              <div class="span contest-example small book-cover-icon first">Book Cover</div>
+            </a>
+            <a href="#">
+              <div class="span contest-example small twitter-icon">Twitter</div>
+            </a>
+            <a href="#">
+              <div class="span contest-example small buttons-icon-icon">Buttons &amp; Icons</div>
+            </a>
+            <a href="#">
+              <div class="span contest-example small banners-icon">Banners</div>
+            </a>
+            <a href="#">
+              <div class="span contest-example small clothing-icon">Clothing</div>
+            </a>
+            <a href="#">
+              <div class="span contest-example small custom-icon">Custom</div>
+            </a>
+          </div>
         </div>
 
-
+        <!-- Contact Us -->
+        <div class="row" id="contact-us">
+          <p class="span2 offset3 handwriting slanted arrow-right">
+                Got questions?
+          <p class="phone-number span2">
+            1 888 771 9675
+            <br />
+            <small>9am to 5pm PST</small>
+          </p>
+          <p class="span2 handwriting arrow-left">
+            Need help?
+            <br />
+            We're friendly!
+          </p>
+        </div>
       </div>
     </div>
 
+    <!-- Just some space at the bottom -->
+    <div class="span big-space"></div>
   </div>
 </div>

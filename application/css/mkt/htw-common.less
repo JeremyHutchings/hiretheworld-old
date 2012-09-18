@@ -23,15 +23,15 @@ h2 { font-size: @h2FontSize; }
     height:32px;
   }
   a.hover, a:hover { color: @htwBlue; text-decoration: none; }
-  a, b { font-size: @smallFontSize; font-weight: bold; color: #939393; text-decoration: none; }
+  a, b { font-size: @smallFontSize; font-weight: bold; color: @htwGray; text-decoration: none; }
   .footer-bottom {
     margin-top: 10px;
     a, b, span {
       font-size: round(@smallFontSize * 0.7);
-      color: lighten(#939393, 10%);
+      color: lighten(@htwGray, 10%);
     }
   }
-  a:visited { color: #939393; text-decoration: none; }
+  a:visited { color: @htwGray; text-decoration: none; }
   .sharing a { padding-left: 20px; }
   .twitter {
     background: #f7f9fb url('/mkt/images/twitter-icon.png') no-repeat left;
@@ -150,6 +150,11 @@ h2 { font-size: @h2FontSize; }
   line-height: 1.1;
   .box-shadow(0 1px 4px rgba(0,0,0,.2));
   p { margin-bottom: 5px; }
+  &.small {
+    height: inherit;
+    border: none;
+    .box-shadow(none);
+  }
   &.logo-icon {
     background: url('https://ddx0up2kmekjw.cloudfront.net/images/new-wrapper/logo-icon.jpg') center 35px no-repeat;
   }
@@ -164,6 +169,48 @@ h2 { font-size: @h2FontSize; }
   }
   &.business-card-icon {
     background: url('https://ddx0up2kmekjw.cloudfront.net/images/new-wrapper/business-card-icon.png') center 35px no-repeat;
+  }
+  &.book-cover-icon {
+    background: url('https://ddx0up2kmekjw.cloudfront.net/images/new-wrapper/bookcover-icon.jpg') left center no-repeat;
+    line-height: @baseLineHeight + 16;
+    padding-left: 40px;
+    font-size: @baseFontSize;
+    margin-right: 30px;
+  }
+  &.twitter-icon {
+    background: url('https://ddx0up2kmekjw.cloudfront.net/images/new-wrapper/twitter-icon.jpg') left center no-repeat;
+    line-height: @baseLineHeight + 16;
+    padding-left: 40px;
+    font-size: @baseFontSize;
+    margin-right: 30px;
+  }
+  &.buttons-icon-icon {
+    background: url('https://ddx0up2kmekjw.cloudfront.net/images/new-wrapper/buttons-icons-icon.jpg') left center no-repeat;
+    line-height: @baseLineHeight + 16;
+    padding-left: 40px;
+    font-size: @baseFontSize;
+    margin-right: 30px;
+  }
+  &.banners-icon {
+    background: url('https://ddx0up2kmekjw.cloudfront.net/images/new-wrapper/banners-icon.jpg') left center no-repeat;
+    line-height: @baseLineHeight + 16;
+    padding-left: 40px;
+    font-size: @baseFontSize;
+    margin-right: 30px;
+  }
+  &.clothing-icon {
+    background: url('https://ddx0up2kmekjw.cloudfront.net/images/new-wrapper/clothing-icon.jpg') left center no-repeat;
+    line-height: @baseLineHeight + 16;
+    padding-left: 40px;
+    font-size: @baseFontSize;
+    margin-right: 30px;
+  }
+  &.custom-icon {
+    background: url('https://ddx0up2kmekjw.cloudfront.net/images/new-wrapper/custom-icon.jpg') left center no-repeat;
+    line-height: @baseLineHeight + 16;
+    padding-left: 40px;
+    font-size: @baseFontSize;
+    margin-right: 30px;
   }
   .bottom {
     width: 100%;
@@ -185,6 +232,11 @@ h2 { font-size: @h2FontSize; }
     .bottom {
       background-color: #e7eef6;
     }
+    &.small {
+      height: inherit;
+      border: none;
+      .box-shadow(none);
+    }
     &.logo-icon {
     background: url('https://ddx0up2kmekjw.cloudfront.net/images/new-wrapper/logo-icon-hover.jpg') center 35px no-repeat;
     }
@@ -199,6 +251,24 @@ h2 { font-size: @h2FontSize; }
     }
     &.business-card-icon {
       background: url('https://ddx0up2kmekjw.cloudfront.net/images/new-wrapper/business-card-hover.jpg') center 35px no-repeat;
+    }
+    &.book-cover-icon {
+      background: url('https://ddx0up2kmekjw.cloudfront.net/images/new-wrapper/bookcover-icon-hover.png') left center no-repeat;
+    }
+    &.twitter-icon {
+      background: url('https://ddx0up2kmekjw.cloudfront.net/images/new-wrapper/twitter-icon-hover.png') left center no-repeat;
+    }
+    &.buttons-icon-icon {
+      background: url('https://ddx0up2kmekjw.cloudfront.net/images/new-wrapper/buttons-icons-icon-hover.png') left center no-repeat;
+    }
+    &.banners-icon {
+      background: url('https://ddx0up2kmekjw.cloudfront.net/images/new-wrapper/banners-icon-hover.png') left center no-repeat;
+    }
+    &.clothing-icon {
+      background: url('https://ddx0up2kmekjw.cloudfront.net/images/new-wrapper/clothing-icon-hover.png') left center no-repeat;
+    }
+    &.custom-icon {
+      background: url('https://ddx0up2kmekjw.cloudfront.net/images/new-wrapper/custom-icon-hover.png') left center no-repeat;
     }
   }
 }
