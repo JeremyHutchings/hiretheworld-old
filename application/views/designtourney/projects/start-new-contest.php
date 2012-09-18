@@ -39,9 +39,11 @@
           <? require_once('mkt/static/new-wrapper/includes/contest-types.php'); ?>
           <hr />
           <div class="row">
-            <div class="hr-or hidden-phone">OR</div>
+            <div class="hr-or">OR</div>
           </div>
         </div>
+
+
       </div>
     </div>
 
