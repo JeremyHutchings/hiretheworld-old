@@ -559,13 +559,28 @@ class HTW_Session extends CI_Session
    * Garbage collection
    *
    * Manual garbage collection is meant to be run on an interval from a
-   * cron job
+   * cron job.  If $full_scan is true, nodata and bot conditions will be
+   * scanned across the entire dataset instead of only a window.
+   *
+   * @param bool
    */
-  public function sess_gc()
+  public function sess_gc($full_scan = false)
   {
     $expire = $this->now - $this->sess_expiration;
+
     $expire_nodata = $this->now - (15 * 60);
     $expire_bot = $this->now - (2 * 60 * 60);
+
+    if ($full_scan)
+    {
+      $expire_nodata_window = $expire;
+      $expire_bot_window = $expire;
+    }
+    else
+    {
+      $expire_nodata_window = $expire_nodata - (60 * 60);
+      $expire_bot_window = $expire_bot - (4 * 60 * 60);
+    }
 
     $this->CI->db->query('
       DELETE FROM ' . $this->sess_table_name . ' WHERE
@@ -574,11 +589,13 @@ class HTW_Session extends CI_Session
       -- no user data
       (
         last_activity < ' . $expire_nodata . ' AND
+        last_activity >= ' . $expire_nodata_window . ' AND
         user_data = "a:1:{s:11:\"url_history\";a:0:{}}"
       ) OR
       -- bots
       (
         last_activity < ' . $expire_bot . ' AND
+        last_activity >= ' . $expire_bot_window . ' AND
         (
           ip_address = "50.57.110.189" OR
           user_agent LIKE "Wget%" OR

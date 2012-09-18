@@ -26,12 +26,18 @@ class Tasks extends CI_Controller {
 
   /**
    * session garbage collection
+   *
+   * Pass $full_scan into sess_gc.  If $full_scan is true, or if it is
+   * the verification value, sess_gc will do a full scan across the
+   * session table to determine which rows to delete.
+   *
+   * @param bool
    */
-  function sessionGC($verification = null)
+  function sessionGC($full_scan = false, $verification = null)
   {
     // call manual session garbage collection because it won't be done
     // automatically any more
-    $this->session->sess_gc();
+    $this->session->sess_gc($full_scan);
   }
 
   function sendEmails($verification = null)
