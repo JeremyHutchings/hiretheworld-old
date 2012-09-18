@@ -79,7 +79,7 @@ class Landing_pages extends CI_Controller {
             $this->db->where('id', $page_id)->update('mkt_metadata_niche_landing_pages', $page_data);
 
             $data = $page_id;
-            $this->load->view('buffer-output', array('data' => $data));
+            view_buffer_output($data);
 
             return true;
           }
@@ -99,7 +99,7 @@ class Landing_pages extends CI_Controller {
             $this->db->insert('mkt_metadata_niche_landing_pages', $page_data);
 
             $data = $this->db->insert_id();
-            $this->load->view('buffer-output', array('data' => $data));
+            view_buffer_output($data);
 
             return true;
           }

@@ -246,7 +246,7 @@ class Entries extends CI_Controller {
     $this->project->last_rated = date('Y-m-j H:i:s');
     $this->project->save();
 
-    $this->load->view('buffer-output', array('data' => $data));
+    view_buffer_output($data);
   }
 
   public function winner()

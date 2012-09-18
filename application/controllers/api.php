@@ -507,7 +507,7 @@ class Api extends CI_Controller
       $data = getMiniProfile($this->user, $scalable_content, $earned);
     }
 
-    $this->load->view('buffer-output', array('data' => $data));
+    view_buffer_output($data);
   }
 
   function get_project_posting($job_id)
@@ -521,7 +521,7 @@ class Api extends CI_Controller
       return;
 
     $data = getPosting($this->job->systemproject());
-    $this->load->view('buffer-output', array('data' => $data));
+    view_buffer_output($data);
   }
 
   /**
@@ -554,7 +554,7 @@ class Api extends CI_Controller
     $ret = $this->file->uploadFromServer($file_data, $comment_id, 'comment_files');
 
     $data = $ret['file']['link'];
-    $this->load->view('buffer-output', array('data' => $data));
+    view_buffer_output($data);
   }
 
 
@@ -588,7 +588,7 @@ class Api extends CI_Controller
         $data .= $file->link()."\r\n";
       }
 
-      $this->load->view('buffer-output', array('data' => $data));
+      view_buffer_output($data);
     }
 
   }

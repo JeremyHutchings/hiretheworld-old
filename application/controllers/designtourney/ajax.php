@@ -17,7 +17,7 @@ class Ajax extends CI_Controller {
     $this->history->exclude();
     $this->load->model('withdrawal', 'withdrawal', true);
     $data = $this->withdrawal->fee($type);
-    $this->load->view('buffer-output', array('data' => $data));
+    view_buffer_output($data);
   }
 
   function recipients($type=null)
@@ -71,7 +71,7 @@ class Ajax extends CI_Controller {
 
     $data .= $hidden_fields;
 
-    $this->load->view('buffer-output', array('data' => $data));
+    view_buffer_output($data);
   }
 
   public function projectTypeInfo( $project_type_id )

@@ -364,7 +364,7 @@ class Entries extends CI_Controller {
     {
       $this->session->set_usermsg(9, 'Please log in as the contest holder before rating.');
       $data = 'users/login'; // checked message and aware of problems
-      $this->load->view('buffer-output', array('data' => $data));
+      view_buffer_output($data);
     }
     else
     {
@@ -373,7 +373,7 @@ class Entries extends CI_Controller {
       $this->project->last_rated = date('Y-m-j H:i:s');
       $this->project->save();
       $data = true;
-      $this->load->view('buffer-output', array('data' => $data));
+      view_buffer_output($data);
     }
 
   }
@@ -406,7 +406,7 @@ class Entries extends CI_Controller {
       $data = true;
     }
 
-    $this->load->view('buffer-output', array('data' => $data));
+    view_buffer_output($data);
   }
 
   public function winner()

@@ -318,7 +318,7 @@ Email='.$this->auth_user->email_address;
   {
     $this->load->helper('s3_auth');
     $data = get_link($this->config->item('container_bucket'), $folder.'/'.$file);
-    $this->load->view('buffer-output', array('data' => $data));
+    view_buffer_output($data);
   }
 
   public function saveHeardAboutUs()

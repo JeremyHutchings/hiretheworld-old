@@ -579,7 +579,7 @@ class Projects extends CI_Controller {
       $this->project->$field = $this->input->post('value');
       $this->project->save();
       $data = $this->project->$field;
-      $this->load->view('buffer-output', array('data' => $data));
+      view_buffer_output($data);
     }
 
   }

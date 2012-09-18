@@ -32,7 +32,7 @@ class Validate extends CI_Controller {
     }
 
     $data = $this->auth_user->loggedIn();
-    $this->load->view('buffer-output', array('data' => $data));
+    view_buffer_output($data);
   }
 
   function unique($type, $current_value = false)
@@ -85,7 +85,7 @@ class Validate extends CI_Controller {
         $data = false;
     }
 
-    $this->load->view('buffer-output', array('data' => $data));
+    view_buffer_output($data);
   }
 
   function emailExists()
