@@ -31,7 +31,7 @@ function exit_flushSessionUpdates()
 {
   $ci = &get_instance();
 
-  if (isset($ci->session->batch_write) && $ci->session->batch_write)
+  if ($ci->session->sess_use_database && isset($ci->session->batch_write) && $ci->session->batch_write)
   {
     $ci->session->batch_write = false;
     $ci->session->sess_write();

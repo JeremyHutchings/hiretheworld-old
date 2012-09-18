@@ -20,6 +20,16 @@ class HTW_Session extends CI_Session
    */
   function __construct()
   {
+    // turn off the database if we get the no_ci_session=1 cookie
+    // - the session library will still create cookies in this case, but
+    //   the only time we set the no_ci_session cookie is in blog
+    //   integration when no ci session is available
+    if (isset($_COOKIE['no_ci_session']) && ($_COOKIE['no_ci_session']))
+    {
+      $ci = &get_instance();
+      $ci->config->set_item('sess_use_database', false);
+    }
+
     parent::__construct();
   }
 
