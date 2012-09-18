@@ -39,8 +39,8 @@ class Entries extends CI_Controller
       $stats[$formatted_date] = $values;
       $time = dbdate(strtotime($time.'+1 day'));
     }
-    $data['data'] = json_encode($stats);
-    $this->load->view('ajax-response', $data);
+
+    view_json_response($stats);
   }
 
   function getYoutubeCredits()
@@ -77,8 +77,8 @@ class Entries extends CI_Controller
       $response = $this->simplexml->xml_parse($response);
       $data['action'] = $response['url'].'?nexturl='.site_url('viral-contests/entries/setIdentifier/'.$this->entry->id);
       $data['token'] = $response['token'];
-      $data['data'] = json_encode($data);
-      $this->load->view('ajax-response', $data);
+
+      view_json_response($data);
     }
     else
     {
@@ -122,8 +122,7 @@ class Entries extends CI_Controller
       else
         $data['response'] = false;
 
-      $data['data'] = json_encode($data);
-      $this->load->view('ajax-response', $data);
+      view_json_response($data);
     }
     else
     {
@@ -175,17 +174,19 @@ class Entries extends CI_Controller
         $this->entry->status = $this->entry->statusId('approved');
         $this->entry->save();
         $data['response'] = true;
-        $data['data'] = json_encode($data);
-        $this->load->view('ajax-response', $data);
+
+        view_json_response($data);
+
         $this->load->model('notification', 'notification', true);
         $this->notification->entryApproved($this->entry);
       }
       else
       {
         $data['response'] = false;
-        $data['data'] = json_encode($data);
-        $this->load->view('ajax-response', $data);
+
+        view_json_response($data);
       }
+
     }
     else
     {
@@ -205,8 +206,9 @@ class Entries extends CI_Controller
       $this->entry->status = $this->entry->statusId('rejected');
       $this->entry->save();
       $data['response'] = true;
-      $data['data'] = json_encode($data);
-      $this->load->view('ajax-response', $data);
+
+      view_json_response($data);
+
       $this->load->model('notification', 'notification', true);
       $this->notification->entryDeclined($this->entry);
     }
@@ -280,13 +282,12 @@ class Entries extends CI_Controller
     $this->entry->read($id);
     $this->load->model('comment', 'comment', true);
     $data['comments'] = $this->comment->videos($this->entry);
-    $data['data'] = json_encode(array('comments'  => $data['comments'],
+    view_json_response(array('comments'  => $data['comments'],
                                       'user_id'   => $this->auth_user->id,
                                       'owner'     => $this->entry->contest()->user_id,
                                       'bucket'    => $ci->config->item('container_bucket'),
                                       'time'      => time()
                                       ));
-    $this->load->view('ajax-response', $data);
   }
 
   function clientRate()
@@ -299,8 +300,8 @@ class Entries extends CI_Controller
       $this->entry->saveClientRating($rating, $this->contest);
       $data['response'] = true;
       $data['vote'] = $this->input->post('client_rating');
-      $data['data'] = json_encode($data);
-      $this->load->view('ajax-response', $data);
+
+      view_json_response($data);
     }
     else
     {
@@ -319,17 +320,17 @@ class Entries extends CI_Controller
     $this->entry->savePublicVote($rating, $this->auth_user, $ip);
     $data['response'] = true;
     $data['vote'] = $this->input->post('public_vote');
-    $data['data'] = json_encode($data);
-    $this->load->view('ajax-response', $data);
+
+    view_json_response($data);
   }
 
   function pageNumber($identifier)
   {
     $this->entry->readByIdentifier($identifier);
     $number = $this->entry->numberOfRecordsPreceding();
-    $data['page_number'] = ceil($number/10);
-    $data['data'] = json_encode($data['page_number']);
-    $this->load->view('ajax-response', $data);
+    $data = ceil($number/10);
+
+    view_json_response($data);
   }
 
 }

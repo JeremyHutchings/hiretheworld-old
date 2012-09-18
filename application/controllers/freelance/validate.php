@@ -17,11 +17,11 @@ class Validate extends CI_Controller {
   {
     $this->history->exclude();
     if( md5($this->input->get('password')) == $this->auth_user->password )
-      $data['data'] = true;
+      $data = true;
     else
-      $data['data'] = false ;
-    $data['data'] = json_encode($data['data']);
-    $this->load->view('ajax-response', $data);
+      $data = false ;
+
+    view_json_response($data);
   }
 
   function loggedIn()
@@ -38,22 +38,22 @@ class Validate extends CI_Controller {
   function unique($type, $current_value = false)
   {
     $this->history->exclude();
-    $data['data'] = false;
+    $data = false;
     if( $current_value )
       $this->db->where( "id !=".$current_value);
     switch($type)
     {
       case 'user_name':
         if( $this->db->where( "user_name = '".$this->input->get('user_name')."'" )->from('users')->get()->num_rows() == 0 )
-          $data['data'] = true;
+          $data = true;
       break;
       case 'email_address':
         if( $this->db->where( "email_address = '".$this->input->get('email_address')."'" )->from('users')->get()->num_rows() == 0 )
-          $data['data'] = true;
+          $data = true;
       break;
     }
-    $data['data'] = json_encode($data['data']);
-    $this->load->view('ajax-response', $data);
+
+    view_json_response($data);
   }
 
   function username()
@@ -64,14 +64,14 @@ class Validate extends CI_Controller {
     if ( preg_match("|^[".str_replace(array('\\-', '\-'), '-', preg_quote($permitted_chars, '-'))."]+$|i", $user_name) )
     {
       if( $this->db->where('user_name', $user_name)->from('users_aliases')->get()->num_rows() == 0 )
-        $data['data'] = true;
+        $data = true;
       else
-        $data['data'] = 'This username is already taken';
+        $data = 'This username is already taken';
     }
     else
-      $data['data'] = 'There are unallowed characters in this field';
-    $data['data'] = json_encode($data['data']);
-    $this->load->view('ajax-response', $data);
+      $data = 'There are unallowed characters in this field';
+
+    view_json_response($data);
   }
 
   function requiresEmail($withdrawal_method)
@@ -93,11 +93,11 @@ class Validate extends CI_Controller {
     $this->history->exclude();
     $this->load->model('fr_user', 'user', true);
     if( $this->user->db->where( array('email_address'=>$this->input->get('email_address')))->get('users')->num_rows() == 1 )
-      $data['data'] = true;
+      $data = true;
     else
-      $data['data'] = false;
-    $data['data'] = json_encode($data['data']);
-    $this->load->view('ajax-response', $data);
+      $data = false;
+
+    view_json_response($data);
   }
 
   function characters($type)
@@ -108,13 +108,13 @@ class Validate extends CI_Controller {
       case 'letter':
         $permitted_chars = 'a-z ';
         if ( preg_match("|^[".str_replace(array('\\-', '\-'), '-', preg_quote($permitted_chars, '-'))."]+$|i", $value) )
-          $data['data'] = true;
+          $data = true;
         else
-          $data['data'] = false;
+          $data = false;
       break;
     }
-    $data['data'] = json_encode($data['data']);
-    $this->load->view('ajax-response', $data);
+
+    view_json_response($data);
   }
+
 }
-?>

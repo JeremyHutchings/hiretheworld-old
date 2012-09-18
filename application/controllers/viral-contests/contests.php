@@ -37,8 +37,8 @@ class Contests extends CI_Controller
       $data['response'] = true;
     else
       $data['response'] = false;
-    $data['data'] = json_encode($data);
-    $this->load->view('ajax-response', $data);
+
+    view_json_response($data);
   }
 
   public function newContest()
@@ -212,8 +212,8 @@ class Contests extends CI_Controller
         {
           $this->file->delete();
           $data['response'] = true;
-          $data['data'] = json_encode($data);
-          $this->load->view('ajax-response', $data);
+
+          view_json_response($data);
         }
         else
         {
@@ -496,8 +496,8 @@ class Contests extends CI_Controller
       $stats[$formatted_date] = $values;
       $time = dbdate(strtotime($time.'+1 day'));
     }
-    $data['data'] = json_encode($stats);
-    $this->load->view('ajax-response', $data);
+
+    view_json_response($stats);
   }
 
   /**
@@ -511,8 +511,7 @@ class Contests extends CI_Controller
     // if not logged in just send an empty array
     if(!$this->auth_user->loggedIn())
     {
-      $data['data'] = json_encode(array());
-      $this->load->view('ajax-response', $data);
+      view_json_response(array());
     }
     else
     {
@@ -535,10 +534,12 @@ class Contests extends CI_Controller
           $time = dbdate(strtotime($time.'+1 day'));
           $prev_total = $values['total'];
         }
-        $data['data'] = json_encode($stats);
-        $this->load->view('ajax-response', $data);
+
+        view_json_response($stats);
       }
+
     }
+
   }
 
   public function videoAnalytics()
@@ -572,8 +573,7 @@ class Contests extends CI_Controller
         }
       }
 
-      $data['data'] = json_encode($result);
-      $this->load->view('ajax-response', $data);
+      view_json_response($result);
     }
   }
 
@@ -597,8 +597,8 @@ class Contests extends CI_Controller
       $stats[$formatted_date] = $values;
       $time = dbdate(strtotime($time.'+1 day'));
     }
-    $data['data'] = json_encode($stats);
-    $this->load->view('ajax-response', $data);
+
+    view_json_response($stats);
   }
 
   public function entries($id, $page = 1, $bad_identifier = false)
@@ -982,8 +982,8 @@ class Contests extends CI_Controller
       $this->load->model('notification', 'notification', true);
       $this->notification->pitchReplied($this->pitch);
       $data['response'] = true;
-      $data['data'] = json_encode($data);
-      $this->load->view('ajax-response', $data);
+
+      view_json_response($data);
     }
     else
     {

@@ -389,7 +389,7 @@ class Applications extends CI_Controller
   public function ajaxSave()
   {
     $ret = $this->saveDraft();
-    $this->load->view('ajax-response', array('data' => json_encode($ret)));
+    view_json_response($ret);
   } // ajaxSave
 
   /**
@@ -798,8 +798,7 @@ class Applications extends CI_Controller
       $ret = array('success' => false);
     }
 
-    $this->load->view('ajax-response', array('data' => json_encode($ret)));
-    return;
+    view_json_response($ret);
   }
 
   public function contractCommentSubmit($id)
@@ -870,8 +869,7 @@ class Applications extends CI_Controller
       $data['success'] = false;
     }
 
-    $this->load->view('ajax-response', array('data' => json_encode($data)));
-    return;
+    view_json_response($data);
   }
 
   // The AJAX cover letter save function.  Called when editing a cover letter.
@@ -921,14 +919,14 @@ class Applications extends CI_Controller
         $ret = $this->file->upload('attachment', $this->comment, 'cf');
       }
 
-      $this->load->view('ajax-response', array('data' => json_encode($ret)));
+      view_json_response($ret);
     }
-
     else
     {
       $ret = array('success' => false);
-      $this->load->view('ajax-response', array('data' => json_encode($ret)));
+      view_json_response($ret);
     }
+
   }
 
   /**
@@ -1026,8 +1024,7 @@ class Applications extends CI_Controller
         $this->notification->interview($this->comment, $this->application);
     }
 
-    $this->load->view('ajax-response', array('data' => json_encode($ret)));
-    return;
+    view_json_response($ret);
   }
 
   public function hire()
