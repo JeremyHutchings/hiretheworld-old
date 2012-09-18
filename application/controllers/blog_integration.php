@@ -106,35 +106,35 @@ class Blog_Integration extends CI_Controller {
     $json->social_buttons_hor = $this->load->view('includes/social-widgets/social-widget-hor', $data, true);
     $json->user_type = $data['user_type'];
 
-    echo json_encode($json);
+    $this->load->view('ajax-response', array('data' => json_encode($json)));
   }
 
   function getHeader()
   {
     $data = $this->getData($this->input->get('protocol'));
     $output = $this->load->view('includes/top', $data, true);
-    echo $output;
+    $this->load->view('buffer-output', array('data' => $output));
   }
 
   function getFooter()
   {
     $data = $this->getData($this->input->get('protocol'));
     $output = $this->load->view('includes/bottom', $data, true);
-    echo $output;
+    $this->load->view('buffer-output', array('data' => $output));
   }
 
   function getCSS()
   {
     $data = $this->getData($this->input->get('protocol'));
     $output = $this->load->view('includes/css', $data, true);
-    echo $output;
+    $this->load->view('buffer-output', array('data' => $output));
   }
 
   function getJavascript()
   {
     $data = $this->getData($this->input->get('protocol'));
     $output = $this->load->view('includes/basic_javascript', $data, true);
-    echo $output;
+    $this->load->view('buffer-output', array('data' => $output));
   }
 
 }

@@ -481,26 +481,33 @@ class Api extends CI_Controller
     $scalable_content = ($scalable_content === 'true') ? true : false ;
     $earned = ($earned === 'true') ? true : false ;
 
-    if ($iframe == 'true') {
+    if ($iframe == 'true')
+    {
       // Expect to be inside an <iframe>, os output a complete HTML5 page, including required CSS, instead of just a fragment
       // todo: carbiner or otherwise minify & join these together
-      echo '<html>';
-      echo '<head>';
-      echo '<link rel="stylesheet" type="text/css" href="'.site_url('/application/css/HTW/').'screen.css" media="all" />';
-      echo '<link rel="stylesheet" type="text/css" href="'.site_url('/application/css/HTW/').'custom.css" media="all" />';
-      echo '<link rel="stylesheet" type="text/css" href="'.site_url('/application/css/HTW/').'buttons.css" media="all" />';
-      echo '<link rel="stylesheet" type="text/css" href="'.site_url('/application/css/HTW/').'frames.css" media="all" />';
-      echo '<link rel="stylesheet" type="text/css" href="'.site_url('/application/css/HTW/').'mini-profiles.css" media="all" />';
-      echo '<link rel="canonical" href="'.site_url('profile').$username.'/" />';
-      echo '</head>';
-      echo '<body style="margin: 6px 6px 0 0;">';
-      echo getMiniProfile($this->user, $scalable_content, $earned, '_parent');
-      echo '</body>';
-      echo '</html>';
-    } else {
-      // Expect to be inside a page on the HTW site, so just output a fragment. All required CSS must be loaded by the page doing the calling.
-      echo getMiniProfile($this->user, $scalable_content, $earned);
+      $data = '';
+
+      $data .= '<html>';
+      $data .= '<head>';
+      $data .= '<link rel="stylesheet" type="text/css" href="'.site_url('/application/css/HTW/').'screen.css" media="all" />';
+      $data .= '<link rel="stylesheet" type="text/css" href="'.site_url('/application/css/HTW/').'custom.css" media="all" />';
+      $data .= '<link rel="stylesheet" type="text/css" href="'.site_url('/application/css/HTW/').'buttons.css" media="all" />';
+      $data .= '<link rel="stylesheet" type="text/css" href="'.site_url('/application/css/HTW/').'frames.css" media="all" />';
+      $data .= '<link rel="stylesheet" type="text/css" href="'.site_url('/application/css/HTW/').'mini-profiles.css" media="all" />';
+      $data .= '<link rel="canonical" href="'.site_url('profile').$username.'/" />';
+      $data .= '</head>';
+      $data .= '<body style="margin: 6px 6px 0 0;">';
+      $data .= getMiniProfile($this->user, $scalable_content, $earned, '_parent');
+      $data .= '</body>';
+      $data .= '</html>';
     }
+    else
+    {
+      // Expect to be inside a page on the HTW site, so just output a fragment. All required CSS must be loaded by the page doing the calling.
+      $data = getMiniProfile($this->user, $scalable_content, $earned);
+    }
+
+    $this->load->view('buffer-output', array('data' => $data));
   }
 
   function get_project_posting($job_id)
@@ -512,7 +519,9 @@ class Api extends CI_Controller
     $this->job->read($job_id);
     if(empty($this->job->title))
       return;
-    echo getPosting($this->job->systemproject());
+
+    $data = getPosting($this->job->systemproject());
+    $this->load->view('buffer-output', array('data' => $data));
   }
 
   /**
@@ -544,7 +553,8 @@ class Api extends CI_Controller
 
     $ret = $this->file->uploadFromServer($file_data, $comment_id, 'comment_files');
 
-    echo $ret['file']['link'];
+    $data = $ret['file']['link'];
+    $this->load->view('buffer-output', array('data' => $data));
   }
 
 
@@ -567,13 +577,20 @@ class Api extends CI_Controller
 
     if($this->comment->exists())
     {
+      $data = '';
+
       $files = $this->comment->files();
       foreach($files as $key => $f)
       {
         $file = $this->file->load($f);
-        echo $file->name."\r\n";
-        echo $file->link()."\r\n";
+
+        $data .= $file->name."\r\n";
+        $data .= $file->link()."\r\n";
       }
+
+      $this->load->view('buffer-output', array('data' => $data));
     }
+
   }
+
 }

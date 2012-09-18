@@ -58,8 +58,7 @@ class Ajax extends CI_Controller {
       $data->sessionID = $this->session->userdata('session_id');
     }
 
-    // simple enough not to load a view
-    echo json_encode($data);
+    $this->load->view('ajax-response', array('data' => json_encode($data)));
   }
 
   function withdrawalFee($method_id = null)
@@ -318,7 +317,8 @@ Email='.$this->auth_user->email_address;
   public function get_link($folder, $file)
   {
     $this->load->helper('s3_auth');
-    echo get_link($this->config->item('container_bucket'), $folder.'/'.$file);
+    $data = get_link($this->config->item('container_bucket'), $folder.'/'.$file);
+    $this->load->view('buffer-output', array('data' => $data));
   }
 
   public function saveHeardAboutUs()

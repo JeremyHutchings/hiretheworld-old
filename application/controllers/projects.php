@@ -445,7 +445,8 @@ class Projects extends CI_Controller
     $data['creator_email'] = 'support@hiretheworld.com';
 
     $view_data = $this->load->view("projects/$type", $data, true);
-    echo $this->cleanEmptyTags($view_data);
+    $data = $this->cleanEmptyTags($view_data);
+    $this->load->view('buffer-output', array('data' => $data));
 
     // restore memory limit
     ini_set('memory_limit', $memory_limit);
