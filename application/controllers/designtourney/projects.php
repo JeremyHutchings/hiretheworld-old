@@ -2573,6 +2573,18 @@ class Projects extends CI_Controller {
     }
   }
 
+  /**
+  * Function for starting a new design contest
+  */
+  public function startNewContest()
+  {
+    $data['assets'] = get_assets('projects/startNewContest');
+    $data['view'] = 'projects/start-new-contest';
+    $data['page_description'] = 'Start a new design contest';
+    $data['page_title'] = 'Start a new design contest';
+    $this->load->view('includes/main', $data);
+  }
+
 /**********************************************************
       PRIVATE FUNCTIONS
 ***********************************************************/

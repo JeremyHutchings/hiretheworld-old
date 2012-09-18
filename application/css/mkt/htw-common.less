@@ -378,3 +378,20 @@ h2 { font-size: @h2FontSize; }
   font-weight: bold;
   a { color: @white; }
 }
+
+.text-right {
+  text-align: right;
+}
+
+.page-header {
+  border: none;
+  margin-top: 67px;
+  h1 {
+    line-height: 45px;
+    font-size: round(@baseFontSize * 3.5);
+    color: @white;
+  }
+}
+@media (max-width: 767px) {
+  .page-header { text-align: center; }
+}

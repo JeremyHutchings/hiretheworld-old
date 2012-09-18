@@ -158,7 +158,7 @@
 
 <!-- Middle Content Starts -->
 
-    <div id="ajax-loader" class="noprint hidden">
+    <div id="ajax-loader" class="noprint hide">
       <img src="<?= site_url('application/images/ajax.gif?vers=1.0', true) ?>" alt="ajax-loader" />
     </div>
     <? $this->load->view($view); ?>

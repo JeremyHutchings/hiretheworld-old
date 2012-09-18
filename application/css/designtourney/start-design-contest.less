@@ -1,0 +1,34 @@
+#start-new-contest {
+  background: url('/application/images/main-bg.png');
+  .guarantee-badge {
+    margin-top: -30px;
+  }
+  #steps {
+    margin-top: -40px;
+    font-weight: bold;
+    font-size: 18px;
+    line-height: 34px;
+    .inactive {
+      color: #939393;
+      background: url('/application/images/step-inactive.png') no-repeat;
+      .step {
+        color: @grayLight;
+      }
+    }
+    .active {
+      color: @white;
+      background: url('/application/images/step-active.png') no-repeat;
+    }
+    .step {
+      padding: 0 20px 0 12px;
+      &.first {
+        padding-left: 14px;
+      }
+    }
+  }
+  @media (max-width: 767px) {
+    .guarantee-badge { text-align: center; margin-top: 0; }
+    #steps { margin-top : 0 }
+  }
+}
+@import "../bootstrap/responsive.less";
