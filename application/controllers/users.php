@@ -149,8 +149,8 @@ class Users extends CI_Controller {
         $data['response'] = $this->user->exists();
         $data['username'] = $this->user->user_name;
         $data['link'] = $this->user->getReferralLink();
-        $data['data'] = json_encode($data);
-        $this->load->view('ajax-response', $data);
+
+        view_json_response($data);
       }
       else
       {
@@ -479,9 +479,10 @@ class Users extends CI_Controller {
         {
           $data['success'] = true;
           $data['email'] = $this->auth_user->email_address;
-          $data['data'] = json_encode($data);
-          $this->load->view('ajax-response', $data);
+
+          view_json_response($data);
         }
+
       }
       elseif($ajax  != 'true')
       {
@@ -507,8 +508,8 @@ class Users extends CI_Controller {
       {
         $data['success'] = true;
         $data['email'] = $this->auth_user->email_address;
-        $data['data'] = json_encode($data);
-        $this->load->view('ajax-response', $data);
+
+        view_json_response($data);
       }
 
     }
@@ -521,8 +522,8 @@ class Users extends CI_Controller {
     else
     {
       $data['success'] = false;
-      $data['data'] = json_encode($data);
-      $this->load->view('ajax-response', $data);
+
+      view_json_response($data);
     }
 
   }
@@ -701,7 +702,8 @@ class Users extends CI_Controller {
           'action' => 'login'
       );
     }
-    $this->load->view('ajax-response', array('data'=>json_encode($ret)));
+
+    view_json_response($ret);
   }
 
   function processAbout()
@@ -730,7 +732,8 @@ class Users extends CI_Controller {
           'action' => 'login'
       );
     }
-    $this->load->view('ajax-response', array('data'=>json_encode($ret, JSON_HEX_TAG|JSON_HEX_AMP|JSON_HEX_QUOT)));
+
+    view_json_response($ret, JSON_HEX_TAG|JSON_HEX_AMP|JSON_HEX_QUOT);
   }
 
   function delete_about()
@@ -756,7 +759,8 @@ class Users extends CI_Controller {
           'action' => 'login'
       );
     }
-    $this->load->view('ajax-response', array('data'=>json_encode($ret)));
+
+    view_json_response($ret);
   }
 
   function edit_skills($skillId = '')
@@ -812,7 +816,8 @@ class Users extends CI_Controller {
           'success' => false,
           'action' => 'login'
       );
-    $this->load->view('ajax-response', array('data'=>json_encode($ret)));
+
+    view_json_response($ret);
   }
 
   // use when user type a skill in the keyword description box
@@ -850,7 +855,8 @@ class Users extends CI_Controller {
           'action' => 'login'
       );
     }
-    $this->load->view('ajax-response', array('data'=>json_encode($ret, JSON_HEX_TAG|JSON_HEX_AMP|JSON_HEX_QUOT)));
+
+    view_json_response($ret, JSON_HEX_TAG|JSON_HEX_AMP|JSON_HEX_QUOT);
   }
 
   function delete_skills($skill_id)
@@ -871,7 +877,8 @@ class Users extends CI_Controller {
           'action' => 'login'
       );
     }
-    $this->load->view('ajax-response', array('data'=>json_encode($ret)));
+
+    view_json_response($ret);
   }
 
   function addFeaturedSkill()
@@ -960,7 +967,7 @@ class Users extends CI_Controller {
       );
     }
 
-    $this->load->view('ajax-response', array('data'=>json_encode($ret, JSON_HEX_TAG|JSON_HEX_AMP|JSON_HEX_QUOT)));
+    view_json_response($ret, JSON_HEX_TAG|JSON_HEX_AMP|JSON_HEX_QUOT);
   }
 
   function delete_employment($employment_id)
@@ -983,7 +990,8 @@ class Users extends CI_Controller {
           'action' => 'login'
       );
     }
-    $this->load->view('ajax-response', array('data'=>json_encode($ret)));
+
+    view_json_response($ret);
   }
 
   function edit_links($links_id = '')
@@ -1013,8 +1021,8 @@ class Users extends CI_Controller {
   function getDate()
   {
     $data['date'] = dbdate();
-    $data['data'] = json_encode($data);
-    $this->load->view('ajax-response', $data);
+
+    view_json_response($data);
   }
 
   function edit_education($id = null)
@@ -1083,7 +1091,8 @@ class Users extends CI_Controller {
           'action' => 'login'
       );
     }
-    $this->load->view('ajax-response', array('data'=>json_encode($ret, JSON_HEX_TAG|JSON_HEX_AMP|JSON_HEX_QUOT)));
+
+    view_json_response($ret, JSON_HEX_TAG|JSON_HEX_AMP|JSON_HEX_QUOT);
   }
 
   function delete_education($education_id)
@@ -1106,7 +1115,8 @@ class Users extends CI_Controller {
           'action' => 'login'
       );
     }
-    $this->load->view('ajax-response', array('data'=>json_encode($ret)));
+
+    view_json_response($ret);
   }
 
   function edit_hourlyRate()
@@ -1149,7 +1159,8 @@ class Users extends CI_Controller {
           'action' => 'login'
       );
     }
-    $this->load->view('ajax-response', array('data'=>json_encode($ret, JSON_HEX_TAG|JSON_HEX_AMP|JSON_HEX_QUOT)));
+
+    view_json_response($ret, JSON_HEX_TAG|JSON_HEX_AMP|JSON_HEX_QUOT);
   }
 
   function edit_portfolio($portfolio_id = null)
@@ -1217,7 +1228,9 @@ class Users extends CI_Controller {
           'success' => true,
           'view' => $this->load->view('profile/updateSection', $data, true)
         );
-        $this->load->view('ajax-response', array('data'=>json_encode($ret, JSON_HEX_TAG|JSON_HEX_AMP|JSON_HEX_QUOT)));
+
+
+        view_json_response($ret, JSON_HEX_TAG|JSON_HEX_AMP|JSON_HEX_QUOT);
         return;
       }
 
@@ -1237,7 +1250,8 @@ class Users extends CI_Controller {
           'action'  => 'error',
           'message' => 'Error uploading file. Please try again.'
         );
-        $this->load->view('ajax-response', array('data'=>json_encode($ret)));
+
+        view_json_response($ret);
         return;
       }
 
@@ -1256,7 +1270,8 @@ class Users extends CI_Controller {
           'action' => 'login'
       );
     }
-    $this->load->view('ajax-response', array('data'=>json_encode($ret, JSON_HEX_TAG|JSON_HEX_AMP|JSON_HEX_QUOT)));
+
+    view_json_response($ret, JSON_HEX_TAG|JSON_HEX_AMP|JSON_HEX_QUOT);
   }
 
   function openPortfolioItem($id)
@@ -1271,7 +1286,8 @@ class Users extends CI_Controller {
         'success' => true,
         'view' => $this->load->view('profile/portfolio-item-detail', $data, true)
       );
-    $this->load->view('ajax-response', array('data'=>json_encode($ret, JSON_HEX_TAG|JSON_HEX_AMP|JSON_HEX_QUOT)));
+
+    view_json_response($ret, JSON_HEX_TAG|JSON_HEX_AMP|JSON_HEX_QUOT);
   }
 
   function delete_portfolio($id)
@@ -1293,7 +1309,8 @@ class Users extends CI_Controller {
           'action' => 'login'
       );
     }
-    $this->load->view('ajax-response', array('data'=>json_encode($ret)));
+
+    view_json_response($ret);
     return;
   }
 
@@ -1310,7 +1327,8 @@ class Users extends CI_Controller {
           'success' => false,
           'action' => 'login'
       );
-      $this->load->view('ajax-response', array('data'=>json_encode($ret)));
+
+      view_json_response($ret);
     }
 
   }
@@ -1655,8 +1673,8 @@ class Users extends CI_Controller {
 
       $data['email'] = (int)$this->auth_user->hasCompleted('email');
       $data['contact'] = (int)$this->auth_user->hasCompleted('contact');
-      $data['data'] = json_encode( $data );
-      $this->load->view('ajax-response', $data);
+
+      view_json_response($data);
       $this->auth_user->updateProfileCompleteness();
     }
     else
@@ -2122,8 +2140,7 @@ class Users extends CI_Controller {
     }
 
     $data['success'] = $success;
-    $data['data'] = json_encode($data);
-    $this->load->view('ajax-response', $data);
+    view_json_response($data);
   }
 
   /**
@@ -2230,8 +2247,8 @@ class Users extends CI_Controller {
     if ($isAjax)
     {
       $ajax_data['success'] = $success;
-      $ajax_data['data'] = json_encode($ajax_data);
-      $this->load->view('ajax-response', $ajax_data);
+
+      view_json_response($ajax_data);
     }
 
   }
@@ -3157,9 +3174,9 @@ class Users extends CI_Controller {
           break;
       }
     }
+
     // return json and redirect via js
-    $data['data'] = json_encode($ret);
-    $this->load->view('ajax-response', $data);
+    view_json_response($data);
   }
 
 }
