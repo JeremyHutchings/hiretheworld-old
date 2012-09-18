@@ -469,13 +469,8 @@ class Projects extends CI_Controller {
 
       $this->checkType();
       $this->project->refund();
-      $this->load->library('operation');
-      $this->load->model('invoice');
-      $ret = $this->operation->refundDC( $this->project );
-      if( $ret['status'] == true )
-        $this->session->set_usermsg(2, 'This contest has been refunded. <strong>MAKE SURE YOU SELECT THE WINNERS FOR THIS CONTEST</strong>.');
-      else
-        $this->session->set_usermsg(4, 'Couldn\'t refund the contest.');
+      $this->session->set_usermsg(2, 'This contest has been refunded.');
+
     }
     else
     {

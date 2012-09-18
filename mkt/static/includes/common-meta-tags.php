@@ -73,5 +73,5 @@
     <meta property="fb:app_id" content="<?= $fb_app_id ?>" />
     <meta property="fb:admins" content="<?= $fb_admin_id ?>" />
 
-    <link rel="shortcut icon" href="/application/images/favicon.ico" type="image/x-icon" />
+    <link rel="shortcut icon" href="/application/images/favicon.ico?vers=3" type="image/x-icon" />
     <link rel="canonical" href="<?= site_url(parse_url($_SERVER['REQUEST_URI'],PHP_URL_PATH)) ?>" />
