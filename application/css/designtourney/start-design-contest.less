@@ -76,9 +76,14 @@
     }
   }
   #signup {
-    margin: 5px 0 0 105px;
+    h3 {
+      margin-bottom: 20px;
+    }
+    .tips {
+      margin: 5px 0 0 8.5%;
+    }
     .handwriting {
-      color: @gray;
+      color: @htwGray;
     }
     .slanted {
       .rotate(-5deg);
@@ -88,8 +93,10 @@
       margin-top: 20px;
     }
     .arrow-down {
-      margin-top: -50px;
-      margin-left: -30px;
+      margin-top: -30px;
+      &.slanted {
+        .rotate(5deg);
+      }
     }
     .signup-options {
       small {
@@ -99,13 +106,17 @@
       }
     }
   }
+  #login-box {
+    margin-left: 405px;
+  }
   .big-space {
-    margin-top: 50px;
+    margin-top: 40px;
   }
   @media (max-width: 767px) {
     .guarantee-badge { text-align: center; margin-top: 0; }
     #steps { margin-top : 0 }
-    #project-types {
+    #project-types,
+    #project-brief-step-one {
       .first {
         margin-left: 0;
       }
@@ -116,7 +127,7 @@
     .contest-example {
       margin-bottom: 10px;
     }
-    #contact-us {
+    .tips {
       margin-left: 10px;
       .arrow-right {
         width: 200px;
@@ -127,6 +138,14 @@
       .phone-number {
         text-align: center;
       }
+    }
+    #signup {
+      .tips {
+        margin-left: 0;
+      }
+    }
+    #login-box {
+      margin-left: 0;
     }
   }
 }

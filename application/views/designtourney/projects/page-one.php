@@ -32,7 +32,7 @@
         <div class="well well-white">
           <div class="row">
             <p class="span5 first return">
-              <a href="<?= site_url('start-a-design-contest') ?>">Want to change the project type?</a>
+              <a href="<?= site_url('start-a-design-contest') ?>"><i class="icon-back"></i> Want to change the project type?</a>
             </p>
           </div>
 
@@ -50,24 +50,34 @@
           </div>
 
           <!-- Sign up -->
-          <div class="row">
-            <div class="span12">
-              <h3 class="text-center">
-                Sign up before you continue
+            <hr />
+          <div class="row" id="signup">
+            <h3 class="text-center">
+              Sign up before you continue
+            </h3>
+            <div class="row tips">
+              <p class="span3 handwriting arrow-right slanted text-right visible-desktop">
+                We don't post to your account
+              </p>
+              <p class="span signup-options">
+                <a class="btn btn-large btn-fb fb-login" href="<?= site_url('users/fbLogin') ?>"><i class="icon-fb"></i> Sign Up with Facebook</a>
+                <br />
+                <small>Or <a href="#" id="signup-link">Sign up with your email address</a></small>
+              </p>
+              <p class="span3 handwriting slanted arrow-down visible-desktop">
+                Sign up to save your project
+              </p>
+            </div>
+          </div>
 
-              </h3>
-              <div class="row tips" id="signup">
-                <p class="span3 handwriting arrow-right slanted text-right">
-                  We don't post to your account
-                </p>
-                <p class="span3 signup-options">
-                  <a class="btn btn-large btn-fb fb-login" href="<?= site_url('users/fbLogin') ?>"><i class="icon-fb"></i> Sign Up with Facebook</a>
-                  <br />
-                  <small>Or <a href="#" id="signup-link">Sign up with your email address</a></small>
-                </p>
-                <p class="span3 handwriting slanted arrow-down">
-                  Sign up to save your project
-                </p>
+          <!-- Log in box -->
+          <div class="row big-space">
+            <div class="span4" id="login-box">
+              <div class="well text-center">
+                <strong>
+                  Already have an account?
+                  <a href="#" class="login-link">Log In Now</a>
+                </strong>
               </div>
             </div>
           </div>
