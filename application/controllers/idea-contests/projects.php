@@ -21,13 +21,15 @@ class Projects extends CI_Controller
   /**
    * Check if the current project has been deleted, and redirect to home if it is, unless they are an admin
    */
-  public function checkDeleted()
+  protected function checkDeleted()
   {
     if (!$this->project->exists() or ($this->project->isDeleted() and !$this->auth_user->isAdministrator()))
     {
       $this->session->set_usermsg(4, 'This contest does not exist.');
       redirect('home');
-      exit;
+
+      // need to exit because this method is called from another method
+      exit_cleanup();
     }
   }
 
@@ -70,11 +72,13 @@ class Projects extends CI_Controller
     {
       $this->session->set_usermsg(4, 'You have chosen an invalid contest type.');
       redirect('home');
+      return;
     }
     elseif( !$this->auth_user->loggedIn() )
     {
       $this->session->set_usermsg(9, 'Please log in before starting a contest.');
       redirect('users/login');  // checked message and aware of problems
+      return;
     }
     else
     {
@@ -84,12 +88,13 @@ class Projects extends CI_Controller
       {
         $this->session->set_usermsg(4, 'Sorry, you do not have access to start this contest.');
         redirect('users/login');
+        return;
       }
       if ($this->project->exists() and $this->project->isDeleted() and !$this->auth_user->isAdministrator())
       {
         $this->session->set_usermsg(4, 'This contest does not exist.');
         redirect('home');
-        exit;
+        return;
       }
 
       if( !is_numeric($this->project->owner_id) )
@@ -123,6 +128,7 @@ class Projects extends CI_Controller
     $this->checkType();
     if( $this->project->valid($code) )
       $this->session->set_userdata('canVote'.$id, '1');
+
     redirect('idea-contests/project/'.url_title($this->project->name).'/entries/'.$this->project->id);
   }
 
@@ -142,7 +148,7 @@ class Projects extends CI_Controller
     {
       $this->session->set_usermsg(4, 'This contest does not exist.');
       redirect('home');
-      exit;
+      return;;
     }
 
     $this->project->initializeProject($this->input->post('project_type_id'), $this->input->post('budget_type_id'));
@@ -169,91 +175,94 @@ class Projects extends CI_Controller
          )
        )
     {
-    $this->project->populate( $this->input );
-    $this->_uploaded = array();
-    $errors = false;
-    // @todo use new upload function from the file model
-    $files = $_FILES;
-    if($files['attachment']['name'] != '')
-    {
-      $config['upload_path'] = './application/tmp/';
-      $config['max_size'] = 51200;
-      $config['encrypt_name'] = true;
-      $config['allowed_types'] = '*';
-      $this->load->library('upload', $config);
-      if( !$this->upload->do_upload('attachment') )
-        $errors = $this->upload->display_errors();
-      else
-        $this->_uploaded = $this->upload->data();
-    }
-    if( !$errors )
-    {
-      // Adding client view to the user if it is not activated
-      $this->auth_user->addType('Client');
+      $this->project->populate( $this->input );
+      $this->_uploaded = array();
+      $errors = false;
+      // @todo use new upload function from the file model
+      $files = $_FILES;
+      if($files['attachment']['name'] != '')
+      {
+        $config['upload_path'] = './application/tmp/';
+        $config['max_size'] = 51200;
+        $config['encrypt_name'] = true;
+        $config['allowed_types'] = '*';
+        $this->load->library('upload', $config);
+        if( !$this->upload->do_upload('attachment') )
+          $errors = $this->upload->display_errors();
+        else
+          $this->_uploaded = $this->upload->data();
+      }
+      if( !$errors )
+      {
+        // Adding client view to the user if it is not activated
+        $this->auth_user->addType('Client');
 
-      $paid_features = array();
-      $free_features = array();
-      foreach( $this->project->features('existing') as $feature )
-      {
-        if( in_array($feature['id'], $this->input->post('features')) )
-          $free_features[] = $feature['id'];
-      }
-      foreach( $this->project->features('not-existing') as $feature )
-      {
-        if( in_array($feature['id'], $this->input->post('features')) )
-          $paid_features[] = $feature['id'];
-      }
-      $this->project->code = $this->project->getCode();
-      $this->project->saved = dbtime();
-      $this->project->status = project::$_STATUS['Draft'];
-      $this->project->save();
-      $this->project->saveAnswers();
-      if( count( $this->_uploaded) > 0 )
-      {
-        $this->file->type = $this->file->type('icbf')->id;
-        $this->file->source_id = $this->project->id;
-        $this->file->save($this->_uploaded, true);
-      }
-      $this->project->saveStyles($this->input->post('style_id'));
-      $this->project->savePrizes($this->input->post('prize'));
-      $this->project->saveFileFormats($this->input->post('file_formats'));
-      $this->project->saveFeatures($paid_features, $free_features);
-      $budgetType = $this->project->budgetType();
-
-      if( $this->input->post('draft') )
-      {
-        $this->session->set_usermsg(2, 'Your contest brief has been successfully saved. Once you\'re ready, go ahead and continue to the next step.');
-        $this->history->push( 'idea-contests/projects/create/' . $this->project->project_type_id . '/' . $budgetType['id'] . '/' . $this->project->id);
-        $this->load->model('notification', 'notification', true);
-          $this->notification->savedContestDraft($this->project);
-          $ci = &get_instance();
-          $ci->load->helper('email');
-          $admins = $this->db->query("SELECT * FROM users WHERE user_type_id =".htw_user::$_USER_TYPES['Administrator'])->result();
-          foreach( $admins as $admin ) {
-            $data['user'] = $admin;
-            $data['project'] = $this->project;
-            $data['source_id'] = $this->project->id;
-            $data['subject'] = 'Saved contest draft';
-            $data['view'] = 'emails/admin/contest-draft-lead';
-            $data['body'] = $this->project->name.' has been saved as a draft.';
-            sendEmail($data);
-          }
-      }
-      else
-      {
-        $this->history->push( 'idea-contests/project/' . url_title($this->project->name) . '/preview/' . $this->project->id);
-        if (!$this->auth_user->hasCompleted('company'))
+        $paid_features = array();
+        $free_features = array();
+        foreach( $this->project->features('existing') as $feature )
         {
-          $this->session->set_usermsg(1, 'Your contest brief is looking great! Please fill in your contact info so that you can be notified when applicants enter your contest!');
-          $this->history->push('settings');
+          if( in_array($feature['id'], $this->input->post('features')) )
+            $free_features[] = $feature['id'];
         }
-      }
+        foreach( $this->project->features('not-existing') as $feature )
+        {
+          if( in_array($feature['id'], $this->input->post('features')) )
+            $paid_features[] = $feature['id'];
+        }
+        $this->project->code = $this->project->getCode();
+        $this->project->saved = dbtime();
+        $this->project->status = project::$_STATUS['Draft'];
+        $this->project->save();
+        $this->project->saveAnswers();
+        if( count( $this->_uploaded) > 0 )
+        {
+          $this->file->type = $this->file->type('icbf')->id;
+          $this->file->source_id = $this->project->id;
+          $this->file->save($this->_uploaded, true);
+        }
+        $this->project->saveStyles($this->input->post('style_id'));
+        $this->project->savePrizes($this->input->post('prize'));
+        $this->project->saveFileFormats($this->input->post('file_formats'));
+        $this->project->saveFeatures($paid_features, $free_features);
+        $budgetType = $this->project->budgetType();
+
+        if( $this->input->post('draft') )
+        {
+          $this->session->set_usermsg(2, 'Your contest brief has been successfully saved. Once you\'re ready, go ahead and continue to the next step.');
+          $this->history->push( 'idea-contests/projects/create/' . $this->project->project_type_id . '/' . $budgetType['id'] . '/' . $this->project->id);
+          $this->load->model('notification', 'notification', true);
+            $this->notification->savedContestDraft($this->project);
+            $ci = &get_instance();
+            $ci->load->helper('email');
+            $admins = $this->db->query("SELECT * FROM users WHERE user_type_id =".htw_user::$_USER_TYPES['Administrator'])->result();
+            foreach( $admins as $admin ) {
+              $data['user'] = $admin;
+              $data['project'] = $this->project;
+              $data['source_id'] = $this->project->id;
+              $data['subject'] = 'Saved contest draft';
+              $data['view'] = 'emails/admin/contest-draft-lead';
+              $data['body'] = $this->project->name.' has been saved as a draft.';
+              sendEmail($data);
+            }
+        }
+        else
+        {
+          $this->history->push( 'idea-contests/project/' . url_title($this->project->name) . '/preview/' . $this->project->id);
+          if (!$this->auth_user->hasCompleted('company'))
+          {
+            $this->session->set_usermsg(1, 'Your contest brief is looking great! Please fill in your contact info so that you can be notified when applicants enter your contest!');
+            $this->history->push('settings');
+          }
+        }
+
         redirect();
+        return;
       }
       else
       {
         $this->session->set_usermsg(4, 'There was a problem uploading your file. Please make sure your file is less than 5MB in size and try again.');
         redirect('idea-contests/projects/create/' . $this->project->project_type_id . '/' . $budgetType['id'] . '/' . $this->project->id);
+        return;
       }
 
     }
@@ -262,7 +271,9 @@ class Projects extends CI_Controller
       // shouldn't get to here
       $this->session->set_usermsg(4, 'You have supplied an invalid prize amount or contest length.');
       redirect('idea-contests/projects/create/' . $this->project->project_type_id . '/' . $budgetType['id'] . '/' . $this->project->id);
+      return;
     }
+
   }
 
   function delete($id)
@@ -283,9 +294,16 @@ class Projects extends CI_Controller
       $this->session->set_usermsg(4, 'Only the employer of this contest can delete this posting.');
 
     if( $this->auth_user->isAdministrator() )
+    {
       redirect('admin/unpaidProjects');
+      return;
+    }
     else
+    {
       redirect('my-contests');
+      return;
+    }
+
   }
 
   function update()
@@ -299,9 +317,10 @@ class Projects extends CI_Controller
       $field = $this->input->post('field');
       $this->project->$field = $this->input->post('value');
       $this->project->save();
-      $data['data'] = $this->project->$field;
-      $this->load->view('ajax-response', $data);
+      $data = $this->project->$field;
+      view_raw_response($data);
     }
+
   }
 
   function nda($project_id)
@@ -321,7 +340,11 @@ class Projects extends CI_Controller
       $this->load->view('includes/main', $data);
     }
     else
+    {
       redirect('idea-contests/project/'.url_title($this->project->name).'/brief/'.$this->project->id);
+      return;
+    }
+
   }
 
   function viewNDA($project_id)
@@ -362,6 +385,7 @@ class Projects extends CI_Controller
     {
       $this->session->set_usermsg(9, 'Please log in as this contest\'s employer before rating its entries.');
       redirect('users/login'); // checked message and aware of problems
+      return;
     }
     else
     {
@@ -369,9 +393,13 @@ class Projects extends CI_Controller
       {
         $this->session->set_usermsg(9, 'You must be logged in as a contractor or this contest\'s employer to view the entries. If you have not signed up, please sign up.');
         redirect('users/login');  // checked message and aware of problems
+        return;
       }
       elseif( $this->project->has('nda') and $this->auth_user->loggedIn() and !$this->auth_user->signedNDA($this->project) and !$this->session->userdata('canVote'.$this->project->id) )
+      {
         redirect('idea-contests/projects/nda/'.$this->project->id);
+        return;
+      }
       else
       {
         $this->load->model('paymentmethod', 'paymentMethod', true);
@@ -444,6 +472,7 @@ class Projects extends CI_Controller
     {
       $this->session->set_usermsg(9, 'Please log in as this contest\'s employer before previewing it.');
       redirect('users/login'); // checked message and aware of problems
+      return;
     }
     else
     {
@@ -488,7 +517,9 @@ class Projects extends CI_Controller
     {
       $this->session->set_usermsg(9, 'Please log in as this contest\'s employer before adding features to it.');
       redirect('users/login');  // checked message and aware of problems
+      return;
     }
+
   }
 
   function payment($id, $addons = false)
@@ -503,6 +534,7 @@ class Projects extends CI_Controller
     {
       $this->session->set_usermsg(9, 'Please log in as this contest\'s employer before making a payment for it.');
       redirect('users/login'); // checked message and aware of problems
+      return;
     }
     else
     {
@@ -577,7 +609,9 @@ class Projects extends CI_Controller
         {
           $this->session->set_usermsg(2, 'Success! Your changes have been applied to your contest.');
           redirect('idea-contests/project/'.url_title($this->project->name).'/brief/'.$this->project->id);
+          return;
         }
+
       }
       // if we're paying for a brand new contest to start:
       else
@@ -633,11 +667,13 @@ class Projects extends CI_Controller
     {
       $this->session->set_usermsg(9, 'You must be logged in as a contractor or this contest\'s employer to view the brief. If you have not signed up, please sign up.');
       redirect('users/login');
+      return;
     }
     elseif( $this->project->has('nda') and $this->auth_user->loggedIn() and !$this->auth_user->signedNDA($this->project) and !$this->session->userdata('canVote'.$this->project->id) )
     {
       $this->session->set_usermsg(4, 'You must sign the Non-Disclosure Agreement before viewing this contest.');
       redirect('idea-contests/projects/nda/'.$this->project->id);
+      return;
     }
     else
     {
@@ -732,6 +768,7 @@ class Projects extends CI_Controller
               {
                 $this->session->set_usermsg(4, 'Sorry, your card was not accepted. You may try again. If you encounter an error again, please contact us via phone (1-888-771-9675) or email (support@hiretheworld.com).');
                 redirect('idea-contests/projects/payment/'.$this->project->id);
+                return;
               }
               else
               {
@@ -875,14 +912,19 @@ class Projects extends CI_Controller
           $data['payment'] = $this->payment;
           sendEmail($data);
         }
+
         redirect('idea-contests/project/'.url_title($this->project->name).'/brief/'.$this->project->id);
+        return;
       }
       else
       {
         $this->session->set_usermsg(4, 'Sorry, there was a problem with the transaction. You may try again. If you encounter an error again, please contact us via phone (1-888-771-9675) or email (support@hiretheworld.com).');
-        redirect('idea-contests/projects/payment/'.$this->project->id.'/');
+        redirect('idea-contests/projects/payment/'.$this->project->id);
+        return;
       }
+
     }
+
   }
 
   function refundStart($id)
@@ -906,12 +948,17 @@ class Projects extends CI_Controller
       $this->session->set_usermsg(4, 'Only administrators and Yoda are eligible to refund contests.');
     }
 
-    if( $this->auth_user->isAdministrator() ) {
+    if( $this->auth_user->isAdministrator() )
+    {
       redirect('admin/refunds');
+      return;
     }
-    else {
+    else
+    {
       redirect('browse/Idea-Contests~(IDEA)');
+      return;
     }
+
   }
 
   function refundComplete($id)
@@ -933,12 +980,17 @@ class Projects extends CI_Controller
       $this->session->show_usermsg( 2, 'The projects refund process has been completed.');
     }
 
-    if( $this->auth_user->isAdministrator() ) {
+    if( $this->auth_user->isAdministrator() )
+    {
       redirect('admin/refunds');
+      return;
     }
-    else {
+    else
+    {
       redirect('browse/Idea-Contests~(IDEA)');
+      return;
     }
+
   }
 
   function paid()
@@ -960,6 +1012,7 @@ class Projects extends CI_Controller
       {
         $this->session->set_usermsg(9, 'Please log in as this contest\'s employer before extending it.');
         redirect('users/login');
+        return;
       }
       elseif( $this->project->extendable(project::$_EXTEND_FREE_CHAR) )
       {
@@ -969,12 +1022,15 @@ class Projects extends CI_Controller
         $this->project->save();
         $this->session->set_usermsg(2, 'Your contest has been extended by 1 day!');
         redirect('idea-contests/projects/mine');
+        return;
       }
       else
       {
         $this->session->set_usermsg(4, 'Sorry, you are no longer eligible for a free extension.');
         redirect('idea-contests/projects/mine');
+        return;
       }
+
     }
     elseif( $type == 'paid' )
     {
@@ -1000,6 +1056,7 @@ class Projects extends CI_Controller
     {
       $this->session->set_usermsg(9, 'Please log in before viewing your contests.');
       redirect('users/login');
+      return;
     }
 
     if( $user_type == 'client' )
@@ -1088,7 +1145,9 @@ class Projects extends CI_Controller
     {
       $this->session->set_usermsg(9, 'Please log before watching this contest.');
       redirect('users/login');
+      return;
     }
+
     $this->project->read( $project_id );
 
     $this->checkDeleted();
@@ -1115,7 +1174,11 @@ class Projects extends CI_Controller
 
 
     if( !($this->auth_user->owns($this->project) or $this->auth_user->id == $designer_id) )
+    {
       redirect('users/login');
+      return;
+    }
+
     $this->load->model('comment', 'comment', true);
     $this->comment->populate( $this->input );
     $this->comment->toDesigns($designer_id, $project_id);
@@ -1135,7 +1198,11 @@ class Projects extends CI_Controller
     $project_id = $this->input->post('project_id');
 
     if( !$this->auth_user->loggedIn())
+    {
       redirect('users/login');
+      return;
+    }
+
     $this->load->model('comment', 'comment', true);
 
     $this->comment->populate( $this->input );
@@ -1154,7 +1221,11 @@ class Projects extends CI_Controller
     $entry_id = $this->input->post('entry_id');
     $this->load->model('entry', 'entry', true);
     if( !$this->auth_user->loggedIn())
+    {
       redirect('users/login');
+      return;
+    }
+
     $this->load->model('comment', 'comment', true);
 
     $this->comment->populate( $this->input );
@@ -1164,9 +1235,8 @@ class Projects extends CI_Controller
     {
       $this->session->set_usermsg(4, 'This contest does not exist.');
       redirect('home');
-      exit;
+      return;
     }
-
 
     $this->comment->toWinner($this->entry);
 
@@ -1197,9 +1267,8 @@ class Projects extends CI_Controller
     {
       $this->session->set_usermsg(4, 'This contest does not exist.');
       redirect('home');
-      exit;
+      return;
     }
-
 
     $this->upload->initialize($config) ;
     if ( $this->upload->do_upload('file') )
@@ -1215,12 +1284,15 @@ class Projects extends CI_Controller
 
       $this->session->set_usermsg(2, 'Great! Your file has been uploaded, and the employer has been notified.');
       redirect('idea-contests/projects/wrap-up/'.$this->entry->project()->id);
+      return;
     }
     else
     {
       $this->session->set_usermsg(4, $this->upload->display_errors('', ''));
       redirect('idea-contests/projects/wrap-up/'.$this->entry->project()->id);
+      return;
     }
+
   }
 
   function wrapUp($id)
@@ -1229,7 +1301,6 @@ class Projects extends CI_Controller
     $this->project->read($id);
 
     $this->checkDeleted();
-
 
     $this->checkType();
     redirect( 'idea-contests/project/' . url_title($this->project->name) . '/entries/' . $this->project->id);
@@ -1247,6 +1318,7 @@ class Projects extends CI_Controller
     {
       $this->session->set_usermsg(9, 'Please log in as the employer before modifying your prizes.');
       redirect('users/login');
+      return;
     }
     else
     {
@@ -1287,18 +1359,23 @@ class Projects extends CI_Controller
         $this->project->payWinner($this->projectWinner->prize_rank, 'idea_contests', 'idea contest');
         $this->notification->filesConfirmOwner($this->projectWinner);
       }
+
       redirect('idea-contests/projects/wrap-up/'.$id.'/#prize-'.$prize_rank, true);
+      return;
     }
     elseif( $this->project->isConfirmed($prize_rank) )
     {
       $this->session->set_usermsg(4, 'This entry has already been confirmed!');
       redirect('idea-contests/projects/wrap-up/'.$id.'/#prize-'.$prize_rank, true);
+      return;
     }
     else
     {
       $this->session->set_usermsg(9, 'Please log in as the employer before confirming files.');
       redirect('users/login');
+      return;
     }
+
   }
 
   function saveWinner()
@@ -1312,13 +1389,14 @@ class Projects extends CI_Controller
     {
       $this->session->set_usermsg(4, 'This contest does not exist.');
       redirect('home');
-      exit;
+      return;
     }
 
     if( !$this->auth_user->owns($this->entry->project()) )
     {
       $this->session->set_usermsg(0, 'You need to log in to pick winners!');
       redirect('users/login');
+      return;
     }
     else
     {
@@ -1336,8 +1414,10 @@ class Projects extends CI_Controller
       $this->saveRating( $this->projectWinner );
 
       $this->session->set_usermsg(2, 'You have picked a winner!');
-      redirect('idea-contests/entries/rate/'.$this->project->id.'/');
+      redirect('idea-contests/entries/rate/'.$this->project->id);
+      return;
     }
+
   }
 
   function saveRating( $projectWinner = null)
@@ -1463,12 +1543,15 @@ class Projects extends CI_Controller
       }
 
       redirect('idea-contests/projects/wrap-up/'.$this->project->id.'/#prize-'.$this->projectWinner->prize_rank, true);
+      return;
     }
     else
     {
       $this->session->set_usermsg(9, 'Please log in before saving the rating.');
       redirect('users/login');
+      return;
     }
+
   }
 
   function removeFile($project_id, $file_id = null)
@@ -1477,23 +1560,22 @@ class Projects extends CI_Controller
 
     $this->checkDeleted();
 
-    $data['data'] = true;
+    $data = true;
     if( !$this->auth_user->owns($this->project) and is_null($file_id) )
-      $data['data'] = false;
+      $data = false;
     elseif( is_numeric($file_id) )
     {
       $this->load->model('file');
       $this->file->read($file_id);
       if( $this->file->exists() )
       {
-        $data['data'] = $this->file->delete();
+        $data = $this->file->delete();
       }
     }
     else
-      $data['data'] = false;
+      $data = false;
 
-    $data['data'] = json_encode($data['data']);
-    $this->load->view('ajax-response', $data);
+    view_json_response($data);
   }
 
   /**
@@ -1532,7 +1614,9 @@ class Projects extends CI_Controller
     {
       $this->session->set_usermsg(9, 'Please log in before starting a contest.');
       redirect('users/login'); // checked message and aware of problems
+      return;
     }
+
   }
 
   /*function pdf($project_id)
@@ -1645,6 +1729,7 @@ class Projects extends CI_Controller
         $this->notification->contestEndedEarly($this->project, $guy);
       }
     }
+
     redirect('idea-contests/project/'.url_title($this->project->name).'/entries/'.$project_id);
   }
 
@@ -1709,5 +1794,5 @@ class Projects extends CI_Controller
 
     return $temp;
   }
+
 }
-?>

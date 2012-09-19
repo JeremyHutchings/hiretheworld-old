@@ -1,7 +1,7 @@
 <?php if (!defined('BASEPATH')) exit('No direct script access allowed');
 
-	function get_link($container, $resource, $authenticate = true)
-	{
+  function get_link($container, $resource, $authenticate = true)
+  {
 // FILE NAME: s3querystringauthentication.php
 // DESCRIPTION: Uses your access and secret keys to create access links for files that are not publicly accessible.
 // CREATOR: George Pearce, with help from http://moourl.com/li5ab
@@ -18,7 +18,8 @@
       $expires = time()+3600; // This allows 5 minutes before the policy expires, in which case you can just form another one. The number is seconds from the current time.
       if(strlen($resource) == 0)
       {
-        exit;
+        // need to exit because this method is called from another method
+        exit_cleanup();
       }
       $string_to_sign = "GET\n\n\n".$expires."\n/".$bucket."/".$resource;
       $signature = urlencode(base64_encode((hash_hmac("sha1", utf8_encode($string_to_sign), $AWS_S3_SECRET, TRUE))));
@@ -38,5 +39,4 @@
 // THIS SCRIPT IS COVERED BY THE GNU GPL License. You may use it and do as you wish with it, but you may not remove the credits to myself and to the post on the AWS forum that helped me. You may not offer this as your own product.
 // KEEP YOUR SECRET KEY SECRET! This script will not show it, but if your php fails then the entire source of this code may end up being shown - put it somewhere that people won't access it. This script does not send anyone your secret key, it simply uses it to generate a link.
 
-	}
-?>
+  }

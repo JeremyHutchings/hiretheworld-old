@@ -1,4 +1,4 @@
-<?php
+<?php if (!defined('BASEPATH')) exit('No direct script access allowed');
 /**
  * the Expert Rating controller
  *
@@ -41,4 +41,5 @@ class Expert extends CI_Controller
 
     $this->load->view('expert/test-list', $data);
   }
+
 } // class Expert

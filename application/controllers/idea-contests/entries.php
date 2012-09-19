@@ -30,12 +30,15 @@ class Entries extends CI_Controller {
         {
           $this->session->set_usermsg(4, 'You must sign the Non-Disclosure Agreement before submitting your entry.');
           redirect('idea-contests/projects/nda/'.$this->project->id);
+          return;
         }
         elseif( $this->project->ended() )
         {
           $this->session->set_usermsg(4, 'Sorry, you can no longer submit entries because this contest is now closed.');
-          redirect('idea-contests/project/'.url_title($this->project->name).'/entries/'.$this->project->id.'/');
+          redirect('idea-contests/project/'.url_title($this->project->name).'/entries/'.$this->project->id);
+          return;
         }
+
         $this->load->model('comment', 'comment', true);
         $this->load->model('dt_user', 'designer', true);
 
@@ -61,13 +64,17 @@ class Entries extends CI_Controller {
       {
         $this->session->set_usermsg(9, 'Please complete registration before submiting an entry.');
         redirect('home');
+        return;
       }
+
     }
     else
     {
       $this->session->set_usermsg(9, 'Please log in to submit an entry.');
       redirect('users/login');
+      return;
     }
+
   }
 
   function process()
@@ -80,6 +87,7 @@ class Entries extends CI_Controller {
       {
         $this->session->set_usermsg(4, 'You can\'t submit an entry for your contest');
         redirect('projects/'. url_title($this->project->name). '/entries/'.$this->project->id);
+        return;
       }
       elseif ( $this->auth_user->entriesPerProject( $this->project ) < 10 )
       {
@@ -107,18 +115,23 @@ class Entries extends CI_Controller {
         $this->auth_user->watch($this->project);
         $this->session->set_usermsg(2, 'Your entry has been successfully submitted. Good luck!');
         redirect('idea-contests/project/' . url_title($this->project->name) . '/entries/' . $this->project->id);
+        return;
       }
       else
       {
         $this->session->set_usermsg(4, 'You can submit a maximum of 10 entries per Idea Contest.  If you want to submit another entry, please delete one first!');
         redirect('idea-contests/entries/add/'.$this->input->post('project_id'));
+        return;
       }
+
     }
     else
     {
       $this->session->set_usermsg(0, 'Please log in to submit an entry.');
       redirect('users/login');
+      return;
     }
+
   }
 
   function view($id)
@@ -129,6 +142,7 @@ class Entries extends CI_Controller {
     {
       $this->session->set_usermsg(9, 'Sorry, you do not have access to view this entry.');
       redirect('users/login'); // checked message and aware of problems
+      return;
     }
     else
     {
@@ -185,8 +199,8 @@ class Entries extends CI_Controller {
       $data['response'] = false;
       $data['redirect'] = site_url('users/login');
     }
-    $data['data'] = json_encode($data);
-    $this->load->view('ajax-response', $data);
+
+    view_json_response($data);
   }
 
   public function processMove($entry_id, $dragged_to_id, $new_position)
@@ -209,7 +223,7 @@ class Entries extends CI_Controller {
       $this->entry->watermark('not-interested');
       $bucket = $this->project->thumbsBucket();
       $container = $this->config->item('container_bucket');
-      $data['data'] = htmlspecialchars_decode(get_link($container, $bucket.'/'.$entry->name())) . ' , ' . htmlspecialchars_decode(get_link($container, $this->project->thumbsBucket('small').'/'.$entry->name()));
+      $data = htmlspecialchars_decode(get_link($container, $bucket.'/'.$entry->name())) . ' , ' . htmlspecialchars_decode(get_link($container, $this->project->thumbsBucket('small').'/'.$entry->name()));
     }
     elseif($initial_rating == '-1' && $this->entry->rating != '-1')
     {
@@ -223,15 +237,16 @@ class Entries extends CI_Controller {
       $image = str_replace("\\", "/", realpath('./application/tmp/'.$entry->name()));
       $entry->createThumb($image);
       unlink($image);
-      $data['data'] = htmlspecialchars_decode(get_link($container, $this->project->thumbsBucket().'/'.$entry->name())) . ' , ' . htmlspecialchars_decode(get_link($container, $this->project->thumbsBucket('small').'/'.$entry->name()));
+      $data = htmlspecialchars_decode(get_link($container, $this->project->thumbsBucket().'/'.$entry->name())) . ' , ' . htmlspecialchars_decode(get_link($container, $this->project->thumbsBucket('small').'/'.$entry->name()));
     }
     else
     {
-      $data['data'] = true;
+      $data = true;
     }
     $this->project->last_rated = date('Y-m-j H:i:s');
     $this->project->save();
-    $this->load->view('ajax-response', $data);
+
+    view_buffer_output($data);
   }
 
   public function winner()
@@ -243,6 +258,7 @@ class Entries extends CI_Controller {
     {
       $this->session->set_usermsg(9, 'Please log in as this contest\'s employer before picking a contest winner.');
       redirect('users/login');
+      return;
     }
     else
     {
@@ -268,10 +284,18 @@ class Entries extends CI_Controller {
 
       $this->session->set_usermsg(2, 'Congratulations! The contest winner has now been notified via email.');
       if( $this->project->winnersSelected() )
+      {
         redirect('idea-contests/projects/wrap-up/'.$this->project->id);
+        return;
+      }
       else
+      {
         redirect('idea-contests/entries/rate/'.$this->project->id);
+        return;
+      }
+
     }
+
   }
 
   public function voteUp()
@@ -287,6 +311,7 @@ class Entries extends CI_Controller {
     {
       $this->session->set_usermsg(9, 'Please log in as this entry\'s provider before deleting it.');
       redirect('users/login'); // checked message and aware of problems
+      return;
     }
     else
     {
@@ -304,7 +329,9 @@ class Entries extends CI_Controller {
 
       $this->session->set_usermsg(2, 'You have successfully withdrawn your entry.');
       redirect($this->history->pop());
+      return;
     }
+
   }
 
   public function generatePDF()
@@ -384,4 +411,3 @@ class Entries extends CI_Controller {
   }
 
 }
-?>

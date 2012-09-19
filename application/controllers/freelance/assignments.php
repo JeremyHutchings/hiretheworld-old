@@ -38,8 +38,11 @@ class Assignments extends CI_Controller
     {
       $this->session->set_usermsg(9, 'Please log in as this job\'s employer or contractor before viewing this page.');
       redirect('users/login');
-      return false;
+
+      // need to exit because this method is called from another method
+      exit_cleanup();
     }
+
   }
 
   /**
@@ -78,7 +81,9 @@ class Assignments extends CI_Controller
     {
       $this->session->set_usermsg(9, 'Please log in to continue.');
       redirect('users/login');  // checked message and aware of problems
+      return;
     }
+
   }
 
   /**
@@ -159,7 +164,9 @@ class Assignments extends CI_Controller
     {
       $this->session->set_usermsg(9, 'Please log in as this project\'s employer or freelancer before viewing this page.');
       redirect('users/login');
+      return;
     }
+
   }
 
   /**
@@ -332,7 +339,9 @@ class Assignments extends CI_Controller
     {
       $this->session->set_usermsg(9, 'Please log in as this project\'s employer or freelancer before viewing this page.');
       redirect('users/login');
+      return;
     }
+
   }
 
   public function discussion($id)
@@ -388,6 +397,7 @@ class Assignments extends CI_Controller
     {
       $this->session->set_usermsg(9, 'Please log in as this project\'s employer or freelancer before viewing this page.');
       redirect('users/login');
+      return;
     }
 
   }
@@ -438,7 +448,9 @@ class Assignments extends CI_Controller
     {
       $this->session->set_usermsg(9, 'Please log in as this project\'s employer or freelancer before viewing this page.');
       redirect('users/login');
+      return;
     }
+
   }
 
   private function getWeek($date)
@@ -840,9 +852,9 @@ class Assignments extends CI_Controller
       if( !$this->input->get('no_graph')  )
         $output['graph'] = $this->load->view('freelance/assignments/timeline_graph', $data, true);
 
-      $view_data['data'] = json_encode($output);
-      $this->load->view('ajax-response', $view_data);
+      view_json_response($output);
     }
+
   }
 
   /**
@@ -904,7 +916,9 @@ class Assignments extends CI_Controller
     {
       $this->session->set_usermsg(9, 'Please log in as this job\'s employer or freelancer before viewing this page.');
       redirect('users/login');
+      return;
     }
+
   }
 
   /**
@@ -948,8 +962,8 @@ class Assignments extends CI_Controller
     if( $isAjax )
     {
       $data['success'] = $success;
-      $data['data'] = json_encode($data);
-      $this->load->view('ajax-response', $data);
+
+      view_json_response($data);
     }
     else
     {
@@ -957,8 +971,11 @@ class Assignments extends CI_Controller
         $this->session->set_usermsg(2, 'You have successfully change the maximum hourly limit for this contract.');
       else
         $this->session->set_usermsg(9, 'There was an error when changing the hourly cap, please try again.');
+
       redirect('freelance/assignments/timeline/' . $this->assignment->id);
+      return;
     }
+
   }
 
   public function editUpdate($assignment_id, $isAjax = false)
@@ -1009,33 +1026,36 @@ class Assignments extends CI_Controller
 
       if( $isAjax )
       {
-        $data['data'] = json_encode(array(
+        view_json_response(array(
           'status'          => 'success',
           'update_percent'  => $this->input->post('percent_complete'),
           'new_percent'     => $this->assignment->percent_complete,
           'new_comment'     => $this->workdiary->_html->comment
           ));
-        $this->load->view('ajax-response', $data);
       }
       else
       {
         $this->session->set_usermsg(2, 'You have successfully editted your work update.');
         redirect('freelance/assignments/timeline/' . $this->assignment->id);
+        return;
       }
+
     }
     else
     {
       if( $isAjax )
       {
-        $data['data'] = json_encode(array('status' => 'failed'));
-        $this->load->view('ajax-response', $data);
+        view_json_response(array('status' => 'failed'));
       }
       else
       {
         $this->session->set_usermsg(9, 'Please log in as this job\'s employer or freelancer before viewing this page.');
         redirect('users/login');
+        return;
       }
+
     }
+
   }
 
   public function deleteUpdate($id, $isAjax = false)
@@ -1058,28 +1078,31 @@ class Assignments extends CI_Controller
 
       if( $isAjax )
       {
-        $data['data'] = json_encode(array('status' => 'success'));
-        $this->load->view('ajax-response', $data);
+        view_json_response(array('status' => 'success'));
       }
       else
       {
         $this->session->set_usermsg(2, 'You have successfully deleted a work update.');
         redirect('freelance/assignments/timeline/' . $this->assignment->id);
+        return;
       }
+
     }
     else
     {
       if( $isAjax )
       {
-        $data['data'] = json_encode(array('status' => 'failed'));
-        $this->load->view('ajax-response', $data);
+        view_json_response(array('status' => 'failed'));
       }
       else
       {
         $this->session->set_usermsg(9, 'Please log in as this job\'s employer or freelancer before viewing this page.');
         redirect('users/login');
+        return;
       }
+
     }
+
   }
 
   public function sendUpdate($id, $isAjax = false)
@@ -1101,28 +1124,31 @@ class Assignments extends CI_Controller
 
       if( $isAjax )
       {
-        $data['data'] = json_encode(array('status' => 'success'));
-        $this->load->view('ajax-response', $data);
+        view_json_response(array('status' => 'success'));
       }
       else
       {
         $this->session->set_usermsg(2, 'You have successfully sent a work update to the employer.');
         redirect('freelance/assignments/timeline/' . $this->assignment->id);
+        return;
       }
+
     }
     else
     {
       if( $isAjax )
       {
-        $data['data'] = json_encode(array('status' => 'failed'));
-        $this->load->view('ajax-response', $data);
+        view_json_response(array('status' => 'failed'));
       }
       else
       {
         $this->session->set_usermsg(9, 'Please log in as this job\'s employer or freelancer before viewing this page.');
         redirect('users/login');
+        return;
       }
+
     }
+
   }
 
   public function makePayment($id)
@@ -1181,6 +1207,7 @@ class Assignments extends CI_Controller
         $a = '<a href="' . site_url('/financials/payments/') . '">';
         $this->session->set_usermsg(3, 'You do not have enough verified funds to complete this transaction.  Please add and/or verify a '.$a.'payment method</a>.');
         redirect('freelance/assignments/payments/' . $this->assignment->id);
+        return;
       }
 
     }
@@ -1188,7 +1215,9 @@ class Assignments extends CI_Controller
     {
       $this->session->set_usermsg(9, 'Please log in as this project\'s owner before making a payment.');
       redirect('users/login');
+      return;
     }
+
   }
 
   public function fundEscrow($id)
@@ -1242,6 +1271,7 @@ class Assignments extends CI_Controller
         $a = '<a href="' . site_url('/financials/payments/') . '">';
         $this->session->set_usermsg(3, 'You do not have enough verified funds to complete this transaction.  Please add and/or verify a '.$a.'payment method</a>.');
         redirect('freelance/assignments/payments/' . $this->assignment->id);
+        return;
       }
 
     }
@@ -1249,7 +1279,9 @@ class Assignments extends CI_Controller
     {
       $this->session->set_usermsg(9, 'Please log in as this project\'s owner before funding escrow account.');
       redirect('users/login');
+      return;
     }
+
   }
 
   public function refundEscrow($id)
@@ -1325,7 +1357,9 @@ class Assignments extends CI_Controller
     {
       $this->session->set_usermsg(9, 'Please log in as a freelancer before making a fund request.');
       redirect('users/login');
+      return;
     }
+
   }
 
   public function requestEscrow($id)
@@ -1363,6 +1397,7 @@ class Assignments extends CI_Controller
     {
       $this->session->set_usermsg(9, 'Please log in as a freelancer before making a fund request.');
       redirect('users/login');
+      return;
     }
   }
 
@@ -1431,12 +1466,15 @@ class Assignments extends CI_Controller
       {
         $this->session->set_usermsg(4, 'Sorry, you cannot end the contract because you are not the employer who created this project.');
         redirect('home');
+        return;
       }
+
     }
     else
     {
       $this->session->set_usermsg(9, 'Please log in as the employer before ending this contract.');
       redirect('users/login');
+      return;
     }
 
   }
@@ -1494,6 +1532,7 @@ class Assignments extends CI_Controller
     {
       $this->session->set_usermsg(9, 'Please log in before raising a dispute.');
       redirect('users/login');
+      return;
     }
 
   }
@@ -1547,6 +1586,7 @@ class Assignments extends CI_Controller
     {
       $this->session->set_usermsg(9, 'Please log in before raising a dispute.');
       redirect('users/login');
+      return;
     }
 
   }
@@ -1589,6 +1629,7 @@ class Assignments extends CI_Controller
     {
       $this->session->set_usermsg(9, 'Please log in before raising a dispute.');
       redirect('users/login');
+      return;
     }
 
   }
@@ -2116,6 +2157,7 @@ class Assignments extends CI_Controller
     {
       $this->session->set_usermsg(9, 'Please log in as this project\'s owner before funding escrow account.');
       redirect('users/login');
+      return;
     }
 
   }
@@ -2354,11 +2396,13 @@ class Assignments extends CI_Controller
       $this->session->set_usermsg(2, 'Success! The HiretheWorld team has received your dispute description and will be in touch with both parties shortly.');
 
       redirect('freelance/assignments/payments/' . $this->assignment->id);
+      return;
     }
     else
     {
       $this->session->set_usermsg(9, 'Please log in before raising a dispute.');
       redirect('users/login');
+      return;
     }
 
   }
@@ -2427,11 +2471,13 @@ class Assignments extends CI_Controller
       $this->session->set_usermsg(2, 'Success! The HiretheWorld team has received your dispute description and will be in touch with both parties shortly.');
 
       redirect('freelance/assignments/payments/' . $this->assignment->id);
+      return;
     }
     else
     {
       $this->session->set_usermsg(9, 'Please log in before raising a dispute.');
       redirect('users/login');
+      return;
     }
 
   }
@@ -2476,11 +2522,13 @@ class Assignments extends CI_Controller
       $this->session->set_usermsg(2, 'Success! The HiretheWorld team has received your dispute description and will be in touch with both parties shortly.');
 
       redirect('freelance/assignments/payments/' . $this->assignment->id);
+      return;
     }
     else
     {
       $this->session->set_usermsg(9, 'Please log in before raising a dispute.');
       redirect('users/login');
+      return;
     }
 
   }
@@ -2694,6 +2742,7 @@ class Assignments extends CI_Controller
           {
             $this->session->set_usermsg(3, 'You may not leave feedback until your employer has enough verified funds.');
             redirect('freelance/assignments/payments/' . $this->assignment->id);
+            return;
           }
 
         }
@@ -2701,6 +2750,7 @@ class Assignments extends CI_Controller
         {
           $this->session->set_usermsg(4, 'You have already provided your feedback for this project.');
           redirect('freelance/assignments/view/' . $this->assignment->id);
+          return;
         }
 
       }
@@ -2708,12 +2758,14 @@ class Assignments extends CI_Controller
       {
         $this->session->set_usermsg(4, 'Sorry, you cannot leave feedback because you are not the freelancer hired for this project.');
         redirect('home');
+        return;
       }
     }
     else
     {
       $this->session->set_usermsg(9, 'Please log in before leaving feedback for this employer.');
       redirect('users/login');
+      return;
     }
   }
 
@@ -2788,4 +2840,5 @@ class Assignments extends CI_Controller
 
     redirect('home/dashboard');
   }
+
 }
