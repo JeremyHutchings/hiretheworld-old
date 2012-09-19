@@ -9,6 +9,7 @@ class HTW_Session extends CI_Session
   // sess_write will be delayed until a call to sess_write after
   // $batch_write is set to false.
   var $batch_write = true;
+  var $batch_write_dirty = false;
   /*
    * end batch-write changes
    */
@@ -31,6 +32,13 @@ class HTW_Session extends CI_Session
     }
 
     parent::__construct();
+
+    // retain original session id
+    if (!isset($this->userdata['original_session_id']))
+    {
+      $this->userdata['original_session_id'] = $this->userdata['session_id'];
+    }
+
   }
 
   /*********************************************************************
@@ -227,6 +235,7 @@ class HTW_Session extends CI_Session
      */
     if ($this->batch_write)
     {
+      $this->batch_write_dirty = true;
       return;
     }
     /*
@@ -297,59 +306,12 @@ class HTW_Session extends CI_Session
   // --------------------------------------------------------------------
 
   /**
-   * Create a new session
-   *
-   * @return  void
-   */
-  public function sess_create()
-  {
-    $sessid = '';
-    do
-    {
-      $sessid .= mt_rand(0, mt_getrandmax());
-    }
-    while (strlen($sessid) < 32);
-
-    // To make the session ID even more secure we'll combine it with the user's IP
-    $sessid .= $this->CI->input->ip_address();
-
-    $this->userdata = array(
-              'session_id'  => md5(uniqid($sessid, TRUE)),
-              'ip_address'  => $this->CI->input->ip_address(),
-              'user_agent'  => substr($this->CI->input->user_agent(), 0, 120),
-              'last_activity' => $this->now
-              );
-
-    // Save the data to the DB if needed
-    if ($this->sess_use_database === TRUE)
-    {
-      // retain original session id
-      $this->userdata['user_data'] = $this->_serialize(array('original_session_id' => $this->userdata['session_id']));
-      $this->CI->db->query($this->CI->db->insert_string($this->sess_table_name, $this->userdata));
-      unset($this->userdata['user_data']);
-    }
-
-    // Write the cookie
-    $this->_set_cookie();
-  }
-
-  // --------------------------------------------------------------------
-
-  /**
    * Update an existing session
    *
    * @return  void
    */
   public function sess_update()
   {
-    // retain original session id
-    // - only needs to be here during the transition period (starting July 20, and ending August 4)
-    if (!isset($this->userdata['original_session_id']))
-    {
-      $this->userdata['original_session_id'] = $this->userdata['session_id'];
-      $this->sess_write();
-    }
-
     // We only update the session every five minutes by default
     if (($this->userdata['last_activity'] + $this->sess_time_to_update) >= $this->now)
     {
@@ -591,7 +553,10 @@ class HTW_Session extends CI_Session
         last_activity < ' . $expire_nodata . ' AND
         last_activity >= ' . $expire_nodata_window . ' AND
         old_session_id IS NULL AND
-        user_data = "a:1:{s:11:\"url_history\";a:0:{}}"
+        (
+          user_data = "a:1:{s:11:\"url_history\";a:0:{}}" OR
+          user_data RLIKE "^a:3:{s:9:\"user_data\";s:0:\"\";s:19:\"original_session_id\";s:32:\"[^\"]+\";s:11:\"url_history\";a:0:{}}$"
+        )
       ) OR
       -- bots
       (
