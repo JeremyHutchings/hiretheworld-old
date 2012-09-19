@@ -590,12 +590,14 @@ class HTW_Session extends CI_Session
       (
         last_activity < ' . $expire_nodata . ' AND
         last_activity >= ' . $expire_nodata_window . ' AND
+        old_session_id IS NULL AND
         user_data = "a:1:{s:11:\"url_history\";a:0:{}}"
       ) OR
       -- bots
       (
         last_activity < ' . $expire_bot . ' AND
         last_activity >= ' . $expire_bot_window . ' AND
+        old_session_id IS NULL AND
         (
           ip_address = "50.57.110.189" OR
           user_agent LIKE "Wget%" OR
