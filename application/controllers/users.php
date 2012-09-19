@@ -131,7 +131,10 @@ class Users extends CI_Controller {
 
     if( !$ajax )
     {
-      redirect();
+      if( $this->input->post('return_url') )
+        redirect($this->input->post('return_url'));
+      else
+        redirect();
     }
     else
     {

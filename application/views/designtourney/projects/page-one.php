@@ -70,13 +70,15 @@
                 </p>
               </div>
               <div class="row">
-                <form class="span4 offset4 big-space text-center hide" id="signup-form">
-                  <?= form_input( array('name'=>'first_name', 'id'=>'first_name', 'class'=>'input-large', 'placeholder'=>'First Name') ) ?>
+                <form class="span4 offset4 big-space text-center hide" id="signup-form" method="post" action="<?= site_url('users/add') ?>">
+                  <?= form_input( array('name'=>'first_name', 'id'=>'first_name', 'class'=>'input-large required', 'placeholder'=>'First Name') ) ?>
                   <br />
-                  <?= form_input( array('name'=>'last_name', 'id'=>'last_name', 'class'=>'input-large', 'placeholder'=>'Last Name') ) ?>
+                  <?= form_input( array('name'=>'last_name', 'id'=>'last_name', 'class'=>'input-large required', 'placeholder'=>'Last Name') ) ?>
                   <br />
-                  <?= form_input( array('name'=>'email_address', 'id'=>'email_address', 'class'=>'input-large', 'placeholder'=>'Email Address') ) ?>
+                  <?= form_input( array('name'=>'email_address', 'id'=>'email_address', 'class'=>'input-large required email', 'placeholder'=>'Email Address') ) ?>
                   <br />
+                  <?= form_hidden('user_type_id', htw_user::$_USER_TYPES['Client']) ?>
+                  <?= form_hidden('return_url', current_url()) ?>
                   <button type="submit" class="btn btn-success btn-xlarge">Sign Up &amp; Continue</button>
                 </form>
               </div>

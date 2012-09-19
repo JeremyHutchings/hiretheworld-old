@@ -24,6 +24,7 @@
       $base_styles_v2 = array(
         'style.less',
         'HTW/fallr.css',
+        'HTW/qtip.css',
       );
 
       if( (!isset($assets['style_version']) || $assets['style_version'] == 1) )

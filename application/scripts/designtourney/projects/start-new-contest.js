@@ -17,4 +17,30 @@ $(function() {
       $.post(url, {name: name});
     }
   });
+
+  // Simple spam repeller
+  $('#signup-form button[type="submit"]').live('click', function(ev) {
+    ev.preventDefault();
+    $('#signup-form').append($('<input type="hidden" name="jscheck" />').val($('#email_address').val()));
+    $('#signup-form').submit();
+  });
+
+  // Validation for registration form
+  $('#signup-form').validate(
+  {
+    rules:
+    {
+      email_address:
+      {
+        remote: $('#base_url').val()+'validate/unique/email_address/'
+      }
+    },
+    messages:
+    {
+      email_address:
+      {
+        remote: 'This email address is already registered.'
+      }
+    }
+  });
 });
