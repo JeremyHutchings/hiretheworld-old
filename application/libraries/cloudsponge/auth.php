@@ -26,5 +26,7 @@ if (isset($response['redirect'])) {
 
 // calling exit here to ensure that the response is sent, event if there is no body content.
 // Thanks to Chris McKeever of GiveForward.com for discovering this issue when integrating with Kohana.
-exit;
-?>
+
+// not sure why exit is required here, but we'll reroute to exit_cleanup
+// to be safe
+exit_cleanup();

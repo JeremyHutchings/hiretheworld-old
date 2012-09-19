@@ -17,6 +17,10 @@ class Tasks extends CI_Controller {
     $this->load->helper('script_auth');
     script_auth();
 
+    // disable session batch write because we make echo a lot in this
+    // controller, this controller isn't meant for normal users
+    $ci->session->batch_write = false;
+
     ini_set('memory_limit', '256M');
   }
 

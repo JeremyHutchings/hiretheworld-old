@@ -9,7 +9,7 @@
   <meta name="author" content="Hire The World Enterprises Inc." />
   <meta name="copyright" content="&copy; HiretheWorld 2009 - 2011" />
   <link rel="stylesheet" href="/mkt/css/exclusive-freelancer-invite.css" type="text/css" />
-  <link rel="shortcut icon" href="/application/images/favicon.ico?vers=1" type="image/x-icon" />
+  <link rel="shortcut icon" href="/application/images/favicon.ico?vers=3" type="image/x-icon" />
 </head>
 
 <body <?= $corp_microdata ?>>

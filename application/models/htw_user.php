@@ -4397,14 +4397,14 @@ class HTW_User extends BaseModel
           {
             $ci->db->query('INSERT IGNORE INTO users_cc_referrals (inviter_id, invitee_id, created) VALUES('.$contest_inviter.', '.$this->id.', NOW())');
 
-            $this->load->model('UserConnection', 'userconnection', true);
-            $this->userconnection->primary_user_id = $contest_inviter;
-            $this->userconnection->secondary_user_id = $this->id;
-            $this->userconnection->medium = UserConnection::$_MEDIA['referred'];
-            $this->userconnection->setCreated();
-            $this->userconnection->save();
+            $userConnection = $ci->load->model_temp('UserConnection', true);
+            $userConnection->primary_user_id = $contest_inviter;
+            $userConnection->secondary_user_id = $this->id;
+            $userConnection->medium = UserConnection::$_MEDIA['referred'];
+            $userConnection->setCreated();
+            $userConnection->save();
           }
-          $this->load->helper('cookie');
+          $ci->load->helper('cookie');
           delete_cookie('contest-referral');
         }
 
@@ -5892,6 +5892,8 @@ class HTW_User extends BaseModel
    */
   public function setVisit($project, $private = false)
   {
+    $ci = &get_instance();
+
     // can't visit if not logged in
     if (!$this->exists())
     {
@@ -5910,7 +5912,7 @@ class HTW_User extends BaseModel
     $key = "{$last_seen_field}-{$this->id}-{$project_id}";
     if (!isset($setVisited[$key]))
     {
-      $this->db->update('projects_watchers', array($last_seen_field => dbtime()), array('system_project_id' => $project_id, 'user_id' => $this->id));
+      $ci->db->update('projects_watchers', array($last_seen_field => dbtime()), array('system_project_id' => $project_id, 'user_id' => $this->id));
       $setVisited[$key] = true;
     }
 
@@ -5927,6 +5929,8 @@ class HTW_User extends BaseModel
    */
   public function watch($project)
   {
+    $ci = &get_instance();
+
     // can't watch if not logged in
     if (!$this->exists())
     {
@@ -5942,7 +5946,7 @@ class HTW_User extends BaseModel
     $key = "{$this->id}-{$project_id}";
     if (!isset($setWatched[$key]))
     {
-      $this->db->query('INSERT INTO `projects_watchers` (system_project_id, user_id, last_seen_public) VALUES ("'.$project_id.'", "'.$this->id.'", "'.dbtime().'") ON DUPLICATE KEY UPDATE `last_seen_public` = "'.dbtime().'"');
+      $ci->db->query('INSERT INTO `projects_watchers` (system_project_id, user_id, last_seen_public) VALUES ("'.$project_id.'", "'.$this->id.'", "'.dbtime().'") ON DUPLICATE KEY UPDATE `last_seen_public` = "'.dbtime().'"');
       $setWatched[$key] = true;
     }
 
@@ -5956,10 +5960,12 @@ class HTW_User extends BaseModel
    */
   public function watches($project)
   {
-    $this->db->select('COUNT(*) AS cnt');
-    $this->db->where('system_project_id', $project->project_get_project_id());
-    $this->db->where('user_id', $this->id);
-    $result = $this->db->get('projects_watchers');
+    $ci = &get_instance();
+
+    $ci->db->select('COUNT(*) AS cnt');
+    $ci->db->where('system_project_id', $project->project_get_project_id());
+    $ci->db->where('user_id', $this->id);
+    $result = $ci->db->get('projects_watchers');
 
     if(count($result) > 0)
     {
@@ -5976,7 +5982,10 @@ class HTW_User extends BaseModel
    */
   public function stopWatching($project)
   {
+    $ci = &get_instance();
+
     $project_id = $project->project_get_project_id();
-    $this->db->delete('projects_watchers', array('system_project_id'=>$project_id, 'user_id'=>$this->id));
+    $ci->db->delete('projects_watchers', array('system_project_id'=>$project_id, 'user_id'=>$this->id));
   }
+
 }

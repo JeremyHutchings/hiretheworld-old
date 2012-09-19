@@ -1044,6 +1044,7 @@ abstract class BaseProject extends BaseModel
   public function commentsSinceLastVisit($user, $private = false)
   {
     $ci = &get_instance();
+
     $commentObj = $ci->load->model_temp('comment', true);
     $project_id = $this->project_get_project_id();
 
@@ -1051,25 +1052,25 @@ abstract class BaseProject extends BaseModel
     if (empty($private))
     {
       $last_seen_field .= 'public';
-      $this->db->where('c.freelancer_id', NULL);
+      $ci->db->where('c.freelancer_id', NULL);
     }
     else
     {
       $last_seen_field .= 'private';
-      $this->db->where('c.freelancer_id IS NOT NULL', null, false);
+      $ci->db->where('c.freelancer_id IS NOT NULL', null, false);
     }
 
-    $this->db->select('c.id');
-    $this->db->from('projects_watchers AS p');
-    $this->db->join('comments AS c', 'p.system_project_id = c.project_id AND p.user_id != c.user_id');
-    $this->db->join('projects AS s', 's.project_id = p.system_project_id');
-    $this->db->where('c.deleted', 0);
-    $this->db->where('c.date > p.' . $last_seen_field);
-    $this->db->where('(s.project_owner_id = p.user_id OR c.freelancer_id = p.user_id OR c.freelancer_id IS NULL)');
-    $this->db->where('p.system_project_id', $project_id);
-    $this->db->where('p.user_id', $user->id);
+    $ci->db->select('c.id');
+    $ci->db->from('projects_watchers AS p');
+    $ci->db->join('comments AS c', 'p.system_project_id = c.project_id AND p.user_id != c.user_id');
+    $ci->db->join('projects AS s', 's.project_id = p.system_project_id');
+    $ci->db->where('c.deleted', 0);
+    $ci->db->where('c.date > p.' . $last_seen_field);
+    $ci->db->where('(s.project_owner_id = p.user_id OR c.freelancer_id = p.user_id OR c.freelancer_id IS NULL)');
+    $ci->db->where('p.system_project_id', $project_id);
+    $ci->db->where('p.user_id', $user->id);
 
-    $query = $this->db->get();
+    $query = $ci->db->get();
     $comments = array();
 
     foreach ($query->result() as $row)

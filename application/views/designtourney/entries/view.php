@@ -2,7 +2,7 @@
   <div id="entry-page" class="container">
     <? $this->load->view('projects/header') ?>
     <?
-      $ci =& get_instance();
+      $ci = &get_instance();
       $ci->load->helper('miniprofile');
       $thumb = $ci->load->model_temp('entry');
       $dtuser = $ci->load->model_temp('dt_user');

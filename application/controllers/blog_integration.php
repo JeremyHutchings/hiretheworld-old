@@ -1,4 +1,4 @@
-<?
+<?php if (!defined('BASEPATH')) exit('No direct script access allowed');
 class Blog_Integration extends CI_Controller {
 
   function __construct()
@@ -106,35 +106,35 @@ class Blog_Integration extends CI_Controller {
     $json->social_buttons_hor = $this->load->view('includes/social-widgets/social-widget-hor', $data, true);
     $json->user_type = $data['user_type'];
 
-    echo json_encode($json);
+    view_json_response($json);
   }
 
   function getHeader()
   {
     $data = $this->getData($this->input->get('protocol'));
     $output = $this->load->view('includes/top', $data, true);
-    echo $output;
+    view_raw_response($output);
   }
 
   function getFooter()
   {
     $data = $this->getData($this->input->get('protocol'));
     $output = $this->load->view('includes/bottom', $data, true);
-    echo $output;
+    view_raw_response($output);
   }
 
   function getCSS()
   {
     $data = $this->getData($this->input->get('protocol'));
     $output = $this->load->view('includes/css', $data, true);
-    echo $output;
+    view_raw_response($output);
   }
 
   function getJavascript()
   {
     $data = $this->getData($this->input->get('protocol'));
     $output = $this->load->view('includes/basic_javascript', $data, true);
-    echo $output;
+    view_raw_response($output);
   }
 
 }

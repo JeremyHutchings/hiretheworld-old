@@ -138,8 +138,7 @@ class Hotornot extends CI_Controller
       $data['response'] = false;
     }
 
-    $view_data['data'] = json_encode($data);
-    $this->load->view('ajax-response', $view_data);
+    view_json_response($data);
   }
 
 
@@ -185,19 +184,25 @@ class Hotornot extends CI_Controller
         {
          $this->session->set_usermsg(4, 'Sorry, there are no entries to rate.');
          redirect('home');
+         return;
         }
+
       }
       else
       {
         $this->session->set_usermsg(9, 'Sorry, only invited people can participate.');
         redirect('users/login');
+        return;
       }
+
     }
     else
     {
       $this->session->set_usermsg(4, 'This contest does not exist.');
       redirect('home');
+      return;
     }
+
   }
 
   /**
@@ -231,21 +236,32 @@ class Hotornot extends CI_Controller
         }
         // Forward to the next page
         if( $this->input->post('next_id') )
+        {
           redirect( hot_or_not_share($this->project, $code) . $this->input->post('next_id') );
+          return;
+        }
         else
+        {
           redirect( hot_or_not_share($this->project, $code) . 'done/' );
+          return;
+        }
+
       }
       else
       {
         $this->session->set_usermsg(9, 'Sorry, only invited people can participate.');
         redirect('users/login');
+        return;
       }
+
     }
     else
     {
       $this->session->set_usermsg(4, 'This contest does not exist.');
       redirect('home');
+      return;
     }
+
   }
 
   /**
@@ -280,13 +296,17 @@ class Hotornot extends CI_Controller
       {
         $this->session->set_usermsg(9, 'Sorry, only invited people can participate.');
         redirect('users/login');
+        return;
       }
+
     }
     else
     {
       $this->session->set_usermsg(4, 'This contest does not exist.');
       redirect('home');
+      return;
     }
+
   }
 
   /**
@@ -383,13 +403,17 @@ class Hotornot extends CI_Controller
       {
         $this->session->set_usermsg(9, 'Sorry, only invited people can participate.');
         redirect('users/login');
+        return;
       }
+
     }
     else
     {
       $this->session->set_usermsg(4, 'This contest does not exist.');
       redirect('home');
+      return;
     }
+
   }
 
   /**
@@ -442,7 +466,7 @@ class Hotornot extends CI_Controller
       $data['response'] = true;
       $data['hot_or_not_code'] = $this->project->code;
       $data['link'] = hot_or_not_share($this->project, $this->project->code);
-      
+
 
       // They clearly have seen the unlock message!
       if( $this->auth_user->mustSee('hot_or_not_unlocked') && !$this->auth_user->isHacked() )
@@ -464,8 +488,7 @@ class Hotornot extends CI_Controller
       $data['response'] = false;
     }
 
-    $view_data['data'] = json_encode($data);
-    $this->load->view('ajax-response', $view_data);
+    view_json_response($data);
   }
 
   /**
@@ -521,12 +544,17 @@ class Hotornot extends CI_Controller
       {
         $this->session->set_usermsg(9, 'Sorry, only invited people can participate.');
         redirect('users/login');
+        return;
       }
+
     }
     else
     {
       $this->session->set_usermsg(4, 'This contest does not exist.');
       redirect('home');
+      return;
     }
+
   }
+
 }

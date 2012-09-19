@@ -1,4 +1,4 @@
-<?php
+<?php if (!defined('BASEPATH')) exit('No direct script access allowed');
 /**
  * the Files controller
  *
@@ -55,6 +55,7 @@ class Files extends CI_Controller
         );
     }
 
-    $this->load->view('ajax-response', array('data' => json_encode($ret)));
+    view_json_response($ret);
   }
+
 }
