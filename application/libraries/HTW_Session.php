@@ -37,6 +37,7 @@ class HTW_Session extends CI_Session
     if (!isset($this->userdata['original_session_id']))
     {
       $this->userdata['original_session_id'] = $this->userdata['session_id'];
+      $this->sess_write();
     }
 
   }
