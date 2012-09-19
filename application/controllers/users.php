@@ -3176,7 +3176,7 @@ class Users extends CI_Controller {
     }
 
     // return json and redirect via js
-    view_json_response($data);
+    view_json_response($ret);
   }
 
 }
