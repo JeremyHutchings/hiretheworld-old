@@ -203,7 +203,7 @@ function get_assets($path)
     case 'projects/startNewContest':
       $assets['style_version'] = 2;
       $assets['style_sheets'] = array('htw-forms.less', 'designtourney/start-design-contest.less');
-      $assets['scripts'] = array('bootstrap/bootstrap.min.js');
+      $assets['scripts'] = array('bootstrap/bootstrap.min.js', 'designtourney/projects/start-new-contest.js');
       break;
     }
   }

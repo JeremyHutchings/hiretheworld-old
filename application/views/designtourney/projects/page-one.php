@@ -40,47 +40,60 @@
           <div class="row">
             <form class="first span10" id="start-a-contest-form">
               <?= form_label('Name your '.$project_type_name.' Design Contest', 'name') ?>
-              <?= form_input( array('name'=>'name', 'id'=>'name', 'class'=>'input-xxlarge', 'placeholder'=>'My Logo Design Project') ) ?>
+              <?= form_input( array('name'=>'name', 'id'=>'name', 'class'=>'input-xxlarge session', 'placeholder'=>'My Logo Design Project', 'value'=>$project->name) ) ?>
               <label class="checkbox">
                 Make this project completely private
-                <?= form_checkbox( array('name'=>'private', 'id'=>'private') ) ?>
+                <?= form_checkbox( array('name'=>'private', 'id'=>'private', 'class'=>'session', 'checked'=>$project->has('see'), 'value'=>1) ) ?>
                 <img src="https://ddx0up2kmekjw.cloudfront.net/images/new-wrapper/lock.jpg" alt="Lock icon" />
               </label>
             </form>
           </div>
 
           <!-- Sign up -->
+          <? if( !$this->auth_user->loggedIn() ): ?>
             <hr />
-          <div class="row" id="signup">
-            <h3 class="text-center">
-              Sign up before you continue
-            </h3>
-            <div class="row tips">
-              <p class="span3 handwriting arrow-right slanted text-right visible-desktop">
-                We don't post to your account
-              </p>
-              <p class="span signup-options">
-                <a class="btn btn-large btn-fb fb-login" href="<?= site_url('users/fbLogin') ?>"><i class="icon-fb"></i> Sign Up with Facebook</a>
-                <br />
-                <small>Or <a href="#" id="signup-link">Sign up with your email address</a></small>
-              </p>
-              <p class="span3 handwriting slanted arrow-down visible-desktop">
-                Sign up to save your project
-              </p>
-            </div>
-          </div>
-
-          <!-- Log in box -->
-          <div class="row big-space">
-            <div class="span4" id="login-box">
-              <div class="well text-center">
-                <strong>
-                  Already have an account?
-                  <a href="#" class="login-link">Log In Now</a>
-                </strong>
+            <div class="row" id="signup">
+              <h3 class="text-center">
+                Sign up before you continue
+              </h3>
+              <div class="row tips">
+                <p class="span3 handwriting arrow-right slanted text-right visible-desktop">
+                  We don't post to your account
+                </p>
+                <p class="span signup-options">
+                  <a class="btn btn-large btn-fb fb-login" href="<?= site_url('users/fbLogin') ?>"><i class="icon-fb"></i> Sign Up with Facebook</a>
+                  <br />
+                  <small>Or <a href="#" id="signup-link">Sign up with your email address</a></small>
+                </p>
+                <p class="span3 handwriting slanted arrow-down visible-desktop">
+                  Sign up to save your project
+                </p>
+              </div>
+              <div class="row">
+                <form class="span4 offset4 big-space text-center hide" id="signup-form">
+                  <?= form_input( array('name'=>'first_name', 'id'=>'first_name', 'class'=>'input-large', 'placeholder'=>'First Name') ) ?>
+                  <br />
+                  <?= form_input( array('name'=>'last_name', 'id'=>'last_name', 'class'=>'input-large', 'placeholder'=>'Last Name') ) ?>
+                  <br />
+                  <?= form_input( array('name'=>'email_address', 'id'=>'email_address', 'class'=>'input-large', 'placeholder'=>'Email Address') ) ?>
+                  <br />
+                  <button type="submit" class="btn btn-success btn-xlarge">Sign Up &amp; Continue</button>
+                </form>
               </div>
             </div>
-          </div>
+
+            <!-- Log in box -->
+            <div class="row big-space">
+              <div class="span4" id="login-box">
+                <div class="well text-center">
+                  <strong>
+                    Already have an account?
+                    <a href="#" class="login-link">Log In Now</a>
+                  </strong>
+                </div>
+              </div>
+            </div>
+          <? endif ?>
         </div>
 
         <!-- Contact Us -->
