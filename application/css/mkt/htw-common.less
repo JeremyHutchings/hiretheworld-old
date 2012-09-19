@@ -219,7 +219,7 @@ h2 { font-size: @h2FontSize; }
     .border-radius(0 0 10px 10px);
   }
   small {
-    font-size: @baseFontSize - 3;
+    font-size: @baseFontSize - 3px;
   }
   &:hover, &.highlight {
     border-color: @htwBlue;
@@ -437,6 +437,23 @@ h2 { font-size: @h2FontSize; }
   }
 }
 
+.btn-fb {
+  .buttonBackground(darken(@blueLight, 40%), darken(@blueLight, 60%));
+  padding-left: 20px;
+  padding-right: 20px;
+   &.active,
+  &:active {
+    .buttonBackground(@btnInverseBackgroundHighlight, @btnInverseBackground);
+  }
+}
+
+.icon-fb {
+  background: url('https://ddx0up2kmekjw.cloudfront.net/images/new-wrapper/fb-icon.png') no-repeat;
+  height: 28px;
+  vertical-align: middle;
+  margin-right: 10px;
+}
+
 .btn-link,
 .btn-link:active {
   background-color: transparent;
@@ -469,6 +486,9 @@ h2 { font-size: @h2FontSize; }
 }
 .text-left {
   text-align: left;
+}
+.text-center {
+  text-align: center;
 }
 
 .page-header {

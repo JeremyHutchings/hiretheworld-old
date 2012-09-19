@@ -40,7 +40,7 @@
         </div>
 
         <!-- Contact Us -->
-        <div class="row" id="contact-us">
+        <div class="row tips" id="contact-us">
           <p class="span2 offset3 handwriting slanted arrow-right">
                 Got questions?
           <p class="phone-number span2">

@@ -2576,10 +2576,26 @@ class Projects extends CI_Controller {
   /**
   * Function for starting a new design contest
   */
-  public function startNewContest()
+  public function startNewContest( $project_type_name = null )
   {
+    // If we have a project_type_name, then we are
+    // looking at the form for a specific design
+    // contest. Otherwise, show the first step for
+    // choosing the type of contest
+    if( !empty($project_type_name) )
+    {
+      $this->load->model('projecttype', 'pt');
+      $this->pt->read( array('url_name'=>$project_type_name) );
+      if( $this->pt->exists() )
+      {
+        $data['project_type_name'] = $this->pt->name;
+        $data['view'] = 'projects/page-one';
+      }
+    }
+
     $data['assets'] = get_assets('projects/startNewContest');
-    $data['view'] = 'projects/start-new-contest';
+    if( empty($data['view']) )
+      $data['view'] = 'projects/start-new-contest';
     $data['page_description'] = 'Start a new design contest';
     $data['page_title'] = 'Start a new design contest';
     $this->load->view('includes/main', $data);

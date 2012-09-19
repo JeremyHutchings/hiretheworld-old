@@ -1,0 +1,15 @@
+ALTER TABLE `dt_project_types`     ADD COLUMN `url_name` VARCHAR(15) NOT NULL AFTER `name`;
+UPDATE `htw`.`dt_project_types` SET `url_name`='logo' WHERE `id`='1';
+UPDATE `htw`.`dt_project_types` SET `url_name`='custom' WHERE `id`='35';
+UPDATE `htw`.`dt_project_types` SET `url_name`='button-icon' WHERE `id`='7';
+UPDATE `htw`.`dt_project_types` SET `url_name`='banner' WHERE `id`='9';
+UPDATE `htw`.`dt_project_types` SET `url_name`='twitter' WHERE `id`='11';
+UPDATE `htw`.`dt_project_types` SET `url_name`='business-card' WHERE `id`='13';
+UPDATE `htw`.`dt_project_types` SET `url_name`='book-cover' WHERE `id`='15';
+UPDATE `htw`.`dt_project_types` SET `url_name`='brochure' WHERE `id`='17';
+UPDATE `htw`.`dt_project_types` SET `url_name`='packaging' WHERE `id`='18';
+UPDATE `htw`.`dt_project_types` SET `url_name`='company-naming' WHERE `id`='29';
+UPDATE `htw`.`dt_project_types` SET `url_name`='product-naming' WHERE `id`='30';
+UPDATE `htw`.`dt_project_types` SET `url_name`='tagline' WHERE `id`='32';
+UPDATE `htw`.`dt_project_types` SET `url_name`='website' WHERE `id`='33';
+UPDATE `htw`.`dt_project_types` SET `url_name`='clothing' WHERE `id`='34';

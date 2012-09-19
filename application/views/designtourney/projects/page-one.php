@@ -1,0 +1,97 @@
+<div id="start-new-contest">
+  <div class="container">
+    <!--- Page Header Starts -->
+    <div class="page-header">
+      <div class="row">
+        <h1 class="span10">Post Your <?= $project_type_name ?> Design Contest</h1>
+        <div class="span2 text-right guarantee-badge">
+          <img src="https://ddx0up2kmekjw.cloudfront.net/images/new-wrapper/money-back.png" alt="100% Money Back Guarantee" />
+        </div>
+
+      </div>
+    </div>
+
+    <!-- Progress Steps Start -->
+    <div class="row" id="steps">
+      <div class="active span">
+        <span class="step first">1</span>
+        What Do You Want?
+      </div>
+      <div class="inactive span">
+        <span class="step">2</span>
+        Design Brief
+      </div>
+      <div class="inactive span">
+        <span class="step">3</span>
+        Review &amp; Finalize
+      </div>
+    </div>
+
+    <div class="row" id="project-brief-step-one">
+      <div class="span12">
+        <div class="well well-white">
+          <div class="row">
+            <p class="span5 first return">
+              <a href="<?= site_url('start-a-design-contest') ?>">Want to change the project type?</a>
+            </p>
+          </div>
+
+          <!-- Project name -->
+          <div class="row">
+            <form class="first span10" id="start-a-contest-form">
+              <?= form_label('Name your '.$project_type_name.' Design Contest', 'name') ?>
+              <?= form_input( array('name'=>'name', 'id'=>'name', 'class'=>'input-xxlarge', 'placeholder'=>'My Logo Design Project') ) ?>
+              <label class="checkbox">
+                Make this project completely private
+                <?= form_checkbox( array('name'=>'private', 'id'=>'private') ) ?>
+                <img src="https://ddx0up2kmekjw.cloudfront.net/images/new-wrapper/lock.jpg" alt="Lock icon" />
+              </label>
+            </form>
+          </div>
+
+          <!-- Sign up -->
+          <div class="row">
+            <div class="span12">
+              <h3 class="text-center">
+                Sign up before you continue
+
+              </h3>
+              <div class="row tips" id="signup">
+                <p class="span3 handwriting arrow-right slanted text-right">
+                  We don't post to your account
+                </p>
+                <p class="span3 signup-options">
+                  <a class="btn btn-large btn-fb fb-login" href="<?= site_url('users/fbLogin') ?>"><i class="icon-fb"></i> Sign Up with Facebook</a>
+                  <br />
+                  <small>Or <a href="#" id="signup-link">Sign up with your email address</a></small>
+                </p>
+                <p class="span3 handwriting slanted arrow-down">
+                  Sign up to save your project
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Contact Us -->
+        <div class="row tips" id="contact-us">
+          <p class="span2 offset3 handwriting slanted arrow-right">
+                Got questions?
+          <p class="phone-number span2">
+            1 888 771 9675
+            <br />
+            <small>9am to 5pm PST</small>
+          </p>
+          <p class="span2 handwriting arrow-left visible-desktop">
+            Need help?
+            <br />
+            We're friendly!
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Just some space at the bottom -->
+    <div class="span big-space"></div>
+  </div>
+</div>
