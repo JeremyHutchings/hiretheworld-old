@@ -141,5 +141,20 @@
       <h5><a href="http://hiretheworld.zendesk.com/">Help</a></h5>
     </div>
   </div>
+  <? if( $this->auth_user->isProvider() ): ?>
+    <div class="section">
+      <script type="text/javascript"><!--
+        google_ad_client = "ca-pub-5330947803619882";
+        /* Dashboard test left side */
+        google_ad_slot = "8228367673";
+        google_ad_width = 180;
+        google_ad_height = 90;
+      //-->
+      </script>
+      <script type="text/javascript"
+        src="http://pagead2.googlesyndication.com/pagead/show_ads.js">
+      </script>
+    </div>
+  <? endif ?>
 
 </div>

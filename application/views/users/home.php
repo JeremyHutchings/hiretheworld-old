@@ -689,15 +689,30 @@
 
   </div>
 
-  <? if( (count($pr_contests) > 0 or count($pr_jobs) > 0 or count($pr_applications) > 0 or $this->auth_user->hasRole('provider')) ): ?>
-
-  <div class="span-5 last widgets">
-    <? $this->load->view('announcements/announcement-widget') ?>
-    <? if( $this->auth_user->isProvider() && empty($this->auth_user->vo_last_update) ): ?>
-      <div class="span-5 last virtual-office">
-        Download the HiretheWorld<br/><a href="<?=site_url('tools') ?>">Virtual Design Studio</a> application
-      </div>
-    <? endif ?>
-  </div>
+  <? if( $this->auth_user->isProvider() ): ?>
+    <div class="span-5 last widgets">
+      <script type="text/javascript"><!--
+        google_ad_client = "ca-pub-5330947803619882";
+        /* Dashboard test ad */
+        google_ad_slot = "8606557031";
+        google_ad_width = 200;
+        google_ad_height = 200;
+        //-->
+      </script>
+      <script type="text/javascript"
+        src="http://pagead2.googlesyndication.com/pagead/show_ads.js">
+      </script>
+      <script type="text/javascript"><!--
+        google_ad_client = "ca-pub-5330947803619882";
+        /* Dashboard test 2 */
+        google_ad_slot = "6620612685";
+        google_ad_width = 200;
+        google_ad_height = 200;
+        //-->
+      </script>
+      <script type="text/javascript"
+        src="http://pagead2.googlesyndication.com/pagead/show_ads.js">
+      </script>
+    </div>
   <? endif ?>
 </div>
