@@ -491,9 +491,21 @@ class BaseModel extends CI_Model
         {
           $val = (is_object($cur)) ? $cur->getPK() : $cur;
 
-          // numeric array indices need to be handled explicitly because
+          // Old condition was (isset($val) && ($val != '')) to pass, or
+          // ((!isset($val)) || ($val == '')) to skip to the next
+          // iteration of the loop - which is different from the parent
+          // level's elseif which compares null and strict equality to
+          // the empty string.  Switch to that check for consistency and
+          // because (0 != '') evaluates to false even though 0 should
+          // be a valid value to query on.
+          if (is_null($condition) || ($condition === ''))
+          {
+            continue;
+          }
+
+          // Numeric array indices need to be handled explicitly because
           // they will conflict with the following switch statement
-          // (because e.g. 0 == 'min' is true)
+          // (because e.g. 0 == 'min' is true).
           if (is_numeric($filterKey))
           {
             $where_in[$field][] = $val;
