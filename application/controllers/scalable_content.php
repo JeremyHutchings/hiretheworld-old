@@ -183,11 +183,13 @@ class Scalable_content extends CI_Controller {
   */
   public function createPage($type = 'keyword', $name = null)
   {
-    if($type == null) {
+    if($type == null)
+    {
       redirect('skills');
       return;
     }
-    if($name == null) {
+    if($name == null)
+    {
       redirect('skills');
       return;
     }
@@ -209,14 +211,21 @@ class Scalable_content extends CI_Controller {
       $niche_category =  $this->category->read($keyword->category_id);
     }
 
-    if(empty($keyword)) {
+    if(empty($keyword))
+    {
       redirect('skills');
       return;
-    } else {
+    }
+    else
+    {
       $id = $keyword->id;
       //send all non design skill pages to a 404
       if($type === 'skill' && !empty($keyword->category_id) && $keyword->category_id != 25)
+      {
         show_404();
+        return;
+      }
+
     }
 
     $jobWhere = 'status NOT IN (1,3) AND deleted = 0 AND private = 0 AND fr_jobs.id NOT IN(SELECT source_id FROM projects_features WHERE site = 3 AND feature_id = 18) AND fr_jobs.category_id = 25';
@@ -463,8 +472,8 @@ class Scalable_content extends CI_Controller {
       $data['success'] = false;
       $data['error'] = 'Niche url already exists!';
     }
-    $data['data'] = json_encode( $data );
-    $this->load->view('ajax-response', $data);
+
+    view_json_response($data);
   }
+
 }
-?>

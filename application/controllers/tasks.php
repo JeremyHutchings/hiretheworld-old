@@ -16,8 +16,28 @@ class Tasks extends CI_Controller {
     $this->load->helper('script_auth');
     script_auth();
 
+    // disable session batch write because we make echo a lot in this
+    // controller, this controller isn't meant for normal users
+    $ci->session->batch_write = false;
+
     // bump memory limit for the entire controller
     ini_set('memory_limit', '512M');
+  }
+
+  /**
+   * session garbage collection
+   *
+   * Pass $full_scan into sess_gc.  If $full_scan is true, or if it is
+   * the verification value, sess_gc will do a full scan across the
+   * session table to determine which rows to delete.
+   *
+   * @param bool
+   */
+  function sessionGC($full_scan = false, $verification = null)
+  {
+    // call manual session garbage collection because it won't be done
+    // automatically any more
+    $this->session->sess_gc($full_scan);
   }
 
   function sendEmails($verification = null)
@@ -600,14 +620,13 @@ class Tasks extends CI_Controller {
 
 
     if(!write_file($sitemapindex_location.'sitemap.xml', xml_print($sitemapxml, true)))
-     echo 'COULD NOT WRITE XML SITEMAP!'.$newLine;
+      echo 'COULD NOT WRITE XML SITEMAP!'.$newLine;
     else
-     echo 'XML Sitemap Written!'.$newLine;
+      echo 'XML Sitemap Written!'.$newLine;
 
     echo 'Finished Generating XML Sitemap'.$newLine;
 
     echo 'Exiting'.$newLine;
-    exit();
   }
 
   // Creates cropped images from winning design contest entries to display on the front page

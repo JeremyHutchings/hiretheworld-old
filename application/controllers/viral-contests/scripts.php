@@ -7,11 +7,11 @@
  */
 class Scripts extends CI_Controller
 {
-	function __construct()
-	{
-		parent::__construct();
+  function __construct()
+  {
+    parent::__construct();
     $this->config->setSite('viral_contests');
-	}
+  }
 
   function getYoutubeCreds()
   {
@@ -51,4 +51,5 @@ class Scripts extends CI_Controller
     var_dump($this->contest);
     echo '</pre>';
   }
+
 }

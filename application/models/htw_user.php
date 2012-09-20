@@ -5987,4 +5987,5 @@ class HTW_User extends BaseModel
     $project_id = $project->project_get_project_id();
     $ci->db->delete('projects_watchers', array('system_project_id'=>$project_id, 'user_id'=>$this->id));
   }
+
 }

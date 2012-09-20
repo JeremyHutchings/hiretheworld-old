@@ -58,8 +58,7 @@ class Ajax extends CI_Controller {
       $data->sessionID = $this->session->userdata('session_id');
     }
 
-    // simple enough not to load a view
-    echo json_encode($data);
+    view_json_response($data);
   }
 
   function withdrawalFee($method_id = null)
@@ -86,21 +85,23 @@ class Ajax extends CI_Controller {
         $this->withdrawalMethod->load($withdrawalMethod);
         $withdrawalMethod->credentials = $this->withdrawalMethod->credentials();
       }
-      $data['data'] = json_encode($result);
+      $data = $result;
     }
     else
-      $data['data'] = json_encode(false);
-    $this->load->view('ajax-response', $data);
+      $data = false;
+
+    view_json_response($data);
   }
 
   function provinces($country_code)
   {
     $this->load->model('province', 'province', true);
     if( is_numeric( $country_code ) )
-      $data['data'] = json_encode( $this->province->getByCountryId($country_code) );
+      $data = $this->province->getByCountryId($country_code);
     else
-      $data['data'] = json_encode( $this->province->getByCountryCode($country_code) );
-    $this->load->view('ajax-response', $data);
+      $data = $this->province->getByCountryCode($country_code);
+
+    view_json_response($data);
   }
 
   function featuredEntries($start, $end, $ajax = true)
@@ -122,9 +123,10 @@ class Ajax extends CI_Controller {
         $featured_entry->project_name = $this->entry->project()->name;
         array_push($featured_entries, $featured_entry);
       }
-      $data['data'] = json_encode($featured_entries);
-      $this->load->view('ajax-response', $data);
+
+      view_json_response($featured_entries);
     }
+
   }
 
   function mailChimpSubscribe()
@@ -144,13 +146,12 @@ class Ajax extends CI_Controller {
       $data['response'] = 0;
     }
 
-    $data['data'] = json_encode($data);
 
     $this->output->set_header('Access-Control-Allow-Origin: *');
     $this->output->set_header('Access-Control-Allow-Methods: POST');
     $this->output->set_header('Access-Control-Allow-Headers: X-Requested-With');
 
-    $this->load->view('ajax-response', $data);
+    view_json_response($data);
   }
 
   /**
@@ -209,8 +210,8 @@ class Ajax extends CI_Controller {
 
     $data['response'] = $this->auth_user->exists();
     $data['email'] = $this->auth_user->email_address;
-    $data['data'] = json_encode( $data, JSON_HEX_TAG|JSON_HEX_AMP|JSON_HEX_QUOT );
-    $this->load->view('ajax-response', $data);
+
+    view_json_response($data, JSON_HEX_TAG|JSON_HEX_AMP|JSON_HEX_QUOT);
   }
 
   public function autoRegister()
@@ -252,9 +253,8 @@ class Ajax extends CI_Controller {
 
     $data['response'] = true;
     $data['paypal_form'] = $this->paypal_lib->paypal_form();
-    $data['data'] = json_encode( $data );
-    $this->load->view('ajax-response', $data);
 
+    view_json_response($data);
   }
 
   public function form()
@@ -276,8 +276,8 @@ class Ajax extends CI_Controller {
       $this->file->delete();
       $data['response'] = true;
     }
-    $data['data'] = json_encode($data);
-    $this->load->view('ajax-response', $data);
+
+    view_json_response($data);
   }
 
   // Returns the country code for a country and feeds it to javascript
@@ -286,8 +286,8 @@ class Ajax extends CI_Controller {
     $this->load->model('country');
     $this->country->readByCode($code);
     $this->country->country_code = preg_replace( "/[^\d-]/", "", $this->country->country_code );
-    $data['data'] = json_encode($this->country);
-    $this->load->view('ajax-response', $data);
+
+    view_json_response($this->country);
   }
 
 /* DO NOT REFORMAT text output of this function
@@ -295,14 +295,15 @@ refer to: http://vanillaforums.org/page/ProxyConnect_SSO */
   public function vanillaSSO()
   {
     if( $this->auth_user->loggedIn() ) {
-    $data['data'] = 'UniqueID='.$this->auth_user->id.'
+    $data = 'UniqueID='.$this->auth_user->id.'
 Name='.$this->auth_user->user_name.'
 Email='.$this->auth_user->email_address;
     }
     else {
-      $data['data'] = '';
+      $data = '';
     }
-    $this->load->view('ajax-response', $data);
+
+    view_raw_response($data);
   }
 
   /**
@@ -318,7 +319,8 @@ Email='.$this->auth_user->email_address;
   public function get_link($folder, $file)
   {
     $this->load->helper('s3_auth');
-    echo get_link($this->config->item('container_bucket'), $folder.'/'.$file);
+    $data = get_link($this->config->item('container_bucket'), $folder.'/'.$file);
+    view_raw_response($data);
   }
 
   public function saveHeardAboutUs()
@@ -344,8 +346,8 @@ Email='.$this->auth_user->email_address;
 
     $this->auth_user->activate(implode('.', array(md5($this->auth_user->user_name), $this->auth_user->id)));
     $data['success'] = true;
-    $data['data'] = json_encode($data);
-    $this->load->view('ajax-response', $data);
+
+    view_json_response($data);
   }
 
   // Returns a json object of current location
@@ -370,8 +372,8 @@ Email='.$this->auth_user->email_address;
       else
         $info['country_id'] = '';
     }
-    $data['data'] = json_encode( $info );
-    $this->load->view('ajax-response', $data );
+
+    view_json_response($info);
   }
 
   // Save a social click into the database
@@ -389,8 +391,8 @@ Email='.$this->auth_user->email_address;
     {
       $data['ret'] = false;
       $data['reason'] = 'Failed on getting page';
-      $data['data'] = json_encode($data);
-      $this->load->view('ajax-response', $data);
+
+      view_json_response($data);
     }
     if( ($receiver = socialclick::getReceiver( $url, $this->sc->page )) !== false )
     {
@@ -401,15 +403,15 @@ Email='.$this->auth_user->email_address;
     {
       $data['ret'] = false;
       $data['reason'] = 'Failed on getting receiver';
-      $data['data'] = json_encode($data);
-      $this->load->view('ajax-response', $data);
+
+      view_json_response($data);
     }
     $this->sc->ref = $this->session->userdata('social_ref');
     $this->sc->link = $url;
     $this->sc->created = dbtime();
     $this->sc->save();
-    $data['data'] = json_encode($data);
-    $this->load->view('ajax-response', $data);
+
+    view_json_response($data);
   }
 
   // Remove a social click from the database
@@ -426,8 +428,8 @@ Email='.$this->auth_user->email_address;
     {
       $data['ret'] = false;
       $data['reason'] = 'Failed on getting receiver';
-      $data['data'] = json_encode($data);
-      $this->load->view('ajax-response', $data);
+
+      view_json_response($data);
     }
     if( ($receiver = socialclick::getReceiver( $url, $page->id )) !== false )
       $conds['receiver_id'] = $receiver->id;
@@ -435,16 +437,17 @@ Email='.$this->auth_user->email_address;
     {
       $data['ret'] = false;
       $data['reason'] = 'Failed on getting receiver';
-      $data['data'] = json_encode($data);
-      $this->load->view('ajax-response', $data);
+
+      view_json_response($data);
     }
+
     $conds['link'] = $url;
     $conds['deleted'] = '0';
     $this->sc->readFirstRow( $conds, true );
     if( $this->sc->exists() )
       $this->sc->delete();
-    $data['data'] = json_encode($data);
-    $this->load->view('ajax-response', $data);
+
+    view_json_response($data);
   }
 
   // Estimate the tax that will be charged based on the entered address
@@ -502,8 +505,7 @@ Email='.$this->auth_user->email_address;
       $data['success'] = true;
     }
 
-    $data['data'] = json_encode($data);
-    $this->load->view('ajax-response', $data);
+    view_json_response($data);
   }
 
   // Deletes the specified cookie
@@ -576,8 +578,7 @@ Email='.$this->auth_user->email_address;
   public function designCount()
   {
     $data['count'] = $this->db->select('count(*) AS count', false)->get('dt_entries')->row()->count;
-    $data['data'] = json_encode($data);
-    $this->load->view('ajax-response', $data);
+    view_json_response($data);
   }
 
   /**
@@ -607,15 +608,19 @@ Email='.$this->auth_user->email_address;
       if($this->htw_user->owns($project))
       {
         redirect(site_url('freelance/jobs/applicants/'.$project->id));
+        return;
       }
       else
       {
         redirect(site_url('freelance/applications/view/'.$project->id));
+        return;
       }
+
     }
     elseif($project instanceof Assignment)
     {
       redirect(site_url('freelance/assignments/discussion/'.$project->id));
+      return;
     }
     elseif($project instanceof Project || $project instanceof Entry)
     {
@@ -628,6 +633,7 @@ Email='.$this->auth_user->email_address;
       if($contest->status == Project::$_STATUS['Draft'] || $contest->status == Project::$_STATUS['Open'])
       {
         redirect(createProjectURL($contest));
+        return;
       }
 // we should handle this case too, but user_id currently is not authenticated
 //      elseif ($this->htw_user->owns($contest))
@@ -637,9 +643,11 @@ Email='.$this->auth_user->email_address;
       else
       {
         redirect('designtourney/projects/view/'.$contest->id);
+        return;
       }
 
     }
+
   }
 
   /**
@@ -654,11 +662,14 @@ Email='.$this->auth_user->email_address;
     if($this->htw_user->exists())
     {
       redirect($this->htw_user->avatar());
+      return;
     }
     else
     {
       redirect('http://www.gravatar.com/avatar/?f=y&d=mm');
+      return;
     }
+
   }
 
   /**
@@ -681,7 +692,7 @@ Email='.$this->auth_user->email_address;
       $data['html'] = '@'.$user;
     }
 
-    $this->load->view('ajax-response', array('data' => json_encode($data)));
+    view_json_response($data);
   }
 
   /**
@@ -712,7 +723,7 @@ Email='.$this->auth_user->email_address;
       }
     }
 
-    $this->load->view('ajax-response', array('data' => json_encode($data)));
+    view_json_response($data);
   }
 
   /**
@@ -777,7 +788,7 @@ Email='.$this->auth_user->email_address;
 
     }
 
-    $this->load->view('ajax-response', array('data' => json_encode($data)));
+    view_json_response($data);
   }
+
 }
-?>

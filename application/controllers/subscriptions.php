@@ -40,8 +40,7 @@ class Subscriptions extends CI_Controller
       $data['response'] = $this->Subscription->add($this->auth_user->id, $objectClass, $messageType, $objectKey);
     }
 
-    $data['data'] = json_encode( $data );
-    $this->load->view('ajax-response', $data);
+    view_json_response($data);
   }
 
   /**
@@ -71,8 +70,7 @@ class Subscriptions extends CI_Controller
       $data['response'] = $this->Subscription->remove($id, $this->auth_user->id);
     }
 
-    $data['data'] = json_encode( $data );
-    $this->load->view('ajax-response', $data);
+    view_json_response($data);
   }
 
   /**
@@ -93,8 +91,7 @@ class Subscriptions extends CI_Controller
 
     }
 
-    $data['data'] = json_encode( $data );
-    $this->load->view('ajax-response', $data);
+    view_json_response($data);
   }
 
 }
