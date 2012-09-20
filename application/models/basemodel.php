@@ -494,7 +494,7 @@ class BaseModel extends CI_Model
           // numeric array indices need to be handled explicitly because
           // they will conflict with the following switch statement
           // (because e.g. 0 == 'min' is true)
-          if (is_numeric($val))
+          if (is_numeric($filterKey))
           {
             $where_in[$field][] = $val;
             continue;
