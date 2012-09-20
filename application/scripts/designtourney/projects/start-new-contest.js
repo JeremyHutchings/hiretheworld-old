@@ -52,15 +52,14 @@ $(function() {
       var next_step = $(this).data('step');
       var url = '/designtourney/projects/saveNewBrief/';
       var project_data = new projectData();
-      console.log(project_data.name);
       $.ajax({
         type: 'POST',
         url: url,
         data: project_data,
         success: function(data) {
-          if( data.return_staus == true ) {
-            continue_url += data.project_id+'/'+next_step+'/';
-            window.location.href = next_step;
+          if( data.return_status == true ) {
+            continue_url += data.project_id+'/?step='+next_step;
+            window.location.href = continue_url;
           }
         },
         dataType: 'json'

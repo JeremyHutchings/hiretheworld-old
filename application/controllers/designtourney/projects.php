@@ -2691,6 +2691,8 @@ class Projects extends CI_Controller {
         $data['project_type_id'] = $this->pt->id;
         if( !$this->input->get('step') )
           $data['view'] = 'projects/page-one';
+        elseif( $this->input->get('step') == 2 )
+          $data['view'] = 'projects/page-two';
 
         // If there are information in the session for a design contest
         // and we have a logged in user, let's save those into the database
@@ -2743,6 +2745,7 @@ class Projects extends CI_Controller {
       $this->project->initializeProject($this->project->project_type_id, $this->project->budget_type_id);
     else
       $this->project->initializeProject( $this->input->post('project_type_id'), 6 );
+
     $this->project->load( $this->input->post() );
     if( empty($this->project->owner_id) )
       $this->project->owner_id = $this->auth_user->id;
@@ -2755,10 +2758,11 @@ class Projects extends CI_Controller {
 
     // is this a private contest? if so add the see feature
     if( $this->input->post('is_private') )
-      $this->project->saveFeatures( array($this->project->feature('see')->id) );
+      $this->project->saveFeatures( array($this->project->feature('see', true)->id) );
     $return = new stdClass();
     $return->return_status = true;
     $return->project_id = $this->project->id;
+    view_json_response($return);
   }
 
   /**

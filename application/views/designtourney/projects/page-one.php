@@ -99,7 +99,7 @@
           <? else: ?>
             <div class="row">
               <div class="pull-right">
-                <a href="<?= site_url('start-a-design-contest/'.$project_type_url_name) ?>?" data-step="2" class="btn btn-success btn-xlarge save-and-continue">Save and Continue</a>
+                <a href="<?= site_url('start-a-design-contest/'.$project_type_url_name) ?>" data-step="2" class="btn btn-success btn-xlarge save-and-continue">Save and Continue</a>
               </div>
             </div>
           <? endif ?>
