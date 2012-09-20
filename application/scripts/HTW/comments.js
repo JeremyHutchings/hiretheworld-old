@@ -26,6 +26,20 @@ $(function() {
 });
 
 /**
+ * set tinycon number
+ */
+var commentCountOffset = 0;
+$(function() {
+  commentCountOffset = $('.new-comment').length;
+});
+
+function updateCommentCount()
+{
+  // update tinycon
+  Tinycon.setBubble($('.new-comment').length - commentCountOffset);
+}
+
+/**
  * Handler for messages received from Openfire for our comment chatrooms.
  * Parses the XML response, generates the HTML for the new comment, and inserts the comment into the comment list
  *
@@ -66,9 +80,7 @@ function receiveMessageHandler(message)
     // If there is not body and no files, there is nothing to show the user
     if(($(message).find('body').text() == null || $(message).find('body').text() == '') && $(message).find("file").length == 0)
     {
-      // update tinycon
-      Tinycon.setBubble($('.new-comment').length);
-
+      updateCommentCount();
       return true;
     }
 
@@ -232,8 +244,7 @@ function receiveMessageHandler(message)
     // Do replacements on @username and #entry_id
     linkReplace(commentDiv);
 
-    // update tinycon
-    Tinycon.setBubble($('.new-comment').length);
+    updateCommentCount();
   }
   catch(e)
   {
@@ -686,6 +697,4 @@ $(function()
     XMPPDeleteComment(getRoomID(form), commentID);
   });
 
-  // update tinycon
-  Tinycon.setBubble($('.new-comment').length);
 });
