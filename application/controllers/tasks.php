@@ -518,11 +518,11 @@ class Tasks extends CI_Controller {
         xml_add_child($url, 'priority', $priority);
 
         echo 'Generating sitemap for Contest Entries'.$newLine;
-        $this->db->where(array('project_id' => $row->id, 'deleted' => 0, 'withdrawn' => 0, 'date >' => 0));
         $this->db->from('dt_entries');
         $this->db->join('users', 'dt_entries.designer_id = users.id');
-        $this->db->select('dt_entries.id, users.user_name, dt_entries.date');
-        $result2 = $this->db->get();
+        $this->db->where(array('project_id' => $row->id, 'deleted' => 0, 'withdrawn' => 0, 'date >' => 0));
+
+        $result2 = $this->db->select('dt_entries.id, users.user_name, dt_entries.date')->get();
         foreach ($result2->result() as $row2)
         {
           $url_entry = xml_add_child($urlset_entry, 'url');
@@ -627,7 +627,6 @@ class Tasks extends CI_Controller {
     echo 'Finished Generating XML Sitemap'.$newLine;
 
     echo 'Exiting'.$newLine;
-    exit();
   }
 
   // Creates cropped images from winning design contest entries to display on the front page
