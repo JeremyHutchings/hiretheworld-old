@@ -91,10 +91,20 @@
                 <div class="well text-center">
                   <strong>
                     Already have an account?
-                    <a href="#" class="login-link">Log In Now</a>
+                    <a href="#" id="login-link">Log In Now</a>
                   </strong>
                 </div>
               </div>
+            </div>
+            <div class="row">
+              <form class="span4 offset4 text-center hide" id="login-form" method="post" action="<?= site_url('users/processLogin') ?>">
+                <?= form_input( array('name'=>'user_name', 'id'=>'user_name', 'class'=>'input-large required', 'placeholder'=>'User Name or Email Address') ) ?>
+                <br />
+                <?= form_password( array('name'=>'password', 'id'=>'password', 'class'=>'input-large required email', 'placeholder'=>'Password') ) ?>
+                <br />
+                <?= form_hidden('return_url', current_url()) ?>
+                <button type="submit" class="btn btn-success btn-xlarge">Log In &amp; Continue</button>
+              </form>
             </div>
           <? else: ?>
             <div class="row">

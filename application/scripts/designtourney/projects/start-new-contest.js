@@ -6,6 +6,11 @@ $(function() {
     $('#signup-form').slideToggle('fast');
   });
 
+  // Toggle the HTW login form
+  $('#login-link').live('click', function(ev) {
+    ev.preventDefault();
+    $('#login-form').slideToggle('fast');
+  });
   // The session fields will save info to session on change
   $('.session').live('change', function(ev) {
     var url = '/designtourney/projects/saveToSession';

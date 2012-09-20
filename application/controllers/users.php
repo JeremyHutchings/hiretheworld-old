@@ -498,6 +498,12 @@ class Users extends CI_Controller {
           return;
         }
 
+        if( $this->input->post('return_url') )
+        {
+          redirect( $this->input->post('return_url') );
+          return;
+        }
+
         if ($login_action == 'vanilla')
         {
           redirect('forum');
@@ -518,9 +524,18 @@ class Users extends CI_Controller {
     }
     elseif($ajax != 'true')
     {
-      $this->session->set_usermsg(4, 'Invalid username or password');
-      redirect('users/login');
-      return;
+      if( $this->input->post('return_url') )
+      {
+        $this->session->set_usermsg(4, 'Invalid username or password');
+        redirect( $this->input->post('return_url') );
+        return;
+      }
+      else
+      {
+        $this->session->set_usermsg(4, 'Invalid username or password');
+        redirect('users/login');
+        return;
+      }
     }
     else
     {

@@ -2692,7 +2692,10 @@ class Projects extends CI_Controller {
         if( !$this->input->get('step') )
           $data['view'] = 'projects/page-one';
         elseif( $this->input->get('step') == 2 )
+        {
+          $data['industries'] = $this->db->where('niche_type', 1)->order_by('niche_name')->get('mkt_metadata_niches')->result();
           $data['view'] = 'projects/page-two';
+        }
 
         // If there are information in the session for a design contest
         // and we have a logged in user, let's save those into the database
@@ -2711,7 +2714,7 @@ class Projects extends CI_Controller {
             $this->project->saveFeatures( array($this->project->feature('see', true)->id) );
           }
           $this->session->unset_userdata('design-contest-info');
-          redirect('start-a-design-contest/'.$project_type_url_name.'/'.$this->project->id.'/?step=2');
+          redirect('start-a-design-contest/'.$this->pt->url_name.'/'.$this->project->id.'/?step=2');
           return;
         }
         else
