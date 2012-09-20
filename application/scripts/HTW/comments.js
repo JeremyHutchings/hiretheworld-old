@@ -66,6 +66,9 @@ function receiveMessageHandler(message)
     // If there is not body and no files, there is nothing to show the user
     if(($(message).find('body').text() == null || $(message).find('body').text() == '') && $(message).find("file").length == 0)
     {
+      // update tinycon
+      Tinycon.setBubble($('.new-comment').length);
+
       return true;
     }
 
@@ -228,6 +231,9 @@ function receiveMessageHandler(message)
 
     // Do replacements on @username and #entry_id
     linkReplace(commentDiv);
+
+    // update tinycon
+    Tinycon.setBubble($('.new-comment').length);
   }
   catch(e)
   {
@@ -679,4 +685,7 @@ $(function()
     var form = $(this).parents('.comments').siblings('form.message-box');
     XMPPDeleteComment(getRoomID(form), commentID);
   });
+
+  // update tinycon
+  Tinycon.setBubble($('.new-comment').length);
 });
