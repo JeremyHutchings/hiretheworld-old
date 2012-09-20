@@ -2695,6 +2695,7 @@ class Projects extends CI_Controller {
         {
           $data['industries'] = $this->db->where('niche_type', 1)->order_by('niche_name')->get('mkt_metadata_niches')->result();
           $data['sliderQuestions'] = $this->project->questions( false, 'slider' );
+          $data['logo_styles'] = $this->getStyles();
           $data['view'] = 'projects/page-two';
         }
 
@@ -2778,6 +2779,9 @@ class Projects extends CI_Controller {
         $this->project->saveAnswer( $question->id, $answer );
       }
     }
+
+    // Save the stylels
+    $this->project->saveStyles( $this->input->post('style_id') );
 
     // Save the industries
     if( $this->input->post('industries') )

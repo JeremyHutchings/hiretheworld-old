@@ -108,7 +108,7 @@ $(function() {
 function projectData()
 {
   var obj = this;
-
+  var checked_styles = new Array();
   obj.project_type_id = $('input[name="project_type_id"]').val();
 
   if( $('input[name="project_id"][type="hidden"]').length ) {
@@ -123,6 +123,13 @@ function projectData()
   if( $('#industries').length ) {
     obj.industries = $('#industries').val();
   }
+
+  $('input[name="style_id[]"]:checked').each( function(index, element) {
+    checked_styles.push($(element).val());
+  });
+
+  if( checked_styles.length )
+    this.style_id = checked_styles;
 
   $('input[name^="question_"], textarea[name^="question_"]').each( function(index, element) {
     var name = $(element).attr('name');

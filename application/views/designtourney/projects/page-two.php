@@ -63,10 +63,10 @@
 
               <?= form_label('What values should you '.$project_type_name.' communicate?', 'slider_questions') ?>
               <? foreach( $sliderQuestions as $slider ): $label = explode ( ', ', $slider->question_text ); ?>
-              <?
-                $slider_val = $project->getAnswer($slider->id);
-                if ( empty($slider_val) ) $slider_val = 50;
-              ?>
+                <?
+                  $slider_val = $project->getAnswer($slider->id);
+                  if ( empty($slider_val) ) $slider_val = 50;
+                ?>
 
                 <div class="row">
                   <div class="span1"><?=$label[0]?></div>
@@ -76,66 +76,53 @@
                   <div class="span1"><?=$label[1]?></div>
                 </div>
                 <input type="hidden" name="question_<?= $slider->id ?>" value="<?= $slider_val ?>">
-            <? endforeach ?>
+              <? endforeach ?>
+
+              <?= form_label('What style(s) of logo would you like?') ?>
+              <? for( $i = 0; $i < count($logo_styles); $i++ ): $style = $logo_styles[$i]; ?>
+                <? if( $i%2 == 0 ): ?>
+                  <div class="row">
+                <? endif ?>
+                <div class="span5">
+                  <label>
+                    <?= form_checkbox(array('name'=>'style_id[]', 'id'=>'style_id_'.$style->id, 'value'=>$style->id, 'checked'=>$project->hasStyle( $style ))); ?>
+                    <?= $style->name ?>
+                    <br />
+                    <small><?= $style->description ?></small>
+                    <br />
+                    <img src="<?= site_url('application/images/projects/'. $style->image_name) ?>"/>
+                  </label>
+                </div>
+                <? if( $i%2 == 1 ): ?>
+                  </div>
+                <? endif ?>
+              <? endfor ?>
+              <?= form_label('What does your organization or brand do', 'question_38') ?>
+              <span class="help-block">Help text for this goes here</span>
+              <?= form_textarea( array('name'=>'question_38', 'id'=>'question_38', 'class'=>'input-xxlarge session required', 'value'=>$project->getAnswer(38)) ) ?>
+
+              <?= form_label('What does your organization or brand do', 'question_38') ?>
+              <span class="help-block">Help text for this goes here</span>
+              <?= form_textarea( array('name'=>'question_38', 'id'=>'question_38', 'class'=>'input-xxlarge session required', 'value'=>$project->getAnswer(38)) ) ?>
+
+              <?= form_label('What does your organization or brand do', 'question_38') ?>
+              <span class="help-block">Help text for this goes here</span>
+              <?= form_textarea( array('name'=>'question_38', 'id'=>'question_38', 'class'=>'input-xxlarge session required', 'value'=>$project->getAnswer(38)) ) ?>
+
+              <?= form_label('What does your organization or brand do', 'question_38') ?>
+              <span class="help-block">Help text for this goes here</span>
+              <?= form_textarea( array('name'=>'question_38', 'id'=>'question_38', 'class'=>'input-xxlarge session required', 'value'=>$project->getAnswer(38)) ) ?>
 
               <?= form_hidden('project_type_id', $project_type_id) ?>
               <?= form_hidden('project_id', $project->id) ?>
             </form>
           </div>
 
-          <!-- Sign up -->
-          <? if( !$this->auth_user->loggedIn() ): ?>
-            <hr />
-            <div class="row" id="signup">
-              <h3 class="text-center">
-                Sign up before you continue
-              </h3>
-              <div class="row tips">
-                <p class="span3 handwriting arrow-right slanted text-right visible-desktop">
-                  We don't post to your account
-                </p>
-                <p class="span signup-options">
-                  <a class="btn btn-large btn-fb fb-login" href="<?= site_url('users/fbLogin') ?>"><i class="icon-fb"></i> Sign Up with Facebook</a>
-                  <br />
-                  <small>Or <a href="#" id="signup-link">Sign up with your email address</a></small>
-                </p>
-                <p class="span3 handwriting slanted arrow-down visible-desktop">
-                  Sign up to save your project
-                </p>
-              </div>
-              <div class="row">
-                <form class="span4 offset4 big-space text-center hide" id="signup-form" method="post" action="<?= site_url('users/add') ?>">
-                  <?= form_input( array('name'=>'first_name', 'id'=>'first_name', 'class'=>'input-large required', 'placeholder'=>'First Name') ) ?>
-                  <br />
-                  <?= form_input( array('name'=>'last_name', 'id'=>'last_name', 'class'=>'input-large required', 'placeholder'=>'Last Name') ) ?>
-                  <br />
-                  <?= form_input( array('name'=>'email_address', 'id'=>'email_address', 'class'=>'input-large required email', 'placeholder'=>'Email Address') ) ?>
-                  <br />
-                  <?= form_hidden('user_type_id', htw_user::$_USER_TYPES['Client']) ?>
-                  <?= form_hidden('return_url', current_url()) ?>
-                  <button type="submit" class="btn btn-success btn-xlarge">Sign Up &amp; Continue</button>
-                </form>
-              </div>
+          <div class="row">
+            <div class="pull-right">
+              <a href="<?= site_url('start-a-design-contest/'.$project_type_url_name) ?>" data-step="2" class="btn btn-success btn-xlarge save-and-continue">Save and Continue</a>
             </div>
-
-            <!-- Log in box -->
-            <div class="row big-space">
-              <div class="span4" id="login-box">
-                <div class="well text-center">
-                  <strong>
-                    Already have an account?
-                    <a href="#" class="login-link">Log In Now</a>
-                  </strong>
-                </div>
-              </div>
-            </div>
-          <? else: ?>
-            <div class="row">
-              <div class="pull-right">
-                <a href="<?= site_url('start-a-design-contest/'.$project_type_url_name) ?>" data-step="2" class="btn btn-success btn-xlarge save-and-continue">Save and Continue</a>
-              </div>
-            </div>
-          <? endif ?>
+          </div>
         </div>
 
         <!-- Contact Us -->
