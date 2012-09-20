@@ -28,15 +28,26 @@ $(function() {
 /**
  * set tinycon number
  */
-var commentCountOffset = 0;
 $(function() {
-  commentCountOffset = $('.new-comment').length;
+  // clear on focus or click
+  $(window).focus(function() {
+    markCommentsRead();
+  }).click(function() {
+    markCommentsRead();
+  });
 });
+
+function markCommentsRead()
+{
+  // mark comments read so that we don't count them again
+  $('.new-comment').addClass('read-comment');
+  updateCommentCount();
+}
 
 function updateCommentCount()
 {
   // update tinycon
-  Tinycon.setBubble($('.new-comment').length - commentCountOffset);
+  Tinycon.setBubble($('.new-comment').not('.read-comment').length - $('.new-comment .owner').closest('.new-comment').not('.read-comment').length);
 }
 
 /**
