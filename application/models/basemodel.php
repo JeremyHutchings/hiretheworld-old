@@ -432,8 +432,8 @@ class BaseModel extends CI_Model
 
     $this->clear();
 
-    $filters = $this->prepareFilters( $conditions );
-    $query = $ci->db->where( $filters['filter'] )->order_by($this->_pk, 'asc')->get( $this->_table );
+    $this->prepareFilters($conditions);
+    $query = $ci->db->order_by($this->_pk, 'asc')->get($this->_table);
     if( $query && ($force || $query->num_rows() === 1) )
     {
       $this->populate( $query->row_array() );
@@ -458,82 +458,103 @@ class BaseModel extends CI_Model
 
   /**
    * Prepares filters for get/count functions.
-   * If the filter value is an object - grabs this object's ID, otherwise grabs the value itself.
+   *
+   * If the filter value is an object - grabs this object's ID,
+   * otherwise grabs the value itself.
+   *
+   * Calls ci->db->where (and variations) according to $conditions.
    *
    * @param {array} $conditions : an array of filter conditions
    *  <field name> => <an object, a single id or an array of objects/IDs for filtering>
-   *
-   * @return {array} : ['filter'] - a parsed filter ready to be passed to $ci->db->where()
-   *                   ['key'] - a string summary of the filter that can be used as a key for the cache
    */
-  protected function prepareFilters( $conditions )
+  protected function prepareFilters($conditions)
   {
-    if ( !isset($conditions) or !is_array($conditions) )
-      return array( 'filter' => array(), 'key' => '' );
-
-    $key = '';
-    $where = array();
-    foreach( $conditions as $field => $condition )
+    if ((!isset($conditions)) || (!is_array($conditions)))
     {
-      if( is_object($condition) )
-      {
-        $where[$field] = $condition->getPK();
-        $key .= '_'.$field.$where[$field];
-      }
-      elseif( is_array($condition) )
-      {
-        $key .= '_'.$field;
-        foreach( $condition as $filterKey => $cur )
-        {
-          if( is_object($cur) ) $val = $cur->getPK();
-          else $val = $cur;
-
-          if( isset($val) and $val != '' )
-          {
-            if( $filterKey === 'min' )
-            {
-              $where[$field.' >= '] = $val;
-              $key .= ':min'.$val;
-            }
-            elseif( $filterKey === 'max' )
-            {
-              $where[$field.' <= '] = $val;
-              $key .= ':max'.$val;
-            }
-            elseif( $filterKey === 'like' )
-            {
-              $where[$field.' like '] = '%'.$val.'%';
-              $key .= ':like'.$val;
-            }
-            elseif( $filterKey === 'neq' )
-            {
-              $where[$field.' <> '] = $val;
-              $key .= ':neq'.$val;
-            }
-            elseif( $filterKey === 'sql' )
-            {
-              $where[$val] = null;
-              $key .= ':sql'.$filterKey;
-            }
-            else
-            {
-              $where[$field][] = $val;
-              $key .= ':'.$val;
-            }
-          }
-        }
-      }
-      elseif( !is_null($condition) and $condition !== '' )
-      {
-        $where[$field] = $condition;
-        $key .= '_'.$field.$condition;
-      }
+      // nothing to do
+      return;
     }
 
-    return array(
-      'filter' => $where,
-      'key'    => $key
-    );
+    $ci = &get_instance();
+    foreach ($conditions as $field => $condition)
+    {
+      if (is_object($condition))
+      {
+        $ci->db->where($field, $condition->getPK());
+      }
+      elseif (is_array($condition))
+      {
+        // where_in buffer
+        $where_in = array();
+
+        foreach ($condition as $filterKey => $cur)
+        {
+          $val = (is_object($cur)) ? $cur->getPK() : $cur;
+
+          // numeric array indices need to be handled explicitly because
+          // they will conflict with the following switch statement
+          // (because e.g. 0 == 'min' is true)
+          if (is_numeric($val))
+          {
+            $where_in[$field][] = $val;
+            continue;
+          }
+
+          switch ($filterKey)
+          {
+            case 'min' :
+              $ci->db->where($field . ' >= ', $val);
+              break;
+            case 'max' :
+              $ci->db->where($field . ' <= ', $val);
+              break;
+            case 'like' :
+              $ci->db->like($field, $val);
+              break;
+            case 'neq' :
+              $ci->db->where($field . ' <> ', $val);
+              break;
+            case 'is' :
+              $ci->db->where($field . ' IS NULL', null, false);
+              break;
+            case 'isnot' :
+              $ci->db->where($field . ' IS NOT NULL', null, false);
+              break;
+            case 'sql' :
+              $ci->db->where($val, null, false);
+              break;
+            default :
+              $where_in[$field][] = $val;
+              break;
+          }
+
+        }
+
+        // do where_in
+        foreach ($where_in as $field => $vals)
+        {
+          if (count($vals) == 1)
+          {
+            $ci->db->where($field, $vals[0]);
+          }
+          else
+          {
+            $ci->db->where_in($field, $vals);
+          }
+
+        }
+
+      }
+      elseif ((!is_null($condition)) and ($condition !== ''))
+      {
+        // Even though $ci->db->where CAN handle null and the empty
+        // string, the way this method is called REQUIRES that
+        // $condition NOT be null nor the empty string.
+        $ci->db->where($field, $condition);
+      }
+
+    }
+
   }
 
   /**
@@ -561,20 +582,7 @@ class BaseModel extends CI_Model
     }
 
     $field = (is_null($field)) ? $this->_pk : $field;
-    $filter = $this->prepareFilters( $conditions );
-
-    foreach ( $filter['filter'] as $name => $value )
-    {
-      if (is_array($value))
-      {
-        $ci->db->where_in($name, $value);
-      }
-      else
-      {
-        $ci->db->where($name, $value);
-      }
-
-    }
+    $this->prepareFilters($conditions);
 
     return $this->cache_set(
       $ci->db
@@ -640,20 +648,13 @@ class BaseModel extends CI_Model
     }
 
     $order_by = (is_null($order_by)) ? array($this->_pk => 'ASC') : $order_by;
-    $filter = $this->prepareFilters( $conditions );
+    $this->prepareFilters($conditions);
 
     // Generate 'order by' clause
     foreach( $order_by as $key => $value )
     {
       if( strlen($key) > 1 ) $ci->db->order_by( $key, $value );
       else $ci->db->order_by( $key );
-    }
-
-    // Generate 'where' clause
-    foreach ( $filter['filter'] as $name => $value )
-    {
-      if ( is_array($value) ) $ci->db->where_in($name, $value);
-      else $ci->db->where($name, $value);
     }
 
     // Generate comma-separated list of fields
@@ -1008,6 +1009,11 @@ class BaseModel extends CI_Model
    */
   protected function logMessageList2($messageType, $lastProcessed = null, $options = null)
   {
+    if (!is_null($options))
+    {
+      $this->prepareFilters($options);
+    }
+
     $ci = &get_instance();
     $obj = $ci->load->model_temp('systemlog');
     $table = $obj->_table;
@@ -1017,17 +1023,11 @@ class BaseModel extends CI_Model
     $conditions['successor'] = null;
     $conditions['object_type'] = $objType;
     $conditions['message_type'] = $messageType;
-    if(!is_null($options))
-    {
-      $filters = $this->prepareFilters( $options );
-      $conditions += $filters['filter'];
-    }
     if (!is_null($lastProcessed))
     {
       $conditions['modified >='] = $lastProcessed;
     }
 
-    $ci = &get_instance();
     return $ci->db->where($conditions)->get($table)->result();
   }
 
