@@ -1161,19 +1161,14 @@ class BaseModel extends CI_Model
     return get_class();
   }
 
-  public function validate()
+  /**
+  * Return the class of this object
+  *
+  * @return string
+  */
+  public function getClass()
   {
-    $ci = &get_instance();
-    $ci->load->library('form_validation');
-    $this->_ov = &$ci->form_validation;
-    // The validateChild functions are broken. We need to return true here to short circuit it.
-    return true;
-    return $this->validateChild();
-  }
-
-  public function validateChild()
-  {
-    return false;
+    return get_class($this);
   }
 
   /**
@@ -1361,12 +1356,22 @@ class BaseModel extends CI_Model
     return ($compactTrace) ? join($compactTrace, $trace) : $trace;
   }
 
-  /**
-  * Return the class of this object
-  */
-  public function getClass()
+  /****************************************************************
+   * BACK-END VALIDATION
+   ****************************************************************/
+  public function validate()
   {
-    return get_class( $this );
+    $ci = &get_instance();
+    $ci->load->library('form_validation');
+    $this->_ov = &$ci->form_validation;
+    // The validateChild functions are broken. We need to return true here to short circuit it.
+    return true;
+    return $this->validateChild();
+  }
+
+  public function validateChild()
+  {
+    return false;
   }
 
   /****************************************************************

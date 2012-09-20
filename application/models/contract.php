@@ -1140,6 +1140,9 @@ class Contract extends BaseModel
     return $ret;
   }
 
+  /****************************************************************
+   * BACK-END VALIDATION
+   ****************************************************************/
   public function validateChild()
   {
     $valid = true;
@@ -1186,4 +1189,5 @@ class Contract extends BaseModel
     }
     return $valid;
   }
+
 }

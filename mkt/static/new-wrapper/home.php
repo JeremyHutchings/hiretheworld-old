@@ -33,14 +33,14 @@
       <div class="chalkboard overlay-container">
         <div class="container overlay-container">
           <div id="home-hero" class="hero-unit">
-            <h1 class="span5 right">The Easy Way to Get Quality Design.</h1>
-            <p class="span5 right">Our design contests crowdsource world-class designers to create great looking logos, websites and more! Got a project in mind? Let's get going!</p>
-            <div class="span5 right"><a href="<?=site_url('designtourney/projects/new')?>" class="btn btn-success btn-xlarge">Start a Design Contest</a><br/><b class="small-font">Don't worry, you'll love the results!</b>
+            <h1 class="span5 right">Get Your Perfect Design.</h1>
+            <p class="span5 right">Get dozens of designers  to work on your next design project instead of just one. Our designers compete for your business and you only pay for results. This means you get world class design in record time at an unbeatable price.</p>
+            <div class="span5 right"><a href="<?=site_url('designtourney/projects/new')?>" class="btn btn-success btn-xlarge" id="main-cta">Get Started Now</a><br/><b class="small-font">Don't worry, you'll love the results!</b>
               <div class="guarantee"></div>
             </div>
           </div>
         </div>
-        <div class="bottom-overlay"><p>Designers from <? include('./mkt/static/includes/credibility_numbers/countries.txt') ?> Countries have completed over <strong class="underlined"><? include('./mkt/static/includes/credibility_numbers/entries.txt') ?> designs</strong> for our contests.</p></div>
+        <div class="bottom-overlay"><p>Designers from <? include('./mkt/static/includes/credibility_numbers/countries.txt') ?> Countries have completed over <strong class="underlined"><? include('./mkt/static/includes/credibility_numbers/entries.txt') ?> designs</strong> for businesses just like yours.</p></div>
       </div>
 
       <div class="overlay-container">
@@ -174,7 +174,15 @@
             </div>
           </div>
         </div>
-        <div class="bottom-overlay blue"><p><a href="<?=site_url('graphic-design/examples/all')?>" class="btn btn-primary btn-xlarge">View More in the Gallery</a></p></div>
+        <div class="bottom-overlay blue">
+          <p>
+            <a href="<?=site_url('graphic-design/examples/all')?>" class="btn btn-primary btn-xlarge">View More in the Gallery</a>
+            <br class="hidden-desktop" />
+            <b class="font-normal">
+              OR <a href="<?=site_url('how-it-works/contests-employers')?>">Check out How it Works</a>
+            </b>
+          </p>
+        </div>
     </div>
 
     <div class="background-light-blue">
@@ -243,102 +251,6 @@
                     </div>
                   </div>
                 </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <div class="container">
-      <div class="row">
-        <div class="span12">
-          <h2>Your Imagination is the Only Limit!</h2>
-          <p class="sub-heading"><b>A few examples of how to get hundreds of crowdsourced designers on your next big project!</b></p>
-          <div class="row contest-examples">
-            <div class="span10 offset1">
-              <div class="row">
-                <a href="<?=site_url('designtourney/projects/new').'?pti=17&step=2' ?>">
-                  <div class="span2 contest-example">
-                    <div class="row">
-                      <div class="span2 print-icon">
-                        <p>Print Design Contest</p>
-                      </div>
-                    </div>
-                    <div class="row">
-                      <div class="span2 bottom">
-                        <p class="small">from</p>
-                        <p>$365</p>
-                      </div>
-                    </div>
-                  </div>
-                </a>
-
-                <a href="<?=site_url('designtourney/projects/new').'?pti=18&step=2' ?>">
-                  <div class="span2 contest-example">
-                    <div class="row">
-                      <div class="span2 packaging-icon">
-                        <p>Packaging Design Contest</p>
-                      </div>
-                    </div>
-                    <div class="row">
-                      <div class="span2 bottom">
-                        <p class="small">from</p>
-                        <p>$465</p>
-                      </div>
-                    </div>
-                  </div>
-                </a>
-
-                <a href="<?=site_url('designtourney/projects/new').'?pti=1&step=2' ?>">
-                  <div class="span2 contest-example highlight">
-                    <p class="popular">MOST POPULAR</p>
-                    <div class="row">
-                      <div class="span2 logo-icon">
-                        <p>Logo Design Contest</p>
-                      </div>
-                    </div>
-                    <div class="row">
-                      <div class="span2 bottom">
-                        <p class="small">from</p>
-                        <p>$265</p>
-                      </div>
-                    </div>
-                  </div>
-                </a>
-
-                <a href="<?=site_url('designtourney/projects/new').'?pti=33&step=2' ?>">
-                  <div class="span2 contest-example">
-                    <div class="row">
-                      <div class="span2 website-icon">
-                        <p>Website Design Contest</p>
-                      </div>
-                    </div>
-                    <div class="row">
-                      <div class="span2 bottom">
-                        <p class="small">from</p>
-                        <p>$465</p>
-                      </div>
-                    </div>
-                  </div>
-                </a>
-
-                <a href="<?=site_url('designtourney/projects/new').'?pti=13&step=2' ?>">
-                  <div class="span2 contest-example">
-                    <div class="row">
-                      <div class="span2 business-card-icon">
-                        <p>Business Card Design Contest</p>
-                      </div>
-                    </div>
-                    <div class="row">
-                      <div class="span2 bottom">
-                        <p class="small">from</p>
-                        <p>$265</p>
-                      </div>
-                    </div>
-                  </div>
-                </a>
-
               </div>
             </div>
           </div>
