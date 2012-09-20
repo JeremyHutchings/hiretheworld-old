@@ -339,8 +339,7 @@ class Projects extends CI_Controller
    */
   public function deleteFilter()
   {
-    $data['data'] = json_encode($this->UserFilter->delete($this->auth_user->id, $this->input->get('id')));
-    $this->load->view('ajax-response', $data);
+    view_json_response($this->UserFilter->delete($this->auth_user->id, $this->input->get('id')));
   }
 
   /**
@@ -357,8 +356,7 @@ class Projects extends CI_Controller
       $data['new_url'] = site_url('projects/browse/'.$this->auth_user->user_name.'/'.$this->input->get('name'));
     }
 
-    $data['data'] = json_encode($data);
-    $this->load->view('ajax-response', $data);
+    view_json_response($data);
   }
 
   /**
@@ -445,7 +443,8 @@ class Projects extends CI_Controller
     $data['creator_email'] = 'support@hiretheworld.com';
 
     $view_data = $this->load->view("projects/$type", $data, true);
-    echo $this->cleanEmptyTags($view_data);
+    $data = $this->cleanEmptyTags($view_data);
+    view_raw_response($data);
 
     // restore memory limit
     ini_set('memory_limit', $memory_limit);

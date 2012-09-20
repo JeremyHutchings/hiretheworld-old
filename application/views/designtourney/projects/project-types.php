@@ -9,7 +9,7 @@
             <a id="1" class="logo-design container-block" href="<?= site_url('designtourney/projects/new/?pti=1&step=2', true) ?>"><b>Logo Design</b><img src="/mkt/images/how-it-works/did-you-know/did-you-know-logo.png" /></a>
           </td>
           <td id="web-design">
-            <div class="price-465"></div>
+            <div class="price-665"></div>
             <a id="33" class="web-design container-block" href="<?= site_url('designtourney/projects/new/?pti=33&step=2', true) ?>"><b>Website Design</b><img src="/mkt/images/how-it-works/did-you-know/did-you-know-web.png" /></a>
           </td>
           <td id="business-card-design" class="last">

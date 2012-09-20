@@ -2,7 +2,7 @@
   <div id="entry-page" class="container">
     <? $this->load->view('projects/header') ?>
     <?
-      $ci =& get_instance();
+      $ci = &get_instance();
       $ci->load->helper('miniprofile');
       $thumb = $ci->load->model_temp('entry');
       $dtuser = $ci->load->model_temp('dt_user');
@@ -52,57 +52,72 @@
     <h2 id="mini-profile-title">Entry designed by:</h2>
     <div class="span-23">
       <?
-      $arr = array('user' => $entry->designer(), 'showStats' => true, 'limit' => 500);
-      $this->load->view('includes/mini-profile/mini-profile-expand', $arr);
+        $arr = array('user' => $entry->designer(), 'showStats' => true, 'limit' => 500);
+        $this->load->view('includes/mini-profile/mini-profile-expand', $arr);
       ?>
     </div>
 
-    <? if ($dset): ?>
-      <h2 id="scroller-title">More entries from <?= $entry->designer()->_html->displayName(false) ?>:</h2>
-    <? else: ?>
-      <h2 id="scroller-title">More entries from this contest:</h2>
-    <? endif ?>
+    <?
+      // Only display this section if the contest is not blind or the person is allowed to see it.
+      // This happens if the contest is not blind OR the contest has ended OR the contest holder is
+      // looking at this page OR the entry owner is looking at his own entries.
+    ?>
+    <? if( !$entry->project()->has('ps') || $entry->project->ended() || $this->auth_user->owns( $entry->project() ) || ( $dset && $this->auth_user->owns( $entry ) ) ): ?>
+      <? if ($dset): ?>
+        <h2 id="scroller-title">More entries from <?= $entry->designer()->_html->displayName(false) ?>:</h2>
+      <? else: ?>
+        <h2 id="scroller-title">More entries from this contest:</h2>
+      <? endif ?>
 
-    <div id="tS2" class="jThumbnailScroller">
-      <div class="jTscrollerContainer">
-        <div class="jTscroller">
-          <?
-            $dtuser->load($entry->designer());
-            if ($dset)
-            {
-              $entrylist = $entry->project()->entries(null, null, "designer_id = ".$entry->designer()->id." AND withdrawn = 0 AND old_withdrawn = 0");
-              $suffix = "?d=t";
-            }
-            else
-            {
-              $entrylist = $entry->project()->entries(null, null, "withdrawn = 0 AND old_withdrawn = 0");
-              $suffix = "";
-            }
-            foreach ($entrylist as $item):
-              $thumb->load($item); ?>
-              <? if ($thumb->id == $entry->id): ?>
-                <a class="current" href="<?= createEntryURL($thumb).$suffix ?>"><img itemprop="image" class="thumb" src="<?= $thumb->file()->thumb() ?>" /></a>
-              <? else: ?>
-                <a href="<?= createEntryURL($thumb).$suffix ?>"><img itemprop="image" class="thumb" src="<?= $thumb->file()->thumb() ?>" /></a>
-              <? endif ?>
-          <? endforeach ?>
+      <div id="tS2" class="jThumbnailScroller">
+        <div class="jTscrollerContainer">
+          <div class="jTscroller">
+            <?
+              $dtuser->load($entry->designer());
+              if ($dset)
+              {
+                $entrylist = $entry->project()->entries(null, null, "designer_id = ".$entry->designer()->id." AND withdrawn = 0 AND old_withdrawn = 0 AND deleted = 0");
+                $suffix = "?d=t";
+              }
+              else
+              {
+                $entrylist = $entry->project()->entries(null, null, "withdrawn = 0 AND old_withdrawn = 0 AND deleted = 0");
+                $suffix = "";
+              }
+              foreach ($entrylist as $item):
+                $thumb->load($item); ?>
+                <? if ($thumb->id == $entry->id): ?>
+                  <a class="current" href="<?= createEntryURL($thumb).$suffix ?>"><img itemprop="image" class="thumb" src="<?= $thumb->file()->thumb() ?>" /></a>
+                <? else: ?>
+                  <a href="<?= createEntryURL($thumb).$suffix ?>"><img itemprop="image" class="thumb" src="<?= $thumb->file()->thumb() ?>" /></a>
+                <? endif ?>
+            <? endforeach ?>
+          </div>
         </div>
       </div>
-    </div>
 
-    <div id="entry-nav" class="append-bottom">
-    <a href="#" id="prev"><< Previous Entry</a>
-    <a href="#" id="next">Next Entry >></a>
-    </div>
-
-    <? if( !$entry->project()->winnersSelected() or $this->auth_user->isAdministrator() ): ?>
-      <?= $this->load->view('designtourney/projects/entry_discussion') ?>
-    <? else: ?>
-      <h3 class="align-center center">Want a unique <?= $name ?> design like this one?</h3>
-      <div class="span-18 prepend-2 center last">
-        <a class="action span-18 prepend-3 large" href="<?= site_url('designtourney/projects/new') . '?pti=' . $project->projectType()->id . '&amp;step=2' ?>">Get Your Perfect <?= ($name=='custom' ? ucwords($name).' Design' : ucwords($name) ) ?> Now!</a>
+      <div id="entry-nav" class="append-bottom">
+        <a href="#" id="prev"><< Previous Entry</a>
+        <a href="#" id="next">Next Entry >></a>
       </div>
-      <? $this->load->view('includes/did-you-know') ?>
+
+      <? if( $entry->project()->winnersSelected() ): ?>
+        <h3 class="align-center center">Want a unique <?= $name ?> design like this one?</h3>
+        <div class="span-18 prepend-2 center last">
+          <a class="action span-18 prepend-3 large" href="<?= site_url('designtourney/projects/new') . '?pti=' . $project->projectType()->id . '&amp;step=2' ?>">Get Your Perfect <?= ($name=='custom' ? ucwords($name).' Design' : ucwords($name) ) ?> Now!</a>
+        </div>
+        <? $this->load->view('includes/did-you-know') ?>
+      <? endif ?>
+    <? endif ?>
+
+    <?
+      if
+      (
+        ($this->auth_user->owns($entry->project()) || $this->auth_user->owns($entry)) &&
+        ((!$entry->project()->winnersSelected()) || $this->auth_user->isAdministrator())
+      ):
+    ?>
+      <?= $this->load->view('designtourney/projects/entry_discussion') ?>
     <? endif ?>
   </div>
 </div>

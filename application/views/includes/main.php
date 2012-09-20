@@ -66,7 +66,7 @@
       </script>
     <![endif]-->
 
-    <link rel="shortcut icon" href="<?= site_url('application/images/favicon.ico') ?>?vers=1" type="image/x-icon" />
+    <link rel="shortcut icon" href="<?= site_url('application/images/favicon.ico') ?>?vers=3" type="image/x-icon" />
     <? include('analytics/head_bottom.php');?>
     <? include('social-widgets/init.php'); ?>
   </head>
@@ -74,7 +74,12 @@
     <? include('analytics/body_top.php');?>
     <? if( empty($blank) ): ?>
 <!-- Header Starts -->
-    <? $this->load->view('includes/top'); ?>
+      <?
+        if( (!isset($assets['style_version']) || $assets['style_version'] == 1) )
+          $this->load->view('includes/top');
+        elseif( $assets['style_version'] == 2 )
+          $this->load->view('includes/top-v2');
+      ?>
 <!-- Header Ends -->
 
     <?

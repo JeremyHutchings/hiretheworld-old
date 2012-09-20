@@ -1,4 +1,4 @@
-<?php
+<?php if (!defined('BASEPATH')) exit('No direct script access allowed');
 /**
  * the landing page creation controller
  *
@@ -17,7 +17,7 @@ class Landing_pages extends CI_Controller {
     $this->config->setSite('hiretheworld');
     $this->load->helper(array('form', 's3_auth'));
     $this->load->library('form_validation');
-    $this->layouts = array('layout-1' => 'layout-1', 'layout-2' => 'layout-2', 'layout-3' => 'layout-3');
+    $this->layouts = array('layout-1' => 'layout-1', 'layout-2' => 'layout-2', 'layout-3' => 'layout-3', 'layout-4' => 'new-homepage');
   }
 
   public function index()
@@ -50,7 +50,7 @@ class Landing_pages extends CI_Controller {
     $data['view'] = 'landing-pages/'.$page->published_layout;
     $data['external_domain'] = $page->external_domain;
     $data['assets'] = get_assets('landing-pages/'.$page->published_layout);
-    
+
     if(empty($page->external_domain))
       $this->load->view('includes/main', $data);
     else
@@ -77,7 +77,10 @@ class Landing_pages extends CI_Controller {
             $page_data['page_text'] = json_encode($post['page_text']);
             $page_data['page_config'] = json_encode($post['page_config']);
             $this->db->where('id', $page_id)->update('mkt_metadata_niche_landing_pages', $page_data);
-            $this->load->view('ajax-response', array('data' => $page_id));
+
+            $data = $page_id;
+            view_raw_response($data);
+
             return true;
           }
           else
@@ -94,11 +97,14 @@ class Landing_pages extends CI_Controller {
             $page_data['layout'] = $post['layout'];
             $page_data['name'] = $post['name'];
             $this->db->insert('mkt_metadata_niche_landing_pages', $page_data);
-            $this->load->view('ajax-response', array('data' => $this->db->insert_id()));
+
+            $data = $this->db->insert_id();
+            view_raw_response($data);
+
             return true;
           }
           break;
-        
+
         default:
            $page_list = $this->db->select('id, name')->get('mkt_metadata_niche_landing_pages')->result();
            $data['page_list']['new'] = "New Page";
@@ -140,9 +146,11 @@ class Landing_pages extends CI_Controller {
             $data['published'] = $page->published;
             $data['mode'] = $mode;
             $data['page'] = 'landing-pages/'.$page->layout;
-            $data['assets'] = array_merge_recursive($data['assets'], get_assets('landing-pages/'.$page->layout));
+            $page_assets = get_assets('landing-pages/'.$page->layout);
+            $data['assets']['style_sheets'] = array_merge($data['assets']['style_sheets'], $page_assets['style_sheets']);
+            $data['assets']['scripts'] = array_merge($data['assets']['scripts'], $page_assets['scripts']);
           }
-          
+
           $this->load->view('includes/main', $data);
           break;
       }
@@ -151,7 +159,9 @@ class Landing_pages extends CI_Controller {
     {
       $this->session->set_usermsg(4, 'Sorry, only administrators and Yoda can see this page.');
       redirect('users/login');
+      return;
     }
+
   }
 
   public function publish($page_id)
@@ -159,7 +169,7 @@ class Landing_pages extends CI_Controller {
     if( $this->auth_user->isEditor() )
     {
       $page = $this->db->where('id', $page_id)->get('mkt_metadata_niche_landing_pages')->row();
-      
+
       if(empty($page))
         return false;
 
@@ -168,12 +178,15 @@ class Landing_pages extends CI_Controller {
       else
         $this->db->where('id', $page_id)->update('mkt_metadata_niche_landing_pages', array('published' => 0));
       redirect('landing_pages/editor/'.$page->id);
+      return;
     }
     else
     {
       $this->session->set_usermsg(4, 'Sorry, only administrators and Yoda can see this page.');
       redirect('users/login');
+      return;
     }
+
   }
 
   /* checks the landing page with the id $page_id against some seo guidelines */
@@ -183,7 +196,7 @@ class Landing_pages extends CI_Controller {
     {
       $errors = array();
       $page = $this->db->where('id', $page_id)->get('mkt_metadata_niche_landing_pages')->row();
-      
+
       if(empty($page))
         return false;
 
@@ -191,7 +204,7 @@ class Landing_pages extends CI_Controller {
       {
         $errors['keywords'][] = 'There are no keywords!';
       }
-      else 
+      else
       {
         $keywords = explode(',', $page->keywords);
 
@@ -223,7 +236,7 @@ class Landing_pages extends CI_Controller {
         if(strlen($description) > 156)
             $errors['description'][] = 'Please keep the length of the page description to under 156 characters';
 
-        if(empty($body)) 
+        if(empty($body))
         {
           $errors['body'][] = 'The page has no body text!';
         }
@@ -331,14 +344,15 @@ class Landing_pages extends CI_Controller {
           $errors['body'][] = 'The page should contain a strong or em tag around a keyword.';
       }
 
-      $data['data'] = json_encode($errors);
-      $this->load->view('ajax-response', $data);
+      view_json_response($errors);
     }
     else
     {
       $this->session->set_usermsg(4, 'Sorry, only administrators and Yoda can see this page.');
       redirect('users/login');
+      return;
     }
+
   }
 
   /**
@@ -371,15 +385,16 @@ class Landing_pages extends CI_Controller {
       $data['view'] = $this->load->view('admin/contest-selection', $data, true);
 
       //AJAX return
-      $data['data'] = json_encode($data, JSON_HEX_TAG|JSON_HEX_AMP|JSON_HEX_QUOT);
-      $this->load->view('ajax-response', $data);
+      view_json_response($data, JSON_HEX_TAG|JSON_HEX_AMP|JSON_HEX_QUOT);
       return;
     }
     else
     {
       $this->session->set_usermsg(4, 'Sorry, only administrators and Darth Vader can see this page.');
       redirect('users/login');
+      return;
     }
+
   }
+
 }
-?>

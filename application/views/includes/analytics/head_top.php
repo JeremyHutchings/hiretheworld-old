@@ -30,12 +30,12 @@
     'hiretheworld.com'              => 'UA-16971460-2',
     'bookcoverdesign.me'            => 'UA-16971460-6',
     'designyourownbook.org'         => 'UA-16971460-7',
-    'howcanimakeabookcover.com'     => 'UA-16971460-8',
     'howtomakeabook.org'            => 'UA-16971460-9',
     'makeyourownbook.ca'            => 'UA-16971460-10',
     'bookdesigners.org'             => 'UA-16971460-11',
     'howtodesignabookcover.org'     => 'UA-16971460-12',
-    'howcanimakeabookcover.com'     => 'UA-16971460-13'
+    'howcanimakeabookcover.com'     => 'UA-16971460-13',
+    'logodesign.hiretheworld.com'   => 'UA-16971460-2'
   );
   // Use the appropriate tracking code for the current site
   $http_host = isset($_SERVER['HTTP_X_FORWARDED_HOST']) ? $_SERVER['HTTP_X_FORWARDED_HOST'] : '';
@@ -81,7 +81,7 @@
 
     $flash_head_top_code = $this->session->flashdata('head_top_code');
     if (isset($assets['head_top_code']) && !empty($assets['head_top_code'])) { echo $assets['head_top_code']; }
-    if (isset($flash_head_top_code) && $flash_head_top_code) { echo $flash_head_top_code; }
+    if (isset($flash_head_top_code) && !empty($flash_head_top_code)) { echo $flash_head_top_code; }
 
     // Output the default head top code which is output on every page
     // Output default KISSMetrics

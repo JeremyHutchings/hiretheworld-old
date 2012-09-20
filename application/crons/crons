@@ -1,10 +1,12 @@
 MAILTO=""
+3 * * * * wget -O /dev/null https://www.hiretheworld.com/tasks/sessionGC/
 */30 * * * * wget -O /dev/null https://www.hiretheworld.com/designtourney/tasks/contestEnded/
 0 0 * * * wget -O /dev/null https://www.hiretheworld.com/designtourney/tasks/processNewEntries/
 */10 * * * * wget -O /dev/null https://www.hiretheworld.com/designtourney/tasks/processFirstEntry/
 0 */12 * * * wget -O /dev/null https://www.hiretheworld.com/freelance/tasks/processJobActivity/
 */10 * * * * wget -O /dev/null https://www.hiretheworld.com/freelance/tasks/processDirectReply/
 */10 * * * * wget -O /dev/null https://www.hiretheworld.com/freelance/tasks/processFirstComment/
+*/5 * * * * wget -O /dev/null https://www.hiretheworld.com/tasks/processCommentNotifications/
 0 0 * * * wget -O /dev/null https://www.hiretheworld.com/tasks/processSubscriptions/
 */15 * * * * wget -O /dev/null https://www.hiretheworld.com/tasks/sendEmails/
 */15 * * * * wget -O /dev/null https://www.hiretheworld.com/tasks/sendFilesToS3/

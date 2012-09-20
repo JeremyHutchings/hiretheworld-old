@@ -2,6 +2,18 @@
 
 class HTW_Session extends CI_Session
 {
+  /*
+   * begin batch-write changes
+   */
+  // If $batch_write is true, all database and cookie calls in
+  // sess_write will be delayed until a call to sess_write after
+  // $batch_write is set to false.
+  var $batch_write = true;
+  var $batch_write_dirty = false;
+  /*
+   * end batch-write changes
+   */
+
   // --------------------------------------------------------------------
 
   /**
@@ -9,7 +21,25 @@ class HTW_Session extends CI_Session
    */
   function __construct()
   {
+    // turn off the database if we get the no_ci_session=1 cookie
+    // - the session library will still create cookies in this case, but
+    //   the only time we set the no_ci_session cookie is in blog
+    //   integration when no ci session is available
+    if (isset($_COOKIE['no_ci_session']) && ($_COOKIE['no_ci_session']))
+    {
+      $ci = &get_instance();
+      $ci->config->set_item('sess_use_database', false);
+    }
+
     parent::__construct();
+
+    // retain original session id
+    if (!isset($this->userdata['original_session_id']))
+    {
+      $this->userdata['original_session_id'] = $this->userdata['session_id'];
+      $this->sess_write();
+    }
+
   }
 
   /*********************************************************************
@@ -73,7 +103,7 @@ class HTW_Session extends CI_Session
     $session = $this->_unserialize($session);
 
     // Is the session data we unserialized an array with the correct format?
-		if ( ! is_array($session) OR ! isset($session['session_id'], $session['ip_address'], $session['user_agent'], $session['last_activity']))
+    if ( ! is_array($session) OR ! isset($session['session_id'], $session['ip_address'], $session['user_agent'], $session['last_activity']))
     {
       $this->sess_destroy();
       return FALSE;
@@ -201,6 +231,18 @@ class HTW_Session extends CI_Session
    */
   public function sess_write()
   {
+    /*
+     * begin batch-write changes
+     */
+    if ($this->batch_write)
+    {
+      $this->batch_write_dirty = true;
+      return;
+    }
+    /*
+     * end batch-write changes
+     */
+
     // Are we saving custom data to the DB?  If not, all we do is update the cookie
     if ($this->sess_use_database === FALSE)
     {
@@ -265,59 +307,12 @@ class HTW_Session extends CI_Session
   // --------------------------------------------------------------------
 
   /**
-   * Create a new session
-   *
-   * @return  void
-   */
-  public function sess_create()
-  {
-    $sessid = '';
-    do
-    {
-      $sessid .= mt_rand(0, mt_getrandmax());
-    }
-    while (strlen($sessid) < 32);
-
-    // To make the session ID even more secure we'll combine it with the user's IP
-    $sessid .= $this->CI->input->ip_address();
-
-    $this->userdata = array(
-              'session_id'  => md5(uniqid($sessid, TRUE)),
-              'ip_address'  => $this->CI->input->ip_address(),
-              'user_agent'  => substr($this->CI->input->user_agent(), 0, 120),
-              'last_activity' => $this->now
-              );
-
-    // Save the data to the DB if needed
-    if ($this->sess_use_database === TRUE)
-    {
-      // retain original session id
-      $this->userdata['user_data'] = $this->_serialize(array('original_session_id' => $this->userdata['session_id']));
-      $this->CI->db->query($this->CI->db->insert_string($this->sess_table_name, $this->userdata));
-      unset($this->userdata['user_data']);
-    }
-
-    // Write the cookie
-    $this->_set_cookie();
-  }
-
-  // --------------------------------------------------------------------
-
-  /**
    * Update an existing session
    *
    * @return  void
    */
   public function sess_update()
   {
-    // retain original session id
-    // - only needs to be here during the transition period (starting July 20, and ending August 4)
-    if (!isset($this->userdata['original_session_id']))
-    {
-      $this->userdata['original_session_id'] = $this->userdata['session_id'];
-      $this->sess_write();
-    }
-
     // We only update the session every five minutes by default
     if (($this->userdata['last_activity'] + $this->sess_time_to_update) >= $this->now)
     {
@@ -506,6 +501,104 @@ class HTW_Session extends CI_Session
           $this->cookie_domain,
           $this->cookie_secure
         );
+  }
+
+  // --------------------------------------------------------------------
+
+  /**
+   * Garbage collection
+   *
+   * Override so that garbage collection is NOT performed here any more
+   * because we want to do it manually.
+   *
+   * @return  void
+   */
+  protected function _sess_gc()
+  {
+    return;
+  }
+
+  /**
+   * Garbage collection
+   *
+   * Manual garbage collection is meant to be run on an interval from a
+   * cron job.  If $full_scan is true, nodata and bot conditions will be
+   * scanned across the entire dataset instead of only a window.
+   *
+   * @param bool
+   */
+  public function sess_gc($full_scan = false)
+  {
+    $expire = $this->now - $this->sess_expiration;
+
+    $expire_nodata = $this->now - (15 * 60);
+    $expire_bot = $this->now - (2 * 60 * 60);
+
+    if ($full_scan)
+    {
+      $expire_nodata_window = $expire;
+      $expire_bot_window = $expire;
+    }
+    else
+    {
+      $expire_nodata_window = $expire_nodata - (60 * 60);
+      $expire_bot_window = $expire_bot - (4 * 60 * 60);
+    }
+
+    $this->CI->db->query('
+      DELETE FROM ' . $this->sess_table_name . ' WHERE
+      -- normal expire
+      last_activity < ' . $expire . ' OR
+      -- no user data
+      (
+        last_activity < ' . $expire_nodata . ' AND
+        last_activity >= ' . $expire_nodata_window . ' AND
+        old_session_id IS NULL AND
+        (
+          user_data = "a:1:{s:11:\"url_history\";a:0:{}}" OR
+          user_data RLIKE "^a:3:{s:9:\"user_data\";s:0:\"\";s:19:\"original_session_id\";s:32:\"[^\"]+\";s:11:\"url_history\";a:0:{}}$"
+        )
+      ) OR
+      -- bots
+      (
+        last_activity < ' . $expire_bot . ' AND
+        last_activity >= ' . $expire_bot_window . ' AND
+        old_session_id IS NULL AND
+        (
+          ip_address = "50.57.110.189" OR
+          user_agent LIKE "Wget%" OR
+          user_agent LIKE "curl%" OR
+          user_agent LIKE "Java%" OR
+          user_agent LIKE "Sogou web spider%" OR
+          user_agent LIKE "facebookexternalhit%" OR
+          user_agent LIKE "Feedfetcher%" OR
+          user_agent LIKE "SimplePie%" OR
+          user_agent LIKE "python-requests%" OR
+          user_agent LIKE "EventMachine%" OR
+          user_agent LIKE "Python-urllib%" OR
+          user_agent LIKE "LongURL%" OR
+          user_agent LIKE "%Googlebot%" OR
+          user_agent LIKE "%bingbot%" OR
+          user_agent LIKE "%YandexBot%" OR
+          user_agent LIKE "%ezooms.bot%" OR
+          user_agent LIKE "%msnbot%" OR
+          user_agent LIKE "%LinkedInBot%" OR
+          user_agent LIKE "%AhrefsBot%" OR
+          user_agent LIKE "%MJ12bot%" OR
+          user_agent LIKE "%PaperLiBot%" OR
+          user_agent LIKE "%TweetmemeBot%" OR
+          user_agent LIKE "%bitlybot%" OR
+          user_agent LIKE "%TweetedTimes Bot%" OR
+          user_agent LIKE "%ShowyouBot%" OR
+          user_agent LIKE "%rogerBot%" OR
+          user_agent LIKE "%Twitterbot%" OR
+          user_agent LIKE "%Exabot%" OR
+          user_agent LIKE "%SeznamBot%"
+        )
+      )
+    ');
+
+    log_message('debug', 'Session garbage collection performed.');
   }
 
   /*********************************************************************
@@ -741,24 +834,9 @@ class HTW_Session extends CI_Session
   */
   public function preservePOSTFlashData()
   {
-    // Preserve all POST data currently in flashdata
-    $session_data = $this->all_userdata();
-    $key_length = strlen($this->flashdata_key.':old:'.'form_field_');
-    foreach($session_data as $key => $value)
-    {
-      if(substr($key, 0, $key_length) == $this->flashdata_key.':old:'.'form_field_')
-      {
-        $this->keep_flashdata($key);
-      }
-    }
-
     // Preserve POST data which was sumbitted to this page and hasn't been put into flashdata yet
     $ci = &get_instance();
-    $POST = $ci->input->post();
-    foreach($POST as $key => $value)
-    {
-      $ci->session->set_flashdata('form_field_'.$key, $value);
-    }
+    $ci->session->set_flashdata('form_flash_data', $ci->input->post());
   }
 
 }

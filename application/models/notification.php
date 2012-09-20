@@ -524,12 +524,14 @@ class Notification extends BaseModel
     '26' => array(
       'parent'  => '18',
       'email' => 'emails/wrapup-comment-for-owner',
-      'label' => 'Message From Winning Designer'
+      'mass_email' => true,
+      'label' => 'Message From Winning Designer',
     ),
     '27' => array(
       'parent'  => '15',
       'email' => 'emails/wrapup-comment-for-designer',
-      'label' => 'Comment on Your Winning Entry'
+      'mass_email' => true,
+      'label' => 'Comment on Your Winning Entry',
     ),
     '28' => array(
       'parent'  => '2',
@@ -571,12 +573,14 @@ class Notification extends BaseModel
     '35' => array(
       'parent'  => '15',
       'email' => 'emails/comment-for-designer',
-      'label' => 'Comment on Your Entry'
+      'mass_email' => true,
+      'label' => 'Comment on Your Entry',
     ),
     '36' => array(
       'parent'  => '18',
       'email' => 'emails/comment-for-owner',
-      'label' => 'Comment on Your Contest'
+      'mass_email' => true,
+      'label' => 'Comment on Your Contest',
     ),
     '37' => array(
       'parent'  => '27',
@@ -1215,13 +1219,29 @@ class Notification extends BaseModel
 
     $parent = self::$_NOTIFICATIONS[$type]['parent'];
 
-    // Sending an email to the user if hf is wants to get email notifications about this event
+    // Sending an email to the user if he wants to get email notifications about this event
     if (array_key_exists('email', self::$_NOTIFICATIONS[$type]) and $this->userWantsEmail($userId, $parent) )
     {
-      if (!array_key_exists('view', $data)) $data['view'] = self::$_NOTIFICATIONS[$type]['email'];
+      if (!array_key_exists('view', $data))
+      {
+        $data['view'] = self::$_NOTIFICATIONS[$type]['email'];
+      }
+
       $this->loadEmailHelper();
       $data['email_type'] = $type;
-      sendEmail($data);
+
+      if (isset(self::$_NOTIFICATIONS[$type]['mass_email']))
+      {
+        $view = (isset($data['view'])) ? $data['view'] : null;
+        $data['recipients'] = $data['user']->email_address;
+
+        sendMassEmail($view, $data);
+      }
+      else
+      {
+        sendEmail($data);
+      }
+
     }
   }
 
@@ -1712,6 +1732,8 @@ class Notification extends BaseModel
 
   public function assignmentStarted($assignment)
   {
+    $ci = &get_instance();
+
     $data['user'] = $assignment->provider();
     $data['assignment'] = $assignment;
     $data['source_id'] = $assignment->id;
@@ -1722,7 +1744,6 @@ class Notification extends BaseModel
     $this->event('13', 'freelance', $data);
 
     // Log that the user is hired
-    $ci = &get_instance();
     $ci->load->model_only('systemlog');
     $user = $assignment->provider();
     systemlog::log( $user->logGetGlobalClass(), 0, 'HTW_User', $user->id, htw_user::$_LOG_TYPES['user_hired'], json_encode(array('assignment_id'=>$assignment->id, 'job_id'=>$assignment->job()->id, 'job_private'=>$assignment->job()->has('sej'),'job_type'=>$assignment->job()->category()->name)), false, true );
@@ -1730,8 +1751,8 @@ class Notification extends BaseModel
     // Tweet that they were hired.
     if (!$assignment->provider()->isPrivate())
     {
-      $this->load->library('bitly');
-      $this->load->helper('twitter_helper');
+      $ci->load->library('bitly');
+      $ci->load->helper('twitter_helper');
 
       $message = 'Congrats to ' . $assignment->provider()->user_name . ' who got #hired for the project ' . $assignment->job()->title . '! You can make money too at HiretheWorld.com!';
       tweet('design', $message);
@@ -1752,6 +1773,8 @@ class Notification extends BaseModel
 
   public function assignmentEnded($assignment, $commentText)
   {
+    $ci = &get_instance();
+
     $provider_title = $assignment->application()->provider_title;
 
     $data['user'] = $assignment->client();
@@ -1772,8 +1795,8 @@ class Notification extends BaseModel
     // Tweet that the user has completed an assignment.
     if (!$assignment->provider()->isPrivate())
     {
-      $this->load->library('bitly');
-      $this->load->helper('twitter_helper');
+      $ci->load->library('bitly');
+      $ci->load->helper('twitter_helper');
 
       $message = 'Congrats to ' . $assignment->provider()->user_name . ' who finished the project ' . $assignment->job()->title . '! Start your project at HiretheWorld.com today!';
       tweet('design', $message);
@@ -1850,6 +1873,8 @@ class Notification extends BaseModel
 
   public function winner($entry, $designer)
   {
+    $ci = &get_instance();
+
     $data['user'] = $designer;
     $data['entry'] = $entry;
     $data['project'] = $entry->project();
@@ -1863,8 +1888,8 @@ class Notification extends BaseModel
     $this->event('29', $entry->project()->site(), $data);
 
     // Tweet the winner.
-    $this->load->library('bitly');
-    $this->load->helper('twitter_helper');
+    $ci->load->library('bitly');
+    $ci->load->helper('twitter_helper');
 
     $message = money($entry->project()->prize(1)->amount) . ' awarded to ' . $designer->user_name . ' for the best entry in ' . $this->project->name .'! '. $this->bitly->shorten(createProjectURL($this->project)) .' #contests';
     tweet('design', $message);
@@ -2407,8 +2432,10 @@ class Notification extends BaseModel
 
   public function newEntries($project)
   {
-    $this->load->library('bitly');
-    $this->load->helper('twitter_helper');
+    $ci = &get_instance();
+
+    $ci->load->library('bitly');
+    $ci->load->helper('twitter_helper');
 
     $project->logClassMessage(Project::$_LOG_TYPES['new_entries']);
     if($project->numberOfEntries() == 1)

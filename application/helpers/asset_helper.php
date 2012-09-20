@@ -105,11 +105,12 @@ function get_assets($path)
   $listCSS = array('HTW/pagination.css', 'HTW/headers.css', 'HTW/button-tabs.css', 'HTW/icons.css', 'HTW/tables.css', 'HTW/sidebar.css', 'HTW/completeness-bar.css');
   $viewCSS = array('HTW/headers.css', 'HTW/button-tabs.css', 'HTW/icons.css', 'HTW/tables.css', 'HTW/tooltip.css', 'HTW/frames.css');
 
-  $xmppJS = array('jquery/strophe.js', 'jquery/strophe.muc.js', 'jquery/base64.js', 'HTW/xmpp.js', 'HTW/comments.js', 'jquery/modal.js');
+  $xmppJS = array('jquery/strophe.js', 'jquery/strophe.muc.js', 'jquery/strophe.cm.js', 'jquery/base64.js', 'HTW/xmpp.js', 'HTW/comments.js', 'jquery/modal.js');
 
   $ci = &get_instance();
   $site = $ci->config->getSite();
   $assets['site'] = $site;
+  $assets['style_version'] = 1;
   if ($site == 2) // Design contests
   {
     switch($path)
@@ -138,7 +139,7 @@ function get_assets($path)
 
       /* assets for projects controller */
     case 'projects/payment':
-    $assets['style_sheets'] = array('designtourney/payment.css', 'forms/new_credit_card.css');
+      $assets['style_sheets'] = array('designtourney/payment.css', 'forms/new_credit_card.css');
       $assets['scripts'] = array('designtourney/projects/payment.js', 'HTW/form-helper.js', 'HTW/ip-auto-fill.js', 'jquery/jquery.maskedinput.js', 'forms/payment_verification.js', 'forms/new_credit_card.js');
       break;
     case 'projects/featured':
@@ -917,7 +918,7 @@ function get_assets($path)
       $assets['style_sheets_conditional'] = array('if IE 7'=>'path-to-x-ie7.css');
       break;
     case 'freelance/jobs/new_job':
-      $assets['style_sheets'] = array('HTW/new-contact-us.css', 'HTW/frames.css','HTW/chosen.css', 'HTW/modal.css', 'path-to-x-2.css', 'freelance/posting-level.css', 'forms/new_credit_card.css', 'forms/registration.css', 'HTW/slider.css');
+      $assets['style_sheets'] = array( 'HTW/new-contact-us.css', 'HTW/frames.css', 'HTW/chosen.css', 'HTW/modal.css', 'path-to-x-2.css', 'freelance/posting-level.css', 'forms/new_credit_card.css', 'forms/registration.css', 'HTW/slider.css');
       $assets['scripts'] = array('HTW/ip-auto-fill.js', 'jquery/chosen.jquery.js', 'jquery/modal.js', 'jquery/charCount.jquery.js', 'HTW/form-helper.js', 'freelance/jobs/new_job_create.js', 'HTW/form-helper.js', 'jquery/jquery.maskedinput.js', 'forms/payment_verification.js', 'forms/new_credit_card.js', 'forms/registration.js', 'jquery/jquery.placeholder.js');
       $assets['category'] = 'freelance';
       $assets['style_sheets_conditional'] = array('if IE 7'=>'path-to-x-ie7.css');
@@ -1031,6 +1032,11 @@ function get_assets($path)
       $assets['style_sheets'] = array_merge(array('HTW/did-you-know.css', 'scalable-content/mkt.css', 'landing-pages/layout-3.css', 'HTW/map.css', 'HTW/counter.css', 'HTW/contest-posting.css', 'HTW/featured-in.css'), $viewCSS);
       $assets['scripts'] = array('HTW/contest-posting.js', 'jquery/jquery.flip.min.js', 'HTW/map.js', 'HTW/counter.js');
       break;
+    case 'landing-pages/layout-4':
+      $assets['style_version'] = 2;
+      $assets['style_sheets'] = array('landing-pages/layout-4.less');
+      $assets['scripts'] = array('bootstrap/bootstrap.min.js');
+
     }
   }
   return $assets;

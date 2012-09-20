@@ -43,3 +43,4 @@ user_guide_src/cilexer/dist/*
 user_guide_src/cilexer/pycilexer.egg-info/*
 
 openfire
+dev_scripts/openfire.tmp.sql

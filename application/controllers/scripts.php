@@ -1,4 +1,4 @@
-<?
+<?php if (!defined('BASEPATH')) exit('No direct script access allowed');
 /**
  * the scripts controller
  *
@@ -75,11 +75,11 @@ class Scripts extends CI_Controller {
         $j = mt_rand(0,1);
         if($j == 0)
         {
-          $start_timestamp = $rand_timestamp;
+      $start_timestamp = $rand_timestamp;
         }
         else
         {
-          $start_timestamp = $last_end;
+      $start_timestamp = $last_end;
         }
       }
       else
@@ -154,7 +154,7 @@ class Scripts extends CI_Controller {
 
         if( $add_screenshot )
         {
-          $this->db->query("
+      $this->db->query("
             INSERT INTO files VALUES(NULL, 'sc51333396483813.png', 'a9fe9bafcefb54ff9f341fb4ef5e55c7.png', 16, '{$workdiary->timestamp}', 0, '{$workdiary->id}',  '/var/www/htw_dev/application/tmp/a9fe9bafcefb54ff9f341fb4ef5e55c7.png', NULL, 2, 'image/png')
           ");
         }
@@ -181,11 +181,11 @@ class Scripts extends CI_Controller {
         $expiryString = $response['trnCardExpiry'];
         if (preg_match('/(\d\d)(\d\d)/', $expiryString, $matches))
         {
-          $month = $matches[1];
-          $year = $matches[2];
+      $month = $matches[1];
+      $year = $matches[2];
 
-          $this->paymentMethod->expired = dbdate(strtotime("20{$year}-{$month}-01 first day of next month"));
-          $this->paymentMethod->save();
+      $this->paymentMethod->expired = dbdate(strtotime("20{$year}-{$month}-01 first day of next month"));
+      $this->paymentMethod->save();
         }
       }
     }
@@ -258,7 +258,6 @@ class Scripts extends CI_Controller {
 
     $this->db->query('UPDATE fr_jobs SET subcategory_id = NULL WHERE subcategory_id NOT IN (SELECT id FROM skills_and_subcategories)');
     echo "done";
-    exit;
   }
 
   /**
@@ -298,6 +297,202 @@ class Scripts extends CI_Controller {
     $this->load->model('invoice');
     invoice::cancelByTransactionId($trx_ids);
 
+  }
+
+  function checkCSS()
+  {
+    $assets = array();
+    $assets[]['style_sheets'] = array();
+
+    /* Patterns */
+    $listCSS = array('HTW/pagination.css', 'HTW/headers.css', 'HTW/button-tabs.css', 'HTW/icons.css', 'HTW/tables.css', 'HTW/sidebar.css', 'HTW/completeness-bar.css');
+    $viewCSS = array('HTW/headers.css', 'HTW/button-tabs.css', 'HTW/icons.css', 'HTW/tables.css', 'HTW/tooltip.css', 'HTW/frames.css');
+    $xmppJS = array('jquery/strophe.js', 'jquery/strophe.muc.js', 'jquery/strophe.cm.js', 'jquery/base64.js', 'HTW/xmpp.js', 'HTW/comments.js', 'jquery/modal.js');
+
+
+    // DESIGN TOURNEY
+    $assets[]['style_sheets'] = array_merge($viewCSS, array('designtourney/progressbar.css', 'designtourney/comments.css', 'HTW/slider.css', 'designtourney/stats.css', 'designtourney/header.css', 'designtourney/contest-brief.css'));
+    $assets[]['style_sheets'] = array_merge($viewCSS, array('designtourney/progressbar.css', 'designtourney/comments.css', 'HTW/slider.css', 'designtourney/stats.css', 'designtourney/header.css', 'designtourney/contest-brief.css', 'forms/registration.css'));
+    $assets[]['style_sheets'] = array('designtourney/progressbar.css', 'HTW/comments.css', 'HTW/headers.css', 'HTW/tables.css', 'HTW/frames.css', 'HTW/icons.css', 'HTW/button-tabs.css', 'HTW/rating.css', 'HTW/thumbnailScroller.css', 'designtourney/stats.css', 'designtourney/comments.css', 'HTW/did-you-know.css', 'designtourney/mkt.css', 'designtourney/entry.css', 'designtourney/header.css', 'designtourney/contest-brief.css', 'HTW/slider.css', 'HTW/mini-profiles.css');
+    $assets[]['style_sheets'] = array('designtourney/codeofconduct.css');
+    $assets[]['style_sheets'] = array('designtourney/payment.css', 'forms/new_credit_card.css');
+    $assets[]['style_sheets'] = array('designtourney/list.css');
+    $assets[]['style_sheets'] = array_merge($viewCSS, array('designtourney/progressbar.css', 'HTW/comments.css', 'scalable-content/skills-lists.css', 'HTW/pagination.css', 'HTW/rating.css', 'HTW/slider.css', 'designtourney/stats.css', 'designtourney/entries.css', 'designtourney/rate.css', 'designtourney/comments.css', 'HTW/did-you-know.css',  'designtourney/mkt.css', 'designtourney/mkt_banner.css' , 'designtourney/header.css', 'designtourney/contest-brief.css'));
+    $assets[]['style_sheets'] = array('designtourney/progressbar.css', 'forms/new_credit_card.css', 'designtourney/add-ons.css', 'HTW/tooltip.css', 'HTW/headers.css', 'HTW/tables.css', 'HTW/frames.css', 'HTW/icons.css', 'HTW/button-tabs.css', 'designtourney/stats.css', 'designtourney/comments.css', 'designtourney/header.css', 'designtourney/contest-brief.css', 'HTW/slider.css');
+    $assets[]['style_sheets'] = array('designtourney/progressbar.css', 'HTW/comments.css', 'HTW/tooltip.css', 'HTW/slider.css', 'HTW/tables.css', 'HTW/headers.css', 'HTW/button-tabs.css', 'HTW/icons.css', 'HTW/frames.css', 'designtourney/stats.css', 'designtourney/wrap-up.css', 'HTW/rating.css', 'designtourney/comments.css', 'HTW/did-you-know.css',  'designtourney/mkt.css', 'designtourney/header.css', 'designtourney/contest-brief.css');
+    $assets[]['style_sheets'] = array('HTW/frames.css', 'HTW/tooltip.css', 'HTW/headers.css', 'designtourney/congrats.css', 'HTW/icons.css', 'designtourney/header.css');
+    $assets[]['style_sheets'] = array_merge($listCSS, array('HTW/contests-vs-freelance.css'));
+    $assets[]['style_sheets'] = array('designtourney/list.css');
+    $assets[]['style_sheets'] = array('designtourney/add-ons.css', 'HTW/contact-us.css', 'HTW/chosen.css', 'HTW/frames.css', 'HTW/slider.css', 'HTW/modal.css', 'HTW/button-tabs.css', 'designtourney/budget-level.css', 'path-to-x.css', 'forms/new_credit_card.css');
+    $assets[]['style_sheets'] = array_merge($viewCSS, array('designtourney/examples.css', 'HTW/portal.css', 'HTW/jquery.fancybox-1.3.4.css', 'HTW/pagination.css', 'HTW/modal.css'));
+    $assets[]['style_sheets'] = array_merge($viewCSS , array('designtourney/hon_entries.css', 'designtourney/hon_preview.css',  'HTW/pagination.css'));
+    $assets[]['style_sheets'] = array_merge($viewCSS , array('designtourney/hon_entries.css', 'designtourney/hon_rating.css', 'HTW/pagination.css'));
+    $assets[]['style_sheets'] = array_merge($viewCSS , array('designtourney/hon_entries.css', 'designtourney/hon_done.css', 'HTW/pagination.css'));
+
+    // IDEA CONTEST
+    $assets[]['style_sheets'] = array('HTW/tooltip.css', 'idea-contests/header.css', 'designtourney/comments.css');
+    $assets[]['style_sheets'] = array('HTW/tooltip.css', 'idea-contests/header.css', 'HTW/rating.css', 'HTW/portal.css', 'idea-contests/text_gallery.css', 'idea-contests/simplerating.css', 'HTW/pagination.css');
+    $assets[]['style_sheets'] = array('HTW/tooltip.css', 'idea-contests/form.css');
+    $assets[]['style_sheets'] = array('HTW/tooltip.css', 'idea-contests/header.css', 'HTW/rating.css', 'HTW/portal.css', 'idea-contests/text_gallery.css', 'idea-contests/simplerating.css', 'HTW/pagination.css', 'idea-contests/discussion.css', 'designtourney/comments.css');
+    $assets[]['style_sheets'] = array('HTW/tooltip.css', 'idea-contests/header.css', 'designtourney/comments.css');
+    $assets[]['style_sheets'] = array('HTW/tooltip.css', 'idea-contests/header.css', 'designtourney/comments.css');
+    $assets[]['style_sheets'] = array('HTW/tooltip.css', 'idea-contests/header.css', 'idea-contests/wrap-up.css', 'HTW/rating.css', 'designtourney/comments.css');
+    $assets[]['style_sheets'] = array('idea-contests/list.css', 'HTW/icons.css');
+    $assets[]['style_sheets'] = array('idea-contests/list.css');
+    $assets[]['style_sheets'] = array('HTW/pagination.css', 'idea-contests/list.css');
+    $assets[]['style_sheets'] = array('HTW/tooltip.css', 'idea-contests/new.css');
+    $assets[]['style_sheets'] = array('HTW/plot.css');
+    $assets[]['style_sheets'] = array('viral-contests/contests/new.css', 'HTW/portal.css');
+    $assets[]['style_sheets'] = array('viral-contests/contests/index.css', 'HTW/portal.css');
+    $assets[]['style_sheets'] = array('HTW/modal.css', 'HTW/tooltip.css', 'viral-contests/contests/create.css', 'viral-contests/contests/ds-font.css', );
+    $assets[]['style_sheets'] = array( 'HTW/portal.css', 'viral-contests/contests/brief-preview.css');
+    $assets[]['style_sheets'] = array('HTW/portal.css', 'HTW/jqdialog.css', 'HTW/modal.css', 'viral-contests/contests/header.css', 'viral-contests/contests/payment.css');
+    $assets[]['style_sheets']= array_merge( $viewCSS, array('HTW/portal.css', 'HTW/jqdialog.css', 'HTW/modal.css', 'viral-contests/contests/header.css', 'viral-contests/contests/brief.css'));
+    $assets[]['style_sheets']= array_merge( $viewCSS, array('HTW/pagination.css', 'HTW/portal.css', 'HTW/jqdialog.css', 'HTW/modal.css', 'viral-contests/contests/header.css', 'viral-contests/contests/entries.css', 'viral-contests/contests/comments.css', 'HTW/rating.css', 'HTW/plot.css'));
+    $assets[]['style_sheets']= array_merge( $viewCSS, array('HTW/pagination.css', 'HTW/portal.css', 'HTW/jqdialog.css', 'HTW/modal.css', 'viral-contests/contests/header.css', 'viral-contests/contests/client-analytics.css', 'HTW/rating.css', 'HTW/plot.css'));
+    $assets[]['style_sheets']= array_merge( $viewCSS, array('HTW/portal.css', 'HTW/jqdialog.css', 'HTW/modal.css', 'viral-contests/contests/header.css', 'viral-contests/contests/my-pitches-page.css', 'HTW/tooltip.css'));
+    $assets[]['style_sheets']= array_merge( $viewCSS, array('HTW/portal.css', 'HTW/jqdialog.css', 'HTW/modal.css', 'viral-contests/contests/header.css', 'viral-contests/contests/leaderboards.css', 'HTW/tooltip.css'));
+    $assets[]['style_sheets']= array_merge( $viewCSS, array('HTW/jqdialog.css', 'HTW/modal.css', 'viral-contests/contests/header.css', 'viral-contests/contests/pitch-form.css', 'HTW/tooltip.css'));
+    $assets[]['style_sheets']= array_merge( $viewCSS, array('HTW/jqdialog.css', 'HTW/modal.css', 'viral-contests/contests/header.css', 'viral-contests/contests/video-form.css', 'HTW/tooltip.css'));
+    $assets[]['style_sheets']= array_merge( $viewCSS, array('HTW/portal.css', 'HTW/jqdialog.css', 'HTW/modal.css', 'viral-contests/contests/header.css', 'viral-contests/contests/approve-pitches.css', 'HTW/tooltip.css'));
+    $assets[]['style_sheets']= array_merge( $viewCSS, array('HTW/portal.css', 'HTW/jqdialog.css', 'HTW/modal.css', 'viral-contests/contests/header.css', 'viral-contests/contests/approve-videos.css', 'HTW/tooltip.css', 'HTW/rating.css'));
+
+    //
+    $assets[]['style_sheets'] = array('users/announcement-widget.css', 'HTW/project-posting.css', 'users/relationship.css', 'HTW/modal.css', 'HTW/chosen.css', 'HTW/slider.css', 'HTW/frames.css', 'HTW/mini-profiles.css', 'projects/new-browse.css', 'HTW/portal.css', 'HTW/pagination.css');
+    $assets[]['style_sheets']= array('users/announcement-widget.css', 'HTW/portal.css', 'HTW/slider.css', 'HTW/modal.css', 'HTW/pagination.css', 'projects/browse.css', 'HTW/widget.css');
+    $assets[]['style_sheets'] = array('admin/admin-welcome.css');
+    $assets[]['style_sheets'] = array('admin/report.css');
+    $assets[]['style_sheets'] = array('HTW/button-tabs.css', 'HTW/sorter.css', 'HTW/tooltip.css');
+    $assets[]['style_sheets'] = array('HTW/button-tabs.css', 'HTW/sorter.css');
+    $assets[]['style_sheets'] = array('HTW/button-tabs.css', 'HTW/modal.css', 'admin/admin-header.css');
+    $assets[]['style_sheets'] = array('HTW/button-tabs.css', 'admin/report.css', 'admin/admin-header.css');
+    $assets[]['style_sheets'] = array('HTW/button-tabs.css', 'admin/report.css', 'admin/admin-header.css');
+    $assets[]['style_sheets'] = array('HTW/button-tabs.css', 'admin/report.css', 'HTW/pagination.css', 'admin/admin-header.css','admin/mkt.css');
+    $assets[]['style_sheets'] = array('HTW/button-tabs.css', 'admin/admin-header.css', 'HTW/pagination.css', 'admin/report.css');
+    $assets[]['style_sheets'] = array('HTW/button-tabs.css', 'admin/withdrawals.css', 'admin/admin-header.css');
+    $assets[]['style_sheets'] = array('HTW/button-tabs.css', 'admin/leaderboard.css', 'HTW/modal.css', 'admin/admin-header.css');
+    $assets[]['style_sheets'] = array('HTW/button-tabs.css', 'admin/report.css', 'HTW/modal.css', 'admin/admin-header.css');
+    $assets[]['style_sheets'] = array('HTW/button-tabs.css', 'admin/report.css', 'HTW/modal.css', 'admin/admin-header.css');
+    $assets[]['style_sheets'] = array('HTW/button-tabs.css', 'admin/report.css', 'HTW/modal.css', 'admin/admin-header.css');
+    $assets[]['style_sheets'] = array('HTW/button-tabs.css', 'admin/report.css', 'HTW/pagination.css', 'admin/admin-header.css');
+    $assets[]['style_sheets'] = array('HTW/button-tabs.css', 'HTW/tooltip.css', 'admin/promo-codes.css', 'admin/admin-header.css');
+    $assets[]['style_sheets'] = array('HTW/button-tabs.css', 'HTW/tooltip.css', 'admin/edit.css', 'admin/admin-header.css');
+    $assets[]['style_sheets'] = array('HTW/button-tabs.css','HTW/tooltip.css', 'admin/edit.css', 'admin/admin-header.css');
+    $assets[]['style_sheets'] = array('HTW/button-tabs.css', 'HTW/jquery.Jcrop.css', 'admin/report.css', 'HTW/pagination.css', 'admin/admin-header.css','admin/mkt.css');
+    $assets[]['style_sheets'] = array('HTW/button-tabs.css', 'HTW/pagination.css', 'admin/admin-header.css', 'admin/report.css');
+    $assets[]['style_sheets'] = array('HTW/frames.css', 'HTW/button-tabs.css','admin/admin-header.css', 'admin/landing_pages.css', 'HTW/modal.css');
+    $assets[]['style_sheets'] = array('HTW/frames.css', 'HTW/button-tabs.css','admin/admin-header.css');
+    $assets[]['style_sheets'] = array('HTW/pagination.css', 'HTW/frames.css', 'HTW/button-tabs.css','admin/admin-header.css');
+    $assets[]['style_sheets'] = array('HTW/button-tabs.css', 'admin/admin-header.css');
+    $assets[]['style_sheets'] = array('HTW/button-tabs.css', 'admin/admin-header.css');
+    $assets[]['style_sheets'] = array('home/how-it-works.css');
+    $assets[]['style_sheets'] = array('home/careers.css');
+    $assets[]['style_sheets'] = array('HTW/contact-us.css', 'home/contact-us.css', 'home/help.css');
+    $assets[]['style_sheets'] = array('home/start-contest.css');
+    $assets[]['style_sheets'] = array('HTW/frames.css', 'HTW/project-posting.css', 'home/freelance.css');
+    $assets[]['style_sheets'] = array('HTW/widget.css', 'HTW/completeness-bar.css', 'HTW/icons.css', 'HTW/sidebar.css', 'HTW/frames.css', 'users/home.css', 'HTW/tri-state-checkbox.css', 'users/announcement-widget.css');
+    $assets[]['style_sheets'] = array('HTW/widget.css', 'HTW/completeness-bar.css', 'HTW/icons.css', 'HTW/sidebar.css', 'HTW/frames.css', 'users/home.css', 'users/home-choose.css', 'users/announcement-widget.css');
+    $assets[]['style_sheets'] = array('HTW/completeness-bar.css', 'HTW/icons.css', 'HTW/sidebar.css', 'users/path-freelance.css', 'HTW/tri-state-checkbox.css');
+    $assets[]['style_sheets'] = array('home/login-registration.css', 'users/connect.css', 'home/help.css');
+    $assets[]['style_sheets'] = array('home/test.less', 'home/login-registration.css', 'home/help.css');
+    $assets[]['style_sheets'] = array();
+    $assets[]['style_sheets'] = array('users/expectations-page.css');
+    $assets[]['style_sheets'] = array('users/changes-page.css');
+    $assets[]['style_sheets'] = array('users/relationship.css', 'HTW/modal.css', 'HTW/chosen.css', 'HTW/slider.css', 'HTW/frames.css', 'HTW/mini-profiles.css', 'users/browse.css', 'HTW/portal.css', 'HTW/pagination.css');
+    $assets[]['style_sheets'] = array_merge($listCSS, array('users/my-freelancers.css', 'HTW/frames.css'));
+    $assets[]['style_sheets'] = array('HTW/frames.css', 'HTW/chosen.css', 'HTW/icons.css', 'HTW/headers.css', 'HTW/button-tabs.css','HTW/modal.css', 'HTW/portal.css', 'HTW/tooltip.css', 'users/profile.css', 'users/relationship.css', 'users/profile-approval.css', 'HTW/pagination.css', 'path-to-x.css', 'freelance/posting-level.css', 'forms/new_credit_card.css', 'forms/registration.css', 'forms/login.css');
+    $assets[]['style_sheets'] = array('HTW/frames.css', 'HTW/icons.css', 'HTW/headers.css', 'users/profile.css');
+    $assets[]['style_sheets'] = array_merge($viewCSS, array('HTW/chosen.css', 'HTW/portal.css', 'HTW/pagination.css', 'users/profile.css', 'users/profile-approval.css'));
+    $assets[]['style_sheets'] = array_merge($listCSS, array('users/connect.css', 'users/settings.css', 'HTW/popup.css'));
+    $assets[]['style_sheets'] = array_merge($listCSS, array('HTW/tri-state-checkbox.css', 'users/settings.css', 'HTW/popup.css'));
+    $assets[]['style_sheets'] = array_merge($listCSS, array('users/settings.css'));
+    $assets[]['style_sheets'] = array_merge($listCSS, array('users/settings.css', 'HTW/frames.css'));
+    $assets[]['style_sheets'] = array_merge($listCSS, array('users/financials.css', 'HTW/portal.css'));
+    $assets[]['style_sheets'] = array_merge($listCSS, array('HTW/portal.css'));
+    $assets[]['style_sheets'] = array_merge($listCSS, array('HTW/modal.css', 'HTW/portal.css', 'forms/new_credit_card.css'));
+    $assets[]['style_sheets'] = $listCSS;
+    $assets[]['style_sheets'] = array_merge($listCSS, array('HTW/modal.css', 'messages/messages.css'));
+    $assets[]['style_sheets'] = array('HTW/headers.css', 'HTW/button-tabs.css', 'HTW/sidebar.css', 'HTW/tri-state-checkbox.css', 'HTW/completeness-bar.css', 'users/connect.css');
+
+    //FREELANCE
+    $assets[]['style_sheets'] = array_merge($listCSS, array('freelance/list.css', 'HTW/contests-vs-freelance.css'));
+    $assets[]['style_sheets'] = array_merge($viewCSS, array('freelance/header.css', 'HTW/mini-profiles.css', 'HTW/jquery.fancybox-1.3.4.css', 'freelance/job-brief-expander.css', 'freelance/negotiation.css'));
+    $assets[]['style_sheets'] = array_merge($viewCSS, array('freelance/header.css', 'HTW/mini-profiles.css', 'HTW/jquery.fancybox-1.3.4.css', 'freelance/job-brief-expander.css', 'freelance/negotiation.css', 'forms/registration.css'));
+    $assets[]['style_sheets'] = array_merge($viewCSS, array('HTW/comments.css', 'freelance/header.css', 'HTW/jquery.fancybox-1.3.4.css', 'HTW/mini-profiles.css', 'freelance/application.css',  'freelance/message-box.css', 'freelance/discussion-board.css'));
+    $assets[]['style_sheets'] = array_merge($viewCSS, array('freelance/header.css', 'HTW/jquery.fancybox-1.3.4.css', 'HTW/mini-profiles.css', 'freelance/negotiation.css', 'forms/new_credit_card.css'));
+    $assets[]['style_sheets'] = array('HTW/contact-us.css', 'HTW/frames.css','HTW/chosen.css', 'HTW/modal.css', 'path-to-x.css', 'freelance/posting-level.css', 'forms/new_credit_card.css', 'forms/registration.css');
+    $assets[]['style_sheets'] = array( 'HTW/new-contact-us.css', 'HTW/frames.css', 'HTW/chosen.css', 'HTW/modal.css', 'path-to-x-2.css', 'freelance/posting-level.css', 'forms/new_credit_card.css', 'forms/registration.css', 'HTW/slider.css');
+    $assets[]['style_sheets'] = array('HTW/frames.css', 'path-to-x-2.css','forms/new_job_new_credit_card.css', 'forms/new_job_registration.css');
+    $assets[]['style_sheets'] = array_merge($viewCSS, array('freelance/header.css', 'HTW/jquery.fancybox-1.3.4.css', 'HTW/mini-profiles.css', 'freelance/view.css', 'freelance/discussion-board.css', 'scalable-content/skills-lists.css'));
+    $assets[]['style_sheets'] = array_merge($viewCSS, array('HTW/comments.css', 'freelance/header.css', 'HTW/jquery.fancybox-1.3.4.css', 'HTW/mini-profiles.css', 'freelance/candidates.css',  'freelance/message-box.css', 'freelance/discussion-board.css' ));
+    $assets[]['style_sheets'] = array_merge($viewCSS, array('HTW/sidebar.css', 'HTW/message-counter.css', 'freelance/assignment.css', 'forms/new_credit_card.css'));
+    $assets[]['style_sheets'] = array_merge($viewCSS, array('HTW/comments.css', 'HTW/sidebar.css', 'HTW/message-counter.css', 'freelance/assignment.css', 'freelance/message-box.css',  'forms/new_credit_card.css'));
+    $assets[]['style_sheets'] = array_merge($viewCSS, array('HTW/comments.css', 'HTW/sidebar.css', 'HTW/message-counter.css', 'freelance/assignment.css', 'freelance/files.css', 'freelance/message-box.css', 'forms/new_credit_card.css'));
+    $assets[]['style_sheets'] = array_merge($viewCSS, array('HTW/jquery.fancybox-1.3.4.css', 'HTW/sidebar.css', 'HTW/message-counter.css', 'freelance/assignment.css', 'freelance/workdiary.css', 'HTW/slider.css', 'forms/new_credit_card.css'));
+    $assets[]['style_sheets'] = array_merge($viewCSS, array('HTW/sidebar.css', 'HTW/message-counter.css', 'freelance/assignment.css', 'forms/new_credit_card.css'));
+    $assets[]['style_sheets'] = array_merge($viewCSS, array('HTW/sidebar.css', 'HTW/message-counter.css', 'freelance/assignment.css', 'path-to-x.css', 'forms/new_credit_card.css'));
+    $assets[]['style_sheets'] = array_merge($viewCSS, array('HTW/sidebar.css', 'HTW/message-counter.css', 'freelance/assignment.css', 'forms/new_credit_card.css'));
+    $assets[]['style_sheets'] = array_merge($viewCSS, array('HTW/sidebar.css', 'HTW/message-counter.css', 'freelance/assignment.css', 'forms/new_credit_card.css'));
+    $assets[]['style_sheets'] = array_merge($viewCSS, array('HTW/sidebar.css', 'HTW/message-counter.css', 'freelance/assignment.css', 'forms/new_credit_card.css'));
+    $assets[]['style_sheets'] = array_merge($viewCSS, array('freelance/end-contract.css', 'HTW/rating.css', 'HTW/modal.css'));
+    $assets[]['style_sheets'] = array_merge($viewCSS, array('freelance/end-contract.css', 'HTW/rating.css'));
+    $assets[]['style_sheets'] = array_merge($viewCSS, array('HTW/jquery.fancybox-1.3.4.css', 'HTW/credibility-bar.css', 'scalable-content/mkt.css', 'HTW/featured-in.css', 'HTW/frames.css','HTW/mini-profiles.css','HTW/project-posting.css','scalable-content/keyword-page.css', 'scalable-content/skills-lists.css'));
+    $assets[]['style_sheets'] = array_merge($viewCSS, array('scalable-content/mkt.css', 'scalable-content/skills-lists.css'));
+    $assets[]['style_sheets'] = array('scalable-content/mkt.css', 'scalable-content/contest-page.css', 'HTW/contest-posting.css', 'HTW/did-you-know.css', 'designtourney/mkt.css', 'scalable-content/skills-lists.css', 'HTW/featured-in.css', 'HTW/frames.css');
+    $assets[]['style_sheets'] = array('HTW/contest-posting.css', 'HTW/pagination.css');
+    $assets[]['style_sheets'] = array_merge(array('HTW/widget.css', 'referrals/invite-your-friends.css', 'HTW/frames.css', 'HTW/bootstrap.css'), $viewCSS);
+    $assets[]['style_sheets'] = array_merge(array('HTW/widget.css', 'referrals/contest-contest.css', 'HTW/frames.css'), $viewCSS);
+    $assets[]['style_sheets'] = array('landing-pages/landing-pages.css');
+    $assets[]['style_sheets'] = array_merge(array('HTW/did-you-know.css', 'scalable-content/mkt.css', 'landing-pages/layout-1.css'), $viewCSS);
+    $assets[]['style_sheets'] = array_merge(array('HTW/did-you-know.css', 'scalable-content/mkt.css', 'landing-pages/layout-2.css', 'HTW/featured-in.css', 'HTW/contest-posting.css', 'scalable-content/skills-lists.css'), $viewCSS);
+    $assets[]['style_sheets'] = array_merge(array('HTW/did-you-know.css', 'scalable-content/mkt.css', 'landing-pages/layout-3.css', 'HTW/map.css', 'HTW/counter.css', 'HTW/contest-posting.css', 'HTW/featured-in.css'), $viewCSS);
+
+
+    $base_styles = array(
+      'header-footer/menu.css',
+      'header-footer/list.css',
+      'header-footer/icon.css',
+      'header-footer/footer.css',
+      'header-footer/navbar.css',
+      'header-footer/dropdown-login-box.css',
+      'HTW/screen.css',
+      'HTW/custom.css',
+      'HTW/dropdown.css',
+      'HTW/ui.css',
+      'HTW/buttons.css',
+      'HTW/fallr.css',
+      'HTW/qtip.css',
+      'HTW/inputs.css',
+      'HTW/message-counter.css',
+      'HTW/social-widgets.css',
+      'mkt/type/proximanova.css',
+      'HTW/bootstrap-buttons.css'
+    );
+
+    set_time_limit(5000);
+
+    $ci = &get_instance();
+    $ci->load->library('lessc', 'lessc');
+
+    $ci->lessc->setFormatter("compressed");
+
+    $version = $this->config->item('version');
+
+    foreach( $assets as $index => $styles)
+    {
+      if( count($styles['style_sheets']) )
+      {
+        $style_sheets = array_merge($styles['style_sheets'],$base_styles);
+        $ci->lessc->clearFiles();
+
+        foreach( $style_sheets as $sheet )
+        {
+          $ci->lessc->addFile($sheet);
+        }
+
+        echo $index . '=>' . $ci->lessc->compileAll(true, '1234') . '<br />';
+      }
+    }
   }
 
 }

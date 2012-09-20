@@ -4,14 +4,16 @@
   h2 { text-align: center; margin:70px 0 0; }
   p.sub-heading { text-align: center; }
   .chalkboard {
-    background: url('https://ddx0up2kmekjw.cloudfront.net/images/new-wrapper/background.jpg') bottom center;
+    background: url('https://ddx0up2kmekjw.cloudfront.net/images/new-wrapper/blackboard.jpg') bottom center;
     .underlined { padding-bottom:8px; background: url('https://ddx0up2kmekjw.cloudfront.net/images/new-wrapper/underline.png') bottom center no-repeat; font-size: 130%; margin:0 5px; }
     @media (max-width: 767px) {
       .bottom-overlay p { line-height: 1; padding-top: 15px; font-size: 80%; }
     }
   }
   #home-hero {
+    background: url('https://ddx0up2kmekjw.cloudfront.net/images/new-wrapper/home-overlay.png') bottom center;
     background-color: transparent;
+    margin-bottom:0;
     color:white;
     .border-radius(0);
     height:580px;
@@ -72,9 +74,10 @@
     padding-bottom: 80px;
     h2 { margin-bottom: 50px }
     .speech.top { height: 95px; }
-    .speech.bottom { height: 200px; }
+    .speech.bottom { height: 200px; p { padding-top: 12px; } }
     .speech.right { height: 250px; font-size: @baseFontSize * 1.4; line-height: 1.3; }
     .facebook { margin-top: 25px; }
+    img { margin-bottom: 10px; }
     @media (min-width: 1200px) { .speech.right { font-size: round(@baseFontSize * 1.5); } }
     @media (max-width: 979px) { .speech.right { font-size: @baseFontSize * 1.2; } }
     @media (max-width: 767px) { .speech.top, .speech.bottom { height: 100px; } .speech.right { height: 150px; } }

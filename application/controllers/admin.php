@@ -1,4 +1,4 @@
-<?php
+<?php if (!defined('BASEPATH')) exit('No direct script access allowed');
 /**
  * the admin controller
  *
@@ -23,6 +23,8 @@ class Admin extends CI_Controller {
       $this->session->set_userdata('auth_user_id', $this->session->userdata('admin_id'));
       $this->session->unset_userdata('admin_id');
     }
+    // bump memory limit for the entire controller
+    ini_set('memory_limit', '512M');
   }
 
   /**
@@ -89,8 +91,11 @@ class Admin extends CI_Controller {
     {
       $this->session->set_usermsg(4, 'Sorry, only administrators and Yoda can see this page.');
       redirect('users/login');
-      exit();
+
+      // need to exit because this method is called from another method
+      exit_cleanup();
     }
+
   }
 
   /**
@@ -1095,14 +1100,14 @@ class Admin extends CI_Controller {
     {
       $this->session->set_usermsg(2, 'Promo code "'.$this->promoCode->code.'" is now active!');
     }
+
     redirect('admin/promoCodes');
   }
 
   public function uniqueCode($objectType)
   {
-    $data['data'] = ( $this->db->where('code', $this->input->get('code'))->get( $objectType )->num_rows() == 0 );
-    $data['data'] = json_encode($data['data']);
-    $this->load->view('ajax-response', $data);
+    $data = ($this->db->where('code', $this->input->get('code'))->get( $objectType )->num_rows() == 0);
+    view_json_response($data);
   }
 
   /**
@@ -1155,6 +1160,7 @@ class Admin extends CI_Controller {
       else
         $this->session->set_usermsg(2, ucfirst($objectType).' '.$this->$objectType->code.' is now active!');
     }
+
     redirect();
   } // process
 
@@ -1171,13 +1177,13 @@ class Admin extends CI_Controller {
     {
       $msg = $this->$objectType->delete();
       $this->session->set_usermsg(2, $msg);
-      redirect();
     }
     else
     {
       $this->session->set_usermsg(4, $this->$objectType->msgDoesntExist());
-      redirect();
     }
+
+    redirect();
   } // delete
 
   public function loginAs($id)
@@ -1214,7 +1220,9 @@ class Admin extends CI_Controller {
     {
       $this->session->set_usermsg(4, 'Sorry, only administrators and Yoda can see this page.');
       redirect('users/login');
+      return;
     }
+
   }
 
   function processWithdrawal($id, $mtcn = null)
@@ -1238,13 +1246,17 @@ class Admin extends CI_Controller {
           $this->notification->withdrawProcessed($this->withdrawal);
         }
       }
+
       redirect('admin/withdrawals');
+      return;
     }
     else
     {
       $this->session->set_usermsg(4, 'Sorry, only administrators and Yoda can see this page.');
       redirect('users/login');
+      return;
     }
+
   }
 
   function processCancelWithdrawal($id)
@@ -1279,11 +1291,13 @@ class Admin extends CI_Controller {
       }
 
       redirect('admin/withdrawals');
+      return;
     }
     else
     {
       $this->session->set_usermsg(4, 'Sorry, only administrators and Yoda can see this page.');
       redirect('users/login');
+      return;
     }
 
   }
@@ -1307,13 +1321,17 @@ class Admin extends CI_Controller {
       {
         $this->db->insert('mkt_metadata_niches', array('niche_name' => $name, 'niche_url' => $nicheUrl, 'niche_type' => $nicheType, 'category_id' => $nicheCategory));
       }
+
       redirect($url);
+      return;
     }
     else
     {
       $this->session->set_usermsg(4, 'Sorry, only administrators and Yoda can see this page.');
       redirect('users/login');
+      return;
     }
+
   }
 
   /**
@@ -1371,6 +1389,7 @@ class Admin extends CI_Controller {
         }
         $this->db->where('id', $contestId)->update('dt_projects', array('mkt_material_checked' => 1));
         redirect($url);
+        return;
       }
       elseif($jobId)
         {
@@ -1411,6 +1430,7 @@ class Admin extends CI_Controller {
         $this->db->where('id', $jobId)->update('fr_jobs', array('mkt_material_checked' => 1));
 
         redirect($url);
+        return;
       }
       elseif($userId)
       {
@@ -1446,13 +1466,17 @@ class Admin extends CI_Controller {
         $this->db->where('id', $userId)->update('users', array('mkt_material_checked' => 1));
 
         redirect($url);
+        return;
       }
+
     }
     else
     {
       $this->session->set_usermsg(4, 'Sorry, only administrators and Yoda can see this page.');
       redirect('users/login');
+      return;
     }
+
   }
 
   /**
@@ -1522,7 +1546,7 @@ class Admin extends CI_Controller {
 
         $filter['status'] = 4;
         $filter['deleted'] = 0;
-        $projects = (isset($noResults) ? array() : $this->project->get($filter, null, $projPerPage, ($page-1)*$projPerPage));
+        $projects = (isset($noResults) ? array() : $this->project->get($filter, null, $projPerPage, ($page-1)*$projPerPage, true));
 
         $config['per_page'] = 1;
         $config['uri_segment'] = 5;
@@ -1645,7 +1669,9 @@ class Admin extends CI_Controller {
     {
       $this->session->set_usermsg(4, 'Sorry, only administrators and Yoda can see this page.');
       redirect('users/login');
+      return;
     }
+
   } // mkt
 
   function create_contest_thumb($contest_id = null, $entry_id = null)
@@ -1664,7 +1690,7 @@ class Admin extends CI_Controller {
         {
           $this->session->set_usermsg(4, 'No such entry.');
           redirect('admin/mkt');
-          exit();
+          return;
         }
 
         $point1 = $this->input->post('point1');
@@ -1682,7 +1708,7 @@ class Admin extends CI_Controller {
         {
           $this->session->set_usermsg(4, 'Error with crop coordinates');
           redirect('admin/mkt');
-          exit();
+          return;
         }
 
         // Insert into database
@@ -1691,7 +1717,7 @@ class Admin extends CI_Controller {
         ', y1='.$y1.', x2='.$x2.', y2='.$y2.';');
 
         redirect('admin/mkt');
-        exit(true);
+        return;
       }
 
       // Grab contest_id and entry_id from POST if set
@@ -1708,8 +1734,9 @@ class Admin extends CI_Controller {
         {
           $this->session->set_usermsg(4, 'No contest selected');
           redirect('admin/mkt');
-          exit();
+          return;
         }
+
         $this->project->read($contest_id);
         $entry_id = $this->project->winners('1')->entry_id;
       }
@@ -1719,7 +1746,7 @@ class Admin extends CI_Controller {
       {
         $this->session->set_usermsg(4, 'No such entry. Are you sure the contest has a winner selected?');
         redirect('admin/mkt');
-        exit();
+        return;
       }
 
       // Show view
@@ -1738,8 +1765,9 @@ class Admin extends CI_Controller {
     {
       $this->session->set_usermsg(4, 'Sorry, only administrators and Yoda can see this page.');
       redirect('users/login');
-      exit();
+      return;
     }
+
   }
 
   function leaderboard($start_date = null, $end_date = null)
@@ -1801,7 +1829,9 @@ class Admin extends CI_Controller {
     {
       $this->session->set_usermsg(4, 'Sorry, only administrators and Yoda can see this page.');
       redirect('users/login');
+      return;
     }
+
   }
 
   function exportAccountsToExcel($start_date = null, $end_date = null)
@@ -1855,7 +1885,9 @@ class Admin extends CI_Controller {
     {
       $this->session->set_usermsg(4, 'Sorry, only administrators and Yoda can see this page.');
       redirect('users/login');
+      return;
     }
+
   }
 
   function exportContactsToExcel($start_date = null, $end_date = null)
@@ -1911,7 +1943,9 @@ class Admin extends CI_Controller {
     {
       $this->session->set_usermsg(4, 'Sorry, only administrators and Yoda can see this page.');
       redirect('users/login');
+      return;
     }
+
   }
 
   /**
@@ -1978,7 +2012,9 @@ class Admin extends CI_Controller {
     {
       $this->session->set_usermsg(4, 'Sorry, only administrators and Yoda can see this page.');
       redirect('users/login');
+      return;
     }
+
   }
 
   /**
@@ -2000,12 +2036,15 @@ class Admin extends CI_Controller {
       }
 
       redirect($_SERVER['HTTP_REFERER']);
+      return;
     }
     else
     {
       $this->session->set_usermsg(4, 'Sorry, only administrators and Yoda can see this page.');
       redirect('users/login');
+      return;
     }
+
   }
 
   /**
@@ -2023,11 +2062,13 @@ class Admin extends CI_Controller {
       $this->session->set_usermsg(2, 'The payment method has been reset');
 
       redirect($_SERVER['HTTP_REFERER']);
+      return;
     }
     else
     {
       $this->session->set_usermsg(4, 'Sorry, only administrators and Yoda can see this page.');
       redirect('users/login');
+      return;
     }
 
   }
@@ -2046,11 +2087,13 @@ class Admin extends CI_Controller {
       $this->session->set_usermsg(2, 'The payment method has been unlocked');
 
       redirect($_SERVER['HTTP_REFERER']);
+      return;
     }
     else
     {
       $this->session->set_usermsg(4, 'Sorry, only administrators and Yoda can see this page.');
       redirect('users/login');
+      return;
     }
 
   }
@@ -2076,7 +2119,9 @@ class Admin extends CI_Controller {
     {
       $this->session->set_usermsg(4, 'Sorry, only administrators and Yoda can see this page.');
       redirect('users/login');
+      return;
     }
+
   }
 
   function payUser($user_id, $project_id)
@@ -2090,12 +2135,15 @@ class Admin extends CI_Controller {
       $this->user->pay($this->project);
       $this->session->set_usermsg(2, 'Payment recorded in the database. Don\'t forget to submit the actual payment in PayPal!');
       redirect('admin/userDetails/'.$this->user->id);
+      return;
     }
     else
     {
       $this->session->set_usermsg(4, 'Sorry, only administrators and Yoda can see this page.');
       redirect('users/login');
+      return;
     }
+
   }
 
   function surveys($excel = false)
@@ -2126,8 +2174,7 @@ class Admin extends CI_Controller {
       {
         header("Content-type: application/x-msdownload");
         header("Content-Disposition: attachment; filename=clients.xls");
-        $data['data'] = $this->load->view('admin/archive-clients-excel', $data, true);
-        $this->load->view('ajax-response', $data);
+        $this->load->view('admin/archive-clients-excel', $data);
       }
       else
         $this->load->view('includes/main', $data);
@@ -2136,7 +2183,9 @@ class Admin extends CI_Controller {
     {
       $this->session->set_usermsg(4, 'Sorry, only administrators and Yoda can see this page.');
       redirect('users/login');
+      return;
     }
+
   }
 
   /**
@@ -2171,6 +2220,7 @@ class Admin extends CI_Controller {
     {
       $this->session->set_usermsg(4, 'Sorry, only administrators and Yoda can see this page.');
       redirect('users/login');
+      return;
     }
 
   }
@@ -2255,6 +2305,7 @@ class Admin extends CI_Controller {
       $discounts = $this->input->post('discounts');
       $default = $this->input->post('default');
       $note = $this->input->post('note');
+      $is_refund = $this->input->post('refund');
 
       $note = trim($note);
 
@@ -2262,13 +2313,40 @@ class Admin extends CI_Controller {
       $this->transferLedgerCredits($discounts, $id, null, 'discounts', $note);
       $this->transferLedgerCredits($default, $id, null, 'default', $note);
 
+      // if this is a refund for a design contest
+      if( $is_refund );
+      {
+        $project_id = $this->input->post('refund_project_id');
+        $this->load->model('project');
+        $this->project->read( $project_id );
+        $global_project_id = $this->project->project_get_project_id();
+        $parent_invoice_id = $this->db->select('invoices.id')->where(array('user_id'=>$this->user->id, 'project_id'=>$global_project_id) )->where('action&0x00008000 = 0', null, false)->get('invoices')->row()->id;
+
+        $this->invoice->clear();
+        $this->invoice->user_id = $this->user->id;
+        $this->invoice->action =  Invoice::$_ACTION['subsystem_system'] | Invoice::$_ACTION['rel_system'] | Invoice::$_ACTION['sys_refund_dc'] | Invoice::$_ACTION['sys_refund'];
+        $this->invoice->action |= invoice::$_ACTION['flag_fail'];
+        $this->invoice->status |= Ledger::$_STATUS['reversed'];
+        $this->invoice->amt_htw = $default * -1;
+        $this->invoice->amt_total = $default * -1;
+        $this->invoice->project_id = $global_project_id;
+        $this->invoice->parent_invoice = $parent_invoice_id;
+        $this->invoice->created = dbtime();
+        $this->invoice->modified = dbtime();
+        $this->invoice->note = $note;
+        $this->invoice->save();
+      }
+
       redirect('admin/ledgerCredits/' . $id);
+      return;
     }
     else
     {
       $this->session->set_usermsg(4, 'Sorry, only administrators and Yoda can see this page.');
       redirect('users/login');
+      return;
     }
+
   }
 
  /**
@@ -2397,7 +2475,9 @@ class Admin extends CI_Controller {
     {
       $this->session->set_usermsg(4, 'Sorry, only administrators and Yoda can see this page.');
       redirect('users/login');
+      return;
     }
+
   }
 
   function simulation($post = '', $id = 1)
@@ -3376,7 +3456,7 @@ class Admin extends CI_Controller {
         sendEmail($data);
         // Take them back to the simulation page
         redirect('admin/simulation');
-        exit();
+        return;
       }
 
       // Show the list of events and preload the form for event 1
@@ -3394,7 +3474,9 @@ class Admin extends CI_Controller {
     {
       $this->session->set_usermsg(4, 'Sorry, only administrators and Yoda can see this page.');
       redirect('users/login');
+      return;
     }
+
   }
 
 /**
@@ -3534,10 +3616,10 @@ class Admin extends CI_Controller {
         }
 
         // AJAX return
-        $data['data'] = json_encode($data, JSON_HEX_TAG|JSON_HEX_AMP|JSON_HEX_QUOT);
-        $this->load->view('ajax-response', $data);
+        view_json_response($data, JSON_HEX_TAG|JSON_HEX_AMP|JSON_HEX_QUOT);
         return;
       }
+
       // Get the configuration from the file and return by ajax
       if(!empty($file))
       {
@@ -3548,8 +3630,7 @@ class Admin extends CI_Controller {
         $ini_array = parse_ini_file('./dev_scripts/mkt/landing-pages/'.$file, true);
 
         //AJAX return
-        $data['data'] = json_encode($ini_array, JSON_HEX_TAG|JSON_HEX_AMP|JSON_HEX_QUOT);
-        $this->load->view('ajax-response', $data);
+        view_json_response($ini_array, JSON_HEX_TAG|JSON_HEX_AMP|JSON_HEX_QUOT);
         return;
       }
 
@@ -3593,7 +3674,9 @@ class Admin extends CI_Controller {
     {
       $this->session->set_usermsg(4, 'Sorry, only administrators and Darth Vader can see this page.');
       redirect('users/login');
+      return;
     }
+
   }
 
 /**
@@ -3627,15 +3710,16 @@ class Admin extends CI_Controller {
       $data['view'] = $this->load->view('admin/contest-selection', $data, true);
 
       //AJAX return
-      $data['data'] = json_encode($data, JSON_HEX_TAG|JSON_HEX_AMP|JSON_HEX_QUOT);
-      $this->load->view('ajax-response', $data);
+      view_json_response($data, JSON_HEX_TAG|JSON_HEX_AMP|JSON_HEX_QUOT);
       return;
     }
     else
     {
       $this->session->set_usermsg(4, 'Sorry, only administrators and Darth Vader can see this page.');
       redirect('users/login');
+      return;
     }
+
   }
 
   /**
@@ -3664,7 +3748,7 @@ class Admin extends CI_Controller {
         {
           $this->session->set_usermsg('1', 'No signature file found for the main jar');
           redirect('admin/client_software_updates');
-          exit();
+          return;
         }
 
         if($windows_updater && empty($_FILES['updaterSigWindows']['name']))
@@ -3694,7 +3778,7 @@ class Admin extends CI_Controller {
         {
           $this->session->set_usermsg('1', 'No version specified');
           redirect('admin/client_software_updates');
-          exit();
+          return;
         }
         else
         {
@@ -3795,7 +3879,7 @@ class Admin extends CI_Controller {
           $this->session->set_usermsg('1', 'Version '.$version.' uploaded successfully.');
 
         redirect('admin/client_software_updates');
-        exit();
+        return;
       }
 
       // Get Latest Version From DB
@@ -3825,7 +3909,9 @@ class Admin extends CI_Controller {
     {
       $this->session->set_usermsg(4, 'Sorry, only administrators and Picard can see this page.');
       redirect('users/login');
+      return;
     }
+
   }
 
 
@@ -3887,7 +3973,9 @@ class Admin extends CI_Controller {
     {
       $this->session->set_usermsg(4, 'Sorry, only administrators and Kirk can see this page.');
       redirect('users/login');
+      return;
     }
+
   }
 
   /**
@@ -3966,6 +4054,7 @@ class Admin extends CI_Controller {
       redirect('users/login');
       return;
     }
+
     $this->load->model('socialclick', 'social');
 
     // If we are displaying the breakdown for a single clicker
@@ -4022,7 +4111,10 @@ class Admin extends CI_Controller {
           $this->project->createZohoPotential();
         else
           $this->project->updateZohoPotential();
+
         redirect('admin/designContests');
+        return;
+
         break;
       case 'freelance':
         $this->job->read($id);
@@ -4030,7 +4122,10 @@ class Admin extends CI_Controller {
           $this->job->createZohoPotential();
         else
           $this->job->updateZohoPotential();
+
         redirect('admin/jobs');
+        return;
+
         break;
     }
   }

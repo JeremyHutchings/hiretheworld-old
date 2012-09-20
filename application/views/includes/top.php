@@ -30,7 +30,7 @@
   <input type="hidden" id="want_no_standards" value="<?= $this->input->cookie('no_standards') ?>" />
   <![endif]-->
 
-  <div class="navbar">
+  <div class="navbar navbar-static-top">
     <div class="container">
       <div class="nav">
         <div class="logo span-5">
@@ -52,9 +52,7 @@
           <ul class="list">
             <li class="first-element"><a href="<?= site_url('designtourney/projects/new/') ?>">Start a Design Contest</a></li>
             <li><a href="<?= site_url('how-it-works/contests-employers') ?>">How Contests Work</a></li>
-            <li><a href="<?= site_url('designtourney/projects/new/') ?>">Pricing</a></li>
-            <li><a href="<?= site_url('start-a-design-project') ?>">Start a Design Project</a></li>
-            <li class="last-element"><a href="<?= site_url('how-it-works/projects-employers') ?>">How Projects Work</a></li>
+            <li class="last-element"><a href="<?= site_url('designtourney/projects/new/') ?>">Pricing</a></li>
           </ul>
         </div>
         <div class="menu dropdown">
@@ -62,9 +60,7 @@
           <ul class="list">
             <li class="first-element"><a href="<?= site_url('graphic-design/examples/all') ?>">Design Gallery</a></li>
             <li><a href="<?= site_url('browse/projects/DESIGN') ?>">Open Contests</a></li>
-            <li><a href="<?= site_url('browse/projects/OPEN') ?>">Open Projects</a></li>
-            <li><a href="<?= site_url('browse/people/') ?>">Designers</a></li>
-            <li class="last-element"><a href="<?= site_url('skills') ?>">Skills</a></li>
+            <li class="last-element"><a href="<?= site_url('browse/people/') ?>">Designers</a></li>
           </ul>
         </div>
         <div class="menu dropdown">
@@ -77,13 +73,9 @@
         <div class="menu dropdown">
           <b>Help</b>
           <ul class="list">
-            <li class="first-element"><a href="<?= site_url('contests-vs-freelance') ?>">Looking for Designers?</a></li>
-            <li><a href="<?= site_url('browse/projects/OPEN') ?>">Looking for Work?</a></li>
-            <li><a href="<?= site_url('how-it-works/projects-employers') ?>">How Projects Work</a></li>
-            <li><a href="<?= site_url('how-it-works/contests-employers') ?>">How Contests Work</a></li>
+            <li class="first-element"><a href="<?= site_url('how-it-works/contests-employers') ?>">How Contests Work</a></li>
             <li><a href="http://hiretheworld.zendesk.com" target="_blank">Help Center</a></li>
             <li><a href="<?= site_url('forum') ?>">Forum</a></li>
-            <li><a href="<?= site_url('tools') ?>">Tools</a></li>
             <li class="last-element"><a href="<?= site_url('contact-us') ?>">Contact Us</a></li>
           </ul>
         </div>
@@ -151,8 +143,10 @@
       <?
         if (isset($light_header_footer) && $light_header_footer == true)  {
           include('mkt/static/includes/header-light.php');
-        } else {
+        } elseif( (!isset($assets['style_version']) || $assets['style_version'] == 1) ) {
           include('mkt/static/includes/header.php');
+        } elseif( $assets['style_version'] == 2 ) {
+          include('mkt/static/new-wrapper/includes/header.php');
         }
       ?>
     </div>

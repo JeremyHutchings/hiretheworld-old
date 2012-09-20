@@ -500,6 +500,9 @@ class File extends BaseModel
     if( $this->is('confirmed') && $size == 'normal' )
     {
       $image = $this->s3->getObject($this->hashed_name, $bucket);
+      $dir = $this->source_id;
+      mkdir(self::$_UPLOAD_PATH.$dir);
+      $dir_created = true;
       $location = self::$_UPLOAD_PATH.$this->hashed_name;
       file_put_contents($location, $image);
     }
@@ -511,6 +514,9 @@ class File extends BaseModel
     elseif( $size == 'thumb' )
     {
       $image = $this->s3->getObject($this->hashed_name, $bucket);
+      $dir = 'thumb_'.$this->source_id;
+      mkdir(self::$_UPLOAD_PATH.$dir);
+      $dir_created = true;
       $location = self::$_UPLOAD_PATH.'thumb_'.$this->hashed_name;
       file_put_contents($location, $image);
     }
@@ -529,8 +535,11 @@ class File extends BaseModel
 
     $contents = file_get_contents($location);
     $filetype = $this->get_mime_by_info($location);
-    if( $ci->s3->putObject($this->hashed_name, $contents, $bucket, $this->type()->s3_acl, $filetype, null, true) )
+    if( $ci->s3->putObject($this->hashed_name, $contents, $bucket, $this->type()->s3_acl, $filetype, null, null) )
       unlink($location);
+    // If we created a temp directory, delete it
+    if( !empty($dir_created) )
+      rmdir(self::$_UPLOAD_PATH.$dir);
   }
 
   public function createThumb($size = 190, $watermark_image = null, $thumbBucketName = null)
@@ -607,7 +616,7 @@ class File extends BaseModel
       $objectdata = file_get_contents($image_config['new_image']);
       $content_type = $this->get_mime_by_info($image_config['new_image']);
 
-      if($ci->s3->putObject($this->hashed_name, $objectdata, $bucketname, $this->type()->s3_acl, $content_type, null, true))
+      if($ci->s3->putObject($this->hashed_name, $objectdata, $bucketname, $this->type()->s3_acl, $content_type, null, null))
         $success = true;
     }
 
@@ -720,7 +729,7 @@ class File extends BaseModel
     {
       if( $purpose->code == 'dce')
       {
-        $ci = & get_instance();
+        $ci = &get_instance();
         $entry = $ci->load->model_temp('entry');
         $entry->read( $this->source_id );
         $contest = $entry->project();

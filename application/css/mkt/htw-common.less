@@ -16,13 +16,14 @@ h2 { font-size: @h2FontSize; }
         font-size: @baseFontSize;
       }
     }
+    padding-left:0;
   }
   .brand {
     background: @logoGrayUrl left top no-repeat;
     height:32px;
   }
   a.hover, a:hover { color: @htwBlue; text-decoration: none; }
-  a, b { font-size: @smallFontSize; font-weight: bold; color: #939393; }
+  a, b { font-size: @smallFontSize; font-weight: bold; color: #939393; text-decoration: none; }
   .footer-bottom {
     margin-top: 10px;
     a, b, span {
@@ -30,6 +31,7 @@ h2 { font-size: @h2FontSize; }
       color: lighten(#939393, 10%);
     }
   }
+  a:visited { color: #939393; text-decoration: none; }
   .sharing a { padding-left: 20px; }
   .twitter {
     background: #f7f9fb url('/mkt/images/twitter-icon.png') no-repeat left;
@@ -46,6 +48,8 @@ h2 { font-size: @h2FontSize; }
   .linkedin {
     background: #f7f9fb url('/mkt/images/linkedin-icon.png') no-repeat left;
   }
+
+  a.btn { color: @white; }
 }
 
 .facebook {
@@ -57,17 +61,17 @@ h2 { font-size: @h2FontSize; }
     padding:5px;
     bottom: 32px;
     left: 15px;
-    width: 95px; 
-    height: 22px; 
-    background-color: @white; 
-    .border-radius(5px); 
-    border: 1px solid @black; 
+    width: 95px;
+    height: 22px;
+    background-color: @white;
+    .border-radius(5px);
+    border: 1px solid @black;
   }
 }
 
 .design-example {
-  .border-radius(10px); 
-  border: 1px solid #dcdcdc; 
+  .border-radius(10px);
+  border: 1px solid #dcdcdc;
   background-color: @white;
   .box-shadow(1px 1px 5px rgba(0,0,0,.1));
   img { width:350px; display: block; margin: 10px auto; text-align: center; }
@@ -81,8 +85,8 @@ h2 { font-size: @h2FontSize; }
     height: 48px;
     padding-top:10px;
     background: url('https://ddx0up2kmekjw.cloudfront.net/images/new-wrapper/price-tag.png') no-repeat;
-    p { 
-      .rotate(5deg); 
+    p {
+      .rotate(5deg);
       margin-bottom: 2px;
       text-align: center;
       &.price { font-weight: bold; font-size: @baseFontSize * 1.3 }
@@ -119,11 +123,11 @@ h2 { font-size: @h2FontSize; }
     position:absolute;
     bottom: -13px;
     left: 15px;
-    width: 0; 
-    height: 0; 
+    width: 0;
+    height: 0;
     border-left: 13px solid transparent;
     border-right: 13px solid transparent;
-    border-top: 13px solid @white; 
+    border-top: 13px solid @white;
   }
 }
 
@@ -163,17 +167,17 @@ h2 { font-size: @h2FontSize; }
     }
     .border-radius(0 0 10px 10px);
   }
-  &.highlight { 
-    margin-top:-10px; 
+  &.highlight {
+    margin-top:-10px;
     height: 220px;
     border-color: @htwBlue;
     color: #557898;
     font-size: round(@baseFontSize * 1.4);
     .box-shadow(0 0 8px @htwBlue);
     .popular { font-size: @smallFontSize; margin-top:-22px; }
-    .bottom { 
+    .bottom {
       background-color: #e7eef6;
-      p { 
+      p {
         font-size: round(@baseFontSize * 2.4);
         &.small { font-size: @smallFontSize - 2; color: #557898;}
       }
@@ -201,8 +205,10 @@ h2 { font-size: @h2FontSize; }
     text-align: center;
     height:@overlayHeight;
     p { line-height: @overlayHeight; padding:0; margin:0; }
-    &.blue { background: fade(@grayBlueDark, 65%); 
-              #gradient > .vertical-three-colors(fade(@grayBlueDark, 10%), fade(lighten(@grayBlueDark, 20%), 70%), 40%, lighten(@grayBlueDark, 25%);}
+    &.blue {
+      background: fade(@grayBlueDark, 65%);
+      #gradient > .vertical-three-colors(fade(@grayBlueDark, 10%), fade(lighten(@grayBlueDark, 20%), 70%), 40%, lighten(@grayBlueDark, 25%));
+    }
   }
 }
 
@@ -247,10 +253,14 @@ h2 { font-size: @h2FontSize; }
   margin-bottom: 0px;
   .brand {
     background: @logoUrl center no-repeat;
+    @media (max-width: 480px) {
+      background: @logoSmallUrl center no-repeat;
+    }
+  }
+  .brand, .logo {
     width:210px;
     height:29px;
-    @media (max-width: 480px) { 
-      background: @logoSmallUrl center no-repeat;
+    @media (max-width: 480px) {
       width:140px;
       height:20px;
     }
@@ -258,11 +268,14 @@ h2 { font-size: @h2FontSize; }
   .buttons {
     float:right;
     margin-bottom: 5px;
-  }  
+  }
   .nav li {
     font-weight: bold;
     font-size: @baseFontSize;
     line-height: @navbarHeight - 30;
+  }
+  .list {
+    li { line-height: 1; }
   }
   .btn-navbar {
     margin: 20px 10px;
@@ -283,6 +296,8 @@ h2 { font-size: @h2FontSize; }
     .box-shadow(~"inset 0 1px 5px rgba(0,0,0,.25)");
     border-color: rgba(0,0,0,.55) rgba(0,0,0,.35) rgba(0,0,0,.25);
   }
+  &:visited { color: @white; }
+  text-decoration: none;
 }
 
 .btn-success {

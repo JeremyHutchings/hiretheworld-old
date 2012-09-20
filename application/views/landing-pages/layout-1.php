@@ -1,17 +1,19 @@
-<? if(!empty($page_data['page_config']["contest_ids"]))
-   {
-     $ci = &get_instance();
-     $contest = $ci->load->model_temp('project', true);
-     $winner = $ci->load->model_temp('entry');
-     foreach (explode(",", $page_data['page_config']["contest_ids"]) as $id) 
-     {
-       $contest->read(intval($id));
-       $winner->read($contest->winners(1)->entry_id);
-       $contests[] = array('url' => createProjectURL($contest), 'img' => $winner->file()->thumb(), 'title' => $contest->name);
-     } 
-   } 
+<?
+  if(!empty($page_data['page_config']["contest_ids"]))
+  {
+    $ci = &get_instance();
+    $contest = $ci->load->model_temp('project', true);
+    $winner = $ci->load->model_temp('entry');
+    foreach (explode(",", $page_data['page_config']["contest_ids"]) as $id)
+    {
+      $contest->read(intval($id));
+      $winner->read($contest->winners(1)->entry_id);
+      $contests[] = array('url' => createProjectURL($contest), 'img' => $winner->file()->thumb(), 'title' => $contest->name);
+    }
+  }
+
+  $call_to_action = site_url("/designtourney/projects/new/").(!is_numeric($page_data['page_config']["project_type_id"]) ? '' : '?pti='.$page_data['page_config']["project_type_id"].'&amp;step=2');
 ?>
-<? $call_to_action = site_url("/designtourney/projects/new/").(!is_numeric($page_data['page_config']["project_type_id"]) ? '' : '?pti='.$page_data['page_config']["project_type_id"].'&amp;step=2') ?>
 <div id="content" class="how-it-works contests">
       <div class="container">
         <div class="span-24 center">

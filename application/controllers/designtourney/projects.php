@@ -43,27 +43,32 @@ class Projects extends CI_Controller {
   /**
    * Check if the current project has been deleted, and redirect to home if it is, unless they are an admin
    */
-  public function checkDeleted()
+  protected function checkDeleted()
   {
     if (!$this->project->exists() or ($this->project->isDeleted() and !$this->auth_user->isAdministrator()))
     {
       $this->session->set_usermsg(4, 'This contest does not exist.');
       redirect('home');
-      exit;
+
+      // need to exit because this method is called from another method
+      exit_cleanup();
     }
+
   }
 
   /**
    * check if the current project is in moderation, and redirect to home
    * if it is, unless they are owner or admin
    */
-  public function checkModeration()
+  protected function checkModeration()
   {
     if (!$this->project->exists())
     {
       $this->session->set_usermsg(4, 'This contest does not exist.');
       redirect('home');
-      exit;
+
+      // need to exit because this method is called from another method
+      exit_cleanup();
     }
 
     if (($this->project->status == Project::$_STATUS['Moderation']))
@@ -74,7 +79,9 @@ class Projects extends CI_Controller {
         {
           $this->session->set_usermsg(4, 'This contest is in moderation.');
           redirect('home');
-          exit;
+
+          // need to exit because this method is called from another method
+          exit_cleanup();
         }
 
         // falling through the isAdministrator and isOwner checks means
@@ -83,7 +90,9 @@ class Projects extends CI_Controller {
       else
       {
         redirect('home');
-        exit;
+
+        // need to exit because this method is called from another method
+        exit_cleanup();
       }
 
     }
@@ -120,7 +129,7 @@ class Projects extends CI_Controller {
     {
       $this->session->set_usermsg(4, 'This contest does not exist.');
       redirect('home');
-      exit;
+      return;
     }
 
     // First time we are saving a brand new project
@@ -294,9 +303,7 @@ class Projects extends CI_Controller {
       $data['live_contest'] = createProjectURL($this->project);
     }
 
-
-    $data['data'] = json_encode ( $data );
-    $this->load->view('ajax-response', $data);
+    view_json_response($data);
   }
 
   /**
@@ -382,7 +389,9 @@ class Projects extends CI_Controller {
     {
       $this->session->set_usermsg(9, 'Sorry, only administrators and Yoda can use this function.');
       redirect('users/login');
+      return;
     }
+
     redirect('admin/designContests');
   }
 
@@ -416,6 +425,7 @@ class Projects extends CI_Controller {
     {
       $this->session->set_usermsg(9, 'Sorry, only administrators and Yoda can use this function.');
       redirect('users/login');
+      return;
     }
 
     redirect('admin/designContests');
@@ -440,7 +450,9 @@ class Projects extends CI_Controller {
     {
       $this->session->set_usermsg(9, 'Sorry, only administrators and Yoda can use this function.');
       redirect('users/login');
+      return;
     }
+
     redirect('admin/designContests');
   }
 
@@ -457,19 +469,16 @@ class Projects extends CI_Controller {
 
       $this->checkType();
       $this->project->refund();
-      $this->load->library('operation');
-      $this->load->model('invoice');
-      $ret = $this->operation->refundDC( $this->project );
-      if( $ret['status'] == true )
-        $this->session->set_usermsg(2, 'This contest has been refunded. <strong>MAKE SURE YOU SELECT THE WINNERS FOR THIS CONTEST</strong>.');
-      else
-        $this->session->set_usermsg(4, 'Couldn\'t refund the contest.');
+      $this->session->set_usermsg(2, 'This contest has been refunded.');
+
     }
     else
     {
       $this->session->set_usermsg(9, 'Sorry, only administrators and Yoda can use this function.');
       redirect('users/login');
+      return;
     }
+
     redirect('admin/designContests');
   }
 
@@ -490,7 +499,9 @@ class Projects extends CI_Controller {
     {
       $this->session->set_usermsg(9, 'Sorry, only administrators and Yoda can use this function.');
       redirect('users/login');
+      return;
     }
+
     redirect('admin/designContests');
   }
 
@@ -511,7 +522,9 @@ class Projects extends CI_Controller {
     {
       $this->session->set_usermsg(9, 'Sorry, only administrators and Yoda can use this function.');
       redirect('users/login');
+      return;
     }
+
     redirect('admin/designContests');
   }
 
@@ -541,7 +554,9 @@ class Projects extends CI_Controller {
     {
       $this->session->set_usermsg(9, 'Sorry, only administrators and Yoda can use this function.');
       redirect('users/login');
+      return;
     }
+
     redirect('admin/designContests');
   }
 
@@ -556,9 +571,10 @@ class Projects extends CI_Controller {
       $field = $this->input->post('field');
       $this->project->$field = $this->input->post('value');
       $this->project->save();
-      $data['data'] = $this->project->$field;
-      $this->load->view('ajax-response', $data);
+      $data = $this->project->$field;
+      view_raw_response($data);
     }
+
   }
 
   public function nda($project_id)
@@ -578,7 +594,11 @@ class Projects extends CI_Controller {
       $this->load->view('includes/main', $data);
     }
     else
+    {
       redirect(createProjectURL($this->project));
+      return;
+    }
+
   }
 
   public function viewNDA($project_id)
@@ -707,6 +727,7 @@ class Projects extends CI_Controller {
         $this->notification->contestEndedEarly($this->project, $guy);
       }
     }
+
     redirect(createProjectURL($project_id));
   }
 
@@ -735,6 +756,7 @@ class Projects extends CI_Controller {
     {
       $this->session->set_usermsg(9, 'Please log in as this contest\'s employer before rating it\'s entries.');
       redirect('users/login'); // checked message and aware of problems
+      return;
     }
     else
     {
@@ -742,9 +764,13 @@ class Projects extends CI_Controller {
       {
         $this->session->set_usermsg(9, 'You must be logged in to view the brief. If you have not signed up, please sign up.');
         redirect('users/login');  // checked message and aware of problems
+        return;
       }
       elseif( $this->project->has('nda') and $this->auth_user->loggedIn() and !$this->auth_user->signedNDA($this->project) and !$this->session->userdata('canVote'.$this->project->id) )
+      {
         redirect('designtourney/projects/nda/'.$this->project->id);
+        return;
+      }
       else
       {
         if( $this->project->ended() and $this->project->status('Open') )
@@ -828,17 +854,21 @@ class Projects extends CI_Controller {
         $data['order'] = $this->input->get('order') ? $this->input->get('order') : $session_order;
         $data['rating'] = $rating;
         if (!$this->project->published())
+        {
           $data['page'] = 'brief';
+        }
         elseif( $rating )
+        {
           $data['page'] = 'rating';
+        }
         elseif( $this->input->get('desid') )
         {
           $data['page'] = 'designer';
         }
         else
+        {
           $data['page'] = 'view';
-/*        $data['content_file'] = 'projects/entriesList';*/
-        $data['project_discussion'] = $this->load->view('projects/discussion', $data, true);
+        }
 
         $data['mktBanner'] = true;
         $this->load->model('project', 'projectObject', true);
@@ -852,7 +882,7 @@ class Projects extends CI_Controller {
         $data['IncludeSessionID'] = true;
 
         $data['assets'] = get_assets('projects/view');
-        $data['assets']['body_bottom_code'] = self::getConversionCode('p2p-completion');
+        $data['assets']['body_top_code'] = self::getConversionCode('p2p-completion');
 
         $data['page_title'] = $this->project->projectType()->name.' Design Contests &raquo; '.$this->project->name.' &raquo; Page '.$page_number;
         $data['page_description'] = 'Number of entries: ' . $this->project->numberOfEntries() . '. Contest type: ' . $this->project->projectType()->_html->name . '. Entries page '.$page_number . '. Description: ' . $this->project->_html->public_description;
@@ -866,12 +896,17 @@ class Projects extends CI_Controller {
 
         if(!$this->project->ended())
         {
-          $numberOfComments = count( $this->project->commentsSinceLastVisit($this->auth_user) );
-          if( $numberOfComments > 0 )
+          $last_comments = $this->project->commentsSinceLastVisit($this->auth_user);
+          $data['last_comments'] = extract_subelements_from_array($last_comments, 'id');
+
+          $numberOfComments = count($last_comments);
+          if ($numberOfComments)
           {
-            $data['global_message'] = 'There are '.$numberOfComments.' comments since your last visit. Please scroll to the bottom of the page to view them!';
+            $data['global_message'] = "There are {$numberOfComments} comments since your last visit.";
           }
-          $this->auth_user->setVisit($this->project);
+
+          // watch the project if viewed
+          $this->auth_user->watch($this->project);
         }
         $this->load->view('includes/main', $data);
       }
@@ -915,7 +950,9 @@ class Projects extends CI_Controller {
     {
       $this->session->set_usermsg(9, 'Please log in as this contest\'s employer before adding features to it.');
       redirect('users/login');  // checked message and aware of problems
+      return;
     }
+
   }
 
   public function calculateAddonsPrice($id)
@@ -1002,9 +1039,7 @@ class Projects extends CI_Controller {
       $data['paypal_form'] = $this->setupPayPal('features', $data);
     }
 
-
-    $data['data'] = json_encode($data);
-    $this->load->view('ajax-response', $data);
+    view_json_response($data);
   }
 
   public function payment($id, $addons = false)
@@ -1018,6 +1053,7 @@ class Projects extends CI_Controller {
     {
       $this->session->set_usermsg(9, 'Please log in as this contest\'s employer before making a payment for it.');
       redirect('users/login'); // checked message and aware of problems
+      return;
     }
     else
     {
@@ -1098,7 +1134,9 @@ class Projects extends CI_Controller {
         {
           $this->session->set_usermsg(2, 'Success! Your changes have been applied to your contest.');
           redirect(createProjectURL($this->project));
+          return;
         }
+
       }
       // if we're paying for a brand new contest to start:
       else
@@ -1489,8 +1527,9 @@ class Projects extends CI_Controller {
           $this->Subscription->add($this->project->owner_id, 'Project', SystemLog::getMessageOffset('Project', Project::$_LOG_TYPES['first_project']), $this->project->id, 1, true, Subscription::generateTrigger($this->project->length-1));
           $this->project->logClassMessage(Project::$_LOG_TYPES['first_project']);
         }
+
         redirect(createProjectURL($this->project));
-        exit;
+        return;
       }
       else
       {
@@ -1513,16 +1552,20 @@ class Projects extends CI_Controller {
         {
           case 'publish':
             redirect('designtourney/projects/new/'.$this->project->id.'?pti='.$this->project->project_type_id.'&step=4', true);
+            return;
+
             break;
           case 'features':
             redirect('designtourney/projects/add-ons/'.$this->project->id);
+            return;
+
             break;
         }
 
       }
 
-      exit;
     }
+
   }
 
   public function refundStart($id)
@@ -1548,10 +1591,14 @@ class Projects extends CI_Controller {
 
     if( $this->auth_user->isAdministrator() ) {
       redirect('admin/refunds');
+      return;
     }
-    else {
+    else
+    {
       redirect('designtourney/projects');
+      return;
     }
+
   }
 
   public function refundComplete($id)
@@ -1573,11 +1620,15 @@ class Projects extends CI_Controller {
       $this->session->show_usermsg( 2, 'The projects refund process has been completed.');
     }
 
-    if( $this->auth_user->isAdministrator() ) {
+    if( $this->auth_user->isAdministrator() )
+    {
       redirect('admin/refunds');
+      return;
     }
-    else {
+    else
+    {
       redirect('designtourney/projects');
+      return;
     }
   }
 
@@ -1600,6 +1651,7 @@ class Projects extends CI_Controller {
       {
         $this->session->set_usermsg(9, 'Please log in as this contest\'s employer before extending it.');
         redirect('users/login');
+        return;
       }
       elseif( $this->project->extendable(project::$_EXTEND_FREE_CHAR) )
       {
@@ -1610,12 +1662,15 @@ class Projects extends CI_Controller {
         $this->project->save();
         $this->session->set_usermsg(2, 'Your contest has been extended by 1 day!');
         redirect('designtourney/projects/mine');
+        return;
       }
       else
       {
         $this->session->set_usermsg(4, 'Sorry, you are no longer eligible for a free extension.');
         redirect('designtourney/projects/mine');
+        return;
       }
+
     }
     elseif( $type == 'paid' )
     {
@@ -1641,6 +1696,7 @@ class Projects extends CI_Controller {
     {
       $this->session->set_usermsg(9, 'Please log in before viewing your contests.');
       redirect('users/login');
+      return;
     }
 
     if( $user_type == 'client' )
@@ -1717,7 +1773,9 @@ class Projects extends CI_Controller {
     {
       $this->session->set_usermsg(9, 'Please log before watching this contest.');
       redirect('users/login');
+      return;
     }
+
     $this->project->read( $project_id );
 
     $this->checkDeleted();
@@ -1744,7 +1802,11 @@ class Projects extends CI_Controller {
     $this->checkDeleted();
 
     if( !($this->auth_user->owns($this->project) or $this->auth_user->id == $designer_id) )
+    {
       redirect('users/login');
+      return;
+    }
+
     $this->load->model('comment', 'comment', true);
     $this->comment->populate( $this->input );
     $this->comment->toDesigns($designer_id, $project_id);
@@ -1763,7 +1825,11 @@ class Projects extends CI_Controller {
   {
     $project_id = $this->input->post('project_id');
     if( !$this->auth_user->loggedIn())
+    {
       redirect('users/login');
+      return;
+    }
+
     $this->load->model('comment', 'comment', true);
 
     $this->comment->populate( $this->input );
@@ -1774,7 +1840,6 @@ class Projects extends CI_Controller {
 
     $this->comment->toProject($this->project);
     $this->session->set_usermsg(2, 'Your comment has been sent.');
-    $this->auth_user->setVisit($this->project);
     redirect(createProjectURL($this->project));
   }
 
@@ -1783,7 +1848,11 @@ class Projects extends CI_Controller {
     $entry_id = $this->input->post('entry_id');
     $this->load->model('entry', 'entry', true);
     if( !$this->auth_user->loggedIn())
+    {
       redirect('users/login');
+      return;
+    }
+
     $this->load->model('comment', 'comment', true);
 
     $this->comment->populate( $this->input );
@@ -1793,7 +1862,7 @@ class Projects extends CI_Controller {
     {
       $this->session->set_usermsg(4, 'This contest does not exist.');
       redirect('home');
-      exit;
+      return;
     }
 
     $this->comment->toWinner($this->entry);
@@ -1817,7 +1886,7 @@ class Projects extends CI_Controller {
     {
       $this->session->set_usermsg(4, 'This contest does not exist.');
       redirect('home');
-      exit;
+      return;
     }
 
     $this->load->helper('path');
@@ -1839,12 +1908,15 @@ class Projects extends CI_Controller {
 
       $this->session->set_usermsg(2, 'Great! Your file has been uploaded, and the employer has been notified.');
       redirect('designtourney/projects/wrap-up/'.$this->entry->project()->id);
+      return;
     }
     else
     {
       $this->session->set_usermsg(4, $this->upload->display_errors('', ''));
       redirect('designtourney/projects/wrap-up/'.$this->entry->project()->id);
+      return;
     }
+
   }
 
   public function wrapUp($id)
@@ -1862,6 +1934,7 @@ class Projects extends CI_Controller {
       {
         $this->session->set_usermsg(3, 'Please confirm your email address before continuing to the wrap up.');
         redirect(createProjectURL($this->project));
+        return;
       }
       else
       {
@@ -1895,12 +1968,15 @@ class Projects extends CI_Controller {
     {
       $this->session->set_usermsg(4, 'You are not required to participate in the wrap up phase. Your prize has already been credited to your account');
       redirect('home');
+      return;
     }
     else
     {
       $this->session->set_usermsg(9, 'Please log in as this contest\'s employer or winning designer before continuing to the wrap up.');
       redirect('users/login'); // checked message and aware of problems
+      return;
     }
+
   }
 
   public function changePrizes($id)
@@ -1914,6 +1990,7 @@ class Projects extends CI_Controller {
     {
       $this->session->set_usermsg(9, 'Please log in as the employer before modifying your prizes.');
       redirect('users/login');
+      return;
     }
     else
     {
@@ -1965,17 +2042,21 @@ class Projects extends CI_Controller {
       }
 
       redirect('designtourney/projects/wrap-up/'.$id.'/#prize-'.$prize_rank, true);
+      return;
     }
     elseif( $this->project->isConfirmed($prize_rank) )
     {
       $this->session->set_usermsg(4, 'This entry has already been confirmed!');
       redirect('designtourney/projects/wrap-up/'.$id.'/#prize-'.$prize_rank, true);
+      return;
     }
     else
     {
       $this->session->set_usermsg(9, 'Please log in as the employer before confirming files.');
       redirect('users/login');
+      return;
     }
+
   }
 
   public function saveRating()
@@ -2057,15 +2138,24 @@ class Projects extends CI_Controller {
       $this->project->save();
 
       if( $this->auth_user->owns($this->project) )
+      {
         redirect('designtourney/projects/congrats/' . $this->project->id );
+        return;
+      }
       else
+      {
         redirect('designtourney/projects/wrap-up/'.$this->project->id.'/#prize-'.$this->projectWinner->prize_rank, true);
+        return;
+      }
+
     }
     else
     {
       $this->session->set_usermsg(9, 'Please log in before saving the rating.');
       redirect('users/login');
+      return;
     }
+
   }
 
   public function congrats($project_id = null)
@@ -2123,7 +2213,9 @@ class Projects extends CI_Controller {
     else
     {
       redirect('designtourney/projects/wrap-up/'.$this->project->id);
+      return;
     }
+
   }
 
   // @todo join with the firls controller delete()
@@ -2133,23 +2225,22 @@ class Projects extends CI_Controller {
 
     $this->checkDeleted();
 
-    $data['data'] = true;
+    $data = true;
     if( !$this->auth_user->owns($this->project) and is_null($file_id) )
-      $data['data'] = false;
+      $data = false;
     elseif( is_numeric($file_id) )
     {
       $this->load->model('file');
       $this->file->read($file_id);
       if( $this->file->exists() and $this->auth_user->owns( $this->file->source()->entry() ) )
       {
-        $data['data'] = $this->file->delete();
+        $data = $this->file->delete();
       }
     }
     else
-      $data['data'] = false;
+      $data = false;
 
-    $data['data'] = json_encode($data['data']);
-    $this->load->view('ajax-response', $data);
+    view_json_response($data);
   }
 
   /**
@@ -2182,12 +2273,12 @@ class Projects extends CI_Controller {
     if( $this->project->exists() and !$this->project->isDeleted() and !$this->input->get('step') )
     {
       redirect( 'designtourney/projects/new/'.$this->project->id.'/?pti='.$this->project->project_type_id.'&step=2', true );
-      exit;
+      return;
     }
     elseif ($this->project->isDeleted())
     {
       redirect(site_url('designtourney/projects/new/?clear_old_contest=1', true));
-      exit;
+      return;
     }
 
     if( !$this->project->exists() and !$this->input->get('clear_old_contest') and $this->input->cookie('htw_design_contest') and $contest_cookie = pre_ci_decode_decrypt_object( $this->input->cookie('htw_design_contest') ) )
@@ -2199,7 +2290,7 @@ class Projects extends CI_Controller {
       if( $this->project->exists() and ( $this->project->published() or $this->project->isDeleted() ) )
       {
         redirect('designtourney/projects/new/?clear_old_contest=1');
-        exit;
+        return;
       }
       if( $this->project->exists() and !$this->project->isDeleted() and !$this->input->get('step') )
       {
@@ -2261,8 +2352,9 @@ class Projects extends CI_Controller {
     if( $this->input->get('clear_old_contest') )
     {
       redirect('designtourney/projects/new');
-      exit;
+      return;
     }
+
     $data['industries'] = $this->db->where('niche_type', 1)->order_by('niche_name')->get('mkt_metadata_niches')->result();
     $data['showOlark'] = true;
     $data['project'] = $this->project;
@@ -2281,7 +2373,7 @@ class Projects extends CI_Controller {
 
     if( $step == 2 ) {
       // Put the google conversion code in.
-      $data['assets']['head_top_code'] = self::getConversionCode('p2p-step-2');
+      $data['assets']['body_top_code'] = self::getConversionCode('p2p-step-2');
 
       $data['mandatoryQuestions'] = $this->project->questions('mandatory');
       $data['optionalQuestions'] = $this->project->questions('optional');
@@ -2294,7 +2386,7 @@ class Projects extends CI_Controller {
       if( !$this->project->exists() )
       {
         redirect('home');
-        exit;
+        return;
       }
 
       // #3333 reverted
@@ -2359,8 +2451,7 @@ class Projects extends CI_Controller {
       $data['success'] = false;
     }
 
-    $data['data'] = json_encode($data);
-    $this->load->view('ajax-response', $data);
+    view_json_response($data);
   }
 
   public function love($project_id = null, $unlike = false)
@@ -2405,8 +2496,7 @@ class Projects extends CI_Controller {
       $data['success'] = false;
     }
 
-    $data['data'] = json_encode($data);
-    $this->load->view('ajax-response', $data);
+    view_json_response($data);
   }
 
   public function exampleSlides($thumbs = false)
@@ -2434,8 +2524,7 @@ class Projects extends CI_Controller {
       $data['success'] = false;
     }
 
-    $data['data'] = json_encode($data);
-    $this->load->view('ajax-response', $data);
+    view_json_response($data);
   }
 
   public function exampleContests( $type = 'all', $page_number = 1 )
@@ -2527,7 +2616,7 @@ class Projects extends CI_Controller {
     if( ENVIRONMENT == 'production' )
     {
       redirect('home');
-      exit;
+      return;
     }
     else
     {

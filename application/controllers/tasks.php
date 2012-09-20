@@ -16,8 +16,28 @@ class Tasks extends CI_Controller {
     $this->load->helper('script_auth');
     script_auth();
 
+    // disable session batch write because we make echo a lot in this
+    // controller, this controller isn't meant for normal users
+    $ci->session->batch_write = false;
+
     // bump memory limit for the entire controller
     ini_set('memory_limit', '512M');
+  }
+
+  /**
+   * session garbage collection
+   *
+   * Pass $full_scan into sess_gc.  If $full_scan is true, or if it is
+   * the verification value, sess_gc will do a full scan across the
+   * session table to determine which rows to delete.
+   *
+   * @param bool
+   */
+  function sessionGC($full_scan = false, $verification = null)
+  {
+    // call manual session garbage collection because it won't be done
+    // automatically any more
+    $this->session->sess_gc($full_scan);
   }
 
   function sendEmails($verification = null)
@@ -225,6 +245,11 @@ class Tasks extends CI_Controller {
           $this->HTW_User->read($user_id);
 
           // emit email through standard email view
+          $ci = &get_instance();
+          $query = "SELECT d.id AS id, d.name AS name, t.name AS type, SUM(p.amount) AS total, e.entries AS entries FROM dt_projects d JOIN dt_project_types t ON d.project_type_id = t.id JOIN dt_prizes p ON d.id = p.project_id LEFT JOIN (SELECT d.id AS id, COUNT(e.id) AS entries FROM dt_projects d JOIN dt_entries e ON d.id = e.project_id WHERE e.deleted = 0 AND e.withdrawn = 0 GROUP BY d.id) e ON d.id = e.id WHERE d.status = 2 AND d.start_date IS NOT NULL GROUP BY d.id ORDER BY e.entries ASC;";
+          $open_contest = $ci->db->query($query)->result();
+          $data['contest_array'] = $open_contest;
+
           $data['subject'] = 'New Projects at HiretheWorld';
           $data['recipients'] = $this->HTW_User->email_address;
 
@@ -417,7 +442,7 @@ class Tasks extends CI_Controller {
     echo 'Finished Generating Jobs XML!'.$newLine;
 
     echo 'Generating Contests XML'.$newLine;
-    $this->db->where('`deleted` = 0 AND start_date IS NOT NULL AND `draft` = 0 AND `status` IN (2,3,4) AND id NOT IN (SELECT `source_id` FROM `projects_features` WHERE `feature_id` IN (3, 4, 10, 11, 18))');
+    $this->db->where('`deleted` = 0 AND start_date IS NOT NULL AND `draft` = 0 AND `status` IN (2,3,4) AND id NOT IN (SELECT `source_id` FROM `projects_features` WHERE site = 2 AND `feature_id` IN (3, 4, 10, 11, 18))');
     $this->db->from('dt_projects');
     $count = $this->db->count_all_results();
 
@@ -435,7 +460,7 @@ class Tasks extends CI_Controller {
       xml_add_attribute($urlset_entry, 'xmlns', 'http://www.sitemaps.org/schemas/sitemap/0.9');
       $entry_count = 0;
 
-      $this->db->where('`deleted` = 0 AND start_date IS NOT NULL AND `draft` = 0 AND `status` IN (2,3,4) AND id NOT IN (SELECT `source_id` FROM `projects_features` WHERE `feature_id` IN (3, 4, 10, 11, 18))');
+      $this->db->where('`deleted` = 0 AND start_date IS NOT NULL AND `draft` = 0 AND `status` IN (2,3,4) AND id NOT IN (SELECT `source_id` FROM `projects_features` WHERE site = 2 AND `feature_id` IN (3, 4, 10, 11, 18))');
       $this->db->limit($perFile, $i*$perFile);
       $result = $this->db->get('dt_projects');
       foreach ($result->result() as $row)
@@ -595,9 +620,9 @@ class Tasks extends CI_Controller {
 
 
     if(!write_file($sitemapindex_location.'sitemap.xml', xml_print($sitemapxml, true)))
-     echo 'COULD NOT WRITE XML SITEMAP!'.$newLine;
+      echo 'COULD NOT WRITE XML SITEMAP!'.$newLine;
     else
-     echo 'XML Sitemap Written!'.$newLine;
+      echo 'XML Sitemap Written!'.$newLine;
 
     echo 'Finished Generating XML Sitemap'.$newLine;
 
@@ -1506,7 +1531,7 @@ class Tasks extends CI_Controller {
 
       foreach ($keyword_list as $keyword) {
         $this->db->query('INSERT IGNORE INTO seo_keywords (text, competition, monthly_search, words) VALUES ("'.$keyword['text'].'",'.$keyword['competition'].','.$keyword['monthly_search'].','.$keyword['words'].')');
-        $this->db->where('text', $keyword['text'])->set('fetch_count','fetch_count + 1', false)->set('last_fetched', date('Y-m-d H:i:s'))->update('seo_keywords');
+        $this->db->where('text', $keyword['text'])->set('fetch_count','fetch_count + 1', false)->set('last_fetched', dbtime())->update('seo_keywords');
         $keyword_id = $this->db->select('id')->where('text', $keyword['text'])->get('seo_keywords')->row()->id;
         $this->db->query('INSERT IGNORE INTO seo_parents (keyword_id, parent_id, parent_type, last_generated) VALUES ("'.$keyword_id.'",'.$this->thing->id.', '.$site.', NOW())');
       }
@@ -1583,87 +1608,165 @@ class Tasks extends CI_Controller {
   }
 
   /**
-   * Generates the new comment emails
+   * Generates the new comment notifications
+   *
+   * A comment notification is sent to each project_watcher who hasn't
+   * seen the comment yet.
    */
-  public function processCommentEmails($verification = null)
+  public function processCommentNotifications($verification = null)
   {
     $this->load->helper('email');
-    $this->load->model(array('htw_user', 'notification', 'systemproject'));
+    $this->load->model(array('comment', 'htw_user', 'notification', 'systemproject'));
 
-    $sql =
-    'SELECT p.system_project_id, p.user_id, s.project_owner_id,
-        COUNT(*) as count, MIN(c.id) as min_comment_id, MAX(c.id) as max_comment_id
-      FROM projects_watchers AS p
-      INNER JOIN comments AS c ON p.system_project_id = c.project_id AND p.user_id != c.user_id
-      INNER JOIN projects AS s ON s.project_id = p.system_project_id
-      WHERE c.date > p.last_seen AND c.date > p.last_emailed
-        AND (s.project_owner_id = p.user_id OR c.freelancer_id = p.user_id OR c.freelancer_id IS NULL)
-      GROUP BY p.system_project_id AND p.user_id';
+    // comments for each watching (system_project_id, user_id) pair
+    $sql = '
+      SELECT
+        p.project_id,
+        w.user_id,
+        p.project_owner_id AS employer_id,
+        c.freelancer_id,
+        p.project_type AS job_type,
+        p.project_job_id AS job_id,
+        c.id AS comment_id
 
+      FROM projects_watchers AS w
+      INNER JOIN projects AS p ON w.system_project_id = p.project_id
+      INNER JOIN comments AS c ON p.project_id = c.project_id
+      WHERE
+        w.user_id != c.user_id AND -- do not notify authors of their own comments
+        c.freelancer_id IS NOT NULL AND -- only consider private messaging
+        c.feedback = 0 AND
+        c.deleted = 0 AND
+        c.date > w.last_seen_private AND
+        c.date > w.last_emailed AND
+        (
+          w.user_id = c.freelancer_id OR
+          w.user_id = p.project_owner_id
+        )
+
+      ORDER BY project_id, user_id;
+    ';
+
+    // create an array of project_ids (and comment count) for each user
     $query = $this->db->query($sql);
     $results = array();
     foreach ($query->result() as $row)
     {
-      $r = new stdClass();
-      if(!empty($results[$row->user_id]))
+      // keep a dataset for each user_id
+      if (!isset($results[$row->user_id]))
       {
-        $r = $results[$row->user_id];
-        $r->projects = array();
-        $r->count = 0;
+        $new_r = new stdClass();
+        $new_r->projects = array();
+        $new_r->count = 0;
+
+        $results[$row->user_id] = $new_r;
       }
 
-      $p = new stdClass();
-      $p->project_id = $row->system_project_id;
-      $p->count = $row->count;
-      $p->owner_id = $row->project_owner_id;
-      $p->min_comment_id = $row->min_comment_id;
-      $p->max_comment_id = $row->max_comment_id;
+      $r = &$results[$row->user_id];
+      $r->count++;
 
-      $r->projects[] = $p;
-      $r->count += $p->count;
+      // keep stats on each project (per user)
+      if (!isset($r->projects[$row->project_id]))
+      {
+        $new_p = new stdClass();
 
-      $results[$row->user_id] = $r;
+        $new_p->project_id = $row->project_id;
+        $new_p->employer_id = $row->employer_id;
+        $new_p->freelancer_id = $row->freelancer_id;
+        $new_p->job_type = $row->job_type;
+        $new_p->job_id = $row->job_id;
+
+        $new_p->count = 0;
+        $new_p->messages = array();
+
+        $r->projects[$new_p->project_id] = $new_p;
+      }
+
+      $p = &$r->projects[$row->project_id];
+
+      $p->count++;
+      $p->messages[] = $row->comment_id;
+
+      // cleanup assignment by reference
+      unset($r);
+      unset($p);
     }
 
+    // generate a notification for each user
     foreach($results as $user => $obj)
     {
       $this->htw_user->read($user);
 
-      $projectsList = array();
-      foreach($obj->projects as $key => $project)
+      // generate a new notification for each project
+      foreach ($obj->projects as $project)
       {
-        $this->systemproject->read($project->project_id);
-        $projectObj = $this->systemproject->project_factory();
-        $project->obj = $projectObj;
-
-        if(
-            (($projectObj instanceof Job || $projectObj instanceof Assignment)&& $this->notification->userWantsEmail($user, 12) && $this->auth_user->id == $project->owner_id) ||
-            (($projectObj instanceof Job || $projectObj instanceof Assignment) && $this->notification->userWantsEmail($user, 7)) ||
-            (($projectObj instanceof Project || $projectObj instanceof Entry) && $this->notification->userWantsEmail($user, 18) && $this->auth_user->id == $project->owner_id) ||
-            (($projectObj instanceof Project || $projectObj instanceof Entry) && $this->notification->userWantsEmail($user, 15 ))
-          )
+        foreach ($project->messages as $message)
         {
-          $projectsList[] = $project;
+          $this->comment->read($message);
+          $temp_project = $this->systemproject->project_factory($project->project_id);
+
+          switch ($project->job_type)
+          {
+            case 2: // contest
+              // try to extract entry id from the comment (it'll be the
+              // first '#'), or use the latest entry id if we can't
+              if (preg_match('/#(\d+)/', $this->comment->body, $matches))
+              {
+                $entry = $temp_project->getEntryByNumber($matches[1]);
+              }
+              else
+              {
+                $entry = $temp_project->getLastEntry($project->freelancer_id);
+              }
+
+              // send appropriate notification to designer or employer
+              if ($user == $project->employer_id)
+              {
+                $this->notification->commentForOwner($entry, $this->comment);
+              }
+              else
+              {
+                $this->notification->commentForDesigner($entry, $this->comment);
+              }
+
+              break;
+            case 3: // job
+              $candidate = $temp_project->candidate($project->freelancer_id);
+              $assignment = $candidate->assignment();
+              if ($assignment->exists())
+              {
+                $this->notification->commentOnContract($this->comment, $assignment);
+              }
+              else
+              {
+                $this->notification->interview($this->comment, $candidate);
+              }
+
+              break;
+            case 102: // entry
+              // send appropriate notification to designer or employer
+              if ($user == $project->employer_id)
+              {
+                $this->notification->wrapupCommentForOwner($temp_project, $this->comment);
+              }
+              else
+              {
+                $this->notification->wrapupCommentForDesigner($temp_project, $this->comment);
+              }
+
+              break;
+          }
+
         }
+
       }
 
-      $data['recipients'] = $this->htw_user->email_address;
-      $data['pending'] = true;
-      $data['user'] = $this->htw_user;
-
-      $data['projects'] = $projectsList;
-      $data['count'] = $obj->count;
-
-      $plural = '';
-      if($obj->count > 1) $plural = 's';
-      $data['subject'] = 'New Message'.$plural.' For You at HiretheWorld';
-      $data['email_type'] = 112;
-      sendMassEmail('emails/messages-received', $data);
-
-      $this->db->where('system_project_id', $row->system_project_id);
-      $this->db->where('user_id', $row->user_id);
+      // set last_emailed
+      $this->db->where_in('system_project_id', array_keys($obj->projects));
+      $this->db->where('user_id', $user);
       $this->db->update('projects_watchers', array('last_emailed' => dbtime()));
     }
+
   }
 
   /*

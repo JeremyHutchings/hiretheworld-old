@@ -1033,38 +1033,49 @@ abstract class BaseProject extends BaseModel
   /**
    * Returns all undeleted comments since the last visit of $user.
    *
+   * If $private is false, refer to column last_seen_public, else refer
+   * to last_seen_private.
+   *
    * @param user object $user : Used to get the user id
+   * @param bool
    *
    * @return array : stdClass (comments)
    */
-  public function commentsSinceLastVisit($user)
+  public function commentsSinceLastVisit($user, $private = false)
   {
     $ci = &get_instance();
+
     $commentObj = $ci->load->model_temp('comment', true);
     $project_id = $this->project_get_project_id();
 
-    $this->db->select('c.id');
-    $this->db->from('projects_watchers AS p');
-    $this->db->join('comments AS c', 'p.system_project_id = c.project_id AND p.user_id != c.user_id');
-    $this->db->join('projects AS s', 's.project_id = p.system_project_id');
-    $this->db->where('c.date > p.last_seen');
-    $this->db->where('(s.project_owner_id = p.user_id OR c.freelancer_id = p.user_id OR c.freelancer_id IS NULL)');
-    $this->db->where('p.system_project_id', $project_id);
-    $this->db->where('p.user_id', $user->id);
+    $last_seen_field = 'last_seen_';
+    if (empty($private))
+    {
+      $last_seen_field .= 'public';
+      $ci->db->where('c.freelancer_id', NULL);
+    }
+    else
+    {
+      $last_seen_field .= 'private';
+      $ci->db->where('c.freelancer_id IS NOT NULL', null, false);
+    }
 
-    $query = $this->db->get();
+    $ci->db->select('c.id');
+    $ci->db->from('projects_watchers AS p');
+    $ci->db->join('comments AS c', 'p.system_project_id = c.project_id AND p.user_id != c.user_id');
+    $ci->db->join('projects AS s', 's.project_id = p.system_project_id');
+    $ci->db->where('c.deleted', 0);
+    $ci->db->where('c.date > p.' . $last_seen_field);
+    $ci->db->where('(s.project_owner_id = p.user_id OR c.freelancer_id = p.user_id OR c.freelancer_id IS NULL)');
+    $ci->db->where('p.system_project_id', $project_id);
+    $ci->db->where('p.user_id', $user->id);
+
+    $query = $ci->db->get();
     $comments = array();
 
     foreach ($query->result() as $row)
     {
       $comments[] = $commentObj->read($row->id);
-    }
-    
-    // Make the designer watch his entries
-    // @todo Remove this from this function
-    if(count($comments) == 0 && $user->owns($this))
-    {
-      $user->watch($this);
     }
 
     return $comments;

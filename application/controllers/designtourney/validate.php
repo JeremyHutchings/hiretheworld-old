@@ -7,25 +7,25 @@
  */
 class Validate extends CI_Controller {
 
-	function __construct()
-	{
-		parent::__construct();
+  function __construct()
+  {
+    parent::__construct();
     $this->config->setSite('designtourney');
-	}
+  }
 
   function promoCode()
   {
     $this->load->model('promocode');
     $code = $this->input->get('promo_code');
-    $data['data'] = false;
-	  if( trim($code) != '' )
+    $data = false;
+    if( trim($code) != '' )
     {
       $now = dbtime();
       if( $this->db->where('code', $code)->where('expiry >=', $now)->get('promo_codes')->num_rows() == 1 )
-        $data['data'] = true;
+        $data = true;
     }
-    $data['data'] = json_encode($data['data']);
-    $this->load->view('ajax-response', $data);
+
+    view_json_response($data);
   }
 
   function zipFile()
@@ -33,14 +33,11 @@ class Validate extends CI_Controller {
     $file = $this->input->get('file');
     $file = explode('.', $file);
     if( strtolower( end($file) ) == 'zip' )
-      $data['data'] = true;
+      $data = true;
     else
-      $data['data'] = false;
-    $data['data'] = json_encode($data['data']);
-    $this->load->view('ajax-response', $data);
+      $data = false;
 
+    view_json_response($data);
   }
 
 }
-
-?>
