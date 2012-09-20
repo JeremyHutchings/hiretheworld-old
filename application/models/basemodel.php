@@ -1002,6 +1002,36 @@ class BaseModel extends CI_Model
   }
 
   /**
+   * This is a version of logMessageList may be called by an overridden
+   * logMessageList.  It is currently used by contract, job, and
+   * project.
+   */
+  protected function logMessageList2($messageType, $lastProcessed = null, $options = null)
+  {
+    $ci = &get_instance();
+    $obj = $ci->load->model_temp('systemlog');
+    $table = $obj->_table;
+
+    $objType = SystemLog::getObjectType($this->getClass());
+
+    $conditions['successor'] = null;
+    $conditions['object_type'] = $objType;
+    $conditions['message_type'] = $messageType;
+    if(!is_null($options))
+    {
+      $filters = $this->prepareFilters( $options );
+      $conditions += $filters['filter'];
+    }
+    if (!is_null($lastProcessed))
+    {
+      $conditions['modified >='] = $lastProcessed;
+    }
+
+    $ci = &get_instance();
+    return $ci->db->where($conditions)->get($table)->result();
+  }
+
+  /**
    * log a custom message type to the activity log
    *
    * This is the same as logMessage except that it calls
