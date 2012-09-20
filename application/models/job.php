@@ -1628,83 +1628,6 @@ class Job extends BaseProject
     parent::saveFeatures(config_item('sites')->freelance, $paid_features, $free_features, $date);
   }
 
-  /****************************************************************
-   * BaseProject FUNCTIONALITY
-   ****************************************************************/
-  /**
-   * See superclass documentation.
-   *
-   * @return int
-   */
-  public function project_get_visible()
-  {
-    // Non-existing, deleted and private jobs are invisible on the browse page
-    if( !$this->exists() or $this->deleted or $this->private ) return 0;
-
-    // Draft and pending jobs are also invisible
-    if( $this->status == self::$_STATUS['closed']
-     or $this->status == self::$_STATUS['open'] )
-      return 1;
-    else
-      return 0;
-  }
-
-  public function project_get_name()
-  {
-    return $this->title;
-  }
-
-  /**
-   * See superclass documentation.
-   *
-   * @return int
-   */
-  public function project_get_global_status()
-  {
-    $ci = &get_instance();
-    $ci->load->model_only('SystemProject');
-
-    switch ((int)$this->status)
-    {
-      case self::$_STATUS['draft'] : return SystemProject::$_GLOBAL_STATUS['draft'];
-      case self::$_STATUS['pending'] : return SystemProject::$_GLOBAL_STATUS['draft'];
-      case self::$_STATUS['open'] : return SystemProject::$_GLOBAL_STATUS['open'];
-      case self::$_STATUS['closed'] : return SystemProject::$_GLOBAL_STATUS['close'];
-      default: return SystemProject::$_GLOBAL_STATUS['unset'];
-    }
-  }
-
-  /**
-   * See superclass documentation.
-   *
-   * @return int
-   */
-  public function project_get_subcategory_id()
-  {
-    return $this->category_id;
-  }
-
-  /**
-   * See superclass documentation.
-   *
-   * TODO: until we decide on a sorting order, we will continue to use
-   * publish_date instead of expiry_date so that we can implement an
-   * absolute difference with 'today' ordering.
-   *
-   * @return date
-   */
-  public function project_get_date()
-  {
-    if( $this->publish_date )
-    {
-      return $this->publish_date;
-    }
-    else
-    {
-      return $this->estimated_start_date;
-    }
-  }
-
   /**
    * Returns the amount of the deposit
    */
@@ -1718,62 +1641,6 @@ class Job extends BaseProject
     $budgetType = $ci->load->model_temp('budget_types', true);
     $budgetType->read( $this->budget_type_id );
     return $budgetType->deposit;
-  }
-
-  /**
-   * The total amount of budget on the job, including the administrator fees and feature fees.
-   *
-   * @return int
-   */
-  public function project_get_amount()
-  {
-    return $this->budget;
-  }
-
-  /**
-   * See superclass documentation.
-   *
-   * @return int
-   */
-  public function project_get_total()
-  {
-    return $this->budget;
-  }
-
-  /**
-   * See superclass documentation.
-   *
-   * @return int
-   */
-  public function project_get_entries()
-  {
-    return $this->numberOfCandidates();
-  }
-
-  /**
-  * Returns 1 if the current job is featured
-  * See superclass definition
-  */
-  public function project_get_featured()
-  {
-    if( $this->has('f') )
-      return 1;
-    else
-      return 0;
-  }
-
-  /**
-  * Returns 1 if the current job is highlighted
-  * See superclass definition
-  */
-  public function project_get_display()
-  {
-    $ci = &get_instance();
-    $ci->load->model_only('SystemProject');
-    if( $this->has('hl') )
-      return systemproject::$_DISPLAY_OPTIONS['highlight'];
-    else
-      return 0;
   }
 
   /**
@@ -1819,12 +1686,15 @@ class Job extends BaseProject
     return $this->status;
   }
 
-  /*
-  * getNiches
-  * returns an array of all the niches for a job. Returns 0 if no niches are found to select the 'none' item in the admin mkt panel select box.
-  *
-  * @return array of niche ids
-  */
+  /**
+   * getNiches
+   *
+   * returns an array of all the niches for a job. Returns 0 if no
+   * niches are found to select the 'none' item in the admin mkt panel
+   * select box.
+   *
+   * @return array of niche ids
+   */
   public function getNiches()
   {
     $ci = &get_instance();
@@ -1841,6 +1711,7 @@ class Job extends BaseProject
 
   /**
    * generateKeywords
+   *
    * Generate adwords keywords for this job
    *
    * @param  int $number
@@ -1866,12 +1737,13 @@ class Job extends BaseProject
   }
 
   /**
-  * getKeywords
-  * returns the list of keywords from the database for this job
-  *
-  * @param int $limit the number of keywords to return
-  * @return array of keywords
-  */
+   * getKeywords
+   *
+   * Returns the list of keywords from the database for this job.
+   *
+   * @param int $limit the number of keywords to return
+   * @return array of keywords
+   */
   public function getKeywords($limit = 12)
   {
     $ci = &get_instance();
@@ -1879,10 +1751,10 @@ class Job extends BaseProject
   }
 
   /**
-  * Return social clicks for this
-  * job given the parameters. parameters
-  * could be an optional array of option.
-  */
+   * Return social clicks for this job given the parameters.
+   *
+   * Parameters could be an optional array of option.
+   */
   public function socialClicks( $params = array() )
   {
     $ci = &get_instance();
@@ -1904,10 +1776,8 @@ class Job extends BaseProject
   }
 
   /**
-  * Returns true if this job has
-  * already received a social
-  * incentive
-  */
+   * Returns true if this job has already received a social incentive
+   */
   public function hasIncentive()
   {
     // If job doesn't exist return false
@@ -1919,9 +1789,11 @@ class Job extends BaseProject
   }
 
   /**
-  * Returns an array of this job's skills in the format of the browse people/project page
-  * array[category_id][skill_id] = skill_id
-  */
+   * Returns an array of this job's skills in the format of the browse
+   * people/project page
+   *
+   * array[category_id][skill_id] = skill_id
+   */
   public function browseSkills()
   {
     $job_skills = array();
@@ -1930,6 +1802,145 @@ class Job extends BaseProject
         $job_skills[$skill->category_id][$skill->id] = $skill->id;
     }
     return $job_skills;
+  }
+
+  /****************************************************************
+   * BaseProject FUNCTIONALITY
+   ****************************************************************/
+
+  /**
+   * See superclass documentation.
+   *
+   * @return int
+   */
+  public function project_get_subcategory_id()
+  {
+    return $this->category_id;
+  }
+
+  /**
+   * See superclass documentation.
+   *
+   * @return int
+   */
+  public function project_get_visible()
+  {
+    // Non-existing, deleted and private jobs are invisible on the browse page
+    if( !$this->exists() or $this->deleted or $this->private ) return 0;
+
+    // Draft and pending jobs are also invisible
+    if( $this->status == self::$_STATUS['closed']
+     or $this->status == self::$_STATUS['open'] )
+      return 1;
+    else
+      return 0;
+  }
+
+  /**
+  * Returns 1 if the current job is featured
+  * See superclass definition
+  */
+  public function project_get_featured()
+  {
+    if( $this->has('f') )
+      return 1;
+    else
+      return 0;
+  }
+
+  /**
+  * Returns 1 if the current job is highlighted
+  * See superclass definition
+  */
+  public function project_get_display()
+  {
+    $ci = &get_instance();
+    $ci->load->model_only('SystemProject');
+    if( $this->has('hl') )
+      return systemproject::$_DISPLAY_OPTIONS['highlight'];
+    else
+      return 0;
+  }
+
+  /**
+   * See superclass documentation.
+   *
+   * @return int
+   */
+  public function project_get_global_status()
+  {
+    $ci = &get_instance();
+    $ci->load->model_only('SystemProject');
+
+    switch ((int)$this->status)
+    {
+      case self::$_STATUS['draft'] : return SystemProject::$_GLOBAL_STATUS['draft'];
+      case self::$_STATUS['pending'] : return SystemProject::$_GLOBAL_STATUS['draft'];
+      case self::$_STATUS['open'] : return SystemProject::$_GLOBAL_STATUS['open'];
+      case self::$_STATUS['closed'] : return SystemProject::$_GLOBAL_STATUS['close'];
+      default: return SystemProject::$_GLOBAL_STATUS['unset'];
+    }
+  }
+
+  /**
+   * See superclass documentation.
+   *
+   * @return string
+   */
+  public function project_get_name()
+  {
+    return $this->title;
+  }
+
+  /**
+   * See superclass documentation.
+   *
+   * TODO: until we decide on a sorting order, we will continue to use
+   * publish_date instead of expiry_date so that we can implement an
+   * absolute difference with 'today' ordering.
+   *
+   * @return date
+   */
+  public function project_get_date()
+  {
+    if( $this->publish_date )
+    {
+      return $this->publish_date;
+    }
+    else
+    {
+      return $this->estimated_start_date;
+    }
+  }
+
+  /**
+   * The total amount of budget on the job, including the administrator fees and feature fees.
+   *
+   * @return int
+   */
+  public function project_get_amount()
+  {
+    return $this->budget;
+  }
+
+  /**
+   * See superclass documentation.
+   *
+   * @return int
+   */
+  public function project_get_total()
+  {
+    return $this->budget;
+  }
+
+  /**
+   * See superclass documentation.
+   *
+   * @return int
+   */
+  public function project_get_entries()
+  {
+    return $this->numberOfCandidates();
   }
 
   /****************************************************************
