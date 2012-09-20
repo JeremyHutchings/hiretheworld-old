@@ -2694,6 +2694,7 @@ class Projects extends CI_Controller {
         elseif( $this->input->get('step') == 2 )
         {
           $data['industries'] = $this->db->where('niche_type', 1)->order_by('niche_name')->get('mkt_metadata_niches')->result();
+          $data['sliderQuestions'] = $this->project->questions( false, 'slider' );
           $data['view'] = 'projects/page-two';
         }
 
@@ -2770,10 +2771,13 @@ class Projects extends CI_Controller {
       $this->project->deleteFeature( $this->project->feature('see', true)->id );
 
     // Save the answers
-    if( $od = $this->input->post('organization_description') )
-      $this->project->saveAnswer(38, $od);
-    if( $ta = $this->input->post('target_audience') )
-      $this->project->saveAnswer(39, $ta);
+    foreach ($this->project->questions(null, null) as $question)
+    {
+      if( $answer = $this->input->post('question_'.$question->id) )
+      {
+        $this->project->saveAnswer( $question->id, $answer );
+      }
+    }
 
     // Save the industries
     if( $this->input->post('industries') )

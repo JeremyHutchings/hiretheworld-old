@@ -40,9 +40,9 @@
           <div class="row">
             <form class="first span10" id="step-two-form">
 
-              <?= form_label('What does your organization or brand do', 'organization_description') ?>
+              <?= form_label('What does your organization or brand do', 'question_38') ?>
               <span class="help-block">Help text for this goes here</span>
-              <?= form_textarea( array('name'=>'organization_description', 'id'=>'organization_description', 'class'=>'input-xxlarge session required', 'value'=>$project->getAnswer(38)) ) ?>
+              <?= form_textarea( array('name'=>'question_38', 'id'=>'question_38', 'class'=>'input-xxlarge session required', 'value'=>$project->getAnswer(38)) ) ?>
 
               <? $project_industries = extract_subelements_from_array($project->industries(), 'niche_name') ?>
               <?= form_hidden('project_industries', json_encode($project_industries)) ?>
@@ -57,9 +57,26 @@
                 <? endforeach ?>
               </select>
 
-              <?= form_label('Describe the target audience for your organization', 'target_audience') ?>
+              <?= form_label('Describe the target audience for your organization', 'question_39') ?>
               <span class="help-block">Help text for this goes here</span>
-              <?= form_textarea( array('name'=>'target_audience', 'id'=>'target_audience', 'class'=>'input-xxlarge session required', 'value'=>$project->getAnswer(39)) ) ?>
+              <?= form_textarea( array('name'=>'question_39', 'id'=>'question_39', 'class'=>'input-xxlarge session required', 'value'=>$project->getAnswer(39)) ) ?>
+
+              <?= form_label('What values should you '.$project_type_name.' communicate?', 'slider_questions') ?>
+              <? foreach( $sliderQuestions as $slider ): $label = explode ( ', ', $slider->question_text ); ?>
+              <?
+                $slider_val = $project->getAnswer($slider->id);
+                if ( empty($slider_val) ) $slider_val = 50;
+              ?>
+
+                <div class="row">
+                  <div class="span1"><?=$label[0]?></div>
+                  <div class="span7">
+                    <div id="question_<?= $slider->id ?>" class="value-slider"></div>
+                  </div>
+                  <div class="span1"><?=$label[1]?></div>
+                </div>
+                <input type="hidden" name="question_<?= $slider->id ?>" value="<?= $slider_val ?>">
+            <? endforeach ?>
 
               <?= form_hidden('project_type_id', $project_type_id) ?>
               <?= form_hidden('project_id', $project->id) ?>

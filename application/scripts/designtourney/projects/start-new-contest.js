@@ -53,6 +53,24 @@ $(function() {
   // Set up chose for industries
   $('#industries').chosen({add_new_options: true});
 
+  // Set up sliders
+  $('.value-slider').each( function(){
+      var id = $(this).attr('id');
+      $(this).slider({
+        min: 0,
+        max: 100,
+        step: 1,
+        value: $('input[name="'+id+'"]').val(),
+        slide: function(event, ui) {
+          $('input[name="'+id+'"]').val(ui.value);
+          active_element = undefined;
+        },
+        stop: function(event, ui) {
+          console.log('sliding weeeeee');
+        }
+      });
+    });
+
   // Any input, select, textarea with the .save class
   // will update the project in the backend on change
 
@@ -89,24 +107,26 @@ $(function() {
 // Collect project data from the form
 function projectData()
 {
-  this.project_type_id = $('input[name="project_type_id"]').val();
+  var obj = this;
+
+  obj.project_type_id = $('input[name="project_type_id"]').val();
 
   if( $('input[name="project_id"][type="hidden"]').length ) {
-    this.project_id = $('input[name="project_id"][type="hidden"]').val();
+    obj.project_id = $('input[name="project_id"][type="hidden"]').val();
   }
   if( $('#name').length ) {
-    this.name = $('#name').val();
+    obj.name = $('#name').val();
   }
   if( $('#private').is(':checked') ) {
-    this.is_private = true;
-  }
-  if( $('#organization_description').length ) {
-    this.organization_description = $('#organization_description').val();
+    obj.is_private = true;
   }
   if( $('#industries').length ) {
-    this.industries = $('#industries').val();
+    obj.industries = $('#industries').val();
   }
-  if( $('#target_audience').length ) {
-    this.target_audience = $('#target_audience').val();
-  }
+
+  $('input[name^="question_"], textarea[name^="question_"]').each( function(index, element) {
+    var name = $(element).attr('name');
+    console.log(name);
+    obj[name] = $(element).val();
+  });
 }

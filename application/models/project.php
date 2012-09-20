@@ -516,7 +516,7 @@ class Project extends BaseProject
     {
       $ci->db->delete('contest_answers', array ('project_id' => $this->id, 'question_id' => $question->id) );
       $answer = $this->input->post('question_' . $question->id);
-      if( $answer !== false and trim($answer) != '' )
+      if( $answer != false and trim($answer) != '' )
       {
         $values = array('project_id' => $this->id, 'question_id' => $question->id, 'answer' => $answer);
         $ci->db->insert('contest_answers', $values);
@@ -531,7 +531,8 @@ class Project extends BaseProject
   {
     $ci = &get_instance();
     $ci->db->delete('contest_answers', array ('project_id' => $this->id, 'question_id' => $question_id) );
-    $ci->db->insert('contest_answers', array( 'project_id'=>$this->id, 'question_id'=>$question_id, 'answer'=>$answer ) );
+    if( trim($answer) != '' )
+      $ci->db->insert('contest_answers', array( 'project_id'=>$this->id, 'question_id'=>$question_id, 'answer'=>$answer ) );
   }
 
   public function saveStyles($style_ids)
