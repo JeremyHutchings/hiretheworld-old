@@ -2705,10 +2705,13 @@ class Projects extends CI_Controller {
           $this->project->project_type_id = $this->pt->id;
           $this->project->owner_id = $this->auth_user->id;
           $this->project->status = project::$_STATUS['Draft'];
+          $this->project->savePrizes( array( round($this->project->budgetType('standard')->prize_multiplier * $this->project->minimumPrize()) ) );
           $this->project->saved = dbtime();
-          $this->project->budget_type_id = 6;
+          $this->project->budget_type_id = $this->project->budgetType('standard')->id;
           $this->project->initializeProject($this->project->project_type_id, $this->project->budget_type_id);
           $this->project->save();
+          $budgetType = $this->project->budgetType();
+          $this->project->saveFeatures( null, $budgetType['features'] );
           if( !empty( $this->session->userdata('design-contest-info')->is_private ) )
           {
             $this->project->saveFeatures( array($this->project->feature('see', true)->id) );
@@ -2718,7 +2721,7 @@ class Projects extends CI_Controller {
           return;
         }
         else
-          $this->project->initializeProject($this->pt->id, 6);
+          $this->project->initializeProject($this->pt->id, $this->project->budgetType('standard')->id);
       }
     }
 
@@ -2749,7 +2752,8 @@ class Projects extends CI_Controller {
     else
       $this->project->initializeProject( $this->input->post('project_type_id'), 6 );
 
-    $this->project->load( $this->input->post() );
+    // Save the basice project information first
+    $this->project->populate( $this->input->post() );
     if( empty($this->project->owner_id) )
       $this->project->owner_id = $this->auth_user->id;
     if( empty($this->project->sataus) )
@@ -2761,7 +2765,20 @@ class Projects extends CI_Controller {
 
     // is this a private contest? if so add the see feature
     if( $this->input->post('is_private') )
-      $this->project->saveFeatures( array($this->project->feature('see', true)->id) );
+      $this->project->saveFeature( $this->project->feature('see', true)->id, $this->project->featureType('paid')->id );
+    else
+      $this->project->deleteFeature( $this->project->feature('see', true)->id );
+
+    // Save the answers
+    if( $od = $this->input->post('organization_description') )
+      $this->project->saveAnswer(38, $od);
+    if( $ta = $this->input->post('target_audience') )
+      $this->project->saveAnswer(39, $ta);
+
+    // Save the industries
+    if( $this->input->post('industries') )
+          $this->project->saveIndustries($this->input->post('industries'));
+
     $return = new stdClass();
     $return->return_status = true;
     $return->project_id = $this->project->id;

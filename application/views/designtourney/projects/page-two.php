@@ -32,17 +32,37 @@
         <div class="well well-white">
           <div class="row">
             <p class="span5 first return">
-              <a href="<?= site_url('start-a-design-contest') ?>"><i class="icon-back"></i> Want to change the project name or type?</a>
+              <a href="<?= site_url('start-a-design-contest/'.$project_type_url_name.'/'.$project->id.'/') ?>"><i class="icon-back"></i> Want to change the project name or type?</a>
             </p>
           </div>
 
           <!-- Project name -->
           <div class="row">
             <form class="first span10" id="step-two-form">
+
               <?= form_label('What does your organization or brand do', 'organization_description') ?>
-              <span class="help-block">Tell us what you need and your requirements for the project.</span>
+              <span class="help-block">Help text for this goes here</span>
               <?= form_textarea( array('name'=>'organization_description', 'id'=>'organization_description', 'class'=>'input-xxlarge session required', 'value'=>$project->getAnswer(38)) ) ?>
+
+              <? $project_industries = extract_subelements_from_array($project->industries(), 'niche_name') ?>
+              <?= form_hidden('project_industries', json_encode($project_industries)) ?>
+              <? $industries = extract_subelements_from_array($industries, 'niche_name') ?>
+              <? $industries = array_unique(array_merge($industries, $project_industries)) ?>
+
+              <?= form_label('What industry is your ogranization in?', 'industries') ?>
+              <span class="help-block">Help text for this goes here</span>
+              <select id="industries" class="industries-dropdown" multiple="multiple" name="industries[]" data-placeholder="Chose any that apply, to guide designers" style="width:420px">
+                <? foreach($industries as $industry) : ?>
+                  <option value="<?= $industry ?>" <?= ( in_array($industry, $project_industries) ) ? 'selected' : '' ?> ><?= $industry ?></option>
+                <? endforeach ?>
+              </select>
+
+              <?= form_label('Describe the target audience for your organization', 'target_audience') ?>
+              <span class="help-block">Help text for this goes here</span>
+              <?= form_textarea( array('name'=>'target_audience', 'id'=>'target_audience', 'class'=>'input-xxlarge session required', 'value'=>$project->getAnswer(39)) ) ?>
+
               <?= form_hidden('project_type_id', $project_type_id) ?>
+              <?= form_hidden('project_id', $project->id) ?>
             </form>
           </div>
 

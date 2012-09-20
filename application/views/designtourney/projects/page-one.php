@@ -46,6 +46,7 @@
                 <?= form_checkbox( array('name'=>'private', 'id'=>'private', 'class'=>'session', 'checked'=>$project->has('see'), 'value'=>1) ) ?>
                 <img src="https://ddx0up2kmekjw.cloudfront.net/images/new-wrapper/lock.jpg" alt="Lock icon" />
               </label>
+              <?= form_hidden('project_id', $project->id) ?>
               <?= form_hidden('project_type_id', $project_type_id) ?>
             </form>
           </div>
