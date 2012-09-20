@@ -38,14 +38,15 @@
 
           <!-- Project name -->
           <div class="row">
-            <form class="first span10" id="start-a-contest-form">
+            <form class="first span10" id="step-one-form">
               <?= form_label('Name your '.$project_type_name.' Design Contest', 'name') ?>
-              <?= form_input( array('name'=>'name', 'id'=>'name', 'class'=>'input-xxlarge session', 'placeholder'=>'My Logo Design Project', 'value'=>$project->name) ) ?>
+              <?= form_input( array('name'=>'name', 'id'=>'name', 'class'=>'input-xxlarge session required', 'placeholder'=>'My Logo Design Project', 'value'=>$project->name) ) ?>
               <label class="checkbox">
                 Make this project completely private
                 <?= form_checkbox( array('name'=>'private', 'id'=>'private', 'class'=>'session', 'checked'=>$project->has('see'), 'value'=>1) ) ?>
                 <img src="https://ddx0up2kmekjw.cloudfront.net/images/new-wrapper/lock.jpg" alt="Lock icon" />
               </label>
+              <?= form_hidden('project_type_id', $project_type_id) ?>
             </form>
           </div>
 
@@ -93,6 +94,12 @@
                     <a href="#" class="login-link">Log In Now</a>
                   </strong>
                 </div>
+              </div>
+            </div>
+          <? else: ?>
+            <div class="row">
+              <div class="pull-right">
+                <a href="<?= site_url('start-a-design-contest/'.$project_type_url_name) ?>?" data-step="2" class="btn btn-success btn-xlarge save-and-continue">Save and Continue</a>
               </div>
             </div>
           <? endif ?>

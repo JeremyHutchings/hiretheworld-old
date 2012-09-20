@@ -2601,7 +2601,10 @@ class Projects extends CI_Controller {
       if( $this->pt->exists() )
       {
         $data['project_type_name'] = $this->pt->name;
-        $data['view'] = 'projects/page-one';
+        $data['project_type_url_name'] = $this->pt->url_name;
+        $data['project_type_id'] = $this->pt->id;
+        if( !$this->input->get('step') )
+          $data['view'] = 'projects/page-one';
 
         // If there are information in the session for a design contest
         // and we have a logged in user, let's save those into the database
@@ -2617,11 +2620,10 @@ class Projects extends CI_Controller {
           $this->project->save();
           if( !empty( $this->session->userdata('design-contest-info')->is_private ) )
           {
-            var_dump($this->project->_features);
             $this->project->saveFeatures( array($this->project->feature('see', true)->id) );
           }
           $this->session->unset_userdata('design-contest-info');
-          redirect('start-a-design-contest/'.$project_type_name.'/'.$this->project->id);
+          redirect('start-a-design-contest/'.$project_type_url_name.'/'.$this->project->id.'/?step=2');
           return;
         }
         else
@@ -2636,6 +2638,41 @@ class Projects extends CI_Controller {
     $data['page_description'] = 'Start a new design contest';
     $data['page_title'] = 'Start a new design contest';
     $this->load->view('includes/main', $data);
+  }
+
+  /**
+  * Save project info into the database as
+  * they come ine
+  */
+  public function saveNewBrief()
+  {
+    // If we have an id coming in through the form
+    // Then read the project. This could be the case for
+    // When we're past step one, or editing an existing
+    // project
+    if( is_numeric($this->input->post('project_id')) )
+      $this->project->read( $this->input->post('project_id') );
+
+    if( $this->project->exists() )
+      $this->project->initializeProject($this->project->project_type_id, $this->project->budget_type_id);
+    else
+      $this->project->initializeProject( $this->input->post('project_type_id'), 6 );
+    $this->project->load( $this->input->post() );
+    if( empty($this->project->owner_id) )
+      $this->project->owner_id = $this->auth_user->id;
+    if( empty($this->project->sataus) )
+      $this->project->status = project::$_STATUS['Draft'];
+    $this->project->saved = dbtime();
+    if( empty($this->project->budget_type_id) )
+      $this->project->budget_type_id = 6;
+    $this->project->save();
+
+    // is this a private contest? if so add the see feature
+    if( $this->input->post('is_private') )
+      $this->project->saveFeatures( array($this->project->feature('see')->id) );
+    $return = new stdClass();
+    $return->return_status = true;
+    $return->project_id = $this->project->id;
   }
 
   /**

@@ -43,4 +43,38 @@ $(function() {
       }
     }
   });
+
+  // Clicking any save and continue buttons should save the project
+  $('.save-and-continue').live('click', function(ev) {
+    ev.preventDefault();
+    if( $('#step-one-form').valid() ) {
+      var continue_url = $(this).attr('href');
+      var next_step = $(this).data('step');
+      var url = '/designtourney/projects/saveNewBrief/';
+      var project_data = new projectData();
+      console.log(project_data.name);
+      $.ajax({
+        type: 'POST',
+        url: url,
+        data: project_data,
+        success: function(data) {
+          if( data.return_staus == true ) {
+            continue_url += data.project_id+'/'+next_step+'/';
+            window.location.href = next_step;
+          }
+        },
+        dataType: 'json'
+      });
+    }
+  });
 });
+
+// Collect project data from the form
+function projectData()
+{
+  this.name = $('#name').val();
+  this.project_type_id = $('input[name="project_type_id"]').val();
+  if( $('#private').is(':checked') ) {
+    this.is_private = true;
+  }
+}
