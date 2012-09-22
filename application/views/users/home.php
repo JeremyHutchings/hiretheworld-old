@@ -692,25 +692,24 @@
   <? if( $this->auth_user->isProvider() ): ?>
     <div class="span-5 last widgets">
       <script type="text/javascript"><!--
-		google_ad_client = "ca-pub-4434149182844741";
-		/* HTW Left Test */
-		google_ad_slot = "8214058047";
-		google_ad_width = 180;
-		google_ad_height = 90;
-		//-->
-	  </script>
-	  <script type="text/javascript"
+    		google_ad_client = "ca-pub-4434149182844741";
+    		/* HTW Left Test */
+    		google_ad_slot = "8214058047";
+    		google_ad_width = 180;
+    		google_ad_height = 90;
+    		//-->
+	   </script>
+	   <script type="text/javascript"
         src="https://pagead2.googlesyndication.com/pagead/show_ads.js">
       </script>
-	  </script>
       <script type="text/javascript"><!--
-		google_ad_client = "ca-pub-4434149182844741";
-		/* HTW Test 1 */
-		google_ad_slot = "3452596133";
-		google_ad_width = 200;
-		google_ad_height = 200;
-		//-->
-	  </script>
+    		google_ad_client = "ca-pub-4434149182844741";
+    		/* HTW Test 1 */
+    		google_ad_slot = "3452596133";
+    		google_ad_width = 200;
+    		google_ad_height = 200;
+		    //-->
+      </script>
       <script type="text/javascript"
         src="https://pagead2.googlesyndication.com/pagead/show_ads.js">
       </script>
