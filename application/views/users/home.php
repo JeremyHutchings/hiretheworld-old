@@ -693,11 +693,11 @@
     <div class="span-5 last widgets">
       <script type="text/javascript"><!--
     		google_ad_client = "ca-pub-4434149182844741";
-    		/* HTW Left Test */
-    		google_ad_slot = "8214058047";
-    		google_ad_width = 180;
-    		google_ad_height = 90;
-    		//-->
+        /* HTW Test 2 */
+        google_ad_slot = "6906138868";
+        google_ad_width = 200;
+        google_ad_height = 200;
+        //-->
 	   </script>
 	   <script type="text/javascript"
         src="https://pagead2.googlesyndication.com/pagead/show_ads.js">
