@@ -2707,11 +2707,11 @@ class Projects extends CI_Controller {
           $this->project->project_type_id = $this->pt->id;
           $this->project->owner_id = $this->auth_user->id;
           $this->project->status = project::$_STATUS['Draft'];
-          $this->project->savePrizes( array( round($this->project->budgetType('standard')->prize_multiplier * $this->project->minimumPrize()) ) );
           $this->project->saved = dbtime();
+          $this->project->initializeProject($this->project->project_type_id);
           $this->project->budget_type_id = $this->project->budgetType('standard')->id;
-          $this->project->initializeProject($this->project->project_type_id, $this->project->budget_type_id);
           $this->project->save();
+          $this->project->savePrizes( array( round($this->project->budgetType('standard')->prize_multiplier * $this->project->minimumPrize()) ) );
           $budgetType = $this->project->budgetType();
           $this->project->saveFeatures( null, $budgetType['features'] );
           if( !empty( $this->session->userdata('design-contest-info')->is_private ) )
@@ -2723,7 +2723,7 @@ class Projects extends CI_Controller {
           return;
         }
         else
-          $this->project->initializeProject($this->pt->id, $this->project->budgetType('standard')->id);
+          $this->project->initializeProject($this->pt->id);
       }
     }
 
@@ -2791,6 +2791,16 @@ class Projects extends CI_Controller {
     $return->return_status = true;
     $return->project_id = $this->project->id;
     view_json_response($return);
+  }
+
+  /**
+  * Save an incoming file into the database
+  * for this file
+  */
+  public function uploadFile()
+  {
+    var_dump($this->input->post());
+    var_dump($_FILES);
   }
 
   /**

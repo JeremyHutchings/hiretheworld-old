@@ -102,6 +102,42 @@ $(function() {
       });
     }
   });
+
+  // File Drag and Drop with regular upload fallback
+  $('#file-zone').filedrop({
+    fallback_id : 'upload_button',
+    url: '/designtourney/projects/uploadFile',
+    paramname : 'file',
+    refresh: 100,
+    data: {
+      project_id : $('input[name="project_id"][type="hidden"]').val(),
+    },
+    drop : function() {
+      $('#progress-modal').modal('show');
+    },
+    uploadStarted: function(index, file, len) {
+      $('.status', '#progress-modal').data('orig-text',$('.status', '#progress-modal').text()).text('Uploading '+file.name);
+    },
+    progressUpdated: function(index, file, progress) {
+      $('.bar', '#progress-modal').css('width', progress+'%');
+    },
+    uploadFinished: function(index, file, response, time) {
+      setTimeout(
+        function() {
+          $('#progress-modal').modal('hide');
+          $('.bar', '#progress-modal').css('width', '0');
+          $('.status', '#progress-modal').text( $('.status', '#progress-modal').data('orig-text'));
+        }, 1000);
+    },
+    maxfiles: 10,
+    maxfilesize: 50
+  });
+
+  // Manually select from a folder
+  $('#file-open-link').on('click', function(ev) {
+    ev.preventDefault();
+    $('#upload_button').click();
+  });
 });
 
 // Collect project data from the form

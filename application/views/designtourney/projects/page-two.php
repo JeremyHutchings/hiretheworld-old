@@ -38,7 +38,7 @@
 
           <!-- Project name -->
           <div class="row">
-            <form class="first span10" id="step-two-form">
+            <form class="first span10" id="step-two-form" method="post" action="<?= site_url('designtourney/projects/uploadFile') ?>" enctype="multipart/form-data">
 
               <?= form_label('What does your organization or brand do', 'question_38') ?>
               <span class="help-block">Help text for this goes here</span>
@@ -97,22 +97,23 @@
                   </div>
                 <? endif ?>
               <? endfor ?>
-              <?= form_label('What does your organization or brand do', 'question_38') ?>
-              <span class="help-block">Help text for this goes here</span>
-              <?= form_textarea( array('name'=>'question_38', 'id'=>'question_38', 'class'=>'input-xxlarge session required', 'value'=>$project->getAnswer(38)) ) ?>
 
-              <?= form_label('What does your organization or brand do', 'question_38') ?>
-              <span class="help-block">Help text for this goes here</span>
-              <?= form_textarea( array('name'=>'question_38', 'id'=>'question_38', 'class'=>'input-xxlarge session required', 'value'=>$project->getAnswer(38)) ) ?>
-
-              <?= form_label('What does your organization or brand do', 'question_38') ?>
-              <span class="help-block">Help text for this goes here</span>
-              <?= form_textarea( array('name'=>'question_38', 'id'=>'question_38', 'class'=>'input-xxlarge session required', 'value'=>$project->getAnswer(38)) ) ?>
-
-              <?= form_label('What does your organization or brand do', 'question_38') ?>
-              <span class="help-block">Help text for this goes here</span>
-              <?= form_textarea( array('name'=>'question_38', 'id'=>'question_38', 'class'=>'input-xxlarge session required', 'value'=>$project->getAnswer(38)) ) ?>
-
+              <div class="row">
+                <div class="modal hide" id="progress-modal">
+                  <div class="modal-body">
+                    <p class="bold status">Preparing to upload your file!</p>
+                    <div class="progress progress-striped">
+                      <div class="bar"></div>
+                    </div>
+                  </div>
+                </div>
+                <div id="file-zone">
+                  <p>Drag a file here or <a href="#" id="file-open-link">select from a folder</a>
+                  <input type="file" id="upload_button" class="hide" />
+                </div>
+                <div id="file-list">
+                </div>
+              </div>
               <?= form_hidden('project_type_id', $project_type_id) ?>
               <?= form_hidden('project_id', $project->id) ?>
             </form>
