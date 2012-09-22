@@ -700,7 +700,7 @@
 		//-->
 	  </script>
 	  <script type="text/javascript"
-        src="http://pagead2.googlesyndication.com/pagead/show_ads.js">
+        src="https://pagead2.googlesyndication.com/pagead/show_ads.js">
       </script>
 	  </script>
       <script type="text/javascript"><!--
@@ -712,7 +712,7 @@
 		//-->
 	  </script>
       <script type="text/javascript"
-        src="http://pagead2.googlesyndication.com/pagead/show_ads.js">
+        src="https://pagead2.googlesyndication.com/pagead/show_ads.js">
       </script>
     </div>
   <? endif ?>
