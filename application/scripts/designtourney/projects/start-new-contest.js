@@ -1,19 +1,19 @@
 $(function() {
 
   // Toggle the HTW sign up form on click
-  $('#signup-link').live('click', function(ev) {
+  $('#signup').on('click', '#signup-link', function(ev) {
     ev.preventDefault();
     $('#signup-form').slideToggle('fast');
   });
 
   // Toggle the HTW login form
-  $('#login-link').live('click', function(ev) {
+  $('#login-box').on('click', '#login-link', function(ev) {
     ev.preventDefault();
     $('#login-form').slideToggle('fast');
   });
 
   // The session fields will save info to session on change
-  $('.session').live('change', function(ev) {
+  $('#step-one-form').on('change', '.session', function(ev) {
     var url = '/designtourney/projects/saveToSession';
     var name = $('#name').val();
 
@@ -25,7 +25,7 @@ $(function() {
   });
 
   // Simple spam repeller
-  $('#signup-form button[type="submit"]').live('click', function(ev) {
+  $('#signup-form').on('click', 'button[type="submit"]', function(ev) {
     ev.preventDefault();
     $('#signup-form').append($('<input type="hidden" name="jscheck" />').val($('#email_address').val()));
     $('#signup-form').submit();
@@ -51,7 +51,7 @@ $(function() {
   });
 
   // Set up chose for industries
-  $('#industries').chosen({add_new_options: true});
+  $('#industries').chosen({add_new_options: true, required: true});
 
   // Set up sliders
   $('.value-slider').each( function(){
@@ -75,7 +75,7 @@ $(function() {
   // will update the project in the backend on change
 
   // Clicking any save and continue buttons should save the project
-  $('.save-and-continue').live('click', function(ev) {
+  $('#start-new-contest').on('click', '.save-and-continue', function(ev) {
     ev.preventDefault();
     if
     (
@@ -87,13 +87,12 @@ $(function() {
       var next_step = $(this).data('step');
       var url = '/designtourney/projects/saveNewBrief/';
       var project_data = new projectData();
-      console.log(project_data);
       $.ajax({
         type: 'POST',
         url: url,
         data: project_data,
         success: function(data) {
-          if( data.return_status == true ) {
+          if( data.success == true ) {
             continue_url += data.project_id+'/?step='+next_step;
             window.location.href = continue_url;
           }
@@ -104,7 +103,7 @@ $(function() {
   });
 
   // File Drag and Drop with regular upload fallback
-  $('#file-zone').filedrop({
+  $('#upload-file-box').filedrop({
     fallback_id : 'upload_button',
     url: '/designtourney/projects/uploadFile',
     paramname : 'file',
@@ -128,16 +127,51 @@ $(function() {
           $('.bar', '#progress-modal').css('width', '0');
           $('.status', '#progress-modal').text( $('.status', '#progress-modal').data('orig-text'));
         }, 1000);
+      if( response.success == true ) {
+        $('#file-list').append('<p><a href="'+response.file.link+'" target="_blank">'+response.file.name+'</a> [ <a href="/files/delete/'+response.file.id+'/" class="delete-file">delete</a> ]')
+      }
     },
     maxfiles: 10,
     maxfilesize: 50
   });
 
   // Manually select from a folder
-  $('#file-open-link').on('click', function(ev) {
+  $('#upload-file-box').on('change', '#file-open-link', function(ev) {
     ev.preventDefault();
     $('#upload_button').click();
   });
+
+  // Delete files
+  $('#file-list').on('click', '.delete-file', function(ev) {
+    ev.preventDefault();
+    var file_container = $(this).parent();
+    var url = $(this).attr('href');
+    $.getJSON( url, function(data) {
+      if( data.success == true ) {
+        file_container.remove();
+      }
+    });
+  });
+});
+
+// Toggle file upload
+$('#more-project-details').on('click', '#upload-files', function(ev) {
+  $('#upload-file-box').slideToggle('fast');
+});
+
+// Toggle example links
+$('#more-project-details').on('click', '#example-links', function(ev) {
+  $('#example-links-box').slideToggle('fast');
+});
+
+// Toggle additional comments
+$('#more-project-details').on('click', '#additional-comments', function(ev) {
+  $('#additional-comments-box').slideToggle('fast');
+});
+
+// Toggle customer experience
+$('#more-project-details').on('click', '#customer-experience', function(ev) {
+  $('#customer-experience-box').slideToggle('fast');
 });
 
 // Collect project data from the form
@@ -169,7 +203,6 @@ function projectData()
 
   $('input[name^="question_"], textarea[name^="question_"]').each( function(index, element) {
     var name = $(element).attr('name');
-    console.log(name);
     obj[name] = $(element).val();
   });
 }

@@ -2693,6 +2693,8 @@ class Projects extends CI_Controller {
           $data['view'] = 'projects/page-one';
         elseif( $this->input->get('step') == 2 )
         {
+          $this->load->model('file');
+          $data['fileObj'] = $this->file;
           $data['industries'] = $this->db->where('niche_type', 1)->order_by('niche_name')->get('mkt_metadata_niches')->result();
           $data['sliderQuestions'] = $this->project->questions( false, 'slider' );
           $data['logo_styles'] = $this->getStyles();
@@ -2785,10 +2787,10 @@ class Projects extends CI_Controller {
 
     // Save the industries
     if( $this->input->post('industries') )
-          $this->project->saveIndustries($this->input->post('industries'));
+      $this->project->saveIndustries($this->input->post('industries'));
 
     $return = new stdClass();
-    $return->return_status = true;
+    $return->success = true;
     $return->project_id = $this->project->id;
     view_json_response($return);
   }
@@ -2799,8 +2801,24 @@ class Projects extends CI_Controller {
   */
   public function uploadFile()
   {
-    var_dump($this->input->post());
-    var_dump($_FILES);
+    $data['success'] = false;
+    if( !empty( $_FILES ) )
+    {
+      $this->project->read( $this->input->post('project_id') );
+      $this->load->model('file');
+      foreach($_FILES as $key => $val)
+      {
+        $ret = $this->file->upload($key, $this->project, 'dcbf');
+        if( !$ret['success'] )
+          $errors = $ret['message'];
+        else
+        {
+          $data['file'] = $ret['file'];
+          $data['success'] = true;
+        }
+      }
+    }
+    view_json_response($data);
   }
 
   /**

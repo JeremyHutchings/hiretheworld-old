@@ -78,25 +78,27 @@
                 <input type="hidden" name="question_<?= $slider->id ?>" value="<?= $slider_val ?>">
               <? endforeach ?>
 
-              <?= form_label('What style(s) of logo would you like?') ?>
-              <? for( $i = 0; $i < count($logo_styles); $i++ ): $style = $logo_styles[$i]; ?>
-                <? if( $i%2 == 0 ): ?>
-                  <div class="row">
-                <? endif ?>
-                <div class="span5">
-                  <label>
-                    <?= form_checkbox(array('name'=>'style_id[]', 'id'=>'style_id_'.$style->id, 'value'=>$style->id, 'checked'=>$project->hasStyle( $style ))); ?>
-                    <?= $style->name ?>
-                    <br />
-                    <small><?= $style->description ?></small>
-                    <br />
-                    <img src="<?= site_url('application/images/projects/'. $style->image_name) ?>"/>
-                  </label>
-                </div>
-                <? if( $i%2 == 1 ): ?>
+              <div id="logo-style-box" class="<?= $project->hasStylePrefs()? '' : 'hide' ?>">
+                <?= form_label('What style(s) of logo would you like?') ?>
+                <? for( $i = 0; $i < count($logo_styles); $i++ ): $style = $logo_styles[$i]; ?>
+                  <? if( $i%2 == 0 ): ?>
+                    <div class="row">
+                  <? endif ?>
+                  <div class="span5">
+                    <label>
+                      <?= form_checkbox(array('name'=>'style_id[]', 'id'=>'style_id_'.$style->id, 'value'=>$style->id, 'checked'=>$project->hasStyle( $style ))); ?>
+                      <?= $style->name ?>
+                      <br />
+                      <small><?= $style->description ?></small>
+                      <br />
+                      <img src="<?= site_url('application/images/projects/'. $style->image_name) ?>"/>
+                    </label>
                   </div>
-                <? endif ?>
-              <? endfor ?>
+                  <? if( $i%2 == 1 ): ?>
+                    </div>
+                  <? endif ?>
+                <? endfor ?>
+              </div>
 
               <div class="row">
                 <div class="modal hide" id="progress-modal">
@@ -107,11 +109,38 @@
                     </div>
                   </div>
                 </div>
-                <div id="file-zone">
+                <div id="upload-file-box" class="<?= count($project->files())? '' : 'hide' ?>">
                   <p>Drag a file here or <a href="#" id="file-open-link">select from a folder</a>
                   <input type="file" id="upload_button" class="hide" />
-                </div>
                 <div id="file-list">
+                  <? foreach( $project->files() as $file ): $file = $fileObj->load( $file ) ?>
+                    <p>
+                      <a href="<?= $file->link() ?>" target="_blank"><?= $file->name ?></a> [ <a href="<?= site_url('files/delete/'.$file->id) ?>" class="delete-file">delete</a> ]
+                    </p>
+                  <? endforeach ?>
+                </div>
+                </div>
+              </div>
+              <div id="more-project-details" class="first span10">
+                <h3>More Project Details</h3>
+                <div class="row">
+                  <label class="span3">
+                    <?= form_checkbox( array('name'=>'upload-files', 'id'=>'upload-files', 'checked'=>count($project->files()) > 0 ) ) ?> Upload files
+                  </label>
+                  <label class="span3">
+                    <?= form_checkbox( array('name'=>'customer-experience', 'id'=>'customer-experience', 'checked'=>false ) ) ?>Customer experience
+                  </label>
+                  <label class="span3">
+                    <?= form_checkbox( array('name'=>'example-links', 'id'=>'example-links', 'checked'=>false ) ) ?>Links to examples you like
+                  </label>
+                </div>
+                <div class="row">
+                  <label class="span3">
+                    <?= form_checkbox( array('name'=>'additional-comments', 'id'=>'additional-comments', 'checked'=>false ) ) ?>Additional comments
+                  </label>
+                  <label class="span3">
+                    <?= form_checkbox( array('name'=>'logo-styles', 'id'=>'logo-styles', 'checked'=>false ) ) ?>Logo styles
+                  </label>
                 </div>
               </div>
               <?= form_hidden('project_type_id', $project_type_id) ?>

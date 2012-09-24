@@ -74,7 +74,6 @@
     $(document).on('drop', docDrop).on('dragenter', docEnter).on('dragover', docOver).on('dragleave', docLeave);
 
     $('#' + opts.fallback_id).change(function(e) {
-      console.log('here');
       opts.drop(e);
       files = e.target.files;
       files_count = files.length;
@@ -181,7 +180,6 @@
     // Respond to an upload
     function upload() {
       stop_loop = false;
-
       if (!files) {
         opts.error(errors[0]);
         return false;
