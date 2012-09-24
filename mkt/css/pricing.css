@@ -1,6 +1,6 @@
 #pricing .paper-text p,
 #pricing .contest p {
-  font-size:120%;
+  font-size: 120%;
 }
 
 /* Grey border around elements. Should probably be in mkt.css */
@@ -12,47 +12,47 @@
   -webkit-border-radius: 20px;
   box-shadow: 4px 4px 4px #c1c1c1;
   padding: 12px 19px 19px 19px;
-  margin-bottom:20px;
+  margin-bottom: 20px;
 }
 
 #pricing .page-head {
-  margin:15px 0 30px 0;
+  margin: 15px 0 30px 0;
 }
 
 #pricing .page-head .contact-us{
-  margin:5px 0 0 0;
-  font-size:80%;
+  margin: 5px 0 0 0;
+  font-size: 80%;
 }
 
 #pricing .projects {
-  position:relative;
+  position: relative;
 }
 
 #pricing .projects .paper{
-  position:relative;
+  position: relative;
   background: url('/mkt/images/pricing/paper.png') no-repeat;
-  width:350px;
-  height:430px;
-  left:20px;
+  width: 350px;
+  height: 430px;
+  left: 20px;
 }
 
 #pricing .projects .paper .paper-badge{
-  position:absolute;
+  position: absolute;
   background: url('/mkt/images/pricing/free.png') no-repeat;
-  width:82px;
-  height:83px;
-  right:45px;
-  top:55px;
+  width: 82px;
+  height: 83px;
+  right: 45px;
+  top: 55px;
 }
 
 #pricing .projects .paper .paper-text{
-  position:absolute;
-  left:40px;
-  top:90px;
+  position: absolute;
+  left: 40px;
+  top: 90px;
 }
 
 #pricing .projects .paper .paper-title {
-  font-size:150%;
+  font-size: 150%;
 }
 
 #pricing .projects .paper p {
@@ -61,22 +61,22 @@
 
 #pricing .projects-right {
   background: url('/mkt/images/pricing/mini-profiles.png') no-repeat;
-  width:498px;
-  height:310px;
+  width: 498px;
+  height: 310px;
 }
 
 #pricing .projects-right a {
-  position:absolute;
-  bottom:20px;
-  right:115px;
+  position: absolute;
+  bottom: 20px;
+  right: 115px;
 }
 
 #pricing .button-container.silver {
-  padding:15px;
+  padding: 15px;
 }
 
 #pricing .did-you-know table tr td {
-  position:relative;
+  position: relative;
 }
 
 #pricing .did-you-know table tr td .price-265,
@@ -84,11 +84,11 @@
 #pricing .did-you-know table tr td .price-465,
 #pricing .did-you-know table tr td .price-565,
 #pricing .did-you-know table tr td .price-665 {
-  position:absolute;
-  width:86px;
-  height:87px;
-  right:-15px;
-  top:-5px;
+  position: absolute;
+  width: 86px;
+  height: 87px;
+  right: -15px;
+  top: -5px;
   z-index: 1;
 }
 
@@ -113,39 +113,36 @@
 }
 
 #pricing .did-you-know.empty .container-block {
-  height:68px;
+  height: 68px;
 }
 
 #pricing .did-you-know.empty .container-block b{
-  height:60px;
+  height: 60px;
 }
 
 #pricing .more-design {
-  font-size:150%;
+  font-size: 150%;
   background: url('/application/images/icon/expand.png') no-repeat left;
-  padding-left:20px;
+  padding-left: 20px;
 }
 
 #pricing .button-container.silver.about {
-  position:relative;
-  text-align:center;
-  padding-top:40px;
-  margin-bottom:10px;
+  position: relative;
+  text-align: center;
+  padding-top: 40px;
+  margin-bottom: 10px;
+  height: 8ex;
 }
 
-#pricing .button-container.silver.about p{
-  font-size:95%;
-}
-
-#pricing .button-container.silver.about .garuntee{
+#pricing .button-container.silver.about .guarantee{
   position: absolute;
-  top:-20px;
-  left:142px;
+  top: -20px;
+  left: 142px;
 }
 
 #pricing .button-container.silver.about .phone{
   position: absolute;
-  top:-20px;
-  left:195px;
+  top: -20px;
+  left: 195px;
 }
 
