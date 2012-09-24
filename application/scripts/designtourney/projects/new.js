@@ -182,7 +182,8 @@ function updateViews( data ) {
     $('.contest-name').html( data.project.name );
     $('.contest-summary').text( data.project.public_description );
   }
-  else {
+  else
+  {
     $('input[name="organization_name"]').valid();
     // setTimeout(0) is needed to delay it just enough for the $() selector to not return null
     setTimeout(function()
@@ -190,10 +191,15 @@ function updateViews( data ) {
       var top = $(':input.notok:first').offset().top;
       $('html,body').animate({scrollTop:top-20}, 'fast');
     }, 0);
-
   }
+
   if( data.user ) {
     $('.balance-amount').text( data.user.balance_credit );
+  }
+
+  if (data.features)
+  {
+    $('#new-project-features').html($(data.features).filter('#new-project-features'));
   }
 
 }
@@ -524,7 +530,7 @@ function addSlider(el)
 $(function()
 {
 
-  $('.add-btn').click(function(ev)
+  $('.add-btn').live('click', function(ev)
   {
     ev.preventDefault();
 
