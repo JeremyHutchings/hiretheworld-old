@@ -118,8 +118,8 @@
           <hr class="space">
           <hr/>
           <div class="span-11 button-container silver about">
-            <img src="/application/images/100percent-satisfaction-guarantee-ribbon.png" alt="100% Satisfaction Guaranteed" class="garuntee"/>
-            <p>If your contest does not receive at least 25 submissions, we will refund 100% of the prize. If your contest receives 25+ submissions but you are not satisfied with the results, we will refund 85% of the prize.</p>
+            <img src="/application/images/100percent-satisfaction-guarantee-ribbon.png" alt="100% Satisfaction Guaranteed" class="guarantee"/>
+            <p>If you don't find a design you love, we'll refund 100% of the prize.</p>
           </div>
           <div class="span-11 right button-container silver about">
             <img src="/mkt/images/pricing/phone.png" alt="Contact Us!" class="phone"/>
