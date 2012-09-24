@@ -375,7 +375,7 @@ class Projects extends CI_Controller {
         $data['email_type'] = 85;
         sendEmail($data);
 
-        if(!$this->project->has('nda'))
+        if( !$this->project->has('nda') && !$this->project->has('see') )
         {
           // also tweet contest because we didn't do it before
           $message = '#contests ' . money($this->project->combinedPrizeAmounts(), true) . ' up for grabs! ' . $this->project->name .' '. $this->bitly->shorten(createProjectURL($this->project)) .' '. $this->project->projectType()->hash_tag;
@@ -1495,7 +1495,7 @@ class Projects extends CI_Controller {
 
       if($paymentReceived)
       {
-        if ($this->project->has('tp') && (!$this->project->has('nda')) && (!isset($noTweet)))
+        if( $this->project->has('tp') && !$this->project->has('nda') && !$this->project->has('see') && !isset($noTweet) )
         {
           $this->load->library('bitly');
           $this->load->helper('twitter_helper');

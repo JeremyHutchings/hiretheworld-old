@@ -1600,8 +1600,11 @@ class Tasks extends CI_Controller {
       if ($diff >= 40 && $diff < 48)
       {
         $contest->read($item->id);
-        $message = 'Less than 48 Hours Left!  Hurry and submit your entries for ' . $contest->name . '. ' . $this->bitly->shorten(createProjectURL($contest)) .' #contests';
-        tweet('design', $message);
+        if( !$contest->has('nda') && !$contest->has('see') )
+        {
+          $message = 'Less than 48 Hours Left!  Hurry and submit your entries for ' . $contest->name . '. ' . $this->bitly->shorten(createProjectURL($contest)) .' #contests';
+          tweet('design', $message);
+        }
       }
     }
   }

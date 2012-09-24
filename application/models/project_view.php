@@ -92,12 +92,16 @@ class Project_View extends BaseModel
     if( !is_array($project_id) )
       $project_id = array($project_id);
 
-    $project_id = sanitize_integer_array($project_id);
+    $project_ids = implode(',', sanitize_integer_array($project_id));
 
     return $ci->db->query("
-      select count(*) cnt , project_id from projects_views
-      where project_id IN(" . implode(',', $project_id) . ")
-      group by project_id
+      SELECT
+        COUNT(*) AS cnt,
+        project_id
+      FROM projects_views
+      WHERE project_id IN ({$project_ids})
+      GROUP BY project_id;
     ")->result();
   }
+
 }
