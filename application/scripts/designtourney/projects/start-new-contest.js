@@ -186,6 +186,15 @@ function projectData()
   var checked_styles = new Array();
   obj.project_type_id = $('input[name="project_type_id"]').val();
 
+  // Tell th backend which page we're on
+  if( $('#step-one-form').length ) {
+    this.step = 1;
+  }
+  else if( $('#step-two-form').length ) {
+    this.step = 2;
+  }
+
+
   if( $('input[name="project_id"][type="hidden"]').length ) {
     obj.project_id = $('input[name="project_id"][type="hidden"]').val();
   }

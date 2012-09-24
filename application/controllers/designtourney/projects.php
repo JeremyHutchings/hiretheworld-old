@@ -2767,29 +2767,37 @@ class Projects extends CI_Controller {
       $this->project->budget_type_id = 6;
     $this->project->save();
 
-    // is this a private contest? if so add the see feature
-    if( $this->input->post('is_private') )
-      $this->project->saveFeature( $this->project->feature('see', true)->id, $this->project->featureType('paid')->id );
-    else
-      $this->project->deleteFeature( $this->project->feature('see', true)->id );
-
-    // Save the answers
-    foreach ($this->project->questions(null, null) as $question)
+    // Deal with step one form submissions
+    if( $this->input->post('step') == 1 )
     {
-      if( $answer = $this->input->post('question_'.$question->id) )
-      {
-        $this->project->saveAnswer( $question->id, $answer );
-      }
+      // is this a private contest? if so add the see feature
+      if( $this->input->post('is_private') )
+        $this->project->saveFeature( $this->project->feature('see', true)->id, $this->project->featureType('paid')->id );
       else
-        $this->project->deleteAnswer( $question->id );
+        $this->project->deleteFeature( $this->project->feature('see', true)->id );
     }
 
-    // Save the stylels
-    $this->project->saveStyles( $this->input->post('style_id') );
+    // Deal with second setp submissions
+    elseif( $this->input->post('step') == 2 )
+    {
+      // Save the answers
+      foreach ($this->project->questions(null, null) as $question)
+      {
+        if( $answer = $this->input->post('question_'.$question->id) )
+        {
+          $this->project->saveAnswer( $question->id, $answer );
+        }
+        else
+          $this->project->deleteAnswer( $question->id );
+      }
 
-    // Save the industries
-    if( $this->input->post('industries') )
-      $this->project->saveIndustries($this->input->post('industries'));
+      // Save the stylels
+      $this->project->saveStyles( $this->input->post('style_id') );
+
+      // Save the industries
+      if( $this->input->post('industries') )
+        $this->project->saveIndustries($this->input->post('industries'));
+    }
 
     $return = new stdClass();
     $return->success = true;
