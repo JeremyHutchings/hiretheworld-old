@@ -161,6 +161,11 @@
     <div id="ajax-loader" class="noprint hide">
       <img src="<?= site_url('application/images/ajax.gif?vers=1.0', true) ?>" alt="ajax-loader" />
     </div>
+    <div class="modal hide span1" id="working-modal" style="width: 62px;">
+      <div class="modal-body">
+        <img src="<?= site_url('application/images/ajax.gif?vers=1.0', true) ?>" alt="ajax-loader" />
+      </div>
+    </div>
     <? $this->load->view($view); ?>
 
 <!-- Middle Content Ends -->

@@ -87,6 +87,7 @@ $(function() {
       var next_step = $(this).data('step');
       var url = '/designtourney/projects/saveNewBrief/';
       var project_data = new projectData();
+      $('#working-modal').modal('show');
       $.ajax({
         type: 'POST',
         url: url,
@@ -96,6 +97,9 @@ $(function() {
             continue_url += data.project_id+'/?step='+next_step;
             window.location.href = continue_url;
           }
+        },
+        error: function(data) {
+          $('#working-modal').modal('hide');
         },
         dataType: 'json'
       });
