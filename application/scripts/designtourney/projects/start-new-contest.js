@@ -136,7 +136,7 @@ $(function() {
   });
 
   // Manually select from a folder
-  $('#upload-file-box').on('change', '#file-open-link', function(ev) {
+  $('#upload-file-box').on('click', '#file-open-link', function(ev) {
     ev.preventDefault();
     $('#upload_button').click();
   });
@@ -155,23 +155,28 @@ $(function() {
 });
 
 // Toggle file upload
-$('#more-project-details').on('click', '#upload-files', function(ev) {
+$('#more-project-details').on('change', '#upload-files', function(ev) {
   $('#upload-file-box').slideToggle('fast');
 });
 
 // Toggle example links
-$('#more-project-details').on('click', '#example-links', function(ev) {
+$('#more-project-details').on('change', '#example-links', function(ev) {
   $('#example-links-box').slideToggle('fast');
 });
 
 // Toggle additional comments
-$('#more-project-details').on('click', '#additional-comments', function(ev) {
+$('#more-project-details').on('change', '#additional-comments', function(ev) {
   $('#additional-comments-box').slideToggle('fast');
 });
 
 // Toggle customer experience
-$('#more-project-details').on('click', '#customer-experience', function(ev) {
+$('#more-project-details').on('change', '#customer-experience', function(ev) {
   $('#customer-experience-box').slideToggle('fast');
+});
+
+// Toggle logo styles
+$('#more-project-details').on('change', '#logo-styles', function(ev) {
+  $('#logo-style-box').slideToggle('fast');
 });
 
 // Collect project data from the form
@@ -194,15 +199,20 @@ function projectData()
     obj.industries = $('#industries').val();
   }
 
-  $('input[name="style_id[]"]:checked').each( function(index, element) {
-    checked_styles.push($(element).val());
-  });
+  if( $('input[type="checkbox"][data-for="style_id[]"]:checked').length ) {
+    $('input[name="style_id[]"]:checked').each( function(index, element) {
+      checked_styles.push($(element).val());
+    });
 
-  if( checked_styles.length )
-    this.style_id = checked_styles;
+    if( checked_styles.length )
+      this.style_id = checked_styles;
+  }
 
   $('input[name^="question_"], textarea[name^="question_"]').each( function(index, element) {
     var name = $(element).attr('name');
-    obj[name] = $(element).val();
+
+    // only add the data for this question, if it's checked, or required
+    if( $(element).hasClass('required') || $('input[type="checkbox"][data-for="'+name+'"]:checked').length )
+      obj[name] = $(element).val();
   });
 }

@@ -13,3 +13,20 @@ UPDATE `htw`.`dt_project_types` SET `url_name`='product-naming' WHERE `id`='30';
 UPDATE `htw`.`dt_project_types` SET `url_name`='tagline' WHERE `id`='32';
 UPDATE `htw`.`dt_project_types` SET `url_name`='website' WHERE `id`='33';
 UPDATE `htw`.`dt_project_types` SET `url_name`='clothing' WHERE `id`='34';
+
+INSERT INTO `contest_questions`(`id`,`project_type_id`,`question_name`,`question_text`,`tooltip`,`brief_statement`,`mandatory`,`display_order`,`display_side`,`max_length`,`type`,`options`) VALUES ( NULL,'1','example_links','Links to examples you like',NULL,'Examples we like','0','1','1',NULL,NULL,NULL);
+INSERT INTO `contest_questions`(`id`,`project_type_id`,`question_name`,`question_text`,`tooltip`,`brief_statement`,`mandatory`,`display_order`,`display_side`,`max_length`,`type`,`options`) VALUES ( NULL,'35','example_links','Links to examples you like',NULL,'Examples we like','0','1','1',NULL,NULL,NULL);
+INSERT INTO `contest_questions`(`id`,`project_type_id`,`question_name`,`question_text`,`tooltip`,`brief_statement`,`mandatory`,`display_order`,`display_side`,`max_length`,`type`,`options`) VALUES ( NULL,'7','example_links','Links to examples you like',NULL,'Examples we like','0','1','1',NULL,NULL,NULL);
+
+INSERT INTO `contest_questions`(`id`,`project_type_id`,`question_name`,`question_text`,`tooltip`,`brief_statement`,`mandatory`,`display_order`,`display_side`,`max_length`,`type`,`options`) VALUES ( NULL,'9','example_links','Links to examples you like',NULL,'Examples we like','0','1','1',NULL,NULL,NULL);
+
+INSERT INTO `contest_questions`(`id`,`project_type_id`,`question_name`,`question_text`,`tooltip`,`brief_statement`,`mandatory`,`display_order`,`display_side`,`max_length`,`type`,`options`) VALUES ( NULL,'11','example_links','Links to examples you like',NULL,'Examples we like','0','1','1',NULL,NULL,NULL);
+
+INSERT INTO `contest_questions`(`id`,`project_type_id`,`question_name`,`question_text`,`tooltip`,`brief_statement`,`mandatory`,`display_order`,`display_side`,`max_length`,`type`,`options`) VALUES ( NULL,'13','example_links','Links to examples you like',NULL,'Examples we like','0','1','1',NULL,NULL,NULL);
+
+INSERT INTO `contest_questions`(`id`,`project_type_id`,`question_name`,`question_text`,`tooltip`,`brief_statement`,`mandatory`,`display_order`,`display_side`,`max_length`,`type`,`options`) VALUES ( NULL,'15','example_links','Links to examples you like',NULL,'Examples we like','0','1','1',NULL,NULL,NULL);
+
+INSERT INTO `contest_questions`(`id`,`project_type_id`,`question_name`,`question_text`,`tooltip`,`brief_statement`,`mandatory`,`display_order`,`display_side`,`max_length`,`type`,`options`) VALUES ( NULL,'17','example_links','Links to examples you like',NULL,'Examples we like','0','1','1',NULL,NULL,NULL);
+
+INSERT INTO `contest_questions`(`id`,`project_type_id`,`question_name`,`question_text`,`tooltip`,`brief_statement`,`mandatory`,`display_order`,`display_side`,`max_length`,`type`,`options`) VALUES ( NULL,'18','example_links','Links to examples you like',NULL,'Examples we like','0','1','1',NULL,NULL,NULL);
+

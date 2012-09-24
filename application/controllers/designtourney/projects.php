@@ -2780,6 +2780,8 @@ class Projects extends CI_Controller {
       {
         $this->project->saveAnswer( $question->id, $answer );
       }
+      else
+        $this->project->deleteAnswer( $question->id );
     }
 
     // Save the stylels

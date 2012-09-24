@@ -61,7 +61,7 @@
               <span class="help-block">Help text for this goes here</span>
               <?= form_textarea( array('name'=>'question_39', 'id'=>'question_39', 'class'=>'input-xxlarge session required', 'value'=>$project->getAnswer(39)) ) ?>
 
-              <?= form_label('What values should you '.$project_type_name.' communicate?', 'slider_questions') ?>
+              <?= form_label('What values should your '.strtolower($project_type_name).' design communicate?', 'slider_questions') ?>
               <? foreach( $sliderQuestions as $slider ): $label = explode ( ', ', $slider->question_text ); ?>
                 <?
                   $slider_val = $project->getAnswer($slider->id);
@@ -77,6 +77,46 @@
                 </div>
                 <input type="hidden" name="question_<?= $slider->id ?>" value="<?= $slider_val ?>">
               <? endforeach ?>
+
+              <div class="row">
+                <div class="modal hide" id="progress-modal">
+                  <div class="modal-body">
+                    <p class="bold status">Preparing to upload your file!</p>
+                    <div class="progress progress-striped">
+                      <div class="bar"></div>
+                    </div>
+                  </div>
+                </div>
+                <div id="upload-file-box" class="<?= count($project->files())? '' : 'hide' ?>">
+                  <p>Drag a file here or <a href="#" id="file-open-link">select from a folder</a>
+                  <input type="file" id="upload_button" class="hide" />
+                <div id="file-list">
+                  <? foreach( $project->files() as $file ): $file = $fileObj->load( $file ) ?>
+                    <p>
+                      <a href="<?= $file->link() ?>" target="_blank"><?= $file->name ?></a> [ <a href="<?= site_url('files/delete/'.$file->id) ?>" class="delete-file">delete</a> ]
+                    </p>
+                  <? endforeach ?>
+                </div>
+                </div>
+              </div>
+
+              <div id="customer-experience-box" class="<?= $project->getAnswer(42) != ''? '' : 'hide' ?>">
+                <?= form_label('Describe the target audience for your organization', 'question_42') ?>
+                <span class="help-block">What would you want to hear from someone that sees your <?= strtolower($project_type_name) ?></span>
+                <?= form_textarea( array('name'=>'question_42', 'id'=>'question_42', 'class'=>'input-xxlarge', 'value'=>$project->getAnswer(42)) ) ?>
+              </div>
+
+              <div id="example-links-box" class="<?= $project->getAnswer(380) != ''? '' : 'hide' ?>">
+                <?= form_label('Provide some links to examples you like', 'question_380') ?>
+                <span class="help-block">Lilnks to examples you like</span>
+                <?= form_textarea( array('name'=>'question_380', 'id'=>'question_380', 'class'=>'input-xxlarge', 'value'=>$project->getAnswer(380)) ) ?>
+              </div>
+
+              <div id="additional-comments-box" class="<?= $project->getAnswer(45) != ''? '' : 'hide' ?>">
+                <?= form_label('Do you have any addtional comments for our designers', 'question_45') ?>
+                <span class="help-block">Additional comments you'd like to tell our designers</span>
+                <?= form_textarea( array('name'=>'question_45', 'id'=>'question_45', 'class'=>'input-xxlarge', 'value'=>$project->getAnswer(45)) ) ?>
+              </div>
 
               <div id="logo-style-box" class="<?= $project->hasStylePrefs()? '' : 'hide' ?>">
                 <?= form_label('What style(s) of logo would you like?') ?>
@@ -100,46 +140,25 @@
                 <? endfor ?>
               </div>
 
-              <div class="row">
-                <div class="modal hide" id="progress-modal">
-                  <div class="modal-body">
-                    <p class="bold status">Preparing to upload your file!</p>
-                    <div class="progress progress-striped">
-                      <div class="bar"></div>
-                    </div>
-                  </div>
-                </div>
-                <div id="upload-file-box" class="<?= count($project->files())? '' : 'hide' ?>">
-                  <p>Drag a file here or <a href="#" id="file-open-link">select from a folder</a>
-                  <input type="file" id="upload_button" class="hide" />
-                <div id="file-list">
-                  <? foreach( $project->files() as $file ): $file = $fileObj->load( $file ) ?>
-                    <p>
-                      <a href="<?= $file->link() ?>" target="_blank"><?= $file->name ?></a> [ <a href="<?= site_url('files/delete/'.$file->id) ?>" class="delete-file">delete</a> ]
-                    </p>
-                  <? endforeach ?>
-                </div>
-                </div>
-              </div>
-              <div id="more-project-details" class="first span10">
+              <div id="more-project-details" class="span10">
                 <h3>More Project Details</h3>
                 <div class="row">
                   <label class="span3">
                     <?= form_checkbox( array('name'=>'upload-files', 'id'=>'upload-files', 'checked'=>count($project->files()) > 0 ) ) ?> Upload files
                   </label>
                   <label class="span3">
-                    <?= form_checkbox( array('name'=>'customer-experience', 'id'=>'customer-experience', 'checked'=>false ) ) ?>Customer experience
+                    <?= form_checkbox( array('name'=>'customer-experience', 'id'=>'customer-experience', 'data-for'=>'question_42', 'checked'=>$project->getAnswer(42) != '') ) ?>Customer experience
                   </label>
                   <label class="span3">
-                    <?= form_checkbox( array('name'=>'example-links', 'id'=>'example-links', 'checked'=>false ) ) ?>Links to examples you like
+                    <?= form_checkbox( array('name'=>'example-links', 'id'=>'example-links', 'data-for'=>'question_380', 'checked'=>$project->getAnswer(380) != '') ) ?>Links to examples you like
                   </label>
                 </div>
                 <div class="row">
                   <label class="span3">
-                    <?= form_checkbox( array('name'=>'additional-comments', 'id'=>'additional-comments', 'checked'=>false ) ) ?>Additional comments
+                    <?= form_checkbox( array('name'=>'additional-comments', 'data-for'=>'question_45', 'id'=>'additional-comments', 'checked'=>$project->getAnswer(45) != '') ) ?>Additional comments
                   </label>
                   <label class="span3">
-                    <?= form_checkbox( array('name'=>'logo-styles', 'id'=>'logo-styles', 'checked'=>false ) ) ?>Logo styles
+                    <?= form_checkbox( array('name'=>'logo-styles', 'id'=>'logo-styles', 'data-for'=>'style_id[]', 'checked'=>$project->hasStylePrefs() ) ) ?>Logo styles
                   </label>
                 </div>
               </div>

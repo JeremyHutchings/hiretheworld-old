@@ -530,9 +530,18 @@ class Project extends BaseProject
   public function saveAnswer( $question_id, $answer )
   {
     $ci = &get_instance();
-    $ci->db->delete('contest_answers', array ('project_id' => $this->id, 'question_id' => $question_id) );
+    $this->deleteAnswer( $question_id );
     if( trim($answer) != '' )
       $ci->db->insert('contest_answers', array( 'project_id'=>$this->id, 'question_id'=>$question_id, 'answer'=>$answer ) );
+  }
+
+  /**
+  * Delete a single answer from the database
+  */
+  public function deleteAnswer( $question_id )
+  {
+    $ci = &get_instance();
+    $ci->db->delete('contest_answers', array ('project_id' => $this->id, 'question_id' => $question_id) );
   }
 
   public function saveStyles($style_ids)
