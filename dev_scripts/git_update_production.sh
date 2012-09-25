@@ -6,7 +6,7 @@ cd `dirname $WD`'/..'
 SSHCMD="ssh htw@hiretheworld.com"
 REMOTE_BASEPATH="~/public_html/hiretheworld.com"
 
-$SSHCMD "cd $REMOTE_BASEPATH/mkt/blog; git checkout master; git pull; git add .; git commit -m \"* Auto adding the blog files\"; git push;"
+$SSHCMD "cd $REMOTE_BASEPATH/mkt/blog; git checkout master; git pull; git add -A; git commit -m \"* Auto adding the blog files\"; git push;"
 git stash
 git checkout master
 git pull origin master
