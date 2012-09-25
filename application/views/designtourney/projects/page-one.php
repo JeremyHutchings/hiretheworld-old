@@ -15,7 +15,7 @@
     <div class="row" id="steps">
       <div class="active span">
         <span class="step first">1</span>
-        What Do You Want?
+        What Do You Need?
       </div>
       <div class="inactive span">
         <span class="step">2</span>
@@ -39,8 +39,14 @@
           <!-- Project name -->
           <div class="row">
             <form class="first span10" id="step-one-form">
-              <?= form_label('Name your '.$project_type_name.' Design Contest', 'name') ?>
-              <?= form_input( array('name'=>'name', 'id'=>'name', 'class'=>'input-xxlarge session required', 'placeholder'=>'My Logo Design Project', 'value'=>$project->name) ) ?>
+              <?
+                if( $project_type_url_name == 'book-cover' )
+                  $org_book_name = 'book';
+                else
+                  $org_book_name = 'organization';
+              ?>
+              <?= form_label('What is the name of your '.$org_book_name, 'name') ?>
+              <?= form_input( array('name'=>'name', 'id'=>'name', 'class'=>'input-xxlarge session required', 'value'=>$project->name) ) ?>
               <label class="checkbox">
                 Make this project completely private
                 <?= form_checkbox( array('name'=>'private', 'id'=>'private', 'class'=>'session', 'checked'=>$project->has('see'), 'value'=>1) ) ?>
@@ -56,7 +62,7 @@
             <hr />
             <div class="row" id="signup">
               <h3 class="text-center">
-                Sign up before you continue
+                Sign up to Complete your Project!
               </h3>
               <div class="row tips">
                 <p class="span3 handwriting arrow-right slanted text-right visible-desktop">
@@ -82,6 +88,8 @@
                   <?= form_hidden('user_type_id', htw_user::$_USER_TYPES['Client']) ?>
                   <?= form_hidden('return_url', current_url()) ?>
                   <button type="submit" class="btn btn-success btn-xlarge">Sign Up &amp; Continue</button>
+                  <br />
+                  <small>We take privacy seriously, your details are never shared with any 3rd parties. <a href="http://hiretheworld.zendesk.com/entries/20691726-what-is-hiretheworld-s-privacy-policy" title="View our Privacy Policy" target="_blank">view privacy policy</a></small>
                 </form>
               </div>
             </div>
@@ -126,9 +134,7 @@
             <small>9am to 5pm PST</small>
           </p>
           <p class="span2 handwriting arrow-left visible-desktop">
-            Need help?
-            <br />
-            We're friendly!
+            We're here to help!
           </p>
         </div>
       </div>

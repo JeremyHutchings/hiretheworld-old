@@ -3138,7 +3138,7 @@ class Project extends BaseProject
   public function saveIndustries($industries)
   {
     $ci = &get_instance();
-    $ci->db->delete('mkt_metadata_all_niches', array('mkt_metadata_source_id'=>$this->id, 'mkt_metadata_type_id' => 1));
+    $this->deleteIndustries();
     if( count($industries) > 0 )
     {
       $ci->load->model('skill', 'skill', true);
@@ -3173,6 +3173,15 @@ class Project extends BaseProject
       //Free memory
       unset($addedIndustries);
     }
+  }
+
+  /**
+  * Delete industries from this project
+  */
+  public function deleteIndustries()
+  {
+    $ci = &get_instance();
+    $ci->db->delete('mkt_metadata_all_niches', array('mkt_metadata_source_id'=>$this->id, 'mkt_metadata_type_id' => 1));
   }
 
   /****************************************************************

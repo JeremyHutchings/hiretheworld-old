@@ -2801,7 +2801,12 @@ class Projects extends CI_Controller {
 
       // Save the industries
       if( $this->input->post('industries') )
-        $this->project->saveIndustries($this->input->post('industries'));
+      {
+        if( $this->input->post('industries') == 'null' )
+          $this->project->deleteIndustries();
+        else
+          $this->project->saveIndustries($this->input->post('industries'));
+      }
     }
 
     $return = new stdClass();

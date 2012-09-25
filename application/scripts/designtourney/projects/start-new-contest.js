@@ -3,7 +3,7 @@ $(function() {
   // Toggle the HTW sign up form on click
   $('#signup').on('click', '#signup-link', function(ev) {
     ev.preventDefault();
-    $('#signup-form').slideToggle('fast');
+    $('#signup-form').toggle();
   });
 
   // Toggle the HTW login form
@@ -79,7 +79,19 @@ $(function() {
     ev.preventDefault();
     var next_step = $(this).data('step');
     var next_url = $(this).attr('href');
-    saveBrief( next_url , next_step );
+    if
+    (
+      ( $('#step-one-form').length && $('#step-one-form').valid() )
+      ||
+      ( $('#step-two-form').length && $('#step-two-form').valid() )
+    ) {
+      saveBrief( next_url , next_step );
+    } else {
+    // Scroll to the first element with error
+      $('html, body').animate({
+        scrollTop: $('.notok:first').offset().top - 70
+      }, 1000);
+    }
   });
 
   // File Drag and Drop with regular upload fallback
@@ -141,27 +153,74 @@ $(function() {
 
 // Toggle file upload
 $('#more-project-details').on('change', '#upload-files', function(ev) {
-  $('#upload-file-box').slideToggle('fast');
+  $('#upload-file-box').toggle();
+
+  // scroll to this section
+  if( $('#upload-file-box:visible').length ) {
+    $('html, body').animate({
+      scrollTop: $('#upload-file-box').offset().top - 50
+    }, 1000);
+  }
 });
 
 // Toggle example links
 $('#more-project-details').on('change', '#example-links', function(ev) {
-  $('#example-links-box').slideToggle('fast');
+  $('#example-links-box').toggle();
+
+  // scroll to this section
+  if( $('#example-links-box:visible').length ) {
+    $('html, body').animate({
+      scrollTop: $('#example-links-box').offset().top - 50
+    }, 1000);
+  }
 });
 
 // Toggle additional comments
 $('#more-project-details').on('change', '#additional-comments', function(ev) {
-  $('#additional-comments-box').slideToggle('fast');
+  $('#additional-comments-box').toggle();
+
+  // scroll to this section
+  if( $('#additional-comments-box:visible').length ) {
+    $('html, body').animate({
+      scrollTop: $('#additional-comments-box').offset().top - 50
+    }, 1000);
+  }
 });
 
 // Toggle customer experience
 $('#more-project-details').on('change', '#customer-experience', function(ev) {
-  $('#customer-experience-box').slideToggle('fast');
+  $('#customer-experience-box').toggle();
+
+  // scroll to this section
+  if( $('#customer-experience-box:visible').length ) {
+    $('html, body').animate({
+      scrollTop: $('#customer-experience-box').offset().top - 50
+    }, 1000);
+  }
 });
+
+// Toggle must haves
+$('#more-project-details').on('change', '#must-haves', function(ev) {
+  $('#must-haves-box').toggle();
+
+  // scroll to this section
+  if( $('#must-haves-box:visible').length ) {
+    $('html, body').animate({
+      scrollTop: $('#must-haves-box').offset().top - 70
+    }, 1000);
+  }
+})
 
 // Toggle logo styles
 $('#more-project-details').on('change', '#logo-styles', function(ev) {
-  $('#logo-style-box').slideToggle('fast');
+  $('#logo-style-box').toggle();
+
+  // scroll to this section
+  if( $('#logo-style-box:visible').length ) {
+    $('html, body').animate({
+      scrollTop: $('#logo-style-box').offset().top - 70
+    }, 1000);
+  }
 });
 
 // Collect project data from the form
@@ -213,33 +272,26 @@ function projectData()
 
 // Save save
 function saveBrief( next_url, next_step ) {
-  if
-  (
-    ( $('#step-one-form').length && $('#step-one-form').valid() )
-    ||
-    ( $('#step-two-form').length && $('#step-two-form').valid() )
-  ) {
-    var url = '/designtourney/projects/saveNewBrief/';
-    var project_data = new projectData();
-    if( typeof next_url != 'undefined' && typeof next_step != 'undefined' ) {
-      $('#working-modal').modal('show');
-    }
-    $.ajax({
-      type: 'POST',
-      url: url,
-      data: project_data,
-      success: function(data) {
-        if( typeof next_url != 'undefined' && typeof next_step != 'undefined' ) {
-          if( data.success == true ) {
-            next_url += data.project_id+'/?step='+next_step;
-           window.location.href = next_url;
-          }
-        }
-      },
-      error: function(data) {
-        $('#working-modal').modal('hide');
-      },
-      dataType: 'json'
-    });
+  var url = '/designtourney/projects/saveNewBrief/';
+  var project_data = new projectData();
+  if( typeof next_url != 'undefined' && typeof next_step != 'undefined' ) {
+    $('#working-modal').modal('show');
   }
+  $.ajax({
+    type: 'POST',
+    url: url,
+    data: project_data,
+    success: function(data) {
+      if( typeof next_url != 'undefined' && typeof next_step != 'undefined' ) {
+        if( data.success == true ) {
+          next_url += data.project_id+'/?step='+next_step;
+         window.location.href = next_url;
+        }
+      }
+    },
+    error: function(data) {
+      $('#working-modal').modal('hide');
+    },
+    dataType: 'json'
+  });
 }
