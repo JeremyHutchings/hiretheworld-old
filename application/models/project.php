@@ -317,54 +317,130 @@ class Project extends BaseProject
     // protect against sql injection attacks
     $new_project_type_id = intval($new_project_type_id);
     $new_budget_type_id = intval($new_budget_type_id);
+    $date = (isset($this->start_date)) ? $this->start_date : dbdate();
 
-    foreach ($ci->db->query('select id, name from feature_types')->result_array() as $row)
+    foreach ($this->get_feature_types() as $row)
     {
       $this->_feature_types[] = array('name'=> $row['name'], 'id'=> $row['id']);
     }
 
-    if( isset($this->start_date) )
-      $date = $this->start_date;
-    else
-      $date = dbdate();
-    $features =
-      $ci->db
-      ->select('features_available.id, code, name, can_edit, price, default, description')
-      ->from('features_available')
-      ->join('contest_budget_types_features_project_types', ' features_available.id = contest_budget_types_features_project_types.feature_id')
-      ->where('contest_budget_types_features_project_types.project_type_id', $new_project_type_id)
-      ->where('contest_budget_types_features_project_types.budget_type_id', $new_budget_type_id)
-      ->where('( features_available.start_date <= \''.$date.'\' AND ( features_available.end_date > \''.$date.'\' OR features_available.end_date IS NULL ) )')
-      ->get()
-      ->result_array();
+    $features = $this->available_budget_type_features($new_budget_type_id, $new_project_type_id, $date);
     foreach ( $features as $feature )
     {
       $this->_features[] = array('name'=>$feature['name'], 'code'=>$feature['code'], 'id'=>$feature['id'], 'can_edit'=>$feature['can_edit']==1, 'default'=>$feature['default']==1, 'price'=>$feature['price'], 'description'=>$feature['description']);
     }
 
-    $budget_types = $ci->db
-      ->from('budget_types')
-      ->where('( budget_types.site = '.config_item('sites')->designtourney.' AND budget_types.start_date <= \''.$date.'\' AND ( budget_types.end_date > \''.$date.'\' OR budget_types.end_date IS NULL ) )')
-      ->get()
-      ->result_array();
-
+    $budget_types = $this->get_budget_types($date);
     foreach ($budget_types as $type)
     {
+      $cur_budget_type_features = $this->budget_type_features($type['id'], $new_project_type_id);;
+      $this->_budget_types[] = array('id'=>$type['id'], 'name'=>$type['name'], 'fee'=>$type['fee'], 'deposit'=>$type['deposit'], 'features'=>$cur_budget_type_features, 'min_length'=>$type['min_length'], 'max_length'=>$type['max_length'], 'prize_multiplier'=>$type['prize_multiplier']);
+    }
+
+  }
+
+  /**
+   * return an array given by the query:
+   *   SELECT id, name FROM feature_types
+   *
+   * @return array
+   */
+  private function get_feature_types()
+  {
+    $self = $this;
+    return $this->scache(__METHOD__, function() use ($self) {
+      $ci = &get_instance();
+
+      return $ci->db->query('SELECT id, name FROM feature_types')->result_array();
+    }, func_get_args());
+  }
+
+  /**
+   * given a budget type id and project type id, return an array of
+   * results of
+   *   features_available
+   *     inner join
+   *   contest_budget_types_features_project_types
+   *
+   * Does not sanitize any values, including the date string, so make
+   * sure that the date string is produced by a call to dbdate.
+   *
+   * @param int
+   * @param int
+   * @param date string
+   * @return array
+   */
+  private function available_budget_type_features($budget_type_id, $project_type_id, $date)
+  {
+    $self = $this;
+    return $this->scache(__METHOD__, function($budget_type_id, $project_type_id, $date) use ($self) {
+      $ci = &get_instance();
+
+      return $ci->db
+        ->select('features_available.id, code, name, can_edit, price, default, description')
+        ->from('features_available')
+        ->join('contest_budget_types_features_project_types', ' features_available.id = contest_budget_types_features_project_types.feature_id')
+        ->where('contest_budget_types_features_project_types.project_type_id', $project_type_id)
+        ->where('contest_budget_types_features_project_types.budget_type_id', $budget_type_id)
+        ->where('( features_available.start_date <= \''.$date.'\' AND ( features_available.end_date > \''.$date.'\' OR features_available.end_date IS NULL ) )')
+        ->get()
+        ->result_array();
+    }, func_get_args());
+  }
+
+  /**
+   * get budget types
+   *
+   * Does not sanitize $date
+   *
+   * @param date string
+   * @return array
+   */
+  private function get_budget_types($date)
+  {
+    $self = $this;
+    return $this->scache(__METHOD__, function($date) use ($self) {
+      $ci = &get_instance();
+
+      return $ci->db
+        ->from('budget_types')
+        ->where('( budget_types.site = '.config_item('sites')->designtourney.' AND budget_types.start_date <= \''.$date.'\' AND ( budget_types.end_date > \''.$date.'\' OR budget_types.end_date IS NULL ) )')
+        ->get()
+        ->result_array();
+    }, func_get_args());
+  }
+
+  /**
+   * given a budget type id and project type id, return an array of
+   * feature ids
+   *
+   * @param int
+   * @param int
+   * @return array
+   */
+  private function budget_type_features($budget_type_id, $project_type_id)
+  {
+    $self = $this;
+    return $this->scache(__METHOD__, function($budget_type_id, $project_type_id) use ($self) {
+      $ci = &get_instance();
+
       $cur_budget_type_features = array();
       $features = $ci->db
         ->select('feature_id')
         ->from('contest_budget_types_features_project_types')
-        ->where('budget_type_id', $type['id'])
+        ->where('budget_type_id', $budget_type_id)
         ->where('feature_type_id', 1)
-        ->where('project_type_id', $new_project_type_id)
+        ->where('project_type_id', $project_type_id)
         ->get()
         ->result_array();
+
       foreach ( $features as $feature )
       {
         $cur_budget_type_features[] = $feature['feature_id'];
       }
-      $this->_budget_types[] = array('id'=>$type['id'], 'name'=>$type['name'], 'fee'=>$type['fee'], 'deposit'=>$type['deposit'], 'features'=>$cur_budget_type_features, 'min_length'=>$type['min_length'], 'max_length'=>$type['max_length'], 'prize_multiplier'=>$type['prize_multiplier']);
-    }
+
+      return $cur_budget_type_features;
+    }, func_get_args());
   }
 
   /**
@@ -1487,27 +1563,7 @@ class Project extends BaseProject
 
   public function logMessageList($messageType, $lastProcessed = null, $options = null)
   {
-    $ci = &get_instance();
-    $obj = $ci->load->model_temp('systemlog');
-    $table = $obj->_table;
-
-    $objType = SystemLog::getObjectType($this->getClass());
-
-    $conditions['successor'] = null;
-    $conditions['object_type'] = $objType;
-    $conditions['message_type'] = $messageType;
-    if(!is_null($options))
-    {
-      $filters = $this->prepareFilters( $options );
-      $conditions += $filters['filter'];
-    }
-    if (!is_null($lastProcessed))
-    {
-      $conditions['modified >='] = $lastProcessed;
-    }
-
-    $ci = &get_instance();
-    return $ci->db->where($conditions)->get($table)->result();
+    return $this->logMessageList2($messageType, $lastProcessed, $options);
   }
 
   /**

@@ -247,6 +247,11 @@ class Projects extends CI_Controller {
         $data['project']['subtotal'] = money( $this->project->amount( false ) );
 
         $data['step'] = 3;
+
+        // provide an updated feature list
+        $feature_data['new_contest'] = true;
+        $feature_data['project'] = $this->project;
+        $data['features'] = $this->load->view('projects/addons/features', $feature_data, true);
       }
 
       // create-brief page

@@ -175,7 +175,11 @@
 <!-- Footer Ends -->
   <? endif ?>
 <!--- JavaScript -->
-    <? include('basic_javascript.php'); ?>
+    <?
+      $output = $this->load->view('includes/basic_javascript', array('assets' => $assets), true);
+      view_raw_response($output);
+    ?>
+    <? //include('basic_javascript.php'); ?>
     <? include('social-widgets/render.php'); ?>
     <? // HTW JavaScript variables scope ?>
     <script type="text/javascript">

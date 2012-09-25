@@ -1,5 +1,5 @@
 <div id="report" class="span-24">
-  <div class="span-24 prepend-top">
+  <div class="span-24">
     <? if($selected == 'selected' ): ?>
       <p>These contests have been selected fo use in marketing. You can change their niche, select the thumbnail to use when displaying them on the front page or remove them from the list of marketing contests.</p>
     <? elseif($selected == 'rejected' ): ?>
@@ -8,7 +8,7 @@
       <p>These contests haven't been reviewed for their suitability for use in marketing yet. Go through them and choose yes or no for each one and choose a niche that the contest falls into.</p>
     <? endif ?>
   </div>
-    <div class="pagination right append-top prepend-bottom"><?= $this->pagination->create_links(); ?></div>
+    <div class="pagination right"><?= $this->pagination->create_links(); ?></div>
     <table>
       <thead>
         <tr>
@@ -73,10 +73,13 @@
             Type: <?= $project->projectType()->_html->name ?><br />Prize: <?= money($project->combinedPrizeAmounts()) ?><br />Entries: <?= $project->numberOfEntries() ?>
           </td>
           <td>
-            <?= form_open('admin/updateMktMaterial') ?>
-            <?= form_multiselect('niches[]',$niches, $project->getNiches(), 'class="niche-list"') ?>
+            <?= form_open('admin/updateContestNiches', array('class' => 'niche-form')) ?>
+            <?= form_hidden('contest-id', $project->id) ?>
+            <?= form_multiselect('niches[]',$niches, $project->getNiches(), 'class="niche-list" style="margin-top: 20px;"') ?>
+            <?= form_close() ?>
           </td>
           <td>
+            <?= form_open('admin/updateMktMaterial', array('class' => 'flag-mkt-form')) ?>
             <?= form_checkbox(array('name' => 'first-page', 'value' => true, 'checked' => $project->onFirstPage(), 'id' => 'first-page[]')) ?>
             <?= form_label('First Page', 'first-page[]') ?>
             <?= form_hidden('contest-id', $project->id) ?>
