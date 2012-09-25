@@ -2565,7 +2565,7 @@ class Projects extends CI_Controller {
     $config['base_url'] = site_url('graphic-design/examples/'.$type);
     $this->pagination->initialize($config);
 
-    $data['projects'] = $this->project->exampleProjects($data['filter'], $projPerPage, ($page_number-1) * $projPerPage, -1, true);
+    $data['projects'] = $this->project->exampleProjects($data['filter'], $projPerPage, ($page_number-1) * $projPerPage, -1, true, true);
     $project_ids = extract_subelements_from_array($data['projects'], 'global_id');
 
     $this->load->model('project_love');
