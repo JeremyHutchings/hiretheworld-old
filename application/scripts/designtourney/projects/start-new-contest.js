@@ -18,12 +18,12 @@ $(function() {
   // The session fields will save info to session on change
   $('#step-one-form').on('change', '.session', function(ev) {
     var url = '/designtourney/projects/saveToSession';
-    var name = $('#name').val();
+    var organization_name = $('#organization_name').val();
 
     if( $('#private').is(':checked') ) {
-      $.post(url, {name: name, is_private: true});
+      $.post(url, {organization_name: organization_name, is_private: true});
     } else {
-      $.post(url, {name: name});
+      $.post(url, {organization_name: organization_name});
     }
   });
 

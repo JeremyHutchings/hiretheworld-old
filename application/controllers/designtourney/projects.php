@@ -2767,25 +2767,9 @@ class Projects extends CI_Controller {
     if( $this->input->post('organization_name') )
     {
       if( $this->project->organization_name != $this->input->post('organization_name')  )
-      {
-        // Is this the first time we're assigning a name to this contest?
-        if( empty($this->project->name) )
-        {
-          $this->load->model('projectType', 'pt');
-          $this->pt->read( $this->input->post('project_type_id') );
-
-          $project_name_index = mt_rand( 0, count(project::$_GENERATED_TITLES) - 1 );
-          $project_name = project::$_GENERATED_TITLES[ $project_name_index ];
-          $project_name = str_replace(array('company_name', 'project_type_name'), array($this->input->post('organization_name'), $this->pt->name.' Design'), $project_name);
-        }
-        // If not, replace the old organization name with the new one
-        else
-        {
-          $project_name = str_replace( $this->project->organization_name, $this->input->post('organization_name'), $this->project->name );
-        }
-      }
-      $this->project->name = $project_name;
+        $this->project->name = str_replace( $this->project->organization_name, $this->input->post('organization_name'), $this->project->name );
     }
+
     // Save the basice project information first
     $this->project->populate( $this->input->post() );
     if( empty($this->project->owner_id) )
@@ -2795,6 +2779,18 @@ class Projects extends CI_Controller {
     $this->project->saved = dbtime();
     if( empty($this->project->budget_type_id) )
       $this->project->budget_type_id = 6;
+
+    // Is this the first time we're assigning a name to this contest?
+    if( empty($this->project->name) )
+    {
+      $this->load->model('projectType', 'pt');
+      $this->pt->read( $this->input->post('project_type_id') );
+
+      $project_name_index = mt_rand( 0, count(project::$_GENERATED_TITLES) - 1 );
+      $this->project->name = project::$_GENERATED_TITLES[ $project_name_index ];
+      $this->project->name = str_replace(array('company_name', 'project_type_name'), array($this->project->organization_name, $this->pt->name), $this->project->name);
+    }
+
     $this->project->save();
 
     // Deal with step one form submissions
@@ -2876,7 +2872,6 @@ class Projects extends CI_Controller {
     {
       $project = new stdClass();
       $project->organization_name = $this->input->post('organization_name');
-      $project->name = $project_name;
       $project->is_private = $this->input->post('is_private');
       $this->session->set_userdata('design-contest-info', $project);
     }
