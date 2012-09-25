@@ -12,6 +12,38 @@ function setNicheURL() {
 }
 
 $(document).ready(function() {
+
+  $('.niche-list').chosen({add_new_options: false}).change( function()
+  {
+    // console.log($(this).parent('form')[0].action);
+    var tmpform = $(this).parent('form');
+    $('#ajax-loader').modal({close:false, maxHeight:70, maxWidth:120});
+    $(tmpform).ajaxSubmit({
+      url : $(this).parent('form')[0].action,
+      dataType: 'json',
+      success: function( data ){
+        // console.log(er);
+        if( data.data == "true" ) {
+        }
+        else {
+          $.fallr('show', {
+            content: 'Problem saving niches, sorry. Refresh and try again?'
+          });
+        }
+      },
+      error: function(er) {
+        console.log(er);
+        $.fallr('show', {
+          content: 'Problem saving niches, sorry. Error logged to console. Refresh and try again?'
+        });
+      },
+      complete: function (XMLHttpRequest, textStatus) {
+        // console.log(tmpform.find('div#niches-saved'));
+        $.modal.close();
+      }
+    });
+  });
+
   $('.thumb').each(function() {
      $(this).qtip({
         content: $(this).children('.image-tip'),
@@ -98,6 +130,6 @@ $(document).ready(function() {
   {
       $('input[name=point1]').val('('+coords.x+','+coords.y+')');
       $('input[name=point2]').val('('+coords.x2+','+coords.y2+')');
-  };
+  }
 
 });

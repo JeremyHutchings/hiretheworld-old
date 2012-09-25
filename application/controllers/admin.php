@@ -1335,6 +1335,40 @@ class Admin extends CI_Controller {
   }
 
   /**
+   * Saves niches for a contest - intended to be used via ajax
+   * @return json Returns true if everything worked
+   */
+  function updateContestNiches() {
+    if( $this->auth_user->isAdministrator() )
+    {
+      $niches = $this->input->post('niches');
+      $contestId = $this->input->post('contest-id');
+      $data['debug']['niches'] = json_encode($niches);
+      $data['debug']['contestId'] = json_encode($contestId);
+
+      if ($contestId) {
+        $this->db->insert('mkt_metadata_contest', array('contest_id' => $contestId, 'first_page' => ($first ? 1 : 0)));
+        $this->db->delete('mkt_metadata_all_niches', array('mkt_metadata_source_id' => $contestId, 'mkt_metadata_type_id' => 1));
+
+        if (!empty($niches))
+        {
+          foreach ($niches as $niche_id)
+          {
+            if($niche_id != 0)
+              $this->db->insert('mkt_metadata_all_niches', array('mkt_metadata_source_id' => $contestId, 'mkt_metadata_niche_id' => $niche_id, 'mkt_metadata_type_id' => 1));
+          }
+        }
+        $data['data'] = json_encode(true);
+      } else {
+        $data['data'] = json_encode(false);
+      }
+    }
+
+    view_json_response($data);
+  }
+
+
+  /**
    * updateMktMaterial
    *
    * Saves the individual item when you click yes/no in the mkt material tab
@@ -1354,39 +1388,9 @@ class Admin extends CI_Controller {
       $url = $this->input->post('url');
       $first = $this->input->post('first-page');
 
-      if($contestId)
+      if($contestId) // Coming from /admin/mkt/contest/
       {
-        if($add)
-        {
-          $this->db->insert('mkt_metadata_contest', array('contest_id' => $contestId, 'first_page' => ($first ? 1 : 0)));
-          $this->db->delete('mkt_metadata_all_niches', array('mkt_metadata_source_id' => $contestId, 'mkt_metadata_type_id' => 1));
-          if(!empty($niches))
-          {
-            foreach ($niches as $niche_id)
-            {
-              if($niche_id != 0)
-                $this->db->insert('mkt_metadata_all_niches', array('mkt_metadata_source_id' => $contestId, 'mkt_metadata_niche_id' => $niche_id, 'mkt_metadata_type_id' => 1));
-            }
-          }
-        }
-        elseif($update)
-        {
-          $this->db->delete('mkt_metadata_all_niches', array('mkt_metadata_source_id' => $contestId, 'mkt_metadata_type_id' => 1));
-          if(!empty($niches))
-          {
-            foreach ($niches as $niche_id)
-            {
-              if($niche_id != 0)
-                $this->db->insert('mkt_metadata_all_niches', array('mkt_metadata_source_id' => $contestId, 'mkt_metadata_niche_id' => $niche_id, 'mkt_metadata_type_id' => 1));
-            }
-          }
-          $this->db->update('mkt_metadata_contest', array('first_page' => ($first ? 1 : 0)), 'contest_id = '.$contestId);
-        }
-        elseif($remove)
-        {
-          $this->db->delete('mkt_metadata_contest', array('contest_id' => $contestId));
-          $this->db->delete('mkt_metadata_all_niches', array('mkt_metadata_source_id' => $contestId, 'mkt_metadata_type_id' => 1));
-        }
+        // We've made a decision about this contest, flag it as checked.
         $this->db->where('id', $contestId)->update('dt_projects', array('mkt_material_checked' => 1));
         redirect($url);
         return;
