@@ -498,7 +498,7 @@ class BaseModel extends CI_Model
           // the empty string.  Switch to that check for consistency and
           // because (0 != '') evaluates to false even though 0 should
           // be a valid value to query on.
-          if (is_null($condition) || ($condition === ''))
+          if (is_null($cur) || ($cur === ''))
           {
             continue;
           }
