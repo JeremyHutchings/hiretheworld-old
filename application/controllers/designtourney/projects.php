@@ -2710,7 +2710,7 @@ class Projects extends CI_Controller {
         // and we have a logged in user, let's save those into the database
         if( $this->auth_user->loggedIn() && $this->session->userdata('design-contest-info') )
         {
-          $this->project->name = $this->session->userdata('design-contest-info')->name;
+          $this->project->organization_name = $this->session->userdata('design-contest-info')->organization_name;
           $this->project->project_type_id = $this->pt->id;
           $this->project->owner_id = $this->auth_user->id;
           $this->project->status = project::$_STATUS['Draft'];
@@ -2761,6 +2761,31 @@ class Projects extends CI_Controller {
     else
       $this->project->initializeProject( $this->input->post('project_type_id'), 6 );
 
+
+    // If the organization name is any different than what we currently have
+    // then let's give this contest a new title
+    if( $this->input->post('organization_name') )
+    {
+      if( $this->project->organization_name != $this->input->post('organization_name')  )
+      {
+        // Is this the first time we're assigning a name to this contest?
+        if( empty($this->project->name) )
+        {
+          $this->load->model('projectType', 'pt');
+          $this->pt->read( $this->input->post('project_type_id') );
+
+          $project_name_index = mt_rand( 0, count(project::$_GENERATED_TITLES) - 1 );
+          $project_name = project::$_GENERATED_TITLES[ $project_name_index ];
+          $project_name = str_replace(array('company_name', 'project_type_name'), array($this->input->post('organization_name'), $this->pt->name.' Design'), $project_name);
+        }
+        // If not, replace the old organization name with the new one
+        else
+        {
+          $project_name = str_replace( $this->project->organization_name, $this->input->post('organization_name'), $this->project->name );
+        }
+      }
+      $this->project->name = $project_name;
+    }
     // Save the basice project information first
     $this->project->populate( $this->input->post() );
     if( empty($this->project->owner_id) )
@@ -2850,7 +2875,8 @@ class Projects extends CI_Controller {
     if( !$this->auth_user->loggedIn() )
     {
       $project = new stdClass();
-      $project->name = $this->input->post('name');
+      $project->organization_name = $this->input->post('organization_name');
+      $project->name = $project_name;
       $project->is_private = $this->input->post('is_private');
       $this->session->set_userdata('design-contest-info', $project);
     }

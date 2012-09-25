@@ -115,7 +115,11 @@ class Project extends BaseProject
     2 => 'company_name project_type_name Design',
     3 => 'Unique project_type_name Design Wanted for company_name',
     4 => 'New project_type_name Design for company_name',
-    5 => 'project_type_name Design Needed for Exciting New Company company_name'
+    5 => 'Creative project_type_name for company_name',
+    6 => 'Imaginative project_type_name for company_name',
+    7 => 'Inspiring project_type_name for company_name',
+    8 => 'Artistic project_type name for company_name',
+    9 => 'Captivating project_type_name for company_name',
   );
 
   // All log types for this model

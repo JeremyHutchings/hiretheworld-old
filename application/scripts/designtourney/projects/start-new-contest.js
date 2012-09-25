@@ -245,8 +245,8 @@ function projectData()
   if( $('input[name="project_id"][type="hidden"]').length ) {
     obj.project_id = $('input[name="project_id"][type="hidden"]').val();
   }
-  if( $('#name').length ) {
-    obj.name = $('#name').val();
+  if( $('#organization_name').length ) {
+    obj.organization_name = $('#organization_name').val();
   }
   if( $('#private').is(':checked') ) {
     obj.is_private = true;
