@@ -795,21 +795,58 @@ class Project extends BaseProject
   /**
    * Returns the example completed projects of the types given
    *
+   * If $randomize is true, order by effective ATDF, but add a
+   * randomness of $n days.  If $firstPage is also true, all elements
+   * marked for first page have an equal chance of being on the first
+   * page.
+   *
+   * The random order is stable for 4 hour periods (i.e. the random
+   * order changes at the beginning of every period (on the hour)).
+   *
    * @param array $typeIDs contest type ids
    * @param int $limit the number of contest objects in the array
    * @param int $offset for pagination
    * @param int $exclude list of contest id's to exclude from the results
+   * @param bool $randomize add randomness to result order
    * @return array :stdClass
    */
-  public function exampleProjects( $typeIds = null, $limit = null, $offset = 0, $exclude = -1, $firstPage = false )
+  public function exampleProjects($typeIds = null, $limit = null, $offset = 0, $exclude = -1, $firstPage = false, $randomize = false)
   {
     $ci = &get_instance();
 
-    if($firstPage)
-      $ci->db->order_by('first_page', 'DESC');
-    if(is_null($typeIds) or empty($typeIds))
+    if ($randomize)
+    {
+      // generate a time-dependent stable random seed
+      $random_seed = (int)(time() / (4 * 60 * 60));
+
+      // get the number of projects marked as first page
+      $first_page_count = $this->countOnFirstPage();
+      $first_page_cutoff = 10;  // the number we want on the first page
+      $first_page_cutoff_percent = $first_page_cutoff / $first_page_count;
+
+      if ($firstPage)
+      {
+        $ci->db->order_by("IF(first_page AND (RAND({$random_seed}) <= {$first_page_cutoff_percent}), RAND({$random_seed}), 0)", 'DESC', false);
+      }
+
+      $ci->db->order_by("dt_projects.id + (RAND({$random_seed}) * 1000)", 'DESC', false);
+    }
+    else
+    {
+      if ($firstPage)
+      {
+        $ci->db->order_by('first_page', 'DESC');
+      }
+
+      $ci->db->order_by('start_date', 'DESC');
+    }
+
+    if (is_null($typeIds) or empty($typeIds))
+    {
       $typeIds=array('1','33','13','17','18','9','11','34','7','15','35');
-    return $ci->db->select('dt_projects.*,
+    }
+
+    $results = $ci->db->select('dt_projects.*,
             bpd.num_entries entryCount,
             bpp.amount prize_amount,
             IF(pt.name = \'Business Card\', \'Bus. Card\', pt.name) project_type,
@@ -823,9 +860,10 @@ class Project extends BaseProject
             ->where('dt_projects.id NOT IN (SELECT source_id FROM projects_features JOIN features_available ON features_available.id = projects_features.feature_id WHERE projects_features.site = '.config_item('sites')->designtourney.' AND features_available.code IN ( \'see\', \'nda\' ))')
             ->where_in('dt_projects.project_type_id',$typeIds)
             ->where_not_in('dt_projects.id',$exclude)
-            ->limit( $limit, $offset )
-            ->order_by('start_date', 'DESC')->get('dt_projects')->result();
+            ->limit($limit, $offset)
+            ->get('dt_projects')->result();
 
+    return $results;
   }
 
   public function exampleWrapupProjects($limit = 5)
@@ -1527,27 +1565,7 @@ class Project extends BaseProject
 
   public function logMessageList($messageType, $lastProcessed = null, $options = null)
   {
-    $ci = &get_instance();
-    $obj = $ci->load->model_temp('systemlog');
-    $table = $obj->_table;
-
-    $objType = SystemLog::getObjectType($this->getClass());
-
-    $conditions['successor'] = null;
-    $conditions['object_type'] = $objType;
-    $conditions['message_type'] = $messageType;
-    if(!is_null($options))
-    {
-      $filters = $this->prepareFilters( $options );
-      $conditions += $filters['filter'];
-    }
-    if (!is_null($lastProcessed))
-    {
-      $conditions['modified >='] = $lastProcessed;
-    }
-
-    $ci = &get_instance();
-    return $ci->db->where($conditions)->get($table)->result();
+    return $this->logMessageList2($messageType, $lastProcessed, $options);
   }
 
   /**

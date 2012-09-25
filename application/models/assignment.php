@@ -177,9 +177,9 @@ class Assignment extends BaseProject
     if( isset($conditions['status']) )
     {
       if( $conditions['status'] == 'completed' )
-        $conditions['end_date_not_null'] = array('sql' => 'end_date IS NOT null');
+        $conditions['end_date'] = array('isnot' => null);
       elseif( $conditions['status'] == 'in-progress' )
-        $conditions['end_date_null'] = array('sql' => 'end_date IS null');
+        $conditions['end_date'] = array('is' => null);
       unset($conditions['status']);
     }
 
