@@ -25,7 +25,7 @@
       <div class="nav-collapse">
         <ul class="nav">
           <li><a href="<?=site_url('how-it-works/contests-employers')?>">How it Works</a></li>
-          <li><a href="<?=site_url('designtourney/projects/new')?>">Pricing</a></li>
+          <li><a href="<?=site_url('pricing')?>">Pricing</a></li>
           <li><a href="<?=site_url('graphic-design/examples/all')?>">Gallery</a></li>
         </ul>
         <div class="buttons">

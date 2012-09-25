@@ -252,4 +252,3 @@
         return (int)$v;
       }, $arr);
   }
-?>

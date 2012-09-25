@@ -12,6 +12,7 @@
 /application/logs
 /mkt/blog
 /mkt/static/preview/*
+/mkt/static/includes/credibility_numbers
 /dev_scripts/sql/done
 /doc
 /sitemaps/*.gz
