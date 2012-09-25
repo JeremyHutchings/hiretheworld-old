@@ -66,7 +66,7 @@ $(function() {
           active_element = undefined;
         },
         stop: function(event, ui) {
-          console.log('sliding weeeeee');
+          saveBrief();
         }
       });
     });
@@ -77,33 +77,9 @@ $(function() {
   // Clicking any save and continue buttons should save the project
   $('#start-new-contest').on('click', '.save-and-continue', function(ev) {
     ev.preventDefault();
-    if
-    (
-      ( $('#step-one-form').length && $('#step-one-form').valid() )
-      ||
-      ( $('#step-two-form').length && $('#step-two-form').valid() )
-    ) {
-      var continue_url = $(this).attr('href');
-      var next_step = $(this).data('step');
-      var url = '/designtourney/projects/saveNewBrief/';
-      var project_data = new projectData();
-      $('#working-modal').modal('show');
-      $.ajax({
-        type: 'POST',
-        url: url,
-        data: project_data,
-        success: function(data) {
-          if( data.success == true ) {
-            continue_url += data.project_id+'/?step='+next_step;
-            window.location.href = continue_url;
-          }
-        },
-        error: function(data) {
-          $('#working-modal').modal('hide');
-        },
-        dataType: 'json'
-      });
-    }
+    var next_step = $(this).data('step');
+    var next_url = $(this).attr('href');
+    saveBrief( next_url , next_step );
   });
 
   // File Drag and Drop with regular upload fallback
@@ -155,6 +131,11 @@ $(function() {
         file_container.remove();
       }
     });
+  });
+
+  // When fields change, save the results
+  $('#step-two-form').on('change', '.save-field', function(ev) {
+    saveBrief();
   });
 });
 
@@ -228,4 +209,37 @@ function projectData()
     if( $(element).hasClass('required') || $('input[type="checkbox"][data-for="'+name+'"]:checked').length )
       obj[name] = $(element).val();
   });
+}
+
+// Save save
+function saveBrief( next_url, next_step ) {
+  if
+  (
+    ( $('#step-one-form').length && $('#step-one-form').valid() )
+    ||
+    ( $('#step-two-form').length && $('#step-two-form').valid() )
+  ) {
+    var url = '/designtourney/projects/saveNewBrief/';
+    var project_data = new projectData();
+    if( typeof next_url != 'undefined' && typeof next_step != 'undefined' ) {
+      $('#working-modal').modal('show');
+    }
+    $.ajax({
+      type: 'POST',
+      url: url,
+      data: project_data,
+      success: function(data) {
+        if( typeof next_url != 'undefined' && typeof next_step != 'undefined' ) {
+          if( data.success == true ) {
+            next_url += data.project_id+'/?step='+next_step;
+           window.location.href = next_url;
+          }
+        }
+      },
+      error: function(data) {
+        $('#working-modal').modal('hide');
+      },
+      dataType: 'json'
+    });
+  }
 }
