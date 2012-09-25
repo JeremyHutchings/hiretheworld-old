@@ -55,11 +55,10 @@
     <?= form_label('Show Items On The First Page Of The Gallery', 'first') ?>
     <?= form_radio(array('name' => 'first', 'id' => 'selected', 'checked' => ($selected == 'first'))); ?>
     <?= form_hidden('url_rejected', site_url('admin/mkt/'.$section.'/first/1')); ?>
-    <? if($first_page > 10): ?>
-      <div class="span-18">
-        <h4 class="error">You have selected more than 10 items selected for the first page, please remove <?=$first_page-10 ?></h4>
-      </div>
-    <? endif ?>
+    <br /><br /><hr />
+    <div class="span-18">
+      <h4 class="info">You have pinned <?=$first_page ?> items to the 'first page' of the Design Gallery.</h4>
+    </div>
   <? endif ?>
   <?= form_close() ?>
 </div>
