@@ -66,7 +66,6 @@
 
   <? // TITLE ?>
   <div id="page-title" class="container span-24">
-    <!-- <a href="<?= $_SERVER['HTTP_REFERER'] ?>">&lt;&nbsp;Back</a> -->
     <? if ($page == 'designer'): ?>
       <h1 itemprop="name"><?= $user_name."'s entries for ".$project->_html->name ?></h1>
     <? else: ?>

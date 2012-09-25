@@ -168,7 +168,7 @@
 <!-- Footer Starts -->
     <? $this->load->view('includes/bottom'); ?>
 <!-- Footer Ends -->
-  <? endif ?>
+    <? endif ?>
 <!--- JavaScript -->
     <? include('basic_javascript.php'); ?>
     <? include('social-widgets/render.php'); ?>
