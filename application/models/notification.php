@@ -1749,7 +1749,7 @@ class Notification extends BaseModel
     systemlog::log( $user->logGetGlobalClass(), 0, 'HTW_User', $user->id, htw_user::$_LOG_TYPES['user_hired'], json_encode(array('assignment_id'=>$assignment->id, 'job_id'=>$assignment->job()->id, 'job_private'=>$assignment->job()->has('sej'),'job_type'=>$assignment->job()->category()->name)), false, true );
 
     // Tweet that they were hired.
-    if (!$assignment->provider()->isPrivate())
+    if ( !$assignment->provider()->isPrivate() && !$assignment->job()->private )
     {
       $ci->load->library('bitly');
       $ci->load->helper('twitter_helper');
@@ -1793,7 +1793,7 @@ class Notification extends BaseModel
     $this->event('14', 'freelance', $data);
 
     // Tweet that the user has completed an assignment.
-    if (!$assignment->provider()->isPrivate())
+    if ( !$assignment->provider()->isPrivate() && !$assignment->job()->private )
     {
       $ci->load->library('bitly');
       $ci->load->helper('twitter_helper');
@@ -1887,13 +1887,16 @@ class Notification extends BaseModel
     $entry->winner()->logClassMessage(ProjectWinner::$_LOG_TYPES['winner_selected'], json_encode(array('contest_id' => $data['project']->id)));
     $this->event('29', $entry->project()->site(), $data);
 
-    // Tweet the winner.
-    $ci->load->library('bitly');
-    $ci->load->helper('twitter_helper');
+    if( !$entry->project()->has('see') && !$entry->project()->has('nda') )
+    {
+      // Tweet the winner.
+      $ci->load->library('bitly');
+      $ci->load->helper('twitter_helper');
 
-    $message = money($entry->project()->prize(1)->amount) . ' awarded to ' . $designer->user_name . ' for the best entry in ' . $this->project->name .'! '. $this->bitly->shorten(createProjectURL($this->project)) .' #contests';
-    tweet('design', $message);
-    tweet('main', $message);
+      $message = money($entry->project()->prize(1)->amount) . ' awarded to ' . $designer->user_name . ' for the best entry in ' . $this->project->name .'! '. $this->bitly->shorten(createProjectURL($this->project)) .' #contests';
+      tweet('design', $message);
+      tweet('main', $message);
+    }
   }
 
   public function published($project, $attach = true)
@@ -2441,25 +2444,28 @@ class Notification extends BaseModel
     if($project->numberOfEntries() == 1)
       $project->logClassMessage(Project::$_LOG_TYPES['first_entry']);
 
-    //Tweet the entry milestones of the project (100, 150, 200 entries).
+    if( !$project->has('see') && !$project->has('nda') )
+    {
+      //Tweet the entry milestones of the project (100, 150, 200 entries).
 
-    if($project->numberOfEntries() == 100)
-    {
-      $message = $project->name .' has surpassed 100 entries! '. $this->bitly->shorten(createProjectURL($project)) .' #contests';
-      tweet('design', $message);
-      tweet('main', $message);
-    }
-    if($project->numberOfEntries() == 150)
-    {
-      $message = $project->name .' has surpassed 150 entries! '. $this->bitly->shorten(createProjectURL($project)) .' #contests';
-      tweet('design', $message);
-      tweet('main', $message);
-    }
-    if($project->numberOfEntries() == 200)
-    {
-      $message = $project->name .' has surpassed 200 entries! '. $this->bitly->shorten(createProjectURL($project)) .' #contests';
-      tweet('design', $message);
-      tweet('main', $message);
+      if($project->numberOfEntries() == 100)
+      {
+        $message = $project->name .' has surpassed 100 entries! '. $this->bitly->shorten(createProjectURL($project)) .' #contests';
+        tweet('design', $message);
+        tweet('main', $message);
+      }
+      if($project->numberOfEntries() == 150)
+      {
+        $message = $project->name .' has surpassed 150 entries! '. $this->bitly->shorten(createProjectURL($project)) .' #contests';
+        tweet('design', $message);
+        tweet('main', $message);
+      }
+      if($project->numberOfEntries() == 200)
+      {
+        $message = $project->name .' has surpassed 200 entries! '. $this->bitly->shorten(createProjectURL($project)) .' #contests';
+        tweet('design', $message);
+        tweet('main', $message);
+      }
     }
   }
 

@@ -7,7 +7,7 @@
   Add any of these features to ensure a great contest with maximized results!
 </div>
 
-<div class="span-23">
+<div class="span-23" id="new-project-features">
   <? foreach( $project->features('existing') as $feature ): ?>
     <? if( !$project->has($feature) || $new_contest ): ?>
       <? $add_classes =  $project->has($feature) ? 'added silver' : '' ?>
