@@ -821,7 +821,7 @@ class Project extends BaseProject
 
       // get the number of projects marked as first page
       $first_page_count = $this->countOnFirstPage();
-      $first_page_cutoff = 2;  // the number we want on the first page
+      $first_page_cutoff = 10;  // the number we want on the first page
       $first_page_cutoff_percent = $first_page_cutoff / $first_page_count;
 
       if ($firstPage)
