@@ -160,24 +160,24 @@
               <div id="more-project-details" class="span10">
                 <h3>More Project Details</h3>
                 <div class="row">
-                  <label class="span3">
+                  <label class="span3 checkbox">
                     <?= form_checkbox( array('name'=>'upload-files', 'id'=>'upload-files', 'checked'=>count($project->files()) > 0 ) ) ?> Upload files
                   </label>
-                  <label class="span3">
+                  <label class="span3 checkbox">
                     <?= form_checkbox( array('name'=>'customer-experience', 'class'=>'save-field', 'id'=>'customer-experience', 'data-for'=>'question_42', 'checked'=>$project->getAnswer(42) != '') ) ?>Desired impression on audience
                   </label>
-                  <label class="span3">
+                  <label class="span3 checkbox">
                     <?= form_checkbox( array('name'=>'example-links', 'class'=>'save-field', 'id'=>'example-links', 'data-for'=>'question_380', 'checked'=>$project->getAnswer(380) != '') ) ?>Links to examples you like
                   </label>
                 </div>
                 <div class="row">
-                  <label class="span3">
+                  <label class="span3 checkbox">
                     <?= form_checkbox( array('name'=>'logo-styles', 'id'=>'logo-styles', 'class'=>'save-field', 'data-for'=>'style_id[]', 'checked'=>$project->hasStylePrefs() ) ) ?>Logo styles
                   </label>
-                  <label class="span3">
+                  <label class="span3 checkbox">
                     <?= form_checkbox( array('name'=>'must-haves', 'id'=>'must-haves', 'class'=>'save-field', 'data-for'=>'question_44', 'checked'=>$project->getAnswer(380) != '' ) ) ?>Must-have design elements
                   </label>
-                  <label class="span3">
+                  <label class="span3 checkbox">
                     <?= form_checkbox( array('name'=>'additional-comments', 'data-for'=>'question_45', 'class'=>'save-field', 'id'=>'additional-comments', 'checked'=>$project->getAnswer(45) != '') ) ?>Add more info
                   </label>
                 </div>

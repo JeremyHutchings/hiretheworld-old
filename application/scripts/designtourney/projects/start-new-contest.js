@@ -12,6 +12,9 @@ $(function() {
     $('#login-form').slideToggle('fast');
   });
 
+  //Popover for privacy checkbox
+  $('#privacy-checkbox').popover();
+
   // The session fields will save info to session on change
   $('#step-one-form').on('change', '.session', function(ev) {
     var url = '/designtourney/projects/saveToSession';
