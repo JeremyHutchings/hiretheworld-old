@@ -44,11 +44,11 @@ class Validate extends CI_Controller {
     switch($type)
     {
       case 'user_name':
-        if( $this->db->where( "user_name = '".$this->input->get('user_name')."'" )->from('users')->get()->num_rows() == 0 )
+        if( $this->db->where('user_name', $this->input->get('user_name'))->from('users')->get()->num_rows() == 0 )
           $data = true;
       break;
       case 'email_address':
-        if( $this->db->where( "email_address = '".$this->input->get('email_address')."'" )->from('users')->get()->num_rows() == 0 )
+        if( $this->db->where('email_address', $this->input->get('email_address'))->from('users')->get()->num_rows() == 0 )
           $data = true;
       break;
     }

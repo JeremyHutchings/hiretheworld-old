@@ -76,8 +76,8 @@ class V_Leaderboard extends BaseModel
          LEFT JOIN users_campaigns ON users_campaigns.user_id = users.id
          LEFT JOIN campaigns ON campaigns.id = users_campaigns.campaign_id
             WHERE users.user_type_id = 2
-        AND users.registration_date >= '".$start_date."'
-        AND users.registration_date <= '".$end_date."'
+        AND users.registration_date >= '" . sanitize_dbdate_str($start_date) . "'
+        AND users.registration_date <= '" . sanitize_dbdate_str($end_date) . "'
         ORDER BY campaigns.name DESC, registration_date ASC");
 
     foreach ($query->result() as $recruit)
@@ -174,9 +174,9 @@ class V_Leaderboard extends BaseModel
     usort($this->_participants, array("v_leaderboard", "cmp"));
   }
 
-	public function validateChild()
-	{
+  public function validateChild()
+  {
     $valid = true;
     return $valid;
-	}
+  }
 }
