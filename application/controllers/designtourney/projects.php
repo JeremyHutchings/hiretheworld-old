@@ -2791,6 +2791,7 @@ class Projects extends CI_Controller {
       $this->project->name = str_replace(array('company_name', 'project_type_name'), array($this->project->organization_name, $this->pt->name), $this->project->name);
     }
 
+    // Save this son of a gun
     $this->project->save();
 
     // Deal with step one form submissions
