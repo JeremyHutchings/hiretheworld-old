@@ -394,22 +394,6 @@ class HTW_Form_validation extends CI_Form_validation {
 
   }
 
-  function valid_designer_code($str)
-  {
-    $ci = &get_instance();
-    $ci->form_validation->set_message('valid_designer_code', $str.' is not a valid %s');
-    if( $str != '' )
-    {
-      $query = " SELECT count(id) as return_value FROM users WHERE id = '" . (int)$str . "' AND user_type_id = (SELECT id FROM user_types WHERE name = 'Designer')";
-      $result = $ci->db->query($query);
-      $result = $result->row();
-      if( $result->return_value == 1 )
-        return true;
-    }
-    return false;
-
-  }
-
   function valid_phone_number(&$str)
   {
     $ci = &get_instance();
