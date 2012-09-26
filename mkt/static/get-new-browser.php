@@ -28,7 +28,7 @@
     <meta property="og:site_name" content="HiretheWorld"/>
     <meta property="og:description" content="<?= $page_description ?>" />
 
-    <link rel="shortcut icon" href="/application/images/favicon.ico" type="image/x-icon" />
+    <link rel="shortcut icon" href="/application/images/favicon.ico?vers=3" type="image/x-icon" />
 
     <link rel="stylesheet" type="text/css" href="/application/css/HTW/screen.css" media="all" />
   </head>

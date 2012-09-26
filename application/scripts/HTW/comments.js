@@ -1,9 +1,54 @@
-var forceCommentAjaxReload = true;
+var forceCommentAjaxReload = false;
 var forceCommentAjax = true;
 
 var userProfileCache = new Array();
 var entryCache = new Array();
 var oldTitle;
+
+// formInFlight should be a reference to the form that created the
+// current msgInFlight
+var formInFlight = null;
+
+/**
+ * if there is a formInFlight and the connect state goes to false, we
+ * should send the message contents again in ajax mode
+ */
+$(function() {
+  onConnectedChange = function(connectedState) {
+    if (formInFlight && (!connectedState))
+    {
+      $('a.btn-submit', formInFlight).click();
+      return false;
+    }
+
+    return true;
+  }
+});
+
+/**
+ * set tinycon number
+ */
+$(function() {
+  // clear on focus or click
+  $(window).focus(function() {
+    markCommentsRead();
+  }).click(function() {
+    markCommentsRead();
+  });
+});
+
+function markCommentsRead()
+{
+  // mark comments read so that we don't count them again
+  $('.new-comment').addClass('read-comment');
+  updateCommentCount();
+}
+
+function updateCommentCount()
+{
+  // update tinycon
+  Tinycon.setBubble($('.new-comment').not('.read-comment').length - $('.new-comment .owner').closest('.new-comment').not('.read-comment').length);
+}
 
 /**
  * Handler for messages received from Openfire for our comment chatrooms.
@@ -17,21 +62,36 @@ function receiveMessageHandler(message)
 {
   try
   {
+    // clear message in flight when we receive a response from the xmpp
+    // server (msgInFlight is from xmpp.js)
+    if (formInFlight && ($(message).attr('id') >= formInFlight.data('msgInFlight')))
+    {
+      formInFlight.find('textarea[name="body"]').val('');
+      formInFlight.find('img.delete-icon').parent().remove();
+
+      formInFlight.removeData('msgInFlight');
+      formInFlight = null;
+
+      $.modal.close();
+    }
+
     var base_url = $('#base_url').val();
     var commentID;
 
     // Check to see if someone has deleted a comment
-    $(message).find("delete").each(function(key, obj)
-      {
-        // Remove the comment div since it has been deleted
-        // @todo We shouldn't remove the div for admins, only set the deleted class. This isn't a major problem since admins will see the comment on referesh.
-        commentID = $(obj).text();
-        $('#comment_'+commentID).remove();
-      });
+    $(message).find("delete").each(function(key, obj) {
+      // Remove the comment div since it has been deleted
+      // @todo We shouldn't remove the div for admins, only set the
+      // deleted class. This isn't a major problem since admins will see
+      // the comment on referesh.
+      commentID = $(obj).text();
+      $('#comment_' + commentID).remove();
+    });
 
     // If there is not body and no files, there is nothing to show the user
     if(($(message).find('body').text() == null || $(message).find('body').text() == '') && $(message).find("file").length == 0)
     {
+      updateCommentCount();
       return true;
     }
 
@@ -41,7 +101,7 @@ function receiveMessageHandler(message)
     // Strophe SID is a hexadecimal number using lowercase letters
     var from = $(message).attr('from');
     var matches =/([-\d]+)@[^\/]+\/(.*)-[0-9a-f]{8}$/.exec(from);
-    if(matches.length == 0)
+    if((!matches) || (matches.length == 0))
     {
       return true;
     }
@@ -62,7 +122,7 @@ function receiveMessageHandler(message)
     // Grab info from the xml response
     var time = $(message).find('time').text();
     var body = $(message).find('body').text();
-    commentID = $(message).find('commentID').text();
+    commentID = $(message).find('new_comment').text();
     var displayName = $(message).find('user_display_name').text();
 
     // Generate the classes to apply to the header and the text to show in the header
@@ -98,43 +158,55 @@ function receiveMessageHandler(message)
     }
 
     // Pre generate the files HTML before constructing the comment div
+    // - openfile may send us duplicated files, so we need to supress
+    //   them here (probably a bug in openfire)
+    var foundFiles = new Array();
+
     var files = new Array();
     $(message).find("file").each(function(key, file)
     {
       file = $(file);
       var link = file.text();
       var filename = file.attr('filename');
-      files.push('<a href="'+link+'" title="Download '+filename+'" id="comment-file" class="icon-download" target="_blank">Download '+filename+'</a>');
+
+      // found a duplicated filename
+      if (foundFiles[filename])
+      {
+        return;
+      }
+      foundFiles[filename] = link;
+
+      files.push('<a href="' + link + '" title="Download ' + filename + '" class="comment-file icon-download" target="_blank">Download ' + filename + '</a>');
     });
 
     // Generate the HTML for the comment div
     var commentDiv =
-      '<div class="comment append-bottom" id="comment_'+commentID+'">'+
-        '<div class="comment-avatar">'+
-          '<a rel="author" href="'+base_url+'profile/'+user+'/">'+
-            '<img src="'+base_url+'ajax/avatar/'+user+'/" alt="Avatar of '+displayName+'">'+
-          '</a>'+
-        '</div>'+
-        '<div class="last box '+classes.join(' ')+'">'+
-          '<div class="comment-header">'+
-            '<a class="author" rel="author" href="'+base_url+'profile/'+user+'/">'+displayName+'</a>'+
-            '<span>'+user_highlight_text+'</span>'+
-            '<p class="comment-time">'+
-              time+
+      '<div class="comment new-comment append-bottom" id="comment_' + commentID +'">' +
+        '<div class="comment-avatar">' +
+          '<a rel="author" href="' + base_url + 'profile/' + user + '/">' +
+            '<img src="' + base_url + 'ajax/avatar/' + user + '/" alt="Avatar of ' + displayName + '">' +
+          '</a>' +
+        '</div>' +
+        '<div class="last box ' + classes.join(' ') + '">' +
+          '<div class="comment-header">' +
+            '<a class="author" rel="author" href="' + base_url + 'profile/' + user + '/">' + displayName + '</a>' +
+            '<span>' + user_highlight_text + '</span>' +
+            '<p class="comment-time">' +
+              time +
             '</p>';
     if($('input#auth-is-admin').val() == '1' || user == $('input#username').val())
     {
       commentDiv +=
-            '<div class="span-2 right last">'+
-              '<a class="icon-delete" href="#" title="delete">Delete</a>'+
+            '<div class="span-2 right last">' +
+              '<a class="icon-delete" href="#" title="delete">Delete</a>' +
             '</div>';
     }
     commentDiv +=
-          '</div>'+
-          '<hr>'+
-          '<div class="body"></div>'+
-          files.join('<hr class="space spacer"/>')+
-        '</div>'+
+          '</div>' +
+          '<hr>' +
+          '<div class="body"></div>' +
+          files.join('<hr class="space spacer"/>') +
+        '</div>' +
       '</div>';
 
     // Turn the text into a jQuery object
@@ -182,6 +254,8 @@ function receiveMessageHandler(message)
 
     // Do replacements on @username and #entry_id
     linkReplace(commentDiv);
+
+    updateCommentCount();
   }
   catch(e)
   {
@@ -210,8 +284,8 @@ function receivePresenceHandler(presence)
   try
   {
     var from = $(presence).attr('from');
-    var matches =/([-\d]+)@[^\/]+\/(.*)-[0-9a-f]{8}$/.exec(from);
-    if(matches.length < 3)
+    var matches = /([-\d]+)@[^\/]+\/(.*)-[0-9a-f]{8}$/.exec(from);
+    if((!matches) || (matches.length < 3))
     {
       return true;
     }
@@ -426,7 +500,7 @@ $(function()
 
   // Do comment submit
   var AJAXInProgress = false;
-  $('a.btn-submit').click(function(ev)
+  $('a.btn-submit-xmpp').click(function(ev)
   {
     ev.preventDefault();
 
@@ -453,7 +527,8 @@ $(function()
     message = template + message;
 
     // If we are uploading a file and the FileReader api isn't implemented in the browser, we fallback to AJAX submit
-    if (forceCommentAjax || (uploadFile && typeof FileReader == "undefined"))
+    // - 'connected' is from xmpp.js
+    if (forceCommentAjax || (!connected) || (uploadFile && typeof FileReader == "undefined"))
     {
       // AJAXSubmit fallback
       if( AJAXInProgress ) return;
@@ -477,15 +552,20 @@ $(function()
           if(data.success == true && data.commentID)
           {
             // Tell Openfire that we did an AJAX comment submit so it can forward to message to everyone else
-            XMPPSendCommentNotification(getRoomID(form), data.commentID);
+            XMPPSendCommentNotification(getRoomID(form), data.commentID, data.files);
             form.find('textarea[name="body"]').val('');
             form.find('img.delete-icon').parent().remove();
           }
 
           // force reload after comment submit for browser compatibility
-          if (forceCommentAjaxReload)
+          // - 'connected' is from xmpp.js
+          if (forceCommentAjaxReload || (!connected))
           {
-            window.location.reload();
+            // small delay to let XMPPSendCommentNotification finish
+            $('#ajax-loader').modal({close: false ,containerCss: { maxHeight: 50, maxWidth: 50}});
+            setTimeout(function() {
+              window.location.reload();
+            }, 100);
           }
 
         },
@@ -495,7 +575,8 @@ $(function()
           AJAXInProgress = false;
 
           // force reload after comment submit for browser compatibility
-          if (forceCommentAjaxReload)
+          // - 'connected' is from xmpp.js
+          if (forceCommentAjaxReload || (!connected))
           {
             window.location.reload();
           }
@@ -505,7 +586,15 @@ $(function()
     }
     else
     {
-      // The AJAX loader will be close by XMPP.js after the message is queued to send
+      // we should only have one formInFlight at a time
+      if (formInFlight)
+      {
+        //console.log('block: ' + formInFlight.data('msgInFlight'));
+        return;
+      }
+
+      // The AJAX loader will be closed by receiveMessageHandler after
+      // we get a confirmation from the xmpp server
       $('#ajax-loader').modal({close: false ,containerCss: { maxHeight: 50, maxWidth: 50}});
       $(form.find('input[name="attachment[]"]')).each(function(index, element)
       {
@@ -527,8 +616,11 @@ $(function()
       }
       else
       {
-        form.find('textarea[name="body"]').val('');
-        form.find('img.delete-icon').parent().remove();
+        // formInFlight will be cleared by receiveMessageHandler
+        formInFlight = form;
+
+        // msgInFlight is from xmpp.js
+        formInFlight.data('msgInFlight', msgInFlight);
       }
     }
   });
@@ -571,18 +663,18 @@ $(function()
     else
     {
       $('div#error-box').html("");
-      $(this).closest('div.fileinputs').append('<div id="file">'+
-        '<span class = "freelancer-attachment icon-attachment span-3 last">'+
-          '<span class = "bold">Attachment</span> <span class="hint">(Max 20MB)</span>'+
-        '</span>'+
-        '<input name = "attachment[]" type="file" class="file" />'+
+      $(this).closest('div.fileinputs').append('<div class="comment-file-attachment">' +
+        '<span class = "freelancer-attachment icon-attachment span-3 last">' +
+          '<span class = "bold">Attachment</span> <span class="hint">(Max 20MB)</span>' +
+        '</span>' +
+        '<input name = "attachment[]" type="file" class="file" />' +
       '</div>');
       $(this).css({'visibility':'hidden'});
       $(this).siblings('.freelancer-attachment').remove();
       var filename = $(this).val();
-      filename = filename.substring(filename.lastIndexOf('\\')+1);
+      filename = filename.substring(filename.lastIndexOf('\\') + 1);
       var deleteIcon ='<img class="delete-icon" src = "/application/images/icon/list-item-delete.png"> ';
-      $(this).parent().prepend(deleteIcon+filename);
+      $(this).parent().prepend(deleteIcon + filename);
     }
   });
 
@@ -615,4 +707,5 @@ $(function()
     var form = $(this).parents('.comments').siblings('form.message-box');
     XMPPDeleteComment(getRoomID(form), commentID);
   });
+
 });

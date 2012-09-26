@@ -1,4 +1,4 @@
-<?
+<?php if (!defined('BASEPATH')) exit('No direct script access allowed');
 /**
  * the scripts controller
  *
@@ -258,7 +258,6 @@ class Scripts extends CI_Controller {
 
     $this->db->query('UPDATE fr_jobs SET subcategory_id = NULL WHERE subcategory_id NOT IN (SELECT id FROM skills_and_subcategories)');
     echo "done";
-    exit;
   }
 
   /**
@@ -495,4 +494,5 @@ class Scripts extends CI_Controller {
       }
     }
   }
+
 }

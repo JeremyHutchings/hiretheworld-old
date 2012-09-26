@@ -66,7 +66,7 @@
       </script>
     <![endif]-->
 
-    <link rel="shortcut icon" href="<?= site_url('application/images/favicon.ico') ?>?vers=1" type="image/x-icon" />
+    <link rel="shortcut icon" href="<?= site_url('application/images/favicon.ico') ?>?vers=3" type="image/x-icon" />
     <? include('analytics/head_bottom.php');?>
   </head>
   <body class="word-wrap" itemscope="itemscope" itemType="http://schema.org/Corporation">
@@ -127,7 +127,7 @@
         $('a[href]').attr('href', function(index, href) {
 
           if(href.match(/\bhiretheworld\.com\b/) == null)
-            return href; 
+            return href;
 
           var param = "c=" + '<?=$campaign ?>';
 

@@ -1506,7 +1506,7 @@ class Job extends BaseProject
         $ci->db->where('deleted', 0);
       }
 
-      $this->_custom_vars[$index] = $this->db->get()->result();
+      $this->_custom_vars[$index] = $ci->db->get()->result();
     }
 
     return $this->_custom_vars[$index];
@@ -1628,9 +1628,196 @@ class Job extends BaseProject
     parent::saveFeatures(config_item('sites')->freelance, $paid_features, $free_features, $date);
   }
 
+  /**
+   * Returns the amount of the deposit
+   */
+  public function deposit()
+  {
+    $ci = &get_instance();
+
+    if(count( $this->owner()->paymentMethods('active') ) > 0 || count( $this->owner()->paymentMethods('inProgress') ) > 0)
+      return 0;
+
+    $budgetType = $ci->load->model_temp('budget_types', true);
+    $budgetType->read( $this->budget_type_id );
+    return $budgetType->deposit;
+  }
+
+  /**
+   * Returns a boolean indicating whether $feature is in the project's budgetType.
+   *
+   * @param {mixed} $feature : String (match against feature code) | integer
+   * @param $is_default: Check to make sure the feature is a default option for this budget type
+   *
+   * @return boolean
+   */
+  public function inBudgetType( $feature, $is_default = false )
+  {
+    $ci = &get_instance();
+
+    if( !$is_default )
+      return parent::inBudgetType($feature);
+    else
+    {
+      $budgetType = $this->budgetType();
+      return $ci->db->where('feature_id', $feature['id'])->where('budget_type_id', $budgetType['id'])->where('default', 1)->get('job_budget_types_features')->num_rows() == 1;
+    }
+    return false;
+  }
+
+  public function logMessageList($messageType, $lastProcessed = null, $options = null)
+  {
+    return $this->logMessageList2($messageType, $lastProcessed, $options);
+  }
+
+  public function postJob()
+  {
+    $ci = &get_instance();
+    $conditions['status'] = Job::$_STATUS['open'];
+    $count = $ci->auth_user->numberOfJobsStarted($conditions);
+
+    if($this->budget_type_id == 7) // Free job
+      $this->status = Job::$_STATUS['pending'];
+    else if((count($ci->auth_user->paymentMethods('inProgress')) > 0 || count($ci->auth_user->paymentMethods('active')) > 0) && $count == 0)
+      $this->status = Job::$_STATUS['open'];
+    else
+      $this->status = Job::$_STATUS['pending'];
+
+    return $this->status;
+  }
+
+  /**
+   * getNiches
+   *
+   * returns an array of all the niches for a job. Returns 0 if no
+   * niches are found to select the 'none' item in the admin mkt panel
+   * select box.
+   *
+   * @return array of niche ids
+   */
+  public function getNiches()
+  {
+    $ci = &get_instance();
+
+    $niches = $ci->db->select('mkt_metadata_niche_id')->where(array('mkt_metadata_source_id' => $this->id, 'mkt_metadata_type_id' => 2))->get('mkt_metadata_all_niches')->result();
+    if(empty($niches))
+      return array('0');
+    $niche_array = array();
+    foreach ($niches as $row) {
+      $niche_array[] = $row->mkt_metadata_niche_id;
+    }
+    return $niche_array;
+  }
+
+  /**
+   * generateKeywords
+   *
+   * Generate adwords keywords for this job
+   *
+   * @param  int $number
+   * @return array of keywords
+   */
+  public function generateKeywords($number = 10)
+  {
+    $ci = &get_instance();
+
+    $ci->load->library('keyword_generator');
+
+    $keywords = $this->keyword_generator->generateKeywordsFromFile($this->id, $number, 3);
+
+    //$other_keywords = $this->description;
+    // foreach ($this->skills() as $skill) {
+    //   $other_keywords.= ' '.$skill->name;
+    // }
+
+    //if(empty($keywords))
+      //$keywords = $this->keyword_generator->generateKeywordsForPage($this->title, $other_keywords, $number, $job->subcategory()->name);
+
+    return $keywords;
+  }
+
+  /**
+   * getKeywords
+   *
+   * Returns the list of keywords from the database for this job.
+   *
+   * @param int $limit the number of keywords to return
+   * @return array of keywords
+   */
+  public function getKeywords($limit = 12)
+  {
+    $ci = &get_instance();
+    return $ci->db->select('seo_keywords.id, seo_keywords.text')->join('seo_keywords', 'seo_parents.keyword_id = seo_keywords.id')->where(array('seo_parents.parent_id' => $this->id, 'seo_parents.parent_type' => 3, 'seo_keywords.blacklisted' => '0'))->limit($limit)->get('seo_parents')->result();
+  }
+
+  /**
+   * Return social clicks for this job given the parameters.
+   *
+   * Parameters could be an optional array of option.
+   */
+  public function socialClicks( $params = array() )
+  {
+    $ci = &get_instance();
+    $sc = $ci->load->model_temp('socialClick');
+    $sc_params = array();
+    $sc_params['clicker_id'] = $this->owner_id;
+
+    // Do we need to group by network ( i.e. facebook, twitter etc )?
+    if( !empty($params['by_network']) )
+    {
+      $sc_params['group_by_network'] = true;
+    }
+    // Do we to get clicks after a certain date?
+    if( !empty($params['start_date']) )
+    {
+      $sc_params['start_date'] = $params['start_date'];
+    }
+    return socialclick::clicks( $sc_params );
+  }
+
+  /**
+   * Returns true if this job has already received a social incentive
+   */
+  public function hasIncentive()
+  {
+    // If job doesn't exist return false
+    if( !$this->exists() )
+      return false;
+    $ci = &get_instance();
+    $ci->load->model_only('socialincentive');
+    return count( socialincentive::forJob($this) ) > 0;
+  }
+
+  /**
+   * Returns an array of this job's skills in the format of the browse
+   * people/project page
+   *
+   * array[category_id][skill_id] = skill_id
+   */
+  public function browseSkills()
+  {
+    $job_skills = array();
+    foreach ($this->skills() as $skill) {
+      if(!empty($skill->category_id))
+        $job_skills[$skill->category_id][$skill->id] = $skill->id;
+    }
+    return $job_skills;
+  }
+
   /****************************************************************
    * BaseProject FUNCTIONALITY
    ****************************************************************/
+
+  /**
+   * See superclass documentation.
+   *
+   * @return int
+   */
+  public function project_get_subcategory_id()
+  {
+    return $this->category_id;
+  }
+
   /**
    * See superclass documentation.
    *
@@ -1649,9 +1836,30 @@ class Job extends BaseProject
       return 0;
   }
 
-  public function project_get_name()
+  /**
+  * Returns 1 if the current job is featured
+  * See superclass definition
+  */
+  public function project_get_featured()
   {
-    return $this->title;
+    if( $this->has('f') )
+      return 1;
+    else
+      return 0;
+  }
+
+  /**
+  * Returns 1 if the current job is highlighted
+  * See superclass definition
+  */
+  public function project_get_display()
+  {
+    $ci = &get_instance();
+    $ci->load->model_only('SystemProject');
+    if( $this->has('hl') )
+      return systemproject::$_DISPLAY_OPTIONS['highlight'];
+    else
+      return 0;
   }
 
   /**
@@ -1677,11 +1885,11 @@ class Job extends BaseProject
   /**
    * See superclass documentation.
    *
-   * @return int
+   * @return string
    */
-  public function project_get_subcategory_id()
+  public function project_get_name()
   {
-    return $this->category_id;
+    return $this->title;
   }
 
   /**
@@ -1703,21 +1911,6 @@ class Job extends BaseProject
     {
       return $this->estimated_start_date;
     }
-  }
-
-  /**
-   * Returns the amount of the deposit
-   */
-  public function deposit()
-  {
-    $ci = &get_instance();
-
-    if(count( $this->owner()->paymentMethods('active') ) > 0 || count( $this->owner()->paymentMethods('inProgress') ) > 0)
-      return 0;
-
-    $budgetType = $ci->load->model_temp('budget_types', true);
-    $budgetType->read( $this->budget_type_id );
-    return $budgetType->deposit;
   }
 
   /**
@@ -1749,96 +1942,6 @@ class Job extends BaseProject
   {
     return $this->numberOfCandidates();
   }
-
-  /**
-  * Returns 1 if the current job is featured
-  * See superclass definition
-  */
-  public function project_get_featured()
-  {
-    if( $this->has('f') )
-      return 1;
-    else
-      return 0;
-  }
-
-  /**
-  * Returns 1 if the current job is highlighted
-  * See superclass definition
-  */
-  public function project_get_display()
-  {
-    $ci = &get_instance();
-    $ci->load->model_only('SystemProject');
-    if( $this->has('hl') )
-      return systemproject::$_DISPLAY_OPTIONS['highlight'];
-    else
-      return 0;
-  }
-
-  /**
-   * Returns a boolean indicating whether $feature is in the project's budgetType.
-   *
-   * @param {mixed} $feature : String (match against feature code) | integer
-   * @param $is_default: Check to make sure the feature is a default option for this budget type
-   *
-   * @return boolean
-   */
-  public function inBudgetType( $feature, $is_default = false )
-  {
-    $ci = &get_instance();
-
-    if( !$is_default )
-      return parent::inBudgetType($feature);
-    else
-    {
-      $budgetType = $this->budgetType();
-      return $ci->db->where('feature_id', $feature['id'])->where('budget_type_id', $budgetType['id'])->where('default', 1)->get('job_budget_types_features')->num_rows() == 1;
-    }
-    return false;
-  }
-
-  public function logMessageList($messageType, $lastProcessed = null, $options = null)
-  {
-    $ci = &get_instance();
-    $obj = $ci->load->model_temp('systemlog');
-    $table = $obj->_table;
-
-    $objType = SystemLog::getObjectType($this->getClass());
-
-    $conditions['successor'] = null;
-    $conditions['object_type'] = $objType;
-    $conditions['message_type'] = $messageType;
-    if(!is_null($options))
-    {
-      $filters = $this->prepareFilters( $options );
-      $conditions += $filters['filter'];
-    }
-    if (!is_null($lastProcessed))
-    {
-      $conditions['modified >='] = $lastProcessed;
-    }
-
-    $ci = &get_instance();
-    return $ci->db->where($conditions)->get($table)->result();
-  }
-
-  public function postJob()
-  {
-    $ci = &get_instance();
-    $conditions['status'] = Job::$_STATUS['open'];
-    $count = $ci->auth_user->numberOfJobsStarted($conditions);
-
-    if($this->budget_type_id == 7) // Free job
-      $this->status = Job::$_STATUS['pending'];
-    else if((count($ci->auth_user->paymentMethods('inProgress')) > 0 || count($ci->auth_user->paymentMethods('active')) > 0) && $count == 0)
-      $this->status = Job::$_STATUS['open'];
-    else
-      $this->status = Job::$_STATUS['pending'];
-
-    return $this->status;
-  }
-
 
   /****************************************************************
    * BACK-END VALIDATION
@@ -1934,116 +2037,4 @@ class Job extends BaseProject
     return $valid;
   }
 
-  /*
-  * getNiches
-  * returns an array of all the niches for a job. Returns 0 if no niches are found to select the 'none' item in the admin mkt panel select box.
-  *
-  * @return array of niche ids
-  */
-  public function getNiches()
-  {
-    $ci = &get_instance();
-
-    $niches = $ci->db->select('mkt_metadata_niche_id')->where(array('mkt_metadata_source_id' => $this->id, 'mkt_metadata_type_id' => 2))->get('mkt_metadata_all_niches')->result();
-    if(empty($niches))
-      return array('0');
-    $niche_array = array();
-    foreach ($niches as $row) {
-      $niche_array[] = $row->mkt_metadata_niche_id;
-    }
-    return $niche_array;
-  }
-
-  /**
-   * generateKeywords
-   * Generate adwords keywords for this job
-   *
-   * @param  int $number
-   * @return array of keywords
-   */
-  public function generateKeywords($number = 10)
-  {
-    $ci = &get_instance();
-
-    $ci->load->library('keyword_generator');
-
-    $keywords = $this->keyword_generator->generateKeywordsFromFile($this->id, $number, 3);
-
-    //$other_keywords = $this->description;
-    // foreach ($this->skills() as $skill) {
-    //   $other_keywords.= ' '.$skill->name;
-    // }
-
-    //if(empty($keywords))
-      //$keywords = $this->keyword_generator->generateKeywordsForPage($this->title, $other_keywords, $number, $job->subcategory()->name);
-
-    return $keywords;
-  }
-
-  /**
-  * getKeywords
-  * returns the list of keywords from the database for this job
-  *
-  * @param int $limit the number of keywords to return
-  * @return array of keywords
-  */
-  public function getKeywords($limit = 12)
-  {
-    $ci = &get_instance();
-    return $ci->db->select('seo_keywords.id, seo_keywords.text')->join('seo_keywords', 'seo_parents.keyword_id = seo_keywords.id')->where(array('seo_parents.parent_id' => $this->id, 'seo_parents.parent_type' => 3, 'seo_keywords.blacklisted' => '0'))->limit($limit)->get('seo_parents')->result();
-  }
-
-  /**
-  * Return social clicks for this
-  * job given the parameters. parameters
-  * could be an optional array of option.
-  */
-  public function socialClicks( $params = array() )
-  {
-    $ci = &get_instance();
-    $sc = $ci->load->model_temp('socialClick');
-    $sc_params = array();
-    $sc_params['clicker_id'] = $this->owner_id;
-
-    // Do we need to group by network ( i.e. facebook, twitter etc )?
-    if( !empty($params['by_network']) )
-    {
-      $sc_params['group_by_network'] = true;
-    }
-    // Do we to get clicks after a certain date?
-    if( !empty($params['start_date']) )
-    {
-      $sc_params['start_date'] = $params['start_date'];
-    }
-    return socialclick::clicks( $sc_params );
-  }
-
-  /**
-  * Returns true if this job has
-  * already received a social
-  * incentive
-  */
-  public function hasIncentive()
-  {
-    // If job doesn't exist return false
-    if( !$this->exists() )
-      return false;
-    $ci = &get_instance();
-    $ci->load->model_only('socialincentive');
-    return count( socialincentive::forJob($this) ) > 0;
-  }
-
-  /**
-  * Returns an array of this job's skills in the format of the browse people/project page
-  * array[category_id][skill_id] = skill_id
-  */
-  public function browseSkills()
-  {
-    $job_skills = array();
-    foreach ($this->skills() as $skill) {
-      if(!empty($skill->category_id))
-        $job_skills[$skill->category_id][$skill->id] = $skill->id;
-    }
-    return $job_skills;
-  }
 }

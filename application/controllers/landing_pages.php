@@ -1,4 +1,4 @@
-<?php
+<?php if (!defined('BASEPATH')) exit('No direct script access allowed');
 /**
  * the landing page creation controller
  *
@@ -77,7 +77,10 @@ class Landing_pages extends CI_Controller {
             $page_data['page_text'] = json_encode($post['page_text']);
             $page_data['page_config'] = json_encode($post['page_config']);
             $this->db->where('id', $page_id)->update('mkt_metadata_niche_landing_pages', $page_data);
-            $this->load->view('ajax-response', array('data' => $page_id));
+
+            $data = $page_id;
+            view_raw_response($data);
+
             return true;
           }
           else
@@ -94,7 +97,10 @@ class Landing_pages extends CI_Controller {
             $page_data['layout'] = $post['layout'];
             $page_data['name'] = $post['name'];
             $this->db->insert('mkt_metadata_niche_landing_pages', $page_data);
-            $this->load->view('ajax-response', array('data' => $this->db->insert_id()));
+
+            $data = $this->db->insert_id();
+            view_raw_response($data);
+
             return true;
           }
           break;
@@ -153,7 +159,9 @@ class Landing_pages extends CI_Controller {
     {
       $this->session->set_usermsg(4, 'Sorry, only administrators and Yoda can see this page.');
       redirect('users/login');
+      return;
     }
+
   }
 
   public function publish($page_id)
@@ -170,12 +178,15 @@ class Landing_pages extends CI_Controller {
       else
         $this->db->where('id', $page_id)->update('mkt_metadata_niche_landing_pages', array('published' => 0));
       redirect('landing_pages/editor/'.$page->id);
+      return;
     }
     else
     {
       $this->session->set_usermsg(4, 'Sorry, only administrators and Yoda can see this page.');
       redirect('users/login');
+      return;
     }
+
   }
 
   /* checks the landing page with the id $page_id against some seo guidelines */
@@ -333,14 +344,15 @@ class Landing_pages extends CI_Controller {
           $errors['body'][] = 'The page should contain a strong or em tag around a keyword.';
       }
 
-      $data['data'] = json_encode($errors);
-      $this->load->view('ajax-response', $data);
+      view_json_response($errors);
     }
     else
     {
       $this->session->set_usermsg(4, 'Sorry, only administrators and Yoda can see this page.');
       redirect('users/login');
+      return;
     }
+
   }
 
   /**
@@ -373,15 +385,16 @@ class Landing_pages extends CI_Controller {
       $data['view'] = $this->load->view('admin/contest-selection', $data, true);
 
       //AJAX return
-      $data['data'] = json_encode($data, JSON_HEX_TAG|JSON_HEX_AMP|JSON_HEX_QUOT);
-      $this->load->view('ajax-response', $data);
+      view_json_response($data, JSON_HEX_TAG|JSON_HEX_AMP|JSON_HEX_QUOT);
       return;
     }
     else
     {
       $this->session->set_usermsg(4, 'Sorry, only administrators and Darth Vader can see this page.');
       redirect('users/login');
+      return;
     }
+
   }
+
 }
-?>

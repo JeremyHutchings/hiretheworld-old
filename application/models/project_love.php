@@ -87,14 +87,20 @@ class Project_Love extends BaseModel
 
     $ci->load->helper('session');
     $user = sanitize_rating_user($user);
+    $project_ids = implode(',', sanitize_integer_array($project_id));
 
     return $ci->db->query("
-      select * from projects_loves where id IN (
-        select MAX(id) from projects_loves
-        where user = '{$user}'
-        group by project_id
-      )
-      and project_id IN (" . implode(',', $project_id) . ")
+      SELECT p.*
+      FROM projects_loves AS p
+      INNER JOIN
+      (
+        SELECT MAX(id) AS id
+        FROM projects_loves
+        WHERE
+          user = '{$user}' AND
+          project_id IN ({$project_ids})
+        GROUP BY project_id
+      ) AS t ON p.id = t.id;
     ")->result();
   }
 
@@ -106,11 +112,15 @@ class Project_Love extends BaseModel
     $user = sanitize_rating_user($user);
 
     return $ci->db->query("
-      select * from projects_loves where id IN (
-        select MAX(id) from projects_loves
-        where user = '{$user}'
-        group by project_id
-      )
+      SELECT p.*
+      FROM projects_loves AS p
+      INNER JOIN
+      (
+        SELECT MAX(id) AS id
+        FROM projects_loves
+        WHERE user = '{$user}'
+        GROUP BY project_id
+      ) AS t ON p.id = t.id;
     ")->result();
   }
 
@@ -128,16 +138,23 @@ class Project_Love extends BaseModel
     if( !is_array($project_id) )
       $project_id = array($project_id);
 
-    $project_id = sanitize_integer_array($project_id);
+    $project_ids = implode(',', sanitize_integer_array($project_id));
 
     return $ci->db->query("
-      select count(*) cnt , project_id from projects_loves where id IN (
-        select MAX(id) from projects_loves
-        group by user,project_id
-      )
-      and value = 1
-      and project_id IN(" . implode(',', $project_id) . ")
-      group by project_id
+      SELECT
+        COUNT(*) AS cnt,
+        project_id
+      FROM projects_loves AS p
+      INNER JOIN
+      (
+        SELECT MAX(id) AS id
+        FROM projects_loves
+        WHERE project_id IN ({$project_ids})
+        GROUP BY user, project_id
+      ) AS t ON p.id = t.id
+      WHERE value = 1
+      GROUP BY project_id;
     ")->result();
   }
+
 }

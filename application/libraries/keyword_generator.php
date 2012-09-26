@@ -257,7 +257,7 @@
     foreach ($keywords as $keyword) {
       $keyword_list = array_merge($keyword_list, $this->generateKeywords($keyword));
     }
-    $ci =& get_instance();
+    $ci = &get_instance();
     $ci->db->query('DROP TABLE IF EXISTS tmp_keywords');
     $ci->db->query('CREATE TEMPORARY TABLE tmp_keywords (text char(100), competition DECIMAL(3,2), monthly_search int(11), words int(2) ) ENGINE=MEMORY');
     $ci->db->insert_batch('tmp_keywords', $keyword_list);
@@ -321,7 +321,7 @@
       return array();
     }
 
-    $ci =& get_instance();
+    $ci = &get_instance();
 
     switch ($site) {
       case 2: // contest

@@ -1,4 +1,4 @@
-<?php
+<?php if (!defined('BASEPATH')) exit('No direct script access allowed');
 /**
  * the messages controller
  *
@@ -29,7 +29,9 @@ class Messages extends CI_Controller {
     {
       $this->session->set_usermsg(9, $errorMsg);
       redirect('users/login');
-      exit;
+
+      // need to exit because this method is called from another method
+      exit_cleanup();
     }
   }
 
@@ -91,14 +93,14 @@ class Messages extends CI_Controller {
     {
       $this->session->set_usermsg(9, 'Your message was not sent.');
       redirect('messages');
-      exit;
+      return;
     }
 
     if( ! $this->auth_user->loggedIn() )
     {
       $this->session->set_usermsg(9, 'Please log in before sending a message.');
       redirect('users/login');
-      exit;
+      return;
     }
 
     if( trim($_FILES['attachment']['name']) !='' )
@@ -142,7 +144,7 @@ class Messages extends CI_Controller {
         {
           $this->session->set_usermsg(9, 'Your message was not sent.');
           redirect('messages');
-          exit;
+          return;
         }
 
         if ( isset($data) )
@@ -161,6 +163,7 @@ class Messages extends CI_Controller {
     {
       $this->session->set_usermsg(9, 'Your message was not sent.');
       redirect();
+      return;
     }
 
     redirect('messages/view/'.$this->message->id);
@@ -172,7 +175,9 @@ class Messages extends CI_Controller {
     {
       $this->session->set_usermsg(9, 'Please log in before deleting your messages.');
       redirect('users/login');
+      return;
     }
+
     $this->message->read($id);
     $messages =  $this->message->readByThread($this->message->thread_id);
     if( $this->auth_user->id == $this->message->sender_id )
@@ -205,7 +210,7 @@ class Messages extends CI_Controller {
     {
       $this->session->set_usermsg(4, 'Sorry, you have to be logged in as the sender or receiver of this message to read it.');
       redirect('users/login');
-      exit;
+      return;
     }
 
     $subject = trim( str_ireplace('RE:', '', $this->message->subject) );
@@ -240,5 +245,5 @@ class Messages extends CI_Controller {
 
     $this->load->view('includes/main', $data);
   }
+
 }
-?>

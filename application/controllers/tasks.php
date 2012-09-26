@@ -16,8 +16,28 @@ class Tasks extends CI_Controller {
     $this->load->helper('script_auth');
     script_auth();
 
+    // disable session batch write because we make echo a lot in this
+    // controller, this controller isn't meant for normal users
+    $ci->session->batch_write = false;
+
     // bump memory limit for the entire controller
     ini_set('memory_limit', '512M');
+  }
+
+  /**
+   * session garbage collection
+   *
+   * Pass $full_scan into sess_gc.  If $full_scan is true, or if it is
+   * the verification value, sess_gc will do a full scan across the
+   * session table to determine which rows to delete.
+   *
+   * @param bool
+   */
+  function sessionGC($full_scan = false, $verification = null)
+  {
+    // call manual session garbage collection because it won't be done
+    // automatically any more
+    $this->session->sess_gc($full_scan);
   }
 
   function sendEmails($verification = null)
@@ -600,14 +620,13 @@ class Tasks extends CI_Controller {
 
 
     if(!write_file($sitemapindex_location.'sitemap.xml', xml_print($sitemapxml, true)))
-     echo 'COULD NOT WRITE XML SITEMAP!'.$newLine;
+      echo 'COULD NOT WRITE XML SITEMAP!'.$newLine;
     else
-     echo 'XML Sitemap Written!'.$newLine;
+      echo 'XML Sitemap Written!'.$newLine;
 
     echo 'Finished Generating XML Sitemap'.$newLine;
 
     echo 'Exiting'.$newLine;
-    exit();
   }
 
   // Creates cropped images from winning design contest entries to display on the front page
@@ -752,81 +771,103 @@ class Tasks extends CI_Controller {
     $this->load->model('file');
     $this->load->model('project');
 
-    $res = $this->db->query('SELECT COUNT(*) AS total, countries.code AS country_name FROM users '.
-    'INNER JOIN addresses ON users.id = addresses.user_id INNER JOIN countries ON countries.id = addresses.country_id '.
-    'WHERE country_id IS NOT NULL AND countries.id > 0 GROUP BY country_name ORDER BY COUNT(*) desc;');
-    $country_codes = '';
-    $counts = '';
+    // Get the last country & entry counts
+    $last_entry_count = intval(str_replace(',', '', fgets(fopen('./mkt/static/includes/credibility_numbers/entries.txt', 'r'))));
+    $last_country_count = intval(str_replace(',', '', fgets(fopen('./mkt/static/includes/credibility_numbers/countries.txt', 'r'))));
 
-    foreach($res->result() as $row)
-    {
-      $country_codes .= $row->country_name;
-      $counts .= $row->total.',';
+    // Get current entry count
+    $res = $this->db->query('SELECT COUNT(*) AS total FROM dt_entries;');
+    if($res->num_rows() > 0) {
+      $row = $res->row();
+      $current_entry_count = $row->total;
     }
 
-    $counts = substr($counts, 0, strlen($counts) - 1);
-
-    $url = 'http://chart.apis.google.com/chart'.
-   '?chf=bg,s,FFFFFF'.
-   '&chs=270x135'.
-   '&cht=t'.
-   '&chco=ffffff,e6f1f8,cee4f2,b5d6eb,9dc9e5,84bbde,6baed8,52a0d1,3a93cb,2185c4,0978be,0978be,0978be,0978be,0978be,0978be,0978be,0978be,0978be,0978be,0978be,0978be,0978be,0978be,0978be,0978be,0978be,0978be,0978be,0978be,0978be,0978be,0978be,0978be,0978be,0978be,0978be,0978be'.
-   '&chld='.$country_codes.
-   '&chd=t:'.$counts.
-   '&chtm=world';
-
-    $ch = curl_init();
-    curl_setopt($ch, CURLOPT_URL, $url);
-    curl_setopt($ch, CURLOPT_FOLLOWLOCATION, 1);
-    curl_setopt($ch, CURLOPT_HEADER, 0);
-    curl_setopt($ch, CURLOPT_RETURNTRANSFER, 1);
-    file_put_contents('./mkt/images/home4/htw-users-chart.png', curl_exec($ch));
-
-    // Upload the chart to the S3 marketing bucket
-
-    // increase the memory limit by (n) times the file upload size
-    // - n > 1: currently 3 because memory is not handled very
-    //   efficiently
-    $file_size = filesize('./mkt/images/home4/htw-users-chart.png');
-    $memory_limit = ini_get('memory_limit');
-    if( preg_match('/(\d+)M/u', $memory_limit, $matches) )
-    {
-      $memory_limit = $matches[1] * 1024 * 1024;
-    }
-
-    $old_memory_limit = $memory_limit;
-    $memory_limit += ($file_size * 3);
-    ini_set('memory_limit', $memory_limit);
-
-    // buffer file in memory to pass into the s3 library
-    $contents = file_get_contents('./mkt/images/home4/htw-users-chart.png');
-    $file_type = $this->file->get_mime_by_info('./mkt/images/home4/htw-users-chart.png');
-    $this->s3->putObject('htw-users-chart.png', $contents, 'images/home4', 'public-read', $file_type, null, true);
-
-    // restore old memory limit to make sure we don't leak
-    ini_set('memory_limit', $old_memory_limit);
-
-
+    // Get current country count
     $res = $this->db->query('SELECT COUNT(DISTINCT countries.id) AS total FROM users '.
       'INNER JOIN addresses ON users.id = addresses.user_id '.
       'INNER JOIN countries ON countries.id = addresses.country_id '.
       'WHERE country_id IS NOT NULL AND countries.id > 0;');
-
-    if($res->num_rows() > 0)
+    if($res->num_rows() > 0) {
       $row = $res->row();
+      $current_country_count = $row->total;
+    }
 
-    file_put_contents('./mkt/static/includes/credibility_numbers/countries.txt', $row->total);
+    echo '<pre>';
+    echo 'Last Entry Count:      '.$last_entry_count."\n";
+    echo 'Last Country Count:    '.$last_country_count."\n";
+    echo '-----------------------------------'."\n";
+    echo 'Current Entry Count:   '.$current_entry_count."\n";
+    echo 'Current Country Count: '.$current_country_count."\n";
+    echo '</pre>';
 
-    $res = $this->db->query('SELECT COUNT(*) AS total FROM dt_entries;');
+    //
+    // Only bother doing anything if the counts have changed
+    //
+    if ($last_entry_count != $current_entry_count) {
+      echo 'Updating Entries Count...';
+      file_put_contents('./mkt/static/includes/credibility_numbers/entries.txt', number_format($current_entry_count));
+      file_put_contents('./mkt/static/includes/credibility_numbers/entries-per-contest.txt', $this->project->averageEntryCount(true));
+      file_put_contents('./mkt/static/includes/credibility_numbers/designers-per-contest.txt', $this->project->averageDesignerCount(true));
+    }
 
-    if($res->num_rows() > 0)
-      $row = $res->row();
+    if ($last_country_count != $current_country_count) {
+      echo 'Updating Countries Count...';
+      $res = $this->db->query('SELECT COUNT(*) AS total, countries.code AS country_name FROM users '.
+      'INNER JOIN addresses ON users.id = addresses.user_id INNER JOIN countries ON countries.id = addresses.country_id '.
+      'WHERE country_id IS NOT NULL AND countries.id > 0 GROUP BY country_name ORDER BY COUNT(*) desc;');
+      $country_codes = '';
+      $counts = '';
 
-    file_put_contents('./mkt/static/includes/credibility_numbers/entries.txt', number_format($row->total));
+      foreach($res->result() as $row)
+      {
+        $country_codes .= $row->country_name;
+        $counts .= $row->total.',';
+      }
 
-    file_put_contents('./mkt/static/includes/credibility_numbers/entries-per-contest.txt', $this->project->averageEntryCount(true));
+      $counts = substr($counts, 0, strlen($counts) - 1);
 
-    file_put_contents('./mkt/static/includes/credibility_numbers/designers-per-contest.txt', $this->project->averageDesignerCount(true));
+      $url = 'http://chart.apis.google.com/chart'.
+     '?chf=bg,s,FFFFFF'.
+     '&chs=270x135'.
+     '&cht=t'.
+     '&chco=ffffff,e6f1f8,cee4f2,b5d6eb,9dc9e5,84bbde,6baed8,52a0d1,3a93cb,2185c4,0978be,0978be,0978be,0978be,0978be,0978be,0978be,0978be,0978be,0978be,0978be,0978be,0978be,0978be,0978be,0978be,0978be,0978be,0978be,0978be,0978be,0978be,0978be,0978be,0978be,0978be,0978be,0978be'.
+     '&chld='.$country_codes.
+     '&chd=t:'.$counts.
+     '&chtm=world';
+
+      $ch = curl_init();
+      curl_setopt($ch, CURLOPT_URL, $url);
+      curl_setopt($ch, CURLOPT_FOLLOWLOCATION, 1);
+      curl_setopt($ch, CURLOPT_HEADER, 0);
+      curl_setopt($ch, CURLOPT_RETURNTRANSFER, 1);
+      file_put_contents('./mkt/images/home4/htw-users-chart.png', curl_exec($ch));
+
+      // Upload the chart to the S3 marketing bucket
+
+      // increase the memory limit by (n) times the file upload size
+      // - n > 1: currently 3 because memory is not handled very
+      //   efficiently
+      $file_size = filesize('./mkt/images/home4/htw-users-chart.png');
+      $memory_limit = ini_get('memory_limit');
+      if( preg_match('/(\d+)M/u', $memory_limit, $matches) )
+      {
+        $memory_limit = $matches[1] * 1024 * 1024;
+      }
+
+      $old_memory_limit = $memory_limit;
+      $memory_limit += ($file_size * 3);
+      ini_set('memory_limit', $memory_limit);
+
+      // buffer file in memory to pass into the s3 library
+      $contents = file_get_contents('./mkt/images/home4/htw-users-chart.png');
+      $file_type = $this->file->get_mime_by_info('./mkt/images/home4/htw-users-chart.png');
+      $this->s3->putObject('htw-users-chart.png', $contents, 'images/home4', 'public-read', $file_type, null, true);
+
+      // restore old memory limit to make sure we don't leak
+      ini_set('memory_limit', $old_memory_limit);
+      file_put_contents('./mkt/static/includes/credibility_numbers/countries.txt', $current_country_count);
+    }
+    echo 'Done updating credibility numbers.';
   }
 
   /**
@@ -1559,8 +1600,11 @@ class Tasks extends CI_Controller {
       if ($diff >= 40 && $diff < 48)
       {
         $contest->read($item->id);
-        $message = 'Less than 48 Hours Left!  Hurry and submit your entries for ' . $contest->name . '. ' . $this->bitly->shorten(createProjectURL($contest)) .' #contests';
-        tweet('design', $message);
+        if( !$contest->has('nda') && !$contest->has('see') )
+        {
+          $message = 'Less than 48 Hours Left!  Hurry and submit your entries for ' . $contest->name . '. ' . $this->bitly->shorten(createProjectURL($contest)) .' #contests';
+          tweet('design', $message);
+        }
       }
     }
   }
@@ -1595,7 +1639,7 @@ class Tasks extends CI_Controller {
         c.freelancer_id IS NOT NULL AND -- only consider private messaging
         c.feedback = 0 AND
         c.deleted = 0 AND
-        c.date > w.last_seen AND
+        c.date > w.last_seen_private AND
         c.date > w.last_emailed AND
         (
           w.user_id = c.freelancer_id OR

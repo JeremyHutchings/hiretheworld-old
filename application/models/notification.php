@@ -1732,6 +1732,8 @@ class Notification extends BaseModel
 
   public function assignmentStarted($assignment)
   {
+    $ci = &get_instance();
+
     $data['user'] = $assignment->provider();
     $data['assignment'] = $assignment;
     $data['source_id'] = $assignment->id;
@@ -1742,16 +1744,15 @@ class Notification extends BaseModel
     $this->event('13', 'freelance', $data);
 
     // Log that the user is hired
-    $ci = &get_instance();
     $ci->load->model_only('systemlog');
     $user = $assignment->provider();
     systemlog::log( $user->logGetGlobalClass(), 0, 'HTW_User', $user->id, htw_user::$_LOG_TYPES['user_hired'], json_encode(array('assignment_id'=>$assignment->id, 'job_id'=>$assignment->job()->id, 'job_private'=>$assignment->job()->has('sej'),'job_type'=>$assignment->job()->category()->name)), false, true );
 
     // Tweet that they were hired.
-    if (!$assignment->provider()->isPrivate())
+    if ( !$assignment->provider()->isPrivate() && !$assignment->job()->private )
     {
-      $this->load->library('bitly');
-      $this->load->helper('twitter_helper');
+      $ci->load->library('bitly');
+      $ci->load->helper('twitter_helper');
 
       $message = 'Congrats to ' . $assignment->provider()->user_name . ' who got #hired for the project ' . $assignment->job()->title . '! You can make money too at HiretheWorld.com!';
       tweet('design', $message);
@@ -1772,6 +1773,8 @@ class Notification extends BaseModel
 
   public function assignmentEnded($assignment, $commentText)
   {
+    $ci = &get_instance();
+
     $provider_title = $assignment->application()->provider_title;
 
     $data['user'] = $assignment->client();
@@ -1790,10 +1793,10 @@ class Notification extends BaseModel
     $this->event('14', 'freelance', $data);
 
     // Tweet that the user has completed an assignment.
-    if (!$assignment->provider()->isPrivate())
+    if ( !$assignment->provider()->isPrivate() && !$assignment->job()->private )
     {
-      $this->load->library('bitly');
-      $this->load->helper('twitter_helper');
+      $ci->load->library('bitly');
+      $ci->load->helper('twitter_helper');
 
       $message = 'Congrats to ' . $assignment->provider()->user_name . ' who finished the project ' . $assignment->job()->title . '! Start your project at HiretheWorld.com today!';
       tweet('design', $message);
@@ -1870,6 +1873,8 @@ class Notification extends BaseModel
 
   public function winner($entry, $designer)
   {
+    $ci = &get_instance();
+
     $data['user'] = $designer;
     $data['entry'] = $entry;
     $data['project'] = $entry->project();
@@ -1882,13 +1887,16 @@ class Notification extends BaseModel
     $entry->winner()->logClassMessage(ProjectWinner::$_LOG_TYPES['winner_selected'], json_encode(array('contest_id' => $data['project']->id)));
     $this->event('29', $entry->project()->site(), $data);
 
-    // Tweet the winner.
-    $this->load->library('bitly');
-    $this->load->helper('twitter_helper');
+    if( !$entry->project()->has('see') && !$entry->project()->has('nda') )
+    {
+      // Tweet the winner.
+      $ci->load->library('bitly');
+      $ci->load->helper('twitter_helper');
 
-    $message = money($entry->project()->prize(1)->amount) . ' awarded to ' . $designer->user_name . ' for the best entry in ' . $this->project->name .'! '. $this->bitly->shorten(createProjectURL($this->project)) .' #contests';
-    tweet('design', $message);
-    tweet('main', $message);
+      $message = money($entry->project()->prize(1)->amount) . ' awarded to ' . $designer->user_name . ' for the best entry in ' . $this->project->name .'! '. $this->bitly->shorten(createProjectURL($this->project)) .' #contests';
+      tweet('design', $message);
+      tweet('main', $message);
+    }
   }
 
   public function published($project, $attach = true)
@@ -2427,32 +2435,37 @@ class Notification extends BaseModel
 
   public function newEntries($project)
   {
-    $this->load->library('bitly');
-    $this->load->helper('twitter_helper');
+    $ci = &get_instance();
+
+    $ci->load->library('bitly');
+    $ci->load->helper('twitter_helper');
 
     $project->logClassMessage(Project::$_LOG_TYPES['new_entries']);
     if($project->numberOfEntries() == 1)
       $project->logClassMessage(Project::$_LOG_TYPES['first_entry']);
 
-    //Tweet the entry milestones of the project (100, 150, 200 entries).
+    if( !$project->has('see') && !$project->has('nda') )
+    {
+      //Tweet the entry milestones of the project (100, 150, 200 entries).
 
-    if($project->numberOfEntries() == 100)
-    {
-      $message = $project->name .' has surpassed 100 entries! '. $this->bitly->shorten(createProjectURL($project)) .' #contests';
-      tweet('design', $message);
-      tweet('main', $message);
-    }
-    if($project->numberOfEntries() == 150)
-    {
-      $message = $project->name .' has surpassed 150 entries! '. $this->bitly->shorten(createProjectURL($project)) .' #contests';
-      tweet('design', $message);
-      tweet('main', $message);
-    }
-    if($project->numberOfEntries() == 200)
-    {
-      $message = $project->name .' has surpassed 200 entries! '. $this->bitly->shorten(createProjectURL($project)) .' #contests';
-      tweet('design', $message);
-      tweet('main', $message);
+      if($project->numberOfEntries() == 100)
+      {
+        $message = $project->name .' has surpassed 100 entries! '. $this->bitly->shorten(createProjectURL($project)) .' #contests';
+        tweet('design', $message);
+        tweet('main', $message);
+      }
+      if($project->numberOfEntries() == 150)
+      {
+        $message = $project->name .' has surpassed 150 entries! '. $this->bitly->shorten(createProjectURL($project)) .' #contests';
+        tweet('design', $message);
+        tweet('main', $message);
+      }
+      if($project->numberOfEntries() == 200)
+      {
+        $message = $project->name .' has surpassed 200 entries! '. $this->bitly->shorten(createProjectURL($project)) .' #contests';
+        tweet('design', $message);
+        tweet('main', $message);
+      }
     }
   }
 
