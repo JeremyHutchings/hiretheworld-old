@@ -53,6 +53,7 @@ class Projects extends CI_Controller {
       // need to exit because this method is called from another method
       exit_cleanup();
     }
+
   }
 
   /**
@@ -1846,7 +1847,6 @@ class Projects extends CI_Controller {
 
     $this->comment->toProject($this->project);
     $this->session->set_usermsg(2, 'Your comment has been sent.');
-    $this->auth_user->setVisit($this->project);
     redirect(createProjectURL($this->project));
   }
 
