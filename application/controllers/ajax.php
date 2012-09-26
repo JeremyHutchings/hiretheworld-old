@@ -184,7 +184,7 @@ class Ajax extends CI_Controller {
 
       if( $this->form_validation->email( $email ) && empty($data['message']))
       {
-        if( $this->db->where( "email_address = '".$email."'" )->from('users')->get()->num_rows() == 0 )
+        if( $this->db->where('email_address', $email)->from('users')->get()->num_rows() == 0 )
         {
           $this->auth_user->email_address = $email;
           if( $this->input->post('organization_name') )

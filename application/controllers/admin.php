@@ -1871,8 +1871,8 @@ class Admin extends CI_Controller {
       $this->load->helper('csv');
       $query = $this->db->query("SELECT companies.id AS `Account Id`, companies.name AS `Account Name`, users.last_active AS `Modified Time`
         FROM companies JOIN users ON companies.owner_id = users.id
-        WHERE users.registration_date >= '".$start_date."'
-        AND users.registration_date <= '".$end_date."'
+        WHERE users.registration_date >= '" . sanitize_dbdate_str($start_date) . "'
+        AND users.registration_date <= '" . sanitize_dbdate_str($end_date) . "'
         GROUP BY companies.name
         ORDER BY companies.id");
       $data['assets'] = get_assets('admin/exportToExcel');
@@ -1930,8 +1930,8 @@ class Admin extends CI_Controller {
         companies.name AS `Account Name`, companies.id AS `Account Id`, users.email_address AS `Email`,
         users.registration_date AS `Created Time`, users.last_active AS `Modified Time`, users.user_name AS `User Name`
         FROM users LEFT OUTER JOIN companies ON companies.owner_id = users.id
-        WHERE users.registration_date >= '".$start_date."'
-        AND users.registration_date <= '".$end_date."'
+        WHERE users.registration_date >= '" . sanitize_dbdate_str($start_date) . "'
+        AND users.registration_date <= '" . sanitize_dbdate_str($end_date) . "'
         ORDER BY users.id");
       $data['assets'] = get_assets('admin/exportToExcel');
       $data['page_description'] = '';
