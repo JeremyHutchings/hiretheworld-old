@@ -173,13 +173,9 @@
 <!-- Footer Starts -->
     <? $this->load->view('includes/bottom'); ?>
 <!-- Footer Ends -->
-  <? endif ?>
+    <? endif ?>
 <!--- JavaScript -->
-    <?
-      $output = $this->load->view('includes/basic_javascript', array('assets' => $assets), true);
-      view_raw_response($output);
-    ?>
-    <? //include('basic_javascript.php'); ?>
+    <? include('basic_javascript.php'); ?>
     <? include('social-widgets/render.php'); ?>
     <? // HTW JavaScript variables scope ?>
     <script type="text/javascript">
