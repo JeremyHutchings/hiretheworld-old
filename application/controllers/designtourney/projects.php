@@ -2849,11 +2849,11 @@ class Projects extends CI_Controller {
             var google_conversion_value = '.$this->project->fees().';
             /* ]]> */
             </script>
-            <script type="text/javascript" src="_https://www.googleadservices.com/pagead/conversion.js">
+            <script type="text/javascript" src="https://www.googleadservices.com/pagead/conversion.js">
             </script>
             <noscript>
             <div style="display:inline;">
-            <img height="1" width="1" style="border-style:none;" alt="" src="_https://www.googleadservices.com/pagead/conversion/1025899625/?value='.$this->project->fees().'&amp;label=TNebCInEsgEQ6fiX6QM&amp;guid=ON&amp;script=0"/>
+            <img height="1" width="1" style="border-style:none;" alt="" src="https://www.googleadservices.com/pagead/conversion/1025899625/?value='.$this->project->fees().'&amp;label=TNebCInEsgEQ6fiX6QM&amp;guid=ON&amp;script=0"/>
             </div>
             </noscript>';
         }
