@@ -35,26 +35,119 @@
               <a href="<?= site_url('start-a-design-contest/'.$project_type_url_name.'/'.$project->id.'/?step=2') ?>"><i class="icon-back"></i> Want to change the project brief?</a>
             </p>
           </div>
-          <div class="row">
+          <div class="row" id="project-summary">
             <div class="span3">
               <h3>Project Summary</h3>
             </div>
-          </div>
-
-          <div class="row">
             <div class="span11">
               <div class="well">
                 <h3>
-                  <small>Project Name</small>
+                  <small class=""><strong>Project Name</strong></small>
                   <br />
-                  <?= $project->name ?>
+                  <span id="project-name">
+                    <?= $project->name ?>
+                  </span>
+                  <span class="hide">
+                    <?= form_input( array('name'=>'name', 'id'=>'name', 'class'=>'input-xxlarge', 'value'=>$project->name) ) ?>
+                    <?= form_hidden('project_type_id', $project_type_id) ?>
+                    <?= form_hidden('project_id', $project->id) ?>
+                    <a href="#" id="save-name" class="edit-link">Save</a>
+                  </span>
+                  <a href="#" id="edit-name" class="edit-link pull-right">Edit</a>
                 </h3>
+                <hr />
+                <h4>
+                  <i class="icon-check"></i>
+                  <? if( $project->has('nda') || $project->has('see') ) : ?>
+                    <span id="privacy-text">Private Project ( <?= money( $project->feature('nda', true)->price, true ) ?> )</span>
+                    <a href="#" id="edit-privacy" class="edit-link pull-right" data-alternate-text="Make Private">Make Public</a>
+                  <? else : ?>
+                    <span id="privacy-text">Public Project</span>
+                    <a href="#" id="edit-privacy" class="edit-link pull-right" data-alternate-text="Make Public">Make Private</a>
+                  <? endif ?>
+                </h4>
+                <hr />
+                <h4 class="hide">
+                  <i class="icon-check"></i>
+                  <span class="package-type"></span>
+                  <a href="#" id="edit-package" class="edit-link pull-right">Edit</a>
+                </h4>
               </div>
             </div>
           </div>
 
-          <!-- Project name -->
-          <div class="row">
+          <hr />
+
+          <div class="row" id="pricing-packages">
+            <div class="span11">
+              <h3>Select a Package</h3>
+            </div>
+            <? $basic = $project->budgetType( 'budget' ); ?>
+            <a href="#" id="basic-package" data-package-type="Basic" data-price="<?= money( $project->minimumPrize() * $basic->prize_multiplier + $basic->fee, true ) ?>" class="select-package">
+              <div class="span3 selection-box big-left">
+                <div class="row">
+                  <div class="span3">
+                    <h1>Basic</h1>
+                    <p class="small">Great designs at an unbeatable price</p>
+                    <hr />
+                    <p class="details">25+ Designs</p>
+                    <hr />
+                    <p class="details">Basic Support</p>
+                  </div>
+                </div>
+                <div class="row">
+                  <div class="span3 bottom">
+                    <p><?= money( $project->minimumPrize() * $basic->prize_multiplier + $basic->fee, true ) ?></p>
+                  </div>
+                </div>
+              </div>
+            </a>
+
+            <? $standarad = $project->budgetType( 'Standard' ); ?>
+            <a href="#" id="standard-package" data-package-type="Standard" data-price="<?= money( $project->minimumPrize() * $standarad->prize_multiplier + $standarad->fee, true ) ?>" class="select-package">
+              <div class="span3 selection-box most-popular">
+                <div class="row">
+                  <div class="span3">
+                    <h1>Standarad</h1>
+                    <p class="small">Attract better designers without breaking the bank</p>
+                    <hr />
+                    <p class="details">50+ Designs</p>
+                    <hr />
+                    <p class="details">Dedicated Support</p>
+                    <hr />
+                    <p class="details">Promotion to Top Designers</p>
+                  </div>
+                </div>
+                <div class="row">
+                  <div class="span3 bottom">
+                    <p><?= money( $project->minimumPrize() * $standarad->prize_multiplier + $standarad->fee, true ) ?></p>
+                  </div>
+                </div>
+              </div>
+            </a>
+
+            <? $pro = $project->budgetType( 'pro' ); ?>
+            <a href="#" id="pro-package" data-package-type="Pro" data-price="<?= money( $project->minimumPrize() * $pro->prize_multiplier + $pro->fee, true ) ?>" class="select-package">
+              <div class="span3 selection-box">
+                <div class="row">
+                  <div class="span3">
+                    <h1>Pro</h1>
+                    <p class="small">Work with our best designers for incredible results</p>
+                    <hr />
+                    <p class="details">80+ Designs</p>
+                    <hr />
+                    <p class="details">Priority Support</p>
+                    <hr />
+                    <p class="details">Promotion to Top Designers</p>
+                  </div>
+                </div>
+                <div class="row">
+                  <div class="span3 bottom">
+                    <p><?= money( $project->minimumPrize() * $pro->prize_multiplier + $pro->fee, true ) ?></p>
+                  </div>
+                </div>
+              </div>
+            </a>
           </div>
 
           <div class="row">

@@ -226,6 +226,60 @@ $('#more-project-details').on('change', '#logo-styles', function(ev) {
   }
 });
 
+// Package Selection
+$('#pricing-packages').on('click', '.select-package', function(ev) {
+  ev.preventDefault();
+  var package_type = $(this).data('package-type');
+  var price = $(this).data('price');
+  $('.package-type').text(package_type + ' ( ' + price + ' )').parent('h4').slideDown();
+  $('#pricing-packages').slideUp();
+});
+
+//Editing the currently selected package
+$('#project-summary').on('click', '#edit-package', function(ev) {
+  ev.preventDefault();
+  $('#pricing-packages').slideDown();
+  $('.package-type').parent('h4').slideUp();
+});
+
+//Editing the contest name
+$('#project-summary').on('click', '#edit-name', function(ev) {
+  ev.preventDefault();
+  $('#name').parent().show();
+  $('#project-name').hide();
+});
+
+// Saving the project name
+$('#project-summary').on('click', '#save-name', function(ev) {
+  ev.preventDefault();
+  saveBrief();
+  $('#project-name').text( $('#name').val() ).show();
+  $('#name').parent().hide();
+});
+
+// On blur, save the name
+$('#project-summary #name').on('blur', function(ev) {
+  $('#save-name').click();
+});
+
+//Editing privacy
+$('#project-summary').on('click', '#edit-privacy', function(ev) {
+  ev.preventDefault();
+  var url = '/designtourney/projects/togglePrivacy/';
+  var privacy_link = $(this);
+  $.getJSON(
+    url,
+    { project_id : $('input[name="project_id"][type="hidden"]').val() },
+    function(data) {
+      if( data.success == true ) {
+        $('#privacy-text').text( data.msg );
+        var current_text = privacy_link.text();
+        privacy_link.text(privacy_link.data('alternate-text')).data('alternate-text', current_text);
+      }
+    }
+  );
+});
+
 // Collect project data from the form
 function projectData()
 {
@@ -247,6 +301,9 @@ function projectData()
   }
   if( $('#organization_name').length ) {
     obj.organization_name = $('#organization_name').val();
+  }
+  if( $('#name').length ) {
+    obj.name = $('#name').val();
   }
   if( $('#private').is(':checked') ) {
     obj.is_private = true;

@@ -2885,6 +2885,31 @@ class Projects extends CI_Controller {
     }
   }
 
+  /**
+  * Toggle the privacy of a project
+  */
+  public function togglePrivacy()
+  {
+    $data['success'] = false;
+    $data['msg'] = '';
+    $this->project->read( $this->input->get('project_id') );
+    if( $this->project->has('nda') || $this->project->has('see') )
+    {
+      $this->project->deleteFeature( $this->project->feature('see', true)->id );
+      $this->project->deleteFeature( $this->project->feature('nda', true)->id );
+      $data['success'] = true;
+      $data['msg'] = 'Public Project';
+    }
+    else
+    {
+      $this->project->saveFeature( $this->project->feature('nda', true)->id, $this->project->featureType('paid')->id );
+      $this->project->saveFeature( $this->project->feature('see', true)->id, $this->project->featureType('paid')->id );
+      $data['success'] = true;
+      $data['msg'] = 'Private Project ( '.money( $this->project->feature('nda', true)->price, true ).' )';
+    }
+    view_json_response($data);
+  }
+
 /**********************************************************
       PRIVATE FUNCTIONS
 ***********************************************************/
