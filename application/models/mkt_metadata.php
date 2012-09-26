@@ -30,8 +30,6 @@ class MktMetadata extends BaseModel
     $this->_table = 'mkt_metadata_contest';
   }
 
-
-
   function validateChild()
   {
     $valid = true;
