@@ -1011,8 +1011,6 @@ class Admin extends CI_Controller {
   {
     $this->checkAccess();
 
-    $this->history->push('admin/campaigns');
-
     $this->load->helper('form');
     $this->load->library('reports');
 
@@ -1067,7 +1065,6 @@ class Admin extends CI_Controller {
   {
     $this->checkAccess();
 
-    $this->history->push('admin/promoCodes');
     $this->load->model('promocode', 'promoCode', true);
 
     $now = dbtime();
@@ -4016,8 +4013,7 @@ class Admin extends CI_Controller {
 
     $user->save();
 
-    $this->history->push();
-    redirect($this->history->pop());
+    redirect('REFERER');
   }
 
   /**
@@ -4043,8 +4039,7 @@ class Admin extends CI_Controller {
     $user->reset_password = 1;
     $user->save();
 
-    $this->history->push();
-    redirect($this->history->pop());
+    redirect('REFERER');
   }
 
   /**

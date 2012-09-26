@@ -39,8 +39,6 @@ class Home extends CI_Controller {
 
   function dashboard()
   {
-    $this->history->clear();
-    $this->history->push('home');
     if ( $this->auth_user->loggedIn() )
     {
       if( $this->auth_user->isAdministrator() )
@@ -175,8 +173,6 @@ class Home extends CI_Controller {
 
   public function freelance()
   {
-    $this->history->clear();
-    $this->history->push('home');
     if ( $this->auth_user->loggedIn() )
     {
       if ( $this->auth_user->isAdministrator() )

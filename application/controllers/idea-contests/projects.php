@@ -374,7 +374,6 @@ class Projects extends CI_Controller
 
   function viewEntries($id, $filter='all', $page_number=1, $rating=false)
   {
-    $this->history->push($this->uri->uri_string());
     $this->project->read( $id );
 
     $this->checkDeleted();
@@ -1380,7 +1379,6 @@ class Projects extends CI_Controller
 
   function saveWinner()
   {
-    $this->history->exclude();
     $this->load->model('entry', 'entry', true);
     $this->load->model('projectwinner', 'projectWinner', true);
     $this->entry->read($this->input->post('entry_id'));
@@ -1661,7 +1659,6 @@ class Projects extends CI_Controller
   function entries_ajax($project_id, $filter='all', $page_number=1, $designer_id=null)
   {
     $data['canViewRatings'] = false;
-    $this->history->exclude();
     $this->load->model('entry', 'entry', true);
     $this->project->read($project_id);
 

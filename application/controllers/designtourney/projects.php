@@ -635,7 +635,6 @@ class Projects extends CI_Controller {
     $order = $this->input->get('order');
     $data['canViewRatings'] = false;
 
-    $this->history->exclude();
     $this->load->model('entry', 'entry', true);
     $this->project->read($project_id);
 

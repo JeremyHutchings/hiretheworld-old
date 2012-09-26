@@ -23,17 +23,6 @@ class Users extends CI_Controller {
     $this->login();
   }
 
-  public function toggleName()
-  {
-    $this->history->push($_SERVER['HTTP_REFERER']);
-    if( $this->auth_user->show_name )
-      $this->auth_user->show_name = 0;
-    else
-      $this->auth_user->show_name = 1;
-    $this->auth_user->save();
-    redirect();
-  }
-
   /**
    * signUp
    */

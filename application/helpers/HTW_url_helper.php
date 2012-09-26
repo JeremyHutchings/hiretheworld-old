@@ -207,6 +207,15 @@ function redirect($uri = '', $has_anchor = false, $method = 'location', $http_re
     $uri = preg_replace('/\/+$/', '/', $uri);
   }
 
+  if (($uri == 'REFERER') && isset($_SERVER['HTTP_REFERER']))
+  {
+    $uri = $_SERVER['HTTP_REFERER'];
+  }
+  elseif (empty($uri))
+  {
+    $uri = site_url();
+  }
+
   switch($method)
   {
     case 'refresh':
