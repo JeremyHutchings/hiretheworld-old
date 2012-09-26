@@ -1,8 +1,7 @@
 <div class="row contest-examples">
-
   <!-- Logo Design -->
   <a href="<?=site_url('start-a-design-contest/logo') ?>">
-    <div class="span2 contest-example logo-icon first">
+    <div class="span2 contest-example logo-icon big-left">
       <div class="row">
         <div class="span2 example-icon">
           <p>Logo Design Contest</p>
@@ -92,7 +91,7 @@
 </div>
 <div class="row contest-examples">
   <a href="<?=site_url('start-a-design-contest/book-cover') ?>">
-    <div class="span contest-example small book-cover-icon first text-left">Book Cover<br /><small>from $265</small></div>
+    <div class="span contest-example small book-cover-icon big-left text-left">Book Cover<br /><small>from $265</small></div>
   </a>
   <hr class="visible-phone" />
   <a href="<?=site_url('start-a-design-contest/twitter') ?>">

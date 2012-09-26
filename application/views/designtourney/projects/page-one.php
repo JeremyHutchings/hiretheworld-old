@@ -29,16 +29,16 @@
 
     <div class="row" id="project-brief-step-one">
       <div class="span12">
-        <div class="well well-white">
+        <div class="well well-white" id="brief-data">
           <div class="row">
-            <p class="span5 first return">
+            <p class="span5 return">
               <a href="<?= site_url('start-a-design-contest') ?>"><i class="icon-back"></i> Want to change the project type?</a>
             </p>
           </div>
 
           <!-- Organization name -->
           <div class="row">
-            <form class="first span10" id="step-one-form">
+            <form class="span10" id="step-one-form">
               <?
                 if( $project_type_url_name == 'book-cover' )
                   $org_book_name = 'book';

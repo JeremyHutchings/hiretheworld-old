@@ -2708,6 +2708,10 @@ class Projects extends CI_Controller {
           $data['logo_styles'] = $this->getStyles();
           $data['view'] = 'projects/page-two';
         }
+        elseif( $this->input->get('step') == 3 )
+        {
+          $data['view'] = 'projects/page-three';
+        }
 
         // If there are information in the session for a design contest
         // and we have a logged in user, let's save those into the database

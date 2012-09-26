@@ -30,9 +30,9 @@
     <!-- Select a project type -->
     <div class="row" id="project-types">
       <div class="span12">
-        <div class="well well-white">
+        <div class="well well-white" id="brief-data">
           <div class="row">
-            <div class="span3 first">
+            <div class="span3 big-left">
               <h3>Choose a Project Type</h3>
             </div>
           </div>
