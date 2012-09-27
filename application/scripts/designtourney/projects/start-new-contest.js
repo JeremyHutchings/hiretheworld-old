@@ -235,6 +235,7 @@ $('#pricing-packages').on('click', '.select-package', function(ev) {
   var price = $(this).data('price');
   $('.package-type').text(package_type + ' ( ' + price + ' )').parent('h4').slideDown();
   $('#pricing-packages').slideUp();
+  $('#payment-methods').slideDown();
 });
 
 //Editing the currently selected package

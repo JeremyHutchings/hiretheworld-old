@@ -150,8 +150,45 @@
             </a>
           </div>
 
+          <!-- Payment method -->
+          <div class="row hide" id="payment-methods">
+            <div class="span11">
+              <h3>Select your Payment Method</h3>
+            </div>
+            <a href="#" id="pay-with-cc" class="select-pm">
+              <div class="span3 selection-box big-left">
+                <div class="row">
+                  <div class="span3">
+                    <img src="https://ddx0up2kmekjw.cloudfront.net/images/new-wrapper/visa.png" alt="Visa Logo" class="payment-method" />
+                    <img src="https://ddx0up2kmekjw.cloudfront.net/images/new-wrapper/mastercard.png" alt="Mastercard Logo" class="payment-method" />
+                  </div>
+                </div>
+                <div class="row">
+                  <div class="span3 bottom">
+                    <p>Visa, Mastercard</p>
+                  </div>
+                </div>
+              </div>
+            </a>
+
+            <a href="#" id="pay-with-paypal" class="select-pm">
+              <div class="span3 selection-box">
+                <div class="row">
+                  <div class="span3">
+                    <img src="https://ddx0up2kmekjw.cloudfront.net/images/new-wrapper/paypal.png" alt="PayPal Logo" class="payment-method" />
+                    <img src="https://ddx0up2kmekjw.cloudfront.net/images/new-wrapper/american-express.png" alt="American Express Logo" class="payment-method" />
+                  </div>
+                </div>
+                <div class="row">
+                  <div class="span3 bottom">
+                    <p>PayPal, American Express</p>
+                  </div>
+                </div>
+              </div>
+            </a>
+          </div>
           <!-- Payment Details -->
-          <div class="row" id="payment-box">
+          <div class="row hide" id="payment-box">
             <form id="payment-form" action="<?= site_url('designtourney/projects/pay/'.$project->id.'/') ?>" method="post">
               <div class="span5">
                 <?= form_input( array('name'=>'cardOwner', 'id'=>'cardOwner', 'value'=>$this->auth_user->first_name.' '.$this->auth_user->last_name, 'class'=>'input-xlarge required') ) ?>
@@ -175,7 +212,7 @@
 
           <div class="row">
             <div class="pull-right">
-              <a href="<?= site_url('start-a-design-contest/'.$project_type_url_name) ?>" data-step="3" class="btn btn-success btn-xlarge save-and-continue">Save and Continue</a>
+              <a href="<?= site_url('start-a-design-contest/'.$project_type_url_name) ?>" data-step="3" class="btn btn-success btn-xlarge save-and-continue hide">Save and Continue</a>
             </div>
           </div>
         </div>
