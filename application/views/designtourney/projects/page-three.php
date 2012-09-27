@@ -47,12 +47,18 @@
                   <span id="project-name">
                     <?= $project->name ?>
                   </span>
-                  <span class="hide">
-                    <?= form_input( array('name'=>'name', 'id'=>'name', 'class'=>'input-xxlarge', 'value'=>$project->name) ) ?>
+                  <form id="step-three-form" class="hide">
+                    <?
+                      if( $project_type_name == 'custom' )
+                        $has = 'Design';
+                      else
+                        $has = $project_type_name.' Design';
+                    ?>
+                    <?= form_input( array('name'=>'name', 'id'=>'name', 'class'=>'input-xxlarge required', 'value'=>$project->name, 'has'=>$has) ) ?>
                     <?= form_hidden('project_type_id', $project_type_id) ?>
                     <?= form_hidden('project_id', $project->id) ?>
                     <a href="#" id="save-name" class="edit-link">Save</a>
-                  </span>
+                  </form>
                   <a href="#" id="edit-name" class="edit-link pull-right">Edit</a>
                 </h3>
                 <hr />
@@ -67,9 +73,14 @@
                   <? endif ?>
                 </h4>
                 <hr />
-                <h4 class="hide">
+                <?
+                  $budgetType = $project->budgetType();
+                  if( $budgetType )
+                    $budgetType = (object) $budgetType;
+                ?>
+                <h4 class="<?= $budgetType? '' : 'hide' ?>">
                   <i class="icon-check"></i>
-                  <span class="package-type"></span>
+                  <span class="package-type"><?= ($budgetType)? $budgetType->name : '' ?> ( <?= ($budgetType)? money( $project->minimumPrize() * $budgetType->prize_multiplier + $budgetType->fee, true ) : '' ?> )</span>
                   <a href="#" id="edit-package" class="edit-link pull-right">Edit</a>
                 </h4>
               </div>
@@ -78,12 +89,12 @@
 
           <hr />
 
-          <div class="row" id="pricing-packages">
+          <div class="row <?= $budgetType? 'hide' : '' ?>" id="pricing-packages">
             <div class="span11">
               <h3>Select a Package</h3>
             </div>
             <? $basic = $project->budgetType( 'budget' ); ?>
-            <a href="#" id="basic-package" data-package-type="Basic" data-price="<?= money( $project->minimumPrize() * $basic->prize_multiplier + $basic->fee, true ) ?>" class="select-package">
+            <a href="#" id="basic-package" data-package-type="Basic" data-price="<?= money( $project->minimumPrize() * $basic->prize_multiplier + $basic->fee, true ) ?>" data-budget-type-id="<?= $basic->id ?>" class="select-package">
               <div class="span3 selection-box big-left">
                 <div class="row">
                   <div class="span3">
@@ -104,7 +115,7 @@
             </a>
 
             <? $standarad = $project->budgetType( 'Standard' ); ?>
-            <a href="#" id="standard-package" data-package-type="Standard" data-price="<?= money( $project->minimumPrize() * $standarad->prize_multiplier + $standarad->fee, true ) ?>" class="select-package">
+            <a href="#" id="standard-package" data-package-type="Standard" data-price="<?= money( $project->minimumPrize() * $standarad->prize_multiplier + $standarad->fee, true ) ?>" data-budget-type-id="<?= $standarad->id ?>" class="select-package">
               <div class="span3 selection-box most-popular">
                 <div class="row">
                   <div class="span3">
@@ -127,7 +138,7 @@
             </a>
 
             <? $pro = $project->budgetType( 'pro' ); ?>
-            <a href="#" id="pro-package" data-package-type="Pro" data-price="<?= money( $project->minimumPrize() * $pro->prize_multiplier + $pro->fee, true ) ?>" class="select-package">
+            <a href="#" id="pro-package" data-package-type="Pro" data-price="<?= money( $project->minimumPrize() * $pro->prize_multiplier + $pro->fee, true ) ?>" data-budget-type-id="<?= $pro->id ?>" class="select-package">
               <div class="span3 selection-box">
                 <div class="row">
                   <div class="span3">
@@ -148,10 +159,11 @@
                 </div>
               </div>
             </a>
+            <?= form_hidden('budget_type_id') ?>
           </div>
 
           <!-- Payment method -->
-          <div class="row hide" id="payment-methods">
+          <div class="row <?= $budgetType? '' : 'hide' ?>" id="payment-methods">
             <div class="span11">
               <h3>Select your Payment Method</h3>
             </div>
@@ -188,7 +200,7 @@
             </a>
           </div>
           <!-- Payment Details -->
-          <div class="row hide" id="payment-box">
+          <div class="row hide" id="payment-box-cc">
             <form id="payment-form" action="<?= site_url('designtourney/projects/pay/'.$project->id.'/') ?>" method="post">
               <div class="span5">
                 <?= form_input( array('name'=>'cardOwner', 'id'=>'cardOwner', 'value'=>$this->auth_user->first_name.' '.$this->auth_user->last_name, 'class'=>'input-xlarge required') ) ?>
@@ -207,6 +219,12 @@
                 <?= form_input( array('name'=>'postalCode', 'id'=>'postalCode', 'class'=>'input-medium required', 'value'=>$this->auth_user->address()->zip_code, 'placeholder'=>'Postal/Zip Code') ) ?>
                 <?= form_input( array('name'=>'phone', 'id'=>'phone', 'value'=>$this->auth_user->address()->phone_number, 'class'=>'required', 'placeholder'=>'Phone Number', 'accept'=>"[0-9 -]+") ) ?>
               </div>
+            </form>
+          </div>
+
+          <div class="row hide" id="payment-box-paypal">
+            <form id="paypal-form">
+              <?= form_dropdown( 'countryCode', $countries, $this->auth_user->address()->country_id, 'id="countryCode" class="required"' ) ?>
             </form>
           </div>
 

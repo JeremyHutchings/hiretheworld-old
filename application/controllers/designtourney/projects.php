@@ -2689,8 +2689,7 @@ class Projects extends CI_Controller {
       }
 
       // Initialize the project features and budget types
-      if( $this->project->exists() )
-        $this->project->initializeProject($this->project->project_type_id, $this->project->budget_type_id);
+      $this->project->initializeProject($this->project->project_type_id);
 
       if( $this->pt->exists() )
       {
@@ -2726,8 +2725,6 @@ class Projects extends CI_Controller {
           $this->project->owner_id = $this->auth_user->id;
           $this->project->status = project::$_STATUS['Draft'];
           $this->project->saved = dbtime();
-          $this->project->initializeProject($this->project->project_type_id);
-          $this->project->budget_type_id = $this->project->budgetType('standard')->id;
           $this->project->save();
           $this->project->savePrizes( array( round($this->project->budgetType('standard')->prize_multiplier * $this->project->minimumPrize()) ) );
           $budgetType = $this->project->budgetType();
@@ -2740,8 +2737,6 @@ class Projects extends CI_Controller {
           redirect('start-a-design-contest/'.$this->pt->url_name.'/'.$this->project->id.'/?step=2');
           return;
         }
-        else
-          $this->project->initializeProject($this->pt->id);
       }
     }
 
@@ -2768,9 +2763,9 @@ class Projects extends CI_Controller {
       $this->project->read( $this->input->post('project_id') );
 
     if( $this->project->exists() )
-      $this->project->initializeProject($this->project->project_type_id, $this->project->budget_type_id);
+      $this->project->initializeProject($this->project->project_type_id);
     else
-      $this->project->initializeProject( $this->input->post('project_type_id'), 6 );
+      $this->project->initializeProject( $this->input->post('project_type_id') );
 
 
     // If the organization name is any different than what we currently have
@@ -2788,8 +2783,6 @@ class Projects extends CI_Controller {
     if( empty($this->project->sataus) )
       $this->project->status = project::$_STATUS['Draft'];
     $this->project->saved = dbtime();
-    if( empty($this->project->budget_type_id) )
-      $this->project->budget_type_id = 6;
 
     // Is this the first time we're assigning a name to this contest?
     if( empty($this->project->name) )
@@ -2808,11 +2801,17 @@ class Projects extends CI_Controller {
     // Deal with step one form submissions
     if( $this->input->post('step') == 1 )
     {
-      // is this a private contest? if so add the see feature
+      // is this a private contest? if so add the see and nda features
       if( $this->input->post('is_private') )
+      {
+        $this->project->saveFeature( $this->project->feature('nda', true)->id, $this->project->featureType('paid')->id );
         $this->project->saveFeature( $this->project->feature('see', true)->id, $this->project->featureType('paid')->id );
+      }
       else
+      {
         $this->project->deleteFeature( $this->project->feature('see', true)->id );
+        $this->project->deleteFeature( $this->project->feature('nda', true)->id );
+      }
     }
 
     // Deal with second setp submissions
@@ -2840,6 +2839,22 @@ class Projects extends CI_Controller {
         else
           $this->project->saveIndustries($this->input->post('industries'));
       }
+    }
+
+    // Deal with third step submission
+    elseif( $this->input->post('step') == 3 )
+    {
+      // Set the budget type and reinitialize the project with it
+      $this->project->budget_type_id = $this->input->post('budget_type_id');
+      if( empty($this->project->budget_type_id) )
+        $this->project->budget_type_id = '(null)';
+      $this->project->save();
+
+      $this->project->initializeProject( $this->project->project_type_id, $this->project->budget_type_id );
+      $budgetType = $this->project->budgetType();
+
+      // Save all the free features of this package
+      $this->project->saveFeatures( null, $budgetType['features'] );
     }
 
     $return = new stdClass();
@@ -2897,6 +2912,7 @@ class Projects extends CI_Controller {
     $data['success'] = false;
     $data['msg'] = '';
     $this->project->read( $this->input->get('project_id') );
+    $this->project->initializeProject($this->project->project_type_id);
     if( $this->project->has('nda') || $this->project->has('see') )
     {
       $this->project->deleteFeature( $this->project->feature('see', true)->id );

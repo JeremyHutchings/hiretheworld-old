@@ -2947,6 +2947,12 @@ class Project extends BaseProject
     $ci = &get_instance();
 
     $id = (is_null($id)) ? $this->budget_type_id : $id;
+    if( is_null($id) )
+    {
+      $budgetType = new stdClass();
+      $budgetType->name = '';
+      return $budgetType;
+    }
     return $ci->db->select('name')->from('budget_types')->where('id', $id)->get()->row();
   }
 

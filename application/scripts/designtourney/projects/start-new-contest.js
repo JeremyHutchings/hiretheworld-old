@@ -233,9 +233,12 @@ $('#pricing-packages').on('click', '.select-package', function(ev) {
   ev.preventDefault();
   var package_type = $(this).data('package-type');
   var price = $(this).data('price');
+  var budget_type_id = $(this).data('budget-type-id');
+  $('input[name="budget_type_id"][type="hidden"]').val( budget_type_id );
   $('.package-type').text(package_type + ' ( ' + price + ' )').parent('h4').slideDown();
   $('#pricing-packages').slideUp();
   $('#payment-methods').slideDown();
+  saveBrief();
 });
 
 //Editing the currently selected package
@@ -250,14 +253,18 @@ $('#project-summary').on('click', '#edit-name', function(ev) {
   ev.preventDefault();
   $('#name').parent().show();
   $('#project-name').hide();
+  $('#edit-name').hide();
 });
 
 // Saving the project name
 $('#project-summary').on('click', '#save-name', function(ev) {
   ev.preventDefault();
-  saveBrief();
-  $('#project-name').text( $('#name').val() ).show();
-  $('#name').parent().hide();
+  if( $('#name').valid() ) {
+    saveBrief();
+    $('#project-name').text( $('#name').val() ).show();
+    $('#name').parent().hide();
+    $('#edit-name').show();
+  }
 });
 
 // On blur, save the name
@@ -283,6 +290,26 @@ $('#project-summary').on('click', '#edit-privacy', function(ev) {
   );
 });
 
+// Selecting a payment method
+$('#payment-methods').on('click', '.select-pm', function(ev) {
+  ev.preventDefault();
+  $('#payment-methods .selection-box.highlight').removeClass('highlight');
+  $(this).children('.selection-box:first').addClass('highlight').css('opacity', 1);
+
+  $('#payment-methods .selection-box:not(.highlight)').css('opacity', 0.5);
+  if( $(this).attr('id') == 'pay-with-paypal' ) {
+    $('#payment-box-cc').slideUp();
+    $('#payment-box-paypal').slideDown();
+  } else {
+    $('#payment-box-paypal').slideUp();
+    $('#payment-box-cc').slideDown();
+  }
+
+  $('html, body').animate({
+    scrollTop: $('#payment-methods').offset().top
+  }, 1000);
+});
+
 // Collect project data from the form
 function projectData()
 {
@@ -296,6 +323,9 @@ function projectData()
   }
   else if( $('#step-two-form').length ) {
     this.step = 2;
+  }
+  else if( $('#step-three-form').length ) {
+    this.step = 3;
   }
 
 
@@ -313,6 +343,9 @@ function projectData()
   }
   if( $('#industries').length ) {
     obj.industries = $('#industries').val();
+  }
+  if( $('input[name="budget_type_id"][type="hidden"]').length ) {
+    obj.budget_type_id = $('input[name="budget_type_id"][type="hidden"]').val();
   }
 
   if( $('input[type="checkbox"][data-for="style_id[]"]:checked').length ) {
