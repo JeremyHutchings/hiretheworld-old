@@ -150,9 +150,32 @@
             </a>
           </div>
 
+          <!-- Payment Details -->
+          <div class="row" id="payment-box">
+            <form id="payment-form" action="<?= site_url('designtourney/projects/pay/'.$project->id.'/') ?>" method="post">
+              <div class="span5">
+                <?= form_input( array('name'=>'cardOwner', 'id'=>'cardOwner', 'value'=>$this->auth_user->first_name.' '.$this->auth_user->last_name, 'class'=>'input-xlarge required') ) ?>
+                <?= form_input( array('name'=>'cardNumber', 'id'=>'cardNumber', 'class'=>'limitedcreditcard required forget', 'maxlength'=>16) ) ?>
+                <?= form_dropdown( 'expMonth', $exp_months, null, 'id="expMonth" class="required input-small"' ) ?>
+                <?= form_dropdown( 'expYear', $exp_years, null,  'id="expYear" class="required input-small"' ) ?>
+                <?= form_input( array('name'=>'CVDNumber', 'id'=>'CVDNumber', 'class'=>'required digits forget input-small', 'maxlength'=>3) ) ?>
+              </div>
+
+              <hr />
+              <div class="span5">
+                <?= form_input( array('name'=>'address1', 'id'=>'address1', 'value'=>$this->auth_user->address()->street, 'placeholder'=>'Address', 'class'=>'required input-xxlarge', 'maxlength'=>30) ) ?>
+                <?= form_input( array('name'=>'address2', 'id'=>'address2', 'class'=>'input-xxlarge', 'placeholder'=>'Address (Optional)', 'maxlength'=>30) ) ?>
+                <?= form_input( array('name'=>'city', 'id'=>'city', 'class'=>'input-medium required', 'placeholder'=>'City', 'value'=>$this->auth_user->address()->city) ) ?>
+                <?= form_dropdown( 'countryCode', $countries, $this->auth_user->address()->country_id, 'id="countryCode" class="required"' ) ?>
+                <?= form_input( array('name'=>'postalCode', 'id'=>'postalCode', 'class'=>'input-medium required', 'value'=>$this->auth_user->address()->zip_code, 'placeholder'=>'Postal/Zip Code') ) ?>
+                <?= form_input( array('name'=>'phone', 'id'=>'phone', 'value'=>$this->auth_user->address()->phone_number, 'class'=>'required', 'placeholder'=>'Phone Number', 'accept'=>"[0-9 -]+") ) ?>
+              </div>
+            </form>
+          </div>
+
           <div class="row">
             <div class="pull-right">
-              <a href="<?= site_url('start-a-design-contest/'.$project_type_url_name) ?>" data-step="2" class="btn btn-success btn-xlarge save-and-continue">Save and Continue</a>
+              <a href="<?= site_url('start-a-design-contest/'.$project_type_url_name) ?>" data-step="3" class="btn btn-success btn-xlarge save-and-continue">Save and Continue</a>
             </div>
           </div>
         </div>

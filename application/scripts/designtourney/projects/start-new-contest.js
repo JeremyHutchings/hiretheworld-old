@@ -87,6 +87,8 @@ $(function() {
       ( $('#step-one-form').length && $('#step-one-form').valid() )
       ||
       ( $('#step-two-form').length && $('#step-two-form').valid() )
+      ||
+      ( $('#payment-form').length && $('#payment-form').valid() )
     ) {
       saveBrief( next_url , next_step );
     } else {

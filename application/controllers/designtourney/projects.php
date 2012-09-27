@@ -2710,7 +2710,11 @@ class Projects extends CI_Controller {
         }
         elseif( $this->input->get('step') == 3 )
         {
+          $this->load->model('country');
           $data['view'] = 'projects/page-three';
+          $data['countries'] = prepare_for_dropdown( $this->country->all('object', array('name'=>'ASC')), 'name', 'code', 'Country' );
+          $data['exp_months'] = prepare_for_dropdown(paymentMethod::$_MONTHS, null, null, null);
+          $data['exp_years'] = payment_years();
         }
 
         // If there are information in the session for a design contest
