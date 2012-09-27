@@ -76,6 +76,8 @@ $route['notification/(:num)'] = "notifications/read/$1";
 
 $route['start-a-contest'] = "home/startContest";
 $route['start-a-design-project'] = 'freelance/jobs/startProject';
+$route['start-a-design-contest'] = 'designtourney/projects/startNewContest';
+$route['start-a-design-contest/(:any)'] = 'designtourney/projects/startNewContest/$1';
 
 $route['browse'] = "projects/browse";
 $route['browse/projects'] = 'projects/newBrowse';

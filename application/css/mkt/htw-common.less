@@ -23,15 +23,15 @@ h2 { font-size: @h2FontSize; }
     height:32px;
   }
   a.hover, a:hover { color: @htwBlue; text-decoration: none; }
-  a, b { font-size: @smallFontSize; font-weight: bold; color: #939393; text-decoration: none; }
+  a, b { font-size: @smallFontSize; font-weight: bold; color: @htwGray; text-decoration: none; }
   .footer-bottom {
     margin-top: 10px;
     a, b, span {
       font-size: round(@smallFontSize * 0.7);
-      color: lighten(#939393, 10%);
+      color: lighten(@htwGray, 10%);
     }
   }
-  a:visited { color: #939393; text-decoration: none; }
+  a:visited { color: @htwGray; text-decoration: none; }
   .sharing a { padding-left: 20px; }
   .twitter {
     background: #f7f9fb url('/mkt/images/twitter-icon.png') no-repeat left;
@@ -150,11 +150,62 @@ h2 { font-size: @h2FontSize; }
   line-height: 1.1;
   .box-shadow(0 1px 4px rgba(0,0,0,.2));
   p { margin-bottom: 5px; }
-  .logo-icon { .example-icon; background: url('https://ddx0up2kmekjw.cloudfront.net/images/new-wrapper/logo-icon-highlight.png') top center no-repeat; }
-  .print-icon { .example-icon; background: url('https://ddx0up2kmekjw.cloudfront.net/images/new-wrapper/print-icon.png') top center no-repeat; }
-  .packaging-icon { .example-icon; background: url('https://ddx0up2kmekjw.cloudfront.net/images/new-wrapper/packaging-icon.png') top center no-repeat; }
-  .website-icon { .example-icon; background: url('https://ddx0up2kmekjw.cloudfront.net/images/new-wrapper/website-icon.png') top center no-repeat; }
-  .business-card-icon { .example-icon; background: url('https://ddx0up2kmekjw.cloudfront.net/images/new-wrapper/business-card-icon.png') top center no-repeat; }
+  &.small {
+    height: @baseLineHeight + 16;
+    border: none;
+    .box-shadow(none);
+  }
+  &.logo-icon {
+    background: url('https://ddx0up2kmekjw.cloudfront.net/images/new-wrapper/logo-icon.jpg') center 35px no-repeat;
+  }
+  &.print-icon {
+    background: url('https://ddx0up2kmekjw.cloudfront.net/images/new-wrapper/print-icon.png') center 35px no-repeat;
+  }
+  &.packaging-icon {
+    background: url('https://ddx0up2kmekjw.cloudfront.net/images/new-wrapper/packaging-icon.png') center 35px no-repeat;
+  }
+  &.website-icon {
+    background: url('https://ddx0up2kmekjw.cloudfront.net/images/new-wrapper/website-icon.png') center 35px no-repeat;
+  }
+  &.business-card-icon {
+    background: url('https://ddx0up2kmekjw.cloudfront.net/images/new-wrapper/business-card-icon.png') center 35px no-repeat;
+  }
+  &.book-cover-icon {
+    background: url('https://ddx0up2kmekjw.cloudfront.net/images/new-wrapper/bookcover-icon.jpg') left center no-repeat;
+    padding-left: 40px;
+    font-size: @baseFontSize;
+    margin-right: 30px;
+  }
+  &.twitter-icon {
+    background: url('https://ddx0up2kmekjw.cloudfront.net/images/new-wrapper/twitter-icon.jpg') left center no-repeat;
+    padding-left: 40px;
+    font-size: @baseFontSize;
+    margin-right: 30px;
+  }
+  &.buttons-icon-icon {
+    background: url('https://ddx0up2kmekjw.cloudfront.net/images/new-wrapper/buttons-icons-icon.jpg') left center no-repeat;
+    padding-left: 40px;
+    font-size: @baseFontSize;
+    margin-right: 30px;
+  }
+  &.banners-icon {
+    background: url('https://ddx0up2kmekjw.cloudfront.net/images/new-wrapper/banners-icon.jpg') left center no-repeat;
+    padding-left: 40px;
+    font-size: @baseFontSize;
+    margin-right: 30px;
+  }
+  &.clothing-icon {
+    background: url('https://ddx0up2kmekjw.cloudfront.net/images/new-wrapper/clothing-icon.jpg') left center no-repeat;
+    padding-left: 40px;
+    font-size: @baseFontSize;
+    margin-right: 30px;
+  }
+  &.custom-icon {
+    background: url('https://ddx0up2kmekjw.cloudfront.net/images/new-wrapper/custom-icon.jpg') left center no-repeat;
+    padding-left: 40px;
+    font-size: @baseFontSize;
+    margin-right: 30px;
+  }
   .bottom {
     width: 100%;
     background-color: @grayLighter;
@@ -167,20 +218,54 @@ h2 { font-size: @h2FontSize; }
     }
     .border-radius(0 0 10px 10px);
   }
-  &.highlight {
-    margin-top:-10px;
-    height: 220px;
+  small {
+    font-size: @baseFontSize - 3px;
+  }
+  &:hover, &.highlight {
     border-color: @htwBlue;
     color: #557898;
-    font-size: round(@baseFontSize * 1.4);
     .box-shadow(0 0 8px @htwBlue);
     .popular { font-size: @smallFontSize; margin-top:-22px; }
     .bottom {
       background-color: #e7eef6;
-      p {
-        font-size: round(@baseFontSize * 2.4);
-        &.small { font-size: @smallFontSize - 2; color: #557898;}
-      }
+    }
+    &.small {
+      height: @baseLineHeight + 16;
+      border: none;
+      .box-shadow(none);
+    }
+    &.logo-icon {
+    background: url('https://ddx0up2kmekjw.cloudfront.net/images/new-wrapper/logo-icon-hover.jpg') center 35px no-repeat;
+    }
+    &.print-icon {
+      background: url('https://ddx0up2kmekjw.cloudfront.net/images/new-wrapper/print-icon-hover.jpg') center 35px no-repeat;
+    }
+    &.packaging-icon {
+      background: url('https://ddx0up2kmekjw.cloudfront.net/images/new-wrapper/packaging-icon-hover.jpg') center 35px no-repeat;
+    }
+    &.website-icon {
+      background: url('https://ddx0up2kmekjw.cloudfront.net/images/new-wrapper/website-icon-hover.jpg') center 35px no-repeat;
+    }
+    &.business-card-icon {
+      background: url('https://ddx0up2kmekjw.cloudfront.net/images/new-wrapper/business-card-hover.jpg') center 35px no-repeat;
+    }
+    &.book-cover-icon {
+      background: url('https://ddx0up2kmekjw.cloudfront.net/images/new-wrapper/bookcover-icon-hover.png') left center no-repeat;
+    }
+    &.twitter-icon {
+      background: url('https://ddx0up2kmekjw.cloudfront.net/images/new-wrapper/twitter-icon-hover.png') left center no-repeat;
+    }
+    &.buttons-icon-icon {
+      background: url('https://ddx0up2kmekjw.cloudfront.net/images/new-wrapper/buttons-icons-icon-hover.png') left center no-repeat;
+    }
+    &.banners-icon {
+      background: url('https://ddx0up2kmekjw.cloudfront.net/images/new-wrapper/banners-icon-hover.png') left center no-repeat;
+    }
+    &.clothing-icon {
+      background: url('https://ddx0up2kmekjw.cloudfront.net/images/new-wrapper/clothing-icon-hover.png') left center no-repeat;
+    }
+    &.custom-icon {
+      background: url('https://ddx0up2kmekjw.cloudfront.net/images/new-wrapper/custom-icon-hover.png') left center no-repeat;
     }
   }
 }
@@ -352,6 +437,28 @@ h2 { font-size: @h2FontSize; }
   }
 }
 
+.btn-fb {
+  .buttonBackground(darken(@blueLight, 40%), darken(@blueLight, 60%));
+  padding-left: 20px;
+  padding-right: 20px;
+   &.active,
+  &:active {
+    .buttonBackground(@btnInverseBackgroundHighlight, @btnInverseBackground);
+  }
+}
+
+.icon-fb {
+  background: url('https://ddx0up2kmekjw.cloudfront.net/images/new-wrapper/fb-icon.png') no-repeat;
+  height: 28px;
+  vertical-align: middle;
+  margin-right: 10px;
+}
+.icon-back {
+  background: url('https://ddx0up2kmekjw.cloudfront.net/images/new-wrapper/arrow-blue.png') no-repeat;
+  margin-top: 3px;
+
+}
+
 .btn-link,
 .btn-link:active {
   background-color: transparent;
@@ -377,4 +484,49 @@ h2 { font-size: @h2FontSize; }
   .border-radius(8px);
   font-weight: bold;
   a { color: @white; }
+}
+
+.text-right {
+  text-align: right;
+}
+.text-left {
+  text-align: left;
+}
+.text-center {
+  text-align: center;
+}
+
+.page-header {
+  border: none;
+  margin-top: 67px;
+  h1 {
+    line-height: 45px;
+    font-size: round(@baseFontSize * 3.5);
+    color: @white;
+  }
+}
+
+.well {
+  &.well-white {
+    background: @white;
+  }
+}
+
+hr.hr-or  {
+  margin-top: 40px;
+  border-top: 2px solid @grayLight;
+}
+div.hr-or {
+  width: 100px;
+  text-align: center;
+  margin-top: -31px;
+  background: @white;
+  margin-left: 543px;
+  font-weight: bold;
+  font-size: @baseFontSize + 2;
+  color: @htwGray;
+}
+
+@media (max-width: 767px) {
+  .page-header { text-align: center; }
 }

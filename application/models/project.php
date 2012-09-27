@@ -556,6 +556,22 @@ class Project extends BaseProject
   }
 
   /**
+  * save a single feature into the database
+  */
+  public function saveFeature( $feature_id, $feature_type, $date = null )
+  {
+    parent::saveFeature(config_item('sites')->designtourney, $feature_id, $feature_type, $date);
+  }
+
+  /**
+  * Delete a singel feature from the database
+  */
+  public function deleteFeature( $feature_id )
+  {
+    parent::deleteFeature(config_item('sites')->designtourney, $feature_id);
+  }
+
+  /**
    * The styles in $style_ids are saved over the existing styles for this project.
    * The project deletes all its previous styles in dt_projects_styles, then saves each style in $style_ids.
    *
@@ -576,12 +592,32 @@ class Project extends BaseProject
     {
       $ci->db->delete('contest_answers', array ('project_id' => $this->id, 'question_id' => $question->id) );
       $answer = $this->input->post('question_' . $question->id);
-      if( $answer !== false and trim($answer) != '' )
+      if( $answer != false and trim($answer) != '' )
       {
-      $values = array('project_id' => $this->id, 'question_id' => $question->id, 'answer' => $answer);
-      $ci->db->insert('contest_answers', $values);
+        $values = array('project_id' => $this->id, 'question_id' => $question->id, 'answer' => $answer);
+        $ci->db->insert('contest_answers', $values);
+      }
     }
   }
+
+  /**
+  * Save a single answer into the database
+  */
+  public function saveAnswer( $question_id, $answer )
+  {
+    $ci = &get_instance();
+    $this->deleteAnswer( $question_id );
+    if( trim($answer) != '' )
+      $ci->db->insert('contest_answers', array( 'project_id'=>$this->id, 'question_id'=>$question_id, 'answer'=>$answer ) );
+  }
+
+  /**
+  * Delete a single answer from the database
+  */
+  public function deleteAnswer( $question_id )
+  {
+    $ci = &get_instance();
+    $ci->db->delete('contest_answers', array ('project_id' => $this->id, 'question_id' => $question_id) );
   }
 
   public function saveStyles($style_ids)
@@ -3140,7 +3176,7 @@ class Project extends BaseProject
   public function saveIndustries($industries)
   {
     $ci = &get_instance();
-    $ci->db->delete('mkt_metadata_all_niches', array('mkt_metadata_source_id'=>$this->id, 'mkt_metadata_type_id' => 1));
+    $this->deleteIndustries();
     if( count($industries) > 0 )
     {
       $ci->load->model('skill', 'skill', true);
@@ -3175,6 +3211,15 @@ class Project extends BaseProject
       //Free memory
       unset($addedIndustries);
     }
+  }
+
+  /**
+  * Delete industries from this project
+  */
+  public function deleteIndustries()
+  {
+    $ci = &get_instance();
+    $ci->db->delete('mkt_metadata_all_niches', array('mkt_metadata_source_id'=>$this->id, 'mkt_metadata_type_id' => 1));
   }
 
   /****************************************************************

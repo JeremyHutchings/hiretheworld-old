@@ -2684,6 +2684,198 @@ class Projects extends CI_Controller {
     }
   }
 
+  /**
+  * Function for starting a new design contest
+  */
+  public function startNewContest( $project_type_name = null, $project_id = null )
+  {
+    // If we have a project_type_name, then we are
+    // looking at the form for a specific design
+    // contest. Otherwise, show the first step for
+    // choosing the type of contest
+    if( !empty($project_type_name) )
+    {
+      $this->load->model('projecttype', 'pt');
+      $this->pt->read( array('url_name'=>$project_type_name) );
+
+      // If there exists a project_id, then we already have
+      // a project saved in the database. Let's read it
+      if( !empty($project_id) && is_numeric($project_id) )
+      {
+        $this->project->read( $project_id );
+      }
+
+      // Initialize the project features and budget types
+      if( $this->project->exists() )
+        $this->project->initializeProject($this->project->project_type_id, $this->project->budget_type_id);
+
+      if( $this->pt->exists() )
+      {
+        $data['project_type_name'] = $this->pt->name;
+        $data['project_type_url_name'] = $this->pt->url_name;
+        $data['project_type_id'] = $this->pt->id;
+        if( !$this->input->get('step') )
+          $data['view'] = 'projects/page-one';
+        elseif( $this->input->get('step') == 2 )
+        {
+          $this->load->model('file');
+          $data['fileObj'] = $this->file;
+          $data['industries'] = $this->db->where('niche_type', 1)->order_by('niche_name')->get('mkt_metadata_niches')->result();
+          $data['sliderQuestions'] = $this->project->questions( false, 'slider' );
+          $data['logo_styles'] = $this->getStyles();
+          $data['view'] = 'projects/page-two';
+        }
+
+        // If there are information in the session for a design contest
+        // and we have a logged in user, let's save those into the database
+        if( $this->auth_user->loggedIn() && $this->session->userdata('design-contest-info') )
+        {
+          $this->project->name = $this->session->userdata('design-contest-info')->name;
+          $this->project->project_type_id = $this->pt->id;
+          $this->project->owner_id = $this->auth_user->id;
+          $this->project->status = project::$_STATUS['Draft'];
+          $this->project->saved = dbtime();
+          $this->project->initializeProject($this->project->project_type_id);
+          $this->project->budget_type_id = $this->project->budgetType('standard')->id;
+          $this->project->save();
+          $this->project->savePrizes( array( round($this->project->budgetType('standard')->prize_multiplier * $this->project->minimumPrize()) ) );
+          $budgetType = $this->project->budgetType();
+          $this->project->saveFeatures( null, $budgetType['features'] );
+          if( !empty( $this->session->userdata('design-contest-info')->is_private ) )
+          {
+            $this->project->saveFeatures( array($this->project->feature('see', true)->id) );
+          }
+          $this->session->unset_userdata('design-contest-info');
+          redirect('start-a-design-contest/'.$this->pt->url_name.'/'.$this->project->id.'/?step=2');
+          return;
+        }
+        else
+          $this->project->initializeProject($this->pt->id);
+      }
+    }
+
+    $data['project'] = $this->project;
+    $data['assets'] = get_assets('projects/startNewContest');
+    if( empty($data['view']) )
+      $data['view'] = 'projects/start-new-contest';
+    $data['page_description'] = 'Start a new design contest';
+    $data['page_title'] = 'Start a new design contest';
+    $this->load->view('includes/main', $data);
+  }
+
+  /**
+  * Save project info into the database as
+  * they come ine
+  */
+  public function saveNewBrief()
+  {
+    // If we have an id coming in through the form
+    // Then read the project. This could be the case for
+    // When we're past step one, or editing an existing
+    // project
+    if( is_numeric($this->input->post('project_id')) )
+      $this->project->read( $this->input->post('project_id') );
+
+    if( $this->project->exists() )
+      $this->project->initializeProject($this->project->project_type_id, $this->project->budget_type_id);
+    else
+      $this->project->initializeProject( $this->input->post('project_type_id'), 6 );
+
+    // Save the basice project information first
+    $this->project->populate( $this->input->post() );
+    if( empty($this->project->owner_id) )
+      $this->project->owner_id = $this->auth_user->id;
+    if( empty($this->project->sataus) )
+      $this->project->status = project::$_STATUS['Draft'];
+    $this->project->saved = dbtime();
+    if( empty($this->project->budget_type_id) )
+      $this->project->budget_type_id = 6;
+    $this->project->save();
+
+    // Deal with step one form submissions
+    if( $this->input->post('step') == 1 )
+    {
+      // is this a private contest? if so add the see feature
+      if( $this->input->post('is_private') )
+        $this->project->saveFeature( $this->project->feature('see', true)->id, $this->project->featureType('paid')->id );
+      else
+        $this->project->deleteFeature( $this->project->feature('see', true)->id );
+    }
+
+    // Deal with second setp submissions
+    elseif( $this->input->post('step') == 2 )
+    {
+      // Save the answers
+      foreach ($this->project->questions(null, null) as $question)
+      {
+        if( $answer = $this->input->post('question_'.$question->id) )
+        {
+          $this->project->saveAnswer( $question->id, $answer );
+        }
+        else
+          $this->project->deleteAnswer( $question->id );
+      }
+
+      // Save the stylels
+      $this->project->saveStyles( $this->input->post('style_id') );
+
+      // Save the industries
+      if( $this->input->post('industries') )
+      {
+        if( $this->input->post('industries') == 'null' )
+          $this->project->deleteIndustries();
+        else
+          $this->project->saveIndustries($this->input->post('industries'));
+      }
+    }
+
+    $return = new stdClass();
+    $return->success = true;
+    $return->project_id = $this->project->id;
+    view_json_response($return);
+  }
+
+  /**
+  * Save an incoming file into the database
+  * for this file
+  */
+  public function uploadFile()
+  {
+    $data['success'] = false;
+    if( !empty( $_FILES ) )
+    {
+      $this->project->read( $this->input->post('project_id') );
+      $this->load->model('file');
+      foreach($_FILES as $key => $val)
+      {
+        $ret = $this->file->upload($key, $this->project, 'dcbf');
+        if( !$ret['success'] )
+          $errors = $ret['message'];
+        else
+        {
+          $data['file'] = $ret['file'];
+          $data['success'] = true;
+        }
+      }
+    }
+    view_json_response($data);
+  }
+
+  /**
+  * Save initial project info into
+  * sessions
+  */
+  public function saveToSession()
+  {
+    if( !$this->auth_user->loggedIn() )
+    {
+      $project = new stdClass();
+      $project->name = $this->input->post('name');
+      $project->is_private = $this->input->post('is_private');
+      $this->session->set_userdata('design-contest-info', $project);
+    }
+  }
+
 /**********************************************************
       PRIVATE FUNCTIONS
 ***********************************************************/
