@@ -2844,17 +2844,14 @@ class Projects extends CI_Controller {
     // Deal with third step submission
     elseif( $this->input->post('step') == 3 )
     {
-      // Set the budget type and reinitialize the project with it
-      $this->project->budget_type_id = $this->input->post('budget_type_id');
-      if( empty($this->project->budget_type_id) )
-        $this->project->budget_type_id = '(null)';
-      $this->project->save();
+      if( !empty($this->project->budget_type_id) )
+      {
+        $this->project->initializeProject( $this->project->project_type_id, $this->project->budget_type_id );
+        $budgetType = $this->project->budgetType();
 
-      $this->project->initializeProject( $this->project->project_type_id, $this->project->budget_type_id );
-      $budgetType = $this->project->budgetType();
-
-      // Save all the free features of this package
-      $this->project->saveFeatures( null, $budgetType['features'] );
+        // Save all the free features of this package
+        $this->project->saveFeatures( null, $budgetType['features'] );
+      }
     }
 
     $return = new stdClass();

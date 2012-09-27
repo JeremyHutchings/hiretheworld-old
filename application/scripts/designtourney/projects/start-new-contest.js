@@ -305,6 +305,7 @@ $('#payment-methods').on('click', '.select-pm', function(ev) {
     $('#payment-box-cc').slideDown();
   }
 
+  $('.save-and-continue').show();
   $('html, body').animate({
     scrollTop: $('#payment-methods').offset().top
   }, 1000);
