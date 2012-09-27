@@ -67,7 +67,14 @@ class Validate extends CI_Controller {
 
         if( !$email = $this->input->get('email_address') )
           $email = $this->input->get('email');
-        if( !$this->db->where('email_address', $email)->where('id != ', $this->auth_user->id)->from('users')->get()->num_rows() == 0 )
+
+        $this->db->where('email_address', $email);
+        if ($this->auth_user->exists())
+        {
+          $this->db->where('id != ', $this->auth_user->id);
+        }
+
+        if($this->db->get('users')->num_rows() > 0)
           $data = 'This email address is in use. If you own this address, please <a href="'.site_url('users/login').'"><strong>log in</strong></a> to continue';
         elseif( !$this->form_validation->email( $email ) )
           $data = 'Invalid email address. Make sure the spelling is correct';
@@ -95,7 +102,7 @@ class Validate extends CI_Controller {
         $data = 'Username must contain at least one letter or number';
       else
       {
-        if( $current_user == true and $this->auth_user->loggedIn() )
+        if( $current_user == true && $this->auth_user->loggedIn() )
           $this->db->where('user_id !=', $this->auth_user->id);
         if( $this->db->where('user_name', $user_name)->from('users_aliases')->get()->num_rows() == 0 )
           $data = true;
