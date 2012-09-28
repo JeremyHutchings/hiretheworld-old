@@ -2870,10 +2870,14 @@ class Projects extends CI_Controller {
         $this->auth_user->promoCode()->register($this->auth_user, config_item('sites')->designtourney, $this->project);
 
       // Taxes
-      if( $this->project->owner()->exists() and $this->project->owner()->address()->exists() )
-        $tax = $this->project->tax();
-      else
+      if( $this->input->post('provinceCode') )
         $tax = $this->project->tax( null, $this->input->post('provinceCode') );
+      elseif( $this->project->owner()->exists() && $this->project->owner()->address()->exists() )
+      {
+        $tax = $this->project->tax();
+      }
+      else
+        $tax = 0;
 
       if( $this->auth_user->loggedIn() )
       {

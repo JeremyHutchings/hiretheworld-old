@@ -49,7 +49,7 @@
               <?= form_input( array('name'=>'organization_name', 'id'=>'organization_name', 'class'=>'input-xxlarge session required', 'value'=>$project->organization_name) ) ?>
               <label class="checkbox" id="privacy-checkbox" data-content="Hide your project from search engines and require designers to sign an NDA before viewing your project details." data-placement="bottom">
                 Make this project completely private
-                <?= form_checkbox( array('name'=>'private', 'id'=>'private', 'class'=>'session', 'checked'=>$project->has('see'), 'value'=>1) ) ?>
+                <?= form_checkbox( array('name'=>'private', 'id'=>'private', 'class'=>'session', 'checked'=>( $project->has('see') || $project->has('nda') ), 'value'=>1) ) ?>
                 <img src="https://ddx0up2kmekjw.cloudfront.net/images/new-wrapper/lock.jpg" alt="Lock icon" />
               </label>
               <?= form_hidden('project_id', $project->id) ?>

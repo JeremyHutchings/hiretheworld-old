@@ -226,20 +226,21 @@
                     <?= form_input( array('name'=>'address2', 'id'=>'address2', 'class'=>'input-xxlarge', 'placeholder'=>'Address (Optional)', 'maxlength'=>30) ) ?>
                     <?= form_input( array('name'=>'city', 'id'=>'city', 'class'=>'input-large required', 'placeholder'=>'City', 'value'=>$this->auth_user->address()->city) ) ?>
                     <?= form_dropdown( 'countryCode', $countries, $this->auth_user->address()->country_id, 'id="countryCode-cc" class="required"' ) ?>
-                    <?= form_dropdown( 'provinceCode-select', array(), null, 'id="provinceCode-select-cc" class="hide provinceCode"' ) ?>
+                    <?= form_dropdown( 'provinceCode-select', array(), null, 'id="provinceCode-select-cc" class="hide provinceCode required"' ) ?>
                     <?= form_input( array('name'=>'provinceCode-input', 'id'=>'provinceCode-input-cc', 'class'=>'input-large provinceCode', 'placeholder'=>'Province/State') ) ?>
                     <?= form_input( array('name'=>'postalCode', 'id'=>'postalCode', 'class'=>'input-large required', 'value'=>$this->auth_user->address()->zip_code, 'placeholder'=>'Postal/Zip Code') ) ?>
-                    <?= form_input( array('name'=>'phone', 'id'=>'phone', 'value'=>$this->auth_user->address()->phone_number, 'class'=>'required input-xxlarge', 'placeholder'=>'Phone Number', 'accept'=>"[0-9 -]+") ) ?>
+                    <?= form_input( array('name'=>'phone', 'id'=>'phone', 'value'=>$this->auth_user->address()->phone_number, 'class'=>'required input-xxlarge', 'placeholder'=>'Phone Number', 'accept'=>"[0-9 -]+", 'data-content'=>'Phone number must be in this format:<br />Country Code - Area Code - Number') ) ?>
                   </div>
                 </div>
               </div>
+              <?= form_hidden('provinceCode', '--') ?>
             </form>
           </div>
 
           <div class="row hide" id="payment-box-paypal">
             <form id="paypal-form" class="span5 offset2">
               <?= form_dropdown( 'countryCode', $countries, $this->auth_user->address()->country_id, 'id="countryCode-paypal" class="required"' ) ?>
-              <?= form_dropdown( 'provinceCode-select', array(), null, 'id="provinceCode-select-paypal" class="hide provinceCode"' ) ?>
+              <?= form_dropdown( 'provinceCode-select', array(), null, 'id="provinceCode-select-paypal" class="hide provinceCode required"' ) ?>
               <?= form_input( array('name'=>'provinceCode-input', 'id'=>'provinceCode-input-paypal', 'class'=>'input-large provinceCode', 'placeholder'=>'Province/State') ) ?>
             </form>
           </div>
