@@ -1,5 +1,5 @@
 #start-new-contest {
-  background: url('https://ddx0up2kmekjw.cloudfront.net/images/new-wrapper/main-bg.png');
+  background: url('https://ddx0up2kmekjw.cloudfront.net/images/new-wrapper/main-bg.jpg');
   .guarantee-badge {
     margin-top: -30px;
   }
@@ -29,14 +29,20 @@
       }
     }
   }
-  #project-types, #project-brief-step-one, #project-brief-step-two {
+  #project-types, #project-brief-step-one, #project-brief-step-two, #project-brief-step-three {
     margin-top: 30px;
-    .first {
-      margin-left: 100px;
-    }
     .return {
       font-weight: bold;
       margin-bottom: 30px;
+    }
+    #brief-data {
+      padding-left: 50px;
+      padding-right: 50px;
+    }
+    .well {
+      .big-left {
+        margin-left: 70px;
+      }
     }
   }
   .tips {
@@ -120,6 +126,112 @@
     border: 1px dashed;
     padding: 5px;
   }
+  #project-summary {
+    padding-top: 5px;
+    padding-bottom: 5px;
+    h3 {
+      line-height: 30px;
+      margin-top: 0;
+      margin-bottom: 0;
+      small {
+        font-weight: bold;
+        color: @htwGray;
+        font-size: 15px;
+      }
+    }
+    .edit-link {
+      font-size: 15px;
+    }
+  }
+  #pricing-packages {
+    margin-bottom: 50px;
+    .selection-box {
+      height: 320px;
+      &.big-left {
+        margin-left: 120px;
+      }
+      h1 {
+        font-size: @baseFontSize + 35;
+        margin-top: 20px;
+        margin-bottom: 10px;
+      }
+      &.most-popular {
+        .box-shadow(0 0 8px @htwGray);
+        height: 360px;
+        margin-top: -20px;
+        h1 {
+          margin-top: 30px;
+        }
+      }
+      p.small {
+        width: 250px;
+        margin: 0 auto;
+        font-size: @baseFontSize;
+        font-weight: bold;
+        margin-bottom: 20px;
+        color: @htwGray;
+      }
+      p.details {
+        font-size: @baseFontSize + 1;
+        color: @grayBlueDark;
+        font-weight: normal;
+        margin-bottom: 5px;
+      }
+      hr {
+        margin-top: 10px;
+        margin-bottom: 10px;
+      }
+      .bottom {
+        padding-top: 14px;
+        padding-bottom: 14px;
+        p {
+          font-size: @baseFontSize + 30;
+        }
+      }
+    }
+  }
+  h4 {
+    [class^="icon-"] {
+      margin-top: 3px;
+    }
+  }
+  #payment-methods {
+    .selection-box.big-left {
+      margin-left: 265px;
+    }
+    .payment-method {
+      margin-top: 50px;
+      padding-left: 10px;
+      padding-right: 10px;
+    }
+    .bottom {
+      padding-top: 15px;
+      padding-bottom: 15px;
+      p{
+        font-size: @baseFontSize + 5;
+      }
+    }
+  }
+  #payment-box-cc {
+    margin-top: 20px;
+    #credit-card-info {
+      height: 372px;
+      background: url('https://ddx0up2kmekjw.cloudfront.net/images/new-wrapper/payment.jpg') no-repeat;
+      h3 {
+        color: @white;
+        margin-top: 25px;
+      }
+      label {
+        margin-top: 30px;
+        color: @white;
+        font-size: @baseFontSize;
+        font-weight: bold;
+      }
+      #cardOwner {
+        margin-top: 20px;
+      }
+    }
+  }
   @media (max-width: 767px) {
     .guarantee-badge { text-align: center; margin-top: 0; }
     #steps { margin-top : 0 }
@@ -132,7 +244,7 @@
         margin: -32px auto;
       }
     }
-    .contest-example {
+    .selection-box {
       margin-bottom: 10px;
     }
     .tips {

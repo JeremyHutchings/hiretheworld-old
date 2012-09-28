@@ -13,8 +13,8 @@
 
     <!-- Progress Steps Start -->
     <div class="row" id="steps">
-      <div class="inactive span">
-        <span class="step first">1</span>
+      <div class="inactive span first">
+        <span class="step">1</span>
         What Do You Need?
       </div>
       <div class="active span">
@@ -29,16 +29,16 @@
 
     <div class="row" id="project-brief-step-two">
       <div class="span12">
-        <div class="well well-white">
+        <div class="well well-white" id="brief-data">
           <div class="row">
-            <p class="span5 first return">
+            <p class="span5 return">
               <a href="<?= site_url('start-a-design-contest/'.$project_type_url_name.'/'.$project->id.'/') ?>"><i class="icon-back"></i> Want to change the project name or type?</a>
             </p>
           </div>
 
           <!-- Project name -->
           <div class="row">
-            <form class="first span10" id="step-two-form" method="post" action="<?= site_url('designtourney/projects/uploadFile') ?>" enctype="multipart/form-data">
+            <form class="span10" id="step-two-form" method="post" action="<?= site_url('designtourney/projects/uploadFile') ?>" enctype="multipart/form-data">
               <?
                 if( $project_type_url_name == 'book-cover' )
                   $org_book_name = 'book';
@@ -189,7 +189,7 @@
 
           <div class="row">
             <div class="pull-right">
-              <a href="<?= site_url('start-a-design-contest/'.$project_type_url_name) ?>" data-step="2" class="btn btn-success btn-xlarge save-and-continue">Save and Continue</a>
+              <a href="<?= site_url('start-a-design-contest/'.$project_type_url_name) ?>" data-step="3" class="btn btn-success btn-xlarge save-and-continue">Save and Continue</a>
             </div>
           </div>
         </div>

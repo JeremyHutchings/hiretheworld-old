@@ -2706,8 +2706,7 @@ class Projects extends CI_Controller {
       }
 
       // Initialize the project features and budget types
-      if( $this->project->exists() )
-        $this->project->initializeProject($this->project->project_type_id, $this->project->budget_type_id);
+      $this->project->initializeProject($this->project->project_type_id);
 
       if( $this->pt->exists() )
       {
@@ -2725,18 +2724,24 @@ class Projects extends CI_Controller {
           $data['logo_styles'] = $this->getStyles();
           $data['view'] = 'projects/page-two';
         }
+        elseif( $this->input->get('step') == 3 )
+        {
+          $this->load->model('country');
+          $data['view'] = 'projects/page-three';
+          $data['countries'] = prepare_for_dropdown( $this->country->all('object', array('name'=>'ASC')), 'name', 'code', 'Country' );
+          $data['exp_months'] = prepare_for_dropdown(paymentMethod::$_MONTHS, null, null, null);
+          $data['exp_years'] = payment_years();
+        }
 
         // If there are information in the session for a design contest
         // and we have a logged in user, let's save those into the database
         if( $this->auth_user->loggedIn() && $this->session->userdata('design-contest-info') )
         {
-          $this->project->name = $this->session->userdata('design-contest-info')->name;
+          $this->project->organization_name = $this->session->userdata('design-contest-info')->organization_name;
           $this->project->project_type_id = $this->pt->id;
           $this->project->owner_id = $this->auth_user->id;
           $this->project->status = project::$_STATUS['Draft'];
           $this->project->saved = dbtime();
-          $this->project->initializeProject($this->project->project_type_id);
-          $this->project->budget_type_id = $this->project->budgetType('standard')->id;
           $this->project->save();
           $this->project->savePrizes( array( round($this->project->budgetType('standard')->prize_multiplier * $this->project->minimumPrize()) ) );
           $budgetType = $this->project->budgetType();
@@ -2749,8 +2754,6 @@ class Projects extends CI_Controller {
           redirect('start-a-design-contest/'.$this->pt->url_name.'/'.$this->project->id.'/?step=2');
           return;
         }
-        else
-          $this->project->initializeProject($this->pt->id);
       }
     }
 
@@ -2769,6 +2772,9 @@ class Projects extends CI_Controller {
   */
   public function saveNewBrief()
   {
+
+    $return = new stdClass();
+
     // If we have an id coming in through the form
     // Then read the project. This could be the case for
     // When we're past step one, or editing an existing
@@ -2777,9 +2783,18 @@ class Projects extends CI_Controller {
       $this->project->read( $this->input->post('project_id') );
 
     if( $this->project->exists() )
-      $this->project->initializeProject($this->project->project_type_id, $this->project->budget_type_id);
+      $this->project->initializeProject($this->project->project_type_id);
     else
-      $this->project->initializeProject( $this->input->post('project_type_id'), 6 );
+      $this->project->initializeProject( $this->input->post('project_type_id') );
+
+
+    // If the organization name is any different than what we currently have
+    // then let's give this contest a new title
+    if( $this->input->post('organization_name') )
+    {
+      if( $this->project->organization_name != $this->input->post('organization_name')  )
+        $this->project->name = str_replace( $this->project->organization_name, $this->input->post('organization_name'), $this->project->name );
+    }
 
     // Save the basice project information first
     $this->project->populate( $this->input->post() );
@@ -2788,18 +2803,35 @@ class Projects extends CI_Controller {
     if( empty($this->project->sataus) )
       $this->project->status = project::$_STATUS['Draft'];
     $this->project->saved = dbtime();
-    if( empty($this->project->budget_type_id) )
-      $this->project->budget_type_id = 6;
+
+    // Is this the first time we're assigning a name to this contest?
+    if( empty($this->project->name) )
+    {
+      $this->load->model('projectType', 'pt');
+      $this->pt->read( $this->input->post('project_type_id') );
+
+      $project_name_index = mt_rand( 0, count(project::$_GENERATED_TITLES) - 1 );
+      $this->project->name = project::$_GENERATED_TITLES[ $project_name_index ];
+      $this->project->name = str_replace(array('company_name', 'project_type_name'), array($this->project->organization_name, $this->pt->name), $this->project->name);
+    }
+
+    // Save this son of a gun
     $this->project->save();
 
     // Deal with step one form submissions
     if( $this->input->post('step') == 1 )
     {
-      // is this a private contest? if so add the see feature
+      // is this a private contest? if so add the see and nda features
       if( $this->input->post('is_private') )
+      {
+        $this->project->saveFeature( $this->project->feature('nda', true)->id, $this->project->featureType('paid')->id );
         $this->project->saveFeature( $this->project->feature('see', true)->id, $this->project->featureType('paid')->id );
+      }
       else
+      {
         $this->project->deleteFeature( $this->project->feature('see', true)->id );
+        $this->project->deleteFeature( $this->project->feature('nda', true)->id );
+      }
     }
 
     // Deal with second setp submissions
@@ -2829,7 +2861,60 @@ class Projects extends CI_Controller {
       }
     }
 
-    $return = new stdClass();
+    // Deal with third step submission
+    elseif( $this->input->post('step') == 3 )
+    {
+      if( !empty($this->project->budget_type_id) )
+      {
+        $this->project->initializeProject( $this->project->project_type_id, $this->project->budget_type_id );
+        $budgetType = $this->project->budgetType();
+
+        // Save all the free features of this package
+        $this->project->saveFeatures( null, $budgetType['features'] );
+
+        // Save the appropriate prize amount
+        $this->project->savePrizes( array( round($budgetType['prize_multiplier'] * $this->project->minimumPrize()) ) );
+      }
+
+      // Promo codes
+      if( $code = $this->input->post('promo_code') )
+      {
+        $this->load->model('promocode', 'promoCode', true);
+        $this->promoCode->readByCode($code);
+        $this->promoCode->register($this->auth_user, config_item('sites')->designtourney, $this->project);
+      }
+      elseif( $this->auth_user->promoCode()->exists() )
+        $this->auth_user->promoCode()->register($this->auth_user, config_item('sites')->designtourney, $this->project);
+
+      // Taxes
+      if( $this->project->owner()->exists() and $this->project->owner()->address()->exists() )
+        $tax = $this->project->tax();
+      else
+        $tax = $this->project->tax( null, $this->input->post('provinceCode') );
+
+      if( $this->auth_user->loggedIn() )
+      {
+        $this->load->model('ledger');
+        $balance_credit = Ledger::userBalance($this->auth_user->id);
+        if ( $balance_credit <= 0 )
+          $balance_credit = 0; // if balance_credit is over 0, that means there are credits to be applied.
+      }
+      else
+        $balance_credit = 0;
+
+      $subtotal =  $this->project->amount( false, false );
+      $adjustment =  $this->project->adjustment();
+      $total = $tax +  $subtotal + $adjustment - $balance_credit;
+      if( $total < 0 )
+        $total = 0;
+
+      $return->tax = money( $tax );
+      $return->adjustment = money( $adjustment );
+      $return->subtotal = money( $subtotal );
+      $return->total = money( $total );
+      $return->balance_credit = money( $balance_credit );
+    }
+
     $return->success = true;
     $return->project_id = $this->project->id;
     view_json_response($return);
@@ -2870,10 +2955,36 @@ class Projects extends CI_Controller {
     if( !$this->auth_user->loggedIn() )
     {
       $project = new stdClass();
-      $project->name = $this->input->post('name');
+      $project->organization_name = $this->input->post('organization_name');
       $project->is_private = $this->input->post('is_private');
       $this->session->set_userdata('design-contest-info', $project);
     }
+  }
+
+  /**
+  * Toggle the privacy of a project
+  */
+  public function togglePrivacy()
+  {
+    $data['success'] = false;
+    $data['msg'] = '';
+    $this->project->read( $this->input->get('project_id') );
+    $this->project->initializeProject($this->project->project_type_id);
+    if( $this->project->has('nda') || $this->project->has('see') )
+    {
+      $this->project->deleteFeature( $this->project->feature('see', true)->id );
+      $this->project->deleteFeature( $this->project->feature('nda', true)->id );
+      $data['success'] = true;
+      $data['msg'] = 'Public Project';
+    }
+    else
+    {
+      $this->project->saveFeature( $this->project->feature('nda', true)->id, $this->project->featureType('paid')->id );
+      $this->project->saveFeature( $this->project->feature('see', true)->id, $this->project->featureType('paid')->id );
+      $data['success'] = true;
+      $data['msg'] = 'Private Project ( '.money( $this->project->feature('nda', true)->price, true ).' )';
+    }
+    view_json_response($data);
   }
 
 /**********************************************************
