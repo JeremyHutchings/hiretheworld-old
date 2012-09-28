@@ -1,3 +1,79 @@
+<div id="content" class="login-registration-container">
+  <div class="container">
+
+    <div class="row">
+      <div class="page-header">
+        <h1 class="span12">Sign In</h1>
+      </div>
+    </div>
+
+    <div class="row">
+      <div class="span12">
+        <div class="well well-white">
+
+          <form id="login-form" action="<?= site_url('users/login/process') ?>" method="post">
+
+            <div class="row">
+              <div class="span5 offset3 pagination-centered">
+                <a class="btn btn-large btn-fb fb-login" href="<?= site_url('users/fbLogin') ?>"><i class="icon-fb"></i> Connect with Facebook</a>
+              </div>
+            </div>
+
+            <div class="row">
+              <div class="span11 pagination-centered">
+                <hr class="hr-or">
+                <div class="hr-or">
+                  OR
+                </div>
+              </div>
+            </div>
+
+            <div class="row">
+              <div class="span5 offset3">
+                <?= form_input('user_name', set_value('user_name'),'class="span5 required"') ?>
+              </div>
+            </div>
+
+            <div class="row">
+              <div class="span5 offset3">
+                <?= form_password('password','','class="span5 required"') ?>
+              </div>
+            </div>
+
+            <div class="row">
+              <div class="span2 offset3">
+                <button type="submit" class="btn btn-primary btn-large">Sign In</button>
+              </div>
+              <div class="span3">
+                <a href="<?= site_url('users/forgot') ?>" class="small-font pull-right">Forgot your password?</a>
+              </div>
+            </div>
+
+            <div class="row">
+              <div class="span5 offset3">
+                <div class="bold-font well pagination-centered">
+                  New to HiretheWorld?
+                  &nbsp;
+                  <a href="<?= site_url('users/signup') ?>">Sign up for Free!</a>
+                </div>
+              </div>
+              <div class="span3">
+                <img class="free-to-signup" src="<?= site_url('application/images/users/free-to-signup.png') ?>">
+              </div>
+            </div>
+
+            <?= form_submit('submit_button','','class="hidden"') ?>
+
+          </form>
+
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!--
 <div id="content" class="container">
   <div class="span-24 prepend-top append-bottom last">
     <div class="login-header span-12">
@@ -42,3 +118,4 @@
     </form>
   </div>
 </div>
+-->
