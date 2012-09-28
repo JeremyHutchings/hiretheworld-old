@@ -41,23 +41,24 @@
             </div>
 
             <div class="row">
-              <div class="span5 offset3">
-                <a href="<?= site_url('users/forgot') ?>" class="pull-right">Forgot your password?</a>
-              </div>
-            </div>
-
-            <div class="row">
-              <div class="span5 offset3">
+              <div class="span2 offset3">
                 <button type="submit" class="btn btn-primary btn-large">Sign In</button>
               </div>
+              <div class="span3">
+                <a href="<?= site_url('users/forgot') ?>" class="small-font pull-right">Forgot your password?</a>
+              </div>
             </div>
 
             <div class="row">
               <div class="span5 offset3">
-                <div class="well pagination-centered">
+                <div class="bold-font well pagination-centered">
                   New to HiretheWorld?
+                  &nbsp;
                   <a href="<?= site_url('users/signup') ?>">Sign up for Free!</a>
                 </div>
+              </div>
+              <div class="span3">
+                <img class="free-to-signup" src="<?= site_url('application/images/users/free-to-signup.png') ?>">
               </div>
             </div>
 
