@@ -355,6 +355,9 @@
 
   /**
    * convert time into database date format
+   *
+   * @param int
+   * @return string
    */
   function dbdate($time = null)
   {
@@ -363,6 +366,9 @@
 
   /**
    * convert time into database datetime format
+   *
+   * @param int
+   * @return string
    */
   function dbtime($time = null)
   {
@@ -371,6 +377,9 @@
 
   /**
    * convert time into database date format (gmtime version)
+   *
+   * @param int
+   * @return string
    */
   function dbgmdate($time = null)
   {
@@ -379,8 +388,42 @@
 
   /**
    * convert time into database datetime format (gmtime version)
+   *
+   * @param int
+   * @return string
    */
   function dbgmtime($time = null)
   {
     return (empty($time)) ? gmdate('Y-m-d H:i:s') : gmdate('Y-m-d H:i:s', $time);
+  }
+
+  /**
+   * sanitize date string
+   *
+   * A date string must be in one of the following three forms:
+   * - yyyy-mm-dd
+   * - yyyy-mm-dd hh:ii
+   * - yyyy-mm-dd hh:ii:ss
+   *
+   * Anything else is rejected, and the current time string is returned.
+   *
+   * @param string
+   * @return string
+   */
+  function sanitize_dbdate_str($date)
+  {
+    $date = trim($date);
+
+    if
+    (
+      preg_match('/^\d{4}-\d{2}-\d{2}$/', $date) ||
+      preg_match('/^\d{4}-\d{2}-\d{2} \d{2}:\d{2}$/', $date) ||
+      preg_match('/^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}$/', $date)
+    )
+    {
+      return $date;
+    }
+
+    // bad date format
+    return dbtime();
   }

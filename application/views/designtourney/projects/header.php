@@ -238,7 +238,7 @@
           </td>
           <td class="last-child">
             <?
-              if( diff('now', $project->start_date)->days <= 2 )
+              if ((diff('now', $project->start_date)->days <= 2) && ($project->numberOfEntries() <= 20))
               {
                 $health_color = 'info';
                 $health_text = 'AWAITING ENTRIES';
