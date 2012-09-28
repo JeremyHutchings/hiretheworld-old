@@ -2755,6 +2755,9 @@ class Projects extends CI_Controller {
   */
   public function saveNewBrief()
   {
+
+    $return = new stdClass();
+
     // If we have an id coming in through the form
     // Then read the project. This could be the case for
     // When we're past step one, or editing an existing
@@ -2851,10 +2854,50 @@ class Projects extends CI_Controller {
 
         // Save all the free features of this package
         $this->project->saveFeatures( null, $budgetType['features'] );
+
+        // Save the appropriate prize amount
+        $this->project->savePrizes( array( round($budgetType['prize_multiplier'] * $this->project->minimumPrize()) ) );
       }
+
+      // Promo codes
+      if( $code = $this->input->post('promo_code') )
+      {
+        $this->load->model('promocode', 'promoCode', true);
+        $this->promoCode->readByCode($code);
+        $this->promoCode->register($this->auth_user, config_item('sites')->designtourney, $this->project);
+      }
+      elseif( $this->auth_user->promoCode()->exists() )
+        $this->auth_user->promoCode()->register($this->auth_user, config_item('sites')->designtourney, $this->project);
+
+      // Taxes
+      if( $this->project->owner()->exists() and $this->project->owner()->address()->exists() )
+        $tax = $this->project->tax();
+      else
+        $tax = $this->project->tax( null, $this->input->post('provinceCode') );
+
+      if( $this->auth_user->loggedIn() )
+      {
+        $this->load->model('ledger');
+        $balance_credit = Ledger::userBalance($this->auth_user->id);
+        if ( $balance_credit <= 0 )
+          $balance_credit = 0; // if balance_credit is over 0, that means there are credits to be applied.
+      }
+      else
+        $balance_credit = 0;
+
+      $subtotal =  $this->project->amount( false, false );
+      $adjustment =  $this->project->adjustment();
+      $total = $tax +  $subtotal + $adjustment - $balance_credit;
+      if( $total < 0 )
+        $total = 0;
+
+      $return->tax = money( $tax );
+      $return->adjustment = money( $adjustment );
+      $return->subtotal = money( $subtotal );
+      $return->total = money( $total );
+      $return->balance_credit = money( $balance_credit );
     }
 
-    $return = new stdClass();
     $return->success = true;
     $return->project_id = $this->project->id;
     view_json_response($return);

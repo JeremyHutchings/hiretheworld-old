@@ -311,6 +311,38 @@ $('#payment-methods').on('click', '.select-pm', function(ev) {
   }, 1000);
 });
 
+// Getting provinces when country changes
+$('#payment-box-cc, #payment-box-paypal').on('change', 'select[name="countryCode"]', function(ev) {
+  var url = '/ajax/provinces/'+$(this).val()+'/';
+
+  // Make both paypal and credit card countries have the same value
+  $('select[name="countryCode"]').val( $(this).val() );
+
+  // Check to see if there are provinces
+  // and put them in the dropdowns, if there are
+  $.getJSON (
+    url,
+    function(data) {
+
+      var select = $('select[name="provinceCode-select"]');
+      // Remove all older options
+      select.html('<option value="">Province/State</option>');
+
+      if( data.length ) {
+        for( var i = 0; i < data.length; i++ ) {
+          select.append( $('<option value="'+data[i].code+'">'+data[i].name+'</option>') );
+        }
+        select.show();
+        $('input[name="provinceCode-input"]').hide();
+      }
+      else {
+        select.hide();
+        $('input[name="provinceCode-input"]').show();
+      }
+    }
+  );
+});
+
 // Collect project data from the form
 function projectData()
 {
