@@ -512,16 +512,16 @@ h2 { font-size: @h2FontSize; }
   }
 }
 
-hr.hr-or  {
+hr.hr-or {
   margin-top: 40px;
   border-top: 2px solid @grayLight;
 }
 div.hr-or {
-  width: 100px;
-  text-align: center;
-  margin-top: -31px;
+  margin-left: auto;
+  margin-right: auto;
+  margin-top:-31px;
   background: @white;
-  margin-left: 543px;
+  text-align: center;
   font-weight: bold;
   font-size: @baseFontSize + 2;
   color: @htwGray;
@@ -529,4 +529,100 @@ div.hr-or {
 
 @media (max-width: 767px) {
   .page-header { text-align: center; }
+}
+
+/*
+ * responsive support fo well-white
+ *
+ * 1/2 span padding, and redefine span11 to have no gutter.  Designed to
+ * be contained within a span12:
+ * <div class="container">
+ *   <div class="row">
+ *     <div class="span12">
+ *       <div class="well well-white">
+ *
+ *         <!-- begin content area -->
+ *         <div class="row">
+ *           <div class="span11">
+ *             <!-- more custom content -->
+ *           </div><!-- span11 -->
+ *         </div><!-- row -->
+ *         <!-- end content area -->
+ *
+ *       </div><!-- well well-white -->
+ *     </div><!-- span12 -->
+ *   </div><!-- row -->
+ * </div><!-- container -->
+ *
+ * Supports:
+ * - > 1200px: 70px columns, 30px gutter
+ * - >  980    60            20
+ * - >  768    42            20
+ * - <= 767    fluid         fluid
+ */
+
+/* Large desktop */
+@media (min-width: 1200px) {
+  .well {
+    &.well-white {
+      padding-left: 49px; /* account for 1px border */
+      padding-right: 49px; /* account for 1px border */
+
+      div.hr-or {
+        width: 100px;
+      }
+
+    }
+  }
+
+}
+
+/* Default desktop */
+@media (min-width: 980px) and (max-width: 1199px) {
+  .well {
+    &.well-white {
+      padding-left: 39px; /* account for 1px border */
+      padding-right: 39px; /* account for 1px border */
+
+      div.hr-or {
+        width: 80px;
+      }
+
+    }
+  }
+
+}
+
+/* Portrait tablet to landscape and desktop */
+@media (min-width: 768px) and (max-width: 979px) {
+  .well {
+    &.well-white {
+      padding-left: 30px; /* account for 1px border */
+      padding-right: 30px; /* account for 1px border */
+
+      div.hr-or {
+        width: 62px;
+      }
+
+    }
+  }
+
+}
+
+/* Landscape phone to portrait tablet */
+@media (max-width: 767px) {
+  .well {
+    &.well-white {
+      padding-left: 0px;
+      padding-right: 0px;
+
+      .span11,
+      .row-fluid .span11 {
+        width: 100%;
+        .box-sizing(border-box);
+      }
+
+    }
+  }
+
 }
