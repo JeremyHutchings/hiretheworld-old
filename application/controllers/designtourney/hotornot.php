@@ -500,7 +500,6 @@ class Hotornot extends CI_Controller
    */
   public function entries_ajax($id = 0 , $code = null, $page_number = 1 )
   {
-    $this->history->exclude();
     $this->load->model('entry', 'entry', true);
 
     $this->project->read($id);

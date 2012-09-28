@@ -14,7 +14,6 @@ class Ajax extends CI_Controller {
 
   function withdrawalFee($type)
   {
-    $this->history->exclude();
     $this->load->model('withdrawal', 'withdrawal', true);
     $data = $this->withdrawal->fee($type);
     view_raw_response($data);
@@ -22,7 +21,6 @@ class Ajax extends CI_Controller {
 
   function recipients($type=null)
   {
-    $this->history->exclude();
     if( isset($type) )
     {
       $result = $this->auth_user->withdrawalMethods($type);
