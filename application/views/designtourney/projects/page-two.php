@@ -38,7 +38,7 @@
 
           <!-- Project name -->
           <div class="row">
-            <form class="span10" id="step-two-form" method="post" action="<?= site_url('designtourney/projects/uploadFile') ?>" enctype="multipart/form-data">
+            <form class="span11" id="step-two-form" method="post" action="<?= site_url('designtourney/projects/uploadFile') ?>" enctype="multipart/form-data">
               <?
                 if( $project_type_url_name == 'book-cover' )
                   $org_book_name = 'book';
@@ -98,7 +98,7 @@
                     </div>
                   </div>
                 </div>
-                <div id="upload-file-box" class="<?= count($project->files())? '' : 'hide' ?>">
+                <div id="upload-file-box" class="span11 <?= count($project->files())? '' : 'hide' ?>">
                   <p>Drag a file here or <a href="#" id="file-open-link">select from a folder</a>
                   <input type="file" id="upload_button" class="hide" />
                 <div id="file-list">
@@ -157,7 +157,7 @@
                 <?= form_textarea( array('name'=>'question_45', 'id'=>'question_45', 'class'=>'input-xxlarge save-field', 'value'=>$project->getAnswer(45)) ) ?>
               </div>
 
-              <div id="more-project-details" class="span10">
+              <div id="more-project-details" class="span11">
                 <h3>More Project Details</h3>
                 <div class="row">
                   <label class="span3 checkbox">

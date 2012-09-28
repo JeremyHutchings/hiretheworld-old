@@ -3,7 +3,7 @@ $(function() {
   // Toggle the HTW sign up form on click
   $('#signup').on('click', '#signup-link', function(ev) {
     ev.preventDefault();
-    $('#signup-form').toggle();
+    $('#signup-form').slideToggle('fast');
   });
 
   // Toggle the HTW login form
@@ -454,7 +454,7 @@ function saveBrief( next_url, next_step ) {
       if( typeof next_url != 'undefined' && typeof next_step != 'undefined' ) {
         if( data.success == true ) {
           next_url += data.project_id+'/?step='+next_step;
-         //window.location.href = next_url;
+         window.location.href = next_url;
         }
       }
     },

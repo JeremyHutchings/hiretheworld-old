@@ -2706,7 +2706,7 @@ class Projects extends CI_Controller {
       }
 
       // Initialize the project features and budget types
-      $this->project->initializeProject($this->project->project_type_id);
+      $this->project->initializeProject($this->pt->id);
 
       if( $this->pt->exists() )
       {
@@ -2743,9 +2743,6 @@ class Projects extends CI_Controller {
           $this->project->status = project::$_STATUS['Draft'];
           $this->project->saved = dbtime();
           $this->project->save();
-          $this->project->savePrizes( array( round($this->project->budgetType('standard')->prize_multiplier * $this->project->minimumPrize()) ) );
-          $budgetType = $this->project->budgetType();
-          $this->project->saveFeatures( null, $budgetType['features'] );
           if( !empty( $this->session->userdata('design-contest-info')->is_private ) )
           {
             $this->project->saveFeatures( array($this->project->feature('see', true)->id) );
@@ -2810,7 +2807,7 @@ class Projects extends CI_Controller {
       $this->load->model('projectType', 'pt');
       $this->pt->read( $this->input->post('project_type_id') );
 
-      $project_name_index = mt_rand( 0, count(project::$_GENERATED_TITLES) - 1 );
+      $project_name_index = mt_rand( 1, count(project::$_GENERATED_TITLES) );
       $this->project->name = project::$_GENERATED_TITLES[ $project_name_index ];
       $this->project->name = str_replace(array('company_name', 'project_type_name'), array($this->project->organization_name, $this->pt->name), $this->project->name);
     }

@@ -78,7 +78,7 @@
                 </p>
               </div>
               <div class="row">
-                <form class="span4 offset4 big-space text-center hide" id="signup-form" method="post" action="<?= site_url('users/add') ?>">
+                <form class="span4 offset4 text-center hide" id="signup-form" method="post" action="<?= site_url('users/add') ?>">
                   <?= form_input( array('name'=>'first_name', 'id'=>'first_name', 'class'=>'input-large required', 'placeholder'=>'First Name') ) ?>
                   <br />
                   <?= form_input( array('name'=>'last_name', 'id'=>'last_name', 'class'=>'input-large required', 'placeholder'=>'Last Name') ) ?>

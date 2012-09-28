@@ -95,7 +95,7 @@
             </div>
             <? $basic = $project->budgetType( 'budget' ); ?>
             <a href="#" id="basic-package" data-package-type="Basic" data-price="<?= money( $project->minimumPrize() * $basic->prize_multiplier + $basic->fee, true ) ?>" data-budget-type-id="<?= $basic->id ?>" class="select-package">
-              <div class="span3 selection-box big-left">
+              <div class="span3 selection-box">
                 <div class="row">
                   <div class="span3">
                     <h1>Basic</h1>
@@ -167,38 +167,47 @@
             <div class="span11">
               <h3>Select your Payment Method</h3>
             </div>
-            <a href="#" id="pay-with-cc" class="select-pm">
-              <div class="span3 selection-box big-left">
-                <div class="row">
-                  <div class="span3">
-                    <img src="https://ddx0up2kmekjw.cloudfront.net/images/new-wrapper/visa.png" alt="Visa Logo" class="payment-method" />
-                    <img src="https://ddx0up2kmekjw.cloudfront.net/images/new-wrapper/mastercard.png" alt="Mastercard Logo" class="payment-method" />
-                  </div>
-                </div>
-                <div class="row">
-                  <div class="span3 bottom">
-                    <p>Visa, Mastercard</p>
-                  </div>
-                </div>
-              </div>
-            </a>
+            <div class="span11">
+              <div class="row">
+                <div class="span6" id="pm-options">
+                  <div class="row">
+                    <a href="#" id="pay-with-cc" class="select-pm">
+                      <div class="span3 selection-box">
+                        <div class="row">
+                          <div class="span3">
+                            <img src="https://ddx0up2kmekjw.cloudfront.net/images/new-wrapper/visa.png" alt="Visa Logo" class="payment-method" />
+                            <img src="https://ddx0up2kmekjw.cloudfront.net/images/new-wrapper/mastercard.png" alt="Mastercard Logo" class="payment-method" />
+                          </div>
+                        </div>
+                        <div class="row">
+                          <div class="span3 bottom">
+                            <p>Visa, Mastercard</p>
+                          </div>
+                        </div>
+                      </div>
+                    </a>
 
-            <a href="#" id="pay-with-paypal" class="select-pm">
-              <div class="span3 selection-box">
-                <div class="row">
-                  <div class="span3">
-                    <img src="https://ddx0up2kmekjw.cloudfront.net/images/new-wrapper/paypal.png" alt="PayPal Logo" class="payment-method" />
-                    <img src="https://ddx0up2kmekjw.cloudfront.net/images/new-wrapper/american-express.png" alt="American Express Logo" class="payment-method" />
-                  </div>
-                </div>
-                <div class="row">
-                  <div class="span3 bottom">
-                    <p>PayPal, American Express</p>
+                    <a href="#" id="pay-with-paypal" class="select-pm">
+                      <div class="span3 selection-box">
+                        <div class="row">
+                          <div class="span3">
+                            <img src="https://ddx0up2kmekjw.cloudfront.net/images/new-wrapper/paypal.png" alt="PayPal Logo" class="payment-method" />
+                            <img src="https://ddx0up2kmekjw.cloudfront.net/images/new-wrapper/american-express.png" alt="American Express Logo" class="payment-method" />
+                          </div>
+                        </div>
+                        <div class="row">
+                          <div class="span3 bottom">
+                            <p>PayPal, American Express</p>
+                          </div>
+                        </div>
+                      </div>
+                    </a>
                   </div>
                 </div>
               </div>
-            </a>
+            </div>
           </div>
+
           <!-- Payment Details -->
           <div class="row" id="payment-box-cc">
             <form id="payment-form" action="<?= site_url('designtourney/projects/pay/'.$project->id.'/') ?>" method="post">
