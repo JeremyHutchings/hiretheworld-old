@@ -297,6 +297,39 @@ h2 { font-size: @h2FontSize; }
   }
 }
 
+.tips {
+  color: @grayDark;
+  font-size: @baseFontSize + 7px;
+
+  .handwriting {
+    font-family: "CoveredByYourGrace", Helvetica, Arial, sans-serif;
+    line-height: @baseLineHeight + 5px;
+  }
+
+  .slanted-up {
+    .rotate(-5deg);
+  }
+  .slanted-down {
+    .rotate(5deg);
+  }
+
+  .arrow-right {
+    background: url('https://ddx0up2kmekjw.cloudfront.net/images/new-wrapper/arrow-right.png') top right no-repeat;
+  }
+  .arrow-left {
+    background: url('https://ddx0up2kmekjw.cloudfront.net/images/new-wrapper/arrow-left.png') bottom left no-repeat;
+    padding-left: 40px;
+    margin-left: 0;
+  }
+  .arrow-down {
+    background: url('https://ddx0up2kmekjw.cloudfront.net/images/new-wrapper/arrow-down.png') bottom left no-repeat;
+    padding-left: 30px;
+    margin-left: 0;
+    line-height: 54px;
+  }
+
+}
+
 .small-font {
   font-size: @smallFontSize;
 }

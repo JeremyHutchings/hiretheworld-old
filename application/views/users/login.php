@@ -51,14 +51,16 @@
 
             <div class="row">
               <div class="span5 offset3">
-                <div class="bold-font well pagination-centered">
+                <p class="bold-font well pagination-centered">
                   New to HiretheWorld?
                   &nbsp;
                   <a href="<?= site_url('users/signup') ?>">Sign up for Free!</a>
-                </div>
+                </p>
               </div>
-              <div class="span3">
-                <img class="free-to-signup" src="<?= site_url('application/images/users/free-to-signup.png') ?>">
+              <div class="span3 tips visible-desktop">
+                <div class="free-to-signup handwriting arrow-left slanted-up">
+                Free to sign up!
+                </div>
               </div>
             </div>
 
