@@ -1,20 +1,22 @@
 @import "./bootstrap/variables.less";
 @import "./bootstrap/mixins.less";
 
-form
+input[type="text"], input[type="password"], textarea, select
 {
-  input[type="text"], input[type="password"]
-  {
-    padding: 8px;
-
-    border-color: @htwGray;
-    border-width: 3px;
+  padding: 12px;
+  font-size: @baseFontSize + 8;
+  line-height: @baseLineHeight + 22;
+  border-color: @htwGray;
+  border-width: 3px;
+  margin-left: -3px;
+  margin-top: -3px;
+  .border-radius(6px);
+  &[class*="span"] {
     margin-left: -3px;
-    margin-top: -3px;
-
-    -webkit-border-radius: 6px;
-    -moz-border-radius: 6px;
-    border-radius: 6px;
   }
-
+}
+select{
+  height: 51px;
+  margin-top: -2px;
+  padding: 5px;
 }

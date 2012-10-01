@@ -140,6 +140,11 @@
   }
   #pricing-packages {
     margin-bottom: 50px;
+    #selection-boxes {
+      margin-left: auto;
+      margin-right: auto;
+      float: none;
+    }
     .selection-box {
       height: 320px;
       h1 {
@@ -214,24 +219,29 @@
     margin-top: 20px;
     #credit-card-info {
       height: 372px;
-      background: url('https://ddx0up2kmekjw.cloudfront.net/images/new-wrapper/payment.jpg') no-repeat;
+      background: url('https://ddx0up2kmekjw.cloudfront.net/images/new-wrapper/cc-bg.jpg') no-repeat;
       h3 {
         color: @white;
         margin-top: 25px;
       }
       label {
-        margin-top: 30px;
+        margin-top: 5px;
         color: @white;
         font-size: @baseFontSize;
         font-weight: bold;
       }
-      #cardOwner {
-        margin-top: 20px;
+    }
+    #city, #provinceCode-input-cc, #postalCode {
+      width: 262px;
+    }
+    #countryCode-cc, #provinceCode-select-cc {
+      width: 293px;
+    }
+    #billing-info {
+      input, select {
+        margin: 10px 0;
       }
     }
-  }
-  .popover {
-    width: 300px;
   }
   @media (max-width: 767px) {
     .guarantee-badge { text-align: center; margin-top: 0; }

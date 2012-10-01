@@ -15,9 +15,6 @@ $(function() {
   //Popover for privacy checkbox
   $('#privacy-checkbox').popover();
 
-  // Popover for phone number field
-  $('input[name="phone"]').popover({trigger: 'focus'});
-
   // The session fields will save info to session on change
   $('#step-one-form').on('change', '.session', function(ev) {
     var url = '/designtourney/projects/saveToSession';
@@ -90,16 +87,28 @@ $(function() {
       ( $('#step-one-form').length && $('#step-one-form').valid() )
       ||
       ( $('#step-two-form').length && $('#step-two-form').valid() )
-      ||
-      ( $('#payment-form:visible').length && $('#payment-form').valid() )
-      ||
-      ( $('#paypal-form:visible').length && $('#paypal-form').valid() )
     ) {
         saveBrief( next_url , next_step );
-        if( $('#payment-form').length )
-          saveAddress();
     } else {
     // Scroll to the first element with error
+      $('html, body').animate({
+        scrollTop: $('.notok:first').offset().top - 70
+      }, 1000);
+    }
+  });
+
+  // Clicking on the final pay and start project
+  $('#start-new-contest').on('click', '#pay-and-start', function(ev) {
+    ev.preventDefault();
+    if
+    (
+      ( $('#paypal-form:visible').length && $('#paypal-form').valid()  )
+      ||
+      ( $('#payment-form:visible').length && $('#payment-form').valid() )
+    ) {
+        saveAddress( $('#payment-form') );
+    } else {
+      // Scroll to the first element with error
       $('html, body').animate({
         scrollTop: $('.notok:first').offset().top - 70
       }, 1000);
@@ -311,9 +320,8 @@ $(function() {
       $('#payment-box-cc').slideDown();
     }
 
-    $('.save-and-continue').show();
     $('html, body').animate({
-      scrollTop: $('#payment-methods').offset().top
+      scrollTop: $('#payment-box-cc').offset().top - 10
     }, 1000);
   });
 
@@ -466,7 +474,17 @@ function saveBrief( next_url, next_step ) {
 }
 
 // Save user's address
-function saveAddress() {
+function saveAddress(payment_form) {
   var address_data = new addressData();
-
+  var url = '/users/saveAddress/';
+  $.ajax({
+    type: 'POST',
+    url: url,
+    data: address_data,
+    success: function(data) {
+      if( data.success == true ) {
+        payment_form.submit();
+      }
+    }
+  });
 }
