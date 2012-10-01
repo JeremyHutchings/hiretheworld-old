@@ -1646,50 +1646,41 @@ class Projects extends CI_Controller {
     $this->load->view('includes/main', $data);
   }
 
-  public function extend($id, $type = null)
+  /**
+   * admin function to extend a contest by $length days
+   *
+   * @param int
+   * @param int
+   */
+  public function extend($id, $length = 1)
   {
-    $this->project->read( $id );
+    if (!($this->auth_user->loggedIn() && $this->auth_user->hasAdmin()))
+    {
+      $this->session->set_usermsg(9, 'Sorry, only administrators and Yoda can use this function.');
+      redirect();
+      return;
+    }
 
+    $this->project->read($id);
     $this->checkDeleted();
+    $this->checkType();
 
-    if( is_null($type) )
+    if ($this->project->winnersSelected())
     {
-      if( !$this->auth_user->owns($this->project) )
-      {
-        $this->session->set_usermsg(9, 'Please log in as this contest\'s employer before extending it.');
-        redirect('users/login');
-        return;
-      }
-      elseif( $this->project->extendable(project::$_EXTEND_FREE_CHAR) )
-      {
-        $this->project->length += project::$_EXTEND_FREE_LENGTH;
-        $this->project->extend_type .= project::$_EXTEND_FREE_CHAR;
-        $this->project->changeStatus(project::$_STATUS['Open']);
-
-        $this->project->save();
-        $this->session->set_usermsg(2, 'Your contest has been extended by 1 day!');
-        redirect('designtourney/projects/mine');
-        return;
-      }
-      else
-      {
-        $this->session->set_usermsg(4, 'Sorry, you are no longer eligible for a free extension.');
-        redirect('designtourney/projects/mine');
-        return;
-      }
-
+      $this->session->set_usermsg(9, 'This contest may not be extended.');
+      redirect($_SERVER['HTTP_REFERER']);
+      return;
     }
-    elseif( $type == 'paid' )
-    {
-      $this->load->library('paypal_lib');
-      if ($this->paypal_lib->validate_ipn())
-      {
-        $this->project->read( $id );
-        $this->project->extend_type .= project::$_EXTEND_PAID_CHAR;
-        $this->project->length +=project::$_EXTEND_PAID_LENGTH;
-        $this->project->save();
-      }
-    }
+
+    $length = ($length < 1) ? 1 : $length;
+
+    // don't use project->changeStatus because we don't want to trigger
+    // the side effects in that method
+    $this->project->status = Project::$_STATUS['Open'];
+    $this->project->length += $length;
+    $this->project->save();
+
+    redirect($_SERVER['HTTP_REFERER']);
   }
 
   /*
@@ -2837,7 +2828,7 @@ class Projects extends CI_Controller {
         {
           $this->load->helper('cookie');
           expire_conversion_cookie( $this->project );
-    	    return '
+          return '
             <!-- Google Code for "Purchase" Conversion Page -->
             <script type="text/javascript">
             /* <![CDATA[ */
