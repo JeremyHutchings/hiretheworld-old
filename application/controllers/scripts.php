@@ -48,6 +48,16 @@ class Scripts extends CI_Controller {
       $this->project->updateEntriesRanks();
   }
 
+  function pickWinner( $entry_id, $rank, $pass = null )
+  {
+    $this->load->model('entry');
+    $this->entry->read( $entry_id );
+    $this->entry->setWinner($rank);
+    $this->entry->project()->updateEntriesRanks();
+    $this->entry->project()->refunded = 1;
+    $this->entry->project()->complete();
+  }
+
   function generateWorkDiary($assignment_id, $entries, $pass=null)
   {
     $workdiary = $this->load->model_temp('workdiary');
