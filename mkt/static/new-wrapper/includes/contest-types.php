@@ -1,7 +1,7 @@
 <div class="row selection-boxes">
   <!-- Logo Design -->
   <a href="<?=site_url('start-a-design-contest/logo') ?>">
-    <div class="span2 selection-box logo-icon big-left">
+    <div class="span2 selection-box logo-icon">
       <div class="row">
         <div class="span2 example-icon">
           <p>Logo Design Contest</p>
@@ -91,7 +91,7 @@
 </div>
 <div class="row selection-boxes">
   <a href="<?=site_url('start-a-design-contest/book-cover') ?>">
-    <div class="span selection-box small book-cover-icon big-left text-left">Book Cover<br /><small>from $265</small></div>
+    <div class="span selection-box small book-cover-icon text-left">Book Cover<br /><small>from $265</small></div>
   </a>
   <hr class="visible-phone" />
   <a href="<?=site_url('start-a-design-contest/twitter') ?>">

@@ -3,7 +3,7 @@ $(function() {
   // Toggle the HTW sign up form on click
   $('#signup').on('click', '#signup-link', function(ev) {
     ev.preventDefault();
-    $('#signup-form').toggle();
+    $('#signup-form').slideToggle('fast');
   });
 
   // Toggle the HTW login form
@@ -14,6 +14,9 @@ $(function() {
 
   //Popover for privacy checkbox
   $('#privacy-checkbox').popover();
+
+  // Popover for phone number field
+  $('input[name="phone"]').popover({trigger: 'focus'});
 
   // The session fields will save info to session on change
   $('#step-one-form').on('change', '.session', function(ev) {
@@ -88,9 +91,13 @@ $(function() {
       ||
       ( $('#step-two-form').length && $('#step-two-form').valid() )
       ||
-      ( $('#payment-form').length && $('#payment-form').valid() )
+      ( $('#payment-form:visible').length && $('#payment-form').valid() )
+      ||
+      ( $('#paypal-form:visible').length && $('#paypal-form').valid() )
     ) {
-      saveBrief( next_url , next_step );
+        saveBrief( next_url , next_step );
+        if( $('#payment-form').length )
+          saveAddress();
     } else {
     // Scroll to the first element with error
       $('html, body').animate({
@@ -154,193 +161,206 @@ $(function() {
   $('#step-two-form').on('change', '.save-field', function(ev) {
     saveBrief();
   });
-});
 
-// Toggle file upload
-$('#more-project-details').on('change', '#upload-files', function(ev) {
-  $('#upload-file-box').toggle();
+  // Toggle file upload
+  $('#more-project-details').on('change', '#upload-files', function(ev) {
+    $('#upload-file-box').toggle();
 
-  // scroll to this section
-  if( $('#upload-file-box:visible').length ) {
-    $('html, body').animate({
-      scrollTop: $('#upload-file-box').offset().top - 50
-    }, 1000);
-  }
-});
+    // scroll to this section
+    if( $('#upload-file-box:visible').length ) {
+      $('html, body').animate({
+        scrollTop: $('#upload-file-box').offset().top - 50
+      }, 1000);
+    }
+  });
 
-// Toggle example links
-$('#more-project-details').on('change', '#example-links', function(ev) {
-  $('#example-links-box').toggle();
+  // Toggle example links
+  $('#more-project-details').on('change', '#example-links', function(ev) {
+    $('#example-links-box').toggle();
 
-  // scroll to this section
-  if( $('#example-links-box:visible').length ) {
-    $('html, body').animate({
-      scrollTop: $('#example-links-box').offset().top - 50
-    }, 1000);
-  }
-});
+    // scroll to this section
+    if( $('#example-links-box:visible').length ) {
+      $('html, body').animate({
+        scrollTop: $('#example-links-box').offset().top - 50
+      }, 1000);
+    }
+  });
 
-// Toggle additional comments
-$('#more-project-details').on('change', '#additional-comments', function(ev) {
-  $('#additional-comments-box').toggle();
+  // Toggle additional comments
+  $('#more-project-details').on('change', '#additional-comments', function(ev) {
+    $('#additional-comments-box').toggle();
 
-  // scroll to this section
-  if( $('#additional-comments-box:visible').length ) {
-    $('html, body').animate({
-      scrollTop: $('#additional-comments-box').offset().top - 50
-    }, 1000);
-  }
-});
+    // scroll to this section
+    if( $('#additional-comments-box:visible').length ) {
+      $('html, body').animate({
+        scrollTop: $('#additional-comments-box').offset().top - 50
+      }, 1000);
+    }
+  });
 
-// Toggle customer experience
-$('#more-project-details').on('change', '#customer-experience', function(ev) {
-  $('#customer-experience-box').toggle();
+  // Toggle customer experience
+  $('#more-project-details').on('change', '#customer-experience', function(ev) {
+    $('#customer-experience-box').toggle();
 
-  // scroll to this section
-  if( $('#customer-experience-box:visible').length ) {
-    $('html, body').animate({
-      scrollTop: $('#customer-experience-box').offset().top - 50
-    }, 1000);
-  }
-});
+    // scroll to this section
+    if( $('#customer-experience-box:visible').length ) {
+      $('html, body').animate({
+        scrollTop: $('#customer-experience-box').offset().top - 50
+      }, 1000);
+    }
+  });
 
-// Toggle must haves
-$('#more-project-details').on('change', '#must-haves', function(ev) {
-  $('#must-haves-box').toggle();
+  // Toggle must haves
+  $('#more-project-details').on('change', '#must-haves', function(ev) {
+    $('#must-haves-box').toggle();
 
-  // scroll to this section
-  if( $('#must-haves-box:visible').length ) {
-    $('html, body').animate({
-      scrollTop: $('#must-haves-box').offset().top - 70
-    }, 1000);
-  }
-})
+    // scroll to this section
+    if( $('#must-haves-box:visible').length ) {
+      $('html, body').animate({
+        scrollTop: $('#must-haves-box').offset().top - 70
+      }, 1000);
+    }
+  })
 
-// Toggle logo styles
-$('#more-project-details').on('change', '#logo-styles', function(ev) {
-  $('#logo-style-box').toggle();
+  // Toggle logo styles
+  $('#more-project-details').on('change', '#logo-styles', function(ev) {
+    $('#logo-style-box').toggle();
 
-  // scroll to this section
-  if( $('#logo-style-box:visible').length ) {
-    $('html, body').animate({
-      scrollTop: $('#logo-style-box').offset().top - 70
-    }, 1000);
-  }
-});
+    // scroll to this section
+    if( $('#logo-style-box:visible').length ) {
+      $('html, body').animate({
+        scrollTop: $('#logo-style-box').offset().top - 70
+      }, 1000);
+    }
+  });
 
-// Package Selection
-$('#pricing-packages').on('click', '.select-package', function(ev) {
-  ev.preventDefault();
-  var package_type = $(this).data('package-type');
-  var price = $(this).data('price');
-  var budget_type_id = $(this).data('budget-type-id');
-  $('input[name="budget_type_id"][type="hidden"]').val( budget_type_id );
-  $('.package-type').text(package_type + ' ( ' + price + ' )').parent('h4').slideDown();
-  $('#pricing-packages').slideUp();
-  $('#payment-methods').slideDown();
-  saveBrief();
-});
-
-//Editing the currently selected package
-$('#project-summary').on('click', '#edit-package', function(ev) {
-  ev.preventDefault();
-  $('#pricing-packages').slideDown();
-  $('.package-type').parent('h4').slideUp();
-});
-
-//Editing the contest name
-$('#project-summary').on('click', '#edit-name', function(ev) {
-  ev.preventDefault();
-  $('#name').parent().show();
-  $('#project-name').hide();
-  $('#edit-name').hide();
-});
-
-// Saving the project name
-$('#project-summary').on('click', '#save-name', function(ev) {
-  ev.preventDefault();
-  if( $('#name').valid() ) {
+  // Package Selection
+  $('#pricing-packages').on('click', '.select-package', function(ev) {
+    ev.preventDefault();
+    var package_type = $(this).data('package-type');
+    var price = $(this).data('price');
+    var budget_type_id = $(this).data('budget-type-id');
+    $('input[name="budget_type_id"][type="hidden"]').val( budget_type_id );
+    $('.package-type').text(package_type + ' ( ' + price + ' )').parent('h4').slideDown();
+    $('#pricing-packages').slideUp();
+    $('#payment-methods').slideDown();
     saveBrief();
-    $('#project-name').text( $('#name').val() ).show();
-    $('#name').parent().hide();
-    $('#edit-name').show();
-  }
-});
+  });
 
-// On blur, save the name
-$('#project-summary #name').on('blur', function(ev) {
-  $('#save-name').click();
-});
+  //Editing the currently selected package
+  $('#project-summary').on('click', '#edit-package', function(ev) {
+    ev.preventDefault();
+    $('#pricing-packages').slideDown();
+    $('.package-type').parent('h4').slideUp();
+  });
 
-//Editing privacy
-$('#project-summary').on('click', '#edit-privacy', function(ev) {
-  ev.preventDefault();
-  var url = '/designtourney/projects/togglePrivacy/';
-  var privacy_link = $(this);
-  $.getJSON(
-    url,
-    { project_id : $('input[name="project_id"][type="hidden"]').val() },
-    function(data) {
-      if( data.success == true ) {
-        $('#privacy-text').text( data.msg );
-        var current_text = privacy_link.text();
-        privacy_link.text(privacy_link.data('alternate-text')).data('alternate-text', current_text);
-      }
+  //Editing the contest name
+  $('#project-summary').on('click', '#edit-name', function(ev) {
+    ev.preventDefault();
+    $('#name').parent().show();
+    $('#project-name').hide();
+    $('#edit-name').hide();
+  });
+
+  // Saving the project name
+  $('#project-summary').on('click', '#save-name', function(ev) {
+    ev.preventDefault();
+    if( $('#name').valid() ) {
+      saveBrief();
+      $('#project-name').text( $('#name').val() ).show();
+      $('#name').parent().hide();
+      $('#edit-name').show();
     }
-  );
-});
+  });
 
-// Selecting a payment method
-$('#payment-methods').on('click', '.select-pm', function(ev) {
-  ev.preventDefault();
-  $('#payment-methods .selection-box.highlight').removeClass('highlight');
-  $(this).children('.selection-box:first').addClass('highlight').css('opacity', 1);
+  // On blur, save the name
+  $('#project-summary #name').on('blur', function(ev) {
+    $('#save-name').click();
+  });
 
-  $('#payment-methods .selection-box:not(.highlight)').css('opacity', 0.5);
-  if( $(this).attr('id') == 'pay-with-paypal' ) {
-    $('#payment-box-cc').slideUp();
-    $('#payment-box-paypal').slideDown();
-  } else {
-    $('#payment-box-paypal').slideUp();
-    $('#payment-box-cc').slideDown();
-  }
-
-  $('.save-and-continue').show();
-  $('html, body').animate({
-    scrollTop: $('#payment-methods').offset().top
-  }, 1000);
-});
-
-// Getting provinces when country changes
-$('#payment-box-cc, #payment-box-paypal').on('change', 'select[name="countryCode"]', function(ev) {
-  var url = '/ajax/provinces/'+$(this).val()+'/';
-
-  // Make both paypal and credit card countries have the same value
-  $('select[name="countryCode"]').val( $(this).val() );
-
-  // Check to see if there are provinces
-  // and put them in the dropdowns, if there are
-  $.getJSON (
-    url,
-    function(data) {
-
-      var select = $('select[name="provinceCode-select"]');
-      // Remove all older options
-      select.html('<option value="">Province/State</option>');
-
-      if( data.length ) {
-        for( var i = 0; i < data.length; i++ ) {
-          select.append( $('<option value="'+data[i].code+'">'+data[i].name+'</option>') );
+  //Editing privacy
+  $('#project-summary').on('click', '#edit-privacy', function(ev) {
+    ev.preventDefault();
+    var url = '/designtourney/projects/togglePrivacy/';
+    var privacy_link = $(this);
+    $.getJSON(
+      url,
+      { project_id : $('input[name="project_id"][type="hidden"]').val() },
+      function(data) {
+        if( data.success == true ) {
+          $('#privacy-text').text( data.msg );
+          var current_text = privacy_link.text();
+          privacy_link.text(privacy_link.data('alternate-text')).data('alternate-text', current_text);
         }
-        select.show();
-        $('input[name="provinceCode-input"]').hide();
       }
-      else {
-        select.hide();
-        $('input[name="provinceCode-input"]').show();
-      }
+    );
+  });
+
+  // Selecting a payment method
+  $('#payment-methods').on('click', '.select-pm', function(ev) {
+    ev.preventDefault();
+    $('#payment-methods .selection-box.highlight').removeClass('highlight');
+    $(this).children('.selection-box:first').addClass('highlight').css('opacity', 1);
+
+    $('#payment-methods .selection-box:not(.highlight)').css('opacity', 0.5);
+    if( $(this).attr('id') == 'pay-with-paypal' ) {
+      $('#payment-box-cc').slideUp();
+      $('#payment-box-paypal').slideDown();
+    } else {
+      $('#payment-box-paypal').slideUp();
+      $('#payment-box-cc').slideDown();
     }
-  );
+
+    $('.save-and-continue').show();
+    $('html, body').animate({
+      scrollTop: $('#payment-methods').offset().top
+    }, 1000);
+  });
+
+  // Getting provinces when country changes
+  $('#payment-box-cc, #payment-box-paypal').on('change', 'select[name="countryCode"]', function(ev) {
+    var url = '/ajax/provinces/'+$(this).val()+'/';
+
+    // Make both paypal and credit card countries have the same value
+    $('select[name="countryCode"]').val( $(this).val() );
+
+    // Check to see if there are provinces
+    // and put them in the dropdowns, if there are
+    $.getJSON (
+      url,
+      function(data) {
+
+        var select = $('select[name="provinceCode-select"]');
+        // Remove all older options
+        select.html('<option value="">Province/State</option>');
+
+        if( data.length ) {
+          for( var i = 0; i < data.length; i++ ) {
+            select.append( $('<option value="'+data[i].code+'">'+data[i].name+'</option>') );
+          }
+          select.show();
+          $('input[name="provinceCode-input"]').hide();
+        }
+        else {
+          select.hide();
+          $('input[name="provinceCode-input"]').show();
+
+          // Required for beanstream for non US or CA cards
+          $('input[name="provinceCode"][type="hidden"]').val( '--' );
+          saveBrief();
+        }
+      }
+    );
+  });
+
+  // If the province dropdown changes, stick the value in a hidden input
+  $('#payment-box-cc, #payment-box-paypal').on('change', 'select[name="provinceCode-select"]', function(ev) {
+
+    // Make both paypal and credit card coutnries the same
+    $('select[name="provinceCode-select"]').val( $(this).val() );
+    $('input[name="provinceCode"][type="hidden"]').val( $(this).val() );
+    saveBrief();
+  });
 });
 
 // Collect project data from the form
@@ -381,6 +401,9 @@ function projectData()
     obj.budget_type_id = $('input[name="budget_type_id"][type="hidden"]').val();
   }
 
+  if( $('input[name="provinceCode"][type="hidden"]').length ) {
+    obj.provinceCode = $('input[name="provinceCode"][type="hidden"]').val();
+  }
   if( $('input[type="checkbox"][data-for="style_id[]"]:checked').length ) {
     $('input[name="style_id[]"]:checked').each( function(index, element) {
       checked_styles.push($(element).val());
@@ -399,7 +422,24 @@ function projectData()
   });
 }
 
-// Save save
+// Grab user address data
+function addressData() {
+  var obj = this;
+
+  obj.street = $('input[name="address1"]').val() + ' ' +$('input[name="address2"]').val();
+  obj.city = $('input[name="city"]').val();
+
+  if( $('select[name="provinceCode-select"]:visible').length )
+    obj.state = $('select[name="provinceCode-select"]').val();
+  else
+    obj.state = $('input[name="provinceCode-input"]').val();
+
+  obj.zip_code = $('input[name="postalCode"]').val();
+  obj.country_code = $('input[name="countryCode"]:visible').val();
+  obj.phone_number = $('input[name="phone"]').val();
+}
+
+// Save project data
 function saveBrief( next_url, next_step ) {
   var url = '/designtourney/projects/saveNewBrief/';
   var project_data = new projectData();
@@ -423,4 +463,10 @@ function saveBrief( next_url, next_step ) {
     },
     dataType: 'json'
   });
+}
+
+// Save user's address
+function saveAddress() {
+  var address_data = new addressData();
+
 }

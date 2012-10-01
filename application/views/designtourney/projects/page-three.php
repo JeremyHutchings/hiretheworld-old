@@ -95,7 +95,7 @@
             </div>
             <? $basic = $project->budgetType( 'budget' ); ?>
             <a href="#" id="basic-package" data-package-type="Basic" data-price="<?= money( $project->minimumPrize() * $basic->prize_multiplier + $basic->fee, true ) ?>" data-budget-type-id="<?= $basic->id ?>" class="select-package">
-              <div class="span3 selection-box big-left">
+              <div class="span3 selection-box">
                 <div class="row">
                   <div class="span3">
                     <h1>Basic</h1>
@@ -167,38 +167,47 @@
             <div class="span11">
               <h3>Select your Payment Method</h3>
             </div>
-            <a href="#" id="pay-with-cc" class="select-pm">
-              <div class="span3 selection-box big-left">
-                <div class="row">
-                  <div class="span3">
-                    <img src="https://ddx0up2kmekjw.cloudfront.net/images/new-wrapper/visa.png" alt="Visa Logo" class="payment-method" />
-                    <img src="https://ddx0up2kmekjw.cloudfront.net/images/new-wrapper/mastercard.png" alt="Mastercard Logo" class="payment-method" />
-                  </div>
-                </div>
-                <div class="row">
-                  <div class="span3 bottom">
-                    <p>Visa, Mastercard</p>
-                  </div>
-                </div>
-              </div>
-            </a>
+            <div class="span11">
+              <div class="row">
+                <div class="span6" id="pm-options">
+                  <div class="row">
+                    <a href="#" id="pay-with-cc" class="select-pm">
+                      <div class="span3 selection-box">
+                        <div class="row">
+                          <div class="span3">
+                            <img src="https://ddx0up2kmekjw.cloudfront.net/images/new-wrapper/visa.png" alt="Visa Logo" class="payment-method" />
+                            <img src="https://ddx0up2kmekjw.cloudfront.net/images/new-wrapper/mastercard.png" alt="Mastercard Logo" class="payment-method" />
+                          </div>
+                        </div>
+                        <div class="row">
+                          <div class="span3 bottom">
+                            <p>Visa, Mastercard</p>
+                          </div>
+                        </div>
+                      </div>
+                    </a>
 
-            <a href="#" id="pay-with-paypal" class="select-pm">
-              <div class="span3 selection-box">
-                <div class="row">
-                  <div class="span3">
-                    <img src="https://ddx0up2kmekjw.cloudfront.net/images/new-wrapper/paypal.png" alt="PayPal Logo" class="payment-method" />
-                    <img src="https://ddx0up2kmekjw.cloudfront.net/images/new-wrapper/american-express.png" alt="American Express Logo" class="payment-method" />
-                  </div>
-                </div>
-                <div class="row">
-                  <div class="span3 bottom">
-                    <p>PayPal, American Express</p>
+                    <a href="#" id="pay-with-paypal" class="select-pm">
+                      <div class="span3 selection-box">
+                        <div class="row">
+                          <div class="span3">
+                            <img src="https://ddx0up2kmekjw.cloudfront.net/images/new-wrapper/paypal.png" alt="PayPal Logo" class="payment-method" />
+                            <img src="https://ddx0up2kmekjw.cloudfront.net/images/new-wrapper/american-express.png" alt="American Express Logo" class="payment-method" />
+                          </div>
+                        </div>
+                        <div class="row">
+                          <div class="span3 bottom">
+                            <p>PayPal, American Express</p>
+                          </div>
+                        </div>
+                      </div>
+                    </a>
                   </div>
                 </div>
               </div>
-            </a>
+            </div>
           </div>
+
           <!-- Payment Details -->
           <div class="row" id="payment-box-cc">
             <form id="payment-form" action="<?= site_url('designtourney/projects/pay/'.$project->id.'/') ?>" method="post">
@@ -226,20 +235,21 @@
                     <?= form_input( array('name'=>'address2', 'id'=>'address2', 'class'=>'input-xxlarge', 'placeholder'=>'Address (Optional)', 'maxlength'=>30) ) ?>
                     <?= form_input( array('name'=>'city', 'id'=>'city', 'class'=>'input-large required', 'placeholder'=>'City', 'value'=>$this->auth_user->address()->city) ) ?>
                     <?= form_dropdown( 'countryCode', $countries, $this->auth_user->address()->country_id, 'id="countryCode-cc" class="required"' ) ?>
-                    <?= form_dropdown( 'provinceCode-select', array(), null, 'id="provinceCode-select-cc" class="hide provinceCode"' ) ?>
+                    <?= form_dropdown( 'provinceCode-select', array(), null, 'id="provinceCode-select-cc" class="hide provinceCode required"' ) ?>
                     <?= form_input( array('name'=>'provinceCode-input', 'id'=>'provinceCode-input-cc', 'class'=>'input-large provinceCode', 'placeholder'=>'Province/State') ) ?>
                     <?= form_input( array('name'=>'postalCode', 'id'=>'postalCode', 'class'=>'input-large required', 'value'=>$this->auth_user->address()->zip_code, 'placeholder'=>'Postal/Zip Code') ) ?>
-                    <?= form_input( array('name'=>'phone', 'id'=>'phone', 'value'=>$this->auth_user->address()->phone_number, 'class'=>'required input-xxlarge', 'placeholder'=>'Phone Number', 'accept'=>"[0-9 -]+") ) ?>
+                    <?= form_input( array('name'=>'phone', 'id'=>'phone', 'value'=>$this->auth_user->address()->phone_number, 'class'=>'required input-xxlarge', 'placeholder'=>'Phone Number', 'accept'=>"[0-9 -]+", 'data-content'=>'Phone number must be in this format:<br />Country Code - Area Code - Number') ) ?>
                   </div>
                 </div>
               </div>
+              <?= form_hidden('provinceCode', '--') ?>
             </form>
           </div>
 
           <div class="row hide" id="payment-box-paypal">
             <form id="paypal-form" class="span5 offset2">
               <?= form_dropdown( 'countryCode', $countries, $this->auth_user->address()->country_id, 'id="countryCode-paypal" class="required"' ) ?>
-              <?= form_dropdown( 'provinceCode-select', array(), null, 'id="provinceCode-select-paypal" class="hide provinceCode"' ) ?>
+              <?= form_dropdown( 'provinceCode-select', array(), null, 'id="provinceCode-select-paypal" class="hide provinceCode required"' ) ?>
               <?= form_input( array('name'=>'provinceCode-input', 'id'=>'provinceCode-input-paypal', 'class'=>'input-large provinceCode', 'placeholder'=>'Province/State') ) ?>
             </form>
           </div>

@@ -3186,4 +3186,27 @@ class Users extends CI_Controller {
     view_json_response($ret);
   }
 
+  /**
+  * Save user's address
+  */
+  public function saveAddress()
+  {
+    $address = $this->auth_user->address();
+    $address->populate( $this->input->post() );
+    $this->load->model('country');
+
+    // If we have a country_code instead of a coutnry_id
+    if( $this->input->post('country_id') )
+    {
+      $this->country->read( array('code'=>$this->input->post('country_code')) );
+      $address->country_id = $this->country_id;
+    }
+
+    // Only save if there is a country
+    if( is_numeric($address->country_id) )
+    {
+      $address->save();
+    }
+  }
+
 }

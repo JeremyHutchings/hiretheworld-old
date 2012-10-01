@@ -3,6 +3,10 @@
   .guarantee-badge {
     margin-top: -30px;
   }
+  .selection-boxes {
+    margin-left: auto;
+    margin-right: auto;
+  }
   #privacy-checkbox {
     width: 350px;
   }
@@ -34,15 +38,6 @@
     .return {
       font-weight: bold;
       margin-bottom: 30px;
-    }
-    #brief-data {
-      padding-left: 50px;
-      padding-right: 50px;
-    }
-    .well {
-      .big-left {
-        margin-left: 70px;
-      }
     }
   }
   .tips {
@@ -147,9 +142,6 @@
     margin-bottom: 50px;
     .selection-box {
       height: 320px;
-      &.big-left {
-        margin-left: 120px;
-      }
       h1 {
         font-size: @baseFontSize + 35;
         margin-top: 20px;
@@ -196,8 +188,10 @@
     }
   }
   #payment-methods {
-    .selection-box.big-left {
-      margin-left: 265px;
+    #pm-options {
+      margin-left: auto;
+      margin-right: auto;
+      float: none;
     }
     .payment-method {
       margin-top: 50px;
@@ -210,6 +204,10 @@
       p{
         font-size: @baseFontSize + 5;
       }
+    }
+    .select-pm {
+      margin-left: auto;
+      margin-right: auto;
     }
   }
   #payment-box-cc {
@@ -231,6 +229,9 @@
         margin-top: 20px;
       }
     }
+  }
+  .popover {
+    width: 300px;
   }
   @media (max-width: 767px) {
     .guarantee-badge { text-align: center; margin-top: 0; }
