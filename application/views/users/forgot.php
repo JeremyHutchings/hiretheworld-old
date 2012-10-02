@@ -29,7 +29,7 @@
 
             <div class="row">
               <div class="span5 offset3">
-                <button type="submit" class="btn btn-primary btn-large pull-right">Submit</button>
+                <button type="submit" class="btn btn-primary btn-large">Submit</button>
               </div>
             </div>
 
