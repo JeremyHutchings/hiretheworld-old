@@ -98,13 +98,13 @@ $(function() {
   });
 
   // Clicking on the final pay and start project
-  $('#start-new-contest').on('click', '#pay-and-start', function(ev) {
+  $('#start-new-contest').on('click', '#pay-and-start, #continue-to-paypal', function(ev) {
     ev.preventDefault();
     if
     (
-      ( $('#paypal-form:visible').length && $('#paypal-form').valid()  )
+      ( $('#payment-form-paypal:visible').length && $('#payment-form-paypal').valid()  )
       ||
-      ( $('#payment-form:visible').length && $('#payment-form').valid() )
+      ( $('#payment-form-cc:visible').length && $('#payment-form-cc').valid() )
     ) {
         saveAddress( $('#payment-form') );
     } else {
@@ -300,6 +300,7 @@ $(function() {
           $('#privacy-text').text( data.msg );
           var current_text = privacy_link.text();
           privacy_link.text(privacy_link.data('alternate-text')).data('alternate-text', current_text);
+          saveBrief();
         }
       }
     );
@@ -313,11 +314,13 @@ $(function() {
 
     $('#payment-methods .selection-box:not(.highlight)').css('opacity', 0.5);
     if( $(this).attr('id') == 'pay-with-paypal' ) {
-      $('#payment-box-cc').slideUp();
-      $('#payment-box-paypal').slideDown();
+      $('#payment-form-cc').slideUp();
+      $('#payment-form-paypal').slideDown();
+      $('#price-information').css('margin-top', '50px');
     } else {
-      $('#payment-box-paypal').slideUp();
-      $('#payment-box-cc').slideDown();
+      $('#payment-form-paypal').slideUp();
+      $('#payment-form-cc').slideDown();
+      $('#price-information').css('margin-top', '');
     }
 
     $('html, body').animate({
@@ -334,31 +337,33 @@ $(function() {
 
     // Check to see if there are provinces
     // and put them in the dropdowns, if there are
-    $.getJSON (
-      url,
-      function(data) {
+    if( $(this).val() != '' ) {
+      $.getJSON (
+        url,
+        function(data) {
 
-        var select = $('select[name="provinceCode-select"]');
-        // Remove all older options
-        select.html('<option value="">Province/State</option>');
+          var select = $('select[name="provinceCode-select"]');
+          // Remove all older options
+          select.html('<option value="">Province/State</option>');
 
-        if( data.length ) {
-          for( var i = 0; i < data.length; i++ ) {
-            select.append( $('<option value="'+data[i].code+'">'+data[i].name+'</option>') );
+          if( data.length ) {
+            for( var i = 0; i < data.length; i++ ) {
+              select.append( $('<option value="'+data[i].code+'">'+data[i].name+'</option>') );
+            }
+            select.show();
+            $('input[name="provinceCode-input"]').hide();
           }
-          select.show();
-          $('input[name="provinceCode-input"]').hide();
-        }
-        else {
-          select.hide();
-          $('input[name="provinceCode-input"]').show();
+          else {
+            select.hide();
+            $('input[name="provinceCode-input"]').show();
 
-          // Required for beanstream for non US or CA cards
-          $('input[name="provinceCode"][type="hidden"]').val( '--' );
-          saveBrief();
+            // Required for beanstream for non US or CA cards
+            $('input[name="provinceCode"][type="hidden"]').val( '--' );
+            saveBrief();
+          }
         }
-      }
-    );
+      );
+    }
   });
 
   // If the province dropdown changes, stick the value in a hidden input
@@ -368,6 +373,24 @@ $(function() {
     $('select[name="provinceCode-select"]').val( $(this).val() );
     $('input[name="provinceCode"][type="hidden"]').val( $(this).val() );
     saveBrief();
+  });
+
+  // Adding a promo code
+  $('#price-information').on('click', '#promo-link', function(ev) {
+    ev.preventDefault();
+    $(this).hide();
+    $('#promo-box').show();
+  });
+
+  // Save project and promo on blur
+  $('#price-information').on('blur', '#promo-code', function(ev) {
+    $('#promo-box').hide();
+    $('#promo-link').show();
+    saveBrief();
+  });
+
+  $('#price-information').on('click', '#save-promo', function(ev) {
+    ev.preventDefault();
   });
 });
 
@@ -421,6 +444,10 @@ function projectData()
       this.style_id = checked_styles;
   }
 
+  if( $('#promo-code:visible').length ) {
+    obj.promo_code = $('#promo-code').val();
+  }
+
   $('input[name^="question_"], textarea[name^="question_"]').each( function(index, element) {
     var name = $(element).attr('name');
 
@@ -465,6 +492,8 @@ function saveBrief( next_url, next_step ) {
          window.location.href = next_url;
         }
       }
+      else
+        updateDisplay( data );
     },
     error: function(data) {
       $('#working-modal').modal('hide');
@@ -487,4 +516,32 @@ function saveAddress(payment_form) {
       }
     }
   });
+}
+
+// Update the display after each save
+function updateDisplay( data ) {
+  if( $('#total-amount').length && typeof data.total != 'undefined') {
+    $('#total-amount').text( data.total );
+  }
+  if( $('#package-amount').length && typeof data.subtotal != 'undefined') {
+    $('#package-amount').text( data.package_type + ' package: ' + data.subtotal );
+  }
+  if( $('#discount-amount').length && typeof data.discount != 'undefined') {
+    $('#discount-amount').text( 'Discount: ' + data.discount );
+  }
+  else {
+    $('#discount-amount').text('');
+  }
+  if( $('#tax-amount').length && typeof data.tax != 'undefined') {
+    $('#tax-amount').text( 'Tax: ' + data.tax );
+  }
+  else {
+    $('#tax-amount').text('');
+  }
+  if( $('#privacy-amount').length && typeof data.privacy != 'undefined') {
+    $('#privacy-amount').text( 'Privacy option: ' + data.privacy );
+  }
+  else {
+    $('#privacy-amount').text('');
+  }
 }
