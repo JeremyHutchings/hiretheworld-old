@@ -361,6 +361,11 @@ $(function() {
             $('input[name="provinceCode"][type="hidden"]').val( '--' );
             saveBrief();
           }
+
+          // Auto fill the province and the city
+          $('#provinceCode-select-cc').autoFill( { type: 'province', callChange : true } );
+          $('#provinceCode-input-cc').autoFill( { type: 'province', callChange : true } );
+          $('#city').autoFill( { type: 'city', callChange : true } );
         }
       );
     }
@@ -392,6 +397,12 @@ $(function() {
   $('#price-information').on('click', '#save-promo', function(ev) {
     ev.preventDefault();
   });
+
+  // Auto fill the country and province
+  // using the ip address
+  if( $('#countryCode-cc').length ) {
+    $('#countryCode-cc').autoFill({callChange: true});
+  }
 });
 
 // Collect project data from the form
