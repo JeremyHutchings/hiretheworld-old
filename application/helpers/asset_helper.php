@@ -788,7 +788,8 @@ function get_assets($path)
       $assets['scripts'] = array('users/login.js');
       break;
     case 'users/forgot':
-      $assets['style_sheets'] = array();
+      $assets['style_version'] = 2;
+      $assets['style_sheets'] = array('htw-forms.less', 'home/login-registration.less');
       $assets['scripts'] = array('users/forgot.js');
       break;
     case 'users/expectations-page':
