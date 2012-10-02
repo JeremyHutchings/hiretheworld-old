@@ -262,7 +262,7 @@
                         Privacy option: <?= money( $project->feature('nda', true)->price, true ) ?>
                       <? endif ?>
                     </h5>
-                    <h5 id="discount">
+                    <h5 id="discount-amount">
                       <? if( $project->hasPromoCode() ): ?>
                         Discount: <?= money( $project->adjustment() ) ?>
                       <? endif ?>
