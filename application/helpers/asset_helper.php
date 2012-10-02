@@ -21,6 +21,7 @@
  *     - HTW/inputs.css
  *     - HTW/message-counter.css
  *     - HTW/social-widgets.cs
+ *     - HTW/notification-messages.css
  *
  *   - Javascript
  *     - jquery/jquery.validate.js

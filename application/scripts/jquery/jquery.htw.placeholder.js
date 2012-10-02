@@ -227,8 +227,3 @@ HTW Modified to support HTML inside placeholders:
   }
 
 }(jQuery));
-
-// activate placeholders
-$(function() {
-  $('input[placeholder], textarea[placeholder]').placeholder();
-});

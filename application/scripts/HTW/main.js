@@ -199,6 +199,7 @@ function displayFallr() {
 }
 
 function displayNotificationMessage() {
+  var style_version = parseInt($('#style-version').text());
   var global_message_container = $('#global-message');
   if (global_message_container.length === 1) {
     var notification_message_container = $('#notification-message-container');
@@ -239,7 +240,16 @@ function displayNotificationMessage() {
         }
       }
 
-      content_container.prepend('<div id="notification-messages" class="span-24"></div>');
+      switch (style_version)
+      {
+        case 2 :
+          content_container.prepend('<div class="row"><div id="notification-messages" class="span12"></div></div>');
+          break;
+        default :
+          content_container.prepend('<div id="notification-messages" class="span-24"></div>');
+          break;
+      }
+
       notification_message_container = $('#notification-messages');
     }
 
@@ -253,6 +263,7 @@ function displayNotificationMessage() {
       var notification_message_x = $('<a href="#" class="notification-message-x">X</a>');
       notification_message_x.click(function() {
         $(this).parent().css('display', 'none');
+        $(window).resize();
         return false;
       });
       notification_message_div.prepend(notification_message_x);
@@ -342,6 +353,12 @@ function replaceDummyButtons()
   }
 }
 
+// activate placeholders
+function activatePlaceholders()
+{
+  $('input[placeholder], textarea[placeholder]').placeholder();
+}
+
 /**
  * This function makes sure that the field in question contains only
  * numeric data, and if it doesn't, erases all non-numeric characters.
@@ -379,6 +396,7 @@ $(function() {
   displayFallr();
   closeWindow( 'fb_login|li_import|social_connect' );
   replaceDummyButtons();
+  activatePlaceholders();
 
   $('a#confirm-email').live('click', function(ev) {
     ev.preventDefault();

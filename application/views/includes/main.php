@@ -75,10 +75,18 @@
     <? if( empty($blank) ): ?>
 <!-- Header Starts -->
       <?
-        if( (!isset($assets['style_version']) || $assets['style_version'] == 1) )
+        if ((!isset($assets['style_version']) || $assets['style_version'] == 1))
+        {
+          $style_version = 1;
           $this->load->view('includes/top');
-        elseif( $assets['style_version'] == 2 )
+        }
+        elseif ($assets['style_version'] == 2)
+        {
+          $style_version = 2;
           $this->load->view('includes/top-v2');
+        }
+
+        echo '<div class="hidden" id="style-version">' . $style_version . '</div>';
       ?>
 <!-- Header Ends -->
 
@@ -110,6 +118,7 @@
           echo "</div>";
         }
       }
+
       // stack of notification messages
       $notification_messages = array();
 
