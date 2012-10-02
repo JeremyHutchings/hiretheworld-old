@@ -32,6 +32,7 @@
  *     - jquery/jquery.autoresize.js
  *     - jquery/json2.js
  *     - jquery/viewport.js
+ *     - jquery/jquery.htw.placeholder.js
  *     - HTW/login-dropdown.js
  *     - HTW/main.js
  *     - HTW/navbar.js

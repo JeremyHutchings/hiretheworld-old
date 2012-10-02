@@ -30,13 +30,13 @@
 
             <div class="row">
               <div class="span5 offset3">
-                <?= form_input('user_name', set_value('user_name'),'class="span5 required" placeholder="Email *"') ?>
+                <?= form_input('user_name', set_value('user_name'),'class="span5 required" placeholder="Email"') ?>
               </div>
             </div>
 
             <div class="row">
               <div class="span5 offset3">
-                <?= form_password('password','','class="span5 required" placeholder="Password *"') ?>
+                <?= form_password('password','','class="span5 required" placeholder="Password"') ?>
               </div>
             </div>
 

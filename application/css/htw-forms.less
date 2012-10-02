@@ -1,6 +1,13 @@
 @import "./bootstrap/variables.less";
 @import "./bootstrap/mixins.less";
 
+/* red star for required fields */
+label.placeholder .required-star
+{
+  color: red;
+  padding-left: 8px;
+}
+
 input[type="text"], input[type="password"], textarea, select
 {
   padding: 12px;
@@ -15,7 +22,9 @@ input[type="text"], input[type="password"], textarea, select
     margin-left: -3px;
   }
 }
-select{
+
+select
+{
   height: 51px;
   margin-top: -2px;
   padding: 5px;
