@@ -530,7 +530,7 @@ class Project extends BaseProject
     {
       $num_project_styles = count( $this->styles() );
       $num_styles = $ci->db->count_all('dt_styles');
-      $this->_custom_vars[$index] = ( $num_project_styles > 0 and $num_project_styles < $num_styles );
+      $this->_custom_vars[$index] = ( $num_project_styles > 0 && $num_project_styles < $num_styles );
     }
     return $this->_custom_vars[$index];
   }

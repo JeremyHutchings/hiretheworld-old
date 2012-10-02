@@ -54,7 +54,7 @@ $(function() {
   });
 
   // Set up chose for industries
-  $('#industries').chosen({add_new_options: true, required: true});
+  $('#industries').chosen({add_new_options: true, required: true, default_text: ''});
 
   // Set up sliders
   $('.value-slider').each( function(){
@@ -106,7 +106,7 @@ $(function() {
       ||
       ( $('#payment-form-cc:visible').length && $('#payment-form-cc').valid() )
     ) {
-        saveAddress( $('#payment-form') );
+        saveAddress( $('#payment-form-cc') );
     } else {
       // Scroll to the first element with error
       $('html, body').animate({
@@ -316,11 +316,11 @@ $(function() {
     if( $(this).attr('id') == 'pay-with-paypal' ) {
       $('#payment-form-cc').slideUp();
       $('#payment-form-paypal').slideDown();
-      $('#price-information').css('margin-top', '50px');
+      $('#price-information').css('margin-top', '50px').show();
     } else {
       $('#payment-form-paypal').slideUp();
       $('#payment-form-cc').slideDown();
-      $('#price-information').css('margin-top', '');
+      $('#price-information').css('margin-top', '').show();
     }
 
     $('html, body').animate({
@@ -446,14 +446,12 @@ function projectData()
   if( $('input[name="provinceCode"][type="hidden"]').length ) {
     obj.provinceCode = $('input[name="provinceCode"][type="hidden"]').val();
   }
-  if( $('input[type="checkbox"][data-for="style_id[]"]:checked').length ) {
-    $('input[name="style_id[]"]:checked').each( function(index, element) {
-      checked_styles.push($(element).val());
-    });
+  $('input[name="style_id[]"]:checked').each( function(index, element) {
+    checked_styles.push($(element).val());
+  });
 
-    if( checked_styles.length )
-      this.style_id = checked_styles;
-  }
+  if( checked_styles.length )
+    this.style_id = checked_styles;
 
   if( $('#promo-code:visible').length ) {
     obj.promo_code = $('#promo-code').val();
@@ -481,7 +479,7 @@ function addressData() {
     obj.state = $('input[name="provinceCode-input"]').val();
 
   obj.zip_code = $('input[name="postalCode"]').val();
-  obj.country_code = $('input[name="countryCode"]:visible').val();
+  obj.country_code = $('select[name="countryCode"]:visible').val();
   obj.phone_number = $('input[name="phone"]').val();
 }
 
@@ -525,7 +523,8 @@ function saveAddress(payment_form) {
       if( data.success == true ) {
         payment_form.submit();
       }
-    }
+    },
+    dataType: 'json'
   });
 }
 
