@@ -316,9 +316,11 @@ $(function() {
     if( $(this).attr('id') == 'pay-with-paypal' ) {
       $('#payment-form-cc').slideUp();
       $('#payment-form-paypal').slideDown();
+      $('#price-information').css('margin-top', '50px');
     } else {
       $('#payment-form-paypal').slideUp();
       $('#payment-form-cc').slideDown();
+      $('#price-information').css('margin-top', '');
     }
 
     $('html, body').animate({

@@ -215,89 +215,99 @@
           </div>
 
           <!-- Payment Details -->
-          <form id="payment-form-cc" action="<?= site_url('designtourney/projects/pay/'.$project->id.'/') ?>" method="post" class="">
-            <div class="row" id="payment-box-cc">
-              <div class="span6" id="credit-card-info">
-                <h3 class="span6">Payment Details</h3>
-                <div class="span5">
-                  <?= form_input( array('name'=>'cardOwner', 'id'=>'cardOwner', 'value'=>$this->auth_user->first_name.' '.$this->auth_user->last_name, 'class'=>'span5 required', 'placeholder'=>'Name on Card') ) ?>
-                  <?= form_label('Card Number', 'cardNumber') ?>
-                  <?= form_input( array('name'=>'cardNumber', 'id'=>'cardNumber', 'class'=>'limitedcreditcard required forget span5', 'maxlength'=>16, 'placeholder'=>'Card Number') ) ?>
-                  <div class="row">
-                    <?= form_label('Expiration', 'expMonth', array('class'=>'span2')) ?>
-                    <?= form_label('Security Code', 'CVDNumber', array('class'=>'span3 text-right')) ?>
+          <div class="row">
+            <div class="span7">
+              <form id="payment-form-cc" action="<?= site_url('designtourney/projects/pay/'.$project->id.'/') ?>" method="post" class="">
+                <div class="row" id="payment-box-cc">
+                  <div class="span6" id="credit-card-info">
+                    <h3 class="span6">Payment Details</h3>
+                    <div class="span5">
+                      <?= form_input( array('name'=>'cardOwner', 'id'=>'cardOwner', 'value'=>$this->auth_user->first_name.' '.$this->auth_user->last_name, 'class'=>'span5 required', 'placeholder'=>'Name on Card') ) ?>
+                      <?= form_label('Card Number', 'cardNumber') ?>
+                      <?= form_input( array('name'=>'cardNumber', 'id'=>'cardNumber', 'class'=>'limitedcreditcard required forget span5', 'maxlength'=>16, 'placeholder'=>'Card Number') ) ?>
+                      <div class="row">
+                        <?= form_label('Expiration', 'expMonth', array('class'=>'span2')) ?>
+                        <?= form_label('Security Code', 'CVDNumber', array('class'=>'span3 text-right')) ?>
+                      </div>
+                      <?= form_dropdown( 'expMonth', $exp_months, null, 'id="expMonth" class="required span1"' ) ?>
+                      <?= form_dropdown( 'expYear', $exp_years, null,  'id="expYear" class="required span2"' ) ?>
+                      <?= form_input( array('name'=>'CVDNumber', 'id'=>'CVDNumber', 'class'=>'required digits forget input-small pull-right', 'maxlength'=>3) ) ?>
+                    </div>
                   </div>
-                  <?= form_dropdown( 'expMonth', $exp_months, null, 'id="expMonth" class="required span1"' ) ?>
-                  <?= form_dropdown( 'expYear', $exp_years, null,  'id="expYear" class="required span2"' ) ?>
-                  <?= form_input( array('name'=>'CVDNumber', 'id'=>'CVDNumber', 'class'=>'required digits forget input-small pull-right', 'maxlength'=>3) ) ?>
+                  <div class="span11">
+                    <hr />
+                  </div>
+                  <div class="span7" id="billing-info">
+                    <h3>Billing Information</h3>
+                    <div class="row">
+                      <div class="span7">
+                        <?= form_input( array('name'=>'address1', 'id'=>'address1', 'value'=>$this->auth_user->address()->street, 'placeholder'=>'Address', 'class'=>'required span6', 'maxlength'=>30) ) ?>
+                        <?= form_input( array('name'=>'address2', 'id'=>'address2', 'class'=>'span6', 'placeholder'=>'Address (Optional)', 'maxlength'=>30) ) ?>
+                        <?= form_input( array('name'=>'city', 'id'=>'city', 'class'=>'span3 required', 'placeholder'=>'City', 'value'=>$this->auth_user->address()->city) ) ?>
+                        <?= form_dropdown( 'countryCode', $countries, $this->auth_user->address()->country_id, 'id="countryCode-cc" class="span3 required"' ) ?>
+                        <?= form_dropdown( 'provinceCode-select', array(), null, 'id="provinceCode-select-cc" class="span3 hide provinceCode required"' ) ?>
+                        <?= form_input( array('name'=>'provinceCode-input', 'id'=>'provinceCode-input-cc', 'class'=>'span3 provinceCode', 'placeholder'=>'Province/State') ) ?>
+                        <?= form_input( array('name'=>'postalCode', 'id'=>'postalCode', 'class'=>'span3 required', 'value'=>$this->auth_user->address()->zip_code, 'placeholder'=>'Postal/Zip Code') ) ?>
+                        <?= form_input( array('name'=>'phone', 'id'=>'phone-cc', 'value'=>$this->auth_user->address()->phone_number, 'class'=>'required span6', 'placeholder'=>'Phone Number', 'accept'=>"[0-9 -]+") ) ?>
+                      </div>
+                    </div>
+                  </div>
+                  <?= form_hidden('provinceCode', '--') ?>
                 </div>
-              </div>
-              <div class="span7" id="billing-info">
-                <hr />
+                <div class="row">
+                  <div class="span11">
+                    <button type="submit" class="btn btn-success btn-xlarge pull-right" id="pay-and-start">Pay &amp; Start Project</button>
+                  </div>
+                </div>
+              </form>
+              <form id="payment-form-paypal" class="hide">
                 <h3>Billing Information</h3>
+                <div id="payment-box-paypal">
+                  <?= form_dropdown( 'countryCode', $countries, $this->auth_user->address()->country_id, 'id="countryCode-paypal" class="required span3"' ) ?>
+                  <?= form_dropdown( 'provinceCode-select', array(), null, 'id="provinceCode-select-paypal" class="hide provinceCode required span3"' ) ?>
+                  <?= form_input( array('name'=>'provinceCode-input', 'id'=>'provinceCode-input-paypal', 'class'=>'input-large provinceCode span3', 'placeholder'=>'Province/State') ) ?>
+                  <?= form_input( array('name'=>'phone', 'id'=>'phone-paypal', 'value'=>$this->auth_user->address()->phone_number, 'class'=>'required span6', 'placeholder'=>'Phone Number', 'accept'=>"[0-9 -]+") ) ?>
+                </div>
                 <div class="row">
-                  <div class="span7">
-                    <?= form_input( array('name'=>'address1', 'id'=>'address1', 'value'=>$this->auth_user->address()->street, 'placeholder'=>'Address', 'class'=>'required span6', 'maxlength'=>30) ) ?>
-                    <?= form_input( array('name'=>'address2', 'id'=>'address2', 'class'=>'span6', 'placeholder'=>'Address (Optional)', 'maxlength'=>30) ) ?>
-                    <?= form_input( array('name'=>'city', 'id'=>'city', 'class'=>'span3 required', 'placeholder'=>'City', 'value'=>$this->auth_user->address()->city) ) ?>
-                    <?= form_dropdown( 'countryCode', $countries, $this->auth_user->address()->country_id, 'id="countryCode-cc" class="span3 required"' ) ?>
-                    <?= form_dropdown( 'provinceCode-select', array(), null, 'id="provinceCode-select-cc" class="span3 hide provinceCode required"' ) ?>
-                    <?= form_input( array('name'=>'provinceCode-input', 'id'=>'provinceCode-input-cc', 'class'=>'span3 provinceCode', 'placeholder'=>'Province/State') ) ?>
-                    <?= form_input( array('name'=>'postalCode', 'id'=>'postalCode', 'class'=>'span3 required', 'value'=>$this->auth_user->address()->zip_code, 'placeholder'=>'Postal/Zip Code') ) ?>
-                    <?= form_input( array('name'=>'phone', 'id'=>'phone-cc', 'value'=>$this->auth_user->address()->phone_number, 'class'=>'required span6', 'placeholder'=>'Phone Number', 'accept'=>"[0-9 -]+") ) ?>
+                  <div class="span11">
+                    <button type="submit" class="btn btn-success btn-xlarge pull-right" id="continue-to-paypal">Continue to PayPal</button>
                   </div>
                 </div>
-              </div>
-              <div id="price-information" class="span4">
-                <div class="row">
-                  <div class="span1">
-                    <img src="https://ddx0up2kmekjw.cloudfront.net/images/new-wrapper/arrow-right-big.png" alt="arrow right" />
-                  </div>
-                  <div class="span2 offset1" id="total-price">
-                    <h4>Total Project Price</h4>
-                    <h2 id="total-amount"><?= money( $project->amount() ) ?></h2>
-                    <h5 id="package-amount"><?= $budgetType->name ?> package: <?= money( $budgetType->fee + $project->combinedPrizeAmounts(), true ) ?></h5>
-                    <h5 id="privacy-amount">
-                      <? if( $project->has('see') || $project->has('nda') ): ?>
-                        Privacy option: <?= money( $project->feature('nda', true)->price, true ) ?>
-                      <? endif ?>
-                    </h5>
-                    <h5 id="discount-amount">
-                      <? if( $project->hasPromoCode() ): ?>
-                        Discount: <?= money( $project->adjustment() ) ?>
-                      <? endif ?>
-                    </h5>
-                    <h5 id="tax-amount">
-                      <? if( $project->tax() > 0 ): ?>
-                        Tax: <?= money( $project->tax() ) ?>
-                      <? endif ?>
-                    </h5>
-                    <a href="#" id="promo-link">Add a promo code</a>
-                    <span class="hide" id="promo-box">
-                      <?= form_input( array('name'=>'promo-code', 'id'=>'promo-code', 'class'=>'input-small') ) ?>
-                      <a href="#" id="save-promo">Save</a>
-                    </span>
-                  </div>
+              </form>
+            </div>
+            <div id="price-information" class="span4">
+              <div class="row">
+                <div class="span1">
+                  <img src="https://ddx0up2kmekjw.cloudfront.net/images/new-wrapper/arrow-right-big.png" alt="arrow right" />
+                </div>
+                <div class="span2 offset1" id="total-price">
+                  <h4>Total Project Price</h4>
+                  <h2 id="total-amount"><?= money( $project->amount() ) ?></h2>
+                  <h5 id="package-amount"><?= $budgetType->name ?> package: <?= money( $budgetType->fee + $project->combinedPrizeAmounts(), true ) ?></h5>
+                  <h5 id="privacy-amount">
+                    <? if( $project->has('see') || $project->has('nda') ): ?>
+                      Privacy option: <?= money( $project->feature('nda', true)->price, true ) ?>
+                    <? endif ?>
+                  </h5>
+                  <h5 id="discount-amount">
+                    <? if( $project->hasPromoCode() ): ?>
+                      Discount: <?= money( $project->adjustment() ) ?>
+                    <? endif ?>
+                  </h5>
+                  <h5 id="tax-amount">
+                    <? if( $project->tax() > 0 ): ?>
+                      Tax: <?= money( $project->tax() ) ?>
+                    <? endif ?>
+                  </h5>
+                  <a href="#" id="promo-link">Add a promo code</a>
+                  <span class="hide" id="promo-box">
+                    <?= form_input( array('name'=>'promo-code', 'id'=>'promo-code', 'class'=>'input-small') ) ?>
+                    <a href="#" id="save-promo">Save</a>
+                  </span>
                 </div>
               </div>
-              <?= form_hidden('provinceCode', '--') ?>
             </div>
-            <div class="row">
-              <button type="submit" class="btn btn-success btn-xlarge pull-right" id="pay-and-start">Pay &amp; Start Project</button>
-            </div>
-          </form>
-
-          <form id="payment-form-paypal" class="hide">
-            <div id="payment-box-paypal">
-              <?= form_dropdown( 'countryCode', $countries, $this->auth_user->address()->country_id, 'id="countryCode-paypal" class="required span3"' ) ?>
-              <?= form_dropdown( 'provinceCode-select', array(), null, 'id="provinceCode-select-paypal" class="hide provinceCode required span3"' ) ?>
-              <?= form_input( array('name'=>'provinceCode-input', 'id'=>'provinceCode-input-paypal', 'class'=>'input-large provinceCode span3', 'placeholder'=>'Province/State') ) ?>
-              <?= form_input( array('name'=>'phone', 'id'=>'phone-paypal', 'value'=>$this->auth_user->address()->phone_number, 'class'=>'required span6', 'placeholder'=>'Phone Number', 'accept'=>"[0-9 -]+") ) ?>
-            </div>
-            <div class="row">
-              <button type="submit" class="btn btn-success btn-xlarge pull-right" id="continue-to-paypal">Continue to PayPal</button>
-            </div>
-          </form>
+          </div>
         </div>
 
         <!-- Contact Us -->
