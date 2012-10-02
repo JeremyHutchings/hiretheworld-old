@@ -2745,7 +2745,8 @@ class Projects extends CI_Controller {
           $this->project->save();
           if( !empty( $this->session->userdata('design-contest-info')->is_private ) )
           {
-            $this->project->saveFeatures( array($this->project->feature('see', true)->id) );
+            $this->project->saveFeature( $this->project->feature('nda', true)->id, $this->project->featureType('paid')->id );
+            $this->project->saveFeature( $this->project->feature('see', true)->id, $this->project->featureType('free')->id );
           }
           $this->session->unset_userdata('design-contest-info');
           redirect('start-a-design-contest/'.$this->pt->url_name.'/'.$this->project->id.'/?step=2');
@@ -2822,7 +2823,7 @@ class Projects extends CI_Controller {
       if( $this->input->post('is_private') )
       {
         $this->project->saveFeature( $this->project->feature('nda', true)->id, $this->project->featureType('paid')->id );
-        $this->project->saveFeature( $this->project->feature('see', true)->id, $this->project->featureType('paid')->id );
+        $this->project->saveFeature( $this->project->feature('see', true)->id, $this->project->featureType('free')->id );
       }
       else
       {
@@ -2866,8 +2867,16 @@ class Projects extends CI_Controller {
         $this->project->initializeProject( $this->project->project_type_id, $this->project->budget_type_id );
         $budgetType = $this->project->budgetType();
 
+        $is_private = ( $this->project->has('see') || $this->project->has('nda') );
+
         // Save all the free features of this package
         $this->project->saveFeatures( null, $budgetType['features'] );
+
+        if( $is_private )
+        {
+          $this->project->saveFeature( $this->project->feature('nda', true)->id, $this->project->featureType('paid')->id );
+          $this->project->saveFeature( $this->project->feature('see', true)->id, $this->project->featureType('free')->id );
+        }
 
         // Save the appropriate prize amount
         $this->project->savePrizes( array( round($budgetType['prize_multiplier'] * $this->project->minimumPrize()) ) );
@@ -2903,15 +2912,21 @@ class Projects extends CI_Controller {
       else
         $balance_credit = 0;
 
-      $subtotal =  $this->project->amount( false, false );
-      $adjustment =  $this->project->adjustment();
-      $total = $tax +  $subtotal + $adjustment - $balance_credit;
+      $subtotal =  $this->project->combinedPrizeAmounts() + $this->project->adminFee();
+      $privacy_fee = $this->project->featuresFee();
+      $discount =  $this->project->adjustment();
+      $total = $tax +  $subtotal + $discount + $privacy_fee - $balance_credit;
       if( $total < 0 )
         $total = 0;
 
-      $return->tax = money( $tax );
-      $return->adjustment = money( $adjustment );
-      $return->subtotal = money( $subtotal );
+      $budgetType = (object) $budgetType;
+      $return->package_type = $budgetType->name;
+      if( $tax > 0 )
+        $return->tax = money( $tax );
+      $return->discount = money( $discount );
+      $return->subtotal = money( $subtotal, true );
+      if( $privacy_fee > 0 )
+        $return->privacy = money( $this->project->feature('nda', true)->price, true );
       $return->total = money( $total );
       $return->balance_credit = money( $balance_credit );
     }
@@ -2984,6 +2999,7 @@ class Projects extends CI_Controller {
       $this->project->saveFeature( $this->project->feature('see', true)->id, $this->project->featureType('paid')->id );
       $data['success'] = true;
       $data['msg'] = 'Private Project ( '.money( $this->project->feature('nda', true)->price, true ).' )';
+      $data['privacy'] = money( $this->project->feature('nda', true)->price, true );
     }
     view_json_response($data);
   }

@@ -215,7 +215,7 @@
           </div>
 
           <!-- Payment Details -->
-          <form id="payment-form" action="<?= site_url('designtourney/projects/pay/'.$project->id.'/') ?>" method="post">
+          <form id="payment-form-cc" action="<?= site_url('designtourney/projects/pay/'.$project->id.'/') ?>" method="post" class="">
             <div class="row" id="payment-box-cc">
               <div class="span6" id="credit-card-info">
                 <h3 class="span6">Payment Details</h3>
@@ -232,7 +232,7 @@
                   <?= form_input( array('name'=>'CVDNumber', 'id'=>'CVDNumber', 'class'=>'required digits forget input-small pull-right', 'maxlength'=>3) ) ?>
                 </div>
               </div>
-              <div class="span6" id="billing-info">
+              <div class="span7" id="billing-info">
                 <hr />
                 <h3>Billing Information</h3>
                 <div class="row">
@@ -244,26 +244,60 @@
                     <?= form_dropdown( 'provinceCode-select', array(), null, 'id="provinceCode-select-cc" class="span3 hide provinceCode required"' ) ?>
                     <?= form_input( array('name'=>'provinceCode-input', 'id'=>'provinceCode-input-cc', 'class'=>'span3 provinceCode', 'placeholder'=>'Province/State') ) ?>
                     <?= form_input( array('name'=>'postalCode', 'id'=>'postalCode', 'class'=>'span3 required', 'value'=>$this->auth_user->address()->zip_code, 'placeholder'=>'Postal/Zip Code') ) ?>
-                    <?= form_input( array('name'=>'phone', 'id'=>'phone', 'value'=>$this->auth_user->address()->phone_number, 'class'=>'required span6', 'placeholder'=>'Phone Number', 'accept'=>"[0-9 -]+") ) ?>
+                    <?= form_input( array('name'=>'phone', 'id'=>'phone-cc', 'value'=>$this->auth_user->address()->phone_number, 'class'=>'required span6', 'placeholder'=>'Phone Number', 'accept'=>"[0-9 -]+") ) ?>
+                  </div>
+                </div>
+              </div>
+              <div id="price-information" class="span4">
+                <div class="row">
+                  <div class="span1">
+                    <img src="https://ddx0up2kmekjw.cloudfront.net/images/new-wrapper/arrow-right-big.png" alt="arrow right" />
+                  </div>
+                  <div class="span2 offset1" id="total-price">
+                    <h4>Total Project Price</h4>
+                    <h2 id="total-amount"><?= money( $project->amount() ) ?></h2>
+                    <h5 id="package-amount"><?= $budgetType->name ?> package: <?= money( $budgetType->fee + $project->combinedPrizeAmounts(), true ) ?></h5>
+                    <h5 id="privacy-amount">
+                      <? if( $project->has('see') || $project->has('nda') ): ?>
+                        Privacy option: <?= money( $project->feature('nda', true)->price, true ) ?>
+                      <? endif ?>
+                    </h5>
+                    <h5 id="discount">
+                      <? if( $project->hasPromoCode() ): ?>
+                        Discount: <?= money( $project->adjustment() ) ?>
+                      <? endif ?>
+                    </h5>
+                    <h5 id="tax-amount">
+                      <? if( $project->tax() > 0 ): ?>
+                        Tax: <?= money( $project->tax() ) ?>
+                      <? endif ?>
+                    </h5>
+                    <a href="#" id="promo-link">Add a promo code</a>
+                    <span class="hide" id="promo-box">
+                      <?= form_input( array('name'=>'promo-code', 'id'=>'promo-code', 'class'=>'input-small') ) ?>
+                      <a href="#" id="save-promo">Save</a>
+                    </span>
                   </div>
                 </div>
               </div>
               <?= form_hidden('provinceCode', '--') ?>
             </div>
             <div class="row">
-              <div class="pull-right">
-                <button type="submit" class="btn btn-success btn-xlarge" id="pay-and-start">Pay &amp; Start Project</button>
-              </div>
+              <button type="submit" class="btn btn-success btn-xlarge pull-right" id="pay-and-start">Pay &amp; Start Project</button>
             </div>
           </form>
 
-          <div class="row hide" id="payment-box-paypal">
-            <form id="paypal-form" class="span5 offset2">
-              <?= form_dropdown( 'countryCode', $countries, $this->auth_user->address()->country_id, 'id="countryCode-paypal" class="required"' ) ?>
-              <?= form_dropdown( 'provinceCode-select', array(), null, 'id="provinceCode-select-paypal" class="hide provinceCode required"' ) ?>
-              <?= form_input( array('name'=>'provinceCode-input', 'id'=>'provinceCode-input-paypal', 'class'=>'input-large provinceCode', 'placeholder'=>'Province/State') ) ?>
-            </form>
-          </div>
+          <form id="payment-form-paypal" class="hide">
+            <div id="payment-box-paypal">
+              <?= form_dropdown( 'countryCode', $countries, $this->auth_user->address()->country_id, 'id="countryCode-paypal" class="required span3"' ) ?>
+              <?= form_dropdown( 'provinceCode-select', array(), null, 'id="provinceCode-select-paypal" class="hide provinceCode required span3"' ) ?>
+              <?= form_input( array('name'=>'provinceCode-input', 'id'=>'provinceCode-input-paypal', 'class'=>'input-large provinceCode span3', 'placeholder'=>'Province/State') ) ?>
+              <?= form_input( array('name'=>'phone', 'id'=>'phone-paypal', 'value'=>$this->auth_user->address()->phone_number, 'class'=>'required span6', 'placeholder'=>'Phone Number', 'accept'=>"[0-9 -]+") ) ?>
+            </div>
+            <div class="row">
+              <button type="submit" class="btn btn-success btn-xlarge pull-right" id="continue-to-paypal">Continue to PayPal</button>
+            </div>
+          </form>
         </div>
 
         <!-- Contact Us -->
