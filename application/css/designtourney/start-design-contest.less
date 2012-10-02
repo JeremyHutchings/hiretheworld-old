@@ -3,6 +3,11 @@
   .guarantee-badge {
     margin-top: -30px;
   }
+  label {
+    font-size: @baseFontSize + 8;
+    margin-bottom: 25px;
+    color: @black;
+  }
   .selection-boxes {
     margin-left: auto;
     margin-right: auto;
@@ -116,15 +121,32 @@
   .big-space {
     margin-top: 40px;
   }
-    #upload-file-box {
-    height: 200px;
+  #upload-file-box {
+    min-height: 100px;
     border: 1px dashed;
-    padding: 5px;
+    padding: 15px;
+    background-color: @grayLighter;
+    .border-radius(6px);
+    color: @black;
+  }
+  #step-two-form {
+    hr {
+      margin-top: 40px;
+      margin-bottom: 40px;
+    }
   }
   .slider-questions {
+    &.first {
+      margin-top: -35px;
+    }
     .slider-label {
       font-weight: bold;
-      line-height: 55px;
+      margin-top: 35px;
+    }
+  }
+  #more-project-details {
+    label {
+      font-size: @baseFontSize;
     }
   }
   #project-summary {

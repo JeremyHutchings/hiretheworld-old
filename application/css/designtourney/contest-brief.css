@@ -61,7 +61,7 @@
           border-top-left-radius: 0;
 }
 .expander-content .label {
-  line-height: 55px;
+  margin-top: 35px;
   font-weight: bold;
 }
 

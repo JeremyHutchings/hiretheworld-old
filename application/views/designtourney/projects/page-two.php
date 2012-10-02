@@ -46,7 +46,6 @@
                   $org_book_name = 'organization';
               ?>
               <?= form_label('Tell us a little bit about your '.$org_book_name, 'question_38') ?>
-              <span class="help-block">Help text for this goes here</span>
               <?= form_textarea( array('name'=>'question_38', 'id'=>'question_38', 'class'=>'span9 session required save-field', 'rows'=>2, 'value'=>$project->getAnswer(38)) ) ?>
 
               <? $project_industries = extract_subelements_from_array($project->industries(), 'niche_name') ?>
@@ -60,26 +59,32 @@
                 else
                   $org_book_industry = 'In which industry does your organization operate?';
               ?>
+
+              <hr />
+
               <?= form_label($org_book_industry, 'industries') ?>
-              <span class="help-block">Help text for this goes here</span>
-              <select id="industries" class="industries-dropdown save-field required" multiple="multiple" name="industries[]" data-placeholder=" " style="width:882px;">
+              <select id="industries" class="industries-dropdown save-field required" multiple="multiple" name="industries[]" data-placeholder="Start typing" style="width:882px;">
                 <? foreach($industries as $industry) : ?>
                   <option value="<?= $industry ?>" <?= ( in_array($industry, $project_industries) ) ? 'selected' : '' ?> ><?= $industry ?></option>
                 <? endforeach ?>
               </select>
 
+              <hr />
+
               <?= form_label('Who is your target audience', 'question_39') ?>
-              <span class="help-block">Help text for this goes here</span>
               <?= form_textarea( array('name'=>'question_39', 'id'=>'question_39', 'class'=>'span9 session required save-field', 'rows'=>2, 'value'=>$project->getAnswer(39)) ) ?>
 
+              <hr />
+
               <?= form_label('What values should your design communicate?', 'slider_questions') ?>
+              <? $first = 'first'; ?>
               <? foreach( $sliderQuestions as $slider ): $label = explode ( ', ', $slider->question_text ); ?>
                 <?
                   $slider_val = $project->getAnswer($slider->id);
                   if ( empty($slider_val) ) $slider_val = 50;
                 ?>
 
-                <div class="row slider-questions">
+                <div class="row slider-questions <?= $first ?>">
                   <div class="span1 slider-label"><?=$label[0]?></div>
                   <div class="span7">
                     <div id="question_<?= $slider->id ?>" class="value-slider"></div>
@@ -87,6 +92,7 @@
                   <div class="span1 slider-label"><?=$label[1]?></div>
                 </div>
                 <input type="hidden" name="question_<?= $slider->id ?>" value="<?= $slider_val ?>" class="required">
+                <? $first = ''; ?>
               <? endforeach ?>
 
               <div class="row">
@@ -98,8 +104,11 @@
                     </div>
                   </div>
                 </div>
+
+                <hr />
+
                 <div id="upload-file-box" class="span9 <?= count($project->files())? '' : 'hide' ?>">
-                  <p>Drag a file here or <a href="#" id="file-open-link">select from a folder</a>
+                  <p class="text-center"><a href="#" id="file-open-link"><img src="https://ddx0up2kmekjw.cloudfront.net/images/new-wrapper/arrow-down-big.png" alt="arrow down" />Click here to Upload a File</a>
                   <input type="file" id="upload_button" class="hide" />
                 <div id="file-list">
                   <? foreach( $project->files() as $file ): $file = $fileObj->load( $file ) ?>
@@ -112,18 +121,19 @@
               </div>
 
               <div id="customer-experience-box" class="<?= $project->getAnswer(42) != ''? '' : 'hide' ?>">
+                <hr />
                 <?= form_label('Desired impression on audience', 'question_42') ?>
-                <span class="help-block">What would you want to hear from someone that sees your <?= strtolower($project_type_name) ?></span>
                 <?= form_textarea( array('name'=>'question_42', 'id'=>'question_42', 'class'=>'span9 save-field', 'rows'=>2, 'value'=>$project->getAnswer(42)) ) ?>
               </div>
 
               <div id="example-links-box" class="<?= $project->getAnswer(380) != ''? '' : 'hide' ?>">
+                <hr />
                 <?= form_label('Provide some links to examples you like', 'question_380') ?>
-                <span class="help-block">Lilnks to examples you like</span>
                 <?= form_textarea( array('name'=>'question_380', 'id'=>'question_380', 'class'=>'span9 save-field', 'rows'=>2, 'value'=>$project->getAnswer(380)) ) ?>
               </div>
 
               <div id="logo-style-box" class="<?= $project->hasStylePrefs()? '' : 'hide' ?>">
+                <hr />
                 <?= form_label('What style(s) of logo would you like?') ?>
                 <? for( $i = 0; $i < count($logo_styles); $i++ ): $style = $logo_styles[$i]; ?>
                   <? if( $i%2 == 0 ): ?>
@@ -146,14 +156,14 @@
               </div>
 
               <div id="must-haves-box" class="<?= $project->getAnswer(44) != ''? '' : 'hide' ?>">
+                <hr />
                 <?= form_label('Must-have Design elements', 'question_44') ?>
-                <span class="help-block">help text</span>
                 <?= form_textarea( array('name'=>'question_44', 'id'=>'question_44', 'class'=>'span9 save-field', 'rows'=>2, 'value'=>$project->getAnswer(45)) ) ?>
               </div>
 
               <div id="additional-comments-box" class="<?= $project->getAnswer(45) != ''? '' : 'hide' ?>">
+                <hr />
                 <?= form_label('Do you have any addtional comments for our designers', 'question_45') ?>
-                <span class="help-block">Additional comments you'd like to tell our designers</span>
                 <?= form_textarea( array('name'=>'question_45', 'id'=>'question_45', 'class'=>'span9 save-field', 'rows'=>2, 'value'=>$project->getAnswer(45)) ) ?>
               </div>
 
