@@ -48,9 +48,16 @@
         <? endif ?>
       <? endif ?>
       <? if( !$project->winnersSelected() ): ?>
-        <div id="upgrade-button" class="span-5">
+        <div id="upgrade-button" class="span-6">
           <a class="action <?= ($page == 'addons') ? 'current' : '' ?>" href="<?= site_url('designtourney/projects/add-ons/'.$project->id) ?>">Upgrades &amp; Add-ons</a>
         </div>
+
+        <? if ($this->auth_user->hasAdmin()): ?>
+          <div id="extend-button" class="span-5">
+            <a class="action" href="<?= site_url('designtourney/projects/extend/' . $project->id) ?>">Extend Contest</a>
+          </div>
+        <? endif ?>
+
       <? endif ?>
 
     <? else: ?>

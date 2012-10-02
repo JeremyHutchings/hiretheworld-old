@@ -21,6 +21,7 @@
  *     - HTW/inputs.css
  *     - HTW/message-counter.css
  *     - HTW/social-widgets.cs
+ *     - HTW/notification-messages.css
  *
  *   - Javascript
  *     - jquery/jquery.validate.js
@@ -32,6 +33,7 @@
  *     - jquery/jquery.autoresize.js
  *     - jquery/json2.js
  *     - jquery/viewport.js
+ *     - jquery/jquery.htw.placeholder.js
  *     - HTW/login-dropdown.js
  *     - HTW/main.js
  *     - HTW/navbar.js
@@ -787,7 +789,8 @@ function get_assets($path)
       $assets['scripts'] = array('users/login.js');
       break;
     case 'users/forgot':
-      $assets['style_sheets'] = array();
+      $assets['style_version'] = 2;
+      $assets['style_sheets'] = array('htw-forms.less', 'home/login-registration.less');
       $assets['scripts'] = array('users/forgot.js');
       break;
     case 'users/expectations-page':

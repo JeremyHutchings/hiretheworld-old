@@ -19,12 +19,14 @@
         'HTW/message-counter.css',
         'HTW/social-widgets.css',
         'mkt/type/proximanova.css',
-        'HTW/bootstrap-buttons.css'
+        'HTW/bootstrap-buttons.css',
+        'HTW/notification-messages.css',
       );
       $base_styles_v2 = array(
         'style.less',
         'HTW/qtip.css',
-        'HTW/ui.css'
+        'HTW/ui.css',
+        'HTW/notification-messages.css',
       );
 
       if( (!isset($assets['style_version']) || $assets['style_version'] == 1) )

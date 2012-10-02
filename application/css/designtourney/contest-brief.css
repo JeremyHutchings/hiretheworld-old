@@ -79,10 +79,8 @@
   padding-right: 30px;
 }
 
-#contest-button a, #entry-button a, #rate-button a, #upgrade-button a, #wrap-button a{
+#contest-button a, #entry-button a, #rate-button a, #upgrade-button a, #wrap-button a, #extend-button a {
   padding: 0.4em 1em;
-}
-#contest-button a, #entry-button a, #rate-button a, #upgrade-button a, #wrap-button a {
   font-size: 1.5em;
 }
 #contest-button {
