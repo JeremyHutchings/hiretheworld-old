@@ -68,7 +68,6 @@ $(function() {
           active_element = undefined;
         },
         change: function(event, ui) {
-          saveBrief();
           if( ui.value < 50 ) {
             $(event.target).closest('.slider-questions').children('.slider-label:first').css('color', '#39AEF1');
             $(event.target).closest('.slider-questions').children('.slider-label:last').css('color', '');
@@ -76,6 +75,9 @@ $(function() {
             $(event.target).closest('.slider-questions').children('.slider-label').css('color', '');
             $(event.target).closest('.slider-questions').children('.slider-label:last').css('color', '#39AEF1');
           }
+        },
+        stop: function(event, ui) {
+          saveBrief();
         }
       }).slider("value", $('input[name="'+id+'"]').val());
     });
