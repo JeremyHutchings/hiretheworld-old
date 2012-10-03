@@ -457,7 +457,25 @@ function interval_query($intervals, $table, $expr, $expr_pos, $expr_neg, $field_
   }
   $fields_str = implode(', ', $fields);
 
-  $sql = "SELECT {$fields_str} FROM {$table}";
+  // calculate range to be used to optimize the query;
+  $min_key = min(array_keys($intervals));
+  $max_key = max(array_keys($intervals));
+  $min_val = min($intervals);
+  $max_val = max($intervals);
+  $min = dbtime(min($min_key, $min_val));
+  $max = dbtime(max($max_key, $max_val));
+
+  $where = '';
+  if (empty($field_end))
+  {
+    $where = " WHERE {$field_begin} >= '{$min}' && {$field_begin} <= '{$max}'";
+  }
+  else
+  {
+    $where = " WHERE {$field_begin} <= '{$max}' && {$field_end} >= '{$min}'";
+  }
+
+  $sql = "SELECT {$fields_str} FROM {$table} {$where}";
 
   $ci = &get_instance();
   $results = $ci->db->query($sql)->row_array();
