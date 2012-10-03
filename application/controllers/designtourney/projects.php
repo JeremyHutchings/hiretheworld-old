@@ -1386,6 +1386,7 @@ class Projects extends CI_Controller {
               $this->session->set_usermsg(2, 'Congratulations on starting a new contest! Be sure to check out some of our <a href="http://hiretheworld.zendesk.com/entries/20646268-running-a-design-contest-step-by-step-guide" target="_blank">best practices</a>!');
             }
           }
+          $redirect = site_url('designtourney/projects/add-ons/'.$this->project->id);
           break;
         }
         case 'features':
@@ -1534,7 +1535,10 @@ class Projects extends CI_Controller {
           $this->project->logClassMessage(Project::$_LOG_TYPES['first_project']);
         }
 
-        redirect(createProjectURL($this->project));
+        if( !empty($redirect) )
+          redirect( $redirect );
+        else
+          redirect(createProjectURL($this->project));
         return;
       }
       else
@@ -1557,7 +1561,8 @@ class Projects extends CI_Controller {
         switch ($purpose)
         {
           case 'publish':
-            redirect('designtourney/projects/new/'.$this->project->id.'?pti='.$this->project->project_type_id.'&step=4', true);
+            $project_type = $this->project->projectType()->url_name;
+            redirect('start-a-design-contest/'.$this->project->id.'/'.$project_type.'/?step=3', true);
             return;
 
             break;
@@ -2804,9 +2809,6 @@ class Projects extends CI_Controller {
       $this->project->name = str_replace(array('company_name', 'project_type_name'), array($this->project->organization_name, $this->pt->name), $this->project->name);
     }
 
-    // Save this son of a gun
-    $this->project->save();
-
     // Deal with step one form submissions
     if( $this->input->post('step') == 1 )
     {
@@ -2836,6 +2838,8 @@ class Projects extends CI_Controller {
         else
           $this->project->deleteAnswer( $question->id );
       }
+
+      $this->project->public_description = $this->project->getAnswer(38);
 
       // Save the stylels
       $this->project->saveStyles( $this->input->post('style_id') );
@@ -2872,6 +2876,8 @@ class Projects extends CI_Controller {
         // Save the appropriate prize amount
         $this->project->savePrizes( array( round($budgetType['prize_multiplier'] * $this->project->minimumPrize()) ) );
       }
+      else
+        $budgetType = false;
 
       // Promo codes
       if( $code = $this->input->post('promo_code') )
@@ -2910,17 +2916,23 @@ class Projects extends CI_Controller {
       if( $total < 0 )
         $total = 0;
 
-      $budgetType = (object) $budgetType;
-      $return->package_type = $budgetType->name;
-      if( $tax > 0 )
-        $return->tax = money( $tax );
-      $return->discount = money( $discount );
-      $return->subtotal = money( $subtotal, true );
-      if( $privacy_fee > 0 )
-        $return->privacy = money( $this->project->feature('nda', true)->price, true );
-      $return->total = money( $total );
-      $return->balance_credit = money( $balance_credit );
+      if( $budgetType )
+      {
+        $budgetType = (object) $budgetType;
+        $return->package_type = $budgetType->name;
+        if( $tax > 0 )
+          $return->tax = money( $tax );
+        $return->discount = money( $discount );
+        $return->subtotal = money( $subtotal, true );
+        if( $privacy_fee > 0 )
+          $return->privacy = money( $this->project->feature('nda', true)->price, true );
+        $return->total = money( $total );
+        $return->balance_credit = money( $balance_credit );
+      }
     }
+
+    // Save this son of a gun
+    $this->project->save();
 
     $return->success = true;
     $return->project_id = $this->project->id;

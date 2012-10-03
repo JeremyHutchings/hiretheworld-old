@@ -3,6 +3,12 @@
   .guarantee-badge {
     margin-top: -30px;
   }
+  label {
+    font-family: "ProximaNovaBold";
+    font-size: @baseFontSize + 8;
+    margin-bottom: 25px;
+    color: @black;
+  }
   .selection-boxes {
     margin-left: auto;
     margin-right: auto;
@@ -116,10 +122,45 @@
   .big-space {
     margin-top: 40px;
   }
-    #upload-file-box {
-    height: 200px;
+  #upload-file-box {
+    min-height: 100px;
     border: 1px dashed;
-    padding: 5px;
+    padding: 15px;
+    background-color: @grayLighter;
+    .border-radius(6px);
+    color: @black;
+    #file-open-link {
+      font-weight: bold;
+      font-size: @baseFontSize + 2;
+    }
+  }
+  #step-two-form {
+    hr {
+      margin-top: 40px;
+      margin-bottom: 40px;
+    }
+  }
+  #logo-style-box {
+    label {
+      font-size: @baseFontSize;
+      small {
+        font-family: "ProximaNova";
+      }
+    }
+  }
+  .slider-questions {
+    &.first {
+      margin-top: -35px;
+    }
+    .slider-label {
+      font-weight: bold;
+      margin-top: 35px;
+    }
+  }
+  #more-project-details {
+    label {
+      font-size: @baseFontSize;
+    }
   }
   #project-summary {
     padding-top: 5px;
@@ -250,7 +291,7 @@
     margin-top: 530px;
   }
   #continue-to-paypal {
-    margin-top: 200px;
+    margin-top: 150px;
   }
   @media (max-width: 767px) {
     .guarantee-badge { text-align: center; margin-top: 0; }

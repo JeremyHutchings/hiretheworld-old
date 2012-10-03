@@ -217,7 +217,7 @@
           <!-- Payment Details -->
           <div class="row">
             <div class="span7">
-              <form id="payment-form-cc" action="<?= site_url('designtourney/projects/pay/'.$project->id.'/') ?>" method="post" class="">
+              <form id="payment-form-cc" action="<?= site_url('designtourney/projects/pay/'.$project->id.'/') ?>" method="post" class="hide">
                 <div class="row" id="payment-box-cc">
                   <div class="span6" id="credit-card-info">
                     <h3 class="span6">Payment Details</h3>
@@ -259,6 +259,7 @@
                     <button type="submit" class="btn btn-success btn-xlarge pull-right" id="pay-and-start">Pay &amp; Start Project</button>
                   </div>
                 </div>
+                <?= form_hidden('email', $project->owner()->email_address) ?>
               </form>
               <form id="payment-form-paypal" class="hide">
                 <h3>Billing Information</h3>
@@ -275,15 +276,23 @@
                 </div>
               </form>
             </div>
-            <div id="price-information" class="span4">
+            <div id="price-information" class="span4 hide">
               <div class="row">
                 <div class="span1">
                   <img src="https://ddx0up2kmekjw.cloudfront.net/images/new-wrapper/arrow-right-big.png" alt="arrow right" />
                 </div>
                 <div class="span2 offset1" id="total-price">
                   <h4>Total Project Price</h4>
-                  <h2 id="total-amount"><?= money( $project->amount() ) ?></h2>
-                  <h5 id="package-amount"><?= $budgetType->name ?> package: <?= money( $budgetType->fee + $project->combinedPrizeAmounts(), true ) ?></h5>
+                  <h2 id="total-amount">
+                    <? if( $budgetType ): ?>
+                      <?= money( $project->amount() ) ?>
+                    <? endif ?>
+                  </h2>
+                  <h5 id="package-amount">
+                    <? if( $budgetType ): ?>
+                      <?= $budgetType->name ?> package: <?= money( $budgetType->fee + $project->combinedPrizeAmounts(), true ) ?>
+                    <? endif ?>
+                  </h5>
                   <h5 id="privacy-amount">
                     <? if( $project->has('see') || $project->has('nda') ): ?>
                       Privacy option: <?= money( $project->feature('nda', true)->price, true ) ?>

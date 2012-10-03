@@ -158,11 +158,11 @@
         <h3> What values should our <?= strtolower( $project->projectType()->_html->name ) ?> communicate </h3>
         <? foreach( $sliderQuestions as $slider ): $label = explode ( ', ', $slider->question_text ); ?>
             <div class="span-22 last prepend-top prepend-1">
-              <div class="span-3"><?=$label[0]?></div>
-              <div class="span-8 append-1">
+              <div class="span-2 label"><?=$label[0]?></div>
+              <div class="span-10">
                 <div id="<?='question_'.$slider->id?>" class="value-slider"></div>
               </div>
-              <div class="span-3 last"><?=$label[1]?></div>
+              <div class="span-2 last label align-right"><?=$label[1]?></div>
             </div>
             <? $slider_val = $project->getAnswer($slider->id); if ($slider_val == ''): $slider_val = 50; endif; ?>
             <input type="hidden" name="<?='question_'.$slider->id?>" value="<?=$slider_val?>">
