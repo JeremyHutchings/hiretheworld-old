@@ -3626,16 +3626,23 @@ class HTW_User extends BaseModel
     $index = '_has_role_'.$this->id.'_'.$type;
     if( !isset( $this->_custom_vars[$index] ) )
     {
-      if( $type == self::$_USER_TYPES['Client'] )
-        $this->_custom_vars[$index] = ($ci->db->select('count(*) cnt')->where( array('user_id' => $this->id) )->get('employers')->row()->cnt > 0);
-      elseif( $type == self::$_USER_TYPES['Provider'] )
-        $this->_custom_vars[$index] = (($ci->db->select('count(*) cnt')->where( array('user_id' => $this->id) )->get('contractors')->row()->cnt > 0) or !$this->mustSee('complete_subscription') );
-      elseif( $type == self::$_USER_TYPES['Administrator'] )
-        $this->_custom_vars[$index] = ($this->user_type_id == self::$_USER_TYPES['Administrator']);
-      elseif( $type == self::$_USER_TYPES['Moderator'] )
-        $this->_custom_vars[$index] = ($this->user_type_id == self::$_USER_TYPES['Moderator']);
-      else
-        $this->_custom_vars[$index] = false;
+      switch ($type)
+      {
+        case self::$_USER_TYPES['Client'] :
+          $this->_custom_vars[$index] = ($this->user_type_id == $type) || ($ci->db->select('count(*) cnt')->where( array('user_id' => $this->id) )->get('employers')->row()->cnt > 0);
+          break;
+        case self::$_USER_TYPES['Provider'] :
+          $this->_custom_vars[$index] = ($this->user_type_id == $type) ||(($ci->db->select('count(*) cnt')->where( array('user_id' => $this->id) )->get('contractors')->row()->cnt > 0) or !$this->mustSee('complete_subscription') );
+          break;
+        case self::$_USER_TYPES['Administrator'] :
+        case self::$_USER_TYPES['Moderator'] :
+          $this->_custom_vars[$index] = ($this->user_type_id == $type);
+          break;
+        default :
+          $this->_custom_vars[$index] = false;
+          break;
+      }
+
     }
 
     return $this->_custom_vars[$index];
@@ -4284,7 +4291,7 @@ class HTW_User extends BaseModel
         $name = $this->input->post('cardOwner');
         if(empty($this->first_name) && empty($this->last_name) && !empty($name))
         {
-          $this->first_name = implode(' ',explode(' ', $name, -1));
+          $this->first_name = implode(' ', explode(' ', $name, -1));
           $name = explode(' ', $name);
           $this->last_name = array_pop($name);
         }

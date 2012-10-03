@@ -21,14 +21,6 @@ $(function()
       email_address:
       {
         remote: $('#base_url').val()+'validate/unique/email_address'
-      },
-      confirm_password:
-      {
-        equalTo: 'input[name="password"].register-input'
-      },
-      interested:
-      {
-        required: '#provider_type:checked'
       }
     },
     messages:
@@ -44,7 +36,7 @@ $(function()
     }
   });
 
-  $('a.btn-submit').click(function(ev) {
+  $('a.btn-submit, button.btn-submit').click(function(ev) {
     /*
      * adds a copy of their email address to jscheck to be checked on the server
      * if email address === jscheck, then the users has submited the form by
