@@ -71,7 +71,7 @@
 
               <hr />
 
-              <?= form_label('Who is your target audience', 'question_39') ?>
+              <?= form_label('Who is your target audience?', 'question_39') ?>
               <?= form_textarea( array('name'=>'question_39', 'id'=>'question_39', 'class'=>'span9 session required save-field', 'rows'=>2, 'value'=>$project->getAnswer(39)) ) ?>
 
               <hr />
@@ -108,7 +108,7 @@
                 <hr />
 
                 <div id="upload-file-box" class="span9 <?= count($project->files())? '' : 'hide' ?>">
-                  <p class="text-center"><a href="#" id="file-open-link"><img src="https://ddx0up2kmekjw.cloudfront.net/images/new-wrapper/arrow-down-big.png" alt="arrow down" />Click here to Upload a File</a>
+                  <p class="text-center"><a href="#" id="file-open-link"><img src="https://ddx0up2kmekjw.cloudfront.net/images/new-wrapper/arrow-down-big.png" alt="arrow down" /> Click here to Upload a File</a>
                   <input type="file" id="upload_button" class="hide" />
                 <div id="file-list">
                   <? foreach( $project->files() as $file ): $file = $fileObj->load( $file ) ?>
