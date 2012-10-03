@@ -395,3 +395,149 @@ function bucket_stats($values, $round = 1)
 
   return $stats;
 }
+
+/**
+ * generate a query that summarizes a table based on time intervals
+ *
+ * WARNING! This function does NOT escape any expressions!
+ *
+ * Time intervals are passed in as a parameter.
+ *
+ * - $intervals is an array of time intervals with the key being the
+ *   interval start (exclusive), and the value being the interval end
+ *   (inclusive).  Interval values are in unix time.
+ * - $table is an sql expression and is the table to act on
+ * - $expr is an sql expression to summarize on.  The expression
+ *   EXPR_FIELD is substituted with the parameter $expr_pos or $expr_neg
+ *   depending on the interval condition
+ *   Examples are:
+ *   - COUNT(DISTINCT EXPR_FIELD), user_id, NULL
+ *   - SUM(EXPR_FIELD), update_count+1, 0
+ * - $field_begin is required and is the field to check inside the
+ *   interval
+ * - $field_end is optional and is also used for interval checking if
+ *   it is provided
+ *
+ * Return an array of time intervals with the associated expression.
+ * Array format is (time interval => expr value)
+ *
+ * @param array
+ * @param string
+ * @param string
+ * @param string
+ * @param string
+ * @param string
+ * @param string
+ * @return array
+ */
+function interval_query($intervals, $table, $expr, $expr_pos, $expr_neg, $field_begin, $field_end = null)
+{
+  $i = 0;
+  $fields = array();
+  foreach ($intervals as $begin => $end)
+  {
+    $begin = dbtime($begin);
+    $end = dbtime($end);
+
+    $conditions = array();
+    $conditions[] = "(({$field_begin} > {$begin}) AND ({$field_begin} <= {$end}))";
+    if (!empty($field_end))
+    {
+      $conditions[] = "(({$field_end} > {$begin}) AND ({$field_end} <= {$end}))";
+      $conditions[] = "(({$field_begin} < {$begin}) AND ({$field_end} >= {$end}))";
+    }
+    $conditions = implode(' OR ', $conditions);
+
+    $conditional_expression = "IF({$conditions}, {$expr_pos}, {$expr_neg})";
+    $expression = preg_replace('/EXPR_FIELD/', $conditional_expression, $expr);
+
+    $fields[] = "({$expression}) AS t{$i}";
+
+    $i++;
+  }
+  $fields = implode(', ', $fields);
+
+  $sql = "SELECT {$fields} FROM {$table}";
+
+  $ci = &get_instance();
+  $results = $ci->db->query($sql)->row_array();
+
+  $ret = array();
+  $i = 0;
+  foreach ($intervals as $begin => $end)
+  {
+    $ret[$begin] = $results["t{$i}"];
+    $i++;
+  }
+
+  return $ret;
+}
+
+/**
+ * generate interval arrays that can be passed into interval_query
+ *
+ * - $begin is the start time in unix time, or time() if null
+ * - $end is the end time in unix time, or time() if null
+ * - $interval is the interval time
+ * - $cumulative is a boolean and will anchor $begin or $end depending
+ *   on whether $begin < $end
+ *
+ * @param int
+ * @param int
+ * @param int
+ * @return array
+ */
+function interval_create($begin, $end, $interval, $cumulative = false)
+{
+  $begin = (empty($begin)) ? time() : $begin;
+  $end = (empty($end)) ? time() : $end;
+  $interval = abs($interval);
+
+  if (($begin == $end) or empty($interval))
+  {
+    return array();
+  }
+
+  $ret = array();
+  if ($begin < $end)
+  {
+    while ($begin < $end)
+    {
+      if ($cumulative)
+      {
+        if ($begin < $end)
+        {
+          $ret[$begin] = $end;
+        }
+
+      }
+      else
+      {
+        $ret[$begin] = $begin + $interval;
+      }
+
+      $begin += $interval;
+    }
+
+  }
+  else
+  {
+    $cbegin = $begin;
+    while ($begin > $end)
+    {
+      if ($cumulative)
+      {
+        $ret[$begin - $interval] = $cbegin;
+      }
+      else
+      {
+        $ret[$begin - $interval] = $begin;
+      }
+
+      $begin -= $interval;
+    }
+
+  }
+
+  return $ret;
+}
