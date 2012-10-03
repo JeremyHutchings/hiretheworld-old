@@ -200,6 +200,13 @@ $(function() {
       $('html, body').animate({
         scrollTop: $('#example-links-box').offset().top - 50
       }, 1000);
+
+      //Focus on the box
+      setTimeout(
+        function() {
+          $('#example-links-box:visible textarea').focus()
+        }, 0
+      );
     }
   });
 
@@ -212,6 +219,13 @@ $(function() {
       $('html, body').animate({
         scrollTop: $('#additional-comments-box').offset().top - 50
       }, 1000);
+
+      //Focus on the box
+      setTimeout(
+        function() {
+          $('#additional-comments-box:visible textarea').focus()
+        }, 0
+      );
     }
   });
 
@@ -224,6 +238,13 @@ $(function() {
       $('html, body').animate({
         scrollTop: $('#customer-experience-box').offset().top - 50
       }, 1000);
+
+      //Focus on the box
+      setTimeout(
+        function() {
+          $('#customer-experience-box:visible textarea').focus()
+        }, 0
+      );
     }
   });
 
@@ -236,6 +257,13 @@ $(function() {
       $('html, body').animate({
         scrollTop: $('#must-haves-box').offset().top - 70
       }, 1000);
+
+      //Focus on the box
+      setTimeout(
+        function() {
+          $('#must-haves-box:visible textarea').focus()
+        }, 0
+      );
     }
   })
 
@@ -248,6 +276,13 @@ $(function() {
       $('html, body').animate({
         scrollTop: $('#logo-style-box').offset().top - 70
       }, 1000);
+
+      //Focus on the box
+      setTimeout(
+        function() {
+          $('#additional-comments-box:visible textarea').focus()
+        }, 0
+      );
     }
   });
 
