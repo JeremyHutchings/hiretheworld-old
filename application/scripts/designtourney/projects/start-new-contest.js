@@ -284,6 +284,10 @@ $(function() {
         }, 0
       );
     }
+    else {
+      // Check all logo styles
+      $('#logo-style-box input[name="style_id[]"]').attr('checked', true);
+    }
   });
 
   // Package Selection
@@ -360,10 +364,16 @@ $(function() {
       $('#payment-form-cc').slideUp();
       $('#payment-form-paypal').slideDown();
       $('#price-information').css('margin-top', '50px').show();
+      $('input, select, textarea', '#payment-form-cc').each( function(index, element) {
+        notsuck( element );
+      });
     } else {
       $('#payment-form-paypal').slideUp();
       $('#payment-form-cc').slideDown();
       $('#price-information').css('margin-top', '').show();
+      $('input, select, textarea', '#payment-form-paypal').each( function(index, element) {
+        notsuck( element );
+      });
     }
 
     $('html, body').animate({

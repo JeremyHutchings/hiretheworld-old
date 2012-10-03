@@ -107,6 +107,10 @@
 
                 <hr />
 
+                <div class="span11">
+                  <label>Do you have any files you want to share with our designers?</label>
+                </div>
+
                 <div id="upload-file-box" class="span9 <?= count($project->files())? '' : 'hide' ?>">
                   <p class="text-center"><a href="#" id="file-open-link"><img src="https://ddx0up2kmekjw.cloudfront.net/images/new-wrapper/arrow-down-big.png" alt="arrow down" /> Click here to Upload a File</a>
                   <input type="file" id="upload_button" class="hide" />
@@ -135,22 +139,24 @@
               <div id="logo-style-box" class="<?= $project->hasStylePrefs()? '' : 'hide' ?>">
                 <hr />
                 <?= form_label('What style(s) of logo would you like?') ?>
-                <? for( $i = 0; $i < count($logo_styles); $i++ ): $style = $logo_styles[$i]; ?>
-                  <? if( $i%2 == 0 ): ?>
-                    <div class="row">
-                  <? endif ?>
-                  <div class="span5">
-                    <label>
-                      <?= form_checkbox(array('name'=>'style_id[]', 'id'=>'style_id_'.$style->id, 'value'=>$style->id, 'class'=>'save-field', 'checked'=>( $project->hasStyle( $style ) || !$project->hasStylePrefs() ))); ?>
-                      <?= $style->name ?>
-                      <small><p><?= $style->description ?></p></small>
-                      <img src="<?= site_url('application/images/projects/'. $style->image_name) ?>"/>
-                    </label>
-                  </div>
-                  <? if( $i%2 == 1 ): ?>
+                <div id="logo-styles">
+                  <? for( $i = 0; $i < count($logo_styles); $i++ ): $style = $logo_styles[$i]; ?>
+                    <? if( $i%2 == 0 ): ?>
+                      <div class="row">
+                    <? endif ?>
+                    <div class="span5">
+                      <label>
+                        <?= form_checkbox(array('name'=>'style_id[]', 'id'=>'style_id_'.$style->id, 'value'=>$style->id, 'class'=>'save-field', 'checked'=>( $project->hasStyle( $style ) || !$project->hasStylePrefs() ))); ?>
+                        <?= $style->name ?>
+                        <small><p><?= $style->description ?></p></small>
+                        <img src="<?= site_url('application/images/projects/'. $style->image_name) ?>"/>
+                      </label>
                     </div>
-                  <? endif ?>
-                <? endfor ?>
+                    <? if( $i%2 == 1 ): ?>
+                      </div>
+                    <? endif ?>
+                  <? endfor ?>
+                </div>
               </div>
 
               <div id="must-haves-box" class="<?= $project->getAnswer(44) != ''? '' : 'hide' ?>">
