@@ -440,11 +440,11 @@ function interval_query($intervals, $table, $expr, $expr_pos, $expr_neg, $field_
     $end = dbtime($end);
 
     $conditions = array();
-    $conditions[] = "(({$field_begin} > {$begin}) AND ({$field_begin} <= {$end}))";
+    $conditions[] = "(({$field_begin} > '{$begin}') AND ({$field_begin} <= '{$end}'))";
     if (!empty($field_end))
     {
-      $conditions[] = "(({$field_end} > {$begin}) AND ({$field_end} <= {$end}))";
-      $conditions[] = "(({$field_begin} < {$begin}) AND ({$field_end} >= {$end}))";
+      $conditions[] = "(({$field_end} > '{$begin}') AND ({$field_end} <= '{$end}'))";
+      $conditions[] = "(({$field_begin} < '{$begin}') AND ({$field_end} >= '{$end}'))";
     }
     $conditions = implode(' OR ', $conditions);
 
@@ -455,9 +455,9 @@ function interval_query($intervals, $table, $expr, $expr_pos, $expr_neg, $field_
 
     $i++;
   }
-  $fields = implode(', ', $fields);
+  $fields_str = implode(', ', $fields);
 
-  $sql = "SELECT {$fields} FROM {$table}";
+  $sql = "SELECT {$fields_str} FROM {$table}";
 
   $ci = &get_instance();
   $results = $ci->db->query($sql)->row_array();
