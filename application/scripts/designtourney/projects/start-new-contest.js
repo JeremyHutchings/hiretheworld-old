@@ -63,15 +63,21 @@ $(function() {
         min: 0,
         max: 100,
         step: 1,
-        value: $('input[name="'+id+'"]').val(),
         slide: function(event, ui) {
           $('input[name="'+id+'"]').val(ui.value);
           active_element = undefined;
         },
-        stop: function(event, ui) {
+        change: function(event, ui) {
           saveBrief();
+          if( ui.value < 50 ) {
+            $(event.target).closest('.slider-questions').children('.slider-label:first').css('color', '#39AEF1');
+            $(event.target).closest('.slider-questions').children('.slider-label:last').css('color', '');
+          } else if( ui.value > 50 ) {
+            $(event.target).closest('.slider-questions').children('.slider-label').css('color', '');
+            $(event.target).closest('.slider-questions').children('.slider-label:last').css('color', '#39AEF1');
+          }
         }
-      });
+      }).slider("value", $('input[name="'+id+'"]').val());
     });
 
   // Any input, select, textarea with the .save class

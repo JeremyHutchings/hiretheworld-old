@@ -939,8 +939,6 @@ Copyright (c) 2011 by Harvest
           style_block += style + ":" + this.search_field.css(style) + ";";
         }
         w = this.search_field.parent().width();
-        console.log(this.search_field);
-        console.log(w);
         if (w > this.f_width - 10) w = this.f_width - 10;
         this.search_field.css({
           'width': w + 'px'
