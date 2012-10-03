@@ -41,7 +41,9 @@ class Users extends CI_Controller {
       return;
     }
 
-    $data['user_name'] = '';
+    $data['user_name'] = ''; // not used or optional
+    $data['first_name'] = '';
+    $data['last_name'] = '';
     $data['email_address'] = '';
     $data['selected_user_type'] = false;
     $data['hide_user_type'] = false;
@@ -94,7 +96,6 @@ class Users extends CI_Controller {
       }
       return;
     }
-
 
     $this->load->library('facebook');
     $this->load->library('tweet');

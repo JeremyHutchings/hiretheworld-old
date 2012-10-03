@@ -780,7 +780,8 @@ function get_assets($path)
       $assets['scripts'] = array('users/path-freelance.js', 'jquery/tristatecheck.min.js');
       break;
     case 'users/register':
-      $assets['style_sheets'] = array('home/login-registration.css', 'users/connect.css', 'home/help.css');
+      $assets['style_version'] = 2;
+      $assets['style_sheets'] = array('htw-forms.less', 'home/login-registration.less');
       $assets['scripts'] = array('users/register.js');
       break;
     case 'users/login':

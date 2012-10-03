@@ -193,6 +193,11 @@ HTW Modified to support HTML inside placeholders:
 
   function showPHL(input, forced) {
     var label = $(input.data(phl));
+    if (!input.is(":visible"))
+    {
+      label.hide();
+      return;
+    }
 
     //if not already shown, and needs to be, show it.
     if ((forced || label.css('display') == 'none') && !input.val())
