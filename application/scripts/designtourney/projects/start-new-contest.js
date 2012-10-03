@@ -114,7 +114,11 @@ $(function() {
       ||
       ( $('#payment-form-cc:visible').length && $('#payment-form-cc').valid() )
     ) {
-        saveAddress( $('#payment-form-cc') );
+      if( $(this).attr('id') == 'continue-to-paypal' ) {
+        saveAddress(null, true);
+      } else {
+        saveAddress( $('#payment-form-cc'), false );
+      }
     } else {
       // Scroll to the first element with error
       $('html, body').animate({
@@ -567,7 +571,7 @@ function saveBrief( next_url, next_step ) {
 }
 
 // Save user's address
-function saveAddress(payment_form) {
+function saveAddress(payment_form, paypal) {
   var address_data = new addressData();
   var url = '/users/saveAddress/';
   $.ajax({
@@ -576,13 +580,36 @@ function saveAddress(payment_form) {
     data: address_data,
     success: function(data) {
       if( data.success == true ) {
-        payment_form.submit();
+        // If we're off to paypal, then
+        // get the paypal form first and then
+        // submit it
+        if( paypal ) {
+          goToPaypal();
+        } else {
+          payment_form.submit();
+        }
       }
     },
     dataType: 'json'
   });
 }
 
+// This function gets the paypal form via ajax
+// and then submits it
+function goToPaypal() {
+  var url = '/ajax/paypalForm/?id='+$('input[type="hidden"][name="project_id"]').val()
+  $.ajax({
+    type: 'GET',
+    url: url,
+    success: function(data) {
+      if( data.response == true ) {
+        $('html, body').append(data.paypal_form);
+        $('#paypal-form').hide().submit();
+      }
+    },
+    dataType: 'json'
+  });
+}
 // Update the display after each save
 function updateDisplay( data ) {
   if( $('#total-amount').length && typeof data.total != 'undefined') {
