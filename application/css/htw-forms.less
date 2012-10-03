@@ -4,7 +4,7 @@
 /* placeholder label color */
 label.placeholder
 {
-  color: #cccccc;
+  color: @grayLight;
 }
 
 /* red star for required fields */
@@ -48,7 +48,8 @@ select
   .border-radius(6px);
 }
 
-.row label input[type="radio"]
+.row label input[type="radio"],
+.row label input[type="checkbox"]
 {
   width: 20px;
   height: 20px;

@@ -333,7 +333,9 @@ $(function() {
 
     $('html, body').animate({
       scrollTop: $('#payment-box-cc').offset().top - 10
-    }, 1000);
+    }, 1000, function() { $(window).resize();});
+
+    // To get the labels showing
   });
 
   // Getting provinces when country changes

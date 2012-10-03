@@ -143,9 +143,7 @@
                     <label>
                       <?= form_checkbox(array('name'=>'style_id[]', 'id'=>'style_id_'.$style->id, 'value'=>$style->id, 'class'=>'save-field', 'checked'=>( $project->hasStyle( $style ) || !$project->hasStylePrefs() ))); ?>
                       <?= $style->name ?>
-                      <br />
-                      <small><?= $style->description ?></small>
-                      <br />
+                      <small><p><?= $style->description ?></p></small>
                       <img src="<?= site_url('application/images/projects/'. $style->image_name) ?>"/>
                     </label>
                   </div>
