@@ -225,3 +225,50 @@
 
     return $bp_data;
   }
+
+  /**
+   * interval browse data
+   *
+   * @return array
+   */
+  function interval_browse_data()
+  {
+    // main buffer array to return
+    $interval_data = array();
+
+    // standard atdf values
+    $std_interval =
+      array(
+        60 * 60 => array(
+          'label' => 'hour',
+          'data'  => array(24 * 7 => '1 week', 24 * 14 => '2 weeks')
+        ),
+        60 * 60 * 24 => array(
+          'label' => 'day',
+          'data'  => array(30 => '1 month', 60 => '2 months', 90 => '3 months')
+        ),
+        60 * 60 * 24 * 7 => array(
+          'label' => 'week',
+          'data'  => array(8 => '2 months', 12 => '3 months', 26 => '6 months', 39 => '9 months', 52 => '12 months', 78 => '18 months', 104 => '24 months')
+        ),
+        60 * 60 * 24 * 30 => array(
+          'label' => 'month',
+          'data'  => array(12 => '1 year', 24 => '2 years', 36 => '3 years', 48 => '4 years')
+        ),
+      );
+
+    $interval_data[] =
+      array(
+        'label' => 'users online',
+        'desc'  => 'number of users / interval',
+        'table' => 'session_length',
+        'expr' => 'COUNT(DISTINCT EXPR_FIELD)',
+        'expr_pos' => 'user_id',
+        'expr_neg' => 'NULL',
+        'field_begin' => 'time_begin',
+        'field_end' => 'modified',
+        'data'  => $std_interval,
+      );
+
+    return $interval_data;
+  }
