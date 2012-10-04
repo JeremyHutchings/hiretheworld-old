@@ -30,9 +30,17 @@
     $selected_bucketsize = (empty($selected_bucketsize)) ? key($intervaldata[$selected_dataset]['data']) : $selected_bucketsize;
     $selected_numbuckets = (empty($selected_numbuckets)) ? key($intervaldata[$selected_dataset]['data'][$selected_bucketsize]['data']) : $selected_numbuckets;
 
+    $selected_color = null;
+
     if (isset($intervaldata[$selected_dataset]['data'][$selected_bucketsize]['label']))
     {
       $dataset_numbuckets = $intervaldata[$selected_dataset]['data'][$selected_bucketsize]['data'];
+
+      if (isset($intervaldata[$selected_dataset]['data'][$selected_bucketsize]['color']))
+      {
+        $selected_color = $intervaldata[$selected_dataset]['data'][$selected_bucketsize]['color'];
+      }
+
     }
 
   }
@@ -68,6 +76,7 @@
         echo bargraph($data, array(
           'width' => 950,
           'height' => 400,
+          'color' => $selected_color,
           'stats' => bucket_stats($data),
         ));
       }

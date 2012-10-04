@@ -239,21 +239,40 @@
     // standard atdf values
     $std_interval =
       array(
+        5 * 60 => array(
+          'label' => '5 minutes',
+          'data'  => array(12 * 24 => '1 day', 12 * 48 => '2 days', 12 * 72 => '3 days'),
+          'color' => '#000000 #111111 #222222 #333333 #444444 #555555 #666666 #777777 #888888 #999999 #aaaaaa #bbbbbb',
+        ),
+        15 * 60 => array(
+          'label' => '15 minutes',
+          'data'  => array(4 * 24 => '1 day', 4 * 48 => '2 days', 4 * 72 => '3 days', 4 * 96 => '4 days', 4 * 120 => '5 days'),
+          'color' => '#000000 #111111 #222222 #444444',
+        ),
         60 * 60 => array(
           'label' => 'hour',
-          'data'  => array(24 * 7 => '1 week', 24 * 14 => '2 weeks')
+          'data'  => array(24 * 7 => '1 week', 24 * 14 => '2 weeks', 24 * 21 => '3 weeks', 24 * 28 => '4 weeks'),
+          'color' => '#000000 #111111 #222222 #333333 #444444 #555555 #666666 #777777 #888888 #999999 #aaaaaa #bbbbbb',
+        ),
+        30 * 60 * 24 => array(
+          'label' => '12 hours',
+          'data'  => array(2 * 30 => '1 month', 2 * 60 => '2 months', 2 * 90 => '3 months', 2 * 120 => '4 months'),
+          'color' => '#000000 #111111 #222222 #333333 #444444 #555555 #666666 #777777 #888888 #999999 #aaaaaa #bbbbbb #cccccc #dddddd',
         ),
         60 * 60 * 24 => array(
           'label' => 'day',
-          'data'  => array(30 => '1 month', 60 => '2 months', 90 => '3 months')
+          'data'  => array(30 => '1 month', 60 => '2 months', 90 => '3 months', 120 => '4 months'),
+          'color' => '#000000 #111111 #222222 #333333 #444444 #555555 #666666',
         ),
         60 * 60 * 24 * 7 => array(
           'label' => 'week',
-          'data'  => array(8 => '2 months', 12 => '3 months', 26 => '6 months', 39 => '9 months', 52 => '12 months', 78 => '18 months', 104 => '24 months')
+          'data'  => array(8 => '2 months', 12 => '3 months', 26 => '6 months', 39 => '9 months', 52 => '12 months', 78 => '18 months', 104 => '24 months'),
+          'color' => '#000000 #111111 #222222 #444444',
         ),
         60 * 60 * 24 * 30 => array(
           'label' => 'month',
-          'data'  => array(12 => '1 year', 24 => '2 years', 36 => '3 years', 48 => '4 years')
+          'data'  => array(12 => '1 year', 24 => '2 years', 36 => '3 years', 48 => '4 years'),
+          'color' => '#000000 #111111 #222222 #444444',
         ),
       );
 
