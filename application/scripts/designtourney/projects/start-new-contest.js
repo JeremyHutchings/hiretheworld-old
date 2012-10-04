@@ -3,13 +3,17 @@ $(function() {
   // Toggle the HTW sign up form on click
   $('#signup').on('click', '#signup-link', function(ev) {
     ev.preventDefault();
+    $('#login-form').hide();
     $('#signup-form').slideToggle('fast');
+    setTimeout( function() { $(window).resize(); }, 0 );
   });
 
   // Toggle the HTW login form
   $('#login-box').on('click', '#login-link', function(ev) {
     ev.preventDefault();
+    $('#signup-form').hide();
     $('#login-form').slideToggle('fast');
+    setTimeout( function() { $(window).resize(); }, 0 );
   });
 
   //Popover for privacy checkbox
@@ -52,6 +56,9 @@ $(function() {
       }
     }
   });
+
+  // Validation for the login form
+  $('#login-form').validate();
 
   // Set up chose for industries
   $('#industries').chosen({add_new_options: true, required: true, default_text: ''});

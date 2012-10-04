@@ -60,60 +60,65 @@
           <!-- Sign up -->
           <? if( !$this->auth_user->loggedIn() ): ?>
             <hr />
-            <div class="row" id="signup">
-              <h3 class="text-center">
-                Sign up to Complete your Project!
-              </h3>
-              <div class="row tips">
-                <p class="span3 handwriting arrow-right slanted text-right visible-desktop">
-                  We don't post to your account
-                </p>
-                <p class="span signup-options">
-                  <a class="btn btn-large btn-fb fb-login" href="<?= site_url('users/fbLogin') ?>"><i class="icon-fb"></i> Sign Up with Facebook</a>
-                  <br />
-                  <small>Or <a href="#" id="signup-link">Sign up with your email address</a></small>
-                </p>
-                <p class="span3 handwriting slanted arrow-down visible-desktop">
-                  Sign up to save your project
-                </p>
+            <div id="signup">
+              <div class="span9 horiz-center" id="signup">
+                <h3 class="text-center">
+                  Sign up to Complete your Project!
+                </h3>
               </div>
               <div class="row">
-                <form class="span4 offset4 text-center hide" id="signup-form" method="post" action="<?= site_url('users/add') ?>">
-                  <?= form_input( array('name'=>'first_name', 'id'=>'first_name', 'class'=>'input-large required', 'placeholder'=>'First Name') ) ?>
-                  <br />
-                  <?= form_input( array('name'=>'last_name', 'id'=>'last_name', 'class'=>'input-large required', 'placeholder'=>'Last Name') ) ?>
-                  <br />
-                  <?= form_input( array('name'=>'email_address', 'id'=>'email_address', 'class'=>'input-large required email', 'placeholder'=>'Email Address') ) ?>
-                  <br />
-                  <?= form_hidden('user_type_id', htw_user::$_USER_TYPES['Client']) ?>
-                  <?= form_hidden('return_url', current_url()) ?>
-                  <button type="submit" class="btn btn-success btn-xlarge">Sign Up &amp; Continue</button>
-                  <br />
-                  <small>We take privacy seriously, your details are never shared with any 3rd parties. <a href="http://hiretheworld.zendesk.com/entries/20691726-what-is-hiretheworld-s-privacy-policy" title="View our Privacy Policy" target="_blank">view privacy policy</a></small>
-                </form>
+                <div class="span11 tips">
+                    <!-- <p class="span3 handwriting arrow-right text-right visible-desktop">
+                      We don't post to your account
+                    </p> -->
+                  <div class="row">
+                    <p class="offset4 span3 signup-options text-center">
+                      <a class="btn btn-large btn-fb fb-login" href="<?= site_url('users/fbLogin') ?>"><i class="icon-fb"></i> Sign Up with Facebook</a>
+                      <br />
+                      <small>Or <a href="#" id="signup-link">Sign up with your email address</a></small>
+                    </p>
+                  </div>
+                </div>
+              </div>
+              <div class="row">
+                <div class="span11 text-center">
+                  <form class="hide" id="signup-form" method="post" action="<?= site_url('users/add') ?>">
+                    <?= form_input( array('name'=>'first_name', 'id'=>'first_name', 'class'=>'span3 required', 'placeholder'=>'First Name') ) ?>
+                    <br />
+                    <?= form_input( array('name'=>'last_name', 'id'=>'last_name', 'class'=>'span3 required', 'placeholder'=>'Last Name') ) ?>
+                    <br />
+                    <?= form_input( array('name'=>'email_address', 'id'=>'email_address', 'class'=>'span3 required email', 'placeholder'=>'Email Address') ) ?>
+                    <br />
+                    <?= form_hidden('user_type_id', htw_user::$_USER_TYPES['Client']) ?>
+                    <?= form_hidden('return_url', current_url()) ?>
+                    <button type="submit" class="btn btn-success btn-xlarge">Sign Up &amp; Continue</button>
+                    <br />
+                    <small>We take privacy seriously, your details are never shared with any 3rd parties. <a href="http://hiretheworld.zendesk.com/entries/20691726-what-is-hiretheworld-s-privacy-policy" title="View our Privacy Policy" target="_blank">view privacy policy</a></small>
+                  </form>
+                </div>
               </div>
             </div>
 
             <!-- Log in box -->
-            <div class="row big-space">
-              <div class="span4" id="login-box">
-                <div class="well text-center">
-                  <strong>
-                    Already have an account?
-                    <a href="#" id="login-link">Log In Now</a>
-                  </strong>
-                </div>
+            <div class="span4 horiz-center big-space" id="login-box">
+              <div class="well text-center">
+                <strong>
+                  Already have an account?
+                  <a href="#" id="login-link">Log In Now</a>
+                </strong>
               </div>
             </div>
             <div class="row">
-              <form class="span4 offset4 text-center hide" id="login-form" method="post" action="<?= site_url('users/processLogin') ?>">
-                <?= form_input( array('name'=>'user_name', 'id'=>'user_name', 'class'=>'input-large required', 'placeholder'=>'User Name or Email Address') ) ?>
-                <br />
-                <?= form_password( array('name'=>'password', 'id'=>'password', 'class'=>'input-large required email', 'placeholder'=>'Password') ) ?>
-                <br />
-                <?= form_hidden('return_url', current_url()) ?>
-                <button type="submit" class="btn btn-success btn-xlarge">Log In &amp; Continue</button>
-              </form>
+              <div class="span11 text-center">
+                <form class="hide" id="login-form" method="post" action="<?= site_url('users/processLogin') ?>">
+                  <?= form_input( array('name'=>'user_name', 'id'=>'user_name', 'class'=>'span4 required email', 'placeholder'=>'User Name or Email Address') ) ?>
+                  <br />
+                  <?= form_password( array('name'=>'password', 'id'=>'password', 'class'=>'span4 required', 'placeholder'=>'Password') ) ?>
+                  <br />
+                  <?= form_hidden('return_url', current_url()) ?>
+                  <button type="submit" class="btn btn-success btn-xlarge">Log In &amp; Continue</button>
+                </form>
+              </div>
             </div>
           <? else: ?>
             <div class="row">
