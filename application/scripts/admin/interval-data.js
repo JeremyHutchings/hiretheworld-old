@@ -46,3 +46,14 @@ $('#interval-form select[name=numbuckets], #interval-form select[name=mode]').li
     }
   });
 });
+
+$('#refresh-graph').click(function() {
+  $.ajax({
+    type    : 'POST',
+    url     : window.location.href,
+    data    : $('#interval-form').serialize(),
+    success : function(data) {
+      reload_form(data);
+    }
+  });
+});

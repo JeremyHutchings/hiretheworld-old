@@ -58,6 +58,10 @@
 
     <div class="span-7">number of buckets: <?= $dataset_numbuckets ?></div>
 
+    <div class="span-10">
+      <a class="action right multi-click" id="refresh-graph">Refresh</a>
+    </div>
+
     <hr />
 
     <div class="span-24 last" id="interval-description"><?= $dataset_description ?></div>
