@@ -32,7 +32,7 @@
       <div class="span12">
         <div class="well well-white" id="brief-data">
           <div class="row">
-            <div class="span3">
+            <div class="span11">
               <h3>Choose a Project Type</h3>
             </div>
           </div>

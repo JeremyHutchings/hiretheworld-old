@@ -63,7 +63,7 @@
               <hr />
 
               <?= form_label($org_book_industry, 'industries') ?>
-              <select id="industries" class="industries-dropdown save-field required" multiple="multiple" name="industries[]" data-placeholder="Start typing" style="width:882px;">
+              <select id="industries" class="industries-dropdown save-field required desktop-hidden" multiple="multiple" name="industries[]" data-placeholder="Start typing" style="width:882px;">
                 <? foreach($industries as $industry) : ?>
                   <option value="<?= $industry ?>" <?= ( in_array($industry, $project_industries) ) ? 'selected' : '' ?> ><?= $industry ?></option>
                 <? endforeach ?>
@@ -107,7 +107,7 @@
 
                 <hr />
 
-                <div class="span11">
+                <div class="span11 hide">
                   <label>Do you have any files you want to share with our designers?</label>
                 </div>
 

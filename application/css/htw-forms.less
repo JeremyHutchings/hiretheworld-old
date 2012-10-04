@@ -36,6 +36,17 @@ select
   padding: 5px;
 }
 
+.row label input[type="radio"],
+.row label input[type="checkbox"]
+{
+  width: 20px;
+  height: 20px;
+
+  margin-top: -2px;
+  margin-right: 8px;
+}
+
+
 // For chosen fields
 .chzn-container ul.chzn-choices {
   padding: 12px;
@@ -48,12 +59,10 @@ select
   .border-radius(6px);
 }
 
-.row label input[type="radio"],
-.row label input[type="checkbox"]
-{
-  width: 20px;
-  height: 20px;
-
-  margin-top: -2px;
-  margin-right: 8px;
+form .chzn-container-multi .chzn-choices .search-choice {
+  #gradient .vertical(lighten(@blue, 10%), darken(@blue, 10%));
+  padding: 16px;
+  font-size: @baseFontSize + 4;
+  font-weight: bold;
+  color: @white;
 }

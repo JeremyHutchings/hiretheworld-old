@@ -63,6 +63,12 @@ $(function() {
   // Set up chose for industries
   $('#industries').chosen({add_new_options: true, required: true, default_text: ''});
 
+  // Adjust the chosen's width, based on the size of the textarea above it
+  $('#industries_chzn').css( 'width', $('textarea:first').outerWidth() - 4);
+  $(window).resize( function(ev) {
+    $('#industries_chzn').css( 'width', $('textarea:first').outerWidth() - 4);
+  });
+
   // Set up sliders
   $('.value-slider').each( function(){
       var id = $(this).attr('id');
@@ -193,11 +199,12 @@ $(function() {
   // Toggle file upload
   $('#more-project-details').on('change', '#upload-files', function(ev) {
     $('#upload-file-box').toggle();
+    $('#upload-file-box').prev().toggle();
 
     // scroll to this section
     if( $('#upload-file-box:visible').length ) {
       $('html, body').animate({
-        scrollTop: $('#upload-file-box').offset().top - 50
+        scrollTop: $('#upload-file-box').prev().offset().top - 50
       }, 1000);
     }
   });
