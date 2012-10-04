@@ -224,6 +224,26 @@ HTW Modified to support HTML inside placeholders:
         placeholder_html += '<span class="required-star">*</span>';
       }
 
+      // clone css of input into label
+      var clone_elements = ['height', 'width', 'padding-left', 'padding-right', 'padding-top', 'padding-bottom', 'font-size', 'font-family'];
+      for (var key in clone_elements)
+      {
+        var css_element = clone_elements[key];
+        label.css(css_element, input.css(css_element));
+      }
+
+      // set margin to margin + border
+      var cardinals = ['top', 'bottom', 'left', 'right'];
+      for (var key in cardinals)
+      {
+        var cardinal = cardinals[key];
+
+        var margin = parseInt(input.css('margin-' + cardinal));
+        var border = parseInt(input.css('border-' + cardinal + '-width'));
+
+        label.css('margin-' + cardinal, (margin + border) + 'px');
+      }
+
       label
         .html(placeholder_html)
         .css('top', input.position().top + 'px')

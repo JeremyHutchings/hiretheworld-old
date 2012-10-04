@@ -111,7 +111,7 @@
             <div class="row">
               <div class="span11 text-center">
                 <form class="hide" id="login-form" method="post" action="<?= site_url('users/processLogin') ?>">
-                  <?= form_input( array('name'=>'user_name', 'id'=>'user_name', 'class'=>'span4 required email', 'placeholder'=>'User Name or Email Address') ) ?>
+                  <?= form_input( array('name'=>'user_name', 'id'=>'user_name', 'class'=>'span4 required', 'placeholder'=>'User Name or Email Address') ) ?>
                   <br />
                   <?= form_password( array('name'=>'password', 'id'=>'password', 'class'=>'span4 required', 'placeholder'=>'Password') ) ?>
                   <br />
@@ -131,14 +131,14 @@
 
         <!-- Contact Us -->
         <div class="row tips" id="contact-us">
-          <p class="span2 offset3 handwriting slanted arrow-right">
+          <p class="span2 offset3 handwriting slanted arrow-right-on-bb visible-desktop">
                 Got questions?
           <p class="phone-number span2">
             1 888 771 9675
             <br />
             <small>9am to 5pm PST</small>
           </p>
-          <p class="span2 handwriting arrow-left visible-desktop">
+          <p class="span2 handwriting arrow-left-on-bb text-center visible-desktop">
             We're here to help!
           </p>
         </div>

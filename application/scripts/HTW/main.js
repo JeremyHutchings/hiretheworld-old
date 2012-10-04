@@ -208,38 +208,7 @@ function displayNotificationMessage() {
       notification_message_container.html('');
     } else {
       // no notifications exist yet
-      var content_container;
-
-      var header_yellow_container = $('#header-yellow');
-      if (header_yellow_container.length === 1) {
-        content_container = $('<div class="container"></div>');
-        header_yellow_container.after(content_container);
-      } else {
-        var dashboard_container = $('#dashboard');
-        content_container = $('#content');
-
-        // This is a hack just to make sure that the notifications show up
-        // Please clean up this file and get rid of this mess
-
-        if( typeof content_container.attr('class') === 'undefined' )
-          content_container.attr('class', '');
-
-        if (dashboard_container.length === 1) {
-          content_container = dashboard_container;
-        } else if (content_container.length === 1) {
-          if ($.inArray('container', content_container.attr('class').split(/\s+/)) === -1) {
-            content_container = $('.container', content_container).first();
-          }
-        } else {
-          $('.container').each(function() {
-            if ( $(this).attr('id') === 'header-nav' ) {
-              content_container = $(this);
-              return false;
-            }
-          });
-        }
-      }
-
+      var content_container = $('#start-of-content .container');
       switch (style_version)
       {
         case 2 :

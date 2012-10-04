@@ -175,7 +175,9 @@
         <img src="<?= site_url('application/images/ajax.gif?vers=1.0', true) ?>" alt="ajax-loader" />
       </div>
     </div>
-    <? $this->load->view($view); ?>
+    <div id="start-of-content">
+      <? $this->load->view($view); ?>
+    </div>
 
 <!-- Middle Content Ends -->
 

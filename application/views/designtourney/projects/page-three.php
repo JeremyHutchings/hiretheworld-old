@@ -321,14 +321,14 @@
 
         <!-- Contact Us -->
         <div class="row tips" id="contact-us">
-          <p class="span2 offset3 handwriting slanted arrow-right">
+          <p class="span2 offset3 handwriting slanted arrow-right-on-bb visible-desktop">
                 Got questions?
           <p class="phone-number span2">
             1 888 771 9675
             <br />
             <small>9am to 5pm PST</small>
           </p>
-          <p class="span2 handwriting arrow-left visible-desktop">
+          <p class="span2 handwriting arrow-left-on-bb text-center visible-desktop">
             We're here to help!
           </p>
         </div>

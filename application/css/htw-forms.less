@@ -13,17 +13,13 @@ label.placeholder .required-star
   color: #ffcccc;
   padding-left: 8px;
 }
-
 input[type="text"], input[type="password"], textarea, select
 {
-  padding: 12px;
-  font-size: @baseFontSize + 8;
-  line-height: @baseLineHeight + 22;
   border-color: @htwGray;
   border-width: 3px;
   margin-left: -3px;
   margin-top: -3px;
-  .border-radius(6px);
+  .border-radius(3px);
   &[class*="span"] {
     margin-left: -3px;
   }
@@ -45,7 +41,14 @@ select
   margin-top: -2px;
   margin-right: 8px;
 }
-
+@media (min-width: 1200px) {
+  input[type="text"], input[type="password"], textarea, select {
+    padding: 12px;
+    line-height: @baseLineHeight + 22;
+    .border-radius(6px);
+    font-size: @baseFontSize + 8;
+  }
+}
 
 // For chosen fields
 .chzn-container ul.chzn-choices {
