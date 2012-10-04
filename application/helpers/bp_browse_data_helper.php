@@ -225,3 +225,135 @@
 
     return $bp_data;
   }
+
+  /**
+   * interval browse data
+   *
+   * @return array
+   */
+  function interval_browse_data()
+  {
+    // main buffer array to return
+    $interval_data = array();
+
+    // standard atdf values
+    $std_interval =
+      array(
+        5 * 60 => array(
+          'label' => '5 minutes',
+          'data'  => array(12 * 24 => '1 day', 12 * 48 => '2 days', 12 * 72 => '3 days'),
+          'color' => '#000000 #111111 #222222 #333333 #444444 #555555 #666666 #777777 #888888 #999999 #aaaaaa #bbbbbb',
+        ),
+        15 * 60 => array(
+          'label' => '15 minutes',
+          'data'  => array(4 * 24 => '1 day', 4 * 48 => '2 days', 4 * 72 => '3 days', 4 * 96 => '4 days', 4 * 120 => '5 days'),
+          'color' => '#000000 #222222 #444444 #666666',
+        ),
+        60 * 60 => array(
+          'label' => 'hour',
+          'data'  => array(24 * 7 => '1 week', 24 * 14 => '2 weeks', 24 * 21 => '3 weeks', 24 * 28 => '4 weeks'),
+          'color' => '#000000 #111111 #222222 #333333 #444444 #555555 #666666 #777777 #888888 #999999 #aaaaaa #bbbbbb',
+        ),
+        60 * 60 * 4 => array(
+          'label' => '4 hours',
+          'data'  => array(6 * 30 => '1 month', 6 * 60 => '2 months', 6 * 90 => '3 months', 6 * 120 => '4 months'),
+          'color' => '#000000 #111111 #222222 #333333 #444444 #555555',
+        ),
+        60 * 60 * 12 => array(
+          'label' => '12 hours',
+          'data'  => array(2 * 30 => '1 month', 2 * 60 => '2 months', 2 * 90 => '3 months', 2 * 120 => '4 months'),
+          'color' => '#000000 #111111 #222222 #333333 #444444 #555555 #666666 #777777 #888888 #999999 #aaaaaa #bbbbbb #cccccc #dddddd',
+        ),
+        60 * 60 * 24 => array(
+          'label' => 'day',
+          'data'  => array(30 => '1 month', 60 => '2 months', 90 => '3 months', 120 => '4 months'),
+          'color' => '#000000 #111111 #222222 #333333 #444444 #555555 #666666',
+        ),
+        60 * 60 * 24 * 7 => array(
+          'label' => 'week',
+          'data'  => array(8 => '2 months', 12 => '3 months', 26 => '6 months', 39 => '9 months', 52 => '12 months', 78 => '18 months', 104 => '24 months'),
+          'color' => '#000000 #222222 #444444 #666666',
+        ),
+        60 * 60 * 24 * 30 => array(
+          'label' => 'month',
+          'data'  => array(12 => '1 year', 24 => '2 years', 36 => '3 years', 48 => '4 years'),
+          'color' => '#000000 #222222 #444444 #666666',
+        ),
+      );
+
+    $interval_data[] =
+      array(
+        'label' => 'users online',
+        'desc'  => 'number of users / interval',
+        'table' => 'session_length',
+        'expr' => 'COUNT(DISTINCT EXPR_FIELD)',
+        'expr_pos' => 'user_id',
+        'expr_neg' => 'NULL',
+        'field_begin' => 'time_begin',
+        'field_end' => 'modified',
+        'data'  => $std_interval,
+      );
+
+    $interval_data[] =
+      array(
+        'label' => 'users actions',
+        'desc'  => 'number of user actions / interval',
+        'table' => 'session_length',
+        'expr' => 'SUM(EXPR_FIELD)',
+        'expr_pos' => 'update_count + 1',
+        'expr_neg' => '0',
+        'field_begin' => 'time_begin',
+        'field_end' => 'modified',
+        'data'  => $std_interval,
+      );
+
+    $interval_data[] =
+      array(
+        'label' => 'design contest entries',
+        'desc'  => 'number of contest entries / interval',
+        'table' => 'dt_entries',
+        'expr' => 'COUNT(EXPR_FIELD)',
+        'expr_pos' => 'id',
+        'expr_neg' => 'NULL',
+        'field_begin' => 'date',
+        'data'  => $std_interval,
+      );
+
+    $interval_data[] =
+      array(
+        'label' => 'comments (including feedback)',
+        'desc'  => 'number of comments / interval',
+        'table' => 'comments',
+        'expr' => 'COUNT(EXPR_FIELD)',
+        'expr_pos' => 'id',
+        'expr_neg' => 'NULL',
+        'field_begin' => 'date',
+        'data'  => $std_interval,
+      );
+
+    $interval_data[] =
+      array(
+        'label' => 'user: registration',
+        'desc'  => 'number of registrations / interval',
+        'table' => 'users',
+        'expr' => 'COUNT(EXPR_FIELD)',
+        'expr_pos' => 'id',
+        'expr_neg' => 'NULL',
+        'field_begin' => 'registration_date',
+        'data'  => $std_interval,
+      );
+
+    $interval_data[] =
+      array(
+        'label' => 'user: last active',
+        'desc'  => 'number of last active / interval',
+        'table' => 'users',
+        'expr' => 'COUNT(EXPR_FIELD)',
+        'expr_pos' => 'id',
+        'expr_neg' => 'NULL',
+        'field_begin' => 'last_active',
+        'data'  => $std_interval,
+      );
+
+    return $interval_data;
+  }

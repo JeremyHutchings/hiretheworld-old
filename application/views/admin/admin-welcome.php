@@ -27,6 +27,7 @@
     <li><a href="<?= site_url('admin/withdrawals') ?>">Withdrawals</a></li>
     <li><a href="<?= site_url('admin/social') ?>">Social Clicks</a></li>
     <li><a href="<?= site_url('admin/bpdata') ?>">BP Data</a></li>
+    <li><a href="<?= site_url('admin/intervaldata') ?>">Interval Data</a></li>
   </ul>
 
   <h2>Marketing</h2>
