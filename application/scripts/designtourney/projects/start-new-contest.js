@@ -6,6 +6,11 @@ $(function() {
     $('#login-form').hide();
     $('#signup-form').slideToggle('fast');
     setTimeout( function() { $(window).resize(); }, 0 );
+
+    // Kill validation messages on the login form
+    $('#login-form input').each( function(index, element) {
+      notsuck(element);
+    });
   });
 
   // Toggle the HTW login form
@@ -14,6 +19,11 @@ $(function() {
     $('#signup-form').hide();
     $('#login-form').slideToggle('fast');
     setTimeout( function() { $(window).resize(); }, 0 );
+
+    // Kill validation messages on the signup form
+    $('#signup-form input').each( function(index, element) {
+      notsuck(element);
+    });
   });
 
   //Popover for privacy checkbox

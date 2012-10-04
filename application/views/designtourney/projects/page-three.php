@@ -36,7 +36,7 @@
             </p>
           </div>
           <div class="row" id="project-summary">
-            <div class="span3">
+            <div class="span11">
               <h3>Project Summary</h3>
             </div>
             <div class="span11">

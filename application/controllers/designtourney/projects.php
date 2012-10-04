@@ -2745,8 +2745,11 @@ class Projects extends CI_Controller {
             $this->project->saveFeature( $this->project->feature('see', true)->id, $this->project->featureType('free')->id );
           }
           $this->session->unset_userdata('design-contest-info');
-          redirect('start-a-design-contest/'.$this->pt->url_name.'/'.$this->project->id.'/?step=2');
-          return;
+          if( !empty( $this->project->organization_name) )
+          {
+            redirect('start-a-design-contest/'.$this->pt->url_name.'/'.$this->project->id.'/?step=2');
+            return;
+          }
         }
       }
     }
