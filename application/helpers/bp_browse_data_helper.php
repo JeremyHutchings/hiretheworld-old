@@ -302,5 +302,29 @@
         'data'  => $std_interval,
       );
 
+    $interval_data[] =
+      array(
+        'label' => 'design contest entries',
+        'desc'  => 'number of contest entries / interval',
+        'table' => 'dt_entries',
+        'expr' => 'COUNT(EXPR_FIELD)',
+        'expr_pos' => 'id',
+        'expr_neg' => 'NULL',
+        'field_begin' => 'date',
+        'data'  => $std_interval,
+      );
+
+    $interval_data[] =
+      array(
+        'label' => 'comments (including feedback)',
+        'desc'  => 'number of comments / interval',
+        'table' => 'comments',
+        'expr' => 'COUNT(EXPR_FIELD)',
+        'expr_pos' => 'id',
+        'expr_neg' => 'NULL',
+        'field_begin' => 'date',
+        'data'  => $std_interval,
+      );
+
     return $interval_data;
   }

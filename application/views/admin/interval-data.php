@@ -21,7 +21,7 @@
     $dataset_expr_pos = $intervaldata[$selected_dataset]['expr_pos'];
     $dataset_expr_neg = $intervaldata[$selected_dataset]['expr_neg'];
     $dataset_field_begin = $intervaldata[$selected_dataset]['field_begin'];
-    $dataset_field_end = $intervaldata[$selected_dataset]['field_end'];
+    $dataset_field_end = (isset($intervaldata[$selected_dataset]['field_end'])) ? $intervaldata[$selected_dataset]['field_end'] : null;
 
     $dataset_bucketsize = extract_subelements_from_array($intervaldata[$selected_dataset]['data'], 'label');
 
