@@ -56,7 +56,7 @@
           </ul>
         </div>
         <div class="menu dropdown">
-          <b>Our Work</b>
+          <b>Browse</b>
           <ul class="list">
             <li class="first-element"><a href="<?= site_url('graphic-design/examples/all') ?>">Design Gallery</a></li>
             <li><a href="<?= site_url('browse/projects/DESIGN') ?>">Open Contests</a></li>

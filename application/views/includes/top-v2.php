@@ -68,7 +68,7 @@
             </li>
             <li class="dropdown">
               <a href="#" class="dropdown-toggle" data-toggle="dropdown">
-                Our Work
+                Browse
                 <b class="caret"></b>
               </a>
               <ul class="dropdown-menu">
