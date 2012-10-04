@@ -247,7 +247,7 @@
         15 * 60 => array(
           'label' => '15 minutes',
           'data'  => array(4 * 24 => '1 day', 4 * 48 => '2 days', 4 * 72 => '3 days', 4 * 96 => '4 days', 4 * 120 => '5 days'),
-          'color' => '#000000 #111111 #222222 #444444',
+          'color' => '#000000 #222222 #444444 #666666',
         ),
         60 * 60 => array(
           'label' => 'hour',
@@ -267,12 +267,12 @@
         60 * 60 * 24 * 7 => array(
           'label' => 'week',
           'data'  => array(8 => '2 months', 12 => '3 months', 26 => '6 months', 39 => '9 months', 52 => '12 months', 78 => '18 months', 104 => '24 months'),
-          'color' => '#000000 #111111 #222222 #444444',
+          'color' => '#000000 #222222 #444444 #666666',
         ),
         60 * 60 * 24 * 30 => array(
           'label' => 'month',
           'data'  => array(12 => '1 year', 24 => '2 years', 36 => '3 years', 48 => '4 years'),
-          'color' => '#000000 #111111 #222222 #444444',
+          'color' => '#000000 #222222 #444444 #666666',
         ),
       );
 
@@ -284,6 +284,19 @@
         'expr' => 'COUNT(DISTINCT EXPR_FIELD)',
         'expr_pos' => 'user_id',
         'expr_neg' => 'NULL',
+        'field_begin' => 'time_begin',
+        'field_end' => 'modified',
+        'data'  => $std_interval,
+      );
+
+    $interval_data[] =
+      array(
+        'label' => 'users actions',
+        'desc'  => 'number of user actions / interval',
+        'table' => 'session_length',
+        'expr' => 'SUM(EXPR_FIELD)',
+        'expr_pos' => 'update_count + 1',
+        'expr_neg' => '0',
         'field_begin' => 'time_begin',
         'field_end' => 'modified',
         'data'  => $std_interval,
