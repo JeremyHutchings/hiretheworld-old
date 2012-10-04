@@ -1347,7 +1347,14 @@ class Admin extends CI_Controller {
       $data['debug']['contestId'] = json_encode($contestId);
 
       if ($contestId) {
-        $this->db->insert('mkt_metadata_contest', array('contest_id' => $contestId, 'first_page' => ($first ? 1 : 0)));
+        $this->load->model('Mkt_Metadata_Contest', 'mkt_metadata_contest', true);
+        $this->mkt_metadata_contest->read(array('contest_id' => $contestId));
+        if (!$this->mkt_metadata_contest->exists())
+        {
+          $this->mkt_metadata_contest->contest_id = $contestId;
+          $this->mkt_metadata_contest->save();
+        }
+
         $this->db->delete('mkt_metadata_all_niches', array('mkt_metadata_source_id' => $contestId, 'mkt_metadata_type_id' => 1));
 
         if (!empty($niches))
@@ -1388,15 +1395,24 @@ class Admin extends CI_Controller {
       $url = $this->input->post('url');
       $first = $this->input->post('first-page');
 
+      $first = (!empty($first));
+
       if($contestId) // Coming from /admin/mkt/contest/
       {
         // We've made a decision about this contest, flag it as checked.
         $this->db->where('id', $contestId)->update('dt_projects', array('mkt_material_checked' => 1));
+
+        $this->load->model('Mkt_Metadata_Contest', 'mkt_metadata_contest', true);
+        $this->mkt_metadata_contest->read(array('contest_id' => $contestId));
+        $this->mkt_metadata_contest->contest_id = $contestId;
+        $this->mkt_metadata_contest->first_page = $first;
+        $this->mkt_metadata_contest->save();
+
         redirect($url);
         return;
       }
       elseif($jobId)
-        {
+      {
         $candidate = explode('|', $this->input->post('candidates'));
 
         if( $add )
