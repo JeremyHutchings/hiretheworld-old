@@ -59,7 +59,7 @@
       <div class="span-16 last footer-mid-bottom">
         <ul class="span-4 ">
           <li><a href="<?= site_url('graphic-design/examples/all') ?>">Design Contest Examples</a></li>
-          <li><a href="<?= site_url('start-a-design-project') ?>">Start a Design Project</a></li>
+          <!-- <li><a href="<?= site_url('start-a-design-project') ?>">Start a Design Project</a></li> -->
         </ul>
         <ul class="span-4 ">
           <li><a href="<?= site_url('book-cover-design') ?>">Book Cover Design</a></li>

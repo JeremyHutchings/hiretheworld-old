@@ -345,8 +345,8 @@
 
       <div class="foot">
         <div class="bluetext"><a href="<?= site_url('freelance/jobs/mine/active') ?>" class="bluelink">View All</a></div>
-        <span class="divide"></span>
-        <div class="bluetext"><a href="<?= site_url('start-a-design-project') ?>" class="bluelink"> Post a New Project</a></div>
+        <!-- <span class="divide"></span>
+        <div class="bluetext"><a href="<?= site_url('start-a-design-project') ?>" class="bluelink"> Post a New Project</a></div> -->
       </div>
     </div>
     <? endif ?>
