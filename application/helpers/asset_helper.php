@@ -733,6 +733,10 @@ function get_assets($path)
       $assets['style_sheets'] = array('HTW/button-tabs.css', 'admin/admin-header.css');
       $assets['scripts'] = array('admin/bp-data.js');
       break;
+    case 'admin/intervaldata':
+      $assets['style_sheets'] = array('HTW/button-tabs.css', 'admin/admin-header.css');
+      $assets['scripts'] = array('admin/interval-data.js');
+      break;
 
       /* assets for home controller */
     case 'home/howItWorks':
