@@ -444,17 +444,23 @@ $(function() {
     ev.preventDefault();
     $(this).hide();
     $('#promo-box').show();
+    setTimeout( function() {
+      $('#promo-code').focus()
+    }, 0);
   });
 
   // Save project and promo on blur
   $('#price-information').on('blur', '#promo-code', function(ev) {
-    $('#promo-box').hide();
-    $('#promo-link').show();
     saveBrief();
+    setTimeout(function() {
+      $('#promo-box').hide();
+      $('#promo-link').show();
+    },0);
   });
 
   $('#price-information').on('click', '#save-promo', function(ev) {
     ev.preventDefault();
+    $('#promo-code').blur();
   });
 
   // Auto fill the country and province
@@ -512,7 +518,7 @@ function projectData()
   if( checked_styles.length )
     this.style_id = checked_styles;
 
-  if( $('#promo-code:visible').length ) {
+  if( $('#promo-code').length ) {
     obj.promo_code = $('#promo-code').val();
   }
 
