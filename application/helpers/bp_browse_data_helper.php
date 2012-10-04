@@ -254,7 +254,12 @@
           'data'  => array(24 * 7 => '1 week', 24 * 14 => '2 weeks', 24 * 21 => '3 weeks', 24 * 28 => '4 weeks'),
           'color' => '#000000 #111111 #222222 #333333 #444444 #555555 #666666 #777777 #888888 #999999 #aaaaaa #bbbbbb',
         ),
-        30 * 60 * 24 => array(
+        60 * 60 * 4 => array(
+          'label' => '4 hours',
+          'data'  => array(6 * 30 => '1 month', 6 * 60 => '2 months', 6 * 90 => '3 months', 6 * 120 => '4 months'),
+          'color' => '#000000 #111111 #222222 #333333 #444444 #555555',
+        ),
+        60 * 60 * 12 => array(
           'label' => '12 hours',
           'data'  => array(2 * 30 => '1 month', 2 * 60 => '2 months', 2 * 90 => '3 months', 2 * 120 => '4 months'),
           'color' => '#000000 #111111 #222222 #333333 #444444 #555555 #666666 #777777 #888888 #999999 #aaaaaa #bbbbbb #cccccc #dddddd',
@@ -323,6 +328,30 @@
         'expr_pos' => 'id',
         'expr_neg' => 'NULL',
         'field_begin' => 'date',
+        'data'  => $std_interval,
+      );
+
+    $interval_data[] =
+      array(
+        'label' => 'user: registration',
+        'desc'  => 'number of registrations / interval',
+        'table' => 'users',
+        'expr' => 'COUNT(EXPR_FIELD)',
+        'expr_pos' => 'id',
+        'expr_neg' => 'NULL',
+        'field_begin' => 'registration_date',
+        'data'  => $std_interval,
+      );
+
+    $interval_data[] =
+      array(
+        'label' => 'user: last active',
+        'desc'  => 'number of last active / interval',
+        'table' => 'users',
+        'expr' => 'COUNT(EXPR_FIELD)',
+        'expr_pos' => 'id',
+        'expr_neg' => 'NULL',
+        'field_begin' => 'last_active',
         'data'  => $std_interval,
       );
 
