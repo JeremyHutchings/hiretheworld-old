@@ -315,6 +315,19 @@
 
     $interval_data[] =
       array(
+        'label' => 'actions per user',
+        'desc'  => 'number of actions per user / interval',
+        'table' => 'session_length',
+        'expr' => 'IF(COUNT(DISTINCT EXPR_FIELD2) > 0, SUM(EXPR_FIELD1) / COUNT(DISTINCT EXPR_FIELD2), 0)',
+        'expr_pos' => array('EXPR_FIELD1' => 'update_count + 1', 'EXPR_FIELD2' => 'user_id'),
+        'expr_neg' => array('EXPR_FIELD1' => '0', 'EXPR_FIELD2' => 'NULL'),
+        'field_begin' => 'time_begin',
+        'field_end' => 'modified',
+        'data'  => $std_interval,
+      );
+
+    $interval_data[] =
+      array(
         'label' => 'design contest entries',
         'desc'  => 'number of contest entries / interval',
         'table' => 'dt_entries',
