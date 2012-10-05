@@ -86,7 +86,7 @@
           $this->load->view('includes/top-v2');
         }
 
-        echo '<div class="hidden" id="style-version">' . $style_version . '</div>';
+        echo '<div class="hidden" id="style-version" style="display:none">' . $style_version . '</div>';
       ?>
 <!-- Header Ends -->
 
