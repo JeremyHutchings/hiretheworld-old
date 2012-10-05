@@ -8,7 +8,7 @@
 
   <!-- OTHER TAB BUTTONS -->
   <ul id="tabs" class="buttons dark-grey light-grey">
-    <? if( $this->auth_user->owns($project) and !$project->ended() and $page != 'designer' ): ?>
+    <? if( $this->auth_user->owns($project) && !$project->ended() && $page != 'designer' && $project->numberOfEntries() > 0 ): ?>
     <li class="first <?= ($page == 'view') ? 'current' : '' ?>">
       <a href="<?= createProjectURL($project) ?>" >View Entries</a>
     </li>
@@ -22,7 +22,7 @@
       <li class="last">
         <a href="<?= profileLink($user_id) ?>" >View Profile</a>
       </li>
-    <? elseif( $page != 'view' ): ?>
+    <? elseif( $page != 'view' && !$this->auth_user->owns( $project ) ): ?>
       <li class="first last <?= ($page == 'view') ? 'current' : '' ?>">
         <a href="<?= createProjectURL($project) ?>" >View All Entries</a>
       </li>

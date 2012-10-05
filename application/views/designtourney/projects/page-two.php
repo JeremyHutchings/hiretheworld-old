@@ -30,11 +30,13 @@
     <div class="row" id="project-brief-step-two">
       <div class="span12">
         <div class="well well-white" id="brief-data">
-          <div class="row">
-            <p class="span5 return">
-              <a href="<?= site_url('start-a-design-contest/'.$project_type_url_name.'/'.$project->id.'/') ?>"><i class="icon-back"></i> Want to change the project name or type?</a>
-            </p>
-          </div>
+          <? if( !$editing ): ?>
+            <div class="row">
+              <p class="span5 return">
+                <a href="<?= site_url('start-a-design-contest/'.$project_type_url_name.'/'.$project->id.'/') ?>"><i class="icon-back"></i> Want to change the project name or type?</a>
+              </p>
+            </div>
+          <? endif ?>
 
           <!-- Project name -->
           <div class="row">

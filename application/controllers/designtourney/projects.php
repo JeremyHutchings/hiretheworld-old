@@ -814,6 +814,11 @@ class Projects extends CI_Controller {
             $config['total_rows'] = ceil($this->project->numberOfEntries($filter, $conditions) / entry::$_PER_PAGE);
           }
         }
+        if( $this->auth_user->owns( $this->project ) && $this->project->numberOfEntries() == 0 )
+        {
+          redirect('designtourney/projects/add-ons/'.$this->project->id);
+          return;
+        }
         $this->pagination->initialize($config);
 
         $this->load->model('comment', 'comment', true);
@@ -1562,7 +1567,7 @@ class Projects extends CI_Controller {
         {
           case 'publish':
             $project_type = $this->project->projectType()->url_name;
-            redirect('start-a-design-contest/'.$this->project->id.'/'.$project_type.'/?step=3', true);
+            redirect('start-a-design-contest/'.$project_type.'/'.$this->project->id.'/?step=3', true);
             return;
 
             break;
@@ -2710,7 +2715,15 @@ class Projects extends CI_Controller {
         $data['project_type_url_name'] = $this->pt->url_name;
         $data['project_type_id'] = $this->pt->id;
         if( !$this->input->get('step') )
+        {
+          if( $this->project->published() )
+          {
+            redirect( createProjectURL($this->project) );
+            return;
+          }
+
           $data['view'] = 'projects/page-one';
+        }
         elseif( $this->input->get('step') == 2 )
         {
           $this->load->model('file');
@@ -2719,11 +2732,23 @@ class Projects extends CI_Controller {
           $data['sliderQuestions'] = $this->project->questions( false, 'slider' );
           $data['logo_styles'] = $this->getStyles();
           $data['view'] = 'projects/page-two';
+          if( $this->project->published() )
+            $data['editing'] = true;
+          else
+            $data['editing'] = false;
         }
         elseif( $this->input->get('step') == 3 )
         {
+          if( $this->project->published() )
+          {
+            $this->session->set_usermsg(2, 'Your project was successfully updated!');
+            redirect( createProjectURL($this->project) );
+            return;
+          }
+
           $this->load->model('country');
           $this->load->model('ledger');
+          $this->load->model('paymentmethod');
           $data['view'] = 'projects/page-three';
           $data['countries'] = prepare_for_dropdown( $this->country->all('object', array('name'=>'ASC')), 'name', 'code', 'Country' );
           $data['exp_months'] = prepare_for_dropdown(paymentMethod::$_MONTHS, null, null, null);
@@ -2732,6 +2757,7 @@ class Projects extends CI_Controller {
           if ( $balance_credit <= 0 )
             $balance_credit = 0;
           $data['balance_credit'] = $balance_credit;
+          $data['pmObj'] = $this->paymentmethod;
         }
 
         // If there are information in the session for a design contest
@@ -2802,7 +2828,7 @@ class Projects extends CI_Controller {
     $this->project->populate( $this->input->post() );
     if( empty($this->project->owner_id) )
       $this->project->owner_id = $this->auth_user->id;
-    if( empty($this->project->sataus) )
+    if( empty($this->project->status) )
       $this->project->status = project::$_STATUS['Draft'];
     $this->project->saved = dbtime();
 
@@ -2871,6 +2897,7 @@ class Projects extends CI_Controller {
         $budgetType = $this->project->budgetType();
 
         $is_private = ( $this->project->has('see') || $this->project->has('nda') );
+        $this->project->length = $budgetType['max_length'];
 
         // Save all the free features of this package
         $this->project->saveFeatures( null, $budgetType['features'] );
@@ -2925,12 +2952,14 @@ class Projects extends CI_Controller {
         $return->package_type = $budgetType->name;
         if( $tax > 0 )
           $return->tax = money( $tax );
-        $return->discount = money( $discount );
+        if( $discount > 0 )
+          $return->discount = money( $discount );
         $return->subtotal = money( $subtotal, true );
         if( $privacy_fee > 0 )
           $return->privacy = money( $this->project->feature('nda', true)->price, true );
         $return->total = money( $total );
-        $return->balance_credit = money( $balance_credit );
+        if( $balance_credit > 0 )
+          $return->balance_credit = money( $balance_credit );
       }
     }
 
@@ -2940,6 +2969,25 @@ class Projects extends CI_Controller {
     $return->success = true;
     $return->project_id = $this->project->id;
     view_json_response($return);
+  }
+
+  /**
+  * This function allows editing by redirecting
+  * to the second step of the new project funnel
+  */
+  public function edit( $id )
+  {
+    $this->project->read( $id );
+    if( $this->project->exists() && $this->auth_user->owns( $this->project ) )
+    {
+      redirect( 'start-a-design-contest/'.$this->project->projectType()->url_name.'/'.$this->project->id.'/?step=2', true);
+      return;
+    }
+    $this->session->set_usermsg(4, 'You cannot edit this project');
+    if( $this->project->exists() )
+      redirect( createProjectURL( $this->project ) );
+    else
+      redirect();
   }
 
   /**

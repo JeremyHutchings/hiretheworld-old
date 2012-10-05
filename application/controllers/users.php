@@ -3193,23 +3193,30 @@ class Users extends CI_Controller {
   public function saveAddress()
   {
     $address = $this->auth_user->address();
-    $address->populate( $this->input->post() );
-    $address->user_id = $this->auth_user->id;
-    $this->load->model('country');
-    $data['success'] = false;
-
-    // If we have a country_code instead of a coutnry_id
-    if( $this->input->post('country_code') )
+    if( $address->exists() )
     {
-      $this->country->read( array('code'=>$this->input->post('country_code')) );
-      $address->country_id = $this->country->id;
-    }
-
-    // Only save if there is a country
-    if( is_numeric($address->country_id) )
-    {
-      $address->save();
       $data['success'] = true;
+    }
+    else
+    {
+      $address->populate( $this->input->post() );
+      $address->user_id = $this->auth_user->id;
+      $this->load->model('country');
+      $data['success'] = false;
+
+      // If we have a country_code instead of a coutnry_id
+      if( $this->input->post('country_code') )
+      {
+        $this->country->read( array('code'=>$this->input->post('country_code')) );
+        $address->country_id = $this->country->id;
+      }
+
+      // Only save if there is a country
+      if( is_numeric($address->country_id) )
+      {
+        $address->save();
+        $data['success'] = true;
+      }
     }
 
     view_json_response($data);

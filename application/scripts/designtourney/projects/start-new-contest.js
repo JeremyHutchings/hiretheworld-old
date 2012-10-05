@@ -395,13 +395,41 @@ $(function() {
         notsuck( element );
       });
       $('#price-information').show();
-    } else {
-      $('#payment-form-paypal').hide();
+    }
+    else {
       $('#payment-form-cc').show();
-      $('#price-information').show();
+      $('#payment-form-paypal').hide();
       $('input, select, textarea', '#payment-form-paypal').each( function(index, element) {
-        notsuck( element );
-      });
+          notsuck( element );
+        });
+      $('#price-information').show();
+      // If they already have a pm on file, then first
+      // show the selection of adding a new pm or
+      // using an existing one
+      if( $('#existing-pm').length ) {
+
+        $('#existing-pm').show();
+        $('#payment-form-cc').on('click', 'input[name="payment_method_id"]', function(ev) {
+          if( $(this).attr('id') == 'new-pm' ) {
+            $('#new-card').show();
+            $('#pay-and-start').css('margin-top', '');
+          }
+          else {
+            $('#new-card').hide();
+            $('#pay-and-start').css('margin-top', 200);
+            $('input, select, textarea', '#payment-form-cc').each( function(index, element) {
+              notsuck( element );
+            });
+          }
+        });
+
+        // Trigger the click event to fix the css on the pay button
+        $('#payment-form-cc input[name="payment_method_id"]:checked').click();
+      }
+      else {
+        $('#payment-form-paypal').hide();
+        $('#payment-form-cc').show();
+      }
     }
 
     $('html, body').animate({
@@ -670,6 +698,6 @@ function updateDisplay( data ) {
     $('#account-balance-amount').text( 'Current balance: ' + data.balance_credit );
   }
   else {
-    $('#privacy-amount').text('');
+    $('#account-balance-amount').text('');
   }
 }

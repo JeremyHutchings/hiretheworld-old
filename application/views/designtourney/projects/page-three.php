@@ -169,7 +169,7 @@
           </div>
 
           <!-- Payment method -->
-          <div class="row <?= $budgetType? '' : 'hide' ?>" id="payment-methods">
+          <div class="row <?= $budgetType? '' : 'hide' ?>" id="payment-methods">\
             <div class="span11">
               <h3>Select your Payment Method</h3>
             </div>
@@ -219,37 +219,63 @@
             <div class="span11">
               <form id="payment-form-cc" action="<?= site_url('designtourney/projects/pay/'.$project->id.'/') ?>" method="post" class="hide">
                 <div class="row" id="payment-box-cc">
-                  <div class="span11" id="credit-card-info">
-                    <h3 class="span6">Payment Details</h3>
-                    <div class="span5">
-                      <?= form_input( array('name'=>'cardOwner', 'id'=>'cardOwner', 'value'=>$this->auth_user->first_name.' '.$this->auth_user->last_name, 'class'=>'span5 required', 'placeholder'=>'Name on Card') ) ?>
-                      <?= form_label('Card Number', 'cardNumber') ?>
-                      <?= form_input( array('name'=>'cardNumber', 'id'=>'cardNumber', 'class'=>'limitedcreditcard required forget span5', 'maxlength'=>16, 'placeholder'=>'Card Number') ) ?>
-                      <div class="row">
-                        <?= form_label('Expiration', 'expMonth', array('class'=>'span2')) ?>
-                        <?= form_label('Security Code', 'CVDNumber', array('class'=>'span3 text-right hidden-phone')) ?>
+                  <? if( count($project->owner()->paymentMethods()) > 0 ): ?>
+                    <div id="existing-pm" class="hide">
+                      <? foreach( $project->owner()->paymentMethods() as $pm ): $pm = $pmObj->load( $pm ) ?>
+                      <?
+                        if( ($pm->is('active') || $pm->is('inProgress')) && ($pm->tried < PaymentMethod::$_VERIFICATION_TRIES_LIMIT) )
+                          $checked = true;
+                        else
+                          $checked = false;
+                      ?>
+                        <div class="span11">
+                          <label>
+                            <?= form_radio( array('name'=>'payment_method_id', 'value'=>$pm->id, 'checked'=>$checked) ) ?>
+                            Pay using <?= $pm->cardType() ?> ending in <?= $pm->identifier ?>
+                          </label>
+                        </div>
+                      <? endforeach ?>
+                      <div class="span11">
+                        <label>
+                          <?= form_radio( array('name'=>'payment_method_id', 'id'=>'new-pm', 'checked'=>false) ) ?>
+                          Add a new Visa or Master Card
+                        </label>
                       </div>
-                      <?= form_dropdown( 'expMonth', $exp_months, null, 'id="expMonth" class="required span1"' ) ?>
-                      <?= form_dropdown( 'expYear', $exp_years, null,  'id="expYear" class="required span2"' ) ?>
-                      <?= form_label('Security Code', 'CVDNumber', array('class'=>'visible-phone span3')) ?>
-                      <?= form_input( array('name'=>'CVDNumber', 'id'=>'CVDNumber', 'class'=>'required digits forget span1 pull-right', 'maxlength'=>3) ) ?>
                     </div>
-                  </div>
-                  <div class="span11">
-                    <hr />
-                  </div>
-                  <div class="span11" id="billing-info">
-                    <h3>Billing Information</h3>
-                    <div class="row">
-                      <div class="span7">
-                        <?= form_input( array('name'=>'address1', 'id'=>'address1', 'value'=>$this->auth_user->address()->street, 'placeholder'=>'Address', 'class'=>'required span6', 'maxlength'=>30) ) ?>
-                        <?= form_input( array('name'=>'address2', 'id'=>'address2', 'class'=>'span6', 'placeholder'=>'Address (Optional)', 'maxlength'=>30) ) ?>
-                        <?= form_input( array('name'=>'city', 'id'=>'city', 'class'=>'span3 required', 'placeholder'=>'City', 'value'=>$this->auth_user->address()->city) ) ?>
-                        <?= form_dropdown( 'countryCode', $countries, $this->auth_user->address()->country_id, 'id="countryCode-cc" class="span3 required"' ) ?>
-                        <?= form_dropdown( 'provinceCode-select', array(), null, 'id="provinceCode-select-cc" class="span3 hide provinceCode required"' ) ?>
-                        <?= form_input( array('name'=>'provinceCode-input', 'id'=>'provinceCode-input-cc', 'class'=>'span3 provinceCode', 'placeholder'=>'Province/State') ) ?>
-                        <?= form_input( array('name'=>'postalCode', 'id'=>'postalCode', 'class'=>'span3 required', 'value'=>$this->auth_user->address()->zip_code, 'placeholder'=>'Postal/Zip Code') ) ?>
-                        <?= form_input( array('name'=>'phone', 'id'=>'phone-cc', 'value'=>$this->auth_user->address()->phone_number, 'class'=>'required span6', 'placeholder'=>'Phone Number', 'accept'=>"[0-9 -]+") ) ?>
+                  <? endif ?>
+                  <div class="hide" id="new-card">
+                    <div class="span11" id="credit-card-info">
+                      <h3 class="span6">Payment Details</h3>
+                      <div class="span5">
+                        <?= form_input( array('name'=>'cardOwner', 'id'=>'cardOwner', 'value'=>$this->auth_user->first_name.' '.$this->auth_user->last_name, 'class'=>'span5 required', 'placeholder'=>'Name on Card') ) ?>
+                        <?= form_label('Card Number', 'cardNumber') ?>
+                        <?= form_input( array('name'=>'cardNumber', 'id'=>'cardNumber', 'class'=>'limitedcreditcard required forget span5', 'maxlength'=>16, 'placeholder'=>'Card Number') ) ?>
+                        <div class="row">
+                          <?= form_label('Expiration', 'expMonth', array('class'=>'span2')) ?>
+                          <?= form_label('Security Code', 'CVDNumber', array('class'=>'span3 text-right hidden-phone')) ?>
+                        </div>
+                        <?= form_dropdown( 'expMonth', $exp_months, null, 'id="expMonth" class="required span1"' ) ?>
+                        <?= form_dropdown( 'expYear', $exp_years, null,  'id="expYear" class="required span2"' ) ?>
+                        <?= form_label('Security Code', 'CVDNumber', array('class'=>'visible-phone span3')) ?>
+                        <?= form_input( array('name'=>'CVDNumber', 'id'=>'CVDNumber', 'class'=>'required digits forget span1 pull-right', 'maxlength'=>3) ) ?>
+                      </div>
+                    </div>
+                    <div class="span11">
+                      <hr />
+                    </div>
+                    <div class="span11" id="billing-info">
+                      <h3>Billing Information</h3>
+                      <div class="row">
+                        <div class="span7">
+                          <?= form_input( array('name'=>'address1', 'id'=>'address1', 'value'=>$this->auth_user->address()->street, 'placeholder'=>'Address', 'class'=>'required span6', 'maxlength'=>30) ) ?>
+                          <?= form_input( array('name'=>'address2', 'id'=>'address2', 'class'=>'span6', 'placeholder'=>'Address (Optional)', 'maxlength'=>30) ) ?>
+                          <?= form_input( array('name'=>'city', 'id'=>'city', 'class'=>'span3 required', 'placeholder'=>'City', 'value'=>$this->auth_user->address()->city) ) ?>
+                          <?= form_dropdown( 'countryCode', $countries, $this->auth_user->address()->country_id, 'id="countryCode-cc" class="span3 required"' ) ?>
+                          <?= form_dropdown( 'provinceCode-select', array(), null, 'id="provinceCode-select-cc" class="span3 hide provinceCode required"' ) ?>
+                          <?= form_input( array('name'=>'provinceCode-input', 'id'=>'provinceCode-input-cc', 'class'=>'span3 provinceCode', 'placeholder'=>'Province/State') ) ?>
+                          <?= form_input( array('name'=>'postalCode', 'id'=>'postalCode', 'class'=>'span3 required', 'value'=>$this->auth_user->address()->zip_code, 'placeholder'=>'Postal/Zip Code') ) ?>
+                          <?= form_input( array('name'=>'phone', 'id'=>'phone-cc', 'value'=>$this->auth_user->address()->phone_number, 'class'=>'required span6', 'placeholder'=>'Phone Number', 'accept'=>"[0-9 -]+") ) ?>
+                        </div>
                       </div>
                     </div>
                   </div>
