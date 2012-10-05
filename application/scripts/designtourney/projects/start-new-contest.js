@@ -666,4 +666,10 @@ function updateDisplay( data ) {
   else {
     $('#privacy-amount').text('');
   }
+  if( $('#account-balance-amount').length && typeof data.balance_credit != 'undefined') {
+    $('#account-balance-amount').text( 'Current balance: ' + data.balance_credit );
+  }
+  else {
+    $('#privacy-amount').text('');
+  }
 }

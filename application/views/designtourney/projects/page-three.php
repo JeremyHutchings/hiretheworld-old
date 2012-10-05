@@ -302,13 +302,18 @@
                     <? endif ?>
                   </h5>
                   <h5 id="discount-amount">
-                    <? if( $project->hasPromoCode() ): ?>
+                    <? if( $project->adjustment() > 0 ): ?>
                       Discount: <?= money( $project->adjustment() ) ?>
                     <? endif ?>
                   </h5>
                   <h5 id="tax-amount">
                     <? if( $project->tax() > 0 ): ?>
                       Tax: <?= money( $project->tax() ) ?>
+                    <? endif ?>
+                  </h5>
+                  <h5 id="account-balance-amount">
+                    <? if( $balance_credit > 0 ): ?>
+                      Current balance: <?= money( $balance_credit ) ?>
                     <? endif ?>
                   </h5>
                   <? if( !$project->hasPromoCode() ): ?>

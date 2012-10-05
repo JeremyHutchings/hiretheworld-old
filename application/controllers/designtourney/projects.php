@@ -2723,10 +2723,15 @@ class Projects extends CI_Controller {
         elseif( $this->input->get('step') == 3 )
         {
           $this->load->model('country');
+          $this->load->model('ledger');
           $data['view'] = 'projects/page-three';
           $data['countries'] = prepare_for_dropdown( $this->country->all('object', array('name'=>'ASC')), 'name', 'code', 'Country' );
           $data['exp_months'] = prepare_for_dropdown(paymentMethod::$_MONTHS, null, null, null);
           $data['exp_years'] = payment_years();
+          $balance_credit = Ledger::userBalance($this->project->owner()->id);
+          if ( $balance_credit <= 0 )
+            $balance_credit = 0;
+          $data['balance_credit'] = $balance_credit;
         }
 
         // If there are information in the session for a design contest
@@ -2887,10 +2892,10 @@ class Projects extends CI_Controller {
       {
         $this->load->model('promocode', 'promoCode', true);
         $this->promoCode->readByCode($code);
-        $this->promoCode->register($this->auth_user, config_item('sites')->designtourney, $this->project);
+        $this->promoCode->register($this->project->owner(), config_item('sites')->designtourney, $this->project);
       }
-      elseif( $this->auth_user->promoCode()->exists() )
-        $this->auth_user->promoCode()->register($this->auth_user, config_item('sites')->designtourney, $this->project);
+      elseif( $this->project->owner()->promoCode()->exists() )
+        $this->project->owner()->promoCode()->register($this->project->owner(), config_item('sites')->designtourney, $this->project);
 
       // Taxes
       if( $this->input->post('provinceCode') )
@@ -2902,15 +2907,10 @@ class Projects extends CI_Controller {
       else
         $tax = 0;
 
-      if( $this->auth_user->loggedIn() )
-      {
-        $this->load->model('ledger');
-        $balance_credit = Ledger::userBalance($this->auth_user->id);
-        if ( $balance_credit <= 0 )
-          $balance_credit = 0; // if balance_credit is over 0, that means there are credits to be applied.
-      }
-      else
-        $balance_credit = 0;
+      $this->load->model('ledger');
+      $balance_credit = Ledger::userBalance($this->project->owner()->id);
+      if ( $balance_credit <= 0 )
+        $balance_credit = 0; // if balance_credit is over 0, that means there are credits to be applied.
 
       $subtotal =  $this->project->combinedPrizeAmounts() + $this->project->adminFee();
       $privacy_fee = $this->project->featuresFee();
