@@ -27,11 +27,23 @@
 
     // force-select the first (bucket size, number of buckets) if both
     // are null
-    $selected_bucketsize = (empty($selected_bucketsize)) ? key($intervaldata[$selected_dataset]['data']) : $selected_bucketsize;
-    $selected_numbuckets = (empty($selected_numbuckets)) ? key($intervaldata[$selected_dataset]['data'][$selected_bucketsize]['data']) : $selected_numbuckets;
+    if (empty($selected_bucketsize))
+    {
+      foreach ($intervaldata[$selected_dataset]['data'] as $key => $value)
+      {
+        if ((!isset($value['skip'])) || (!$value['skip']))
+        {
+          $selected_bucketsize = $key;
+          break;
+        }
 
+      }
+
+    }
+    $selected_numbuckets = (empty($selected_numbuckets)) ? key($intervaldata[$selected_dataset]['data'][$selected_bucketsize]['data']) : $selected_numbuckets;
     $selected_color = null;
 
+    // populate dataset values
     if (isset($intervaldata[$selected_dataset]['data'][$selected_bucketsize]['label']))
     {
       $dataset_numbuckets = $intervaldata[$selected_dataset]['data'][$selected_bucketsize]['data'];

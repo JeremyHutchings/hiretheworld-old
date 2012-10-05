@@ -239,6 +239,12 @@
     // standard atdf values
     $std_interval =
       array(
+        1 * 60 => array(
+          'label' => '1 minute',
+          'data'  => array(60 => '1 hour', 120 => '2 hours', 180 => '3 hours', 240 => '4 hours', 300 => '5 hours', 360 => '6 hours', 420 => '7 hours', 480 => '8 hours', 540 => '9 hours', 600 => '10 hours', 660 => '11 hours', 720 => '12 hours', 780 => '13 hours', 840 => '14 hours', 900 => '15 hours', 960 => '16 hours', 1020 => '17 hours', 1080 => '18 hours', 1140 => '19 hours', 1200 => '20 hours', 1260 => '21 hours', 1320 => '22 hours', 1380 => '23 hours', 1440 => '24 hours'),
+          'color' => '#000000 #111111 #222222 #333333 #444444 #555555 #666666 #777777 #888888 #999999 #aaaaaa #bbbbbb #cccccc #dddddd #eeeeee',
+          'skip'  => 1,
+        ),
         5 * 60 => array(
           'label' => '5 minutes',
           'data'  => array(12 * 24 => '1 day', 12 * 48 => '2 days', 12 * 72 => '3 days'),
@@ -266,7 +272,7 @@
         ),
         60 * 60 * 24 => array(
           'label' => 'day',
-          'data'  => array(30 => '1 month', 60 => '2 months', 90 => '3 months', 120 => '4 months'),
+          'data'  => array(30 => '1 month', 60 => '2 months', 90 => '3 months', 120 => '4 months', 150 => '5 months', 180 => '5 months', 210 => '7 months', 240 => '8 months'),
           'color' => '#000000 #111111 #222222 #333333 #444444 #555555 #666666',
         ),
         60 * 60 * 24 * 7 => array(
@@ -302,6 +308,19 @@
         'expr' => 'SUM(EXPR_FIELD)',
         'expr_pos' => 'update_count + 1',
         'expr_neg' => '0',
+        'field_begin' => 'time_begin',
+        'field_end' => 'modified',
+        'data'  => $std_interval,
+      );
+
+    $interval_data[] =
+      array(
+        'label' => 'actions per user',
+        'desc'  => 'number of actions per user / interval',
+        'table' => 'session_length',
+        'expr' => 'IF(COUNT(DISTINCT EXPR_FIELD2) > 0, SUM(EXPR_FIELD1) / COUNT(DISTINCT EXPR_FIELD2), 0)',
+        'expr_pos' => array('EXPR_FIELD1' => 'update_count + 1', 'EXPR_FIELD2' => 'user_id'),
+        'expr_neg' => array('EXPR_FIELD1' => '0', 'EXPR_FIELD2' => 'NULL'),
         'field_begin' => 'time_begin',
         'field_end' => 'modified',
         'data'  => $std_interval,
