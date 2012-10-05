@@ -2952,7 +2952,7 @@ class Projects extends CI_Controller {
         $return->package_type = $budgetType->name;
         if( $tax > 0 )
           $return->tax = money( $tax );
-        if( $discount > 0 )
+        if( $discount < 0 )
           $return->discount = money( $discount );
         $return->subtotal = money( $subtotal, true );
         if( $privacy_fee > 0 )

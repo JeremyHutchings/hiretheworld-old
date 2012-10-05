@@ -328,7 +328,7 @@
                     <? endif ?>
                   </h5>
                   <h5 id="discount-amount">
-                    <? if( $project->adjustment() > 0 ): ?>
+                    <? if( $project->adjustment() < 0 ): ?>
                       Discount: <?= money( $project->adjustment() ) ?>
                     <? endif ?>
                   </h5>
