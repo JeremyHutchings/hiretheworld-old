@@ -389,16 +389,16 @@ $(function() {
 
     $('#payment-methods .selection-box:not(.highlight)').css('opacity', 0.5);
     if( $(this).attr('id') == 'pay-with-paypal' ) {
-      $('#payment-form-cc').slideUp();
-      $('#payment-form-paypal').slideDown();
-      $('#price-information').css('margin-top', '50px').show();
+      $('#payment-form-cc').hide();
+      $('#payment-form-paypal').show();;
       $('input, select, textarea', '#payment-form-cc').each( function(index, element) {
         notsuck( element );
       });
+      $('#price-information').show();
     } else {
-      $('#payment-form-paypal').slideUp();
-      $('#payment-form-cc').slideDown();
-      $('#price-information').css('margin-top', '').show();
+      $('#payment-form-paypal').hide();
+      $('#payment-form-cc').show();
+      $('#price-information').show();
       $('input, select, textarea', '#payment-form-paypal').each( function(index, element) {
         notsuck( element );
       });

@@ -216,10 +216,10 @@
 
           <!-- Payment Details -->
           <div class="row">
-            <div class="span7">
+            <div class="span11">
               <form id="payment-form-cc" action="<?= site_url('designtourney/projects/pay/'.$project->id.'/') ?>" method="post" class="hide">
                 <div class="row" id="payment-box-cc">
-                  <div class="span6" id="credit-card-info">
+                  <div class="span11" id="credit-card-info">
                     <h3 class="span6">Payment Details</h3>
                     <div class="span5">
                       <?= form_input( array('name'=>'cardOwner', 'id'=>'cardOwner', 'value'=>$this->auth_user->first_name.' '.$this->auth_user->last_name, 'class'=>'span5 required', 'placeholder'=>'Name on Card') ) ?>
@@ -227,17 +227,18 @@
                       <?= form_input( array('name'=>'cardNumber', 'id'=>'cardNumber', 'class'=>'limitedcreditcard required forget span5', 'maxlength'=>16, 'placeholder'=>'Card Number') ) ?>
                       <div class="row">
                         <?= form_label('Expiration', 'expMonth', array('class'=>'span2')) ?>
-                        <?= form_label('Security Code', 'CVDNumber', array('class'=>'span3 text-right')) ?>
+                        <?= form_label('Security Code', 'CVDNumber', array('class'=>'span3 text-right hidden-phone')) ?>
                       </div>
                       <?= form_dropdown( 'expMonth', $exp_months, null, 'id="expMonth" class="required span1"' ) ?>
                       <?= form_dropdown( 'expYear', $exp_years, null,  'id="expYear" class="required span2"' ) ?>
-                      <?= form_input( array('name'=>'CVDNumber', 'id'=>'CVDNumber', 'class'=>'required digits forget input-small pull-right', 'maxlength'=>3) ) ?>
+                      <?= form_label('Security Code', 'CVDNumber', array('class'=>'visible-phone span3')) ?>
+                      <?= form_input( array('name'=>'CVDNumber', 'id'=>'CVDNumber', 'class'=>'required digits forget span1 pull-right', 'maxlength'=>3) ) ?>
                     </div>
                   </div>
                   <div class="span11">
                     <hr />
                   </div>
-                  <div class="span7" id="billing-info">
+                  <div class="span11" id="billing-info">
                     <h3>Billing Information</h3>
                     <div class="row">
                       <div class="span7">
@@ -276,12 +277,14 @@
                 </div>
               </form>
             </div>
-            <div id="price-information" class="span4 hide">
+          </div>
+          <div class="row">
+            <div id="price-information" class="offset7 span4 hide">
               <div class="row">
-                <div class="span1">
+                <div class="span1 visible-desktop">
                   <img src="https://ddx0up2kmekjw.cloudfront.net/images/new-wrapper/arrow-right-big.png" alt="arrow right" />
                 </div>
-                <div class="span2 offset1" id="total-price">
+                <div class="span3 offset1" id="total-price">
                   <h4>Total Project Price</h4>
                   <h2 id="total-amount">
                     <? if( $budgetType ): ?>
@@ -308,11 +311,13 @@
                       Tax: <?= money( $project->tax() ) ?>
                     <? endif ?>
                   </h5>
-                  <a href="#" id="promo-link">Add a promo code</a>
-                  <span class="hide" id="promo-box">
-                    <?= form_input( array('name'=>'promo-code', 'id'=>'promo-code', 'class'=>'input-small') ) ?>
-                    <a href="#" id="save-promo">Save</a>
-                  </span>
+                  <? if( !$project->hasPromoCode() ): ?>
+                    <a href="#" id="promo-link">Add a promo code</a>
+                    <span class="hide" id="promo-box">
+                      <?= form_input( array('name'=>'promo-code', 'id'=>'promo-code', 'class'=>'input-small') ) ?>
+                      <a href="#" id="save-promo">Save</a>
+                    </span>
+                  <? endif ?>
                 </div>
               </div>
             </div>

@@ -271,6 +271,9 @@
     #credit-card-info {
       height: 372px;
       background: url('https://ddx0up2kmekjw.cloudfront.net/images/new-wrapper/cc-bg.jpg') no-repeat;
+      @media (max-width: 767px) {
+        #gradient .vertical(darken(@blue, 10%), @blue);
+      }
       h3 {
         color: @white;
         margin-top: 25px;
@@ -287,20 +290,41 @@
     @media (min-width: 1200px) {
       width: 261px;
     }
+    @media (min-width: 768px) and (max-width: 979px) {
+      width: 160px;
+    }
   }
   #countryCode-cc, #provinceCode-select-cc, #countryCode-paypal, #provinceCode-select-paypal {
     @media (min-width: 1200px) {
       width: 292px;
+    }
+    @media (min-width: 768px) and (max-width: 979px) {
+      width: 177px;
     }
   }
   #payment-box-paypal {
     margin-top: 20px;
   }
   #price-information {
-    margin-top: 490px;
+    margin-top: -370px;
+    text-align: right;
+    @media (min-width: 768px) and (max-width: 979px) {
+      margin-top: -335px;
+      text-align: left;
+    }
+    @media (max-width: 767px) {
+      text-align: left;
+      margin-top: -90px;
+    }
   }
   #continue-to-paypal {
-    margin-top: 150px;
+    margin-top: 250px;
+    @media (max-width: 767px) {
+      margin-top: 0;
+    }
+    @media (min-width: 768px) and (max-width: 979px) {
+      margin-top: 150px;
+    }
   }
   @media (max-width: 767px) {
     .guarantee-badge { text-align: center; margin-top: 0; }
