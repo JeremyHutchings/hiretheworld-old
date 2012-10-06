@@ -160,7 +160,7 @@ $(function(){
 
             if( button == '1' )
             {
-              document.location.href = $('#base_url').val()+'designtourney/projects/new/'
+              document.location.href = $('#base_url').val()+'start-a-design-contest/'
             }
 
             else if( button == '2' )

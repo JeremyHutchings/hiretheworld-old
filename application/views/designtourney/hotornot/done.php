@@ -14,6 +14,6 @@
   ?>
   <div id="entries"></div>
   <div class="span-24 action-btn-wrapper">
-    <a class="action large" href="<?= site_url('designtourney/projects/new') ?>">Start Your Own Contest Now!</a>
+    <a class="action large" href="<?= site_url('start-a-design-contest') ?>">Start Your Own Contest Now!</a>
   </div>
  </div>

@@ -2260,180 +2260,19 @@ class Projects extends CI_Controller {
     $this->load->view('projects/budget_box', $data);
   }
 
-
+  /**
+  * Only used to redirect to the new
+  * funnel
+  */
   public function newProject( $id = null )
   {
-    $this->load->helper( array('encoding', 'form', 'cookie') );
-    $this->load->model('file');
-    $this->load->model('country');
-    $this->load->model('province');
-    $this->load->model('category');
-    $this->load->model('paymentmethod');
-
-    if( is_numeric( $id ) )
-      $this->project->read( $id );
-    if( $this->project->exists() and !$this->project->isDeleted() and !$this->input->get('step') )
+    $this->project->read( $id );
+    if( $this->project->exists() )
     {
-      redirect( 'designtourney/projects/new/'.$this->project->id.'/?pti='.$this->project->project_type_id.'&step=2', true );
-      return;
+      redirect('start-a-design-contest/'.$this->project->projectType()->url_name.'/'.$this->project->id);
     }
-    elseif ($this->project->isDeleted())
-    {
-      redirect(site_url('designtourney/projects/new/?clear_old_contest=1', true));
-      return;
-    }
-
-    if( !$this->project->exists() and !$this->input->get('clear_old_contest') and $this->input->cookie('htw_design_contest') and $contest_cookie = pre_ci_decode_decrypt_object( $this->input->cookie('htw_design_contest') ) )
-    {
-      $this->project->read( $contest_cookie->id );
-
-      // If the project exists and it's published then let's just
-      // delete the cookie
-      if( $this->project->exists() and ( $this->project->published() or $this->project->isDeleted() ) )
-      {
-        redirect('designtourney/projects/new/?clear_old_contest=1');
-        return;
-      }
-      if( $this->project->exists() and !$this->project->isDeleted() and !$this->input->get('step') )
-      {
-        $link = '';
-        if( $contest_cookie->step <= 2 or !isset( $contest_cookie->step ) )
-          $link = site_url('designtourney/projects/new/?pti='.$this->project->project_type_id.'&step=2', true);
-        elseif( $contest_cookie->step == 3 )
-          $link = site_url('designtourney/projects/new/?pti='.$this->project->project_type_id.'&step=3', true);
-        elseif( $contest_cookie->step == 4 )
-          $link = site_url('designtourney/projects/new/?pti='.$this->project->project_type_id.'&step=4', true);
-
-        $message = "<strong>We've saved the last project description you were working on. Would you like to continue editing it?</strong>";
-        $buttons = json_encode
-        (
-          array
-          (
-            'no' => array('text' => 'No thanks!', 'onclick' => 'window.location="'.site_url('designtourney/projects/new/?clear_old_contest=1', true).'"'),
-            'yes' => array('text' => 'YES, that\'s awesome!', 'onclick' => 'window.location="'.$link.'"')
-          )
-        );
-        $this->session->set_fallr('info', $message, $buttons);
-      }
-    }
-
-    if( $this->input->get('pti') and $this->project->project_type_id != $this->input->get('pti') )
-    {
-      $this->project->project_type_id = $this->input->get('pti');
-      $this->project->name = project::$_GENERATED_TITLES[ mt_rand(1, 5) ];
-      if( $this->project->exists() and !$this->project->isDeleted() )
-      {
-        $this->project->save();
-        $budgetType = $this->project->budgetType( 'standard' );
-        $this->project->savePrizes( array( round($budgetType->prize_multiplier * $this->project->minimumPrize()) ) );
-        $this->project->saveFeatures( null, $budgetType->features );
-      }
-    }
-    $this->project->initializeProject( $this->project->project_type_id, $this->project->budget_type_id );
-
-    $contest_cookie_name = 'htw_design_contest';
-
-    if( $this->input->get('clear_old_contest') ) {
-      $contest_cookie_expire = 0;
-    } else {
-      $contest_cookie_expire = 5 * 365 * 24 * 60 * 60;
-    }
-
-    $cookie_object = new stdClass();
-    $cookie_object->id = $this->project->id;
-
-    if( $this->input->get('step') ) {
-      $cookie_object->step = $this->input->get('step');
-    } elseif( isset( $contest_cookie ) and $contest_cookie !== false ) {
-      $cookie_object->step = $contest_cookie->step;
-    } else {
-      $cookie_object->step = 2;
-    }
-
-    $contest_cookie = pre_ci_encode_encrypt_object( $cookie_object );
-    setcookie($contest_cookie_name, $contest_cookie, time() + $contest_cookie_expire, '/');
-
-    if( $this->input->get('clear_old_contest') )
-    {
-      redirect('designtourney/projects/new');
-      return;
-    }
-
-    $data['industries'] = $this->db->where('niche_type', 1)->order_by('niche_name')->get('mkt_metadata_niches')->result();
-    $data['showOlark'] = true;
-    $data['project'] = $this->project;
-    $data['paymentMethodObject'] = $this->paymentmethod;
-    $data['fileObj'] = $this->file;
-    $data['categoryObject'] = $this->category;
-    $data['categories'] = $this->category->all(category::$_TYPES['dt_project']);
-    $data['project_type'] = $this->project->projectType();
-    $data['view'] = 'projects/new';
-    $data['styles'] = $this->getStyles();
-    $data['assets'] = get_assets('projects/newProject');
-    $data['page_title'] = 'Start a New Contest';
-    $data['page_description'] = 'Start a new design project. You can choose from a variety of categories such as logo design, website design, stationery design, T-shirt design and many more.';
-
-    // Do step specific stuff
-    $step = $this->input->get('step');
-    switch ($step) {
-      case 2:
-        // Put the google adwords conversion code in.
-        $data['assets']['body_bottom_code'] = self::getConversionCode('p2p-step-2');
-
-        $data['mandatoryQuestions'] = $this->project->questions('mandatory');
-        $data['optionalQuestions'] = $this->project->questions('optional');
-        $data['sliderQuestions'] = $this->project->questions( false, 'slider' );
-        $data['paymentMethodObject'] = $this->paymentmethod;
-        break;
-
-      case 3:
-        // Put the google adwords conversion code in.
-        $data['assets']['body_bottom_code'] = self::getConversionCode('p2p-step-3');
-        break;
-
-      case 4:
-        if( !$this->project->exists() )
-        {
-          redirect('home');
-          return;
-        }
-        // Put the google adwords conversion code in.
-        $data['assets']['body_bottom_code'] = self::getConversionCode('p2p-step-4');
-
-        // #3333 reverted
-        $data['countries'] = prepare_for_dropdown( $this->country->all('object', array('name'=>'ASC')), 'name', 'code' );
-        $data['months'] = prepare_for_dropdown(paymentMethod::$_MONTHS);
-        $data['years'] = payment_years();
-
-        if( $this->auth_user->loggedIn() )
-        {
-          $this->load->model('ledger');
-          $balance_credit = Ledger::userBalance($this->auth_user->id);
-          if ( $balance_credit <= 0 )
-            $balance_credit = 0; // if balance_credit is over 0, that means there are credits to be applied.
-        }
-        else {
-          $balance_credit = 0;
-        }
-
-        if( ENVIRONMENT == 'production' ) {
-          create_conversion_cookie( $this->project );
-        }
-
-        $data['balance_credit'] = $balance_credit;
-        $data['amount'] = $this->project->amount();
-        $custom['amount'] = $data['amount'];
-        $data['custom'] = json_encode( $custom );
-        break;
-
-      default:
-        // Unknown step, or step requires no custom actions; do nothing.
-        break;
-    } // end switch on $step
-
-    $this->load->view('includes/main', $data);
+    redirect('start-a-design-contest');
   }
-
   private function get_rating_user()
   {
     if($this->auth_user->loggedIn())
@@ -2692,7 +2531,10 @@ class Projects extends CI_Controller {
     if( !empty($project_type_name) )
     {
       $this->load->model('projecttype', 'pt');
-      $this->pt->read( array('url_name'=>$project_type_name) );
+      if( is_numeric($project_type_name) )
+        $this->pt->read( $project_type_name );
+      else
+        $this->pt->read( array('url_name'=>$project_type_name) );
 
       // If there exists a project_id, then we already have
       // a project saved in the database. Let's read it

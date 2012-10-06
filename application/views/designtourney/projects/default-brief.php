@@ -74,7 +74,7 @@
       <? if( !$this->auth_user->loggedIn() ): ?>
         <!-- START A CONTEST BUTTON -->
         <div id="contest-button" class="span-5">
-          <a href="<?= site_url('designtourney/projects/new') . '?pti=' . $project->projectType()->id . '&amp;step=2' ?>" class="action">Start Your Own Contest</a>
+          <a href="<?= site_url('start-a-design-contest/'.$project->projectType()->url_name) ?>" class="action">Start Your Own Contest</a>
         </div>
       <? endif ?>
     <? endif ?>

@@ -198,7 +198,7 @@
           </li>
         <? endif ?>
       <? else: ?>
-        <li><a href="<?= site_url('designtourney/projects/new/'.$this->project->id) ?>" class="update icon-EDIT">Update brief</a></li>
+        <li><a href="<?= site_url('designtourney/projects/edit/'.$project->id) ?>" class="update icon-EDIT">Update brief</a></li>
         <li><a href="<?= site_url('designtourney/projects/delete/'.$project->id) ?>" title="delete project" class="delete-project icon-delete">Delete Draft</a></li>
       <? endif ?>
     <? endif ?>

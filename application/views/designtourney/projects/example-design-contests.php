@@ -9,7 +9,7 @@
     <div class="span-24 portalBlock ">
       <div class="portalHeaderEdit">
         <h1>Example Design Contests</h1>
-        <a class="action small" id="start-button" href="<?= site_url('designtourney/projects/new') ?>">Start a Design Contest!</a>
+        <a class="action small" id="start-button" href="<?= site_url('start-a-design-contest') ?>">Start a Design Contest!</a>
       </div>
       <div class="portalContent">
         <?= form_checkbox(array('name' => 'all','id' => 'all', 'checked' => empty($filter))) ?>

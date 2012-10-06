@@ -228,7 +228,7 @@
                       </a>
                       <br />
                       <br />
-                      <a href="<?= site_url('designtourney/projects/new') ?>" class="action">
+                      <a href="<?= site_url('start-a-design-contest') ?>" class="action">
                         Start a New Contest
                       </a>
                     </div>
