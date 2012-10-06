@@ -814,11 +814,6 @@ class Projects extends CI_Controller {
             $config['total_rows'] = ceil($this->project->numberOfEntries($filter, $conditions) / entry::$_PER_PAGE);
           }
         }
-        if( $this->auth_user->owns( $this->project ) && $this->project->numberOfEntries() == 0 )
-        {
-          redirect('designtourney/projects/add-ons/'.$this->project->id);
-          return;
-        }
         $this->pagination->initialize($config);
 
         $this->load->model('comment', 'comment', true);
