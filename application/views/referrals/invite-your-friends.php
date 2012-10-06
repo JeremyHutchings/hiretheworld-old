@@ -1,46 +1,207 @@
-<div id="invite-friends" class="container prepend-top">
-  <div class="frame border header-box span-24">
-    <div class="span-24 top">
-      <div class="span-11 left-side">
-        <h1 id="title"><b>Hire</b>the<b>World</b><br />Affiliate Program</h1>
-        <? if( $this->auth_user->loggedIn() ): ?><div class="stretch"><? endif ?>
-        <p>Get paid for referring your friends and colleagues to our site!</p>
-        <p>Earn 50% of the fees on all contests and projects your referrals start or get hired for!*</p>
-        <p>Make money through your website, your blog, email, Facebook, Twitter or Instant Messaging!</p>
-        <? if( $this->auth_user->loggedIn() ): ?></div><? endif ?>
-        <? if( !$this->auth_user->loggedIn() ): ?>
-          <p><a href="<?= site_url('users/login') ?>">Sign in</a> or <a href="<?= site_url('users/signup') ?>">create your free account</a> to start earning a passive income today.</p>
-        <? endif ?>
+<div id="content" class="invite-friends-container">
+
+  <div class="board-area">
+
+    <div class="container">
+
+      <div class="row">
+        <div class="page-header">
+          <h1 class="span12 center">Affiliate Program</h1>
+        </div>
       </div>
-      <div class="span-13 right-side last">
-        <? if( !$this->auth_user->loggedIn() ): ?>
-          <a href="<?= site_url('users/signup') ?>" class="action medium">Create Your Free Account</a>
-        <? endif ?>
+
+      <div class="blurb">
+
+        <div class="row">
+          <div class="span12">
+            Get paid for referring your friends and colleagues to our site!
+          </div>
+        </div>
+
+        <div class="row">
+          <div class="span12">
+            Earn 50% of the listing fee on all design contests started from a referral.*
+          </div>
+        </div>
+
+        <div class="row">
+          <div class="span12">
+            Make money through your website, your blog, email, Facebook, Twitter or Instant Messaging!
+          </div>
+        </div>
+
+        <div class="row">
+          <div class="span12">
+            <a href="<?= site_url('users/login') ?>">Sign in</a> or <a href="<?= site_url('users/register') ?>">create your free account</a> to start earning a passive income today.
+          </div>
+        </div>
+
+        <div class="row">
+          <div class="span12">
+            <img class="affiliate-steps" src="<?= site_url('application/images/invite-your-friends/affiliate-steps.png') ?>">
+          </div>
+        </div>
+
+        <div class="steps">
+          <div class="row">
+            <div class="span10 offset1">
+              <div class="row">
+
+                <div class="span2">
+                  <p class="step1">Sign up on HiretheWorld.com</p>
+                </div>
+                <div class="span3">
+                  <p class="step2 span2">Select your method of Advertising</p>
+                </div>
+                <div class="span3">
+                  <p class="step3">Use this method to invite people to our site</p>
+                </div>
+                <div class="span2">
+                  <p class="step4">Earn cash!
+                </div>
+
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      <div class="fine-print">
+        <div class="row">
+          <div class="span4 offset4">
+            * Excludes contest prizes and add-ons
+          </div>
+        </div>
+        <div class="row">
+          <div class="span12 guarantee">
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <div class="overlay-container">
+      <div class="bottom-overlay">
+        <div class="container">
+
+          <div class="row">
+            <div class="span4 offset4">
+              <a class="btn btn-primary btn-large" href="<?= site_url('users/register') ?>">Create Your Free Account</a>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <? if (!$this->auth_user->loggedIn()): ?>
+    <div class="container">
+      <div class="row">
+        <div class="span10 offset1">
+          <div class="invite-logged-out">
+
+            <div class="row">
+              <div class="span10 header">
+                <h2>Ways to Advertise</h2>
+                HiretheWorld provides multiple ways of advertising so ou can share your link in a way that works for you.
+              </div>
+            </div>
+
+            <div class="row">
+              <div class="span10 login-link">
+                <a href="<?= site_url('users/login') ?>">1. Advertisement Banners</a>
+              </div>
+            </div>
+
+            <div class="row">
+              <div class="span10 login-link">
+                <a href="<?= site_url('users/login') ?>">2. Direct Links</a>
+              </div>
+            </div>
+
+            <div class="row">
+              <div class="span10 login-link">
+                <a href="<?= site_url('users/login') ?>">3. Email, Facebook or Twitter</a>
+              </div>
+            </div>
+
+          </div>
+        </div>
+      </div>
+    </div>
+    <?
+      // Explictly return so that we don't need to deal with he rest of
+      // the page.  Close div for consistency.
+      echo '</div>';
+      return;
+    ?>
+  <? endif ?>
+
+  <div class="container" id="#invite-friends">
+    <div class="row">
+      <div class="span10 offset1">
+        <div class="invite-logged-in">
+
+            <div class="row">
+              <div class="span10 header">
+                <h2>Ways to Advertise</h2>
+                HiretheWorld provides multiple ways of advertising so ou can share your link in a way that works for you.
+              </div>
+            </div>
+
+            <div class="row">
+              <div class="span10 your-friends">
+
+                <div class="your-friends-header">
+                  <h4>Affiliate Program Results for <?= $this->auth_user->user_name ?></h4>
+                </div>
+                <div class="your-friends-footer">
+                  <table cellpadding="0" cellspacing="0">
+                    <? $totals = $this->auth_user->getReferralTotals() ?>
+                    <tr>
+                      <th class="invites">Email Invites</th>
+                      <th class="registrations">Registrations</th>
+                      <th class="employer-action" colspan="2">Employer Actions</th>
+                      <th class="freelance-action">Designer Actions</th>
+                      <th class="total-earned">Total Earned <?= zenhelp(false, 'These totals include your pending referral earnings. Pending earnings are made available after three weeks if you have an account in good standing.  To view what you have been paid out, visit your <a href="'.site_url('financials').'">financial activities page</a>.') ?></th>
+                    </tr>
+                    <tr class="summary-subheading">
+                      <td class="invites"></td>
+                      <td class="registrations"></td>
+                      <td class="employer-action"><em>Contests</em></td>
+                      <td class="employer-action"><em>Project Payments</em></td>
+                      <td class="freelance-action"></td>
+                      <td></td>
+                    </tr>
+
+                    <tr class="summary-numbers">
+                      <td class="invites"><?=$this->auth_user->countEmailInvites() ?></td>
+                      <td class="registrations"><?=$this->auth_user->countReferrals() ?></td>
+                      <td class="employer-action"><?=money($totals['contest']) ?></td>
+                      <td class="employer-action"><?=money($totals['employer']) ?></td>
+                      <td class="freelance-action"><?=money($totals['freelancer']) ?></td>
+                      <td class="total-earned"><?=money($totals['total']) ?></td>
+                    </tr>
+                  </table>
+                </div>
+
+              </div>
+            </div>
+
+        </div
       </div>
     </div>
   </div>
 
-  <? //IF LOGGED IN ?>
+</div>
+
+
+<div id="invite-friends" class="container prepend-top">
 
   <? if( $this->auth_user->loggedIn() ): ?>
-  <div id="how-it-works" class="bottom">
-    <div class="span-7 how frame border">
-      <h2>How does this work?</h2>
-      <p>You make 50% of the contest fees for every contest that your referrals start. If your referral hires an individual or gets hired, you earn 50% of all project fees we collect.*</p>
-    </div>
-    <div class="span-7 how frame border">
-      <h2>How do I get started?</h2>
-      <p>Use the tools below to share your personal referral link. When someone new to HiretheWorld clicks your link and either starts a contest, hires a designer or completes work as a designer you earn cash!</p>
-    </div>
-    <div class="span-7 how frame border last">
-      <h2>When will I get paid?</h2>
-      <p>You can withdraw your earnings after a three week verification period as long as you have an account in good standing.</p>
-    </div>
-    <em class="right prepend-top">*Excludes contest prizes and add-ons or project listing fees.</em>
-  </div>
-
-  <hr class="page-width prepend-top horz-rule">
-
   <div class="page-width widget your-friends prepend-top">
     <div class="widget-header">
       <h4>Affiliate Program Results for <?= $this->auth_user->user_name ?></h4>

@@ -1,0 +1,219 @@
+.invite-friends-container
+{
+  /* blackboard area */
+  .board-area
+  {
+    background: url('https://ddx0up2kmekjw.cloudfront.net/images/new-wrapper/main-bg.jpg');
+    margin-bottom: 24px;
+
+    text-align: center;
+
+    .blurb
+    {
+      color: @white;
+      font-size: @baseFontSize + 2;
+      font-weight: bold;
+      line-height: 200%;
+
+      img.affiliate-steps
+      {
+        margin-top: 16px;
+      }
+
+      .steps
+      {
+        margin-bottom: 40px;
+        line-height: 125%;
+
+        .row p
+        {
+          position: relative;
+
+          &.step1
+          {
+            left: 40px;
+          }
+
+          &.step2
+          {
+            left: 56px;
+          }
+
+          &.step3
+          {
+            left: -20px;
+            padding-left: 40px;
+            padding-right: 40px;
+          }
+
+          &.step4
+          {
+            left: -4px;
+            font-size: @baseFontSize + 12;
+          }
+
+        }
+
+      }
+
+    }
+
+    .fine-print
+    {
+      font-size: @baseFontSize - 4;
+      font-weight: bold;
+      margin-bottom: 100px;
+
+      .guarantee
+      {
+        position: absolute;
+        margin-top: -24px;
+        background-position: 90% top;
+      }
+
+    }
+
+    .bottom-overlay
+    {
+      height: 96px;
+
+      .btn
+      {
+        margin-top: 24px;
+        padding: 16px 20px;
+      }
+
+    }
+
+  }
+
+  /* logged out area */
+  .invite-logged-out
+  {
+    border: 1px solid @lightgrey;
+    border-radius: 12px;
+
+    font-size: @baseFontSize + 2;
+    font-weight: bold;
+
+    text-align: center;
+
+    margin-bottom: 48px;
+
+    .header
+    {
+      padding-bottom: 24px;
+
+      h2
+      {
+        margin-bottom: 4px;
+      }
+
+    }
+
+    .login-link
+    {
+      border-top: 1px solid @lightgrey;
+      padding-top: 24px;
+      padding-bottom: 24px;
+    }
+
+  }
+
+  /* logged in area */
+  .invite-logged-in
+  {
+    border: 1px solid @lightgrey;
+    border-radius: 12px;
+
+    font-size: @baseFontSize + 2;
+    font-weight: bold;
+
+
+    margin-bottom: 48px;
+
+    .header
+    {
+      text-align: center;
+      padding-bottom: 24px;
+
+      h2
+      {
+        margin-bottom: 4px;
+      }
+
+    }
+
+    .your-friends
+    {
+      .your-friends-header
+      {
+        padding: 0 0 10px 40px;
+        font-size: 120%;
+      }
+
+      .your-friends-footer
+      {
+        table
+        {
+          margin-left: auto;
+          margin-right: auto;
+
+          margin-bottom: 48px;
+
+          width: 900px;
+        }
+
+        tr th
+        {
+          padding-top: 8px;
+          padding-bottom: 16px;
+          font-size: @baseFontSize - 1;
+          font-weight: bold;
+          text-align: left;
+        }
+
+        tr th, tr td
+        {
+          padding-left: 8px;
+        }
+
+        tr.summary-subheading td
+        {
+          font-weight: normal;
+          font-size: @baseFontSize;
+          padding-bottom: 8px;
+        }
+
+        tr.summary-numbers td
+        {
+          font-size: @baseFontSize + 12;
+          font-weight: bold;
+
+          padding-bottom: 16px;
+        }
+
+        .invites, .registrations
+        {
+          border-left: 1px solid @grey;
+        }
+
+        .employer-action
+        {
+          background-color: #CEE4F2;
+        }
+
+        .freelance-action
+        {
+          background-color: #FFF2CD
+        }
+
+      }
+
+    }
+
+  }
+
+}
+
+@import "../bootstrap/responsive.less";
