@@ -163,7 +163,7 @@
               <div id="customer-experience-box" class="<?= $project->getAnswer($question->id) != ''? '' : 'hide' ?>">
                 <hr />
                 <?= form_label('Desired impression on audience', 'question_'.$question->id) ?>
-                <?= form_textarea( array('name'=>'question_'.$question->id, 'id'=>'question_'.$question->id, 'class'=>'span9 save-field', 'rows'=>2, 'value'=>$project->getAnswer(42)) ) ?>
+                <?= form_textarea( array('name'=>'question_'.$question->id, 'id'=>'question_'.$question->id, 'class'=>'span9 save-field', 'rows'=>2, 'value'=>$project->getAnswer($question->id)) ) ?>
               </div>
 
               <? $question = $project->question('example_links') ?>
@@ -209,7 +209,7 @@
               <div id="additional-comments-box" class="<?= $project->getAnswer($question->id) != ''? '' : 'hide' ?>">
                 <hr />
                 <?= form_label('Do you have any addtional comments for our designers', 'question_'.$question->id) ?>
-                <?= form_textarea( array('name'=>'question_'.$question->id, 'id'=>'question_'.$question->id, 'class'=>'span9 save-field', 'rows'=>2, 'value'=>$project->getAnswer(45)) ) ?>
+                <?= form_textarea( array('name'=>'question_'.$question->id, 'id'=>'question_'.$question->id, 'class'=>'span9 save-field', 'rows'=>2, 'value'=>$project->getAnswer($question->id)) ) ?>
               </div>
 
               <? if( $project_type_url_name == 'logo' ): ?>
@@ -217,7 +217,7 @@
                 <div id="tagline-box" class="<?= $project->getAnswer($question->id) != ''? '' : 'hide' ?>">
                   <hr />
                   <?= form_label('What is your ogranization\'s tagline?', 'question_'.$question->id) ?>
-                  <?= form_textarea( array('name'=>'question_'.$question->id, 'id'=>'question_'.$question->id, 'class'=>'span9 save-field', 'rows'=>2, 'value'=>$project->tagline) ) ?>
+                  <?= form_textarea( array('name'=>'question_'.$question->id, 'id'=>'question_'.$question->id, 'class'=>'span9 save-field', 'rows'=>2, 'value'=>$project->getAnswer($question->id)) ) ?>
                 </div>
               <? endif ?>
 
@@ -230,10 +230,12 @@
                       <?= form_checkbox( array('name'=>'upload-files', 'id'=>'upload-files', 'checked'=>count($project->files()) > 0 ) ) ?> Upload files
                     </label>
                     <label class="span3 checkbox">
-                      <?= form_checkbox( array('name'=>'customer-experience', 'class'=>'save-field', 'id'=>'customer-experience', 'data-for'=>'question_42', 'checked'=>$project->getAnswer(42) != '') ) ?>Desired impression on audience
+                      <? $question = $project->question('audience_comment') ?>
+                      <?= form_checkbox( array('name'=>'customer-experience', 'class'=>'save-field', 'id'=>'customer-experience', 'data-for'=>'question_'.$question->id, 'checked'=>$project->getAnswer($question->id) != '') ) ?>Desired impression on audience
                     </label>
                     <label class="span3 checkbox">
-                      <?= form_checkbox( array('name'=>'example-links', 'class'=>'save-field', 'id'=>'example-links', 'data-for'=>'question_380', 'checked'=>$project->getAnswer(380) != '') ) ?>Links to examples you like
+                      <? $question = $project->question('example_links') ?>
+                      <?= form_checkbox( array('name'=>'example-links', 'class'=>'save-field', 'id'=>'example-links', 'data-for'=>'question_'.$question->id, 'checked'=>$project->getAnswer($question->id) != '') ) ?>Links to examples you like
                     </label>
                   </div>
                   <div class="row">
@@ -243,16 +245,19 @@
                       </label>
                     <? endif ?>
                     <label class="span3 checkbox">
-                      <?= form_checkbox( array('name'=>'must-haves', 'id'=>'must-haves', 'class'=>'save-field', 'data-for'=>'question_44', 'checked'=>$project->getAnswer(380) != '' ) ) ?>Must-have design elements
+                      <? $question = $project->question('specific_request') ?>
+                      <?= form_checkbox( array('name'=>'must-haves', 'id'=>'must-haves', 'class'=>'save-field', 'data-for'=>'question_'.$question->id, 'checked'=>$project->getAnswer($question->id) != '' ) ) ?>Must-have design elements
                     </label>
                     <label class="span3 checkbox">
-                      <?= form_checkbox( array('name'=>'additional-comments', 'data-for'=>'question_45', 'class'=>'save-field', 'id'=>'additional-comments', 'checked'=>$project->getAnswer(45) != '') ) ?>Add more info
+                      <? $question = $project->question('additional_comments') ?>
+                      <?= form_checkbox( array('name'=>'additional-comments', 'data-for'=>'question_'.$question->id, 'class'=>'save-field', 'id'=>'additional-comments', 'checked'=>$project->getAnswer($question->id) != '') ) ?>Add more info
                     </label>
                   </div>
                   <? if( $project_type_url_name == 'logo' ): ?>
+                    <? $question = $project->question('tagline') ?>
                     <div class="row">
                       <label class="span3 checkbox">
-                        <?= form_checkbox( array('name'=>'tagline', 'id'=>'tagline', 'class'=>'save-field', 'data-for'=>'tagline', 'checked'=> ( !empty($project->tagline) )) ) ?>Tagline
+                        <?= form_checkbox( array('name'=>'tagline', 'id'=>'tagline', 'class'=>'save-field', 'data-for'=>'question_'.$question->id, 'checked'=> $project->getAnswer($question->id) != '') ) ?>Tagline
                       </label>
                     </div>
                   <? endif ?>

@@ -604,12 +604,6 @@ function projectData()
         obj[name] = $(element).val();
     }
   });
-
-  if( $('#tagline:visible').length ) {
-    obj.tagline = $('#tagline').val();
-  } else {
-    obj.tagline = '(null)';
-  }
 }
 
 // Grab user address data
