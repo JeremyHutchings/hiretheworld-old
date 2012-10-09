@@ -2269,9 +2269,9 @@ class Projects extends CI_Controller {
     $this->project->read( $id );
     if( $this->project->exists() )
     {
-      redirect('start-a-design-contest/'.$this->project->projectType()->url_name.'/'.$this->project->id);
+      redirect('start-a-design-contest/'.$this->project->projectType()->url_name.'/'.$this->project->id, 'location', 301);
     }
-    redirect('start-a-design-contest');
+    redirect('start-a-design-contest', 'location', 301);
   }
   private function get_rating_user()
   {
@@ -2532,7 +2532,14 @@ class Projects extends CI_Controller {
     {
       $this->load->model('projecttype', 'pt');
       if( is_numeric($project_type_name) )
+      {
         $this->pt->read( $project_type_name );
+        if( $this->pt->exists() )
+          redirect('start-a-design-contest/'.$this->pt->url_name);
+        else
+          redirect('start-a-design-contest');
+        return;
+      }
       else
         $this->pt->read( array('url_name'=>$project_type_name) );
 

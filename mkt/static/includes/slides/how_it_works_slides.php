@@ -6,7 +6,7 @@
   </div>
   <div class="span-11 center">
     <img src="/mkt/images/how-it-works/slider/contests-employers-1.png" alt="what you need"></img>
-    <a href="<?= site_url('designtourney/projects/new') ?>" class="action medium">Start a Design Contest</a><br />
+    <a href="<?= site_url('start-a-design-contest') ?>" class="action medium">Start a Design Contest</a><br />
     <a href="#">Want to hire an individual instead?</a>
   </div>
 </div>
@@ -18,7 +18,7 @@
   </div>
   <div class="span-11 center">
     <img src="#" alt="world designs"></img>
-    <a href="<?= site_url('designtourney/projects/new') ?>" class="action medium">Start a Design Contest</a><br />
+    <a href="<?= site_url('start-a-design-contest') ?>" class="action medium">Start a Design Contest</a><br />
     <a href="#">Want to hire an individual instead?</a>
   </div>
 </div>
@@ -32,7 +32,7 @@
   </div>
   <div class="span-11 center">
     <img src="/mkt/images/how-it-works/slider/contests-employers-3.png" alt="give feedback"></img>
-    <a href="<?= site_url('designtourney/projects/new') ?>" class="action medium">Start a Design Contest</a><br />
+    <a href="<?= site_url('start-a-design-contest') ?>" class="action medium">Start a Design Contest</a><br />
     <a href="#">Want to hire an individual instead?</a>
   </div>
 </div>
@@ -49,7 +49,7 @@
   </div>
   <div class="span-11 center">
     <img src="#" alt="award winner"></img>
-    <a href="<?= site_url('designtourney/projects/new') ?>" class="action medium">Start a Design Contest</a><br />
+    <a href="<?= site_url('start-a-design-contest') ?>" class="action medium">Start a Design Contest</a><br />
     <a href="#">Want to hire an individual instead?</a>
   </div>
 </div>

@@ -40,7 +40,7 @@
         </div>
         <div class="span-13 last prepend-top center">
           <img src="<?=$img_path?>/how-it-works/design/icons-and-buttons-contests/icons-and-buttons-pics-top.png" alt="" />
-          <div class="button-container short"><a href="/designtourney/projects/new/?pti=<?= $project_type_id ?>&amp;step=2" class="action align-right large long">Start Your Contest Now</a></div>
+          <div class="button-container short"><a href="/start-a-design-contest/<?= $project_type_id ?>/" class="action align-right large long">Start Your Contest Now</a></div>
 
           <div class="quiet prepend-top">
             <p class="small">As featured in:<br/>
@@ -63,7 +63,7 @@
           <h4 class="large">This is the best way to have a custom icon or button set designed.</h4>
           <h5 class="large">We eliminate the risk and make the process a lot of fun!</h5>
           <div class="button-container center">
-            <a href="/designtourney/projects/new/?pti=<?= $project_type_id ?>&amp;step=2" class="action align-right large long">Start Your Contest Now</a>
+            <a href="/start-a-design-contest/<?= $project_type_id ?>/" class="action align-right large long">Start Your Contest Now</a>
           </div>
         </div>
 
