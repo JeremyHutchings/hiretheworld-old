@@ -2690,6 +2690,8 @@ class Projects extends CI_Controller {
     // Deal with step one form submissions
     if( $this->input->post('step') == 1 )
     {
+      if( !$this->project->exists() )
+        $this->project->save();
       // is this a private contest? if so add the see and nda features
       if( $this->input->post('is_private') )
       {

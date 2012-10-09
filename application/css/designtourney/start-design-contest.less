@@ -3,6 +3,14 @@
   .guarantee-badge {
     margin-top: -30px;
   }
+  .page-header {
+    h1 {
+      font-size: 54px;
+      @media (min-width: 768px) and (max-width: 1199px) {
+        height: 130px;
+      }
+    }
+  }
   .horiz-center {
     margin-left: auto;
     margin-right: auto;
@@ -13,6 +21,10 @@
     font-size: @baseFontSize + 8;
     margin-bottom: 25px;
     color: @grayBlueDark;
+  }
+  .help-block {
+    margin-top: -25px;
+    margin-bottom: 25px;
   }
   .selection-boxes {
     margin-left: auto;
@@ -131,6 +143,11 @@
     hr {
       margin-top: 40px;
       margin-bottom: 40px;
+    }
+  }
+  #num-pages {
+    label {
+      font-size: @baseFontSize + 3;
     }
   }
   #logo-styles {

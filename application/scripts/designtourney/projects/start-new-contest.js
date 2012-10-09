@@ -257,6 +257,25 @@ $(function() {
     }
   });
 
+  // Toggle tagline
+  $('#more-project-details').on('change', '#tagline', function(ev) {
+    $('#tagline-box').toggle();
+
+    // scroll to this section
+    if( $('#tagline-box:visible').length ) {
+      $('html, body').animate({
+        scrollTop: $('#tagline-box').offset().top - 50
+      }, 1000);
+
+      //Focus on the box
+      setTimeout(
+        function() {
+          $('#tagline-box:visible textarea').focus()
+        }, 0
+      );
+    }
+  });
+
   // Toggle customer experience
   $('#more-project-details').on('change', '#customer-experience', function(ev) {
     $('#customer-experience-box').toggle();
@@ -578,9 +597,19 @@ function projectData()
     var name = $(element).attr('name');
 
     // only add the data for this question, if it's checked, or required
-    if( $(element).hasClass('required') || $('input[type="checkbox"][data-for="'+name+'"]:checked').length )
-      obj[name] = $(element).val();
+    if( $(element).hasClass('required') || $('input[type="checkbox"][data-for="'+name+'"]:checked').length ) {
+      if( $(element).is('[type="radio"]') )
+        obj[name] = $(element+':checked').val();
+      else
+        obj[name] = $(element).val();
+    }
   });
+
+  if( $('#tagline:visible').length ) {
+    obj.tagline = $('#tagline').val();
+  } else {
+    obj.tagline = '(null)';
+  }
 }
 
 // Grab user address data

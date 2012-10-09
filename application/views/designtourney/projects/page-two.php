@@ -47,8 +47,9 @@
                 else
                   $org_book_name = 'organization';
               ?>
-              <?= form_label('Tell us a little bit about your '.$org_book_name, 'question_38') ?>
-              <?= form_textarea( array('name'=>'question_38', 'id'=>'question_38', 'class'=>'span9 session required save-field', 'rows'=>2, 'value'=>$project->getAnswer(38)) ) ?>
+              <? $question = $project->question('organization_description'); ?>
+              <?= form_label('Tell us a little bit about your '.$org_book_name, 'question_'.$question->id) ?>
+              <?= form_textarea( array('name'=>'question_'.$question->id, 'id'=>'question_'.$question->id, 'class'=>'span9 session required save-field', 'rows'=>2, 'value'=>$project->getAnswer($question->id)) ) ?>
 
               <? $project_industries = extract_subelements_from_array($project->industries(), 'niche_name') ?>
               <?= form_hidden('project_industries', json_encode($project_industries)) ?>
@@ -63,7 +64,6 @@
               ?>
 
               <hr />
-
               <?= form_label($org_book_industry, 'industries') ?>
               <select id="industries" class="industries-dropdown save-field required desktop-hidden" multiple="multiple" name="industries[]" data-placeholder="Start typing" style="width:882px;">
                 <? foreach($industries as $industry) : ?>
@@ -73,8 +73,9 @@
 
               <hr />
 
-              <?= form_label('Who is your target audience?', 'question_39') ?>
-              <?= form_textarea( array('name'=>'question_39', 'id'=>'question_39', 'class'=>'span9 session required save-field', 'rows'=>2, 'value'=>$project->getAnswer(39)) ) ?>
+              <? $question = $project->question('audience_description'); ?>
+              <?= form_label('Who is your target audience?', 'question_'.$question->id) ?>
+              <?= form_textarea( array('name'=>'question_'.$question->id, 'id'=>'question_'.$question->id, 'class'=>'span9 session required save-field', 'rows'=>2, 'value'=>$project->getAnswer($question->id)) ) ?>
 
               <hr />
 
@@ -97,6 +98,38 @@
                 <? $first = ''; ?>
               <? endforeach ?>
 
+              <? if( $project_type_url_name == 'website' ): ?>
+                <hr />
+                <?= form_label('How many pages do you need designed?', 'question_103') ?>
+                <p class="help-block">Designers will compete on the homepage, then provide additional pages in wrap up</p>
+                <?
+                  $num_pages = $project->question( 'number_of_pages' );
+                  $options = (object) json_decode( $num_pages->options );
+                ?>
+                <div id="num-pages">
+                  <? foreach( $options as $option ): ?>
+                    <label>
+                      <?= form_radio( array('name'=>'question_'.$num_pages->id, 'id'=>'option_'.$option->value, 'class'=>'required save-field', 'value'=>$option->value, 'checked'=>( $project->getAnswer( $num_pages->id ) == $option->value )) ) ?>
+                      <?= $option->text ?>
+                    </label>
+                  <? endforeach ?>
+                </div>
+              <? elseif( $project_type_url_name == 'book-cover'): ?>
+                <hr />
+                <?= form_label('What are the dimensions of your book cover?', 'question_389') ?>
+                <?= form_textarea( array('name'=>'question_389', 'id'=>'question_389', 'class'=>'span9 save-field', 'rows'=>2, 'value'=>$project->getAnswer(389)) ) ?>
+              <? elseif( $project_type_url_name == 'business-card' ): ?>
+                <hr />
+                <?= form_label('What information would you like displayed on your business card?', 'question_391') ?>
+                <?= form_textarea( array('name'=>'question_391', 'id'=>'question_391', 'class'=>'span9 save-field', 'rows'=>2, 'value'=>$project->getAnswer(389)) ) ?>
+                <hr />
+                <?= form_label('What are the dimensions of your business card?', 'question_390') ?>
+                <?= form_textarea( array('name'=>'question_390', 'id'=>'question_390', 'class'=>'span9 save-field', 'rows'=>2, 'value'=>$project->getAnswer(389)) ) ?>
+              <? elseif( $project_type_url_name == 'packaging' ): ?>
+                <hr />
+                <?= form_label('What are the dimensions of your packaging?', 'question_392') ?>
+                <?= form_textarea( array('name'=>'question_392', 'id'=>'question_392', 'class'=>'span9 save-field', 'rows'=>2, 'value'=>$project->getAnswer(389)) ) ?>
+              <? endif ?>
               <div class="row">
                 <div class="modal hide" id="progress-modal">
                   <div class="modal-body">
@@ -107,9 +140,9 @@
                   </div>
                 </div>
 
-                <hr />
 
                 <div class="span11 hide">
+                  <hr />
                   <label>Do you have any files you want to share with our designers?</label>
                 </div>
 
@@ -126,52 +159,67 @@
                 </div>
               </div>
 
-              <div id="customer-experience-box" class="<?= $project->getAnswer(42) != ''? '' : 'hide' ?>">
+              <? $question = $project->question('audience_comment') ?>
+              <div id="customer-experience-box" class="<?= $project->getAnswer($question->id) != ''? '' : 'hide' ?>">
                 <hr />
-                <?= form_label('Desired impression on audience', 'question_42') ?>
-                <?= form_textarea( array('name'=>'question_42', 'id'=>'question_42', 'class'=>'span9 save-field', 'rows'=>2, 'value'=>$project->getAnswer(42)) ) ?>
+                <?= form_label('Desired impression on audience', 'question_'.$question->id) ?>
+                <?= form_textarea( array('name'=>'question_'.$question->id, 'id'=>'question_'.$question->id, 'class'=>'span9 save-field', 'rows'=>2, 'value'=>$project->getAnswer(42)) ) ?>
               </div>
 
-              <div id="example-links-box" class="<?= $project->getAnswer(380) != ''? '' : 'hide' ?>">
+              <? $question = $project->question('example_links') ?>
+              <div id="example-links-box" class="<?= $project->getAnswer($question->id) != ''? '' : 'hide' ?>">
                 <hr />
-                <?= form_label('Provide some links to examples you like', 'question_380') ?>
-                <?= form_textarea( array('name'=>'question_380', 'id'=>'question_380', 'class'=>'span9 save-field', 'rows'=>2, 'value'=>$project->getAnswer(380)) ) ?>
+                <?= form_label('Provide some links to examples you like', 'question_'.$question->id) ?>
+                <?= form_textarea( array('name'=>'question_'.$question->id, 'id'=>'question_'.$question->id, 'class'=>'span9 save-field', 'rows'=>2, 'value'=>$project->getAnswer($question->id)) ) ?>
               </div>
 
-              <div id="logo-style-box" class="<?= $project->hasStylePrefs()? '' : 'hide' ?>">
-                <hr />
-                <?= form_label('What style(s) of logo would you like?') ?>
-                <div id="logo-styles">
-                  <? for( $i = 0; $i < count($logo_styles); $i++ ): $style = $logo_styles[$i]; ?>
-                    <? if( $i%2 == 0 ): ?>
-                      <div class="row">
-                    <? endif ?>
-                    <div class="span5">
-                      <label>
-                        <?= form_checkbox(array('name'=>'style_id[]', 'id'=>'style_id_'.$style->id, 'value'=>$style->id, 'class'=>'save-field', 'checked'=>( $project->hasStyle( $style ) || !$project->hasStylePrefs() ))); ?>
-                        <?= $style->name ?>
-                        <small><p><?= $style->description ?></p></small>
-                        <img src="<?= site_url('application/images/projects/'. $style->image_name) ?>"/>
-                      </label>
-                    </div>
-                    <? if( $i%2 == 1 ): ?>
+              <? if( $project_type_url_name == 'logo' ): ?>
+                <div id="logo-style-box" class="<?= $project->hasStylePrefs()? '' : 'hide' ?>">
+                  <hr />
+                  <?= form_label('What style(s) of logo would you like?') ?>
+                  <div id="logo-styles">
+                    <? for( $i = 0; $i < count($logo_styles); $i++ ): $style = $logo_styles[$i]; ?>
+                      <? if( $i%2 == 0 ): ?>
+                        <div class="row">
+                      <? endif ?>
+                      <div class="span5">
+                        <label>
+                          <?= form_checkbox(array('name'=>'style_id[]', 'id'=>'style_id_'.$style->id, 'value'=>$style->id, 'class'=>'save-field', 'checked'=>( $project->hasStyle( $style ) || !$project->hasStylePrefs() ))); ?>
+                          <?= $style->name ?>
+                          <small><p><?= $style->description ?></p></small>
+                          <img src="<?= site_url('application/images/projects/'. $style->image_name) ?>"/>
+                        </label>
                       </div>
-                    <? endif ?>
-                  <? endfor ?>
+                      <? if( $i%2 == 1 ): ?>
+                        </div>
+                      <? endif ?>
+                    <? endfor ?>
+                  </div>
                 </div>
+              <? endif ?>
+
+              <? $question = $project->question('specific_request') ?>
+              <div id="must-haves-box" class="<?= $project->getAnswer($question->id) != ''? '' : 'hide' ?>">
+                <hr />
+                <?= form_label('Must-have Design elements', 'question_'.$question->id) ?>
+                <?= form_textarea( array('name'=>'question_'.$question->id, 'id'=>'question_'.$question->id, 'class'=>'span9 save-field', 'rows'=>2, 'value'=>$project->getAnswer($question->id)) ) ?>
               </div>
 
-              <div id="must-haves-box" class="<?= $project->getAnswer(44) != ''? '' : 'hide' ?>">
+              <? $question = $project->question('additional_comments') ?>
+              <div id="additional-comments-box" class="<?= $project->getAnswer($question->id) != ''? '' : 'hide' ?>">
                 <hr />
-                <?= form_label('Must-have Design elements', 'question_44') ?>
-                <?= form_textarea( array('name'=>'question_44', 'id'=>'question_44', 'class'=>'span9 save-field', 'rows'=>2, 'value'=>$project->getAnswer(45)) ) ?>
+                <?= form_label('Do you have any addtional comments for our designers', 'question_'.$question->id) ?>
+                <?= form_textarea( array('name'=>'question_'.$question->id, 'id'=>'question_'.$question->id, 'class'=>'span9 save-field', 'rows'=>2, 'value'=>$project->getAnswer(45)) ) ?>
               </div>
 
-              <div id="additional-comments-box" class="<?= $project->getAnswer(45) != ''? '' : 'hide' ?>">
-                <hr />
-                <?= form_label('Do you have any addtional comments for our designers', 'question_45') ?>
-                <?= form_textarea( array('name'=>'question_45', 'id'=>'question_45', 'class'=>'span9 save-field', 'rows'=>2, 'value'=>$project->getAnswer(45)) ) ?>
-              </div>
+              <? if( $project_type_url_name == 'logo' ): ?>
+                <? $question = $project->question('tagline') ?>
+                <div id="tagline-box" class="<?= $project->getAnswer($question->id) != ''? '' : 'hide' ?>">
+                  <hr />
+                  <?= form_label('What is your ogranization\'s tagline?', 'question_'.$question->id) ?>
+                  <?= form_textarea( array('name'=>'question_'.$question->id, 'id'=>'question_'.$question->id, 'class'=>'span9 save-field', 'rows'=>2, 'value'=>$project->tagline) ) ?>
+                </div>
+              <? endif ?>
 
               <div class="row">
                 <hr />
@@ -189,9 +237,11 @@
                     </label>
                   </div>
                   <div class="row">
-                    <label class="span3 checkbox">
-                      <?= form_checkbox( array('name'=>'logo-styles', 'id'=>'logo-styles', 'class'=>'save-field', 'data-for'=>'style_id[]', 'checked'=>$project->hasStylePrefs() ) ) ?>Logo styles
-                    </label>
+                    <? if( $project_type_url_name == 'logo' ): ?>
+                      <label class="span3 checkbox">
+                        <?= form_checkbox( array('name'=>'logo-styles', 'id'=>'logo-styles', 'class'=>'save-field', 'data-for'=>'style_id[]', 'checked'=>$project->hasStylePrefs() ) ) ?>Logo styles
+                      </label>
+                    <? endif ?>
                     <label class="span3 checkbox">
                       <?= form_checkbox( array('name'=>'must-haves', 'id'=>'must-haves', 'class'=>'save-field', 'data-for'=>'question_44', 'checked'=>$project->getAnswer(380) != '' ) ) ?>Must-have design elements
                     </label>
@@ -199,6 +249,13 @@
                       <?= form_checkbox( array('name'=>'additional-comments', 'data-for'=>'question_45', 'class'=>'save-field', 'id'=>'additional-comments', 'checked'=>$project->getAnswer(45) != '') ) ?>Add more info
                     </label>
                   </div>
+                  <? if( $project_type_url_name == 'logo' ): ?>
+                    <div class="row">
+                      <label class="span3 checkbox">
+                        <?= form_checkbox( array('name'=>'tagline', 'id'=>'tagline', 'class'=>'save-field', 'data-for'=>'tagline', 'checked'=> ( !empty($project->tagline) )) ) ?>Tagline
+                      </label>
+                    </div>
+                  <? endif ?>
                 </div>
               </div>
               <?= form_hidden('project_type_id', $project_type_id) ?>
