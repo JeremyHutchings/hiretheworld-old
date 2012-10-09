@@ -106,7 +106,7 @@
             <div class="row">
               <div class="span10 header">
                 <h2>Ways to Advertise</h2>
-                HiretheWorld provides multiple ways of advertising so ou can share your link in a way that works for you.
+                HiretheWorld provides multiple ways of advertising so you can share your link in a way that works for you.
               </div>
             </div>
 
@@ -145,53 +145,202 @@
       <div class="span10 offset1">
         <div class="invite-logged-in">
 
-            <div class="row">
-              <div class="span10 header">
-                <h2>Ways to Advertise</h2>
-                HiretheWorld provides multiple ways of advertising so ou can share your link in a way that works for you.
-              </div>
+          <div class="row">
+            <div class="span10 header">
+              <h2>Ways to Advertise</h2>
+              HiretheWorld provides multiple ways of advertising so ou can share your link in a way that works for you.
             </div>
+          </div>
 
-            <div class="row">
-              <div class="span10 your-friends">
+          <div class="row">
+            <div class="span10 your-friends">
 
-                <div class="your-friends-header">
-                  <h4>Affiliate Program Results for <?= $this->auth_user->user_name ?></h4>
-                </div>
-                <div class="your-friends-footer">
-                  <table cellpadding="0" cellspacing="0">
-                    <? $totals = $this->auth_user->getReferralTotals() ?>
-                    <tr>
-                      <th class="invites">Email Invites</th>
-                      <th class="registrations">Registrations</th>
-                      <th class="employer-action" colspan="2">Employer Actions</th>
-                      <th class="freelance-action">Designer Actions</th>
-                      <th class="total-earned">Total Earned <?= zenhelp(false, 'These totals include your pending referral earnings. Pending earnings are made available after three weeks if you have an account in good standing.  To view what you have been paid out, visit your <a href="'.site_url('financials').'">financial activities page</a>.') ?></th>
-                    </tr>
-                    <tr class="summary-subheading">
-                      <td class="invites"></td>
-                      <td class="registrations"></td>
-                      <td class="employer-action"><em>Contests</em></td>
-                      <td class="employer-action"><em>Project Payments</em></td>
-                      <td class="freelance-action"></td>
-                      <td></td>
-                    </tr>
-
-                    <tr class="summary-numbers">
-                      <td class="invites"><?=$this->auth_user->countEmailInvites() ?></td>
-                      <td class="registrations"><?=$this->auth_user->countReferrals() ?></td>
-                      <td class="employer-action"><?=money($totals['contest']) ?></td>
-                      <td class="employer-action"><?=money($totals['employer']) ?></td>
-                      <td class="freelance-action"><?=money($totals['freelancer']) ?></td>
-                      <td class="total-earned"><?=money($totals['total']) ?></td>
-                    </tr>
-                  </table>
-                </div>
-
+              <div class="your-friends-header">
+                <h4>Affiliate Program Results for <?= $this->auth_user->user_name ?></h4>
               </div>
-            </div>
+              <div class="your-friends-footer">
+                <table cellpadding="0" cellspacing="0">
+                  <? $totals = $this->auth_user->getReferralTotals() ?>
+                  <tr>
+                    <th class="invites">Email Invites</th>
+                    <th class="registrations">Registrations</th>
+                    <th class="employer-action" colspan="2">Employer Actions</th>
+                    <th class="freelance-action">Designer Actions</th>
+                    <th class="total-earned">Total Earned <?= zenhelp(false, 'These totals include your pending referral earnings. Pending earnings are made available after three weeks if you have an account in good standing.  To view what you have been paid out, visit your <a href="'.site_url('financials').'">financial activities page</a>.') ?></th>
+                  </tr>
+                  <tr class="summary-subheading">
+                    <td class="invites"></td>
+                    <td class="registrations"></td>
+                    <td class="employer-action"><em>Contests</em></td>
+                    <td class="employer-action"><em>Project Payments</em></td>
+                    <td class="freelance-action"></td>
+                    <td></td>
+                  </tr>
 
-        </div
+                  <tr class="summary-numbers">
+                    <td class="invites"><?=$this->auth_user->countEmailInvites() ?></td>
+                    <td class="registrations"><?=$this->auth_user->countReferrals() ?></td>
+                    <td class="employer-action"><?=money($totals['contest']) ?></td>
+                    <td class="employer-action"><?=money($totals['employer']) ?></td>
+                    <td class="freelance-action"><?=money($totals['freelancer']) ?></td>
+                    <td class="total-earned"><?=money($totals['total']) ?></td>
+                  </tr>
+                </table>
+              </div>
+
+            </div>
+          </div>
+
+          <div class="row">
+            <div class="span10 option-expand">
+
+              <a id="title-1" class="accordian-toggle" data-toggle="collapse" data-parent="#accordian" href="#pgraph-1">1. Advertisement Banners</a>
+              <div id="pgraph-1" class="collapse accordian-container">
+                <div class="accordian-content">
+                  <h3>Choose a target audience for your advertisement banner.</h3>
+                  <div class="row" id="choosers">
+                    <div class="span3 offset0-5">
+                      <div class="well">
+                        <a href="#" id="ec-choose" class="chooser">Employers - Contests</a>
+                      </div>
+                    </div>
+                    <div class="span3">
+                      <div class="well">
+                        <a href="#" id="ep-choose" class="chooser">Employers - Projects</a>
+                      </div>
+                    </div>
+                    <div class="span3">
+                      <div class="well">
+                        <a href="#" id="fl-choose" class="chooser">Freelancers</a>
+                      </div>
+                    </div>
+                  </div>
+                  <hr id="line" class="span-24 hidden" />
+
+                  <div id="empl-contest" class="contest-type span-24 hidden">
+                    <div id="sq-small" class="span-24">
+                      <div><b>300x250</b></div>
+                      <img src="http://htw.s3.amazonaws.com/static/contest_300x250_animation.gif">
+                      <div class="code">
+                        <div class="code-title">Copy and Paste this in to your code:</div>
+                        &lt;a href="<?= $referralLink ?>"&gt;&lt;img src="http://htw.s3.amazonaws.com/static/contest_300x250_animation.gif" width=300 height=250 alt="Start a Design Contest on Hiretheworld Today!" border=0 /&gt;&lt;/a&gt;
+                      </div>
+                    </div>
+                    <div id="sq-large" class="span-24">
+                      <div><b>336x280</b></div>
+                      <img src="http://htw.s3.amazonaws.com/static/contest_336x280_animation.gif">
+                      <div class="code">
+                        <div class="code-title">Copy and Paste this in to your code:</div>
+                        &lt;a href="<?= $referralLink ?>"&gt;&lt;img src="http://htw.s3.amazonaws.com/static/contest_336x280_animation.gif" width=336 height=280 alt="Start a Design Contest on Hiretheworld Today!" border=0 /&gt;&lt;/a&gt;
+                      </div>
+                    </div>
+                    <div id="rc-small" class="span-24">
+                      <div><b>468x60</b></div>
+                      <img src="http://htw.s3.amazonaws.com/static/contest_468x60_animation.gif">
+                      <div class="code">
+                        <div class="code-title">Copy and Paste this in to your code:</div>
+                        &lt;a href="<?= $referralLink ?>"&gt;&lt;img src="http://htw.s3.amazonaws.com/static/contest_468x60_animation.gif" width=468 height=60 alt="Start a Design Contest on Hiretheworld Today!" border=0 /&gt;&lt;/a&gt;
+                      </div>
+                    </div>
+                    <div id="rc-large" class="span-24">
+                      <div><b>728x90</b></div>
+                      <img src="http://htw.s3.amazonaws.com/static/contest_728x90_animation.gif">
+                      <div class="code">
+                        <div class="code-title">Copy and Paste this in to your code:</div>
+                        &lt;a href="<?= $referralLink ?>"&gt;&lt;img src="http://htw.s3.amazonaws.com/static/contest_728x90_animation.gif" width=728 height=90 alt="Start a Design Contest on Hiretheworld Today!" border=0 /&gt;&lt;/a&gt;
+                      </div>
+                    </div>
+                  </div>
+
+                  <div id="empl-project" class="contest-type span-24 hidden">
+                    <div id="sq-small" class="span-24">
+                      <div><b>300x250</b></div>
+                      <img src="http://htw.s3.amazonaws.com/static/project_300x250_animation.gif">
+                      <div class="code">
+                          <div class="code-title">Copy and Paste this in to your code:</div>
+                          &lt;a href="<?= $referralLink ?>"&gt;&lt;img src="http://htw.s3.amazonaws.com/static/project_300x250_animation.gif" width=300 height=250 alt="Hire Designers on Hiretheworld Today!" border=0 /&gt;&lt;/a&gt;
+                      </div>
+                    </div>
+                    <div id="sq-large" class="span-24">
+                      <div><b>336x280</b></div>
+                      <img src="http://htw.s3.amazonaws.com/static/project_336x280_animation.gif">
+                      <div class="code">
+                          <div class="code-title">Copy and Paste this in to your code:</div>
+                          &lt;a href="<?= $referralLink ?>"&gt;&lt;img src="http://htw.s3.amazonaws.com/static/project_336x280_animation.gif" width=336 height=280 alt="Hire Designers on Hiretheworld Today!" border=0 /&gt;&lt;/a&gt;
+                      </div>
+                    </div>
+                    <div id="rc-small" class="span-24">
+                      <div><b>468x60</b></div>
+                      <img src="http://htw.s3.amazonaws.com/static/project_468x60_animation.gif">
+                      <div class="code">
+                          <div class="code-title">Copy and Paste this in to your code:</div>
+                          &lt;a href="<?= $referralLink ?>"&gt;&lt;img src="http://htw.s3.amazonaws.com/static/project_468x60_animation.gif" width=468 height=60 alt="Hire Designers on Hiretheworld Today!" border=0 /&gt;&lt;/a&gt;
+                      </div>
+                    </div>
+                    <div id="rc-large" class="span-24">
+                      <div><b>728x90</b></div>
+                      <img src="http://htw.s3.amazonaws.com/static/project_728x90_animation.gif">
+                      <div class="code">
+                          <div class="code-title">Copy and Paste this in to your code:</div>
+                          &lt;a href="<?= $referralLink ?>"&gt;&lt;img src="http://htw.s3.amazonaws.com/static/project_728x90_animation.gif" width=728 height=90 alt="Hire Designers on Hiretheworld Today!" border=0 /&gt;&lt;/a&gt;
+                      </div>
+                    </div>
+                  </div>
+
+                  <div id="freelance" class="contest-type span-24 hidden">
+                    <div id="sq-small" class="span-24">
+                      <div><b>300x250</b></div>
+                      <img src="http://htw.s3.amazonaws.com/static/designer_300x250_animation.gif">
+                      <div class="code">
+                          <div class="code-title">Copy and Paste this in to your code:</div>
+                          &lt;a href="<?= $referralLink ?>"&gt;&lt;img src="http://htw.s3.amazonaws.com/static/designer_300x250_animation.gif" width=300 height=250 alt="Come design on Hiretheworld today!" border=0 /&gt;&lt;/a&gt;
+                      </div>
+                    </div>
+                    <div id="sq-large" class="span-24">
+                      <div><b>336x280</b></div>
+                      <img src="http://htw.s3.amazonaws.com/static/designer_336x280_animation.gif">
+                      <div class="code">
+                          <div class="code-title">Copy and Paste this in to your code:</div>
+                          &lt;a href="<?= $referralLink ?>"&gt;&lt;img src="http://htw.s3.amazonaws.com/static/designer_336x280_animation.gif" width=336 height=280 alt="Come design on Hiretheworld today!" border=0 /&gt;&lt;/a&gt;
+                      </div>
+                    </div>
+                    <div id="rc-small" class="span-24">
+                      <div><b>468x60</b></div>
+                      <img src="http://htw.s3.amazonaws.com/static/designer_468x60_animation.gif">
+                      <div class="code">
+                          <div class="code-title">Copy and Paste this in to your code:</div>
+                          &lt;a href="<?= $referralLink ?>"&gt;&lt;img src="http://htw.s3.amazonaws.com/static/designer_468x60_animation.gif" width=468 height=60 alt="Come design on Hiretheworld today!" border=0 /&gt;&lt;/a&gt;
+                      </div>
+                    </div>
+                    <div id="rc-large" class="span-24">
+                      <div><b>728x90</b></div>
+                      <img src="http://htw.s3.amazonaws.com/static/designer_728x90_animation.gif">
+                      <div class="code">
+                          <div class="code-title">Copy and Paste this in to your code:</div>
+                          &lt;a href="<?= $referralLink ?>"&gt;&lt;img src="http://htw.s3.amazonaws.com/static/designer_728x90_animation.gif" width=728 height=90 alt="Come design on Hiretheworld today!" border=0 /&gt;&lt;/a&gt;
+                      </div>
+                    </div>
+                  </div>
+
+                </div>
+              </div>
+
+            </div>
+          </div>
+
+          <div class="row">
+            <div class="span10 option-expand">
+              <a href="<?= site_url('users/login') ?>">2. Direct Links</a>
+            </div>
+          </div>
+
+          <div class="row">
+            <div class="span10 option-expand">
+              <a href="<?= site_url('users/login') ?>">3. Email, Facebook or Twitter</a>
+            </div>
+          </div>
+
+        </div>
       </div>
     </div>
   </div>
