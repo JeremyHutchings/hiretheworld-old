@@ -243,7 +243,7 @@
                       </div>
                     </div>
                   <? endif ?>
-                  <div class="hide" id="new-card">
+                  <div class="<?= count($project->owner()->paymentMethods()) > 0 ? 'hide' : '' ?>" id="new-card">
                     <div class="span11" id="credit-card-info">
                       <h3 class="span6">Payment Details</h3>
                       <div class="span5">

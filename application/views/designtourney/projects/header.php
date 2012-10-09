@@ -53,7 +53,7 @@
           <br /><br />
           Verifying your payment method will immediately activate your contest.
           <br /><br />
-          If you are unable to verify your payment method, contact us at 1-888-771-9675 and <a href="<?= site_url('users/settings') ?> ">ensure the phone number you supplied with your contact information</a> is correct so we can contact you if necessary.
+          If you are unable to verify your payment method, contact us at 1-888-771-9675 and <a href="<?= site_url('settings') ?> ">ensure the phone number you supplied with your contact information</a> is correct so we can contact you if necessary.
           <br /><br />
           Or, you may <a href="<?= site_url('/financials/payments/') ?>">complete verification for your payment methods</a> to immediately activate your contest.
         </div>

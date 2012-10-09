@@ -2723,7 +2723,8 @@ class Projects extends CI_Controller {
           $this->project->deleteAnswer( $question->id );
       }
 
-      $this->project->public_description = $this->project->getAnswer(38);
+      $org_desc = $this->project->question('organization_description');
+      $this->project->public_description = $this->project->getAnswer($org_desc->id);
 
       // Save the stylels
       $this->project->saveStyles( $this->input->post('style_id') );

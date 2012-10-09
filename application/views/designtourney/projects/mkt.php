@@ -168,6 +168,6 @@
   <? endif ?>
 
   <div class="align-center clear">
-    <a class="action append-bottom medium" href="<?= site_url('start-a-design-contest/'.$projectTypeUrlName') ?>">Start a <?= $button_label ?> Design Contest!</a>
+    <a class="action append-bottom medium" href="<?= site_url('start-a-design-contest/'.$projectTypeUrlName) ?>">Start a <?= $button_label ?> Design Contest!</a>
   </div>
 <? endif ?>

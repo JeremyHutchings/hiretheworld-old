@@ -36,7 +36,7 @@ INSERT INTO `contest_questions`(`id`,`project_type_id`,`question_name`,`question
 
 INSERT INTO `contest_questions`(`id`,`project_type_id`,`question_name`,`question_text`,`tooltip`,`brief_statement`,`mandatory`,`display_order`,`display_side`,`max_length`,`type`,`options`) VALUES ( NULL,'13','dimensions','What are the dimensions of your business card',NULL,'Dimensions of the business card','1','11','1',NULL,1,NULL);
 
-INSERT INTO `contest_questions`(`id`,`project_type_id`,`question_name`,`question_text`,`tooltip`,`brief_statement`,`mandatory`,`display_order`,`display_side`,`max_length`,`type`,`options`) VALUES ( NULL,'13','information','What information goes on the card',NULL,'Information that must be displayed on the business card','0','11','1',NULL,1,NULL);
+INSERT INTO `contest_questions`(`id`,`project_type_id`,`question_name`,`question_text`,`tooltip`,`brief_statement`,`mandatory`,`display_order`,`display_side`,`max_length`,`type`,`options`) VALUES ( NULL,'13','information','What information goes on the card',NULL,'Information that must be displayed on the business card','1','11','1',NULL,1,NULL);
 
 INSERT INTO `contest_questions`(`id`,`project_type_id`,`question_name`,`question_text`,`tooltip`,`brief_statement`,`mandatory`,`display_order`,`display_side`,`max_length`,`type`,`options`) VALUES ( NULL,'18','dimensions','What are the dimensions of the packaging',NULL,'Dimensions of the package','1','11','1',NULL,1,NULL);
 

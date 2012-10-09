@@ -116,19 +116,23 @@
                 </div>
               <? elseif( $project_type_url_name == 'book-cover'): ?>
                 <hr />
-                <?= form_label('What are the dimensions of your book cover?', 'question_389') ?>
-                <?= form_textarea( array('name'=>'question_389', 'id'=>'question_389', 'class'=>'span9 save-field', 'rows'=>2, 'value'=>$project->getAnswer(389)) ) ?>
+                <? $question = $project->question('dimensions'); ?>
+                <?= form_label('What are the dimensions of your book cover?', 'question_'.$question->id) ?>
+                <?= form_textarea( array('name'=>'question_'.$question->id, 'id'=>'question_'.$question->id, 'class'=>'span9 save-field required', 'rows'=>2, 'value'=>$project->getAnswer($question->id)) ) ?>
               <? elseif( $project_type_url_name == 'business-card' ): ?>
                 <hr />
-                <?= form_label('What information would you like displayed on your business card?', 'question_391') ?>
-                <?= form_textarea( array('name'=>'question_391', 'id'=>'question_391', 'class'=>'span9 save-field', 'rows'=>2, 'value'=>$project->getAnswer(389)) ) ?>
+                <? $question = $project->question('information'); ?>
+                <?= form_label('What information would you like displayed on your business card?', 'question_'.$question->id) ?>
+                <?= form_textarea( array('name'=>'question_'.$question->id, 'id'=>'question_'.$question->id, 'class'=>'span9 save-field required', 'rows'=>2, 'value'=>$project->getAnswer($question->id)) ) ?>
                 <hr />
-                <?= form_label('What are the dimensions of your business card?', 'question_390') ?>
-                <?= form_textarea( array('name'=>'question_390', 'id'=>'question_390', 'class'=>'span9 save-field', 'rows'=>2, 'value'=>$project->getAnswer(389)) ) ?>
+                <? $question = $project->question('dimensions'); ?>
+                <?= form_label('What are the dimensions of your business card?', 'question_'.$question->id) ?>
+                <?= form_textarea( array('name'=>'question_'.$question->id, 'id'=>'question_'.$question->id, 'class'=>'span9 save-field required', 'rows'=>2, 'value'=>$project->getAnswer($question->id)) ) ?>
               <? elseif( $project_type_url_name == 'packaging' ): ?>
                 <hr />
-                <?= form_label('What are the dimensions of your packaging?', 'question_392') ?>
-                <?= form_textarea( array('name'=>'question_392', 'id'=>'question_392', 'class'=>'span9 save-field', 'rows'=>2, 'value'=>$project->getAnswer(389)) ) ?>
+                <? $question = $project->question('dimensions'); ?>
+                <?= form_label('What are the dimensions of your packaging?', 'question_'.$question->id) ?>
+                <?= form_textarea( array('name'=>'question_'.$question->id, 'id'=>'question_'.$question->id, 'class'=>'span9 save-field required', 'rows'=>2, 'value'=>$project->getAnswer($question->id)) ) ?>
               <? endif ?>
               <div class="row">
                 <div class="modal hide" id="progress-modal">
