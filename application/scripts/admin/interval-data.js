@@ -13,12 +13,14 @@ $('#interval-form select[name=dataset]').live('change', function() {
   $('#interval-form select[name=bucketsize]').val(null);
   $('#interval-form select[name=numbuckets]').val(null);
 
+  $('#ajax-loader').modal({close:false});
   $.ajax({
     type    : 'POST',
     url     : window.location.href,
     data    : $('#interval-form').serialize(),
     success : function(data) {
       reload_form(data);
+      $.modal.close();
     }
   });
 });
@@ -26,34 +28,40 @@ $('#interval-form select[name=dataset]').live('change', function() {
 $('#interval-form select[name=bucketsize]').live('change', function() {
   $('#interval-form select[name=numbuckets]').val(null);
 
+  $('#ajax-loader').modal({close:false});
   $.ajax({
     type    : 'POST',
     url     : window.location.href,
     data    : $('#interval-form').serialize(),
     success : function(data) {
       reload_form(data);
+      $.modal.close();
     }
   });
 });
 
 $('#interval-form select[name=numbuckets], #interval-form select[name=mode]').live('change', function() {
+  $('#ajax-loader').modal({close:false});
   $.ajax({
     type    : 'POST',
     url     : window.location.href,
     data    : $('#interval-form').serialize(),
     success : function(data) {
       reload_form(data);
+      $.modal.close();
     }
   });
 });
 
 $('#refresh-graph').click(function() {
+  $('#ajax-loader').modal({close:false});
   $.ajax({
     type    : 'POST',
     url     : window.location.href,
     data    : $('#interval-form').serialize(),
     success : function(data) {
       reload_form(data);
+      $.modal.close();
     }
   });
 });
