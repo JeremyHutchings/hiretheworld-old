@@ -2629,6 +2629,10 @@ class Projects extends CI_Controller {
       }
     }
 
+    if( $this->input->get('project_id') )
+    {
+      $this->project->read( $this->input->get('project_id') );
+    }
     $data['project'] = $this->project;
     $data['assets'] = get_assets('projects/startNewContest');
     if( empty($data['view']) )
