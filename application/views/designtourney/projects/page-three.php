@@ -31,7 +31,7 @@
       <div class="span12">
         <div class="well well-white" id="brief-data">
           <div class="row">
-            <p class="span5 return">
+            <p class="span11 return">
               <a href="<?= site_url('start-a-design-contest/'.$project_type_url_name.'/'.$project->id.'/?step=2') ?>"><i class="icon-back"></i> Want to change the project brief?</a>
             </p>
           </div>
@@ -194,9 +194,9 @@
                     </a>
 
                     <a href="#" id="pay-with-paypal" class="select-pm">
-                      <div class="span3 selection-box">
+                      <div class="span3 selection-box selection-box">
                         <div class="row">
-                          <div class="span3">
+                          <div class="span3 selection-box">
                             <img src="https://ddx0up2kmekjw.cloudfront.net/images/new-wrapper/paypal.png" alt="PayPal Logo" class="payment-method" />
                             <img src="https://ddx0up2kmekjw.cloudfront.net/images/new-wrapper/american-express.png" alt="American Express Logo" class="payment-method" />
                           </div>

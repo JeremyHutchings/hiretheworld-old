@@ -195,11 +195,17 @@
     .slider-label {
       font-weight: bold;
       margin-top: 35px;
+      @media (min-width: 767px) and (max-width: 1199px) {
+        width: 70px;
+      }
     }
   }
   #more-project-details {
     label {
       font-size: @baseFontSize;
+      @media (min-width: 767px) and (max-width: 1199px) {
+        font-size: @baseFontSize - 3;
+      }
     }
   }
   #project-summary {
@@ -228,11 +234,14 @@
     }
     .selection-box {
       height: 320px;
+      @media (min-width: 768px) and (max-width: 1199px) {
+        height: 340px;
+      }
       h1 {
         font-size: @baseFontSize + 35;
         margin-top: 20px;
         margin-bottom: 10px;
-        @media (min-width: 768px) and (max-width: 979px) {
+        @media (min-width: 768px) and (max-width: 1199px) {
           font-size:@baseFontSize + 20;
         }
       }
@@ -240,6 +249,9 @@
         .box-shadow(0 0 8px @htwGray);
         height: 360px;
         margin-top: -20px;
+        @media (min-width: 768px) and (max-width: 1199px) {
+          height: 380px;
+        }
         @media (max-width: 767px) {
           margin-top: 0;
         }
@@ -284,12 +296,15 @@
   }
   #payment-methods {
     #pm-options {
+      @media (min-width: 768px) and (max-width: 1199px) {
+        width: 560px;
+      }
       margin-left: auto;
       margin-right: auto;
       float: none;
-      @media (min-width: 768px) and (max-width: 979px) {
+      @media (min-width: 768px) and (max-width: 1199px) {
         .selection-box {
-          height: 300px;
+          width: 270px;
         }
       }
     }
@@ -337,6 +352,9 @@
     @media (min-width: 768px) and (max-width: 979px) {
       width: 160px;
     }
+    @media( min-width: 980px) and(max-width: 1199px) {
+      width: 213px;
+    }
   }
   #countryCode-cc, #provinceCode-select-cc, #countryCode-paypal, #provinceCode-select-paypal {
     @media (min-width: 1200px) {
@@ -344,6 +362,9 @@
     }
     @media (min-width: 768px) and (max-width: 979px) {
       width: 177px;
+    }
+    @media( min-width: 980px) and(max-width: 1199px) {
+      width: 231px;
     }
   }
   #payment-box-paypal {

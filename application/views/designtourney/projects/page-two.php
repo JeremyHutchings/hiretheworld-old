@@ -32,7 +32,7 @@
         <div class="well well-white" id="brief-data">
           <? if( !$editing ): ?>
             <div class="row">
-              <p class="span5 return">
+              <p class="span11 return">
                 <a href="<?= site_url('start-a-design-contest/'.$project_type_url_name.'/'.$project->id.'/') ?>"><i class="icon-back"></i> Want to change the project name or type?</a>
               </p>
             </div>
@@ -230,29 +230,29 @@
                 <div id="more-project-details" class="span11">
                   <h3>More Project Details</h3>
                   <div class="row">
-                    <label class="span3 checkbox">
+                    <label class="span3">
                       <?= form_checkbox( array('name'=>'upload-files', 'id'=>'upload-files', 'checked'=>count($project->files()) > 0 ) ) ?> Upload files
                     </label>
-                    <label class="span3 checkbox">
+                    <label class="span4">
                       <? $question = $project->question('audience_comment') ?>
                       <?= form_checkbox( array('name'=>'customer-experience', 'class'=>'save-field', 'id'=>'customer-experience', 'data-for'=>'question_'.$question->id, 'checked'=>$project->getAnswer($question->id) != '') ) ?>Desired impression on audience
                     </label>
-                    <label class="span3 checkbox">
+                    <label class="span4">
                       <? $question = $project->question('example_links') ?>
                       <?= form_checkbox( array('name'=>'example-links', 'class'=>'save-field', 'id'=>'example-links', 'data-for'=>'question_'.$question->id, 'checked'=>$project->getAnswer($question->id) != '') ) ?>Links to examples you like
                     </label>
                   </div>
                   <div class="row">
                     <? if( $project_type_url_name == 'logo' ): ?>
-                      <label class="span3 checkbox">
+                      <label class="span3">
                         <?= form_checkbox( array('name'=>'logo-styles', 'id'=>'logo-styles', 'class'=>'save-field', 'data-for'=>'style_id[]', 'checked'=>$project->hasStylePrefs() ) ) ?>Logo styles
                       </label>
                     <? endif ?>
-                    <label class="span3 checkbox">
+                    <label class="span4">
                       <? $question = $project->question('specific_request') ?>
                       <?= form_checkbox( array('name'=>'must-haves', 'id'=>'must-haves', 'class'=>'save-field', 'data-for'=>'question_'.$question->id, 'checked'=>$project->getAnswer($question->id) != '' ) ) ?>Must-have design elements
                     </label>
-                    <label class="span3 checkbox">
+                    <label class="span4">
                       <? $question = $project->question('additional_comments') ?>
                       <?= form_checkbox( array('name'=>'additional-comments', 'data-for'=>'question_'.$question->id, 'class'=>'save-field', 'id'=>'additional-comments', 'checked'=>$project->getAnswer($question->id) != '') ) ?>Add more info
                     </label>
@@ -260,7 +260,7 @@
                   <? if( $project_type_url_name == 'logo' ): ?>
                     <? $question = $project->question('tagline') ?>
                     <div class="row">
-                      <label class="span3 checkbox">
+                      <label class="span3">
                         <?= form_checkbox( array('name'=>'tagline', 'id'=>'tagline', 'class'=>'save-field', 'data-for'=>'question_'.$question->id, 'checked'=> $project->getAnswer($question->id) != '') ) ?>Tagline
                       </label>
                     </div>

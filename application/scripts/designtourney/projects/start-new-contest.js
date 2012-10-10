@@ -67,6 +67,15 @@ $(function() {
     }
   });
 
+  $('#signup-form').submit(function(ev) {
+    var form = $(this);
+    setTimeout( function() {
+      if( form.valid() ) {
+        $('#working-modal').modal('show');
+      }
+    }, 1000);
+  });
+
   // Validation for the login form
   $('#login-form').validate();
 
