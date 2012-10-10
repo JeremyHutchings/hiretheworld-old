@@ -169,7 +169,7 @@
           </div>
 
           <!-- Payment method -->
-          <div class="row <?= $budgetType? '' : 'hide' ?>" id="payment-methods">\
+          <div class="row <?= $budgetType? '' : 'hide' ?>" id="payment-methods">
             <div class="span11">
               <h3>Select your Payment Method</h3>
             </div>
