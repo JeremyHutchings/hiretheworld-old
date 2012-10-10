@@ -413,6 +413,10 @@ function bucket_stats($values, $round = 1)
  *   Examples are:
  *   - COUNT(DISTINCT EXPR_FIELD), user_id, NULL
  *   - SUM(EXPR_FIELD), update_count+1, 0
+ * - $expr_pos and $expr_neg should either both be strings or both be
+ *   arrays.  If $expr_pos and $expr_neg are arrays, they are substitued
+ *   according to their array keys.  $expr_neg must contain all the
+ *   array keys found in $expr_pos.
  * - $field_begin is required and is the field to check inside the
  *   interval
  * - $field_end is optional and is also used for interval checking if
@@ -424,8 +428,8 @@ function bucket_stats($values, $round = 1)
  * @param array
  * @param string
  * @param string
- * @param string
- * @param string
+ * @param string|array
+ * @param string|array
  * @param string
  * @param string
  * @return array
@@ -448,8 +452,23 @@ function interval_query($intervals, $table, $expr, $expr_pos, $expr_neg, $field_
     }
     $conditions = implode(' OR ', $conditions);
 
-    $conditional_expression = "IF({$conditions}, {$expr_pos}, {$expr_neg})";
-    $expression = preg_replace('/EXPR_FIELD/', $conditional_expression, $expr);
+    // convert a string expression into an array to make things
+    // consistent
+    if (is_string($expr_pos))
+    {
+      $expr_pos = array('EXPR_FIELD' => $expr_pos);
+      $expr_neg = array('EXPR_FIELD' => $expr_neg);
+    }
+
+    // array substitution of $expr_pos and $expr_neg
+    $expression = $expr;
+    foreach ($expr_pos as $key => $expr_pos_val)
+    {
+      $expr_neg_val = $expr_neg[$key];
+
+      $conditional_expression = "IF({$conditions}, {$expr_pos_val}, {$expr_neg_val})";
+      $expression = str_replace($key, $conditional_expression, $expression);
+    }
 
     $fields[] = "({$expression}) AS t{$i}";
 

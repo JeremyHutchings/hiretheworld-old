@@ -7,7 +7,7 @@
  * @package HTW
  * @subpackage mkt
  */
-class MktMetadata extends BaseModel
+class Mkt_Metadata_Contest extends BaseModel
 {
   // db attributes
   /** @var integer mkt_metatdata_id */

@@ -724,12 +724,12 @@ function get_assets($path)
       $assets['scripts'] = array('admin/social.js');
       break;
     case 'admin/bpdata':
-      $assets['style_sheets'] = array('HTW/button-tabs.css', 'admin/admin-header.css');
-      $assets['scripts'] = array('admin/bp-data.js');
+      $assets['style_sheets'] = array('HTW/button-tabs.css', 'HTW/modal.css', 'admin/ajax-loader.css', 'admin/admin-header.css');
+      $assets['scripts'] = array('jquery/modal.js', 'admin/bp-data.js');
       break;
     case 'admin/intervaldata':
-      $assets['style_sheets'] = array('HTW/button-tabs.css', 'admin/admin-header.css');
-      $assets['scripts'] = array('admin/interval-data.js');
+      $assets['style_sheets'] = array('HTW/button-tabs.css', 'HTW/modal.css', 'admin/ajax-loader.css', 'admin/admin-header.css');
+      $assets['scripts'] = array('jquery/modal.js', 'admin/interval-data.js');
       break;
 
       /* assets for home controller */
