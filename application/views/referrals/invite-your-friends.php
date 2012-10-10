@@ -335,7 +335,19 @@
 
           <div class="row">
             <div class="span10 option-expand">
-              <a href="<?= site_url('users/login') ?>">2. Direct Links</a>
+
+              <a id="title-2" class="accordian-toggle" data-toggle="collapse" data-parent="#accordian" href="#pgraph-2">2. Direct Links</a>
+              <div id="pgraph-2" class="collapse accordian-container">
+                <div class="accordian-content">
+                  <div class="link row">
+                    <div class="span8 offset1">
+                      <h3>Share your Personal Referral Link to your friends to start collecting rewards:</h3>
+                      <?= form_input('referral_link', $referralLink, 'id="referral_link" class="span6" readonly') ?>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
             </div>
           </div>
 
