@@ -49,7 +49,7 @@
     .spanX (0) {}
 
     .offsetX (@index) when (@index > 0) {
-      (%(~"[class*=span] .offset%s-5", @index - 1)) { .offset(@index - 1); }
+      (%(~"[class*=span].offset%s-5", @index - 1)) { .offset(@index - 1); }
       .offsetX(@index - 1);
     }
     .offsetX (0) {}

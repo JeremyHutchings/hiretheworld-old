@@ -158,12 +158,7 @@
       {
         table
         {
-          margin-left: auto;
-          margin-right: auto;
-
           margin-bottom: 48px;
-
-          width: 900px;
         }
 
         tr th
@@ -267,6 +262,155 @@
           {
             font-size: @baseFontSize + 2;
             margin-bottom: 12px;
+          }
+
+        }
+
+      }
+
+      // email, facebook, twitter
+      .share
+      {
+        .btn-back
+        {
+          font-size: @baseFontSize - 1;
+
+          padding-top: 12px;
+          padding-bottom: 12px;
+        }
+
+        .mail-it.current
+        {
+          background-color: @grayLighter;
+
+          border: 1px solid @htwGray;
+          border-top-left-radius: 12px;
+          border-top-right-radius: 12px;
+          border-bottom: 0px;
+
+          padding-left: (@gridGutterWidth / 2);
+          padding-right: (@gridGutterWidth / 2);
+
+          /* Large desktop */
+          @media (min-width: 1200px) {
+            padding-left: (@gridGutterWidth1200 / 2);
+            padding-right: (@gridGutterWidth1200 / 2);
+          }
+
+        }
+
+        .share-btn
+        {
+          border: 1px solid @htwGray;
+          border-radius: 6px;
+
+          #gradient > .vertical(@grayLight, @gray);
+
+          p
+          {
+            display: block;
+            color: @white;
+            padding-top: 16px;
+            padding-left: 22px;
+            height: 36px;
+          }
+
+          &.facebook
+          {
+            #gradient > .vertical(@grayLight, @gray);
+            height: inherit;
+          }
+
+          &.mail p
+          {
+            background: url('/application/images/social-email.png') left center no-repeat;
+          }
+
+          &.facebook p
+          {
+            background: url('/application/images/social-facebook.png') -10px center no-repeat;
+          }
+
+          &.tweet p
+          {
+            background: url('/application/images/social-twitter.png') left center no-repeat;
+          }
+        }
+
+        .email-area
+        {
+          background-color: @grayLighter;
+
+          border: 1px solid @htwGray;
+          border-radius: 12px;
+          border-top-left-radius: 0px;
+          border-top: 0px;
+        }
+
+        .mail-providers
+        {
+          border-bottom-left-radius: 12px;
+
+          a
+          {
+            display: block;
+            height: 48px;
+
+            padding-top: 16px;
+            padding-bottom: 4px;
+
+            margin-right: (@gridGutterWidth * -1);
+
+            /* Large desktop */
+            @media (min-width: 1200px) {
+              margin-right: (@gridGutterWidth1200 * -1);
+            }
+
+          }
+
+          a:hover
+          {
+            background-color: @grayLight;
+          }
+
+          a#manual
+          {
+            border-bottom: 0px;
+            color: @black;
+          }
+
+          a#manual:hover
+          {
+            border-bottom-left-radius: 12px;
+            text-decoration: none;
+          }
+
+        }
+
+        .mail-details
+        {
+          background-color: @white;
+
+          border-top: 1px solid @htwGray;
+          border-top-right-radius: 12px;
+          border-bottom-right-radius: 12px;
+
+          h2
+          {
+            font-size: @baseFontSize + 8;
+            line-height: 100%;
+          }
+
+          .email-info
+          {
+            padding-top: 16px;
+            padding-bottom: 32px;
+
+            img
+            {
+              padding-bottom: 48px;
+            }
+
           }
 
         }
