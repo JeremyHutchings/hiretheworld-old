@@ -149,6 +149,9 @@ h2 { font-size: @h2FontSize; }
   font-size: round(@baseFontSize * 1.2);
   line-height: 1.1;
   .box-shadow(0 1px 4px rgba(0,0,0,.2));
+  @media (min-width: 768px) and (max-width: 1199px) {
+    height: 220px;
+  }
   p { margin-bottom: 5px; }
   &.small {
     height: @baseLineHeight + 16;
@@ -175,24 +178,36 @@ h2 { font-size: @h2FontSize; }
     padding-left: 40px;
     font-size: @baseFontSize;
     margin-right: 30px;
+    @media (min-width: 768px) and (max-width: 1199px) {
+      margin-right: 0px;
+    }
   }
   &.twitter-icon {
     background: url('https://ddx0up2kmekjw.cloudfront.net/images/new-wrapper/twitter-icon.jpg') left center no-repeat;
     padding-left: 40px;
     font-size: @baseFontSize;
     margin-right: 30px;
+    @media (min-width: 768px) and (max-width: 1199px) {
+      margin-right: 0px;
+    }
   }
   &.buttons-icon-icon {
     background: url('https://ddx0up2kmekjw.cloudfront.net/images/new-wrapper/buttons-icons-icon.jpg') left center no-repeat;
     padding-left: 40px;
     font-size: @baseFontSize;
     margin-right: 30px;
+    @media (min-width: 768px) and (max-width: 1199px) {
+      margin-right: 0px;
+    }
   }
   &.banners-icon {
     background: url('https://ddx0up2kmekjw.cloudfront.net/images/new-wrapper/banners-icon.jpg') left center no-repeat;
     padding-left: 40px;
     font-size: @baseFontSize;
     margin-right: 30px;
+    @media (min-width: 768px) and (max-width: 1199px) {
+      margin-right: 0px;
+    }
   }
   &.clothing-icon {
     background: url('https://ddx0up2kmekjw.cloudfront.net/images/new-wrapper/clothing-icon.jpg') left center no-repeat;
@@ -203,7 +218,6 @@ h2 { font-size: @h2FontSize; }
     background: url('https://ddx0up2kmekjw.cloudfront.net/images/new-wrapper/custom-icon.jpg') left center no-repeat;
     padding-left: 40px;
     font-size: @baseFontSize;
-    margin-right: 30px;
   }
   .bottom {
     width: 100%;

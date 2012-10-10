@@ -43,7 +43,7 @@
         <div class="row tips" id="contact-us">
           <p class="span2 offset3 handwriting slanted arrow-right-on-bb visible-desktop">
                 Got questions?
-          <p class="phone-number span2">
+          <p class="phone-number span3">
             1 888 771 9675
             <br />
             <small>9am to 5pm PST</small>

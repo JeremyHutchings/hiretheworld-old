@@ -2,6 +2,9 @@
   background: url('https://ddx0up2kmekjw.cloudfront.net/images/new-wrapper/main-bg.jpg');
   .guarantee-badge {
     margin-top: -30px;
+    @media (max-width: 767px) {
+      text-align: center; margin-top: 0;
+    }
   }
   .page-header {
     h1 {
@@ -43,6 +46,9 @@
     font-weight: bold;
     font-size: @baseFontSize;
     line-height: 34px;
+    @media (max-width: 767px) {
+      margin-top : 0
+    }
     .inactive {
       color: @htwGray;
       background: url('https://ddx0up2kmekjw.cloudfront.net/images/new-wrapper/step-inactive.png') no-repeat;
@@ -84,12 +90,17 @@
       font-szie: @baseFontSize + 2px;
       color: @white;
       background: url('https://ddx0up2kmekjw.cloudfront.net/images/new-wrapper/phone.png') no-repeat;
-      padding-left: 65px;
+      padding-left: 35px;
       height: 45px;
       padding-top: 5px;
+      text-align: center;
       small {
         font-size: @baseFontSize;
         color: @grayLight;
+      }
+      @media (max-width: 1199px) {
+        text-align: center;
+        width: 240px;
       }
     }
   }
@@ -341,38 +352,6 @@
     }
     @media (min-width: 768px) and (max-width: 979px) {
       margin-top: 150px;
-    }
-  }
-  @media (max-width: 767px) {
-    .guarantee-badge { text-align: center; margin-top: 0; }
-    #steps { margin-top : 0 }
-    #project-types,
-    #project-brief-step-one {
-      .first {
-        margin-left: 0;
-      }
-      div.hr-or {
-        margin: -32px auto;
-      }
-    }
-    .selection-box {
-      margin-bottom: 10px;
-    }
-    .tips {
-      .arrow-right {
-        width: 200px;
-      }
-      .arrow-left {
-        float: right;
-      }
-      .phone-number {
-        text-align: center;
-      }
-    }
-    #signup {
-      .tips {
-        margin-left: 0;
-      }
     }
   }
 }
