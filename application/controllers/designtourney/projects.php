@@ -1245,8 +1245,7 @@ class Projects extends CI_Controller {
       $contest_cookie = pre_ci_encode_encrypt_object( $cookie_object );
       setcookie($contest_cookie_name, $contest_cookie, time() + $contest_cookie_expire, '/');
     }
-
-    if( $this->auth_user->owns($this->project) or $type == 'paypal')
+    if( $this->auth_user->owns($this->project) || $type == 'paypal')
     {
       $this->load->library('operation');
 
@@ -2553,6 +2552,13 @@ class Projects extends CI_Controller {
       // Initialize the project features and budget types
       $this->project->initializeProject($this->pt->id);
 
+      // Don't allow other poeple to edit my project
+      if( $this->project->exists() && !$this->auth_user->owns($this->project) )
+      {
+        $this->session->set_usermsg(4, 'You can\'t edit this project');
+        redirect();
+      }
+
       if( $this->pt->exists() )
       {
         $data['project_type_name'] = $this->pt->name;
@@ -2663,6 +2669,12 @@ class Projects extends CI_Controller {
     else
       $this->project->initializeProject( $this->input->post('project_type_id') );
 
+
+    // Don't allow other poeple to edit my project
+    if( $this->project->exists() && !$this->auth_user->owns($this->project) )
+    {
+      return;
+    }
 
     // If the organization name is any different than what we currently have
     // then let's give this contest a new title
