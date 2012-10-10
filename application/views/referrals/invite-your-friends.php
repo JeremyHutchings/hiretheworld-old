@@ -215,109 +215,114 @@
                       </div>
                     </div>
                   </div>
-                  <hr id="line" class="span-24 hidden" />
 
-                  <div id="empl-contest" class="contest-type span-24 hidden">
-                    <div id="sq-small" class="span-24">
-                      <div><b>300x250</b></div>
-                      <img src="http://htw.s3.amazonaws.com/static/contest_300x250_animation.gif">
-                      <div class="code">
-                        <div class="code-title">Copy and Paste this in to your code:</div>
-                        &lt;a href="<?= $referralLink ?>"&gt;&lt;img src="http://htw.s3.amazonaws.com/static/contest_300x250_animation.gif" width=300 height=250 alt="Start a Design Contest on Hiretheworld Today!" border=0 /&gt;&lt;/a&gt;
+                  <div id="empl-contest" class="contest-type row">
+                    <div class="span9 offset0-5">
+                      <div id="sq-small">
+                        <div><b>300x250</b></div>
+                        <img src="http://htw.s3.amazonaws.com/static/contest_300x250_animation.gif">
+                        <div class="code well">
+                          <div class="code-title">Copy and Paste this in to your code:</div>
+                          &lt;a href="<?= $referralLink ?>"&gt;&lt;img src="http://htw.s3.amazonaws.com/static/contest_300x250_animation.gif" width=300 height=250 alt="Start a Design Contest on Hiretheworld Today!" border=0 /&gt;&lt;/a&gt;
+                        </div>
                       </div>
-                    </div>
-                    <div id="sq-large" class="span-24">
-                      <div><b>336x280</b></div>
-                      <img src="http://htw.s3.amazonaws.com/static/contest_336x280_animation.gif">
-                      <div class="code">
-                        <div class="code-title">Copy and Paste this in to your code:</div>
-                        &lt;a href="<?= $referralLink ?>"&gt;&lt;img src="http://htw.s3.amazonaws.com/static/contest_336x280_animation.gif" width=336 height=280 alt="Start a Design Contest on Hiretheworld Today!" border=0 /&gt;&lt;/a&gt;
+                      <div id="sq-large">
+                        <div><b>336x280</b></div>
+                        <img src="http://htw.s3.amazonaws.com/static/contest_336x280_animation.gif">
+                        <div class="code well">
+                          <div class="code-title">Copy and Paste this in to your code:</div>
+                          &lt;a href="<?= $referralLink ?>"&gt;&lt;img src="http://htw.s3.amazonaws.com/static/contest_336x280_animation.gif" width=336 height=280 alt="Start a Design Contest on Hiretheworld Today!" border=0 /&gt;&lt;/a&gt;
+                        </div>
                       </div>
-                    </div>
-                    <div id="rc-small" class="span-24">
-                      <div><b>468x60</b></div>
-                      <img src="http://htw.s3.amazonaws.com/static/contest_468x60_animation.gif">
-                      <div class="code">
-                        <div class="code-title">Copy and Paste this in to your code:</div>
-                        &lt;a href="<?= $referralLink ?>"&gt;&lt;img src="http://htw.s3.amazonaws.com/static/contest_468x60_animation.gif" width=468 height=60 alt="Start a Design Contest on Hiretheworld Today!" border=0 /&gt;&lt;/a&gt;
+                      <div id="rc-small">
+                        <div><b>468x60</b></div>
+                        <img src="http://htw.s3.amazonaws.com/static/contest_468x60_animation.gif">
+                        <div class="code well">
+                          <div class="code-title">Copy and Paste this in to your code:</div>
+                          &lt;a href="<?= $referralLink ?>"&gt;&lt;img src="http://htw.s3.amazonaws.com/static/contest_468x60_animation.gif" width=468 height=60 alt="Start a Design Contest on Hiretheworld Today!" border=0 /&gt;&lt;/a&gt;
+                        </div>
                       </div>
-                    </div>
-                    <div id="rc-large" class="span-24">
-                      <div><b>728x90</b></div>
-                      <img src="http://htw.s3.amazonaws.com/static/contest_728x90_animation.gif">
-                      <div class="code">
-                        <div class="code-title">Copy and Paste this in to your code:</div>
-                        &lt;a href="<?= $referralLink ?>"&gt;&lt;img src="http://htw.s3.amazonaws.com/static/contest_728x90_animation.gif" width=728 height=90 alt="Start a Design Contest on Hiretheworld Today!" border=0 /&gt;&lt;/a&gt;
+                      <div id="rc-large">
+                        <div><b>728x90</b></div>
+                        <img src="http://htw.s3.amazonaws.com/static/contest_728x90_animation.gif">
+                        <div class="code well">
+                          <div class="code-title">Copy and Paste this in to your code:</div>
+                          &lt;a href="<?= $referralLink ?>"&gt;&lt;img src="http://htw.s3.amazonaws.com/static/contest_728x90_animation.gif" width=728 height=90 alt="Start a Design Contest on Hiretheworld Today!" border=0 /&gt;&lt;/a&gt;
+                        </div>
                       </div>
                     </div>
                   </div>
 
-                  <div id="empl-project" class="contest-type span-24 hidden">
-                    <div id="sq-small" class="span-24">
-                      <div><b>300x250</b></div>
-                      <img src="http://htw.s3.amazonaws.com/static/project_300x250_animation.gif">
-                      <div class="code">
-                          <div class="code-title">Copy and Paste this in to your code:</div>
-                          &lt;a href="<?= $referralLink ?>"&gt;&lt;img src="http://htw.s3.amazonaws.com/static/project_300x250_animation.gif" width=300 height=250 alt="Hire Designers on Hiretheworld Today!" border=0 /&gt;&lt;/a&gt;
+                  <div id="empl-project" class="contest-type row">
+                    <div class="span9 offset0-5">
+                      <div id="sq-small">
+                        <div><b>300x250</b></div>
+                        <img src="http://htw.s3.amazonaws.com/static/project_300x250_animation.gif">
+                        <div class="code well">
+                            <div class="code-title">Copy and Paste this in to your code:</div>
+                            &lt;a href="<?= $referralLink ?>"&gt;&lt;img src="http://htw.s3.amazonaws.com/static/project_300x250_animation.gif" width=300 height=250 alt="Hire Designers on Hiretheworld Today!" border=0 /&gt;&lt;/a&gt;
+                        </div>
                       </div>
-                    </div>
-                    <div id="sq-large" class="span-24">
-                      <div><b>336x280</b></div>
-                      <img src="http://htw.s3.amazonaws.com/static/project_336x280_animation.gif">
-                      <div class="code">
-                          <div class="code-title">Copy and Paste this in to your code:</div>
-                          &lt;a href="<?= $referralLink ?>"&gt;&lt;img src="http://htw.s3.amazonaws.com/static/project_336x280_animation.gif" width=336 height=280 alt="Hire Designers on Hiretheworld Today!" border=0 /&gt;&lt;/a&gt;
+                      <div id="sq-large">
+                        <div><b>336x280</b></div>
+                        <img src="http://htw.s3.amazonaws.com/static/project_336x280_animation.gif">
+                        <div class="code well">
+                            <div class="code-title">Copy and Paste this in to your code:</div>
+                            &lt;a href="<?= $referralLink ?>"&gt;&lt;img src="http://htw.s3.amazonaws.com/static/project_336x280_animation.gif" width=336 height=280 alt="Hire Designers on Hiretheworld Today!" border=0 /&gt;&lt;/a&gt;
+                        </div>
                       </div>
-                    </div>
-                    <div id="rc-small" class="span-24">
-                      <div><b>468x60</b></div>
-                      <img src="http://htw.s3.amazonaws.com/static/project_468x60_animation.gif">
-                      <div class="code">
-                          <div class="code-title">Copy and Paste this in to your code:</div>
-                          &lt;a href="<?= $referralLink ?>"&gt;&lt;img src="http://htw.s3.amazonaws.com/static/project_468x60_animation.gif" width=468 height=60 alt="Hire Designers on Hiretheworld Today!" border=0 /&gt;&lt;/a&gt;
+                      <div id="rc-small">
+                        <div><b>468x60</b></div>
+                        <img src="http://htw.s3.amazonaws.com/static/project_468x60_animation.gif">
+                        <div class="code well">
+                            <div class="code-title">Copy and Paste this in to your code:</div>
+                            &lt;a href="<?= $referralLink ?>"&gt;&lt;img src="http://htw.s3.amazonaws.com/static/project_468x60_animation.gif" width=468 height=60 alt="Hire Designers on Hiretheworld Today!" border=0 /&gt;&lt;/a&gt;
+                        </div>
                       </div>
-                    </div>
-                    <div id="rc-large" class="span-24">
-                      <div><b>728x90</b></div>
-                      <img src="http://htw.s3.amazonaws.com/static/project_728x90_animation.gif">
-                      <div class="code">
-                          <div class="code-title">Copy and Paste this in to your code:</div>
-                          &lt;a href="<?= $referralLink ?>"&gt;&lt;img src="http://htw.s3.amazonaws.com/static/project_728x90_animation.gif" width=728 height=90 alt="Hire Designers on Hiretheworld Today!" border=0 /&gt;&lt;/a&gt;
+                      <div id="rc-large">
+                        <div><b>728x90</b></div>
+                        <img src="http://htw.s3.amazonaws.com/static/project_728x90_animation.gif">
+                        <div class="code well">
+                            <div class="code-title">Copy and Paste this in to your code:</div>
+                            &lt;a href="<?= $referralLink ?>"&gt;&lt;img src="http://htw.s3.amazonaws.com/static/project_728x90_animation.gif" width=728 height=90 alt="Hire Designers on Hiretheworld Today!" border=0 /&gt;&lt;/a&gt;
+                        </div>
                       </div>
                     </div>
                   </div>
 
-                  <div id="freelance" class="contest-type span-24 hidden">
-                    <div id="sq-small" class="span-24">
-                      <div><b>300x250</b></div>
-                      <img src="http://htw.s3.amazonaws.com/static/designer_300x250_animation.gif">
-                      <div class="code">
-                          <div class="code-title">Copy and Paste this in to your code:</div>
-                          &lt;a href="<?= $referralLink ?>"&gt;&lt;img src="http://htw.s3.amazonaws.com/static/designer_300x250_animation.gif" width=300 height=250 alt="Come design on Hiretheworld today!" border=0 /&gt;&lt;/a&gt;
+                  <div id="freelance" class="contest-type row">
+                    <div class="span9 offset0-5">
+                      <div id="sq-small">
+                        <div><b>300x250</b></div>
+                        <img src="http://htw.s3.amazonaws.com/static/designer_300x250_animation.gif">
+                        <div class="code well">
+                            <div class="code-title">Copy and Paste this in to your code:</div>
+                            &lt;a href="<?= $referralLink ?>"&gt;&lt;img src="http://htw.s3.amazonaws.com/static/designer_300x250_animation.gif" width=300 height=250 alt="Come design on Hiretheworld today!" border=0 /&gt;&lt;/a&gt;
+                        </div>
                       </div>
-                    </div>
-                    <div id="sq-large" class="span-24">
-                      <div><b>336x280</b></div>
-                      <img src="http://htw.s3.amazonaws.com/static/designer_336x280_animation.gif">
-                      <div class="code">
-                          <div class="code-title">Copy and Paste this in to your code:</div>
-                          &lt;a href="<?= $referralLink ?>"&gt;&lt;img src="http://htw.s3.amazonaws.com/static/designer_336x280_animation.gif" width=336 height=280 alt="Come design on Hiretheworld today!" border=0 /&gt;&lt;/a&gt;
+                      <div id="sq-large">
+                        <div><b>336x280</b></div>
+                        <img src="http://htw.s3.amazonaws.com/static/designer_336x280_animation.gif">
+                        <div class="code well">
+                            <div class="code-title">Copy and Paste this in to your code:</div>
+                            &lt;a href="<?= $referralLink ?>"&gt;&lt;img src="http://htw.s3.amazonaws.com/static/designer_336x280_animation.gif" width=336 height=280 alt="Come design on Hiretheworld today!" border=0 /&gt;&lt;/a&gt;
+                        </div>
                       </div>
-                    </div>
-                    <div id="rc-small" class="span-24">
-                      <div><b>468x60</b></div>
-                      <img src="http://htw.s3.amazonaws.com/static/designer_468x60_animation.gif">
-                      <div class="code">
-                          <div class="code-title">Copy and Paste this in to your code:</div>
-                          &lt;a href="<?= $referralLink ?>"&gt;&lt;img src="http://htw.s3.amazonaws.com/static/designer_468x60_animation.gif" width=468 height=60 alt="Come design on Hiretheworld today!" border=0 /&gt;&lt;/a&gt;
+                      <div id="rc-small">
+                        <div><b>468x60</b></div>
+                        <img src="http://htw.s3.amazonaws.com/static/designer_468x60_animation.gif">
+                        <div class="code well">
+                            <div class="code-title">Copy and Paste this in to your code:</div>
+                            &lt;a href="<?= $referralLink ?>"&gt;&lt;img src="http://htw.s3.amazonaws.com/static/designer_468x60_animation.gif" width=468 height=60 alt="Come design on Hiretheworld today!" border=0 /&gt;&lt;/a&gt;
+                        </div>
                       </div>
-                    </div>
-                    <div id="rc-large" class="span-24">
-                      <div><b>728x90</b></div>
-                      <img src="http://htw.s3.amazonaws.com/static/designer_728x90_animation.gif">
-                      <div class="code">
-                          <div class="code-title">Copy and Paste this in to your code:</div>
-                          &lt;a href="<?= $referralLink ?>"&gt;&lt;img src="http://htw.s3.amazonaws.com/static/designer_728x90_animation.gif" width=728 height=90 alt="Come design on Hiretheworld today!" border=0 /&gt;&lt;/a&gt;
+                      <div id="rc-large">
+                        <div><b>728x90</b></div>
+                        <img src="http://htw.s3.amazonaws.com/static/designer_728x90_animation.gif">
+                        <div class="code well">
+                            <div class="code-title">Copy and Paste this in to your code:</div>
+                            &lt;a href="<?= $referralLink ?>"&gt;&lt;img src="http://htw.s3.amazonaws.com/static/designer_728x90_animation.gif" width=728 height=90 alt="Come design on Hiretheworld today!" border=0 /&gt;&lt;/a&gt;
+                        </div>
                       </div>
                     </div>
                   </div>

@@ -237,6 +237,41 @@
         background-color: @grayLighter;
       }
 
+      .contest-type
+      {
+        display: none;
+        margin-top: 32px;
+      }
+
+      #empl-contest.contest-type
+      {
+        display: block;
+      }
+
+      #empl-contest,
+      #empl-project,
+      #freelance
+      {
+        text-align: left;
+
+        .code
+        {
+          margin-top: 16px;
+          margin-bottom: 48px;
+
+          border-radius: 12px;
+          font-size: @baseFontSize - 2;
+
+          .code-title
+          {
+            font-size: @baseFontSize + 2;
+            margin-bottom: 12px;
+          }
+
+        }
+
+      }
+
     }
 
   }
