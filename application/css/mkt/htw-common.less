@@ -150,7 +150,7 @@ h2 { font-size: @h2FontSize; }
   line-height: 1.1;
   .box-shadow(0 1px 4px rgba(0,0,0,.2));
   @media (min-width: 768px) and (max-width: 1199px) {
-    height: 220px;
+    height: 230px;
   }
   p { margin-bottom: 5px; }
   &.small {
@@ -213,11 +213,17 @@ h2 { font-size: @h2FontSize; }
     background: url('https://ddx0up2kmekjw.cloudfront.net/images/new-wrapper/clothing-icon.jpg') left center no-repeat;
     padding-left: 40px;
     font-size: @baseFontSize;
+    @media (min-width: 768px) and (max-width: 979px) {
+      margin-top: 30px;
+    }
   }
   &.custom-icon {
     background: url('https://ddx0up2kmekjw.cloudfront.net/images/new-wrapper/custom-icon.jpg') left center no-repeat;
     padding-left: 40px;
     font-size: @baseFontSize;
+    @media (min-width: 768px) and (max-width: 979px) {
+      margin-top: 30px;
+    }
   }
   .bottom {
     width: 100%;

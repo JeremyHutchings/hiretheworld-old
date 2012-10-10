@@ -128,11 +128,27 @@
       }
     }
     .signup-options {
+      @media (min-width: 768px) and (max-width: 1199px) {
+        width: 270px;
+        margin-left: 320px;
+      }
+      @media (min-width: 768px) and (max-width: 979px) {
+        margin-left: 220px;
+      }
       small {
         font-size: @baseFontSize - 1;
         font-weight: bold;
         color: @htwGray;
       }
+    }
+  }
+  #login-box {
+    @media (min-width: 768px) and (max-width: 1199px) {
+      width: 370px;
+      margin-left: 250px;
+    }
+    @media (min-width: 768px) and (max-width: 979px) {
+      margin-left: 150px;
     }
   }
   .big-space {

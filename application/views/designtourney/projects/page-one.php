@@ -73,7 +73,7 @@
                     </p> -->
                   <div class="row">
                     <p class="offset4 span3 signup-options text-center">
-                      <a class="btn btn-large btn-fb fb-login" href="<?= site_url('users/fbLogin') ?>"><i class="icon-fb"></i> Sign Up with Facebook</a>
+                      <a class="btn btn-large btn-fb fb-login text-center" href="<?= site_url('users/fbLogin') ?>"><i class="icon-fb"></i> Sign Up with Facebook</a>
                       <br />
                       <small>Or <a href="#" id="signup-link">Sign up with your email address</a></small>
                     </p>
@@ -133,7 +133,7 @@
         <div class="row tips" id="contact-us">
           <p class="span2 offset3 handwriting slanted arrow-right-on-bb visible-desktop">
                 Got questions?
-          <p class="phone-number span2">
+          <p class="phone-number span3">
             1 888 771 9675
             <br />
             <small>9am to 5pm PST</small>
