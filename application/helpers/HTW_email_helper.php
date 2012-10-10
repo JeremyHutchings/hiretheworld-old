@@ -34,18 +34,18 @@
     elseif( $bcc )
       $ci->email->bcc( $bcc );
 
+    $email_to = (array_key_exists('email_address', $data)) ? $data['email_address'] : $email_to = $data['user']->email_address;
+    $email_to = trim($email_to);
+    $ci->email->to($email_to);
+    $data['email_address'] = $email_to;
+
     /**
     * Temporarily cc andrew on outgoing emails
     * So he can compile a list of outgoing email
     */
     $ccd_andrew = ( $ci->db->where( array('email_type'=>$data['email_type'], 'ccd_andrew'=>'1') )->get('outgoing_emails')->num_rows() > 0 );
-    if( !$ccd_andrew )
+    if( !$ccd_andrew && $email_to != 'crons@hiretheworld.com' )
       $ci->email->bcc('winston.langdon@gmail.com');
-
-    $email_to = (array_key_exists('email_address', $data)) ? $data['email_address'] : $email_to = $data['user']->email_address;
-    $email_to = trim($email_to);
-    $ci->email->to($email_to);
-    $data['email_address'] = $email_to;
 
     // check to see if this is a valid address
     if (preg_match('/\.disabled$/', $email_to))
