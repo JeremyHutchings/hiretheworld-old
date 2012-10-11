@@ -41,6 +41,11 @@ class Users extends CI_Controller {
       return;
     }
 
+    if ( $redirect = $this->input->get('redirect') )
+    {
+      $this->history->push($redirect);
+    }
+
     $data['user_name'] = ''; // not used or optional
     $data['first_name'] = '';
     $data['last_name'] = '';

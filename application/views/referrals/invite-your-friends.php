@@ -33,7 +33,7 @@
         <? if (!$this->auth_user->exists()): ?>
           <div class="row">
             <div class="span12">
-              <a href="<?= site_url('users/login') ?>">Sign in</a> or <a href="<?= site_url('users/register') ?>">create your free account</a> to start earning a passive income today.
+              <a href="<?= site_url('users/login?redirect=REFERER') ?>">Sign in</a> or <a href="<?= site_url('users/register?redirect=REFERER') ?>">create your free account</a> to start earning a passive income today.
             </div>
           </div>
         <? endif ?>
@@ -90,7 +90,7 @@
         <? if (!$this->auth_user->exists()): ?>
           <div class="row">
             <div class="span4 offset4">
-              <a class="btn btn-primary btn-large" href="<?= site_url('users/register') ?>">Create Your Free Account</a>
+              <a class="btn btn-primary btn-large" href="<?= site_url('users/register?redirect=REFERER') ?>">Create Your Free Account</a>
             </div>
           </div>
         <? endif ?>
@@ -116,19 +116,19 @@
 
             <div class="row">
               <div class="span11 login-link">
-                <a href="<?= site_url('users/login') ?>">1. Advertisement Banners</a>
+                <a href="<?= site_url('users/login?redirect=REFERER') ?>">1. Advertisement Banners</a>
               </div>
             </div>
 
             <div class="row">
               <div class="span11 login-link">
-                <a href="<?= site_url('users/login') ?>">2. Direct Links</a>
+                <a href="<?= site_url('users/login?redirect=REFERER') ?>">2. Direct Links</a>
               </div>
             </div>
 
             <div class="row">
               <div class="span11 login-link">
-                <a href="<?= site_url('users/login') ?>">3. Email, Facebook or Twitter</a>
+                <a href="<?= site_url('users/login?redirect=REFERER') ?>">3. Email, Facebook or Twitter</a>
               </div>
             </div>
 
