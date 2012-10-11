@@ -273,7 +273,11 @@
           </div>
 
           <div class="row">
-            <div class="pull-right">
+            <div class="pull-right tips">
+              <p class="span4 handwriting dark visible-desktop space">
+                Don't worry you can change dtails later
+                <img src="https://ddx0up2kmekjw.cloudfront.net/images/new-wrapper/arrow-right-down.png" alt="arrow-right" />
+              </p>
               <a href="<?= site_url('start-a-design-contest/'.$project_type_url_name) ?>" data-step="3" class="btn btn-success btn-xlarge save-and-continue">Save and Continue</a>
             </div>
           </div>

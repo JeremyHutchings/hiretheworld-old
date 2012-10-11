@@ -664,6 +664,7 @@ function saveBrief( next_url, next_step ) {
 function saveAddress(payment_form, paypal) {
   var address_data = new addressData();
   var url = '/users/saveAddress/';
+  $('#working-modal').modal('show');
   $.ajax({
     type: 'POST',
     url: url,
@@ -680,7 +681,10 @@ function saveAddress(payment_form, paypal) {
         }
       }
     },
-    dataType: 'json'
+    dataType: 'json',
+    error: function() {
+      $('#working-modal').modal('hide');
+    }
   });
 }
 
@@ -697,7 +701,10 @@ function goToPaypal() {
         $('#paypal-form').hide().submit();
       }
     },
-    dataType: 'json'
+    dataType: 'json',
+    error: function() {
+      $('#working-modal').modal('hide');
+    }
   });
 }
 // Update the display after each save
