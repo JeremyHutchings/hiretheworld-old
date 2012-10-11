@@ -215,6 +215,12 @@ $(function() {
     saveBrief();
   });
 
+  // Clicking the close button on optional fields
+  $('#step-two-form').on('click', '.close-button', function(ev) {
+    ev.preventDefault();
+    var target = $(this).data('target');
+    $(target).click();
+  });
   // Toggle file upload
   $('#more-project-details').on('change', '#upload-files', function(ev) {
     $('#upload-file-box').toggle();
