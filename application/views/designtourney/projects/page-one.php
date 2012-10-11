@@ -122,6 +122,9 @@
             </div>
           <? else: ?>
             <div class="row">
+              <div class="span3 hidden-phone">
+                <img src="https://ddx0up2kmekjw.cloudfront.net/images/new-wrapper/money-back-gray.png" alt="100% Money Back Guarantee" />
+              </div>
               <div class="pull-right tips">
                 <p class="span4 handwriting dark visible-desktop space">
                   Don't worry you can change dtails later

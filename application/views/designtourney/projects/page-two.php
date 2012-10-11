@@ -247,11 +247,16 @@
                       <label class="span3">
                         <?= form_checkbox( array('name'=>'logo-styles', 'id'=>'logo-styles', 'class'=>'save-field', 'data-for'=>'style_id[]', 'checked'=>$project->hasStylePrefs() ) ) ?>Logo styles
                       </label>
+                      <label class="span4">
+                        <? $question = $project->question('specific_request') ?>
+                        <?= form_checkbox( array('name'=>'must-haves', 'id'=>'must-haves', 'class'=>'save-field', 'data-for'=>'question_'.$question->id, 'checked'=>$project->getAnswer($question->id) != '' ) ) ?>Must-have design elements
+                      </label>
+                    <? else: ?>
+                      <label class="span3">
+                        <? $question = $project->question('specific_request') ?>
+                        <?= form_checkbox( array('name'=>'must-haves', 'id'=>'must-haves', 'class'=>'save-field', 'data-for'=>'question_'.$question->id, 'checked'=>$project->getAnswer($question->id) != '' ) ) ?>Must-have design elements
+                      </label>
                     <? endif ?>
-                    <label class="span4">
-                      <? $question = $project->question('specific_request') ?>
-                      <?= form_checkbox( array('name'=>'must-haves', 'id'=>'must-haves', 'class'=>'save-field', 'data-for'=>'question_'.$question->id, 'checked'=>$project->getAnswer($question->id) != '' ) ) ?>Must-have design elements
-                    </label>
                     <label class="span4">
                       <? $question = $project->question('additional_comments') ?>
                       <?= form_checkbox( array('name'=>'additional-comments', 'data-for'=>'question_'.$question->id, 'class'=>'save-field', 'id'=>'additional-comments', 'checked'=>$project->getAnswer($question->id) != '') ) ?>Add more info
@@ -273,6 +278,9 @@
           </div>
 
           <div class="row">
+            <div class="span3 hidden-phone">
+              <img src="https://ddx0up2kmekjw.cloudfront.net/images/new-wrapper/money-back-gray.png" alt="100% Money Back Guarantee" />
+            </div>
             <div class="pull-right tips">
               <p class="span4 handwriting dark visible-desktop space">
                 Don't worry you can change dtails later
