@@ -30,11 +30,13 @@
           </div>
         </div>
 
-        <div class="row">
-          <div class="span12">
-            <a href="<?= site_url('users/login') ?>">Sign in</a> or <a href="<?= site_url('users/register') ?>">create your free account</a> to start earning a passive income today.
+        <? if (!$this->auth_user->exists()): ?>
+          <div class="row">
+            <div class="span12">
+              <a href="<?= site_url('users/login') ?>">Sign in</a> or <a href="<?= site_url('users/register') ?>">create your free account</a> to start earning a passive income today.
+            </div>
           </div>
-        </div>
+        <? endif ?>
 
         <div class="row">
           <div class="span12">
@@ -85,11 +87,13 @@
       <div class="bottom-overlay">
         <div class="container">
 
+        <? if (!$this->auth_user->exists()): ?>
           <div class="row">
             <div class="span4 offset4">
               <a class="btn btn-primary btn-large" href="<?= site_url('users/register') ?>">Create Your Free Account</a>
             </div>
           </div>
+        <? endif ?>
 
         </div>
       </div>
