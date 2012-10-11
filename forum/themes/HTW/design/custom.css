@@ -81,9 +81,12 @@ a.Bookmark, a.Bookmarked, a.Bookmarking {
 .PanelInfo, .PanelInfo li.Active
 {
   background: #ececed;
-  border-radius: 4px;
 }
-
+.PanelInfo
+{
+  border-bottom-left-radius: 5px;
+  border-bottom-right-radius: 5px;
+}
 #Body div.Box#LinkToHiretheWorld
 {
   background: #ececed;
