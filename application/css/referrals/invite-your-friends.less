@@ -335,6 +335,12 @@
           {
             background: url('/application/images/social-twitter.png') left center no-repeat;
           }
+
+        }
+
+        .bottom
+        {
+          display: none;
         }
 
         .email-area
@@ -395,20 +401,122 @@
           border-top-right-radius: 12px;
           border-bottom-right-radius: 12px;
 
-          h2
-          {
-            font-size: @baseFontSize + 8;
-            line-height: 100%;
-          }
-
           .email-info
           {
             padding-top: 16px;
             padding-bottom: 32px;
 
+            p
+            {
+              color: @black;
+              font-size: @baseFontSize + 2;
+              font-weight: bold;
+              line-height: 100%;
+            }
+
             img
             {
+              padding-top: 16px;
               padding-bottom: 48px;
+            }
+
+          }
+
+          .right-side
+          {
+            font-size: @baseFontSize;
+            font-weight: normal;
+            text-align: left;
+            min-height: 400px;
+
+            h2
+            {
+              font-size: @baseFontSize + 8;
+            }
+
+            hr.space
+            {
+              visibility: hidden;
+              height: 8px;
+              margin: 0px;
+            }
+
+            .error-box
+            {
+              color:red;
+              font-weight:bold;
+            }
+
+            .email-list
+            {
+              height:300px;
+              overflow: auto;
+              border: 2px solid @htwGray;
+              border-radius: 2px;
+            }
+
+            .manual-email-list
+            {
+              border: 3px solid @htwGray;
+              border-radius: 6px;
+              cursor:text;
+
+              .manual-email
+              {
+                position:relative;
+                font-size:12px;
+                margin:5px;
+                cursor: pointer;
+                padding:2px 5px 2px 5px;
+
+                input
+                {
+                  position:absolute;
+                  left:0;
+                  top:0;
+                  -moz-opacity:0;
+                  filter: alpha(opacity=0);
+                  opacity: 0;
+                  cursor: pointer;
+                }
+
+                label
+                {
+                  display: inline-block;
+                  font-weight: bold;
+                  margin-top: 2px;
+                  margin-bottom: 0px;
+                }
+
+                .icon-delete-small
+                {
+                  margin-top: 3px;
+                  margin-left: 10px;
+                  margin-right: 4px;
+                  padding: 0px;
+                }
+
+              }
+
+              .email-list-box {
+                border: none;
+                width: 50%;
+
+                outline: none;
+                box-shadow: none;
+                margin: 1px;
+              }
+
+              .email-loader
+              {
+                margin-left:5px;
+              }
+
+            }
+
+            #personal-message
+            {
+              height: 120px;
             }
 
           }

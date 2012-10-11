@@ -120,7 +120,7 @@ function processEmails(input) {
             $('.error-box').html('You have already entered '+data.email+'!');
           } else {
             $('.error-box').html('&nbsp;');
-            $('.manual-email-list .email-loader').before('<a href="#" class="manual-email action silver tiny"><input type="checkbox" name="email[]" value="'+data.email+'" checked="checked" id="'+data.email+'"><span class="icon-delete-small"><label for="'+data.email+'">'+data.email+'</label></span></a>');
+            $('.manual-email-list .email-loader').before('<button class="btn manual-email"><label for="'+data.email+'">'+data.email+'<span class="icon-delete-small"></span><input type="checkbox" name="email[]" value="'+data.email+'" checked="checked" id="'+data.email+'"></label></button>');
             checkSelected();
           }
         }
@@ -315,7 +315,7 @@ $(function () {
   });
 
   //fix for the above for firefox
-  $('a.manual-email').live('click', function (ev) {
+  $('.manual-email').live('click', function (ev) {
     ev.preventDefault();
     checkSelected();
     if (!$(this).children('input[name = "email\\[\\]"]').is(':checked')) {

@@ -24,6 +24,7 @@
       );
       $base_styles_v2 = array(
         'style.less',
+        'HTW/fallr.css',
         'HTW/qtip.css',
         'HTW/ui.css',
         'HTW/notification-messages.css',

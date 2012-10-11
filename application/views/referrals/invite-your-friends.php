@@ -402,8 +402,8 @@
                           </div>
                           <div class="span7-5 mail-details">
                             <div class="row email-info">
-                              <div class="span6-5 offset0-5">
-                                <h2><?=($this->auth_user->countEmailInvites() > 0 ? 'Invite more friends! ' : '') ?>Choose an email provider to import and select which contacts you'd like to invite.</h2>
+                              <div class="span6-5 offset0-5 right-side">
+                                <p><?=($this->auth_user->countEmailInvites() > 0 ? 'Invite more friends! ' : '') ?>Choose an email provider to import and select which contacts you'd like to invite.</p>
                                 <img src="<?= site_url('application/images/invite-your-friends/invite-friends.png') ?>">
                                 <p>Write them a personalized message then sit back and watch as your friends get works done - and you earn money!</p>
                               </div>
@@ -433,7 +433,7 @@
 
 
 
-
+<!--
 <div id="invite-friends" class="container prepend-top">
 
   <? if( $this->auth_user->loggedIn() ): ?>
@@ -720,3 +720,4 @@
   </div>
   <? endif ?>
 </div>
+-->
