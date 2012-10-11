@@ -221,6 +221,7 @@ $(function() {
     var target = $(this).data('target');
     $(target).click();
   });
+
   // Toggle file upload
   $('#more-project-details').on('change', '#upload-files', function(ev) {
     $('#upload-file-box').toggle();
