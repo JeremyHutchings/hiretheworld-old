@@ -1,31 +1,41 @@
 a, ul.PanelInfo li.Active a {
-  color: black;
+  color: #ffffff;
 }
 .Message a {
   text-decoration: underline;
 }
+.Box a {
+  color: #1a6690;
+}
+.Box.Tags a
+{
+  color: #ffffff;
+}
+.Box ul.PanelInfo li.Active a {
+  color: #444444;
+}
 a:hover {
-  color: #1E79A7;
+  color: #444444;
+  text-decoration: underline;
 }
 #Head {
-  background: black url('/mkt/images/nav-bg.png') repeat-x 0 0;
-  height: 65px;
-  border-bottom: 5px solid #FEC802;
+  background: #ecedee;
 }
 #Head .Menu h1 {
   padding-top: 10px;
 }
 #Menu a {
+  color: #606060;
   height: 38px;
   top: 7px;
 }
 #Menu a:hover {
   background: white;
-  color: black !important;
+  color: #2f96ea !important;
 }
 #Head form input.Button, .Tags .Count {
-  background: #FECB02;
-  color: black;
+  background: #a4a4a4;
+  color: #ffffff;
   text-shadow: none;
 }
 a.Active, div.Tabs li.Active a {
@@ -34,15 +44,16 @@ a.Active, div.Tabs li.Active a {
 }
 div.MessageForm, div.Tabs, div.Heading, div.Tabs div.SubTab {
   border: 0;
-  background: #3a3130;
+  background: #c4c5c6;
   border-radius: 6px 6px 0 0;
 }
 ul.DataList div.Meta strong {
-  background: #FEC802;
+  background: #a4a4a4;
+  color: #ffffff;
   padding: 3px 5px;
 }
-a.Bookmark, a.Bookmarked, a.Bookmarking {
-  margin-top: 10px;
+.DataList .Meta .Announcement {
+  background: #3098ea;
 }
 ul.DataList li.Item {
   border: 0;
@@ -55,6 +66,9 @@ ul.DataList li.Item:nth-child(even)
 {
   background: #EDEDED;
 }
+a.Bookmark, a.Bookmarked, a.Bookmarking {
+  margin-top: 10px;
+}
 .Tags ul.PanelInfo {
   border: 0;
 }
@@ -64,8 +78,21 @@ ul.DataList li.Item:nth-child(even)
 .Mine {
   background: transparent;
 }
+.PanelInfo, .PanelInfo li.Active
+{
+  background: #ececed;
+}
+.PanelInfo
+{
+  border-bottom-left-radius: 5px;
+  border-bottom-right-radius: 5px;
+}
+#Body div.Box#LinkToHiretheWorld
+{
+  background: #ececed;
+}
 .Tags ul.PanelInfo li {
-  background: #F6DAA8;
+  background: #a4a4a4;
   display: inline-block;
   margin: 2px 0;
   padding: 5px 3px;
@@ -94,8 +121,8 @@ div.Tabs li a:hover {
   background: white;
 }
 div.Tabs li a span, ul.DataList li.Mine div.Meta a.Category, ul.DataList div.Meta a.Category, #Menu a span, #Menu li.Highlight a:hover span, div.Breadcrumbs a {
-  background: #FECB02 url('/application/images/button-yellow.png') repeat-x !important;
-  color: black;
+  background: #a4a4a4;
+  color: #ffffff;
 }
 #Menu li.Active a span {
   background: #3a3130;
@@ -197,8 +224,8 @@ div.Box li {
   padding-right: 5px;
 }
 #Body div.Box h4, #Body div.Box h4 a {
-  background: #3a3130;
-  color: white;
+  background: #ececed;
+  color: #494949;
   -webkit-border-top-left-radius: 4px;
   -webkit-border-top-right-radius: 4px;
   -moz-border-radius-topleft: 4px;
