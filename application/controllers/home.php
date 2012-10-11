@@ -39,8 +39,6 @@ class Home extends CI_Controller {
 
   function dashboard()
   {
-    $this->history->clear();
-    $this->history->push('home');
     if ( $this->auth_user->loggedIn() )
     {
       if( $this->auth_user->isAdministrator() )
@@ -94,23 +92,8 @@ class Home extends CI_Controller {
       $data['jobObject'] = $this->job;
       $data['assignmentObject'] = $this->assignment;
 
-      // If they haven't seen the destiny page, show it.  Otherwise, go to dashboard.
-      if ( $this->auth_user->mustSee('destiny_page') && !$this->auth_user->hasRole('client') )
-      {
-        $this->load->model('category', 'category', true);
-        $this->category->readByName('Graphic Design');
-        $skills = $this->db->select('skills_and_subcategories.skill_url, skills_and_subcategories.name, (select count(*) from users_skills where skill_id = skills_and_subcategories.id) as skill_weight')->where('category_id', $this->category->id)->group_by('skills_and_subcategories.id')->order_by('skills_and_subcategories.display_order, skills_and_subcategories.name')->get('skills_and_subcategories')->result();
-        $data['view'] = 'users/home-choose';
-        $data['assets'] = get_assets('users/home-choose');
-        $data['split_point'] = ceil(sizeof($skills) / 3);  //The amount of skills in each column.
-        $data['skills'] = array("Graphic Design" => $skills);
-      }
-      else
-      {
-
-        $data['view'] = 'users/home';
-        $data['assets'] = get_assets('users/home');
-      }
+      $data['view'] = 'users/home';
+      $data['assets'] = get_assets('users/home');
 
       $data['page_title'] ='My Home';
       $data['page_description'] = '';
@@ -175,8 +158,6 @@ class Home extends CI_Controller {
 
   public function freelance()
   {
-    $this->history->clear();
-    $this->history->push('home');
     if ( $this->auth_user->loggedIn() )
     {
       if ( $this->auth_user->isAdministrator() )

@@ -59,7 +59,7 @@
       <? $seen_cta = true ?>
       <div class="design-wrapper">
         <div class="design cta-box" >
-          <a href="<?= site_url('designtourney/projects/new/') ?>" class="action huge cta">Start a Design Contest</a>
+          <a href="<?= site_url('start-a-design-contest') ?>" class="action huge cta">Start a Design Contest</a>
         </div>
       </div>
     <? endif ?>

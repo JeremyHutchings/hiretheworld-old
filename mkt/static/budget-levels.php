@@ -106,7 +106,7 @@
         </div>
 
         <div class="span-24 center">
-          <a class="action large" href="/designtourney/projects/new/">Start a Contest Now</a>
+          <a class="action large" href="/start-a-design-contest/">Start a Contest Now</a>
         </div>
 
         <div class="span-24 ">

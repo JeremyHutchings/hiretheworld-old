@@ -2,6 +2,7 @@
   <?
     $projectTypeName = $project->projectType()->name;
     $projectTypeId = $project->projectType()->id;
+    $projectTypeUrlName = $project->projectType()->url_name;
     $projectId = $this->project->id;
     $button_label = $project->projectType()->_html->name;
     $mkt_count = $this->project->countExampleProjects($projectTypeId) - 1;
@@ -167,6 +168,6 @@
   <? endif ?>
 
   <div class="align-center clear">
-    <a class="action append-bottom medium" href="<?= site_url('designtourney/projects/new') . '?pti=' . $projectTypeId . '&amp;step=2' ?>">Start a <?= $button_label ?> Design Contest!</a>
+    <a class="action append-bottom medium" href="<?= site_url('start-a-design-contest/'.$projectTypeUrlName) ?>">Start a <?= $button_label ?> Design Contest!</a>
   </div>
 <? endif ?>

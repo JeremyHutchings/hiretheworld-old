@@ -688,6 +688,27 @@ abstract class BaseProject extends BaseModel
   }
 
   /**
+  * This function saves a single feature into the database
+  */
+  public function saveFeature( $site, $feature_id, $feature_type, $date = null )
+  {
+    $ci = &get_instance();
+    $ci->db->delete('projects_features', array('source_id'=>$this->id, 'feature_id'=>$feature_id, 'site'=>$site));
+    $ci->db->insert('projects_features', array('source_id'=>$this->id, 'feature_id'=>$feature_id, 'site'=>$site, 'feature_type'=>$feature_type, 'date'=>$date));
+
+  }
+
+  /**
+  * This function deletes a single feature from the database
+  */
+  public function deleteFeature( $site, $feature_id )
+  {
+    $ci = &get_instance();
+    $ci->db->delete('projects_features', array('source_id'=>$this->id, 'feature_id'=>$feature_id, 'site'=>$site));
+
+  }
+
+  /**
    * Returns the feature type of $type.
    *
    * @param string $type : Name of the feature type

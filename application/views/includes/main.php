@@ -75,10 +75,18 @@
     <? if( empty($blank) ): ?>
 <!-- Header Starts -->
       <?
-        if( (!isset($assets['style_version']) || $assets['style_version'] == 1) )
+        if ((!isset($assets['style_version']) || $assets['style_version'] == 1))
+        {
+          $style_version = 1;
           $this->load->view('includes/top');
-        elseif( $assets['style_version'] == 2 )
+        }
+        elseif ($assets['style_version'] == 2)
+        {
+          $style_version = 2;
           $this->load->view('includes/top-v2');
+        }
+
+        echo '<div class="hidden" id="style-version" style="display:none">' . $style_version . '</div>';
       ?>
 <!-- Header Ends -->
 
@@ -110,6 +118,7 @@
           echo "</div>";
         }
       }
+
       // stack of notification messages
       $notification_messages = array();
 
@@ -158,10 +167,17 @@
 
 <!-- Middle Content Starts -->
 
-    <div id="ajax-loader" class="noprint hidden">
+    <div id="ajax-loader" class="noprint hide">
       <img src="<?= site_url('application/images/ajax.gif?vers=1.0', true) ?>" alt="ajax-loader" />
     </div>
-    <? $this->load->view($view); ?>
+    <div class="modal hide span1" id="working-modal" style="width: 62px;">
+      <div class="modal-body">
+        <img src="<?= site_url('application/images/ajax.gif?vers=1.0', true) ?>" alt="ajax-loader" />
+      </div>
+    </div>
+    <div id="start-of-content">
+      <? $this->load->view($view); ?>
+    </div>
 
 <!-- Middle Content Ends -->
 

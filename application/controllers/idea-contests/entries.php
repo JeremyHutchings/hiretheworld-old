@@ -251,7 +251,6 @@ class Entries extends CI_Controller {
 
   public function winner()
   {
-    $this->history->exclude();
     $this->load->model('project', 'project', true);
     $this->entry->read( $this->input->post('id') );
     if( !$this->auth_user->owns($this->entry->project()) )
@@ -328,7 +327,7 @@ class Entries extends CI_Controller {
       $this->entry->watermark('withdrawn');
 
       $this->session->set_usermsg(2, 'You have successfully withdrawn your entry.');
-      redirect($this->history->pop());
+      redirect('REFERER');
       return;
     }
 

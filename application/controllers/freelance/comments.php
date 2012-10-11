@@ -20,7 +20,6 @@ class Comments extends CI_Controller {
    */
   function delete($id)
   {
-    $this->history->exclude();
     $this->comment->read( $id );
     if($this->auth_user->isModerator() or $this->auth_user->id == $this->comment->user_id)
     {
@@ -48,7 +47,6 @@ class Comments extends CI_Controller {
    */
   function approve($id, $job_id)
   {
-    $this->history->exclude();
     $this->comment->read($id);
     if($this->auth_user->isModerator() && $this->comment->exists())
     {
@@ -81,7 +79,6 @@ class Comments extends CI_Controller {
    */
   function reject($id, $job_id)
   {
-    $this->history->exclude();
     $this->comment->read($id);
 
     if($this->auth_user->isModerator() && $this->comment->exists())

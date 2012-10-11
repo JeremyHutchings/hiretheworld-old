@@ -306,6 +306,8 @@ jQuery.validator.addMethod("accept", function(value, element, param) {
 }, function(params) {
   if( params == '[a-zA-Z]+')
     return "Please enter letters only.";
+  else if( params == '[0-9 -]+')
+    return "Please enter numbers, spaces or dashes only.";
 });
 
 // Return true if the string contains a specific value

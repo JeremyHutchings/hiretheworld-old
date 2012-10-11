@@ -61,7 +61,7 @@
                 <b class="caret"></b>
               </a>
               <ul class="dropdown-menu">
-                <li><a href="<?= site_url('designtourney/projects/new/') ?>">Start a Design Contest</a></li>
+                <li><a href="<?= site_url('start-a-design-contest') ?>">Start a Design Contest</a></li>
                 <li><a href="<?=site_url('pricing')?>">Pricing</a></li>
                 <li><a href="<?=site_url('graphic-design/examples/all')?>">Gallery</a></li>
               </ul>

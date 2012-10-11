@@ -45,7 +45,7 @@
         <p>Average Designs/Contest</p>
       </div>
       <div class="span-8 v-divider last">
-        <a href="<?=site_url('designtourney/projects/new') ?>" class="action large start-btn">Get Started Now</a>
+        <a href="<?=site_url('start-a-design-contest') ?>" class="action large start-btn">Get Started Now</a>
       </div>
     </div>
     <hr>

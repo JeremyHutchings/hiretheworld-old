@@ -30,3 +30,147 @@
     filter: e(%("progid:DXImageTransform.Microsoft.gradient(startColorstr='%d', endColorstr='%d', GradientType=0)",argb(@topColor),argb(@bottomColor))); // IE9 and down
   }
 }
+
+
+/*
+ * support for half spans and offsets
+ */
+
+
+// The Half Grid
+#grid-half {
+
+  .core (@gridColumnWidth, @gridGutterWidth) {
+
+    .spanX (@index) when (@index > 0) {
+      (%(~".span%s-5", @index - 1)) { .span(@index - 1); }
+      .spanX(@index - 1);
+    }
+    .spanX (0) {}
+
+    .offsetX (@index) when (@index > 0) {
+      (%(~"[class*=span].offset%s-5", @index - 1)) { .offset(@index - 1); }
+      .offsetX(@index - 1);
+    }
+    .offsetX (0) {}
+
+    .span (@columns) {
+      width: (@gridColumnWidth * (@columns + 0.5)) + (@gridGutterWidth * (@columns - 0.5));
+    }
+
+    .offset (@columns) {
+      margin-left: (@gridColumnWidth * (@columns + 0.5)) + (@gridGutterWidth * (@columns + 1.5));
+    }
+
+    // generate .spanX and .offsetX
+    .spanX (@gridColumns);
+    .offsetX (@gridColumns);
+  }
+
+  .fluid (@fluidGridColumnWidth, @fluidGridGutterWidth) {
+
+    .spanX (@index) when (@index > 0) {
+      (%(~".span%s-5", @index - 1)) { .span(@index - 1); }
+      .spanX(@index - 1);
+    }
+    .spanX (0) {}
+
+    .offsetX (@index) when (@index > 0) {
+      (%(~".offset%s-5", @index - 1)) { .offset(@index - 1); }
+      (%(~".offset%s-5:first-child", @index - 1)) { .offsetFirstChild(@index - 1); }
+      .offsetX(@index - 1);
+    }
+    .offsetX (0) {}
+
+    .span (@columns) {
+      width: (@fluidGridColumnWidth * (@columns + 0.5)) + (@fluidGridGutterWidth * (@columns - 0.5));
+      *width: (@fluidGridColumnWidth * (@columns + 0.5)) + (@fluidGridGutterWidth * (@columns - 0.5)) - (0.5 / @gridRowWidth * 100 * 1%);
+    }
+
+    .offset (@columns) {
+      margin-left: (@fluidGridColumnWidth * (@columns + 0.5)) + (@fluidGridGutterWidth * (@columns + 1.5));
+      *margin-left: (@fluidGridColumnWidth * (@columns + 0.5)) + (@fluidGridGutterWidth * (@columns + 1.5)) - (1.0 / @gridRowWidth * 100 * 1%);
+    }
+
+    .offsetFirstChild (@columns) {
+      margin-left: (@fluidGridColumnWidth * (@columns + 0.5)) + (@fluidGridGutterWidth * (@columns - 0.5));
+      *margin-left: (@fluidGridColumnWidth * (@columns + 0.5)) + (@fluidGridGutterWidth * (@columns - 0.5)) - (1.0 / @gridRowWidth * 100 * 1%);
+    }
+
+    .row-fluid {
+      // generate .spanX and .offsetX
+      .spanX (@gridColumns);
+      .offsetX (@gridColumns);
+    }
+
+  }
+
+  .input(@gridColumnWidth, @gridGutterWidth) {
+
+    .spanX (@index) when (@index > 0) {
+      (%(~"input.span%s-5, textarea.span%s-5, .uneditable-input%s-5", @index - 1, @index - 1, @index - 1)) { .span(@index - 1); }
+      .spanX(@index - 1);
+    }
+    .spanX (0) {}
+
+    .span(@columns) {
+      width: (@gridColumnWidth * (@columns + 0.5)) + (@gridGutterWidth * (@columns - 0.5)) - 14;
+    }
+
+    // generate .spanX
+    .spanX (@gridColumns);
+  }
+
+}
+
+// Fixed (940px)
+#grid-half > .core(@gridColumnWidth, @gridGutterWidth);
+#grid-half > .fluid(@fluidGridColumnWidth, @fluidGridGutterWidth);
+#grid-half > .input(@gridColumnWidth, @gridGutterWidth);
+
+// Reset utility classes due to specificity
+[class*="span"].hide,
+.row-fluid [class*="span"].hide {
+  display: none;
+}
+
+[class*="span"].pull-right,
+.row-fluid [class*="span"].pull-right {
+  float: right;
+}
+
+/*
+ * responsive support for half spans and offsets
+ */
+
+// Responsive: Large desktop and up
+@media (min-width: 1200px) {
+  // Fixed grid
+  #grid-half > .core(@gridColumnWidth1200, @gridGutterWidth1200);
+
+  // Fluid grid
+  #grid-half > .fluid(@fluidGridColumnWidth1200, @fluidGridGutterWidth1200);
+
+  // Input grid
+  #grid-half > .input(@gridColumnWidth1200, @gridGutterWidth1200);
+}
+
+// Responsive: Tablet to desktop
+@media (min-width: 768px) and (max-width: 979px) {
+  // Fixed grid
+  #grid-half > .core(@gridColumnWidth768, @gridGutterWidth768);
+
+  // Fluid grid
+  #grid-half > .fluid(@fluidGridColumnWidth768, @fluidGridGutterWidth768);
+
+  // Input grid
+  #grid-half > .input(@gridColumnWidth768, @gridGutterWidth768);
+}
+
+// Responsive: Landscape phone to desktop/tablet
+@media (max-width: 767px) {
+  [class*="span"] [class*="offset"] {
+    margin-left: 0px;
+  }
+
+}

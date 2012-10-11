@@ -17,7 +17,7 @@
           <li><a href="<?=site_url('users/signup')?>" class="btn btn-large">Sign up as a Designer</a></li>
           <li><a href="<?= site_url('how-it-works/contests-employers') ?>">How it Works</a></li>
           <li><a href="<?= site_url('graphic-design/examples/all') ?>">Design Gallery</a></li>
-          <li><a href="<?= site_url('designtourney/projects/new/') ?>">Pricing</a></li>
+          <li><a href="<?= site_url('pricing') ?>">Pricing</a></li>
         </ul>
         <ul class="span2">
           <li class="title visible-phone"><b class="span2">PRESS</b></li>

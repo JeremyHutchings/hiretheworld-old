@@ -15,7 +15,6 @@ class Validate extends CI_Controller {
 
   function password()
   {
-    $this->history->exclude();
     if( md5($this->input->get('password')) == $this->auth_user->password )
       $data = true;
     else
@@ -37,7 +36,6 @@ class Validate extends CI_Controller {
 
   function unique($type, $current_value = false)
   {
-    $this->history->exclude();
     $data = false;
     if( $current_value )
       $this->db->where( "id !=".$current_value);
@@ -58,7 +56,6 @@ class Validate extends CI_Controller {
 
   function username()
   {
-    $this->history->exclude();
     $user_name = $this->input->get('user_name');
     $permitted_chars = 'a-z 0-9~.:_-';
     if ( preg_match("|^[".str_replace(array('\\-', '\-'), '-', preg_quote($permitted_chars, '-'))."]+$|i", $user_name) )
@@ -76,7 +73,6 @@ class Validate extends CI_Controller {
 
   function requiresEmail($withdrawal_method)
   {
-    $this->history->exclude();
     $data = true;
     $this->load->model('withdrawalmethod', 'withdrawalMethod', true);
     foreach( withdrawalMethod::$_TYPES as $method )
@@ -90,7 +86,6 @@ class Validate extends CI_Controller {
 
   function emailExists()
   {
-    $this->history->exclude();
     $this->load->model('fr_user', 'user', true);
     if( $this->user->db->where( array('email_address'=>$this->input->get('email_address')))->get('users')->num_rows() == 1 )
       $data = true;

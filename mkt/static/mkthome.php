@@ -34,7 +34,7 @@
           <div id="home-hero" class="hero-unit">
             <h1 class="span5 right">Get Your Perfect Design.</h1>
             <p class="span5 right">Get dozens of designers to compete for your next design project instead of just one. With our money back guarantee and spectacular customer service, HiretheWorld offers a proven and risk free way to buy your new design.</p>
-            <div class="span5 right"><a href="<?=site_url('designtourney/projects/new')?>" class="btn btn-success btn-xlarge" id="main-cta">Get Started Now</a><br/><b class="small-font">Don't worry, you'll love the results!</b>
+            <div class="span5 right"><a href="<?=site_url('start-a-design-contest')?>" class="btn btn-success btn-xlarge" id="main-cta">Get Started Now</a><br/><b class="small-font">Don't worry, you'll love the results!</b>
               <div class="guarantee"></div>
             </div>
           </div>
@@ -263,7 +263,7 @@
           <div class="span12 get-started background-light-blue">
             <div class="row">
               <div class="span8 offset3">
-                <a href="<?=site_url('designtourney/projects/new')?>" class="btn btn-success btn-xlarge">Create Your Contest Now!</a><br class="hidden-desktop" />
+                <a href="<?=site_url('start-a-design-contest')?>" class="btn btn-success btn-xlarge">Create Your Contest Now!</a><br class="hidden-desktop" />
                 <b>OR <a href="<?=site_url('how-it-works/contests-employers')?>">Check out How it Works</a></b>
               </div>
             </div>

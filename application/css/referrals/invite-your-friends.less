@@ -1,0 +1,563 @@
+.invite-friends-container
+{
+  color: #636a71;
+
+  /* blackboard area */
+  .board-area
+  {
+    background: url('https://ddx0up2kmekjw.cloudfront.net/images/new-wrapper/main-bg.jpg');
+    margin-bottom: 24px;
+
+    text-align: center;
+
+    .blurb
+    {
+      color: @white;
+      font-size: @baseFontSize + 2;
+      font-weight: bold;
+      line-height: 200%;
+
+      img.affiliate-steps
+      {
+        margin-top: 16px;
+      }
+
+      .steps
+      {
+        margin-bottom: 40px;
+        line-height: 125%;
+
+        .row p
+        {
+          position: relative;
+
+          &.step1
+          {
+            left: 40px;
+          }
+
+          &.step2
+          {
+            left: 56px;
+          }
+
+          &.step3
+          {
+            left: -20px;
+            padding-left: 40px;
+            padding-right: 40px;
+          }
+
+          &.step4
+          {
+            left: -4px;
+            font-size: @baseFontSize + 12;
+          }
+
+        }
+
+      }
+
+    }
+
+    .fine-print
+    {
+      font-size: @baseFontSize - 4;
+      font-weight: bold;
+      margin-bottom: 100px;
+
+      .guarantee
+      {
+        position: absolute;
+        margin-top: -24px;
+        background-position: 90% top;
+      }
+
+    }
+
+    .bottom-overlay
+    {
+      height: 96px;
+
+      .btn
+      {
+        margin-top: 24px;
+        padding: 16px 20px;
+      }
+
+    }
+
+  }
+
+  /* logged out area */
+  .invite-logged-out
+  {
+    border: 1px solid @lightgrey;
+    border-radius: 12px;
+
+    font-size: @baseFontSize + 2;
+    font-weight: bold;
+
+    text-align: center;
+
+    margin-bottom: 48px;
+
+    .header
+    {
+      padding-bottom: 24px;
+
+      h2
+      {
+        margin-bottom: 4px;
+      }
+
+    }
+
+    .login-link
+    {
+      border-top: 1px solid @lightgrey;
+      padding-top: 24px;
+      padding-bottom: 24px;
+    }
+
+  }
+
+  /* logged in area */
+  .invite-logged-in
+  {
+    border: 1px solid @lightgrey;
+    border-radius: 12px;
+
+    font-size: @baseFontSize + 2;
+    font-weight: bold;
+
+    margin-bottom: 48px;
+
+    .header
+    {
+      text-align: center;
+      padding-bottom: 64px;
+
+      h2
+      {
+        margin-top: 24px;
+        margin-bottom: 4px;
+      }
+
+    }
+
+    .your-friends
+    {
+      .your-friends-header
+      {
+        padding: 0 0 10px 40px;
+        font-size: 120%;
+      }
+
+      .your-friends-footer
+      {
+        table
+        {
+          margin-bottom: 48px;
+        }
+
+        tr th
+        {
+          padding-top: 8px;
+          padding-bottom: 16px;
+          font-size: @baseFontSize - 1;
+          font-weight: bold;
+          text-align: left;
+        }
+
+        tr th, tr td
+        {
+          padding-left: 8px;
+        }
+
+        tr.summary-subheading td
+        {
+          font-weight: normal;
+          font-size: @baseFontSize;
+          padding-bottom: 8px;
+        }
+
+        tr.summary-numbers td
+        {
+          font-size: @baseFontSize + 12;
+          font-weight: bold;
+
+          padding-bottom: 16px;
+        }
+
+        .invites, .registrations
+        {
+          border-left: 1px solid @grey;
+        }
+
+        .employer-action
+        {
+          background-color: #CEE4F2;
+        }
+
+        .freelance-action
+        {
+          background-color: #FFF2CD
+        }
+
+      }
+
+    }
+
+    .option-expand
+    {
+      border-top: 1px solid @lightgrey;
+      padding-top: 24px;
+      padding-bottom: 24px;
+      text-align: center;
+
+      h3
+      {
+        font-size: @baseFontSize + 2;
+        font-weight: bold;
+      }
+
+      a.chooser
+      {
+        font-size: @baseFontSize;
+      }
+
+      .well
+      {
+        background-color: @grayLighter;
+      }
+
+      // ad banners
+      .contest-type
+      {
+        display: none;
+        margin-top: 32px;
+      }
+
+      #empl-contest.contest-type
+      {
+        display: block;
+      }
+
+      #empl-contest,
+      #empl-project,
+      #freelance
+      {
+        text-align: left;
+
+        .code
+        {
+          margin-top: 16px;
+          margin-bottom: 48px;
+
+          border-radius: 12px;
+          font-size: @baseFontSize - 2;
+
+          .code-title
+          {
+            font-size: @baseFontSize + 2;
+            margin-bottom: 12px;
+          }
+
+        }
+
+      }
+
+      // email, facebook, twitter
+      .share
+      {
+        .btn-back
+        {
+          font-size: @baseFontSize - 1;
+
+          padding-top: 12px;
+          padding-bottom: 12px;
+        }
+
+        .mail-it.current
+        {
+          background-color: @grayLighter;
+
+          border: 1px solid @htwGray;
+          border-top-left-radius: 12px;
+          border-top-right-radius: 12px;
+          border-bottom: 0px;
+
+          padding-left: (@gridGutterWidth / 2);
+          padding-right: (@gridGutterWidth / 2);
+
+          /* Large desktop */
+          @media (min-width: 1200px) {
+            padding-left: (@gridGutterWidth1200 / 2);
+            padding-right: (@gridGutterWidth1200 / 2);
+          }
+
+        }
+
+        .share-btn
+        {
+          border: 1px solid @htwGray;
+          border-radius: 6px;
+
+          #gradient > .vertical(@grayLight, @gray);
+
+          p
+          {
+            display: block;
+            color: @white;
+            padding-top: 16px;
+            padding-left: 22px;
+            height: 36px;
+          }
+
+          &.facebook
+          {
+            #gradient > .vertical(@grayLight, @gray);
+            height: inherit;
+          }
+
+          &.mail p
+          {
+            background: url('/application/images/social-email.png') left center no-repeat;
+          }
+
+          &.facebook p
+          {
+            background: url('/application/images/social-facebook.png') -10px center no-repeat;
+          }
+
+          &.tweet p
+          {
+            background: url('/application/images/social-twitter.png') left center no-repeat;
+          }
+
+        }
+
+        .bottom
+        {
+          display: none;
+        }
+
+        .email-area
+        {
+          background-color: @grayLighter;
+
+          border: 1px solid @htwGray;
+          border-radius: 12px;
+          border-top-left-radius: 0px;
+          border-top: 0px;
+        }
+
+        .mail-providers
+        {
+          border-bottom-left-radius: 12px;
+
+          a
+          {
+            display: block;
+            height: 48px;
+
+            padding-top: 16px;
+            padding-bottom: 4px;
+
+            margin-right: (@gridGutterWidth * -1);
+
+            /* Large desktop */
+            @media (min-width: 1200px) {
+              margin-right: (@gridGutterWidth1200 * -1);
+            }
+
+          }
+
+          a:hover
+          {
+            background-color: @grayLight;
+          }
+
+          a#manual
+          {
+            border-bottom: 0px;
+            color: @black;
+          }
+
+          a#manual:hover
+          {
+            border-bottom-left-radius: 12px;
+            text-decoration: none;
+          }
+
+        }
+
+        .mail-details
+        {
+          background-color: @white;
+
+          border-top: 1px solid @htwGray;
+          border-top-right-radius: 12px;
+          border-bottom-right-radius: 12px;
+
+          .email-info
+          {
+            padding-top: 16px;
+            padding-bottom: 32px;
+
+            p
+            {
+              color: @black;
+              font-size: @baseFontSize + 2;
+              font-weight: bold;
+              line-height: 100%;
+            }
+
+            img
+            {
+              padding-top: 16px;
+              padding-bottom: 48px;
+            }
+
+          }
+
+          .right-side
+          {
+            font-size: @baseFontSize;
+            font-weight: normal;
+            text-align: left;
+            min-height: 400px;
+
+            h2
+            {
+              font-size: @baseFontSize + 8;
+            }
+
+            hr.space
+            {
+              visibility: hidden;
+              height: 8px;
+              margin: 0px;
+            }
+
+            .error-box
+            {
+              color:red;
+              font-weight:bold;
+            }
+
+            .email-list
+            {
+              height:300px;
+              overflow: auto;
+              border: 2px solid @htwGray;
+              border-radius: 2px;
+
+              margin-bottom: 24px;
+
+              table
+              {
+                width: 100%;
+              }
+
+              input[type="checkbox"]
+              {
+                width: 24px;
+                height: 24px;
+
+                margin-left: 8px;
+                margin-top: -2px;
+              }
+
+              label
+              {
+                display: inline-block;
+                padding: 4px;
+                font-size: @baseFontSize + 2;
+              }
+
+              tr:hover
+              {
+                background-color: @grayLight;
+              }
+
+            }
+
+            .manual-email-list
+            {
+              border: 3px solid @htwGray;
+              border-radius: 6px;
+              cursor:text;
+
+              .manual-email
+              {
+                position:relative;
+                font-size:12px;
+                margin:5px;
+                cursor: pointer;
+                padding:2px 5px 2px 5px;
+
+                input
+                {
+                  position:absolute;
+                  left:0;
+                  top:0;
+                  -moz-opacity:0;
+                  filter: alpha(opacity=0);
+                  opacity: 0;
+                  cursor: pointer;
+                }
+
+                label
+                {
+                  display: inline-block;
+                  font-weight: bold;
+                  margin-top: 2px;
+                  margin-bottom: 0px;
+                }
+
+                .icon-delete-small
+                {
+                  margin-top: 3px;
+                  margin-left: 10px;
+                  margin-right: 4px;
+                  padding: 0px;
+                }
+
+              }
+
+              .email-list-box {
+                border: none;
+                width: 50%;
+
+                outline: none;
+                box-shadow: none;
+                margin: 1px;
+              }
+
+              .email-loader
+              {
+                margin-left:5px;
+              }
+
+            }
+
+            #personal-message
+            {
+              height: 120px;
+            }
+
+          }
+
+        }
+
+      }
+
+    }
+
+  }
+
+}
+
+@import "../bootstrap/responsive.less";

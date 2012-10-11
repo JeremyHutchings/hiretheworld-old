@@ -50,7 +50,7 @@
         <div class="span-18 center prepend-3 prepend-top">
           <p>Unlike the traditional book cover design process, you get to <em>choose your own cover</em> &mdash; you’re not constrained by a marketing department or a single graphic designer. With a HiretheWorld book cover design contest, our crowd of designers compete against each other &mdash; and collaborate with you &mdash; to deliver the best book cover design possible.</p>
             <h2>Join our thousands of satisfied customers...</h2>
-          <div class="button-container short"><a href="/designtourney/projects/new/?pti=<?= $project_type_id ?>&amp;step=2" class="action align-right large long">Get Your Perfect Book Cover Now!</a></div>
+          <div class="button-container short"><a href="<?= site_url('start-a-design-contest/book-cover') ?>" class="action align-right large long">Get Your Perfect Book Cover Now!</a></div>
         </div>
 
         <div class="mini-how-it-works button-container silver span-24 append-bottom">
@@ -120,7 +120,7 @@
         </div>
 
         <div class="center">
-          <a href="/designtourney/projects/new/?pti=<?= $project_type_id ?>&amp;step=2" class="action large">Get Your Perfect Book Cover Now!</a>
+          <a href="<?= site_url('start-a-design-contest/book-cover') ?>" class="action large">Get Your Perfect Book Cover Now!</a>
         </div>
       </div> <!-- end container  -->
 

@@ -146,7 +146,7 @@
             $timeRemaining = $contest->remainingTime();
             if( $contest->status('Draft') )
               if( $contest->isType('dt_project') )
-                $link = site_url('designtourney/projects/new/'.$contest->id);
+                $link = site_url('designtourney/projects/edit/'.$contest->id);
               else
                 $link = site_url( contest_uri( $contest ) . 'projects/create/'.$contest->project_type_id.'/'.$contest->budget_type_id.'/'.$contest->id );
 
@@ -202,7 +202,7 @@
       <div class="foot">
         <span class="bluetext"><a href="<?= site_url('designtourney/projects/mine/client') ?>" class="bluelink">View All</a></span>
         <span class="divide"></span>
-        <span class="bluetext"><a href="<?= site_url('designtourney/projects/new/') ?>" class=" bluelink last">Start a New Contest</a></span>
+        <span class="bluetext"><a href="<?= site_url('start-a-design-contest') ?>" class=" bluelink last">Start a New Contest</a></span>
       </div>
     </div>
 

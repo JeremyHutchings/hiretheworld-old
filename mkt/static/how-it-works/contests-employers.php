@@ -57,7 +57,7 @@
               <div class="guarantee"></div>
             </div>
         </div>
-        <div class="bottom-overlay"><p><a href="<?=site_url('designtourney/projects/new')?>" class="btn btn-success btn-xlarge">Get Started Now</a></p></div>
+        <div class="bottom-overlay"><p><a href="<?=site_url('start-a-design-contest')?>" class="btn btn-success btn-xlarge">Get Started Now</a></p></div>
       </div>
 
       <div class="container">
@@ -166,7 +166,7 @@
               <div class="row">
                 <div class="span10 offset4">
                   <div class="row cont">
-                    <a href="<?=site_url('designtourney/projects/new')?>" class="btn btn-success btn-xlarge pull-left">Get Your Perfect Design</a>
+                    <a href="<?=site_url('start-a-design-contest')?>" class="btn btn-success btn-xlarge pull-left">Get Your Perfect Design</a>
                     <div class="span4 questions pull-left">
                       <strong>Questions?  Call us at 1 888 771 9675</strong>
                       <p>9am to 5pm PST</p>

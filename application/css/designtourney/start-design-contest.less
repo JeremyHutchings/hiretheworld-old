@@ -1,0 +1,395 @@
+#start-new-contest {
+  background: url('https://ddx0up2kmekjw.cloudfront.net/images/new-wrapper/main-bg.jpg');
+  .guarantee-badge {
+    margin-top: -30px;
+    @media (max-width: 767px) {
+      text-align: center; margin-top: 0;
+    }
+  }
+  .page-header {
+    h1 {
+      font-size: 54px;
+      @media (min-width: 768px) and (max-width: 1199px) {
+        height: 130px;
+      }
+    }
+  }
+  .horiz-center {
+    margin-left: auto;
+    margin-right: auto;
+    float: none;
+  }
+  label {
+    font-family: "ProximaNovaBold";
+    font-size: @baseFontSize + 8;
+    margin-bottom: 25px;
+    color: @grayBlueDark;
+  }
+  .help-block {
+    margin-top: -25px;
+    margin-bottom: 25px;
+  }
+  .selection-boxes {
+    margin-left: auto;
+    margin-right: auto;
+  }
+  #privacy-checkbox {
+    width: 350px;
+    font-size: @baseFontSize;
+    @font-family: "ProximaNova";
+    img {
+      margin-top: -5px;
+    }
+  }
+  #steps {
+    margin-top: -80px;
+    font-weight: bold;
+    font-size: @baseFontSize;
+    line-height: 34px;
+    @media (max-width: 767px) {
+      margin-top : 0
+    }
+    .inactive {
+      color: @htwGray;
+      background: url('https://ddx0up2kmekjw.cloudfront.net/images/new-wrapper/step-inactive.png') no-repeat;
+      .step {
+        color: @grayLight;
+      }
+    }
+    .active {
+      color: @white;
+      background: url('https://ddx0up2kmekjw.cloudfront.net/images/new-wrapper/step-active.png') no-repeat;
+    }
+    .step {
+      padding: 0 20px 0 12px;
+      &.first {
+        padding-left: 14px;
+      }
+    }
+  }
+  #project-types, #project-brief-step-one, #project-brief-step-two, #project-brief-step-three {
+    margin-top: 30px;
+    .return {
+      font-weight: bold;
+      margin-bottom: 30px;
+    }
+  }
+  .close-button {
+    .opacity(80);
+    &:hover {
+      .opacity(100);
+    }
+  }
+  .tips {
+    margin-top: 40px;
+    color: @grayLight;
+    font-size: @baseFontSize + 7px;
+    .handwriting {
+      font-family: "CoveredByYourGrace", Helvetica, Arial, sans-serif;
+      line-height: @baseLineHeight + 5px;
+      &.space {
+        margin-top: 20px;
+        margin-right: 15px;
+      }
+    }
+    .arrow-left-on-bb {
+      margin-left: -30px;
+    }
+    .slanted {
+      .rotate(5deg);
+    }
+    .phone-number {
+      font-weight: bold;
+      font-szie: @baseFontSize + 2px;
+      color: @white;
+      background: url('https://ddx0up2kmekjw.cloudfront.net/images/new-wrapper/phone.png') no-repeat;
+      padding-left: 35px;
+      height: 45px;
+      padding-top: 5px;
+      text-align: center;
+      small {
+        font-size: @baseFontSize;
+        color: @grayLight;
+      }
+      @media (max-width: 1199px) {
+        text-align: center;
+        width: 240px;
+      }
+    }
+  }
+  #signup {
+    h3 {
+      margin-bottom: 20px;
+    }
+    .tips {
+      margin-top: 5px;
+    }
+    .handwriting {
+      color: @htwGray;
+    }
+    .signup-options {
+      @media (min-width: 768px) and (max-width: 1199px) {
+        width: 270px;
+        margin-left: 320px;
+      }
+      @media (min-width: 768px) and (max-width: 979px) {
+        margin-left: 220px;
+      }
+      small {
+        font-size: @baseFontSize - 1;
+        font-weight: bold;
+        color: @htwGray;
+      }
+    }
+  }
+  #login-box {
+    @media (min-width: 768px) and (max-width: 1199px) {
+      width: 370px;
+      margin-left: 250px;
+    }
+    @media (min-width: 768px) and (max-width: 979px) {
+      margin-left: 150px;
+    }
+  }
+  .big-space {
+    margin-top: 40px;
+  }
+  #upload-file-box {
+    min-height: 100px;
+    border: 2px dashed @htwGray;
+    padding: 15px;
+    background-color: @grayLighter;
+    .border-radius(6px);
+    color: @black;
+    #file-open-link {
+      font-weight: bold;
+      font-size: @baseFontSize + 2;
+    }
+  }
+  #step-two-form {
+    hr {
+      margin-top: 40px;
+      margin-bottom: 40px;
+    }
+  }
+  #num-pages {
+    label {
+      font-size: @baseFontSize + 3;
+    }
+  }
+  #logo-style-rows {
+    label {
+      font-size: @baseFontSize;
+      small {
+        font-family: "ProximaNova";
+        font-size: @baseFontSize;
+        line-height: @baseLineHeight + 4;
+        color: @htwGray;
+      }
+    }
+  }
+  .slider-questions {
+    &.first {
+      margin-top: -35px;
+    }
+    .slider-label {
+      font-weight: bold;
+      margin-top: 35px;
+      @media (min-width: 767px) and (max-width: 1199px) {
+        width: 70px;
+      }
+    }
+  }
+  #more-project-details {
+    label {
+      font-size: @baseFontSize;
+      @media (min-width: 767px) and (max-width: 1199px) {
+        font-size: @baseFontSize - 3;
+      }
+    }
+  }
+  #project-summary {
+    padding-top: 5px;
+    padding-bottom: 5px;
+    h3 {
+      line-height: 30px;
+      margin-top: 0;
+      margin-bottom: 0;
+      small {
+        font-weight: bold;
+        color: @htwGray;
+        font-size: 15px;
+      }
+    }
+    .edit-link {
+      font-size: 15px;
+    }
+  }
+  #pricing-packages {
+    margin-bottom: 50px;
+    #selection-boxes {
+      margin-left: auto;
+      margin-right: auto;
+      float: none;
+    }
+    .selection-box {
+      height: 320px;
+      @media (min-width: 768px) and (max-width: 1199px) {
+        height: 340px;
+      }
+      h1 {
+        font-size: @baseFontSize + 35;
+        margin-top: 20px;
+        margin-bottom: 10px;
+        @media (min-width: 768px) and (max-width: 1199px) {
+          font-size:@baseFontSize + 20;
+        }
+      }
+      &.most-popular {
+        .box-shadow(0 0 8px @htwGray);
+        height: 360px;
+        margin-top: -20px;
+        @media (min-width: 768px) and (max-width: 1199px) {
+          height: 380px;
+        }
+        @media (max-width: 767px) {
+          margin-top: 0;
+        }
+        h1 {
+          margin-top: 30px;
+        }
+      }
+      p.small {
+        font-size: @baseFontSize;
+        padding: 0 5px;
+        font-weight: bold;
+        margin-bottom: 20px;
+        color: @htwGray;
+      }
+      p.details {
+        font-size: @baseFontSize + 1;
+        color: @grayBlueDark;
+        font-weight: normal;
+        margin-bottom: 5px;
+      }
+      hr {
+        margin-top: 10px;
+        margin-bottom: 10px;
+      }
+      .bottom {
+        padding-top: 20px;
+        padding-bottom: 14px;
+        @media (min-width: 768px) and (max-width: 979px) {
+          padding-top: 6px;
+          padding-bottom: 0;
+        }
+        p {
+          font-size: @baseFontSize + 20;
+        }
+      }
+    }
+  }
+  h4 {
+    [class^="icon-"] {
+      margin-top: 3px;
+    }
+  }
+  #payment-methods {
+    #pm-options {
+      @media (min-width: 768px) and (max-width: 1199px) {
+        width: 560px;
+      }
+      margin-left: auto;
+      margin-right: auto;
+      float: none;
+      @media (min-width: 768px) and (max-width: 1199px) {
+        .selection-box {
+          width: 270px;
+        }
+      }
+    }
+    .payment-method {
+      margin-top: 50px;
+      padding-left: 10px;
+      padding-right: 10px;
+    }
+    .bottom {
+      padding-top: 15px;
+      padding-bottom: 15px;
+      p{
+        font-size: @baseFontSize + 5;
+      }
+    }
+    .select-pm {
+      margin-left: auto;
+      margin-right: auto;
+    }
+  }
+  #payment-box-cc {
+    margin-top: 20px;
+    #credit-card-info {
+      height: 372px;
+      background: url('https://ddx0up2kmekjw.cloudfront.net/images/new-wrapper/cc-bg.jpg') no-repeat;
+      @media (max-width: 767px) {
+        #gradient .vertical(darken(@blue, 10%), @blue);
+      }
+      h3 {
+        color: @white;
+        margin-top: 25px;
+      }
+      label {
+        margin-top: 5px;
+        margin-bottom: 5px;
+        color: @white;
+        font-size: @baseFontSize;
+      }
+    }
+  }
+  #city, #provinceCode-input-cc, #provinceCode-input-paypal, #postalCode {
+    @media (min-width: 1200px) {
+      width: 261px;
+    }
+    @media (min-width: 768px) and (max-width: 979px) {
+      width: 160px;
+    }
+    @media( min-width: 980px) and(max-width: 1199px) {
+      width: 213px;
+    }
+  }
+  #countryCode-cc, #provinceCode-select-cc, #countryCode-paypal, #provinceCode-select-paypal {
+    @media (min-width: 1200px) {
+      width: 292px;
+    }
+    @media (min-width: 768px) and (max-width: 979px) {
+      width: 177px;
+    }
+    @media( min-width: 980px) and(max-width: 1199px) {
+      width: 231px;
+    }
+  }
+  #payment-box-paypal {
+    margin-top: 20px;
+  }
+  #price-information {
+    margin-top: -370px;
+    text-align: right;
+    @media (min-width: 768px) and (max-width: 979px) {
+      margin-top: -335px;
+      text-align: left;
+    }
+    @media (max-width: 767px) {
+      text-align: left;
+      margin-top: -90px;
+    }
+  }
+  #continue-to-paypal {
+    margin-top: 250px;
+    @media (max-width: 767px) {
+      margin-top: 0;
+    }
+    @media (min-width: 768px) and (max-width: 979px) {
+      margin-top: 150px;
+    }
+  }
+}
+@import "../bootstrap/responsive.less";

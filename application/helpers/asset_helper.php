@@ -21,6 +21,7 @@
  *     - HTW/inputs.css
  *     - HTW/message-counter.css
  *     - HTW/social-widgets.cs
+ *     - HTW/notification-messages.css
  *
  *   - Javascript
  *     - jquery/jquery.validate.js
@@ -32,6 +33,7 @@
  *     - jquery/jquery.autoresize.js
  *     - jquery/json2.js
  *     - jquery/viewport.js
+ *     - jquery/jquery.htw.placeholder.js
  *     - HTW/login-dropdown.js
  *     - HTW/main.js
  *     - HTW/navbar.js
@@ -177,12 +179,6 @@ function get_assets($path)
       $assets['style_sheets'] = array('designtourney/list.css');
       $assets['category'] = 'projects';
       break;
-    case 'projects/newProject':
-      $assets['style_sheets'] = array('designtourney/add-ons.css', 'HTW/contact-us.css', 'HTW/chosen.css', 'HTW/frames.css', 'HTW/slider.css', 'HTW/modal.css', 'HTW/button-tabs.css', 'designtourney/budget-level.css', 'path-to-x.css', 'forms/new_credit_card.css');
-      $assets['scripts'] = array('jquery/modal.js', 'jquery/chosen.jquery.js', 'designtourney/projects/new.js', 'HTW/form-helper.js', 'jquery/jquery.maskedinput.js', 'forms/payment_verification.js', 'forms/new_credit_card.js', 'HTW/ip-auto-fill.js');
-      $assets['category'] = 'projects';
-      $assets['style_sheets_conditional'] = array('if IE 7'=>'path-to-x-ie7.css');
-      break;
     case 'projects/exampleContests':
       $assets['style_sheets'] = array_merge($viewCSS, array('designtourney/examples.css', 'HTW/portal.css', 'HTW/jquery.fancybox-1.3.4.css', 'HTW/pagination.css', 'HTW/modal.css'));
       $assets['scripts'] = array('jquery/jquery.cycle.all.js', 'jquery/jquery.infinitescroll.min.js', 'jquery/jquery.masonry.min.js', 'designtourney/projects/examples.js', 'jquery/jquery.fancybox-1.3.4.pack.js', 'jquery/modal.js',);
@@ -199,6 +195,11 @@ function get_assets($path)
     case 'hotornot/done':
       $assets['style_sheets'] = array_merge($viewCSS , array('designtourney/hon_entries.css', 'designtourney/hon_done.css', 'HTW/pagination.css'));
       $assets['scripts'] = array('HTW/form-helper.js','HTW/validate.js', 'jquery/modal.js', 'jquery/rating.js', 'HTW/expander.js', 'designtourney/hotornot/entries.js', 'designtourney/hotornot/done.js');
+      break;
+    case 'projects/startNewContest':
+      $assets['style_version'] = 2;
+      $assets['style_sheets'] = array('htw-forms.less', 'designtourney/start-design-contest.less', 'HTW/chosen.css', 'HTW/slider.css');
+      $assets['scripts'] = array('bootstrap/bootstrap.min.js', 'designtourney/projects/start-new-contest.js', 'jquery/chosen.jquery.js', 'jquery/jquery.filedrop.js', 'HTW/ip-auto-fill.js');
       break;
     }
   }
@@ -777,15 +778,18 @@ function get_assets($path)
       $assets['scripts'] = array('users/path-freelance.js', 'jquery/tristatecheck.min.js');
       break;
     case 'users/register':
-      $assets['style_sheets'] = array('home/login-registration.css', 'users/connect.css', 'home/help.css');
+      $assets['style_version'] = 2;
+      $assets['style_sheets'] = array('htw-forms.less', 'home/login-registration.less');
       $assets['scripts'] = array('users/register.js');
       break;
     case 'users/login':
-      $assets['style_sheets'] = array('home/login-registration.css', 'home/help.css');
+      $assets['style_version'] = 2;
+      $assets['style_sheets'] = array('htw-forms.less', 'home/login-registration.less');
       $assets['scripts'] = array('users/login.js');
       break;
     case 'users/forgot':
-      $assets['style_sheets'] = array();
+      $assets['style_version'] = 2;
+      $assets['style_sheets'] = array('htw-forms.less', 'home/login-registration.less');
       $assets['scripts'] = array('users/forgot.js');
       break;
     case 'users/expectations-page':
@@ -1008,8 +1012,9 @@ function get_assets($path)
       break;
 
     case 'referrals/invite-your-friends':
-      $assets['style_sheets'] = array_merge(array('HTW/widget.css', 'referrals/invite-your-friends.css', 'HTW/frames.css', 'HTW/bootstrap.css'), $viewCSS);
-      $assets['scripts'] = array('HTW/form-helper.js', 'referrals/invite-your-friends.js', 'jquery/bootstrap-collapse.js', 'jquery/bootstrap-transition.js');
+      $assets['style_version'] = 2;
+      $assets['style_sheets'] = array_merge(array('htw-forms.less', 'HTW/widget.css', 'HTW/frames.css', 'HTW/bootstrap.css', 'referrals/invite-your-friends.less'), $viewCSS);
+      $assets['scripts'] = array('HTW/form-helper.js', 'jquery/bootstrap-collapse.js', 'jquery/bootstrap-transition.js', 'referrals/invite-your-friends.js');
       break;
 
     case 'referrals/contest-contest':
@@ -1040,7 +1045,6 @@ function get_assets($path)
       $assets['style_version'] = 2;
       $assets['style_sheets'] = array('landing-pages/layout-4.less');
       $assets['scripts'] = array('bootstrap/bootstrap.min.js');
-
     }
   }
   return $assets;

@@ -2,7 +2,10 @@
 
   function prepare_for_dropdown($array_of_objects,$name_field=NULL,$value_field=NULL,$default_label='Select One ...',$default_value='')
   {
-    $array = array($default_value=>$default_label);
+    if( !empty($default_label) )
+      $array = array($default_value=>$default_label);
+    else
+      $array = array();
     if( is_null($name_field) )
       return $array+$array_of_objects;
     else

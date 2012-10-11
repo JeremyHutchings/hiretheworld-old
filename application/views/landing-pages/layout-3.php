@@ -19,7 +19,7 @@
       $price = $type_data->minimum_price + 65;
   }
 
-  $call_to_action = site_url("/designtourney/projects/new/").(!is_numeric($page_data['page_config']["project_type_id"]) ? '' : '?pti='.$page_data['page_config']["project_type_id"].'&amp;step=2');
+  $call_to_action = site_url("start-a-design-contest/").(!is_numeric($page_data['page_config']["project_type_id"]) ? '' : $page_data['page_config']["project_type_id"].'/');
 ?>
 <div id="content" class="layout-3">
       <div class="container">
