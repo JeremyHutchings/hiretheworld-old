@@ -47,6 +47,11 @@
      */
     public function push($path, $caption = null)
     {
+      if ($path === 'REFERER')
+      {
+        $path = isset($_SERVER['HTTP_REFERER']) ? $_SERVER['HTTP_REFERER'] : $_SERVER['PHP_SELF'];
+      }
+
       if( !$this->exclude )
       {
         // don't want duplicates

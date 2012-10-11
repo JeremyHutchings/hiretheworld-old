@@ -1012,8 +1012,9 @@ function get_assets($path)
       break;
 
     case 'referrals/invite-your-friends':
-      $assets['style_sheets'] = array_merge(array('HTW/widget.css', 'referrals/invite-your-friends.css', 'HTW/frames.css', 'HTW/bootstrap.css'), $viewCSS);
-      $assets['scripts'] = array('HTW/form-helper.js', 'referrals/invite-your-friends.js', 'jquery/bootstrap-collapse.js', 'jquery/bootstrap-transition.js');
+      $assets['style_version'] = 2;
+      $assets['style_sheets'] = array_merge(array('htw-forms.less', 'HTW/widget.css', 'HTW/frames.css', 'HTW/bootstrap.css', 'referrals/invite-your-friends.less'), $viewCSS);
+      $assets['scripts'] = array('HTW/form-helper.js', 'jquery/bootstrap-collapse.js', 'jquery/bootstrap-transition.js', 'referrals/invite-your-friends.js');
       break;
 
     case 'referrals/contest-contest':
