@@ -1475,6 +1475,14 @@ class Projects extends CI_Controller {
                 // Store that contest was extended
                 $extended = true;
                 $this->project->extended = $date;
+
+                // if a project is ended, bring the project up to date
+                // with the current time (as close as we can at least)
+                if ($this->project->ended())
+                {
+                  $this->project->length = (int)(((time() - strtotime($this->project->start_date)) / (24 * 60 * 60)) + 1);
+                }
+
                 $this->project->length += project::$_EXTENSION_LENGTH;
               }
             }
