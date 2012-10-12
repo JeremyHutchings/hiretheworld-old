@@ -47,10 +47,15 @@ div.MessageForm, div.Tabs, div.Heading, div.Tabs div.SubTab {
   background: #c4c5c6;
   border-radius: 6px 6px 0 0;
 }
+
 ul.DataList div.Meta strong {
-  background: #a4a4a4;
-  color: #ffffff;
-  padding: 3px 5px;
+  background: #FFFFE6;
+  padding: 0.5em;
+  border: 1px solid #FEC802;
+  -webkit-border-radius: 3px;
+  -moz-border-radius: 3px;
+  border-radius: 3px;
+  color: #666;
 }
 .DataList .Meta .Announcement {
   background: #3098ea;
@@ -130,7 +135,7 @@ div.Tabs li a span, ul.DataList li.Mine div.Meta a.Category, ul.DataList div.Met
 div.Box {
   border-radius: 7px;
   border: 1px solid #ccc;
-  background: lightgrey;
+  background: #ECECED;
   box-shadow: none;
 }
 ul.PanelInfo {
@@ -207,12 +212,12 @@ div.Meta a {
   color: #0978be;
   text-decoration: underline;
 }
-#Body div.Box {
+/*#Body div.Box {
   border: solid 1px #3a3130;
   border-radius: 6px;
   background: transparent;
   padding: 0;
-}
+}*/
 div.Box li {
   background: transparent;
 }
