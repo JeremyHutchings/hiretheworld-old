@@ -199,7 +199,7 @@ function get_assets($path)
     case 'projects/startNewContest':
       $assets['style_version'] = 2;
       $assets['style_sheets'] = array('htw-forms.less', 'designtourney/start-design-contest.less', 'HTW/chosen.css', 'HTW/slider.css');
-      $assets['scripts'] = array('bootstrap/bootstrap.min.js', 'designtourney/projects/start-new-contest.js', 'jquery/chosen.jquery.js', 'jquery/jquery.filedrop.js', 'HTW/ip-auto-fill.js');
+      $assets['scripts'] = array('designtourney/projects/start-new-contest.js', 'jquery/chosen.jquery.js', 'jquery/jquery.filedrop.js', 'HTW/ip-auto-fill.js');
       break;
     }
   }
@@ -1044,7 +1044,6 @@ function get_assets($path)
     case 'landing-pages/layout-4':
       $assets['style_version'] = 2;
       $assets['style_sheets'] = array('landing-pages/layout-4.less');
-      $assets['scripts'] = array('bootstrap/bootstrap.min.js');
     }
   }
   return $assets;
