@@ -145,10 +145,15 @@
                         <?=form_radio(array('name' => 'rating', 'value' => 0, 'checked' => $project->hot_or_not_entry_rating == 0, 'id' => 'ask-0-stars')) ?>
                         <?=form_label('All of your entries('.$project->numberOfEntries(0, $entry_conditions, true).' entries)', 'ask-0-stars') ?><br />
                       <? else: ?>
-                        <? for ($i=5; $i > 0; $i--): ?>
+                        <? for ($i = 5; $i >= 0; $i--): ?>
                           <? if( $project->numberOfEntries($i, $entry_conditions, true) > 0 ) : ?>
-                            <?=form_radio(array('name' => 'rating', 'value' => $i, 'checked' => $project->hot_or_not_entry_rating == $i, 'id' => 'ask-'.$i.'-stars')) ?>
-                            <?=form_label('Your rated '.$i.' stars only ('.$project->numberOfEntries($i, $entry_conditions, true).' entries)', 'ask-'.$i.'-stars') ?><br />
+                            <?= form_radio(array('name' => 'rating', 'value' => $i, 'checked' => $project->hot_or_not_entry_rating == $i, 'id' => 'ask-'.$i.'-stars')) ?>
+                            <? if ($i == 0): ?>
+                              <?= form_label('All entries', 'ask-'.$i.'-stars') ?>
+                            <? else: ?>
+                              <?= form_label('Your rated '.$i.' stars and above ('.$project->numberOfEntries($i, $entry_conditions, true).' entries)', 'ask-'.$i.'-stars') ?>
+                            <? endif ?>
+                            <br />
                           <? endif ?>
                         <? endfor ?>
                       <? endif ?>
