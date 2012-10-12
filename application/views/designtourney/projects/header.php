@@ -148,7 +148,7 @@
                         <? for ($i=5; $i > 0; $i--): ?>
                           <? if( $project->numberOfEntries($i, $entry_conditions, true) > 0 ) : ?>
                             <?=form_radio(array('name' => 'rating', 'value' => $i, 'checked' => $project->hot_or_not_entry_rating == $i, 'id' => 'ask-'.$i.'-stars')) ?>
-                            <?=form_label('Your rated '.$i.' stars only ('.$project->numberOfEntries($i, $entry_conditions, true).' entries)', 'ask-'.$i.'-stars') ?><br />
+                            <?=form_label('Your rated '.$i.' stars and above ('.$project->numberOfEntries($i, $entry_conditions, true).' entries)', 'ask-'.$i.'-stars') ?><br />
                           <? endif ?>
                         <? endfor ?>
                       <? endif ?>
