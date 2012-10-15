@@ -214,86 +214,86 @@
 
 /* custom icons */
 
-.icon-calendar {
+#fallr-wrapper .icon-calendar {
     background: url('/application/images/fallr/view-pim-calendar.png');
 }
 
-.icon-card {
+#fallr-wrapper .icon-card {
     background: url('/application/images/fallr/x-office-contact.png');
 }
 
-.icon-chat {
+#fallr-wrapper .icon-chat {
     background: url('/application/images/fallr/chat.png');
 }
 
-.icon-check {
+#fallr-wrapper .icon-check {
     background: url('/application/images/fallr/task-complete.png');
 }
 
-.icon-config {
+#fallr-wrapper .icon-config {
     background: url('/application/images/fallr/configure.png');
 }
 
-.icon-error {
+#fallr-wrapper .icon-error {
     background: url('/application/images/fallr/dialog-close.png');
 }
 
-.icon-form {
+#fallr-wrapper .icon-form {
     background: url('/application/images/fallr/basket.png');
 }
 
-.icon-help {
+#fallr-wrapper .icon-help {
     background: url('/application/images/fallr/help-contents.png');
 }
 
-.icon-info {
+#fallr-wrapper .icon-info {
     background: url('/application/images/fallr/dialog-information.png');
 }
 
-.icon-lamp {
+#fallr-wrapper .icon-lamp {
     background: url('/application/images/fallr/help-hint.png');
 }
 
-.icon-mail {
+#fallr-wrapper .icon-mail {
     background: url('/application/images/fallr/internet-mail.png');
 }
 
-.icon-news {
+#fallr-wrapper .icon-news {
     background: url('/application/images/fallr/knewsticker.png');
 }
 
-.icon-photo {
+#fallr-wrapper .icon-photo {
     background: url('/application/images/fallr/kview.png');
 }
 
-.icon-save {
+#fallr-wrapper .icon-save {
     background: url('/application/images/fallr/document-save.png');
 }
 
-.icon-secure {
+#fallr-wrapper .icon-secure {
     background: url('/application/images/fallr/gpg.png');
 }
 
-.icon-sad {
+#fallr-wrapper .icon-sad {
     background: url('/application/images/fallr/face-sad.png');
 }
 
-.icon-smile {
+#fallr-wrapper .icon-smile {
     background: url('/application/images/fallr/face-smile.png');
 }
 
-.icon-trash {
+#fallr-wrapper .icon-trash {
     background: url('/application/images/fallr/trash-empty.png');
 }
 
-.icon-user {
+#fallr-wrapper .icon-user {
     background: url('/application/images/fallr/system-users.png');
 }
 
-.icon-warning {
+#fallr-wrapper .icon-warning {
     background: url('/application/images/fallr/agt_update_criticals.png');
 }
 
-.icon-wizard {
+#fallr-wrapper .icon-wizard {
     background: url('/application/images/fallr/plasmagik.png');
 }
