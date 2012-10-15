@@ -1,5 +1,8 @@
 $(function() {
 
+  // Don't cache any ajax calls
+  $.ajaxSetup({ cache: false });
+
   // Toggle the HTW sign up form on click
   $('#signup').on('click', '#signup-link', function(ev) {
     ev.preventDefault();
@@ -219,6 +222,9 @@ $(function() {
   $('#step-two-form').on('click', '.close-button', function(ev) {
     ev.preventDefault();
     var target = $(this).data('target');
+    if( $.browser.msie ) {
+      $(target).change();
+    }
     $(target).click();
   });
 
