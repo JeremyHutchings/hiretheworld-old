@@ -39,3 +39,42 @@ function view_csv_response($data, $header = false, $filename = null)
   $ci->load->helper('csv');
   $ci->load->view('csv-response', array('data' => $data, 'header' => $header, 'filename' => $filename));
 }
+
+/**
+ * output $data as either print_r or var_dump
+ *
+ * Use print_r if $method is false
+ *
+ * @param mixed
+ * @param bool
+ */
+function view_debug_response($data, $method = false)
+{
+  if ($method)
+  {
+    ob_start();
+    var_dump($data);
+    $data = ob_get_clean();
+  }
+  else
+  {
+    $data = print_r($data, true);
+  }
+
+  $data = "\n<pre>\n" . $data . "\n</pre>\n";
+  view_raw_response($data);
+}
+
+/**
+ * output email as html response
+ *
+ * Same prameters as sendEmail, except $bcc is not used.
+ */
+function view_debug_email_response($data, $bcc = true)
+{
+  view_debug_response($data);
+
+  $ci = &get_instance();
+  $buffer = $ci->load->view('emails/email', $data, true);
+  view_raw_response($buffer);
+}

@@ -1,0 +1,152 @@
+.contact-us-container
+{
+  background: url('https://ddx0up2kmekjw.cloudfront.net/images/new-wrapper/main-bg.jpg');
+
+  .well-white
+  {
+    margin-top: 12px;
+    margin-bottom: 24px;
+
+    form
+    {
+      margin-top: 0px;
+      margin-bottom: 0px;
+
+      h2, p
+      {
+        color: @black;
+
+        font-size: @baseFontSize + 8;
+        font-weight: bold;
+
+        line-height: 100%;
+      }
+
+      h2
+      {
+        margin-bottom: 36px;
+      }
+
+      p.interested
+      {
+        margin-top: 12px;
+        text-align: right;
+      }
+
+      select
+      {
+        font-weight: bold;
+      }
+
+      .btn
+      {
+        margin-top: 12px;
+        margin-bottom: 24px;
+      }
+
+      #question_details
+      {
+        height: 160px;
+      }
+
+    }
+
+    .tips
+    {
+      margin-top: 0px;
+      margin-bottom: 0px;
+
+      .no-obligation
+      {
+        text-align: right;
+      }
+
+      .slanted
+      {
+        .rotate(2deg);
+      }
+
+      .handwriting
+      {
+        color: @gray;
+        font-family: "CoveredByYourGrace", Helvetica, Arial, sans-serif;
+        font-size: @baseFontSize + 8;
+      }
+
+      .arrow-right-down
+      {
+        margin-right: -24px;
+        padding-right: 40px;
+      }
+
+      .money-back-guarantee
+      {
+        margin-top: -48px;
+        margin-bottom: 0px;
+      }
+
+    }
+
+  }
+
+  .tips
+  {
+    margin-top: 40px;
+    margin-bottom: 40px;
+
+    color: @htwGray;
+    font-size: @baseFontSize + 7px;
+
+    .handwriting
+    {
+      font-family: "CoveredByYourGrace", Helvetica, Arial, sans-serif;
+      line-height: @baseLineHeight + 5px;
+
+      &.space
+      {
+        margin-top: 20px;
+        margin-right: 15px;
+      }
+
+    }
+
+    .arrow-left-on-bb
+    {
+      margin-left: -48px;
+      font-size: @baseFontSize + 4;
+    }
+
+    .slanted
+    {
+      .rotate(5deg);
+    }
+
+    .phone-number
+    {
+      font-weight: bold;
+      color: @white;
+      background: url('https://ddx0up2kmekjw.cloudfront.net/images/new-wrapper/phone.png') no-repeat;
+      padding-left: 35px;
+      height: 45px;
+      padding-top: 5px;
+      text-align: center;
+
+      small
+      {
+        color: @htwGray;
+        font-size: @baseFontSize;
+      }
+
+      @media (max-width: 1199px)
+      {
+        text-align: center;
+        width: 240px;
+      }
+
+    }
+
+  }
+
+}
+
+@import "../bootstrap/responsive.less";
