@@ -2922,6 +2922,30 @@ class Projects extends CI_Controller {
     view_json_response($data);
   }
 
+  /**
+   * get list of designers for a contest in csv format
+   *
+   * @param int
+   */
+  public function designerList($project_id)
+  {
+    if (!$this->auth_user->hasAdmin())
+    {
+      $this->session->set_usermsg(9, 'Sorry, only administrators and Yoda can use this function.');
+      redirect('users/login');
+      return;
+    }
+
+    $project_id = (int)$project_id;
+    $sql = "
+      SELECT user_name, first_name, last_name, email_address FROM users WHERE id IN
+        (SELECT DISTINCT designer_id FROM dt_entries WHERE project_id = {$project_id})
+    ";
+
+    $data = $this->db->query($sql)->result_array();
+    view_csv_response($data, true, "{$project_id}_designer_list.csv");
+  }
+
 /**********************************************************
       PRIVATE FUNCTIONS
 ***********************************************************/
