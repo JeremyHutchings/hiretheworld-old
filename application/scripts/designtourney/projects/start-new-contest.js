@@ -163,7 +163,7 @@ $(function() {
   });
 
   // File Drag and Drop with regular upload fallback
-  if( !$.browser.msie ) {
+  if( !( $.browser.msie && $.browser.version < 9 ) ) {
     $('#upload-file-box').filedrop({
       fallback_id : 'upload_button',
       url: '/designtourney/projects/uploadFile',
@@ -195,6 +195,7 @@ $(function() {
       maxfiles: 10,
       maxfilesize: 50
     });
+// If we're using IE < 9
   } else {
     $('#upload_button').show();
     $('#file-open-link').hide();
