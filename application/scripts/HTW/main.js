@@ -505,8 +505,7 @@ $(function() {
     ev.preventDefault();
     var url = $(this).attr('href');
     var size = "width=800, height=600, scrollbars=yes";
-
-    var popup = window.open(url, 'Facebook Login', size);
+    var popup = window.open(url, '', size);
     setTimeout(function(){ checkLoginStatus(popup, window); }, 500);
   });
 

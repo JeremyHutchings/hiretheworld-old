@@ -145,7 +145,7 @@
                 </div>
 
 
-                <div class="span11 hide">
+                <div class="span11 <?= count($project->files())? '' : 'hide' ?>">
                   <hr />
                   <a class="pull-right close-button" href="#" data-target="#upload-files">
                     <img src="https://ddx0up2kmekjw.cloudfront.net/images/new-wrapper/cancel-button.png" alt="close button" />
@@ -155,7 +155,7 @@
 
                 <div id="upload-file-box" class="span9 <?= count($project->files())? '' : 'hide' ?>">
                   <p class="text-center"><a href="#" id="file-open-link"><img src="https://ddx0up2kmekjw.cloudfront.net/images/new-wrapper/arrow-down-big.png" alt="arrow down" /> Click here to Upload a File</a>
-                  <input type="file" id="upload_button" class="hide" />
+                  <input type="file" id="upload_button" class="hide" name="file" />
                 <div id="file-list">
                   <? foreach( $project->files() as $file ): $file = $fileObj->load( $file ) ?>
                     <p>
