@@ -28,6 +28,8 @@ abstract class BaseProject extends BaseModel
   /** @var integer */
   protected $_project_visible;
   /** @var integer */
+  protected $_project_auth_required;
+  /** @var integer */
   protected $_project_deleted;
   /** @var integer */
   protected $_project_featured;
@@ -216,6 +218,7 @@ abstract class BaseProject extends BaseModel
     // self::project_get_visible is called.  See function notes.
     $this->_project_global_status = $this->project_get_global_status();
     $this->_project_visible = $this->project_get_visible();
+    $this->_project_auth_required = $this->project_get_auth_required();
 
     $this->_project_subcategory_id = $this->project_get_subcategory_id();
 
@@ -365,6 +368,24 @@ abstract class BaseProject extends BaseModel
         return 1;
     }
 
+  }
+
+  /**
+   * return auth_required value
+   *
+   * This flag should be set for projects that require a logged in user.
+   * For projects with search engine exclusion, auth_required is always
+   * 1.  For projects with nda, auth_required is 0  while the project
+   * is open.
+   *
+   * This flag only applies to contests and jobs, and not entries and
+   * applications.
+   *
+   * @return int (0|1)
+   */
+  public function project_get_auth_required()
+  {
+    return 0;
   }
 
   /**

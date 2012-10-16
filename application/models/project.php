@@ -3282,6 +3282,26 @@ class Project extends BaseProject
   }
 
   /**
+   * See superclass documentation.
+   *
+   * @return int
+   */
+  public function project_get_auth_required()
+  {
+    if ($this->has('see'))
+    {
+      return 1;
+    }
+
+    if ($this->status('Open') && $this->has('nda'))
+    {
+      return 1;
+    }
+
+    return 0;
+  }
+
+  /**
    * Set the project featured status to true if the budget type is Pro
    *
    * @return bool
