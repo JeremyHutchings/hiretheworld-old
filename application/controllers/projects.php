@@ -48,6 +48,8 @@ class Projects extends CI_Controller
     $per_page = 15;
 
     $this->load->model('projecttype', 'projectType', true);
+    $this->load->model('SystemProject', 'systemProject', true);
+    $this->load->model('DT_User', 'dt_user', true);
 
     $this->projectType->read(array('type_url' => $category));
     if (!$this->projectType->exists())
@@ -63,12 +65,24 @@ class Projects extends CI_Controller
     $data['page_title'] ='Browse Contests';
     $data['page_description'] = 'Browse Contests';
 
+    // for category lookup
     $data['categories'] = prepare_for_dropdown(ProjectType::contestTypes(), 'name', 'id', 'All Categories', -1);
 
+    // common project model we'll be loading everything into
+    $data['systemProject'] = $this->systemProject;
+
+    // dt user for hot or not support
+    if ($this->auth_user->exists())
+    {
+      $this->dt_user->load($this->auth_user);
+    }
+    $data['dt_user'] = $this->dt_user;
+
     // load projects from database
-    $this->db->where('project_type', SystemProject::$_PROJECT_MODEL['designtourney']);
+    $this->db->where('project_type', SystemProject::$_PROJECT_MODEL['designtourney'])->where('project_job_id >', 0);
     $this->db->limit($per_page, ($page_number - 1) * $per_page);
-    $this->db->get('projects');
+    $this->db->order_by('project_date', 'DESC');
+    $data['projects'] = $this->db->get('projects')->result();
 
     $this->load->view('includes/main', $data);
   }

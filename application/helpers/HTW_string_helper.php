@@ -107,6 +107,71 @@
     else return '';
   }
 
+  /**
+   * render remaining time as string
+   *
+   * moved from projects::remainingTime.
+   *
+   * - if $date is either a date formatted string, or a unix time
+   *   integer, the date helper must be loaded
+   *   - if $date is an object, assume that it is the output of the
+   *     'diff' function
+   * - $format is 'short' or 'full'
+   *
+   * @param string|integer
+   * @param string
+   */
+  function remainingTimeString($date, $format = 'full')
+  {
+    $date = (is_int($date)) ? dbdate($date) : $date;
+    if (is_string($date))
+    {
+      $date = diff($date);
+    }
+
+    $ret = '';
+
+    // If the time remaining is more than 1 day, return should contain 2 numbers: days and hours
+    // Otherwise we just return one number
+    if( $date->days > 0 )
+    {
+      if( $format == 'short' )
+        $ret = $date->days.' d';
+      elseif( $date->days == 1 )
+        $ret = $date->days.' day';
+      else
+        $ret = $date->days.' days';
+    }
+
+    if( $date->hours > 0 )
+    {
+      if( $format == 'short' )
+        return $ret.(( !empty($ret) ) ? ' ' : '').$date->hours.' h';
+      elseif( $date->hours == 1 )
+        return $ret.(( !empty($ret) ) ? ' ' : '').$date->hours.' hour';
+      else
+        return $ret.(( !empty($ret) ) ? ' ' : '').$date->hours.' hours';
+    }
+    elseif( $date->minutes > 0 )
+    {
+      if( $format == 'short' )
+        return $ret.(( !empty($ret) ) ? ' ' : '').$date->minutes.' m';
+      elseif( $date->minutes == 1 )
+        return $ret.(( !empty($ret) ) ? ' ' : '').$date->minutes.' minute';
+      else
+        return $ret.(( !empty($ret) ) ? ' ' : '').$date->minutes.' minutes';
+    }
+    elseif( $date->days > 0 )
+    {
+      return $ret;
+    }
+    else
+    {
+      return '0';
+    }
+
+  }
+
   function isNull($var,$check_for_blank = false)
   {
     if( is_string($var) )

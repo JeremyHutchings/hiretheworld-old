@@ -413,6 +413,11 @@ class DT_User extends HTW_User {
    */
   public function designedFor($project)
   {
+    if (!$this->exists())
+    {
+      return false;
+    }
+
     $ci = &get_instance();
 
     $index = '_designed_for_'.$this->id.'_'.$project->id;
