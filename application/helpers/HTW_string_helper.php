@@ -129,6 +129,11 @@
       $date = diff($date);
     }
 
+    if (empty($date))
+    {
+      return '0';
+    }
+
     $ret = '';
 
     // If the time remaining is more than 1 day, return should contain 2 numbers: days and hours

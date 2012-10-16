@@ -14,7 +14,7 @@
 
             <div class="row">
               <div class="span12">
-                <?= form_dropdown('categories', $categories, '', 'class="categories" id="categories"') ?>
+                <?= form_dropdown('categories', $categories_url, $category, 'class="categories" id="categories"') ?>
                 <?= form_input('search', '', 'class="span6 search" id="search" placeholder="Search"') ?>
               </div>
             </div>
@@ -97,7 +97,7 @@
                           <? if ($systemProject->project_featured): ?>
                             <img class="pro" src="<?= site_url('application/images/icon/browse-icons-pro.png') ?>"><br/>
                           <? endif ?>
-                          <?= money($systemProject->project_total) ?>
+                          $<?= (int)$systemProject->project_total ?>
                         </div>
                       </div>
                     </div>
@@ -105,6 +105,10 @@
                 </div>
               </div>
             <? endforeach ?>
+
+            <div class="pagination">
+              <?= $this->pagination->create_links() ?>
+            </div>
 
           </div>
         </div>

@@ -19,4 +19,11 @@ function activate_browse_tips()
 
 $(function() {
   activate_browse_tips();
+
+  $('#categories').change(function() {
+    var baseUrl = $('#base_url').val();
+    var url = baseUrl + 'projects/browseContests/' + $(this).val() + '/';
+    window.location.replace(url);
+  });
+
 });

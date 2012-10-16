@@ -130,7 +130,48 @@
 
       }
 
+      .pagination
+      {
+        border: none;
+
+        font-size: @baseFontSize + 1;
+        font-weight: bold;
+
+        margin-top: 60px;
+
+        text-align: center;
+
+        span, a
+        {
+          display: inline-block;
+          float: none;
+
+          border: none;
+
+          padding: 0px;
+        }
+
+        a
+        {
+          padding: 0px 8px;
+        }
+
+        a:hover
+        {
+          background: @white;
+          text-decoration: underline;
+        }
+
+        .current
+        {
+          color: @grayBlueDark;
+          padding: 0px 8px;
+        }
+
+      }
+
     }
+
   }
 
 }

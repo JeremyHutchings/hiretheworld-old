@@ -37,13 +37,17 @@ class Projects extends CI_Controller
    * field type_url.  Note that this is a foreign key to the
    * project_subcategory_id field in the projects table.
    *
+   * $search is '*' for everything.  Default sort order is 'time'.
+   *
    * If $page_number is given, return an ajax array, else render a
    * normal html view.
    *
    * @param string
+   * @param string
+   * @param string
    * @param integer
    */
-  public function browseContests($category = null, $page_number = null)
+  public function browseContests($category = null, $search = null, $sort = null, $page_number = null)
   {
     $per_page = 15;
 
@@ -51,10 +55,22 @@ class Projects extends CI_Controller
     $this->load->model('SystemProject', 'systemProject', true);
     $this->load->model('DT_User', 'dt_user', true);
 
+    // sanitize parameters
     $this->projectType->read(array('type_url' => $category));
     if (!$this->projectType->exists())
     {
-      $category = null;
+      $category = 'all';
+    }
+
+    $search = (empty($search)) ? '*' : $search;
+    switch ($sort)
+    {
+      case 'time' :
+      case 'entries' :
+      case 'prize' :
+        break;
+      default :
+        $sort = 'time';
     }
 
     $page_number = (int)$page_number;
@@ -66,7 +82,9 @@ class Projects extends CI_Controller
     $data['page_description'] = 'Browse Contests';
 
     // for category lookup
+    $data['category'] = $category;
     $data['categories'] = prepare_for_dropdown(ProjectType::contestTypes(), 'name', 'id', 'All Categories', -1);
+    $data['categories_url'] = prepare_for_dropdown(ProjectType::contestTypes(), 'name', 'type_url', 'All Categories', 'all');
 
     // common project model we'll be loading everything into
     $data['systemProject'] = $this->systemProject;
@@ -79,10 +97,39 @@ class Projects extends CI_Controller
     $data['dt_user'] = $this->dt_user;
 
     // load projects from database
-    $this->db->where('project_type', SystemProject::$_PROJECT_MODEL['designtourney'])->where('project_job_id >', 0);
+    $this->db->where('project_type', SystemProject::$_PROJECT_MODEL['designtourney'])->where('project_job_id >', 0)->where('project_date IS NOT NULL', null, true);
+    if ($this->projectType->exists())
+    {
+      $this->db->where('project_subcategory_id', $this->projectType->id);
+    }
+
     $this->db->limit($per_page, ($page_number - 1) * $per_page);
     $this->db->order_by('project_date', 'DESC');
     $data['projects'] = $this->db->get('projects')->result();
+
+    // count all results
+    $this->db->where('project_type', SystemProject::$_PROJECT_MODEL['designtourney'])->where('project_job_id >', 0)->where('project_date IS NOT NULL', null, true);
+    if ($this->projectType->exists())
+    {
+      $this->db->where('project_subcategory_id', $this->projectType->id);
+    }
+
+    $data['resultCount'] = $this->db->count_all_results('projects');
+
+    // paginator
+    $this->load->library('pagination');
+
+    $config['base_url'] = site_url("projects/browseContests/$category/$search/$sort");
+    $config['total_rows'] = ceil($data['resultCount'] / $per_page);
+    $config['num_links'] = 4;
+    $config['per_page'] = 1;
+    $config['cur_page'] = $page_number;
+    $config['page_query_string'] = false;
+    $config['first_link'] = '&lt;&lt;';
+    $config['prev_link'] = '&lt; Previous';
+    $config['next_link'] = 'Next &gt;';
+    $config['last_link'] = '&gt;&gt;';
+    $this->pagination->initialize($config);
 
     $this->load->view('includes/main', $data);
   }
