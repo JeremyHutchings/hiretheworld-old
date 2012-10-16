@@ -45,7 +45,7 @@
     <div class="right signed-out">
       <div class="buttons">
         <a href="<?=site_url('users/login')?>" class="btn btn-large">Sign In</a>
-        <a href="<?=site_url('designtourney/projects/new')?>" class="btn btn-large btn-primary">Start a Contest</a>
+        <a href="<?=site_url('designtourney/projects/new')?>" class="btn btn-large btn-primary">Start a Project</a>
       </div>
     </div>
   </div>
