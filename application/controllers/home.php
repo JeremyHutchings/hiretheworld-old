@@ -232,6 +232,14 @@ class Home extends CI_Controller {
     //
     //}
 
+    // require 'js_active' to be set to help prevent automated spam
+    if (!$this->input->post('js_active'))
+    {
+      $this->session->set_usermsg(4, 'Please enable javascript in your browser.');
+      redirect('contact-us');
+      return;
+    }
+
     $this->load->helper('email');
     $user = new stdClass();
     $user->email_address = 'support@hiretheworld.com';

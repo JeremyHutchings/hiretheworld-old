@@ -56,11 +56,14 @@
 
             <div class="row">
               <div class="span5-5 offset3">
-                <button type="submit" class="btn btn-primary btn-xlarge">Request a consultation</button>
+                <button type="submit" class="btn btn-primary btn-xlarge btn-submit">Request a consultation</button>
               </div>
             </div>
 
             <?= form_hidden('user_name', $this->auth_user->user_name) ?>
+
+            <? // js_active should be set by javascript ?>
+            <?= form_hidden('js_active', '') ?>
           </form>
 
           <div class="row tips">
