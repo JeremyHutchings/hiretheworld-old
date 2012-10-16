@@ -165,7 +165,7 @@
               <? if (strlen($short_name) > 25): ?>
                 <? $short_name = substr($short_name, 0, 25) . '...' ?>
               <? endif ?>
-              <a class="bluelink" href="<?= $link ?>" title = "<?= $contest->_html->name ?>"><?= $short_name ?></a>
+              <a class="bluelink contest-link" href="<?= $link ?>" title = "<?= $contest->_html->name ?>"><?= $short_name ?></a>
             </td>
             <td><a class="bluetext number" href = "<?= site_url(contest_uri( $contest ) . 'project/' . url_title($contest->name) . '//' . $contest->id) ?>"><?= $contest->numberOfEntries(null, array('dt_entries.deleted' => 0)) ?></a></td>
             <td><a class="bluetext number" href = "<?= $link ?>"><?= $contest->commentsCount() ?></a></td>

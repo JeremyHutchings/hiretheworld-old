@@ -46,6 +46,10 @@ class TestDTPathToPayment < Test::Unit::TestCase
     load_link($timeout_length){ $b.goto $site + "/start-a-design-contest" }
   end
 
+  def browse_to_dashboard
+    load_link($timeout_length){ $b.goto $site }
+  end
+
   def browse_to_register
     load_link($timeout_length){ $b.goto $site + "/users/register" }
   end
@@ -233,7 +237,48 @@ class TestDTPathToPayment < Test::Unit::TestCase
     profile_asserts 'Canada'
   end
 
+  def test_edit_logo
+    browse_to_new_project
 
+    click_logo_design
+    #assert_equal 'You are creating a: Logo Design Contest', $driver[:id, 'design-type'].text
+
+    $b.text_field(:name, 'organization_name').set('Magic/More Magic')
+    $b.driver[:id => 'signup-link'].click
+    register_new_user
+    sleep 0.5 # Give ajax call time to start
+    wait_for_spinner
+
+    form_fill_first_page
+    sleep 0.5 # Give ajax call time to start
+    wait_for_spinner
+
+    $b.driver[:id => 'edit-name'].click
+    $b.text_field(:name, 'name').set('Wicked Logo Design for a Magical Company')
+    $b.driver[:id => 'save-name'].click
+
+    $b.driver[:id => 'edit-privacy'].click
+    $b.driver[:id => 'standard-package'].click
+    sleep 1 #wait for animation
+
+    $b.driver[:id => 'pay-with-cc'].click
+    sleep 1 #wait for animation
+
+    assert_equal 'Han Solo', $b.text_field(:name, 'cardOwner').value
+
+    form_fill_credit_card
+    sleep 0.5 # Give ajax call time to start
+    wait_for_spinner
+
+    assert_contest_started
+
+    browse_to_settings
+    profile_asserts
+
+    browse_to_dashboard
+    $b.driver[:class => 'contest-link'].click
+
+  end
   def profile_asserts type = 'regular'
     assert_equal 'Han', $b.text_field(:name,'first_name').value
     assert_equal 'Solo', $b.text_field(:name,'last_name').value
