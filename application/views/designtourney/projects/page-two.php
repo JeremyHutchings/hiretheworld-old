@@ -49,7 +49,7 @@
               ?>
               <? $question = $project->question('organization_description'); ?>
               <?= form_label('Tell us a little bit about your '.$org_book_name, 'question_'.$question->id) ?>
-              <?= form_textarea( array('name'=>'question_'.$question->id, 'id'=>'question_'.$question->id, 'class'=>'span9 session required save-field', 'rows'=>2, 'value'=>$project->getAnswer($question->id)) ) ?>
+              <?= form_textarea( array('name'=>'question_'.$question->id, 'id'=>'question_'.$question->id, 'class'=>'span9 session required save-field', 'rows'=>2, 'value'=>$project->getAnswer($question->id), 'maxlength'=>$question->max_length) ) ?>
 
               <? $project_industries = extract_subelements_from_array($project->industries(), 'niche_name') ?>
               <?= form_hidden('project_industries', json_encode($project_industries)) ?>
@@ -75,7 +75,7 @@
 
               <? $question = $project->question('audience_description'); ?>
               <?= form_label('Who is your target audience?', 'question_'.$question->id) ?>
-              <?= form_textarea( array('name'=>'question_'.$question->id, 'id'=>'question_'.$question->id, 'class'=>'span9 session required save-field', 'rows'=>2, 'value'=>$project->getAnswer($question->id)) ) ?>
+              <?= form_textarea( array('name'=>'question_'.$question->id, 'id'=>'question_'.$question->id, 'class'=>'span9 session required save-field', 'rows'=>2, 'value'=>$project->getAnswer($question->id), 'maxlength'=>$question->max_length) ) ?>
 
               <hr />
 
@@ -118,21 +118,21 @@
                 <hr />
                 <? $question = $project->question('dimensions'); ?>
                 <?= form_label('What are the dimensions of your book cover?', 'question_'.$question->id) ?>
-                <?= form_textarea( array('name'=>'question_'.$question->id, 'id'=>'question_'.$question->id, 'class'=>'span9 save-field required', 'rows'=>2, 'value'=>$project->getAnswer($question->id)) ) ?>
+                <?= form_textarea( array('name'=>'question_'.$question->id, 'id'=>'question_'.$question->id, 'class'=>'span9 save-field required', 'rows'=>2, 'value'=>$project->getAnswer($question->id), 'maxlength'=>$question->max_length) ) ?>
               <? elseif( $project_type_url_name == 'business-card' ): ?>
                 <hr />
                 <? $question = $project->question('information'); ?>
                 <?= form_label('What information would you like displayed on your business card?', 'question_'.$question->id) ?>
-                <?= form_textarea( array('name'=>'question_'.$question->id, 'id'=>'question_'.$question->id, 'class'=>'span9 save-field required', 'rows'=>2, 'value'=>$project->getAnswer($question->id)) ) ?>
+                <?= form_textarea( array('name'=>'question_'.$question->id, 'id'=>'question_'.$question->id, 'class'=>'span9 save-field required', 'rows'=>2, 'value'=>$project->getAnswer($question->id), 'maxlength'=>$question->max_length) ) ?>
                 <hr />
                 <? $question = $project->question('dimensions'); ?>
                 <?= form_label('What are the dimensions of your business card?', 'question_'.$question->id) ?>
-                <?= form_textarea( array('name'=>'question_'.$question->id, 'id'=>'question_'.$question->id, 'class'=>'span9 save-field required', 'rows'=>2, 'value'=>$project->getAnswer($question->id)) ) ?>
+                <?= form_textarea( array('name'=>'question_'.$question->id, 'id'=>'question_'.$question->id, 'class'=>'span9 save-field required', 'rows'=>2, 'value'=>$project->getAnswer($question->id), 'maxlength'=>$question->max_length) ) ?>
               <? elseif( $project_type_url_name == 'packaging' ): ?>
                 <hr />
                 <? $question = $project->question('dimensions'); ?>
                 <?= form_label('What are the dimensions of your packaging?', 'question_'.$question->id) ?>
-                <?= form_textarea( array('name'=>'question_'.$question->id, 'id'=>'question_'.$question->id, 'class'=>'span9 save-field required', 'rows'=>2, 'value'=>$project->getAnswer($question->id)) ) ?>
+                <?= form_textarea( array('name'=>'question_'.$question->id, 'id'=>'question_'.$question->id, 'class'=>'span9 save-field required', 'rows'=>2, 'value'=>$project->getAnswer($question->id), 'maxlength'=>$question->max_length) ) ?>
               <? endif ?>
               <div class="row">
                 <div class="modal hide" id="progress-modal">
@@ -173,7 +173,7 @@
                   <img src="https://ddx0up2kmekjw.cloudfront.net/images/new-wrapper/cancel-button.png" alt="close button" />
                 </a>
                 <?= form_label('Desired impression on audience', 'question_'.$question->id) ?>
-                <?= form_textarea( array('name'=>'question_'.$question->id, 'id'=>'question_'.$question->id, 'class'=>'span9 save-field', 'rows'=>2, 'value'=>$project->getAnswer($question->id)) ) ?>
+                <?= form_textarea( array('name'=>'question_'.$question->id, 'id'=>'question_'.$question->id, 'class'=>'span9 save-field', 'rows'=>2, 'value'=>$project->getAnswer($question->id), 'maxlength'=>$question->max_length) ) ?>
               </div>
 
               <? $question = $project->question('example_links') ?>
@@ -183,7 +183,7 @@
                   <img src="https://ddx0up2kmekjw.cloudfront.net/images/new-wrapper/cancel-button.png" alt="close button" />
                 </a>
                 <?= form_label('Provide some links to examples you like', 'question_'.$question->id) ?>
-                <?= form_textarea( array('name'=>'question_'.$question->id, 'id'=>'question_'.$question->id, 'class'=>'span9 save-field', 'rows'=>2, 'value'=>$project->getAnswer($question->id)) ) ?>
+                <?= form_textarea( array('name'=>'question_'.$question->id, 'id'=>'question_'.$question->id, 'class'=>'span9 save-field', 'rows'=>2, 'value'=>$project->getAnswer($question->id), 'maxlength'=>$question->max_length) ) ?>
               </div>
 
               <? if( $project_type_url_name == 'logo' ): ?>
@@ -221,7 +221,7 @@
                   <img src="https://ddx0up2kmekjw.cloudfront.net/images/new-wrapper/cancel-button.png" alt="close button" />
                 </a>
                 <?= form_label('Must-have Design elements', 'question_'.$question->id) ?>
-                <?= form_textarea( array('name'=>'question_'.$question->id, 'id'=>'question_'.$question->id, 'class'=>'span9 save-field', 'rows'=>2, 'value'=>$project->getAnswer($question->id)) ) ?>
+                <?= form_textarea( array('name'=>'question_'.$question->id, 'id'=>'question_'.$question->id, 'class'=>'span9 save-field', 'rows'=>2, 'value'=>$project->getAnswer($question->id), 'maxlength'=>$question->max_length) ) ?>
               </div>
 
               <? $question = $project->question('additional_comments') ?>
@@ -231,7 +231,7 @@
                   <img src="https://ddx0up2kmekjw.cloudfront.net/images/new-wrapper/cancel-button.png" alt="close button" />
                 </a>
                 <?= form_label('Do you have any addtional comments for our designers', 'question_'.$question->id) ?>
-                <?= form_textarea( array('name'=>'question_'.$question->id, 'id'=>'question_'.$question->id, 'class'=>'span9 save-field', 'rows'=>2, 'value'=>$project->getAnswer($question->id)) ) ?>
+                <?= form_textarea( array('name'=>'question_'.$question->id, 'id'=>'question_'.$question->id, 'class'=>'span9 save-field', 'rows'=>2, 'value'=>$project->getAnswer($question->id), 'maxlength'=>$question->max_length) ) ?>
               </div>
 
               <? if( $project_type_url_name == 'logo' ): ?>
@@ -242,7 +242,7 @@
                     <img src="https://ddx0up2kmekjw.cloudfront.net/images/new-wrapper/cancel-button.png" alt="close button" />
                   </a>
                   <?= form_label('What is your ogranization\'s tagline?', 'question_'.$question->id) ?>
-                  <?= form_textarea( array('name'=>'question_'.$question->id, 'id'=>'question_'.$question->id, 'class'=>'span9 save-field', 'rows'=>2, 'value'=>$project->getAnswer($question->id)) ) ?>
+                  <?= form_textarea( array('name'=>'question_'.$question->id, 'id'=>'question_'.$question->id, 'class'=>'span9 save-field', 'rows'=>2, 'value'=>$project->getAnswer($question->id), 'maxlength'=>$question->max_length) ) ?>
                 </div>
               <? endif ?>
 

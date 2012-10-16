@@ -46,7 +46,7 @@
                   $org_book_name = 'organization';
               ?>
               <?= form_label('What is the name of your '.$org_book_name, 'organization_name') ?>
-              <?= form_input( array('name'=>'organization_name', 'id'=>'organization_name', 'class'=>'input-xxlarge session required', 'value'=>$project->organization_name) ) ?>
+              <?= form_input( array('name'=>'organization_name', 'id'=>'organization_name', 'class'=>'input-xxlarge session required', 'value'=>$project->organization_name, 'maxlength'=>50) ) ?>
               <label class="checkbox" id="privacy-checkbox" data-content="Hide your project from search engines and require designers to sign an NDA before viewing your project details." data-placement="bottom">
                 Make this project completely private
                 <?= form_checkbox( array('name'=>'private', 'id'=>'private', 'class'=>'session', 'checked'=>( $project->has('see') || $project->has('nda') ), 'value'=>1) ) ?>
@@ -91,7 +91,7 @@
                     <br />
                     <?= form_hidden('user_type_id', htw_user::$_USER_TYPES['Client']) ?>
                     <?= form_hidden('return_url', current_url()) ?>
-                    <button type="submit" class="btn btn-success btn-xlarge">Sign Up &amp; Continue</button>
+                    <button type="submit" class="btn btn-success btn-xlarge" id="signup-button">Sign Up &amp; Continue</button>
                     <br />
                     <small>We take privacy seriously, your details are never shared with any 3rd parties. <a href="http://hiretheworld.zendesk.com/entries/20691726-what-is-hiretheworld-s-privacy-policy" title="View our Privacy Policy" target="_blank">view privacy policy</a></small>
                   </form>
@@ -116,7 +116,7 @@
                   <?= form_password( array('name'=>'password', 'id'=>'password', 'class'=>'span4 required', 'placeholder'=>'Password') ) ?>
                   <br />
                   <?= form_hidden('return_url', current_url()) ?>
-                  <button type="submit" class="btn btn-success btn-xlarge">Log In &amp; Continue</button>
+                  <button type="submit" class="btn btn-success btn-xlarge" id="login-button">Log In &amp; Continue</button>
                 </form>
               </div>
             </div>

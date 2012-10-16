@@ -968,7 +968,7 @@ class HTW_User extends BaseModel
 
     $amount2 = Ledger::roundExternal($amount - $amount1);
 
-    if (is_numeric($params['country_code']) && is_numeric($params['area_code']) && is_numeric($params['number']))
+    if (isset($params['country_code']) && is_numeric($params['country_code']) && is_numeric($params['area_code']) && is_numeric($params['number']))
     {
       $params['phone'] = $params['country_code'] . '-' . $params['area_code'] . '-' . $params['number'];
     }

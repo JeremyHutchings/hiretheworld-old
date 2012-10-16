@@ -559,7 +559,9 @@ $(function() {
 
     // Make both paypal and credit card coutnries the same
     $('select[name="provinceCode-select"]').val( $(this).val() );
-    $('input[name="provinceCode"][type="hidden"]').val( $(this).val() );
+    if( $(this).val() != '' ) {
+      $('input[name="provinceCode"][type="hidden"]').val( $(this).val() );
+    }
     saveBrief();
   });
 

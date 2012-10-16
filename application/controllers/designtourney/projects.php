@@ -2576,6 +2576,13 @@ class Projects extends CI_Controller {
         }
         elseif( $this->input->get('step') == 2 )
         {
+          // if we don't have a project, we can't proceed
+          // to step two
+          if( !$this->project->exists() )
+          {
+            redirect('start-a-design-contest/'.$this->pt->url_name);
+            return;
+          }
           $this->load->model('file');
           $data['fileObj'] = $this->file;
           $data['industries'] = $this->db->where('niche_type', 1)->order_by('niche_name')->get('mkt_metadata_niches')->result();
@@ -2589,6 +2596,13 @@ class Projects extends CI_Controller {
         }
         elseif( $this->input->get('step') == 3 )
         {
+          // if we don't have a project, we can't proceed
+          // to step three
+          if( !$this->project->exists() )
+          {
+            redirect('start-a-design-contest/'.$this->pt->url_name);
+            return;
+          }
           if( $this->project->published() )
           {
             $this->session->set_usermsg(2, 'Your project was successfully updated!');

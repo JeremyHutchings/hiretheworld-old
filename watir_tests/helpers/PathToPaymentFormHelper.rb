@@ -1,43 +1,35 @@
 module PathToPaymentFormHelper
+  def register_new_user
+    $b.text_field(:name, 'first_name').set('Han');
+    $b.text_field(:name, 'last_name').set('Solo');
+    $b.text_field(:name, 'email_address').set('han.solo@mailinator.com');
+    $b.driver[:id => 'signup-button'].click
+  end
   def form_fill_first_page type = 'good'
     if type.include? 'good'
-      $b.text_field(:name, 'organization_name').set('Magic/More Magic')
       $b.text_field(:name, 'question_38').set('As mentioned above, we make magic and more magic.')
       $b.text_field(:name, 'question_39').set('People who like magic and more magic, as opposed to less magic.')
       auto_complete 'industries', 'Baby Care'
       auto_complete 'industries', 'beer'
       auto_complete 'industries', 'Magic'
 
-      $b.link(:id=> 'show-more').click
-      $b.text_field(:name, 'question_41').set('Im putting shit into question 41')
-      $b.text_field(:name, 'question_45').set('Im putting shit into question 45')
+      $b.driver[:id => 'customer-experience'].click
+      sleep 1 # Waiting for animation
+      $b.text_field(:name, 'question_42').set('Customers need to be happy no?')
+      $b.driver[:id => 'example-links'].click
+      sleep 1 # Waiting for animation
+      $b.text_field(:name, 'question_380').set('http://google.com and http://youtube.com')
+      $b.driver[:id => 'must-haves'].click
+      sleep 1 # Waiting for animation
+      $b.text_field(:name, 'question_44').set('We must have something nice!')
+      $b.driver[:id => 'additional-comments'].click
+      sleep 1 # Waiting for animation
+      $b.text_field(:name, 'question_45').set('Some more guidelines for our designers')
+      $b.driver[:id => 'tagline'].click
+      sleep 1 # Waiting for animation
+      $b.text_field(:name, 'question_41').set('Magic is real!')
 
-    if !type.include? 'all-styles'
-      $b.radio(:id, 'pref').set
-      $b.checkbox(:id, 'style_id_4').set
-    end
-    elsif type.include? 'long'
-      long_string = ''
-      (1..250).each do |i|
-        long_string += 'a ';
-      end;
-      $b.text_field(:name, 'organization_name').set(long_string)
-
-      $b.text_field(:name, 'question_38').set(long_string)
-
-      $b.text_field(:name, 'question_39').set(long_string)
-
-      $b.text_field(:name, 'question_41').set(long_string)
-
-      $b.text_field(:name, 'question_45').set(long_string)
-
-    elsif type.include? 'print'
-      $b.text_field(:name, 'organization_name').set('Magic/More Magic')
-
-      $b.text_field(:name, 'question_144').set('As mentioned above, we make magic and more magic.')
-
-      $b.text_field(:name, 'question_145').set('People who like magic and more magic, as opposed to less magic.')
-
+      $b.driver[:class => 'save-and-continue'].click
     end
   end
 
@@ -127,7 +119,7 @@ module PathToPaymentFormHelper
   end
 
 
-  def form_fill_third_page type = 'good'
+  def form_fill_credit_card type = 'good'
     if type.include? 'good'
       $b.text_field(:name, 'cardOwner').set('Han Solo')
 
@@ -161,8 +153,8 @@ module PathToPaymentFormHelper
           #click countryCode
           countryCode.select 'Iran'
           $b.div(:id, 'ajax-loader').wait_while_present
-          $b.wait_until { $b.text_field(:name, 'state').exists? }
-          $b.text_field(:name, 'state').set('Bermudian State')
+          $b.wait_until { $b.text_field(:name, 'provinceCode-input').exists? }
+          $b.text_field(:name, 'provinceCode-input').set('Bermudian State')
         end
       end
 
@@ -173,19 +165,9 @@ module PathToPaymentFormHelper
       end
 
       $b.text_field(:name, 'postalCode').set('V7H 9J9')
+      $b.text_field(:name, 'phone').set('1-123-45678')
+      $b.driver[:id => 'pay-and-start'].click
 
-
-      $b.text_field(:name, 'area_code').set('778')
-      $b.text_field(:name, 'number').set('1234567')
-
-      $b.checkbox(:name, 'agree').set
-
-      $b.link(:id, 'add-promo-code').click
-      $b.text_field(:name, 'promo_code').set('cr001')
-
-      if( $b.text_field(:name, 'email_address').exists? )
-        $b.text_field(:name, 'email_address').set('han_solo_dude@mailinator.com')
-      end
     elsif type.include? 'bad_name'
       $b.link(:id, 'edit-contest-name').click
       $b.text_field(:name, 'name').set('Something thats not good')

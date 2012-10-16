@@ -2,30 +2,24 @@
 module DTP2PButtonHelper
 
   def click_logo_design
-    $driver[:class => 'logo-design'].click
+    $driver[:id => 'select-logo-design-link'].click
     $driver[:name => 'organization_name'].displayed?
   end
 
   def click_print_design
-    $driver[:id =>"17"].click
+    $driver[:id =>"select-print-design-link"].click
     $driver[:name => 'organization_name'].displayed?
   end
 
   def click_standard
-    click $driver[:id => 'continue-standard']
+    click $driver[:id => 'standard-package']
   end
 
   def click_budget
-    click $driver[:id => 'continue-budget']
+    click $driver[:id => 'basic-package']
   end
 
-  def click_add_additional type = 'standard'
-    if type.include? 'standard'
-      click $driver[:id => 'features-standard']
-    elsif type.include? 'budget'
-      click $driver[:id => 'features-budget']
-    else
-      click $driver[:id => 'features-pro']
-    end
+  def click_pro
+    click $driver[:id => 'pro-package']
   end
 end

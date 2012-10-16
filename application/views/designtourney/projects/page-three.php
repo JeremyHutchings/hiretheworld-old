@@ -97,8 +97,8 @@
               <div class="row">
                 <div class="span10" id="selection-boxes">
                   <? $basic = $project->budgetType( 'budget' ); ?>
-                  <a href="#" id="basic-package" data-package-type="Basic" data-price="<?= money( $project->minimumPrize() * $basic->prize_multiplier + $basic->fee, true ) ?>" data-budget-type-id="<?= $basic->id ?>" class="select-package">
-                    <div class="span3 selection-box">
+                  <a href="#" id="basic-package" data-package-type="Basic" data-price="<?= money( $project->minimumPrize() * $basic->prize_multiplier + $basic->fee, true ) ?>" data-budget-type-id="<?= $basic->id ?>" class="select-package span3">
+                    <div class="selection-box">
                       <div class="row">
                         <div class="span3">
                           <h1>Basic</h1>
@@ -118,8 +118,8 @@
                   </a>
 
                   <? $standard = $project->budgetType( 'Standard' ); ?>
-                  <a href="#" id="standard-package" data-package-type="Standard" data-price="<?= money( $project->minimumPrize() * $standard->prize_multiplier + $standard->fee, true ) ?>" data-budget-type-id="<?= $standard->id ?>" class="select-package">
-                    <div class="span3 selection-box most-popular">
+                  <a href="#" id="standard-package" data-package-type="Standard" data-price="<?= money( $project->minimumPrize() * $standard->prize_multiplier + $standard->fee, true ) ?>" data-budget-type-id="<?= $standard->id ?>" class="select-package span3">
+                    <div class="selection-box most-popular">
                       <div class="row">
                         <div class="span3">
                           <h1>Standard</h1>
@@ -141,8 +141,8 @@
                   </a>
 
                   <? $pro = $project->budgetType( 'pro' ); ?>
-                  <a href="#" id="pro-package" data-package-type="Pro" data-price="<?= money( $project->minimumPrize() * $pro->prize_multiplier + $pro->fee, true ) ?>" data-budget-type-id="<?= $pro->id ?>" class="select-package">
-                    <div class="span3 selection-box">
+                  <a href="#" id="pro-package" data-package-type="Pro" data-price="<?= money( $project->minimumPrize() * $pro->prize_multiplier + $pro->fee, true ) ?>" data-budget-type-id="<?= $pro->id ?>" class="select-package span3">
+                    <div class="selection-box">
                       <div class="row">
                         <div class="span3">
                           <h1>Pro</h1>
@@ -177,8 +177,8 @@
               <div class="row">
                 <div class="span6" id="pm-options">
                   <div class="row">
-                    <a href="#" id="pay-with-cc" class="select-pm">
-                      <div class="span3 selection-box">
+                    <a href="#" id="pay-with-cc" class="select-pm span3">
+                      <div class="selection-box">
                         <div class="row">
                           <div class="span3">
                             <img src="https://ddx0up2kmekjw.cloudfront.net/images/new-wrapper/visa.png" alt="Visa Logo" class="payment-method" />
@@ -193,8 +193,8 @@
                       </div>
                     </a>
 
-                    <a href="#" id="pay-with-paypal" class="select-pm">
-                      <div class="span3 selection-box selection-box">
+                    <a href="#" id="pay-with-paypal" class="select-pm span3">
+                      <div class="selection-box selection-box">
                         <div class="row">
                           <div class="span3 selection-box">
                             <img src="https://ddx0up2kmekjw.cloudfront.net/images/new-wrapper/paypal.png" alt="PayPal Logo" class="payment-method" />
