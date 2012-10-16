@@ -95,7 +95,11 @@
       ?>
       <p><?= $desc ?></p>
       <hr/>
-      <h3>Project Name</h3>
+      <? if( $project->projectType()->url_name == 'book-cover' ): ?>
+        <h3>Book Title</h3>
+      <? else: ?>
+        <h3>Project Name</h3>
+      <? endif ?>
       <p><?= $project->_html->organization_name ?></p>
       <? $leftquestions = $project->briefQuestions(0); ?>
       <? foreach( $leftquestions as $question ): ?>

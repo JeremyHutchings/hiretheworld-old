@@ -575,6 +575,11 @@ $(function() {
     }, 0);
   });
 
+  // If any of the phone number fields are
+  // field in, make both of them the same
+  $('#payment-box-cc, #payment-box-paypal').on('change', 'input[name="phone"]', function(ev) {
+    $('input[name="phone"]').val( $(this).val() );
+  });
   // Save project and promo on blur
   $('#price-information').on('blur', '#promo-code', function(ev) {
     saveBrief();

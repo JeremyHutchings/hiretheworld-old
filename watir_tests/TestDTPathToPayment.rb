@@ -89,11 +89,11 @@ class TestDTPathToPayment < Test::Unit::TestCase
     $b.driver[:id => 'signup-link'].click
     register_new_user
     sleep 0.5 # Give ajax call time to start
-    wait_for_jquery
+    wait_for_spinner
 
     form_fill_first_page
     sleep 0.5 # Give ajax call time to start
-    wait_for_jquery
+    wait_for_spinner
 
     $b.driver[:id => 'edit-name'].click
     $b.text_field(:name, 'name').set('Wicked Logo Design for a Magical Company')
@@ -110,550 +110,129 @@ class TestDTPathToPayment < Test::Unit::TestCase
 
     form_fill_credit_card
     sleep 0.5 # Give ajax call time to start
-    wait_for_jquery
+    wait_for_spinner
 
     assert_contest_started
 
     browse_to_settings
     profile_asserts
   end
-  #   $b.link(:class, 'save').click
-  #   wait_for_jquery
-
-  #   assert_true $b.div(:id, 'fallr').visible?
-
-  #   browse_to_new_project
-
-  #   $b.div(:id, 'fallr').wait_until_present
-  #   wait_for_jquery
-  #   $b.link(:id, 'fallr-button-yes').click
-  #   $b.div(:id, 'fallr-overlay').wait_while_present
-
-  #   # These assertions make sure the stuff for the first page is still all there
-  #   first_page_asserts
-
-  #   # Lets go to the next page
-  #   $b.link(:id, 'from-create-brief').click
-  #   wait_for_jquery
-
-  #   $b.link(:id, 'features-standard').click
-  #   form_fill_second_page
-  #   sleep 0.1 # Give ajax call time to start
-  #   wait_for_jquery
-
-  #   browse_to_new_project
-
-  #   $b.div(:id, 'fallr').wait_until_present
-  #   $b.wait_until{ $b.execute_script('return $(\'#fallr-wrapper\').is(\':animated\')') == false }
-  #   sleep 0.5
-  #   $b.link(:id, 'fallr-button-yes').click
-  #   $b.div(:id, 'fallr-overlay').wait_while_present
-
-  #   #Are the options still checked?
-  #   second_page_asserts
-  # end
-
-  # def test_bad_inputs_first_page
-  #   browse_to_new_project
-
-  #   click_logo_design
-
-  #   # error displayed?
-  #   $b.link(:id, 'from-create-brief').click
-  #   assert_true $b.text_field(:id, 'organization_name').class_name.include? "notok"
-  #   assert_true $b.text_field(:id, '38').class_name.include? "notok"
-  #   assert_true $b.text_field(:id, '39').class_name.include? "notok"
-
-  #   # make sure we can still fill in the form after there's been an error
-  #   form_fill_first_page
-  #   first_page_asserts
-
-  #   # Try to exceed limits on the fields
-  #   form_fill_first_page 'long'
-  #   assert_false $b.text_field(:id, 'organization_name').class_name.include? "notok"
-  #   assert_false $b.text_field(:id, '38').class_name.include? "notok"
-  #   assert_false $b.text_field(:id, '39').class_name.include? "notok"
-  # end
-  # def test_bad_inputs_second_page
-  #   browse_to_new_project
 
-  #   click_logo_design
+  def test_start_website
+    browse_to_new_project
 
-  #   form_fill_first_page
-  #   first_page_asserts
-  #   # Go to the next page
-  #   $b.link(:id, 'from-create-brief').click
-  #   wait_for_jquery
+    click_website_design
+    #assert_equal 'You are creating a: Logo Design Contest', $driver[:id, 'design-type'].text
 
-  #   $b.link(:id, 'features-standard').click
+    $b.text_field(:name, 'organization_name').set('Magic/More Magic')
+    $b.driver[:id => 'signup-link'].click
+    register_new_user
+    sleep 0.5 # Give ajax call time to start
+    wait_for_spinner
 
-  #   # Ok now put some sane data in
-  #   form_fill_second_page
+    form_fill_first_page 'website'
+    sleep 0.5 # Give ajax call time to start
+    wait_for_spinner
 
-  #   form_fill_second_page 'below_minimum'
-  # end
+    $b.driver[:id => 'edit-name'].click
+    $b.text_field(:name, 'name').set('Wicked Web Page Design for a Magical Company')
+    $b.driver[:id => 'save-name'].click
 
-  # def test_bad_inputs_third_page
-  #   browse_to_new_project
+    $b.driver[:id => 'edit-privacy'].click
+    $b.driver[:id => 'standard-package'].click
+    sleep 1 #wait for animation
 
-  #   click_logo_design
+    $b.driver[:id => 'pay-with-cc'].click
+    sleep 1 #wait for animation
 
-  #   form_fill_first_page
-  #   first_page_asserts
+    assert_equal 'Han Solo', $b.text_field(:name, 'cardOwner').value
 
-  #   # Go to the next page
-  #   $b.link(:id, 'from-create-brief').click
-  #   wait_for_jquery
-  #   $b.link(:id, 'features-standard').click
-  #   wait_for_jquery
-  #   form_fill_second_page
-  #   second_page_asserts
+    form_fill_credit_card 'good autofill'
+    sleep 0.5 # Give ajax call time to start
+    wait_for_spinner
 
-  #   # and go to the third page
-  #   $b.link(:id, 'from-contest-details').click
-  #   wait_for_jquery
-  #   # Blank info
-  #   $b.link(:id, 'form-start-contest').click
-  #   assert_true $b.text_field(:name, 'cardOwner').class_name.include? "notok"
-  #   assert_true $b.text_field(:name, 'cardNumber').class_name.include? "notok"
-  #   assert_true $b.text_field(:name, 'CVDNumber').class_name.include? "notok"
-  #   assert_true $b.text_field(:name, 'area_code').class_name.include? "notok"
-  #   assert_true $b.text_field(:name, 'number').class_name.include? "notok"
-  #   assert_true $b.text_field(:name, 'email_address').class_name.include? "notok"
+    assert_contest_started 'website'
 
-  #   form_fill_third_page 'bad_name'
-  #   $b.link(:id, 'form-start-contest').click
+    browse_to_settings
+    profile_asserts 'Canada'
+  end
 
-  #   #assert_true $b.text_field(:name, 'name').class_name.include? "notok"
-  #   #assert_true $b.text_field(:name, 'public_description').class_name.include? "notok"
-  #   assert_true $b.text_field(:name, 'cardNumber').class_name.include? "notok"
-  #   assert_true $b.text_field(:name, 'CVDNumber').class_name.include? "notok"
-  #   assert_true $b.text_field(:name, 'area_code').class_name.include? "notok"
-  #   assert_true $b.text_field(:name, 'number').class_name.include? "notok"
-  #   assert_true $b.text_field(:name, 'promo_code').class_name.include? "notok"
-  #   assert_true $b.text_field(:name, 'email_address').class_name.include? "notok"
-  # end
+  def test_start_bookcover
+    browse_to_new_project
 
-  # def test_delayed_save
-  #   browse_to_new_project
+    click_bookcover_design
+    #assert_equal 'You are creating a: Logo Design Contest', $driver[:id, 'design-type'].text
 
-  #   click_logo_design
-  #   form_fill_first_page
-  #   sleep 5
-  #   $res = $dbh.query("SELECT * FROM dt_projects")
-  #   assert_equal 1, $res.num_rows, 'records expected in dt_projects table but was'
+    $b.text_field(:name, 'organization_name').set('Magic/More Magic')
+    $b.driver[:id => 'signup-link'].click
+    register_new_user
+    sleep 0.5 # Give ajax call time to start
+    wait_for_spinner
 
-  #   $res = $dbh.query("SELECT * FROM projects")
-  #   assert_equal 1, $res.num_rows, 'records expected in projects table but was'
+    form_fill_first_page 'bookcover'
+    sleep 0.5 # Give ajax call time to start
+    wait_for_spinner
 
-  #   $b.link(:id, 'from-create-brief').click
-  #   wait_for_jquery
+    $b.driver[:id => 'edit-name'].click
+    $b.text_field(:name, 'name').set('Wicked Book Cover Design for a Magical Company')
+    $b.driver[:id => 'save-name'].click
 
-  #   click_standard
-  #   wait_for_jquery
+    $b.driver[:id => 'edit-privacy'].click
+    $b.driver[:id => 'standard-package'].click
+    sleep 1 #wait for animation
 
-  #   form_fill_third_page
-  #   $b.link(:id, 'form-start-contest').click
-  #   wait_for_jquery
+    $b.driver[:id => 'pay-with-cc'].click
+    sleep 1 #wait for animation
 
-  #   assert $b.text.include? 'Congratulations'
+    assert_equal 'Han Solo', $b.text_field(:name, 'cardOwner').value
 
-  #   browse_to_settings
+    form_fill_credit_card 'good US'
+    sleep 0.5 # Give ajax call time to start
+    wait_for_spinner
 
-  #   profile_asserts
+    assert_contest_started 'bookcover'
 
-  #   # add asserts here to check final output
-  # end
+    browse_to_settings
+    profile_asserts 'US'
+  end
 
-  # def test_start_logo_mult_prize
-  #   browse_to_new_project
+  def test_start_bizcard_paypal
+    browse_to_new_project
 
-  #   click_logo_design
-  #   form_fill_first_page
+    click_bizcard_design
+    #assert_equal 'You are creating a: Logo Design Contest', $driver[:id, 'design-type'].text
 
-  #   $b.link(:id, 'from-create-brief').click
+    $b.text_field(:name, 'organization_name').set('Magic/More Magic')
+    $b.driver[:id => 'signup-link'].click
+    register_new_user
+    sleep 0.5 # Give ajax call time to start
+    wait_for_spinner
 
-  #   wait_for_jquery
+    form_fill_first_page 'bizcard'
+    sleep 0.5 # Give ajax call time to start
+    wait_for_spinner
 
-  #   click_add_additional
+    $b.driver[:id => 'edit-name'].click
+    $b.text_field(:name, 'name').set('Wicked Business Card Design for a Magical Company')
+    $b.driver[:id => 'save-name'].click
 
-  #   form_fill_mult_prize 'below_minimum'
-  #   $b.div(:class, 'reminder').wait_until_present
-  #   #did we get a warning?
-  #   assert_true $b.div(:class, 'reminder').visible?
+    $b.driver[:id => 'edit-privacy'].click
+    $b.driver[:id => 'standard-package'].click
+    sleep 1 #wait for animation
 
-  #   form_fill_mult_prize 'good'
+    $b.driver[:id => 'pay-with-paypal'].click
+    sleep 1 #wait for animation
 
-  #   # Make sure the warning is gone
-  #   assert_false $b.div(:class, 'reminder').exists?
+    form_fill_credit_card 'paypal'
+    sleep 0.5 # Give ajax call time to start
+    wait_for_spinner
 
-  #   $b.link(:id, 'from-contest-details').click
-  #   wait_for_jquery
+    assert_contest_started 'paypal'
 
-  #   form_fill_third_page
-  #   $b.link(:id, 'form-start-contest').click
-  #   wait_for_jquery
+    browse_to_settings
+    profile_asserts 'Canada'
+  end
 
-  #   assert $b.text.include? 'Congratulations'
-
-  #   browse_to_settings
-
-  #   profile_asserts
-
-  #   #more asserts?
-  # end
-
-  # def test_start_logo_default
-  #   browse_to_new_project
-
-  #   click_logo_design
-  #   form_fill_first_page
-
-  #   $b.link(:id, 'from-create-brief').click
-  #   wait_for_jquery
-
-  #   click_standard
-  #   wait_for_jquery
-
-  #   form_fill_third_page
-  #   $b.link(:id, 'form-start-contest').click
-  #   wait_for_jquery
-
-  #   assert $b.text.include? 'Congratulations'
-
-  #   browse_to_settings
-
-  #   profile_asserts
-
-  #   # add asserts here to check final output
-  # end
-
-  # def test_start_logo_autofill
-  #   browse_to_new_project
-
-  #   click_logo_design
-  #   form_fill_first_page
-
-  #   $b.link(:id, 'from-create-brief').click
-  #   wait_for_jquery
-
-  #   click_standard
-  #   wait_for_jquery
-
-  #   form_fill_third_page 'good autofill'
-  #   $b.link(:id, 'form-start-contest').click
-  #   wait_for_jquery
-
-  #   assert $b.text.include? 'Congratulations'
-
-  #   browse_to_settings
-
-  #   profile_asserts 'Canada'
-
-  #   # add asserts here to check final output
-  # end
-
-  # def test_change_project_types
-  #   browse_to_new_project
-
-  #   click_logo_design
-  #   form_fill_first_page
-  #   $b.link(:class, 'save').click
-  #   wait_for_jquery
-
-  #   # Go back to the first page, this time pick packaging design
-  #   browse_to_new_project
-
-  #   $b.div(:id, 'fallr').wait_until_present
-  #   $b.wait_until{ $b.execute_script('return $(\'#fallr-wrapper\').is(\':animated\')') == false }
-  #   sleep 0.5
-  #   $b.link(:id, 'fallr-button-no').click
-  #   $b.div(:id, 'fallr-overlay').wait_while_present
-
-  #   click_print_design
-  #   form_fill_first_page 'print'
-  #   $b.link(:class, 'save').click
-  #   wait_for_jquery
-
-  #   $b.div(:id, 'fallr').wait_until_present
-  #   $b.wait_until{ $b.execute_script('return $(\'#fallr-wrapper\').is(\':animated\')') == false }
-  #   sleep 0.5
-  #   $b.link(:id, 'fallr-button-button1').click
-  #   $b.div(:id, 'fallr-overlay').wait_while_present
-
-  #   $b.link(:id, 'from-create-brief').click
-  #   wait_for_jquery
-  #   $b.link(:id, 'features-standard').click
-  #   assert_equal '450', $b.execute_script("return $('#prize_1').find('input').val()")
-
-  #   # Now make sure that when you go back to the same page
-  #   # and click on the same project type, the prize doesn't
-  #   # get reset
-
-  #   browse_to_new_project
-
-  #   $b.div(:id, 'fallr').wait_until_present
-  #   $b.wait_until{ $b.execute_script('return $(\'#fallr-wrapper\').is(\':animated\')') == false }
-  #   sleep 0.5
-  #   $b.link(:id, 'fallr-button-yes').click
-  #   $b.div(:id, 'fallr-overlay').wait_while_present
-
-  #   # Go to the next page
-  #   $b.link(:id, 'features-standard').click
-  #   form_fill_second_page
-  #   second_page_asserts
-  #   wait_for_jquery
-
-  #   browse_to_new_project
-
-  #   $b.div(:id, 'fallr').wait_until_present
-  #   $b.wait_until{ $b.execute_script('return $(\'#fallr-wrapper\').is(\':animated\')') == false }
-  #   sleep 0.5
-  #   $b.link(:id, 'fallr-button-yes').click
-  #   $b.div(:id, 'fallr-overlay').wait_while_present
-
-  #   assert_equal '800', $b.execute_script("return $('#prize_1').find('input').val()")
-
-  # end
-
-  # def test_user_reg
-
-  #   browse_to_new_project
-  #   click_logo_design
-  #   form_fill_first_page
-  #   $b.text_field(:name, 'email_address').set('han_solo@mailinator.com')
-  #   $b.link(:id, 'from-create-brief').click
-  #   wait_for_jquery
-
-  #   click_standard
-  #   wait_for_jquery
-
-  #   assert_false $b.text_field(:name, 'email_address').exists?
-
-  # end
-
-  # def test_early_reg_default_logo
-  #   browse_to_new_project
-
-  #   click_logo_design
-  #   form_fill_first_page
-
-  #   $b.text_field(:name, 'email_address').set('han_solo@mailinator.com')
-
-  #   $b.link(:id, 'from-create-brief').click
-  #   wait_for_jquery
-
-  #   click_standard
-  #   wait_for_jquery
-
-  #   form_fill_third_page 'good Canada'
-  #   wait_for_jquery
-
-  #   $b.link(:id, 'ok-promo').click
-  #   wait_for_jquery
-
-  #   $b.link(:id, 'form-start-contest').click
-  #   wait_for_jquery
-
-  #   assert $b.text.include? 'Congratulations'
-
-  #   browse_to_settings
-
-  #   profile_asserts 'Canada'
-  # end
-
-  # def test_early_reg_bad_input
-
-  #   browse_to_new_project
-  #   click_logo_design
-  #   form_fill_first_page
-
-  #   $b.text_field(:name, 'email_address').set('wtf@somedomainthatdoesntexist.com')
-  #   $b.div(:id, 'copyright').click
-  #   $b.wait_until{ $b.text_field(:name, 'email_address').class_name.include? "notok" }
-  #   assert_true $b.text_field(:name, 'email_address').class_name.include? "notok"
-
-  #   $b.text_field(:name, 'email_address').set('wtf')
-  #   $b.div(:id, 'copyright').click
-  #   $b.wait_until{ $b.text_field(:name, 'email_address').class_name.include? "notok" }
-  #   assert_true $b.text_field(:name, 'email_address').class_name.include? "notok"
-
-  #   $b.text_field(:name, 'email_address').set('han_solo@mailinator.com')
-  #   $b.wait_until{ ($b.text_field(:name, 'email_address').class_name.include? "notok") == false }
-  #   assert_false $b.text_field(:name, 'email_address').class_name.include? "notok"
-
-  # end
-
-  # def test_bad_email_address_last_step
-  #   browse_to_new_project
-
-  #   click_logo_design
-  #   form_fill_first_page
-
-  #   $b.link(:id, 'from-create-brief').click
-  #   wait_for_jquery
-
-  #   click_standard
-  #   wait_for_jquery
-
-  #   form_fill_third_page 'good US'
-  #   $b.text_field(:name, 'email_address').set('wtf@somedomainthatdoesntexist.com')
-  #   $b.link(:id, 'form-start-contest').click
-  #   wait_for_jquery
-  #   assert_true $b.text_field(:name, 'email_address').class_name.include? "notok"
-
-  #   $b.text_field(:name, 'email_address').set('wtf')
-  #   $b.link(:id, 'form-start-contest').click
-  #   wait_for_jquery
-  #   assert_true $b.text_field(:name, 'email_address').class_name.include? "notok"
-
-  #   $b.text_field(:name, 'email_address').set('han_solo@mailinator.com')
-  #   $b.link(:id, 'form-start-contest').click
-  #   wait_for_jquery
-
-  #   assert $b.text.include? 'Congratulations'
-  #   browse_to_settings
-
-  #   profile_asserts 'US'
-
-  # end
-
-  # def test_logo_paypal
-  #   browse_to_new_project
-
-  #   click_logo_design
-  #   form_fill_first_page
-
-  #   $b.link(:id, 'from-create-brief').click
-  #   wait_for_jquery
-
-  #   click_budget
-  #   wait_for_jquery
-
-  #   $b.radio(:id, 'pay-with-paypal').set
-  #   form_fill_third_page 'paypal'
-  #   $b.link(:id, 'form-start-contest').click
-
-  #   wait_for_jquery
-  #   $b.wait_until {$b.text.include? "PayPal"} # Hack wait for the Paypal page to load
-  #   assert_true $b.text.include? "PayPal"
-  # end
-
-  # def test_logo_paypal_autofill
-  #   browse_to_new_project
-
-  #   click_logo_design
-  #   form_fill_first_page
-
-  #   $b.link(:id, 'from-create-brief').click
-  #   wait_for_jquery
-
-  #   click_budget
-  #   wait_for_jquery
-
-  #   $b.radio(:id, 'pay-with-paypal').set
-  #   form_fill_third_page 'paypal autofill'
-  #   $b.link(:id, 'form-start-contest').click
-
-  #   wait_for_jquery
-  #   $b.wait_until {$b.text.include? "PayPal"} # Hack wait for the Paypal page to load
-  #   assert_true $b.text.include? "PayPal"
-  # end
-
-  # def test_register_mid_way
-  #   browse_to_new_project
-  #   click_logo_design
-  #   form_fill_first_page
-  #   $b.link(:class, 'save').click
-  #   wait_for_jquery
-
-  #   browse_to_register
-  #   register_form_fill_hansolo
-  #   wait_for_jquery
-  #   assert_true $b.link(:xpath, "//div[@id='dashboard']/div[2]/div[2]/div[2]/table/tbody/tr/td[1]/a").text.include? "Logo"
-
-  #   browse_to_new_project
-  #   $b.div(:id, 'fallr').wait_until_present
-  #   $b.wait_until{ $b.execute_script('return $(\'#fallr-wrapper\').is(\':animated\')') == false }
-  #   sleep 0.5
-  #   $b.link(:id, 'fallr-button-yes').click
-  #   $b.div(:id, 'fallr-overlay').wait_while_present
-
-  #   # These assertions make sure the stuff for the first page is still all there
-  #   first_page_asserts
-  # end
-
-  # def test_login_mid_way
-
-  #   browse_to_register
-  #   register_form_fill_hansolo
-  #   assert_equal 'hansolo', $b.div(:id, "header").link(:class, 'user').text
-  #   browse_to_logout
-
-  #   browse_to_new_project
-  #   click_logo_design
-  #   form_fill_first_page
-  #   $b.link(:id, 'from-create-brief').click
-  #   wait_for_jquery
-
-  #   browse_to_login
-  #   login_form_fill_hansolo
-
-  #   assert_true $b.link(:xpath, "//div[@id='dashboard']/div[2]/div[2]/div[2]/table/tbody/tr/td[1]/a").text.include? "Logo"
-  #   browse_to_new_project
-
-  #   $b.div(:id, 'fallr').wait_until_present
-  #   $b.wait_until{ $b.execute_script('return $(\'#fallr-wrapper\').is(\':animated\')') == false }
-  #   sleep 0.5
-  #   $b.link(:id, 'fallr-button-yes').click
-  #   $b.div(:id, 'fallr-overlay').wait_while_present
-  #   $b.link(:id, 'tab2').click
-  #   # These assertions make sure the stuff for the first page is still all there
-  #   first_page_asserts
-
-  # end
-
-  # def test_all_styles
-  #   browse_to_new_project
-  #   click_logo_design
-
-  #   form_fill_first_page 'good all-styles'
-  #   first_page_asserts 'all-styles'
-
-  #   browse_to_new_project
-  #   $b.div(:id, 'fallr').wait_until_present
-  #   $b.wait_until{ $b.execute_script('return $(\'#fallr-wrapper\').is(\':animated\')') == false }
-  #   sleep 0.5
-  #   $b.link(:id, 'fallr-button-yes').click
-  #   $b.div(:id, 'fallr-overlay').wait_while_present
-  #   $b.link(:id, 'tab2').click
-
-  #   assert_true $b.radio(:id, 'no-pref').set?
-  # end
-
-  # def first_page_asserts type = 'regular'
-  #   assert_equal 'Magic/More Magic', $b.text_field(:name, 'organization_name').value
-  #   assert_equal 'As mentioned above, we make magic and more magic.', $b.text_field(:name, 'question_38').value
-  #   assert_equal 'People who like magic and more magic, as opposed to less magic.', $b.text_field(:name,'question_39').value
-  #   assert_equal 'Im putting shit into question 41', $b.text_field(:name,'question_41').value
-
-  #   assert_true multiselect_selected 'industries', 'Beer'
-  #   assert_true multiselect_selected 'industries', 'Baby Care'
-  #   assert_true multiselect_selected 'industries', 'Magic'
-
-  #   if !type.include? 'all-styles'
-  #     assert_true $b.checkbox(:id,'style_id_4').checked?
-  #   end
-  # end
-
-  # def second_page_asserts
-  #   assert_equal '800', $b.execute_script("return $('#prize_1').find('input').val()")
-  #   assert_equal '375', $b.execute_script("return $('#prize_2').find('input').val()")
-  #   assert_true $b.execute_script("return $('input[id=\"nda\"]').prop('checked') == true")
-  #   assert_true $b.execute_script("return $('input[id=\"see\"]').prop('checked') == true")
-  #   assert_true $b.execute_script("return $('input[id=\"ps\"]').prop('checked') == true")
-  #   assert_true $b.execute_script("return $('input[id=\"ptd\"]').prop('checked') == true")
-  # end
 
   def profile_asserts type = 'regular'
     assert_equal 'Han', $b.text_field(:name,'first_name').value
@@ -673,21 +252,67 @@ class TestDTPathToPayment < Test::Unit::TestCase
     end
   end
 
-  def assert_contest_started
-    $b.driver[:id => 'brief-button'].click
-    assert $b.text.include? 'Congratulations on starting a new contest! Be sure to check out some of our best practices!'
-    assert $b.text.include? 'Wicked Logo Design for a Magical Company'
-    assert $b.text.include? 'As mentioned above, we make magic and more magic.'
-    assert $b.text.include? 'People who like magic and more magic, as opposed to less magic.'
-    assert $b.text.include? 'Baby Care'
-    assert $b.text.include? 'Beer'
-    assert $b.text.include? 'Magic'
-    assert $b.text.include? 'Customers need to be happy no?'
-    assert $b.text.include? 'http://google.com and http://youtube.com'
-    assert $b.text.include? 'We must have something nice!'
-    assert $b.text.include? 'Some more guidelines for our designers'
-    assert $b.text.include? 'Magic is real!'
-
+  def assert_contest_started type = 'logo'
+    if type.include? 'logo'
+        $b.driver[:id => 'brief-button'].click
+        assert $b.text.include? 'Congratulations on starting a new contest! Be sure to check out some of our best practices!'
+        assert $b.text.include? 'Wicked Logo Design for a Magical Company'
+        assert $b.text.include? 'As mentioned above, we make magic and more magic.'
+        assert $b.text.include? 'People who like magic and more magic, as opposed to less magic.'
+        assert $b.text.include? 'Baby Care'
+        assert $b.text.include? 'Beer'
+        assert $b.text.include? 'Magic'
+        assert $b.text.include? 'Customers need to be happy no?'
+        assert $b.text.include? 'http://google.com and http://youtube.com'
+        assert $b.text.include? 'We must have something nice!'
+        assert $b.text.include? 'Some more guidelines for our designers'
+        assert $b.text.include? 'Magic is real!'
+    elsif type.include? 'website'
+        $b.driver[:id => 'brief-button'].click
+        assert $b.text.include? 'Congratulations on starting a new contest! Be sure to check out some of our best practices!'
+        assert $b.text.include? 'Wicked Web Page Design for a Magical Company'
+        assert $b.text.include? 'As mentioned above, we make magic and more magic.'
+        assert $b.text.include? 'People who like magic and more magic, as opposed to less magic.'
+        assert $b.text.include? 'Baby Care'
+        assert $b.text.include? 'Beer'
+        assert $b.text.include? 'Magic'
+        assert $b.text.include? '2 uncoded web pages'
+        assert $b.text.include? 'Customers need to be happy no?'
+        assert $b.text.include? 'http://google.com and http://youtube.com'
+        assert $b.text.include? 'We must have something nice!'
+        assert $b.text.include? 'Some more guidelines for our designers'
+    elsif type.include? 'bookcover'
+        $b.driver[:id => 'brief-button'].click
+        assert $b.text.include? 'Congratulations on starting a new contest! Be sure to check out some of our best practices!'
+        assert $b.text.include? 'Wicked Book Cover Design for a Magical Company'
+        assert $b.text.include? 'As mentioned above, we make magic and more magic.'
+        assert $b.text.include? 'People who like magic and more magic, as opposed to less magic.'
+        assert $b.text.include? 'Baby Care'
+        assert $b.text.include? 'Beer'
+        assert $b.text.include? 'Magic'
+        assert $b.text.include? 'Customers need to be happy no?'
+        assert $b.text.include? '50" X 45" X 3"'
+        assert $b.text.include? 'http://google.com and http://youtube.com'
+        assert $b.text.include? 'We must have something nice!'
+        assert $b.text.include? 'Some more guidelines for our designers'
+    elsif type.include? 'bizcard'
+        $b.driver[:id => 'brief-button'].click
+        assert $b.text.include? 'Congratulations on starting a new contest! Be sure to check out some of our best practices!'
+        assert $b.text.include? 'Wicked Business Card Design for a Magical Company'
+        assert $b.text.include? 'As mentioned above, we make magic and more magic.'
+        assert $b.text.include? 'People who like magic and more magic, as opposed to less magic.'
+        assert $b.text.include? 'Baby Care'
+        assert $b.text.include? 'Beer'
+        assert $b.text.include? 'Magic'
+        assert $b.text.include? 'Customers need to be happy no?'
+        assert $b.text.include? '50" X 45" X 3"'
+        assert $b.text.include? 'My first and last name'
+        assert $b.text.include? 'http://google.com and http://youtube.com'
+        assert $b.text.include? 'We must have something nice!'
+        assert $b.text.include? 'Some more guidelines for our designers'
+    elsif type.include? 'paypal'
+        assert $b.text.include? 'Please login to use the PayPal Sandbox features.'
+    end
   end
 
 end
