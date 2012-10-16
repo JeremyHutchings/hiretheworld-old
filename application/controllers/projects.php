@@ -28,6 +28,56 @@ class Projects extends CI_Controller
     $this->newBrowse();
   }
 
+  /**
+   * browse contests only - completely rewritten
+   *
+   * Newer than newBrowse.
+   *
+   * $category is either null or an element in table dt_project_types,
+   * field type_url.  Note that this is a foreign key to the
+   * project_subcategory_id field in the projects table.
+   *
+   * If $page_number is given, return an ajax array, else render a
+   * normal html view.
+   *
+   * @param string
+   * @param integer
+   */
+  public function browseContests($category = null, $page_number = null)
+  {
+    $per_page = 15;
+
+    $this->load->model('projecttype', 'projectType', true);
+
+    $this->projectType->read(array('type_url' => $category));
+    if (!$this->projectType->exists())
+    {
+      $category = null;
+    }
+
+    $page_number = (int)$page_number;
+    $page_number = ($page_number <= 0) ? 1 : $page_number;
+
+    $data['view'] = 'projects/browse-contests';
+    $data['assets'] = get_assets('projects/browseContests');
+    $data['page_title'] ='Browse Contests';
+    $data['page_description'] = 'Browse Contests';
+
+    $data['categories'] = prepare_for_dropdown(ProjectType::contestTypes(), 'name', 'id', 'All Categories', -1);
+
+    // load projects from database
+    $this->db->where('project_type', SystemProject::$_PROJECT_MODEL['designtourney']);
+    $this->db->limit($per_page, ($page_number - 1) * $per_page);
+    $this->db->get('projects');
+
+    $this->load->view('includes/main', $data);
+  }
+
+  /**
+   * new browse based on original browse
+   *
+   * Supports project filter.
+   */
   public function newBrowse($filter_name = 'ALL', $page_number = 1)
   {
     $this->load->model(array('rating', 'category', 'skill', 'projectfilter', 'ad', 'job'));
