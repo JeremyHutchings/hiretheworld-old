@@ -15,7 +15,7 @@
             <div class="row">
               <div class="span12">
                 <?= form_dropdown('categories', $categories_url, $category, 'class="categories" id="categories"') ?>
-                <?= form_input('search', '', 'class="span6 search" id="search" placeholder="Search"') ?>
+                <?= form_input('search', $search, 'class="span6 search" id="search" placeholder="Search"') ?>
               </div>
             </div>
 

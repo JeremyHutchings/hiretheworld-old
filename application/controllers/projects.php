@@ -86,6 +86,9 @@ class Projects extends CI_Controller
     $data['categories'] = prepare_for_dropdown(ProjectType::contestTypes(), 'name', 'id', 'All Categories', -1);
     $data['categories_url'] = prepare_for_dropdown(ProjectType::contestTypes(), 'name', 'type_url', 'All Categories', 'all');
 
+    // search term
+    $data['search'] = ($search == '*') ? '' : $search;
+
     // common project model we'll be loading everything into
     $data['systemProject'] = $this->systemProject;
 
@@ -96,25 +99,41 @@ class Projects extends CI_Controller
     }
     $data['dt_user'] = $this->dt_user;
 
-    // load projects from database
-    $this->db->where('project_type', SystemProject::$_PROJECT_MODEL['designtourney'])->where('project_job_id >', 0)->where('project_date IS NOT NULL', null, true);
-    if ($this->projectType->exists())
-    {
-      $this->db->where('project_subcategory_id', $this->projectType->id);
-    }
-
-    $this->db->limit($per_page, ($page_number - 1) * $per_page);
-    $this->db->order_by('project_date', 'DESC');
-    $data['projects'] = $this->db->get('projects')->result();
-
     // count all results
     $this->db->where('project_type', SystemProject::$_PROJECT_MODEL['designtourney'])->where('project_job_id >', 0)->where('project_date IS NOT NULL', null, true);
     if ($this->projectType->exists())
     {
       $this->db->where('project_subcategory_id', $this->projectType->id);
     }
+    if ($search != '*')
+    {
+      $this->db->like('project_name', $search);
+    }
+    if (!$this->auth_user->exists())
+    {
+      $this->db->where('project_auth_required', 0);
+    }
 
     $data['resultCount'] = $this->db->count_all_results('projects');
+
+    // load projects from database
+    $this->db->where('project_type', SystemProject::$_PROJECT_MODEL['designtourney'])->where('project_job_id >', 0)->where('project_date IS NOT NULL', null, true);
+    if ($this->projectType->exists())
+    {
+      $this->db->where('project_subcategory_id', $this->projectType->id);
+    }
+    if ($search != '*')
+    {
+      $this->db->like('project_name', $search);
+    }
+    if (!$this->auth_user->exists())
+    {
+      $this->db->where('project_auth_required', 0);
+    }
+
+    $this->db->limit($per_page, ($page_number - 1) * $per_page);
+    $this->db->order_by('project_date', 'DESC');
+    $data['projects'] = $this->db->get('projects')->result();
 
     // paginator
     $this->load->library('pagination');
