@@ -33,8 +33,6 @@
           </a>
         </li>
      </ul>
-
-      <a class="action-tab right" href="<?= site_url('start-a-design-project') ?>" title="Start a Project">Start a Project</a>
     </div>
 
     <? // LIST CONTENT ?>

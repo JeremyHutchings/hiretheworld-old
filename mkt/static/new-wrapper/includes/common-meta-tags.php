@@ -28,7 +28,7 @@
 
     <meta http-equiv="imagetoolbar" content="no" />
 
-    <meta property="og:image" content="/application/images/og_logo_2.png" />
+    <meta property="og:image" content="<?= site_url('application/images/og_logo_2.png') ?>" />
     <meta property="og:title" content="<?= $page_title ?>" />
     <meta property="og:type" content="website"/>
     <meta property="og:url" content="<?= 'http://'.$_SERVER['HTTP_HOST'].$_SERVER['REQUEST_URI']; ?>"/>
@@ -38,10 +38,10 @@
     <meta property="fb:admins" content="<?= $fb_admin_id ?>" />
 
     <link rel="shortcut icon" href="/application/images/favicon.ico" type="image/x-icon" />
-    <link rel="canonical" href="<?= site_url(parse_url($_SERVER['REQUEST_URI'],PHP_URL_PATH)) ?>" />    
+    <link rel="canonical" href="<?= site_url(parse_url($_SERVER['REQUEST_URI'],PHP_URL_PATH)) ?>" />
     <script type="text/javascript" src="//ajax.googleapis.com/ajax/libs/jquery/1.7.2/jquery.min.js"></script>
 
-    
+
     <? if(isset($user_data) && $user_data->logged_in): ?>
         <link rel="stylesheet" type="text/css" href="/application/css/header-footer/list.css?vers=<?= $version ?>" media="all" />
         <link rel="stylesheet" type="text/css" href="/application/css/header-footer/icon.css?vers=<?= $version ?>" media="all" />
