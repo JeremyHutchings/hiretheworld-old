@@ -113,10 +113,10 @@
                     <div class="span1">
                       <div class="element-block">
                         <? if ($systemProject->project_display): ?>
-                          <img src="<?= site_url('application/images/icon/browse-icons-star.png') ?>">
+                          <img src="<?= site_url('application/images/icon/browse-icons-star.png') ?>" title="Featured Contest">
                         <? endif ?>
                         <? if ($systemProject->project_auth_required): ?>
-                          <img src="<?= site_url('application/images/icon/browse-icons-lock.png') ?>">
+                          <img src="<?= site_url('application/images/icon/browse-icons-lock.png') ?>" title="You must be logged in to view this contest">
                         <? endif ?>
                         <? if ($project->has('ps')): ?>
                           <img src="<?= site_url('application/images/icon/browse-icons-blind.png') ?>" title="Blind Contest<br>Designs hidden during contest">
