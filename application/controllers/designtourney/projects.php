@@ -2984,7 +2984,7 @@ class Projects extends CI_Controller {
     else
       $this->paypal_lib->add_field('business', 'arash@designtourney.com');
 
-    $this->paypal_lib->add_field('return', createProjectURL($this->project));
+    $this->paypal_lib->add_field('return', site_url('designtourney/projects/add-ons/'.$this->project->id));
     $this->paypal_lib->add_field('cancel_return', HTW);
 
     if( $type == 'initial' )
