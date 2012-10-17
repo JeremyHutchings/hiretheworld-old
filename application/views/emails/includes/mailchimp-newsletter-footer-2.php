@@ -4,8 +4,9 @@
               <tr>
                 <td>
                   <table>
-                    <tr><td><img src="/mkt/images/emails/newsletter-common/mouse-icon.png" alt=""></td><td style="text-align: left;"><a href="https://www.hiretheworld.com/designtourney/projects/new/?pti=1&step=2&c=<?=$campaignCode?>" style="color: #00AEEF; font-size: 14px;">Logo Design</a></td></tr>
-                    <tr><td><img src="/mkt/images/emails/newsletter-common/mouse-icon.png" alt=""></td><td style="text-align: left;"><a href="https://www.hiretheworld.com/designtourney/projects/new/?pti=15&step=2&c=<?=$campaignCode?>" style="color: #00AEEF; font-size: 14px;">Book Cover Design</a></td></tr>
+                    <tr><td><img src="/mkt/images/emails/newsletter-common/mouse-icon.png" alt=""></td><td style="text-align: left;"><a href="https://www.hiretheworld.com/designtourney/projects/new/?pti=1&step=2&c=<?=$campaignCode?>&coupon=<?=$coupon_code?>" style="color: #00AEEF; font-size: 14px;">Logo Design</a></td></tr>
+                    <tr><td><img src="/mkt/images/emails/newsletter-common/mouse-icon.png" alt=""></td><td style="text-align: left;"><a href="https://www.hiretheworld.com/designtourney/projects/new/?pti=15&step=2&c=<?=$campaignCode?>&coupon=<?=$coupon_code?>" style="color: #00AEEF; font-size: 14px;">Book Cover Design</a></td></tr>
+                    <tr><td><img src="/mkt/images/emails/newsletter-common/mouse-icon.png" alt=""></td><td style="text-align: left;"><a href="https://www.hiretheworld.com/designtourney/projects/new/?pti=34&step=2&c=<?=$campaignCode?>&coupon=<?=$coupon_code?>" style="color: #00AEEF; font-size: 14px;">Clothing Design</a></td></tr>
                   </table>
                 </td>
                 <td>
@@ -17,7 +18,7 @@
               </tr>
             </table>
           </div>
-          <div style="background-color: #898989; padding: 10px 3px 10px 3px; font-family: Arial, sans-serif;">
+          <div style="background-color: #898989; padding: 10px 3px 10px 3px; font-family: Arial, sans-serif; border-radius: 0px 0px 4px 4px;">
             <table style="background-color: #898989; width: 100%;">
                 <tr>
                   <td style="padding: 5px; width: 150px;">

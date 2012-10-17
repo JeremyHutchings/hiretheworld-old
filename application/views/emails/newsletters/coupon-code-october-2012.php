@@ -12,7 +12,7 @@
                             <tbody>
                                 <tr>
                                     <td>
-                                        <a href="https://www.hiretheworld.com/designtourney/projects/new/?coupon=October" target="_blank" style="text-decoration: none;">
+                                        <a href="https://www.hiretheworld.com/designtourney/projects/new/?coupon=<?=$coupon_code?>" target="_blank" style="text-decoration: none;">
                                           <img src="/mkt/images/emails/newsletter-october-2012/Email-5_blackboard_03.jpg
 " width="599px" height="433px" border="0" alt="">
                                         </a><br />
@@ -35,21 +35,17 @@
 
                                                                         <p>Your friends can also take advantage of this promotion by using the promo code 'October' - so make sure to pass along the savings by forwarding this email to any friends who might need design work.</p>
 
-                                                                        <p>Get 40% Off!</p>
-
-                                                                        Start your Design Project now
-                                                                        <br />
+                                                                        <p><a href="https://www.hiretheworld.com/designtourney/projects/new/?coupon=<?=$coupon_code?>" style="color: #00AEEF;">Get 40% Off - Start your Design Project now!</a></p>
                                                                         <br />
                                                                     </td>
                                                                 </tr>
                                                                 <tr>
-                                                                  <td style="background: #2E93E9; color: #fff; padding: 0.5em 0; font-weight : bold;">
+                                                                  <td style="background: #2E93E9; color: #fff; padding: 0.5em 0; font-weight: bold;">
                                                                     Get 40% Off on Our Top 10 Best Selling Design Services
                                                                   </td>
                                                                 </tr>
                                                             </tbody>
                                                         </table>
-                                                        <br>
                                                     </td>
                                                 </tr>
                                             </tbody>

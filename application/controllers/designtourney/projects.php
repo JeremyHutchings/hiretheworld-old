@@ -2628,7 +2628,7 @@ class Projects extends CI_Controller {
     $this->load->view('includes/main', $data);
   }
 
-  public function sendNewsletter($target='freelancer', $type = 'email', $emailName = '', $campaignCode = '')
+  public function sendNewsletter($target='freelancer', $type = 'email', $emailName = '', $campaignCode = '', $coupon_code = '')
   {
     if( ENVIRONMENT == 'production' )
     {
@@ -2666,6 +2666,7 @@ class Projects extends CI_Controller {
         $campaignCode = $target.'_newsletter_'.date('Y_m_d');
       }
       $data['campaignCode'] = $campaignCode;
+      $data['coupon_code'] = $coupon_code;
 
       if ($emailName != '' && $emailName != 'NULL') {
         $data['user']->email_address = $emailName.'@hiretheworld.com';
