@@ -42,7 +42,7 @@ $(function(){
       dataType: 'json',
       beforeSubmit: function()
       {
-        $('#ajax-loader').modal({close: false ,containerCss: { maxHeight: 50, maxWidth: 50}});
+        $('#ajax-loader').modal({close: false, containerCss: { maxHeight: 50, maxWidth: 50}});
         if( !$('#project-info').valid() )
           $.modal.close();
         return $('#project-info').valid();

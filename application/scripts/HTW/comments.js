@@ -534,7 +534,7 @@ $(function()
       if( AJAXInProgress ) return;
       AJAXInProgress = true;
 
-      $('#ajax-loader').modal({close: false ,containerCss: { maxHeight: 50, maxWidth: 50}});
+      $('#ajax-loader').modal({close: false, containerCss: { maxHeight: 50, maxWidth: 50}});
 
       // inject template into textarea so that the template will get
       // sent too
@@ -562,7 +562,7 @@ $(function()
           if (forceCommentAjaxReload || (!connected))
           {
             // small delay to let XMPPSendCommentNotification finish
-            $('#ajax-loader').modal({close: false ,containerCss: { maxHeight: 50, maxWidth: 50}});
+            $('#ajax-loader').modal({close: false, containerCss: { maxHeight: 50, maxWidth: 50}});
             setTimeout(function() {
               window.location.reload();
             }, 100);
@@ -595,7 +595,7 @@ $(function()
 
       // The AJAX loader will be closed by receiveMessageHandler after
       // we get a confirmation from the xmpp server
-      $('#ajax-loader').modal({close: false ,containerCss: { maxHeight: 50, maxWidth: 50}});
+      $('#ajax-loader').modal({close: false, containerCss: { maxHeight: 50, maxWidth: 50}});
       $(form.find('input[name="attachment[]"]')).each(function(index, element)
       {
         if($(element).val() != "")

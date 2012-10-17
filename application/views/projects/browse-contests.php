@@ -4,8 +4,10 @@
    *
    * $sort_field is the current sort field to create a sort url for.
    * The returned object has the following field:
+   * - field: copy of $sort_field
    * - class: css class name
    * - url: created by site_url with the new sort state.
+   * - direction: new direction to sort on
    *
    * @param string
    * @return object
@@ -26,8 +28,10 @@
     }
 
     return (object)array(
+      'field' => $sort_field,
       'class' => $sort_class,
       'url' => site_url("projects/browseContests/{$category}/{$url_search}/{$sort_field}/{$new_direction}"),
+      'direction' => $new_direction,
     );
   };
 ?>
@@ -67,15 +71,15 @@
                   </div>
                   <div class="span2">
                     <? $sort_ctl = $create_sort_control('time'); ?>
-                    <a class="<?= $sort_ctl->class ?>" href="<?= $sort_ctl->url ?>">Time Left</a>
+                    <a class="<?= $sort_ctl->class ?> browse-sort" sort_field="<?= $sort_ctl->field ?>" sort_direction="<?= $sort_ctl->direction ?>" href="<?= $sort_ctl->url ?>">Time Left</a>
                   </div>
                   <div class="span1-5">
                     <? $sort_ctl = $create_sort_control('entries'); ?>
-                    <a class="<?= $sort_ctl->class ?>" href="<?= $sort_ctl->url ?>">Entries</a>
+                    <a class="<?= $sort_ctl->class ?> browse-sort" sort_field="<?= $sort_ctl->field ?>" sort_direction="<?= $sort_ctl->direction ?>" href="<?= $sort_ctl->url ?>">Entries</a>
                   </div>
                   <div class="span1-5">
                     <? $sort_ctl = $create_sort_control('prize'); ?>
-                    <a class="<?= $sort_ctl->class ?>" href="<?= $sort_ctl->url ?>">Prize</a>
+                    <a class="<?= $sort_ctl->class ?> browse-sort" sort_field="<?= $sort_ctl->field ?>" sort_direction="<?= $sort_ctl->direction ?>" href="<?= $sort_ctl->url ?>">Prize</a>
                   </div>
                 </div>
               </div>

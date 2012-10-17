@@ -19,6 +19,8 @@ function activate_browse_tips()
 
 function change_browse_parameters()
 {
+  $('#ajax-loader').modal({backdrop: 'static', keyboard: false, close: false, containerCss: { maxHeight: 50, maxWidth: 50 }});
+
   var baseUrl = $('#base_url').val();
 
   var search_term = $.trim($('#search').val());
@@ -49,4 +51,13 @@ $(function() {
 
   });
 
+  $('.browse-sort').click(function(ev)
+  {
+    ev.preventDefault();
+
+    $('input[name="sort"]').val($(this).attr('sort_field'));
+    $('input[name="direction"]').val($(this).attr('sort_direction'));
+
+    change_browse_parameters();
+  });
 });
