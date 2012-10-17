@@ -43,9 +43,11 @@ module PathToHiredFormHelper
     end
 
     if type.include? 'free' or type.include? 'different_billing'
-      $b.wait_until { $b.text_field(:name, 'first_name').visible? }
-      fill_input $b.text_field(:name, 'first_name'), 'Han'
-      fill_input $b.text_field(:name, 'last_name'), 'Solo'
+      $b.wait_until { $b.text_field(:name, 'registration_country_code').visible? }
+      if $b.text_field(:name, 'first_name').exists?
+        fill_input $b.text_field(:name, 'first_name'), 'Han'
+        fill_input $b.text_field(:name, 'last_name'), 'Solo'\
+      end
 
       fill_input $b.text_field(:name, 'registration_area_code'), '778'
       fill_input $b.text_field(:name, 'registration_local_number'), '1234567'
@@ -110,7 +112,7 @@ module PathToHiredFormHelper
           $b.select_list(:name, 'provinceCode').select 'California'
         end
       else
-        countryCode.select 'Jamaica'
+        countryCode.select 'Iceland'
         if type.include? 'free' or type.include? 'different_billing'
           wait_for_jquery
           $b.wait_until { $b.text_field(:name, 'registration_state').exists? }

@@ -147,7 +147,7 @@ module PathToPaymentFormHelper
           $b.select_list(:id, 'provinceCode-select-cc').select 'California'
         else
           #click countryCode
-          countryCode.select 'Jamaica'
+          countryCode.select 'Iceland'
           $b.wait_until { $b.text_field(:name, 'provinceCode-input').visible? }
           $b.text_field(:name, 'provinceCode-input').set('Bermudian State')
         end

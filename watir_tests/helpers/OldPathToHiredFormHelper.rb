@@ -130,7 +130,7 @@ module OldPathToHiredFormHelper
         province.select 'California'
         wait_for_jquery
       else
-        countryCode.select 'Jamaica'
+        countryCode.select 'Iceland'
         wait_for_jquery
         if type.include? 'free' or type.include? 'different_billing'
           $b.wait_until { $b.text_field(:name, 'registration_state').exists? }

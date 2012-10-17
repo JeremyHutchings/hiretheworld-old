@@ -944,6 +944,7 @@ class Projects extends CI_Controller {
       $data['content_file'] = 'projects/add-ons';
       $data['view'] = 'projects/view';
 
+      $data['assets']['body_bottom_code'] = self::getConversionCode('p2p-completion');
       $data['assets'] = get_assets('projects/addOns');
       $data['page_title'] = 'Design Contests &raquo; '.$this->project->name.' &raquo; Add-Ons';
       $data['page_description'] = '';

@@ -286,7 +286,6 @@ class TestDTPathToPayment < Test::Unit::TestCase
   def test_register_first
     browse_to_register
     register_form_fill_hansolo 'employer'
-    $b.driver[:id => 'signup-form-button'].click
 
     browse_to_new_project
 
@@ -327,7 +326,6 @@ class TestDTPathToPayment < Test::Unit::TestCase
   def test_login_logo
     browse_to_register
     register_form_fill_hansolo 'employer'
-    $b.driver[:id => 'signup-form-button'].click
     browse_to_logout
 
     browse_to_new_project
@@ -433,7 +431,7 @@ class TestDTPathToPayment < Test::Unit::TestCase
     assert_equal '45678', $b.text_field(:name,'number').value
     if type.include? 'regular'
       assert_equal 'Bermudian State', $b.text_field(:name,'state').value
-      assert_equal 'Jamaica', $b.select_list(:name,'country_id').selected_options[0].text
+      assert_equal 'Iceland', $b.select_list(:name,'country_id').selected_options[0].text
     elsif type.include? 'Canada'
       assert_equal 'Canada', $b.select_list(:name,'country_id').selected_options[0].text
       assert_equal 'British Columbia', $b.select_list(:name,'state').selected_options[0].text
