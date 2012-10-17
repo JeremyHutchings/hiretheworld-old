@@ -462,7 +462,7 @@ function username_urls($comment, $users)
 */
 function share_img_url()
 {
-  return site_url('/application/images/og_logo.png');
+  return site_url('/application/images/og_logo_2.png');
 }
 
 
