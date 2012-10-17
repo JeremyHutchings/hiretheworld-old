@@ -24,6 +24,8 @@ class SystemProject extends BaseModel
   /** @var integer */
   var $project_visible;
   /** @var integer */
+  var $project_auth_required;
+  /** @var integer */
   var $project_deleted;
   /** @var integer */
   var $project_featured;

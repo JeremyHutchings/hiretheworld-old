@@ -2838,41 +2838,7 @@ class Project extends BaseProject
 
   public function remainingTime($format = 'full')
   {
-    if( $date = diff( $this->end_date() ) )
-    {
-      $ret = '';
-      // If the time remaining is more than 1 day, return should contain 2 numbers: days and hours
-      // Otherwise we just return one number
-      if( $date->days > 0 )
-        if( $format == 'short' )
-          $ret = $date->days.' d';
-        elseif( $date->days == 1 )
-          $ret = $date->days.' day';
-        else
-          $ret = $date->days.' days';
-
-      if( $date->hours > 0 )
-        if( $format == 'short' )
-          return $ret.(( !empty($ret) ) ? ' ' : '').$date->hours.' h';
-        elseif( $date->hours == 1 )
-          return $ret.(( !empty($ret) ) ? ' ' : '').$date->hours.' hour';
-        else
-          return $ret.(( !empty($ret) ) ? ' ' : '').$date->hours.' hours';
-
-      elseif( $date->minutes > 0 )
-        if( $format == 'short' )
-          return $ret.(( !empty($ret) ) ? ' ' : '').$date->minutes.' m';
-        elseif( $date->minutes == 1 )
-          return $ret.(( !empty($ret) ) ? ' ' : '').$date->minutes.' minute';
-        else
-          return $ret.(( !empty($ret) ) ? ' ' : '').$date->minutes.' minutes';
-
-      elseif( $date->days > 0 )
-        return $ret;
-
-      else
-        return '0';
-    }
+    return remainingTimeString($this->end_date(), $format);
   }
 
   /**
@@ -3279,6 +3245,26 @@ class Project extends BaseProject
     }
 
     return parent::project_get_visible();
+  }
+
+  /**
+   * See superclass documentation.
+   *
+   * @return int
+   */
+  public function project_get_auth_required()
+  {
+    if ($this->has('see'))
+    {
+      return 1;
+    }
+
+    if ($this->status('Open') && $this->has('nda'))
+    {
+      return 1;
+    }
+
+    return 0;
   }
 
   /**

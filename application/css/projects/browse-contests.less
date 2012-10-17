@@ -1,0 +1,214 @@
+#ajax-loader {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+}
+
+.browse-contests-container
+{
+  background: url('https://ddx0up2kmekjw.cloudfront.net/images/new-wrapper/main-bg.jpg');
+
+  .well
+  {
+    margin-top: 12px;
+    margin-bottom: 96px;
+
+    padding-left: 0px;
+    padding-right: 0px;
+
+    &.well-white
+    {
+      .well-inner
+      {
+        margin-left: -1px;
+        padding-left: 0px;
+
+        margin-right: 1px;
+        padding-right: 0px;
+      }
+
+      #search
+      {
+        background: url('/application/images/icon/browse-icons-search.png') 99% no-repeat;
+        margin-left: 48px;
+        padding-right: 36px;
+      }
+
+      .row
+      {
+        .categories
+        {
+          margin-left: 12px;
+        }
+
+        .project-name
+        {
+          padding-left: 24px;
+        }
+
+        .header,
+        .element
+        {
+          border: 1px solid @grayLight;
+          border-left: 0px;
+          border-right: 0px;
+
+          color: @htwGray;
+
+          font-size: @baseFontSize + 1;
+          font-weight: bold;
+
+          line-height: 125%;
+        }
+
+        .header
+        {
+          color: @grayBlue;
+
+          margin-top: 48px;
+
+          padding-top: 20px;
+          padding-bottom: 20px;
+
+          a, a:hover
+          {
+            color: @grayBlue;
+            text-decoration: none;
+
+            &.sort-up, &.sort-down
+            {
+              color: @grayBlueDark;
+            }
+
+          }
+
+          .sort-up, .sort-down
+          {
+            color: @grayBlueDark;
+            padding-right: 20px;
+          }
+
+          .sort-up
+          {
+            background: url('/application/images/icon/browse-icons-sort-up.png') right no-repeat;
+          }
+
+          .sort-down
+          {
+            background: url('/application/images/icon/browse-icons-sort-down.png') right no-repeat;
+          }
+
+        }
+
+        .element
+        {
+          border-top: 0px;
+
+          padding-top: 16px;
+          padding-bottom: 16px;
+
+          &.highlight
+          {
+            background-color: #fffde5;
+          }
+
+          .category
+          {
+            font-size: @baseFontSize - 4;
+            font-weight: normal;
+
+            margin-left: 12px;
+          }
+
+          a.design-jury
+          {
+            color: @white;
+            background-color: @linkColor;
+
+            font-size: @baseFontSize - 3;
+            font-weight: bold;
+
+            padding: 3px 12px 3px 12px;
+            border-radius: 6px;
+          }
+
+          a.design-jury:hover
+          {
+            background-color: #6ebfff;
+            text-decoration: none;
+          }
+
+          .pro
+          {
+            margin-bottom: 4px;
+          }
+
+          /* vertical centering: see http://css-tricks.com/centering-in-the-unknown/ */
+          .element-block:before
+          {
+            content: '';
+            display: inline-block;
+            height: 66px;
+            margin-right: -0.25em; /* Adjusts for spacing */
+            vertical-align: middle;
+          }
+
+          .element-block > [class*="span"]
+          {
+            display: inline-block;
+            float: none;
+            margin-left: -1px;
+            vertical-align: middle;
+          }
+
+        }
+
+      }
+
+      .pagination
+      {
+        border: none;
+
+        font-size: @baseFontSize + 1;
+        font-weight: bold;
+
+        margin-top: 60px;
+
+        text-align: center;
+
+        span, a
+        {
+          display: inline-block;
+          float: none;
+
+          border: none;
+
+          padding: 0px;
+        }
+
+        a
+        {
+          padding: 0px 8px;
+        }
+
+        a:hover
+        {
+          background: @white;
+          text-decoration: underline;
+        }
+
+        .current
+        {
+          color: @grayBlueDark;
+          padding: 0px 8px;
+        }
+
+      }
+
+    }
+
+  }
+
+}
+
+@import "../bootstrap/responsive.less";

@@ -597,12 +597,16 @@ function get_assets($path)
   {
     switch($path)
     {
+    case 'projects/browseContests':
+      $assets['style_version'] = 2;
+      $assets['style_sheets'] = array('htw-forms.less', 'projects/browse-contests.less');
+      $assets['scripts'] = array('projects/browse-contests.js', 'jquery/jquery.infinitescroll.min.js');
+      break;
     case 'projects/newBrowse':
       $assets['style_sheets'] = array('users/announcement-widget.css', 'HTW/project-posting.css', 'users/relationship.css', 'HTW/modal.css', 'HTW/chosen.css', 'HTW/slider.css', 'HTW/frames.css', 'HTW/mini-profiles.css', 'projects/new-browse.css', 'HTW/portal.css', 'HTW/pagination.css');
       $assets['scripts'] = array('users/announcement-widget.js', 'jquery/jquery.cycle.all.js', 'HTW/project-posting.js', 'users/relationship.js', 'jquery/chosen.jquery.js', 'jquery/modal.js', 'projects/new-browse.js');
       $assets['category'] = 'browse';
       break;
-
     case 'projects/browse':
       $assets['scripts']=
         array(
