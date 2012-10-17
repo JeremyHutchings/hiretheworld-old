@@ -45,6 +45,11 @@
   background-color: #fcfcfc;
 }
 
+.frame.dark-grey {
+  border: 1px solid #ccc;
+  background-color: #e5e6e6;
+}
+
 /*----------------------------------------
  *
  * Rounded Border Frame

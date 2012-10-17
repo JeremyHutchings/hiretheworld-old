@@ -1,3 +1,35 @@
+body {
+  background: black;
+}
+
+#avatar-container
+{
+  height: 120px;
+  width: 120px;
+}
+
+.avatar
+{
+  max-height: 120px;
+  min-width: 120px;
+}
+
+#name {
+  color: #06c;
+}
+
+p#last-seen, p#member-since {
+  font-size: 90%;
+  margin: 0;
+  padding: 0;
+}
+
+p#member-since {
+  text-transform: uppercase;
+  font-weight: bold;
+}
+
+/*
 #profile .page-container {
   min-height: 200px;
 }
@@ -500,17 +532,6 @@ a.button.yellow
   max-height: 95px;
 }
 
-#avatar-container
-{
-  height: 120px;
-  width: 120px;
-}
-
-.avatar
-{
-  max-height: 120px;
-  min-width: 120px;
-}
 
 #profile .flag
 {
@@ -885,3 +906,4 @@ a.button.yellow
 {
   margin-top: 0;
 }
+*/

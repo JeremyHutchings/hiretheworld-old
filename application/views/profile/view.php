@@ -1,5 +1,5 @@
 <div id="content" class="container prepend-top">
-  <div class="container" id = "profile">
+  <div class="container frame grey table span-24" id = "profile">
     <?= form_hidden('user_id', $user->id) ?>
     <? $this->load->view_escaped('profile/header', array("user" => $user)) ?>
     <div class="span-17">
