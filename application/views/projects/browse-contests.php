@@ -101,7 +101,7 @@
                       <div class="project-name">
                         <div class="element-block">
                           <div class="span5-5">
-                            <a href="<?= createProjectURL($project) ?>"><?= $systemProject->project_name ?></a>
+                            <a href="<?= createProjectURL($project) ?>"><?= ((!$this->auth_user->exists()) && $systemProject->project_auth_required) ? "Private {$categories[$systemProject->project_subcategory_id]} Design Contest" : $systemProject->project_name ?></a>
                             <span class="category"><?= $categories[$systemProject->project_subcategory_id] ?></span>
                             <? if ($project->isHoNUnlocked() && ($project->hot_or_not_public != NULL || ($project->hot_or_not_designers != NULL && $dt_user->designedFor($project)))): ?>
                             <div><a href="<?= hot_or_not_share($project, '') ?>" class="design-jury" title="Design Jury<br>Help rate the entries">Design Jury Open</a></div>

@@ -53,11 +53,6 @@ class Projects extends CI_Controller
       $this->db->like('project_name', $search);
     }
 
-    if (!$this->auth_user->exists())
-    {
-      $this->db->where('project_auth_required', 0);
-    }
-
   }
 
   /**
