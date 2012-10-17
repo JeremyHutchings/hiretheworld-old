@@ -60,4 +60,12 @@ $(function() {
 
     change_browse_parameters();
   });
+
+  $('a[href]').click(function(ev)
+  {
+    ev.preventDefault();
+    $('#ajax-loader').modal({backdrop: 'static', keyboard: false, close: false, containerCss: { maxHeight: 50, maxWidth: 50 }});
+    window.location = $(this).attr('href');
+  });
+
 });
