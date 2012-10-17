@@ -19,7 +19,7 @@
           if( !isset($exclude_footer) ):
             if( isset($newsletter) ):
               # Newsletters are sent via Mailchimp and have a slight variant of the regular footer.
-              $this->load->view('emails/includes/mailchimp-newsletter-footer');
+              $this->load->view('emails/includes/mailchimp-newsletter-footer-2');
             else:
               $this->load->view('emails/includes/standard-footer');
             endif;
