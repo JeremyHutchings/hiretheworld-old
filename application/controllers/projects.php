@@ -29,6 +29,38 @@ class Projects extends CI_Controller
   }
 
   /**
+   * create query filters for browseContests
+   *
+   * Called by browseContests only.  $this->projectType must already be
+   * initialized.
+   */
+  private function browseContestsQueryFilter($search = '*')
+  {
+    $this->db
+      ->where('project_visible >', 0)
+      ->where('project_deleted', 0)
+      ->where('project_type', SystemProject::$_PROJECT_MODEL['designtourney'])
+      ->where('project_job_id >', 0)
+      ->where('project_date IS NOT NULL', null, true);
+
+    if ($this->projectType->exists())
+    {
+      $this->db->where('project_subcategory_id', $this->projectType->id);
+    }
+
+    if ($search != '*')
+    {
+      $this->db->like('project_name', $search);
+    }
+
+    if (!$this->auth_user->exists())
+    {
+      $this->db->where('project_auth_required', 0);
+    }
+
+  }
+
+  /**
    * browse contests only - completely rewritten
    *
    * Newer than newBrowse.
@@ -47,9 +79,15 @@ class Projects extends CI_Controller
    * @param string
    * @param integer
    */
-  public function browseContests($category = null, $search = null, $sort = null, $page_number = null)
+  public function browseContests($category = null, $search = null, $sort = null, $direction = null, $page_number = null)
   {
     $per_page = 15;
+
+    $sort_default_direction = array(
+      'time' => 'up',
+      'entries' => 'down',
+      'prize' => 'down',
+    );
 
     $this->load->model('projecttype', 'projectType', true);
     $this->load->model('SystemProject', 'systemProject', true);
@@ -62,15 +100,18 @@ class Projects extends CI_Controller
       $category = 'all';
     }
 
+    $search = preg_replace('/[^\w-.,:;?!()\s]/', '', $search);
     $search = (empty($search)) ? '*' : $search;
-    switch ($sort)
+
+    $sort = (isset($sort_default_direction[$sort])) ? $sort : 'time';
+    switch ($direction)
     {
-      case 'time' :
-      case 'entries' :
-      case 'prize' :
+      case 'up' :
+      case 'down' :
         break;
       default :
-        $sort = 'time';
+        // use the sort default direction for the selected field
+        $direction = $sort_default_direction[$sort];
     }
 
     $page_number = (int)$page_number;
@@ -89,6 +130,11 @@ class Projects extends CI_Controller
     // search term
     $data['search'] = ($search == '*') ? '' : $search;
 
+    // sort
+    $data['sort_default_direction'] = $sort_default_direction;
+    $data['sort'] = $sort;
+    $data['direction'] = $direction;
+
     // common project model we'll be loading everything into
     $data['systemProject'] = $this->systemProject;
 
@@ -100,45 +146,38 @@ class Projects extends CI_Controller
     $data['dt_user'] = $this->dt_user;
 
     // count all results
-    $this->db->where('project_type', SystemProject::$_PROJECT_MODEL['designtourney'])->where('project_job_id >', 0)->where('project_date IS NOT NULL', null, true);
-    if ($this->projectType->exists())
-    {
-      $this->db->where('project_subcategory_id', $this->projectType->id);
-    }
-    if ($search != '*')
-    {
-      $this->db->like('project_name', $search);
-    }
-    if (!$this->auth_user->exists())
-    {
-      $this->db->where('project_auth_required', 0);
-    }
-
+    $this->browseContestsQueryFilter($search);
     $data['resultCount'] = $this->db->count_all_results('projects');
 
     // load projects from database
-    $this->db->where('project_type', SystemProject::$_PROJECT_MODEL['designtourney'])->where('project_job_id >', 0)->where('project_date IS NOT NULL', null, true);
-    if ($this->projectType->exists())
-    {
-      $this->db->where('project_subcategory_id', $this->projectType->id);
-    }
-    if ($search != '*')
-    {
-      $this->db->like('project_name', $search);
-    }
-    if (!$this->auth_user->exists())
-    {
-      $this->db->where('project_auth_required', 0);
-    }
-
+    $this->browseContestsQueryFilter($search);
     $this->db->limit($per_page, ($page_number - 1) * $per_page);
-    $this->db->order_by('project_date', 'DESC');
+
+    $this->db->order_by('project_global_status');
+    $this->db->order_by('project_rank', 'DESC');
+    $this->db->order_by('project_display', 'DESC');
+
+    switch ($sort)
+    {
+      case 'time' :
+        $sort_expr = 'ABS(TIMESTAMPDIFF(SECOND, project_date, NOW()))';
+        break;
+      case 'entries' :
+        $sort_expr = 'project_entries';
+        break;
+      case 'prize' :
+        $sort_expr = 'project_total';
+        break;
+    }
+    $direction_expr = ($direction == 'up') ? 'ASC' : 'DESC';
+    $this->db->order_by($sort_expr, $direction_expr);
+
     $data['projects'] = $this->db->get('projects')->result();
 
     // paginator
     $this->load->library('pagination');
 
-    $config['base_url'] = site_url("projects/browseContests/$category/$search/$sort");
+    $config['base_url'] = site_url("projects/browseContests/{$category}/{$search}/{$sort}/{$direction}");
     $config['total_rows'] = ceil($data['resultCount'] / $per_page);
     $config['num_links'] = 4;
     $config['per_page'] = 1;

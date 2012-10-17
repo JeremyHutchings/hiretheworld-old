@@ -17,27 +17,34 @@ function activate_browse_tips()
   });
 }
 
+function change_browse_parameters()
+{
+  var baseUrl = $('#base_url').val();
+
+  var search_term = $.trim($('#search').val());
+  if (search_term == '')
+  {
+    search_term = '*';
+  }
+
+  var sortField = $('input[name="sort"]').val();
+  var sortDirection = $('input[name="direction"]').val();
+
+  var url = baseUrl + 'projects/browseContests/' + $('#categories').val() + '/' + encodeURIComponent(search_term) + '/' + sortField + '/' + sortDirection + '/';;
+  window.location.replace(url);
+}
+
 $(function() {
   activate_browse_tips();
 
   $('#categories').change(function() {
-    var baseUrl = $('#base_url').val();
-    var url = baseUrl + 'projects/browseContests/' + $('#categories').val() + '/';
-    window.location.replace(url);
+    change_browse_parameters();
   });
 
   $('#search').keypress(function(ev) {
     if (ev.charCode == 13)
     {
-      var search_term = $.trim($('#search').val());
-      if (search_term == '')
-      {
-        return;
-      }
-
-      var baseUrl = $('#base_url').val();
-      var url = baseUrl + 'projects/browseContests/' + $('#categories').val() + '/' + encodeURIComponent(search_term) + '/';
-      window.location.replace(url);
+      change_browse_parameters();
     }
 
   });

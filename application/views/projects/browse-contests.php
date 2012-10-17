@@ -1,3 +1,36 @@
+<?
+  /**
+   * anonymous function only used in this view
+   *
+   * $sort_field is the current sort field to create a sort url for.
+   * The returned object has the following field:
+   * - class: css class name
+   * - url: created by site_url with the new sort state.
+   *
+   * @param string
+   * @return object
+   */
+  $create_sort_control = function ($sort_field) use ($category, $search, $sort, $direction, $sort_default_direction)
+  {
+    $url_search = (empty($search)) ? '*' : $search;
+
+    $sort_class = 'sort-none';
+    if ($sort_field == $sort)
+    {
+      $sort_class = "sort-{$direction}";
+      $new_direction = ($direction == 'up') ? 'down' : 'up';
+    }
+    else
+    {
+      $new_direction = $sort_default_direction[$sort_field];
+    }
+
+    return (object)array(
+      'class' => $sort_class,
+      'url' => site_url("projects/browseContests/{$category}/{$url_search}/{$sort_field}/{$new_direction}"),
+    );
+  };
+?>
 <div id="content" class="browse-contests-container">
   <div class="container">
 
@@ -16,6 +49,8 @@
               <div class="span12">
                 <?= form_dropdown('categories', $categories_url, $category, 'class="categories" id="categories"') ?>
                 <?= form_input('search', $search, 'class="span6 search" id="search" placeholder="Search"') ?>
+                <?= form_hidden('sort', $sort); ?>
+                <?= form_hidden('direction', $direction); ?>
               </div>
             </div>
 
@@ -31,13 +66,16 @@
                     &nbsp;
                   </div>
                   <div class="span2">
-                    Time Left
+                    <? $sort_ctl = $create_sort_control('time'); ?>
+                    <a class="<?= $sort_ctl->class ?>" href="<?= $sort_ctl->url ?>">Time Left</a>
                   </div>
                   <div class="span1-5">
-                    Entries
+                    <? $sort_ctl = $create_sort_control('entries'); ?>
+                    <a class="<?= $sort_ctl->class ?>" href="<?= $sort_ctl->url ?>">Entries</a>
                   </div>
                   <div class="span1-5">
-                    Prize
+                    <? $sort_ctl = $create_sort_control('prize'); ?>
+                    <a class="<?= $sort_ctl->class ?>" href="<?= $sort_ctl->url ?>">Prize</a>
                   </div>
                 </div>
               </div>
