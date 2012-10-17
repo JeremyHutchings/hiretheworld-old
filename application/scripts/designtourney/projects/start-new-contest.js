@@ -467,6 +467,9 @@ $(function() {
         notsuck( element );
       });
       $('#price-information').show();
+      $('html, body').animate({
+        scrollTop: $('#payment-box-paypal').offset().top - 10
+      }, 1000, function() { $(window).resize();});
     }
     else {
       $('#payment-form-cc').show();
@@ -502,11 +505,10 @@ $(function() {
         $('#payment-form-paypal').hide();
         $('#payment-form-cc').show();
       }
+      $('html, body').animate({
+        scrollTop: $('#payment-box-cc').offset().top - 10
+      }, 1000, function() { $(window).resize();});
     }
-
-    $('html, body').animate({
-      scrollTop: $('#payment-box-cc').offset().top - 10
-    }, 1000, function() { $(window).resize();});
 
     // To get the labels showing
   });
