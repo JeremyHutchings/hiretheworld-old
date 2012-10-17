@@ -33,7 +33,6 @@
         </ul>
         <ul class="span-4">
           <li><a href="http://hiretheworld.zendesk.com" target="_blank">Help Center</a></li>
-          <!-- <li><a href="<?= site_url('tools') ?>">Virtual Design Studio</a></li> -->
           <li><a href="<?= site_url('referrals/affiliate-program') ?>">Affiliate Program</a></li>
           <li><a href="<?= site_url('contact-us') ?>">Contact Us</a></li>
         </ul>
@@ -59,7 +58,6 @@
       <div class="span-16 last footer-mid-bottom">
         <ul class="span-4 ">
           <li><a href="<?= site_url('graphic-design/examples/all') ?>">Design Contest Examples</a></li>
-          <!-- <li><a href="<?= site_url('start-a-design-project') ?>">Start a Design Project</a></li> -->
         </ul>
         <ul class="span-4 ">
           <li><a href="<?= site_url('book-cover-design') ?>">Book Cover Design</a></li>

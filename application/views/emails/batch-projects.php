@@ -70,6 +70,8 @@
 
     if ($proj->project_type == $this->config->item('sites')->freelance)
     {
+      // there are no freelance jobs any more so there's currently
+      // no point in showing 0 available jobs
       if (0)
       {
         $perHourLabel = '';
@@ -171,7 +173,10 @@
   <br />
 
 <? endif ?>
-
+<?
+  // there are no freelance jobs any more so there's currently
+  // no point in showing 0 available jobs
+?>
 <? if(0 && count($categories)): ?>
   <b><a href="<?= site_url('browse/projects/FREELANCE') ?>">Open Projects:</a></b>
   <? foreach ($categories as $name => $category): ?>
