@@ -47,7 +47,6 @@ module FormFillHelper
   end
 
   def fill_input element, value
-    element.click
     element.set(value)
   end
 end

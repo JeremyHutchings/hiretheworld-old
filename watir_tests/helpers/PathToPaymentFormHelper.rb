@@ -98,6 +98,19 @@ module PathToPaymentFormHelper
       $b.text_field(:name, 'question_53').set('Some more guidelines for our designers')
 
       $b.driver[:class => 'save-and-continue'].click
+    elsif type.include? 'modified'
+      $b.text_field(:name, 'question_38').set('As mentioned above, we make magic and more magic. -- Modified --')
+      $b.text_field(:name, 'question_39').set('People who like magic and more magic, as opposed to less magic. -- Modified --')
+
+      $b.driver[:class => 'search-choice-close'].click
+
+      $b.text_field(:name, 'question_42').set('Customers need to be happy no? -- Modified --')
+      $b.text_field(:name, 'question_380').set('http://google.com and http://youtube.com -- Modified --')
+      $b.text_field(:name, 'question_44').set('We must have something nice! -- Modified --')
+      $b.text_field(:name, 'question_45').set('Some more guidelines for our designers -- Modified --')
+      $b.text_field(:name, 'question_41').set('Magic is real! -- Modified --')
+
+      $b.driver[:class => 'save-and-continue'].click
     end
   end
 

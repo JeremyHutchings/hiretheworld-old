@@ -23,6 +23,7 @@ Dir[File.dirname(__FILE__) + '/helpers/*Helper.rb'].each {|file| require file }
 # ... include only the ones you will use.  Helper helper y'alls
 include SetupTeardownHelper
 include MainButtonHelper
+include HireMeFormHelper
 include FormFillHelper
 include PathToPaymentFormHelper
 include DTP2PButtonHelper
@@ -277,7 +278,20 @@ class TestDTPathToPayment < Test::Unit::TestCase
 
     browse_to_dashboard
     $b.driver[:class => 'contest-link'].click
+    $b.driver[:id => 'edit-brief'].click
+    form_fill_first_page 'modified'
+    sleep 0.5 # Give ajax call time to start
+    wait_for_spinner
+    assert_contest_started 'modified'
 
+  end
+
+  def test_register_first
+    browse_to_register
+    form_fill_signup 'employer'
+    $b.driver[:id => 'signup-form-button'].click
+
+    browse_to_new_project
   end
   def profile_asserts type = 'regular'
     assert_equal 'Han', $b.text_field(:name,'first_name').value
@@ -357,6 +371,19 @@ class TestDTPathToPayment < Test::Unit::TestCase
         assert $b.text.include? 'Some more guidelines for our designers'
     elsif type.include? 'paypal'
         assert $b.text.include? 'Please login to use the PayPal Sandbox features.'
+    elsif type.include? 'modified'
+        $b.driver[:id => 'brief-button'].click
+        assert $b.text.include? 'Your project was successfully updated!'
+        assert $b.text.include? 'As mentioned above, we make magic and more magic. -- Modified --'
+        assert $b.text.include? 'People who like magic and more magic, as opposed to less magic. -- Modified --'
+        assert $b.text.include? 'Beer'
+        assert $b.text.include? 'Magic'
+        assert_false $b.text.include? 'Baby Care'
+        assert $b.text.include? 'Customers need to be happy no? -- Modified --'
+        assert $b.text.include? 'http://google.com and http://youtube.com -- Modified --'
+        assert $b.text.include? 'We must have something nice! -- Modified --'
+        assert $b.text.include? 'Some more guidelines for our designers -- Modified --'
+        assert $b.text.include? 'Magic is real! -- Modified --'
     end
   end
 

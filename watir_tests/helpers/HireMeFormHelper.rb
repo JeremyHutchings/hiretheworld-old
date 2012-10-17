@@ -2,15 +2,19 @@ module HireMeFormHelper
   def form_fill_signup type='freelancer'
     wait_for_jquery
     if type.include? 'employer'
+      fill_input $b.text_field(:id, 'first_name'), 'Commissioner'
+      fill_input $b.text_field(:id, 'last_name'), 'Gordon'
       fill_input $b.text_field(:id, 'user_name'), 'commissioner_gordon'
       fill_input $b.text_field(:id, 'email_address'), 'commissioner_g123@mailinator.com'
+      $b.driver[:id => 'user_type_id_2'].click
     else
+      fill_input $b.text_field(:id, 'first_name'), 'Batman'
+      fill_input $b.text_field(:id, 'last_name'), 'Dark Knight'
       fill_input $b.text_field(:id, 'user_name'), 'Batman'
       fill_input $b.text_field(:id, 'email_address'), 'the_dark_knight362@mailinator.com'
+      $b.driver[:id => 'user_type_id_1'].click
     end
     fill_input $b.text_field(:id, 'password'), '1234'
-    fill_input $b.text_field(:id, 'confirm_password'), '1234'
-    $b.checkbox(:id, 'user_agreement').set
   end
 
   def form_fill_profile

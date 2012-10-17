@@ -2845,7 +2845,6 @@ class Projects extends CI_Controller {
 
     $return->success = true;
     $return->project_id = $this->project->id;
-    error_log('hit');
     view_json_response($return);
   }
 
