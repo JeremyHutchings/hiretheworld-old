@@ -898,7 +898,7 @@ class TestHireMe < Test::Unit::TestCase
     browse_to_login
     fill_input $b.form(:id, 'login-form').text_field(:name, 'user_name'), user_name
     fill_input $b.form(:id, 'login-form').text_field(:name, 'password'), '1234'
-    $b.form(:id, 'login-form').link(:class, 'btn-login').click
+    $b.driver[:id => 'login-link'].click
   end
 
   def job_asserts type='regular'

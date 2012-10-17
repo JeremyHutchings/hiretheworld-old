@@ -24,15 +24,17 @@ module FormFillHelper
     $b.link(:class, 'btn-submit').click
   end
 
-  def register_form_fill_hansolo
-    fill_input $b.text_field(:xpath, "//form[@id='register-form']//input[@name='user_name']"), 'hansolo'
-    fill_input $b.text_field(:xpath, "//form[@id='register-form']//input[@name='email_address']"), 'htw+hansolo@mailinator.com'
-    fill_input $b.text_field(:xpath, "//form[@id='register-form']//input[@name='password']"), '5678'
-    fill_input $b.text_field(:xpath, "//form[@id='register-form']//input[@name='confirm_password']"), '5678'
-    $b.checkbox(:name, 'user_agreement').set
-    $b.checkbox(:name, 'newsletter').set
-    # click $driver[:xpath, "//form[@id='register-form']/div/div[3]/div[4]/a"]
-    $b.link(:class, 'btn-submit').click
+  def register_form_fill_hansolo type = 'employer'
+      fill_input $b.text_field(:id, 'first_name'), 'Han'
+      fill_input $b.text_field(:id, 'last_name'), 'Solo'
+      fill_input $b.text_field(:id, 'email_address'), 'han.solo@mailinator.com'
+      fill_input $b.text_field(:id, 'user_name'), 'han.solo'
+      fill_input $b.text_field(:id, 'password'), '1234'
+    if type.include? 'employer'
+      $b.driver[:id => 'user_type_id_1'].click
+    else
+      $b.driver[:id => 'user_type_id_2'].click
+    end
   end
 
   def form_fill_contact_info

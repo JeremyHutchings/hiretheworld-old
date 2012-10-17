@@ -15,7 +15,7 @@ ARGV.each { |arg|
     elsif arg.downcase.include? 'internetexplorer'
         $browser = 'ie'
     elsif arg.downcase.include? 'headless'
-        $headless = true 
+        $headless = true
     end}
 
 # require all the helper files, but...
@@ -557,7 +557,7 @@ class TestOldPathToHired < Test::Unit::TestCase
     p2hfirst_page_asserts
 
     browse_to_new_job
-    
+
     $b.div(:id, 'fallr').wait_until_present
     wait_for_jquery
     $b.link(:id, 'fallr-button-yes').click
@@ -653,7 +653,7 @@ class TestOldPathToHired < Test::Unit::TestCase
     assert_equal 'Magic/More Magic Job', $b.text_field(:id, 'title').value
     assert_true $b.div(:id, 'consider-contest').visible?
     assert_equal 'Lorizzle ipsum dolizzle shizznit amet', $b.text_field(:id, 'description').value
-    
+
     assert_true multiselect_selected 'skills', 'Photoshop'
     assert_true multiselect_selected 'skills', 'Illustrator'
     assert_true multiselect_selected 'skills', 'skill that doesnt exist'
@@ -700,7 +700,7 @@ class TestOldPathToHired < Test::Unit::TestCase
     if type.include? 'regular'
       assert_equal '98', $b.text_field(:name,'country_code').value
       assert_equal 'Bermudian State', $b.text_field(:name,'state').value
-      assert_equal 'Iran', $b.select_list(:name,'country_id').selected_options[0].text
+      assert_equal 'Jamaica', $b.select_list(:name,'country_id').selected_options[0].text
     elsif type.include? 'Canada'
       assert_equal '1', $b.text_field(:name,'country_code').value
       assert_equal 'Canada', $b.select_list(:name,'country_id').selected_options[0].text

@@ -18,7 +18,7 @@ module PathToHiredFormHelper
 
     handle = $b.link(:xpath,"//div[@id='slider']/a")
     handle.click
-    
+
     for i in 1..14
       handle.send_keys :arrow_left
     end
@@ -110,7 +110,7 @@ module PathToHiredFormHelper
           $b.select_list(:name, 'provinceCode').select 'California'
         end
       else
-        countryCode.select 'Iran'
+        countryCode.select 'Jamaica'
         if type.include? 'free' or type.include? 'different_billing'
           wait_for_jquery
           $b.wait_until { $b.text_field(:name, 'registration_state').exists? }

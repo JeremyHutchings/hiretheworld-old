@@ -116,7 +116,7 @@ module OldPathToHiredFormHelper
       elsif type.include? 'US'
         countryCode.select 'United States'
         wait_for_jquery
-        
+
         if type.include? 'free' or type.include? 'different_billing'
           $b.wait_until { $b.select_list(:name, 'registration_provinceCode').exists? }
           province = $b.select_list(:name, 'registration_provinceCode')
@@ -126,11 +126,11 @@ module OldPathToHiredFormHelper
           $b.wait_until { $b.select_list(:name, 'provinceCode').exists? }
           province = $b.select_list(:name, 'provinceCode')
         end
-        
+
         province.select 'California'
         wait_for_jquery
       else
-        countryCode.select 'Iran'
+        countryCode.select 'Jamaica'
         wait_for_jquery
         if type.include? 'free' or type.include? 'different_billing'
           $b.wait_until { $b.text_field(:name, 'registration_state').exists? }

@@ -23,7 +23,6 @@ Dir[File.dirname(__FILE__) + '/helpers/*Helper.rb'].each {|file| require file }
 # ... include only the ones you will use.  Helper helper y'alls
 include SetupTeardownHelper
 include MainButtonHelper
-include HireMeFormHelper
 include FormFillHelper
 include PathToPaymentFormHelper
 include DTP2PButtonHelper
@@ -88,7 +87,6 @@ class TestDTPathToPayment < Test::Unit::TestCase
     browse_to_new_project
 
     click_logo_design
-    #assert_equal 'You are creating a: Logo Design Contest', $driver[:id, 'design-type'].text
 
     $b.text_field(:name, 'organization_name').set('Magic/More Magic')
     $b.driver[:id => 'signup-link'].click
@@ -242,7 +240,6 @@ class TestDTPathToPayment < Test::Unit::TestCase
     browse_to_new_project
 
     click_logo_design
-    #assert_equal 'You are creating a: Logo Design Contest', $driver[:id, 'design-type'].text
 
     $b.text_field(:name, 'organization_name').set('Magic/More Magic')
     $b.driver[:id => 'signup-link'].click
@@ -288,10 +285,145 @@ class TestDTPathToPayment < Test::Unit::TestCase
 
   def test_register_first
     browse_to_register
-    form_fill_signup 'employer'
+    register_form_fill_hansolo 'employer'
     $b.driver[:id => 'signup-form-button'].click
 
     browse_to_new_project
+
+    click_logo_design
+
+    $b.text_field(:name, 'organization_name').set('Magic/More Magic')
+    $b.driver[:class => 'save-and-continue'].click
+    sleep 0.5 # Give ajax call time to start
+    wait_for_spinner
+
+    form_fill_first_page
+    sleep 0.5 # Give ajax call time to start
+    wait_for_spinner
+
+    $b.driver[:id => 'edit-name'].click
+    $b.text_field(:name, 'name').set('Wicked Logo Design for a Magical Company')
+    $b.driver[:id => 'save-name'].click
+
+    $b.driver[:id => 'edit-privacy'].click
+    $b.driver[:id => 'standard-package'].click
+    sleep 1 #wait for animation
+
+    $b.driver[:id => 'pay-with-cc'].click
+    sleep 1 #wait for animation
+
+    assert_equal 'Han Solo', $b.text_field(:name, 'cardOwner').value
+
+    form_fill_credit_card
+    sleep 0.5 # Give ajax call time to start
+    wait_for_spinner
+
+    assert_contest_started
+
+    browse_to_settings
+    profile_asserts
+  end
+
+  def test_login_logo
+    browse_to_register
+    register_form_fill_hansolo 'employer'
+    $b.driver[:id => 'signup-form-button'].click
+    browse_to_logout
+
+    browse_to_new_project
+
+    click_logo_design
+
+    $b.text_field(:name, 'organization_name').set('Magic/More Magic')
+
+    $b.driver[:id => 'login-link'].click
+    fill_input $b.text_field(:id, 'user_name'), 'han.solo@mailinator.com'
+    fill_input $b.text_field(:id, 'password'), '1234'
+    $b.driver[:id => 'login-button'].click
+    sleep 0.5 # Give ajax call time to start
+    wait_for_spinner
+
+    form_fill_first_page
+    sleep 0.5 # Give ajax call time to start
+    wait_for_spinner
+
+    $b.driver[:id => 'edit-name'].click
+    $b.text_field(:name, 'name').set('Wicked Logo Design for a Magical Company')
+    $b.driver[:id => 'save-name'].click
+
+    $b.driver[:id => 'edit-privacy'].click
+    $b.driver[:id => 'standard-package'].click
+    sleep 1 #wait for animation
+
+    $b.driver[:id => 'pay-with-cc'].click
+    sleep 1 #wait for animation
+
+    assert_equal 'Han Solo', $b.text_field(:name, 'cardOwner').value
+
+    form_fill_credit_card
+    sleep 0.5 # Give ajax call time to start
+    wait_for_spinner
+
+    assert_contest_started
+
+    browse_to_settings
+    profile_asserts
+  end
+
+  def test_change_web_to_logo
+    browse_to_new_project
+
+    click_website_design
+
+    $b.text_field(:name, 'organization_name').set('Magic/More Magic')
+    $b.driver[:id => 'signup-link'].click
+    register_new_user
+    sleep 0.5 # Give ajax call time to start
+    wait_for_spinner
+
+    form_fill_first_page 'website'
+    sleep 0.5 # Give ajax call time to start
+    wait_for_spinner
+
+    $b.driver[:id => 'edit-name'].click
+    $b.text_field(:name, 'name').set('Wicked Web Page Design for a Magical Company')
+    $b.driver[:id => 'save-name'].click
+
+    $b.driver[:id => 'return-link'].click
+    $b.driver[:id => 'return-link'].click
+    $b.driver[:id => 'return-link'].click
+
+    click_logo_design
+
+    $b.driver[:class => 'save-and-continue'].click
+    sleep 0.5 # Give ajax call time to start
+    wait_for_spinner
+
+    form_fill_first_page
+    sleep 0.5 # Give ajax call time to start
+    wait_for_spinner
+
+    $b.driver[:id => 'edit-name'].click
+    $b.text_field(:name, 'name').set('Wicked Logo Design for a Magical Company')
+    $b.driver[:id => 'save-name'].click
+
+    $b.driver[:id => 'edit-privacy'].click
+    $b.driver[:id => 'standard-package'].click
+    sleep 1 #wait for animation
+
+    $b.driver[:id => 'pay-with-cc'].click
+    sleep 1 #wait for animation
+
+    assert_equal 'Han Solo', $b.text_field(:name, 'cardOwner').value
+
+    form_fill_credit_card
+    sleep 0.5 # Give ajax call time to start
+    wait_for_spinner
+
+    assert_contest_started
+
+    browse_to_settings
+    profile_asserts
   end
   def profile_asserts type = 'regular'
     assert_equal 'Han', $b.text_field(:name,'first_name').value
@@ -301,7 +433,7 @@ class TestDTPathToPayment < Test::Unit::TestCase
     assert_equal '45678', $b.text_field(:name,'number').value
     if type.include? 'regular'
       assert_equal 'Bermudian State', $b.text_field(:name,'state').value
-      assert_equal 'Iran', $b.select_list(:name,'country_id').selected_options[0].text
+      assert_equal 'Jamaica', $b.select_list(:name,'country_id').selected_options[0].text
     elsif type.include? 'Canada'
       assert_equal 'Canada', $b.select_list(:name,'country_id').selected_options[0].text
       assert_equal 'British Columbia', $b.select_list(:name,'state').selected_options[0].text

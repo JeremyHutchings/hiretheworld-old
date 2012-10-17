@@ -33,7 +33,7 @@
           <? if( !$editing ): ?>
             <div class="row">
               <p class="span11 return">
-                <a href="<?= site_url('start-a-design-contest/'.$project_type_url_name.'/'.$project->id.'/') ?>"><i class="icon-back"></i> Want to change the project name or type?</a>
+                <a href="<?= site_url('start-a-design-contest/'.$project_type_url_name.'/'.$project->id.'/') ?>" id="return-link"><i class="icon-back"></i> Want to change the project name or type?</a>
               </p>
             </div>
           <? endif ?>
