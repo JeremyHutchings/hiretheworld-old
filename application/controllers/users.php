@@ -119,10 +119,17 @@ class Users extends CI_Controller {
 
     if( $this->user->createNew($this->input->post('email_address'), $this->input, $this->input->post('newsletter'))->exists() )
     {
-     // Log that the user is created and send email if no action after 24 hours
+      // Log that the user is created and send email if no action after 24 hours
       $this->load->model(array('Subscription','SystemLog'));
       $this->Subscription->add($this->user->id, 'HTW_User', SystemLog::getMessageOffset('HTW_User', htw_user::$_LOG_TYPES['new_user']), $this->user->id, 1, true, Subscription::generateTrigger(1));
       $this->user->logClassMessage(htw_user::$_LOG_TYPES['new_user']);
+
+      // add a subscription to new contests if this is a new designer
+      if ($this->input->post('user_type_id') == 2)
+      {
+        $this->subscribe(true, false);
+      }
+
     }
 
     if( !$ajax )

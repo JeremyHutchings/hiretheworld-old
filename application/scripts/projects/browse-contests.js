@@ -32,7 +32,7 @@ function change_browse_parameters()
   var sortField = $('input[name="sort"]').val();
   var sortDirection = $('input[name="direction"]').val();
 
-  var url = baseUrl + 'projects/browseContests/' + $('#categories').val() + '/' + encodeURIComponent(search_term) + '/' + sortField + '/' + sortDirection + '/';;
+  var url = baseUrl + 'browse/projects/' + $('#categories').val() + '/' + encodeURIComponent(search_term) + '/' + sortField + '/' + sortDirection + '/';;
   window.location.replace(url);
 }
 
