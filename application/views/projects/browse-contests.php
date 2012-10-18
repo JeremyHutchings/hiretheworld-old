@@ -30,7 +30,7 @@
     return (object)array(
       'field' => $sort_field,
       'class' => $sort_class,
-      'url' => site_url("projects/browseContests/{$category}/{$url_search}/{$sort_field}/{$new_direction}"),
+      'url' => site_url("browse/projects/{$category}/{$url_search}/{$sort_field}/{$new_direction}"),
       'direction' => $new_direction,
     );
   };
