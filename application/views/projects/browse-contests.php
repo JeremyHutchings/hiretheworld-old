@@ -79,7 +79,9 @@
                   </div>
                   <div class="span1-5">
                     <? $sort_ctl = $create_sort_control('prize'); ?>
-                    <a class="<?= $sort_ctl->class ?> browse-sort" sort_field="<?= $sort_ctl->field ?>" sort_direction="<?= $sort_ctl->direction ?>" href="<?= $sort_ctl->url ?>">Prize</a>
+                    <div class="prize-offset">
+                      <a class="<?= $sort_ctl->class ?> browse-sort" sort_field="<?= $sort_ctl->field ?>" sort_direction="<?= $sort_ctl->direction ?>" href="<?= $sort_ctl->url ?>">Prize</a>
+                    </div>
                   </div>
                 </div>
               </div>
@@ -135,7 +137,7 @@
                     </div>
                     <div class="span1-5">
                       <div class="element-block">
-                        <div class="span1-5">
+                        <div class="span1-5 prize-offset">
                           <? if ($systemProject->project_featured): ?>
                             <img class="pro" src="<?= site_url('application/images/icon/browse-icons-pro.png') ?>"><br/>
                           <? endif ?>
