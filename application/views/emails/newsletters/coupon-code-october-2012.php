@@ -13,7 +13,7 @@
                                 <tr>
                                     <td>
                                         <a href="https://www.hiretheworld.com/designtourney/projects/new/?coupon=<?=$coupon_code?>" target="_blank" style="text-decoration: none;">
-                                          <img src="/mkt/images/emails/newsletter-october-2012/Email-5_blackboard_03.jpg
+                                          <img src="/mkt/images/emails/newsletter-october-2012/Email-5_blackboard_04.jpg
 " width="599px" height="433px" border="0" alt="">
                                         </a><br />
 
@@ -34,8 +34,15 @@
                                                                         <p>We're discounting all posting fees by 40% on design projects that are started before October 30th to celebrate a record September!</p>
 
                                                                         <p>Your friends can also take advantage of this promotion by using the promo code 'October' - so make sure to pass along the savings by forwarding this email to any friends who might need design work.</p>
-
-                                                                        <p><a href="https://www.hiretheworld.com/designtourney/projects/new/?coupon=<?=$coupon_code?>" style="color: #00AEEF;">Get 40% Off - Start your Design Project now!</a></p>
+                                                                        <table style="width: 100%; padding: 0 20px; text-align: center;">
+                                                                          <tr>
+                                                                            <td style="font-weight: bold;">Get 40% Off!</td>
+                                                                            <td><a href="https://www.hiretheworld.com/designtourney/projects/new/?coupon=<?=$coupon_code?>" style="color: #00AEEF;"><img src="/mkt/images/emails/newsletter-common/get-started-now.png
+" alt="Get Started Now!"></a></td>
+                                                                            <td><img src="/mkt/images/emails/newsletter-common/money-back.png
+" alt=""></td>
+                                                                          </tr>
+                                                                        </table>
                                                                         <br />
                                                                     </td>
                                                                 </tr>
