@@ -726,7 +726,6 @@ abstract class BaseProject extends BaseModel
   {
     $ci = &get_instance();
     $ci->db->delete('projects_features', array('source_id'=>$this->id, 'feature_id'=>$feature_id, 'site'=>$site));
-
   }
 
   /**

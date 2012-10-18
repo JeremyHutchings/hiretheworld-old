@@ -1,3 +1,10 @@
+<?
+  // work-around polluted namespace
+  if (isset($data) && (!is_array($data)))
+  {
+    $data = array();
+  }
+?>
 <? // POP-UP MESSAGE WINDOW ?>
 <div id="message-box" class="hidden">
   <form id="message-form" method="post" action="<?= site_url('messages/send') ?>" enctype="multipart/form-data">

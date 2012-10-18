@@ -16,12 +16,12 @@
  * through the world wide web, please send an email to
  * licensing@ellislab.com so we can send you a copy immediately.
  *
- * @package		CodeIgniter
- * @author		EllisLab Dev Team
- * @copyright	Copyright (c) 2008 - 2012, EllisLab, Inc. (http://ellislab.com/)
- * @license		http://opensource.org/licenses/AFL-3.0 Academic Free License (AFL 3.0)
- * @link		http://codeigniter.com
- * @since		Version 1.0
+ * @package   CodeIgniter
+ * @author    EllisLab Dev Team
+ * @copyright Copyright (c) 2008 - 2012, EllisLab, Inc. (http://ellislab.com/)
+ * @license   http://opensource.org/licenses/AFL-3.0 Academic Free License (AFL 3.0)
+ * @link    http://codeigniter.com
+ * @since   Version 1.0
  * @filesource
  */
 
@@ -35,7 +35,7 @@
 | and its corresponding controller class/method. The segments in a
 | URL normally follow this pattern:
 |
-|	example.com/class/method/id/
+| example.com/class/method/id/
 |
 | In some instances, however, you may want to remap this relationship
 | so that a different class/function is called than the one
@@ -43,7 +43,7 @@
 |
 | Please see the user guide for complete details:
 |
-|	http://codeigniter.com/user_guide/general/routing.html
+| http://codeigniter.com/user_guide/general/routing.html
 |
 | -------------------------------------------------------------------------
 | RESERVED ROUTES
@@ -51,13 +51,13 @@
 |
 | There are two reserved routes:
 |
-|	$route['default_controller'] = 'welcome';
+| $route['default_controller'] = 'welcome';
 |
 | This route indicates which controller class should be loaded if the
 | URI contains no data. In the above example, the "welcome" class
 | would be loaded.
 |
-|	$route['404_override'] = 'errors/page_missing';
+| $route['404_override'] = 'errors/page_missing';
 |
 | This route will tell the Router what URI segments to use if those provided
 | in the URL cannot be matched to a valid route.
@@ -80,8 +80,8 @@ $route['start-a-design-contest'] = 'designtourney/projects/startNewContest';
 $route['start-a-design-contest/(:any)'] = 'designtourney/projects/startNewContest/$1';
 
 $route['browse'] = "projects/browse";
-$route['browse/projects'] = 'projects/newBrowse';
-$route['browse/projects/(:any)'] = 'projects/newBrowse/$1';
+$route['browse/projects'] = 'projects/browseContests';
+$route['browse/projects/(:any)'] = 'projects/browseContests/$1';
 $route['browse/people'] = 'users/browse';
 $route['browse/people/(:any)'] = 'users/browse/$1';
 $route['browse/(:any)'] = "projects/browse/$1";

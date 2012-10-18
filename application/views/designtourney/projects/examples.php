@@ -1,7 +1,7 @@
 <div id="page-header-wrapper">
   <div class="page-header container">
-    <h1>Design Contest Gallery</h1>
-    <h2>Check Out Projects Completed by Our Global Community</h2>
+    <h1>Design Gallery</h1>
+    <h2>Check Out Projects Created by Our Global Community</h2>
     <?= form_hidden('selected_filters', json_encode($filters)) ?>
     <select class="filters span-5 htw">
       <option value="all">All Designs</option>

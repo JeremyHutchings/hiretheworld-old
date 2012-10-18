@@ -25,7 +25,7 @@ class Projects extends CI_Controller
    */
   public function index()
   {
-    $this->newBrowse();
+    $this->browseContests();
   }
 
   /**
@@ -172,7 +172,7 @@ class Projects extends CI_Controller
     // paginator
     $this->load->library('pagination');
 
-    $config['base_url'] = site_url("projects/browseContests/{$category}/{$search}/{$sort}/{$direction}");
+    $config['base_url'] = site_url("browse/projects/{$category}/{$search}/{$sort}/{$direction}");
     $config['total_rows'] = ceil($data['resultCount'] / $per_page);
     $config['num_links'] = 4;
     $config['per_page'] = 1;

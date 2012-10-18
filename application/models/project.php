@@ -3254,17 +3254,7 @@ class Project extends BaseProject
    */
   public function project_get_auth_required()
   {
-    if ($this->has('see'))
-    {
-      return 1;
-    }
-
-    if ($this->status('Open') && $this->has('nda'))
-    {
-      return 1;
-    }
-
-    return 0;
+    return ($this->has('see') || $this->has('nda')) ? 1 : 0;
   }
 
   /**
