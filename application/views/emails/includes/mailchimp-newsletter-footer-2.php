@@ -40,16 +40,16 @@
                   <table style="width: 90%;">
                     <tr>
                       <td>
-                        <a href="https://www.hiretheworld.com/contact-us/?c=<?=$campaignCode?>" style="text-decoration:none; color:#fff; font-family: Arial, sans-serif; font-size: 14px; font-family: Arial, sans-serif;">Contact Us</a>
+                        <a href="https://www.hiretheworld.com/contact-us/?c=<?=$campaignCode?>&coupon=<?=$coupon_code?>" style="text-decoration:none; color:#fff; font-family: Arial, sans-serif; font-size: 14px; font-family: Arial, sans-serif;">Contact Us</a>
                       </td>
                       <td>
-                        <a href="https://www.hiretheworld.com/blog/?c=<?=$campaignCode?>" style="text-decoration:none; color:#fff; font-family: Arial, sans-serif; font-size: 14px; font-family: Arial, sans-serif;">Blog</a>
+                        <a href="https://www.hiretheworld.com/blog/?c=<?=$campaignCode?>&coupon=<?=$coupon_code?>" style="text-decoration:none; color:#fff; font-family: Arial, sans-serif; font-size: 14px; font-family: Arial, sans-serif;">Blog</a>
                       </td>
                       <td>
-                        <a href="https://www.hiretheworld.com/how-it-works/contests-employers/?c=<?=$campaignCode?>" style="text-decoration:none; color:#fff; font-family: Arial, sans-serif; font-size: 14px; font-family: Arial, sans-serif;">How it Works</a>
+                        <a href="https://www.hiretheworld.com/how-it-works/contests-employers/?c=<?=$campaignCode?>&coupon=<?=$coupon_code?>" style="text-decoration:none; color:#fff; font-family: Arial, sans-serif; font-size: 14px; font-family: Arial, sans-serif;">How it Works</a>
                       </td>
                       <td>
-                        <a href="https://www.hiretheworld.com/graphic-design/examples/all/?c=<?=$campaignCode?>" style="text-decoration:none; color:#fff; font-family: Arial, sans-serif; font-size: 14px; font-family: Arial, sans-serif;">Gallery</a>
+                        <a href="https://www.hiretheworld.com/graphic-design/examples/all/?c=<?=$campaignCode?>&coupon=<?=$coupon_code?>" style="text-decoration:none; color:#fff; font-family: Arial, sans-serif; font-size: 14px; font-family: Arial, sans-serif;">Gallery</a>
                       </td>
                     </tr>
                   </table>
@@ -68,7 +68,7 @@
                         </a>
                       </td>
                       <td>
-                        <a href="http://www.hiretheworld.com/blog/" style="text-decoration:none; color:#000001; font-family: Arial, sans-serif;">
+                        <a href="http://www.hiretheworld.com/blog/?c=<?=$campaignCode?>&coupon=<?=$coupon_code?>" style="text-decoration:none; color:#000001; font-family: Arial, sans-serif;">
                           <img src="https://ddx0up2kmekjw.cloudfront.net/images/emails/newsletter-common/rss-icon.png" style="border: none; margin-right: 2px;" width="16" height="16" alt="rss" />
                         </a>
                       </td>

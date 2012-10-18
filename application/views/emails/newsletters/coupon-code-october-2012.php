@@ -8,7 +8,7 @@
               <table style="margin: 0 auto; background-color: #fff; text-align: center">
                 <tr>
                   <td>
-                    <a href="https://www.hiretheworld.com/designtourney/projects/new/?coupon=<?=$coupon_code?>" target="_blank" style="text-decoration: none;">
+                    <a href="https://www.hiretheworld.com/designtourney/projects/new/?coupon=<?=$coupon_code?>&c=<?=$campaignCode?>" target="_blank" style="text-decoration: none;">
                       <img src="https://ddx0up2kmekjw.cloudfront.net/images/emails/newsletter-october-2012/Email-5_blackboard_04.jpg" width="599" height="433" border="0" alt="" />
                     </a><br />
 
@@ -24,13 +24,13 @@
 
                                 <h4 style="color: #636363; text-align: left; font-weight: bold; font-size: 18px;">October Special</h4>
 
-                                <p>We're discounting all posting fees by 40% on design projects that are started before October 30th to celebrate a record September!</p>
+                                <p>We're discounting all posting fees by 40% on design projects that are started before October 31st to celebrate a record September!</p>
 
-                                <p>Your friends can also take advantage of this promotion by using the promo code 'October' - so make sure to pass along the savings by forwarding this email to any friends who might need design work.</p>
+                                <p>Your friends can also take advantage of this promotion by using the <strong style="font-size: 18px;">promo code 'October'</strong> - so make sure to pass along the savings by forwarding this email to any friends who might need design work.</p>
                                 <table style="width: 100%; padding: 0 20px; text-align: center;">
                                   <tr>
                                     <td style="font-weight: bold; font-family: Arial, sans-serif;">Get 40% Off!</td>
-                                    <td><a href="https://www.hiretheworld.com/designtourney/projects/new/?coupon=<?=$coupon_code?>" style="color: #00AEEF; border: none;"><img src="https://ddx0up2kmekjw.cloudfront.net/images/emails/newsletter-common/get-started-now.png" alt="Get Started Now!" width="136" height="41" border="0" /></a></td>
+                                    <td><a href="https://www.hiretheworld.com/designtourney/projects/new/?coupon=<?=$coupon_code?>&c=<?=$campaignCode?>" style="color: #00AEEF; border: none;"><img src="https://ddx0up2kmekjw.cloudfront.net/images/emails/newsletter-common/get-started-now.png" alt="Get Started Now!" width="136" height="41" border="0" /></a></td>
                                     <td><img src="https://ddx0up2kmekjw.cloudfront.net/images/emails/newsletter-common/money-back.png" alt="100% Money Back Guarantee" width="109" height="108" /></td>
                                   </tr>
                                 </table>
