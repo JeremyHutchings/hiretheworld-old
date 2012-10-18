@@ -325,7 +325,12 @@ function replaceDummyButtons()
 // activate placeholders
 function activatePlaceholders()
 {
-  $('input[placeholder], textarea[placeholder]').placeholder();
+  var style_version = parseInt($('#style-version').text());
+  if (style_version == 2)
+  {
+    $('input[placeholder], textarea[placeholder]').placeholder();
+  }
+
 }
 
 /**

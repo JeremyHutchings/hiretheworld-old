@@ -1011,6 +1011,8 @@ class Admin extends CI_Controller {
   {
     $this->checkAccess();
 
+    $this->history->push('admin/campaigns');
+
     $this->load->helper('form');
     $this->load->library('reports');
 
@@ -1065,6 +1067,7 @@ class Admin extends CI_Controller {
   {
     $this->checkAccess();
 
+    $this->history->push('admin/promoCodes');
     $this->load->model('promocode', 'promoCode', true);
 
     $now = dbtime();
