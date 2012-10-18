@@ -3793,8 +3793,44 @@ class HTW_User extends BaseModel
 
     if (isset(htw_user::$_USER_TYPES[$type])) $type = htw_user::$_USER_TYPES[$type];
     elseif (!in_array($type, htw_user::$_USER_TYPES)) return;
-    if( !$this->hasRole($type) )
+    if (!$this->hasRole($type))
+    {
       $ci->db->insert('users_types', array('user_id'=>$this->id, 'type'=>$type));
+
+      // subscribe new designer to new contests if not already
+      // subscribed
+      if ($type == 2)
+      {
+        $filter = $ci->load->model_temp('UserFilter', true);
+        $filter->read(array('user_id' => $this->id));
+        if (!$filter->exists())
+        {
+          // Put the default values for a filter into it
+          $filter->defaultFilter('ALL');
+          $filter->subcategory_list_contest = '{"3":3}';
+
+          $filter->user_id = $this->id;
+          $filter->name = 'My Personalized Filter';
+          // Set status to open
+          $filter->global_status_mask = userfilter::getStatusGroup('OPEN');
+          $filter->save();
+
+          $objectClass = $filter->getClass();
+          $messageType = 50004; // This is for a new open system project
+
+          // Subscribe to the filter we just created
+          $subscription = $ci->load->model_temp('Subscription', true);
+          $subscription->add($this->id, $objectClass, $messageType, $filter->id);
+
+          // if user subscribe anything relates to new job/contest
+          // 26 needs to be there
+          $this->subscribe(26);
+        }
+
+      }
+
+    }
+
   }
 
   /**
