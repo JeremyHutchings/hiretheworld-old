@@ -1,7 +1,8 @@
 body {
-  background: black;
+  background: url('https://ddx0up2kmekjw.cloudfront.net/images/new-wrapper/blackboard.jpg') top center;;
 }
 
+/* HEADER */
 #avatar-container
 {
   height: 120px;
@@ -18,6 +19,15 @@ body {
   color: #06c;
 }
 
+#profile #country
+{
+  color: inherit;
+  text-decoration: none;
+  font-weight: bold;
+  padding-left: 16px;
+}
+
+/* FEEDBACK HEADER */
 p#last-seen, p#member-since {
   font-size: 90%;
   margin: 0;
@@ -579,13 +589,6 @@ a.button.yellow
 #profile .featured-skill a:visited
 {
   color: #192029;
-}
-
-#profile #settings-link,
-#profile #country-link
-{
-  color: inherit;
-  text-decoration: none;
 }
 
 #profile #country_span, #profile #country_span_spacer

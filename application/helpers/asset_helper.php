@@ -806,7 +806,7 @@ function get_assets($path)
       break;
     case 'users/profile':
       $assets['style_sheets'] = array('HTW/frames.css', 'HTW/chosen.css', 'HTW/icons.css', 'HTW/headers.css', 'HTW/button-tabs.css','HTW/modal.css', 'HTW/portal.css', 'HTW/tooltip.css', 'users/profile.css', 'users/relationship.css', 'users/profile-approval.css', 'HTW/pagination.css', 'path-to-x.css', 'freelance/posting-level.css', 'forms/new_credit_card.css', 'forms/registration.css', 'forms/login.css');
-      $assets['scripts'] = array('jquery/chosen.jquery.js',  'jquery/modal.js', 'HTW/ip-auto-fill.js', 'HTW/form-helper.js', 'users/profile.js', 'users/activity-list.js', 'jquery/jquery.maskedinput.js', 'forms/payment_verification.js', 'forms/new_credit_card.js', 'forms/registration.js', 'forms/login.js', 'freelance/jobs/create.js', 'users/hire-me.js', 'jquery/jquery.history.js');
+      $assets['scripts'] = array('jquery/chosen.jquery.js',  'jquery/modal.js', 'HTW/ip-auto-fill.js', 'HTW/form-helper.js', 'users/profile.js', 'users/activity-list.js', 'jquery/jquery.maskedinput.js', 'forms/payment_verification.js', 'forms/new_credit_card.js', 'forms/registration.js', 'forms/login.js', 'freelance/jobs/create.js', 'users/hire-me.js', 'jquery/jquery.history.js', 'jquery/timeago.js');
       $assets['category'] = 'settings';
       break;
     case 'users/privateProfile':
@@ -816,7 +816,7 @@ function get_assets($path)
       break;
     case 'users/profileEdit':
       $assets['style_sheets'] = array_merge($viewCSS, array('HTW/chosen.css', 'HTW/portal.css', 'HTW/pagination.css', 'users/profile.css', 'users/profile-approval.css'));
-      $assets['scripts'] = array('jquery/chosen.jquery.js', 'jquery/jquery.history.js', 'HTW/form-helper.js', 'users/profile-edit.js', 'users/profile.js', 'users/activity-list.js', 'jquery/modal.js');
+      $assets['scripts'] = array('jquery/chosen.jquery.js', 'jquery/jquery.history.js', 'HTW/form-helper.js', 'users/profile-edit.js', 'users/profile.js', 'users/activity-list.js', 'jquery/modal.js', 'jquery/timeago.js');
       $assets['category'] = 'settings';
       break;
 

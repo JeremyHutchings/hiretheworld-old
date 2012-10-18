@@ -4,6 +4,7 @@
     <? $this->load->view_escaped('profile/header', array("user" => $user)) ?>
     <div class="span-17">
       <? $this->load->view_escaped('profile/tabBar') ?>
+
       <? if(!$edit): ?>
         <? if(!$user->overviewEmpty()): ?>
           <div class = "span-17 page-container container <?= $user->overviewEmpty() ? 'hidden' :''  ?>" id = "overview">
@@ -36,10 +37,6 @@
           <? $this->load->view_escaped('profile/portfolio') ?>
         </div>
       <? endif ?>
-    </div>
-    <div class="span-7 last right" id = "sidebar">
-      <? $this->load->view_escaped('profile/sidebar') ?>
-    </div>
     </div>
   </div>
 </div>

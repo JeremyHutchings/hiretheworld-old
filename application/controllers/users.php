@@ -1388,6 +1388,7 @@ class Users extends CI_Controller {
       return;
     }
 
+    /**
     if ($this->auth_user->id === $this->user->id)
     {
       if($viewPublic)
@@ -1397,6 +1398,7 @@ class Users extends CI_Controller {
     }
     else
       $data['edit'] = false;
+    */
 
     $data['owns'] = $this->auth_user->id === $this->user->id;
     $data['sections'] = $this->user->getProfileSectionOrder();
@@ -1472,7 +1474,7 @@ class Users extends CI_Controller {
     $data['portfolio'] = $this->portfolio->get(array('user_id' => $this->user->id, 'deleted' => 0), array('ddate' => 'DESC'));
 
     $data['canonical'] = current_page();
-    $data['assets'] = get_assets(($data['edit'])?'users/profileEdit':'users/profile');
+    $data['assets'] = get_assets('users/profile');
     $data['update_data'] = $this->getUserFeedback($this->user);
     $data['update_view'] = 'profile/update';
     $data['filter_type'] = 'all';
