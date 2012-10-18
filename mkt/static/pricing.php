@@ -23,7 +23,7 @@
       <div id="pricing" class="container">
         <div class="span-24 page-head">
           <div class="span-15">
-            <h1>Pricing</h1>
+            <h1>Unbeatable Prices</h1>
           </div>
           <div class="last right contact-us">
             <div class="span-1">
@@ -45,8 +45,8 @@
         </div>
 
         <div class="span-24 contest frame border">
-          <h2>Start a Graphic Design Contest</h2>
-          <p>A "<strong>Design Contest</strong>" is a fun and easy tool we've developed that helps you engage our entire design community simultaneously. The pricing below includes a starting prize amount and is inclusive of all required fees.</p>
+          <h2>Use the World's Best Design Process</h2>
+          <p>HiretheWorld is a fun and easy tool we've developed that helps you engage our entire design community simultaneously. The pricing below includes a starting prize amount and is inclusive of all required fees.</p>
 
           <div class="span-24 prepend-top append-bottom did-you-know">
             <table class="span-24">
@@ -113,7 +113,7 @@
           <div class="center">
             <a href="#" class="more-design"><b>More Options...</b></a>
             <hr class="space">
-            <a href="<?= site_url('start-a-design-contest') ?>" class="action large">Start a Contest</a>
+            <a href="<?= site_url('start-a-design-contest') ?>" class="action large">Get Your Perfect Design</a>
           </div>
           <hr class="space">
           <hr/>
