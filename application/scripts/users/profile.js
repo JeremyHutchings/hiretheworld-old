@@ -1,5 +1,5 @@
 var hash;
-if(window.location.hash == '#overview' || window.location.hash == '#feedback' || window.location.hash == '#portfolio' )
+if( window.location.hash == '#portfolio' || window.location.hash == '#feedback' )
 {
   hash = window.location.hash;
   window.location.hash = '';
@@ -58,12 +58,6 @@ $(function(){
     $('ul#tabs li#'+$(this).attr('id')).click();
   });
 
-  $('a.invite-button').live('click', function(ev){
-    ev.preventDefault();
-    $(this).hide();
-    $('div#invite-box').show();
-  });
-
   $("img.approval_badge").each(function(){
     $(this).qtip({
       content: $(this).next('.approval_badge_tooltip').html(),
@@ -81,6 +75,8 @@ $(function(){
 
   setRequired();
 
+/*
+// deals with tabbing and history keeping, will look at later
   $(window).bind('statechange',
     function()
     {
@@ -125,4 +121,6 @@ $(function(){
     window.History.Adapter.trigger(window, 'statechange');
   else
     window.History.replaceState({state:'overview'}, page_title, '?overview');
+
+    */
 })

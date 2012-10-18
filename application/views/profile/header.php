@@ -17,6 +17,8 @@
         <div class="country" itemprop="nationality" itemscope="itemscope" itemtype="Country">
           <? if(!empty($user->address()->country()->_html->name)): ?>
             <span itemprop="name" id="country"><?= $user->address()->country()->_html->name ?></span>
+          <? else: ?>
+            <span id="country">Enter your location...</span>
           <? endif ?>
         </div>
         <div class="company" itemprop="worksFor" itemscope="itemscope" itemtype="">

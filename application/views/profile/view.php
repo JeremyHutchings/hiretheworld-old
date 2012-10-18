@@ -5,6 +5,7 @@
     <div class="span-17">
       <? $this->load->view_escaped('profile/tabBar') ?>
 
+      <!--
       <? if(!$edit): ?>
         <? if(!$user->overviewEmpty()): ?>
           <div class = "span-17 page-container container <?= $user->overviewEmpty() ? 'hidden' :''  ?>" id = "overview">
@@ -21,22 +22,18 @@
             <? $this->load->view_escaped('profile/portfolio') ?>
           </div>
         <? endif ?>
-        <? if(!$owns): ?>
-          <div class = "span-17 page-container container <?= !$user->overviewEmpty() && $numberOfActivities != 0 && empty($portfolio) ? '' : 'hidden' ?>" id = "hire-me">
-            <? $this->load->view_escaped('profile/hire-me') ?>
-          </div>
-        <? endif ?>
       <? else: ?>
-        <div class = "span-17 page-container container" id = "overview">
-          <? $this->load->view_escaped('profile/overview') ?>
+      -->
+<? if(!empty($portfolio) or ($owns)): ?>
+        <div class = "span-17 page-container container" id = "portfolio">
+          <? $this->load->view_escaped('profile/portfolio') ?>
         </div>
+<? endif ?>
         <div class = "span-17 page-container container hidden" id = "feedback">
           <? $this->load->view_escaped('profile/feedback') ?>
         </div>
-        <div class = "span-17 page-container container hidden" id = "portfolio">
-          <? $this->load->view_escaped('profile/portfolio') ?>
-        </div>
-      <? endif ?>
+        <!--
+      <? endif ?>-->
     </div>
   </div>
 </div>

@@ -1,13 +1,13 @@
 <? $viewPublic = $edit ? '' : ($owns?'/true':'') ?>
 <div class="append-bottom" id="tabs-container">
-  <ul id="tabs" class="buttons dark-grey">
+  <ul id="tabs" class="tabbar">
     <? $tabs = array();
-      if(!$user->overviewEmpty() || $edit)
-        $tabs[] = "overview";
-      if($numberOfActivities > 0 || $edit)
-        $tabs[] = "feedback";
-      if(!empty($portfolio) || $edit)
+      if(!empty($portfolio) || $owns)
         $tabs[] = "portfolio";
+      //if(!empty($winningdesigns))
+      //  $tabs[] = "winningdesigns";
+      if($numberOfActivities > 0 || $owns)
+        $tabs[] = "feedback";
 
       for($i=0, $size = sizeof($tabs); $i < $size; ++$i)
       {
@@ -19,12 +19,12 @@
           echo '<li class="last" id = "' . $tabs[$i] . '">';
         else
           echo '<li class="" id = "' . $tabs[$i] . '">';
-        if($tabs[$i]=='overview')
+        if($tabs[$i]=='portfolio')
+          echo '<h2><a href="#" id="profile-tabs-' . $tabs[$i] . '" title="Portfolio">Portfolio</a></h2>';
+        elseif($tabs[$i]=='overview')
           echo '<h2><a href="#" id="profile-tabs-' . $tabs[$i] . '" title="Overview">Overview</a></h2>';
         elseif($tabs[$i]=='feedback')
           echo '<h2><a href="#" id="profile-tabs-' . $tabs[$i] . '" title="Feedback & History">Feedback &#38; History</a></h2>';
-        elseif($tabs[$i]=='portfolio')
-          echo '<h2><a href="#" id="profile-tabs-' . $tabs[$i] . '" title="Portfolio">Portfolio</a></h2>';
       }
 
       if (count($tabs))

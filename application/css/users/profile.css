@@ -39,6 +39,7 @@ body {
 }
 
 /* FEEDBACK HEADER */
+
 p#last-seen, p#member-since {
   font-size: 90%;
   margin: 0;
@@ -49,6 +50,26 @@ p#member-since {
   text-transform: uppercase;
   font-weight: bold;
 }
+
+/* TAB BAR */
+ul.tabbar {
+  background: #dcdcdc;
+  height: 25px;
+  padding: 10px 0 10px 0;
+}
+
+ul.tabbar li {
+  float: left;
+  list-style: none;
+  text-transform: uppercase;
+}
+
+ul.tabbar li h2 a {
+  font-color: inherit;
+}
+
+
+
 
 /*
 #profile .page-container {
