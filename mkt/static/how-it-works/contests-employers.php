@@ -32,7 +32,7 @@
       <div class="chalkboard overlay-container">
         <div class="container overlay-container">
           <div class="hero-unit">
-            <h1>Start a Contest &amp; Get 100+ Designs</h1>
+            <h1>Get 50 to 100+ Custom Designs For Your Project In Just A Few Days</h1>
             <p>Our global design community will start showing you concepts that'll knock your socks off!</p>
           </div>
             <div class="row">
@@ -71,13 +71,13 @@
           <div class="row">
             <div class="span12">
               <h2>"I'll Know it When I See It"</h2>
-              <p class="sub-heading">Our contests are perfect for when you need something<br />but you aren't <em>quite</em> sure what it should look like yet.</p>
+              <p class="sub-heading">HiretheWorld is perfect for when you need something<br />but you aren't <em>quite</em> sure what it should look like yet.</p>
               <div class="row">
                 <div class="redfrog-splash span12">&nbsp;</div>
                 <div id="mbg" class="row">
                   <div class="span12">
                     <div class="row">
-                      <div class="span5"><hr /><p>USE OUR RISK FREE DESIGN CONTESTS</p><hr /></div>
+                      <div class="span5"><hr /><p>USE OUR RISK FREE DESIGN PROCESS</p><hr /></div>
                       <img class="mb-guarantee pull-left" src="https://ddx0up2kmekjw.cloudfront.net/images/new-wrapper/how-it-works/money-back-guarantee.png"/>
                       <div class="span5 last"><hr /><p>AREN'T SATISFIED? GET A FULL REFUND</p><hr /></div>
                     </div>
