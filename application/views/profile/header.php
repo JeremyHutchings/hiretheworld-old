@@ -2,7 +2,7 @@
 <div id="page-header" class="span-24">
   <div class="first span-17 append-bottom" id="left-header" itemscope="itemscope" itemtype="http://schema.org/Person">
     <div class="span-2 relative" id="avatar-container">
-      <img itemprop="image" class="avatar" src="<?= $this->user->avatar(120) ?>" alt ="" />
+      <img itemprop="image" class="avatar img-rounded" src="<?= $this->user->avatar(120) ?>" alt ="" />
       <? $badge=$user->getBadge('htw-approved'); ?>
       <? if( $badge ): ?>
         <img src="<?= $badge->url(); ?>" class="approval_badge" alt="" />
@@ -13,13 +13,19 @@
       <h1 class="span-13 last header-xlg" id="name" itemprop="name">
         <?= $user->displayName(false) ?>
       </h1>
-      <div class="span-13" id="country_span">
+      <div class="span-13">
         <div class="country" itemprop="nationality" itemscope="itemscope" itemtype="Country">
           <? if(!empty($user->address()->country()->_html->name)): ?>
             <span itemprop="name" id="country"><?= $user->address()->country()->_html->name ?></span>
           <? endif ?>
         </div>
+        <div class="company" itemprop="worksFor" itemscope="itemscope" itemtype="">
+          <? if(!empty($user->company_name)): ?>
+            <span itemprop="name" id="company">@ <?= $user->company_name ?></span>
+          <? endif ?>
+        </div>
       </div>
+      <?= $this->load->view_escaped('profile/about-section'); ?>
       <?= $this->load->view_escaped('profile/keywords-section'); ?>
     </div>
   </div>
