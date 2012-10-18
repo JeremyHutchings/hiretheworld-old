@@ -1,5 +1,5 @@
 var hash;
-if(window.location.hash == '#overview' || window.location.hash == '#feedback' || window.location.hash == '#portfolio' || window.location.hash == '#hire-me')
+if(window.location.hash == '#overview' || window.location.hash == '#feedback' || window.location.hash == '#portfolio' )
 {
   hash = window.location.hash;
   window.location.hash = '';
@@ -7,17 +7,17 @@ if(window.location.hash == '#overview' || window.location.hash == '#feedback' ||
 
 function hoverFields()
 {
-  $('span#company').hover(hilite(), unhiliteArea());
+  $('span#company, span#country, div#about').hover(hiliteArea, unhiliteArea);
 }
 
 function hiliteArea()
 {
-  alert('mouse in');
+  $(this).addClass('hoveredit');
 }
 
-function unhilite()
+function unhiliteArea()
 {
-  alert('mouse out');
+  $(this).removeClass('hoveredit');
 }
 
 var page_title;
