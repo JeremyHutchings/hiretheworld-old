@@ -40,6 +40,8 @@
 
 .project-container h1, .project-container h2
 {
+  display: inline-block;
+
   font-size: 16px;
   font-weight: normal;
   text-align: left;
@@ -52,12 +54,7 @@
   font-weight: bold;
 }
 
-.project-freelancer-comments h2
-{
-  display: inline-block;
-}
-
-.project-freelancer-comments .comment-visibility
+.project-container .project-freelancers-container-visibility, .project-freelancer-comments .comment-visibility
 {
   position: relative;
   float: right;
@@ -96,7 +93,7 @@
   float: right;
 }
 
-.project-freelancers-container .comment-block
+.project-container .project-freelancers-container
 {
   display: none;
 }

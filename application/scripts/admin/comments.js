@@ -45,6 +45,25 @@ $(function() {
 
   });
 
+  $('.show-freelancers-container').live('click', function(ev) {
+    ev.preventDefault();
+
+    var btn = $(this);
+    var container = btn.closest('.project-container');
+
+    if (btn.text() == 'show private')
+    {
+      $('.project-freelancers-container', container).show();
+      btn.text('hide private');
+    }
+    else
+    {
+      $('.project-freelancers-container', container).hide();
+      btn.text('show private');
+    }
+
+  });
+
   $('.show-comment').live('click', function(ev) {
     ev.preventDefault();
 
