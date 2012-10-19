@@ -53,8 +53,8 @@ $(function(){
   $('.editable').click(transformIntoField);
   $('form').focusout(saveField);
   $('form').keyup(function(ev) {
-    if (e.keyCode == 13) { saveField(ev); }
-    if (e.keyCode == 27) { cancelField(ev); }
+    if (ev.keyCode == 13) { saveField(ev); }
+    if (ev.keyCode == 27) { cancelField(ev); }
   });
 
   $('a.portfolio-detail').live('click', function(ev){
