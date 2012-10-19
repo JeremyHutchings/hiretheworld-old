@@ -805,6 +805,7 @@ function get_assets($path)
       $assets['scripts'] = array('jquery/modal.js', 'users/my-freelancers.js');
       break;
     case 'users/profile':
+      $assets['style_version'] = 2;
       $assets['style_sheets'] = array('HTW/frames.css', 'HTW/chosen.css', 'HTW/icons.css', 'HTW/headers.css', 'HTW/modal.css', 'HTW/tooltip.css', 'users/profile.css', 'users/profile-approval.css', 'HTW/pagination.css', 'path-to-x.css', 'freelance/posting-level.css', 'forms/new_credit_card.css', 'forms/registration.css', 'forms/login.css', 'HTW/bootstrap.css');
       $assets['scripts'] = array('jquery/chosen.jquery.js',  'jquery/modal.js', 'HTW/ip-auto-fill.js', 'HTW/form-helper.js', 'users/profile.js', 'users/activity-list.js', 'jquery/jquery.maskedinput.js', 'forms/payment_verification.js', 'forms/new_credit_card.js', 'forms/registration.js', 'forms/login.js', 'freelance/jobs/create.js', 'users/hire-me.js', 'jquery/jquery.history.js', 'jquery/timeago.js');
       $assets['category'] = 'settings';
