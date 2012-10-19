@@ -1,0 +1,32 @@
+// Button backgrounds
+// ------------------
+.buttonBackground(@startColor, @endColor, @textColor: @white, @textShadow: 0 2px 2px rgba(0,0,0,.20)) {
+  // gradientBar will set the background to a pleasing blend of these, to support IE<=9
+  .gradientBar(@startColor, @endColor, @textColor, @textShadow);
+  *background-color: @endColor; /* Darken IE7 buttons by default so they stand out more given they won't have borders */
+  .reset-filter();
+
+  // in these cases the gradient won't cover the background, so we override
+  &:hover, &:active, &.active, &.disabled, &[disabled] {
+    *background-color: darken(@endColor, 5%);
+  }
+
+  // IE 7 + 8 can't handle box-shadow to show active, so we darken a bit ourselves
+  &:active,
+  &.active {
+    background-color: darken(@endColor, 10%) e("\9");
+  }
+}
+
+#gradient {
+  .split-vertical(@topColor: #475D75, @bottomColor: #546A81) {
+    background: @topColor;
+    background: -moz-linear-gradient(top, @topColor 50%, @bottomColor 50%);
+    background: -webkit-gradient(linear, left top, left bottom, color-stop(50%,@topColor), color-stop(50%,@bottomColor));
+    background: -webkit-linear-gradient(top, @topColor 50%,@bottomColor 50%);
+    background: -o-linear-gradient(top, @topColor 50%,@bottomColor 50%);
+    background: -ms-linear-gradient(top, @topColor 50%,@bottomColor 50%);
+    background: linear-gradient(to bottom, @topColor 50%,@bottomColor 50%);
+    filter: e(%("progid:DXImageTransform.Microsoft.gradient(startColorstr='%d', endColorstr='%d', GradientType=0)",argb(@topColor),argb(@bottomColor))); // IE9 and down
+  }
+}
