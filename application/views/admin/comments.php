@@ -205,7 +205,7 @@
       <div class="project-freelancer-comments" freelancer_id="<?= $clone_data->freelancer_id ?>">
         <div>
           <h2><a href="<?= createEntryURL($latest_entry) ?>" target="_blank"><?= $user->displayName() ?></a></h2>
-          <span class="comment-visibility"><a href="#" class="action tiny show-comment multi-click">show</a></span>
+          <span class="comment-visibility"><a href="#" class="action tiny silver show-comment multi-click">show</a></span>
         </div>
 <?
         $show_comment($comments);
