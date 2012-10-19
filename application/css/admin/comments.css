@@ -65,6 +65,13 @@
   background-color: #e8e8e8;
 }
 
+.comment-block .comment-block-header
+{
+  border-radius: 5px;
+  margin: 0px -12px;
+  padding: 4px 12px;
+}
+
 .comment-block .comment-project-owner, .comment-block .comment-project-admin
 {
   background-color: #E7569E;
@@ -88,12 +95,44 @@
   padding-left: 10px;
 }
 
+.comment-block .comment-age
+{
+  font-style: italic;
+  padding-left: 10px;
+}
+
 .comment-block .comment-id, .comment-block .comment-delete-link
 {
   float: right;
 }
 
+.comment-block .comment-id
+{
+  margin: 0px 12px;
+}
+
 .project-container .project-freelancers-container
 {
   display: none;
+}
+
+/* .recent* styles */
+.recent-1800
+{
+  background-color: #ffff00;
+}
+
+.recent-3600
+{
+  background-color: #ffff44;
+}
+
+.recent-14400
+{
+  background-color: #ffff88;
+}
+
+.recent-115200
+{
+  background-color: #ffffcc;
 }

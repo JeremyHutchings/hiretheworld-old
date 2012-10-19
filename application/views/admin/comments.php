@@ -87,6 +87,7 @@
 
     // render comment block
     echo '<div class="comment-block ' . (($comment->deleted) ? 'deleted' : '') . '">';
+    echo '<div class="comment-block-header" time="' . strtotime($comment->date) . '">';
     echo '<span class="comment-author"><a class="author" href="' . site_url('admin/loginAs/'.$user->id) . '" target="_blank">' . $user->displayName(true) . '</a></span>';
 
     if ($user->isAdministrator())
@@ -99,11 +100,13 @@
     }
 
     echo '<span class="comment-time">' . $comment->date . '</span>';
-    echo '<span class="comment-id">comment id: ' . $comment->id . '</span>';
+    echo '<span class="comment-age">(<span class="comment-age-value"></span>)</span>';
     echo '<span class="comment-delete-link"><a href="#" class="action tiny delete-button multi-click" id="delete_' . $comment->id . '">' . $delete_str . '</a></span>';
+    echo '<span class="comment-id">comment id: ' . $comment->id . '</span>';
+    echo '</div><!-- comment-block-header -->';
     echo '<hr>';
     echo '<span class="comment-body">' . nl2br($comment->body) . '</span>';
-    echo '</div>';
+    echo '</div><!-- comment-block -->';
   };
 
   // because we want to nest projects, but still keep the project head
