@@ -21,25 +21,23 @@ function transformIntoField() {
   $(this).siblings('form').children().first().focus();
 }
 
-function saveField() {
+function saveField(ev) {
   // need to intercept ajax and display stuff
   // $(this).submit();
   // only save if the stuff has changed
-  alert($(this).text());
+  new_val = $(this).val() || $(this).text();
   original_val = $(this).siblings('.editable').text();
-  alert(original_val);
 
-  if ( $(this).val() != original_val ) {
+  if ( new_val != original_val ) {
     //$(this).submit();
+    $(this).siblings('.editable').text($(this).text());
   }
-  else {
-    cancelField();
-  }
+  cancelField(ev);
 }
 
-function cancelField() {
-  $(this).hide();
-  $(this).siblings('.editable').show();
+function cancelField(ev) {
+  $(ev.target).parents('form').hide();
+  $(ev.target).parents('form').siblings('.editable').show();
 }
 
 var page_title;
@@ -55,8 +53,8 @@ $(function(){
   $('.editable').click(transformIntoField);
   $('form').focusout(saveField);
   $('form').keyup(function(ev) {
-    if (e.keyCode == 13) { saveField(); }
-    if (e.keyCode == 27) { cancelField(); }
+    if (e.keyCode == 13) { saveField(ev); }
+    if (e.keyCode == 27) { cancelField(ev); }
   });
 
   $('a.portfolio-detail').live('click', function(ev){
