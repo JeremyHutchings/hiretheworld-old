@@ -43,10 +43,12 @@
     $user = $get_user($comment->user_id);
 
     // render comment block
-    echo "<p>{$comment->id}</p>";
-    echo "<p>" . $user->displayName(true) . "</p>";
-    echo "<p>{$comment->date}</p>";
-    echo "<p>{$comment->body}</p>";
+    echo '<div class="comment-block">';
+    echo '<span class="comment-id">' . $comment->id . '</span>';
+    echo '<span class="comment-date">' . $comment->date . '</span>';
+    echo '<span class="comment-author">' . $user->displayName(true) . '</span>';
+    echo '<span class="comment-body">' . $comment->body . '</span>';
+    echo '</div>';
   };
 
   // because we want to nest projects, but still keep the project head
