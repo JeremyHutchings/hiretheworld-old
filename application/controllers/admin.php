@@ -2362,6 +2362,7 @@ class Admin extends CI_Controller {
     $this->checkAccess();
 
     $days = (int)$days;
+    $days = ($days <= 0) ? 3 : $days;
 
     $data['assets'] = get_assets('admin/comments');
     $data['view'] = 'admin/wrapper';
@@ -2370,13 +2371,14 @@ class Admin extends CI_Controller {
     $data['page_description'] = '';
     $data['page_title'] = 'Comments Dashboard';
 
+    $data['days'] = $days;
+
     $comment_date = dbtime(time() - ($days * 24 * 60 * 60));
     $data['comment_date'] = $comment_date;
 
-    $this->load->model('SystemProject', 'systemProject', true);
+    $this->load->model_only('SystemProject');
     $this->load->model('Comment', 'comment', true);
 
-    $data['systemProject'] = $this->systemProject;
     $data['comment'] = $this->comment;
 
     // get a starting point of projects to get comments for
@@ -2426,8 +2428,11 @@ class Admin extends CI_Controller {
 
       view_json_response(array('status' => true));
     }
+    else
+    {
+      view_json_response(array('status' => false));
+    }
 
-    view_json_response(array('status' => false));
   }
 
   public function simulation($post = '', $id = 1)

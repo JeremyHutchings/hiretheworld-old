@@ -695,7 +695,7 @@ function get_assets($path)
       $assets['scripts'] = array('admin/edit.js', 'jquery/charCount.jquery.js', 'admin/campaigns-edit.js');
       break;
     case 'admin/comments':
-      $assets['style_sheets'] = array('HTW/button-tabs.css', 'HTW/modal.css', 'admin/ajax-loader.css', 'admin/admin-header.css');
+      $assets['style_sheets'] = array('HTW/button-tabs.css', 'HTW/modal.css', 'admin/ajax-loader.css', 'admin/admin-header.css', 'admin/comments.css');
       $assets['scripts'] = array('jquery/modal.js', 'admin/comments.js');
       break;
     case 'admin/simulation':
