@@ -5,11 +5,6 @@ if( window.location.hash == '#portfolio' || window.location.hash == '#feedback' 
   window.location.hash = '';
 }
 
-function hoverFields()
-{
-  $('span#company, span#country, div#about').hover(hiliteArea, unhiliteArea);
-}
-
 function hiliteArea()
 {
   $(this).addClass('hoveredit');
@@ -25,9 +20,11 @@ var page_title;
 $(function(){
   // Set the page title
   page_title = $('title').html();
-  hoverFields();
 
-  $('ul#tabs li#overview').addClass('current');
+  //$('ul#tabs li#overview').addClass('current');
+
+  // Set up fields to be editable on the fly
+  $('.editable').hover(hiliteArea, unhiliteArea);
 
   $('a.portfolio-detail').live('click', function(ev){
     ev.preventDefault();
@@ -75,8 +72,6 @@ $(function(){
 
   setRequired();
 
-/*
-// deals with tabbing and history keeping, will look at later
   $(window).bind('statechange',
     function()
     {
@@ -112,7 +107,7 @@ $(function(){
     }
   );
 
-  var re = /\?portfolio|\?feedback|\?hire-me/i;
+  var re = /\?portfolio|\?winningdesigns|\?feedback/i;
   if(re.test(window.location.search))
     window.History.Adapter.trigger(window, 'statechange');
   else if(hash)
@@ -120,7 +115,6 @@ $(function(){
   else if(window.History.getState().data.state)
     window.History.Adapter.trigger(window, 'statechange');
   else
-    window.History.replaceState({state:'overview'}, page_title, '?overview');
+    window.History.replaceState({state:'portfolio'}, page_title, '?portfolio');
 
-    */
 })

@@ -1,10 +1,9 @@
 <div id="content" class="container prepend-top">
-  <div class="container frame grey table span-24" id = "profile">
+  <div class="container frame grey table span-24" id="profile">
     <?= form_hidden('user_id', $user->id) ?>
     <? $this->load->view_escaped('profile/header', array("user" => $user)) ?>
-    <div class="span-17">
+    <div class="span-24">
       <? $this->load->view_escaped('profile/tabBar') ?>
-
       <!--
       <? if(!$edit): ?>
         <? if(!$user->overviewEmpty()): ?>
@@ -24,12 +23,12 @@
         <? endif ?>
       <? else: ?>
       -->
-<? if(!empty($portfolio) or ($owns)): ?>
-        <div class = "span-17 page-container container" id = "portfolio">
+      <? if(!empty($portfolio) or ($owns)): ?>
+        <div class="span-24 page-container container" id="portfolio">
           <? $this->load->view_escaped('profile/portfolio') ?>
         </div>
-<? endif ?>
-        <div class = "span-17 page-container container hidden" id = "feedback">
+      <? endif ?>
+        <div class="span-24 page-container container hidden" id="feedback">
           <? $this->load->view_escaped('profile/feedback') ?>
         </div>
         <!--

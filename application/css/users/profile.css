@@ -20,6 +20,10 @@ body {
   color: #28313a;
 }
 
+#profile .editable {
+  padding: 2px;
+}
+
 #profile #country {
   color: inherit;
   text-decoration: none;
@@ -53,22 +57,34 @@ p#member-since {
 
 /* TAB BAR */
 ul.tabbar {
-  background: #dcdcdc;
   height: 25px;
   padding: 10px 0 10px 0;
+  border-bottom: 1px solid #c6c6c6;
 }
 
 ul.tabbar li {
   float: left;
   list-style: none;
-  text-transform: uppercase;
+  border-radius: 5px;
+  -moz-border-radius: 5px;
+  -webkit-border-radius: 5px;
+}
+
+ul.tabbar li.current {
+  border-top: 1px solid #c6c6c6;
+  border-left: 1px solid #c6c6c6;
+  border-right: 1px solid #c6c6c6;
+}
+
+ul.tabbar li.hover {
 }
 
 ul.tabbar li h2 a {
-  font-color: inherit;
+  color: inherit;
+  text-decoration: none;
+  font-size: 18px;
+  padding: 1.2em;
 }
-
-
 
 
 /*

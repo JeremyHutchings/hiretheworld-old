@@ -1,6 +1,10 @@
-<? if(!empty($user->about) or $owns): ?>
-  <div class="span-16" id="about">
+<? if (empty($user->about)): ?>
+  <? if ($owns): ?>
+    Tell us who you are in 100 characters or less
+  <? else: ?>
+  <? endif ?>
+<? else: ?>
+  <div class="span-11" id="about">
     <?= nl2br($user->_html->about) ?>
   </div>
-  <? if($bodyedit): ?><div class="left highlight hidden" id="body-edit"></div><? endif ?>
 <? endif ?>

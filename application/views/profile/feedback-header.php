@@ -1,14 +1,9 @@
 <? $feedback = $user->feedbackFull() ?>
 <div class ="span-6 right feedback dark-grey frame append-bottom" id="right-header">
 
-  <div class="span-3 align-center" id="contests-won">
-    <div class="span-3 bold header-lg">Contests Won</div>
-    <div class="span-3 bold header-xlg"><?= $user->earnStats('d')->count ?></div>
-  </div>
-
-  <div class="span-3 align-center last" id="">
-    <div class="span-3 bold header-lg">Feedback</div>
-    <div class="span-3 bold header-xlg">
+  <div class="span-6 header-lg" id="">
+    <div class="span-3">Feedback:</div>
+    <div class="span-3 align-right last">
       <? if(!empty($feedback)): ?>
         <? $stars = 0 ?>
         <div class = "span-3 hidden star-ratings">
@@ -29,17 +24,23 @@
           <div class="span-3 align-right detail-star-rating"><?= starRating(0) ?></div>
         <? endif ?>
       <? endif ?>
+      <a class="small" id="feedback-link" href="#">4 customer reviews</a>
     </div>
   </div>
 
-  <div class="span-3 align-center" id="">
-    <div class="span-3 bold header-lg">Design Entries</div>
-    <div class="span-3 bold header-xlg">117</div>
+  <div class="span-6 header-lg" id="contests-won">
+    <div class="span-3">Contests Won:</div>
+    <div class="span-3 align-right last"><?= $user->earnStats('d')->count ?></div>
   </div>
 
-  <div class="span-3 align-center last" id="">
-    <div class="span-3 bold header-lg">Total Earned</div>
-    <div class="span-3 bold header-xlg"><?= money($user->totalEarned()) ?></div>
+  <div class="span-6 header-lg" id="">
+    <div class="span-3">Design Entries:</div>
+    <div class="span-3 align-right last">117</div>
+  </div>
+
+  <div class="span-6 header-lg" id="">
+    <div class="span-3">Total Earned:</div>
+    <div class="span-3 align-right last"><?= money($user->totalEarned()) ?></div>
   </div>
 </div>
 
