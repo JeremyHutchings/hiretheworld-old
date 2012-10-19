@@ -1217,7 +1217,7 @@ class Admin extends CI_Controller {
     $this->load->view('includes/main', $data);
   }
 
-  function processWithdrawal($id, $mtcn = null)
+  public function processWithdrawal($id, $mtcn = null)
   {
     $this->checkAccess();
 
@@ -1242,7 +1242,7 @@ class Admin extends CI_Controller {
     redirect('admin/withdrawals');
   }
 
-  function processCancelWithdrawal($id)
+  public function processCancelWithdrawal($id)
   {
     $this->checkAccess();
 
@@ -1281,7 +1281,7 @@ class Admin extends CI_Controller {
   *
   * Adds a niche to the niche list.
   */
-  function addNiche()
+  public function addNiche()
   {
     $this->checkAccess();
 
@@ -1303,7 +1303,7 @@ class Admin extends CI_Controller {
    * Saves niches for a contest - intended to be used via ajax
    * @return json Returns true if everything worked
    */
-  function updateContestNiches() {
+  public function updateContestNiches() {
     $this->checkAccess();
 
     $niches = $this->input->post('niches');
@@ -1344,7 +1344,7 @@ class Admin extends CI_Controller {
    * Saves the individual item when you click yes/no in the mkt material tab
    *
    */
-  function updateMktMaterial()
+  public function updateMktMaterial()
   {
     $this->checkAccess();
 
@@ -1461,7 +1461,7 @@ class Admin extends CI_Controller {
    * and mark them as mkt material, assign to niches, etc...
    *
    */
-  function mkt($type = 'contest', $selected = 'waiting', $page = 1, $niche = null)
+  public function mkt($type = 'contest', $selected = 'waiting', $page = 1, $niche = null)
   {
     $this->checkAccess();
 
@@ -1641,7 +1641,7 @@ class Admin extends CI_Controller {
     $this->load->view('includes/main', $data);
   } // mkt
 
-  function create_contest_thumb($contest_id = null, $entry_id = null)
+  public function create_contest_thumb($contest_id = null, $entry_id = null)
   {
     $this->checkAccess();
 
@@ -1728,7 +1728,7 @@ class Admin extends CI_Controller {
     $this->load->view('includes/main', $data);
   }
 
-  function leaderboard($start_date = null, $end_date = null)
+  public function leaderboard($start_date = null, $end_date = null)
   {
     $this->checkAccess();
 
@@ -1784,7 +1784,7 @@ class Admin extends CI_Controller {
     $this->load->view('includes/main', $data);
   }
 
-  function exportAccountsToExcel($start_date = null, $end_date = null)
+  public function exportAccountsToExcel($start_date = null, $end_date = null)
   {
     $this->checkAccess();
 
@@ -1832,7 +1832,7 @@ class Admin extends CI_Controller {
     query_to_csv($query, true, 'accounts ['.$start_date.'-'.$end_date.'].csv');
   }
 
-  function exportContactsToExcel($start_date = null, $end_date = null)
+  public function exportContactsToExcel($start_date = null, $end_date = null)
   {
     $this->checkAccess();
 
@@ -1888,7 +1888,7 @@ class Admin extends CI_Controller {
    * if it exists, rename the file and try again
    * @todo  use new upload() method from the file model
    */
-  function upload()
+  public function upload()
   {
     $this->checkAccess();
 
@@ -1945,7 +1945,7 @@ class Admin extends CI_Controller {
   /**
    * Approve a paymentmethod
    */
-  function approvePaymentMethod($id)
+  public function approvePaymentMethod($id)
   {
     $this->checkAccess();
 
@@ -1967,7 +1967,7 @@ class Admin extends CI_Controller {
   /**
    * reset verification tries field in payment method
    */
-  function resetPaymentMethod($id)
+  public function resetPaymentMethod($id)
   {
     $this->checkAccess();
 
@@ -1985,7 +1985,7 @@ class Admin extends CI_Controller {
   /**
    * unlock payment method
    */
-  function unlockPaymentMethod($id)
+  public function unlockPaymentMethod($id)
   {
     $this->checkAccess();
 
@@ -1999,7 +1999,7 @@ class Admin extends CI_Controller {
     redirect($this->history->pop());
   }
 
-  function affiliates()
+  public function affiliates()
   {
     $this->checkAccess();
 
@@ -2017,7 +2017,7 @@ class Admin extends CI_Controller {
     $this->load->view('includes/main', $data);
   }
 
-  function payUser($user_id, $project_id)
+  public function payUser($user_id, $project_id)
   {
     $this->checkAccess();
 
@@ -2030,7 +2030,7 @@ class Admin extends CI_Controller {
     redirect('admin/userDetails/'.$this->user->id);
   }
 
-  function surveys($excel = false)
+  public function surveys($excel = false)
   {
     $this->checkAccess();
 
@@ -2069,7 +2069,7 @@ class Admin extends CI_Controller {
    *
    * @param integer (user id)
    */
-  function ledgerCredits($id)
+  public function ledgerCredits($id)
   {
     $this->checkAccess();
 
@@ -2170,7 +2170,7 @@ class Admin extends CI_Controller {
    *
    * @param integer (user id)
    */
-  function processLedgerCredits($id)
+  public function processLedgerCredits($id)
   {
     $this->checkAccess();
 
@@ -2230,7 +2230,7 @@ class Admin extends CI_Controller {
    * displays a list of users who have filled out heard about us
    *
    */
-  function heard_about_us()
+  public function heard_about_us()
   {
     $this->checkAccess();
 
@@ -2347,7 +2347,90 @@ class Admin extends CI_Controller {
     $this->load->view('includes/main', $data);
   }
 
-  function simulation($post = '', $id = 1)
+  /**
+   * generate view for comments
+   *
+   * Comments should appear in reverse chronological order with option
+   * to delete comments.
+   *
+   * $days is the number of days before today to fetch comments for.
+   *
+   * @param integer
+   */
+  public function comments($days = 3)
+  {
+    $this->checkAccess();
+
+    $days = (int)$days;
+
+    $data['assets'] = get_assets('admin/comments');
+    $data['view'] = 'admin/wrapper';
+    $data['view_page'] = 'admin/comments';
+    $data['page'] = 'comments';
+    $data['page_description'] = '';
+    $data['page_title'] = 'Comments Dashboard';
+
+    $comment_date = dbtime(time() - ($days * 24 * 60 * 60));
+    $data['comment_date'] = $comment_date;
+
+    $this->load->model('SystemProject', 'systemProject', true);
+    $this->load->model('Comment', 'comment', true);
+
+    $data['systemProject'] = $this->systemProject;
+    $data['comment'] = $this->comment;
+
+    // get a starting point of projects to get comments for
+    $query = '
+      SELECT project_id, freelancer_id, MAX(id) AS comment_id, MAX(date) AS comment_date
+      FROM comments
+      WHERE date >= "' . $comment_date . '"
+      GROUP BY project_id, freelancer_id
+      ORDER BY comment_date DESC
+    ';
+
+    $data['project_data'] = $this->db->query($query)->result();
+
+
+    $this->load->view('includes/main', $data);
+  }
+
+  /**
+   * (soft) delete comment by id
+   *
+   * This is intended to be an ajax function.
+   *
+   * $comment_id is the global comment id in the comments table.  If
+   * $delete is false, undelete the comment.
+   *
+   * @param integer
+   * @param bool
+   */
+  public function comments_delete($comment_id, $delete = true)
+  {
+    $this->checkAccess();
+
+    $this->load->model('comment', 'comment', true);
+    $this->comment->read($comment_id);
+
+    if ($this->comment->exists())
+    {
+      if ($delete)
+      {
+        $this->comment->delete();
+      }
+      else
+      {
+        $this->comment->deleted = 0;
+        $this->comment->save();
+      }
+
+      view_json_response(array('status' => true));
+    }
+
+    view_json_response(array('status' => false));
+  }
+
+  public function simulation($post = '', $id = 1)
   {
     $this->checkAccess();
 
