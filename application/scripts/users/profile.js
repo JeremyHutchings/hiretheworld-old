@@ -18,13 +18,28 @@ function unhiliteArea()
 function transformIntoField() {
   $(this).hide();
   $(this).siblings('form').show();
+  $(this).siblings('form').children().first().focus();
 }
 
 function saveField() {
-  $(this).submit();
+  // need to intercept ajax and display stuff
+  // $(this).submit();
+  // only save if the stuff has changed
+  alert($(this).text());
+  original_val = $(this).siblings('.editable').text();
+  alert(original_val);
+
+  if ( $(this).val() != original_val ) {
+    //$(this).submit();
+  }
+  else {
+    cancelField();
+  }
 }
 
 function cancelField() {
+  $(this).hide();
+  $(this).siblings('.editable').show();
 }
 
 var page_title;
@@ -39,6 +54,10 @@ $(function(){
   $('.editable').hover(hiliteArea, unhiliteArea);
   $('.editable').click(transformIntoField);
   $('form').focusout(saveField);
+  $('form').keyup(function(ev) {
+    if (e.keyCode == 13) { saveField(); }
+    if (e.keyCode == 27) { cancelField(); }
+  });
 
   $('a.portfolio-detail').live('click', function(ev){
     ev.preventDefault();
