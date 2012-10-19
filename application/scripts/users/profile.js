@@ -15,6 +15,18 @@ function unhiliteArea()
   $(this).removeClass('hoveredit');
 }
 
+function transformIntoField() {
+  $(this).hide();
+  $(this).siblings('form').show();
+}
+
+function saveField() {
+  $(this).submit();
+}
+
+function cancelField() {
+}
+
 var page_title;
 
 $(function(){
@@ -25,6 +37,8 @@ $(function(){
 
   // Set up fields to be editable on the fly
   $('.editable').hover(hiliteArea, unhiliteArea);
+  $('.editable').click(transformIntoField);
+  $('form').focusout(saveField);
 
   $('a.portfolio-detail').live('click', function(ev){
     ev.preventDefault();
