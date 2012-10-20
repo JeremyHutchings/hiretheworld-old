@@ -1,4 +1,4 @@
-<div id="ie7-compat-dummy"></div>
+<script type="text/javascript">var style_version = 2;</script>
 <?
   if ($this->auth_user->loggedIn())
   {
@@ -56,10 +56,7 @@
         <div class="nav-collapse">
           <ul class="nav">
             <li class="dropdown">
-              <a href="#" class="dropdown-toggle" data-toggle="dropdown">
-                Get Started
-                <b class="caret"></b>
-              </a>
+              <a href="#" class="dropdown-toggle" data-toggle="dropdown">Get Started<b class="caret"></b></a>
               <ul class="dropdown-menu">
                 <li><a href="<?= site_url('designtourney/projects/new/') ?>">Start a Design Contest</a></li>
                 <li><a href="<?=site_url('pricing')?>">Pricing</a></li>
@@ -67,10 +64,7 @@
               </ul>
             </li>
             <li class="dropdown">
-              <a href="#" class="dropdown-toggle" data-toggle="dropdown">
-                Our Work
-                <b class="caret"></b>
-              </a>
+              <a href="#" class="dropdown-toggle" data-toggle="dropdown">Browse<b class="caret"></b></a>
               <ul class="dropdown-menu">
                 <li><a href="<?= site_url('graphic-design/examples/all') ?>">Design Gallery</a></li>
                 <li><a href="<?= site_url('browse/projects/DESIGN') ?>">Open Contests</a></li>
@@ -78,20 +72,14 @@
               </ul>
             </li>
             <li class="dropdown">
-              <a href="#" class="dropdown-toggle" data-toggle="dropdown">
-                Earny Money
-                <b class="caret"></b>
-              </a>
+              <a href="#" class="dropdown-toggle" data-toggle="dropdown">Earny Money<b class="caret"></b></a>
               <ul class="dropdown-menu">
                 <li><a href="<?= site_url('browse/projects/OPEN') ?>">Find Design Work</a></li>
                 <li><a href="<?= site_url('referrals/affiliate-program') ?>">Affiliate Program</a></li>
               </ul>
             </li>
             <li class="dropdown">
-              <a href="#" class="dropdown-toggle" data-toggle="dropdown">
-                Help
-                <b class="caret"></b>
-              </a>
+              <a href="#" class="dropdown-toggle" data-toggle="dropdown">Help<b class="caret"></b></a>
               <ul class="dropdown-menu">
                 <li><a href="<?= site_url('how-it-works/contests-employers') ?>">How Contests Work</a></li>
                 <li><a href="http://hiretheworld.zendesk.com" target="_blank">Help Center</a></li>
@@ -102,17 +90,18 @@
           </ul>
           <ul class="nav pull-right">
             <li class="dropdown">
-              <a href="#" class="dropdown-toggle" data-toggle="dropdown">
-                <?= $this->auth_user->_html->user_name ?>
-                <b class="caret"></b>
-              </a>
+              <a href="#" class="dropdown-toggle" data-toggle="dropdown"><span id="countUnreadNotifications" class="badge">0</span> &nbsp;<b class="caret"></b></a>
+              <ul id="notificationsDropdown" class="dropdown-menu hide">
+              </ul>
+            </li>
+            <li class="dropdown">
+              <a href="#" class="dropdown-toggle" data-toggle="dropdown"><?= $this->auth_user->_html->user_name ?><b class="caret"></b></a>
               <ul class="dropdown-menu">
-                <li><a href="<?= site_url('/profile') ?>">Profile</a></li>
-                <li><a href="<?= site_url('/home/dashboard') ?>">Dashboard</a></li>
-                <li><a href="<?= site_url('profile/'.$this->auth_user->_uri->user_name.'/') ?>">Profile</a></li>
-                <li><a href="<?= site_url('financials/') ?>">Account Balance</a></li>
-                <li><a href="<?= site_url('settings/') ?>">Settings</a></li>
-                <li><a href="<?= site_url('users/logout/') ?>">Logout</a></li>
+                <li><a href="<?= site_url('/home/dashboard') ?>"><i class="icon-home"></i> Dashboard</a></li>
+                <li><a href="<?= site_url('profile/'.$this->auth_user->_uri->user_name.'/') ?>"><i class="icon-user"></i> Profile</a></li>
+                <li><a href="<?= site_url('financials/') ?>"><i class="icon-bar-chart"></i> Account Balance</a></li>
+                <li><a href="<?= site_url('settings/') ?>"><i class="icon-cog"></i> Settings</a></li>
+                <li><a href="<?= site_url('users/logout/') ?>"><i class="icon-signout"></i> Logout</a></li>
               </ul>
             </li>
           </ul>

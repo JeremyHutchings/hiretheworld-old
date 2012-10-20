@@ -23,7 +23,7 @@
       );
       $base_styles_v2 = array(
         'style.less',
-        'HTW/fallr.css',
+        'HTW/fallr.css'
       );
 
       if( (!isset($assets['style_version']) || $assets['style_version'] == 1) )
