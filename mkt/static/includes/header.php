@@ -36,7 +36,7 @@
         <a href="<?= site_url('how-it-works/contests-employers') ?>">How It Works</a>
       </div>
       <div class="menu">
-        <a href="<?= site_url('designtourney/projects/new/') ?>">Pricing</a>
+        <a href="<?= site_url('pricing') ?>">Pricing</a>
       </div>
       <div class="menu">
         <a href="<?= site_url('graphic-design/examples/all') ?>">Gallery</a>
@@ -45,7 +45,7 @@
     <div class="right signed-out">
       <div class="buttons">
         <a href="<?=site_url('users/login')?>" class="btn btn-large">Sign In</a>
-        <a href="<?=site_url('designtourney/projects/new')?>" class="btn btn-large btn-primary">Start a Project</a>
+        <a href="<?=site_url('start-a-design-contest')?>" class="btn btn-large btn-primary">Start a Project</a>
       </div>
     </div>
   </div>

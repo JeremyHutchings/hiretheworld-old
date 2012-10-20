@@ -15,6 +15,7 @@
     'jquery/jquery.autoresize.js',
     'jquery/json2.js',
     'jquery/viewport.js',
+    'jquery/jquery.htw.placeholder.js',
     'HTW/login-dropdown.js',
     'HTW/main.js',
     'HTW/navbar.js',
@@ -22,6 +23,11 @@
     'HTW/analytics.js',
     'HTW/zenhelp.js',
   );
+  if( (isset($assets['style_version']) && $assets['style_version'] == 2) )
+  {
+    $base_scripts[] = 'bootstrap/bootstrap.min.js';
+    $base_scripts[] = 'respond.min.js';
+  }
 
   $scripts = array_merge($base_scripts, $assets['scripts']);
   if( ENVIRONMENT == 'testing' || ENVIRONMENT == 'production' || ENVIRONMENT == 'development')

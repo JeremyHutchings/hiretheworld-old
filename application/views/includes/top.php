@@ -50,13 +50,13 @@
         <div class="menu dropdown">
           <b>Get Started</b>
           <ul class="list">
-            <li class="first-element"><a href="<?= site_url('designtourney/projects/new/') ?>">Start a Design Contest</a></li>
+            <li class="first-element"><a href="<?= site_url('start-a-design-contest') ?>">Start a Design Contest</a></li>
             <li><a href="<?= site_url('how-it-works/contests-employers') ?>">How Contests Work</a></li>
             <li class="last-element"><a href="<?= site_url('pricing') ?>">Pricing</a></li>
           </ul>
         </div>
         <div class="menu dropdown">
-          <b>Our Work</b>
+          <b>Browse</b>
           <ul class="list">
             <li class="first-element"><a href="<?= site_url('graphic-design/examples/all') ?>">Design Gallery</a></li>
             <li><a href="<?= site_url('browse/projects/DESIGN') ?>">Open Contests</a></li>

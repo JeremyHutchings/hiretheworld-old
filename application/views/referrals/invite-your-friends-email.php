@@ -14,7 +14,7 @@
     <hr class="space" />
     <div class="manual-email-list">
       <img src="<?=site_url('application/images/invite-your-friends').'ajax-loader.gif'?>" alt="" class="email-loader hidden"/>
-      <?= form_input(array('name' => 'email-list-box', 'value' => '', 'placeholder' => 'Enter emails here...', 'class' => 'email-list-box')) ?>
+      <?= form_input(array('name' => 'email-list-box', 'value' => '', 'placeholder' => 'Enter emails here...', 'class' => 'span6-5 email-list-box')) ?>
     </div>
     <div class="error-box">&nbsp;</div>
   <? else: ?>
@@ -57,10 +57,10 @@
   <b>2. Write a Personal Message</b><br/>
   <em>Optional</em>
   <hr class="space" />
-  <?= form_textarea('personal-message', '', 'class="char-count" maxlength="1500" id="personal-message"'.(((is_array($emails) && count($emails) > 0) || !empty($manual)) ? '' : ' disabled="disabled"')) ?>
+  <?= form_textarea('personal-message', '', 'class="span6-5 char-count" maxlength="1500" id="personal-message"'.(((is_array($emails) && count($emails) > 0) || !empty($manual)) ? '' : ' disabled="disabled"')) ?>
   <?= form_label('<span class="char-count">1500</span><span> characters left</span>', 'personal-message') ?>
   <hr class="space" />
-  <a href="#" class="action send-emails<?=(is_array($emails) && count($emails) > 0 ? '' : ' disabled ').($over_limit ? ' over-limit' : '')?> align-right">Send Invites!</a>
-  <a href="#" class="do-later action silver">Cancel</a>
+  <button class="btn btn-primary send-emails<?=(is_array($emails) && count($emails) > 0 ? '' : ' disabled ').($over_limit ? ' over-limit' : '')?> align-right">Send Invites!</button>
+  <button class="btn do-later">Cancel</button>
   <?= form_close() ?>
 <? endif ?>

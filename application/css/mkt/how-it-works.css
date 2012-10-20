@@ -5,7 +5,7 @@
  * Fully installable fonts can be purchased at http://www.fontspring.com
  *
  * The fonts included in this stylesheet are subject to the End User License you purchased
- * from Fontspring. The fonts are protected under domestic and international trademark and 
+ * from Fontspring. The fonts are protected under domestic and international trademark and
  * copyright law. You are prohibited from modifying, reverse engineering, duplicating, or
  * distributing this font software.
  *
@@ -8192,7 +8192,7 @@ h2 {
   margin-top: 30px;
   padding-top: 55px;
 }
-.contest-example {
+.selection-box {
   position: relative;
   color: #687681;
   background-color: #ffffff;
@@ -8216,35 +8216,35 @@ h2 {
   -moz-box-shadow: 0 1px 4px rgba(0, 0, 0, 0.2);
   box-shadow: 0 1px 4px rgba(0, 0, 0, 0.2);
 }
-.contest-example p {
+.selection-box p {
   margin-bottom: 5px;
 }
-.contest-example .logo-icon {
+.selection-box .logo-icon {
   margin-top: 30px;
   padding-top: 55px;
   background: url('https://ddx0up2kmekjw.cloudfront.net/images/new-wrapper/logo-icon-highlight.png') top center no-repeat;
 }
-.contest-example .print-icon {
+.selection-box .print-icon {
   margin-top: 30px;
   padding-top: 55px;
   background: url('https://ddx0up2kmekjw.cloudfront.net/images/new-wrapper/print-icon.png') top center no-repeat;
 }
-.contest-example .packaging-icon {
+.selection-box .packaging-icon {
   margin-top: 30px;
   padding-top: 55px;
   background: url('https://ddx0up2kmekjw.cloudfront.net/images/new-wrapper/packaging-icon.png') top center no-repeat;
 }
-.contest-example .website-icon {
+.selection-box .website-icon {
   margin-top: 30px;
   padding-top: 55px;
   background: url('https://ddx0up2kmekjw.cloudfront.net/images/new-wrapper/website-icon.png') top center no-repeat;
 }
-.contest-example .business-card-icon {
+.selection-box .business-card-icon {
   margin-top: 30px;
   padding-top: 55px;
   background: url('https://ddx0up2kmekjw.cloudfront.net/images/new-wrapper/business-card-icon.png') top center no-repeat;
 }
-.contest-example .bottom {
+.selection-box .bottom {
   width: 100%;
   background-color: #ececec;
   position: absolute;
@@ -8257,15 +8257,15 @@ h2 {
   -moz-border-radius: 0 0 10px 10px;
   border-radius: 0 0 10px 10px;
 }
-.contest-example .bottom p {
+.selection-box .bottom p {
   font-size: 32px;
 }
-.contest-example .bottom p.small {
+.selection-box .bottom p.small {
   font-size: 12px;
   margin-bottom: 0;
   color: #94989b;
 }
-.contest-example.highlight {
+.selection-box.highlight {
   margin-top: -10px;
   height: 220px;
   border-color: #39aef1;
@@ -8278,17 +8278,17 @@ h2 {
   -moz-box-shadow: 0 0 8px #39aef1;
   box-shadow: 0 0 8px #39aef1;
 }
-.contest-example.highlight .popular {
+.selection-box.highlight .popular {
   font-size: 14px;
   margin-top: -22px;
 }
-.contest-example.highlight .bottom {
+.selection-box.highlight .bottom {
   background-color: #e7eef6;
 }
-.contest-example.highlight .bottom p {
+.selection-box.highlight .bottom p {
   font-size: 38px;
 }
-.contest-example.highlight .bottom p.small {
+.selection-box.highlight .bottom p.small {
   font-size: 12px;
   color: #557898;
 }

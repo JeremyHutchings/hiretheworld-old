@@ -1,25 +1,43 @@
-<div id="header-yellow">
+<div id="content" class="login-forgot-container">
   <div class="container">
-    <h1>Did you forget your password?</h1>
-  </div>
-</div>
-<div id="content">
-  <div class="container">
-    <div class="span-24 last prepend-top">
-      Please enter your email. If we find the record in our database, we will reset your password and send you a confirmation email.
+
+    <div class="row">
+      <div class="page-header">
+        <h1 class="span12">Did you forget your password?</h1>
+      </div>
     </div>
-    <form action="<?= site_url('users/reset') ?>" method="post" id="forgot-form">
-      <div class="span-24 prepend-top last">
-        <div class="span-2">
-          <?= form_label('Email:','email_address', array('class'=>'font-dark')) ?>
-        </div>
-        <div class="span-20 last">
-          <?= form_input('email_address', set_value('email_address')) ?>
+
+    <div class="row">
+      <div class="span12">
+        <div class="well well-white">
+
+          <form id="forgot-form" action="<?= site_url('users/reset') ?>" method="post">
+
+            <div class="row blurb">
+              <div class="span5 offset3">
+                <p>
+                  Please enter your email. If we find the record in our database, we will reset your password and send you a confirmation email.
+                </p>
+              </div>
+            </div>
+
+            <div class="row">
+              <div class="span5 offset3">
+                <?= form_input('email_address', set_value('email_address'), 'class="span5 required" placeholder="Email"') ?>
+              </div>
+            </div>
+
+            <div class="row">
+              <div class="span5 offset3">
+                <button type="submit" class="btn btn-primary btn-large">Submit</button>
+              </div>
+            </div>
+
+          </form>
+
         </div>
       </div>
-      <div class="span-3 prepend-17 append-2">
-        <a class="action" href="#" title="Submit">Submit</a>
-      </div>
-    </form>
+    </div>
+
   </div>
 </div>

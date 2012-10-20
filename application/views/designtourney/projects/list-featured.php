@@ -10,7 +10,7 @@
     <p class="span-24 prepend-top login-msg">
     <a href="<?= site_url('browse/projects/DESIGN') ?>">View all contests</a>
       or
-      <a href="<?= site_url('designtourney/projects/new') ?>">start your own contest now!</a>
+      <a href="<?= site_url('start-a-design-contest') ?>">start your own contest now!</a>
     </p>
     <? foreach ( $projects as $project ): ?>
       <? $project = $projectObject->load($project); ?>

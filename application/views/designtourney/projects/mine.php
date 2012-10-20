@@ -36,7 +36,7 @@
         <? endif ?>
       </ul>
       <? if($user_type == 'client'): ?>
-        <a href="/designtourney/projects/new" class="action-tab right">Start a Contest</a>
+        <a href="site_url('start-a-design-contest')" class="action-tab right">Start a Contest</a>
       <? else: ?>
         <a class="action-tab right" href="<?= site_url('/browse/projects/DESIGN/') ?>" title="Browse Contests">Browse Contests</a>
       <? endif ?>
@@ -55,7 +55,7 @@
           $remaining = $project->remainingTime();
           if( $project->status('Draft') )
             if( $project->isType('dt_project') )
-              $link = site_url('designtourney/projects/new/'.$this->project->id);
+              $link = site_url('start-a-design-contest/'.$project->projectType()->url_name.'/'.$project->id);
             else
               $link = site_url( contest_uri( $project ) . 'projects/create/'.$project->project_type_id.'/'.$project->budget_type_id.'/'.$project->id );
 

@@ -35,6 +35,7 @@
         <? // CUSTOM FILTERS for new projects digest emails ?>
         <? if( $groupCode == 8 ): ?>
           <div class="span-18 last prepend-half">
+            <? if (0): // hide filter functions ?>
             <div class = "span-8 append-10 bold">
               Here are your saved customized filters. Check the ones you would like to be emailed about:
             </div>
@@ -55,6 +56,7 @@
               <a href = "<?= site_url('browse/OPEN') ?>">Go to the "Find Work" page to customize and create new lists</a>
             </div>
             <hr class = "span-11 prepend-top">
+            <? endif // hide filter functions ?>
 
             <? // WEEKDAYS for new projects digest emails ?>
             <div class="span-18 last days" id="<?= '_26'?>">

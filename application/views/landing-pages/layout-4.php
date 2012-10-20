@@ -7,7 +7,7 @@
           <div id="home-hero" class="hero-unit" style="background:url('<?= page_text($page_data['page_config'],'main_image', $mode) ?>') no-repeat bottom center";>
             <h1 class="span5 right"><?= page_text($page_data['page_config'],'chalkboard_title', $mode) ?></h1>
             <p class="span5 right"><?= page_text($page_data['page_config'],'chalkboard_description', $mode) ?></p>
-            <div class="span5 right"><a href="<?=site_url('designtourney/projects/new')?>" class="btn btn-success btn-xlarge" id="main-cta"><?= page_text($page_data['page_config'],'chalkboard_button', $mode) ?></a><br/><b class="small-font">Don't worry, you'll love the results!</b>
+            <div class="span5 right"><a href="<?=site_url('start-a-design-contest')?>" class="btn btn-success btn-xlarge" id="main-cta"><?= page_text($page_data['page_config'],'chalkboard_button', $mode) ?></a><br/><b class="small-font">Don't worry, you'll love the results!</b>
               <div class="guarantee"></div>
             </div>
           </div>
@@ -236,7 +236,7 @@
           <div class="span12 get-started background-light-blue">
             <div class="row">
               <div class="span8 offset3">
-                <a href="<?=site_url('designtourney/projects/new')?>" class="btn btn-success btn-xlarge">Create Your Contest Now!</a><br class="hidden-desktop" />
+                <a href="<?=site_url('start-a-design-contest')?>" class="btn btn-success btn-xlarge">Create Your Contest Now!</a><br class="hidden-desktop" />
                 <b>OR <a href="<?=site_url('how-it-works/contests-employers')?>">Check out How it Works</a></b>
               </div>
             </div>

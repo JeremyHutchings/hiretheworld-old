@@ -968,7 +968,7 @@ class HTW_User extends BaseModel
 
     $amount2 = Ledger::roundExternal($amount - $amount1);
 
-    if (is_numeric($params['country_code']) && is_numeric($params['area_code']) && is_numeric($params['number']))
+    if (isset($params['country_code']) && is_numeric($params['country_code']) && is_numeric($params['area_code']) && is_numeric($params['number']))
     {
       $params['phone'] = $params['country_code'] . '-' . $params['area_code'] . '-' . $params['number'];
     }
@@ -3626,16 +3626,23 @@ class HTW_User extends BaseModel
     $index = '_has_role_'.$this->id.'_'.$type;
     if( !isset( $this->_custom_vars[$index] ) )
     {
-      if( $type == self::$_USER_TYPES['Client'] )
-        $this->_custom_vars[$index] = ($ci->db->select('count(*) cnt')->where( array('user_id' => $this->id) )->get('employers')->row()->cnt > 0);
-      elseif( $type == self::$_USER_TYPES['Provider'] )
-        $this->_custom_vars[$index] = (($ci->db->select('count(*) cnt')->where( array('user_id' => $this->id) )->get('contractors')->row()->cnt > 0) or !$this->mustSee('complete_subscription') );
-      elseif( $type == self::$_USER_TYPES['Administrator'] )
-        $this->_custom_vars[$index] = ($this->user_type_id == self::$_USER_TYPES['Administrator']);
-      elseif( $type == self::$_USER_TYPES['Moderator'] )
-        $this->_custom_vars[$index] = ($this->user_type_id == self::$_USER_TYPES['Moderator']);
-      else
-        $this->_custom_vars[$index] = false;
+      switch ($type)
+      {
+        case self::$_USER_TYPES['Client'] :
+          $this->_custom_vars[$index] = ($this->user_type_id == $type) || ($ci->db->select('count(*) cnt')->where( array('user_id' => $this->id) )->get('employers')->row()->cnt > 0);
+          break;
+        case self::$_USER_TYPES['Provider'] :
+          $this->_custom_vars[$index] = ($this->user_type_id == $type) ||(($ci->db->select('count(*) cnt')->where( array('user_id' => $this->id) )->get('contractors')->row()->cnt > 0) or !$this->mustSee('complete_subscription') );
+          break;
+        case self::$_USER_TYPES['Administrator'] :
+        case self::$_USER_TYPES['Moderator'] :
+          $this->_custom_vars[$index] = ($this->user_type_id == $type);
+          break;
+        default :
+          $this->_custom_vars[$index] = false;
+          break;
+      }
+
     }
 
     return $this->_custom_vars[$index];
@@ -3786,8 +3793,44 @@ class HTW_User extends BaseModel
 
     if (isset(htw_user::$_USER_TYPES[$type])) $type = htw_user::$_USER_TYPES[$type];
     elseif (!in_array($type, htw_user::$_USER_TYPES)) return;
-    if( !$this->hasRole($type) )
+    if (!$this->hasRole($type))
+    {
       $ci->db->insert('users_types', array('user_id'=>$this->id, 'type'=>$type));
+
+      // subscribe new designer to new contests if not already
+      // subscribed
+      if ($type == 2)
+      {
+        $filter = $ci->load->model_temp('UserFilter', true);
+        $filter->read(array('user_id' => $this->id));
+        if (!$filter->exists())
+        {
+          // Put the default values for a filter into it
+          $filter->defaultFilter('ALL');
+          $filter->subcategory_list_contest = '{"3":3}';
+
+          $filter->user_id = $this->id;
+          $filter->name = 'My Personalized Filter';
+          // Set status to open
+          $filter->global_status_mask = userfilter::getStatusGroup('OPEN');
+          $filter->save();
+
+          $objectClass = $filter->getClass();
+          $messageType = 50004; // This is for a new open system project
+
+          // Subscribe to the filter we just created
+          $subscription = $ci->load->model_temp('Subscription', true);
+          $subscription->add($this->id, $objectClass, $messageType, $filter->id);
+
+          // if user subscribe anything relates to new job/contest
+          // 26 needs to be there
+          $this->subscribe(26);
+        }
+
+      }
+
+    }
+
   }
 
   /**
@@ -4284,7 +4327,7 @@ class HTW_User extends BaseModel
         $name = $this->input->post('cardOwner');
         if(empty($this->first_name) && empty($this->last_name) && !empty($name))
         {
-          $this->first_name = implode(' ',explode(' ', $name, -1));
+          $this->first_name = implode(' ', explode(' ', $name, -1));
           $name = explode(' ', $name);
           $this->last_name = array_pop($name);
         }

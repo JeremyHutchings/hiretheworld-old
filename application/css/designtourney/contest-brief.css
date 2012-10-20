@@ -60,6 +60,10 @@
       -moz-border-radius-topleft: 0;
           border-top-left-radius: 0;
 }
+.expander-content .label {
+  margin-top: 35px;
+  font-weight: bold;
+}
 
 
 /*----------------------------------------

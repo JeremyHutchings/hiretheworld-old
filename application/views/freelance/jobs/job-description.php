@@ -18,7 +18,7 @@
         <input type="hidden" name="category_id" value="25" id="category_id">
 
         <? if( $job->published() ): ?>
-            <strong><a href="/designtourney/projects/new/" id="consider-contest" >Consider creating a Design Contest!</a></strong>
+            <strong><a href="/start-a-design-contest/" id="consider-contest" >Consider creating a Design Contest!</a></strong>
         <? else: ?>
           <div class="notification-message-container notification-class-general span-21 " id="consider-contest">
             <div class="notification-message-content">
@@ -33,7 +33,7 @@
               <strong><a href="<?= site_url('how-it-works/contests-employers') ?>">Learn more about Design Contests</a></strong>
               <div class="right prepend-top">
                   <a href="#" id="close">No, thanks! I wish to continue posting my design project.</a>
-                <a href="<?= site_url('designtourney/projects/new') ?>" class="action">Get Started Now</a>
+                <a href="<?= site_url('start-a-design-contest') ?>" class="action">Get Started Now</a>
               </div>
             </div>
           </div>

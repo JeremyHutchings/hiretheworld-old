@@ -41,7 +41,7 @@
             <p class="small">it takes less than 5 minutes</p>
           </div>
           <div class="span-11 center cta-dc prepend-top prepend-1">
-            <a href="<?= site_url('designtourney/projects/new'); ?>" class="action large">Start a Contest Today</a>
+            <a href="<?= site_url('start-a-design-contest'); ?>" class="action large">Start a Contest Today</a>
             <p class="small">it takes less than 5 minutes</p>
           </div>
         </div>
@@ -179,7 +179,7 @@
             <p class="small">it takes less than 5 minutes</p>
           </div>
           <div class="span-11 center prepend-1">
-            <a href="<?= site_url('designtourney/projects/new'); ?>" class="action large">Start a Contest Today</a>
+            <a href="<?= site_url('start-a-design-contest'); ?>" class="action large">Start a Contest Today</a>
             <p class="small">it takes less than 5 minutes</p>
           </div>
         </div>

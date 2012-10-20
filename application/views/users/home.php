@@ -146,7 +146,7 @@
             $timeRemaining = $contest->remainingTime();
             if( $contest->status('Draft') )
               if( $contest->isType('dt_project') )
-                $link = site_url('designtourney/projects/new/'.$contest->id);
+                $link = site_url('designtourney/projects/edit/'.$contest->id);
               else
                 $link = site_url( contest_uri( $contest ) . 'projects/create/'.$contest->project_type_id.'/'.$contest->budget_type_id.'/'.$contest->id );
 
@@ -165,7 +165,7 @@
               <? if (strlen($short_name) > 25): ?>
                 <? $short_name = substr($short_name, 0, 25) . '...' ?>
               <? endif ?>
-              <a class="bluelink" href="<?= $link ?>" title = "<?= $contest->_html->name ?>"><?= $short_name ?></a>
+              <a class="bluelink contest-link" href="<?= $link ?>" title = "<?= $contest->_html->name ?>"><?= $short_name ?></a>
             </td>
             <td><a class="bluetext number" href = "<?= site_url(contest_uri( $contest ) . 'project/' . url_title($contest->name) . '//' . $contest->id) ?>"><?= $contest->numberOfEntries(null, array('dt_entries.deleted' => 0)) ?></a></td>
             <td><a class="bluetext number" href = "<?= $link ?>"><?= $contest->commentsCount() ?></a></td>
@@ -202,7 +202,7 @@
       <div class="foot">
         <span class="bluetext"><a href="<?= site_url('designtourney/projects/mine/client') ?>" class="bluelink">View All</a></span>
         <span class="divide"></span>
-        <span class="bluetext"><a href="<?= site_url('designtourney/projects/new/') ?>" class=" bluelink last">Start a New Contest</a></span>
+        <span class="bluetext"><a href="<?= site_url('start-a-design-contest') ?>" class=" bluelink last">Start a New Contest</a></span>
       </div>
     </div>
 
@@ -345,8 +345,6 @@
 
       <div class="foot">
         <div class="bluetext"><a href="<?= site_url('freelance/jobs/mine/active') ?>" class="bluelink">View All</a></div>
-        <span class="divide"></span>
-        <div class="bluetext"><a href="<?= site_url('start-a-design-project') ?>" class="bluelink"> Post a New Project</a></div>
       </div>
     </div>
     <? endif ?>

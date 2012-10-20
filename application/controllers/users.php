@@ -23,17 +23,6 @@ class Users extends CI_Controller {
     $this->login();
   }
 
-  public function toggleName()
-  {
-    $this->history->push($_SERVER['HTTP_REFERER']);
-    if( $this->auth_user->show_name )
-      $this->auth_user->show_name = 0;
-    else
-      $this->auth_user->show_name = 1;
-    $this->auth_user->save();
-    redirect();
-  }
-
   /**
    * signUp
    */
@@ -52,7 +41,14 @@ class Users extends CI_Controller {
       return;
     }
 
-    $data['user_name'] = '';
+    if ( $redirect = $this->input->get('redirect') )
+    {
+      $this->history->push($redirect);
+    }
+
+    $data['user_name'] = ''; // optional
+    $data['first_name'] = '';
+    $data['last_name'] = '';
     $data['email_address'] = '';
     $data['selected_user_type'] = false;
     $data['hide_user_type'] = false;
@@ -106,7 +102,6 @@ class Users extends CI_Controller {
       return;
     }
 
-
     $this->load->library('facebook');
     $this->load->library('tweet');
     $this->load->helper('user_helper');
@@ -124,15 +119,25 @@ class Users extends CI_Controller {
 
     if( $this->user->createNew($this->input->post('email_address'), $this->input, $this->input->post('newsletter'))->exists() )
     {
-     // Log that the user is created and send email if no action after 24 hours
+      // Log that the user is created and send email if no action after 24 hours
       $this->load->model(array('Subscription','SystemLog'));
       $this->Subscription->add($this->user->id, 'HTW_User', SystemLog::getMessageOffset('HTW_User', htw_user::$_LOG_TYPES['new_user']), $this->user->id, 1, true, Subscription::generateTrigger(1));
       $this->user->logClassMessage(htw_user::$_LOG_TYPES['new_user']);
+
+      // add a subscription to new contests if this is a new designer
+      if ($this->input->post('user_type_id') == 2)
+      {
+        $this->subscribe(true, false);
+      }
+
     }
 
     if( !$ajax )
     {
-      redirect();
+      if( $this->input->post('return_url') )
+        redirect($this->input->post('return_url'));
+      else
+        redirect();
       return;
     }
     else
@@ -495,6 +500,12 @@ class Users extends CI_Controller {
           return;
         }
 
+        if( $this->input->post('return_url') )
+        {
+          redirect( $this->input->post('return_url') );
+          return;
+        }
+
         if ($login_action == 'vanilla')
         {
           redirect('forum');
@@ -515,9 +526,18 @@ class Users extends CI_Controller {
     }
     elseif($ajax != 'true')
     {
-      $this->session->set_usermsg(4, 'Invalid username or password');
-      redirect('users/login');
-      return;
+      if( $this->input->post('return_url') )
+      {
+        $this->session->set_usermsg(4, 'Invalid username or password');
+        redirect( $this->input->post('return_url') );
+        return;
+      }
+      else
+      {
+        $this->session->set_usermsg(4, 'Invalid username or password');
+        redirect('users/login');
+        return;
+      }
     }
     else
     {
@@ -3179,6 +3199,41 @@ class Users extends CI_Controller {
 
     // return json and redirect via js
     view_json_response($ret);
+  }
+
+  /**
+  * Save user's address
+  */
+  public function saveAddress()
+  {
+    $address = $this->auth_user->address();
+    if( $address->exists() )
+    {
+      $data['success'] = true;
+    }
+    else
+    {
+      $address->populate( $this->input->post() );
+      $address->user_id = $this->auth_user->id;
+      $this->load->model('country');
+      $data['success'] = false;
+
+      // If we have a country_code instead of a coutnry_id
+      if( $this->input->post('country_code') )
+      {
+        $this->country->read( array('code'=>$this->input->post('country_code')) );
+        $address->country_id = $this->country->id;
+      }
+
+      // Only save if there is a country
+      if( is_numeric($address->country_id) )
+      {
+        $address->save();
+        $data['success'] = true;
+      }
+    }
+
+    view_json_response($data);
   }
 
 }

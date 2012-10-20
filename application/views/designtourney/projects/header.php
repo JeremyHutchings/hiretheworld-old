@@ -1,3 +1,10 @@
+<?
+  // work-around polluted namespace
+  if (isset($data) && (!is_array($data)))
+  {
+    $data = array();
+  }
+?>
 <? // POP-UP MESSAGE WINDOW ?>
 <div id="message-box" class="hidden">
   <form id="message-form" method="post" action="<?= site_url('messages/send') ?>" enctype="multipart/form-data">
@@ -53,7 +60,7 @@
           <br /><br />
           Verifying your payment method will immediately activate your contest.
           <br /><br />
-          If you are unable to verify your payment method, contact us at 1-888-771-9675 and <a href="<?= site_url('users/settings') ?> ">ensure the phone number you supplied with your contact information</a> is correct so we can contact you if necessary.
+          If you are unable to verify your payment method, contact us at 1-888-771-9675 and <a href="<?= site_url('settings') ?> ">ensure the phone number you supplied with your contact information</a> is correct so we can contact you if necessary.
           <br /><br />
           Or, you may <a href="<?= site_url('/financials/payments/') ?>">complete verification for your payment methods</a> to immediately activate your contest.
         </div>
@@ -93,6 +100,7 @@
     <? // ACTION LINKS ?>
     <ul>
     <? if( $project->published() ): ?>
+      <li><a href="<?= site_url('designtourney/projects/edit/'.$project->id) ?>" id="edit-brief" class="icon-edit">Update Brief</a></li>
       <li><a href="#" id="showStats" class="icon-statistics statistics">Show Statistics</a></li>
       <? if ( !$this->auth_user->owns($project) && $project->isHoNUnlocked() &&
                 (($project->hot_or_not_designers != NULL && $this->auth_user->designedFor($project)) || $project->hot_or_not_public != NULL)
@@ -203,7 +211,6 @@
           </li>
         <? endif ?>
       <? else: ?>
-        <li><a href="<?= site_url('designtourney/projects/new/'.$this->project->id) ?>" class="update icon-EDIT">Update brief</a></li>
         <li><a href="<?= site_url('designtourney/projects/delete/'.$project->id) ?>" title="delete project" class="delete-project icon-delete">Delete Draft</a></li>
       <? endif ?>
     <? endif ?>

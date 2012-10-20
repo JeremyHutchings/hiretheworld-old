@@ -1,134 +1,126 @@
 module PathToPaymentFormHelper
-  def form_fill_first_page type = 'good'
+  def register_new_user
+    $b.text_field(:name, 'first_name').set('Han');
+    $b.text_field(:name, 'last_name').set('Solo');
+    $b.text_field(:name, 'email_address').set('han.solo@mailinator.com');
+    $b.driver[:id => 'signup-button'].click
+  end
+  def form_fill_first_page type = 'good logo'
     if type.include? 'good'
-      $b.text_field(:name, 'organization_name').set('Magic/More Magic')
       $b.text_field(:name, 'question_38').set('As mentioned above, we make magic and more magic.')
       $b.text_field(:name, 'question_39').set('People who like magic and more magic, as opposed to less magic.')
       auto_complete 'industries', 'Baby Care'
-      auto_complete 'industries', 'beer'
+      auto_complete 'industries', 'Beer'
       auto_complete 'industries', 'Magic'
 
-      $b.link(:id=> 'show-more').click
-      $b.text_field(:name, 'question_41').set('Im putting shit into question 41')
-      $b.text_field(:name, 'question_45').set('Im putting shit into question 45')
+      $b.driver[:id => 'customer-experience'].click
+      sleep 1 # Waiting for animation
+      $b.text_field(:name, 'question_42').set('Customers need to be happy no?')
+      $b.driver[:id => 'example-links'].click
+      sleep 1 # Waiting for animation
+      $b.text_field(:name, 'question_380').set('http://google.com and http://youtube.com')
+      $b.driver[:id => 'must-haves'].click
+      sleep 1 # Waiting for animation
+      $b.text_field(:name, 'question_44').set('We must have something nice!')
+      $b.driver[:id => 'additional-comments'].click
+      sleep 1 # Waiting for animation
+      $b.text_field(:name, 'question_45').set('Some more guidelines for our designers')
+      $b.driver[:id => 'tagline'].click
+      sleep 1 # Waiting for animation
+      $b.text_field(:name, 'question_41').set('Magic is real!')
 
-    if !type.include? 'all-styles'
-      $b.radio(:id, 'pref').set
-      $b.checkbox(:id, 'style_id_4').set
-    end
-    elsif type.include? 'long'
-      long_string = ''
-      (1..250).each do |i|
-        long_string += 'a ';
-      end;
-      $b.text_field(:name, 'organization_name').set(long_string)
+      $b.driver[:class => 'save-and-continue'].click
+    elsif type.include? 'website'
+      $b.text_field(:name, 'question_95').set('As mentioned above, we make magic and more magic.')
+      $b.text_field(:name, 'question_96').set('People who like magic and more magic, as opposed to less magic.')
+      auto_complete 'industries', 'Baby Care'
+      auto_complete 'industries', 'Beer'
+      auto_complete 'industries', 'Magic'
 
-      $b.text_field(:name, 'question_38').set(long_string)
+      $b.driver[:id => 'option_2'].click
 
-      $b.text_field(:name, 'question_39').set(long_string)
+      $b.driver[:id => 'customer-experience'].click
+      sleep 1 # Waiting for animation
+      $b.text_field(:name, 'question_99').set('Customers need to be happy no?')
+      $b.driver[:id => 'example-links'].click
+      sleep 1 # Waiting for animation
+      $b.text_field(:name, 'question_389').set('http://google.com and http://youtube.com')
+      $b.driver[:id => 'must-haves'].click
+      sleep 1 # Waiting for animation
+      $b.text_field(:name, 'question_101').set('We must have something nice!')
+      $b.driver[:id => 'additional-comments'].click
+      sleep 1 # Waiting for animation
+      $b.text_field(:name, 'question_102').set('Some more guidelines for our designers')
 
-      $b.text_field(:name, 'question_41').set(long_string)
+      $b.driver[:class => 'save-and-continue'].click
+    elsif type.include? 'bookcover'
+      $b.text_field(:name, 'question_62').set('As mentioned above, we make magic and more magic.')
+      $b.text_field(:name, 'question_63').set('People who like magic and more magic, as opposed to less magic.')
+      auto_complete 'industries', 'Baby Care'
+      auto_complete 'industries', 'Beer'
+      auto_complete 'industries', 'Magic'
+      $b.text_field(:name, 'question_390').set('50" X 45" X 3"')
 
-      $b.text_field(:name, 'question_45').set(long_string)
+      $b.driver[:id => 'customer-experience'].click
+      sleep 1 # Waiting for animation
+      $b.text_field(:name, 'question_66').set('Customers need to be happy no?')
+      $b.driver[:id => 'example-links'].click
+      sleep 1 # Waiting for animation
+      $b.text_field(:name, 'question_386').set('http://google.com and http://youtube.com')
+      $b.driver[:id => 'must-haves'].click
+      sleep 1 # Waiting for animation
+      $b.text_field(:name, 'question_68').set('We must have something nice!')
+      $b.driver[:id => 'additional-comments'].click
+      sleep 1 # Waiting for animation
+      $b.text_field(:name, 'question_69').set('Some more guidelines for our designers')
 
-    elsif type.include? 'print'
-      $b.text_field(:name, 'organization_name').set('Magic/More Magic')
+      $b.driver[:class => 'save-and-continue'].click
+    elsif type.include? 'bizcard'
+      $b.text_field(:name, 'question_46').set('As mentioned above, we make magic and more magic.')
+      $b.text_field(:name, 'question_47').set('People who like magic and more magic, as opposed to less magic.')
+      auto_complete 'industries', 'Baby Care'
+      auto_complete 'industries', 'Beer'
+      auto_complete 'industries', 'Magic'
+      $b.text_field(:name, 'question_392').set('My first and last name')
+      $b.text_field(:name, 'question_391').set('50" X 45" X 3"')
 
-      $b.text_field(:name, 'question_144').set('As mentioned above, we make magic and more magic.')
+      $b.driver[:id => 'customer-experience'].click
+      sleep 1 # Waiting for animation
+      $b.text_field(:name, 'question_50').set('Customers need to be happy no?')
+      $b.driver[:id => 'example-links'].click
+      sleep 1 # Waiting for animation
+      $b.text_field(:name, 'question_385').set('http://google.com and http://youtube.com')
+      $b.driver[:id => 'must-haves'].click
+      sleep 1 # Waiting for animation
+      $b.text_field(:name, 'question_52').set('We must have something nice!')
+      $b.driver[:id => 'additional-comments'].click
+      sleep 1 # Waiting for animation
+      $b.text_field(:name, 'question_53').set('Some more guidelines for our designers')
 
-      $b.text_field(:name, 'question_145').set('People who like magic and more magic, as opposed to less magic.')
+      $b.driver[:class => 'save-and-continue'].click
+    elsif type.include? 'modified'
+      $b.text_field(:name, 'question_38').set('As mentioned above, we make magic and more magic. -- Modified --')
+      $b.text_field(:name, 'question_39').set('People who like magic and more magic, as opposed to less magic. -- Modified --')
 
-    end
-  end
+      $b.driver[:class => 'search-choice-close'].click
 
-  def form_fill_mult_prize type = 'good'
-    $b.wait_until { $b.div(:id, 'prize_1').exists? }
-    sleep 0.5 # Waiting for animation
-    if type == 'good'
-      $b.link(:id, 'add-prizes').click
-      $b.wait_until { $b.div(:id, 'prize_2').exists? }
+      $b.text_field(:name, 'question_42').set('Customers need to be happy no? -- Modified --')
+      $b.text_field(:name, 'question_380').set('http://google.com and http://youtube.com -- Modified --')
+      $b.text_field(:name, 'question_44').set('We must have something nice! -- Modified --')
+      $b.text_field(:name, 'question_45').set('Some more guidelines for our designers -- Modified --')
+      $b.text_field(:name, 'question_41').set('Magic is real! -- Modified --')
 
-      handle = $b.div(:id, 'prize_2').div(:class, 'prize-slider').link(:class, 'ui-slider-handle')
-      handle.click
-
-      while $b.execute_script("return $('#prize_2').find('input').val()") != '375'
-        handle.send_keys :arrow_right
-      end
-
-    elsif type == 'non_numeric'
-      # Cannot input non_numeric anymore
-    elsif type == 'below_minimum'
-      $b.link(:id, 'add-prizes').click
-      $b.wait_until { $b.div(:id, 'prize_2').exists? }
-
-      handle = $b.div(:id, 'prize_2').div(:class, 'prize-slider').link(:class, 'ui-slider-handle')
-      handle.click
-
-      while $b.execute_script("return $('#prize_2').find('input').val()") != '100'
-        handle.send_keys :arrow_right
-      end
-    end
-  end
-
-  def form_fill_second_page type = 'good'
-    $b.wait_until { $b.div(:id, 'prize_1').exists? }
-    sleep 0.5 # Waiting for animation
-    if type == 'good'
-      $b.div(:id, 'nda-box').link(:class, 'add-btn').click
-      wait_for_jquery
-      $b.div(:id, 'ps-box').link(:class, 'add-btn').click
-
-      handle = $b.div(:id, 'prize_1').div(:class, 'prize-slider').link(:class, 'ui-slider-handle')
-      handle.click
-
-      while $b.execute_script("return $('#prize_1').find('input').val()") != '800'
-        handle.send_keys :arrow_right
-      end
-
-      $b.link(:id, 'add-prizes').click
-
-      handle = $b.div(:id, 'prize_2').div(:class, 'prize-slider').link(:class, 'ui-slider-handle')
-      handle.click
-
-      while $b.execute_script("return $('#prize_2').find('input').val()") != '375'
-        handle.send_keys :arrow_right
-      end
-
-      $b.link(:id, 'add-prizes').click
-    elsif type == 'non_numeric'
-      # Cannot input non_numeric any more
-    elsif type == 'below_minimum'
-      handle = $b.div(:id, 'prize_1').div(:class, 'prize-slider').link(:class, 'ui-slider-handle')
-      handle.click
-
-      for i in 1..10
-        handle.send_keys :arrow_left
-      end
-
-      $b.link(:id, 'add-prizes').click
-
-      handle = $b.div(:id, 'prize_2').div(:class, 'prize-slider').link(:class, 'ui-slider-handle')
-      handle.click
-
-      direction = :arrow_right
-      if $b.execute_script("return $('#prize_2').find('input').val()").to_i > 100
-        direction = :arrow_left
-      end
-
-      while $b.execute_script("return $('#prize_2').find('input').val()") != '100'
-        handle.send_keys direction
-      end
-
+      $b.driver[:class => 'save-and-continue'].click
     end
   end
 
-  def change_budget_type id
-    $b.link(:id, id).click
-  end
-
-
-  def form_fill_third_page type = 'good'
+  def form_fill_credit_card type = 'good'
     if type.include? 'good'
+
+      $b.driver[:id => 'promo-link'].click
+      $b.text_field(:id, 'promo-code').set('cr001');
+      $b.driver[:id => 'save-promo'].click
+
       $b.text_field(:name, 'cardOwner').set('Han Solo')
 
       $b.text_field(:name, 'cardNumber').set('5100000010001004')
@@ -140,29 +132,24 @@ module PathToPaymentFormHelper
       $b.text_field(:name, 'CVDNumber').set('123')
 
 
-      countryCode = $b.select_list(:name, 'countryCode')
+      countryCode = $b.select_list(:id, 'countryCode-cc')
 
       if !type.include? 'autofill'
         if type.include? 'Canada'
           #click countryCode
           countryCode.select 'Canada'
-          $b.div(:id, 'ajax-loader').wait_while_present
-          $b.wait_until { $b.select_list(:name, 'provinceCode').exists? }
-          $b.select_list(:name, 'provinceCode').select 'British Columbia'
-          $b.div(:id, 'ajax-loader').wait_while_present
+          sleep 1 #should be nough time to get the provinces and states
+          $b.select_list(:id, 'provinceCode-select-cc').select 'British Columbia'
         elsif type.include? 'US'
           #click countryCode
           countryCode.select 'United States'
-          $b.div(:id, 'ajax-loader').wait_while_present
-          $b.wait_until { $b.select_list(:name, 'provinceCode').exists? }
-          $b.select_list(:name, 'provinceCode').select 'California'
-          $b.div(:id, 'ajax-loader').wait_while_present
+          sleep 1 #should be nough time to get the provinces and states
+          $b.select_list(:id, 'provinceCode-select-cc').select 'California'
         else
           #click countryCode
-          countryCode.select 'Iran'
-          $b.div(:id, 'ajax-loader').wait_while_present
-          $b.wait_until { $b.text_field(:name, 'state').exists? }
-          $b.text_field(:name, 'state').set('Bermudian State')
+          countryCode.select 'Iceland'
+          $b.wait_until { $b.text_field(:name, 'provinceCode-input').visible? }
+          $b.text_field(:name, 'provinceCode-input').set('Bermudian State')
         end
       end
 
@@ -173,19 +160,9 @@ module PathToPaymentFormHelper
       end
 
       $b.text_field(:name, 'postalCode').set('V7H 9J9')
+      $b.text_field(:id, 'phone-cc').set('1-123-45678')
+      $b.driver[:id => 'pay-and-start'].click
 
-
-      $b.text_field(:name, 'area_code').set('778')
-      $b.text_field(:name, 'number').set('1234567')
-
-      $b.checkbox(:name, 'agree').set
-
-      $b.link(:id, 'add-promo-code').click
-      $b.text_field(:name, 'promo_code').set('cr001')
-
-      if( $b.text_field(:name, 'email_address').exists? )
-        $b.text_field(:name, 'email_address').set('han_solo_dude@mailinator.com')
-      end
     elsif type.include? 'bad_name'
       $b.link(:id, 'edit-contest-name').click
       $b.text_field(:name, 'name').set('Something thats not good')
@@ -209,14 +186,11 @@ module PathToPaymentFormHelper
 
     elsif type.include? 'paypal'
       if !type.include? 'autofill'
-        $b.select_list(:name, 'paypal-country').select 'Canada'
-        $b.select_list(:name, 'paypal-province').select 'British Columbia'
-      end
-      if( $b.text_field(:name, 'email_address').exists? )
-        $b.text_field(:name, 'email_address').set('han_solo_dude@mailinator.com')
+        $b.select_list(:id, 'countryCode-paypal').select 'Canada'
+        $b.select_list(:id, 'provinceCode-select-paypal').select 'British Columbia'
+        $b.text_field(:id, 'phone-paypal').set('1-123-45678')
+        $b.driver[:id => 'continue-to-paypal'].click
       end
     end
-    # $driver[:name, 'email_address').set('htw+hansolo@mailinator.com' # don't think this is required yet
-    $b.div(:id, 'ajax-loader').wait_while_present
   end
 end

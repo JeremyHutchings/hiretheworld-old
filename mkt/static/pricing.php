@@ -53,29 +53,29 @@
               <tr>
                 <td id="logo-design">
                   <div class="price-265"></div>
-                  <a class="container-block" href="<?= site_url('designtourney/projects/new/?pti=1&step=2') ?>"><b>Logo Design</b><img src="/mkt/images/how-it-works/did-you-know/did-you-know-logo.png" /></a>
+                  <a class="container-block" href="<?= site_url('start-a-design-contest/1/') ?>"><b>Logo Design</b><img src="/mkt/images/how-it-works/did-you-know/did-you-know-logo.png" /></a>
                 </td>
                 <td id="web-design">
                   <div class="price-665"></div>
-                  <a class="container-block" href="<?= site_url('designtourney/projects/new/?pti=33&step=2') ?>"><b>Website Design</b><img src="/mkt/images/how-it-works/did-you-know/did-you-know-web.png" /></a>
+                  <a class="container-block" href="<?= site_url('start-a-design-contest/33/') ?>"><b>Website Design</b><img src="/mkt/images/how-it-works/did-you-know/did-you-know-web.png" /></a>
                 </td>
                 <td id="stationery-design" class="last">
                   <div class="price-265"></div>
-                  <a class="container-block" href="<?= site_url('designtourney/projects/new/?pti=13&step=2') ?>"><b>Business Card Design</b><img src="/mkt/images/how-it-works/did-you-know/did-you-know-stationery.png" /></a>
+                  <a class="container-block" href="<?= site_url('start-a-design-contest/13/') ?>"><b>Business Card Design</b><img src="/mkt/images/how-it-works/did-you-know/did-you-know-stationery.png" /></a>
                 </td>
               </tr>
               <tr class="bottom">
                 <td id="book-cover-design">
                   <div class="price-365"></div>
-                  <a class="container-block" href="<?= site_url('designtourney/projects/new/?pti=15&step=2') ?>"><b>Book Cover Design</b><img src="/mkt/images/how-it-works/did-you-know/did-you-know-book.png" /></a>
+                  <a class="container-block" href="<?= site_url('start-a-design-contest/15/') ?>"><b>Book Cover Design</b><img src="/mkt/images/how-it-works/did-you-know/did-you-know-book.png" /></a>
                 </td>
                 <td id="print-design">
                   <div class="price-365"></div>
-                  <a class="container-block" href="<?= site_url('designtourney/projects/new/?pti=17&step=2') ?>"><b>Print Design</b><img src="/mkt/images/how-it-works/did-you-know/did-you-know-print.png" /></a>
+                  <a class="container-block" href="<?= site_url('start-a-design-contest/17/') ?>"><b>Print Design</b><img src="/mkt/images/how-it-works/did-you-know/did-you-know-print.png" /></a>
                 </td>
                 <td id="packaging-design" class="last">
                   <div class="price-565"></div>
-                  <a class="container-block" href="<?= site_url('designtourney/projects/new/?pti=18&step=2') ?>"><b>Packaging Design</b><img src="/mkt/images/how-it-works/did-you-know/did-you-know-packaging.png" /></a>
+                  <a class="container-block" href="<?= site_url('start-a-design-contest/18/') ?>"><b>Packaging Design</b><img src="/mkt/images/how-it-works/did-you-know/did-you-know-packaging.png" /></a>
                 </td>
               </tr>
             </table>
@@ -85,25 +85,25 @@
               <tr>
                 <td id="clothing">
                   <div class="price-265"></div>
-                  <a class="container-block" href="<?= site_url('designtourney/projects/new/?pti=34&step=2') ?>"><b>Clothing</b></a>
+                  <a class="container-block" href="<?= site_url('start-a-design-contest/34/') ?>"><b>Clothing</b></a>
                 </td>
                 <td id="twitter">
                   <div class="price-265"></div>
-                  <a class="container-block" href="<?= site_url('designtourney/projects/new/?pti=11&step=2') ?>"><b>Twitter Background</b></a>
+                  <a class="container-block" href="<?= site_url('start-a-design-contest/11/') ?>"><b>Twitter Background</b></a>
                 </td>
                 <td id="buttons" class="last">
                   <div class="price-265"></div>
-                  <a class="container-block" href="<?= site_url('designtourney/projects/new/?pti=7&step=2') ?>"><b>Buttons &amp; Icons</b></a>
+                  <a class="container-block" href="<?= site_url('start-a-design-contest/7/') ?>"><b>Buttons &amp; Icons</b></a>
                 </td>
               </tr>
               <tr class="bottom">
                 <td id="banner">
                   <div class="price-265"></div>
-                  <a class="container-block" href="<?= site_url('designtourney/projects/new/?pti=9&step=2') ?>"><b>Banner Ad</b></a>
+                  <a class="container-block" href="<?= site_url('start-a-design-contest/9/') ?>"><b>Banner Ad</b></a>
                 </td>
                 <td id="custom">
                   <div class="price-265"></div>
-                  <a class="container-block" href="<?= site_url('designtourney/projects/new/?pti=35&step=2') ?>"><b>Custom</b></a>
+                  <a class="container-block" href="<?= site_url('start-a-design-contest/35/') ?>"><b>Custom</b></a>
                 </td>
                 <td id="none" class="last">
                 </td>
@@ -113,7 +113,7 @@
           <div class="center">
             <a href="#" class="more-design"><b>More Options...</b></a>
             <hr class="space">
-            <a href="<?= site_url('designtourney/projects/new') ?>" class="action large">Get Your Perfect Design</a>
+            <a href="<?= site_url('start-a-design-contest') ?>" class="action large">Get Your Perfect Design</a>
           </div>
           <hr class="space">
           <hr/>

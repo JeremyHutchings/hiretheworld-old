@@ -21,7 +21,7 @@
       <div class="container">
         <div class="span-24 center">
           <h1>HiretheWorld provides an easy 3 step process</h1>
-          <p>We help you host a creative contest, where thousands of designers compete to create <strong>design</strong>, <strong>naming</strong> and <strong>video</strong> results you'll love, guaranteed. <strong><a href="/designtourney/projects/new/">Start your contest now.</a></strong></p>
+          <p>We help you host a creative contest, where thousands of designers compete to create <strong>design</strong>, <strong>naming</strong> and <strong>video</strong> results you'll love, guaranteed. <strong><a href="/start-a-design-contest/">Start your contest now.</a></strong></p>
         </div>
         <div class="span-24 middle-box">
           <div class="span-7 append-1">
@@ -44,7 +44,7 @@
         <div class="span-24 ">
           <div class="button-container silver center">
             <p class="action">It's a lot of fun! Try it yourself &gt;</p>
-            <a class="action align-right large" href="/designtourney/projects/new/">start your contest now</a>
+            <a class="action align-right large" href="/start-a-design-contest/">start your contest now</a>
           </div>
         </div>
         <div class="span-24 append-bottom  center">

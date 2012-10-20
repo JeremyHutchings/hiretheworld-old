@@ -38,7 +38,7 @@
         <div class="span-24 ">
           <div class="button-container center">
             <a href="/browse/projects/DESIGN/" class="action silver large long">Browse Contests</a>
-            <a href="/designtourney/projects/new/" class="action align-right large long">Start Your Contest Now</a>
+            <a href="/start-a-design-contest/" class="action align-right large long">Start Your Contest Now</a>
           </div>
         </div>
         <div class="span-24 ">
@@ -86,7 +86,7 @@
         <div class="span-24 ">
           <div class="button-container center">
             <a href="/browse/projects/DESIGN" class="action silver large long">Browse Contests</a>
-            <a href="/designtourney/projects/new/" class="action align-right large long">Start Your Contest Now</a>
+            <a href="/start-a-design-contest/" class="action align-right large long">Start Your Contest Now</a>
           </div>
         </div>
       </div> <!-- end container  -->

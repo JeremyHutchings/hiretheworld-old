@@ -214,86 +214,86 @@
 
 /* custom icons */
 
-.icon-calendar {
-    background: url('/application/images/fallr/view-pim-calendar.png');
+#fallr-wrapper .icon-calendar {
+    background: url('/application/images/fallr/view-pim-calendar.png') no-repeat;
 }
 
-.icon-card {
-    background: url('/application/images/fallr/x-office-contact.png');
+#fallr-wrapper .icon-card {
+    background: url('/application/images/fallr/x-office-contact.png') no-repeat;
 }
 
-.icon-chat {
-    background: url('/application/images/fallr/chat.png');
+#fallr-wrapper .icon-chat {
+    background: url('/application/images/fallr/chat.png') no-repeat;
 }
 
-.icon-check {
-    background: url('/application/images/fallr/task-complete.png');
+#fallr-wrapper .icon-check {
+    background: url('/application/images/fallr/task-complete.png') no-repeat;
 }
 
-.icon-config {
-    background: url('/application/images/fallr/configure.png');
+#fallr-wrapper .icon-config {
+    background: url('/application/images/fallr/configure.png') no-repeat;
 }
 
-.icon-error {
-    background: url('/application/images/fallr/dialog-close.png');
+#fallr-wrapper .icon-error {
+    background: url('/application/images/fallr/dialog-close.png') no-repeat;
 }
 
-.icon-form {
-    background: url('/application/images/fallr/basket.png');
+#fallr-wrapper .icon-form {
+    background: url('/application/images/fallr/basket.png') no-repeat;
 }
 
-.icon-help {
-    background: url('/application/images/fallr/help-contents.png');
+#fallr-wrapper .icon-help {
+    background: url('/application/images/fallr/help-contents.png') no-repeat;
 }
 
-.icon-info {
-    background: url('/application/images/fallr/dialog-information.png');
+#fallr-wrapper .icon-info {
+    background: url('/application/images/fallr/dialog-information.png') no-repeat;
 }
 
-.icon-lamp {
-    background: url('/application/images/fallr/help-hint.png');
+#fallr-wrapper .icon-lamp {
+    background: url('/application/images/fallr/help-hint.png') no-repeat;
 }
 
-.icon-mail {
-    background: url('/application/images/fallr/internet-mail.png');
+#fallr-wrapper .icon-mail {
+    background: url('/application/images/fallr/internet-mail.png') no-repeat;
 }
 
-.icon-news {
-    background: url('/application/images/fallr/knewsticker.png');
+#fallr-wrapper .icon-news {
+    background: url('/application/images/fallr/knewsticker.png') no-repeat;
 }
 
-.icon-photo {
-    background: url('/application/images/fallr/kview.png');
+#fallr-wrapper .icon-photo {
+    background: url('/application/images/fallr/kview.png') no-repeat;
 }
 
-.icon-save {
-    background: url('/application/images/fallr/document-save.png');
+#fallr-wrapper .icon-save {
+    background: url('/application/images/fallr/document-save.png') no-repeat;
 }
 
-.icon-secure {
-    background: url('/application/images/fallr/gpg.png');
+#fallr-wrapper .icon-secure {
+    background: url('/application/images/fallr/gpg.png') no-repeat;
 }
 
-.icon-sad {
-    background: url('/application/images/fallr/face-sad.png');
+#fallr-wrapper .icon-sad {
+    background: url('/application/images/fallr/face-sad.png') no-repeat;
 }
 
-.icon-smile {
-    background: url('/application/images/fallr/face-smile.png');
+#fallr-wrapper .icon-smile {
+    background: url('/application/images/fallr/face-smile.png') no-repeat;
 }
 
-.icon-trash {
-    background: url('/application/images/fallr/trash-empty.png');
+#fallr-wrapper .icon-trash {
+    background: url('/application/images/fallr/trash-empty.png') no-repeat;
 }
 
-.icon-user {
-    background: url('/application/images/fallr/system-users.png');
+#fallr-wrapper .icon-user {
+    background: url('/application/images/fallr/system-users.png') no-repeat;
 }
 
-.icon-warning {
-    background: url('/application/images/fallr/agt_update_criticals.png');
+#fallr-wrapper .icon-warning {
+    background: url('/application/images/fallr/agt_update_criticals.png') no-repeat;
 }
 
-.icon-wizard {
-    background: url('/application/images/fallr/plasmagik.png');
+#fallr-wrapper .icon-wizard {
+    background: url('/application/images/fallr/plasmagik.png') no-repeat;
 }
