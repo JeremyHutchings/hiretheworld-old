@@ -816,7 +816,7 @@ function get_assets($path)
     case 'users/profile':
       $assets['style_version'] = 2;
       $assets['style_sheets'] = array('users/profile.less');
-      $assets['scripts'] = array('users/profile.js');
+      $assets['scripts'] = array('jquery/timeago.js', 'users/profile.js');
       $assets['category'] = 'settings';
       break;
     case 'users/privateProfile':
