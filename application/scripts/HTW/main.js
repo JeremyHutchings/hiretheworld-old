@@ -63,7 +63,7 @@ function getNotifications() {
         $('#notificationsDropdown').load('/notifications/showUnread/3/2');
       } else {
         $('#countUnreadNotifications').removeClass('badge-important');
-        $('#notificationsDropdown').html('');
+        $('#notificationsDropdown').load('/notifications/showUnread/3/2');
       }
 
       if(data.sessionID)
