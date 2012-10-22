@@ -100,7 +100,7 @@
     }
 
     echo '<span class="comment-time">' . $comment->date . '</span>';
-    echo '<span class="comment-age">(<span class="comment-age-value"></span>)</span>';
+    echo '<span class="comment-age">(<span class="comment-age-value" title="' . date('c', strtotime($comment->date)) . '"></span>)</span>';
     echo '<span class="comment-delete-link"><a href="#" class="action tiny delete-button multi-click" id="delete_' . $comment->id . '">' . $delete_str . '</a></span>';
     echo '<span class="comment-id">comment id: ' . $comment->id . '</span>';
     echo '</div><!-- comment-block-header -->';

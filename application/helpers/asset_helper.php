@@ -696,7 +696,7 @@ function get_assets($path)
       break;
     case 'admin/comments':
       $assets['style_sheets'] = array('HTW/button-tabs.css', 'HTW/modal.css', 'admin/ajax-loader.css', 'admin/admin-header.css', 'admin/comments.css');
-      $assets['scripts'] = array('jquery/modal.js', 'admin/comments.js');
+      $assets['scripts'] = array('jquery/modal.js', 'jquery/timeago.js', 'admin/comments.js');
       break;
     case 'admin/simulation':
       $assets['style_sheets'] = array('HTW/button-tabs.css','HTW/tooltip.css', 'admin/edit.css', 'admin/admin-header.css');

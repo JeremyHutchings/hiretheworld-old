@@ -1,30 +1,3 @@
-// return age string
-function comment_age(diff)
-{
-  if (diff < 60)
-  {
-    return '' + Math.round(diff) + ' seconds';
-  }
-  if (diff < 60 * 60)
-  {
-    return '' + Math.round(diff / 60) + ' minutes';
-  }
-  if (diff < 60 * 60 * 24)
-  {
-    return '' + Math.round(diff / 60 / 60) + ' hours';
-  }
-  if (diff < 60 * 60 * 24 * 7)
-  {
-    return '' + Math.round(diff / 60 / 60 / 24) + ' days';
-  }
-  if (diff < 60 * 60 * 24 * 7 * 4)
-  {
-    return '' + Math.round(diff / 60 / 60 / 24 / 7) + ' weeks';
-  }
-
-  return '' + Math.round(diff / 60 / 60 / 24 / 30) + ' months';
-}
-
 // highlighting styles based on how recent a comment is
 function comment_time_highlight()
 {
@@ -58,8 +31,6 @@ function comment_time_highlight()
       return (css.match(/\^recent-/) || []).join(' ');
     });
     element.addClass(time_class);
-
-    $('.comment-age-value', element).text(comment_age(time_diff));
   });
 }
 
@@ -151,4 +122,6 @@ $(function() {
   // change highlight periodically
   comment_time_highlight();
   setInterval(comment_time_highlight, 15000);
+
+  $('.comment-age-value').timeago();
 });
