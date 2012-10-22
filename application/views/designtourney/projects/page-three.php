@@ -15,11 +15,11 @@
     <div class="row" id="steps">
       <div class="inactive span">
         <span class="step first">1</span>
-        What Do You Need?
+        <a href="<?= site_url('start-a-design-contest/logo/'.$project->id) ?>">What Do You Need?</a>
       </div>
       <div class="inactive span">
         <span class="step">2</span>
-        Design Brief
+        <a href="<?= site_url('start-a-design-contest/logo/'.$project->id.'/?step=2') ?>">Design Brief</a>
       </div>
       <div class="active span">
         <span class="step">3</span>
