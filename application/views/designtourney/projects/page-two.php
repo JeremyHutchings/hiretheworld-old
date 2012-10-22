@@ -41,14 +41,8 @@
           <!-- Project name -->
           <div class="row">
             <form class="span11" id="step-two-form" method="post" action="<?= site_url('designtourney/projects/uploadFile') ?>" enctype="multipart/form-data">
-              <?
-                if( $project_type_url_name == 'book-cover' )
-                  $org_book_name = 'book';
-                else
-                  $org_book_name = 'organization';
-              ?>
               <? $question = $project->question('organization_description'); ?>
-              <?= form_label('Tell us a little bit about your '.$org_book_name, 'question_'.$question->id) ?>
+              <?= form_label('Tell us a little bit about '.$project->organization_name, 'question_'.$question->id) ?>
               <?= form_textarea( array('name'=>'question_'.$question->id, 'id'=>'question_'.$question->id, 'class'=>'span9 session required save-field', 'rows'=>2, 'value'=>$project->getAnswer($question->id), 'maxlength'=>$question->max_length) ) ?>
 
               <? $project_industries = extract_subelements_from_array($project->industries(), 'niche_name') ?>
@@ -249,7 +243,7 @@
               <div class="row">
                 <hr />
                 <div id="more-project-details" class="span11">
-                  <h3>More Project Details</h3>
+                  <h3>Optional Project Details</h3>
                   <div class="row">
                     <label class="span3">
                       <?= form_checkbox( array('name'=>'upload-files', 'id'=>'upload-files', 'checked'=>count($project->files()) > 0 ) ) ?> Upload files

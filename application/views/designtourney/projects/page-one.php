@@ -45,9 +45,9 @@
                 else
                   $org_book_name = 'organization';
               ?>
-              <?= form_label('What is the name of your '.$org_book_name, 'organization_name') ?>
+              <?= form_label('What is the name of your '.$org_book_name.'?', 'organization_name') ?>
               <?= form_input( array('name'=>'organization_name', 'id'=>'organization_name', 'class'=>'input-xxlarge session required', 'value'=>$project->organization_name, 'maxlength'=>50) ) ?>
-              <label class="checkbox" id="privacy-checkbox" data-content="Hide your project from search engines and require designers to sign an NDA before viewing your project details." data-placement="bottom">
+              <label class="checkbox" id="privacy-checkbox" data-content="For a $49 fee, you can hide your project from search engines and require designers to sign an NDA before viewing your project details." data-placement="bottom">
                 Make this project completely private
                 <?= form_checkbox( array('name'=>'private', 'id'=>'private', 'class'=>'session', 'checked'=>( $project->has('see') || $project->has('nda') ), 'value'=>1) ) ?>
                 <img src="https://ddx0up2kmekjw.cloudfront.net/images/new-wrapper/lock.jpg" alt="Lock icon" />

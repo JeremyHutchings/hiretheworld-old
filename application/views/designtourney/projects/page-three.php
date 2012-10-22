@@ -66,10 +66,10 @@
                   <i class="icon-check"></i>
                   <? if( $project->has('nda') || $project->has('see') ) : ?>
                     <span id="privacy-text">Private Project ( <?= money( $project->feature('nda', true)->price, true ) ?> )</span>
-                    <a href="#" id="edit-privacy" class="edit-link pull-right" data-alternate-text="Make Private">Make Public</a>
+                    <a href="#" class="edit-privacy-link edit-link pull-right" data-content="For a $49 fee, you can hide your project from search engines and require designers to sign an NDA before viewing your project details." data-alternate-text="Make Private">Make Public</a>
                   <? else : ?>
                     <span id="privacy-text">Public Project</span>
-                    <a href="#" id="edit-privacy" class="edit-link pull-right" data-alternate-text="Make Public">Make Private</a>
+                    <a href="#" class="edit-privacy-link edit-link make-private pull-right" data-content="For a $49 fee, you can hide your project from search engines and require designers to sign an NDA before viewing your project details." data-alternate-text="Make Public">Make Private</a>
                   <? endif ?>
                 </h4>
                 <hr />
@@ -345,8 +345,10 @@
                   <? if( !$project->hasPromoCode() ): ?>
                     <a href="#" id="promo-link">Add a promo code</a>
                     <span class="hide" id="promo-box">
-                      <?= form_input( array('name'=>'promo-code', 'id'=>'promo-code', 'class'=>'input-small') ) ?>
-                      <a href="#" id="save-promo">Save</a>
+                      <form id="promo-code-form">
+                        <?= form_input( array('name'=>'promo_code', 'id'=>'promo_code', 'class'=>'input-small') ) ?>
+                        <a href="#" id="save-promo">Save</a>
+                      </form>
                     </span>
                   <? endif ?>
                 </div>
