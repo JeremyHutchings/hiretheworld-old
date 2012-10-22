@@ -244,154 +244,157 @@
 
 /* custom icons */
 
-.icon-calendar {
-    background: url('/application/images/fallr/calendar.png');
+#fallr-wrapper .icon-calendar {
+    background: url('/application/images/fallr/calendar.png') no-repeat;
 }
 
-.icon-chat {
-    background: url('/application/images/fallr/chat.png');
+#fallr-wrapper .icon-chat {
+    background: url('/application/images/fallr/chat.png') no-repeat;
 }
 
-.icon-check {
-    background: url('/application/images/fallr/check.png');
+#fallr-wrapper .icon-check {
+    background: url('/application/images/fallr/check.png') no-repeat;
 }
 
-.icon-config {
-    background: url('/application/images/fallr/wrench.png');
+#fallr-wrapper .icon-config {
+    background: url('/application/images/fallr/wrench.png') no-repeat;
 }
 
-.icon-error {
-    background: url('/application/images/fallr/error.png');
+#fallr-wrapper .icon-error {
+    background: url('/application/images/fallr/error.png') no-repeat;
 }
 
-.icon-pen {
-    background: url('/application/images/fallr/pen.png');
+#fallr-wrapper .icon-pen {
+    background: url('/application/images/fallr/pen.png') no-repeat;
 }
 
-.icon-help {
-    background: url('/application/images/fallr/help.png');
+#fallr-wrapper .icon-help {
+    background: url('/application/images/fallr/help.png') no-repeat;
 }
 
-.icon-info {
-    background: url('/application/images/fallr/info.png');
+#fallr-wrapper .icon-info {
+    background: url('/application/images/fallr/info.png') no-repeat;
 }
 
-.icon-lamp {
-    background: url('/application/images/fallr/lamp.png');
+#fallr-wrapper .icon-lamp {
+    background: url('/application/images/fallr/lamp.png') no-repeat;
 }
 
-.icon-mail {
-    background: url('/application/images/fallr/mail.png');
+#fallr-wrapper .icon-mail {
+    background: url('/application/images/fallr/mail.png') no-repeat;
 }
 
-.icon-photo {
-    background: url('/application/images/fallr/camera.png');
+#fallr-wrapper .icon-photo {
+    background: url('/application/images/fallr/camera.png') no-repeat;
 }
 
-.icon-secure {
-    background: url('/application/images/fallr/unlock.png');
+#fallr-wrapper .icon-secure {
+    background: url('/application/images/fallr/unlock.png') no-repeat;
 }
 
-.icon-trash {
-    background: url('/application/images/fallr/trash.png');
+#fallr-wrapper .icon-trash {
+    background: url('/application/images/fallr/trash.png') no-repeat;
 }
 
-.icon-user {
-    background: url('/application/images/fallr/user.png');
+#fallr-wrapper .icon-user {
+    background: url('/application/images/fallr/user.png') no-repeat;
 }
 
-.icon-up {
-    background: url('/application/images/fallr/up.png');
+#fallr-wrapper .icon-up {
+    background: url('/application/images/fallr/up.png') no-repeat;
 }
 
-.icon-down {
-    background: url('/application/images/fallr/down.png');
+#fallr-wrapper .icon-down {
+    background: url('/application/images/fallr/down.png') no-repeat;
 }
 
-.icon-left {
-    background: url('/application/images/fallr/left.png');
+#fallr-wrapper .icon-left {
+    background: url('/application/images/fallr/left.png') no-repeat;
 }
 
-.icon-right {
-    background: url('/application/images/fallr/right.png');
+#fallr-wrapper .icon-right {
+    background: url('/application/images/fallr/right.png') no-repeat;
 }
 
-.icon-at {
-    background: url('/application/images/fallr/at.png');
+#fallr-wrapper .icon-at {
+    background: url('/application/images/fallr/at.png') no-repeat;
 }
 
-.icon-bar {
-    background: url('/application/images/fallr/bars.png');
+#fallr-wrapper .icon-bar {
+    background: url('/application/images/fallr/bars.png') no-repeat;
 }
 
-.icon-book {
-    background: url('/application/images/fallr/book.png');
+#fallr-wrapper .icon-book {
+    background: url('/application/images/fallr/book.png') no-repeat;
 }
 
-.icon-chart {
-    background: url('/application/images/fallr/chart.png');
+#fallr-wrapper .icon-chart {
+    background: url('/application/images/fallr/chart.png') no-repeat;
 }
 
-.icon-clock {
-    background: url('/application/images/fallr/clock.png');
+#fallr-wrapper .icon-clock {
+    background: url('/application/images/fallr/clock.png') no-repeat;
 }
 
-.icon-gear {
-    background: url('/application/images/fallr/cog.png');
+#fallr-wrapper .icon-gear {
+    background: url('/application/images/fallr/cog.png') no-repeat;
 }
 
-.icon-document {
-    background: url('/application/images/fallr/document.png');
+#fallr-wrapper .icon-document {
+    background: url('/application/images/fallr/document.png') no-repeat;
 }
 
-.icon-folder {
-    background: url('/application/images/fallr/folder.png');
+#fallr-wrapper .icon-folder {
+    background: url('/application/images/fallr/folder.png') no-repeat;
 }
 
-.icon-heart {
-    background: url('/application/images/fallr/heart.png');
+#fallr-wrapper .icon-heart {
+    background: url('/application/images/fallr/heart.png') no-repeat;
 }
 
-.icon-home {
-    background: url('/application/images/fallr/home.png');
+#fallr-wrapper .icon-home {
+    background: url('/application/images/fallr/home.png') no-repeat;
 }
 
-.icon-key {
-    background: url('/application/images/fallr/key.png');
+#fallr-wrapper .icon-key {
+    background: url('/application/images/fallr/key.png') no-repeat;
 }
 
-.icon-magnifier {
-    background: url('/application/images/fallr/magnifier.png');
+#fallr-wrapper .icon-magnifier {
+    background: url('/application/images/fallr/magnifier.png') no-repeat;
 }
 
-.icon-pin {
-    background: url('/application/images/fallr/pin.png');
+#fallr-wrapper .icon-pin {
+    background: url('/application/images/fallr/pin.png') no-repeat;
 }
 
-.icon-minus {
-    background: url('/application/images/fallr/minus.png');
+#fallr-wrapper .icon-minus {
+    background: url('/application/images/fallr/minus.png') no-repeat;
 }
 
-.icon-window {
-    background: url('/application/images/fallr/window.png');
+#fallr-wrapper .icon-window {
+    background: url('/application/images/fallr/window.png') no-repeat;
 }
 
-.icon-plus {
-    background: url('/application/images/fallr/plus.png');
+#fallr-wrapper .icon-plus {
+    background: url('/application/images/fallr/plus.png') no-repeat;
 }
 
-.icon-reload {
-    background: url('/application/images/fallr/reload.png');
+#fallr-wrapper .icon-reload {
+    background: url('/application/images/fallr/reload.png') no-repeat;
 }
 
-.icon-quote {
-    background: url('/application/images/fallr/quote.png');
+#fallr-wrapper .icon-quote {
+    background: url('/application/images/fallr/quote.png') no-repeat;
 }
 
-.icon-star {
-    background: url('/application/images/fallr/star.png');
+#fallr-wrapper .icon-star {
+    background: url('/application/images/fallr/star.png') no-repeat;
 }
 
-.icon-tag {
-    background: url('/application/images/fallr/tag.png');
+#fallr-wrapper .icon-tag {
+    background: url('/application/images/fallr/tag.png') no-repeat;
+}
+#fallr-icon:before {
+    content: "";
 }
