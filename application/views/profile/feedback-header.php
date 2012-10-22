@@ -1,15 +1,15 @@
 <? $feedback = $user->feedbackFull() ?>
-<div class ="span-6 right feedback dark-grey frame append-bottom" id="right-header">
+<div class="feedback" id="profile-feedback-infobox">
 
-  <div class="span-6 header-lg" id="">
-    <div class="span-3">Feedback:</div>
-    <div class="span-3 align-right last">
+  <div class="" id="">
+    <div class="">Feedback:</div>
+    <div class="span3 align-right">
       <? if(!empty($feedback)): ?>
         <? $stars = 0 ?>
-        <div class = "span-3 hidden star-ratings">
+        <div class="span3 hidden star-ratings">
           <? foreach ($feedback as $cur): ?>
-            <div itemscope="itemscope" itemtype="http://schema.org/AggregateRating" class="span-7 last">
-              <div itemprop="name" class="span-3 last"><?= _htmltransform($cur->name) ?></div>
+            <div itemscope="itemscope" itemtype="http://schema.org/AggregateRating" class="span3">
+              <div itemprop="name" class="span3"><?= _htmltransform($cur->name) ?></div>
               <div class="span-3 align-right"><?= starRating(round($cur->value)) ?></div>
               <? $stars += $cur->value ?>
               <meta itemprop="ratingValue" content="<?= round($cur->value) ?>" />
@@ -19,28 +19,28 @@
           <? endforeach ?>
         </div>
         <? if(count($feedback) > 0): ?>
-          <div class="span-3 align-right detail-star-rating"><?= starRating(round($stars/count($feedback))) ?></div>
+          <div class="span3 align-right detail-star-rating"><?= starRating(round($stars/count($feedback))) ?></div>
         <? else: ?>
-          <div class="span-3 align-right detail-star-rating"><?= starRating(0) ?></div>
+          <div class="span3 align-right detail-star-rating"><?= starRating(0) ?></div>
         <? endif ?>
       <? endif ?>
-      <a class="small" id="feedback-link" href="#">4 customer reviews</a>
+      <a id="feedback-link" href="#"><small>4 customer reviews</small></a>
     </div>
   </div>
 
-  <div class="span-6 header-lg" id="contests-won">
-    <div class="span-3">Contests Won:</div>
-    <div class="span-3 align-right last"><?= $user->earnStats('d')->count ?></div>
+  <div class="" id="contests-won">
+    <div class="">Contests Won:</div>
+    <div class=""><?= $user->earnStats('d')->count ?></div>
   </div>
 
-  <div class="span-6 header-lg" id="">
-    <div class="span-3">Design Entries:</div>
-    <div class="span-3 align-right last">117</div>
+  <div class="" id="">
+    <div class="">Design Entries:</div>
+    <div class="">117</div>
   </div>
 
-  <div class="span-6 header-lg" id="">
-    <div class="span-3">Total Earned:</div>
-    <div class="span-3 align-right last"><?= money($user->totalEarned()) ?></div>
+  <div class="" id="">
+    <div class="">Total Earned:</div>
+    <div class=""><?= money($user->totalEarned()) ?></div>
   </div>
 </div>
 
