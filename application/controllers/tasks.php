@@ -647,6 +647,8 @@ class Tasks extends CI_Controller {
     $this->db->from('mkt_metadata_contest_thumbs');
     $this->db->join('files', 'entry_id=source_id');
     $this->db->where('type', $this->file->type('dce')->id);
+    $this->db->where('changed', 1);
+
     $res = $this->db->get();
 
     foreach($res->result() as $row)
@@ -799,6 +801,9 @@ class Tasks extends CI_Controller {
 
       if ($s3_ok)
       {
+        $this->db->where('entry_id', $row->entry_id);
+        $this->db->update('mkt_metadata_contest_thumbs', array('changed' => 0));
+
         $this->file->read(array('source_id' => $row->entry_id, 'type' => $this->file->type('dce')->id));
 
         $thumb_file = $this->load->model_temp('file', true);
