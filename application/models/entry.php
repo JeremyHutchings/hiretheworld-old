@@ -323,15 +323,46 @@ class Entry extends BaseProject
    */
   public function file()
   {
-    $index = '_file_entry_'.$this->id;
-    if( !isset($this->_custom_vars[$index]) or !$this->_custom_vars[$index]->exists() or ($this->_custom_vars[$index]->deleted == 1) )
-    {
+    $self = $this;
+    return $this->scache(__METHOD__, function() use ($self) {
       $ci = &get_instance();
-      $file = $ci->load->model_temp('file');
-      $file->read( array('source_id' => $this->id, 'type' => $file->type('dce')->id, 'deleted'=>0) );
-      $this->_custom_vars[$index] = $file;
-    }
-    return $this->_custom_vars[$index];
+      $file = $ci->load->model_temp('file', true);
+      $file->read(array('source_id' => $self->id, 'type' => $file->type('dce')->id, 'deleted' => 0));
+      return $file;
+    }, array('id' => $this->id));
+  }
+
+  /**
+   * returns the thumbnail file url corresponding to the current entry
+   * item or the full size entry file url if the thumbnail file does not
+   * exist
+   *
+   * @return string
+   */
+  public function thumbFile()
+  {
+    $self = $this;
+    return $this->scache(__METHOD__, function() use ($self) {
+      $ci = &get_instance();
+      $file = $ci->load->model_temp('file', true);
+
+      $ci->db
+        ->from($file->_table)
+        ->where('source_id', $self->id)
+        ->where_in('type', array($file->type('dce')->id, $file->type('dccf')->id))
+        ->where('deleted', 0)
+        ->order_by('type', 'DESC')
+        ->limit(1);
+
+      $query = $ci->db->get();
+      if ($query->num_rows() < 1)
+      {
+        return '';
+      }
+      $file->load($query->row());
+
+      return ($file->type == $file->type('dce')) ? $file->thumb() : $file->link();
+    }, array('id' => $this->id));
   }
 
   /** Creates a portfolio item for this entry's user using the data from this entry.

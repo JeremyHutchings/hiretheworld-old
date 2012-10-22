@@ -253,7 +253,7 @@ class File extends BaseModel
       'id'                  => 26,
       'purpose'             => 'design_contest_entry_cropped_thumbnails',
       'code'                => 'dccf',
-      'bucket'              => 'images/featured-marketing-cropped/contest_entries',
+      'bucket'              => 'dt-contest-entries/cropped',
       'retain_name'         => true,
       's3_acl'              => 'public-read'
     ),

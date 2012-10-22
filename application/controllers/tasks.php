@@ -758,9 +758,6 @@ class Tasks extends CI_Controller {
         continue;
       }
 
-      // Upload to S3
-      $this->s3->setContainerBucket('htw-mkt');
-
       // increase the memory limit by (n) times the file upload size
       // - n > 1: currently 3 because memory is not handled very
       //   efficiently
@@ -779,7 +776,7 @@ class Tasks extends CI_Controller {
       $contents = file_get_contents($thumb);
       $file_type = $this->file->get_mime_by_info($thumb);
       $s3_ok = true;
-      if(!$this->s3->putObject($row->hashed_name, $contents, 'images/featured-marketing-cropped/contest_entries', 'public-read', $file_type, null, true))
+      if(!$this->s3->putObject($row->hashed_name, $contents, $this->file->type('dccf')->bucket, 'public-read', $file_type, null, true))
       {
         $s3_ok = false;
 
@@ -787,7 +784,7 @@ class Tasks extends CI_Controller {
         echo 'Error writing to S3. Going to try again.';
         sleep(30);
         echo 'Trying again...';
-        if(!$this->s3->putObject($row->hashed_name, $contents, 'images/featured-marketing-cropped/contest_entries', 'public-read', $file_type, null, true))
+        if(!$this->s3->putObject($row->hashed_name, $contents, $this->file->type('dccf')->bucket, 'public-read', $file_type, null, true))
         {
           echo 'Could not put file on S3. Giving up and deleting thumb.';
           unlink($thumb);
