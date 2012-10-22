@@ -2419,6 +2419,7 @@ class Projects extends CI_Controller {
     $this->pagination->initialize($config);
 
     $exampleProjects = $this->project->exampleProjects($data['filter'], $projPerPage, ($page_number-1) * $projPerPage, -1, true, true);
+    //xyzzy
     //shuffle($exampleProjects);
 
     $data['projects'] = $exampleProjects;

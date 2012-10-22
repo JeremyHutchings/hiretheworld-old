@@ -854,6 +854,7 @@ class Project extends BaseProject
   {
     $ci = &get_instance();
 
+    //xyzzy
     if (0&&$randomize)
     {
       // generate a time-dependent stable random seed
