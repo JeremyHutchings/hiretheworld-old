@@ -44,5 +44,3 @@
   </div>
 </div>
 
-<p id="last-seen">Last Seen: <abbr class="timeago" title="<?= $user->last_active ?>"><?= $user->last_active ?></abbr></p>
-<p id="member-since">Member Since: <?= dateShort($user->registration_date) ?></p>

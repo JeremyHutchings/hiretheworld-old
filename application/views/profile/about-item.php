@@ -1,4 +1,6 @@
-<div class="<?= $edit ?>" id="about-">
+
+<? if($owns): $edit = "editable"; endif ?>
+<span class="<?= $edit ?>" id="about">
   <? if (empty($user->about)): ?>
     <? if ($owns): ?>
       Tell us who you are in 100 characters or less
@@ -7,7 +9,7 @@
   <? else: ?>
     <?= nl2br($user->_html->about) ?>
   <? endif ?>
-</div>
-<form id="about-form" action="<?= site_url('users/processAbout') ?>" method="post" class="hidden">
-  <?= form_textarea(array('name'=>'about','id'=>'about_edit_box','style'=>'resize: none','value'=>$user->about,'maxlength'=>'100', 'class'=>'char-limit')); ?>
+</span>
+<form id="about-form" action="<?= site_url('users/processAbout') ?>" method="post" style="display:none;">
+  <?= form_textarea(array('name'=>'about','id'=>'about-edit-box','style'=>'resize: none','value'=>$user->about,'maxlength'=>'100', 'rows'=>'3', 'class'=>'char-limit')); ?>
 </form>

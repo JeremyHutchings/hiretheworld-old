@@ -1,3 +1,4 @@
+<? if($owns): $edit = "editable"; endif ?>
 <? // PROFILE HEADER ?>
 <div class="row" id="profile-header" itemscope="itemscope" itemtype="http://schema.org/Person">
 
@@ -12,8 +13,8 @@
       <? endif ?>
     </div>
 
-    <div id="profile-person-details">
-      <h1 class="" id="name" itemprop="name">
+    <div id="profile-details">
+      <h1 id="name" itemprop="name">
         <?= $user->displayName(false) ?>
       </h1>
       <div class="">
@@ -42,6 +43,10 @@
 
     <div class="span3">
       <?= $this->load->view_escaped('profile/feedback-header', array("user" => $user)) ?>
+
+      <p id="last-seen">Last Seen: <abbr class="timeago" title="<?= $user->last_active ?>"><?= $user->last_active ?></abbr></p>
+      <p id="member-since">Member Since: <?= dateShort($user->registration_date) ?></p>
     </div>
+
   </div>
 

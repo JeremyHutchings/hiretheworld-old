@@ -1,19 +1,41 @@
-@import "../style.less";
 
-body {
-  background: url('https://ddx0up2kmekjw.cloudfront.net/images/new-wrapper/blackboard.jpg') bottom center;
-}
-
-.container#profile {
-  background-color: white;
-  margin: 30px;
+#profile-container {
+  background: url('https://ddx0up2kmekjw.cloudfront.net/images/new-wrapper/main-bg.jpg');
   padding: 30px;
-  -webkit-border-radius: 12px;
-  -moz-border-radius: 12px;
-  border-radius: 12px;
 
-  #avatar-container {
-    float: left; height: 120px; width: 120px; padding-right: 30px;
+  .hoveredit { background-color: @grayLight; cursor: pointer; }
+
+  .rounded-corners (@radius: 12px) {
+    -webkit-border-radius: @radius;
+    -moz-border-radius: @radius;
+    border-radius: @radius;
+  }
+
+  .container {
+    background-color: white;
+    padding: 30px;
+    color: @grayBlueDark;
+    .rounded-corners;
+
+    #profile-details-container {
+      #avatar-container {
+        float: left; height: 120px; width: 120px; padding-right: 15px;
+      }
+    }
+
+    #profile-details {
+      .field-padding () { padding: 3px 8px; }
+      h1 { .field-padding; }
+      #country, #company { font-weight: bold; .field-padding; }
+      #about-section {
+        margin-top: 0.5em; margin-bottom: 0.5em;
+        #about { .field-padding; }
+      }
+    }
+    #last-seen, #member-since { font-size: @baseFontSize * 0.9; color: @grayBlueLight; margin: 0; }
+  
+    #member-since { text-transformation: uppercase; font-weight: bold; }
+
   }
 }
 

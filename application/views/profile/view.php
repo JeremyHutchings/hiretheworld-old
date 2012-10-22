@@ -1,7 +1,7 @@
 <? $edit = "" ?>
 <? if($owns): $edit = "editable"; endif ?>
 
-<div class="container" id="content">
+<div id="profile-container">
   <div class="container" id="profile">
     <?= form_hidden('user_id', $user->id) ?>
     <? $this->load->view_escaped('profile/header', array("user" => $user)) ?>
