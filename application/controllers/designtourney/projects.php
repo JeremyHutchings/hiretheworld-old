@@ -2419,7 +2419,7 @@ class Projects extends CI_Controller {
     $this->pagination->initialize($config);
 
     $exampleProjects = $this->project->exampleProjects($data['filter'], $projPerPage, ($page_number-1) * $projPerPage, -1, true, true);
-    shuffle($exampleProjects);
+    //shuffle($exampleProjects);
 
     $data['projects'] = $exampleProjects;
     $project_ids = extract_subelements_from_array($data['projects'], 'global_id');

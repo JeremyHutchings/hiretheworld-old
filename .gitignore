@@ -11,6 +11,7 @@
 /application/tmp
 /application/logs
 /mkt/blog
+/mkt/images/featured-marketing-cropped
 /mkt/static/preview/*
 /mkt/static/includes/credibility_numbers
 /dev_scripts/sql/done
