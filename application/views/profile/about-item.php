@@ -1,11 +1,9 @@
 
 <? if($owns): $edit = "editable"; endif ?>
+
 <span class="<?= $edit ?>" id="about">
-  <? if (empty($user->about)): ?>
-    <? if ($owns): ?>
-      Tell us who you are in 100 characters or less
-    <? else: ?>
-    <? endif ?>
+  <? if (empty($user->about) and $owns): ?>
+    Tell us who you are in 100 characters or less
   <? else: ?>
     <?= nl2br($user->_html->about) ?>
   <? endif ?>

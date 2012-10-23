@@ -22,22 +22,28 @@ function transformIntoField() {
 }
 
 function saveField(ev) {
-  // need to intercept ajax and display stuff
-  // $(this).submit();
   // only save if the stuff has changed
-  new_val = $(this).val() || $(this).text();
-  original_val = $(this).siblings('.editable').text();
+  var new_val = $.trim($(this).val());
+  var form = $(this).parents('form');
+  var orig_field = form.siblings('.editable');
+  var original_val = $.trim(orig_field.text());
 
   if ( new_val != original_val ) {
-    //$(this).submit();
-    $(this).siblings('.editable').text($(this).text());
+    form.ajaxSubmit( {
+      url: form.attr('action'),
+      success: function(data) {
+        orig_field.text(new_val);
+      }
+    });
+    cancelField(ev);
+    return false; // return false to prevent normal browser submit
   }
   cancelField(ev);
 }
 
 function cancelField(ev) {
-  $(ev.target).parents('form').hide();
-  $(ev.target).parents('form').siblings('.editable').show();
+  $(ev.target).parents('form').hide()
+    .siblings('.editable').show();
 }
 
 var page_title;
@@ -49,14 +55,14 @@ $(function(){
   //$('ul#tabs li#overview').addClass('current');
 
   // Set up fields to be editable on the fly
-  $('.editable').hover(hiliteArea, unhiliteArea);
-  $('.editable').click(transformIntoField);
-  $('form').focusout(saveField);
+  $('.editable').hover(hiliteArea, unhiliteArea)
+    .click(transformIntoField);
+  $('form').children().focusout(saveField);
   $('form').keyup(function(ev) {
-    if (ev.keyCode == 13) { saveField(ev); }
-    if (ev.keyCode == 27) { cancelField(ev); }
+    if (ev.keyCode == 27) { cancelField(ev); } // escape cancels the field
   });
 
+/*
   $('a.portfolio-detail').live('click', function(ev){
     ev.preventDefault();
     var id = $(this).parents('.portfolio-box').find('input[name="field_id"]').val();
@@ -74,6 +80,7 @@ $(function(){
       });
     }).error(function(){alert('Sorry, the image you are trying to view does not exist.');})
   });
+*/
 
   $('ul#tabs li').live('click', function(ev){
     ev.preventDefault();
@@ -101,7 +108,7 @@ $(function(){
     });
   });
 
-  setRequired();
+  //setRequired();
 
   $(window).bind('statechange',
     function()
@@ -147,5 +154,4 @@ $(function(){
     window.History.Adapter.trigger(window, 'statechange');
   else
     window.History.replaceState({state:'portfolio'}, page_title, '?portfolio');
-
 })
