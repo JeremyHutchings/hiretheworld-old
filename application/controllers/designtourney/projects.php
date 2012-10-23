@@ -635,6 +635,7 @@ class Projects extends CI_Controller {
     $order = $this->input->get('order');
     $data['canViewRatings'] = false;
 
+    $this->history->exclude();
     $this->load->model('entry', 'entry', true);
     $this->project->read($project_id);
 
@@ -944,6 +945,7 @@ class Projects extends CI_Controller {
       $data['content_file'] = 'projects/add-ons';
       $data['view'] = 'projects/view';
 
+      $data['assets']['body_bottom_code'] = self::getConversionCode('p2p-completion');
       $data['assets'] = get_assets('projects/addOns');
       $data['page_title'] = 'Design Contests &raquo; '.$this->project->name.' &raquo; Add-Ons';
       $data['page_description'] = '';
@@ -2542,7 +2544,16 @@ class Projects extends CI_Controller {
         return;
       }
       else
+      {
         $this->pt->read( array('url_name'=>$project_type_name) );
+
+        if( ! $this->pt->exists() )
+        {
+          redirect('start-a-design-contest');
+          return;
+        }
+
+      }
 
       // If there exists a project_id, then we already have
       // a project saved in the database. Let's read it
@@ -2561,78 +2572,89 @@ class Projects extends CI_Controller {
         redirect();
       }
 
-      if( $this->pt->exists() )
+      $data['project_type_name'] = $this->pt->name;
+      $data['project_type_url_name'] = $this->pt->url_name;
+      $data['project_type_id'] = $this->pt->id;
+      if( !$this->input->get('step') )
       {
-        $data['project_type_name'] = $this->pt->name;
-        $data['project_type_url_name'] = $this->pt->url_name;
-        $data['project_type_id'] = $this->pt->id;
-        if( !$this->input->get('step') )
+        if( $this->project->published() )
         {
-          if( $this->project->published() )
-          {
-            redirect( createProjectURL($this->project) );
-            return;
-          }
-
-          $data['view'] = 'projects/page-one';
-        }
-        elseif( $this->input->get('step') == 2 )
-        {
-          $this->load->model('file');
-          $data['fileObj'] = $this->file;
-          $data['industries'] = $this->db->where('niche_type', 1)->order_by('niche_name')->get('mkt_metadata_niches')->result();
-          $data['sliderQuestions'] = $this->project->questions( false, 'slider' );
-          $data['logo_styles'] = $this->getStyles();
-          $data['view'] = 'projects/page-two';
-          if( $this->project->published() )
-            $data['editing'] = true;
-          else
-            $data['editing'] = false;
-        }
-        elseif( $this->input->get('step') == 3 )
-        {
-          if( $this->project->published() )
-          {
-            $this->session->set_usermsg(2, 'Your project was successfully updated!');
-            redirect( createProjectURL($this->project) );
-            return;
-          }
-
-          $this->load->model('country');
-          $this->load->model('ledger');
-          $this->load->model('paymentmethod');
-          $data['view'] = 'projects/page-three';
-          $data['countries'] = prepare_for_dropdown( $this->country->all('object', array('name'=>'ASC')), 'name', 'code', 'Country' );
-          $data['exp_months'] = prepare_for_dropdown(paymentMethod::$_MONTHS, null, null, null);
-          $data['exp_years'] = payment_years();
-          $balance_credit = Ledger::userBalance($this->project->owner()->id);
-          if ( $balance_credit <= 0 )
-            $balance_credit = 0;
-          $data['balance_credit'] = $balance_credit;
-          $data['pmObj'] = $this->paymentmethod;
+          redirect( createProjectURL($this->project) );
+          return;
         }
 
-        // If there are information in the session for a design contest
-        // and we have a logged in user, let's save those into the database
-        if( $this->auth_user->loggedIn() && $this->session->userdata('design-contest-info') )
+        $data['view'] = 'projects/page-one';
+      }
+      elseif( $this->input->get('step') == 2 )
+      {
+        // if we don't have a project, we can't proceed
+        // to step two
+        if( !$this->project->exists() )
         {
-          $this->project->organization_name = $this->session->userdata('design-contest-info')->organization_name;
-          $this->project->project_type_id = $this->pt->id;
-          $this->project->owner_id = $this->auth_user->id;
-          $this->project->status = project::$_STATUS['Draft'];
-          $this->project->saved = dbtime();
-          $this->project->save();
-          if( !empty( $this->session->userdata('design-contest-info')->is_private ) )
-          {
-            $this->project->saveFeature( $this->project->feature('nda', true)->id, $this->project->featureType('paid')->id );
-            $this->project->saveFeature( $this->project->feature('see', true)->id, $this->project->featureType('free')->id );
-          }
-          $this->session->unset_userdata('design-contest-info');
-          if( !empty( $this->project->organization_name) )
-          {
-            redirect('start-a-design-contest/'.$this->pt->url_name.'/'.$this->project->id.'/?step=2');
-            return;
-          }
+          redirect('start-a-design-contest/'.$this->pt->url_name);
+          return;
+        }
+        $this->load->model('file');
+        $data['fileObj'] = $this->file;
+        $data['industries'] = $this->db->where('niche_type', 1)->order_by('niche_name')->get('mkt_metadata_niches')->result();
+        $data['sliderQuestions'] = $this->project->questions( false, 'slider' );
+        $data['logo_styles'] = $this->getStyles();
+        $data['view'] = 'projects/page-two';
+        if( $this->project->published() )
+          $data['editing'] = true;
+        else
+          $data['editing'] = false;
+      }
+      elseif( $this->input->get('step') == 3 )
+      {
+        // if we don't have a project, we can't proceed
+        // to step three
+        if( !$this->project->exists() )
+        {
+          redirect('start-a-design-contest/'.$this->pt->url_name);
+          return;
+        }
+        if( $this->project->published() )
+        {
+          $this->session->set_usermsg(2, 'Your project was successfully updated!');
+          redirect( createProjectURL($this->project) );
+          return;
+        }
+
+        $this->load->model('country');
+        $this->load->model('ledger');
+        $this->load->model('paymentmethod');
+        $data['view'] = 'projects/page-three';
+        $data['countries'] = prepare_for_dropdown( $this->country->all('object', array('name'=>'ASC')), 'name', 'code', 'Country' );
+        $data['exp_months'] = prepare_for_dropdown(paymentMethod::$_MONTHS, null, null, null);
+        $data['exp_years'] = payment_years();
+        $balance_credit = Ledger::userBalance($this->project->owner()->id);
+        if ( $balance_credit <= 0 )
+          $balance_credit = 0;
+        $data['balance_credit'] = $balance_credit;
+        $data['pmObj'] = $this->paymentmethod;
+      }
+
+      // If there are information in the session for a design contest
+      // and we have a logged in user, let's save those into the database
+      if( $this->auth_user->loggedIn() && $this->session->userdata('design-contest-info') )
+      {
+        $this->project->organization_name = $this->session->userdata('design-contest-info')->organization_name;
+        $this->project->project_type_id = $this->pt->id;
+        $this->project->owner_id = $this->auth_user->id;
+        $this->project->status = project::$_STATUS['Draft'];
+        $this->project->saved = dbtime();
+        $this->project->save();
+        if( !empty( $this->session->userdata('design-contest-info')->is_private ) )
+        {
+          $this->project->saveFeature( $this->project->feature('nda', true)->id, $this->project->featureType('paid')->id );
+          $this->project->saveFeature( $this->project->feature('see', true)->id, $this->project->featureType('free')->id );
+        }
+        $this->session->unset_userdata('design-contest-info');
+        if( !empty( $this->project->organization_name) )
+        {
+          redirect('start-a-design-contest/'.$this->pt->url_name.'/'.$this->project->id.'/?step=2');
+          return;
         }
       }
     }
@@ -2876,6 +2898,9 @@ class Projects extends CI_Controller {
           $data['file'] = $ret['file'];
           $data['success'] = true;
         }
+
+        // we only expect one file to be in the foreach - ever
+        break;
       }
     }
     view_json_response($data);
@@ -2971,7 +2996,7 @@ class Projects extends CI_Controller {
     else
       $this->paypal_lib->add_field('business', 'arash@designtourney.com');
 
-    $this->paypal_lib->add_field('return', createProjectURL($this->project));
+    $this->paypal_lib->add_field('return', site_url('designtourney/projects/add-ons/'.$this->project->id));
     $this->paypal_lib->add_field('cancel_return', HTW);
 
     if( $type == 'initial' )

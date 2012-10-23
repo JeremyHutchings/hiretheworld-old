@@ -32,7 +32,7 @@
         <div class="well well-white" id="brief-data">
           <div class="row">
             <p class="span11 return">
-              <a href="<?= site_url('start-a-design-contest').'?project_id='.$project->id ?>"><i class="icon-back"></i> Want to change the project type?</a>
+              <a href="<?= site_url('start-a-design-contest').'?project_id='.$project->id ?>"><i class="icon-arrow-left" id="return-link"></i> Want to change the project type?</a>
             </p>
           </div>
 
@@ -45,12 +45,12 @@
                 else
                   $org_book_name = 'organization';
               ?>
-              <?= form_label('What is the name of your '.$org_book_name, 'organization_name') ?>
-              <?= form_input( array('name'=>'organization_name', 'id'=>'organization_name', 'class'=>'input-xxlarge session required', 'value'=>$project->organization_name) ) ?>
-              <label class="checkbox" id="privacy-checkbox" data-content="Hide your project from search engines and require designers to sign an NDA before viewing your project details." data-placement="bottom">
+              <?= form_label('What is the name of your '.$org_book_name.'?', 'organization_name') ?>
+              <?= form_input( array('name'=>'organization_name', 'id'=>'organization_name', 'class'=>'input-xxlarge session required', 'value'=>$project->organization_name, 'maxlength'=>50) ) ?>
+              <label class="checkbox" id="privacy-checkbox" data-content="For a $49 fee, you can hide your project from search engines and require designers to sign an NDA before viewing your project details." data-placement="bottom">
                 Make this project completely private
                 <?= form_checkbox( array('name'=>'private', 'id'=>'private', 'class'=>'session', 'checked'=>( $project->has('see') || $project->has('nda') ), 'value'=>1) ) ?>
-                <img src="https://ddx0up2kmekjw.cloudfront.net/images/new-wrapper/lock.jpg" alt="Lock icon" />
+                <i class="icon-lock icon-large"></i>
               </label>
               <?= form_hidden('project_id', $project->id) ?>
               <?= form_hidden('project_type_id', $project_type_id) ?>
@@ -91,7 +91,7 @@
                     <br />
                     <?= form_hidden('user_type_id', htw_user::$_USER_TYPES['Client']) ?>
                     <?= form_hidden('return_url', current_url()) ?>
-                    <button type="submit" class="btn btn-success btn-xlarge">Sign Up &amp; Continue</button>
+                    <button type="submit" class="btn btn-success btn-xlarge" id="signup-button">Sign Up &amp; Continue</button>
                     <br />
                     <small>We take privacy seriously, your details are never shared with any 3rd parties. <a href="http://hiretheworld.zendesk.com/entries/20691726-what-is-hiretheworld-s-privacy-policy" title="View our Privacy Policy" target="_blank">view privacy policy</a></small>
                   </form>
@@ -116,7 +116,7 @@
                   <?= form_password( array('name'=>'password', 'id'=>'password', 'class'=>'span4 required', 'placeholder'=>'Password') ) ?>
                   <br />
                   <?= form_hidden('return_url', current_url()) ?>
-                  <button type="submit" class="btn btn-success btn-xlarge">Log In &amp; Continue</button>
+                  <button type="submit" class="btn btn-success btn-xlarge" id="login-button">Log In &amp; Continue</button>
                 </form>
               </div>
             </div>
@@ -126,9 +126,8 @@
                 <img src="https://ddx0up2kmekjw.cloudfront.net/images/new-wrapper/money-back-gray.png" alt="100% Money Back Guarantee" />
               </div>
               <div class="pull-right tips">
-                <p class="span5 text-right handwriting dark visible-desktop space">
-                  Don't worry you can change details later
-                  <img src="https://ddx0up2kmekjw.cloudfront.net/images/new-wrapper/arrow-right-down.png" alt="arrow-right" />
+                <p class="span5 text-right handwriting dark visible-desktop save-tip">
+                  Don't worry: you can always<br /> change things later :)
                 </p>
                 <a href="<?= site_url('start-a-design-contest/'.$project_type_url_name) ?>" data-step="2" class="btn btn-success btn-xlarge save-and-continue">Save and Continue</a>
               </div>

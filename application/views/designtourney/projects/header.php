@@ -100,6 +100,7 @@
     <? // ACTION LINKS ?>
     <ul>
     <? if( $project->published() ): ?>
+      <li><a href="<?= site_url('designtourney/projects/edit/'.$project->id) ?>" id="edit-brief" class="icon-edit">Update Brief</a></li>
       <li><a href="#" id="showStats" class="icon-statistics statistics">Show Statistics</a></li>
       <? if ( !$this->auth_user->owns($project) && $project->isHoNUnlocked() &&
                 (($project->hot_or_not_designers != NULL && $this->auth_user->designedFor($project)) || $project->hot_or_not_public != NULL)
@@ -210,7 +211,6 @@
           </li>
         <? endif ?>
       <? else: ?>
-        <li><a href="<?= site_url('designtourney/projects/edit/'.$project->id) ?>" class="update icon-EDIT">Update brief</a></li>
         <li><a href="<?= site_url('designtourney/projects/delete/'.$project->id) ?>" title="delete project" class="delete-project icon-delete">Delete Draft</a></li>
       <? endif ?>
     <? endif ?>

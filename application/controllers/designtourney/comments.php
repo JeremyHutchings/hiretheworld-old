@@ -17,6 +17,7 @@ class Comments extends CI_Controller {
 
   function delete($id)
   {
+    $this->history->exclude();
     $this->comment->read( $id );
     if($this->auth_user->isModerator() or $this->auth_user->id == $this->comment->user_id)
     {

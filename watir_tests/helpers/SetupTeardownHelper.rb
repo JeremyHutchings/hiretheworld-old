@@ -50,7 +50,16 @@ module SetupTeardownHelper
   def wait_for_jquery
     $b.div(:id, 'ajax-loader').wait_while_present
     $b.wait_until{ $b.execute_script('return typeof jQuery != \'undefined\' ? jQuery.active == 0 && jQuery(\':animated\').length == 0 : true') }
-  
+
+    if $b.div(:id, 'ajax-error').exists?
+      assert_false true
+    end
+  end
+
+  def wait_for_spinner
+    $b.div(:id, 'working-modal').wait_while_present
+    $b.wait_until{ $b.execute_script('return typeof jQuery != \'undefined\' ? jQuery.active == 0 && jQuery(\':animated\').length == 0 : true') }
+
     if $b.div(:id, 'ajax-error').exists?
       assert_false true
     end
@@ -63,7 +72,7 @@ module SetupTeardownHelper
       $browser = 'chrome' if $browser.nil?
     end
     $site = 'http://test.localhost' if $site.nil?
-    
+
     if $headless
       require 'headless'
       $headless = Headless.new

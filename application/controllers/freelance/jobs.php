@@ -29,6 +29,8 @@ class Jobs extends CI_Controller {
   {
     if( $this->auth_user->loggedIn() )
     {
+      $this->history->push('freelance/jobs/');
+
       $data['jobObject'] = $this->job;
       $data['assignmentObject'] = $this->assignment;
       $data['jobs'] = $this->job->get(
@@ -261,19 +263,7 @@ class Jobs extends CI_Controller {
   */
   public function startProject()
   {
-    // Reirect all even IPs to create
-    // and all the odd ones to new_job
-    if( (ip2long($this->session->userdata('ip_address')) & 1) === 0 ) // Even ips
-    {
-      redirect('freelance/jobs/create');
-      return;
-    }
-    else
-    {
-      redirect('freelance/jobs/new_job');
-      return;
-    }
-
+    redirect('freelance/jobs/new_job');
   }
 
   /**
@@ -1571,7 +1561,7 @@ class Jobs extends CI_Controller {
     // I've already claimed my incentive, then I should not be here
     if( !$this->job->exists() || !$this->auth_user->owns($this->job) || $this->job->hasIncentive() )
     {
-      redirect('REFERER');
+      redirect( $this->history->pop() );
       return;
     }
 
@@ -1582,7 +1572,7 @@ class Jobs extends CI_Controller {
     $this->si->created = dbtime();
     $this->si->saveForJob( $this->job );
     $this->session->set_usermsg(2, 'Your project has been upgraded! Thanks for sharing');
-    redirect('REFERER');
+    redirect( $this->history->pop() );
   }
 
   /*****************************************************************

@@ -26,6 +26,7 @@
   if( (isset($assets['style_version']) && $assets['style_version'] == 2) )
   {
     $base_scripts[] = 'bootstrap/bootstrap.min.js';
+    $base_scripts[] = 'respond.min.js';
   }
 
   $scripts = array_merge($base_scripts, $assets['scripts']);

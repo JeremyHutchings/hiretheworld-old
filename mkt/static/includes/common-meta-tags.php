@@ -15,7 +15,7 @@
     }
     ?>
     <link rel="stylesheet" type="text/css" href="/application/css/header-footer/list.css?vers=<?= $version ?>" media="all" />
-    <link rel="stylesheet" type="text/css" href="/application/css/mkt/type/proximanova.css?vers=<?= $version ?>" media="all" />
+    <link rel="stylesheet" type="text/css" href="/application/css/type/proximanova.css?vers=<?= $version ?>" media="all" />
     <link rel="stylesheet" type="text/css" href="/application/css/header-footer/icon.css?vers=<?= $version ?>" media="all" />
     <link rel="stylesheet" type="text/css" href="/application/css/header-footer/menu.css?vers=<?= $version ?>" media="all" />
     <link rel="stylesheet" type="text/css" href="/application/css/header-footer/navbar.css?vers=<?= $version ?>" media="all" />

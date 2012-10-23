@@ -46,7 +46,7 @@ class Users extends CI_Controller {
       $this->history->push($redirect);
     }
 
-    $data['user_name'] = ''; // not used or optional
+    $data['user_name'] = ''; // optional
     $data['first_name'] = '';
     $data['last_name'] = '';
     $data['email_address'] = '';

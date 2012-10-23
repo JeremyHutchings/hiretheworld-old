@@ -42,7 +42,7 @@
 
             <div class="row">
               <div class="span2 offset3">
-                <button type="submit" class="btn btn-primary btn-large">Sign In</button>
+                <button type="submit" class="btn btn-primary btn-large" id="login-link">Sign In</button>
               </div>
               <div class="span3">
                 <a href="<?= site_url('users/forgot') ?>" class="small-font pull-right">Forgot your password?</a>

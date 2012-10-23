@@ -80,7 +80,7 @@
                 </div>
               </div>
               <div class="span5">
-                <button type="button" class="btn btn-submit btn-primary btn-large">Create Account</button>
+                <button type="button" class="btn btn-submit btn-primary btn-large" id="signup-form-button">Create Account</button>
               </div>
             </div>
 

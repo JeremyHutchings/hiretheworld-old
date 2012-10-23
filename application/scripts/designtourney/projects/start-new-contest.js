@@ -1,5 +1,8 @@
 $(function() {
 
+  // Don't cache any ajax calls
+  $.ajaxSetup({ cache: false });
+
   // Toggle the HTW sign up form on click
   $('#signup').on('click', '#signup-link', function(ev) {
     ev.preventDefault();
@@ -26,8 +29,11 @@ $(function() {
     });
   });
 
-  //Popover for privacy checkbox
-  $('#privacy-checkbox').popover();
+  // Popover for privacy checkbox
+  $('#privacy-checkbox').popover({trigger: 'hover'});
+
+  // Popover for privacy link
+  $('.edit-privacy-link.make-private').popover({trigger: 'hover'});
 
   // The session fields will save info to session on change
   $('#step-one-form').on('change', '.session', function(ev) {
@@ -106,6 +112,9 @@ $(function() {
           } else if( ui.value > 50 ) {
             $(event.target).closest('.slider-questions').children('.slider-label').css('color', '');
             $(event.target).closest('.slider-questions').children('.slider-label:last').css('color', '#39AEF1');
+          } else {
+            // We're back in the middle, reset label colours.
+            $(event.target).closest('.slider-questions').children('.slider-label').css('color', '');
           }
         },
         stop: function(event, ui) {
@@ -160,37 +169,68 @@ $(function() {
   });
 
   // File Drag and Drop with regular upload fallback
-  $('#upload-file-box').filedrop({
-    fallback_id : 'upload_button',
-    url: '/designtourney/projects/uploadFile',
-    paramname : 'file',
-    refresh: 100,
-    data: {
-      project_id : $('input[name="project_id"][type="hidden"]').val(),
-    },
-    drop : function() {
-      $('#progress-modal').modal('show');
-    },
-    uploadStarted: function(index, file, len) {
-      $('.status', '#progress-modal').data('orig-text',$('.status', '#progress-modal').text()).text('Uploading '+file.name);
-    },
-    progressUpdated: function(index, file, progress) {
-      $('.bar', '#progress-modal').css('width', progress+'%');
-    },
-    uploadFinished: function(index, file, response, time) {
-      setTimeout(
-        function() {
-          $('#progress-modal').modal('hide');
-          $('.bar', '#progress-modal').css('width', '0');
-          $('.status', '#progress-modal').text( $('.status', '#progress-modal').data('orig-text'));
-        }, 1000);
-      if( response.success == true ) {
-        $('#file-list').append('<p><a href="'+response.file.link+'" target="_blank">'+response.file.name+'</a> [ <a href="/files/delete/'+response.file.id+'/" class="delete-file">delete</a> ]')
-      }
-    },
-    maxfiles: 10,
-    maxfilesize: 50
-  });
+  if( !( $.browser.msie && $.browser.version < 9 ) ) {
+    $('#upload-file-box').filedrop({
+      fallback_id : 'upload_button',
+      url: '/designtourney/projects/uploadFile',
+      paramname : 'file',
+      refresh: 100,
+      data: {
+        project_id : $('input[name="project_id"][type="hidden"]').val()
+      },
+      drop : function() {
+        $('#progress-modal').modal('show');
+      },
+      uploadStarted: function(index, file, len) {
+        $('.status', '#progress-modal').data('orig-text',$('.status', '#progress-modal').text()).text('Uploading '+file.name);
+      },
+      progressUpdated: function(index, file, progress) {
+        $('.bar', '#progress-modal').css('width', progress+'%');
+      },
+      uploadFinished: function(index, file, response, time) {
+        setTimeout(
+          function() {
+            $('#progress-modal').modal('hide');
+            $('.bar', '#progress-modal').css('width', '0');
+            $('.status', '#progress-modal').text( $('.status', '#progress-modal').data('orig-text'));
+          }, 1000);
+        if( response.success === true ) {
+          $('#file-list').append('<p><a href="'+response.file.link+'" target="_blank">'+response.file.name+'</a> [ <a href="/files/delete/'+response.file.id+'/" class="delete-file">delete</a> ]');
+        }
+      },
+      maxfiles: 10,
+      maxfilesize: 50
+    });
+  // If we're using IE < 9
+  } else {
+    $('#upload_button').show();
+    $('#file-open-link').hide();
+    $('#upload_button').live('click', function(ev){
+      var file_field = $(this);
+      setTimeout(function() {
+        if( file_field.val() !== '' ) {
+          $('#working-modal').modal('show');
+          $('#step-two-form').ajaxSubmit({
+            dataType: 'json',
+            success: function(data) {
+              if( data.success === true ){
+                $('#file-list').append('<p><a href="'+data.file.link+'" target="_blank">'+data.file.name+'</a> [ <a href="/files/delete/'+data.file.id+'/" class="delete-file">delete</a> ]');
+                $('#working-modal').modal('hide');
+              }
+              else
+              {
+                $('#working-modal').modal('hide');
+              }
+            },
+            error: function(err) {
+              $('#working-modal').modal('hide');
+
+            }
+          });
+        }
+      }, 0 );
+    });
+  }
 
   // Manually select from a folder
   $('#upload-file-box').on('click', '#file-open-link', function(ev) {
@@ -204,7 +244,7 @@ $(function() {
     var file_container = $(this).parent();
     var url = $(this).attr('href');
     $.getJSON( url, function(data) {
-      if( data.success == true ) {
+      if( data.success === true ) {
         file_container.remove();
       }
     });
@@ -219,6 +259,9 @@ $(function() {
   $('#step-two-form').on('click', '.close-button', function(ev) {
     ev.preventDefault();
     var target = $(this).data('target');
+    if( $.browser.msie ) {
+      $(target).change();
+    }
     $(target).click();
   });
 
@@ -248,7 +291,7 @@ $(function() {
       //Focus on the box
       setTimeout(
         function() {
-          $('#example-links-box:visible textarea').focus()
+          $('#example-links-box:visible textarea').focus();
         }, 0
       );
     }
@@ -264,10 +307,10 @@ $(function() {
         scrollTop: $('#additional-comments-box').offset().top - 50
       }, 1000);
 
-      //Focus on the box
+      // Focus on the box
       setTimeout(
         function() {
-          $('#additional-comments-box:visible textarea').focus()
+          $('#additional-comments-box:visible textarea').focus();
         }, 0
       );
     }
@@ -283,10 +326,10 @@ $(function() {
         scrollTop: $('#tagline-box').offset().top - 50
       }, 1000);
 
-      //Focus on the box
+      // Focus on the box
       setTimeout(
         function() {
-          $('#tagline-box:visible textarea').focus()
+          $('#tagline-box:visible textarea').focus();
         }, 0
       );
     }
@@ -302,10 +345,10 @@ $(function() {
         scrollTop: $('#customer-experience-box').offset().top - 50
       }, 1000);
 
-      //Focus on the box
+      // Focus on the box
       setTimeout(
         function() {
-          $('#customer-experience-box:visible textarea').focus()
+          $('#customer-experience-box:visible textarea').focus();
         }, 0
       );
     }
@@ -321,14 +364,14 @@ $(function() {
         scrollTop: $('#must-haves-box').offset().top - 70
       }, 1000);
 
-      //Focus on the box
+      // Focus on the box
       setTimeout(
         function() {
-          $('#must-haves-box:visible textarea').focus()
+          $('#must-haves-box:visible textarea').focus();
         }, 0
       );
     }
-  })
+  });
 
   // Toggle logo styles
   $('#more-project-details').on('change', '#logo-styles', function(ev) {
@@ -340,10 +383,10 @@ $(function() {
         scrollTop: $('#logo-style-box').offset().top - 70
       }, 1000);
 
-      //Focus on the box
+      // Focus on the box
       setTimeout(
         function() {
-          $('#additional-comments-box:visible textarea').focus()
+          $('#additional-comments-box:visible textarea').focus();
         }, 0
       );
     }
@@ -366,14 +409,14 @@ $(function() {
     saveBrief();
   });
 
-  //Editing the currently selected package
+  // Editing the currently selected package
   $('#project-summary').on('click', '#edit-package', function(ev) {
     ev.preventDefault();
     $('#pricing-packages').slideDown();
     $('.package-type').parent('h4').slideUp();
   });
 
-  //Editing the contest name
+  // Editing the contest name
   $('#project-summary').on('click', '#edit-name', function(ev) {
     ev.preventDefault();
     $('#name').parent().show();
@@ -397,8 +440,8 @@ $(function() {
     $('#save-name').click();
   });
 
-  //Editing privacy
-  $('#project-summary').on('click', '#edit-privacy', function(ev) {
+  // Editing privacy
+  $('#project-summary').on('click', '.edit-privacy-link', function(ev) {
     ev.preventDefault();
     var url = '/designtourney/projects/togglePrivacy/';
     var privacy_link = $(this);
@@ -406,10 +449,19 @@ $(function() {
       url,
       { project_id : $('input[name="project_id"][type="hidden"]').val() },
       function(data) {
-        if( data.success == true ) {
+        if( data.success === true ) {
           $('#privacy-text').text( data.msg );
           var current_text = privacy_link.text();
           privacy_link.text(privacy_link.data('alternate-text')).data('alternate-text', current_text);
+          if( privacy_link.hasClass('make-private') ) {
+            privacy_link.removeClass('make-private');
+            privacy_link.popover('destroy');
+          }
+          else {
+            privacy_link.addClass('make-private');
+            privacy_link.popover({trigger: 'hover'});
+          }
+
           saveBrief();
         }
       }
@@ -425,11 +477,14 @@ $(function() {
     $('#payment-methods .selection-box:not(.highlight)').css('opacity', 0.5);
     if( $(this).attr('id') == 'pay-with-paypal' ) {
       $('#payment-form-cc').hide();
-      $('#payment-form-paypal').show();;
+      $('#payment-form-paypal').show();
       $('input, select, textarea', '#payment-form-cc').each( function(index, element) {
         notsuck( element );
       });
       $('#price-information').show();
+      $('html, body').animate({
+        scrollTop: $('#payment-box-paypal').offset().top - 10
+      }, 1000, function() { $(window).resize();});
     }
     else {
       $('#payment-form-cc').show();
@@ -465,11 +520,10 @@ $(function() {
         $('#payment-form-paypal').hide();
         $('#payment-form-cc').show();
       }
+      $('html, body').animate({
+        scrollTop: $('#payment-box-cc').offset().top - 10
+      }, 1000, function() { $(window).resize();});
     }
-
-    $('html, body').animate({
-      scrollTop: $('#payment-box-cc').offset().top - 10
-    }, 1000, function() { $(window).resize();});
 
     // To get the labels showing
   });
@@ -483,7 +537,7 @@ $(function() {
 
     // Check to see if there are provinces
     // and put them in the dropdowns, if there are
-    if( $(this).val() != '' ) {
+    if( $(this).val() !== '' ) {
       $.getJSON (
         url,
         function(data) {
@@ -522,7 +576,9 @@ $(function() {
 
     // Make both paypal and credit card coutnries the same
     $('select[name="provinceCode-select"]').val( $(this).val() );
-    $('input[name="provinceCode"][type="hidden"]').val( $(this).val() );
+    if( $(this).val() !== '' ) {
+      $('input[name="provinceCode"][type="hidden"]').val( $(this).val() );
+    }
     saveBrief();
   });
 
@@ -532,22 +588,49 @@ $(function() {
     $(this).hide();
     $('#promo-box').show();
     setTimeout( function() {
-      $('#promo-code').focus()
+      $('#promo_code').focus();
     }, 0);
   });
 
+  // If any of the phone number fields are
+  // filled in, make both of them the same
+  $('#payment-box-cc, #payment-box-paypal').on('change', 'input[name="phone"]', function(ev) {
+    $('input[name="phone"]').val( $(this).val() );
+  });
+
+  // Validation for promo codes
+  $('#promo-code-form').validate({
+    rules:
+    {
+      promo_code:
+      {
+        remote: '/designtourney/validate/promoCode/'
+      }
+    },
+    messages:
+    {
+      promo_code:
+      {
+        remote: 'Sorry, invalid promo code'
+      }
+    }
+  });
   // Save project and promo on blur
-  $('#price-information').on('blur', '#promo-code', function(ev) {
-    saveBrief();
-    setTimeout(function() {
-      $('#promo-box').hide();
-      $('#promo-link').show();
-    },0);
+  $('#price-information').on('blur', '#promo_code', function(ev) {
+    if( $(this).valid() ) {
+      saveBrief();
+      setTimeout(function() {
+        $('#promo-box').hide();
+        $('#promo-link').show();
+      },0);
+    } else {
+      $(this).val('');
+    }
   });
 
   $('#price-information').on('click', '#save-promo', function(ev) {
     ev.preventDefault();
-    $('#promo-code').blur();
+    $('#promo_code').blur();
   });
 
   // Auto fill the country and province
@@ -605,8 +688,8 @@ function projectData()
   if( checked_styles.length )
     this.style_id = checked_styles;
 
-  if( $('#promo-code').length ) {
-    obj.promo_code = $('#promo-code').val();
+  if( $('#promo_code').length ) {
+    obj.promo_code = $('#promo_code').val();
   }
 
   $('input[name^="question_"], textarea[name^="question_"]').each( function(index, element) {
@@ -652,7 +735,7 @@ function saveBrief( next_url, next_step ) {
     data: project_data,
     success: function(data) {
       if( typeof next_url != 'undefined' && typeof next_step != 'undefined' ) {
-        if( data.success == true ) {
+        if( data.success === true ) {
           next_url += data.project_id+'/?step='+next_step;
          window.location.href = next_url;
         }
@@ -677,7 +760,7 @@ function saveAddress(payment_form, paypal) {
     url: url,
     data: address_data,
     success: function(data) {
-      if( data.success == true ) {
+      if( data.success === true ) {
         // If we're off to paypal, then
         // get the paypal form first and then
         // submit it
@@ -698,12 +781,12 @@ function saveAddress(payment_form, paypal) {
 // This function gets the paypal form via ajax
 // and then submits it
 function goToPaypal() {
-  var url = '/ajax/paypalForm/?id='+$('input[type="hidden"][name="project_id"]').val()
+  var url = '/ajax/paypalForm/?id='+$('input[type="hidden"][name="project_id"]').val();
   $.ajax({
     type: 'GET',
     url: url,
     success: function(data) {
-      if( data.response == true ) {
+      if( data.response === true ) {
         $('html, body').append(data.paypal_form);
         $('#paypal-form').hide().submit();
       }

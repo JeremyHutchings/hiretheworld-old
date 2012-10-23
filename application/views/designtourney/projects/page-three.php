@@ -15,11 +15,11 @@
     <div class="row" id="steps">
       <div class="inactive span">
         <span class="step first">1</span>
-        What Do You Need?
+        <a href="<?= site_url('start-a-design-contest/logo/'.$project->id) ?>">What Do You Need?</a>
       </div>
       <div class="inactive span">
         <span class="step">2</span>
-        Design Brief
+        <a href="<?= site_url('start-a-design-contest/logo/'.$project->id.'/?step=2') ?>">Design Brief</a>
       </div>
       <div class="active span">
         <span class="step">3</span>
@@ -32,7 +32,7 @@
         <div class="well well-white" id="brief-data">
           <div class="row">
             <p class="span11 return">
-              <a href="<?= site_url('start-a-design-contest/'.$project_type_url_name.'/'.$project->id.'/?step=2') ?>"><i class="icon-back"></i> Want to change the project brief?</a>
+              <a href="<?= site_url('start-a-design-contest/'.$project_type_url_name.'/'.$project->id.'/?step=2') ?>" id="return-link"><i class="icon-arrow-left"></i> Want to change the project brief?</a>
             </p>
           </div>
           <div class="row" id="project-summary">
@@ -66,10 +66,10 @@
                   <i class="icon-check"></i>
                   <? if( $project->has('nda') || $project->has('see') ) : ?>
                     <span id="privacy-text">Private Project ( <?= money( $project->feature('nda', true)->price, true ) ?> )</span>
-                    <a href="#" id="edit-privacy" class="edit-link pull-right" data-alternate-text="Make Private">Make Public</a>
+                    <a href="#" class="edit-privacy-link edit-link pull-right" data-content="For a $49 fee, you can hide your project from search engines and require designers to sign an NDA before viewing your project details." data-alternate-text="Make Private">Make Public</a>
                   <? else : ?>
                     <span id="privacy-text">Public Project</span>
-                    <a href="#" id="edit-privacy" class="edit-link pull-right" data-alternate-text="Make Public">Make Private</a>
+                    <a href="#" class="edit-privacy-link edit-link make-private pull-right" data-content="For a $49 fee, you can hide your project from search engines and require designers to sign an NDA before viewing your project details." data-alternate-text="Make Public">Make Private</a>
                   <? endif ?>
                 </h4>
                 <hr />
@@ -97,8 +97,8 @@
               <div class="row">
                 <div class="span10" id="selection-boxes">
                   <? $basic = $project->budgetType( 'budget' ); ?>
-                  <a href="#" id="basic-package" data-package-type="Basic" data-price="<?= money( $project->minimumPrize() * $basic->prize_multiplier + $basic->fee, true ) ?>" data-budget-type-id="<?= $basic->id ?>" class="select-package">
-                    <div class="span3 selection-box">
+                  <a href="#" id="basic-package" data-package-type="Basic" data-price="<?= money( $project->minimumPrize() * $basic->prize_multiplier + $basic->fee, true ) ?>" data-budget-type-id="<?= $basic->id ?>" class="select-package span3">
+                    <div class="selection-box">
                       <div class="row">
                         <div class="span3">
                           <h1>Basic</h1>
@@ -118,8 +118,8 @@
                   </a>
 
                   <? $standard = $project->budgetType( 'Standard' ); ?>
-                  <a href="#" id="standard-package" data-package-type="Standard" data-price="<?= money( $project->minimumPrize() * $standard->prize_multiplier + $standard->fee, true ) ?>" data-budget-type-id="<?= $standard->id ?>" class="select-package">
-                    <div class="span3 selection-box most-popular">
+                  <a href="#" id="standard-package" data-package-type="Standard" data-price="<?= money( $project->minimumPrize() * $standard->prize_multiplier + $standard->fee, true ) ?>" data-budget-type-id="<?= $standard->id ?>" class="select-package span3">
+                    <div class="selection-box most-popular">
                       <div class="row">
                         <div class="span3">
                           <h1>Standard</h1>
@@ -141,8 +141,8 @@
                   </a>
 
                   <? $pro = $project->budgetType( 'pro' ); ?>
-                  <a href="#" id="pro-package" data-package-type="Pro" data-price="<?= money( $project->minimumPrize() * $pro->prize_multiplier + $pro->fee, true ) ?>" data-budget-type-id="<?= $pro->id ?>" class="select-package">
-                    <div class="span3 selection-box">
+                  <a href="#" id="pro-package" data-package-type="Pro" data-price="<?= money( $project->minimumPrize() * $pro->prize_multiplier + $pro->fee, true ) ?>" data-budget-type-id="<?= $pro->id ?>" class="select-package span3">
+                    <div class="selection-box">
                       <div class="row">
                         <div class="span3">
                           <h1>Pro</h1>
@@ -177,8 +177,9 @@
               <div class="row">
                 <div class="span6" id="pm-options">
                   <div class="row">
-                    <a href="#" id="pay-with-cc" class="select-pm">
-                      <div class="span3 selection-box">
+
+                    <a href="#" id="pay-with-cc" class="select-pm span3">
+                      <div class="selection-box">
                         <div class="row">
                           <div class="span3">
                             <img src="https://ddx0up2kmekjw.cloudfront.net/images/new-wrapper/visa.png" alt="Visa Logo" class="payment-method" />
@@ -193,10 +194,10 @@
                       </div>
                     </a>
 
-                    <a href="#" id="pay-with-paypal" class="select-pm">
-                      <div class="span3 selection-box selection-box">
+                    <a href="#" id="pay-with-paypal" class="select-pm span3">
+                      <div class="selection-box">
                         <div class="row">
-                          <div class="span3 selection-box">
+                          <div class="span3">
                             <img src="https://ddx0up2kmekjw.cloudfront.net/images/new-wrapper/paypal.png" alt="PayPal Logo" class="payment-method" />
                             <img src="https://ddx0up2kmekjw.cloudfront.net/images/new-wrapper/american-express.png" alt="American Express Logo" class="payment-method" />
                           </div>
@@ -208,6 +209,7 @@
                         </div>
                       </div>
                     </a>
+
                   </div>
                 </div>
               </div>
@@ -345,8 +347,10 @@
                   <? if( !$project->hasPromoCode() ): ?>
                     <a href="#" id="promo-link">Add a promo code</a>
                     <span class="hide" id="promo-box">
-                      <?= form_input( array('name'=>'promo-code', 'id'=>'promo-code', 'class'=>'input-small') ) ?>
-                      <a href="#" id="save-promo">Save</a>
+                      <form id="promo-code-form">
+                        <?= form_input( array('name'=>'promo_code', 'id'=>'promo_code', 'class'=>'input-small') ) ?>
+                        <a href="#" id="save-promo">Apply</a>
+                      </form>
                     </span>
                   <? endif ?>
                 </div>

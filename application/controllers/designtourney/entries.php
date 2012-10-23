@@ -355,6 +355,7 @@ class Entries extends CI_Controller {
 
   public function saveRating()
   {
+    $this->history->exclude();
     $this->session->keep_flashdata('message');
     $this->load->model('project', 'project', true);
     $this->entry->read( $this->input->post('id') );
@@ -412,6 +413,7 @@ class Entries extends CI_Controller {
   {
     $this->load->helper('file');
     $this->load->library('operation');
+    $this->history->exclude();
     $this->load->model('project', 'project', true);
     $this->entry->read( $this->input->post('id') );
     if( !$this->auth_user->owns($this->entry->project()) )
