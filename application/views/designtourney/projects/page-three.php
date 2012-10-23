@@ -177,6 +177,7 @@
               <div class="row">
                 <div class="span6" id="pm-options">
                   <div class="row">
+
                     <a href="#" id="pay-with-cc" class="select-pm span3">
                       <div class="selection-box">
                         <div class="row">
@@ -194,9 +195,9 @@
                     </a>
 
                     <a href="#" id="pay-with-paypal" class="select-pm span3">
-                      <div class="selection-box selection-box">
+                      <div class="selection-box">
                         <div class="row">
-                          <div class="span3 selection-box">
+                          <div class="span3">
                             <img src="https://ddx0up2kmekjw.cloudfront.net/images/new-wrapper/paypal.png" alt="PayPal Logo" class="payment-method" />
                             <img src="https://ddx0up2kmekjw.cloudfront.net/images/new-wrapper/american-express.png" alt="American Express Logo" class="payment-method" />
                           </div>
@@ -208,6 +209,7 @@
                         </div>
                       </div>
                     </a>
+
                   </div>
                 </div>
               </div>
