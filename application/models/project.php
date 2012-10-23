@@ -3064,6 +3064,43 @@ class Project extends BaseProject
   }
 
   /**
+   * get the lastest entry by a designer
+   *
+   * Get the latest non-deleted entry by $designer_id.  If all the
+   * entries are deleted, return the latest deleted entry.
+   *
+   * @param integer
+   * @param bool
+   * @return object
+   */
+  public function latestEntryByDesigner($designer_id, $include_deleted = false)
+  {
+    $include_deleted = ($include_deleted) ? 1 : 0;
+
+    $ci = &get_instance();
+    $entryObj = $ci->load->model_temp('entry', true);
+
+    $ci->db->where('project_id', $this->id);
+    $ci->db->where('designer_id', $designer_id);
+    $ci->db->where('deleted', $include_deleted);
+    $ci->db->order_by('id', 'DESC');
+    $ci->db->limit(1);
+    $result = $ci->db->get('dt_entries')->row();
+
+    if (count($result) > 0)
+    {
+      $entryObj->load($result);
+      return $entryObj;
+    }
+    elseif (!$include_deleted)
+    {
+      return $this->latestEntryByDesigner($designer_id, true);
+    }
+
+    return null;
+  }
+
+  /**
    * Updates the status of the contest to the provided status
    *
    * @param integer $status
