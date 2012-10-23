@@ -61,7 +61,12 @@
         <span class="unfilled <?= $edit ?>" id="company">Company or School</span>
       <? endif ?>
       <form id="compnay-form" action="#" style="display:none">
-        <?= form_input(array('name' => 'company','id' => 'company','placeholder' => 'Company or school')); ?>
+        <?= form_hidden('user_id', $user->id) ?>
+        <?= form_input(array('name' => 'company',
+          'id' => 'company',
+          'placeholder' => 'Company or school',
+          'value' => $user->company_name
+        )); ?>
       </form>
 
 
