@@ -50,7 +50,7 @@
               <label class="checkbox" id="privacy-checkbox" data-content="For a $49 fee, you can hide your project from search engines and require designers to sign an NDA before viewing your project details." data-placement="bottom">
                 Make this project completely private
                 <?= form_checkbox( array('name'=>'private', 'id'=>'private', 'class'=>'session', 'checked'=>( $project->has('see') || $project->has('nda') ), 'value'=>1) ) ?>
-                <i class="icon-unlock icon-large"></i>
+                <i class="icon-lock icon-large"></i>
               </label>
               <?= form_hidden('project_id', $project->id) ?>
               <?= form_hidden('project_type_id', $project_type_id) ?>
