@@ -349,7 +349,7 @@
                     <span class="hide" id="promo-box">
                       <form id="promo-code-form">
                         <?= form_input( array('name'=>'promo_code', 'id'=>'promo_code', 'class'=>'input-small') ) ?>
-                        <a href="#" id="save-promo">Save</a>
+                        <a href="#" id="save-promo">Apply</a>
                       </form>
                     </span>
                   <? endif ?>

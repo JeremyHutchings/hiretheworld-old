@@ -112,6 +112,9 @@ $(function() {
           } else if( ui.value > 50 ) {
             $(event.target).closest('.slider-questions').children('.slider-label').css('color', '');
             $(event.target).closest('.slider-questions').children('.slider-label:last').css('color', '#39AEF1');
+          } else {
+            // We're back in the middle, reset label colours.
+            $(event.target).closest('.slider-questions').children('.slider-label').css('color', '');
           }
         },
         stop: function(event, ui) {
@@ -590,7 +593,7 @@ $(function() {
   });
 
   // If any of the phone number fields are
-  // field in, make both of them the same
+  // filled in, make both of them the same
   $('#payment-box-cc, #payment-box-paypal').on('change', 'input[name="phone"]', function(ev) {
     $('input[name="phone"]').val( $(this).val() );
   });
@@ -608,7 +611,7 @@ $(function() {
     {
       promo_code:
       {
-        remote: 'Invalid promo code'
+        remote: 'Sorry, invalid promo code'
       }
     }
   });

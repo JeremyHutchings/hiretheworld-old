@@ -126,9 +126,8 @@
                 <img src="https://ddx0up2kmekjw.cloudfront.net/images/new-wrapper/money-back-gray.png" alt="100% Money Back Guarantee" />
               </div>
               <div class="pull-right tips">
-                <p class="span5 text-right handwriting dark visible-desktop space">
-                  Don't worry you can change details later
-                  <img src="https://ddx0up2kmekjw.cloudfront.net/images/new-wrapper/arrow-right-down.png" alt="arrow-right" />
+                <p class="span5 text-right handwriting dark visible-desktop save-tip">
+                  Don't worry: you can always<br /> change things later :)
                 </p>
                 <a href="<?= site_url('start-a-design-contest/'.$project_type_url_name) ?>" data-step="2" class="btn btn-success btn-xlarge save-and-continue">Save and Continue</a>
               </div>
