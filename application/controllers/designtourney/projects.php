@@ -2371,11 +2371,17 @@ class Projects extends CI_Controller {
       foreach($entries as $e)
       {
         $this->entry->load($e);
-        if( $thumbs )
-          $data['entries'][] = $this->entry->file()->thumb();
+        if ($thumbs)
+        {
+          $data['entries'][] = $this->entry->thumbFile();
+        }
         else
+        {
           $data['entries'][] = $this->entry->file()->link();
+        }
+
       }
+
     }
     else
     {
