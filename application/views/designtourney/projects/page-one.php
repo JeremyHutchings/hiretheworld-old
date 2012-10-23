@@ -32,7 +32,7 @@
         <div class="well well-white" id="brief-data">
           <div class="row">
             <p class="span11 return">
-              <a href="<?= site_url('start-a-design-contest').'?project_id='.$project->id ?>"><i class="icon-back" id="return-link"></i> Want to change the project type?</a>
+              <a href="<?= site_url('start-a-design-contest').'?project_id='.$project->id ?>"><i class="icon-arrow-left" id="return-link"></i> Want to change the project type?</a>
             </p>
           </div>
 
@@ -50,7 +50,7 @@
               <label class="checkbox" id="privacy-checkbox" data-content="For a $49 fee, you can hide your project from search engines and require designers to sign an NDA before viewing your project details." data-placement="bottom">
                 Make this project completely private
                 <?= form_checkbox( array('name'=>'private', 'id'=>'private', 'class'=>'session', 'checked'=>( $project->has('see') || $project->has('nda') ), 'value'=>1) ) ?>
-                <img src="https://ddx0up2kmekjw.cloudfront.net/images/new-wrapper/lock.jpg" alt="Lock icon" />
+                <i class="icon-unlock icon-large"></i>
               </label>
               <?= form_hidden('project_id', $project->id) ?>
               <?= form_hidden('project_type_id', $project_type_id) ?>

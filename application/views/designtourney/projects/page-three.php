@@ -32,7 +32,7 @@
         <div class="well well-white" id="brief-data">
           <div class="row">
             <p class="span11 return">
-              <a href="<?= site_url('start-a-design-contest/'.$project_type_url_name.'/'.$project->id.'/?step=2') ?>" id="return-link"><i class="icon-back"></i> Want to change the project brief?</a>
+              <a href="<?= site_url('start-a-design-contest/'.$project_type_url_name.'/'.$project->id.'/?step=2') ?>" id="return-link"><i class="icon-arrow-left"></i> Want to change the project brief?</a>
             </p>
           </div>
           <div class="row" id="project-summary">

@@ -31,6 +31,9 @@ $(function() {
 
   //Popover for privacy checkbox
   $('#privacy-checkbox').popover({trigger: 'hover'});
+  $('#privacy-checkbox input[type=checkbox]').on('change', function(ev) {
+    $('#privacy-checkbox i').toggleClass("icon-lock icon-unlock");
+  });
 
   //Popover for privacy link
   $('.edit-privacy-link.make-private').popover({trigger: 'hover'});
