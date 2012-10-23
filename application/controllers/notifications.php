@@ -13,7 +13,7 @@ class Notifications extends CI_Controller {
   {
     parent::__construct();
     $this->config->setSite('hiretheworld');
-    $this->load->helper( array('form', 's3_auth') );
+    $this->load->helper( array('form', 's3_auth', 'text') );
     $this->load->library('form_validation');
     $this->load->model('notification', 'notification', true);
   }
@@ -63,11 +63,18 @@ class Notifications extends CI_Controller {
     $this->showList('trash', 'Trash', 'Please log in to view your notifications.');
   }
 
-  public function showUnread($number = 3)
+  public function showUnread($number = 3, $version = 1)
   {
     $data['notifications']   = $this->notification->inbox($this->auth_user, $number);
     $data['page_title'] = 'Notifications (see all)';
-    $this->load->view('notifications/top-list', $data);
+    switch ($version) {
+      case 2:
+        $this->load->view('notifications/top-list-2', $data);
+      break;
+      default:
+        $this->load->view('notifications/top-list', $data);
+      break;
+    }
   }
 
   public function delete($id, $view = "notifications")

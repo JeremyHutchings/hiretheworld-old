@@ -15,7 +15,7 @@
     <div class="row" id="steps">
       <div class="inactive span first">
         <span class="step">1</span>
-        What Do You Need?
+        <a href="<?= site_url('start-a-design-contest/logo/'.$project->id) ?>">What Do You Need?</a>
       </div>
       <div class="active span">
         <span class="step">2</span>
@@ -33,7 +33,7 @@
           <? if( !$editing ): ?>
             <div class="row">
               <p class="span11 return">
-                <a href="<?= site_url('start-a-design-contest/'.$project_type_url_name.'/'.$project->id.'/') ?>" id="return-link"><i class="icon-back"></i> Want to change the project name or type?</a>
+                <a href="<?= site_url('start-a-design-contest/'.$project_type_url_name.'/'.$project->id.'/') ?>" id="return-link"><i class="icon-arrow-left"></i> Want to change the project name or type?</a>
               </p>
             </div>
           <? endif ?>
@@ -41,14 +41,8 @@
           <!-- Project name -->
           <div class="row">
             <form class="span11" id="step-two-form" method="post" action="<?= site_url('designtourney/projects/uploadFile') ?>" enctype="multipart/form-data">
-              <?
-                if( $project_type_url_name == 'book-cover' )
-                  $org_book_name = 'book';
-                else
-                  $org_book_name = 'organization';
-              ?>
               <? $question = $project->question('organization_description'); ?>
-              <?= form_label('Tell us a little bit about your '.$org_book_name, 'question_'.$question->id) ?>
+              <?= form_label('Tell us a little bit about '.$project->organization_name, 'question_'.$question->id) ?>
               <?= form_textarea( array('name'=>'question_'.$question->id, 'id'=>'question_'.$question->id, 'class'=>'span9 session required save-field', 'rows'=>2, 'value'=>$project->getAnswer($question->id), 'maxlength'=>$question->max_length) ) ?>
 
               <? $project_industries = extract_subelements_from_array($project->industries(), 'niche_name') ?>
@@ -147,14 +141,12 @@
 
                 <div class="span11 <?= count($project->files())? '' : 'hide' ?>">
                   <hr />
-                  <a class="pull-right close-button" href="#" data-target="#upload-files">
-                    <img src="https://ddx0up2kmekjw.cloudfront.net/images/new-wrapper/cancel-button.png" alt="close button" />
-                  </a>
+                  <a class="pull-right close-button" href="#" data-target="#upload-files"><i class="icon-remove-sign" title="Remove option"></i></a>
                   <label>Do you have any files you want to share with our designers?</label>
                 </div>
 
                 <div id="upload-file-box" class="span9 <?= count($project->files())? '' : 'hide' ?>">
-                  <p class="text-center"><a href="#" id="file-open-link"><img src="https://ddx0up2kmekjw.cloudfront.net/images/new-wrapper/arrow-down-big.png" alt="arrow down" /> Click here to Upload a File</a>
+                  <p class="text-center"><a href="#" id="file-open-link"><i class="icon-upload-alt icon-large"></i> Click here to Upload a File</a>
                   <input type="file" id="upload_button" class="hide" name="file" multiple="true" />
                 <div id="file-list">
                   <? foreach( $project->files() as $file ): $file = $fileObj->load( $file ) ?>
@@ -169,9 +161,7 @@
               <? $question = $project->question('audience_comment') ?>
               <div id="customer-experience-box" class="<?= $project->getAnswer($question->id) != ''? '' : 'hide' ?>">
                 <hr />
-                <a class="pull-right close-button" href="#" data-target="#customer-experience">
-                  <img src="https://ddx0up2kmekjw.cloudfront.net/images/new-wrapper/cancel-button.png" alt="close button" />
-                </a>
+                <a class="pull-right close-button" href="#" data-target="#customer-experience"><i class="icon-remove-sign" title="Remove option"></i></a>
                 <?= form_label('Desired impression on audience', 'question_'.$question->id) ?>
                 <?= form_textarea( array('name'=>'question_'.$question->id, 'id'=>'question_'.$question->id, 'class'=>'span9 save-field', 'rows'=>2, 'value'=>$project->getAnswer($question->id), 'maxlength'=>$question->max_length) ) ?>
               </div>
@@ -179,9 +169,7 @@
               <? $question = $project->question('example_links') ?>
               <div id="example-links-box" class="<?= $project->getAnswer($question->id) != ''? '' : 'hide' ?>">
                 <hr />
-                <a class="pull-right close-button" href="#" data-target="#example-links">
-                  <img src="https://ddx0up2kmekjw.cloudfront.net/images/new-wrapper/cancel-button.png" alt="close button" />
-                </a>
+                <a class="pull-right close-button" href="#" data-target="#example-links"><i class="icon-remove-sign" title="Remove option"></i></a>
                 <?= form_label('Provide some links to examples you like', 'question_'.$question->id) ?>
                 <?= form_textarea( array('name'=>'question_'.$question->id, 'id'=>'question_'.$question->id, 'class'=>'span9 save-field', 'rows'=>2, 'value'=>$project->getAnswer($question->id), 'maxlength'=>$question->max_length) ) ?>
               </div>
@@ -189,9 +177,7 @@
               <? if( $project_type_url_name == 'logo' ): ?>
                 <div id="logo-style-box" class="<?= $project->hasStylePrefs()? '' : 'hide' ?>">
                   <hr />
-                  <a class="pull-right close-button" href="#" data-target="#logo-styles">
-                    <img src="https://ddx0up2kmekjw.cloudfront.net/images/new-wrapper/cancel-button.png" alt="close button" />
-                  </a>
+                  <a class="pull-right close-button" href="#" data-target="#logo-styles"><i class="icon-remove-sign" title="Remove option"></i></a>
                   <?= form_label('What style(s) of logo would you like?') ?>
                   <div id="logo-style-rows">
                     <? for( $i = 0; $i < count($logo_styles); $i++ ): $style = $logo_styles[$i]; ?>
@@ -217,9 +203,7 @@
               <? $question = $project->question('specific_request') ?>
               <div id="must-haves-box" class="<?= $project->getAnswer($question->id) != ''? '' : 'hide' ?>">
                 <hr />
-                <a class="pull-right close-button" href="#" data-target="#must-haves">
-                  <img src="https://ddx0up2kmekjw.cloudfront.net/images/new-wrapper/cancel-button.png" alt="close button" />
-                </a>
+                <a class="pull-right close-button" href="#" data-target="#must-haves"><i class="icon-remove-sign" title="Remove option"></i></a>
                 <?= form_label('Must-have Design elements', 'question_'.$question->id) ?>
                 <?= form_textarea( array('name'=>'question_'.$question->id, 'id'=>'question_'.$question->id, 'class'=>'span9 save-field', 'rows'=>2, 'value'=>$project->getAnswer($question->id), 'maxlength'=>$question->max_length) ) ?>
               </div>
@@ -227,9 +211,7 @@
               <? $question = $project->question('additional_comments') ?>
               <div id="additional-comments-box" class="<?= $project->getAnswer($question->id) != ''? '' : 'hide' ?>">
                 <hr />
-                <a class="pull-right close-button" href="#" data-target="#additional-comments">
-                  <img src="https://ddx0up2kmekjw.cloudfront.net/images/new-wrapper/cancel-button.png" alt="close button" />
-                </a>
+                <a class="pull-right close-button" href="#" data-target="#additional-comments"><i class="icon-remove-sign" title="Remove option"></i></a>
                 <?= form_label('Do you have any addtional comments for our designers', 'question_'.$question->id) ?>
                 <?= form_textarea( array('name'=>'question_'.$question->id, 'id'=>'question_'.$question->id, 'class'=>'span9 save-field', 'rows'=>2, 'value'=>$project->getAnswer($question->id), 'maxlength'=>$question->max_length) ) ?>
               </div>
@@ -238,9 +220,7 @@
                 <? $question = $project->question('tagline') ?>
                 <div id="tagline-box" class="<?= $project->getAnswer($question->id) != ''? '' : 'hide' ?>">
                   <hr />
-                  <a class="pull-right close-button" href="#" data-target="#tagline">
-                    <img src="https://ddx0up2kmekjw.cloudfront.net/images/new-wrapper/cancel-button.png" alt="close button" />
-                  </a>
+                  <a class="pull-right close-button" href="#" data-target="#tagline"><i class="icon-remove-sign" title="Remove option"></i></a>
                   <?= form_label('What is your ogranization\'s tagline?', 'question_'.$question->id) ?>
                   <?= form_textarea( array('name'=>'question_'.$question->id, 'id'=>'question_'.$question->id, 'class'=>'span9 save-field', 'rows'=>2, 'value'=>$project->getAnswer($question->id), 'maxlength'=>$question->max_length) ) ?>
                 </div>
@@ -249,7 +229,7 @@
               <div class="row">
                 <hr />
                 <div id="more-project-details" class="span11">
-                  <h3>More Project Details</h3>
+                  <h3>Optional Project Details</h3>
                   <div class="row">
                     <label class="span3">
                       <?= form_checkbox( array('name'=>'upload-files', 'id'=>'upload-files', 'checked'=>count($project->files()) > 0 ) ) ?> Upload files

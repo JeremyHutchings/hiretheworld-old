@@ -18,7 +18,7 @@
         'HTW/inputs.css',
         'HTW/message-counter.css',
         'HTW/social-widgets.css',
-        'mkt/type/proximanova.css',
+        'type/proximanova.css',
         'HTW/bootstrap-buttons.css',
         'HTW/notification-messages.css',
       );

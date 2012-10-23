@@ -37,8 +37,9 @@
     width: 350px;
     font-size: @baseFontSize;
     @font-family: "ProximaNova";
-    img {
-      margin-top: -5px;
+    i {
+      color: @htwGray;
+      font-size: 1.1em;
     }
   }
   #steps {
@@ -54,6 +55,13 @@
       background: url('https://ddx0up2kmekjw.cloudfront.net/images/new-wrapper/step-inactive.png') no-repeat;
       .step {
         color: @grayLight;
+      }
+      a {
+        color: @htwGray;
+        &:hover {
+          color: @white;
+          text-decoration: none;
+        }
       }
     }
     .active {
@@ -75,9 +83,11 @@
     }
   }
   .close-button {
-    .opacity(80);
+    color: @grayLight;
+    font-size: 1.8em;
     &:hover {
-      .opacity(100);
+      color: @htwGray;
+      text-decoration: none;
     }
   }
   .tips {
@@ -164,6 +174,9 @@
     #file-open-link {
       font-weight: bold;
       font-size: @baseFontSize + 2;
+      &:hover { text-decoration: none; }
+
+      i { color: @htwGray; }
     }
   }
   #step-two-form {

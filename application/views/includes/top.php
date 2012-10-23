@@ -1,3 +1,4 @@
+<script type="text/javascript">var style_version = 1;</script>
 <div id="ie7-compat-dummy"></div>
 <?
   if ($this->auth_user->loggedIn())

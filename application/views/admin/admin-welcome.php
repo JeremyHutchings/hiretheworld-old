@@ -15,6 +15,7 @@
   <h2>Communication</h2>
   <ul>
     <li><a href="<?= site_url('admin/notifications') ?>">Notifications</a></li>
+    <li><a href="<?= site_url('admin/comments') ?>">Comments</a></li>
     <li><a href="<?= site_url('admin/simulation') ?>">Email Simulation</a></li>
   </ul>
 

@@ -1,9 +1,9 @@
  /*
- * Fallr v1.0.4 - jQuery Plugin
+ * Fallr v1.3.2 - jQuery Plugin
  * Simple & elegant modal box jQuery plugin
  *
- * Copyright 2011 amatyr4n
- * http://codecanyon.net/user/amatyr4n
+ * Copyright 2011-2012 amatyr4n
+ * http://codecanyon.net/user/amatyr4n?ref=amatyr4n
  *
  * licensed under Envato licenses
  * http://wiki.envato.com/support/legal-terms/licensing-terms/
@@ -43,9 +43,12 @@
     overflow: hidden;
     background: #f0f0f0;
     border: 1px solid #fff;
-    box-shadow: 0 0 5px #111;
-    -moz-box-shadow: 0 0 5px #111;
-    -webkit-box-shadow: 0 0 5px #111;
+    box-shadow: 0 1px 10px #333;
+    -moz-box-shadow: 0 1px 10px #333;
+    -webkit-box-shadow: 0 1px 10px #333;
+    box-shadow: 0 1px 10px rgba(32, 32, 32, 0.5);
+    -moz-box-shadow: 0 1px 10px rgba(32, 32, 32, 0.5);
+    -webkit-box-shadow: 0 1px 10px rgba(32, 32, 32, 0.5);
 }
 
 #fallr-icon {
@@ -67,7 +70,7 @@
     position: relative;
     bottom: 0;
     right: 0;
-    margin: 15px;
+    margin: 0 15px 15px 15px;
     clear: both;
     display: block;
     text-align: right;
@@ -103,6 +106,12 @@
     -webkit-border-radius: 3px;
     -moz-border-radius: 3px;
     border-radius: 3px;
+    box-shadow: 0 0 0 transparent;
+    -moz-box-shadow: 0 0 0 transparent;
+    -webkit-box-shadow: 0 0 0 transparent;
+    transition: box-shadow .3s linear;
+    -moz-transition: box-shadow .3s linear;
+    -webkit-transition: box-shadow .3s linear;
 }
 
 #fallr-wrapper .fallr-button:hover,
@@ -116,11 +125,18 @@
     text-decoration: none;
     text-shadow: -1px -1px 0 rgba(0,0,0,0.3);
     color: #fff;
+    cursor: default;
     background-color: #3C8DDE;
     background-image: -webkit-gradient(linear, 0 0, 0 100%, from(#599bdc), to(#3072b3));
     background-image: -moz-linear-gradient(#599bdc, #3072b3);
     background-image: -o-linear-gradient(#599bdc, #3072b3);
     background-image: linear-gradient(#599bdc, #3072b3);
+    box-shadow: 0 0 3px rgba(50, 50, 50, 0.3);
+    -moz-box-shadow: 0 0 3px rgba(50, 50, 50, 0.3);
+    -webkit-box-shadow: 0 0 3px rgba(50, 50, 50, 0.3);
+    transition: box-shadow .3s linear;
+    -moz-transition: box-shadow .3s linear;
+    -webkit-transition: box-shadow .3s linear;
 }
 
 #fallr-wrapper .fallr-button.fallr-button-danger {
@@ -182,6 +198,20 @@
     box-shadow: inset #bbb 0px 0px 5px;
     -moz-box-shadow: inset #bbb 0px 0px 5px;
     -webkit-box-shadow: inset #bbb 0px 0px 5px;
+    transition: all .3s linear;
+    -moz-transition: all .3s linear;
+    -webkit-transition: all .3s linear;
+}
+
+#fallr input[type="text"]:focus,
+#fallr input[type="password"]:focus,
+#fallr textarea:focus {
+    box-shadow: inset #7bbdfe 0px 0px 7px;
+    -moz-box-shadow: inset #7bbdfe 0px 0px 7px;
+    -webkit-box-shadow: inset #7bbdfe 0px 0px 7px;
+    transition: all .3s linear;
+    -moz-transition: all .3s linear;
+    -webkit-transition: all .3s linear;
 }
 
 #fallr ol li,
@@ -215,11 +245,7 @@
 /* custom icons */
 
 #fallr-wrapper .icon-calendar {
-    background: url('/application/images/fallr/view-pim-calendar.png') no-repeat;
-}
-
-#fallr-wrapper .icon-card {
-    background: url('/application/images/fallr/x-office-contact.png') no-repeat;
+    background: url('/application/images/fallr/calendar.png') no-repeat;
 }
 
 #fallr-wrapper .icon-chat {
@@ -227,73 +253,148 @@
 }
 
 #fallr-wrapper .icon-check {
-    background: url('/application/images/fallr/task-complete.png') no-repeat;
+    background: url('/application/images/fallr/check.png') no-repeat;
 }
 
 #fallr-wrapper .icon-config {
-    background: url('/application/images/fallr/configure.png') no-repeat;
+    background: url('/application/images/fallr/wrench.png') no-repeat;
 }
 
 #fallr-wrapper .icon-error {
-    background: url('/application/images/fallr/dialog-close.png') no-repeat;
+    background: url('/application/images/fallr/error.png') no-repeat;
 }
 
-#fallr-wrapper .icon-form {
-    background: url('/application/images/fallr/basket.png') no-repeat;
+#fallr-wrapper .icon-pen {
+    background: url('/application/images/fallr/pen.png') no-repeat;
 }
 
 #fallr-wrapper .icon-help {
-    background: url('/application/images/fallr/help-contents.png') no-repeat;
+    background: url('/application/images/fallr/help.png') no-repeat;
 }
 
 #fallr-wrapper .icon-info {
-    background: url('/application/images/fallr/dialog-information.png') no-repeat;
+    background: url('/application/images/fallr/info.png') no-repeat;
 }
 
 #fallr-wrapper .icon-lamp {
-    background: url('/application/images/fallr/help-hint.png') no-repeat;
+    background: url('/application/images/fallr/lamp.png') no-repeat;
 }
 
 #fallr-wrapper .icon-mail {
-    background: url('/application/images/fallr/internet-mail.png') no-repeat;
-}
-
-#fallr-wrapper .icon-news {
-    background: url('/application/images/fallr/knewsticker.png') no-repeat;
+    background: url('/application/images/fallr/mail.png') no-repeat;
 }
 
 #fallr-wrapper .icon-photo {
-    background: url('/application/images/fallr/kview.png') no-repeat;
-}
-
-#fallr-wrapper .icon-save {
-    background: url('/application/images/fallr/document-save.png') no-repeat;
+    background: url('/application/images/fallr/camera.png') no-repeat;
 }
 
 #fallr-wrapper .icon-secure {
-    background: url('/application/images/fallr/gpg.png') no-repeat;
-}
-
-#fallr-wrapper .icon-sad {
-    background: url('/application/images/fallr/face-sad.png') no-repeat;
-}
-
-#fallr-wrapper .icon-smile {
-    background: url('/application/images/fallr/face-smile.png') no-repeat;
+    background: url('/application/images/fallr/unlock.png') no-repeat;
 }
 
 #fallr-wrapper .icon-trash {
-    background: url('/application/images/fallr/trash-empty.png') no-repeat;
+    background: url('/application/images/fallr/trash.png') no-repeat;
 }
 
 #fallr-wrapper .icon-user {
-    background: url('/application/images/fallr/system-users.png') no-repeat;
+    background: url('/application/images/fallr/user.png') no-repeat;
 }
 
-#fallr-wrapper .icon-warning {
-    background: url('/application/images/fallr/agt_update_criticals.png') no-repeat;
+#fallr-wrapper .icon-up {
+    background: url('/application/images/fallr/up.png') no-repeat;
 }
 
-#fallr-wrapper .icon-wizard {
-    background: url('/application/images/fallr/plasmagik.png') no-repeat;
+#fallr-wrapper .icon-down {
+    background: url('/application/images/fallr/down.png') no-repeat;
+}
+
+#fallr-wrapper .icon-left {
+    background: url('/application/images/fallr/left.png') no-repeat;
+}
+
+#fallr-wrapper .icon-right {
+    background: url('/application/images/fallr/right.png') no-repeat;
+}
+
+#fallr-wrapper .icon-at {
+    background: url('/application/images/fallr/at.png') no-repeat;
+}
+
+#fallr-wrapper .icon-bar {
+    background: url('/application/images/fallr/bars.png') no-repeat;
+}
+
+#fallr-wrapper .icon-book {
+    background: url('/application/images/fallr/book.png') no-repeat;
+}
+
+#fallr-wrapper .icon-chart {
+    background: url('/application/images/fallr/chart.png') no-repeat;
+}
+
+#fallr-wrapper .icon-clock {
+    background: url('/application/images/fallr/clock.png') no-repeat;
+}
+
+#fallr-wrapper .icon-gear {
+    background: url('/application/images/fallr/cog.png') no-repeat;
+}
+
+#fallr-wrapper .icon-document {
+    background: url('/application/images/fallr/document.png') no-repeat;
+}
+
+#fallr-wrapper .icon-folder {
+    background: url('/application/images/fallr/folder.png') no-repeat;
+}
+
+#fallr-wrapper .icon-heart {
+    background: url('/application/images/fallr/heart.png') no-repeat;
+}
+
+#fallr-wrapper .icon-home {
+    background: url('/application/images/fallr/home.png') no-repeat;
+}
+
+#fallr-wrapper .icon-key {
+    background: url('/application/images/fallr/key.png') no-repeat;
+}
+
+#fallr-wrapper .icon-magnifier {
+    background: url('/application/images/fallr/magnifier.png') no-repeat;
+}
+
+#fallr-wrapper .icon-pin {
+    background: url('/application/images/fallr/pin.png') no-repeat;
+}
+
+#fallr-wrapper .icon-minus {
+    background: url('/application/images/fallr/minus.png') no-repeat;
+}
+
+#fallr-wrapper .icon-window {
+    background: url('/application/images/fallr/window.png') no-repeat;
+}
+
+#fallr-wrapper .icon-plus {
+    background: url('/application/images/fallr/plus.png') no-repeat;
+}
+
+#fallr-wrapper .icon-reload {
+    background: url('/application/images/fallr/reload.png') no-repeat;
+}
+
+#fallr-wrapper .icon-quote {
+    background: url('/application/images/fallr/quote.png') no-repeat;
+}
+
+#fallr-wrapper .icon-star {
+    background: url('/application/images/fallr/star.png') no-repeat;
+}
+
+#fallr-wrapper .icon-tag {
+    background: url('/application/images/fallr/tag.png') no-repeat;
+}
+#fallr-icon:before {
+    content: "";
 }
