@@ -29,16 +29,13 @@ function saveField(ev) {
   var original_val = $.trim(orig_field.text());
 
   if ( new_val != original_val ) {
-    form.ajaxSubmit( {
-      url: form.attr('action'),
-      success: function(data) {
-        orig_field.text(new_val);
-      }
+    form.ajaxSubmit(function(data) {
+      orig_field.text(new_val);
+      // TODO: funky success feedback states
     });
-    cancelField(ev);
-    return false; // return false to prevent normal browser submit
   }
   cancelField(ev);
+  return false; // return false to prevent normal browser submit
 }
 
 function cancelField(ev) {
