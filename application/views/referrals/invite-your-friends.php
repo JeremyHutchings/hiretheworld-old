@@ -371,17 +371,17 @@
                     <div class="row">
                       <div class="span2-5 offset0-5 mail-it btn-back<?=($this->auth_user->countEmailInvites() > 0 ? '' : ' current') ?>">
                         <div class="row">
-                          <button class="span2-5 share-btn mail multi-click"><p>Mail it</p></button>
+                          <button class="span2-5 btn share-btn mail multi-click"><p>Mail it</p></button>
                         </div>
                       </div>
                       <div class="span2-5 btn-back white">
                         <div class="row">
-                          <button class="span2-5 share-btn facebook multi-click facebook-share"><p>Share it on Facebook</p></button>
+                          <button class="span2-5 btn share-btn facebook multi-click facebook-share"><p>Share it on Facebook</p></button>
                         </div>
                       </div>
                       <div class="span2-5 btn-back white">
                         <div class="row">
-                          <button class="span2-5 share-btn tweet multi-click twitter-share"><p>Tweet it</p></button>
+                          <button class="span2-5 btn share-btn tweet multi-click twitter-share"><p>Tweet it</p></button>
                         </div>
                       </div>
                     </div>
