@@ -52,6 +52,25 @@ h2 { font-size: @h2FontSize; }
   a.btn { color: @white; }
 }
 
+#header {
+  #notificationsDropdown {
+    .notification-menu-text {
+      display: table-cell;
+      text-align: left;
+      width: 250px;
+    }
+    .notification-menu-date {
+      display: table-cell;
+      text-align: right;
+      width: 100px;
+    }
+  }
+  .navbar .nav .dropdown-toggle .caret {
+    margin-top: 12px;
+    margin-left: 3px;
+  }
+}
+
 .facebook {
   background: url('https://ddx0up2kmekjw.cloudfront.net/images/new-wrapper/facebook.png') no-repeat;
   height: 106px;
@@ -317,14 +336,15 @@ h2 { font-size: @h2FontSize; }
 }
 
 .tips {
-  color: @grayDark;
+  color: @htwGray;
   font-size: @baseFontSize + 7px;
 
   .handwriting {
     font-family: 'Covered By Your Grace', cursive;
     line-height: @baseLineHeight + 5px;
     &.dark {
-      color: @grayBlueDark;
+      // color: @grayBlueDark;
+      color: @htwGray;
     }
   }
 
@@ -513,12 +533,6 @@ h2 { font-size: @h2FontSize; }
   height: 28px;
   vertical-align: middle;
   margin-right: 10px;
-}
-.icon-back {
-  background: url('https://ddx0up2kmekjw.cloudfront.net/images/new-wrapper/arrow-blue.png') no-repeat;
-  width: 14px;
-  height: 12px;
-
 }
 
 .btn-link,

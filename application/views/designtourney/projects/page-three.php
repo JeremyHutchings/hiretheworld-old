@@ -32,7 +32,7 @@
         <div class="well well-white" id="brief-data">
           <div class="row">
             <p class="span11 return">
-              <a href="<?= site_url('start-a-design-contest/'.$project_type_url_name.'/'.$project->id.'/?step=2') ?>" id="return-link"><i class="icon-back"></i> Want to change the project brief?</a>
+              <a href="<?= site_url('start-a-design-contest/'.$project_type_url_name.'/'.$project->id.'/?step=2') ?>" id="return-link"><i class="icon-arrow-left"></i> Want to change the project brief?</a>
             </p>
           </div>
           <div class="row" id="project-summary">
@@ -177,6 +177,7 @@
               <div class="row">
                 <div class="span6" id="pm-options">
                   <div class="row">
+
                     <a href="#" id="pay-with-cc" class="select-pm span3">
                       <div class="selection-box">
                         <div class="row">
@@ -194,9 +195,9 @@
                     </a>
 
                     <a href="#" id="pay-with-paypal" class="select-pm span3">
-                      <div class="selection-box selection-box">
+                      <div class="selection-box">
                         <div class="row">
-                          <div class="span3 selection-box">
+                          <div class="span3">
                             <img src="https://ddx0up2kmekjw.cloudfront.net/images/new-wrapper/paypal.png" alt="PayPal Logo" class="payment-method" />
                             <img src="https://ddx0up2kmekjw.cloudfront.net/images/new-wrapper/american-express.png" alt="American Express Logo" class="payment-method" />
                           </div>
@@ -208,6 +209,7 @@
                         </div>
                       </div>
                     </a>
+
                   </div>
                 </div>
               </div>
@@ -347,7 +349,7 @@
                     <span class="hide" id="promo-box">
                       <form id="promo-code-form">
                         <?= form_input( array('name'=>'promo_code', 'id'=>'promo_code', 'class'=>'input-small') ) ?>
-                        <a href="#" id="save-promo">Save</a>
+                        <a href="#" id="save-promo">Apply</a>
                       </form>
                     </span>
                   <? endif ?>

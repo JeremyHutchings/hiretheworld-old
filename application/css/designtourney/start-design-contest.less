@@ -37,8 +37,9 @@
     width: 350px;
     font-size: @baseFontSize;
     @font-family: "ProximaNova";
-    img {
-      margin-top: -5px;
+    i {
+      color: @htwGray;
+      font-size: 1.1em;
     }
   }
   #steps {
@@ -82,9 +83,11 @@
     }
   }
   .close-button {
-    .opacity(80);
+    color: @grayLight;
+    font-size: 1.8em;
     &:hover {
-      .opacity(100);
+      color: @htwGray;
+      text-decoration: none;
     }
   }
   .tips {
@@ -94,9 +97,10 @@
     .handwriting {
       font-family: 'Covered By Your Grace', cursive;
       line-height: @baseLineHeight + 5px;
-      &.space {
-        margin-top: 20px;
+      &.save-tip {
+        margin-top: 10px;
         margin-right: 15px;
+        font-size: 0.9em;
       }
     }
     .arrow-left-on-bb {
@@ -171,6 +175,9 @@
     #file-open-link {
       font-weight: bold;
       font-size: @baseFontSize + 2;
+      &:hover { text-decoration: none; }
+
+      i { color: @htwGray; }
     }
   }
   #step-two-form {
@@ -213,6 +220,9 @@
       @media (min-width: 767px) and (max-width: 1199px) {
         font-size: @baseFontSize - 3;
       }
+    }
+    div.tips {
+      margin-top: 0;
     }
   }
   #project-summary {
