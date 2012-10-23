@@ -72,6 +72,34 @@ class HTW_Pagination extends CI_Pagination {
     }
   }
 
+  /**
+   * setup bootstrap mode
+   */
+  function use_bootstrap()
+  {
+    $this->bootstrap = true;
+
+    $this->first_link = '<img src="' . site_url('application/images/icon/paginator-first.png') . '">';
+    $this->prev_link = '<img src="' . site_url('application/images/icon/paginator-prev.png') . '">';
+    $this->next_link = '<img src="' . site_url('application/images/icon/paginator-next.png') . '">';
+    $this->last_link = '<img src="' . site_url('application/images/icon/paginator-last.png') . '">';
+
+    $this->full_tag_open    = '<ul>';
+    $this->full_tag_close   = '</ul>';
+    $this->first_tag_open   = '<li class="first-link">';
+    $this->first_tag_close  = '</li>';
+    $this->last_tag_open    = '<li class="last-link">';
+    $this->last_tag_close   = '</li>';
+    $this->cur_tag_open     = '<li class="current-link current active"><span>';
+    $this->cur_tag_close    = '</span></li>';
+    $this->next_tag_open    = '<li class="next-link">';
+    $this->next_tag_close   = '</li>';
+    $this->prev_tag_open    = '<li class="previous-link">';
+    $this->prev_tag_close   = '</li>';
+    $this->num_tag_open     = '<li class="page-(:num)-link">';
+    $this->num_tag_close    = '</li>';
+  }
+
   // --------------------------------------------------------------------
 
   /**

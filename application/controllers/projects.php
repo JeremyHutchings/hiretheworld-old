@@ -178,11 +178,8 @@ class Projects extends CI_Controller
     $config['per_page'] = 1;
     $config['cur_page'] = $page_number;
     $config['page_query_string'] = false;
-    $config['first_link'] = '&lt;&lt;';
-    $config['prev_link'] = '&lt; Previous';
-    $config['next_link'] = 'Next &gt;';
-    $config['last_link'] = '&gt;&gt;';
     $this->pagination->initialize($config);
+    $this->pagination->use_bootstrap();
 
     $this->load->view('includes/main', $data);
   }
