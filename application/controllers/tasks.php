@@ -638,10 +638,7 @@ class Tasks extends CI_Controller {
     $this->load->model('file');
 
     // tmp/thumbs must exist
-    if (!is_dir('application/tmp/thumbs'))
-    {
-      mkdir('application/tmp/thumbs');
-    }
+    mkdir_p('application/tmp/thumbs');
 
     $this->db->select('entry_id, hashed_name, temp_path, status, x1, x2, y1, y2');
     $this->db->from('mkt_metadata_contest_thumbs');
@@ -653,8 +650,6 @@ class Tasks extends CI_Controller {
 
     foreach($res->result() as $row)
     {
-      $made_dir = false;
-
       // Grab File From S3
       if ($row->status == File::$_STATUS['confirmed'])
       {
@@ -662,19 +657,19 @@ class Tasks extends CI_Controller {
         $location = 'application/tmp/'.$row->hashed_name;
 
         $dirname = dirname($location);
-        if (!is_dir($dirname))
-        {
-          mkdir($dirname);
-          $made_dir = $dirname;
-        }
+        mkdir_p($dirname);
 
         file_put_contents($location, $image);
+        $cleanup_temp_location = true;
       }
       else
+      {
         $location = $row->temp_path;
+        $cleanup_temp_location = false;
+      }
 
       // Create Thumbnail
-      $thumb = 'application/tmp/thumbs/'.$row->hashed_name;
+      $thumb = 'application/tmp/' . $this->file->type('dccf')->bucket . '/'.$row->hashed_name;
 
       unset($crop_config);
       $crop_config['quality'] = 100;
@@ -706,21 +701,17 @@ class Tasks extends CI_Controller {
       $this->image_lib->clear();
       $this->image_lib->initialize($crop_config);
 
-      $dirname = dirname($this->image_lib->full_dst_path);
-      if (!is_dir($dirname))
-      {
-        mkdir($dirname);
-      }
+      $dirname = dirname($thumb);
+      mkdir_p($dirname);
 
       if(!$this->image_lib->crop())
       {
         echo 'Error cropping';
         echo $this->image_lib->display_errors();
-        unlink($location);
 
-        if ($made_dir)
+        if ($cleanup_temp_location)
         {
-          rmdir($made_dir);
+          rmdir_p($location);
         }
 
         continue;
@@ -733,11 +724,10 @@ class Tasks extends CI_Controller {
         echo 'Error resizing';
         echo $this->image_lib->display_errors();
         unlink($thumb);
-        unlink($location);
 
-        if ($made_dir)
+        if ($cleanup_temp_location)
         {
-          rmdir($made_dir);
+          rmdir_p($location);
         }
 
         continue;
@@ -750,97 +740,45 @@ class Tasks extends CI_Controller {
         echo 'Error overlaying';
         echo $this->image_lib->display_errors();
         unlink($thumb);
-        unlink($location);
 
-        if ($made_dir)
+        if ($cleanup_temp_location)
         {
-          rmdir($made_dir);
+          rmdir_p($location);
         }
 
         continue;
       }
 
-      // increase the memory limit by (n) times the file upload size
-      // - n > 1: currently 3 because memory is not handled very
-      //   efficiently
-      $file_size = filesize($thumb);
-      $memory_limit = ini_get('memory_limit');
-      if( preg_match('/(\d+)M/u', $memory_limit, $matches) )
+      // done with thumbnail creation
+      if ($cleanup_temp_location)
       {
-        $memory_limit = $matches[1] * 1024 * 1024;
+        rmdir_p($location);
       }
 
-      $old_memory_limit = $memory_limit;
-      $memory_limit += ($file_size * 3);
-      ini_set('memory_limit', $memory_limit);
+      // mark that we've processed the thumbnail
+      $this->db->where('entry_id', $row->entry_id);
+      $this->db->update('mkt_metadata_contest_thumbs', array('changed' => 0));
 
-      // buffer file in memory to pass into the s3 library
-      $contents = file_get_contents($thumb);
-      $file_type = $this->file->get_mime_by_info($thumb);
-      $s3_ok = true;
-      if(!$this->s3->putObject($row->hashed_name, $contents, $this->file->type('dccf')->bucket, 'public-read', $file_type, null, true))
-      {
-        $s3_ok = false;
+      // upload file to s3
+      $this->file->read(array('source_id' => $row->entry_id, 'type' => $this->file->type('dce')->id));
 
-        // Wait 30 seconds and try again
-        echo 'Error writing to S3. Going to try again.';
-        sleep(30);
-        echo 'Trying again...';
-        if(!$this->s3->putObject($row->hashed_name, $contents, $this->file->type('dccf')->bucket, 'public-read', $file_type, null, true))
-        {
-          echo 'Could not put file on S3. Giving up and deleting thumb.';
-          unlink($thumb);
-        }
-        else
-        {
-          $s3_ok = true;
-          echo 'Put file on S3.';
-        }
+      $file_data = array();
+      $thumb = realpath($thumb);
 
-      }
+      $file_data['file_name'] = $this->file->hashed_name;
+      $file_data['orig_name'] = $this->file->name;
+      $file_data['full_path'] = $thumb;
+      $file_data['file_path'] = dirname($thumb);
+      $file_data['raw_name'] = $this->file->name;
+      $file_data['no_rename'] = true;
 
-      if ($s3_ok)
-      {
-        $this->db->where('entry_id', $row->entry_id);
-        $this->db->update('mkt_metadata_contest_thumbs', array('changed' => 0));
-
-        $this->file->read(array('source_id' => $row->entry_id, 'type' => $this->file->type('dce')->id));
-
-        $thumb_file = $this->load->model_temp('file', true);
-        $thumb_file->read(array('source_id' => $this->file->source_id, 'type' => $this->file->type('dccf')->id));
-        if (!$thumb_file->exists())
-        {
-          $thumb_file->name = $this->file->name;
-          $thumb_file->hashed_name = $this->file->hashed_name;
-          $thumb_file->type = $this->file->type('dccf')->id;
-          $thumb_file->date = $this->file->date;
-          $thumb_file->deleted = $this->file->deleted;
-          $thumb_file->source_id = $this->file->source_id;
-          $thumb_file->owner_id = 0;
-          $thumb_file->status = File::$_STATUS['confirmed'];
-          $thumb_file->mime_type = $this->file->mime_type;
-
-          $thumb_file->save();
-        }
-
-      }
-
-      // restore old memory limit to make sure we don't leak
-      ini_set('memory_limit', $old_memory_limit);
-
-      $this->s3->setContainerBucket($this->config->item('container_bucket'));
-
-      if( $row->status == 3)
-      {
-        unlink($location);
-
-        if ($made_dir)
-        {
-          rmdir($made_dir);
-        }
-
-      }
+      // read the thumb file (if it exists) so we can retain the record
+      // id
+      $thumb_file = $this->load->model_temp('file', true);
+      $thumb_file->read(array('source_id' => $row->entry_id, 'type' => $this->file->type('dccf')->id));
+      $thumb_file->uploadFromServer($file_data, $this->file->source_id, 'dccf');
     }
+
   }
 
   // Updates the credibility numbers which are shown on the home page
