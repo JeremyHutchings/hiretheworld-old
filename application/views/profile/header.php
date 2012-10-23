@@ -2,60 +2,81 @@
 <? // PROFILE HEADER ?>
 <div class="row" id="profile-header" itemscope="itemscope" itemtype="http://schema.org/Person">
 
-  <div class="span9" id="profile-details-container">
+  <div class="span2" id="avatar-container">
+    <img itemprop="image" class="avatar img-rounded" src="<?= $this->user->avatar(120) ?>" alt ="" />
+    <? $badge=$user->getBadge('htw-approved'); ?>
+    <? if( $badge ): ?>
+      <img src="<?= $badge->url(); ?>" class="approval_badge" alt="" />
+      <span class="approval_badge_tooltip hidden">HiretheWorld Approved Freelancer</span>
+    <? endif ?>
+  </div>
 
-    <div id="avatar-container">
-      <img itemprop="image" class="avatar img-rounded" src="<?= $this->user->avatar(120) ?>" alt ="" />
-      <? $badge=$user->getBadge('htw-approved'); ?>
-      <? if( $badge ): ?>
-        <img src="<?= $badge->url(); ?>" class="approval_badge" alt="" />
-        <span class="approval_badge_tooltip hidden">HiretheWorld Approved Freelancer</span>
-      <? endif ?>
-    </div>
-
-    <div id="profile-details">
-      <h1 id="name" itemprop="name">
-        <?= $user->displayName(false) ?>
-      </h1>
-      <div>
-        <div class="" itemprop="address" itemscope="itemscope" itemtype="http://schema.org/PostalAddress">
-          <? if(!empty($user->address()->city)): ?>
-            <span itemprop="addressLocality" itemscope="itemscope" class="<?= $edit ?>" itemprop="name" id="city"><?= $user->address()->country()->_html->name ?></span>
-          <? elseif($owns): ?>
-            <span class="unfilled <?= $edit ?>" id="city">City</span>
-          <? endif ?>
-          
-          
-          <? if(!empty($user->address()->state)): ?>
-            <span itemprop="addressRegion" itemscope="itemscope" class="<?= $edit ?>" itemprop="name" id="state"><?= $user->address()->country()->_html->name ?></span>
-          <? elseif($owns): ?>
-            <span class="unfilled <?= $edit ?>" id="state">State</span>
-          <? endif ?>
-
-          <? if(!empty($user->address()->country()->_html->name)): ?>
-            <span itemprop="nationality" itemscope="itemscope" itemtype="Country" class="<?= $edit ?>" itemprop="name" id="country"><?= $user->address()->country()->_html->name ?></span>
-          <? elseif($owns): ?>
-            <span class="unfilled <?= $edit ?>" id="country">Country</span>
-          <? endif ?>
-        </div>
-        <? if(!empty($user->company_name)): ?>
-          <span itemprop="worksFor" itemscope="itemscope" itemtype="Organization" class="<?= $edit ?>" itemprop="name" id="company">@ <?= $user->company_name ?></span>
-        <? elseif ($owns): ?>
-          <span class="unfilled <?= $edit ?>" id="company">Company or School</span>
+  <div class="span7" id="profile-details">
+    <h1 id="name" itemprop="name">
+      <?= $user->displayName(false) ?>
+    </h1>
+    <div id="loc-org-container">
+      <span id="location" itemprop="address" itemscope="itemscope" itemtype="http://schema.org/PostalAddress">
+        <!-- deal with city later
+        <? if(!empty($user->address()->city)): ?>
+          <span itemprop="addressLocality" itemscope="itemscope" class="<?= $edit ?>" itemprop="name" id="city"><?= $user->address()->country()->_html->name ?></span>
+        <? elseif($owns): ?>
+          <span class="unfilled <?= $edit ?>" id="city">City</span>
         <? endif ?>
-      </div>
-      <?= $this->load->view_escaped('profile/about-section'); ?>
-      <?= $this->load->view_escaped('profile/keywords-section'); ?>
-      <?
-        if( !$user->private )
-        {
-          $data['assets']['share_ref']='profile-page';
-          $data['assets']['share_link']=share_url( $user );
-          $this->session->set_userdata('social_ref', 'profile-page');
-          $this->load->view_escaped('includes/social-widgets/social-widget-hor', $data);
-        }
-      ?>
-      </div>
+        <form id="city-form" action="#" style="display:none">
+          <?= form_input(array('name' => 'city','id' => 'city')); ?>
+        </form>
+        -->
+
+        <? if(!empty($user->address()->state)): ?>
+          <span itemprop="addressRegion" itemscope="itemscope" class="<?= $edit ?>" itemprop="name" id="state"><?= $user->address()->country()->_html->name ?></span>
+        <? elseif($owns): ?>
+          <span class="unfilled <?= $edit ?>" id="state">State</span>
+        <? endif ?>
+        <form id="state-form" action="#" style="display:none">
+          <? if ( $user->address()->country()->exists() ): ?>
+            <? if ( $user->address()->country()->code == 'CA' or $user->address()->country()->code == 'US' ): ?>
+              <?= form_dropdown('state', $provinces, $user->address()->_html->state, 'class="input-small"') ?>
+            <? else: ?>
+             <?= form_input('state', $user->address()->state, '') ?>
+            <? endif ?>
+          <? else: ?>
+            <?= form_dropdown('state', array('Select One ...'), null, 'class="input-small"') ?>
+          <? endif ?>
+        </form>
+
+        <? if(!empty($user->address()->country()->_html->name)): ?>
+          <span itemprop="nationality" itemscope="itemscope" itemtype="Country" class="<?= $edit ?>" itemprop="name" id="country"><?= $user->address()->country()->_html->name ?></span>
+        <? elseif($owns): ?>
+          <span class="unfilled <?= $edit ?>" id="country">Country</span>
+        <? endif ?>
+        <form id="country-form" action="#" style="display:none">
+           <?= form_dropdown_with_separator('country_id', $countries, $user->address()->country_id, 'class="input-small"') ?>
+        </form>
+      </span>
+
+      <? if(!empty($user->company_name)): ?>
+        <span itemprop="worksFor" itemscope="itemscope" itemtype="Organization" class="<?= $edit ?>" itemprop="name" id="company">@ <?= $user->company_name ?></span>
+      <? elseif ($owns): ?>
+        <span class="unfilled <?= $edit ?>" id="company">Company or School</span>
+      <? endif ?>
+      <form id="compnay-form" action="#" style="display:none">
+        <?= form_input(array('name' => 'company','id' => 'company','placeholder' => 'Company or school')); ?>
+      </form>
+
+
+    </div>
+    <?= $this->load->view_escaped('profile/about-section'); ?>
+    <?= $this->load->view_escaped('profile/keywords-section'); ?>
+    <?
+      if( !$user->private )
+      {
+        $data['assets']['share_ref']='profile-page';
+        $data['assets']['share_link']=share_url( $user );
+        $this->session->set_userdata('social_ref', 'profile-page');
+        $this->load->view_escaped('includes/social-widgets/social-widget-hor', $data);
+      }
+    ?>
     </div>
 
     <div class="span3">

@@ -17,25 +17,29 @@
     color: @grayBlueDark;
     .rounded-corners;
 
-    #profile-details-container {
+    #profile-header {
       #avatar-container {
-        float: left; height: 120px; width: 120px; padding-right: 15px;
+        float: left; height: 120px; width: 120px; 
       }
-    }
 
-    #profile-details {
-      .field-padding () { padding: 3px 8px; }
-      h1 { .field-padding; }
-      #city, #state, #country, #company { font-weight: bold; .field-padding; }
-      #about-section {
-        margin-top: 0.5em; margin-bottom: 0.5em;
-        #about { .field-padding; }
+      #profile-details {
+        width: 720px;
+        .field-padding () { padding: 3px 8px; }
+        h1 { .field-padding; }
+        #loc-org-container {
+          form { display: inline; }
+          #city, #state, #country, #company { font-weight: bold; .field-padding; }
+        }
+        #about-section {
+          margin-top: 0.5em; margin-bottom: 0.5em;
+          #about { .field-padding; }
+        }
       }
-    }
-    #last-seen, #member-since { font-size: @baseFontSize * 0.9; color: @grayBlueLight; margin: 0; }
-  
-    #member-since { text-transformation: uppercase; font-weight: bold; }
+      #last-seen, #member-since { font-size: @baseFontSize * 0.9; color: @grayBlueLight; margin: 0; }
+    
+      #member-since { text-transformation: uppercase; font-weight: bold; }
 
+    }
   }
 }
 

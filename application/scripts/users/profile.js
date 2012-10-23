@@ -17,8 +17,8 @@ function unhiliteArea()
 
 function transformIntoField() {
   $(this).hide();
-  $(this).siblings('form').show();
-  $(this).siblings('form').children().first().focus();
+  $(this).next('form').show()
+    .children().first().focus();
 }
 
 function saveField(ev) {

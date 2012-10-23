@@ -14,14 +14,14 @@ if($owns): $edit = "editable"; endif
     </span>
 
     <form id="about-form" action="<?= site_url('users/processAbout') ?>" method="post" style="display:none;">
-      <?= form_textarea(array('name'=>'about',
-                              'id'=>'about-edit-box',
-                              'style'=>'resize: none',
-                              'value'=>$user->about,
-                              'maxlength'=>'100',
-                              'rows'=>'3',
-                              'placeholder'=>'Tell us about yourself in 100 words or less',
-                              'class'=>'char-limit')); ?>
+      <?= form_textarea(array('name' => 'about',
+                              'id' => 'about-edit-box',
+                              'style' => 'resize: none',
+                              'value' => $user->about,
+                              'maxlength' => '100',
+                              'rows' => '3',
+                              'placeholder' => 'Tell us about yourself in 100 words or less',
+                              'class' => 'char-limit')); ?>
     </form>
 
   </div>
