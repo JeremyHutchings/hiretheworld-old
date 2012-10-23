@@ -1,5 +1,5 @@
 <? if($section == 'about'): ?>
-  <?= $this->load->view_escaped('profile/about-item', array('user' => $user, 'bodyedit' => $bodyedit, 'edit' => true)) ?>
+  <?= $this->load->view_escaped('profile/view', array('user' => $user, 'bodyedit' => $bodyedit, 'edit' => true)) ?>
 <? elseif($section == 'employment'): ?>
   <?= $this->load->view_escaped('profile/employment-item', array('employment' => $employment, 'edit' => true)) ?>
 <? elseif($section == 'education'): ?>

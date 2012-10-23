@@ -6,14 +6,22 @@ if($owns): $edit = "editable"; endif
   <div class="sub-section" id="about-section">
 
     <span class="<?= $edit ?>" id="about">
-      <? if (empty($user->about) and $owns): ?>
+      <? if ($empty_about): ?>
         Tell us who you are in 100 characters or less
       <? else: ?>
         <?= nl2br($user->_html->about) ?>
       <? endif ?>
     </span>
+
     <form id="about-form" action="<?= site_url('users/processAbout') ?>" method="post" style="display:none;">
-      <?= form_textarea(array('name'=>'about','id'=>'about-edit-box','style'=>'resize: none','value'=>$user->about,'maxlength'=>'100', 'rows'=>'3', 'class'=>'char-limit')); ?>
+      <?= form_textarea(array('name'=>'about',
+                              'id'=>'about-edit-box',
+                              'style'=>'resize: none',
+                              'value'=>$user->about,
+                              'maxlength'=>'100',
+                              'rows'=>'3',
+                              'placeholder'=>'Tell us about yourself in 100 words or less',
+                              'class'=>'char-limit')); ?>
     </form>
 
   </div>

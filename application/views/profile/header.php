@@ -25,6 +25,7 @@
             <span class="unfilled <?= $edit ?>" id="city">City</span>
           <? endif ?>
           
+          
           <? if(!empty($user->address()->state)): ?>
             <span itemprop="addressRegion" itemscope="itemscope" class="<?= $edit ?>" itemprop="name" id="state"><?= $user->address()->country()->_html->name ?></span>
           <? elseif($owns): ?>
