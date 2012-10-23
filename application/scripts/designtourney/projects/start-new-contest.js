@@ -30,7 +30,10 @@ $(function() {
   });
 
   //Popover for privacy checkbox
-  $('#privacy-checkbox').popover();
+  $('#privacy-checkbox').popover({trigger: 'hover'});
+
+  //Popover for privacy link
+  $('.edit-privacy-link.make-private').popover({trigger: 'hover'});
 
   // The session fields will save info to session on change
   $('#step-one-form').on('change', '.session', function(ev) {
@@ -69,6 +72,8 @@ $(function() {
       }
     }
   });
+
+  $('')
 
   $('#signup-form').submit(function(ev) {
     var form = $(this);
@@ -435,7 +440,7 @@ $(function() {
   });
 
   //Editing privacy
-  $('#project-summary').on('click', '#edit-privacy', function(ev) {
+  $('#project-summary').on('click', '.edit-privacy-link', function(ev) {
     ev.preventDefault();
     var url = '/designtourney/projects/togglePrivacy/';
     var privacy_link = $(this);
@@ -447,6 +452,15 @@ $(function() {
           $('#privacy-text').text( data.msg );
           var current_text = privacy_link.text();
           privacy_link.text(privacy_link.data('alternate-text')).data('alternate-text', current_text);
+          if( privacy_link.hasClass('make-private') ) {
+            privacy_link.removeClass('make-private');
+            privacy_link.popover('destroy');
+          }
+          else {
+            privacy_link.addClass('make-private');
+            privacy_link.popover({trigger: 'hover'});
+          }
+
           saveBrief();
         }
       }
@@ -573,7 +587,7 @@ $(function() {
     $(this).hide();
     $('#promo-box').show();
     setTimeout( function() {
-      $('#promo-code').focus()
+      $('#promo_code').focus()
     }, 0);
   });
 
@@ -582,18 +596,40 @@ $(function() {
   $('#payment-box-cc, #payment-box-paypal').on('change', 'input[name="phone"]', function(ev) {
     $('input[name="phone"]').val( $(this).val() );
   });
+
+  // Validation for promo codes
+  $('#promo-code-form').validate({
+    rules:
+    {
+      promo_code:
+      {
+        remote: '/designtourney/validate/promoCode/'
+      }
+    },
+    messages:
+    {
+      promo_code:
+      {
+        remote: 'Invalid promo code'
+      }
+    }
+  });
   // Save project and promo on blur
-  $('#price-information').on('blur', '#promo-code', function(ev) {
-    saveBrief();
-    setTimeout(function() {
-      $('#promo-box').hide();
-      $('#promo-link').show();
-    },0);
+  $('#price-information').on('blur', '#promo_code', function(ev) {
+    if( $(this).valid() ) {
+      saveBrief();
+      setTimeout(function() {
+        $('#promo-box').hide();
+        $('#promo-link').show();
+      },0);
+    } else {
+      $(this).val('');
+    }
   });
 
   $('#price-information').on('click', '#save-promo', function(ev) {
     ev.preventDefault();
-    $('#promo-code').blur();
+    $('#promo_code').blur();
   });
 
   // Auto fill the country and province
@@ -651,8 +687,8 @@ function projectData()
   if( checked_styles.length )
     this.style_id = checked_styles;
 
-  if( $('#promo-code').length ) {
-    obj.promo_code = $('#promo-code').val();
+  if( $('#promo_code').length ) {
+    obj.promo_code = $('#promo_code').val();
   }
 
   $('input[name^="question_"], textarea[name^="question_"]').each( function(index, element) {
