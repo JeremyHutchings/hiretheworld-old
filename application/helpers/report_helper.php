@@ -277,6 +277,8 @@ function bargraph($values, $pprop = null)
   $prop->color = preg_split('/[^\w#]/', $prop->color, -1, PREG_SPLIT_NO_EMPTY);
   $max_color_idx = count($prop->color);
 
+  $last_position = 0;
+  $max_i = count($values);
   $i = 0;
   foreach ($values as $value)
   {
@@ -307,7 +309,22 @@ function bargraph($values, $pprop = null)
 
     $color = $prop->color[$i % $max_color_idx];
 
-    $tr_bars[] = "<td title=\"$title\" $td_style><div style=\"height: {$h2}px\">&nbsp;</div><div style=\"height: {$h1}px; background-color: $color\">&nbsp;</div></td>";
+    // if $width_str is not provided, manually specify a width for each
+    // column so that we don't need to rely on the browser
+    if (($prop->cwidth <= 0) && ($prop->width > 0))
+    {
+      $current_position = (int)($prop->width * ($i + 1) / $max_i);
+      $applied_width = $current_position - $last_position - $prop->gap;
+      $last_position = $current_position;
+
+      $td_applied_style = preg_replace('/;"$/', ";width:{$applied_width}px;\"", $td_style);
+    }
+    else
+    {
+      $td_applied_style = $td_style;
+    }
+
+    $tr_bars[] = "<td title=\"$title\" $td_applied_style><div style=\"height: {$h2}px\">&nbsp;</div><div style=\"height: {$h1}px; background-color: $color\">&nbsp;</div></td>";
     $tr_values[] = "<td $td_style>$value</td>";
 
     $i++;
