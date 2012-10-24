@@ -3390,6 +3390,27 @@ class Project extends BaseProject
   }
 
   /****************************************************************
+   * Rating FUNCTIONALITY
+   ****************************************************************/
+
+  /**
+   * See superclass documentation.
+   *
+   * @return object
+   */
+  public function rating()
+  {
+    $self = $this;
+    return $this->cache(__METHOD__, function() use ($self)
+    {
+      $ci = &get_instance();
+      $ci->load->model_only('Rating');
+
+      return new RatingProxyRestricted($self);
+    }, array($this->getPK()));
+  }
+
+  /****************************************************************
    * BACK-END VALIDATION
    ****************************************************************/
   public function validateChild()

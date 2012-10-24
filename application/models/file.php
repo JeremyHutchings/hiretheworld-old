@@ -391,16 +391,21 @@ class File extends BaseModel
    */
   public function type($param = null)
   {
-    if( is_null($param) )
-      $param = $this->type;
+    $param = (is_null($param)) ? $this->type : $param;
 
-    foreach( self::$_TYPES as $type)
-    {
-      if ( $param == $type['id'] or $param == $type['code'] or $param == $type['purpose'] )
-        return (object)$type;
-    }
+    $self = $this;
+    return $this->scache(__METHOD__, function($param = null) use ($self) {
+      foreach ($self::$_TYPES as $type)
+      {
+        if (($param == $type['id']) || ($param == $type['code']) || ($param == $type['purpose']))
+        {
+          return (object)$type;
+        }
 
-    return false;
+      }
+
+      return false;
+    }, array($param));
   }
 
   /**

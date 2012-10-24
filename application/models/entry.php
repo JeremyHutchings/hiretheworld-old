@@ -324,12 +324,12 @@ class Entry extends BaseProject
   public function file()
   {
     $self = $this;
-    return $this->scache(__METHOD__, function() use ($self) {
+    return $this->scache(__METHOD__, function($id) use ($self) {
       $ci = &get_instance();
       $file = $ci->load->model_temp('file', true);
-      $file->read(array('source_id' => $self->id, 'type' => $file->type('dce')->id, 'deleted' => 0));
+      $file->read(array('source_id' => $id, 'type' => $file->type('dce')->id, 'deleted' => 0));
       return $file;
-    }, array('id' => $this->id));
+    }, array($this->id));
   }
 
   /**
@@ -342,7 +342,7 @@ class Entry extends BaseProject
   public function thumbFile()
   {
     $self = $this;
-    return $this->scache(__METHOD__, function() use ($self) {
+    return $this->scache(__METHOD__, function($id) use ($self) {
       $ci = &get_instance();
       $file = $ci->load->model_temp('file', true);
 
@@ -351,7 +351,7 @@ class Entry extends BaseProject
       // return that instead of the dce record
       $ci->db
         ->from($file->_table)
-        ->where('source_id', $self->id)
+        ->where('source_id', $id)
         ->where_in('type', array($file->type('dce')->id, $file->type('dccf')->id))
         ->where('deleted', 0)
         ->order_by('type', 'DESC')
@@ -366,7 +366,7 @@ class Entry extends BaseProject
 
       $url = ($file->type == $file->type('dce')) ? $file->thumb() : $file->link();
       return $url;
-    }, array('id' => $this->id));
+    }, array($this->id));
   }
 
   /** Creates a portfolio item for this entry's user using the data from this entry.

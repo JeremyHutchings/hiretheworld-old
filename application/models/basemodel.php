@@ -1441,7 +1441,7 @@ class BaseModel extends CI_Model
       $ci->load->model_only('Rating');
 
       return new RatingProxy($self);
-    }, $this->getPK());
+    }, array($this->getPK()));
   }
 
 }

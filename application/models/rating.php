@@ -571,10 +571,12 @@ class Rating extends BaseModel
  * Initializing classes should set the $source object through the
  * constructor, and future calls will use the stored $source.
  *
+ * RatingProxyRestricted only supports method ratedBy
+ *
  * @package Application
  * @subpackage STANDARD-CLASS!
  */
-class RatingProxy
+class RatingProxyRestricted
 {
   protected $_source;
 
@@ -607,6 +609,15 @@ class RatingProxy
         return false;
     }
 
+  }
+
+}
+
+class RatingProxy extends RatingProxyRestricted
+{
+  public function __construct($source)
+  {
+    parent::__construct($source);
   }
 
   /**
