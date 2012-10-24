@@ -9,7 +9,6 @@
     {
       if($account=='design')
       {
-        $ci->config->item('tweet_access_token');
         $ci->tweet->set_tokens(array('user_token' => $ci->config->item('tweet_dc_access_token'), 'user_secret' => $ci->config->item('tweet_dc_token_secret'), 'oauth_token' => $ci->config->item('tweet_dc_access_token'), 'oauth_token_secret' => $ci->config->item('tweet_dc_token_secret')));
 
         $ci->tweet->call('post', 'statuses/update', array('status' => $message));
@@ -17,7 +16,6 @@
       }
       elseif($account=='projects')
       {
-        $ci->config->item('tweet_access_token');
         $ci->tweet->set_tokens(array('user_token' => $ci->config->item('tweet_fr_access_token'), 'user_secret' => $ci->config->item('tweet_fr_token_secret'), 'oauth_token' => $ci->config->item('tweet_fr_access_token'), 'oauth_token_secret' => $ci->config->item('tweet_fr_token_secret')));
 
         $ci->tweet->call('post', 'statuses/update', array('status' => $message));
@@ -25,7 +23,6 @@
       }
       elseif($account=='main')
       {
-        $ci->config->item('tweet_access_token');
         $ci->tweet->set_tokens(array('user_token' => $ci->config->item('tweet_htw_access_token'), 'user_secret' => $ci->config->item('tweet_htw_token_secret'), 'oauth_token' => $ci->config->item('tweet_htw_access_token'), 'oauth_token_secret' => $ci->config->item('tweet_htw_token_secret')));
 
         $ci->tweet->call('post', 'statuses/update', array('status' => $message));
@@ -34,10 +31,6 @@
     }
     elseif (ENVIRONMENT != 'production')
     {
-      // var_dump($ci->config->item('tweet_dev_access_token'));
-      // var_dump($ci->config->item('tweet_dev_token_secret'));
-      // die;
-      $ci->config->item('tweet_access_token');
       $ci->tweet->set_tokens(array('user_token' => $ci->config->item('tweet_dev_access_token'), 'user_secret' => $ci->config->item('tweet_dev_token_secret'), 'oauth_token' => $ci->config->item('tweet_dev_access_token'), 'oauth_token_secret' => $ci->config->item('tweet_dev_token_secret')));
 
       if($account=='design')
