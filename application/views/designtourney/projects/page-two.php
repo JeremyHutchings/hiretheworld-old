@@ -42,8 +42,8 @@
           <div class="row">
             <form class="span11" id="step-two-form" method="post" action="<?= site_url('designtourney/projects/uploadFile') ?>" enctype="multipart/form-data">
               <? $question = $project->question('organization_description'); ?>
-              <?= form_label('Tell us a little bit about '.$project->organization_name, 'question_'.$question->id) ?>
-              <?= form_textarea( array('name'=>'question_'.$question->id, 'id'=>'question_'.$question->id, 'class'=>'span9 session required save-field', 'rows'=>2, 'value'=>$project->getAnswer($question->id), 'maxlength'=>$question->max_length) ) ?>
+              <?= form_label('Tell us a little bit about '.$project->organization_name.':', 'question_'.$question->id) ?>
+              <?= form_textarea( array('name'=>'question_'.$question->id, 'id'=>'question_'.$question->id, 'class'=>'span9 session required save-field', 'rows'=>2, 'value'=>$project->getAnswer($question->id), 'maxlength'=>$question->max_length, 'placeholder'=>'What does your ogranization do?') ) ?>
 
               <? $project_industries = extract_subelements_from_array($project->industries(), 'niche_name') ?>
               <?= form_hidden('project_industries', json_encode($project_industries)) ?>
@@ -54,12 +54,12 @@
                 if( $project_type_url_name == 'book-cover' )
                   $org_book_industry = 'In what genre would you classify your book?';
                 else
-                  $org_book_industry = 'In which industry does your organization operate?';
+                  $org_book_industry = 'Which industries does your organization operate in?';
               ?>
 
               <hr />
               <?= form_label($org_book_industry, 'industries') ?>
-              <select id="industries" class="industries-dropdown save-field required desktop-hidden" multiple="multiple" name="industries[]" data-placeholder="Start typing" style="width:882px;">
+              <select id="industries" class="industries-dropdown save-field required desktop-hidden" multiple="multiple" name="industries[]" data-placeholder="Choose industries from the list or add new ones" style="width:882px;" width="882">
                 <? foreach($industries as $industry) : ?>
                   <option value="<?= $industry ?>" <?= ( in_array($industry, $project_industries) ) ? 'selected' : '' ?> ><?= $industry ?></option>
                 <? endforeach ?>
@@ -68,7 +68,7 @@
               <hr />
 
               <? $question = $project->question('audience_description'); ?>
-              <?= form_label('Who is your target audience?', 'question_'.$question->id) ?>
+              <?= form_label('Describe your target audience:', 'question_'.$question->id) ?>
               <?= form_textarea( array('name'=>'question_'.$question->id, 'id'=>'question_'.$question->id, 'class'=>'span9 session required save-field', 'rows'=>2, 'value'=>$project->getAnswer($question->id), 'maxlength'=>$question->max_length) ) ?>
 
               <hr />
@@ -203,7 +203,7 @@
               <? $question = $project->question('specific_request') ?>
               <div id="must-haves-box" class="<?= $project->getAnswer($question->id) != ''? '' : 'hide' ?>">
                 <hr />
-                <a class="pull-right close-button" href="#" data-target="#must-haves"><i class="icon-remove-sign" title="Remove option"></i></a>
+                <a class="pull-right close-button" href="#" data-target="#must-haves" title="Remove option"><i class="icon-remove-sign"></i></a>
                 <?= form_label('Must-have Design elements', 'question_'.$question->id) ?>
                 <?= form_textarea( array('name'=>'question_'.$question->id, 'id'=>'question_'.$question->id, 'class'=>'span9 save-field', 'rows'=>2, 'value'=>$project->getAnswer($question->id), 'maxlength'=>$question->max_length) ) ?>
               </div>
@@ -229,7 +229,10 @@
               <div class="row">
                 <hr />
                 <div id="more-project-details" class="span11">
-                  <h3>Optional Project Details</h3>
+                  <div class="row tips">
+                    <h3 class="span5">Optional Project Details</h3>
+                    <p class="span5 text-right handwriting dark visible-desktop"><img src="https://ddx0up2kmekjw.cloudfront.net/images/new-wrapper/arrow-left.png" alt="arrow-right"> Be more descriptive &amp; get better designs.</p>
+                  </div>
                   <div class="row">
                     <label class="span3">
                       <?= form_checkbox( array('name'=>'upload-files', 'id'=>'upload-files', 'checked'=>count($project->files()) > 0 ) ) ?> Upload files
@@ -283,9 +286,8 @@
               <img src="https://ddx0up2kmekjw.cloudfront.net/images/new-wrapper/money-back-gray.png" alt="100% Money Back Guarantee" />
             </div>
             <div class="pull-right tips">
-              <p class="span5 text-right handwriting dark visible-desktop space">
-                Don't worry you can change details later
-                <img src="https://ddx0up2kmekjw.cloudfront.net/images/new-wrapper/arrow-right-down.png" alt="arrow-right" />
+              <p class="span5 text-right handwriting dark visible-desktop save-tip">
+                Don't worry: you can always<br /> change things later :)
               </p>
               <a href="<?= site_url('start-a-design-contest/'.$project_type_url_name) ?>" data-step="3" class="btn btn-success btn-xlarge save-and-continue">Save and Continue</a>
             </div>
