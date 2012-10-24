@@ -41,11 +41,18 @@
         }
       }
       #profile-feedback-infobox {
-        border: 1px solid @grayBlue;
-        background: @grayLight;
+        border: 1px solid @grayLight;
+        background: @grayLighter;
         .rounded-corners(5px);
-        padding: 1em;
+        padding: 1em 1em 2em 1em;
         font-weight: bold;
+        .info-container { 
+          clear: both; 
+          min-height: 1em;
+          line-height: 2em;
+          div:first-child { float: left; }
+          div:last-child { float: right; text-align: right; }
+        }
       }
       #last-seen, #member-since { font-size: @baseFontSize * 0.9; color: @grayBlueLight; margin: 0; }
     
