@@ -151,6 +151,9 @@ h2 { font-size: @h2FontSize; }
 }
 
 
+.project-type-choice a:hover {
+  text-decoration: none;
+}
 .selection-box {
   position: relative;
   color: @textColor;
@@ -172,23 +175,28 @@ h2 { font-size: @h2FontSize; }
     height: @baseLineHeight + 16;
     border: none;
     .box-shadow(none);
-    padding-left: 40px;
     font-size: @baseFontSize;
-    margin-right: 30px;
+    white-space: nowrap;
+    margin-right: 25px;
+    // padding-left: 3px;
     @media (min-width: 768px) and (max-width: 1199px) {
       margin-right: 0px;
     }
     .project-type-icon {
-      margin-top: 0;
+      margin-top: 3px;
+      float: left;
+      margin-right: 10px;
     }
   }
 
+  // Main image with all the sprites for the idividual projects type icons
   .project-type-icon {
-    background: url('https://ddx0up2kmekjw.cloudfront.net/images/new-wrapper/project-type-icon-sprites.png') no-repeat top left;
+    background: url('https://ddx0up2kmekjw.cloudfront.net/images/new-wrapper/project-type-icons.png') no-repeat top left;
     display: inline-block;
     margin-top: 35px;
   }
 
+  // Top row of large selection-boxes
   .project-type-icon.logo {
     background-position: 0 -436px;
     width: 36px;
@@ -220,60 +228,38 @@ h2 { font-size: @h2FontSize; }
     margin-bottom: 12px;
   }
 
-  // &.book-cover-icon {
+  // Bottom row of smaller selection-boxes
   .project-type-icon.bookcover {
     background-position: 0 -88px;
     width: 26px;
     height: 32px;
   }
-
-  .project-type-icon .bookcover-hover {
-    background-position:0 -56px;
+  .project-type-icon.twitter {
+    background-position: 0 -564px;
+    width: 32px;
+    height: 32px;
+  }
+  .project-type-icon.button-icon {
+    background-position: 0 -265px;
+    width: 32px;
+    height: 31px;
+  }
+  .project-type-icon.banner {
+    background-position:0 -28px;
+    width: 32px;
+    height: 28px;
+  }
+  .project-type-icon.clothing {
+    background-position: 0 -321px;
+    width: 28px;
+    height: 25px;
+  }
+  .project-type-icon.custom {
+    background-position: 0 -376px;
+    width: 32px;
+    height: 30px;
   }
 
-  &.twitter-icon {
-    background: url('https://ddx0up2kmekjw.cloudfront.net/images/new-wrapper/twitter-icon.jpg') left center no-repeat;
-    padding-left: 40px;
-    font-size: @baseFontSize;
-    margin-right: 30px;
-    @media (min-width: 768px) and (max-width: 1199px) {
-      margin-right: 0px;
-    }
-  }
-  &.buttons-icon-icon {
-    background: url('https://ddx0up2kmekjw.cloudfront.net/images/new-wrapper/buttons-icons-icon.jpg') left center no-repeat;
-    padding-left: 40px;
-    font-size: @baseFontSize;
-    margin-right: 30px;
-    @media (min-width: 768px) and (max-width: 1199px) {
-      margin-right: 0px;
-    }
-  }
-  &.banners-icon {
-    background: url('https://ddx0up2kmekjw.cloudfront.net/images/new-wrapper/banners-icon.jpg') left center no-repeat;
-    padding-left: 40px;
-    font-size: @baseFontSize;
-    margin-right: 30px;
-    @media (min-width: 768px) and (max-width: 1199px) {
-      margin-right: 0px;
-    }
-  }
-  &.clothing-icon {
-    background: url('https://ddx0up2kmekjw.cloudfront.net/images/new-wrapper/clothing-icon.jpg') left center no-repeat;
-    padding-left: 40px;
-    font-size: @baseFontSize;
-    @media (min-width: 768px) and (max-width: 979px) {
-      margin-top: 30px;
-    }
-  }
-  &.custom-icon {
-    background: url('https://ddx0up2kmekjw.cloudfront.net/images/new-wrapper/custom-icon.jpg') left center no-repeat;
-    padding-left: 40px;
-    font-size: @baseFontSize;
-    @media (min-width: 768px) and (max-width: 979px) {
-      margin-top: 30px;
-    }
-  }
   .bottom {
     width: 100%;
     background-color: @grayLighter;
@@ -303,31 +289,20 @@ h2 { font-size: @h2FontSize; }
       .box-shadow(none);
     }
 
+    // Hover sprites for top row of project icons
     .project-type-icon.logo          { background-position: 0 -406px; }
     .project-type-icon.website       { background-position: 0 -597px; }
     .project-type-icon.brochure      { background-position: 0 -120px; }
     .project-type-icon.business-card { background-position: 0 -180px; }
     .project-type-icon.packaging     { background-position: 0 -466px; }
 
-
-    &.book-cover-icon {
-      background: url('https://ddx0up2kmekjw.cloudfront.net/images/new-wrapper/bookcover-icon-hover.png') left center no-repeat;
-    }
-    &.twitter-icon {
-      background: url('https://ddx0up2kmekjw.cloudfront.net/images/new-wrapper/twitter-icon-hover.png') left center no-repeat;
-    }
-    &.buttons-icon-icon {
-      background: url('https://ddx0up2kmekjw.cloudfront.net/images/new-wrapper/buttons-icons-icon-hover.png') left center no-repeat;
-    }
-    &.banners-icon {
-      background: url('https://ddx0up2kmekjw.cloudfront.net/images/new-wrapper/banners-icon-hover.png') left center no-repeat;
-    }
-    &.clothing-icon {
-      background: url('https://ddx0up2kmekjw.cloudfront.net/images/new-wrapper/clothing-icon-hover.png') left center no-repeat;
-    }
-    &.custom-icon {
-      background: url('https://ddx0up2kmekjw.cloudfront.net/images/new-wrapper/custom-icon-hover.png') left center no-repeat;
-    }
+    // Hover sprites for bottom row of project icons
+    .project-type-icon.bookcover     { background-position: 0  -56px; }
+    .project-type-icon.twitter       { background-position: 0 -532px; }
+    .project-type-icon.button-icon   { background-position: 0 -234px; }
+    .project-type-icon.banner        { background-position: 0   -0;   }
+    .project-type-icon.clothing      { background-position: 0 -296px; }
+    .project-type-icon.custom        { background-position: 0 -346px; }
   }
 }
 
