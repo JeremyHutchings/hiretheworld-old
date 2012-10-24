@@ -4349,7 +4349,7 @@ class HTW_User extends BaseModel
       // Generate a random password if no password was specified in the input
       if( !isset($this->password) )
       {
-        $password = randomString(5);
+        $password = (ENVIRONMENT == 'production') ? randomString(5) : '1234';
         $this->reset_password = 1;
       }
       else
