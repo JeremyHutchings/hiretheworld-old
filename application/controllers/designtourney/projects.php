@@ -2082,12 +2082,14 @@ class Projects extends CI_Controller {
     if( $this->auth_user->owns($this->project) or $this->auth_user->wins($this->project) )
     {
       $this->load->model('rating', 'rating', true);
+
       if( $provider_rating = $this->input->post('provider_rating') )
-        Rating::rateProvider($this->projectWinner->entry()->designer_id, $this->projectWinner, $provider_rating);
+        $this->projectWinner->rating()->rateFreelancer($provider_rating);
       elseif( $client_rating = $this->input->post('client_rating') )
-        Rating::rateClient($this->projectWinner->project()->owner_id, $this->projectWinner, $client_rating );
+        $this->projectWinner->rating()->rateEmployer($client_rating);
+
       if( $site_rating = $this->input->post('site_rating') )
-        Rating::rateSite($this->auth_user->id, $this->projectWinner, $site_rating);
+        $this->projectWinner->rating()->rateSite($this->auth_user, $site_rating);
 
       $this->load->model('comment', 'comment', true);
       if( trim( $this->input->post('comments_for_provider') ) != '' )

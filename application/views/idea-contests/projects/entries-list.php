@@ -164,8 +164,8 @@
         endforeach;
     ?>
 
-    <div class="<?= ($this->auth_user->owns($entryObject) && $entryObject->isWinner() && $entryObject->winner()->requiresRating() and !$this->auth_user->rated($entryObject->winner(), 'site', 'idea_contests')) ? 'span-24 portalBlock pitch_frame winner-frame' : 'span-24 portalBlock pitch_frame' ?>" id="<?= $entryObject->id ?>" <?= ( $this->auth_user->owns($project) ) ? 'entry-rating="'. $entryObject->rating . '"' : '' ?>>
-      <div class= <?= ($this->auth_user->owns($entryObject) && $entryObject->isWinner() && $entryObject->winner()->requiresRating() and !$this->auth_user->rated($entryObject->winner(), 'site', 'idea_contests')) ? '"portalHeader winner-header"' : '"portalHeader"' ?>>
+    <div class="<?= ($this->auth_user->owns($entryObject) && $entryObject->isWinner() && $entryObject->winner()->requiresRating() && (!$entryObject->winner()->rating()->ratedBy($this->auth_user, 'site'))) ? 'span-24 portalBlock pitch_frame winner-frame' : 'span-24 portalBlock pitch_frame' ?>" id="<?= $entryObject->id ?>" <?= ( $this->auth_user->owns($project) ) ? 'entry-rating="'. $entryObject->rating . '"' : '' ?>>
+      <div class= <?= ($this->auth_user->owns($entryObject) && $entryObject->isWinner() && $entryObject->winner()->requiresRating() && (!$entryObject->winner()->rating()->ratedBy($this->auth_user, 'site'))) ? '"portalHeader winner-header"' : '"portalHeader"' ?>>
         <ul class= <?= ( $entryObject->isWinner() and ( $this->auth_user->owns($project) or $this->auth_user->owns($entryObject) ) )?'"left-items winner"':'"left-items"' ?>>
           <div class=<?= ($entryObject->isWinner() and ($this->auth_user->owns($project) or $this->auth_user->owns($entryObject)) )?'"contest-winner"':'"contest-winner hidden"' ?>>
                 <img id="winner-ribbon" src="<?= site_url('application/images/idea-contest-winner.png') ?>">
@@ -228,7 +228,7 @@
           </div>
           <? if ($this->auth_user->owns($entryObject) or $this->auth_user->owns($project) or $this->session->userdata('canVote'.$project->id) ): ?>
             <? if ( !$entryObject->deleted ): ?>
-            <div class= <?= ($entryObject->isWinner() and $entryObject->winner()->requiresRating() and $this->auth_user->owns($entryObject) and !$this->auth_user->rated($entryObject->winner(), 'site', 'idea_contests'))? '"portalContent winner-body"': '"portalContent"' ?>>
+            <div class= <?= ($entryObject->isWinner() && $entryObject->winner()->requiresRating() && $this->auth_user->owns($entryObject) && (!$entryObject->winner()->rating()->ratedBy($this->auth_user, 'site'))) ? '"portalContent winner-body"': '"portalContent"' ?>>
                 <div class= <?= ($entryObject->isWinner() and ( $this->auth_user->owns($project) or $this->auth_user->owns($entryObject) ) )?'"description-body winner"':'"description-body add-bottom"' ?>>
                   <div class= <?= ($entryObject->isWinner() and !$entryObject->winner()->requiresRating() and $this->auth_user->owns($entryObject))? '"excerpt hidden"' : '"excerpt"' ?>"">
                     <? /* if (strlen(_htmltransform($entry->description)) > 120): ?>
@@ -243,8 +243,11 @@
                   </span>
                   </div>
               </div>
-            <? /*
-            <a href="#" class= <?= ($entryObject->isWinner() and $entryObject->winner()->requiresRating() and $this->auth_user->owns($entryObject) and !$this->auth_user->rated($entryObject->winner(), 'site', 'idea_contests') or (strlen(_htmltransform($entry->description)) < 120))? '"expand-link hidden"' : '"expand-link"'?>>expand </a> */ ?>
+            <?
+            /*
+            <a href="#" class= <?= (($entryObject->isWinner() && $entryObject->winner()->requiresRating() && $this->auth_user->owns($entryObject) && (!$entryObject->winner()->rating()->ratedBy($this->auth_user, 'site'))) || (strlen(_htmltransform($entry->description)) < 120)) ? '"expand-link hidden"' : '"expand-link"'?>>expand </a>
+            */
+            ?>
             <? else: ?>
               <div class="portalContent" >
                 <div class="description-body add-bottom">
@@ -255,7 +258,7 @@
               </div>
             <? endif ?>
           <? endif ?>
-          <? if ($this->auth_user->owns($entryObject) && $entryObject->isWinner() && $entryObject->winner()->requiresRating() && !$this->auth_user->rated( $entryObject->winner(), 'site', 'idea_contest' ) ): ?>
+          <? if ($this->auth_user->owns($entryObject) && $entryObject->isWinner() && $entryObject->winner()->requiresRating() && (!$entryObject->winner()->rating()->ratedBy($this->auth_user, 'site'))): ?>
             <? if (!isset($feedback_loaded)): $feedback_loaded = true ?>
               <? $this->load->view('idea-contests/entries/feedback.php') ?>
             <? endif ?>
