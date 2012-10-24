@@ -22,7 +22,7 @@
         <? elseif($owns): ?>
           <span class="unfilled <?= $edit ?>" id="city">City</span>
         <? endif ?>
-        <form id="city-form" action="<?= site_url('settings/saveSetting') ?>" style="display:none">
+        <form id="city-form" action="<?= site_url('users/processLocation') ?>" style="display:none">
           <?= form_input(array('name' => 'city',
             'id' => 'city',
             'value' => $user->address()->_html->city,
@@ -34,7 +34,7 @@
         <? elseif($owns): ?>
           <span class="unfilled <?= $edit ?>" id="state">State</span>
         <? endif ?>
-        <form id="state-form" action="<?= site_url('settings/saveSetting') ?>" style="display:none">
+        <form id="state-form" action="<?= site_url('users/processLocation') ?>" style="display:none">
           <? if ( $user->address()->country()->exists() ): ?>
             <? if ( $user->address()->country()->code == 'CA' or $user->address()->country()->code == 'US' ): ?>
               <?= form_dropdown('state', $provinces, $user->address()->_html->state, 'class="input-small"') ?>
@@ -51,7 +51,7 @@
         <? elseif($owns): ?>
           <span class="unfilled <?= $edit ?>" id="country">Country</span>
         <? endif ?>
-        <form id="country-form" action="<?= site_url('settings/saveSetting') ?>" style="display:none">
+        <form id="country-form" action="<?= site_url('users/processLocation') ?>" style="display:none">
            <?= form_dropdown_with_separator('country_id', $countries, $user->address()->country_id, 'class="input-small"') ?>
         </form>
       </span>

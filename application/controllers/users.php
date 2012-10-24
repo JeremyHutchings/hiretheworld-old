@@ -667,6 +667,23 @@ class Users extends CI_Controller {
 
   }
 
+  function processLocation()
+  {
+    if($this->auth_user->loggedIn())
+    {
+      $this->load->model('address', 'address', true);
+      $this->address = $this->auth_user->address();
+      $this->address->populate($this->input);
+      $this->address->save();
+      $ret = array(
+        'success' => true,
+        'empty' => empty($this->address),
+        'view' => 'profile/view'
+      );
+    }
+    view_json_response($ret);
+  }
+
   function processOrganization() 
   {
     if($this->auth_user->loggedIn())
@@ -675,7 +692,7 @@ class Users extends CI_Controller {
       $this->auth_user->save();
       $ret = array(
         'success' => true,
-        'empty' => empty($this->auth_user->about),
+        'empty' => empty($this->auth_user->company_name),
         'view' => 'profile/view'
       );
     }
