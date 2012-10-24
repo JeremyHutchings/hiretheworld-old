@@ -266,4 +266,8 @@ HTW Modified to support HTML inside placeholders:
     });
   }
 
+  // force a call to checkResize to make sure placeholders are
+  // initialized
+  checkResize();
+
 }(jQuery));
