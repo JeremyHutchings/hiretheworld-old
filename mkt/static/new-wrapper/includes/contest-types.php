@@ -7,9 +7,10 @@
 <div class="row selection-boxes">
   <!-- Logo Design -->
   <a href="<?=site_url('start-a-design-contest/logo'.$link_project_id) ?>" id="select-logo-design-link" class="span2">
-    <div class="selection-box logo-icon">
+    <div class="selection-box">
       <div class="row">
-        <div class="span2 example-icon">
+        <div class="span2">
+          <i class="project-type-icon logo"></i>
           <p>Logo Design Contest</p>
         </div>
       </div>
@@ -24,9 +25,10 @@
 
   <!-- Website Design -->
   <a href="<?=site_url('start-a-design-contest/website'.$link_project_id) ?>" id="select-website-design-link" class="span2">
-    <div class="selection-box website-icon">
+    <div class="selection-box">
       <div class="row">
-        <div class="span2 example-icon">
+        <div class="span2">
+          <i class="project-type-icon website"></i>
           <p>Website Design Contest</p>
         </div>
       </div>
@@ -41,9 +43,10 @@
 
   <!-- Brochure Design -->
   <a href="<?=site_url('start-a-design-contest/brochure'.$link_project_id) ?>" id="select-print-design-link" class="span2">
-    <div class="selection-box print-icon">
+    <div class="selection-box">
       <div class="row">
-        <div class="span2 example-icon">
+        <div class="span2">
+          <i class="project-type-icon brochure"></i>
           <p>Brochure Design Contest</p>
         </div>
       </div>
@@ -58,9 +61,10 @@
 
   <!-- Business Card Design -->
   <a href="<?=site_url('start-a-design-contest/business-card'.$link_project_id) ?>" id="select-business-card-design-link" class="span2">
-    <div class="selection-box business-card-icon">
+    <div class="selection-box">
       <div class="row">
-        <div class="span2 example-icon">
+        <div class="span2">
+          <i class="project-type-icon business-card"></i>
           <p>Business Card Design Contest</p>
         </div>
       </div>
@@ -75,9 +79,10 @@
 
   <!-- Packaging Design -->
   <a href="<?=site_url('start-a-design-contest/packaging'.$link_project_id) ?>" id="select-packaging-design-link" class="span2">
-    <div class="selection-box packaging-icon">
+    <div class="selection-box">
       <div class="row">
-        <div class="span2 example-icon">
+        <div class="span2">
+          <i class="project-type-icon packaging"></i>
           <p>Packaging Design Contest</p>
         </div>
       </div>
@@ -97,7 +102,7 @@
 </div>
 <div class="row selection-boxes">
   <a href="<?=site_url('start-a-design-contest/book-cover'.$link_project_id) ?>" id="select-book-cover-design-link" class="span">
-    <div class="selection-box small book-cover-icon text-left">Book Cover<br /><small>from $265</small></div>
+    <div class="selection-box small text-left"><i class="project-type-icon bookcover"></i> Book Cover<br /><small>from $265</small></div>
   </a>
   <hr class="visible-phone" />
   <a href="<?=site_url('start-a-design-contest/twitter'.$link_project_id) ?>" id="select-twitter-design-link" class="span">
