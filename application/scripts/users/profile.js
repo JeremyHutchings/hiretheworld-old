@@ -25,7 +25,7 @@ function saveField(ev) {
   // only save if the stuff has changed
   var new_val = $.trim($(this).val());
   var form = $(this).parents('form');
-  var orig_field = form.siblings('.editable');
+  var orig_field = form.prev('.editable');
   var original_val = $.trim(orig_field.text());
 
   if ( new_val != original_val ) {
