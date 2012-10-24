@@ -20,8 +20,7 @@ if($owns): $edit = "editable"; endif
                               'value' => $user->about,
                               'maxlength' => '100',
                               'rows' => '3',
-                              'placeholder' => 'Tell us about yourself in 100 words or less',
-                              'class' => 'char-limit span7')); ?>
+                              'placeholder="Tell us about yourself in 100 words or less" class="char-limit span7"')); ?>
     </form>
 
   </div>

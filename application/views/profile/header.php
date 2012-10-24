@@ -23,10 +23,7 @@
           <span class="unfilled <?= $edit ?>" id="city">City</span>
         <? endif ?>
         <form id="city-form" action="<?= site_url('users/processLocation') ?>" style="display:none">
-          <?= form_input(array('name' => 'city',
-            'id' => 'city',
-            'value' => $user->address()->_html->city,
-            'class="input-medium"')); ?>
+          <?= form_input(array('name' => 'city', 'id' => 'city', 'value' => $user->address()->_html->city, 'placeholder' => 'City', 'class="input-medium"')); ?>
         </form>
 
         <? if(!empty($user->address()->state)): ?>
