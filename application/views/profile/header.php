@@ -17,19 +17,17 @@
     </h1>
     <div id="loc-org-container">
       <span id="location" itemprop="address" itemscope="itemscope" itemtype="http://schema.org/PostalAddress">
-        <!-- deal with city later
         <? if(!empty($user->address()->city)): ?>
-          <span itemprop="addressLocality" itemscope="itemscope" class="<?= $edit ?>" itemprop="name" id="city"><?= $user->address()->country()->_html->name ?></span>
+          <span itemprop="addressLocality" itemscope="itemscope" class="<?= $edit ?>" itemprop="name" id="city"><?= $user->address()->_html->city ?></span>
         <? elseif($owns): ?>
           <span class="unfilled <?= $edit ?>" id="city">City</span>
         <? endif ?>
         <form id="city-form" action="#" style="display:none">
           <?= form_input(array('name' => 'city','id' => 'city')); ?>
         </form>
-        -->
 
         <? if(!empty($user->address()->state)): ?>
-          <span itemprop="addressRegion" itemscope="itemscope" class="<?= $edit ?>" itemprop="name" id="state"><?= $user->address()->country()->_html->name ?></span>
+          <span itemprop="addressRegion" itemscope="itemscope" class="<?= $edit ?>" itemprop="name" id="state"><?= $user->address()->_html->state ?></span>
         <? elseif($owns): ?>
           <span class="unfilled <?= $edit ?>" id="state">State</span>
         <? endif ?>
@@ -56,32 +54,30 @@
       </span>
 
       <? if(!empty($user->company_name)): ?>
-        <span itemprop="worksFor" itemscope="itemscope" itemtype="Organization" class="<?= $edit ?>" itemprop="name" id="company">@ <?= $user->company_name ?></span>
+        <span itemprop="worksFor" itemscope="itemscope" itemtype="Organization" class="<?= $edit ?>" itemprop="name" id="company"><?= $user->_html->company_name ?></span>
       <? elseif ($owns): ?>
         <span class="unfilled <?= $edit ?>" id="company">Company or School</span>
       <? endif ?>
-      <form id="compnay-form" action="#" style="display:none">
-        <?= form_hidden('user_id', $user->id) ?>
-        <?= form_input(array('name' => 'company',
-          'id' => 'company',
+      <form id="compnay-form" action="<?= site_url('users/processOrganization') ?>" style="display:none">
+        <?= form_input(array('name' => 'company_name',
+          'id' => 'company_name',
           'placeholder' => 'Company or school',
-          'value' => $user->company_name
+          'value' => $user->_html->company_name
         )); ?>
       </form>
 
-
     </div>
-    <?= $this->load->view_escaped('profile/about-section'); ?>
-    <?= $this->load->view_escaped('profile/keywords-section'); ?>
-    <?
-      if( !$user->private )
-      {
-        $data['assets']['share_ref']='profile-page';
-        $data['assets']['share_link']=share_url( $user );
-        $this->session->set_userdata('social_ref', 'profile-page');
-        $this->load->view_escaped('includes/social-widgets/social-widget-hor', $data);
-      }
-    ?>
+      <?= $this->load->view_escaped('profile/about-section'); ?>
+      <?= $this->load->view_escaped('profile/keywords-section'); ?>
+      <?
+        if( !$user->private )
+        {
+          $data['assets']['share_ref']='profile-page';
+          $data['assets']['share_link']=share_url( $user );
+          $this->session->set_userdata('social_ref', 'profile-page');
+          $this->load->view_escaped('includes/social-widgets/social-widget-hor', $data);
+        }
+      ?>
     </div>
 
     <div class="span3">

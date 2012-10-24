@@ -10,7 +10,11 @@
     border-radius: @radius;
   }
 
-  .hoveredit { background-color: @grayLight; cursor: pointer; .border-radius(5px); }
+  .hoveredit { 
+    background-color: @grayLight; 
+    cursor: pointer; 
+    .border-radius(5px); 
+  }
 
   .container {
     background-color: white;
@@ -26,15 +30,22 @@
       #profile-details {
         width: 720px;
         .field-padding () { padding: 3px 8px; }
-        h1 { .field-padding; }
         #loc-org-container {
           form { display: inline; }
           #city, #state, #country, #company { font-weight: bold; .field-padding; }
+          #company:before { content: "@ "; }
         }
         #about-section {
           margin-top: 0.5em; margin-bottom: 0.5em;
           #about { .field-padding; }
         }
+      }
+      #profile-feedback-infobox {
+        border: 1px solid @grayBlue;
+        background: @grayLight;
+        .rounded-corners(5px);
+        padding: 1em;
+        font-weight: bold;
       }
       #last-seen, #member-since { font-size: @baseFontSize * 0.9; color: @grayBlueLight; margin: 0; }
     

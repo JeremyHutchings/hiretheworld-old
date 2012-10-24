@@ -649,23 +649,6 @@ class Users extends CI_Controller {
 
   }
 
-  function edit_about()
-  {
-    if($this->auth_user->loggedIn())
-    {
-      $data['view'] = 'profile/about-edit';
-      $data['user'] = $this->auth_user;
-      $this->load->view($data['view'], $data);
-    }
-    else
-    {
-      $this->session->set_usermsg(4, 'Please log in before editing your profile.');
-      redirect('users/login');
-      return;
-    }
-
-  }
-
   function edit_keywords()
   {
     if($this->auth_user->loggedIn())
@@ -682,6 +665,21 @@ class Users extends CI_Controller {
       return;
     }
 
+  }
+
+  function processOrganization() 
+  {
+    if($this->auth_user->loggedIn())
+    {
+      $this->auth_user->populate($this->input);
+      $this->auth_user->save();
+      $ret = array(
+        'success' => true,
+        'empty' => empty($this->auth_user->about),
+        'view' => 'profile/view'
+      );
+    }
+    view_json_response($ret);
   }
 
   function processProfileKeyword()

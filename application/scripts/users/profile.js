@@ -55,9 +55,10 @@ $(function(){
   $('.editable').hover(hiliteArea, unhiliteArea)
     .click(transformIntoField);
   $('form').children().focusout(saveField);
-  $('form').keyup(function(ev) {
-    if (ev.keyCode == 27) { cancelField(ev); } // escape cancels the field
-  });
+  $('form').submit(function(ev) { ev.preventDefault(); })
+    .keyup(function(ev) {
+      if (ev.keyCode == 27) { cancelField(ev); } // escape cancels the field
+    });
 
 /*
   $('a.portfolio-detail').live('click', function(ev){
