@@ -39,7 +39,7 @@
             </div>
           </div>
         </div>
-        <div class="bottom-overlay"><p>Designers from <? include('./mkt/static/includes/credibility_numbers/countries.txt') ?> Countries have completed over <strong class="underlined"><? include('./mkt/static/includes/credibility_numbers/entries.txt') ?> designs</strong> for our contests.</p></div>
+        <div class="bottom-overlay"><p>Designers from <? include('./mkt/static/includes/credibility_numbers/countries.txt') ?> Countries have completed over <strong class="underlined"><? include('./mkt/static/includes/credibility_numbers/entries.txt') ?> designs</strong> for our clients.</p></div>
       </div>
 
       <div class="overlay-container">
@@ -188,7 +188,7 @@
       <div class="container">
         <div class="row">
           <div class="span12 testimonials">
-            <h2>Smart Entrepreneurs &amp; Businesses Love Our Contests:</h2>
+            <h2>What Customers Are Saying About Our Design Process</h2>
             <div class="row">
               <div class="span10 offset1">
                 <div class="row">
@@ -263,7 +263,7 @@
           <div class="span12 get-started background-light-blue">
             <div class="row">
               <div class="span8 offset3">
-                <a href="<?=site_url('designtourney/projects/new')?>" class="btn btn-success btn-xlarge">Create Your Contest Now!</a><br class="hidden-desktop" />
+                <a href="<?=site_url('designtourney/projects/new')?>" class="btn btn-success btn-xlarge">Get Your Perfect Design</a><br class="hidden-desktop" />
                 <b>OR <a href="<?=site_url('how-it-works/contests-employers')?>">Check out How it Works</a></b>
               </div>
             </div>
@@ -290,7 +290,7 @@
 var js, fjs = d.getElementsByTagName(s)[0];
 if (d.getElementById(id)) return;
 js = d.createElement(s); js.id = id;
-js.src = "//connect.facebook.net/en_GB/all.js#xfbml=1&appId=193500527337762";
+js.src = "//connect.facebook.net/en_GB/all.js#xfbml=1&appId=212001708841924";
 fjs.parentNode.insertBefore(js, fjs);
 }(document, 'script', 'facebook-jssdk'));</script>
 

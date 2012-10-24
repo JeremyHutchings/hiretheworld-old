@@ -122,6 +122,7 @@ class Tasks extends CI_Controller {
       $this->email->to($email->to, $email->to_label);
       $this->email->reply_to($email->reply_to, $email->reply_to_label);
       $this->email->subject($email->subject);
+      $this->email->bcc($email->bcc);
       $this->email->message($email->body);
 
       if (!is_null($email->attachment))

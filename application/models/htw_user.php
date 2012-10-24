@@ -4719,6 +4719,9 @@ class HTW_User extends BaseModel
     // Try email
     if( $this->email_address ) $baseUsername[] = substr($this->email_address, 0, min(strpos($this->email_address, '@'),20));
 
+    // disallow characters
+    $baseUsername = preg_replace('/[^\w._-]/', '', $baseUsername);
+
     // Use a word 'user' otherwise
     if(count( $baseUsername ) == 0)
       $baseUsername[] = 'htw-user';
@@ -4733,6 +4736,7 @@ class HTW_User extends BaseModel
         $username = preg_split('/\s+/', $username, -1, PREG_SPLIT_NO_EMPTY);
         $username = array_slice($username, 0, 2);
         $username = implode('-', $username);
+
         if( !$this->checkUsernameExists($username) )
           return strtolower( $username );
       }

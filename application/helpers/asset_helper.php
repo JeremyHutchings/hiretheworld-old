@@ -694,6 +694,10 @@ function get_assets($path)
       $assets['style_sheets'] = array('HTW/button-tabs.css', 'HTW/tooltip.css', 'admin/edit.css', 'admin/admin-header.css');
       $assets['scripts'] = array('admin/edit.js', 'jquery/charCount.jquery.js', 'admin/campaigns-edit.js');
       break;
+    case 'admin/comments':
+      $assets['style_sheets'] = array('HTW/button-tabs.css', 'HTW/modal.css', 'admin/ajax-loader.css', 'admin/admin-header.css', 'admin/comments.css');
+      $assets['scripts'] = array('jquery/modal.js', 'jquery/timeago.js', 'admin/comments.js');
+      break;
     case 'admin/simulation':
       $assets['style_sheets'] = array('HTW/button-tabs.css','HTW/tooltip.css', 'admin/edit.css', 'admin/admin-header.css');
       $assets['scripts'] = array('admin/edit.js', 'admin/simulation.js');
@@ -723,8 +727,12 @@ function get_assets($path)
       $assets['scripts'] = array('admin/social.js');
       break;
     case 'admin/bpdata':
-      $assets['style_sheets'] = array('HTW/button-tabs.css', 'admin/admin-header.css');
-      $assets['scripts'] = array('admin/bp-data.js');
+      $assets['style_sheets'] = array('HTW/button-tabs.css', 'HTW/modal.css', 'admin/ajax-loader.css', 'admin/admin-header.css');
+      $assets['scripts'] = array('jquery/modal.js', 'admin/bp-data.js');
+      break;
+    case 'admin/intervaldata':
+      $assets['style_sheets'] = array('HTW/button-tabs.css', 'HTW/modal.css', 'admin/ajax-loader.css', 'admin/admin-header.css');
+      $assets['scripts'] = array('jquery/modal.js', 'admin/interval-data.js');
       break;
 
       /* assets for home controller */

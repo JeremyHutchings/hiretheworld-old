@@ -277,6 +277,8 @@ function bargraph($values, $pprop = null)
   $prop->color = preg_split('/[^\w#]/', $prop->color, -1, PREG_SPLIT_NO_EMPTY);
   $max_color_idx = count($prop->color);
 
+  $last_position = 0;
+  $max_i = count($values);
   $i = 0;
   foreach ($values as $value)
   {
@@ -307,7 +309,22 @@ function bargraph($values, $pprop = null)
 
     $color = $prop->color[$i % $max_color_idx];
 
-    $tr_bars[] = "<td title=\"$title\" $td_style><div style=\"height: {$h2}px\">&nbsp;</div><div style=\"height: {$h1}px; background-color: $color\">&nbsp;</div></td>";
+    // if $width_str is not provided, manually specify a width for each
+    // column so that we don't need to rely on the browser
+    if (($prop->cwidth <= 0) && ($prop->width > 0))
+    {
+      $current_position = (int)($prop->width * ($i + 1) / $max_i);
+      $applied_width = $current_position - $last_position - $prop->gap;
+      $last_position = $current_position;
+
+      $td_applied_style = preg_replace('/;"$/', ";width:{$applied_width}px;\"", $td_style);
+    }
+    else
+    {
+      $td_applied_style = $td_style;
+    }
+
+    $tr_bars[] = "<td title=\"$title\" $td_applied_style><div style=\"height: {$h2}px\">&nbsp;</div><div style=\"height: {$h1}px; background-color: $color\">&nbsp;</div></td>";
     $tr_values[] = "<td $td_style>$value</td>";
 
     $i++;
@@ -394,4 +411,187 @@ function bucket_stats($values, $round = 1)
   }
 
   return $stats;
+}
+
+/**
+ * generate a query that summarizes a table based on time intervals
+ *
+ * WARNING! This function does NOT escape any expressions!
+ *
+ * Time intervals are passed in as a parameter.
+ *
+ * - $intervals is an array of time intervals with the key being the
+ *   interval start (exclusive), and the value being the interval end
+ *   (inclusive).  Interval values are in unix time.
+ * - $table is an sql expression and is the table to act on
+ * - $expr is an sql expression to summarize on.  The expression
+ *   EXPR_FIELD is substituted with the parameter $expr_pos or $expr_neg
+ *   depending on the interval condition
+ *   Examples are:
+ *   - COUNT(DISTINCT EXPR_FIELD), user_id, NULL
+ *   - SUM(EXPR_FIELD), update_count+1, 0
+ * - $expr_pos and $expr_neg should either both be strings or both be
+ *   arrays.  If $expr_pos and $expr_neg are arrays, they are substitued
+ *   according to their array keys.  $expr_neg must contain all the
+ *   array keys found in $expr_pos.
+ * - $field_begin is required and is the field to check inside the
+ *   interval
+ * - $field_end is optional and is also used for interval checking if
+ *   it is provided
+ *
+ * Return an array of time intervals with the associated expression.
+ * Array format is (time interval => expr value)
+ *
+ * @param array
+ * @param string
+ * @param string
+ * @param string|array
+ * @param string|array
+ * @param string
+ * @param string
+ * @return array
+ */
+function interval_query($intervals, $table, $expr, $expr_pos, $expr_neg, $field_begin, $field_end = null)
+{
+  $i = 0;
+  $fields = array();
+  foreach ($intervals as $begin => $end)
+  {
+    $begin = dbtime($begin);
+    $end = dbtime($end);
+
+    $conditions = array();
+    $conditions[] = "(({$field_begin} > '{$begin}') AND ({$field_begin} <= '{$end}'))";
+    if (!empty($field_end))
+    {
+      $conditions[] = "(({$field_end} > '{$begin}') AND ({$field_end} <= '{$end}'))";
+      $conditions[] = "(({$field_begin} < '{$begin}') AND ({$field_end} >= '{$end}'))";
+    }
+    $conditions = implode(' OR ', $conditions);
+
+    // convert a string expression into an array to make things
+    // consistent
+    if (is_string($expr_pos))
+    {
+      $expr_pos = array('EXPR_FIELD' => $expr_pos);
+      $expr_neg = array('EXPR_FIELD' => $expr_neg);
+    }
+
+    // array substitution of $expr_pos and $expr_neg
+    $expression = $expr;
+    foreach ($expr_pos as $key => $expr_pos_val)
+    {
+      $expr_neg_val = $expr_neg[$key];
+
+      $conditional_expression = "IF({$conditions}, {$expr_pos_val}, {$expr_neg_val})";
+      $expression = str_replace($key, $conditional_expression, $expression);
+    }
+
+    $fields[] = "({$expression}) AS t{$i}";
+
+    $i++;
+  }
+  $fields_str = implode(', ', $fields);
+
+  // calculate range to be used to optimize the query;
+  $min_key = min(array_keys($intervals));
+  $max_key = max(array_keys($intervals));
+  $min_val = min($intervals);
+  $max_val = max($intervals);
+  $min = dbtime(min($min_key, $min_val));
+  $max = dbtime(max($max_key, $max_val));
+
+  $where = '';
+  if (empty($field_end))
+  {
+    $where = " WHERE {$field_begin} >= '{$min}' && {$field_begin} <= '{$max}'";
+  }
+  else
+  {
+    $where = " WHERE {$field_begin} <= '{$max}' && {$field_end} >= '{$min}'";
+  }
+
+  $sql = "SELECT {$fields_str} FROM {$table} {$where}";
+
+  $ci = &get_instance();
+  $results = $ci->db->query($sql)->row_array();
+
+  $ret = array();
+  $i = 0;
+  foreach ($intervals as $begin => $end)
+  {
+    $ret[$begin] = $results["t{$i}"];
+    $i++;
+  }
+
+  return $ret;
+}
+
+/**
+ * generate interval arrays that can be passed into interval_query
+ *
+ * - $begin is the start time in unix time, or time() if null
+ * - $end is the end time in unix time, or time() if null
+ * - $interval is the interval time
+ * - $cumulative is a boolean and will anchor $begin or $end depending
+ *   on whether $begin < $end
+ *
+ * @param int
+ * @param int
+ * @param int
+ * @return array
+ */
+function interval_create($begin, $end, $interval, $cumulative = false)
+{
+  $begin = (empty($begin)) ? time() : $begin;
+  $end = (empty($end)) ? time() : $end;
+  $interval = abs($interval);
+
+  if (($begin == $end) or empty($interval))
+  {
+    return array();
+  }
+
+  $ret = array();
+  if ($begin < $end)
+  {
+    while ($begin < $end)
+    {
+      if ($cumulative)
+      {
+        if ($begin < $end)
+        {
+          $ret[$begin] = $end;
+        }
+
+      }
+      else
+      {
+        $ret[$begin] = $begin + $interval;
+      }
+
+      $begin += $interval;
+    }
+
+  }
+  else
+  {
+    $cbegin = $begin;
+    while ($begin > $end)
+    {
+      if ($cumulative)
+      {
+        $ret[$begin - $interval] = $cbegin;
+      }
+      else
+      {
+        $ret[$begin - $interval] = $begin;
+      }
+
+      $begin -= $interval;
+    }
+
+  }
+
+  return $ret;
 }

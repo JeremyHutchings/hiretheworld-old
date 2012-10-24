@@ -19,8 +19,8 @@ class Validate extends CI_Controller {
     if( trim($code) != '' )
     {
       $last_year = dbdate(strtotime('-1 Year'));
-      $query = " SELECT count(id) as return_value FROM users_codes WHERE code = '".$code."' AND start_date >= '".$last_year."'";
-      $result = $this->db->query($query)->row();
+      $this->db->select('COUNT(id) AS return_value')->where('code', $code)->where('start_date >=', $last_year);
+      $result = $this->db->get('users_codes')->row();
       if( $result->return_value == 1 )
         $data = true;
       else
