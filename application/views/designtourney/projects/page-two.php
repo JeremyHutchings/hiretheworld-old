@@ -42,8 +42,8 @@
           <div class="row">
             <form class="span11" id="step-two-form" method="post" action="<?= site_url('designtourney/projects/uploadFile') ?>" enctype="multipart/form-data">
               <? $question = $project->question('organization_description'); ?>
-              <?= form_label('Tell us a little bit about '.$project->organization_name, 'question_'.$question->id) ?>
-              <?= form_textarea( array('name'=>'question_'.$question->id, 'id'=>'question_'.$question->id, 'class'=>'span9 session required save-field', 'rows'=>2, 'value'=>$project->getAnswer($question->id), 'maxlength'=>$question->max_length) ) ?>
+              <?= form_label('Tell us a little bit about '.$project->organization_name.':', 'question_'.$question->id) ?>
+              <?= form_textarea( array('name'=>'question_'.$question->id, 'id'=>'question_'.$question->id, 'class'=>'span9 session required save-field', 'rows'=>2, 'value'=>$project->getAnswer($question->id), 'maxlength'=>$question->max_length, 'placeholder'=>'What does your ogranization do?') ) ?>
 
               <? $project_industries = extract_subelements_from_array($project->industries(), 'niche_name') ?>
               <?= form_hidden('project_industries', json_encode($project_industries)) ?>
@@ -59,7 +59,7 @@
 
               <hr />
               <?= form_label($org_book_industry, 'industries') ?>
-              <select id="industries" class="industries-dropdown save-field required desktop-hidden" multiple="multiple" name="industries[]" data-placeholder="Choose from the list or add news ones." style="width:882px;" width="882">
+              <select id="industries" class="industries-dropdown save-field required desktop-hidden" multiple="multiple" name="industries[]" data-placeholder="Choose industries from the list or add new ones" style="width:882px;" width="882">
                 <? foreach($industries as $industry) : ?>
                   <option value="<?= $industry ?>" <?= ( in_array($industry, $project_industries) ) ? 'selected' : '' ?> ><?= $industry ?></option>
                 <? endforeach ?>
@@ -68,7 +68,7 @@
               <hr />
 
               <? $question = $project->question('audience_description'); ?>
-              <?= form_label('Who are your target audience?', 'question_'.$question->id) ?>
+              <?= form_label('Describe your target audience:', 'question_'.$question->id) ?>
               <?= form_textarea( array('name'=>'question_'.$question->id, 'id'=>'question_'.$question->id, 'class'=>'span9 session required save-field', 'rows'=>2, 'value'=>$project->getAnswer($question->id), 'maxlength'=>$question->max_length) ) ?>
 
               <hr />
