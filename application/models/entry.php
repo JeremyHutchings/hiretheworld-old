@@ -346,6 +346,9 @@ class Entry extends BaseProject
       $ci = &get_instance();
       $file = $ci->load->model_temp('file', true);
 
+      // rely on the fact that type of 'dccf' > type of 'dce'
+      // order by type desc so that if a dccf record exists, we will
+      // return that instead of the dce record
       $ci->db
         ->from($file->_table)
         ->where('source_id', $self->id)
