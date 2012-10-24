@@ -150,10 +150,6 @@ h2 { font-size: @h2FontSize; }
   }
 }
 
-.example-icon {
-  margin-top:30px;
-  padding-top:55px;
-}
 
 .selection-box {
   position: relative;
@@ -176,31 +172,65 @@ h2 { font-size: @h2FontSize; }
     height: @baseLineHeight + 16;
     border: none;
     .box-shadow(none);
-  }
-  &.logo-icon {
-    background: url('https://ddx0up2kmekjw.cloudfront.net/images/new-wrapper/logo-icon.jpg') center 35px no-repeat;
-  }
-  &.print-icon {
-    background: url('https://ddx0up2kmekjw.cloudfront.net/images/new-wrapper/print-icon.png') center 35px no-repeat;
-  }
-  &.packaging-icon {
-    background: url('https://ddx0up2kmekjw.cloudfront.net/images/new-wrapper/packaging-icon.png') center 35px no-repeat;
-  }
-  &.website-icon {
-    background: url('https://ddx0up2kmekjw.cloudfront.net/images/new-wrapper/website-icon.png') center 35px no-repeat;
-  }
-  &.business-card-icon {
-    background: url('https://ddx0up2kmekjw.cloudfront.net/images/new-wrapper/business-card-icon.png') center 35px no-repeat;
-  }
-  &.book-cover-icon {
-    background: url('https://ddx0up2kmekjw.cloudfront.net/images/new-wrapper/bookcover-icon.jpg') left center no-repeat;
     padding-left: 40px;
     font-size: @baseFontSize;
     margin-right: 30px;
     @media (min-width: 768px) and (max-width: 1199px) {
       margin-right: 0px;
     }
+    .project-type-icon {
+      margin-top: 0;
+    }
   }
+
+  .project-type-icon {
+    background: url('https://ddx0up2kmekjw.cloudfront.net/images/new-wrapper/project-type-icon-sprites.png') no-repeat top left;
+    display: inline-block;
+    margin-top: 35px;
+  }
+
+  .project-type-icon.logo {
+    background-position: 0 -436px;
+    width: 36px;
+    height: 30px;
+    margin-bottom: 15px; // 15 + (30 - height)
+  }
+  .project-type-icon.website {
+    background-position: 0 -629px;
+    width: 36px;
+    height: 32px;
+    margin-bottom: 13px;
+  }
+  .project-type-icon.brochure {
+    background-position: 0 -150px;
+    width: 36px;
+    height: 30px;
+    margin-bottom: 15px;
+  }
+  .project-type-icon.business-card {
+    background-position: 0 -207px;
+    width: 36px;
+    height: 27px;
+    margin-bottom: 18px;
+  }
+  .project-type-icon.packaging {
+    background-position: 0 -499px;
+    width: 36px;
+    height: 33px;
+    margin-bottom: 12px;
+  }
+
+  // &.book-cover-icon {
+  .project-type-icon.bookcover {
+    background-position: 0 -88px;
+    width: 26px;
+    height: 32px;
+  }
+
+  .project-type-icon .bookcover-hover {
+    background-position:0 -56px;
+  }
+
   &.twitter-icon {
     background: url('https://ddx0up2kmekjw.cloudfront.net/images/new-wrapper/twitter-icon.jpg') left center no-repeat;
     padding-left: 40px;
@@ -272,21 +302,14 @@ h2 { font-size: @h2FontSize; }
       border: none;
       .box-shadow(none);
     }
-    &.logo-icon {
-    background: url('https://ddx0up2kmekjw.cloudfront.net/images/new-wrapper/logo-icon-hover.jpg') center 35px no-repeat;
-    }
-    &.print-icon {
-      background: url('https://ddx0up2kmekjw.cloudfront.net/images/new-wrapper/print-icon-hover.jpg') center 35px no-repeat;
-    }
-    &.packaging-icon {
-      background: url('https://ddx0up2kmekjw.cloudfront.net/images/new-wrapper/packaging-icon-hover.jpg') center 35px no-repeat;
-    }
-    &.website-icon {
-      background: url('https://ddx0up2kmekjw.cloudfront.net/images/new-wrapper/website-icon-hover.jpg') center 35px no-repeat;
-    }
-    &.business-card-icon {
-      background: url('https://ddx0up2kmekjw.cloudfront.net/images/new-wrapper/business-card-hover.jpg') center 35px no-repeat;
-    }
+
+    .project-type-icon.logo          { background-position: 0 -406px; }
+    .project-type-icon.website       { background-position: 0 -597px; }
+    .project-type-icon.brochure      { background-position: 0 -120px; }
+    .project-type-icon.business-card { background-position: 0 -180px; }
+    .project-type-icon.packaging     { background-position: 0 -466px; }
+
+
     &.book-cover-icon {
       background: url('https://ddx0up2kmekjw.cloudfront.net/images/new-wrapper/bookcover-icon-hover.png') left center no-repeat;
     }
